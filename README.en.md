@@ -74,7 +74,7 @@ If you have any questions or suggestions, please open an issue or contact the ma
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the GNU General Public License Version 2 (GPL v2) - see the [LICENSE](LICENSE) file for details.
 
 ---
 
