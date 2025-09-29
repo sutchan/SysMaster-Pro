@@ -74,7 +74,7 @@ SysMaster Pro 是一款功能全面的 Windows 系统工具，旨在帮助用户
 
 ## 许可证
 
-本项目采用 MIT 许可证 - 详情请参阅 [LICENSE](LICENSE) 文件。
+本项目采用 GNU 通用公共许可证第 2 版（GPL v2）- 详情请参阅 [LICENSE](LICENSE) 文件。
 
 ---
 
