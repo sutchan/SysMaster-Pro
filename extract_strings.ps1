@@ -9,7 +9,7 @@ $now = Get-Date -Format "yyyy-MM-dd HH:mm:sszzz"
 # 创建或清空输出文件
 "# SOME DESCRIPTIVE TITLE." | Out-File -FilePath $potFilePath
 "# Copyright (C) 2025 SysMaster Team" | Out-File -FilePath $potFilePath -Append
-"# This file is distributed under the MIT license." | Out-File -FilePath $potFilePath -Append
+"# This file is distributed under the GNU General Public License Version 2 (GPL v2)." | Out-File -FilePath $potFilePath -Append
 "# SysMaster Team <team@sysmaster.com>, 2025." | Out-File -FilePath $potFilePath -Append
 "#" | Out-File -FilePath $potFilePath -Append
 "#, fuzzy" | Out-File -FilePath $potFilePath -Append

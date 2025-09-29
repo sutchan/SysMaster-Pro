@@ -7,3 +7,4 @@ build_errors.txt
 *.cache
 /bin/Debug
 /bin/Debug
+bin/Debug/net6.0-windows/app_log.txt
