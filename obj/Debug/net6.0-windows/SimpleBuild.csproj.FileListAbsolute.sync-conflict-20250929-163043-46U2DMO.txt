@@ -1,6 +1,0 @@
-E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\SimpleBuild.csproj.AssemblyReference.cache
-E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\SimpleBuild.GeneratedMSBuildEditorConfig.editorconfig
-E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\SimpleBuild.AssemblyInfoInputs.cache
-E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\SimpleBuild.AssemblyInfo.cs
-E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\SimpleBuild.csproj.CoreCompileInputs.cache
-E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\SimpleBuild.sourcelink.json

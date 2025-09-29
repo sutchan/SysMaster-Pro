@@ -4,3 +4,4 @@ SysMasterPro开发文档.md
 *.csproj
 /docs
 build_errors.txt
+*.cache
