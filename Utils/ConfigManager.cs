@@ -1,9 +1,17 @@
+/////////////////////////////////////////////////////////////////////////////
+// 版权所有 (C) 2025 SysMasterPro 开发团队
+// 文件名称：ConfigManager.cs
+// 文件功能：配置管理模块，负责配置文件的读取、保存和管理
+// 创建日期：2025-01-15
+// 最后修改：2025-09-29
+/////////////////////////////////////////////////////////////////////////////
 using System;
 using System.IO;
 using System.Text.Json;
 
 namespace SysMasterPro.Utils
 {
+    // TranslationManager已经在当前命名空间中，无需额外引用
     /// <summary>
     /// 应用程序配置类
     /// </summary>
@@ -24,6 +32,7 @@ namespace SysMasterPro.Utils
         public bool StartWithWindows { get; set; } = false;
         public bool CheckUpdatesAutomatically { get; set; } = true;
         public string Theme { get; set; } = "light";
+        public string Language { get; set; } = "en"; // 默认使用英语
     }
 
     /// <summary>
@@ -51,12 +60,12 @@ namespace SysMasterPro.Utils
     /// 代理设置项
     /// </summary>
     public class ProxySettingItem
-    {
-        public string Name { get; set; }
-        public string Address { get; set; }
-        public int Port { get; set; }
-        public string Exceptions { get; set; }
-    }
+        {
+            public string Name { get; set; } = "默认代理";
+            public string Address { get; set; } = "127.0.0.1";
+            public int Port { get; set; } = 8080;
+            public string Exceptions { get; set; } = "<local>";
+        }
 
     /// <summary>
     /// 内存优化配置
@@ -76,7 +85,7 @@ namespace SysMasterPro.Utils
         private static readonly string ConfigFilePath = Path.Combine(
             AppDomain.CurrentDomain.BaseDirectory, "config.json");
         
-        private static AppConfig cachedConfig = null;
+        private static AppConfig? cachedConfig = null;
 
         /// <summary>
         /// 获取应用程序配置
@@ -91,13 +100,14 @@ namespace SysMasterPro.Utils
                 if (File.Exists(ConfigFilePath))
                 {
                     string json = File.ReadAllText(ConfigFilePath);
-                    cachedConfig = JsonSerializer.Deserialize<AppConfig>(json);
+                    var config = JsonSerializer.Deserialize<AppConfig>(json);
+                    cachedConfig = config ?? CreateDefaultConfig();
                     return cachedConfig;
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"读取配置文件时出错: {ex.Message}");
+                Console.WriteLine(TranslationManager.Instance.GetString("读取配置文件时出错: {0}", ex.Message));
             }
 
             // 如果配置文件不存在或读取失败，创建默认配置
@@ -124,7 +134,7 @@ namespace SysMasterPro.Utils
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"保存配置文件时出错: {ex.Message}");
+                Console.WriteLine(TranslationManager.Instance.GetString("保存配置文件时出错: {0}", ex.Message));
             }
         }
 

@@ -1,7 +1,15 @@
+/////////////////////////////////////////////////////////////////////////////
+// 版权所有 (C) 2025 SysMasterPro 开发团队
+// 文件名称：MemoryCleaner.cs
+// 文件功能：内存清理工具，负责释放系统内存资源
+// 创建日期：2025-01-15
+// 最后修改：2025-09-29
+/////////////////////////////////////////////////////////////////////////////
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.VisualBasic.Devices;
+using SysMasterPro.Utils;
 
 namespace SysMasterPro.Modules
 {
@@ -10,6 +18,12 @@ namespace SysMasterPro.Modules
     /// </summary>
     public class MemoryCleaner
     {
+        private TranslationManager translationManager;
+        
+        public MemoryCleaner()
+        {
+            translationManager = TranslationManager.Instance;
+        }
         [DllImport("psapi.dll")]
         private static extern bool EmptyWorkingSet(IntPtr hProcess);
 
@@ -74,7 +88,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"清理内存时出错: {ex.Message}");
+                Console.WriteLine("清理内存时出错: " + ex.Message);
                 return false;
             }
         }

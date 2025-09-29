@@ -1,191 +1,485 @@
+/////////////////////////////////////////////////////////////////////////////
+// 版权所有 (C) 2025 SysMasterPro 开发团队
+// 文件名称：PerformanceMonitor.cs
+// 文件功能：系统性能监控模块，负责收集和分析系统资源使用数据
+// 创建日期：2025-01-15
+// 最后修改：2025-09-29
+/////////////////////////////////////////////////////////////////////////////
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.VisualBasic.Devices;
+using System.Data.SQLite;
+using System.IO;
+using System.Linq;
+using System.Timers;
+using System.Management;
+using System.Windows.Forms;
+using SysMasterPro.Utils;
 
 namespace SysMasterPro.Modules
 {
-    /// <summary>
-    /// 性能监控类，用于监控系统CPU、内存、磁盘和网络性能
-    /// </summary>
-    public class PerformanceMonitor
+    public class PerformanceMonitor : IDisposable
     {
+        private SQLiteConnection? dbConnection;
+        private string dbPath;
         private bool isMonitoring = false;
-        private CancellationTokenSource cancellationTokenSource;
-        private List<SystemPerformance> performanceHistory = new List<SystemPerformance>();
-        private int maxHistoryItems = 600; // 10分钟，每秒一个数据点
-        private PerformanceCounter cpuCounter;
-        private PerformanceCounter diskReadCounter;
-        private PerformanceCounter diskWriteCounter;
-        private PerformanceCounter networkSendCounter;
-        private PerformanceCounter networkReceiveCounter;
+        private System.Timers.Timer? monitorTimer;
+        private ManagementObjectSearcher? cpuSearcher;
+        private ManagementObjectSearcher? memorySearcher;
+        private bool disposed = false;
+        
+        // 性能更新事件
+        public event EventHandler<SystemPerformance>? PerformanceUpdated;
+        
+        // 当前性能数据
+        private SystemPerformance currentPerformance = new SystemPerformance();
 
-        /// <summary>
-        /// 性能数据更新事件
-        /// </summary>
-        public event EventHandler<SystemPerformance> PerformanceUpdated;
-
-        /// <summary>
-        /// 构造函数，初始化性能计数器
-        /// </summary>
         public PerformanceMonitor()
         {
-            InitializeCounters();
+            // 使用用户目录作为数据库路径，避免权限问题
+            string userDir = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string appDir = Path.Combine(userDir, "SysMasterPro");
+            string dataDir = Path.Combine(appDir, "Data");
+            if (!Directory.Exists(dataDir))
+            {
+                Directory.CreateDirectory(dataDir);
+            }
+            dbPath = Path.Combine(dataDir, "performance.db");
+            
+            InitializeDatabase();
+            InitializePerformanceCounters();
+        }
+        
+        ~PerformanceMonitor()
+        {
+            Dispose(false);
+        }
+        
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+        
+        protected virtual void Dispose(bool disposing)
+        {
+            if (disposed)
+                return;
+            
+            if (disposing)
+            {
+                // 释放托管资源
+                StopMonitoring();
+                
+                if (cpuSearcher != null)
+                {
+                    cpuSearcher.Dispose();
+                    cpuSearcher = null;
+                }
+                
+                if (memorySearcher != null)
+                {
+                    memorySearcher.Dispose();
+                    memorySearcher = null;
+                }
+            }
+            
+            disposed = true;
+        }
+        
+        private void InitializePerformanceCounters()
+        {
+            cpuSearcher = new ManagementObjectSearcher("SELECT * FROM Win32_PerfFormattedData_PerfOS_Processor WHERE Name='_Total'");
+            memorySearcher = new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem");
         }
 
-        /// <summary>
-        /// 初始化性能计数器
-        /// </summary>
-        private void InitializeCounters()
+        private void InitializeDatabase()
         {
             try
             {
-                cpuCounter = new PerformanceCounter("Processor", "% Processor Time", "_Total");
-                diskReadCounter = new PerformanceCounter("PhysicalDisk", "Disk Read Bytes/sec", "_Total");
-                diskWriteCounter = new PerformanceCounter("PhysicalDisk", "Disk Write Bytes/sec", "_Total");
-                
-                // 网络计数器可能需要特殊处理，这里简化处理
-                try
+                // 确保连接已经关闭
+                if (dbConnection != null && dbConnection.State == System.Data.ConnectionState.Open)
                 {
-                    var networkInterfaces = new PerformanceCounterCategory("Network Interface").GetInstanceNames();
-                    if (networkInterfaces.Length > 0)
-                    {
-                        networkSendCounter = new PerformanceCounter("Network Interface", "Bytes Sent/sec", networkInterfaces[0]);
-                        networkReceiveCounter = new PerformanceCounter("Network Interface", "Bytes Received/sec", networkInterfaces[0]);
-                    }
-                }
-                catch
-                {
-                    // 如果无法获取网络接口，使用空字符串
-                    networkSendCounter = new PerformanceCounter("Network Interface", "Bytes Sent/sec", "");
-                    networkReceiveCounter = new PerformanceCounter("Network Interface", "Bytes Received/sec", "");
+                    dbConnection.Close();
                 }
 
-                // 首次读取以初始化
-                cpuCounter.NextValue();
-                diskReadCounter.NextValue();
-                diskWriteCounter.NextValue();
-                if (networkSendCounter != null) networkSendCounter.NextValue();
-                if (networkReceiveCounter != null) networkReceiveCounter.NextValue();
+                // 创建新的连接
+                dbConnection = new SQLiteConnection($"Data Source={dbPath};Version=3;");
+                
+                // 仅在需要时创建表结构
+                if (!File.Exists(dbPath))
+                {
+                    SQLiteConnection.CreateFile(dbPath);
+                    dbConnection.Open();
+
+                    string sql = @"
+                    CREATE TABLE process_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        pid INTEGER,
+                        name TEXT,
+                        cpu_usage REAL,
+                        memory_usage INTEGER,
+                        thread_count INTEGER,
+                        handle_count INTEGER,
+                        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+                    );
+
+                    CREATE TABLE system_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        cpu_usage REAL,
+                        memory_usage REAL,
+                        disk_usage REAL,
+                        network_usage REAL,
+                        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+                    );";
+
+                    using (var command = new SQLiteCommand(sql, dbConnection))
+                    {
+                        command.ExecuteNonQuery();
+                    }
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"初始化性能计数器时出错: {ex.Message}");
+                // 记录错误，但不抛出异常，避免程序崩溃
+                LogManager.LogError("初始化数据库时出错: " + ex.Message);
             }
         }
 
+        /// <summary>
+        /// 获取当前系统性能数据
+        /// </summary>
+        /// <returns>包含当前CPU、内存等性能数据的SystemPerformance对象</returns>
+        public SystemPerformance GetCurrentPerformance()
+        {
+            return currentPerformance;
+        }
+        
         /// <summary>
         /// 开始监控系统性能
         /// </summary>
         /// <param name="intervalMs">监控间隔（毫秒）</param>
-        public void StartMonitoring(int intervalMs = 1000)
+        public void StartMonitoring(int intervalMs)
         {
             if (isMonitoring)
-                return;
-
-            isMonitoring = true;
-            cancellationTokenSource = new CancellationTokenSource();
-            var token = cancellationTokenSource.Token;
-
-            Task.Run(async () =>
             {
-                while (!token.IsCancellationRequested)
-                {
-                    try
-                    {
-                        var performance = GetCurrentPerformance();
-                        
-                        // 添加到历史记录
-                        performanceHistory.Add(performance);
-                        if (performanceHistory.Count > maxHistoryItems)
-                        {
-                            performanceHistory.RemoveAt(0);
-                        }
-                        
-                        // 触发事件
-                        PerformanceUpdated?.Invoke(this, performance);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"监控性能时出错: {ex.Message}");
-                    }
+                return;
+            }
 
-                    await Task.Delay(intervalMs, token);
-                }
-            }, token);
+            if (monitorTimer != null)
+            {
+                monitorTimer.Stop();
+                monitorTimer.Dispose();
+            }
+            
+            monitorTimer = new System.Timers.Timer(intervalMs);
+            monitorTimer.Elapsed += MonitorTimer_Elapsed;
+            monitorTimer.Start();
+            isMonitoring = true;
         }
-
+        
         /// <summary>
         /// 停止监控系统性能
         /// </summary>
         public void StopMonitoring()
         {
             if (!isMonitoring)
+            {
                 return;
+            }
 
-            cancellationTokenSource?.Cancel();
+            if (monitorTimer != null)
+            {
+                monitorTimer.Stop();
+                monitorTimer.Dispose();
+                monitorTimer = null;
+            }
+            
+            // 关闭数据库连接
+            if (dbConnection != null && dbConnection.State == System.Data.ConnectionState.Open)
+            {
+                try
+                {
+                    dbConnection.Close();
+                    dbConnection.Dispose();
+                    dbConnection = null;
+                }
+                catch (Exception ex)
+                {
+                    LogManager.LogError("关闭数据库连接时出错: " + ex.Message);
+                }
+            }
+            
             isMonitoring = false;
         }
-
-        /// <summary>
-        /// 获取当前系统性能数据
-        /// </summary>
-        public SystemPerformance GetCurrentPerformance()
+        
+        private long lastDiskReadBytes = 0;
+        private long lastDiskWriteBytes = 0;
+        private long lastNetworkSendBytes = 0;
+        private long lastNetworkReceiveBytes = 0;
+        private DateTime lastPerformanceUpdate = DateTime.Now;
+        
+        private void MonitorTimer_Elapsed(object? sender, ElapsedEventArgs e)
         {
-            var performance = new SystemPerformance
-            {
-                Timestamp = DateTime.Now
-            };
-
             try
             {
+                DateTime now = DateTime.Now;
+                double intervalSeconds = (now - lastPerformanceUpdate).TotalSeconds;
+                lastPerformanceUpdate = now;
+                
                 // 获取CPU使用率
-                if (cpuCounter != null)
-                {
-                    performance.CpuUsage = Math.Round(cpuCounter.NextValue(), 1);
-                }
-                else
-                {
-                    performance.CpuUsage = 0;
-                }
-
+                double cpuUsage = GetCpuUsage();
+                
                 // 获取内存信息
-                var computerInfo = new ComputerInfo();
-                performance.TotalMemory = (long)(computerInfo.TotalPhysicalMemory / 1024 / 1024);
-                performance.AvailableMemory = (long)(computerInfo.AvailablePhysicalMemory / 1024 / 1024);
-
-                // 获取磁盘活动
-                if (diskReadCounter != null && diskWriteCounter != null)
+                (long totalMemory, long availableMemory) = GetMemoryInfo();
+                
+                // 获取磁盘IO信息
+                (long diskReadBytes, long diskWriteBytes) = GetDiskIOInfo();
+                double diskReadRate = intervalSeconds > 0 ? 
+                    ((diskReadBytes - lastDiskReadBytes) / intervalSeconds) / (1024 * 1024) : 0; // MB/s
+                double diskWriteRate = intervalSeconds > 0 ? 
+                    ((diskWriteBytes - lastDiskWriteBytes) / intervalSeconds) / (1024 * 1024) : 0; // MB/s
+                lastDiskReadBytes = diskReadBytes;
+                lastDiskWriteBytes = diskWriteBytes;
+                
+                // 获取网络IO信息
+                (long networkReceiveBytes, long networkSendBytes) = GetNetworkIOInfo();
+                double networkReceiveRate = intervalSeconds > 0 ? 
+                    ((networkReceiveBytes - lastNetworkReceiveBytes) / intervalSeconds) / 1024 : 0; // KB/s
+                double networkSendRate = intervalSeconds > 0 ? 
+                    ((networkSendBytes - lastNetworkSendBytes) / intervalSeconds) / 1024 : 0; // KB/s
+                lastNetworkReceiveBytes = networkReceiveBytes;
+                lastNetworkSendBytes = networkSendBytes;
+                
+                // 更新当前性能数据
+                currentPerformance = new SystemPerformance
                 {
-                    performance.DiskReadRate = Math.Round(diskReadCounter.NextValue() / 1024 / 1024, 2);
-                    performance.DiskWriteRate = Math.Round(diskWriteCounter.NextValue() / 1024 / 1024, 2);
+                    CpuUsage = cpuUsage,
+                    TotalMemory = totalMemory,
+                    AvailableMemory = availableMemory,
+                    Timestamp = DateTime.Now,
+                    DiskReadRate = Math.Round(diskReadRate, 2),
+                    DiskWriteRate = Math.Round(diskWriteRate, 2),
+                    NetworkReceiveRate = Math.Round(networkReceiveRate, 2),
+                    NetworkSendRate = Math.Round(networkSendRate, 2)
+                };
+                
+                // 触发性能更新事件
+                PerformanceUpdated?.Invoke(this, currentPerformance);
+            }
+            catch (Exception ex)
+            {
+                // 记录错误信息
+                LogManager.LogError("性能监控出错: " + ex.Message);
+            }
+        }
+        
+        private double GetCpuUsage()
+        {
+            try
+            {
+                if (cpuSearcher == null)
+                {
+                    return 0;
+                }
+                
+                using (var collection = cpuSearcher.Get())
+                {
+                    foreach (ManagementObject obj in collection)
+                    {
+                        using (obj)
+                        {
+                            return Convert.ToDouble(obj["PercentProcessorTime"]);
+                        }
+                    }
+                }
+                return 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+        
+        private (long totalMemory, long availableMemory) GetMemoryInfo()
+        {
+            try
+            {
+                if (memorySearcher == null)
+                {
+                    return (0, 0);
+                }
+                
+                using (var collection = memorySearcher.Get())
+                {
+                    foreach (ManagementObject obj in collection)
+                    {
+                        using (obj)
+                        {
+                            long totalMemory = Convert.ToInt64(obj["TotalVisibleMemorySize"]) / 1024; // KB to MB
+                            long freeMemory = Convert.ToInt64(obj["FreePhysicalMemory"]) / 1024; // KB to MB
+                            return (totalMemory, freeMemory);
+                        }
+                    }
+                }
+                return (0, 0);
+            }
+            catch
+            {
+                return (0, 0);
+            }
+        }
+        
+        /// <summary>
+        /// 获取磁盘I/O信息
+        /// </summary>
+        /// <returns>读取字节数和写入字节数的元组</returns>
+        private (long readBytes, long writeBytes) GetDiskIOInfo()
+        {
+            try
+            {
+                using (ManagementObjectSearcher diskSearcher = 
+                    new ManagementObjectSearcher("SELECT * FROM Win32_PerfFormattedData_PerfDisk_PhysicalDisk WHERE Name='_Total'"))
+                {
+                    foreach (ManagementObject obj in diskSearcher.Get())
+                    {
+                        using (obj)
+                        {
+                            long readBytes = Convert.ToInt64(obj["DiskReadBytesPerSec"]);
+                            long writeBytes = Convert.ToInt64(obj["DiskWriteBytesPerSec"]);
+                            return (readBytes, writeBytes);
+                        }
+                    }
+                }
+                return (0, 0);
+            }
+            catch
+            {
+                return (0, 0);
+            }
+        }
+        
+        /// <summary>
+        /// 获取网络I/O信息
+        /// </summary>
+        /// <returns>接收字节数和发送字节数的元组</returns>
+        private (long receiveBytes, long sendBytes) GetNetworkIOInfo()
+        {
+            try
+            {
+                using (ManagementObjectSearcher networkSearcher = 
+                    new ManagementObjectSearcher("SELECT * FROM Win32_PerfFormattedData_Tcpip_NetworkInterface"))
+                {
+                    long totalReceiveBytes = 0;
+                    long totalSendBytes = 0;
+                    
+                    foreach (ManagementObject obj in networkSearcher.Get())
+                    {
+                        using (obj)
+                        {
+                            // 跳过环回接口
+                            string description = obj["Description"]?.ToString() ?? "";
+                            if (!description.Contains("Loopback"))
+                            {
+                                try
+                                {
+                                    totalReceiveBytes += Convert.ToInt64(obj["BytesReceivedPerSec"]);
+                                    totalSendBytes += Convert.ToInt64(obj["BytesSentPerSec"]);
+                                }
+                                catch
+                                {}
+                            }
+                        }
+                    }
+                    
+                    return (totalReceiveBytes, totalSendBytes);
+                }
+            }
+            catch
+            {
+                return (0, 0);
+            }
+        }
+        
+        public void RecordProcessData(ProcessInfo processInfo)
+        {
+            try
+            {
+                // 检查数据库连接状态，确保可用
+                if (dbConnection == null || dbConnection.State != System.Data.ConnectionState.Open)
+                {
+                    InitializeDatabase();
+                    if (dbConnection == null || dbConnection.State != System.Data.ConnectionState.Open)
+                    {
+                        return; // 连接不可用，放弃记录
+                    }
                 }
 
-                // 获取网络活动
-                if (networkSendCounter != null && networkReceiveCounter != null)
+                string sql = @"
+                INSERT INTO process_history 
+                (pid, name, cpu_usage, memory_usage, thread_count, handle_count)
+                VALUES (@pid, @name, @cpu, @memory, @threads, @handles)";
+
+                using (var command = new SQLiteCommand(sql, dbConnection))
                 {
-                    performance.NetworkSendRate = Math.Round(networkSendCounter.NextValue() / 1024, 2);
-                    performance.NetworkReceiveRate = Math.Round(networkReceiveCounter.NextValue() / 1024, 2);
+                    command.Parameters.AddWithValue("@pid", processInfo.Id);
+                    command.Parameters.AddWithValue("@name", processInfo.Name);
+                    command.Parameters.AddWithValue("@cpu", processInfo.CpuUsage);
+                    command.Parameters.AddWithValue("@memory", processInfo.MemoryUsage);
+                    command.Parameters.AddWithValue("@threads", processInfo.ThreadCount);
+                    command.Parameters.AddWithValue("@handles", processInfo.HandleCount);
+                    
+                    command.ExecuteNonQuery();
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"获取性能数据时出错: {ex.Message}");
+                // 记录错误但不抛出异常
+                LogManager.LogError("记录进程数据时出错: " + ex.Message);
             }
-
-            return performance;
         }
 
-        /// <summary>
-        /// 获取历史性能数据
-        /// </summary>
-        /// <param name="period">时间段</param>
-        public List<SystemPerformance> GetHistoricalData(TimeSpan period)
+        public List<ProcessHistory> GetProcessHistory(int pid, DateTime start, DateTime end)
         {
-            var cutoffTime = DateTime.Now - period;
-            return performanceHistory.FindAll(p => p.Timestamp >= cutoffTime);
+            var history = new List<ProcessHistory>();
+            
+            string sql = @"
+            SELECT timestamp, cpu_usage, memory_usage, thread_count, handle_count
+            FROM process_history
+            WHERE pid = @pid AND timestamp BETWEEN @start AND @end
+            ORDER BY timestamp";
+
+            using (var command = new SQLiteCommand(sql, dbConnection))
+            {
+                command.Parameters.AddWithValue("@pid", pid);
+                command.Parameters.AddWithValue("@start", start);
+                command.Parameters.AddWithValue("@end", end);
+                
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        history.Add(new ProcessHistory
+                        {
+                            Timestamp = reader.GetDateTime(0),
+                            CpuUsage = reader.GetDouble(1),
+                            MemoryUsage = reader.GetInt64(2),
+                            ThreadCount = reader.GetInt32(3),
+                            HandleCount = reader.GetInt32(4)
+                        });
+                    }
+                }
+            }
+            
+            return history;
+        }
+
+        public class ProcessHistory
+        {
+            public DateTime Timestamp { get; set; }
+            public double CpuUsage { get; set; }
+            public long MemoryUsage { get; set; }
+            public int ThreadCount { get; set; }
+            public int HandleCount { get; set; }
         }
     }
 }

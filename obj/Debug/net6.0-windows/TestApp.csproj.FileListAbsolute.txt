@@ -1,0 +1,5 @@
+E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\TestApp.GeneratedMSBuildEditorConfig.editorconfig
+E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\TestApp.AssemblyInfoInputs.cache
+E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\TestApp.AssemblyInfo.cs
+E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\TestApp.csproj.CoreCompileInputs.cache
+E:\Dropbox\GitHub\SysMaster-Pro\obj\Debug\net6.0-windows\TestApp.sourcelink.json

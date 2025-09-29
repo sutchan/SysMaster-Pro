@@ -1,3 +1,10 @@
+/////////////////////////////////////////////////////////////////////////////
+// 版权所有 (C) 2025 SysMasterPro 开发团队
+// 文件名称：ProxyManager.cs
+// 文件功能：代理管理模块，负责系统代理设置的管理
+// 创建日期：2025-01-15
+// 最后修改：2025-09-29
+/////////////////////////////////////////////////////////////////////////////
 using System;
 using System.Net;
 using System.Net.Http;
@@ -20,7 +27,7 @@ namespace SysMasterPro.Modules
         /// <summary>
         /// 代理服务器地址
         /// </summary>
-        public string ServerAddress { get; set; }
+        public string? ServerAddress { get; set; }
         
         /// <summary>
         /// 代理服务器端口
@@ -30,7 +37,7 @@ namespace SysMasterPro.Modules
         /// <summary>
         /// 不使用代理的地址列表
         /// </summary>
-        public string Exceptions { get; set; }
+        public string? Exceptions { get; set; }
     }
 
     /// <summary>
