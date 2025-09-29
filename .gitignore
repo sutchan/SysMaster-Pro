@@ -1,10 +1,8 @@
 /.codebuddy
-SysMasterPro开发文档.md
+/docs
 *.code-workspace
 *.csproj
-/docs
-build_errors.txt
 *.cache
-/bin/Debug
-/bin/Debug
-bin/Debug/net6.0-windows/app_log.txt
+bin/Debug/*
+build_errors.txt
+SysMasterPro开发文档.md
