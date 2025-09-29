@@ -1800,7 +1800,7 @@ namespace SysMasterPro
             try
             {
                 // 当前版本
-                Version currentVersion = new Version("1.0.0");
+                Version currentVersion = new Version("1.0.1");
                 
                 // 模拟从服务器获取的最新版本
                 Version latestVersion = new Version("1.1.0");
