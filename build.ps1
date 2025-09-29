@@ -4,7 +4,7 @@
 param (
     [string]$Configuration = "Release",
     [string]$OutputDir = ".\dist",
-    [string]$Version = "1.0.0"
+    [string]$Version = "1.0.1"
 )
 
 # 1. 清理输出目录
