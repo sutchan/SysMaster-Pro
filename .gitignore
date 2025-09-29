@@ -6,3 +6,4 @@
 bin/Debug/*
 build_errors.txt
 SysMasterPro开发文档.md
+/obj/Debug

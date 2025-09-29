@@ -1674,12 +1674,12 @@ namespace SysMasterPro
                         }
                         
                         // 如果性能监控正在运行，重新启动以应用新的更新间隔
-                        if (performanceMonitor != null)
+                        if (_performanceMonitor != null)
                         {
                             try
                             {
-                                performanceMonitor.StopMonitoring();
-                                performanceMonitor.StartMonitoring(updateInterval);
+                                _performanceMonitor.StopMonitoring();
+                                _performanceMonitor.StartMonitoring(updateInterval);
                             }
                             catch { }
                         }
