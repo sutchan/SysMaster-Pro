@@ -1,6 +1,6 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) 2025 SysMaster Team
-# This file is distributed under the MIT license.
+# This file is distributed under the GNU General Public License Version 2 (GPL v2).
 # SysMaster Team <team@sysmaster.com>, 2025.
 #
 #, fuzzy
