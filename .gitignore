@@ -5,3 +5,4 @@ SysMasterPro开发文档.md
 /docs
 build_errors.txt
 *.cache
+/bin/Debug
