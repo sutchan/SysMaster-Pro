@@ -736,7 +736,7 @@ namespace SysMasterPro.Modules
 
                         using (RegistryKey key = rootKey.OpenSubKey(subKeyPath, true))
                         {
-                            if (key != null && item.Name != null)
+                            if (key != null && !string.IsNullOrEmpty(item.Name))
                             {
                                 key.DeleteValue(item.Name, false);
                             }
@@ -1154,7 +1154,8 @@ namespace SysMasterPro.Modules
                     {
                         foreach (string valueName in key.GetValueNames())
                         {
-                            string valueData = key.GetValue(valueName)?.ToString() ?? string.Empty;
+                            object value = key.GetValue(valueName);
+                            string valueData = value != null ? value.ToString() : string.Empty;
                             if (!string.IsNullOrEmpty(valueData))
                             {
                                 StartupItem item = new StartupItem
