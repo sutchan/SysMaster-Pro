@@ -312,32 +312,33 @@ namespace SysMasterPro
                 if (performanceMonitor == null)
                     return;
 
+                // 获取所有性能数据
+                SystemPerformanceData performanceData = performanceMonitor.GetCurrentPerformanceData();
+
                 // 更新CPU使用率卡片
                 if (homeCpuMetric != null && homeCpuMetric.Controls.Count > 1)
                 {
-                    double cpuUsage = performanceMonitor.GetCPUUsage();
-                    ((Label)homeCpuMetric.Controls[1]).Text = $"{cpuUsage:F1}%";
+                    ((Label)homeCpuMetric.Controls[1]).Text = $"{performanceData.CpuUsage:F1}%";
                 }
 
                 // 更新内存使用率卡片
                 if (homeMemoryMetric != null && homeMemoryMetric.Controls.Count > 1)
                 {
-                    double memoryUsage = performanceMonitor.GetMemoryUsage();
-                    ((Label)homeMemoryMetric.Controls[1]).Text = $"{memoryUsage:F1}%";
+                    ((Label)homeMemoryMetric.Controls[1]).Text = $"{performanceData.MemoryUsage:F1}%";
                 }
 
                 // 更新磁盘使用率卡片
                 if (homeDiskMetric != null && homeDiskMetric.Controls.Count > 1)
                 {
-                    double diskUsage = performanceMonitor.GetDiskUsage();
-                    ((Label)homeDiskMetric.Controls[1]).Text = $"{diskUsage:F1}%";
+                    ((Label)homeDiskMetric.Controls[1]).Text = $"{performanceData.DiskUsage:F1}%";
                 }
 
                 // 更新网络流量卡片
                 if (homeNetworkMetric != null && homeNetworkMetric.Controls.Count > 1)
                 {
-                    double networkTraffic = performanceMonitor.GetNetworkTraffic();
-                    ((Label)homeNetworkMetric.Controls[1]).Text = $"{networkTraffic:F2} MB/s";
+                    // 计算总网络流量（发送+接收）
+                    double totalNetworkTraffic = performanceData.NetworkSendRate + performanceData.NetworkReceiveRate;
+                    ((Label)homeNetworkMetric.Controls[1]).Text = $"{totalNetworkTraffic:F2} MB/s";
                 }
             }
             catch (Exception ex)
