@@ -133,6 +133,15 @@ namespace SysMasterPro.Modules
         }
 
         /// <summary>
+        /// GetPerformanceData方法作为GetCurrentPerformanceData的别名
+        /// </summary>
+        /// <returns>系统性能数据对象</returns>
+        public SystemPerformanceData GetPerformanceData()
+        {
+            return GetCurrentPerformanceData();
+        }
+
+        /// <summary>
         /// 获取当前系统性能数据
         /// </summary>
         /// <returns>系统性能数据对象</returns>

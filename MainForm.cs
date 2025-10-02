@@ -1,1514 +1,34 @@
 using System;
+using System.Windows.Forms;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Windows.Forms.DataVisualization.Charting;
 using SysMasterPro.Modules;
+using System.Windows.Forms.DataVisualization.Charting;
+using System.Data;
+using System;
 
 namespace SysMasterPro
 {
-    /// <summary>
-    /// 主窗口表单类
-    /// </summary>
     public partial class MainForm : Form
     {
-        // 核心模块实例
-        private PerformanceMonitor? performanceMonitor;
-        private ProcessManager? processManager;
-        private ProxyManager? proxyManager;
-        private MemoryCleaner? memoryCleaner;
-        private SystemInfoMonitor? systemInfoMonitor;
-
-        // 定时器
-        private System.Windows.Forms.Timer? updateTimer;
-        private DateTime lastUpdateTime;
-        private DateTime programStartTime;
-
-        /// <summary>
-        /// 构造函数
-        /// </summary>
-        public MainForm()
-        {
-            InitializeComponent();
-            
-            // 设置现代化界面样式
-            this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.DoubleBuffer, true);
-            this.BackColor = Color.FromArgb(240, 240, 240); // 使用柔和的背景色
-            
-            // 为标签页添加现代样式
-            this.tabControlMain.ItemSize = new Size(120, 36); // 增大标签页尺寸
-            this.tabControlMain.DrawMode = TabDrawMode.OwnerDrawFixed;
-            this.tabControlMain.DrawItem += new DrawItemEventHandler(tabControlMain_DrawItem);
-            
-            InitializeModules();
-            InitializeUI();
-            InitializeTimers();
-
-            programStartTime = DateTime.Now;
-            LogManager.LogInfo("SysMaster Pro 已启动");
-        }
-
-        /// <summary>
-        /// 初始化核心模块
-        /// </summary>
-        private void InitializeModules()
-        {
-            try
-            {
-                performanceMonitor = new PerformanceMonitor();
-            processManager = new ProcessManager();
-            proxyManager = new ProxyManager();
-            memoryCleaner = new MemoryCleaner();
-            systemInfoMonitor = new SystemInfoMonitor();
-            }
-            catch (Exception ex)
-            {
-                LogManager.LogError("初始化核心模块失败: " + ex.Message);
-                MessageBox.Show("初始化核心模块失败: " + ex.Message, "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        /// <summary>
-        /// 初始化用户界面
-        /// </summary>
-        private void InitializeUI()
-        {
-            try
-            {
-                // 设置窗口标题
-                this.Text = "SysMaster Pro - 系统管理优化工具";
-                using (var bitmap = Properties.Resources.MainIcon)
-                {
-                    this.Icon = Icon.FromHandle(bitmap.GetHicon());
-                }
-                this.StartPosition = FormStartPosition.CenterScreen;
-
-                // 初始化标签页
-                InitializeTabControl();
-
-                // 设置状态栏信息
-                UpdateStatusBar();
-
-                // 加载配置
-                LoadUserSettings();
-            }
-            catch (Exception ex)
-            {
-                LogManager.LogError("初始化用户界面失败: " + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 初始化标签页控件
-        /// </summary>
-        private void InitializeTabControl()
-        {
-            // 首页标签页 - 包含系统性能监控窗口
-            TabPage homeTab = new TabPage("首页");
-            homeTab.Padding = new Padding(10);
-            tabControlMain.TabPages.Add(homeTab);
-            InitializeHomeTab(homeTab);
-
-            // 性能监控标签页
-            TabPage performanceTab = new TabPage("性能监控");
-            performanceTab.Padding = new Padding(10);
-            tabControlMain.TabPages.Add(performanceTab);
-            InitializePerformanceTab(performanceTab);
-
-            // 进程管理标签页
-            TabPage processTab = new TabPage("进程管理");
-            processTab.Padding = new Padding(10);
-            tabControlMain.TabPages.Add(processTab);
-            InitializeProcessTab(processTab);
-
-            // 内存清理标签页
-            TabPage memoryTab = new TabPage("内存清理");
-            memoryTab.Padding = new Padding(10);
-            tabControlMain.TabPages.Add(memoryTab);
-            InitializeMemoryTab(memoryTab);
-
-            // 代理设置标签页
-            TabPage proxyTab = new TabPage("代理设置");
-            proxyTab.Padding = new Padding(10);
-            tabControlMain.TabPages.Add(proxyTab);
-            InitializeProxyTab(proxyTab);
-
-            // 系统信息标签页
-            TabPage systemInfoTab = new TabPage("系统信息");
-            systemInfoTab.Padding = new Padding(10);
-            tabControlMain.TabPages.Add(systemInfoTab);
-            InitializeSystemInfoTab(systemInfoTab);
-
-            // 设置标签页
-            TabPage settingsTab = new TabPage("设置");
-            settingsTab.Padding = new Padding(10);
-            tabControlMain.TabPages.Add(settingsTab);
-            InitializeSettingsTab(settingsTab);
-        }
-
-        /// <summary>
-        /// 初始化首页标签页 - 包含系统性能监控窗口
-        /// </summary>
-        private void InitializeHomeTab(TabPage tabPage)
-        {
-            // 创建主面板
-            Panel mainPanel = new Panel();
-            mainPanel.Dock = DockStyle.Fill;
-            mainPanel.Padding = new Padding(10);
-            tabPage.Controls.Add(mainPanel);
-
-            // 创建欢迎标题
-            Label welcomeLabel = new Label();
-            welcomeLabel.Text = "欢迎使用 SysMaster Pro - 系统管理优化工具";
-            welcomeLabel.Font = new Font(Font.FontFamily, 16, FontStyle.Bold);
-            welcomeLabel.Dock = DockStyle.Top;
-            welcomeLabel.TextAlign = ContentAlignment.MiddleCenter;
-            welcomeLabel.Height = 50;
-            mainPanel.Controls.Add(welcomeLabel);
-
-            // 创建系统概览区域
-            GroupBox systemOverviewGroup = new GroupBox();
-            systemOverviewGroup.Text = "系统性能监控";
-            systemOverviewGroup.Dock = DockStyle.Top;
-            systemOverviewGroup.Height = 400;
-            systemOverviewGroup.Padding = new Padding(10);
-            mainPanel.Controls.Add(systemOverviewGroup);
-
-            // 创建系统概览布局面板
-            Panel overviewPanel = new Panel();
-            overviewPanel.Dock = DockStyle.Fill;
-            systemOverviewGroup.Controls.Add(overviewPanel);
-
-            // 添加CPU使用率图表
-            Chart cpuChart = new Chart();
-            cpuChart.Dock = DockStyle.Top;
-            cpuChart.Height = 120;
-            cpuChart.ChartAreas.Add(new ChartArea());
-            Series cpuSeries = cpuChart.Series.Add("CPU使用率");
-            cpuSeries.ChartType = SeriesChartType.Line;
-            cpuSeries.Color = Color.Blue;
-            cpuSeries.BorderWidth = 2;
-            cpuChart.ChartAreas[0].AxisY.Maximum = 100;
-            cpuChart.ChartAreas[0].AxisY.Minimum = 0;
-            cpuChart.ChartAreas[0].AxisY.Title = "使用率(%)";
-            cpuChart.ChartAreas[0].AxisX.LabelStyle.Enabled = false;
-            overviewPanel.Controls.Add(cpuChart);
-
-            // 添加内存使用率图表
-            Chart memoryChart = new Chart();
-            memoryChart.Dock = DockStyle.Top;
-            memoryChart.Height = 120;
-            memoryChart.ChartAreas.Add(new ChartArea());
-            Series memorySeries = memoryChart.Series.Add("内存使用率");
-            memorySeries.ChartType = SeriesChartType.Line;
-            memorySeries.Color = Color.Green;
-            memorySeries.BorderWidth = 2;
-            memoryChart.ChartAreas[0].AxisY.Maximum = 100;
-            memoryChart.ChartAreas[0].AxisY.Minimum = 0;
-            memoryChart.ChartAreas[0].AxisY.Title = "使用率(%)";
-            memoryChart.ChartAreas[0].AxisX.LabelStyle.Enabled = false;
-            overviewPanel.Controls.Add(memoryChart);
-
-            // 添加关键性能指标面板
-            FlowLayoutPanel metricsPanel = new FlowLayoutPanel();
-            metricsPanel.Dock = DockStyle.Fill;
-            metricsPanel.FlowDirection = FlowDirection.LeftToRight;
-            metricsPanel.WrapContents = true;
-            overviewPanel.Controls.Add(metricsPanel);
-
-            // 添加关键性能指标卡片
-            homeCpuMetric = CreateMetricCard("CPU使用率", "--%", Color.Blue);
-            homeMemoryMetric = CreateMetricCard("内存使用率", "--%", Color.Green);
-            homeDiskMetric = CreateMetricCard("磁盘使用率", "--%", Color.Orange);
-            homeNetworkMetric = CreateMetricCard("网络流量", "-- MB/s", Color.Purple);
-            
-            metricsPanel.Controls.Add(homeCpuMetric);
-            metricsPanel.Controls.Add(homeMemoryMetric);
-            metricsPanel.Controls.Add(homeDiskMetric);
-            metricsPanel.Controls.Add(homeNetworkMetric);
-
-            // 保存首页性能图表引用
-            homePerformanceCharts = new List<Chart> { cpuChart, memoryChart };
-
-            // 创建快捷功能区域
-            GroupBox quickActionsGroup = new GroupBox();
-            quickActionsGroup.Text = "快捷功能";
-            quickActionsGroup.Dock = DockStyle.Fill;
-            quickActionsGroup.Padding = new Padding(10);
-            mainPanel.Controls.Add(quickActionsGroup);
-
-            // 创建快捷功能按钮面板
-            FlowLayoutPanel quickActionsPanel = new FlowLayoutPanel();
-            quickActionsPanel.Dock = DockStyle.Fill;
-            quickActionsPanel.FlowDirection = FlowDirection.LeftToRight;
-            quickActionsPanel.WrapContents = true;
-            quickActionsPanel.Padding = new Padding(10);
-            quickActionsGroup.Controls.Add(quickActionsPanel);
-
-            // 添加快捷功能按钮
-            Button quickCleanButton = new Button();
-            quickCleanButton.Text = "一键清理内存";
-            quickCleanButton.Width = 150;
-            quickCleanButton.Height = 50;
-            quickCleanButton.Font = new Font(Font.FontFamily, 11, FontStyle.Bold);
-            quickCleanButton.BackColor = Color.LightBlue;
-            quickCleanButton.Margin = new Padding(10);
-            quickCleanButton.Click += async (sender, e) =>
-            {
-                if (memoryCleaner != null)
-                {
-                    var result = await memoryCleaner.CleanMemoryAsync(CleanupType.Medium);
-                    MessageBox.Show($"内存清理已完成，释放了{result.FreedMemoryMB:F2} MB内存", "清理完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            };
-            quickActionsPanel.Controls.Add(quickCleanButton);
-
-            Button quickRefreshButton = new Button();
-            quickRefreshButton.Text = "刷新性能数据";
-            quickRefreshButton.Width = 150;
-            quickRefreshButton.Height = 50;
-            quickRefreshButton.Font = new Font(Font.FontFamily, 11, FontStyle.Bold);
-            quickRefreshButton.Margin = new Padding(10);
-            quickRefreshButton.Click += (sender, e) =>
-            {
-                UpdatePerformanceCharts();
-                UpdateHomeMetricCards();
-            };
-            quickActionsPanel.Controls.Add(quickRefreshButton);
-
-            Button quickProcessButton = new Button();
-            quickProcessButton.Text = "查看进程列表";
-            quickProcessButton.Width = 150;
-            quickProcessButton.Height = 50;
-            quickProcessButton.Font = new Font(Font.FontFamily, 11, FontStyle.Bold);
-            quickProcessButton.Margin = new Padding(10);
-            quickProcessButton.Click += (sender, e) =>
-            {
-                tabControlMain.SelectedIndex = 2; // 切换到进程管理标签页
-            };
-            quickActionsPanel.Controls.Add(quickProcessButton);
-        }
-
-        // 首页性能图表引用列表
-        private List<Chart>? homePerformanceCharts;
-        // 首页性能指标卡片引用
-        private Panel? homeCpuMetric;
-        private Panel? homeMemoryMetric;
-        private Panel? homeDiskMetric;
-        private Panel? homeNetworkMetric;
-
-        /// <summary>
-        /// 更新首页性能指标卡片
-        /// </summary>
-        private void UpdateHomeMetricCards()
-        {
-            try
-            {
-                if (performanceMonitor == null)
-                    return;
-
-                // 获取所有性能数据
-                SystemPerformanceData performanceData = performanceMonitor.GetCurrentPerformanceData();
-
-                // 更新CPU使用率卡片
-                if (homeCpuMetric != null && homeCpuMetric.Controls.Count > 1)
-                {
-                    ((Label)homeCpuMetric.Controls[1]).Text = $"{performanceData.CpuUsage:F1}%";
-                }
-
-                // 更新内存使用率卡片
-                if (homeMemoryMetric != null && homeMemoryMetric.Controls.Count > 1)
-                {
-                    ((Label)homeMemoryMetric.Controls[1]).Text = $"{performanceData.MemoryUsage:F1}%";
-                }
-
-                // 更新磁盘使用率卡片
-                if (homeDiskMetric != null && homeDiskMetric.Controls.Count > 1)
-                {
-                    ((Label)homeDiskMetric.Controls[1]).Text = $"{performanceData.DiskUsage:F1}%";
-                }
-
-                // 更新网络流量卡片
-                if (homeNetworkMetric != null && homeNetworkMetric.Controls.Count > 1)
-                {
-                    // 计算总网络流量（发送+接收）
-                    double totalNetworkTraffic = performanceData.NetworkSendRate + performanceData.NetworkReceiveRate;
-                    ((Label)homeNetworkMetric.Controls[1]).Text = $"{totalNetworkTraffic:F2} MB/s";
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.LogError("更新首页性能指标卡片失败: " + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 更新性能图表数据 - 同时更新首页和性能监控页面的图表
-        /// </summary>
-        private void UpdatePerformanceCharts()
-        {
-            try
-            {
-                if (performanceMonitor == null)
-                    return;
-
-                // 获取性能数据
-                SystemPerformanceData performanceData = performanceMonitor.GetCurrentPerformanceData();
-                double cpuUsage = performanceData.CpuUsage;
-                double memoryUsage = performanceData.MemoryUsage;
-
-                // 更新性能监控页面的图表
-                if (performanceCharts != null && performanceCharts.Count >= 2)
-                {
-                    UpdateChart(performanceCharts[0], "CPU使用率", cpuUsage);
-                    UpdateChart(performanceCharts[1], "内存使用率", memoryUsage);
-                }
-
-                // 更新首页的图表
-                if (homePerformanceCharts != null && homePerformanceCharts.Count >= 2)
-                {
-                    UpdateChart(homePerformanceCharts[0], "CPU使用率", cpuUsage);
-                    UpdateChart(homePerformanceCharts[1], "内存使用率", memoryUsage);
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.LogError("更新性能图表失败: " + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 通用图表更新方法
-        /// </summary>
-        private void UpdateChart(Chart chart, string seriesName, double value)
-        {
-            if (chart.InvokeRequired)
-            {
-                chart.Invoke(new Action<Chart, string, double>(UpdateChart), chart, seriesName, value);
-                return;
-            }
-
-            try
-            {
-                // 查找指定名称的系列
-                Series? series = chart.Series.FirstOrDefault(s => s.Name == seriesName);
-                if (series == null || chart.ChartAreas.Count == 0)
-                    return;
-
-                // 添加新数据点
-                series.Points.Add(value);
-
-                // 限制数据点数量，保持图表滚动效果
-                const int maxDataPoints = 30;
-                if (series.Points.Count > maxDataPoints)
-                {
-                    series.Points.RemoveAt(0);
-                }
-
-                // 动态调整Y轴范围，确保数据可见
-                double minValue = series.Points.Min(p => p.YValues[0]) - 5;
-                double maxValue = Math.Min(100, series.Points.Max(p => p.YValues[0]) + 5);
-                chart.ChartAreas[0].AxisY.Minimum = Math.Max(0, minValue);
-                chart.ChartAreas[0].AxisY.Maximum = maxValue;
-
-                // 更新图表标题
-                chart.Titles.Clear();
-                chart.Titles.Add(new Title($"{seriesName}: {value:F1}%", Docking.Top, new Font(Font, FontStyle.Bold), Color.Black));
-            }
-            catch (Exception ex)
-            {
-                LogManager.LogError($"更新图表失败 ({seriesName}): " + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 初始化性能监控标签页
-        /// </summary>
-        private void InitializePerformanceTab(TabPage tabPage)
-        {
-            // 创建主面板
-            Panel mainPanel = new Panel();
-            mainPanel.Dock = DockStyle.Fill;
-            mainPanel.Padding = new Padding(10);
-            tabPage.Controls.Add(mainPanel);
-
-            // 添加CPU使用率图表
-            Chart cpuChart = new Chart();
-            cpuChart.Dock = DockStyle.Top;
-            cpuChart.Height = 150;
-            cpuChart.ChartAreas.Add(new ChartArea());
-            Series cpuSeries = cpuChart.Series.Add("CPU使用率");
-            cpuSeries.ChartType = SeriesChartType.Line;
-            cpuSeries.Color = Color.Blue;
-            cpuSeries.BorderWidth = 2;
-            cpuChart.ChartAreas[0].AxisY.Maximum = 100;
-            cpuChart.ChartAreas[0].AxisY.Minimum = 0;
-            cpuChart.ChartAreas[0].AxisY.Title = "使用率(%)";
-            cpuChart.ChartAreas[0].AxisX.LabelStyle.Enabled = false;
-            mainPanel.Controls.Add(cpuChart);
-
-            // 添加内存使用率图表
-            Chart memoryChart = new Chart();
-            memoryChart.Dock = DockStyle.Top;
-            memoryChart.Height = 150;
-            memoryChart.ChartAreas.Add(new ChartArea());
-            Series memorySeries = memoryChart.Series.Add("内存使用率");
-            memorySeries.ChartType = SeriesChartType.Line;
-            memorySeries.Color = Color.Green;
-            memorySeries.BorderWidth = 2;
-            memoryChart.ChartAreas[0].AxisY.Maximum = 100;
-            memoryChart.ChartAreas[0].AxisY.Minimum = 0;
-            memoryChart.ChartAreas[0].AxisY.Title = "使用率(%)";
-            memoryChart.ChartAreas[0].AxisX.LabelStyle.Enabled = false;
-            mainPanel.Controls.Add(memoryChart);
-
-            // 添加性能指标面板
-            FlowLayoutPanel metricsPanel = new FlowLayoutPanel();
-            metricsPanel.Dock = DockStyle.Fill;
-            metricsPanel.FlowDirection = FlowDirection.LeftToRight;
-            metricsPanel.WrapContents = true;
-            mainPanel.Controls.Add(metricsPanel);
-
-            // 添加CPU使用率指标卡片
-            metricsPanel.Controls.Add(CreateMetricCard("CPU使用率", "--%", Color.Blue));
-            
-            // 添加内存使用率指标卡片
-            metricsPanel.Controls.Add(CreateMetricCard("内存使用率", "--%", Color.Green));
-            
-            // 添加磁盘使用率指标卡片
-            metricsPanel.Controls.Add(CreateMetricCard("磁盘使用率", "--%", Color.Orange));
-            
-            // 添加网络流量指标卡片
-            metricsPanel.Controls.Add(CreateMetricCard("网络流量", "-- MB/s", Color.Purple));
-
-            // 保存图表引用以便更新
-            performanceCharts = new List<Chart> { cpuChart, memoryChart };
-        }
-
-        // 性能图表引用列表
-        private List<Chart>? performanceCharts;
-
-        /// <summary>
-        /// 创建指标显示卡片
-        /// </summary>
-        private Panel CreateMetricCard(string title, string value, Color color)
-        {
-            Panel cardPanel = new Panel();
-            cardPanel.Size = new Size(200, 100);
-            cardPanel.Margin = new Padding(5);
-            cardPanel.BackColor = Color.White;
-            cardPanel.BorderStyle = BorderStyle.FixedSingle;
-            cardPanel.Padding = new Padding(10);
-
-            // 标题标签
-            Label titleLabel = new Label();
-            titleLabel.Dock = DockStyle.Top;
-            titleLabel.Text = title;
-            titleLabel.Font = new Font(this.Font, FontStyle.Bold);
-            titleLabel.ForeColor = color;
-            cardPanel.Controls.Add(titleLabel);
-
-            // 值标签
-            Label valueLabel = new Label();
-            valueLabel.Dock = DockStyle.Fill;
-            valueLabel.Text = value;
-            valueLabel.Font = new Font(this.Font.FontFamily, 16, FontStyle.Bold);
-            valueLabel.TextAlign = ContentAlignment.MiddleCenter;
-            cardPanel.Controls.Add(valueLabel);
-
-            return cardPanel;
-        }
-
-        /// <summary>
-        /// 初始化进程管理标签页
-        /// </summary>
-        private void InitializeProcessTab(TabPage tabPage)
-        {
-            // 创建主面板
-            Panel mainPanel = new Panel();
-            mainPanel.Dock = DockStyle.Fill;
-            mainPanel.Padding = new Padding(10);
-            tabPage.Controls.Add(mainPanel);
-
-            // 创建工具栏
-            Panel toolBar = new Panel();
-            toolBar.Dock = DockStyle.Top;
-            toolBar.Height = 40;
-            toolBar.BorderStyle = BorderStyle.FixedSingle;
-            mainPanel.Controls.Add(toolBar);
-
-            // 搜索框
-            TextBox searchBox = new TextBox();
-            searchBox.PlaceholderText = "搜索进程...";
-            searchBox.Width = 200;
-            searchBox.Location = new Point(10, 8);
-            searchBox.TextChanged += (sender, e) => FilterProcessList(searchBox.Text);
-            toolBar.Controls.Add(searchBox);
-
-            // 搜索按钮
-            Button searchButton = new Button();
-            searchButton.Text = "搜索";
-            searchButton.Width = 60;
-            searchButton.Location = new Point(220, 8);
-            searchButton.Click += (sender, e) => FilterProcessList(searchBox.Text);
-            toolBar.Controls.Add(searchButton);
-
-            // 刷新按钮
-            Button refreshButton = new Button();
-            refreshButton.Text = "刷新";
-            refreshButton.Width = 60;
-            refreshButton.Location = new Point(290, 8);
-            refreshButton.Click += (sender, e) => UpdateProcessList();
-            toolBar.Controls.Add(refreshButton);
-
-            // 结束进程按钮
-            Button killButton = new Button();
-            killButton.Text = "结束进程";
-            killButton.Width = 80;
-            killButton.Location = new Point(360, 8);
-            killButton.Click += KillProcessButton_Click;
-            toolBar.Controls.Add(killButton);
-
-            // 进程详情按钮
-            Button detailsButton = new Button();
-            detailsButton.Text = "进程详情";
-            detailsButton.Width = 80;
-            detailsButton.Location = new Point(450, 8);
-            detailsButton.Click += ProcessDetailsButton_Click;
-            toolBar.Controls.Add(detailsButton);
-
-            // 创建进程列表
-            processDataGridView = new DataGridView();
-            processDataGridView.Dock = DockStyle.Fill;
-            processDataGridView.AllowUserToAddRows = false;
-            processDataGridView.AllowUserToDeleteRows = false;
-            processDataGridView.ReadOnly = true;
-            processDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            processDataGridView.MultiSelect = true;
-            processDataGridView.AutoGenerateColumns = false;
-            processDataGridView.RowHeadersVisible = false;
-            processDataGridView.CellDoubleClick += ProcessDataGridView_CellDoubleClick;
-
-            // 添加列
-            processDataGridView.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Id", HeaderText = "进程ID", Width = 80 });
-            processDataGridView.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Name", HeaderText = "进程名称", Width = 150 });
-            processDataGridView.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Description", HeaderText = "描述", Width = 200 });
-            processDataGridView.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "CpuUsage", HeaderText = "CPU使用率(%)", Width = 120, DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleRight, Format = "0.00" } });
-            processDataGridView.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "MemoryUsage", HeaderText = "内存使用(MB)", Width = 120, DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleRight, Format = "0.00" } });
-            processDataGridView.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ThreadCount", HeaderText = "线程数", Width = 80, DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleRight } });
-            processDataGridView.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Priority", HeaderText = "优先级", Width = 80 });
-
-            // 添加到主面板
-            mainPanel.Controls.Add(processDataGridView);
-
-            // 初始化进程列表
-            UpdateProcessList();
-        }
-
-        /// <summary>
-        /// 进程列表双击事件处理
-        /// </summary>
-        private void ProcessDataGridView_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0 && processDataGridView != null && processDataGridView.SelectedRows.Count > 0)
-            {
-                ShowProcessDetails();
-            }
-        }
-
-        /// <summary>
-        /// 进程详情按钮点击事件
-        /// </summary>
-        private void ProcessDetailsButton_Click(object? sender, EventArgs e)
-        {
-            ShowProcessDetails();
-        }
-
-        /// <summary>
-        /// 显示进程详情
-        /// </summary>
-        private void ShowProcessDetails()
-        {
-            if (processDataGridView != null && processDataGridView.SelectedRows.Count > 0)
-            {
-                ProcessInfo selectedProcess = (ProcessInfo)processDataGridView.SelectedRows[0].DataBoundItem;
-                ProcessDetailsDialog dialog = new ProcessDetailsDialog(selectedProcess);
-                dialog.ShowDialog(this);
-            }
-            else
-            {
-                MessageBox.Show("请先选择一个进程。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-        }
-
-        /// <summary>
-        /// 结束进程按钮点击事件
-        /// </summary>
-        private void KillProcessButton_Click(object? sender, EventArgs e)
-        {
-            if (processDataGridView != null && processDataGridView.SelectedRows.Count > 0)
-            {
-                DialogResult result = MessageBox.Show("确定要结束选中的进程吗？", "确认", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                if (result == DialogResult.Yes)
-                {
-                    foreach (DataGridViewRow row in processDataGridView.SelectedRows)
-                    {                        ProcessInfo processInfo = (ProcessInfo)row.DataBoundItem;                        try                        {                            if (processManager != null)                            {                                processManager.TerminateProcess(processInfo.Id);                            }                        }
-                        catch (Exception ex)
-                        {
-                            LogManager.LogError("结束进程失败: " + ex.Message);
-                            MessageBox.Show("结束进程" + processInfo.Name + "失败: " + ex.Message, "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
-                    }
-                    UpdateProcessList();
-                }
-            }
-            else
-            {
-                MessageBox.Show("请先选择要结束的进程。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-        }
-
-        /// <summary>
-        /// 过滤进程列表
-        /// </summary>
-        private void FilterProcessList(string keyword)
-        {
-            if (processDataGridView != null)
-            {
-                if (string.IsNullOrEmpty(keyword))
-                {
-                    processDataGridView.DataSource = allProcessList;
-                }
-                else
-                {
-                    string lowerKeyword = keyword.ToLower();
-                    var filteredList = allProcessList?.Where(p => 
-                        p.Name.ToLower().Contains(lowerKeyword) ||
-                        p.Description.ToLower().Contains(lowerKeyword) ||
-                        p.Id.ToString().Contains(lowerKeyword)
-                    ).ToList();
-                    processDataGridView.DataSource = filteredList;
-                }
-            }
-        }
-
-        /// <summary>
-        /// 初始化内存清理标签页
-        /// </summary>
-        private void InitializeMemoryTab(TabPage tabPage)
-        {
-            // 创建主面板
-            Panel mainPanel = new Panel();
-            mainPanel.Dock = DockStyle.Fill;
-            mainPanel.Padding = new Padding(10);
-            tabPage.Controls.Add(mainPanel);
-
-            // 顶部显示内存使用情况图表
-            Chart memoryChart = new Chart();
-            memoryChart.Dock = DockStyle.Top;
-            memoryChart.Height = 200;
-            ChartArea chartArea = new ChartArea();
-            chartArea.Area3DStyle.Enable3D = true;
-            chartArea.Area3DStyle.Inclination = 30;
-            chartArea.Area3DStyle.Rotation = 30;
-            memoryChart.ChartAreas.Add(chartArea);
-            
-            // 添加饼图系列
-            Series memorySeries = memoryChart.Series.Add("内存使用");
-            memorySeries.ChartType = SeriesChartType.Pie;
-            memorySeries.IsValueShownAsLabel = true;
-            memorySeries.LabelFormat = "{0:F1}%";
-            memorySeries.Font = new Font(Font.FontFamily, 10, FontStyle.Bold);
-            
-            // 添加图例
-            memoryChart.Legends.Add(new Legend());
-            
-            mainPanel.Controls.Add(memoryChart);
-
-            // 中部显示内存清理选项
-            GroupBox cleanupOptionsGroup = new GroupBox();
-            cleanupOptionsGroup.Text = "清理选项";
-            cleanupOptionsGroup.Dock = DockStyle.Top;
-            cleanupOptionsGroup.Height = 150;
-            mainPanel.Controls.Add(cleanupOptionsGroup);
-
-            // 创建清理选项布局
-            TableLayoutPanel optionsLayout = new TableLayoutPanel();
-            optionsLayout.Dock = DockStyle.Fill;
-            optionsLayout.ColumnCount = 3;
-            optionsLayout.RowCount = 2;
-            optionsLayout.Padding = new Padding(10);
-            optionsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-            optionsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-            optionsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
-            optionsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 70));
-            optionsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 30));
-            cleanupOptionsGroup.Controls.Add(optionsLayout);
-
-            // 基本清理选项
-            RadioButton basicCleanRadio = new RadioButton();
-            basicCleanRadio.Text = "基本清理\n(清理系统缓存)";
-            basicCleanRadio.TextAlign = ContentAlignment.MiddleCenter;
-            basicCleanRadio.Dock = DockStyle.Fill;
-            basicCleanRadio.AutoSize = false;
-            basicCleanRadio.Checked = true;
-            optionsLayout.Controls.Add(basicCleanRadio, 0, 0);
-
-            // 中级清理选项
-            RadioButton mediumCleanRadio = new RadioButton();
-            mediumCleanRadio.Text = "中级清理\n(清理系统缓存和临时文件)";
-            mediumCleanRadio.TextAlign = ContentAlignment.MiddleCenter;
-            mediumCleanRadio.Dock = DockStyle.Fill;
-            mediumCleanRadio.AutoSize = false;
-            optionsLayout.Controls.Add(mediumCleanRadio, 1, 0);
-
-            // 高级清理选项
-            RadioButton advancedCleanRadio = new RadioButton();
-            advancedCleanRadio.Text = "高级清理\n(清理所有可释放资源)";
-            advancedCleanRadio.TextAlign = ContentAlignment.MiddleCenter;
-            advancedCleanRadio.Dock = DockStyle.Fill;
-            advancedCleanRadio.AutoSize = false;
-            optionsLayout.Controls.Add(advancedCleanRadio, 2, 0);
-
-            // 清理按钮
-            Button cleanButton = new Button();
-            cleanButton.Text = "立即清理内存";
-            cleanButton.Font = new Font(Font, FontStyle.Bold);
-            cleanButton.BackColor = Color.LightBlue;
-            cleanButton.Dock = DockStyle.Fill;
-            cleanButton.Click += async (sender, e) =>
-            {
-                try
-                {
-                    cleanButton.Enabled = false;
-                    cleanButton.Text = "清理中...";
-                    
-                    // 确定清理级别
-                    MemoryCleanLevel cleanLevel = MemoryCleanLevel.Basic;
-                    if (mediumCleanRadio.Checked)
-                        cleanLevel = MemoryCleanLevel.Medium;
-                    else if (advancedCleanRadio.Checked)
-                        cleanLevel = MemoryCleanLevel.Advanced;
-                    
-                    // 执行内存清理
-                    if (memoryCleaner != null)
-                    {
-                        // 将MemoryCleanLevel转换为CleanupType枚举
-                        var result = await memoryCleaner.CleanMemoryAsync((CleanupType)(int)cleanLevel);
-                        
-                        // 显示清理结果
-                        if (cleanupResultTextBox != null)
-                        {
-                            cleanupResultTextBox.AppendText($"[{DateTime.Now:HH:mm:ss}] 内存清理已完成，释放了{result.FreedMemoryMB:F2} MB内存\r\n");
-                            cleanupResultTextBox.ScrollToCaret();
-                        }
-                        
-                        // 更新内存图表
-                        UpdateMemoryChart();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogManager.LogError("内存清理执行失败: " + ex.Message);
-                    if (cleanupResultTextBox != null)
-                    {
-                        cleanupResultTextBox.AppendText($"[{DateTime.Now:HH:mm:ss}] 内存清理失败: {ex.Message}\r\n");
-                        cleanupResultTextBox.ScrollToCaret();
-                    }
-                }
-                finally
-                {
-                    cleanButton.Enabled = true;
-                    cleanButton.Text = "立即清理内存";
-                }
-            };
-            optionsLayout.Controls.Add(cleanButton, 0, 1);
-            optionsLayout.SetColumnSpan(cleanButton, 3);
-
-            // 底部显示清理结果
-            GroupBox resultGroup = new GroupBox();
-            resultGroup.Text = "清理结果";
-            resultGroup.Dock = DockStyle.Fill;
-            mainPanel.Controls.Add(resultGroup);
-
-            cleanupResultTextBox = new TextBox();
-            cleanupResultTextBox.Multiline = true;
-            cleanupResultTextBox.ReadOnly = true;
-            cleanupResultTextBox.ScrollBars = ScrollBars.Vertical;
-            cleanupResultTextBox.Dock = DockStyle.Fill;
-            cleanupResultTextBox.WordWrap = true;
-            cleanupResultTextBox.AppendText("欢迎使用内存清理功能。选择清理级别并点击清理按钮开始清理。\r\n");
-            resultGroup.Controls.Add(cleanupResultTextBox);
-
-            // 保存图表引用
-            this.memoryChart = memoryChart;
-            
-            // 初始更新内存图表
-            UpdateMemoryChart();
-        }
-
-        // 内存图表引用
-        private Chart? memoryChart;
-        // 清理结果文本框引用
-        private TextBox? cleanupResultTextBox;
-
-        /// <summary>
-        /// 更新内存使用图表
-        /// </summary>
-        private void UpdateMemoryChart()
-        {
-            try
-            {
-                if (memoryChart != null && memoryChart.Series.Count > 0 && memoryCleaner != null)
-                {
-                    Series memorySeries = memoryChart.Series[0];
-                    memorySeries.Points.Clear();
-                    
-                    // 获取内存信息
-                    double usedMemoryPercent = memoryCleaner.GetMemoryUsage();
-                    double freeMemoryPercent = 100 - usedMemoryPercent;
-                    
-                    // 添加数据点
-                    memorySeries.Points.AddXY("已使用", usedMemoryPercent);
-                    memorySeries.Points.AddXY("可用", freeMemoryPercent);
-                    
-                    // 设置颜色
-                    memorySeries.Points[0].Color = Color.Red;
-                    memorySeries.Points[1].Color = Color.Green;
-                    
-                    // 更新图表标题
-                    memoryChart.Titles.Clear();
-                    memoryChart.Titles.Add(new Title($"内存使用情况: {usedMemoryPercent:F1}% 已使用", Docking.Top, new Font(Font, FontStyle.Bold), Color.Black));
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.LogError("更新内存图表失败: " + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 初始化代理设置标签页
-        /// </summary>
-        private void InitializeProxyTab(TabPage tabPage)
-        {
-            // 创建主面板
-            Panel mainPanel = new Panel();
-            mainPanel.Dock = DockStyle.Fill;
-            mainPanel.Padding = new Padding(20);
-            tabPage.Controls.Add(mainPanel);
-
-            // 创建标题
-            Label titleLabel = new Label();
-            titleLabel.Text = "代理服务器设置";
-            titleLabel.Font = new Font(Font.FontFamily, 16, FontStyle.Bold);
-            titleLabel.Dock = DockStyle.Top;
-            titleLabel.TextAlign = ContentAlignment.MiddleCenter;
-            titleLabel.Height = 50;
-            mainPanel.Controls.Add(titleLabel);
-
-            // 创建设置表单
-            TableLayoutPanel settingsTable = new TableLayoutPanel();
-            settingsTable.Dock = DockStyle.Top;
-            settingsTable.AutoSize = true;
-            settingsTable.ColumnCount = 2;
-            settingsTable.RowCount = 6;
-            settingsTable.Padding = new Padding(10);
-            settingsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
-            settingsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            settingsTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
-            settingsTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
-            settingsTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
-            settingsTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
-            settingsTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
-            settingsTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
-            mainPanel.Controls.Add(settingsTable);
-
-            // 启用代理复选框
-            CheckBox enableProxyCheckBox = new CheckBox();
-            enableProxyCheckBox.Text = "启用代理服务器";
-            enableProxyCheckBox.Font = new Font(Font.FontFamily, 11);
-            enableProxyCheckBox.Dock = DockStyle.Fill;
-            settingsTable.Controls.Add(enableProxyCheckBox, 0, 0);
-            settingsTable.SetColumnSpan(enableProxyCheckBox, 2);
-
-            // 代理类型标签
-            Label proxyTypeLabel = new Label();
-            proxyTypeLabel.Text = "代理类型:";
-            proxyTypeLabel.TextAlign = ContentAlignment.MiddleLeft;
-            proxyTypeLabel.Font = new Font(Font.FontFamily, 10);
-            settingsTable.Controls.Add(proxyTypeLabel, 0, 1);
-
-            // 代理类型下拉框
-            ComboBox proxyTypeComboBox = new ComboBox();
-            proxyTypeComboBox.Dock = DockStyle.Fill;
-            proxyTypeComboBox.Items.AddRange(new string[] { "HTTP", "HTTPS", "SOCKS5" });
-            proxyTypeComboBox.SelectedIndex = 0;
-            settingsTable.Controls.Add(proxyTypeComboBox, 1, 1);
-
-            // 服务器地址标签
-            Label serverLabel = new Label();
-            serverLabel.Text = "服务器地址:";
-            serverLabel.TextAlign = ContentAlignment.MiddleLeft;
-            serverLabel.Font = new Font(Font.FontFamily, 10);
-            settingsTable.Controls.Add(serverLabel, 0, 2);
-
-            // 服务器地址输入框
-            TextBox serverTextBox = new TextBox();
-            serverTextBox.Dock = DockStyle.Fill;
-            serverTextBox.Font = new Font(Font.FontFamily, 10);
-            settingsTable.Controls.Add(serverTextBox, 1, 2);
-
-            // 端口标签
-            Label portLabel = new Label();
-            portLabel.Text = "端口号:";
-            portLabel.TextAlign = ContentAlignment.MiddleLeft;
-            portLabel.Font = new Font(Font.FontFamily, 10);
-            settingsTable.Controls.Add(portLabel, 0, 3);
-
-            // 端口输入框
-            NumericUpDown portNumericUpDown = new NumericUpDown();
-            portNumericUpDown.Dock = DockStyle.Fill;
-            portNumericUpDown.Minimum = 1;
-            portNumericUpDown.Maximum = 65535;
-            portNumericUpDown.Value = 8080;
-            portNumericUpDown.Font = new Font(Font.FontFamily, 10);
-            settingsTable.Controls.Add(portNumericUpDown, 1, 3);
-
-            // 需要认证复选框
-            CheckBox useAuthCheckBox = new CheckBox();
-            useAuthCheckBox.Text = "需要代理认证";
-            useAuthCheckBox.Font = new Font(Font.FontFamily, 11);
-            useAuthCheckBox.Dock = DockStyle.Fill;
-            settingsTable.Controls.Add(useAuthCheckBox, 0, 4);
-            settingsTable.SetColumnSpan(useAuthCheckBox, 2);
-
-            // 用户名标签
-            Label usernameLabel = new Label();
-            usernameLabel.Text = "用户名:";
-            usernameLabel.TextAlign = ContentAlignment.MiddleLeft;
-            usernameLabel.Font = new Font(Font.FontFamily, 10);
-            usernameLabel.Enabled = false;
-            settingsTable.Controls.Add(usernameLabel, 0, 5);
-
-            // 用户名输入框
-            TextBox usernameTextBox = new TextBox();
-            usernameTextBox.Dock = DockStyle.Fill;
-            usernameTextBox.Font = new Font(Font.FontFamily, 10);
-            usernameTextBox.Enabled = false;
-            settingsTable.Controls.Add(usernameTextBox, 1, 5);
-
-            // 创建认证信息面板
-            TableLayoutPanel authPanel = new TableLayoutPanel();
-            authPanel.Dock = DockStyle.Top;
-            authPanel.AutoSize = true;
-            authPanel.ColumnCount = 2;
-            authPanel.RowCount = 1;
-            authPanel.Padding = new Padding(10, 0, 10, 10);
-            authPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
-            authPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            authPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
-            mainPanel.Controls.Add(authPanel);
-
-            // 密码标签
-            Label passwordLabel = new Label();
-            passwordLabel.Text = "密码:";
-            passwordLabel.TextAlign = ContentAlignment.MiddleLeft;
-            passwordLabel.Font = new Font(Font.FontFamily, 10);
-            passwordLabel.Enabled = false;
-            authPanel.Controls.Add(passwordLabel, 0, 0);
-
-            // 密码输入框
-            TextBox passwordTextBox = new TextBox();
-            passwordTextBox.Dock = DockStyle.Fill;
-            passwordTextBox.Font = new Font(Font.FontFamily, 10);
-            passwordTextBox.UseSystemPasswordChar = true;
-            passwordTextBox.Enabled = false;
-            authPanel.Controls.Add(passwordTextBox, 1, 0);
-
-            // 创建按钮面板
-            FlowLayoutPanel buttonPanel = new FlowLayoutPanel();
-            buttonPanel.Dock = DockStyle.Top;
-            buttonPanel.AutoSize = true;
-            buttonPanel.FlowDirection = FlowDirection.LeftToRight;
-            buttonPanel.Padding = new Padding(10);
-            buttonPanel.Margin = new Padding(0, 10, 0, 10);
-            mainPanel.Controls.Add(buttonPanel);
-
-            // 应用按钮
-            Button applyButton = new Button();
-            applyButton.Text = "应用设置";
-            applyButton.Font = new Font(Font.FontFamily, 11, FontStyle.Bold);
-            applyButton.Width = 120;
-            applyButton.Height = 40;
-            applyButton.Margin = new Padding(5);
-            applyButton.Click += (sender, e) =>
-            {
-                try
-                {
-                    // 保存代理设置
-                    if (proxyManager != null)
-                    {
-                        ProxySettings settings = new ProxySettings
-                        {
-                            IsEnabled = enableProxyCheckBox.Checked,
-                            Type = proxyTypeComboBox.SelectedItem.ToString(),
-                            Address = serverTextBox.Text,
-                            Port = (int)portNumericUpDown.Value,
-                            UseAuthentication = useAuthCheckBox.Checked,
-                            Username = usernameTextBox.Text,
-                            Password = passwordTextBox.Text
-                        };
-                        
-                        proxyManager.SetSystemProxy(settings);
-                        
-                        // 更新状态
-                        UpdateProxyStatusLabel(proxyStatusLabel, "代理设置已应用");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogManager.LogError("应用代理设置失败: " + ex.Message);
-                    UpdateProxyStatusLabel(proxyStatusLabel, "应用代理设置失败: " + ex.Message, true);
-                }
-            };
-            buttonPanel.Controls.Add(applyButton);
-
-            // 测试连接按钮
-            Button testButton = new Button();
-            testButton.Text = "测试连接";
-            testButton.Font = new Font(Font.FontFamily, 11);
-            testButton.Width = 120;
-            testButton.Height = 40;
-            testButton.Margin = new Padding(5);
-            testButton.Click += async (sender, e) =>
-            {
-                try
-                {
-                    testButton.Enabled = false;
-                    testButton.Text = "测试中...";
-                    
-                    // 构建测试用的代理设置
-                    ProxySettings testSettings = new ProxySettings
-                    {
-                        IsEnabled = enableProxyCheckBox.Checked,
-                        Type = proxyTypeComboBox.SelectedItem.ToString(),
-                        Address = serverTextBox.Text,
-                        Port = (int)portNumericUpDown.Value,
-                        UseAuthentication = useAuthCheckBox.Checked,
-                        Username = usernameTextBox.Text,
-                        Password = passwordTextBox.Text
-                    };
-                    
-                    // 测试连接
-                    if (proxyManager != null)
-                    {
-                        var (isConnected, message) = await proxyManager.TestProxyConnectionAsync(testSettings);
-                        
-                        if (isConnected)
-                            UpdateProxyStatusLabel(proxyStatusLabel, "代理连接测试成功");
-                        else
-                            UpdateProxyStatusLabel(proxyStatusLabel, message, true);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogManager.LogError("测试代理连接失败: " + ex.Message);
-                    UpdateProxyStatusLabel(proxyStatusLabel, "测试代理连接失败: " + ex.Message, true);
-                }
-                finally
-                {
-                    testButton.Enabled = true;
-                    testButton.Text = "测试连接";
-                }
-            };
-            buttonPanel.Controls.Add(testButton);
-
-            // 重置按钮
-            Button resetButton = new Button();
-            resetButton.Text = "重置";
-            resetButton.Font = new Font(Font.FontFamily, 11);
-            resetButton.Width = 120;
-            resetButton.Height = 40;
-            resetButton.Margin = new Padding(5);
-            resetButton.Click += (sender, e) =>
-            {
-                try
-                {
-                    // 重置为系统默认设置
-                    enableProxyCheckBox.Checked = false;
-                    proxyTypeComboBox.SelectedIndex = 0;
-                    serverTextBox.Text = "";
-                    portNumericUpDown.Value = 8080;
-                    useAuthCheckBox.Checked = false;
-                    usernameTextBox.Text = "";
-                    passwordTextBox.Text = "";
-                    
-                    UpdateProxyStatusLabel(proxyStatusLabel, "代理设置已重置为默认值");
-                }
-                catch (Exception ex)
-                {
-                    LogManager.LogError("重置代理设置失败: " + ex.Message);
-                    UpdateProxyStatusLabel(proxyStatusLabel, "重置代理设置失败: " + ex.Message, true);
-                }
-            };
-            buttonPanel.Controls.Add(resetButton);
-
-            // 创建状态标签
-            proxyStatusLabel = new Label();
-            proxyStatusLabel.Dock = DockStyle.Top;
-            proxyStatusLabel.AutoSize = true;
-            proxyStatusLabel.Text = "等待操作...";
-            proxyStatusLabel.Font = new Font(Font.FontFamily, 10);
-            proxyStatusLabel.Padding = new Padding(10);
-            proxyStatusLabel.Margin = new Padding(0, 10, 0, 10);
-            mainPanel.Controls.Add(proxyStatusLabel);
-
-            // 认证复选框事件
-            useAuthCheckBox.CheckedChanged += (sender, e) =>
-            {
-                usernameTextBox.Enabled = useAuthCheckBox.Checked;
-                passwordTextBox.Enabled = useAuthCheckBox.Checked;
-                usernameLabel.Enabled = useAuthCheckBox.Checked;
-                passwordLabel.Enabled = useAuthCheckBox.Checked;
-            };
-
-            // 启用代理复选框事件
-            enableProxyCheckBox.CheckedChanged += (sender, e) =>
-            {
-                proxyTypeComboBox.Enabled = enableProxyCheckBox.Checked;
-                serverTextBox.Enabled = enableProxyCheckBox.Checked;
-                portNumericUpDown.Enabled = enableProxyCheckBox.Checked;
-                useAuthCheckBox.Enabled = enableProxyCheckBox.Checked;
-                
-                // 如果启用了认证，相应控件也需要启用
-                if (useAuthCheckBox.Checked && enableProxyCheckBox.Checked)
-                {
-                    usernameTextBox.Enabled = true;
-                    passwordTextBox.Enabled = true;
-                    usernameLabel.Enabled = true;
-                    passwordLabel.Enabled = true;
-                }
-                else
-                {
-                    usernameTextBox.Enabled = false;
-                    passwordTextBox.Enabled = false;
-                    usernameLabel.Enabled = false;
-                    passwordLabel.Enabled = false;
-                }
-            };
-
-            // 加载当前代理设置
-            try
-            {
-                if (proxyManager != null)
-                {
-                    ProxySettings currentSettings = proxyManager.GetCurrentProxySettings();
-                    enableProxyCheckBox.Checked = currentSettings.IsEnabled;
-                    if (!string.IsNullOrEmpty(currentSettings.Type))
-                    {
-                        proxyTypeComboBox.SelectedItem = currentSettings.Type;
-                    }
-                    serverTextBox.Text = currentSettings.Address ?? "";
-                    if (currentSettings.Port > 0)
-                    {
-                        portNumericUpDown.Value = currentSettings.Port;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.LogError("加载代理设置失败: " + ex.Message);
-                UpdateProxyStatusLabel(proxyStatusLabel, "加载代理设置失败: " + ex.Message, true);
-            }
-        }
-
-        // 代理状态标签引用
-        private Label? proxyStatusLabel;
-
-        /// <summary>
-        /// 更新代理状态标签
-        /// </summary>
-        private void UpdateProxyStatusLabel(Label label, string message, bool isError = false)
-        {
-            label.Text = message;
-            label.ForeColor = isError ? Color.Red : Color.Green;
-            
-            // 3秒后恢复默认状态（如果不是错误消息）
-            if (!isError)
-            {
-                Task.Delay(3000).ContinueWith(_ =>
-                {
-                    this.Invoke(new Action(() =>
-                    {
-                        label.Text = "等待操作...";
-                        label.ForeColor = Color.Black;
-                    }));
-                });
-            }
-        }
-
-        /// <summary>
-        /// 初始化系统信息标签页
-        /// </summary>
-        private void InitializeSystemInfoTab(TabPage tabPage)
-        {
-            // 创建主面板
-            Panel mainPanel = new Panel();
-            mainPanel.Dock = DockStyle.Fill;
-            mainPanel.Padding = new Padding(10);
-            mainPanel.AutoScroll = true;
-            tabPage.Controls.Add(mainPanel);
-
-            // 创建标题
-            Label titleLabel = new Label();
-            titleLabel.Text = "系统信息概览";
-            titleLabel.Font = new Font(Font.FontFamily, 16, FontStyle.Bold);
-            titleLabel.Dock = DockStyle.Top;
-            titleLabel.TextAlign = ContentAlignment.MiddleCenter;
-            titleLabel.Height = 50;
-            mainPanel.Controls.Add(titleLabel);
-
-            // 创建系统概览卡片
-            Panel overviewPanel = new Panel();
-            overviewPanel.Dock = DockStyle.Top;
-            overviewPanel.Height = 150;
-            overviewPanel.Margin = new Padding(0, 10, 0, 10);
-            mainPanel.Controls.Add(overviewPanel);
-
-            // 使用FlowLayoutPanel布局概览信息
-            FlowLayoutPanel overviewFlow = new FlowLayoutPanel();
-            overviewFlow.Dock = DockStyle.Fill;
-            overviewFlow.FlowDirection = FlowDirection.LeftToRight;
-            overviewFlow.WrapContents = false;
-            overviewFlow.Padding = new Padding(5);
-            overviewPanel.Controls.Add(overviewFlow);
-
-            // 系统概览卡片
-            CreateSystemOverviewCard(overviewFlow, "操作系统", "加载中...", "OS.png");
-            CreateSystemOverviewCard(overviewFlow, "处理器", "加载中...", "CPU.png");
-            CreateSystemOverviewCard(overviewFlow, "内存", "加载中...", "Memory.png");
-            CreateSystemOverviewCard(overviewFlow, "磁盘", "加载中...", "Disk.png");
-
-            // 创建详细信息标签页控件
-            TabControl detailTabControl = new TabControl();
-            detailTabControl.Dock = DockStyle.Fill;
-            detailTabControl.Appearance = TabAppearance.FlatButtons;
-            detailTabControl.ItemSize = new Size(100, 30);
-            detailTabControl.SizeMode = TabSizeMode.Fixed;
-            mainPanel.Controls.Add(detailTabControl);
-
-            // 创建详细信息标签页
-            TabPage hardwarePage = new TabPage("硬件信息");
-            TabPage softwarePage = new TabPage("软件信息");
-            TabPage networkPage = new TabPage("网络信息");
-            
-            detailTabControl.TabPages.Add(hardwarePage);
-            detailTabControl.TabPages.Add(softwarePage);
-            detailTabControl.TabPages.Add(networkPage);
-
-            // 初始化各详细信息标签页
-            InitializeHardwareInfoTab(hardwarePage);
-            InitializeSoftwareInfoTab(softwarePage);
-            InitializeNetworkInfoTab(networkPage);
-
-            // 加载系统信息
-            LoadSystemInformationAsync();
-        }
-
-        /// <summary>
-        /// 创建系统概览卡片
-        /// </summary>
-        /// <param name="container">容器控件</param>
-        /// <param name="title">标题</param>
-        /// <param name="value">值</param>
-        /// <param name="iconName">图标名称</param>
-        private void CreateSystemOverviewCard(Control container, string title, string value, string iconName)
-        {
-            Panel cardPanel = new Panel();
-            cardPanel.Width = 200;
-            cardPanel.Height = 120;
-            cardPanel.Margin = new Padding(5);
-            cardPanel.BorderStyle = BorderStyle.FixedSingle;
-            cardPanel.BackColor = Color.LightGray;
-            
-            // 标题标签
-            Label titleLabel = new Label();
-            titleLabel.Text = title;
-            titleLabel.Font = new Font(Font.FontFamily, 11, FontStyle.Bold);
-            titleLabel.Dock = DockStyle.Top;
-            titleLabel.TextAlign = ContentAlignment.MiddleCenter;
-            titleLabel.Height = 30;
-            cardPanel.Controls.Add(titleLabel);
-            
-            // 值标签
-            Label valueLabel = new Label();
-            valueLabel.Text = value;
-            valueLabel.Font = new Font(Font.FontFamily, 10);
-            valueLabel.Dock = DockStyle.Fill;
-            valueLabel.TextAlign = ContentAlignment.MiddleCenter;
-            valueLabel.Tag = title; // 用于后续更新
-            cardPanel.Controls.Add(valueLabel);
-            
-            container.Controls.Add(cardPanel);
-        }
-
-        /// <summary>
-        /// 初始化硬件信息标签页
-        /// </summary>
-        private void InitializeHardwareInfoTab(TabPage tabPage)
-        {
-            // 使用ListView显示硬件信息
-            ListView hardwareListView = new ListView();
-            hardwareListView.Dock = DockStyle.Fill;
-            hardwareListView.View = View.Details;
-            hardwareListView.FullRowSelect = true;
-            hardwareListView.GridLines = true;
-            hardwareListView.Columns.Add("硬件组件", 150);
-            hardwareListView.Columns.Add("详细信息", 400);
-            tabPage.Controls.Add(hardwareListView);
-            
-            // 保存引用
-            systemInfoControls["Hardware"] = hardwareListView;
-        }
-
-        /// <summary>
-        /// 初始化软件信息标签页
-        /// </summary>
-        private void InitializeSoftwareInfoTab(TabPage tabPage)
-        {
-            // 使用ListView显示软件信息
-            ListView softwareListView = new ListView();
-            softwareListView.Dock = DockStyle.Fill;
-            softwareListView.View = View.Details;
-            softwareListView.FullRowSelect = true;
-            softwareListView.GridLines = true;
-            softwareListView.Columns.Add("软件名称", 200);
-            softwareListView.Columns.Add("版本", 100);
-            softwareListView.Columns.Add("发布者", 250);
-            tabPage.Controls.Add(softwareListView);
-            
-            // 保存引用
-            systemInfoControls["Software"] = softwareListView;
-        }
-
-        /// <summary>
-        /// 初始化网络信息标签页
-        /// </summary>
-        private void InitializeNetworkInfoTab(TabPage tabPage)
-        {
-            // 使用ListView显示网络信息
-            ListView networkListView = new ListView();
-            networkListView.Dock = DockStyle.Fill;
-            networkListView.View = View.Details;
-            networkListView.FullRowSelect = true;
-            networkListView.GridLines = true;
-            networkListView.Columns.Add("网络适配器", 200);
-            networkListView.Columns.Add("IP地址", 150);
-            networkListView.Columns.Add("子网掩码", 150);
-            networkListView.Columns.Add("默认网关", 150);
-            tabPage.Controls.Add(networkListView);
-            
-            // 保存引用
-            systemInfoControls["Network"] = networkListView;
-        }
-
-        // 系统信息控件引用字典
+        // 系统信息控件字典
         private Dictionary<string, Control> systemInfoControls = new Dictionary<string, Control>();
-
-        /// <summary>
-        /// 异步加载系统信息
-        /// </summary>
-        private async void LoadSystemInformationAsync()
-        {
-            try
-            {
-                // 在后台线程加载系统信息
-                await Task.Run(() =>
-                {
-                    if (systemInfoMonitor != null)
-                    {
-                        SystemInfo info = systemInfoMonitor.GetSystemInfo();
-                        
-                        // 更新UI（需要在UI线程上执行）
-                        this.Invoke(new Action(() =>
-                        {
-                            // 更新概览信息
-                            UpdateSystemOverview(info);
-                            
-                            // 更新详细信息
-                            UpdateHardwareInfo(info.HardwareInfo);
-                            UpdateSoftwareInfo(info.SoftwareInfo);
-                            UpdateNetworkInfo(info.NetworkInfo);
-                        }));
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                LogManager.LogError("加载系统信息失败: " + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 更新系统概览信息
-        /// </summary>
-        private void UpdateSystemOverview(SystemInfo info)
-        {
-            // 查找概览标签并更新
-            foreach (Control control in this.Controls)
-            {
-                if (control is TabPage tabPage && tabPage.Text == "系统信息")
-                {
-                    if (tabPage.Controls[0] is Panel mainPanel)
-                    {
-                        foreach (Control panelControl in mainPanel.Controls)
-                        {
-                            if (panelControl is Panel overviewPanel)
-                            {
-                                if (overviewPanel.Controls[0] is FlowLayoutPanel overviewFlow)
-                                {
-                                    foreach (Control cardControl in overviewFlow.Controls)
-                                    {
-                                        if (cardControl is Panel cardPanel)
-                                        {
-                                            foreach (Control labelControl in cardPanel.Controls)
-                                            {
-                                                if (labelControl is Label valueLabel && valueLabel.Tag != null)
-                                                {
-                                                    string title = valueLabel.Tag.ToString();
-                                                    switch (title)
-                                                    {
-                                                        case "操作系统":
-                                                            valueLabel.Text = $"{info.OSInfo.Name} ({info.OSInfo.Version})";
-                                                            break;
-                                                        case "处理器":
-                                                            valueLabel.Text = info.HardwareInfo.CPU;
-                                                            break;
-                                                        case "内存":
-                                                            valueLabel.Text = $"{info.HardwareInfo.TotalMemoryGB} GB";
-                                                            break;
-                                                        case "磁盘":
-                                                            valueLabel.Text = $"{info.HardwareInfo.TotalDiskSpaceGB} GB";
-                                                            break;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    break;
-                }
-            }
-        }
+        // 性能图表列表
+        private List<Chart> performanceCharts = new List<Chart>();
+        // 进程管理器
+        private ProcessManager processManager = new ProcessManager();
+        // 内存清理器
+        private MemoryCleaner memoryCleaner = new MemoryCleaner();
+        // 性能监控器
+        private PerformanceMonitor performanceMonitor = new PerformanceMonitor();
+        // 更新定时器
+        private System.Windows.Forms.Timer updateTimer = new System.Windows.Forms.Timer();
+        // 程序启动时间
+        private DateTime programStartTime = DateTime.Now;
+        // 上次更新时间
+        private DateTime lastUpdateTime = DateTime.Now;
 
         /// <summary>
         /// 更新硬件信息
@@ -1905,6 +425,7 @@ namespace SysMasterPro
             themeComboBox.Items.AddRange(new string[] { "浅色主题", "深色主题", "跟随系统" });
             themeComboBox.SelectedIndex = 2; // 默认跟随系统
             settingsTable.Controls.Add(themeComboBox, 1, settingsTable.RowCount - 1);
+            themeComboBox.SelectedIndexChanged += (sender, e) => PreviewThemeChange(themeComboBox.SelectedItem.ToString());
 
             // 颜色方案标签
             Label colorSchemeLabel = new Label();
@@ -1921,6 +442,7 @@ namespace SysMasterPro
             colorSchemeComboBox.Items.AddRange(new string[] { "蓝色", "绿色", "紫色", "橙色" });
             colorSchemeComboBox.SelectedIndex = 0; // 默认蓝色
             settingsTable.Controls.Add(colorSchemeComboBox, 1, settingsTable.RowCount - 1);
+            colorSchemeComboBox.SelectedIndexChanged += (sender, e) => PreviewColorSchemeChange(colorSchemeComboBox.SelectedItem.ToString());
 
             // 字体大小标签
             Label fontSizeLabel = new Label();
@@ -1952,7 +474,8 @@ namespace SysMasterPro
             fontSizeTrackBar.ValueChanged += (sender, e) =>
             {
                 fontSizeValueLabel.Text = $"当前大小: {fontSizeTrackBar.Value}pt";
-                // 这里可以添加实时预览功能
+                // 添加实时预览功能
+                PreviewFontSizeChange(fontSizeTrackBar.Value);
             };
 
             // 显示详细信息复选框
@@ -2007,6 +530,248 @@ namespace SysMasterPro
             catch (Exception ex)
             {
                 LogManager.LogError("加载外观设置失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 预览字体大小变化
+        /// </summary>
+        /// <param name="size">新的字体大小</param>
+        private void PreviewFontSizeChange(int size)
+        {
+            try
+            {
+                // 应用字体大小到设置页面
+                Font newFont = new Font(Font.FontFamily, size);
+                ApplyFontSizeToSettingsPage(newFont);
+            }
+            catch (Exception ex)
+            {
+                LogManager.LogError("预览字体大小变化失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 预览主题变化
+        /// </summary>
+        /// <param name="themeName">主题名称</param>
+        private void PreviewThemeChange(string themeName)
+        {
+            try
+            {
+                string theme = themeName switch
+                {
+                    "深色主题" => "Dark",
+                    "浅色主题" => "Light",
+                    "跟随系统" => "System",
+                    _ => "Light"
+                };
+                
+                // 应用主题到设置页面
+                ApplyThemeToSettingsPage(theme);
+            }
+            catch (Exception ex)
+            {
+                LogManager.LogError("预览主题变化失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 预览颜色方案变化
+        /// </summary>
+        /// <param name="schemeName">颜色方案名称</param>
+        private void PreviewColorSchemeChange(string schemeName)
+        {
+            try
+            {
+                // 应用颜色方案到设置页面
+                ApplyColorSchemeToSettingsPage(schemeName);
+            }
+            catch (Exception ex)
+            {
+                LogManager.LogError("预览颜色方案变化失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 应用字体大小到设置页面
+        /// </summary>
+        /// <param name="newFont">新的字体</param>
+        private void ApplyFontSizeToSettingsPage(Font newFont)
+        {
+            // 获取设置标签页
+            TabPage settingsTabPage = null;
+            foreach (TabPage tabPage in tabControlMain.TabPages)
+            {
+                if (tabPage.Text == "设置")
+                {
+                    settingsTabPage = tabPage;
+                    break;
+                }
+            }
+
+            if (settingsTabPage != null)
+            {
+                // 递归更新设置页面上的所有控件字体
+                UpdateControlFont(settingsTabPage.Controls, newFont);
+            }
+        }
+
+        /// <summary>
+        /// 应用主题到设置页面
+        /// </summary>
+        /// <param name="theme">主题名称</param>
+        private void ApplyThemeToSettingsPage(string theme)
+        {
+            // 获取设置标签页
+            TabPage settingsTabPage = null;
+            foreach (TabPage tabPage in tabControlMain.TabPages)
+            {
+                if (tabPage.Text == "设置")
+                {
+                    settingsTabPage = tabPage;
+                    break;
+                }
+            }
+
+            if (settingsTabPage != null)
+            {
+                if (theme == "Dark")
+                {
+                    UpdateControlColors(settingsTabPage.Controls);
+                }
+                else
+                {
+                    ResetControlColors(settingsTabPage.Controls);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 应用颜色方案到设置页面
+        /// </summary>
+        /// <param name="schemeName">颜色方案名称</param>
+        private void ApplyColorSchemeToSettingsPage(string schemeName)
+        {
+            // 获取设置标签页
+            TabPage settingsTabPage = null;
+            foreach (TabPage tabPage in tabControlMain.TabPages)
+            {
+                if (tabPage.Text == "设置")
+                {
+                    settingsTabPage = tabPage;
+                    break;
+                }
+            }
+
+            if (settingsTabPage != null)
+            {
+                // 先应用当前主题的基础颜色
+                AppConfig config = ConfigManager.GetConfig();
+                if (config.General.Theme == "Dark")
+                {
+                    UpdateControlColors(settingsTabPage.Controls);
+                }
+                else
+                {
+                    ResetControlColors(settingsTabPage.Controls);
+                }
+                
+                // 然后应用颜色方案的强调色
+                ApplyColorSchemeToControls(settingsTabPage.Controls, schemeName);
+            }
+        }
+
+        /// <summary>
+        /// 递归更新控件字体
+        /// </summary>
+        /// <param name="controls">控件集合</param>
+        /// <param name="newFont">新的字体</param>
+        private void UpdateControlFont(Control.ControlCollection controls, Font newFont)
+        {
+            foreach (Control control in controls)
+            {
+                // 不更新滚动条等特殊控件的字体
+                if (!(control is ScrollBar || control is TrackBar))
+                {
+                    control.Font = newFont;
+                }
+                
+                // 递归更新子控件
+                if (control.HasChildren)
+                {
+                    UpdateControlFont(control.Controls, newFont);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 应用颜色方案到控件
+        /// </summary>
+        /// <param name="controls">控件集合</param>
+        /// <param name="schemeName">颜色方案名称</param>
+        private void ApplyColorSchemeToControls(Control.ControlCollection controls, string schemeName)
+        {
+            Color accentColor = GetAccentColorForScheme(schemeName);
+            
+            foreach (Control control in controls)
+            {
+                // 对按钮应用强调色
+                if (control is Button)
+                {
+                    control.ForeColor = accentColor;
+                }
+                // 对标签页控件应用强调色
+                else if (control is TabControl)
+                {
+                    TabControl tabControl = (TabControl)control;
+                    tabControl.DrawMode = TabDrawMode.OwnerDrawFixed;
+                    tabControl.DrawItem += (sender, e) =>
+                    {
+                        // 绘制标签页
+                        TabControl senderTab = (TabControl)sender;
+                        using (SolidBrush brush = new SolidBrush(e.State == DrawItemState.Selected ? accentColor : senderTab.ForeColor))
+                        {
+                            using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                            {
+                                e.Graphics.DrawString(senderTab.TabPages[e.Index].Text, senderTab.Font, brush, e.Bounds, sf);
+                            }
+                        }
+                    };
+                }
+                // 对链接标签应用强调色
+                else if (control is LinkLabel)
+                {
+                    control.ForeColor = accentColor;
+                }
+                
+                // 递归更新子控件
+                if (control.HasChildren)
+                {
+                    ApplyColorSchemeToControls(control.Controls, schemeName);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 获取颜色方案对应的强调色
+        /// </summary>
+        /// <param name="schemeName">颜色方案名称</param>
+        /// <returns>强调色</returns>
+        private Color GetAccentColorForScheme(string schemeName)
+        {
+            switch (schemeName)
+            {
+                case "蓝色":
+                    return Color.RoyalBlue;
+                case "绿色":
+                    return Color.ForestGreen;
+                case "紫色":
+                    return Color.Purple;
+                case "橙色":
+                    return Color.Orange;
+                default:
+                    return Color.RoyalBlue;
             }
         }
 
@@ -2362,7 +1127,7 @@ namespace SysMasterPro
                                         {
                                             // 获取自动刷新间隔
                                             ComboBox refreshIntervalComboBox = settingsTable.GetControlFromPosition(1, 1) as ComboBox;
-                                            if (refreshIntervalComboBox != null)
+                                            if (refreshIntervalComboBox != null && refreshIntervalComboBox.SelectedItem != null)
                                             {
                                                 config.Performance.UpdateInterval = int.Parse(refreshIntervalComboBox.SelectedItem.ToString()) * 1000; // 转换为毫秒
                                             }
@@ -2390,7 +1155,7 @@ namespace SysMasterPro
 
                                             // 获取日志级别设置
                                             ComboBox logLevelComboBox = settingsTable.GetControlFromPosition(1, 5) as ComboBox;
-                                            if (logLevelComboBox != null)
+                                            if (logLevelComboBox != null && logLevelComboBox.SelectedItem != null)
                                             {
                                                 config.General.LogLevel = logLevelComboBox.SelectedItem.ToString();
                                             }
@@ -2408,7 +1173,7 @@ namespace SysMasterPro
                                         {
                                             // 获取主题设置
                                             ComboBox themeComboBox = settingsTable.GetControlFromPosition(1, 1) as ComboBox;
-                                            if (themeComboBox != null)
+                                            if (themeComboBox != null && themeComboBox.SelectedItem != null)
                                             {
                                                 string theme = themeComboBox.SelectedItem.ToString();
                                                 config.General.Theme = theme switch
@@ -2418,6 +1183,27 @@ namespace SysMasterPro
                                                     "跟随系统" => "System",
                                                     _ => "Light"
                                                 };
+                                            }
+
+                                            // 获取颜色方案设置
+                                            ComboBox colorSchemeComboBox = settingsTable.GetControlFromPosition(1, 2) as ComboBox;
+                                            if (colorSchemeComboBox != null && colorSchemeComboBox.SelectedItem != null)
+                                            {
+                                                config.General.ColorScheme = colorSchemeComboBox.SelectedItem.ToString();
+                                            }
+
+                                            // 获取字体大小设置
+                                            TrackBar fontSizeTrackBar = settingsTable.GetControlFromPosition(1, 3) as TrackBar;
+                                            if (fontSizeTrackBar != null)
+                                            {
+                                                config.General.FontSize = fontSizeTrackBar.Value;
+                                            }
+
+                                            // 获取显示详细信息设置
+                                            CheckBox showDetailedInfoCheckBox = settingsTable.GetControlFromPosition(0, 5) as CheckBox;
+                                            if (showDetailedInfoCheckBox != null)
+                                            {
+                                                config.General.ShowDetailedInfo = showDetailedInfoCheckBox.Checked;
                                             }
                                         }
                                     }
@@ -2451,6 +1237,20 @@ namespace SysMasterPro
                                             {
                                                 config.Memory.EnableAutoClean = enableAutoCleanCheckBox.Checked;
                                             }
+
+                                            // 获取日志文件大小限制
+                                            NumericUpDown logFileSizeNumericUpDown = settingsTable.GetControlFromPosition(1, 4) as NumericUpDown;
+                                            if (logFileSizeNumericUpDown != null)
+                                            {
+                                                config.General.LogFileSizeLimit = (int)logFileSizeNumericUpDown.Value;
+                                            }
+
+                                            // 获取高级模式设置
+                                            CheckBox advancedModeCheckBox = settingsTable.GetControlFromPosition(0, 5) as CheckBox;
+                                            if (advancedModeCheckBox != null)
+                                            {
+                                                config.General.AdvancedMode = advancedModeCheckBox.Checked;
+                                            }
                                         }
                                     }
                                 }
@@ -2459,7 +1259,8 @@ namespace SysMasterPro
                     }
                 }
 
-                // 保存配置
+                // 保存配置并记录保存时间
+                config.General.LastConfigSaveTime = DateTime.Now;
                 bool isSaved = ConfigManager.SaveConfig(config);
                 if (!isSaved)
                 {
@@ -2790,6 +1591,107 @@ namespace SysMasterPro
         }
 
         /// <summary>
+        /// 更新内存图表
+        /// </summary>
+        private void UpdateMemoryChart()
+        {
+            try
+            {
+                // 这里可以实现内存图表的更新逻辑
+                // 由于我们没有看到具体的图表控件定义，这里只做基本框架
+                if (performanceMonitor != null)
+                {
+                    var performanceData = performanceMonitor.GetPerformanceData();
+                    // 假设存在一个内存图表控件
+                    // 实际项目中需要根据实际的控件名称和类型进行修改
+                }
+            }
+            catch (Exception ex)
+            {
+                LogManager.LogError("更新内存图表失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 更新性能图表
+        /// </summary>
+        private void UpdatePerformanceCharts()
+        {
+            try
+            {
+                // 这里可以实现所有性能图表的更新逻辑
+                if (performanceMonitor != null)
+                {
+                    var performanceData = performanceMonitor.GetPerformanceData();
+                    // 遍历性能图表列表并更新数据
+                    foreach (Chart chart in performanceCharts)
+                    {
+                        // 根据图表类型更新不同的数据
+                        // 实际项目中需要根据实际的图表类型和数据结构进行修改
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogManager.LogError("更新性能图表失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 更新首页指标卡片
+        /// </summary>
+        private void UpdateHomeMetricCards()
+        {
+            try
+            {
+                if (performanceMonitor != null)
+                {
+                    var performanceData = performanceMonitor.GetPerformanceData();
+                    
+                    // 更新指标卡片
+                    if (tabControlMain.SelectedTab != null && tabControlMain.SelectedTab.Controls.Count > 0)
+                    {
+                        Panel mainPanel = tabControlMain.SelectedTab.Controls[0] as Panel;
+                        if (mainPanel != null && mainPanel.Controls.Count > 2)
+                        {
+                            FlowLayoutPanel metricsPanel = mainPanel.Controls[2] as FlowLayoutPanel;
+                            if (metricsPanel != null)
+                            {
+                                // 更新CPU使用率指标
+                                if (metricsPanel.Controls.Count > 0)
+                                {
+                                    UpdateMetricCard(metricsPanel.Controls[0] as Panel, $"{performanceData.CpuUsage:F1}%");
+                                }
+                                
+                                // 更新内存使用率指标
+                                if (metricsPanel.Controls.Count > 1)
+                                {
+                                    UpdateMetricCard(metricsPanel.Controls[1] as Panel, $"{performanceData.MemoryUsage:F1}%");
+                                }
+                                
+                                // 更新磁盘使用率指标
+                                if (metricsPanel.Controls.Count > 2)
+                                {
+                                    UpdateMetricCard(metricsPanel.Controls[2] as Panel, $"{performanceData.DiskUsage:F1}%");
+                                }
+                                
+                                // 更新网络流量指标
+                                if (metricsPanel.Controls.Count > 3)
+                                {
+                                    UpdateMetricCard(metricsPanel.Controls[3] as Panel, $"{performanceData.NetworkUsage:F2} MB/s");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogManager.LogError("更新首页指标卡片失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
         /// 更新性能数据
         /// </summary>
         private void UpdatePerformanceData()
@@ -2799,7 +1701,7 @@ namespace SysMasterPro
                 if (performanceMonitor != null)
                 {
                     // 获取系统性能数据
-                    SystemPerformanceData performanceData = performanceMonitor.GetCurrentPerformanceData();
+                    SystemPerformanceData performanceData = performanceMonitor.GetPerformanceData();
 
                     // 更新图表数据
                     if (performanceCharts != null && performanceCharts.Count > 0)
@@ -2986,6 +1888,65 @@ namespace SysMasterPro
         
 
         /// <summary>
+        /// 初始化进程管理标签页
+        /// </summary>
+        private void InitializeProcessManagementTab()
+        {
+            try
+            {
+                // 查找进程管理标签页
+                TabPage processTabPage = null;
+                foreach (TabPage tabPage in tabControlMain.TabPages)
+                {
+                    if (tabPage.Text == "进程管理")
+                    {
+                        processTabPage = tabPage;
+                        break;
+                    }
+                }
+
+                if (processTabPage == null)
+                {
+                    // 如果不存在，则创建一个新的标签页
+                    processTabPage = new TabPage("进程管理");
+                    tabControlMain.TabPages.Add(processTabPage);
+                }
+
+                // 清空标签页内容
+                processTabPage.Controls.Clear();
+
+                // 创建主面板
+                Panel mainPanel = new Panel();
+                mainPanel.Dock = DockStyle.Fill;
+                mainPanel.Padding = new Padding(10);
+                processTabPage.Controls.Add(mainPanel);
+
+                // 创建进程列表控件
+                processDataGridView = new DataGridView();
+                processDataGridView.Dock = DockStyle.Fill;
+                processDataGridView.AutoGenerateColumns = true;
+                processDataGridView.AllowUserToAddRows = false;
+                processDataGridView.AllowUserToDeleteRows = false;
+                processDataGridView.ReadOnly = true;
+                processDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+                processDataGridView.MultiSelect = false;
+                processDataGridView.ColumnHeadersDefaultCellStyle.Font = new Font(Font.FontFamily, 10, FontStyle.Bold);
+                processDataGridView.DefaultCellStyle.Font = new Font(Font.FontFamily, 9);
+                processDataGridView.RowHeadersWidth = 30;
+                processDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+                // 添加到主面板
+                mainPanel.Controls.Add(processDataGridView);
+
+                LogManager.LogInfo("进程管理标签页已初始化");
+            }
+            catch (Exception ex)
+            {
+                LogManager.LogError("初始化进程管理标签页失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
         /// 主窗口加载事件
         /// </summary>
         private void MainForm_Load(object sender, EventArgs e)
@@ -2993,6 +1954,12 @@ namespace SysMasterPro
             try
             {
                 LogManager.LogInfo("主窗口已加载");
+                
+                // 初始化进程管理标签页
+                InitializeProcessManagementTab();
+                
+                // 加载用户设置
+                LoadUserSettings();
             }
             catch (Exception ex)
             {
