@@ -98,6 +98,11 @@ namespace SysMasterPro
         /// <summary>
         /// 是否显示详细信息
         /// </summary>
+        
+        /// <summary>
+        /// 最后配置保存时间
+        /// </summary>
+        public DateTime LastConfigSaveTime { get; set; } = DateTime.MinValue;
         public bool ShowDetailedInfo { get; set; } = false;
         
         /// <summary>
