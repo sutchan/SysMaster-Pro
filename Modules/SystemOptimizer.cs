@@ -236,30 +236,28 @@ namespace SysMasterPro.Modules
                 Modules.LogManager.LogInfo($"开始执行系统优化: {optimizationType}...");
 
                 // 根据优化类型执行不同的优化操作
-                switch (optimizationType)
+                result = await Task.Run(() =>
                 {
-                    case OptimizationType.Startup:
-                        result = OptimizeStartupItems();
-                        break;
-                    case OptimizationType.Services:
-                        result = OptimizeServices();
-                        break;
-                    case OptimizationType.DiskCleanup:
-                        result = PerformDiskCleanup();
-                        break;
-                    case OptimizationType.RegistryCleanup:
-                        result = CleanupRegistry();
-                        break;
-                    case OptimizationType.SystemStartup:
-                        result = OptimizeSystemStartup();
-                        break;
-                    case OptimizationType.SystemServices:
-                        result = OptimizeSystemServices();
-                        break;
-                    case OptimizationType.NetworkOptimization:
-                        result = OptimizeNetworkSettings();
-                        break;
-                }
+                    switch (optimizationType)
+                    {
+                        case OptimizationType.Startup:
+                            return OptimizeStartupItems();
+                        case OptimizationType.Services:
+                            return OptimizeServices();
+                        case OptimizationType.DiskCleanup:
+                            return PerformDiskCleanup();
+                        case OptimizationType.RegistryCleanup:
+                            return CleanupRegistry();
+                        case OptimizationType.SystemStartup:
+                            return OptimizeSystemStartup();
+                        case OptimizationType.SystemServices:
+                            return OptimizeSystemServices();
+                        case OptimizationType.NetworkOptimization:
+                            return OptimizeNetworkSettings();
+                        default:
+                            return new OptimizationResult { Type = optimizationType };
+                    }
+                });
 
                 // 记录耗时
                 stopwatch.Stop();
@@ -734,7 +732,7 @@ namespace SysMasterPro.Modules
                         RegistryKey rootKey = parts[1] == "LocalMachine" ? Registry.LocalMachine : Registry.CurrentUser;
                         string subKeyPath = string.Join("\\", parts.Skip(2));
 
-                        using (RegistryKey key = rootKey.OpenSubKey(subKeyPath, true))
+                        using (RegistryKey? key = rootKey.OpenSubKey(subKeyPath, true))
                         {
                             if (key != null && !string.IsNullOrEmpty(item.Name))
                             {
@@ -1144,26 +1142,28 @@ namespace SysMasterPro.Modules
         /// <param name="subKeyPath">子键路径</param>
         /// <param name="location">位置描述</param>
         /// <param name="startupItems">启动项列表</param>
-        private void AddStartupItemsFromRegistry(RegistryKey rootKey, string subKeyPath, string location, List<StartupItem> startupItems)
+        private void AddStartupItemsFromRegistry(RegistryKey rootKey, string subKeyPath, string? location, List<StartupItem> startupItems)
         {
             try
             {
-                using (RegistryKey key = rootKey.OpenSubKey(subKeyPath, false))
+                using (RegistryKey? key = rootKey.OpenSubKey(subKeyPath, false))
                 {
                     if (key != null)
                     {
                         foreach (string valueName in key.GetValueNames())
                         {
-                            object value = key.GetValue(valueName);
-                            string valueData = value != null ? value.ToString() : string.Empty;
+                            object? value = key.GetValue(valueName);
+                            string valueData = value?.ToString() ?? string.Empty;
                             if (!string.IsNullOrEmpty(valueData))
                             {
+                                string locationPath = location ?? string.Empty;
+                                string registryLocation = "Registry\\" + locationPath;
                                 StartupItem item = new StartupItem
                                 {
                                     Name = valueName,
                                     Path = valueData,
                                     IsEnabled = true,
-                                    Location = $"Registry\\{location}"
+                                    Location = registryLocation
                                 };
                                 startupItems.Add(item);
                             }

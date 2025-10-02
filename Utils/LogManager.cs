@@ -17,8 +17,8 @@ namespace SysMasterPro
             try
             {
                 // 确保日志目录存在
-                string logDir = Path.GetDirectoryName(LogFilePath);
-                if (!Directory.Exists(logDir))
+                string? logDir = Path.GetDirectoryName(LogFilePath);
+                if (!string.IsNullOrEmpty(logDir) && !Directory.Exists(logDir))
                 {
                     Directory.CreateDirectory(logDir);
                 }

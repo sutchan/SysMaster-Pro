@@ -46,6 +46,26 @@ namespace SysMasterPro.Modules
         /// 代理类型（HTTP、SOCKS等）
         /// </summary>
         public string ProxyType { get; set; }
+        
+        /// <summary>
+        /// 代理类型（与ProxyType相同，用于兼容代码）
+        /// </summary>
+        public string Type { get { return ProxyType; } set { ProxyType = value; } }
+        
+        /// <summary>
+        /// 是否使用认证
+        /// </summary>
+        public bool UseAuthentication { get; set; }
+        
+        /// <summary>
+        /// 用户名
+        /// </summary>
+        public string Username { get; set; }
+        
+        /// <summary>
+        /// 密码
+        /// </summary>
+        public string Password { get; set; }
 
         /// <summary>
         /// 构造函数
@@ -59,6 +79,8 @@ namespace SysMasterPro.Modules
             BypassList = "localhost;127.*;10.*;192.168.*";
             BypassLocal = true;
             ProxyType = "HTTP";
+            Username = string.Empty;
+            Password = string.Empty;
         }
 
         /// <summary>
@@ -112,20 +134,21 @@ namespace SysMasterPro.Modules
             ProxySettings settings = new ProxySettings();
             try
             {
-                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(InternetSettingsKey, false))
+                using (RegistryKey? key = Registry.CurrentUser.OpenSubKey(InternetSettingsKey, false))
                 {
                     if (key != null)
                     {
                         // 获取代理服务器地址和端口
-                        string proxyServer = key.GetValue("ProxyServer", "").ToString();
+                        object? proxyServerObj = key.GetValue("ProxyServer", "");
+                        string proxyServer = proxyServerObj?.ToString() ?? string.Empty;
                         if (!string.IsNullOrEmpty(proxyServer))
                         {
                             // 解析代理服务器地址和端口
                             string[] parts = proxyServer.Split(':');
-                            if (parts.Length >= 2)
+                            if (parts.Length >= 2 && !string.IsNullOrEmpty(parts[0]))
                             {
                                 settings.Address = parts[0];
-                                if (int.TryParse(parts[1], out int port))
+                                if (parts.Length >= 2 && !string.IsNullOrEmpty(parts[1]) && int.TryParse(parts[1], out int port))
                                 {
                                     settings.Port = port;
                                 }
@@ -133,14 +156,20 @@ namespace SysMasterPro.Modules
                         }
 
                         // 检查代理是否启用
-                        int proxyEnable = (int)key.GetValue("ProxyEnable", 0);
+                        object? proxyEnableObj = key.GetValue("ProxyEnable", 0);
+                        int proxyEnable = proxyEnableObj is int ? (int)proxyEnableObj : 0;
                         settings.IsEnabled = proxyEnable == 1;
 
                         // 获取例外列表
-                        settings.BypassList = key.GetValue("ProxyOverride", "localhost;127.*;10.*;192.168.*").ToString();
+                        object? bypassListObj = key.GetValue("ProxyOverride", "localhost;127.*;10.*;192.168.*");
+                        string bypassList = bypassListObj?.ToString() ?? "localhost;127.*;10.*;192.168.*";
+                        settings.BypassList = bypassList;
 
                         // 检查是否绕过本地地址
-                        settings.BypassLocal = settings.BypassList.Contains("<local>");
+                        if (!string.IsNullOrEmpty(bypassList))
+                        {
+                            settings.BypassLocal = bypassList.Contains("<local>");
+                        }
                     }
                 }
                 LogManager.LogInfo("已获取当前代理设置");
@@ -161,7 +190,7 @@ namespace SysMasterPro.Modules
         {
             try
             {
-                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(InternetSettingsKey, true))
+                using (RegistryKey? key = Registry.CurrentUser.OpenSubKey(InternetSettingsKey, true))
                 {
                     if (key != null)
                     {

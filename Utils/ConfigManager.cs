@@ -66,6 +66,21 @@ namespace SysMasterPro
         public string Theme { get; set; } = "Light";
         
         /// <summary>
+        /// 颜色方案
+        /// </summary>
+        public string ColorScheme { get; set; } = "Default";
+        
+        /// <summary>
+        /// 字体大小
+        /// </summary>
+        public float FontSize { get; set; } = 9.75f;
+        
+        /// <summary>
+        /// 是否开启高级模式
+        /// </summary>
+        public bool AdvancedMode { get; set; } = false;
+        
+        /// <summary>
         /// 启动项优化例外列表
         /// </summary>
         public List<string> StartupExceptions { get; set; } = new List<string>();
@@ -79,6 +94,16 @@ namespace SysMasterPro
         /// 日志级别
         /// </summary>
         public string LogLevel { get; set; } = "Info"; // 默认Info级别
+        
+        /// <summary>
+        /// 是否显示详细信息
+        /// </summary>
+        public bool ShowDetailedInfo { get; set; } = false;
+        
+        /// <summary>
+        /// 日志文件大小限制（MB）
+        /// </summary>
+        public int LogFileSizeLimit { get; set; } = 10; // 默认10MB
     }
 
     /// <summary>
@@ -207,7 +232,7 @@ namespace SysMasterPro
     public static class ConfigManager
     {
         private static readonly string ConfigFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SysMasterPro", "config.json");
-        private static AppConfig cachedConfig = null;
+        private static AppConfig? cachedConfig = null;
 
         /// <summary>
         /// 获取应用程序配置
@@ -222,7 +247,10 @@ namespace SysMasterPro
                 if (File.Exists(ConfigFilePath))
                 {
                     string json = File.ReadAllText(ConfigFilePath);
-                    cachedConfig = JsonSerializer.Deserialize<AppConfig>(json);
+                    AppConfig? deserializedConfig = JsonSerializer.Deserialize<AppConfig>(json);
+                    
+                    // 如果反序列化返回null，创建默认配置
+                    cachedConfig = deserializedConfig ?? new AppConfig();
                     return cachedConfig;
                 }
             }
@@ -241,13 +269,19 @@ namespace SysMasterPro
         /// </summary>
         /// <param name="config">要保存的配置对象</param>
         /// <returns>保存是否成功</returns>
-        public static bool SaveConfig(AppConfig config)
+        public static bool SaveConfig(AppConfig? config)        
         { 
             try
             {
+                if (config == null)
+                {
+                    LogManager.LogError("保存配置失败: 配置对象为null");
+                    return false;
+                }
+                
                 // 确保配置目录存在
-                string configDir = Path.GetDirectoryName(ConfigFilePath);
-                if (!Directory.Exists(configDir))
+                string? configDir = Path.GetDirectoryName(ConfigFilePath);
+                if (!string.IsNullOrEmpty(configDir) && !Directory.Exists(configDir))
                 {
                     Directory.CreateDirectory(configDir);
                 }

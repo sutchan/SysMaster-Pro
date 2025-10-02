@@ -15,7 +15,7 @@ namespace SysMasterPro.Modules
     /// <summary>
     /// 进程详情对话框，用于显示进程的详细信息
     /// </summary>
-    public partial class ProcessDetailsDialog : Form
+    public class ProcessDetailsDialog : Form
     {
         private ProcessInfo processInfo;
 
@@ -25,7 +25,6 @@ namespace SysMasterPro.Modules
         /// <param name="processInfo">要显示的进程信息</param>
         public ProcessDetailsDialog(ProcessInfo processInfo)
         {
-            InitializeComponent();
             this.processInfo = processInfo;
             InitializeUI();
         }

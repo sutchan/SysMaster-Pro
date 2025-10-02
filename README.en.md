@@ -1,15 +1,14 @@
-# SysMaster Pro
-
 <div align="center">
-  <img src="logo.png" alt="SysMaster Pro Logo" width="200" />
-  <h3>Powerful System Management & Optimization Tool</h3>
+  <img src="Icons/AppIcon.ico" alt="SysMaster Pro Logo" width="120" />
+  <h1>SysMaster Pro</h1>
+  <p>Powerful System Management & Optimization Tool</p>
 </div>
 
 [中文](README.md) | [English](README.en.md)
 
 ## Introduction
 
-SysMaster Pro is a comprehensive Windows system utility designed to help users monitor, manage, and optimize their system performance. With an intuitive interface and powerful features, it provides essential tools for both casual users and IT professionals.
+SysMaster Pro is a comprehensive Windows system utility designed to help users monitor, manage, and optimize their system performance. With an intuitive interface and powerful features, it provides essential tools for both casual users and IT professionals to keep their systems running at peak performance.
 
 ## Key Features
 
@@ -17,6 +16,7 @@ SysMaster Pro is a comprehensive Windows system utility designed to help users m
 - **Performance Monitoring**: Real-time monitoring of CPU, memory, disk, and network performance with historical data tracking.
 - **Proxy Settings**: Easily configure and manage system proxy settings with testing capabilities.
 - **Memory Optimization**: Clean and optimize system memory to improve performance.
+- **System Information Collection**: Collect and display comprehensive system information, including hardware, software, network, and operating system details.
 
 ## System Requirements
 
@@ -26,58 +26,80 @@ SysMaster Pro is a comprehensive Windows system utility designed to help users m
 
 ## Installation
 
-1. Download the latest release from the [Releases](https://github.com/yourusername/SysMaster-Pro/releases) page
+1. Download the latest release from the [Releases](https://github.com/SutChan/SysMaster-Pro/releases) page
 2. Run the installer and follow the on-screen instructions
 3. Launch SysMaster Pro from the Start menu or desktop shortcut
 
 ## Usage
 
 ### Process Management
-- View all running processes with detailed information
-- Sort processes by CPU usage, memory usage, or name
-- Terminate unresponsive processes
-- Adjust process priorities
+- View all running processes with detailed information, including CPU usage, memory footprint, thread count, etc.
+- Sort processes by CPU usage, memory usage, or name to quickly identify resource-intensive programs
+- Terminate unresponsive processes to free up system resources
+- Adjust process priorities to optimize system resource allocation
 
 ### Performance Monitoring
-- Monitor real-time CPU and memory usage
-- Track disk read/write rates
-- Monitor network activity
-- View historical performance data
+- Monitor real-time CPU and memory usage with intuitive charts
+- Track disk read/write rates to monitor storage performance
+- Monitor network activity, including upload/download speeds
+- View historical performance data to analyze system performance trends
 
 ### Proxy Settings
-- Enable/disable system proxy
-- Configure proxy server address and port
-- Set bypass addresses
-- Test proxy connection
+- Enable/disable system proxy with one click
+- Configure proxy server address, port, username, and password
+- Set bypass addresses to specify websites that don't require proxy access
+- Test proxy connection to ensure correct proxy settings
 
 ### Memory Optimization
-- View memory usage statistics
-- Clean system memory with one click
-- Monitor memory usage by process
+- View memory usage statistics to understand system memory status
+- Clean system memory with one click to free up occupied memory resources
+- Monitor memory usage by process to identify memory hogs
 
-## Screenshots
+### System Information Collection
+- Get comprehensive system information, including OS, hardware, software, and network details
+- Display hardware details such as CPU, motherboard, memory, hard drives, etc.
+- View installed software list
+- Show network adapters and connection information
 
-<div align="center">
-  <img src="screenshots/process-management.png" alt="Process Management" width="45%" />
-  <img src="screenshots/performance-monitoring.png" alt="Performance Monitoring" width="45%" />
-  <img src="screenshots/proxy-settings.png" alt="Proxy Settings" width="45%" />
-  <img src="screenshots/memory-optimization.png" alt="Memory Optimization" width="45%" />
-</div>
+## Technical Architecture
+
+SysMaster Pro adopts a modular design, consisting of the following main modules:
+
+- **Core**: Core functionality module responsible for coordinating the work of various sub-modules
+- **UI**: User interface module providing intuitive operation interface
+- **Modules**: Collection of functional modules, including:
+  - ProcessManager: Process management functionality
+  - PerformanceMonitor: Performance monitoring functionality
+  - MemoryCleaner: Memory optimization functionality
+  - ProxyManager: Proxy settings functionality
+  - SystemInfoMonitor: System information collection functionality
+- **Utils**: Utility class module providing common functionality support
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+We welcome contributions from the community! If you'd like to contribute to the project, please follow these steps:
 
-## Contact
-
-If you have any questions or suggestions, please open an issue or contact the maintainer.
+1. Fork this repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
 ## License
 
 This project is licensed under the GNU General Public License Version 2 (GPL v2) - see the [LICENSE](LICENSE) file for details.
 
+## Contact
+
+If you have any questions, suggestions, or feedback, please contact us through:
+- GitHub Issues: [https://github.com/SutChan/SysMaster-Pro/issues](https://github.com/SutChan/SysMaster-Pro/issues)
+
+## Acknowledgments
+
+Thank you to all the developers and users who have contributed to this project!
+
 ---
 
 <div align="center">
-  <p>© 2025 SysMaster Team. All rights reserved.</p>
+  <p>© 2025 SutChan. All rights reserved.</p>
 </div>

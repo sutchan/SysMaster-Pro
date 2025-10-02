@@ -38,6 +38,11 @@ namespace SysMasterPro.Modules
         /// 磁盘写入速率（MB/s）
         /// </summary>
         public float DiskWriteRate { get; set; }
+        
+        /// <summary>
+        /// 磁盘使用率（百分比）
+        /// </summary>
+        public float DiskUsage { get; set; }
 
         /// <summary>
         /// 网络发送速率（MB/s）
@@ -48,6 +53,11 @@ namespace SysMasterPro.Modules
         /// 网络接收速率（MB/s）
         /// </summary>
         public float NetworkReceiveRate { get; set; }
+        
+        /// <summary>
+        /// 网络使用率（百分比）
+        /// </summary>
+        public float NetworkUsage { get; set; }
     }
 
     /// <summary>
@@ -55,12 +65,12 @@ namespace SysMasterPro.Modules
     /// </summary>
     public class PerformanceMonitor : IDisposable
     {
-        private PerformanceCounter cpuCounter = null;
-        private PerformanceCounter memoryCounter = null;
-        private PerformanceCounter diskReadCounter = null;
-        private PerformanceCounter diskWriteCounter = null;
-        private PerformanceCounter networkSendCounter = null;
-        private PerformanceCounter networkReceiveCounter = null;
+        private PerformanceCounter? cpuCounter = null;
+        private PerformanceCounter? memoryCounter = null;
+        private PerformanceCounter? diskReadCounter = null;
+        private PerformanceCounter? diskWriteCounter = null;
+        private PerformanceCounter? networkSendCounter = null;
+        private PerformanceCounter? networkReceiveCounter = null;
         private bool isDisposed = false;
 
         // 上一次获取的磁盘和网络数据，用于计算速率
@@ -73,7 +83,7 @@ namespace SysMasterPro.Modules
         /// <summary>
         /// 性能数据更新事件
         /// </summary>
-        public event EventHandler<SystemPerformanceData> PerformanceDataUpdated = null;
+        public event EventHandler<SystemPerformanceData>? PerformanceDataUpdated = null;
 
         /// <summary>
         /// 构造函数，初始化性能计数器
@@ -108,12 +118,12 @@ namespace SysMasterPro.Modules
         {
             try
             {
-                cpuCounter.NextValue();
-                memoryCounter.NextValue();
-                lastDiskReadBytes = diskReadCounter.NextValue();
-                lastDiskWriteBytes = diskWriteCounter.NextValue();
-                lastNetworkSendBytes = networkSendCounter.NextValue();
-                lastNetworkReceiveBytes = networkReceiveCounter.NextValue();
+                cpuCounter?.NextValue();
+                memoryCounter?.NextValue();
+                lastDiskReadBytes = diskReadCounter?.NextValue() ?? 0;
+                lastDiskWriteBytes = diskWriteCounter?.NextValue() ?? 0;
+                lastNetworkSendBytes = networkSendCounter?.NextValue() ?? 0;
+                lastNetworkReceiveBytes = networkReceiveCounter?.NextValue() ?? 0;
                 lastUpdateTime = DateTime.Now;
             }
             catch (Exception ex)
@@ -136,22 +146,22 @@ namespace SysMasterPro.Modules
                 float timeDiffSeconds = (float)timeDiff.TotalSeconds;
 
                 // 计算CPU使用率
-                data.CpuUsage = cpuCounter.NextValue();
+                data.CpuUsage = cpuCounter?.NextValue() ?? 0;
 
                 // 获取内存信息
-                data.AvailableMemory = memoryCounter.NextValue();
+                data.AvailableMemory = memoryCounter?.NextValue() ?? 0;
                 data.TotalMemory = GetTotalSystemMemory();
-                data.MemoryUsage = 100 - (data.AvailableMemory / data.TotalMemory * 100);
+                data.MemoryUsage = data.TotalMemory > 0 ? 100 - (data.AvailableMemory / data.TotalMemory * 100) : 0;
 
                 // 计算磁盘读写速率
-                float currentDiskReadBytes = diskReadCounter.NextValue();
-                float currentDiskWriteBytes = diskWriteCounter.NextValue();
+                float currentDiskReadBytes = diskReadCounter?.NextValue() ?? 0;
+                float currentDiskWriteBytes = diskWriteCounter?.NextValue() ?? 0;
                 data.DiskReadRate = CalculateRate(currentDiskReadBytes, lastDiskReadBytes, timeDiffSeconds);
                 data.DiskWriteRate = CalculateRate(currentDiskWriteBytes, lastDiskWriteBytes, timeDiffSeconds);
 
                 // 计算网络收发速率
-                float currentNetworkSendBytes = networkSendCounter.NextValue();
-                float currentNetworkReceiveBytes = networkReceiveCounter.NextValue();
+                float currentNetworkSendBytes = networkSendCounter?.NextValue() ?? 0;
+                float currentNetworkReceiveBytes = networkReceiveCounter?.NextValue() ?? 0;
                 data.NetworkSendRate = CalculateRate(currentNetworkSendBytes, lastNetworkSendBytes, timeDiffSeconds);
                 data.NetworkReceiveRate = CalculateRate(currentNetworkReceiveBytes, lastNetworkReceiveBytes, timeDiffSeconds);
 

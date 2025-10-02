@@ -29,6 +29,25 @@ namespace SysMasterPro.Modules
         /// </summary>
         Custom
     }
+    
+    /// <summary>
+    /// 内存清理级别枚举（与CleanupType相同，用于兼容代码）
+    /// </summary>
+    public enum MemoryCleanLevel
+    {
+        /// <summary>
+        /// 基础清理
+        /// </summary>
+        Basic,
+        /// <summary>
+        /// 中级清理
+        /// </summary>
+        Medium,
+        /// <summary>
+        /// 高级清理
+        /// </summary>
+        Advanced
+    }
 
     /// <summary>
     /// 内存清理结果类
@@ -85,7 +104,7 @@ namespace SysMasterPro.Modules
     public class MemoryCleaner
     {
         // 性能计数器
-        private PerformanceCounter memoryCounter = null;
+        private PerformanceCounter? memoryCounter = null;
         // 清理超时时间（毫秒）
         private const int CleanupTimeout = 30000;
         // 暂停时间（毫秒）

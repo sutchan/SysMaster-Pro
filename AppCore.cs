@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using SysMasterPro.Modules;
 using System.Text;
+using System.Timers;
 
 namespace SysMasterPro
 {
@@ -46,6 +47,18 @@ namespace SysMasterPro
         public SystemOptimizer? SystemOptimizer { get; private set; }
         #endregion
 
+        #region 自动内存清理定时器
+        /// <summary>
+        /// 自动内存清理定时器
+        /// </summary>
+        private System.Timers.Timer? autoMemoryCleanupTimer;
+        
+        /// <summary>
+        /// 当前应用程序配置
+        /// </summary>
+        private SysMasterPro.AppConfig? currentAppConfig;
+        #endregion
+
         #region 应用程序状态
         /// <summary>
         /// 应用程序是否已初始化
@@ -79,7 +92,7 @@ namespace SysMasterPro
         /// 初始化应用程序核心
         /// </summary>
         /// <returns>初始化是否成功</returns>
-        public async Task<bool> InitializeAsync()
+        public bool Initialize()
         {
             try
             {
@@ -116,7 +129,7 @@ namespace SysMasterPro
                 Modules.LogManager.LogInfo("系统优化模块已初始化", "AppCore");
 
                 // 加载用户配置
-                await LoadUserSettingsAsync();
+                LoadUserSettings();
 
                 IsInitialized = true;
                 Modules.LogManager.LogInfo("应用程序核心初始化完成", "AppCore");
@@ -143,6 +156,9 @@ namespace SysMasterPro
 
                 Modules.LogManager.LogInfo("开始清理应用程序资源", "AppCore");
 
+                // 停止自动内存清理定时器
+                StopAutoMemoryCleanupTimer();
+                
                 // 停止性能监控
                 if (PerformanceMonitor != null)
                 {
@@ -166,7 +182,7 @@ namespace SysMasterPro
         /// <summary>
         /// 加载用户设置
         /// </summary>
-        private async Task LoadUserSettingsAsync()
+        private void LoadUserSettings()
         {
             try
             {
@@ -187,6 +203,12 @@ namespace SysMasterPro
                         config.Memory.AutoCleanInterval,
                         config.Memory.AutoCleanThreshold
                     );
+                    
+                    // 保存当前应用配置
+                    currentAppConfig = config;
+                    
+                    // 初始化自动内存清理定时器
+                    InitializeAutoMemoryCleanupTimer();
                 }
 
                 // 设置系统优化配置
@@ -241,6 +263,117 @@ namespace SysMasterPro
         }
         #endregion
 
+        #region 自动内存清理定时器管理
+        /// <summary>
+        /// 初始化自动内存清理定时器
+        /// </summary>
+        private void InitializeAutoMemoryCleanupTimer()
+        {
+            try
+            {
+                // 停止并释放现有的定时器
+                StopAutoMemoryCleanupTimer();
+                
+                // 检查是否启用自动清理
+                if (currentAppConfig != null && currentAppConfig.Memory.EnableAutoClean)
+                {
+                    // 创建新的定时器
+                    autoMemoryCleanupTimer = new System.Timers.Timer();
+                    
+                    // 设置定时器间隔（分钟转换为毫秒）
+                    autoMemoryCleanupTimer.Interval = currentAppConfig.Memory.AutoCleanInterval * 60 * 1000;
+                    
+                    // 绑定Elapsed事件处理器
+                    autoMemoryCleanupTimer.Elapsed += AutoMemoryCleanupTimer_Elapsed;
+                    
+                    // 设置为自动重置
+                    autoMemoryCleanupTimer.AutoReset = true;
+                    
+                    // 启动定时器
+                    autoMemoryCleanupTimer.Start();
+                    
+                    Modules.LogManager.LogInfo("自动内存清理定时器已启动，间隔: " + currentAppConfig.Memory.AutoCleanInterval + "分钟，阈值: " + currentAppConfig.Memory.AutoCleanThreshold + "%", "AppCore");
+                }
+                else
+                {
+                    Modules.LogManager.LogInfo("自动内存清理功能已禁用", "AppCore");
+                }
+            }
+            catch (Exception ex)
+            {
+                Modules.LogManager.LogError("初始化自动内存清理定时器失败", ex.ToString(), "AppCore");
+            }
+        }
+        
+        /// <summary>
+        /// 停止自动内存清理定时器
+        /// </summary>
+        private void StopAutoMemoryCleanupTimer()
+        {
+            try
+            {
+                if (autoMemoryCleanupTimer != null)
+                {
+                    autoMemoryCleanupTimer.Stop();
+                    autoMemoryCleanupTimer.Elapsed -= AutoMemoryCleanupTimer_Elapsed;
+                    autoMemoryCleanupTimer.Dispose();
+                    autoMemoryCleanupTimer = null;
+                }
+            }
+            catch (Exception ex)
+            {
+                Modules.LogManager.LogError("停止自动内存清理定时器失败", ex.ToString(), "AppCore");
+            }
+        }
+        
+        /// <summary>
+        /// 自动内存清理定时器触发事件
+        /// </summary>
+        /// <param name="sender">事件发送者</param>
+        /// <param name="e">事件参数</param>
+        private async void AutoMemoryCleanupTimer_Elapsed(object sender, ElapsedEventArgs e)
+        {
+            try
+            {
+                // 确保性能监控模块和内存清理模块已初始化
+                if (PerformanceMonitor == null || MemoryCleaner == null || currentAppConfig == null)
+                {
+                    return;
+                }
+                
+                // 获取当前内存使用率
+                SystemPerformanceData performanceData = PerformanceMonitor.GetCurrentPerformanceData();
+                double currentMemoryUsage = performanceData.MemoryUsage;
+                
+                // 检查内存使用率是否达到阈值
+                if (currentMemoryUsage >= currentAppConfig.Memory.AutoCleanThreshold)
+                {
+                    Modules.LogManager.LogInfo("触发自动内存清理：当前内存使用率 " + currentMemoryUsage.ToString("F2") + "% 超过阈值 " + currentAppConfig.Memory.AutoCleanThreshold + "%", "AppCore");
+                    
+                    // 执行内存清理
+                    MemoryCleanupResult result = await MemoryCleaner.CleanMemoryAsync(CleanupType.Basic);
+                    
+                    if (result.Success)
+                    {
+                        Modules.LogManager.LogInfo("自动内存清理完成，释放了 " + result.FreedMemoryMB.ToString("F2") + " MB 内存，内存使用率从 " + result.BeforeCleanupUsage.ToString("F2") + "% 降至 " + result.AfterCleanupUsage.ToString("F2") + "%", "AppCore");
+                    }
+                    else
+                    {
+                        Modules.LogManager.LogError("自动内存清理失败: " + result.ErrorMessage, "AppCore");
+                    }
+                }
+                else
+                {
+                    Modules.LogManager.LogDebug("自动内存清理检查：当前内存使用率 " + currentMemoryUsage.ToString("F2") + "% 低于阈值 " + currentAppConfig.Memory.AutoCleanThreshold + "%，无需清理", "AppCore");
+                }
+            }
+            catch (Exception ex)
+            {
+                Modules.LogManager.LogError("自动内存清理定时器事件处理失败", ex.ToString(), "AppCore");
+            }
+        }
+        #endregion
+        
         #region 系统优化功能
         /// <summary>
         /// 执行系统全面优化

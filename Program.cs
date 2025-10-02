@@ -82,7 +82,7 @@ namespace SysMasterPro
         /// </summary>
         private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
-            Exception ex = e.ExceptionObject as Exception;
+            Exception? ex = e.ExceptionObject as Exception;
             if (ex != null)
             {
                 LogManager.LogError("未捕获的异常: " + ex.Message + Environment.NewLine + ex.StackTrace);

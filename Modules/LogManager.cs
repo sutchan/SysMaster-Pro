@@ -50,12 +50,12 @@ namespace SysMasterPro.Modules
         /// <summary>
         /// 消息内容
         /// </summary>
-        public string Message { get; set; }
+        public string? Message { get; set; }
 
         /// <summary>
         /// 异常信息（如果有）
         /// </summary>
-        public string Exception { get; set; }
+        public string? Exception { get; set; }
 
         /// <summary>
         /// 来源
@@ -69,7 +69,7 @@ namespace SysMasterPro.Modules
         /// <param name="message">消息内容</param>
         /// <param name="exception">异常信息</param>
         /// <param name="source">来源</param>
-        public LogEntry(LogLevel level, string message, string exception = null, string source = null)
+        public LogEntry(LogLevel level, string? message, string? exception = null, string? source = null)
         {
             Timestamp = DateTime.Now;
             Level = level;
@@ -155,7 +155,7 @@ namespace SysMasterPro.Modules
             {
                 // 从配置文件中获取日志级别
                 AppConfig config = ConfigManager.GetConfig();
-                if (config.General != null && !string.IsNullOrEmpty(config.General.LogLevel))
+                if (config != null && config.General != null && !string.IsNullOrEmpty(config.General.LogLevel))
                 {
                     if (Enum.TryParse(config.General.LogLevel, true, out LogLevel level))
                     {
@@ -194,7 +194,7 @@ namespace SysMasterPro.Modules
         /// </summary>
         /// <param name="message">消息内容</param>
         /// <param name="source">来源</param>
-        public static void LogDebug(string message, string source = null)
+        public static void LogDebug(string message, string? source = null)
         {
             Log(LogLevel.Debug, message, null, source);
         }
@@ -204,7 +204,7 @@ namespace SysMasterPro.Modules
         /// </summary>
         /// <param name="message">消息内容</param>
         /// <param name="source">来源</param>
-        public static void LogInfo(string message, string source = null)
+        public static void LogInfo(string message, string? source = null)
         {
             Log(LogLevel.Info, message, null, source);
         }
@@ -214,7 +214,7 @@ namespace SysMasterPro.Modules
         /// </summary>
         /// <param name="message">消息内容</param>
         /// <param name="source">来源</param>
-        public static void LogWarning(string message, string source = null)
+        public static void LogWarning(string message, string? source = null)
         {
             Log(LogLevel.Warning, message, null, source);
         }
@@ -225,7 +225,7 @@ namespace SysMasterPro.Modules
         /// <param name="message">消息内容</param>
         /// <param name="exception">异常信息</param>
         /// <param name="source">来源</param>
-        public static void LogError(string message, string exception = null, string source = null)
+        public static void LogError(string message, string? exception = null, string? source = null)
         {
             Log(LogLevel.Error, message, exception, source);
         }
@@ -236,7 +236,7 @@ namespace SysMasterPro.Modules
         /// <param name="message">消息内容</param>
         /// <param name="exception">异常信息</param>
         /// <param name="source">来源</param>
-        public static void LogFatal(string message, string exception = null, string source = null)
+        public static void LogFatal(string message, string? exception = null, string? source = null)
         {
             Log(LogLevel.Fatal, message, exception, source);
         }
@@ -248,7 +248,7 @@ namespace SysMasterPro.Modules
         /// <param name="message">消息内容</param>
         /// <param name="exception">异常信息</param>
         /// <param name="source">来源</param>
-        private static void Log(LogLevel level, string message, string exception = null, string source = null)
+        private static void Log(LogLevel level, string? message, string? exception = null, string? source = null)
         {
             // 检查日志级别
             if (level < _currentLogLevel)
@@ -335,7 +335,7 @@ namespace SysMasterPro.Modules
                     {
                         // 文件过大，创建新文件
                         string dateString = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                        string logDirectory = Path.GetDirectoryName(_logFilePath) ?? ".";
+                        string logDirectory = Path.GetDirectoryName(_logFilePath) ?? string.Empty;
                         string newLogFilePath = Path.Combine(
                             logDirectory,
                             $"SysMasterPro_{dateString}.log");
@@ -414,13 +414,35 @@ namespace SysMasterPro.Modules
 
             try
             {
-                string logFolder = Path.GetDirectoryName(_logFilePath);
-                if (Directory.Exists(logFolder))
+                // 确保日志管理器已初始化
+                if (!_initialized)
                 {
-                    string[] files = Directory.GetFiles(logFolder, "SysMasterPro_*.log");
-                    logFiles.AddRange(files);
-                    // 按修改时间排序，最新的在前
-                    logFiles.Sort((a, b) => File.GetLastWriteTime(b).CompareTo(File.GetLastWriteTime(a)));
+                    Initialize();
+                }
+                
+                if (!string.IsNullOrEmpty(_logFilePath))
+                {
+                    string logFolder = Path.GetDirectoryName(_logFilePath) ?? string.Empty;
+                    if (Directory.Exists(logFolder))
+                    {
+                        string[] files = Directory.GetFiles(logFolder, "SysMasterPro_*.log");
+                        logFiles.AddRange(files);
+                        // 按修改时间排序，最新的在前
+                        logFiles.Sort((a, b) => 
+                        {
+                            try
+                            {
+                                DateTime timeA = File.Exists(a) ? File.GetLastWriteTime(a) : DateTime.MinValue;
+                                DateTime timeB = File.Exists(b) ? File.GetLastWriteTime(b) : DateTime.MinValue;
+                                return timeB.CompareTo(timeA);
+                            }
+                            catch
+                            {
+                                // 如果获取时间失败，返回默认比较结果
+                                return 0;
+                            }
+                        });
+                    }
                 }
             }
             catch (Exception ex)
