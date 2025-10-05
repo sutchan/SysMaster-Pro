@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
@@ -112,7 +112,7 @@ namespace SysMasterPro.Modules
         /// </summary>
         public ProxyManager()
         {
-            LogManager.LogInfo("代理管理模块已初始化");
+            Modules.LogManager.LogInfo("代理管理模块已初始化");
             LoadProxyHistory();
         }
 
@@ -172,11 +172,11 @@ namespace SysMasterPro.Modules
                         }
                     }
                 }
-                LogManager.LogInfo("已获取当前代理设置");
+                Modules.LogManager.LogInfo("已获取当前代理设置");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("获取代理设置失败: " + ex.Message);
+                Modules.LogManager.LogError("获取代理设置失败: " + ex.Message);
             }
             return settings;
         }
@@ -220,7 +220,7 @@ namespace SysMasterPro.Modules
                         // 保存到历史记录
                         SaveProxyToHistory(settings);
 
-                        LogManager.LogInfo(settings.IsEnabled ? 
+                        Modules.LogManager.LogInfo(settings.IsEnabled ? 
                             $"已启用代理: {settings.Address}:{settings.Port}" : 
                             "已禁用代理");
                         return true;
@@ -229,7 +229,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("设置代理失败: " + ex.Message);
+                Modules.LogManager.LogError("设置代理失败: " + ex.Message);
             }
             return false;
         }
@@ -257,7 +257,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("刷新代理设置失败: " + ex.Message);
+                Modules.LogManager.LogError("刷新代理设置失败: " + ex.Message);
             }
         }
 
@@ -285,17 +285,17 @@ namespace SysMasterPro.Modules
                     {
                         client.Timeout = TimeSpan.FromSeconds(10);
                         
-                        LogManager.LogInfo($"正在测试代理连接: {settings.Address}:{settings.Port} 到 {testUrl}");
+                        Modules.LogManager.LogInfo($"正在测试代理连接: {settings.Address}:{settings.Port} 到 {testUrl}");
                         HttpResponseMessage response = await client.GetAsync(testUrl);
                         
                         if (response.IsSuccessStatusCode)
                         {
-                            LogManager.LogInfo("代理连接测试成功");
+                            Modules.LogManager.LogInfo("代理连接测试成功");
                             return (true, $"代理连接成功! 状态码: {response.StatusCode}");
                         }
                         else
                         {
-                            LogManager.LogWarning($"代理连接测试失败，状态码: {response.StatusCode}");
+                            Modules.LogManager.LogWarning($"代理连接测试失败，状态码: {response.StatusCode}");
                             return (false, $"代理连接失败，状态码: {response.StatusCode}");
                         }
                     }
@@ -303,7 +303,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("代理连接测试异常: " + ex.Message);
+                Modules.LogManager.LogError("代理连接测试异常: " + ex.Message);
                 return (false, "代理连接测试异常: " + ex.Message);
             }
         }
@@ -346,7 +346,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("保存代理历史记录失败: " + ex.Message);
+                Modules.LogManager.LogError("保存代理历史记录失败: " + ex.Message);
             }
         }
 
@@ -371,7 +371,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("保存代理历史记录失败: " + ex.Message);
+                Modules.LogManager.LogError("保存代理历史记录失败: " + ex.Message);
             }
         }
 
@@ -402,7 +402,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("加载代理历史记录失败: " + ex.Message);
+                Modules.LogManager.LogError("加载代理历史记录失败: " + ex.Message);
             }
         }
 
@@ -424,11 +424,11 @@ namespace SysMasterPro.Modules
             {
                 proxyHistory.Clear();
                 SaveProxyHistory();
-                LogManager.LogInfo("代理历史记录已清除");
+                Modules.LogManager.LogInfo("代理历史记录已清除");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("清除代理历史记录失败: " + ex.Message);
+                Modules.LogManager.LogError("清除代理历史记录失败: " + ex.Message);
             }
         }
     }

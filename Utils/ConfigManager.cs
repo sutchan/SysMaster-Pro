@@ -1,6 +1,8 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text.Json;
+using Microsoft.Win32;
+using SysMasterPro.Modules;
 
 namespace SysMasterPro
 {
@@ -237,7 +239,16 @@ namespace SysMasterPro
     public static class ConfigManager
     {
         private static readonly string ConfigFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SysMasterPro", "config.json");
+        private static readonly string ConfigBackupPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SysMasterPro", "config_backup.json");
         private static AppConfig? cachedConfig = null;
+
+        /// <summary>
+        /// 获取配置文件路径
+        /// </summary>
+        public static string GetConfigFilePath()
+        {
+            return ConfigFilePath;
+        }
 
         /// <summary>
         /// 获取应用程序配置
@@ -254,6 +265,17 @@ namespace SysMasterPro
                     string json = File.ReadAllText(ConfigFilePath);
                     AppConfig? deserializedConfig = JsonSerializer.Deserialize<AppConfig>(json);
                     
+                    // 如果反序列化返回null，尝试从备份文件恢复
+                    if (deserializedConfig == null)
+                    {
+                        Modules.LogManager.LogWarning("配置文件格式错误，尝试从备份文件恢复");
+                        if (File.Exists(ConfigBackupPath))
+                        {
+                            string backupJson = File.ReadAllText(ConfigBackupPath);
+                            deserializedConfig = JsonSerializer.Deserialize<AppConfig>(backupJson);
+                        }
+                    }
+                    
                     // 如果反序列化返回null，创建默认配置
                     cachedConfig = deserializedConfig ?? new AppConfig();
                     return cachedConfig;
@@ -261,7 +283,25 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("读取配置文件失败: " + ex.Message);
+                Modules.LogManager.LogError("读取配置文件失败: " + ex.Message);
+                // 尝试从备份文件恢复
+                try
+                {
+                    if (File.Exists(ConfigBackupPath))
+                    {
+                        string backupJson = File.ReadAllText(ConfigBackupPath);
+                        AppConfig? backupConfig = JsonSerializer.Deserialize<AppConfig>(backupJson);
+                        if (backupConfig != null)
+                        {
+                            cachedConfig = backupConfig;
+                            return cachedConfig;
+                        }
+                    }
+                }
+                catch (Exception backupEx)
+                {
+                    Modules.LogManager.LogError("从备份文件恢复配置失败: " + backupEx.Message);
+                }
             }
             
             // 返回默认配置
@@ -274,13 +314,13 @@ namespace SysMasterPro
         /// </summary>
         /// <param name="config">要保存的配置对象</param>
         /// <returns>保存是否成功</returns>
-        public static bool SaveConfig(AppConfig? config)        
-        { 
+        public static bool SaveConfig(AppConfig? config)
+        {
             try
             {
                 if (config == null)
                 {
-                    LogManager.LogError("保存配置失败: 配置对象为null");
+                    Modules.LogManager.LogError("保存配置失败: 配置对象为null");
                     return false;
                 }
                 
@@ -291,16 +331,27 @@ namespace SysMasterPro
                     Directory.CreateDirectory(configDir);
                 }
 
+                // 创建配置备份
+                if (File.Exists(ConfigFilePath))
+                {
+                    File.Copy(ConfigFilePath, ConfigBackupPath, true);
+                    Modules.LogManager.LogInfo("配置文件备份已创建");
+                }
+
+                // 更新最后保存时间
+                config.General.LastConfigSaveTime = DateTime.Now;
+
                 string json = JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(ConfigFilePath, json);
                 
                 // 更新缓存
                 cachedConfig = config;
+                Modules.LogManager.LogInfo("配置文件保存成功");
                 return true;
             }
             catch (Exception ex)
             {
-                LogManager.LogError("保存配置文件失败: " + ex.Message);
+                Modules.LogManager.LogError("保存配置文件失败: " + ex.Message);
                 return false;
             }
         }
@@ -312,16 +363,173 @@ namespace SysMasterPro
         {
             try
             {
+                // 创建配置备份
+                if (File.Exists(ConfigFilePath))
+                {
+                    string backupPath = Path.Combine(
+                        Path.GetDirectoryName(ConfigFilePath) ?? string.Empty,
+                        "config_backup_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json"
+                    );
+                    File.Copy(ConfigFilePath, backupPath);
+                    Modules.LogManager.LogInfo("配置重置前备份已创建: " + backupPath);
+                }
+                
                 if (File.Exists(ConfigFilePath))
                 {
                     File.Delete(ConfigFilePath);
                 }
                 cachedConfig = null;
-                LogManager.LogInfo("配置已重置为默认值");
+                Modules.LogManager.LogInfo("配置已重置为默认值");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("重置配置文件失败: " + ex.Message);
+                Modules.LogManager.LogError("重置配置文件失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 导出配置到指定文件
+        /// </summary>
+        /// <param name="exportPath">导出路径</param>
+        /// <returns>导出是否成功</returns>
+        public static bool ExportConfig(string exportPath)
+        {
+            try
+            {
+                if (!File.Exists(ConfigFilePath))
+                {
+                    Modules.LogManager.LogError("配置文件不存在，无法导出");
+                    return false;
+                }
+
+                File.Copy(ConfigFilePath, exportPath, true);
+                Modules.LogManager.LogInfo("配置已导出到: " + exportPath);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Modules.LogManager.LogError("导出配置文件失败: " + ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 从指定文件导入配置
+        /// </summary>
+        /// <param name="importPath">导入路径</param>
+        /// <returns>导入是否成功</returns>
+        public static bool ImportConfig(string importPath)
+        {
+            try
+            {
+                if (!File.Exists(importPath))
+                {
+                    Modules.LogManager.LogError("导入文件不存在");
+                    return false;
+                }
+
+                // 验证导入文件格式
+                string importJson = File.ReadAllText(importPath);
+                AppConfig? importedConfig = JsonSerializer.Deserialize<AppConfig>(importJson);
+                if (importedConfig == null)
+                {
+                    Modules.LogManager.LogError("导入文件格式错误，无法解析配置");
+                    return false;
+                }
+
+                // 创建当前配置的备份
+                if (File.Exists(ConfigFilePath))
+                {
+                    string backupPath = Path.Combine(
+                        Path.GetDirectoryName(ConfigFilePath) ?? string.Empty,
+                        "config_import_backup_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json"
+                    );
+                    File.Copy(ConfigFilePath, backupPath);
+                    Modules.LogManager.LogInfo("配置导入前备份已创建: " + backupPath);
+                }
+
+                // 导入配置
+                File.Copy(importPath, ConfigFilePath, true);
+                cachedConfig = importedConfig;
+                Modules.LogManager.LogInfo("配置已从导入成功: " + importPath);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Modules.LogManager.LogError("导入配置文件失败: " + ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 获取配置文件大小（字节）
+        /// </summary>
+        /// <returns>配置文件大小</returns>
+        public static long GetConfigFileSize()
+        {
+            try
+            {
+                if (File.Exists(ConfigFilePath))
+                {
+                    FileInfo fileInfo = new FileInfo(ConfigFilePath);
+                    return fileInfo.Length;
+                }
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Modules.LogManager.LogError("获取配置文件大小失败: " + ex.Message);
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// 设置应用程序随系统启动
+        /// </summary>
+        /// <param name="enable">是否启用</param>
+        /// <returns>操作是否成功</returns>
+        public static bool SetStartupWithWindows(bool enable)
+        {
+            try
+            {
+                string appName = Application.ProductName;
+                string appPath = Application.ExecutablePath;
+                string registryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(registryPath, true))
+                {
+                    if (key == null)
+                    {
+                        Modules.LogManager.LogError("无法打开注册表项");
+                        return false;
+                    }
+
+                    if (enable)
+                    {
+                        key.SetValue(appName, appPath);
+                        Modules.LogManager.LogInfo("已设置应用程序随系统启动");
+                    }
+                    else
+                    {
+                        if (key.GetValue(appName) != null)
+                        {
+                            key.DeleteValue(appName, false);
+                            Modules.LogManager.LogInfo("已取消应用程序随系统启动");
+                        }
+                    }
+                }
+
+                // 更新配置
+                AppConfig config = GetConfig();
+                config.General.StartWithWindows = enable;
+                SaveConfig(config);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Modules.LogManager.LogError("设置应用程序随系统启动失败: " + ex.Message);
+                return false;
             }
         }
     }

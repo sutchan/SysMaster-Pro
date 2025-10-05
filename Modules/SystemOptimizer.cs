@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -1003,7 +1003,7 @@ namespace SysMasterPro.Modules
             {
                 // 这里实现清理无效应用程序路径的逻辑
                 // 简化版实现：仅记录操作，不实际修改注册表
-                LogManager.LogInfo("已检查应用程序路径");
+                Modules.LogManager.LogInfo("已检查应用程序路径");
             }
             catch (Exception ex)
             {

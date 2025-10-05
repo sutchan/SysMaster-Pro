@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Drawing;
@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using SysMasterPro.Modules;
 using System.Windows.Forms.DataVisualization.Charting;
 using System.Data;
-using System;
 
 namespace SysMasterPro
 {
@@ -17,12 +16,14 @@ namespace SysMasterPro
         private Dictionary<string, Control> systemInfoControls = new Dictionary<string, Control>();
         // 性能图表列表
         private List<Chart> performanceCharts = new List<Chart>();
-        // 进程管理器
-        private ProcessManager processManager = new ProcessManager();
-        // 内存清理器
-        private MemoryCleaner memoryCleaner = new MemoryCleaner();
-        // 性能监控器
-        private PerformanceMonitor performanceMonitor = new PerformanceMonitor();
+        // 应用程序核心
+        private AppCore appCore = AppCore.Instance;
+        // 进程管理器 - 从AppCore获取
+        private ProcessManager processManager { get { return appCore.ProcessManager; } }
+        // 内存清理器 - 从AppCore获取
+        private MemoryCleaner memoryCleaner { get { return appCore.MemoryCleaner; } }
+        // 性能监控器 - 从AppCore获取
+        private PerformanceMonitor performanceMonitor { get { return appCore.PerformanceMonitor; } }
         // 更新定时器
         private System.Windows.Forms.Timer updateTimer = new System.Windows.Forms.Timer();
         // 程序启动时间
@@ -204,7 +205,7 @@ namespace SysMasterPro
                 }
                 catch (Exception ex)
                 {
-                    LogManager.LogError("重置设置失败: " + ex.Message);
+                    Modules.LogManager.LogError("重置设置失败: " + ex.Message);
                     ShowSettingsMessage("重置设置失败: " + ex.Message, true);
                 }
             };
@@ -229,7 +230,7 @@ namespace SysMasterPro
                 }
                 catch (Exception ex)
                 {
-                    LogManager.LogError("保存设置失败: " + ex.Message);
+                    Modules.LogManager.LogError("保存设置失败: " + ex.Message);
                     ShowSettingsMessage("保存设置失败: " + ex.Message, true);
                 }
             };
@@ -384,7 +385,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("加载通用设置失败: " + ex.Message);
+                Modules.LogManager.LogError("加载通用设置失败: " + ex.Message);
             }
         }
 
@@ -529,7 +530,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("加载外观设置失败: " + ex.Message);
+                Modules.LogManager.LogError("加载外观设置失败: " + ex.Message);
             }
         }
 
@@ -547,7 +548,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("预览字体大小变化失败: " + ex.Message);
+                Modules.LogManager.LogError("预览字体大小变化失败: " + ex.Message);
             }
         }
 
@@ -572,7 +573,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("预览主题变化失败: " + ex.Message);
+                Modules.LogManager.LogError("预览主题变化失败: " + ex.Message);
             }
         }
 
@@ -589,7 +590,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("预览颜色方案变化失败: " + ex.Message);
+                Modules.LogManager.LogError("预览颜色方案变化失败: " + ex.Message);
             }
         }
 
@@ -911,7 +912,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("加载高级设置失败: " + ex.Message);
+                Modules.LogManager.LogError("加载高级设置失败: " + ex.Message);
             }
         }
 
@@ -1071,7 +1072,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("重置设置时发生错误: " + ex.Message);
+                Modules.LogManager.LogError("重置设置时发生错误: " + ex.Message);
                 throw;
             }
         }
@@ -1261,18 +1262,16 @@ namespace SysMasterPro
 
                 // 保存配置并记录保存时间
                 config.General.LastConfigSaveTime = DateTime.Now;
-                bool isSaved = ConfigManager.SaveConfig(config);
-                if (!isSaved)
-                {
-                    throw new Exception("保存配置文件失败");
-                }
+                
+                // 使用AppCore保存配置
+                appCore.SaveUserSettings();
 
                 // 应用配置更改
                 ApplySettingsFromConfig(config);
             }
             catch (Exception ex)
             {
-                LogManager.LogError("保存设置时发生错误: " + ex.Message);
+                Modules.LogManager.LogError("保存设置时发生错误: " + ex.Message);
                 throw;
             }
         }
@@ -1308,7 +1307,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("应用设置时发生错误: " + ex.Message);
+                Modules.LogManager.LogError("应用设置时发生错误: " + ex.Message);
             }
         }
 
@@ -1366,7 +1365,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("应用主题时发生错误: " + ex.Message);
+                Modules.LogManager.LogError("应用主题时发生错误: " + ex.Message);
             }
         }
 
@@ -1405,7 +1404,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("应用颜色方案时发生错误: " + ex.Message);
+                Modules.LogManager.LogError("应用颜色方案时发生错误: " + ex.Message);
             }
         }
 
@@ -1427,7 +1426,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("应用字体大小时发生错误: " + ex.Message);
+                Modules.LogManager.LogError("应用字体大小时发生错误: " + ex.Message);
             }
         }
 
@@ -1444,7 +1443,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("应用高级模式时发生错误: " + ex.Message);
+                Modules.LogManager.LogError("应用高级模式时发生错误: " + ex.Message);
             }
         }
 
@@ -1535,9 +1534,33 @@ namespace SysMasterPro
         {
             try
             {
-                // 创建更新定时器
+                // 使用默认间隔初始化定时器
+                InitializeTimer(1000);
+            }
+            catch (Exception ex)
+            {
+                Modules.LogManager.LogError("初始化定时器失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 初始化定时器并设置更新间隔
+        /// </summary>
+        /// <param name="interval">更新间隔（毫秒）</param>
+        private void InitializeTimer(int interval)
+        {
+            try
+            {
+                // 如果定时器已经存在，先停止并释放
+                if (updateTimer != null)
+                {
+                    updateTimer.Stop();
+                    updateTimer.Dispose();
+                }
+                
+                // 创建新的更新定时器
                 updateTimer = new System.Windows.Forms.Timer();
-                updateTimer.Interval = 1000; // 每秒更新一次
+                updateTimer.Interval = interval > 0 ? interval : 1000; // 确保间隔大于0，否则使用默认值
                 updateTimer.Tick += UpdateTimer_Tick;
                 updateTimer.Start();
 
@@ -1545,7 +1568,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("初始化定时器失败: " + ex.Message);
+                Modules.LogManager.LogError("初始化定时器失败: " + ex.Message);
             }
         }
 
@@ -1586,7 +1609,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("更新定时器事件处理失败: " + ex.Message);
+                Modules.LogManager.LogError("更新定时器事件处理失败: " + ex.Message);
             }
         }
 
@@ -1608,7 +1631,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("更新内存图表失败: " + ex.Message);
+                Modules.LogManager.LogError("更新内存图表失败: " + ex.Message);
             }
         }
 
@@ -1633,7 +1656,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("更新性能图表失败: " + ex.Message);
+                Modules.LogManager.LogError("更新性能图表失败: " + ex.Message);
             }
         }
 
@@ -1687,7 +1710,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("更新首页指标卡片失败: " + ex.Message);
+                Modules.LogManager.LogError("更新首页指标卡片失败: " + ex.Message);
             }
         }
 
@@ -1786,7 +1809,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("更新性能数据失败: " + ex.Message);
+                Modules.LogManager.LogError("更新性能数据失败: " + ex.Message);
             }
         }
 
@@ -1828,7 +1851,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("更新进程列表失败: " + ex.Message);
+                Modules.LogManager.LogError("更新进程列表失败: " + ex.Message);
                 MessageBox.Show("更新进程列表失败: " + ex.Message, "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -1857,7 +1880,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("更新状态栏失败: " + ex.Message);
+                Modules.LogManager.LogError("更新状态栏失败: " + ex.Message);
             }
         }
 
@@ -1868,20 +1891,21 @@ namespace SysMasterPro
         {
             try
             {
+                // 使用AppCore加载基础用户设置
+                appCore.LoadUserSettings();
+                
+                // 获取当前配置
                 AppConfig config = ConfigManager.GetConfig();
-
-                // 配置中没有窗口位置和大小的保存功能，暂时跳过
-
-
-                // 加载自动内存清理设置
-                if (config.Memory.EnableAutoClean)
-                {
-                    // 这里将在后续步骤中实现自动内存清理设置的加载
-                }
+                
+                // 应用UI相关设置
+                ApplySettingsFromConfig(config);
+                
+                // 初始化定时器
+                InitializeTimer(config.Performance.UpdateInterval);
             }
             catch (Exception ex)
             {
-                LogManager.LogError("加载用户设置失败: " + ex.Message);
+                Modules.LogManager.LogError("加载用户设置失败: " + ex.Message);
             }
         }
 
@@ -1938,11 +1962,11 @@ namespace SysMasterPro
                 // 添加到主面板
                 mainPanel.Controls.Add(processDataGridView);
 
-                LogManager.LogInfo("进程管理标签页已初始化");
+                Modules.LogManager.LogInfo("进程管理标签页已初始化");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("初始化进程管理标签页失败: " + ex.Message);
+                Modules.LogManager.LogError("初始化进程管理标签页失败: " + ex.Message);
             }
         }
 
@@ -1953,7 +1977,10 @@ namespace SysMasterPro
         {
             try
             {
-                LogManager.LogInfo("主窗口已加载");
+                Modules.LogManager.LogInfo("主窗口已加载");
+                
+                // 初始化AppCore
+                appCore.Initialize();
                 
                 // 初始化进程管理标签页
                 InitializeProcessManagementTab();
@@ -1963,7 +1990,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("主窗口加载事件处理失败: " + ex.Message);
+                Modules.LogManager.LogError("主窗口加载事件处理失败: " + ex.Message);
             }
         }
 
@@ -1984,17 +2011,14 @@ namespace SysMasterPro
                     updateTimer.Dispose();
                 }
 
-                // 释放性能监控资源
-                if (performanceMonitor != null)
-                {
-                    performanceMonitor.Dispose();
-                }
+                // 释放AppCore资源
+                appCore.Cleanup();
 
-                LogManager.LogInfo("SysMaster Pro 已关闭");
+                Modules.LogManager.LogInfo("SysMaster Pro 已关闭");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("主窗口关闭事件处理失败: " + ex.Message);
+                Modules.LogManager.LogError("主窗口关闭事件处理失败: " + ex.Message);
             }
         }
 
@@ -2005,12 +2029,11 @@ namespace SysMasterPro
         {
             try
             {
-                // 这里将在后续步骤中实现关于对话框
-                MessageBox.Show("SysMaster Pro\n版本: 1.0.0\n作者: SutChan\n\n系统管理优化工具\n\n版权所有 © 2023", "关于 SysMaster Pro", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("SysMaster Pro\n版本: 1.1.0\n作者: SutChan\n\n系统管理优化工具\n\n版权所有 © 2023", "关于 SysMaster Pro", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                LogManager.LogError("显示关于对话框失败: " + ex.Message);
+                Modules.LogManager.LogError("显示关于对话框失败: " + ex.Message);
             }
         }
 
@@ -2021,12 +2044,11 @@ namespace SysMasterPro
         {
             try
             {
-                // 这里将在后续步骤中实现帮助文档的显示
                 MessageBox.Show("帮助文档正在开发中...", "帮助", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                LogManager.LogError("显示帮助文档失败: " + ex.Message);
+                Modules.LogManager.LogError("显示帮助文档失败: " + ex.Message);
             }
         }
 
@@ -2037,12 +2059,34 @@ namespace SysMasterPro
         {
             try
             {
-                // 刷新数据 - UpdateSystemStatus方法不存在，暂时留空
-                LogManager.LogInfo("系统状态已刷新");
+                // 更新状态栏
+                UpdateStatusBar();
+
+                // 更新内存图表
+                UpdateMemoryChart();
+
+                // 根据当前选中的标签页更新对应的数据
+                switch (tabControlMain.SelectedIndex)
+                {
+                    case 0: // 首页
+                        UpdatePerformanceCharts();
+                        UpdateHomeMetricCards();
+                        break;
+                    case 1: // 性能监控
+                        UpdatePerformanceData();
+                        break;
+                    case 2: // 进程管理
+                        UpdateProcessList();
+                        lastUpdateTime = DateTime.Now;
+                        break;
+                    // 其他标签页可以在这里添加
+                }
+                
+                Modules.LogManager.LogInfo("系统状态已刷新");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("刷新系统状态失败: " + ex.Message);
+                Modules.LogManager.LogError("刷新系统状态失败: " + ex.Message);
             }
         }
 
@@ -2058,12 +2102,12 @@ namespace SysMasterPro
                 {
                     // 使用异步方法CleanMemoryAsync而不是CleanMemory
                     var result = await memoryCleaner.CleanMemoryAsync();
-                    LogManager.LogInfo($"内存清理已执行，释放了{result.FreedMemoryMB:F2} MB内存");
+                    Modules.LogManager.LogInfo($"内存清理已执行，释放了{result.FreedMemoryMB:F2} MB内存");
                 }
             }
             catch (Exception ex)
             {
-                LogManager.LogError("内存清理执行失败: " + ex.Message);
+                Modules.LogManager.LogError("内存清理执行失败: " + ex.Message);
             }
         }
 
@@ -2079,7 +2123,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("打开设置失败: " + ex.Message);
+                Modules.LogManager.LogError("打开设置失败: " + ex.Message);
             }
         }
 
@@ -2095,7 +2139,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("打开选项失败: " + ex.Message);
+                Modules.LogManager.LogError("打开选项失败: " + ex.Message);
             }
         }
 
@@ -2111,7 +2155,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("打开用户手册失败: " + ex.Message);
+                Modules.LogManager.LogError("打开用户手册失败: " + ex.Message);
             }
         }
 
@@ -2127,7 +2171,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("打开关于对话框失败: " + ex.Message);
+                Modules.LogManager.LogError("打开关于对话框失败: " + ex.Message);
             }
         }
 
@@ -2143,7 +2187,7 @@ namespace SysMasterPro
             }
             catch (Exception ex)
             {
-                LogManager.LogError("退出应用程序失败: " + ex.Message);
+                Modules.LogManager.LogError("退出应用程序失败: " + ex.Message);
             }
         }
 
@@ -2154,13 +2198,12 @@ namespace SysMasterPro
         {
             try
             {
-                // 刷新数据
-                // 注意：UpdateSystemStatus方法不存在，暂时留空
-                LogManager.LogInfo("系统状态已刷新");
+                // 调用工具栏刷新按钮的点击事件来执行相同的刷新操作
+                toolStripButtonRefresh_Click(sender, e);
             }
             catch (Exception ex)
             {
-                LogManager.LogError("刷新系统状态失败: " + ex.Message);
+                Modules.LogManager.LogError("刷新系统状态失败: " + ex.Message);
             }
         }
     }

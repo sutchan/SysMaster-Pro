@@ -1,3 +1,4 @@
+﻿using System;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -119,11 +120,11 @@ namespace SysMasterPro.Modules
             {
                 // 初始化内存性能计数器
                 memoryCounter = new PerformanceCounter("Memory", "% Committed Bytes In Use");
-                LogManager.LogInfo("内存清理模块已初始化");
+                Modules.LogManager.LogInfo("内存清理模块已初始化");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("内存性能计数器初始化失败: " + ex.Message);
+                Modules.LogManager.LogError("内存性能计数器初始化失败: " + ex.Message);
             }
         }
 
@@ -147,7 +148,7 @@ namespace SysMasterPro.Modules
                 ulong beforeCleanupTotalMemory = GetTotalPhysicalMemory();
                 ulong beforeCleanupFreeMemory = GetAvailablePhysicalMemory();
 
-                LogManager.LogInfo($"开始内存清理（{cleanupType}）... 当前内存使用率: {result.BeforeCleanupUsage:F2}%");
+                Modules.LogManager.LogInfo($"开始内存清理（{cleanupType}）... 当前内存使用率: {result.BeforeCleanupUsage:F2}%");
 
                 // 根据清理类型执行不同级别的清理
                 switch (cleanupType)
@@ -185,14 +186,14 @@ namespace SysMasterPro.Modules
                 stopwatch.Stop();
                 result.TimeTakenMs = stopwatch.ElapsedMilliseconds;
 
-                LogManager.LogInfo($"内存清理完成。释放内存: {result.FreedMemoryMB:F2} MB, 内存使用率从 {result.BeforeCleanupUsage:F2}% 降至 {result.AfterCleanupUsage:F2}%, 耗时: {result.TimeTakenMs} 毫秒");
+                Modules.LogManager.LogInfo($"内存清理完成。释放内存: {result.FreedMemoryMB:F2} MB, 内存使用率从 {result.BeforeCleanupUsage:F2}% 降至 {result.AfterCleanupUsage:F2}%, 耗时: {result.TimeTakenMs} 毫秒");
             }
             catch (Exception ex)
             {
                 stopwatch.Stop();
                 result.TimeTakenMs = stopwatch.ElapsedMilliseconds;
                 result.ErrorMessage = ex.Message;
-                LogManager.LogError("内存清理失败: " + ex.Message);
+                Modules.LogManager.LogError("内存清理失败: " + ex.Message);
             }
 
             return result;
@@ -216,11 +217,11 @@ namespace SysMasterPro.Modules
                 // 清理文件系统缓存
                 ClearFileSystemCache();
 
-                LogManager.LogInfo("基础内存清理已执行");
+                Modules.LogManager.LogInfo("基础内存清理已执行");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("基础内存清理失败: " + ex.Message);
+                Modules.LogManager.LogError("基础内存清理失败: " + ex.Message);
             }
             
             await Task.Delay(PauseInterval);
@@ -239,11 +240,11 @@ namespace SysMasterPro.Modules
                 // 释放不必要的资源
                 ReleaseUnnecessaryResources();
 
-                LogManager.LogInfo("中级内存清理已执行");
+                Modules.LogManager.LogInfo("中级内存清理已执行");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("中级内存清理失败: " + ex.Message);
+                Modules.LogManager.LogError("中级内存清理失败: " + ex.Message);
             }
             
             await Task.Delay(PauseInterval);
@@ -262,11 +263,11 @@ namespace SysMasterPro.Modules
                 // 优化系统分页文件
                 OptimizePageFile();
 
-                LogManager.LogInfo("高级内存清理已执行");
+                Modules.LogManager.LogInfo("高级内存清理已执行");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("高级内存清理失败: " + ex.Message);
+                Modules.LogManager.LogError("高级内存清理失败: " + ex.Message);
             }
             
             await Task.Delay(PauseInterval);
@@ -301,7 +302,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("获取内存使用率失败: " + ex.Message);
+                Modules.LogManager.LogError("获取内存使用率失败: " + ex.Message);
             }
             return 0;
         }
@@ -324,7 +325,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("获取总物理内存失败: " + ex.Message);
+                Modules.LogManager.LogError("获取总物理内存失败: " + ex.Message);
             }
             return 0;
         }
@@ -347,7 +348,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("获取可用物理内存失败: " + ex.Message);
+                Modules.LogManager.LogError("获取可用物理内存失败: " + ex.Message);
             }
             return 0;
         }
@@ -378,7 +379,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("清理文件系统缓存失败: " + ex.Message);
+                Modules.LogManager.LogError("清理文件系统缓存失败: " + ex.Message);
             }
         }
 
@@ -390,11 +391,11 @@ namespace SysMasterPro.Modules
             try
             {
                 // 这里可以实现清理系统服务缓存的逻辑
-                LogManager.LogInfo("系统服务缓存清理功能已执行");
+                Modules.LogManager.LogInfo("系统服务缓存清理功能已执行");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("清理系统服务缓存失败: " + ex.Message);
+                Modules.LogManager.LogError("清理系统服务缓存失败: " + ex.Message);
             }
         }
 
@@ -410,7 +411,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("释放不必要的资源失败: " + ex.Message);
+                Modules.LogManager.LogError("释放不必要的资源失败: " + ex.Message);
             }
         }
 
@@ -444,13 +445,13 @@ namespace SysMasterPro.Modules
                     catch (Exception ex)
                     {
                         // 忽略单个进程的错误，继续处理其他进程
-                        LogManager.LogWarning($"清理进程 {process.ProcessName} 工作集失败: {ex.Message}");
+                        Modules.LogManager.LogWarning($"清理进程 {process.ProcessName} 工作集失败: {ex.Message}");
                     }
                 }
             }
             catch (Exception ex)
             {
-                LogManager.LogError("清理所有进程工作集失败: " + ex.Message);
+                Modules.LogManager.LogError("清理所有进程工作集失败: " + ex.Message);
             }
         }
 
@@ -463,11 +464,11 @@ namespace SysMasterPro.Modules
             {
                 // 这里可以实现优化分页文件的逻辑
                 // 注意：这可能需要管理员权限和重启才能生效
-                LogManager.LogInfo("分页文件优化功能已执行");
+                Modules.LogManager.LogInfo("分页文件优化功能已执行");
             }
             catch (Exception ex)
             {
-                LogManager.LogError("优化分页文件失败: " + ex.Message);
+                Modules.LogManager.LogError("优化分页文件失败: " + ex.Message);
             }
         }
 
@@ -488,12 +489,12 @@ namespace SysMasterPro.Modules
                 config.Memory.AutoCleanThreshold = Math.Max(30, Math.Min(90, thresholdPercentage)); // 30-90%之间
                 ConfigManager.SaveConfig(config);
 
-                LogManager.LogInfo($"自动内存清理任务已{(enabled ? "启用" : "禁用")}，间隔: {intervalMinutes}分钟，阈值: {thresholdPercentage}%");
+                Modules.LogManager.LogInfo($"自动内存清理任务已{(enabled ? "启用" : "禁用")}，间隔: {intervalMinutes}分钟，阈值: {thresholdPercentage}%");
                 return true;
             }
             catch (Exception ex)
             {
-                LogManager.LogError("设置自动内存清理任务失败: " + ex.Message);
+                Modules.LogManager.LogError("设置自动内存清理任务失败: " + ex.Message);
                 return false;
             }
         }

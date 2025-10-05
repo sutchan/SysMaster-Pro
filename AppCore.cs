@@ -1,8 +1,8 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
-using SysMasterPro.Modules;
 using System.Text;
 using System.Timers;
+using SysMasterPro.Modules;
 
 namespace SysMasterPro
 {
@@ -182,7 +182,7 @@ namespace SysMasterPro
         /// <summary>
         /// 加载用户设置
         /// </summary>
-        private void LoadUserSettings()
+        public void LoadUserSettings()
         {
             try
             {
@@ -240,7 +240,7 @@ namespace SysMasterPro
         /// <summary>
         /// 保存用户设置
         /// </summary>
-        private void SaveUserSettings()
+        public void SaveUserSettings()
         {
             try
             {
@@ -383,7 +383,7 @@ namespace SysMasterPro
         {
             try
             {
-                SysMasterPro.Modules.LogManager.LogInfo("开始执行系统全面优化", "AppCore");
+                Modules.LogManager.LogInfo("开始执行系统全面优化", "AppCore");
 
                 StringBuilder result = new StringBuilder();
                 result.AppendLine("系统全面优化结果：");
@@ -414,12 +414,12 @@ namespace SysMasterPro
                     result.AppendLine($"可用内存: {performanceData.AvailableMemory:F1} MB");
                 }
 
-                SysMasterPro.Modules.LogManager.LogInfo("系统全面优化完成", "AppCore");
+                Modules.LogManager.LogInfo("系统全面优化完成", "AppCore");
                 return result.ToString();
             }
             catch (Exception ex)
             {
-                SysMasterPro.Modules.LogManager.LogError("执行系统全面优化失败", ex.ToString(), "AppCore");
+                Modules.LogManager.LogError("执行系统全面优化失败", ex.ToString(), "AppCore");
                 return "系统优化失败: " + ex.Message;
             }
         }
@@ -432,7 +432,7 @@ namespace SysMasterPro
         {
             try
             {
-                SysMasterPro.Modules.LogManager.LogInfo("开始生成系统状态报告", "AppCore");
+                Modules.LogManager.LogInfo("开始生成系统状态报告", "AppCore");
 
                 StringBuilder report = new StringBuilder();
                 report.AppendLine("===== 系统状态报告 =====");

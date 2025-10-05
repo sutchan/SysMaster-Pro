@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Management;
 using System.Net.NetworkInformation;
@@ -37,7 +37,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("获取系统信息失败: " + ex.Message);
+                Modules.LogManager.LogError("获取系统信息失败: " + ex.Message);
                 return new SystemInfo(); // 返回空的系统信息对象
             }
         }
@@ -68,7 +68,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("收集操作系统信息失败: " + ex.Message);
+                Modules.LogManager.LogError("收集操作系统信息失败: " + ex.Message);
             }
         }
         
@@ -131,7 +131,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("收集硬件信息失败: " + ex.Message);
+                Modules.LogManager.LogError("收集硬件信息失败: " + ex.Message);
             }
         }
         
@@ -156,7 +156,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("收集软件信息失败: " + ex.Message);
+                Modules.LogManager.LogError("收集软件信息失败: " + ex.Message);
             }
         }
         
@@ -205,7 +205,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("收集网络信息失败: " + ex.Message);
+                Modules.LogManager.LogError("收集网络信息失败: " + ex.Message);
             }
         }
     }

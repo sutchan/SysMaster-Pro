@@ -1,12 +1,106 @@
-/.codebuddy
+﻿# 编译输出目录
+/bin
+/obj
+/build
+
+# Flutter 构建输出
+build/web
+build/app/outputs
+
+# Flutter 缓存
+.pub-cache
+.pub
+.dart_tool
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android 构建输出
+android/.gradle
+android/build
+android/app/build
+*.iml
+
+# iOS 构建输出
+ios/Pods
+ios/Runner.xcworkspace
+
+# macOS 构建输出
+macos/Pods
+macos/Flutter/GeneratedPluginRegistrant.swift
+macos/Runner.xcworkspace
+
+# Windows 构建输出
+windows/flutter/ephemeral
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugin_registrant.h
+windows/flutter/generated_plugins.cmake
+windows/out
+
+# 包目录
+/packages
+
+# 测试结果
+/TestResults
+
+# 临时文件
+*.suo
+*.ntvs*
+*.njsproj
+*.sln.docstates
+*.cache
+*.user
+*.userosscache
+*.sln.docstates
+
+# 日志文件
+*.log
+app_log.txt
+
+# 环境变量文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# IDE文件
+.idea/
+.vscode/
+.history/
+
+# 其他临时文件
+*.swp
+*.swo
+*~
+
+# 代码生成文件
+*.generated.cs
+*.g.cs
+
+# 本地化文件
+*.resx
+*.resources
+*.resource
+
+# 不要忽略项目配置文件
+!.gitignore
+!.editorconfig
+!*.sln
+!*.csproj
+!*.code-workspace
+
+# 文档文件夹（不忽略）
+!docs/
+/.vs
 /docs
+/android
+/macos
+/web
+/windows
 *.code-workspace
 *.csproj
-*.cache
-bin/Debug/*
-build_errors.txt
-SysMasterPro开发文档.md
-/obj/Debug
-/obj/Release
-/bin/Release
-/obj
+*.lock

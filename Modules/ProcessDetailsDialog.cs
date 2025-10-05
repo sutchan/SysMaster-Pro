@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -166,7 +166,7 @@ namespace SysMasterPro.Modules
                 }
                 catch (Exception ex)
                 {
-                    LogManager.LogError("获取线程信息失败: " + ex.Message);
+                    Modules.LogManager.LogError("获取线程信息失败: " + ex.Message);
                 }
 
                 dataGridView.DataSource = threadList;
@@ -174,7 +174,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("初始化线程标签页失败: " + ex.Message);
+                Modules.LogManager.LogError("初始化线程标签页失败: " + ex.Message);
                 ShowErrorMessage(tabPage, "无法加载线程信息。");
             }
         }
@@ -214,7 +214,7 @@ namespace SysMasterPro.Modules
                 }
                 catch (Exception ex)
                 {
-                    LogManager.LogError("获取模块信息失败: " + ex.Message);
+                    Modules.LogManager.LogError("获取模块信息失败: " + ex.Message);
                 }
 
                 dataGridView.DataSource = moduleList;
@@ -222,7 +222,7 @@ namespace SysMasterPro.Modules
             }
             catch (Exception ex)
             {
-                LogManager.LogError("初始化模块标签页失败: " + ex.Message);
+                Modules.LogManager.LogError("初始化模块标签页失败: " + ex.Message);
                 ShowErrorMessage(tabPage, "无法加载模块信息。");
             }
         }
