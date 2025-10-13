@@ -286,8 +286,8 @@ class SystemSettingsManager {
           [
             '-Command',
             name.isEmpty
-              ? 'Get-ChildItem Env: | ForEach-Object {"\$\$(\$_\.Name)=\$\$(\$_\.Value)"}'
-              : '(Get-Item Env:\$name).Value'
+              ? r'''Get-ChildItem Env: | ForEach-Object {"$$($_.Name)=$$($_.Value)"}'''
+              : '(Get-Item Env:\'$name\').Value'
           ]
         );
         
