@@ -55,19 +55,19 @@ class PerformanceChart extends StatelessWidget {
     switch (chartType) {
       case ChartType.cpu:
         lineColor = Colors.blue;
-        areaColor = Colors.blue.withOpacity(0.2);
+        areaColor = Colors.blue.withValues(alpha: 0.2);
         break;
       case ChartType.memory:
         lineColor = Colors.green;
-        areaColor = Colors.green.withOpacity(0.2);
+        areaColor = Colors.green.withValues(alpha: 0.2);
         break;
       case ChartType.disk:
         lineColor = Colors.purple;
-        areaColor = Colors.purple.withOpacity(0.2);
+        areaColor = Colors.purple.withValues(alpha: 0.2);
         break;
       case ChartType.network:
         lineColor = Colors.orange;
-        areaColor = Colors.orange.withOpacity(0.2);
+        areaColor = Colors.orange.withValues(alpha: 0.2);
         break;
     }
 
@@ -89,7 +89,7 @@ class PerformanceChart extends StatelessWidget {
             horizontalInterval: horizontalInterval,
             getDrawingHorizontalLine: (value) {
               return FlLine(
-                color: Colors.grey.withOpacity(gridOpacity),
+                color: Colors.grey.withValues(alpha: gridOpacity),
                 strokeWidth: 1,
               );
             },
@@ -100,7 +100,7 @@ class PerformanceChart extends StatelessWidget {
           borderData: FlBorderData(
             show: !isCompact, // 紧凑模式下隐藏边框
             border: Border.all(
-              color: Colors.grey.withOpacity(borderOpacity),
+              color: Colors.grey.withValues(alpha: borderOpacity),
               width: 1,
             ),
           ),

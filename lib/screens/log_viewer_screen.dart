@@ -29,26 +29,61 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       setState(() {
         _isLoading = true;
       });
-      // 注意：LogManager类当前没有提供getLogs方法，这里使用空列表作为占位符
-      // 实际应用中可能需要添加从日志文件读取的逻辑到LogManager
-      _logs = [];
+      
+      // 初始化LogManager
+      try {
+        LogManager.init();
+      } catch (e) {
+        // LogManager可能已经初始化，忽略错误
+      }
+      
+      // 获取最近的1000条日志
+      _logs = await LogManager.getRecentLogs(1000);
       _applyFilters();
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('加载日志失败: $e'))
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载日志失败: $e'))
+        );
+      }
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
   void _applyFilters() {
     _filteredLogs = _logs.where((log) {
       // 日志级别过滤
-      if (_selectedLogLevel != 'All' && log.level != _selectedLogLevel) {
-        return false;
+      if (_selectedLogLevel != 'All') {
+        // 将字符串日志级别转换为LogLevel枚举
+        LogLevel? selectedLevel;
+        switch (_selectedLogLevel.toLowerCase()) {
+          case 'debug':
+            selectedLevel = LogLevel.debug;
+            break;
+          case 'info':
+            selectedLevel = LogLevel.info;
+            break;
+          case 'warning':
+            selectedLevel = LogLevel.warning;
+            break;
+          case 'error':
+            selectedLevel = LogLevel.error;
+            break;
+          case 'fatal':
+            selectedLevel = LogLevel.fatal;
+            break;
+          // 忽略不匹配的级别，包括'Verbose'
+        }
+        
+        // 只有当selectedLevel不为null时才进行比较
+        if (selectedLevel != null && log.level != selectedLevel) {
+          return false;
+        }
       }
       
       // 日期范围过滤
@@ -82,36 +117,72 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
     });
   }
 
+  Color _getLogLevelColor(String level) {
+    switch (level.toLowerCase()) {
+      case 'error':
+      case 'fatal':
+        return Colors.red;
+      case 'warning':
+        return Colors.orange;
+      case 'info':
+        return Colors.blue;
+      case 'debug':
+        return Colors.green;
+      default:
+        return Colors.black;
+    }
+  }
+  
+  /// 显示日期范围选择器
   Future<void> _showDateRangePicker() async {
-    final DateTimeRange? result = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime.now().subtract(const Duration(days: 30)),
-      lastDate: DateTime.now(),
-      currentDate: DateTime.now(),
-    );
-    if (result != null) {
+    // 检查当前widget是否已挂载
+    if (!mounted) return;
+    
+    // 获取NavigatorState来避免跨异步使用BuildContext
+    final NavigatorState navigator = Navigator.of(context);
+    final DateTime now = DateTime.now();
+    final DateTime firstDate = now.subtract(const Duration(days: 30));
+    
+    // 使用一个独立的方法来处理日期选择，避免跨异步使用BuildContext
+    // 将NavigatorState传递给辅助方法
+    final DateTimeRange? result = await _selectDateRange(navigator, now, firstDate);
+    
+    if (result != null && mounted) {
       setState(() {
         _dateRange = result;
         _applyFilters();
       });
     }
   }
-
-  Color _getLogLevelColor(String level) {
-    switch (level) {
-      case 'Error':
-        return Colors.red;
-      case 'Warning':
-        return Colors.orange;
-      case 'Info':
-        return Colors.blue;
-      case 'Debug':
-        return Colors.green;
-      case 'Verbose':
-        return Colors.grey;
-      default:
-        return Colors.black;
-    }
+  
+  /// 选择日期范围的辅助方法
+  Future<DateTimeRange?> _selectDateRange(NavigatorState navigator, DateTime now, DateTime firstDate) async {
+    // 检查widget是否已挂载
+    if (!mounted) return null;
+    
+    // 在实际项目中，这里可能需要使用日期范围选择器插件
+    // 为简化实现，我们暂时使用简单的日期选择器
+    final DateTime? startDate = await showDatePicker(
+      context: navigator.context,
+      initialDate: _dateRange?.start ?? now.subtract(const Duration(days: 7)),
+      firstDate: firstDate,
+      lastDate: now,
+      helpText: '选择开始日期',
+    );
+    
+    if (startDate == null || !mounted) return null;
+    
+    final DateTime? endDate = await showDatePicker(
+      context: navigator.context,
+      initialDate: _dateRange?.end ?? now,
+      firstDate: startDate,
+      lastDate: now,
+      helpText: '选择结束日期',
+    );
+    
+    if (endDate == null || !mounted) return null;
+    
+    return DateTimeRange(start: startDate, end: endDate.add(const Duration(days: 1)));
   }
 
   @override
@@ -129,6 +200,12 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
             icon: const Icon(Icons.filter_alt),
             onPressed: _clearFilters,
             tooltip: '清除筛选',
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_sweep),
+            onPressed: _clearAllLogs,
+            tooltip: '清空所有日志',
+            color: Colors.red,
           ),
         ],
       ),
@@ -164,7 +241,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                         child: DropdownButtonFormField<String>(
                           initialValue: _selectedLogLevel,
                           decoration: const InputDecoration(labelText: '日志级别'),
-                          items: ['All', 'Error', 'Warning', 'Info', 'Debug', 'Verbose']
+                          items: ['All', 'Error', 'Warning', 'Info', 'Debug', 'Fatal']
                               .map((level) => DropdownMenuItem(
                                     value: level,
                                     child: Text(level),
@@ -181,27 +258,12 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      // 日期范围筛选
-                      Expanded(
-                        child: TextButton.icon(
-                          onPressed: _showDateRangePicker,
-                          icon: const Icon(Icons.calendar_today),
-                          label: Text(
-                            _dateRange == null
-                                ? '选择日期范围'
-                                : '${DateFormat('yyyy-MM-dd').format(_dateRange!.start)} - ${DateFormat('yyyy-MM-dd').format(_dateRange!.end)}',
-                          ),
-                        ),
+                      // 日期范围选择
+                      ElevatedButton(
+                        onPressed: _showDateRangePicker,
+                        child: const Text('选择日期范围'),
                       ),
                     ],
-                  ),
-                  // 显示筛选结果统计
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      '显示 ${_filteredLogs.length} 条日志 (共 ${_logs.length} 条)',
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
                   ),
                 ],
               ),
@@ -212,51 +274,47 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _filteredLogs.isEmpty
-                    ? const Center(child: Text('没有符合条件的日志'))
+                    ? const Center(child: Text('没有找到日志条目'))
                     : ListView.builder(
                         itemCount: _filteredLogs.length,
-                        reverse: true, // 最新的日志显示在顶部
                         itemBuilder: (context, index) {
                           final log = _filteredLogs[index];
                           return Card(
-                            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children:
-                                  [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                            elevation: 2,
+                            child: ListTile(
+                              title: Text(log.message, maxLines: 2, overflow: TextOverflow.ellipsis),
+                              subtitle: Text(
+                                '${DateFormat('yyyy-MM-dd HH:mm:ss').format(log.timestamp)} [${log.source}]',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              textColor: _getLogLevelColor(log.level.name),
+                              dense: true,
+                              onTap: () {
+                                // 点击显示完整日志信息
+                                showDialog(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    title: Text('${log.level.name.toUpperCase()} - ${log.source}'),
+                                    content: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(
-                                          DateFormat('yyyy-MM-dd HH:mm:ss').format(log.timestamp),
-                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                        ),
-                                        Text(
-                                          log.level.name.toUpperCase(),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: _getLogLevelColor(log.level.name),
-                                          ),
-                                        ),
+                                        Text('时间: ${DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(log.timestamp)}'),
+                                        const SizedBox(height: 8),
+                                        Text('内容:', style: TextStyle(fontWeight: FontWeight.bold)),
+                                        Text(log.message),
                                       ],
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      log.message,
-                                      style: const TextStyle(fontSize: 14),
-                                    ),
-                                    if (log.source.isNotEmpty) ...[
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '来源: ${log.source}',
-                                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(dialogContext),
+                                        child: const Text('关闭'),
                                       ),
                                     ],
-                                  ],
-                              ),
+                                  ),
+                                );
+                              },
                             ),
                           );
                         },
@@ -265,5 +323,59 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
         ],
       ),
     );
+  }
+
+  /// 清空所有日志
+  Future<void> _clearAllLogs() async {
+    try {
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('确认清空日志'),
+          content: const Text('确定要清空所有日志文件吗？此操作不可撤销。'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+                
+                if (mounted) {
+                  setState(() {
+                    _isLoading = true;
+                  });
+                  
+                  await LogManager.clearAllLogs();
+                  _logs = [];
+                  _applyFilters();
+                  
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('所有日志已清空')),
+                    );
+                    
+                    setState(() {
+                      _isLoading = false;
+                    });
+                  }
+                }
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              child: const Text('确定'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('清空日志失败: $e')),
+        );
+      }
+    }
   }
 }

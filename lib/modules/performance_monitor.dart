@@ -1,6 +1,5 @@
 ﻿import 'dart:async';
 import 'dart:io';
-import 'dart:async';
 import '../utils/system_monitor_util.dart';
 import '../modules/log_manager.dart';
 
@@ -39,7 +38,7 @@ CPU使用率: ${cpuUsage.toStringAsFixed(1)}%
 内存: ${usedMemory}MB/${totalMemory}MB (${(usedMemory / totalMemory * 100).toStringAsFixed(1)}%)
 磁盘: ${diskUsed}MB/${diskTotal}MB (${diskUsage.toStringAsFixed(1)}%)
 网络: 发送 ${networkSent}B, 接收 ${networkReceived}B
-时间: ${timestamp}
+时间: $timestamp
 ''';
   }
 }

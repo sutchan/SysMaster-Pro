@@ -5,6 +5,9 @@ import 'package:path_provider/path_provider.dart';
 import '../modules/log_manager.dart';
 import '../models/app_config.dart';
 
+// 配置文件名常量
+const String _configFileName = 'app_config.json';
+
 /// 配置管理器类，负责加载和保存应用程序配置
 class ConfigManager {
   late File _configFile;
@@ -21,15 +24,15 @@ class ConfigManager {
     try {
       // 获取应用数据目录
       final directory = await getApplicationSupportDirectory();
-      final configDir = Directory('${directory.path}\config');
+      final configDir = Directory('${directory.path}/config');
       
       // 确保配置目录存在
       if (!await configDir.exists()) {
         await configDir.create(recursive: true);
       }
       
-      // 设置配置文件路径
-      _configFile = File('${configDir.path}\$_configFileName');
+      // 设置配置文件路径，确保路径分隔符正确
+      _configFile = File('${configDir.path}${Platform.pathSeparator}$_configFileName');
       
       // 初始化配置对象
       _config = AppConfig.defaultConfig();

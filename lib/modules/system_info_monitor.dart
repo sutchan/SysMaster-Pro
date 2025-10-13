@@ -300,7 +300,7 @@ class SystemInfoMonitor {
       info.gpu = 'NVIDIA GeForce RTX 2070 SUPER';
       info.totalDiskSpaceGB = 1000.0;
       info.usedDiskSpaceGB = 600.0;
-      info.systemType = Platform.operatingSystem + ' 64位';
+      info.systemType = '${Platform.operatingSystem} 64位';
       info.biosVersion = '1402';
     }
   }
@@ -353,9 +353,9 @@ class SystemInfoMonitor {
       // 使用PowerShell获取已安装软件
       final result = await runExecutableArguments('powershell', [
           '-Command',
-          r"Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | " +
-          r"Select-Object DisplayName, DisplayVersion, Publisher | " +
-          r"Where-Object { $_.DisplayName -ne $null } | " +
+          r"Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | "
+          r"Select-Object DisplayName, DisplayVersion, Publisher | "
+          r"Where-Object { $_.DisplayName -ne $null } | "
           r"ConvertTo-Json -Compress"
         ]);
       
@@ -675,7 +675,7 @@ class SystemInfoMonitor {
       info.motherboard = 'Generic Unix Motherboard';
       info.totalDiskSpaceGB = 500.0;
       info.usedDiskSpaceGB = 300.0;
-      info.systemType = Platform.operatingSystem + ' 64位';
+      info.systemType = '${Platform.operatingSystem} 64位';
       info.biosVersion = 'N/A';
     }
   }

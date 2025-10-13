@@ -202,7 +202,7 @@ class ProcessManager {
       } catch (e) {
         LogManager.logError('解析PowerShell返回的JSON数据失败: $e', 'ProcessManager');
         // 继续使用tasklist命令作为备选方案
-        throw e;
+        rethrow;
       }
       
     } catch (e) {
@@ -260,7 +260,7 @@ class ProcessManager {
       for (final line in lines) {
         if (line.trim().isEmpty) continue;
         
-        final parts = line.trim().split(RegExp('\s+'));
+        final parts = line.trim().split(RegExp(r'\s+'));
         if (parts.length >= 7) {
           try {
             final processId = int.parse(parts[0]);

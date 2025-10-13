@@ -223,7 +223,7 @@ class SystemMonitorUtil {
         // 在Windows上获取磁盘I/O信息
         final result = await Process.run('powershell', [
           '-Command',
-          'Get-Counter "\PhysicalDisk(_Total)\Disk Read Bytes/sec", "\PhysicalDisk(_Total)\Disk Write Bytes/sec" | Select-Object -ExpandProperty CounterSamples | Format-List Path, CookedValue'
+          'Get-Counter "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec", "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec" | Select-Object -ExpandProperty CounterSamples | Format-List Path, CookedValue'
         ]);
         
         if (result.exitCode == 0) {

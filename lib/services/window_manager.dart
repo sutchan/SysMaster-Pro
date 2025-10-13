@@ -1,7 +1,7 @@
 ﻿import 'dart:convert';
 import 'dart:io';
-import 'dart:convert';
 import 'package:path_provider/path_provider.dart';
+import '../modules/log_manager.dart';
 
 /// 窗口配置管理类
 class WindowManager {
@@ -24,7 +24,7 @@ class WindowManager {
       final String jsonContent = await configFile.readAsString();
       return json.decode(jsonContent) as Map<String, dynamic>;
     } catch (e) {
-      print('Failed to load window config: $e');
+      LogManager.logError('Failed to load window config: $e', 'WindowManager');
       return null;
     }
   }
@@ -49,7 +49,7 @@ class WindowManager {
       
       await configFile.writeAsString(json.encode(config));
     } catch (e) {
-      print('Failed to save window config: $e');
+      LogManager.logError('Failed to save window config: $e', 'WindowManager');
     }
   }
   

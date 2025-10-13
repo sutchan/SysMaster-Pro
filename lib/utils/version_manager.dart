@@ -1,5 +1,5 @@
-﻿import 'dart:io';
-import 'dart:convert';
+﻿import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../modules/log_manager.dart';
 
@@ -11,9 +11,9 @@ class VersionManager {
   static const String author = 'SutChan';
   
   // 版本比较常量
-  static const int VERSION_EQUAL = 0;
-  static const int VERSION_NEWER = 1;
-  static const int VERSION_OLDER = -1;
+  static const int versionEqual = 0;
+  static const int versionNewer = 1;
+  static const int versionOlder = -1;
   
   // 版本更新检查相关
   static const String versionCheckUrl = 'https://api.example.com/check_version'; // 示例URL
@@ -63,7 +63,7 @@ class VersionManager {
   }
   
   /// 比较两个版本号
-  /// 返回VERSION_EQUAL(0)表示版本相等，VERSION_NEWER(1)表示version1较新，VERSION_OLDER(-1)表示version1较旧
+  /// 返回versionEqual(0)表示版本相等，versionNewer(1)表示version1较新，versionOlder(-1)表示version1较旧
   static int compareVersions(String version1, String version2) {
     try {
       // 将版本号拆分为数字部分
@@ -72,28 +72,32 @@ class VersionManager {
       
       // 补齐长度
       final maxLength = parts1.length > parts2.length ? parts1.length : parts2.length;
-      while (parts1.length < maxLength) parts1.add(0);
-      while (parts2.length < maxLength) parts2.add(0);
+      while (parts1.length < maxLength) {
+        parts1.add(0);
+      }
+      while (parts2.length < maxLength) {
+        parts2.add(0);
+      }
       
       // 逐部分比较
       for (int i = 0; i < maxLength; i++) {
         if (parts1[i] > parts2[i]) {
-          return VERSION_NEWER;
+          return versionNewer;
         } else if (parts1[i] < parts2[i]) {
-          return VERSION_OLDER;
+          return versionOlder;
         }
       }
       
-      return VERSION_EQUAL;
+      return versionEqual;
     } catch (e) {
       LogManager.logError('比较版本号时发生错误: $e', 'VersionManager');
-      return VERSION_EQUAL;
+      return versionEqual;
     }
   }
   
   /// 检查给定版本是否比当前版本新
   static bool isNewerVersion(String version) {
-    return compareVersions(version, currentVersion) == VERSION_NEWER;
+    return compareVersions(version, currentVersion) == versionNewer;
   }
   
   /// 解析版本号字符串，提取主要、次要和补丁版本号
@@ -178,7 +182,7 @@ class VersionManager {
         
         if (versionMatch != null) {
           final pubspecVersion = versionMatch.group(1)!;
-          if (compareVersions(pubspecVersion, currentVersion) != VERSION_EQUAL) {
+          if (compareVersions(pubspecVersion, currentVersion) != versionEqual) {
             LogManager.logWarning('pubspec.yaml中的版本与代码中的版本不一致: $pubspecVersion vs $currentVersion', 'VersionManager');
             return false;
           }
@@ -290,8 +294,8 @@ class VersionManager {
         final recordVersion = record['version'] as String;
         
         // 检查版本是否在指定范围内
-        if ((compareVersions(recordVersion, fromVersion) == VERSION_NEWER || compareVersions(recordVersion, fromVersion) == VERSION_EQUAL) && 
-            (compareVersions(recordVersion, toVersion) == VERSION_OLDER || compareVersions(recordVersion, toVersion) == VERSION_EQUAL)) {
+          if ((compareVersions(recordVersion, fromVersion) == versionNewer || compareVersions(recordVersion, fromVersion) == versionEqual) && 
+              (compareVersions(recordVersion, toVersion) == versionOlder || compareVersions(recordVersion, toVersion) == versionEqual)) {
           filteredHistory.add(record);
         }
       }

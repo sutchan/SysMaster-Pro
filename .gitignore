@@ -1,11 +1,16 @@
 ﻿# 编译输出目录
 /bin
 /obj
-/build
+/build/*
+!/build/.gitkeep
 
-# Flutter 构建输出
-build/web
-build/app/outputs
+# 平台特定的构建输出
+/build/windows
+/build/android
+/build/ios
+/build/macos
+/build/linux
+/build/web
 
 # Flutter 缓存
 .pub-cache

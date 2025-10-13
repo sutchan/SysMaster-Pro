@@ -336,11 +336,11 @@ class MemoryCleaner {
       
       // 删除空目录
       final dirEntities = await directory.list(recursive: true, followLinks: false).toList();
-      final directories = dirEntities.where((entity) => entity is Directory).toList();
+      final directories = dirEntities.whereType<Directory>().toList();
       
       for (final dir in directories.reversed) {
         try {
-          await (dir as Directory).delete();
+          await dir.delete();
         } catch (_) {
           // 忽略无法删除的目录
         }

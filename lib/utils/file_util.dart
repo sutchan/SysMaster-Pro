@@ -1,7 +1,7 @@
-﻿import 'dart:io';
-import 'dart:async';
+﻿import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
-import 'package:crypto/crypto.dart';
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:path/path.dart' as path;
 import '../modules/log_manager.dart';
 
@@ -460,15 +460,15 @@ class FileUtil {
       
       switch (algorithm.toLowerCase()) {
         case 'md5':
-          final md5Digest = md5.convert(bytes);
+          final md5Digest = crypto.md5.convert(bytes);
           digest = md5Digest.toString();
           break;
         case 'sha1':
-          final sha1Digest = sha1.convert(bytes);
+          final sha1Digest = crypto.sha1.convert(bytes);
           digest = sha1Digest.toString();
           break;
         case 'sha256':
-          final sha256Digest = sha256.convert(bytes);
+          final sha256Digest = crypto.sha256.convert(bytes);
           digest = sha256Digest.toString();
           break;
         default:
