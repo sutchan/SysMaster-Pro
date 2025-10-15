@@ -1,7 +1,7 @@
 ﻿import 'dart:convert';
-import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import '../modules/log_manager.dart';
+import '../utils/file_util.dart';
 
 /// 窗口配置管理类
 class WindowManager {
@@ -13,15 +13,15 @@ class WindowManager {
   /// 加载窗口配置
   Future<Map<String, dynamic>?> loadWindowConfig() async {
     try {
-      final Directory appDocDir = await getApplicationSupportDirectory();
-      final String configPath = '${appDocDir.path}/window_config.json';
-      final File configFile = File(configPath);
+      final String configPath = await _getWindowConfigPath();
       
-      if (!await configFile.exists()) {
+      // 使用 FileUtil 检查文件是否存在
+      if (!await FileUtil.fileExists(configPath)) {
         return null;
       }
       
-      final String jsonContent = await configFile.readAsString();
+      // 使用 FileUtil 读取文件内容
+      final String jsonContent = await FileUtil.readFile(configPath);
       return json.decode(jsonContent) as Map<String, dynamic>;
     } catch (e) {
       LogManager.logError('Failed to load window config: $e', 'WindowManager');
@@ -32,12 +32,7 @@ class WindowManager {
   /// 保存窗口配置
   Future<void> saveWindowConfig(int x, int y, int width, int height, bool maximized) async {
     try {
-      final Directory appDocDir = await getApplicationSupportDirectory();
-      final String configPath = '${appDocDir.path}/window_config.json';
-      final File configFile = File(configPath);
-      
-      // 确保目录存在
-      await appDocDir.create(recursive: true);
+      final String configPath = await _getWindowConfigPath();
       
       final Map<String, dynamic> config = {
         'x': x,
@@ -47,7 +42,8 @@ class WindowManager {
         'maximized': maximized,
       };
       
-      await configFile.writeAsString(json.encode(config));
+      // 使用 FileUtil 写入文件
+      await FileUtil.writeFile(configPath, json.encode(config));
     } catch (e) {
       LogManager.logError('Failed to save window config: $e', 'WindowManager');
     }
@@ -56,5 +52,11 @@ class WindowManager {
   /// 检查窗口持久化支持
   bool isWindowPersistenceSupported() {
     return Platform.isWindows; // 仅在Windows平台上支持窗口持久化
+  }
+  
+  /// 获取窗口配置文件路径
+  Future<String> _getWindowConfigPath() async {
+    final Directory appDocDir = await getApplicationSupportDirectory();
+    return '${appDocDir.path}/window_config.json';
   }
 }

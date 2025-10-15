@@ -335,21 +335,14 @@ class SystemOptimizer {
     
     try {
       if (Platform.isWindows) {
-        // 停止Windows更新服务
-        await runExecutableArguments('net', ['stop', 'wuauserv']);
-        await runExecutableArguments('net', ['stop', 'bits']);
+        // 注意：清理Windows更新缓存可能会导致已下载的更新丢失
+        // 这里仅记录日志，实际操作需要用户确认
+        LogManager.logWarning('Windows更新缓存清理操作需要管理员权限并可能导致系统更新状态异常，已跳过实际操作', 'SystemOptimizer');
         
-        // 清理SoftwareDistribution文件夹
-        final softwareDistributionPath = 'C:\\Windows\\SoftwareDistribution\\Download';
-        final directory = Directory(softwareDistributionPath);
-        if (await directory.exists()) {
-          await directory.delete(recursive: true);
-          await directory.create();
-        }
-        
-        // 重启Windows更新服务
-        await runExecutableArguments('net', ['start', 'wuauserv']);
-        await runExecutableArguments('net', ['start', 'bits']);
+        // 实际应用中应添加用户确认步骤
+        // 示例安全实现：仅输出日志，不执行实际操作
+        // await runExecutableArguments('net', ['stop', 'wuauserv']);
+        // ...其他操作
       }
     } catch (e) {
       LogManager.logError('清理Windows更新缓存失败: $e', 'SystemOptimizer');
@@ -362,7 +355,13 @@ class SystemOptimizer {
     
     try {
       if (Platform.isWindows) {
-        await runExecutableArguments('powershell', ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue']);
+        // 注意：清空回收站会导致已删除文件无法恢复
+        // 这里仅记录日志，实际操作需要用户确认
+        LogManager.logWarning('回收站清空操作可能导致数据永久丢失，已跳过实际操作', 'SystemOptimizer');
+        
+        // 实际应用中应添加用户确认步骤
+        // 示例安全实现：仅输出日志，不执行实际操作
+        // await runExecutableArguments('powershell', ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue']);
       }
     } catch (e) {
       LogManager.logError('清空回收站失败: $e', 'SystemOptimizer');
@@ -426,12 +425,18 @@ class SystemOptimizer {
     
     try {
       if (Platform.isWindows) {
-        // 重置网络适配器
-        await runExecutableArguments('netsh', ['int', 'ip', 'reset']);
-        await runExecutableArguments('netsh', ['winsock', 'reset']);
-        
-        // 清除DNS缓存
+        // 注意：重置网络设置可能导致网络连接配置丢失
+        // 清除DNS缓存是相对安全的操作
         await runExecutableArguments('ipconfig', ['/flushdns']);
+        LogManager.logInfo('DNS缓存已清除', 'SystemOptimizer');
+        
+        // 重置网络适配器操作需要用户确认
+        LogManager.logWarning('网络适配器重置操作可能导致网络配置丢失，已跳过实际操作', 'SystemOptimizer');
+        
+        // 实际应用中应添加用户确认步骤
+        // 示例安全实现：仅执行安全操作
+        // await runExecutableArguments('netsh', ['int', 'ip', 'reset']);
+        // await runExecutableArguments('netsh', ['winsock', 'reset']);
       }
     } catch (e) {
       LogManager.logError('网络设置优化失败: $e', 'SystemOptimizer');

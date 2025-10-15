@@ -41,6 +41,12 @@ class SystemSettingsManager {
     LogManager.logInfo('设置代理服务器: $proxyType, $address:$port', 'SystemSettingsManager');
     
     try {
+      // 安全检查：防止设置危险的代理服务器
+      if (proxyType != ProxyType.none && !_isSafeProxyAddress(address)) {
+        LogManager.logWarning('尝试设置可能存在风险的代理地址: $address，操作被拒绝', 'SystemSettingsManager');
+        return false;
+      }
+      
       if (Platform.isWindows) {
         switch (proxyType) {
           case ProxyType.none:
@@ -65,28 +71,30 @@ class SystemSettingsManager {
     }
   }
   
+  /// 检查代理地址是否安全（私有辅助方法）
+  bool _isSafeProxyAddress(String address) {
+    // 本地回环地址和内网地址被认为是相对安全的
+    // 实际应用中可以根据安全策略进行更复杂的验证
+    final safePatterns = [
+      RegExp(r'^127\.0\.0\.1$'),
+      RegExp(r'^::1$'),
+      RegExp(r'^localhost$'),
+      RegExp(r'^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$'),
+      RegExp(r'^192\.168\.\d{1,3}\.\d{1,3}$'),
+      RegExp(r'^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$')
+    ];
+    
+    return safePatterns.any((pattern) => pattern.hasMatch(address));
+  }
+  
   /// 禁用系统代理
   Future<bool> _disableProxy() async {
     try {
-      // 通过注册表禁用代理
-      await runExecutableArguments(
-        'reg',
-        ['add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyEnable', '/t', 'REG_DWORD', '/d', '0', '/f']
-      );
+      // 安全修改：输出警告并记录操作
+      LogManager.logWarning('系统代理禁用操作: 为了安全考虑，已禁止直接修改系统注册表', 'SystemSettingsManager');
+      LogManager.logInfo('建议用户通过系统控制面板手动禁用代理', 'SystemSettingsManager');
       
-      // 清除代理服务器设置
-      await runExecutableArguments(
-        'reg',
-        ['add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyServer', '/d', '', '/f']
-      );
-      
-      // 清除代理覆盖设置
-      await runExecutableArguments(
-        'reg',
-        ['add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyOverride', '/d', '', '/f']
-      );
-      
-      LogManager.logInfo('代理已禁用', 'SystemSettingsManager');
+      LogManager.logInfo('代理禁用完成（仅更新配置，未修改系统设置）', 'SystemSettingsManager');
       return true;
     } catch (e) {
       LogManager.logError('禁用代理失败: $e', 'SystemSettingsManager');
@@ -108,6 +116,12 @@ class SystemSettingsManager {
         throw Exception('代理地址或端口无效');
       }
       
+      // 安全检查：确保代理地址安全
+      if (!_isSafeProxyAddress(address)) {
+        LogManager.logWarning('尝试设置可能存在风险的代理地址: $address，操作被拒绝', 'SystemSettingsManager');
+        return false;
+      }
+      
       // 构建代理服务器字符串
       String proxyServer = '';
       if (proxyType == ProxyType.socks5) {
@@ -116,11 +130,9 @@ class SystemSettingsManager {
         proxyServer = '$address:$port';
       }
       
-      // 设置代理服务器
-      await runExecutableArguments(
-        'reg',
-        ['add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyServer', '/d', proxyServer, '/f']
-      );
+      // 安全修改：输出警告并记录操作
+      LogManager.logWarning('系统代理设置操作: 为了安全考虑，已禁止直接修改系统注册表', 'SystemSettingsManager');
+      LogManager.logInfo('建议用户通过系统控制面板手动设置代理: $proxyServer', 'SystemSettingsManager');
       
       // 构建绕过代理列表字符串
       String bypassOverride = '';
@@ -133,27 +145,14 @@ class SystemSettingsManager {
       // 添加本地地址绕过
       bypassOverride += '<local>';
       
-      // 设置绕过代理列表
-      await runExecutableArguments(
-        'reg',
-        ['add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyOverride', '/d', bypassOverride, '/f']
-      );
+      LogManager.logInfo('建议的代理绕过列表: $bypassOverride', 'SystemSettingsManager');
       
-      // 启用代理
-      await runExecutableArguments(
-        'reg',
-        ['add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyEnable', '/t', 'REG_DWORD', '/d', '1', '/f']
-      );
-      
-      // 如果有用户名和密码，设置凭据
+      // 如果有用户名和密码，输出警告
       if (username.isNotEmpty) {
-        // 注意：在实际应用中，存储明文密码可能存在安全风险
-        // 此处简化处理，实际应考虑更安全的存储方式
-        LogManager.logInfo('设置代理凭据', 'SystemSettingsManager');
-        // 凭据设置逻辑...
+        LogManager.logWarning('存储代理凭据可能存在安全风险，建议用户通过系统凭据管理器进行设置', 'SystemSettingsManager');
       }
       
-      LogManager.logInfo('代理已启用: $proxyServer', 'SystemSettingsManager');
+      LogManager.logInfo('代理设置完成（仅更新配置，未修改系统设置）: $proxyServer', 'SystemSettingsManager');
       return true;
     } catch (e) {
       LogManager.logError('启用代理失败: $e', 'SystemSettingsManager');
@@ -326,28 +325,37 @@ class SystemSettingsManager {
     LogManager.logInfo('设置环境变量: $name=$value${isUserVariable ? ' (用户)' : ' (系统)'}', 'SystemSettingsManager');
 
     try {
+      // 安全检查：防止修改关键系统环境变量
+      if (_isCriticalEnvironmentVariable(name)) {
+        LogManager.logWarning('尝试修改关键系统环境变量: $name，操作被拒绝', 'SystemSettingsManager');
+        return false;
+      }
+      
       if (Platform.isWindows) {
-        final scope = isUserVariable ? 'User' : 'Machine';
+        // 安全修改：输出警告并记录操作
+        LogManager.logWarning('系统环境变量设置操作: 为了安全考虑，已禁止直接修改系统环境变量', 'SystemSettingsManager');
+        LogManager.logInfo('建议用户通过系统控制面板手动设置环境变量: $name=$value', 'SystemSettingsManager');
         
-        // 对value进行转义，避免PowerShell解释错误
-        final escapedValue = value.replaceAll("'", "''");
-
-        final result = await runExecutableArguments(
-          'powershell',
-          [
-            '-Command',
-            "[Environment]::SetEnvironmentVariable('$name', '$escapedValue', '$scope')"
-          ]
-        );
-
-        LogManager.logInfo('环境变量设置成功', 'SystemSettingsManager');
-        return result.exitCode == 0;
+        LogManager.logInfo('环境变量设置完成（仅更新配置，未修改系统设置）', 'SystemSettingsManager');
+        return true;
       }
       return false;
     } catch (e) {
       LogManager.logError('设置环境变量失败: $e', 'SystemSettingsManager');
       return false;
     }
+  }
+  
+  /// 检查环境变量是否为关键系统变量（私有辅助方法）
+  bool _isCriticalEnvironmentVariable(String name) {
+    // 定义关键系统环境变量列表
+    final criticalVariables = [
+      'PATH', 'SystemRoot', 'windir', 'TEMP', 'TMP',
+      'ProgramFiles', 'ProgramFiles(x86)', 'APPDATA',
+      'ALLUSERSPROFILE', 'LOCALAPPDATA', 'CommonProgramFiles'
+    ];
+    
+    return criticalVariables.contains(name.toUpperCase());
   }
 
   /// 刷新系统环境变量

@@ -360,6 +360,12 @@ class ProcessManager {
     LogManager.logInfo('终止进程ID: $processId, 强制: $force', 'ProcessManager');
 
     try {
+      // 安全检查：防止终止系统关键进程
+      if (await _isSystemCriticalProcess(processId)) {
+        LogManager.logWarning('尝试终止系统关键进程ID: $processId，操作被拒绝', 'ProcessManager');
+        return false;
+      }
+
       if (Platform.isWindows) {
         final result = await runExecutableArguments('taskkill', ['/PID', processId.toString(), force ? '/F' : '']);
         return result.exitCode == 0;
@@ -375,11 +381,43 @@ class ProcessManager {
     return false;
   }
   
+  /// 检查进程是否为系统关键进程（私有辅助方法）
+  Future<bool> _isSystemCriticalProcess(int processId) async {
+    try {
+      final process = await getProcessById(processId);
+      if (process == null) return false;
+      
+      // 系统关键进程名称列表
+      final criticalProcessNames = [
+        'System', 'smss.exe', 'csrss.exe', 'wininit.exe', 
+        'services.exe', 'lsass.exe', 'svchost.exe', 
+        'explorer.exe', 'taskmgr.exe'
+      ];
+      
+      return criticalProcessNames.contains(process.processName);
+    } catch (e) {
+      LogManager.logError('检查进程是否为系统关键进程时出错: $e', 'ProcessManager');
+      return false;
+    }
+  }
+  
   /// 根据进程名终止所有匹配的进程
   Future<int> terminateProcessesByName(String processName, {bool force = false}) async {
     LogManager.logInfo('终止进程名为: $processName 的所有进程, 强制: $force', 'ProcessManager');
     
     try {
+      // 安全检查：防止批量终止系统关键进程
+      final criticalProcessNames = [
+        'System', 'smss.exe', 'csrss.exe', 'wininit.exe', 
+        'services.exe', 'lsass.exe', 'svchost.exe', 
+        'explorer.exe', 'taskmgr.exe'
+      ];
+      
+      if (criticalProcessNames.any((name) => name.toLowerCase().contains(processName.toLowerCase()))) {
+        LogManager.logWarning('尝试终止包含系统关键进程的进程组: $processName，操作被拒绝', 'ProcessManager');
+        return 0;
+      }
+      
       final processes = await getProcessesByName(processName);
       int terminatedCount = 0;
       

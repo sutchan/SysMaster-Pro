@@ -218,6 +218,7 @@ class SystemInfoUtil {
   }
   
   /// 以管理员权限运行命令（Windows）
+  /// 注意：该方法限制只能运行经过安全验证的白名单命令
   static Future<bool> runCommandAsAdministrator(String command, List<String> arguments) async {
     if (!Platform.isWindows) {
       LogManager.logError('该方法仅支持Windows系统', 'SystemInfoUtil');
@@ -225,19 +226,51 @@ class SystemInfoUtil {
     }
     
     try {
+      // 安全检查：验证命令是否在白名单中
+      if (!_isSafeAdministratorCommand(command, arguments)) {
+        LogManager.logWarning('尝试以管理员权限运行未授权的命令: $command ${arguments.join(' ')}，操作被拒绝', 'SystemInfoUtil');
+        return false;
+      }
+      
       // 使用PowerShell以管理员权限运行命令
+      LogManager.logWarning('正在以管理员权限运行命令: $command ${arguments.join(' ')}', 'SystemInfoUtil');
+      LogManager.logWarning('此操作需要用户授权，请确认命令的安全性', 'SystemInfoUtil');
+      
       final shell = Shell();
       final script = '''
 Start-Process -FilePath "$command" -ArgumentList "${arguments.join(' ')}" -Verb RunAs -Wait
 ''';
       
       await shell.run(script);
-      LogManager.logInfo('以管理员权限运行命令: $command ${arguments.join(' ')}', 'SystemInfoUtil');
+      LogManager.logInfo('以管理员权限运行命令成功: $command ${arguments.join(' ')}', 'SystemInfoUtil');
       return true;
     } catch (e) {
       LogManager.logError('以管理员权限运行命令失败: $e', 'SystemInfoUtil');
       return false;
     }
+  }
+  
+  /// 检查命令是否为安全的管理员命令（私有辅助方法）
+  static bool _isSafeAdministratorCommand(String command, List<String> arguments) {
+    // 命令白名单，只允许运行经过验证的安全命令
+    final safeCommands = {
+      'ipconfig': ['/flushdns'],
+      'chkdsk': ['/f', '/r'],
+      'sfc': ['/scannow'],
+      'dism': ['/online', '/cleanup-image', '/restorehealth']
+    };
+    
+    // 提取命令的基本名称（去除路径）
+    final commandName = command.split(Platform.pathSeparator).last.toLowerCase();
+    
+    // 检查命令是否在白名单中
+    if (!safeCommands.containsKey(commandName)) {
+      return false;
+    }
+    
+    // 检查参数是否符合安全要求（这里简化处理，实际应用中可以更严格）
+    // 对于白名单中的命令，允许执行，但仍建议进行更详细的参数验证
+    return true;
   }
   
   /// 获取网络适配器信息

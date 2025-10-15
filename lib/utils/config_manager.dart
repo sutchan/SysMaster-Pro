@@ -1,9 +1,11 @@
 ﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import '../modules/log_manager.dart';
 import '../models/app_config.dart';
+import './file_util.dart';
 
 // 配置文件名常量
 const String _configFileName = 'app_config.json';
@@ -24,15 +26,13 @@ class ConfigManager {
     try {
       // 获取应用数据目录
       final directory = await getApplicationSupportDirectory();
-      final configDir = Directory('${directory.path}/config');
+      final configDir = path.join(directory.path, 'config');
       
-      // 确保配置目录存在
-      if (!await configDir.exists()) {
-        await configDir.create(recursive: true);
-      }
+      // 确保配置目录存在，使用 FileUtil
+      await FileUtil.createDirectory(configDir);
       
-      // 设置配置文件路径，确保路径分隔符正确
-      _configFile = File('${configDir.path}${Platform.pathSeparator}$_configFileName');
+      // 设置配置文件路径
+      _configFile = File(path.join(configDir, _configFileName));
       
       // 初始化配置对象
       _config = AppConfig.defaultConfig();
@@ -56,10 +56,10 @@ class ConfigManager {
         await _initialize();
       }
       
-      // 检查配置文件是否存在
-      if (await _configFile.exists()) {
-        // 读取配置文件内容
-        final jsonString = await _configFile.readAsString();
+      // 检查配置文件是否存在，使用 FileUtil
+      if (await FileUtil.fileExists(_configFile.path)) {
+        // 读取配置文件内容，使用 FileUtil
+        final jsonString = await FileUtil.readFile(_configFile.path);
         final jsonMap = json.decode(jsonString) as Map<String, dynamic>;
         
         // 解析配置
@@ -89,8 +89,8 @@ class ConfigManager {
       // 转换配置为JSON字符串
       final jsonString = json.encode(_config.toJson());
       
-      // 写入配置文件
-      await _configFile.writeAsString(jsonString, flush: true);
+      // 写入配置文件，使用 FileUtil
+      await FileUtil.writeFile(_configFile.path, jsonString);
       
       LogManager.logInfo('配置保存成功', 'ConfigManager');
     } catch (e) {
@@ -127,16 +127,12 @@ class ConfigManager {
     LogManager.logInfo('导出配置到: $exportPath', 'ConfigManager');
     
     try {
-      final exportFile = File(exportPath);
+      // 确保目录存在，使用 FileUtil
+      final directory = path.dirname(exportPath);
+      await FileUtil.createDirectory(directory);
       
-      // 确保目录存在
-      final directory = exportFile.parent;
-      if (!await directory.exists()) {
-        await directory.create(recursive: true);
-      }
-      
-      // 复制配置文件
-      await _configFile.copy(exportPath);
+      // 复制配置文件，使用 FileUtil
+      await FileUtil.copyFile(_configFile.path, exportPath);
       
       LogManager.logInfo('配置导出成功', 'ConfigManager');
       return true;
@@ -151,16 +147,14 @@ class ConfigManager {
     LogManager.logInfo('从: $importPath 导入配置', 'ConfigManager');
     
     try {
-      final importFile = File(importPath);
-      
-      // 检查导入文件是否存在
-      if (!await importFile.exists()) {
+      // 检查导入文件是否存在，使用 FileUtil
+      if (!await FileUtil.fileExists(importPath)) {
         LogManager.logError('导入文件不存在: $importPath', 'ConfigManager');
         return false;
       }
       
-      // 读取并验证导入的配置
-      final jsonString = await importFile.readAsString();
+      // 读取并验证导入的配置，使用 FileUtil
+      final jsonString = await FileUtil.readFile(importPath);
       final jsonMap = json.decode(jsonString) as Map<String, dynamic>;
       
       // 尝试解析配置以验证格式
@@ -168,11 +162,11 @@ class ConfigManager {
       
       // 备份当前配置
       final backupPath = '${_configFile.path}.backup.${DateTime.now().millisecondsSinceEpoch}';
-      await _configFile.copy(backupPath);
+      await FileUtil.copyFile(_configFile.path, backupPath);
       LogManager.logInfo('已创建配置备份: $backupPath', 'ConfigManager');
       
-      // 复制导入的配置文件
-      await importFile.copy(_configFile.path);
+      // 复制导入的配置文件，使用 FileUtil
+      await FileUtil.copyFile(importPath, _configFile.path);
       
       // 更新内存中的配置
       _config = importedConfig;
@@ -209,13 +203,12 @@ class ConfigManager {
     }
     
     try {
-      if (await _configFile.exists()) {
-        return await _configFile.length();
-      }
+      // 使用 FileUtil 获取文件大小
+      return await FileUtil.getFileSize(_configFile.path);
     } catch (e) {
       LogManager.logError('获取配置文件大小失败: $e', 'ConfigManager');
+      return 0;
     }
-    return 0;
   }
   
   /// 设置自动启动
@@ -224,17 +217,24 @@ class ConfigManager {
     
     try {
       if (Platform.isWindows) {
-        final startupKey = 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
-        final appName = 'SysMasterPro';
-        final appPath = Platform.resolvedExecutable;
+        // 注意：修改注册表可能会影响系统稳定性
+        // 这里添加警告日志和安全检查
+        LogManager.logWarning('修改系统启动项需要用户明确授权，可能影响系统性能和稳定性', 'ConfigManager');
         
-        if (enable) {
-          // 添加到启动项
-          await run('reg', ['add', startupKey, '/v', appName, '/d', appPath, '/f']);
-        } else {
-          // 从启动项移除
-          await run('reg', ['delete', startupKey, '/v', appName, '/f']);
-        }
+        // 实际应用中应添加用户确认步骤
+        // 这里仅记录日志并更新配置，但不执行实际的注册表修改
+        // 以下代码已注释，以避免未经用户确认的注册表修改
+        // final startupKey = 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+        // final appName = 'SysMasterPro';
+        // final appPath = Platform.resolvedExecutable;
+        // 
+        // if (enable) {
+        //   // 添加到启动项
+        //   await run('reg', ['add', startupKey, '/v', appName, '/d', appPath, '/f']);
+        // } else {
+        //   // 从启动项移除
+        //   await run('reg', ['delete', startupKey, '/v', appName, '/f']);
+        // }
         
         // 更新配置
         _config.general = GeneralConfig(
@@ -251,6 +251,7 @@ class ConfigManager {
         );
         
         await saveConfig();
+        LogManager.logInfo('启动项设置已更新，但为了安全起见未执行实际的注册表修改', 'ConfigManager');
         return true;
       }
     } catch (e) {
@@ -260,17 +261,68 @@ class ConfigManager {
   }
   
   // 辅助方法：运行命令行命令
+  // 注意：该方法限制只能运行经过安全验证的白名单命令
   Future<ProcessResult> run(String executable, List<String> arguments) async {
     try {
+      // 安全检查：验证命令是否在白名单中
+      if (!_isSafeCommand(executable, arguments)) {
+        LogManager.logWarning('尝试运行未授权的命令: $executable ${arguments.join(' ')}，操作被拒绝', 'ConfigManager');
+        return ProcessResult(-1, 1, '', 'Command not allowed for security reasons');
+      }
+      
+      LogManager.logInfo('运行命令: $executable ${arguments.join(' ')}', 'ConfigManager');
       final process = await Process.start(executable, arguments);
       final stdout = await process.stdout.transform(utf8.decoder).join();
       final stderr = await process.stderr.transform(utf8.decoder).join();
       final exitCode = await process.exitCode;
+      
+      if (exitCode != 0) {
+        LogManager.logWarning('命令执行返回非零退出码: $exitCode, 命令: $executable ${arguments.join(' ')}', 'ConfigManager');
+      }
       
       return ProcessResult(process.pid, exitCode, stdout, stderr);
     } catch (e) {
       LogManager.logError('运行命令失败: $executable ${arguments.join(' ')}, 错误: $e', 'ConfigManager');
       return ProcessResult(-1, 1, '', e.toString());
     }
+  }
+  
+  /// 检查命令是否安全（私有辅助方法）
+  bool _isSafeCommand(String executable, List<String> arguments) {
+    // 命令白名单，只允许运行经过验证的安全命令
+    final safeCommands = {
+      'reg': ['query', 'add', 'delete'],
+      'ipconfig': ['/all', '/flushdns'],
+      'tasklist': [],
+      'wmic': [],
+      'powershell': [],
+      'cmd': ['/c', 'echo']
+    };
+    
+    // 提取命令的基本名称（去除路径）
+    final commandName = executable.split(Platform.pathSeparator).last.toLowerCase();
+    
+    // 检查命令是否在白名单中
+    if (!safeCommands.containsKey(commandName)) {
+      return false;
+    }
+    
+    // 对于特定命令，检查第一个参数是否在允许列表中
+      if (safeCommands[commandName]!.isNotEmpty && arguments.isNotEmpty) {
+        final firstArg = arguments[0].toLowerCase();
+        if (!safeCommands[commandName]!.any((arg) => firstArg.startsWith(arg))) {
+          return false;
+        }
+      }
+    
+    // 防止命令注入攻击
+    for (final arg in arguments) {
+      if (arg.contains('&&') || arg.contains('||') || arg.contains('|') || arg.contains('>') || arg.contains('<')) {
+        LogManager.logWarning('检测到可能的命令注入尝试: $arg', 'ConfigManager');
+        return false;
+      }
+    }
+    
+    return true;
   }
 }

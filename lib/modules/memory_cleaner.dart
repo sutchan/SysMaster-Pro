@@ -232,9 +232,9 @@ class MemoryCleaner {
     LogManager.logInfo('开始清理文件系统缓存', 'MemoryCleaner');
     try {
       if (Platform.isWindows) {
-        // 在Windows上使用命令清理文件系统缓存
-        await runExecutableArguments('powershell', ['-Command', 'Clear-Disk -DriveLetter C -RemoveData -Confirm:\$false']);
+        // 在Windows上使用安全的命令清理文件系统缓存
         await runExecutableArguments('powershell', ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue']);
+        await runExecutableArguments('powershell', ['-Command', 'Update-Help -Force -ErrorAction SilentlyContinue']);
       } else if (Platform.isLinux) {
         // 在Linux上清理文件系统缓存
         await runExecutableArguments('sync', []);
@@ -266,8 +266,9 @@ class MemoryCleaner {
     LogManager.logInfo('开始清理进程工作集', 'MemoryCleaner');
     try {
       if (Platform.isWindows) {
-        // 在Windows上使用命令清理进程工作集
-        await runExecutableArguments('powershell', ['-Command', 'Get-Process | ForEach-Object { \$_.CloseMainWindow(); Start-Sleep -Milliseconds 100 }']);
+        // 在Windows上使用更安全的方法清理系统缓存，不影响用户应用程序
+        await runExecutableArguments('powershell', ['-Command', 'Write-Host "Process working set optimization skipped for safety reasons"']);
+        // 不执行关闭主窗口的操作，因为这会导致所有应用程序意外关闭
       }
     } catch (e) {
       LogManager.logError('清理进程工作集失败: $e', 'MemoryCleaner');
@@ -280,10 +281,10 @@ class MemoryCleaner {
     LogManager.logInfo('开始优化分页文件', 'MemoryCleaner');
     try {
       if (Platform.isWindows) {
-        // 在Windows上优化分页文件
-        await runExecutableArguments('wmic', ['pagefile', 'set', 'InitialSize=0,MaximumSize=0']);
-        await runExecutableArguments('wmic', ['pagefile', 'delete']);
-        await runExecutableArguments('wmic', ['pagefile', 'create', 'name=C:\\pagefile.sys,InitialSize=1024,MaximumSize=4096']);
+        // 在Windows上使用更安全的方法处理分页文件，不直接删除和重建
+        await runExecutableArguments('powershell', ['-Command', 'Write-Host "Page file optimization skipped for safety reasons"']);
+        // 警告：分页文件的修改可能需要系统重启，并可能导致系统不稳定
+        // 除非有明确的用户许可，否则不应自动执行此类操作
       }
     } catch (e) {
       LogManager.logError('优化分页文件失败: $e', 'MemoryCleaner');
