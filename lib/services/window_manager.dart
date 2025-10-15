@@ -1,4 +1,5 @@
 ﻿import 'dart:convert';
+import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import '../modules/log_manager.dart';
 import '../utils/file_util.dart';
@@ -21,7 +22,7 @@ class WindowManager {
       }
       
       // 使用 FileUtil 读取文件内容
-      final String jsonContent = await FileUtil.readFile(configPath);
+      final String jsonContent = await FileUtil.readFileContent(configPath);
       return json.decode(jsonContent) as Map<String, dynamic>;
     } catch (e) {
       LogManager.logError('Failed to load window config: $e', 'WindowManager');
@@ -43,7 +44,7 @@ class WindowManager {
       };
       
       // 使用 FileUtil 写入文件
-      await FileUtil.writeFile(configPath, json.encode(config));
+      await FileUtil.writeFileContent(configPath, json.encode(config));
     } catch (e) {
       LogManager.logError('Failed to save window config: $e', 'WindowManager');
     }

@@ -59,7 +59,7 @@ class ConfigManager {
       // 检查配置文件是否存在，使用 FileUtil
       if (await FileUtil.fileExists(_configFile.path)) {
         // 读取配置文件内容，使用 FileUtil
-        final jsonString = await FileUtil.readFile(_configFile.path);
+      final jsonString = await FileUtil.readFileContent(_configFile.path);
         final jsonMap = json.decode(jsonString) as Map<String, dynamic>;
         
         // 解析配置
@@ -90,7 +90,7 @@ class ConfigManager {
       final jsonString = json.encode(_config.toJson());
       
       // 写入配置文件，使用 FileUtil
-      await FileUtil.writeFile(_configFile.path, jsonString);
+      await FileUtil.writeFileContent(_configFile.path, jsonString);
       
       LogManager.logInfo('配置保存成功', 'ConfigManager');
     } catch (e) {
@@ -154,7 +154,7 @@ class ConfigManager {
       }
       
       // 读取并验证导入的配置，使用 FileUtil
-      final jsonString = await FileUtil.readFile(importPath);
+      final jsonString = await FileUtil.readFileContent(importPath);
       final jsonMap = json.decode(jsonString) as Map<String, dynamic>;
       
       // 尝试解析配置以验证格式

@@ -109,3 +109,4 @@ Thumbs.db
 *.code-workspace
 *.csproj
 *.lock
+/output
