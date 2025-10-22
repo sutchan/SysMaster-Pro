@@ -33,21 +33,40 @@ void main() async {
   // 初始化窗口管理器
   await wm.windowManager.ensureInitialized();
   
-  // 设置窗口参数（使用单独的方法替代setWindowOptions）
+  // 设置窗口参数
   await wm.windowManager.setMinimumSize(const Size(800, 600));
   await wm.windowManager.setSize(const Size(1024, 768));
   await wm.windowManager.center();
   await wm.windowManager.setSkipTaskbar(false);
   
+  // 添加窗口标题
+  await wm.windowManager.setTitle('SysMaster Pro');
+  
   // 设置背景颜色和标题栏样式
   // 注意：某些设置可能需要特定的平台支持
   wm.windowManager.addListener(CustomWindowListener());
   
-  // 初始化应用核心（使用单例）
-  final appCore = AppCore.instance;
-  appCore.initialize();
+  // 启用窗口显示
+  await wm.windowManager.show();
   
+  // 获取应用核心实例
+  final appCore = AppCore.instance;
+  
+  // 先启动基本UI
   runApp(SysMasterApp(appCore: appCore));
+  
+  // 延迟初始化系统交互模块（给Flutter引擎足够的时间完成初始化）
+  Future.delayed(const Duration(seconds: 1), () {
+    try {
+      appCore.initialize();
+    } catch (e) {
+      ErrorHandler().handleError(
+        message: '应用核心初始化失败',
+        error: e,
+        module: 'main',
+      );
+    }
+  });
 }
 
 class SysMasterApp extends StatelessWidget {

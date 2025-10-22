@@ -1,4 +1,5 @@
 ﻿import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'modules/log_manager.dart';
 import 'modules/performance_monitor.dart';
 import 'modules/memory_cleaner.dart';
@@ -43,6 +44,15 @@ class AppCore {
 
   /// 初始化应用核心
   void initialize() {
+    // 首先初始化LogManager，确保日志系统可用
+    try {
+      LogManager.init();
+    } catch (e) {
+      // 如果初始化失败，使用debugPrint替代print，在生产环境中会被禁用
+      // ignore: avoid_print
+      debugPrint('LogManager初始化失败: $e');
+    }
+
     LogManager.logInfo('初始化AppCore', 'AppCore');
 
     try {

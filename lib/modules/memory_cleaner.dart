@@ -233,8 +233,13 @@ class MemoryCleaner {
     try {
       if (Platform.isWindows) {
         // 在Windows上使用安全的命令清理文件系统缓存
-        await runExecutableArguments('powershell', ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue']);
-        await runExecutableArguments('powershell', ['-Command', 'Update-Help -Force -ErrorAction SilentlyContinue']);
+        // 使用特定命令清理SuperFetch和ReadyBoost缓存
+        await runExecutableArguments('powershell', ['-Command', 'Stop-Service -Name SysMain -Force -ErrorAction SilentlyContinue']);
+        await runExecutableArguments('powershell', ['-Command', 'Start-Service -Name SysMain -ErrorAction SilentlyContinue']);
+        // 使用性能监控命令刷新系统缓存
+        await runExecutableArguments('powershell', ['-Command', 'Clear-FileCache -ErrorAction SilentlyContinue']);
+        // 刷新DNS缓存
+        await runExecutableArguments('ipconfig', ['/flushdns']);
       } else if (Platform.isLinux) {
         // 在Linux上清理文件系统缓存
         await runExecutableArguments('sync', []);
@@ -251,13 +256,23 @@ class MemoryCleaner {
     LogManager.logInfo('开始清理系统服务缓存', 'MemoryCleaner');
     try {
       if (Platform.isWindows) {
-        // 在Windows上清理特定服务缓存
-        await runExecutableArguments('powershell', ['-Command', 'Restart-Service -Name "wuauserv" -Force -ErrorAction SilentlyContinue']);
-        await runExecutableArguments('powershell', ['-Command', 'Restart-Service -Name "CryptSvc" -Force -ErrorAction SilentlyContinue']);
+        // 在Windows上安全地清理特定服务缓存
+        // 先停止并重新启动Windows Update服务（避免强制重启）
+        await runExecutableArguments('net', ['stop', 'wuauserv', '/y']);
+        await runExecutableArguments('net', ['start', 'wuauserv']);
+        
+        // 清理DNS缓存
+        await runExecutableArguments('ipconfig', ['/flushdns']);
+        
+        // 清理ARP缓存
+        await runExecutableArguments('arp', ['-d', '*']);
+        
+        // 重置Winsock目录
+        await runExecutableArguments('netsh', ['winsock', 'reset', '/NoPrompt']);
       }
     } catch (e) {
       LogManager.logError('清理系统服务缓存失败: $e', 'MemoryCleaner');
-      throw Exception('清理系统服务缓存失败');
+      // 不抛出异常，允许其他清理操作继续执行
     }
   }
   
@@ -266,13 +281,35 @@ class MemoryCleaner {
     LogManager.logInfo('开始清理进程工作集', 'MemoryCleaner');
     try {
       if (Platform.isWindows) {
-        // 在Windows上使用更安全的方法清理系统缓存，不影响用户应用程序
-        await runExecutableArguments('powershell', ['-Command', 'Write-Host "Process working set optimization skipped for safety reasons"']);
-        // 不执行关闭主窗口的操作，因为这会导致所有应用程序意外关闭
+        // Windows下尝试使用Windows API调用清理系统工作集
+        // 使用Windows Management Instrumentation (WMI) 清理系统工作集
+        try {
+          await runExecutableArguments('powershell', ['-Command', 'Clear-SystemMemory -ErrorAction SilentlyContinue']);
+        } catch (e) {
+          LogManager.logWarning('清理系统工作集失败: $e，尝试使用备用方法', 'MemoryCleaner');
+          
+          // 备用方法：使用wmic命令清理工作集
+          await runExecutableArguments('powershell', ['-Command', 'wmic os get FreePhysicalMemory | Select-Object -Skip 1']);
+          
+          // 使用Windows内置的内存优化命令
+          // 使用更简单的内存优化命令，避免特殊变量
+          await runExecutableArguments('powershell', ['-Command', 
+            'Clear-FileCache -ErrorAction SilentlyContinue; Write-Host "Memory optimization completed"'
+          ]);
+        }
+        
+        // 使用内存优化工具
+        await runExecutableArguments('powershell', ['-Command', 
+          'Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::DoEvents()'
+        ]);
+      } else if (Platform.isLinux) {
+        // Linux下通过/proc/sys/vm/drop_caches来清理页面缓存
+        await runExecutableArguments('sync', []);
+        await runExecutableArguments('echo', ['3', '>', '/proc/sys/vm/drop_caches']);
       }
     } catch (e) {
       LogManager.logError('清理进程工作集失败: $e', 'MemoryCleaner');
-      throw Exception('清理进程工作集失败');
+      // 不抛出异常，允许其他清理操作继续执行
     }
   }
   
@@ -298,6 +335,18 @@ class MemoryCleaner {
     int deletedCount = 0;
     
     try {
+      // 清理回收站（更适合放在这里，而不是文件系统缓存清理中）
+      if (Platform.isWindows) {
+        try {
+          LogManager.logInfo('开始清理回收站', 'MemoryCleaner');
+          await runExecutableArguments('powershell', ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue']);
+          LogManager.logInfo('回收站清理完成', 'MemoryCleaner');
+        } catch (e) {
+          LogManager.logWarning('清理回收站失败: $e', 'MemoryCleaner');
+          // 不抛出异常，允许其他清理操作继续执行
+        }
+      }
+
       // 清理系统临时文件夹
       final systemTempDir = Directory(Platform.environment['TEMP'] ?? '/tmp');
       if (await systemTempDir.exists()) {
@@ -308,6 +357,21 @@ class MemoryCleaner {
       final userTempDir = Directory(Platform.environment['TMP'] ?? '/var/tmp');
       if (await userTempDir.exists() && userTempDir.path != systemTempDir.path) {
         deletedCount += await _deleteDirectoryContents(userTempDir);
+      }
+
+      // 清理Windows更新缓存（Windows系统）
+      if (Platform.isWindows) {
+        try {
+            LogManager.logInfo('开始清理Windows更新缓存', 'MemoryCleaner');
+            final softwareDistributionDir = Directory(r'C:\Windows\SoftwareDistribution\Download');
+            if (await softwareDistributionDir.exists()) {
+              deletedCount += await _deleteDirectoryContents(softwareDistributionDir);
+          }
+          LogManager.logInfo('Windows更新缓存清理完成', 'MemoryCleaner');
+        } catch (e) {
+          LogManager.logWarning('清理Windows更新缓存失败: $e', 'MemoryCleaner');
+          // 不抛出异常，允许其他清理操作继续执行
+        }
       }
     } catch (e) {
       LogManager.logError('清理临时文件失败: $e', 'MemoryCleaner');

@@ -1,5 +1,7 @@
 ﻿import 'dart:async';
 import 'dart:io';
+import 'dart:convert';
+import 'package:process_run/process_run.dart';
 import '../utils/system_monitor_util.dart';
 import '../modules/log_manager.dart';
 
@@ -206,19 +208,28 @@ class PerformanceMonitor {
         // 首次调用时初始化
         if (_lastNetworkUpdate == null) {
           _lastNetworkUpdate = currentTime;
-          _prevNetworkSent = 0;
-          _prevNetworkReceived = 0;
+          // 获取初始网络统计数据
+          final initialStats = await _getNetworkStats();
+          _prevNetworkSent = initialStats['sent'] ?? 0;
+          _prevNetworkReceived = initialStats['received'] ?? 0;
         } else {
-          // 实际应用中应该使用正确的API获取网络统计信息
-          // 这里使用简单的模拟数据
+          // 获取实际的网络统计信息
           final timeDiff = currentTime.difference(_lastNetworkUpdate!).inSeconds;
           if (timeDiff > 0) {
-            // 简单模拟网络流量，实际应用中应该使用正确的API
-            networkSent = (_prevNetworkSent + (timeDiff * 1024 * 2)).toInt(); // 模拟每秒2KB发送
-            networkReceived = (_prevNetworkReceived + (timeDiff * 1024 * 5)).toInt(); // 模拟每秒5KB接收
+            final currentStats = await _getNetworkStats();
+            final currentSent = currentStats['sent'] ?? 0;
+            final currentReceived = currentStats['received'] ?? 0;
             
-            _prevNetworkSent = networkSent;
-            _prevNetworkReceived = networkReceived;
+            // 计算增量
+            networkSent = currentSent - _prevNetworkSent;
+            networkReceived = currentReceived - _prevNetworkReceived;
+            
+            // 确保值为非负
+            networkSent = networkSent < 0 ? 0 : networkSent;
+            networkReceived = networkReceived < 0 ? 0 : networkReceived;
+            
+            _prevNetworkSent = currentSent;
+            _prevNetworkReceived = currentReceived;
             _lastNetworkUpdate = currentTime;
           }
         }
@@ -331,6 +342,154 @@ class PerformanceMonitor {
     }
     
     return info;
+  }
+  
+  /// 获取网络统计数据
+  Future<Map<String, int>> _getNetworkStats() async {
+    LogManager.logInfo('获取网络统计数据', 'PerformanceMonitor');
+    try {
+      if (Platform.isWindows) {
+        // 在Windows上使用Get-NetAdapterStatistics命令获取网络统计信息
+        final result = await runExecutableArguments('powershell', [
+          '-Command', 
+          "Get-NetAdapterStatistics | Select-Object ReceivedBytes, SentBytes | ConvertTo-Json"
+        ]);
+        
+        if (result.exitCode == 0 && result.stdout.toString().trim().isNotEmpty) {
+          try {
+            final jsonOutput = result.stdout.toString().trim();
+            List<dynamic> statsList;
+            
+            // 处理JSON数组或单个对象
+            if (jsonOutput.startsWith('[') && jsonOutput.endsWith(']')) {
+              statsList = jsonDecode(jsonOutput) as List<dynamic>;
+            } else {
+              statsList = [jsonDecode(jsonOutput)];
+            }
+            
+            // 汇总所有网络适配器的统计数据
+            int totalSent = 0;
+            int totalReceived = 0;
+            
+            for (var stat in statsList) {
+              totalSent += stat['SentBytes'] as int? ?? 0;
+              totalReceived += stat['ReceivedBytes'] as int? ?? 0;
+            }
+            
+            return {
+              'sent': totalSent,
+              'received': totalReceived
+            };
+          } catch (jsonError) {
+            LogManager.logError('解析网络统计JSON失败: $jsonError', 'PerformanceMonitor');
+            
+            // 备用方法：使用netstat命令获取网络连接数和基本统计
+            final netstatResult = await Process.run('netstat', ['-e']);
+            if (netstatResult.exitCode == 0) {
+              return _parseNetstatOutput(netstatResult.stdout.toString());
+            }
+          }
+        }
+      } else if (Platform.isLinux) {
+        // 在Linux上使用/proc/net/dev获取网络统计信息
+        final result = await Process.run('cat', ['/proc/net/dev']);
+        if (result.exitCode == 0) {
+          return _parseLinuxNetworkStats(result.stdout.toString());
+        }
+      } else if (Platform.isMacOS) {
+        // 在MacOS上使用netstat命令获取网络统计信息
+        final result = await Process.run('netstat', ['-ibn']);
+        if (result.exitCode == 0) {
+          return _parseMacOSNetworkStats(result.stdout.toString());
+        }
+      }
+      
+      // 返回默认值
+      return {'sent': _prevNetworkSent, 'received': _prevNetworkReceived};
+    } catch (e) {
+      LogManager.logError('获取网络统计数据失败: $e', 'PerformanceMonitor');
+      return {'sent': _prevNetworkSent, 'received': _prevNetworkReceived};
+    }
+  }
+  
+  /// 解析Windows netstat -e输出
+  Map<String, int> _parseNetstatOutput(String output) {
+    final lines = output.split('\n');
+    
+    // 查找包含统计数据的行
+    for (var line in lines) {
+      if (line.contains('Received') && line.contains('Sent')) {
+        final nextLineIndex = lines.indexOf(line) + 1;
+        if (nextLineIndex < lines.length) {
+          final dataLine = lines[nextLineIndex].trim();
+          final parts = dataLine.split(RegExp(r'\\s+'));
+          
+          if (parts.length >= 2) {
+            try {
+              return {
+                'received': int.parse(parts[0]),
+                'sent': int.parse(parts[1])
+              };
+            } catch (e) {
+              LogManager.logError('解析netstat输出失败: $e', 'PerformanceMonitor');
+            }
+          }
+        }
+        break;
+      }
+    }
+    
+    return {'sent': 0, 'received': 0};
+  }
+  
+  /// 解析Linux网络统计信息
+  Map<String, int> _parseLinuxNetworkStats(String output) {
+    final lines = output.split('\n');
+    int totalReceived = 0;
+    int totalSent = 0;
+    
+    for (var line in lines) {
+      // 跳过标题行和空行
+      if (line.contains(':') && !line.startsWith('Inter')) {
+        final parts = line.trim().split(RegExp(r'\\s+'));
+        if (parts.length >= 10) {
+          try {
+            // 第1列是接收的字节数，第9列是发送的字节数
+            totalReceived += int.parse(parts[1]);
+            totalSent += int.parse(parts[9]);
+          } catch (e) {
+            // 忽略解析错误
+          }
+        }
+      }
+    }
+    
+    return {'received': totalReceived, 'sent': totalSent};
+  }
+  
+  /// 解析MacOS网络统计信息
+  Map<String, int> _parseMacOSNetworkStats(String output) {
+    final lines = output.split('\n');
+    int totalReceived = 0;
+    int totalSent = 0;
+    
+    for (var line in lines) {
+      // 跳过标题行和空行
+      if (!line.startsWith('Name') && line.isNotEmpty && !line.startsWith('--')) {
+        final parts = line.trim().split(RegExp(r'\\s+'));
+        if (parts.length >= 7) {
+          try {
+            // 第4列是接收的字节数，第7列是发送的字节数
+            totalReceived += int.parse(parts[3]);
+            totalSent += int.parse(parts[6]);
+          } catch (e) {
+            // 忽略解析错误
+          }
+        }
+      }
+    }
+    
+    return {'received': totalReceived, 'sent': totalSent};
   }
 
   /// 获取当前性能数据
