@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart' as wm; // 使用别名避免冲突
 
-import 'app_core.dart';
+import 'modules/log_manager.dart';
+import 'utils/config_manager.dart';
+import 'app_core.dart' as app_core;
 import 'modules/performance_monitor.dart';
 import 'modules/memory_cleaner.dart';
 import 'modules/system_optimizer.dart';
@@ -12,7 +14,6 @@ import 'modules/process_manager.dart';
 import 'modules/system_info_monitor.dart';
 import 'screens/settings_screen.dart';
 import 'screens/log_viewer_screen.dart';
-import 'utils/config_manager.dart';
 import 'utils/error_handler.dart';
 import 'models/app_config.dart';
 
@@ -20,35 +21,45 @@ import 'models/app_config.dart';
 class CustomWindowListener extends wm.WindowListener {
   @override
   void onWindowClose() async {
-    // 保存应用配置
-    final configManager = ConfigManager();
-    await configManager.saveConfig();
-    await wm.windowManager.destroy();
+    try {
+      // 保存应用配置
+      final configManager = ConfigManager();
+      await configManager.saveConfig();
+    } catch (e) {
+      print('保存配置失败: $e');
+    } finally {
+      await wm.windowManager.destroy();
+    }
   }
 }
 
 void main() async {
-  // 确保Flutter绑定已初始化
-  WidgetsFlutterBinding.ensureInitialized();
-  
-  // 初始化窗口管理器
-  await wm.windowManager.ensureInitialized();
-  
-  // 设置窗口参数
-  await wm.windowManager.setMinimumSize(const Size(800, 600));
-  await wm.windowManager.setSize(const Size(1024, 768));
-  await wm.windowManager.center();
-  await wm.windowManager.setSkipTaskbar(false);
-  
-  // 添加窗口标题
-  await wm.windowManager.setTitle('SysMaster Pro');
-  
-  // 设置背景颜色和标题栏样式
-  // 注意：某些设置可能需要特定的平台支持
-  wm.windowManager.addListener(CustomWindowListener());
-  
-  // 启用窗口显示
-  await wm.windowManager.show();
+  try {
+    // 确保Flutter绑定已初始化
+    WidgetsFlutterBinding.ensureInitialized();
+    
+    // 初始化日志管理器（这是首要的，确保日志系统可用）
+    LogManager.init();
+    LogManager.logInfo('应用启动', 'main');
+    
+    // 初始化窗口管理器
+    await wm.windowManager.ensureInitialized();
+    
+    // 设置窗口参数
+    await wm.windowManager.setMinimumSize(const Size(800, 600));
+    await wm.windowManager.setSize(const Size(1024, 768));
+    await wm.windowManager.center();
+    await wm.windowManager.setSkipTaskbar(false);
+    
+    // 添加窗口标题
+    await wm.windowManager.setTitle('SysMaster Pro');
+    
+    // 设置背景颜色和标题栏样式
+    // 注意：某些设置可能需要特定的平台支持
+    wm.windowManager.addListener(CustomWindowListener());
+    
+    // 启用窗口显示
+    await wm.windowManager.show();
   
   // 添加全局错误捕获
   FlutterError.onError = (details) {
@@ -64,7 +75,7 @@ void main() async {
   // 添加Dart全局异常捕获
   runZonedGuarded(() {
     // 获取应用核心实例
-    final appCore = AppCore.instance;
+    final appCore = app_core.AppCore.instance;
     
     // 先启动基本UI
     runApp(SysMasterApp(appCore: appCore));
@@ -94,7 +105,7 @@ void main() async {
 }
 
 class SysMasterApp extends StatelessWidget {
-  final AppCore appCore;
+  final app_core.AppCore appCore;
   
   const SysMasterApp({super.key, required this.appCore});
 
@@ -104,23 +115,25 @@ class SysMasterApp extends StatelessWidget {
       title: 'SysMaster Pro',
       theme: ThemeData(
         primarySwatch: Colors.blue,
-        brightness: Brightness.light,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
       darkTheme: ThemeData(
         primarySwatch: Colors.blue,
         brightness: Brightness.dark,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
       themeMode: ThemeMode.system,
-      home: MainScreen(appCore: appCore),
+      home: const Scaffold(
+        body: Center(
+          child: Text('SysMaster Pro 正在启动...'),
+        ),
+      ),
       debugShowCheckedModeBanner: false,
     );
   }
 }
 
+// 简单的MainScreen占位符
 class MainScreen extends StatefulWidget {
-  final AppCore appCore;
+  final app_core.AppCore appCore;
   
   const MainScreen({super.key, required this.appCore});
 
@@ -136,7 +149,7 @@ class _MainScreenState extends State<MainScreen> {
   late ProcessManager _processManager;
   late SystemInfoMonitor _systemInfoMonitor;
   late AppConfig _appConfig;
-  bool _isCoreInitialized = false;
+  // 移除未使用的字段
   
   @override
   void initState() {
@@ -158,13 +171,12 @@ class _MainScreenState extends State<MainScreen> {
   void _initializeCoreModules() {
     try {
       // 优先尝试从AppCore获取模块
-      final appCore = AppCore.instance;
-      _performanceMonitor = appCore.performanceMonitor ?? PerformanceMonitor();
-      _memoryCleaner = appCore.memoryCleaner ?? MemoryCleaner();
-      _processManager = appCore.processManager ?? ProcessManager();
-      _systemOptimizer = appCore.systemOptimizer ?? SystemOptimizer();
-      _systemInfoMonitor = appCore.systemInfoMonitor ?? SystemInfoMonitor();
-      _isCoreInitialized = true;
+      final appCore = app_core.AppCore.instance;
+      _performanceMonitor = appCore.performanceMonitor;
+      _memoryCleaner = appCore.memoryCleaner;
+      _processManager = appCore.processManager;
+      _systemOptimizer = appCore.systemOptimizer;
+      _systemInfoMonitor = appCore.systemInfoMonitor;
     } catch (e) {
       // 如果模块初始化失败，创建模拟实例以避免UI崩溃
       _performanceMonitor = PerformanceMonitor();
@@ -248,11 +260,11 @@ class _MainScreenState extends State<MainScreen> {
                     // 保存配置并更新各个模块的设置，包括日志级别
                     if (mounted) {
                       try {
-                        await AppCore.instance.saveConfig(newConfig);
-                        if (mounted) {
-                          AppCore.instance.updateConfiguration();
-                        }
-                      } catch (e) {
+                          app_core.AppCore.instance.saveConfig(newConfig);
+                          if (mounted) {
+                            // 配置已通过saveConfig保存，此处无需额外操作
+                          }
+                        } catch (e) {
                         // 显示保存失败的提示
                         if (mounted) {
                           scaffoldMessenger.showSnackBar(

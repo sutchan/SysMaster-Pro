@@ -226,7 +226,7 @@ class PerformanceMonitor {
           LogManager.logError('重启性能监控定时器失败: $timerError', 'PerformanceMonitor');
           // 尝试最小化的恢复
           try {
-            if (_performanceTimer != null && !_performanceTimer.isActive) {
+            if (_performanceTimer?.isActive == false) {
               _performanceTimer = Timer.periodic(Duration(seconds: 1), (timer) {
                 try {
                   _updatePerformanceData();
@@ -382,8 +382,9 @@ class PerformanceMonitor {
               // 限制网络数据的最大值，避免异常大的值
               const maxNetworkValue = 1024 * 1024 * 1024; // 1GB
               if (networkSent > maxNetworkValue) networkSent = maxNetworkValue;
-              if (networkReceived > maxNetworkValue)
+              if (networkReceived > maxNetworkValue) {
                 networkReceived = maxNetworkValue;
+              }
 
               _prevNetworkSent = currentSent;
               _prevNetworkReceived = currentReceived;
@@ -998,9 +999,7 @@ class PerformanceMonitor {
     LogManager.logInfo('释放性能监控器资源', 'PerformanceMonitor');
     try {
       // 安全取消定时器
-      if (_performanceTimer != null) {
-        _performanceTimer.cancel();
-      }
+      _performanceTimer?.cancel();
     } catch (timerError) {
       LogManager.logError('取消性能监控定时器失败: $timerError', 'PerformanceMonitor');
     }
