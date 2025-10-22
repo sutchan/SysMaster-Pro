@@ -28,6 +28,7 @@ class CustomWindowListener extends wm.WindowListener {
 }
 
 void main() async {
+  // 确保Flutter绑定已初始化
   WidgetsFlutterBinding.ensureInitialized();
   
   // 初始化窗口管理器
@@ -49,23 +50,46 @@ void main() async {
   // 启用窗口显示
   await wm.windowManager.show();
   
-  // 获取应用核心实例
-  final appCore = AppCore.instance;
-  
-  // 先启动基本UI
-  runApp(SysMasterApp(appCore: appCore));
-  
-  // 延迟初始化系统交互模块（给Flutter引擎足够的时间完成初始化）
-  Future.delayed(const Duration(seconds: 1), () {
-    try {
-      appCore.initialize();
-    } catch (e) {
-      ErrorHandler().handleError(
-        message: '应用核心初始化失败',
-        error: e,
-        module: 'main',
-      );
-    }
+  // 添加全局错误捕获
+  FlutterError.onError = (details) {
+    // 处理Flutter框架错误
+    ErrorHandler().handleError(
+      message: 'Flutter框架错误',
+      error: details.exception,
+      stackTrace: details.stack,
+      module: 'main',
+    );
+  };
+
+  // 添加Dart全局异常捕获
+  runZonedGuarded(() {
+    // 获取应用核心实例
+    final appCore = AppCore.instance;
+    
+    // 先启动基本UI
+    runApp(SysMasterApp(appCore: appCore));
+    
+    // 延迟初始化系统交互模块（给Flutter引擎足够的时间完成初始化）
+    Future.delayed(const Duration(seconds: 1), () {
+      try {
+        appCore.initialize();
+      } catch (e, stackTrace) {
+        ErrorHandler().handleError(
+          message: '应用核心初始化失败',
+          error: e,
+          stackTrace: stackTrace,
+          module: 'main',
+        );
+      }
+    });
+  }, (error, stackTrace) {
+    // 处理Dart未捕获异常
+    ErrorHandler().handleError(
+      message: '未捕获的Dart异常',
+      error: error,
+      stackTrace: stackTrace,
+      module: 'main',
+    );
   });
 }
 
@@ -112,17 +136,50 @@ class _MainScreenState extends State<MainScreen> {
   late ProcessManager _processManager;
   late SystemInfoMonitor _systemInfoMonitor;
   late AppConfig _appConfig;
+  bool _isCoreInitialized = false;
   
   @override
   void initState() {
     super.initState();
     
-    // 初始化模块
-    _performanceMonitor = PerformanceMonitor();
-    _memoryCleaner = MemoryCleaner();
-    _systemOptimizer = SystemOptimizer();
-    _processManager = ProcessManager();
-    _systemInfoMonitor = SystemInfoMonitor();
+    // 尝试获取AppCore实例的模块，添加错误处理
+    try {
+      _initializeCoreModules();
+    } catch (e, stackTrace) {
+      ErrorHandler().handleError(
+        message: '初始化核心模块失败',
+        error: e,
+        stackTrace: stackTrace,
+        module: 'MainScreen',
+      );
+    }
+  }
+  
+  void _initializeCoreModules() {
+    try {
+      // 优先尝试从AppCore获取模块
+      final appCore = AppCore.instance;
+      _performanceMonitor = appCore.performanceMonitor ?? PerformanceMonitor();
+      _memoryCleaner = appCore.memoryCleaner ?? MemoryCleaner();
+      _processManager = appCore.processManager ?? ProcessManager();
+      _systemOptimizer = appCore.systemOptimizer ?? SystemOptimizer();
+      _systemInfoMonitor = appCore.systemInfoMonitor ?? SystemInfoMonitor();
+      _isCoreInitialized = true;
+    } catch (e) {
+      // 如果模块初始化失败，创建模拟实例以避免UI崩溃
+      _performanceMonitor = PerformanceMonitor();
+      _memoryCleaner = MemoryCleaner();
+      _systemOptimizer = SystemOptimizer();
+      _processManager = ProcessManager();
+      _systemInfoMonitor = SystemInfoMonitor();
+      ErrorHandler().handleError(
+        message: '获取AppCore模块失败，使用备用实例',
+        error: e,
+        module: 'MainScreen',
+      );
+    }
+    
+    // 初始化配置
     _appConfig = AppConfig(
       general: GeneralConfig(),
       performance: PerformanceConfig(),
@@ -133,11 +190,15 @@ class _MainScreenState extends State<MainScreen> {
     );
     
     // 初始化性能监控
-    _performanceMonitor.initialize();
-    
-    // 初始化系统信息（不需要特别加载，在需要时调用相应方法）
-    // SystemInfoMonitor 没有 loadSystemInfo 方法，在需要时直接调用 getHardwareInfo 和 getSoftwareInfo
-
+    try {
+      _performanceMonitor.initialize();
+    } catch (e) {
+      ErrorHandler().handleError(
+        message: '初始化性能监控失败',
+        error: e,
+        module: 'MainScreen',
+      );
+    }
   }
   
   @override
@@ -212,16 +273,41 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildBody() {
-    return IndexedStack(
-      index: _selectedIndex,
-      children: [
-        PerformanceMonitorScreen(performanceMonitor: _performanceMonitor),
-        MemoryCleanerScreen(memoryCleaner: _memoryCleaner),
-        SystemOptimizerScreen(systemOptimizer: _systemOptimizer),
-        ProcessManagerScreen(processManager: _processManager),
-        SystemInfoScreen(systemInfoMonitor: _systemInfoMonitor),
-      ],
-    );
+    try {
+      return IndexedStack(
+        index: _selectedIndex,
+        children: [
+          PerformanceMonitorScreen(performanceMonitor: _performanceMonitor),
+          MemoryCleanerScreen(memoryCleaner: _memoryCleaner),
+          SystemOptimizerScreen(systemOptimizer: _systemOptimizer),
+          ProcessManagerScreen(processManager: _processManager),
+          SystemInfoScreen(systemInfoMonitor: _systemInfoMonitor),
+        ],
+      );
+    } catch (e, stackTrace) {
+      // 如果构建页面失败，显示错误信息
+      ErrorHandler().handleError(
+        message: '构建页面失败',
+        error: e,
+        stackTrace: stackTrace,
+        module: 'MainScreen',
+      );
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: Colors.red),
+            const SizedBox(height: 16),
+            const Text('页面加载失败', style: TextStyle(fontSize: 18)),
+            const SizedBox(height: 8),
+            Text(
+              '请尝试重启应用',
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   Widget _buildBottomNavigationBar() {
