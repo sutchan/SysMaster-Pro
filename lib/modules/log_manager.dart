@@ -24,8 +24,7 @@ class LogEntry {
   
   @override
   String toString() {
-    final timeFormat = DateFormat('yyyy-MM-dd HH:mm:ss.SSS');
-    return '[${timeFormat.format(timestamp)}] [${level.name.toUpperCase()}] [$source] $message';
+    return '[${DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(timestamp)}] [${level.name.toUpperCase()}] [$source] $message';
   }
 }
 
@@ -62,8 +61,7 @@ class LogManager {
         await _logDirectory.create(recursive: true);
       }
       
-      final dateFormat = DateFormat('yyyyMMdd');
-      _logFilePath = '${_logDirectory.path}/sysmaster_${dateFormat.format(DateTime.now())}.log';
+      _logFilePath = '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
     } catch (e) {
       // 如果无法获取应用目录，使用当前工作目录
       _logDirectory = Directory.current;
@@ -90,8 +88,7 @@ class LogManager {
         await _setupLogFile();
       }
       
-      final dateFormat = DateFormat('yyyyMMdd');
-      final logFilePath = '${_logDirectory.path}/sysmaster_${dateFormat.format(date)}.log';
+      final logFilePath = '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(date)}.log';
       final logFile = File(logFilePath);
       
       if (await logFile.exists()) {
@@ -165,7 +162,7 @@ class LogManager {
       }
       
       final files = await _logDirectory.list().toList();
-      final dateFormat = DateFormat('yyyyMMdd');
+      // DateFormat instance created when needed
       
       for (var file in files) {
         if (file is File) {

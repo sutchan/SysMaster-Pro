@@ -1,5 +1,4 @@
-<div align="center">
-  <img src="Icons/AppIcon.ico" alt="SysMaster Pro Logo" width="120" />
+﻿<div align="center">
   <h1>SysMaster Pro</h1>
   <p>Powerful System Management & Optimization Tool</p>
 </div>
@@ -8,7 +7,7 @@
 
 ## Introduction
 
-SysMaster Pro is a comprehensive Windows system utility designed to help users monitor, manage, and optimize their system performance. With an intuitive interface and powerful features, it provides essential tools for both casual users and IT professionals to keep their systems running at peak performance.
+SysMaster Pro is a comprehensive cross-platform system utility built with Dart/Flutter, designed to help users monitor, manage, and optimize their system performance. With a modern interface and powerful features, it provides essential tools for both casual users and IT professionals to keep their systems running at peak performance.
 
 ## Key Features
 
@@ -20,15 +19,24 @@ SysMaster Pro is a comprehensive Windows system utility designed to help users m
 
 ## System Requirements
 
-- Windows 10/11
-- .NET Framework 4.8 or later
+- Windows 10/11 (for Windows build)
+- macOS 10.14 or later (for macOS build)
+- Linux with GTK 3.0+ (for Linux build)
+- Flutter 3.0 or later (for development)
 - Administrator privileges (required for certain operations)
 
 ## Installation
 
-1. Download the latest release from the [Releases](https://github.com/SutChan/SysMaster-Pro/releases) page
-2. Run the installer and follow the on-screen instructions
-3. Launch SysMaster Pro from the Start menu or desktop shortcut
+### Development Setup
+1. Ensure Flutter SDK is installed on your system
+2. Clone the repository: `git clone https://github.com/SutChan/SysMaster-Pro.git`
+3. Navigate to the project directory: `cd SysMaster-Pro`
+4. Install dependencies: `flutter pub get`
+5. Run the application: `flutter run -d [target_platform]`
+
+### Binary Installation
+
+For Windows users, you can find the pre-built executable in the `dist` directory after building the project:
 
 ## Usage
 
@@ -44,12 +52,6 @@ SysMaster Pro is a comprehensive Windows system utility designed to help users m
 - Monitor network activity, including upload/download speeds
 - View historical performance data to analyze system performance trends
 
-### Proxy Settings
-- Enable/disable system proxy with one click
-- Configure proxy server address, port, username, and password
-- Set bypass addresses to specify websites that don't require proxy access
-- Test proxy connection to ensure correct proxy settings
-
 ### Memory Optimization
 - View memory usage statistics to understand system memory status
 - Clean system memory with one click to free up occupied memory resources
@@ -63,17 +65,18 @@ SysMaster Pro is a comprehensive Windows system utility designed to help users m
 
 ## Technical Architecture
 
-SysMaster Pro adopts a modular design, consisting of the following main modules:
+SysMaster Pro adopts a modular design built with Flutter, consisting of the following main components:
 
-- **Core**: Core functionality module responsible for coordinating the work of various sub-modules
-- **UI**: User interface module providing intuitive operation interface
+- **Core**: Core functionality module responsible for initializing and coordinating various sub-modules
+- **UI**: Modern cross-platform interface built with Flutter widgets
 - **Modules**: Collection of functional modules, including:
   - ProcessManager: Process management functionality
-  - PerformanceMonitor: Performance monitoring functionality
+  - PerformanceMonitor: Real-time performance monitoring
   - MemoryCleaner: Memory optimization functionality
-  - ProxyManager: Proxy settings functionality
-  - SystemInfoMonitor: System information collection functionality
-- **Utils**: Utility class module providing common functionality support
+  - SystemInfoMonitor: System information collection
+  - LogManager: Application logging and monitoring
+- **Utils**: Utility classes providing common functionality support
+- **Services**: Platform-specific services like window management
 
 ## Contributing
 
@@ -84,6 +87,24 @@ We welcome contributions from the community! If you'd like to contribute to the 
 3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
+
+## Project Structure
+
+```
+SysMaster-Pro/
+├── lib/                   # Dart/Flutter source code
+│   ├── app_core.dart      # Core application functionality
+│   ├── main.dart          # Application entry point
+│   ├── models/            # Data models
+│   ├── modules/           # Feature modules
+│   ├── screens/           # UI screens
+│   ├── services/          # Platform services
+│   └── utils/             # Utility classes
+├── build/                 # Build output directory
+├── dist/                  # Distribution directory
+├── pubspec.yaml           # Flutter dependencies
+└── test/                  # Test files
+```
 
 ## License
 

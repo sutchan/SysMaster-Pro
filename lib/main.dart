@@ -1,6 +1,7 @@
 ﻿// 导入必要的包
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart'; // 确保widgets.dart已导入
 import 'package:window_manager/window_manager.dart' as wm; // 使用别名避免冲突
 
 import 'modules/log_manager.dart';
@@ -96,10 +97,12 @@ void main() async {
   });
 }
 
+// 确保正确扩展StatelessWidget类
 class SysMasterApp extends StatelessWidget {
   final app_core.AppCore appCore;
   
-  const SysMasterApp({super.key, required this.appCore});
+  // 正确的构造函数定义
+  const SysMasterApp({Key? key, required this.appCore}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

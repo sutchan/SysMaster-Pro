@@ -1,50 +1,92 @@
 ﻿# SysMaster Pro 构建指南
 
-本文件描述了如何使用项目中的构建脚本将所有平台构建统一到`build`目录下。
+本文件描述了如何使用项目中的各种构建脚本进行应用程序构建和调试。
 
-## 构建脚本概述
+## 可用的构建脚本
 
-项目根目录下的`build_all.ps1`是一个PowerShell脚本，用于构建SysMaster Pro项目的各个平台版本，并将构建输出统一管理到`build`目录下，遵循项目文档中"build目录用于存放项目构建文件"的规定。
+项目根目录中包含多个批处理和PowerShell脚本，用于不同场景下的构建和调试：
+
+### 主要构建脚本
+
+1. **build_minimal_version.bat** - 构建精简版本的应用程序，用于测试和问题排查
+2. **simple_build_minimal.bat** - 简化版的最小构建脚本
+
+### 调试脚本
+
+1. **debug_app.ps1** - 调试应用程序
+2. **detailed_debug.ps1** - 详细调试应用程序
+3. **fixed_debug.ps1** - 修复后的调试脚本
+4. **simple_debug.bat** - 简化版调试脚本
+5. **run_as_admin.bat** - 以管理员权限运行应用程序
+
+### 检查和测试脚本
+
+1. **check_app.ps1** - 检查构建的应用程序
+2. **check_dll.ps1** - 检查所需的DLL文件
+3. **test_app.ps1** - 测试应用程序
+4. **test_fix.bat** 和 **test_fix2.bat** - 测试修复后的应用程序
 
 ## 使用方法
 
-在Windows PowerShell中运行以下命令：
+### 使用标准Flutter命令构建
+
+可以直接使用标准的Flutter命令进行构建：
 
 ```powershell
-# 构建Windows平台（默认）
-.uild_all.ps1
+# 清理构建缓存
+flutter clean
 
-# 构建特定平台
-.uild_all.ps1 -Platform windows
-.uild_all.ps1 -Platform android
-.uild_all.ps1 -Platform web
-.uild_all.ps1 -Platform all  # 构建所有平台
+# 构建Windows版本（发布版）
+flutter build windows --release
 
-# 选择构建模式
-.uild_all.ps1 -BuildMode debug
-.uild_all.ps1 -BuildMode release  # 默认
-.uild_all.ps1 -BuildMode profile
+# 构建Web版本
+flutter build web
 
-# 清理现有构建文件
-.uild_all.ps1 -Clean
+# 构建Android版本
+flutter build apk
+```
 
-# 组合选项
-.uild_all.ps1 -Platform all -BuildMode release -Clean
+### 使用项目提供的脚本
+
+#### 构建精简版本
+```powershell
+# 运行最小版本构建脚本
+build_minimal_version.bat
+```
+此脚本会：
+1. 检查minimal_main.dart文件
+2. 临时替换main.dart进行构建
+3. 构建完成后恢复原始文件
+
+#### 检查和测试应用程序
+
+```powershell
+# 检查构建的应用程序
+./check_app.ps1
+
+# 测试应用程序
+./test_app.ps1
 ```
 
 ## 构建输出目录结构
 
-执行构建脚本后，所有平台的构建产物将被复制到`build`目录下的相应子目录中：
+使用Flutter命令构建后，默认输出目录如下：
 
 ```
 build/
-├── windows/      # Windows平台构建产物
-├── android/      # Android平台构建产物
+├── windows/      # Windows平台构建产物 (build\windows\x64\runner\Release\)
 ├── web/          # Web平台构建产物
-├── ios/          # iOS平台构建产物（需要在macOS上构建）
-├── macos/        # macOS平台构建产物（需要在macOS上构建）
-├── linux/        # Linux平台构建产物
-└── .gitkeep      # 确保空目录能被git跟踪
+├── app/outputs/apk/  # Android平台构建产物
+```
+
+项目中的`dist`目录用于存放分发版本的文件：
+
+```
+dist/
+├── data/         # 应用程序数据
+├── sysmaster_pro.exe  # 主程序可执行文件
+├── flutter_windows.dll  # Flutter运行时DLL
+└── 其他必要的DLL文件
 ```
 
 ## 注意事项
@@ -55,7 +97,10 @@ build/
 
 ## 自定义构建配置
 
-如果需要自定义构建配置，可以直接修改`build_all.ps1`脚本中的相应函数。
+如果需要自定义构建配置，可以：
+1. 直接修改现有的批处理脚本
+2. 创建新的构建脚本来满足特定需求
+3. 在`pubspec.yaml`中修改应用程序配置和依赖
 
 ## 常见问题解决
 
