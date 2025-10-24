@@ -170,7 +170,7 @@ class LogManager {
           final match = RegExp(r'sysmaster_(\d{8})\.log').firstMatch(fileName);
           if (match != null) {
             try {
-              final date = dateFormat.parse(match.group(1)!);
+              final date = DateFormat('yyyyMMdd').parse(match.group(1)!);
               dates.add(date);
             } catch (e) {
               // 忽略无效的日期格式

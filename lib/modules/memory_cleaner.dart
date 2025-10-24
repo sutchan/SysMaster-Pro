@@ -284,24 +284,24 @@ class MemoryCleaner {
         // Windows下尝试使用Windows API调用清理系统工作集
         // 使用Windows Management Instrumentation (WMI) 清理系统工作集
         try {
-          await runExecutableArguments('powershell', ['-Command', 'Clear-SystemMemory -ErrorAction SilentlyContinue']);
-        } catch (e) {
-          LogManager.logWarning('清理系统工作集失败: $e，尝试使用备用方法', 'MemoryCleaner');
+            await runExecutableArguments('powershell', ['-Command', 'Clear-SystemMemory -ErrorAction SilentlyContinue']);
+          } catch (e) {
+            LogManager.logWarning('清理系统工作集失败: $e，尝试使用备用方法', 'MemoryCleaner');
+            
+            // 备用方法：使用wmic命令清理工作集
+            await runExecutableArguments('powershell', ['-Command', 'wmic os get FreePhysicalMemory | Select-Object -Skip 1']);
+            
+            // 使用Windows内置的内存优化命令
+            // 使用更简单的内存优化命令，避免特殊变量
+            await runExecutableArguments('powershell', ['-Command', 
+              'Clear-FileCache -ErrorAction SilentlyContinue; Write-Host "Memory optimization completed"'
+            ]);
+          }
           
-          // 备用方法：使用wmic命令清理工作集
-          await runExecutableArguments('powershell', ['-Command', 'wmic os get FreePhysicalMemory | Select-Object -Skip 1']);
-          
-          // 使用Windows内置的内存优化命令
-          // 使用更简单的内存优化命令，避免特殊变量
+          // 使用内存优化工具
           await runExecutableArguments('powershell', ['-Command', 
-            'Clear-FileCache -ErrorAction SilentlyContinue; Write-Host "Memory optimization completed"'
+            'Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::DoEvents()'
           ]);
-        }
-        
-        // 使用内存优化工具
-        await runExecutableArguments('powershell', ['-Command', 
-          'Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::DoEvents()'
-        ]);
       } else if (Platform.isLinux) {
         // Linux下通过/proc/sys/vm/drop_caches来清理页面缓存
         await runExecutableArguments('sync', []);
