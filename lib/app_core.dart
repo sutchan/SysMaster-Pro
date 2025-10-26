@@ -1,13 +1,19 @@
-﻿import 'dart:async';
+﻿// 标准库导入
+import 'dart:async';
 
+// 模块导入
 import 'modules/log_manager.dart';
-import 'modules/performance_monitor.dart';
 import 'modules/memory_cleaner.dart';
+import 'modules/performance_monitor.dart';
 import 'modules/process_manager.dart';
 import 'modules/system_optimizer.dart';
 import 'modules/system_info_monitor.dart';
 import 'modules/system_settings_manager.dart';
+
+// 工具类导入
 import 'utils/config_manager.dart';
+
+// 模型导入
 import 'models/app_config.dart';
 
 
