@@ -1,107 +1,20 @@
 ﻿// 导入必要的包
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:window_manager/window_manager.dart' as wm; // 使用别名避免冲突
+import 'screens/home_screen.dart';
+import 'screens/log_viewer_screen.dart';
+import 'screens/process_manager_screen.dart';
+import 'screens/memory_optimizer_screen.dart';
+import 'screens/disk_manager_screen.dart';
+import 'screens/system_optimizer_screen.dart';
+import 'screens/network_monitor_screen.dart';
 
-import 'modules/log_manager.dart';
-import 'app_core.dart' as app_core;
-import 'utils/error_handler.dart';
-
-// 自定义窗口监听器，用于处理窗口关闭事件
-class CustomWindowListener extends wm.WindowListener {
-  @override
-  void onWindowClose() async {
-    try {
-      LogManager.logInfo('窗口关闭中', 'CustomWindowListener');
-      // 应用核心会处理配置保存
-    } catch (e) {
-      LogManager.logError('关闭窗口时发生错误: $e', 'CustomWindowListener');
-    } finally {
-      await wm.windowManager.destroy();
-    }
-  }
+void main() {
+  runApp(const SysMasterApp());
 }
 
-void main() async {
-  try {
-    // 确保Flutter绑定已初始化
-    WidgetsFlutterBinding.ensureInitialized();
-    
-    // 初始化日志管理器（这是首要的，确保日志系统可用）
-    LogManager.init();
-    LogManager.logInfo('应用启动', 'main');
-    
-    // 初始化窗口管理器
-    await wm.windowManager.ensureInitialized();
-    
-    // 设置窗口参数
-    await wm.windowManager.setMinimumSize(const Size(800, 600));
-    await wm.windowManager.setSize(const Size(1024, 768));
-    await wm.windowManager.center();
-    await wm.windowManager.setSkipTaskbar(false);
-    
-    // 添加窗口标题
-    await wm.windowManager.setTitle('SysMaster Pro');
-    
-    // 设置背景颜色和标题栏样式
-    // 注意：某些设置可能需要特定的平台支持
-    wm.windowManager.addListener(CustomWindowListener());
-    
-    // 启用窗口显示
-    await wm.windowManager.show();
-  } catch (e) {
-    LogManager.logError('初始化失败: $e', 'main');
-  }
-  
-  // 添加全局错误捕获
-  FlutterError.onError = (details) {
-    // 处理Flutter框架错误
-    ErrorHandler().handleError(
-      message: 'Flutter框架错误',
-      error: details.exception,
-      stackTrace: details.stack,
-      module: 'main',
-    );
-  };
-
-  // 添加Dart全局异常捕获
-  runZonedGuarded(() {
-    // 获取应用核心实例
-    final appCore = app_core.AppCore.instance;
-    
-    // 先启动基本UI
-    runApp(SysMasterApp(appCore: appCore));
-    
-    // 延迟初始化系统交互模块（给Flutter引擎足够的时间完成初始化）
-    Future.delayed(const Duration(seconds: 1), () {
-      try {
-        appCore.initialize();
-      } catch (e, stackTrace) {
-        ErrorHandler().handleError(
-          message: '应用核心初始化失败',
-          error: e,
-          stackTrace: stackTrace,
-          module: 'main',
-        );
-      }
-    });
-  }, (error, stackTrace) {
-    // 处理Dart未捕获异常
-    ErrorHandler().handleError(
-      message: '未捕获的Dart异常',
-      error: error,
-      stackTrace: stackTrace,
-      module: 'main',
-    );
-  });
-}
-
-// 确保正确扩展StatelessWidget类
+// 简单版本的应用程序类
 class SysMasterApp extends StatelessWidget {
-  final app_core.AppCore appCore;
-  
-  // 正确的构造函数定义
-  const SysMasterApp({super.key, required this.appCore});
+  const SysMasterApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -109,17 +22,146 @@ class SysMasterApp extends StatelessWidget {
       title: 'SysMaster Pro',
       theme: ThemeData(
         primarySwatch: Colors.blue,
+        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue)
+          .copyWith(
+            primary: const Color(0xFF1976D2),
+            secondary: const Color(0xFF4CAF50),
+            error: const Color(0xFFF44336),
+            background: const Color(0xFFFFFFFF),
+            surface: const Color(0xFFF5F5F5),
+            onBackground: const Color(0xFF212121),
+          ),
+        textTheme: const TextTheme(
+          displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+          displayMedium: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          displaySmall: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          bodyLarge: TextStyle(fontSize: 16),
+          bodyMedium: TextStyle(fontSize: 14),
+          bodySmall: TextStyle(fontSize: 12),
+        ),
       ),
       darkTheme: ThemeData(
         primarySwatch: Colors.blue,
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue, brightness: Brightness.dark)
+          .copyWith(
+            primary: const Color(0xFF90CAF9),
+            secondary: const Color(0xFF81C784),
+            error: const Color(0xFFEF5350),
+            background: const Color(0xFF121212),
+            surface: const Color(0xFF1E1E1E),
+            onBackground: const Color(0xFFFFFFFF),
+          ),
       ),
       themeMode: ThemeMode.system,
-      home: const Scaffold(
-        body: Center(
-          child: Text('SysMaster Pro 正在启动...'),
-        ),
-      ),
+      home: const MainNavigator(),
       debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+// 占位符页面，用于代替需要复杂配置的页面
+class PlaceholderScreen extends StatelessWidget {
+  final String title;
+  const PlaceholderScreen({super.key, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+      ),
+      body: Center(
+        child: Text(title),
+      ),
+    );
+  }
+}
+
+// 主导航器，包含侧边栏和页面切换
+class MainNavigator extends StatefulWidget {
+  const MainNavigator({super.key});
+
+  @override
+  State<MainNavigator> createState() => _MainNavigatorState();
+}
+
+class _MainNavigatorState extends State<MainNavigator> {
+  int _selectedIndex = 0;
+  final List<Widget> _pages = [
+    const HomeScreen(),
+    const ProcessManagerScreen(),
+    const MemoryOptimizerScreen(),
+    const DiskManagerScreen(),
+    const SystemOptimizerScreen(),
+    const NetworkMonitorScreen(),
+    const LogViewerScreen(),
+    // 暂时使用占位符代替SettingsScreen，因为它需要config参数
+    const PlaceholderScreen(title: '设置'),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Row(
+        children: [
+          // 侧边栏导航
+          NavigationRail(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: _onItemTapped,
+            labelType: NavigationRailLabelType.selected,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            indicatorColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+            destinations: const [
+              NavigationRailDestination(
+                icon: Icon(Icons.home),
+                label: Text('首页'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.memory),
+                label: Text('进程管理'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.sd_storage),
+                label: Text('内存优化'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.storage),
+                label: Text('磁盘管理'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.auto_awesome),
+                label: Text('系统优化'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.network_check),
+                label: Text('网络监控'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.history),
+                label: Text('日志查看'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.settings),
+                label: Text('设置'),
+              ),
+            ],
+          ),
+          // 主内容区域
+          Expanded(
+            child: _pages[_selectedIndex],
+          ),
+        ],
+      ),
     );
   }
 }

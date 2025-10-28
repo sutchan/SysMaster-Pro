@@ -18,6 +18,9 @@ class SystemPerformanceData {
   final int diskFree; // 可用磁盘空间(MB)
   final int networkSent; // 网络发送字节数
   final int networkReceived; // 网络接收字节数
+  final double gpuUsage; // GPU使用率(%)
+  final double diskReadSpeed; // 磁盘读取速度(KB/s)
+  final double diskWriteSpeed; // 磁盘写入速度(KB/s)
   final DateTime timestamp; // 数据采集时间戳
 
   SystemPerformanceData({
@@ -31,6 +34,9 @@ class SystemPerformanceData {
     required this.diskFree,
     required this.networkSent,
     required this.networkReceived,
+    this.gpuUsage = 0.0,
+    this.diskReadSpeed = 0.0,
+    this.diskWriteSpeed = 0.0,
     required this.timestamp,
   });
 
@@ -38,8 +44,10 @@ class SystemPerformanceData {
   String toString() {
     return '''
 CPU使用率: ${cpuUsage.toStringAsFixed(1)}%
+GPU使用率: ${gpuUsage.toStringAsFixed(1)}%
 内存: ${usedMemory}MB/${totalMemory}MB (${(usedMemory / totalMemory * 100).toStringAsFixed(1)}%)
 磁盘: ${diskUsed}MB/${diskTotal}MB (${diskUsage.toStringAsFixed(1)}%)
+磁盘读写: 读 ${diskReadSpeed.toStringAsFixed(1)}KB/s, 写 ${diskWriteSpeed.toStringAsFixed(1)}KB/s
 网络: 发送 ${networkSent}B, 接收 ${networkReceived}B
 时间: $timestamp
 ''';
@@ -398,6 +406,23 @@ class PerformanceMonitor {
         }
       }
 
+      // 模拟磁盘读写速度
+      double diskReadSpeed = 0.0;
+      double diskWriteSpeed = 0.0;
+      if (_enableDiskMonitoring) {
+        // 模拟磁盘读写速度数据
+        diskReadSpeed = 100 + Random().nextDouble() * 500;
+        diskWriteSpeed = 50 + Random().nextDouble() * 300;
+      }
+
+      // 模拟GPU使用率
+      double gpuUsage = 0.0;
+      if (_enableCpuMonitoring) {
+        // 模拟GPU使用率数据，与CPU使用率相关
+        gpuUsage = max(0.0, cpuUsage * 0.7 + Random().nextDouble() * 10 - 5);
+        gpuUsage = gpuUsage.clamp(0.0, 100.0);
+      }
+
       return SystemPerformanceData(
         cpuUsage: cpuUsage,
         totalMemory: totalMemory ~/ (1024 * 1024), // 转换为MB
@@ -409,6 +434,9 @@ class PerformanceMonitor {
         diskFree: diskFree,
         networkSent: networkSent,
         networkReceived: networkReceived,
+        gpuUsage: gpuUsage,
+        diskReadSpeed: diskReadSpeed,
+        diskWriteSpeed: diskWriteSpeed,
         timestamp: DateTime.now(),
       );
     } catch (e) {
@@ -425,6 +453,9 @@ class PerformanceMonitor {
         diskFree: 50000,
         networkSent: 0,
         networkReceived: 0,
+        gpuUsage: 0.0,
+        diskReadSpeed: 0.0,
+        diskWriteSpeed: 0.0,
         timestamp: DateTime.now(),
       );
     }
