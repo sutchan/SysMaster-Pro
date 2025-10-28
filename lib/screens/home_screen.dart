@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../modules/performance_monitor.dart';
 import '../modules/system_optimizer.dart';
-import '../modules/process_manager.dart';
 import '../modules/log_manager.dart';
 
 /// 系统主页面
@@ -19,7 +18,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // 模块实例
   late PerformanceMonitor _performanceMonitor;
   late SystemOptimizer _systemOptimizer;
-  late ProcessManager _processManager;
   
   // 性能数据
   final List<FlSpot> _cpuUsageData = [];
