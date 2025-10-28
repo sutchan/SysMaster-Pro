@@ -241,13 +241,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       decoration: BoxDecoration(
                         color: _statusColor,
                         shape: BoxShape.circle,
-                      ),
+                      )
                     ),
                     SizedBox(width: 8),
                     Text(
                       _statusMessage,
                       style: TextStyle(color: Colors.white),
-                    ),
+                    )
                   ],
                 ),
               ],
@@ -442,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text('GPU', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
-                                  Text('${_currentGpuUsage.toStringAsFixed(1)}%', style: TextStyle(color: Colors.orange, fontSize: 18, fontWeight: FontWeight.bold)),
+                                  Text(_currentGpuUsage.toStringAsFixed(1) + '%', style: TextStyle(color: Colors.orange, fontSize: 18, fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ),
@@ -458,7 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text('磁盘I/O', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
-                                  Text('读: ' + _currentDiskReadSpeed.toStringAsFixed(0) + 'KB/s\n写: ' + _currentDiskWriteSpeed.toStringAsFixed(0) + 'KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold)),
+                                  Text('读: ' + _currentDiskReadSpeed.toStringAsFixed(0) + 'KB/s\n写: ' + _currentDiskWriteSpeed.toStringAsFixed(0) + 'KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold))],
                                 ],
                               ),
                             ),
@@ -690,7 +690,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 )
-              : _selectedTab == '系统信息'
+              : (_selectedTab == '系统信息'
                 ? SingleChildScrollView(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
@@ -733,11 +733,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       '此功能尚未实现',
                       style: TextStyle(color: Colors.grey[400]),
                     ),
-                  ),
-          ),
-        ],
-      ),
-    );
+                  )
+              ),
+            ),
+          ],
+        ),
+      );
   }
 
   // 构建标签按钮
@@ -840,7 +841,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('GPU', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
-                            Text('${_currentGpuUsage.toStringAsFixed(1)}%', style: TextStyle(color: Colors.orange, fontSize: 18, fontWeight: FontWeight.bold)),
+                            Text(_currentGpuUsage.toStringAsFixed(1) + '%', style: TextStyle(color: Colors.orange, fontSize: 18, fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),
@@ -849,20 +850,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         decoration: BoxDecoration(
                           color: Colors.grey[900] ?? Colors.black,
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey)
                         ),
                         padding: EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('磁盘I/O', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
-                            Text('读: ' + _currentDiskReadSpeed.toStringAsFixed(0) + 'KB/s\n写: ' + _currentDiskWriteSpeed.toStringAsFixed(0) + 'KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                      ],
-                    ),
-                ],
-              ),
+                            Text('读: ' + _currentDiskReadSpeed.toStringAsFixed(0) + 'KB/s\n写: ' + _currentDiskWriteSpeed.toStringAsFixed(0) + 'KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold))
+                          ]
+                        )
+                      ),
+                    ],
+                  )
             ),
           ),
           
@@ -1142,9 +1142,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
   }
 
   // 构建系统信息标签页
@@ -1209,7 +1209,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('安装内存', style: TextStyle(color: Colors.grey[400])),
-                      Text('${_totalMemory} MB', style: TextStyle(color: Colors.white)),
+                      Text(_totalMemory.toString() + ' MB', style: TextStyle(color: Colors.white)),
                     ],
                   ),
                   Divider(color: Colors.grey[700], height: 20),
