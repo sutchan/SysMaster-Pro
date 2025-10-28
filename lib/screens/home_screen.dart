@@ -36,6 +36,8 @@ class _HomeScreenState extends State<HomeScreen> {
   int _totalMemory = 0;
   int _usedMemory = 0;
   
+  // 图表数据 - 已在类顶部声明
+  
   // 系统信息
   String _computerName = '未知';
   String _osVersion = '未知';
@@ -77,6 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       LogManager.logError('HomeScreen初始化异常: $e', 'HomeScreen');
     }
+  }
 
   @override
   void dispose() {
@@ -134,29 +137,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _diskWriteSpeedData.add(FlSpot(x, data.diskWriteSpeed));
     });
   }
-
-  /// 更新状态消息
-  void _updateStatusMessage() {
-    String message;
-    Color color;
-
-    // 根据系统状态设置不同的消息和颜色
-    if (_isOptimizing || _isCleaningMemory) {
-      message = '正在执行系统优化...';
-      color = Colors.blue;
-    } else {
-      message = '系统正常运行中';
-      color = Colors.green;
-    }
-
-    setState(() {
-      _statusMessage = message;
-      _statusColor = color;
-    });
-  }
-
-
-
 
   /// 更新状态消息
   void _updateStatusMessage() {
@@ -291,9 +271,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      borderBottom: BorderSide(
-                        color: _selectedTab == '性能' ? Colors.blue : Colors.transparent,
-                        width: 2,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: _selectedTab == '性能' ? Colors.blue : Colors.transparent,
+                          width: 2,
+                        ),
                       ),
                       color: _selectedTab == '性能' ? Colors.grey[700] : Colors.transparent,
                     ),
@@ -317,9 +299,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      borderBottom: BorderSide(
-                        color: _selectedTab == '进程' ? Colors.blue : Colors.transparent,
-                        width: 2,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: _selectedTab == '进程' ? Colors.blue : Colors.transparent,
+                          width: 2,
+                        ),
                       ),
                       color: _selectedTab == '进程' ? Colors.grey[700] : Colors.transparent,
                     ),
@@ -343,9 +327,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      borderBottom: BorderSide(
-                        color: _selectedTab == '服务' ? Colors.blue : Colors.transparent,
-                        width: 2,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: _selectedTab == '服务' ? Colors.blue : Colors.transparent,
+                          width: 2,
+                        ),
                       ),
                       color: _selectedTab == '服务' ? Colors.grey[700] : Colors.transparent,
                     ),
@@ -369,9 +355,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      borderBottom: BorderSide(
-                        color: _selectedTab == '系统信息' ? Colors.blue : Colors.transparent,
-                        width: 2,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: _selectedTab == '系统信息' ? Colors.blue : Colors.transparent,
+                          width: 2,
+                        ),
                       ),
                       color: _selectedTab == '系统信息' ? Colors.grey[700] : Colors.transparent,
                     ),
@@ -470,7 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text('磁盘I/O', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
-                                  Text('读: ${_currentDiskReadSpeed.toStringAsFixed(0)}KB/s\n写: ${_currentDiskWriteSpeed.toStringAsFixed(0)}KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold)),
+                                  Text('读: ' + _currentDiskReadSpeed.toStringAsFixed(0) + 'KB/s\n写: ' + _currentDiskWriteSpeed.toStringAsFixed(0) + 'KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ),
@@ -640,10 +628,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   maxX: _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.last.x : 60,
                                   minY: 0,
                                   maxY: max(
-                                    100,
+                                    100.0,
                                     max(
-                                      _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0,
-                                      _diskWriteSpeedData.isNotEmpty ? _diskWriteSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0
+                                      _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) as num : 0.0,
+                                      _diskWriteSpeedData.isNotEmpty ? _diskWriteSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) as num : 0.0
                                     ) * 1.2
                                   ),
                                   lineBarsData: [
@@ -868,12 +856,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('磁盘I/O', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
-                            Text('读: ${_currentDiskReadSpeed.toStringAsFixed(0)}KB/s\n写: ${_currentDiskWriteSpeed.toStringAsFixed(0)}KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold)),
+                            Text('读: ' + _currentDiskReadSpeed.toStringAsFixed(0) + 'KB/s\n写: ' + _currentDiskWriteSpeed.toStringAsFixed(0) + 'KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold)),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -1054,10 +1041,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             maxX: _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.last.x : 60,
                             minY: 0,
                             maxY: max(
-                              100,
+                              100.0,
                               max(
-                                _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0,
-                                _diskWriteSpeedData.isNotEmpty ? _diskWriteSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0
+                                _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) as num : 0.0,
+                                _diskWriteSpeedData.isNotEmpty ? _diskWriteSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) as num : 0.0
                               ) * 1.2
                             ),
                             lineBarsData: [
@@ -1316,75 +1303,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: TextStyle(color: Colors.grey[400], fontSize: 12),
-        ),
-        SizedBox(height: 8),
-        Container(
-          height: 80,
-          decoration: BoxDecoration(
-            color: Colors.grey[900],
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: Colors.grey[700] ?? Colors.grey),
-          ),
-          padding: EdgeInsets.all(8),
-          child: LineChart(
-            LineChartData(
-              gridData: FlGridData(show: false),
-              titlesData: FlTitlesData(show: false),
-              borderData: FlBorderData(show: false),
-              minX: data.isNotEmpty ? data.first.x : 0,
-              maxX: data.isNotEmpty ? data.last.x : 60,
-              minY: minY,
-              maxY: maxY,
-              lineBarsData: [
-                LineChartBarData(
-                  spots: data,
-                  isCurved: false,
-                  color: lineColor ?? Colors.blue,
-                  dotData: FlDotData(show: false),
-                  belowBarData: BarAreaData(
-                    show: true,
-                    color: (lineColor ?? Colors.blue).withOpacity(0.2),
-                  ),
-                  barWidth: 2,
-                ),
-              ],
-              lineTouchData: LineTouchData(enabled: true),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-
-
-  // 构建Windows风格的资源卡片
-  Widget _buildResourceCardWindowsStyle(String title, String value, Color color) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey[900] ?? Colors.black,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: Colors.grey[700] ?? Colors.grey),
-      ),
-      padding: EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
-          Text(value, style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.bold)),
-        ],
-      ),
-    );
-  }
-
-  // 构建性能图表
-  Widget _buildPerformanceChart(String title, List<FlSpot> data, Color lineColor, double minY, double maxY) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
         Text(title, style: TextStyle(color: Colors.white, fontSize: 14)),
         SizedBox(height: 8),
         Container(
@@ -1425,6 +1343,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+
+
+  // 已删除重复的方法实现
+
+  // 已删除重复的构建性能图表方法
+
   // 构建磁盘I/O图表
   Widget _buildDiskIChart() {
     return Column(
@@ -1452,10 +1376,10 @@ class _HomeScreenState extends State<HomeScreen> {
               maxX: _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.last.x : 60,
               minY: 0,
               maxY: max(
-                100,
+                100.0,
                 max(
-                  _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0,
-                  _diskWriteSpeedData.isNotEmpty ? _diskWriteSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0
+                  _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) as num : 0.0,
+                  _diskWriteSpeedData.isNotEmpty ? _diskWriteSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) as num : 0.0
                 ) * 1.2
               ),
               lineBarsData: [
