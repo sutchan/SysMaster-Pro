@@ -66,7 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _performanceMonitor.initialize(samplingInterval: 1);
       
       _systemOptimizer = SystemOptimizer();
-      // 由于ConfigManager需要必要参数但在此页面不直接使用，暂时不初始化
       
       // 模拟进程数量
       _runningProcessCount = 50 + Random().nextInt(100);
