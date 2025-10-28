@@ -49,57 +49,37 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // 初始化模块
-    _performanceMonitor = PerformanceMonitor();
-    _systemOptimizer = SystemOptimizer();
-
-    // 启动性能监控
-    _performanceMonitor.startMonitoring();
-    
-    // 初始更新
-    _updatePerformanceData();
-    
-    // 模拟进程数量
-    _runningProcessCount = 50 + Random().nextInt(100);
-
-    // 设置定时器定期更新数据
-    _dataUpdateTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      _updatePerformanceData();
-    });
-
-  @override
-  void dispose() {
-    _stopDataMonitoring();
-    super.dispose();
-  }
-
-  /// 初始化各个模块
-  void _initializeModules() {
     try {
+      // 初始化模块
       _performanceMonitor = PerformanceMonitor();
-      _performanceMonitor.initialize(samplingInterval: 1);
-      
       _systemOptimizer = SystemOptimizer();
-      
+
       // 模拟进程数量
       _runningProcessCount = 50 + Random().nextInt(100);
+
+      // 启动性能监控
+      _performanceMonitor.startMonitoring();
       
-      LogManager.logInfo('HomeScreen模块初始化完成', 'HomeScreen');
+      // 初始更新
+      _updatePerformanceData();
+
+      // 设置定时器定期更新数据
+      _dataUpdateTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        _updatePerformanceData();
+      });
+      
+      LogManager.logInfo('HomeScreen初始化完成', 'HomeScreen');
     } catch (e) {
-      LogManager.logError('HomeScreen模块初始化失败: $e', 'HomeScreen');
+      LogManager.logError('HomeScreen初始化异常: $e', 'HomeScreen');
     }
   }
 
-  /// 开始数据监控
-  void _startDataMonitoring() {
-    _dataUpdateTimer = Timer.periodic(const Duration(seconds: 2), (_) {
-      _updatePerformanceData();
-    });
-  }
-
-  /// 停止数据监控
-  void _stopDataMonitoring() {
+  @override
+  void dispose() {
+    // 清理资源
     _dataUpdateTimer?.cancel();
+    _performanceMonitor.dispose();
+    super.dispose();
   }
 
   /// 更新性能数据
@@ -151,39 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _initializeModules() {
-    try {
-      // 初始化性能监控模块
-      _performanceMonitor = PerformanceMonitor();
-      
-      // 初始化系统优化模块
-      _systemOptimizer = SystemOptimizer();
-      
-      // 模拟进程数量
-      _runningProcessCount = 50 + Random().nextInt(100);
-      
-      LogManager.logInfo('HomeScreen模块初始化完成', 'HomeScreen');
-    } catch (e) {
-      LogManager.logError('初始化模块失败: $e', 'HomeScreen');
-    }
-  }
 
-  void _startDataMonitoring() {
-    try {
-      // 启动性能监控
-      _performanceMonitor.startMonitoring();
-      
-      // 初始更新
-      _updatePerformanceData();
-      
-      // 设置定时器定期更新数据
-      _dataUpdateTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-        _updatePerformanceData();
-      });
-    } catch (e) {
-      LogManager.logError('启动数据监控失败: $e', 'HomeScreen');
-    }
-  }
 
   /// 更新状态消息
   void _updateStatusMessage() {

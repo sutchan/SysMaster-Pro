@@ -233,8 +233,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildSpeedMetric('下载速度', _formatBytes(_networkStatus.downloadSpeed) + '/s', Colors.blue),
-                        _buildSpeedMetric('上传速度', _formatBytes(_networkStatus.uploadSpeed) + '/s', Colors.green),
+                        _buildSpeedMetric('下载速度', '${_formatBytes(_networkStatus.downloadSpeed)}/s', Colors.blue),
+                        _buildSpeedMetric('上传速度', '${_formatBytes(_networkStatus.uploadSpeed)}/s', Colors.green),
                         _buildSpeedMetric('延迟', '${_networkStatus.ping} ms', Colors.purple),
                         _buildSpeedMetric('丢包率', '${_networkStatus.packetLoss}%', Colors.orange),
                       ],
@@ -540,10 +540,10 @@ class TrafficChartPainter extends CustomPainter {
     ].reduce((a, b) => a > b ? a : b);
 
     // 绘制下载曲线
-    _drawLine(canvas, size, downloadData, maxValue, downloadColor.withOpacity(0.8));
+    _drawLine(canvas, size, downloadData, maxValue, downloadColor.withAlpha((0.8 * 255).round()));
     
     // 绘制上传曲线
-    _drawLine(canvas, size, uploadData, maxValue, uploadColor.withOpacity(0.8));
+    _drawLine(canvas, size, uploadData, maxValue, uploadColor.withAlpha((0.8 * 255).round()));
   }
 
   void _drawGrid(Canvas canvas, Size size) {
