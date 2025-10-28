@@ -111,9 +111,10 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       LogManager.logError('更新性能数据失败: $e', 'HomeScreen');
     }
+  }
 
   /// 更新图表数据
-  void _updateChartData(SystemPerformanceData data) {
+  void _updateChartData(dynamic data) {
     setState(() {
       // 限制图表数据点数量
       if (_cpuUsageData.length > 60) { // 保留1分钟的数据点
@@ -133,6 +134,27 @@ class _HomeScreenState extends State<HomeScreen> {
       _diskWriteSpeedData.add(FlSpot(x, data.diskWriteSpeed));
     });
   }
+
+  /// 更新状态消息
+  void _updateStatusMessage() {
+    String message;
+    Color color;
+
+    // 根据系统状态设置不同的消息和颜色
+    if (_isOptimizing || _isCleaningMemory) {
+      message = '正在执行系统优化...';
+      color = Colors.blue;
+    } else {
+      message = '系统正常运行中';
+      color = Colors.green;
+    }
+
+    setState(() {
+      _statusMessage = message;
+      _statusColor = color;
+    });
+  }
+
 
 
 
@@ -1490,16 +1512,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 构建信息行
-  Widget _buildInfoRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label),
-        Text(value),
-      ],
-    );
-  }
+
 
   // 构建图例项
   Widget _buildLegendItem(String text, Color color) {
