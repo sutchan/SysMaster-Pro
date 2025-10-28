@@ -458,7 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text('磁盘I/O', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
-                                  Text('读: ' + _currentDiskReadSpeed.toStringAsFixed(0) + 'KB/s\n写: ' + _currentDiskWriteSpeed.toStringAsFixed(0) + 'KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold))],
+                                    Text('读: ' + _currentDiskReadSpeed.toStringAsFixed(0) + 'KB/s\n写: ' + _currentDiskWriteSpeed.toStringAsFixed(0) + 'KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold))
                                 ],
                               ),
                             ),
