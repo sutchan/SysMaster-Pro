@@ -66,8 +66,10 @@ class _HomeScreenState extends State<HomeScreen> {
       _performanceMonitor.initialize(samplingInterval: 1);
       
       _systemOptimizer = SystemOptimizer();
-      _processManager = ProcessManager();
       // 由于ConfigManager需要必要参数但在此页面不直接使用，暂时不初始化
+      
+      // 模拟进程数量
+      _runningProcessCount = 50 + Random().nextInt(100);
       
       LogManager.logInfo('HomeScreen模块初始化完成', 'HomeScreen');
     } catch (e) {
@@ -79,7 +81,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void _startDataMonitoring() {
     _dataUpdateTimer = Timer.periodic(const Duration(seconds: 2), (_) {
       _updatePerformanceData();
-      _updateProcessCount();
     });
   }
 
@@ -137,17 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  /// 更新进程数量
-  Future<void> _updateProcessCount() async {
-    try {
-      final count = await _processManager.getRunningProcessesCount();
-      setState(() {
-        _runningProcessCount = count;
-      });
-    } catch (e) {
-      LogManager.logError('更新进程数量失败: $e', 'HomeScreen');
-    }
-  }
+  // 进程数量在初始化时已设置为模拟值，不再需要单独更新方法
 
   /// 更新状态消息
   void _updateStatusMessage() {
