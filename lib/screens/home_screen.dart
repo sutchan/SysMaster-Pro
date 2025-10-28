@@ -35,6 +35,11 @@ class _HomeScreenState extends State<HomeScreen> {
   double _currentDiskWriteSpeed = 0.0;
   int _totalMemory = 0;
   int _usedMemory = 0;
+  
+  // 系统信息
+  String _computerName = '未知';
+  String _osVersion = '未知';
+  String _cpuName = '未知';
 
   // UI 状态
   bool _isOptimizing = false;
@@ -57,8 +62,8 @@ class _HomeScreenState extends State<HomeScreen> {
       // 模拟进程数量
       _runningProcessCount = 50 + Random().nextInt(100);
 
-      // 启动性能监控
-      _performanceMonitor.startMonitoring();
+      // 初始化性能监控
+      _performanceMonitor.initialize(samplingInterval: 1);
       
       // 初始更新
       _updatePerformanceData();
@@ -72,7 +77,6 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       LogManager.logError('HomeScreen初始化异常: $e', 'HomeScreen');
     }
-  }
 
   @override
   void dispose() {
@@ -107,7 +111,6 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       LogManager.logError('更新性能数据失败: $e', 'HomeScreen');
     }
-  }
 
   /// 更新图表数据
   void _updateChartData(SystemPerformanceData data) {
@@ -180,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// 清理内存
+  /// 执行内存清理
   Future<void> _cleanSystemMemory() async {
     setState(() {
       _isCleaningMemory = true;
@@ -189,16 +192,17 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      // 模拟内存清理结果
-      final result = MemoryCleanResult(true, 1024);
+      // 模拟内存清理
+      final freedMemory = Random().nextInt(500) + 100; // 模拟释放100-600MB内存
+      await Future.delayed(const Duration(seconds: 2)); // 模拟清理过程
+      
       setState(() {
-        _statusMessage = result.success
-            ? '内存清理完成，释放了 ${result.freedMemoryMB}MB' 
-            : '内存清理失败';
-        _statusColor = result.success ? Colors.green : Colors.red;
+        // 更新状态消息
+        _statusMessage = '内存清理完成，释放了 $freedMemory MB';
+        _statusColor = Colors.green;
       });
     } catch (e) {
-      LogManager.logError('清理内存失败: $e', 'HomeScreen');
+      LogManager.logError('内存清理失败: $e', 'HomeScreen');
       setState(() {
         _statusMessage = '内存清理失败: $e';
         _statusColor = Colors.red;
@@ -254,18 +258,472 @@ class _HomeScreenState extends State<HomeScreen> {
             color: Colors.grey[800],
             child: Row(
               children: [
-                _buildTab('性能', '性能'),
-                _buildTab('进程', '进程'),
-                _buildTab('服务', '服务'),
-                _buildTab('系统信息', '系统信息'),
+                // 性能标签
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedTab = '性能';
+                    });
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderBottom: BorderSide(
+                        color: _selectedTab == '性能' ? Colors.blue : Colors.transparent,
+                        width: 2,
+                      ),
+                      color: _selectedTab == '性能' ? Colors.grey[700] : Colors.transparent,
+                    ),
+                    child: Text(
+                      '性能',
+                      style: TextStyle(
+                        color: _selectedTab == '性能' ? Colors.white : Colors.grey[300],
+                        fontWeight: _selectedTab == '性能' ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+                ),
+                // 进程标签
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedTab = '进程';
+                    });
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderBottom: BorderSide(
+                        color: _selectedTab == '进程' ? Colors.blue : Colors.transparent,
+                        width: 2,
+                      ),
+                      color: _selectedTab == '进程' ? Colors.grey[700] : Colors.transparent,
+                    ),
+                    child: Text(
+                      '进程',
+                      style: TextStyle(
+                        color: _selectedTab == '进程' ? Colors.white : Colors.grey[300],
+                        fontWeight: _selectedTab == '进程' ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+                ),
+                // 服务标签
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedTab = '服务';
+                    });
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderBottom: BorderSide(
+                        color: _selectedTab == '服务' ? Colors.blue : Colors.transparent,
+                        width: 2,
+                      ),
+                      color: _selectedTab == '服务' ? Colors.grey[700] : Colors.transparent,
+                    ),
+                    child: Text(
+                      '服务',
+                      style: TextStyle(
+                        color: _selectedTab == '服务' ? Colors.white : Colors.grey[300],
+                        fontWeight: _selectedTab == '服务' ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+                ),
+                // 系统信息标签
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedTab = '系统信息';
+                    });
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderBottom: BorderSide(
+                        color: _selectedTab == '系统信息' ? Colors.blue : Colors.transparent,
+                        width: 2,
+                      ),
+                      color: _selectedTab == '系统信息' ? Colors.grey[700] : Colors.transparent,
+                    ),
+                    child: Text(
+                      '系统信息',
+                      style: TextStyle(
+                        color: _selectedTab == '系统信息' ? Colors.white : Colors.grey[300],
+                        fontWeight: _selectedTab == '系统信息' ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
           
           Expanded(
-            child: _selectedTab == '性能' ? _buildPerformanceTab() : 
-                   _selectedTab == '系统信息' ? _buildSystemInfoTab() :
-                   _buildEmptyTab(),
+            child: _selectedTab == '性能' 
+              ? SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '系统资源',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                        SizedBox(height: 16),
+                        
+                        // 系统资源使用情况 - 这里应该和之前的资源卡片内容相同
+                        GridView.count(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          children: [
+                            // CPU 资源卡片
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey[900] ?? Colors.black,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                              ),
+                              padding: EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('CPU', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                                  Text('${_currentCpuUsage.toStringAsFixed(1)}%', style: TextStyle(color: Colors.blue, fontSize: 18, fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                            // 内存 资源卡片
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey[900] ?? Colors.black,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                              ),
+                              padding: EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('内存', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                                  Text('${_usedMemory}MB / ${_totalMemory}MB', style: TextStyle(color: Colors.green, fontSize: 18, fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                            // GPU 资源卡片
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey[900] ?? Colors.black,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                              ),
+                              padding: EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('GPU', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                                  Text('${_currentGpuUsage.toStringAsFixed(1)}%', style: TextStyle(color: Colors.orange, fontSize: 18, fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                            // 磁盘I/O 资源卡片
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey[900] ?? Colors.black,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                              ),
+                              padding: EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('磁盘I/O', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                                  Text('读: ${_currentDiskReadSpeed.toStringAsFixed(0)}KB/s\n写: ${_currentDiskWriteSpeed.toStringAsFixed(0)}KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        
+                        SizedBox(height: 24),
+                        
+                        Text(
+                          '性能图表',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                        SizedBox(height: 16),
+                        
+                        // CPU图表
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('CPU 使用率', style: TextStyle(color: Colors.white, fontSize: 14)),
+                            SizedBox(height: 8),
+                            Container(
+                              height: 80,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[900] ?? Colors.black,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                              ),
+                              padding: EdgeInsets.all(8),
+                              child: LineChart(
+                                LineChartData(
+                                  gridData: FlGridData(show: false),
+                                  titlesData: FlTitlesData(show: false),
+                                  borderData: FlBorderData(show: false),
+                                  minX: _cpuUsageData.isNotEmpty ? _cpuUsageData.first.x : 0,
+                                  maxX: _cpuUsageData.isNotEmpty ? _cpuUsageData.last.x : 60,
+                                  minY: 0,
+                                  maxY: 100,
+                                  lineBarsData: [
+                                    LineChartBarData(
+                                      spots: _cpuUsageData,
+                                      isCurved: false,
+                                      color: Colors.blue,
+                                      dotData: FlDotData(show: false),
+                                      belowBarData: BarAreaData(
+                                        show: true,
+                                        color: Colors.blue.withOpacity(0.2),
+                                      ),
+                                      barWidth: 2,
+                                    ),
+                                  ],
+                                  lineTouchData: LineTouchData(enabled: true),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16),
+                        
+                        // 内存图表
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('内存使用', style: TextStyle(color: Colors.white, fontSize: 14)),
+                            SizedBox(height: 8),
+                            Container(
+                              height: 80,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[900] ?? Colors.black,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                              ),
+                              padding: EdgeInsets.all(8),
+                              child: LineChart(
+                                LineChartData(
+                                  gridData: FlGridData(show: false),
+                                  titlesData: FlTitlesData(show: false),
+                                  borderData: FlBorderData(show: false),
+                                  minX: _memoryUsageData.isNotEmpty ? _memoryUsageData.first.x : 0,
+                                  maxX: _memoryUsageData.isNotEmpty ? _memoryUsageData.last.x : 60,
+                                  minY: 0,
+                                  maxY: 100,
+                                  lineBarsData: [
+                                    LineChartBarData(
+                                      spots: _memoryUsageData,
+                                      isCurved: false,
+                                      color: Colors.green,
+                                      dotData: FlDotData(show: false),
+                                      belowBarData: BarAreaData(
+                                        show: true,
+                                        color: Colors.green.withOpacity(0.2),
+                                      ),
+                                      barWidth: 2,
+                                    ),
+                                  ],
+                                  lineTouchData: LineTouchData(enabled: true),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16),
+                        
+                        // GPU图表
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('GPU 使用率', style: TextStyle(color: Colors.white, fontSize: 14)),
+                            SizedBox(height: 8),
+                            Container(
+                              height: 80,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[900] ?? Colors.black,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                              ),
+                              padding: EdgeInsets.all(8),
+                              child: LineChart(
+                                LineChartData(
+                                  gridData: FlGridData(show: false),
+                                  titlesData: FlTitlesData(show: false),
+                                  borderData: FlBorderData(show: false),
+                                  minX: _gpuUsageData.isNotEmpty ? _gpuUsageData.first.x : 0,
+                                  maxX: _gpuUsageData.isNotEmpty ? _gpuUsageData.last.x : 60,
+                                  minY: 0,
+                                  maxY: 100,
+                                  lineBarsData: [
+                                    LineChartBarData(
+                                      spots: _gpuUsageData,
+                                      isCurved: false,
+                                      color: Colors.orange,
+                                      dotData: FlDotData(show: false),
+                                      belowBarData: BarAreaData(
+                                        show: true,
+                                        color: Colors.orange.withOpacity(0.2),
+                                      ),
+                                      barWidth: 2,
+                                    ),
+                                  ],
+                                  lineTouchData: LineTouchData(enabled: true),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16),
+                        
+                        // 磁盘I/O图表
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('磁盘 I/O', style: TextStyle(color: Colors.white, fontSize: 14)),
+                            SizedBox(height: 8),
+                            Container(
+                              height: 80,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[900] ?? Colors.black,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                              ),
+                              padding: EdgeInsets.all(8),
+                              child: LineChart(
+                                LineChartData(
+                                  gridData: FlGridData(show: false),
+                                  titlesData: FlTitlesData(show: false),
+                                  borderData: FlBorderData(show: false),
+                                  minX: _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.first.x : 0,
+                                  maxX: _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.last.x : 60,
+                                  minY: 0,
+                                  maxY: max(
+                                    100,
+                                    max(
+                                      _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0,
+                                      _diskWriteSpeedData.isNotEmpty ? _diskWriteSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0
+                                    ) * 1.2
+                                  ),
+                                  lineBarsData: [
+                                    LineChartBarData(
+                                      spots: _diskReadSpeedData,
+                                      isCurved: false,
+                                      color: Colors.green,
+                                      dotData: FlDotData(show: false),
+                                      belowBarData: BarAreaData(show: false),
+                                      barWidth: 2,
+                                    ),
+                                    LineChartBarData(
+                                      spots: _diskWriteSpeedData,
+                                      isCurved: false,
+                                      color: Colors.red,
+                                      dotData: FlDotData(show: false),
+                                      belowBarData: BarAreaData(show: false),
+                                      barWidth: 2,
+                                    ),
+                                  ],
+                                  lineTouchData: LineTouchData(enabled: true),
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 12,
+                                      height: 12,
+                                      color: Colors.green,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text('读取', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                                  ],
+                                ),
+                                SizedBox(width: 16),
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 12,
+                                      height: 12,
+                                      color: Colors.red,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text('写入', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                                  ],
+                                )
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : _selectedTab == '系统信息'
+                ? SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '系统信息',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
+                          SizedBox(height: 16),
+                          
+                          // 系统信息卡片
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.grey[900] ?? Colors.black,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                            ),
+                            padding: EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('设备名称: ${_computerName}', style: TextStyle(color: Colors.white)),
+                                SizedBox(height: 8),
+                                Text('操作系统: ${_osVersion}', style: TextStyle(color: Colors.white)),
+                                SizedBox(height: 8),
+                                Text('处理器: ${_cpuName}', style: TextStyle(color: Colors.white)),
+                                SizedBox(height: 8),
+                                Text('物理内存: ${_totalMemory}MB', style: TextStyle(color: Colors.white)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : Center(
+                    child: Text(
+                      '此功能尚未实现',
+                      style: TextStyle(color: Colors.grey[400]),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -328,10 +786,70 @@ class _HomeScreenState extends State<HomeScreen> {
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
                     children: [
-                      _buildResourceCardWindowsStyle('CPU', '${_currentCpuUsage.toStringAsFixed(1)}%', Colors.blue),
-                      _buildResourceCardWindowsStyle('内存', '${_usedMemory}MB / ${_totalMemory}MB', Colors.green),
-                      _buildResourceCardWindowsStyle('GPU', '${_currentGpuUsage.toStringAsFixed(1)}%', Colors.orange),
-                      _buildResourceCardWindowsStyle('磁盘I/O', '读: ${_currentDiskReadSpeed.toStringAsFixed(0)}KB/s\n写: ${_currentDiskWriteSpeed.toStringAsFixed(0)}KB/s', Colors.purple),
+                      // CPU 资源卡片
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.grey[900] ?? Colors.black,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                        ),
+                        padding: EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('CPU', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                            Text('${_currentCpuUsage.toStringAsFixed(1)}%', style: TextStyle(color: Colors.blue, fontSize: 18, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                      // 内存 资源卡片
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.grey[900] ?? Colors.black,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                        ),
+                        padding: EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('内存', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                            Text('${_usedMemory}MB / ${_totalMemory}MB', style: TextStyle(color: Colors.green, fontSize: 18, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                      // GPU 资源卡片
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.grey[900] ?? Colors.black,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                        ),
+                        padding: EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('GPU', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                            Text('${_currentGpuUsage.toStringAsFixed(1)}%', style: TextStyle(color: Colors.orange, fontSize: 18, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                      // 磁盘I/O 资源卡片
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.grey[900] ?? Colors.black,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                        ),
+                        padding: EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('磁盘I/O', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                            Text('读: ${_currentDiskReadSpeed.toStringAsFixed(0)}KB/s\n写: ${_currentDiskWriteSpeed.toStringAsFixed(0)}KB/s', style: TextStyle(color: Colors.purple, fontSize: 18, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -360,19 +878,218 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: 16),
                   
                   // CPU图表
-                  _buildPerformanceChart('CPU 使用率', _cpuUsageData, Colors.blue, 0, 100),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('CPU 使用率', style: TextStyle(color: Colors.white, fontSize: 14)),
+                      SizedBox(height: 8),
+                      Container(
+                        height: 80,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[900] ?? Colors.black,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                        ),
+                        padding: EdgeInsets.all(8),
+                        child: LineChart(
+                          LineChartData(
+                            gridData: FlGridData(show: false),
+                            titlesData: FlTitlesData(show: false),
+                            borderData: FlBorderData(show: false),
+                            minX: _cpuUsageData.isNotEmpty ? _cpuUsageData.first.x : 0,
+                            maxX: _cpuUsageData.isNotEmpty ? _cpuUsageData.last.x : 60,
+                            minY: 0,
+                            maxY: 100,
+                            lineBarsData: [
+                              LineChartBarData(
+                                spots: _cpuUsageData,
+                                isCurved: false,
+                                color: Colors.blue,
+                                dotData: FlDotData(show: false),
+                                belowBarData: BarAreaData(
+                                  show: true,
+                                  color: Colors.blue.withOpacity(0.2),
+                                ),
+                                barWidth: 2,
+                              ),
+                            ],
+                            lineTouchData: LineTouchData(enabled: true),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   SizedBox(height: 16),
                   
                   // 内存图表
-                  _buildPerformanceChart('内存使用', _memoryUsageData, Colors.green, 0, 100),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('内存使用', style: TextStyle(color: Colors.white, fontSize: 14)),
+                      SizedBox(height: 8),
+                      Container(
+                        height: 80,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[900] ?? Colors.black,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                        ),
+                        padding: EdgeInsets.all(8),
+                        child: LineChart(
+                          LineChartData(
+                            gridData: FlGridData(show: false),
+                            titlesData: FlTitlesData(show: false),
+                            borderData: FlBorderData(show: false),
+                            minX: _memoryUsageData.isNotEmpty ? _memoryUsageData.first.x : 0,
+                            maxX: _memoryUsageData.isNotEmpty ? _memoryUsageData.last.x : 60,
+                            minY: 0,
+                            maxY: 100,
+                            lineBarsData: [
+                              LineChartBarData(
+                                spots: _memoryUsageData,
+                                isCurved: false,
+                                color: Colors.green,
+                                dotData: FlDotData(show: false),
+                                belowBarData: BarAreaData(
+                                  show: true,
+                                  color: Colors.green.withOpacity(0.2),
+                                ),
+                                barWidth: 2,
+                              ),
+                            ],
+                            lineTouchData: LineTouchData(enabled: true),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   SizedBox(height: 16),
                   
                   // GPU图表
-                  _buildPerformanceChart('GPU 使用率', _gpuUsageData, Colors.orange, 0, 100),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('GPU 使用率', style: TextStyle(color: Colors.white, fontSize: 14)),
+                      SizedBox(height: 8),
+                      Container(
+                        height: 80,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[900] ?? Colors.black,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                        ),
+                        padding: EdgeInsets.all(8),
+                        child: LineChart(
+                          LineChartData(
+                            gridData: FlGridData(show: false),
+                            titlesData: FlTitlesData(show: false),
+                            borderData: FlBorderData(show: false),
+                            minX: _gpuUsageData.isNotEmpty ? _gpuUsageData.first.x : 0,
+                            maxX: _gpuUsageData.isNotEmpty ? _gpuUsageData.last.x : 60,
+                            minY: 0,
+                            maxY: 100,
+                            lineBarsData: [
+                              LineChartBarData(
+                                spots: _gpuUsageData,
+                                isCurved: false,
+                                color: Colors.orange,
+                                dotData: FlDotData(show: false),
+                                belowBarData: BarAreaData(
+                                  show: true,
+                                  color: Colors.orange.withOpacity(0.2),
+                                ),
+                                barWidth: 2,
+                              ),
+                            ],
+                            lineTouchData: LineTouchData(enabled: true),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   SizedBox(height: 16),
                   
                   // 磁盘I/O图表
-                  _buildDiskIChart(),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('磁盘 I/O', style: TextStyle(color: Colors.white, fontSize: 14)),
+                      SizedBox(height: 8),
+                      Container(
+                        height: 80,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[900] ?? Colors.black,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+                        ),
+                        padding: EdgeInsets.all(8),
+                        child: LineChart(
+                          LineChartData(
+                            gridData: FlGridData(show: false),
+                            titlesData: FlTitlesData(show: false),
+                            borderData: FlBorderData(show: false),
+                            minX: _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.first.x : 0,
+                            maxX: _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.last.x : 60,
+                            minY: 0,
+                            maxY: max(
+                              100,
+                              max(
+                                _diskReadSpeedData.isNotEmpty ? _diskReadSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0,
+                                _diskWriteSpeedData.isNotEmpty ? _diskWriteSpeedData.map((spot) => spot.y).reduce((a, b) => a > b ? a : b) : 0
+                              ) * 1.2
+                            ),
+                            lineBarsData: [
+                              LineChartBarData(
+                                spots: _diskReadSpeedData,
+                                isCurved: false,
+                                color: Colors.green,
+                                dotData: FlDotData(show: false),
+                                belowBarData: BarAreaData(show: false),
+                                barWidth: 2,
+                              ),
+                              LineChartBarData(
+                                spots: _diskWriteSpeedData,
+                                isCurved: false,
+                                color: Colors.red,
+                                dotData: FlDotData(show: false),
+                                belowBarData: BarAreaData(show: false),
+                                barWidth: 2,
+                              ),
+                            ],
+                            lineTouchData: LineTouchData(enabled: true),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 12,
+                                height: 12,
+                                color: Colors.green,
+                              ),
+                              SizedBox(width: 4),
+                              Text('读取', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                            ],
+                          ),
+                          SizedBox(width: 16),
+                          Row(
+                            children: [
+                              Container(
+                                width: 12,
+                                height: 12,
+                                color: Colors.red,
+                              ),
+                              SizedBox(width: 4),
+                              Text('写入', style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+                            ],
+                          )
+                        ],
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -441,12 +1158,78 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
               ),
               SizedBox(height: 16),
-              _buildInfoRow('操作系统', 'Windows 10/11'),
-              _buildInfoRow('SysMaster Pro 版本', '1.0.0'),
-              _buildInfoRow('处理器', 'Intel(R) Xeon(R) W-2135 CPU @ 3.70GHz'),
-              _buildInfoRow('安装内存', '${_totalMemory} MB'),
-              _buildInfoRow('运行进程数', '$_runningProcessCount'),
-              _buildInfoRow('最后优化时间', '今天'),
+              Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('操作系统', style: TextStyle(color: Colors.grey[400])),
+                      Text('Windows 10/11', style: TextStyle(color: Colors.white)),
+                    ],
+                  ),
+                  Divider(color: Colors.grey[700], height: 20),
+                ],
+              ),
+              Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('SysMaster Pro 版本', style: TextStyle(color: Colors.grey[400])),
+                      Text('1.0.0', style: TextStyle(color: Colors.white)),
+                    ],
+                  ),
+                  Divider(color: Colors.grey[700], height: 20),
+                ],
+              ),
+              Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('处理器', style: TextStyle(color: Colors.grey[400])),
+                      Text('Intel(R) Xeon(R) W-2135 CPU @ 3.70GHz', style: TextStyle(color: Colors.white)),
+                    ],
+                  ),
+                  Divider(color: Colors.grey[700], height: 20),
+                ],
+              ),
+              Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('安装内存', style: TextStyle(color: Colors.grey[400])),
+                      Text('${_totalMemory} MB', style: TextStyle(color: Colors.white)),
+                    ],
+                  ),
+                  Divider(color: Colors.grey[700], height: 20),
+                ],
+              ),
+              Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('运行进程数', style: TextStyle(color: Colors.grey[400])),
+                      Text('$_runningProcessCount', style: TextStyle(color: Colors.white)),
+                    ],
+                  ),
+                  Divider(color: Colors.grey[700], height: 20),
+                ],
+              ),
+              Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('最后优化时间', style: TextStyle(color: Colors.grey[400])),
+                      Text('今天', style: TextStyle(color: Colors.white)),
+                    ],
+                  ),
+                  Divider(color: Colors.grey[700], height: 20),
+                ],
+              ),
             ],
           ),
         ),
@@ -484,9 +1267,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildResourceCardWindowsStyle(String title, String value, Color color) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.grey[900],
+        color: Colors.grey[900] ?? Colors.black,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: Colors.grey[700]),
+        border: Border.all(color: Colors.grey[700] ?? Colors.grey),
       ),
       padding: EdgeInsets.all(12),
       child: Column(
@@ -521,7 +1304,73 @@ class _HomeScreenState extends State<HomeScreen> {
           decoration: BoxDecoration(
             color: Colors.grey[900],
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: Colors.grey[700]),
+            border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+          ),
+          padding: EdgeInsets.all(8),
+          child: LineChart(
+            LineChartData(
+              gridData: FlGridData(show: false),
+              titlesData: FlTitlesData(show: false),
+              borderData: FlBorderData(show: false),
+              minX: data.isNotEmpty ? data.first.x : 0,
+              maxX: data.isNotEmpty ? data.last.x : 60,
+              minY: minY,
+              maxY: maxY,
+              lineBarsData: [
+                LineChartBarData(
+                  spots: data,
+                  isCurved: false,
+                  color: lineColor ?? Colors.blue,
+                  dotData: FlDotData(show: false),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: (lineColor ?? Colors.blue).withOpacity(0.2),
+                  ),
+                  barWidth: 2,
+                ),
+              ],
+              lineTouchData: LineTouchData(enabled: true),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+
+
+  // 构建Windows风格的资源卡片
+  Widget _buildResourceCardWindowsStyle(String title, String value, Color color) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.grey[900] ?? Colors.black,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: Colors.grey[700] ?? Colors.grey),
+      ),
+      padding: EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: TextStyle(color: Colors.grey[400] ?? Colors.grey, fontSize: 12)),
+          Text(value, style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  // 构建性能图表
+  Widget _buildPerformanceChart(String title, List<FlSpot> data, Color lineColor, double minY, double maxY) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: TextStyle(color: Colors.white, fontSize: 14)),
+        SizedBox(height: 8),
+        Container(
+          height: 80,
+          decoration: BoxDecoration(
+            color: Colors.grey[900] ?? Colors.black,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: Colors.grey[700] ?? Colors.grey),
           ),
           padding: EdgeInsets.all(8),
           child: LineChart(
@@ -538,12 +1387,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   spots: data,
                   isCurved: false,
                   color: lineColor,
-                  strokeWidth: 2,
                   dotData: FlDotData(show: false),
                   belowBarData: BarAreaData(
                     show: true,
                     color: lineColor.withOpacity(0.2),
                   ),
+                  barWidth: 2,
                 ),
               ],
               lineTouchData: LineTouchData(enabled: true),
@@ -567,9 +1416,9 @@ class _HomeScreenState extends State<HomeScreen> {
         Container(
           height: 80,
           decoration: BoxDecoration(
-            color: Colors.grey[900],
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: Colors.grey[700]),
+            color: Colors.grey[900] ?? Colors.black,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: Colors.grey[700] ?? Colors.grey),
           ),
           padding: EdgeInsets.all(8),
           child: LineChart(
@@ -592,17 +1441,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   spots: _diskReadSpeedData,
                   isCurved: false,
                   color: Colors.green,
-                  strokeWidth: 2,
                   dotData: FlDotData(show: false),
                   belowBarData: BarAreaData(show: false),
+                  barWidth: 2,
                 ),
                 LineChartBarData(
                   spots: _diskWriteSpeedData,
                   isCurved: false,
                   color: Colors.red,
-                  strokeWidth: 2,
                   dotData: FlDotData(show: false),
                   belowBarData: BarAreaData(show: false),
+                  barWidth: 2,
                 ),
               ],
               lineTouchData: LineTouchData(enabled: true),
@@ -612,11 +1461,42 @@ class _HomeScreenState extends State<HomeScreen> {
         SizedBox(height: 4),
         Row(
           children: [
-            _buildLegendItem('读取', Colors.green),
+            Row(
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  color: Colors.green,
+                ),
+                SizedBox(width: 4),
+                Text('读取', style: TextStyle(color: Colors.grey[400], fontSize: 12)),
+              ],
+            ),
             SizedBox(width: 16),
-            _buildLegendItem('写入', Colors.red),
+            Row(
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  color: Colors.red,
+                ),
+                SizedBox(width: 4),
+                Text('写入', style: TextStyle(color: Colors.grey[400], fontSize: 12)),
+              ],
+            )
           ],
         ),
+      ],
+    );
+  }
+
+  // 构建信息行
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label),
+        Text(value),
       ],
     );
   }
@@ -634,58 +1514,5 @@ class _HomeScreenState extends State<HomeScreen> {
         Text(text, style: TextStyle(color: Colors.grey[400], fontSize: 12)),
       ],
     );
-  }
-            
-            const SizedBox(height: 24),
-            
-            // 系统信息
-            Text(
-                '系统信息',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-            Card(
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text('操作系统'),
-                        Text('Windows 10/11'),
-                      ],
-                    ),
-                    const Divider(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text('SysMaster Pro 版本'),
-                        Text('1.0.0'),
-                      ],
-                    ),
-                    const Divider(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text('最后优化时间'),
-                        Text('今天'),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   }
 }
