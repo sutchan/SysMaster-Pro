@@ -635,24 +635,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildPerformanceTab() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(12.0), // 减小整体页面内边距
       physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 性能概览标题和状态卡片
           _buildSectionTitle('性能概览'),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12), // 减小间距
           _buildStatusCard(),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16), // 减小间距
           
           // 性能指标网格卡片
           _buildMetricsGrid(),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16), // 减小间距
           
           // CPU和内存图表卡片
           _buildChartsCard(),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16), // 减小间距
           
           // 操作按钮卡片
           _buildActionButtonsCard(),
@@ -683,15 +683,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), // 减小内边距
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 32, // 减小图标容器大小
+                  height: 32, // 减小图标容器大小
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: _statusColor.withOpacity(0.2),
@@ -702,11 +702,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ? Icons.warning_amber
                           : Icons.check_circle,
                       color: _statusColor,
-                      size: 20,
+                      size: 16, // 减小图标大小
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 12), // 减小间距
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -715,14 +715,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       style: TextStyle(
                         color: _statusColor,
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: 14, // 减小字体大小
                       ),
                     ),
                     Text(
                       '最后更新: ${DateTime.now().formatTime()}',
                       style: TextStyle(
                         color: Colors.grey[400],
-                        fontSize: 12,
+                        fontSize: 10, // 减小字体大小
                       ),
                     ),
                   ],
@@ -733,7 +733,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               '进程数: $_runningProcessCount',
               style: TextStyle(
                 color: Colors.grey[300],
-                fontSize: 14,
+                fontSize: 12, // 减小字体大小
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -752,7 +752,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(12.0), // 减小外部卡片内边距
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -764,11 +764,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 12), // 减小标题与网格之间的间距
+            const SizedBox(height: 8), // 减小标题与网格之间的间距
             GridView.count(
               crossAxisCount: 2,
-              mainAxisSpacing: 8, // 减小主轴间距
-              crossAxisSpacing: 8, // 减小交叉轴间距
+              mainAxisSpacing: 6, // 减小主轴间距
+              crossAxisSpacing: 6, // 减小交叉轴间距
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               children: [
@@ -815,12 +815,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Card(
       color: lightCardBackgroundColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       elevation: 1,
       margin: EdgeInsets.zero, // 移除卡片外部边距
       child: Padding(
-        padding: const EdgeInsets.all(10.0), // 减小内边距
+        padding: const EdgeInsets.all(8.0), // 进一步减小内边距
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min, // 最小化列高度
@@ -832,22 +832,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   title,
                   style: TextStyle(
                     color: Colors.grey[300],
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                 ),
                 Icon(
                   icon,
                   color: color,
-                  size: 16,
+                  size: 14,
                 ),
               ],
             ),
-            const SizedBox(height: 6), // 减小间距
+            const SizedBox(height: 4), // 减小间距
             Text(
               value,
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 20,
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -856,13 +856,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 subValue,
                 style: TextStyle(
                   color: Colors.grey[400],
-                  fontSize: 10,
+                  fontSize: 9,
                 ),
               ),
-            const SizedBox(height: 4), // 减小间距
+            const SizedBox(height: 2), // 减小间距
             // 小型曲线图替代进度条
             SizedBox(
-              height: 30, // 降低图表高度
+              height: 24, // 进一步降低图表高度
               child: LineChart(
                 LineChartData(
                   gridData: FlGridData(show: false),
@@ -878,7 +878,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       isCurved: true,
                       curveSmoothness: 0.3,
                       color: color,
-                      barWidth: 2,
+                      barWidth: 1.5, // 减小线条宽度
                       isStrokeCapRound: true,
                       dotData: FlDotData(show: false),
                       belowBarData: BarAreaData(
@@ -901,12 +901,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Card(
       color: lightCardBackgroundColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       elevation: 1,
       margin: EdgeInsets.zero, // 移除卡片外部边距
       child: Padding(
-        padding: const EdgeInsets.all(10.0), // 减小内边距
+        padding: const EdgeInsets.all(8.0), // 进一步减小内边距
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min, // 最小化列高度
@@ -918,35 +918,80 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   '磁盘读写',
                   style: TextStyle(
                     color: Colors.grey[300],
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                 ),
                 Icon(
                   Icons.sd_card,
                   color: secondaryColor,
-                  size: 16,
+                  size: 14,
                 ),
               ],
             ),
-            const SizedBox(height: 6), // 减小间距
+            const SizedBox(height: 4), // 减小间距
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '读: ${_currentDiskReadSpeed.toStringAsFixed(0)} MB/s',
-                  style: TextStyle(
-                    color: primaryColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                Row(
+                  children: [
+                    Icon(Icons.download_rounded, size: 10, color: primaryColor),
+                    const SizedBox(width: 2),
+                    Text(
+                      '${_currentDiskReadSpeed.toStringAsFixed(0)} MB/s',
+                      style: TextStyle(
+                        color: primaryColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 1), // 进一步减小间距
+                Row(
+                  children: [
+                    Icon(Icons.upload_rounded, size: 10, color: secondaryColor),
+                    const SizedBox(width: 2),
+                    Text(
+                      '${_currentDiskWriteSpeed.toStringAsFixed(0)} MB/s',
+                      style: TextStyle(
+                        color: secondaryColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            // 添加简单的进度指示，使用更紧凑的方式
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 2, // 非常薄的指示条
+                    color: primaryColor.withOpacity(0.2),
+                    child: FractionallySizedBox(
+                      widthFactor: min(1.0, _currentDiskReadSpeed / 100),
+                      child: Container(
+                        height: 2,
+                        color: primaryColor,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2), // 减小间距
-                Text(
-                  '写: ${_currentDiskWriteSpeed.toStringAsFixed(0)} MB/s',
-                  style: TextStyle(
-                    color: secondaryColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Container(
+                    height: 2, // 非常薄的指示条
+                    color: secondaryColor.withOpacity(0.2),
+                    child: FractionallySizedBox(
+                      widthFactor: min(1.0, _currentDiskWriteSpeed / 100),
+                      child: Container(
+                        height: 2,
+                        color: secondaryColor,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -966,7 +1011,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(12.0), // 减小内边距
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -974,11 +1019,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               '性能趋势',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8), // 减小间距
             // CPU使用率图表
             _buildChartSection(
               title: 'CPU使用率趋势',
@@ -987,7 +1032,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               maxY: 100,
               unit: '%',
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12), // 减小间距
             // 内存使用率图表
             _buildChartSection(
               title: '内存使用率趋势',
@@ -1011,7 +1056,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     required String unit,
   }) {
     return SizedBox(
-      height: 150,
+      height: 100, // 显著减小图表高度
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1019,29 +1064,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             title,
             style: TextStyle(
               color: Colors.grey[300],
-              fontSize: 14,
+              fontSize: 12,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4), // 减小间距
           Expanded(
             child: LineChart(
               LineChartData(
                 gridData: FlGridData(
                   show: true,
-                  drawVerticalLine: true,
+                  drawVerticalLine: false, // 移除垂直网格线
                   drawHorizontalLine: true,
                   horizontalInterval: 20,
-                  verticalInterval: 10,
                   getDrawingHorizontalLine: (value) {
                     return FlLine(
                       color: Colors.grey[800]!,
-                      strokeWidth: 1,
-                    );
-                  },
-                  getDrawingVerticalLine: (value) {
-                    return FlLine(
-                      color: Colors.grey[800]!,
-                      strokeWidth: 1,
+                      strokeWidth: 0.5, // 减细线宽
                     );
                   },
                 ),
@@ -1055,13 +1093,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      reservedSize: 40,
+                      reservedSize: 30, // 减小保留空间
                       getTitlesWidget: (value, meta) {
                         return Text(
                           '${value.toInt()}$unit',
                           style: TextStyle(
                             color: Colors.grey[400],
-                            fontSize: 10,
+                            fontSize: 8, // 减小字体大小
                           ),
                         );
                       },
@@ -1071,11 +1109,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
                 ),
                 borderData: FlBorderData(
-                  show: true,
-                  border: Border.all(
-                    color: Colors.grey[700]!,
-                    width: 1,
-                  ),
+                  show: false, // 移除边框
                 ),
                 minX: data.isNotEmpty ? data[0].x : 0,
                 maxX: data.isNotEmpty ? data.last.x : 60,
@@ -1087,12 +1121,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     isCurved: true,
                     curveSmoothness: 0.3,
                     color: color,
-                    barWidth: 2,
+                    barWidth: 1.5, // 减细线宽
                     isStrokeCapRound: true,
                     dotData: FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: color.withOpacity(0.1),
+                      color: color.withOpacity(0.15),
                     ),
                   ),
                 ],
@@ -1113,7 +1147,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(12.0), // 减小内边距
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1121,11 +1155,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               '系统优化',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8), // 减小间距
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -1152,6 +1186,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
   
   // 构建操作按钮
+  // 构建操作按钮
   Widget _buildActionButton({
     required String label,
     required IconData icon,
@@ -1167,30 +1202,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           style: ElevatedButton.styleFrom(
             backgroundColor: isLoading ? color.withOpacity(0.7) : color,
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: 12), // 减小垂直内边距
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8), // 减小圆角
             ),
-            elevation: 3,
+            elevation: 2, // 减小阴影
           ),
           child: isLoading
               ? Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const SizedBox(
-                      width: 16,
-                      height: 16,
+                      width: 12,
+                      height: 12,
                       child: CircularProgressIndicator(
                         color: Colors.white,
-                        strokeWidth: 2,
+                        strokeWidth: 1.5,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     Text(
                       label,
                       style: const TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: 14,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -1198,13 +1233,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icon),
-                    const SizedBox(width: 8),
+                    Icon(icon, size: 16),
+                    const SizedBox(width: 6),
                     Text(
                       label,
                       style: const TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: 14,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -1230,13 +1265,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildSystemInfoTab() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(12.0), // 减小整体内边距
       physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle('系统信息'),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           
           // 计算机基本信息卡片
           Card(
@@ -1246,7 +1281,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               borderRadius: BorderRadius.circular(12),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(12.0), // 减小内边距
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1254,15 +1289,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     '计算机基本信息',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   GridView.count(
                     crossAxisCount: 2,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
@@ -1278,7 +1313,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           
           // 存储信息卡片
           Card(
@@ -1288,7 +1323,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               borderRadius: BorderRadius.circular(12),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(12.0), // 减小内边距
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1296,11 +1331,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     '存储信息',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   _buildStorageInfoItem(),
                 ],
               ),
@@ -1320,15 +1355,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           label,
           style: TextStyle(
             color: Colors.grey[400],
-            fontSize: 14,
+            fontSize: 12,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 3),
         Text(
           value,
           style: TextStyle(
             color: Colors.white,
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -1341,11 +1376,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Card(
       color: lightCardBackgroundColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
       ),
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(12.0), // 减小内边距
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1356,26 +1391,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   '主磁盘 (C:)',
                   style: TextStyle(
                     color: Colors.grey[300],
-                    fontSize: 14,
+                    fontSize: 12,
                   ),
                 ),
                 Text(
                   '$_diskUsed / $_diskTotal',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
+                    fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8), // 减小间距
             LinearProgressIndicator(
               value: 0.25, // 模拟25%使用率
               backgroundColor: Colors.grey[700],
               valueColor: AlwaysStoppedAnimation<Color>(secondaryColor),
-              borderRadius: BorderRadius.circular(4),
-              minHeight: 8,
+              borderRadius: BorderRadius.circular(2),
+              minHeight: 4,
             ),
           ],
         ),
