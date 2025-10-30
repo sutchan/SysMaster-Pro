@@ -1,27 +1,25 @@
 ﻿<div align="center">
   <h1>SysMaster Pro</h1>
-  <p>Powerful System Management & Optimization Tool</p>
+  <p>Powerful Windows System Management & Optimization Tool</p>
 </div>
 
 [中文](README.md) | [English](README.en.md)
 
 ## Introduction
 
-SysMaster Pro is a comprehensive cross-platform system utility built with Dart/Flutter, designed to help users monitor, manage, and optimize their system performance. With a modern interface and powerful features, it provides essential tools for both casual users and IT professionals to keep their systems running at peak performance.
+SysMaster Pro is a comprehensive Windows system utility built with Dart/Flutter, designed to help users monitor, manage, and optimize their Windows system performance. With a modern interface and powerful features, it provides essential tools for both casual users and IT professionals to keep their Windows systems running at peak performance.
 
 ## Key Features
 
 - **Process Management**: View, monitor, and control running processes with detailed information about CPU and memory usage.
 - **Performance Monitoring**: Real-time monitoring of CPU, memory, disk, and network performance with historical data tracking.
-- **Proxy Settings**: Easily configure and manage system proxy settings with testing capabilities.
 - **Memory Optimization**: Clean and optimize system memory to improve performance.
 - **System Information Collection**: Collect and display comprehensive system information, including hardware, software, network, and operating system details.
+- **System Log Viewing**: Access and analyze application logs for troubleshooting.
 
 ## System Requirements
 
-- Windows 10/11 (for Windows build)
-- macOS 10.14 or later (for macOS build)
-- Linux with GTK 3.0+ (for Linux build)
+- Windows 10/11
 - Flutter 3.0 or later (for development)
 - Administrator privileges (required for certain operations)
 
@@ -32,11 +30,11 @@ SysMaster Pro is a comprehensive cross-platform system utility built with Dart/F
 2. Clone the repository: `git clone https://github.com/SutChan/SysMaster-Pro.git`
 3. Navigate to the project directory: `cd SysMaster-Pro`
 4. Install dependencies: `flutter pub get`
-5. Run the application: `flutter run -d [target_platform]`
+5. Run the application: `flutter run -d windows`
 
 ### Binary Installation
 
-For Windows users, you can find the pre-built executable in the `dist` directory after building the project:
+You can find the pre-built executable in the `dist` directory after building the project:
 
 ## Usage
 
@@ -68,15 +66,15 @@ For Windows users, you can find the pre-built executable in the `dist` directory
 SysMaster Pro adopts a modular design built with Flutter, consisting of the following main components:
 
 - **Core**: Core functionality module responsible for initializing and coordinating various sub-modules
-- **UI**: Modern cross-platform interface built with Flutter widgets
+- **UI**: Modern Windows interface built with Flutter widgets
 - **Modules**: Collection of functional modules, including:
   - ProcessManager: Process management functionality
   - PerformanceMonitor: Real-time performance monitoring
   - MemoryCleaner: Memory optimization functionality
-  - SystemInfoMonitor: System information collection
+  - SystemOptimizer: Windows system optimization tools
   - LogManager: Application logging and monitoring
 - **Utils**: Utility classes providing common functionality support
-- **Services**: Platform-specific services like window management
+- **Services**: Windows-specific services and utilities
 
 ## Contributing
 
@@ -93,17 +91,17 @@ We welcome contributions from the community! If you'd like to contribute to the 
 ```
 SysMaster-Pro/
 ├── lib/                   # Dart/Flutter source code
-│   ├── app_core.dart      # Core application functionality
 │   ├── main.dart          # Application entry point
 │   ├── models/            # Data models
 │   ├── modules/           # Feature modules
 │   ├── screens/           # UI screens
-│   ├── services/          # Platform services
+│   ├── services/          # Windows-specific services
 │   └── utils/             # Utility classes
 ├── build/                 # Build output directory
 ├── dist/                  # Distribution directory
+├── docs/                  # Project documentation
 ├── pubspec.yaml           # Flutter dependencies
-└── test/                  # Test files
+└── build scripts/         # Various build and debug scripts
 ```
 
 ## License

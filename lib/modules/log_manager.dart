@@ -2,7 +2,6 @@
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
-import '../utils/config_manager.dart';
 
 /// 日志级别枚举
 enum LogLevel {
@@ -19,9 +18,9 @@ class LogEntry {
   final LogLevel level;
   final String message;
   final String source;
-  
+
   LogEntry(this.timestamp, this.level, this.message, this.source);
-  
+
   @override
   String toString() {
     return '[${DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(timestamp)}] [${level.name.toUpperCase()}] [$source] $message';
@@ -34,16 +33,16 @@ class LogManager {
   static late Directory _logDirectory;
   static LogLevel _currentLogLevel = LogLevel.info;
   static bool _isInitialized = false;
-  
+
   /// 初始化日志管理器
   static void init() {
     if (_isInitialized) return;
-    
+
     try {
       _setupLogFile();
       _currentLogLevel = _getLogLevelFromConfig();
       _isInitialized = true;
-      
+
       // 记录初始化日志到控制台
       _writeToConsole(LogLevel.info, '日志管理器初始化成功', 'LogManager');
     } catch (e) {
@@ -51,7 +50,7 @@ class LogManager {
       _fallbackLog('ERROR', '日志管理器初始化失败: $e');
     }
   }
-  
+
   /// 设置日志文件路径
   static Future<void> _setupLogFile() async {
     try {
@@ -60,8 +59,9 @@ class LogManager {
       if (!await _logDirectory.exists()) {
         await _logDirectory.create(recursive: true);
       }
-      
-      _logFilePath = '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
+
+      _logFilePath =
+          '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
     } catch (e) {
       // 如果无法获取应用目录，使用当前工作目录
       _logDirectory = Directory.current;
@@ -69,17 +69,17 @@ class LogManager {
       _fallbackLog('WARNING', '无法创建标准日志目录，使用当前目录: $e');
     }
   }
-  
+
   /// 获取日志文件路径
   static String getLogFilePath() {
     return _logFilePath;
   }
-  
+
   /// 获取日志目录
   static Directory getLogDirectory() {
     return _logDirectory;
   }
-  
+
   /// 读取指定日期的日志文件
   static Future<List<LogEntry>> readLogFile(DateTime date) async {
     final logs = <LogEntry>[];
@@ -87,10 +87,11 @@ class LogManager {
       if (!_isInitialized) {
         await _setupLogFile();
       }
-      
-      final logFilePath = '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(date)}.log';
+
+      final logFilePath =
+          '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(date)}.log';
       final logFile = File(logFilePath);
-      
+
       if (await logFile.exists()) {
         final lines = await logFile.readAsLines();
         for (var line in lines) {
@@ -110,20 +111,21 @@ class LogManager {
     }
     return logs;
   }
-  
+
   /// 解析日志行
   static LogEntry? _parseLogLine(String line) {
     try {
       // 正则表达式匹配日志格式: [yyyy-MM-dd HH:mm:ss.SSS] [LEVEL] [SOURCE] message
-      final regex = RegExp(r'\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\] \[(\w+)\] \[(\w+)\] (.+)');
+      final regex = RegExp(
+          r'\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\] \[(\w+)\] \[(\w+)\] (.+)');
       final match = regex.firstMatch(line);
-      
+
       if (match != null) {
         final timestamp = DateTime.parse(match.group(1)!);
         final levelStr = match.group(2)!;
         final source = match.group(3)!;
         final message = match.group(4)!;
-        
+
         LogLevel level;
         switch (levelStr.toLowerCase()) {
           case 'debug':
@@ -144,7 +146,7 @@ class LogManager {
           default:
             level = LogLevel.info;
         }
-        
+
         return LogEntry(timestamp, level, message, source);
       }
     } catch (e) {
@@ -152,7 +154,7 @@ class LogManager {
     }
     return null;
   }
-  
+
   /// 获取可用的日志文件日期列表
   static Future<List<DateTime>> getAvailableLogDates() async {
     final dates = <DateTime>[];
@@ -160,10 +162,10 @@ class LogManager {
       if (!_isInitialized) {
         await _setupLogFile();
       }
-      
+
       final files = await _logDirectory.list().toList();
       // DateFormat instance created when needed
-      
+
       for (var file in files) {
         if (file is File) {
           final fileName = file.path.split(Platform.pathSeparator).last;
@@ -178,7 +180,7 @@ class LogManager {
           }
         }
       }
-      
+
       // 按日期排序，最新的在前
       dates.sort((a, b) => b.compareTo(a));
     } catch (e) {
@@ -186,7 +188,7 @@ class LogManager {
     }
     return dates;
   }
-  
+
   /// 获取最近的日志条目
   static Future<List<LogEntry>> getRecentLogs(int maxCount) async {
     final logs = <LogEntry>[];
@@ -194,21 +196,21 @@ class LogManager {
       if (!_isInitialized) {
         await _setupLogFile();
       }
-      
+
       final availableDates = await getAvailableLogDates();
       for (var date in availableDates) {
         final dayLogs = await readLogFile(date);
         logs.addAll(dayLogs);
-        
+
         // 如果已经获取了足够的日志，就停止
         if (logs.length >= maxCount) {
           break;
         }
       }
-      
+
       // 按时间戳排序，最新的在前
       logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      
+
       // 如果日志数量超过maxCount，只返回前maxCount条
       if (logs.length > maxCount) {
         return logs.sublist(0, maxCount);
@@ -218,14 +220,14 @@ class LogManager {
     }
     return logs;
   }
-  
+
   /// 清空所有日志文件
   static Future<void> clearAllLogs() async {
     try {
       if (!_isInitialized) {
         await _setupLogFile();
       }
-      
+
       final files = await _logDirectory.list().toList();
       for (var file in files) {
         if (file is File && file.path.endsWith('.log')) {
@@ -237,37 +239,19 @@ class LogManager {
       _fallbackLog('ERROR', '清空日志文件失败: $e');
     }
   }
-  
+
   /// 从配置获取日志级别
   static LogLevel _getLogLevelFromConfig() {
     try {
-      final configManager = ConfigManager();
-      configManager.loadConfig();
-      final config = configManager.getConfig();
-      final logLevelStr = config.general.logLevel.toLowerCase();
-      
-      switch (logLevelStr) {
-        case 'debug':
-          return LogLevel.debug;
-        case 'warning':
-          return LogLevel.warning;
-        case 'error':
-          return LogLevel.error;
-        case 'fatal':
-          return LogLevel.fatal;
-        case 'verbose':
-          // 由于LogLevel枚举中没有verbose，可以设置为最低的debug级别
-          return LogLevel.debug;
-        case 'info':
-        default:
-          return LogLevel.info;
-      }
+      // 由于配置结构已更改，我们现在直接返回默认级别
+      // 将来可以在AppConfig中添加logLevel属性
+      return LogLevel.info;
     } catch (e) {
       _fallbackLog('WARNING', '无法从配置获取日志级别，使用默认级别: $e');
       return LogLevel.info;
     }
   }
-  
+
   /// 设置日志级别
   static void setLogLevel(LogLevel level) {
     _currentLogLevel = level;
@@ -277,36 +261,37 @@ class LogManager {
 
   /// 后备日志方法，用于日志系统自身出现问题时的日志记录
   /// 这个方法专门用于替代直接的print调用，避免linter警告
-  static void _fallbackLog(String level, String message, [String source = 'LogManager']) {
+  static void _fallbackLog(String level, String message,
+      [String source = 'LogManager']) {
     // ignore: avoid_print
     print('[${DateTime.now()}] [$level] [$source] $message');
   }
-  
+
   /// 记录调试日志
   static void logDebug(String message, String source) {
     _log(LogLevel.debug, message, source);
   }
-  
+
   /// 记录信息日志
   static void logInfo(String message, String source) {
     _log(LogLevel.info, message, source);
   }
-  
+
   /// 记录警告日志
   static void logWarning(String message, String source) {
     _log(LogLevel.warning, message, source);
   }
-  
+
   /// 记录错误日志
   static void logError(String message, String source) {
     _log(LogLevel.error, message, source);
   }
-  
+
   /// 记录致命错误日志
   static void logFatal(String message, String source) {
     _log(LogLevel.fatal, message, source);
   }
-  
+
   /// 核心日志记录方法
   static void _log(LogLevel level, String message, String source) {
     if (!_isInitialized) {
@@ -314,21 +299,21 @@ class LogManager {
       _fallbackLog(level.name.toUpperCase(), message, source);
       return;
     }
-    
+
     if (level.index >= _currentLogLevel.index) {
       _writeToConsole(level, message, source);
       _writeToLogFile(level, message, source);
     }
   }
-  
+
   /// 写入控制台
   static void _writeToConsole(LogLevel level, String message, String source) {
     final entry = LogEntry(DateTime.now(), level, message, source);
-    
+
     // 根据日志级别设置不同颜色（在支持的终端中）
     String colorCode = '';
     String resetCode = '\x1B[0m';
-    
+
     switch (level) {
       case LogLevel.debug:
         colorCode = '\x1B[36m'; // Cyan
@@ -343,20 +328,21 @@ class LogManager {
       default:
         colorCode = '';
     }
-    
+
     // 使用fallbackLog替代直接的print调用，避免linter警告
-    final logEntry = colorCode.isNotEmpty && Platform.isWindows 
-        ? entry.toString() 
+    final logEntry = colorCode.isNotEmpty && Platform.isWindows
+        ? entry.toString()
         : '$colorCode${entry.toString()}$resetCode';
     _fallbackLog(entry.level.name.toUpperCase(), logEntry);
   }
-  
+
   /// 写入日志文件
   static void _writeToLogFile(LogLevel level, String message, String source) {
     try {
       final entry = LogEntry(DateTime.now(), level, message, source);
       final logFile = File(_logFilePath);
-      logFile.writeAsStringSync('${entry.toString()}\n', mode: FileMode.append, flush: true);
+      logFile.writeAsStringSync('${entry.toString()}\n',
+          mode: FileMode.append, flush: true);
     } catch (e) {
       // 避免日志写入失败影响应用程序运行
       _fallbackLog('ERROR', '写入日志文件失败: $e');

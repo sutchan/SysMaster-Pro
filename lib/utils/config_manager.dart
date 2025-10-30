@@ -15,31 +15,31 @@ class ConfigManager {
   late File _configFile;
   late AppConfig _config;
   bool _isInitialized = false;
-  
+
   /// 构造函数
   ConfigManager() {
     _initialize();
   }
-  
+
   /// 获取当前配置对象
   AppConfig get config => _config;
-  
+
   /// 初始化配置管理器
   Future<void> _initialize() async {
     try {
       // 获取应用数据目录
       final directory = await getApplicationSupportDirectory();
       final configDir = path.join(directory.path, 'config');
-      
+
       // 确保配置目录存在，使用 FileUtil
       await FileUtil.createDirectory(configDir);
-      
+
       // 设置配置文件路径
       _configFile = File(path.join(configDir, _configFileName));
-      
+
       // 初始化配置对象
       _config = AppConfig.defaultConfig();
-      
+
       _isInitialized = true;
       LogManager.logInfo('配置管理器初始化成功', 'ConfigManager');
     } catch (e) {
@@ -49,96 +49,105 @@ class ConfigManager {
       _isInitialized = false;
     }
   }
-  
+
   // 更新配置的方法已在后面定义
-  
-  /// 加载配置文件
-  Future<void> loadConfig() async {
+
+  /// 加载配置文件并返回配置对象
+  static Future<AppConfig> loadConfig() async {
+    final configManager = ConfigManager();
     LogManager.logInfo('开始加载配置', 'ConfigManager');
-    
+
     try {
-      if (!_isInitialized) {
-        await _initialize();
+      if (!configManager._isInitialized) {
+        await configManager._initialize();
       }
-      
+
       // 检查配置文件是否存在，使用 FileUtil
-      if (await FileUtil.fileExists(_configFile.path)) {
+      if (await FileUtil.fileExists(configManager._configFile.path)) {
         // 读取配置文件内容，使用 FileUtil
-      final jsonString = await FileUtil.readFileContent(_configFile.path);
+        final jsonString = await FileUtil.readFileContent(configManager._configFile.path);
         final jsonMap = json.decode(jsonString) as Map<String, dynamic>;
-        
+
         // 解析配置
-        _config = AppConfig.fromJson(jsonMap);
+        configManager._config = AppConfig.fromJson(jsonMap);
         LogManager.logInfo('配置加载成功', 'ConfigManager');
       } else {
         // 如果配置文件不存在，创建默认配置文件
         LogManager.logInfo('配置文件不存在，创建默认配置', 'ConfigManager');
-        await saveConfig();
+        await ConfigManager.saveConfig(configManager._config);
       }
+
+      return configManager._config;
     } catch (e) {
       LogManager.logError('加载配置失败: $e', 'ConfigManager');
       // 加载失败时使用默认配置
-      _config = AppConfig.defaultConfig();
+      return AppConfig.defaultConfig();
     }
   }
-  
+
   /// 保存配置文件
-  Future<void> saveConfig() async {
+  static Future<void> saveConfig(AppConfig config) async {
+    final configManager = ConfigManager();
     LogManager.logInfo('开始保存配置', 'ConfigManager');
-    
+
     try {
-      if (!_isInitialized) {
-        await _initialize();
+      if (!configManager._isInitialized) {
+        await configManager._initialize();
       }
-      
+
+      // 更新内存中的配置
+      configManager._config = config;
+
       // 转换配置为JSON字符串
-      final jsonString = json.encode(_config.toJson());
-      
+      final jsonString = json.encode(configManager._config.toJson());
+
       // 写入配置文件，使用 FileUtil
-      await FileUtil.writeFileContent(_configFile.path, jsonString);
-      
+      await FileUtil.writeFileContent(configManager._configFile.path, jsonString);
+
       LogManager.logInfo('配置保存成功', 'ConfigManager');
     } catch (e) {
       LogManager.logError('保存配置失败: $e', 'ConfigManager');
       throw Exception('保存配置失败');
     }
   }
-  
+
+  // 静态方法已实现，不需要实例方法
+
   /// 获取当前配置
   AppConfig getConfig() {
     if (!_isInitialized) {
       // 如果尚未初始化，返回默认配置
       LogManager.logWarning('配置管理器尚未初始化，返回默认配置', 'ConfigManager');
-      return AppConfig.defaultConfig();
+      return AppConfig();
     }
     return _config;
   }
-  
+
   /// 更新配置
   void updateConfig(AppConfig newConfig) {
     _config = newConfig;
     LogManager.logInfo('配置已更新', 'ConfigManager');
   }
-  
+
   /// 重置为默认配置
   Future<void> resetToDefaultConfig() async {
     LogManager.logInfo('重置为默认配置', 'ConfigManager');
     _config = AppConfig.defaultConfig();
-    await saveConfig();
+    await ConfigManager.saveConfig(_config);
   }
-  
+
   /// 导出配置到指定路径
   Future<bool> exportConfig(String exportPath) async {
     LogManager.logInfo('导出配置到: $exportPath', 'ConfigManager');
-    
+
     try {
       // 确保目录存在，使用 FileUtil
       final directory = path.dirname(exportPath);
       await FileUtil.createDirectory(directory);
-      
+
       // 复制配置文件，使用 FileUtil
       await FileUtil.copyFile(_configFile.path, exportPath);
-      
+
       LogManager.logInfo('配置导出成功', 'ConfigManager');
       return true;
     } catch (e) {
@@ -146,36 +155,36 @@ class ConfigManager {
       return false;
     }
   }
-  
+
   /// 从指定路径导入配置
   Future<bool> importConfig(String importPath) async {
     LogManager.logInfo('从: $importPath 导入配置', 'ConfigManager');
-    
+
     try {
       // 检查导入文件是否存在，使用 FileUtil
       if (!await FileUtil.fileExists(importPath)) {
         LogManager.logError('导入文件不存在: $importPath', 'ConfigManager');
         return false;
       }
-      
+
       // 读取并验证导入的配置，使用 FileUtil
       final jsonString = await FileUtil.readFileContent(importPath);
       final jsonMap = json.decode(jsonString) as Map<String, dynamic>;
-      
+
       // 尝试解析配置以验证格式
       final importedConfig = AppConfig.fromJson(jsonMap);
-      
+
       // 备份当前配置
       final backupPath = '${_configFile.path}.backup.${DateTime.now().millisecondsSinceEpoch}';
       await FileUtil.copyFile(_configFile.path, backupPath);
       LogManager.logInfo('已创建配置备份: $backupPath', 'ConfigManager');
-      
+
       // 复制导入的配置文件，使用 FileUtil
       await FileUtil.copyFile(importPath, _configFile.path);
-      
+
       // 更新内存中的配置
       _config = importedConfig;
-      
+
       LogManager.logInfo('配置导入成功', 'ConfigManager');
       return true;
     } catch (e) {
@@ -183,7 +192,7 @@ class ConfigManager {
       return false;
     }
   }
-  
+
   /// 获取配置文件路径
   String getConfigFilePath() {
     if (_isInitialized) {
@@ -192,7 +201,7 @@ class ConfigManager {
     LogManager.logWarning('配置管理器尚未初始化，无法获取配置文件路径', 'ConfigManager');
     return '';
   }
-  
+
   /// 检查配置文件是否存在
   Future<bool> isConfigFileExists() async {
     if (!_isInitialized) {
@@ -200,13 +209,13 @@ class ConfigManager {
     }
     return await _configFile.exists();
   }
-  
+
   /// 获取配置文件大小
   Future<int> getConfigFileSize() async {
     if (!_isInitialized) {
       await _initialize();
     }
-    
+
     try {
       // 使用 FileUtil 获取文件大小
       return await FileUtil.getFileSize(_configFile.path);
@@ -215,24 +224,24 @@ class ConfigManager {
       return 0;
     }
   }
-  
+
   /// 设置自动启动
   Future<bool> setStartupWithWindows(bool enable) async {
     LogManager.logInfo('设置随系统启动: $enable', 'ConfigManager');
-    
+
     try {
       if (Platform.isWindows) {
         // 注意：修改注册表可能会影响系统稳定性
         // 这里添加警告日志和安全检查
         LogManager.logWarning('修改系统启动项需要用户明确授权，可能影响系统性能和稳定性', 'ConfigManager');
-        
+
         // 实际应用中应添加用户确认步骤
         // 这里仅记录日志并更新配置，但不执行实际的注册表修改
         // 以下代码已注释，以避免未经用户确认的注册表修改
         // final startupKey = 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
         // final appName = 'SysMasterPro';
         // final appPath = Platform.resolvedExecutable;
-        // 
+        //
         // if (enable) {
         //   // 添加到启动项
         //   await run('reg', ['add', startupKey, '/v', appName, '/d', appPath, '/f']);
@@ -240,22 +249,12 @@ class ConfigManager {
         //   // 从启动项移除
         //   await run('reg', ['delete', startupKey, '/v', appName, '/f']);
         // }
-        
+
         // 更新配置
-        _config.general = GeneralConfig(
-          minimizeToTray: _config.general.minimizeToTray,
-          startWithWindows: enable,
-          checkUpdatesAutomatically: _config.general.checkUpdatesAutomatically,
-          theme: _config.general.theme,
-          colorScheme: _config.general.colorScheme,
-          fontSize: _config.general.fontSize,
-          advancedMode: _config.general.advancedMode,
-          startupExceptions: _config.general.startupExceptions,
-          serviceExceptions: _config.general.serviceExceptions,
-          logLevel: _config.general.logLevel,
-        );
-        
-        await saveConfig();
+        // 使用新的扁平化结构
+        _config.autoStart = enable;
+
+        await ConfigManager.saveConfig(_config);
         LogManager.logInfo('启动项设置已更新，但为了安全起见未执行实际的注册表修改', 'ConfigManager');
         return true;
       }
@@ -264,7 +263,7 @@ class ConfigManager {
     }
     return false;
   }
-  
+
   // 辅助方法：运行命令行命令
   // 注意：该方法限制只能运行经过安全验证的白名单命令
   Future<ProcessResult> run(String executable, List<String> arguments) async {
@@ -274,24 +273,24 @@ class ConfigManager {
         LogManager.logWarning('尝试运行未授权的命令: $executable ${arguments.join(' ')}，操作被拒绝', 'ConfigManager');
         return ProcessResult(-1, 1, '', 'Command not allowed for security reasons');
       }
-      
+
       LogManager.logInfo('运行命令: $executable ${arguments.join(' ')}', 'ConfigManager');
       final process = await Process.start(executable, arguments);
       final stdout = await process.stdout.transform(utf8.decoder).join();
       final stderr = await process.stderr.transform(utf8.decoder).join();
       final exitCode = await process.exitCode;
-      
+
       if (exitCode != 0) {
         LogManager.logWarning('命令执行返回非零退出码: $exitCode, 命令: $executable ${arguments.join(' ')}', 'ConfigManager');
       }
-      
+
       return ProcessResult(process.pid, exitCode, stdout, stderr);
     } catch (e) {
       LogManager.logError('运行命令失败: $executable ${arguments.join(' ')}, 错误: $e', 'ConfigManager');
       return ProcessResult(-1, 1, '', e.toString());
     }
   }
-  
+
   /// 检查命令是否安全（私有辅助方法）
   bool _isSafeCommand(String executable, List<String> arguments) {
     // 命令白名单，只允许运行经过验证的安全命令
@@ -303,15 +302,15 @@ class ConfigManager {
       'powershell': [],
       'cmd': ['/c', 'echo']
     };
-    
+
     // 提取命令的基本名称（去除路径）
     final commandName = executable.split(Platform.pathSeparator).last.toLowerCase();
-    
+
     // 检查命令是否在白名单中
     if (!safeCommands.containsKey(commandName)) {
       return false;
     }
-    
+
     // 对于特定命令，检查第一个参数是否在允许列表中
       if (safeCommands[commandName]!.isNotEmpty && arguments.isNotEmpty) {
         final firstArg = arguments[0].toLowerCase();
@@ -319,7 +318,7 @@ class ConfigManager {
           return false;
         }
       }
-    
+
     // 防止命令注入攻击
     for (final arg in arguments) {
       if (arg.contains('&&') || arg.contains('||') || arg.contains('|') || arg.contains('>') || arg.contains('<')) {
@@ -327,7 +326,7 @@ class ConfigManager {
         return false;
       }
     }
-    
+
     return true;
   }
 }

@@ -1,80 +1,160 @@
-﻿/// 应用程序配置类
+﻿import 'package:flutter/material.dart';
+
+/// 应用程序配置类 - 简化版本，直接包含设置页面需要的所有配置项
 class AppConfig {
-  /// 通用配置
-  GeneralConfig general;
-  
-  /// 窗口配置
-  WindowConfig window;
-  
-  /// 性能监控配置
-  PerformanceConfig performance;
-  
-  /// 代理配置
-  ProxyConfig proxy;
-  
-  /// 内存优化配置
-  MemoryConfig memory;
-  
-  /// 系统优化器配置
-  SystemOptimizerConfig systemOptimizer;
-  
-  /// 代理管理器配置
-  ProxyManagerConfig proxyManager;
-  
-  /// 构造函数
-  AppConfig({
-    this.general = const GeneralConfig(),
-    this.window = const WindowConfig(),
-    this.performance = const PerformanceConfig(),
-    this.proxy = const ProxyConfig(),
-    this.memory = const MemoryConfig(),
-    this.systemOptimizer = const SystemOptimizerConfig(),
-    this.proxyManager = const ProxyManagerConfig(),
-  });
-  
-  /// 从JSON创建配置
-  factory AppConfig.fromJson(Map<String, dynamic> json) {
+  /// 主题模式 (system, light, dark)
+  ThemeMode themeMode;
+
+  /// 是否深色主题
+  bool darkTheme;
+
+  /// 是否随系统启动
+  bool autoStart;
+
+  /// 是否显示通知
+  bool showNotifications;
+
+  /// 是否最小化到托盘
+  bool minimizeToTray;
+
+  /// 是否显示系统托盘
+  bool showSystemTray;
+
+  /// 数据刷新频率（秒）
+  int refreshRate;
+
+  /// 语言设置
+  String language;
+
+  /// 是否自动检查更新
+  bool checkUpdates;
+
+  /// 系统优化相关设置
+  bool memoryOptimizationEnabled;
+  bool startupOptimizationEnabled;
+  bool servicesOptimizationEnabled;
+  bool diskCleanupEnabled;
+  bool networkOptimizationEnabled;
+
+  /// 静态方法，返回默认配置
+  static AppConfig defaultConfig() {
     return AppConfig(
-      general: json.containsKey('general') 
-          ? GeneralConfig.fromJson(json['general'])
-          : const GeneralConfig(),
-      window: json.containsKey('window')
-          ? WindowConfig.fromJson(json['window'])
-          : const WindowConfig(),
-      performance: json.containsKey('performance')
-          ? PerformanceConfig.fromJson(json['performance'])
-          : const PerformanceConfig(),
-      proxy: json.containsKey('proxy')
-          ? ProxyConfig.fromJson(json['proxy'])
-          : const ProxyConfig(),
-      memory: json.containsKey('memory')
-          ? MemoryConfig.fromJson(json['memory'])
-          : const MemoryConfig(),
-      systemOptimizer: json.containsKey('systemOptimizer')
-          ? SystemOptimizerConfig.fromJson(json['systemOptimizer'])
-          : const SystemOptimizerConfig(),
-      proxyManager: json.containsKey('proxyManager')
-          ? ProxyManagerConfig.fromJson(json['proxyManager'])
-          : const ProxyManagerConfig(),
+      themeMode: ThemeMode.system,
+      darkTheme: false,
+      autoStart: false,
+      showNotifications: true,
+      minimizeToTray: true,
+      showSystemTray: true,
+      refreshRate: 3,
+      language: 'zh_CN',
+      checkUpdates: true,
+      memoryOptimizationEnabled: true,
+      startupOptimizationEnabled: false,
+      servicesOptimizationEnabled: false,
+      diskCleanupEnabled: false,
+      networkOptimizationEnabled: false,
     );
   }
-  
+
+  /// 构造函数
+  AppConfig({
+    this.themeMode = ThemeMode.system,
+    this.darkTheme = false,
+    this.autoStart = false,
+    this.showNotifications = true,
+    this.minimizeToTray = true,
+    this.showSystemTray = true,
+    this.refreshRate = 3,
+    this.language = 'zh_CN',
+    this.checkUpdates = true,
+    this.memoryOptimizationEnabled = true,
+    this.startupOptimizationEnabled = true,
+    this.servicesOptimizationEnabled = true,
+    this.diskCleanupEnabled = true,
+    this.networkOptimizationEnabled = true,
+  });
+
+  /// 从JSON创建配置
+  factory AppConfig.fromJson(Map<String, dynamic> json) {
+    // 将字符串转换为ThemeMode
+    ThemeMode getThemeMode(String mode) {
+      switch (mode) {
+        case 'light':
+          return ThemeMode.light;
+        case 'dark':
+          return ThemeMode.dark;
+        case 'system':
+        default:
+          return ThemeMode.system;
+      }
+    }
+
+    return AppConfig(
+      themeMode: getThemeMode(
+          json.containsKey('themeMode') ? json['themeMode'] : 'system'),
+      darkTheme: json.containsKey('darkTheme') ? json['darkTheme'] : false,
+      autoStart: json.containsKey('autoStart') ? json['autoStart'] : false,
+      showNotifications: json.containsKey('showNotifications')
+          ? json['showNotifications']
+          : true,
+      minimizeToTray:
+          json.containsKey('minimizeToTray') ? json['minimizeToTray'] : true,
+      showSystemTray:
+          json.containsKey('showSystemTray') ? json['showSystemTray'] : true,
+      refreshRate: json.containsKey('refreshRate') ? json['refreshRate'] : 3,
+      language: json.containsKey('language') ? json['language'] : 'zh_CN',
+      checkUpdates:
+          json.containsKey('checkUpdates') ? json['checkUpdates'] : true,
+      memoryOptimizationEnabled: json.containsKey('memoryOptimizationEnabled')
+          ? json['memoryOptimizationEnabled']
+          : true,
+      startupOptimizationEnabled: json.containsKey('startupOptimizationEnabled')
+          ? json['startupOptimizationEnabled']
+          : true,
+      servicesOptimizationEnabled:
+          json.containsKey('servicesOptimizationEnabled')
+              ? json['servicesOptimizationEnabled']
+              : true,
+      diskCleanupEnabled: json.containsKey('diskCleanupEnabled')
+          ? json['diskCleanupEnabled']
+          : true,
+      networkOptimizationEnabled: json.containsKey('networkOptimizationEnabled')
+          ? json['networkOptimizationEnabled']
+          : true,
+    );
+  }
+
   /// 转换为JSON
   Map<String, dynamic> toJson() {
+    // 将ThemeMode转换为字符串
+    String themeModeToString(ThemeMode mode) {
+      switch (mode) {
+        case ThemeMode.light:
+          return 'light';
+        case ThemeMode.dark:
+          return 'dark';
+        case ThemeMode.system:
+          return 'system';
+      }
+      // 理论上不会执行到这里，因为已经涵盖了所有可能的ThemeMode值
+    }
+
     return {
-      'general': general.toJson(),
-      'window': window.toJson(),
-      'performance': performance.toJson(),
-      'proxy': proxy.toJson(),
-      'memory': memory.toJson(),
-      'systemOptimizer': systemOptimizer.toJson(),
-      'proxyManager': proxyManager.toJson(),
+      'themeMode': themeModeToString(themeMode),
+      'darkTheme': darkTheme,
+      'autoStart': autoStart,
+      'showNotifications': showNotifications,
+      'minimizeToTray': minimizeToTray,
+      'showSystemTray': showSystemTray,
+      'refreshRate': refreshRate,
+      'language': language,
+      'checkUpdates': checkUpdates,
+      'memoryOptimizationEnabled': memoryOptimizationEnabled,
+      'startupOptimizationEnabled': startupOptimizationEnabled,
+      'servicesOptimizationEnabled': servicesOptimizationEnabled,
+      'diskCleanupEnabled': diskCleanupEnabled,
+      'networkOptimizationEnabled': networkOptimizationEnabled,
     };
-  }
-  
-  /// 创建默认配置
-  factory AppConfig.defaultConfig() {
-    return AppConfig();
   }
 }
 
@@ -82,19 +162,19 @@ class AppConfig {
 class WindowConfig {
   /// 窗口X坐标
   final int x;
-  
+
   /// 窗口Y坐标
   final int y;
-  
+
   /// 窗口宽度
   final int width;
-  
+
   /// 窗口高度
   final int height;
-  
+
   /// 是否最大化
   final bool maximized;
-  
+
   /// 构造函数
   const WindowConfig({
     this.x = 10,
@@ -103,7 +183,7 @@ class WindowConfig {
     this.height = 720,
     this.maximized = false,
   });
-  
+
   /// 从JSON创建配置
   factory WindowConfig.fromJson(Map<String, dynamic> json) {
     return WindowConfig(
@@ -114,7 +194,7 @@ class WindowConfig {
       maximized: json.containsKey('maximized') ? json['maximized'] : false,
     );
   }
-  
+
   /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
@@ -131,34 +211,34 @@ class WindowConfig {
 class GeneralConfig {
   /// 是否最小化到托盘
   final bool minimizeToTray;
-  
+
   /// 是否随系统启动
   final bool startWithWindows;
-  
+
   /// 是否自动检查更新
   final bool checkUpdatesAutomatically;
-  
+
   /// 主题设置
   final String theme;
-  
+
   /// 颜色方案
   final String colorScheme;
-  
+
   /// 字体大小
   final double fontSize;
-  
+
   /// 是否开启高级模式
   final bool advancedMode;
-  
+
   /// 启动项优化例外列表
   final List<String> startupExceptions;
-  
+
   /// 服务优化例外列表
   final List<String> serviceExceptions;
-  
+
   /// 日志级别
   final String logLevel;
-  
+
   /// 构造函数
   const GeneralConfig({
     this.minimizeToTray = true,
@@ -172,18 +252,25 @@ class GeneralConfig {
     this.serviceExceptions = const [],
     this.logLevel = 'Info',
   });
-  
+
   /// 从JSON创建配置
   factory GeneralConfig.fromJson(Map<String, dynamic> json) {
     return GeneralConfig(
-      minimizeToTray: json.containsKey('minimizeToTray') ? json['minimizeToTray'] : true,
-      startWithWindows: json.containsKey('startWithWindows') ? json['startWithWindows'] : false,
-      checkUpdatesAutomatically: json.containsKey('checkUpdatesAutomatically') ? json['checkUpdatesAutomatically'] : true,
+      minimizeToTray:
+          json.containsKey('minimizeToTray') ? json['minimizeToTray'] : true,
+      startWithWindows: json.containsKey('startWithWindows')
+          ? json['startWithWindows']
+          : false,
+      checkUpdatesAutomatically: json.containsKey('checkUpdatesAutomatically')
+          ? json['checkUpdatesAutomatically']
+          : true,
       theme: json.containsKey('theme') ? json['theme'] : 'Light',
-      colorScheme: json.containsKey('colorScheme') ? json['colorScheme'] : 'Default',
+      colorScheme:
+          json.containsKey('colorScheme') ? json['colorScheme'] : 'Default',
       fontSize: json.containsKey('fontSize') ? json['fontSize'] : 9.75,
-      advancedMode: json.containsKey('advancedMode') ? json['advancedMode'] : false,
-      startupExceptions: json.containsKey('startupExceptions') 
+      advancedMode:
+          json.containsKey('advancedMode') ? json['advancedMode'] : false,
+      startupExceptions: json.containsKey('startupExceptions')
           ? List<String>.from(json['startupExceptions'])
           : const [],
       serviceExceptions: json.containsKey('serviceExceptions')
@@ -192,7 +279,7 @@ class GeneralConfig {
       logLevel: json.containsKey('logLevel') ? json['logLevel'] : 'Info',
     );
   }
-  
+
   /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
@@ -208,7 +295,7 @@ class GeneralConfig {
       'logLevel': logLevel,
     };
   }
-  
+
   /// 创建一个新的配置对象，保留原对象的属性，替换指定的属性
   GeneralConfig copyWith({
     bool? minimizeToTray,
@@ -225,7 +312,8 @@ class GeneralConfig {
     return GeneralConfig(
       minimizeToTray: minimizeToTray ?? this.minimizeToTray,
       startWithWindows: startWithWindows ?? this.startWithWindows,
-      checkUpdatesAutomatically: checkUpdatesAutomatically ?? this.checkUpdatesAutomatically,
+      checkUpdatesAutomatically:
+          checkUpdatesAutomatically ?? this.checkUpdatesAutomatically,
       theme: theme ?? this.theme,
       colorScheme: colorScheme ?? this.colorScheme,
       fontSize: fontSize ?? this.fontSize,
@@ -241,31 +329,31 @@ class GeneralConfig {
 class PerformanceConfig {
   /// 是否启用性能监控
   final bool enabled;
-  
+
   /// 采样间隔（秒）
   final int samplingInterval;
-  
+
   /// 是否监控CPU
   final bool monitorCpu;
-  
+
   /// 是否监控内存
   final bool monitorMemory;
-  
+
   /// 是否监控磁盘
   final bool monitorDisk;
-  
+
   /// 是否监控网络
   final bool monitorNetwork;
-  
+
   /// CPU使用率警告阈值（%）
   final int cpuWarningThreshold;
-  
+
   /// 内存使用率警告阈值（%）
   final int memoryWarningThreshold;
-  
+
   /// 磁盘使用率警告阈值（%）
   final int diskWarningThreshold;
-  
+
   /// 构造函数
   const PerformanceConfig({
     this.enabled = true,
@@ -278,22 +366,31 @@ class PerformanceConfig {
     this.memoryWarningThreshold = 75,
     this.diskWarningThreshold = 85,
   });
-  
+
   /// 从JSON创建配置
   factory PerformanceConfig.fromJson(Map<String, dynamic> json) {
     return PerformanceConfig(
       enabled: json.containsKey('enabled') ? json['enabled'] : true,
-      samplingInterval: json.containsKey('samplingInterval') ? json['samplingInterval'] : 1,
+      samplingInterval:
+          json.containsKey('samplingInterval') ? json['samplingInterval'] : 1,
       monitorCpu: json.containsKey('monitorCpu') ? json['monitorCpu'] : true,
-      monitorMemory: json.containsKey('monitorMemory') ? json['monitorMemory'] : true,
+      monitorMemory:
+          json.containsKey('monitorMemory') ? json['monitorMemory'] : true,
       monitorDisk: json.containsKey('monitorDisk') ? json['monitorDisk'] : true,
-      monitorNetwork: json.containsKey('monitorNetwork') ? json['monitorNetwork'] : true,
-      cpuWarningThreshold: json.containsKey('cpuWarningThreshold') ? json['cpuWarningThreshold'] : 80,
-      memoryWarningThreshold: json.containsKey('memoryWarningThreshold') ? json['memoryWarningThreshold'] : 75,
-      diskWarningThreshold: json.containsKey('diskWarningThreshold') ? json['diskWarningThreshold'] : 85,
+      monitorNetwork:
+          json.containsKey('monitorNetwork') ? json['monitorNetwork'] : true,
+      cpuWarningThreshold: json.containsKey('cpuWarningThreshold')
+          ? json['cpuWarningThreshold']
+          : 80,
+      memoryWarningThreshold: json.containsKey('memoryWarningThreshold')
+          ? json['memoryWarningThreshold']
+          : 75,
+      diskWarningThreshold: json.containsKey('diskWarningThreshold')
+          ? json['diskWarningThreshold']
+          : 85,
     );
   }
-  
+
   /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
@@ -308,7 +405,7 @@ class PerformanceConfig {
       'diskWarningThreshold': diskWarningThreshold,
     };
   }
-  
+
   /// 创建一个新的配置对象，保留原对象的属性，替换指定的属性
   PerformanceConfig copyWith({
     bool? enabled,
@@ -329,7 +426,8 @@ class PerformanceConfig {
       monitorDisk: monitorDisk ?? this.monitorDisk,
       monitorNetwork: monitorNetwork ?? this.monitorNetwork,
       cpuWarningThreshold: cpuWarningThreshold ?? this.cpuWarningThreshold,
-      memoryWarningThreshold: memoryWarningThreshold ?? this.memoryWarningThreshold,
+      memoryWarningThreshold:
+          memoryWarningThreshold ?? this.memoryWarningThreshold,
       diskWarningThreshold: diskWarningThreshold ?? this.diskWarningThreshold,
     );
   }
@@ -339,28 +437,28 @@ class PerformanceConfig {
 class ProxyConfig {
   /// 是否启用代理
   final bool enabled;
-  
+
   /// 代理类型
   final String type;
-  
+
   /// 代理服务器地址
   final String host;
-  
+
   /// 代理服务器端口
   final int port;
-  
+
   /// 是否需要身份验证
   final bool requiresAuth;
-  
+
   /// 用户名
   final String username;
-  
+
   /// 密码
   final String password;
-  
+
   /// 不使用代理的地址列表
   final List<String> noProxyList;
-  
+
   /// 构造函数
   const ProxyConfig({
     this.enabled = false,
@@ -372,7 +470,7 @@ class ProxyConfig {
     this.password = '',
     this.noProxyList = const [],
   });
-  
+
   /// 从JSON创建配置
   factory ProxyConfig.fromJson(Map<String, dynamic> json) {
     return ProxyConfig(
@@ -380,7 +478,8 @@ class ProxyConfig {
       type: json.containsKey('type') ? json['type'] : 'http',
       host: json.containsKey('host') ? json['host'] : '127.0.0.1',
       port: json.containsKey('port') ? json['port'] : 8080,
-      requiresAuth: json.containsKey('requiresAuth') ? json['requiresAuth'] : false,
+      requiresAuth:
+          json.containsKey('requiresAuth') ? json['requiresAuth'] : false,
       username: json.containsKey('username') ? json['username'] : '',
       password: json.containsKey('password') ? json['password'] : '',
       noProxyList: json.containsKey('noProxyList')
@@ -388,7 +487,7 @@ class ProxyConfig {
           : const [],
     );
   }
-  
+
   /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
@@ -408,41 +507,51 @@ class ProxyConfig {
 class MemoryConfig {
   /// 是否启用自动内存清理
   final bool autoCleanupEnabled;
-  
+
   /// 清理间隔（分钟）
   final int cleanupInterval;
-  
+
   /// 清理级别
   final String cleanupLevel;
-  
+
   /// 清理类型列表
   final List<String> cleanupTypes;
-  
+
   /// 内存使用率阈值（%）
   final int memoryUsageThreshold;
-  
+
   /// 构造函数
   const MemoryConfig({
     this.autoCleanupEnabled = true,
     this.cleanupInterval = 30,
     this.cleanupLevel = 'normal',
-    this.cleanupTypes = const ['fileSystemCache', 'systemServicesCache', 'tempFiles'],
+    this.cleanupTypes = const [
+      'fileSystemCache',
+      'systemServicesCache',
+      'tempFiles'
+    ],
     this.memoryUsageThreshold = 80,
   });
-  
+
   /// 从JSON创建配置
   factory MemoryConfig.fromJson(Map<String, dynamic> json) {
     return MemoryConfig(
-      autoCleanupEnabled: json.containsKey('autoCleanupEnabled') ? json['autoCleanupEnabled'] : true,
-      cleanupInterval: json.containsKey('cleanupInterval') ? json['cleanupInterval'] : 30,
-      cleanupLevel: json.containsKey('cleanupLevel') ? json['cleanupLevel'] : 'normal',
+      autoCleanupEnabled: json.containsKey('autoCleanupEnabled')
+          ? json['autoCleanupEnabled']
+          : true,
+      cleanupInterval:
+          json.containsKey('cleanupInterval') ? json['cleanupInterval'] : 30,
+      cleanupLevel:
+          json.containsKey('cleanupLevel') ? json['cleanupLevel'] : 'normal',
       cleanupTypes: json.containsKey('cleanupTypes')
           ? List<String>.from(json['cleanupTypes'])
           : const ['fileSystemCache', 'systemServicesCache', 'tempFiles'],
-      memoryUsageThreshold: json.containsKey('memoryUsageThreshold') ? json['memoryUsageThreshold'] : 80,
+      memoryUsageThreshold: json.containsKey('memoryUsageThreshold')
+          ? json['memoryUsageThreshold']
+          : 80,
     );
   }
-  
+
   /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
@@ -459,49 +568,49 @@ class MemoryConfig {
 class SystemOptimizerConfig {
   /// 是否启用系统优化
   final bool enabled;
-  
+
   /// 是否清理内存
   final bool cleanMemory;
-  
+
   /// 内存优化级别
   final String memoryOptimizationLevel;
-  
+
   /// 是否清理文件系统缓存
   final bool cleanFileSystemCache;
-  
+
   /// 是否清理系统服务缓存
   final bool cleanSystemServicesCache;
-  
+
   /// 是否清理进程工作集
   final bool cleanProcessWorkingSet;
-  
+
   /// 是否优化分页文件
   final bool optimizePageFile;
-  
+
   /// 是否清理临时文件
   final bool cleanTempFiles;
-  
+
   /// 是否优化启动项
   final bool optimizeStartup;
-  
+
   /// 是否优化系统服务
   final bool optimizeServices;
-  
+
   /// 是否清理磁盘空间
   final bool cleanDiskSpace;
-  
+
   /// 是否清理Windows更新缓存
   final bool cleanWindowsUpdateCache;
-  
+
   /// 是否清空回收站
   final bool emptyRecycleBin;
-  
+
   /// 是否清理浏览器缓存
   final bool cleanBrowserCache;
-  
+
   /// 是否优化网络设置
   final bool optimizeNetwork;
-  
+
   /// 构造函数
   const SystemOptimizerConfig({
     this.enabled = true,
@@ -520,28 +629,49 @@ class SystemOptimizerConfig {
     this.cleanBrowserCache = true,
     this.optimizeNetwork = true,
   });
-  
+
   /// 从JSON创建配置
   factory SystemOptimizerConfig.fromJson(Map<String, dynamic> json) {
     return SystemOptimizerConfig(
       enabled: json.containsKey('enabled') ? json['enabled'] : true,
       cleanMemory: json.containsKey('cleanMemory') ? json['cleanMemory'] : true,
-      memoryOptimizationLevel: json.containsKey('memoryOptimizationLevel') ? json['memoryOptimizationLevel'] : 'normal',
-      cleanFileSystemCache: json.containsKey('cleanFileSystemCache') ? json['cleanFileSystemCache'] : true,
-      cleanSystemServicesCache: json.containsKey('cleanSystemServicesCache') ? json['cleanSystemServicesCache'] : true,
-      cleanProcessWorkingSet: json.containsKey('cleanProcessWorkingSet') ? json['cleanProcessWorkingSet'] : false,
-      optimizePageFile: json.containsKey('optimizePageFile') ? json['optimizePageFile'] : false,
-      cleanTempFiles: json.containsKey('cleanTempFiles') ? json['cleanTempFiles'] : true,
-      optimizeStartup: json.containsKey('optimizeStartup') ? json['optimizeStartup'] : true,
-      optimizeServices: json.containsKey('optimizeServices') ? json['optimizeServices'] : true,
-      cleanDiskSpace: json.containsKey('cleanDiskSpace') ? json['cleanDiskSpace'] : true,
-      cleanWindowsUpdateCache: json.containsKey('cleanWindowsUpdateCache') ? json['cleanWindowsUpdateCache'] : true,
-      emptyRecycleBin: json.containsKey('emptyRecycleBin') ? json['emptyRecycleBin'] : true,
-      cleanBrowserCache: json.containsKey('cleanBrowserCache') ? json['cleanBrowserCache'] : true,
-      optimizeNetwork: json.containsKey('optimizeNetwork') ? json['optimizeNetwork'] : true,
+      memoryOptimizationLevel: json.containsKey('memoryOptimizationLevel')
+          ? json['memoryOptimizationLevel']
+          : 'normal',
+      cleanFileSystemCache: json.containsKey('cleanFileSystemCache')
+          ? json['cleanFileSystemCache']
+          : true,
+      cleanSystemServicesCache: json.containsKey('cleanSystemServicesCache')
+          ? json['cleanSystemServicesCache']
+          : true,
+      cleanProcessWorkingSet: json.containsKey('cleanProcessWorkingSet')
+          ? json['cleanProcessWorkingSet']
+          : false,
+      optimizePageFile: json.containsKey('optimizePageFile')
+          ? json['optimizePageFile']
+          : false,
+      cleanTempFiles:
+          json.containsKey('cleanTempFiles') ? json['cleanTempFiles'] : true,
+      optimizeStartup:
+          json.containsKey('optimizeStartup') ? json['optimizeStartup'] : true,
+      optimizeServices: json.containsKey('optimizeServices')
+          ? json['optimizeServices']
+          : true,
+      cleanDiskSpace:
+          json.containsKey('cleanDiskSpace') ? json['cleanDiskSpace'] : true,
+      cleanWindowsUpdateCache: json.containsKey('cleanWindowsUpdateCache')
+          ? json['cleanWindowsUpdateCache']
+          : true,
+      emptyRecycleBin:
+          json.containsKey('emptyRecycleBin') ? json['emptyRecycleBin'] : true,
+      cleanBrowserCache: json.containsKey('cleanBrowserCache')
+          ? json['cleanBrowserCache']
+          : true,
+      optimizeNetwork:
+          json.containsKey('optimizeNetwork') ? json['optimizeNetwork'] : true,
     );
   }
-  
+
   /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
@@ -568,16 +698,16 @@ class SystemOptimizerConfig {
 class ProxyManagerConfig {
   /// 是否启用代理管理
   final bool enabled;
-  
+
   /// 是否自动切换代理
   final bool autoSwitchProxy;
-  
+
   /// 代理配置列表
   final List<ProxyConfig> proxyConfigurations;
-  
+
   /// 代理切换规则
   final Map<String, String> proxyRules;
-  
+
   /// 构造函数
   const ProxyManagerConfig({
     this.enabled = false,
@@ -585,29 +715,30 @@ class ProxyManagerConfig {
     this.proxyConfigurations = const [],
     this.proxyRules = const {},
   });
-  
+
   /// 从JSON创建配置
   factory ProxyManagerConfig.fromJson(Map<String, dynamic> json) {
     return ProxyManagerConfig(
       enabled: json.containsKey('enabled') ? json['enabled'] : false,
-      autoSwitchProxy: json.containsKey('autoSwitchProxy') ? json['autoSwitchProxy'] : false,
+      autoSwitchProxy:
+          json.containsKey('autoSwitchProxy') ? json['autoSwitchProxy'] : false,
       proxyConfigurations: json.containsKey('proxyConfigurations')
-          ? List<ProxyConfig>.from(
-              json['proxyConfigurations'].map((item) => ProxyConfig.fromJson(item))
-            )
+          ? List<ProxyConfig>.from(json['proxyConfigurations']
+              .map((item) => ProxyConfig.fromJson(item)))
           : const [],
       proxyRules: json.containsKey('proxyRules')
           ? Map<String, String>.from(json['proxyRules'])
           : const {},
     );
   }
-  
+
   /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
       'enabled': enabled,
       'autoSwitchProxy': autoSwitchProxy,
-      'proxyConfigurations': proxyConfigurations.map((proxy) => proxy.toJson()).toList(),
+      'proxyConfigurations':
+          proxyConfigurations.map((proxy) => proxy.toJson()).toList(),
       'proxyRules': proxyRules,
     };
   }

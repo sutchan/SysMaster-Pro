@@ -1,6 +1,6 @@
 ﻿# SysMaster Pro
 
-SysMaster Pro 是一款功能全面的系统工具，使用Dart/Flutter开发，旨在帮助用户监控、管理和优化系统性能，提供跨平台支持和现代化UI体验。
+SysMaster Pro 是一款功能全面的Windows系统工具，使用Dart/Flutter开发，旨在帮助用户监控、管理和优化Windows系统性能，提供现代化UI体验。
 
 ## 主要功能
 
@@ -34,36 +34,32 @@ SysMaster-Pro/
 ├── analysis_options.yaml
 ├── build/                 (构建输出目录)
 ├── dist/                  (发布分发目录)
+├── docs/                  (项目文档)
 ├── lib/                   (Dart/Flutter 项目代码)
-│   ├── app_core.dart
 │   ├── main.dart
 │   ├── models/
 │   │   └── app_config.dart
 │   ├── modules/
 │   │   ├── log_manager.dart
 │   │   ├── memory_cleaner.dart
-│   │   ├── performance_chart.dart
 │   │   ├── performance_monitor.dart
 │   │   ├── process_manager.dart
-│   │   ├── system_info_monitor.dart
 │   │   └── system_optimizer.dart
 │   ├── screens/
+│   │   ├── disk_manager_screen.dart
+│   │   ├── home_screen.dart
 │   │   ├── log_viewer_screen.dart
-│   │   └── settings_screen.dart
+│   │   ├── memory_optimizer_screen.dart
+│   │   ├── network_monitor_screen.dart
+│   │   ├── process_manager_screen.dart
+│   │   ├── settings_screen.dart
+│   │   └── system_optimizer_screen.dart
 │   ├── services/
-│   │   └── window_manager.dart
 │   └── utils/
-│       ├── base_config_manager.dart
 │       ├── config_manager.dart
-│       ├── error_handler.dart
 │       ├── file_util.dart
-│       ├── security_util.dart
-│       ├── system_info_util.dart
-│       ├── system_monitor_util.dart
-│       ├── system_status_reporter.dart
-│       └── version_manager.dart
+│       └── system_monitor_util.dart
 ├── pubspec.yaml
-├── test/                  (测试代码)
 └── 构建脚本/               (各种构建和调试脚本)
     ├── build_minimal_version.bat
     ├── check_app.ps1
@@ -71,6 +67,7 @@ SysMaster-Pro/
     ├── debug_app.ps1
     ├── detailed_debug.ps1
     ├── fixed_debug.ps1
+    ├── find_unused_files.ps1
     ├── run_as_admin.bat
     ├── simple_build_minimal.bat
     ├── simple_debug.bat
@@ -87,15 +84,15 @@ SysMaster-Pro/
 
 ### 运行开发版本
 1.  运行 `flutter run -d windows` 启动 Windows 版本
-2.  运行 `flutter run -d chrome` 启动 Web 版本
-3.  在对应平台运行 `flutter run` 启动其他平台版本
 
 ### 构建发布版本
-1.  构建 Windows 版本：`flutter build windows`
-2.  构建 Web 版本：`flutter build web`
-3.  在对应平台构建其他版本：`flutter build <platform>`
+1.  构建 Windows 版本：`flutter build windows --release`
 
-> 注意：Linux 和 macOS 版本需要在相应的操作系统上构建
+## 系统要求
+
+- Windows 10/11
+- Flutter 3.0 或更高版本（用于开发）
+- 管理员权限（某些操作需要）
 
 ## 作者
 

@@ -7,14 +7,37 @@ import 'screens/memory_optimizer_screen.dart';
 import 'screens/disk_manager_screen.dart';
 import 'screens/system_optimizer_screen.dart';
 import 'screens/network_monitor_screen.dart';
+import 'screens/settings_screen.dart';
+import 'modules/log_manager.dart';
+import 'utils/config_manager.dart';
+import 'models/app_config.dart';
 
-void main() {
-  runApp(const SysMasterApp());
+void main() async {
+  // 确保Flutter初始化完成
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 初始化日志管理器
+  LogManager.init();
+
+  try {
+    // 加载应用配置
+    final config = await ConfigManager.loadConfig();
+    LogManager.logInfo('应用配置加载成功', 'main');
+
+    // 启动应用程序并应用主题配置
+    runApp(SysMasterApp(config: config));
+  } catch (e) {
+    // 如果加载配置失败，使用默认配置
+    LogManager.logError('加载配置失败，使用默认配置: $e', 'main');
+    runApp(SysMasterApp(config: AppConfig.defaultConfig()));
+  }
 }
 
 // 简单版本的应用程序类
 class SysMasterApp extends StatelessWidget {
-  const SysMasterApp({super.key});
+  final AppConfig config;
+
+  const SysMasterApp({super.key, required this.config});
 
   @override
   Widget build(BuildContext context) {
@@ -22,15 +45,15 @@ class SysMasterApp extends StatelessWidget {
       title: 'SysMaster Pro',
       theme: ThemeData(
         primarySwatch: Colors.blue,
-        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue)
-          .copyWith(
-            primary: const Color(0xFF1976D2),
-            secondary: const Color(0xFF4CAF50),
-            error: const Color(0xFFF44336),
-            background: const Color(0xFFFFFFFF),
-            surface: const Color(0xFFF5F5F5),
-            onBackground: const Color(0xFF212121),
-          ),
+        colorScheme:
+            ColorScheme.fromSwatch(primarySwatch: Colors.blue).copyWith(
+          primary: const Color(0xFF1976D2),
+          secondary: const Color(0xFF4CAF50),
+          error: const Color(0xFFF44336),
+          background: const Color(0xFFFFFFFF),
+          surface: const Color(0xFFF5F5F5),
+          onBackground: const Color(0xFF212121),
+        ),
         textTheme: const TextTheme(
           displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
           displayMedium: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
@@ -46,17 +69,18 @@ class SysMasterApp extends StatelessWidget {
       darkTheme: ThemeData(
         primarySwatch: Colors.blue,
         brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue, brightness: Brightness.dark)
-          .copyWith(
-            primary: const Color(0xFF90CAF9),
-            secondary: const Color(0xFF81C784),
-            error: const Color(0xFFEF5350),
-            background: const Color(0xFF121212),
-            surface: const Color(0xFF1E1E1E),
-            onBackground: const Color(0xFFFFFFFF),
-          ),
+        colorScheme: ColorScheme.fromSwatch(
+                primarySwatch: Colors.blue, brightness: Brightness.dark)
+            .copyWith(
+          primary: const Color(0xFF90CAF9),
+          secondary: const Color(0xFF81C784),
+          error: const Color(0xFFEF5350),
+          background: const Color(0xFF121212),
+          surface: const Color(0xFF1E1E1E),
+          onBackground: const Color(0xFFFFFFFF),
+        ),
       ),
-      themeMode: ThemeMode.system,
+      themeMode: config.themeMode,
       home: const MainNavigator(),
       debugShowCheckedModeBanner: false,
     );
@@ -99,8 +123,7 @@ class _MainNavigatorState extends State<MainNavigator> {
     const SystemOptimizerScreen(),
     const NetworkMonitorScreen(),
     const LogViewerScreen(),
-    // 暂时使用占位符代替SettingsScreen，因为它需要config参数
-    const PlaceholderScreen(title: '设置'),
+    const SettingsScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -120,7 +143,8 @@ class _MainNavigatorState extends State<MainNavigator> {
             onDestinationSelected: _onItemTapped,
             labelType: NavigationRailLabelType.selected,
             backgroundColor: Theme.of(context).colorScheme.surface,
-            indicatorColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+            indicatorColor:
+                Theme.of(context).colorScheme.primary.withOpacity(0.1),
             destinations: const [
               NavigationRailDestination(
                 icon: Icon(Icons.home),

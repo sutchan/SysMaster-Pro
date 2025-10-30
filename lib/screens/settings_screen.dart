@@ -1,9 +1,9 @@
 ﻿import 'package:flutter/material.dart';
+import '../modules/log_manager.dart';
 import '../utils/config_manager.dart';
 import '../models/app_config.dart';
-import '../modules/log_manager.dart';
 
-/// 设置屏幕，用于管理应用程序的各种配置选项
+/// 设置页面，允许用户配置应用程序的各项参数
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -12,697 +12,618 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class SettingsScreenState extends State<SettingsScreen> {
-  // 配置管理器实例
-  late ConfigManager _configManager;
-  late AppConfig _config;
+  // 应用配置
+  AppConfig _config = AppConfig();
+  bool _isLoading = true;
+  bool _hasChanges = false;
 
-  // UI状态变量
-  bool _notificationsEnabled = true;
-  bool _autoRefreshEnabled = true;
-  int _refreshInterval = 3;
-  bool _darkModeEnabled = true;
-  bool _minimizeToTray = true;
-  bool _startWithWindows = false;
-  bool _checkUpdatesAutomatically = true;
-  bool _advancedMode = false;
-  String _theme = 'Dark';
-  String _logLevel = 'Info';
-  double _fontSize = 9.75;
-
+  // 初始化配置
   @override
   void initState() {
     super.initState();
-    _initializeConfig();
+    _loadSettings();
   }
 
-  /// 初始化配置管理器并加载设置
-  Future<void> _initializeConfig() async {
+  /// 从存储中加载设置
+  Future<void> _loadSettings() async {
     try {
-      _configManager = ConfigManager();
-      await _configManager.loadConfig();
-      _config = _configManager.config;
+      // 初始化LogManager
+      LogManager.init();
 
-      // 从配置中加载设置到UI状态
+      final config = await ConfigManager.loadConfig();
       setState(() {
-        _notificationsEnabled = true; // 可以从通知配置中加载，当前配置模型中没有明确的通知开关
-        _autoRefreshEnabled = _config.performance.enabled;
-        _refreshInterval = _config.performance.samplingInterval;
-        _darkModeEnabled = _config.general.theme == 'Dark';
-        _minimizeToTray = _config.general.minimizeToTray;
-        _startWithWindows = _config.general.startWithWindows;
-        _checkUpdatesAutomatically = _config.general.checkUpdatesAutomatically;
-        _advancedMode = _config.general.advancedMode;
-        _theme = _config.general.theme;
-        _logLevel = _config.general.logLevel;
-        _fontSize = _config.general.fontSize;
+        _config = config;
+        _isLoading = false;
       });
+      LogManager.logInfo('设置加载成功', 'SettingsScreen');
     } catch (e) {
       LogManager.logError('初始化设置失败: $e', 'SettingsScreen');
-      _showSnackBar('加载设置失败，使用默认值');
+      setState(() {
+        _isLoading = false;
+        // 使用默认配置
+        _config = AppConfig.defaultConfig();
+      });
+      _showSnackBar('加载设置失败，使用默认配置');
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('设置'),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSectionTitle('界面设置'),
-            const SizedBox(height: 12),
-            _buildSwitchListTile(
-              title: '深色模式',
-              subtitle: '使用深色主题界面',
-              value: _darkModeEnabled,
-              onChanged: (value) {
-                setState(() {
-                  _darkModeEnabled = value;
-                  _theme = value ? 'Dark' : 'Light';
-                });
-                _saveSettings();
-              },
-            ),
-            const SizedBox(height: 12),
-            _buildThemeSelector(),
-            const SizedBox(height: 12),
-            _buildFontSizeSlider(),
-            const SizedBox(height: 24),
-            _buildSectionTitle('通用设置'),
-            const SizedBox(height: 12),
-            _buildSwitchListTile(
-              title: '最小化到托盘',
-              subtitle: '关闭窗口时最小化到系统托盘',
-              value: _minimizeToTray,
-              onChanged: (value) {
-                setState(() {
-                  _minimizeToTray = value;
-                });
-                _saveSettings();
-              },
-            ),
-            const SizedBox(height: 12),
-            _buildSwitchListTile(
-              title: '随系统启动',
-              subtitle: 'Windows启动时自动运行程序',
-              value: _startWithWindows,
-              onChanged: (value) {
-                setState(() {
-                  _startWithWindows = value;
-                });
-                _saveSettings();
-              },
-            ),
-            const SizedBox(height: 12),
-            _buildSwitchListTile(
-              title: '高级模式',
-              subtitle: '显示高级系统优化选项',
-              value: _advancedMode,
-              onChanged: (value) {
-                setState(() {
-                  _advancedMode = value;
-                });
-                _saveSettings();
-              },
-            ),
-            const SizedBox(height: 24),
-            _buildSectionTitle('通知设置'),
-            const SizedBox(height: 12),
-            _buildSwitchListTile(
-              title: '启用通知',
-              subtitle: '接收系统状态和优化建议通知',
-              value: _notificationsEnabled,
-              onChanged: (value) {
-                setState(() {
-                  _notificationsEnabled = value;
-                });
-                _saveSettings();
-              },
-            ),
-            const SizedBox(height: 24),
-            _buildSectionTitle('监控设置'),
-            const SizedBox(height: 12),
-            _buildSwitchListTile(
-              title: '自动刷新',
-              subtitle: '实时更新性能数据',
-              value: _autoRefreshEnabled,
-              onChanged: (value) {
-                setState(() {
-                  _autoRefreshEnabled = value;
-                });
-                _saveSettings();
-              },
-            ),
-            if (_autoRefreshEnabled) ...[
-              const SizedBox(height: 8),
-              _buildIntervalSelector(),
-            ],
-            const SizedBox(height: 24),
-            _buildSectionTitle('更新设置'),
-            const SizedBox(height: 12),
-            _buildSwitchListTile(
-              title: '自动检查更新',
-              subtitle: '定期检查软件更新',
-              value: _checkUpdatesAutomatically,
-              onChanged: (value) {
-                setState(() {
-                  _checkUpdatesAutomatically = value;
-                });
-                _saveSettings();
-              },
-            ),
-            const SizedBox(height: 12),
-            _buildLogLevelSelector(),
-            const SizedBox(height: 24),
-            _buildSectionTitle('关于'),
-            const SizedBox(height: 12),
-            _buildInfoCard(),
-            const SizedBox(height: 24),
-            _buildActionButton(
-              label: '重置所有设置',
-              onPressed: _resetSettings,
-              icon: Icons.refresh,
-              isDanger: true,
-            ),
-            const SizedBox(height: 16),
-            _buildActionButton(
-              label: '检查更新',
-              onPressed: _checkForUpdates,
-              icon: Icons.system_update,
-              isDanger: false,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 构建设置分组标题
-  Widget _buildSectionTitle(String title) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [Colors.blue.shade800, Colors.transparent],
-        ),
-      ),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-
-  /// 构建开关选项行
-  Widget _buildSwitchListTile({
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return SwitchListTile(
-      title: Text(
-        title,
-        style: const TextStyle(color: Colors.white),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: TextStyle(color: Colors.grey[400]),
-      ),
-      value: value,
-      onChanged: onChanged,
-      activeColor: Colors.blue,
-      inactiveThumbColor: Colors.grey[600],
-      inactiveTrackColor: Colors.grey[800],
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      dense: true,
-    );
-  }
-
-  /// 构建刷新间隔选择器
-  Widget _buildIntervalSelector() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: Colors.grey.shade900,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 12),
-          const Text(
-            '刷新间隔',
-            style: TextStyle(color: Colors.white, fontSize: 15),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Slider(
-                  value: _refreshInterval.toDouble(),
-                  min: 1.0,
-                  max: 10.0,
-                  divisions: 9,
-                  label: '$_refreshInterval秒',
-                  onChanged: (value) {
-                    setState(() {
-                      _refreshInterval = value.toInt();
-                    });
-                  },
-                  onChangeEnd: (value) {
-                    _saveSettings();
-                  },
-                  activeColor: Colors.blue,
-                  inactiveColor: Colors.grey[700],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: Colors.blue.shade900,
-                ),
-                child: Text(
-                  '$_refreshInterval秒',
-                  style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
-
-  /// 构建主题选择器
-  Widget _buildThemeSelector() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: Colors.grey.shade900,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '主题',
-            style: TextStyle(color: Colors.white, fontSize: 15),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: ToggleButtons(
-                  isSelected: [_theme == 'Light', _theme == 'Dark'],
-                  onPressed: (index) {
-                    setState(() {
-                      _theme = index == 0 ? 'Light' : 'Dark';
-                      _darkModeEnabled = index == 1;
-                    });
-                    _saveSettings();
-                  },
-                  selectedColor: Colors.white,
-                  fillColor: Colors.blue.shade800,
-                  borderColor: Colors.grey.shade700,
-                  selectedBorderColor: Colors.blue,
-                  borderRadius: BorderRadius.circular(8),
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('浅色'),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('深色'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 构建字体大小滑块
-  Widget _buildFontSizeSlider() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: Colors.grey.shade900,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 12),
-          const Text(
-            '字体大小',
-            style: TextStyle(color: Colors.white, fontSize: 15),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Slider(
-                  value: _fontSize,
-                  min: 8.0,
-                  max: 14.0,
-                  divisions: 12,
-                  label: '${_fontSize.toStringAsFixed(1)}pt',
-                  onChanged: (value) {
-                    setState(() {
-                      _fontSize = double.parse(value.toStringAsFixed(1));
-                    });
-                  },
-                  onChangeEnd: (value) {
-                    _saveSettings();
-                  },
-                  activeColor: Colors.blue,
-                  inactiveColor: Colors.grey[700],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: Colors.blue.shade900,
-                ),
-                child: Text(
-                  '${_fontSize.toStringAsFixed(1)}pt',
-                  style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
-
-  /// 构建日志级别选择器
-  Widget _buildLogLevelSelector() {
-    final logLevels = ['Debug', 'Info', 'Warning', 'Error'];
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: Colors.grey.shade900,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '日志级别',
-            style: TextStyle(color: Colors.white, fontSize: 15),
-          ),
-          const SizedBox(height: 12),
-          DropdownButton<String>(
-            value: _logLevel,
-            icon: const Icon(Icons.arrow_downward, color: Colors.grey),
-            iconSize: 24,
-            elevation: 16,
-            style: const TextStyle(color: Colors.white),
-            underline: Container(
-              height: 2,
-              color: Colors.blue,
-            ),
-            dropdownColor: Colors.grey.shade900,
-            onChanged: (String? newValue) {
-              if (newValue != null) {
-                setState(() {
-                  _logLevel = newValue;
-                });
-                _saveSettings();
-              }
-            },
-            items: logLevels.map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
-            isExpanded: true,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 构建关于信息卡片
-  Widget _buildInfoCard() {
-    return Card(
-      color: Color(0xFF1E1E1E),
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12.0)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'SysMaster Pro',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '版本 1.0.0',
-              style: TextStyle(color: Colors.grey.shade400),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'SysMaster Pro 是一款专业的系统监控和优化工具，帮助您实时监控系统性能并进行智能优化。',
-              style: TextStyle(color: Colors.grey.shade300),
-              textAlign: TextAlign.justify,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextButton(
-                  onPressed: _showPrivacyPolicy,
-                  child: const Text('隐私政策'),
-                ),
-                TextButton(
-                  onPressed: _showLicense,
-                  child: const Text('许可证'),
-                ),
-                TextButton(
-                  onPressed: _showCredits,
-                  child: const Text('鸣谢'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 构建操作按钮
-  Widget _buildActionButton({
-    required String label,
-    required VoidCallback onPressed,
-    required IconData icon,
-    bool isDanger = false,
-  }) {
-    return ElevatedButton.icon(
-      icon: Icon(icon),
-      label: Text(label),
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isDanger ? Colors.red.shade700 : Colors.blue.shade700,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(10.0)),
-        ),
-        minimumSize: const Size(double.infinity, 0),
-        elevation: 3,
-        shadowColor: Colors.black.withOpacity(0.3),
-      ),
-    );
-  }
-
-  /// 保存设置到配置文件
+  /// 保存设置到存储中
   Future<void> _saveSettings() async {
     try {
-      // 更新配置对象
-      _config.general = _config.general.copyWith(
-        minimizeToTray: _minimizeToTray,
-        startWithWindows: _startWithWindows,
-        checkUpdatesAutomatically: _checkUpdatesAutomatically,
-        theme: _theme,
-        fontSize: _fontSize,
-        advancedMode: _advancedMode,
-        logLevel: _logLevel,
-      );
-
-      _config.performance = _config.performance.copyWith(
-        enabled: _autoRefreshEnabled,
-        samplingInterval: _refreshInterval,
-      );
+      LogManager.logInfo('开始保存设置', 'SettingsScreen');
+      // 输出保存的配置信息到日志
+      LogManager.logInfo('保存的配置: 主题=${_config.themeMode.toString()}, 自动启动=${_config.autoStart}, 通知=${_config.showNotifications}', 'SettingsScreen');
+      LogManager.logInfo('系统优化配置: 内存=${_config.memoryOptimizationEnabled}, 启动项=${_config.startupOptimizationEnabled}, 服务=${_config.servicesOptimizationEnabled}', 'SettingsScreen');
 
       // 保存配置
-      await _configManager.saveConfig();
+      await ConfigManager.saveConfig(_config);
+
+      setState(() {
+        _hasChanges = false;
+      });
       LogManager.logInfo('设置已保存', 'SettingsScreen');
+      _showSnackBar('设置已成功保存');
     } catch (e) {
       LogManager.logError('保存设置失败: $e', 'SettingsScreen');
       _showSnackBar('保存设置失败: $e');
     }
   }
 
-  /// 重置所有设置到默认值
-  void _resetSettings() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('重置设置'),
-          content: const Text('确定要重置所有设置吗？这将恢复到默认值。'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('取消'),
-            ),
-            TextButton(
-              onPressed: () {
-                _resetSettingsAsync();
-              },
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
-              child: const Text('确定'),
-            ),
-          ],
-        );
-      },
+  /// 显示 SnackBar 消息
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
   }
 
-  /// 检查更新
-  void _checkForUpdates() {
-    _showSnackBar('正在检查更新...');
-    // 这里可以实现实际的更新检查逻辑
-    Future.delayed(const Duration(seconds: 1), () {
-      _showSnackBar('当前已是最新版本');
-    });
-  }
-
-  /// 显示隐私政策
-  void _showPrivacyPolicy() {
-    _showInfoDialog(
-        '隐私政策', 'SysMaster Pro 重视您的隐私。本应用仅收集必要的系统信息用于性能监控和优化，不会收集个人身份信息。');
-  }
-
-  /// 显示许可证信息
-  void _showLicense() {
-    _showInfoDialog('许可证',
-        'SysMaster Pro 使用 MIT 许可证。详情请访问 https://opensource.org/licenses/MIT');
-  }
-
-  /// 显示鸣谢信息
-  void _showCredits() {
-    _showInfoDialog('鸣谢', '感谢所有为本项目贡献的开发者和用户。\n\n特别感谢 Flutter 团队提供优秀的跨平台框架。');
-  }
-
-  /// 显示信息对话框
-  void _showInfoDialog(String title, String content) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(title),
-          content: Text(content),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('关闭'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  /// 异步重置设置的方法
-  Future<void> _resetSettingsAsync() async {
-    // 创建默认配置
-    _config = AppConfig.defaultConfig();
-
+  /// 处理设置变更
+  void _handleSettingChange(String key, dynamic value) {
     setState(() {
-      _notificationsEnabled = true;
-      _autoRefreshEnabled = _config.performance.enabled;
-      _refreshInterval = _config.performance.samplingInterval;
-      _darkModeEnabled = _config.general.theme == 'Dark';
-      _minimizeToTray = _config.general.minimizeToTray;
-      _startWithWindows = _config.general.startWithWindows;
-      _checkUpdatesAutomatically = _config.general.checkUpdatesAutomatically;
-      _advancedMode = _config.general.advancedMode;
-      _theme = _config.general.theme;
-      _logLevel = _config.general.logLevel;
-      _fontSize = _config.general.fontSize;
+      switch (key) {
+        case 'themeMode':
+          _config.themeMode = value as ThemeMode;
+          break;
+        case 'autoStart':
+          _config.autoStart = value;
+          // 对于autoStart设置，立即调用ConfigManager的方法进行处理
+          _updateAutoStartSetting(value);
+          break;
+        case 'showNotifications':
+          _config.showNotifications = value;
+          break;
+        case 'minimizeToTray':
+          _config.minimizeToTray = value;
+          break;
+        case 'refreshRate':
+          _config.refreshRate = value;
+          break;
+        case 'language':
+          _config.language = value;
+          break;
+        case 'checkUpdates':
+          _config.checkUpdates = value;
+          break;
+        case 'darkTheme':
+          _config.darkTheme = value;
+          break;
+        case 'showSystemTray':
+          _config.showSystemTray = value as bool;
+          break;
+        case 'memoryOptimizationEnabled':
+          _config.memoryOptimizationEnabled = value as bool;
+          break;
+        case 'startupOptimizationEnabled':
+          _config.startupOptimizationEnabled = value as bool;
+          break;
+        case 'servicesOptimizationEnabled':
+          _config.servicesOptimizationEnabled = value as bool;
+          break;
+        case 'diskCleanupEnabled':
+          _config.diskCleanupEnabled = value as bool;
+          break;
+        case 'networkOptimizationEnabled':
+          _config.networkOptimizationEnabled = value as bool;
+          break;
+      }
+      _hasChanges = true;
     });
+  }
 
-    // 保存重置后的配置
-    await _saveSettings();
-
-    // 使用BuildContext前检查mounted状态
-    if (mounted) {
-      Navigator.pop(context);
-      _showSnackBar('设置已重置为默认值');
+  /// 更新开机自启动设置
+  Future<void> _updateAutoStartSetting(bool enable) async {
+    try {
+      LogManager.logInfo('正在更新开机自启动设置: $enable', 'SettingsScreen');
+      // 调用ConfigManager的方法来设置开机自启动
+      final success = await ConfigManager().setStartupWithWindows(enable);
+      if (success) {
+        LogManager.logInfo('开机自启动设置更新成功', 'SettingsScreen');
+      } else {
+        LogManager.logWarning('开机自启动设置更新失败', 'SettingsScreen');
+      }
+    } catch (e) {
+      LogManager.logError('更新开机自启动设置时出错: $e', 'SettingsScreen');
+      _showSnackBar('更新开机自启动设置失败');
     }
   }
 
-  /// 显示操作提示
-  void _showSnackBar(String message) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.blue.shade800,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text('设置')),
+        body: Center(child: CircularProgressIndicator()),
       );
     }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('设置'),
+        actions: [
+          if (_hasChanges)
+            TextButton(
+              onPressed: _saveSettings,
+              child: const Text('保存'),
+            ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            _buildGeneralSection(),
+            const SizedBox(height: 24),
+            _buildAppearanceSection(),
+            const SizedBox(height: 24),
+            _buildBehaviorSection(),
+            const SizedBox(height: 24),
+            _buildSystemOptimizationSection(),
+            const SizedBox(height: 24),
+            _buildSystemSection(),
+            const SizedBox(height: 24),
+            _buildAboutSection(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建通用设置部分
+  Widget _buildGeneralSection() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '通用',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            _buildLanguageSelector(),
+            _buildCheckUpdatesToggle(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建外观设置部分
+  Widget _buildAppearanceSection() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '外观',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            _buildThemeSelector(),
+            _buildRefreshRateSelector(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建行为设置部分
+  Widget _buildBehaviorSection() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '行为',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            _buildAutoStartToggle(),
+            _buildShowNotificationsToggle(),
+            _buildMinimizeToTrayToggle(),
+            _buildShowSystemTrayToggle(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建系统优化设置部分
+  Widget _buildSystemOptimizationSection() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '系统优化',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            _buildMemoryOptimizationToggle(),
+            _buildStartupOptimizationToggle(),
+            _buildServicesOptimizationToggle(),
+            _buildDiskCleanupToggle(),
+            _buildNetworkOptimizationToggle(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建内存优化开关
+  Widget _buildMemoryOptimizationToggle() {
+    return SwitchListTile(
+      title: const Text('启用内存优化'),
+      subtitle: const Text('定期清理系统内存'),
+      value: _config.memoryOptimizationEnabled,
+      onChanged: (value) {
+        _handleSettingChange('memoryOptimizationEnabled', value);
+      },
+    );
+  }
+
+  /// 构建启动项优化开关
+  Widget _buildStartupOptimizationToggle() {
+    return SwitchListTile(
+      title: const Text('启用启动项优化'),
+      subtitle: const Text('管理Windows启动项'),
+      value: _config.startupOptimizationEnabled,
+      onChanged: (value) {
+        _handleSettingChange('startupOptimizationEnabled', value);
+      },
+    );
+  }
+
+  /// 构建系统服务优化开关
+  Widget _buildServicesOptimizationToggle() {
+    return SwitchListTile(
+      title: const Text('启用系统服务优化'),
+      subtitle: const Text('优化Windows系统服务'),
+      value: _config.servicesOptimizationEnabled,
+      onChanged: (value) {
+        _handleSettingChange('servicesOptimizationEnabled', value);
+      },
+    );
+  }
+
+  /// 构建磁盘清理开关
+  Widget _buildDiskCleanupToggle() {
+    return SwitchListTile(
+      title: const Text('启用磁盘清理'),
+      subtitle: const Text('清理临时文件和缓存'),
+      value: _config.diskCleanupEnabled,
+      onChanged: (value) {
+        _handleSettingChange('diskCleanupEnabled', value);
+      },
+    );
+  }
+
+  /// 构建网络优化开关
+  Widget _buildNetworkOptimizationToggle() {
+    return SwitchListTile(
+      title: const Text('启用网络优化'),
+      subtitle: const Text('优化网络设置'),
+      value: _config.networkOptimizationEnabled,
+      onChanged: (value) {
+        _handleSettingChange('networkOptimizationEnabled', value);
+      },
+    );
+  }
+
+  /// 构建系统设置部分
+  Widget _buildSystemSection() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '系统',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            _buildSystemInfoCard(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建关于部分
+  Widget _buildAboutSection() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '关于',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            const Text('SysMaster Pro'),
+            const Text('版本: 1.0.0'),
+            const SizedBox(height: 8),
+            const Text('专为Windows系统优化设计的系统管理工具'),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () {
+                _showAboutDialog();
+              },
+              child: const Text('查看详情'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建语言选择器
+  Widget _buildLanguageSelector() {
+    return DropdownButtonFormField<String>(
+      value: _config.language,
+      decoration: const InputDecoration(
+        labelText: '语言',
+        helperText: '应用界面语言',
+      ),
+      items: _availableLanguages.entries.map((entry) {
+        return DropdownMenuItem<String>(
+          value: entry.key,
+          child: Text(entry.value),
+        );
+      }).toList(),
+      onChanged: (value) {
+        if (value != null) {
+          _handleSettingChange('language', value);
+          _showSnackBar('语言设置已更改，应用将在重启后生效');
+        }
+      },
+    );
+  }
+
+  /// 可用语言列表
+  final Map<String, String> _availableLanguages = {
+    'zh_CN': '简体中文',
+    'en_US': 'English (US)',
+    // 可以添加更多语言
+  };
+
+  /// 构建主题选择器
+  Widget _buildThemeSelector() {
+    return ListTile(
+      title: const Text('主题'),
+      subtitle: Text(_getThemeDisplayName(_config.themeMode)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () {
+        _showThemeSelectionDialog();
+      },
+    );
+  }
+
+  /// 获取主题显示名称
+  String _getThemeDisplayName(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.system:
+        return '跟随系统';
+      case ThemeMode.light:
+        return '浅色';
+      case ThemeMode.dark:
+        return '深色';
+    }
+    // 理论上不会执行到这里，因为已经涵盖了所有可能的ThemeMode值
+  }
+
+  /// 显示主题选择对话框
+  void _showThemeSelectionDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('选择主题'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: const Text('跟随系统'),
+              trailing: _config.themeMode == ThemeMode.system ? const Icon(Icons.check) : null,
+              onTap: () {
+                _handleSettingChange('themeMode', ThemeMode.system);
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              title: const Text('浅色'),
+              trailing: _config.themeMode == ThemeMode.light ? const Icon(Icons.check) : null,
+              onTap: () {
+                _handleSettingChange('themeMode', ThemeMode.light);
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              title: const Text('深色'),
+              trailing: _config.themeMode == ThemeMode.dark ? const Icon(Icons.check) : null,
+              onTap: () {
+                _handleSettingChange('themeMode', ThemeMode.dark);
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建刷新频率选择器
+  Widget _buildRefreshRateSelector() {
+    return DropdownButtonFormField<int>(
+      value: _config.refreshRate,
+      decoration: const InputDecoration(
+        labelText: '数据刷新频率',
+        helperText: '实时性能数据的刷新速度',
+      ),
+      items: _refreshRateOptions.map((option) {
+        return DropdownMenuItem<int>(
+          value: option,
+          child: Text('$option秒'),
+        );
+      }).toList(),
+      onChanged: (value) {
+        if (value != null) {
+          _handleSettingChange('refreshRate', value);
+          _showSnackBar('刷新频率已更改');
+        }
+      },
+    );
+  }
+
+  /// 可用的刷新频率选项（秒）
+  final List<int> _refreshRateOptions = [1, 2, 3, 5, 10, 15];
+
+  /// 构建开机自启动开关
+  Widget _buildAutoStartToggle() {
+    return SwitchListTile(
+      title: const Text('开机自启动'),
+      subtitle: const Text('Windows启动时自动运行程序'),
+      value: _config.autoStart,
+      onChanged: (value) {
+        _handleSettingChange('autoStart', value);
+      },
+    );
+  }
+
+  /// 构建显示通知开关
+  Widget _buildShowNotificationsToggle() {
+    return SwitchListTile(
+      title: const Text('显示通知'),
+      subtitle: const Text('允许程序显示系统通知'),
+      value: _config.showNotifications,
+      onChanged: (value) {
+        _handleSettingChange('showNotifications', value);
+      },
+    );
+  }
+
+  /// 构建最小化到托盘开关
+  Widget _buildMinimizeToTrayToggle() {
+    return SwitchListTile(
+      title: const Text('最小化到托盘'),
+      subtitle: const Text('关闭窗口时最小化到系统托盘'),
+      value: _config.minimizeToTray,
+      onChanged: (value) {
+        _handleSettingChange('minimizeToTray', value);
+      },
+    );
+  }
+
+  /// 构建显示系统托盘开关
+  Widget _buildShowSystemTrayToggle() {
+    return SwitchListTile(
+      title: const Text('显示系统托盘'),
+      subtitle: const Text('在任务栏显示程序图标'),
+      value: _config.showSystemTray,
+      onChanged: (value) {
+        _handleSettingChange('showSystemTray', value);
+      },
+    );
+  }
+
+  /// 构建检查更新开关
+  Widget _buildCheckUpdatesToggle() {
+    return SwitchListTile(
+      title: const Text('自动检查更新'),
+      subtitle: const Text('定期检查程序更新'),
+      value: _config.checkUpdates,
+      onChanged: (value) {
+        _handleSettingChange('checkUpdates', value);
+      },
+    );
+  }
+
+  /// 构建系统信息卡片
+  Widget _buildSystemInfoCard() {
+    return Card(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Windows系统信息', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('无法在应用内获取详细系统信息'),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () {
+                _openSystemInfo();
+              },
+              child: const Text('打开系统信息'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 打开系统信息
+  void _openSystemInfo() {
+    // 这里可以添加打开Windows系统信息的代码
+    _showSnackBar('此功能将在未来版本中实现');
+  }
+
+  /// 显示关于对话框
+  void _showAboutDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AboutDialog(
+        applicationName: 'SysMaster Pro',
+        applicationVersion: '1.0.0',
+        applicationIcon: const Icon(Icons.supervised_user_circle, size: 48),
+        applicationLegalese: '© 2025 SutChan. All rights reserved.',
+        children: const [
+          SizedBox(height: 12),
+          Text('专为Windows系统优化设计的系统管理工具'),
+          Text('使用Flutter框架开发'),
+        ],
+      ),
+    );
   }
 }
