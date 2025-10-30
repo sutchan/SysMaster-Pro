@@ -1,4 +1,9 @@
 ﻿import 'package:flutter/material.dart';
+import '../../utils/file_util.dart';
+import '../../modules/log_manager.dart';
+import 'dart:io';
+import 'dart:async';
+import 'package:process_run/process_run.dart';
 
 class DiskManagerScreen extends StatefulWidget {
   const DiskManagerScreen({super.key});
@@ -177,11 +182,52 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         false;
 
     if (confirmed) {
-      // 这里应该实现实际的磁盘碎片整理逻辑
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('开始对 $diskId 盘进行碎片整理...')),
         );
+      }
+
+      try {
+        // 在Windows上使用defrag命令进行磁盘碎片整理
+        if (Platform.isWindows) {
+          LogManager.logInfo('开始对$diskId盘进行碎片整理', 'DiskManager');
+
+          // 启动碎片整理过程
+          final defragProcess = await runExecutableArguments(
+              'defrag', ['$diskId:', '/O'] // /O 表示优化操作（分析和碎片整理）
+              );
+
+          if (defragProcess.exitCode == 0) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('$diskId 盘碎片整理完成')),
+              );
+            }
+            LogManager.logInfo('$diskId盘碎片整理成功完成', 'DiskManager');
+          } else {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('$diskId 盘碎片整理失败，请以管理员身份运行应用')),
+              );
+            }
+            LogManager.logError(
+                '$diskId盘碎片整理失败，退出码: ${defragProcess.exitCode}', 'DiskManager');
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('磁盘碎片整理功能仅在Windows系统上可用')),
+            );
+          }
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('执行碎片整理时出错: $e')),
+          );
+        }
+        LogManager.logError('执行碎片整理时出错: $e', 'DiskManager');
       }
     }
   }
@@ -494,18 +540,101 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             child: const Text('关闭'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              // 这里应该实现删除文件的逻辑
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('文件 ${file.name} 已删除')),
-              );
+
+              // 二次确认删除操作
+              final deleteConfirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text('确认删除'),
+                      content: Text('确定要删除文件 ${file.name} 吗？此操作不可恢复。'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, false),
+                          child: const Text('取消'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: const Text('删除',
+                              style: TextStyle(color: Colors.red)),
+                        ),
+                      ],
+                    ),
+                  ) ??
+                  false;
+
+              if (deleteConfirmed) {
+                // 保存文件信息到局部变量
+                final String fileName = file.name;
+                final String filePath = '${file.path}${file.name}';
+                final LargeFile fileToRemove = file;
+
+                // 调用类内部的删除文件方法
+                _handleFileDeletion(fileName, filePath, fileToRemove);
+              }
             },
             child: const Text('删除', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
+  }
+
+  // 处理文件删除的辅助方法
+  Future<void> _handleFileDeletion(
+      String fileName, String filePath, LargeFile fileToRemove) async {
+    // 显示加载指示器
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('正在删除'),
+        content: SizedBox(
+          height: 50,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ),
+    );
+
+    try {
+      // 使用FileUtil删除文件
+      final success = await FileUtil.deleteFile(filePath);
+
+      // 关闭加载对话框
+      if (mounted) Navigator.pop(context);
+
+      // 检查Widget是否仍然挂载
+      if (mounted) {
+        if (success) {
+          // 从列表中移除文件
+          setState(() {
+            _largeFiles.remove(fileToRemove);
+          });
+
+          // 显示成功消息
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('文件 $fileName 已删除')),
+          );
+        } else {
+          // 显示失败消息
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('删除文件 $fileName 失败，请检查权限')),
+          );
+        }
+      }
+    } catch (e) {
+      // 关闭加载对话框
+      if (mounted) Navigator.pop(context);
+
+      // 检查Widget是否仍然挂载
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('删除文件时出错: $e')),
+        );
+      }
+      LogManager.logError('删除文件 $fileName 时出错: $e', 'DiskManager');
+    }
   }
 }
 

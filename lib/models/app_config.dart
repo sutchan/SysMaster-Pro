@@ -36,6 +36,12 @@ class AppConfig {
   bool diskCleanupEnabled;
   bool networkOptimizationEnabled;
 
+  /// 日志级别
+  String logLevel;
+
+  /// 最大日志文件大小（MB）
+  int maxLogSizeMB;
+
   /// 静态方法，返回默认配置
   static AppConfig defaultConfig() {
     return AppConfig(
@@ -53,6 +59,8 @@ class AppConfig {
       servicesOptimizationEnabled: false,
       diskCleanupEnabled: false,
       networkOptimizationEnabled: false,
+      logLevel: 'info',
+      maxLogSizeMB: 20,
     );
   }
 
@@ -72,6 +80,8 @@ class AppConfig {
     this.servicesOptimizationEnabled = true,
     this.diskCleanupEnabled = true,
     this.networkOptimizationEnabled = true,
+    this.logLevel = 'info',
+    this.maxLogSizeMB = 20,
   });
 
   /// 从JSON创建配置
@@ -121,6 +131,9 @@ class AppConfig {
       networkOptimizationEnabled: json.containsKey('networkOptimizationEnabled')
           ? json['networkOptimizationEnabled']
           : true,
+      logLevel: json.containsKey('logLevel') ? json['logLevel'] : 'info',
+      maxLogSizeMB:
+          json.containsKey('maxLogSizeMB') ? json['maxLogSizeMB'] : 20,
     );
   }
 
@@ -154,6 +167,8 @@ class AppConfig {
       'servicesOptimizationEnabled': servicesOptimizationEnabled,
       'diskCleanupEnabled': diskCleanupEnabled,
       'networkOptimizationEnabled': networkOptimizationEnabled,
+      'logLevel': logLevel,
+      'maxLogSizeMB': maxLogSizeMB,
     };
   }
 }

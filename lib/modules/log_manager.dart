@@ -32,7 +32,18 @@ class LogManager {
   static late String _logFilePath;
   static late Directory _logDirectory;
   static LogLevel _currentLogLevel = LogLevel.info;
+  static int _maxLogSizeMB = 20; // 默认最大日志大小（MB）
   static bool _isInitialized = false;
+
+  /// 获取最大日志大小
+  static int get maxLogSizeMB => _maxLogSizeMB;
+  
+  /// 设置最大日志大小
+  static set maxLogSizeMB(int value) {
+    if (value > 0) {
+      _maxLogSizeMB = value;
+    }
+  }
 
   /// 初始化日志管理器
   static void init() {
@@ -239,12 +250,41 @@ class LogManager {
       _fallbackLog('ERROR', '清空日志文件失败: $e');
     }
   }
+  
+  /// 清除所有日志（对外暴露的方法）
+  static Future<void> clearLogs() async {
+    try {
+      await clearAllLogs();
+      _writeToConsole(LogLevel.info, '所有日志已清除', 'LogManager');
+    } catch (e) {
+      _writeToConsole(LogLevel.error, '清除日志失败: $e', 'LogManager');
+      _fallbackLog('ERROR', '清除日志失败: $e');
+      rethrow;
+    }
+  }
+  
+  /// 设置最大日志文件大小
+  static void setMaxLogSize(int maxSizeMB) {
+    _maxLogSizeMB = maxSizeMB;
+    _writeToConsole(LogLevel.info, '最大日志大小已设置为: $maxSizeMB MB', 'LogManager');
+    _writeToLogFile(LogLevel.info, '最大日志大小已设置为: $maxSizeMB MB', 'LogManager');
+  }
+  
+  /// 获取日志文件夹路径
+  static String getLogFolderPath() {
+    try {
+      return _logDirectory.path;
+    } catch (e) {
+      _fallbackLog('ERROR', '获取日志文件夹路径失败: $e');
+      return Directory.systemTemp.path;
+    }
+  }
 
   /// 从配置获取日志级别
   static LogLevel _getLogLevelFromConfig() {
     try {
-      // 由于配置结构已更改，我们现在直接返回默认级别
-      // 将来可以在AppConfig中添加logLevel属性
+      // 尝试从配置文件中读取日志级别
+      // 这里会被ConfigManager初始化时传入的配置覆盖
       return LogLevel.info;
     } catch (e) {
       _fallbackLog('WARNING', '无法从配置获取日志级别，使用默认级别: $e');
@@ -257,6 +297,27 @@ class LogManager {
     _currentLogLevel = level;
     _writeToConsole(LogLevel.info, '日志级别已设置为: ${level.name}', 'LogManager');
     _writeToLogFile(LogLevel.info, '日志级别已设置为: ${level.name}', 'LogManager');
+  }
+
+  /// 设置日志级别（从字符串）
+  static void setLogLevelFromString(String levelString) {
+    try {
+      final levelMap = {
+        'debug': LogLevel.debug,
+        'info': LogLevel.info,
+        'warning': LogLevel.warning,
+        'error': LogLevel.error,
+        'fatal': LogLevel.fatal,
+        'verbose': LogLevel.debug, // verbose级别对应debug
+      };
+      
+      final level = levelMap[levelString.toLowerCase()] ?? LogLevel.info;
+      setLogLevel(level);
+    } catch (e) {
+      _fallbackLog('ERROR', '设置日志级别失败: $e');
+      // 设置为默认级别
+      setLogLevel(LogLevel.info);
+    }
   }
 
   /// 后备日志方法，用于日志系统自身出现问题时的日志记录

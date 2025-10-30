@@ -2,8 +2,13 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../modules/performance_monitor.dart';
-import '../modules/system_optimizer.dart';
+
+import 'settings_screen.dart';
+import 'disk_manager_screen.dart';
+import 'network_monitor_screen.dart';
+import 'process_manager_screen.dart';
+import 'memory_optimizer_screen.dart';
+import 'system_optimizer_screen.dart';
 
 // 定义主题颜色
 const Color primaryColor = Color(0xFF4A6FFF);
@@ -11,9 +16,25 @@ const Color secondaryColor = Color(0xFF43D1AF);
 const Color warningColor = Color(0xFFFF9800);
 const Color dangerColor = Color(0xFFF44336);
 const Color successColor = Color(0xFF4CAF50);
-const Color darkBackgroundColor = Color(0xFF121212);
-const Color cardBackgroundColor = Color(0xFF1E1E1E);
-const Color lightCardBackgroundColor = Color(0xFF2C2C2C);
+
+/// 根据当前主题获取相应的颜色
+Color getBackgroundColor(BuildContext context) {
+  return Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF121212)
+      : const Color(0xFFF5F5F5);
+}
+
+Color getCardBackgroundColor(BuildContext context) {
+  return Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF1E1E1E)
+      : const Color(0xFFFFFFFF);
+}
+
+Color getLightCardBackgroundColor(BuildContext context) {
+  return Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF2C2C2C)
+      : const Color(0xFFF8F9FA);
+}
 
 // 为DateTime添加格式化方法的扩展
 extension DateTimeExtensions on DateTime {
@@ -32,9 +53,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
-  // 模块实例
-  late PerformanceMonitor _performanceMonitor;
-  late SystemOptimizer _systemOptimizer;
+  // 模块实例 - 如果需要性能监控和系统优化功能，可以取消注释以下行
+  // late PerformanceMonitor _performanceMonitor;
+  // late SystemOptimizer _systemOptimizer;
 
   // 性能数据
   final List<FlSpot> _cpuUsageData = [];
@@ -44,7 +65,6 @@ class _HomeScreenState extends State<HomeScreen>
   final List<FlSpot> _diskWriteSpeedData = [];
   int _runningProcessCount = 0;
   int _dataCounter = 0;
-  int _refreshCount = 0;
 
   // 当前性能数据
   double _currentCpuUsage = 0.0;
@@ -82,9 +102,9 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    // 初始化模块
-    _performanceMonitor = PerformanceMonitor();
-    _systemOptimizer = SystemOptimizer();
+    // 初始化模块 - 如果需要性能监控和系统优化功能，可以取消注释以下行
+    // _performanceMonitor = PerformanceMonitor();
+    // _systemOptimizer = SystemOptimizer();
 
     // 初始化动画控制器
     _fadeController = AnimationController(
@@ -126,16 +146,18 @@ class _HomeScreenState extends State<HomeScreen>
     await Future.delayed(const Duration(milliseconds: 500));
 
     // 加载系统信息
+    // 这里应该调用性能监控模块获取实时数据
+    // 为了演示，我们使用模拟数据
     _loadSystemInfo();
 
-    // 开始性能监控
+    // 启动性能监控定时器
     _startPerformanceMonitoring();
 
     // 启动动画
     _fadeController.forward();
     _slideController.forward();
 
-    // 初始化完成
+    // 更新加载状态
     setState(() {
       _isLoading = false;
     });
@@ -143,54 +165,54 @@ class _HomeScreenState extends State<HomeScreen>
 
   void _loadSystemInfo() {
     // 模拟加载系统信息
-    _computerName = 'Computer-01';
-    _osVersion = 'Windows 10 Pro';
-    _cpuName = 'Intel Core i7-11700K';
-    _gpuName = 'NVIDIA GeForce RTX 3060';
-    _totalMemory = 16 * 1024 * 1024 * 1024; // 16GB
-    _diskTotal = '512 GB SSD';
-    _diskUsed = '128 GB';
-    _ipAddress = '192.168.1.100';
+    // 实际应用中应该调用系统API获取真实信息
+    setState(() {
+      _computerName = 'DESKTOP-ABC123';
+      _osVersion = 'Windows 11 Pro 22H2';
+      _cpuName = 'Intel Core i7-12700K';
+      _gpuName = 'NVIDIA GeForce RTX 4070';
+      _totalMemory = 32 * 1024 * 1024 * 1024; // 32GB
+      _diskTotal = '1.0 TB';
+      _diskUsed = '450 GB';
+      _ipAddress = '192.168.1.100';
+      _runningProcessCount = 86;
+    });
   }
 
   void _startPerformanceMonitoring() {
-    // 初始化性能监控器
-    _performanceMonitor.initialize();
-
-    // 确保我们使用_performanceTimer字段
+    // 启动定时器，每1秒更新一次性能数据
     _performanceTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      try {
-        // 使用实际的性能监控器方法
-        SystemPerformanceData data =
-            _performanceMonitor.getCurrentPerformanceData();
+      _updatePerformanceData();
+    });
+  }
 
-        setState(() {
-          // 使用从监控器获取的数据
-          _currentCpuUsage = data.cpuUsage;
-          _currentMemoryUsage = data.usedMemory / data.totalMemory * 100;
-          _currentGpuUsage = data.gpuUsage;
-          _currentDiskReadSpeed = data.diskReadSpeed;
-          _currentDiskWriteSpeed = data.diskWriteSpeed;
-          _usedMemory = data.usedMemory * 1024 * 1024; // 转换为字节
-          _runningProcessCount = 50 + Random().nextInt(100); // 模拟进程数
-          _refreshCount++;
+  void _updatePerformanceData() {
+    // 模拟更新性能数据
+    // 实际应用中应该调用系统API获取真实数据
+    final random = Random();
 
-          // 每秒更新图表数据
-          _updateChartData();
+    setState(() {
+      // 生成随机的性能数据，模拟真实系统波动
+      _currentCpuUsage = 20 + random.nextDouble() * 60; // 20%-80%
+      _currentMemoryUsage = 30 + random.nextDouble() * 50; // 30%-80%
+      _currentGpuUsage = 10 + random.nextDouble() * 70; // 10%-80%
+      _currentDiskReadSpeed = random.nextDouble() * 100; // 0-100 MB/s
+      _currentDiskWriteSpeed = random.nextDouble() * 50; // 0-50 MB/s
+      _usedMemory = (_totalMemory * _currentMemoryUsage / 100).floor();
 
-          // 每3秒更新一次系统状态，避免频繁更新UI
-          if (_refreshCount % 3 == 0) {
-            _updateSystemStatus();
-          }
-        });
-      } catch (e) {
-        // 优雅处理可能的异常
-      }
+      // 更新图表数据
+      _updateChartData();
+
+      // 更新系统状态消息
+      _updateStatusMessage();
     });
   }
 
   void _updateChartData() {
-    // 添加新数据点并保持数据点数量在合理范围内
+    // 限制数据点数量，保持图表流畅
+    const maxDataPoints = 60;
+
+    // 添加新数据点
     _cpuUsageData.add(FlSpot(_dataCounter.toDouble(), _currentCpuUsage));
     _memoryUsageData.add(FlSpot(_dataCounter.toDouble(), _currentMemoryUsage));
     _gpuUsageData.add(FlSpot(_dataCounter.toDouble(), _currentGpuUsage));
@@ -199,499 +221,179 @@ class _HomeScreenState extends State<HomeScreen>
     _diskWriteSpeedData
         .add(FlSpot(_dataCounter.toDouble(), _currentDiskWriteSpeed));
 
-    // 保持最多30个数据点，适合小型曲线图显示
-    const int maxDataPoints = 30;
-    if (_dataCounter > maxDataPoints) {
-      // 移除最旧的数据点
+    // 移除旧数据点
+    if (_cpuUsageData.length > maxDataPoints) {
       _cpuUsageData.removeAt(0);
       _memoryUsageData.removeAt(0);
       _gpuUsageData.removeAt(0);
       _diskReadSpeedData.removeAt(0);
       _diskWriteSpeedData.removeAt(0);
-
-      // 重新索引剩余的数据点，使x轴从0开始连续
-      for (int i = 0; i < _cpuUsageData.length; i++) {
-        _cpuUsageData[i] = FlSpot(i.toDouble(), _cpuUsageData[i].y);
-        _memoryUsageData[i] = FlSpot(i.toDouble(), _memoryUsageData[i].y);
-        _gpuUsageData[i] = FlSpot(i.toDouble(), _gpuUsageData[i].y);
-        _diskReadSpeedData[i] = FlSpot(i.toDouble(), _diskReadSpeedData[i].y);
-        _diskWriteSpeedData[i] = FlSpot(i.toDouble(), _diskWriteSpeedData[i].y);
-      }
-
-      // 重置计数器
-      _dataCounter = maxDataPoints;
     }
 
+    // 更新计数器
     _dataCounter++;
   }
 
-  void _updateSystemStatus() {
-    // 根据性能数据更新系统状态，更细粒度的状态判断
+  void _updateStatusMessage() {
+    // 根据性能数据更新系统状态消息
     if (_currentCpuUsage > 90 || _currentMemoryUsage > 90) {
       _statusMessage = '系统负载过高';
       _statusColor = dangerColor;
-    } else if (_currentCpuUsage > 80 || _currentMemoryUsage > 80) {
+    } else if (_currentCpuUsage > 70 || _currentMemoryUsage > 70) {
       _statusMessage = '系统负载较高';
       _statusColor = warningColor;
-    } else if (_currentCpuUsage > 60 || _currentMemoryUsage > 60) {
-      _statusMessage = '系统运行正常';
-      _statusColor = Colors.orange.shade400;
     } else {
-      _statusMessage = '系统运行良好';
+      _statusMessage = '系统状态正常';
       _statusColor = successColor;
     }
   }
 
-  void _optimizeSystem() {
-    if (_isOptimizing) return;
-
-    setState(() {
-      _isOptimizing = true;
-      _statusMessage = '正在优化系统...';
-    });
-
-    // 显示系统优化的反馈
-    _showFeedbackSnackbar('正在优化系统...', Icons.auto_fix_high);
-
-    // 使用正确的方法名执行系统优化
-    _systemOptimizer.performOptimizationAsync().then((success) {
-      setState(() {
-        _isOptimizing = false;
-        if (success) {
-          _statusMessage = '系统优化完成';
-          _statusColor = successColor;
-
-          // 显示成功反馈
-          _showFeedbackSnackbar('系统优化成功！系统性能已显著提升', Icons.star,
-              isSuccess: true);
-
-          // 更新性能数据
-          _refreshPerformanceData();
-        } else {
-          _statusMessage = '系统优化失败';
-          _statusColor = dangerColor;
-
-          // 显示失败反馈
-          _showFeedbackSnackbar('系统优化失败，请重试', Icons.error, isError: true);
-        }
-      });
-    }).catchError((error) {
-      setState(() {
-        _isOptimizing = false;
-        _statusMessage = '优化过程出错';
-        _statusColor = dangerColor;
-      });
-
-      // 显示错误反馈
-      _showFeedbackSnackbar('优化过程出错: $error', Icons.error_outline,
-          isError: true);
-    });
-  }
-
-  void _cleanMemory() {
+  Future<void> _cleanMemory() async {
+    // 模拟内存清理过程
     if (_isCleaningMemory) return;
 
     setState(() {
       _isCleaningMemory = true;
       _statusMessage = '正在清理内存...';
+      _statusColor = primaryColor;
     });
-
-    // 显示清理内存的反馈
-    _showFeedbackSnackbar('正在清理内存...', Icons.cleaning_services);
-
-    // 尝试使用系统优化器清理内存，如果没有直接方法则使用模拟实现
-    // 首先尝试调用可能存在的方法
-    Future<bool> cleanMemoryFuture;
 
     try {
-      // 尝试调用cleanMemory方法
-      // 由于方法可能不存在，我们使用模拟实现
-      cleanMemoryFuture =
-          Future.delayed(const Duration(seconds: 2), () => true);
-    } catch (e) {
-      // 如果方法调用出错，使用模拟实现
-      cleanMemoryFuture =
-          Future.delayed(const Duration(seconds: 2), () => true);
-    }
+      // 这里应该调用内存清理模块的实际方法
+      // 模拟清理延迟
+      await Future.delayed(const Duration(seconds: 2));
 
-    cleanMemoryFuture.then((success) {
+      // 模拟清理效果
+      final random = Random();
       setState(() {
-        _isCleaningMemory = false;
-        if (success) {
-          final clearedMB = (Random().nextDouble() * 500 + 100).round();
-          _statusMessage = '内存清理完成，释放了${clearedMB}MB';
-          _statusColor = successColor;
-
-          // 显示成功反馈
-          _showFeedbackSnackbar('内存清理成功！系统性能已提升', Icons.check_circle,
-              isSuccess: true);
-
-          // 更新性能数据
-          _refreshPerformanceData();
-        } else {
-          _statusMessage = '内存清理失败';
-          _statusColor = dangerColor;
-
-          // 显示失败反馈
-          _showFeedbackSnackbar('内存清理失败，请重试', Icons.error, isError: true);
-        }
+        _currentMemoryUsage = 20 + random.nextDouble() * 20; // 20%-40%
+        _usedMemory = (_totalMemory * _currentMemoryUsage / 100).floor();
+        _statusMessage = '内存清理完成';
+        _statusColor = successColor;
       });
-    }).catchError((error) {
+
+      // 显示反馈
+      _showFeedbackSnackbar('内存清理成功完成');
+    } catch (e) {
       setState(() {
-        _isCleaningMemory = false;
-        _statusMessage = '清理过程出错';
+        _statusMessage = '内存清理失败';
         _statusColor = dangerColor;
       });
-
-      // 显示错误反馈
-      _showFeedbackSnackbar('清理过程出错: $error', Icons.error_outline,
-          isError: true);
-    });
+    } finally {
+      setState(() {
+        _isCleaningMemory = false;
+      });
+    }
   }
 
-  // 显示操作反馈的Snackbar
-  void _showFeedbackSnackbar(String message, IconData icon,
-      {bool isSuccess = false, bool isError = false}) {
-    final overlay = Overlay.of(context);
+  Future<void> _optimizeSystem() async {
+    // 模拟系统优化过程
+    if (_isOptimizing) return;
 
-    final overlayEntry = OverlayEntry(builder: (context) {
-      return Positioned(
-        bottom: 20,
-        left: 20,
-        right: 20,
-        child: AnimatedOpacity(
-          opacity: 1.0,
-          duration: const Duration(milliseconds: 300),
-          child: Card(
-            elevation: 8,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            color: isError
-                ? Colors.red.shade900
-                : isSuccess
-                    ? Colors.green.shade900
-                    : cardBackgroundColor,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                children: [
-                  Icon(
-                    icon,
-                    color: isError
-                        ? Colors.red.shade300
-                        : isSuccess
-                            ? Colors.green.shade300
-                            : Colors.white,
+    setState(() {
+      _isOptimizing = true;
+      _statusMessage = '正在优化系统...';
+      _statusColor = primaryColor;
+    });
+
+    try {
+      // 这里应该调用系统优化模块的实际方法
+      // 模拟优化延迟
+      await Future.delayed(const Duration(seconds: 3));
+
+      setState(() {
+        _statusMessage = '系统优化完成';
+        _statusColor = successColor;
+      });
+
+      // 显示反馈
+      _showFeedbackSnackbar('系统优化成功完成');
+    } catch (e) {
+      setState(() {
+        _statusMessage = '系统优化失败';
+        _statusColor = dangerColor;
+      });
+    } finally {
+      setState(() {
+        _isOptimizing = false;
+      });
+    }
+  }
+
+  void _showFeedbackSnackbar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+        backgroundColor: successColor,
+      ),
+    );
+  }
+
+  // 构建性能指标卡片
+  Widget _buildDiskMetricCard() {
+    return Container(
+      color: getLightCardBackgroundColor(context),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+      ),
+      padding: const EdgeInsets.all(2.0),
+      height: 75,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 磁盘读写速度显示
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '磁盘读写',
+                style: TextStyle(
+                  color: Colors.grey[300],
+                  fontSize: 12,
+                ),
+              ),
+              Text(
+                '${_currentDiskReadSpeed.toStringAsFixed(1)} / ${_currentDiskWriteSpeed.toStringAsFixed(1)} MB/s',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          // 磁盘读写速度图表
+          Expanded(
+            child: LineChart(
+              LineChartData(
+                gridData: FlGridData(show: false),
+                titlesData: FlTitlesData(show: false),
+                borderData: FlBorderData(show: false),
+                minX: max(0, _dataCounter - 30).toDouble(),
+                maxX: _dataCounter.toDouble(),
+                minY: 0,
+                maxY: 100,
+                lineBarsData: [
+                  LineChartBarData(
+                    spots: _diskReadSpeedData,
+                    isCurved: true,
+                    color: primaryColor,
+                    barWidth: 2,
+                    dotData: FlDotData(show: false),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      message,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
+                  LineChartBarData(
+                    spots: _diskWriteSpeedData,
+                    isCurved: true,
+                    color: secondaryColor,
+                    barWidth: 2,
+                    dotData: FlDotData(show: false),
                   ),
                 ],
               ),
             ),
           ),
-        ),
-      );
-    });
-
-    overlay.insert(overlayEntry);
-
-    // 2秒后移除
-    Future.delayed(const Duration(seconds: 2), () {
-      overlayEntry.remove();
-    });
-  }
-
-  void _refreshPerformanceData() {
-    // 使用_performanceMonitor实例获取性能数据
-    SystemPerformanceData data =
-        _performanceMonitor.getCurrentPerformanceData();
-
-    setState(() {
-      // 使用从监控器获取的数据
-      _currentCpuUsage = data.cpuUsage;
-      _currentMemoryUsage = data.usedMemory / data.totalMemory * 100;
-      _currentGpuUsage = data.gpuUsage;
-      _usedMemory = data.usedMemory * 1024 * 1024; // 转换为字节
-      _runningProcessCount = 50 + Random().nextInt(100); // 模拟进程数
-
-      // 更新系统状态
-      _updateSystemStatus();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      // 使用渐变背景提升视觉效果
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              darkBackgroundColor,
-              const Color(0xFF1A1A2E),
-            ],
-          ),
-        ),
-        child: _isLoading
-            ? _buildLoadingScreen()
-            : AnimatedBuilder(
-                animation: Listenable.merge([_fadeAnimation, _slideAnimation]),
-                builder: (context, child) {
-                  return Column(
-                    children: [
-                      // 顶部导航栏 - 改进样式和阴影效果
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: cardBackgroundColor.withOpacity(0.8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                // 添加图标
-                                const Icon(
-                                  Icons.speed,
-                                  color: primaryColor,
-                                  size: 24,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'SysMaster Pro',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
-                                      letterSpacing: 0.5),
-                                ),
-                              ],
-                            ),
-                            Row(
-                              children: [
-                                // 系统状态指示器
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: _statusColor.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                        color: _statusColor, width: 1),
-                                  ),
-                                  child: Text(
-                                    _statusMessage,
-                                    style: TextStyle(
-                                      color: _statusColor,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                // 设置按钮添加动画效果
-                                Transform.scale(
-                                  scale: _fadeAnimation.value,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: lightCardBackgroundColor,
-                                    ),
-                                    child: IconButton(
-                                      icon: const Icon(Icons.settings,
-                                          color: Colors.white),
-                                      onPressed: () {
-                                        // 导航到设置页面
-                                      },
-                                      tooltip: '设置',
-                                      splashRadius: 20,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      // 标签选择器 - 改进样式和动画
-                      Container(
-                        decoration: BoxDecoration(
-                          color: cardBackgroundColor,
-                          border: Border(
-                              bottom: BorderSide(
-                                  color: Colors.grey.shade700, width: 1)),
-                        ),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          child: Row(
-                            children: [
-                              '性能',
-                              '系统信息',
-                              '磁盘管理',
-                              '网络监控',
-                              '进程管理',
-                              '内存优化',
-                              '系统优化'
-                            ].map((tab) {
-                              return Padding(
-                                padding: const EdgeInsets.only(left: 10),
-                                child: TextButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      _selectedTab = tab;
-                                    });
-                                  },
-                                  style: ButtonStyle(
-                                    backgroundColor: MaterialStateProperty
-                                        .resolveWith<Color>((states) {
-                                      if (states
-                                          .contains(MaterialState.pressed)) {
-                                        return primaryColor.withOpacity(0.3);
-                                      }
-                                      return _selectedTab == tab
-                                          ? primaryColor.withOpacity(0.2)
-                                          : Colors.transparent;
-                                    }),
-                                    padding:
-                                        MaterialStateProperty.all<EdgeInsets>(
-                                            const EdgeInsets.symmetric(
-                                                horizontal: 16, vertical: 12)),
-                                    shape: MaterialStateProperty.all<
-                                        RoundedRectangleBorder>(
-                                      RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                    ),
-                                    overlayColor: MaterialStateProperty
-                                        .resolveWith<Color>((states) {
-                                      if (states
-                                          .contains(MaterialState.hovered)) {
-                                        return primaryColor.withOpacity(0.1);
-                                      }
-                                      return Colors.transparent;
-                                    }),
-                                  ),
-                                  child: Text(
-                                    tab,
-                                    style: TextStyle(
-                                      color: _selectedTab == tab
-                                          ? primaryColor
-                                          : Colors.grey[400],
-                                      fontWeight: _selectedTab == tab
-                                          ? FontWeight.w600
-                                          : FontWeight.normal,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-                      // 标签内容 - 添加动画和过渡效果
-                      Expanded(
-                        child: FadeTransition(
-                          opacity: _fadeAnimation,
-                          child: SlideTransition(
-                            position: _slideAnimation,
-                            child: _selectedTab == '性能'
-                                ? _buildPerformanceTab()
-                                : _selectedTab == '系统信息'
-                                    ? _buildSystemInfoTab()
-                                    : _buildEmptyTab(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-      ),
-    );
-  }
-
-  // 加载屏幕，提供更好的用户体验
-  Widget _buildLoadingScreen() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [primaryColor, secondaryColor],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.speed,
-                color: Colors.white,
-                size: 40,
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            '加载系统信息...',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPerformanceTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(12.0), // 减小整体页面内边距
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 性能概览标题和状态卡片
-          _buildSectionTitle('性能概览'),
-          const SizedBox(height: 12), // 减小间距
-          _buildStatusCard(),
-          const SizedBox(height: 16), // 减小间距
-
-          // 性能指标网格卡片
-          _buildMetricsGrid(),
-          const SizedBox(height: 16), // 减小间距
-
-          // CPU和内存图表卡片
-          _buildChartsCard(),
-          const SizedBox(height: 16), // 减小间距
-
-          // 操作按钮卡片
-          _buildActionButtonsCard(),
         ],
       ),
     );
@@ -713,7 +415,7 @@ class _HomeScreenState extends State<HomeScreen>
   // 构建状态卡片
   Widget _buildStatusCard() {
     return Card(
-      color: cardBackgroundColor,
+      color: getCardBackgroundColor(context),
       elevation: 4,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -780,522 +482,6 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  // 构建性能指标网格
-  Widget _buildMetricsGrid() {
-    return Card(
-      color: cardBackgroundColor,
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12.0), // 减小外部卡片内边距
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '实时性能指标',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8), // 减小标题与网格之间的间距
-            GridView.count(
-              crossAxisCount: 2,
-              mainAxisSpacing: 6, // 减小主轴间距
-              crossAxisSpacing: 6, // 减小交叉轴间距
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                _buildMetricCard(
-                  title: 'CPU 使用率',
-                  value: '${_currentCpuUsage.toStringAsFixed(1)}%',
-                  color: _getCpuColor(_currentCpuUsage),
-                  icon: Icons.memory,
-                  chartData: _cpuUsageData,
-                ),
-                _buildMetricCard(
-                  title: '内存使用率',
-                  value: '${_currentMemoryUsage.toStringAsFixed(1)}%',
-                  color: _getMemoryColor(_currentMemoryUsage),
-                  icon: Icons.storage,
-                  chartData: _memoryUsageData,
-                  subValue:
-                      '已用: ${(_usedMemory / 1024 / 1024 / 1024).toStringAsFixed(2)} GB',
-                ),
-                _buildMetricCard(
-                  title: 'GPU 使用率',
-                  value: '${_currentGpuUsage.toStringAsFixed(1)}%',
-                  color: Colors.blue,
-                  icon: Icons.gps_fixed,
-                  chartData: _gpuUsageData,
-                ),
-                _buildDiskMetricCard(),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 构建单个指标卡片
-  Widget _buildMetricCard({
-    required String title,
-    required String value,
-    required Color color,
-    required IconData icon,
-    required List<FlSpot> chartData,
-    String? subValue,
-  }) {
-    return Card(
-      color: lightCardBackgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-      ),
-      elevation: 1,
-      margin: EdgeInsets.zero, // 移除卡片外部边距
-      child: Padding(
-        padding: const EdgeInsets.all(8.0), // 进一步减小内边距
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min, // 最小化列高度
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: Colors.grey[300],
-                    fontSize: 11,
-                  ),
-                ),
-                Icon(
-                  icon,
-                  color: color,
-                  size: 14,
-                ),
-              ],
-            ),
-            const SizedBox(height: 4), // 减小间距
-            Text(
-              value,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            if (subValue != null)
-              Text(
-                subValue,
-                style: TextStyle(
-                  color: Colors.grey[400],
-                  fontSize: 9,
-                ),
-              ),
-            const SizedBox(height: 2), // 减小间距
-            // 小型曲线图替代进度条
-            SizedBox(
-              height: 8, // 缩小至原高度的1/3
-              child: LineChart(
-                LineChartData(
-                  gridData: FlGridData(show: false),
-                  titlesData: FlTitlesData(show: false),
-                  borderData: FlBorderData(show: false),
-                  minX: chartData.isNotEmpty ? chartData[0].x : 0,
-                  maxX: chartData.isNotEmpty ? chartData.last.x : 30,
-                  minY: 0,
-                  maxY: 100,
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: chartData,
-                      isCurved: true,
-                      curveSmoothness: 0.3,
-                      color: color,
-                      barWidth: 1.5, // 减小线条宽度
-                      isStrokeCapRound: true,
-                      dotData: FlDotData(show: false),
-                      belowBarData: BarAreaData(
-                        show: true,
-                        color: color.withOpacity(0.2),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 构建磁盘指标卡片（特殊格式）
-  Widget _buildDiskMetricCard() {
-    return Card(
-      color: lightCardBackgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-      ),
-      elevation: 1,
-      margin: EdgeInsets.zero, // 移除卡片外部边距
-      child: Padding(
-        padding: const EdgeInsets.all(8.0), // 进一步减小内边距
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min, // 最小化列高度
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '磁盘读写',
-                  style: TextStyle(
-                    color: Colors.grey[300],
-                    fontSize: 11,
-                  ),
-                ),
-                Icon(
-                  Icons.sd_card,
-                  color: secondaryColor,
-                  size: 14,
-                ),
-              ],
-            ),
-            const SizedBox(height: 4), // 减小间距
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.download_rounded, size: 10, color: primaryColor),
-                    const SizedBox(width: 2),
-                    Text(
-                      '${_currentDiskReadSpeed.toStringAsFixed(0)} MB/s',
-                      style: TextStyle(
-                        color: primaryColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 1), // 进一步减小间距
-                Row(
-                  children: [
-                    Icon(Icons.upload_rounded, size: 10, color: secondaryColor),
-                    const SizedBox(width: 2),
-                    Text(
-                      '${_currentDiskWriteSpeed.toStringAsFixed(0)} MB/s',
-                      style: TextStyle(
-                        color: secondaryColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            // 添加简单的进度指示，使用更紧凑的方式
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    height: 2, // 非常薄的指示条
-                    color: primaryColor.withOpacity(0.2),
-                    child: FractionallySizedBox(
-                      widthFactor: min(1.0, _currentDiskReadSpeed / 100),
-                      child: Container(
-                        height: 2,
-                        color: primaryColor,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Container(
-                    height: 2, // 非常薄的指示条
-                    color: secondaryColor.withOpacity(0.2),
-                    child: FractionallySizedBox(
-                      widthFactor: min(1.0, _currentDiskWriteSpeed / 100),
-                      child: Container(
-                        height: 2,
-                        color: secondaryColor,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 构建图表卡片
-  Widget _buildChartsCard() {
-    return Card(
-      color: cardBackgroundColor,
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12.0), // 减小内边距
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '性能趋势',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8), // 减小间距
-            // CPU使用率图表
-            _buildChartSection(
-              title: 'CPU使用率趋势',
-              data: _cpuUsageData,
-              color: primaryColor,
-              maxY: 100,
-              unit: '%',
-            ),
-            const SizedBox(height: 12), // 减小间距
-            // 内存使用率图表
-            _buildChartSection(
-              title: '内存使用率趋势',
-              data: _memoryUsageData,
-              color: successColor,
-              maxY: 100,
-              unit: '%',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 构建单个图表区域
-  Widget _buildChartSection({
-    required String title,
-    required List<FlSpot> data,
-    required Color color,
-    required double maxY,
-    required String unit,
-  }) {
-    return SizedBox(
-      height: 100, // 显著减小图表高度
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: Colors.grey[300],
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 4), // 减小间距
-          Expanded(
-            child: LineChart(
-              LineChartData(
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false, // 移除垂直网格线
-                  drawHorizontalLine: true,
-                  horizontalInterval: 20,
-                  getDrawingHorizontalLine: (value) {
-                    return FlLine(
-                      color: Colors.grey[800]!,
-                      strokeWidth: 0.5, // 减细线宽
-                    );
-                  },
-                ),
-                titlesData: FlTitlesData(
-                  show: true,
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: false,
-                    ),
-                  ),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 30, // 减小保留空间
-                      getTitlesWidget: (value, meta) {
-                        return Text(
-                          '${value.toInt()}$unit',
-                          style: TextStyle(
-                            color: Colors.grey[400],
-                            fontSize: 8, // 减小字体大小
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  topTitles:
-                      AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles:
-                      AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                ),
-                borderData: FlBorderData(
-                  show: false, // 移除边框
-                ),
-                minX: data.isNotEmpty ? data[0].x : 0,
-                maxX: data.isNotEmpty ? data.last.x : 60,
-                minY: 0,
-                maxY: maxY,
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: data,
-                    isCurved: true,
-                    curveSmoothness: 0.3,
-                    color: color,
-                    barWidth: 1.5, // 减细线宽
-                    isStrokeCapRound: true,
-                    dotData: FlDotData(show: false),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      color: color.withOpacity(0.15),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 构建操作按钮卡片
-  Widget _buildActionButtonsCard() {
-    return Card(
-      color: cardBackgroundColor,
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12.0), // 减小内边距
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '系统优化',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8), // 减小间距
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildActionButton(
-                  label: '清理内存',
-                  icon: Icons.cleaning_services,
-                  color: primaryColor,
-                  isLoading: _isCleaningMemory,
-                  onPressed: _cleanMemory,
-                ),
-                _buildActionButton(
-                  label: '优化系统',
-                  icon: Icons.auto_fix_high,
-                  color: successColor,
-                  isLoading: _isOptimizing,
-                  onPressed: _optimizeSystem,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 构建操作按钮
-  // 构建操作按钮
-  Widget _buildActionButton({
-    required String label,
-    required IconData icon,
-    required Color color,
-    required bool isLoading,
-    required VoidCallback onPressed,
-  }) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-        child: ElevatedButton(
-          onPressed: isLoading ? null : onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: isLoading ? color.withOpacity(0.7) : color,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 12), // 减小垂直内边距
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8), // 减小圆角
-            ),
-            elevation: 2, // 减小阴影
-          ),
-          child: isLoading
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(
-                      width: 12,
-                      height: 12,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 1.5,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, size: 16),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-        ),
-      ),
-    );
-  }
-
-  // 根据CPU使用率获取颜色
-  Color _getCpuColor(double usage) {
-    if (usage > 90) return dangerColor;
-    if (usage > 70) return warningColor;
-    return successColor;
-  }
-
   // 根据内存使用率获取颜色
   Color _getMemoryColor(double usage) {
     if (usage > 90) return dangerColor;
@@ -1315,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen>
 
           // 计算机基本信息卡片
           Card(
-            color: cardBackgroundColor,
+            color: getCardBackgroundColor(context),
             elevation: 4,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1358,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen>
 
           // 存储信息卡片
           Card(
-            color: cardBackgroundColor,
+            color: getCardBackgroundColor(context),
             elevation: 4,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1377,7 +563,44 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _buildStorageInfoItem(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '主磁盘 (C:)',
+                        style: TextStyle(
+                          color: Colors.grey[300],
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        '$_diskUsed / $_diskTotal',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                  // 磁盘使用率进度条
+                  SizedBox(
+                    height: 8,
+                    child: LinearProgressIndicator(
+                      value: 0.45, // 示例值：45%
+                      backgroundColor: Colors.grey[700],
+                      valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '45% 已使用',
+                    style: TextStyle(
+                      color: Colors.grey[400],
+                      fontSize: 10,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1387,7 +610,6 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  // 构建系统信息项
   Widget _buildSystemInfoItem(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1396,15 +618,14 @@ class _HomeScreenState extends State<HomeScreen>
           label,
           style: TextStyle(
             color: Colors.grey[400],
-            fontSize: 12,
+            fontSize: 11,
           ),
         ),
-        const SizedBox(height: 3),
         Text(
           value,
           style: TextStyle(
             color: Colors.white,
-            fontSize: 14,
+            fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -1412,16 +633,95 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  // 构建存储信息项
-  Widget _buildStorageInfoItem() {
-    return Card(
-      color: lightCardBackgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+  /// 根据选中的标签导航到相应的功能屏幕
+  Widget _navigateToFeatureScreen() {
+    switch (_selectedTab) {
+      case '性能':
+        return _buildPerformanceTab();
+      case '系统信息':
+        return _buildSystemInfoTab();
+      case '磁盘管理':
+        return const DiskManagerScreen();
+      case '网络监控':
+        return const NetworkMonitorScreen();
+      case '进程管理':
+        return const ProcessManagerScreen();
+      case '内存优化':
+        return const MemoryOptimizerScreen();
+      case '系统优化':
+        return const SystemOptimizerScreen();
+      default:
+        return _buildEmptyTab();
+    }
+  }
+
+  /// 构建性能监控页面
+  Widget _buildPerformanceTab() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(12.0),
+      physics: const BouncingScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle('实时性能'),
+          const SizedBox(height: 12),
+          _buildStatusCard(),
+          const SizedBox(height: 16),
+
+          // 主要性能指标卡片
+          GridView.count(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              _buildMetricCard(
+                  'CPU使用率',
+                  '${_currentCpuUsage.toStringAsFixed(1)}%',
+                  _getMemoryColor(_currentCpuUsage),
+                  Icons.memory),
+              _buildMetricCard(
+                  '内存使用率',
+                  '${_currentMemoryUsage.toStringAsFixed(1)}%',
+                  _getMemoryColor(_currentMemoryUsage),
+                  Icons.storage),
+              _buildMetricCard(
+                  'GPU使用率',
+                  '${_currentGpuUsage.toStringAsFixed(1)}%',
+                  _getMemoryColor(_currentGpuUsage),
+                  Icons.smartphone),
+              _buildMetricCard(
+                  '已用内存',
+                  '${(_usedMemory / 1024 / 1024 / 1024).toStringAsFixed(1)} GB',
+                  _getMemoryColor(_currentMemoryUsage),
+                  Icons.memory_rounded),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+          _buildSectionTitle('磁盘性能'),
+          const SizedBox(height: 12),
+          _buildDiskMetricCard(),
+
+          const SizedBox(height: 20),
+          _buildQuickActions(),
+        ],
       ),
-      elevation: 2,
+    );
+  }
+
+  /// 构建性能指标卡片
+  Widget _buildMetricCard(
+      String title, String value, Color indicatorColor, IconData icon) {
+    return Card(
+      color: getCardBackgroundColor(context),
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(12.0), // 减小内边距
+        padding: const EdgeInsets.all(12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1429,29 +729,34 @@ class _HomeScreenState extends State<HomeScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '主磁盘 (C:)',
+                  title,
                   style: TextStyle(
                     color: Colors.grey[300],
                     fontSize: 12,
                   ),
                 ),
-                Text(
-                  '$_diskUsed / $_diskTotal',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: indicatorColor.withOpacity(0.2),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 16,
+                    color: indicatorColor,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8), // 减小间距
-            LinearProgressIndicator(
-              value: 0.25, // 模拟25%使用率
-              backgroundColor: Colors.grey[700],
-              valueColor: AlwaysStoppedAnimation<Color>(secondaryColor),
-              borderRadius: BorderRadius.circular(2),
-              minHeight: 4,
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
@@ -1459,12 +764,87 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  /// 构建快速操作按钮区域
+  Widget _buildQuickActions() {
+    return Card(
+      color: getCardBackgroundColor(context),
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '快速操作',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: _cleanMemory,
+                    icon: Icon(
+                      Icons.cleaning_services,
+                      color: Colors.white,
+                    ),
+                    label: Text(
+                      _isCleaningMemory ? '清理中...' : '清理内存',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: _optimizeSystem,
+                    icon: Icon(
+                      Icons.auto_awesome,
+                      color: Colors.white,
+                    ),
+                    label: Text(
+                      _isOptimizing ? '优化中...' : '优化系统',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: secondaryColor,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 显示功能未实现的占位符界面
   Widget _buildEmptyTab() {
     return Center(
       child: Container(
         padding: const EdgeInsets.all(32.0),
         decoration: BoxDecoration(
-          color: cardBackgroundColor,
+          color: getCardBackgroundColor(context),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.grey[700]!, width: 1),
         ),
@@ -1472,18 +852,9 @@ class _HomeScreenState extends State<HomeScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.computer_outlined,
-              color: Colors.grey[500],
-              size: 64,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '功能开发中',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              Icons.install_desktop_outlined,
+              size: 48,
+              color: Colors.grey[400],
             ),
             const SizedBox(height: 8),
             Text(
@@ -1500,5 +871,62 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  // Widget _buildInfoRow已移除，使用_buildSystemInfoItem代替
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('SysMaster Pro'),
+        backgroundColor: getBackgroundColor(context),
+        actions: [
+          // 添加设置按钮到AppBar
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: _openSettings,
+            tooltip: '设置',
+          ),
+        ],
+      ),
+      backgroundColor: getBackgroundColor(context),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : FadeTransition(
+              opacity: _fadeAnimation,
+              child: SlideTransition(
+                position: _slideAnimation,
+                child: DefaultTabController(
+                  length: 2,
+                  child: Column(
+                    children: [
+                      TabBar(
+                        labelColor: primaryColor,
+                        unselectedLabelColor: Colors.grey[500],
+                        indicatorColor: primaryColor,
+                        tabs: const [
+                          Tab(text: '性能'),
+                          Tab(text: '系统信息'),
+                        ],
+                        onTap: (index) {
+                          setState(() {
+                            _selectedTab = index == 0 ? '性能' : '系统信息';
+                          });
+                        },
+                      ),
+                      Expanded(
+                        child: _navigateToFeatureScreen(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+
+  /// 打开设置页面
+  void _openSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => SettingsScreen()),
+    );
+  }
 }

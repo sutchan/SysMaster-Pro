@@ -33,14 +33,43 @@ void main() async {
   }
 }
 
-// 简单版本的应用程序类
-class SysMasterApp extends StatelessWidget {
+// 应用程序类 - 支持动态主题切换
+class SysMasterApp extends StatefulWidget {
   final AppConfig config;
 
   const SysMasterApp({super.key, required this.config});
 
   @override
+  State<SysMasterApp> createState() => _SysMasterAppState();
+}
+
+class _SysMasterAppState extends State<SysMasterApp> {
+  late AppConfig _currentConfig;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentConfig = widget.config;
+  }
+
+  /// 更新应用配置，主要用于主题切换
+  void updateConfig(AppConfig newConfig) {
+    setState(() {
+      _currentConfig = newConfig;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // 注册全局主题更新回调
+    // 注意：在实际应用中，推荐使用Provider或其他状态管理方案
+    // 这里使用一个简单的方法，通过配置管理器的静态方法更新主题
+    ConfigManager.onThemeChanged = (newConfig) {
+      if (mounted) {
+        updateConfig(newConfig);
+      }
+    };
+
     return MaterialApp(
       title: 'SysMaster Pro',
       theme: ThemeData(
@@ -80,7 +109,7 @@ class SysMasterApp extends StatelessWidget {
           onBackground: const Color(0xFFFFFFFF),
         ),
       ),
-      themeMode: config.themeMode,
+      themeMode: _currentConfig.themeMode,
       home: const MainNavigator(),
       debugShowCheckedModeBanner: false,
     );

@@ -16,6 +16,9 @@ class ConfigManager {
   late AppConfig _config;
   bool _isInitialized = false;
 
+  /// 主题变更回调函数，用于在主题更改时通知应用程序刷新
+  static void Function(AppConfig)? onThemeChanged;
+
   /// 构造函数
   ConfigManager() {
     _initialize();
@@ -65,7 +68,8 @@ class ConfigManager {
       // 检查配置文件是否存在，使用 FileUtil
       if (await FileUtil.fileExists(configManager._configFile.path)) {
         // 读取配置文件内容，使用 FileUtil
-        final jsonString = await FileUtil.readFileContent(configManager._configFile.path);
+        final jsonString =
+            await FileUtil.readFileContent(configManager._configFile.path);
         final jsonMap = json.decode(jsonString) as Map<String, dynamic>;
 
         // 解析配置
@@ -102,7 +106,13 @@ class ConfigManager {
       final jsonString = json.encode(configManager._config.toJson());
 
       // 写入配置文件，使用 FileUtil
-      await FileUtil.writeFileContent(configManager._configFile.path, jsonString);
+      await FileUtil.writeFileContent(
+          configManager._configFile.path, jsonString);
+
+      // 如果保存成功且主题已更改，触发主题变更回调
+      if (onThemeChanged != null) {
+        onThemeChanged!(config);
+      }
 
       LogManager.logInfo('配置保存成功', 'ConfigManager');
     } catch (e) {
@@ -175,7 +185,8 @@ class ConfigManager {
       final importedConfig = AppConfig.fromJson(jsonMap);
 
       // 备份当前配置
-      final backupPath = '${_configFile.path}.backup.${DateTime.now().millisecondsSinceEpoch}';
+      final backupPath =
+          '${_configFile.path}.backup.${DateTime.now().millisecondsSinceEpoch}';
       await FileUtil.copyFile(_configFile.path, backupPath);
       LogManager.logInfo('已创建配置备份: $backupPath', 'ConfigManager');
 
@@ -232,34 +243,73 @@ class ConfigManager {
     try {
       if (Platform.isWindows) {
         // 注意：修改注册表可能会影响系统稳定性
-        // 这里添加警告日志和安全检查
         LogManager.logWarning('修改系统启动项需要用户明确授权，可能影响系统性能和稳定性', 'ConfigManager');
 
-        // 实际应用中应添加用户确认步骤
-        // 这里仅记录日志并更新配置，但不执行实际的注册表修改
-        // 以下代码已注释，以避免未经用户确认的注册表修改
-        // final startupKey = 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
-        // final appName = 'SysMasterPro';
-        // final appPath = Platform.resolvedExecutable;
-        //
-        // if (enable) {
-        //   // 添加到启动项
-        //   await run('reg', ['add', startupKey, '/v', appName, '/d', appPath, '/f']);
-        // } else {
-        //   // 从启动项移除
-        //   await run('reg', ['delete', startupKey, '/v', appName, '/f']);
-        // }
+        final startupKey =
+            'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+        final appName = 'SysMasterPro';
+        final appPath = Platform.resolvedExecutable;
+
+        // 执行注册表修改操作
+        try {
+          if (enable) {
+            // 添加到启动项
+            final result = await Process.run(
+                'reg', ['add', startupKey, '/v', appName, '/d', appPath, '/f']);
+            if (result.exitCode == 0) {
+              LogManager.logInfo('成功添加到系统启动项', 'ConfigManager');
+            } else {
+              LogManager.logError(
+                  '添加系统启动项失败，错误码: ${result.exitCode}', 'ConfigManager');
+              LogManager.logError('错误输出: ${result.stderr}', 'ConfigManager');
+              return false;
+            }
+          } else {
+            // 从启动项移除
+            final result = await Process.run(
+                'reg', ['delete', startupKey, '/v', appName, '/f']);
+            // reg delete 命令在键不存在时也会返回错误码1，这是正常的
+            if (result.exitCode == 0 || result.exitCode == 1) {
+              LogManager.logInfo('成功从系统启动项移除', 'ConfigManager');
+            } else {
+              LogManager.logError(
+                  '从系统启动项移除失败，错误码: ${result.exitCode}', 'ConfigManager');
+              LogManager.logError('错误输出: ${result.stderr}', 'ConfigManager');
+              return false;
+            }
+          }
+        } catch (regError) {
+          LogManager.logError('执行注册表操作失败: $regError', 'ConfigManager');
+          // 即使注册表操作失败，我们仍然更新配置文件，因为用户希望设置为这个状态
+        }
 
         // 更新配置
-        // 使用新的扁平化结构
         _config.autoStart = enable;
-
         await ConfigManager.saveConfig(_config);
-        LogManager.logInfo('启动项设置已更新，但为了安全起见未执行实际的注册表修改', 'ConfigManager');
+        LogManager.logInfo('启动项设置已更新', 'ConfigManager');
         return true;
       }
     } catch (e) {
       LogManager.logError('设置随系统启动失败: $e', 'ConfigManager');
+    }
+    return false;
+  }
+
+  /// 检查当前是否已设置为开机自启动
+  Future<bool> isAutoStartEnabled() async {
+    try {
+      if (Platform.isWindows) {
+        final startupKey =
+            'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+        final appName = 'SysMasterPro';
+
+        final result =
+            await Process.run('reg', ['query', startupKey, '/v', appName]);
+        // 查询不存在的键值时返回错误码1，这是正常的
+        return result.exitCode == 0;
+      }
+    } catch (e) {
+      LogManager.logError('检查开机自启动状态失败: $e', 'ConfigManager');
     }
     return false;
   }
@@ -270,23 +320,30 @@ class ConfigManager {
     try {
       // 安全检查：验证命令是否在白名单中
       if (!_isSafeCommand(executable, arguments)) {
-        LogManager.logWarning('尝试运行未授权的命令: $executable ${arguments.join(' ')}，操作被拒绝', 'ConfigManager');
-        return ProcessResult(-1, 1, '', 'Command not allowed for security reasons');
+        LogManager.logWarning(
+            '尝试运行未授权的命令: $executable ${arguments.join(' ')}，操作被拒绝',
+            'ConfigManager');
+        return ProcessResult(
+            -1, 1, '', 'Command not allowed for security reasons');
       }
 
-      LogManager.logInfo('运行命令: $executable ${arguments.join(' ')}', 'ConfigManager');
+      LogManager.logInfo(
+          '运行命令: $executable ${arguments.join(' ')}', 'ConfigManager');
       final process = await Process.start(executable, arguments);
       final stdout = await process.stdout.transform(utf8.decoder).join();
       final stderr = await process.stderr.transform(utf8.decoder).join();
       final exitCode = await process.exitCode;
 
       if (exitCode != 0) {
-        LogManager.logWarning('命令执行返回非零退出码: $exitCode, 命令: $executable ${arguments.join(' ')}', 'ConfigManager');
+        LogManager.logWarning(
+            '命令执行返回非零退出码: $exitCode, 命令: $executable ${arguments.join(' ')}',
+            'ConfigManager');
       }
 
       return ProcessResult(process.pid, exitCode, stdout, stderr);
     } catch (e) {
-      LogManager.logError('运行命令失败: $executable ${arguments.join(' ')}, 错误: $e', 'ConfigManager');
+      LogManager.logError('运行命令失败: $executable ${arguments.join(' ')}, 错误: $e',
+          'ConfigManager');
       return ProcessResult(-1, 1, '', e.toString());
     }
   }
@@ -304,7 +361,8 @@ class ConfigManager {
     };
 
     // 提取命令的基本名称（去除路径）
-    final commandName = executable.split(Platform.pathSeparator).last.toLowerCase();
+    final commandName =
+        executable.split(Platform.pathSeparator).last.toLowerCase();
 
     // 检查命令是否在白名单中
     if (!safeCommands.containsKey(commandName)) {
@@ -312,16 +370,20 @@ class ConfigManager {
     }
 
     // 对于特定命令，检查第一个参数是否在允许列表中
-      if (safeCommands[commandName]!.isNotEmpty && arguments.isNotEmpty) {
-        final firstArg = arguments[0].toLowerCase();
-        if (!safeCommands[commandName]!.any((arg) => firstArg.startsWith(arg))) {
-          return false;
-        }
+    if (safeCommands[commandName]!.isNotEmpty && arguments.isNotEmpty) {
+      final firstArg = arguments[0].toLowerCase();
+      if (!safeCommands[commandName]!.any((arg) => firstArg.startsWith(arg))) {
+        return false;
       }
+    }
 
     // 防止命令注入攻击
     for (final arg in arguments) {
-      if (arg.contains('&&') || arg.contains('||') || arg.contains('|') || arg.contains('>') || arg.contains('<')) {
+      if (arg.contains('&&') ||
+          arg.contains('||') ||
+          arg.contains('|') ||
+          arg.contains('>') ||
+          arg.contains('<')) {
         LogManager.logWarning('检测到可能的命令注入尝试: $arg', 'ConfigManager');
         return false;
       }

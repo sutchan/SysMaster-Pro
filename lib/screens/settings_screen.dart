@@ -1,7 +1,10 @@
 ﻿import 'package:flutter/material.dart';
-import '../modules/log_manager.dart';
-import '../utils/config_manager.dart';
+import 'dart:io';
 import '../models/app_config.dart';
+import '../utils/config_manager.dart';
+import '../modules/log_manager.dart';
+import '../utils/system_monitor_util.dart';
+import '../utils/system_optimizer_util.dart';
 
 /// 设置页面，允许用户配置应用程序的各项参数
 class SettingsScreen extends StatefulWidget {
@@ -52,20 +55,58 @@ class SettingsScreenState extends State<SettingsScreen> {
     try {
       LogManager.logInfo('开始保存设置', 'SettingsScreen');
       // 输出保存的配置信息到日志
-      LogManager.logInfo('保存的配置: 主题=${_config.themeMode.toString()}, 自动启动=${_config.autoStart}, 通知=${_config.showNotifications}', 'SettingsScreen');
-      LogManager.logInfo('系统优化配置: 内存=${_config.memoryOptimizationEnabled}, 启动项=${_config.startupOptimizationEnabled}, 服务=${_config.servicesOptimizationEnabled}', 'SettingsScreen');
+      LogManager.logInfo(
+          '保存的配置: 主题=${_config.themeMode.toString()}, 自动启动=${_config.autoStart}, 通知=${_config.showNotifications}',
+          'SettingsScreen');
+      LogManager.logInfo(
+          '系统优化配置: 内存=${_config.memoryOptimizationEnabled}, 启动项=${_config.startupOptimizationEnabled}, 服务=${_config.servicesOptimizationEnabled}',
+          'SettingsScreen');
+      LogManager.logInfo(
+          '日志配置: 级别=${_config.logLevel}, 最大大小=${_config.maxLogSizeMB}MB',
+          'SettingsScreen');
 
       // 保存配置
       await ConfigManager.saveConfig(_config);
+
+      // 更新LogManager的日志级别
+      LogManager.setLogLevelFromString(_config.logLevel);
+
+      // 通知应用程序刷新主题
+      if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent == false) {
+        Navigator.pop(context);
+      } else {
+        // 刷新当前页面以应用新主题
+        setState(() {});
+      }
+
+      // 显示保存成功提示
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('设置已成功保存'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
 
       setState(() {
         _hasChanges = false;
       });
       LogManager.logInfo('设置已保存', 'SettingsScreen');
-      _showSnackBar('设置已成功保存');
     } catch (e) {
       LogManager.logError('保存设置失败: $e', 'SettingsScreen');
-      _showSnackBar('保存设置失败: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('保存设置失败: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -86,7 +127,7 @@ class SettingsScreenState extends State<SettingsScreen> {
         case 'autoStart':
           _config.autoStart = value;
           // 对于autoStart设置，立即调用ConfigManager的方法进行处理
-          _updateAutoStartSetting(value);
+          _applyAutoStartSetting(value);
           break;
         case 'showNotifications':
           _config.showNotifications = value;
@@ -111,26 +152,47 @@ class SettingsScreenState extends State<SettingsScreen> {
           break;
         case 'memoryOptimizationEnabled':
           _config.memoryOptimizationEnabled = value as bool;
+          if (value) {
+            _performOptimization('内存优化', SystemOptimizerUtil.optimizeMemory);
+          }
           break;
         case 'startupOptimizationEnabled':
           _config.startupOptimizationEnabled = value as bool;
+          if (value) {
+            _performOptimization('启动项优化', SystemOptimizerUtil.optimizeStartup);
+          }
           break;
         case 'servicesOptimizationEnabled':
           _config.servicesOptimizationEnabled = value as bool;
+          if (value) {
+            _performOptimization('服务优化', SystemOptimizerUtil.optimizeServices);
+          }
           break;
         case 'diskCleanupEnabled':
           _config.diskCleanupEnabled = value as bool;
+          if (value) {
+            _performOptimization('磁盘清理', SystemOptimizerUtil.cleanupDisk);
+          }
           break;
         case 'networkOptimizationEnabled':
           _config.networkOptimizationEnabled = value as bool;
+          if (value) {
+            _performOptimization('网络优化', SystemOptimizerUtil.optimizeNetwork);
+          }
+          break;
+        case 'logLevel':
+          _config.logLevel = value;
+          break;
+        case 'maxLogSizeMB':
+          _config.maxLogSizeMB = value;
           break;
       }
       _hasChanges = true;
     });
   }
 
-  /// 更新开机自启动设置
-  Future<void> _updateAutoStartSetting(bool enable) async {
+  /// 应用开机自启动设置
+  Future<void> _applyAutoStartSetting(bool enable) async {
     try {
       LogManager.logInfo('正在更新开机自启动设置: $enable', 'SettingsScreen');
       // 调用ConfigManager的方法来设置开机自启动
@@ -139,11 +201,107 @@ class SettingsScreenState extends State<SettingsScreen> {
         LogManager.logInfo('开机自启动设置更新成功', 'SettingsScreen');
       } else {
         LogManager.logWarning('开机自启动设置更新失败', 'SettingsScreen');
+        if (mounted) {
+          _showSnackBar('应用开机自启动设置失败，请确保您有足够权限');
+        }
       }
     } catch (e) {
       LogManager.logError('更新开机自启动设置时出错: $e', 'SettingsScreen');
-      _showSnackBar('更新开机自启动设置失败');
+      if (mounted) {
+        _showSnackBar('应用开机自启动设置时发生错误');
+      }
     }
+  }
+
+  /// 执行优化操作并显示进度
+  Future<void> _performOptimization(
+      String name, Future<bool> Function() optimizationFunction) async {
+    try {
+      if (!mounted) return;
+
+      // 显示加载指示器
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: Text('正在执行$name'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text('正在优化系统，请稍候...'),
+            ],
+          ),
+        ),
+      );
+
+      // 执行优化
+      final success = await optimizationFunction();
+
+      // 关闭对话框
+      if (mounted) {
+        Navigator.pop(context);
+
+        // 显示结果
+        if (success) {
+          _showSnackBar('$name执行成功');
+        } else {
+          _showSnackBar('$name执行完成，但部分操作可能未成功');
+        }
+      }
+    } catch (e) {
+      LogManager.logError('执行$name失败: $e', 'SettingsScreen');
+      if (mounted) {
+        Navigator.pop(context);
+        _showSnackBar('执行$name时发生错误: $e');
+      }
+    }
+  }
+
+  /// 重置所有设置
+  void _resetSettings() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('重置所有设置'),
+        content: const Text('确定要将所有设置重置为默认值吗？此操作不可撤销。'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (context.mounted) Navigator.pop(context);
+            },
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () async {
+              try {
+                // 获取默认配置
+                final defaultConfig = AppConfig.defaultConfig();
+                setState(() {
+                  _config = defaultConfig;
+                  _hasChanges = true;
+                });
+                // 立即保存默认配置
+                await ConfigManager.saveConfig(defaultConfig);
+                // 重置LogManager的日志级别
+                LogManager.setLogLevelFromString(defaultConfig.logLevel);
+                // 更新开机自启动设置
+                await _applyAutoStartSetting(defaultConfig.autoStart);
+
+                _showSnackBar('所有设置已重置为默认值');
+                LogManager.logInfo('设置已重置为默认值', 'SettingsScreen');
+              } catch (e) {
+                _showSnackBar('重置设置失败: $e');
+                LogManager.logError('重置设置失败: $e', 'SettingsScreen');
+              }
+              if (context.mounted) Navigator.pop(context);
+            },
+            child: const Text('重置'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -162,6 +320,9 @@ class SettingsScreenState extends State<SettingsScreen> {
           if (_hasChanges)
             TextButton(
               onPressed: _saveSettings,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.blue,
+              ),
               child: const Text('保存'),
             ),
         ],
@@ -178,9 +339,12 @@ class SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 24),
             _buildSystemOptimizationSection(),
             const SizedBox(height: 24),
+            _buildLogsSection(),
+            const SizedBox(height: 24),
             _buildSystemSection(),
             const SizedBox(height: 24),
             _buildAboutSection(),
+            const SizedBox(height: 50), // 底部留一些空白
           ],
         ),
       ),
@@ -366,6 +530,151 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// 构建日志设置部分
+  Widget _buildLogsSection() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '日志设置',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            _buildLogLevelSelector(),
+            _buildLogSizeSelector(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () {
+                    _clearLogs();
+                  },
+                  child: const Text('清除日志'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    _openLogsFolder();
+                  },
+                  child: const Text('打开日志文件夹'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建日志级别选择器
+  Widget _buildLogLevelSelector() {
+    return DropdownButtonFormField<String>(
+      value: _config.logLevel,
+      decoration: const InputDecoration(
+        labelText: '日志级别',
+        helperText: '设置日志记录的详细程度',
+      ),
+      items: _logLevelOptions.entries.map((entry) {
+        return DropdownMenuItem<String>(
+          value: entry.key,
+          child: Text(entry.value),
+        );
+      }).toList(),
+      onChanged: (value) {
+        if (value != null) {
+          _handleSettingChange('logLevel', value);
+          // 更新LogManager的日志级别
+          LogManager.setLogLevelFromString(value);
+          _showSnackBar('日志级别已更改');
+        }
+      },
+    );
+  }
+
+  /// 可用的日志级别选项
+  final Map<String, String> _logLevelOptions = {
+    'error': '仅错误',
+    'warning': '警告和错误',
+    'info': '信息、警告和错误',
+    'debug': '调试、信息、警告和错误',
+    'verbose': '详细记录所有信息',
+  };
+
+  /// 构建日志大小选择器
+  Widget _buildLogSizeSelector() {
+    return DropdownButtonFormField<int>(
+      value: _config.maxLogSizeMB,
+      decoration: const InputDecoration(
+        labelText: '最大日志大小',
+        helperText: '单个日志文件的最大大小（MB）',
+      ),
+      items: [5, 10, 20, 50, 100].map((size) {
+        return DropdownMenuItem<int>(
+          value: size,
+          child: Text('$size MB'),
+        );
+      }).toList(),
+      onChanged: (value) {
+        if (value != null) {
+          _handleSettingChange('maxLogSizeMB', value);
+          _showSnackBar('最大日志大小已更改');
+        }
+      },
+    );
+  }
+
+  /// 清除日志
+  void _clearLogs() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('清除日志'),
+        content: const Text('确定要清除所有日志文件吗？此操作不可撤销。'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (context.mounted) Navigator.pop(context);
+            },
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () async {
+              try {
+                await LogManager.clearLogs();
+                _showSnackBar('日志已清除');
+              } catch (e) {
+                _showSnackBar('清除日志失败: $e');
+              }
+              if (context.mounted) Navigator.pop(context);
+            },
+            child: const Text('清除'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 打开日志文件夹
+  void _openLogsFolder() {
+    try {
+      // 在Windows上打开日志文件夹
+      String logFolderPath = LogManager.getLogFolderPath();
+      if (Directory(logFolderPath).existsSync()) {
+        Process.start('explorer.exe', [logFolderPath]);
+        LogManager.logInfo('已打开日志文件夹', 'SettingsScreen');
+      } else {
+        _showSnackBar('日志文件夹不存在');
+      }
+    } catch (e) {
+      LogManager.logError('打开日志文件夹失败: $e', 'SettingsScreen');
+      _showSnackBar('无法打开日志文件夹');
+    }
+  }
+
   /// 构建关于部分
   Widget _buildAboutSection() {
     return Card(
@@ -391,6 +700,16 @@ class SettingsScreenState extends State<SettingsScreen> {
                 _showAboutDialog();
               },
               child: const Text('查看详情'),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                _resetSettings();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
+              child: const Text('重置所有设置'),
             ),
           ],
         ),
@@ -464,7 +783,9 @@ class SettingsScreenState extends State<SettingsScreen> {
           children: [
             ListTile(
               title: const Text('跟随系统'),
-              trailing: _config.themeMode == ThemeMode.system ? const Icon(Icons.check) : null,
+              trailing: _config.themeMode == ThemeMode.system
+                  ? const Icon(Icons.check)
+                  : null,
               onTap: () {
                 _handleSettingChange('themeMode', ThemeMode.system);
                 Navigator.pop(context);
@@ -472,7 +793,9 @@ class SettingsScreenState extends State<SettingsScreen> {
             ),
             ListTile(
               title: const Text('浅色'),
-              trailing: _config.themeMode == ThemeMode.light ? const Icon(Icons.check) : null,
+              trailing: _config.themeMode == ThemeMode.light
+                  ? const Icon(Icons.check)
+                  : null,
               onTap: () {
                 _handleSettingChange('themeMode', ThemeMode.light);
                 Navigator.pop(context);
@@ -480,7 +803,9 @@ class SettingsScreenState extends State<SettingsScreen> {
             ),
             ListTile(
               title: const Text('深色'),
-              trailing: _config.themeMode == ThemeMode.dark ? const Icon(Icons.check) : null,
+              trailing: _config.themeMode == ThemeMode.dark
+                  ? const Icon(Icons.check)
+                  : null,
               onTap: () {
                 _handleSettingChange('themeMode', ThemeMode.dark);
                 Navigator.pop(context);
@@ -580,33 +905,91 @@ class SettingsScreenState extends State<SettingsScreen> {
 
   /// 构建系统信息卡片
   Widget _buildSystemInfoCard() {
-    return Card(
-      elevation: 1,
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Windows系统信息', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            const Text('无法在应用内获取详细系统信息'),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () {
-                _openSystemInfo();
-              },
-              child: const Text('打开系统信息'),
+    return FutureBuilder<Map<String, String>>(
+      future: SystemMonitorUtil.getSystemInfo(),
+      builder: (context, snapshot) {
+        // 默认显示加载状态
+        if (!snapshot.hasData) {
+          return Card(
+            elevation: 1,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Windows系统信息',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  _buildSystemInfoRow('操作系统:', '加载中...'),
+                  _buildSystemInfoRow('系统版本:', '加载中...'),
+                  _buildSystemInfoRow('处理器:', '加载中...'),
+                  _buildSystemInfoRow('内存:', '加载中...'),
+                ],
+              ),
             ),
-          ],
-        ),
+          );
+        }
+
+        final systemInfo = snapshot.data!;
+
+        return Card(
+          elevation: 1,
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('系统信息',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                _buildSystemInfoRow('操作系统:', systemInfo['os'] ?? '未知'),
+                _buildSystemInfoRow('系统版本:', systemInfo['version'] ?? '未知'),
+                _buildSystemInfoRow('处理器:', systemInfo['processor'] ?? '未知'),
+                _buildSystemInfoRow('内存:', systemInfo['memory'] ?? '未知'),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        _openSystemInfo();
+                      },
+                      child: const Text('打开详细系统信息'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// 构建系统信息行
+  Widget _buildSystemInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
+        ],
       ),
     );
   }
 
   /// 打开系统信息
   void _openSystemInfo() {
-    // 这里可以添加打开Windows系统信息的代码
-    _showSnackBar('此功能将在未来版本中实现');
+    try {
+      // 在Windows上打开系统信息
+      Process.start('msinfo32.exe', []);
+      LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
+    } catch (e) {
+      LogManager.logError('打开系统信息失败: $e', 'SettingsScreen');
+      _showSnackBar('无法打开系统信息面板');
+    }
   }
 
   /// 显示关于对话框
