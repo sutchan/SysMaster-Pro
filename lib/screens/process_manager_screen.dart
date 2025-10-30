@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../modules/process_manager.dart';
+import 'dart:async';
 
 class ProcessManagerScreen extends StatefulWidget {
   const ProcessManagerScreen({super.key});
@@ -17,34 +19,48 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   bool _sortAscending = false;
   ProcessManager? _processManager;
 
+  Timer? _refreshTimer;
+
   @override
   void initState() {
     super.initState();
     _initialize();
   }
 
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
   Future<void> _initialize() async {
     _processManager = ProcessManager();
     await _loadProcesses();
-    // 设置定期刷新
-    // Timer.periodic(const Duration(seconds: 3), (timer) => _loadProcesses());
+    // 设置定期刷新，每3秒更新一次
+    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+      if (mounted) {
+        _loadProcesses();
+      } else {
+        timer.cancel();
+      }
+    });
   }
 
   Future<void> _loadProcesses() async {
     if (!mounted) return;
-    
+
     setState(() {
       _isLoading = true;
     });
 
     try {
       final processes = await _processManager?.getRunningProcesses() ?? [];
-      
+
       // 过滤系统进程
-      final filtered = _showSystemProcesses 
-          ? processes 
+      final filtered = _showSystemProcesses
+          ? processes
           : processes.where((p) => !_isSystemProcess(p)).toList();
-      
+
       setState(() {
         _processes = filtered;
         _applySearchAndSort();
@@ -67,9 +83,9 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   bool _isSystemProcess(ProcessInfo process) {
     // 简单判断系统进程的逻辑
     final systemNames = ['system', 'svchost', 'winlogon', 'csrss', 'lsass'];
-    final lowerName = process.name.toLowerCase();
-    return systemNames.any((name) => lowerName.contains(name)) || 
-           process.pid < 1000;
+    final lowerName = process.processName.toLowerCase();
+    return systemNames.any((name) => lowerName.contains(name)) ||
+        process.processId < 1000;
   }
 
   void _applySearchAndSort() {
@@ -77,83 +93,178 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     var filtered = _processes;
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();
-      filtered = _processes.where((p) => 
-        p.name.toLowerCase().contains(query) ||
-        p.description?.toLowerCase().contains(query) == true
-      ).toList();
+      filtered = _processes
+          .where((p) =>
+              p.processName.toLowerCase().contains(query) ||
+              p.description.toLowerCase().contains(query))
+          .toList();
     }
 
     // 排序
     switch (_sortBy) {
       case 'cpu':
-        filtered.sort((a, b) => _sortAscending ? 
-            a.cpuUsage.compareTo(b.cpuUsage) : 
-            b.cpuUsage.compareTo(a.cpuUsage));
+        filtered.sort((a, b) => _sortAscending
+            ? a.cpuUsagePercent.compareTo(b.cpuUsagePercent)
+            : b.cpuUsagePercent.compareTo(a.cpuUsagePercent));
         break;
       case 'memory':
-        filtered.sort((a, b) => _sortAscending ? 
-            a.memoryUsage.compareTo(b.memoryUsage) : 
-            b.memoryUsage.compareTo(a.memoryUsage));
+        filtered.sort((a, b) => _sortAscending
+            ? a.memoryUsageMB.compareTo(b.memoryUsageMB)
+            : b.memoryUsageMB.compareTo(a.memoryUsageMB));
         break;
       case 'pid':
-        filtered.sort((a, b) => _sortAscending ? 
-            a.pid.compareTo(b.pid) : 
-            b.pid.compareTo(a.pid));
+        filtered.sort((a, b) => _sortAscending
+            ? a.processId.compareTo(b.processId)
+            : b.processId.compareTo(a.processId));
         break;
       case 'name':
-        filtered.sort((a, b) => _sortAscending ? 
-            a.name.compareTo(b.name) : 
-            b.name.compareTo(a.name));
+        filtered.sort((a, b) => _sortAscending
+            ? a.processName.compareTo(b.processName)
+            : b.processName.compareTo(a.processName));
         break;
     }
 
     _filteredProcesses = filtered;
   }
 
-  Future<void> _terminateProcess(int pid, String name) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
+  Future<void> _viewProcessDetails(ProcessInfo process) async {
+    if (!mounted) return;
+
+    final buildContext = context;
+    // 计算进程运行时间
+    final uptime = DateTime.now().difference(process.startTime);
+    final formattedUptime = _formatDuration(uptime);
+
+    await showDialog(
+      context: buildContext,
       builder: (context) => AlertDialog(
-        title: const Text('结束进程'),
-        content: Text('确定要结束进程 $name (PID: $pid) 吗？'),
+        title: const Text('进程详情'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildDetailRow('进程名称', process.processName),
+              _buildDetailRow('进程ID', process.processId.toString()),
+              _buildDetailRow(
+                  '可执行文件',
+                  process.executablePath.isEmpty
+                      ? '未知'
+                      : process.executablePath),
+              _buildDetailRow(
+                  'CPU使用率', '${process.cpuUsagePercent.toStringAsFixed(1)}%'),
+              _buildDetailRow('内存使用', '${process.memoryUsageMB} MB'),
+              _buildDetailRow('用户名', process.userName),
+              _buildDetailRow('启动时间', process.startTime.toString()),
+              _buildDetailRow('运行时间', formattedUptime),
+              _buildDetailRow('描述', process.description),
+            ],
+          ),
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('关闭'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('确定', style: TextStyle(color: Colors.red)),
+            onPressed: () {
+              Navigator.pop(context);
+              _terminateProcess(process.processId, process.processName, false);
+            },
+            child: const Text('结束进程', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
-    ) ?? false;
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        children: [
+          Text(
+            '$label: ',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    final days = duration.inDays;
+    final hours = duration.inHours % 24;
+    final minutes = duration.inMinutes % 60;
+    final seconds = duration.inSeconds % 60;
+
+    final parts = <String>[];
+    if (days > 0) parts.add('$days天');
+    if (hours > 0) parts.add('$hours小时');
+    if (minutes > 0) parts.add('$minutes分钟');
+    if (seconds > 0) parts.add('$seconds秒');
+
+    return parts.isNotEmpty ? parts.join(' ') : '少于1秒';
+  }
+
+  Future<void> _terminateProcess(int pid, String name, bool force) async {
+    final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('结束进程'),
+            content: Text('确定要结束进程 $name (PID: $pid) 吗？'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('取消'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('确定', style: TextStyle(color: Colors.red)),
+              ),
+            ],
+          ),
+        ) ??
+        false;
 
     if (confirmed) {
+      final buildContext = context;
       try {
-        final success = await _processManager?.terminateProcess(pid) ?? false;
+        final success =
+            await _processManager?.terminateProcess(pid, force: force) ?? false;
+
+        if (!buildContext.mounted) return;
+
         if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
+          ScaffoldMessenger.of(buildContext).showSnackBar(
             SnackBar(content: Text('进程 $name 已成功结束')),
           );
           await _loadProcesses();
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
+          ScaffoldMessenger.of(buildContext).showSnackBar(
             SnackBar(content: Text('结束进程失败')),
           );
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('结束进程时出错: $e')),
-        );
+        if (buildContext.mounted) {
+          ScaffoldMessenger.of(buildContext).showSnackBar(
+            SnackBar(content: Text('结束进程时出错: $e')),
+          );
+        }
       }
     }
   }
 
-  String _formatMemory(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+  String _formatMemory(int mb) {
+    if (mb < 1024) return '$mb MB';
+    return '${(mb / 1024).toStringAsFixed(2)} GB';
   }
 
   @override
@@ -209,9 +320,13 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildStatItem('总进程数', _processes.length.toString()),
-                    _buildStatItem('占用CPU', '${_processes.map((p) => p.cpuUsage).fold(0.0, (a, b) => a + b).round()}%'),
-                    _buildStatItem('占用内存', 
-                      _formatMemory(_processes.map((p) => p.memoryUsage).fold(0, (a, b) => a + b))),
+                    _buildStatItem('占用CPU',
+                        '${(_processes.map((p) => p.cpuUsagePercent).fold(0.0, (a, b) => a + b)).round()}%'),
+                    _buildStatItem(
+                        '占用内存',
+                        _formatMemory(_processes
+                            .map((p) => p.memoryUsageMB * 1024 * 1024) // 转换为字节
+                            .fold(0, (a, b) => a + b))),
                     ElevatedButton.icon(
                       icon: const Icon(Icons.refresh),
                       label: const Text('刷新'),
@@ -240,7 +355,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   Widget _buildStatItem(String label, String value) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        Text(value,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
       ],
     );
@@ -293,7 +409,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             },
           ),
           DataColumn(
-            label: const Text('状态'),
+            label: const Text('用户'),
           ),
           DataColumn(
             label: const Text('操作'),
@@ -301,53 +417,62 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         ],
         rows: _filteredProcesses.map((process) {
           return DataRow(
+            onSelectChanged: (selected) {
+              if (selected != null && selected) {
+                _viewProcessDetails(process);
+              }
+            },
             cells: [
               DataCell(
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(process.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    if (process.description != null) 
-                      Text(process.description!, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    Text(process.processName,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(process.description,
+                        style:
+                            const TextStyle(fontSize: 12, color: Colors.grey),
+                        overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
-              DataCell(Text(process.pid.toString())),
+              DataCell(Text(process.processId.toString())),
               DataCell(
                 Stack(
                   children: [
-                    Text(process.cpuUsage.toStringAsFixed(1)),
+                    Text(process.cpuUsagePercent.toStringAsFixed(1)),
                     LinearProgressIndicator(
-                      value: process.cpuUsage / 100,
+                      value: process.cpuUsagePercent / 100,
                       minHeight: 4,
                       backgroundColor: Colors.transparent,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        process.cpuUsage > 70 ? Colors.red : 
-                        process.cpuUsage > 40 ? Colors.orange : Colors.green,
+                        process.cpuUsagePercent > 70
+                            ? Colors.red
+                            : process.cpuUsagePercent > 40
+                                ? Colors.orange
+                                : Colors.green,
                       ),
                     ),
                   ],
                 ),
               ),
-              DataCell(Text(_formatMemory(process.memoryUsage))),
+              DataCell(Text('${process.memoryUsageMB} MB')),
+              DataCell(Text(process.userName)),
               DataCell(
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: process.status == 'Running' ? Colors.green : Colors.grey,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    process.status,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
-                  ),
-                ),
-              ),
-              DataCell(
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.red),
-                  onPressed: () => _terminateProcess(process.pid, process.name),
-                  tooltip: '结束进程',
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.info_outline, color: Colors.blue),
+                      onPressed: () => _viewProcessDetails(process),
+                      tooltip: '查看详情',
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: Colors.red),
+                      onPressed: () => _terminateProcess(
+                          process.processId, process.processName, false),
+                      tooltip: '结束进程',
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -355,90 +480,5 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         }).toList(),
       ),
     );
-  }
-}
-
-// 模拟数据类
-class ProcessInfo {
-  final int pid;
-  final String name;
-  final String? description;
-  final double cpuUsage;
-  final int memoryUsage; // 字节
-  final String status;
-  final String username;
-
-  ProcessInfo({
-    required this.pid,
-    required this.name,
-    this.description,
-    required this.cpuUsage,
-    required this.memoryUsage,
-    required this.status,
-    required this.username,
-  });
-}
-
-// 为了确保代码能运行，扩展ProcessManager类
-class ProcessManager {
-  Future<List<ProcessInfo>> getRunningProcesses() async {
-    // 模拟数据
-    return [
-      ProcessInfo(
-        pid: 1234,
-        name: 'chrome.exe',
-        description: 'Google Chrome',
-        cpuUsage: 15.3,
-        memoryUsage: 512 * 1024 * 1024,
-        status: 'Running',
-        username: 'user',
-      ),
-      ProcessInfo(
-        pid: 2345,
-        name: 'firefox.exe',
-        description: 'Mozilla Firefox',
-        cpuUsage: 8.7,
-        memoryUsage: 400 * 1024 * 1024,
-        status: 'Running',
-        username: 'user',
-      ),
-      ProcessInfo(
-        pid: 3456,
-        name: 'explorer.exe',
-        description: 'Windows Explorer',
-        cpuUsage: 2.1,
-        memoryUsage: 150 * 1024 * 1024,
-        status: 'Running',
-        username: 'user',
-      ),
-      ProcessInfo(
-        pid: 4567,
-        name: 'notepad.exe',
-        description: 'Notepad',
-        cpuUsage: 0.5,
-        memoryUsage: 10 * 1024 * 1024,
-        status: 'Running',
-        username: 'user',
-      ),
-      ProcessInfo(
-        pid: 5678,
-        name: 'vscode.exe',
-        description: 'Visual Studio Code',
-        cpuUsage: 12.8,
-        memoryUsage: 250 * 1024 * 1024,
-        status: 'Running',
-        username: 'user',
-      ),
-    ];
-  }
-
-  Future<bool> terminateProcess(int pid) async {
-    // 模拟终止进程
-    print('终止进程 $pid');
-    return true;
-  }
-
-  Future<int> getRunningProcessesCount() async {
-    return 5;
   }
 }

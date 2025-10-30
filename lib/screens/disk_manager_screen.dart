@@ -14,7 +14,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   bool _isScanning = false;
   double _scanProgress = 0.0;
   String _scanStatus = '';
-  
+
   @override
   void initState() {
     super.initState();
@@ -24,7 +24,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   Future<void> _loadDiskInfo() async {
     // 模拟加载磁盘信息
     await Future.delayed(const Duration(seconds: 1));
-    
+
     setState(() {
       // 模拟磁盘数据
       _disks = [
@@ -32,7 +32,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           id: 'C',
           name: '系统盘 (C:)',
           totalSpace: 250 * 1024 * 1024 * 1024, // 250GB
-          freeSpace: 85 * 1024 * 1024 * 1024,   // 85GB
+          freeSpace: 85 * 1024 * 1024 * 1024, // 85GB
           type: 'SSD',
           fileSystem: 'NTFS',
           health: 95,
@@ -41,7 +41,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           id: 'D',
           name: '数据盘 (D:)',
           totalSpace: 1000 * 1024 * 1024 * 1024, // 1TB
-          freeSpace: 320 * 1024 * 1024 * 1024,   // 320GB
+          freeSpace: 320 * 1024 * 1024 * 1024, // 320GB
           type: 'HDD',
           fileSystem: 'NTFS',
           health: 82,
@@ -49,14 +49,14 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         DiskInfo(
           id: 'E',
           name: '备份盘 (E:)',
-          totalSpace: 500 * 1024 * 1024 * 1024,  // 500GB
-          freeSpace: 420 * 1024 * 1024 * 1024,   // 420GB
+          totalSpace: 500 * 1024 * 1024 * 1024, // 500GB
+          freeSpace: 420 * 1024 * 1024 * 1024, // 420GB
           type: 'HDD',
           fileSystem: 'NTFS',
           health: 78,
         ),
       ];
-      
+
       // 模拟文件分类数据
       _fileCategories = [
         FileCategory('图片', 15 * 1024 * 1024 * 1024, Colors.blue),
@@ -66,7 +66,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         FileCategory('应用程序', 18 * 1024 * 1024 * 1024, Colors.orange),
         FileCategory('其他', 35 * 1024 * 1024 * 1024, Colors.grey),
       ];
-      
+
       // 模拟大文件数据
       _largeFiles = [
         LargeFile(
@@ -116,10 +116,10 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
     final totalSteps = 100;
     for (int i = 0; i <= totalSteps; i++) {
       await Future.delayed(const Duration(milliseconds: 50));
-      
+
       setState(() {
         _scanProgress = i / totalSteps;
-        
+
         if (i < 20) {
           _scanStatus = '扫描系统文件...';
         } else if (i < 40) {
@@ -144,47 +144,58 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         FileCategory('应用程序', 20 * 1024 * 1024 * 1024, Colors.orange),
         FileCategory('其他', 36 * 1024 * 1024 * 1024, Colors.grey),
       ];
-      
+
       _isScanning = false;
       _scanStatus = '扫描完成';
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('磁盘扫描完成')),
-    );
-  }
-
-  Future<void> _defragmentDisk(String diskId) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('磁盘碎片整理'),
-        content: Text('确定要对 $diskId 盘进行碎片整理吗？这可能需要一些时间。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('确定'),
-          ),
-        ],
-      ),
-    ) ?? false;
-
-    if (confirmed) {
-      // 这里应该实现实际的磁盘碎片整理逻辑
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('开始对 $diskId 盘进行碎片整理...')),
+        const SnackBar(content: Text('磁盘扫描完成')),
       );
     }
   }
 
+  Future<void> _defragmentDisk(String diskId) async {
+    final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('磁盘碎片整理'),
+            content: Text('确定要对 $diskId 盘进行碎片整理吗？这可能需要一些时间。'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('取消'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('确定'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+
+    if (confirmed) {
+      // 这里应该实现实际的磁盘碎片整理逻辑
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('开始对 $diskId 盘进行碎片整理...')),
+        );
+      }
+    }
+  }
+
   String _formatBytes(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+    if (bytes < 1024) {
+      return '$bytes B';
+    }
+    if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(2)} KB';
+    }
+    if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+    }
     return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
 
@@ -204,18 +215,18 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('磁盘列表', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('磁盘列表',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
-                    
-                    for (var disk in _disks)
-                      _buildDiskCard(disk),
+                    for (var disk in _disks) _buildDiskCard(disk),
                   ],
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // 磁盘扫描和分析
             Card(
               elevation: 4,
@@ -227,7 +238,9 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('磁盘分析', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        const Text('磁盘分析',
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
                         ElevatedButton.icon(
                           icon: const Icon(Icons.search),
                           label: const Text('扫描磁盘'),
@@ -238,9 +251,9 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                         ),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     // 扫描进度
                     if (_isScanning)
                       Column(
@@ -251,16 +264,20 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                           const SizedBox(height: 16),
                         ],
                       ),
-                    
+
                     // 文件分类
-                    const Text('文件分类', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    const Text('文件分类',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     _buildFileCategories(),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // 大文件列表
-                    const Text('占用空间最大的文件', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    const Text('占用空间最大的文件',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     _buildLargeFilesList(),
                   ],
@@ -276,16 +293,24 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   Widget _buildDiskCard(DiskInfo disk) {
     final usedSpace = disk.totalSpace - disk.freeSpace;
     final usagePercentage = (usedSpace / disk.totalSpace) * 100;
-    
+
     Color progressColor;
-    if (usagePercentage > 80) progressColor = Colors.red;
-    else if (usagePercentage > 60) progressColor = Colors.orange;
-    else progressColor = Colors.green;
+    if (usagePercentage > 80) {
+      progressColor = Colors.red;
+    } else if (usagePercentage > 60) {
+      progressColor = Colors.orange;
+    } else {
+      progressColor = Colors.green;
+    }
 
     Color healthColor;
-    if (disk.health > 90) healthColor = Colors.green;
-    else if (disk.health > 70) healthColor = Colors.orange;
-    else healthColor = Colors.red;
+    if (disk.health > 90) {
+      healthColor = Colors.green;
+    } else if (disk.health > 70) {
+      healthColor = Colors.orange;
+    } else {
+      healthColor = Colors.red;
+    }
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
@@ -297,13 +322,16 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('${disk.name} (${disk.type})', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Text('${disk.health}% 健康', style: TextStyle(color: healthColor)),
+                Text('${disk.name} (${disk.type})',
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
+                Text('${disk.health}% 健康',
+                    style: TextStyle(color: healthColor)),
               ],
             ),
-            
+
             const SizedBox(height: 12),
-            
+
             // 空间使用进度条
             LinearProgressIndicator(
               value: usagePercentage / 100,
@@ -311,23 +339,25 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
               backgroundColor: Colors.grey.shade200,
               valueColor: AlwaysStoppedAnimation<Color>(progressColor),
             ),
-            
+
             const SizedBox(height: 8),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('已用: ${_formatBytes(usedSpace)} (${usagePercentage.toStringAsFixed(1)}%)'),
+                Text(
+                    '已用: ${_formatBytes(usedSpace)} (${usagePercentage.toStringAsFixed(1)}%)'),
                 Text('可用: ${_formatBytes(disk.freeSpace)}'),
                 Text('总计: ${_formatBytes(disk.totalSpace)}'),
               ],
             ),
-            
+
             const SizedBox(height: 12),
-            
+
             Row(
               children: [
-                Text('文件系统: ${disk.fileSystem}', style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                Text('文件系统: ${disk.fileSystem}',
+                    style: const TextStyle(fontSize: 14, color: Colors.grey)),
                 const Spacer(),
                 TextButton(
                   onPressed: () => _defragmentDisk(disk.id),
@@ -346,8 +376,9 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   }
 
   Widget _buildFileCategories() {
-    final totalSize = _fileCategories.map((cat) => cat.size).reduce((a, b) => a + b);
-    
+    final totalSize =
+        _fileCategories.map((cat) => cat.size).reduce((a, b) => a + b);
+
     return Column(
       children: [
         // 饼图预览
@@ -357,18 +388,25 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             painter: PieChartPainter(categories: _fileCategories),
           ),
         ),
-        
+
         // 图例
         Wrap(
           spacing: 16,
           runSpacing: 8,
           children: _fileCategories.map((category) {
-            final percentage = (category.size / totalSize * 100).toStringAsFixed(1);
+            final percentage =
+                (category.size / totalSize * 100).toStringAsFixed(1);
             return Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(width: 12, height: 12, color: category.color, margin: const EdgeInsets.only(right: 4)),
-                Text('${category.name}: ${_formatBytes(category.size)} ($percentage%)', style: const TextStyle(fontSize: 14)),
+                Container(
+                    width: 12,
+                    height: 12,
+                    color: category.color,
+                    margin: const EdgeInsets.only(right: 4)),
+                Text(
+                    '${category.name}: ${_formatBytes(category.size)} ($percentage%)',
+                    style: const TextStyle(fontSize: 14)),
               ],
             );
           }).toList(),
@@ -476,7 +514,7 @@ class DiskInfo {
   final String id;
   final String name;
   final int totalSpace; // 字节
-  final int freeSpace;  // 字节
+  final int freeSpace; // 字节
   final String type;
   final String fileSystem;
   final int health; // 百分比
@@ -524,18 +562,18 @@ class PieChartPainter extends CustomPainter {
     final centerX = size.width / 2;
     final centerY = size.height / 2;
     final radius = size.width / 3;
-    
+
     final totalSize = categories.map((cat) => cat.size).reduce((a, b) => a + b);
-    
+
     double startAngle = -90 * 3.14159265359 / 180; // 从顶部开始
-    
+
     for (var category in categories) {
       final sweepAngle = (category.size / totalSize) * 2 * 3.14159265359;
-      
+
       final paint = Paint()
         ..color = category.color
         ..style = PaintingStyle.fill;
-      
+
       canvas.drawArc(
         Rect.fromCircle(center: Offset(centerX, centerY), radius: radius),
         startAngle,
@@ -543,15 +581,15 @@ class PieChartPainter extends CustomPainter {
         true,
         paint,
       );
-      
+
       startAngle += sweepAngle;
     }
-    
+
     // 绘制中心圆创建环形效果
     final centerPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
-    
+
     canvas.drawCircle(Offset(centerX, centerY), radius / 2, centerPaint);
   }
 

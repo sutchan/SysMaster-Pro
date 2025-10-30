@@ -11,16 +11,22 @@ class NetworkMonitorScreen extends StatefulWidget {
 class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   // 网络状态数据
   NetworkStatus _networkStatus = NetworkStatus();
-  List<NetworkTrafficPoint> _downloadHistory = List.generate(30, (_) => NetworkTrafficPoint(DateTime.now().subtract(Duration(seconds: 29 - _)), 0));
-  List<NetworkTrafficPoint> _uploadHistory = List.generate(30, (_) => NetworkTrafficPoint(DateTime.now().subtract(Duration(seconds: 29 - _)), 0));
+  final List<NetworkTrafficPoint> _downloadHistory = List.generate(
+      30,
+      (index) => NetworkTrafficPoint(
+          DateTime.now().subtract(Duration(seconds: 29 - index)), 0));
+  final List<NetworkTrafficPoint> _uploadHistory = List.generate(
+      30,
+      (index) => NetworkTrafficPoint(
+          DateTime.now().subtract(Duration(seconds: 29 - index)), 0));
 
   List<ProcessNetworkUsage> _processNetworkUsage = [];
   List<NetworkAdapter> _networkAdapters = [];
-  
+
   // 状态
   bool _isMonitoring = true;
   Timer? _monitoringTimer;
-  
+
   @override
   void initState() {
     super.initState();
@@ -63,8 +69,10 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
     // 初始化进程网络使用数据
     _processNetworkUsage = [
-      ProcessNetworkUsage('chrome.exe', 'Google Chrome', 15.2, 2.5, 250 * 1024, 45 * 1024),
-      ProcessNetworkUsage('firefox.exe', 'Mozilla Firefox', 8.7, 1.2, 120 * 1024, 25 * 1024),
+      ProcessNetworkUsage(
+          'chrome.exe', 'Google Chrome', 15.2, 2.5, 250 * 1024, 45 * 1024),
+      ProcessNetworkUsage(
+          'firefox.exe', 'Mozilla Firefox', 8.7, 1.2, 120 * 1024, 25 * 1024),
       ProcessNetworkUsage('wechat.exe', '微信', 3.5, 0.8, 50 * 1024, 15 * 1024),
       ProcessNetworkUsage('steam.exe', 'Steam', 1.2, 0.3, 20 * 1024, 8 * 1024),
       ProcessNetworkUsage('system', '系统进程', 0.8, 0.5, 15 * 1024, 12 * 1024),
@@ -73,9 +81,9 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
     // 初始化网络状态
     _networkStatus = NetworkStatus(
       downloadSpeed: (25.3 * 1024 * 1024).toInt(), // 25.3 MB/s
-      uploadSpeed: (3.2 * 1024 * 1024).toInt(),    // 3.2 MB/s
+      uploadSpeed: (3.2 * 1024 * 1024).toInt(), // 3.2 MB/s
       totalDownload: 125 * 1024 * 1024 * 1024, // 125 GB
-      totalUpload: 25 * 1024 * 1024 * 1024,    // 25 GB
+      totalUpload: 25 * 1024 * 1024 * 1024, // 25 GB
       ping: 15,
       packetLoss: 0.5,
       isOnline: true,
@@ -99,35 +107,43 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
     setState(() {
       // 模拟网络速度波动
       final random = (DateTime.now().millisecond % 100) / 100.0;
-      _networkStatus.downloadSpeed = (_networkStatus.downloadSpeed * (0.9 + random * 0.2)).round();
-      _networkStatus.uploadSpeed = (_networkStatus.uploadSpeed * (0.9 + random * 0.2)).round();
-      
+      _networkStatus.downloadSpeed =
+          (_networkStatus.downloadSpeed * (0.9 + random * 0.2)).round();
+      _networkStatus.uploadSpeed =
+          (_networkStatus.uploadSpeed * (0.9 + random * 0.2)).round();
+
       // 模拟ping值变化
       _networkStatus.ping = (15 + (random - 0.5) * 10).round().clamp(5, 50);
-      
+
       // 更新总流量
-      _networkStatus.totalDownload += _networkStatus.downloadSpeed / 1024; // 加上1秒的下载量
-      _networkStatus.totalUpload += _networkStatus.uploadSpeed / 1024;     // 加上1秒的上传量
+      _networkStatus.totalDownload +=
+          _networkStatus.downloadSpeed / 1024; // 加上1秒的下载量
+      _networkStatus.totalUpload +=
+          _networkStatus.uploadSpeed / 1024; // 加上1秒的上传量
     });
   }
 
   void _updateTrafficHistory() {
     final now = DateTime.now();
-    
+
     setState(() {
       // 移除最旧的数据点
       _downloadHistory.removeAt(0);
       _uploadHistory.removeAt(0);
-      
+
       // 添加新的数据点
-      _downloadHistory.add(NetworkTrafficPoint(now, _networkStatus.downloadSpeed));
+      _downloadHistory
+          .add(NetworkTrafficPoint(now, _networkStatus.downloadSpeed));
       _uploadHistory.add(NetworkTrafficPoint(now, _networkStatus.uploadSpeed));
     });
   }
 
   Future<void> _runSpeedTest() async {
+    // 创建本地context引用
+    final buildContext = context;
+
     showDialog(
-      context: context,
+      context: buildContext,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text('网络测速'),
@@ -144,13 +160,19 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
     // 模拟测速过程
     await Future.delayed(const Duration(seconds: 5));
-    
+
+    // 检查context是否仍然有效
+    if (!buildContext.mounted) return;
+
     // 关闭对话框
-    Navigator.pop(context);
-    
+    Navigator.pop(buildContext);
+
+    // 检查context是否仍然有效
+    if (!buildContext.mounted) return;
+
     // 显示测速结果
     showDialog(
-      context: context,
+      context: buildContext,
       builder: (context) => AlertDialog(
         title: const Text('测速结果'),
         content: Column(
@@ -198,16 +220,18 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('网络状态', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        const Text('网络状态',
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
                         ElevatedButton(
                           onPressed: _runSpeedTest,
                           child: const Text('测速'),
                         ),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     // 网络连接状态
                     Row(
                       children: [
@@ -215,7 +239,9 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                           width: 12,
                           height: 12,
                           decoration: BoxDecoration(
-                            color: _networkStatus.isOnline ? Colors.green : Colors.red,
+                            color: _networkStatus.isOnline
+                                ? Colors.green
+                                : Colors.red,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -226,26 +252,34 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         ),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     // 速度指标
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildSpeedMetric('下载速度', '${_formatBytes(_networkStatus.downloadSpeed)}/s', Colors.blue),
-                        _buildSpeedMetric('上传速度', '${_formatBytes(_networkStatus.uploadSpeed)}/s', Colors.green),
-                        _buildSpeedMetric('延迟', '${_networkStatus.ping} ms', Colors.purple),
-                        _buildSpeedMetric('丢包率', '${_networkStatus.packetLoss}%', Colors.orange),
+                        _buildSpeedMetric(
+                            '下载速度',
+                            '${_formatBytes(_networkStatus.downloadSpeed)}/s',
+                            Colors.blue),
+                        _buildSpeedMetric(
+                            '上传速度',
+                            '${_formatBytes(_networkStatus.uploadSpeed)}/s',
+                            Colors.green),
+                        _buildSpeedMetric(
+                            '延迟', '${_networkStatus.ping} ms', Colors.purple),
+                        _buildSpeedMetric('丢包率',
+                            '${_networkStatus.packetLoss}%', Colors.orange),
                       ],
                     ),
                   ],
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // 流量监控图表
             Card(
               elevation: 4,
@@ -254,9 +288,11 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('实时流量监控', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('实时流量监控',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
-                    
+
                     // 流量图表
                     SizedBox(
                       height: 200,
@@ -269,22 +305,30 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         ),
                       ),
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     // 图例
                     Row(
                       children: [
                         Row(
                           children: [
-                            Container(width: 12, height: 12, color: Colors.blue, margin: const EdgeInsets.only(right: 4)),
+                            Container(
+                                width: 12,
+                                height: 12,
+                                color: Colors.blue,
+                                margin: const EdgeInsets.only(right: 4)),
                             const Text('下载', style: TextStyle(fontSize: 14)),
                           ],
                         ),
                         const SizedBox(width: 24),
                         Row(
                           children: [
-                            Container(width: 12, height: 12, color: Colors.green, margin: const EdgeInsets.only(right: 4)),
+                            Container(
+                                width: 12,
+                                height: 12,
+                                color: Colors.green,
+                                margin: const EdgeInsets.only(right: 4)),
                             const Text('上传', style: TextStyle(fontSize: 14)),
                           ],
                         ),
@@ -304,9 +348,9 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // 适配器信息
             Card(
               elevation: 4,
@@ -315,9 +359,10 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('网络适配器', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('网络适配器',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
-                    
                     for (var adapter in _networkAdapters)
                       Card(
                         margin: const EdgeInsets.only(bottom: 16),
@@ -327,36 +372,51 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(adapter.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                  Text(adapter.name,
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold)),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: adapter.isConnected ? Colors.green : Colors.grey,
+                                      color: adapter.isConnected
+                                          ? Colors.green
+                                          : Colors.grey,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
                                       adapter.isConnected ? '已连接' : '未连接',
-                                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                                      style: const TextStyle(
+                                          color: Colors.white, fontSize: 12),
                                     ),
                                   ),
                                 ],
                               ),
-                              
                               if (adapter.isConnected)
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('MAC地址: ${adapter.macAddress}', style: const TextStyle(fontSize: 14)),
-                                    Text('IPv4地址: ${adapter.ipv4Address}', style: const TextStyle(fontSize: 14)),
+                                    Text('MAC地址: ${adapter.macAddress}',
+                                        style: const TextStyle(fontSize: 14)),
+                                    Text('IPv4地址: ${adapter.ipv4Address}',
+                                        style: const TextStyle(fontSize: 14)),
                                     if (adapter.ipv6Address.isNotEmpty)
-                                      Text('IPv6地址: ${adapter.ipv6Address}', style: const TextStyle(fontSize: 14)),
-                                    Text('子网掩码: ${adapter.subnetMask}', style: const TextStyle(fontSize: 14)),
-                                    Text('默认网关: ${adapter.gateway}', style: const TextStyle(fontSize: 14)),
+                                      Text('IPv6地址: ${adapter.ipv6Address}',
+                                          style: const TextStyle(fontSize: 14)),
+                                    Text('子网掩码: ${adapter.subnetMask}',
+                                        style: const TextStyle(fontSize: 14)),
+                                    Text('默认网关: ${adapter.gateway}',
+                                        style: const TextStyle(fontSize: 14)),
                                     if (adapter.dnsServers.isNotEmpty)
-                                      Text('DNS服务器: ${adapter.dnsServers.join(', ')}', style: const TextStyle(fontSize: 14)),
-                                    Text('连接速度: ${adapter.speed} Mbps', style: const TextStyle(fontSize: 14)),
+                                      Text(
+                                          'DNS服务器: ${adapter.dnsServers.join(', ')}',
+                                          style: const TextStyle(fontSize: 14)),
+                                    Text('连接速度: ${adapter.speed} Mbps',
+                                        style: const TextStyle(fontSize: 14)),
                                   ],
                                 ),
                             ],
@@ -367,9 +427,9 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // 进程网络使用
             Card(
               elevation: 4,
@@ -378,9 +438,10 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('进程网络使用', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('进程网络使用',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
-                    
                     ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -389,7 +450,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         final process = _processNetworkUsage[index];
                         return ListTile(
                           leading: CircleAvatar(
-                            child: Text(process.name.substring(0, 2).toUpperCase()),
+                            child: Text(
+                                process.name.substring(0, 2).toUpperCase()),
                           ),
                           title: Text(process.name),
                           subtitle: Text(process.description),
@@ -397,9 +459,12 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text('下载: ${_formatBytes(process.currentDownload)}B/s'),
-                              Text('上传: ${_formatBytes(process.currentUpload)}B/s', 
-                                style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                              Text(
+                                  '下载: ${_formatBytes(process.currentDownload)}B/s'),
+                              Text(
+                                  '上传: ${_formatBytes(process.currentUpload)}B/s',
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Colors.grey)),
                             ],
                           ),
                         );
@@ -418,7 +483,9 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   Widget _buildSpeedMetric(String label, String value, Color color) {
     return Column(
       children: [
-        Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
+        Text(value,
+            style: TextStyle(
+                fontSize: 18, fontWeight: FontWeight.bold, color: color)),
         Text(label, style: const TextStyle(fontSize: 14, color: Colors.grey)),
       ],
     );
@@ -428,10 +495,10 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 // 辅助类
 class NetworkStatus {
   int downloadSpeed; // 字节/秒
-  int uploadSpeed;   // 字节/秒
+  int uploadSpeed; // 字节/秒
   double totalDownload; // 字节
-  double totalUpload;   // 字节
-  int ping;          // 毫秒
+  double totalUpload; // 字节
+  int ping; // 毫秒
   double packetLoss; // 百分比
   bool isOnline;
 
@@ -477,9 +544,9 @@ class ProcessNetworkUsage {
   final String name;
   final String description;
   final double totalDownload; // MB
-  final double totalUpload;   // MB
-  final int currentDownload;  // B/s
-  final int currentUpload;    // B/s
+  final double totalUpload; // MB
+  final int currentDownload; // B/s
+  final int currentUpload; // B/s
 
   ProcessNetworkUsage(
     this.name,
@@ -540,10 +607,12 @@ class TrafficChartPainter extends CustomPainter {
     ].reduce((a, b) => a > b ? a : b);
 
     // 绘制下载曲线
-    _drawLine(canvas, size, downloadData, maxValue, downloadColor.withAlpha((0.8 * 255).round()));
-    
+    _drawLine(canvas, size, downloadData, maxValue,
+        downloadColor.withAlpha((0.8 * 255).round()));
+
     // 绘制上传曲线
-    _drawLine(canvas, size, uploadData, maxValue, uploadColor.withAlpha((0.8 * 255).round()));
+    _drawLine(canvas, size, uploadData, maxValue,
+        uploadColor.withAlpha((0.8 * 255).round()));
   }
 
   void _drawGrid(Canvas canvas, Size size) {
@@ -560,11 +629,13 @@ class TrafficChartPainter extends CustomPainter {
     // 垂直网格线
     for (int i = 0; i <= 5; i++) {
       final x = size.width * i / 5;
-      canvas.drawLine(Offset(x, size.height * 0.1), Offset(x, size.height), gridPaint);
+      canvas.drawLine(
+          Offset(x, size.height * 0.1), Offset(x, size.height), gridPaint);
     }
   }
 
-  void _drawLine(Canvas canvas, Size size, List<NetworkTrafficPoint> data, int maxValue, Color color) {
+  void _drawLine(Canvas canvas, Size size, List<NetworkTrafficPoint> data,
+      int maxValue, Color color) {
     if (data.isEmpty) return;
 
     final paint = Paint()
@@ -578,15 +649,17 @@ class TrafficChartPainter extends CustomPainter {
       // 添加最小值，避免所有点都在底部
       final minValue = maxValue * 0.1;
       final effectiveMax = maxValue > minValue ? maxValue : minValue;
-      final y = size.height - (data[i].value / effectiveMax * size.height * 0.8 + size.height * 0.1);
-      
+      final y = size.height -
+          (data[i].value / effectiveMax * size.height * 0.8 +
+              size.height * 0.1);
+
       if (i == 0) {
         path.moveTo(x, y);
       } else {
         path.lineTo(x, y);
       }
     }
-    
+
     canvas.drawPath(path, paint);
   }
 

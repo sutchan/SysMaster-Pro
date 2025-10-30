@@ -11,21 +11,22 @@ class MemoryOptimizerScreen extends StatefulWidget {
 class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   // 内存使用情况数据
   int _totalMemory = 0; // 总内存 (MB)
-  int _usedMemory = 0;  // 已用内存 (MB)
+  int _usedMemory = 0; // 已用内存 (MB)
   int _availableMemory = 0; // 可用内存 (MB)
-  List<int> _memoryUsageHistory = List.generate(30, (_) => 50 + (_ % 50)); // 模拟历史数据
+  final List<int> _memoryUsageHistory =
+      List.generate(30, (index) => 50 + (index % 50)); // 模拟历史数据
   List<ProcessMemoryInfo> _processes = [];
-  
+
   // 状态
   bool _isLoading = true;
   bool _isOptimizing = false;
   String _optimizationStatus = '';
-  
+
   // 设置
   bool _autoOptimize = false;
   int _autoOptimizeThreshold = 80; // 百分比
   OptimizationLevel _selectedLevel = OptimizationLevel.normal;
-  
+
   @override
   void initState() {
     super.initState();
@@ -46,13 +47,13 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     try {
       // 模拟加载内存信息
       await Future.delayed(const Duration(seconds: 1));
-      
+
       // 模拟数据
       setState(() {
         _totalMemory = 16384; // 16GB
-        _usedMemory = 10240;  // 10GB
+        _usedMemory = 10240; // 10GB
         _availableMemory = _totalMemory - _usedMemory;
-        
+
         // 生成模拟进程数据
         _processes = [
           ProcessMemoryInfo(
@@ -96,7 +97,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
             priority: 'Normal',
           ),
         ];
-        
+
         _isLoading = false;
       });
     } catch (e) {
@@ -128,9 +129,8 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       _memoryUsageHistory.removeAt(0);
       final currentPercentage = ((_usedMemory / _totalMemory) * 100).round();
       // 添加一个在当前值附近波动的值
-      _memoryUsageHistory.add(
-        currentPercentage + (Random().nextInt(11) - 5).clamp(0, 100)
-      );
+      _memoryUsageHistory
+          .add(currentPercentage + (Random().nextInt(11) - 5).clamp(0, 100));
     });
   }
 
@@ -146,40 +146,47 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       // 模拟内存优化过程
       await Future.delayed(const Duration(seconds: 2));
       setState(() => _optimizationStatus = '清理系统缓存...');
-      
+
       await Future.delayed(const Duration(seconds: 2));
       setState(() => _optimizationStatus = '释放未使用内存...');
-      
+
       await Future.delayed(const Duration(seconds: 3));
       setState(() => _optimizationStatus = '优化完成');
-      
+
       // 模拟优化结果
-      final freedMemory = _selectedLevel == OptimizationLevel.heavy 
-          ? 3200 
-          : _selectedLevel == OptimizationLevel.normal 
-              ? 2000 
+      final freedMemory = _selectedLevel == OptimizationLevel.heavy
+          ? 3200
+          : _selectedLevel == OptimizationLevel.normal
+              ? 2000
               : 1200;
-      
+
       setState(() {
         _usedMemory = (_usedMemory - freedMemory).clamp(0, _totalMemory);
         _availableMemory = _totalMemory - _usedMemory;
-        
+
         // 更新进程内存占用
         for (var process in _processes) {
-          process.memoryUsage = (process.memoryUsage * 
-              (1 - (_selectedLevel.value * 0.05 + Random().nextDouble() * 0.1))).round();
+          process.memoryUsage = (process.memoryUsage *
+                  (1 -
+                      (_selectedLevel.value * 0.05 +
+                          Random().nextDouble() * 0.1)))
+              .round();
         }
       });
 
       await Future.delayed(const Duration(seconds: 1));
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('内存优化完成，释放了 ${freedMemory}MB 内存')),
-      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('内存优化完成，释放了 ${freedMemory}MB 内存')),
+        );
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('内存优化失败: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('内存优化失败: $e')),
+        );
+      }
     } finally {
       setState(() {
         _isOptimizing = false;
@@ -211,14 +218,16 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('内存概览', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          const Text('内存概览',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 16),
-                          
+
                           // 内存使用进度条
                           _buildMemoryProgressBar(),
-                          
+
                           const SizedBox(height: 16),
-                          
+
                           // 内存统计信息
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -231,12 +240,13 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                                 label: const Text('优化内存'),
                                 onPressed: _optimizeMemory,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Theme.of(context).primaryColor,
+                                  backgroundColor:
+                                      Theme.of(context).primaryColor,
                                 ),
                               ),
                             ],
                           ),
-                          
+
                           // 优化进度
                           if (_isOptimizing)
                             Padding(
@@ -253,9 +263,9 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // 内存使用趋势图
                   Card(
                     elevation: 4,
@@ -264,16 +274,18 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('内存使用趋势', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          const Text('内存使用趋势',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 16),
                           _buildMemoryTrendChart(),
                         ],
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // 占用内存最多的进程
                   Card(
                     elevation: 4,
@@ -282,16 +294,18 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('占用内存最多的进程', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          const Text('占用内存最多的进程',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 16),
                           _buildProcessList(),
                         ],
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // 优化设置
                   Card(
                     elevation: 4,
@@ -300,9 +314,10 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('内存优化设置', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          const Text('内存优化设置',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 16),
-                          
                           SwitchListTile(
                             title: const Text('启用自动优化'),
                             value: _autoOptimize,
@@ -310,56 +325,55 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                               setState(() => _autoOptimize = value);
                             },
                           ),
-                          
                           if (_autoOptimize)
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('优化阈值: ${_autoOptimizeThreshold}%'),
+                                  Text('优化阈值: $_autoOptimizeThreshold%'),
                                   Slider(
                                     value: _autoOptimizeThreshold.toDouble(),
                                     min: 50,
                                     max: 95,
                                     divisions: 9,
                                     onChanged: (value) {
-                                      setState(() => _autoOptimizeThreshold = value.toInt());
+                                      setState(() => _autoOptimizeThreshold =
+                                          value.toInt());
                                     },
                                   ),
                                 ],
                               ),
                             ),
-                          
                           const SizedBox(height: 8),
-                          
                           const Text('优化级别:'),
-                          Row(
+                          Column(
                             children: [
-                              Radio(
+                              RadioListTile<OptimizationLevel>(
+                                title: const Text('轻度'),
                                 value: OptimizationLevel.light,
                                 groupValue: _selectedLevel,
                                 onChanged: (value) {
                                   setState(() => _selectedLevel = value!);
                                 },
                               ),
-                              const Text('轻度'),
-                              Radio(
+                              RadioListTile<OptimizationLevel>(
+                                title: const Text('正常'),
                                 value: OptimizationLevel.normal,
                                 groupValue: _selectedLevel,
                                 onChanged: (value) {
                                   setState(() => _selectedLevel = value!);
                                 },
                               ),
-                              const Text('正常'),
-                              Radio(
+                              RadioListTile<OptimizationLevel>(
+                                title: const Text('深度'),
                                 value: OptimizationLevel.heavy,
                                 groupValue: _selectedLevel,
                                 onChanged: (value) {
                                   setState(() => _selectedLevel = value!);
                                 },
                               ),
-                              const Text('深度'),
                             ],
                           ),
                         ],
@@ -375,10 +389,14 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   Widget _buildMemoryProgressBar() {
     final usagePercentage = (_usedMemory / _totalMemory) * 100;
     Color progressColor;
-    
-    if (usagePercentage > 80) progressColor = Colors.red;
-    else if (usagePercentage > 60) progressColor = Colors.orange;
-    else progressColor = Colors.green;
+
+    if (usagePercentage > 80) {
+      progressColor = Colors.red;
+    } else if (usagePercentage > 60) {
+      progressColor = Colors.orange;
+    } else {
+      progressColor = Colors.green;
+    }
 
     return Column(
       children: [
@@ -398,7 +416,8 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     return Column(
       children: [
         Text(label, style: const TextStyle(fontSize: 14, color: Colors.grey)),
-        Text(_formatMemory(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        Text(_formatMemory(value),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
       ],
     );
   }
@@ -429,8 +448,9 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       itemCount: _processes.length,
       itemBuilder: (context, index) {
         final process = _processes[index];
-        final percentage = (process.memoryUsage / _totalMemory * 100).toStringAsFixed(1);
-        
+        final percentage =
+            (process.memoryUsage / _totalMemory * 100).toStringAsFixed(1);
+
         return ListTile(
           leading: CircleAvatar(
             child: Text(process.name.substring(0, 2).toUpperCase()),
@@ -442,8 +462,8 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text('${_formatMemory(process.memoryUsage)} ($percentage%)'),
-              Text('CPU: ${process.cpuUsage.toStringAsFixed(1)}%', 
-                style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              Text('CPU: ${process.cpuUsage.toStringAsFixed(1)}%',
+                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
             ],
           ),
           onTap: () {
@@ -515,7 +535,8 @@ class TrendChartPainter extends CustomPainter {
   final double maxValue;
   final Color lineColor;
 
-  TrendChartPainter({required this.data, required this.maxValue, required this.lineColor});
+  TrendChartPainter(
+      {required this.data, required this.maxValue, required this.lineColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -531,27 +552,28 @@ class TrendChartPainter extends CustomPainter {
     final path = Path();
     for (int i = 0; i < data.length; i++) {
       final x = i * (size.width / (data.length - 1));
-      final y = size.height - (data[i] / maxValue * size.height * 0.8 + size.height * 0.1);
-      
+      final y = size.height -
+          (data[i] / maxValue * size.height * 0.8 + size.height * 0.1);
+
       if (i == 0) {
         path.moveTo(x, y);
       } else {
         path.lineTo(x, y);
       }
     }
-    
+
     canvas.drawPath(path, paint);
-    
+
     // 绘制填充区域
     final fillPaint = Paint()
-      ..color = lineColor.withOpacity(0.2)
+      ..color = lineColor.withOpacity(0.2) // 由于Flutter版本兼容性，继续使用withOpacity
       ..style = PaintingStyle.fill;
-    
+
     final fillPath = Path.from(path);
     fillPath.lineTo(size.width, size.height);
     fillPath.lineTo(0, size.height);
     fillPath.close();
-    
+
     canvas.drawPath(fillPath, fillPaint);
   }
 
@@ -569,7 +591,8 @@ class TrendChartPainter extends CustomPainter {
     // 垂直网格线
     for (int i = 0; i <= 5; i++) {
       final x = size.width * i / 5;
-      canvas.drawLine(Offset(x, size.height * 0.1), Offset(x, size.height), gridPaint);
+      canvas.drawLine(
+          Offset(x, size.height * 0.1), Offset(x, size.height), gridPaint);
     }
   }
 
@@ -583,7 +606,7 @@ class TrendChartPainter extends CustomPainter {
 class Random {
   final int _seed = DateTime.now().millisecondsSinceEpoch;
   int _state = 0;
-  
+
   int nextInt(int max) {
     if (_state == 0) {
       _state = _seed;
