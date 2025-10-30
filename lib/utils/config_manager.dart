@@ -21,6 +21,9 @@ class ConfigManager {
     _initialize();
   }
   
+  /// 获取当前配置对象
+  AppConfig get config => _config;
+  
   /// 初始化配置管理器
   Future<void> _initialize() async {
     try {
@@ -46,6 +49,8 @@ class ConfigManager {
       _isInitialized = false;
     }
   }
+  
+  // 更新配置的方法已在后面定义
   
   /// 加载配置文件
   Future<void> loadConfig() async {

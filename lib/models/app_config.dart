@@ -208,6 +208,33 @@ class GeneralConfig {
       'logLevel': logLevel,
     };
   }
+  
+  /// 创建一个新的配置对象，保留原对象的属性，替换指定的属性
+  GeneralConfig copyWith({
+    bool? minimizeToTray,
+    bool? startWithWindows,
+    bool? checkUpdatesAutomatically,
+    String? theme,
+    String? colorScheme,
+    double? fontSize,
+    bool? advancedMode,
+    List<String>? startupExceptions,
+    List<String>? serviceExceptions,
+    String? logLevel,
+  }) {
+    return GeneralConfig(
+      minimizeToTray: minimizeToTray ?? this.minimizeToTray,
+      startWithWindows: startWithWindows ?? this.startWithWindows,
+      checkUpdatesAutomatically: checkUpdatesAutomatically ?? this.checkUpdatesAutomatically,
+      theme: theme ?? this.theme,
+      colorScheme: colorScheme ?? this.colorScheme,
+      fontSize: fontSize ?? this.fontSize,
+      advancedMode: advancedMode ?? this.advancedMode,
+      startupExceptions: startupExceptions ?? this.startupExceptions,
+      serviceExceptions: serviceExceptions ?? this.serviceExceptions,
+      logLevel: logLevel ?? this.logLevel,
+    );
+  }
 }
 
 /// 性能监控配置类
@@ -280,6 +307,31 @@ class PerformanceConfig {
       'memoryWarningThreshold': memoryWarningThreshold,
       'diskWarningThreshold': diskWarningThreshold,
     };
+  }
+  
+  /// 创建一个新的配置对象，保留原对象的属性，替换指定的属性
+  PerformanceConfig copyWith({
+    bool? enabled,
+    int? samplingInterval,
+    bool? monitorCpu,
+    bool? monitorMemory,
+    bool? monitorDisk,
+    bool? monitorNetwork,
+    int? cpuWarningThreshold,
+    int? memoryWarningThreshold,
+    int? diskWarningThreshold,
+  }) {
+    return PerformanceConfig(
+      enabled: enabled ?? this.enabled,
+      samplingInterval: samplingInterval ?? this.samplingInterval,
+      monitorCpu: monitorCpu ?? this.monitorCpu,
+      monitorMemory: monitorMemory ?? this.monitorMemory,
+      monitorDisk: monitorDisk ?? this.monitorDisk,
+      monitorNetwork: monitorNetwork ?? this.monitorNetwork,
+      cpuWarningThreshold: cpuWarningThreshold ?? this.cpuWarningThreshold,
+      memoryWarningThreshold: memoryWarningThreshold ?? this.memoryWarningThreshold,
+      diskWarningThreshold: diskWarningThreshold ?? this.diskWarningThreshold,
+    );
   }
 }
 
