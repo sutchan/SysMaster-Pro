@@ -379,7 +379,7 @@ class SystemOptimizer {
         // 获取用户级启动项
         final result1 = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { \$_.Name -ne 'PSPath' -and \$_.Name -ne 'PSParentPath' -and \$_.Name -ne 'PSChildName' -and \$_.Name -ne 'PSDrive' -and \$_.Name -ne 'PSProvider' } | ForEach-Object { "\$($_.Name)|\$($_.Value)|registry" }"
+          "Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { \$_.Name -ne 'PSPath' -and \$_.Name -ne 'PSParentPath' -and \$_.Name -ne 'PSChildName' -and \$_.Name -ne 'PSDrive' -and \$_.Name -ne 'PSProvider' } | ForEach-Object { "\$($_.Name)|\$($_.Value)|registry" }"
         ]);
         
         if (result1.exitCode == 0) {
