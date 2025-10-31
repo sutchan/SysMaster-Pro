@@ -131,48 +131,37 @@ class CleanupTaskResult {
   int get executionTime => endTime.millisecondsSinceEpoch - startTime.millisecondsSinceEpoch;
 }
 
-/// 清理选项类
-class CleanupOptions {
-  final bool secureDeletionEnabled;     // 是否启用安全删除
-  final int secureDeletionPasses;       // 安全删除覆盖次数
-  final List<String> browserTargets;    // 浏览器目标
-  final List<String>? directories;      // 要清理的目录
-  final bool includeSubdirectories;     // 是否包含子目录
-  final List<String>? fileExtensions;   // 文件扩展名
-  final int? fileAgeDays;               // 文件年龄（天）
 
-  CleanupOptions({
-    this.secureDeletionEnabled = false,
-    this.secureDeletionPasses = 1,
-    this.browserTargets = const [],
-    this.directories,
-    this.includeSubdirectories = true,
-    this.fileExtensions,
-    this.fileAgeDays,
-  });
-}
 
 /// 清理任务调度器类
 class CleanupTaskScheduler {
+  // 单例实现
   static final CleanupTaskScheduler _instance = CleanupTaskScheduler._internal();
   factory CleanupTaskScheduler() => _instance;
-
-  final List<CleanupTask> _tasks = [];
+  
+  // 类成员变量
   Timer? _schedulerTimer;
   bool _isRunning = false;
   final Duration _checkInterval = const Duration(minutes: 5); // 每5分钟检查一次任务
   
   // 配置参数
-    CleanupOptions? _options;
-    TimeOfDay? _scheduledTime;
-    CleanupTaskFrequency? _frequency;
+  cleanup.CleanupOptions? _options;
+  TimeOfDay? _scheduledTime;
+  CleanupTaskFrequency? _frequency;
+  late List<CleanupTask> _tasks;
+  
 
-    /// 创建清理任务调度器（带配置）
-    factory CleanupTaskScheduler.withConfig({
-      required CleanupOptions options,
-      required CleanupTaskFrequency frequency,
-      required TimeOfDay scheduledTime,
-    }) {
+  CleanupTaskScheduler._internal() {
+    LogManager.logInfo('清理任务调度器初始化', 'CleanupTaskScheduler');
+    _tasks = loadTasks();
+  }
+
+  /// 创建清理任务调度器（带配置）
+  factory CleanupTaskScheduler.withConfig({
+    required cleanup.CleanupOptions options,
+    required CleanupTaskFrequency frequency,
+    required TimeOfDay scheduledTime,
+  }) {
       final instance = CleanupTaskScheduler();
       instance._options = options;
       instance._frequency = frequency;
@@ -182,82 +171,10 @@ class CleanupTaskScheduler {
       return instance;
     }
 
-  CleanupTaskScheduler._internal() {
-    LogManager.logInfo('清理任务调度器初始化', 'CleanupTaskScheduler');
-    _loadTasks();
-  }
-
   /// 更新任务配置
-  void _updateTasksFromConfig() {
-    if (_options == null || _frequency == null || _scheduledTime == null) {
-      LogManager.logWarning('无法更新任务配置，缺少必要的参数', 'CleanupTaskScheduler');
-      return;
-    }
-
-    final now = DateTime.now();
-    final scheduledDateTime = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      _scheduledTime!.hour,
-      _scheduledTime!.minute,
-    );
-
-    // 创建或更新系统垃圾清理任务
-    String taskId = 'configured_system_cleanup';
-    CleanupTask? existingTask = _tasks.firstWhereOrNull((task) => task.id == taskId);
-
-    if (existingTask != null) {
-      // 更新现有任务
-      final updatedTask = CleanupTask(
-        id: existingTask.id,
-        name: existingTask.name,
-        description: existingTask.description,
-        type: existingTask.type,
-        frequency: _frequency!,
-        scheduledTime: scheduledDateTime,
-        lastRunTime: existingTask.lastRunTime,
-        isEnabled: existingTask.isEnabled,
-        settings: existingTask.settings,
-      );
-      
-      // 移除旧任务并添加更新后的任务
-      _tasks.remove(existingTask);
-      _tasks.add(updatedTask);
-      LogManager.logInfo('更新现有清理任务配置', 'CleanupTaskScheduler');
-    } else {
-      // 创建新任务
-      final newTask = CleanupTask(
-        id: taskId,
-        name: '系统清理任务',
-        description: '根据用户配置的频率自动执行系统清理',
-        type: CleanupTaskType.systemTrash,
-        frequency: _frequency!,
-        scheduledTime: scheduledDateTime,
-        lastRunTime: null,
-        isEnabled: true,
-        settings: {
-          'secureDeletionEnabled': _options!.secureDeletionEnabled,
-          'secureDeletionPasses': _options!.secureDeletionPasses,
-        },
-      );
-      
-      _tasks.add(newTask);
-      LogManager.logInfo('创建新的清理任务配置', 'CleanupTaskScheduler');
-    }
-
-    // 保存更新后的任务
-    _saveTasks();
-    
-    // 确保调度器正在运行
-    if (!_isRunning) {
-      start();
-    }
-  }
-
   /// 更新配置
   void updateConfig({
-    required CleanupOptions options,
+    required cleanup.CleanupOptions options,
     required CleanupTaskFrequency frequency,
     required TimeOfDay scheduledTime,
   }) {
@@ -293,35 +210,16 @@ class CleanupTaskScheduler {
       scheduledTime: scheduledDateTime,
       lastRunTime: null,
       isEnabled: true,
-      settings: {
-        'secureDeletionEnabled': _options!.secureDeletionEnabled,
-        'secureDeletionPasses': _options!.secureDeletionPasses,
-        'browserTargets': _options!.browserTargets,
-      },
+      settings: {},
     );
 
     // 更新或添加任务
     addTask(mainTask);
+  }
 
-    // 如果有浏览器清理目标，创建浏览器清理任务
-    if (_options!.browserTargets.isNotEmpty) {
-      final browserTask = CleanupTask(
-        id: 'browser_cleanup_task',
-        name: '浏览器数据清理任务',
-        description: '清理指定浏览器的缓存和数据',
-        type: CleanupTaskType.browserData,
-        frequency: _convertToCleanupFrequency(_frequency!),
-        scheduledTime: scheduledDateTime,
-        lastRunTime: null,
-        isEnabled: true,
-        settings: {
-          'browsers': _options!.browserTargets,
-          'dataTypes': ['cache', 'cookies', 'history'],
-        },
-      );
-
-      addTask(browserTask);
-    }
+  /// 转换频率类型
+  CleanupTaskFrequency _convertToCleanupFrequency(CleanupTaskFrequency frequency) {
+    return frequency;
   }
 
 
@@ -334,10 +232,10 @@ class CleanupTaskScheduler {
     LogManager.logInfo('清理任务调度器启动', 'CleanupTaskScheduler');
 
     // 立即检查一次任务
-    _checkTasks();
+    checkTasks();
 
     // 设置定期检查
-    _schedulerTimer = Timer.periodic(_checkInterval, (_) => _checkTasks());
+    _schedulerTimer = Timer.periodic(_checkInterval, (_) => checkTasks());
   }
 
   /// 停止调度器
@@ -353,7 +251,7 @@ class CleanupTaskScheduler {
   void addTask(CleanupTask task) {
     _tasks.removeWhere((t) => t.id == task.id);
     _tasks.add(task);
-    _saveTasks();
+    saveTasks(_tasks);
     LogManager.logInfo('添加清理任务: ${task.name}', 'CleanupTaskScheduler');
   }
 
@@ -362,7 +260,7 @@ class CleanupTaskScheduler {
     final index = _tasks.indexWhere((t) => t.id == task.id);
     if (index != -1) {
       _tasks[index] = task;
-      _saveTasks();
+      saveTasks(_tasks);
       LogManager.logInfo('更新清理任务: ${task.name}', 'CleanupTaskScheduler');
     }
   }
@@ -370,7 +268,7 @@ class CleanupTaskScheduler {
   /// 删除任务
   void deleteTask(String taskId) {
     _tasks.removeWhere((t) => t.id == taskId);
-    _saveTasks();
+    saveTasks(_tasks);
     LogManager.logInfo('删除清理任务: $taskId', 'CleanupTaskScheduler');
   }
 
@@ -389,43 +287,10 @@ class CleanupTaskScheduler {
     return _tasks.firstWhereOrNull((task) => task.id == taskId);
   }
 
-  /// 手动执行任务
-  Future<CleanupTaskResult> executeTask(CleanupTask task) async {
-    final startTime = DateTime.now();
-    LogManager.logInfo('手动执行任务: ${task.name}', 'CleanupTaskScheduler');
-
-    try {
-      final result = await _executeTaskInternal(task);
-      
-      // 更新任务的上次执行时间
-      final updatedTask = CleanupTask(
-        id: task.id,
-        name: task.name,
-        description: task.description,
-        type: task.type,
-        frequency: task.frequency,
-        scheduledTime: task.scheduledTime,
-        lastRunTime: DateTime.now(),
-        isEnabled: task.isEnabled,
-        settings: task.settings,
-      );
-      updateTask(updatedTask);
-
-      return result;
-    } catch (e) {
-      LogManager.logError('执行任务失败: ${task.name}, 错误: $e', 'CleanupTaskScheduler');
-      return CleanupTaskResult(
-        taskId: task.id,
-        startTime: startTime,
-        endTime: DateTime.now(),
-        success: false,
-        errorMessage: e.toString(),
-      );
-    }
-  }
+  
 
   /// 检查任务并执行到期的任务
-  void _checkTasks() {
+  void checkTasks() {
     if (!_isRunning) return;
 
     final now = DateTime.now();
@@ -435,21 +300,21 @@ class CleanupTaskScheduler {
       if (!task.isEnabled) continue;
 
       // 检查任务是否应该执行
-      if (_shouldExecuteTask(task, now)) {
+      if (shouldExecuteTask(task, now)) {
         // 异步执行任务，避免阻塞定时器
-        _executeTask(task);
+        executeTask(task);
       }
     }
   }
 
   /// 执行任务
-  Future<void> _executeTask(CleanupTask task) async {
+  Future<void> executeTask(CleanupTask task) async {
     try {
-      final result = await _executeTaskInternal(task);
+      final result = await executeTaskInternal(task);
       
       if (result.success) {
         LogManager.logInfo(
-          '任务执行成功: ${task.name}, 清理了 ${result.cleanedFiles} 个文件，释放 ${_formatBytes(result.freedSpaceBytes)}',
+          '任务执行成功: ${task.name}, 清理了 ${result.cleanedFiles} 个文件，释放 ${formatBytes(result.freedSpaceBytes)}',
           'CleanupTaskScheduler',
         );
       } else {
@@ -478,22 +343,17 @@ class CleanupTaskScheduler {
   }
 
   /// 内部执行任务的逻辑
-  Future<CleanupTaskResult> _executeTaskInternal(CleanupTask task) async {
+  Future<CleanupTaskResult> executeTaskInternal(CleanupTask task) async {
     final startTime = DateTime.now();
-    final systemCleanup = SystemCleanup();
+    final systemCleanup = cleanup.SystemCleanup();
     
     try {
       // 创建清理选项，从任务设置中读取配置
-      final secureDeletionEnabled = task.settings['secureDeletionEnabled'] as bool? ?? false;
-      final secureDeletionPasses = task.settings['secureDeletionPasses'] as int? ?? 1;
-      
-      final options = CleanupOptions(
-        secureDeletionEnabled: secureDeletionEnabled,
-        secureDeletionPasses: secureDeletionPasses,
-        directories: task.settings['directories'] as List<String>?,
+      final options = cleanup.CleanupOptions(
+        directories: (task.settings['directories'] as List<String>?) ?? [],
         includeSubdirectories: task.settings['includeSubdirectories'] as bool? ?? true,
-        fileExtensions: task.settings['fileExtensions'] as List<String>?,
-        fileAgeDays: task.settings['fileAgeDays'] as int?,
+        fileExtensions: (task.settings['fileExtensions'] as List<String>?) ?? [],
+        fileAgeDays: task.settings['fileAgeDays'] as int? ?? 30,
       );
       
       switch (task.type) {
@@ -510,39 +370,23 @@ class CleanupTaskScheduler {
           );
           
         case CleanupTaskType.browserData:
-          // 清理浏览器数据
-          final browsers = task.settings['browsers'] as List<String>? ?? [];
-          final dataTypes = task.settings['dataTypes'] as List<String>? ?? ['cache'];
-          
-          int totalCleaned = 0;
-          int totalFreed = 0;
-          
-          for (final browserStr in browsers) {
-            final browserType = _parseBrowserType(browserStr);
-            final dataTypeList = dataTypes.map(_parseBrowserDataType).toList();
-            
-            final result = await systemCleanup.cleanupBrowserData(browserType, dataTypeList, options);
-            totalCleaned += result.cleanedFiles;
-            totalFreed += result.freedSpaceBytes;
-          }
-          
+          // 浏览器数据清理功能暂时不可用，相关枚举和方法未定义
           return CleanupTaskResult(
             taskId: task.id,
             startTime: startTime,
             endTime: DateTime.now(),
-            success: true,
-            cleanedFiles: totalCleaned,
-            freedSpaceBytes: totalFreed,
+            success: false,
+            errorMessage: '浏览器数据清理功能暂未实现',
+            cleanedFiles: 0,
+            freedSpaceBytes: 0,
           );
           
         case CleanupTaskType.tempFiles:
-          final result = await systemCleanup.cleanupSystemTrash(CleanupOptions(
+          final result = await systemCleanup.cleanupSystemTrash(cleanup.CleanupOptions(
             directories: [
               Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp',
               'C:\\Windows\\Temp',
             ],
-            secureDeletionEnabled: secureDeletionEnabled,
-            secureDeletionPasses: secureDeletionPasses,
           ));
           return CleanupTaskResult(
             taskId: task.id,
@@ -556,10 +400,8 @@ class CleanupTaskScheduler {
           
         case CleanupTaskType.windowsUpdateCache:
           // 清理Windows更新缓存
-          final result = await systemCleanup.cleanupSystemTrash(CleanupOptions(
+          final result = await systemCleanup.cleanupSystemTrash(cleanup.CleanupOptions(
             directories: ['C:\\Windows\\SoftwareDistribution\\Download'],
-            secureDeletionEnabled: secureDeletionEnabled,
-            secureDeletionPasses: secureDeletionPasses,
           ));
           return CleanupTaskResult(
             taskId: task.id,
@@ -573,13 +415,11 @@ class CleanupTaskScheduler {
           
         case CleanupTaskType.customDirectory:
           final directories = task.settings['directories'] as List<String>? ?? [];
-          final result = await systemCleanup.cleanupSystemTrash(CleanupOptions(
+          final result = await systemCleanup.cleanupSystemTrash(cleanup.CleanupOptions(
             directories: directories,
             includeSubdirectories: task.settings['includeSubdirectories'] ?? true,
             fileExtensions: task.settings['fileExtensions'] as List<String>? ?? [],
             fileAgeDays: task.settings['fileAgeDays'] ?? 30,
-            secureDeletionEnabled: secureDeletionEnabled,
-            secureDeletionPasses: secureDeletionPasses,
           ));
           return CleanupTaskResult(
             taskId: task.id,
@@ -590,9 +430,6 @@ class CleanupTaskScheduler {
             cleanedFiles: result.cleanedFiles,
             freedSpaceBytes: result.freedSpaceBytes,
           );
-          
-        default:
-          throw Exception('未知的任务类型: ${task.type}');
       }
     } catch (e) {
       return CleanupTaskResult(
@@ -606,7 +443,7 @@ class CleanupTaskScheduler {
   }
 
   /// 检查任务是否应该执行
-  bool _shouldExecuteTask(CleanupTask task, DateTime now) {
+  bool shouldExecuteTask(CleanupTask task, DateTime now) {
     // 如果任务从未执行过，检查是否到达了计划时间
     if (task.lastRunTime == null) {
       return now.isAfter(task.scheduledTime) || now.isAtSameMomentAs(task.scheduledTime);
@@ -635,7 +472,6 @@ class CleanupTaskScheduler {
       case CleanupTaskFrequency.never:
         // 永不执行
         return false;
-        break;
     }
 
     // 检查是否到达了下一次执行时间
@@ -643,103 +479,104 @@ class CleanupTaskScheduler {
   }
 
   /// 加载任务（从存储中）
-  void _loadTasks() {
+  /// 加载任务（从存储中）
+  List<CleanupTask> loadTasks() {
     try {
-      final tasksFile = _getTasksFilePath();
+      final tasksFilePath = getTasksFilePath();
       
-      // 检查文件是否存在
-      if (tasksFile.existsSync()) {
-        LogManager.logInfo('从文件加载清理任务', 'CleanupTaskScheduler');
-        
-        // 读取文件内容
-        final jsonContent = tasksFile.readAsStringSync();
-        if (jsonContent.isNotEmpty) {
-          try {
+      if (tasksFilePath.existsSync()) {
+        try {
+          final jsonContent = tasksFilePath.readAsStringSync();
+          if (jsonContent.isNotEmpty) {
             final List<dynamic> jsonList = jsonDecode(jsonContent);
-            final loadedTasks = jsonList
-                .map((json) => CleanupTask.fromMap(json as Map<String, dynamic>))
-                .toList();
             
-            _tasks.clear();
-            _tasks.addAll(loadedTasks);
-            LogManager.logInfo('成功加载 ${_tasks.length} 个清理任务', 'CleanupTaskScheduler');
-            return;
-          } catch (jsonError) {
-            LogManager.logError('解析任务数据失败: $jsonError', 'CleanupTaskScheduler');
+            try {
+              final List<CleanupTask> loadedTasks = jsonList
+                  .map((json) => CleanupTask.fromMap(json as Map<String, dynamic>))
+                  .toList();
+              
+              LogManager.logInfo('成功加载 ${loadedTasks.length} 个清理任务', 'CleanupTaskScheduler');
+              return loadedTasks;
+            } catch (jsonError) {
+              LogManager.logError('解析任务JSON失败: $jsonError', 'CleanupTaskScheduler');
+            }
           }
+        } catch (readError) {
+          LogManager.logError('读取任务文件失败: $readError', 'CleanupTaskScheduler');
         }
-      } else {
-        LogManager.logInfo('任务文件不存在，将使用默认配置', 'CleanupTaskScheduler');
       }
       
-      // 如果没有配置，则使用默认任务
-      if (_options == null || _frequency == null || _scheduledTime == null) {
-        LogManager.logInfo('使用默认清理任务配置', 'CleanupTaskScheduler');
-        
-        // 每天清理系统垃圾
-        final dailyTrashTask = CleanupTask(
-          id: 'daily_trash',
-          name: '每日系统垃圾清理',
-          description: '每天自动清理系统临时文件和缓存',
-          type: CleanupTaskType.systemTrash,
-          frequency: CleanupTaskFrequency.daily,
-          scheduledTime: DateTime.now().subtract(const Duration(days: 1)), // 设置为昨天，以便立即执行
-          lastRunTime: null,
-          isEnabled: true,
-        );
-        _tasks.add(dailyTrashTask);
+      // 创建默认任务列表
+      final List<CleanupTask> defaultTasks = [];
+      
+      // 每日清理回收站
+      final dailyTrashTask = CleanupTask(
+        id: 'daily_trash',
+        name: '每日回收站清理',
+        description: '每日自动清理回收站',
+        type: CleanupTaskType.systemTrash,
+        frequency: CleanupTaskFrequency.daily,
+        scheduledTime: DateTime.now().add(const Duration(minutes: 1)),
+        lastRunTime: null,
+        isEnabled: true,
+        settings: {},
+      );
+      defaultTasks.add(dailyTrashTask);
 
-        // 每周清理浏览器缓存
-        final weeklyBrowserTask = CleanupTask(
-          id: 'weekly_browser',
-          name: '每周浏览器缓存清理',
-          description: '每周自动清理Chrome和Edge浏览器缓存',
-          type: CleanupTaskType.browserData,
-          frequency: CleanupTaskFrequency.weekly,
-          scheduledTime: DateTime.now().subtract(const Duration(days: 7)), // 设置为上周，以便立即执行
-          lastRunTime: null,
-          isEnabled: true,
-          settings: {
-            'browsers': ['chrome', 'edge'],
-            'dataTypes': ['cache'],
-          },
-        );
-        _tasks.add(weeklyBrowserTask);
-        
-        // 保存默认任务
-        _saveTasks();
+      // 每周清理临时文件
+      final weeklyTempTask = CleanupTask(
+        id: 'weekly_temp',
+        name: '每周临时文件清理',
+        description: '每周自动清理系统临时文件',
+        type: CleanupTaskType.tempFiles,
+        frequency: CleanupTaskFrequency.weekly,
+        scheduledTime: DateTime.now().subtract(const Duration(days: 7)),
+        lastRunTime: null,
+        isEnabled: true,
+        settings: {},
+      );
+      defaultTasks.add(weeklyTempTask);
+
+      // 手动保存默认任务
+      try {
+        tasksFilePath.parent.createSync(recursive: true);
+        final List<Map<String, dynamic>> jsonList = defaultTasks.map((task) => task.toMap()).toList();
+        final String jsonContent = jsonEncode(jsonList);
+        tasksFilePath.writeAsStringSync(jsonContent);
+        LogManager.logInfo('已添加并保存默认清理任务', 'CleanupTaskScheduler');
+      } catch (saveError) {
+        LogManager.logError('保存默认任务失败: $saveError', 'CleanupTaskScheduler');
       }
+      
+      return defaultTasks;
     } catch (e) {
       LogManager.logError('加载清理任务失败: $e', 'CleanupTaskScheduler');
+      return [];
     }
   }
 
   /// 保存任务（到存储中）
-  void _saveTasks() {
+  void saveTasks(List<CleanupTask> tasksToSave) {
     try {
-      final tasksFile = _getTasksFilePath();
-      
-      // 确保目录存在
-      tasksFile.parent.createSync(recursive: true);
+      final tasksFilePath = getTasksFilePath();
+      tasksFilePath.parent.createSync(recursive: true);
       
       // 将任务列表转换为JSON
-    final jsonList = _tasks.map((task) => task.toMap()).toList();
-    final jsonContent = jsonEncode(jsonList);
-      
-      // 写入文件
-      tasksFile.writeAsStringSync(jsonContent);
-      LogManager.logInfo('成功保存 ${_tasks.length} 个清理任务', 'CleanupTaskScheduler');
+      final List<Map<String, dynamic>> jsonList = tasksToSave.map((task) => task.toMap()).toList();
+      final String jsonContent = jsonEncode(jsonList);
+      tasksFilePath.writeAsStringSync(jsonContent);
+      LogManager.logInfo('成功保存 ${tasksToSave.length} 个清理任务', 'CleanupTaskScheduler');
     } catch (e) {
       LogManager.logError('保存清理任务失败: $e', 'CleanupTaskScheduler');
     }
   }
   
   /// 获取任务文件路径
-  File _getTasksFilePath() {
+  File getTasksFilePath() {
     String appDataPath;
     
     if (Platform.isWindows) {
-      appDataPath = '${Platform.environment['LOCALAPPDATA']}\SysMaster\data';
+      appDataPath = '${Platform.environment['LOCALAPPDATA']}\\SysMaster\\data';
     } else if (Platform.isMacOS) {
       appDataPath = '${Platform.environment['HOME']}/Library/Application Support/SysMaster/data';
     } else if (Platform.isLinux) {
@@ -755,7 +592,7 @@ class CleanupTaskScheduler {
   // 注意：删除了未使用的浏览器类型解析方法，因为相关枚举类型未定义
 
   /// 格式化字节数
-  String _formatBytes(int bytes) {
+  String formatBytes(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
     } else if (bytes < 1024 * 1024) {
