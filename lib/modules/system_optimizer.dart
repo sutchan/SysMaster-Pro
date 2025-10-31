@@ -379,7 +379,7 @@ class SystemOptimizer {
         // 获取用户级启动项
         final result1 = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { \$_.Name -ne 'PSPath' -and \$_.Name -ne 'PSParentPath' -and \$_.Name -ne 'PSChildName' -and \$_.Name -ne 'PSDrive' -and \$_.Name -ne 'PSProvider' } | ForEach-Object { \"\$\(\$_.Name)|\$\(\$_.Value)|registry\" }"
+          "Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { \$_.Name -ne 'PSPath' -and \$_.Name -ne 'PSParentPath' -and \$_.Name -ne 'PSChildName' -and \$_.Name -ne 'PSDrive' -and \$_.Name -ne 'PSProvider' } | ForEach-Object { "\$($_.Name)|\$($_.Value)|registry" }"
         ]);
         
         if (result1.exitCode == 0) {
@@ -459,7 +459,7 @@ class SystemOptimizer {
         // 使用PowerShell获取启动任务
         final result = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-ScheduledTask | Where-Object { \$_.Settings.Enabled -eq \$true -and (\$_.TaskPath -like '*\\Microsoft\\Windows\\Start Menu\\Programs\\Startup*' -or \$_.Triggers.StartBoundary) } | Select-Object TaskName, TaskPath, @{Name='Execute';Expression={(Get-ScheduledTaskInfo \$_.TaskPath\$_.TaskName).TaskName}} | ForEach-Object { \"\$\(\$_.TaskName)|\$\(\$_.TaskPath)|task\" }"
+          "Get-ScheduledTask | Where-Object { \$_.Settings.Enabled -eq \$true -and (\$_.TaskPath -like '*\\Microsoft\\Windows\\Start Menu\\Programs\\Startup*' -or \$_.Triggers.StartBoundary) } | Select-Object TaskName, TaskPath, @{Name='Execute';Expression={(Get-ScheduledTaskInfo \$_.TaskPath\$_.TaskName).TaskName}} | ForEach-Object { "\$($_.TaskName)|\$($_.TaskPath)|task" }"
         ]);
         
         if (result.exitCode == 0) {
@@ -590,7 +590,7 @@ class SystemOptimizer {
       if (Platform.isWindows) {
         final result = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-Service | Select-Object Name, DisplayName, Status, StartType | ForEach-Object { \"\$\(\$_.Name)|\$\(\$_.DisplayName)|\$\(\$_.Status)|\$\(\$_.StartType)\" }"
+          "Get-Service | Select-Object Name, DisplayName, Status, StartType | ForEach-Object { "\$($_.Name)|\$($_.DisplayName)|\$($_.Status)|\$($_.StartType)" }"
         ]);
         
         if (result.exitCode == 0) {
