@@ -3,8 +3,7 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../modules/log_manager.dart';
-import '../modules/system_cleanup.dart';
-import '../utils/date_time_util.dart';
+import '../modules/system_cleanup.dart' as cleanup;
 import '../models/app_config.dart';
 
 // 注意：使用来自AppConfig的CleanupTaskFrequency枚举
@@ -87,9 +86,8 @@ class CleanupTask {
         return CleanupTaskType.windowsUpdateCache;
       case 'customDirectory':
         return CleanupTaskType.customDirectory;
-      default:
-        return CleanupTaskType.systemTrash;
     }
+    return CleanupTaskType.systemTrash;
   }
 
   /// 解析频率
@@ -103,9 +101,9 @@ class CleanupTask {
         return CleanupTaskFrequency.monthly;
       case 'never':
         return CleanupTaskFrequency.never;
-      default:
-        return CleanupTaskFrequency.weekly;
     }
+    // 默认返回weekly
+    return CleanupTaskFrequency.weekly;
   }
 }
 
@@ -165,29 +163,27 @@ class CleanupTaskScheduler {
   final Duration _checkInterval = const Duration(minutes: 5); // 每5分钟检查一次任务
   
   // 配置参数
-  CleanupOptions? _options;
-  TimeOfDay? _scheduledTime;
-  CleanupTaskFrequency? _frequency;
+    CleanupOptions? _options;
+    TimeOfDay? _scheduledTime;
+    CleanupTaskFrequency? _frequency;
 
-  /// 创建清理任务调度器（带配置）
-  factory CleanupTaskScheduler.withConfig({
-    required CleanupOptions options,
-    required CleanupTaskFrequency frequency,
-    required TimeOfDay scheduledTime,
-  }) {
-    final instance = CleanupTaskScheduler();
-    instance._options = options;
-    instance._frequency = frequency;
-    instance._scheduledTime = scheduledTime;
-    
-    // 初始化时创建或更新任务
-    instance._updateTasksFromConfig();
-    return instance;
-  }
+    /// 创建清理任务调度器（带配置）
+    factory CleanupTaskScheduler.withConfig({
+      required CleanupOptions options,
+      required CleanupTaskFrequency frequency,
+      required TimeOfDay scheduledTime,
+    }) {
+      final instance = CleanupTaskScheduler();
+      instance._options = options;
+      instance._frequency = frequency;
+      instance._scheduledTime = scheduledTime;
+      
+      instance._updateTasksFromConfig();
+      return instance;
+    }
 
   CleanupTaskScheduler._internal() {
     LogManager.logInfo('清理任务调度器初始化', 'CleanupTaskScheduler');
-    // 这里应该加载保存的任务
     _loadTasks();
   }
 
@@ -198,7 +194,6 @@ class CleanupTaskScheduler {
       return;
     }
 
-    // 获取当前日期
     final now = DateTime.now();
     final scheduledDateTime = DateTime(
       now.year,
@@ -329,7 +324,7 @@ class CleanupTaskScheduler {
     }
   }
 
-  // 不再需要转换频率枚举，直接使用CleanupTaskFrequency枚举
+
 
   /// 启动调度器
   void start() {
@@ -728,8 +723,8 @@ class CleanupTaskScheduler {
       tasksFile.parent.createSync(recursive: true);
       
       // 将任务列表转换为JSON
-      final jsonList = _tasks.map((task) => task.toMap()).toList();
-      final jsonContent = jsonEncode(jsonList, indent: '  ');
+    final jsonList = _tasks.map((task) => task.toMap()).toList();
+    final jsonContent = jsonEncode(jsonList);
       
       // 写入文件
       tasksFile.writeAsStringSync(jsonContent);
@@ -757,51 +752,19 @@ class CleanupTaskScheduler {
     return File('$appDataPath/cleanup_tasks.json');
   }
 
-  /// 解析浏览器类型
-  BrowserType _parseBrowserType(String browserStr) {
-    switch (browserStr.toLowerCase()) {
-      case 'chrome':
-        return BrowserType.chrome;
-      case 'edge':
-        return BrowserType.edge;
-      case 'firefox':
-        return BrowserType.firefox;
-      case 'opera':
-        return BrowserType.opera;
-      case 'ie':
-      case 'internetexplorer':
-        return BrowserType.internetExplorer;
-      default:
-        return BrowserType.chrome;
-    }
-  }
-
-  /// 解析浏览器数据类型
-  BrowserDataType _parseBrowserDataType(String dataTypeStr) {
-    switch (dataTypeStr.toLowerCase()) {
-      case 'cache':
-        return BrowserDataType.cache;
-      case 'cookies':
-        return BrowserDataType.cookies;
-      case 'history':
-        return BrowserDataType.history;
-      case 'downloads':
-        return BrowserDataType.downloads;
-      case 'formdata':
-        return BrowserDataType.formData;
-      case 'passwords':
-        return BrowserDataType.passwords;
-      default:
-        return BrowserDataType.cache;
-    }
-  }
+  // 注意：删除了未使用的浏览器类型解析方法，因为相关枚举类型未定义
 
   /// 格式化字节数
   String _formatBytes(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    else if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    else if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
-    else return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    if (bytes < 1024) {
+      return '$bytes B';
+    } else if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(2)} KB';
+    } else if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+    } else {
+      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    }
   }
 }
 
