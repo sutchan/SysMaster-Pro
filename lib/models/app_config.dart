@@ -1,5 +1,29 @@
 ﻿import 'package:flutter/material.dart';
 
+/// 内存清理级别枚举
+enum MemoryCleanLevel {
+  light, // 轻量级清理
+  normal, // 常规清理
+  aggressive // 激进清理
+}
+
+/// 清理类型枚举
+enum CleanupType {
+  fileSystemCache, // 文件系统缓存
+  systemServicesCache, // 系统服务缓存
+  processWorkingSet, // 进程工作集
+  pageFile, // 页面文件
+  tempFiles // 临时文件
+}
+
+/// 磁盘清理选项枚举
+enum DiskCleanupOption {
+  tempFiles, // 临时文件
+  browserCache, // 浏览器缓存
+  windowsUpdateCache, // Windows更新缓存
+  recycleBin, // 回收站
+}
+
 /// 应用程序配置类 - 简化版本，直接包含设置页面需要的所有配置项
 class AppConfig {
   /// 主题模式 (system, light, dark)
@@ -36,11 +60,32 @@ class AppConfig {
   bool diskCleanupEnabled;
   bool networkOptimizationEnabled;
 
+  /// 内存清理配置
+  MemoryCleanLevel memoryCleanLevel;
+  List<CleanupType> memoryCleanupTypes;
+
+  /// 磁盘清理配置
+  List<DiskCleanupOption> diskCleanupOptions;
+
+  /// 网络优化配置
+  bool optimizeTcpSettings;
+  bool flushDnsOnOptimization;
+
+  /// 启动优化配置
+  List<String> startupExceptions;
+
+  /// 服务优化配置
+  List<String> serviceExceptions;
+
   /// 日志级别
   String logLevel;
 
   /// 最大日志文件大小（MB）
   int maxLogSizeMB;
+
+  /// 高级设置
+  bool developerMode;
+  bool requiresConfirmationForDangerousActions;
 
   /// 静态方法，返回默认配置
   static AppConfig defaultConfig() {
@@ -59,8 +104,25 @@ class AppConfig {
       servicesOptimizationEnabled: false,
       diskCleanupEnabled: false,
       networkOptimizationEnabled: false,
+      memoryCleanLevel: MemoryCleanLevel.normal,
+      memoryCleanupTypes: [
+        CleanupType.fileSystemCache,
+        CleanupType.systemServicesCache,
+        CleanupType.tempFiles,
+        CleanupType.processWorkingSet
+      ],
+      diskCleanupOptions: [
+        DiskCleanupOption.tempFiles,
+        DiskCleanupOption.browserCache
+      ],
+      optimizeTcpSettings: true,
+      flushDnsOnOptimization: true,
+      startupExceptions: [],
+      serviceExceptions: [],
       logLevel: 'info',
       maxLogSizeMB: 20,
+      developerMode: false,
+      requiresConfirmationForDangerousActions: true,
     );
   }
 
@@ -80,9 +142,29 @@ class AppConfig {
     this.servicesOptimizationEnabled = true,
     this.diskCleanupEnabled = true,
     this.networkOptimizationEnabled = true,
+    MemoryCleanLevel? memoryCleanLevel,
+    List<CleanupType>? memoryCleanupTypes,
+    List<DiskCleanupOption>? diskCleanupOptions,
+    this.optimizeTcpSettings = true,
+    this.flushDnsOnOptimization = true,
+    List<String>? startupExceptions,
+    List<String>? serviceExceptions,
     this.logLevel = 'info',
     this.maxLogSizeMB = 20,
-  });
+    this.developerMode = false,
+    this.requiresConfirmationForDangerousActions = true,
+  })  : memoryCleanLevel = memoryCleanLevel ?? MemoryCleanLevel.normal,
+        memoryCleanupTypes = memoryCleanupTypes ??
+            [
+              CleanupType.fileSystemCache,
+              CleanupType.systemServicesCache,
+              CleanupType.tempFiles,
+              CleanupType.processWorkingSet
+            ],
+        diskCleanupOptions = diskCleanupOptions ??
+            [DiskCleanupOption.tempFiles, DiskCleanupOption.browserCache],
+        startupExceptions = startupExceptions ?? [],
+        serviceExceptions = serviceExceptions ?? [];
 
   /// 从JSON创建配置
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -131,9 +213,31 @@ class AppConfig {
       networkOptimizationEnabled: json.containsKey('networkOptimizationEnabled')
           ? json['networkOptimizationEnabled']
           : true,
+      memoryCleanLevel:
+          _parseMemoryCleanLevel(json['memoryCleanLevel'] ?? 'normal'),
+      memoryCleanupTypes: _parseCleanupTypes(json['memoryCleanupTypes']),
+      diskCleanupOptions: _parseDiskCleanupOptions(json['diskCleanupOptions']),
+      optimizeTcpSettings: json.containsKey('optimizeTcpSettings')
+          ? json['optimizeTcpSettings']
+          : true,
+      flushDnsOnOptimization: json.containsKey('flushDnsOnOptimization')
+          ? json['flushDnsOnOptimization']
+          : true,
+      startupExceptions: json.containsKey('startupExceptions')
+          ? List<String>.from(json['startupExceptions'])
+          : [],
+      serviceExceptions: json.containsKey('serviceExceptions')
+          ? List<String>.from(json['serviceExceptions'])
+          : [],
       logLevel: json.containsKey('logLevel') ? json['logLevel'] : 'info',
       maxLogSizeMB:
           json.containsKey('maxLogSizeMB') ? json['maxLogSizeMB'] : 20,
+      developerMode:
+          json.containsKey('developerMode') ? json['developerMode'] : false,
+      requiresConfirmationForDangerousActions:
+          json.containsKey('requiresConfirmationForDangerousActions')
+              ? json['requiresConfirmationForDangerousActions']
+              : true,
     );
   }
 
@@ -167,9 +271,99 @@ class AppConfig {
       'servicesOptimizationEnabled': servicesOptimizationEnabled,
       'diskCleanupEnabled': diskCleanupEnabled,
       'networkOptimizationEnabled': networkOptimizationEnabled,
+      'memoryCleanLevel': memoryCleanLevel.toString().split('.').last,
+      'memoryCleanupTypes': memoryCleanupTypes
+          .map((type) => type.toString().split('.').last)
+          .toList(),
+      'diskCleanupOptions': diskCleanupOptions
+          .map((option) => option.toString().split('.').last)
+          .toList(),
+      'optimizeTcpSettings': optimizeTcpSettings,
+      'flushDnsOnOptimization': flushDnsOnOptimization,
+      'startupExceptions': startupExceptions,
+      'serviceExceptions': serviceExceptions,
       'logLevel': logLevel,
       'maxLogSizeMB': maxLogSizeMB,
+      'developerMode': developerMode,
+      'requiresConfirmationForDangerousActions':
+          requiresConfirmationForDangerousActions,
     };
+  }
+
+  /// 解析内存清理级别
+  static MemoryCleanLevel _parseMemoryCleanLevel(String level) {
+    switch (level.toLowerCase()) {
+      case 'light':
+        return MemoryCleanLevel.light;
+      case 'aggressive':
+        return MemoryCleanLevel.aggressive;
+      default:
+        return MemoryCleanLevel.normal;
+    }
+  }
+
+  /// 解析清理类型列表
+  static List<CleanupType> _parseCleanupTypes(dynamic jsonValue) {
+    if (jsonValue is List) {
+      final types = <CleanupType>[];
+      for (final typeStr in jsonValue) {
+        if (typeStr is String) {
+          switch (typeStr.toLowerCase()) {
+            case 'filesystemcache':
+              types.add(CleanupType.fileSystemCache);
+              break;
+            case 'systemservicescache':
+              types.add(CleanupType.systemServicesCache);
+              break;
+            case 'processworkingset':
+              types.add(CleanupType.processWorkingSet);
+              break;
+            case 'pagefile':
+              types.add(CleanupType.pageFile);
+              break;
+            case 'tempfiles':
+              types.add(CleanupType.tempFiles);
+              break;
+          }
+        }
+      }
+      return types;
+    }
+    // 默认返回基本清理类型
+    return [
+      CleanupType.fileSystemCache,
+      CleanupType.systemServicesCache,
+      CleanupType.tempFiles,
+      CleanupType.processWorkingSet
+    ];
+  }
+
+  /// 解析磁盘清理选项列表
+  static List<DiskCleanupOption> _parseDiskCleanupOptions(dynamic jsonValue) {
+    if (jsonValue is List) {
+      final options = <DiskCleanupOption>[];
+      for (final optionStr in jsonValue) {
+        if (optionStr is String) {
+          switch (optionStr.toLowerCase()) {
+            case 'tempfiles':
+              options.add(DiskCleanupOption.tempFiles);
+              break;
+            case 'browsercache':
+              options.add(DiskCleanupOption.browserCache);
+              break;
+            case 'windowsupdatecache':
+              options.add(DiskCleanupOption.windowsUpdateCache);
+              break;
+            case 'recyclebin':
+              options.add(DiskCleanupOption.recycleBin);
+              break;
+          }
+        }
+      }
+      return options;
+    }
+    // 默认返回安全的清理选项
+    return [DiskCleanupOption.tempFiles, DiskCleanupOption.browserCache];
   }
 }
 
