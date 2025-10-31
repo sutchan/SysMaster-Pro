@@ -1,5 +1,5 @@
-﻿import 'dart:async';
-import 'dart:math';
+﻿import 'dart:math';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
@@ -9,6 +9,10 @@ import 'network_monitor_screen.dart';
 import 'process_manager_screen.dart';
 import 'memory_optimizer_screen.dart';
 import 'system_optimizer_screen.dart';
+import '../pages/maintenance_center_page.dart';
+import '../modules/performance_monitor.dart';
+import '../modules/memory_cleaner.dart';
+import '../modules/log_manager.dart';
 
 // 定义主题颜色
 const Color primaryColor = Color(0xFF4A6FFF);
@@ -93,18 +97,40 @@ class _HomeScreenState extends State<HomeScreen>
   String _selectedTab = '性能'; // 默认选中性能标签
   bool _isLoading = true;
 
-  // 动画控制器
+  // 系统优化相关
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
   late AnimationController _slideController;
   late Animation<Offset> _slideAnimation;
+  
+  // 性能监控和内存清理模块
+  late PerformanceMonitor _performanceMonitor;
+  late MemoryCleaner _memoryCleaner;
 
   @override
   void initState() {
     super.initState();
-    // 初始化模块 - 如果需要性能监控和系统优化功能，可以取消注释以下行
-    // _performanceMonitor = PerformanceMonitor();
-    // _systemOptimizer = SystemOptimizer();
+    // 初始化模块
+      _performanceMonitor = PerformanceMonitor();
+      _memoryCleaner = MemoryCleaner();
+      
+      // 初始化日志管理器
+      LogManager.init();
+    
+    // 配置定时清理 - 每小时检查一次，当内存使用超过3GB时自动清理
+    _memoryCleaner.configureScheduledCleanup(ScheduledCleanupConfig(
+      enabled: true,
+      interval: Duration(hours: 1),
+      level: MemoryCleanLevel.normal,
+      cleanupTypes: [
+        CleanupType.fileSystemCache,
+        CleanupType.systemServicesCache,
+        CleanupType.tempFiles,
+        CleanupType.processWorkingSet
+      ],
+      memoryThresholdMB: 3072, // 3GB
+      autoCleanWhenThresholdExceeded: true,
+    ));
 
     // 初始化动画控制器
     _fadeController = AnimationController(
@@ -138,6 +164,11 @@ class _HomeScreenState extends State<HomeScreen>
     }
     _fadeController.dispose();
     _slideController.dispose();
+    
+    // 释放性能监控和内存清理模块
+    _performanceMonitor.dispose();
+    _memoryCleaner.dispose();
+    
     super.dispose();
   }
 
@@ -145,10 +176,18 @@ class _HomeScreenState extends State<HomeScreen>
     // 模拟初始化延迟，提升用户体验
     await Future.delayed(const Duration(milliseconds: 500));
 
+    // 初始化性能监控器
+    _performanceMonitor.initialize(
+      samplingInterval: 1,
+      enableCpuMonitoring: true,
+      enableMemoryMonitoring: true,
+      enableDiskMonitoring: true,
+      enableNetworkMonitoring: true,
+      enableGpuMonitoring: true,
+    );
+
     // 加载系统信息
-    // 这里应该调用性能监控模块获取实时数据
-    // 为了演示，我们使用模拟数据
-    _loadSystemInfo();
+    await _loadSystemInfo();
 
     // 启动性能监控定时器
     _startPerformanceMonitoring();
@@ -163,20 +202,51 @@ class _HomeScreenState extends State<HomeScreen>
     });
   }
 
-  void _loadSystemInfo() {
-    // 模拟加载系统信息
-    // 实际应用中应该调用系统API获取真实信息
-    setState(() {
-      _computerName = 'DESKTOP-ABC123';
-      _osVersion = 'Windows 11 Pro 22H2';
-      _cpuName = 'Intel Core i7-12700K';
-      _gpuName = 'NVIDIA GeForce RTX 4070';
-      _totalMemory = 32 * 1024 * 1024 * 1024; // 32GB
-      _diskTotal = '1.0 TB';
-      _diskUsed = '450 GB';
-      _ipAddress = '192.168.1.100';
-      _runningProcessCount = 86;
-    });
+  Future<void> _loadSystemInfo() async {
+    try {
+      // 使用DeviceUtils获取系统信息
+      final computerName = await DeviceUtils.getComputerName();
+      final osVersion = await DeviceUtils.getOsVersion();
+      final cpuInfo = await DeviceUtils.getCpuInfo();
+      
+      setState(() {
+        _computerName = computerName ?? 'Unknown';
+        _osVersion = osVersion ?? 'Unknown OS';
+        _cpuName = cpuInfo ?? 'Unknown CPU';
+        _gpuName = 'GPU信息获取中...'; // 实际项目中可以从专门的GPU信息获取方法获取
+        
+        // 获取内存信息
+        _totalMemory = await DeviceUtils.getTotalMemory() ?? 0;
+        
+        // 获取磁盘信息
+        final diskInfo = _performanceMonitor.getCurrentPerformanceData();
+        if (diskInfo != null) {
+          _diskTotal = '${(diskInfo.diskTotal / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+          _diskUsed = '${(diskInfo.diskUsed / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+        } else {
+          _diskTotal = '获取中...';
+          _diskUsed = '获取中...';
+        }
+        
+        _ipAddress = await DeviceUtils.getLocalIpAddress() ?? 'Unknown';
+        _runningProcessCount = 0; // 实际项目中可以从专门的进程监控方法获取
+      });
+    } catch (e) {
+      LogManager.error('加载系统信息失败: $e', 'HomeScreen');
+      
+      // 加载失败时使用默认值
+      setState(() {
+        _computerName = 'Unknown';
+        _osVersion = 'Unknown OS';
+        _cpuName = 'Unknown CPU';
+        _gpuName = 'Unknown GPU';
+        _totalMemory = 0;
+        _diskTotal = 'Unknown';
+        _diskUsed = 'Unknown';
+        _ipAddress = 'Unknown';
+        _runningProcessCount = 0;
+      });
+    }
   }
 
   void _startPerformanceMonitoring() {
@@ -187,25 +257,31 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _updatePerformanceData() {
-    // 模拟更新性能数据
-    // 实际应用中应该调用系统API获取真实数据
-    final random = Random();
-
-    setState(() {
-      // 生成随机的性能数据，模拟真实系统波动
-      _currentCpuUsage = 20 + random.nextDouble() * 60; // 20%-80%
-      _currentMemoryUsage = 30 + random.nextDouble() * 50; // 30%-80%
-      _currentGpuUsage = 10 + random.nextDouble() * 70; // 10%-80%
-      _currentDiskReadSpeed = random.nextDouble() * 100; // 0-100 MB/s
-      _currentDiskWriteSpeed = random.nextDouble() * 50; // 0-50 MB/s
-      _usedMemory = (_totalMemory * _currentMemoryUsage / 100).floor();
-
-      // 更新图表数据
-      _updateChartData();
-
-      // 更新系统状态消息
-      _updateStatusMessage();
-    });
+    try {
+      // 从性能监控器获取真实性能数据
+      final performanceData = _performanceMonitor.getCurrentPerformanceData();
+      
+      if (performanceData != null) {
+        setState(() {
+          _currentCpuUsage = performanceData.cpuUsage;
+          _currentMemoryUsage = performanceData.totalMemory > 0 
+              ? (performanceData.usedMemory / performanceData.totalMemory) * 100
+              : 0;
+          _currentGpuUsage = performanceData.gpuUsage;
+          _currentDiskReadSpeed = performanceData.diskReadSpeed;
+          _currentDiskWriteSpeed = performanceData.diskWriteSpeed;
+          _usedMemory = performanceData.usedMemory;
+          
+          // 更新图表数据
+          _updateChartData();
+          
+          // 更新系统状态消息
+          _updateStatusMessage();
+        });
+      }
+    } catch (e) {
+      LogManager.error('更新性能数据失败: $e', 'HomeScreen');
+    }
   }
 
   void _updateChartData() {
@@ -249,7 +325,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _cleanMemory() async {
-    // 模拟内存清理过程
+    // 防止重复清理
     if (_isCleaningMemory) return;
 
     setState(() {
@@ -259,22 +335,24 @@ class _HomeScreenState extends State<HomeScreen>
     });
 
     try {
-      // 这里应该调用内存清理模块的实际方法
-      // 模拟清理延迟
-      await Future.delayed(const Duration(seconds: 2));
-
-      // 模拟清理效果
-      final random = Random();
+      // 执行智能清理，根据系统状态自动决定清理策略
+      final result = await _memoryCleaner.performSmartCleanup();
+      
+      // 强制更新性能数据以显示清理效果
+      _updatePerformanceData();
+      
       setState(() {
-        _currentMemoryUsage = 20 + random.nextDouble() * 20; // 20%-40%
-        _usedMemory = (_totalMemory * _currentMemoryUsage / 100).floor();
-        _statusMessage = '内存清理完成';
-        _statusColor = successColor;
+        _statusMessage = result.message;
+        _statusColor = result.success ? successColor : dangerColor;
       });
 
       // 显示反馈
-      _showFeedbackSnackbar('内存清理成功完成');
+      _showFeedbackSnackbar(result.success 
+          ? '内存清理成功完成，释放了${result.freedMemoryMB}MB内存'
+          : '内存清理失败: ${result.message}'
+      );
     } catch (e) {
+      LogManager.error('执行内存清理失败: $e', 'HomeScreen');
       setState(() {
         _statusMessage = '内存清理失败';
         _statusColor = dangerColor;
@@ -287,7 +365,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _optimizeSystem() async {
-    // 模拟系统优化过程
+    // 防止重复优化
     if (_isOptimizing) return;
 
     setState(() {
@@ -297,9 +375,42 @@ class _HomeScreenState extends State<HomeScreen>
     });
 
     try {
-      // 这里应该调用系统优化模块的实际方法
-      // 模拟优化延迟
-      await Future.delayed(const Duration(seconds: 3));
+      // 执行激进级别的内存清理作为系统优化的一部分
+      final result = await _memoryCleaner.cleanMemoryAsync(
+        MemoryCleanLevel.aggressive,
+        [
+          CleanupType.fileSystemCache,
+          CleanupType.systemServicesCache,
+          CleanupType.tempFiles,
+          CleanupType.processWorkingSet,
+        ],
+      );
+      
+      // 强制更新性能数据
+      _updatePerformanceData();
+      
+      // 模拟其他系统优化操作
+      await Future.delayed(const Duration(seconds: 1));
+      
+      setState(() {
+        _statusMessage = '系统优化完成';
+        _statusColor = successColor;
+      });
+
+      // 显示反馈
+      _showFeedbackSnackbar('系统优化成功完成，释放了${result.freedMemoryMB}MB内存');
+    } catch (e) {
+      LogManager.error('系统优化失败: $e', 'HomeScreen');
+      setState(() {
+        _statusMessage = '系统优化失败';
+        _statusColor = dangerColor;
+      });
+    } finally {
+      setState(() {
+        _isOptimizing = false;
+      });
+    }
+  }
 
       setState(() {
         _statusMessage = '系统优化完成';
@@ -640,6 +751,8 @@ class _HomeScreenState extends State<HomeScreen>
         return _buildPerformanceTab();
       case '系统信息':
         return _buildSystemInfoTab();
+      case '维护中心':
+        return const MaintenanceCenterPage();
       case '磁盘管理':
         return const DiskManagerScreen();
       case '网络监控':
@@ -894,7 +1007,7 @@ class _HomeScreenState extends State<HomeScreen>
               child: SlideTransition(
                 position: _slideAnimation,
                 child: DefaultTabController(
-                  length: 2,
+                  length: 3,
                   child: Column(
                     children: [
                       TabBar(
@@ -904,10 +1017,17 @@ class _HomeScreenState extends State<HomeScreen>
                         tabs: const [
                           Tab(text: '性能'),
                           Tab(text: '系统信息'),
+                          Tab(text: '维护中心'),
                         ],
                         onTap: (index) {
                           setState(() {
-                            _selectedTab = index == 0 ? '性能' : '系统信息';
+                            if (index == 0) {
+                              _selectedTab = '性能';
+                            } else if (index == 1) {
+                              _selectedTab = '系统信息';
+                            } else if (index == 2) {
+                              _selectedTab = '维护中心';
+                            }
                           });
                         },
                       ),

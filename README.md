@@ -8,8 +8,10 @@ SysMaster Pro 是一款功能全面的Windows系统工具，使用Dart/Flutter�
 -   **性能监控**：CPU、内存、磁盘和网络使用率实时监控。
 -   **系统信息收集**：获取详细的系统硬件和软件信息。
 -   **内存优化**：清理和优化系统内存使用。
+-   **系统优化**：优化启动项、系统服务和网络设置。
 -   **系统日志查看**：查看应用程序日志记录。
 -   **设置管理**：配置应用程序行为和偏好。
+-   **维护中心**：集成内存清理、系统优化和性能监控的一站式维护平台。
 
 ## 技术栈
 
@@ -44,7 +46,12 @@ SysMaster-Pro/
 │   │   ├── memory_cleaner.dart
 │   │   ├── performance_monitor.dart
 │   │   ├── process_manager.dart
-│   │   └── system_optimizer.dart
+│   │   ├── system_cleanup.dart
+│   │   ├── system_optimizer.dart
+│   │   ├── system_maintenance_provider.dart
+│   │   └── system_maintenance_scheduler.dart
+│   ├── pages/
+│   │   └── maintenance_center_page.dart
 │   ├── screens/
 │   │   ├── disk_manager_screen.dart
 │   │   ├── home_screen.dart
@@ -57,8 +64,15 @@ SysMaster-Pro/
 │   ├── services/
 │   └── utils/
 │       ├── config_manager.dart
+│       ├── date_time_util.dart
+│       ├── device_utils.dart
 │       ├── file_util.dart
-│       └── system_monitor_util.dart
+│       ├── system_monitor_util.dart
+│       └── system_optimizer_util.dart
+│   └── widgets/
+│       ├── performance_gauge.dart
+│       ├── progress_dialog.dart
+│       └── result_card.dart
 ├── pubspec.yaml
 └── 构建脚本/               (各种构建和调试脚本)
     ├── build_minimal_version.bat

@@ -578,7 +578,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                 .map((minute) {
               return DropdownMenuItem<int>(
                 value: minute,
-                child: Text('${minute.toString().padLeft(2, '0')}'),
+                child: Text(minute.toString().padLeft(2, '0')),
               );
             }).toList(),
             onChanged: (value) {

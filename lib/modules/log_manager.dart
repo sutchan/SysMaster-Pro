@@ -29,7 +29,7 @@ class LogEntry {
 
 /// 日志管理器类，提供静态日志方法
 class LogManager {
-  static late String _logFilePath;
+  static late String _logFilePath = 'sysmaster_default.log'; // 默认值，避免未初始化错误
   static late Directory _logDirectory;
   static LogLevel _currentLogLevel = LogLevel.info;
   static int _maxLogSizeMB = 20; // 默认最大日志大小（MB）
@@ -37,7 +37,7 @@ class LogManager {
 
   /// 获取最大日志大小
   static int get maxLogSizeMB => _maxLogSizeMB;
-  
+
   /// 设置最大日志大小
   static set maxLogSizeMB(int value) {
     if (value > 0) {
@@ -50,12 +50,29 @@ class LogManager {
     if (_isInitialized) return;
 
     try {
-      _setupLogFile();
-      _currentLogLevel = _getLogLevelFromConfig();
-      _isInitialized = true;
-
-      // 记录初始化日志到控制台
-      _writeToConsole(LogLevel.info, '日志管理器初始化成功', 'LogManager');
+      // 同步设置一个安全的默认路径，确保_logFilePath不会未初始化
+      try {
+        _logDirectory = Directory.systemTemp;
+        _logFilePath = '${_logDirectory.path}/sysmaster_${DateTime.now().millisecondsSinceEpoch}.log';
+      } catch (e) {
+        // 最后的安全保障
+        _logFilePath = 'sysmaster_last_resort.log';
+      }
+      
+      // 然后异步设置完整的日志路径
+      _setupLogFile().then((_) {
+        try {
+          _currentLogLevel = _getLogLevelFromConfig();
+          _isInitialized = true;
+          // 记录初始化日志到控制台
+          _fallbackLog('INFO', '日志管理器初始化成功', 'LogManager');
+        } catch (e) {
+          _fallbackLog('ERROR', '日志管理器初始化后处理失败: $e');
+        }
+      }).catchError((e) {
+        // 如果异步初始化失败，至少要能输出错误信息到控制台
+        _fallbackLog('ERROR', '日志管理器初始化失败: $e');
+      });
     } catch (e) {
       // 如果初始化失败，至少要能输出错误信息到控制台
       _fallbackLog('ERROR', '日志管理器初始化失败: $e');
@@ -65,19 +82,33 @@ class LogManager {
   /// 设置日志文件路径
   static Future<void> _setupLogFile() async {
     try {
-      final directory = await getApplicationSupportDirectory();
-      _logDirectory = Directory('${directory.path}/logs');
-      if (!await _logDirectory.exists()) {
-        await _logDirectory.create(recursive: true);
+      // 尝试使用应用支持目录，但处理可能的绑定未初始化错误
+      try {
+        final directory = await getApplicationSupportDirectory();
+        _logDirectory = Directory('${directory.path}/logs');
+        if (!await _logDirectory.exists()) {
+          await _logDirectory.create(recursive: true);
+        }
+        _logFilePath = '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
+      } catch (e) {
+        // 检查是否是绑定未初始化错误
+        if (e.toString().contains('Binding has not yet been initialized')) {
+          // 在测试环境中，使用系统临时目录或当前目录
+          _logDirectory = Directory.systemTemp;
+          _logFilePath = '${_logDirectory.path}/sysmaster_${DateTime.now().millisecondsSinceEpoch}.log';
+          _fallbackLog('WARNING', '测试环境：使用系统临时目录作为日志目录');
+        } else {
+          // 其他错误，使用当前工作目录
+          _logDirectory = Directory.current;
+          _logFilePath = 'sysmaster_${DateTime.now().millisecondsSinceEpoch}.log';
+          _fallbackLog('WARNING', '无法创建标准日志目录，使用当前目录: $e');
+        }
       }
-
-      _logFilePath =
-          '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
     } catch (e) {
-      // 如果无法获取应用目录，使用当前工作目录
-      _logDirectory = Directory.current;
-      _logFilePath = 'sysmaster_${DateTime.now().millisecondsSinceEpoch}.log';
-      _fallbackLog('WARNING', '无法创建标准日志目录，使用当前目录: $e');
+      // 最后确保即使发生错误也有可用的日志路径
+      _logDirectory = Directory.systemTemp;
+      _logFilePath = '${_logDirectory.path}/sysmaster_last_resort.log';
+      _fallbackLog('ERROR', '设置日志文件路径失败，使用最后备选路径: $e');
     }
   }
 
@@ -250,7 +281,7 @@ class LogManager {
       _fallbackLog('ERROR', '清空日志文件失败: $e');
     }
   }
-  
+
   /// 清除所有日志（对外暴露的方法）
   static Future<void> clearLogs() async {
     try {
@@ -262,14 +293,14 @@ class LogManager {
       rethrow;
     }
   }
-  
+
   /// 设置最大日志文件大小
   static void setMaxLogSize(int maxSizeMB) {
     _maxLogSizeMB = maxSizeMB;
     _writeToConsole(LogLevel.info, '最大日志大小已设置为: $maxSizeMB MB', 'LogManager');
     _writeToLogFile(LogLevel.info, '最大日志大小已设置为: $maxSizeMB MB', 'LogManager');
   }
-  
+
   /// 获取日志文件夹路径
   static String getLogFolderPath() {
     try {
@@ -310,7 +341,7 @@ class LogManager {
         'fatal': LogLevel.fatal,
         'verbose': LogLevel.debug, // verbose级别对应debug
       };
-      
+
       final level = levelMap[levelString.toLowerCase()] ?? LogLevel.info;
       setLogLevel(level);
     } catch (e) {
@@ -355,8 +386,11 @@ class LogManager {
 
   /// 核心日志记录方法
   static void _log(LogLevel level, String message, String source) {
+    // 确保日志系统已初始化
     if (!_isInitialized) {
-      // 如果未初始化，至少输出到控制台
+      // 初始化但不等待
+      init();
+      // 至少输出到控制台
       _fallbackLog(level.name.toUpperCase(), message, source);
       return;
     }

@@ -274,10 +274,11 @@ class AppConfig {
       autoCleanupEnabled: json.containsKey('autoCleanupEnabled')
           ? json['autoCleanupEnabled']
           : false,
-      cleanupFrequency: _parseCleanupTaskFrequency(
-          json['cleanupFrequency'] ?? 'weekly'),
+      cleanupFrequency:
+          _parseCleanupTaskFrequency(json['cleanupFrequency'] ?? 'weekly'),
       cleanupHour: json.containsKey('cleanupHour') ? json['cleanupHour'] : 2,
-      cleanupMinute: json.containsKey('cleanupMinute') ? json['cleanupMinute'] : 0,
+      cleanupMinute:
+          json.containsKey('cleanupMinute') ? json['cleanupMinute'] : 0,
       browserCleanupTargets: json.containsKey('browserCleanupTargets')
           ? List<String>.from(json['browserCleanupTargets'])
           : ['chrome', 'edge'],
@@ -366,13 +367,6 @@ class AppConfig {
   static MemoryCleanLevel _parseMemoryCleanLevel(String level) {
     switch (level.toLowerCase()) {
       case 'light':
-        return MemoryCleanLevel.light;
-      case 'aggressive':
-        return MemoryCleanLevel.aggressive;
-      default:
-        return MemoryCleanLevel.normal;
-    }
-  }
         return MemoryCleanLevel.light;
       case 'aggressive':
         return MemoryCleanLevel.aggressive;

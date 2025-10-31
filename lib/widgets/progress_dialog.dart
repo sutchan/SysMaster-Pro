@@ -1,0 +1,56 @@
+﻿import 'package:flutter/material.dart';
+
+/// 进度对话框组件
+class ProgressDialog extends StatelessWidget {
+  final String title;
+  final String message;
+  final double progress;
+  final List<Widget> actions;
+  final bool showProgressBar;
+
+  const ProgressDialog({
+    Key? key,
+    required this.title,
+    required this.message,
+    required this.progress,
+    required this.actions,
+    this.showProgressBar = true,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    // 确保进度值在0到1之间
+    final displayProgress = progress < 0 ? 0 : (progress > 1 ? 1 : progress);
+    
+    return AlertDialog(
+      title: Text(title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(message),
+          if (showProgressBar) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: LinearProgressIndicator(
+                value: displayProgress,
+                backgroundColor: Colors.grey.shade200,
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${(displayProgress * 100).toStringAsFixed(0)}%',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              textAlign: TextAlign.right,
+            ),
+          ],
+        ],
+      ),
+      actions: actions,
+    );
+  }
+}

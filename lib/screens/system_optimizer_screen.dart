@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../utils/system_optimizer_util.dart';
 import '../../modules/log_manager.dart';
 import 'dart:io';
@@ -96,8 +96,9 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
 
     try {
       // 获取选中的优化项
-      final selectedItems = _optimizationItems.where((item) => item.isSelected).toList();
-      
+      final selectedItems =
+          _optimizationItems.where((item) => item.isSelected).toList();
+
       if (selectedItems.isEmpty) {
         if (buildContext.mounted) {
           ScaffoldMessenger.of(buildContext).showSnackBar(
@@ -114,67 +115,71 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
       // 执行实际优化操作
       int currentStep = 0;
       final totalSteps = selectedItems.length * 25; // 每项优化25步
-      
+
       // 清理系统垃圾
       if (_optimizationItems[0].isSelected && Platform.isWindows) {
         setState(() {
           _statusMessage = '清理系统垃圾...';
         });
-        
+
         final success = await SystemOptimizerUtil.cleanupDisk();
         currentStep += 25;
         setState(() {
           _progress = currentStep / totalSteps;
         });
-        
-        LogManager.logInfo('系统垃圾清理${success ? '成功' : '失败'}', 'SystemOptimizerScreen');
+
+        LogManager.logInfo(
+            '系统垃圾清理${success ? '成功' : '失败'}', 'SystemOptimizerScreen');
       }
-      
+
       // 优化启动项
       if (_optimizationItems[2].isSelected && Platform.isWindows) {
         setState(() {
           _statusMessage = '优化启动项...';
         });
-        
+
         final success = await SystemOptimizerUtil.optimizeStartup();
         currentStep += 25;
         setState(() {
           _progress = currentStep / totalSteps;
         });
-        
-        LogManager.logInfo('启动项优化${success ? '成功' : '失败'}', 'SystemOptimizerScreen');
+
+        LogManager.logInfo(
+            '启动项优化${success ? '成功' : '失败'}', 'SystemOptimizerScreen');
       }
-      
+
       // 优化服务项
       if (_optimizationItems[3].isSelected && Platform.isWindows) {
         setState(() {
           _statusMessage = '优化服务项...';
         });
-        
+
         final success = await SystemOptimizerUtil.optimizeServices();
         currentStep += 25;
         setState(() {
           _progress = currentStep / totalSteps;
         });
-        
-        LogManager.logInfo('服务项优化${success ? '成功' : '失败'}', 'SystemOptimizerScreen');
+
+        LogManager.logInfo(
+            '服务项优化${success ? '成功' : '失败'}', 'SystemOptimizerScreen');
       }
-      
+
       // 优化磁盘空间
       if (_optimizationItems[5].isSelected && Platform.isWindows) {
         setState(() {
           _statusMessage = '优化磁盘空间...';
         });
-        
+
         final success = await SystemOptimizerUtil.cleanupDisk(); // 复用磁盘清理功能
         currentStep += 25;
         setState(() {
           _progress = currentStep / totalSteps;
         });
-        
-        LogManager.logInfo('磁盘空间优化${success ? '成功' : '失败'}', 'SystemOptimizerScreen');
+
+        LogManager.logInfo(
+            '磁盘空间优化${success ? '成功' : '失败'}', 'SystemOptimizerScreen');
       }
-      
+
       // 完成优化
       setState(() {
         _isOptimizing = false;
@@ -190,12 +195,12 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
       }
     } catch (e) {
       LogManager.logError('系统优化过程中出错: $e', 'SystemOptimizerScreen');
-      
+
       setState(() {
         _isOptimizing = false;
         _statusMessage = '优化出错';
       });
-      
+
       if (buildContext.mounted) {
         ScaffoldMessenger.of(buildContext).showSnackBar(
           SnackBar(content: Text('优化过程中出错: $e')),
@@ -298,7 +303,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
         if (Platform.isWindows) {
           // 实际执行磁盘清理
           final success = await SystemOptimizerUtil.cleanupDisk();
-          
+
           // 模拟进度更新
           for (int i = 0; i <= 100; i++) {
             await Future.delayed(const Duration(milliseconds: 30));
@@ -312,13 +317,13 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
               _junkFiles = [];
               _statusMessage = '清理完成';
             });
-            
+
             LogManager.logInfo('垃圾文件清理成功', 'SystemOptimizerScreen');
           } else {
             setState(() {
               _statusMessage = '部分文件清理失败';
             });
-            
+
             LogManager.logWarning('部分垃圾文件清理失败', 'SystemOptimizerScreen');
           }
         } else {
@@ -329,7 +334,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
               _progress = i / 100;
             });
           }
-          
+
           setState(() {
             _junkFiles = [];
             _statusMessage = '清理完成';
@@ -547,52 +552,65 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                                       fontSize: 12, color: Colors.grey)),
                               const SizedBox(width: 16),
                               Switch(
-                                  value: app.isEnabled,
-                                  onChanged: (value) async {
-                                    // 创建本地context引用
-                                    final localContext = context;
-                                    
-                                    setState(() {
-                                      app.isEnabled = value;
-                                    });
-                                    
-                                    // 在Windows上实际修改启动项
-                                    if (Platform.isWindows) {
-                                      try {
-                                        // 这里使用PowerShell命令来修改启动项
-                                        // 注意：实际实现需要管理员权限
-                                        String command;
-                                        if (value) {
-                                          command = 'Enable-ScheduledTask -TaskName "${app.name}" -ErrorAction SilentlyContinue';
-                                        } else {
-                                          command = 'Disable-ScheduledTask -TaskName "${app.name}" -ErrorAction SilentlyContinue';
-                                        }
-                                        
-                                        await runExecutableArguments('powershell', ['-Command', command]);
-                                        LogManager.logInfo('启动项${app.name}已${value ? '启用' : '禁用'}', 'SystemOptimizerScreen');
-                                        
-                                        if (localContext.mounted) {
-                                          ScaffoldMessenger.of(localContext).showSnackBar(
-                                            SnackBar(content: Text('启动项${app.name}已${value ? '启用' : '禁用'}')),
-                                          );
-                                        }
-                                      } catch (e) {
-                                        LogManager.logError('修改启动项${app.name}时出错: $e', 'SystemOptimizerScreen');
-                                        
-                                        // 恢复状态
-                                        setState(() {
-                                          app.isEnabled = !value;
-                                        });
-                                        
-                                        if (localContext.mounted) {
-                                          ScaffoldMessenger.of(localContext).showSnackBar(
-                                            SnackBar(content: Text('修改启动项失败，请以管理员身份运行')),
-                                          );
-                                        }
+                                value: app.isEnabled,
+                                onChanged: (value) async {
+                                  // 创建本地context引用
+                                  final localContext = context;
+
+                                  setState(() {
+                                    app.isEnabled = value;
+                                  });
+
+                                  // 在Windows上实际修改启动项
+                                  if (Platform.isWindows) {
+                                    try {
+                                      // 这里使用PowerShell命令来修改启动项
+                                      // 注意：实际实现需要管理员权限
+                                      String command;
+                                      if (value) {
+                                        command =
+                                            'Enable-ScheduledTask -TaskName "${app.name}" -ErrorAction SilentlyContinue';
+                                      } else {
+                                        command =
+                                            'Disable-ScheduledTask -TaskName "${app.name}" -ErrorAction SilentlyContinue';
+                                      }
+
+                                      await runExecutableArguments(
+                                          'powershell', ['-Command', command]);
+                                      LogManager.logInfo(
+                                          '启动项${app.name}已${value ? '启用' : '禁用'}',
+                                          'SystemOptimizerScreen');
+
+                                      if (localContext.mounted) {
+                                        ScaffoldMessenger.of(localContext)
+                                            .showSnackBar(
+                                          SnackBar(
+                                              content: Text(
+                                                  '启动项${app.name}已${value ? '启用' : '禁用'}')),
+                                        );
+                                      }
+                                    } catch (e) {
+                                      LogManager.logError(
+                                          '修改启动项${app.name}时出错: $e',
+                                          'SystemOptimizerScreen');
+
+                                      // 恢复状态
+                                      setState(() {
+                                        app.isEnabled = !value;
+                                      });
+
+                                      if (localContext.mounted) {
+                                        ScaffoldMessenger.of(localContext)
+                                            .showSnackBar(
+                                          SnackBar(
+                                              content:
+                                                  Text('修改启动项失败，请以管理员身份运行')),
+                                        );
                                       }
                                     }
-                                  },
-                                ),
+                                  }
+                                },
+                              ),
                             ],
                           ),
                         );
@@ -667,52 +685,66 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                                   children: [
                                     Text('启动类型: ${service.startupType}'),
                                     Switch(
-                                  value: service.isAutoStart,
-                                  onChanged: (value) async {
-                                    // 创建本地context引用
-                                    final localContext = context;
-                                    
-                                    try {
-                                      // 在Windows上实际修改服务启动类型
-                                      if (Platform.isWindows) {
-                                        String startupType = value 
-                                          ? (service.startupType == '延迟启动' ? 'delayed-auto' : 'auto')
-                                          : 'manual';
-                                        
-                                        await runExecutableArguments(
-                                          'sc', 
-                                          ['config', service.displayName, 'start=', startupType]
-                                        );
-                                        
-                                        LogManager.logInfo('服务${service.name}启动类型已修改为$startupType', 'SystemOptimizerScreen');
-                                      }
-                                      
-                                      // 更新UI状态
-                                      setState(() {
-                                        service.isAutoStart = value;
-                                        service.startupType = value
-                                            ? (service.startupType == '延迟启动'
-                                                ? '延迟启动'
-                                                : '自动')
-                                            : '手动';
-                                      });
-                                      
-                                      if (localContext.mounted) {
-                                        ScaffoldMessenger.of(localContext).showSnackBar(
-                                          SnackBar(content: Text('服务${service.name}启动类型已更新')),
-                                        );
-                                      }
-                                    } catch (e) {
-                                      LogManager.logError('修改服务${service.name}时出错: $e', 'SystemOptimizerScreen');
-                                      
-                                      if (localContext.mounted) {
-                                        ScaffoldMessenger.of(localContext).showSnackBar(
-                                          SnackBar(content: Text('修改服务失败，请以管理员身份运行')),
-                                        );
-                                      }
-                                    }
-                                  },
-                                ),
+                                      value: service.isAutoStart,
+                                      onChanged: (value) async {
+                                        // 创建本地context引用
+                                        final localContext = context;
+
+                                        try {
+                                          // 在Windows上实际修改服务启动类型
+                                          if (Platform.isWindows) {
+                                            String startupType = value
+                                                ? (service.startupType == '延迟启动'
+                                                    ? 'delayed-auto'
+                                                    : 'auto')
+                                                : 'manual';
+
+                                            await runExecutableArguments('sc', [
+                                              'config',
+                                              service.displayName,
+                                              'start=',
+                                              startupType
+                                            ]);
+
+                                            LogManager.logInfo(
+                                                '服务${service.name}启动类型已修改为$startupType',
+                                                'SystemOptimizerScreen');
+                                          }
+
+                                          // 更新UI状态
+                                          setState(() {
+                                            service.isAutoStart = value;
+                                            service.startupType = value
+                                                ? (service.startupType == '延迟启动'
+                                                    ? '延迟启动'
+                                                    : '自动')
+                                                : '手动';
+                                          });
+
+                                          if (localContext.mounted) {
+                                            ScaffoldMessenger.of(localContext)
+                                                .showSnackBar(
+                                              SnackBar(
+                                                  content: Text(
+                                                      '服务${service.name}启动类型已更新')),
+                                            );
+                                          }
+                                        } catch (e) {
+                                          LogManager.logError(
+                                              '修改服务${service.name}时出错: $e',
+                                              'SystemOptimizerScreen');
+
+                                          if (localContext.mounted) {
+                                            ScaffoldMessenger.of(localContext)
+                                                .showSnackBar(
+                                              SnackBar(
+                                                  content:
+                                                      Text('修改服务失败，请以管理员身份运行')),
+                                            );
+                                          }
+                                        }
+                                      },
+                                    ),
                                   ],
                                 ),
                               ],

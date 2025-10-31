@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
@@ -8,7 +8,8 @@ import '../modules/log_manager.dart';
 /// 文件操作工具类，提供文件和目录的基本操作功能
 class FileUtil {
   /// 创建目录（如果不存在）
-  static Future<bool> createDirectory(String directoryPath, {bool recursive = true}) async {
+  static Future<bool> createDirectory(String directoryPath,
+      {bool recursive = true}) async {
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
@@ -21,7 +22,7 @@ class FileUtil {
       return false;
     }
   }
-  
+
   /// 检查文件是否存在
   static Future<bool> fileExists(String filePath) async {
     try {
@@ -32,7 +33,7 @@ class FileUtil {
       return false;
     }
   }
-  
+
   /// 检查目录是否存在
   static Future<bool> directoryExists(String directoryPath) async {
     try {
@@ -43,7 +44,7 @@ class FileUtil {
       return false;
     }
   }
-  
+
   /// 读取文件内容
   static Future<String> readFileContent(String filePath) async {
     try {
@@ -58,24 +59,25 @@ class FileUtil {
       return '';
     }
   }
-  
+
   /// 写入文件内容
-  static Future<bool> writeFileContent(String filePath, String content, {bool append = false}) async {
+  static Future<bool> writeFileContent(String filePath, String content,
+      {bool append = false}) async {
     try {
       final file = File(filePath);
-      
+
       // 确保父目录存在
       final parentDir = file.parent;
       if (!await parentDir.exists()) {
         await parentDir.create(recursive: true);
       }
-      
+
       if (append) {
         await file.writeAsString(content, mode: FileMode.append);
       } else {
         await file.writeAsString(content, flush: true);
       }
-      
+
       LogManager.logInfo('文件内容已写入: $filePath', 'FileUtil');
       return true;
     } catch (e) {
@@ -83,65 +85,68 @@ class FileUtil {
       return false;
     }
   }
-  
+
   /// 复制文件
-  static Future<bool> copyFile(String sourcePath, String destinationPath) async {
+  static Future<bool> copyFile(
+      String sourcePath, String destinationPath) async {
     try {
       final sourceFile = File(sourcePath);
       if (!await sourceFile.exists()) {
         LogManager.logWarning('源文件不存在: $sourcePath', 'FileUtil');
         return false;
       }
-      
+
       // 确保目标目录存在
       final destinationFile = File(destinationPath);
       final parentDir = destinationFile.parent;
       if (!await parentDir.exists()) {
         await parentDir.create(recursive: true);
       }
-      
+
       await sourceFile.copy(destinationPath);
       LogManager.logInfo('文件已复制: $sourcePath -> $destinationPath', 'FileUtil');
       return true;
     } catch (e) {
-      LogManager.logError('复制文件失败: $sourcePath -> $destinationPath, 错误: $e', 'FileUtil');
+      LogManager.logError(
+          '复制文件失败: $sourcePath -> $destinationPath, 错误: $e', 'FileUtil');
       return false;
     }
   }
-  
+
   /// 移动文件
-  static Future<bool> moveFile(String sourcePath, String destinationPath) async {
+  static Future<bool> moveFile(
+      String sourcePath, String destinationPath) async {
     try {
       final sourceFile = File(sourcePath);
       if (!await sourceFile.exists()) {
         LogManager.logWarning('源文件不存在: $sourcePath', 'FileUtil');
         return false;
       }
-      
+
       // 确保目标目录存在
       final destinationFile = File(destinationPath);
       final parentDir = destinationFile.parent;
       if (!await parentDir.exists()) {
         await parentDir.create(recursive: true);
       }
-      
+
       await sourceFile.rename(destinationPath);
       LogManager.logInfo('文件已移动: $sourcePath -> $destinationPath', 'FileUtil');
       return true;
     } catch (e) {
       // 如果rename失败（跨设备移动），尝试复制后删除源文件
       LogManager.logWarning('移动文件失败，尝试复制后删除: $e', 'FileUtil');
-      
+
       final success = await copyFile(sourcePath, destinationPath);
       if (success) {
         await deleteFile(sourcePath);
         return true;
       }
-      
+
       return false;
     }
   }
-  
+
   /// 删除文件
   static Future<bool> deleteFile(String filePath) async {
     try {
@@ -150,7 +155,7 @@ class FileUtil {
         LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return true; // 文件不存在，视为删除成功
       }
-      
+
       await file.delete();
       LogManager.logInfo('文件已删除: $filePath', 'FileUtil');
       return true;
@@ -159,16 +164,17 @@ class FileUtil {
       return false;
     }
   }
-  
+
   /// 删除目录
-  static Future<bool> deleteDirectory(String directoryPath, {bool recursive = true}) async {
+  static Future<bool> deleteDirectory(String directoryPath,
+      {bool recursive = true}) async {
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
         LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return true; // 目录不存在，视为删除成功
       }
-      
+
       await directory.delete(recursive: recursive);
       LogManager.logInfo('目录已删除: $directoryPath', 'FileUtil');
       return true;
@@ -177,59 +183,64 @@ class FileUtil {
       return false;
     }
   }
-  
+
   /// 列出目录中的文件
-  static Future<List<String>> listFiles(String directoryPath, {bool recursive = false}) async {
+  static Future<List<String>> listFiles(String directoryPath,
+      {bool recursive = false}) async {
     final files = <String>[];
-    
+
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
         LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return files;
       }
-      
+
       final stream = directory.list(recursive: recursive, followLinks: false);
       await for (final entity in stream) {
         if (entity is File) {
           files.add(entity.path);
         }
       }
-      
-      LogManager.logInfo('列出目录中的文件完成: $directoryPath, 找到 ${files.length} 个文件', 'FileUtil');
+
+      LogManager.logInfo(
+          '列出目录中的文件完成: $directoryPath, 找到 ${files.length} 个文件', 'FileUtil');
     } catch (e) {
       LogManager.logError('列出目录中的文件失败: $directoryPath, 错误: $e', 'FileUtil');
     }
-    
+
     return files;
   }
-  
+
   /// 列出目录中的子目录
-  static Future<List<String>> listDirectories(String directoryPath, {bool recursive = false}) async {
+  static Future<List<String>> listDirectories(String directoryPath,
+      {bool recursive = false}) async {
     final directories = <String>[];
-    
+
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
         LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return directories;
       }
-      
+
       final stream = directory.list(recursive: recursive, followLinks: false);
       await for (final entity in stream) {
         if (entity is Directory) {
           directories.add(entity.path);
         }
       }
-      
-      LogManager.logInfo('列出目录中的子目录完成: $directoryPath, 找到 ${directories.length} 个子目录', 'FileUtil');
+
+      LogManager.logInfo(
+          '列出目录中的子目录完成: $directoryPath, 找到 ${directories.length} 个子目录',
+          'FileUtil');
     } catch (e) {
       LogManager.logError('列出目录中的子目录失败: $directoryPath, 错误: $e', 'FileUtil');
     }
-    
+
     return directories;
   }
-  
+
   /// 获取文件大小
   static Future<int> getFileSize(String filePath) async {
     try {
@@ -238,38 +249,38 @@ class FileUtil {
         LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return 0;
       }
-      
+
       return await file.length();
     } catch (e) {
       LogManager.logError('获取文件大小失败: $filePath, 错误: $e', 'FileUtil');
       return 0;
     }
   }
-  
+
   /// 获取目录大小
   static Future<int> getDirectorySize(String directoryPath) async {
     int size = 0;
-    
+
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
         LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return 0;
       }
-      
+
       final files = await listFiles(directoryPath, recursive: true);
       for (final file in files) {
         size += await getFileSize(file);
       }
-      
+
       LogManager.logInfo('获取目录大小完成: $directoryPath, 大小: $size 字节', 'FileUtil');
     } catch (e) {
       LogManager.logError('获取目录大小失败: $directoryPath, 错误: $e', 'FileUtil');
     }
-    
+
     return size;
   }
-  
+
   /// 获取文件最后修改时间
   static Future<DateTime?> getFileLastModified(String filePath) async {
     try {
@@ -278,23 +289,24 @@ class FileUtil {
         LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return null;
       }
-      
+
       return await file.lastModified();
     } catch (e) {
       LogManager.logError('获取文件最后修改时间失败: $filePath, 错误: $e', 'FileUtil');
       return null;
     }
   }
-  
+
   /// 更改文件最后修改时间
-  static Future<bool> setFileLastModified(String filePath, DateTime lastModified) async {
+  static Future<bool> setFileLastModified(
+      String filePath, DateTime lastModified) async {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
         LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return false;
       }
-      
+
       await file.setLastModified(lastModified);
       LogManager.logInfo('文件最后修改时间已更改: $filePath', 'FileUtil');
       return true;
@@ -303,53 +315,57 @@ class FileUtil {
       return false;
     }
   }
-  
+
   /// 查找文件
-  static Future<List<String>> findFiles(String directoryPath, String pattern) async {
+  static Future<List<String>> findFiles(
+      String directoryPath, String pattern) async {
     final foundFiles = <String>[];
-    
+
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
         LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return foundFiles;
       }
-      
+
       final stream = directory.list(recursive: true, followLinks: false);
       final regex = RegExp(pattern);
-      
+
       await for (final entity in stream) {
         if (entity is File && regex.hasMatch(path.basename(entity.path))) {
           foundFiles.add(entity.path);
         }
       }
-      
-      LogManager.logInfo('查找文件完成: $directoryPath, 模式: $pattern, 找到 ${foundFiles.length} 个文件', 'FileUtil');
+
+      LogManager.logInfo(
+          '查找文件完成: $directoryPath, 模式: $pattern, 找到 ${foundFiles.length} 个文件',
+          'FileUtil');
     } catch (e) {
-      LogManager.logError('查找文件失败: $directoryPath, 模式: $pattern, 错误: $e', 'FileUtil');
+      LogManager.logError(
+          '查找文件失败: $directoryPath, 模式: $pattern, 错误: $e', 'FileUtil');
     }
-    
+
     return foundFiles;
   }
-  
+
   /// 获取临时文件路径
   static String getTempFilePath({String? prefix, String? suffix}) {
     try {
       final tempDir = Directory.systemTemp;
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final random = DateTime.now().microsecondsSinceEpoch % 1000;
-      
+
       String fileName = '$timestamp$random';
       if (prefix != null) fileName = '$prefix$fileName';
       if (suffix != null) fileName = '$fileName$suffix';
-      
+
       return path.join(tempDir.path, fileName);
     } catch (e) {
       LogManager.logError('获取临时文件路径失败: $e', 'FileUtil');
       return '';
     }
   }
-  
+
   /// 创建临时文件
   static Future<File?> createTempFile({String? prefix, String? suffix}) async {
     try {
@@ -357,10 +373,10 @@ class FileUtil {
       if (tempPath.isEmpty) {
         return null;
       }
-      
+
       final tempFile = File(tempPath);
       await tempFile.create();
-      
+
       LogManager.logInfo('临时文件已创建: $tempPath', 'FileUtil');
       return tempFile;
     } catch (e) {
@@ -368,7 +384,7 @@ class FileUtil {
       return null;
     }
   }
-  
+
   /// 获取文件扩展名
   static String getFileExtension(String filePath) {
     try {
@@ -378,7 +394,7 @@ class FileUtil {
       return '';
     }
   }
-  
+
   /// 获取不带扩展名的文件名
   static String getFileNameWithoutExtension(String filePath) {
     try {
@@ -388,45 +404,47 @@ class FileUtil {
       return '';
     }
   }
-  
+
   /// 读取大文件（分块读取）
-  static Stream<List<int>> readLargeFile(String filePath, {int chunkSize = 8192}) {
+  static Stream<List<int>> readLargeFile(String filePath,
+      {int chunkSize = 8192}) {
     try {
       final file = File(filePath);
       return file.openRead().transform(StreamTransformer.fromHandlers(
-        handleData: (data, sink) {
-          sink.add(data);
-        },
-        handleError: (error, stackTrace, sink) {
-          LogManager.logError('读取大文件失败: $filePath, 错误: $error', 'FileUtil');
-          sink.close();
-        },
-        handleDone: (sink) {
-          LogManager.logInfo('大文件读取完成: $filePath', 'FileUtil');
-          sink.close();
-        },
-      ));
+            handleData: (data, sink) {
+              sink.add(data);
+            },
+            handleError: (error, stackTrace, sink) {
+              LogManager.logError('读取大文件失败: $filePath, 错误: $error', 'FileUtil');
+              sink.close();
+            },
+            handleDone: (sink) {
+              LogManager.logInfo('大文件读取完成: $filePath', 'FileUtil');
+              sink.close();
+            },
+          ));
     } catch (e) {
       LogManager.logError('打开大文件失败: $filePath, 错误: $e', 'FileUtil');
       return Stream.empty();
     }
   }
-  
+
   /// 写入大文件（分块写入）
-  static Future<bool> writeLargeFile(String filePath, Stream<List<int>> dataStream) async {
+  static Future<bool> writeLargeFile(
+      String filePath, Stream<List<int>> dataStream) async {
     try {
       final file = File(filePath);
-      
+
       // 确保父目录存在
       final parentDir = file.parent;
       if (!await parentDir.exists()) {
         await parentDir.create(recursive: true);
       }
-      
+
       final sink = file.openWrite();
       await sink.addStream(dataStream);
       await sink.close();
-      
+
       LogManager.logInfo('大文件写入完成: $filePath', 'FileUtil');
       return true;
     } catch (e) {
@@ -434,16 +452,17 @@ class FileUtil {
       return false;
     }
   }
-  
+
   /// 计算文件哈希值
-  static Future<String> calculateFileHash(String filePath, String algorithm) async {
+  static Future<String> calculateFileHash(
+      String filePath, String algorithm) async {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
         LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return '';
       }
-      
+
       final inputStream = file.openRead();
       // 使用Stream.fold收集所有字节数据
       final Uint8List bytes = await inputStream.fold<Uint8List>(
@@ -455,9 +474,9 @@ class FileUtil {
           return buffer;
         },
       );
-      
+
       String digest;
-      
+
       switch (algorithm.toLowerCase()) {
         case 'md5':
           final md5Digest = crypto.md5.convert(bytes);
@@ -475,11 +494,12 @@ class FileUtil {
           LogManager.logError('不支持的哈希算法: $algorithm', 'FileUtil');
           return '';
       }
-      
+
       LogManager.logInfo('文件哈希值计算完成: $filePath, 算法: $algorithm', 'FileUtil');
       return digest;
     } catch (e) {
-      LogManager.logError('计算文件哈希值失败: $filePath, 算法: $algorithm, 错误: $e', 'FileUtil');
+      LogManager.logError(
+          '计算文件哈希值失败: $filePath, 算法: $algorithm, 错误: $e', 'FileUtil');
       return '';
     }
   }

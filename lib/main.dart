@@ -1,4 +1,4 @@
-﻿// 导入必要的包
+// 导入必要的包
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'screens/log_viewer_screen.dart';
@@ -24,10 +24,10 @@ void main() async {
     // 加载应用配置
     final config = await ConfigManager.loadConfig();
     LogManager.logInfo('应用配置加载成功', 'main');
-    
+
     // 初始化系统优化工具（包括清理任务调度器）
     SystemOptimizerUtil.initialize();
-    
+
     // 启动应用程序并应用主题配置
     runApp(SysMasterApp(config: config));
   } catch (e) {

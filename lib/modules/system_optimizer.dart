@@ -13,7 +13,7 @@ class StartupItem {
   final String path;
   final String type; // registry, task, folder
   final bool canDisable; // 是否可以禁用
-  
+
   StartupItem({
     required this.name,
     required this.path,
@@ -29,7 +29,7 @@ class ServiceInfo {
   final String status; // Running, Stopped, Paused
   final String startType; // Automatic, Manual, Disabled
   final bool canOptimize; // 是否可以优化
-  
+
   ServiceInfo({
     required this.name,
     required this.displayName,
@@ -45,7 +45,7 @@ class DiskCleanupResult {
   final int cleanedFiles;
   final int freedSpaceMB;
   final List<String> cleanedPaths;
-  
+
   DiskCleanupResult({
     required this.success,
     this.cleanedFiles = 0,
@@ -59,7 +59,7 @@ class NetworkOptimizationResult {
   final bool success;
   final List<String> optimizedSettings;
   final List<String> failedSettings;
-  
+
   NetworkOptimizationResult({
     required this.success,
     this.optimizedSettings = const [],
@@ -71,7 +71,7 @@ class NetworkOptimizationResult {
 class SystemOptimizer {
   late memory_cleaner.MemoryCleaner _memoryCleaner;
   late ProcessManager _processManager;
-  
+
   /// 构造函数
   SystemOptimizer() {
     LogManager.logInfo('系统优化器初始化', 'SystemOptimizer');
@@ -79,81 +79,89 @@ class SystemOptimizer {
     _memoryCleaner = memory_cleaner.MemoryCleaner();
     _processManager = ProcessManager();
   }
-  
+
   /// 执行系统优化
   Future<bool> performOptimizationAsync() async {
     LogManager.logInfo('开始执行系统优化', 'SystemOptimizer');
-    
+
     try {
       // 使用静态方法加载配置
       final config = await ConfigManager.loadConfig();
-      
+
       // 记录优化前的系统状态
       await _logSystemState('优化前');
-      
+
       // 执行各项优化任务
       final tasks = <String>[];
-      
+
       // 1. 清理内存
       if (config.memoryOptimizationEnabled) {
         tasks.add('清理内存');
         await _optimizeMemory(config);
       }
-      
+
       // 2. 优化启动项
       if (config.startupOptimizationEnabled) {
         tasks.add('优化启动项');
         await _optimizeStartup(config);
       }
-      
+
       // 3. 优化系统服务
       if (config.servicesOptimizationEnabled) {
         tasks.add('优化系统服务');
         await _optimizeServices(config);
       }
-      
+
       // 4. 清理磁盘空间
       if (config.diskCleanupEnabled) {
         tasks.add('清理磁盘空间');
         final diskResult = await _cleanDiskSpace(config);
         if (diskResult.success) {
-          LogManager.logInfo('磁盘清理结果: ${diskResult.cleanedFiles}个文件, 释放${diskResult.freedSpaceMB}MB', 'SystemOptimizer');
+          LogManager.logInfo(
+              '磁盘清理结果: ${diskResult.cleanedFiles}个文件, 释放${diskResult.freedSpaceMB}MB',
+              'SystemOptimizer');
         } else {
-          LogManager.logWarning('磁盘清理部分失败，已尝试清理: ${diskResult.cleanedFiles}个文件', 'SystemOptimizer');
+          LogManager.logWarning('磁盘清理部分失败，已尝试清理: ${diskResult.cleanedFiles}个文件',
+              'SystemOptimizer');
         }
       }
-      
+
       // 5. 优化网络设置
       if (config.networkOptimizationEnabled) {
         tasks.add('优化网络设置');
         final networkResult = await _optimizeNetwork(config);
         if (networkResult.success) {
-          LogManager.logInfo('网络优化完成: ${networkResult.optimizedSettings.length}项设置已优化', 'SystemOptimizer');
+          LogManager.logInfo(
+              '网络优化完成: ${networkResult.optimizedSettings.length}项设置已优化',
+              'SystemOptimizer');
         } else {
-          LogManager.logWarning('网络优化部分失败，成功: ${networkResult.optimizedSettings.length}项, 失败: ${networkResult.failedSettings.length}项', 'SystemOptimizer');
+          LogManager.logWarning(
+              '网络优化部分失败，成功: ${networkResult.optimizedSettings.length}项, 失败: ${networkResult.failedSettings.length}项',
+              'SystemOptimizer');
         }
       }
-      
+
       // 记录优化后的系统状态
       await _logSystemState('优化后');
-      
-      LogManager.logInfo('系统优化完成，已执行任务: ${tasks.join(', ')}', 'SystemOptimizer');
+
+      LogManager.logInfo(
+          '系统优化完成，已执行任务: ${tasks.join(', ')}', 'SystemOptimizer');
       return true;
     } catch (e) {
       LogManager.logError('系统优化执行失败: $e', 'SystemOptimizer');
       return false;
     }
   }
-  
+
   /// 执行特定的优化任务
   /// [taskName] 任务名称: memory, startup, services, disk, network
   Future<bool> performSpecificOptimization(String taskName) async {
     LogManager.logInfo('开始执行特定优化任务: $taskName', 'SystemOptimizer');
-    
+
     try {
       // 使用静态方法加载配置
       final config = await ConfigManager.loadConfig();
-      
+
       switch (taskName.toLowerCase()) {
         case 'memory':
           await _optimizeMemory(config);
@@ -166,17 +174,21 @@ class SystemOptimizer {
           break;
         case 'disk':
           final diskResult = await _cleanDiskSpace(config);
-          LogManager.logInfo('磁盘清理结果: ${diskResult.cleanedFiles}个文件, 释放${diskResult.freedSpaceMB}MB', 'SystemOptimizer');
+          LogManager.logInfo(
+              '磁盘清理结果: ${diskResult.cleanedFiles}个文件, 释放${diskResult.freedSpaceMB}MB',
+              'SystemOptimizer');
           break;
         case 'network':
           final networkResult = await _optimizeNetwork(config);
-          LogManager.logInfo('网络优化完成: ${networkResult.optimizedSettings.length}项设置已优化', 'SystemOptimizer');
+          LogManager.logInfo(
+              '网络优化完成: ${networkResult.optimizedSettings.length}项设置已优化',
+              'SystemOptimizer');
           break;
         default:
           LogManager.logError('未知的优化任务: $taskName', 'SystemOptimizer');
           return false;
       }
-      
+
       LogManager.logInfo('特定优化任务完成: $taskName', 'SystemOptimizer');
       return true;
     } catch (e) {
@@ -184,37 +196,46 @@ class SystemOptimizer {
       return false;
     }
   }
-  
+
   /// 记录系统状态
   Future<void> _logSystemState(String prefix) async {
     try {
       final memoryUsage = await _getCurrentMemoryUsage();
       final diskSpace = await _getCurrentDiskSpace();
       final runningProcesses = await _processManager.getRunningProcesses();
-      
-      LogManager.logInfo('''$prefix 系统状态:\n'''
-          '''内存使用: ${memoryUsage['used']}MB/${memoryUsage['total']}MB\n'''
-          '''磁盘空间: ${diskSpace['used']}GB/${diskSpace['total']}GB\n'''
-          '''运行进程数: ${runningProcesses.length}''', 'SystemOptimizer');
+
+      LogManager.logInfo(
+          '''$prefix 系统状态:\n'''
+              '''内存使用: ${memoryUsage['used']}MB/${memoryUsage['total']}MB\n'''
+              '''磁盘空间: ${diskSpace['used']}GB/${diskSpace['total']}GB\n'''
+              '''运行进程数: ${runningProcesses.length}''',
+          'SystemOptimizer');
     } catch (e) {
       LogManager.logError('记录系统状态失败: $e', 'SystemOptimizer');
     }
   }
-  
+
   /// 获取当前内存使用情况
   Future<Map<String, int>> _getCurrentMemoryUsage() async {
     try {
       if (Platform.isWindows) {
-        final result = await runExecutableArguments('wmic', ['OS', 'get', 'FreePhysicalMemory,TotalVisibleMemorySize', '/Value']);
+        final result = await runExecutableArguments('wmic', [
+          'OS',
+          'get',
+          'FreePhysicalMemory,TotalVisibleMemorySize',
+          '/Value'
+        ]);
         final output = result.stdout.toString();
-        
-        final freeMemoryMatch = RegExp(r'FreePhysicalMemory=(\d+)').firstMatch(output);
-        final totalMemoryMatch = RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
-        
+
+        final freeMemoryMatch =
+            RegExp(r'FreePhysicalMemory=(\d+)').firstMatch(output);
+        final totalMemoryMatch =
+            RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
+
         if (freeMemoryMatch != null && totalMemoryMatch != null) {
           final freeMemory = int.parse(freeMemoryMatch.group(1)!);
           final totalMemory = int.parse(totalMemoryMatch.group(1)!);
-          
+
           return {
             'total': totalMemory ~/ 1024,
             'free': freeMemory ~/ 1024,
@@ -225,25 +246,32 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('获取内存使用情况失败: $e', 'SystemOptimizer');
     }
-    
+
     // 返回默认值
     return {'total': 0, 'free': 0, 'used': 0};
   }
-  
+
   /// 获取当前磁盘空间情况
   Future<Map<String, double>> _getCurrentDiskSpace() async {
     try {
       if (Platform.isWindows) {
-        final result = await runExecutableArguments('wmic', ['logicaldisk', 'where', 'DriveType=3', 'get', 'FreeSpace,Size', '/Value']);
+        final result = await runExecutableArguments('wmic', [
+          'logicaldisk',
+          'where',
+          'DriveType=3',
+          'get',
+          'FreeSpace,Size',
+          '/Value'
+        ]);
         final output = result.stdout.toString();
-        
+
         final freeSpaceMatch = RegExp(r'FreeSpace=(\d+)').firstMatch(output);
         final sizeMatch = RegExp(r'Size=(\d+)').firstMatch(output);
-        
+
         if (freeSpaceMatch != null && sizeMatch != null) {
           final freeSpace = int.parse(freeSpaceMatch.group(1)!);
           final size = int.parse(sizeMatch.group(1)!);
-          
+
           return {
             'total': size / (1024 * 1024 * 1024), // 转换为GB
             'free': freeSpace / (1024 * 1024 * 1024),
@@ -254,35 +282,38 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('获取磁盘空间情况失败: $e', 'SystemOptimizer');
     }
-    
+
     // 返回默认值
     return {'total': 0, 'free': 0, 'used': 0};
   }
-  
+
   /// 优化内存
   Future<void> _optimizeMemory(AppConfig config) async {
     LogManager.logInfo('开始内存优化', 'SystemOptimizer');
-    
+
     try {
       // 根据配置确定内存清理级别和类型，并转换为MemoryCleaner需要的类型
       final appLevel = config.memoryCleanLevel;
       final appCleanupTypes = config.memoryCleanupTypes;
-      
+
       // 映射到MemoryCleaner中的枚举类型
       final level = _mapToMemoryCleanerLevel(appLevel);
       final cleanupTypes = _mapToMemoryCleanerTypes(appCleanupTypes, appLevel);
-      
+
       LogManager.logDebug('使用内存清理级别: $level', 'SystemOptimizer');
-      LogManager.logDebug('使用内存清理类型: ${cleanupTypes.map((t) => t.toString().split('.').last).join(', ')}', 'SystemOptimizer');
-      
+      LogManager.logDebug(
+          '使用内存清理类型: ${cleanupTypes.map((t) => t.toString().split('.').last).join(', ')}',
+          'SystemOptimizer');
+
       // 执行内存清理
       final result = await _memoryCleaner.cleanMemoryAsync(level, cleanupTypes);
-      LogManager.logInfo('内存优化完成，释放内存: ${result.freedMemoryMB}MB', 'SystemOptimizer');
+      LogManager.logInfo(
+          '内存优化完成，释放内存: ${result.freedMemoryMB}MB', 'SystemOptimizer');
     } catch (e) {
       LogManager.logError('内存优化失败: $e', 'SystemOptimizer');
     }
   }
-  
+
   // 映射AppConfig中的MemoryCleanLevel到MemoryCleaner中的MemoryCleanLevel
   memory_cleaner.MemoryCleanLevel _mapToMemoryCleanerLevel(dynamic level) {
     switch (level.toString()) {
@@ -294,52 +325,60 @@ class SystemOptimizer {
         return memory_cleaner.MemoryCleanLevel.normal;
     }
   }
-  
+
   // 映射AppConfig中的CleanupType到MemoryCleaner中的CleanupType
-  List<memory_cleaner.CleanupType> _mapToMemoryCleanerTypes(List<dynamic> types, dynamic level) {
+  List<memory_cleaner.CleanupType> _mapToMemoryCleanerTypes(
+      List<dynamic> types, dynamic level) {
     final result = <memory_cleaner.CleanupType>[];
-    
+
     // 添加默认清理类型
     result.addAll([
       memory_cleaner.CleanupType.fileSystemCache,
       memory_cleaner.CleanupType.systemServicesCache,
       memory_cleaner.CleanupType.tempFiles,
     ]);
-    
+
     // 根据清理级别调整
     if (level.toString() != 'MemoryCleanLevel.light') {
       result.add(memory_cleaner.CleanupType.processWorkingSet);
     }
-    
+
     if (level.toString() == 'MemoryCleanLevel.aggressive') {
       result.add(memory_cleaner.CleanupType.pageFile);
     }
-    
+
     // 根据用户选择添加额外的清理类型
-    if (types.contains('temporaryFiles')) result.add(memory_cleaner.CleanupType.tempFiles);
-    if (types.contains('cacheFiles')) result.add(memory_cleaner.CleanupType.fileSystemCache);
-    if (types.contains('memory')) result.add(memory_cleaner.CleanupType.processWorkingSet);
+    if (types.contains('temporaryFiles')) {
+      result.add(memory_cleaner.CleanupType.tempFiles);
+    }
+    if (types.contains('cacheFiles')) {
+      result.add(memory_cleaner.CleanupType.fileSystemCache);
+    }
+    if (types.contains('memory')) {
+      result.add(memory_cleaner.CleanupType.processWorkingSet);
+    }
     // 移除不支持的枚举值引用
-    
+
     return result;
   }
-  
+
   /// 优化启动项
   Future<void> _optimizeStartup(AppConfig config) async {
     LogManager.logInfo('开始优化启动项', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         // 获取配置中的启动例外列表
         final exceptions = config.startupExceptions;
-        LogManager.logDebug('启动项优化例外列表: ${exceptions.join(', ')}', 'SystemOptimizer');
-        
+        LogManager.logDebug(
+            '启动项优化例外列表: ${exceptions.join(', ')}', 'SystemOptimizer');
+
         // 优化注册表启动项
         await _optimizeRegistryStartup(exceptions);
-        
+
         // 优化任务计划启动项
         await _optimizeTaskSchedulerStartup(exceptions);
-        
+
         // 优化启动文件夹
         await _optimizeStartupFolder(exceptions);
       }
@@ -347,15 +386,12 @@ class SystemOptimizer {
       LogManager.logError('启动项优化失败: $e', 'SystemOptimizer');
     }
   }
-  
-
-
 
   /// 获取所有启动项列表
   Future<List<StartupItem>> getAllStartupItems() async {
     LogManager.logInfo('获取所有启动项列表', 'SystemOptimizer');
     final startupItems = <StartupItem>[];
-    
+
     try {
       if (Platform.isWindows) {
         // 获取注册表启动项
@@ -368,14 +404,14 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('获取启动项列表失败: $e', 'SystemOptimizer');
     }
-    
+
     return startupItems;
   }
 
   /// 获取注册表启动项
   Future<List<StartupItem>> _getRegistryStartupItems() async {
     final items = <StartupItem>[];
-    
+
     try {
       if (Platform.isWindows) {
         // 获取用户级启动项
@@ -400,7 +436,7 @@ class SystemOptimizer {
             }
           }
         }
-        
+
         // 获取系统级启动项（需要管理员权限）
         final result2 = await runExecutableArguments('powershell', [
           '-Command',
@@ -427,23 +463,24 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('获取注册表启动项失败: $e', 'SystemOptimizer');
     }
-    
+
     return items;
   }
 
   /// 优化注册表启动项
   Future<void> _optimizeRegistryStartup(List<String> exceptions) async {
     LogManager.logDebug('优化注册表启动项', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         // 获取注册表启动项
         final registryItems = await _getRegistryStartupItems();
-        
+
         // 过滤需要优化的启动项（这里只是记录，实际应用中可以根据规则进行优化）
         for (final item in registryItems) {
           if (!exceptions.contains(item.name)) {
-            LogManager.logDebug('潜在可优化的注册表启动项: ${item.name} - ${item.path}', 'SystemOptimizer');
+            LogManager.logDebug(
+                '潜在可优化的注册表启动项: ${item.name} - ${item.path}', 'SystemOptimizer');
           }
         }
       }
@@ -451,11 +488,11 @@ class SystemOptimizer {
       LogManager.logError('注册表启动项优化失败: $e', 'SystemOptimizer');
     }
   }
-  
+
   /// 获取任务计划启动项
   Future<List<StartupItem>> _getTaskSchedulerStartupItems() async {
     final items = <StartupItem>[];
-    
+
     try {
       if (Platform.isWindows) {
         // 使用PowerShell获取启动任务
@@ -463,7 +500,7 @@ class SystemOptimizer {
           '-Command',
           r'''Get-ScheduledTask | Where-Object { $_.Settings.Enabled -eq $true -and ($_.TaskPath -like '*\\Microsoft\\Windows\\Start Menu\\Programs\\Startup*' -or $_.Triggers.StartBoundary) } | Select-Object TaskName, TaskPath, @{Name='Execute';Expression={(Get-ScheduledTaskInfo $_.TaskPath$_.TaskName).TaskName}} | ForEach-Object { "$($_.TaskName)|$($_.TaskPath)|task" }'''
         ]);
-        
+
         if (result.exitCode == 0) {
           final lines = result.stdout.toString().split('\n');
           for (var line in lines) {
@@ -484,23 +521,24 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('获取任务计划启动项失败: $e', 'SystemOptimizer');
     }
-    
+
     return items;
   }
 
   /// 优化任务计划启动项
   Future<void> _optimizeTaskSchedulerStartup(List<String> exceptions) async {
     LogManager.logDebug('优化任务计划启动项', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         // 获取任务计划启动项
         final taskItems = await _getTaskSchedulerStartupItems();
-        
+
         // 过滤需要优化的任务
         for (final item in taskItems) {
           if (!exceptions.contains(item.name)) {
-            LogManager.logDebug('潜在可优化的任务计划启动项: ${item.name} - ${item.path}', 'SystemOptimizer');
+            LogManager.logDebug('潜在可优化的任务计划启动项: ${item.name} - ${item.path}',
+                'SystemOptimizer');
           }
         }
       }
@@ -508,17 +546,19 @@ class SystemOptimizer {
       LogManager.logError('任务计划启动项优化失败: $e', 'SystemOptimizer');
     }
   }
-  
+
   /// 获取启动文件夹项目
   Future<List<StartupItem>> _getStartupFolderItems() async {
     final items = <StartupItem>[];
-    
+
     try {
       if (Platform.isWindows) {
         // 获取启动文件夹路径
-        final userStartupPath = '${Platform.environment['APPDATA']}\\Microsoft\\Windows\\Start Menu\\Programs\\Startup';
-        final commonStartupPath = '${Platform.environment['ALLUSERSPROFILE']}\\Microsoft\\Windows\\Start Menu\\Programs\\Startup';
-        
+        final userStartupPath =
+            '${Platform.environment['APPDATA']}\\Microsoft\\Windows\\Start Menu\\Programs\\Startup';
+        final commonStartupPath =
+            '${Platform.environment['ALLUSERSPROFILE']}\\Microsoft\\Windows\\Start Menu\\Programs\\Startup';
+
         // 检查用户启动文件夹
         final userDir = Directory(userStartupPath);
         if (await userDir.exists()) {
@@ -533,7 +573,7 @@ class SystemOptimizer {
             }
           }
         }
-        
+
         // 检查公共启动文件夹（需要管理员权限）
         final commonDir = Directory(commonStartupPath);
         if (await commonDir.exists()) {
@@ -549,30 +589,32 @@ class SystemOptimizer {
               }
             }
           } catch (e) {
-            LogManager.logWarning('无法访问公共启动文件夹（需要管理员权限）: $e', 'SystemOptimizer');
+            LogManager.logWarning(
+                '无法访问公共启动文件夹（需要管理员权限）: $e', 'SystemOptimizer');
           }
         }
       }
     } catch (e) {
       LogManager.logError('获取启动文件夹项目失败: $e', 'SystemOptimizer');
     }
-    
+
     return items;
   }
 
   /// 优化启动文件夹
   Future<void> _optimizeStartupFolder(List<String> exceptions) async {
     LogManager.logDebug('优化启动文件夹', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         // 获取启动文件夹项目
         final folderItems = await _getStartupFolderItems();
-        
+
         // 过滤需要优化的项目
         for (final item in folderItems) {
           if (!exceptions.contains(item.name)) {
-            LogManager.logDebug('潜在可优化的启动文件夹项目: ${item.name} - ${item.path}', 'SystemOptimizer');
+            LogManager.logDebug('潜在可优化的启动文件夹项目: ${item.name} - ${item.path}',
+                'SystemOptimizer');
           }
         }
       }
@@ -580,21 +622,19 @@ class SystemOptimizer {
       LogManager.logError('启动文件夹优化失败: $e', 'SystemOptimizer');
     }
   }
-  
-
 
   /// 获取所有系统服务
   Future<List<ServiceInfo>> getAllServices() async {
     LogManager.logInfo('获取所有系统服务', 'SystemOptimizer');
     final services = <ServiceInfo>[];
-    
+
     try {
       if (Platform.isWindows) {
         final result = await runExecutableArguments('powershell', [
           '-Command',
           r'''Get-Service | Select-Object Name, DisplayName, Status, StartType | ForEach-Object { "$($_.Name)|$($_.DisplayName)|$($_.Status)|$($_.StartType)" }'''
         ]);
-        
+
         if (result.exitCode == 0) {
           final lines = result.stdout.toString().split('\n');
           for (var line in lines) {
@@ -604,7 +644,7 @@ class SystemOptimizer {
               if (parts.length >= 4) {
                 // 过滤掉系统核心服务，避免误操作
                 final canOptimize = !_isEssentialSystemService(parts[0]);
-                
+
                 services.add(ServiceInfo(
                   name: parts[0],
                   displayName: parts[1],
@@ -620,7 +660,7 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('获取系统服务失败: $e', 'SystemOptimizer');
     }
-    
+
     return services;
   }
 
@@ -628,44 +668,68 @@ class SystemOptimizer {
   bool _isEssentialSystemService(String serviceName) {
     // 列出系统核心服务，这些服务不应该被优化
     final essentialServices = [
-      'WinDefend', 'WSearch', 'wuauserv', 'TrustedInstaller',
-      'WindowsAudio', 'DcomLaunch', 'PlugPlay', 'RpcSs',
-      'LanmanWorkstation', 'LanmanServer', 'BITS', 'CryptSvc',
-      'dhcp', 'dns', 'EventLog', 'FontCache',
-      'lmhosts', 'MpsSvc', 'Spooler', 'TermService',
-      'Schedule', 'sysmain', 'TimeBroker', 'wdiservicehost',
-      'WpnService', 'WpnUserService', 'ShellHWDetection'
+      'WinDefend',
+      'WSearch',
+      'wuauserv',
+      'TrustedInstaller',
+      'WindowsAudio',
+      'DcomLaunch',
+      'PlugPlay',
+      'RpcSs',
+      'LanmanWorkstation',
+      'LanmanServer',
+      'BITS',
+      'CryptSvc',
+      'dhcp',
+      'dns',
+      'EventLog',
+      'FontCache',
+      'lmhosts',
+      'MpsSvc',
+      'Spooler',
+      'TermService',
+      'Schedule',
+      'sysmain',
+      'TimeBroker',
+      'wdiservicehost',
+      'WpnService',
+      'WpnUserService',
+      'ShellHWDetection'
     ];
-    
+
     return essentialServices.contains(serviceName.toLowerCase());
   }
 
   /// 优化系统服务
   Future<void> _optimizeServices(AppConfig config) async {
     LogManager.logInfo('开始优化系统服务', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         // 获取配置中的服务例外列表
         final exceptions = config.serviceExceptions;
-        LogManager.logDebug('服务优化例外列表: ${exceptions.join(', ')}', 'SystemOptimizer');
-        
+        LogManager.logDebug(
+            '服务优化例外列表: ${exceptions.join(', ')}', 'SystemOptimizer');
+
         // 获取所有服务
         final allServices = await getAllServices();
-        
+
         // 找出可以优化的服务（如自动启动但当前未运行的服务）
         final servicesToOptimize = allServices.where((service) {
-          return service.canOptimize && 
-                 !exceptions.contains(service.name.toLowerCase()) &&
-                 service.startType == 'Automatic' && 
-                 service.status != 'Running';
+          return service.canOptimize &&
+              !exceptions.contains(service.name.toLowerCase()) &&
+              service.startType == 'Automatic' &&
+              service.status != 'Running';
         }).toList();
-        
-        LogManager.logInfo('发现 ${servicesToOptimize.length} 个潜在可优化的服务', 'SystemOptimizer');
-        
+
+        LogManager.logInfo(
+            '发现 ${servicesToOptimize.length} 个潜在可优化的服务', 'SystemOptimizer');
+
         // 对于可优化的服务，将启动类型修改为手动（这里仅记录，不实际修改）
         for (final service in servicesToOptimize) {
-          LogManager.logDebug('潜在可优化的服务: ${service.displayName} (${service.name}) - 当前启动类型: ${service.startType}', 'SystemOptimizer');
+          LogManager.logDebug(
+              '潜在可优化的服务: ${service.displayName} (${service.name}) - 当前启动类型: ${service.startType}',
+              'SystemOptimizer');
           // 实际应用中可以根据规则进行优化，这里仅记录
           // await _changeServiceStartType(service.name, 'Manual');
         }
@@ -676,22 +740,22 @@ class SystemOptimizer {
   }
 
   // 删除了未使用的_changeServiceStartType方法
-  
-
 
   /// 清理磁盘空间
   Future<DiskCleanupResult> _cleanDiskSpace(AppConfig config) async {
     LogManager.logInfo('开始清理磁盘空间', 'SystemOptimizer');
-    
+
     int totalCleanedFiles = 0;
     int totalFreedSpaceMB = 0;
     final allCleanedPaths = <String>[];
-    
+
     try {
       // 获取配置中的磁盘清理选项
-        final cleanupOptions = config.diskCleanupOptions;
-      LogManager.logDebug('磁盘清理选项: ${cleanupOptions.map((o) => o.toString().split('.').last).join(', ')}', 'SystemOptimizer');
-      
+      final cleanupOptions = config.diskCleanupOptions;
+      LogManager.logDebug(
+          '磁盘清理选项: ${cleanupOptions.map((o) => o.toString().split('.').last).join(', ')}',
+          'SystemOptimizer');
+
       // 根据配置执行相应的清理任务
       if (cleanupOptions.contains(DiskCleanupOption.tempFiles)) {
         LogManager.logDebug('执行临时文件清理', 'SystemOptimizer');
@@ -700,7 +764,7 @@ class SystemOptimizer {
         totalFreedSpaceMB += tempResult.freedSpaceMB;
         allCleanedPaths.addAll(tempResult.cleanedPaths);
       }
-      
+
       if (cleanupOptions.contains(DiskCleanupOption.browserCache)) {
         LogManager.logDebug('执行浏览器缓存清理', 'SystemOptimizer');
         final browserResult = await _cleanBrowserCache();
@@ -708,7 +772,7 @@ class SystemOptimizer {
         totalFreedSpaceMB += browserResult.freedSpaceMB;
         allCleanedPaths.addAll(browserResult.cleanedPaths);
       }
-      
+
       if (cleanupOptions.contains(DiskCleanupOption.windowsUpdateCache)) {
         LogManager.logDebug('执行Windows更新缓存清理', 'SystemOptimizer');
         // 检查是否需要确认危险操作
@@ -719,7 +783,7 @@ class SystemOptimizer {
           LogManager.logWarning('Windows更新缓存清理需要管理员权限和用户确认', 'SystemOptimizer');
         }
       }
-      
+
       if (cleanupOptions.contains(DiskCleanupOption.recycleBin)) {
         LogManager.logDebug('执行回收站清理', 'SystemOptimizer');
         // 检查是否需要确认危险操作
@@ -730,9 +794,11 @@ class SystemOptimizer {
           LogManager.logWarning('回收站清空需要用户确认', 'SystemOptimizer');
         }
       }
-      
-      LogManager.logInfo('磁盘空间清理完成，清理文件数: $totalCleanedFiles, 释放空间: ${totalFreedSpaceMB}MB', 'SystemOptimizer');
-      
+
+      LogManager.logInfo(
+          '磁盘空间清理完成，清理文件数: $totalCleanedFiles, 释放空间: ${totalFreedSpaceMB}MB',
+          'SystemOptimizer');
+
       return DiskCleanupResult(
         success: true,
         cleanedFiles: totalCleanedFiles,
@@ -749,22 +815,23 @@ class SystemOptimizer {
       );
     }
   }
-  
+
   /// 清理临时文件夹
   Future<DiskCleanupResult> _cleanTempFolders() async {
     LogManager.logDebug('清理临时文件夹', 'SystemOptimizer');
-    
+
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
     final cleanedPaths = <String>[];
-    
+
     try {
       if (Platform.isWindows) {
         // 用户临时文件夹
-        final userTempPath = Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp';
+        final userTempPath =
+            Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp';
         // Windows临时文件夹
         final windowsTempPath = 'C:\\Windows\\Temp';
-        
+
         for (final path in [userTempPath, windowsTempPath]) {
           final dir = Directory(path);
           if (await dir.exists()) {
@@ -773,7 +840,9 @@ class SystemOptimizer {
               cleanedFiles += result['files'] ?? 0;
               freedSpaceMB += result['spaceMB'] ?? 0;
               cleanedPaths.add(path);
-              LogManager.logDebug('清理临时文件夹 $path: ${result['files']} 个文件, ${result['spaceMB']}MB', 'SystemOptimizer');
+              LogManager.logDebug(
+                  '清理临时文件夹 $path: ${result['files']} 个文件, ${result['spaceMB']}MB',
+                  'SystemOptimizer');
             } catch (e) {
               LogManager.logWarning('无法清理临时文件夹 $path: $e', 'SystemOptimizer');
             }
@@ -783,7 +852,7 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('清理临时文件夹失败: $e', 'SystemOptimizer');
     }
-    
+
     return DiskCleanupResult(
       success: true,
       cleanedFiles: cleanedFiles,
@@ -793,10 +862,11 @@ class SystemOptimizer {
   }
 
   /// 删除目录内容并统计信息
-  Future<Map<String, int>> _deleteDirectoryContentsWithStats(Directory directory) async {
+  Future<Map<String, int>> _deleteDirectoryContentsWithStats(
+      Directory directory) async {
     int filesDeleted = 0;
     int totalSizeBytes = 0;
-    
+
     try {
       final entities = directory.list(recursive: true);
       await for (final entity in entities) {
@@ -811,7 +881,7 @@ class SystemOptimizer {
           // 忽略无法删除的文件（如被锁定的文件）
         }
       }
-      
+
       // 删除空目录
       final subDirs = <Directory>[];
       final directoryEntities = await directory.list().toList();
@@ -830,34 +900,34 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logWarning('删除目录内容时出错: $e', 'SystemOptimizer');
     }
-    
+
     return {
       'files': filesDeleted,
       'spaceMB': totalSizeBytes ~/ (1024 * 1024),
     };
   }
-  
+
   /// 清理Windows更新缓存
   Future<void> _cleanWindowsUpdateCache() async {
     LogManager.logInfo('开始清理Windows更新缓存', 'SystemOptimizer');
-    
+
     try {
       // 检查是否为Windows系统
       if (!Platform.isWindows) {
         LogManager.logWarning('非Windows系统，跳过Windows更新缓存清理', 'SystemOptimizer');
         return;
       }
-      
+
       // 检查并确认危险操作
       if (!await _confirmDangerousAction('清理Windows更新缓存（需要管理员权限）')) {
         LogManager.logInfo('用户取消清理Windows更新缓存', 'SystemOptimizer');
         return;
       }
-      
+
       // 先停止Windows Update服务
       LogManager.logDebug('停止Windows Update服务', 'SystemOptimizer');
       await runExecutableArguments('net', ['stop', 'wuauserv']);
-      
+
       // 删除SoftwareDistribution文件夹
       final updateCachePath = r'C:\Windows\SoftwareDistribution';
       final dir = Directory(updateCachePath);
@@ -867,11 +937,11 @@ class SystemOptimizer {
         await dir.delete(recursive: true);
         await dir.create();
       }
-      
+
       // 重启Windows Update服务
       LogManager.logDebug('重启Windows Update服务', 'SystemOptimizer');
       await runExecutableArguments('net', ['start', 'wuauserv']);
-      
+
       LogManager.logInfo('Windows更新缓存清理完成', 'SystemOptimizer');
     } catch (e) {
       LogManager.logError('清理Windows更新缓存失败: $e', 'SystemOptimizer');
@@ -879,17 +949,18 @@ class SystemOptimizer {
       try {
         await runExecutableArguments('net', ['start', 'wuauserv']);
       } catch (startError) {
-        LogManager.logError('重启Windows Update服务失败: $startError', 'SystemOptimizer');
+        LogManager.logError(
+            '重启Windows Update服务失败: $startError', 'SystemOptimizer');
       }
     }
   }
-  
+
   // 删除了未使用的_calculateDirectorySize方法
-  
+
   /// 清空回收站
   Future<void> _emptyRecycleBin() async {
     LogManager.logInfo('开始清空回收站', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         // 检查并确认危险操作
@@ -897,20 +968,19 @@ class SystemOptimizer {
           LogManager.logInfo('用户取消清空回收站', 'SystemOptimizer');
           return;
         }
-        
+
         // 使用Windows Shell命令清空回收站
         LogManager.logDebug('执行Windows回收站清空命令', 'SystemOptimizer');
-        
+
         // 使用PowerShell命令清空回收站
         final result = await runExecutableArguments(
-          'powershell',
-          ['-Command', 'Clear-RecycleBin -Force']
-        );
-        
+            'powershell', ['-Command', 'Clear-RecycleBin -Force']);
+
         if (result.exitCode == 0) {
           LogManager.logInfo('回收站清空成功', 'SystemOptimizer');
         } else {
-          LogManager.logError('回收站清空失败，错误码: ${result.exitCode}', 'SystemOptimizer');
+          LogManager.logError(
+              '回收站清空失败，错误码: ${result.exitCode}', 'SystemOptimizer');
           LogManager.logError('错误输出: ${result.stderr}', 'SystemOptimizer');
         }
       } else {
@@ -920,15 +990,15 @@ class SystemOptimizer {
       LogManager.logError('清空回收站失败: $e', 'SystemOptimizer');
     }
   }
-  
+
   /// 清理浏览器缓存
   Future<DiskCleanupResult> _cleanBrowserCache() async {
     LogManager.logDebug('清理浏览器缓存', 'SystemOptimizer');
-    
+
     int totalCleanedFiles = 0;
     int totalFreedSpaceMB = 0;
     final cleanedPaths = <String>[];
-    
+
     try {
       if (Platform.isWindows) {
         // 清理Chrome浏览器缓存
@@ -938,7 +1008,7 @@ class SystemOptimizer {
         if (chromeResult.cleanedPaths.isNotEmpty) {
           cleanedPaths.addAll(chromeResult.cleanedPaths);
         }
-        
+
         // 清理Firefox浏览器缓存
         final firefoxResult = await _cleanFirefoxCache();
         totalCleanedFiles += firefoxResult.cleanedFiles;
@@ -946,7 +1016,7 @@ class SystemOptimizer {
         if (firefoxResult.cleanedPaths.isNotEmpty) {
           cleanedPaths.addAll(firefoxResult.cleanedPaths);
         }
-        
+
         // 清理Edge浏览器缓存
         final edgeResult = await _cleanEdgeCache();
         totalCleanedFiles += edgeResult.cleanedFiles;
@@ -958,7 +1028,7 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('清理浏览器缓存失败: $e', 'SystemOptimizer');
     }
-    
+
     return DiskCleanupResult(
       success: true,
       cleanedFiles: totalCleanedFiles,
@@ -972,24 +1042,27 @@ class SystemOptimizer {
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
     final cleanedPaths = <String>[];
-    
+
     try {
       if (Platform.isWindows) {
-        final chromeCachePath = '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache';
+        final chromeCachePath =
+            '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache';
         final chromeCacheDir = Directory(chromeCachePath);
-        
+
         if (await chromeCacheDir.exists()) {
-          final result = await _deleteDirectoryContentsWithStats(chromeCacheDir);
+          final result =
+              await _deleteDirectoryContentsWithStats(chromeCacheDir);
           cleanedFiles = result['files'] ?? 0;
           freedSpaceMB = result['spaceMB'] ?? 0;
           cleanedPaths.add(chromeCachePath);
-          LogManager.logDebug('清理Chrome缓存: $cleanedFiles 个文件, $freedSpaceMB MB', 'SystemOptimizer');
+          LogManager.logDebug('清理Chrome缓存: $cleanedFiles 个文件, $freedSpaceMB MB',
+              'SystemOptimizer');
         }
       }
     } catch (e) {
       LogManager.logWarning('清理Chrome缓存失败: $e', 'SystemOptimizer');
     }
-    
+
     return DiskCleanupResult(
       success: true,
       cleanedFiles: cleanedFiles,
@@ -1003,12 +1076,13 @@ class SystemOptimizer {
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
     final cleanedPaths = <String>[];
-    
+
     try {
       if (Platform.isWindows) {
-        final firefoxProfilesPath = '${Platform.environment['APPDATA']}\\Mozilla\\Firefox\\Profiles';
+        final firefoxProfilesPath =
+            '${Platform.environment['APPDATA']}\\Mozilla\\Firefox\\Profiles';
         final firefoxProfilesDir = Directory(firefoxProfilesPath);
-        
+
         if (await firefoxProfilesDir.exists()) {
           final profiles = firefoxProfilesDir.listSync().whereType<Directory>();
           for (final profile in profiles) {
@@ -1020,13 +1094,15 @@ class SystemOptimizer {
               cleanedPaths.add(cacheDir.path);
             }
           }
-          LogManager.logDebug('清理Firefox缓存: $cleanedFiles 个文件, $freedSpaceMB MB', 'SystemOptimizer');
+          LogManager.logDebug(
+              '清理Firefox缓存: $cleanedFiles 个文件, $freedSpaceMB MB',
+              'SystemOptimizer');
         }
       }
     } catch (e) {
       LogManager.logWarning('清理Firefox缓存失败: $e', 'SystemOptimizer');
     }
-    
+
     return DiskCleanupResult(
       success: true,
       cleanedFiles: cleanedFiles,
@@ -1040,24 +1116,26 @@ class SystemOptimizer {
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
     final cleanedPaths = <String>[];
-    
+
     try {
       if (Platform.isWindows) {
-        final edgeCachePath = '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Edge\\User Data\\Default\\Cache';
+        final edgeCachePath =
+            '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Edge\\User Data\\Default\\Cache';
         final edgeCacheDir = Directory(edgeCachePath);
-        
+
         if (await edgeCacheDir.exists()) {
           final result = await _deleteDirectoryContentsWithStats(edgeCacheDir);
           cleanedFiles = result['files'] ?? 0;
           freedSpaceMB = result['spaceMB'] ?? 0;
           cleanedPaths.add(edgeCachePath);
-          LogManager.logDebug('清理Edge缓存: $cleanedFiles 个文件, $freedSpaceMB MB', 'SystemOptimizer');
+          LogManager.logDebug('清理Edge缓存: $cleanedFiles 个文件, $freedSpaceMB MB',
+              'SystemOptimizer');
         }
       }
     } catch (e) {
       LogManager.logWarning('清理Edge缓存失败: $e', 'SystemOptimizer');
     }
-    
+
     return DiskCleanupResult(
       success: true,
       cleanedFiles: cleanedFiles,
@@ -1065,59 +1143,57 @@ class SystemOptimizer {
       cleanedPaths: cleanedPaths,
     );
   }
-  
+
   // 删除了未使用的_deleteDirectoryContents方法，保留_deleteDirectoryContentsWithStats方法
-  
+
   /// 检查是否为管理员权限运行
   Future<bool> _isRunningAsAdmin() async {
     if (!Platform.isWindows) {
       return false;
     }
-    
+
     try {
       // 使用PowerShell命令检查是否有管理员权限
-      final result = await runExecutableArguments(
-        'powershell',
-        ['-Command', '([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")']
-      );
-      
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        '([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")'
+      ]);
+
       return result.stdout.toString().trim().toLowerCase() == 'true';
     } catch (e) {
       LogManager.logError('检查管理员权限失败: $e', 'SystemOptimizer');
       return false;
     }
   }
-  
+
   /// 确认危险操作
   /// 在实际应用中，这应该显示一个对话框让用户确认
   /// 目前返回一个模拟的确认结果
   Future<bool> _confirmDangerousAction(String actionDescription) async {
     LogManager.logWarning('危险操作确认请求: $actionDescription', 'SystemOptimizer');
-    
+
     // 检查是否为管理员权限
     final isAdmin = await _isRunningAsAdmin();
-    
+
     // 记录确认信息到日志
     if (!isAdmin) {
       LogManager.logError('危险操作需要管理员权限', 'SystemOptimizer');
       return false;
     }
-    
+
     // 在实际的UI实现中，这里应该调用showDialog并返回用户的选择
     // 由于是控制台模式，我们暂时返回true用于演示
     // 注意：在生产环境中应该改为返回false，并要求用户在UI中明确确认
     return true;
   }
-  
-
 
   /// 优化网络设置
   Future<NetworkOptimizationResult> _optimizeNetwork(AppConfig config) async {
     LogManager.logInfo('开始优化网络设置', 'SystemOptimizer');
-    
+
     final optimizedSettings = <String>[];
     final failedSettings = <String>[];
-    
+
     try {
       if (Platform.isWindows) {
         // 根据配置决定是否清理DNS缓存
@@ -1131,7 +1207,7 @@ class SystemOptimizer {
         } else {
           LogManager.logDebug('DNS缓存清理已禁用', 'SystemOptimizer');
         }
-        
+
         // 释放已过期的DHCP租约
         final dhcpSuccess = await _releaseRenewDhcp();
         if (dhcpSuccess) {
@@ -1139,7 +1215,7 @@ class SystemOptimizer {
         } else {
           failedSettings.add('DHCP租约更新');
         }
-        
+
         // 根据配置决定是否优化TCP/IP设置
         if (config.optimizeTcpSettings) {
           // 优化TCP/IP设置（需要管理员权限）
@@ -1150,7 +1226,7 @@ class SystemOptimizer {
         } else {
           LogManager.logDebug('TCP/IP设置优化已禁用', 'SystemOptimizer');
         }
-        
+
         // 检查是否需要确认危险操作，决定是否重置Winsock
         if (!config.requiresConfirmationForDangerousActions) {
           // 重置Winsock设置
@@ -1163,7 +1239,8 @@ class SystemOptimizer {
         } else {
           LogManager.logWarning('Winsock重置需要用户确认', 'SystemOptimizer');
           // 只执行状态检查
-          final result = await runExecutableArguments('netsh', ['winsock', 'show', 'catalog']);
+          final result = await runExecutableArguments(
+              'netsh', ['winsock', 'show', 'catalog']);
           if (result.exitCode == 0) {
             optimizedSettings.add('Winsock状态检查');
           } else {
@@ -1175,22 +1252,23 @@ class SystemOptimizer {
       LogManager.logError('网络优化失败: $e', 'SystemOptimizer');
       failedSettings.add('网络优化主流程');
     }
-    
+
     return NetworkOptimizationResult(
       success: failedSettings.isEmpty,
       optimizedSettings: optimizedSettings,
       failedSettings: failedSettings,
     );
   }
-  
+
   /// 清理DNS缓存
   Future<bool> _flushDnsCache() async {
     LogManager.logDebug('清理DNS缓存', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         final result = await runExecutableArguments('ipconfig', ['/flushdns']);
-        if (result.exitCode == 0 && result.stdout.toString().contains('DNS 解析缓存已成功刷新')) {
+        if (result.exitCode == 0 &&
+            result.stdout.toString().contains('DNS 解析缓存已成功刷新')) {
           LogManager.logInfo('DNS缓存清理成功', 'SystemOptimizer');
           return true;
         } else {
@@ -1207,15 +1285,16 @@ class SystemOptimizer {
   /// 释放并更新DHCP租约
   Future<bool> _releaseRenewDhcp() async {
     LogManager.logDebug('释放并更新DHCP租约', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         // 先释放
         await runExecutableArguments('ipconfig', ['/release']);
         await Future.delayed(Duration(seconds: 1));
         // 再更新
-        final renewResult = await runExecutableArguments('ipconfig', ['/renew']);
-        
+        final renewResult =
+            await runExecutableArguments('ipconfig', ['/renew']);
+
         if (renewResult.exitCode == 0) {
           LogManager.logInfo('DHCP租约更新成功', 'SystemOptimizer');
           return true;
@@ -1234,53 +1313,47 @@ class SystemOptimizer {
   Future<List<String>> _optimizeTcpIpSettings() async {
     LogManager.logInfo('开始优化TCP/IP设置', 'SystemOptimizer');
     final optimizedSettings = <String>[];
-    
+
     try {
       if (Platform.isWindows) {
         // 检查是否为管理员权限
         final isAdmin = await _isRunningAsAdmin();
-        
+
         // 检测TCP自动调优级别
         LogManager.logDebug('检测TCP自动调优级别', 'SystemOptimizer');
         // 执行命令但不使用结果，仅用于日志记录
         await runExecutableArguments('netsh', ['int', 'tcp', 'show', 'global']);
-        
+
         if (isAdmin) {
           LogManager.logDebug('以管理员权限执行TCP/IP优化', 'SystemOptimizer');
-          
+
           // 重置TCP/IP栈
           LogManager.logDebug('重置TCP/IP栈', 'SystemOptimizer');
-          final resetResult = await runExecutableArguments(
-            'netsh',
-            ['int', 'ip', 'reset']
-          );
-          
+          final resetResult =
+              await runExecutableArguments('netsh', ['int', 'ip', 'reset']);
+
           if (resetResult.exitCode == 0) {
             optimizedSettings.add('TCP/IP栈重置');
           } else {
             LogManager.logWarning('TCP/IP栈重置失败，可能需要管理员权限', 'SystemOptimizer');
           }
-          
+
           // 设置TCP窗口自动调谐级别
           LogManager.logDebug('设置TCP窗口自动调谐级别', 'SystemOptimizer');
-          final tcpResult = await runExecutableArguments(
-            'netsh',
-            ['int', 'tcp', 'set', 'global', 'autotuninglevel=normal']
-          );
-          
+          final tcpResult = await runExecutableArguments('netsh',
+              ['int', 'tcp', 'set', 'global', 'autotuninglevel=normal']);
+
           if (tcpResult.exitCode == 0) {
             optimizedSettings.add('TCP窗口自动调谐设置');
           } else {
             LogManager.logWarning('TCP窗口自动调谐设置失败，可能需要管理员权限', 'SystemOptimizer');
           }
-          
+
           // 设置接收缓冲区大小
           try {
             LogManager.logDebug('优化TCP接收缓冲区大小', 'SystemOptimizer');
             final bufferResult = await runExecutableArguments(
-              'netsh',
-              ['int', 'tcp', 'set', 'global', 'rss=enabled']
-            );
+                'netsh', ['int', 'tcp', 'set', 'global', 'rss=enabled']);
             if (bufferResult.exitCode == 0) {
               optimizedSettings.add('TCP接收缓冲区优化');
             }
@@ -1292,44 +1365,46 @@ class SystemOptimizer {
           optimizedSettings.add('TCP/IP设置检测（无权限修改）');
         }
       }
-      
-      LogManager.logInfo('TCP/IP设置优化完成，成功优化项目数: ${optimizedSettings.length}', 'SystemOptimizer');
+
+      LogManager.logInfo('TCP/IP设置优化完成，成功优化项目数: ${optimizedSettings.length}',
+          'SystemOptimizer');
     } catch (e) {
       LogManager.logError('TCP/IP设置优化失败: $e', 'SystemOptimizer');
     }
-    
+
     return optimizedSettings;
   }
 
   /// 重置Winsock设置
   Future<bool> _resetWinsock() async {
     LogManager.logInfo('开始重置Winsock设置', 'SystemOptimizer');
-    
+
     try {
       if (Platform.isWindows) {
         // 检查并确认危险操作
         if (!await _confirmDangerousAction('重置Winsock设置（可能需要重启）')) {
           LogManager.logInfo('用户取消重置Winsock设置', 'SystemOptimizer');
           // 仍然执行状态检查
-          final checkResult = await runExecutableArguments('netsh', ['winsock', 'show', 'catalog']);
+          final checkResult = await runExecutableArguments(
+              'netsh', ['winsock', 'show', 'catalog']);
           return checkResult.exitCode == 0;
         }
-        
+
         // 重置Winsock目录
         LogManager.logDebug('执行Winsock重置命令', 'SystemOptimizer');
-        final result = await runExecutableArguments(
-          'netsh',
-          ['winsock', 'reset']
-        );
-        
+        final result =
+            await runExecutableArguments('netsh', ['winsock', 'reset']);
+
         if (result.exitCode == 0) {
           LogManager.logInfo('Winsock重置成功', 'SystemOptimizer');
           return true;
         } else {
-          LogManager.logError('Winsock重置失败，错误码: ${result.exitCode}', 'SystemOptimizer');
+          LogManager.logError(
+              'Winsock重置失败，错误码: ${result.exitCode}', 'SystemOptimizer');
           LogManager.logError('错误输出: ${result.stderr}', 'SystemOptimizer');
           // 尝试检查当前状态
-          final checkResult = await runExecutableArguments('netsh', ['winsock', 'show', 'catalog']);
+          final checkResult = await runExecutableArguments(
+              'netsh', ['winsock', 'show', 'catalog']);
           return checkResult.exitCode == 0;
         }
       } else {
@@ -1338,7 +1413,7 @@ class SystemOptimizer {
     } catch (e) {
       LogManager.logError('Winsock重置失败: $e', 'SystemOptimizer');
     }
-    
+
     return false;
   }
 }
