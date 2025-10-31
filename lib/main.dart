@@ -10,6 +10,7 @@ import 'screens/network_monitor_screen.dart';
 import 'screens/settings_screen.dart';
 import 'modules/log_manager.dart';
 import 'utils/config_manager.dart';
+import 'utils/system_optimizer_util.dart';
 import 'models/app_config.dart';
 
 void main() async {
@@ -23,7 +24,10 @@ void main() async {
     // 加载应用配置
     final config = await ConfigManager.loadConfig();
     LogManager.logInfo('应用配置加载成功', 'main');
-
+    
+    // 初始化系统优化工具（包括清理任务调度器）
+    SystemOptimizerUtil.initialize();
+    
     // 启动应用程序并应用主题配置
     runApp(SysMasterApp(config: config));
   } catch (e) {

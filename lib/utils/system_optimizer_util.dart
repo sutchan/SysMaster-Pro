@@ -1,9 +1,65 @@
 ﻿import 'dart:io';
 import 'dart:async';
+import 'package:flutter/material.dart';
+import '../models/app_config.dart';
 import '../modules/log_manager.dart';
+import '../modules/system_cleanup.dart';
+import '../modules/cleanup_task_scheduler.dart';
 
 /// 系统优化工具类，提供各种系统优化功能
 class SystemOptimizerUtil {
+  // 调度器实例
+  static CleanupTaskScheduler? _taskScheduler;
+  
+  /// 初始化系统优化工具，包括清理任务调度器
+  static void initialize() {
+    LogManager.logInfo('初始化系统优化工具', 'SystemOptimizerUtil');
+    
+    try {
+      // 加载应用配置
+      AppConfig.load().then((config) {
+        if (config == null) {
+          LogManager.logError('加载配置失败，无法初始化清理任务调度器', 'SystemOptimizerUtil');
+          return;
+        }
+        
+        // 根据配置初始化清理任务调度器
+        if (config.autoCleanupEnabled) {
+          LogManager.logInfo('配置自动清理任务: 频率=${config.cleanupFrequency}, 时间=${config.cleanupHour}:${config.cleanupMinute.toString().padLeft(2, '0')}', 'SystemOptimizerUtil');
+          
+          // 创建清理任务选项
+          final options = CleanupOptions(
+            secureDeletionEnabled: config.secureDeletionEnabled,
+            secureDeletionPasses: config.secureDeletionPasses,
+            browserTargets: config.browserCleanupTargets,
+          );
+          
+          // 使用带配置的构造函数创建调度器
+          _taskScheduler = CleanupTaskScheduler.withConfig(
+            options: options,
+            frequency: config.cleanupFrequency,
+            scheduledTime: TimeOfDay(hour: config.cleanupHour, minute: config.cleanupMinute),
+          );
+          
+          // 启动调度器
+          _taskScheduler!.start();
+          LogManager.logInfo('清理任务调度器已启动', 'SystemOptimizerUtil');
+        } else {
+          LogManager.logInfo('自动清理任务已禁用', 'SystemOptimizerUtil');
+          // 如果自动清理被禁用，确保调度器已停止
+          if (_taskScheduler != null) {
+            _taskScheduler!.stop();
+            _taskScheduler = null;
+          }
+        }
+      }).catchError((e) {
+        LogManager.logError('加载配置初始化清理任务调度器失败: $e', 'SystemOptimizerUtil');
+      });
+    } catch (e) {
+      LogManager.logError('初始化系统优化工具失败: $e', 'SystemOptimizerUtil');
+    }
+  }
+  
   /// 执行内存优化
   /// 通过释放系统缓存和清理内存来优化系统性能
   static Future<bool> optimizeMemory() async {
@@ -142,9 +198,45 @@ class SystemOptimizerUtil {
   }
   
   /// 清理磁盘
-  /// 清理临时文件、缓存等
+  /// 使用系统清理模块清理临时文件、缓存等
   static Future<bool> cleanupDisk() async {
     LogManager.logInfo('开始执行磁盘清理', 'SystemOptimizerUtil');
+    
+    try {
+      // 加载配置以获取清理选项
+      final config = await AppConfig.load();
+      final cleanupOptions = CleanupOptions(
+        secureDeletionEnabled: config?.secureDeletionEnabled ?? false,
+        secureDeletionPasses: config?.secureDeletionPasses ?? 1,
+        browserTargets: config?.browserCleanupTargets ?? [],
+      );
+      
+      // 使用新的系统清理模块
+      final systemCleanup = SystemCleanup();
+      final result = await systemCleanup.cleanupSystemTrash(cleanupOptions);
+      
+      if (result.success) {
+        LogManager.logInfo(
+          '磁盘清理完成，清理了 ${result.cleanedFiles} 个文件，释放 ${_formatBytes(result.freedSpaceBytes)}',
+          'SystemOptimizerUtil'
+        );
+        return true;
+      } else {
+        LogManager.logError('磁盘清理失败: ${result.errorMessage}', 'SystemOptimizerUtil');
+        // 如果新模块失败，回退到旧的实现
+        return _fallbackCleanupDisk();
+      }
+    } catch (e) {
+      LogManager.logError('磁盘清理执行异常: $e', 'SystemOptimizerUtil');
+      // 出现异常时回退到旧的实现
+      return _fallbackCleanupDisk();
+    }
+  }
+  
+  /// 回退到原始的磁盘清理实现
+  /// 当新模块失败时使用
+  static Future<bool> _fallbackCleanupDisk() async {
+    LogManager.logInfo('使用回退方案执行磁盘清理', 'SystemOptimizerUtil');
     
     try {
       if (Platform.isWindows) {
@@ -201,7 +293,7 @@ class SystemOptimizerUtil {
         }
       }
     } catch (e) {
-      LogManager.logError('磁盘清理执行异常: $e', 'SystemOptimizerUtil');
+      LogManager.logError('回退磁盘清理执行异常: $e', 'SystemOptimizerUtil');
     }
     
     return false;
@@ -257,6 +349,17 @@ class SystemOptimizerUtil {
     }
     
     return false;
+  }
+  
+  /// 获取清理任务调度器
+  static CleanupTaskScheduler? get cleanupTaskScheduler => _taskScheduler;
+  
+  /// 格式化字节数为人类可读的字符串
+  static String _formatBytes(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    else if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(2)} KB';
+    else if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+    else return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
   
   /// 删除目录内容但保留目录本身

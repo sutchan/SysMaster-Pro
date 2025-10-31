@@ -24,6 +24,14 @@ enum DiskCleanupOption {
   recycleBin, // 回收站
 }
 
+/// 清理任务频率枚举
+enum CleanupTaskFrequency {
+  daily, // 每天
+  weekly, // 每周
+  monthly, // 每月
+  never, // 从不
+}
+
 /// 应用程序配置类 - 简化版本，直接包含设置页面需要的所有配置项
 class AppConfig {
   /// 主题模式 (system, light, dark)
@@ -87,6 +95,15 @@ class AppConfig {
   bool developerMode;
   bool requiresConfirmationForDangerousActions;
 
+  /// 清理任务配置
+  bool autoCleanupEnabled;
+  CleanupTaskFrequency cleanupFrequency;
+  int cleanupHour;
+  int cleanupMinute;
+  List<String> browserCleanupTargets;
+  bool secureDeletionEnabled;
+  int secureDeletionPasses;
+
   /// 静态方法，返回默认配置
   static AppConfig defaultConfig() {
     return AppConfig(
@@ -123,6 +140,13 @@ class AppConfig {
       maxLogSizeMB: 20,
       developerMode: false,
       requiresConfirmationForDangerousActions: true,
+      autoCleanupEnabled: false,
+      cleanupFrequency: CleanupTaskFrequency.weekly,
+      cleanupHour: 2,
+      cleanupMinute: 0,
+      browserCleanupTargets: ['chrome', 'edge'],
+      secureDeletionEnabled: false,
+      secureDeletionPasses: 3,
     );
   }
 
@@ -153,6 +177,13 @@ class AppConfig {
     this.maxLogSizeMB = 20,
     this.developerMode = false,
     this.requiresConfirmationForDangerousActions = true,
+    this.autoCleanupEnabled = false,
+    CleanupTaskFrequency? cleanupFrequency,
+    this.cleanupHour = 2,
+    this.cleanupMinute = 0,
+    List<String>? browserCleanupTargets,
+    this.secureDeletionEnabled = false,
+    this.secureDeletionPasses = 3,
   })  : memoryCleanLevel = memoryCleanLevel ?? MemoryCleanLevel.normal,
         memoryCleanupTypes = memoryCleanupTypes ??
             [
@@ -164,7 +195,9 @@ class AppConfig {
         diskCleanupOptions = diskCleanupOptions ??
             [DiskCleanupOption.tempFiles, DiskCleanupOption.browserCache],
         startupExceptions = startupExceptions ?? [],
-        serviceExceptions = serviceExceptions ?? [];
+        serviceExceptions = serviceExceptions ?? [],
+        cleanupFrequency = cleanupFrequency ?? CleanupTaskFrequency.weekly,
+        browserCleanupTargets = browserCleanupTargets ?? ['chrome', 'edge'];
 
   /// 从JSON创建配置
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -238,6 +271,22 @@ class AppConfig {
           json.containsKey('requiresConfirmationForDangerousActions')
               ? json['requiresConfirmationForDangerousActions']
               : true,
+      autoCleanupEnabled: json.containsKey('autoCleanupEnabled')
+          ? json['autoCleanupEnabled']
+          : false,
+      cleanupFrequency: _parseCleanupTaskFrequency(
+          json['cleanupFrequency'] ?? 'weekly'),
+      cleanupHour: json.containsKey('cleanupHour') ? json['cleanupHour'] : 2,
+      cleanupMinute: json.containsKey('cleanupMinute') ? json['cleanupMinute'] : 0,
+      browserCleanupTargets: json.containsKey('browserCleanupTargets')
+          ? List<String>.from(json['browserCleanupTargets'])
+          : ['chrome', 'edge'],
+      secureDeletionEnabled: json.containsKey('secureDeletionEnabled')
+          ? json['secureDeletionEnabled']
+          : false,
+      secureDeletionPasses: json.containsKey('secureDeletionPasses')
+          ? json['secureDeletionPasses']
+          : 3,
     );
   }
 
@@ -287,13 +336,43 @@ class AppConfig {
       'developerMode': developerMode,
       'requiresConfirmationForDangerousActions':
           requiresConfirmationForDangerousActions,
+      'autoCleanupEnabled': autoCleanupEnabled,
+      'cleanupFrequency': cleanupFrequency.toString().split('.').last,
+      'cleanupHour': cleanupHour,
+      'cleanupMinute': cleanupMinute,
+      'browserCleanupTargets': browserCleanupTargets,
+      'secureDeletionEnabled': secureDeletionEnabled,
+      'secureDeletionPasses': secureDeletionPasses,
     };
+  }
+
+  /// 解析清理任务频率
+  static CleanupTaskFrequency _parseCleanupTaskFrequency(String frequency) {
+    switch (frequency.toLowerCase()) {
+      case 'daily':
+        return CleanupTaskFrequency.daily;
+      case 'weekly':
+        return CleanupTaskFrequency.weekly;
+      case 'monthly':
+        return CleanupTaskFrequency.monthly;
+      case 'never':
+        return CleanupTaskFrequency.never;
+      default:
+        return CleanupTaskFrequency.weekly;
+    }
   }
 
   /// 解析内存清理级别
   static MemoryCleanLevel _parseMemoryCleanLevel(String level) {
     switch (level.toLowerCase()) {
       case 'light':
+        return MemoryCleanLevel.light;
+      case 'aggressive':
+        return MemoryCleanLevel.aggressive;
+      default:
+        return MemoryCleanLevel.normal;
+    }
+  }
         return MemoryCleanLevel.light;
       case 'aggressive':
         return MemoryCleanLevel.aggressive;

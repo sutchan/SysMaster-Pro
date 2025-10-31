@@ -186,6 +186,27 @@ class SettingsScreenState extends State<SettingsScreen> {
         case 'maxLogSizeMB':
           _config.maxLogSizeMB = value;
           break;
+        case 'autoCleanupEnabled':
+          _config.autoCleanupEnabled = value as bool;
+          break;
+        case 'cleanupFrequency':
+          _config.cleanupFrequency = value as CleanupTaskFrequency;
+          break;
+        case 'cleanupHour':
+          _config.cleanupHour = value as int;
+          break;
+        case 'cleanupMinute':
+          _config.cleanupMinute = value as int;
+          break;
+        case 'browserCleanupTargets':
+          _config.browserCleanupTargets = value as List<String>;
+          break;
+        case 'secureDeletionEnabled':
+          _config.secureDeletionEnabled = value as bool;
+          break;
+        case 'secureDeletionPasses':
+          _config.secureDeletionPasses = value as int;
+          break;
       }
       _hasChanges = true;
     });
@@ -339,6 +360,8 @@ class SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 24),
             _buildSystemOptimizationSection(),
             const SizedBox(height: 24),
+            _buildCleanupTasksSection(),
+            const SizedBox(height: 24),
             _buildLogsSection(),
             const SizedBox(height: 24),
             _buildSystemSection(),
@@ -445,6 +468,199 @@ class SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  /// 构建清理任务配置部分
+  Widget _buildCleanupTasksSection() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '清理任务',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            _buildAutoCleanupToggle(),
+            if (_config.autoCleanupEnabled) ...[
+              _buildCleanupFrequencySelector(),
+              _buildCleanupTimeSelector(),
+              _buildBrowserCleanupTargets(),
+              _buildSecureDeletionOptions(),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建自动清理开关
+  Widget _buildAutoCleanupToggle() {
+    return SwitchListTile(
+      title: const Text('启用自动清理任务'),
+      subtitle: const Text('定期自动执行系统清理操作'),
+      value: _config.autoCleanupEnabled,
+      onChanged: (value) {
+        _handleSettingChange('autoCleanupEnabled', value);
+      },
+    );
+  }
+
+  /// 构建清理频率选择器
+  Widget _buildCleanupFrequencySelector() {
+    return DropdownButtonFormField<CleanupTaskFrequency>(
+      value: _config.cleanupFrequency,
+      decoration: const InputDecoration(
+        labelText: '清理频率',
+        helperText: '设置自动清理的执行频率',
+      ),
+      items: [
+        DropdownMenuItem(
+          value: CleanupTaskFrequency.daily,
+          child: const Text('每天'),
+        ),
+        DropdownMenuItem(
+          value: CleanupTaskFrequency.weekly,
+          child: const Text('每周'),
+        ),
+        DropdownMenuItem(
+          value: CleanupTaskFrequency.monthly,
+          child: const Text('每月'),
+        ),
+      ],
+      onChanged: (value) {
+        if (value != null) {
+          _handleSettingChange('cleanupFrequency', value);
+        }
+      },
+    );
+  }
+
+  /// 构建清理时间选择器
+  Widget _buildCleanupTimeSelector() {
+    return Row(
+      children: [
+        Expanded(
+          child: DropdownButtonFormField<int>(
+            value: _config.cleanupHour,
+            decoration: const InputDecoration(
+              labelText: '小时',
+              helperText: '选择清理执行的小时',
+            ),
+            items: List<int>.generate(24, (i) => i).map((hour) {
+              return DropdownMenuItem<int>(
+                value: hour,
+                child: Text('$hour:00'),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                _handleSettingChange('cleanupHour', value);
+              }
+            },
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: DropdownButtonFormField<int>(
+            value: _config.cleanupMinute,
+            decoration: const InputDecoration(
+              labelText: '分钟',
+              helperText: '选择清理执行的分钟',
+            ),
+            items: List<int>.generate(60, (i) => i)
+                .where((minute) => minute % 5 == 0)
+                .map((minute) {
+              return DropdownMenuItem<int>(
+                value: minute,
+                child: Text('${minute.toString().padLeft(2, '0')}'),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                _handleSettingChange('cleanupMinute', value);
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 构建浏览器清理目标选择器
+  Widget _buildBrowserCleanupTargets() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('浏览器数据清理:'),
+        const SizedBox(height: 8),
+        _buildBrowserCheckbox('Chrome', 'chrome'),
+        _buildBrowserCheckbox('Edge', 'edge'),
+        _buildBrowserCheckbox('Firefox', 'firefox'),
+        _buildBrowserCheckbox('Opera', 'opera'),
+      ],
+    );
+  }
+
+  /// 构建浏览器复选框
+  Widget _buildBrowserCheckbox(String label, String browserKey) {
+    final isChecked = _config.browserCleanupTargets.contains(browserKey);
+
+    return CheckboxListTile(
+      title: Text(label),
+      value: isChecked,
+      onChanged: (checked) {
+        final newTargets = List<String>.from(_config.browserCleanupTargets);
+        if (checked != null) {
+          if (checked && !isChecked) {
+            newTargets.add(browserKey);
+          } else if (!checked && isChecked) {
+            newTargets.remove(browserKey);
+          }
+          _handleSettingChange('browserCleanupTargets', newTargets);
+        }
+      },
+    );
+  }
+
+  /// 构建安全删除选项
+  Widget _buildSecureDeletionOptions() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile(
+          title: const Text('启用安全删除'),
+          subtitle: const Text('使用多次覆盖确保数据不可恢复'),
+          value: _config.secureDeletionEnabled,
+          onChanged: (value) {
+            _handleSettingChange('secureDeletionEnabled', value);
+          },
+        ),
+        if (_config.secureDeletionEnabled)
+          DropdownButtonFormField<int>(
+            value: _config.secureDeletionPasses,
+            decoration: const InputDecoration(
+              labelText: '覆盖次数',
+              helperText: '数据安全删除的覆盖次数',
+            ),
+            items: [1, 3, 7, 35].map((passes) {
+              return DropdownMenuItem<int>(
+                value: passes,
+                child: Text('$passes 次'),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                _handleSettingChange('secureDeletionPasses', value);
+              }
+            },
+          ),
+      ],
     );
   }
 
