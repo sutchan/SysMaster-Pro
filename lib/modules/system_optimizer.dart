@@ -2,11 +2,10 @@
 import 'dart:io';
 import 'package:process_run/process_run.dart';
 import '../modules/log_manager.dart';
-import '../modules/memory_cleaner.dart' as memoryCleaner;
+import '../modules/memory_cleaner.dart' as memory_cleaner;
 import '../modules/process_manager.dart';
 import '../utils/config_manager.dart';
-import '../models/app_config.dart';
-// 移除未使用的导入
+import '../models/app_config.dart'; // 导入所有配置和枚举类型
 
 // 启动项信息类
 class StartupItem {
@@ -70,14 +69,14 @@ class NetworkOptimizationResult {
 
 /// 系统优化器类
 class SystemOptimizer {
-  late memoryCleaner.MemoryCleaner _memoryCleaner;
+  late memory_cleaner.MemoryCleaner _memoryCleaner;
   late ProcessManager _processManager;
   
   /// 构造函数
   SystemOptimizer() {
     LogManager.logInfo('系统优化器初始化', 'SystemOptimizer');
     // 配置将在performOptimizationAsync中异步加载
-    _memoryCleaner = memoryCleaner.MemoryCleaner();
+    _memoryCleaner = memory_cleaner.MemoryCleaner();
     _processManager = ProcessManager();
   }
   
@@ -276,12 +275,8 @@ class SystemOptimizer {
       LogManager.logDebug('使用内存清理级别: $level', 'SystemOptimizer');
       LogManager.logDebug('使用内存清理类型: ${cleanupTypes.map((t) => t.toString().split('.').last).join(', ')}', 'SystemOptimizer');
       
-      // 映射类型和级别
-      final mappedLevel = _mapToMemoryCleanerLevel(level);
-      final mappedTypes = _mapToMemoryCleanerTypes(cleanupTypes, level);
-      
       // 执行内存清理
-      final result = await _memoryCleaner.cleanMemoryAsync(mappedLevel, mappedTypes);
+      final result = await _memoryCleaner.cleanMemoryAsync(level, cleanupTypes);
       LogManager.logInfo('内存优化完成，释放内存: ${result.freedMemoryMB}MB', 'SystemOptimizer');
     } catch (e) {
       LogManager.logError('内存优化失败: $e', 'SystemOptimizer');
@@ -289,36 +284,42 @@ class SystemOptimizer {
   }
   
   // 映射AppConfig中的MemoryCleanLevel到MemoryCleaner中的MemoryCleanLevel
-  memoryCleaner.MemoryCleanLevel _mapToMemoryCleanerLevel(dynamic level) {
+  memory_cleaner.MemoryCleanLevel _mapToMemoryCleanerLevel(dynamic level) {
     switch (level.toString()) {
       case 'MemoryCleanLevel.light':
-        return memoryCleaner.MemoryCleanLevel.light;
+        return memory_cleaner.MemoryCleanLevel.light;
       case 'MemoryCleanLevel.aggressive':
-        return memoryCleaner.MemoryCleanLevel.aggressive;
+        return memory_cleaner.MemoryCleanLevel.aggressive;
       default:
-        return memoryCleaner.MemoryCleanLevel.normal;
+        return memory_cleaner.MemoryCleanLevel.normal;
     }
   }
   
   // 映射AppConfig中的CleanupType到MemoryCleaner中的CleanupType
-  List<memoryCleaner.CleanupType> _mapToMemoryCleanerTypes(List<dynamic> types, dynamic level) {
-    final result = <memoryCleaner.CleanupType>[];
+  List<memory_cleaner.CleanupType> _mapToMemoryCleanerTypes(List<dynamic> types, dynamic level) {
+    final result = <memory_cleaner.CleanupType>[];
     
     // 添加默认清理类型
     result.addAll([
-      memoryCleaner.CleanupType.fileSystemCache,
-      memoryCleaner.CleanupType.systemServicesCache,
-      memoryCleaner.CleanupType.tempFiles,
+      memory_cleaner.CleanupType.fileSystemCache,
+      memory_cleaner.CleanupType.systemServicesCache,
+      memory_cleaner.CleanupType.tempFiles,
     ]);
     
     // 根据清理级别调整
     if (level.toString() != 'MemoryCleanLevel.light') {
-      result.add(memoryCleaner.CleanupType.processWorkingSet);
+      result.add(memory_cleaner.CleanupType.processWorkingSet);
     }
     
     if (level.toString() == 'MemoryCleanLevel.aggressive') {
-      result.add(memoryCleaner.CleanupType.pageFile);
+      result.add(memory_cleaner.CleanupType.pageFile);
     }
+    
+    // 根据用户选择添加额外的清理类型
+    if (types.contains('temporaryFiles')) result.add(memory_cleaner.CleanupType.tempFiles);
+    if (types.contains('cacheFiles')) result.add(memory_cleaner.CleanupType.fileSystemCache);
+    if (types.contains('memory')) result.add(memory_cleaner.CleanupType.processWorkingSet);
+    // 移除不支持的枚举值引用
     
     return result;
   }
@@ -347,6 +348,7 @@ class SystemOptimizer {
     }
   }
   
+
 
 
   /// 获取所有启动项列表
@@ -379,9 +381,9 @@ class SystemOptimizer {
         // 获取用户级启动项
         final result1 = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { \$_.Name -ne 'PSPath' -and \$_.Name -ne 'PSParentPath' -and \$_.Name -ne 'PSChildName' -and \$_.Name -ne 'PSDrive' -and \$_.Name -ne 'PSProvider' } | ForEach-Object { "\$($_.Name)|\$($_.Value)|registry" }"
+          r'''Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { $_.Name -ne 'PSPath' -and $_.Name -ne 'PSParentPath' -and $_.Name -ne 'PSChildName' -and $_.Name -ne 'PSDrive' -and $_.Name -ne 'PSProvider' } | ForEach-Object { "$($_.Name)|$($_.Value)|registry" }'''
         ]);
-        
+
         if (result1.exitCode == 0) {
           final lines = result1.stdout.toString().split('\n');
           for (var line in lines) {
@@ -402,9 +404,9 @@ class SystemOptimizer {
         // 获取系统级启动项（需要管理员权限）
         final result2 = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-ItemProperty 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { \$_.Name -ne 'PSPath' -and \$_.Name -ne 'PSParentPath' -and \$_.Name -ne 'PSChildName' -and \$_.Name -ne 'PSDrive' -and \$_.Name -ne 'PSProvider' } | ForEach-Object { \"\$\(\$_.Name)|\$\(\$_.Value)|registry\" }"
+          r'''Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { $_.Name -ne 'PSPath' -and $_.Name -ne 'PSParentPath' -and $_.Name -ne 'PSChildName' -and $_.Name -ne 'PSDrive' -and $_.Name -ne 'PSProvider' } | ForEach-Object { "$($_.Name)|$($_.Value)|registry" }'''
         ]);
-        
+
         if (result2.exitCode == 0) {
           final lines = result2.stdout.toString().split('\n');
           for (var line in lines) {
@@ -459,7 +461,7 @@ class SystemOptimizer {
         // 使用PowerShell获取启动任务
         final result = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-ScheduledTask | Where-Object { \$_.Settings.Enabled -eq \$true -and (\$_.TaskPath -like '*\\Microsoft\\Windows\\Start Menu\\Programs\\Startup*' -or \$_.Triggers.StartBoundary) } | Select-Object TaskName, TaskPath, @{Name='Execute';Expression={(Get-ScheduledTaskInfo \$_.TaskPath\$_.TaskName).TaskName}} | ForEach-Object { "\$($_.TaskName)|\$($_.TaskPath)|task" }"
+          r'''Get-ScheduledTask | Where-Object { $_.Settings.Enabled -eq $true -and ($_.TaskPath -like '*\\Microsoft\\Windows\\Start Menu\\Programs\\Startup*' -or $_.Triggers.StartBoundary) } | Select-Object TaskName, TaskPath, @{Name='Execute';Expression={(Get-ScheduledTaskInfo $_.TaskPath$_.TaskName).TaskName}} | ForEach-Object { "$($_.TaskName)|$($_.TaskPath)|task" }'''
         ]);
         
         if (result.exitCode == 0) {
@@ -590,7 +592,7 @@ class SystemOptimizer {
       if (Platform.isWindows) {
         final result = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-Service | Select-Object Name, DisplayName, Status, StartType | ForEach-Object { "\$($_.Name)|\$($_.DisplayName)|\$($_.Status)|\$($_.StartType)" }"
+          r'''Get-Service | Select-Object Name, DisplayName, Status, StartType | ForEach-Object { "$($_.Name)|$($_.DisplayName)|$($_.Status)|$($_.StartType)" }'''
         ]);
         
         if (result.exitCode == 0) {
