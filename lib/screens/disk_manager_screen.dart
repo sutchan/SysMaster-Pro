@@ -680,7 +680,6 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   }
 
   // 移除未使用的测试方法
-  }
 
   // 查找大文件
   Future<List<LargeFile>> _findLargeFiles(String diskId) async {
@@ -827,16 +826,16 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
     // 扩展路径选择，包含更多常见的用户和系统目录
     final paths = [
-      path.join(diskId + ':', 'Downloads'),
-      path.join(diskId + ':', 'Documents'),
-      path.join(diskId + ':', 'Videos'),
-      path.join(diskId + ':', 'Projects'),
-      path.join(diskId + ':', 'Program Files'),
-      path.join(diskId + ':', 'Users', 'Public'),
-      path.join(diskId + ':', 'Users', 'Admin', 'Downloads'),
-      path.join(diskId + ':', 'Users', 'Admin', 'Documents'),
-      path.join(diskId + ':', 'Users', 'Admin', 'Pictures'),
-      path.join(diskId + ':', 'Windows', 'Logs')
+      path.join('$diskId:', 'Downloads'),
+      path.join('$diskId:', 'Documents'),
+      path.join('$diskId:', 'Videos'),
+      path.join('$diskId:', 'Projects'),
+      path.join('$diskId:', 'Program Files'),
+      path.join('$diskId:', 'Users', 'Public'),
+      path.join('$diskId:', 'Users', 'Admin', 'Downloads'),
+      path.join('$diskId:', 'Users', 'Admin', 'Documents'),
+      path.join('$diskId:', 'Users', 'Admin', 'Pictures'),
+      path.join('$diskId:', 'Windows', 'Logs')
     ];
 
     // 扩展文件列表，包含我们支持的各种文件类型
