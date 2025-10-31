@@ -1528,7 +1528,7 @@ class PerformanceMonitor {
       _alertController.add(alert);
 
       // 记录日志
-      LogManager.logWarning('性能警报: ${message}', 'PerformanceMonitor');
+      LogManager.logWarning('性能警报: $message', 'PerformanceMonitor');
     } catch (e) {
       LogManager.logError('触发性能警报失败: $e', 'PerformanceMonitor');
     }

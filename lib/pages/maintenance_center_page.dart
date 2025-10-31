@@ -1,18 +1,18 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../modules/system_maintenance_provider.dart';
 import '../modules/performance_monitor.dart';
-import '../modules/memory_cleaner.dart';
-import '../utils/extensions.dart';
+import '../modules/system_maintenance_scheduler.dart';
 import '../widgets/performance_gauge.dart';
 import '../widgets/progress_dialog.dart';
 import '../widgets/result_card.dart';
 
 class MaintenanceCenterPage extends StatefulWidget {
-  const MaintenanceCenterPage({Key? key}) : super(key: key);
+  const MaintenanceCenterPage({super.key});
 
   @override
-  _MaintenanceCenterPageState createState() => _MaintenanceCenterPageState();
+  State<MaintenanceCenterPage> createState() => _MaintenanceCenterPageState();
 }
 
 class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
@@ -23,8 +23,22 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
   @override
   void initState() {
     super.initState();
-    _currentPerformance = SystemPerformanceData.empty();
+    _currentPerformance = SystemPerformanceData(
+      cpuUsage: 0.0,
+      totalMemory: 0,
+      usedMemory: 0,
+      freeMemory: 0,
+      diskUsage: 0.0,
+      diskTotal: 0,
+      diskUsed: 0,
+      diskFree: 0,
+      networkSent: 0,
+      networkReceived: 0,
+      timestamp: DateTime.now(),
+    );
     _loadPerformanceData();
+    
+    // 避免在异步操作中使用可能已释放的context
   }
   
   /// 加载性能数据
@@ -32,13 +46,17 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
     try {
       final provider = Provider.of<SystemMaintenanceProvider>(context, listen: false);
       final data = await provider.getCurrentPerformanceData();
-      setState(() {
-        _currentPerformance = data;
-      });
+      if (mounted) {
+        setState(() {
+          _currentPerformance = data;
+        });
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('加载性能数据失败: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载性能数据失败: $e')),
+        );
+      }
     }
   }
   
@@ -48,9 +66,11 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
       _isRefreshing = true;
     });
     await _loadPerformanceData();
-    setState(() {
-      _isRefreshing = false;
-    });
+    if (mounted) {
+      setState(() {
+        _isRefreshing = false;
+      });
+    }
   }
   
   /// 执行内存清理
@@ -61,7 +81,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
       [MaintenanceTaskType.memoryCleanup],
     );
   }
-  
+
   /// 执行系统优化
   void _performSystemOptimization() {
     _showMaintenanceConfirmation(
@@ -70,7 +90,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
       [MaintenanceTaskType.systemOptimization],
     );
   }
-  
+
   /// 执行全面维护
   void _performFullMaintenance() {
     _showMaintenanceConfirmation(
@@ -106,6 +126,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
   
   /// 执行维护任务
   void _executeMaintenanceTasks(List<MaintenanceTaskType> tasks) {
+    if (!mounted) return;
     final provider = Provider.of<SystemMaintenanceProvider>(context, listen: false);
     
     showDialog(
@@ -115,7 +136,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
         return StreamBuilder<MaintenanceProgress>(
           stream: provider.scheduler.progressStream,
           builder: (context, snapshot) {
-            final progress = snapshot.data ?? MaintenanceProgress(taskName: '准备中');
+            final progress = snapshot.data ?? MaintenanceProgress(taskName: '准备中', progress: 0.0, statusMessage: '准备中');
             
             return ProgressDialog(
               title: '系统维护',
@@ -125,7 +146,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
                 TextButton(
                   onPressed: () {
                     provider.stopMaintenance();
-                    Navigator.pop(context);
+                    if (mounted) Navigator.pop(context);
                   },
                   child: const Text('取消'),
                 ),
@@ -140,11 +161,10 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
     provider.performMaintenance(tasks);
     
     // 监听结果
-    provider.resultStream.listen((result) {
-      if (mounted) {
-        Navigator.pop(context); // 关闭进度对话框
-        _showMaintenanceResult(result);
-      }
+    provider.scheduler.resultStream.listen((result) {
+      if (!mounted) return;
+      Navigator.pop(context); // 关闭进度对话框
+      _showMaintenanceResult(result);
     });
   }
   
@@ -217,7 +237,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
                   children: [
                     Text(
                       '系统性能',
-                      style: Theme.of(context).textTheme.headline6,
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 16),
                     _buildPerformanceGauges(),
@@ -231,7 +251,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
             // 维护操作按钮
             Text(
               '维护操作',
-              style: Theme.of(context).textTheme.headline6,
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
             GridView.count(
@@ -271,7 +291,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
                   children: [
                     Text(
                       '最近维护记录',
-                      style: Theme.of(context).textTheme.headline6,
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 12),
                     ListView.builder(
@@ -313,7 +333,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
         ),
         PerformanceGauge(
           label: '内存',
-          value: _currentPerformance.memoryUsage,
+          value: _currentPerformance.totalMemory > 0 ? (_currentPerformance.usedMemory / _currentPerformance.totalMemory * 100) : 0,
           unit: '%',
           color: Colors.blue,
         ),
@@ -325,10 +345,10 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
         ),
         PerformanceGauge(
           label: '网络',
-          value: (_currentPerformance.networkSentKbps + _currentPerformance.networkReceivedKbps) / 10,
+          value: (_currentPerformance.networkSent + _currentPerformance.networkReceived) / 1024, // 转换为KB
           unit: 'KB/s',
           color: Colors.purple,
-        ),
+        )
       ],
     );
   }
@@ -370,7 +390,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
               children: [
                 Text(
                   '自动维护设置',
-                  style: Theme.of(context).textTheme.headline6,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
                 SwitchListTile(

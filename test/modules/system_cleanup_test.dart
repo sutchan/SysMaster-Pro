@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sysmaster_pro/modules/system_cleanup.dart' as system_cleanup;
 // 直接导入需要的类型，避免使用prefix访问
-import 'package:sysmaster_pro/modules/system_cleanup.dart' show ScanResult, CleanupOptions, CleanupResult, OptimizationSuggestion, BrowserType, BrowserDataType, SystemOptimizationResult, BrowserCleanupResult;
+import 'package:sysmaster_pro/modules/system_cleanup.dart' show CleanupOptions, BrowserType, BrowserDataType;
 
 void main() {
   group('SystemCleanup', () {

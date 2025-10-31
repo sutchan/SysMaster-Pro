@@ -219,7 +219,7 @@ class SmartCleanupStrategy {
       final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
       
       // 综合考虑内存使用率、空闲内存和CPU使用率
-      LogManager.logInfo('系统状态分析 - 内存使用率: ${memoryUsagePercent.toStringAsFixed(1)}%, ' +
+      LogManager.logInfo('系统状态分析 - 内存使用率: ${memoryUsagePercent.toStringAsFixed(1)}%, '
           '空闲内存: ${freeMemory}MB, CPU使用率: ${cpuUsage.toStringAsFixed(1)}%', 'SmartCleanupStrategy');
 
       // 基于内存压力和CPU负载的智能推荐算法
@@ -379,7 +379,7 @@ class MemoryCleaner {
       // 检查内存阈值
       final currentMemoryUsage = await _getUsedMemoryMB();
       final totalMemory = await _getTotalMemoryMB();
-      final memoryUsagePercent = totalMemory > 0 ? (currentMemoryUsage / totalMemory) * 100 : 0;
+      final double memoryUsagePercent = totalMemory > 0 ? (currentMemoryUsage / totalMemory) * 100 : 0;
       
       LogManager.logInfo('当前内存使用: ${currentMemoryUsage}MB (${memoryUsagePercent.toStringAsFixed(1)}%), 阈值: ${_scheduledConfig.memoryThresholdMB}MB', 'MemoryCleaner');
       
@@ -970,8 +970,8 @@ class MemoryCleaner {
           await runExecutableArguments('powershell', [
             '-Command',
             'Write-Host "执行基本内存清理"; '
-            'Get-Process | Where-Object { $_.WorkingSet -gt 100MB } | ForEach-Object { '
-            '  try { $_.Refresh(); } catch {} '
+            'Get-Process | Where-Object { \$_.WorkingSet -gt 100MB } | ForEach-Object { '
+            '  try { \$_.Refresh(); } catch {} '
             '} | Out-Null; '
             'Write-Host "基本内存清理完成"'
           ]);
@@ -1000,15 +1000,15 @@ class MemoryCleaner {
     LogManager.logDebug('使用Windows WMI内存优化命令', 'MemoryCleaner');
     await runExecutableArguments('powershell', [
       '-Command', 
-      '& {
+      '''& {
         # 使用更安全的WMI类和方法
-        $computerSystem = Get-CimInstance -ClassName Win32_ComputerSystem
-        $computerSystem.Refresh()
+        \$computerSystem = Get-CimInstance -ClassName Win32_ComputerSystem
+        \$computerSystem.Refresh()
         
         # 刷新系统缓存
-        $cacheRefresh = Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Cache
-        $cacheRefresh.Refresh()
-      }'
+        \$cacheRefresh = Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Cache
+        \$cacheRefresh.Refresh()
+      }'''
     ]);
   }
   
@@ -1019,18 +1019,18 @@ class MemoryCleaner {
       '-Command',
       'try { Stop-Service -Name SysMain -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1; Start-Service -Name SysMain -ErrorAction SilentlyContinue } catch {}; '
       'ipconfig /flushdns | Out-Null; '
-      'arp -d * 2>$null | Out-Null; '
-      'netsh winsock reset catalog 2>$null | Out-Null'
+      'arp -d * 2>\$null | Out-Null; '
+      'netsh winsock reset catalog 2>\$null | Out-Null'
     ]);
   }
   
   /// Windows内存清理方法3: 智能刷新进程工作集
   Future<void> _cleanProcessWorkingSetMethod3() async {
     LogManager.logDebug('使用智能进程工作集刷新方法', 'MemoryCleaner');
-    // Use properly escaped string for PowerShell command
+    // Use escaped dollar signs in PowerShell command
     await runExecutableArguments('powershell', [
       '-Command',
-      'Get-Process | Where-Object { $WorkingSet -gt 50MB -and $ProcessName -notin @("System", "Registry", "svchost", "csrss", "wininit", "winlogon", "services") } | ForEach-Object { try { $proc = Get-Process -Id $Id -ErrorAction SilentlyContinue; if ($proc) { Write-Host "Optimizing process: $($proc.ProcessName)"; $proc.Refresh() } } catch {} } | Out-Null'
+      'Get-Process | Where-Object { \$_.WorkingSet -gt 50MB -and \$_.ProcessName -notin @("System", "Registry", "svchost", "csrss", "wininit", "winlogon", "services") } | ForEach-Object { try { \$process = Get-Process -Id \$_.Id -ErrorAction SilentlyContinue; if (\$process) { Write-Host "Optimizing process: \$(\$process.ProcessName)"; \$process.Refresh() } } catch {} } | Out-Null'
     ]);
   }
   
@@ -1058,7 +1058,7 @@ class MemoryCleaner {
         try {
           await runExecutableArguments('powershell', [
             '-Command',
-            '& {Write-Host "Triggering system memory management optimization"; [System.Runtime.InteropServices.Marshal]::ReleaseComObject([System.Runtime.InteropServices.Marshal]::GetActiveObject("Shell.Application")) 2>$null | Out-Null; [System.GC]::Collect(2, [System.GCCollectionMode]::Optimal); [System.GC]::WaitForPendingFinalizers(); Write-Host "Page file status optimization completed";}'
+            '& {Write-Host "Triggering system memory management optimization"; [System.Runtime.InteropServices.Marshal]::ReleaseComObject([System.Runtime.InteropServices.Marshal]::GetActiveObject("Shell.Application")) 2>\$null | Out-Null; [System.GC]::Collect(2, [System.GCCollectionMode]::Optimal); [System.GC]::WaitForPendingFinalizers(); Write-Host "Page file status optimization completed";}'
           ]);
         } catch (e) {
           LogManager.logWarning('Page file optimization failed: $e, using alternative method', 'MemoryCleaner');

@@ -10,21 +10,19 @@ class PerformanceGauge extends StatelessWidget {
   final bool showPercentage;
 
   const PerformanceGauge({
-    Key? key,
+    super.key,
     required this.label,
     required this.value,
     required this.unit,
     required this.color,
     this.size = 120,
     this.showPercentage = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     // 确保值在有效范围内
     final displayValue = value < 0 ? 0 : (value > 100 ? 100 : value);
-    // 计算角度（从-135度到135度）
-    final angle = -135 + (270 * displayValue / 100);
     
     // 根据值获取颜色
     Color gaugeColor;
@@ -70,7 +68,7 @@ class PerformanceGauge extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '${displayValue.toStringAsFixed(unit == '%' ? 1 : 0)}',
+                    displayValue.toStringAsFixed(unit == '%' ? 1 : 0),
                     style: TextStyle(
                       fontSize: size * 0.22,
                       fontWeight: FontWeight.bold,

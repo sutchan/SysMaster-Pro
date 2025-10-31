@@ -29,8 +29,8 @@ class LogEntry {
 
 /// 日志管理器类，提供静态日志方法
 class LogManager {
-  static late String _logFilePath = 'sysmaster_default.log'; // 默认值，避免未初始化错误
-  static late Directory _logDirectory;
+  static String _logFilePath = 'sysmaster_default.log'; // 默认值，避免未初始化错误
+  static Directory _logDirectory = Directory.systemTemp;
   static LogLevel _currentLogLevel = LogLevel.info;
   static int _maxLogSizeMB = 20; // 默认最大日志大小（MB）
   static bool _isInitialized = false;

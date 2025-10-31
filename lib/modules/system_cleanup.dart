@@ -976,7 +976,7 @@ class SystemCleanup {
       if (normalizedPath == normalizedProtected) return true;
       
       // 子路径匹配
-      if (normalizedPath.startsWith(normalizedProtected + '/')) return true;
+      if (normalizedPath.startsWith('$normalizedProtected/')) return true;
       
       // 通配符匹配（简化版）
       if (normalizedProtected.contains('*')) {

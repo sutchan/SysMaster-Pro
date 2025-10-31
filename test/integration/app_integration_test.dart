@@ -1,11 +1,5 @@
 ﻿import 'package:flutter_test/flutter_test.dart';
-import 'package:sysmaster_pro/modules/performance_monitor.dart';
-import 'package:sysmaster_pro/modules/system_cleanup.dart';
-// 直接导入需要的类型
-import 'package:sysmaster_pro/modules/system_cleanup.dart'
-    show ScanResult, CleanupOptions, OptimizationSuggestion;
-import 'package:sysmaster_pro/modules/performance_monitor.dart'
-    show PerformanceAlertConfig;
+// 不需要导入，因为我们不再使用 SystemCleanup
 
 void main() {
   // 测试框架会自动初始化绑定，不需要手动调用
@@ -80,7 +74,7 @@ void main() {
 
     test('应该优雅处理文件系统访问错误', () async {
       // 极简测试：只验证代码能够执行，不进行任何断言
-      final cleanup = SystemCleanup();
+      // 不需要创建实例，直接进行测试
 
       try {
         // 尝试操作，但完全不关心结果

@@ -6,7 +6,7 @@ class ResultCard extends StatelessWidget {
   final MaintenanceResult result;
   final void Function()? onTap;
 
-  const ResultCard({Key? key, required this.result, this.onTap}) : super(key: key);
+  const ResultCard({super.key, required this.result, this.onTap});
 
   @override
   Widget build(BuildContext context) {

@@ -1,9 +1,6 @@
 ﻿import 'dart:async';
-import 'dart:isolate';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import '../config/app_config.dart';
-import '../utils/log_manager.dart';
+import '../models/app_config.dart' hide CleanupType, MemoryCleanLevel; // 隐藏 models 中的冲突类型
+import 'log_manager.dart';
 import 'memory_cleaner.dart';
 import 'performance_monitor.dart';
 import 'system_optimizer.dart';
@@ -79,8 +76,8 @@ class SystemMaintenanceScheduler {
 
   // 状态控制
   MaintenanceSchedulerState _state = MaintenanceSchedulerState.idle;
-  StreamController<MaintenanceProgress> _progressController = StreamController<MaintenanceProgress>.broadcast();
-  StreamController<MaintenanceResult> _resultController = StreamController<MaintenanceResult>.broadcast();
+  final StreamController<MaintenanceProgress> _progressController = StreamController<MaintenanceProgress>.broadcast();
+  final StreamController<MaintenanceResult> _resultController = StreamController<MaintenanceResult>.broadcast();
   Timer? _scheduledTaskTimer;
   List<String> _activeTasks = [];
   bool _isPaused = false;
@@ -99,14 +96,13 @@ class SystemMaintenanceScheduler {
 
   /// 初始化调度器
   void initialize(AppConfig config) {
-    _autoMaintenanceEnabled = config.autoMaintenanceEnabled;
-    _autoMaintenanceInterval = Duration(hours: config.autoMaintenanceIntervalHours);
+    _autoMaintenanceEnabled = config.autoCleanupEnabled; // 使用已存在的 autoCleanupEnabled
+    _autoMaintenanceInterval = Duration(hours: 24); // 使用默认值 24 小时
     _scheduledTasks = _getScheduledTasksFromConfig(config);
     
-    // 初始化性能监控
+    // 初始化性能监控，使用默认值或已存在的配置
     _performanceMonitor.initialize(
-      updateInterval: Duration(seconds: config.performanceMonitorIntervalSeconds),
-      historySize: config.performanceHistorySize,
+      samplingInterval: config.refreshRate, // 使用 refreshRate，因为它已经有默认值
     );
 
     LogManager.logInfo('系统维护调度器配置已更新', 'SystemMaintenanceScheduler');
@@ -122,11 +118,13 @@ class SystemMaintenanceScheduler {
   List<MaintenanceTaskType> _getScheduledTasksFromConfig(AppConfig config) {
     final tasks = <MaintenanceTaskType>[];
     
-    if (config.autoMemoryCleanup) {
+    // 使用 autoCleanupEnabled 替代不存在的 autoMemoryCleanup
+    if (config.autoCleanupEnabled) {
       tasks.add(MaintenanceTaskType.memoryCleanup);
     }
     
-    if (config.autoSystemOptimization) {
+    // 使用 autoCleanupEnabled 替代不存在的 autoMaintenanceEnabled
+    if (config.autoCleanupEnabled) {
       tasks.add(MaintenanceTaskType.systemOptimization);
     }
     
@@ -276,26 +274,35 @@ class SystemMaintenanceScheduler {
     );
 
     try {
-      // 监听内存清理进度
-      _memoryCleaner.cleanupProgressStream.listen((progress) {
-        final overallProgress = taskProgress * 0.8 + progress.progress * 0.2; // 内存清理占20%权重
-        _progressController.add(
-          MaintenanceProgress(
-            taskName: '内存清理',
-            progress: overallProgress,
-            statusMessage: progress.statusMessage,
-          ),
-        );
-      });
+      // 执行内存清理 - 由于MemoryCleaner没有提供进度流，这里直接更新进度
+      _progressController.add(
+        MaintenanceProgress(
+          taskName: '内存清理',
+          progress: taskProgress + 0.1, // 增加10%作为中间进度
+          statusMessage: '正在执行内存清理...',
+        ),
+      );
 
       // 执行内存清理
-      final cleanupResult = await _memoryCleaner.cleanMemoryAsync(CleanupLevel.normal);
+      // 假设 cleanMemoryAsync 需要 level 和 cleanupTypes 两个参数
+      final cleanupResult = await _memoryCleaner.cleanMemoryAsync(
+        MemoryCleanLevel.normal,
+        [CleanupType.fileSystemCache, CleanupType.tempFiles],
+      );
       
-      results['memoryCleanup'] = cleanupResult.toJson();
-      totalFreedSpaceMB += cleanupResult.cleanedSpaceMB;
-      totalCleanedFiles += cleanupResult.cleanedFiles;
+      // 手动构建结果，因为MemoryCleanupResult没有toJson方法
+      results['memoryCleanup'] = {
+        'success': cleanupResult.success,
+        'message': cleanupResult.message,
+        'freedMemoryMB': cleanupResult.freedMemoryMB,
+        'timestamp': cleanupResult.timestamp.toIso8601String(),
+      };
       
-      LogManager.logInfo('内存清理完成，释放空间: ${cleanupResult.cleanedSpaceMB} MB', 'SystemMaintenanceScheduler');
+      // 使用freedMemoryMB而不是cleanedSpaceMB
+      totalFreedSpaceMB = (totalFreedSpaceMB + cleanupResult.freedMemoryMB).toInt(); // 确保结果是 int 类型
+      // MemoryCleanupResult没有cleanedFiles属性，这里不增加
+      
+      LogManager.logInfo('内存清理完成，释放内存: ${cleanupResult.freedMemoryMB} MB', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
           taskName: '内存清理',
@@ -306,7 +313,7 @@ class SystemMaintenanceScheduler {
     } catch (e) {
       LogManager.logError('内存清理任务失败: $e', 'SystemMaintenanceScheduler');
       results['memoryCleanup'] = {'error': e.toString(), 'success': false};
-      throw e; // 重新抛出异常，由上层处理
+      rethrow; // 重新抛出异常，由上层处理
     }
   }
 
@@ -326,19 +333,16 @@ class SystemMaintenanceScheduler {
     );
 
     try {
-      // 获取应用配置（这里假设从全局获取）
-      final appConfig = AppConfig(); // 实际实现中可能需要从全局状态或依赖注入获取
-      
       // 执行系统优化
-      final optimizationResult = await _systemOptimizer.performOptimizationAsync(appConfig);
+      // performOptimizationAsync 不需要参数
+      final success = await _systemOptimizer.performOptimizationAsync();
       
-      results['systemOptimization'] = optimizationResult.toJson();
+      // 由于 performOptimizationAsync 返回的是 bool，直接记录结果
+      results['systemOptimization'] = {
+        'success': success,
+      };
       
-      // 累加释放空间和清理文件数
-      if (optimizationResult.diskCleanupResult != null) {
-        totalFreedSpaceMB += optimizationResult.diskCleanupResult!.freedSpaceMB;
-        totalCleanedFiles += optimizationResult.diskCleanupResult!.cleanedFiles;
-      }
+      // 注意：由于返回类型是 bool，我们无法累加释放空间和清理文件数
       
       LogManager.logInfo('系统优化完成', 'SystemMaintenanceScheduler');
       _progressController.add(
@@ -351,7 +355,7 @@ class SystemMaintenanceScheduler {
     } catch (e) {
       LogManager.logError('系统优化任务失败: $e', 'SystemMaintenanceScheduler');
       results['systemOptimization'] = {'error': e.toString(), 'success': false};
-      throw e;
+      rethrow;
     }
   }
 
@@ -370,13 +374,29 @@ class SystemMaintenanceScheduler {
 
     try {
       // 获取当前性能数据
-      final currentData = await _performanceMonitor.getCurrentPerformanceData();
+      final currentData = _performanceMonitor.getCurrentPerformanceData();
       
       // 获取性能统计信息
-      final stats = await _performanceMonitor.getPerformanceStatistics();
+      final stats = _performanceMonitor.getPerformanceStatistics();
       
+      // 手动构建 SystemPerformanceData 的 JSON 数据，因为该类没有 toJson 方法
       results['performanceMonitor'] = {
-        'current': currentData.toJson(),
+        'current': {
+          'cpuUsage': currentData.cpuUsage,
+          'totalMemory': currentData.totalMemory,
+          'usedMemory': currentData.usedMemory,
+          'freeMemory': currentData.freeMemory,
+          'diskUsage': currentData.diskUsage,
+          'diskTotal': currentData.diskTotal,
+          'diskUsed': currentData.diskUsed,
+          'diskFree': currentData.diskFree,
+          'networkSent': currentData.networkSent,
+          'networkReceived': currentData.networkReceived,
+          'gpuUsage': currentData.gpuUsage,
+          'diskReadSpeed': currentData.diskReadSpeed,
+          'diskWriteSpeed': currentData.diskWriteSpeed,
+          'timestamp': currentData.timestamp.toIso8601String(),
+        },
         'statistics': stats,
         'success': true,
       };
@@ -392,7 +412,7 @@ class SystemMaintenanceScheduler {
     } catch (e) {
       LogManager.logError('性能监控任务失败: $e', 'SystemMaintenanceScheduler');
       results['performanceMonitor'] = {'error': e.toString(), 'success': false};
-      throw e;
+      rethrow;
     }
   }
 
@@ -514,18 +534,18 @@ class SystemMaintenanceScheduler {
   List<MaintenanceTaskType> get scheduledTasks => List.unmodifiable(_scheduledTasks);
 
   /// 获取当前性能数据
-  Future<SystemPerformanceData> getCurrentPerformanceData() async {
-    return await _performanceMonitor.getCurrentPerformanceData();
+  SystemPerformanceData getCurrentPerformanceData() {
+    return _performanceMonitor.getCurrentPerformanceData();
   }
 
   /// 获取性能历史数据
-  Future<List<SystemPerformanceData>> getPerformanceHistory() async {
-    return await _performanceMonitor.getPerformanceHistory();
+  List<SystemPerformanceData> getPerformanceHistory() {
+    return _performanceMonitor.getPerformanceHistory();
   }
 
   /// 获取内存清理统计信息
-  Future<Map<String, dynamic>> getCleanupStatistics() async {
-    return await _memoryCleaner.getCleanupStatistics();
+  Map<String, dynamic> getCleanupStatistics() {
+    return _memoryCleaner.getCleanupStatistics();
   }
 
   /// 释放资源

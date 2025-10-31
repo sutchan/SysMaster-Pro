@@ -9,18 +9,18 @@ class ProgressDialog extends StatelessWidget {
   final bool showProgressBar;
 
   const ProgressDialog({
-    Key? key,
+    super.key,
     required this.title,
     required this.message,
     required this.progress,
     required this.actions,
     this.showProgressBar = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
-    // 确保进度值在0到1之间
-    final displayProgress = progress < 0 ? 0 : (progress > 1 ? 1 : progress);
+    // 确保进度值在0到1之间并且是double类型
+    final double displayProgress = (progress < 0 ? 0.0 : (progress > 1 ? 1.0 : progress)).toDouble();
     
     return AlertDialog(
       title: Text(title),
