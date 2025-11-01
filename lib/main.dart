@@ -1,5 +1,6 @@
-// 导入必要的包
+﻿// 导入必要的包
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/log_viewer_screen.dart';
 import 'screens/process_manager_screen.dart';
@@ -8,7 +9,11 @@ import 'screens/disk_manager_screen.dart';
 import 'screens/system_optimizer_screen.dart';
 import 'screens/network_monitor_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/performance_monitor_screen.dart';
 import 'modules/log_manager.dart';
+import 'modules/system_maintenance_provider.dart';
+import 'modules/network_monitor_provider.dart';
+import 'providers/performance_monitor_provider.dart';
 import 'utils/config_manager.dart';
 import 'utils/system_optimizer_util.dart';
 import 'models/app_config.dart';
@@ -28,12 +33,45 @@ void main() async {
     // 初始化系统优化工具（包括清理任务调度器）
     SystemOptimizerUtil.initialize();
 
+    // 创建系统维护提供者
+    final maintenanceProvider = SystemMaintenanceProvider();
+    
+    // 创建网络监控提供者
+    final networkMonitorProvider = NetworkMonitorProvider();
+    await networkMonitorProvider.initialize();
+    
+    // 创建性能监控提供者
+    final performanceMonitorProvider = PerformanceMonitorProvider();
+    
     // 启动应用程序并应用主题配置
-    runApp(SysMasterApp(config: config));
+    runApp(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => maintenanceProvider),
+          ChangeNotifierProvider(create: (_) => networkMonitorProvider),
+          ChangeNotifierProvider(create: (_) => performanceMonitorProvider),
+        ],
+        child: SysMasterApp(config: config),
+      ),
+    );
   } catch (e) {
     // 如果加载配置失败，使用默认配置
     LogManager.logError('加载配置失败，使用默认配置: $e', 'main');
-    runApp(SysMasterApp(config: AppConfig.defaultConfig()));
+    // 创建系统维护提供者
+    final maintenanceProvider = SystemMaintenanceProvider();
+    final networkMonitorProvider = NetworkMonitorProvider();
+    final performanceMonitorProvider = PerformanceMonitorProvider();
+    
+    runApp(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => maintenanceProvider),
+          ChangeNotifierProvider(create: (_) => networkMonitorProvider),
+          ChangeNotifierProvider(create: (_) => performanceMonitorProvider),
+        ],
+        child: SysMasterApp(config: AppConfig.defaultConfig()),
+      ),
+    );
   }
 }
 
@@ -155,6 +193,7 @@ class _MainNavigatorState extends State<MainNavigator> {
     const DiskManagerScreen(),
     const SystemOptimizerScreen(),
     const NetworkMonitorScreen(),
+    const PerformanceMonitorScreen(),
     const LogViewerScreen(),
     const SettingsScreen(),
   ];
@@ -202,6 +241,10 @@ class _MainNavigatorState extends State<MainNavigator> {
               NavigationRailDestination(
                 icon: Icon(Icons.network_check),
                 label: Text('网络监控'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.show_chart),
+                label: Text('性能监控'),
               ),
               NavigationRailDestination(
                 icon: Icon(Icons.history),

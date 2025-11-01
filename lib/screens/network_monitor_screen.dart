@@ -1,5 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:provider/provider.dart';
+import 'providers/network_monitor_provider.dart';
 
 class NetworkMonitorScreen extends StatefulWidget {
   const NetworkMonitorScreen({super.key});
@@ -9,8 +11,10 @@ class NetworkMonitorScreen extends StatefulWidget {
 }
 
 class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
+  // 引用NetworkMonitorProvider
+  late NetworkMonitorProvider _networkProvider;
+  
   // 网络状态数据
-  NetworkStatus _networkStatus = NetworkStatus();
   final List<NetworkTrafficPoint> _downloadHistory = List.generate(
       30,
       (index) => NetworkTrafficPoint(
@@ -20,9 +24,6 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
       (index) => NetworkTrafficPoint(
           DateTime.now().subtract(Duration(seconds: 29 - index)), 0));
 
-  List<ProcessNetworkUsage> _processNetworkUsage = [];
-  List<NetworkAdapter> _networkAdapters = [];
-
   // 状态
   bool _isMonitoring = true;
   Timer? _monitoringTimer;
@@ -30,6 +31,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   @override
   void initState() {
     super.initState();
+    // 获取NetworkMonitorProvider实例
+    _networkProvider = Provider.of<NetworkMonitorProvider>(context, listen: false);
     _initializeData();
     _startMonitoring();
   }
@@ -41,102 +44,58 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   }
 
   void _initializeData() {
-    // 初始化网络适配器数据
-    _networkAdapters = [
-      NetworkAdapter(
-        name: '以太网',
-        macAddress: '00-1A-2B-3C-4D-5E',
-        ipv4Address: '192.168.1.100',
-        ipv6Address: 'fe80::1234:5678:9abc:def0',
-        subnetMask: '255.255.255.0',
-        gateway: '192.168.1.1',
-        dnsServers: ['8.8.8.8', '1.1.1.1'],
-        isConnected: true,
-        speed: 1000,
-      ),
-      NetworkAdapter(
-        name: 'Wi-Fi',
-        macAddress: 'AA-BB-CC-DD-EE-FF',
-        ipv4Address: '',
-        ipv6Address: '',
-        subnetMask: '',
-        gateway: '',
-        dnsServers: [],
-        isConnected: false,
-        speed: 0,
-      ),
-    ];
-
-    // 初始化进程网络使用数据
-    _processNetworkUsage = [
-      ProcessNetworkUsage(
-          'chrome.exe', 'Google Chrome', 15.2, 2.5, 250 * 1024, 45 * 1024),
-      ProcessNetworkUsage(
-          'firefox.exe', 'Mozilla Firefox', 8.7, 1.2, 120 * 1024, 25 * 1024),
-      ProcessNetworkUsage('wechat.exe', '微信', 3.5, 0.8, 50 * 1024, 15 * 1024),
-      ProcessNetworkUsage('steam.exe', 'Steam', 1.2, 0.3, 20 * 1024, 8 * 1024),
-      ProcessNetworkUsage('system', '系统进程', 0.8, 0.5, 15 * 1024, 12 * 1024),
-    ];
-
-    // 初始化网络状态
-    _networkStatus = NetworkStatus(
-      downloadSpeed: (25.3 * 1024 * 1024).toInt(), // 25.3 MB/s
-      uploadSpeed: (3.2 * 1024 * 1024).toInt(), // 3.2 MB/s
-      totalDownload: 125 * 1024 * 1024 * 1024, // 125 GB
-      totalUpload: 25 * 1024 * 1024 * 1024, // 25 GB
-      ping: 15,
-      packetLoss: 0.5,
-      isOnline: true,
-    );
-
-    // 初始化流量历史数据
-    _updateTrafficHistory();
+    // 从NetworkMonitorProvider加载初始数据
+    _loadNetworkData();
+    
+    // 初始流量历史数据已在构造函数中初始化
+  }
+  
+  void _loadNetworkData() async {
+    // 异步加载网络接口信息
+    await _networkProvider.loadNetworkInterfaces();
+    // 异步加载连接信息
+    await _networkProvider.loadActiveConnections();
+    // 异步加载DNS信息
+    await _networkProvider.loadDnsInfo();
   }
 
   void _startMonitoring() {
-    // 每秒更新一次网络状态
+    // 启动NetworkMonitorProvider的监控
+    _networkProvider.startMonitoring();
+    
+    // 每秒更新一次UI
     _monitoringTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted && _isMonitoring) {
+      if (mounted) {
         _updateNetworkStatus();
-        _updateTrafficHistory();
       }
     });
   }
 
+  @override
+  void dispose() {
+    _monitoringTimer?.cancel();
+    // 停止NetworkMonitorProvider的监控
+    _networkProvider.stopMonitoring();
+    super.dispose();
+  }
+
   void _updateNetworkStatus() {
-    setState(() {
-      // 模拟网络速度波动
-      final random = (DateTime.now().millisecond % 100) / 100.0;
-      _networkStatus.downloadSpeed =
-          (_networkStatus.downloadSpeed * (0.9 + random * 0.2)).round();
-      _networkStatus.uploadSpeed =
-          (_networkStatus.uploadSpeed * (0.9 + random * 0.2)).round();
-
-      // 模拟ping值变化
-      _networkStatus.ping = (15 + (random - 0.5) * 10).round().clamp(5, 50);
-
-      // 更新总流量
-      _networkStatus.totalDownload +=
-          _networkStatus.downloadSpeed / 1024; // 加上1秒的下载量
-      _networkStatus.totalUpload +=
-          _networkStatus.uploadSpeed / 1024; // 加上1秒的上传量
-    });
+    // 从NetworkMonitorProvider获取最新数据
+    if (_networkProvider.isMonitoring) {
+      final downloadSpeed = _networkProvider.currentDownloadSpeed;
+      final uploadSpeed = _networkProvider.currentUploadSpeed;
+      
+      setState(() {
+        // 更新流量历史数据
+        _downloadHistory.removeAt(0);
+        _uploadHistory.removeAt(0);
+        _downloadHistory.add(NetworkTrafficPoint(DateTime.now(), downloadSpeed));
+        _uploadHistory.add(NetworkTrafficPoint(DateTime.now(), uploadSpeed));
+      });
+    }
   }
 
-  void _updateTrafficHistory() {
-    final now = DateTime.now();
-
-    setState(() {
-      // 移除最旧的数据点
-      _downloadHistory.removeAt(0);
-      _uploadHistory.removeAt(0);
-
-      // 添加新的数据点
-      _downloadHistory
-          .add(NetworkTrafficPoint(now, _networkStatus.downloadSpeed));
-      _uploadHistory.add(NetworkTrafficPoint(now, _networkStatus.uploadSpeed));
-    });
-  }
+  // _updateTrafficHistory方法已整合到_updateNetworkStatus中
 
   Future<void> _runSpeedTest() async {
     // 创建本地context引用
@@ -158,8 +117,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
       ),
     );
 
-    // 模拟测速过程
-    await Future.delayed(const Duration(seconds: 5));
+    // 调用NetworkMonitorProvider的测速功能
+    await _networkProvider.runSpeedTest();
 
     // 检查context是否仍然有效
     if (!buildContext.mounted) return;
@@ -179,10 +138,10 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('下载速度: ${_formatBytes(_networkStatus.downloadSpeed)}/s'),
-            Text('上传速度: ${_formatBytes(_networkStatus.uploadSpeed)}/s'),
-            Text('延迟: ${_networkStatus.ping} ms'),
-            Text('丢包率: ${_networkStatus.packetLoss}%'),
+            Text('下载速度: ${_formatBytes(_networkProvider.currentDownloadSpeed)}/s'),
+            Text('上传速度: ${_formatBytes(_networkProvider.currentUploadSpeed)}/s'),
+            Text('延迟: ${_networkProvider.currentPing} ms'),
+            Text('丢包率: ${_networkProvider.currentPacketLoss}%'),
           ],
         ),
         actions: [
@@ -203,6 +162,9 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 监听NetworkMonitorProvider的变化
+    return Consumer<NetworkMonitorProvider>(
+      builder: (context, networkProvider, child) {
     return Scaffold(
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -233,46 +195,46 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                     const SizedBox(height: 16),
 
                     // 网络连接状态
-                    Row(
-                      children: [
-                        Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: _networkStatus.isOnline
-                                ? Colors.green
-                                : Colors.red,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _networkStatus.isOnline ? '已连接到网络' : '未连接到网络',
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                      ],
-                    ),
+            Row(
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: networkProvider.isOnline
+                        ? Colors.green
+                        : Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  networkProvider.isOnline ? '已连接到网络' : '未连接到网络',
+                  style: const TextStyle(fontSize: 16),
+                ),
+              ],
+            ),
 
-                    const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-                    // 速度指标
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildSpeedMetric(
-                            '下载速度',
-                            '${_formatBytes(_networkStatus.downloadSpeed)}/s',
-                            Colors.blue),
-                        _buildSpeedMetric(
-                            '上传速度',
-                            '${_formatBytes(_networkStatus.uploadSpeed)}/s',
-                            Colors.green),
-                        _buildSpeedMetric(
-                            '延迟', '${_networkStatus.ping} ms', Colors.purple),
-                        _buildSpeedMetric('丢包率',
-                            '${_networkStatus.packetLoss}%', Colors.orange),
-                      ],
-                    ),
+            // 速度指标
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildSpeedMetric(
+                    '下载速度',
+                    '${_formatBytes(networkProvider.currentDownloadSpeed)}/s',
+                    Colors.blue),
+                _buildSpeedMetric(
+                    '上传速度',
+                    '${_formatBytes(networkProvider.currentUploadSpeed)}/s',
+                    Colors.green),
+                _buildSpeedMetric(
+                    '延迟', '${networkProvider.currentPing} ms', Colors.purple),
+                _buildSpeedMetric('丢包率',
+                    '${networkProvider.currentPacketLoss}%', Colors.orange),
+              ],
+            ),
                   ],
                 ),
               ),
@@ -334,11 +296,13 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         ),
                         const Spacer(),
                         Switch(
-                          value: _isMonitoring,
+                          value: networkProvider.isMonitoring,
                           onChanged: (value) {
-                            setState(() {
-                              _isMonitoring = value;
-                            });
+                            if (value) {
+                              networkProvider.startMonitoring();
+                            } else {
+                              networkProvider.stopMonitoring();
+                            }
                           },
                         ),
                         const Text('监控', style: TextStyle(fontSize: 14)),
@@ -363,7 +327,18 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
-                    for (var adapter in _networkAdapters)
+                    for (var adapterInfo in networkProvider.networkInterfaces) {
+                      final adapter = NetworkAdapter(
+                        name: adapterInfo.name,
+                        macAddress: adapterInfo.macAddress,
+                        ipv4Address: adapterInfo.ipv4Address,
+                        ipv6Address: adapterInfo.ipv6Address,
+                        subnetMask: adapterInfo.subnetMask,
+                        gateway: adapterInfo.gateway,
+                        dnsServers: adapterInfo.dnsServers,
+                        isConnected: adapterInfo.isConnected,
+                        speed: adapterInfo.speed,
+                      );
                       Card(
                         margin: const EdgeInsets.only(bottom: 16),
                         child: Padding(
@@ -442,27 +417,28 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
+                    // 从连接信息中提取进程网络使用情况
                     ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _processNetworkUsage.length,
+                      itemCount: networkProvider.activeConnections.length,
                       itemBuilder: (context, index) {
-                        final process = _processNetworkUsage[index];
+                        final connection = networkProvider.activeConnections[index];
                         return ListTile(
                           leading: CircleAvatar(
                             child: Text(
-                                process.name.substring(0, 2).toUpperCase()),
+                                connection.processName.isNotEmpty 
+                                  ? connection.processName.substring(0, 2).toUpperCase()
+                                  : '??'),
                           ),
-                          title: Text(process.name),
-                          subtitle: Text(process.description),
+                          title: Text(connection.processName.isNotEmpty ? connection.processName : '未知进程'),
+                          subtitle: Text('${connection.localAddress}:${connection.localPort} → ${connection.remoteAddress}:${connection.remotePort}'),
                           trailing: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
-                                  '下载: ${_formatBytes(process.currentDownload)}B/s'),
-                              Text(
-                                  '上传: ${_formatBytes(process.currentUpload)}B/s',
+                              Text(connection.protocol),
+                              Text(connection.state,
                                   style: const TextStyle(
                                       fontSize: 12, color: Colors.grey)),
                             ],
@@ -478,6 +454,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
         ),
       ),
     );
+      },
+    );
   }
 
   Widget _buildSpeedMetric(String label, String value, Color color) {
@@ -492,26 +470,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   }
 }
 
-// 辅助类
-class NetworkStatus {
-  int downloadSpeed; // 字节/秒
-  int uploadSpeed; // 字节/秒
-  double totalDownload; // 字节
-  double totalUpload; // 字节
-  int ping; // 毫秒
-  double packetLoss; // 百分比
-  bool isOnline;
-
-  NetworkStatus({
-    this.downloadSpeed = 0,
-    this.uploadSpeed = 0,
-    this.totalDownload = 0,
-    this.totalUpload = 0,
-    this.ping = 0,
-    this.packetLoss = 0,
-    this.isOnline = false,
-  });
-}
+// 注意：NetworkStatus类在NetworkMonitorProvider中已经定义，这里不再重复定义
 
 class NetworkTrafficPoint {
   final DateTime timestamp;

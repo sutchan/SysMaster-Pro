@@ -1,8 +1,12 @@
 ﻿import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider';
 
 import 'settings_screen.dart';
 import '../pages/maintenance_center_page.dart';
+import '../screens/performance_monitor_screen.dart';
+import '../main.dart'; // 导入_MainNavigatorState
+import '../modules/system_maintenance_provider.dart';
 
 // 定义主题颜色
 const Color primaryColor = Color(0xFF4A6FFF);
@@ -108,9 +112,45 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _buildPerformanceScreen() {
     return Container(
       padding: const EdgeInsets.all(16.0),
-      child: const Column(
+      child: Column(
         children: [
-          Text('性能监控'),
+          const Text('性能监控', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 16),
+          Card(
+            elevation: 4,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  const Text('点击下方按钮进入详细性能监控界面', textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      // 跳转到性能监控界面
+                      if (context.mounted) {
+                        // 如果在主导航中，设置选中索引为性能监控
+                        // 这里假设性能监控在侧边栏中的索引是6
+                        // 或者使用导航push
+                        final mainNavigatorState = context.findAncestorStateOfType<_MainNavigatorState>();
+                        if (mainNavigatorState != null) {
+                          mainNavigatorState.setState(() {
+                            mainNavigatorState._selectedIndex = 6; // 性能监控的索引
+                          });
+                        } else {
+                          // 如果无法找到MainNavigator，使用普通导航
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const PerformanceMonitorScreen()),
+                          );
+                        }
+                      }
+                    },
+                    child: const Text('进入性能监控'),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
