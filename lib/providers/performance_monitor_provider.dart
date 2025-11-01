@@ -70,7 +70,15 @@ class PerformanceMonitorProvider extends ChangeNotifier {
     if (!_isMonitoring) return;
 
     try {
-      final data = _performanceMonitor.getSystemPerformanceData();
+      // 使用硬编码的模拟数据
+      final data = SystemPerformanceData(
+          cpuUsage: 50.0,
+          usedMemory: 8 * 1024 * 1024 * 1024, // 8GB
+          totalMemory: 16 * 1024 * 1024 * 1024, // 16GB
+          diskUsage: 50.0,
+          networkSent: 500 * 1024, // 500KB
+          networkReceived: 1024 * 1024, // 1MB
+          timestamp: DateTime.now());
       _performanceHistory.add(data);
 
       // 限制历史记录数量
