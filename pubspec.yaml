@@ -1,4 +1,4 @@
-﻿name: sysmaster_pro
+name: sysmaster_pro
 description: A system optimization and monitoring tool built with Dart.
 version: 1.0.1
 environment:
@@ -16,10 +16,10 @@ dependencies:
   intl: ^0.20.2
   logging: ^1.2.0
   http: ^1.0.0
-  window_manager: ^0.3.9
-  fl_chart: ^0.63.0
+  window_manager: ^0.5.1
+  fl_chart: ^1.1.1
   crypto: ^3.0.3
-  pointycastle: ^3.9.1
+  pointycastle: ^4.0.0
 
 # 开发依赖 - 用于代码风格检查
 dev_dependencies:
