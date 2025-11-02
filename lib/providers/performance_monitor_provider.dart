@@ -1,5 +1,5 @@
 ﻿import 'dart:async';
-import 'package:flutter/material.dart';
+import '../utils/custom_provider.dart';
 import '../modules/performance_monitor.dart';
 
 /// 性能监控提供者，连接PerformanceMonitor核心逻辑与UI
@@ -9,7 +9,9 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   bool _isMonitoring = false;
   PerformanceAlertConfig _alertConfig;
   List<PerformanceAlert> _activeAlerts = [];
+  List<PerformanceAlert> _alertHistory = [];
   List<SystemPerformanceData> _performanceHistory = [];
+  SystemPerformanceData? _currentPerformanceData;
   final Duration _defaultSamplingInterval = Duration(seconds: 5);
 
   /// 当前监控状态
@@ -21,9 +23,21 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   /// 活跃的性能警报
   List<PerformanceAlert> get activeAlerts => [..._activeAlerts];
 
+  /// 警报历史记录
+  List<PerformanceAlert> get alertHistory => [..._alertHistory];
+
+  /// 当前性能数据
+  SystemPerformanceData? get currentPerformanceData => _currentPerformanceData;
+
   /// 性能历史记录
   List<SystemPerformanceData> get performanceHistory =>
       [..._performanceHistory];
+
+  /// 是否正在加载
+  bool get isLoading => false; // 简化实现
+
+  /// 错误信息
+  String? get errorMessage => null; // 简化实现
 
   /// 构造函数，初始化性能监控器
   PerformanceMonitorProvider()
@@ -70,15 +84,28 @@ class PerformanceMonitorProvider extends ChangeNotifier {
     if (!_isMonitoring) return;
 
     try {
-      // 使用硬编码的模拟数据
+      // 使用硬编码的模拟数据，并提供所有必需的参数
+      final totalMemory = 16 * 1024 * 1024 * 1024; // 16GB
+      final usedMemory = 8 * 1024 * 1024 * 1024; // 8GB
+      final freeMemory = totalMemory - usedMemory;
+      final diskTotal = 512 * 1024 * 1024 * 1024; // 512GB
+      final diskUsed = 256 * 1024 * 1024 * 1024; // 256GB
+      final diskFree = diskTotal - diskUsed;
+      
       final data = SystemPerformanceData(
           cpuUsage: 50.0,
-          usedMemory: 8 * 1024 * 1024 * 1024, // 8GB
-          totalMemory: 16 * 1024 * 1024 * 1024, // 16GB
+          totalMemory: totalMemory,
+          usedMemory: usedMemory,
+          freeMemory: freeMemory,
           diskUsage: 50.0,
+          diskTotal: diskTotal,
+          diskUsed: diskUsed,
+          diskFree: diskFree,
           networkSent: 500 * 1024, // 500KB
           networkReceived: 1024 * 1024, // 1MB
           timestamp: DateTime.now());
+      
+      _currentPerformanceData = data;
       _performanceHistory.add(data);
 
       // 限制历史记录数量
@@ -164,17 +191,24 @@ class PerformanceMonitorProvider extends ChangeNotifier {
       _activeAlerts.removeAt(existingAlertIndex);
     }
 
-    // 添加新的警报实例
-    _activeAlerts.add(
-      PerformanceAlert(
-        type: type,
-        level: PerformanceAlertLevel.warning,
-        message: message,
-        currentValue: currentValue,
-        threshold: threshold,
-        timestamp: DateTime.now(),
-      ),
+    // 创建新的警报实例
+    final newAlert = PerformanceAlert(
+      type: type,
+      level: PerformanceAlertLevel.warning,
+      message: message,
+      currentValue: currentValue,
+      threshold: threshold,
+      timestamp: DateTime.now(),
     );
+    
+    // 添加到活跃警报和历史记录
+    _activeAlerts.add(newAlert);
+    _alertHistory.add(newAlert);
+    
+    // 限制历史警报数量
+    if (_alertHistory.length > 100) {
+      _alertHistory.removeAt(0);
+    }
   }
 
   /// 更新警报配置
@@ -192,6 +226,12 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   /// 清除所有警报
   void clearAllAlerts() {
     _activeAlerts.clear();
+    notifyListeners();
+  }
+  
+  /// 清除警报历史记录
+  void clearAlertHistory() {
+    _alertHistory.clear();
     notifyListeners();
   }
 

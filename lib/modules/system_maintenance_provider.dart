@@ -1,12 +1,11 @@
-﻿import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
+﻿import '../utils/custom_provider.dart'; // 使用自定义的ChangeNotifier
 import 'system_maintenance_scheduler.dart';
 import 'performance_monitor.dart';
 import '../models/app_config.dart';
 
 /// 系统维护状态管理类 - 使用Provider模式
 class SystemMaintenanceProvider extends ChangeNotifier {
-  final SystemMaintenanceScheduler _scheduler;
+  late final SystemMaintenanceScheduler _scheduler;
   final AppConfig _appConfig;
     
   // 状态变量
@@ -17,8 +16,8 @@ class SystemMaintenanceProvider extends ChangeNotifier {
   final List<MaintenanceResult> _resultHistory = [];
   late SystemMaintenanceScheduler scheduler; // 公开的调度器实例
   
-  SystemMaintenanceProvider(this._appConfig) : 
-    _scheduler = SystemMaintenanceScheduler() {
+  SystemMaintenanceProvider(this._appConfig) {
+    _scheduler = SystemMaintenanceScheduler();
     // 初始化调度器
     _scheduler.initialize(_appConfig);
     scheduler = _scheduler; // 初始化公开的调度器实例
@@ -137,6 +136,10 @@ class SystemMaintenanceProvider extends ChangeNotifier {
   @override
   void dispose() {
     _scheduler.dispose();
-    super.dispose();
+    try {
+      super.dispose();
+    } catch (e) {
+      // 如果父类没有dispose方法，忽略异常
+    }
   }
 }

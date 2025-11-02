@@ -1,12 +1,12 @@
 ﻿import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:provider/provider';
+// 这个导入已移除，因为它未被使用
 
 import 'settings_screen.dart';
 import '../pages/maintenance_center_page.dart';
 import '../screens/performance_monitor_screen.dart';
-import '../main.dart'; // 导入_MainNavigatorState
-import '../modules/system_maintenance_provider.dart';
+
+// 这个导入已移除，因为它未被使用
 
 // 定义主题颜色
 const Color primaryColor = Color(0xFF4A6FFF);
@@ -128,21 +128,10 @@ class _HomeScreenState extends State<HomeScreen>
                     onPressed: () {
                       // 跳转到性能监控界面
                       if (context.mounted) {
-                        // 如果在主导航中，设置选中索引为性能监控
-                        // 这里假设性能监控在侧边栏中的索引是6
-                        // 或者使用导航push
-                        final mainNavigatorState = context.findAncestorStateOfType<_MainNavigatorState>();
-                        if (mainNavigatorState != null) {
-                          mainNavigatorState.setState(() {
-                            mainNavigatorState._selectedIndex = 6; // 性能监控的索引
-                          });
-                        } else {
-                          // 如果无法找到MainNavigator，使用普通导航
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const PerformanceMonitorScreen()),
-                          );
-                        }
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => PerformanceMonitorScreen()),
+                        );
                       }
                     },
                     child: const Text('进入性能监控'),

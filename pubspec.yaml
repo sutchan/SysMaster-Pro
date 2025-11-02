@@ -1,4 +1,4 @@
-name: sysmaster_pro
+﻿name: sysmaster_pro
 description: A system optimization and monitoring tool built with Dart.
 version: 1.0.1
 environment:
@@ -6,7 +6,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  provider: ^6.1.2
+  provider: 6.1.1
   path: ^1.8.0
   path_provider: ^2.1.0
   file: ^7.0.0
@@ -20,6 +20,7 @@ dependencies:
   fl_chart: ^1.1.1
   crypto: ^3.0.3
   pointycastle: ^4.0.0
+  xml: ^6.5.0
 
 # 开发依赖 - 用于代码风格检查
 dev_dependencies:

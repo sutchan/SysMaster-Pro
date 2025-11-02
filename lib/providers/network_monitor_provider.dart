@@ -1,11 +1,14 @@
 ﻿import 'dart:async';
-import 'package:flutter/material.dart';
+import '../utils/custom_provider.dart';
 import '../modules/network_monitor.dart';
 import '../utils/log_manager.dart';
 
 /// 网络监控Provider类，连接UI和网络监控模块
 class NetworkMonitorProvider extends ChangeNotifier {
-  final NetworkMonitor _networkMonitor = NetworkMonitor();
+  final NetworkMonitor _networkMonitor;
+  
+  /// 构造函数
+  NetworkMonitorProvider() : _networkMonitor = NetworkMonitor();
   
   /// 网络接口列表
   List<NetworkInterfaceInfo> _networkInterfaces = [];

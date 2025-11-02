@@ -2,7 +2,6 @@
 import 'dart:io';
 import 'dart:convert';
 import '../utils/log_manager.dart';
-import 'package:xml/xml.dart' as xml;
 
 /// 网络接口类型枚举
 enum NetworkInterfaceType {

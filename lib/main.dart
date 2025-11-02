@@ -1,6 +1,6 @@
 ﻿// 导入必要的包
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'utils/custom_provider.dart'; // 使用自定义的Provider
 import 'screens/home_screen.dart';
 import 'screens/log_viewer_screen.dart';
 import 'screens/process_manager_screen.dart';
@@ -12,7 +12,7 @@ import 'screens/settings_screen.dart';
 import 'screens/performance_monitor_screen.dart';
 import 'modules/log_manager.dart';
 import 'modules/system_maintenance_provider.dart';
-import 'modules/network_monitor_provider.dart';
+import 'providers/network_monitor_provider.dart';
 import 'providers/performance_monitor_provider.dart';
 import 'utils/config_manager.dart';
 import 'utils/system_optimizer_util.dart';
@@ -30,46 +30,50 @@ void main() async {
     final config = await ConfigManager.loadConfig();
     LogManager.logInfo('应用配置加载成功', 'main');
 
+    // 创建系统维护提供者
+    final maintenanceProvider = SystemMaintenanceProvider(config);
+
+    // 创建网络监控提供者
+    final networkMonitorProvider = NetworkMonitorProvider();
+
+    // 创建性能监控提供者
+    final performanceMonitorProvider = PerformanceMonitorProvider();
+
     // 初始化系统优化工具（包括清理任务调度器）
     SystemOptimizerUtil.initialize();
 
-    // 创建系统维护提供者
-    final maintenanceProvider = SystemMaintenanceProvider();
-    
-    // 创建网络监控提供者
-    final networkMonitorProvider = NetworkMonitorProvider();
-    await networkMonitorProvider.initialize();
-    
-    // 创建性能监控提供者
-    final performanceMonitorProvider = PerformanceMonitorProvider();
-    
     // 启动应用程序并应用主题配置
     runApp(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => maintenanceProvider),
-          ChangeNotifierProvider(create: (_) => networkMonitorProvider),
-          ChangeNotifierProvider(create: (_) => performanceMonitorProvider),
-        ],
-        child: SysMasterApp(config: config),
+      Provider<SystemMaintenanceProvider>(
+        create: (_) => maintenanceProvider,
+        child: Provider<NetworkMonitorProvider>(
+          create: (_) => networkMonitorProvider,
+          child: Provider<PerformanceMonitorProvider>(
+            create: (_) => performanceMonitorProvider,
+            child: SysMasterApp(config: config),
+          ),
+        ),
       ),
     );
   } catch (e) {
     // 如果加载配置失败，使用默认配置
     LogManager.logError('加载配置失败，使用默认配置: $e', 'main');
     // 创建系统维护提供者
-    final maintenanceProvider = SystemMaintenanceProvider();
+    final maintenanceProvider =
+        SystemMaintenanceProvider(AppConfig.defaultConfig());
     final networkMonitorProvider = NetworkMonitorProvider();
     final performanceMonitorProvider = PerformanceMonitorProvider();
-    
+
     runApp(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => maintenanceProvider),
-          ChangeNotifierProvider(create: (_) => networkMonitorProvider),
-          ChangeNotifierProvider(create: (_) => performanceMonitorProvider),
-        ],
-        child: SysMasterApp(config: AppConfig.defaultConfig()),
+      Provider<SystemMaintenanceProvider>(
+        create: (_) => maintenanceProvider,
+        child: Provider<NetworkMonitorProvider>(
+          create: (_) => networkMonitorProvider,
+          child: Provider<PerformanceMonitorProvider>(
+            create: (_) => performanceMonitorProvider,
+            child: SysMasterApp(config: AppConfig.defaultConfig()),
+          ),
+        ),
       ),
     );
   }
@@ -152,7 +156,7 @@ class _SysMasterAppState extends State<SysMasterApp> {
         ),
       ),
       themeMode: _currentConfig.themeMode,
-      home: const MainNavigator(),
+      home: MainNavigator(),
       debugShowCheckedModeBanner: false,
     );
   }
@@ -185,19 +189,18 @@ class MainNavigator extends StatefulWidget {
 }
 
 class _MainNavigatorState extends State<MainNavigator> {
-  int _selectedIndex = 0;
+  int _selectedIndex = 0; // 底部导航栏对应的页面
   final List<Widget> _pages = [
-    const HomeScreen(),
-    const ProcessManagerScreen(),
-    const MemoryOptimizerScreen(),
-    const DiskManagerScreen(),
-    const SystemOptimizerScreen(),
-    const NetworkMonitorScreen(),
-    const PerformanceMonitorScreen(),
-    const LogViewerScreen(),
-    const SettingsScreen(),
+    HomeScreen(),
+    ProcessManagerScreen(),
+    MemoryOptimizerScreen(),
+    DiskManagerScreen(),
+    SystemOptimizerScreen(),
+    NetworkMonitorScreen(),
+    PerformanceMonitorScreen(),
+    LogViewerScreen(),
+    SettingsScreen(),
   ];
-
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -217,43 +220,43 @@ class _MainNavigatorState extends State<MainNavigator> {
             backgroundColor: Theme.of(context).colorScheme.surface,
             indicatorColor:
                 Theme.of(context).colorScheme.primary.withOpacity(0.1),
-            destinations: const [
-              NavigationRailDestination(
-                icon: Icon(Icons.home),
-                label: Text('首页'),
+            destinations: const <NavigationRailDestination>[
+              const NavigationRailDestination(
+                icon: const Icon(Icons.home),
+                label: const Text('首页'),
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.memory),
-                label: Text('进程管理'),
+              const NavigationRailDestination(
+                icon: const Icon(Icons.memory),
+                label: const Text('进程管理'),
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.sd_storage),
-                label: Text('内存优化'),
+              const NavigationRailDestination(
+                icon: const Icon(Icons.sd_storage),
+                label: const Text('内存优化'),
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.storage),
-                label: Text('磁盘管理'),
+              const NavigationRailDestination(
+                icon: const Icon(Icons.storage),
+                label: const Text('磁盘管理'),
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.auto_awesome),
-                label: Text('系统优化'),
+              const NavigationRailDestination(
+                icon: const Icon(Icons.auto_awesome),
+                label: const Text('系统优化'),
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.network_check),
-                label: Text('网络监控'),
+              const NavigationRailDestination(
+                icon: const Icon(Icons.network_check),
+                label: const Text('网络监控'),
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.show_chart),
-                label: Text('性能监控'),
+              const NavigationRailDestination(
+                icon: const Icon(Icons.show_chart),
+                label: const Text('性能监控'),
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.history),
-                label: Text('日志查看'),
+              const NavigationRailDestination(
+                icon: const Icon(Icons.history),
+                label: const Text('日志查看'),
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.settings),
-                label: Text('设置'),
-              ),
+              const NavigationRailDestination(
+                icon: const Icon(Icons.settings),
+                label: const Text('设置'),
+              )
             ],
           ),
           // 主内容区域

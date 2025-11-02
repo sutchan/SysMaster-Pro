@@ -1,6 +1,6 @@
 ﻿import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import '../utils/custom_provider.dart';
 import '../modules/system_maintenance_provider.dart';
 import '../modules/performance_monitor.dart';
 import '../modules/system_maintenance_scheduler.dart';
@@ -44,7 +44,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
   /// 加载性能数据
   Future<void> _loadPerformanceData() async {
     try {
-      final provider = Provider.of<SystemMaintenanceProvider>(context, listen: false);
+      final provider = context.get<SystemMaintenanceProvider>();
       final data = await provider.getCurrentPerformanceData();
       if (mounted) {
         setState(() {
@@ -127,7 +127,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
   /// 执行维护任务
   void _executeMaintenanceTasks(List<MaintenanceTaskType> tasks) {
     if (!mounted) return;
-    final provider = Provider.of<SystemMaintenanceProvider>(context, listen: false);
+    final provider = context.get<SystemMaintenanceProvider>();
     
     showDialog(
       context: context,
@@ -404,13 +404,13 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
                   ListTile(
                     title: const Text('维护间隔'),
                     trailing: DropdownButton<int>(
-                      value: provider.autoMaintenanceInterval.inHours,
+                      value: provider.autoMaintenanceInterval.inDays, // 将Duration转换为天数
                       items: [
-                        1, 3, 6, 12, 24, 48, 72
-                      ].map((hours) {
+                        1, 3, 7, 14, 30
+                      ].map((days) {
                         return DropdownMenuItem<int>(
-                          value: hours,
-                          child: Text('$hours 小时'),
+                          value: days,
+                          child: Text('$days 天'),
                         );
                       }).toList(),
                       onChanged: (value) {

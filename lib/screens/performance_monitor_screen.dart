@@ -1,5 +1,5 @@
-﻿﻿import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+﻿import 'package:flutter/material.dart';
+import '../utils/custom_provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/performance_monitor_provider.dart';
 import '../modules/performance_monitor.dart';
@@ -30,7 +30,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
   void initState() {
     super.initState();
     // 获取PerformanceMonitorProvider实例
-    _performanceProvider = Provider.of<PerformanceMonitorProvider>(context, listen: false);
+    _performanceProvider = context.get<PerformanceMonitorProvider>();
     _initializeMonitoring();
   }
   
