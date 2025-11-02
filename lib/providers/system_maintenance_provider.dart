@@ -1,5 +1,4 @@
 ﻿import 'dart:async';
-import 'package:flutter/foundation.dart'; // 导入ChangeNotifier
 import '../utils/custom_provider.dart'; // 使用自定义的ChangeNotifier
 import '../modules/maintenance_task.dart' as mt; // 使用前缀避免命名冲突
 import '../modules/maintenance_result.dart' as mr;
@@ -33,7 +32,7 @@ class SystemMaintenanceProvider extends ChangeNotifier {
   bool _isMaintenanceRunning = false;
   bool _isAutoMaintenanceEnabled = false;
   Duration _autoMaintenanceInterval = const Duration(days: 7);
-  List<mt.MaintenanceTaskType> _scheduledTasks = [mt.MaintenanceTaskType.memoryCleanup];
+  final List<mt.MaintenanceTaskType> _scheduledTasks = [mt.MaintenanceTaskType.memoryCleanup];
   
   // 控制器
   final StreamController<mp.MaintenanceProgress> _progressController = 
@@ -60,12 +59,12 @@ class SystemMaintenanceProvider extends ChangeNotifier {
         // 转换为models中的MaintenanceProgress类型
         final modelProgress = mp.MaintenanceProgress(
           taskId: 'current_task', // 提供必要的taskId
-          taskName: progress.currentTask?.name ?? 'Unknown Task', // 使用调度器中的任务信息
+          taskName: 'Unknown Task', // 由于没有currentTask属性，使用默认名称
           taskType: mt.MaintenanceTaskType.memoryCleanup, // 使用默认类型
-          progress: progress.progress ?? 0.0,
+          progress: progress.progress,
           statusMessage: 'Processing...',
-          totalItems: progress.totalTasks ?? 0,
-          processedItems: progress.currentTask?.taskId ?? 0
+          totalItems: 0, // 由于没有totalTasks属性，使用默认值
+          processedItems: 0 // 由于没有currentTask属性，使用默认值
         );
         _progressController.add(modelProgress);
         notifyListeners();
@@ -195,10 +194,12 @@ class SystemMaintenanceProvider extends ChangeNotifier {
       
       if (enabled) {
         _scheduleNextMaintenance();
-        print('Auto maintenance scheduled every $_autoMaintenanceInterval days');
+        // 可以使用日志框架替代print
+        // log('Auto maintenance scheduled every $_autoMaintenanceInterval days');
       } else {
         _cancelMaintenanceTimer();
-        print('Auto maintenance disabled');
+        // 可以使用日志框架替代print
+        // log('Auto maintenance disabled');
       }
     }
     
@@ -269,11 +270,7 @@ class SystemMaintenanceProvider extends ChangeNotifier {
   @override
   void dispose() {
     _cleanup();
-    try {
-      super.dispose();
-    } catch (e) {
-      // 如果父类没有dispose方法，忽略异常
-    }
+    super.dispose();
   }
   
   void _cleanup() {
