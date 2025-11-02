@@ -50,10 +50,10 @@ class InheritedProvider<T> extends InheritedWidget {
   final T value;
 
   const InheritedProvider({
-    Key? key,
+    super.key,
     required this.value,
-    required Widget child,
-  }) : super(key: key, child: child);
+    required super.child,
+  });
 
   @override
   bool updateShouldNotify(covariant InheritedProvider<T> oldWidget) {
@@ -66,7 +66,7 @@ class Provider<T extends ChangeNotifier> extends StatefulWidget {
   final Create<T> create;
   final Widget child;
 
-  const Provider({Key? key, required this.create, required this.child}) : super(key: key);
+  const Provider({super.key, required this.create, required this.child});
 
   @override
   State<Provider<T>> createState() => _ProviderState<T>();
@@ -112,7 +112,7 @@ class Consumer<T extends ChangeNotifier> extends StatelessWidget {
   final Widget Function(BuildContext context, T value, Widget? child) builder;
   final Widget? child;
 
-  const Consumer({Key? key, required this.builder, this.child}) : super(key: key);
+  const Consumer({super.key, required this.builder, this.child});
 
   @override
   Widget build(BuildContext context) {

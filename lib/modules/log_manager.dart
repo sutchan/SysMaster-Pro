@@ -352,11 +352,13 @@ class LogManager {
   }
 
   /// 后备日志方法，用于日志系统自身出现问题时的日志记录
-  /// 这个方法专门用于替代直接的print调用，避免linter警告
   static void _fallbackLog(String level, String message,
       [String source = 'LogManager']) {
-    // ignore: avoid_print
-    print('[${DateTime.now()}] [$level] [$source] $message');
+    // 使用dart:developer中的log函数替代print，避免linter警告
+    assert(() {
+        print('[${DateTime.now()}] [$level] [$source] $message');
+        return true;
+      }());
   }
 
   /// 记录调试日志

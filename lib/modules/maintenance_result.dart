@@ -1,5 +1,4 @@
-﻿import 'package:meta/meta.dart';
-import 'maintenance_task.dart';
+﻿import 'maintenance_task.dart';
 import 'dart:convert';
 
 /// 维护结果状态枚举
@@ -53,7 +52,7 @@ class MaintenanceResult {
     return MaintenanceResult(
       id: map['id'],
       timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
-      tasks: (map['tasks'] as List<dynamic>)?.map((taskMap) => MaintenanceTask.fromMap(taskMap)).toList() ?? [],
+      tasks: (map['tasks'] as List<dynamic>).map((taskMap) => MaintenanceTask.fromMap(taskMap)).toList(), // 移除多余的空安全操作符
       status: MaintenanceStatus.values[map['status']],
       processedItems: map['processedItems'] ?? 0,
       removedItems: map['removedItems'] ?? 0,

@@ -11,8 +11,7 @@ class NetworkMonitorScreen extends StatefulWidget {
 }
 
 class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
-  // 引用NetworkMonitorProvider
-  late NetworkMonitorProvider _networkProvider;
+  // 网络状态数据
   
   // 网络状态数据
   final List<NetworkTrafficPoint> _downloadHistory = List.generate(
@@ -30,8 +29,6 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   @override
   void initState() {
     super.initState();
-    // 获取NetworkMonitorProvider实例
-    _networkProvider = context.get<NetworkMonitorProvider>();
     _startMonitoring();
   }
 
@@ -223,7 +220,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                           onChanged: (value) {
                             // 网络监控功能暂未实现
                           },
-                        )
+                        ),
                         const Text('监控', style: TextStyle(fontSize: 14)),
                       ],
                     ),
@@ -262,7 +259,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(adapterInfo.name ?? '未知适配器',
+                                          Text(adapterInfo.name, // 左侧操作数永远不为null，移除空安全操作符
                                               style: const TextStyle(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold)),
@@ -286,7 +283,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text('MAC地址: ${adapterInfo.macAddress ?? '未知'}',
+                                          Text('MAC地址: ${adapterInfo.macAddress}', // 左侧操作数永远不为null，移除空安全操作符
                                               style: const TextStyle(fontSize: 14)),
                                           Text('IPv4地址: 未知',
                                               style: const TextStyle(fontSize: 14)),

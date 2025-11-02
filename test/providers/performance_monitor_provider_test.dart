@@ -1,6 +1,6 @@
 ﻿import 'package:flutter_test/flutter_test.dart';
-import '../../lib/providers/performance_monitor_provider.dart';
-import '../../lib/modules/performance_monitor.dart';
+import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
+// import 'package:sysmaster_pro/modules/performance_monitor.dart'; // 移除未使用的导入
 
 // 简单的测试，只测试确实存在的功能
 void main() {

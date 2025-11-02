@@ -23,9 +23,6 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
   // 监控状态
   bool _isMonitoring = true;
   
-  // 刷新间隔（秒）
-  int _refreshInterval = 3;
-  
   @override
   void initState() {
     super.initState();
@@ -361,8 +358,6 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
           return Colors.orange;
         case PerformanceAlertLevel.warning:
           return Colors.yellow;
-        default:
-          return Colors.grey;
       }
     }
     
@@ -374,8 +369,6 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
           return '严重';
         case PerformanceAlertLevel.warning:
           return '警告';
-        default:
-          return '未知';
       }
     }
     
