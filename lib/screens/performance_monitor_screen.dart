@@ -3,6 +3,7 @@ import '../utils/custom_provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/performance_monitor_provider.dart';
 import '../modules/performance_monitor.dart';
+import 'dart:math';
 
 /// 性能监控界面
 class PerformanceMonitorScreen extends StatefulWidget {
@@ -19,6 +20,9 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
   final List<_ChartPoint> _memoryHistory = List.generate(60, (index) => _ChartPoint(DateTime.now().subtract(Duration(seconds: 59 - index)), 0.0));
   final List<_ChartPoint> _diskHistory = List.generate(60, (index) => _ChartPoint(DateTime.now().subtract(Duration(seconds: 59 - index)), 0.0));
   final List<_ChartPoint> _networkHistory = List.generate(60, (index) => _ChartPoint(DateTime.now().subtract(Duration(seconds: 59 - index)), 0.0));
+  // 新增磁盘读写速度历史数据
+  final List<_ChartPoint> _diskReadSpeedHistory = List.generate(60, (index) => _ChartPoint(DateTime.now().subtract(Duration(seconds: 59 - index)), 0.0));
+  final List<_ChartPoint> _diskWriteSpeedHistory = List.generate(60, (index) => _ChartPoint(DateTime.now().subtract(Duration(seconds: 59 - index)), 0.0));
   
   // 监控状态
   bool _isMonitoring = true;
@@ -72,6 +76,13 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
     // 更新磁盘历史
     _diskHistory.add(_ChartPoint(now, data.diskUsage));
     if (_diskHistory.length > 60) _diskHistory.removeAt(0);
+    
+    // 更新磁盘读写速度历史
+    _diskReadSpeedHistory.add(_ChartPoint(now, data.diskReadSpeed));
+    if (_diskReadSpeedHistory.length > 60) _diskReadSpeedHistory.removeAt(0);
+    
+    _diskWriteSpeedHistory.add(_ChartPoint(now, data.diskWriteSpeed));
+    if (_diskWriteSpeedHistory.length > 60) _diskWriteSpeedHistory.removeAt(0);
     
     // 更新网络历史（基于总流量）
     final totalNetwork = data.networkSent + data.networkReceived;
@@ -146,14 +157,11 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                 // 内存监控卡片
                 _buildMemoryCard(provider.currentPerformanceData),
                 
-                // 磁盘监控卡片
-                _buildPerformanceCard(
-                  title: '磁盘使用率',
-                  value: '${provider.currentPerformanceData?.diskUsage.toStringAsFixed(1) ?? '0.0'}%',
-                  chartData: _diskHistory,
-                  color: Colors.green,
-                  maxValue: 100,
-                ),
+                // 磁盘使用率监控卡片
+                _buildDiskUsageCard(provider.currentPerformanceData),
+                
+                // 磁盘读写速度监控卡片
+                _buildDiskSpeedCard(provider.currentPerformanceData),
                 
                 // 网络监控卡片
                 _buildNetworkCard(provider.currentPerformanceData),
@@ -243,6 +251,114 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                 data: _memoryHistory,
                 color: Colors.orange,
                 maxValue: 100,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 构建磁盘使用率监控卡片
+  Widget _buildDiskUsageCard(SystemPerformanceData? performanceData) {
+    return _buildPerformanceCard(
+      title: '磁盘使用率',
+      value: '${performanceData?.diskUsage.toStringAsFixed(1) ?? '0.0'}%',
+      chartData: _diskHistory,
+      color: Colors.green,
+      maxValue: 100,
+    );
+  }
+
+  // 构建磁盘读写速度监控卡片
+  Widget _buildDiskSpeedCard(SystemPerformanceData? performanceData) {
+    // 计算最大速度用于自动缩放图表
+    double maxReadSpeed = 10000; // 默认值
+    double maxWriteSpeed = 10000; // 默认值
+    
+    if (_diskReadSpeedHistory.isNotEmpty) {
+      maxReadSpeed = _diskReadSpeedHistory.map((e) => e.value).reduce((a, b) => a > b ? a : b) * 1.2;
+    }
+    if (_diskWriteSpeedHistory.isNotEmpty) {
+      maxWriteSpeed = _diskWriteSpeedHistory.map((e) => e.value).reduce((a, b) => a > b ? a : b) * 1.2;
+    }
+    
+    // 如果有性能数据，更新最大速度
+    if (performanceData != null) {
+      maxReadSpeed = max(maxReadSpeed, performanceData.diskReadSpeed * 1.2);
+      maxWriteSpeed = max(maxWriteSpeed, performanceData.diskWriteSpeed * 1.2);
+    }
+    
+    return Card(
+      elevation: 4,
+      margin: const EdgeInsets.only(bottom: 16.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '磁盘读写速度',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '读取速度',
+                      style: TextStyle(fontSize: 14, color: Colors.blue),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '${(performanceData?.diskReadSpeed ?? 0.0).toStringAsFixed(2)} KB/s',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue),
+                    ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '写入速度',
+                      style: TextStyle(fontSize: 14, color: Colors.red),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '${(performanceData?.diskWriteSpeed ?? 0.0).toStringAsFixed(2)} KB/s',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
+            // 读取速度图表
+            Text('读取速度趋势', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.blue)),
+            SizedBox(height: 8),
+            Container(
+              height: 100,
+              child: _PerformanceChart(
+                data: _diskReadSpeedHistory,
+                color: Colors.blue,
+                maxValue: maxReadSpeed,
+                autoScale: true,
+              ),
+            ),
+            SizedBox(height: 16),
+            // 写入速度图表
+            Text('写入速度趋势', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.red)),
+            SizedBox(height: 8),
+            Container(
+              height: 100,
+              child: _PerformanceChart(
+                data: _diskWriteSpeedHistory,
+                color: Colors.red,
+                maxValue: maxWriteSpeed,
+                autoScale: true,
               ),
             ),
           ],

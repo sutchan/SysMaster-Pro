@@ -1,10 +1,21 @@
 ﻿import 'dart:async';
+import 'dart:core';
 import 'dart:json';
 import 'dart:io';
 import 'dart:isolate';
 import 'package:process_run/process_run.dart';
 import '../modules/log_manager.dart';
 import '../utils/permission_utils.dart';
+
+/// 自定义取消操作异常类
+class OperationCanceledError implements Exception {
+  final String message;
+  
+  OperationCanceledError([this.message = 'Operation canceled']);
+  
+  @override
+  String toString() => 'OperationCanceledError: $message';
+}
 
 /// 清理类型枚举
 enum CleanupType {

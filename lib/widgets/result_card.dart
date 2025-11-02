@@ -138,6 +138,8 @@ class ResultCard extends StatelessWidget {
         return '内存清理';
       case 'systemOptimization':
         return '系统优化';
+      case 'diskCleanup':
+        return '磁盘清理';
       case 'performanceMonitor':
         return '性能监控';
       default:

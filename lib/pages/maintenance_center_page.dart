@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/custom_provider.dart';
 import '../modules/system_maintenance_provider.dart';
 import '../modules/performance_monitor.dart';
-import '../modules/system_maintenance_scheduler.dart';
+import '../modules/system_maintenance_scheduler.dart' show MaintenanceTaskType, MaintenanceProgress, MaintenanceResult;
 import '../widgets/performance_gauge.dart';
 import '../widgets/progress_dialog.dart';
 import '../widgets/result_card.dart';
@@ -82,6 +82,15 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
     );
   }
 
+  /// 执行磁盘清理
+  void _performDiskCleanup() {
+    _showMaintenanceConfirmation(
+      '磁盘清理',
+      '此操作将扫描并清理系统垃圾文件，释放磁盘空间。',
+      [MaintenanceTaskType.diskCleanup],
+    );
+  }
+
   /// 执行系统优化
   void _performSystemOptimization() {
     _showMaintenanceConfirmation(
@@ -95,8 +104,8 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
   void _performFullMaintenance() {
     _showMaintenanceConfirmation(
       '全面维护',
-      '此操作将执行内存清理和系统优化，可能需要一些时间。',
-      [MaintenanceTaskType.memoryCleanup, MaintenanceTaskType.systemOptimization],
+      '此操作将执行内存清理、磁盘清理和系统优化，可能需要一些时间。',
+      [MaintenanceTaskType.memoryCleanup, MaintenanceTaskType.diskCleanup, MaintenanceTaskType.systemOptimization],
     );
   }
   
@@ -265,6 +274,12 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
                   Icons.memory,
                   Colors.blue,
                   _performMemoryCleanup,
+                ),
+                _buildMaintenanceButton(
+                  '磁盘清理',
+                  Icons.storage,
+                  Colors.orange,
+                  _performDiskCleanup,
                 ),
                 _buildMaintenanceButton(
                   '系统优化',

@@ -13,6 +13,7 @@ enum PerformanceAlertType {
   diskHigh,
   networkHigh,
   systemOverload,
+  diskLowSpeed,
 }
 
 /// 性能警报级别枚举
@@ -29,6 +30,7 @@ class PerformanceAlertConfig {
   final double memoryThreshold;
   final double diskThreshold;
   final double networkThreshold;
+  final double diskSpeedLowThreshold; // 磁盘读写速度低阈值 (KB/s)
   final Duration alertCooldown;
   final Map<PerformanceAlertLevel, Duration> levelThresholds;
 
@@ -38,6 +40,7 @@ class PerformanceAlertConfig {
     this.memoryThreshold = 85.0,
     this.diskThreshold = 90.0,
     this.networkThreshold = 1000.0, // MB/s
+    this.diskSpeedLowThreshold = 10240.0, // 10MB/s (10240KB/s) 作为低速阈值
     this.alertCooldown = const Duration(minutes: 5),
     this.levelThresholds = const {
       PerformanceAlertLevel.warning: Duration(seconds: 30),
@@ -1429,6 +1432,38 @@ class PerformanceMonitor {
             'diskFree': currentData.diskFree,
           },
         );
+      }
+
+      // 检查磁盘读写速度低警报
+      if (_enableDiskMonitoring) {
+        // 检查读取速度
+        if (currentData.diskReadSpeed > 0 && currentData.diskReadSpeed < _alertConfig.diskSpeedLowThreshold) {
+          _triggerAlertIfNeeded(
+            PerformanceAlertType.diskLowSpeed,
+            currentData.diskReadSpeed,
+            _alertConfig.diskSpeedLowThreshold,
+            '磁盘读取速度异常低: ${currentData.diskReadSpeed.toStringAsFixed(2)} MB/s',
+            now,
+            {
+              'diskReadSpeed': currentData.diskReadSpeed,
+              'diskWriteSpeed': currentData.diskWriteSpeed,
+            },
+          );
+        }
+        // 检查写入速度
+        else if (currentData.diskWriteSpeed > 0 && currentData.diskWriteSpeed < _alertConfig.diskSpeedLowThreshold) {
+          _triggerAlertIfNeeded(
+            PerformanceAlertType.diskLowSpeed,
+            currentData.diskWriteSpeed,
+            _alertConfig.diskSpeedLowThreshold,
+            '磁盘写入速度异常低: ${currentData.diskWriteSpeed.toStringAsFixed(2)} MB/s',
+            now,
+            {
+              'diskReadSpeed': currentData.diskReadSpeed,
+              'diskWriteSpeed': currentData.diskWriteSpeed,
+            },
+          );
+        }
       }
 
       // 检查网络使用率警报（简化版本，基于总流量）

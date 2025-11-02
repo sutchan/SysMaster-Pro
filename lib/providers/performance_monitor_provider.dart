@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
 import '../utils/custom_provider.dart';
 import '../modules/performance_monitor.dart';
+import 'dart:math'; // 添加Random类的导入
 
 /// 性能监控提供者，连接PerformanceMonitor核心逻辑与UI
 class PerformanceMonitorProvider extends ChangeNotifier {
@@ -93,17 +94,19 @@ class PerformanceMonitorProvider extends ChangeNotifier {
       final diskFree = diskTotal - diskUsed;
       
       final data = SystemPerformanceData(
-          cpuUsage: 50.0,
-          totalMemory: totalMemory,
-          usedMemory: usedMemory,
-          freeMemory: freeMemory,
-          diskUsage: 50.0,
-          diskTotal: diskTotal,
-          diskUsed: diskUsed,
-          diskFree: diskFree,
-          networkSent: 500 * 1024, // 500KB
-          networkReceived: 1024 * 1024, // 1MB
-          timestamp: DateTime.now());
+        cpuUsage: 50.0,
+        totalMemory: totalMemory,
+        usedMemory: usedMemory,
+        freeMemory: freeMemory,
+        diskUsage: 50.0,
+        diskTotal: diskTotal,
+        diskUsed: diskUsed,
+        diskFree: diskFree,
+        networkSent: 500 * 1024, // 500KB
+        networkReceived: 1024 * 1024, // 1MB
+        diskReadSpeed: 5000.0 + (Random().nextDouble() * 2000.0), // 随机5000-7000 KB/s
+        diskWriteSpeed: 3000.0 + (Random().nextDouble() * 1500.0), // 随机3000-4500 KB/s
+        timestamp: DateTime.now());
       
       _currentPerformanceData = data;
       _performanceHistory.add(data);
@@ -146,6 +149,23 @@ class PerformanceMonitorProvider extends ChangeNotifier {
         '内存使用率过高: ${memoryUsagePercent.toStringAsFixed(1)}%',
         memoryUsagePercent,
         _alertConfig.memoryThreshold,
+      );
+    }
+
+    // 检查磁盘读写速度低警报
+    if (data.diskReadSpeed > 0 && data.diskReadSpeed < _alertConfig.diskSpeedLowThreshold) {
+      _addAlert(
+        PerformanceAlertType.diskLowSpeed,
+        '磁盘读取速度异常低: ${data.diskReadSpeed.toStringAsFixed(2)} KB/s',
+        data.diskReadSpeed,
+        _alertConfig.diskSpeedLowThreshold,
+      );
+    } else if (data.diskWriteSpeed > 0 && data.diskWriteSpeed < _alertConfig.diskSpeedLowThreshold) {
+      _addAlert(
+        PerformanceAlertType.diskLowSpeed,
+        '磁盘写入速度异常低: ${data.diskWriteSpeed.toStringAsFixed(2)} KB/s',
+        data.diskWriteSpeed,
+        _alertConfig.diskSpeedLowThreshold,
       );
     }
 

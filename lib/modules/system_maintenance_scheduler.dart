@@ -1,9 +1,10 @@
 ﻿import 'dart:async';
 import '../models/app_config.dart' hide CleanupType, MemoryCleanLevel; // 隐藏 models 中的冲突类型
 import 'log_manager.dart';
-import 'memory_cleaner.dart';
+import 'memory_cleaner.dart' show MemoryCleaner, MemoryCleanLevel, CleanupType;
 import 'performance_monitor.dart';
 import 'system_optimizer.dart';
+import 'system_cleanup.dart';
 
 /// 系统维护调度器状态枚举
 enum MaintenanceSchedulerState {
@@ -18,6 +19,7 @@ enum MaintenanceSchedulerState {
 enum MaintenanceTaskType {
   memoryCleanup,    // 内存清理
   systemOptimization, // 系统优化
+  diskCleanup,      // 磁盘清理
   performanceMonitor, // 性能监控
   allTasks,         // 所有任务
 }
@@ -73,6 +75,7 @@ class SystemMaintenanceScheduler {
   late final MemoryCleaner _memoryCleaner;
   late final PerformanceMonitor _performanceMonitor;
   late final SystemOptimizer _systemOptimizer;
+  late final SystemCleanup _systemCleanup;
 
   // 状态控制
   MaintenanceSchedulerState _state = MaintenanceSchedulerState.idle;
@@ -91,6 +94,7 @@ class SystemMaintenanceScheduler {
     _memoryCleaner = MemoryCleaner();
     _performanceMonitor = PerformanceMonitor();
     _systemOptimizer = SystemOptimizer();
+    _systemCleanup = SystemCleanup();
     LogManager.logInfo('系统维护调度器初始化完成', 'SystemMaintenanceScheduler');
   }
 
@@ -192,6 +196,9 @@ class SystemMaintenanceScheduler {
             break;
           case MaintenanceTaskType.systemOptimization:
             await _executeSystemOptimization(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress);
+            break;
+          case MaintenanceTaskType.diskCleanup:
+            await _executeDiskCleanup(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress);
             break;
           case MaintenanceTaskType.performanceMonitor:
             await _executePerformanceMonitor(results, taskProgress);
@@ -425,8 +432,75 @@ class SystemMaintenanceScheduler {
     // 依次执行所有任务
     await _executePerformanceMonitor(results, taskProgress); // 先获取基准性能数据
     await _executeMemoryCleanup(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress + 0.1);
-    await _executeSystemOptimization(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress + 0.3);
-    await _executePerformanceMonitor(results, taskProgress + 0.7); // 再次获取性能数据进行对比
+    await _executeDiskCleanup(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress + 0.3);
+    await _executeSystemOptimization(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress + 0.6);
+    await _executePerformanceMonitor(results, taskProgress + 0.9); // 再次获取性能数据进行对比
+  }
+  
+  /// 执行磁盘清理任务
+  Future<void> _executeDiskCleanup(
+      Map<String, dynamic> results,
+      int totalFreedSpaceMB,
+      int totalCleanedFiles,
+      double taskProgress) async {
+    LogManager.logInfo('开始执行磁盘清理任务', 'SystemMaintenanceScheduler');
+    _progressController.add(
+      MaintenanceProgress(
+        taskName: '磁盘清理',
+        progress: taskProgress,
+        statusMessage: '准备清理系统垃圾文件',
+      ),
+    );
+
+    try {
+      // 首先扫描系统垃圾文件
+      _progressController.add(
+        MaintenanceProgress(
+          taskName: '磁盘清理',
+          progress: taskProgress + 0.1,
+          statusMessage: '正在扫描系统垃圾文件...',
+        ),
+      );
+      
+      await _systemCleanup.scanSystemTrash();
+      
+      // 然后执行清理
+      _progressController.add(
+        MaintenanceProgress(
+          taskName: '磁盘清理',
+          progress: taskProgress + 0.3,
+          statusMessage: '正在清理发现的垃圾文件...',
+        ),
+      );
+      
+      // 使用默认的清理选项
+      final cleanupResult = await _systemCleanup.cleanupSystemTrash(CleanupOptions());
+      
+      // 构建结果
+      results['diskCleanup'] = {
+        'success': cleanupResult.success,
+        'cleanedFiles': cleanupResult.cleanedFiles,
+        'freedSpaceBytes': cleanupResult.freedSpaceBytes,
+        'cleanedPaths': cleanupResult.cleanedPaths,
+      };
+      
+      // 更新总统计数据
+      totalFreedSpaceMB = (totalFreedSpaceMB + cleanupResult.freedSpaceBytes / (1024 * 1024)).toInt(); // 转换为MB
+      totalCleanedFiles += cleanupResult.cleanedFiles;
+      
+      LogManager.logInfo('磁盘清理完成，清理文件: ${cleanupResult.cleanedFiles} 个，释放空间: ${(cleanupResult.freedSpaceBytes / (1024 * 1024)).toStringAsFixed(2)} MB', 'SystemMaintenanceScheduler');
+      _progressController.add(
+        MaintenanceProgress(
+          taskName: '磁盘清理',
+          progress: taskProgress + 0.4, // 磁盘清理占40%权重
+          statusMessage: '磁盘清理完成',
+        ),
+      );
+    } catch (e) {
+      LogManager.logError('磁盘清理任务失败: $e', 'SystemMaintenanceScheduler');
+      results['diskCleanup'] = {'error': e.toString(), 'success': false};
+      rethrow;
+    }
   }
 
   /// 暂停维护任务
