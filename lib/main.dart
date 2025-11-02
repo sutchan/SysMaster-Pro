@@ -39,6 +39,9 @@ void main() async {
     // 创建性能监控提供者
     final performanceMonitorProvider = PerformanceMonitorProvider();
 
+    // 从应用配置加载性能监控告警阈值
+    performanceMonitorProvider.loadAlertThresholdsFromAppConfig(config);
+
     // 初始化系统优化工具（包括清理任务调度器）
     SystemOptimizerUtil.initialize();
 

@@ -103,6 +103,9 @@ class AppConfig {
   List<String> browserCleanupTargets;
   bool secureDeletionEnabled;
   int secureDeletionPasses;
+  
+  /// 性能监控配置
+  PerformanceConfig performanceConfig;
 
   /// 静态方法，返回默认配置
   static AppConfig defaultConfig() {
@@ -147,6 +150,7 @@ class AppConfig {
       browserCleanupTargets: ['chrome', 'edge'],
       secureDeletionEnabled: false,
       secureDeletionPasses: 3,
+      performanceConfig: PerformanceConfig(),
     );
   }
 
@@ -184,6 +188,7 @@ class AppConfig {
     List<String>? browserCleanupTargets,
     this.secureDeletionEnabled = false,
     this.secureDeletionPasses = 3,
+    PerformanceConfig? performanceConfig,
   })  : memoryCleanLevel = memoryCleanLevel ?? MemoryCleanLevel.normal,
         memoryCleanupTypes = memoryCleanupTypes ??
             [
@@ -197,7 +202,8 @@ class AppConfig {
         startupExceptions = startupExceptions ?? [],
         serviceExceptions = serviceExceptions ?? [],
         cleanupFrequency = cleanupFrequency ?? CleanupTaskFrequency.weekly,
-        browserCleanupTargets = browserCleanupTargets ?? ['chrome', 'edge'];
+        browserCleanupTargets = browserCleanupTargets ?? ['chrome', 'edge'],
+        performanceConfig = performanceConfig ?? PerformanceConfig();
 
   /// 从JSON创建配置
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -288,6 +294,9 @@ class AppConfig {
       secureDeletionPasses: json.containsKey('secureDeletionPasses')
           ? json['secureDeletionPasses']
           : 3,
+      performanceConfig: json.containsKey('performanceConfig')
+          ? PerformanceConfig.fromJson(json['performanceConfig'])
+          : PerformanceConfig(),
     );
   }
 
@@ -344,6 +353,7 @@ class AppConfig {
       'browserCleanupTargets': browserCleanupTargets,
       'secureDeletionEnabled': secureDeletionEnabled,
       'secureDeletionPasses': secureDeletionPasses,
+      'performanceConfig': performanceConfig.toJson(),
     };
   }
 
@@ -635,6 +645,12 @@ class PerformanceConfig {
 
   /// 磁盘使用率警告阈值（%）
   final int diskWarningThreshold;
+  
+  /// 磁盘读速度低警告阈值（KB/s）
+  final int diskReadSpeedLowThreshold;
+  
+  /// 磁盘写速度低警告阈值（KB/s）
+  final int diskWriteSpeedLowThreshold;
 
   /// 构造函数
   const PerformanceConfig({
@@ -647,6 +663,8 @@ class PerformanceConfig {
     this.cpuWarningThreshold = 80,
     this.memoryWarningThreshold = 75,
     this.diskWarningThreshold = 85,
+    this.diskReadSpeedLowThreshold = 1000,
+    this.diskWriteSpeedLowThreshold = 500,
   });
 
   /// 从JSON创建配置
@@ -670,6 +688,12 @@ class PerformanceConfig {
       diskWarningThreshold: json.containsKey('diskWarningThreshold')
           ? json['diskWarningThreshold']
           : 85,
+      diskReadSpeedLowThreshold: json.containsKey('diskReadSpeedLowThreshold')
+          ? json['diskReadSpeedLowThreshold']
+          : 1000,
+      diskWriteSpeedLowThreshold: json.containsKey('diskWriteSpeedLowThreshold')
+          ? json['diskWriteSpeedLowThreshold']
+          : 500,
     );
   }
 
@@ -685,6 +709,8 @@ class PerformanceConfig {
       'cpuWarningThreshold': cpuWarningThreshold,
       'memoryWarningThreshold': memoryWarningThreshold,
       'diskWarningThreshold': diskWarningThreshold,
+      'diskReadSpeedLowThreshold': diskReadSpeedLowThreshold,
+      'diskWriteSpeedLowThreshold': diskWriteSpeedLowThreshold,
     };
   }
 
@@ -699,6 +725,8 @@ class PerformanceConfig {
     int? cpuWarningThreshold,
     int? memoryWarningThreshold,
     int? diskWarningThreshold,
+    int? diskReadSpeedLowThreshold,
+    int? diskWriteSpeedLowThreshold,
   }) {
     return PerformanceConfig(
       enabled: enabled ?? this.enabled,
@@ -711,6 +739,8 @@ class PerformanceConfig {
       memoryWarningThreshold:
           memoryWarningThreshold ?? this.memoryWarningThreshold,
       diskWarningThreshold: diskWarningThreshold ?? this.diskWarningThreshold,
+      diskReadSpeedLowThreshold: diskReadSpeedLowThreshold ?? this.diskReadSpeedLowThreshold,
+      diskWriteSpeedLowThreshold: diskWriteSpeedLowThreshold ?? this.diskWriteSpeedLowThreshold,
     );
   }
 }

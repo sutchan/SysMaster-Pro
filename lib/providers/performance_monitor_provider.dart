@@ -152,20 +152,23 @@ class PerformanceMonitorProvider extends ChangeNotifier {
       );
     }
 
-    // 检查磁盘读写速度低警报
-    if (data.diskReadSpeed > 0 && data.diskReadSpeed < _alertConfig.diskSpeedLowThreshold) {
+    // 检查磁盘读取速度低警报
+    if (data.diskReadSpeed > 0 && data.diskReadSpeed < _alertConfig.diskReadSpeedLowThreshold) {
       _addAlert(
         PerformanceAlertType.diskLowSpeed,
         '磁盘读取速度异常低: ${data.diskReadSpeed.toStringAsFixed(2)} KB/s',
         data.diskReadSpeed,
-        _alertConfig.diskSpeedLowThreshold,
+        _alertConfig.diskReadSpeedLowThreshold,
       );
-    } else if (data.diskWriteSpeed > 0 && data.diskWriteSpeed < _alertConfig.diskSpeedLowThreshold) {
+    }
+    
+    // 检查磁盘写入速度低警报
+    if (data.diskWriteSpeed > 0 && data.diskWriteSpeed < _alertConfig.diskWriteSpeedLowThreshold) {
       _addAlert(
         PerformanceAlertType.diskLowSpeed,
         '磁盘写入速度异常低: ${data.diskWriteSpeed.toStringAsFixed(2)} KB/s',
         data.diskWriteSpeed,
-        _alertConfig.diskSpeedLowThreshold,
+        _alertConfig.diskWriteSpeedLowThreshold,
       );
     }
 
@@ -235,6 +238,17 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   void updateAlertConfig(PerformanceAlertConfig config) {
     _alertConfig = config;
     notifyListeners();
+  }
+  
+  /// 从应用配置加载告警阈值
+  void loadAlertThresholdsFromAppConfig(AppConfig appConfig) {
+    if (appConfig.performanceConfig != null) {
+      _alertConfig = _alertConfig.copyWith(
+        diskReadSpeedLowThreshold: appConfig.performanceConfig.diskReadSpeedLowThreshold,
+        diskWriteSpeedLowThreshold: appConfig.performanceConfig.diskWriteSpeedLowThreshold,
+      );
+      notifyListeners();
+    }
   }
 
   /// 清除指定类型的警报

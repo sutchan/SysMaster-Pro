@@ -207,6 +207,9 @@ class SettingsScreenState extends State<SettingsScreen> {
         case 'secureDeletionPasses':
           _config.secureDeletionPasses = value as int;
           break;
+        case 'performanceConfig':
+          _config.performanceConfig = value;
+          break;
       }
       _hasChanges = true;
     });
@@ -491,6 +494,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               _buildCleanupFrequencySelector(),
               _buildCleanupTimeSelector(),
               _buildBrowserCleanupTargets(),
+              _buildPerformanceMonitorOptions(),
               _buildSecureDeletionOptions(),
             ],
           ],
@@ -625,6 +629,72 @@ class SettingsScreenState extends State<SettingsScreen> {
           _handleSettingChange('browserCleanupTargets', newTargets);
         }
       },
+    );
+  }
+
+  /// 滑块列表项组件
+  Widget sliderListTile({
+    required String title,
+    String? subtitle,
+    required double value,
+    required double min,
+    required double max,
+    int? divisions,
+    required void Function(double) onChanged,
+  }) {
+    return ListTile(
+      title: Text(title),
+      subtitle: subtitle != null ? Text(subtitle) : null,
+      trailing: SizedBox(
+        width: 150,
+        child: Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: divisions,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+
+  /// 构建性能监控选项
+  Widget _buildPerformanceMonitorOptions() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('磁盘速度告警阈值:'),
+        const SizedBox(height: 8),
+        sliderListTile(
+            title: '磁盘读取速度低阈值',
+            subtitle: '${_config.performanceConfig.diskReadSpeedLowThreshold} KB/s',
+           value: _config.performanceConfig.diskReadSpeedLowThreshold.toDouble(),
+           min: 100,
+           max: 5000,
+           divisions: 49,
+           onChanged: (value) {
+             final newPerformanceConfig = _config.performanceConfig.copyWith(
+               diskReadSpeedLowThreshold: value.toInt(),
+             );
+            _handleSettingChange('performanceConfig', newPerformanceConfig);
+          },
+        ),
+        sliderListTile(
+            title: '磁盘写入速度低阈值',
+            subtitle: '${_config.performanceConfig.diskWriteSpeedLowThreshold} KB/s',
+           value: _config.performanceConfig.diskWriteSpeedLowThreshold.toDouble(),
+           min: 100,
+           max: 5000,
+           divisions: 49,
+           onChanged: (value) {
+             final newPerformanceConfig = _config.performanceConfig.copyWith(
+               diskWriteSpeedLowThreshold: value.toInt(),
+             );
+            _handleSettingChange('performanceConfig', newPerformanceConfig);
+          },
+        ),
+        const SizedBox(height: 16),
+      ],
     );
   }
 
