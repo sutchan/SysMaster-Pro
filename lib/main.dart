@@ -11,7 +11,7 @@ import 'screens/network_monitor_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/performance_monitor_screen.dart';
 import 'modules/log_manager.dart';
-import 'providers/performance_monitor_provider.dart';
+
 import 'utils/config_manager.dart';
 import 'utils/system_optimizer_util.dart';
 import 'models/app_config.dart';

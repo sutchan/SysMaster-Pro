@@ -28,6 +28,8 @@ class NetworkMonitorProvider extends ChangeNotifier {
     }
   }
   
+
+  
   /// 网络接口列表
   List<NetworkInterfaceInfo> _networkInterfaces = [];
   
@@ -73,11 +75,24 @@ class NetworkMonitorProvider extends ChangeNotifier {
   /// 获取加载状态
   bool get isLoading => _isLoading;
   
-  /// 获取流量监控状态
+  /// 获取监控状态
   bool get isMonitoringTraffic => _isMonitoringTraffic;
   
   /// 获取错误信息
   String? get errorMessage => _errorMessage;
+  
+  /// 累计流量统计
+  int _totalDownloadBytes = 0;
+  int _totalUploadBytes = 0;
+  
+  /// 上次流量统计时间戳
+  DateTime? _lastTrafficUpdateTime;
+  
+  /// 获取累计下载字节数
+  int get totalDownloadBytes => _totalDownloadBytes;
+  
+  /// 获取累计上传字节数
+  int get totalUploadBytes => _totalUploadBytes;
 
   /// 重新初始化网络监控Provider（供外部调用）
   Future<void> reinitialize() async {
@@ -189,11 +204,28 @@ class NetworkMonitorProvider extends ChangeNotifier {
       interval: _monitoringInterval,
       onUpdate: (rates) {
         _networkRates = rates;
+        // 更新累计流量统计
+        final now = DateTime.now();
+        if (_lastTrafficUpdateTime != null) {
+          final deltaTime = now.difference(_lastTrafficUpdateTime!).inSeconds;
+          if (deltaTime > 0) {
+            _networkRates.forEach((interface, rates) {
+              if (rates.containsKey('downloadRate')) {
+                _totalDownloadBytes += (rates['downloadRate']! * deltaTime).toInt();
+              }
+              if (rates.containsKey('uploadRate')) {
+                _totalUploadBytes += (rates['uploadRate']! * deltaTime).toInt();
+              }
+            });
+          }
+        }
+        _lastTrafficUpdateTime = now;
         notifyListeners();
       },
     );
     
     _isMonitoringTraffic = true;
+    _lastTrafficUpdateTime = DateTime.now();
     notifyListeners();
   }
 

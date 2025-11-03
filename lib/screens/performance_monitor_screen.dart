@@ -69,7 +69,7 @@ class _PerformanceMonitorScreenState
     // 延迟初始化，确保可以访问context
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // 使用Riverpod获取PerformanceMonitorProvider实例
-      _performanceProvider = ref.read(performanceMonitorProvider);
+      _performanceProvider = ref.read(performanceMonitorProvider.notifier);
 
       // 设置配置
       if (widget.config != null) {
@@ -247,40 +247,46 @@ class _PerformanceMonitorScreenState
   /// 导出性能报告
   Future<void> _exportReport(String format) async {
     try {
-      final provider = ref.read(performanceMonitorProvider);
+      final provider = ref.read(performanceMonitorProvider.notifier);
       final reportPath = await provider.exportPerformanceReport(format);
 
-      // 显示成功消息
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('报告导出成功：$reportPath'),
-          action: SnackBarAction(
-            label: '查看',
-            onPressed: () {
-              // 可以添加打开文件的功能
-            },
+      // 显示成功消息，确保widget仍然挂载
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('报告导出成功：$reportPath'),
+            action: SnackBarAction(
+              label: '查看',
+              onPressed: () {
+                // 可以添加打开文件的功能
+              },
+            ),
           ),
-        ),
-      );
+        );
+      }
     } catch (e) {
-      // 显示错误消息
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('导出报告失败：$e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      // 显示错误消息，确保widget仍然挂载
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('导出报告失败：$e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // 使用正确的Provider语法获取provider实例
-    final provider = ref.watch(performanceMonitorProvider);
+    // 获取状态数据
+    final state = ref.watch(performanceMonitorProvider);
+    // 获取provider实例用于调用方法
+    final provider = ref.read(performanceMonitorProvider.notifier);
 
     // 如果有新的性能数据，更新历史
-    if (provider.currentPerformanceData != null) {
-      _updateHistoryData(provider.currentPerformanceData!);
+    if (state.currentPerformanceData != null) {
+      _updateHistoryData(state.currentPerformanceData!);
     }
 
     return Scaffold(
@@ -305,47 +311,49 @@ class _PerformanceMonitorScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 状态信息
-            if (provider.isLoading) const LinearProgressIndicator(),
-            if (provider.errorMessage != null)
-              Container(
-                padding: const EdgeInsets.all(8.0),
-                color: Colors.red.withOpacity(0.1),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('错误信息:',
-                        style: TextStyle(
-                            color: Colors.red, fontWeight: FontWeight.bold)),
-                    Text(provider.errorMessage!,
-                        style: TextStyle(color: Colors.red)),
-                    SizedBox(height: 8),
-                    ElevatedButton(
-                      onPressed: () {
-                        // 重启监控以触发数据更新
-                        provider.stopMonitoring();
-                        provider.startMonitoring();
-                      },
-                      child: Text('重试'),
-                    ),
-                  ],
-                ),
-              ),
+            // 注意：PerformanceMonitorState目前没有isLoading和errorMessage字段
+            // 这里暂时注释掉，等待状态类更新
+            // if (state.isLoading) const LinearProgressIndicator(),
+            // if (state.errorMessage != null)
+            //   Container(
+            //     padding: const EdgeInsets.all(8.0),
+            //     color: Colors.red.withOpacity(0.1),
+            //     child: Column(
+            //       crossAxisAlignment: CrossAxisAlignment.start,
+            //       children: [
+            //         Text('错误信息:',
+            //             style: TextStyle(
+            //                 color: Colors.red, fontWeight: FontWeight.bold)),
+            //         Text(state.errorMessage!,
+            //             style: TextStyle(color: Colors.red)),
+            //         SizedBox(height: 8),
+            //         ElevatedButton(
+            //           onPressed: () {
+            //             // 重启监控以触发数据更新
+            //             provider.stopMonitoring();
+            //             provider.startMonitoring();
+            //           },
+            //           child: Text('重试'),
+            //         ),
+            //       ],
+            //     ),
+            //   ),
 
             // CPU监控卡片
             _buildPerformanceCard(
               title: 'CPU使用率',
               value:
-                  '${provider.currentPerformanceData?.cpuUsage.toStringAsFixed(1) ?? '0.0'}%',
+                  '${state.currentPerformanceData?.cpuUsage.toStringAsFixed(1) ?? '0.0'}%',
               chartData: _cpuHistory,
               color: Colors.blue,
               maxValue: 100,
             ),
 
             // 内存监控卡片
-            _buildMemoryCard(provider.currentPerformanceData),
+            _buildMemoryCard(state.currentPerformanceData),
 
             // 磁盘使用率监控卡片
-            _buildDiskUsageCard(provider.currentPerformanceData),
+            _buildDiskUsageCard(state.currentPerformanceData),
 
             // 磁盘读写速度监控卡片
             _buildDiskSpeedCard(provider.currentPerformanceData),
