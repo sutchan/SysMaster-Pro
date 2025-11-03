@@ -1,14 +1,32 @@
 ﻿import 'dart:async';
 import '../utils/custom_provider.dart';
 import '../modules/network_monitor.dart';
-import '../utils/log_manager.dart';
+import '../modules/log_manager.dart';
 
 /// 网络监控Provider类，连接UI和网络监控模块
 class NetworkMonitorProvider extends ChangeNotifier {
   final NetworkMonitor _networkMonitor;
   
   /// 构造函数
-  NetworkMonitorProvider() : _networkMonitor = NetworkMonitor();
+  NetworkMonitorProvider() : _networkMonitor = NetworkMonitor() {
+    // 自动初始化网络监控器
+    _initialize();
+  }
+
+  /// 内部初始化方法
+  void _initialize() {
+    LogManager.logInfo('初始化网络监控Provider', 'NetworkMonitorProvider');
+    try {
+      _networkMonitor.initialize();
+      // 异步加载网络信息
+      loadAllNetworkInfo().catchError((e) {
+        LogManager.logError('初始化时加载网络信息失败: $e', 'NetworkMonitorProvider');
+      });
+    } catch (e) {
+      _errorMessage = '初始化网络监控器失败: $e';
+      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+    }
+  }
   
   /// 网络接口列表
   List<NetworkInterfaceInfo> _networkInterfaces = [];
@@ -61,11 +79,22 @@ class NetworkMonitorProvider extends ChangeNotifier {
   /// 获取错误信息
   String? get errorMessage => _errorMessage;
 
-  /// 初始化网络监控Provider
-  Future<void> initialize() async {
-    LogManager.logInfo('初始化网络监控Provider', 'NetworkMonitorProvider');
-    _networkMonitor.initialize();
-    await loadAllNetworkInfo();
+  /// 重新初始化网络监控Provider（供外部调用）
+  Future<void> reinitialize() async {
+    LogManager.logInfo('重新初始化网络监控Provider', 'NetworkMonitorProvider');
+    try {
+      // 停止现有监控
+      if (_isMonitoringTraffic) {
+        stopTrafficMonitoring();
+      }
+      
+      // 重新初始化
+      _networkMonitor.initialize();
+      await loadAllNetworkInfo();
+    } catch (e) {
+      _errorMessage = '重新初始化失败: $e';
+      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+    }
   }
 
   /// 加载所有网络信息

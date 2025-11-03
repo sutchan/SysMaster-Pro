@@ -12,18 +12,18 @@ class MemoryOptimizerScreen extends StatefulWidget {
 
 class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   // 内存使用数据 - 按照UI设计图设置
-  int _totalMemory = 64 * 1024; // 64GB
-  int _usedMemory = 42500; // 42.5GB
-  int _availableMemory = 20500; // 20.5GB
-  int _compressedMemory = 1800; // 1.8GB 压缩内存
-  int _committedMemory = 58700; // 58.7GB 已提交内存
-  int _peakCommittedMemory = 73200; // 73.2GB 峰值提交内存
-  int _cachedMemory = 19200; // 19.2GB 已缓存内存
-  int _pagedPool = 1000; // 1.0GB 分页缓冲池
-  int _nonPagedPool = 1600; // 1.6GB 非分页缓冲池
-  double _speed = 2.0; // 速度
-  double _usedCompression = 2.0; // 已使用的压缩
-  double _hardFaultsPerSec = 3.0; // 为硬件保留的内存
+  late int _totalMemory; // 64GB
+  late int _usedMemory; // 42.5GB
+  late int _availableMemory; // 20.5GB
+  late int _compressedMemory; // 1.8GB 压缩内存
+  late int _committedMemory; // 58.7GB 已提交内存
+  late int _peakCommittedMemory; // 73.2GB 峰值提交内存
+  late int _cachedMemory; // 19.2GB 已缓存内存
+  late int _pagedPool; // 1.0GB 分页缓冲池
+  late int _nonPagedPool; // 1.6GB 非分页缓冲池
+  late double _speed; // 速度
+  late double _usedCompression; // 已使用的压缩
+  late double _hardFaultsPerSec; // 为硬件保留的内存
 
   // 内存趋势数据 - 生成60个点的数据
   List<double> _memoryTrendData = [];
@@ -45,6 +45,20 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
 
   /// 初始化内存数据
   void _initializeData() {
+    // 初始化内存数据
+    _totalMemory = 64 * 1024; // 64GB
+    _usedMemory = 42500; // 42.5GB
+    _availableMemory = 20500; // 20.5GB
+    _compressedMemory = 1800; // 1.8GB 压缩内存
+    _committedMemory = 58700; // 58.7GB 已提交内存
+    _peakCommittedMemory = 73200; // 73.2GB 峰值提交内存
+    _cachedMemory = 19200; // 19.2GB 已缓存内存
+    _pagedPool = 1000; // 1.0GB 分页缓冲池
+    _nonPagedPool = 1600; // 1.6GB 非分页缓冲池
+    _speed = 2.0; // 速度
+    _usedCompression = 2.0; // 已使用的压缩
+    _hardFaultsPerSec = 3.0; // 为硬件保留的内存
+    
     // 初始化内存趋势数据，生成60个点，保持在42GB左右小幅波动
     _memoryTrendData = List.generate(60, (_) => 
       42500 + (_random.nextDouble() * 1000 - 500)
@@ -101,7 +115,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('内存使用量', style: TextStyle(color: Colors.white, fontSize: 16)),
-                  Text('${_formatMemory(_totalMemory)}', style: TextStyle(color: Colors.white, fontSize: 16)),
+                  Text(_formatMemory(_totalMemory), style: TextStyle(color: Colors.white, fontSize: 16)),
                 ],
               ),
               
@@ -196,7 +210,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         ]),
         _buildTableRow([
           '可用',
-          '${_formatMemory(_availableMemory)}',
+          _formatMemory(_availableMemory),
           '速度:'
         ]),
         _buildTableRow([
@@ -206,23 +220,23 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         ]),
         _buildTableRow([
           '已缓存',
-          '${_formatMemory(_cachedMemory)}',
+          _formatMemory(_cachedMemory),
           '已使用的压缩:'
         ]),
         _buildTableRow([
-          '分页缓冲池',
-          '${_formatMemory(_pagedPool)}',
-          _usedCompression.toString()
-        ]),
-        _buildTableRow([
-          '非分页缓冲池',
-          '${_formatMemory(_nonPagedPool)}',
-          '为硬件保留的内存:'
-        ]),
-        _buildTableRow([
-          '',
-          '',
-          _hardFaultsPerSec.toString()
+            '分页缓冲池',
+            _formatMemory(_pagedPool),
+            _usedCompression.toString()
+          ]),
+          _buildTableRow([
+            '非分页缓冲池',
+            _formatMemory(_nonPagedPool),
+            '为硬件保留的内存:'
+          ]),
+          _buildTableRow([
+            '',
+            '',
+            _hardFaultsPerSec.toString()
         ]),
       ],
     );

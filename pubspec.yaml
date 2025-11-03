@@ -1,6 +1,6 @@
 ﻿name: sysmaster_pro
 description: A system optimization and monitoring tool built with Dart.
-version: 1.0.1
+version: 1.0.2
 environment:
   sdk: '>=3.0.0 <4.0.0'
 dependencies:

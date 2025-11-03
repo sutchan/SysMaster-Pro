@@ -1,11 +1,44 @@
 ﻿import 'dart:async';
+import 'dart:convert';
 import 'dart:core';
-import 'dart:json';
 import 'dart:io';
-import 'dart:isolate';
 import 'package:process_run/process_run.dart';
 import '../modules/log_manager.dart';
 import '../utils/permission_utils.dart';
+
+/// 自定义CancelableOperation类，用于支持可取消的异步操作
+class CancelableOperation<T> {
+  final Future<T> _future;
+  final void Function()? _onCancel;
+  bool _isCanceled = false;
+  
+  CancelableOperation._(
+    this._future,
+    this._onCancel,
+  );
+  
+  /// 创建一个新的CancelableOperation
+  factory CancelableOperation.fromFuture(
+    Future<T> future,
+    {void Function()? onCancel}
+  ) {
+    return CancelableOperation._(future, onCancel);
+  }
+  
+  /// 取消操作
+  Future<void> cancel() async {
+    _isCanceled = true;
+    if (_onCancel != null) {
+      _onCancel!();
+    }
+  }
+  
+  /// 获取操作结果
+  Future<T> get value => _future;
+  
+  /// 检查操作是否已取消
+  bool get isCanceled => _isCanceled;
+}
 
 /// 自定义取消操作异常类
 class OperationCanceledError implements Exception {
@@ -1257,15 +1290,6 @@ class MemoryCleaner {
         await Future.delayed(const Duration(milliseconds: 500));
       }
     }
-  }
-
-  /// 执行清理操作（兼容旧版本）
-  Future<void> _executeCleanupOperations(
-    List<CleanupType> cleanupTypes,
-    List<String> results,
-  ) async {
-    // 直接调用带进度报告的版本，保持向后兼容
-    await _executeCleanupOperationsWithProgress(cleanupTypes, results);
   }
 
   // 清理文件系统缓存

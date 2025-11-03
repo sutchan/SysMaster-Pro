@@ -1,5 +1,6 @@
 ﻿import 'dart:async';
 import 'dart:io';
+import 'dart:developer' as developer;
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
 
@@ -354,11 +355,8 @@ class LogManager {
   /// 后备日志方法，用于日志系统自身出现问题时的日志记录
   static void _fallbackLog(String level, String message,
       [String source = 'LogManager']) {
-    // 使用dart:developer中的log函数替代print，避免linter警告
-    assert(() {
-        print('[${DateTime.now()}] [$level] [$source] $message');
-        return true;
-      }());
+    // 使用developer中的log函数替代print
+    developer.log(message, name: source);
   }
 
   /// 记录调试日志

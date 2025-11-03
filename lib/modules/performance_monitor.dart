@@ -55,6 +55,7 @@ class PerformanceAlertConfig {
     double? memoryThreshold,
     double? diskThreshold,
     double? networkThreshold,
+    double? diskSpeedLowThreshold,
     Duration? alertCooldown,
     Map<PerformanceAlertLevel, Duration>? levelThresholds,
   }) {
@@ -64,6 +65,8 @@ class PerformanceAlertConfig {
       memoryThreshold: memoryThreshold ?? this.memoryThreshold,
       diskThreshold: diskThreshold ?? this.diskThreshold,
       networkThreshold: networkThreshold ?? this.networkThreshold,
+      diskSpeedLowThreshold:
+          diskSpeedLowThreshold ?? this.diskSpeedLowThreshold,
       alertCooldown: alertCooldown ?? this.alertCooldown,
       levelThresholds: levelThresholds ?? this.levelThresholds,
     );
@@ -115,7 +118,8 @@ class PerformanceAlert {
       message: json['message']?.toString() ?? '',
       currentValue: (json['currentValue'] as num?)?.toDouble() ?? 0.0,
       threshold: (json['threshold'] as num?)?.toDouble() ?? 0.0,
-      timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
+      timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+          DateTime.now(),
       additionalData: json['additionalData'] as Map<String, dynamic>? ?? {},
     );
   }
@@ -189,16 +193,17 @@ class PerformanceMonitor {
   bool _enableMemoryMonitoring = true;
   bool _enableDiskMonitoring = true;
   bool _enableNetworkMonitoring = true;
-  
+
   // 用于跟踪初始化状态
   bool _initialized = false;
-  
+
   // 性能警报相关
   PerformanceAlertConfig _alertConfig = const PerformanceAlertConfig();
-  
+
   /// 检查性能监控器是否已初始化
   bool get isInitialized => _initialized;
-  final StreamController<PerformanceAlert> _alertController = StreamController<PerformanceAlert>.broadcast();
+  final StreamController<PerformanceAlert> _alertController =
+      StreamController<PerformanceAlert>.broadcast();
   final List<PerformanceAlert> _alertHistory = [];
   final Map<PerformanceAlertType, DateTime> _lastAlertTimes = {};
   SystemPerformanceData? _prevPerformanceData;
@@ -551,8 +556,11 @@ class PerformanceMonitor {
       double gpuUsage = 0.0;
       if (_enableCpuMonitoring) {
         // 模拟GPU使用率数据，与CPU使用率相关
-        gpuUsage = (0.0 > cpuUsage * 0.7 + (DateTime.now().millisecond / 1000.0) * 10 - 5) ? 0.0 : cpuUsage * 0.7 + (DateTime.now().millisecond / 1000.0) * 10 - 5;
-          if (gpuUsage > 100.0) gpuUsage = 100.0;
+        gpuUsage = (0.0 >
+                cpuUsage * 0.7 + (DateTime.now().millisecond / 1000.0) * 10 - 5)
+            ? 0.0
+            : cpuUsage * 0.7 + (DateTime.now().millisecond / 1000.0) * 10 - 5;
+        if (gpuUsage > 100.0) gpuUsage = 100.0;
         gpuUsage = gpuUsage.clamp(0.0, 100.0);
       }
 
@@ -624,8 +632,10 @@ class PerformanceMonitor {
                 final parts = line.trim().split(RegExp('\\s+'));
                 if (parts.length >= 3) {
                   // 确保解析正确的列
-                  final freeSpace = double.tryParse(parts[parts.length-2]) ?? 0;
-                  final totalSize = double.tryParse(parts[parts.length-1]) ?? 0;
+                  final freeSpace =
+                      double.tryParse(parts[parts.length - 2]) ?? 0;
+                  final totalSize =
+                      double.tryParse(parts[parts.length - 1]) ?? 0;
 
                   // 只累加有效的磁盘空间数据
                   if (totalSize > 0 && freeSpace >= 0) {
@@ -1191,15 +1201,15 @@ class PerformanceMonitor {
       double totalCpuUsage = 0.0;
       double maxCpuUsage = 0.0;
       double minCpuUsage = double.infinity;
-      
+
       double totalMemoryUsage = 0.0;
       double maxMemoryUsage = 0.0;
       double minMemoryUsage = double.infinity;
-      
+
       double totalDiskUsage = 0.0;
       double maxDiskUsage = 0.0;
       double minDiskUsage = double.infinity;
-      
+
       int totalNetworkSent = 0;
       int totalNetworkReceived = 0;
 
@@ -1208,18 +1218,18 @@ class PerformanceMonitor {
         totalCpuUsage += data.cpuUsage;
         maxCpuUsage = math.max(maxCpuUsage, data.cpuUsage);
         minCpuUsage = math.min(minCpuUsage, data.cpuUsage);
-        
+
         // 内存统计
         final memoryUsagePercent = (data.usedMemory / data.totalMemory) * 100;
         totalMemoryUsage += memoryUsagePercent;
         maxMemoryUsage = math.max(maxMemoryUsage, memoryUsagePercent);
         minMemoryUsage = math.min(minMemoryUsage, memoryUsagePercent);
-        
+
         // 磁盘统计
         totalDiskUsage += data.diskUsage;
         maxDiskUsage = math.max(maxDiskUsage, data.diskUsage);
         minDiskUsage = math.min(minDiskUsage, data.diskUsage);
-        
+
         // 网络统计
         totalNetworkSent += data.networkSent;
         totalNetworkReceived += data.networkReceived;
@@ -1237,13 +1247,19 @@ class PerformanceMonitor {
         'duration': duration,
         'avgCpuUsage': avgCpuUsage.clamp(0.0, 100.0),
         'maxCpuUsage': maxCpuUsage.clamp(0.0, 100.0),
-        'minCpuUsage': minCpuUsage == double.infinity ? 0.0 : minCpuUsage.clamp(0.0, 100.0),
+        'minCpuUsage': minCpuUsage == double.infinity
+            ? 0.0
+            : minCpuUsage.clamp(0.0, 100.0),
         'avgMemoryUsage': avgMemoryUsage.clamp(0.0, 100.0),
         'maxMemoryUsage': maxMemoryUsage.clamp(0.0, 100.0),
-        'minMemoryUsage': minMemoryUsage == double.infinity ? 0.0 : minMemoryUsage.clamp(0.0, 100.0),
+        'minMemoryUsage': minMemoryUsage == double.infinity
+            ? 0.0
+            : minMemoryUsage.clamp(0.0, 100.0),
         'avgDiskUsage': avgDiskUsage.clamp(0.0, 100.0),
         'maxDiskUsage': maxDiskUsage.clamp(0.0, 100.0),
-        'minDiskUsage': minDiskUsage == double.infinity ? 0.0 : minDiskUsage.clamp(0.0, 100.0),
+        'minDiskUsage': minDiskUsage == double.infinity
+            ? 0.0
+            : minDiskUsage.clamp(0.0, 100.0),
         'totalNetworkSent': totalNetworkSent,
         'totalNetworkReceived': totalNetworkReceived,
         'avgNetworkSent': avgNetworkSent,
@@ -1274,22 +1290,24 @@ class PerformanceMonitor {
   /// 导出性能历史数据为JSON
   String exportPerformanceHistory() {
     try {
-      final historyData = _performanceHistory.map((data) => {
-        'timestamp': data.timestamp.toIso8601String(),
-        'cpuUsage': data.cpuUsage,
-        'totalMemory': data.totalMemory,
-        'usedMemory': data.usedMemory,
-        'freeMemory': data.freeMemory,
-        'diskUsage': data.diskUsage,
-        'diskTotal': data.diskTotal,
-        'diskUsed': data.diskUsed,
-        'diskFree': data.diskFree,
-        'networkSent': data.networkSent,
-        'networkReceived': data.networkReceived,
-        'gpuUsage': data.gpuUsage,
-        'diskReadSpeed': data.diskReadSpeed,
-        'diskWriteSpeed': data.diskWriteSpeed,
-      }).toList();
+      final historyData = _performanceHistory
+          .map((data) => {
+                'timestamp': data.timestamp.toIso8601String(),
+                'cpuUsage': data.cpuUsage,
+                'totalMemory': data.totalMemory,
+                'usedMemory': data.usedMemory,
+                'freeMemory': data.freeMemory,
+                'diskUsage': data.diskUsage,
+                'diskTotal': data.diskTotal,
+                'diskUsed': data.diskUsed,
+                'diskFree': data.diskFree,
+                'networkSent': data.networkSent,
+                'networkReceived': data.networkReceived,
+                'gpuUsage': data.gpuUsage,
+                'diskReadSpeed': data.diskReadSpeed,
+                'diskWriteSpeed': data.diskWriteSpeed,
+              })
+          .toList();
 
       final exportData = {
         'exportTime': DateTime.now().toIso8601String(),
@@ -1309,7 +1327,8 @@ class PerformanceMonitor {
   void importPerformanceHistory(String jsonData) {
     try {
       final data = jsonDecode(jsonData);
-      if (data is Map<String, dynamic> && data.containsKey('performanceHistory')) {
+      if (data is Map<String, dynamic> &&
+          data.containsKey('performanceHistory')) {
         final historyList = data['performanceHistory'] as List<dynamic>;
         final importedHistory = <SystemPerformanceData>[];
 
@@ -1326,11 +1345,16 @@ class PerformanceMonitor {
                 diskUsed: (item['diskUsed'] as num?)?.toInt() ?? 0,
                 diskFree: (item['diskFree'] as num?)?.toInt() ?? 0,
                 networkSent: (item['networkSent'] as num?)?.toInt() ?? 0,
-                networkReceived: (item['networkReceived'] as num?)?.toInt() ?? 0,
+                networkReceived:
+                    (item['networkReceived'] as num?)?.toInt() ?? 0,
                 gpuUsage: (item['gpuUsage'] as num?)?.toDouble() ?? 0.0,
-                diskReadSpeed: (item['diskReadSpeed'] as num?)?.toDouble() ?? 0.0,
-                diskWriteSpeed: (item['diskWriteSpeed'] as num?)?.toDouble() ?? 0.0,
-                timestamp: DateTime.tryParse(item['timestamp']?.toString() ?? '') ?? DateTime.now(),
+                diskReadSpeed:
+                    (item['diskReadSpeed'] as num?)?.toDouble() ?? 0.0,
+                diskWriteSpeed:
+                    (item['diskWriteSpeed'] as num?)?.toDouble() ?? 0.0,
+                timestamp:
+                    DateTime.tryParse(item['timestamp']?.toString() ?? '') ??
+                        DateTime.now(),
               );
               importedHistory.add(performanceData);
             } catch (e) {
@@ -1342,8 +1366,9 @@ class PerformanceMonitor {
         // 清空现有历史并导入新数据
         _performanceHistory.clear();
         _performanceHistory.addAll(importedHistory);
-        
-        LogManager.logInfo('成功导入 ${importedHistory.length} 条性能历史数据', 'PerformanceMonitor');
+
+        LogManager.logInfo(
+            '成功导入 ${importedHistory.length} 条性能历史数据', 'PerformanceMonitor');
       }
     } catch (e) {
       LogManager.logError('导入性能历史数据失败: $e', 'PerformanceMonitor');
@@ -1387,7 +1412,8 @@ class PerformanceMonitor {
       final now = DateTime.now();
 
       // 检查CPU使用率警报
-      if (_enableCpuMonitoring && currentData.cpuUsage > _alertConfig.cpuThreshold) {
+      if (_enableCpuMonitoring &&
+          currentData.cpuUsage > _alertConfig.cpuThreshold) {
         _triggerAlertIfNeeded(
           PerformanceAlertType.cpuHigh,
           currentData.cpuUsage,
@@ -1400,7 +1426,8 @@ class PerformanceMonitor {
 
       // 检查内存使用率警报
       if (_enableMemoryMonitoring) {
-        final memoryUsagePercent = (currentData.usedMemory / currentData.totalMemory) * 100;
+        final memoryUsagePercent =
+            (currentData.usedMemory / currentData.totalMemory) * 100;
         if (memoryUsagePercent > _alertConfig.memoryThreshold) {
           _triggerAlertIfNeeded(
             PerformanceAlertType.memoryHigh,
@@ -1418,7 +1445,8 @@ class PerformanceMonitor {
       }
 
       // 检查磁盘使用率警报
-      if (_enableDiskMonitoring && currentData.diskUsage > _alertConfig.diskThreshold) {
+      if (_enableDiskMonitoring &&
+          currentData.diskUsage > _alertConfig.diskThreshold) {
         _triggerAlertIfNeeded(
           PerformanceAlertType.diskHigh,
           currentData.diskUsage,
@@ -1436,13 +1464,14 @@ class PerformanceMonitor {
 
       // 检查磁盘读写速度低警报
       if (_enableDiskMonitoring) {
-        // 检查读取速度
-        if (currentData.diskReadSpeed > 0 && currentData.diskReadSpeed < _alertConfig.diskSpeedLowThreshold) {
+        // 检查读取速度（单位：KB/s）
+        if (currentData.diskReadSpeed > 0 &&
+            currentData.diskReadSpeed < _alertConfig.diskSpeedLowThreshold) {
           _triggerAlertIfNeeded(
             PerformanceAlertType.diskLowSpeed,
             currentData.diskReadSpeed,
             _alertConfig.diskSpeedLowThreshold,
-            '磁盘读取速度异常低: ${currentData.diskReadSpeed.toStringAsFixed(2)} MB/s',
+            '磁盘读取速度异常低: ${currentData.diskReadSpeed.toStringAsFixed(2)} KB/s',
             now,
             {
               'diskReadSpeed': currentData.diskReadSpeed,
@@ -1450,13 +1479,14 @@ class PerformanceMonitor {
             },
           );
         }
-        // 检查写入速度
-        else if (currentData.diskWriteSpeed > 0 && currentData.diskWriteSpeed < _alertConfig.diskSpeedLowThreshold) {
+        // 检查写入速度（单位：KB/s）- 使用独立的if条件，确保两种速度都能触发警报
+        if (currentData.diskWriteSpeed > 0 &&
+            currentData.diskWriteSpeed < _alertConfig.diskSpeedLowThreshold) {
           _triggerAlertIfNeeded(
             PerformanceAlertType.diskLowSpeed,
             currentData.diskWriteSpeed,
             _alertConfig.diskSpeedLowThreshold,
-            '磁盘写入速度异常低: ${currentData.diskWriteSpeed.toStringAsFixed(2)} MB/s',
+            '磁盘写入速度异常低: ${currentData.diskWriteSpeed.toStringAsFixed(2)} KB/s',
             now,
             {
               'diskReadSpeed': currentData.diskReadSpeed,
@@ -1468,11 +1498,16 @@ class PerformanceMonitor {
 
       // 检查网络使用率警报（简化版本，基于总流量）
       if (_enableNetworkMonitoring && _prevPerformanceData != null) {
-        final timeDiff = currentData.timestamp.difference(_prevPerformanceData!.timestamp).inSeconds;
+        final timeDiff = currentData.timestamp
+            .difference(_prevPerformanceData!.timestamp)
+            .inSeconds;
         if (timeDiff > 0) {
-          final sentDiff = currentData.networkSent - _prevPerformanceData!.networkSent;
-          final receivedDiff = currentData.networkReceived - _prevPerformanceData!.networkReceived;
-          final totalNetworkRate = ((sentDiff + receivedDiff) / timeDiff) / (1024 * 1024); // MB/s
+          final sentDiff =
+              currentData.networkSent - _prevPerformanceData!.networkSent;
+          final receivedDiff = currentData.networkReceived -
+              _prevPerformanceData!.networkReceived;
+          final totalNetworkRate =
+              ((sentDiff + receivedDiff) / timeDiff) / (1024 * 1024); // MB/s
 
           if (totalNetworkRate > _alertConfig.networkThreshold) {
             _triggerAlertIfNeeded(
@@ -1501,7 +1536,8 @@ class PerformanceMonitor {
           now,
           {
             'cpuUsage': currentData.cpuUsage,
-            'memoryUsage': (currentData.usedMemory / currentData.totalMemory) * 100,
+            'memoryUsage':
+                (currentData.usedMemory / currentData.totalMemory) * 100,
             'diskUsage': currentData.diskUsage,
             'systemLoadScore': _calculateSystemLoadScore(currentData),
           },
@@ -1550,7 +1586,7 @@ class PerformanceMonitor {
 
       // 添加到历史记录
       _alertHistory.add(alert);
-      
+
       // 限制历史记录大小
       if (_alertHistory.length > 1000) {
         _alertHistory.removeAt(0);
@@ -1570,9 +1606,10 @@ class PerformanceMonitor {
   }
 
   /// 确定警报级别
-  PerformanceAlertLevel _determineAlertLevel(PerformanceAlertType type, double currentValue, double threshold) {
+  PerformanceAlertLevel _determineAlertLevel(
+      PerformanceAlertType type, double currentValue, double threshold) {
     final percentage = (currentValue / threshold) * 100;
-    
+
     if (percentage >= 150) {
       return PerformanceAlertLevel.emergency;
     } else if (percentage >= 120) {
@@ -1585,23 +1622,23 @@ class PerformanceMonitor {
   /// 检查系统是否过载
   bool _isSystemOverloaded(SystemPerformanceData data) {
     int overloadCount = 0;
-    
+
     if (data.cpuUsage > 80) overloadCount++;
     if ((data.usedMemory / data.totalMemory) * 100 > 85) overloadCount++;
     if (data.diskUsage > 90) overloadCount++;
-    
+
     return overloadCount >= 2; // 至少两项指标异常
   }
 
   /// 计算系统负载分数
   double _calculateSystemLoadScore(SystemPerformanceData data) {
     double score = 0.0;
-    
+
     score += (data.cpuUsage / 100) * 30; // CPU占30分
     score += ((data.usedMemory / data.totalMemory) * 100 / 100) * 30; // 内存占30分
     score += (data.diskUsage / 100) * 20; // 磁盘占20分
     score += (data.gpuUsage / 100) * 20; // GPU占20分
-    
+
     return score.clamp(0.0, 100.0);
   }
 

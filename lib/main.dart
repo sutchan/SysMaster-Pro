@@ -33,10 +33,10 @@ void main() async {
     // 创建系统维护提供者
     final maintenanceProvider = SystemMaintenanceProvider(config);
 
-    // 创建网络监控提供者
+    // 创建网络监控提供者（会自动初始化）
     final networkMonitorProvider = NetworkMonitorProvider();
 
-    // 创建性能监控提供者
+    // 创建性能监控提供者（会自动初始化）
     final performanceMonitorProvider = PerformanceMonitorProvider();
 
     // 从应用配置加载性能监控告警阈值
@@ -224,41 +224,41 @@ class _MainNavigatorState extends State<MainNavigator> {
             indicatorColor:
                 Theme.of(context).colorScheme.primary.withOpacity(0.1),
             destinations: const <NavigationRailDestination>[
-              const NavigationRailDestination(
-                icon: const Icon(Icons.home),
-                label: const Text('首页'),
+              NavigationRailDestination(
+                icon: Icon(Icons.home),
+                label: Text('首页'),
               ),
-              const NavigationRailDestination(
-                icon: const Icon(Icons.memory),
-                label: const Text('进程管理'),
+              NavigationRailDestination(
+                icon: Icon(Icons.memory),
+                label: Text('进程管理'),
               ),
-              const NavigationRailDestination(
-                icon: const Icon(Icons.sd_storage),
-                label: const Text('内存优化'),
+              NavigationRailDestination(
+                icon: Icon(Icons.sd_storage),
+                label: Text('内存优化'),
               ),
-              const NavigationRailDestination(
-                icon: const Icon(Icons.storage),
-                label: const Text('磁盘管理'),
+              NavigationRailDestination(
+                icon: Icon(Icons.storage),
+                label: Text('磁盘管理'),
               ),
-              const NavigationRailDestination(
-                icon: const Icon(Icons.auto_awesome),
-                label: const Text('系统优化'),
+              NavigationRailDestination(
+                icon: Icon(Icons.auto_awesome),
+                label: Text('系统优化'),
               ),
-              const NavigationRailDestination(
-                icon: const Icon(Icons.network_check),
-                label: const Text('网络监控'),
+              NavigationRailDestination(
+                icon: Icon(Icons.network_check),
+                label: Text('网络监控'),
               ),
-              const NavigationRailDestination(
-                icon: const Icon(Icons.show_chart),
-                label: const Text('性能监控'),
+              NavigationRailDestination(
+                icon: Icon(Icons.show_chart),
+                label: Text('性能监控'),
               ),
-              const NavigationRailDestination(
-                icon: const Icon(Icons.history),
-                label: const Text('日志查看'),
+              NavigationRailDestination(
+                icon: Icon(Icons.history),
+                label: Text('日志查看'),
               ),
-              const NavigationRailDestination(
-                icon: const Icon(Icons.settings),
-                label: const Text('设置'),
+              NavigationRailDestination(
+                icon: Icon(Icons.settings),
+                label: Text('设置'),
               )
             ],
           ),

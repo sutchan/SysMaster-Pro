@@ -1,7 +1,7 @@
 ﻿import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
-import '../utils/log_manager.dart';
+import './log_manager.dart';
 
 /// 网络接口类型枚举
 enum NetworkInterfaceType {
@@ -71,10 +71,12 @@ class NetworkTrafficStats {
   // 计算与另一个流量统计对象之间的速率
   Map<String, double> calculateRates(NetworkTrafficStats previous) {
     final duration = timestamp.difference(previous.timestamp).inSeconds;
-    if (duration <= 0) return {
-      'downloadRate': 0,
-      'uploadRate': 0,
-    };
+    if (duration <= 0) {
+      return {
+        'downloadRate': 0,
+        'uploadRate': 0,
+      };
+    }
 
     final downloadBytesDelta = bytesReceived - previous.bytesReceived;
     final uploadBytesDelta = bytesSent - previous.bytesSent;
