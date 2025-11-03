@@ -73,6 +73,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       performanceHistory: [],
       currentPerformanceData: null,
     )) {
+    // 初始化方法已集成到构造函数中
     // 初始化性能监控器
     _performanceMonitor.initialize();
     // 订阅警报流
@@ -100,8 +101,45 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
   /// 是否正在加载
   bool get isLoading => false; // 简化实现
 
+  // 内部状态
+  bool _isInitialized = false;
+  String? _errorMessage;
+  bool _isLoading = false;
+
+  /// 是否已初始化
+  bool get isInitialized => _isInitialized;
+
+  /// 是否正在加载
+  @override
+  bool get isLoading => _isLoading;
+
   /// 错误信息
-  String? get errorMessage => null; // 简化实现
+  String? get errorMessage => _errorMessage;
+
+  /// 初始化性能监控
+  Future<bool> initialize() async {
+    try {
+      _isLoading = true;
+      _errorMessage = null;
+      
+      // 初始化性能监控器
+      await _performanceMonitor.initialize();
+      
+      // 订阅警报流
+      _performanceMonitor.alertStream.listen(_handleAlert);
+      
+      _isInitialized = true;
+      LogManager.logInfo('性能监控初始化成功', 'PerformanceMonitorProvider');
+      return true;
+    } catch (e) {
+      _errorMessage = '性能监控初始化失败: $e';
+      LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
+      _isInitialized = false;
+      return false;
+    } finally {
+      _isLoading = false;
+    }
+  }
 
   /// 获取性能统计信息
   Map<String, dynamic> get performanceStatistics {
@@ -112,7 +150,12 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
 
   /// 开始性能监控
   void startMonitoring() {
-    if (state.isMonitoring) return;
+    if (state.isMonitoring || !_isInitialized) {
+      if (!_isInitialized) {
+        _errorMessage = '请先初始化性能监控';
+      }
+      return;
+    }
 
     state = PerformanceMonitorState(
       isMonitoring: true,
@@ -130,17 +173,33 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
   void stopMonitoring() {
     if (!state.isMonitoring) return;
 
-    state = PerformanceMonitorState(
-      isMonitoring: false,
-      alertConfig: state.alertConfig,
-      activeAlerts: state.activeAlerts,
-      alertHistory: state.alertHistory,
-      performanceHistory: state.performanceHistory,
-      currentPerformanceData: state.currentPerformanceData,
-    );
-    _monitoringTimer?.cancel();
-    _monitoringTimer = null;
-    LogManager.logInfo('停止性能监控', 'PerformanceMonitorProvider');
+    try {
+      _cancelMonitoringTimer();
+      
+      state = PerformanceMonitorState(
+        isMonitoring: false,
+        alertConfig: state.alertConfig,
+        activeAlerts: state.activeAlerts,
+        alertHistory: state.alertHistory,
+        performanceHistory: state.performanceHistory,
+        currentPerformanceData: state.currentPerformanceData,
+      );
+      LogManager.logInfo('性能监控已停止', 'PerformanceMonitorProvider');
+    } catch (e) {
+      _errorMessage = '停止性能监控失败: $e';
+      LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
+    }
+  }
+  
+  void _cancelMonitoringTimer() {
+    try {
+      if (_monitoringTimer != null) {
+        _monitoringTimer!.cancel();
+        _monitoringTimer = null;
+      }
+    } catch (e) {
+      print('取消监控定时器时出错: $e');
+    }
   }
 
   /// 切换监控状态
@@ -159,11 +218,25 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
     _monitoringTimer = Timer(_defaultSamplingInterval, _collectPerformanceData);
   }
 
+  void _cancelMonitoringTimer() {
+    try {
+      if (_monitoringTimer != null) {
+        _monitoringTimer!.cancel();
+        _monitoringTimer = null;
+      }
+    } catch (e) {
+      print('取消监控定时器时出错: $e');
+    }
+  }
+
   /// 收集性能数据
   void _collectPerformanceData() {
     if (!state.isMonitoring) return;
 
     try {
+      _isLoading = true;
+      _errorMessage = null;
+      
       // 使用PerformanceMonitor实例获取真实性能数据
       final data = _performanceMonitor.getCurrentPerformanceData();
       
@@ -188,8 +261,10 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       // 检查是否需要触发警报
       _checkForAlerts(data);
     } catch (e) {
-      LogManager.logError('收集性能数据失败: $e', 'PerformanceMonitorProvider');
+      _errorMessage = '收集性能数据失败: $e';
+      LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
     } finally {
+      _isLoading = false;
       _scheduleNextMonitoring();
     }
   }
@@ -727,14 +802,21 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
   /// 释放资源
   @override
   void dispose() {
-    _cleanup();
-    super.dispose();
+    try {
+      stopMonitoring();
+      _performanceMonitor.dispose();
+      _cancelMonitoringTimer();
+      LogManager.logInfo('性能监控资源已释放', 'PerformanceMonitorProvider');
+    } catch (e) {
+      print('释放性能监控资源时出错: $e');
+    } finally {
+      super.dispose();
+    }
   }
   
   /// 私有清理方法
   void _cleanup() {
-    _monitoringTimer?.cancel();
-    _monitoringTimer = null;
+    _cancelMonitoringTimer();
     // 直接设置状态而不调用stopMonitoring，避免循环调用
     if (state.isMonitoring) {
       state = state.copyWith(isMonitoring: false);
