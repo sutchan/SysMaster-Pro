@@ -418,14 +418,260 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
 
   /// 获取性能报告
   Map<String, dynamic> generatePerformanceReport() {
-    // 暂时返回空报告，因为PerformanceMonitor中没有相应方法
-    return {};
+    try {
+      // 准备报告数据
+      final reportData = {
+        'generatedAt': DateTime.now().toIso8601String(),
+        'totalSamples': state.performanceHistory.length,
+        'monitoringDuration': _calculateMonitoringDuration(),
+        'summary': _generatePerformanceSummary(),
+        'alertSummary': _generateAlertSummary(),
+        'sampleData': _extractSampleData(),
+      };
+      
+      LogManager.logInfo('生成性能报告成功', 'PerformanceMonitorProvider');
+      return reportData;
+    } catch (e) {
+      LogManager.logError('生成性能报告失败: $e', 'PerformanceMonitorProvider');
+      // 返回基本报告以避免功能完全失效
+      return {
+        'generatedAt': DateTime.now().toIso8601String(),
+        'error': e.toString(),
+        'totalSamples': state.performanceHistory.length,
+      };
+    }
+  }
+  
+  /// 计算监控持续时间
+  Map<String, dynamic> _calculateMonitoringDuration() {
+    if (state.performanceHistory.isEmpty) {
+      return {'seconds': 0, 'formatted': '0秒'};
+    }
+    
+    final firstSample = state.performanceHistory.first.timestamp;
+    final lastSample = state.performanceHistory.last.timestamp;
+    final duration = lastSample.difference(firstSample);
+    
+    return {
+      'seconds': duration.inSeconds,
+      'formatted': _formatDuration(duration),
+    };
+  }
+  
+  /// 格式化持续时间
+  String _formatDuration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    final seconds = duration.inSeconds.remainder(60);
+    
+    if (hours > 0) {
+      return '${hours}小时${minutes}分钟';
+    } else if (minutes > 0) {
+      return '${minutes}分钟${seconds}秒';
+    } else {
+      return '${seconds}秒';
+    }
+  }
+  
+  /// 生成性能摘要
+  Map<String, dynamic> _generatePerformanceSummary() {
+    if (state.performanceHistory.isEmpty) {
+      return {
+        'cpu': {'avg': 0, 'max': 0, 'min': 0},
+        'memory': {'avg': 0, 'max': 0, 'min': 0},
+        'disk': {'avg': 0, 'max': 0, 'min': 0},
+        'network': {'totalSent': 0, 'totalReceived': 0},
+      };
+    }
+    
+    // 计算CPU统计信息
+    final cpuValues = state.performanceHistory.map((d) => d.cpuUsage).toList();
+    final cpuSummary = {
+      'avg': cpuValues.reduce((a, b) => a + b) / cpuValues.length,
+      'max': cpuValues.reduce((a, b) => a > b ? a : b),
+      'min': cpuValues.reduce((a, b) => a < b ? a : b),
+    };
+    
+    // 计算内存使用率统计信息
+    final memoryValues = state.performanceHistory
+        .map((d) => (d.usedMemory / d.totalMemory) * 100)
+        .toList();
+    final memorySummary = {
+      'avg': memoryValues.reduce((a, b) => a + b) / memoryValues.length,
+      'max': memoryValues.reduce((a, b) => a > b ? a : b),
+      'min': memoryValues.reduce((a, b) => a < b ? a : b),
+    };
+    
+    // 计算磁盘使用率统计信息
+    final diskValues = state.performanceHistory.map((d) => d.diskUsage).toList();
+    final diskSummary = {
+      'avg': diskValues.reduce((a, b) => a + b) / diskValues.length,
+      'max': diskValues.reduce((a, b) => a > b ? a : b),
+      'min': diskValues.reduce((a, b) => a < b ? a : b),
+    };
+    
+    // 计算网络统计信息
+    final totalSent = state.performanceHistory.last.networkSent - 
+        (state.performanceHistory.isNotEmpty ? state.performanceHistory.first.networkSent : 0);
+    final totalReceived = state.performanceHistory.last.networkReceived - 
+        (state.performanceHistory.isNotEmpty ? state.performanceHistory.first.networkReceived : 0);
+    
+    return {
+      'cpu': cpuSummary,
+      'memory': memorySummary,
+      'disk': diskSummary,
+      'network': {
+        'totalSent': totalSent,
+        'totalReceived': totalReceived,
+      },
+    };
+  }
+  
+  /// 生成警报摘要
+  Map<String, dynamic> _generateAlertSummary() {
+    final alertCounts = <PerformanceAlertType, int>{};
+    final levelCounts = <PerformanceAlertLevel, int>{};
+    
+    // 统计不同类型的警报数量
+    for (final alert in state.alertHistory) {
+      alertCounts[alert.type] = (alertCounts[alert.type] ?? 0) + 1;
+      levelCounts[alert.level] = (levelCounts[alert.level] ?? 0) + 1;
+    }
+    
+    return {
+      'totalAlerts': state.alertHistory.length,
+      'activeAlerts': state.activeAlerts.length,
+      'alertsByType': alertCounts,
+      'alertsByLevel': levelCounts,
+      'recentAlerts': state.alertHistory.take(5).toList(),
+    };
+  }
+  
+  /// 提取样本数据
+  List<Map<String, dynamic>> _extractSampleData() {
+    // 只提取最近的100个样本，避免报告过大
+    final samplesToExtract = state.performanceHistory.length > 100
+        ? state.performanceHistory.getRange(
+            state.performanceHistory.length - 100, 
+            state.performanceHistory.length
+          )
+        : state.performanceHistory;
+    
+    return samplesToExtract.map((data) => {
+      'timestamp': data.timestamp.toIso8601String(),
+      'cpuUsage': data.cpuUsage,
+      'usedMemory': data.usedMemory,
+      'totalMemory': data.totalMemory,
+      'diskUsage': data.diskUsage,
+      'networkSent': data.networkSent,
+      'networkReceived': data.networkReceived,
+      'diskReadSpeed': data.diskReadSpeed,
+      'diskWriteSpeed': data.diskWriteSpeed,
+      if (data.gpuUsage != null && data.gpuUsage > 0) 'gpuUsage': data.gpuUsage,
+    }).toList();
   }
 
   /// 导出性能数据
   Future<bool> exportPerformanceData(String path) async {
-    // 暂时返回false，因为PerformanceMonitor中没有相应方法
-    return false;
+    try {
+      LogManager.logInfo('开始导出性能数据到: $path', 'PerformanceMonitorProvider');
+      
+      // 生成性能报告数据
+      final reportData = generatePerformanceReport();
+      
+      // 写入文件
+      final file = File(path);
+      
+      // 确保目录存在
+      await file.parent.create(recursive: true);
+      
+      // 根据文件扩展名决定导出格式
+      final fileExtension = path.split('.').last.toLowerCase();
+      String content;
+      
+      switch (fileExtension) {
+        case 'json':
+          content = jsonEncode(reportData);
+          break;
+        case 'csv':
+          content = _convertToCSV(reportData);
+          break;
+        default:
+          // 默认导出为JSON格式
+          content = jsonEncode(reportData);
+          // 如果文件扩展名不是json，自动添加.json后缀
+          if (fileExtension != 'json') {
+            file = File('$path.json');
+            LogManager.logWarning('不支持的文件格式，自动导出为JSON格式: ${file.path}', 'PerformanceMonitorProvider');
+          }
+      }
+      
+      await file.writeAsString(content);
+      LogManager.logInfo('性能数据导出成功: ${file.path}', 'PerformanceMonitorProvider');
+      return true;
+    } catch (e) {
+      LogManager.logError('导出性能数据失败: $e', 'PerformanceMonitorProvider');
+      return false;
+    }
+  }
+  
+  /// 将性能报告数据转换为CSV格式
+  String _convertToCSV(Map<String, dynamic> reportData) {
+    final StringBuffer csv = StringBuffer();
+    
+    // 添加报告基本信息
+    csv.writeln('===== 系统性能报告 =====');
+    csv.writeln('生成时间,${reportData['generatedAt']}');
+    csv.writeln('样本总数,${reportData['totalSamples']}');
+    csv.writeln('监控时长,${(reportData['monitoringDuration'] as Map)['formatted']}');
+    csv.writeln();
+    
+    // 添加性能摘要
+    csv.writeln('===== 性能摘要 =====');
+    final summary = reportData['summary'] as Map;
+    
+    // CPU摘要
+    final cpuSummary = summary['cpu'] as Map;
+    csv.writeln('CPU平均使用率,${cpuSummary['avg'].toStringAsFixed(2)}%');
+    csv.writeln('CPU最高使用率,${cpuSummary['max'].toStringAsFixed(2)}%');
+    csv.writeln('CPU最低使用率,${cpuSummary['min'].toStringAsFixed(2)}%');
+    
+    // 内存摘要
+    final memorySummary = summary['memory'] as Map;
+    csv.writeln('内存平均使用率,${memorySummary['avg'].toStringAsFixed(2)}%');
+    csv.writeln('内存最高使用率,${memorySummary['max'].toStringAsFixed(2)}%');
+    csv.writeln('内存最低使用率,${memorySummary['min'].toStringAsFixed(2)}%');
+    
+    // 磁盘摘要
+    final diskSummary = summary['disk'] as Map;
+    csv.writeln('磁盘平均使用率,${diskSummary['avg'].toStringAsFixed(2)}%');
+    csv.writeln('磁盘最高使用率,${diskSummary['max'].toStringAsFixed(2)}%');
+    csv.writeln('磁盘最低使用率,${diskSummary['min'].toStringAsFixed(2)}%');
+    
+    // 网络摘要
+    final networkSummary = summary['network'] as Map;
+    csv.writeln('总发送流量,${networkSummary['totalSent']}');
+    csv.writeln('总接收流量,${networkSummary['totalReceived']}');
+    csv.writeln();
+    
+    // 添加警报摘要
+    csv.writeln('===== 警报摘要 =====');
+    final alertSummary = reportData['alertSummary'] as Map;
+    csv.writeln('总警报数,${alertSummary['totalAlerts']}');
+    csv.writeln('活跃警报数,${alertSummary['activeAlerts']}');
+    csv.writeln();
+    
+    // 添加样本数据表格
+    csv.writeln('===== 样本数据 =====');
+    csv.writeln('时间戳,CPU使用率(%),已用内存,总内存,磁盘使用率(%),发送流量,接收流量,磁盘读取速度(KB/s),磁盘写入速度(KB/s)');
+    
+    final sampleData = reportData['sampleData'] as List;
+    for (final sample in sampleData) {
+      final data = sample as Map<String, dynamic>;
+      csv.writeln('${data['timestamp']},${data['cpuUsage'].toStringAsFixed(2)},${data['usedMemory']},${data['totalMemory']},${data['diskUsage'].toStringAsFixed(2)},${data['networkSent']},${data['networkReceived']},${data['diskReadSpeed'].toStringAsFixed(2)},${data['diskWriteSpeed'].toStringAsFixed(2)}');
+    }
+    
+    return csv.toString();
   }
 
   /// 清除性能历史记录

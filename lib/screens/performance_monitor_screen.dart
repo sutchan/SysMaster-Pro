@@ -63,6 +63,10 @@ class _PerformanceMonitorScreenState
   // 导出格式选择
   String _selectedFormat = 'json';
 
+  // 加载状态和错误信息
+  bool _isLoading = true;
+  String? _errorMessage;
+
   @override
   void initState() {
     super.initState();
@@ -85,6 +89,107 @@ class _PerformanceMonitorScreenState
     super.dispose();
     // 停止监控并清理资源
     _performanceProvider.stopMonitoring();
+  }
+
+  /// 初始化监控功能
+  void _initializeMonitoring() {
+    try {
+      // 直接启动监控
+      if (_isMonitoring) {
+        _performanceProvider.startMonitoring();
+      }
+
+      // 模拟初始化完成
+      Future.delayed(Duration(seconds: 1), () {
+        if (mounted) {
+          _isLoading = false;
+          setState(() {});
+        }
+      });
+    } catch (e) {
+      _handleError('初始化性能监控失败: $e');
+    }
+  }
+
+  /// 处理错误情况
+  void _handleError(String message) {
+    _isLoading = false;
+    _errorMessage = message;
+    _isMonitoring = false;
+    setState(() {});
+    // 记录错误日志
+    print('性能监控错误: $message');
+  }
+
+  /// 重试加载功能
+  void _retryLoading() {
+    _isLoading = true;
+    _errorMessage = null;
+    setState(() {});
+    _initializeMonitoring();
+  }
+
+  /// 构建状态信息组件
+  Widget _buildStatusInfo() {
+    if (_isLoading) {
+      return Card(
+        margin: EdgeInsets.all(16),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('正在初始化性能监控...', style: TextStyle(fontSize: 16)),
+              SizedBox(height: 8),
+              Text('请稍候，系统正在收集初始数据', style: TextStyle(color: Colors.grey, fontSize: 14))
+            ],
+          ),
+        ),
+      );
+    } else if (_errorMessage != null) {
+      return Card(
+        margin: EdgeInsets.all(16),
+        color: Colors.red.shade50,
+        borderOnForeground: true,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: Colors.red.shade200)
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            children: [
+              Icon(Icons.error_outline, color: Colors.red, size: 48),
+              SizedBox(height: 16),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.red, fontSize: 16, fontWeight: FontWeight.w500)
+              ),
+              SizedBox(height: 24),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12)
+                ),
+                onPressed: _retryLoading,
+                child: Text('重试', style: TextStyle(fontSize: 16))
+              ),
+              SizedBox(height: 8),
+              TextButton(
+                onPressed: _toggleMonitoring,
+                child: Text('返回')
+              )
+            ],
+          ),
+        ),
+      );
+    } else {
+      return Container();
+    }
   }
 
   /// 初始化监控
@@ -285,7 +390,7 @@ class _PerformanceMonitorScreenState
     final provider = ref.read(performanceMonitorProvider.notifier);
 
     // 如果有新的性能数据，更新历史
-    if (state.currentPerformanceData != null) {
+    if (state.currentPerformanceData != null && !_isLoading) {
       _updateHistoryData(state.currentPerformanceData!);
     }
 
@@ -295,79 +400,62 @@ class _PerformanceMonitorScreenState
         actions: [
           Switch(
             value: _isMonitoring,
-            onChanged: (value) => _toggleMonitoring(),
+            onChanged: _isLoading ? null : (value) => _toggleMonitoring(),
             activeColor: Colors.blue,
           ),
           IconButton(
             icon: Icon(Icons.download),
-            onPressed: () => _showExportReportDialog(),
+            onPressed: _isLoading ? null : () => _showExportReportDialog(),
             tooltip: '导出性能报告',
+            disabledColor: Colors.grey,
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 状态信息
-            // 注意：PerformanceMonitorState目前没有isLoading和errorMessage字段
-            // 这里暂时注释掉，等待状态类更新
-            // if (state.isLoading) const LinearProgressIndicator(),
-            // if (state.errorMessage != null)
-            //   Container(
-            //     padding: const EdgeInsets.all(8.0),
-            //     color: Colors.red.withOpacity(0.1),
-            //     child: Column(
-            //       crossAxisAlignment: CrossAxisAlignment.start,
-            //       children: [
-            //         Text('错误信息:',
-            //             style: TextStyle(
-            //                 color: Colors.red, fontWeight: FontWeight.bold)),
-            //         Text(state.errorMessage!,
-            //             style: TextStyle(color: Colors.red)),
-            //         SizedBox(height: 8),
-            //         ElevatedButton(
-            //           onPressed: () {
-            //             // 重启监控以触发数据更新
-            //             provider.stopMonitoring();
-            //             provider.startMonitoring();
-            //           },
-            //           child: Text('重试'),
-            //         ),
-            //       ],
-            //     ),
-            //   ),
+            // 显示加载和错误状态
+            _buildStatusInfo(),
 
-            // CPU监控卡片
-            _buildPerformanceCard(
-              title: 'CPU使用率',
-              value:
-                  '${state.currentPerformanceData?.cpuUsage.toStringAsFixed(1) ?? '0.0'}%',
-              chartData: _cpuHistory,
-              color: Colors.blue,
-              maxValue: 100,
-            ),
+            // 只有在非加载状态且无错误时才显示性能数据
+            if (!_isLoading && _errorMessage == null) ...[
+              // CPU监控卡片
+              _buildPerformanceCard(
+                title: 'CPU使用率',
+                value: '${state.currentPerformanceData?.cpuUsage.toStringAsFixed(1) ?? '0.0'}%',
+                chartData: _cpuHistory,
+                color: Colors.blue,
+                maxValue: 100,
+              ),
+              SizedBox(height: 16),
 
-            // 内存监控卡片
-            _buildMemoryCard(state.currentPerformanceData),
+              // 内存监控卡片
+              _buildMemoryCard(state.currentPerformanceData),
+              SizedBox(height: 16),
 
-            // 磁盘使用率监控卡片
-            _buildDiskUsageCard(state.currentPerformanceData),
+              // 磁盘使用率监控卡片
+              _buildDiskUsageCard(state.currentPerformanceData),
+              SizedBox(height: 16),
 
-            // 磁盘读写速度监控卡片
-            _buildDiskSpeedCard(provider.currentPerformanceData),
+              // 磁盘读写速度监控卡片
+              _buildDiskSpeedCard(provider.currentPerformanceData),
+              SizedBox(height: 16),
 
-            // 网络监控卡片
-            _buildNetworkCard(provider.currentPerformanceData),
+              // 网络监控卡片
+              _buildNetworkCard(provider.currentPerformanceData),
+              SizedBox(height: 16),
 
-            // GPU监控卡片（如果有数据）
-            if (provider.currentPerformanceData?.gpuUsage != null &&
-                provider.currentPerformanceData!.gpuUsage > 0)
-              _buildGpuCard(provider.currentPerformanceData!),
+              // GPU监控卡片（如果有数据）
+              if (provider.currentPerformanceData?.gpuUsage != null &&
+                  provider.currentPerformanceData!.gpuUsage > 0)
+                _buildGpuCard(provider.currentPerformanceData!),
+              SizedBox(height: 16),
 
-            // 性能警报卡片
-            _buildAlertsCard(provider.alertHistory),
+              // 性能警报卡片
+              _buildAlertsCard(provider.alertHistory),
+            ],
           ],
         ),
       ),
@@ -411,12 +499,15 @@ class _PerformanceMonitorScreenState
                 color: color,
                 maxValue: maxValue,
               ),
-            ),
-          ],
+            ]
+            else
+              Container(),
+          ),
         ),
       ),
     );
   }
+}
 
   /// 构建内存监控卡片
   Widget _buildMemoryCard(SystemPerformanceData? data) {
