@@ -30,15 +30,12 @@ void main() async {
     final config = await ConfigManager.loadConfig();
     LogManager.logInfo('应用配置加载成功', 'main');
 
-    // 初始化性能监控工具
-    final performanceMonitorProvider = PerformanceMonitorProvider();
-
-    // 从应用配置加载性能监控告警阈值
-    performanceMonitorProvider.loadAlertThresholdsFromAppConfig(config);
-
     // 初始化系统优化工具（包括清理任务调度器）
     SystemOptimizerUtil.initialize();
 
+    // 在ProviderScope前初始化性能监控配置
+    // 注意：实际配置将在性能监控提供者初始化时加载
+    
     // 启动应用程序并应用主题配置
     runApp(
       ProviderScope(

@@ -144,7 +144,7 @@ class SystemOptimizerState {
     this.startupApps = const [],
     this.services = const [],
     this.isLoading = false,
-    this.error = null,
+    this.error,
     this.scanProgress = 0.0,
     this.cleanProgress = 0.0,
   });
@@ -203,7 +203,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       LogManager.logError('初始化系统优化器数据失败: $e', 'SystemOptimizerProvider');
-      throw e;
+      rethrow;
     }
   }
 
@@ -298,7 +298,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       LogManager.logError('扫描垃圾文件失败: $e', 'SystemOptimizerProvider');
-      throw e;
+      rethrow;
     }
   }
 
@@ -346,7 +346,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       LogManager.logError('清理垃圾文件失败: $e', 'SystemOptimizerProvider');
-      throw e;
+      rethrow;
     }
   }
 
@@ -412,7 +412,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       LogManager.logError('执行系统优化失败: $e', 'SystemOptimizerProvider');
-      throw e;
+      rethrow;
     }
   }
 
@@ -443,7 +443,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       LogManager.logError('切换启动项$name状态失败: $e', 'SystemOptimizerProvider');
-      throw e;
+      rethrow;
     }
   }
 
@@ -477,7 +477,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       LogManager.logError('切换服务$displayName启动类型失败: $e', 'SystemOptimizerProvider');
-      throw e;
+      rethrow;
     }
   }
 
@@ -596,6 +596,6 @@ class SystemOptimizerProvider extends ChangeNotifier {
 }
 
 /// 全局Provider实例
-final systemOptimizerProvider = ChangeNotifierProvider<SystemOptimizerProvider>((ref) {
-  return SystemOptimizerProvider();
-});
+final systemOptimizerProvider = ChangeNotifierProvider<SystemOptimizerProvider>(
+  create: (ref) => SystemOptimizerProvider(),
+);

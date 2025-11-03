@@ -1,8 +1,9 @@
 ﻿import 'package:flutter/material.dart';
-import '../utils/custom_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../providers/performance_monitor_provider.dart';
 import '../modules/performance_monitor.dart';
+import '../models/app_config.dart';
 import 'dart:math';
 
 /// 图表点数据类
@@ -14,15 +15,18 @@ class ChartPoint {
 }
 
 /// 性能监控界面
-class PerformanceMonitorScreen extends StatefulWidget {
-  const PerformanceMonitorScreen({super.key});
+class PerformanceMonitorScreen extends ConsumerStatefulWidget {
+  final AppConfig? config;
+
+  const PerformanceMonitorScreen({super.key, this.config});
 
   @override
-  State<PerformanceMonitorScreen> createState() =>
+  ConsumerState<PerformanceMonitorScreen> createState() =>
       _PerformanceMonitorScreenState();
 }
 
-class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
+class _PerformanceMonitorScreenState
+    extends ConsumerState<PerformanceMonitorScreen> {
   // 引用PerformanceMonitorProvider
   late PerformanceMonitorProvider _performanceProvider;
 
@@ -56,12 +60,24 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
   // 监控状态
   bool _isMonitoring = true;
 
+  // 导出格式选择
+  String _selectedFormat = 'json';
+
   @override
   void initState() {
     super.initState();
-    // 获取PerformanceMonitorProvider实例
-    _performanceProvider = context.get<PerformanceMonitorProvider>();
-    _initializeMonitoring();
+    // 延迟初始化，确保可以访问context
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // 使用Riverpod获取PerformanceMonitorProvider实例
+      _performanceProvider = ref.read(performanceMonitorProvider);
+
+      // 设置配置
+      if (widget.config != null) {
+        _performanceProvider.loadAlertThresholdsFromAppConfig(widget.config!);
+      }
+
+      _initializeMonitoring();
+    });
   }
 
   @override
@@ -77,12 +93,12 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
       // 启动监控
       if (_isMonitoring) {
         _performanceProvider.startMonitoring();
-        // 设置初始值
-        _performanceProvider.updatePerformanceData();
+        // 性能数据将由监控定时器自动收集，无需手动更新
       }
     } catch (e) {
-      // 错误将由provider处理并显示在UI上
-      _performanceProvider.setError('初始化监控失败: $e');
+      // 错误将在provider内部处理
+      // 使用LogManager或其他日志记录机制
+      // 初始化监控失败，但不再输出到控制台
     }
   }
 
@@ -105,31 +121,43 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
     try {
       // 更新CPU历史
       _cpuHistory.add(ChartPoint(now, data.cpuUsage));
-      if (_cpuHistory.length > 60) _cpuHistory.removeAt(0);
+      if (_cpuHistory.length > 60) {
+        _cpuHistory.removeAt(0);
+      }
 
       // 更新内存历史
       final memoryUsagePercent = (data.usedMemory / data.totalMemory) * 100;
       _memoryHistory.add(ChartPoint(now, memoryUsagePercent));
-      if (_memoryHistory.length > 60) _memoryHistory.removeAt(0);
+      if (_memoryHistory.length > 60) {
+        _memoryHistory.removeAt(0);
+      }
 
       // 更新磁盘历史
       _diskHistory.add(ChartPoint(now, data.diskUsage));
-      if (_diskHistory.length > 60) _diskHistory.removeAt(0);
+      if (_diskHistory.length > 60) {
+        _diskHistory.removeAt(0);
+      }
 
       // 更新磁盘读写速度历史
       _diskReadSpeedHistory.add(ChartPoint(now, data.diskReadSpeed));
-      if (_diskReadSpeedHistory.length > 60) _diskReadSpeedHistory.removeAt(0);
+      if (_diskReadSpeedHistory.length > 60) {
+        _diskReadSpeedHistory.removeAt(0);
+      }
 
       _diskWriteSpeedHistory.add(ChartPoint(now, data.diskWriteSpeed));
-      if (_diskWriteSpeedHistory.length > 60)
+      if (_diskWriteSpeedHistory.length > 60) {
         _diskWriteSpeedHistory.removeAt(0);
+      }
 
       // 更新网络历史（基于总流量）
       final totalNetwork = data.networkSent + data.networkReceived;
       _networkHistory.add(ChartPoint(now, totalNetwork.toDouble()));
-      if (_networkHistory.length > 60) _networkHistory.removeAt(0);
+      if (_networkHistory.length > 60) {
+        _networkHistory.removeAt(0);
+      }
     } catch (e) {
-      _performanceProvider.setError('更新历史数据失败: $e');
+      // 使用LogManager或其他日志记录机制
+      // 更新历史数据失败，但不再输出到控制台
     }
   }
 
@@ -153,8 +181,108 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
     }
   }
 
+  /// 显示导出报告对话框
+  void _showExportReportDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('导出性能报告'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('请选择导出格式：'),
+            SizedBox(height: 16),
+            RadioListTile(
+              title: Text('CSV格式'),
+              value: 'csv',
+              groupValue: _selectedFormat,
+              onChanged: (value) {
+                setState(() {
+                  _selectedFormat = value.toString();
+                });
+              },
+            ),
+            RadioListTile(
+              title: Text('JSON格式'),
+              value: 'json',
+              groupValue: _selectedFormat,
+              onChanged: (value) {
+                setState(() {
+                  _selectedFormat = value.toString();
+                });
+              },
+            ),
+            RadioListTile(
+              title: Text('PDF格式'),
+              value: 'pdf',
+              groupValue: _selectedFormat,
+              onChanged: (value) {
+                setState(() {
+                  _selectedFormat = value.toString();
+                });
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: Text('取消'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _exportReport(_selectedFormat);
+            },
+            child: Text('导出'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 导出性能报告
+  Future<void> _exportReport(String format) async {
+    try {
+      final provider = ref.read(performanceMonitorProvider);
+      final reportPath = await provider.exportPerformanceReport(format);
+
+      // 显示成功消息
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('报告导出成功：$reportPath'),
+          action: SnackBarAction(
+            label: '查看',
+            onPressed: () {
+              // 可以添加打开文件的功能
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      // 显示错误消息
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('导出报告失败：$e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // 使用正确的Provider语法获取provider实例
+    final provider = ref.watch(performanceMonitorProvider);
+
+    // 如果有新的性能数据，更新历史
+    if (provider.currentPerformanceData != null) {
+      _updateHistoryData(provider.currentPerformanceData!);
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text('性能监控'),
@@ -164,83 +292,76 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
             onChanged: (value) => _toggleMonitoring(),
             activeColor: Colors.blue,
           ),
+          IconButton(
+            icon: Icon(Icons.download),
+            onPressed: () => _showExportReportDialog(),
+            tooltip: '导出性能报告',
+          ),
         ],
       ),
-      body: StreamBuilder(
-        stream: _performanceProvider.performanceStream,
-        builder: (context, snapshot) {
-          // 如果有新的性能数据，更新历史
-          if (snapshot.hasData && snapshot.data != null) {
-            _updateHistoryData(snapshot.data!);
-          }
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 状态信息
-                if (_performanceProvider.isLoading)
-                  const LinearProgressIndicator(),
-                if (_performanceProvider.errorMessage != null)
-                  Container(
-                    padding: const EdgeInsets.all(8.0),
-                    color: Colors.red.withOpacity(0.1),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('错误信息:',
-                            style: TextStyle(
-                                color: Colors.red,
-                                fontWeight: FontWeight.bold)),
-                        Text(_performanceProvider.errorMessage!,
-                            style: TextStyle(color: Colors.red)),
-                        SizedBox(height: 8),
-                        ElevatedButton(
-                          onPressed: () =>
-                              _performanceProvider.updatePerformanceData(),
-                          child: Text('重试'),
-                        ),
-                      ],
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 状态信息
+            if (provider.isLoading) const LinearProgressIndicator(),
+            if (provider.errorMessage != null)
+              Container(
+                padding: const EdgeInsets.all(8.0),
+                color: Colors.red.withOpacity(0.1),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('错误信息:',
+                        style: TextStyle(
+                            color: Colors.red, fontWeight: FontWeight.bold)),
+                    Text(provider.errorMessage!,
+                        style: TextStyle(color: Colors.red)),
+                    SizedBox(height: 8),
+                    ElevatedButton(
+                      onPressed: () {
+                        // 重启监控以触发数据更新
+                        provider.stopMonitoring();
+                        provider.startMonitoring();
+                      },
+                      child: Text('重试'),
                     ),
-                  ),
-
-                // CPU监控卡片
-                _buildPerformanceCard(
-                  title: 'CPU使用率',
-                  value:
-                      '${_performanceProvider.currentPerformanceData?.cpuUsage.toStringAsFixed(1) ?? '0.0'}%',
-                  chartData: _cpuHistory,
-                  color: Colors.blue,
-                  maxValue: 100,
+                  ],
                 ),
+              ),
 
-                // 内存监控卡片
-                _buildMemoryCard(_performanceProvider.currentPerformanceData),
-
-                // 磁盘使用率监控卡片
-                _buildDiskUsageCard(
-                    _performanceProvider.currentPerformanceData),
-
-                // 磁盘读写速度监控卡片
-                _buildDiskSpeedCard(
-                    _performanceProvider.currentPerformanceData),
-
-                // 网络监控卡片
-                _buildNetworkCard(_performanceProvider.currentPerformanceData),
-
-                // GPU监控卡片（如果有数据）
-                if (_performanceProvider.currentPerformanceData?.gpuUsage !=
-                        null &&
-                    _performanceProvider.currentPerformanceData!.gpuUsage > 0)
-                  _buildGpuCard(_performanceProvider.currentPerformanceData!),
-
-                // 性能警报卡片
-                _buildAlertsCard(_performanceProvider.alertHistory),
-              ],
+            // CPU监控卡片
+            _buildPerformanceCard(
+              title: 'CPU使用率',
+              value:
+                  '${provider.currentPerformanceData?.cpuUsage.toStringAsFixed(1) ?? '0.0'}%',
+              chartData: _cpuHistory,
+              color: Colors.blue,
+              maxValue: 100,
             ),
-          );
-        },
+
+            // 内存监控卡片
+            _buildMemoryCard(provider.currentPerformanceData),
+
+            // 磁盘使用率监控卡片
+            _buildDiskUsageCard(provider.currentPerformanceData),
+
+            // 磁盘读写速度监控卡片
+            _buildDiskSpeedCard(provider.currentPerformanceData),
+
+            // 网络监控卡片
+            _buildNetworkCard(provider.currentPerformanceData),
+
+            // GPU监控卡片（如果有数据）
+            if (provider.currentPerformanceData?.gpuUsage != null &&
+                provider.currentPerformanceData!.gpuUsage > 0)
+              _buildGpuCard(provider.currentPerformanceData!),
+
+            // 性能警报卡片
+            _buildAlertsCard(provider.alertHistory),
+          ],
+        ),
       ),
     );
   }

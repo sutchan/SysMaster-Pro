@@ -249,7 +249,6 @@ class _NavigationItem extends StatelessWidget {
   final String? badge;
 
   const _NavigationItem({
-    super.key,
     required this.icon,
     required this.title,
     required this.isSelected,

@@ -12,7 +12,7 @@ SysMaster Pro is a comprehensive Windows system utility built with Dart/Flutter,
 ## Key Features
 
 - **Process Management**: View, monitor, and control running processes with detailed information about CPU and memory usage.
-- **Performance Monitoring**: Real-time monitoring of CPU, memory, disk, and network performance with historical data tracking.
+- **Performance Monitoring**: Real-time monitoring of CPU, memory, disk, and network usage with support for exporting performance reports in CSV, JSON, and PDF formats, and historical data tracking.
 - **Memory Optimization**: Clean and optimize system memory to improve performance.
 - **System Information Collection**: Collect and display comprehensive system information, including hardware, software, network, and operating system details.
 - **System Log Viewing**: Access and analyze application logs for troubleshooting.

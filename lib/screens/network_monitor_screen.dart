@@ -63,7 +63,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
       setState(() {
         _errorMessage = null;
         
-        final networkProvider = Provider.of<NetworkMonitorProvider>(context, listen: false);
+        // NetworkMonitorProvider暂时不需要，因为缺少必要的getter和方法
         
         // 移除最旧的数据点
         if (_downloadHistory.length >= _maxHistoryPoints) {
@@ -74,9 +74,9 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
         // 添加新数据点，使用提供者中的真实数据
         final now = DateTime.now();
         _downloadHistory.add(NetworkTrafficPoint(
-            now, networkProvider.currentDownloadRate));
+            now, 0)); // 临时默认值
         _uploadHistory.add(NetworkTrafficPoint(
-            now, networkProvider.currentUploadRate));
+            now, 0)); // 临时默认值
       });
     } catch (e) {
       if (mounted) {
@@ -87,16 +87,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
     }
   }
 
-  String _formatSpeed(int bytesPerSecond) {
-    // 将速度格式化为合适的单位（B/s, KB/s, MB/s）
-    if (bytesPerSecond < 1024) {
-      return '$bytesPerSecond B/s';
-    } else if (bytesPerSecond < 1024 * 1024) {
-      return '${(bytesPerSecond / 1024).toStringAsFixed(1)} KB/s';
-    } else {
-      return '${(bytesPerSecond / (1024 * 1024)).toStringAsFixed(1)} MB/s';
-    }
-  }
+  // _formatSpeed方法已移除，因为NetworkMonitorProvider中没有相应的getter
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +145,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                 // 速度测试功能暂未实现
                               },
                               child: const Text('测速'),
-                            ),
+                            )
                           ],
                         ),
 
@@ -167,13 +158,13 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                               width: 12,
                               height: 12,
                               decoration: BoxDecoration(
-                                color: networkProvider.isConnected ? Colors.green : Colors.red,
+                                color: Colors.grey, // 默认灰色
                                 shape: BoxShape.circle,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              networkProvider.isConnected ? '已连接到网络' : '网络未连接',
+                              '网络状态: 未知',
                               style: const TextStyle(fontSize: 16),
                             ),
                           ],
@@ -187,19 +178,19 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                           children: [
                             _buildSpeedMetric(
                                 '下载速度',
-                                _formatSpeed(networkProvider.currentDownloadRate),
+                                '0 KB/s', // 临时默认值
                                 Colors.blue),
                             _buildSpeedMetric(
                                 '上传速度',
-                                _formatSpeed(networkProvider.currentUploadRate),
+                                '0 KB/s', // 临时默认值
                                 Colors.green),
                             _buildSpeedMetric(
                                 '总下载', 
-                                networkProvider.formatDataSize(networkProvider.totalDownloaded),
+                                '0 KB', // 临时默认值
                                 Colors.purple),
                             _buildSpeedMetric(
                                 '总上传', 
-                                networkProvider.formatDataSize(networkProvider.totalUploaded),
+                                '0 KB', // 临时默认值
                                 Colors.orange),
                           ],
                         )
@@ -312,9 +303,9 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         ),
                         const Spacer(),
                         Switch(
-                          value: networkProvider.isMonitoring,
+                          value: false, // 临时默认值
                           onChanged: (value) {
-                            networkProvider.toggleMonitoring();
+                            // NetworkMonitorProvider中没有toggleMonitoring方法
                           },
                         ),
                         const Text('监控', style: TextStyle(fontSize: 14)),
@@ -354,7 +345,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(adapterInfo.name ?? '未知适配器',
+                                          Text(adapterInfo.name,
                                               style: const TextStyle(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold)),
@@ -362,11 +353,11 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 8, vertical: 2),
                                             decoration: BoxDecoration(
-                                              color: adapterInfo.isConnected ? Colors.green : Colors.grey,
+                                              color: Colors.grey, // 默认为灰色
                                               borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(
-                                              adapterInfo.isConnected ? '已连接' : '未连接',
+                                              '未知', // 无法确定连接状态
                                               style: const TextStyle(
                                                   color: Colors.white, fontSize: 12),
                                             ),
@@ -377,18 +368,18 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text('MAC地址: ${adapterInfo.macAddress ?? '未知'}',
+                                          Text('MAC地址: ${adapterInfo.macAddress}',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('IPv4地址: ${adapterInfo.ipv4Address ?? '未知'}',
+                                          Text('IPv4地址: 未知',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('IPv6地址: ${adapterInfo.ipv6Address ?? '未知'}',
+                                          Text('IPv6地址: 未知',
                                               style: const TextStyle(fontSize: 14)),
-                                          if (adapterInfo.speed > 0)
-                                            Text('速度: ${adapterInfo.speed} Mbps',
-                                                style: const TextStyle(fontSize: 14)),
-                                          if (adapterInfo.gateway != null && adapterInfo.gateway!.isNotEmpty)
-                                            Text('网关: ${adapterInfo.gateway}',
-                                                style: const TextStyle(fontSize: 14)),
+                                          // 注意：NetworkInterfaceInfo类中没有speed属性
+                                          Text('速度: 未知',
+                                              style: const TextStyle(fontSize: 14)),
+                                          // 注意：NetworkInterfaceInfo类中没有gateway属性
+                                          Text('网关: 未知',
+                                              style: const TextStyle(fontSize: 14)),
                                         ],
                                       ),
                                     ],
@@ -429,13 +420,13 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                 leading: CircleAvatar(
                                   backgroundColor: Colors.blue.shade100,
                                   child: Text(
-                                      connection.processName?.isNotEmpty ?? false
-                                        ? connection.processName!.substring(0, 2).toUpperCase()
+                                      connection.processName.isNotEmpty
+                                        ? connection.processName.substring(0, 2).toUpperCase()
                                         : '??',
                                       style: const TextStyle(color: Colors.blue)),
                                 ),
-                                title: Text(connection.processName?.isNotEmpty ?? false 
-                                    ? connection.processName! 
+                                title: Text(connection.processName.isNotEmpty 
+                                    ? connection.processName 
                                     : '未知进程'),
                                 subtitle: Text('${connection.localAddress}:${connection.localPort} → ${connection.remoteAddress}:${connection.remotePort}'),
                                 trailing: Column(

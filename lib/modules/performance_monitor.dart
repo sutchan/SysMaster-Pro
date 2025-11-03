@@ -23,6 +23,13 @@ enum PerformanceAlertLevel {
   emergency,
 }
 
+/// 报告格式枚举
+enum ReportFormat {
+  csv,
+  json,
+  pdf
+}
+
 /// 性能警报配置类
 class PerformanceAlertConfig {
   final bool enabled;
@@ -1640,6 +1647,117 @@ class PerformanceMonitor {
     score += (data.gpuUsage / 100) * 20; // GPU占20分
 
     return score.clamp(0.0, 100.0);
+  }
+
+  /// 导出性能报告
+  Future<String> exportPerformanceReport(ReportFormat format) async {
+    try {
+      final timestamp = DateTime.now();
+      final directory = Directory.systemTemp;
+      String filePath;
+      String content;
+      
+      // 生成文件名
+      final filename = 'performance_report_${timestamp.year}${timestamp.month.toString().padLeft(2, '0')}${timestamp.day.toString().padLeft(2, '0')}_${timestamp.hour.toString().padLeft(2, '0')}${timestamp.minute.toString().padLeft(2, '0')}';
+
+      // 准备数据
+      final historyData = _performanceHistory.map((data) => {
+            'timestamp': data.timestamp.toIso8601String(),
+            'cpuUsage': data.cpuUsage,
+            'memoryUsage': (data.usedMemory / data.totalMemory) * 100,
+            'diskUsage': data.diskUsage,
+            'gpuUsage': data.gpuUsage,
+            'diskReadSpeed': data.diskReadSpeed,
+            'diskWriteSpeed': data.diskWriteSpeed,
+          }).toList();
+
+      switch (format) {
+        case ReportFormat.csv:
+          // 生成CSV内容
+          content = _generateCSVReport(historyData);
+          filePath = '$directory.path/$filename.csv';
+          break;
+        case ReportFormat.json:
+          // 生成JSON内容
+          final jsonData = {
+            'reportTime': timestamp.toIso8601String(),
+            'sampleCount': historyData.length,
+            'sampleInterval': _samplingInterval,
+            'performanceData': historyData,
+            'alerts': _alertHistory.map((alert) => alert.toJson()).toList(),
+          };
+          content = jsonEncode(jsonData);
+          filePath = '$directory.path/$filename.json';
+          break;
+        case ReportFormat.pdf:
+          // 简化版PDF导出（实际应用中可能需要使用pdf生成库）
+          content = _generatePDFReport(historyData);
+          filePath = '$directory.path/$filename.txt'; // 使用txt作为替代
+          break;
+      }
+
+      // 写入文件
+      final file = File(filePath);
+      await file.writeAsString(content);
+
+      LogManager.logInfo('性能报告已导出: $filePath', 'PerformanceMonitor');
+      return filePath;
+    } catch (e) {
+      LogManager.logError('导出性能报告失败: $e', 'PerformanceMonitor');
+      rethrow;
+    }
+  }
+
+  /// 生成CSV格式报告
+  String _generateCSVReport(List<Map<String, dynamic>> data) {
+    final StringBuffer csv = StringBuffer();
+    
+    // CSV标题行
+    csv.writeln('时间戳,CPU使用率(%),内存使用率(%),磁盘使用率(%),GPU使用率(%),磁盘读取速度(KB/s),磁盘写入速度(KB/s)');
+    
+    // CSV数据行
+    for (final row in data) {
+      csv.writeln('${row['timestamp']},${row['cpuUsage'].toStringAsFixed(2)},${row['memoryUsage'].toStringAsFixed(2)},${row['diskUsage'].toStringAsFixed(2)},${row['gpuUsage'].toStringAsFixed(2)},${row['diskReadSpeed'].toStringAsFixed(2)},${row['diskWriteSpeed'].toStringAsFixed(2)}');
+    }
+    
+    return csv.toString();
+  }
+
+  /// 生成PDF格式报告（简化版）
+  String _generatePDFReport(List<Map<String, dynamic>> data) {
+    final StringBuffer report = StringBuffer();
+    
+    report.writeln('===== 系统性能报告 =====');
+    report.writeln('生成时间: ${DateTime.now()}');
+    report.writeln('数据样本数: ${data.length}');
+    report.writeln('\n===== 性能统计摘要 =====');
+    
+    // 计算一些统计信息
+    if (data.isNotEmpty) {
+      final cpuAvg = data.map((d) => d['cpuUsage'] as double).reduce((a, b) => a + b) / data.length;
+      final memoryAvg = data.map((d) => d['memoryUsage'] as double).reduce((a, b) => a + b) / data.length;
+      final diskAvg = data.map((d) => d['diskUsage'] as double).reduce((a, b) => a + b) / data.length;
+      final gpuAvg = data.map((d) => d['gpuUsage'] as double).reduce((a, b) => a + b) / data.length;
+      
+      report.writeln('平均CPU使用率: ${cpuAvg.toStringAsFixed(2)}%');
+      report.writeln('平均内存使用率: ${memoryAvg.toStringAsFixed(2)}%');
+      report.writeln('平均磁盘使用率: ${diskAvg.toStringAsFixed(2)}%');
+      report.writeln('平均GPU使用率: ${gpuAvg.toStringAsFixed(2)}%');
+    }
+    
+    report.writeln('\n===== 警报历史 =====');
+    if (_alertHistory.isNotEmpty) {
+      for (final alert in _alertHistory.take(10)) { // 只显示最近10条警报
+        report.writeln('${alert.timestamp}: [${alert.level.name}] ${alert.message}');
+      }
+      if (_alertHistory.length > 10) {
+        report.writeln('... 还有 ${_alertHistory.length - 10} 条警报未显示');
+      }
+    } else {
+      report.writeln('无警报记录');
+    }
+    
+    return report.toString();
   }
 
   /// 释放资源

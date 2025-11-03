@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'settings_screen.dart';
 import '../pages/maintenance_center_page.dart';
 import '../screens/performance_monitor_screen.dart';
+import '../models/app_config.dart';
 
 // 这个导入已移除，因为它未被使用
 
@@ -130,7 +131,11 @@ class _HomeScreenState extends State<HomeScreen>
                       if (context.mounted) {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => PerformanceMonitorScreen()),
+                          MaterialPageRoute(
+                            builder: (context) => PerformanceMonitorScreen(
+                              config: AppConfig.defaultConfig(), // 临时使用默认配置
+                            ),
+                          ),
                         );
                       }
                     },

@@ -2,8 +2,6 @@
 import 'package:provider/provider.dart';
 import '../../modules/log_manager.dart';
 import '../../providers/system_optimizer_provider.dart';
-import 'dart:io';
-import 'dart:async';
 
 class SystemOptimizerScreen extends StatefulWidget {
   const SystemOptimizerScreen({super.key});
@@ -171,11 +169,9 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
   }
 
   Future<void> _cleanJunkFiles() async {
-    // 创建本地context引用
-    final buildContext = context;
-
+    // 显示确认对话框
     final confirmed = await showDialog<bool>(
-          context: buildContext,
+          context: context,
           builder: (context) => AlertDialog(
             title: const Text('清理垃圾文件'),
             content: const Text('确定要清理所有选中的垃圾文件吗？此操作不可恢复。'),
@@ -194,48 +190,74 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
         false;
 
     if (confirmed) {
-      setState(() {
-        _isOptimizing = true;
-        _progress = 0.0;
-        _statusMessage = '开始清理垃圾文件...';
-        _errorMessage = null;
+      // 使用Future.microtask确保在正确的时机更新UI和执行异步操作
+      Future.microtask(() async {
+        if (!mounted) return;
+        
+        // 在微任务中获取Provider实例
+        final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
+        
+        setState(() {
+          _isOptimizing = true;
+          _progress = 0.0;
+          _statusMessage = '开始清理垃圾文件...';
+          _errorMessage = null;
+        });
+        
+        try {
+          await provider.cleanJunkFiles(
+            onProgress: (progress, message) {
+              if (mounted) {
+                setState(() {
+                  _progress = progress;
+                  _statusMessage = message;
+                });
+              }
+            },
+          );
+
+          if (mounted) {
+            setState(() {
+              _statusMessage = '清理完成';
+            });
+
+            LogManager.logInfo('垃圾文件清理成功', 'SystemOptimizerScreen');
+            
+            // 使用WidgetsBinding确保在build后调用
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('垃圾文件清理完成！')),
+                );
+              }
+            });
+          }
+        } catch (e) {
+          LogManager.logError('清理垃圾文件时出错: $e', 'SystemOptimizerScreen');
+          if (mounted) {
+            setState(() {
+              _statusMessage = '清理出错';
+              _errorMessage = '清理过程中出错: $e';
+            });
+            
+            // 使用WidgetsBinding确保在build后调用
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('清理过程中出错: $e')),
+                );
+              }
+            });
+          }
+        } finally {
+          if (mounted) {
+            setState(() {
+              _isOptimizing = false;
+            });
+          }
+        }
       });
-
-      try {
-        // 通过provider执行垃圾文件清理
-      final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
-      await provider.cleanJunkFiles(
-        onProgress: (progress, message) {
-          setState(() {
-            _progress = progress;
-            _statusMessage = message;
-          });
-        },
-      );
-
-        setState(() {
-          _statusMessage = '清理完成';
-        });
-
-        LogManager.logInfo('垃圾文件清理成功', 'SystemOptimizerScreen');
-      } catch (e) {
-        LogManager.logError('清理垃圾文件时出错: $e', 'SystemOptimizerScreen');
-        setState(() {
-          _statusMessage = '清理出错';
-          _errorMessage = '清理过程中出错: $e';
-        });
-      } finally {
-        setState(() {
-          _isOptimizing = false;
-        });
-      }
-
-      // 检查context是否仍然有效
-      if (buildContext.mounted) {
-        ScaffoldMessenger.of(buildContext).showSnackBar(
-          const SnackBar(content: Text('垃圾文件清理完成！')),
-        );
-      }
+      return; // 提前返回，因为实际工作已经在微任务中处理了
     }
   }
 
@@ -390,9 +412,8 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                         ElevatedButton.icon(
                           icon: const Icon(Icons.search),
                           label: const Text('扫描'),
-                          onPressed: _scanJunkFiles,
-                          enabled: !_isScanning && !_isOptimizing,
-                        ),
+                          onPressed: (!_isScanning && !_isOptimizing) ? _scanJunkFiles : null,
+                        )
                       ],
                     ),
 
@@ -490,33 +511,39 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
 
                                         try {
                                           // 通过provider修改启动项状态
-                                          final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
+                                          final provider = Provider.of<SystemOptimizerProvider>(localContext, listen: false);
                                           await provider.toggleStartupApp(app.name, value);
 
                                           LogManager.logInfo(
                                               '启动项${app.name}已${value ? '启用' : '禁用'}',
                                               'SystemOptimizerScreen');
 
+                                          // 使用WidgetsBinding确保在build后调用
                                           if (localContext.mounted) {
-                                            ScaffoldMessenger.of(localContext)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                  content: Text(
-                                                      '启动项${app.name}已${value ? '启用' : '禁用'}')),
-                                            );
+                                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                                              ScaffoldMessenger.of(localContext)
+                                                  .showSnackBar(
+                                                SnackBar(
+                                                    content: Text(
+                                                        '启动项${app.name}已${value ? '启用' : '禁用'}')),
+                                              );
+                                            });
                                           }
                                         } catch (e) {
                                           LogManager.logError(
                                               '修改启动项${app.name}时出错: $e',
                                               'SystemOptimizerScreen');
 
+                                          // 使用WidgetsBinding确保在build后调用
                                           if (localContext.mounted) {
-                                            ScaffoldMessenger.of(localContext)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                  content:
-                                                      Text('修改启动项失败，请以管理员身份运行')),
-                                            );
+                                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                                              ScaffoldMessenger.of(localContext)
+                                                  .showSnackBar(
+                                                SnackBar(
+                                                    content:
+                                                        Text('修改启动项失败，请以管理员身份运行')),
+                                              );
+                                            });
                                           }
                                         }
                                       },
@@ -604,7 +631,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
 
                                               try {
                                                 // 通过provider修改服务启动类型
-                                                final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
+                                                final provider = Provider.of<SystemOptimizerProvider>(localContext, listen: false);
                                                 await provider.toggleServiceAutoStart(service.displayName, value);
 
                                                 LogManager.logInfo(
@@ -612,12 +639,14 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                                                     'SystemOptimizerScreen');
 
                                                 if (localContext.mounted) {
-                                                  ScaffoldMessenger.of(localContext)
-                                                      .showSnackBar(
-                                                    SnackBar(
-                                                        content: Text(
-                                                            '服务${service.name}启动类型已更新')),
-                                                  );
+                                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                    ScaffoldMessenger.of(localContext)
+                                                        .showSnackBar(
+                                                      SnackBar(
+                                                          content: Text(
+                                                              '服务${service.name}启动类型已更新')),
+                                                    );
+                                                  });
                                                 }
                                               } catch (e) {
                                                 LogManager.logError(

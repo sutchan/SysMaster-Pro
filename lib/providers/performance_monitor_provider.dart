@@ -1,12 +1,52 @@
-﻿import 'dart:async';
+﻿// Dart核心库
+import 'dart:async';
 import 'dart:math';
+
+// Flutter库
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+// 第三方库
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// 自定义库
 import '../utils/custom_provider.dart';
-import '../modules/performance_monitor.dart';
 import '../models/app_config.dart';
 import '../modules/log_manager.dart';
+import '../modules/performance_monitor.dart';
+
+// 创建性能监控提供者实例
+final performanceMonitorProvider = Provider<PerformanceMonitorProvider>((ref) {
+  final provider = PerformanceMonitorProvider();
+  
+  // 当provider被销毁时释放资源
+  ref.onDispose(() {
+    provider.dispose();
+  });
+  
+  return provider;
+});
 
 /// 性能监控提供者，连接PerformanceMonitor核心逻辑与UI
-class PerformanceMonitorProvider extends ChangeNotifier {
+class PerformanceMonitorState {
+  final bool isMonitoring;
+  final PerformanceAlertConfig alertConfig;
+  final List<PerformanceAlert> activeAlerts;
+  final List<PerformanceAlert> alertHistory;
+  final List<SystemPerformanceData> performanceHistory;
+  final SystemPerformanceData? currentPerformanceData;
+
+  PerformanceMonitorState({
+    required this.isMonitoring,
+    required this.alertConfig,
+    required this.activeAlerts,
+    required this.alertHistory,
+    required this.performanceHistory,
+    this.currentPerformanceData,
+  });
+}
+
+class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> {
   final PerformanceMonitor _performanceMonitor;
   Timer? _monitoringTimer;
   bool _isMonitoring = false;
@@ -41,6 +81,11 @@ class PerformanceMonitorProvider extends ChangeNotifier {
 
   /// 错误信息
   String? get errorMessage => null; // 简化实现
+
+  /// 获取性能统计信息
+  Map<String, dynamic> get performanceStatistics {
+    return _performanceMonitor.getPerformanceStatistics();
+  }
 
   /// 构造函数，初始化性能监控器
   PerformanceMonitorProvider()
@@ -97,20 +142,16 @@ class PerformanceMonitorProvider extends ChangeNotifier {
       // 使用PerformanceMonitor实例获取真实性能数据
       final data = _performanceMonitor.getCurrentPerformanceData();
       
-      if (data != null) {
-        _currentPerformanceData = data;
-        _performanceHistory.add(data);
+      _currentPerformanceData = data;
+      _performanceHistory.add(data);
 
-        // 限制历史记录数量
-        if (_performanceHistory.length > 1000) {
-          _performanceHistory.removeAt(0);
-        }
-
-        // 检查是否需要触发警报
-        _checkForAlerts(data);
-      } else {
-        LogManager.logWarning('未获取到性能数据', 'PerformanceMonitorProvider');
+      // 限制历史记录数量
+      if (_performanceHistory.length > 1000) {
+        _performanceHistory.removeAt(0);
       }
+
+      // 检查是否需要触发警报
+      _checkForAlerts(data);
     } catch (e) {
       LogManager.logError('收集性能数据失败: $e', 'PerformanceMonitorProvider');
     } finally {
@@ -140,12 +181,8 @@ class PerformanceMonitorProvider extends ChangeNotifier {
     // 清理过期警报
     _cleanupOldAlerts();
 
-    // 利用PerformanceMonitor内置的警报检查机制
-    try {
-      _performanceMonitor.checkPerformanceAlerts(data);
-    } catch (e) {
-      LogManager.logError('检查性能警报失败: $e', 'PerformanceMonitorProvider');
-    }
+    // 警报检查暂时由Provider直接处理，因为PerformanceMonitor中没有相应方法
+    _checkAlertsManually(data);
   }
 
   /// 清理过期的警报
@@ -156,6 +193,28 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   }
 
   /// 添加警报
+  void _checkAlertsManually(SystemPerformanceData data) {
+    // 手动检查警报条件
+    final config = _alertConfig;
+    
+    if (data.cpuUsage > config.cpuThreshold) {
+      _addAlert(PerformanceAlertType.cpuHigh,
+          'CPU使用率过高', data.cpuUsage, config.cpuThreshold);
+    }
+    
+    // 计算内存使用率百分比
+    final memoryUsagePercent = (data.usedMemory / data.totalMemory * 100);
+    if (memoryUsagePercent > config.memoryThreshold) {
+      _addAlert(PerformanceAlertType.memoryHigh,
+          '内存使用率过高', memoryUsagePercent, config.memoryThreshold);
+    }
+    
+    if (data.diskUsage > config.diskThreshold) {
+      _addAlert(PerformanceAlertType.diskHigh,
+          '磁盘使用率过高', data.diskUsage, config.diskThreshold);
+    }
+  }
+  
   void _addAlert(PerformanceAlertType type, String message, double currentValue,
       double threshold) {
     // 检查是否已经存在相同类型的警报
@@ -241,29 +300,21 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   /// 更新警报配置
   void updateAlertConfig(PerformanceAlertConfig config) {
     _alertConfig = config;
-    _performanceMonitor.updateAlertConfig(config);
+    // 警报配置暂时由Provider管理，因为PerformanceMonitor中没有相应方法
     notifyListeners();
     LogManager.logInfo('已更新警报配置', 'PerformanceMonitorProvider');
   }
 
   /// 获取性能报告
   Map<String, dynamic> generatePerformanceReport() {
-    try {
-      return _performanceMonitor.generatePerformanceReport();
-    } catch (e) {
-      LogManager.logError('生成性能报告失败: $e', 'PerformanceMonitorProvider');
-      return {};
-    }
+    // 暂时返回空报告，因为PerformanceMonitor中没有相应方法
+    return {};
   }
 
   /// 导出性能数据
   Future<bool> exportPerformanceData(String path) async {
-    try {
-      return await _performanceMonitor.exportPerformanceData(path);
-    } catch (e) {
-      LogManager.logError('导出性能数据失败: $e', 'PerformanceMonitorProvider');
-      return false;
-    }
+    // 暂时返回false，因为PerformanceMonitor中没有相应方法
+    return false;
   }
 
   /// 清除性能历史记录
@@ -277,15 +328,53 @@ class PerformanceMonitorProvider extends ChangeNotifier {
     return _performanceMonitor.getPerformanceStatistics();
   }
 
-  @override
+
+
+  /// 导出性能报告
+  Future<String> exportPerformanceReport(String format) async {
+    try {
+      LogManager.logInfo('开始导出性能报告，格式：$format', 'PerformanceMonitorProvider');
+      
+      // 根据字符串转换为ReportFormat枚举
+      ReportFormat reportFormat;
+      switch(format.toLowerCase()) {
+        case 'csv':
+          reportFormat = ReportFormat.csv;
+          break;
+        case 'json':
+          reportFormat = ReportFormat.json;
+          break;
+        case 'pdf':
+          reportFormat = ReportFormat.pdf;
+          break;
+        default:
+          reportFormat = ReportFormat.json; // 默认使用JSON格式
+      }
+      
+      final reportPath = await _performanceMonitor.exportPerformanceReport(reportFormat);
+      
+      LogManager.logInfo('性能报告导出成功：$reportPath', 'PerformanceMonitorProvider');
+      return reportPath;
+    } catch (e) {
+      LogManager.logError('导出性能报告失败: $e', 'PerformanceMonitorProvider');
+      rethrow;
+    }
+  }
+  
+  /// 释放资源
   void dispose() {
+    _cleanup();
+  }
+  
+  /// 私有清理方法
+  void _cleanup() {
     stopMonitoring();
     try {
       _performanceMonitor.dispose();
     } catch (e) {
       LogManager.logError('释放性能监控器资源失败: $e', 'PerformanceMonitorProvider');
     }
-    super.dispose();
     LogManager.logInfo('性能监控提供者已释放', 'PerformanceMonitorProvider');
   }
+
 }

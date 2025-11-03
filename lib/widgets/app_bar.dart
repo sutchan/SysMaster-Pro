@@ -14,7 +14,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool isHome;
 
   const CustomAppBar({
-    Key? key,
+    super.key,
     required this.title,
     this.actions,
     this.automaticallyImplyLeading = true,
@@ -25,7 +25,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.foregroundColor,
     this.titleSpacing = NavigationToolbar.kMiddleSpacing,
     this.isHome = false,
-  }) : super(key: key);
+  });
 
   @override
   Size get preferredSize {
@@ -160,13 +160,13 @@ class AppBarActionButton extends StatelessWidget {
   final Color? activeColor;
 
   const AppBarActionButton({
-    Key? key,
+    super.key,
     required this.icon,
     required this.tooltip,
     this.onPressed,
     this.isActive = false,
     this.activeColor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -199,13 +199,13 @@ class ResponsiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? leading;
 
   const ResponsiveAppBar({
-    Key? key,
+    super.key,
     required this.title,
     this.desktopActions,
     this.mobileActions,
     this.automaticallyImplyLeading = true,
     this.leading,
-  }) : super(key: key);
+  });
 
   @override
   Size get preferredSize => Size.fromHeight(kToolbarHeight);
@@ -240,14 +240,14 @@ class SearchableAppBar extends StatefulWidget implements PreferredSizeWidget {
   final ValueChanged<bool>? onSearchModeChanged;
 
   const SearchableAppBar({
-    Key? key,
+    super.key,
     required this.title,
     this.actions,
     this.automaticallyImplyLeading = true,
     this.leading,
     this.onSearchChanged,
     this.onSearchModeChanged,
-  }) : super(key: key);
+  });
 
   @override
   Size get preferredSize => Size.fromHeight(kToolbarHeight);
