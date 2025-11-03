@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../providers/performance_monitor_provider.dart';
 import '../modules/performance_monitor.dart';
 import 'dart:math';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 图表点数据类
 class ChartPoint {
@@ -82,8 +81,8 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
         _performanceProvider.updatePerformanceData();
       }
     } catch (e) {
-      print('初始化监控失败: $e');
       // 错误将由provider处理并显示在UI上
+      _performanceProvider.setError('初始化监控失败: $e');
     }
   }
 
@@ -130,7 +129,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
       _networkHistory.add(ChartPoint(now, totalNetwork.toDouble()));
       if (_networkHistory.length > 60) _networkHistory.removeAt(0);
     } catch (e) {
-      print('更新历史数据失败: $e');
+      _performanceProvider.setError('更新历史数据失败: $e');
     }
   }
 
@@ -167,11 +166,12 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
           ),
         ],
       ),
-      body: Consumer<PerformanceMonitorProvider>(
-        builder: (context, provider, child) {
+      body: StreamBuilder(
+        stream: _performanceProvider.performanceStream,
+        builder: (context, snapshot) {
           // 如果有新的性能数据，更新历史
-          if (provider.currentPerformanceData != null) {
-            _updateHistoryData(provider.currentPerformanceData!);
+          if (snapshot.hasData && snapshot.data != null) {
+            _updateHistoryData(snapshot.data!);
           }
 
           return SingleChildScrollView(
@@ -180,8 +180,9 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 状态信息
-                if (provider.isLoading) const LinearProgressIndicator(),
-                if (provider.errorMessage != null)
+                if (_performanceProvider.isLoading)
+                  const LinearProgressIndicator(),
+                if (_performanceProvider.errorMessage != null)
                   Container(
                     padding: const EdgeInsets.all(8.0),
                     color: Colors.red.withOpacity(0.1),
@@ -192,11 +193,12 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                             style: TextStyle(
                                 color: Colors.red,
                                 fontWeight: FontWeight.bold)),
-                        Text(provider.errorMessage!,
+                        Text(_performanceProvider.errorMessage!,
                             style: TextStyle(color: Colors.red)),
                         SizedBox(height: 8),
                         ElevatedButton(
-                          onPressed: () => provider.updatePerformanceData(),
+                          onPressed: () =>
+                              _performanceProvider.updatePerformanceData(),
                           child: Text('重试'),
                         ),
                       ],
@@ -207,31 +209,34 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                 _buildPerformanceCard(
                   title: 'CPU使用率',
                   value:
-                      '${provider.currentPerformanceData?.cpuUsage.toStringAsFixed(1) ?? '0.0'}%',
+                      '${_performanceProvider.currentPerformanceData?.cpuUsage.toStringAsFixed(1) ?? '0.0'}%',
                   chartData: _cpuHistory,
                   color: Colors.blue,
                   maxValue: 100,
                 ),
 
                 // 内存监控卡片
-                _buildMemoryCard(provider.currentPerformanceData),
+                _buildMemoryCard(_performanceProvider.currentPerformanceData),
 
                 // 磁盘使用率监控卡片
-                _buildDiskUsageCard(provider.currentPerformanceData),
+                _buildDiskUsageCard(
+                    _performanceProvider.currentPerformanceData),
 
                 // 磁盘读写速度监控卡片
-                _buildDiskSpeedCard(provider.currentPerformanceData),
+                _buildDiskSpeedCard(
+                    _performanceProvider.currentPerformanceData),
 
                 // 网络监控卡片
-                _buildNetworkCard(provider.currentPerformanceData),
+                _buildNetworkCard(_performanceProvider.currentPerformanceData),
 
                 // GPU监控卡片（如果有数据）
-                if (provider.currentPerformanceData?.gpuUsage != null &&
-                    provider.currentPerformanceData!.gpuUsage > 0)
-                  _buildGpuCard(provider.currentPerformanceData!),
+                if (_performanceProvider.currentPerformanceData?.gpuUsage !=
+                        null &&
+                    _performanceProvider.currentPerformanceData!.gpuUsage > 0)
+                  _buildGpuCard(_performanceProvider.currentPerformanceData!),
 
                 // 性能警报卡片
-                _buildAlertsCard(provider.alertHistory),
+                _buildAlertsCard(_performanceProvider.alertHistory),
               ],
             ),
           );
