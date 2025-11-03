@@ -1887,8 +1887,8 @@ class PerformanceMonitor {
           report.writeln('\n${level.name.toUpperCase()} (${levelAlerts.length}条):');
           for (final alert in levelAlerts.take(5)) { // 每个级别最多显示5条
             report.writeln('  [${alert.timestamp}] ${alert.type.name}: ${alert.message}');
-            if (alert.details.isNotEmpty) {
-              report.writeln('    详情: ${alert.details}');
+            if (alert.additionalData.isNotEmpty) {
+              report.writeln('    详情: ${alert.additionalData}');
             }
           }
           if (levelAlerts.length > 5) {

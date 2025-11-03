@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:process_run/process_run.dart';
-import '../modules/log_manager.dart';
+import '../utils/log_manager.dart';
 
 /// 进程优先级枚举
 enum ProcessPriority {
@@ -483,6 +483,95 @@ class ProcessManager {
     }
 
     return null;
+  }
+
+  /// 设置进程优先级
+  Future<bool> setProcessPriority(int processId, ProcessPriority priority) async {
+    LogManager.logInfo('设置进程ID: $processId 的优先级为: $priority', 'ProcessManager');
+
+    try {
+      // 检查进程是否存在
+      if (!await isProcessRunning(processId)) {
+        LogManager.logWarning('进程ID: $processId 不存在或已终止', 'ProcessManager');
+        return false;
+      }
+
+      // 检查是否为系统关键进程
+      if (_isSystemCriticalProcess(processId)) {
+        LogManager.logWarning('尝试修改系统关键进程优先级: $processId', 'ProcessManager');
+        return false;
+      }
+
+      if (Platform.isWindows) {
+        return await _setWindowsProcessPriority(processId, priority);
+      } else if (Platform.isLinux || Platform.isMacOS) {
+        return await _setUnixProcessPriority(processId, priority);
+      }
+    } catch (e) {
+      LogManager.logError('设置进程优先级失败: $e', 'ProcessManager');
+    }
+
+    return false;
+  }
+
+  /// 在Windows上设置进程优先级
+  Future<bool> _setWindowsProcessPriority(int processId, ProcessPriority priority) async {
+    try {
+      // Windows优先级常量
+      final Map<ProcessPriority, int> priorityValues = {
+        ProcessPriority.idle: 64,
+        ProcessPriority.belowNormal: 16384,
+        ProcessPriority.normal: 32,
+        ProcessPriority.aboveNormal: 32768,
+        ProcessPriority.high: 128,
+        ProcessPriority.realtime: 256,
+      };
+
+      final priorityValue = priorityValues[priority]!;
+
+      // 使用PowerShell设置进程优先级
+      await runExecutableArguments('powershell', [
+        '-Command',
+        "\$process = Get-Process -Id $processId; \$process.PriorityClass = [System.Diagnostics.ProcessPriorityClass]$priorityValue; \$process.PriorityClass"
+      ]);
+
+      LogManager.logInfo('成功设置Windows进程优先级', 'ProcessManager');
+      return true;
+    } catch (e) {
+      LogManager.logError('Windows设置进程优先级失败: $e', 'ProcessManager');
+      return false;
+    }
+  }
+
+  /// 在Unix系统上设置进程优先级
+  Future<bool> _setUnixProcessPriority(int processId, ProcessPriority priority) async {
+    try {
+      // Unix优先级值 (nice值)
+      final Map<ProcessPriority, int> priorityValues = {
+        ProcessPriority.idle: 19,      // 最低优先级
+        ProcessPriority.belowNormal: 10,
+        ProcessPriority.normal: 0,
+        ProcessPriority.aboveNormal: -5,
+        ProcessPriority.high: -10,
+        ProcessPriority.realtime: -20,  // 最高优先级
+      };
+
+      final priorityValue = priorityValues[priority]!;
+
+      // 使用renice命令设置优先级
+      await runExecutableArguments('renice', [
+        '-n',
+        priorityValue.toString(),
+        '-p',
+        processId.toString(),
+      ]);
+
+      LogManager.logInfo('成功设置Unix进程优先级', 'ProcessManager');
+      return true;
+    } catch (e) {
+      LogManager.logError('Unix设置进程优先级失败: $e', 'ProcessManager');
+      return false;
+    }
   }
 
   /// 根据进程ID获取进程信息

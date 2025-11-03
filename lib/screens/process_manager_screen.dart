@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import '../modules/process_manager.dart';
 import 'dart:async';
+import '../utils/log_manager.dart';
 
 class ProcessManagerScreen extends StatefulWidget {
   const ProcessManagerScreen({super.key});
@@ -127,6 +128,22 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     _filteredProcesses = filtered;
   }
 
+  void _showErrorDialog(String title, String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('确定'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _viewProcessDetails(ProcessInfo process) async {
     if (!mounted) return;
 
@@ -137,44 +154,136 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
 
     await showDialog(
       context: buildContext,
-      builder: (context) => AlertDialog(
-        title: const Text('进程详情'),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildDetailRow('进程名称', process.processName),
-              _buildDetailRow('进程ID', process.processId.toString()),
-              _buildDetailRow(
-                  '可执行文件',
-                  process.executablePath.isEmpty
-                      ? '未知'
-                      : process.executablePath),
-              _buildDetailRow(
-                  'CPU使用率', '${process.cpuUsagePercent.toStringAsFixed(1)}%'),
-              _buildDetailRow('内存使用', '${process.memoryUsageMB} MB'),
-              _buildDetailRow('用户名', process.userName),
-              _buildDetailRow('启动时间', process.startTime.toString()),
-              _buildDetailRow('运行时间', formattedUptime),
-              _buildDetailRow('描述', process.description),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('关闭'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _terminateProcess(process.processId, process.processName, false);
-            },
-            child: const Text('结束进程', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            ProcessPriority? selectedPriority;
+            String priorityStatus = '';
+            bool isLoading = false;
+
+            void _loadCurrentPriority() async {
+              setState(() => isLoading = true);
+              try {
+                final priority = await _processManager?.getProcessPriority(process.processId);
+                if (priority != null) {
+                  // 映射优先级值到枚举
+                  if (priority <= 32) selectedPriority = ProcessPriority.idle;
+                  else if (priority <= 16384) selectedPriority = ProcessPriority.normal;
+                  else if (priority <= 32768) selectedPriority = ProcessPriority.belowNormal;
+                  else if (priority <= 65536) selectedPriority = ProcessPriority.aboveNormal;
+                  else selectedPriority = ProcessPriority.high;
+                }
+              } catch (e) {
+                LogManager.logError('加载进程优先级失败: $e', 'ProcessManagerScreen');
+              } finally {
+                setState(() => isLoading = false);
+              }
+            }
+
+            void _changePriority(ProcessPriority priority) async {
+              setState(() {
+                isLoading = true;
+                priorityStatus = '正在修改优先级...';
+              });
+              
+              try {
+                final success = await _processManager?.setProcessPriority(process.processId, priority);
+                if (success == true) {
+                  selectedPriority = priority;
+                  priorityStatus = '优先级修改成功';
+                  // 刷新进程列表
+                  _refreshProcesses();
+                } else {
+                  priorityStatus = '优先级修改失败，可能是系统关键进程或权限不足';
+                }
+              } catch (e) {
+                priorityStatus = '修改失败: $e';
+                LogManager.logError('修改进程优先级失败: $e', 'ProcessManagerScreen');
+              } finally {
+                setState(() => isLoading = false);
+              }
+            }
+
+            // 初始加载优先级
+            if (selectedPriority == null && !isLoading) {
+              _loadCurrentPriority();
+            }
+
+            return AlertDialog(
+              title: Text('进程详情 - ${process.processName}'),
+              content: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildDetailRow('进程名称', process.processName),
+                    _buildDetailRow('进程ID', process.processId.toString()),
+                    _buildDetailRow(
+                        '可执行文件',
+                        process.executablePath.isEmpty
+                            ? '未知'
+                            : process.executablePath),
+                    _buildDetailRow(
+                        'CPU使用率', '${process.cpuUsagePercent.toStringAsFixed(1)}%'),
+                    _buildDetailRow('内存使用', '${process.memoryUsageMB} MB'),
+                    _buildDetailRow('用户名', process.userName),
+                    _buildDetailRow('启动时间', process.startTime.toString()),
+                    _buildDetailRow('运行时间', formattedUptime),
+                    _buildDetailRow('描述', process.description),
+                    const SizedBox(height: 20),
+                    const Text('进程优先级:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 10),
+                    isLoading ? const CircularProgressIndicator() : Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _buildPriorityButton(ProcessPriority.idle, '空闲', selectedPriority, _changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.belowNormal, '低于正常', selectedPriority, _changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.normal, '正常', selectedPriority, _changePriority, isLoading),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _buildPriorityButton(ProcessPriority.aboveNormal, '高于正常', selectedPriority, _changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.high, '高', selectedPriority, _changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.realtime, '实时', selectedPriority, _changePriority, isLoading, isDanger: true),
+                          ],
+                        ),
+                        if (priorityStatus.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: Text(
+                              priorityStatus,
+                              style: TextStyle(
+                                color: priorityStatus.contains('成功') ? Colors.green : Colors.red,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('关闭'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _terminateProcess(process.processId, process.processName, false);
+                  },
+                  child: const Text('结束进程', style: TextStyle(color: Colors.red)),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
@@ -246,7 +355,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
           ScaffoldMessenger.of(buildContext).showSnackBar(
             SnackBar(content: Text('进程 $name 已成功结束')),
           );
-          await _loadProcesses();
+          _refreshProcesses();
         } else {
           ScaffoldMessenger.of(buildContext).showSnackBar(
             SnackBar(content: Text('结束进程失败')),
@@ -257,9 +366,43 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
           ScaffoldMessenger.of(buildContext).showSnackBar(
             SnackBar(content: Text('结束进程时出错: $e')),
           );
+          LogManager.logError('结束进程失败: $e', 'ProcessManagerScreen');
         }
       }
     }
+  }
+
+  /// 构建优先级按钮
+  Widget _buildPriorityButton(
+    ProcessPriority priority,
+    String label,
+    ProcessPriority? selectedPriority,
+    Function(ProcessPriority) onPressed,
+    bool isLoading,
+    {bool isDanger = false}
+  ) {
+    final isSelected = selectedPriority == priority;
+    return ElevatedButton(
+      onPressed: isLoading ? null : () => onPressed(priority),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: isSelected
+          ? (isDanger ? Colors.red : Colors.blue)
+          : (isDanger ? Colors.red.shade100 : Colors.grey.shade100),
+        foregroundColor: isSelected ? Colors.white : Colors.black87,
+        minimumSize: const Size(80, 40),
+      ),
+      child: Text(label, style: const TextStyle(fontSize: 12)),
+    );
+  }
+
+  /// 刷新进程列表
+  void _refreshProcesses() {
+    // 立即刷新进程列表
+    setState(() {
+      _isLoading = true;
+    });
+    _loadProcesses();
+  }
   }
 
   String _formatMemory(int mb) {
