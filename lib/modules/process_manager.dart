@@ -506,8 +506,6 @@ class ProcessManager {
             for (var process in processesJson) {
               // 将JSON数据转换为ProcessInfo对象
               final processId = process['Id'] ?? 0;
-              final _processName = process['ProcessName'] ?? '未知'; // 暂时未使用
-              final _executablePath = process['Path'] ?? ''; // 暂时未使用
               
               // 获取完整进程信息
               final fullProcessInfo = await getProcessById(processId);

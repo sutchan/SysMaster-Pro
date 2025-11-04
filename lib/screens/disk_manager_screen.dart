@@ -3,7 +3,7 @@ import '../../utils/file_util.dart';
 import '../../modules/log_manager.dart' as log;
 import 'dart:io';
 import 'dart:async';
-import 'dart:math';
+import 'dart:math' as math;
 import 'package:process_run/process_run.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
@@ -660,22 +660,22 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
   // 获取模拟文件分类数据
   List<FileCategory> _getMockFileCategories() {
-    final random = Random();
+    final random = math.Random();
     return [
       FileCategory(
-          '图片', (15 + random.nextInt(10)) * 1024 * 1024 * 1024, Colors.blue),
+          '图片', ((15 + random.nextInt(10)) * 1024 * 1024 * 1024).toInt(), Colors.blue),
       FileCategory(
-          '视频', (45 + random.nextInt(15)) * 1024 * 1024 * 1024, Colors.red),
+          '视频', ((45 + random.nextInt(15)) * 1024 * 1024 * 1024).toInt(), Colors.red),
       FileCategory(
-          '音频', (8 + random.nextInt(5)) * 1024 * 1024 * 1024, Colors.green),
+          '音频', ((8 + random.nextInt(5)) * 1024 * 1024 * 1024).toInt(), Colors.green),
       FileCategory(
-          '文档', (12 + random.nextInt(6)) * 1024 * 1024 * 1024, Colors.purple),
-      FileCategory('应用程序', (18 + random.nextInt(10)) * 1024 * 1024 * 1024,
+          '文档', ((12 + random.nextInt(6)) * 1024 * 1024 * 1024).toInt(), Colors.purple),
+      FileCategory('应用程序', ((18 + random.nextInt(10)) * 1024 * 1024 * 1024).toInt(),
           Colors.orange),
-      FileCategory('压缩文件', (25 + random.nextInt(10)) * 1024 * 1024 * 1024,
+      FileCategory('压缩文件', ((25 + random.nextInt(10)) * 1024 * 1024 * 1024).toInt(),
           Colors.yellow),
       FileCategory(
-          '其他', (30 + random.nextInt(15)) * 1024 * 1024 * 1024, Colors.grey),
+          '其他', ((30 + random.nextInt(15)) * 1024 * 1024 * 1024).toInt(), Colors.grey),
     ];
   }
 
@@ -822,7 +822,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   // 获取模拟大文件数据
   List<LargeFile> _getMockLargeFiles(String diskId) {
     final List<LargeFile> largeFiles = [];
-    final random = Random();
+    final random = math.Random();
 
     // 扩展路径选择，包含更多常见的用户和系统目录
     final paths = [
@@ -1905,8 +1905,8 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   String _formatBytes(int bytes) {
     if (bytes <= 0) return "0 B";
     const suffixes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
-    var i = (log(bytes) / log(1024)).floor();
-    return '${(bytes / pow(1024, i)).toStringAsFixed(2)} ${suffixes[i]}';
+    var i = (math.log(bytes) / math.log(1024)).floor();
+    return '${(bytes / math.pow(1024, i)).toStringAsFixed(2)} ${suffixes[i]}';
   }
 
   // 磁盘健康检查功能

@@ -1,7 +1,7 @@
 ﻿import 'dart:async';
 import '../utils/custom_provider.dart';
 import '../modules/network_monitor.dart';
-import '../models/app_config.dart';
+
 import '../modules/log_manager.dart' as log;
 
 /// 网络监控Provider类，连接UI和网络监控模块

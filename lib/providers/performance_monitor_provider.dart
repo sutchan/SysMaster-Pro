@@ -2,11 +2,11 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
-import 'dart:math';
+
 
 // 第三方库
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider;
-import '../models/app_config.dart';
+
 import '../modules/log_manager.dart' as log;
 import '../modules/performance_monitor.dart';
 
@@ -123,9 +123,6 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
   /// 性能历史记录
   List<SystemPerformanceData> get performanceHistory => state.performanceHistory;
 
-  /// 是否正在加载
-  bool get isLoading => false; // 简化实现
-
   // 内部状态
   bool _isInitialized = false;
   String? _errorMessage;
@@ -214,12 +211,6 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       log.LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
     }
   }
-  
-  // _cancelMonitoringTimer方法在后面有完整实现
-    } catch (e) {
-      print('取消监控定时器时出错: $e');
-    }
-  }
 
   /// 切换监控状态
   void toggleMonitoring() {
@@ -244,7 +235,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
         _monitoringTimer = null;
       }
     } catch (e) {
-      print('取消监控定时器时出错: $e');
+      log.LogManager.logError('取消监控定时器时出错: $e', 'PerformanceMonitorProvider');
     }
   }
 
@@ -421,30 +412,6 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
     }
   }
 
-  /// 从应用配置加载告警阈值
-  void loadAlertThresholdsFromAppConfig(AppConfig appConfig) {
-    // 使用最低的读写阈值作为统一阈值
-    final minSpeedThreshold = min(
-      appConfig.performanceConfig.diskReadSpeedLowThreshold.toDouble(),
-      appConfig.performanceConfig.diskWriteSpeedLowThreshold.toDouble()
-    );
-    
-    // 更新警报配置
-    final newAlertConfig = state.alertConfig.copyWith(
-      diskSpeedLowThreshold: minSpeedThreshold,
-    );
-    
-    // 更新状态
-    state = PerformanceMonitorState(
-      isMonitoring: state.isMonitoring,
-      alertConfig: newAlertConfig,
-      activeAlerts: state.activeAlerts,
-      alertHistory: state.alertHistory,
-      performanceHistory: state.performanceHistory,
-      currentPerformanceData: state.currentPerformanceData,
-    );
-  }
-
   /// 清除指定类型的警报
   void clearAlert(PerformanceAlertType type) {
     final newActiveAlerts = state.activeAlerts.where((alert) => alert.type != type).toList();
@@ -471,126 +438,9 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
     );
   }
   
-  /// 清除警报历史记录
-  void clearAlertHistory() {
-    state = PerformanceMonitorState(
-      isMonitoring: state.isMonitoring,
-      alertConfig: state.alertConfig,
-      activeAlerts: state.activeAlerts,
-      alertHistory: [],
-      performanceHistory: state.performanceHistory,
-      currentPerformanceData: state.currentPerformanceData,
-    );
-    log.LogManager.logInfo('已清除警报历史记录', 'PerformanceMonitorProvider');
-  }
-  
-  /// 从应用配置加载警报阈值
-  Future<void> loadAlertThresholdsFromAppConfig(dynamic config) async {
-    try {
-      log.LogManager.logInfo('从应用配置加载警报阈值', 'PerformanceMonitorProvider');
-      // 实现从配置加载阈值的逻辑
-    } catch (e) {
-      log.LogManager.logError('加载警报阈值失败: $e', 'PerformanceMonitorProvider');
-    }
-  }
-  
-  /// 导出性能报告
-  Future<String> exportPerformanceReport(String format) async {
-    try {
-      log.LogManager.logInfo('导出$format格式的性能报告', 'PerformanceMonitorProvider');
-      final directory = Directory.systemTemp;
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final filePath = '${directory.path}/performance_report_$timestamp.json';
-      final file = File(filePath);
-      
-      // 生成简单的JSON报告
-      final report = {
-        'generated_at': DateTime.now().toIso8601String(),
-        'alert_history_count': state.alertHistory.length,
-        'active_alerts_count': state.activeAlerts.length
-      };
-      
-      await file.writeAsString(jsonEncode(report));
-      return filePath;
-    } catch (e) {
-      log.LogManager.logError('导出性能报告失败: $e', 'PerformanceMonitorProvider');
-      throw Exception('导出报告失败: $e');
-    }
-  }
-  
-  /// 清理后的代码段
 
-  /// 导出性能报告
-  Future<String> exportPerformanceReport(String format) async {
-    try {
-      log.LogManager.logInfo('导出$format格式的性能报告', 'PerformanceMonitorProvider');
-      // 获取临时目录
-      final directory = Directory.systemTemp;
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      String extension = format.toLowerCase();
-      
-      // 确保扩展名为有效值
-      if (!['csv', 'json', 'pdf'].contains(extension)) {
-        extension = 'json';
-      }
-      
-      final filePath = '${directory.path}/performance_report_$timestamp.$extension';
-      final file = File(filePath);
-      
-      // 根据格式生成报告内容
-      String content;
-      if (extension == 'json') {
-        content = _generateJsonReport();
-      } else if (extension == 'csv') {
-        content = _convertToCSV();
-      } else {
-        // 简化实现，PDF格式返回JSON内容
-        content = _generateJsonReport();
-      }
-      
-      // 写入文件
-      await file.writeAsString(content);
-      log.LogManager.logInfo('性能报告导出成功: $filePath', 'PerformanceMonitorProvider');
-      return filePath;
-    } catch (e) {
-      log.LogManager.logError('导出性能报告失败: $e', 'PerformanceMonitorProvider');
-      throw Exception('导出报告失败: $e');
-    }
-  }
 
-  /// 生成JSON格式报告
-  String _generateJsonReport() {
-    final report = {
-      'generated_at': DateTime.now().toIso8601String(),
-      'alert_history': state.alertHistory.map((alert) => {
-        'timestamp': alert.timestamp.toIso8601String(),
-        'message': alert.message,
-      }).toList(),
-      'active_alerts': state.activeAlerts.map((alert) => {
-        'timestamp': alert.timestamp.toIso8601String(),
-        'message': alert.message,
-      }).toList(),
-    };
-    return jsonEncode(report, indent: 2);
-  }
 
-  /// 转换为CSV格式
-  String _convertToCSV() {
-    final buffer = StringBuffer();
-    buffer.writeln('Timestamp,Message,Type');
-    
-    // 添加警报历史
-    for (final alert in state.alertHistory) {
-      buffer.writeln('"${alert.timestamp.toIso8601String()}","${alert.message}","History"');
-    }
-    
-    // 添加活跃警报
-    for (final alert in state.activeAlerts) {
-      buffer.writeln('"${alert.timestamp.toIso8601String()}","${alert.message}","Active"');
-    }
-    
-    return buffer.toString();
-  }
 
   /// 清除活跃警报
   void clearActiveAlerts() {
@@ -901,12 +751,10 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
   @override
   void dispose() {
     try {
-      stopMonitoring();
-      _performanceMonitor.dispose();
-      _cancelMonitoringTimer();
+      _cleanup();
       log.LogManager.logInfo('性能监控资源已释放', 'PerformanceMonitorProvider');
     } catch (e) {
-      print('释放性能监控资源时出错: $e');
+      log.LogManager.logError('释放性能监控资源时出错: $e', 'PerformanceMonitorProvider');
     } finally {
       super.dispose();
     }

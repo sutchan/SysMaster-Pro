@@ -330,7 +330,9 @@ class PerformanceMonitor {
       // 不重新抛出异常，而是尝试清理资源并继续运行
       try {
         _performanceTimer?.cancel();
-      } catch (e) {}
+      } catch (e) {
+        log.LogManager.logError('取消性能监控定时器时出错: $e', 'PerformanceMonitor');
+      }
 
       // 创建默认数据，确保应用不会崩溃
       _lastPerformanceData = SystemPerformanceData(
@@ -418,7 +420,9 @@ class PerformanceMonitor {
                 }
               });
             }
-          } catch (e) {}
+          } catch (e) {
+            log.LogManager.logError('获取初始性能数据失败: $e', 'PerformanceMonitor');
+          }
         }
       }
 
@@ -677,7 +681,7 @@ class PerformanceMonitor {
     try {
       // 使用PowerShell获取磁盘性能计数器
       final String psCommand = '''
-      Get-Counter -Counter "\PhysicalDisk(_Total)\Disk Read Bytes/sec", "\PhysicalDisk(_Total)\Disk Write Bytes/sec" |
+      Get-Counter -Counter "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec", "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec" |
       Select-Object -ExpandProperty CounterSamples |
       ForEach-Object {
         @{Name = \$_.Path; Value = \$_.CookedValue}
@@ -752,8 +756,8 @@ class PerformanceMonitor {
             final deviceName = parts[2];
             if (!deviceName.startsWith(RegExp(r'[a-z]+\d+$'))) continue;
 
-            readSectors += double.parse(parts[5] ?? '0');
-            writeSectors += double.parse(parts[9] ?? '0');
+            readSectors += double.parse(parts[5]);
+            writeSectors += double.parse(parts[9]);
           }
         }
 
@@ -817,7 +821,7 @@ class PerformanceMonitor {
       // 在Windows系统上使用PowerShell获取GPU使用率
       // 方法1: 使用Windows性能计数器
       final String psCommand = '''
-      Get-Counter -Counter "\GPU Engine(*)\Utilization Percentage" |
+      Get-Counter -Counter "\\GPU Engine(*)\\Utilization Percentage" |
       Select-Object -ExpandProperty CounterSamples |
       Where-Object { \$_.InstanceName -like "engtype_3D*" } |
       Measure-Object -Property CookedValue -Average |
@@ -841,7 +845,7 @@ class PerformanceMonitor {
 
       // 方法2: 如果方法1失败，尝试使用WMI获取GPU信息作为备选
       final String wmiCommand = '''
-      Get-CimInstance -Namespace root\cimv2 -ClassName Win32_VideoController |
+      Get-CimInstance -Namespace root\\cimv2 -ClassName Win32_VideoController |
       Select-Object Name''';
 
       final wmiProcess = await Process.start(
@@ -1903,11 +1907,19 @@ class PerformanceMonitor {
       if (data.totalMemory <= 0) return false;
 
       // 使用配置的阈值进行系统过载检测
-      if (data.cpuUsage >= _alertConfig.cpuOverloadThreshold) overloadCount++;
+      if (data.cpuUsage >= _alertConfig.cpuOverloadThreshold) {
+        overloadCount++;
+      }
       if ((data.usedMemory / data.totalMemory) * 100 >=
-          _alertConfig.memoryOverloadThreshold) overloadCount++;
-      if (data.diskUsage >= _alertConfig.diskOverloadThreshold) overloadCount++;
-      if (data.gpuUsage >= _alertConfig.gpuOverloadThreshold) overloadCount++;
+          _alertConfig.memoryOverloadThreshold) {
+        overloadCount++;
+      }
+      if (data.diskUsage >= _alertConfig.diskOverloadThreshold) {
+        overloadCount++;
+      }
+      if (data.gpuUsage >= _alertConfig.gpuOverloadThreshold) {
+        overloadCount++;
+      }
 
       return overloadCount >= _alertConfig.overloadMetricsCount; // 达到配置的异常指标数量
     } catch (e) {
@@ -1988,9 +2000,8 @@ class PerformanceMonitor {
       final List<String> overloadedMetrics = _getOverloadedMetrics(data);
       final double loadScore = _calculateSystemLoadScore(data);
 
-      String message = '系统过载警报！';
-      message += '\n当前系统负载分数: ${loadScore.toStringAsFixed(1)}/100';
-      message += '\n过载指标: ' + overloadedMetrics.join(', ');
+      String message = '系统过载警报！\n当前系统负载分数: ${loadScore.toStringAsFixed(1)}/100';
+      message += '\n过载指标: ${overloadedMetrics.join(', ')}';
 
       // 添加系统负载阈值检查
       if (loadScore >= _alertConfig.systemLoadThreshold) {
@@ -2352,12 +2363,13 @@ class PerformanceMonitor {
   String _formatBytes(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
-    } else if (bytes < 1048576)
+    } else if (bytes < 1048576) {
       return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    else if (bytes < 1073741824)
+    } else if (bytes < 1073741824) {
       return '${(bytes / 1048576).toStringAsFixed(2)} MB';
-    else
+    } else {
       return '${(bytes / 1073741824).toStringAsFixed(2)} GB';
+    }
   }
 
   /// 释放资源

@@ -55,7 +55,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
   }
 
   void _applyFilters() {
-    _filteredLogs = _logs.where((log) {
+    _filteredLogs = _logs.where((logEntry) {
       // 日志级别过滤
       if (_selectedLogLevel != 'All') {
         // 将字符串日志级别转换为LogLevel枚举
@@ -64,31 +64,31 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
           case 'debug':
             selectedLevel = log.LogLevel.debug;
             break;
-          case 'info':
+            case 'info':
             selectedLevel = log.LogLevel.info;
             break;
-          case 'warning':
+            case 'warning':
             selectedLevel = log.LogLevel.warning;
             break;
-          case 'error':
+            case 'error':
             selectedLevel = log.LogLevel.error;
             break;
-          case 'fatal':
+            case 'fatal':
             selectedLevel = log.LogLevel.fatal;
             break;
           // 忽略不匹配的级别，包括'Verbose'
         }
 
         // 只有当selectedLevel不为null时才进行比较
-        if (selectedLevel != null && log.level != selectedLevel) {
+        if (selectedLevel != null && logEntry.level != selectedLevel) {
           return false;
         }
       }
 
       // 日期范围过滤
       if (_dateRange != null) {
-        if (log.timestamp.isBefore(_dateRange!.start) ||
-            log.timestamp.isAfter(_dateRange!.end)) {
+        if (logEntry.timestamp.isBefore(_dateRange!.start) ||
+            logEntry.timestamp.isAfter(_dateRange!.end)) {
           return false;
         }
       }
@@ -96,9 +96,9 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       // 搜索关键词过滤
       if (_searchQuery.isNotEmpty) {
         final searchLower = _searchQuery.toLowerCase();
-        if (!log.message.toLowerCase().contains(searchLower) &&
-            !log.source.toLowerCase().contains(searchLower) &&
-            !log.level.name.toLowerCase().contains(searchLower)) {
+        if (!logEntry.message.toLowerCase().contains(searchLower) &&
+            !logEntry.source.toLowerCase().contains(searchLower) &&
+            !logEntry.level.name.toLowerCase().contains(searchLower)) {
           return false;
         }
       }
