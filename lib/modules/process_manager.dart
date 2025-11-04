@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:process_run/process_run.dart';
-import '../utils/log_manager.dart' as log;
+import './log_manager.dart' as log;
 
 /// 进程优先级枚举
 enum ProcessPriority {
@@ -496,7 +496,7 @@ class ProcessManager {
         // 在Windows上使用PowerShell检测无响应进程
         final result = await runExecutableArguments('powershell', [
           '-Command',
-          "Get-Process | Where-Object { !$_.Responding } | Select-Object Id, ProcessName, Path, CPU, WorkingSet, StartTime, UserName | ConvertTo-Json"
+          "Get-Process | Where-Object { !\$_.Responding } | Select-Object Id, ProcessName, Path, CPU, WorkingSet, StartTime, UserName | ConvertTo-Json"
         ]);
 
         final output = result.stdout.toString().trim();
@@ -506,8 +506,8 @@ class ProcessManager {
             for (var process in processesJson) {
               // 将JSON数据转换为ProcessInfo对象
               final processId = process['Id'] ?? 0;
-              final processName = process['ProcessName'] ?? '未知';
-              final executablePath = process['Path'] ?? '';
+              final _processName = process['ProcessName'] ?? '未知'; // 暂时未使用
+              final _executablePath = process['Path'] ?? ''; // 暂时未使用
               
               // 获取完整进程信息
               final fullProcessInfo = await getProcessById(processId);

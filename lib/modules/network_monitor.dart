@@ -505,8 +505,6 @@ class NetworkMonitor {
               type = NetworkInterfaceType.loopback;
             } else if (name.startsWith('en')) {
               type = NetworkInterfaceType.wired;
-            } else if (name.startsWith('en')) {
-              type = NetworkInterfaceType.wired;
             } else if (name.startsWith('wi')) {
               type = NetworkInterfaceType.wireless;
             } else if (name.startsWith('utun')) {

@@ -10,8 +10,8 @@ class LogViewerScreen extends StatefulWidget {
 }
 
 class _LogViewerScreenState extends State<LogViewerScreen> {
-  List<LogEntry> _logs = [];
-  List<LogEntry> _filteredLogs = [];
+  List<log.LogEntry> _logs = [];
+  List<log.LogEntry> _filteredLogs = [];
   String _searchQuery = '';
   String _selectedLogLevel = 'All';
   DateTimeRange? _dateRange;
@@ -59,22 +59,22 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       // 日志级别过滤
       if (_selectedLogLevel != 'All') {
         // 将字符串日志级别转换为LogLevel枚举
-        LogLevel? selectedLevel;
+        log.LogLevel? selectedLevel;
         switch (_selectedLogLevel.toLowerCase()) {
           case 'debug':
-            selectedLevel = LogLevel.debug;
+            selectedLevel = log.LogLevel.debug;
             break;
           case 'info':
-            selectedLevel = LogLevel.info;
+            selectedLevel = log.LogLevel.info;
             break;
           case 'warning':
-            selectedLevel = LogLevel.warning;
+            selectedLevel = log.LogLevel.warning;
             break;
           case 'error':
-            selectedLevel = LogLevel.error;
+            selectedLevel = log.LogLevel.error;
             break;
           case 'fatal':
-            selectedLevel = LogLevel.fatal;
+            selectedLevel = log.LogLevel.fatal;
             break;
           // 忽略不匹配的级别，包括'Verbose'
         }

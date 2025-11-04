@@ -31,7 +31,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   Future<void> _loadSettings() async {
     try {
       // 初始化LogManager
-      LogManager.init();
+      log.LogManager.init();
 
       final config = await ConfigManager.loadConfig();
       setState(() {
@@ -930,7 +930,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           TextButton(
             onPressed: () async {
               try {
-                await LogManager.clearLogs();
+                await log.LogManager.clearLogs();
                 _showSnackBar('日志已清除');
               } catch (e) {
                 _showSnackBar('清除日志失败: $e');
@@ -948,7 +948,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   void _openLogsFolder() {
     try {
       // 在Windows上打开日志文件夹
-      String logFolderPath = LogManager.getLogFolderPath();
+      String logFolderPath = log.LogManager.getLogFolderPath();
       if (Directory(logFolderPath).existsSync()) {
         Process.start('explorer.exe', [logFolderPath]);
         log.LogManager.logInfo('已打开日志文件夹', 'SettingsScreen');

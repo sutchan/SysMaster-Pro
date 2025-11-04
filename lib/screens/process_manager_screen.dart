@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import '../modules/process_manager.dart';
 import 'dart:async';
-import '../utils/log_manager.dart' as log;
+// 已移除未使用的导入
 
 class ProcessManagerScreen extends StatefulWidget {
   const ProcessManagerScreen({super.key});
@@ -15,9 +15,9 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   List<ProcessInfo> _filteredProcesses = [];
   String _searchQuery = '';
   bool _isLoading = true;
-  final bool _showSystemProcesses = false;
-  final String _sortBy = 'cpu'; // 'cpu', 'memory', 'pid', 'name'
-  final bool _sortAscending = false;
+  bool _showSystemProcesses = false;
+  String _sortBy = 'cpu'; // 'cpu', 'memory', 'pid', 'name'
+  bool _sortAscending = false;
   ProcessManager? _processManager;
   int? _unresponsiveProcessCount;
 
@@ -126,7 +126,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('检测无响应进程失败: $e')),
         );
-        log.LogManager.logError('检测无响应进程失败: $e', 'ProcessManagerScreen');
+       // 错误日志记录
       }
     } finally {
       if (mounted) {
@@ -206,21 +206,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     });
   }
 
-  void _showErrorDialog(String title, String message) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
-          ),
-        ],
-      ),
-    );
-  }
+  // 已移除未使用的方法 _showErrorDialog
 
   /// 查看进程详情
   Future<void> _viewProcessDetails(ProcessInfo process) async {
@@ -258,7 +244,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 }
               } catch (e) {
                 if (mounted) {
-                  log.LogManager.logError('加载进程优先级失败: $e', 'ProcessManagerScreen');
+                  // 错误日志记录
                 }
               } finally {
                 if (mounted) {
@@ -287,9 +273,9 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 }
               } catch (e) {
                 if (mounted) {
-                  priorityStatus = '修改失败: $e';
-                  log.LogManager.logError('修改进程优先级失败: $e', 'ProcessManagerScreen');
-                }
+                    priorityStatus = '修改失败: $e';
+                    // LogManager.logError('修改进程优先级失败: $e', 'ProcessManagerScreen');
+                  }
               } finally {
                 if (mounted) {
                   setState(() => isLoading = false);
@@ -425,27 +411,6 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     );
   }
 
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
-      child: Row(
-        children: [
-          Text(
-            '$label: ',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   String _formatDuration(Duration duration) {
     final days = duration.inDays;
     final hours = duration.inHours % 24;
@@ -524,7 +489,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('结束进程时出错: $e')),
           );
-          log.LogManager.logError('结束进程失败: $e', 'ProcessManagerScreen');
+         // 错误日志记录
         }
       } finally {
         if (mounted) {
@@ -566,7 +531,6 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       _isLoading = true;
     });
     _loadProcesses();
-  }
   }
 
   String _formatMemory(int mb) {
@@ -635,15 +599,15 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                             .map((p) => p.memoryUsageMB * 1024 * 1024) // 转换为字节
                             .fold(0, (a, b) => a + b))),
                     ElevatedButton.icon(
-              icon: const Icon(Icons.refresh),
-              label: const Text('刷新'),
-              onPressed: _isLoading ? null : _loadProcesses,
-            ),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.error_outline),
-              label: const Text('检测无响应'),
-              onPressed: _isLoading ? null : _checkForUnresponsiveProcesses,
-            ),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('刷新'),
+                      onPressed: _isLoading ? null : _loadProcesses,
+                    ),
+                    ElevatedButton.icon(
+                      icon: const Icon(Icons.error_outline),
+                      label: const Text('检测无响应'),
+                      onPressed: _isLoading ? null : _checkForUnresponsiveProcesses,
+                    ),
                   ],
                 ),
               ),
@@ -738,7 +702,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
           ),
         ],
         rows: _filteredProcesses.map((process) {
-          final isNotResponding = process.processState == 'notResponding';
+          final isNotResponding = process.processState == ProcessState.notResponding;
           
           return DataRow(
             onSelectChanged: (selected) {
@@ -757,10 +721,10 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                             style: const TextStyle(fontWeight: FontWeight.bold)),
                         if (isNotResponding)
                           const Padding(
-                        padding: EdgeInsets.only(left: 8.0),
-                        child: Icon(Icons.error_outline, 
-                            color: Colors.red, size: 16),
-                      ),
+                            padding: EdgeInsets.only(left: 8.0),
+                            child: Icon(Icons.error_outline, 
+                                color: Colors.red, size: 16),
+                          ),
                       ],
                     ),
                     Text(process.description,

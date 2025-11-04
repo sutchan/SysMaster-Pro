@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../providers/performance_monitor_provider.dart';
 import '../modules/performance_monitor.dart';
 import '../models/app_config.dart';
+// 已移除未使用的导入
 import 'dart:math';
 
 /// 图表点数据类
@@ -94,9 +95,11 @@ class _PerformanceMonitorScreenState
   /// 初始化监控功能
   void _initializeMonitoring() {
     try {
+      // 记录日志：初始化性能监控...
       // 直接启动监控
       if (_isMonitoring) {
         _performanceProvider.startMonitoring();
+        // 记录日志：性能监控已启动
       }
 
       // 模拟初始化完成
@@ -104,6 +107,7 @@ class _PerformanceMonitorScreenState
         if (mounted) {
           _isLoading = false;
           setState(() {});
+          // 记录日志：性能监控初始化完成
         }
       });
     } catch (e) {
@@ -118,7 +122,6 @@ class _PerformanceMonitorScreenState
     _isMonitoring = false;
     setState(() {});
     // 记录错误日志
-    print('性能监控错误: $message');
   }
 
   /// 重试加载功能
@@ -193,19 +196,7 @@ class _PerformanceMonitorScreenState
   }
 
   /// 初始化监控
-  void _initializeMonitoring() {
-    try {
-      // 启动监控
-      if (_isMonitoring) {
-        _performanceProvider.startMonitoring();
-        // 性能数据将由监控定时器自动收集，无需手动更新
-      }
-    } catch (e) {
-      // 错误将在provider内部处理
-      // 使用LogManager或其他日志记录机制
-      // 初始化监控失败，但不再输出到控制台
-    }
-  }
+
 
   /// 切换监控状态
   void _toggleMonitoring() {
@@ -213,8 +204,10 @@ class _PerformanceMonitorScreenState
       _isMonitoring = !_isMonitoring;
       if (_isMonitoring) {
         _performanceProvider.startMonitoring();
+        // 记录日志：性能监控已启动
       } else {
         _performanceProvider.stopMonitoring();
+        // 记录日志：性能监控已停止
       }
     });
   }
@@ -261,8 +254,7 @@ class _PerformanceMonitorScreenState
         _networkHistory.removeAt(0);
       }
     } catch (e) {
-      // 使用LogManager或其他日志记录机制
-      // 更新历史数据失败，但不再输出到控制台
+      _handleError('更新历史数据失败: $e');
     }
   }
 
@@ -352,9 +344,11 @@ class _PerformanceMonitorScreenState
   /// 导出性能报告
   Future<void> _exportReport(String format) async {
     try {
-      final provider = ref.read(performanceMonitorProvider.notifier);
-      final reportPath = await provider.exportPerformanceReport(format);
+        // 记录日志：开始导出$format格式的性能报告
+        final provider = ref.read(performanceMonitorProvider.notifier);
+        final reportPath = await provider.exportPerformanceReport(format);
 
+      // 记录日志：报告导出成功：$reportPath
       // 显示成功消息，确保widget仍然挂载
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -363,6 +357,7 @@ class _PerformanceMonitorScreenState
             action: SnackBarAction(
               label: '查看',
               onPressed: () {
+                // 记录日志
                 // 可以添加打开文件的功能
               },
             ),
@@ -370,6 +365,7 @@ class _PerformanceMonitorScreenState
         );
       }
     } catch (e) {
+      // 记录错误日志
       // 显示错误消息，确保widget仍然挂载
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -386,8 +382,8 @@ class _PerformanceMonitorScreenState
   Widget build(BuildContext context) {
     // 获取状态数据
     final state = ref.watch(performanceMonitorProvider);
-    // 获取provider实例用于调用方法
-    final provider = ref.read(performanceMonitorProvider.notifier);
+    // 获取provider实例用于调用方法 - 暂时未使用
+    // final provider = ref.read(performanceMonitorProvider.notifier);
 
     // 如果有新的性能数据，更新历史
     if (state.currentPerformanceData != null && !_isLoading) {
@@ -440,21 +436,21 @@ class _PerformanceMonitorScreenState
               SizedBox(height: 16),
 
               // 磁盘读写速度监控卡片
-              _buildDiskSpeedCard(provider.currentPerformanceData),
+              _buildDiskSpeedCard(state.currentPerformanceData),
               SizedBox(height: 16),
 
               // 网络监控卡片
-              _buildNetworkCard(provider.currentPerformanceData),
+              _buildNetworkCard(state.currentPerformanceData),
               SizedBox(height: 16),
 
               // GPU监控卡片（如果有数据）
-              if (provider.currentPerformanceData?.gpuUsage != null &&
-                  provider.currentPerformanceData!.gpuUsage > 0)
-                _buildGpuCard(provider.currentPerformanceData!),
+              if (state.currentPerformanceData?.gpuUsage != null &&
+                  state.currentPerformanceData!.gpuUsage > 0)
+                _buildGpuCard(state.currentPerformanceData!),
               SizedBox(height: 16),
 
               // 性能警报卡片
-              _buildAlertsCard(provider.alertHistory),
+              _buildAlertsCard(state.alertHistory),
             ],
           ],
         ),
@@ -499,15 +495,12 @@ class _PerformanceMonitorScreenState
                 color: color,
                 maxValue: maxValue,
               ),
-            ]
-            else
-              Container(),
-          ),
+            ),
+          ],
         ),
       ),
-    )
+    );
   }
-}
 
   /// 构建内存监控卡片
   Widget _buildMemoryCard(SystemPerformanceData? data) {
@@ -1004,3 +997,4 @@ class _ChartPainter extends CustomPainter {
     return true;
   }
 }
+

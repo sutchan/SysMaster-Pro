@@ -24,11 +24,7 @@ enum PerformanceAlertLevel {
 }
 
 /// 报告格式枚举
-enum ReportFormat {
-  csv,
-  json,
-  pdf
-}
+enum ReportFormat { csv, json, pdf }
 
 /// 性能警报配置类
 class PerformanceAlertConfig {
@@ -40,6 +36,14 @@ class PerformanceAlertConfig {
   final double diskSpeedLowThreshold; // 磁盘读写速度低阈值 (KB/s)
   final Duration alertCooldown;
   final Map<PerformanceAlertLevel, Duration> levelThresholds;
+
+  // 系统过载检测相关阈值
+  final double cpuOverloadThreshold;
+  final double memoryOverloadThreshold;
+  final double diskOverloadThreshold;
+  final double gpuOverloadThreshold;
+  final int overloadMetricsCount;
+  final double systemLoadThreshold;
 
   const PerformanceAlertConfig({
     this.enabled = true,
@@ -54,6 +58,14 @@ class PerformanceAlertConfig {
       PerformanceAlertLevel.critical: Duration(minutes: 2),
       PerformanceAlertLevel.emergency: Duration(minutes: 5),
     },
+
+    // 系统过载检测默认值
+    this.cpuOverloadThreshold = 70.0,
+    this.memoryOverloadThreshold = 75.0,
+    this.diskOverloadThreshold = 80.0,
+    this.gpuOverloadThreshold = 75.0,
+    this.overloadMetricsCount = 2, // 至少两项指标异常触发系统过载警报
+    this.systemLoadThreshold = 70.0, // 系统负载分数阈值
   });
 
   PerformanceAlertConfig copyWith({
@@ -65,6 +77,12 @@ class PerformanceAlertConfig {
     double? diskSpeedLowThreshold,
     Duration? alertCooldown,
     Map<PerformanceAlertLevel, Duration>? levelThresholds,
+    double? cpuOverloadThreshold,
+    double? memoryOverloadThreshold,
+    double? diskOverloadThreshold,
+    double? gpuOverloadThreshold,
+    int? overloadMetricsCount,
+    double? systemLoadThreshold,
   }) {
     return PerformanceAlertConfig(
       enabled: enabled ?? this.enabled,
@@ -76,6 +94,16 @@ class PerformanceAlertConfig {
           diskSpeedLowThreshold ?? this.diskSpeedLowThreshold,
       alertCooldown: alertCooldown ?? this.alertCooldown,
       levelThresholds: levelThresholds ?? this.levelThresholds,
+
+      // 过载检测配置的复制
+      cpuOverloadThreshold: cpuOverloadThreshold ?? this.cpuOverloadThreshold,
+      memoryOverloadThreshold:
+          memoryOverloadThreshold ?? this.memoryOverloadThreshold,
+      diskOverloadThreshold:
+          diskOverloadThreshold ?? this.diskOverloadThreshold,
+      gpuOverloadThreshold: gpuOverloadThreshold ?? this.gpuOverloadThreshold,
+      overloadMetricsCount: overloadMetricsCount ?? this.overloadMetricsCount,
+      systemLoadThreshold: systemLoadThreshold ?? this.systemLoadThreshold,
     );
   }
 }
@@ -209,12 +237,14 @@ class PerformanceMonitor {
 
   /// 检查性能监控器是否已初始化
   bool get isInitialized => _initialized;
-  final StreamController<PerformanceAlert> _alertController = 
+  final StreamController<PerformanceAlert> _alertController =
       StreamController<PerformanceAlert>.broadcast();
   final List<PerformanceAlert> _alertHistory = [];
   final List<PerformanceAlert> _activeAlerts = [];
   final Map<PerformanceAlertType, DateTime> _lastAlertTimes = {};
   SystemPerformanceData? _prevPerformanceData;
+
+  // 性能数据历史记录，用于趋势分析
 
   /// 初始化性能监控器
   void initialize({
@@ -253,7 +283,8 @@ class PerformanceMonitor {
           _performanceHistory.add(data);
           log.LogManager.logInfo('初始性能数据已收集', 'PerformanceMonitor');
         } catch (addError) {
-          log.LogManager.logError('添加初始性能数据失败: $addError', 'PerformanceMonitor');
+          log.LogManager.logError(
+              '添加初始性能数据失败: $addError', 'PerformanceMonitor');
         }
       }).catchError((error) {
         log.LogManager.logError('收集初始性能数据失败: $error', 'PerformanceMonitor');
@@ -277,7 +308,7 @@ class PerformanceMonitor {
       try {
         // 确保之前的定时器已取消（如果存在）
         _performanceTimer?.cancel();
-      } catch (_) {
+      } catch (e) {
         // 忽略错误
       }
 
@@ -299,7 +330,7 @@ class PerformanceMonitor {
       // 不重新抛出异常，而是尝试清理资源并继续运行
       try {
         _performanceTimer?.cancel();
-      } catch (_) {}
+      } catch (e) {}
 
       // 创建默认数据，确保应用不会崩溃
       _lastPerformanceData = SystemPerformanceData(
@@ -373,17 +404,21 @@ class PerformanceMonitor {
           log.LogManager.logInfo(
               '性能监控定时器已重启，新的间隔: $_samplingInterval秒', 'PerformanceMonitor');
         } catch (timerError) {
-          log.LogManager.logError('重启性能监控定时器失败: $timerError', 'PerformanceMonitor');
+          log.LogManager.logError(
+              '重启性能监控定时器失败: $timerError', 'PerformanceMonitor');
           // 尝试最小化的恢复
           try {
             if (_performanceTimer?.isActive == false) {
               _performanceTimer = Timer.periodic(Duration(seconds: 1), (timer) {
                 try {
                   _updatePerformanceData();
-                } catch (_) {}
+                } catch (e) {
+                  log.LogManager.logError(
+                      '恢复模式下更新性能数据失败: $e', 'PerformanceMonitor');
+                }
               });
             }
-          } catch (_) {}
+          } catch (e) {}
         }
       }
 
@@ -551,25 +586,28 @@ class PerformanceMonitor {
         }
       }
 
-      // 模拟磁盘读写速度
+      // 获取实际磁盘读写速度
       double diskReadSpeed = 0.0;
       double diskWriteSpeed = 0.0;
       if (_enableDiskMonitoring) {
-        // 模拟磁盘读写速度数据
-        diskReadSpeed = 100 + (DateTime.now().millisecond / 1000.0) * 500;
-        diskWriteSpeed = 50 + (DateTime.now().millisecond / 1500.0) * 300;
+        try {
+          final diskIO = await _getDiskIO();
+          diskReadSpeed = diskIO['readSpeed'] ?? 0.0;
+          diskWriteSpeed = diskIO['writeSpeed'] ?? 0.0;
+        } catch (e) {
+          log.LogManager.logError('获取磁盘I/O速度失败: $e', 'PerformanceMonitor');
+        }
       }
 
-      // 模拟GPU使用率
+      // 获取实际GPU使用率
       double gpuUsage = 0.0;
       if (_enableCpuMonitoring) {
-        // 模拟GPU使用率数据，与CPU使用率相关
-        gpuUsage = (0.0 >
-                cpuUsage * 0.7 + (DateTime.now().millisecond / 1000.0) * 10 - 5)
-            ? 0.0
-            : cpuUsage * 0.7 + (DateTime.now().millisecond / 1000.0) * 10 - 5;
-        if (gpuUsage > 100.0) gpuUsage = 100.0;
-        gpuUsage = gpuUsage.clamp(0.0, 100.0);
+        try {
+          gpuUsage = await _getGPUUsage();
+          gpuUsage = gpuUsage.clamp(0.0, 100.0);
+        } catch (e) {
+          log.LogManager.logError('获取GPU使用率失败: $e', 'PerformanceMonitor');
+        }
       }
 
       return SystemPerformanceData(
@@ -608,6 +646,220 @@ class PerformanceMonitor {
         timestamp: DateTime.now(),
       );
     }
+  }
+
+  /// 获取磁盘I/O性能数据（平台无关方法）
+  Future<Map<String, dynamic>> _getDiskIO() async {
+    final diskIO = <String, dynamic>{
+      'readSpeed': 0.0,
+      'writeSpeed': 0.0,
+    };
+
+    if (Platform.isWindows) {
+      return _getDiskIOWindows();
+    } else if (Platform.isLinux) {
+      return _getDiskIOLinux();
+    } else if (Platform.isMacOS) {
+      return _getDiskIOMacOS();
+    }
+
+    log.LogManager.logWarning('不支持的操作系统，无法获取磁盘I/O数据', 'PerformanceMonitor');
+    return diskIO;
+  }
+
+  /// 获取Windows系统磁盘I/O性能数据
+  Future<Map<String, dynamic>> _getDiskIOWindows() async {
+    final diskIO = <String, dynamic>{
+      'readSpeed': 0.0,
+      'writeSpeed': 0.0,
+    };
+
+    try {
+      // 使用PowerShell获取磁盘性能计数器
+      final String psCommand = '''
+      Get-Counter -Counter "\PhysicalDisk(_Total)\Disk Read Bytes/sec", "\PhysicalDisk(_Total)\Disk Write Bytes/sec" |
+      Select-Object -ExpandProperty CounterSamples |
+      ForEach-Object {
+        @{Name = \$_.Path; Value = \$_.CookedValue}
+      } | ConvertTo-Json''';
+
+      final process = await Process.start(
+        'powershell',
+        ['-Command', psCommand],
+        runInShell: true,
+      );
+
+      final output = await process.stdout.transform(utf8.decoder).join();
+      final exitCode = await process.exitCode;
+
+      if (exitCode == 0 && output.isNotEmpty) {
+        try {
+          final decodedData = jsonDecode(output) as List;
+          double readBytesPerSec = 0.0;
+          double writeBytesPerSec = 0.0;
+
+          for (var counter in decodedData) {
+            if (counter is Map<String, dynamic>) {
+              final path = counter['Name'] as String? ?? '';
+              final value = counter['Value'] as double? ?? 0.0;
+
+              if (path.contains('Read Bytes/sec')) {
+                readBytesPerSec = value;
+              } else if (path.contains('Write Bytes/sec')) {
+                writeBytesPerSec = value;
+              }
+            }
+          }
+
+          // 转换为KB/s
+          diskIO['readSpeed'] = readBytesPerSec / 1024;
+          diskIO['writeSpeed'] = writeBytesPerSec / 1024;
+        } catch (e) {
+          log.LogManager.logError('解析磁盘I/O数据失败: $e', 'PerformanceMonitor');
+        }
+      }
+    } catch (e) {
+      log.LogManager.logError('获取Windows磁盘I/O数据异常: $e', 'PerformanceMonitor');
+    }
+
+    return diskIO;
+  }
+
+  /// 获取Linux系统磁盘I/O性能数据
+  Future<Map<String, dynamic>> _getDiskIOLinux() async {
+    final diskIO = <String, dynamic>{
+      'readSpeed': 0.0,
+      'writeSpeed': 0.0,
+    };
+
+    try {
+      // Linux下读取/proc/diskstats获取磁盘I/O信息
+      final File diskStatsFile = File('/proc/diskstats');
+      if (await diskStatsFile.exists()) {
+        final String content = await diskStatsFile.readAsString();
+        final lines = content.split('\n');
+
+        // 查找总磁盘统计（或累加所有磁盘）
+        double readSectors = 0.0;
+        double writeSectors = 0.0;
+
+        for (var line in lines) {
+          if (line.trim().isEmpty) continue;
+
+          final parts = line.trim().split(RegExp(r'\s+'));
+          if (parts.length >= 14) {
+            // 跳过分区，只处理物理磁盘（通常以数字开头的设备名）
+            final deviceName = parts[2];
+            if (!deviceName.startsWith(RegExp(r'[a-z]+\d+$'))) continue;
+
+            readSectors += double.parse(parts[5] ?? '0');
+            writeSectors += double.parse(parts[9] ?? '0');
+          }
+        }
+
+        // 假设每个扇区512字节，转换为KB/s
+        // 注意：这里需要两次采样计算速率，简化处理
+        diskIO['readSpeed'] = (readSectors * 512) / 1024;
+        diskIO['writeSpeed'] = (writeSectors * 512) / 1024;
+      }
+    } catch (e) {
+      log.LogManager.logError('获取Linux磁盘I/O数据异常: $e', 'PerformanceMonitor');
+    }
+
+    return diskIO;
+  }
+
+  /// 获取macOS系统磁盘I/O性能数据
+  Future<Map<String, dynamic>> _getDiskIOMacOS() async {
+    final diskIO = <String, dynamic>{
+      'readSpeed': 0.0,
+      'writeSpeed': 0.0,
+    };
+
+    try {
+      // 使用iostat命令获取磁盘I/O信息
+      final process = await Process.start(
+        'iostat',
+        ['-d', '1', '2'], // 间隔1秒，采样2次
+        runInShell: true,
+      );
+
+      final output = await process.stdout.transform(utf8.decoder).join();
+      final exitCode = await process.exitCode;
+
+      if (exitCode == 0 && output.isNotEmpty) {
+        // 解析iostat输出，提取读写速率
+        // 注意：实际解析逻辑需要根据iostat输出格式调整
+        final lines = output.split('\n');
+        for (var i = 0; i < lines.length; i++) {
+          if (lines[i].contains('disk0')) {
+            final parts = lines[i].trim().split(RegExp(r'\s+'));
+            if (parts.length >= 6) {
+              // 假设第4和第5列分别是读取和写入的块数
+              diskIO['readSpeed'] =
+                  double.parse(parts[3]) * 512 / 1024; // 假设每个块512字节
+              diskIO['writeSpeed'] = double.parse(parts[4]) * 512 / 1024;
+            }
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      log.LogManager.logError('获取macOS磁盘I/O数据异常: $e', 'PerformanceMonitor');
+    }
+
+    return diskIO;
+  }
+
+  /// 获取GPU使用率
+  Future<double> _getGPUUsage() async {
+    try {
+      // 在Windows系统上使用PowerShell获取GPU使用率
+      // 方法1: 使用Windows性能计数器
+      final String psCommand = '''
+      Get-Counter -Counter "\GPU Engine(*)\Utilization Percentage" |
+      Select-Object -ExpandProperty CounterSamples |
+      Where-Object { \$_.InstanceName -like "engtype_3D*" } |
+      Measure-Object -Property CookedValue -Average |
+      Select-Object -ExpandProperty Average''';
+
+      final process = await Process.start(
+        'powershell',
+        ['-Command', psCommand],
+        runInShell: true,
+      );
+
+      final output = await process.stdout.transform(utf8.decoder).join();
+      final exitCode = await process.exitCode;
+
+      if (exitCode == 0 && output.isNotEmpty && output.trim().isNotEmpty) {
+        final gpuUsage = double.tryParse(output.trim());
+        if (gpuUsage != null) {
+          return gpuUsage;
+        }
+      }
+
+      // 方法2: 如果方法1失败，尝试使用WMI获取GPU信息作为备选
+      final String wmiCommand = '''
+      Get-CimInstance -Namespace root\cimv2 -ClassName Win32_VideoController |
+      Select-Object Name''';
+
+      final wmiProcess = await Process.start(
+        'powershell',
+        ['-Command', wmiCommand],
+        runInShell: true,
+      );
+
+      await wmiProcess.stdout.transform(utf8.decoder).join();
+      await wmiProcess.exitCode;
+
+      // 由于无法直接通过简单命令获取GPU使用率，这里返回0
+      // 实际应用中应考虑使用专用库或更复杂的方法
+    } catch (e) {
+      log.LogManager.logError('获取GPU使用率异常: $e', 'PerformanceMonitor');
+    }
+
+    return 0.0;
   }
 
   /// 获取磁盘信息的私有方法
@@ -670,7 +922,8 @@ class PerformanceMonitor {
               info['freeSpaceMB'] = (freeSpaceBytes / (1024 * 1024)).toInt();
               info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
             } else {
-              log.LogManager.logWarning('未收集到有效磁盘信息，使用备用方法', 'PerformanceMonitor');
+              log.LogManager.logWarning(
+                  '未收集到有效磁盘信息，使用备用方法', 'PerformanceMonitor');
               throw Exception('No valid disk data collected');
             }
           } else {
@@ -681,7 +934,8 @@ class PerformanceMonitor {
         } catch (primaryError) {
           // 备用方法：使用PowerShell
           try {
-            log.LogManager.logInfo('尝试使用PowerShell获取磁盘信息', 'PerformanceMonitor');
+            log.LogManager.logInfo(
+                '尝试使用PowerShell获取磁盘信息', 'PerformanceMonitor');
             final result = await runExecutableArguments('powershell', [
               '-Command',
               "Get-PSDrive -PSProvider FileSystem | ForEach-Object { [PSCustomObject]@{ Used = \$_.Used; Free = \$_.Free } } | ConvertTo-Json"
@@ -818,7 +1072,8 @@ class PerformanceMonitor {
                   info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
                   break; // 只取第一个分区
                 } catch (e) {
-                  log.LogManager.logWarning('解析磁盘信息失败: $e', 'PerformanceMonitor');
+                  log.LogManager.logWarning(
+                      '解析磁盘信息失败: $e', 'PerformanceMonitor');
                 }
               }
             }
@@ -938,7 +1193,8 @@ class PerformanceMonitor {
           ]);
 
           if (simpleResult.exitCode == 0) {
-            log.LogManager.logInfo('使用简单PowerShell命令获取网络统计', 'PerformanceMonitor');
+            log.LogManager.logInfo(
+                '使用简单PowerShell命令获取网络统计', 'PerformanceMonitor');
             // 即使无法解析表格输出，至少确认网络命令可以执行
           }
         } catch (tertiaryError) {
@@ -1024,7 +1280,8 @@ class PerformanceMonitor {
 
               return {'received': received, 'sent': sent};
             } catch (e) {
-              log.LogManager.logError('解析netstat输出失败: $e', 'PerformanceMonitor');
+              log.LogManager.logError(
+                  '解析netstat输出失败: $e', 'PerformanceMonitor');
             }
           }
           break;
@@ -1066,7 +1323,8 @@ class PerformanceMonitor {
             }
           } catch (e) {
             // 忽略单行解析错误
-            log.LogManager.logWarning('解析单行Linux网络统计失败: $e', 'PerformanceMonitor');
+            log.LogManager.logWarning(
+                '解析单行Linux网络统计失败: $e', 'PerformanceMonitor');
             continue;
           }
         }
@@ -1122,7 +1380,8 @@ class PerformanceMonitor {
             }
           } catch (e) {
             // 忽略单行解析错误
-            log.LogManager.logWarning('解析单行MacOS网络统计失败: $e', 'PerformanceMonitor');
+            log.LogManager.logWarning(
+                '解析单行MacOS网络统计失败: $e', 'PerformanceMonitor');
             continue;
           }
         }
@@ -1536,21 +1795,29 @@ class PerformanceMonitor {
 
       // 检查系统过载警报（综合指标）
       if (_isSystemOverloaded(currentData)) {
+        final loadScore = _calculateSystemLoadScore(currentData);
+        final alertMessage = _generateOverloadAlertMessage(currentData);
         _triggerAlertIfNeeded(
           PerformanceAlertType.systemOverload,
-          _calculateSystemLoadScore(currentData),
-          80.0, // 系统负载阈值
-          '系统负载过高，多项指标异常',
+          loadScore,
+          _alertConfig.systemLoadThreshold, // 使用配置的系统负载阈值
+          alertMessage,
           now,
           {
             'cpuUsage': currentData.cpuUsage,
             'memoryUsage':
                 (currentData.usedMemory / currentData.totalMemory) * 100,
             'diskUsage': currentData.diskUsage,
-            'systemLoadScore': _calculateSystemLoadScore(currentData),
+            'gpuUsage': currentData.gpuUsage,
+            'systemLoadScore': loadScore,
+            'overloadedMetrics': _getOverloadedMetrics(currentData),
+            'alertDetails': alertMessage,
           },
         );
       }
+
+      // 记录性能数据到历史记录
+      _recordPerformanceHistory(currentData);
 
       // 保存当前数据作为下一次比较的基础
       _prevPerformanceData = currentData;
@@ -1629,25 +1896,112 @@ class PerformanceMonitor {
 
   /// 检查系统是否过载
   bool _isSystemOverloaded(SystemPerformanceData data) {
-    int overloadCount = 0;
+    try {
+      int overloadCount = 0;
 
-    if (data.cpuUsage > 80) overloadCount++;
-    if ((data.usedMemory / data.totalMemory) * 100 > 85) overloadCount++;
-    if (data.diskUsage > 90) overloadCount++;
+      // 确保数据有效
+      if (data.totalMemory <= 0) return false;
 
-    return overloadCount >= 2; // 至少两项指标异常
+      // 使用配置的阈值进行系统过载检测
+      if (data.cpuUsage >= _alertConfig.cpuOverloadThreshold) overloadCount++;
+      if ((data.usedMemory / data.totalMemory) * 100 >=
+          _alertConfig.memoryOverloadThreshold) overloadCount++;
+      if (data.diskUsage >= _alertConfig.diskOverloadThreshold) overloadCount++;
+      if (data.gpuUsage >= _alertConfig.gpuOverloadThreshold) overloadCount++;
+
+      return overloadCount >= _alertConfig.overloadMetricsCount; // 达到配置的异常指标数量
+    } catch (e) {
+      log.LogManager.logError('检查系统过载状态异常: $e', 'PerformanceMonitor');
+      return false;
+    }
   }
 
   /// 计算系统负载分数
   double _calculateSystemLoadScore(SystemPerformanceData data) {
-    double score = 0.0;
+    try {
+      double score = 0.0;
 
-    score += (data.cpuUsage / 100) * 30; // CPU占30分
-    score += ((data.usedMemory / data.totalMemory) * 100 / 100) * 30; // 内存占30分
-    score += (data.diskUsage / 100) * 20; // 磁盘占20分
-    score += (data.gpuUsage / 100) * 20; // GPU占20分
+      // 确保数据有效
+      if (data.totalMemory <= 0) return 0.0;
 
-    return score.clamp(0.0, 100.0);
+      score += (data.cpuUsage / 100) * 30; // CPU占30分
+      score +=
+          ((data.usedMemory / data.totalMemory) * 100 / 100) * 30; // 内存占30分
+      score += (data.diskUsage / 100) * 20; // 磁盘占20分
+      score += (data.gpuUsage / 100) * 20; // GPU占20分
+
+      return score.clamp(0.0, 100.0);
+    } catch (e) {
+      log.LogManager.logError('计算系统负载分数异常: $e', 'PerformanceMonitor');
+      return 0.0;
+    }
+  }
+
+  /// 记录性能数据到历史记录
+  void _recordPerformanceHistory(SystemPerformanceData data) {
+    try {
+      // 直接添加SystemPerformanceData对象到历史记录
+      _performanceHistory.add(data);
+
+      // 保持历史记录在合理范围内
+      if (_performanceHistory.length > _historySize) {
+        _performanceHistory.removeAt(0);
+      }
+    } catch (e) {
+      log.LogManager.logError('记录性能历史数据异常: $e', 'PerformanceMonitor');
+    }
+  }
+
+  /// 获取过载的指标列表
+  List<String> _getOverloadedMetrics(SystemPerformanceData data) {
+    try {
+      final List<String> metrics = [];
+
+      // 确保数据有效
+      if (data.totalMemory <= 0) return metrics;
+
+      if (data.cpuUsage >= _alertConfig.cpuOverloadThreshold) {
+        metrics.add('CPU使用率 (${data.cpuUsage.toStringAsFixed(1)}%)');
+      }
+      if ((data.usedMemory / data.totalMemory) * 100 >=
+          _alertConfig.memoryOverloadThreshold) {
+        metrics.add(
+            '内存使用率 (${((data.usedMemory / data.totalMemory) * 100).toStringAsFixed(1)}%)');
+      }
+      if (data.diskUsage >= _alertConfig.diskOverloadThreshold) {
+        metrics.add('磁盘使用率 (${data.diskUsage.toStringAsFixed(1)}%)');
+      }
+      if (data.gpuUsage >= _alertConfig.gpuOverloadThreshold) {
+        metrics.add('GPU使用率 (${data.gpuUsage.toStringAsFixed(1)}%)');
+      }
+
+      return metrics;
+    } catch (e) {
+      log.LogManager.logError('获取过载指标列表异常: $e', 'PerformanceMonitor');
+      return [];
+    }
+  }
+
+  /// 生成系统过载警报消息
+  String _generateOverloadAlertMessage(SystemPerformanceData data) {
+    try {
+      final List<String> overloadedMetrics = _getOverloadedMetrics(data);
+      final double loadScore = _calculateSystemLoadScore(data);
+
+      String message = '系统过载警报！';
+      message += '\n当前系统负载分数: ${loadScore.toStringAsFixed(1)}/100';
+      message += '\n过载指标: ' + overloadedMetrics.join(', ');
+
+      // 添加系统负载阈值检查
+      if (loadScore >= _alertConfig.systemLoadThreshold) {
+        message += '\n系统总体负载超出预设阈值(${_alertConfig.systemLoadThreshold})';
+      }
+
+      return message;
+    } catch (e) {
+      log.LogManager.logError('生成过载警报消息异常: $e', 'PerformanceMonitor');
+      return '系统过载警报！检测到系统资源占用过高。';
+    }
   }
 
   /// 导出性能报告
@@ -1657,26 +2011,29 @@ class PerformanceMonitor {
       final directory = Directory.systemTemp;
       String filePath;
       String content;
-      
+
       // 生成文件名
-      final filename = 'performance_report_${timestamp.year}${timestamp.month.toString().padLeft(2, '0')}${timestamp.day.toString().padLeft(2, '0')}_${timestamp.hour.toString().padLeft(2, '0')}${timestamp.minute.toString().padLeft(2, '0')}';
+      final filename =
+          'performance_report_${timestamp.year}${timestamp.month.toString().padLeft(2, '0')}${timestamp.day.toString().padLeft(2, '0')}_${timestamp.hour.toString().padLeft(2, '0')}${timestamp.minute.toString().padLeft(2, '0')}';
 
       // 准备数据
-      final historyData = _performanceHistory.map((data) => {
-            'timestamp': data.timestamp.toIso8601String(),
-            'cpuUsage': data.cpuUsage,
-            'memoryUsage': (data.usedMemory / data.totalMemory) * 100,
-            'diskUsage': data.diskUsage,
-            'gpuUsage': data.gpuUsage,
-            'diskReadSpeed': data.diskReadSpeed,
-            'diskWriteSpeed': data.diskWriteSpeed,
-          }).toList();
+      final historyData = _performanceHistory
+          .map((data) => {
+                'timestamp': data.timestamp.toIso8601String(),
+                'cpuUsage': data.cpuUsage,
+                'memoryUsage': (data.usedMemory / data.totalMemory) * 100,
+                'diskUsage': data.diskUsage,
+                'gpuUsage': data.gpuUsage,
+                'diskReadSpeed': data.diskReadSpeed,
+                'diskWriteSpeed': data.diskWriteSpeed,
+              })
+          .toList();
 
       switch (format) {
         case ReportFormat.csv:
           // 生成CSV内容
           content = _generateCSVReport(historyData);
-          filePath = '$directory.path/$filename.csv';
+          filePath = '${directory.path}/$filename.csv';
           break;
         case ReportFormat.json:
           // 生成JSON内容
@@ -1688,12 +2045,12 @@ class PerformanceMonitor {
             'alerts': _alertHistory.map((alert) => alert.toJson()).toList(),
           };
           content = jsonEncode(jsonData);
-          filePath = '$directory.path/$filename.json';
+          filePath = '${directory.path}/$filename.json';
           break;
         case ReportFormat.pdf:
           // 简化版PDF导出（实际应用中可能需要使用pdf生成库）
           content = _generatePDFReport(historyData);
-          filePath = '$directory.path/$filename.txt'; // 使用txt作为替代
+          filePath = '${directory.path}/$filename.txt'; // 使用txt作为替代
           break;
       }
 
@@ -1712,7 +2069,7 @@ class PerformanceMonitor {
   /// 生成CSV格式报告
   String _generateCSVReport(List<Map<String, dynamic>> data) {
     final StringBuffer csv = StringBuffer();
-    
+
     // 添加报告标题和元数据
     csv.writeln('===== 系统性能监控报告 =====');
     csv.writeln('生成时间:,${DateTime.now()}');
@@ -1720,15 +2077,16 @@ class PerformanceMonitor {
     csv.writeln('采样间隔:,${_samplingInterval}ms');
     csv.writeln('警报总数:,${_alertHistory.length}');
     csv.writeln();
-    
+
     // 计算统计信息
     String summary = _calculatePerformanceSummary(data);
     csv.writeln(summary);
     csv.writeln();
-    
+
     // CSV标题行
-    csv.writeln('时间戳,CPU使用率(%),内存使用率(%),磁盘使用率(%),GPU使用率(%),磁盘读取速度(KB/s),磁盘写入速度(KB/s),网络发送量(KB),网络接收量(KB)');
-    
+    csv.writeln(
+        '时间戳,CPU使用率(%),内存使用率(%),磁盘使用率(%),GPU使用率(%),磁盘读取速度(KB/s),磁盘写入速度(KB/s),网络发送量(KB),网络接收量(KB)');
+
     // CSV数据行
     for (int i = 0; i < data.length; i++) {
       final row = data[i];
@@ -1738,25 +2096,27 @@ class PerformanceMonitor {
         sent = (_performanceHistory[i].networkSent / 1024).round();
         received = (_performanceHistory[i].networkReceived / 1024).round();
       }
-      
-      csv.writeln('${row['timestamp']},${row['cpuUsage'].toStringAsFixed(2)},${row['memoryUsage'].toStringAsFixed(2)},${row['diskUsage'].toStringAsFixed(2)},${row['gpuUsage'].toStringAsFixed(2)},${row['diskReadSpeed'].toStringAsFixed(2)},${row['diskWriteSpeed'].toStringAsFixed(2)},$sent,$received');
+
+      csv.writeln(
+          '${row['timestamp']},${row['cpuUsage'].toStringAsFixed(2)},${row['memoryUsage'].toStringAsFixed(2)},${row['diskUsage'].toStringAsFixed(2)},${row['gpuUsage'].toStringAsFixed(2)},${row['diskReadSpeed'].toStringAsFixed(2)},${row['diskWriteSpeed'].toStringAsFixed(2)},$sent,$received');
     }
-    
+
     // 添加警报信息
     csv.writeln();
     csv.writeln('===== 警报历史 =====');
     csv.writeln('时间戳,警报级别,警报类型,消息');
     for (final alert in _alertHistory) {
-      csv.writeln('${alert.timestamp},${alert.level.name},${alert.type.name},${alert.message}');
+      csv.writeln(
+          '${alert.timestamp},${alert.level.name},${alert.type.name},${alert.message}');
     }
-    
+
     return csv.toString();
   }
 
   /// 生成PDF格式报告（增强版）
   String _generatePDFReport(List<Map<String, dynamic>> data) {
     final StringBuffer report = StringBuffer();
-    
+
     report.writeln('===== 系统性能详细报告 =====');
     report.writeln('=' * 50);
     report.writeln('生成时间: ${DateTime.now()}');
@@ -1765,7 +2125,7 @@ class PerformanceMonitor {
     report.writeln('监控时长: ${_formatDuration(_calculateMonitoringDuration())}');
     report.writeln('\n===== 性能统计摘要 =====');
     report.writeln('-' * 30);
-    
+
     // 计算详细统计信息
     if (data.isNotEmpty) {
       // CPU统计
@@ -1773,74 +2133,79 @@ class PerformanceMonitor {
       final cpuAvg = cpuValues.reduce((a, b) => a + b) / cpuValues.length;
       final cpuMax = cpuValues.reduce((a, b) => a > b ? a : b);
       final cpuMin = cpuValues.reduce((a, b) => a < b ? a : b);
-      
+
       // 内存统计
       final memoryValues = data.map((d) => d['memoryUsage'] as double).toList();
-      final memoryAvg = memoryValues.reduce((a, b) => a + b) / memoryValues.length;
+      final memoryAvg =
+          memoryValues.reduce((a, b) => a + b) / memoryValues.length;
       final memoryMax = memoryValues.reduce((a, b) => a > b ? a : b);
       final memoryMin = memoryValues.reduce((a, b) => a < b ? a : b);
-      
+
       // 磁盘统计
       final diskValues = data.map((d) => d['diskUsage'] as double).toList();
       final diskAvg = diskValues.reduce((a, b) => a + b) / diskValues.length;
       final diskMax = diskValues.reduce((a, b) => a > b ? a : b);
       final diskMin = diskValues.reduce((a, b) => a < b ? a : b);
-      
+
       // GPU统计
       final gpuValues = data.map((d) => d['gpuUsage'] as double).toList();
       final gpuAvg = gpuValues.reduce((a, b) => a + b) / gpuValues.length;
       final gpuMax = gpuValues.reduce((a, b) => a > b ? a : b);
       final gpuMin = gpuValues.reduce((a, b) => a < b ? a : b);
-      
+
       // 磁盘I/O统计
-      final diskReadValues = data.map((d) => d['diskReadSpeed'] as double).toList();
-      final diskWriteValues = data.map((d) => d['diskWriteSpeed'] as double).toList();
-      final diskReadAvg = diskReadValues.reduce((a, b) => a + b) / diskReadValues.length;
-      final diskWriteAvg = diskWriteValues.reduce((a, b) => a + b) / diskWriteValues.length;
-      
+      final diskReadValues =
+          data.map((d) => d['diskReadSpeed'] as double).toList();
+      final diskWriteValues =
+          data.map((d) => d['diskWriteSpeed'] as double).toList();
+      final diskReadAvg =
+          diskReadValues.reduce((a, b) => a + b) / diskReadValues.length;
+      final diskWriteAvg =
+          diskWriteValues.reduce((a, b) => a + b) / diskWriteValues.length;
+
       // 网络统计
       int totalSent = 0, totalReceived = 0;
       for (var perfData in _performanceHistory) {
         totalSent += perfData.networkSent;
         totalReceived += perfData.networkReceived;
       }
-      
+
       // 输出统计信息
       report.writeln('CPU使用率:');
       report.writeln('  平均: ${cpuAvg.toStringAsFixed(2)}%');
       report.writeln('  最高: ${cpuMax.toStringAsFixed(2)}%');
       report.writeln('  最低: ${cpuMin.toStringAsFixed(2)}%');
       report.writeln();
-      
+
       report.writeln('内存使用率:');
       report.writeln('  平均: ${memoryAvg.toStringAsFixed(2)}%');
       report.writeln('  最高: ${memoryMax.toStringAsFixed(2)}%');
       report.writeln('  最低: ${memoryMin.toStringAsFixed(2)}%');
       report.writeln();
-      
+
       report.writeln('磁盘使用率:');
       report.writeln('  平均: ${diskAvg.toStringAsFixed(2)}%');
       report.writeln('  最高: ${diskMax.toStringAsFixed(2)}%');
       report.writeln('  最低: ${diskMin.toStringAsFixed(2)}%');
       report.writeln();
-      
+
       report.writeln('GPU使用率:');
       report.writeln('  平均: ${gpuAvg.toStringAsFixed(2)}%');
       report.writeln('  最高: ${gpuMax.toStringAsFixed(2)}%');
       report.writeln('  最低: ${gpuMin.toStringAsFixed(2)}%');
       report.writeln();
-      
+
       report.writeln('磁盘I/O:');
       report.writeln('  平均读取速度: ${diskReadAvg.toStringAsFixed(2)} KB/s');
       report.writeln('  平均写入速度: ${diskWriteAvg.toStringAsFixed(2)} KB/s');
       report.writeln();
-      
+
       report.writeln('网络流量:');
       report.writeln('  总发送: ${_formatBytes(totalSent)}');
       report.writeln('  总接收: ${_formatBytes(totalReceived)}');
       report.writeln('  总计: ${_formatBytes(totalSent + totalReceived)}');
     }
-    
+
     // 系统负载评分
     report.writeln('\n===== 系统负载评分 =====');
     report.writeln('-' * 30);
@@ -1848,7 +2213,7 @@ class PerformanceMonitor {
       final latestData = _performanceHistory.last;
       final loadScore = _calculateSystemLoadScore(latestData);
       String loadStatus;
-      
+
       if (loadScore < 30) {
         loadStatus = '负载较低';
       } else if (loadScore < 60) {
@@ -1858,11 +2223,11 @@ class PerformanceMonitor {
       } else {
         loadStatus = '负载过高';
       }
-      
+
       report.writeln('当前系统负载评分: ${loadScore.toStringAsFixed(1)}/100');
       report.writeln('状态: $loadStatus');
     }
-    
+
     // 警报历史
     report.writeln('\n===== 警报历史 =====');
     report.writeln('-' * 30);
@@ -1870,24 +2235,31 @@ class PerformanceMonitor {
       report.writeln('总警报数: ${_alertHistory.length}');
       report.writeln('活跃警报数: ${_activeAlerts.length}');
       report.writeln('\n最近警报记录:');
-      
+
       // 按警报级别分组
       final alertsByLevel = <PerformanceAlertLevel, List<PerformanceAlert>>{};
       for (var level in PerformanceAlertLevel.values) {
         alertsByLevel[level] = [];
       }
-      
+
       for (final alert in _alertHistory) {
         alertsByLevel[alert.level]?.add(alert);
       }
-      
+
       // 输出各级别的警报
-      for (var level in [PerformanceAlertLevel.emergency, PerformanceAlertLevel.critical, PerformanceAlertLevel.warning]) {
+      for (var level in [
+        PerformanceAlertLevel.emergency,
+        PerformanceAlertLevel.critical,
+        PerformanceAlertLevel.warning
+      ]) {
         final levelAlerts = alertsByLevel[level]!;
         if (levelAlerts.isNotEmpty) {
-          report.writeln('\n${level.name.toUpperCase()} (${levelAlerts.length}条):');
-          for (final alert in levelAlerts.take(5)) { // 每个级别最多显示5条
-            report.writeln('  [${alert.timestamp}] ${alert.type.name}: ${alert.message}');
+          report.writeln(
+              '\n${level.name.toUpperCase()} (${levelAlerts.length}条):');
+          for (final alert in levelAlerts.take(5)) {
+            // 每个级别最多显示5条
+            report.writeln(
+                '  [${alert.timestamp}] ${alert.type.name}: ${alert.message}');
             if (alert.additionalData.isNotEmpty) {
               report.writeln('    详情: ${alert.additionalData}');
             }
@@ -1900,68 +2272,73 @@ class PerformanceMonitor {
     } else {
       report.writeln('无警报记录');
     }
-    
+
     return report.toString();
   }
 
   /// 计算性能摘要
   String _calculatePerformanceSummary(List<Map<String, dynamic>> data) {
     if (data.isEmpty) return '===== 性能统计摘要 =====\n暂无数据';
-    
+
     final StringBuffer summary = StringBuffer();
     summary.writeln('===== 性能统计摘要 =====');
-    
+
     // CPU统计
     final cpuValues = data.map((d) => d['cpuUsage'] as double).toList();
     final cpuAvg = cpuValues.reduce((a, b) => a + b) / cpuValues.length;
     final cpuMax = cpuValues.reduce((a, b) => a > b ? a : b);
     final cpuMin = cpuValues.reduce((a, b) => a < b ? a : b);
-    
+
     // 内存统计
     final memoryValues = data.map((d) => d['memoryUsage'] as double).toList();
-    final memoryAvg = memoryValues.reduce((a, b) => a + b) / memoryValues.length;
-    
+    final memoryAvg =
+        memoryValues.reduce((a, b) => a + b) / memoryValues.length;
+
     // 网络统计
     int totalSent = 0, totalReceived = 0;
     for (var perfData in _performanceHistory) {
       totalSent += perfData.networkSent;
       totalReceived += perfData.networkReceived;
     }
-    
+
     summary.writeln('统计项,平均值,最大值,最小值');
-    summary.writeln('CPU使用率(%),${cpuAvg.toStringAsFixed(2)},${cpuMax.toStringAsFixed(2)},${cpuMin.toStringAsFixed(2)}');
-    summary.writeln('内存使用率(%),${memoryAvg.toStringAsFixed(2)},${memoryValues.reduce((a, b) => a > b ? a : b).toStringAsFixed(2)},${memoryValues.reduce((a, b) => a < b ? a : b).toStringAsFixed(2)}');
+    summary.writeln(
+        'CPU使用率(%),${cpuAvg.toStringAsFixed(2)},${cpuMax.toStringAsFixed(2)},${cpuMin.toStringAsFixed(2)}');
+    summary.writeln(
+        '内存使用率(%),${memoryAvg.toStringAsFixed(2)},${memoryValues.reduce((a, b) => a > b ? a : b).toStringAsFixed(2)},${memoryValues.reduce((a, b) => a < b ? a : b).toStringAsFixed(2)}');
     summary.writeln('网络流量统计');
     summary.writeln('总发送流量,${_formatBytes(totalSent)}');
     summary.writeln('总接收流量,${_formatBytes(totalReceived)}');
-    
+
     return summary.toString();
   }
-  
+
   /// 计算监控时长
   Duration _calculateMonitoringDuration() {
     if (_performanceHistory.isEmpty) return Duration.zero;
-    
+
     final firstData = _performanceHistory.first;
     final lastData = _performanceHistory.last;
-    
-    // 尝试从时间戳计算
+
+    // 直接使用已有的DateTime类型时间戳
     try {
-      final firstTime = DateTime.parse(firstData.timestamp);
-      final lastTime = DateTime.parse(lastData.timestamp);
+      final firstTime = firstData.timestamp;
+      final lastTime = lastData.timestamp;
       return lastTime.difference(firstTime);
     } catch (e) {
-      // 如果时间戳解析失败，使用样本数和采样间隔估算
-      return Duration(milliseconds: _performanceHistory.length * _samplingInterval);
+      // 如果时间戳比较失败，使用样本数和采样间隔估算
+      log.LogManager.logWarning('计算监控时长失败，使用估算值: $e', 'PerformanceMonitor');
+      return Duration(
+          milliseconds: _performanceHistory.length * _samplingInterval);
     }
   }
-  
+
   /// 格式化持续时间为可读格式
   String _formatDuration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes.remainder(60);
     final seconds = duration.inSeconds.remainder(60);
-    
+
     if (hours > 0) {
       return '$hours小时$minutes分钟$seconds秒';
     } else if (minutes > 0) {
@@ -1970,16 +2347,19 @@ class PerformanceMonitor {
       return '$seconds秒';
     }
   }
-  
+
   /// 格式化字节大小为人类可读格式
   String _formatBytes(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
-    } else if (bytes < 1048576) return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    else if (bytes < 1073741824) return '${(bytes / 1048576).toStringAsFixed(2)} MB';
-    else return '${(bytes / 1073741824).toStringAsFixed(2)} GB';
+    } else if (bytes < 1048576)
+      return '${(bytes / 1024).toStringAsFixed(2)} KB';
+    else if (bytes < 1073741824)
+      return '${(bytes / 1048576).toStringAsFixed(2)} MB';
+    else
+      return '${(bytes / 1073741824).toStringAsFixed(2)} GB';
   }
-  
+
   /// 释放资源
   void dispose() {
     log.LogManager.logInfo('释放性能监控器资源', 'PerformanceMonitor');
