@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 import '../models/app_config.dart';
 import './file_util.dart';
 
@@ -44,9 +44,9 @@ class ConfigManager {
       _config = AppConfig.defaultConfig();
 
       _isInitialized = true;
-      LogManager.logInfo('配置管理器初始化成功', 'ConfigManager');
+      log.LogManager.logInfo('配置管理器初始化成功', 'ConfigManager');
     } catch (e) {
-      LogManager.logError('配置管理器初始化失败: $e', 'ConfigManager');
+      log.LogManager.logError('配置管理器初始化失败: $e', 'ConfigManager');
       // 如果初始化失败，使用默认配置
       _config = AppConfig.defaultConfig();
       _isInitialized = false;
@@ -58,7 +58,7 @@ class ConfigManager {
   /// 加载配置文件并返回配置对象
   static Future<AppConfig> loadConfig() async {
     final configManager = ConfigManager();
-    LogManager.logInfo('开始加载配置', 'ConfigManager');
+    log.LogManager.logInfo('开始加载配置', 'ConfigManager');
 
     try {
       if (!configManager._isInitialized) {
@@ -74,16 +74,16 @@ class ConfigManager {
 
         // 解析配置
         configManager._config = AppConfig.fromJson(jsonMap);
-        LogManager.logInfo('配置加载成功', 'ConfigManager');
+        log.LogManager.logInfo('配置加载成功', 'ConfigManager');
       } else {
         // 如果配置文件不存在，创建默认配置文件
-        LogManager.logInfo('配置文件不存在，创建默认配置', 'ConfigManager');
+        log.LogManager.logInfo('配置文件不存在，创建默认配置', 'ConfigManager');
         await ConfigManager.saveConfig(configManager._config);
       }
 
       return configManager._config;
     } catch (e) {
-      LogManager.logError('加载配置失败: $e', 'ConfigManager');
+      log.LogManager.logError('加载配置失败: $e', 'ConfigManager');
       // 加载失败时使用默认配置
       return AppConfig.defaultConfig();
     }
@@ -92,7 +92,7 @@ class ConfigManager {
   /// 保存配置文件
   static Future<void> saveConfig(AppConfig config) async {
     final configManager = ConfigManager();
-    LogManager.logInfo('开始保存配置', 'ConfigManager');
+    log.LogManager.logInfo('开始保存配置', 'ConfigManager');
 
     try {
       if (!configManager._isInitialized) {
@@ -114,9 +114,9 @@ class ConfigManager {
         onThemeChanged!(config);
       }
 
-      LogManager.logInfo('配置保存成功', 'ConfigManager');
+      log.LogManager.logInfo('配置保存成功', 'ConfigManager');
     } catch (e) {
-      LogManager.logError('保存配置失败: $e', 'ConfigManager');
+      log.LogManager.logError('保存配置失败: $e', 'ConfigManager');
       throw Exception('保存配置失败');
     }
   }
@@ -127,7 +127,7 @@ class ConfigManager {
   AppConfig getConfig() {
     if (!_isInitialized) {
       // 如果尚未初始化，返回默认配置
-      LogManager.logWarning('配置管理器尚未初始化，返回默认配置', 'ConfigManager');
+      log.LogManager.logWarning('配置管理器尚未初始化，返回默认配置', 'ConfigManager');
       return AppConfig();
     }
     return _config;
@@ -136,19 +136,19 @@ class ConfigManager {
   /// 更新配置
   void updateConfig(AppConfig newConfig) {
     _config = newConfig;
-    LogManager.logInfo('配置已更新', 'ConfigManager');
+    log.LogManager.logInfo('配置已更新', 'ConfigManager');
   }
 
   /// 重置为默认配置
   Future<void> resetToDefaultConfig() async {
-    LogManager.logInfo('重置为默认配置', 'ConfigManager');
+    log.LogManager.logInfo('重置为默认配置', 'ConfigManager');
     _config = AppConfig.defaultConfig();
     await ConfigManager.saveConfig(_config);
   }
 
   /// 导出配置到指定路径
   Future<bool> exportConfig(String exportPath) async {
-    LogManager.logInfo('导出配置到: $exportPath', 'ConfigManager');
+    log.LogManager.logInfo('导出配置到: $exportPath', 'ConfigManager');
 
     try {
       // 确保目录存在，使用 FileUtil
@@ -158,22 +158,22 @@ class ConfigManager {
       // 复制配置文件，使用 FileUtil
       await FileUtil.copyFile(_configFile.path, exportPath);
 
-      LogManager.logInfo('配置导出成功', 'ConfigManager');
+      log.LogManager.logInfo('配置导出成功', 'ConfigManager');
       return true;
     } catch (e) {
-      LogManager.logError('导出配置失败: $e', 'ConfigManager');
+      log.LogManager.logError('导出配置失败: $e', 'ConfigManager');
       return false;
     }
   }
 
   /// 从指定路径导入配置
   Future<bool> importConfig(String importPath) async {
-    LogManager.logInfo('从: $importPath 导入配置', 'ConfigManager');
+    log.LogManager.logInfo('从: $importPath 导入配置', 'ConfigManager');
 
     try {
       // 检查导入文件是否存在，使用 FileUtil
       if (!await FileUtil.fileExists(importPath)) {
-        LogManager.logError('导入文件不存在: $importPath', 'ConfigManager');
+        log.LogManager.logError('导入文件不存在: $importPath', 'ConfigManager');
         return false;
       }
 
@@ -188,7 +188,7 @@ class ConfigManager {
       final backupPath =
           '${_configFile.path}.backup.${DateTime.now().millisecondsSinceEpoch}';
       await FileUtil.copyFile(_configFile.path, backupPath);
-      LogManager.logInfo('已创建配置备份: $backupPath', 'ConfigManager');
+      log.LogManager.logInfo('已创建配置备份: $backupPath', 'ConfigManager');
 
       // 复制导入的配置文件，使用 FileUtil
       await FileUtil.copyFile(importPath, _configFile.path);
@@ -196,10 +196,10 @@ class ConfigManager {
       // 更新内存中的配置
       _config = importedConfig;
 
-      LogManager.logInfo('配置导入成功', 'ConfigManager');
+      log.LogManager.logInfo('配置导入成功', 'ConfigManager');
       return true;
     } catch (e) {
-      LogManager.logError('导入配置失败: $e', 'ConfigManager');
+      log.LogManager.logError('导入配置失败: $e', 'ConfigManager');
       return false;
     }
   }
@@ -209,7 +209,7 @@ class ConfigManager {
     if (_isInitialized) {
       return _configFile.path;
     }
-    LogManager.logWarning('配置管理器尚未初始化，无法获取配置文件路径', 'ConfigManager');
+    log.LogManager.logWarning('配置管理器尚未初始化，无法获取配置文件路径', 'ConfigManager');
     return '';
   }
 
@@ -231,19 +231,19 @@ class ConfigManager {
       // 使用 FileUtil 获取文件大小
       return await FileUtil.getFileSize(_configFile.path);
     } catch (e) {
-      LogManager.logError('获取配置文件大小失败: $e', 'ConfigManager');
+      log.LogManager.logError('获取配置文件大小失败: $e', 'ConfigManager');
       return 0;
     }
   }
 
   /// 设置自动启动
   Future<bool> setStartupWithWindows(bool enable) async {
-    LogManager.logInfo('设置随系统启动: $enable', 'ConfigManager');
+    log.LogManager.logInfo('设置随系统启动: $enable', 'ConfigManager');
 
     try {
       if (Platform.isWindows) {
         // 注意：修改注册表可能会影响系统稳定性
-        LogManager.logWarning('修改系统启动项需要用户明确授权，可能影响系统性能和稳定性', 'ConfigManager');
+        log.LogManager.logWarning('修改系统启动项需要用户明确授权，可能影响系统性能和稳定性', 'ConfigManager');
 
         final startupKey =
             'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
@@ -257,11 +257,11 @@ class ConfigManager {
             final result = await Process.run(
                 'reg', ['add', startupKey, '/v', appName, '/d', appPath, '/f']);
             if (result.exitCode == 0) {
-              LogManager.logInfo('成功添加到系统启动项', 'ConfigManager');
+              log.LogManager.logInfo('成功添加到系统启动项', 'ConfigManager');
             } else {
-              LogManager.logError(
+              log.LogManager.logError(
                   '添加系统启动项失败，错误码: ${result.exitCode}', 'ConfigManager');
-              LogManager.logError('错误输出: ${result.stderr}', 'ConfigManager');
+              log.LogManager.logError('错误输出: ${result.stderr}', 'ConfigManager');
               return false;
             }
           } else {
@@ -270,27 +270,27 @@ class ConfigManager {
                 'reg', ['delete', startupKey, '/v', appName, '/f']);
             // reg delete 命令在键不存在时也会返回错误码1，这是正常的
             if (result.exitCode == 0 || result.exitCode == 1) {
-              LogManager.logInfo('成功从系统启动项移除', 'ConfigManager');
+              log.LogManager.logInfo('成功从系统启动项移除', 'ConfigManager');
             } else {
-              LogManager.logError(
+              log.LogManager.logError(
                   '从系统启动项移除失败，错误码: ${result.exitCode}', 'ConfigManager');
-              LogManager.logError('错误输出: ${result.stderr}', 'ConfigManager');
+              log.LogManager.logError('错误输出: ${result.stderr}', 'ConfigManager');
               return false;
             }
           }
         } catch (regError) {
-          LogManager.logError('执行注册表操作失败: $regError', 'ConfigManager');
+          log.LogManager.logError('执行注册表操作失败: $regError', 'ConfigManager');
           // 即使注册表操作失败，我们仍然更新配置文件，因为用户希望设置为这个状态
         }
 
         // 更新配置
         _config.autoStart = enable;
         await ConfigManager.saveConfig(_config);
-        LogManager.logInfo('启动项设置已更新', 'ConfigManager');
+        log.LogManager.logInfo('启动项设置已更新', 'ConfigManager');
         return true;
       }
     } catch (e) {
-      LogManager.logError('设置随系统启动失败: $e', 'ConfigManager');
+      log.LogManager.logError('设置随系统启动失败: $e', 'ConfigManager');
     }
     return false;
   }
@@ -309,7 +309,7 @@ class ConfigManager {
         return result.exitCode == 0;
       }
     } catch (e) {
-      LogManager.logError('检查开机自启动状态失败: $e', 'ConfigManager');
+      log.LogManager.logError('检查开机自启动状态失败: $e', 'ConfigManager');
     }
     return false;
   }
@@ -320,14 +320,14 @@ class ConfigManager {
     try {
       // 安全检查：验证命令是否在白名单中
       if (!_isSafeCommand(executable, arguments)) {
-        LogManager.logWarning(
+        log.LogManager.logWarning(
             '尝试运行未授权的命令: $executable ${arguments.join(' ')}，操作被拒绝',
             'ConfigManager');
         return ProcessResult(
             -1, 1, '', 'Command not allowed for security reasons');
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '运行命令: $executable ${arguments.join(' ')}', 'ConfigManager');
       final process = await Process.start(executable, arguments);
       final stdout = await process.stdout.transform(utf8.decoder).join();
@@ -335,15 +335,14 @@ class ConfigManager {
       final exitCode = await process.exitCode;
 
       if (exitCode != 0) {
-        LogManager.logWarning(
-            '命令执行返回非零退出码: $exitCode, 命令: $executable ${arguments.join(' ')}',
-            'ConfigManager');
+        log.LogManager.logWarning(
+          '命令执行返回非零退出码: $exitCode, 命令: $executable ${arguments.join(' ')}',
+          'ConfigManager');
       }
 
       return ProcessResult(process.pid, exitCode, stdout, stderr);
     } catch (e) {
-      LogManager.logError('运行命令失败: $executable ${arguments.join(' ')}, 错误: $e',
-          'ConfigManager');
+      log.LogManager.logError('运行命令失败: $executable ${arguments.join(' ')}, 错误: $e', 'ConfigManager');
       return ProcessResult(-1, 1, '', e.toString());
     }
   }
@@ -384,7 +383,7 @@ class ConfigManager {
           arg.contains('|') ||
           arg.contains('>') ||
           arg.contains('<')) {
-        LogManager.logWarning('检测到可能的命令注入尝试: $arg', 'ConfigManager');
+        log.LogManager.logWarning('检测到可能的命令注入尝试: $arg', 'ConfigManager');
         return false;
       }
     }

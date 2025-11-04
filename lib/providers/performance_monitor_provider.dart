@@ -1,11 +1,13 @@
-﻿// Dart核心库
+// Dart核心库
 import 'dart:async';
+import 'dart:io';
+import 'dart:convert';
 import 'dart:math';
 
 // 第三方库
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider;
 import '../models/app_config.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 import '../modules/performance_monitor.dart';
 
 // 创建性能监控提供者实例
@@ -123,17 +125,17 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       _errorMessage = null;
       
       // 初始化性能监控器
-      await _performanceMonitor.initialize();
+      _performanceMonitor.initialize();
       
       // 订阅警报流
       _performanceMonitor.alertStream.listen(_handleAlert);
       
       _isInitialized = true;
-      LogManager.logInfo('性能监控初始化成功', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('性能监控初始化成功', 'PerformanceMonitorProvider');
       return true;
     } catch (e) {
       _errorMessage = '性能监控初始化失败: $e';
-      LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
       _isInitialized = false;
       return false;
     } finally {
@@ -166,7 +168,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       currentPerformanceData: state.currentPerformanceData,
     );
     _scheduleNextMonitoring();
-    LogManager.logInfo('开始性能监控', 'PerformanceMonitorProvider');
+    log.LogManager.logInfo('开始性能监控', 'PerformanceMonitorProvider');
   }
 
   /// 停止性能监控
@@ -184,10 +186,10 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
         performanceHistory: state.performanceHistory,
         currentPerformanceData: state.currentPerformanceData,
       );
-      LogManager.logInfo('性能监控已停止', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('性能监控已停止', 'PerformanceMonitorProvider');
     } catch (e) {
       _errorMessage = '停止性能监控失败: $e';
-      LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
     }
   }
   
@@ -262,7 +264,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       _checkForAlerts(data);
     } catch (e) {
       _errorMessage = '收集性能数据失败: $e';
-      LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'PerformanceMonitorProvider');
     } finally {
       _isLoading = false;
       _scheduleNextMonitoring();
@@ -290,7 +292,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       currentPerformanceData: state.currentPerformanceData,
     );
     
-    LogManager.logInfo('收到性能警报: ${alert.message}', 'PerformanceMonitorProvider');
+    log.LogManager.logInfo('收到性能警报: ${alert.message}', 'PerformanceMonitorProvider');
   }
 
   /// 检查是否需要触发警报
@@ -462,7 +464,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       performanceHistory: state.performanceHistory,
       currentPerformanceData: state.currentPerformanceData,
     );
-    LogManager.logInfo('已清除警报历史记录', 'PerformanceMonitorProvider');
+    log.LogManager.logInfo('已清除警报历史记录', 'PerformanceMonitorProvider');
   }
 
   /// 清除活跃警报
@@ -475,7 +477,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       performanceHistory: state.performanceHistory,
       currentPerformanceData: state.currentPerformanceData,
     );
-    LogManager.logInfo('已清除活跃警报', 'PerformanceMonitorProvider');
+    log.LogManager.logInfo('已清除活跃警报', 'PerformanceMonitorProvider');
   }
 
   /// 更新警报配置
@@ -488,7 +490,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       performanceHistory: state.performanceHistory,
       currentPerformanceData: state.currentPerformanceData,
     );
-    LogManager.logInfo('已更新警报配置', 'PerformanceMonitorProvider');
+    log.LogManager.logInfo('已更新警报配置', 'PerformanceMonitorProvider');
   }
 
   /// 获取性能报告
@@ -504,10 +506,10 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
         'sampleData': _extractSampleData(),
       };
       
-      LogManager.logInfo('生成性能报告成功', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('生成性能报告成功', 'PerformanceMonitorProvider');
       return reportData;
     } catch (e) {
-      LogManager.logError('生成性能报告失败: $e', 'PerformanceMonitorProvider');
+      log.LogManager.logError('生成性能报告失败: $e', 'PerformanceMonitorProvider');
       // 返回基本报告以避免功能完全失效
       return {
         'generatedAt': DateTime.now().toIso8601String(),
@@ -540,11 +542,11 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
     final seconds = duration.inSeconds.remainder(60);
     
     if (hours > 0) {
-      return '${hours}小时${minutes}分钟';
+      return '$hours小时$minutes分钟';
     } else if (minutes > 0) {
-      return '${minutes}分钟${seconds}秒';
+      return '$minutes分钟$seconds秒';
     } else {
-      return '${seconds}秒';
+      return '$seconds秒';
     }
   }
   
@@ -642,14 +644,14 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       'networkReceived': data.networkReceived,
       'diskReadSpeed': data.diskReadSpeed,
       'diskWriteSpeed': data.diskWriteSpeed,
-      if (data.gpuUsage != null && data.gpuUsage > 0) 'gpuUsage': data.gpuUsage,
+      if (data.gpuUsage > 0) 'gpuUsage': data.gpuUsage,
     }).toList();
   }
 
   /// 导出性能数据
   Future<bool> exportPerformanceData(String path) async {
     try {
-      LogManager.logInfo('开始导出性能数据到: $path', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('开始导出性能数据到: $path', 'PerformanceMonitorProvider');
       
       // 生成性能报告数据
       final reportData = generatePerformanceReport();
@@ -677,15 +679,15 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
           // 如果文件扩展名不是json，自动添加.json后缀
           if (fileExtension != 'json') {
             file = File('$path.json');
-            LogManager.logWarning('不支持的文件格式，自动导出为JSON格式: ${file.path}', 'PerformanceMonitorProvider');
+            log.LogManager.logWarning('不支持的文件格式，自动导出为JSON格式: ${file.path}', 'PerformanceMonitorProvider');
           }
       }
       
       await file.writeAsString(content);
-      LogManager.logInfo('性能数据导出成功: ${file.path}', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('性能数据导出成功: ${file.path}', 'PerformanceMonitorProvider');
       return true;
     } catch (e) {
-      LogManager.logError('导出性能数据失败: $e', 'PerformanceMonitorProvider');
+      log.LogManager.logError('导出性能数据失败: $e', 'PerformanceMonitorProvider');
       return false;
     }
   }
@@ -771,7 +773,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
   /// 导出性能报告
   Future<String> exportPerformanceReport(String format) async {
     try {
-      LogManager.logInfo('开始导出性能报告，格式：$format', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('开始导出性能报告，格式：$format', 'PerformanceMonitorProvider');
       
       // 根据字符串转换为ReportFormat枚举
       ReportFormat reportFormat;
@@ -791,10 +793,10 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       
       final reportPath = await _performanceMonitor.exportPerformanceReport(reportFormat);
       
-      LogManager.logInfo('性能报告导出成功：$reportPath', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('性能报告导出成功：$reportPath', 'PerformanceMonitorProvider');
       return reportPath;
     } catch (e) {
-      LogManager.logError('导出性能报告失败: $e', 'PerformanceMonitorProvider');
+      log.LogManager.logError('导出性能报告失败: $e', 'PerformanceMonitorProvider');
       rethrow;
     }
   }
@@ -806,7 +808,7 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
       stopMonitoring();
       _performanceMonitor.dispose();
       _cancelMonitoringTimer();
-      LogManager.logInfo('性能监控资源已释放', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('性能监控资源已释放', 'PerformanceMonitorProvider');
     } catch (e) {
       print('释放性能监控资源时出错: $e');
     } finally {
@@ -823,9 +825,9 @@ class PerformanceMonitorProvider extends StateNotifier<PerformanceMonitorState> 
     }
     try {
       _performanceMonitor.dispose();
-      LogManager.logInfo('性能监控提供者已释放', 'PerformanceMonitorProvider');
+      log.LogManager.logInfo('性能监控提供者已释放', 'PerformanceMonitorProvider');
     } catch (e) {
-      LogManager.logError('释放性能监控器资源失败: $e', 'PerformanceMonitorProvider');
+      log.LogManager.logError('释放性能监控器资源失败: $e', 'PerformanceMonitorProvider');
     }
   }
 }

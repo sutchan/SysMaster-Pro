@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 
 /// 优化项数据模型
 class OptimizationItem {
@@ -196,13 +196,13 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       
-      LogManager.logInfo('系统优化器数据初始化完成', 'SystemOptimizerProvider');
+      log.LogManager.logInfo('系统优化器数据初始化完成', 'SystemOptimizerProvider');
     } catch (e) {
       _updateState(
         error: '初始化失败: $e',
         isLoading: false,
       );
-      LogManager.logError('初始化系统优化器数据失败: $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('初始化系统优化器数据失败: $e', 'SystemOptimizerProvider');
       rethrow;
     }
   }
@@ -241,7 +241,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
     }).toList();
 
     _updateState(optimizationItems: updatedItems);
-    LogManager.logInfo('优化项$title状态更改为$isSelected', 'SystemOptimizerProvider');
+    log.LogManager.logInfo('优化项$title状态更改为$isSelected', 'SystemOptimizerProvider');
   }
 
   /// 扫描垃圾文件
@@ -291,13 +291,13 @@ class SystemOptimizerProvider extends ChangeNotifier {
       );
       onProgress?.call(1.0, '扫描完成，找到${foundFiles.length}个垃圾文件');
       
-      LogManager.logInfo('垃圾文件扫描完成，找到${foundFiles.length}个文件', 'SystemOptimizerProvider');
+      log.LogManager.logInfo('垃圾文件扫描完成，找到${foundFiles.length}个文件', 'SystemOptimizerProvider');
     } catch (e) {
       _updateState(
         error: '扫描失败: $e',
         isLoading: false,
       );
-      LogManager.logError('扫描垃圾文件失败: $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('扫描垃圾文件失败: $e', 'SystemOptimizerProvider');
       rethrow;
     }
   }
@@ -339,13 +339,13 @@ class SystemOptimizerProvider extends ChangeNotifier {
       );
       
       onProgress?.call(1.0, '清理完成，成功清理${selectedFiles.length}个文件');
-      LogManager.logInfo('垃圾文件清理完成，清理了${selectedFiles.length}个文件', 'SystemOptimizerProvider');
+      log.LogManager.logInfo('垃圾文件清理完成，清理了${selectedFiles.length}个文件', 'SystemOptimizerProvider');
     } catch (e) {
       _updateState(
         error: '清理失败: $e',
         isLoading: false,
       );
-      LogManager.logError('清理垃圾文件失败: $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('清理垃圾文件失败: $e', 'SystemOptimizerProvider');
       rethrow;
     }
   }
@@ -405,13 +405,13 @@ class SystemOptimizerProvider extends ChangeNotifier {
       }
       
       _updateState(isLoading: false);
-      LogManager.logInfo('系统优化完成，执行了$totalSteps项优化', 'SystemOptimizerProvider');
+      log.LogManager.logInfo('系统优化完成，执行了$totalSteps项优化', 'SystemOptimizerProvider');
     } catch (e) {
       _updateState(
         error: '优化失败: $e',
         isLoading: false,
       );
-      LogManager.logError('执行系统优化失败: $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('执行系统优化失败: $e', 'SystemOptimizerProvider');
       rethrow;
     }
   }
@@ -436,13 +436,13 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       
-      LogManager.logInfo('启动项$name状态更改为${isEnabled ? '启用' : '禁用'}', 'SystemOptimizerProvider');
+      log.LogManager.logInfo('启动项$name状态更改为${isEnabled ? '启用' : '禁用'}', 'SystemOptimizerProvider');
     } catch (e) {
       _updateState(
         error: '修改启动项失败: $e',
         isLoading: false,
       );
-      LogManager.logError('切换启动项$name状态失败: $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('切换启动项$name状态失败: $e', 'SystemOptimizerProvider');
       rethrow;
     }
   }
@@ -470,13 +470,13 @@ class SystemOptimizerProvider extends ChangeNotifier {
         isLoading: false,
       );
       
-      LogManager.logInfo('服务$displayName自动启动状态更改为$isAutoStart', 'SystemOptimizerProvider');
+      log.LogManager.logInfo('服务$displayName自动启动状态更改为$isAutoStart', 'SystemOptimizerProvider');
     } catch (e) {
       _updateState(
         error: '修改服务失败: $e',
         isLoading: false,
       );
-      LogManager.logError('切换服务$displayName启动类型失败: $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('切换服务$displayName启动类型失败: $e', 'SystemOptimizerProvider');
       rethrow;
     }
   }

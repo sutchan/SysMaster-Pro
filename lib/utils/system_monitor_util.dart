@@ -1,6 +1,6 @@
 ﻿import 'dart:async';
 import 'dart:io';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 
 /// 系统监控工具类，提供系统各项指标的监控功能
 class SystemMonitorUtil {
@@ -27,7 +27,7 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          LogManager.logError('Windows获取CPU使用率失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Windows获取CPU使用率失败: $e', 'SystemMonitorUtil');
           // 备用方法：使用PowerShell
           try {
             final result = await Process.run('powershell', [
@@ -42,7 +42,7 @@ class SystemMonitorUtil {
               }
             }
           } catch (psError) {
-            LogManager.logError(
+            log.LogManager.logError(
                 'PowerShell获取CPU使用率失败: $psError', 'SystemMonitorUtil');
           }
         }
@@ -57,7 +57,7 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          LogManager.logError('Linux获取CPU使用率失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取CPU使用率失败: $e', 'SystemMonitorUtil');
         }
       } else if (Platform.isMacOS) {
         try {
@@ -82,14 +82,14 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          LogManager.logError('MacOS获取CPU使用率失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('MacOS获取CPU使用率失败: $e', 'SystemMonitorUtil');
         }
       }
 
-      LogManager.logWarning('无法获取CPU使用率，返回默认值', 'SystemMonitorUtil');
+      log.LogManager.logWarning('无法获取CPU使用率，返回默认值', 'SystemMonitorUtil');
       return 0.0;
     } catch (e) {
-      LogManager.logError('获取CPU使用率异常: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('获取CPU使用率异常: $e', 'SystemMonitorUtil');
       return 0.0;
     }
   }
@@ -148,7 +148,7 @@ class SystemMonitorUtil {
 
       return usage;
     } catch (e) {
-      LogManager.logError('计算Linux CPU使用率失败: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('计算Linux CPU使用率失败: $e', 'SystemMonitorUtil');
       return 0.0;
     }
   }
@@ -197,7 +197,7 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          LogManager.logError('Windows获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Windows获取内存信息失败: $e', 'SystemMonitorUtil');
           // 备用方法：使用PowerShell
           try {
             final result = await Process.run('powershell', [
@@ -234,7 +234,7 @@ class SystemMonitorUtil {
               }
             }
           } catch (psError) {
-            LogManager.logError(
+            log.LogManager.logError(
                 'PowerShell获取内存信息失败: $psError', 'SystemMonitorUtil');
           }
         }
@@ -288,7 +288,7 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          LogManager.logError('Linux获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取内存信息失败: $e', 'SystemMonitorUtil');
         }
       } else if (Platform.isMacOS) {
         try {
@@ -329,13 +329,13 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          LogManager.logError('MacOS获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('MacOS获取内存信息失败: $e', 'SystemMonitorUtil');
         }
       }
 
       // 如果没有获取到任何数据，提供默认值
       if (memoryInfo.isEmpty) {
-        LogManager.logWarning('未获取到内存信息，使用默认值', 'SystemMonitorUtil');
+        log.LogManager.logWarning('未获取到内存信息，使用默认值', 'SystemMonitorUtil');
         // 提供合理的默认值
         memoryInfo['totalMemory'] = 8 * 1024 * 1024 * 1024; // 8GB默认内存
         memoryInfo['usedMemory'] = 4 * 1024 * 1024 * 1024; // 4GB已用内存
@@ -343,9 +343,9 @@ class SystemMonitorUtil {
         memoryInfo['usagePercentage'] = 50.0;
       }
 
-      LogManager.logInfo('获取内存信息成功', 'SystemMonitorUtil');
+      log.LogManager.logInfo('获取内存信息成功', 'SystemMonitorUtil');
     } catch (e) {
-      LogManager.logError('获取内存信息异常: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('获取内存信息异常: $e', 'SystemMonitorUtil');
       // 发生异常时提供默认值，确保应用不会崩溃
       memoryInfo['totalMemory'] = 8 * 1024 * 1024 * 1024; // 8GB默认内存
       memoryInfo['usedMemory'] = 4 * 1024 * 1024 * 1024; // 4GB已用内存
@@ -385,7 +385,7 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['version'] = '未知版本';
-          LogManager.logError('获取Windows版本信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('获取Windows版本信息失败: $e', 'SystemMonitorUtil');
         }
 
         // 获取处理器信息
@@ -415,13 +415,13 @@ class SystemMonitorUtil {
               }
             } catch (psError) {
               systemInfo['processor'] = '处理器信息';
-              LogManager.logError(
+              log.LogManager.logError(
                   'PowerShell获取处理器信息失败: $psError', 'SystemMonitorUtil');
             }
           }
         } catch (e) {
           systemInfo['processor'] = '未知处理器';
-          LogManager.logError('获取处理器信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('获取处理器信息失败: $e', 'SystemMonitorUtil');
         }
 
         // 获取内存信息
@@ -438,7 +438,7 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['memory'] = '未知内存';
-          LogManager.logError('获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('获取内存信息失败: $e', 'SystemMonitorUtil');
         }
       } else if (Platform.isLinux) {
         // Linux系统信息
@@ -460,7 +460,7 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['processor'] = 'Linux处理器';
-          LogManager.logError('Linux获取处理器信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取处理器信息失败: $e', 'SystemMonitorUtil');
         }
 
         // 获取内存信息
@@ -476,7 +476,7 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['memory'] = 'Linux内存';
-          LogManager.logError('Linux获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取内存信息失败: $e', 'SystemMonitorUtil');
         }
       } else if (Platform.isMacOS) {
         // macOS系统信息
@@ -494,7 +494,7 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['processor'] = 'macOS处理器';
-          LogManager.logError('macOS获取处理器信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('macOS获取处理器信息失败: $e', 'SystemMonitorUtil');
         }
 
         // 获取内存信息
@@ -510,7 +510,7 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['memory'] = 'macOS内存';
-          LogManager.logError('macOS获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('macOS获取内存信息失败: $e', 'SystemMonitorUtil');
         }
       } else {
         // 其他系统
@@ -520,7 +520,7 @@ class SystemMonitorUtil {
         systemInfo['memory'] = '未知内存';
       }
     } catch (e) {
-      LogManager.logError('获取系统信息失败: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('获取系统信息失败: $e', 'SystemMonitorUtil');
       // 设置默认值
       systemInfo['os'] = Platform.operatingSystem;
       systemInfo['version'] = '未知';
@@ -566,7 +566,7 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          LogManager.logError('Windows获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Windows获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
         }
       } else if (Platform.isLinux) {
         try {
@@ -596,7 +596,7 @@ class SystemMonitorUtil {
             diskIOInfo['writeBytesPerSecond'] = totalWrite * 512;
           }
         } catch (e) {
-          LogManager.logError('Linux获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
         }
       } else if (Platform.isMacOS) {
         try {
@@ -617,7 +617,7 @@ class SystemMonitorUtil {
                     diskIOInfo['writeBytesPerSecond'] = writeValue * 1024;
                   }
                 } catch (parseError) {
-                  LogManager.logError(
+                  log.LogManager.logError(
                       '解析macOS磁盘I/O数据失败: $parseError', 'SystemMonitorUtil');
                 }
                 break;
@@ -625,7 +625,7 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          LogManager.logError('MacOS获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('MacOS获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
         }
       }
 
@@ -637,9 +637,9 @@ class SystemMonitorUtil {
         diskIOInfo['writeBytesPerSecond'] = 0;
       }
 
-      LogManager.logInfo('获取磁盘I/O信息成功', 'SystemMonitorUtil');
+      log.LogManager.logInfo('获取磁盘I/O信息成功', 'SystemMonitorUtil');
     } catch (e) {
-      LogManager.logError('获取磁盘I/O信息异常: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('获取磁盘I/O信息异常: $e', 'SystemMonitorUtil');
       // 发生异常时提供默认值，确保应用不会崩溃
       diskIOInfo['readBytesPerSecond'] = 0;
       diskIOInfo['writeBytesPerSecond'] = 0;

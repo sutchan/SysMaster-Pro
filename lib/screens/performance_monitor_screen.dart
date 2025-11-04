@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../providers/performance_monitor_provider.dart';
@@ -505,7 +505,7 @@ class _PerformanceMonitorScreenState
           ),
         ),
       ),
-    );
+    )
   }
 }
 

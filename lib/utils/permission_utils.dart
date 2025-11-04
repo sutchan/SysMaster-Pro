@@ -1,6 +1,6 @@
 ﻿import 'dart:io';
 import 'package:process_run/process_run.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 
 /// 权限工具类，用于检查和请求系统权限
 class PermissionUtils {
@@ -19,7 +19,7 @@ class PermissionUtils {
 
       return result.stdout.toString().trim().toLowerCase() == 'true';
     } catch (e) {
-      LogManager.logError('检查管理员权限失败: $e', 'PermissionUtils');
+      log.LogManager.logError('检查管理员权限失败: $e', 'PermissionUtils');
       return false;
     }
   }
@@ -38,7 +38,7 @@ class PermissionUtils {
 
     // 注意：在Windows上，通常需要重新启动应用程序以获取管理员权限
     // 这里可以返回false，并在UI层提示用户需要以管理员身份重启应用
-    LogManager.logWarning('需要以管理员身份运行应用程序以执行系统操作', 'PermissionUtils');
+    log.LogManager.logWarning('需要以管理员身份运行应用程序以执行系统操作', 'PermissionUtils');
     return false;
   }
 
@@ -54,7 +54,7 @@ class PermissionUtils {
       final groups = result.stdout.toString().trim();
       return groups.contains('sudo') || groups.contains('admin');
     } catch (e) {
-      LogManager.logError('检查sudo权限失败: $e', 'PermissionUtils');
+      log.LogManager.logError('检查sudo权限失败: $e', 'PermissionUtils');
       return false;
     }
   }
@@ -71,7 +71,7 @@ class PermissionUtils {
       final result = await runExecutableArguments('sudo', ['-n', 'echo', 'test']);
       return result.exitCode == 0;
     } catch (e) {
-      LogManager.logWarning('需要sudo权限以执行系统操作', 'PermissionUtils');
+      log.LogManager.logWarning('需要sudo权限以执行系统操作', 'PermissionUtils');
       return false;
     }
   }
@@ -83,7 +83,7 @@ class PermissionUtils {
       final result = await runExecutableArguments(command, ['--help']);
       return result.exitCode == 0 || result.exitCode == 1; // 大多数命令返回0或1表示可用
     } catch (e) {
-      LogManager.logError('检查命令权限失败 ($command): $e', 'PermissionUtils');
+      log.LogManager.logError('检查命令权限失败 ($command): $e', 'PermissionUtils');
       return false;
     }
   }

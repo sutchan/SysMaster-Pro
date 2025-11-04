@@ -1,7 +1,8 @@
 ﻿import 'dart:async';
 import '../utils/custom_provider.dart';
 import '../modules/network_monitor.dart';
-import '../modules/log_manager.dart';
+import '../models/app_config.dart';
+import '../modules/log_manager.dart' as log;
 
 /// 网络监控Provider类，连接UI和网络监控模块
 class NetworkMonitorProvider extends ChangeNotifier {
@@ -15,16 +16,16 @@ class NetworkMonitorProvider extends ChangeNotifier {
 
   /// 内部初始化方法
   void _initialize() {
-    LogManager.logInfo('初始化网络监控Provider', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('初始化网络监控Provider', 'NetworkMonitorProvider');
     try {
       _networkMonitor.initialize();
       // 异步加载网络信息
       loadAllNetworkInfo().catchError((e) {
-        LogManager.logError('初始化时加载网络信息失败: $e', 'NetworkMonitorProvider');
+        log.LogManager.logError('初始化时加载网络信息失败: $e', 'NetworkMonitorProvider');
       });
     } catch (e) {
       _errorMessage = '初始化网络监控器失败: $e';
-      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
     }
   }
   
@@ -96,7 +97,7 @@ class NetworkMonitorProvider extends ChangeNotifier {
 
   /// 重新初始化网络监控Provider（供外部调用）
   Future<void> reinitialize() async {
-    LogManager.logInfo('重新初始化网络监控Provider', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('重新初始化网络监控Provider', 'NetworkMonitorProvider');
     try {
       // 停止现有监控
       if (_isMonitoringTraffic) {
@@ -108,13 +109,13 @@ class NetworkMonitorProvider extends ChangeNotifier {
       await loadAllNetworkInfo();
     } catch (e) {
       _errorMessage = '重新初始化失败: $e';
-      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
     }
   }
 
   /// 加载所有网络信息
   Future<void> loadAllNetworkInfo() async {
-    LogManager.logInfo('加载所有网络信息', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('加载所有网络信息', 'NetworkMonitorProvider');
     
     _isLoading = true;
     _errorMessage = null;
@@ -130,7 +131,7 @@ class NetworkMonitorProvider extends ChangeNotifier {
       ]);
     } catch (e) {
       _errorMessage = '加载网络信息失败: $e';
-      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -139,62 +140,62 @@ class NetworkMonitorProvider extends ChangeNotifier {
 
   /// 加载网络接口信息
   Future<void> loadNetworkInterfaces() async {
-    LogManager.logInfo('加载网络接口信息', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('加载网络接口信息', 'NetworkMonitorProvider');
     
     try {
       _networkInterfaces = await _networkMonitor.getNetworkInterfaces();
-      LogManager.logInfo('成功加载${_networkInterfaces.length}个网络接口', 'NetworkMonitorProvider');
+      log.LogManager.logInfo('成功加载${_networkInterfaces.length}个网络接口', 'NetworkMonitorProvider');
     } catch (e) {
       _errorMessage = '加载网络接口失败: $e';
-      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
     }
   }
 
   /// 加载网络流量统计
   Future<void> loadNetworkTrafficStats() async {
-    LogManager.logInfo('加载网络流量统计', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('加载网络流量统计', 'NetworkMonitorProvider');
     
     try {
       _networkTrafficStats = await _networkMonitor.getNetworkTrafficStats();
-      LogManager.logInfo('成功加载网络流量统计', 'NetworkMonitorProvider');
+      log.LogManager.logInfo('成功加载网络流量统计', 'NetworkMonitorProvider');
     } catch (e) {
       _errorMessage = '加载网络流量统计失败: $e';
-      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
     }
   }
 
   /// 加载网络连接信息
   Future<void> loadNetworkConnections() async {
-    LogManager.logInfo('加载网络连接信息', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('加载网络连接信息', 'NetworkMonitorProvider');
     
     try {
       _networkConnections = await _networkMonitor.getNetworkConnections();
-      LogManager.logInfo('成功加载${_networkConnections.length}个网络连接', 'NetworkMonitorProvider');
+      log.LogManager.logInfo('成功加载${_networkConnections.length}个网络连接', 'NetworkMonitorProvider');
     } catch (e) {
       _errorMessage = '加载网络连接失败: $e';
-      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
     }
   }
 
   /// 加载DNS服务器信息
   Future<void> loadDnsServers() async {
-    LogManager.logInfo('加载DNS服务器信息', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('加载DNS服务器信息', 'NetworkMonitorProvider');
     
     try {
       _dnsServers = await _networkMonitor.getDnsServers();
-      LogManager.logInfo('成功加载${_dnsServers.length}个DNS服务器', 'NetworkMonitorProvider');
+      log.LogManager.logInfo('成功加载${_dnsServers.length}个DNS服务器', 'NetworkMonitorProvider');
     } catch (e) {
       _errorMessage = '加载DNS服务器失败: $e';
-      LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
+      log.LogManager.logError(_errorMessage!, 'NetworkMonitorProvider');
     }
   }
 
   /// 开始监控网络流量
   void startTrafficMonitoring({Duration? interval}) {
-    LogManager.logInfo('开始监控网络流量', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('开始监控网络流量', 'NetworkMonitorProvider');
     
     if (_isMonitoringTraffic) {
-      LogManager.logWarning('流量监控已经在运行', 'NetworkMonitorProvider');
+      log.LogManager.logWarning('流量监控已经在运行', 'NetworkMonitorProvider');
       return;
     }
     
@@ -231,7 +232,7 @@ class NetworkMonitorProvider extends ChangeNotifier {
 
   /// 停止监控网络流量
   void stopTrafficMonitoring() {
-    LogManager.logInfo('停止监控网络流量', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('停止监控网络流量', 'NetworkMonitorProvider');
     
     _networkMonitor.stopTrafficMonitoring();
     _isMonitoringTraffic = false;
@@ -250,7 +251,7 @@ class NetworkMonitorProvider extends ChangeNotifier {
 
   /// 设置流量监控间隔
   void setMonitoringInterval(Duration interval) {
-    LogManager.logInfo('设置流量监控间隔: ${interval.inSeconds}秒', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('设置流量监控间隔: ${interval.inSeconds}秒', 'NetworkMonitorProvider');
     
     _monitoringInterval = interval;
     
@@ -346,7 +347,7 @@ class NetworkMonitorProvider extends ChangeNotifier {
   /// 释放资源
   @override
   void dispose() {
-    LogManager.logInfo('释放网络监控Provider资源', 'NetworkMonitorProvider');
+    log.LogManager.logInfo('释放网络监控Provider资源', 'NetworkMonitorProvider');
     stopTrafficMonitoring();
     _networkMonitor.dispose();
     super.dispose();

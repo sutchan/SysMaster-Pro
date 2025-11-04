@@ -1,6 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import '../../utils/file_util.dart';
-import '../../modules/log_manager.dart';
+import '../../modules/log_manager.dart' as log;
 import 'dart:io';
 import 'dart:async';
 import 'dart:math';
@@ -31,7 +31,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   }
 
   Future<void> _loadDiskInfo() async {
-    LogManager.logInfo('开始加载磁盘信息', 'DiskManager');
+     log.LogManager.logInfo('开始加载磁盘信息', 'DiskManager');
 
     // 显示加载指示器
     setState(() {
@@ -97,8 +97,8 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                       diskType = 'SSD';
                     }
                   } catch (e) {
-                    LogManager.logWarning('无法检测磁盘类型: $e', 'DiskManager');
-                  }
+                     log.LogManager.logWarning('无法检测磁盘类型: $e', 'DiskManager');
+                    }
 
                   // 模拟健康状态（实际应用中应该通过SMART获取）
                   int health = 85 + (id.codeUnitAt(0) % 15);
@@ -118,7 +118,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             }
           }
         } else {
-          LogManager.logError('获取磁盘信息失败，使用模拟数据', 'DiskManager');
+          log.LogManager.logError('获取磁盘信息失败，使用模拟数据', 'DiskManager');
           // 如果获取失败，使用模拟数据
           disks.addAll(_getMockDiskInfo());
         }
@@ -166,9 +166,9 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         _scanStatus = '磁盘信息加载完成';
       });
 
-      LogManager.logInfo('磁盘信息加载成功，共 ${disks.length} 个磁盘', 'DiskManager');
+      log.LogManager.logInfo('磁盘信息加载成功，共 ${disks.length} 个磁盘', 'DiskManager');
     } catch (e) {
-      LogManager.logError('加载磁盘信息出错: $e', 'DiskManager');
+      log.LogManager.logError('加载磁盘信息出错: $e', 'DiskManager');
 
       // 出错时使用模拟数据
       setState(() {
@@ -263,7 +263,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         );
       }
     } catch (e) {
-      LogManager.logError('磁盘扫描失败: $e', 'DiskManager');
+      log.LogManager.logError('磁盘扫描失败: $e', 'DiskManager');
 
       setState(() {
         _isScanning = false;
@@ -307,7 +307,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
   // 扫描文件分类
   Future<List<FileCategory>> _scanFileCategories(String diskId) async {
-    LogManager.logInfo('开始扫描$diskId盘的文件分类', 'DiskManager');
+    log.LogManager.logInfo('开始扫描$diskId盘的文件分类', 'DiskManager');
 
     // 更新进度
     void updateProgress(double progress, String status) {
@@ -454,7 +454,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
       // 检查磁盘是否存在
       if (!await FileUtil.directoryExists(diskPath)) {
-        LogManager.logError('磁盘不存在: $diskPath', 'DiskManager');
+        log.LogManager.logError('磁盘不存在: $diskPath', 'DiskManager');
         return _getMockFileCategories();
       }
 
@@ -472,7 +472,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           _categorizeFile(extension, fileSize, fileTypeMap, categorySizes);
         } catch (e) {
           // 单个文件处理失败不影响整体扫描
-          LogManager.logWarning('处理文件失败: $filePath, 错误: $e', 'DiskManager');
+          log.LogManager.logWarning('处理文件失败: $filePath, 错误: $e', 'DiskManager');
         }
       }
 
@@ -521,7 +521,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             }
           }
         } catch (e) {
-          LogManager.logWarning('扫描用户目录失败: $e', 'DiskManager');
+          log.LogManager.logWarning('扫描用户目录失败: $e', 'DiskManager');
         }
       }
 
@@ -537,7 +537,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         try {
           // 检查目录是否存在
           if (!await FileUtil.directoryExists(dirPath)) {
-            LogManager.logWarning('跳过不存在的目录: $dirPath', 'DiskManager');
+            log.LogManager.logWarning('跳过不存在的目录: $dirPath', 'DiskManager');
             processedDirs++;
             continue;
           }
@@ -562,11 +562,11 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
               _categorizeFile(extension, fileSize, fileTypeMap, categorySizes);
             } catch (e) {
-              LogManager.logWarning('处理文件失败: $filePath, 错误: $e', 'DiskManager');
+              log.LogManager.logWarning('处理文件失败: $filePath, 错误: $e', 'DiskManager');
             }
           }
         } catch (e) {
-          LogManager.logWarning('扫描文件夹失败: $dirPath, 错误: $e', 'DiskManager');
+          log.LogManager.logWarning('扫描文件夹失败: $dirPath, 错误: $e', 'DiskManager');
         } finally {
           processedDirs++;
         }
@@ -592,17 +592,17 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
       final totalSize = result.fold(0, (sum, cat) => sum + cat.size);
       if (result.isEmpty || totalSize < 1024 * 1024) {
         // 如果总大小小于1MB
-        LogManager.logInfo('文件分类扫描结果很小，返回模拟数据', 'DiskManager');
+        log.LogManager.logInfo('文件分类扫描结果很小，返回模拟数据', 'DiskManager');
         return _getMockFileCategories();
       }
 
       updateProgress(1.0, '文件分类完成');
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '文件分类扫描完成，找到 ${result.length} 个非空分类，总大小: ${_formatBytes(totalSize)}',
           'DiskManager');
       return result;
     } catch (e) {
-      LogManager.logError('扫描文件分类失败: $e', 'DiskManager');
+      log.LogManager.logError('扫描文件分类失败: $e', 'DiskManager');
       return _getMockFileCategories();
     }
   }
@@ -649,10 +649,10 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
       }
 
       await scanRecursive(directoryPath, 0);
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '深度扫描完成: $directoryPath, 找到 ${files.length} 个文件', 'DiskManager');
     } catch (e) {
-      LogManager.logError('深度扫描目录失败: $directoryPath, 错误: $e', 'DiskManager');
+      log.LogManager.logError('深度扫描目录失败: $directoryPath, 错误: $e', 'DiskManager');
     }
 
     return files;
@@ -683,7 +683,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
   // 查找大文件
   Future<List<LargeFile>> _findLargeFiles(String diskId) async {
-    LogManager.logInfo('开始在$diskId盘查找大文件', 'DiskManager');
+    log.LogManager.logInfo('开始在$diskId盘查找大文件', 'DiskManager');
 
     // 更新进度
     void updateProgress(double progress, String status) {
@@ -705,7 +705,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
       // 检查磁盘是否存在
       if (!await FileUtil.directoryExists(diskPath)) {
-        LogManager.logError('磁盘不存在: $diskPath', 'DiskManager');
+        log.LogManager.logError('磁盘不存在: $diskPath', 'DiskManager');
         return _getMockLargeFiles(diskId);
       }
 
@@ -750,7 +750,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                   ));
                 }
               } catch (e) {
-                LogManager.logWarning(
+                log.LogManager.logWarning(
                     '获取文件信息失败: $filePath, 错误: $e', 'DiskManager');
               }
             }
@@ -761,7 +761,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             }
           }
         } catch (e) {
-          LogManager.logWarning('扫描目录失败: $dir, 错误: $e', 'DiskManager');
+          log.LogManager.logWarning('扫描目录失败: $dir, 错误: $e', 'DiskManager');
         }
         processedDirs++;
       }
@@ -790,12 +790,12 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                 ));
               }
             } catch (e) {
-              LogManager.logWarning(
+              log.LogManager.logWarning(
                   '获取文件信息失败: $filePath, 错误: $e', 'DiskManager');
             }
           }
         } catch (e) {
-          LogManager.logWarning('扫描根目录失败: $e', 'DiskManager');
+          log.LogManager.logWarning('扫描根目录失败: $e', 'DiskManager');
         }
       }
 
@@ -811,10 +811,10 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
       }
 
       updateProgress(1.0, '大文件查找完成');
-      LogManager.logInfo('大文件查找完成，找到 ${result.length} 个大文件', 'DiskManager');
+      log.LogManager.logInfo('大文件查找完成，找到 ${result.length} 个大文件', 'DiskManager');
       return result;
     } catch (e) {
-      LogManager.logError('查找大文件失败: $e', 'DiskManager');
+      log.LogManager.logError('查找大文件失败: $e', 'DiskManager');
       return _getMockLargeFiles(diskId);
     }
   }
@@ -887,7 +887,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   }
 
   Future<void> _defragmentDisk(String diskId) async {
-    LogManager.logInfo('开始磁盘碎片整理: $diskId:', 'DiskManager');
+    log.LogManager.logInfo('开始磁盘碎片整理: $diskId:', 'DiskManager');
 
     // 检查是否有选择的磁盘
     final selectedDisk =
@@ -955,13 +955,13 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           );
           isAdmin = result.exitCode == 0;
         } catch (e) {
-          LogManager.logWarning('无法检查管理员权限: $e', 'DiskManager');
+          log.LogManager.logWarning('无法检查管理员权限: $e', 'DiskManager');
         }
 
         if (isAdmin) {
           // 在Windows上使用defrag命令进行磁盘碎片整理
           if (Platform.isWindows) {
-            LogManager.logInfo('开始对$diskId盘进行碎片整理', 'DiskManager');
+            log.LogManager.logInfo('开始对$diskId盘进行碎片整理', 'DiskManager');
 
             // 分析阶段
             setState(() {
@@ -1012,7 +1012,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                   SnackBar(content: Text('$diskId 盘碎片整理完成')),
                 );
               }
-              LogManager.logInfo('$diskId盘碎片整理成功完成', 'DiskManager');
+              log.LogManager.logInfo('$diskId盘碎片整理成功完成', 'DiskManager');
             } else {
               if (mounted) {
                 setState(() {
@@ -1024,7 +1024,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                   SnackBar(content: Text('$diskId 盘碎片整理失败，请以管理员身份运行应用')),
                 );
               }
-              LogManager.logError(
+              log.LogManager.logError(
                   '$diskId盘碎片整理失败，退出码: ${defragProcess.exitCode}',
                   'DiskManager');
             }
@@ -1042,7 +1042,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           }
         } else {
           // 无管理员权限，显示提示
-          LogManager.logWarning('磁盘碎片整理需要管理员权限', 'DiskManager');
+          log.LogManager.logWarning('磁盘碎片整理需要管理员权限', 'DiskManager');
 
           if (mounted) {
             setState(() {
@@ -1076,7 +1076,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             SnackBar(content: Text('执行碎片整理时出错: $e')),
           );
         }
-        LogManager.logError('执行碎片整理时出错: $e', 'DiskManager');
+        log.LogManager.logError('执行碎片整理时出错: $e', 'DiskManager');
       }
     }
   }
@@ -1530,7 +1530,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           SnackBar(content: Text('删除文件时出错: $e')),
         );
       }
-      LogManager.logError('删除文件 $fileName 时出错: $e', 'DiskManager');
+      log.LogManager.logError('删除文件 $fileName 时出错: $e', 'DiskManager');
     }
   }
 
@@ -1613,16 +1613,16 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
               await fileObj.delete();
               deletedCount++;
               processedSize += file.size;
-              LogManager.logInfo('成功删除文件: $filePath', 'DiskManager');
+              log.LogManager.logInfo('成功删除文件: $filePath', 'DiskManager');
             } else {
               failedCount++;
               failedFiles.add(file.name);
-              LogManager.logWarning('文件不存在: $filePath', 'DiskManager');
+              log.LogManager.logWarning('文件不存在: $filePath', 'DiskManager');
             }
           } catch (e) {
             failedCount++;
             failedFiles.add(file.name);
-            LogManager.logError('删除文件失败: ${file.name}, 错误: $e', 'DiskManager');
+            log.LogManager.logError('删除文件失败: ${file.name}, 错误: $e', 'DiskManager');
           }
 
           // 更新进度（基于文件数量和文件大小的加权进度）
@@ -1687,7 +1687,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           }
         }
       } catch (e) {
-        LogManager.logError('批量删除文件失败: $e', 'DiskManager');
+        log.LogManager.logError('批量删除文件失败: $e', 'DiskManager');
 
         if (mounted) {
           setState(() {
@@ -1705,7 +1705,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
   // 磁盘清理功能
   Future<void> _startDiskCleanup() async {
-    LogManager.logInfo('开始磁盘清理操作', 'DiskManager');
+    log.LogManager.logInfo('开始磁盘清理操作', 'DiskManager');
 
     // 显示选择磁盘对话框
     final selectedDiskId = await _showDiskSelectionDialog();
@@ -1769,7 +1769,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             }
           }
 
-          LogManager.logInfo('完成清理任务: $option', 'DiskManager');
+          log.LogManager.logInfo('完成清理任务: $option', 'DiskManager');
         }
 
         if (mounted) {
@@ -1786,7 +1786,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           _loadDiskInfo();
         }
       } catch (e) {
-        LogManager.logError('磁盘清理失败: $e', 'DiskManager');
+        log.LogManager.logError('磁盘清理失败: $e', 'DiskManager');
 
         if (mounted) {
           setState(() {
@@ -1911,7 +1911,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
   // 磁盘健康检查功能
   Future<void> _checkDiskHealth() async {
-    LogManager.logInfo('开始磁盘健康检查', 'DiskManager');
+    log.LogManager.logInfo('开始磁盘健康检查', 'DiskManager');
 
     setState(() {
       _isScanning = true;
@@ -1960,7 +1960,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           await FileUtil.listFiles(diskPath, recursive: false);
         } catch (e) {
           hasFileSystemErrors = true;
-          LogManager.logWarning('检测到文件系统错误: $e', 'DiskManager');
+          log.LogManager.logWarning('检测到文件系统错误: $e', 'DiskManager');
         }
 
         // 5. 计算健康评分
@@ -2012,7 +2012,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           });
         }
 
-        LogManager.logInfo(
+        log.LogManager.logInfo(
             '完成磁盘健康检查: ${disk.name}, 健康评分: $healthScore', 'DiskManager');
 
         // 短暂延迟以显示进度
@@ -2031,7 +2031,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         _showHealthReport();
       }
     } catch (e) {
-      LogManager.logError('磁盘健康检查失败: $e', 'DiskManager');
+      log.LogManager.logError('磁盘健康检查失败: $e', 'DiskManager');
 
       if (mounted) {
         setState(() {

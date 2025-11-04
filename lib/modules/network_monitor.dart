@@ -1,7 +1,7 @@
 ﻿import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
-import './log_manager.dart';
+import './log_manager.dart' as log;
 
 /// 网络接口类型枚举
 enum NetworkInterfaceType {
@@ -133,7 +133,7 @@ class NetworkMonitor {
 
   /// 初始化网络监控器
   void initialize() {
-    LogManager.logInfo('初始化网络监控器', 'NetworkMonitor');
+    log.LogManager.logInfo('初始化网络监控器', 'NetworkMonitor');
   }
 
   /// 开始监控网络流量
@@ -141,7 +141,7 @@ class NetworkMonitor {
     Duration interval = const Duration(seconds: 1),
     required Function(Map<String, Map<String, double>>) onUpdate,
   }) {
-    LogManager.logInfo('开始监控网络流量，间隔: ${interval.inSeconds}秒', 'NetworkMonitor');
+    log.LogManager.logInfo('开始监控网络流量，间隔: ${interval.inSeconds}秒', 'NetworkMonitor');
     
     _onTrafficUpdate = onUpdate;
     
@@ -159,7 +159,7 @@ class NetworkMonitor {
 
   /// 停止监控网络流量
   void stopTrafficMonitoring() {
-    LogManager.logInfo('停止监控网络流量', 'NetworkMonitor');
+    log.LogManager.logInfo('停止监控网络流量', 'NetworkMonitor');
     _stopTrafficMonitoring();
   }
 
@@ -195,13 +195,13 @@ class NetworkMonitor {
       // 更新上次统计数据
       _lastTrafficStats = currentStats;
     } catch (e) {
-      LogManager.logError('更新流量统计失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('更新流量统计失败: $e', 'NetworkMonitor');
     }
   }
 
   /// 获取网络接口信息列表
   Future<List<NetworkInterfaceInfo>> getNetworkInterfaces() async {
-    LogManager.logInfo('获取网络接口信息', 'NetworkMonitor');
+    log.LogManager.logInfo('获取网络接口信息', 'NetworkMonitor');
     
     try {
       if (Platform.isWindows) {
@@ -211,11 +211,11 @@ class NetworkMonitor {
       } else if (Platform.isMacOS) {
         return await _getMacOSNetworkInterfaces();
       } else {
-        LogManager.logWarning('不支持的平台: ${Platform.operatingSystem}', 'NetworkMonitor');
+        log.LogManager.logWarning('不支持的平台: ${Platform.operatingSystem}', 'NetworkMonitor');
         return [];
       }
     } catch (e) {
-      LogManager.logError('获取网络接口信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取网络接口信息失败: $e', 'NetworkMonitor');
       return [];
     }
   }
@@ -225,6 +225,7 @@ class NetworkMonitor {
     final interfaces = <NetworkInterfaceInfo>[];
     
     try {
+      log.LogManager.logDebug('开始获取Windows网络接口信息', 'NetworkMonitor');
       // 使用PowerShell获取网络接口信息
       final result = await Process.run(
         'powershell',
@@ -325,7 +326,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取Windows网络接口信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取Windows网络接口信息失败: $e', 'NetworkMonitor');
     }
     
     return interfaces;
@@ -359,7 +360,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取Linux网络接口信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取Linux网络接口信息失败: $e', 'NetworkMonitor');
     }
     
     return interfaces;
@@ -457,7 +458,7 @@ class NetworkMonitor {
         mtu: mtu,
       );
     } catch (e) {
-      LogManager.logError('获取Linux接口详细信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取Linux接口详细信息失败: $e', 'NetworkMonitor');
       return null;
     }
   }
@@ -572,7 +573,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取MacOS网络接口信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取MacOS网络接口信息失败: $e', 'NetworkMonitor');
     }
     
     return interfaces;
@@ -580,7 +581,7 @@ class NetworkMonitor {
 
   /// 获取网络流量统计信息
   Future<Map<String, NetworkTrafficStats>> getNetworkTrafficStats() async {
-    LogManager.logInfo('获取网络流量统计信息', 'NetworkMonitor');
+    log.LogManager.logInfo('获取网络流量统计信息', 'NetworkMonitor');
     
     final stats = <String, NetworkTrafficStats>{};
     
@@ -596,7 +597,7 @@ class NetworkMonitor {
         stats.addAll(macosStats);
       }
     } catch (e) {
-      LogManager.logError('获取网络流量统计失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取网络流量统计失败: $e', 'NetworkMonitor');
     }
     
     return stats;
@@ -650,7 +651,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取Windows网络流量统计失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取Windows网络流量统计失败: $e', 'NetworkMonitor');
     }
     
     return stats;
@@ -694,7 +695,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取Linux网络流量统计失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取Linux网络流量统计失败: $e', 'NetworkMonitor');
     }
     
     return stats;
@@ -741,7 +742,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取MacOS网络流量统计失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取MacOS网络流量统计失败: $e', 'NetworkMonitor');
     }
     
     return stats;
@@ -749,7 +750,7 @@ class NetworkMonitor {
 
   /// 获取网络连接信息
   Future<List<NetworkConnectionInfo>> getNetworkConnections() async {
-    LogManager.logInfo('获取网络连接信息', 'NetworkMonitor');
+    log.LogManager.logInfo('获取网络连接信息', 'NetworkMonitor');
     
     final connections = <NetworkConnectionInfo>[];
     
@@ -765,7 +766,7 @@ class NetworkMonitor {
         connections.addAll(macosConnections);
       }
     } catch (e) {
-      LogManager.logError('获取网络连接信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取网络连接信息失败: $e', 'NetworkMonitor');
     }
     
     return connections;
@@ -896,7 +897,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取Windows网络连接信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取Windows网络连接信息失败: $e', 'NetworkMonitor');
     }
     
     return connections;
@@ -977,7 +978,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取Linux网络连接信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取Linux网络连接信息失败: $e', 'NetworkMonitor');
     }
     
     return connections;
@@ -1055,7 +1056,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取MacOS网络连接信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取MacOS网络连接信息失败: $e', 'NetworkMonitor');
     }
     
     return connections;
@@ -1063,7 +1064,7 @@ class NetworkMonitor {
 
   /// 获取DNS服务器信息
   Future<List<String>> getDnsServers() async {
-    LogManager.logInfo('获取DNS服务器信息', 'NetworkMonitor');
+    log.LogManager.logInfo('获取DNS服务器信息', 'NetworkMonitor');
     
     final dnsServers = <String>[];
     
@@ -1106,7 +1107,7 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取DNS服务器信息失败: $e', 'NetworkMonitor');
+      log.LogManager.logError('获取DNS服务器信息失败: $e', 'NetworkMonitor');
     }
     
     return dnsServers;
@@ -1114,7 +1115,7 @@ class NetworkMonitor {
 
   /// 释放网络资源
   void dispose() {
-    LogManager.logInfo('释放网络监控器资源', 'NetworkMonitor');
+    log.LogManager.logInfo('释放网络监控器资源', 'NetworkMonitor');
     stopTrafficMonitoring();
   }
 }

@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:process_run/process_run.dart';
-import '../utils/log_manager.dart';
+import '../utils/log_manager.dart' as log;
 
 /// 进程优先级枚举
 enum ProcessPriority {
@@ -70,6 +70,7 @@ class ProcessInfo {
   final DateTime startTime;
   final String description;
   final int parentProcessId;
+  final String processState; // 'running' 或 'notResponding'
 
   ProcessInfo({
     required this.processId,
@@ -81,6 +82,7 @@ class ProcessInfo {
     required this.startTime,
     required this.description,
     this.parentProcessId = 0,
+    this.processState = ProcessState.running,
   });
 
   @override
@@ -100,15 +102,20 @@ CPU使用率: ${cpuUsagePercent.toStringAsFixed(1)}%
 }
 
 /// 进程管理器类
+class ProcessState {
+  static const String running = 'running';
+  static const String notResponding = 'notResponding';
+}
+
 class ProcessManager {
   /// 构造函数
   ProcessManager() {
-    LogManager.logInfo('进程管理器初始化', 'ProcessManager');
+    log.LogManager.logInfo('进程管理器初始化', 'ProcessManager');
   }
 
   /// 获取运行中的进程列表
   Future<List<ProcessInfo>> getRunningProcesses() async {
-    LogManager.logInfo('获取运行中的进程列表', 'ProcessManager');
+    log.LogManager.logInfo('获取运行中的进程列表', 'ProcessManager');
     final processes = <ProcessInfo>[];
 
     try {
@@ -120,23 +127,65 @@ class ProcessManager {
         processes.addAll(await _getUnixProcesses());
       }
 
-      LogManager.logInfo('成功获取到 ${processes.length} 个进程信息', 'ProcessManager');
+      // 检测进程响应状态
+      await _updateProcessStates(processes);
+
+      log.LogManager.logInfo('成功获取到 ${processes.length} 个进程信息', 'ProcessManager');
     } catch (e) {
-      LogManager.logError('获取进程列表失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取进程列表失败: $e', 'ProcessManager');
     }
 
     return processes;
   }
 
+  /// 更新进程响应状态
+  Future<void> _updateProcessStates(List<ProcessInfo> processes) async {
+    log.LogManager.logInfo('更新进程响应状态', 'ProcessManager');
+    
+    // 使用并发方式检测多个进程的响应状态，提高效率
+    final futures = <Future<void>>[];
+    
+    for (final process in processes) {
+      futures.add(Future(() async {
+        try {
+          final isNotResponding = await isProcessNotResponding(process.processId);
+          if (isNotResponding == true) {
+            // 创建新的ProcessInfo实例以更新状态
+            final index = processes.indexOf(process);
+            if (index != -1) {
+              processes[index] = ProcessInfo(
+                processId: process.processId,
+                processName: process.processName,
+                executablePath: process.executablePath,
+                memoryUsageMB: process.memoryUsageMB,
+                cpuUsagePercent: process.cpuUsagePercent,
+                userName: process.userName,
+                startTime: process.startTime,
+                description: process.description,
+                parentProcessId: process.parentProcessId,
+                processState: ProcessState.notResponding,
+              );
+            }
+          }
+        } catch (e) {
+          log.LogManager.logDebug('更新进程 $process.processId 状态失败: $e', 'ProcessManager');
+        }
+      }));
+    }
+    
+    // 等待所有状态检测完成
+    await Future.wait(futures);
+  }
+
   /// 获取运行中的进程数量
   /// 为了效率，这个方法直接调用getRunningProcesses并返回结果的长度
   Future<int> getRunningProcessesCount() async {
-    LogManager.logInfo('获取运行中的进程数量', 'ProcessManager');
+    log.LogManager.logInfo('获取运行中的进程数量', 'ProcessManager');
     try {
       final processes = await getRunningProcesses();
       return processes.length;
     } catch (e) {
-      LogManager.logError('获取进程数量失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取进程数量失败: $e', 'ProcessManager');
       return 0; // 出错时返回0
     }
   }
@@ -203,7 +252,7 @@ class ProcessManager {
                     parentProcessId: parentProcessId,
                   ));
                 } catch (e) {
-                  LogManager.logDebug(
+                  log.LogManager.logDebug(
                       '解析进程JSON失败: $processJson, 错误: $e', 'ProcessManager');
                 }
               }
@@ -211,7 +260,7 @@ class ProcessManager {
           }
         }
       } catch (e) {
-        LogManager.logError('解析进程JSON数据失败: $e', 'ProcessManager');
+        log.LogManager.logError('解析进程JSON数据失败: $e', 'ProcessManager');
       }
 
       // 获取进程用户名（需要额外的PowerShell命令）
@@ -244,7 +293,7 @@ class ProcessManager {
                   final username = item['UserName'] as String? ?? '未知用户';
                   pidToUsername[pid] = username;
                 } catch (e) {
-                  LogManager.logDebug(
+                  log.LogManager.logDebug(
                       '解析用户名JSON失败: $item, 错误: $e', 'ProcessManager');
                 }
               }
@@ -270,10 +319,10 @@ class ProcessManager {
           }
         }
       } catch (e) {
-        LogManager.logError('获取进程用户名失败: $e', 'ProcessManager');
+        log.LogManager.logError('获取进程用户名失败: $e', 'ProcessManager');
       }
     } catch (e) {
-      LogManager.logError('获取Windows进程信息失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取Windows进程信息失败: $e', 'ProcessManager');
     }
 
     return processes;
@@ -355,13 +404,13 @@ class ProcessManager {
               ));
             }
           } catch (e) {
-            LogManager.logDebug(
+            log.LogManager.logDebug(
                 '解析Unix进程信息失败: $line, 错误: $e', 'ProcessManager');
           }
         }
       }
     } catch (e) {
-      LogManager.logError('获取Unix进程信息失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取Unix进程信息失败: $e', 'ProcessManager');
     }
 
     return processes;
@@ -369,18 +418,18 @@ class ProcessManager {
 
   /// 终止进程
   Future<bool> terminateProcess(int processId, {bool force = false}) async {
-    LogManager.logInfo('终止进程ID: $processId, 强制: $force', 'ProcessManager');
+    log.LogManager.logInfo('终止进程ID: $processId, 强制: $force', 'ProcessManager');
 
     try {
       // 检查进程是否存在
       if (!await isProcessRunning(processId)) {
-        LogManager.logWarning('进程ID: $processId 不存在或已终止', 'ProcessManager');
+        log.LogManager.logWarning('进程ID: $processId 不存在或已终止', 'ProcessManager');
         return false;
       }
 
       // 检查是否为系统关键进程
       if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('尝试终止系统关键进程: $processId', 'ProcessManager');
+        log.LogManager.logWarning('尝试终止系统关键进程: $processId', 'ProcessManager');
         return false;
       }
 
@@ -392,10 +441,123 @@ class ProcessManager {
         return await _terminateUnixProcess(processId, force);
       }
     } catch (e) {
-      LogManager.logError('终止进程失败: $e', 'ProcessManager');
+      log.LogManager.logError('终止进程失败: $e', 'ProcessManager');
     }
 
     return false;
+  }
+
+  /// 强制结束无响应进程
+  Future<bool> forceTerminateUnresponsiveProcess(int processId) async {
+    log.LogManager.logInfo('强制结束无响应进程ID: $processId', 'ProcessManager');
+
+    try {
+      // 检查进程是否为系统关键进程
+      if (_isSystemCriticalProcess(processId)) {
+        log.LogManager.logWarning('尝试强制终止系统关键进程: $processId', 'ProcessManager');
+        return false;
+      }
+
+      if (Platform.isWindows) {
+        // 在Windows上使用taskkill命令强制结束无响应进程
+        await runExecutableArguments('taskkill', [
+          '/PID',
+          processId.toString(),
+          '/F',
+          '/T'
+        ]);
+        log.LogManager.logInfo('Windows上强制结束无响应进程成功', 'ProcessManager');
+      } else if (Platform.isLinux) {
+        // 在Linux上使用kill -9强制终止进程
+        Process.killPid(processId, ProcessSignal.sigkill);
+        // 等待进程终止
+        await Future.delayed(const Duration(milliseconds: 500));
+        log.LogManager.logInfo('Linux上强制结束无响应进程成功', 'ProcessManager');
+      } else if (Platform.isMacOS) {
+        // 在macOS上使用kill -9强制终止进程
+        Process.killPid(processId, ProcessSignal.sigkill);
+        log.LogManager.logInfo('macOS上强制结束无响应进程成功', 'ProcessManager');
+      }
+
+      return true;
+    } catch (e) {
+      log.LogManager.logError('强制结束无响应进程失败: $e', 'ProcessManager');
+      return false;
+    }
+  }
+
+  /// 检测无响应进程
+  Future<List<ProcessInfo>> detectUnresponsiveProcesses() async {
+    log.LogManager.logInfo('检测无响应进程', 'ProcessManager');
+    final unresponsiveProcesses = <ProcessInfo>[];
+
+    try {
+      if (Platform.isWindows) {
+        // 在Windows上使用PowerShell检测无响应进程
+        final result = await runExecutableArguments('powershell', [
+          '-Command',
+          "Get-Process | Where-Object { !$_.Responding } | Select-Object Id, ProcessName, Path, CPU, WorkingSet, StartTime, UserName | ConvertTo-Json"
+        ]);
+
+        final output = result.stdout.toString().trim();
+        if (output.isNotEmpty) {
+          final processesJson = json.decode(output);
+          if (processesJson is List) {
+            for (var process in processesJson) {
+              // 将JSON数据转换为ProcessInfo对象
+              final processId = process['Id'] ?? 0;
+              final processName = process['ProcessName'] ?? '未知';
+              final executablePath = process['Path'] ?? '';
+              
+              // 获取完整进程信息
+              final fullProcessInfo = await getProcessById(processId);
+              if (fullProcessInfo != null) {
+                unresponsiveProcesses.add(fullProcessInfo);
+              }
+            }
+          }
+        }
+      } else if (Platform.isLinux) {
+        // Linux上的简单检测逻辑
+        // 这里使用基本方法，实际实现可能需要更复杂的检测机制
+        final processes = await getRunningProcesses();
+        // 简化示例：检查CPU使用率异常高的进程
+        for (var process in processes) {
+          if (process.cpuUsagePercent > 90 && process.memoryUsageMB > 500) {
+            unresponsiveProcesses.add(process);
+          }
+        }
+      } else if (Platform.isMacOS) {
+        // macOS上使用ps命令获取进程状态
+        final result = await runExecutableArguments('ps', [
+          '-eo',
+          'pid,command,%cpu,rss,start,user,state'
+        ]);
+
+        final lines = result.stdout.toString().trim().split('\n');
+        // 跳过标题行
+        for (var i = 1; i < lines.length; i++) {
+          final parts = lines[i].split(RegExp(r'\s+'));
+          if (parts.length >= 7) {
+            final processId = int.tryParse(parts[0]) ?? 0;
+            final state = parts[6];
+            
+            // 检查进程状态是否可能表示无响应
+            if (state.contains('T') || state.contains('Z')) {
+              final fullProcessInfo = await getProcessById(processId);
+              if (fullProcessInfo != null) {
+                unresponsiveProcesses.add(fullProcessInfo);
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      log.LogManager.logError('检测无响应进程失败: $e', 'ProcessManager');
+    }
+
+    log.LogManager.logInfo('发现 ${unresponsiveProcesses.length} 个无响应进程', 'ProcessManager');
+    return unresponsiveProcesses;
   }
 
   /// 在Windows上终止进程
@@ -411,7 +573,7 @@ class ProcessManager {
       // 检查进程是否还在运行
       return !await isProcessRunning(processId);
     } catch (e) {
-      LogManager.logError('Windows终止进程失败: $e', 'ProcessManager');
+      log.LogManager.logError('Windows终止进程失败: $e', 'ProcessManager');
       return false;
     }
   }
@@ -428,7 +590,7 @@ class ProcessManager {
       // 检查进程是否还在运行
       return !await isProcessRunning(processId);
     } catch (e) {
-      LogManager.logError('Unix终止进程失败: $e', 'ProcessManager');
+      log.LogManager.logError('Unix终止进程失败: $e', 'ProcessManager');
       return false;
     }
   }
@@ -448,14 +610,14 @@ class ProcessManager {
         return await processDir.exists();
       }
     } catch (e) {
-      LogManager.logError('检查进程是否运行失败: $e', 'ProcessManager');
+      log.LogManager.logError('检查进程是否运行失败: $e', 'ProcessManager');
     }
     return false;
   }
 
   /// 获取进程优先级
   Future<int?> getProcessPriority(int processId) async {
-    LogManager.logInfo('获取进程ID: $processId 的优先级', 'ProcessManager');
+    log.LogManager.logInfo('获取进程ID: $processId 的优先级', 'ProcessManager');
 
     try {
       if (Platform.isWindows) {
@@ -479,26 +641,107 @@ class ProcessManager {
         }
       }
     } catch (e) {
-      LogManager.logError('获取进程优先级失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取进程优先级失败: $e', 'ProcessManager');
     }
 
     return null;
   }
 
+  /// 检测进程是否无响应
+  Future<bool?> isProcessNotResponding(int processId) async {
+    log.LogManager.logInfo('检测进程ID: $processId 是否无响应', 'ProcessManager');
+
+    try {
+      if (Platform.isWindows) {
+        // 在Windows上使用PowerShell检查进程是否响应
+        final script = '''
+          try {
+            \$process = Get-Process -Id $processId -ErrorAction Stop
+            return !(\$process.Responding)
+          } catch {
+            return \$false
+          }
+        ''';
+        
+        final result = await runExecutableArguments('powershell', [
+          '-Command',
+          script
+        ]);
+        
+        log.LogManager.logDebug('Windows进程响应状态检查结果: ${result.stdout}', 'ProcessManager');
+        return result.stdout.toString().trim().toLowerCase() == 'true';
+      } else if (Platform.isLinux || Platform.isMacOS) {
+        // Unix/Linux没有直接的无响应检测API
+        // 这里使用一个启发式方法：检查进程状态
+        final result = await runExecutableArguments('ps', [
+          '-o', 'stat=',
+          '-p', processId.toString()
+        ]);
+        
+        final status = result.stdout.toString().trim();
+        log.LogManager.logDebug('Unix进程状态: $status', 'ProcessManager');
+        
+        // 检查进程状态中是否包含'D'标记(D代表不可中断睡眠，通常表示进程阻塞)
+        return status.contains('D');
+      }
+    } catch (e) {
+      log.LogManager.logError('检测进程响应状态失败: $e', 'ProcessManager');
+    }
+
+    return null;
+  }
+
+  /// 强制终止进程
+  Future<bool> forceTerminateProcess(int processId) async {
+    log.LogManager.logInfo('强制终止进程ID: $processId', 'ProcessManager');
+
+    try {
+      // 检查是否为系统关键进程
+      if (_isSystemCriticalProcess(processId)) {
+        log.LogManager.logWarning('尝试强制终止系统关键进程: $processId', 'ProcessManager');
+        return false;
+      }
+
+      if (Platform.isWindows) {
+        // 在Windows上使用PowerShell的Stop-Process -Force命令
+        final result = await runExecutableArguments('powershell', [
+          '-Command',
+          'Stop-Process -Id $processId -Force -ErrorAction Stop'
+        ]);
+        
+        log.LogManager.logInfo('Windows强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
+        return result.exitCode == 0;
+      } else if (Platform.isLinux || Platform.isMacOS) {
+        // 在Unix系统上使用kill -9强制终止进程
+        final result = await runExecutableArguments('kill', [
+          '-9',
+          processId.toString()
+        ]);
+        
+        log.LogManager.logInfo('Unix强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
+        return result.exitCode == 0;
+      }
+    } catch (e) {
+      log.LogManager.logError('强制终止进程失败: $e', 'ProcessManager');
+    }
+
+    return false;
+  }
+
   /// 设置进程优先级
   Future<bool> setProcessPriority(int processId, ProcessPriority priority) async {
-    LogManager.logInfo('设置进程ID: $processId 的优先级为: $priority', 'ProcessManager');
+    log.LogManager.logInfo('设置进程ID: $processId 的优先级为: $priority', 'ProcessManager');
 
     try {
       // 检查进程是否存在
       if (!await isProcessRunning(processId)) {
-        LogManager.logWarning('进程ID: $processId 不存在或已终止', 'ProcessManager');
+        log.LogManager.logWarning('进程ID: $processId 不存在或已终止', 'ProcessManager');
         return false;
       }
 
       // 检查是否为系统关键进程
       if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('尝试修改系统关键进程优先级: $processId', 'ProcessManager');
+        log.LogManager.logWarning('尝试修改系统关键进程优先级: $processId', 'ProcessManager');
         return false;
       }
 
@@ -508,7 +751,7 @@ class ProcessManager {
         return await _setUnixProcessPriority(processId, priority);
       }
     } catch (e) {
-      LogManager.logError('设置进程优先级失败: $e', 'ProcessManager');
+      log.LogManager.logError('设置进程优先级失败: $e', 'ProcessManager');
     }
 
     return false;
@@ -535,10 +778,10 @@ class ProcessManager {
         "\$process = Get-Process -Id $processId; \$process.PriorityClass = [System.Diagnostics.ProcessPriorityClass]$priorityValue; \$process.PriorityClass"
       ]);
 
-      LogManager.logInfo('成功设置Windows进程优先级', 'ProcessManager');
+      log.LogManager.logInfo('成功设置Windows进程优先级', 'ProcessManager');
       return true;
     } catch (e) {
-      LogManager.logError('Windows设置进程优先级失败: $e', 'ProcessManager');
+      log.LogManager.logError('Windows设置进程优先级失败: $e', 'ProcessManager');
       return false;
     }
   }
@@ -566,17 +809,17 @@ class ProcessManager {
         processId.toString(),
       ]);
 
-      LogManager.logInfo('成功设置Unix进程优先级', 'ProcessManager');
+      log.LogManager.logInfo('成功设置Unix进程优先级', 'ProcessManager');
       return true;
     } catch (e) {
-      LogManager.logError('Unix设置进程优先级失败: $e', 'ProcessManager');
+      log.LogManager.logError('Unix设置进程优先级失败: $e', 'ProcessManager');
       return false;
     }
   }
 
   /// 根据进程ID获取进程信息
   Future<ProcessInfo?> getProcessById(int processId) async {
-    LogManager.logInfo('获取进程ID: $processId 的详细信息', 'ProcessManager');
+    log.LogManager.logInfo('获取进程ID: $processId 的详细信息', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -585,14 +828,14 @@ class ProcessManager {
         orElse: () => throw StateError('进程不存在'),
       );
     } catch (e) {
-      LogManager.logError('获取进程信息失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取进程信息失败: $e', 'ProcessManager');
       return null;
     }
   }
 
   /// 根据进程名称获取进程列表
   Future<List<ProcessInfo>> getProcessesByName(String processName) async {
-    LogManager.logInfo('获取进程名称为: $processName 的进程列表', 'ProcessManager');
+    log.LogManager.logInfo('获取进程名称为: $processName 的进程列表', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -602,7 +845,7 @@ class ProcessManager {
               .contains(processName.toLowerCase()))
           .toList();
     } catch (e) {
-      LogManager.logError('根据名称获取进程列表失败: $e', 'ProcessManager');
+      log.LogManager.logError('根据名称获取进程列表失败: $e', 'ProcessManager');
       return [];
     }
   }
@@ -610,13 +853,13 @@ class ProcessManager {
   /// 终止指定名称的所有进程
   Future<int> terminateProcessesByName(String processName,
       {bool force = false}) async {
-    LogManager.logInfo(
+    log.LogManager.logInfo(
         '终止进程名称为: $processName 的所有进程, 强制: $force', 'ProcessManager');
 
     try {
       // 检查是否为系统关键进程
       if (_isSystemCriticalProcessName(processName)) {
-        LogManager.logWarning('尝试终止系统关键进程: $processName', 'ProcessManager');
+        log.LogManager.logWarning('尝试终止系统关键进程: $processName', 'ProcessManager');
         return 0;
       }
 
@@ -630,11 +873,11 @@ class ProcessManager {
         }
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '成功终止了 $terminatedCount 个名为 $processName 的进程', 'ProcessManager');
       return terminatedCount;
     } catch (e) {
-      LogManager.logError('终止进程名为 $processName 的进程失败: $e', 'ProcessManager');
+      log.LogManager.logError('终止进程名为 $processName 的进程失败: $e', 'ProcessManager');
       return 0;
     }
   }
@@ -642,7 +885,7 @@ class ProcessManager {
   /// 获取系统资源占用最高的N个进程
   Future<List<ProcessInfo>> getTopProcessesByMemoryUsage(
       {int count = 10}) async {
-    LogManager.logInfo('获取内存占用最高的 $count 个进程', 'ProcessManager');
+    log.LogManager.logInfo('获取内存占用最高的 $count 个进程', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -650,14 +893,14 @@ class ProcessManager {
 
       return processes.take(count).toList();
     } catch (e) {
-      LogManager.logError('获取内存占用最高的进程失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取内存占用最高的进程失败: $e', 'ProcessManager');
       return [];
     }
   }
 
   /// 获取系统资源占用最高的N个进程（按CPU）
   Future<List<ProcessInfo>> getTopProcessesByCpuUsage({int count = 10}) async {
-    LogManager.logInfo('获取CPU占用最高的 $count 个进程', 'ProcessManager');
+    log.LogManager.logInfo('获取CPU占用最高的 $count 个进程', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -665,7 +908,7 @@ class ProcessManager {
 
       return processes.take(count).toList();
     } catch (e) {
-      LogManager.logError('获取CPU占用最高的进程失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取CPU占用最高的进程失败: $e', 'ProcessManager');
       return [];
     }
   }
@@ -702,7 +945,7 @@ class ProcessManager {
 
   /// 构建进程树结构
   Future<List<ProcessNode>> buildProcessTree() async {
-    LogManager.logInfo('开始构建进程树', 'ProcessManager');
+    log.LogManager.logInfo('开始构建进程树', 'ProcessManager');
     
     try {
       final processes = await getRunningProcesses();
@@ -746,17 +989,17 @@ class ProcessManager {
       // 按进程ID排序
       rootNodes.sort((a, b) => a.process.processId.compareTo(b.process.processId));
       
-      LogManager.logInfo('进程树构建完成，共${rootNodes.length}个根进程', 'ProcessManager');
+      log.LogManager.logInfo('进程树构建完成，共${rootNodes.length}个根进程', 'ProcessManager');
       return rootNodes;
     } catch (e) {
-      LogManager.logError('构建进程树失败: $e', 'ProcessManager');
+      log.LogManager.logError('构建进程树失败: $e', 'ProcessManager');
       return [];
     }
   }
 
   /// 获取指定进程的子进程
   Future<List<ProcessInfo>> getChildProcesses(int parentProcessId) async {
-    LogManager.logInfo('获取父进程ID: $parentProcessId 的子进程', 'ProcessManager');
+    log.LogManager.logInfo('获取父进程ID: $parentProcessId 的子进程', 'ProcessManager');
     
     try {
       final processes = await getRunningProcesses();
@@ -764,17 +1007,17 @@ class ProcessManager {
           .where((process) => process.parentProcessId == parentProcessId)
           .toList();
       
-      LogManager.logInfo('找到${childProcesses.length}个子进程', 'ProcessManager');
+      log.LogManager.logInfo('找到${childProcesses.length}个子进程', 'ProcessManager');
       return childProcesses;
     } catch (e) {
-      LogManager.logError('获取子进程失败: $e', 'ProcessManager');
+      log.LogManager.logError('获取子进程失败: $e', 'ProcessManager');
       return [];
     }
   }
 
   /// 递归终止进程及其所有子进程
   Future<int> terminateProcessTree(int processId, {bool force = false}) async {
-    LogManager.logInfo('递归终止进程树，根进程ID: $processId, 强制: $force', 'ProcessManager');
+    log.LogManager.logInfo('递归终止进程树，根进程ID: $processId, 强制: $force', 'ProcessManager');
     
     int terminatedCount = 0;
     
@@ -793,10 +1036,10 @@ class ProcessManager {
         terminatedCount++;
       }
       
-      LogManager.logInfo('进程树终止完成，共终止$terminatedCount个进程', 'ProcessManager');
+      log.LogManager.logInfo('进程树终止完成，共终止$terminatedCount个进程', 'ProcessManager');
       return terminatedCount;
     } catch (e) {
-      LogManager.logError('终止进程树失败: $e', 'ProcessManager');
+      log.LogManager.logError('终止进程树失败: $e', 'ProcessManager');
       return terminatedCount;
     }
   }

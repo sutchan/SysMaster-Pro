@@ -10,7 +10,7 @@ import 'screens/system_optimizer_screen.dart';
 import 'screens/network_monitor_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/performance_monitor_screen.dart';
-import 'modules/log_manager.dart';
+import 'modules/log_manager.dart' as log;
 
 import 'utils/config_manager.dart';
 import 'utils/system_optimizer_util.dart';
@@ -23,12 +23,12 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 初始化日志管理器
-  LogManager.init();
+  log.LogManager.init();
 
   try {
     // 加载应用配置
     final config = await ConfigManager.loadConfig();
-    LogManager.logInfo('应用配置加载成功', 'main');
+    log.LogManager.logInfo('应用配置加载成功', 'main');
 
     // 初始化系统优化工具（包括清理任务调度器）
     SystemOptimizerUtil.initialize();
@@ -44,7 +44,7 @@ void main() async {
     );
   } catch (e) {
     // 如果加载配置失败，使用默认配置
-    LogManager.logError('加载配置失败，使用默认配置: $e', 'main');
+    log.LogManager.logError('加载配置失败，使用默认配置: $e', 'main');
     // 系统工具将在需要时初始化
 
     runApp(

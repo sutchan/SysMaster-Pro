@@ -1,6 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../modules/log_manager.dart';
+import '../../modules/log_manager.dart' as log;
 import '../../providers/system_optimizer_provider.dart';
 
 class SystemOptimizerScreen extends StatefulWidget {
@@ -35,7 +35,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
       final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
       await provider.initialize();
     } catch (e) {
-      LogManager.logError('初始化系统优化器数据失败: $e', 'SystemOptimizerScreen');
+      log.LogManager.logError('初始化系统优化器数据失败: $e', 'SystemOptimizerScreen');
       setState(() {
         _errorMessage = '数据加载失败，请检查系统权限';
       });
@@ -100,7 +100,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
         );
       }
     } catch (e) {
-      LogManager.logError('系统优化过程中出错: $e', 'SystemOptimizerScreen');
+      log.LogManager.logError('系统优化过程中出错: $e', 'SystemOptimizerScreen');
 
       setState(() {
         _isOptimizing = false;
@@ -153,7 +153,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
         );
       }
     } catch (e) {
-      LogManager.logError('扫描垃圾文件时出错: $e', 'SystemOptimizerScreen');
+      log.LogManager.logError('扫描垃圾文件时出错: $e', 'SystemOptimizerScreen');
       setState(() {
         _isScanning = false;
         _statusMessage = '扫描出错';
@@ -221,7 +221,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
               _statusMessage = '清理完成';
             });
 
-            LogManager.logInfo('垃圾文件清理成功', 'SystemOptimizerScreen');
+            log.LogManager.logInfo('垃圾文件清理成功', 'SystemOptimizerScreen');
             
             // 使用WidgetsBinding确保在build后调用
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -233,7 +233,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
             });
           }
         } catch (e) {
-          LogManager.logError('清理垃圾文件时出错: $e', 'SystemOptimizerScreen');
+          log.LogManager.logError('清理垃圾文件时出错: $e', 'SystemOptimizerScreen');
           if (mounted) {
             setState(() {
               _statusMessage = '清理出错';
@@ -514,7 +514,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                                           final provider = Provider.of<SystemOptimizerProvider>(localContext, listen: false);
                                           await provider.toggleStartupApp(app.name, value);
 
-                                          LogManager.logInfo(
+                                          log.LogManager.logInfo(
                                               '启动项${app.name}已${value ? '启用' : '禁用'}',
                                               'SystemOptimizerScreen');
 
@@ -530,7 +530,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                                             });
                                           }
                                         } catch (e) {
-                                          LogManager.logError(
+                                          log.LogManager.logError(
                                               '修改启动项${app.name}时出错: $e',
                                               'SystemOptimizerScreen');
 
@@ -634,7 +634,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                                                 final provider = Provider.of<SystemOptimizerProvider>(localContext, listen: false);
                                                 await provider.toggleServiceAutoStart(service.displayName, value);
 
-                                                LogManager.logInfo(
+                                                log.LogManager.logInfo(
                                                     '服务${service.name}启动类型已更新',
                                                     'SystemOptimizerScreen');
 
@@ -649,7 +649,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                                                   });
                                                 }
                                               } catch (e) {
-                                                LogManager.logError(
+                                                log.LogManager.logError(
                                                     '修改服务${service.name}时出错: $e',
                                                     'SystemOptimizerScreen');
 

@@ -1,6 +1,6 @@
 ﻿import 'dart:async';
 import '../models/app_config.dart' hide CleanupType, MemoryCleanLevel; // 隐藏 models 中的冲突类型
-import 'log_manager.dart';
+import 'log_manager.dart' as log;
 import 'memory_cleaner.dart' show MemoryCleaner, MemoryCleanLevel, CleanupType;
 import 'performance_monitor.dart';
 import 'system_optimizer.dart';
@@ -95,7 +95,7 @@ class SystemMaintenanceScheduler {
     _performanceMonitor = PerformanceMonitor();
     _systemOptimizer = SystemOptimizer();
     _systemCleanup = SystemCleanup();
-    LogManager.logInfo('系统维护调度器初始化完成', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('系统维护调度器初始化完成', 'SystemMaintenanceScheduler');
   }
 
   /// 初始化调度器
@@ -109,8 +109,8 @@ class SystemMaintenanceScheduler {
       samplingInterval: config.refreshRate, // 使用 refreshRate，因为它已经有默认值
     );
 
-    LogManager.logInfo('系统维护调度器配置已更新', 'SystemMaintenanceScheduler');
-    LogManager.logDebug('自动维护: $_autoMaintenanceEnabled, 间隔: $_autoMaintenanceInterval, 任务: $_scheduledTasks', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('系统维护调度器配置已更新', 'SystemMaintenanceScheduler');
+    log.LogManager.logDebug('自动维护: $_autoMaintenanceEnabled, 间隔: $_autoMaintenanceInterval, 任务: $_scheduledTasks', 'SystemMaintenanceScheduler');
 
     // 如果启用了自动维护，设置定期任务
     if (_autoMaintenanceEnabled) {
@@ -141,15 +141,15 @@ class SystemMaintenanceScheduler {
     // 取消现有定时器
     _cancelScheduledMaintenance();
     
-    LogManager.logInfo('设置定期维护任务，间隔: $_autoMaintenanceInterval', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('设置定期维护任务，间隔: $_autoMaintenanceInterval', 'SystemMaintenanceScheduler');
     
     // 设置新定时器
     _scheduledTaskTimer = Timer.periodic(_autoMaintenanceInterval, (timer) async {
-      LogManager.logInfo('执行定期维护任务', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('执行定期维护任务', 'SystemMaintenanceScheduler');
       try {
         await performMaintenance(_scheduledTasks);
       } catch (e) {
-        LogManager.logError('定期维护任务执行失败: $e', 'SystemMaintenanceScheduler');
+        log.LogManager.logError('定期维护任务执行失败: $e', 'SystemMaintenanceScheduler');
       }
     });
   }
@@ -159,14 +159,14 @@ class SystemMaintenanceScheduler {
     if (_scheduledTaskTimer != null) {
       _scheduledTaskTimer?.cancel();
       _scheduledTaskTimer = null;
-      LogManager.logInfo('定期维护任务已取消', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('定期维护任务已取消', 'SystemMaintenanceScheduler');
     }
   }
 
   /// 执行系统维护任务
   Future<MaintenanceResult> performMaintenance(List<MaintenanceTaskType> taskTypes) async {
     if (_state == MaintenanceSchedulerState.running) {
-      LogManager.logWarning('维护任务已经在运行中', 'SystemMaintenanceScheduler');
+      log.LogManager.logWarning('维护任务已经在运行中', 'SystemMaintenanceScheduler');
       return MaintenanceResult(
         success: false,
         errorMessage: '维护任务已经在运行中',
@@ -180,7 +180,7 @@ class SystemMaintenanceScheduler {
     int totalCleanedFiles = 0;
 
     try {
-      LogManager.logInfo('开始执行维护任务: ${taskTypes.join(', ')}', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('开始执行维护任务: ${taskTypes.join(', ')}', 'SystemMaintenanceScheduler');
       
       // 重置暂停状态
       _isPaused = false;
@@ -213,7 +213,7 @@ class SystemMaintenanceScheduler {
       // 检查是否被暂停
       if (_isPaused) {
         _state = MaintenanceSchedulerState.paused;
-        LogManager.logInfo('维护任务已暂停', 'SystemMaintenanceScheduler');
+        log.LogManager.logInfo('维护任务已暂停', 'SystemMaintenanceScheduler');
         return MaintenanceResult(
           success: false,
           errorMessage: '维护任务已暂停',
@@ -224,7 +224,7 @@ class SystemMaintenanceScheduler {
       }
       
       _state = MaintenanceSchedulerState.completed;
-      LogManager.logInfo('所有维护任务执行完成', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('所有维护任务执行完成', 'SystemMaintenanceScheduler');
       
       final finalResult = MaintenanceResult(
         success: true,
@@ -238,7 +238,7 @@ class SystemMaintenanceScheduler {
       
     } catch (e, stackTrace) {
       _state = MaintenanceSchedulerState.error;
-      LogManager.logError('维护任务执行失败: $e\n$stackTrace', 'SystemMaintenanceScheduler');
+      log.LogManager.logError('维护任务执行失败: $e\n$stackTrace', 'SystemMaintenanceScheduler');
       
       final errorResult = MaintenanceResult(
         success: false,
@@ -271,7 +271,7 @@ class SystemMaintenanceScheduler {
       int totalFreedSpaceMB,
       int totalCleanedFiles,
       double taskProgress) async {
-    LogManager.logInfo('开始执行内存清理任务', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('开始执行内存清理任务', 'SystemMaintenanceScheduler');
     _progressController.add(
       MaintenanceProgress(
         taskName: '内存清理',
@@ -309,7 +309,7 @@ class SystemMaintenanceScheduler {
       totalFreedSpaceMB = (totalFreedSpaceMB + cleanupResult.freedMemoryMB).toInt(); // 确保结果是 int 类型
       // MemoryCleanupResult没有cleanedFiles属性，这里不增加
       
-      LogManager.logInfo('内存清理完成，释放内存: ${cleanupResult.freedMemoryMB} MB', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('内存清理完成，释放内存: ${cleanupResult.freedMemoryMB} MB', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
           taskName: '内存清理',
@@ -318,7 +318,7 @@ class SystemMaintenanceScheduler {
         ),
       );
     } catch (e) {
-      LogManager.logError('内存清理任务失败: $e', 'SystemMaintenanceScheduler');
+      log.LogManager.logError('内存清理任务失败: $e', 'SystemMaintenanceScheduler');
       results['memoryCleanup'] = {'error': e.toString(), 'success': false};
       rethrow; // 重新抛出异常，由上层处理
     }
@@ -330,7 +330,7 @@ class SystemMaintenanceScheduler {
       int totalFreedSpaceMB,
       int totalCleanedFiles,
       double taskProgress) async {
-    LogManager.logInfo('开始执行系统优化任务', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('开始执行系统优化任务', 'SystemMaintenanceScheduler');
     _progressController.add(
       MaintenanceProgress(
         taskName: '系统优化',
@@ -351,7 +351,7 @@ class SystemMaintenanceScheduler {
       
       // 注意：由于返回类型是 bool，我们无法累加释放空间和清理文件数
       
-      LogManager.logInfo('系统优化完成', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('系统优化完成', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
           taskName: '系统优化',
@@ -360,7 +360,7 @@ class SystemMaintenanceScheduler {
         ),
       );
     } catch (e) {
-      LogManager.logError('系统优化任务失败: $e', 'SystemMaintenanceScheduler');
+      log.LogManager.logError('系统优化任务失败: $e', 'SystemMaintenanceScheduler');
       results['systemOptimization'] = {'error': e.toString(), 'success': false};
       rethrow;
     }
@@ -370,7 +370,7 @@ class SystemMaintenanceScheduler {
   Future<void> _executePerformanceMonitor(
       Map<String, dynamic> results,
       double taskProgress) async {
-    LogManager.logInfo('开始执行性能监控任务', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('开始执行性能监控任务', 'SystemMaintenanceScheduler');
     _progressController.add(
       MaintenanceProgress(
         taskName: '性能监控',
@@ -408,7 +408,7 @@ class SystemMaintenanceScheduler {
         'success': true,
       };
       
-      LogManager.logInfo('性能监控数据收集完成', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('性能监控数据收集完成', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
           taskName: '性能监控',
@@ -417,7 +417,7 @@ class SystemMaintenanceScheduler {
         ),
       );
     } catch (e) {
-      LogManager.logError('性能监控任务失败: $e', 'SystemMaintenanceScheduler');
+      log.LogManager.logError('性能监控任务失败: $e', 'SystemMaintenanceScheduler');
       results['performanceMonitor'] = {'error': e.toString(), 'success': false};
       rethrow;
     }
@@ -443,7 +443,7 @@ class SystemMaintenanceScheduler {
       int totalFreedSpaceMB,
       int totalCleanedFiles,
       double taskProgress) async {
-    LogManager.logInfo('开始执行磁盘清理任务', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('开始执行磁盘清理任务', 'SystemMaintenanceScheduler');
     _progressController.add(
       MaintenanceProgress(
         taskName: '磁盘清理',
@@ -488,7 +488,7 @@ class SystemMaintenanceScheduler {
       totalFreedSpaceMB = (totalFreedSpaceMB + cleanupResult.freedSpaceBytes / (1024 * 1024)).toInt(); // 转换为MB
       totalCleanedFiles += cleanupResult.cleanedFiles;
       
-      LogManager.logInfo('磁盘清理完成，清理文件: ${cleanupResult.cleanedFiles} 个，释放空间: ${(cleanupResult.freedSpaceBytes / (1024 * 1024)).toStringAsFixed(2)} MB', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('磁盘清理完成，清理文件: ${cleanupResult.cleanedFiles} 个，释放空间: ${(cleanupResult.freedSpaceBytes / (1024 * 1024)).toStringAsFixed(2)} MB', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
           taskName: '磁盘清理',
@@ -497,7 +497,7 @@ class SystemMaintenanceScheduler {
         ),
       );
     } catch (e) {
-      LogManager.logError('磁盘清理任务失败: $e', 'SystemMaintenanceScheduler');
+      log.LogManager.logError('磁盘清理任务失败: $e', 'SystemMaintenanceScheduler');
       results['diskCleanup'] = {'error': e.toString(), 'success': false};
       rethrow;
     }
@@ -508,21 +508,21 @@ class SystemMaintenanceScheduler {
     if (_state == MaintenanceSchedulerState.running) {
       _isPaused = true;
       _state = MaintenanceSchedulerState.paused;
-      LogManager.logInfo('维护任务已暂停', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('维护任务已暂停', 'SystemMaintenanceScheduler');
     } else {
-      LogManager.logWarning('无法暂停非运行中的维护任务', 'SystemMaintenanceScheduler');
+      log.LogManager.logWarning('无法暂停非运行中的维护任务', 'SystemMaintenanceScheduler');
     }
   }
 
   /// 恢复维护任务
   Future<MaintenanceResult> resumeMaintenance() async {
     if (_state == MaintenanceSchedulerState.paused) {
-      LogManager.logInfo('恢复维护任务', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('恢复维护任务', 'SystemMaintenanceScheduler');
       _isPaused = false;
       // 重新执行剩余任务
       return performMaintenance(_scheduledTasks);
     } else {
-      LogManager.logWarning('无法恢复非暂停状态的维护任务', 'SystemMaintenanceScheduler');
+      log.LogManager.logWarning('无法恢复非暂停状态的维护任务', 'SystemMaintenanceScheduler');
       return MaintenanceResult(
         success: false,
         errorMessage: '维护任务未处于暂停状态',
@@ -536,7 +536,7 @@ class SystemMaintenanceScheduler {
       _isPaused = true;
       _state = MaintenanceSchedulerState.idle;
       _activeTasks.clear();
-      LogManager.logInfo('维护任务已停止', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('维护任务已停止', 'SystemMaintenanceScheduler');
       
       // 发送停止状态
       _progressController.add(
@@ -548,7 +548,7 @@ class SystemMaintenanceScheduler {
         ),
       );
     } else {
-      LogManager.logWarning('无法停止非运行或非暂停状态的维护任务', 'SystemMaintenanceScheduler');
+      log.LogManager.logWarning('无法停止非运行或非暂停状态的维护任务', 'SystemMaintenanceScheduler');
     }
   }
 
@@ -563,7 +563,7 @@ class SystemMaintenanceScheduler {
         _cancelScheduledMaintenance();
       }
       
-      LogManager.logInfo('自动维护已${enabled ? '启用' : '禁用'}', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('自动维护已${enabled ? '启用' : '禁用'}', 'SystemMaintenanceScheduler');
     }
   }
 
@@ -576,14 +576,14 @@ class SystemMaintenanceScheduler {
         _setupScheduledMaintenance();
       }
       
-      LogManager.logInfo('自动维护间隔已设置为: $interval', 'SystemMaintenanceScheduler');
+      log.LogManager.logInfo('自动维护间隔已设置为: $interval', 'SystemMaintenanceScheduler');
     }
   }
 
   /// 设置要调度的任务
   void setScheduledTasks(List<MaintenanceTaskType> tasks) {
     _scheduledTasks = tasks;
-    LogManager.logInfo('已设置定期任务: $tasks', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('已设置定期任务: $tasks', 'SystemMaintenanceScheduler');
   }
 
   /// 获取当前状态
@@ -628,6 +628,6 @@ class SystemMaintenanceScheduler {
     _progressController.close();
     _resultController.close();
     _performanceMonitor.dispose();
-    LogManager.logInfo('系统维护调度器已释放资源', 'SystemMaintenanceScheduler');
+    log.LogManager.logInfo('系统维护调度器已释放资源', 'SystemMaintenanceScheduler');
   }
 }

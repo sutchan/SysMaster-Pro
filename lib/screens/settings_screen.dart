@@ -2,7 +2,7 @@
 import 'dart:io';
 import '../models/app_config.dart';
 import '../utils/config_manager.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 import '../utils/system_monitor_util.dart';
 import '../utils/system_optimizer_util.dart';
 
@@ -38,9 +38,9 @@ class SettingsScreenState extends State<SettingsScreen> {
         _config = config;
         _isLoading = false;
       });
-      LogManager.logInfo('设置加载成功', 'SettingsScreen');
+      log.LogManager.logInfo('设置加载成功', 'SettingsScreen');
     } catch (e) {
-      LogManager.logError('初始化设置失败: $e', 'SettingsScreen');
+        log.LogManager.logError('初始化设置失败: $e', 'SettingsScreen');
       setState(() {
         _isLoading = false;
         // 使用默认配置
@@ -53,15 +53,15 @@ class SettingsScreenState extends State<SettingsScreen> {
   /// 保存设置到存储中
   Future<void> _saveSettings() async {
     try {
-      LogManager.logInfo('开始保存设置', 'SettingsScreen');
+      log.LogManager.logInfo('开始保存设置', 'SettingsScreen');
       // 输出保存的配置信息到日志
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '保存的配置: 主题=${_config.themeMode.toString()}, 自动启动=${_config.autoStart}, 通知=${_config.showNotifications}',
           'SettingsScreen');
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '系统优化配置: 内存=${_config.memoryOptimizationEnabled}, 启动项=${_config.startupOptimizationEnabled}, 服务=${_config.servicesOptimizationEnabled}',
           'SettingsScreen');
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '日志配置: 级别=${_config.logLevel}, 最大大小=${_config.maxLogSizeMB}MB',
           'SettingsScreen');
 
@@ -69,7 +69,7 @@ class SettingsScreenState extends State<SettingsScreen> {
       await ConfigManager.saveConfig(_config);
 
       // 更新LogManager的日志级别
-      LogManager.setLogLevelFromString(_config.logLevel);
+      log.LogManager.setLogLevelFromString(_config.logLevel);
 
       // 通知应用程序刷新主题
       if (!mounted) return;
@@ -95,9 +95,9 @@ class SettingsScreenState extends State<SettingsScreen> {
       setState(() {
         _hasChanges = false;
       });
-      LogManager.logInfo('设置已保存', 'SettingsScreen');
+      log.LogManager.logInfo('设置已保存', 'SettingsScreen');
     } catch (e) {
-      LogManager.logError('保存设置失败: $e', 'SettingsScreen');
+      log.LogManager.logError('保存设置失败: $e', 'SettingsScreen');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -218,19 +218,19 @@ class SettingsScreenState extends State<SettingsScreen> {
   /// 应用开机自启动设置
   Future<void> _applyAutoStartSetting(bool enable) async {
     try {
-      LogManager.logInfo('正在更新开机自启动设置: $enable', 'SettingsScreen');
+      log.LogManager.logInfo('正在更新开机自启动设置: $enable', 'SettingsScreen');
       // 调用ConfigManager的方法来设置开机自启动
       final success = await ConfigManager().setStartupWithWindows(enable);
       if (success) {
-        LogManager.logInfo('开机自启动设置更新成功', 'SettingsScreen');
+        log.LogManager.logInfo('开机自启动设置更新成功', 'SettingsScreen');
       } else {
-        LogManager.logWarning('开机自启动设置更新失败', 'SettingsScreen');
+        log.LogManager.logWarning('开机自启动设置更新失败', 'SettingsScreen');
         if (mounted) {
           _showSnackBar('应用开机自启动设置失败，请确保您有足够权限');
         }
       }
     } catch (e) {
-      LogManager.logError('更新开机自启动设置时出错: $e', 'SettingsScreen');
+      log.LogManager.logError('更新开机自启动设置时出错: $e', 'SettingsScreen');
       if (mounted) {
         _showSnackBar('应用开机自启动设置时发生错误');
       }
@@ -275,7 +275,7 @@ class SettingsScreenState extends State<SettingsScreen> {
         }
       }
     } catch (e) {
-      LogManager.logError('执行$name失败: $e', 'SettingsScreen');
+      log.LogManager.logError('执行$name失败: $e', 'SettingsScreen');
       if (mounted) {
         Navigator.pop(context);
         _showSnackBar('执行$name时发生错误: $e');
@@ -309,15 +309,15 @@ class SettingsScreenState extends State<SettingsScreen> {
                 // 立即保存默认配置
                 await ConfigManager.saveConfig(defaultConfig);
                 // 重置LogManager的日志级别
-                LogManager.setLogLevelFromString(defaultConfig.logLevel);
+                log.LogManager.setLogLevelFromString(defaultConfig.logLevel);
                 // 更新开机自启动设置
                 await _applyAutoStartSetting(defaultConfig.autoStart);
 
                 _showSnackBar('所有设置已重置为默认值');
-                LogManager.logInfo('设置已重置为默认值', 'SettingsScreen');
+                log.LogManager.logInfo('设置已重置为默认值', 'SettingsScreen');
               } catch (e) {
                 _showSnackBar('重置设置失败: $e');
-                LogManager.logError('重置设置失败: $e', 'SettingsScreen');
+                log.LogManager.logError('重置设置失败: $e', 'SettingsScreen');
               }
               if (context.mounted) Navigator.pop(context);
             },
@@ -874,7 +874,7 @@ class SettingsScreenState extends State<SettingsScreen> {
         if (value != null) {
           _handleSettingChange('logLevel', value);
           // 更新LogManager的日志级别
-          LogManager.setLogLevelFromString(value);
+          log.LogManager.setLogLevelFromString(value);
           _showSnackBar('日志级别已更改');
         }
       },
@@ -951,12 +951,12 @@ class SettingsScreenState extends State<SettingsScreen> {
       String logFolderPath = LogManager.getLogFolderPath();
       if (Directory(logFolderPath).existsSync()) {
         Process.start('explorer.exe', [logFolderPath]);
-        LogManager.logInfo('已打开日志文件夹', 'SettingsScreen');
+        log.LogManager.logInfo('已打开日志文件夹', 'SettingsScreen');
       } else {
         _showSnackBar('日志文件夹不存在');
       }
     } catch (e) {
-      LogManager.logError('打开日志文件夹失败: $e', 'SettingsScreen');
+      log.LogManager.logError('打开日志文件夹失败: $e', 'SettingsScreen');
       _showSnackBar('无法打开日志文件夹');
     }
   }
@@ -1271,9 +1271,9 @@ class SettingsScreenState extends State<SettingsScreen> {
     try {
       // 在Windows上打开系统信息
       Process.start('msinfo32.exe', []);
-      LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
+      log.LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
     } catch (e) {
-      LogManager.logError('打开系统信息失败: $e', 'SettingsScreen');
+      log.LogManager.logError('打开系统信息失败: $e', 'SettingsScreen');
       _showSnackBar('无法打开系统信息面板');
     }
   }

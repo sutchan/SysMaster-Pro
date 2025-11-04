@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 
 class LogViewerScreen extends StatefulWidget {
   const LogViewerScreen({super.key});
@@ -32,13 +32,13 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
 
       // 初始化LogManager
       try {
-        LogManager.init();
+        log.LogManager.init();
       } catch (e) {
         // LogManager可能已经初始化，忽略错误
       }
 
       // 获取最近的1000条日志
-      _logs = await LogManager.getRecentLogs(1000);
+      _logs = await log.LogManager.getRecentLogs(1000);
       _applyFilters();
     } catch (e) {
       if (mounted) {
@@ -365,7 +365,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                     _isLoading = true;
                   });
 
-                  await LogManager.clearAllLogs();
+                  await log.LogManager.clearAllLogs();
                   _logs = [];
                   _applyFilters();
 

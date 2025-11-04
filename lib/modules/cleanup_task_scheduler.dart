@@ -1,8 +1,8 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 import '../modules/system_cleanup.dart' as cleanup;
 import '../models/app_config.dart';
 
@@ -151,7 +151,7 @@ class CleanupTaskScheduler {
   late List<CleanupTask> _tasks;
 
   CleanupTaskScheduler._internal() {
-    LogManager.logInfo('清理任务调度器初始化', 'CleanupTaskScheduler');
+    log.LogManager.logInfo('清理任务调度器初始化', 'CleanupTaskScheduler');
     _tasks = loadTasks();
   }
 
@@ -186,7 +186,7 @@ class CleanupTaskScheduler {
   /// 根据配置更新任务
   void _updateTasksFromConfig() {
     if (_options == null || _frequency == null || _scheduledTime == null) {
-      LogManager.logWarning('无法更新任务：缺少配置参数', 'CleanupTaskScheduler');
+      log.LogManager.logWarning('无法更新任务：缺少配置参数', 'CleanupTaskScheduler');
       return;
     }
 
@@ -227,7 +227,7 @@ class CleanupTaskScheduler {
     if (_isRunning) return;
 
     _isRunning = true;
-    LogManager.logInfo('清理任务调度器启动', 'CleanupTaskScheduler');
+    log.LogManager.logInfo('清理任务调度器启动', 'CleanupTaskScheduler');
 
     // 立即检查一次任务
     checkTasks();
@@ -242,7 +242,7 @@ class CleanupTaskScheduler {
 
     _schedulerTimer?.cancel();
     _isRunning = false;
-    LogManager.logInfo('清理任务调度器停止', 'CleanupTaskScheduler');
+    log.LogManager.logInfo('清理任务调度器停止', 'CleanupTaskScheduler');
   }
 
   /// 添加任务
@@ -250,7 +250,7 @@ class CleanupTaskScheduler {
     _tasks.removeWhere((t) => t.id == task.id);
     _tasks.add(task);
     saveTasks(_tasks);
-    LogManager.logInfo('添加清理任务: ${task.name}', 'CleanupTaskScheduler');
+    log.LogManager.logInfo('添加清理任务: ${task.name}', 'CleanupTaskScheduler');
   }
 
   /// 更新任务
@@ -259,7 +259,7 @@ class CleanupTaskScheduler {
     if (index != -1) {
       _tasks[index] = task;
       saveTasks(_tasks);
-      LogManager.logInfo('更新清理任务: ${task.name}', 'CleanupTaskScheduler');
+      log.LogManager.logInfo('更新清理任务: ${task.name}', 'CleanupTaskScheduler');
     }
   }
 
@@ -267,7 +267,7 @@ class CleanupTaskScheduler {
   void deleteTask(String taskId) {
     _tasks.removeWhere((t) => t.id == taskId);
     saveTasks(_tasks);
-    LogManager.logInfo('删除清理任务: $taskId', 'CleanupTaskScheduler');
+    log.LogManager.logInfo('删除清理任务: $taskId', 'CleanupTaskScheduler');
   }
 
   /// 获取所有任务
@@ -290,7 +290,7 @@ class CleanupTaskScheduler {
     if (!_isRunning) return;
 
     final now = DateTime.now();
-    LogManager.logDebug('检查到期任务', 'CleanupTaskScheduler');
+    log.LogManager.logDebug('检查到期任务', 'CleanupTaskScheduler');
 
     for (final task in _tasks) {
       if (!task.isEnabled) continue;
@@ -309,15 +309,15 @@ class CleanupTaskScheduler {
       final result = await executeTaskInternal(task);
 
       if (result.success) {
-        LogManager.logInfo(
-          '任务执行成功: ${task.name}, 清理了 ${result.cleanedFiles} 个文件，释放 ${formatBytes(result.freedSpaceBytes)}',
-          'CleanupTaskScheduler',
-        );
+        log.LogManager.logInfo(
+      '任务执行成功: ${task.name}, 清理了 ${result.cleanedFiles} 个文件，释放 ${formatBytes(result.freedSpaceBytes)}',
+      'CleanupTaskScheduler',
+    );
       } else {
-        LogManager.logError(
-          '任务执行失败: ${task.name}, 错误: ${result.errorMessage}',
-          'CleanupTaskScheduler',
-        );
+        log.LogManager.logError(
+      '任务执行失败: ${task.name}, 错误: ${result.errorMessage}',
+      'CleanupTaskScheduler',
+    );
       }
 
       // 更新任务的上次执行时间
@@ -334,8 +334,8 @@ class CleanupTaskScheduler {
       );
       updateTask(updatedTask);
     } catch (e) {
-      LogManager.logError(
-          '执行任务时发生异常: ${task.name}, 错误: $e', 'CleanupTaskScheduler');
+      log.LogManager.logError(
+        '执行任务时发生异常: ${task.name}, 错误: $e', 'CleanupTaskScheduler');
     }
   }
 
@@ -502,16 +502,16 @@ class CleanupTaskScheduler {
                       CleanupTask.fromMap(json as Map<String, dynamic>))
                   .toList();
 
-              LogManager.logInfo(
+              log.LogManager.logInfo(
                   '成功加载 ${loadedTasks.length} 个清理任务', 'CleanupTaskScheduler');
               return loadedTasks;
             } catch (jsonError) {
-              LogManager.logError(
-                  '解析任务JSON失败: $jsonError', 'CleanupTaskScheduler');
+              log.LogManager.logError(
+                '解析任务JSON失败: $jsonError', 'CleanupTaskScheduler');
             }
           }
         } catch (readError) {
-          LogManager.logError('读取任务文件失败: $readError', 'CleanupTaskScheduler');
+          log.LogManager.logError('读取任务文件失败: $readError', 'CleanupTaskScheduler');
         }
       }
 
@@ -553,14 +553,14 @@ class CleanupTaskScheduler {
             defaultTasks.map((task) => task.toMap()).toList();
         final String jsonContent = jsonEncode(jsonList);
         tasksFilePath.writeAsStringSync(jsonContent);
-        LogManager.logInfo('已添加并保存默认清理任务', 'CleanupTaskScheduler');
+        log.LogManager.logInfo('已添加并保存默认清理任务', 'CleanupTaskScheduler');
       } catch (saveError) {
-        LogManager.logError('保存默认任务失败: $saveError', 'CleanupTaskScheduler');
+        log.LogManager.logError('保存默认任务失败: $saveError', 'CleanupTaskScheduler');
       }
 
       return defaultTasks;
     } catch (e) {
-      LogManager.logError('加载清理任务失败: $e', 'CleanupTaskScheduler');
+      log.LogManager.logError('加载清理任务失败: $e', 'CleanupTaskScheduler');
       return [];
     }
   }
@@ -576,10 +576,10 @@ class CleanupTaskScheduler {
           tasksToSave.map((task) => task.toMap()).toList();
       final String jsonContent = jsonEncode(jsonList);
       tasksFilePath.writeAsStringSync(jsonContent);
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '成功保存 ${tasksToSave.length} 个清理任务', 'CleanupTaskScheduler');
     } catch (e) {
-      LogManager.logError('保存清理任务失败: $e', 'CleanupTaskScheduler');
+      log.LogManager.logError('保存清理任务失败: $e', 'CleanupTaskScheduler');
     }
   }
 

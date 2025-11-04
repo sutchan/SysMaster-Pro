@@ -2,7 +2,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/app_config.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 import '../modules/system_cleanup.dart' as cleanup;
 import '../modules/cleanup_task_scheduler.dart' as scheduler;
 
@@ -14,7 +14,7 @@ class SystemOptimizerUtil {
   /// 初始化系统优化工具，包括清理任务调度器
   /// 初始化系统优化工具的静态方法
   static void initialize() {
-    LogManager.logInfo('初始化系统优化工具', 'SystemOptimizerUtil');
+    log.LogManager.logInfo('初始化系统优化工具', 'SystemOptimizerUtil');
 
     try {
       // 加载应用配置
@@ -22,7 +22,7 @@ class SystemOptimizerUtil {
 
       // 根据配置初始化清理任务调度器
       if (config.autoCleanupEnabled) {
-        LogManager.logInfo(
+        log.LogManager.logInfo(
             '配置自动清理任务: 频率=${config.cleanupFrequency}, 时间=${config.cleanupHour}:${config.cleanupMinute.toString().padLeft(2, '0')}',
             'SystemOptimizerUtil');
 
@@ -41,9 +41,9 @@ class SystemOptimizerUtil {
 
         // 启动调度器
         _taskScheduler!.start();
-        LogManager.logInfo('清理任务调度器已启动', 'SystemOptimizerUtil');
+        log.LogManager.logInfo('清理任务调度器已启动', 'SystemOptimizerUtil');
       } else {
-        LogManager.logInfo('自动清理任务已禁用', 'SystemOptimizerUtil');
+        log.LogManager.logInfo('自动清理任务已禁用', 'SystemOptimizerUtil');
         // 如果自动清理被禁用，确保调度器已停止
         if (_taskScheduler != null) {
           _taskScheduler!.stop();
@@ -54,14 +54,14 @@ class SystemOptimizerUtil {
       // 初始化其他优化功能
       // ...
     } catch (e) {
-      LogManager.logError('初始化系统优化工具失败: $e', 'SystemOptimizerUtil');
+      log.LogManager.logError('初始化系统优化工具失败: $e', 'SystemOptimizerUtil');
     }
   }
 
   /// 执行内存优化
   /// 通过释放系统缓存和清理内存来优化系统性能
   static Future<bool> optimizeMemory() async {
-    LogManager.logInfo('开始执行内存优化', 'SystemOptimizerUtil');
+    log.LogManager.logInfo('开始执行内存优化', 'SystemOptimizerUtil');
 
     try {
       if (Platform.isWindows) {
@@ -75,28 +75,28 @@ class SystemOptimizerUtil {
           ]);
 
           if (result.exitCode == 0) {
-            LogManager.logInfo('PowerShell内存清理命令执行成功', 'SystemOptimizerUtil');
+            log.LogManager.logInfo('PowerShell内存清理命令执行成功', 'SystemOptimizerUtil');
           } else {
-            LogManager.logWarning(
+            log.LogManager.logWarning(
                 'PowerShell内存清理命令执行失败，尝试备用方法', 'SystemOptimizerUtil');
           }
         } catch (e) {
-          LogManager.logWarning(
+          log.LogManager.logWarning(
               '执行PowerShell内存清理失败: $e，尝试使用wmic', 'SystemOptimizerUtil');
 
           // 备用方法：使用wmic释放页面文件
           try {
             final wmicResult = await Process.run(
                 'wmic', ['OS', 'set', 'PagingFiles="C:\\pagefile.sys 0 0"']);
-            LogManager.logInfo(
-                'wmic命令执行结果: ${wmicResult.exitCode}', 'SystemOptimizerUtil');
+            log.LogManager.logInfo(
+              'wmic命令执行结果: ${wmicResult.exitCode}', 'SystemOptimizerUtil');
           } catch (wmicError) {
-            LogManager.logError(
-                'wmic命令执行失败: $wmicError', 'SystemOptimizerUtil');
+            log.LogManager.logError(
+              'wmic命令执行失败: $wmicError', 'SystemOptimizerUtil');
           }
         }
 
-        LogManager.logInfo('Windows内存优化完成', 'SystemOptimizerUtil');
+        log.LogManager.logInfo('Windows内存优化完成', 'SystemOptimizerUtil');
         return true;
       } else if (Platform.isLinux) {
         // Linux内存优化
@@ -104,10 +104,10 @@ class SystemOptimizerUtil {
           // 清理页面缓存、目录项和inode
           await Process.run('sync', []);
           await Process.run('sysctl', ['-w', 'vm.drop_caches=3']);
-          LogManager.logInfo('Linux内存优化完成', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('Linux内存优化完成', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('Linux内存优化失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('Linux内存优化失败: $e', 'SystemOptimizerUtil');
         }
       } else if (Platform.isMacOS) {
         // macOS内存优化
@@ -115,14 +115,14 @@ class SystemOptimizerUtil {
           // 刷新DNS缓存并清理内存
           await Process.run('dscacheutil', ['-flushcache']);
           await Process.run('killall', ['-HUP', 'mDNSResponder']);
-          LogManager.logInfo('macOS内存优化完成', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('macOS内存优化完成', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('macOS内存优化失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('macOS内存优化失败: $e', 'SystemOptimizerUtil');
         }
       }
     } catch (e) {
-      LogManager.logError('内存优化执行异常: $e', 'SystemOptimizerUtil');
+      log.LogManager.logError('内存优化执行异常: $e', 'SystemOptimizerUtil');
     }
 
     return false;
@@ -131,7 +131,7 @@ class SystemOptimizerUtil {
   /// 优化启动项
   /// 分析并禁用不必要的启动项
   static Future<bool> optimizeStartup() async {
-    LogManager.logInfo('开始执行启动项优化', 'SystemOptimizerUtil');
+    log.LogManager.logInfo('开始执行启动项优化', 'SystemOptimizerUtil');
 
     try {
       if (Platform.isWindows) {
@@ -144,19 +144,19 @@ class SystemOptimizerUtil {
           ]);
 
           if (result.exitCode == 0) {
-            LogManager.logInfo('获取启动项列表成功', 'SystemOptimizerUtil');
+            log.LogManager.logInfo('获取启动项列表成功', 'SystemOptimizerUtil');
             // 在实际应用中，这里可以分析并禁用不必要的启动项
             // 由于安全原因，这里只获取列表不执行修改操作
           }
 
-          LogManager.logInfo('Windows启动项优化完成（仅分析，未修改）', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('Windows启动项优化完成（仅分析，未修改）', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('Windows启动项优化失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('Windows启动项优化失败: $e', 'SystemOptimizerUtil');
         }
       }
     } catch (e) {
-      LogManager.logError('启动项优化执行异常: $e', 'SystemOptimizerUtil');
+      log.LogManager.logError('启动项优化执行异常: $e', 'SystemOptimizerUtil');
     }
 
     return false;
@@ -165,7 +165,7 @@ class SystemOptimizerUtil {
   /// 优化系统服务
   /// 分析并调整系统服务配置
   static Future<bool> optimizeServices() async {
-    LogManager.logInfo('开始执行系统服务优化', 'SystemOptimizerUtil');
+    log.LogManager.logInfo('开始执行系统服务优化', 'SystemOptimizerUtil');
 
     try {
       if (Platform.isWindows) {
@@ -178,19 +178,19 @@ class SystemOptimizerUtil {
           ]);
 
           if (result.exitCode == 0) {
-            LogManager.logInfo('获取服务列表成功', 'SystemOptimizerUtil');
+            log.LogManager.logInfo('获取服务列表成功', 'SystemOptimizerUtil');
             // 在实际应用中，这里可以分析服务并优化配置
             // 由于安全原因，这里只获取列表不执行修改操作
           }
 
-          LogManager.logInfo('Windows服务优化完成（仅分析，未修改）', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('Windows服务优化完成（仅分析，未修改）', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('Windows服务优化失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('Windows服务优化失败: $e', 'SystemOptimizerUtil');
         }
       }
     } catch (e) {
-      LogManager.logError('系统服务优化执行异常: $e', 'SystemOptimizerUtil');
+      log.LogManager.logError('系统服务优化执行异常: $e', 'SystemOptimizerUtil');
     }
 
     return false;
@@ -199,7 +199,7 @@ class SystemOptimizerUtil {
   /// 清理磁盘
   /// 使用系统清理模块清理临时文件、缓存等
   static Future<bool> cleanupDisk() async {
-    LogManager.logInfo('开始执行磁盘清理', 'SystemOptimizerUtil');
+    log.LogManager.logInfo('开始执行磁盘清理', 'SystemOptimizerUtil');
 
     try {
       // 使用新的系统清理模块
@@ -209,18 +209,18 @@ class SystemOptimizerUtil {
           await systemCleanup.cleanupSystemTrash(cleanup.CleanupOptions());
 
       if (result.success) {
-        LogManager.logInfo(
+        log.LogManager.logInfo(
             '磁盘清理完成，清理了 ${result.cleanedFiles} 个文件，释放 ${_formatBytes(result.freedSpaceBytes)}',
             'SystemOptimizerUtil');
         return true;
       } else {
-        LogManager.logError(
+        log.LogManager.logError(
             '磁盘清理失败: ${result.errorMessage}', 'SystemOptimizerUtil');
         // 如果新模块失败，回退到旧的实现
         return _fallbackCleanupDisk();
       }
     } catch (e) {
-      LogManager.logError('磁盘清理执行异常: $e', 'SystemOptimizerUtil');
+      log.LogManager.logError('磁盘清理执行异常: $e', 'SystemOptimizerUtil');
       // 出现异常时回退到旧的实现
       return _fallbackCleanupDisk();
     }
@@ -229,7 +229,7 @@ class SystemOptimizerUtil {
   /// 回退到原始的磁盘清理实现
   /// 当新模块失败时使用
   static Future<bool> _fallbackCleanupDisk() async {
-    LogManager.logInfo('使用回退方案执行磁盘清理', 'SystemOptimizerUtil');
+    log.LogManager.logInfo('使用回退方案执行磁盘清理', 'SystemOptimizerUtil');
 
     try {
       if (Platform.isWindows) {
@@ -240,31 +240,31 @@ class SystemOptimizerUtil {
               Directory(Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp');
           if (tempDir.existsSync()) {
             _deleteDirectoryContents(tempDir);
-            LogManager.logInfo('临时文件夹清理完成', 'SystemOptimizerUtil');
+            log.LogManager.logInfo('临时文件夹清理完成', 'SystemOptimizerUtil');
           }
 
           // 2. 清理Windows临时文件夹
           final windowsTempDir = Directory('C:\\Windows\\Temp');
           if (windowsTempDir.existsSync()) {
             _deleteDirectoryContents(windowsTempDir);
-            LogManager.logInfo('Windows临时文件夹清理完成', 'SystemOptimizerUtil');
+            log.LogManager.logInfo('Windows临时文件夹清理完成', 'SystemOptimizerUtil');
           }
 
           // 3. 执行磁盘清理工具（需要管理员权限）
           try {
             final cleanmgrResult =
                 await Process.run('cleanmgr', ['/sagerun:1']);
-            LogManager.logInfo('磁盘清理工具执行结果: ${cleanmgrResult.exitCode}',
+            log.LogManager.logInfo('磁盘清理工具执行结果: ${cleanmgrResult.exitCode}',
                 'SystemOptimizerUtil');
           } catch (cleanmgrError) {
-            LogManager.logWarning(
+            log.LogManager.logWarning(
                 '磁盘清理工具执行失败（可能需要管理员权限）: $cleanmgrError', 'SystemOptimizerUtil');
           }
 
-          LogManager.logInfo('Windows磁盘清理完成', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('Windows磁盘清理完成', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('Windows磁盘清理失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('Windows磁盘清理失败: $e', 'SystemOptimizerUtil');
         }
       } else if (Platform.isLinux) {
         // Linux磁盘清理
@@ -273,24 +273,24 @@ class SystemOptimizerUtil {
           await Process.run('apt-get', ['clean']);
           // 清理旧的内核文件（需要管理员权限）
           await Process.run('apt-get', ['autoremove', '--purge']);
-          LogManager.logInfo('Linux磁盘清理完成', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('Linux磁盘清理完成', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('Linux磁盘清理失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('Linux磁盘清理失败: $e', 'SystemOptimizerUtil');
         }
       } else if (Platform.isMacOS) {
         // macOS磁盘清理
         try {
           // 清理系统日志
           await Process.run('log', ['erase', '--all']);
-          LogManager.logInfo('macOS磁盘清理完成', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('macOS磁盘清理完成', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('macOS磁盘清理失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('macOS磁盘清理失败: $e', 'SystemOptimizerUtil');
         }
       }
     } catch (e) {
-      LogManager.logError('回退磁盘清理执行异常: $e', 'SystemOptimizerUtil');
+      log.LogManager.logError('回退磁盘清理执行异常: $e', 'SystemOptimizerUtil');
     }
 
     return false;
@@ -325,12 +325,12 @@ class SystemOptimizerUtil {
           }
         } catch (e) {
           // 忽略无法删除的文件（如正在使用的文件）
-          LogManager.logWarning(
+          log.LogManager.logWarning(
               '无法删除文件: ${entity.path}, 错误: $e', 'SystemOptimizerUtil');
         }
       });
     } catch (e) {
-      LogManager.logError('清理目录失败: ${dir.path}, 错误: $e', 'SystemOptimizerUtil');
+      log.LogManager.logError('清理目录失败: ${dir.path}, 错误: $e', 'SystemOptimizerUtil');
     }
   }
 
@@ -340,7 +340,7 @@ class SystemOptimizerUtil {
   /// 优化网络设置
   /// 调整网络配置以提高性能
   static Future<bool> optimizeNetwork() async {
-    LogManager.logInfo('开始执行网络优化', 'SystemOptimizerUtil');
+    log.LogManager.logInfo('开始执行网络优化', 'SystemOptimizerUtil');
 
     try {
       if (Platform.isWindows) {
@@ -355,21 +355,21 @@ class SystemOptimizerUtil {
           // 3. 重置Winsock
           await Process.run('netsh', ['winsock', 'reset']);
 
-          LogManager.logInfo(
+          log.LogManager.logInfo(
               'Windows网络优化完成，建议重启系统以应用所有更改', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('Windows网络优化失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('Windows网络优化失败: $e', 'SystemOptimizerUtil');
         }
       } else if (Platform.isLinux) {
         // Linux网络优化
         try {
           // 刷新DNS缓存
           await Process.run('systemctl', ['restart', 'systemd-resolved']);
-          LogManager.logInfo('Linux网络优化完成', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('Linux网络优化完成', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('Linux网络优化失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('Linux网络优化失败: $e', 'SystemOptimizerUtil');
         }
       } else if (Platform.isMacOS) {
         // macOS网络优化
@@ -377,14 +377,14 @@ class SystemOptimizerUtil {
           // 刷新DNS缓存
           await Process.run('dscacheutil', ['-flushcache']);
           await Process.run('killall', ['-HUP', 'mDNSResponder']);
-          LogManager.logInfo('macOS网络优化完成', 'SystemOptimizerUtil');
+          log.LogManager.logInfo('macOS网络优化完成', 'SystemOptimizerUtil');
           return true;
         } catch (e) {
-          LogManager.logError('macOS网络优化失败: $e', 'SystemOptimizerUtil');
+          log.LogManager.logError('macOS网络优化失败: $e', 'SystemOptimizerUtil');
         }
       }
     } catch (e) {
-      LogManager.logError('网络优化执行异常: $e', 'SystemOptimizerUtil');
+      log.LogManager.logError('网络优化执行异常: $e', 'SystemOptimizerUtil');
     }
 
     return false;

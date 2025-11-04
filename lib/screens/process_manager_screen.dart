@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import '../modules/process_manager.dart';
 import 'dart:async';
-import '../utils/log_manager.dart';
+import '../utils/log_manager.dart' as log;
 
 class ProcessManagerScreen extends StatefulWidget {
   const ProcessManagerScreen({super.key});
@@ -15,10 +15,11 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   List<ProcessInfo> _filteredProcesses = [];
   String _searchQuery = '';
   bool _isLoading = true;
-  bool _showSystemProcesses = false;
-  String _sortBy = 'cpu'; // 'cpu', 'memory', 'pid', 'name'
-  bool _sortAscending = false;
+  final bool _showSystemProcesses = false;
+  final String _sortBy = 'cpu'; // 'cpu', 'memory', 'pid', 'name'
+  final bool _sortAscending = false;
   ProcessManager? _processManager;
+  int? _unresponsiveProcessCount;
 
   Timer? _refreshTimer;
 
@@ -62,6 +63,11 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
           ? processes
           : processes.where((p) => !_isSystemProcess(p)).toList();
 
+      // 计算无响应进程数量
+    _unresponsiveProcessCount = filtered
+        .where((p) => p.processState == ProcessState.notResponding)
+        .length;
+
       setState(() {
         _processes = filtered;
         _applySearchAndSort();
@@ -71,6 +77,56 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('加载进程失败: $e')),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _checkForUnresponsiveProcesses() async {
+    if (_processManager == null || _isLoading) return;
+    
+    try {
+      setState(() {
+        _isLoading = true;
+      });
+      
+      // 重新加载进程列表，这会自动检测无响应状态
+      await _loadProcesses();
+      
+      if (mounted) {
+        int unresponsiveCount = _unresponsiveProcessCount ?? 0;
+        
+        // 显示检测结果
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(unresponsiveCount > 0 
+                ? '检测到 $unresponsiveCount 个无响应进程' 
+                : '没有检测到无响应进程'),
+            action: unresponsiveCount > 0 ? 
+              SnackBarAction(
+                label: '筛选',
+                onPressed: () {
+                  // 自动搜索无响应进程
+                  setState(() {
+                    _searchQuery = '未响应';
+                    _applySearchAndSort();
+                  });
+                },
+              ) : null,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('检测无响应进程失败: $e')),
+        );
+        log.LogManager.logError('检测无响应进程失败: $e', 'ProcessManagerScreen');
       }
     } finally {
       if (mounted) {
@@ -97,7 +153,10 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       filtered = _processes
           .where((p) =>
               p.processName.toLowerCase().contains(query) ||
-              p.description.toLowerCase().contains(query))
+              p.description.toLowerCase().contains(query) ||
+              p.userName.toLowerCase().contains(query) ||
+              p.processId.toString().contains(query) ||
+              (p.processState == ProcessState.notResponding && query.contains('未响应')))
           .toList();
     }
 
@@ -120,12 +179,31 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         break;
       case 'name':
         filtered.sort((a, b) => _sortAscending
-            ? a.processName.compareTo(b.processName)
-            : b.processName.compareTo(a.processName));
+            ? a.processName.toLowerCase().compareTo(b.processName.toLowerCase())
+            : b.processName.toLowerCase().compareTo(a.processName.toLowerCase()));
         break;
+      case 'state':
+        // 按状态排序：先显示未响应的进程，再显示正常进程
+        filtered.sort((a, b) {
+          if (_sortAscending) {
+            // 升序：正常进程在前，未响应进程在后
+            return a.processState == ProcessState.notResponding ? 1 : 
+                   b.processState == ProcessState.notResponding ? -1 : 0;
+          } else {
+            // 降序：未响应进程在前，正常进程在后
+            return a.processState == ProcessState.notResponding ? -1 : 
+                   b.processState == ProcessState.notResponding ? 1 : 0;
+          }
+        });
+        break;
+      default:
+        // 默认按CPU使用率降序排序
+        filtered.sort((a, b) => b.cpuUsagePercent.compareTo(a.cpuUsagePercent));
     }
 
-    _filteredProcesses = filtered;
+    setState(() {
+      _filteredProcesses = filtered;
+    });
   }
 
   void _showErrorDialog(String title, String message) {
@@ -144,13 +222,22 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     );
   }
 
+  /// 查看进程详情
   Future<void> _viewProcessDetails(ProcessInfo process) async {
     if (!mounted) return;
 
     final buildContext = context;
-    // 计算进程运行时间
-    final uptime = DateTime.now().difference(process.startTime);
-    final formattedUptime = _formatDuration(uptime);
+    String formattedUptime = '未知';
+    
+    try {
+      final uptime = DateTime.now().difference(process.startTime);
+      formattedUptime = _formatDuration(uptime);
+    } catch (e) {
+      formattedUptime = '无法计算';
+    }
+
+    // 检查进程是否无响应
+      final isNotResponding = process.processState == ProcessState.notResponding;
 
     await showDialog(
       context: buildContext,
@@ -161,52 +248,58 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             String priorityStatus = '';
             bool isLoading = false;
 
-            void _loadCurrentPriority() async {
+            void loadCurrentPriority() async {
               setState(() => isLoading = true);
               try {
                 final priority = await _processManager?.getProcessPriority(process.processId);
                 if (priority != null) {
-                  // 映射优先级值到枚举
-                  if (priority <= 32) selectedPriority = ProcessPriority.idle;
-                  else if (priority <= 16384) selectedPriority = ProcessPriority.normal;
-                  else if (priority <= 32768) selectedPriority = ProcessPriority.belowNormal;
-                  else if (priority <= 65536) selectedPriority = ProcessPriority.aboveNormal;
-                  else selectedPriority = ProcessPriority.high;
+                  // 简化优先级映射
+                  selectedPriority = ProcessPriority.normal;
                 }
               } catch (e) {
-                LogManager.logError('加载进程优先级失败: $e', 'ProcessManagerScreen');
+                if (mounted) {
+                  log.LogManager.logError('加载进程优先级失败: $e', 'ProcessManagerScreen');
+                }
               } finally {
-                setState(() => isLoading = false);
+                if (mounted) {
+                  setState(() => isLoading = false);
+                }
               }
             }
 
-            void _changePriority(ProcessPriority priority) async {
+            void changePriority(ProcessPriority priority) async {
               setState(() {
                 isLoading = true;
                 priorityStatus = '正在修改优先级...';
               });
-              
+                
               try {
                 final success = await _processManager?.setProcessPriority(process.processId, priority);
-                if (success == true) {
-                  selectedPriority = priority;
-                  priorityStatus = '优先级修改成功';
-                  // 刷新进程列表
-                  _refreshProcesses();
-                } else {
-                  priorityStatus = '优先级修改失败，可能是系统关键进程或权限不足';
+                if (mounted) {
+                  if (success == true) {
+                    selectedPriority = priority;
+                    priorityStatus = '优先级修改成功';
+                    // 刷新进程列表
+                    _refreshProcesses();
+                  } else {
+                    priorityStatus = '优先级修改失败，可能是系统关键进程或权限不足';
+                  }
                 }
               } catch (e) {
-                priorityStatus = '修改失败: $e';
-                LogManager.logError('修改进程优先级失败: $e', 'ProcessManagerScreen');
+                if (mounted) {
+                  priorityStatus = '修改失败: $e';
+                  log.LogManager.logError('修改进程优先级失败: $e', 'ProcessManagerScreen');
+                }
               } finally {
-                setState(() => isLoading = false);
+                if (mounted) {
+                  setState(() => isLoading = false);
+                }
               }
             }
 
             // 初始加载优先级
             if (selectedPriority == null && !isLoading) {
-              _loadCurrentPriority();
+              loadCurrentPriority();
             }
 
             return AlertDialog(
@@ -218,6 +311,12 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                   children: [
                     _buildDetailRow('进程名称', process.processName),
                     _buildDetailRow('进程ID', process.processId.toString()),
+                    _buildDetailRow('状态', 
+                      isNotResponding ? '未响应' : '正常',
+                      isNotResponding
+                        ? const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)
+                        : null
+                    ),
                     _buildDetailRow(
                         '可执行文件',
                         process.executablePath.isEmpty
@@ -230,6 +329,14 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                     _buildDetailRow('启动时间', process.startTime.toString()),
                     _buildDetailRow('运行时间', formattedUptime),
                     _buildDetailRow('描述', process.description),
+                    if (isNotResponding) 
+                      const Padding(
+                        padding: EdgeInsets.only(top: 16),
+                        child: Text(
+                          '警告: 该进程当前未响应。建议先尝试正常结束，如果失败可以使用强制结束功能。',
+                          style: TextStyle(color: Colors.orange),
+                        ),
+                      ),
                     const SizedBox(height: 20),
                     const Text('进程优先级:', style: TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 10),
@@ -238,18 +345,18 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            _buildPriorityButton(ProcessPriority.idle, '空闲', selectedPriority, _changePriority, isLoading),
-                            _buildPriorityButton(ProcessPriority.belowNormal, '低于正常', selectedPriority, _changePriority, isLoading),
-                            _buildPriorityButton(ProcessPriority.normal, '正常', selectedPriority, _changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.idle, '空闲', selectedPriority, changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.belowNormal, '低于正常', selectedPriority, changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.normal, '正常', selectedPriority, changePriority, isLoading),
                           ],
                         ),
                         const SizedBox(height: 10),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            _buildPriorityButton(ProcessPriority.aboveNormal, '高于正常', selectedPriority, _changePriority, isLoading),
-                            _buildPriorityButton(ProcessPriority.high, '高', selectedPriority, _changePriority, isLoading),
-                            _buildPriorityButton(ProcessPriority.realtime, '实时', selectedPriority, _changePriority, isLoading, isDanger: true),
+                            _buildPriorityButton(ProcessPriority.aboveNormal, '高于正常', selectedPriority, changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.high, '高', selectedPriority, changePriority, isLoading),
+                            _buildPriorityButton(ProcessPriority.realtime, '实时', selectedPriority, changePriority, isLoading, isDanger: true),
                           ],
                         ),
                         if (priorityStatus.isNotEmpty)
@@ -279,11 +386,42 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                   },
                   child: const Text('结束进程', style: TextStyle(color: Colors.red)),
                 ),
+                if (isNotResponding)
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      _terminateProcess(process.processId, process.processName, true);
+                    },
+                    child: const Text('强制结束', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                  ),
               ],
             );
           },
         );
       },
+    );
+  }
+  
+  Widget _buildDetailRow(String label, String value, [TextStyle? valueStyle]) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$label: ',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: valueStyle,
+              overflow: TextOverflow.visible,
+              softWrap: true,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -324,11 +462,23 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   }
 
   Future<void> _terminateProcess(int pid, String name, bool force) async {
+    final isSystemProcess = _isSystemProcess(
+        _processes.firstWhere((p) => p.processId == pid));
+
+    if (isSystemProcess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('系统关键进程无法结束')),
+      );
+      return;
+    }
+
     final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('结束进程'),
-            content: Text('确定要结束进程 $name (PID: $pid) 吗？'),
+            title: Text(force ? '强制结束进程' : '结束进程'),
+            content: Text(force 
+                ? '确定要强制结束进程 "$name" (PID: $pid) 吗？\n\n强制结束可能会导致数据丢失！' 
+                : '确定要结束进程 "$name" (PID: $pid) 吗？'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -343,30 +493,44 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         ) ??
         false;
 
-    if (confirmed) {
-      final buildContext = context;
+    if (confirmed && _processManager != null) {
       try {
-        final success =
-            await _processManager?.terminateProcess(pid, force: force) ?? false;
+        setState(() {
+          _isLoading = true;
+        });
+        
+        final buildContext = context;
+        bool success;
+        if (force) {
+          success = await _processManager!.terminateProcess(pid, force: true);
+        } else {
+          success = await _processManager!.terminateProcess(pid, force: false);
+        }
 
         if (!buildContext.mounted) return;
 
         if (success) {
           ScaffoldMessenger.of(buildContext).showSnackBar(
-            SnackBar(content: Text('进程 $name 已成功结束')),
+            SnackBar(content: Text(force ? '进程 "$name" 已被强制结束' : '进程 "$name" 已成功结束')),
           );
           _refreshProcesses();
         } else {
           ScaffoldMessenger.of(buildContext).showSnackBar(
-            SnackBar(content: Text('结束进程失败')),
+            SnackBar(content: Text('结束进程失败，请检查权限')),
           );
         }
       } catch (e) {
-        if (buildContext.mounted) {
-          ScaffoldMessenger.of(buildContext).showSnackBar(
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('结束进程时出错: $e')),
           );
-          LogManager.logError('结束进程失败: $e', 'ProcessManagerScreen');
+          log.LogManager.logError('结束进程失败: $e', 'ProcessManagerScreen');
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
         }
       }
     }
@@ -471,10 +635,15 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                             .map((p) => p.memoryUsageMB * 1024 * 1024) // 转换为字节
                             .fold(0, (a, b) => a + b))),
                     ElevatedButton.icon(
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('刷新'),
-                      onPressed: _loadProcesses,
-                    ),
+              icon: const Icon(Icons.refresh),
+              label: const Text('刷新'),
+              onPressed: _isLoading ? null : _loadProcesses,
+            ),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.error_outline),
+              label: const Text('检测无响应'),
+              onPressed: _isLoading ? null : _checkForUnresponsiveProcesses,
+            ),
                   ],
                 ),
               ),
@@ -531,6 +700,16 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             },
           ),
           DataColumn(
+            label: const Text('状态'),
+            onSort: (columnIndex, ascending) {
+              setState(() {
+                _sortBy = 'state';
+                _sortAscending = ascending;
+                _applySearchAndSort();
+              });
+            },
+          ),
+          DataColumn(
             label: const Text('CPU (%)'),
             numeric: true,
             onSort: (columnIndex, ascending) {
@@ -559,6 +738,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
           ),
         ],
         rows: _filteredProcesses.map((process) {
+          final isNotResponding = process.processState == 'notResponding';
+          
           return DataRow(
             onSelectChanged: (selected) {
               if (selected != null && selected) {
@@ -570,16 +751,34 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(process.processName,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Row(
+                      children: [
+                        Text(process.processName,
+                            style: const TextStyle(fontWeight: FontWeight.bold)),
+                        if (isNotResponding)
+                          const Padding(
+                        padding: EdgeInsets.only(left: 8.0),
+                        child: Icon(Icons.error_outline, 
+                            color: Colors.red, size: 16),
+                      ),
+                      ],
+                    ),
                     Text(process.description,
-                        style:
-                            const TextStyle(fontSize: 12, color: Colors.grey),
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
                         overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
               DataCell(Text(process.processId.toString())),
+              DataCell(
+                Text(
+                  isNotResponding ? '未响应' : '正常',
+                  style: TextStyle(
+                    color: isNotResponding ? Colors.red : Colors.green,
+                    fontWeight: isNotResponding ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              ),
               DataCell(
                 Stack(
                   children: [
@@ -615,6 +814,13 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                           process.processId, process.processName, false),
                       tooltip: '结束进程',
                     ),
+                    if (isNotResponding)
+                      IconButton(
+                        icon: const Icon(Icons.delete_forever, color: Colors.redAccent),
+                        onPressed: () => _terminateProcess(
+                            process.processId, process.processName, true),
+                        tooltip: '强制结束',
+                      ),
                   ],
                 ),
               ),

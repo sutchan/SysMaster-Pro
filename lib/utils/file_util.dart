@@ -1,9 +1,9 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:path/path.dart' as path;
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 
 /// 文件操作工具类，提供文件和目录的基本操作功能
 class FileUtil {
@@ -14,11 +14,11 @@ class FileUtil {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
         await directory.create(recursive: recursive);
-        LogManager.logInfo('目录已创建: $directoryPath', 'FileUtil');
+        log.LogManager.logInfo('目录已创建: $directoryPath', 'FileUtil');
       }
       return true;
     } catch (e) {
-      LogManager.logError('创建目录失败: $directoryPath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('创建目录失败: $directoryPath, 错误: $e', 'FileUtil');
       return false;
     }
   }
@@ -29,7 +29,7 @@ class FileUtil {
       final file = File(filePath);
       return await file.exists();
     } catch (e) {
-      LogManager.logError('检查文件是否存在失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('检查文件是否存在失败: $filePath, 错误: $e', 'FileUtil');
       return false;
     }
   }
@@ -40,7 +40,7 @@ class FileUtil {
       final directory = Directory(directoryPath);
       return await directory.exists();
     } catch (e) {
-      LogManager.logError('检查目录是否存在失败: $directoryPath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('检查目录是否存在失败: $directoryPath, 错误: $e', 'FileUtil');
       return false;
     }
   }
@@ -50,12 +50,12 @@ class FileUtil {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
-        LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
+        log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return '';
       }
       return await file.readAsString();
     } catch (e) {
-      LogManager.logError('读取文件内容失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('读取文件内容失败: $filePath, 错误: $e', 'FileUtil');
       return '';
     }
   }
@@ -78,10 +78,10 @@ class FileUtil {
         await file.writeAsString(content, flush: true);
       }
 
-      LogManager.logInfo('文件内容已写入: $filePath', 'FileUtil');
+      log.LogManager.logInfo('文件内容已写入: $filePath', 'FileUtil');
       return true;
     } catch (e) {
-      LogManager.logError('写入文件内容失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('写入文件内容失败: $filePath, 错误: $e', 'FileUtil');
       return false;
     }
   }
@@ -92,7 +92,7 @@ class FileUtil {
     try {
       final sourceFile = File(sourcePath);
       if (!await sourceFile.exists()) {
-        LogManager.logWarning('源文件不存在: $sourcePath', 'FileUtil');
+        log.LogManager.logWarning('源文件不存在: $sourcePath', 'FileUtil');
         return false;
       }
 
@@ -104,10 +104,10 @@ class FileUtil {
       }
 
       await sourceFile.copy(destinationPath);
-      LogManager.logInfo('文件已复制: $sourcePath -> $destinationPath', 'FileUtil');
+      log.LogManager.logInfo('文件已复制: $sourcePath -> $destinationPath', 'FileUtil');
       return true;
     } catch (e) {
-      LogManager.logError(
+      log.LogManager.logError(
           '复制文件失败: $sourcePath -> $destinationPath, 错误: $e', 'FileUtil');
       return false;
     }
@@ -119,7 +119,7 @@ class FileUtil {
     try {
       final sourceFile = File(sourcePath);
       if (!await sourceFile.exists()) {
-        LogManager.logWarning('源文件不存在: $sourcePath', 'FileUtil');
+        log.LogManager.logWarning('源文件不存在: $sourcePath', 'FileUtil');
         return false;
       }
 
@@ -131,11 +131,11 @@ class FileUtil {
       }
 
       await sourceFile.rename(destinationPath);
-      LogManager.logInfo('文件已移动: $sourcePath -> $destinationPath', 'FileUtil');
+      log.LogManager.logInfo('文件已移动: $sourcePath -> $destinationPath', 'FileUtil');
       return true;
     } catch (e) {
       // 如果rename失败（跨设备移动），尝试复制后删除源文件
-      LogManager.logWarning('移动文件失败，尝试复制后删除: $e', 'FileUtil');
+      log.LogManager.logWarning('移动文件失败，尝试复制后删除: $e', 'FileUtil');
 
       final success = await copyFile(sourcePath, destinationPath);
       if (success) {
@@ -152,15 +152,15 @@ class FileUtil {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
-        LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
+        log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return true; // 文件不存在，视为删除成功
       }
 
       await file.delete();
-      LogManager.logInfo('文件已删除: $filePath', 'FileUtil');
+      log.LogManager.logInfo('文件已删除: $filePath', 'FileUtil');
       return true;
     } catch (e) {
-      LogManager.logError('删除文件失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('删除文件失败: $filePath, 错误: $e', 'FileUtil');
       return false;
     }
   }
@@ -171,15 +171,15 @@ class FileUtil {
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
-        LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
+        log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return true; // 目录不存在，视为删除成功
       }
 
       await directory.delete(recursive: recursive);
-      LogManager.logInfo('目录已删除: $directoryPath', 'FileUtil');
+      log.LogManager.logInfo('目录已删除: $directoryPath', 'FileUtil');
       return true;
     } catch (e) {
-      LogManager.logError('删除目录失败: $directoryPath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('删除目录失败: $directoryPath, 错误: $e', 'FileUtil');
       return false;
     }
   }
@@ -192,7 +192,7 @@ class FileUtil {
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
-        LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
+        log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return files;
       }
 
@@ -203,10 +203,10 @@ class FileUtil {
         }
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '列出目录中的文件完成: $directoryPath, 找到 ${files.length} 个文件', 'FileUtil');
     } catch (e) {
-      LogManager.logError('列出目录中的文件失败: $directoryPath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('列出目录中的文件失败: $directoryPath, 错误: $e', 'FileUtil');
     }
 
     return files;
@@ -220,7 +220,7 @@ class FileUtil {
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
-        LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
+        log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return directories;
       }
 
@@ -231,11 +231,11 @@ class FileUtil {
         }
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '列出目录中的子目录完成: $directoryPath, 找到 ${directories.length} 个子目录',
           'FileUtil');
     } catch (e) {
-      LogManager.logError('列出目录中的子目录失败: $directoryPath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('列出目录中的子目录失败: $directoryPath, 错误: $e', 'FileUtil');
     }
 
     return directories;
@@ -246,13 +246,13 @@ class FileUtil {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
-        LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
+        log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return 0;
       }
 
       return await file.length();
     } catch (e) {
-      LogManager.logError('获取文件大小失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('获取文件大小失败: $filePath, 错误: $e', 'FileUtil');
       return 0;
     }
   }
@@ -264,7 +264,7 @@ class FileUtil {
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
-        LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
+        log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return 0;
       }
 
@@ -273,9 +273,9 @@ class FileUtil {
         size += await getFileSize(file);
       }
 
-      LogManager.logInfo('获取目录大小完成: $directoryPath, 大小: $size 字节', 'FileUtil');
+      log.LogManager.logInfo('获取目录大小完成: $directoryPath, 大小: $size 字节', 'FileUtil');
     } catch (e) {
-      LogManager.logError('获取目录大小失败: $directoryPath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('获取目录大小失败: $directoryPath, 错误: $e', 'FileUtil');
     }
 
     return size;
@@ -286,13 +286,13 @@ class FileUtil {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
-        LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
+        log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return null;
       }
 
       return await file.lastModified();
     } catch (e) {
-      LogManager.logError('获取文件最后修改时间失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('获取文件最后修改时间失败: $filePath, 错误: $e', 'FileUtil');
       return null;
     }
   }
@@ -303,15 +303,15 @@ class FileUtil {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
-        LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
+        log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return false;
       }
 
       await file.setLastModified(lastModified);
-      LogManager.logInfo('文件最后修改时间已更改: $filePath', 'FileUtil');
+      log.LogManager.logInfo('文件最后修改时间已更改: $filePath', 'FileUtil');
       return true;
     } catch (e) {
-      LogManager.logError('更改文件最后修改时间失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('更改文件最后修改时间失败: $filePath, 错误: $e', 'FileUtil');
       return false;
     }
   }
@@ -324,7 +324,7 @@ class FileUtil {
     try {
       final directory = Directory(directoryPath);
       if (!await directory.exists()) {
-        LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
+        log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return foundFiles;
       }
 
@@ -337,11 +337,11 @@ class FileUtil {
         }
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '查找文件完成: $directoryPath, 模式: $pattern, 找到 ${foundFiles.length} 个文件',
           'FileUtil');
     } catch (e) {
-      LogManager.logError(
+      log.LogManager.logError(
           '查找文件失败: $directoryPath, 模式: $pattern, 错误: $e', 'FileUtil');
     }
 
@@ -361,7 +361,7 @@ class FileUtil {
 
       return path.join(tempDir.path, fileName);
     } catch (e) {
-      LogManager.logError('获取临时文件路径失败: $e', 'FileUtil');
+      log.LogManager.logError('获取临时文件路径失败: $e', 'FileUtil');
       return '';
     }
   }
@@ -377,10 +377,10 @@ class FileUtil {
       final tempFile = File(tempPath);
       await tempFile.create();
 
-      LogManager.logInfo('临时文件已创建: $tempPath', 'FileUtil');
+      log.LogManager.logInfo('临时文件已创建: $tempPath', 'FileUtil');
       return tempFile;
     } catch (e) {
-      LogManager.logError('创建临时文件失败: $e', 'FileUtil');
+      log.LogManager.logError('创建临时文件失败: $e', 'FileUtil');
       return null;
     }
   }
@@ -390,7 +390,7 @@ class FileUtil {
     try {
       return path.extension(filePath).toLowerCase();
     } catch (e) {
-      LogManager.logError('获取文件扩展名失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('获取文件扩展名失败: $filePath, 错误: $e', 'FileUtil');
       return '';
     }
   }
@@ -400,7 +400,7 @@ class FileUtil {
     try {
       return path.basenameWithoutExtension(filePath);
     } catch (e) {
-      LogManager.logError('获取不带扩展名的文件名失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('获取不带扩展名的文件名失败: $filePath, 错误: $e', 'FileUtil');
       return '';
     }
   }
@@ -415,16 +415,16 @@ class FileUtil {
               sink.add(data);
             },
             handleError: (error, stackTrace, sink) {
-              LogManager.logError('读取大文件失败: $filePath, 错误: $error', 'FileUtil');
+              log.LogManager.logError('读取大文件失败: $filePath, 错误: $error', 'FileUtil');
               sink.close();
             },
             handleDone: (sink) {
-              LogManager.logInfo('大文件读取完成: $filePath', 'FileUtil');
+              log.LogManager.logInfo('大文件读取完成: $filePath', 'FileUtil');
               sink.close();
             },
           ));
     } catch (e) {
-      LogManager.logError('打开大文件失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('打开大文件失败: $filePath, 错误: $e', 'FileUtil');
       return Stream.empty();
     }
   }
@@ -445,10 +445,10 @@ class FileUtil {
       await sink.addStream(dataStream);
       await sink.close();
 
-      LogManager.logInfo('大文件写入完成: $filePath', 'FileUtil');
+      log.LogManager.logInfo('大文件写入完成: $filePath', 'FileUtil');
       return true;
     } catch (e) {
-      LogManager.logError('写入大文件失败: $filePath, 错误: $e', 'FileUtil');
+      log.LogManager.logError('写入大文件失败: $filePath, 错误: $e', 'FileUtil');
       return false;
     }
   }
@@ -459,7 +459,7 @@ class FileUtil {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
-        LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
+        log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return '';
       }
 
@@ -491,14 +491,14 @@ class FileUtil {
           digest = sha256Digest.toString();
           break;
         default:
-          LogManager.logError('不支持的哈希算法: $algorithm', 'FileUtil');
+          log.LogManager.logError('不支持的哈希算法: $algorithm', 'FileUtil');
           return '';
       }
 
-      LogManager.logInfo('文件哈希值计算完成: $filePath, 算法: $algorithm', 'FileUtil');
+      log.LogManager.logInfo('文件哈希值计算完成: $filePath, 算法: $algorithm', 'FileUtil');
       return digest;
     } catch (e) {
-      LogManager.logError(
+      log.LogManager.logError(
           '计算文件哈希值失败: $filePath, 算法: $algorithm, 错误: $e', 'FileUtil');
       return '';
     }

@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:process_run/process_run.dart';
 import '../utils/system_monitor_util.dart';
-import '../modules/log_manager.dart';
+import 'log_manager.dart' as log;
 
 /// 性能警报类型枚举
 enum PerformanceAlertType {
@@ -209,9 +209,10 @@ class PerformanceMonitor {
 
   /// 检查性能监控器是否已初始化
   bool get isInitialized => _initialized;
-  final StreamController<PerformanceAlert> _alertController =
+  final StreamController<PerformanceAlert> _alertController = 
       StreamController<PerformanceAlert>.broadcast();
   final List<PerformanceAlert> _alertHistory = [];
+  final List<PerformanceAlert> _activeAlerts = [];
   final Map<PerformanceAlertType, DateTime> _lastAlertTimes = {};
   SystemPerformanceData? _prevPerformanceData;
 
@@ -223,7 +224,7 @@ class PerformanceMonitor {
     bool enableDiskMonitoring = true,
     bool enableNetworkMonitoring = true,
   }) {
-    LogManager.logInfo('初始化性能监控器', 'PerformanceMonitor');
+    log.LogManager.logInfo('初始化性能监控器', 'PerformanceMonitor');
 
     try {
       // 初始化所有状态变量
@@ -235,7 +236,7 @@ class PerformanceMonitor {
       // 确保历史数据列表已初始化
       if (_performanceHistory.isEmpty) {
         // _performanceHistory已经在声明时初始化，这里只是确保安全
-        LogManager.logDebug('确认性能历史数据列表已初始化', 'PerformanceMonitor');
+        log.LogManager.logDebug('确认性能历史数据列表已初始化', 'PerformanceMonitor');
       }
 
       // 设置配置参数，确保采样间隔有效
@@ -250,12 +251,12 @@ class PerformanceMonitor {
         try {
           _lastPerformanceData = data;
           _performanceHistory.add(data);
-          LogManager.logInfo('初始性能数据已收集', 'PerformanceMonitor');
+          log.LogManager.logInfo('初始性能数据已收集', 'PerformanceMonitor');
         } catch (addError) {
-          LogManager.logError('添加初始性能数据失败: $addError', 'PerformanceMonitor');
+          log.LogManager.logError('添加初始性能数据失败: $addError', 'PerformanceMonitor');
         }
       }).catchError((error) {
-        LogManager.logError('收集初始性能数据失败: $error', 'PerformanceMonitor');
+        log.LogManager.logError('收集初始性能数据失败: $error', 'PerformanceMonitor');
         // 创建默认数据作为后备
         _lastPerformanceData = SystemPerformanceData(
           cpuUsage: 0.0,
@@ -285,16 +286,16 @@ class PerformanceMonitor {
         try {
           _updatePerformanceData();
         } catch (updateError) {
-          LogManager.logError(
+          log.LogManager.logError(
               '定时器更新性能数据失败: $updateError', 'PerformanceMonitor');
           // 定时器继续运行，不中断
         }
       });
 
       _initialized = true;
-      LogManager.logInfo('性能监控器初始化完成', 'PerformanceMonitor');
+      log.LogManager.logInfo('性能监控器初始化完成', 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('性能监控器初始化失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('性能监控器初始化失败: $e', 'PerformanceMonitor');
       // 不重新抛出异常，而是尝试清理资源并继续运行
       try {
         _performanceTimer?.cancel();
@@ -324,7 +325,7 @@ class PerformanceMonitor {
       bool? enableMemoryMonitoring,
       bool? enableDiskMonitoring,
       bool? enableNetworkMonitoring}) {
-    LogManager.logInfo('更新性能监控器设置', 'PerformanceMonitor');
+    log.LogManager.logInfo('更新性能监控器设置', 'PerformanceMonitor');
 
     try {
       // 更新配置参数
@@ -363,16 +364,16 @@ class PerformanceMonitor {
             try {
               _updatePerformanceData();
             } catch (updateError) {
-              LogManager.logError(
+              log.LogManager.logError(
                   '定时器更新性能数据失败: $updateError', 'PerformanceMonitor');
               // 定时器继续运行，不中断
             }
           });
 
-          LogManager.logInfo(
+          log.LogManager.logInfo(
               '性能监控定时器已重启，新的间隔: $_samplingInterval秒', 'PerformanceMonitor');
         } catch (timerError) {
-          LogManager.logError('重启性能监控定时器失败: $timerError', 'PerformanceMonitor');
+          log.LogManager.logError('重启性能监控定时器失败: $timerError', 'PerformanceMonitor');
           // 尝试最小化的恢复
           try {
             if (_performanceTimer?.isActive == false) {
@@ -386,9 +387,9 @@ class PerformanceMonitor {
         }
       }
 
-      LogManager.logInfo('性能监控器设置更新完成', 'PerformanceMonitor');
+      log.LogManager.logInfo('性能监控器设置更新完成', 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('更新性能监控器设置异常: $e', 'PerformanceMonitor');
+      log.LogManager.logError('更新性能监控器设置异常: $e', 'PerformanceMonitor');
     }
   }
 
@@ -408,13 +409,13 @@ class PerformanceMonitor {
 
         // 记录性能数据更新日志（每10秒记录一次）
         if (_performanceHistory.length % 10 == 0) {
-          LogManager.logDebug(
+          log.LogManager.logDebug(
               '性能数据已更新: CPU=${performanceData.cpuUsage.toStringAsFixed(1)}%, 内存=${performanceData.usedMemory}MB/${performanceData.totalMemory}MB',
               'PerformanceMonitor');
         }
       });
     } catch (e) {
-      LogManager.logError('更新性能数据失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('更新性能数据失败: $e', 'PerformanceMonitor');
     }
   }
 
@@ -429,7 +430,7 @@ class PerformanceMonitor {
           // 确保CPU使用率在有效范围内
           cpuUsage = cpuUsage.clamp(0.0, 100.0);
         } catch (e) {
-          LogManager.logError('获取CPU使用率失败: $e', 'PerformanceMonitor');
+          log.LogManager.logError('获取CPU使用率失败: $e', 'PerformanceMonitor');
           cpuUsage = 0.0;
         }
       }
@@ -455,7 +456,7 @@ class PerformanceMonitor {
             freeMemory = totalMemory - usedMemory;
           }
         } catch (e) {
-          LogManager.logError('获取内存信息失败: $e', 'PerformanceMonitor');
+          log.LogManager.logError('获取内存信息失败: $e', 'PerformanceMonitor');
           // 使用默认值
           totalMemory = 8 * 1024 * 1024 * 1024; // 8GB
           usedMemory = 4 * 1024 * 1024 * 1024; // 4GB
@@ -489,7 +490,7 @@ class PerformanceMonitor {
           // 确保使用率在有效范围内
           diskUsage = diskUsage.clamp(0.0, 100.0);
         } catch (e) {
-          LogManager.logError('获取磁盘信息失败: $e', 'PerformanceMonitor');
+          log.LogManager.logError('获取磁盘信息失败: $e', 'PerformanceMonitor');
           // 使用默认值
           diskTotal = 100000; // 100GB (MB)
           diskUsed = 50000; // 50GB (MB)
@@ -544,7 +545,7 @@ class PerformanceMonitor {
             }
           }
         } catch (e) {
-          LogManager.logError('获取网络信息失败: $e', 'PerformanceMonitor');
+          log.LogManager.logError('获取网络信息失败: $e', 'PerformanceMonitor');
           networkSent = 0;
           networkReceived = 0;
         }
@@ -588,7 +589,7 @@ class PerformanceMonitor {
         timestamp: DateTime.now(),
       );
     } catch (e) {
-      LogManager.logError('收集性能数据异常: $e', 'PerformanceMonitor');
+      log.LogManager.logError('收集性能数据异常: $e', 'PerformanceMonitor');
       // 返回默认数据
       return SystemPerformanceData(
         cpuUsage: 0.0,
@@ -651,7 +652,7 @@ class PerformanceMonitor {
                   }
                 }
               } catch (parseError) {
-                LogManager.logWarning(
+                log.LogManager.logWarning(
                     '解析单行磁盘信息失败: $parseError', 'PerformanceMonitor');
                 // 继续处理下一行
                 continue;
@@ -669,18 +670,18 @@ class PerformanceMonitor {
               info['freeSpaceMB'] = (freeSpaceBytes / (1024 * 1024)).toInt();
               info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
             } else {
-              LogManager.logWarning('未收集到有效磁盘信息，使用备用方法', 'PerformanceMonitor');
+              log.LogManager.logWarning('未收集到有效磁盘信息，使用备用方法', 'PerformanceMonitor');
               throw Exception('No valid disk data collected');
             }
           } else {
-            LogManager.logWarning(
+            log.LogManager.logWarning(
                 'wmic命令执行失败或无输出，使用备用方法', 'PerformanceMonitor');
             throw Exception('wmic command failed');
           }
         } catch (primaryError) {
           // 备用方法：使用PowerShell
           try {
-            LogManager.logInfo('尝试使用PowerShell获取磁盘信息', 'PerformanceMonitor');
+            log.LogManager.logInfo('尝试使用PowerShell获取磁盘信息', 'PerformanceMonitor');
             final result = await runExecutableArguments('powershell', [
               '-Command',
               "Get-PSDrive -PSProvider FileSystem | ForEach-Object { [PSCustomObject]@{ Used = \$_.Used; Free = \$_.Free } } | ConvertTo-Json"
@@ -725,12 +726,12 @@ class PerformanceMonitor {
                   info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
                 }
               } catch (jsonError) {
-                LogManager.logError(
+                log.LogManager.logError(
                     '解析PowerShell磁盘JSON失败: $jsonError', 'PerformanceMonitor');
               }
             }
           } catch (secondaryError) {
-            LogManager.logError(
+            log.LogManager.logError(
                 'PowerShell获取磁盘信息失败: $secondaryError', 'PerformanceMonitor');
           }
         }
@@ -770,7 +771,7 @@ class PerformanceMonitor {
                     }
                   }
                 } catch (parseError) {
-                  LogManager.logWarning(
+                  log.LogManager.logWarning(
                       '解析磁盘信息失败: $parseError', 'PerformanceMonitor');
                 }
               }
@@ -787,7 +788,7 @@ class PerformanceMonitor {
               info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
             } else {
               // 退回到简化处理
-              LogManager.logWarning(
+              log.LogManager.logWarning(
                   'df -B 1未返回有效数据，使用简化处理', 'PerformanceMonitor');
               throw Exception('df -B 1 failed');
             }
@@ -817,7 +818,7 @@ class PerformanceMonitor {
                   info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
                   break; // 只取第一个分区
                 } catch (e) {
-                  LogManager.logWarning('解析磁盘信息失败: $e', 'PerformanceMonitor');
+                  log.LogManager.logWarning('解析磁盘信息失败: $e', 'PerformanceMonitor');
                 }
               }
             }
@@ -825,7 +826,7 @@ class PerformanceMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('获取磁盘信息异常: $e', 'PerformanceMonitor');
+      log.LogManager.logError('获取磁盘信息异常: $e', 'PerformanceMonitor');
       // 提供默认值
       info['totalSpaceMB'] = 100000; // 100GB (MB)
       info['usedSpaceMB'] = 50000; // 50GB (MB)
@@ -846,7 +847,7 @@ class PerformanceMonitor {
 
   /// 获取网络统计数据
   Future<Map<String, int>> _getNetworkStats() async {
-    LogManager.logInfo('获取网络统计数据', 'PerformanceMonitor');
+    log.LogManager.logInfo('获取网络统计数据', 'PerformanceMonitor');
     try {
       if (Platform.isWindows) {
         // 尝试多种Windows网络统计方法
@@ -878,7 +879,7 @@ class PerformanceMonitor {
                     try {
                       statsList = jsonDecode('[$cleanOutput]') as List<dynamic>;
                     } catch (nestedError) {
-                      LogManager.logError(
+                      log.LogManager.logError(
                           'JSON格式无法识别: $cleanOutput', 'PerformanceMonitor');
                       throw Exception('Invalid JSON format');
                     }
@@ -901,14 +902,14 @@ class PerformanceMonitor {
                   return {'sent': totalSent, 'received': totalReceived};
                 }
               } catch (jsonError) {
-                LogManager.logError(
+                log.LogManager.logError(
                     '解析网络统计JSON失败: $jsonError', 'PerformanceMonitor');
                 throw Exception('JSON parse error');
               }
             }
           }
         } catch (primaryError) {
-          LogManager.logWarning(
+          log.LogManager.logWarning(
               'PowerShell获取网络统计失败，使用备用方法', 'PerformanceMonitor');
         }
 
@@ -925,7 +926,7 @@ class PerformanceMonitor {
             }
           }
         } catch (secondaryError) {
-          LogManager.logError(
+          log.LogManager.logError(
               'netstat -e获取网络统计失败: $secondaryError', 'PerformanceMonitor');
         }
 
@@ -937,11 +938,11 @@ class PerformanceMonitor {
           ]);
 
           if (simpleResult.exitCode == 0) {
-            LogManager.logInfo('使用简单PowerShell命令获取网络统计', 'PerformanceMonitor');
+            log.LogManager.logInfo('使用简单PowerShell命令获取网络统计', 'PerformanceMonitor');
             // 即使无法解析表格输出，至少确认网络命令可以执行
           }
         } catch (tertiaryError) {
-          LogManager.logError(
+          log.LogManager.logError(
               '简单PowerShell命令获取网络统计失败: $tertiaryError', 'PerformanceMonitor');
         }
       } else if (Platform.isLinux) {
@@ -958,7 +959,7 @@ class PerformanceMonitor {
             }
           }
         } catch (linuxError) {
-          LogManager.logError(
+          log.LogManager.logError(
               'Linux获取网络统计失败: $linuxError', 'PerformanceMonitor');
         }
       } else if (Platform.isMacOS) {
@@ -975,19 +976,19 @@ class PerformanceMonitor {
             }
           }
         } catch (macOSError) {
-          LogManager.logError(
+          log.LogManager.logError(
               'MacOS获取网络统计失败: $macOSError', 'PerformanceMonitor');
         }
       }
 
       // 所有方法都失败，返回上次的值或默认值
-      LogManager.logWarning('所有网络统计方法失败，返回安全默认值', 'PerformanceMonitor');
+      log.LogManager.logWarning('所有网络统计方法失败，返回安全默认值', 'PerformanceMonitor');
       return {
         'sent': _prevNetworkSent >= 0 ? _prevNetworkSent : 0,
         'received': _prevNetworkReceived >= 0 ? _prevNetworkReceived : 0
       };
     } catch (e) {
-      LogManager.logError('获取网络统计数据异常: $e', 'PerformanceMonitor');
+      log.LogManager.logError('获取网络统计数据异常: $e', 'PerformanceMonitor');
       // 返回安全默认值
       return {
         'sent': _prevNetworkSent >= 0 ? _prevNetworkSent : 0,
@@ -1023,14 +1024,14 @@ class PerformanceMonitor {
 
               return {'received': received, 'sent': sent};
             } catch (e) {
-              LogManager.logError('解析netstat输出失败: $e', 'PerformanceMonitor');
+              log.LogManager.logError('解析netstat输出失败: $e', 'PerformanceMonitor');
             }
           }
           break;
         }
       }
     } catch (e) {
-      LogManager.logError('netstat输出解析过程异常: $e', 'PerformanceMonitor');
+      log.LogManager.logError('netstat输出解析过程异常: $e', 'PerformanceMonitor');
     }
 
     return {'sent': 0, 'received': 0};
@@ -1065,7 +1066,7 @@ class PerformanceMonitor {
             }
           } catch (e) {
             // 忽略单行解析错误
-            LogManager.logWarning('解析单行Linux网络统计失败: $e', 'PerformanceMonitor');
+            log.LogManager.logWarning('解析单行Linux网络统计失败: $e', 'PerformanceMonitor');
             continue;
           }
         }
@@ -1073,7 +1074,7 @@ class PerformanceMonitor {
 
       return {'received': totalReceived, 'sent': totalSent};
     } catch (e) {
-      LogManager.logError('Linux网络统计解析过程异常: $e', 'PerformanceMonitor');
+      log.LogManager.logError('Linux网络统计解析过程异常: $e', 'PerformanceMonitor');
       return {'received': 0, 'sent': 0};
     }
   }
@@ -1121,7 +1122,7 @@ class PerformanceMonitor {
             }
           } catch (e) {
             // 忽略单行解析错误
-            LogManager.logWarning('解析单行MacOS网络统计失败: $e', 'PerformanceMonitor');
+            log.LogManager.logWarning('解析单行MacOS网络统计失败: $e', 'PerformanceMonitor');
             continue;
           }
         }
@@ -1129,7 +1130,7 @@ class PerformanceMonitor {
 
       return {'received': totalReceived, 'sent': totalSent};
     } catch (e) {
-      LogManager.logError('MacOS网络统计解析过程异常: $e', 'PerformanceMonitor');
+      log.LogManager.logError('MacOS网络统计解析过程异常: $e', 'PerformanceMonitor');
       return {'received': 0, 'sent': 0};
     }
   }
@@ -1154,7 +1155,7 @@ class PerformanceMonitor {
         );
       }
     } catch (e) {
-      LogManager.logError('获取当前性能数据失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('获取当前性能数据失败: $e', 'PerformanceMonitor');
     }
 
     // 如果还没有数据或出现错误，返回一个默认的性能数据对象
@@ -1273,7 +1274,7 @@ class PerformanceMonitor {
         'avgNetworkReceived': avgNetworkReceived,
       };
     } catch (e) {
-      LogManager.logError('获取性能统计信息失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('获取性能统计信息失败: $e', 'PerformanceMonitor');
       return {
         'sampleCount': 0,
         'duration': Duration.zero,
@@ -1325,7 +1326,7 @@ class PerformanceMonitor {
 
       return jsonEncode(exportData);
     } catch (e) {
-      LogManager.logError('导出性能历史数据失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('导出性能历史数据失败: $e', 'PerformanceMonitor');
       return '{}';
     }
   }
@@ -1365,7 +1366,7 @@ class PerformanceMonitor {
               );
               importedHistory.add(performanceData);
             } catch (e) {
-              LogManager.logWarning('解析单条性能数据失败: $e', 'PerformanceMonitor');
+              log.LogManager.logWarning('解析单条性能数据失败: $e', 'PerformanceMonitor');
             }
           }
         }
@@ -1374,11 +1375,11 @@ class PerformanceMonitor {
         _performanceHistory.clear();
         _performanceHistory.addAll(importedHistory);
 
-        LogManager.logInfo(
+        log.LogManager.logInfo(
             '成功导入 ${importedHistory.length} 条性能历史数据', 'PerformanceMonitor');
       }
     } catch (e) {
-      LogManager.logError('导入性能历史数据失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('导入性能历史数据失败: $e', 'PerformanceMonitor');
     }
   }
 
@@ -1386,9 +1387,9 @@ class PerformanceMonitor {
   void configurePerformanceAlerts(PerformanceAlertConfig config) {
     try {
       _alertConfig = config;
-      LogManager.logInfo('性能警报配置已更新', 'PerformanceMonitor');
+      log.LogManager.logInfo('性能警报配置已更新', 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('配置性能警报失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('配置性能警报失败: $e', 'PerformanceMonitor');
     }
   }
 
@@ -1405,9 +1406,9 @@ class PerformanceMonitor {
     try {
       _alertHistory.clear();
       _lastAlertTimes.clear();
-      LogManager.logInfo('警报历史已清除', 'PerformanceMonitor');
+      log.LogManager.logInfo('警报历史已清除', 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('清除警报历史失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('清除警报历史失败: $e', 'PerformanceMonitor');
     }
   }
 
@@ -1554,7 +1555,7 @@ class PerformanceMonitor {
       // 保存当前数据作为下一次比较的基础
       _prevPerformanceData = currentData;
     } catch (e) {
-      LogManager.logError('检查性能警报失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('检查性能警报失败: $e', 'PerformanceMonitor');
     }
   }
 
@@ -1606,9 +1607,9 @@ class PerformanceMonitor {
       _alertController.add(alert);
 
       // 记录日志
-      LogManager.logWarning('性能警报: $message', 'PerformanceMonitor');
+      log.LogManager.logWarning('性能警报: $message', 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('触发性能警报失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('触发性能警报失败: $e', 'PerformanceMonitor');
     }
   }
 
@@ -1700,10 +1701,10 @@ class PerformanceMonitor {
       final file = File(filePath);
       await file.writeAsString(content);
 
-      LogManager.logInfo('性能报告已导出: $filePath', 'PerformanceMonitor');
+      log.LogManager.logInfo('性能报告已导出: $filePath', 'PerformanceMonitor');
       return filePath;
     } catch (e) {
-      LogManager.logError('导出性能报告失败: $e', 'PerformanceMonitor');
+      log.LogManager.logError('导出性能报告失败: $e', 'PerformanceMonitor');
       rethrow;
     }
   }
@@ -1962,37 +1963,38 @@ class PerformanceMonitor {
     final seconds = duration.inSeconds.remainder(60);
     
     if (hours > 0) {
-      return '${hours}小时${minutes}分钟${seconds}秒';
+      return '$hours小时$minutes分钟$seconds秒';
     } else if (minutes > 0) {
-      return '${minutes}分钟${seconds}秒';
+      return '$minutes分钟$seconds秒';
     } else {
-      return '${seconds}秒';
+      return '$seconds秒';
     }
   }
   
   /// 格式化字节大小为人类可读格式
   String _formatBytes(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    else if (bytes < 1048576) return '${(bytes / 1024).toStringAsFixed(2)} KB';
+    if (bytes < 1024) {
+      return '$bytes B';
+    } else if (bytes < 1048576) return '${(bytes / 1024).toStringAsFixed(2)} KB';
     else if (bytes < 1073741824) return '${(bytes / 1048576).toStringAsFixed(2)} MB';
     else return '${(bytes / 1073741824).toStringAsFixed(2)} GB';
   }
   
   /// 释放资源
   void dispose() {
-    LogManager.logInfo('释放性能监控器资源', 'PerformanceMonitor');
+    log.LogManager.logInfo('释放性能监控器资源', 'PerformanceMonitor');
     try {
       // 安全取消定时器
       _performanceTimer?.cancel();
     } catch (timerError) {
-      LogManager.logError('取消性能监控定时器失败: $timerError', 'PerformanceMonitor');
+      log.LogManager.logError('取消性能监控定时器失败: $timerError', 'PerformanceMonitor');
     }
 
     try {
       // 关闭警报流控制器
       _alertController.close();
     } catch (alertError) {
-      LogManager.logError('关闭警报流控制器失败: $alertError', 'PerformanceMonitor');
+      log.LogManager.logError('关闭警报流控制器失败: $alertError', 'PerformanceMonitor');
     }
 
     try {
@@ -2001,7 +2003,7 @@ class PerformanceMonitor {
       _alertHistory.clear();
       _lastAlertTimes.clear();
     } catch (historyError) {
-      LogManager.logError('清理历史数据失败: $historyError', 'PerformanceMonitor');
+      log.LogManager.logError('清理历史数据失败: $historyError', 'PerformanceMonitor');
     }
 
     try {
@@ -2012,7 +2014,7 @@ class PerformanceMonitor {
       _lastPerformanceData = null;
       _prevPerformanceData = null;
     } catch (resetError) {
-      LogManager.logError('重置性能监控变量失败: $resetError', 'PerformanceMonitor');
+      log.LogManager.logError('重置性能监控变量失败: $resetError', 'PerformanceMonitor');
     }
   }
 }

@@ -1,6 +1,6 @@
 ﻿import 'dart:io';
 import 'dart:async';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 // 移除未使用的导入
 import 'package:path/path.dart' as path;
 
@@ -125,12 +125,12 @@ class SystemCleanup {
 
   /// 初始化清理模块
   void _init() {
-    LogManager.logInfo('系统清理模块初始化', 'SystemCleanup');
+    log.LogManager.logInfo('系统清理模块初始化', 'SystemCleanup');
   }
 
   /// 扫描系统垃圾文件
   Future<ScanResult> scanSystemTrash() async {
-    LogManager.logInfo('开始扫描系统垃圾文件', 'SystemCleanup');
+    log.LogManager.logInfo('开始扫描系统垃圾文件', 'SystemCleanup');
 
     try {
       int totalFileCount = 0;
@@ -161,13 +161,13 @@ class SystemCleanup {
             totalSizeBytes += (result['sizeBytes'] as num? ?? 0).toInt();
             foundFiles.addAll(result['files'] as List<String>);
           } catch (e) {
-            LogManager.logWarning(
+            log.LogManager.logWarning(
                 '扫描目录失败: $directory, 错误: $e', 'SystemCleanup');
           }
         }
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '系统垃圾文件扫描完成，找到 $totalFileCount 个文件，总大小: ${_formatBytes(totalSizeBytes)}',
           'SystemCleanup');
 
@@ -178,7 +178,7 @@ class SystemCleanup {
         foundFiles: foundFiles,
       );
     } catch (e) {
-      LogManager.logError('扫描系统垃圾文件失败: $e', 'SystemCleanup');
+      log.LogManager.logError('扫描系统垃圾文件失败: $e', 'SystemCleanup');
       return ScanResult(
         success: false,
         errorMessage: e.toString(),
@@ -188,7 +188,7 @@ class SystemCleanup {
 
   /// 执行系统垃圾清理
   Future<CleanupResult> cleanupSystemTrash(CleanupOptions options) async {
-    LogManager.logInfo('开始执行系统垃圾清理', 'SystemCleanup');
+    log.LogManager.logInfo('开始执行系统垃圾清理', 'SystemCleanup');
 
     try {
       int totalCleanedFiles = 0;
@@ -214,7 +214,7 @@ class SystemCleanup {
       for (final directory in directoriesToClean) {
         // 检查路径是否在受保护列表中
         if (_isProtectedPath(directory, options.protectedPaths)) {
-          LogManager.logInfo('跳过受保护目录: $directory', 'SystemCleanup');
+          log.LogManager.logInfo('跳过受保护目录: $directory', 'SystemCleanup');
           continue;
         }
 
@@ -231,13 +231,13 @@ class SystemCleanup {
             totalFreedSpaceBytes += (result['spaceBytes'] as num? ?? 0).toInt();
             cleanedPaths.add(directory);
           } catch (e) {
-            LogManager.logWarning(
+            log.LogManager.logWarning(
                 '清理目录失败: $directory, 错误: $e', 'SystemCleanup');
           }
         }
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '系统垃圾清理完成，清理了 $totalCleanedFiles 个文件，释放空间: ${_formatBytes(totalFreedSpaceBytes)}',
           'SystemCleanup');
 
@@ -248,7 +248,7 @@ class SystemCleanup {
         cleanedPaths: cleanedPaths,
       );
     } catch (e) {
-      LogManager.logError('执行系统垃圾清理失败: $e', 'SystemCleanup');
+      log.LogManager.logError('执行系统垃圾清理失败: $e', 'SystemCleanup');
       return CleanupResult(
         success: false,
         errorMessage: e.toString(),
@@ -258,7 +258,7 @@ class SystemCleanup {
 
   /// 扫描指定目录
   Future<ScanResult> scanDirectory(String path) async {
-    LogManager.logInfo('开始扫描目录: $path', 'SystemCleanup');
+    log.LogManager.logInfo('开始扫描目录: $path', 'SystemCleanup');
 
     try {
       final dir = Directory(path);
@@ -278,7 +278,7 @@ class SystemCleanup {
         foundFiles: result['files'] as List<String>,
       );
     } catch (e) {
-      LogManager.logError('扫描目录失败: $path, 错误: $e', 'SystemCleanup');
+      log.LogManager.logError('扫描目录失败: $path, 错误: $e', 'SystemCleanup');
       return ScanResult(
         success: false,
         errorMessage: e.toString(),
@@ -289,7 +289,7 @@ class SystemCleanup {
   /// 清理指定目录
   Future<CleanupResult> cleanupDirectory(
       String path, CleanupOptions options) async {
-    LogManager.logInfo('开始清理目录: $path', 'SystemCleanup');
+    log.LogManager.logInfo('开始清理目录: $path', 'SystemCleanup');
 
     try {
       final dir = Directory(path);
@@ -314,7 +314,7 @@ class SystemCleanup {
         cleanedPaths: [path],
       );
     } catch (e) {
-      LogManager.logError('清理目录失败: $path, 错误: $e', 'SystemCleanup');
+      log.LogManager.logError('清理目录失败: $path, 错误: $e', 'SystemCleanup');
       return CleanupResult(
         success: false,
         errorMessage: e.toString(),
@@ -324,7 +324,7 @@ class SystemCleanup {
 
   /// 安全删除文件（多次覆盖后删除）
   Future<bool> secureDeleteFile(String filePath, int overwritePasses) async {
-    LogManager.logInfo(
+    log.LogManager.logInfo(
         '开始安全删除文件: $filePath, 覆盖次数: $overwritePasses', 'SystemCleanup');
 
     try {
@@ -332,7 +332,7 @@ class SystemCleanup {
       
       // 检查文件是否存在
       if (!await file.exists()) {
-        LogManager.logWarning('文件不存在: $filePath', 'SystemCleanup');
+        log.LogManager.logWarning('文件不存在: $filePath', 'SystemCleanup');
         return false;
       }
 
@@ -348,19 +348,19 @@ class SystemCleanup {
       ];
       
       if (_isProtectedPath(filePath, protectedPaths)) {
-        LogManager.logWarning('跳过受保护路径的删除: $filePath', 'SystemCleanup');
+        log.LogManager.logWarning('跳过受保护路径的删除: $filePath', 'SystemCleanup');
         return false;
       }
 
       // 获取文件大小
       final fileSize = await file.length();
-      LogManager.logInfo('文件大小: ${_formatBytes(fileSize)}', 'SystemCleanup');
+      log.LogManager.logInfo('文件大小: ${_formatBytes(fileSize)}', 'SystemCleanup');
 
       // 根据文件大小确定块大小，大文件使用更大的块
       final int chunkSize;
       if (fileSize > 100 * 1024 * 1024) { // 超大文件 (>100MB)
         chunkSize = 8 * 1024 * 1024; // 8MB块
-        LogManager.logInfo('检测到超大文件，使用8MB块进行处理', 'SystemCleanup');
+        log.LogManager.logInfo('检测到超大文件，使用8MB块进行处理', 'SystemCleanup');
       } else if (fileSize > 10 * 1024 * 1024) { // 大文件 (>10MB)
         chunkSize = 2 * 1024 * 1024; // 2MB块
       } else { // 普通文件
@@ -374,7 +374,7 @@ class SystemCleanup {
           : overwritePasses;
       
       if (actualPasses != overwritePasses) {
-        LogManager.logInfo('为超大文件调整覆盖次数: $actualPasses', 'SystemCleanup');
+        log.LogManager.logInfo('为超大文件调整覆盖次数: $actualPasses', 'SystemCleanup');
       }
 
       // 执行多次覆盖
@@ -420,16 +420,16 @@ class SystemCleanup {
           }
         }
         
-        LogManager.logInfo('覆盖轮次 $pass 完成', 'SystemCleanup');
+        log.LogManager.logInfo('覆盖轮次 $pass 完成', 'SystemCleanup');
       }
 
       // 最后删除文件
       await file.delete();
-      LogManager.logInfo('文件安全删除成功: $filePath', 'SystemCleanup');
+      log.LogManager.logInfo('文件安全删除成功: $filePath', 'SystemCleanup');
       return true;
     } catch (e, stackTrace) {
-      LogManager.logError('安全删除文件失败: $filePath, 错误: $e', 'SystemCleanup');
-      LogManager.logError('堆栈跟踪: $stackTrace', 'SystemCleanup');
+      log.LogManager.logError('安全删除文件失败: $filePath, 错误: $e', 'SystemCleanup');
+      log.LogManager.logError('堆栈跟踪: $stackTrace', 'SystemCleanup');
       return false;
     }
   }
@@ -437,7 +437,7 @@ class SystemCleanup {
   /// 清理浏览器数据
   Future<CleanupResult> cleanupBrowserData(
       BrowserType browser, List<BrowserDataType> dataTypes) async {
-    LogManager.logInfo(
+    log.LogManager.logInfo(
         '开始清理浏览器数据: ${browser.name}, 数据类型: ${dataTypes.map((e) => e.name).join(', ')}',
         'SystemCleanup');
 
@@ -447,7 +447,7 @@ class SystemCleanup {
       final List<String> cleanedPaths = [];
 
       if (!Platform.isWindows) {
-        LogManager.logWarning('浏览器数据清理仅支持Windows平台', 'SystemCleanup');
+        log.LogManager.logWarning('浏览器数据清理仅支持Windows平台', 'SystemCleanup');
         return CleanupResult(
           success: false,
           errorMessage: '浏览器数据清理仅支持Windows平台',
@@ -535,13 +535,13 @@ class SystemCleanup {
               cleanedPaths.add(path);
             }
           } catch (e) {
-            LogManager.logWarning(
+            log.LogManager.logWarning(
                 '清理浏览器数据路径失败: $path, 错误: $e', 'SystemCleanup');
           }
         }
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '浏览器数据清理完成，清理了 $totalCleanedFiles 个文件，释放空间: ${_formatBytes(totalFreedSpaceBytes)}',
           'SystemCleanup');
 
@@ -552,7 +552,7 @@ class SystemCleanup {
         cleanedPaths: cleanedPaths,
       );
     } catch (e) {
-      LogManager.logError('清理浏览器数据失败: $e', 'SystemCleanup');
+      log.LogManager.logError('清理浏览器数据失败: $e', 'SystemCleanup');
       return CleanupResult(
         success: false,
         errorMessage: e.toString(),
@@ -562,7 +562,7 @@ class SystemCleanup {
 
   /// 获取系统优化建议
   Future<List<OptimizationSuggestion>> getOptimizationSuggestions() async {
-    LogManager.logInfo('开始获取系统优化建议', 'SystemCleanup');
+    log.LogManager.logInfo('开始获取系统优化建议', 'SystemCleanup');
 
     try {
       final List<OptimizationSuggestion> suggestions = [];
@@ -611,19 +611,19 @@ class SystemCleanup {
         impactLevel: 'low',
       ));
 
-      LogManager.logInfo('获取到 ${suggestions.length} 条系统优化建议', 'SystemCleanup');
+      log.LogManager.logInfo('获取到 ${suggestions.length} 条系统优化建议', 'SystemCleanup');
 
       return suggestions;
     } catch (e) {
-      LogManager.logError('获取系统优化建议失败: $e', 'SystemCleanup');
+      log.LogManager.logError('获取系统优化建议失败: $e', 'SystemCleanup');
       return [];
     }
   }
 
   /// 执行系统优化
   Future<OptimizationResult> optimizeSystem(List<String> suggestionIds) async {
-    LogManager.logInfo(
-        '开始执行系统优化，建议ID: ${suggestionIds.join(', ')}', 'SystemCleanup');
+    log.LogManager.logInfo(
+          '开始执行系统优化，建议ID: ${suggestionIds.join(', ')}', 'SystemCleanup');
 
     try {
       final List<String> successfulOptimizations = [];
@@ -668,13 +668,13 @@ class SystemCleanup {
               break;
           }
         } catch (e) {
-          LogManager.logError(
-              '执行优化建议失败: $suggestionId, 错误: $e', 'SystemCleanup');
+          log.LogManager.logError(
+                  '执行优化建议失败: $suggestionId, 错误: $e', 'SystemCleanup');
           failedOptimizations.add(suggestionId);
         }
       }
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
           '系统优化执行完成，成功: ${successfulOptimizations.length}, 失败: ${failedOptimizations.length}',
           'SystemCleanup');
 
@@ -686,7 +686,7 @@ class SystemCleanup {
         failedOptimizations: failedOptimizations,
       );
     } catch (e) {
-      LogManager.logError('执行系统优化失败: $e', 'SystemCleanup');
+      log.LogManager.logError('执行系统优化失败: $e', 'SystemCleanup');
       return OptimizationResult(
         success: false,
         failedOptimizations: suggestionIds,
@@ -716,13 +716,13 @@ class SystemCleanup {
             sizeBytes += fileSize;
             files.add(entity.path);
           } catch (e) {
-            LogManager.logWarning(
+            log.LogManager.logWarning(
                 '无法获取文件大小: ${entity.path}, 错误: $e', 'SystemCleanup');
           }
         }
       }
     } catch (e) {
-      LogManager.logWarning('扫描目录失败: $dirPath, 错误: $e', 'SystemCleanup');
+      log.LogManager.logWarning('扫描目录失败: $dirPath, 错误: $e', 'SystemCleanup');
     }
 
     return {
@@ -778,13 +778,13 @@ class SystemCleanup {
               freedSpaceBytes += fileSize;
             }
           } catch (e) {
-            LogManager.logWarning(
+            log.LogManager.logWarning(
                 '无法删除文件: ${entity.path}, 错误: $e', 'SystemCleanup');
           }
         }
       }
     } catch (e) {
-      LogManager.logWarning('清理目录失败: $dirPath, 错误: $e', 'SystemCleanup');
+      log.LogManager.logWarning('清理目录失败: $dirPath, 错误: $e', 'SystemCleanup');
     }
 
     return {
@@ -826,12 +826,12 @@ class SystemCleanup {
             }
           }
         } catch (e) {
-          LogManager.logWarning(
-              '无法删除项目: ${entry.path}, 错误: $e', 'SystemCleanup');
+          log.LogManager.logWarning(
+                '无法删除项目: ${entry.path}, 错误: $e', 'SystemCleanup');
         }
       }
     } catch (e) {
-      LogManager.logWarning('删除目录内容失败: ${dir.path}, 错误: $e', 'SystemCleanup');
+      log.LogManager.logWarning('删除目录内容失败: ${dir.path}, 错误: $e', 'SystemCleanup');
     }
 
     return {
@@ -885,7 +885,7 @@ class SystemCleanup {
       directories.add('C:\\Windows\\Recent');
       
     } catch (e) {
-      LogManager.logWarning('添加Windows垃圾目录失败: $e', 'SystemCleanup');
+      log.LogManager.logWarning('添加Windows垃圾目录失败: $e', 'SystemCleanup');
     }
   }
 
@@ -922,7 +922,7 @@ class SystemCleanup {
       directories.add('/var/cache/dnf'); // Fedora
       
     } catch (e) {
-      LogManager.logWarning('添加Linux垃圾目录失败: $e', 'SystemCleanup');
+      log.LogManager.logWarning('添加Linux垃圾目录失败: $e', 'SystemCleanup');
     }
   }
 
@@ -959,7 +959,7 @@ class SystemCleanup {
       directories.add('/Library/Logs');
       
     } catch (e) {
-      LogManager.logWarning('添加macOS垃圾目录失败: $e', 'SystemCleanup');
+      log.LogManager.logWarning('添加macOS垃圾目录失败: $e', 'SystemCleanup');
     }
   }
 

@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 
 /// 设备工具类，提供系统信息获取和设备相关功能
 class DeviceUtils {
@@ -23,7 +23,7 @@ class DeviceUtils {
         }
       }
     } catch (e) {
-      LogManager.logError('获取计算机名称失败: $e', 'DeviceUtils');
+      log.LogManager.logError('获取计算机名称失败: $e', 'DeviceUtils');
     }
     return null;
   }
@@ -63,7 +63,7 @@ class DeviceUtils {
       // 返回Dart提供的基本信息
       return '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
     } catch (e) {
-      LogManager.logError('获取操作系统版本失败: $e', 'DeviceUtils');
+      log.LogManager.logError('获取操作系统版本失败: $e', 'DeviceUtils');
     }
     return null;
   }
@@ -97,7 +97,7 @@ class DeviceUtils {
         }
       }
     } catch (e) {
-      LogManager.logError('获取CPU信息失败: $e', 'DeviceUtils');
+      log.LogManager.logError('获取CPU信息失败: $e', 'DeviceUtils');
     }
     return null;
   }
@@ -132,7 +132,7 @@ class DeviceUtils {
         }
       }
     } catch (e) {
-      LogManager.logError('获取总内存失败: $e', 'DeviceUtils');
+      log.LogManager.logError('获取总内存失败: $e', 'DeviceUtils');
     }
     return null;
   }
@@ -153,7 +153,7 @@ class DeviceUtils {
         }
       }
     } catch (e) {
-      LogManager.logError('获取本地IP地址失败: $e', 'DeviceUtils');
+      log.LogManager.logError('获取本地IP地址失败: $e', 'DeviceUtils');
     }
     return null;
   }
@@ -215,7 +215,7 @@ class DeviceUtils {
       await prefs.setString(key, identifier);
       return identifier;
     } catch (e) {
-      LogManager.logError('获取设备标识符失败: $e', 'DeviceUtils');
+      log.LogManager.logError('获取设备标识符失败: $e', 'DeviceUtils');
       return DateTime.now().millisecondsSinceEpoch.toString();
     }
   }
