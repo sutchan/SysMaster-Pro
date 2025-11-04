@@ -1,40 +1,64 @@
 ﻿<div align="center">
   <h1>SysMaster Pro</h1>
-  <p>Powerful Windows System Management & Optimization Tool</p>
+  <p>Powerful System Management & Optimization Tool</p>
 </div>
 
 [中文](README.md) | [English](README.en.md)
 
 ## Introduction
 
-SysMaster Pro is a comprehensive Windows system utility built with Dart/Flutter, designed to help users monitor, manage, and optimize their Windows system performance. With a modern interface and powerful features, it provides essential tools for both casual users and IT professionals to keep their Windows systems running at peak performance.
+SysMaster Pro is a comprehensive cross-platform system utility primarily focused on Windows system optimization, developed using Dart/Flutter. It helps users monitor, manage, and optimize system performance with a modern UI experience. Supports both Windows desktop application and Web application.
 
 ## Key Features
 
-- **Process Management**: View, monitor, and control running processes with detailed information about CPU and memory usage.
+- **Process Management**: View, terminate, and adjust process priorities with detailed CPU and memory usage monitoring.
 - **Performance Monitoring**: Real-time monitoring of CPU, memory, disk, and network usage with support for exporting performance reports in CSV, JSON, and PDF formats, and historical data tracking.
-- **Memory Optimization**: Clean and optimize system memory to improve performance.
-- **System Information Collection**: Collect and display comprehensive system information, including hardware, software, network, and operating system details.
-- **System Log Viewing**: Access and analyze application logs for troubleshooting.
+- **System Information Collection**: Obtain detailed hardware and software information about the system, including CPU, motherboard, memory, hard drives, etc.
+- **Memory Optimization**: Clean and optimize system memory usage with one-click resource release.
+- **System Optimization**: Optimize startup items, system services, and network settings to enhance overall system performance.
+- **System Log Viewing**: View application log records for troubleshooting purposes.
+- **Settings Management**: Configure application behavior and preferences.
+- **Maintenance Center**: An integrated one-stop maintenance platform that combines memory cleaning, system optimization, and performance monitoring.
+- **Disk Management**: Monitor disk usage and performance.
+- **Network Monitoring**: Detailed monitoring of network activity, including upload/download speeds.
 
 ## System Requirements
 
-- Windows 10/11
-- Flutter 3.0 or later (for development)
-- Administrator privileges (required for certain operations)
+### Runtime Environment
+- Windows 10/11 (Desktop version)
+- Modern web browser (Web version)
+- Administrator privileges (required for certain system operations)
+
+### Development Environment
+- Flutter 3.0 or higher
+- Dart 3.0 or higher
+- Visual Studio 2022 (Windows build)
+- Chrome/Edge (Web development)
 
 ## Installation
 
 ### Development Setup
-1. Ensure Flutter SDK is installed on your system
+1. Ensure Flutter SDK 3.0 or higher is installed on your system
 2. Clone the repository: `git clone https://github.com/SutChan/SysMaster-Pro.git`
 3. Navigate to the project directory: `cd SysMaster-Pro`
 4. Install dependencies: `flutter pub get`
-5. Run the application: `flutter run -d windows`
+5. Run the application:
+   - Windows version: `flutter run -d windows`
+   - Web version: `flutter run -d chrome`
 
 ### Binary Installation
 
 You can find the pre-built executable in the `dist` directory after building the project:
+
+### Build Release Version
+1. Build Windows version: `flutter build windows --release`
+2. Build Web version: `flutter build web`
+
+### Windows Build Requirements
+Windows version build requires:
+- Visual Studio 2022 Community or higher
+- Desktop development with C++ workload
+- Windows SDK components
 
 ## Usage
 
@@ -66,15 +90,27 @@ You can find the pre-built executable in the `dist` directory after building the
 SysMaster Pro adopts a modular design built with Flutter, consisting of the following main components:
 
 - **Core**: Core functionality module responsible for initializing and coordinating various sub-modules
-- **UI**: Modern Windows interface built with Flutter widgets
+- **UI**: Modern interface built with Flutter widgets supporting both desktop and web
 - **Modules**: Collection of functional modules, including:
   - ProcessManager: Process management functionality
   - PerformanceMonitor: Real-time performance monitoring
   - MemoryCleaner: Memory optimization functionality
-  - SystemOptimizer: Windows system optimization tools
+  - SystemOptimizer: System optimization tools
   - LogManager: Application logging and monitoring
 - **Utils**: Utility classes providing common functionality support
-- **Services**: Windows-specific services and utilities
+- **Services**: Platform-specific services and utilities
+
+## Technical Stack
+
+- **Development Language**: Dart
+- **UI Framework**: Flutter 3.35.5
+- **State Management**: Provider, Flutter Riverpod
+- **Configuration Storage**: JSON, SharedPreferences
+- **Window Management**: window_manager
+- **Chart Display**: fl_chart
+- **File Operations**: file, path, path_provider
+- **System Interaction**: process_run, system_info2
+- **Network Requests**: http
 
 ## Contributing
 
@@ -90,18 +126,32 @@ We welcome contributions from the community! If you'd like to contribute to the 
 
 ```
 SysMaster-Pro/
-├── lib/                   # Dart/Flutter source code
-│   ├── main.dart          # Application entry point
-│   ├── models/            # Data models
-│   ├── modules/           # Feature modules
-│   ├── screens/           # UI screens
-│   ├── services/          # Windows-specific services
-│   └── utils/             # Utility classes
-├── build/                 # Build output directory
-├── dist/                  # Distribution directory
-├── docs/                  # Project documentation
-├── pubspec.yaml           # Flutter dependencies
-└── build scripts/         # Various build and debug scripts
+├── .gitattributes
+├── .gitignore
+├── .metadata
+├── App.config
+├── LICENSE
+├── README.en.md
+├── README.md              (This file)
+├── analysis_options.yaml
+├── assets/                (Static resource files)
+├── build/                 (Build output directory)
+├── dist/                  (Distribution directory)
+├── docs/                  (Project documentation)
+├── lib/                   (Dart/Flutter project code)
+│   ├── main.dart          (Application entry)
+│   ├── models/            (Data models)
+│   ├── modules/           (Functional modules)
+│   ├── pages/             (Page components)
+│   ├── providers/         (State management)
+│   ├── screens/           (UI screens)
+│   ├── services/          (Service components)
+│   ├── utils/             (Utility classes)
+│   └── widgets/           (UI components)
+├── pubspec.yaml           (Flutter dependencies)
+├── run_as_admin.bat       (Run as administrator script)
+├── src/                   (Other source code)
+└── test/                  (Test files)
 ```
 
 ## License
