@@ -1,5 +1,7 @@
 ﻿import 'dart:async';
 import 'dart:io';
+import 'dart:html' as html;
+import 'package:flutter/foundation.dart';
 import '../modules/log_manager.dart' as log;
 
 /// 系统监控工具类，提供系统各项指标的监控功能
@@ -361,7 +363,40 @@ class SystemMonitorUtil {
     final systemInfo = <String, String>{};
 
     try {
-      if (Platform.isWindows) {
+      // Web平台特殊处理
+      if (kIsWeb) {
+        systemInfo['os'] = 'Web浏览器';
+        systemInfo['version'] = '浏览器环境';
+        
+        // 获取浏览器信息
+        try {
+          final userAgent = html.window.navigator.userAgent;
+          systemInfo['browser'] = _detectBrowser(userAgent);
+        } catch (e) {
+          systemInfo['browser'] = '未知浏览器';
+        }
+        
+        // 获取屏幕信息
+        try {
+          final screen = html.window.screen;
+          systemInfo['screen'] = '${screen?.width}x${screen?.height}';
+        } catch (e) {
+          systemInfo['screen'] = '未知';
+        }
+        
+        // 性能信息
+        try {
+          if (html.window.performance != null) {
+            systemInfo['processor'] = '浏览器环境 (Web)';
+            systemInfo['memory'] = '浏览器内存管理';
+          }
+        } catch (e) {
+          systemInfo['processor'] = '浏览器环境';
+          systemInfo['memory'] = '未知';
+        }
+      } 
+      // Windows平台
+      else if (Platform.isWindows) {
         // Windows系统信息
         systemInfo['os'] = 'Windows';
 
@@ -390,7 +425,7 @@ class SystemMonitorUtil {
 
         // 获取处理器信息
         try {
-          final result =
+          final result = 
               await Process.run('wmic', ['cpu', 'get', 'Name', '/format:list']);
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString().trim();
@@ -430,7 +465,7 @@ class SystemMonitorUtil {
           final memInfo = await getMemoryInfo();
           if (memInfo.containsKey('totalMemory')) {
             final totalMemoryBytes = memInfo['totalMemory'] as int;
-            final totalMemoryGB =
+            final totalMemoryGB = 
                 (totalMemoryBytes / (1024 * 1024 * 1024)).toStringAsFixed(2);
             systemInfo['memory'] = '$totalMemoryGB GB';
           } else {
@@ -450,7 +485,7 @@ class SystemMonitorUtil {
           final result = await Process.run('cat', ['/proc/cpuinfo']);
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
-            final modelMatch =
+            final modelMatch = 
                 RegExp(r'model name\s*:\s*(.+)').firstMatch(output);
             if (modelMatch != null && modelMatch.group(1) != null) {
               systemInfo['processor'] = modelMatch.group(1)!.trim();
@@ -468,7 +503,7 @@ class SystemMonitorUtil {
           final memInfo = await getMemoryInfo();
           if (memInfo.containsKey('totalMemory')) {
             final totalMemoryBytes = memInfo['totalMemory'] as int;
-            final totalMemoryGB =
+            final totalMemoryGB = 
                 (totalMemoryBytes / (1024 * 1024 * 1024)).toStringAsFixed(2);
             systemInfo['memory'] = '$totalMemoryGB GB';
           } else {
@@ -485,7 +520,7 @@ class SystemMonitorUtil {
 
         // 获取处理器信息
         try {
-          final result =
+          final result = 
               await Process.run('sysctl', ['-n', 'machdep.cpu.brand_string']);
           if (result.exitCode == 0 && result.stdout != null) {
             systemInfo['processor'] = result.stdout.toString().trim();
@@ -502,7 +537,7 @@ class SystemMonitorUtil {
           final memInfo = await getMemoryInfo();
           if (memInfo.containsKey('totalMemory')) {
             final totalMemoryBytes = memInfo['totalMemory'] as int;
-            final totalMemoryGB =
+            final totalMemoryGB = 
                 (totalMemoryBytes / (1024 * 1024 * 1024)).toStringAsFixed(2);
             systemInfo['memory'] = '$totalMemoryGB GB';
           } else {
@@ -522,7 +557,7 @@ class SystemMonitorUtil {
     } catch (e) {
       log.LogManager.logError('获取系统信息失败: $e', 'SystemMonitorUtil');
       // 设置默认值
-      systemInfo['os'] = Platform.operatingSystem;
+      systemInfo['os'] = kIsWeb ? 'Web浏览器' : Platform.operatingSystem;
       systemInfo['version'] = '未知';
       systemInfo['processor'] = '未知';
       systemInfo['memory'] = '未知';
@@ -536,6 +571,16 @@ class SystemMonitorUtil {
     final diskIOInfo = <String, dynamic>{};
 
     try {
+      // Web平台特殊处理 - Web平台无法直接获取磁盘I/O信息
+      if (kIsWeb) {
+        // 在Web平台上提供模拟数据或空值
+        diskIOInfo['readBytesPerSecond'] = 0;
+        diskIOInfo['writeBytesPerSecond'] = 0;
+        diskIOInfo['platform'] = 'Web';
+        log.LogManager.logInfo('Web平台不支持磁盘I/O监控', 'SystemMonitorUtil');
+        return diskIOInfo;
+      }
+      
       if (Platform.isWindows) {
         try {
           // 在Windows上获取磁盘I/O信息
@@ -555,13 +600,13 @@ class SystemMonitorUtil {
                     r'\\PhysicalDisk\(_Total\\Disk Write Bytes/sec.*?CookedValue\s+:\s+(\d+)')
                 .firstMatch(output);
 
-            if (readMatch != null &&
-                writeMatch != null &&
-                readMatch.group(1) != null &&
+            if (readMatch != null && 
+                writeMatch != null && 
+                readMatch.group(1) != null && 
                 writeMatch.group(1) != null) {
-              diskIOInfo['readBytesPerSecond'] =
+              diskIOInfo['readBytesPerSecond'] = 
                   int.tryParse(readMatch.group(1)!) ?? 0;
-              diskIOInfo['writeBytesPerSecond'] =
+              diskIOInfo['writeBytesPerSecond'] = 
                   int.tryParse(writeMatch.group(1)!) ?? 0;
             }
           }
@@ -646,5 +691,26 @@ class SystemMonitorUtil {
     }
 
     return diskIOInfo;
+  }
+  
+  /// 检测浏览器类型
+  static String _detectBrowser(String userAgent) {
+    try {
+      if (userAgent.contains('Chrome')) {
+        return 'Chrome';
+      } else if (userAgent.contains('Firefox')) {
+        return 'Firefox';
+      } else if (userAgent.contains('Safari') && !userAgent.contains('Chrome')) {
+        return 'Safari';
+      } else if (userAgent.contains('Edge')) {
+        return 'Edge';
+      } else if (userAgent.contains('MSIE') || userAgent.contains('Trident/')) {
+        return 'Internet Explorer';
+      } else {
+        return '未知浏览器';
+      }
+    } catch (e) {
+      return '未知浏览器';
+    }
   }
 }

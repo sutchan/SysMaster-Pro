@@ -1,6 +1,7 @@
 ﻿// 导入必要的包
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'screens/home_screen.dart';
 import 'screens/log_viewer_screen.dart';
 import 'screens/process_manager_screen.dart';
@@ -24,6 +25,9 @@ void main() async {
 
   // 初始化日志管理器
   log.LogManager.init();
+  
+  // 记录平台信息
+  log.LogManager.logInfo('平台: ${kIsWeb ? 'Web' : defaultTargetPlatform}', 'main');
 
   try {
     // 加载应用配置
@@ -31,7 +35,12 @@ void main() async {
     log.LogManager.logInfo('应用配置加载成功', 'main');
 
     // 初始化系统优化工具（包括清理任务调度器）
-    SystemOptimizerUtil.initialize();
+    // Web平台不执行系统级优化初始化
+    if (!kIsWeb) {
+      SystemOptimizerUtil.initialize();
+    } else {
+      log.LogManager.logInfo('Web平台：跳过系统级优化初始化', 'main');
+    }
 
     // 在ProviderScope前初始化性能监控配置
     // 注意：实际配置将在性能监控提供者初始化时加载
@@ -167,15 +176,20 @@ class MainNavigator extends StatefulWidget {
 class _MainNavigatorState extends State<MainNavigator> {
   int _selectedIndex = 0; // 当前选中的页面索引
   
-  // 页面列表
+  // 页面列表 - 根据平台提供不同的页面
   final List<Widget> _pages = [
     HomeScreen(),
     PerformanceMonitorScreen(),
-    SystemOptimizerScreen(),
-    DiskManagerScreen(),
+    // Web平台上显示系统优化功能的占位符
+    kIsWeb ? PlaceholderScreen(title: '系统优化 (Web版限制)') : SystemOptimizerScreen(),
+    // Web平台上显示磁盘管理功能的占位符
+    kIsWeb ? PlaceholderScreen(title: '磁盘管理 (Web版限制)') : DiskManagerScreen(),
     SettingsScreen(),
-    ProcessManagerScreen(),
-    MemoryOptimizerScreen(),
+    // Web平台上显示进程管理功能的占位符
+    kIsWeb ? PlaceholderScreen(title: '进程管理 (Web版限制)') : ProcessManagerScreen(),
+    // Web平台上显示内存优化功能的占位符
+    kIsWeb ? PlaceholderScreen(title: '内存优化 (Web版限制)') : MemoryOptimizerScreen(),
+    // Web平台上网络监控功能可以保留，但功能会有限制
     NetworkMonitorScreen(),
     LogViewerScreen(),
   ];

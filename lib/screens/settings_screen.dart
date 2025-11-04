@@ -1,10 +1,14 @@
 ﻿import 'package:flutter/material.dart';
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../models/app_config.dart';
 import '../utils/config_manager.dart';
 import '../modules/log_manager.dart' as log;
 import '../utils/system_monitor_util.dart';
 import '../utils/system_optimizer_util.dart';
+import '../utils/file_util.dart';
+
+// 条件导入文件系统相关库
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 
 /// 设置页面，允许用户配置应用程序的各项参数
 class SettingsScreen extends StatefulWidget {
@@ -126,8 +130,10 @@ class SettingsScreenState extends State<SettingsScreen> {
           break;
         case 'autoStart':
           _config.autoStart = value;
-          // 对于autoStart设置，立即调用ConfigManager的方法进行处理
-          _applyAutoStartSetting(value);
+          // 仅在非Web平台处理自动启动设置
+          if (!kIsWeb) {
+            _applyAutoStartSetting(value);
+          }
           break;
         case 'showNotifications':
           _config.showNotifications = value;
@@ -949,9 +955,17 @@ class SettingsScreenState extends State<SettingsScreen> {
     try {
       // 在Windows上打开日志文件夹
       String logFolderPath = log.LogManager.getLogFolderPath();
-      if (Directory(logFolderPath).existsSync()) {
-        Process.start('explorer.exe', [logFolderPath]);
-        log.LogManager.logInfo('已打开日志文件夹', 'SettingsScreen');
+      if (!kIsWeb) {
+        if (platform.Directory(logFolderPath).existsSync()) {
+          platform.Process.start('explorer.exe', [logFolderPath]);
+          log.LogManager.logInfo('已打开日志文件夹', 'SettingsScreen');
+        } else {
+          _showSnackBar('日志文件夹不存在');
+        }
+      } else {
+        log.LogManager.logWarning('Web平台不支持打开文件夹', 'SettingsScreen');
+        _showSnackBar('Web平台不支持此操作');
+      }
       } else {
         _showSnackBar('日志文件夹不存在');
       }
@@ -1269,10 +1283,15 @@ class SettingsScreenState extends State<SettingsScreen> {
   /// 打开系统信息
   void _openSystemInfo() {
     try {
-      // 在Windows上打开系统信息
-      Process.start('msinfo32.exe', []);
-      log.LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
-    } catch (e) {
+        // 在Windows上打开系统信息
+        if (!kIsWeb) {
+          platform.Process.start('msinfo32.exe', []);
+          log.LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
+        } else {
+          log.LogManager.logWarning('Web平台不支持运行系统工具', 'SettingsScreen');
+          _showSnackBar('Web平台不支持此操作');
+        }
+      } catch (e) {
       log.LogManager.logError('打开系统信息失败: $e', 'SettingsScreen');
       _showSnackBar('无法打开系统信息面板');
     }

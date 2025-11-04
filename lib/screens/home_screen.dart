@@ -1,6 +1,6 @@
 ﻿import 'dart:async';
 import 'package:flutter/material.dart';
-// 这个导入已移除，因为它未被使用
+import 'package:flutter/foundation.dart';
 
 import 'settings_screen.dart';
 import '../pages/maintenance_center_page.dart';
@@ -36,8 +36,9 @@ class _HomeScreenState extends State<HomeScreen>
 
   // UI 状态
   Timer? _performanceTimer;
-  final String _selectedTab = '性能';
+  String _selectedTab = '性能'; // 修改为非final，以便响应tab切换
   bool _isLoading = true;
+  bool _isWebPlatform = kIsWeb;
 
   // 系统优化相关
   late AnimationController _fadeController;
@@ -57,11 +58,11 @@ class _HomeScreenState extends State<HomeScreen>
       duration: const Duration(milliseconds: 500),
       vsync: this,
     );
-    
+
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
-    
+
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 20),
       end: Offset.zero,
@@ -115,7 +116,8 @@ class _HomeScreenState extends State<HomeScreen>
       padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
-          const Text('性能监控', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text('性能监控',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
           Card(
             elevation: 4,
@@ -170,6 +172,10 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    // 根据平台调整布局参数
+    final double tabBarHeight = _isWebPlatform ? 60 : 50;
+    final double padding = _isWebPlatform ? 20 : 16;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('SysMaster Pro'),
@@ -181,6 +187,10 @@ class _HomeScreenState extends State<HomeScreen>
             tooltip: '设置',
           ),
         ],
+        // Web平台特定的标题样式调整
+        titleTextStyle: _isWebPlatform
+            ? const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)
+            : const TextStyle(fontSize: 18, fontWeight: FontWeight.normal),
       ),
       backgroundColor: getBackgroundColor(context),
       body: _isLoading
@@ -193,21 +203,63 @@ class _HomeScreenState extends State<HomeScreen>
                   length: 3,
                   child: Column(
                     children: <Widget>[
-                      TabBar(
-                        labelColor: primaryColor,
-                        unselectedLabelColor: Colors.grey[500],
-                        indicatorColor: primaryColor,
-                        tabs: const <Tab>[
-                          Tab(text: '性能'),
-                          Tab(text: '系统信息'),
-                          Tab(text: '维护中心'),
-                        ],
-                        onTap: (index) {
-                          setState(() {
-                            // 这里暂时不修改 _selectedTab，因为它是 final
-                          });
-                        },
+                      SizedBox(
+                        height: tabBarHeight,
+                        child: TabBar(
+                          labelColor: primaryColor,
+                          unselectedLabelColor: Colors.grey[500],
+                          indicatorColor: primaryColor,
+                          tabs: const <Tab>[
+                            Tab(text: '性能'),
+                            Tab(text: '系统信息'),
+                            Tab(text: '维护中心'),
+                          ],
+                          onTap: (index) {
+                            setState(() {
+                              // 根据索引更新选中的标签
+                              switch (index) {
+                                case 0:
+                                  _selectedTab = '性能';
+                                  break;
+                                case 1:
+                                  _selectedTab = '系统信息';
+                                  break;
+                                case 2:
+                                  _selectedTab = '维护中心';
+                                  break;
+                              }
+                            });
+                          },
+                        ),
                       ),
+                      // Web平台特定信息提示
+                      if (_isWebPlatform)
+                        Container(
+                          padding: EdgeInsets.all(padding),
+                          child: Column(
+                            children: [
+                              Card(
+                                elevation: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12.0),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.info_outline,
+                                          color: primaryColor),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          '您正在使用Web版本，某些系统级功能可能受限。',
+                                          style: TextStyle(fontSize: 14),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       Expanded(
                         child: _navigateToFeatureScreen(),
                       ),

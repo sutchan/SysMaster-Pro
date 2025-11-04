@@ -1,12 +1,15 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../utils/file_util.dart';
 import '../../modules/log_manager.dart' as log;
-import 'dart:io';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:process_run/process_run.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
+
+// 条件导入文件系统相关库
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 
 class DiskManagerScreen extends StatefulWidget {
   const DiskManagerScreen({super.key});
@@ -43,7 +46,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
     try {
       final List<DiskInfo> disks = [];
 
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 在Windows上使用WMIC命令获取磁盘信息
         final result = await runExecutableArguments(
           'wmic',
@@ -631,17 +634,22 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
       String directoryPath, int maxDepth) async {
     final List<String> files = [];
 
+    if (kIsWeb) {
+      log.LogManager.logWarning('Web平台不支持目录扫描', 'DiskManager');
+      return [];
+    }
+
     try {
       // 递归函数
       Future<void> scanRecursive(String path, int currentDepth) async {
         if (currentDepth > maxDepth) return;
 
-        final entities = await Directory(path).list().toList();
+        final entities = await platform.Directory(path).list().toList();
 
         for (final entity in entities) {
-          if (entity is File) {
+          if (entity is platform.File) {
             files.add(entity.path);
-          } else if (entity is Directory && currentDepth < maxDepth) {
+          } else if (entity is platform.Directory && currentDepth < maxDepth) {
             // 只在当前深度小于最大深度时继续递归
             await scanRecursive(entity.path, currentDepth + 1);
           }

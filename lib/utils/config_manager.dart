@@ -1,18 +1,32 @@
 ﻿import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart';
 import '../modules/log_manager.dart' as log;
 import '../models/app_config.dart';
 import './file_util.dart';
+
+// 根据平台条件导入文件系统和路径提供者库
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
+// 仅在非Web平台导入path_provider
+import 'package:path_provider/path_provider.dart' if (dart.library.html) './web_path_provider.dart';
+
+// 为Web平台定义ProcessResult类以确保兼容性
+class ProcessResult {
+  final int pid;
+  final int exitCode;
+  final String stdout;
+  final String stderr;
+  
+  ProcessResult(this.pid, this.exitCode, this.stdout, this.stderr);
+}
 
 // 配置文件名常量
 const String _configFileName = 'app_config.json';
 
 /// 配置管理器类，负责加载和保存应用程序配置
 class ConfigManager {
-  late File _configFile;
+  late platform.File _configFile;
   late AppConfig _config;
   bool _isInitialized = false;
 
@@ -30,21 +44,38 @@ class ConfigManager {
   /// 初始化配置管理器
   Future<void> _initialize() async {
     try {
-      // 获取应用数据目录
-      final directory = await getApplicationSupportDirectory();
-      final configDir = path.join(directory.path, 'config');
+      if (kIsWeb) {
+        log.LogManager.logInfo('Web平台: 配置管理器初始化', 'ConfigManager');
+        
+        // Web平台使用虚拟路径
+        final virtualPath = '/web/config/app_config.json';
+        
+        // 初始化配置对象
+        _config = AppConfig.defaultConfig();
+        
+        // 由于Web平台使用localStorage，我们不需要真实的File对象
+        // 但需要一个路径用于FileUtil操作
+        _configFile = platform.File(virtualPath);
+        
+        _isInitialized = true;
+        log.LogManager.logInfo('Web平台: 配置管理器初始化成功', 'ConfigManager');
+      } else {
+        // 获取应用数据目录
+        final directory = await getApplicationSupportDirectory();
+        final configDir = path.join(directory.path, 'config');
 
-      // 确保配置目录存在，使用 FileUtil
-      await FileUtil.createDirectory(configDir);
+        // 确保配置目录存在，使用 FileUtil
+        await FileUtil.createDirectory(configDir);
 
-      // 设置配置文件路径
-      _configFile = File(path.join(configDir, _configFileName));
+        // 设置配置文件路径
+        _configFile = platform.File(path.join(configDir, _configFileName));
 
-      // 初始化配置对象
-      _config = AppConfig.defaultConfig();
+        // 初始化配置对象
+        _config = AppConfig.defaultConfig();
 
-      _isInitialized = true;
-      log.LogManager.logInfo('配置管理器初始化成功', 'ConfigManager');
+        _isInitialized = true;
+        log.LogManager.logInfo('配置管理器初始化成功', 'ConfigManager');
+      }
     } catch (e) {
       log.LogManager.logError('配置管理器初始化失败: $e', 'ConfigManager');
       // 如果初始化失败，使用默认配置
@@ -209,6 +240,13 @@ class ConfigManager {
     if (_isInitialized) {
       return _configFile.path;
     }
+    
+    // Web平台处理虚拟路径
+    if (kIsWeb) {
+      log.LogManager.logInfo('Web平台: 使用默认虚拟配置文件路径', 'ConfigManager');
+      return '/virtual/app_data/$_configFileName';
+    }
+    
     log.LogManager.logWarning('配置管理器尚未初始化，无法获取配置文件路径', 'ConfigManager');
     return '';
   }
@@ -241,21 +279,27 @@ class ConfigManager {
     log.LogManager.logInfo('设置随系统启动: $enable', 'ConfigManager');
 
     try {
-      if (Platform.isWindows) {
+      if (kIsWeb) {
+        // Web平台不支持设置系统启动项
+        log.LogManager.logWarning('Web平台不支持设置系统启动项功能', 'ConfigManager');
+        // 仍然更新配置，以便UI能够反映用户的选择
+        _config.autoStart = enable;
+        await ConfigManager.saveConfig(_config);
+        return true; // 返回true表示配置已更新，即使功能不可用
+      } else if (platform.Platform.isWindows) {
         // 注意：修改注册表可能会影响系统稳定性
         log.LogManager.logWarning('修改系统启动项需要用户明确授权，可能影响系统性能和稳定性', 'ConfigManager');
 
         final startupKey =
             'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
         final appName = 'SysMasterPro';
-        final appPath = Platform.resolvedExecutable;
+        final appPath = platform.Platform.resolvedExecutable;
 
         // 执行注册表修改操作
         try {
           if (enable) {
             // 添加到启动项
-            final result = await Process.run(
-                'reg', ['add', startupKey, '/v', appName, '/d', appPath, '/f']);
+            final result = await run('reg', ['add', startupKey, '/v', appName, '/d', appPath, '/f']);
             if (result.exitCode == 0) {
               log.LogManager.logInfo('成功添加到系统启动项', 'ConfigManager');
             } else {
@@ -266,8 +310,7 @@ class ConfigManager {
             }
           } else {
             // 从启动项移除
-            final result = await Process.run(
-                'reg', ['delete', startupKey, '/v', appName, '/f']);
+            final result = await run('reg', ['delete', startupKey, '/v', appName, '/f']);
             // reg delete 命令在键不存在时也会返回错误码1，这是正常的
             if (result.exitCode == 0 || result.exitCode == 1) {
               log.LogManager.logInfo('成功从系统启动项移除', 'ConfigManager');
@@ -298,13 +341,16 @@ class ConfigManager {
   /// 检查当前是否已设置为开机自启动
   Future<bool> isAutoStartEnabled() async {
     try {
-      if (Platform.isWindows) {
+      if (kIsWeb) {
+        // Web平台不支持系统启动项检查
+        log.LogManager.logInfo('Web平台: 返回配置中的自动启动设置', 'ConfigManager');
+        return _config.autoStart; // 返回配置中的值
+      } else if (platform.Platform.isWindows) {
         final startupKey =
             'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
         final appName = 'SysMasterPro';
 
-        final result =
-            await Process.run('reg', ['query', startupKey, '/v', appName]);
+        final result = await run('reg', ['query', startupKey, '/v', appName]);
         // 查询不存在的键值时返回错误码1，这是正常的
         return result.exitCode == 0;
       }
@@ -317,6 +363,12 @@ class ConfigManager {
   // 辅助方法：运行命令行命令
   // 注意：该方法限制只能运行经过安全验证的白名单命令
   Future<ProcessResult> run(String executable, List<String> arguments) async {
+    // Web平台不支持执行命令行命令
+    if (kIsWeb) {
+      log.LogManager.logWarning('Web平台不支持执行命令行命令', 'ConfigManager');
+      return ProcessResult(1, 1, '', 'Web平台不支持执行命令行命令');
+    }
+
     try {
       // 安全检查：验证命令是否在白名单中
       if (!_isSafeCommand(executable, arguments)) {
@@ -329,7 +381,7 @@ class ConfigManager {
 
       log.LogManager.logInfo(
           '运行命令: $executable ${arguments.join(' ')}', 'ConfigManager');
-      final process = await Process.start(executable, arguments);
+      final process = await platform.Process.start(executable, arguments);
       final stdout = await process.stdout.transform(utf8.decoder).join();
       final stderr = await process.stderr.transform(utf8.decoder).join();
       final exitCode = await process.exitCode;
