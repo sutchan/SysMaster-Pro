@@ -26,7 +26,6 @@ class ChartWidget extends StatelessWidget {
         Expanded(
           child: LineChart(
             _createChartData(),
-            swapAnimationDuration: Duration(milliseconds: 500),
           ),
         ),
         if (showLegend)
@@ -118,7 +117,6 @@ class ChartWidget extends StatelessWidget {
       ],
       lineTouchData: LineTouchData(
         touchTooltipData: LineTouchTooltipData(
-          tooltipBgColor: Colors.blueGrey.withOpacity(0.8),
           getTooltipItems: (List<LineBarSpot> touchedSpots) {
             return touchedSpots.map((spot) {
               String title = spot.barIndex == 0 ? '磁盘空间 (GB)' : '内存 (GB)';

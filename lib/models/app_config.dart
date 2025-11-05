@@ -207,9 +207,15 @@ class AppConfig {
 
   /// 从JSON创建配置
   factory AppConfig.fromJson(Map<String, dynamic> json) {
+    // 安全检查，确保json不为null
+    if (json == null) {
+      return AppConfig.defaultConfig();
+    }
+
     // 将字符串转换为ThemeMode
-    ThemeMode getThemeMode(String mode) {
-      switch (mode) {
+    ThemeMode getThemeMode(dynamic mode) {
+      if (mode is! String) return ThemeMode.system;
+      switch (mode.toLowerCase()) {
         case 'light':
           return ThemeMode.light;
         case 'dark':
@@ -221,83 +227,51 @@ class AppConfig {
     }
 
     return AppConfig(
-      themeMode: getThemeMode(
-          json.containsKey('themeMode') ? json['themeMode'] : 'system'),
-      darkTheme: json.containsKey('darkTheme') ? json['darkTheme'] : false,
-      autoStart: json.containsKey('autoStart') ? json['autoStart'] : false,
-      showNotifications: json.containsKey('showNotifications')
-          ? json['showNotifications']
-          : true,
-      minimizeToTray:
-          json.containsKey('minimizeToTray') ? json['minimizeToTray'] : true,
-      showSystemTray:
-          json.containsKey('showSystemTray') ? json['showSystemTray'] : true,
-      refreshRate: json.containsKey('refreshRate') ? json['refreshRate'] : 3,
-      language: json.containsKey('language') ? json['language'] : 'zh_CN',
-      checkUpdates:
-          json.containsKey('checkUpdates') ? json['checkUpdates'] : true,
-      memoryOptimizationEnabled: json.containsKey('memoryOptimizationEnabled')
-          ? json['memoryOptimizationEnabled']
-          : true,
-      startupOptimizationEnabled: json.containsKey('startupOptimizationEnabled')
-          ? json['startupOptimizationEnabled']
-          : true,
-      servicesOptimizationEnabled:
-          json.containsKey('servicesOptimizationEnabled')
-              ? json['servicesOptimizationEnabled']
-              : true,
-      diskCleanupEnabled: json.containsKey('diskCleanupEnabled')
-          ? json['diskCleanupEnabled']
-          : true,
-      networkOptimizationEnabled: json.containsKey('networkOptimizationEnabled')
-          ? json['networkOptimizationEnabled']
-          : true,
-      memoryCleanLevel:
-          _parseMemoryCleanLevel(json['memoryCleanLevel'] ?? 'normal'),
+      themeMode: getThemeMode(json['themeMode'] ?? 'system'),
+      darkTheme: json['darkTheme'] ?? false,
+      autoStart: json['autoStart'] ?? false,
+      showNotifications: json['showNotifications'] ?? true,
+      minimizeToTray: json['minimizeToTray'] ?? true,
+      showSystemTray: json['showSystemTray'] ?? true,
+      refreshRate: (json['refreshRate'] is num ? json['refreshRate'] : 3) as int,
+      language: json['language']?.toString() ?? 'zh_CN',
+      checkUpdates: json['checkUpdates'] ?? true,
+      memoryOptimizationEnabled: json['memoryOptimizationEnabled'] ?? true,
+      startupOptimizationEnabled: json['startupOptimizationEnabled'] ?? true,
+      servicesOptimizationEnabled: json['servicesOptimizationEnabled'] ?? true,
+      diskCleanupEnabled: json['diskCleanupEnabled'] ?? true,
+      networkOptimizationEnabled: json['networkOptimizationEnabled'] ?? true,
+      memoryCleanLevel: _parseMemoryCleanLevel(json['memoryCleanLevel']?.toString() ?? 'normal'),
       memoryCleanupTypes: _parseCleanupTypes(json['memoryCleanupTypes']),
       diskCleanupOptions: _parseDiskCleanupOptions(json['diskCleanupOptions']),
-      optimizeTcpSettings: json.containsKey('optimizeTcpSettings')
-          ? json['optimizeTcpSettings']
-          : true,
-      flushDnsOnOptimization: json.containsKey('flushDnsOnOptimization')
-          ? json['flushDnsOnOptimization']
-          : true,
-      startupExceptions: json.containsKey('startupExceptions')
-          ? List<String>.from(json['startupExceptions'])
-          : [],
-      serviceExceptions: json.containsKey('serviceExceptions')
-          ? List<String>.from(json['serviceExceptions'])
-          : [],
-      logLevel: json.containsKey('logLevel') ? json['logLevel'] : 'info',
-      maxLogSizeMB:
-          json.containsKey('maxLogSizeMB') ? json['maxLogSizeMB'] : 20,
-      developerMode:
-          json.containsKey('developerMode') ? json['developerMode'] : false,
-      requiresConfirmationForDangerousActions:
-          json.containsKey('requiresConfirmationForDangerousActions')
-              ? json['requiresConfirmationForDangerousActions']
-              : true,
-      autoCleanupEnabled: json.containsKey('autoCleanupEnabled')
-          ? json['autoCleanupEnabled']
-          : false,
-      cleanupFrequency:
-          _parseCleanupTaskFrequency(json['cleanupFrequency'] ?? 'weekly'),
-      cleanupHour: json.containsKey('cleanupHour') ? json['cleanupHour'] : 2,
-      cleanupMinute:
-          json.containsKey('cleanupMinute') ? json['cleanupMinute'] : 0,
-      browserCleanupTargets: json.containsKey('browserCleanupTargets')
-          ? List<String>.from(json['browserCleanupTargets'])
-          : ['chrome', 'edge'],
-      secureDeletionEnabled: json.containsKey('secureDeletionEnabled')
-          ? json['secureDeletionEnabled']
-          : false,
-      secureDeletionPasses: json.containsKey('secureDeletionPasses')
-          ? json['secureDeletionPasses']
-          : 3,
-      performanceConfig: json.containsKey('performanceConfig')
+      optimizeTcpSettings: json['optimizeTcpSettings'] ?? true,
+      flushDnsOnOptimization: json['flushDnsOnOptimization'] ?? true,
+      startupExceptions: _parseStringList(json['startupExceptions']),
+      serviceExceptions: _parseStringList(json['serviceExceptions']),
+      logLevel: json['logLevel']?.toString() ?? 'info',
+      maxLogSizeMB: (json['maxLogSizeMB'] is num ? json['maxLogSizeMB'] : 20) as int,
+      developerMode: json['developerMode'] ?? false,
+      requiresConfirmationForDangerousActions: json['requiresConfirmationForDangerousActions'] ?? true,
+      autoCleanupEnabled: json['autoCleanupEnabled'] ?? false,
+      cleanupFrequency: _parseCleanupTaskFrequency(json['cleanupFrequency']?.toString() ?? 'weekly'),
+      cleanupHour: (json['cleanupHour'] is num ? json['cleanupHour'] : 2) as int,
+      cleanupMinute: (json['cleanupMinute'] is num ? json['cleanupMinute'] : 0) as int,
+      browserCleanupTargets: _parseStringList(json['browserCleanupTargets'], defaultValue: ['chrome', 'edge']),
+      secureDeletionEnabled: json['secureDeletionEnabled'] ?? false,
+      secureDeletionPasses: (json['secureDeletionPasses'] is num ? json['secureDeletionPasses'] : 3) as int,
+      performanceConfig: json['performanceConfig'] != null && json['performanceConfig'] is Map
           ? PerformanceConfig.fromJson(json['performanceConfig'])
           : PerformanceConfig(),
     );
+  }
+
+  /// 安全地解析字符串列表
+  static List<String> _parseStringList(dynamic value, {List<String> defaultValue = const []}) {
+    if (value is List) {
+      return value.whereType<String>().toList();
+    }
+    return defaultValue;
+  }
   }
 
   /// 转换为JSON

@@ -32,8 +32,7 @@ class _SystemOptimizerPageState extends State<SystemOptimizerPage> {
     });
     
     try {
-      final optimizerUtil = SystemOptimizerUtil();
-      final summary = await optimizerUtil.getSystemSummary();
+      final summary = await SystemOptimizerUtil.getSystemSummary();
       
       if (mounted) {
         setState(() {
@@ -67,7 +66,7 @@ class _SystemOptimizerPageState extends State<SystemOptimizerPage> {
     });
 
     try {
-      final optimizerUtil = SystemOptimizerUtil();
+      // 使用静态方法，无需实例化
       
       // 显示进度对话框
       showDialog(
@@ -91,7 +90,7 @@ class _SystemOptimizerPageState extends State<SystemOptimizerPage> {
 
       // 执行优化操作
       // 这里可以根据需要添加更多优化步骤
-      await optimizerUtil.optimizeSystem();
+      await SystemOptimizerUtil.optimizeSystem();
       
       // 关闭进度对话框
       if (mounted) {
@@ -290,7 +289,7 @@ class _SystemOptimizerPageState extends State<SystemOptimizerPage> {
             children: [
               Text(
                 '${drive['name']} - ${drive['label'] ?? '未命名'}',
-                style: Theme.of(context).textTheme.subtitle1,
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 8),
               LinearProgressIndicator(

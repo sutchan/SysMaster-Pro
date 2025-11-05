@@ -1,7 +1,8 @@
 ﻿import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:path_provider/path_provider.dart';
-import '../utils/log_manager.dart';
+import '../modules/log_manager.dart';
 
 /// 清理历史记录项
 class CleanupHistoryItem {
@@ -86,7 +87,7 @@ class CleanupHistoryItem {
     final k = 1024;
     final sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
     final i = (bytes.toString().length / 3).floor();
-    return '${(bytes / k, i).toStringAsFixed(2)} ${sizes[i]}';
+    return '${(bytes / math.pow(k, i)).toStringAsFixed(2)} ${sizes[i]}';
   }
 
   String _twoDigits(int n) {

@@ -495,23 +495,93 @@ class SystemOptimizer {
     log.LogManager.logInfo('开始优化启动项', 'SystemOptimizer');
 
     try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // 获取配置中的启动例外列表
-        final exceptions = config.startupExceptions;
-        log.LogManager.logDebug(
-            '启动项优化例外列表: ${exceptions.join(', ')}', 'SystemOptimizer');
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          // Windows平台优化
+          // 获取配置中的启动例外列表
+          final exceptions = config.startupExceptions;
+          log.LogManager.logDebug(
+              '启动项优化例外列表: ${exceptions.join(', ')}', 'SystemOptimizer');
 
-        // 优化注册表启动项
-        await _optimizeRegistryStartup(exceptions);
+          // 优化注册表启动项
+          await _optimizeRegistryStartup(exceptions);
 
-        // 优化任务计划启动项
-        await _optimizeTaskSchedulerStartup(exceptions);
+          // 优化任务计划启动项
+          await _optimizeTaskSchedulerStartup(exceptions);
 
-        // 优化启动文件夹
-        await _optimizeStartupFolder(exceptions);
+          // 优化启动文件夹
+          await _optimizeStartupFolder(exceptions);
+        } else if (io.Platform.isMacOS) {
+          // MacOS平台优化
+          await _optimizeMacOSStartup();
+        } else if (io.Platform.isLinux) {
+          // Linux平台优化
+          await _optimizeLinuxStartup();
+        } else {
+          // 其他平台暂不支持启动项优化
+          log.LogManager.logWarning('当前平台暂不支持启动项优化功能。', 'SystemOptimizer');
+        }
       }
     } catch (e) {
       log.LogManager.logError('启动项优化失败: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 优化MacOS启动项
+  Future<void> _optimizeMacOSStartup() async {
+    try {
+      log.LogManager.logInfo('开始优化MacOS启动项...', 'SystemOptimizer');
+      
+      // 获取当前启动项列表
+      final startupItems = await _getMacOSStartupItems();
+      
+      log.LogManager.logInfo(
+          '发现 ${startupItems.length} 个MacOS启动项', 
+          'SystemOptimizer');
+      
+      // 在实际应用中，这里可以根据用户配置禁用不需要的启动项
+      // 例如，对于launchd服务，可以使用 launchctl unload 命令
+      // 对于UI登录项，可以使用 osascript 命令
+      
+      // 目前我们只是记录这些启动项，不做实际修改
+      for (final item in startupItems) {
+        log.LogManager.logInfo(
+            '发现启动项: ${item.name} (类型: ${item.type})', 
+            'SystemOptimizer');
+      }
+      
+      log.LogManager.logInfo('MacOS启动项优化完成。', 'SystemOptimizer');
+    } catch (e) {
+      log.LogManager.logError('优化MacOS启动项时出错: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 优化Linux启动项
+  Future<void> _optimizeLinuxStartup() async {
+    try {
+      log.LogManager.logInfo('开始优化Linux启动项...', 'SystemOptimizer');
+      
+      // 获取当前启动项列表
+      final startupItems = await _getLinuxStartupItems();
+      
+      log.LogManager.logInfo(
+          '发现 ${startupItems.length} 个Linux启动项', 
+          'SystemOptimizer');
+      
+      // 在实际应用中，这里可以根据用户配置禁用不需要的启动项
+      // 例如，对于systemd服务，可以使用 systemctl --user disable 命令
+      // 对于.desktop文件，可以重命名或移动它们
+      
+      // 目前我们只是记录这些启动项，不做实际修改
+      for (final item in startupItems) {
+        log.LogManager.logInfo(
+            '发现启动项: ${item.name} (类型: ${item.type})', 
+            'SystemOptimizer');
+      }
+      
+      log.LogManager.logInfo('Linux启动项优化完成。', 'SystemOptimizer');
+    } catch (e) {
+      log.LogManager.logError('优化Linux启动项时出错: $e', 'SystemOptimizer');
     }
   }
 
@@ -1401,15 +1471,81 @@ class SystemOptimizer {
     log.LogManager.logDebug('清理DNS缓存', 'SystemOptimizer');
 
     try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        final result = await runExecutableArguments('ipconfig', ['/flushdns']);
-        if (result.exitCode == 0 &&
-            result.stdout.toString().contains('DNS 解析缓存已成功刷新')) {
-          log.LogManager.logInfo('DNS缓存清理成功', 'SystemOptimizer');
-          return true;
-        } else {
-          log.LogManager.logWarning('DNS缓存清理命令执行，但结果不符合预期', 'SystemOptimizer');
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          final result = await runExecutableArguments('ipconfig', ['/flushdns']);
+          if (result.exitCode == 0 &&
+              result.stdout.toString().contains('DNS 解析缓存已成功刷新')) {
+            log.LogManager.logInfo('DNS缓存清理成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logWarning('DNS缓存清理命令执行，但结果不符合预期', 'SystemOptimizer');
+            return false;
+          }
+        } else if (io.Platform.isMacOS) {
+          // MacOS清理DNS缓存的命令
+          // 不同版本的macOS可能使用不同的命令
+          final commands = [
+            ['sudo', 'killall', '-HUP', 'mDNSResponder'],
+            ['sudo', 'killall', '-HUP', 'mDNSResponderHelper'],
+            ['sudo', 'dscacheutil', '-flushcache']
+          ];
+          
+          for (final cmd in commands) {
+            try {
+              final result = await runExecutableArguments(cmd[0], cmd.sublist(1));
+              if (result.exitCode == 0) {
+                log.LogManager.logInfo('MacOS DNS缓存清理成功', 'SystemOptimizer');
+                return true;
+              }
+            } catch (e) {
+              // 如果一个命令失败，尝试下一个
+              log.LogManager.logDebug('尝试命令 $cmd 失败: $e', 'SystemOptimizer');
+            }
+          }
+          
+          // 如果所有命令都失败了
+          log.LogManager.logWarning('MacOS DNS缓存清理失败，可能需要管理员权限', 'SystemOptimizer');
           return false;
+        } else if (io.Platform.isLinux) {
+          // Linux清理DNS缓存的命令
+          // 尝试使用systemd-resolved（较新的Linux系统）
+          try {
+            final result = await runExecutableArguments('sudo', ['systemctl', 'restart', 'systemd-resolved']);
+            if (result.exitCode == 0) {
+              log.LogManager.logInfo('Linux DNS缓存清理成功 (systemd-resolved)', 'SystemOptimizer');
+              return true;
+            }
+          } catch (e) {
+            log.LogManager.logDebug('尝试systemd-resolved命令失败: $e', 'SystemOptimizer');
+          }
+          
+          // 尝试使用dns-clean（一些较旧的系统）
+          try {
+            final result = await runExecutableArguments('sudo', ['service', 'dns-clean', 'restart']);
+            if (result.exitCode == 0) {
+              log.LogManager.logInfo('Linux DNS缓存清理成功 (dns-clean)', 'SystemOptimizer');
+              return true;
+            }
+          } catch (e) {
+            log.LogManager.logDebug('尝试dns-clean命令失败: $e', 'SystemOptimizer');
+          }
+          
+          // 尝试直接清除nscd缓存
+          try {
+            final result = await runExecutableArguments('sudo', ['nscd', '-i', 'hosts']);
+            if (result.exitCode == 0) {
+              log.LogManager.logInfo('Linux DNS缓存清理成功 (nscd)', 'SystemOptimizer');
+              return true;
+            }
+          } catch (e) {
+            log.LogManager.logDebug('尝试nscd命令失败: $e', 'SystemOptimizer');
+          }
+          
+          log.LogManager.logWarning('Linux DNS缓存清理失败，可能需要管理员权限或不支持当前的DNS解析器', 'SystemOptimizer');
+          return false;
+        } else {
+          log.LogManager.logWarning('当前平台不支持DNS缓存清理', 'SystemOptimizer');
         }
       }
     } catch (e) {
@@ -1423,20 +1559,109 @@ class SystemOptimizer {
     log.LogManager.logDebug('释放并更新DHCP租约', 'SystemOptimizer');
 
     try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // 先释放
-        await runExecutableArguments('ipconfig', ['/release']);
-        await Future.delayed(Duration(seconds: 1));
-        // 再更新
-        final renewResult =
-            await runExecutableArguments('ipconfig', ['/renew']);
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          // 先释放
+          await runExecutableArguments('ipconfig', ['/release']);
+          await Future.delayed(Duration(seconds: 1));
+          // 再更新
+          final renewResult = await runExecutableArguments('ipconfig', ['/renew']);
 
-        if (renewResult.exitCode == 0) {
-          log.LogManager.logInfo('DHCP租约更新成功', 'SystemOptimizer');
-          return true;
-        } else {
-          log.LogManager.logWarning('DHCP租约更新失败', 'SystemOptimizer');
+          if (renewResult.exitCode == 0) {
+            log.LogManager.logInfo('DHCP租约更新成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logWarning('DHCP租约更新失败', 'SystemOptimizer');
+            return false;
+          }
+        } else if (io.Platform.isMacOS) {
+          // MacOS更新DHCP租约
+          try {
+            // 获取活动网络接口列表
+            final interfacesResult = await runExecutableArguments('ifconfig', ['-l']);
+            if (interfacesResult.exitCode == 0) {
+              final interfaces = interfacesResult.stdout.toString().trim().split(' ');
+              
+              // 过滤出可能的网络接口（排除回环接口等）
+              final networkInterfaces = interfaces.where((iface) {
+                return iface.isNotEmpty && 
+                       !iface.startsWith('lo') && 
+                       !iface.startsWith('gif') && 
+                       !iface.startsWith('stf');
+              }).toList();
+              
+              if (networkInterfaces.isNotEmpty) {
+                // 对于每个网络接口，尝试关闭和重新启用DHCP
+                for (final iface in networkInterfaces) {
+                  try {
+                    // 关闭DHCP
+                    await runExecutableArguments('sudo', ['ipconfig', 'set', iface, 'BOOTP']);
+                    await Future.delayed(Duration(milliseconds: 500));
+                    // 重新启用DHCP
+                    final result = await runExecutableArguments('sudo', ['ipconfig', 'set', iface, 'DHCP']);
+                    
+                    if (result.exitCode == 0) {
+                      log.LogManager.logInfo('MacOS $iface 接口DHCP租约更新成功', 'SystemOptimizer');
+                      // 成功更新一个接口就返回成功
+                      return true;
+                    }
+                  } catch (e) {
+                    log.LogManager.logDebug('MacOS $iface 接口DHCP更新失败: $e', 'SystemOptimizer');
+                  }
+                }
+              }
+            }
+          } catch (e) {
+            log.LogManager.logError('MacOS DHCP租约更新失败: $e', 'SystemOptimizer');
+          }
+          
+          log.LogManager.logWarning('MacOS DHCP租约更新失败，可能需要管理员权限', 'SystemOptimizer');
           return false;
+        } else if (io.Platform.isLinux) {
+          // Linux更新DHCP租约
+          try {
+            // 获取网络接口列表
+            final interfacesResult = await runExecutableArguments('ip', ['link', 'show']);
+            if (interfacesResult.exitCode == 0) {
+              final output = interfacesResult.stdout.toString();
+              final interfaceLines = output.split('\n').where((line) => line.contains('state')).toList();
+              
+              // 提取接口名称
+              final networkInterfaces = interfaceLines.map((line) {
+                final parts = line.split(':');
+                return parts.length > 1 ? parts[1].trim() : null;
+              }).where((iface) => iface != null && iface != 'lo').toList().cast<String>();
+              
+              if (networkInterfaces.isNotEmpty) {
+                // 对于每个网络接口，尝试释放和更新DHCP租约
+                for (final iface in networkInterfaces) {
+                  try {
+                    // 释放租约
+                    await runExecutableArguments('sudo', ['dhclient', '-r', iface]);
+                    await Future.delayed(Duration(milliseconds: 500));
+                    // 请求新租约
+                    final result = await runExecutableArguments('sudo', ['dhclient', iface]);
+                    
+                    if (result.exitCode == 0 || result.exitCode == 1) {
+                      // dhclient在成功时可能返回0或1（取决于版本）
+                      log.LogManager.logInfo('Linux $iface 接口DHCP租约更新成功', 'SystemOptimizer');
+                      // 成功更新一个接口就返回成功
+                      return true;
+                    }
+                  } catch (e) {
+                    log.LogManager.logDebug('Linux $iface 接口DHCP更新失败: $e', 'SystemOptimizer');
+                  }
+                }
+              }
+            }
+          } catch (e) {
+            log.LogManager.logError('Linux DHCP租约更新失败: $e', 'SystemOptimizer');
+          }
+          
+          log.LogManager.logWarning('Linux DHCP租约更新失败，可能需要管理员权限', 'SystemOptimizer');
+          return false;
+        } else {
+          log.LogManager.logWarning('当前平台不支持DHCP租约更新', 'SystemOptimizer');
         }
       }
     } catch (e) {
@@ -1473,7 +1698,7 @@ class SystemOptimizer {
           } else {
             log.LogManager.logWarning('TCP/IP栈重置失败，可能需要管理员权限', 'SystemOptimizer');
           }
-
+          
           // 设置TCP窗口自动调谐级别
           log.LogManager.logDebug('设置TCP窗口自动调谐级别', 'SystemOptimizer');
           final tcpResult = await runExecutableArguments('netsh',
@@ -1500,6 +1725,97 @@ class SystemOptimizer {
           log.LogManager.logWarning('TCP/IP设置优化需要管理员权限', 'SystemOptimizer');
           optimizedSettings.add('TCP/IP设置检测（无权限修改）');
         }
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        log.LogManager.logDebug('执行MacOS TCP/IP优化', 'SystemOptimizer');
+        
+        try {
+          // 获取当前网络接口信息
+          log.LogManager.logDebug('获取网络接口信息', 'SystemOptimizer');
+          await runExecutableArguments('ifconfig', []);
+          
+          // 优化TCP连接参数
+          log.LogManager.logDebug('优化TCP连接参数', 'SystemOptimizer');
+          final tcpParams = [
+            ['sysctl', ['-w', 'net.inet.tcp.win_scale_factor=8']],
+            ['sysctl', ['-w', 'net.inet.tcp.autorcvbufmax=16777216']],
+            ['sysctl', ['-w', 'net.inet.tcp.autosndbufmax=16777216']]
+          ];
+          
+          for (var param in tcpParams) {
+            try {
+              final result = await runExecutableArguments(param[0] as String, param[1] as List<String>);
+              if (result.exitCode == 0) {
+                optimizedSettings.add('MacOS TCP参数优化');
+                break; // 只要一个成功就记录一次
+              }
+            } catch (e) {
+              log.LogManager.logDebug('MacOS TCP参数优化失败: $e', 'SystemOptimizer');
+            }
+          }
+          
+          // 清除ARP缓存
+          log.LogManager.logDebug('清除ARP缓存', 'SystemOptimizer');
+          try {
+            final arpResult = await runExecutableArguments('sudo', ['arp', '-a', '-d']);
+            if (arpResult.exitCode == 0) {
+              optimizedSettings.add('ARP缓存清理');
+            }
+          } catch (e) {
+            log.LogManager.logDebug('ARP缓存清理失败: $e', 'SystemOptimizer');
+          }
+        } catch (e) {
+          log.LogManager.logWarning('MacOS TCP/IP优化失败: $e', 'SystemOptimizer');
+        }
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        log.LogManager.logDebug('执行Linux TCP/IP优化', 'SystemOptimizer');
+        
+        try {
+          // 优化TCP缓冲区设置
+          log.LogManager.logDebug('优化TCP缓冲区设置', 'SystemOptimizer');
+          final tcpSettings = [
+            ['sudo', ['sysctl', '-w', 'net.core.rmem_max=16777216']],
+            ['sudo', ['sysctl', '-w', 'net.core.wmem_max=16777216']],
+            ['sudo', ['sysctl', '-w', 'net.ipv4.tcp_rmem=4096 87380 16777216']],
+            ['sudo', ['sysctl', '-w', 'net.ipv4.tcp_wmem=4096 65536 16777216']],
+            ['sudo', ['sysctl', '-w', 'net.ipv4.tcp_window_scaling=1']]
+          ];
+          
+          bool settingsApplied = false;
+          for (var setting in tcpSettings) {
+            try {
+              final result = await runExecutableArguments(setting[0] as String, setting[1] as List<String>);
+              if (result.exitCode == 0) {
+                settingsApplied = true;
+              }
+            } catch (e) {
+              log.LogManager.logDebug('Linux TCP参数优化失败: $e', 'SystemOptimizer');
+            }
+          }
+          
+          if (settingsApplied) {
+            optimizedSettings.add('Linux TCP缓冲区优化');
+            
+            // 保存设置到sysctl.conf（如果需要）
+            try {
+              await runExecutableArguments('sudo', ['sysctl', '-p']);
+            } catch (e) {
+              log.LogManager.logDebug('保存sysctl设置失败: $e', 'SystemOptimizer');
+            }
+          }
+          
+          // 清除ARP缓存
+          log.LogManager.logDebug('清除ARP缓存', 'SystemOptimizer');
+          try {
+            final arpResult = await runExecutableArguments('sudo', ['ip', 'neighbor', 'flush', 'all']);
+            if (arpResult.exitCode == 0) {
+              optimizedSettings.add('ARP缓存清理');
+            }
+          } catch (e) {
+            log.LogManager.logDebug('ARP缓存清理失败: $e', 'SystemOptimizer');
+          }
+        } catch (e) {
+          log.LogManager.logWarning('Linux TCP/IP优化失败: $e', 'SystemOptimizer');
+        }
       }
 
       log.LogManager.logInfo('TCP/IP设置优化完成，成功优化项目数: ${optimizedSettings.length}',
@@ -1513,13 +1829,13 @@ class SystemOptimizer {
 
   /// 重置Winsock设置
   Future<bool> _resetWinsock() async {
-    log.LogManager.logInfo('开始重置Winsock设置', 'SystemOptimizer');
+    log.LogManager.logInfo('开始网络重置操作', 'SystemOptimizer');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
         // 检查并确认危险操作
         if (!await _confirmDangerousAction('重置Winsock设置（可能需要重启）')) {
-        log.LogManager.logInfo('用户取消重置Winsock设置', 'SystemOptimizer');
+          log.LogManager.logInfo('用户取消重置Winsock设置', 'SystemOptimizer');
           // 仍然执行状态检查
           final checkResult = await runExecutableArguments(
               'netsh', ['winsock', 'show', 'catalog']);
@@ -1543,13 +1859,333 @@ class SystemOptimizer {
               'netsh', ['winsock', 'show', 'catalog']);
           return checkResult.exitCode == 0;
         }
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 检查并确认危险操作
+        if (!await _confirmDangerousAction('重置网络接口（可能需要重启网络连接）')) {
+          log.LogManager.logInfo('用户取消MacOS网络重置', 'SystemOptimizer');
+          return false;
+        }
+
+        log.LogManager.logDebug('执行MacOS网络重置操作', 'SystemOptimizer');
+        
+        // 获取活跃的网络接口
+        final ifconfigResult = await runExecutableArguments('ifconfig', []);
+        if (ifconfigResult.exitCode == 0) {
+          final output = ifconfigResult.stdout.toString();
+          
+          // 查找并重置主要网络接口（通常是en0或en1）
+          final interfaces = ['en0', 'en1'];
+          bool resetSuccess = false;
+          
+          for (var interface in interfaces) {
+            if (output.contains(interface)) {
+              try {
+                log.LogManager.logDebug('重置网络接口: $interface', 'SystemOptimizer');
+                
+                // 关闭接口
+                final downResult = await runExecutableArguments('sudo', ['ifconfig', interface, 'down']);
+                
+                if (downResult.exitCode == 0) {
+                  // 短暂延迟
+                  await Future.delayed(Duration(milliseconds: 1000));
+                  
+                  // 启用接口
+                  final upResult = await runExecutableArguments('sudo', ['ifconfig', interface, 'up']);
+                  
+                  if (upResult.exitCode == 0) {
+                    log.LogManager.logInfo('网络接口 $interface 重置成功', 'SystemOptimizer');
+                    resetSuccess = true;
+                    break;
+                  }
+                }
+              } catch (e) {
+                log.LogManager.logDebug('重置网络接口 $interface 失败: $e', 'SystemOptimizer');
+              }
+            }
+          }
+          
+          if (resetSuccess) {
+            log.LogManager.logInfo('MacOS网络重置成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logWarning('未找到可重置的网络接口', 'SystemOptimizer');
+          }
+        }
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        // 检查并确认危险操作
+        if (!await _confirmDangerousAction('重置网络服务（可能需要重启网络连接）')) {
+          log.LogManager.logInfo('用户取消Linux网络重置', 'SystemOptimizer');
+          return false;
+        }
+
+        log.LogManager.logDebug('执行Linux网络重置操作', 'SystemOptimizer');
+        
+        // 尝试不同的Linux网络服务重启方法
+        final restartCommands = [
+          ['sudo', ['systemctl', 'restart', 'networking']],
+          ['sudo', ['systemctl', 'restart', 'NetworkManager']],
+          ['sudo', ['service', 'network', 'restart']]
+        ];
+        
+        bool resetSuccess = false;
+        
+        for (var command in restartCommands) {
+          try {
+            log.LogManager.logDebug('尝试重启网络服务: ${(command[1] as List<String>).join(' ')}', 'SystemOptimizer');
+            final result = await runExecutableArguments(command[0] as String, command[1] as List<String>);
+            
+            if (result.exitCode == 0) {
+              log.LogManager.logInfo('Linux网络服务重启成功', 'SystemOptimizer');
+              resetSuccess = true;
+              break;
+            }
+          } catch (e) {
+            log.LogManager.logDebug('重启网络服务失败: $e', 'SystemOptimizer');
+          }
+        }
+        
+        if (!resetSuccess) {
+          // 尝试备用方法：重置网络接口
+          try {
+            log.LogManager.logDebug('尝试重置网络接口', 'SystemOptimizer');
+            final interfacesResult = await runExecutableArguments('ip', ['link', 'show']);
+            
+            if (interfacesResult.exitCode == 0) {
+              final output = interfacesResult.stdout.toString();
+              // 简单匹配常见接口名（跳过环回接口）
+              final interfaceRegex = RegExp(r'(eth\d+|wlan\d+|en\w+)');
+              final matches = interfaceRegex.allMatches(output);
+              
+              for (var match in matches) {
+                final interface = match.group(1);
+                if (interface != null) {
+                  try {
+                    // 关闭并重新启用接口
+                    await runExecutableArguments('sudo', ['ip', 'link', 'set', interface, 'down']);
+                    await Future.delayed(Duration(milliseconds: 500));
+                    final result = await runExecutableArguments('sudo', ['ip', 'link', 'set', interface, 'up']);
+                    
+                    if (result.exitCode == 0) {
+                      log.LogManager.logInfo('网络接口 $interface 重置成功', 'SystemOptimizer');
+                      resetSuccess = true;
+                      break;
+                    }
+                  } catch (e) {
+                    log.LogManager.logDebug('重置网络接口 $interface 失败: $e', 'SystemOptimizer');
+                  }
+                }
+              }
+            }
+          } catch (e) {
+            log.LogManager.logDebug('网络接口重置失败: $e', 'SystemOptimizer');
+          }
+        }
+        
+        if (resetSuccess) {
+          log.LogManager.logInfo('Linux网络重置成功', 'SystemOptimizer');
+          return true;
+        }
       } else {
-        log.LogManager.logWarning('非Windows系统，跳过Winsock重置', 'SystemOptimizer');
+        log.LogManager.logWarning('当前平台不支持网络重置操作', 'SystemOptimizer');
       }
     } catch (e) {
-      log.LogManager.logError('Winsock重置失败: $e', 'SystemOptimizer');
+      log.LogManager.logError('网络重置失败: $e', 'SystemOptimizer');
     }
 
     return false;
+  }
+  
+  /// 获取MacOS启动项
+  Future<List<StartupItem>> _getMacOSStartupItems() async {
+    final items = <StartupItem>[];
+    
+    try {
+      // 1. 获取登录项（使用launchctl命令）
+      final launchctlResult = await runExecutableArguments('launchctl', ['list']);
+      if (launchctlResult.exitCode == 0) {
+        final output = launchctlResult.stdout.toString();
+        final lines = output.split('\n');
+        
+        // 跳过标题行
+        for (int i = 1; i < lines.length; i++) {
+          final line = lines[i].trim();
+          if (line.isNotEmpty) {
+            final parts = line.split(RegExp(r'\s+'));
+            if (parts.length >= 3) {
+              final label = parts[2];
+              // 过滤掉系统服务，只获取用户相关的启动项
+              if (label.contains('user')) {
+                items.add(StartupItem(
+                  name: label,
+                  path: label, // 在MacOS中，我们使用label作为标识
+                  type: 'launchd',
+                ));
+              }
+            }
+          }
+        }
+      }
+      
+      // 2. 获取登录项文件夹中的内容
+      final userStartupPath = '${io.Platform.environment['HOME']}/Library/LaunchAgents';
+      final systemStartupPath = '/Library/LaunchAgents';
+      
+      // 检查用户启动项文件夹
+      final userDir = io.Directory(userStartupPath);
+      if (await userDir.exists()) {
+        final files = userDir.listSync();
+        for (final file in files) {
+          if (file is io.File && file.path.endsWith('.plist')) {
+            items.add(StartupItem(
+              name: file.path.split('/').last,
+              path: file.path,
+              type: 'plist',
+            ));
+          }
+        }
+      }
+      
+      // 检查系统启动项文件夹（可能需要管理员权限）
+      final systemDir = io.Directory(systemStartupPath);
+      if (await systemDir.exists()) {
+        try {
+          final files = systemDir.listSync();
+          for (final file in files) {
+            if (file is io.File && file.path.endsWith('.plist')) {
+              items.add(StartupItem(
+                name: file.path.split('/').last,
+                path: file.path,
+                type: 'plist',
+              ));
+            }
+          }
+        } catch (e) {
+          log.LogManager.logWarning(
+              '无法访问系统启动项文件夹（可能需要管理员权限）: $e', 'SystemOptimizer');
+        }
+      }
+      
+      // 3. 获取用户登录项（使用osascript命令获取UI登录项）
+      final osascriptResult = await runExecutableArguments(
+        'osascript',
+        [
+          '-e',
+          'tell application "System Events" to get the name of every login item'
+        ]
+      );
+      
+      if (osascriptResult.exitCode == 0) {
+        final output = osascriptResult.stdout.toString().trim();
+        if (output.isNotEmpty) {
+          // 解析逗号分隔的应用名称列表
+          final loginItems = output.split(', ');
+          for (final item in loginItems) {
+            if (item.isNotEmpty) {
+              items.add(StartupItem(
+                name: item,
+                path: item, // 在UI登录项中，我们只有应用名称
+                type: 'login_item',
+              ));
+            }
+          }
+        }
+      }
+    } catch (e) {
+      log.LogManager.logError('获取MacOS启动项失败: $e', 'SystemOptimizer');
+    }
+    
+    return items;
+  }
+  
+  /// 获取Linux启动项
+  Future<List<StartupItem>> _getLinuxStartupItems() async {
+    final items = <StartupItem>[];
+    
+    try {
+      // 1. 检查systemd用户服务
+      final systemdUserResult = await runExecutableArguments(
+        'systemctl',
+        ['--user', 'list-unit-files', '--type=service']
+      );
+      
+      if (systemdUserResult.exitCode == 0) {
+        final output = systemdUserResult.stdout.toString();
+        final lines = output.split('\n');
+        
+        // 跳过标题行
+        for (int i = 1; i < lines.length; i++) {
+          final line = lines[i].trim();
+          if (line.isNotEmpty) {
+            final parts = line.split(RegExp(r'\s+'));
+            if (parts.length >= 2) {
+              final serviceName = parts[0];
+              final state = parts[1];
+              
+              if (state == 'enabled') {
+                items.add(StartupItem(
+                  name: serviceName,
+                  path: serviceName,
+                  type: 'systemd_service',
+                ));
+              }
+            }
+          }
+        }
+      }
+      
+      // 2. 检查启动应用文件夹
+      final autostartPath = '${io.Platform.environment['HOME']}/.config/autostart';
+      final globalAutostartPath = '/etc/xdg/autostart';
+      
+      // 检查用户自动启动文件夹
+      final userDir = io.Directory(autostartPath);
+      if (await userDir.exists()) {
+        final files = userDir.listSync();
+        for (final file in files) {
+          if (file is io.File && file.path.endsWith('.desktop')) {
+            items.add(StartupItem(
+              name: file.path.split('/').last,
+              path: file.path,
+              type: 'desktop',
+            ));
+          }
+        }
+      }
+      
+      // 检查全局自动启动文件夹
+      final globalDir = io.Directory(globalAutostartPath);
+      if (await globalDir.exists()) {
+        try {
+          final files = globalDir.listSync();
+          for (final file in files) {
+            if (file is io.File && file.path.endsWith('.desktop')) {
+              items.add(StartupItem(
+                name: file.path.split('/').last,
+                path: file.path,
+                type: 'desktop',
+              ));
+            }
+          }
+        } catch (e) {
+          log.LogManager.logWarning(
+              '无法访问全局自动启动文件夹（可能需要管理员权限）: $e', 'SystemOptimizer');
+        }
+      }
+      
+      // 3. 检查启动脚本（如适用）
+      final rcLocalPath = '/etc/rc.local';
+      final rcLocalFile = io.File(rcLocalPath);
+      if (await rcLocalFile.exists()) {
+        items.add(StartupItem(
+          name: 'rc.local',
+          path: rcLocalPath,
+          type: 'script',
+        ));
+      }
+    } catch (e) {
+      log.LogManager.logError('获取Linux启动项失败: $e', 'SystemOptimizer');
+    }
+    
+    return items;
   }
 }

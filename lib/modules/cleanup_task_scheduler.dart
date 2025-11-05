@@ -381,9 +381,9 @@ class CleanupTaskScheduler {
             
             // 从settings获取要清理的浏览器类型和数据类型
             final browserTypes = (task.settings['browserTypes'] as List<String>?) ?? [];
-            final dataTypes = (task.settings['dataTypes'] as List<String>?) ?? [];
+            final settingsDataTypes = (task.settings['dataTypes'] as List<String>?) ?? [];
             
-            log.LogManager.logInfo('清理浏览器数据，浏览器类型: $browserTypes, 数据类型: $dataTypes', 'CleanupTaskScheduler');
+            log.LogManager.logInfo('清理浏览器数据，浏览器类型: $browserTypes, 数据类型: $settingsDataTypes', 'CleanupTaskScheduler');
             
             // 实例化系统清理类
               final systemCleanup = cleanup.SystemCleanup();
@@ -451,8 +451,7 @@ class CleanupTaskScheduler {
                  success: totalCleanedFiles > 0,
                  errorMessage: totalCleanedFiles > 0 ? '' : '未能清理任何浏览器数据',
                  cleanedFiles: totalCleanedFiles,
-                 freedSpaceBytes: totalFreedSpaceBytes,
-                 affectedPaths: [] // 由于我们在每个浏览器的try块中单独处理，这里不需要收集路径
+                 freedSpaceBytes: totalFreedSpaceBytes
                );
             
             if (result.success) {

@@ -51,6 +51,10 @@ class SystemOptimizerUtil {
         _taskScheduler!.start();
         log.LogManager.logInfo('清理任务调度器已启动', 'SystemOptimizerUtil');
       }
+    } catch (e) {
+      log.LogManager.logError('初始化系统优化工具失败: $e', 'SystemOptimizerUtil');
+    }
+  }
   
   /// 清理注册表垃圾
   static Future<bool> cleanRegistryJunk() async {
@@ -1088,46 +1092,56 @@ class SystemOptimizerUtil {
     log.LogManager.logInfo('开始执行网络优化', 'SystemOptimizerUtil');
 
     try {
-      if (Platform.isWindows) {
-        // Windows网络优化
-        try {
-          // 1. 重置TCP/IP栈
-          await Process.run('netsh', ['int', 'ip', 'reset']);
-
-          // 2. 刷新DNS缓存
-          await Process.run('ipconfig', ['/flushdns']);
-
-          // 3. 重置Winsock
-          await Process.run('netsh', ['winsock', 'reset']);
-
-          log.LogManager.logInfo(
-              'Windows网络优化完成，建议重启系统以应用所有更改', 'SystemOptimizerUtil');
-          return true;
-        } catch (e) {
-          log.LogManager.logError('Windows网络优化失败: $e', 'SystemOptimizerUtil');
-        }
-      } else if (Platform.isLinux) {
-        // Linux网络优化
-        try {
-          // 刷新DNS缓存
-          await Process.run('systemctl', ['restart', 'systemd-resolved']);
-          log.LogManager.logInfo('Linux网络优化完成', 'SystemOptimizerUtil');
-          return true;
-        } catch (e) {
-          log.LogManager.logError('Linux网络优化失败: $e', 'SystemOptimizerUtil');
-        }
-      } else if (Platform.isMacOS) {
-        // macOS网络优化
-        try {
-          // 刷新DNS缓存
-          await Process.run('dscacheutil', ['-flushcache']);
-          await Process.run('killall', ['-HUP', 'mDNSResponder']);
-          log.LogManager.logInfo('macOS网络优化完成', 'SystemOptimizerUtil');
-          return true;
-        } catch (e) {
-          log.LogManager.logError('macOS网络优化失败: $e', 'SystemOptimizerUtil');
-        }
+      // 创建SystemOptimizer实例以使用我们实现的跨平台优化方法
+      final optimizer = SystemOptimizer();
+      
+      bool optimizationSuccess = false;
+      
+      // 执行DNS缓存刷新（适用于所有平台）
+      final dnsFlushResult = await optimizer._flushDnsCache();
+      if (dnsFlushResult) {
+        log.LogManager.logInfo('DNS缓存刷新成功', 'SystemOptimizerUtil');
+      } else {
+        log.LogManager.logWarning('DNS缓存刷新失败', 'SystemOptimizerUtil');
       }
+      
+      // 执行TCP/IP设置优化（适用于所有平台）
+      final tcpIpSettings = await optimizer._optimizeTcpIpSettings();
+      if (tcpIpSettings.isNotEmpty) {
+        log.LogManager.logInfo('TCP/IP设置优化成功，优化项: ${tcpIpSettings.join(', ')}', 'SystemOptimizerUtil');
+        optimizationSuccess = true;
+      } else {
+        log.LogManager.logWarning('TCP/IP设置优化未完成任何项目', 'SystemOptimizerUtil');
+      }
+      
+      // 执行DHCP租约更新（适用于所有平台）
+      final dhcpResult = await optimizer._releaseRenewDhcp();
+      if (dhcpResult) {
+        log.LogManager.logInfo('DHCP租约更新成功', 'SystemOptimizerUtil');
+        optimizationSuccess = true;
+      } else {
+        log.LogManager.logWarning('DHCP租约更新失败', 'SystemOptimizerUtil');
+      }
+      
+      // 执行网络重置操作（适用于所有平台，原Winsock重置功能的跨平台版本）
+      final resetResult = await optimizer._resetWinsock();
+      if (resetResult) {
+        log.LogManager.logInfo('网络重置操作成功', 'SystemOptimizerUtil');
+        optimizationSuccess = true;
+      } else {
+        log.LogManager.logWarning('网络重置操作失败', 'SystemOptimizerUtil');
+      }
+      
+      // 根据平台提供特定的提示
+      if (Platform.isWindows) {
+        log.LogManager.logInfo('Windows网络优化完成，建议重启系统以应用所有更改', 'SystemOptimizerUtil');
+      } else if (Platform.isMacOS) {
+        log.LogManager.logInfo('macOS网络优化完成', 'SystemOptimizerUtil');
+      } else if (Platform.isLinux) {
+        log.LogManager.logInfo('Linux网络优化完成', 'SystemOptimizerUtil');
+      }
+      
+      return optimizationSuccess;
     } catch (e) {
       log.LogManager.logError('网络优化执行异常: $e', 'SystemOptimizerUtil');
     }
@@ -1456,8 +1470,11 @@ class SystemOptimizerUtil {
             // 获取系统盘信息
             final systemDrive = Platform.isWindows ? 'C:' : '/';
             if (drives.containsKey(systemDrive)) {
-              diskInfo['totalSpace'] = drives[systemDrive]['total'];
-              diskInfo['freeSpace'] = drives[systemDrive]['free'];
+              final driveInfo = drives[systemDrive];
+              if (driveInfo != null) {
+                diskInfo['totalSpace'] = driveInfo['total'];
+                diskInfo['freeSpace'] = driveInfo['free'];
+              }
             }
           }
         }
@@ -1483,8 +1500,11 @@ class SystemOptimizerUtil {
           // 使用根目录作为默认
           final rootDrive = Platform.isLinux ? '/dev/sda1' : '/dev/disk1s1';
           if (drives.containsKey(rootDrive)) {
-            diskInfo['totalSpace'] = drives[rootDrive]['total'];
-            diskInfo['freeSpace'] = drives[rootDrive]['free'];
+            final driveInfo = drives[rootDrive];
+            if (driveInfo != null) {
+              diskInfo['totalSpace'] = driveInfo['total'];
+              diskInfo['freeSpace'] = driveInfo['free'];
+            }
           }
         }
       }
