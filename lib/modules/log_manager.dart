@@ -1,8 +1,9 @@
 ﻿import 'dart:async';
-import 'dart:io';
-import 'dart:developer' as developer;
+import 'dart:io' as platform;
+import 'dart:log' as developer;
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// 日志级别枚举
 enum LogLevel {
@@ -211,7 +212,7 @@ class LogManager {
 
       for (var file in files) {
         if (file is File) {
-          final fileName = file.path.split(Platform.pathSeparator).last;
+          final fileName = file.path.split(platform.Platform.pathSeparator).last;
           final match = RegExp(r'sysmaster_(\d{8})\.log').firstMatch(fileName);
           if (match != null) {
             try {
@@ -425,7 +426,7 @@ class LogManager {
     }
 
     // 使用fallbackLog替代直接的print调用，避免linter警告
-    final logEntry = colorCode.isNotEmpty && Platform.isWindows
+    final logEntry = colorCode.isNotEmpty && !kIsWeb && platform.Platform.isWindows
         ? entry.toString()
         : '$colorCode${entry.toString()}$resetCode';
     _fallbackLog(entry.level.name.toUpperCase(), logEntry);

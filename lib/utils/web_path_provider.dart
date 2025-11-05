@@ -1,5 +1,4 @@
 ﻿import 'dart:async';
-import 'dart:html' as html;
 
 /// Web平台的路径提供者替代实现
 /// 为path_provider提供兼容的API接口

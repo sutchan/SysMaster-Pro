@@ -1,11 +1,13 @@
 ﻿import 'dart:async';
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../modules/log_manager.dart' as log;
 import '../modules/memory_cleaner.dart' as memory_cleaner;
 import '../modules/process_manager.dart';
 import '../utils/config_manager.dart';
 import '../models/app_config.dart'; // 导入所有配置和枚举类型
+// 根据平台条件导入文件系统库
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 
 // 启动项信息类
 class StartupItem {
@@ -218,7 +220,7 @@ class SystemOptimizer {
   /// 获取当前内存使用情况
   Future<Map<String, int>> _getCurrentMemoryUsage() async {
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         final result = await runExecutableArguments('wmic', [
           'OS',
           'get',
@@ -254,7 +256,7 @@ class SystemOptimizer {
   /// 获取当前磁盘空间情况
   Future<Map<String, double>> _getCurrentDiskSpace() async {
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         final result = await runExecutableArguments('wmic', [
           'logicaldisk',
           'where',
@@ -367,7 +369,7 @@ class SystemOptimizer {
     log.LogManager.logInfo('开始优化启动项', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 获取配置中的启动例外列表
         final exceptions = config.startupExceptions;
         log.LogManager.logDebug(
@@ -393,7 +395,7 @@ class SystemOptimizer {
     final startupItems = <StartupItem>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 获取注册表启动项
         startupItems.addAll(await _getRegistryStartupItems());
         // 获取任务计划启动项
@@ -413,7 +415,7 @@ class SystemOptimizer {
     final items = <StartupItem>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 获取用户级启动项
         final result1 = await runExecutableArguments('powershell', [
           '-Command',
@@ -472,7 +474,7 @@ class SystemOptimizer {
     log.LogManager.logDebug('优化注册表启动项', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 获取注册表启动项
         final registryItems = await _getRegistryStartupItems();
 
@@ -494,7 +496,7 @@ class SystemOptimizer {
     final items = <StartupItem>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 使用PowerShell获取启动任务
         final result = await runExecutableArguments('powershell', [
           '-Command',
@@ -530,7 +532,7 @@ class SystemOptimizer {
     log.LogManager.logDebug('优化任务计划启动项', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 获取任务计划启动项
         final taskItems = await _getTaskSchedulerStartupItems();
 
@@ -552,12 +554,12 @@ class SystemOptimizer {
     final items = <StartupItem>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 获取启动文件夹路径
         final userStartupPath =
-            '${Platform.environment['APPDATA']}\\Microsoft\\Windows\\Start Menu\\Programs\\Startup';
+            '${platform.Platform.environment['APPDATA']}\\Microsoft\\Windows\\Start Menu\\Programs\\Startup';
         final commonStartupPath =
-            '${Platform.environment['ALLUSERSPROFILE']}\\Microsoft\\Windows\\Start Menu\\Programs\\Startup';
+            '${platform.Platform.environment['ALLUSERSPROFILE']}\\Microsoft\\Windows\\Start Menu\\Programs\\Startup';
 
         // 检查用户启动文件夹
         final userDir = Directory(userStartupPath);
@@ -606,7 +608,7 @@ class SystemOptimizer {
     log.LogManager.logDebug('优化启动文件夹', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 获取启动文件夹项目
         final folderItems = await _getStartupFolderItems();
 
@@ -629,7 +631,7 @@ class SystemOptimizer {
     final services = <ServiceInfo>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         final result = await runExecutableArguments('powershell', [
           '-Command',
           r'''Get-Service | Select-Object Name, DisplayName, Status, StartType | ForEach-Object { "$($_.Name)|$($_.DisplayName)|$($_.Status)|$($_.StartType)" }'''
@@ -705,7 +707,7 @@ class SystemOptimizer {
     log.LogManager.logInfo('开始优化系统服务', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 获取配置中的服务例外列表
         final exceptions = config.serviceExceptions;
         log.LogManager.logDebug(
@@ -825,10 +827,10 @@ class SystemOptimizer {
     final cleanedPaths = <String>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 用户临时文件夹
         final userTempPath =
-            Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp';
+            platform.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp';
         // Windows临时文件夹
         final windowsTempPath = 'C:\\Windows\\Temp';
 
@@ -913,7 +915,7 @@ class SystemOptimizer {
 
     try {
       // 检查是否为Windows系统
-      if (!Platform.isWindows) {
+      if (kIsWeb || !platform.Platform.isWindows) {
         log.LogManager.logWarning('非Windows系统，跳过Windows更新缓存清理', 'SystemOptimizer');
         return;
       }
@@ -962,7 +964,7 @@ class SystemOptimizer {
     log.LogManager.logInfo('开始清空回收站', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 检查并确认危险操作
         if (!await _confirmDangerousAction('清空回收站（数据将无法恢复）')) {
           log.LogManager.logInfo('用户取消清空回收站', 'SystemOptimizer');
@@ -1000,7 +1002,7 @@ class SystemOptimizer {
     final cleanedPaths = <String>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 清理Chrome浏览器缓存
         final chromeResult = await _cleanChromeCache();
         totalCleanedFiles += chromeResult.cleanedFiles;
@@ -1044,9 +1046,9 @@ class SystemOptimizer {
     final cleanedPaths = <String>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         final chromeCachePath =
-            '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache';
+            '${platform.Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache';
         final chromeCacheDir = Directory(chromeCachePath);
 
         if (await chromeCacheDir.exists()) {
@@ -1078,9 +1080,9 @@ class SystemOptimizer {
     final cleanedPaths = <String>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         final firefoxProfilesPath =
-            '${Platform.environment['APPDATA']}\\Mozilla\\Firefox\\Profiles';
+            '${platform.Platform.environment['APPDATA']}\\Mozilla\\Firefox\\Profiles';
         final firefoxProfilesDir = Directory(firefoxProfilesPath);
 
         if (await firefoxProfilesDir.exists()) {
@@ -1118,9 +1120,9 @@ class SystemOptimizer {
     final cleanedPaths = <String>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         final edgeCachePath =
-            '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Edge\\User Data\\Default\\Cache';
+            '${platform.Platform.environment['LOCALAPPDATA']}\\Microsoft\\Edge\\User Data\\Default\\Cache';
         final edgeCacheDir = Directory(edgeCachePath);
 
         if (await edgeCacheDir.exists()) {
@@ -1148,7 +1150,7 @@ class SystemOptimizer {
 
   /// 检查是否为管理员权限运行
   Future<bool> _isRunningAsAdmin() async {
-    if (!Platform.isWindows) {
+    if (kIsWeb || !platform.Platform.isWindows) {
       return false;
     }
 
@@ -1195,7 +1197,7 @@ class SystemOptimizer {
     final failedSettings = <String>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 根据配置决定是否清理DNS缓存
         if (config.flushDnsOnOptimization) {
           final dnsSuccess = await _flushDnsCache();
@@ -1265,7 +1267,7 @@ class SystemOptimizer {
     log.LogManager.logDebug('清理DNS缓存', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         final result = await runExecutableArguments('ipconfig', ['/flushdns']);
         if (result.exitCode == 0 &&
             result.stdout.toString().contains('DNS 解析缓存已成功刷新')) {
@@ -1287,7 +1289,7 @@ class SystemOptimizer {
     log.LogManager.logDebug('释放并更新DHCP租约', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 先释放
         await runExecutableArguments('ipconfig', ['/release']);
         await Future.delayed(Duration(seconds: 1));
@@ -1315,7 +1317,7 @@ class SystemOptimizer {
     final optimizedSettings = <String>[];
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 检查是否为管理员权限
         final isAdmin = await _isRunningAsAdmin();
 
@@ -1380,7 +1382,7 @@ class SystemOptimizer {
     log.LogManager.logInfo('开始重置Winsock设置', 'SystemOptimizer');
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 检查并确认危险操作
         if (!await _confirmDangerousAction('重置Winsock设置（可能需要重启）')) {
         log.LogManager.logInfo('用户取消重置Winsock设置', 'SystemOptimizer');

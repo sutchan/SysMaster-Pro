@@ -286,7 +286,7 @@ class ConfigManager {
         _config.autoStart = enable;
         await ConfigManager.saveConfig(_config);
         return true; // 返回true表示配置已更新，即使功能不可用
-      } else if (platform.Platform.isWindows) {
+      } else if (!kIsWeb && platform.Platform.isWindows) {
         // 注意：修改注册表可能会影响系统稳定性
         log.LogManager.logWarning('修改系统启动项需要用户明确授权，可能影响系统性能和稳定性', 'ConfigManager');
 
@@ -345,7 +345,7 @@ class ConfigManager {
         // Web平台不支持系统启动项检查
         log.LogManager.logInfo('Web平台: 返回配置中的自动启动设置', 'ConfigManager');
         return _config.autoStart; // 返回配置中的值
-      } else if (platform.Platform.isWindows) {
+      } else if (!kIsWeb && platform.Platform.isWindows) {
         final startupKey =
             'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
         final appName = 'SysMasterPro';
@@ -412,8 +412,9 @@ class ConfigManager {
     };
 
     // 提取命令的基本名称（去除路径）
-    final commandName =
-        executable.split(Platform.pathSeparator).last.toLowerCase();
+    final commandName = !kIsWeb ? 
+        executable.split(platform.Platform.pathSeparator).last.toLowerCase() : 
+        executable.split('/').last.toLowerCase();
 
     // 检查命令是否在白名单中
     if (!safeCommands.containsKey(commandName)) {

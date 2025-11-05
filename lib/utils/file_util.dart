@@ -3,12 +3,35 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:path/path.dart' as path;
 import '../modules/log_manager.dart' as log;
-
-// 根据平台条件导入文件系统库
-import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
-// 导入universal_html以确保在所有平台上都能访问window对象
-import 'package:universal_html/html.dart' as universal_html;
+
+// 平台无关的文件系统访问方式
+// 对于非web平台使用dart:io
+// 对于web平台，我们将提供替代实现
+import 'dart:io' as io;
+
+// 仅在web平台条件性导入html库
+// 使用函数封装而不是直接导入html库到全局作用域
+Future<bool> _webStorageHasKey(String key) async {
+  if (kIsWeb) {
+    try {
+      // 使用动态导入来避免在非web平台上的编译错误
+      final html = await _importHtml();
+      return html.window.localStorage.containsKey(key);
+    } catch (e) {
+      log.LogManager.logError('访问web存储失败: $e', 'FileUtil');
+      return false;
+    }
+  }
+  return false;
+}
+
+// 条件性导入html库的辅助函数
+Future<dynamic> _importHtml() async {
+  // 这是一个占位实现，实际代码需要更复杂的处理
+  // 在真实实现中，应该使用平台特定的文件或方法
+  throw UnimplementedError('Web平台特定代码需要在运行时处理');
+}
 
 /// 文件操作工具类，提供文件和目录的基本操作功能
 class FileUtil {
@@ -28,7 +51,7 @@ class FileUtil {
         return true;
       }
       
-      final directory = platform.Directory(directoryPath);
+      final directory = io.Directory(directoryPath);
       if (!await directory.exists()) {
         await directory.create(recursive: recursive);
         log.LogManager.logInfo('目录已创建: $directoryPath', 'FileUtil');
@@ -44,12 +67,12 @@ class FileUtil {
   static Future<bool> fileExists(String filePath) async {
     try {
       if (kIsWeb) {
-        // 在Web平台上使用localStorage检查
+        // 在Web平台上使用封装的web存储检查
         final key = _getStorageKey(filePath);
-        return universal_html.window.localStorage.containsKey(key);
+        return await _webStorageHasKey(key);
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
       return await file.exists();
     } catch (e) {
       log.LogManager.logError('检查文件是否存在失败: $filePath, 错误: $e', 'FileUtil');
@@ -66,7 +89,7 @@ class FileUtil {
         return true;
       }
       
-      final directory = platform.Directory(directoryPath);
+      final directory = io.Directory(directoryPath);
       return await directory.exists();
     } catch (e) {
       log.LogManager.logError('检查目录是否存在失败: $directoryPath, 错误: $e', 'FileUtil');
@@ -80,7 +103,7 @@ class FileUtil {
       if (kIsWeb) {
         // 在Web平台上使用localStorage读取
         final key = _getStorageKey(filePath);
-        final content = universal_html.window.localStorage[key];
+        final content = html.window.localStorage[key];
         if (content == null) {
           log.LogManager.logWarning('Web平台: 存储项不存在: $filePath', 'FileUtil');
           return '';
@@ -88,7 +111,7 @@ class FileUtil {
         return content;
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
       if (!await file.exists()) {
         log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return '';
@@ -110,17 +133,17 @@ class FileUtil {
         
         if (append) {
           // 处理追加模式
-          final existingContent = universal_html.window.localStorage[key] ?? '';
-          universal_html.window.localStorage[key] = existingContent + content;
+          final existingContent = html.window.localStorage[key] ?? '';
+          html.window.localStorage[key] = existingContent + content;
         } else {
-          universal_html.window.localStorage[key] = content;
+          html.window.localStorage[key] = content;
         }
         
         log.LogManager.logInfo('Web平台: 内容已保存: $filePath', 'FileUtil');
         return true;
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
 
       // 确保父目录存在
       final parentDir = file.parent;
@@ -129,7 +152,7 @@ class FileUtil {
       }
 
       if (append) {
-        await file.writeAsString(content, mode: platform.FileMode.append);
+        await file.writeAsString(content, mode: io.FileMode.append);
       } else {
         await file.writeAsString(content, flush: true);
       }
@@ -151,8 +174,8 @@ class FileUtil {
         final sourceKey = _getStorageKey(sourcePath);
         final destKey = _getStorageKey(destinationPath);
         
-        if (universal_html.window.localStorage.containsKey(sourceKey)) {
-          universal_html.window.localStorage[destKey] = universal_html.window.localStorage[sourceKey]!;
+        if (html.window.localStorage.containsKey(sourceKey)) {
+          html.window.localStorage[destKey] = html.window.localStorage[sourceKey]!;
           log.LogManager.logInfo('Web平台: 内容已复制: $sourcePath -> $destinationPath', 'FileUtil');
           return true;
         } else {
@@ -161,14 +184,14 @@ class FileUtil {
         }
       }
       
-      final sourceFile = platform.File(sourcePath);
+      final sourceFile = io.File(sourcePath);
       if (!await sourceFile.exists()) {
         log.LogManager.logWarning('源文件不存在: $sourcePath', 'FileUtil');
         return false;
       }
 
       // 确保目标目录存在
-      final destinationFile = platform.File(destinationPath);
+      final destinationFile = io.File(destinationPath);
       final parentDir = destinationFile.parent;
       if (!await parentDir.exists()) {
         await parentDir.create(recursive: true);
@@ -193,11 +216,11 @@ class FileUtil {
         final sourceKey = _getStorageKey(sourcePath);
         final destKey = _getStorageKey(destinationPath);
         
-        if (universal_html.window.localStorage.containsKey(sourceKey)) {
+        if (html.window.localStorage.containsKey(sourceKey)) {
           // 复制内容
-          universal_html.window.localStorage[destKey] = universal_html.window.localStorage[sourceKey]!;
+          html.window.localStorage[destKey] = html.window.localStorage[sourceKey]!;
           // 删除原内容
-          universal_html.window.localStorage.remove(sourceKey);
+          html.window.localStorage.remove(sourceKey);
           log.LogManager.logInfo('Web平台: 内容已移动: $sourcePath -> $destinationPath', 'FileUtil');
           return true;
         } else {
@@ -206,14 +229,14 @@ class FileUtil {
         }
       }
       
-      final sourceFile = platform.File(sourcePath);
+      final sourceFile = io.File(sourcePath);
       if (!await sourceFile.exists()) {
         log.LogManager.logWarning('源文件不存在: $sourcePath', 'FileUtil');
         return false;
       }
 
       // 确保目标目录存在
-      final destinationFile = platform.File(destinationPath);
+      final destinationFile = io.File(destinationPath);
       final parentDir = destinationFile.parent;
       if (!await parentDir.exists()) {
         await parentDir.create(recursive: true);
@@ -242,16 +265,16 @@ class FileUtil {
       if (kIsWeb) {
         // 在Web平台上使用localStorage删除
         final key = _getStorageKey(filePath);
-        if (!universal_html.window.localStorage.containsKey(key)) {
+        if (!html.window.localStorage.containsKey(key)) {
           log.LogManager.logWarning('Web平台: 存储项不存在: $filePath', 'FileUtil');
           return true; // 存储项不存在，视为删除成功
         }
-        universal_html.window.localStorage.remove(key);
+        html.window.localStorage.remove(key);
         log.LogManager.logInfo('Web平台: 存储项已删除: $filePath', 'FileUtil');
         return true;
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
       if (!await file.exists()) {
         log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return true; // 文件不存在，视为删除成功
@@ -276,7 +299,7 @@ class FileUtil {
         return true;
       }
       
-      final directory = platform.Directory(directoryPath);
+      final directory = io.Directory(directoryPath);
       if (!await directory.exists()) {
         log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return true; // 目录不存在，视为删除成功
@@ -303,7 +326,7 @@ class FileUtil {
         return files;
       }
       
-      final directory = platform.Directory(directoryPath);
+      final directory = io.Directory(directoryPath);
       if (!await directory.exists()) {
         log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return files;
@@ -311,7 +334,7 @@ class FileUtil {
 
       final stream = directory.list(recursive: recursive, followLinks: false);
       await for (final entity in stream) {
-        if (entity is platform.File) {
+        if (entity is io.File) {
         files.add(entity.path);
       }
       }
@@ -337,7 +360,7 @@ class FileUtil {
         return directories;
       }
       
-      final directory = platform.Directory(directoryPath);
+      final directory = io.Directory(directoryPath);
       if (!await directory.exists()) {
         log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return directories;
@@ -345,10 +368,7 @@ class FileUtil {
 
       final stream = directory.list(recursive: recursive, followLinks: false);
       await for (final entity in stream) {
-        if (entity is platform.FileSystemEntity && entity is! platform.Directory) {
-          // 这里我们不能直接使用is platform.Directory，因为条件导入的问题
-          // 所以我们使用FileSystemEntity来检查类型
-        } else {
+        if (entity is io.Directory) {
           directories.add(entity.path);
         }
       }
@@ -372,7 +392,7 @@ class FileUtil {
         return 0;
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
       if (!await file.exists()) {
         log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return 0;
@@ -396,7 +416,7 @@ class FileUtil {
         return 0;
       }
       
-      final directory = platform.Directory(directoryPath);
+      final directory = io.Directory(directoryPath);
       if (!await directory.exists()) {
         log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return 0;
@@ -424,7 +444,7 @@ class FileUtil {
         return DateTime.now();
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
       if (!await file.exists()) {
         log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return null;
@@ -447,7 +467,7 @@ class FileUtil {
         return true;
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
       if (!await file.exists()) {
         log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return false;
@@ -474,7 +494,7 @@ class FileUtil {
         return foundFiles;
       }
       
-      final directory = platform.Directory(directoryPath);
+      final directory = io.Directory(directoryPath);
       if (!await directory.exists()) {
         log.LogManager.logWarning('目录不存在: $directoryPath', 'FileUtil');
         return foundFiles;
@@ -484,7 +504,7 @@ class FileUtil {
       final regex = RegExp(pattern);
 
       await for (final entity in stream) {
-        if (entity is platform.File && regex.hasMatch(path.basename(entity.path))) {
+        if (entity is io.File && regex.hasMatch(path.basename(entity.path))) {
           foundFiles.add(entity.path);
         }
       }
@@ -515,7 +535,7 @@ class FileUtil {
         return '/virtual/temp/$fileName';
       }
       
-      final tempDir = platform.Directory.systemTemp;
+      final tempDir = io.Directory.systemTemp;
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final random = DateTime.now().microsecondsSinceEpoch % 1000;
 
@@ -531,7 +551,7 @@ class FileUtil {
   }
 
   /// 创建临时文件
-  static Future<File?> createTempFile({String? prefix, String? suffix}) async {
+  static Future<io.File?> createTempFile({String? prefix, String? suffix}) async {
     try {
       final tempPath = getTempFilePath(prefix: prefix, suffix: suffix);
       if (tempPath.isEmpty) {
@@ -545,7 +565,7 @@ class FileUtil {
         return null;
       }
       
-      final tempFile = platform.File(tempPath);
+      final tempFile = io.File(tempPath);
       await tempFile.create();
 
       log.LogManager.logInfo('临时文件已创建: $tempPath', 'FileUtil');
@@ -586,7 +606,7 @@ class FileUtil {
         return Stream.empty();
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
       return file.openRead().transform(StreamTransformer.fromHandlers(
             handleData: (data, sink) {
               sink.add(data);
@@ -618,7 +638,7 @@ class FileUtil {
         return true;
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
 
       // 确保父目录存在
       final parentDir = file.parent;
@@ -648,7 +668,7 @@ class FileUtil {
         return '';
       }
       
-      final file = platform.File(filePath);
+      final file = io.File(filePath);
       if (!await file.exists()) {
         log.LogManager.logWarning('文件不存在: $filePath', 'FileUtil');
         return '';

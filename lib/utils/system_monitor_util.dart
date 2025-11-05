@@ -1,8 +1,13 @@
-﻿import 'dart:async';
-import 'dart:io';
-import 'dart:html' as html;
-import 'package:flutter/foundation.dart';
+﻿// 系统监控工具类
+import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../modules/log_manager.dart' as log;
+
+// 对于非web平台使用dart:io
+// 对于web平台，我们将提供替代实现
+import 'dart:io' as io;
+
+// 平台特定代码通过条件检查实现，避免直接导入web-only库
 
 /// 系统监控工具类，提供系统各项指标的监控功能
 class SystemMonitorUtil {
@@ -13,10 +18,10 @@ class SystemMonitorUtil {
   /// 获取当前CPU使用率
   static Future<double> getCpuUsage() async {
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         try {
           // 在Windows上获取CPU使用率
-          final result = await Process.run(
+          final result = await io.Process.run(
               'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list']);
           if (result.exitCode == 0) {
             final output = result.stdout.toString().trim();
@@ -32,7 +37,7 @@ class SystemMonitorUtil {
           log.LogManager.logError('Windows获取CPU使用率失败: $e', 'SystemMonitorUtil');
           // 备用方法：使用PowerShell
           try {
-            final result = await Process.run('powershell', [
+            final result = await io.Process.run('powershell', [
               '-Command',
               'Get-Counter "\\Processor(_Total)\\% Processor Time" | Select-Object -ExpandProperty CounterSamples | Select-Object -ExpandProperty CookedValue'
             ]);
@@ -48,10 +53,10 @@ class SystemMonitorUtil {
                 'PowerShell获取CPU使用率失败: $psError', 'SystemMonitorUtil');
           }
         }
-      } else if (Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         try {
           // 在Linux上获取CPU使用率
-          final result = await Process.run('cat', ['/proc/stat']);
+          final result = await io.Process.run('cat', ['/proc/stat']);
           if (result.exitCode == 0) {
             final value = _calculateLinuxCpuUsage(result.stdout.toString());
             if (value >= 0 && value <= 100) {
@@ -61,10 +66,10 @@ class SystemMonitorUtil {
         } catch (e) {
           log.LogManager.logError('Linux获取CPU使用率失败: $e', 'SystemMonitorUtil');
         }
-      } else if (Platform.isMacOS) {
+      } else if (!kIsWeb && io.Platform.isMacOS) {
         try {
           // 在MacOS上获取CPU使用率
-          final result = await Process.run('top', ['-l', '1', '-n', '0']);
+          final result = await platform.Process.run('top', ['-l', '1', '-n', '0']);
           if (result.exitCode == 0) {
             final output = result.stdout.toString();
             final match = RegExp(
@@ -160,10 +165,10 @@ class SystemMonitorUtil {
     final memoryInfo = <String, dynamic>{};
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         try {
           // 在Windows上获取内存信息
-          final result = await Process.run('wmic', [
+          final result = await io.Process.run('wmic', [
             'OS',
             'get',
             'TotalVisibleMemorySize,FreePhysicalMemory',
@@ -202,7 +207,7 @@ class SystemMonitorUtil {
           log.LogManager.logError('Windows获取内存信息失败: $e', 'SystemMonitorUtil');
           // 备用方法：使用PowerShell
           try {
-            final result = await Process.run('powershell', [
+            final result = await io.Process.run('powershell', [
               '-Command',
               '(Get-Ciminstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize, FreePhysicalMemory | ConvertTo-Json)'
             ]);
@@ -240,10 +245,10 @@ class SystemMonitorUtil {
                 'PowerShell获取内存信息失败: $psError', 'SystemMonitorUtil');
           }
         }
-      } else if (Platform.isLinux) {
+      } else if (!kIsWeb && platform.Platform.isLinux) {
         try {
           // 在Linux上获取内存信息
-          final result = await Process.run('cat', ['/proc/meminfo']);
+          final result = await io.Process.run('cat', ['/proc/meminfo']);
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
 
@@ -292,10 +297,10 @@ class SystemMonitorUtil {
         } catch (e) {
           log.LogManager.logError('Linux获取内存信息失败: $e', 'SystemMonitorUtil');
         }
-      } else if (Platform.isMacOS) {
+      } else if (!kIsWeb && platform.Platform.isMacOS) {
         try {
           // 在MacOS上获取内存信息
-          final sysctlResult = await Process.run('sysctl', ['hw.memsize']);
+          final sysctlResult = await io.Process.run('sysctl', ['hw.memsize']);
           final totalMemory =
               sysctlResult.exitCode == 0 && sysctlResult.stdout != null
                   ? int.tryParse(RegExp(r'\d+')
@@ -306,7 +311,7 @@ class SystemMonitorUtil {
                   : 0;
 
           if (totalMemory > 0) {
-            final vmResult = await Process.run('vm_stat', []);
+            final vmResult = await io.Process.run('vm_stat', []);
             if (vmResult.exitCode == 0 && vmResult.stdout != null) {
               final output = vmResult.stdout.toString();
 
@@ -386,26 +391,24 @@ class SystemMonitorUtil {
         
         // 性能信息
         try {
-          if (html.window.performance != null) {
-            systemInfo['processor'] = '浏览器环境 (Web)';
-            systemInfo['memory'] = '浏览器内存管理';
-          }
+          systemInfo['processor'] = '浏览器环境 (Web)';
+          systemInfo['memory'] = '浏览器内存管理';
         } catch (e) {
           systemInfo['processor'] = '浏览器环境';
           systemInfo['memory'] = '未知';
         }
       } 
       // Windows平台
-      else if (Platform.isWindows) {
+      else if (!kIsWeb && platform.Platform.isWindows) {
         // Windows系统信息
         systemInfo['os'] = 'Windows';
 
         // 获取Windows版本信息
         try {
-          systemInfo['version'] = Platform.operatingSystemVersion;
+          systemInfo['version'] = io.Platform.operatingSystemVersion;
           // 尝试获取更详细的Windows版本信息
           try {
-            final result = await Process.run('powershell', [
+            final result = await io.Process.run('powershell', [
               '-Command',
               '(Get-CimInstance Win32_OperatingSystem).Caption + " " + (Get-CimInstance Win32_OperatingSystem).Version'
             ]);
@@ -426,7 +429,7 @@ class SystemMonitorUtil {
         // 获取处理器信息
         try {
           final result = 
-              await Process.run('wmic', ['cpu', 'get', 'Name', '/format:list']);
+              await io.Process.run('wmic', ['cpu', 'get', 'Name', '/format:list']);
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString().trim();
             final match = RegExp(r'Name=(.+)').firstMatch(output);
@@ -438,7 +441,7 @@ class SystemMonitorUtil {
           } else {
             // 备用方法：使用PowerShell
             try {
-              final psResult = await Process.run('powershell',
+              final psResult = await platform.Process.run('powershell',
                   ['-Command', '(Get-CimInstance Win32_Processor).Name']);
               if (psResult.exitCode == 0 && psResult.stdout != null) {
                 final processorInfo = psResult.stdout.toString().trim();
@@ -475,14 +478,14 @@ class SystemMonitorUtil {
           systemInfo['memory'] = '未知内存';
           log.LogManager.logError('获取内存信息失败: $e', 'SystemMonitorUtil');
         }
-      } else if (Platform.isLinux) {
+      } else if (!kIsWeb && platform.Platform.isLinux) {
         // Linux系统信息
         systemInfo['os'] = 'Linux';
-        systemInfo['version'] = Platform.operatingSystemVersion;
+        systemInfo['version'] = io.Platform.operatingSystemVersion;
 
         // 获取处理器信息
-        try {
-          final result = await Process.run('cat', ['/proc/cpuinfo']);
+        try {// 获取处理器信息
+          final result = await io.Process.run('cat', ['/proc/cpuinfo']);
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
             final modelMatch = 
@@ -513,15 +516,15 @@ class SystemMonitorUtil {
           systemInfo['memory'] = 'Linux内存';
           log.LogManager.logError('Linux获取内存信息失败: $e', 'SystemMonitorUtil');
         }
-      } else if (Platform.isMacOS) {
+      } else if (!kIsWeb && platform.Platform.isMacOS) {
         // macOS系统信息
         systemInfo['os'] = 'macOS';
-        systemInfo['version'] = Platform.operatingSystemVersion;
+        systemInfo['version'] = platform.Platform.operatingSystemVersion;
 
         // 获取处理器信息
         try {
           final result = 
-              await Process.run('sysctl', ['-n', 'machdep.cpu.brand_string']);
+              await io.Process.run('sysctl', ['-n', 'machdep.cpu.brand_string']);
           if (result.exitCode == 0 && result.stdout != null) {
             systemInfo['processor'] = result.stdout.toString().trim();
           } else {
@@ -549,15 +552,15 @@ class SystemMonitorUtil {
         }
       } else {
         // 其他系统
-        systemInfo['os'] = Platform.operatingSystem;
-        systemInfo['version'] = Platform.operatingSystemVersion;
+        systemInfo['os'] = io.Platform.operatingSystem;
+        systemInfo['version'] = platform.Platform.operatingSystemVersion;
         systemInfo['processor'] = '未知处理器';
         systemInfo['memory'] = '未知内存';
       }
     } catch (e) {
       log.LogManager.logError('获取系统信息失败: $e', 'SystemMonitorUtil');
       // 设置默认值
-      systemInfo['os'] = kIsWeb ? 'Web浏览器' : Platform.operatingSystem;
+      systemInfo['os'] = kIsWeb ? 'Web浏览器' : io.Platform.operatingSystem;
       systemInfo['version'] = '未知';
       systemInfo['processor'] = '未知';
       systemInfo['memory'] = '未知';
@@ -581,10 +584,10 @@ class SystemMonitorUtil {
         return diskIOInfo;
       }
       
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         try {
           // 在Windows上获取磁盘I/O信息
-          final result = await Process.run('powershell', [
+          final result = await io.Process.run('powershell', [
             '-Command',
             'Get-Counter "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec", "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec" | Select-Object -ExpandProperty CounterSamples | Format-List Path, CookedValue'
           ]);
@@ -613,10 +616,10 @@ class SystemMonitorUtil {
         } catch (e) {
           log.LogManager.logError('Windows获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
         }
-      } else if (Platform.isLinux) {
+      } else if (!kIsWeb && platform.Platform.isLinux) {
         try {
           // 在Linux上获取磁盘I/O信息
-          final result = await Process.run('cat', ['/proc/diskstats']);
+          final result = await io.Process.run('cat', ['/proc/diskstats']);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final lines = result.stdout.toString().split('\n');
@@ -643,10 +646,10 @@ class SystemMonitorUtil {
         } catch (e) {
           log.LogManager.logError('Linux获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
         }
-      } else if (Platform.isMacOS) {
+      } else if (!kIsWeb && platform.Platform.isMacOS) {
         try {
           // 在macOS上获取磁盘I/O信息
-          final result = await Process.run('iostat', ['-d']);
+          final result = await io.Process.run('iostat', ['-d']);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final lines = result.stdout.toString().split('\n');

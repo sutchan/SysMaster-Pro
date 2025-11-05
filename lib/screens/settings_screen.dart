@@ -966,9 +966,6 @@ class SettingsScreenState extends State<SettingsScreen> {
         log.LogManager.logWarning('Web平台不支持打开文件夹', 'SettingsScreen');
         _showSnackBar('Web平台不支持此操作');
       }
-      } else {
-        _showSnackBar('日志文件夹不存在');
-      }
     } catch (e) {
       log.LogManager.logError('打开日志文件夹失败: $e', 'SettingsScreen');
       _showSnackBar('无法打开日志文件夹');
@@ -1283,19 +1280,23 @@ class SettingsScreenState extends State<SettingsScreen> {
   /// 打开系统信息
   void _openSystemInfo() {
     try {
-        // 在Windows上打开系统信息
-        if (!kIsWeb) {
-          platform.Process.start('msinfo32.exe', []);
-          log.LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
-        } else {
-          log.LogManager.logWarning('Web平台不支持运行系统工具', 'SettingsScreen');
-          _showSnackBar('Web平台不支持此操作');
-        }
-      } catch (e) {
+      // 在Windows上打开系统信息
+      if (!kIsWeb && platform.Platform.isWindows) {
+        platform.Process.start('msinfo32.exe', []);
+        log.LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
+      } else {
+        log.LogManager.logWarning('Web平台不支持运行系统工具', 'SettingsScreen');
+        _showSnackBar('Web平台不支持此操作');
+      }
+    } catch (e) {
       log.LogManager.logError('打开系统信息失败: $e', 'SettingsScreen');
       _showSnackBar('无法打开系统信息面板');
     }
   }
+
+
+
+
 
   /// 显示关于对话框
   void _showAboutDialog() {

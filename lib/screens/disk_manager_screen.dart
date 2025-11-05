@@ -968,7 +968,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
         if (isAdmin) {
           // 在Windows上使用defrag命令进行磁盘碎片整理
-          if (Platform.isWindows) {
+          if (!kIsWeb && platform.Platform.isWindows) {
             log.LogManager.logInfo('开始对$diskId盘进行碎片整理', 'DiskManager');
 
             // 分析阶段

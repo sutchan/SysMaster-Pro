@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import '../modules/process_manager.dart';
 import 'dart:async';
-// 已移除未使用的导入
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ProcessManagerScreen extends StatefulWidget {
   const ProcessManagerScreen({super.key});
@@ -36,6 +36,21 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   }
 
   Future<void> _initialize() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    if (kIsWeb) {
+      // Web平台不支持进程管理
+      setState(() {
+        _isLoading = false;
+        _processes = [];
+        _filteredProcesses = [];
+      });
+      _showWebUnsupportedMessage();
+      return;
+    }
+
     _processManager = ProcessManager();
     await _loadProcesses();
     // 设置定期刷新，每3秒更新一次
@@ -44,6 +59,19 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         _loadProcesses();
       } else {
         timer.cancel();
+      }
+    });
+  }
+  
+  void _showWebUnsupportedMessage() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('进程管理功能仅在桌面平台上可用'),
+            duration: Duration(seconds: 3),
+          ),
+        );
       }
     });
   }

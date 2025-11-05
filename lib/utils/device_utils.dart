@@ -1,23 +1,26 @@
-﻿import 'dart:io';
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../modules/log_manager.dart' as log;
+
+// 使用dart:io命名空间
+import 'dart:io' as io;
 
 /// 设备工具类，提供系统信息获取和设备相关功能
 class DeviceUtils {
   /// 获取计算机名称
   static Future<String?> getComputerName() async {
     try {
-      if (Platform.isWindows) {
-        final result = await Process.run('hostname', []);
+      if (!kIsWeb && io.Platform.isWindows) {
+        final result = await io.Process.run('hostname', []);
         if (result.exitCode == 0) {
           return result.stdout.toString().trim();
         }
-      } else if (Platform.isLinux || Platform.isMacOS) {
-        final result = await Process.run('hostname', []);
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
+        final result = await io.Process.run('hostname', []);
         if (result.exitCode == 0) {
           return result.stdout.toString().trim();
         }
@@ -31,17 +34,17 @@ class DeviceUtils {
   /// 获取操作系统版本
   static Future<String?> getOsVersion() async {
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 使用PowerShell获取Windows版本信息
-        final result = await Process.run(
+        final result = await io.Process.run(
           'powershell',
           ['(Get-CimInstance Win32_OperatingSystem).Caption + " " + (Get-CimInstance Win32_OperatingSystem).Version'],
         );
         if (result.exitCode == 0) {
           return result.stdout.toString().trim();
         }
-      } else if (Platform.isLinux) {
-        final result = await Process.run('cat', ['/etc/os-release']);
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        final result = await io.Process.run('cat', ['/etc/os-release']);
         if (result.exitCode == 0) {
           final lines = result.stdout.toString().split('\n');
           String? name, version;
@@ -54,14 +57,14 @@ class DeviceUtils {
           }
           return name ?? version ?? 'Linux';
         }
-      } else if (Platform.isMacOS) {
-        final result = await Process.run('sw_vers', ['-productName', '-productVersion']);
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        final result = await io.Process.run('sw_vers', ['-productName', '-productVersion']);
         if (result.exitCode == 0) {
           return result.stdout.toString().trim().replaceAll('\n', ' ');
         }
       }
       // 返回Dart提供的基本信息
-      return '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
+      return !kIsWeb ? '${io.Platform.operatingSystem} ${io.Platform.operatingSystemVersion}' : 'Web浏览器';
     } catch (e) {
       log.LogManager.logError('获取操作系统版本失败: $e', 'DeviceUtils');
     }
@@ -71,17 +74,17 @@ class DeviceUtils {
   /// 获取CPU信息
   static Future<String?> getCpuInfo() async {
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 使用PowerShell获取CPU信息
-        final result = await Process.run(
+        final result = await io.Process.run(
           'powershell',
           ['(Get-CimInstance Win32_Processor).Name'],
         );
         if (result.exitCode == 0) {
           return result.stdout.toString().trim();
         }
-      } else if (Platform.isLinux) {
-        final result = await Process.run('cat', ['/proc/cpuinfo']);
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        final result = await io.Process.run('cat', ['/proc/cpuinfo']);
         if (result.exitCode == 0) {
           final lines = result.stdout.toString().split('\n');
           for (var line in lines) {
@@ -90,8 +93,8 @@ class DeviceUtils {
             }
           }
         }
-      } else if (Platform.isMacOS) {
-        final result = await Process.run('sysctl', ['-n', 'machdep.cpu.brand_string']);
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        final result = await io.Process.run('sysctl', ['-n', 'machdep.cpu.brand_string']);
         if (result.exitCode == 0) {
           return result.stdout.toString().trim();
         }
@@ -105,17 +108,17 @@ class DeviceUtils {
   /// 获取总内存大小（字节）
   static Future<int?> getTotalMemory() async {
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 使用PowerShell获取内存信息
-        final result = await Process.run(
+        final result = await io.Process.run(
           'powershell',
           ['(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory'],
         );
         if (result.exitCode == 0) {
           return int.tryParse(result.stdout.toString().trim());
         }
-      } else if (Platform.isLinux) {
-        final result = await Process.run('cat', ['/proc/meminfo']);
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        final result = await io.Process.run('cat', ['/proc/meminfo']);
         if (result.exitCode == 0) {
           final lines = result.stdout.toString().split('\n');
           for (var line in lines) {
@@ -125,8 +128,8 @@ class DeviceUtils {
             }
           }
         }
-      } else if (Platform.isMacOS) {
-        final result = await Process.run('sysctl', ['-n', 'hw.memsize']);
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        final result = await io.Process.run('sysctl', ['-n', 'hw.memsize']);
         if (result.exitCode == 0) {
           return int.tryParse(result.stdout.toString().trim());
         }
@@ -160,14 +163,17 @@ class DeviceUtils {
 
   /// 获取设备存储路径
   static Future<String> getStoragePath() async {
-    if (Platform.isAndroid || Platform.isIOS) {
+    if (!kIsWeb && (io.Platform.isAndroid || io.Platform.isIOS)) {
       final directory = await getApplicationDocumentsDirectory();
       return directory.path;
-    } else {
+    } else if (!kIsWeb) {
       // 桌面平台使用用户目录
-      return Platform.environment['USERPROFILE'] ?? 
-             Platform.environment['HOME'] ?? 
-             Directory.current.path;
+      return io.Platform.environment['USERPROFILE'] ?? 
+             io.Platform.environment['HOME'] ?? 
+             io.Directory.current.path;
+    } else {
+      // Web平台返回空字符串或提示信息
+      return '';
     }
   }
 
@@ -180,7 +186,11 @@ class DeviceUtils {
   /// 检查是否连接到互联网
   static Future<bool> isConnectedToInternet() async {
     try {
-      final result = await InternetAddress.lookup('8.8.8.8');
+      if (kIsWeb) {
+        // Web平台的网络检查可能需要特殊处理
+        return true; // 简化处理，实际应用可能需要更复杂的检查
+      }
+      final result = await io.InternetAddress.lookup('8.8.8.8');
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } catch (e) {
       return false;
@@ -200,13 +210,14 @@ class DeviceUtils {
       
       // 生成新的唯一标识符
       String identifier;
-      if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+      // 桌面平台使用机器信息生成标识符
+      if (!kIsWeb && (io.Platform.isWindows || io.Platform.isLinux || io.Platform.isMacOS)) {
         // 桌面平台使用机器信息生成标识符
         final cpuInfo = await getCpuInfo() ?? '';
         final memoryInfo = await getTotalMemory() ?? 0;
         identifier = '$cpuInfo-$memoryInfo-${DateTime.now().millisecondsSinceEpoch}';
       } else {
-        // 移动平台使用时间戳和随机数
+        // 移动平台或Web使用时间戳和随机数
         identifier = DateTime.now().millisecondsSinceEpoch.toString() + 
                     (1000000 + Random().nextInt(9000000)).toString();
       }

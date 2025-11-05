@@ -1,6 +1,8 @@
 ﻿import 'dart:async';
-import 'dart:io';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
+// 根据平台条件导入文件系统库
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'package:flutter/material.dart';
 import '../modules/log_manager.dart' as log;
 import '../modules/system_cleanup.dart' as cleanup;
@@ -384,7 +386,7 @@ class CleanupTaskScheduler {
           final result =
               await systemCleanup.cleanupSystemTrash(cleanup.CleanupOptions(
             directories: [
-              Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp',
+              !kIsWeb ? platform.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp' : '',
               'C:\\Windows\\Temp',
             ],
           ));
@@ -587,16 +589,20 @@ class CleanupTaskScheduler {
   File getTasksFilePath() {
     String appDataPath;
 
-    if (Platform.isWindows) {
-      appDataPath = '${Platform.environment['LOCALAPPDATA']}\\SysMaster\\data';
-    } else if (Platform.isMacOS) {
-      appDataPath =
-          '${Platform.environment['HOME']}/Library/Application Support/SysMaster/data';
-    } else if (Platform.isLinux) {
-      appDataPath =
-          '${Platform.environment['HOME']}/.local/share/SysMaster/data';
+    if (!kIsWeb) {
+      if (!kIsWeb && platform.Platform.isWindows) {
+        appDataPath = '${platform.Platform.environment['LOCALAPPDATA']}\\SysMaster\\data';
+      } else if (!kIsWeb && platform.Platform.isMacOS) {
+        appDataPath =
+            '${platform.Platform.environment['HOME']}/Library/Application Support/SysMaster/data';
+      } else if (!kIsWeb && platform.Platform.isLinux) {
+        appDataPath =
+            '${platform.Platform.environment['HOME']}/.local/share/SysMaster/data';
+      } else {
+        // 对于其他平台，使用当前目录
+        appDataPath = 'data';
+      }
     } else {
-      // 对于其他平台，使用当前目录
       appDataPath = 'data';
     }
 

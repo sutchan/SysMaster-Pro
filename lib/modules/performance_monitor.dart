@@ -1,10 +1,12 @@
 ﻿import 'dart:async';
-import 'dart:io';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../utils/system_monitor_util.dart';
 import 'log_manager.dart' as log;
+// 根据平台条件导入文件系统库
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 
 /// 性能警报类型枚举
 enum PerformanceAlertType {
@@ -659,11 +661,11 @@ class PerformanceMonitor {
       'writeSpeed': 0.0,
     };
 
-    if (Platform.isWindows) {
+    if (!kIsWeb && platform.Platform.isWindows) {
       return _getDiskIOWindows();
-    } else if (Platform.isLinux) {
+    } else if (!kIsWeb && platform.Platform.isLinux) {
       return _getDiskIOLinux();
-    } else if (Platform.isMacOS) {
+    } else if (!kIsWeb && platform.Platform.isMacOS) {
       return _getDiskIOMacOS();
     }
 
@@ -687,7 +689,7 @@ class PerformanceMonitor {
         @{Name = \$_.Path; Value = \$_.CookedValue}
       } | ConvertTo-Json''';
 
-      final process = await Process.start(
+      final process = await platform.Process.start(
         'powershell',
         ['-Command', psCommand],
         runInShell: true,
@@ -876,10 +878,10 @@ class PerformanceMonitor {
     };
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 首先尝试wmic方法
         try {
-          final result = await Process.run(
+          final result = await platform.Process.run(
               'wmic', ['logicaldisk', 'get', 'DeviceID,Size,FreeSpace']);
 
           if (result.exitCode == 0 && result.stdout != null) {
@@ -993,11 +995,11 @@ class PerformanceMonitor {
                 'PowerShell获取磁盘信息失败: $secondaryError', 'PerformanceMonitor');
           }
         }
-      } else if (Platform.isLinux || Platform.isMacOS) {
+      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
         // Unix/Linux/MacOS的磁盘信息获取方式
         try {
           // 首先尝试使用更精确的df -B 1
-          final result = await Process.run('df', ['-B', '1']);
+          final result = await platform.Process.run('df', ['-B', '1']);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
@@ -1013,14 +1015,14 @@ class PerformanceMonitor {
               if (parts.length >= 6) {
                 try {
                   // 第一列是挂载点，第二列是总大小，第四列是空闲
-                  if (Platform.isLinux && parts[0].startsWith('/dev/')) {
+                  if (!kIsWeb && platform.Platform.isLinux && parts[0].startsWith('/dev/')) {
                     final totalSize = int.tryParse(parts[1]) ?? 0;
                     final freeSize = int.tryParse(parts[3]) ?? 0;
                     if (totalSize > 0) {
                       totalSpaceBytes += totalSize;
                       freeSpaceBytes += freeSize;
                     }
-                  } else if (Platform.isMacOS && parts[0].startsWith('/dev/')) {
+                  } else if (!kIsWeb && platform.Platform.isMacOS && parts[0].startsWith('/dev/')) {
                     final totalSize = int.tryParse(parts[1]) ?? 0;
                     final usedSize = int.tryParse(parts[2]) ?? 0;
                     if (totalSize > 0) {
@@ -1053,7 +1055,7 @@ class PerformanceMonitor {
           }
         } catch (primaryError) {
           // 简化处理
-          final result = await Process.run('df', ['-h']);
+          final result = await platform.Process.run('df', ['-h']);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
@@ -1108,7 +1110,7 @@ class PerformanceMonitor {
   Future<Map<String, int>> _getNetworkStats() async {
     log.LogManager.logInfo('获取网络统计数据', 'PerformanceMonitor');
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // 尝试多种Windows网络统计方法
         // 方法1: PowerShell Get-NetAdapterStatistics
         try {
@@ -1174,7 +1176,7 @@ class PerformanceMonitor {
 
         // 方法2: netstat -e
         try {
-          final netstatResult = await Process.run('netstat', ['-e']);
+          final netstatResult = await platform.Process.run('netstat', ['-e']);
           if (netstatResult.exitCode == 0 && netstatResult.stdout != null) {
             final stats = _parseNetstatOutput(netstatResult.stdout.toString());
             if (stats['sent'] != null &&
@@ -1205,10 +1207,10 @@ class PerformanceMonitor {
           log.LogManager.logError(
               '简单PowerShell命令获取网络统计失败: $tertiaryError', 'PerformanceMonitor');
         }
-      } else if (Platform.isLinux) {
+      } else if (!kIsWeb && platform.Platform.isLinux) {
         // 在Linux上使用/proc/net/dev获取网络统计信息
         try {
-          final result = await Process.run('cat', ['/proc/net/dev']);
+          final result = await platform.Process.run('cat', ['/proc/net/dev']);
           if (result.exitCode == 0 && result.stdout != null) {
             final stats = _parseLinuxNetworkStats(result.stdout.toString());
             if (stats['sent'] != null &&
@@ -1222,10 +1224,10 @@ class PerformanceMonitor {
           log.LogManager.logError(
               'Linux获取网络统计失败: $linuxError', 'PerformanceMonitor');
         }
-      } else if (Platform.isMacOS) {
+      } else if (!kIsWeb && platform.Platform.isMacOS) {
         // 在MacOS上使用netstat命令获取网络统计信息
         try {
-          final result = await Process.run('netstat', ['-ibn']);
+          final result = await platform.Process.run('netstat', ['-ibn']);
           if (result.exitCode == 0 && result.stdout != null) {
             final stats = _parseMacOSNetworkStats(result.stdout.toString());
             if (stats['sent'] != null &&

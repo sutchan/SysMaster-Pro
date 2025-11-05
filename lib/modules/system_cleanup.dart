@@ -1,5 +1,8 @@
-﻿import 'dart:io';
-import 'dart:async';
+﻿import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
+// 根据平台条件导入文件系统库
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import '../modules/log_manager.dart' as log;
 // 移除未使用的导入
 import 'package:path/path.dart' as path;
@@ -140,13 +143,13 @@ class SystemCleanup {
       // 定义要扫描的垃圾文件目录（按平台区分）
       final List<String> trashDirectories = [];
 
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         // Windows系统垃圾文件位置
         _addWindowsTrashDirectories(trashDirectories);
-      } else if (Platform.isLinux) {
+      } else if (!kIsWeb && platform.Platform.isLinux) {
         // Linux系统垃圾文件位置
         _addLinuxTrashDirectories(trashDirectories);
-      } else if (Platform.isMacOS) {
+      } else if (!kIsWeb && platform.Platform.isMacOS) {
         // macOS系统垃圾文件位置
         _addMacOSTrashDirectories(trashDirectories);
       }
@@ -201,11 +204,11 @@ class SystemCleanup {
           : [];
 
       if (directoriesToClean.isEmpty) {
-        if (Platform.isWindows) {
+        if (!kIsWeb && platform.Platform.isWindows) {
           _addWindowsTrashDirectories(directoriesToClean);
-        } else if (Platform.isLinux) {
+        } else if (!kIsWeb && platform.Platform.isLinux) {
           _addLinuxTrashDirectories(directoriesToClean);
-        } else if (Platform.isMacOS) {
+        } else if (!kIsWeb && platform.Platform.isMacOS) {
           _addMacOSTrashDirectories(directoriesToClean);
         }
       }
@@ -446,7 +449,7 @@ class SystemCleanup {
       int totalFreedSpaceBytes = 0;
       final List<String> cleanedPaths = [];
 
-      if (!Platform.isWindows) {
+      if (kIsWeb || !platform.Platform.isWindows) {
         log.LogManager.logWarning('浏览器数据清理仅支持Windows平台', 'SystemCleanup');
         return CleanupResult(
           success: false,
@@ -454,7 +457,7 @@ class SystemCleanup {
         );
       }
 
-      final userProfile = Platform.environment['USERPROFILE'] ?? '';
+      final userProfile = !kIsWeb ? platform.Platform.environment['USERPROFILE'] ?? '' : '';
       if (userProfile.isEmpty) {
         return CleanupResult(
           success: false,
@@ -568,9 +571,9 @@ class SystemCleanup {
       final List<OptimizationSuggestion> suggestions = [];
 
       // 检查Windows临时文件夹大小
-      if (Platform.isWindows) {
+      if (!kIsWeb && platform.Platform.isWindows) {
         final tempDir =
-            Directory(Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp');
+            Directory(platform.Platform.environment['TEMP'] ?? 'C:\Windows\Temp');
         if (await tempDir.exists()) {
           final result = await _scanDirectoryWithStats(tempDir.path, true);
           final tempSize = result['sizeBytes'] ?? 0;
@@ -636,7 +639,7 @@ class SystemCleanup {
               // 清理临时文件夹
               final cleanupResult = await cleanupSystemTrash(CleanupOptions(
                 directories: [
-                  Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp'
+                  !kIsWeb ? platform.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp' : ''
                 ],
               ));
               if (cleanupResult.success) {
@@ -844,7 +847,7 @@ class SystemCleanup {
   void _addWindowsTrashDirectories(List<String> directories) {
     try {
       // 系统临时目录
-      directories.add(Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp');
+      directories.add(!kIsWeb ? platform.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp' : '');
       directories.add('C:\\Windows\\Temp');
       directories.add('C:\\Windows\\Logs');
       directories.add('C:\\Windows\\SoftwareDistribution\\Download');
@@ -853,8 +856,8 @@ class SystemCleanup {
       directories.add('C:\\Windows\\INetCache');
       
       // 用户相关目录
-      final userProfile = Platform.environment['USERPROFILE'] ?? '';
-      final localAppData = Platform.environment['LOCALAPPDATA'] ?? '';
+      final userProfile = !kIsWeb ? platform.Platform.environment['USERPROFILE'] ?? '' : '';
+      final localAppData = !kIsWeb ? platform.Platform.environment['LOCALAPPDATA'] ?? '' : '';
       
       if (userProfile.isNotEmpty) {
         // 用户临时目录
@@ -897,7 +900,7 @@ class SystemCleanup {
       directories.add('/var/tmp');
       
       // 用户缓存目录
-      final homeDir = Platform.environment['HOME'] ?? '';
+      final homeDir = !kIsWeb ? platform.Platform.environment['HOME'] ?? '' : '';
       if (homeDir.isNotEmpty) {
         directories.add('$homeDir/.cache');
         directories.add('$homeDir/.local/share/Trash');
@@ -934,7 +937,7 @@ class SystemCleanup {
       directories.add('/var/tmp');
       
       // 用户缓存目录
-      final homeDir = Platform.environment['HOME'] ?? '';
+      final homeDir = !kIsWeb ? platform.Platform.environment['HOME'] ?? '' : '';
       if (homeDir.isNotEmpty) {
         directories.add('$homeDir/Library/Caches');
         directories.add('$homeDir/.Trash');
