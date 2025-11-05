@@ -9,11 +9,11 @@ class ChartWidget extends StatelessWidget {
   final bool showLegend;
 
   const ChartWidget({
-    Key? key,
+    super.key,
     required this.data,
     this.onDataPointTap,
     this.showLegend = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +151,6 @@ class ChartWidget extends StatelessWidget {
       curveSmoothness: 0.3,
       preventCurveOverShooting: true,
       color: color,
-      strokeWidth: 2,
       dotData: FlDotData(
         show: true,
         getDotPainter: (spot, percent, barData, index) {
