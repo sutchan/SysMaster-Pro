@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../utils/system_monitor_util.dart';
 import 'log_manager.dart' as log;
+import 'dart:io' as io;
 // 根据平台条件导入文件系统库
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 
@@ -661,11 +662,11 @@ class PerformanceMonitor {
       'writeSpeed': 0.0,
     };
 
-    if (!kIsWeb && platform.Platform.isWindows) {
+    if (!kIsWeb && io.Platform.isWindows) {
       return _getDiskIOWindows();
-    } else if (!kIsWeb && platform.Platform.isLinux) {
+    } else if (!kIsWeb && io.Platform.isLinux) {
       return _getDiskIOLinux();
-    } else if (!kIsWeb && platform.Platform.isMacOS) {
+    } else if (!kIsWeb && io.Platform.isMacOS) {
       return _getDiskIOMacOS();
     }
 
@@ -740,7 +741,7 @@ class PerformanceMonitor {
 
     try {
       // Linux下读取/proc/diskstats获取磁盘I/O信息
-      final File diskStatsFile = File('/proc/diskstats');
+      final platform.File diskStatsFile = platform.File('/proc/diskstats');
       if (await diskStatsFile.exists()) {
         final String content = await diskStatsFile.readAsString();
         final lines = content.split('\n');
@@ -784,7 +785,7 @@ class PerformanceMonitor {
 
     try {
       // 使用iostat命令获取磁盘I/O信息
-      final process = await Process.start(
+      final process = await platform.Process.start(
         'iostat',
         ['-d', '1', '2'], // 间隔1秒，采样2次
         runInShell: true,
@@ -829,7 +830,7 @@ class PerformanceMonitor {
       Measure-Object -Property CookedValue -Average |
       Select-Object -ExpandProperty Average''';
 
-      final process = await Process.start(
+      final process = await platform.Process.start(
         'powershell',
         ['-Command', psCommand],
         runInShell: true,
@@ -850,7 +851,7 @@ class PerformanceMonitor {
       Get-CimInstance -Namespace root\\cimv2 -ClassName Win32_VideoController |
       Select-Object Name''';
 
-      final wmiProcess = await Process.start(
+      final wmiProcess = await platform.Process.start(
         'powershell',
         ['-Command', wmiCommand],
         runInShell: true,
@@ -878,7 +879,7 @@ class PerformanceMonitor {
     };
 
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 首先尝试wmic方法
         try {
           final result = await platform.Process.run(
@@ -2021,7 +2022,7 @@ class PerformanceMonitor {
   Future<String> exportPerformanceReport(ReportFormat format) async {
     try {
       final timestamp = DateTime.now();
-      final directory = Directory.systemTemp;
+      final directory = platform.Directory.systemTemp;
       String filePath;
       String content;
 
@@ -2068,8 +2069,8 @@ class PerformanceMonitor {
       }
 
       // 写入文件
-      final file = File(filePath);
-      await file.writeAsString(content);
+      final file = io.File(filePath);
+    await file.writeAsString(content);
 
       log.LogManager.logInfo('性能报告已导出: $filePath', 'PerformanceMonitor');
       return filePath;

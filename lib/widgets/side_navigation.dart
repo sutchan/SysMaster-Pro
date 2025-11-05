@@ -220,6 +220,11 @@ class SideNavigation extends StatelessWidget {
         title: '日志查看',
         badge: null,
       ),
+      _NavigationItemData(
+        icon: Icons.cleaning_services,
+        title: '清理历史',
+        badge: null,
+      ),
     ];
   }
 }

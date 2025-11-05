@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:core';
 import 'package:flutter/foundation.dart' show kIsWeb;
 // 根据平台条件导入文件系统库
-import 'dart:io' if (dart.library.html) 'dart:html' as platform;
+import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'package:process_run/process_run.dart';
 import '../modules/log_manager.dart' as log;
 import '../utils/permission_utils.dart';
@@ -227,7 +227,7 @@ class SmartCleanupStrategy {
       }
       
       // 系统负载评分 (Linux系统，0-10分)
-      if (!kIsWeb && considerSystemLoad && platform.Platform.isLinux) {
+      if (!kIsWeb && considerSystemLoad && io.Platform.isLinux) {
         // 检查是否已取消
         if (_memoryCleaner._currentOperation?.isCanceled ?? false) {
           throw OperationCanceledError();
@@ -402,10 +402,10 @@ class MemoryCleaner {
     }
     
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 检查是否有管理员权限
         _hasRequiredPermissions = await PermissionUtils.hasAdminRights();
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         // 检查是否有sudo权限或足够的系统权限
         _hasRequiredPermissions = await PermissionUtils.hasSudoRights();
       } else {
@@ -441,9 +441,9 @@ class MemoryCleaner {
   /// 请求权限
   Future<bool> requestPermissions() async {
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         return await PermissionUtils.requestAdminRights();
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         return await PermissionUtils.requestSudoRights();
       }
       return true;
@@ -972,7 +972,7 @@ class MemoryCleaner {
         throw OperationCanceledError();
       }
       
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上使用wmic命令获取内存信息
         final result = await runExecutableArguments('wmic', [
           'OS',
@@ -999,9 +999,9 @@ class MemoryCleaner {
           final usedMemory = totalMemory - freeMemory;
           return usedMemory ~/ 1024; // 转换为MB
         }
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         // 在Linux上从/proc/meminfo读取内存信息
-        final file = File('/proc/meminfo');
+        final file = io.File('/proc/meminfo');
         final content = await file.readAsString();
         
         // 检查是否已取消
@@ -1039,7 +1039,7 @@ class MemoryCleaner {
         throw OperationCanceledError();
       }
       
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         final result = await runExecutableArguments('wmic', [
           'OS',
           'get',
@@ -1061,8 +1061,8 @@ class MemoryCleaner {
           final totalMemoryKB = int.parse(totalMemoryMatch.group(1)!);
           return totalMemoryKB ~/ 1024; // 转换为MB
         }
-      } else if (!kIsWeb && platform.Platform.isLinux) {
-        final file = File('/proc/meminfo');
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        final file = io.File('/proc/meminfo');
         final content = await file.readAsString();
         
         // 检查是否已取消
@@ -1095,7 +1095,7 @@ class MemoryCleaner {
         throw OperationCanceledError();
       }
       
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         final result = await runExecutableArguments('wmic', [
           'cpu',
           'get',
@@ -1114,7 +1114,7 @@ class MemoryCleaner {
         if (cpuMatch != null) {
           return double.parse(cpuMatch.group(1)!);
         }
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         // 检查是否已取消
         if (_currentOperation?.isCanceled ?? false) {
           throw OperationCanceledError();
@@ -1151,7 +1151,7 @@ class MemoryCleaner {
         throw OperationCanceledError('System load check canceled');
       }
       
-      if (!kIsWeb && platform.Platform.isLinux) {
+      if (!kIsWeb && io.Platform.isLinux) {
         final result = await runExecutableArguments('uptime', []);
         
         // 检查操作是否已取消
@@ -1303,7 +1303,7 @@ class MemoryCleaner {
         throw OperationCanceledError('File system cache cleanup canceled');
       }
       
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上使用安全的命令清理文件系统缓存
         // 使用特定命令清理SuperFetch和ReadyBoost缓存
         await runExecutableArguments('powershell', [
@@ -1337,7 +1337,7 @@ class MemoryCleaner {
         
         // 刷新DNS缓存
         await runExecutableArguments('ipconfig', ['/flushdns']);
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         // 在Linux上清理文件系统缓存
         await runExecutableArguments('sync', []);
         await runExecutableArguments(
@@ -1358,7 +1358,7 @@ class MemoryCleaner {
         throw OperationCanceledError('System services cache cleanup canceled');
       }
       
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上安全地清理特定服务缓存
         // 先停止并重新启动Windows Update服务（避免强制重启）
         await runExecutableArguments('net', ['stop', 'wuauserv', '/y']);
@@ -1413,7 +1413,7 @@ class MemoryCleaner {
         throw OperationCanceledError('Process working set cleanup canceled');
       }
 
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // Windows下使用多种方法清理进程工作集，确保至少有一种方法能成功
         final List<Future<void> Function()> cleanupMethods = [
           _cleanProcessWorkingSetMethod1, // 方法1: WMI内存优化
@@ -1476,7 +1476,7 @@ class MemoryCleaner {
         final afterMemory = await _getUsedMemoryMB();
         final freedMemory = beforeMemory - afterMemory;
         log.LogManager.logInfo('内存清理完成，估计释放: ${freedMemory.toStringAsFixed(2)} MB', 'MemoryCleaner');
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         // 检查操作是否已取消
         if (_currentOperation?.isCanceled ?? false) {
           throw OperationCanceledError('Process working set cleanup canceled');
@@ -1562,7 +1562,7 @@ class MemoryCleaner {
         throw OperationCanceledError('Page file optimization canceled');
       }
       
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 分页文件优化方案：安全模式下优化，不修改系统设置，只优化当前状态
         log.LogManager.logDebug('执行分页文件状态优化', 'MemoryCleaner');
         
@@ -1619,7 +1619,7 @@ class MemoryCleaner {
       }
       
       // 清理回收站（更适合放在这里，而不是文件系统缓存清理中）
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         try {
           // 检查操作是否已取消
           if (_currentOperation?.isCanceled ?? false) {
@@ -1647,7 +1647,7 @@ class MemoryCleaner {
       }
       
       // 清理系统临时文件夹
-      final systemTempDir = Directory(!kIsWeb ? platform.Platform.environment['TEMP'] ?? '/tmp' : '');
+      final systemTempDir = io.Directory(!kIsWeb ? io.Platform.environment['TEMP'] ?? '/tmp' : '');
       if (await systemTempDir.exists()) {
         deletedCount += await _deleteDirectoryContents(systemTempDir);
       }
@@ -1658,7 +1658,7 @@ class MemoryCleaner {
       }
       
       // 清理用户临时文件夹
-      final userTempDir = Directory(!kIsWeb ? platform.Platform.environment['TMP'] ?? '/var/tmp' : '');
+      final userTempDir = io.Directory(!kIsWeb ? io.Platform.environment['TMP'] ?? '/var/tmp' : '');
       if (await userTempDir.exists() &&
           userTempDir.path != systemTempDir.path) {
         deletedCount += await _deleteDirectoryContents(userTempDir);
@@ -1670,11 +1670,11 @@ class MemoryCleaner {
       }
       
       // 清理Windows更新缓存（Windows系统）
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         try {
           log.LogManager.logInfo('开始清理Windows更新缓存', 'MemoryCleaner');
           final softwareDistributionDir = 
-              Directory(r'C:\Windows\SoftwareDistribution\Download');
+              io.Directory(r'C:\Windows\SoftwareDistribution\Download');
           if (await softwareDistributionDir.exists()) {
             deletedCount +=
                 await _deleteDirectoryContents(softwareDistributionDir);
@@ -1699,7 +1699,7 @@ class MemoryCleaner {
   }
 
   // 删除目录内容但保留目录本身
-  Future<int> _deleteDirectoryContents(Directory directory) async {
+  Future<int> _deleteDirectoryContents(io.Directory directory) async {
     int deletedCount = 0;
     int checkInterval = 100; // 每处理100个文件检查一次取消状态
 
@@ -1719,10 +1719,10 @@ class MemoryCleaner {
         }
         
         try {
-          if (entity is File) {
-            await entity.delete();
+          if (entity is platform.File) {
+            await (entity as io.File).delete();
             deletedCount++;
-          } else if (entity is Directory) {
+          } else if (entity is io.Directory) {
             // 稍后再删除目录，先删除文件
           }
         } catch (_) {
@@ -1738,7 +1738,7 @@ class MemoryCleaner {
       // 删除空目录
       final dirEntities =
           await directory.list(recursive: true, followLinks: false).toList();
-      final directories = dirEntities.whereType<Directory>().toList();
+      final directories = dirEntities.whereType<io.Directory>().toList();
 
       int dirDeletedCount = 0;
       for (final dir in directories.reversed) {

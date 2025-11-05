@@ -2,13 +2,13 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../modules/log_manager.dart' as log;
 // 根据平台条件导入文件系统库
-import 'dart:io' if (dart.library.html) 'dart:html' as platform;
+import 'dart:io' if (dart.library.html) 'dart:html' as io;
 
 /// 权限工具类，用于检查和请求系统权限
 class PermissionUtils {
   /// 检查是否有管理员权限（Windows系统）
   static Future<bool> hasAdminRights() async {
-    if (kIsWeb || !platform.Platform.isWindows) {
+    if (kIsWeb) {
       return false;
     }
 
@@ -28,7 +28,7 @@ class PermissionUtils {
 
   /// 请求管理员权限（Windows系统）
   static Future<bool> requestAdminRights() async {
-    if (kIsWeb || !platform.Platform.isWindows) {
+    if (kIsWeb) {
       return false;
     }
 
@@ -46,7 +46,7 @@ class PermissionUtils {
 
   /// 检查是否有sudo权限（Linux系统）
   static Future<bool> hasSudoRights() async {
-    if (kIsWeb || !platform.Platform.isLinux) {
+    if (kIsWeb) {
       return false;
     }
 
@@ -63,7 +63,7 @@ class PermissionUtils {
 
   /// 请求sudo权限（Linux系统）
   static Future<bool> requestSudoRights() async {
-    if (kIsWeb || !platform.Platform.isLinux) {
+    if (kIsWeb) {
       return false;
     }
 

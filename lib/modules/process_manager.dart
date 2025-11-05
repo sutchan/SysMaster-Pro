@@ -1,7 +1,9 @@
 ﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:process_run/process_run.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:io' if (dart.library.html) 'dart:html' as io;
+import 'package:process_run/process_run.dart' as pr;
 import './log_manager.dart' as log;
 
 /// 进程优先级枚举
@@ -119,10 +121,10 @@ class ProcessManager {
     final processes = <ProcessInfo>[];
 
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上获取进程信息
         processes.addAll(await _getWindowsProcesses());
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
         // 在Linux/Mac上获取进程信息
         processes.addAll(await _getUnixProcesses());
       }
@@ -196,7 +198,7 @@ class ProcessManager {
 
     try {
       // 使用PowerShell获取更全面的进程信息，减少多次调用外部命令，并包含父进程ID
-      final result = await runExecutableArguments('powershell', [
+      final result = await pr.runExecutableArguments('powershell', [
         '-Command',
         "Get-Process | Select-Object Id, Name, Path, WorkingSet, CPU, StartTime, Description, @{Name='ParentId'; Expression={\$_.Parent.Id}} | ConvertTo-Json -Depth 2"
       ]);
@@ -278,7 +280,7 @@ class ProcessManager {
         ''';
 
         final usernameResult =
-            await runExecutableArguments('powershell', ['-Command', script]);
+            await pr.runExecutableArguments('powershell', ['-Command', script]);
 
         final usernameJsonData = usernameResult.stdout.toString().trim();
         if (usernameJsonData.isNotEmpty && usernameJsonData != 'null') {
@@ -334,12 +336,12 @@ class ProcessManager {
 
     try {
       // 在Unix系统上，使用ps命令获取进程信息
-      final result = await platform.runExecutableArguments('ps', [
+      final result = await pr.runExecutableArguments('ps', [
         'aux',
       ]);
 
       // 获取父进程ID信息
-      final ppidResult = await runExecutableArguments('ps', ['-eo', 'pid,ppid,comm']);
+      final ppidResult = await pr.runExecutableArguments('ps', ['-eo', 'pid,ppid,comm']);
       final Map<int, int> processParentMap = {};
       
       if (ppidResult.exitCode == 0) {
@@ -433,10 +435,10 @@ class ProcessManager {
         return false;
       }
 
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上终止进程
         return await _terminateWindowsProcess(processId, force);
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
         // 在Unix系统上终止进程
         return await _terminateUnixProcess(processId, force);
       }
@@ -458,24 +460,24 @@ class ProcessManager {
         return false;
       }
 
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上使用taskkill命令强制结束无响应进程
-        await runExecutableArguments('taskkill', [
+        await pr.runExecutableArguments('taskkill', [
           '/PID',
           processId.toString(),
           '/F',
           '/T'
         ]);
         log.LogManager.logInfo('Windows上强制结束无响应进程成功', 'ProcessManager');
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         // 在Linux上使用kill -9强制终止进程
-        platform.Process.killPid(processId, platform.ProcessSignal.sigkill);
+        io.Process.killPid(processId, io.ProcessSignal.sigkill);
         // 等待进程终止
         await Future.delayed(const Duration(milliseconds: 500));
         log.LogManager.logInfo('Linux上强制结束无响应进程成功', 'ProcessManager');
-      } else if (!kIsWeb && platform.Platform.isMacOS) {
+      } else if (!kIsWeb && io.Platform.isMacOS) {
         // 在macOS上使用kill -9强制终止进程
-        platform.Process.killPid(processId, platform.ProcessSignal.sigkill);
+        io.Process.killPid(processId, io.ProcessSignal.sigkill);
         log.LogManager.logInfo('macOS上强制结束无响应进程成功', 'ProcessManager');
       }
 
@@ -492,9 +494,9 @@ class ProcessManager {
     final unresponsiveProcesses = <ProcessInfo>[];
 
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上使用PowerShell检测无响应进程
-        final result = await runExecutableArguments('powershell', [
+        final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           "Get-Process | Where-Object { !\$_.Responding } | Select-Object Id, ProcessName, Path, CPU, WorkingSet, StartTime, UserName | ConvertTo-Json"
         ]);
@@ -515,7 +517,7 @@ class ProcessManager {
             }
           }
         }
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         // Linux上的简单检测逻辑
         // 这里使用基本方法，实际实现可能需要更复杂的检测机制
         final processes = await getRunningProcesses();
@@ -525,9 +527,9 @@ class ProcessManager {
             unresponsiveProcesses.add(process);
           }
         }
-      } else if (!kIsWeb && platform.Platform.isMacOS) {
+      } else if (!kIsWeb && io.Platform.isMacOS) {
         // macOS上使用ps命令获取进程状态
-          final result = await platform.runExecutableArguments('ps', [
+          final result = await pr.runExecutableArguments('ps', [
           '-eo',
           'pid,command,%cpu,rss,start,user,state'
         ]);
@@ -561,7 +563,7 @@ class ProcessManager {
   /// 在Windows上终止进程
   Future<bool> _terminateWindowsProcess(int processId, bool force) async {
     try {
-      await runExecutableArguments('powershell', [
+      await pr.runExecutableArguments('powershell', [
         '-Command',
         force
             ? "Stop-Process -Id $processId -Force"
@@ -580,7 +582,7 @@ class ProcessManager {
   Future<bool> _terminateUnixProcess(int processId, bool force) async {
     try {
       final signal = force ? 'KILL' : 'TERM';
-      await runExecutableArguments('kill', [
+      await pr.runExecutableArguments('kill', [
         '-$signal',
         processId.toString(),
       ]);
@@ -596,13 +598,13 @@ class ProcessManager {
   /// 检查进程是否正在运行
   Future<bool> isProcessRunning(int processId) async {
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
-        final checkResult = await runExecutableArguments('powershell', [
+      if (!kIsWeb && io.Platform.isWindows) {
+        final checkResult = await pr.runExecutableArguments('powershell', [
           '-Command',
           "Get-Process -Id $processId -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count"
         ]);
         return int.tryParse(checkResult.stdout.toString().trim()) == 1;
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
         // 在Unix系统上，检查/proc/$pid目录是否存在
         final processDir = Directory('/proc/$processId');
         return await processDir.exists();
@@ -618,14 +620,14 @@ class ProcessManager {
     log.LogManager.logInfo('获取进程ID: $processId 的优先级', 'ProcessManager');
 
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
-        final result = await runExecutableArguments('powershell', [
+      if (!kIsWeb && io.Platform.isWindows) {
+        final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           "Get-CimInstance Win32_Process -Filter 'ProcessId = $processId' | Select-Object -ExpandProperty Priority"
         ]);
         return int.tryParse(result.stdout.toString().trim());
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
-        final reniceResult = await runExecutableArguments('renice', [
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
+        final reniceResult = await pr.runExecutableArguments('renice', [
           '-n',
           '0',
           '-p',
@@ -650,7 +652,7 @@ class ProcessManager {
     log.LogManager.logInfo('检测进程ID: $processId 是否无响应', 'ProcessManager');
 
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上使用PowerShell检查进程是否响应
         final script = '''
           try {
@@ -661,17 +663,17 @@ class ProcessManager {
           }
         ''';
         
-        final result = await runExecutableArguments('powershell', [
+        final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           script
         ]);
         
         log.LogManager.logDebug('Windows进程响应状态检查结果: ${result.stdout}', 'ProcessManager');
         return result.stdout.toString().trim().toLowerCase() == 'true';
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
         // Unix/Linux没有直接的无响应检测API
         // 这里使用一个启发式方法：检查进程状态
-        final result = await runExecutableArguments('ps', [
+        final result = await pr.runExecutableArguments('ps', [
           '-o', 'stat=',
           '-p', processId.toString()
         ]);
@@ -700,18 +702,18 @@ class ProcessManager {
         return false;
       }
 
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上使用PowerShell的Stop-Process -Force命令
-        final result = await runExecutableArguments('powershell', [
+        final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           'Stop-Process -Id $processId -Force -ErrorAction Stop'
         ]);
         
         log.LogManager.logInfo('Windows强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
         return result.exitCode == 0;
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
         // 在Unix系统上使用kill -9强制终止进程
-        final result = await runExecutableArguments('kill', [
+        final result = await pr.runExecutableArguments('kill', [
           '-9',
           processId.toString()
         ]);
@@ -771,7 +773,7 @@ class ProcessManager {
       final priorityValue = priorityValues[priority]!;
 
       // 使用PowerShell设置进程优先级
-      await runExecutableArguments('powershell', [
+      await pr.runExecutableArguments('powershell', [
         '-Command',
         "\$process = Get-Process -Id $processId; \$process.PriorityClass = [System.Diagnostics.ProcessPriorityClass]$priorityValue; \$process.PriorityClass"
       ]);
@@ -800,7 +802,7 @@ class ProcessManager {
       final priorityValue = priorityValues[priority]!;
 
       // 使用renice命令设置优先级
-      await runExecutableArguments('renice', [
+      await pr.runExecutableArguments('renice', [
         '-n',
         priorityValue.toString(),
         '-p',

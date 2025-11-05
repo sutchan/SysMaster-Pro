@@ -11,6 +11,7 @@ import 'screens/system_optimizer_screen.dart';
 import 'screens/network_monitor_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/performance_monitor_screen.dart';
+import 'screens/cleanup_history_screen.dart';
 import 'modules/log_manager.dart' as log;
 
 import 'utils/config_manager.dart';
@@ -192,6 +193,8 @@ class _MainNavigatorState extends State<MainNavigator> {
     // Web平台上网络监控功能可以保留，但功能会有限制
     NetworkMonitorScreen(),
     LogViewerScreen(),
+    // 清理历史记录页面
+    CleanupHistoryScreen(),
   ];
 
   void _onItemSelected(int index) {

@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
-import 'dart:io' as platform;
-import 'dart:log' as developer;
+import 'dart:io' as io;
+import 'dart:developer' as developer;
+
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -32,7 +33,7 @@ class LogEntry {
 /// 日志管理器类，提供静态日志方法
 class LogManager {
   static String _logFilePath = 'sysmaster_default.log'; // 默认值，避免未初始化错误
-  static Directory _logDirectory = Directory.systemTemp;
+  static platform.Directory _logDirectory = platform.Directory.systemTemp;
   static LogLevel _currentLogLevel = LogLevel.info;
   static int _maxLogSizeMB = 20; // 默认最大日志大小（MB）
   static bool _isInitialized = false;
@@ -54,7 +55,7 @@ class LogManager {
     try {
       // 同步设置一个安全的默认路径，确保_logFilePath不会未初始化
       try {
-        _logDirectory = Directory.systemTemp;
+        _logDirectory = platform.Directory.systemTemp;
         _logFilePath = '${_logDirectory.path}/sysmaster_${DateTime.now().millisecondsSinceEpoch}.log';
       } catch (e) {
         // 最后的安全保障
@@ -87,7 +88,7 @@ class LogManager {
       // 尝试使用应用支持目录，但处理可能的绑定未初始化错误
       try {
         final directory = await getApplicationSupportDirectory();
-        _logDirectory = Directory('${directory.path}/logs');
+        _logDirectory = platform.Directory('${directory.path}/logs');
         if (!await _logDirectory.exists()) {
           await _logDirectory.create(recursive: true);
         }
@@ -96,19 +97,19 @@ class LogManager {
         // 检查是否是绑定未初始化错误
         if (e.toString().contains('Binding has not yet been initialized')) {
           // 在测试环境中，使用系统临时目录或当前目录
-          _logDirectory = Directory.systemTemp;
+          _logDirectory = platform.Directory.systemTemp;
           _logFilePath = '${_logDirectory.path}/sysmaster_${DateTime.now().millisecondsSinceEpoch}.log';
           _fallbackLog('WARNING', '测试环境：使用系统临时目录作为日志目录');
         } else {
           // 其他错误，使用当前工作目录
-          _logDirectory = Directory.current;
+          _logDirectory = platform.Directory.current;
           _logFilePath = 'sysmaster_${DateTime.now().millisecondsSinceEpoch}.log';
           _fallbackLog('WARNING', '无法创建标准日志目录，使用当前目录: $e');
         }
       }
     } catch (e) {
       // 最后确保即使发生错误也有可用的日志路径
-      _logDirectory = Directory.systemTemp;
+      _logDirectory = platform.Directory.systemTemp;
       _logFilePath = '${_logDirectory.path}/sysmaster_last_resort.log';
       _fallbackLog('ERROR', '设置日志文件路径失败，使用最后备选路径: $e');
     }
@@ -120,7 +121,7 @@ class LogManager {
   }
 
   /// 获取日志目录
-  static Directory getLogDirectory() {
+  static platform.Directory getLogDirectory() {
     return _logDirectory;
   }
 
@@ -134,7 +135,7 @@ class LogManager {
 
       final logFilePath =
           '${_logDirectory.path}/sysmaster_${DateFormat('yyyyMMdd').format(date)}.log';
-      final logFile = File(logFilePath);
+      final logFile = platform.File(logFilePath);
 
       if (await logFile.exists()) {
         final lines = await logFile.readAsLines();
@@ -211,8 +212,8 @@ class LogManager {
       // DateFormat instance created when needed
 
       for (var file in files) {
-        if (file is File) {
-          final fileName = file.path.split(platform.Platform.pathSeparator).last;
+        if (file is io.File) {
+          final fileName = file.path.split(io.Platform.pathSeparator).last;
           final match = RegExp(r'sysmaster_(\d{8})\.log').firstMatch(fileName);
           if (match != null) {
             try {
@@ -274,7 +275,7 @@ class LogManager {
 
       final files = await _logDirectory.list().toList();
       for (var file in files) {
-        if (file is File && file.path.endsWith('.log')) {
+        if (file is platform.File && file.path.endsWith('.log')) {
           await file.delete();
         }
       }
@@ -309,7 +310,7 @@ class LogManager {
       return _logDirectory.path;
     } catch (e) {
       _fallbackLog('ERROR', '获取日志文件夹路径失败: $e');
-      return Directory.systemTemp.path;
+      return platform.Directory.systemTemp.path;
     }
   }
 
@@ -426,7 +427,7 @@ class LogManager {
     }
 
     // 使用fallbackLog替代直接的print调用，避免linter警告
-    final logEntry = colorCode.isNotEmpty && !kIsWeb && platform.Platform.isWindows
+    final logEntry = colorCode.isNotEmpty && !kIsWeb && io.Platform.isWindows
         ? entry.toString()
         : '$colorCode${entry.toString()}$resetCode';
     _fallbackLog(entry.level.name.toUpperCase(), logEntry);
@@ -436,9 +437,9 @@ class LogManager {
   static void _writeToLogFile(LogLevel level, String message, String source) {
     try {
       final entry = LogEntry(DateTime.now(), level, message, source);
-      final logFile = File(_logFilePath);
+      final logFile = platform.File(_logFilePath);
       logFile.writeAsStringSync('${entry.toString()}\n',
-          mode: FileMode.append, flush: true);
+          mode: platform.FileMode.append, flush: true);
     } catch (e) {
       // 避免日志写入失败影响应用程序运行
       _fallbackLog('ERROR', '写入日志文件失败: $e');

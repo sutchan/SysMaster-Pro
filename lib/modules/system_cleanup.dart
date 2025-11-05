@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
+// 导入io包用于Platform引用
+import 'dart:io' as io;
 // 根据平台条件导入文件系统库
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import '../modules/log_manager.dart' as log;
@@ -143,20 +144,20 @@ class SystemCleanup {
       // 定义要扫描的垃圾文件目录（按平台区分）
       final List<String> trashDirectories = [];
 
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // Windows系统垃圾文件位置
         _addWindowsTrashDirectories(trashDirectories);
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         // Linux系统垃圾文件位置
         _addLinuxTrashDirectories(trashDirectories);
-      } else if (!kIsWeb && platform.Platform.isMacOS) {
+      } else if (!kIsWeb && io.Platform.isMacOS) {
         // macOS系统垃圾文件位置
         _addMacOSTrashDirectories(trashDirectories);
       }
 
       // 扫描每个目录
       for (final directory in trashDirectories) {
-        final dir = Directory(directory);
+        final dir = platform.Directory(directory);
         if (await dir.exists()) {
           try {
             final result = await _scanDirectoryWithStats(directory, true);
@@ -204,11 +205,11 @@ class SystemCleanup {
           : [];
 
       if (directoriesToClean.isEmpty) {
-        if (!kIsWeb && platform.Platform.isWindows) {
+        if (!kIsWeb && io.Platform.isWindows) {
           _addWindowsTrashDirectories(directoriesToClean);
-        } else if (!kIsWeb && platform.Platform.isLinux) {
+        } else if (!kIsWeb && io.Platform.isLinux) {
           _addLinuxTrashDirectories(directoriesToClean);
-        } else if (!kIsWeb && platform.Platform.isMacOS) {
+        } else if (!kIsWeb && io.Platform.isMacOS) {
           _addMacOSTrashDirectories(directoriesToClean);
         }
       }
@@ -221,7 +222,7 @@ class SystemCleanup {
           continue;
         }
 
-        final dir = Directory(directory);
+        final dir = platform.Directory(directory);
         if (await dir.exists()) {
           try {
             final result = await _cleanDirectoryWithStats(
@@ -264,7 +265,7 @@ class SystemCleanup {
     log.LogManager.logInfo('开始扫描目录: $path', 'SystemCleanup');
 
     try {
-      final dir = Directory(path);
+      final dir = platform.Directory(path);
       if (!await dir.exists()) {
         return ScanResult(
           success: false,
@@ -295,7 +296,7 @@ class SystemCleanup {
     log.LogManager.logInfo('开始清理目录: $path', 'SystemCleanup');
 
     try {
-      final dir = Directory(path);
+      final dir = platform.Directory(path);
       if (!await dir.exists()) {
         return CleanupResult(
           success: false,
@@ -331,7 +332,7 @@ class SystemCleanup {
         '开始安全删除文件: $filePath, 覆盖次数: $overwritePasses', 'SystemCleanup');
 
     try {
-      final file = File(filePath);
+      final file = platform.File(filePath);
       
       // 检查文件是否存在
       if (!await file.exists()) {
@@ -387,7 +388,7 @@ class SystemCleanup {
         
         // 对于超大文件，只覆盖文件开头和结尾
         if (fileSize > 100 * 1024 * 1024) {
-          RandomAccessFile raf = await file.open(mode: FileMode.write);
+          platform.RandomAccessFile raf = await file.open(mode: platform.FileMode.write);
           try {
             // 覆盖文件开头
             await raf.writeFrom(overwriteData);
@@ -402,7 +403,7 @@ class SystemCleanup {
           }
         } else {
           // 标准文件覆盖逻辑
-          RandomAccessFile raf = await file.open(mode: FileMode.write);
+          platform.RandomAccessFile raf = await file.open(mode: platform.FileMode.write);
           try {
             int written = 0;
             while (written < fileSize) {
@@ -449,7 +450,7 @@ class SystemCleanup {
       int totalFreedSpaceBytes = 0;
       final List<String> cleanedPaths = [];
 
-      if (kIsWeb || !platform.Platform.isWindows) {
+      if (kIsWeb || !io.Platform.isWindows) {
         log.LogManager.logWarning('浏览器数据清理仅支持Windows平台', 'SystemCleanup');
         return CleanupResult(
           success: false,
@@ -457,7 +458,7 @@ class SystemCleanup {
         );
       }
 
-      final userProfile = !kIsWeb ? platform.Platform.environment['USERPROFILE'] ?? '' : '';
+      final userProfile = !kIsWeb ? io.Platform.environment['USERPROFILE'] ?? '' : '';
       if (userProfile.isEmpty) {
         return CleanupResult(
           success: false,
@@ -521,7 +522,7 @@ class SystemCleanup {
       for (final entry in pathsToClean.entries) {
         for (final path in entry.value) {
           try {
-            final dir = Directory(path);
+            final dir = platform.Directory(path);
             if (await dir.exists()) {
               final result = await _deleteDirectoryContentsWithStats(dir);
               totalCleanedFiles += (result['files'] as num? ?? 0).toInt();
@@ -529,7 +530,7 @@ class SystemCleanup {
               cleanedPaths.add(path);
             }
 
-            final file = File(path);
+            final file = platform.File(path);
             if (await file.exists()) {
               final fileSize = await file.length();
               await file.delete();
@@ -571,9 +572,9 @@ class SystemCleanup {
       final List<OptimizationSuggestion> suggestions = [];
 
       // 检查Windows临时文件夹大小
-      if (!kIsWeb && platform.Platform.isWindows) {
-        final tempDir =
-            Directory(platform.Platform.environment['TEMP'] ?? 'C:\Windows\Temp');
+      if (!kIsWeb && io.Platform.isWindows) {
+        final tempDir = 
+            platform.Directory(io.Platform.environment['TEMP'] ?? 'C:\Windows\Temp');
         if (await tempDir.exists()) {
           final result = await _scanDirectoryWithStats(tempDir.path, true);
           final tempSize = result['sizeBytes'] ?? 0;
@@ -705,14 +706,14 @@ class SystemCleanup {
     final List<String> files = [];
 
     try {
-      final dir = Directory(dirPath);
+      final dir = platform.Directory(dirPath);
       if (!await dir.exists()) {
         return {'fileCount': 0, 'sizeBytes': 0, 'files': []};
       }
 
       final stream = dir.list(recursive: recursive, followLinks: false);
       await for (final entity in stream) {
-        if (entity is File) {
+        if (entity is platform.File) {
           try {
             final fileSize = await entity.length();
             fileCount++;
@@ -746,7 +747,7 @@ class SystemCleanup {
     int freedSpaceBytes = 0;
 
     try {
-      final dir = Directory(dirPath);
+      final dir = platform.Directory(dirPath);
       if (!await dir.exists()) {
         return {'files': 0, 'spaceBytes': 0};
       }
@@ -755,7 +756,7 @@ class SystemCleanup {
       final cutoffDate = DateTime.now().subtract(Duration(days: maxAgeDays));
 
       await for (final entity in stream) {
-        if (entity is File) {
+        if (entity is platform.File) {
           try {
             // 检查文件扩展名
             if (extensions.isNotEmpty) {
@@ -798,7 +799,7 @@ class SystemCleanup {
 
   /// 删除目录内容并统计删除的文件数和释放的空间
   Future<Map<String, dynamic>> _deleteDirectoryContentsWithStats(
-      Directory dir) async {
+      platform.Directory dir) async {
     int deletedFiles = 0;
     int freedSpaceBytes = 0;
 
@@ -811,12 +812,12 @@ class SystemCleanup {
 
       for (final entry in entries) {
         try {
-          if (entry is File) {
+          if (entry is platform.File) {
             final fileSize = await entry.length();
             await entry.delete();
             deletedFiles++;
             freedSpaceBytes += fileSize;
-          } else if (entry is Directory) {
+          } else if (entry is platform.Directory) {
             final result = await _deleteDirectoryContentsWithStats(entry);
             deletedFiles += (result['files'] as num? ?? 0).toInt();
             freedSpaceBytes += (result['spaceBytes'] as num? ?? 0).toInt();

@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen>
   Timer? _performanceTimer;
   String _selectedTab = '性能'; // 修改为非final，以便响应tab切换
   bool _isLoading = true;
-  bool _isWebPlatform = kIsWeb;
+  final bool _isWebPlatform = kIsWeb;
 
   // 系统优化相关
   late AnimationController _fadeController;

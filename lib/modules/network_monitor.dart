@@ -1,4 +1,5 @@
-﻿import 'dart:io' as platform;
+﻿import 'dart:io' as io;
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -205,14 +206,14 @@ class NetworkMonitor {
     log.LogManager.logInfo('获取网络接口信息', 'NetworkMonitor');
     
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         return await _getWindowsNetworkInterfaces();
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         return await _getLinuxNetworkInterfaces();
-      } else if (!kIsWeb && platform.Platform.isMacOS) {
+      } else if (!kIsWeb && io.Platform.isMacOS) {
         return await _getMacOSNetworkInterfaces();
       } else {
-        log.LogManager.logWarning('不支持的平台: ${!kIsWeb ? platform.Platform.operatingSystem : 'Web'}', 'NetworkMonitor');
+        log.LogManager.logDebug('当前操作系统平台: ${!kIsWeb ? io.Platform.operatingSystem : 'Web'}', 'NetworkMonitor');
         return [];
       }
     } catch (e) {
@@ -223,12 +224,18 @@ class NetworkMonitor {
 
   /// 获取Windows网络接口信息
   Future<List<NetworkInterfaceInfo>> _getWindowsNetworkInterfaces() async {
+    // Web平台不支持Process API
+    if (kIsWeb) {
+      log.LogManager.logDebug('Web平台不支持获取Windows网络接口信息', 'NetworkMonitor');
+      return [];
+    }
+    
     final interfaces = <NetworkInterfaceInfo>[];
     
     try {
       log.LogManager.logDebug('开始获取Windows网络接口信息', 'NetworkMonitor');
       // 使用PowerShell获取网络接口信息
-      final result = await platform.Process.run(
+      final result = await io.Process.run(
         'powershell',
         [
           '-Command',
@@ -271,7 +278,7 @@ class NetworkMonitor {
           final ipv4Addresses = <String>[];
           final ipv6Addresses = <String>[];
           
-          final ipResult = await platform.Process.run(
+          final ipResult = await io.Process.run(
             'powershell',
             [
               '-Command',
@@ -335,11 +342,17 @@ class NetworkMonitor {
 
   /// 获取Linux网络接口信息
   Future<List<NetworkInterfaceInfo>> _getLinuxNetworkInterfaces() async {
+    // Web平台不支持文件系统操作
+    if (kIsWeb) {
+      log.LogManager.logDebug('Web平台不支持获取Linux网络接口信息', 'NetworkMonitor');
+      return [];
+    }
+    
     final interfaces = <NetworkInterfaceInfo>[];
     
     try {
       // 读取/proc/net/dev获取网络接口信息
-      final devFile = File('/proc/net/dev');
+    final devFile = io.File('/proc/net/dev');
       final content = await devFile.readAsString();
       
       final lines = content.split('\n');
@@ -377,12 +390,12 @@ class NetworkMonitor {
         type = NetworkInterfaceType.loopback;
       } else {
         // 检查是否为无线接口
-        final wirelessPath = Directory('/sys/class/net/$interfaceName/wireless');
+      final wirelessPath = io.Directory('/sys/class/net/$interfaceName/wireless');
         if (await wirelessPath.exists()) {
           type = NetworkInterfaceType.wireless;
         } else {
           // 检查是否为虚拟接口
-          final virtualFile = File('/sys/class/net/$interfaceName/device');
+      final virtualFile = io.File('/sys/class/net/$interfaceName/device');
           if (!await virtualFile.exists()) {
             type = NetworkInterfaceType.virtual;
           } else {
@@ -392,14 +405,14 @@ class NetworkMonitor {
       }
       
       // 获取MAC地址
-      final macFile = File('/sys/class/net/$interfaceName/address');
+      final macFile = io.File('/sys/class/net/$interfaceName/address');
       String macAddress = '';
       if (await macFile.exists()) {
         macAddress = await macFile.readAsString().then((value) => value.trim());
       }
       
       // 获取MTU
-      final mtuFile = File('/sys/class/net/$interfaceName/mtu');
+      final mtuFile = io.File('/sys/class/net/$interfaceName/mtu');
       int mtu = 1500;
       if (await mtuFile.exists()) {
         final mtuStr = await mtuFile.readAsString().then((value) => value.trim());
@@ -407,7 +420,7 @@ class NetworkMonitor {
       }
       
       // 检查接口是否激活
-      final operstateFile = File('/sys/class/net/$interfaceName/operstate');
+      final operstateFile = io.File('/sys/class/net/$interfaceName/operstate');
       bool isActive = false;
       if (await operstateFile.exists()) {
         final state = await operstateFile.readAsString().then((value) => value.trim());
@@ -418,24 +431,27 @@ class NetworkMonitor {
       final ipv4Addresses = <String>[];
       final ipv6Addresses = <String>[];
       
-      final interfaces = await NetworkInterface.list();
-      for (final interface in interfaces) {
-        if (interface.name == interfaceName) {
-          for (final address in interface.addresses) {
-            if (address.address.contains(':')) {
-              ipv6Addresses.add(address.address);
-            } else {
-              ipv4Addresses.add(address.address);
+      if (!kIsWeb) {
+        final interfaces = await io.NetworkInterface.list();
+        for (final interface in interfaces) {
+          if (interface.name == interfaceName) {
+            for (final address in interface.addresses) {
+              if (address.address.contains(':')) {
+                ipv6Addresses.add(address.address);
+              } else {
+                ipv4Addresses.add(address.address);
+              }
             }
+            break;
           }
-          break;
         }
       }
       
       // 获取网速（需要sudo权限）
       int speedMbps = 0;
-      try {
-        final result = await platform.Process.run(
+      if (!kIsWeb) {
+        try {
+          final result = await io.Process.run(
           'cat',
           ['/sys/class/net/$interfaceName/speed'],
           stdoutEncoding: utf8,
@@ -443,8 +459,9 @@ class NetworkMonitor {
         if (result.exitCode == 0) {
           speedMbps = int.tryParse(result.stdout.trim()) ?? 0;
         }
-      } catch (e) {
-        // 获取速度失败，忽略错误
+        } catch (e) {
+          // 获取速度失败，忽略错误
+        }
       }
       
       return NetworkInterfaceInfo(
@@ -466,11 +483,17 @@ class NetworkMonitor {
 
   /// 获取MacOS网络接口信息
   Future<List<NetworkInterfaceInfo>> _getMacOSNetworkInterfaces() async {
+    // Web平台不支持Process API
+    if (kIsWeb) {
+      log.LogManager.logDebug('Web平台不支持获取MacOS网络接口信息', 'NetworkMonitor');
+      return [];
+    }
+    
     final interfaces = <NetworkInterfaceInfo>[];
     
     try {
       // 使用networksetup命令获取接口信息
-      final result = await platform.Process.run(
+      final result = await io.Process.run(
         'networksetup',
         ['-listallhardwareports'],
         stdoutEncoding: utf8,
@@ -513,7 +536,7 @@ class NetworkMonitor {
             }
             
             // 检查接口是否激活
-            final statusResult = await platform.Process.run(
+            final statusResult = await io.Process.run(
               'ifconfig',
               [name],
               stdoutEncoding: utf8,
@@ -524,7 +547,7 @@ class NetworkMonitor {
             final ipv4Addresses = <String>[];
             final ipv6Addresses = <String>[];
             
-            final ifconfigResult = await platform.Process.run(
+            final ifconfigResult = await io.Process.run(
               'ifconfig',
               [name],
               stdoutEncoding: utf8,
@@ -585,13 +608,13 @@ class NetworkMonitor {
     final stats = <String, NetworkTrafficStats>{};
     
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         final windowsStats = await _getWindowsNetworkTrafficStats();
         stats.addAll(windowsStats);
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         final linuxStats = await _getLinuxNetworkTrafficStats();
         stats.addAll(linuxStats);
-      } else if (!kIsWeb && platform.Platform.isMacOS) {
+      } else if (!kIsWeb && io.Platform.isMacOS) {
         final macosStats = await _getMacOSNetworkTrafficStats();
         stats.addAll(macosStats);
       }
@@ -608,7 +631,7 @@ class NetworkMonitor {
     
     try {
       // 使用PowerShell获取网络适配器统计信息
-      final result = await platform.Process.run(
+      final result = await io.Process.run(
         'powershell',
         [
           '-Command',
@@ -662,7 +685,7 @@ class NetworkMonitor {
     
     try {
       // 读取/proc/net/dev获取流量统计
-      final devFile = File('/proc/net/dev');
+    final devFile = io.File('/proc/net/dev');
       final content = await devFile.readAsString();
       
       final lines = content.split('\n');
@@ -706,7 +729,7 @@ class NetworkMonitor {
     
     try {
       // 使用netstat命令获取网络统计
-      final result = await platform.Process.run(
+      final result = await io.Process.run(
         'netstat',
         ['-ibn'],
         stdoutEncoding: utf8,
@@ -754,13 +777,13 @@ class NetworkMonitor {
     final connections = <NetworkConnectionInfo>[];
     
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         final windowsConnections = await _getWindowsNetworkConnections();
         connections.addAll(windowsConnections);
-      } else if (!kIsWeb && platform.Platform.isLinux) {
+      } else if (!kIsWeb && io.Platform.isLinux) {
         final linuxConnections = await _getLinuxNetworkConnections();
         connections.addAll(linuxConnections);
-      } else if (!kIsWeb && platform.Platform.isMacOS) {
+      } else if (!kIsWeb && io.Platform.isMacOS) {
         final macosConnections = await _getMacOSNetworkConnections();
         connections.addAll(macosConnections);
       }
@@ -777,7 +800,7 @@ class NetworkMonitor {
     
     try {
       // 使用PowerShell获取网络连接
-      final result = await platform.Process.run(
+      final result = await io.Process.run(
         'powershell',
         [
           '-Command',
@@ -802,7 +825,7 @@ class NetworkMonitor {
         
         // 获取进程ID到进程名称的映射
         final processMap = <int, String>{};
-        final processResult = await platform.Process.run(
+        final processResult = await io.Process.run(
           'powershell',
           [
             '-Command',
@@ -854,7 +877,7 @@ class NetworkMonitor {
         }
         
         // 获取UDP连接
-        final udpResult = await platform.Process.run(
+        final udpResult = await io.Process.run(
           'powershell',
           [
             '-Command',
@@ -907,13 +930,13 @@ class NetworkMonitor {
     final connections = <NetworkConnectionInfo>[];
     
     try {
-      // 使用netstat命令获取连接信息
-      final result = await platform.Process.run(
-        'netstat',
-        ['-tunapl'],
-        stdoutEncoding: utf8,
-        stderrEncoding: utf8,
-      );
+        // 使用netstat命令获取连接信息
+        final result = await io.Process.run(
+          'netstat',
+          ['-tunapl'],
+          stdoutEncoding: utf8,
+          stderrEncoding: utf8,
+        );
       
       if (result.exitCode == 0) {
         final lines = result.stdout.split('\n');
@@ -988,13 +1011,13 @@ class NetworkMonitor {
     final connections = <NetworkConnectionInfo>[];
     
     try {
-      // 使用lsof命令获取网络连接
-      final result = await platform.Process.run(
-        'lsof',
-        ['-i', '-n', '-P'],
-        stdoutEncoding: utf8,
-        stderrEncoding: utf8,
-      );
+        // 使用lsof命令获取网络连接
+        final result = await io.Process.run(
+          'lsof',
+          ['-i', '-n', '-P'],
+          stdoutEncoding: utf8,
+          stderrEncoding: utf8,
+        );
       
       if (result.exitCode == 0) {
         final lines = result.stdout.split('\n');
@@ -1068,16 +1091,16 @@ class NetworkMonitor {
     final dnsServers = <String>[];
     
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
-        final result = await platform.Process.run(
-          'powershell',
-          [
-            '-Command',
-            'Get-NetIPConfiguration | Select-Object -ExpandProperty DNSServer | Select-Object -ExpandProperty ServerAddresses | ConvertTo-Json'
-          ],
-          stdoutEncoding: utf8,
-          stderrEncoding: utf8,
-        );
+        if (!kIsWeb && io.Platform.isWindows) {
+          final result = await io.Process.run(
+            'powershell',
+            [
+              '-Command',
+              'Get-NetIPConfiguration | Select-Object -ExpandProperty DNSServer | Select-Object -ExpandProperty ServerAddresses | ConvertTo-Json'
+            ],
+            stdoutEncoding: utf8,
+            stderrEncoding: utf8,
+          );
         
         if (result.exitCode == 0 && result.stdout.isNotEmpty) {
           final jsonData = jsonDecode(result.stdout);
@@ -1087,9 +1110,9 @@ class NetworkMonitor {
             dnsServers.add(jsonData);
           }
         }
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
-        // 读取/etc/resolv.conf
-        final resolvFile = File('/etc/resolv.conf');
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
+          // 读取/etc/resolv.conf
+          final resolvFile = io.File('/etc/resolv.conf');
         if (await resolvFile.exists()) {
           final content = await resolvFile.readAsString();
           final lines = content.split('\n');

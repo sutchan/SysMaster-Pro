@@ -5,10 +5,10 @@ import '../utils/config_manager.dart';
 import '../modules/log_manager.dart' as log;
 import '../utils/system_monitor_util.dart';
 import '../utils/system_optimizer_util.dart';
-import '../utils/file_util.dart';
+// import '../utils/file_util.dart'; // 暂时注释，需要时取消
 
 // 条件导入文件系统相关库
-import 'dart:io' if (dart.library.html) 'dart:html' as platform;
+import 'dart:io' if (dart.library.html) 'dart:html' as io;
 
 /// 设置页面，允许用户配置应用程序的各项参数
 class SettingsScreen extends StatefulWidget {
@@ -1281,8 +1281,8 @@ class SettingsScreenState extends State<SettingsScreen> {
   void _openSystemInfo() {
     try {
       // 在Windows上打开系统信息
-      if (!kIsWeb && platform.Platform.isWindows) {
-        platform.Process.start('msinfo32.exe', []);
+      if (!kIsWeb && io.Platform.isWindows) {
+        io.Process.start('msinfo32.exe', []);
         log.LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
       } else {
         log.LogManager.logWarning('Web平台不支持运行系统工具', 'SettingsScreen');

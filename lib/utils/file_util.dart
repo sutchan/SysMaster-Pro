@@ -103,6 +103,7 @@ class FileUtil {
       if (kIsWeb) {
         // 在Web平台上使用localStorage读取
         final key = _getStorageKey(filePath);
+        final html = await _importHtml();
         final content = html.window.localStorage[key];
         if (content == null) {
           log.LogManager.logWarning('Web平台: 存储项不存在: $filePath', 'FileUtil');
@@ -130,6 +131,7 @@ class FileUtil {
       if (kIsWeb) {
         // 在Web平台上使用localStorage写入
         final key = _getStorageKey(filePath);
+        final html = await _importHtml();
         
         if (append) {
           // 处理追加模式
@@ -172,9 +174,10 @@ class FileUtil {
       if (kIsWeb) {
         // 在Web平台上模拟复制操作
         final sourceKey = _getStorageKey(sourcePath);
-        final destKey = _getStorageKey(destinationPath);
-        
-        if (html.window.localStorage.containsKey(sourceKey)) {
+          final destKey = _getStorageKey(destinationPath);
+          final html = await _importHtml();
+          
+          if (html.window.localStorage.containsKey(sourceKey)) {
           html.window.localStorage[destKey] = html.window.localStorage[sourceKey]!;
           log.LogManager.logInfo('Web平台: 内容已复制: $sourcePath -> $destinationPath', 'FileUtil');
           return true;
@@ -215,6 +218,7 @@ class FileUtil {
         // 在Web平台上模拟移动操作
         final sourceKey = _getStorageKey(sourcePath);
         final destKey = _getStorageKey(destinationPath);
+        final html = await _importHtml();
         
         if (html.window.localStorage.containsKey(sourceKey)) {
           // 复制内容
@@ -264,8 +268,9 @@ class FileUtil {
     try {
       if (kIsWeb) {
         // 在Web平台上使用localStorage删除
-        final key = _getStorageKey(filePath);
-        if (!html.window.localStorage.containsKey(key)) {
+          final key = _getStorageKey(filePath);
+          final html = await _importHtml();
+          if (!html.window.localStorage.containsKey(key)) {
           log.LogManager.logWarning('Web平台: 存储项不存在: $filePath', 'FileUtil');
           return true; // 存储项不存在，视为删除成功
         }

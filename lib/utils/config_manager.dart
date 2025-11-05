@@ -6,7 +6,7 @@ import '../models/app_config.dart';
 import './file_util.dart';
 
 // 根据平台条件导入文件系统和路径提供者库
-import 'dart:io' if (dart.library.html) 'dart:html' as platform;
+import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'package:flutter/foundation.dart' show kIsWeb;
 // 仅在非Web平台导入path_provider
 import 'package:path_provider/path_provider.dart' if (dart.library.html) './web_path_provider.dart';
@@ -26,7 +26,7 @@ const String _configFileName = 'app_config.json';
 
 /// 配置管理器类，负责加载和保存应用程序配置
 class ConfigManager {
-  late platform.File _configFile;
+  late io.File _configFile;
   late AppConfig _config;
   bool _isInitialized = false;
 
@@ -55,7 +55,7 @@ class ConfigManager {
         
         // 由于Web平台使用localStorage，我们不需要真实的File对象
         // 但需要一个路径用于FileUtil操作
-        _configFile = platform.File(virtualPath);
+        _configFile = io.File(virtualPath);
         
         _isInitialized = true;
         log.LogManager.logInfo('Web平台: 配置管理器初始化成功', 'ConfigManager');
@@ -68,7 +68,7 @@ class ConfigManager {
         await FileUtil.createDirectory(configDir);
 
         // 设置配置文件路径
-        _configFile = platform.File(path.join(configDir, _configFileName));
+        _configFile = io.File(path.join(configDir, _configFileName));
 
         // 初始化配置对象
         _config = AppConfig.defaultConfig();
@@ -286,14 +286,14 @@ class ConfigManager {
         _config.autoStart = enable;
         await ConfigManager.saveConfig(_config);
         return true; // 返回true表示配置已更新，即使功能不可用
-      } else if (!kIsWeb && platform.Platform.isWindows) {
+      } else if (!kIsWeb && io.Platform.isWindows) {
         // 注意：修改注册表可能会影响系统稳定性
         log.LogManager.logWarning('修改系统启动项需要用户明确授权，可能影响系统性能和稳定性', 'ConfigManager');
 
         final startupKey =
             'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
         final appName = 'SysMasterPro';
-        final appPath = platform.Platform.resolvedExecutable;
+        final appPath = io.Platform.resolvedExecutable;
 
         // 执行注册表修改操作
         try {
@@ -345,7 +345,7 @@ class ConfigManager {
         // Web平台不支持系统启动项检查
         log.LogManager.logInfo('Web平台: 返回配置中的自动启动设置', 'ConfigManager');
         return _config.autoStart; // 返回配置中的值
-      } else if (!kIsWeb && platform.Platform.isWindows) {
+      } else if (!kIsWeb && io.Platform.isWindows) {
         final startupKey =
             'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
         final appName = 'SysMasterPro';
@@ -381,7 +381,7 @@ class ConfigManager {
 
       log.LogManager.logInfo(
           '运行命令: $executable ${arguments.join(' ')}', 'ConfigManager');
-      final process = await platform.Process.start(executable, arguments);
+      final process = await io.Process.start(executable, arguments);
       final stdout = await process.stdout.transform(utf8.decoder).join();
       final stderr = await process.stderr.transform(utf8.decoder).join();
       final exitCode = await process.exitCode;
@@ -413,7 +413,7 @@ class ConfigManager {
 
     // 提取命令的基本名称（去除路径）
     final commandName = !kIsWeb ? 
-        executable.split(platform.Platform.pathSeparator).last.toLowerCase() : 
+        executable.split(io.Platform.pathSeparator).last.toLowerCase() : 
         executable.split('/').last.toLowerCase();
 
     // 检查命令是否在白名单中

@@ -8,6 +8,8 @@ import '../modules/log_manager.dart' as log;
 
 // 使用dart:io命名空间
 import 'dart:io' as io;
+// 显式导入需要的类
+import 'dart:io' show NetworkInterface, InternetAddressType;
 
 /// 设备工具类，提供系统信息获取和设备相关功能
 class DeviceUtils {
@@ -143,19 +145,34 @@ class DeviceUtils {
   /// 获取本地IP地址
   static Future<String?> getLocalIpAddress() async {
     try {
-      final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
-      for (var interface in interfaces) {
-        // 跳过回环接口和无效接口
-        if (interface.name == 'lo' || interface.addresses.isEmpty) continue;
-        
-        for (var address in interface.addresses) {
-          // 返回第一个有效的IPv4地址
-          if (address.type == InternetAddressType.IPv4) {
-            return address.address;
+        // 尝试获取IPv4地址
+        final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
+        for (var interface in interfaces) {
+          // 跳过回环接口和无效接口
+          if (interface.name == 'lo' || interface.addresses.isEmpty) continue;
+          
+          for (var address in interface.addresses) {
+            // 返回第一个有效的IPv4地址
+            if (address.type == InternetAddressType.IPv4) {
+              return address.address;
+            }
           }
         }
-      }
-    } catch (e) {
+        
+        // 如果找不到IPv4地址，尝试IPv6
+        final interfacesIPv6 = await NetworkInterface.list(type: InternetAddressType.IPv6);
+        for (var interface in interfacesIPv6) {
+          // 跳过回环接口和无效接口
+          if (interface.name == 'lo' || interface.addresses.isEmpty) continue;
+          
+          for (var address in interface.addresses) {
+            // 返回第一个有效的IPv6地址
+            if (address.type == InternetAddressType.IPv6) {
+              return address.address;
+            }
+          }
+        }
+      } catch (e) {
       log.LogManager.logError('获取本地IP地址失败: $e', 'DeviceUtils');
     }
     return null;

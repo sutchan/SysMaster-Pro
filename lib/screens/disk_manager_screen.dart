@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
 
 // 条件导入文件系统相关库
+import 'dart:io' as io;
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 
 class DiskManagerScreen extends StatefulWidget {
@@ -46,7 +47,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
     try {
       final List<DiskInfo> disks = [];
 
-      if (!kIsWeb && platform.Platform.isWindows) {
+      if (!kIsWeb && io.Platform.isWindows) {
         // 在Windows上使用WMIC命令获取磁盘信息
         final result = await runExecutableArguments(
           'wmic',
@@ -747,7 +748,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                 final fileSize = await FileUtil.getFileSize(filePath);
 
                 if (fileSize >= minLargeFileSize) {
-                  final file = File(filePath);
+                  final file = platform.File(filePath);
                   final lastModified = await file.lastModified();
 
                   largeFiles.add(LargeFile(
@@ -787,7 +788,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
               final fileSize = await FileUtil.getFileSize(filePath);
 
               if (fileSize >= minLargeFileSize) {
-                final file = File(filePath);
+                final file = platform.File(filePath);
                 final lastModified = await file.lastModified();
 
                 largeFiles.add(LargeFile(
@@ -968,7 +969,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
         if (isAdmin) {
           // 在Windows上使用defrag命令进行磁盘碎片整理
-          if (!kIsWeb && platform.Platform.isWindows) {
+          if (!kIsWeb && io.Platform.isWindows) {
             log.LogManager.logInfo('开始对$diskId盘进行碎片整理', 'DiskManager');
 
             // 分析阶段
@@ -1616,7 +1617,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             final filePath = '${file.path}${file.name}';
 
             // 检查文件是否存在
-            final fileObj = File(filePath);
+            final fileObj = platform.File(filePath);
             if (await fileObj.exists()) {
               await fileObj.delete();
               deletedCount++;

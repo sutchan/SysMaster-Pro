@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 // 根据平台条件导入文件系统库
+import 'dart:io' as io;
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'package:flutter/material.dart';
 import '../modules/log_manager.dart' as log;
@@ -371,22 +372,130 @@ class CleanupTaskScheduler {
           );
 
         case CleanupTaskType.browserData:
-          // 浏览器数据清理功能暂时不可用，相关枚举和方法未定义
-          return CleanupTaskResult(
-            taskId: task.id,
-            startTime: startTime,
-            endTime: DateTime.now(),
-            success: false,
-            errorMessage: '浏览器数据清理功能暂未实现',
-            cleanedFiles: 0,
-            freedSpaceBytes: 0,
-          );
+          log.LogManager.logInfo('开始执行浏览器数据清理任务', 'CleanupTaskScheduler');
+          try {
+            int totalCleanedFiles = 0;
+            int totalFreedSpaceBytes = 0;
+            
+            // 使用已导入的systemCleanup实例
+            
+            // 从settings获取要清理的浏览器类型和数据类型
+            final browserTypes = (task.settings['browserTypes'] as List<String>?) ?? [];
+            final dataTypes = (task.settings['dataTypes'] as List<String>?) ?? [];
+            
+            log.LogManager.logInfo('清理浏览器数据，浏览器类型: $browserTypes, 数据类型: $dataTypes', 'CleanupTaskScheduler');
+            
+            // 实例化系统清理类
+              final systemCleanup = cleanup.SystemCleanup();
+              
+              // 定义要清理的数据类型
+              final dataTypes = [
+                cleanup.BrowserDataType.cache,
+                cleanup.BrowserDataType.cookies,
+                cleanup.BrowserDataType.history
+              ];
+              
+              // 安全地清理Chrome浏览器数据
+               try {
+                 log.LogManager.logInfo('清理Chrome浏览器数据', 'CleanupTaskScheduler');
+                 final chromeResult = await systemCleanup.cleanupBrowserData(
+                   cleanup.BrowserType.chrome,
+                   dataTypes
+                 );
+                 totalCleanedFiles += chromeResult.cleanedFiles;
+                 totalFreedSpaceBytes += chromeResult.freedSpaceBytes;
+                 log.LogManager.logInfo(
+                   'Chrome浏览器数据清理${chromeResult.success ? '成功' : '失败'}，清理了 ${chromeResult.cleanedFiles} 个文件，释放空间: ${_formatBytes(chromeResult.freedSpaceBytes)}',
+                   'CleanupTaskScheduler'
+                 );
+               } catch (e) {
+                 log.LogManager.logError('Chrome浏览器数据清理异常: $e', 'CleanupTaskScheduler');
+               }
+               
+               // 安全地清理Edge浏览器数据
+               try {
+                 log.LogManager.logInfo('清理Edge浏览器数据', 'CleanupTaskScheduler');
+                 final edgeResult = await systemCleanup.cleanupBrowserData(
+                   cleanup.BrowserType.edge,
+                   dataTypes
+                 );
+                 totalCleanedFiles += edgeResult.cleanedFiles;
+                 totalFreedSpaceBytes += edgeResult.freedSpaceBytes;
+                 log.LogManager.logInfo(
+                   'Edge浏览器数据清理${edgeResult.success ? '成功' : '失败'}，清理了 ${edgeResult.cleanedFiles} 个文件，释放空间: ${_formatBytes(edgeResult.freedSpaceBytes)}',
+                   'CleanupTaskScheduler'
+                 );
+               } catch (e) {
+                 log.LogManager.logError('Edge浏览器数据清理异常: $e', 'CleanupTaskScheduler');
+               }
+               
+               // 安全地清理Firefox浏览器数据
+               try {
+                 log.LogManager.logInfo('清理Firefox浏览器数据', 'CleanupTaskScheduler');
+                 final firefoxResult = await systemCleanup.cleanupBrowserData(
+                   cleanup.BrowserType.firefox,
+                   dataTypes
+                 );
+                 totalCleanedFiles += firefoxResult.cleanedFiles;
+                 totalFreedSpaceBytes += firefoxResult.freedSpaceBytes;
+                 log.LogManager.logInfo(
+                   'Firefox浏览器数据清理${firefoxResult.success ? '成功' : '失败'}，清理了 ${firefoxResult.cleanedFiles} 个文件，释放空间: ${_formatBytes(firefoxResult.freedSpaceBytes)}',
+                   'CleanupTaskScheduler'
+                 );
+               } catch (e) {
+                 log.LogManager.logError('Firefox浏览器数据清理异常: $e', 'CleanupTaskScheduler');
+               }
+              
+              // 创建最终结果
+               final result = cleanup.CleanupResult(
+                 success: totalCleanedFiles > 0,
+                 errorMessage: totalCleanedFiles > 0 ? '' : '未能清理任何浏览器数据',
+                 cleanedFiles: totalCleanedFiles,
+                 freedSpaceBytes: totalFreedSpaceBytes,
+                 affectedPaths: [] // 由于我们在每个浏览器的try块中单独处理，这里不需要收集路径
+               );
+            
+            if (result.success) {
+              totalCleanedFiles = result.cleanedFiles;
+              totalFreedSpaceBytes = result.freedSpaceBytes;
+              log.LogManager.logInfo(
+                '浏览器数据清理成功，清理了 ${result.cleanedFiles} 个文件，释放空间: ${formatBytes(result.freedSpaceBytes)}',
+                'CleanupTaskScheduler'
+              );
+            } else {
+              log.LogManager.logError(
+                '浏览器数据清理失败: ${result.errorMessage}',
+                'CleanupTaskScheduler'
+              );
+            }
+            
+            return CleanupTaskResult(
+              taskId: task.id,
+              startTime: startTime,
+              endTime: DateTime.now(),
+              success: result.success,
+              errorMessage: result.errorMessage,
+              cleanedFiles: totalCleanedFiles,
+              freedSpaceBytes: totalFreedSpaceBytes,
+            );
+          } catch (e) {
+            log.LogManager.logError('执行浏览器数据清理任务失败: $e', 'CleanupTaskScheduler');
+            return CleanupTaskResult(
+              taskId: task.id,
+              startTime: startTime,
+              endTime: DateTime.now(),
+              success: false,
+              errorMessage: '浏览器数据清理失败: $e',
+              cleanedFiles: 0,
+              freedSpaceBytes: 0,
+            );
+          }
 
         case CleanupTaskType.tempFiles:
           final result =
               await systemCleanup.cleanupSystemTrash(cleanup.CleanupOptions(
             directories: [
-              !kIsWeb ? platform.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp' : '',
+              !kIsWeb ? io.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp' : '',
               'C:\\Windows\\Temp',
             ],
           ));
@@ -586,18 +695,17 @@ class CleanupTaskScheduler {
   }
 
   /// 获取任务文件路径
-  File getTasksFilePath() {
+  platform.File getTasksFilePath() {
     String appDataPath;
 
     if (!kIsWeb) {
-      if (!kIsWeb && platform.Platform.isWindows) {
-        appDataPath = '${platform.Platform.environment['LOCALAPPDATA']}\\SysMaster\\data';
-      } else if (!kIsWeb && platform.Platform.isMacOS) {
-        appDataPath =
-            '${platform.Platform.environment['HOME']}/Library/Application Support/SysMaster/data';
-      } else if (!kIsWeb && platform.Platform.isLinux) {
-        appDataPath =
-            '${platform.Platform.environment['HOME']}/.local/share/SysMaster/data';
+      if (!kIsWeb && io.Platform.isWindows) {
+      appDataPath = '${io.Platform.environment['LOCALAPPDATA']}\SysMaster\data';
+    } else if (!kIsWeb && io.Platform.isMacOS) {
+      appDataPath = 
+        '${io.Platform.environment['HOME']}/Library/Application Support/SysMaster/data';
+    } else if (!kIsWeb && io.Platform.isLinux) {
+      appDataPath = '${io.Platform.environment['HOME']}/.local/share/SysMaster/data';
       } else {
         // 对于其他平台，使用当前目录
         appDataPath = 'data';
@@ -606,22 +714,29 @@ class CleanupTaskScheduler {
       appDataPath = 'data';
     }
 
-    return File('$appDataPath/cleanup_tasks.json');
+    return platform.File('$appDataPath/cleanup_tasks.json');
   }
 
   // 注意：删除了未使用的浏览器类型解析方法，因为相关枚举类型未定义
 
   /// 格式化字节数
   String formatBytes(int bytes) {
-    if (bytes < 1024) {
-      return '$bytes B';
-    } else if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    } else if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
-    } else {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    return _formatBytes(bytes);
+  }
+  
+  /// 格式化字节大小为人类可读的字符串（内部辅助方法）
+  String _formatBytes(int bytes) {
+    if (bytes <= 0) return '0 B';
+    const suffixes = ['B', 'KB', 'MB', 'GB', 'TB'];
+    var i = 0;
+    var size = bytes.toDouble();
+    
+    while (size >= 1024 && i < suffixes.length - 1) {
+      size /= 1024;
+      i++;
     }
+    
+    return '${size.toStringAsFixed(2)} ${suffixes[i]}';
   }
 }
 
