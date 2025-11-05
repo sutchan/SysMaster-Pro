@@ -580,6 +580,50 @@ class NetworkMonitor {
               mtu = int.tryParse(mtuMatch.group(1)!) ?? 1500;
             }
             
+            // 获取网速
+            int speedMbps = 0;
+            try {
+              // 使用system_profiler获取网络接口详细信息
+              final spResult = await io.Process.run(
+                'system_profiler',
+                ['SPNetworkDataType'],
+                stdoutEncoding: utf8,
+              );
+              
+              final spOutput = spResult.stdout;
+              // 查找当前接口的网速信息
+              final speedRegex = RegExp(r'Link Speed: ([\d]+) Mbps');
+              final sectionRegex = RegExp(r'\b$name\b[\s\S]+?(?=\n\n\S|$)');
+              final sectionMatch = sectionRegex.firstMatch(spOutput);
+              
+              if (sectionMatch != null) {
+                final section = sectionMatch.group(0)!;
+                final speedMatch = speedRegex.firstMatch(section);
+                if (speedMatch != null && speedMatch.groupCount >= 1) {
+                  speedMbps = int.tryParse(speedMatch.group(1)!) ?? 0;
+                }
+              }
+              
+              // 如果system_profiler失败，尝试使用networksetup
+              if (speedMbps == 0) {
+                final nsResult = await io.Process.run(
+                  'networksetup',
+                  ['-getlinkstatus', name],
+                  stdoutEncoding: utf8,
+                );
+                
+                if (nsResult.stdout.contains('Active') && name.startsWith('en')) {
+                  // 假设有线网络的默认速度
+                  speedMbps = 1000; // 默认1Gbps
+                } else if (nsResult.stdout.contains('Active') && name.startsWith('wi')) {
+                  // 假设无线网络的默认速度
+                  speedMbps = 54; // 默认54Mbps
+                }
+              }
+            } catch (e) {
+              log.LogManager.logDebug('获取MacOS网络接口速度失败: $e', 'NetworkMonitor');
+            }
+            
             interfaces.add(NetworkInterfaceInfo(
               name: name,
               description: description,
@@ -588,7 +632,7 @@ class NetworkMonitor {
               isActive: isActive,
               ipv4Addresses: ipv4Addresses,
               ipv6Addresses: ipv6Addresses,
-              speedMbps: 0, // MacOS上获取网速需要额外处理
+              speedMbps: speedMbps,
               mtu: mtu,
             ));
           }
@@ -728,7 +772,7 @@ class NetworkMonitor {
     final stats = <String, NetworkTrafficStats>{};
     
     try {
-      // 使用netstat命令获取网络统计
+      // 使用netstat命令获取基本网络统计
       final result = await io.Process.run(
         'netstat',
         ['-ibn'],
@@ -739,6 +783,15 @@ class NetworkMonitor {
       if (result.exitCode == 0) {
         final lines = result.stdout.split('\n');
         
+        // 尝试通过sysctl获取更详细的错误和丢包信息
+        final sysctlResult = await io.Process.run(
+          'sysctl',
+          ['-a'],
+          stdoutEncoding: utf8,
+        );
+        
+        final sysctlOutput = sysctlResult.stdout;
+        
         // 跳过标题行
         for (int i = 1; i < lines.length; i++) {
           final line = lines[i].trim();
@@ -748,16 +801,44 @@ class NetworkMonitor {
           if (parts.length >= 10) {
             final interfaceName = parts[0];
             
+            // 尝试从sysctl获取更准确的错误和丢包数据
+            int errorsReceived = int.tryParse(parts[2]) ?? 0;
+            int errorsSent = errorsReceived; // 默认为接收错误值
+            int droppedReceived = 0;
+            int droppedSent = 0;
+            
+            // 从sysctl输出中提取更详细的统计信息
+            final interfaceRegex = RegExp(r'net\.stat\.interface\.$interfaceName\.(.+?)=(\d+)');
+            final matches = interfaceRegex.allMatches(sysctlOutput);
+            
+            for (final match in matches) {
+              if (match.groupCount >= 2) {
+                final key = match.group(1)!;
+                final value = int.tryParse(match.group(2)!) ?? 0;
+                
+                // 根据sysctl键名映射到对应的统计数据
+                if (key == 'ierrors') {
+                  errorsReceived = value;
+                } else if (key == 'oerrors') {
+                  errorsSent = value;
+                } else if (key == 'idrops') {
+                  droppedReceived = value;
+                } else if (key == 'odrops') {
+                  droppedSent = value;
+                }
+              }
+            }
+            
             stats[interfaceName] = NetworkTrafficStats(
               interfaceName: interfaceName,
               bytesSent: int.tryParse(parts[7]) ?? 0,
               bytesReceived: int.tryParse(parts[5]) ?? 0,
               packetsSent: int.tryParse(parts[6]) ?? 0,
               packetsReceived: int.tryParse(parts[4]) ?? 0,
-              errorsReceived: int.tryParse(parts[2]) ?? 0,
-              errorsSent: int.tryParse(parts[2]) ?? 0, // MacOS netstat不直接显示发送错误
-              droppedReceived: 0, // MacOS netstat不直接显示丢弃的包
-              droppedSent: 0,
+              errorsReceived: errorsReceived,
+              errorsSent: errorsSent,
+              droppedReceived: droppedReceived,
+              droppedSent: droppedSent,
               timestamp: DateTime.now(),
             );
           }

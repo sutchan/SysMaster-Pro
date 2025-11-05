@@ -221,29 +221,87 @@ class SystemOptimizer {
   /// 获取当前内存使用情况
   Future<Map<String, int>> _getCurrentMemoryUsage() async {
     try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        final result = await runExecutableArguments('wmic', [
-          'OS',
-          'get',
-          'FreePhysicalMemory,TotalVisibleMemorySize',
-          '/Value'
-        ]);
-        final output = result.stdout.toString();
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          final result = await runExecutableArguments('wmic', [
+            'OS',
+            'get',
+            'FreePhysicalMemory,TotalVisibleMemorySize',
+            '/Value'
+          ]);
+          final output = result.stdout.toString();
 
-        final freeMemoryMatch =
-            RegExp(r'FreePhysicalMemory=(\d+)').firstMatch(output);
-        final totalMemoryMatch =
-            RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
+          final freeMemoryMatch = 
+              RegExp(r'FreePhysicalMemory=(\d+)').firstMatch(output);
+          final totalMemoryMatch = 
+              RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
 
-        if (freeMemoryMatch != null && totalMemoryMatch != null) {
-          final freeMemory = int.parse(freeMemoryMatch.group(1)!);
-          final totalMemory = int.parse(totalMemoryMatch.group(1)!);
+          if (freeMemoryMatch != null && totalMemoryMatch != null) {
+            final freeMemory = int.parse(freeMemoryMatch.group(1)!);
+            final totalMemory = int.parse(totalMemoryMatch.group(1)!);
 
-          return {
-            'total': totalMemory ~/ 1024,
-            'free': freeMemory ~/ 1024,
-            'used': (totalMemory - freeMemory) ~/ 1024,
-          };
+            return {
+              'total': totalMemory ~/ 1024,
+              'free': freeMemory ~/ 1024,
+              'used': (totalMemory - freeMemory) ~/ 1024,
+            };
+          }
+        } else if (io.Platform.isMacOS || io.Platform.isLinux) {
+          // MacOS和Linux使用vm_stat或free命令获取内存信息
+          if (io.Platform.isMacOS) {
+            // MacOS使用vm_stat命令
+            final result = await runExecutableArguments('vm_stat', []);
+            final output = result.stdout.toString();
+
+            // 解析vm_stat输出
+            // 页面大小通常为4KB
+            final pageSize = 4096;
+            
+            // 获取页面数量
+            final freePagesMatch = RegExp(r'Pages free:\s+(\d+)').firstMatch(output);
+            final activePagesMatch = RegExp(r'Pages active:\s+(\d+)').firstMatch(output);
+            final inactivePagesMatch = RegExp(r'Pages inactive:\s+(\d+)').firstMatch(output);
+            final wiredPagesMatch = RegExp(r'Pages wired down:\s+(\d+)').firstMatch(output);
+            
+            if (freePagesMatch != null) {
+              final freePages = int.parse(freePagesMatch.group(1)!);
+              int totalPages = freePages;
+              
+              // 累加其他页面计数
+              if (activePagesMatch != null) totalPages += int.parse(activePagesMatch.group(1)!);
+              if (inactivePagesMatch != null) totalPages += int.parse(inactivePagesMatch.group(1)!);
+              if (wiredPagesMatch != null) totalPages += int.parse(wiredPagesMatch.group(1)!);
+              
+              // 转换为MB
+              final totalMemoryMB = (totalPages * pageSize) ~/ (1024 * 1024);
+              final freeMemoryMB = (freePages * pageSize) ~/ (1024 * 1024);
+              
+              return {
+                'total': totalMemoryMB,
+                'free': freeMemoryMB,
+                'used': totalMemoryMB - freeMemoryMB,
+              };
+            }
+          } else {
+            // Linux使用free命令
+            final result = await runExecutableArguments('free', ['-m']);
+            final output = result.stdout.toString();
+            
+            // 解析free命令输出
+            final lines = output.split('\n');
+            for (final line in lines) {
+              if (line.startsWith('Mem:')) {
+                final parts = line.split(RegExp(r'\s+'));
+                if (parts.length >= 4) {
+                  return {
+                    'total': int.parse(parts[1]),
+                    'free': int.parse(parts[3]),
+                    'used': int.parse(parts[2]),
+                  };
+                }
+              }
+            }
+          }
         }
       }
     } catch (e) {
@@ -257,29 +315,74 @@ class SystemOptimizer {
   /// 获取当前磁盘空间情况
   Future<Map<String, double>> _getCurrentDiskSpace() async {
     try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        final result = await runExecutableArguments('wmic', [
-          'logicaldisk',
-          'where',
-          'DriveType=3',
-          'get',
-          'FreeSpace,Size',
-          '/Value'
-        ]);
-        final output = result.stdout.toString();
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          final result = await runExecutableArguments('wmic', [
+            'logicaldisk',
+            'where',
+            'DriveType=3',
+            'get',
+            'FreeSpace,Size',
+            '/Value'
+          ]);
+          final output = result.stdout.toString();
 
-        final freeSpaceMatch = RegExp(r'FreeSpace=(\d+)').firstMatch(output);
-        final sizeMatch = RegExp(r'Size=(\d+)').firstMatch(output);
+          final freeSpaceMatch = RegExp(r'FreeSpace=(\d+)').firstMatch(output);
+          final sizeMatch = RegExp(r'Size=(\d+)').firstMatch(output);
 
-        if (freeSpaceMatch != null && sizeMatch != null) {
-          final freeSpace = int.parse(freeSpaceMatch.group(1)!);
-          final size = int.parse(sizeMatch.group(1)!);
+          if (freeSpaceMatch != null && sizeMatch != null) {
+            final freeSpace = int.parse(freeSpaceMatch.group(1)!);
+            final size = int.parse(sizeMatch.group(1)!);
 
-          return {
-            'total': size / (1024 * 1024 * 1024), // 转换为GB
-            'free': freeSpace / (1024 * 1024 * 1024),
-            'used': (size - freeSpace) / (1024 * 1024 * 1024),
-          };
+            return {
+              'total': size / (1024 * 1024 * 1024), // 转换为GB
+              'free': freeSpace / (1024 * 1024 * 1024),
+              'used': (size - freeSpace) / (1024 * 1024 * 1024),
+            };
+          }
+        } else if (io.Platform.isMacOS || io.Platform.isLinux) {
+          // MacOS和Linux使用df命令获取磁盘信息
+          final result = await runExecutableArguments('df', ['-h', '/']);
+          final output = result.stdout.toString();
+          
+          // 解析df命令输出
+          final lines = output.split('\n');
+          for (final line in lines) {
+            // 跳过标题行
+            if (!line.startsWith('/')) continue;
+            
+            final parts = line.split(RegExp(r'\s+'));
+            // 通常df -h输出格式: 文件系统 容量 已用 可用 已用% 挂载点
+            // 我们关注挂载点为'/'的行
+            if (parts.length >= 6 && parts[parts.length-1] == '/') {
+              // 尝试解析容量、已用和可用空间
+              // 注意：这里简化处理，我们只取第一个匹配的磁盘（通常是根目录）
+              // 实际使用中可能需要根据需要调整
+              final totalStr = parts[1];
+              final usedStr = parts[2];
+              final freeStr = parts[3];
+              
+              // 尝试将带有单位的字符串转换为GB
+              double? totalGB = _parseSizeToGB(totalStr);
+              double? usedGB = _parseSizeToGB(usedStr);
+              double? freeGB = _parseSizeToGB(freeStr);
+              
+              if (totalGB != null && (usedGB != null || freeGB != null)) {
+                // 如果有一个值缺失，通过其他两个计算
+                if (usedGB == null && freeGB != null) {
+                  usedGB = totalGB - freeGB;
+                } else if (freeGB == null && usedGB != null) {
+                  freeGB = totalGB - usedGB;
+                }
+                
+                return {
+                  'total': totalGB,
+                  'free': freeGB ?? 0,
+                  'used': usedGB ?? 0,
+                };
+              }
+            }
+          }
         }
       }
     } catch (e) {
@@ -288,6 +391,28 @@ class SystemOptimizer {
 
     // 返回默认值
     return {'total': 0, 'free': 0, 'used': 0};
+  }
+  
+  /// 将带有单位的大小字符串解析为GB
+  double? _parseSizeToGB(String sizeStr) {
+    try {
+      // 处理不同单位
+      if (sizeStr.contains('G') || sizeStr.contains('g')) {
+        return double.parse(sizeStr.replaceAll(RegExp(r'[^0-9.]'), ''));
+      } else if (sizeStr.contains('M') || sizeStr.contains('m')) {
+        return double.parse(sizeStr.replaceAll(RegExp(r'[^0-9.]'), '')) / 1024;
+      } else if (sizeStr.contains('K') || sizeStr.contains('k')) {
+        return double.parse(sizeStr.replaceAll(RegExp(r'[^0-9.]'), '')) / (1024 * 1024);
+      } else if (sizeStr.contains('T') || sizeStr.contains('t')) {
+        return double.parse(sizeStr.replaceAll(RegExp(r'[^0-9.]'), '')) * 1024;
+      } else {
+        // 假设是字节
+        return double.parse(sizeStr) / (1024 * 1024 * 1024);
+      }
+    } catch (e) {
+      log.LogManager.logError('解析大小字符串失败: $e', 'SystemOptimizer');
+      return null;
+    }
   }
 
   /// 优化内存
@@ -396,13 +521,21 @@ class SystemOptimizer {
     final startupItems = <StartupItem>[];
 
     try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // 获取注册表启动项
-        startupItems.addAll(await _getRegistryStartupItems());
-        // 获取任务计划启动项
-        startupItems.addAll(await _getTaskSchedulerStartupItems());
-        // 获取启动文件夹项目
-        startupItems.addAll(await _getStartupFolderItems());
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          // 获取注册表启动项
+          startupItems.addAll(await _getRegistryStartupItems());
+          // 获取任务计划启动项
+          startupItems.addAll(await _getTaskSchedulerStartupItems());
+          // 获取启动文件夹项目
+          startupItems.addAll(await _getStartupFolderItems());
+        } else if (io.Platform.isMacOS) {
+          // 获取MacOS启动项
+          startupItems.addAll(await _getMacOSStartupItems());
+        } else if (io.Platform.isLinux) {
+          // 获取Linux启动项
+          startupItems.addAll(await _getLinuxStartupItems());
+        }
       }
     } catch (e) {
       log.LogManager.logError('获取启动项列表失败: $e', 'SystemOptimizer');
@@ -557,9 +690,9 @@ class SystemOptimizer {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
         // 获取启动文件夹路径
-        final userStartupPath =
+        final userStartupPath = 
             '${io.Platform.environment['APPDATA']}\Microsoft\Windows\Start Menu\Programs\Startup';
-        final commonStartupPath =
+        final commonStartupPath = 
             '${io.Platform.environment['ALLUSERSPROFILE']}\Microsoft\Windows\Start Menu\Programs\Startup';
 
         // 检查用户启动文件夹

@@ -371,8 +371,8 @@ class ProcessManager {
               final pid = int.parse(parts[1]);
               final cpuUsage = double.parse(parts[2]);
               final memoryUsageStr = parts[5];
-
-              // 解析内存使用量
+              
+              // 解析内存使用量 - 注意：在ps aux中，RSS通常以KB为单位
               int memoryUsageMB = 0;
               if (memoryUsageStr.endsWith('M')) {
                 memoryUsageMB = int.parse(
@@ -384,24 +384,133 @@ class ProcessManager {
                     .round();
               } else {
                 try {
-                  memoryUsageMB = int.parse(memoryUsageStr);
+                  // 通常ps aux的RSS列以KB为单位
+                  final memoryUsageKB = int.parse(memoryUsageStr);
+                  memoryUsageMB = (memoryUsageKB / 1024).round();
                 } catch (e) {
                   memoryUsageMB = 0;
                 }
               }
 
-              final processName = parts[10];
+              // 获取进程名称
+              String processName = parts[10];
+              
+              // 对于完整命令行，需要将后续部分合并
+              String fullCommand = '';
+              if (parts.length > 10) {
+                fullCommand = parts.sublist(10).join(' ');
+                // 提取进程名称（命令第一个部分）
+                if (fullCommand.contains('/')) {
+                  final pathParts = fullCommand.split('/');
+                  processName = pathParts.last;
+                } else if (fullCommand.contains(' ')) {
+                  processName = fullCommand.split(' ')[0];
+                }
+              }
+              
               final parentProcessId = processParentMap[pid] ?? 0;
+              
+              // 尝试获取进程的可执行文件路径和启动时间
+              String executablePath = '';
+              DateTime startTime = DateTime.now();
+              String description = '';
+              
+              try {
+                // 获取进程的可执行文件路径 - MacOS使用ps -o comm=
+                if (io.Platform.isMacOS) {
+                  final pathResult = await pr.runExecutableArguments('ps', [
+                    '-o', 'comm=',
+                    '-p', pid.toString()
+                  ]);
+                  executablePath = pathResult.stdout.toString().trim();
+                  
+                  // 如果comm=不包含完整路径，尝试使用lsof获取
+                  if (!executablePath.contains('/')) {
+                    final lsofResult = await pr.runExecutableArguments('lsof', [
+                      '-p', pid.toString(),
+                      '-Fn'
+                    ]);
+                    final lsofOutput = lsofResult.stdout.toString();
+                    // 查找n开头的行，可能包含路径信息
+                    final lines = lsofOutput.split('\n');
+                    for (final lsofLine in lines) {
+                      if (lsofLine.startsWith('n')) {
+                        final path = lsofLine.substring(1);
+                        if (path.endsWith(processName)) {
+                          executablePath = path;
+                          break;
+                        }
+                      }
+                    }
+                  }
+                }
+                
+                // 获取进程启动时间 - 使用ps -o lstart
+                final startResult = await pr.runExecutableArguments('ps', [
+                  '-o', 'lstart=',
+                  '-p', pid.toString()
+                ]);
+                final startStr = startResult.stdout.toString().trim();
+                if (startStr.isNotEmpty) {
+                  // 解析ps输出的启动时间字符串
+                  // 格式通常为: "Wed May 17 10:30:00 2023"
+                  try {
+                    final dateParts = startStr.split(' ');
+                    if (dateParts.length >= 5) {
+                      final month = _getMonthNumber(dateParts[1]);
+                      final day = int.parse(dateParts[2]);
+                      final timeParts = dateParts[3].split(':');
+                      final year = int.parse(dateParts[4]);
+                      
+                      if (month != null && timeParts.length >= 2) {
+                        startTime = DateTime(
+                          year,
+                          month,
+                          day,
+                          int.parse(timeParts[0]),
+                          int.parse(timeParts[1]),
+                          timeParts.length > 2 ? int.parse(timeParts[2]) : 0
+                        );
+                      }
+                    }
+                  } catch (e) {
+                    log.LogManager.logDebug('解析进程启动时间失败: $e', 'ProcessManager');
+                  }
+                }
+                
+                // 尝试获取进程描述（在MacOS上可以从可执行文件路径推导）
+                if (executablePath.isNotEmpty) {
+                  description = executablePath;
+                  // 在MacOS上，尝试获取应用程序信息
+                  if (io.Platform.isMacOS && executablePath.contains('.app/')) {
+                    try {
+                      final appPath = executablePath.split('.app/')[0] + '.app';
+                      final mdlsResult = await pr.runExecutableArguments('mdls', [
+                        '-name', 'kMDItemDisplayName',
+                        '-raw', appPath
+                      ]);
+                      final displayName = mdlsResult.stdout.toString().trim();
+                      if (displayName.isNotEmpty) {
+                        description = displayName;
+                      }
+                    } catch (e) {
+                      // 如果获取失败，保持使用路径作为描述
+                    }
+                  }
+                }
+              } catch (e) {
+                log.LogManager.logDebug('获取进程详细信息失败: $e', 'ProcessManager');
+              }
 
               processes.add(ProcessInfo(
                 processId: pid,
                 processName: processName,
-                executablePath: '', // ps aux不直接提供路径信息
+                executablePath: executablePath,
                 memoryUsageMB: memoryUsageMB,
                 cpuUsagePercent: cpuUsage,
                 userName: userName,
-                startTime: DateTime.now(), // ps aux提供的时间格式需要额外解析
-                description: '',
+                startTime: startTime,
+                description: description,
                 parentProcessId: parentProcessId,
               ));
             }
@@ -416,6 +525,25 @@ class ProcessManager {
     }
 
     return processes;
+  }
+  
+  /// 将月份名称转换为数字
+  int? _getMonthNumber(String monthName) {
+    final monthMap = {
+      'Jan': 1,
+      'Feb': 2,
+      'Mar': 3,
+      'Apr': 4,
+      'May': 5,
+      'Jun': 6,
+      'Jul': 7,
+      'Aug': 8,
+      'Sep': 9,
+      'Oct': 10,
+      'Nov': 11,
+      'Dec': 12,
+    };
+    return monthMap[monthName];
   }
 
   /// 终止进程
@@ -593,6 +721,86 @@ class ProcessManager {
       log.LogManager.logError('Unix终止进程失败: $e', 'ProcessManager');
       return false;
     }
+  }
+
+  /// 检查进程是否无响应
+  Future<bool> isProcessNotResponding(int processId) async {
+    log.LogManager.logInfo('检查进程ID: $processId 是否无响应', 'ProcessManager');
+    
+    try {
+      if (!kIsWeb && io.Platform.isWindows) {
+        // Windows平台使用PowerShell检查进程响应状态
+        final result = await pr.runExecutableArguments('powershell', [
+          '-Command',
+          "\$process = Get-Process -Id $processId -ErrorAction SilentlyContinue; if (\$process) { \$process.Responding -eq \$false } else { \$false }"
+        ]);
+        
+        final output = result.stdout.toString().trim().toLowerCase();
+        return output == 'true';
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // MacOS平台使用AppleScript检查应用程序响应状态
+        // 注意：这只适用于有GUI的应用程序
+        try {
+          // 先检查进程是否存在
+          if (!await isProcessRunning(processId)) {
+            return false;
+          }
+          
+          // 获取进程名称
+          final nameResult = await pr.runExecutableArguments('ps', [
+            '-o', 'comm=',
+            '-p', processId.toString()
+          ]);
+          final processName = nameResult.stdout.toString().trim();
+          
+          // 使用AppleScript检查应用是否有GUI并且无响应
+          // 这种方法对非GUI进程会返回错误，所以需要单独处理
+          final appleScript = '''
+            tell application "System Events"
+              set appList to name of every application process whose background only is false
+              if "$processName" is in appList then
+                set notRespondingApps to name of every application process whose background only is false and not responding is true
+                return "$processName" is in notRespondingApps
+              else
+                return false
+              end if
+            end tell
+          ''';
+          
+          final scriptResult = await pr.runExecutableArguments('osascript', [
+            '-e', appleScript
+          ]);
+          
+          return scriptResult.stdout.toString().trim().toLowerCase() == 'true';
+        } catch (e) {
+          // 如果AppleScript方法失败，检查进程状态
+          final stateResult = await pr.runExecutableArguments('ps', [
+            '-o', 'state=',
+            '-p', processId.toString()
+          ]);
+          
+          final state = stateResult.stdout.toString().trim();
+          // 检查进程状态是否表示可能无响应 (T=stopped, Z=zombie)
+          return state.contains('T') || state.contains('Z');
+        }
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        // Linux平台的简化检测
+        // 对于GUI应用，可以检查窗口管理器状态，但这需要额外的库支持
+        // 这里使用基本的ps状态检查
+        final stateResult = await pr.runExecutableArguments('ps', [
+          '-o', 'state=',
+          '-p', processId.toString()
+        ]);
+        
+        final state = stateResult.stdout.toString().trim();
+        // 检查进程状态是否表示可能无响应 (T=stopped, Z=zombie)
+        return state.contains('T') || state.contains('Z');
+      }
+    } catch (e) {
+      log.LogManager.logDebug('检查进程无响应状态失败: $e', 'ProcessManager');
+    }
+    
+    return false;
   }
 
   /// 检查进程是否正在运行
@@ -925,8 +1133,10 @@ class ProcessManager {
   /// 检查是否为系统关键进程名称
   bool _isSystemCriticalProcessName(String processName) {
     final lowerName = processName.toLowerCase();
-    // 系统关键进程名称列表
+    
+    // 系统关键进程名称列表 - 包含Windows和MacOS的关键进程
     final criticalProcessNames = [
+      // Windows系统关键进程
       'System',
       'smss.exe',
       'csrss.exe',
@@ -935,7 +1145,26 @@ class ProcessManager {
       'lsass.exe',
       'svchost.exe',
       'explorer.exe',
-      'taskmgr.exe'
+      'taskmgr.exe',
+      // MacOS系统关键进程
+      'launchd',
+      'kernel_task',
+      'launchservicesd',
+      'WindowServer',
+      'coreaudiod',
+      'systemstats',
+      'securityd',
+      'discoveryd',
+      'mds_stores',
+      'loginwindow',
+      // Linux系统关键进程
+      'init',
+      'systemd',
+      'udevd',
+      'kernel',
+      'kthreadd',
+      'rcu_gp',
+      'rcu_par_gp'
     ];
 
     return criticalProcessNames.any((name) =>

@@ -988,9 +988,9 @@ class MemoryCleaner {
         
         final output = result.stdout.toString();
 
-        final freeMemoryMatch =
+        final freeMemoryMatch = 
             RegExp(r'FreePhysicalMemory=(\d+)').firstMatch(output);
-        final totalMemoryMatch =
+        final totalMemoryMatch = 
             RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
 
         if (freeMemoryMatch != null && totalMemoryMatch != null) {
@@ -1010,7 +1010,7 @@ class MemoryCleaner {
         }
 
         final freeMemoryMatch = RegExp(r'MemFree:\s+(\d+)').firstMatch(content);
-        final totalMemoryMatch =
+        final totalMemoryMatch = 
             RegExp(r'MemTotal:\s+(\d+)').firstMatch(content);
 
         if (freeMemoryMatch != null && totalMemoryMatch != null) {
@@ -1018,6 +1018,45 @@ class MemoryCleaner {
           final totalMemory = int.parse(totalMemoryMatch.group(1)!);
           final usedMemory = totalMemory - freeMemory;
           return usedMemory ~/ 1024; // 转换为MB
+        }
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 在macOS上使用vm_stat命令获取内存信息
+        final result = await runExecutableArguments('vm_stat', []);
+        
+        // 检查是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError();
+        }
+        
+        final output = result.stdout.toString();
+        
+        // 从vm_stat输出中提取内存信息
+        // macOS中vm_stat以页为单位，每页4096字节
+        final pageSize = 4096; // 页大小固定为4096字节
+        
+        final freePagesMatch = RegExp(r'Pages free:\s+(\d+)').firstMatch(output);
+        final activePagesMatch = RegExp(r'Pages active:\s+(\d+)').firstMatch(output);
+        final inactivePagesMatch = RegExp(r'Pages inactive:\s+(\d+)').firstMatch(output);
+        final speculativePagesMatch = RegExp(r'Pages speculative:\s+(\d+)').firstMatch(output);
+        final wiredPagesMatch = RegExp(r'Pages wired down:\s+(\d+)').firstMatch(output);
+        
+        if (freePagesMatch != null && activePagesMatch != null && 
+            inactivePagesMatch != null && speculativePagesMatch != null && 
+            wiredPagesMatch != null) {
+          
+          final freePages = int.parse(freePagesMatch.group(1)!);
+          final activePages = int.parse(activePagesMatch.group(1)!);
+          final inactivePages = int.parse(inactivePagesMatch.group(1)!);
+          final speculativePages = int.parse(speculativePagesMatch.group(1)!);
+          final wiredPages = int.parse(wiredPagesMatch.group(1)!);
+          
+          // 计算总内存和已用内存
+          final totalPages = freePages + activePages + inactivePages + speculativePages + wiredPages;
+          final usedPages = totalPages - freePages;
+          
+          // 转换为MB
+          final usedMemoryBytes = usedPages * pageSize;
+          return (usedMemoryBytes / (1024 * 1024)).round(); // 转换为MB
         }
       }
 
@@ -1054,7 +1093,7 @@ class MemoryCleaner {
         
         final output = result.stdout.toString();
 
-        final totalMemoryMatch =
+        final totalMemoryMatch = 
             RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
 
         if (totalMemoryMatch != null) {
@@ -1070,12 +1109,30 @@ class MemoryCleaner {
           throw OperationCanceledError();
         }
 
-        final totalMemoryMatch =
+        final totalMemoryMatch = 
             RegExp(r'MemTotal:\s+(\d+)').firstMatch(content);
 
         if (totalMemoryMatch != null) {
           final totalMemoryKB = int.parse(totalMemoryMatch.group(1)!);
           return totalMemoryKB ~/ 1024; // 转换为MB
+        }
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 在macOS上使用sysctl命令获取内存信息
+        final result = await runExecutableArguments('sysctl', ['hw.memsize']);
+        
+        // 检查是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError();
+        }
+        
+        final output = result.stdout.toString();
+        
+        // 从sysctl输出中提取总内存
+        final totalMemoryMatch = RegExp(r'hw.memsize:\s+(\d+)').firstMatch(output);
+        
+        if (totalMemoryMatch != null) {
+          final totalMemoryBytes = int.parse(totalMemoryMatch.group(1)!);
+          return (totalMemoryBytes / (1024 * 1024)).round(); // 转换为MB
         }
       }
 
@@ -1130,6 +1187,22 @@ class MemoryCleaner {
         final output = result.stdout.toString();
 
         final cpuMatch = RegExp(r'%Cpu\(s\):\s+(\d+\.?\d*)\s+us').firstMatch(output);
+        if (cpuMatch != null) {
+          return double.parse(cpuMatch.group(1)!);
+        }
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 在macOS上使用top命令获取CPU使用率
+        final result = await runExecutableArguments('top', ['-l', '1']);
+        
+        // 检查是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError();
+        }
+        
+        final output = result.stdout.toString();
+        
+        // 从top输出中提取CPU使用率
+        final cpuMatch = RegExp(r'CPU usage:\s+(\d+(\.\d+)?)%\s+user').firstMatch(output);
         if (cpuMatch != null) {
           return double.parse(cpuMatch.group(1)!);
         }
@@ -1342,6 +1415,32 @@ class MemoryCleaner {
         await runExecutableArguments('sync', []);
         await runExecutableArguments(
             'echo', ['3', '>', '/proc/sys/vm/drop_caches']);
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 在macOS上清理文件系统缓存
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('File system cache cleanup canceled');
+        }
+        
+        // 清理DNS缓存
+        await runExecutableArguments('dscacheutil', ['-flushcache']);
+        await runExecutableArguments('killall', ['-HUP', 'mDNSResponder']);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('File system cache cleanup canceled');
+        }
+        
+        // 清理系统缓存
+        await runExecutableArguments('sudo', ['purge']);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('File system cache cleanup canceled');
+        }
+        
+        // 清理用户目录缓存
+        await runExecutableArguments('find', ['/Library/Caches', '-type', 'f', '-delete']);
       }
     } catch (e) {
       log.LogManager.logError('清理文件系统缓存失败: $e', 'MemoryCleaner');
@@ -1394,6 +1493,49 @@ class MemoryCleaner {
         // 重置Winsock目录
         await runExecutableArguments(
             'netsh', ['winsock', 'reset', '/NoPrompt']);
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 在macOS上清理系统服务缓存
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('System services cache cleanup canceled');
+        }
+        
+        // 清理DNS缓存
+        await runExecutableArguments('dscacheutil', ['-flushcache']);
+        await runExecutableArguments('killall', ['-HUP', 'mDNSResponder']);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('System services cache cleanup canceled');
+        }
+        
+        // 清理系统日志缓存
+        await runExecutableArguments('log', ['rotate']);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('System services cache cleanup canceled');
+        }
+        
+        // 清理Spotlight索引缓存
+        await runExecutableArguments('sudo', ['mdutil', '-E', '/']);
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        // 在Linux上清理系统服务缓存
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('System services cache cleanup canceled');
+        }
+        
+        // 清理DNS缓存（根据不同Linux发行版）
+        await runExecutableArguments('sudo', ['systemctl', 'restart', 'systemd-resolved']);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('System services cache cleanup canceled');
+        }
+        
+        // 清理系统日志
+        await runExecutableArguments('sudo', ['journalctl', '--vacuum-time=1d']);
       }
     } catch (e) {
       if (e is OperationCanceledError) {
@@ -1492,6 +1634,41 @@ class MemoryCleaner {
         
         await runExecutableArguments(
             'echo', ['3', '>', '/proc/sys/vm/drop_caches']);
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 在macOS上清理进程工作集
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('Process working set cleanup canceled');
+        }
+        
+        // 使用purge命令清理内存
+        await runExecutableArguments('sudo', ['purge']);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('Process working set cleanup canceled');
+        }
+        
+        // 获取活跃进程并刷新它们的内存
+        await runExecutableArguments('bash', ['-c', 'ps aux | sort -nrk 3,3 | head -20 | awk "{print \$2}" | xargs -I{} sudo kill -SIGCONT {} 2>/dev/null']);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('Process working set cleanup canceled');
+        }
+        
+        // 验证清理效果
+        final beforeMemory = await _getUsedMemoryMB();
+        await Future.delayed(const Duration(seconds: 2));
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('Process working set cleanup canceled');
+        }
+        
+        final afterMemory = await _getUsedMemoryMB();
+        final freedMemory = beforeMemory - afterMemory;
+        log.LogManager.logInfo('macOS内存清理完成，估计释放: ${freedMemory.toStringAsFixed(2)} MB', 'MemoryCleaner');
       }
     } catch (e) {
       if (e is OperationCanceledError) {
@@ -1570,7 +1747,7 @@ class MemoryCleaner {
         try {
           // 检查操作是否已取消
           if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('Page file optimization canceled');
+            throw OperationCanceledError('分页文件优化已取消');
           }
           
           await runExecutableArguments('powershell', [
@@ -1581,11 +1758,11 @@ class MemoryCleaner {
           if (e is OperationCanceledError) {
             rethrow;
           }
-          log.LogManager.logWarning('Page file optimization failed: $e, using alternative method', 'MemoryCleaner');
+          log.LogManager.logWarning('分页文件优化失败: $e, 使用备用方法', 'MemoryCleaner');
           
           // 检查操作是否已取消
           if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('Page file optimization canceled');
+            throw OperationCanceledError('分页文件优化已取消');
           }
           
           // Alternative method: Use Windows built-in tools to release unused system resources
@@ -1596,13 +1773,57 @@ class MemoryCleaner {
           ]);
         }
         
-        log.LogManager.logInfo('Page file status optimization completed', 'MemoryCleaner');
+        log.LogManager.logInfo('分页文件状态优化完成', 'MemoryCleaner');
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 在macOS上优化交换空间（类似于Windows的分页文件）
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('交换空间优化已取消');
+        }
+        
+        // 使用purge命令优化内存，这也会影响交换空间
+        await runExecutableArguments('sudo', ['purge']);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('交换空间优化已取消');
+        }
+        
+        // 重启动态分页守护进程
+        await runExecutableArguments('sudo', ['launchctl', 'unload', '-w', '/System/Library/LaunchDaemons/com.apple.dynamic_pager.plist']);
+        await runExecutableArguments('sudo', ['launchctl', 'load', '-w', '/System/Library/LaunchDaemons/com.apple.dynamic_pager.plist']);
+        
+        log.LogManager.logInfo('macOS交换空间优化完成', 'MemoryCleaner');
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        // 在Linux上优化交换空间
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('交换空间优化已取消');
+        }
+        
+        // 先同步数据到磁盘
+        await runExecutableArguments('sync', []);
+        
+        // 检查操作是否已取消
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('交换空间优化已取消');
+        }
+        
+        // 临时禁用交换空间，然后重新启用，这会清理交换空间内容
+        try {
+          await runExecutableArguments('sudo', ['swapoff', '-a']);
+          await runExecutableArguments('sudo', ['swapon', '-a']);
+        } catch (e) {
+          log.LogManager.logWarning('Linux交换空间优化部分失败: $e，但不影响整体功能', 'MemoryCleaner');
+        }
+        
+        log.LogManager.logInfo('Linux交换空间优化完成', 'MemoryCleaner');
       }
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      log.LogManager.logError('Page file optimization failed: $e', 'MemoryCleaner');
+      log.LogManager.logError('优化分页文件失败: $e', 'MemoryCleaner');
       // Do not throw exception, allow other cleanup operations to continue
     }
   }
@@ -1615,7 +1836,7 @@ class MemoryCleaner {
     try {
       // 检查操作是否已取消
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('Temporary files cleaning canceled');
+        throw OperationCanceledError('临时文件清理已取消');
       }
       
       // 清理回收站（更适合放在这里，而不是文件系统缓存清理中）
@@ -1623,7 +1844,7 @@ class MemoryCleaner {
         try {
           // 检查操作是否已取消
           if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('Temporary files cleaning canceled');
+            throw OperationCanceledError('临时文件清理已取消');
           }
           
           log.LogManager.logInfo('开始清理回收站', 'MemoryCleaner');
@@ -1637,6 +1858,24 @@ class MemoryCleaner {
             rethrow;
           }
           log.LogManager.logWarning('清理回收站失败: $e', 'MemoryCleaner');
+          // Do not throw exception, allow other cleanup operations to continue
+        }
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        try {
+          // 检查操作是否已取消
+          if (_currentOperation?.isCanceled ?? false) {
+            throw OperationCanceledError('Temporary files cleaning canceled');
+          }
+          
+          log.LogManager.logInfo('开始清理macOS废纸篓', 'MemoryCleaner');
+          // 清理废纸篓
+          await runExecutableArguments('rm', ['-rf', '~/.Trash/*']);
+          log.LogManager.logInfo('macOS废纸篓清理完成', 'MemoryCleaner');
+        } catch (e) {
+          if (e is OperationCanceledError) {
+            rethrow;
+          }
+          log.LogManager.logWarning('清理macOS废纸篓失败: $e', 'MemoryCleaner');
           // Do not throw exception, allow other cleanup operations to continue
         }
       }
@@ -1685,6 +1924,34 @@ class MemoryCleaner {
             rethrow;
           }
           log.LogManager.logWarning('清理Windows更新缓存失败: $e', 'MemoryCleaner');
+          // 不抛出异常，允许其他清理操作继续执行
+        }
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // 清理macOS特定的缓存文件夹
+        try {
+          log.LogManager.logInfo('开始清理macOS特定缓存', 'MemoryCleaner');
+          
+          // 清理macOS日志缓存
+          final logCacheDir = io.Directory('/Library/Logs/DiagnosticReports');
+          if (await logCacheDir.exists()) {
+            deletedCount += await _deleteDirectoryContents(logCacheDir);
+          }
+          
+          // 清理应用程序缓存
+          final userHome = io.Platform.environment['HOME'] ?? '';
+          if (userHome.isNotEmpty) {
+            final appCacheDir = io.Directory('$userHome/Library/Caches');
+            if (await appCacheDir.exists()) {
+              deletedCount += await _deleteDirectoryContents(appCacheDir);
+            }
+          }
+          
+          log.LogManager.logInfo('macOS特定缓存清理完成', 'MemoryCleaner');
+        } catch (e) {
+          if (e is OperationCanceledError) {
+            rethrow;
+          }
+          log.LogManager.logWarning('清理macOS特定缓存失败: $e', 'MemoryCleaner');
           // 不抛出异常，允许其他清理操作继续执行
         }
       }
