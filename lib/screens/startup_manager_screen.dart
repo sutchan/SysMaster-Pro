@@ -39,7 +39,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
       }
 
       // 获取原始启动项数据 - 使用单例方式
-      final startupItems = await SystemOptimizerUtil.instance.getStartupItems();
+      await SystemOptimizerUtil.instance.getStartupItems();
 
     } catch (e) {
       log.LogManager.logError('加载启动项失败: $e', 'StartupManagerScreen');
@@ -64,7 +64,9 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
 
       // 显示成功消息
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        // 在mounted检查内安全地使用context
+        final scaffoldMessenger = ScaffoldMessenger.of(context);
+        scaffoldMessenger.showSnackBar(
           SnackBar(content: Text('启动项${app.name}已${isEnabled ? '启用' : '禁用'}')),
         );
       }
@@ -81,6 +83,8 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
 
   // 一键优化启动项
   Future<void> _optimizeAllStartupApps() async {
+    // 先获取Provider实例，避免在异步操作中使用context
+    final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
     final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
@@ -109,7 +113,6 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         _statusMessage = '开始优化启动项...';
       });
 
-      final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
       final startupApps = provider.state.startupApps;
 
       // 执行优化
@@ -225,7 +228,11 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              // 先保存当前dialog的context引用
+              final dialogContext = context;
+              // 关闭对话框
+              Navigator.pop(dialogContext);
+              // 执行异步操作
               await _toggleStartupApp(app, !app.isEnabled);
             },
             child: Text(app.isEnabled ? '禁用' : '启用'),
@@ -450,8 +457,9 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                                 ),
                                 Switch(
                                   value: app.isEnabled,
-                                  onChanged: (value) async {
-                                    await _toggleStartupApp(app, value);
+                                  onChanged: (value) {
+                                    // 直接调用异步函数，避免在onChanged回调中使用async/await
+                                    _toggleStartupApp(app, value);
                                   },
                                 ),
                               ],

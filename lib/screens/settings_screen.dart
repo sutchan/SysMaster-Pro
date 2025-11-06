@@ -274,7 +274,7 @@ class SettingsScreenState extends State<SettingsScreen> {
 
   /// 执行优化操作并显示进度
   Future<void> _performOptimization(
-      String name, Future<void> Function() optimizationFunction) async {
+      String name, Future<bool> Function() optimizationFunction) async {
     try {
       if (!mounted) return;
 
@@ -672,20 +672,37 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// 将浏览器字符串键转换为BrowserTarget枚举
+  BrowserTarget _stringToBrowserTarget(String browserKey) {
+    switch (browserKey) {
+      case 'chrome':
+        return BrowserTarget.chrome;
+      case 'firefox':
+        return BrowserTarget.firefox;
+      case 'edge':
+        return BrowserTarget.edge;
+      case 'opera':
+        return BrowserTarget.opera;
+      default:
+        return BrowserTarget.chrome; // 默认值
+    }
+  }
+
   /// 构建浏览器复选框
   Widget _buildBrowserCheckbox(String label, String browserKey) {
-    final isChecked = _config.browserCleanupTargets.contains(browserKey);
+    final browserTarget = _stringToBrowserTarget(browserKey);
+    final isChecked = _config.browserCleanupTargets.contains(browserTarget);
 
     return CheckboxListTile(
       title: Text(label),
       value: isChecked,
       onChanged: (checked) {
-        final newTargets = List<String>.from(_config.browserCleanupTargets);
+        final newTargets = List<BrowserTarget>.from(_config.browserCleanupTargets);
         if (checked != null) {
           if (checked && !isChecked) {
-            newTargets.add(browserKey);
+            newTargets.add(browserTarget);
           } else if (!checked && isChecked) {
-            newTargets.remove(browserKey);
+            newTargets.remove(browserTarget);
           }
           _handleSettingChange('browserCleanupTargets', newTargets);
         }
