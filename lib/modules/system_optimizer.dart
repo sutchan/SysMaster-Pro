@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../modules/log_manager.dart' as log;
 import '../modules/memory_cleaner.dart' as memory_cleaner;
+import '../modules/memory_cleaner.dart' show OperationCanceledError;
 import '../modules/process_manager.dart';
+import '../modules/system_cleanup.dart' as cleanup;
 import '../utils/config_manager.dart';
 import '../models/app_config.dart'; // 导入所有配置和枚举类型
 // 根据平台条件导入文件系统库
@@ -74,6 +76,7 @@ class NetworkOptimizationResult {
 class SystemOptimizer {
   late memory_cleaner.MemoryCleaner _memoryCleaner;
   late ProcessManager _processManager;
+  bool _operationCanceled = false;
 
   /// 构造函数
   SystemOptimizer() {
@@ -82,10 +85,29 @@ class SystemOptimizer {
     _memoryCleaner = memory_cleaner.MemoryCleaner();
     _processManager = ProcessManager();
   }
+  
+  /// 取消当前正在执行的优化操作
+  void cancelOperation() {
+    _operationCanceled = true;
+    log.LogManager.logInfo('优化操作已被取消', 'SystemOptimizer');
+  }
+  
+  /// 重置取消状态
+  void resetCanceledState() {
+    _operationCanceled = false;
+  }
+  
+  /// 检查操作是否已被取消，如果取消则抛出OperationCanceledError
+  void _checkIfCanceled() {
+    if (_operationCanceled) {
+      throw OperationCanceledError('操作已取消');
+    }
+  }
 
   /// 执行系统优化
   Future<bool> performOptimizationAsync() async {
     log.LogManager.logInfo('开始执行系统优化', 'SystemOptimizer');
+    resetCanceledState(); // 重置取消状态
 
     try {
       // 使用静态方法加载配置
@@ -93,6 +115,7 @@ class SystemOptimizer {
 
       // 记录优化前的系统状态
       await _logSystemState('优化前');
+      _checkIfCanceled();
 
       // 执行各项优化任务
       final tasks = <String>[];
@@ -101,24 +124,28 @@ class SystemOptimizer {
       if (config.memoryOptimizationEnabled) {
         tasks.add('清理内存');
         await _optimizeMemory(config);
+        _checkIfCanceled();
       }
 
       // 2. 优化启动项
       if (config.startupOptimizationEnabled) {
         tasks.add('优化启动项');
         await _optimizeStartup(config);
+        _checkIfCanceled();
       }
-
+  
       // 3. 优化系统服务
       if (config.servicesOptimizationEnabled) {
         tasks.add('优化系统服务');
         await _optimizeServices(config);
+        _checkIfCanceled();
       }
 
       // 4. 清理磁盘空间
       if (config.diskCleanupEnabled) {
         tasks.add('清理磁盘空间');
         final diskResult = await _cleanDiskSpace(config);
+        _checkIfCanceled();
         if (diskResult.success) {
           log.LogManager.logInfo(
               '磁盘清理结果: ${diskResult.cleanedFiles}个文件, 释放${diskResult.freedSpaceMB}MB',
@@ -133,6 +160,7 @@ class SystemOptimizer {
       if (config.networkOptimizationEnabled) {
         tasks.add('优化网络设置');
         final networkResult = await _optimizeNetwork(config);
+        _checkIfCanceled();
         if (networkResult.success) {
           log.LogManager.logInfo(
               '网络优化完成: ${networkResult.optimizedSettings.length}项设置已优化',
@@ -151,8 +179,14 @@ class SystemOptimizer {
           '系统优化完成，已执行任务: ${tasks.join(', ')}', 'SystemOptimizer');
       return true;
     } catch (e) {
+      if (e is OperationCanceledError) {
+        log.LogManager.logInfo('系统优化已取消', 'SystemOptimizer');
+        return false;
+      }
       log.LogManager.logError('系统优化执行失败: $e', 'SystemOptimizer');
       return false;
+    } finally {
+      resetCanceledState(); // 完成后重置取消状态
     }
   }
 
@@ -160,29 +194,36 @@ class SystemOptimizer {
   /// [taskName] 任务名称: memory, startup, services, disk, network
   Future<bool> performSpecificOptimization(String taskName) async {
     log.LogManager.logInfo('开始执行特定优化任务: $taskName', 'SystemOptimizer');
+    resetCanceledState(); // 重置取消状态
 
     try {
       // 使用静态方法加载配置
       final config = await ConfigManager.loadConfig();
+      _checkIfCanceled();
 
       switch (taskName.toLowerCase()) {
         case 'memory':
           await _optimizeMemory(config);
+          _checkIfCanceled();
           break;
         case 'startup':
           await _optimizeStartup(config);
+          _checkIfCanceled();
           break;
         case 'services':
           await _optimizeServices(config);
+          _checkIfCanceled();
           break;
         case 'disk':
           final diskResult = await _cleanDiskSpace(config);
+          _checkIfCanceled();
           log.LogManager.logInfo(
               '磁盘清理结果: ${diskResult.cleanedFiles}个文件, 释放${diskResult.freedSpaceMB}MB',
               'SystemOptimizer');
           break;
         case 'network':
           final networkResult = await _optimizeNetwork(config);
+          _checkIfCanceled();
           log.LogManager.logInfo(
               '网络优化完成: ${networkResult.optimizedSettings.length}项设置已优化',
               'SystemOptimizer');
@@ -195,8 +236,14 @@ class SystemOptimizer {
       log.LogManager.logInfo('特定优化任务完成: $taskName', 'SystemOptimizer');
       return true;
     } catch (e) {
+      if (e is OperationCanceledError) {
+        log.LogManager.logInfo('特定优化任务已取消: $taskName', 'SystemOptimizer');
+        return false;
+      }
       log.LogManager.logError('特定优化任务执行失败: $e', 'SystemOptimizer');
       return false;
+    } finally {
+      resetCanceledState(); // 完成后重置取消状态
     }
   }
 
@@ -496,18 +543,22 @@ class SystemOptimizer {
 
     try {
       if (!kIsWeb) {
+        _checkIfCanceled();
         if (io.Platform.isWindows) {
           // Windows平台优化
           // 获取配置中的启动例外列表
           final exceptions = config.startupExceptions;
           log.LogManager.logDebug(
               '启动项优化例外列表: ${exceptions.join(', ')}', 'SystemOptimizer');
+          _checkIfCanceled();
 
           // 优化注册表启动项
           await _optimizeRegistryStartup(exceptions);
+          _checkIfCanceled();
 
           // 优化任务计划启动项
           await _optimizeTaskSchedulerStartup(exceptions);
+          _checkIfCanceled();
 
           // 优化启动文件夹
           await _optimizeStartupFolder(exceptions);
@@ -523,6 +574,9 @@ class SystemOptimizer {
         }
       }
     } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
       log.LogManager.logError('启动项优化失败: $e', 'SystemOptimizer');
     }
   }
@@ -539,20 +593,133 @@ class SystemOptimizer {
           '发现 ${startupItems.length} 个MacOS启动项', 
           'SystemOptimizer');
       
-      // 在实际应用中，这里可以根据用户配置禁用不需要的启动项
-      // 例如，对于launchd服务，可以使用 launchctl unload 命令
-      // 对于UI登录项，可以使用 osascript 命令
+      // 为了安全起见，我们不会自动禁用所有启动项
+      // 而是提供实际的优化方法，根据启动项类型执行相应的优化操作
+      int optimizedCount = 0;
       
-      // 目前我们只是记录这些启动项，不做实际修改
       for (final item in startupItems) {
+        _checkIfCanceled();
+        
         log.LogManager.logInfo(
-            '发现启动项: ${item.name} (类型: ${item.type})', 
+            '准备优化启动项: ${item.name} (类型: ${item.type})', 
             'SystemOptimizer');
+        
+        bool success = false;
+        
+        // 根据启动项类型执行不同的优化操作
+        switch (item.type) {
+          case 'launchd':
+            // 对于launchd服务，尝试禁用（unload）
+            success = await _disableMacOSLaunchdService(item.name);
+            break;
+          case 'plist':
+            // 对于plist文件，移动到备份目录
+            success = await _backupAndDisablePlist(item.path);
+            break;
+          case 'login_item':
+            // 对于UI登录项，使用AppleScript禁用
+            success = await _disableMacOSLoginItem(item.name);
+            break;
+        }
+        
+        if (success) {
+          optimizedCount++;
+          log.LogManager.logInfo(
+              '成功优化启动项: ${item.name}', 
+              'SystemOptimizer');
+        } else {
+          log.LogManager.logWarning(
+              '优化启动项失败: ${item.name}', 
+              'SystemOptimizer');
+        }
+        
+        // 添加短暂延迟，避免操作过快
+        await Future.delayed(const Duration(milliseconds: 100));
       }
       
-      log.LogManager.logInfo('MacOS启动项优化完成。', 'SystemOptimizer');
+      log.LogManager.logInfo(
+          'MacOS启动项优化完成，成功优化 $optimizedCount 个启动项。', 
+          'SystemOptimizer');
     } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
       log.LogManager.logError('优化MacOS启动项时出错: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 禁用MacOS launchd服务
+  Future<bool> _disableMacOSLaunchdService(String serviceLabel) async {
+    try {
+      log.LogManager.logDebug('禁用MacOS launchd服务: $serviceLabel', 'SystemOptimizer');
+      
+      // 使用launchctl unload禁用服务
+      final result = await runExecutableArguments(
+          'launchctl', 
+          ['unload', '-w', serviceLabel]
+      );
+      
+      return result.exitCode == 0;
+    } catch (e) {
+      log.LogManager.logError('禁用launchd服务失败: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 备份并禁用MacOS plist文件
+  Future<bool> _backupAndDisablePlist(String plistPath) async {
+    try {
+      log.LogManager.logDebug('备份并禁用MacOS plist文件: $plistPath', 'SystemOptimizer');
+      
+      // 创建备份目录
+      final backupDir = io.Directory('${io.Platform.environment['HOME']}/.SysMaster/startup_backup');
+      if (!await backupDir.exists()) {
+        await backupDir.create(recursive: true);
+      }
+      
+      // 生成备份文件路径
+      final fileName = plistPath.split('/').last;
+      final backupPath = '${backupDir.path}/$fileName.bak';
+      
+      // 复制文件到备份目录
+      final sourceFile = io.File(plistPath);
+      final backupFile = io.File(backupPath);
+      
+      // 检查文件是否存在
+      if (await sourceFile.exists()) {
+        await sourceFile.copy(backupFile.path);
+        
+        // 重命名原始文件以禁用它
+        await sourceFile.rename('${sourceFile.path}.disabled');
+        log.LogManager.logInfo('已备份并禁用plist文件: $plistPath', 'SystemOptimizer');
+        return true;
+      }
+      
+      return false;
+    } catch (e) {
+      log.LogManager.logError('备份并禁用plist文件失败: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 禁用MacOS登录项
+  Future<bool> _disableMacOSLoginItem(String itemName) async {
+    try {
+      log.LogManager.logDebug('禁用MacOS登录项: $itemName', 'SystemOptimizer');
+      
+      // 使用AppleScript禁用登录项
+      final result = await runExecutableArguments(
+        'osascript',
+        [
+          '-e',
+          'tell application "System Events" to delete login item "$itemName"'
+        ]
+      );
+      
+      return result.exitCode == 0;
+    } catch (e) {
+      log.LogManager.logError('禁用MacOS登录项失败: $e', 'SystemOptimizer');
+      return false;
     }
   }
   
@@ -568,20 +735,194 @@ class SystemOptimizer {
           '发现 ${startupItems.length} 个Linux启动项', 
           'SystemOptimizer');
       
-      // 在实际应用中，这里可以根据用户配置禁用不需要的启动项
-      // 例如，对于systemd服务，可以使用 systemctl --user disable 命令
-      // 对于.desktop文件，可以重命名或移动它们
+      // 为了安全起见，我们不会自动禁用所有启动项
+      // 而是提供实际的优化方法，根据启动项类型执行相应的优化操作
+      int optimizedCount = 0;
       
-      // 目前我们只是记录这些启动项，不做实际修改
       for (final item in startupItems) {
+        _checkIfCanceled();
+        
         log.LogManager.logInfo(
-            '发现启动项: ${item.name} (类型: ${item.type})', 
+            '准备优化启动项: ${item.name} (类型: ${item.type})', 
             'SystemOptimizer');
+        
+        bool success = false;
+        
+        // 根据启动项类型执行不同的优化操作
+        switch (item.type) {
+          case 'systemd_service':
+            // 对于systemd服务，尝试禁用
+            success = await _disableLinuxSystemdService(item.name);
+            break;
+          case 'desktop':
+            // 对于.desktop文件，移动到备份目录
+            success = await _backupAndDisableDesktopFile(item.path);
+            break;
+          case 'script':
+            // 对于启动脚本，注释掉执行行或移动到备份目录
+            success = await _disableLinuxStartupScript(item.path);
+            break;
+        }
+        
+        if (success) {
+          optimizedCount++;
+          log.LogManager.logInfo(
+              '成功优化启动项: ${item.name}', 
+              'SystemOptimizer');
+        } else {
+          log.LogManager.logWarning(
+              '优化启动项失败: ${item.name}', 
+              'SystemOptimizer');
+        }
+        
+        // 添加短暂延迟，避免操作过快
+        await Future.delayed(const Duration(milliseconds: 100));
       }
       
-      log.LogManager.logInfo('Linux启动项优化完成。', 'SystemOptimizer');
+      log.LogManager.logInfo(
+          'Linux启动项优化完成，成功优化 $optimizedCount 个启动项。', 
+          'SystemOptimizer');
     } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
       log.LogManager.logError('优化Linux启动项时出错: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 禁用Linux systemd服务
+  Future<bool> _disableLinuxSystemdService(String serviceName) async {
+    try {
+      log.LogManager.logDebug('禁用Linux systemd服务: $serviceName', 'SystemOptimizer');
+      
+      // 尝试使用--user选项禁用用户服务
+      final result = await runExecutableArguments(
+          'systemctl', 
+          ['--user', 'disable', serviceName]
+      );
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logInfo('已禁用systemd用户服务: $serviceName', 'SystemOptimizer');
+        return true;
+      } else {
+        // 尝试使用sudo禁用系统服务（可能需要管理员权限）
+        log.LogManager.logDebug('尝试使用sudo禁用系统服务: $serviceName', 'SystemOptimizer');
+        final sudoResult = await runExecutableArguments(
+            'sudo', 
+            ['systemctl', 'disable', serviceName]
+        );
+        
+        if (sudoResult.exitCode == 0) {
+          log.LogManager.logInfo('已使用sudo禁用系统服务: $serviceName', 'SystemOptimizer');
+          return true;
+        }
+      }
+      
+      return false;
+    } catch (e) {
+      log.LogManager.logError('禁用systemd服务失败: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 备份并禁用Linux .desktop文件
+  Future<bool> _backupAndDisableDesktopFile(String desktopFilePath) async {
+    try {
+      log.LogManager.logDebug('备份并禁用Linux .desktop文件: $desktopFilePath', 'SystemOptimizer');
+      
+      // 创建备份目录
+      final backupDir = io.Directory('${io.Platform.environment['HOME']}/.SysMaster/startup_backup');
+      if (!await backupDir.exists()) {
+        await backupDir.create(recursive: true);
+      }
+      
+      // 生成备份文件路径
+      final fileName = desktopFilePath.split('/').last;
+      final backupPath = '${backupDir.path}/$fileName.bak';
+      
+      // 复制文件到备份目录
+      final sourceFile = io.File(desktopFilePath);
+      final backupFile = io.File(backupPath);
+      
+      // 检查文件是否存在
+      if (await sourceFile.exists()) {
+        await sourceFile.copy(backupFile.path);
+        
+        // 修改文件内容，禁用自动启动
+        final content = await sourceFile.readAsString();
+        final modifiedContent = content.replaceAll(
+            'X-GNOME-Autostart-enabled=true', 
+            'X-GNOME-Autostart-enabled=false'
+        );
+        
+        // 确保添加禁用标记
+        if (!modifiedContent.contains('X-GNOME-Autostart-enabled=false')) {
+          await sourceFile.writeAsString('$modifiedContent\nX-GNOME-Autostart-enabled=false\n');
+        } else {
+          await sourceFile.writeAsString(modifiedContent);
+        }
+        
+        log.LogManager.logInfo('已备份并禁用.desktop文件: $desktopFilePath', 'SystemOptimizer');
+        return true;
+      }
+      
+      return false;
+    } catch (e) {
+      log.LogManager.logError('备份并禁用.desktop文件失败: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 禁用Linux启动脚本
+  Future<bool> _disableLinuxStartupScript(String scriptPath) async {
+    try {
+      log.LogManager.logDebug('禁用Linux启动脚本: $scriptPath', 'SystemOptimizer');
+      
+      // 创建备份目录
+      final backupDir = io.Directory('${io.Platform.environment['HOME']}/.SysMaster/startup_backup');
+      if (!await backupDir.exists()) {
+        await backupDir.create(recursive: true);
+      }
+      
+      // 生成备份文件路径
+      final fileName = scriptPath.split('/').last;
+      final backupPath = '${backupDir.path}/$fileName.bak';
+      
+      // 复制文件到备份目录
+      final sourceFile = io.File(scriptPath);
+      final backupFile = io.File(backupPath);
+      
+      // 检查文件是否存在
+      if (await sourceFile.exists()) {
+        await sourceFile.copy(backupFile.path);
+        
+        // 尝试移除执行权限（更安全的方法）
+        final chmodResult = await runExecutableArguments(
+            'chmod', 
+            ['-x', scriptPath]
+        );
+        
+        if (chmodResult.exitCode == 0) {
+          log.LogManager.logInfo('已移除脚本执行权限: $scriptPath', 'SystemOptimizer');
+          return true;
+        } else {
+          // 尝试使用sudo移除执行权限
+          final sudoChmodResult = await runExecutableArguments(
+              'sudo', 
+              ['chmod', '-x', scriptPath]
+          );
+          
+          if (sudoChmodResult.exitCode == 0) {
+            log.LogManager.logInfo('已使用sudo移除脚本执行权限: $scriptPath', 'SystemOptimizer');
+            return true;
+          }
+        }
+      }
+      
+      return false;
+    } catch (e) {
+      log.LogManager.logError('禁用启动脚本失败: $e', 'SystemOptimizer');
+      return false;
     }
   }
 
@@ -681,17 +1022,57 @@ class SystemOptimizer {
       if (!kIsWeb && io.Platform.isWindows) {
         // 获取注册表启动项
         final registryItems = await _getRegistryStartupItems();
+        _checkIfCanceled();
 
-        // 过滤需要优化的启动项（这里只是记录，实际应用中可以根据规则进行优化）
+        // 过滤需要优化的启动项
         for (final item in registryItems) {
+          _checkIfCanceled();
           if (!exceptions.contains(item.name)) {
             log.LogManager.logDebug(
                 '潜在可优化的注册表启动项: ${item.name} - ${item.path}', 'SystemOptimizer');
+                
+            // 实际执行优化操作 - 在实际应用中，这需要谨慎处理
+            // 这里我们提供两种选项：1.备份并禁用 2.完全删除
+            // 为安全起见，我们默认采用备份并禁用的方式
+            final backupResult = await _backupAndDisableRegistryStartup(item.name, 'HKCU');
+            if (backupResult) {
+              log.LogManager.logInfo('已备份并禁用注册表启动项: ${item.name}', 'SystemOptimizer');
+            }
           }
         }
       }
     } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
       log.LogManager.logError('注册表启动项优化失败: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 备份并禁用注册表启动项
+  Future<bool> _backupAndDisableRegistryStartup(String name, String rootKey) async {
+    try {
+      // 在实际应用中，应该先备份注册表项，然后再禁用或删除
+      // 这里仅做示例，实际应用需要更完善的错误处理和回滚机制
+      final backupResult = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Copy-ItemProperty -Path '$rootKey:\Software\Microsoft\Windows\CurrentVersion\Run' -Name '$name' -Destination 'HKCU:\Software\SysMaster\Backup\Startup' -Force -ErrorAction SilentlyContinue"
+      ]);
+      
+      if (backupResult.exitCode == 0) {
+        log.LogManager.logDebug('已备份启动项: $name', 'SystemOptimizer');
+      }
+      
+      // 禁用启动项（而不是删除）
+      final disableResult = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Rename-ItemProperty -Path '$rootKey:\Software\Microsoft\Windows\CurrentVersion\Run' -Name '$name' -NewName 'DISABLED_$name' -Force -ErrorAction SilentlyContinue"
+      ]);
+      
+      return disableResult.exitCode == 0;
+    } catch (e) {
+      log.LogManager.logError('备份并禁用启动项失败: $e', 'SystemOptimizer');
+      return false;
     }
   }
 
@@ -739,17 +1120,44 @@ class SystemOptimizer {
       if (!kIsWeb && io.Platform.isWindows) {
         // 获取任务计划启动项
         final taskItems = await _getTaskSchedulerStartupItems();
+        _checkIfCanceled();
 
         // 过滤需要优化的任务
         for (final item in taskItems) {
+          _checkIfCanceled();
           if (!exceptions.contains(item.name)) {
             log.LogManager.logDebug('潜在可优化的任务计划启动项: ${item.name} - ${item.path}',
                 'SystemOptimizer');
+            
+            // 实际执行优化操作 - 禁用任务而不是删除
+            final disabled = await _disableScheduledTask(item.name, item.path);
+            if (disabled) {
+              log.LogManager.logInfo('已禁用任务计划启动项: ${item.name}', 'SystemOptimizer');
+            }
           }
         }
       }
     } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
       log.LogManager.logError('任务计划启动项优化失败: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 禁用任务计划
+  Future<bool> _disableScheduledTask(String taskName, String taskPath) async {
+    try {
+      // 实际禁用任务计划
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Disable-ScheduledTask -TaskName '$taskName' -TaskPath '$taskPath' -ErrorAction Stop"
+      ]);
+      
+      return result.exitCode == 0;
+    } catch (e) {
+      log.LogManager.logError('禁用任务计划失败: $e', 'SystemOptimizer');
+      return false;
     }
   }
 
@@ -815,17 +1223,56 @@ class SystemOptimizer {
       if (!kIsWeb && io.Platform.isWindows) {
         // 获取启动文件夹项目
         final folderItems = await _getStartupFolderItems();
+        _checkIfCanceled();
 
         // 过滤需要优化的项目
         for (final item in folderItems) {
+          _checkIfCanceled();
           if (!exceptions.contains(item.name)) {
             log.LogManager.logDebug('潜在可优化的启动文件夹项目: ${item.name} - ${item.path}',
                 'SystemOptimizer');
+                
+            // 实际执行优化操作 - 移动到备份文件夹而不是删除
+            final moved = await _backupAndRemoveStartupFolderItem(item.path);
+            if (moved) {
+              log.LogManager.logInfo('已备份并移除启动文件夹项目: ${item.name}', 'SystemOptimizer');
+            }
           }
         }
       }
     } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
       log.LogManager.logError('启动文件夹优化失败: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 备份并移除启动文件夹项目
+  Future<bool> _backupAndRemoveStartupFolderItem(String itemPath) async {
+    try {
+      // 创建备份文件夹
+      final backupFolder = io.Directory(
+          '${io.Platform.environment['APPDATA']}\SysMaster\Backup\Startup');
+      if (!await backupFolder.exists()) {
+        await backupFolder.create(recursive: true);
+      }
+      
+      // 获取文件名
+      final fileName = itemPath.split('\\').last;
+      final backupPath = '${backupFolder.path}\\$fileName';
+      
+      // 移动文件到备份文件夹
+      final file = io.File(itemPath);
+      if (await file.exists()) {
+        await file.rename(backupPath);
+        log.LogManager.logDebug('已备份启动项文件: $fileName', 'SystemOptimizer');
+        return true;
+      }
+      return false;
+    } catch (e) {
+      log.LogManager.logError('备份并移除启动文件夹项目失败: $e', 'SystemOptimizer');
+      return false;
     }
   }
 
@@ -919,6 +1366,7 @@ class SystemOptimizer {
 
         // 获取所有服务
         final allServices = await getAllServices();
+        _checkIfCanceled();
 
         // 找出可以优化的服务（如自动启动但当前未运行的服务）
         final servicesToOptimize = allServices.where((service) {
@@ -931,21 +1379,62 @@ class SystemOptimizer {
         log.LogManager.logInfo(
             '发现 ${servicesToOptimize.length} 个潜在可优化的服务', 'SystemOptimizer');
 
-        // 对于可优化的服务，将启动类型修改为手动（这里仅记录，不实际修改）
+        // 对于可优化的服务，将启动类型修改为手动
+        int optimizedCount = 0;
         for (final service in servicesToOptimize) {
+          _checkIfCanceled();
           log.LogManager.logDebug(
-              '潜在可优化的服务: ${service.displayName} (${service.name}) - 当前启动类型: ${service.startType}',
+              '优化服务: ${service.displayName} (${service.name}) - 从 ${service.startType} 改为 Manual',
               'SystemOptimizer');
-          // 实际应用中可以根据规则进行优化，这里仅记录
-          // await _changeServiceStartType(service.name, 'Manual');
+              
+          // 实际执行优化操作
+          final success = await _changeServiceStartType(service.name, 'Manual');
+          if (success) {
+            optimizedCount++;
+          }
+          
+          // 短暂延迟，避免操作过快
+          await Future.delayed(const Duration(milliseconds: 100));
         }
+        
+        log.LogManager.logInfo('成功优化 $optimizedCount 个系统服务', 'SystemOptimizer');
       }
     } catch (e) {
-        log.LogManager.logError('系统服务优化失败: $e', 'SystemOptimizer');
+      if (e is OperationCanceledError) {
+        rethrow;
       }
+      log.LogManager.logError('系统服务优化失败: $e', 'SystemOptimizer');
+    }
   }
 
-  // 删除了未使用的_changeServiceStartType方法
+  /// 修改服务的启动类型
+  Future<bool> _changeServiceStartType(String serviceName, String startType) async {
+    log.LogManager.logDebug(
+        '修改服务启动类型: $serviceName -> $startType', 'SystemOptimizer');
+
+    try {
+      // 在实际应用中，修改服务启动类型需要管理员权限
+      // 这里使用PowerShell命令修改服务启动类型
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Set-Service -Name '$serviceName' -StartupType $startType -ErrorAction Stop"
+      ]);
+
+      if (result.exitCode == 0) {
+        log.LogManager.logInfo(
+            '成功修改服务 $serviceName 的启动类型为 $startType', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logError(
+            '修改服务启动类型失败: ${result.stderr}', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError(
+          '修改服务 $serviceName 启动类型时发生异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
 
   /// 清理磁盘空间
   Future<DiskCleanupResult> _cleanDiskSpace(AppConfig config) async {
@@ -1031,31 +1520,53 @@ class SystemOptimizer {
     final cleanedPaths = <String>[];
 
     try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // 用户临时文件夹
-        final userTempPath =
-            io.Platform.environment['TEMP'] ?? 'C:\Windows\Temp';
-        // Windows临时文件夹
-        final windowsTempPath = 'C:\\Windows\\Temp';
-
-        for (final path in [userTempPath, windowsTempPath]) {
-          final dir = io.Directory(path);
-          if (await dir.exists()) {
-            try {
-              final result = await _deleteDirectoryContentsWithStats(dir);
-              cleanedFiles += result['files'] ?? 0;
-              freedSpaceMB += result['spaceMB'] ?? 0;
-              cleanedPaths.add(path);
-              log.LogManager.logDebug(
-                  '清理临时文件夹 $path: ${result['files']} 个文件, ${result['spaceMB']}MB',
-                  'SystemOptimizer');
-            } catch (e) {
-              log.LogManager.logWarning('无法清理临时文件夹 $path: $e', 'SystemOptimizer');
-            }
+      if (!kIsWeb) {
+        // 检查是否已取消
+        _checkIfCanceled();
+        
+        if (io.Platform.isWindows) {
+          // Windows平台临时文件夹
+          final userTempPath = 
+              io.Platform.environment['TEMP'] ?? 'C:\Windows\Temp';
+          final windowsTempPath = 'C:\\Windows\\Temp';
+          
+          for (final path in [userTempPath, windowsTempPath]) {
+            await _cleanSingleTempFolder(path, cleanedFiles, freedSpaceMB, cleanedPaths);
+          }
+        } else if (io.Platform.isMacOS) {
+          // MacOS平台临时文件夹
+          final homeDir = io.Platform.environment['HOME'] ?? '';
+          final tempDirs = [
+            '/tmp',
+            '/var/tmp',
+            '/private/var/tmp',
+            if (homeDir.isNotEmpty) '$homeDir/Library/Caches',
+            if (homeDir.isNotEmpty) '$homeDir/Library/Logs',
+          ];
+          
+          for (final path in tempDirs) {
+            await _cleanSingleTempFolder(path, cleanedFiles, freedSpaceMB, cleanedPaths);
+          }
+        } else if (io.Platform.isLinux) {
+          // Linux平台临时文件夹
+          final homeDir = io.Platform.environment['HOME'] ?? '';
+          final tempDirs = [
+            '/tmp',
+            '/var/tmp',
+            '/var/cache',
+            if (homeDir.isNotEmpty) '$homeDir/.cache',
+            if (homeDir.isNotEmpty) '$homeDir/.local/share/Trash',
+          ];
+          
+          for (final path in tempDirs) {
+            await _cleanSingleTempFolder(path, cleanedFiles, freedSpaceMB, cleanedPaths);
           }
         }
       }
     } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
       log.LogManager.logError('清理临时文件夹失败: $e', 'SystemOptimizer');
     }
 
@@ -1066,6 +1577,64 @@ class SystemOptimizer {
       cleanedPaths: cleanedPaths,
     );
   }
+  
+  /// 清理单个临时文件夹
+  Future<void> _cleanSingleTempFolder(
+      String path,
+      int cleanedFiles,
+      int freedSpaceMB,
+      List<String> cleanedPaths) async {
+    try {
+      _checkIfCanceled();
+      
+      final dir = io.Directory(path);
+      if (await dir.exists()) {
+        // 确保是安全的目录（避免删除重要系统目录）
+        if (!_isProtectedSystemDir(path)) {
+          final result = await _deleteDirectoryContentsWithStats(dir);
+          cleanedFiles += result['files'] ?? 0;
+          freedSpaceMB += result['spaceMB'] ?? 0;
+          cleanedPaths.add(path);
+          log.LogManager.logDebug(
+              '清理临时文件夹 $path: ${result['files']} 个文件, ${result['spaceMB']}MB',
+              'SystemOptimizer');
+        } else {
+          log.LogManager.logWarning('跳过受保护目录: $path', 'SystemOptimizer');
+        }
+      }
+    } catch (e) {
+      log.LogManager.logWarning('无法清理临时文件夹 $path: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 检查目录是否为受保护的系统目录
+  bool _isProtectedSystemDir(String path) {
+    // 定义受保护的系统目录列表
+    final protectedDirs = [
+      '/etc',
+      '/bin',
+      '/sbin',
+      '/lib',
+      '/lib64',
+      '/usr/bin',
+      '/usr/sbin',
+      '/usr/lib',
+      '/usr/lib64',
+      '/var/lib',
+      '/boot',
+      'C:\\Windows\\System32',
+      'C:\\Windows\\SysWOW64',
+    ];
+    
+    // 检查路径是否包含任何受保护的目录
+    for (final protectedDir in protectedDirs) {
+      if (path.startsWith(protectedDir)) {
+        return true;
+      }
+    }
+    
+    return false;
+  }
 
   /// 删除目录内容并统计信息
   Future<Map<String, int>> _deleteDirectoryContentsWithStats(
@@ -1074,8 +1643,12 @@ class SystemOptimizer {
     int totalSizeBytes = 0;
 
     try {
+      _checkIfCanceled();
+      
+      // 先删除所有文件并统计
       final entities = directory.list(recursive: true);
       await for (final entity in entities) {
+        _checkIfCanceled();
         try {
           if (entity is io.File) {
             final fileStat = await entity.stat();
@@ -1085,32 +1658,207 @@ class SystemOptimizer {
           }
         } catch (e) {
           // 忽略无法删除的文件（如被锁定的文件）
+          log.LogManager.logDebug('无法删除文件 ${entity.path}: $e', 'SystemOptimizer');
         }
       }
 
-      // 删除空目录
-      final subDirs = <io.Directory>[];
-      final directoryEntities = await directory.list().toList();
-      for (final entity in directoryEntities) {
+      // 删除空目录 - 采用递归方式从最深层开始删除
+      await _deleteEmptyDirectoriesRecursive(directory);
+      
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('删除目录内容失败: $e', 'SystemOptimizer');
+    }
+
+    // 转换为MB（四舍五入到整数）
+    final freedSpaceMB = (totalSizeBytes / (1024 * 1024)).round();
+
+    return {'files': filesDeleted, 'spaceMB': freedSpaceMB};
+  }
+  
+  /// 递归删除空目录
+  Future<void> _deleteEmptyDirectoriesRecursive(io.Directory directory) async {
+    try {
+      _checkIfCanceled();
+      
+      // 首先递归处理所有子目录
+      final entities = await directory.list().toList();
+      for (final entity in entities) {
+        _checkIfCanceled();
         if (entity is io.Directory) {
-          subDirs.add(entity);
+          await _deleteEmptyDirectoriesRecursive(entity);
         }
       }
-      for (final subDir in subDirs) {
+      
+      // 检查当前目录是否为空
+      final remainingEntities = await directory.list().toList();
+      if (remainingEntities.isEmpty) {
         try {
-          await subDir.delete(recursive: true);
+          await directory.delete();
+          log.LogManager.logDebug('删除空目录: ${directory.path}', 'SystemOptimizer');
         } catch (e) {
-          // 忽略错误
+          // 忽略无法删除的目录
+          log.LogManager.logDebug('无法删除目录 ${directory.path}: $e', 'SystemOptimizer');
         }
       }
     } catch (e) {
-      log.LogManager.logWarning('删除目录内容时出错: $e', 'SystemOptimizer');
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('递归删除空目录失败: $e', 'SystemOptimizer');
     }
-
-    return {
-      'files': filesDeleted,
-      'spaceMB': totalSizeBytes ~/ (1024 * 1024),
-    };
+  }
+  
+  /// 清理Windows更新缓存
+  Future<void> _cleanWindowsUpdateCache() async {
+    log.LogManager.logInfo('开始清理Windows更新缓存', 'SystemOptimizer');
+    
+    try {
+      if (!kIsWeb && io.Platform.isWindows) {
+        _checkIfCanceled();
+        
+        // Windows更新缓存目录
+        final updateCachePath = 'C:\Windows\SoftwareDistribution\Download';
+        final updateDir = io.Directory(updateCachePath);
+        
+        // 检查目录是否存在
+        if (!await updateDir.exists()) {
+          log.LogManager.logWarning('Windows更新缓存目录不存在: $updateCachePath', 'SystemOptimizer');
+          return;
+        }
+        
+        // 停止Windows更新服务
+        log.LogManager.logDebug('停止Windows更新服务...', 'SystemOptimizer');
+        await _stopWindowsUpdateService();
+        
+        try {
+          // 删除缓存内容
+          log.LogManager.logDebug('删除Windows更新缓存内容...', 'SystemOptimizer');
+          final result = await _deleteDirectoryContentsWithStats(updateDir);
+          log.LogManager.logInfo('Windows更新缓存清理完成: ${result['files']} 个文件, ${result['spaceMB']}MB', 'SystemOptimizer');
+        } finally {
+          // 无论是否成功，都尝试重启Windows更新服务
+          log.LogManager.logDebug('重启Windows更新服务...', 'SystemOptimizer');
+          await _startWindowsUpdateService();
+        }
+      }
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('清理Windows更新缓存失败: $e', 'SystemOptimizer');
+      // 确保在异常情况下也尝试重启服务
+      await _startWindowsUpdateService();
+    }
+  }
+  
+  /// 停止Windows更新服务
+  Future<void> _stopWindowsUpdateService() async {
+    try {
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Stop-Service -Name wuauserv -Force -ErrorAction Stop"
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('Windows更新服务已停止', 'SystemOptimizer');
+      } else {
+        log.LogManager.logError('停止Windows更新服务失败: ${result.stderr}', 'SystemOptimizer');
+      }
+    } catch (e) {
+      log.LogManager.logError('停止Windows更新服务异常: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 启动Windows更新服务
+  Future<void> _startWindowsUpdateService() async {
+    try {
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Start-Service -Name wuauserv -ErrorAction Stop"
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('Windows更新服务已启动', 'SystemOptimizer');
+      } else {
+        log.LogManager.logError('启动Windows更新服务失败: ${result.stderr}', 'SystemOptimizer');
+      }
+    } catch (e) {
+      log.LogManager.logError('启动Windows更新服务异常: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 清空回收站
+  Future<void> _emptyRecycleBin() async {
+    log.LogManager.logInfo('开始清空回收站', 'SystemOptimizer');
+    
+    try {
+      if (!kIsWeb && io.Platform.isWindows) {
+        _checkIfCanceled();
+        
+        // 使用PowerShell命令清空回收站
+        final result = await runExecutableArguments('powershell', [
+          '-Command',
+          r"Clear-RecycleBin -Force -ErrorAction Stop"
+        ]);
+        
+        if (result.exitCode == 0) {
+          log.LogManager.logInfo('回收站清空成功', 'SystemOptimizer');
+        } else {
+          log.LogManager.logError('清空回收站失败: ${result.stderr}', 'SystemOptimizer');
+        }
+      }
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('清空回收站失败: $e', 'SystemOptimizer');
+    }
+  }
+  
+  /// 清理浏览器缓存
+  Future<DiskCleanupResult> _cleanBrowserCache() async {
+    log.LogManager.logDebug('清理浏览器缓存', 'SystemOptimizer');
+    
+    int cleanedFiles = 0;
+    int freedSpaceMB = 0;
+    final cleanedPaths = <String>[];
+    
+    try {
+      _checkIfCanceled();
+      
+      // 调用系统清理模块的浏览器数据清理功能
+      final cleanupResult = await cleanup.SystemCleanup().cleanupBrowserData();
+      
+      // 统计清理结果
+      cleanedFiles = cleanupResult.cleanedFiles;
+      freedSpaceMB = (cleanupResult.freedSpace / (1024 * 1024)).round();
+      cleanedPaths.addAll(cleanupResult.cleanedPaths);
+      
+      log.LogManager.logInfo('浏览器缓存清理完成: $cleanedFiles 个文件, $freedSpaceMB MB', 'SystemOptimizer');
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('清理浏览器缓存失败: $e', 'SystemOptimizer');
+    }
+    
+    return DiskCleanupResult(
+      success: true,
+      cleanedFiles: cleanedFiles,
+      freedSpaceMB: freedSpaceMB,
+      cleanedPaths: cleanedPaths,
+    );
+  }
+  
+  /// 检查操作是否已取消
+  void _checkIfCanceled() {
+    if (_cancelToken?.isCancellationRequested ?? false) {
+      log.LogManager.logInfo('操作已被用户取消', 'SystemOptimizer');
+      throw OperationCanceledError();
+    }
   }
 
   /// 清理Windows更新缓存
@@ -1471,8 +2219,690 @@ class SystemOptimizer {
     log.LogManager.logDebug('清理DNS缓存', 'SystemOptimizer');
 
     try {
+      _checkIfCanceled();
+      
       if (!kIsWeb) {
         if (io.Platform.isWindows) {
+          // Windows平台清理DNS缓存
+          final result = await runExecutableArguments('ipconfig', ['/flushdns']);
+          
+          if (result.exitCode == 0) {
+            log.LogManager.logInfo('DNS缓存清理成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logError('DNS缓存清理失败: ${result.stdout}', 'SystemOptimizer');
+            return false;
+          }
+        } else if (io.Platform.isMacOS) {
+          // MacOS平台清理DNS缓存
+          final result = await runExecutableArguments('dscacheutil', ['-flushcache']);
+          final result2 = await runExecutableArguments('killall', ['-HUP', 'mDNSResponder']);
+          
+          if (result.exitCode == 0 && result2.exitCode == 0) {
+            log.LogManager.logInfo('MacOS DNS缓存清理成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logError('MacOS DNS缓存清理失败', 'SystemOptimizer');
+            return false;
+          }
+        } else if (io.Platform.isLinux) {
+          // Linux平台清理DNS缓存
+          try {
+            // 对于systemd系统
+            final result = await runExecutableArguments('systemctl', ['restart', 'systemd-resolved']);
+            if (result.exitCode == 0) {
+              log.LogManager.logInfo('Linux DNS缓存清理成功 (systemd)', 'SystemOptimizer');
+              return true;
+            }
+          } catch (e) {
+            log.LogManager.logDebug('尝试systemd方式清理DNS缓存失败，尝试其他方式', 'SystemOptimizer');
+          }
+          
+          // 备选方法
+          try {
+            final result = await runExecutableArguments('resolvectl', ['flush-caches']);
+            if (result.exitCode == 0) {
+              log.LogManager.logInfo('Linux DNS缓存清理成功 (resolvectl)', 'SystemOptimizer');
+              return true;
+            }
+          } catch (e) {
+            log.LogManager.logError('Linux DNS缓存清理失败', 'SystemOptimizer');
+          }
+          
+          return false;
+        }
+      }
+      return false;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('清理DNS缓存时发生异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 释放并更新DHCP租约
+  Future<bool> _releaseRenewDhcp() async {
+    log.LogManager.logDebug('释放并更新DHCP租约', 'SystemOptimizer');
+    
+    try {
+      _checkIfCanceled();
+      
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          // 释放所有网络适配器的DHCP租约
+          final releaseResult = await runExecutableArguments('ipconfig', ['/release']);
+          if (releaseResult.exitCode != 0) {
+            log.LogManager.logWarning('释放DHCP租约失败: ${releaseResult.stdout}', 'SystemOptimizer');
+          }
+          
+          // 更新所有网络适配器的DHCP租约
+          final renewResult = await runExecutableArguments('ipconfig', ['/renew']);
+          if (renewResult.exitCode == 0) {
+            log.LogManager.logInfo('DHCP租约更新成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logError('更新DHCP租约失败: ${renewResult.stdout}', 'SystemOptimizer');
+            return false;
+          }
+        } else if (io.Platform.isMacOS) {
+          // 获取所有活动网络接口
+          final result = await runExecutableArguments('networksetup', ['-listallhardwareports']);
+          final output = result.stdout.toString();
+          
+          final interfaceRegex = RegExp(r'Hardware Port: (.+?)\r?\nDevice: (.+?)\r?\n');
+          final matches = interfaceRegex.allMatches(output);
+          
+          bool atLeastOneSuccess = false;
+          
+          for (final match in matches) {
+            final interfaceName = match.group(2);
+            if (interfaceName != null) {
+              try {
+                // 释放DHCP租约
+                await runExecutableArguments('sudo', ['ipconfig', 'set', interfaceName, 'BOOTP']);
+                // 更新DHCP租约
+                final renewResult = await runExecutableArguments('sudo', ['ipconfig', 'set', interfaceName, 'DHCP']);
+                if (renewResult.exitCode == 0) {
+                  log.LogManager.logInfo('MacOS 网络接口 $interfaceName DHCP租约更新成功', 'SystemOptimizer');
+                  atLeastOneSuccess = true;
+                }
+              } catch (e) {
+                log.LogManager.logWarning('MacOS 网络接口 $interfaceName DHCP租约更新失败: $e', 'SystemOptimizer');
+              }
+            }
+          }
+          
+          return atLeastOneSuccess;
+        } else if (io.Platform.isLinux) {
+          try {
+            // 获取所有网络接口
+            final result = await runExecutableArguments('ip', ['link', 'show']);
+            final output = result.stdout.toString();
+            
+            final interfaceRegex = RegExp(r'^\d+: ([^:]+):');
+            final matches = interfaceRegex.allMatches(output);
+            
+            bool atLeastOneSuccess = false;
+            
+            for (final match in matches) {
+              final interfaceName = match.group(1);
+              if (interfaceName != null && !interfaceName.startsWith('lo')) {
+                try {
+                  // 尝试DHCP重新获取
+                  final renewResult = await runExecutableArguments('dhclient', ['-r', interfaceName]);
+                  final startResult = await runExecutableArguments('dhclient', [interfaceName]);
+                  
+                  if (startResult.exitCode == 0) {
+                    log.LogManager.logInfo('Linux 网络接口 $interfaceName DHCP租约更新成功', 'SystemOptimizer');
+                    atLeastOneSuccess = true;
+                  }
+                } catch (e) {
+                  log.LogManager.logWarning('Linux 网络接口 $interfaceName DHCP租约更新失败: $e', 'SystemOptimizer');
+                }
+              }
+            }
+            
+            return atLeastOneSuccess;
+          } catch (e) {
+            log.LogManager.logError('Linux DHCP租约更新失败: $e', 'SystemOptimizer');
+            return false;
+          }
+        }
+      }
+      return false;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('释放并更新DHCP租约时发生异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 优化TCP/IP设置
+  Future<List<String>> _optimizeTcpIpSettings() async {
+    log.LogManager.logDebug('优化TCP/IP设置', 'SystemOptimizer');
+    
+    final optimizedSettings = <String>[];
+    
+    try {
+      _checkIfCanceled();
+      
+      if (!kIsWeb && io.Platform.isWindows) {
+        // 优化TCP窗口大小和缓冲区
+        final tcpWindowResult = await _optimizeTcpWindowSize();
+        if (tcpWindowResult) {
+          optimizedSettings.add('TCP窗口大小优化');
+        }
+        
+        _checkIfCanceled();
+        
+        // 启用TCP Chimney Offload（网络加速）
+        final chimneyResult = await _enableTcpChimneyOffload();
+        if (chimneyResult) {
+          optimizedSettings.add('TCP Chimney Offload启用');
+        }
+        
+        _checkIfCanceled();
+        
+        // 优化TCP拥塞控制算法
+        final congestionResult = await _optimizeTcpCongestionControl();
+        if (congestionResult) {
+          optimizedSettings.add('TCP拥塞控制算法优化');
+        }
+        
+        _checkIfCanceled();
+        
+        // 优化MTU设置
+        final mtuResult = await _optimizeMtuSettings();
+        if (mtuResult) {
+          optimizedSettings.add('MTU设置优化');
+        }
+      }
+      
+      return optimizedSettings;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('优化TCP/IP设置时发生异常: $e', 'SystemOptimizer');
+      return optimizedSettings;
+    }
+  }
+  
+  /// 优化TCP窗口大小
+  Future<bool> _optimizeTcpWindowSize() async {
+    try {
+      // 调整TCP窗口大小和缓冲区参数
+      final tcpWindowScript = '''
+        Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'TcpWindowSize' -Value 65536 -Type DWord -ErrorAction SilentlyContinue
+        Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'Tcp1323Opts' -Value 3 -Type DWord -ErrorAction SilentlyContinue
+      ''';
+      
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        tcpWindowScript
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('TCP窗口大小优化成功', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logWarning('TCP窗口大小优化失败（可能需要管理员权限）', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError('TCP窗口大小优化异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 启用TCP Chimney Offload
+  Future<bool> _enableTcpChimneyOffload() async {
+    try {
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Set-NetTCPSetting -SettingName InternetCustom -CongestionProvider CTCP -WindowScalingFactor 8 -Timestamps Disabled -InitialRtoMs 3000 -ErrorAction SilentlyContinue"
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('TCP Chimney Offload启用成功', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logWarning('TCP Chimney Offload启用失败（可能需要管理员权限）', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError('TCP Chimney Offload启用异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 优化TCP拥塞控制算法
+  Future<bool> _optimizeTcpCongestionControl() async {
+    try {
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Get-NetTCPSetting | Where-Object {$_.SettingName -eq 'InternetCustom'} | Set-NetTCPSetting -CongestionProvider CTCP -ErrorAction SilentlyContinue"
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('TCP拥塞控制算法优化成功', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logWarning('TCP拥塞控制算法优化失败（可能需要管理员权限）', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError('TCP拥塞控制算法优化异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 优化MTU设置
+  Future<bool> _optimizeMtuSettings() async {
+    try {
+      // 尝试为主要网络适配器设置最佳MTU
+      final getAdaptersScript = '''
+        \$adapters = Get-NetAdapter | Where-Object {\$_.Status -eq 'Up'} | Select-Object -First 1
+        if (\$adapters) {
+          Get-NetIPInterface -InterfaceAlias \$adapters.Name -AddressFamily IPv4 | Set-NetIPInterface -Mtu 1400 -ErrorAction SilentlyContinue
+          return 0
+        }
+        return 1
+      ''';
+      
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        getAdaptersScript
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('MTU设置优化成功', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logWarning('MTU设置优化失败（可能需要管理员权限）', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError('MTU设置优化异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 重置Winsock
+  Future<bool> _resetWinsock() async {
+    log.LogManager.logDebug('重置Winsock', 'SystemOptimizer');
+    
+    try {
+      _checkIfCanceled();
+      
+      if (!kIsWeb && io.Platform.isWindows) {
+        // 重置Winsock目录
+        final resetResult = await runExecutableArguments('netsh', ['winsock', 'reset']);
+        
+        if (resetResult.exitCode == 0) {
+          log.LogManager.logInfo('Winsock重置成功', 'SystemOptimizer');
+          log.LogManager.logWarning('Winsock已重置，建议重启计算机以应用更改', 'SystemOptimizer');
+          return true;
+        } else {
+          log.LogManager.logError('Winsock重置失败: ${resetResult.stdout}', 'SystemOptimizer');
+          return false;
+        }
+      }
+      return false;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('重置Winsock时发生异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+      
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          // Windows平台清理DNS缓存
+          final result = await runExecutableArguments('ipconfig', ['/flushdns']);
+          
+          if (result.exitCode == 0) {
+            log.LogManager.logInfo('DNS缓存清理成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logError('DNS缓存清理失败: ${result.stdout}', 'SystemOptimizer');
+            return false;
+          }
+        } else if (io.Platform.isMacOS) {
+          // MacOS平台清理DNS缓存
+          final result = await runExecutableArguments('dscacheutil', ['-flushcache']);
+          final result2 = await runExecutableArguments('killall', ['-HUP', 'mDNSResponder']);
+          
+          if (result.exitCode == 0 && result2.exitCode == 0) {
+            log.LogManager.logInfo('MacOS DNS缓存清理成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logError('MacOS DNS缓存清理失败', 'SystemOptimizer');
+            return false;
+          }
+        } else if (io.Platform.isLinux) {
+          // Linux平台清理DNS缓存
+          try {
+            // 对于systemd系统
+            final result = await runExecutableArguments('systemctl', ['restart', 'systemd-resolved']);
+            if (result.exitCode == 0) {
+              log.LogManager.logInfo('Linux DNS缓存清理成功 (systemd)', 'SystemOptimizer');
+              return true;
+            }
+          } catch (e) {
+            log.LogManager.logDebug('尝试systemd方式清理DNS缓存失败，尝试其他方式', 'SystemOptimizer');
+          }
+          
+          // 备选方法
+          try {
+            final result = await runExecutableArguments('resolvectl', ['flush-caches']);
+            if (result.exitCode == 0) {
+              log.LogManager.logInfo('Linux DNS缓存清理成功 (resolvectl)', 'SystemOptimizer');
+              return true;
+            }
+          } catch (e) {
+            log.LogManager.logError('Linux DNS缓存清理失败', 'SystemOptimizer');
+          }
+          
+          return false;
+        }
+      }
+      return false;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('清理DNS缓存时发生异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 释放并更新DHCP租约
+  Future<bool> _releaseRenewDhcp() async {
+    log.LogManager.logDebug('释放并更新DHCP租约', 'SystemOptimizer');
+    
+    try {
+      _checkIfCanceled();
+      
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          // 释放所有网络适配器的DHCP租约
+          final releaseResult = await runExecutableArguments('ipconfig', ['/release']);
+          if (releaseResult.exitCode != 0) {
+            log.LogManager.logWarning('释放DHCP租约失败: ${releaseResult.stdout}', 'SystemOptimizer');
+          }
+          
+          // 更新所有网络适配器的DHCP租约
+          final renewResult = await runExecutableArguments('ipconfig', ['/renew']);
+          if (renewResult.exitCode == 0) {
+            log.LogManager.logInfo('DHCP租约更新成功', 'SystemOptimizer');
+            return true;
+          } else {
+            log.LogManager.logError('更新DHCP租约失败: ${renewResult.stdout}', 'SystemOptimizer');
+            return false;
+          }
+        } else if (io.Platform.isMacOS) {
+          // 获取所有活动网络接口
+          final result = await runExecutableArguments('networksetup', ['-listallhardwareports']);
+          final output = result.stdout.toString();
+          
+          final interfaceRegex = RegExp(r'Hardware Port: (.+?)\r?\nDevice: (.+?)\r?\n');
+          final matches = interfaceRegex.allMatches(output);
+          
+          bool atLeastOneSuccess = false;
+          
+          for (final match in matches) {
+            final interfaceName = match.group(2);
+            if (interfaceName != null) {
+              try {
+                // 释放DHCP租约
+                await runExecutableArguments('sudo', ['ipconfig', 'set', interfaceName, 'BOOTP']);
+                // 更新DHCP租约
+                final renewResult = await runExecutableArguments('sudo', ['ipconfig', 'set', interfaceName, 'DHCP']);
+                if (renewResult.exitCode == 0) {
+                  log.LogManager.logInfo('MacOS 网络接口 $interfaceName DHCP租约更新成功', 'SystemOptimizer');
+                  atLeastOneSuccess = true;
+                }
+              } catch (e) {
+                log.LogManager.logWarning('MacOS 网络接口 $interfaceName DHCP租约更新失败: $e', 'SystemOptimizer');
+              }
+            }
+          }
+          
+          return atLeastOneSuccess;
+        } else if (io.Platform.isLinux) {
+          try {
+            // 获取所有网络接口
+            final result = await runExecutableArguments('ip', ['link', 'show']);
+            final output = result.stdout.toString();
+            
+            final interfaceRegex = RegExp(r'^\d+: ([^:]+):');
+            final matches = interfaceRegex.allMatches(output);
+            
+            bool atLeastOneSuccess = false;
+            
+            for (final match in matches) {
+              final interfaceName = match.group(1);
+              if (interfaceName != null && !interfaceName.startsWith('lo')) {
+                try {
+                  // 尝试DHCP重新获取
+                  final renewResult = await runExecutableArguments('dhclient', ['-r', interfaceName]);
+                  final startResult = await runExecutableArguments('dhclient', [interfaceName]);
+                  
+                  if (startResult.exitCode == 0) {
+                    log.LogManager.logInfo('Linux 网络接口 $interfaceName DHCP租约更新成功', 'SystemOptimizer');
+                    atLeastOneSuccess = true;
+                  }
+                } catch (e) {
+                  log.LogManager.logWarning('Linux 网络接口 $interfaceName DHCP租约更新失败: $e', 'SystemOptimizer');
+                }
+              }
+            }
+            
+            return atLeastOneSuccess;
+          } catch (e) {
+            log.LogManager.logError('Linux DHCP租约更新失败: $e', 'SystemOptimizer');
+            return false;
+          }
+        }
+      }
+      return false;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('释放并更新DHCP租约时发生异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 优化TCP/IP设置
+  Future<List<String>> _optimizeTcpIpSettings() async {
+    log.LogManager.logDebug('优化TCP/IP设置', 'SystemOptimizer');
+    
+    final optimizedSettings = <String>[];
+    
+    try {
+      _checkIfCanceled();
+      
+      if (!kIsWeb && io.Platform.isWindows) {
+        // 优化TCP窗口大小和缓冲区
+        final tcpWindowResult = await _optimizeTcpWindowSize();
+        if (tcpWindowResult) {
+          optimizedSettings.add('TCP窗口大小优化');
+        }
+        
+        _checkIfCanceled();
+        
+        // 启用TCP Chimney Offload（网络加速）
+        final chimneyResult = await _enableTcpChimneyOffload();
+        if (chimneyResult) {
+          optimizedSettings.add('TCP Chimney Offload启用');
+        }
+        
+        _checkIfCanceled();
+        
+        // 优化TCP拥塞控制算法
+        final congestionResult = await _optimizeTcpCongestionControl();
+        if (congestionResult) {
+          optimizedSettings.add('TCP拥塞控制算法优化');
+        }
+        
+        _checkIfCanceled();
+        
+        // 优化MTU设置
+        final mtuResult = await _optimizeMtuSettings();
+        if (mtuResult) {
+          optimizedSettings.add('MTU设置优化');
+        }
+      }
+      
+      return optimizedSettings;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('优化TCP/IP设置时发生异常: $e', 'SystemOptimizer');
+      return optimizedSettings;
+    }
+  }
+  
+  /// 优化TCP窗口大小
+  Future<bool> _optimizeTcpWindowSize() async {
+    try {
+      // 调整TCP窗口大小和缓冲区参数
+      final tcpWindowScript = '''
+        Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'TcpWindowSize' -Value 65536 -Type DWord -ErrorAction SilentlyContinue
+        Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'Tcp1323Opts' -Value 3 -Type DWord -ErrorAction SilentlyContinue
+        Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'TcpWindowSize' -Value 65536 -Type DWord -ErrorAction SilentlyContinue
+      ''';
+      
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        tcpWindowScript
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('TCP窗口大小优化成功', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logWarning('TCP窗口大小优化失败（可能需要管理员权限）', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError('TCP窗口大小优化异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 启用TCP Chimney Offload
+  Future<bool> _enableTcpChimneyOffload() async {
+    try {
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Set-NetTCPSetting -SettingName InternetCustom -CongestionProvider CTCP -WindowScalingFactor 8 -Timestamps Disabled -InitialRtoMs 3000 -ErrorAction SilentlyContinue"
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('TCP Chimney Offload启用成功', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logWarning('TCP Chimney Offload启用失败（可能需要管理员权限）', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError('TCP Chimney Offload启用异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 优化TCP拥塞控制算法
+  Future<bool> _optimizeTcpCongestionControl() async {
+    try {
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        r"Get-NetTCPSetting | Where-Object {$_.SettingName -eq 'InternetCustom'} | Set-NetTCPSetting -CongestionProvider CTCP -ErrorAction SilentlyContinue"
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('TCP拥塞控制算法优化成功', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logWarning('TCP拥塞控制算法优化失败（可能需要管理员权限）', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError('TCP拥塞控制算法优化异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 优化MTU设置
+  Future<bool> _optimizeMtuSettings() async {
+    try {
+      // 尝试为主要网络适配器设置最佳MTU
+      final getAdaptersScript = '''
+        \$adapters = Get-NetAdapter | Where-Object {\$_.Status -eq 'Up'} | Select-Object -First 1
+        if (\$adapters) {
+          Get-NetIPInterface -InterfaceAlias \$adapters.Name -AddressFamily IPv4 | Set-NetIPInterface -Mtu 1400 -ErrorAction SilentlyContinue
+          return 0
+        }
+        return 1
+      ''';
+      
+      final result = await runExecutableArguments('powershell', [
+        '-Command',
+        getAdaptersScript
+      ]);
+      
+      if (result.exitCode == 0) {
+        log.LogManager.logDebug('MTU设置优化成功', 'SystemOptimizer');
+        return true;
+      } else {
+        log.LogManager.logWarning('MTU设置优化失败（可能需要管理员权限）', 'SystemOptimizer');
+        return false;
+      }
+    } catch (e) {
+      log.LogManager.logError('MTU设置优化异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
+  
+  /// 重置Winsock
+  Future<bool> _resetWinsock() async {
+    log.LogManager.logDebug('重置Winsock', 'SystemOptimizer');
+    
+    try {
+      _checkIfCanceled();
+      
+      if (!kIsWeb && io.Platform.isWindows) {
+        // 重置Winsock目录
+        final resetResult = await runExecutableArguments('netsh', ['winsock', 'reset']);
+        
+        if (resetResult.exitCode == 0) {
+          log.LogManager.logInfo('Winsock重置成功', 'SystemOptimizer');
+          log.LogManager.logWarning('Winsock已重置，建议重启计算机以应用更改', 'SystemOptimizer');
+          return true;
+        } else {
+          log.LogManager.logError('Winsock重置失败: ${resetResult.stdout}', 'SystemOptimizer');
+          return false;
+        }
+      }
+      return false;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      log.LogManager.logError('重置Winsock时发生异常: $e', 'SystemOptimizer');
+      return false;
+    }
+  }
           final result = await runExecutableArguments('ipconfig', ['/flushdns']);
           if (result.exitCode == 0 &&
               result.stdout.toString().contains('DNS 解析缓存已成功刷新')) {

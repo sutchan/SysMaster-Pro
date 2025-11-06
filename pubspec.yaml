@@ -1,4 +1,4 @@
-﻿name: sysmaster_pro
+name: sysmaster_pro
 description: A system optimization and monitoring tool built with Dart.
 version: 1.0.2
 environment:
@@ -28,6 +28,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  test: ^1.26.2
 
 flutter:
   uses-material-design: true

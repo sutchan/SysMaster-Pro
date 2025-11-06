@@ -20,7 +20,6 @@ import 'platform_utils.dart' as platform_utils;
 class SystemMonitorUtil {
   // 性能监控相关
   static final Map<String, double> _previousCpuTimes = {};
-  static DateTime? _lastCpuTimeUpdate;
 
   /// 获取当前CPU使用率
   static Future<double> getCpuUsage() async {
@@ -133,7 +132,6 @@ class SystemMonitorUtil {
             // 更新记录
             _previousCpuTimes['total'] = total;
             _previousCpuTimes['idle'] = idle;
-            _lastCpuTimeUpdate = DateTime.now();
 
             // 计算CPU使用率
             if (totalDiff > 0) {

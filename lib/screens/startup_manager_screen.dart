@@ -17,7 +17,6 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
   double _progress = 0.0;
   String _statusMessage = '';
   String? _errorMessage;
-  List<Map<String, dynamic>>? _rawStartupItems;
 
   @override
   void initState() {
@@ -39,8 +38,8 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         await provider.initialize();
       }
 
-      // 获取原始启动项数据
-      _rawStartupItems = await SystemOptimizerUtil.optimizeStartup();
+      // 获取原始启动项数据 - 使用单例方式
+      final startupItems = await SystemOptimizerUtil.instance.getStartupItems();
 
     } catch (e) {
       log.LogManager.logError('加载启动项失败: $e', 'StartupManagerScreen');
@@ -131,6 +130,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         });
         
         await Future.delayed(const Duration(milliseconds: 200));
+        if (!mounted) return;
       }
 
       setState(() {

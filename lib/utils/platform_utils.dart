@@ -1,5 +1,5 @@
 ﻿// 平台工具基础类 - 用于非Web平台
-import 'package:flutter/foundation.dart' show kIsWeb;
+
 
 // 通用平台工具类
 class PlatformUtils {

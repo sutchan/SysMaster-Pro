@@ -2,7 +2,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:path_provider/path_provider.dart';
-import '../modules/log_manager.dart';
+import '../modules/log_manager.dart' as log;
 
 /// 清理历史记录项
 class CleanupHistoryItem {
@@ -116,7 +116,7 @@ class CleanupHistoryManager {
       await _loadHistory();
       _isInitialized = true;
     } catch (e) {
-      LogManager.log('初始化清理历史记录失败: $e', level: LogLevel.error);
+      log.LogManager.logError('初始化清理历史记录失败: $e', 'CleanupHistoryManager');
     }
   }
 
@@ -142,9 +142,9 @@ class CleanupHistoryManager {
       }
       
       await _saveHistory();
-      LogManager.log('添加清理历史记录成功: ${item.id}', level: LogLevel.info);
+      log.LogManager.logInfo('添加清理历史记录成功: ${item.id}', 'CleanupHistoryManager');
     } catch (e) {
-      LogManager.log('添加清理历史记录失败: $e', level: LogLevel.error);
+      log.LogManager.logError('添加清理历史记录失败: $e', 'CleanupHistoryManager');
     }
   }
 
@@ -157,9 +157,9 @@ class CleanupHistoryManager {
       
       _historyItems.removeWhere((item) => item.id == id);
       await _saveHistory();
-      LogManager.log('删除清理历史记录成功: $id', level: LogLevel.info);
+      log.LogManager.logInfo('删除清理历史记录成功: $id', 'CleanupHistoryManager');
     } catch (e) {
-      LogManager.log('删除清理历史记录失败: $e', level: LogLevel.error);
+      log.LogManager.logError('删除清理历史记录失败: $e', 'CleanupHistoryManager');
     }
   }
 
@@ -172,9 +172,9 @@ class CleanupHistoryManager {
       
       _historyItems.clear();
       await _saveHistory();
-      LogManager.log('清空所有清理历史记录成功', level: LogLevel.info);
+      log.LogManager.logInfo('清空所有清理历史记录成功', 'CleanupHistoryManager');
     } catch (e) {
-      LogManager.log('清空清理历史记录失败: $e', level: LogLevel.error);
+      log.LogManager.logError('清空清理历史记录失败: $e', 'CleanupHistoryManager');
     }
   }
 
@@ -238,7 +238,7 @@ class CleanupHistoryManager {
         _historyItems.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       }
     } catch (e) {
-      LogManager.log('加载清理历史记录失败: $e', level: LogLevel.error);
+      log.LogManager.logError('加载清理历史记录失败: $e', 'CleanupHistoryManager');
       _historyItems = [];
     }
   }
@@ -250,7 +250,7 @@ class CleanupHistoryManager {
       final jsonList = _historyItems.map((item) => item.toJson()).toList();
       await file.writeAsString(jsonEncode(jsonList));
     } catch (e) {
-      LogManager.log('保存清理历史记录失败: $e', level: LogLevel.error);
+      log.LogManager.logError('保存清理历史记录失败: $e', 'CleanupHistoryManager');
     }
   }
 

@@ -1,6 +1,7 @@
 ﻿import 'dart:io';
 import 'dart:async';
-import '../utils/log_manager.dart';
+import 'dart:convert';
+import '../modules/log_manager.dart' as log;
 
 /// 服务信息类，存储服务的详细信息
 class ServiceInfo {
@@ -41,7 +42,7 @@ class ServiceManagerUtil {
         throw UnsupportedError('当前平台不支持服务管理');
       }
     } catch (e) {
-      LogManager.log('获取服务列表失败: $e', level: LogLevel.error);
+      log.LogManager.logError('获取服务列表失败: $e', 'ServiceManagerUtil');
       return [];
     }
   }
@@ -49,12 +50,12 @@ class ServiceManagerUtil {
   /// 获取Windows系统的服务列表
   static Future<List<ServiceInfo>> _getWindowsServices() async {
     try {
-      // 使用PowerShell获取服务列表
+      // 使用PowerShell获取服务列表（简化版本）
       final process = await Process.start(
         'powershell',
         [
           '-Command',
-          'Get-Service | Select-Object Name, DisplayName, Status, StartType, @{Name="Description";Expression={(Get-Service -Name $_.Name).Description}}, @{Name="PID";Expression={(Get-CimInstance Win32_Service -Filter "Name=\\"$($_.Name)\\"") | ForEach-Object {if($_.ProcessId -gt 0){$_.ProcessId}else{0}}}} | ConvertTo-Json'
+          'Get-Service | Select-Object Name, DisplayName, Status, StartType, Description | ConvertTo-Json'
         ],
         runInShell: true,
       );
@@ -69,35 +70,44 @@ class ServiceManagerUtil {
         errorOutput.write(data);
       });
 
-      final exitCode = await process.exitCode;
-      if (exitCode != 0) {
+      await process.exitCode; // 获取退出码但不使用变量
+      // 移除未使用的 exitCode 变量，但保留错误检查
+      if (errorOutput.toString().isNotEmpty) {
         throw Exception('PowerShell命令执行失败: ${errorOutput.toString()}');
       }
 
       // 解析JSON输出
       final services = <ServiceInfo>[];
-      final dynamic result = _parseJson(output.toString());
+      final outputStr = output.toString();
       
-      if (result is List) {
-        for (var item in result) {
-          if (item is Map<String, dynamic>) {
-            final service = ServiceInfo(
-              name: item['Name']?.toString() ?? 'Unknown',
-              displayName: item['DisplayName']?.toString() ?? item['Name']?.toString() ?? 'Unknown',
-              description: item['Description']?.toString() ?? '',
-              status: item['Status']?.toString() ?? 'Unknown',
-              startupType: _mapWindowsStartType(item['StartType']?.toString()),
-              pid: int.tryParse(item['PID']?.toString() ?? '0') ?? 0,
-            );
-            services.add(service);
+      if (outputStr.isNotEmpty) {
+          try {
+            final dynamic result = json.decode(outputStr);
+          
+          if (result is List) {
+            for (var item in result) {
+              if (item is Map<String, dynamic>) {
+                final service = ServiceInfo(
+                  name: item['Name']?.toString() ?? 'Unknown',
+                  displayName: item['DisplayName']?.toString() ?? item['Name']?.toString() ?? 'Unknown',
+                  description: item['Description']?.toString() ?? '',
+                  status: item['Status']?.toString() ?? 'Unknown',
+                  startupType: _mapWindowsStartType(item['StartType']?.toString()),
+                  pid: 0, // 简化版本不包含 PID 信息
+                );
+                services.add(service);
+              }
+            }
           }
+        } catch (e) {
+          log.LogManager.logError('解析JSON输出失败: $e', 'ServiceManagerUtil');
         }
       }
 
-      LogManager.log('成功获取Windows服务列表，共${services.length}个服务', level: LogLevel.info);
+      log.LogManager.logInfo('成功获取Windows服务列表，共${services.length}个服务', 'ServiceManagerUtil');
       return services;
     } catch (e) {
-      LogManager.log('获取Windows服务失败: $e', level: LogLevel.error);
+      log.LogManager.logError('获取Windows服务失败: $e', 'ServiceManagerUtil');
       return [];
     }
   }
@@ -125,7 +135,7 @@ class ServiceManagerUtil {
       final exitCode = await process.exitCode;
       if (exitCode != 0) {
         // 如果systemctl失败，尝试使用service命令作为备选
-        LogManager.log('systemctl命令执行失败，尝试使用service命令', level: LogLevel.warning);
+        log.LogManager.logWarning('systemctl命令执行失败，尝试使用service命令', 'ServiceManagerUtil');
         return _getLinuxServicesFallback();
       }
 
@@ -156,10 +166,10 @@ class ServiceManagerUtil {
         }
       }
 
-      LogManager.log('成功获取Linux服务列表，共${services.length}个服务', level: LogLevel.info);
+      log.LogManager.logInfo('成功获取Linux服务列表，共${services.length}个服务', 'ServiceManagerUtil');
       return services;
     } catch (e) {
-      LogManager.log('获取Linux服务失败: $e', level: LogLevel.error);
+      log.LogManager.logError('获取Linux服务失败: $e', 'ServiceManagerUtil');
       return _getLinuxServicesFallback();
     }
   }
@@ -207,7 +217,7 @@ class ServiceManagerUtil {
 
       return services;
     } catch (e) {
-      LogManager.log('Linux服务备选方法也失败: $e', level: LogLevel.error);
+      log.LogManager.logError('Linux服务备选方法也失败: $e', 'ServiceManagerUtil');
       return [];
     }
   }
@@ -235,7 +245,7 @@ class ServiceManagerUtil {
           final parts = line.trim().split(RegExp('\\s+'));
           if (parts.length >= 3) {
             final pid = int.tryParse(parts[0]) ?? 0;
-            final status = parts[1];
+            // 移除未使用的 status 变量
             final serviceName = parts[2];
             
             final service = ServiceInfo(
@@ -251,10 +261,10 @@ class ServiceManagerUtil {
         }
       }
 
-      LogManager.log('成功获取macOS服务列表，共${services.length}个服务', level: LogLevel.info);
+      log.LogManager.logInfo('成功获取macOS服务列表，共${services.length}个服务', 'ServiceManagerUtil');
       return services;
     } catch (e) {
-      LogManager.log('获取macOS服务失败: $e', level: LogLevel.error);
+      log.LogManager.logError('获取macOS服务失败: $e', 'ServiceManagerUtil');
       return [];
     }
   }
@@ -272,7 +282,7 @@ class ServiceManagerUtil {
         throw UnsupportedError('当前平台不支持服务管理');
       }
     } catch (e) {
-      LogManager.log('启动服务失败 $serviceName: $e', level: LogLevel.error);
+      log.LogManager.logError('启动服务失败 $serviceName: $e', 'ServiceManagerUtil');
       return false;
     }
   }
@@ -290,7 +300,7 @@ class ServiceManagerUtil {
         throw UnsupportedError('当前平台不支持服务管理');
       }
     } catch (e) {
-      LogManager.log('停止服务失败 $serviceName: $e', level: LogLevel.error);
+      log.LogManager.logError('停止服务失败 $serviceName: $e', 'ServiceManagerUtil');
       return false;
     }
   }
@@ -308,7 +318,7 @@ class ServiceManagerUtil {
         throw UnsupportedError('当前平台不支持服务管理');
       }
     } catch (e) {
-      LogManager.log('更改服务启动类型失败 $serviceName -> $newType: $e', level: LogLevel.error);
+      log.LogManager.logError('更改服务启动类型失败 $serviceName -> $newType: $e', 'ServiceManagerUtil');
       return false;
     }
   }
@@ -444,7 +454,7 @@ class ServiceManagerUtil {
   /// macOS平台更改服务启动类型
   static Future<bool> _changeMacOSServiceStartupType(String serviceName, String newType) async {
     // macOS的服务管理比较复杂，这里简化处理
-    LogManager.log('macOS平台服务启动类型更改功能尚未完全实现', level: LogLevel.warning);
+    log.LogManager.logWarning('macOS平台服务启动类型更改功能尚未完全实现', 'ServiceManagerUtil');
     return false;
   }
 
@@ -512,12 +522,8 @@ class ServiceManagerUtil {
 
   /// 解析JSON字符串
   static dynamic _parseJson(String jsonString) {
-    try {
-      // 简单的JSON解析，实际项目中应使用dart:convert
-      // 这里为了简化实现，返回一个模拟对象
-      // 实际代码中应该是：return jsonDecode(jsonString);
-      // 由于环境限制，这里提供一个简化版本
-      return [];
+      try {
+        return json.decode(jsonString);
     } catch (e) {
       throw FormatException('无效的JSON格式');
     }

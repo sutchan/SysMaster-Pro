@@ -17,7 +17,7 @@ class PlatformUtils {
   static Map<String, dynamic> getScreenInfo() {
     try {
       final screen = html.window.screen;
-      return {'width': screen.width, 'height': screen.height};
+      return {'width': screen?.width, 'height': screen?.height};
     } catch (_) {
       return {'width': null, 'height': null};
     }

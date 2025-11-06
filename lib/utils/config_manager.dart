@@ -159,7 +159,7 @@ class ConfigManager {
     if (!_isInitialized) {
       // 如果尚未初始化，返回默认配置
       log.LogManager.logWarning('配置管理器尚未初始化，返回默认配置', 'ConfigManager');
-      return AppConfig();
+      return AppConfig(performanceConfig: PerformanceConfig());
     }
     return _config;
   }
@@ -283,7 +283,42 @@ class ConfigManager {
         // Web平台不支持设置系统启动项
         log.LogManager.logWarning('Web平台不支持设置系统启动项功能', 'ConfigManager');
         // 仍然更新配置，以便UI能够反映用户的选择
-        _config.autoStart = enable;
+        final updatedConfig = AppConfig(
+          themeMode: _config.themeMode,
+          darkTheme: _config.darkTheme,
+          autoStart: enable,
+          showNotifications: _config.showNotifications,
+          minimizeToTray: _config.minimizeToTray,
+          showSystemTray: _config.showSystemTray,
+          refreshRate: _config.refreshRate,
+          language: _config.language,
+          checkUpdates: _config.checkUpdates,
+          memoryOptimizationEnabled: _config.memoryOptimizationEnabled,
+          startupOptimizationEnabled: _config.startupOptimizationEnabled,
+          servicesOptimizationEnabled: _config.servicesOptimizationEnabled,
+          diskCleanupEnabled: _config.diskCleanupEnabled,
+          networkOptimizationEnabled: _config.networkOptimizationEnabled,
+          memoryCleanLevel: _config.memoryCleanLevel,
+          memoryCleanupTypes: _config.memoryCleanupTypes,
+          diskCleanupOptions: _config.diskCleanupOptions,
+          optimizeTcpSettings: _config.optimizeTcpSettings,
+          flushDnsOnOptimization: _config.flushDnsOnOptimization,
+          startupExceptions: _config.startupExceptions,
+          serviceExceptions: _config.serviceExceptions,
+          logLevel: _config.logLevel,
+          maxLogSizeMB: _config.maxLogSizeMB,
+          developerMode: _config.developerMode,
+          requiresConfirmationForDangerousActions: _config.requiresConfirmationForDangerousActions,
+          autoCleanupEnabled: _config.autoCleanupEnabled,
+          cleanupFrequency: _config.cleanupFrequency,
+          cleanupHour: _config.cleanupHour,
+          cleanupMinute: _config.cleanupMinute,
+          browserCleanupTargets: _config.browserCleanupTargets,
+          secureDeletionEnabled: _config.secureDeletionEnabled,
+          secureDeletionPasses: _config.secureDeletionPasses,
+          performanceConfig: _config.performanceConfig,
+        );
+        _config = updatedConfig;
         await ConfigManager.saveConfig(_config);
         return true; // 返回true表示配置已更新，即使功能不可用
       } else if (!kIsWeb && io.Platform.isWindows) {
@@ -327,7 +362,42 @@ class ConfigManager {
         }
 
         // 更新配置
-        _config.autoStart = enable;
+        final updatedConfig = AppConfig(
+          themeMode: _config.themeMode,
+          darkTheme: _config.darkTheme,
+          autoStart: enable,
+          showNotifications: _config.showNotifications,
+          minimizeToTray: _config.minimizeToTray,
+          showSystemTray: _config.showSystemTray,
+          refreshRate: _config.refreshRate,
+          language: _config.language,
+          checkUpdates: _config.checkUpdates,
+          memoryOptimizationEnabled: _config.memoryOptimizationEnabled,
+          startupOptimizationEnabled: _config.startupOptimizationEnabled,
+          servicesOptimizationEnabled: _config.servicesOptimizationEnabled,
+          diskCleanupEnabled: _config.diskCleanupEnabled,
+          networkOptimizationEnabled: _config.networkOptimizationEnabled,
+          memoryCleanLevel: _config.memoryCleanLevel,
+          memoryCleanupTypes: _config.memoryCleanupTypes,
+          diskCleanupOptions: _config.diskCleanupOptions,
+          optimizeTcpSettings: _config.optimizeTcpSettings,
+          flushDnsOnOptimization: _config.flushDnsOnOptimization,
+          startupExceptions: _config.startupExceptions,
+          serviceExceptions: _config.serviceExceptions,
+          logLevel: _config.logLevel,
+          maxLogSizeMB: _config.maxLogSizeMB,
+          developerMode: _config.developerMode,
+          requiresConfirmationForDangerousActions: _config.requiresConfirmationForDangerousActions,
+          autoCleanupEnabled: _config.autoCleanupEnabled,
+          cleanupFrequency: _config.cleanupFrequency,
+          cleanupHour: _config.cleanupHour,
+          cleanupMinute: _config.cleanupMinute,
+          browserCleanupTargets: _config.browserCleanupTargets,
+          secureDeletionEnabled: _config.secureDeletionEnabled,
+          secureDeletionPasses: _config.secureDeletionPasses,
+          performanceConfig: _config.performanceConfig,
+        );
+        _config = updatedConfig;
         await ConfigManager.saveConfig(_config);
         log.LogManager.logInfo('启动项设置已更新', 'ConfigManager');
         return true;

@@ -1,13 +1,16 @@
 ﻿import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
-// 根据平台条件导入文件系统库
-import 'dart:io' as io;
+// 使用条件导入确保Web平台兼容性
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
+// 为非Web平台导入dart:io作为io
+import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'package:flutter/material.dart';
 import '../modules/log_manager.dart' as log;
 import '../modules/system_cleanup.dart' as cleanup;
 import '../models/app_config.dart';
+// 导入CleanupTaskFrequency枚举
+import '../models/app_config.dart' show CleanupTaskFrequency;
 
 // 注意：使用来自AppConfig的CleanupTaskFrequency枚举
 
@@ -398,16 +401,20 @@ class CleanupTaskScheduler {
               // 安全地清理Chrome浏览器数据
                try {
                  log.LogManager.logInfo('清理Chrome浏览器数据', 'CleanupTaskScheduler');
-                 final chromeResult = await systemCleanup.cleanupBrowserData(
+                 // 使用try-catch避免systemCleanup可能为null的情况
+                 final result = await (systemCleanup?.cleanupBrowserData(
                    cleanup.BrowserType.chrome,
                    dataTypes
-                 );
-                 totalCleanedFiles += chromeResult.cleanedFiles;
-                 totalFreedSpaceBytes += chromeResult.freedSpaceBytes;
-                 log.LogManager.logInfo(
-                   'Chrome浏览器数据清理${chromeResult.success ? '成功' : '失败'}，清理了 ${chromeResult.cleanedFiles} 个文件，释放空间: ${_formatBytes(chromeResult.freedSpaceBytes)}',
-                   'CleanupTaskScheduler'
-                 );
+                 ) ?? Future.value(null));
+                 
+                 if (result != null) {
+                   totalCleanedFiles += result.cleanedFiles ?? 0;
+                   totalFreedSpaceBytes += (result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0);
+                   log.LogManager.logInfo(
+                     'Chrome浏览器数据清理${result.success ? '成功' : '失败'}，清理了 ${result.cleanedFiles} 个文件，释放空间: ${_formatBytes((result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0))}',
+                     'CleanupTaskScheduler'
+                   );
+                 }
                } catch (e) {
                  log.LogManager.logError('Chrome浏览器数据清理异常: $e', 'CleanupTaskScheduler');
                }
@@ -415,16 +422,20 @@ class CleanupTaskScheduler {
                // 安全地清理Edge浏览器数据
                try {
                  log.LogManager.logInfo('清理Edge浏览器数据', 'CleanupTaskScheduler');
-                 final edgeResult = await systemCleanup.cleanupBrowserData(
+                 // 使用try-catch避免systemCleanup可能为null的情况
+                 final result = await (systemCleanup?.cleanupBrowserData(
                    cleanup.BrowserType.edge,
                    dataTypes
-                 );
-                 totalCleanedFiles += edgeResult.cleanedFiles;
-                 totalFreedSpaceBytes += edgeResult.freedSpaceBytes;
-                 log.LogManager.logInfo(
-                   'Edge浏览器数据清理${edgeResult.success ? '成功' : '失败'}，清理了 ${edgeResult.cleanedFiles} 个文件，释放空间: ${_formatBytes(edgeResult.freedSpaceBytes)}',
-                   'CleanupTaskScheduler'
-                 );
+                 ) ?? Future.value(null));
+                 
+                 if (result != null) {
+                   totalCleanedFiles += result.cleanedFiles ?? 0;
+                   totalFreedSpaceBytes += (result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0);
+                   log.LogManager.logInfo(
+                     'Edge浏览器数据清理${result.success ? '成功' : '失败'}，清理了 ${result.cleanedFiles} 个文件，释放空间: ${_formatBytes((result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0))}',
+                     'CleanupTaskScheduler'
+                   );
+                 }
                } catch (e) {
                  log.LogManager.logError('Edge浏览器数据清理异常: $e', 'CleanupTaskScheduler');
                }
@@ -432,16 +443,20 @@ class CleanupTaskScheduler {
                // 安全地清理Firefox浏览器数据
                try {
                  log.LogManager.logInfo('清理Firefox浏览器数据', 'CleanupTaskScheduler');
-                 final firefoxResult = await systemCleanup.cleanupBrowserData(
+                 // 使用try-catch避免systemCleanup可能为null的情况
+                 final result = await (systemCleanup?.cleanupBrowserData(
                    cleanup.BrowserType.firefox,
                    dataTypes
-                 );
-                 totalCleanedFiles += firefoxResult.cleanedFiles;
-                 totalFreedSpaceBytes += firefoxResult.freedSpaceBytes;
-                 log.LogManager.logInfo(
-                   'Firefox浏览器数据清理${firefoxResult.success ? '成功' : '失败'}，清理了 ${firefoxResult.cleanedFiles} 个文件，释放空间: ${_formatBytes(firefoxResult.freedSpaceBytes)}',
-                   'CleanupTaskScheduler'
-                 );
+                 ) ?? Future.value(null));
+                 
+                 if (result != null) {
+                   totalCleanedFiles += result.cleanedFiles ?? 0;
+                   totalFreedSpaceBytes += (result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0);
+                   log.LogManager.logInfo(
+                     'Firefox浏览器数据清理${result.success ? '成功' : '失败'}，清理了 ${result.cleanedFiles} 个文件，释放空间: ${_formatBytes((result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0))}',
+                     'CleanupTaskScheduler'
+                   );
+                 }
                } catch (e) {
                  log.LogManager.logError('Firefox浏览器数据清理异常: $e', 'CleanupTaskScheduler');
                }
@@ -458,7 +473,7 @@ class CleanupTaskScheduler {
               totalCleanedFiles = result.cleanedFiles;
               totalFreedSpaceBytes = result.freedSpaceBytes;
               log.LogManager.logInfo(
-                '浏览器数据清理成功，清理了 ${result.cleanedFiles} 个文件，释放空间: ${formatBytes(result.freedSpaceBytes)}',
+                '浏览器数据清理成功，清理了 ${result.cleanedFiles} 个文件，释放空间: ${_formatBytes(result.freedSpaceBytes)}',
                 'CleanupTaskScheduler'
               );
             } else {
@@ -491,12 +506,20 @@ class CleanupTaskScheduler {
           }
 
         case CleanupTaskType.tempFiles:
+          // 为临时文件清理创建安全的目录列表
+          final directories = <String>[];
+          if (!kIsWeb && platform.Platform != null && platform.Platform.environment != null) {
+            try {
+              directories.add(platform.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp');
+            } catch (e) {
+              log.LogManager.logError('无法访问TEMP环境变量: $e', 'CleanupTaskScheduler');
+            }
+          }
+          directories.add('C:\\Windows\\Temp');
+          
           final result =
               await systemCleanup.cleanupSystemTrash(cleanup.CleanupOptions(
-            directories: [
-              !kIsWeb ? io.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp' : '',
-              'C:\\Windows\\Temp',
-            ],
+            directories: directories,
           ));
           return CleanupTaskResult(
             taskId: task.id,
@@ -577,13 +600,13 @@ class CleanupTaskScheduler {
         break;
       case CleanupTaskFrequency.monthly:
         nextRunTime = DateTime(
-          nextRunTime.year,
-          nextRunTime.month + 1,
-          nextRunTime.day,
-          nextRunTime.hour,
-          nextRunTime.minute,
-          nextRunTime.second,
-        );
+            nextRunTime.year,
+            nextRunTime.month + 1,
+            nextRunTime.day,
+            nextRunTime.hour,
+            nextRunTime.minute,
+            nextRunTime.second,
+          );
         break;
       case CleanupTaskFrequency.never:
         // 永不执行
@@ -600,9 +623,9 @@ class CleanupTaskScheduler {
     try {
       final tasksFilePath = getTasksFilePath();
 
-      if (tasksFilePath.existsSync()) {
+      if (tasksFilePath != null && tasksFilePath.existsSync()) {
         try {
-          final jsonContent = tasksFilePath.readAsStringSync();
+          final jsonContent = tasksFilePath!.readAsStringSync();
           if (jsonContent.isNotEmpty) {
             final List<dynamic> jsonList = jsonDecode(jsonContent);
 
@@ -658,11 +681,11 @@ class CleanupTaskScheduler {
 
       // 手动保存默认任务
       try {
-        tasksFilePath.parent.createSync(recursive: true);
+        tasksFilePath!.parent.createSync(recursive: true);
         final List<Map<String, dynamic>> jsonList =
             defaultTasks.map((task) => task.toMap()).toList();
         final String jsonContent = jsonEncode(jsonList);
-        tasksFilePath.writeAsStringSync(jsonContent);
+        tasksFilePath!.writeAsStringSync(jsonContent);
         log.LogManager.logInfo('已添加并保存默认清理任务', 'CleanupTaskScheduler');
       } catch (saveError) {
         log.LogManager.logError('保存默认任务失败: $saveError', 'CleanupTaskScheduler');
@@ -679,13 +702,13 @@ class CleanupTaskScheduler {
   void saveTasks(List<CleanupTask> tasksToSave) {
     try {
       final tasksFilePath = getTasksFilePath();
-      tasksFilePath.parent.createSync(recursive: true);
+      tasksFilePath!.parent.createSync(recursive: true);
 
       // 将任务列表转换为JSON
       final List<Map<String, dynamic>> jsonList =
           tasksToSave.map((task) => task.toMap()).toList();
       final String jsonContent = jsonEncode(jsonList);
-      tasksFilePath.writeAsStringSync(jsonContent);
+      tasksFilePath!.writeAsStringSync(jsonContent);
       log.LogManager.logInfo(
           '成功保存 ${tasksToSave.length} 个清理任务', 'CleanupTaskScheduler');
     } catch (e) {
@@ -694,23 +717,30 @@ class CleanupTaskScheduler {
   }
 
   /// 获取任务文件路径
-  platform.File getTasksFilePath() {
+  platform.File? getTasksFilePath() {
+    if (kIsWeb) {
+      // Web平台返回null
+      return null;
+    }
+    
     String appDataPath;
 
-    if (!kIsWeb) {
-      if (!kIsWeb && io.Platform.isWindows) {
-      appDataPath = '${io.Platform.environment['LOCALAPPDATA']}\SysMaster\data';
-    } else if (!kIsWeb && io.Platform.isMacOS) {
-      appDataPath = 
-        '${io.Platform.environment['HOME']}/Library/Application Support/SysMaster/data';
-    } else if (!kIsWeb && io.Platform.isLinux) {
-      appDataPath = '${io.Platform.environment['HOME']}/.local/share/SysMaster/data';
+    try {
+      if (io.Platform.isWindows) {
+        appDataPath = '${io.Platform.environment['LOCALAPPDATA'] ?? ''}\\SysMaster\\data';
+      } else if (io.Platform.isMacOS) {
+        appDataPath = 
+          '${io.Platform.environment['HOME'] ?? ''}/Library/Application Support/SysMaster/data';
+      } else if (io.Platform.isLinux) {
+        appDataPath = '${io.Platform.environment['HOME'] ?? ''}/.local/share/SysMaster/data';
       } else {
         // 对于其他平台，使用当前目录
         appDataPath = 'data';
       }
-    } else {
+    } catch (e) {
+      // 发生错误时使用默认路径
       appDataPath = 'data';
+      log.LogManager.logError('获取应用数据路径失败: $e', 'CleanupTaskScheduler');
     }
 
     return platform.File('$appDataPath/cleanup_tasks.json');

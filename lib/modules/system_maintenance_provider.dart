@@ -7,20 +7,21 @@ import '../models/app_config.dart';
 class SystemMaintenanceProvider extends ChangeNotifier {
   late final SystemMaintenanceScheduler _scheduler;
   final AppConfig _appConfig;
-    
+
+  // 获取调度器实例的getter
+  SystemMaintenanceScheduler get scheduler => _scheduler;
+
   // 状态变量
   bool _isMaintenanceRunning = false;
   MaintenanceResult? _lastResult;
   MaintenanceProgress? _currentProgress;
   final List<MaintenanceProgress> _progressHistory = [];
   final List<MaintenanceResult> _resultHistory = [];
-  late SystemMaintenanceScheduler scheduler; // 公开的调度器实例
   
   SystemMaintenanceProvider(this._appConfig) {
     _scheduler = SystemMaintenanceScheduler();
     // 初始化调度器
     _scheduler.initialize(_appConfig);
-    scheduler = _scheduler; // 初始化公开的调度器实例
     
     // 监听进度更新
     _scheduler.progressStream.listen((progress) {
@@ -88,7 +89,7 @@ class SystemMaintenanceProvider extends ChangeNotifier {
   
   /// 启用或禁用自动维护
   void setAutoMaintenanceEnabled(bool enabled) {
-    _appConfig.autoCleanupEnabled = enabled;
+    // 只更新调度器的设置，不修改final的AppConfig
     _scheduler.setAutoMaintenanceEnabled(enabled);
     notifyListeners();
   }

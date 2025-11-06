@@ -1,6 +1,6 @@
 ﻿import 'dart:io';
 import 'dart:async';
-import 'dart:math';
+import 'dart:math' as math;
 import '../modules/log_manager.dart' as log;
 
 /// 文件工具类，提供常用的文件操作功能
@@ -16,7 +16,7 @@ class FileUtils {
       }
 
       final fileLength = await file.length();
-      final random = Random.secure();
+      final random = math.Random.secure();
 
       // 多次覆盖文件内容
       for (int i = 0; i < overwriteCount; i++) {
@@ -141,8 +141,8 @@ class FileUtils {
 
     const k = 1024;
     final sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
-    final i = (log(bytes) / log(k)).floor();
+    final i = (math.log(bytes) / math.log(k)).floor();
 
-    return '${(bytes / pow(k, i)).toStringAsFixed(2)} ${sizes[i]}';
+    return '${(bytes / math.pow(k, i)).toStringAsFixed(2)} ${sizes[i]}';
   }
 }

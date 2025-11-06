@@ -2,6 +2,8 @@
 import 'package:provider/provider.dart';
 import 'dart:async';
 import '../modules/log_manager.dart' as log;
+import '../utils/system_optimizer_util.dart';
+import '../modules/memory_cleaner.dart' show OperationCanceledError;
 
 /// 优化项数据模型
 class OptimizationItem {
@@ -361,6 +363,9 @@ class SystemOptimizerProvider extends ChangeNotifier {
       final totalSteps = selectedItems.length;
       
       for (int i = 0; i < selectedItems.length; i++) {
+        // 检查是否已被取消
+        _checkIfCanceled();
+        
         final item = selectedItems[i];
         final stepProgress = 1.0 / totalSteps;
         
@@ -375,6 +380,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
           onProgress?.call(overallProgress, '正在优化启动项...');
           // 模拟禁用一些启动项
           await Future.delayed(const Duration(seconds: 2));
+          _checkIfCanceled(); // 添加取消检查点
           final optimizedApps = _state.startupApps.map((app) {
             if (app.name.toLowerCase().contains('updater') || 
                 app.name.toLowerCase().contains('helper')) {
@@ -387,6 +393,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
           onProgress?.call(overallProgress, '正在优化系统服务...');
           // 模拟优化服务
           await Future.delayed(const Duration(seconds: 2));
+          _checkIfCanceled(); // 添加取消检查点
           final optimizedServices = _state.services.map((service) {
             if (service.name.toLowerCase().contains('diagnostic') ||
                 service.name.toLowerCase().contains('report')) {
@@ -407,12 +414,34 @@ class SystemOptimizerProvider extends ChangeNotifier {
       _updateState(isLoading: false);
       log.LogManager.logInfo('系统优化完成，执行了$totalSteps项优化', 'SystemOptimizerProvider');
     } catch (e) {
-      _updateState(
-        error: '优化失败: $e',
-        isLoading: false,
-      );
-      log.LogManager.logError('执行系统优化失败: $e', 'SystemOptimizerProvider');
+      if (e is OperationCanceledError) {
+        _updateState(
+          error: '优化已取消',
+          isLoading: false,
+        );
+        log.LogManager.logInfo('系统优化操作已取消', 'SystemOptimizerProvider');
+      } else {
+        _updateState(
+          error: '优化失败: $e',
+          isLoading: false,
+        );
+        log.LogManager.logError('执行系统优化失败: $e', 'SystemOptimizerProvider');
+      }
       rethrow;
+    }
+  }
+  
+  /// 取消当前正在执行的优化操作
+  void cancelOptimization() {
+    _isCanceled = true;
+    log.LogManager.logInfo('优化操作已取消', 'SystemOptimizerProvider');
+  }
+  
+  /// 检查是否已被取消，如果已取消则抛出异常
+  void _checkIfCanceled() {
+    // 检查SystemOptimizerUtil中的取消状态
+    if (SystemOptimizerUtil.instance.isOperationCanceled) {
+      throw OperationCanceledError('操作已被用户取消');
     }
   }
 
@@ -496,6 +525,16 @@ class SystemOptimizerProvider extends ChangeNotifier {
   /// 清除错误信息
   void clearError() {
     _updateState(error: null);
+  }
+
+  /// 取消当前正在执行的优化操作
+  void cancelOptimization() {
+    try {
+      SystemOptimizerUtil.instance.cancelOperation();
+      log.LogManager.logInfo('取消系统优化操作', 'SystemOptimizerProvider');
+    } catch (e) {
+      log.LogManager.logError('取消优化操作失败: $e', 'SystemOptimizerProvider');
+    }
   }
 
   /// 获取模拟启动项列表

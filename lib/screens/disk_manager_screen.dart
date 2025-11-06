@@ -25,6 +25,8 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   List<LargeFile> _largeFiles = [];
   final List<LargeFile> _selectedFiles = [];
   bool _isScanning = false;
+  bool _isDefragmenting = false;
+  bool _isOperationCanceled = false;
   double _scanProgress = 0.0;
   String _scanStatus = '';
 
@@ -895,8 +897,28 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
     return largeFiles.take(20).toList();
   }
 
+  // 取消当前操作
+  void _cancelOperation() {
+    log.LogManager.logInfo('取消磁盘操作', 'DiskManager');
+    setState(() {
+      _isOperationCanceled = true;
+      _scanStatus = '操作已取消';
+    });
+  }
+
+  // 检查是否已取消操作
+  bool _checkIfCanceled() {
+    return _isOperationCanceled;
+  }
+
+  // 重置取消状态
+  void _resetCanceledState() {
+    _isOperationCanceled = false;
+  }
+
   Future<void> _defragmentDisk(String diskId) async {
     log.LogManager.logInfo('开始磁盘碎片整理: $diskId:', 'DiskManager');
+    _resetCanceledState();
 
     // 检查是否有选择的磁盘
     final selectedDisk =
@@ -944,6 +966,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
     if (confirmed) {
       setState(() {
         _isScanning = true;
+        _isDefragmenting = true;
         _scanProgress = 0.0;
         _scanStatus = '准备磁盘碎片整理...';
       });
@@ -980,6 +1003,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             // 模拟分析过程进度
             for (int i = 0; i < 20; i += 5) {
               await Future.delayed(const Duration(seconds: 1));
+              if (_checkIfCanceled()) break;
               if (mounted) {
                 setState(() {
                   _scanProgress = i / 100;
@@ -987,23 +1011,54 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
               }
             }
 
-            // 启动碎片整理过程
-            final defragProcess = await runExecutableArguments(
-                'defrag', ['$diskId:', '/O'] // /O 表示优化操作（分析和碎片整理）
-                );
-
-            // 更新进度到80%
-            if (mounted) {
-              setState(() {
-                _scanStatus = '完成碎片整理...';
-                _scanProgress = 0.8;
-              });
+            // 检查是否已取消
+            if (_checkIfCanceled()) {
+              if (mounted) {
+                setState(() {
+                  _isScanning = false;
+                  _isDefragmenting = false;
+                });
+              }
+              log.LogManager.logInfo('磁盘碎片整理已取消', 'DiskManager');
+              return;
             }
+
+            // 启动碎片整理过程
+              // 为了支持取消功能，我们将启动过程分为多个可检查的步骤
+              setState(() {
+                _scanStatus = '正在启动碎片整理...';
+              });
+
+              // 启动碎片整理进程
+              final defragProcess = await runExecutableArguments(
+                  'defrag', ['$diskId:', '/O'] // /O 表示优化操作（分析和碎片整理）
+                  );
+
+            // 检查是否已取消
+              if (_checkIfCanceled()) {
+                if (mounted) {
+                  setState(() {
+                    _isScanning = false;
+                    _isDefragmenting = false;
+                  });
+                }
+                log.LogManager.logInfo('磁盘碎片整理已取消', 'DiskManager');
+                return;
+              }
+
+              // 更新进度到80%
+              if (mounted) {
+                setState(() {
+                  _scanStatus = '完成碎片整理...';
+                  _scanProgress = 0.8;
+                });
+              }
 
             if (defragProcess.exitCode == 0) {
               // 完成阶段
               for (int i = 80; i <= 100; i += 5) {
                 await Future.delayed(const Duration(milliseconds: 200));
+                if (_checkIfCanceled()) break;
                 if (mounted) {
                   setState(() {
                     _scanProgress = i / 100;
@@ -1011,9 +1066,22 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                 }
               }
 
+              // 检查是否已取消
+              if (_checkIfCanceled()) {
+                if (mounted) {
+                  setState(() {
+                    _isScanning = false;
+                    _isDefragmenting = false;
+                  });
+                }
+                log.LogManager.logInfo('磁盘碎片整理已取消', 'DiskManager');
+                return;
+              }
+
               if (mounted) {
                 setState(() {
                   _isScanning = false;
+                  _isDefragmenting = false;
                   _scanStatus = '磁盘碎片整理完成';
                 });
 
@@ -1026,6 +1094,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
               if (mounted) {
                 setState(() {
                   _isScanning = false;
+                  _isDefragmenting = false;
                   _scanStatus = '磁盘碎片整理失败';
                 });
 
@@ -1039,10 +1108,11 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
             }
           } else {
             if (mounted) {
-              setState(() {
-                _isScanning = false;
-                _scanStatus = '不支持的操作';
-              });
+                setState(() {
+                  _isScanning = false;
+                  _isDefragmenting = false;
+                  _scanStatus = '不支持的操作';
+                });
 
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('磁盘碎片整理功能仅在Windows系统上可用')),
@@ -1054,10 +1124,11 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           log.LogManager.logWarning('磁盘碎片整理需要管理员权限', 'DiskManager');
 
           if (mounted) {
-            setState(() {
-              _isScanning = false;
-              _scanStatus = '磁盘碎片整理取消';
-            });
+                setState(() {
+                  _isScanning = false;
+                  _isDefragmenting = false;
+                  _scanStatus = '磁盘碎片整理取消';
+                });
 
             showDialog(
               context: context,
@@ -1076,10 +1147,11 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         }
       } catch (e) {
         if (mounted) {
-          setState(() {
-            _isScanning = false;
-            _scanStatus = '磁盘碎片整理失败';
-          });
+              setState(() {
+                _isScanning = false;
+                _isDefragmenting = false;
+                _scanStatus = '磁盘碎片整理失败';
+              });
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('执行碎片整理时出错: $e')),
@@ -1176,6 +1248,27 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                           LinearProgressIndicator(value: _scanProgress),
                           const SizedBox(height: 8),
                           Text(_scanStatus),
+                          const SizedBox(height: 8),
+                          // 如果是碎片整理操作，显示取消按钮
+                          if (_isDefragmenting)
+                            ElevatedButton.icon(
+                              icon: const Icon(Icons.cancel),
+                              label: const Text('取消碎片整理'),
+                              onPressed: _cancelOperation,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                              ),
+                            ),
+                          // 如果是清理操作，显示取消按钮
+                          if (_isCleaning)
+                            ElevatedButton.icon(
+                              icon: const Icon(Icons.cancel),
+                              label: const Text('取消清理'),
+                              onPressed: _cancelCurrentOperation,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                              ),
+                            ),
                           const SizedBox(height: 16),
                         ],
                       ),
@@ -1712,9 +1805,21 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
     }
   }
 
+  // 取消当前操作
+  void _cancelCurrentOperation() {
+    log.LogManager.logInfo('用户取消了清理操作', 'DiskManager');
+    setState(() {
+      _isOperationCanceled = true;
+      _scanStatus = '正在取消清理...';
+    });
+  }
+
   // 磁盘清理功能
   Future<void> _startDiskCleanup() async {
     log.LogManager.logInfo('开始磁盘清理操作', 'DiskManager');
+    
+    // 确保取消状态被重置
+    _isOperationCanceled = false;
 
     // 显示选择磁盘对话框
     final selectedDiskId = await _showDiskSelectionDialog();
@@ -1752,9 +1857,13 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         _isScanning = true;
         _scanProgress = 0.0;
         _scanStatus = '准备磁盘清理...';
+        _isCleaning = true; // 设置清理状态为活动
       });
 
       try {
+        // 创建SystemCleanup实例
+        final systemCleanup = SystemCleanup();
+        
         // 模拟清理过程
         for (int i = 0; i < cleanupOptions.length; i++) {
           final option = cleanupOptions[i];
@@ -1768,6 +1877,17 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
 
           // 模拟每个清理任务
           for (int j = 0; j <= 100; j += 5) {
+            // 检查是否已取消
+            if (_isOperationCanceled) {
+              if (mounted) {
+                setState(() {
+                  _scanStatus = '清理已取消';
+                  _scanProgress = (i / cleanupOptions.length);
+                });
+              }
+              break;
+            }
+            
             await Future.delayed(const Duration(milliseconds: 50));
 
             if (mounted) {
@@ -1777,11 +1897,13 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
               });
             }
           }
+          
+          // 如果在任务中取消，则退出循环
+          if (_isOperationCanceled) break;
 
           log.LogManager.logInfo('完成清理任务: $option', 'DiskManager');
         }
 
-        if (mounted) {
           setState(() {
             _isScanning = false;
             _scanStatus = '磁盘清理完成';
@@ -1794,19 +1916,33 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           // 重新加载磁盘信息以更新可用空间
           _loadDiskInfo();
         }
-      } catch (e) {
-        log.LogManager.logError('磁盘清理失败: $e', 'DiskManager');
+        } catch (e) {
+        // 如果是取消异常，不显示错误
+        if (_isOperationCanceled) {
+          log.LogManager.logInfo('磁盘清理已取消', 'DiskManager');
+        } else {
+          log.LogManager.logError('磁盘清理失败: $e', 'DiskManager');
+          if (mounted) {
+            setState(() {
+              _isScanning = false;
+              _scanStatus = '磁盘清理失败';
+            });
 
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('磁盘清理失败: $e')),
+            );
+          }
+        }
+      } finally {
+        // 重置取消状态
         if (mounted) {
           setState(() {
             _isScanning = false;
-            _scanStatus = '磁盘清理失败';
+            _isCleaning = false;
           });
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('磁盘清理失败: $e')),
-          );
         }
+        _isOperationCanceled = false;
+      }
       }
     }
   }

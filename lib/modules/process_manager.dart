@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' if (dart.library.html) 'dart:html' as io;
+import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'package:process_run/process_run.dart' as pr;
 import './log_manager.dart' as log;
 
@@ -855,49 +856,8 @@ class ProcessManager {
     return null;
   }
 
-  /// 检测进程是否无响应
-  Future<bool?> isProcessNotResponding(int processId) async {
-    log.LogManager.logInfo('检测进程ID: $processId 是否无响应', 'ProcessManager');
+  // 删除重复的方法定义
 
-    try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // 在Windows上使用PowerShell检查进程是否响应
-        final script = '''
-          try {
-            \$process = Get-Process -Id $processId -ErrorAction Stop
-            return !(\$process.Responding)
-          } catch {
-            return \$false
-          }
-        ''';
-        
-        final result = await pr.runExecutableArguments('powershell', [
-          '-Command',
-          script
-        ]);
-        
-        log.LogManager.logDebug('Windows进程响应状态检查结果: ${result.stdout}', 'ProcessManager');
-        return result.stdout.toString().trim().toLowerCase() == 'true';
-      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // Unix/Linux没有直接的无响应检测API
-        // 这里使用一个启发式方法：检查进程状态
-        final result = await pr.runExecutableArguments('ps', [
-          '-o', 'stat=',
-          '-p', processId.toString()
-        ]);
-        
-        final status = result.stdout.toString().trim();
-        log.LogManager.logDebug('Unix进程状态: $status', 'ProcessManager');
-        
-        // 检查进程状态中是否包含'D'标记(D代表不可中断睡眠，通常表示进程阻塞)
-        return status.contains('D');
-      }
-    } catch (e) {
-      log.LogManager.logError('检测进程响应状态失败: $e', 'ProcessManager');
-    }
-
-    return null;
-  }
 
   /// 强制终止进程
   Future<bool> forceTerminateProcess(int processId) async {
@@ -953,9 +913,9 @@ class ProcessManager {
         return false;
       }
 
-      if (!kIsWeb && platform.Platform.isWindows) {
-        return await _setWindowsProcessPriority(processId, priority);
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
+      if (!kIsWeb && io.Platform.isWindows) {
+      return await _setWindowsProcessPriority(processId, priority);
+    } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
         return await _setUnixProcessPriority(processId, priority);
       }
     } catch (e) {

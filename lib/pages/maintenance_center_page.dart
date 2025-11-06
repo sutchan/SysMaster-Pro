@@ -7,6 +7,7 @@ import '../modules/system_maintenance_scheduler.dart' show MaintenanceTaskType, 
 import '../widgets/performance_gauge.dart';
 import '../widgets/progress_dialog.dart';
 import '../widgets/result_card.dart';
+import 'package:provider/provider.dart';
 
 class MaintenanceCenterPage extends StatefulWidget {
   const MaintenanceCenterPage({super.key});

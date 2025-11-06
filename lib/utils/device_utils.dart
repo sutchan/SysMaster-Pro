@@ -1,5 +1,4 @@
 ﻿import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -8,6 +7,7 @@ import '../modules/log_manager.dart' as log;
 
 // 使用dart:io命名空间
 import 'dart:io' as io;
+import 'dart:math' as math;
 // 显式导入需要的类
 import 'dart:io' show NetworkInterface, InternetAddressType;
 
@@ -236,7 +236,7 @@ class DeviceUtils {
       } else {
         // 移动平台或Web使用时间戳和随机数
         identifier = DateTime.now().millisecondsSinceEpoch.toString() + 
-                    (1000000 + Random().nextInt(9000000)).toString();
+                    (1000000 + math.Random().nextInt(9000000)).toString();
       }
       
       // 存储标识符

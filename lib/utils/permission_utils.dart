@@ -1,8 +1,7 @@
 ﻿import 'package:process_run/process_run.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../modules/log_manager.dart' as log;
-// 根据平台条件导入文件系统库
-import 'dart:io' if (dart.library.html) 'dart:html' as io;
+
 
 /// 权限工具类，用于检查和请求系统权限
 class PermissionUtils {

@@ -387,7 +387,49 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen> {
                       LinearProgressIndicator(value: _progress),
                       const SizedBox(height: 16),
                       Text(_statusMessage,
-                          style: const TextStyle(fontSize: 16)),
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.cancel),
+                        label: const Text('取消优化'),
+                        onPressed: () async {
+                          // 调用provider的取消方法
+                          final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
+                          provider.cancelOptimization();
+                          
+                          // 更新UI状态
+                          setState(() {
+                            _isScanning = false;
+                            _isOptimizing = false;
+                            _statusMessage = '操作已取消';
+                          });
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        ),
+                      ),
+                      const SizedBox(height: 15),
+                      ElevatedButton(
+                        onPressed: () {
+                          final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
+                          provider.cancelOptimization();
+                          setState(() {
+                            _isScanning = false;
+                            _isOptimizing = false;
+                            _statusMessage = '操作已取消';
+                          });
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        ),
+                        child: const Text(
+                          '取消优化',
+                          style: TextStyle(fontSize: 16, color: Colors.white),
+                        ),
+                      ),
                     ],
                   ),
                 ),

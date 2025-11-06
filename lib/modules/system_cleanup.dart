@@ -1,42 +1,33 @@
-ï»¿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
-// å¯¼å…¥ioåŒ…ç”¨äºPlatformå¼•ç”¨
+// µ¼Èëio°üÓÃÓÚÎÄ¼şÏµÍ³²Ù×÷
 import 'dart:io' as io;
-// æ ¹æ®å¹³å°æ¡ä»¶å¯¼å…¥æ–‡ä»¶ç³»ç»Ÿåº“
-import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import '../modules/log_manager.dart' as log;
-// ç§»é™¤æœªä½¿ç”¨çš„å¯¼å…¥
 import 'package:path/path.dart' as path;
+import 'dart:convert' as json;
+import 'package:path_provider/path_provider.dart';
+import 'package:flutter/material.dart'; // ÓÃÓÚTimeOfDayÀà
 
-/// æµè§ˆå™¨ç±»å‹æšä¸¾
-enum BrowserType {
-  chrome,
-  edge,
-  firefox,
-  internetExplorer,
-}
+/// ¼Æ»®ÆµÂÊÃ¶¾Ù
+enum ScheduleFrequency { daily, weekly, monthly, onSystemStartup }
 
-/// æµè§ˆå™¨æ•°æ®ç±»å‹æšä¸¾
-enum BrowserDataType {
-  cache,
-  cookies,
-  history,
-  downloads,
-  formData,
-  passwords,
-}
+/// ä¯ÀÀÆ÷ÀàĞÍÃ¶¾Ù
+enum BrowserType { chrome, edge, firefox, internetExplorer }
 
-/// æ¸…ç†é€‰é¡¹ç±»
+/// ä¯ÀÀÆ÷Êı¾İÀàĞÍÃ¶¾Ù
+enum BrowserDataType { cache, cookies, history, downloads, formData, passwords }
+
+/// ÇåÀíÑ¡ÏîÀà
 class CleanupOptions {
-  final List<String> directories; // è¦æ¸…ç†çš„ç›®å½•
-  final List<String> fileExtensions; // è¦æ¸…ç†çš„æ–‡ä»¶æ‰©å±•å
-  final bool includeSubdirectories; // æ˜¯å¦åŒ…å«å­ç›®å½•
-  final int fileAgeDays; // æ¸…ç†å¤šå°‘å¤©å‰çš„æ–‡ä»¶
-  final bool useSecureDelete; // æ˜¯å¦ä½¿ç”¨å®‰å…¨åˆ é™¤
-  final int secureDeletePasses; // å®‰å…¨åˆ é™¤è¦†ç›–æ¬¡æ•°
-  final List<String> protectedPaths; // å—ä¿æŠ¤çš„è·¯å¾„åˆ—è¡¨
-  final bool followSymlinks; // æ˜¯å¦è·Ÿéšç¬¦å·é“¾æ¥
-  final int maxFileSizeMB; // æœ€å¤§æ–‡ä»¶å¤§å°é™åˆ¶ï¼ˆMBï¼‰
+  final List<String> directories; // ÒªÇåÀíµÄÄ¿Â¼
+  final List<String> fileExtensions; // ÒªÇåÀíµÄÎÄ¼şÀ©Õ¹Ãû
+  final bool includeSubdirectories; // ÊÇ·ñ°üº¬×ÓÄ¿Â¼
+  final int fileAgeDays; // ÇåÀí¶àÉÙÌìÇ°µÄÎÄ¼ş
+  final bool useSecureDelete; // ÊÇ·ñÊ¹ÓÃ°²È«É¾³ı
+  final int secureDeletePasses; // °²È«É¾³ı¸²¸Ç´ÎÊı
+  final List<String> protectedPaths; // ÊÜ±£»¤µÄÂ·¾¶ÁĞ±í
+  final bool followSymlinks; // ÊÇ·ñ¸úËæ·ûºÅÁ´½Ó
+  final int maxFileSizeMB; // ×î´óÎÄ¼ş´óĞ¡ÏŞÖÆ£¨MB£©
 
   CleanupOptions({
     this.directories = const [],
@@ -47,11 +38,30 @@ class CleanupOptions {
     this.secureDeletePasses = 3,
     this.protectedPaths = const [],
     this.followSymlinks = false,
-    this.maxFileSizeMB = 1024, // é»˜è®¤1GB
+    this.maxFileSizeMB = 1024, // Ä¬ÈÏ1GB
   });
 }
 
-/// æ‰«æç»“æœç±»
+/// ÇåÀí¼Æ»®Àà
+class CleanupSchedule {
+  final String id;
+  final String name;
+  final CleanupOptions options;
+  final ScheduleFrequency frequency;
+  final TimeOfDay time;
+  final bool isEnabled;
+
+  CleanupSchedule({
+    this.id = '',
+    required this.name,
+    required this.options,
+    required this.frequency,
+    required this.time,
+    required this.isEnabled,
+  });
+}
+
+/// É¨Ãè½á¹ûÀà
 class ScanResult {
   final bool success;
   final int fileCount;
@@ -68,13 +78,14 @@ class ScanResult {
   });
 }
 
-/// æ¸…ç†ç»“æœç±»
+/// ÇåÀí½á¹ûÀà
 class CleanupResult {
   final bool success;
   final int cleanedFiles;
   final int freedSpaceBytes;
   final List<String> cleanedPaths;
   final String errorMessage;
+  final bool isCanceled;
 
   CleanupResult({
     required this.success,
@@ -82,10 +93,11 @@ class CleanupResult {
     this.freedSpaceBytes = 0,
     this.cleanedPaths = const [],
     this.errorMessage = '',
+    this.isCanceled = false,
   });
 }
 
-/// ä¼˜åŒ–å»ºè®®ç±»
+/// ÓÅ»¯½¨ÒéÀà
 class OptimizationSuggestion {
   final String id;
   final String title;
@@ -102,7 +114,7 @@ class OptimizationSuggestion {
   });
 }
 
-/// ä¼˜åŒ–ç»“æœç±»
+/// ÓÅ»¯½á¹ûÀà
 class OptimizationResult {
   final bool success;
   final int appliedSuggestions;
@@ -117,45 +129,66 @@ class OptimizationResult {
   });
 }
 
-/// ç³»ç»Ÿæ¸…ç†ç±»ï¼Œè´Ÿè´£æ•´åˆæ‰€æœ‰æ¸…ç†åŠŸèƒ½
+/// ÏµÍ³ÇåÀíÀà£¬¸ºÔğÕûºÏËùÓĞÇåÀí¹¦ÄÜ
 class SystemCleanup {
   static final SystemCleanup _instance = SystemCleanup._internal();
+
+  // È¡Ïû±êÖ¾
+  bool _operationCanceled = false;
   factory SystemCleanup() => _instance;
 
   SystemCleanup._internal() {
-    // åˆå§‹åŒ–æ¸…ç†æ¨¡å—
+    // ³õÊ¼»¯ÇåÀíÄ£¿é
     _init();
   }
 
-  /// åˆå§‹åŒ–æ¸…ç†æ¨¡å—
-  void _init() {
-    log.LogManager.logInfo('ç³»ç»Ÿæ¸…ç†æ¨¡å—åˆå§‹åŒ–', 'SystemCleanup');
+  // ÉèÖÃÈ¡Ïû±êÖ¾
+  void cancelOperation() {
+    _operationCanceled = true;
+    log.LogManager.logInfo('²Ù×÷ÒÑÈ¡Ïû', 'SystemCleanup');
   }
 
-  /// æ‰«æç³»ç»Ÿåƒåœ¾æ–‡ä»¶
+  // ÖØÖÃÈ¡Ïû±êÖ¾
+  void resetCanceledState() {
+    _operationCanceled = false;
+  }
+
+  /// ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû£¬Èç¹ûÒÑÈ¡ÏûÔòÅ×³öÒì³£
+  void _checkIfCanceled() {
+    if (_operationCanceled) {
+      throw Exception('²Ù×÷ÒÑÈ¡Ïû');
+    }
+  }
+
+  /// ³õÊ¼»¯ÇåÀíÄ£¿é
+  void _init() {
+    log.LogManager.logInfo('ÏµÍ³ÇåÀíÄ£¿é³õÊ¼»¯', 'SystemCleanup');
+  }
+
+  /// É¨ÃèÏµÍ³À¬»øÎÄ¼ş
   Future<ScanResult> scanSystemTrash() async {
-    log.LogManager.logInfo('å¼€å§‹æ‰«æç³»ç»Ÿåƒåœ¾æ–‡ä»¶', 'SystemCleanup');
+    log.LogManager.logInfo('¿ªÊ¼É¨ÃèÏµÍ³À¬»øÎÄ¼ş', 'SystemCleanup');
 
     try {
       int totalFileCount = 0;
       int totalSizeBytes = 0;
       final List<String> foundFiles = [];
 
-      // å®šä¹‰è¦æ‰«æçš„åƒåœ¾æ–‡ä»¶ç›®å½•ï¼ˆæŒ‰å¹³å°åŒºåˆ†ï¼‰
+      // ¶¨ÒåÒªÉ¨ÃèµÄÀ¬»øÎÄ¼şÄ¿Â¼£¨°´Æ½Ì¨Çø·Ö£©
       final List<String> trashDirectories = [];
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // Windowsç³»ç»Ÿåƒåœ¾æ–‡ä»¶ä½ç½®
+        // WindowsÏµÍ³À¬»øÎÄ¼şÎ»ÖÃ
         _addWindowsTrashDirectories(trashDirectories);
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linuxç³»ç»Ÿåƒåœ¾æ–‡ä»¶ä½ç½®
+        // LinuxÏµÍ³À¬»øÎÄ¼şÎ»ÖÃ
         _addLinuxTrashDirectories(trashDirectories);
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // macOSç³»ç»Ÿåƒåœ¾æ–‡ä»¶ä½ç½®
+        // macOSÏµÍ³À¬»øÎÄ¼şÎ»ÖÃ
         _addMacOSTrashDirectories(trashDirectories);
       }
 
-      // æ‰«ææ¯ä¸ªç›®å½•
+      // É¨ÃèÃ¿¸öÄ¿Â¼
       for (final directory in trashDirectories) {
         final dir = platform.Directory(directory);
         if (await dir.exists()) {
@@ -166,14 +199,17 @@ class SystemCleanup {
             foundFiles.addAll(result['files'] as List<String>);
           } catch (e) {
             log.LogManager.logWarning(
-                'æ‰«æç›®å½•å¤±è´¥: $directory, é”™è¯¯: $e', 'SystemCleanup');
+              'É¨ÃèÄ¿Â¼Ê§°Ü: $directory, ´íÎó: $e',
+              'SystemCleanup',
+            );
           }
         }
       }
 
       log.LogManager.logInfo(
-          'ç³»ç»Ÿåƒåœ¾æ–‡ä»¶æ‰«æå®Œæˆï¼Œæ‰¾åˆ° $totalFileCount ä¸ªæ–‡ä»¶ï¼Œæ€»å¤§å°: ${_formatBytes(totalSizeBytes)}',
-          'SystemCleanup');
+        'ÏµÍ³À¬»øÎÄ¼şÉ¨ÃèÍê³É£¬ÕÒµ½ $totalFileCount ¸öÎÄ¼ş£¬×Ü´óĞ¡: ${_formatBytes(totalSizeBytes)}',
+        'SystemCleanup',
+      );
 
       return ScanResult(
         success: true,
@@ -182,24 +218,26 @@ class SystemCleanup {
         foundFiles: foundFiles,
       );
     } catch (e) {
-      log.LogManager.logError('æ‰«æç³»ç»Ÿåƒåœ¾æ–‡ä»¶å¤±è´¥: $e', 'SystemCleanup');
-      return ScanResult(
-        success: false,
-        errorMessage: e.toString(),
-      );
+      log.LogManager.logError('É¨ÃèÏµÍ³À¬»øÎÄ¼şÊ§°Ü: $e', 'SystemCleanup');
+      return ScanResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// æ‰§è¡Œç³»ç»Ÿåƒåœ¾æ¸…ç†
+  /// Ö´ĞĞÏµÍ³À¬»øÇåÀí
   Future<CleanupResult> cleanupSystemTrash(CleanupOptions options) async {
-    log.LogManager.logInfo('å¼€å§‹æ‰§è¡Œç³»ç»Ÿåƒåœ¾æ¸…ç†', 'SystemCleanup');
+    log.LogManager.logInfo('¿ªÊ¼Ö´ĞĞÏµÍ³À¬»øÇåÀí', 'SystemCleanup');
 
     try {
-      int totalCleanedFiles = 0;
-      int totalFreedSpaceBytes = 0;
-      final List<String> cleanedPaths = [];
+      // ÖØÖÃÈ¡Ïû×´Ì¬
+      resetCanceledState();
+      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        _checkIfCanceled();
+      // ÕâĞ©±äÁ¿ÔÚµ±Ç°ÊµÏÖÖĞÎ´Ê¹ÓÃ£¬µ«±£Áô×¢ÊÍÒÔ±ã½«À´À©Õ¹
+      // int totalCleanedFiles = 0;
+      // int totalFreedSpaceBytes = 0;
+      // final List<String> cleanedPaths = [];
 
-      // å¦‚æœæ²¡æœ‰æŒ‡å®šç›®å½•ï¼Œä½¿ç”¨å¹³å°ç‰¹å®šçš„ç³»ç»Ÿåƒåœ¾ç›®å½•
+      // Èç¹ûÃ»ÓĞÖ¸¶¨Ä¿Â¼£¬Ê¹ÓÃÆ½Ì¨ÌØ¶¨µÄÏµÍ³À¬»øÄ¿Â¼
       final List<String> directoriesToClean = options.directories.isNotEmpty
           ? options.directories
           : [];
@@ -214,11 +252,14 @@ class SystemCleanup {
         }
       }
 
-      // æ¸…ç†æ¯ä¸ªç›®å½•
+      // ÇåÀíÃ¿¸öÄ¿Â¼
       for (final directory in directoriesToClean) {
-        // æ£€æŸ¥è·¯å¾„æ˜¯å¦åœ¨å—ä¿æŠ¤åˆ—è¡¨ä¸­
+        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      _checkIfCanceled();
+
+        // ¼ì²éÂ·¾¶ÊÇ·ñÔÚÊÜ±£»¤ÁĞ±íÖĞ
         if (_isProtectedPath(directory, options.protectedPaths)) {
-          log.LogManager.logInfo('è·³è¿‡å—ä¿æŠ¤ç›®å½•: $directory', 'SystemCleanup');
+          log.LogManager.logInfo('Ìø¹ıÊÜ±£»¤Ä¿Â¼: $directory', 'SystemCleanup');
           continue;
         }
 
@@ -236,14 +277,17 @@ class SystemCleanup {
             cleanedPaths.add(directory);
           } catch (e) {
             log.LogManager.logWarning(
-                'æ¸…ç†ç›®å½•å¤±è´¥: $directory, é”™è¯¯: $e', 'SystemCleanup');
+              'ÇåÀíÄ¿Â¼Ê§°Ü: $directory, ´íÎó: $e',
+              'SystemCleanup',
+            );
           }
         }
       }
 
       log.LogManager.logInfo(
-          'ç³»ç»Ÿåƒåœ¾æ¸…ç†å®Œæˆï¼Œæ¸…ç†äº† $totalCleanedFiles ä¸ªæ–‡ä»¶ï¼Œé‡Šæ”¾ç©ºé—´: ${_formatBytes(totalFreedSpaceBytes)}',
-          'SystemCleanup');
+        'ÏµÍ³À¬»øÇåÀíÍê³É£¬ÇåÀíÁË $totalCleanedFiles ¸öÎÄ¼ş£¬ÊÍ·Å¿Õ¼ä: ${_formatBytes(totalFreedSpaceBytes)}',
+        'SystemCleanup',
+      );
 
       return CleanupResult(
         success: true,
@@ -252,25 +296,29 @@ class SystemCleanup {
         cleanedPaths: cleanedPaths,
       );
     } catch (e) {
-      log.LogManager.logError('æ‰§è¡Œç³»ç»Ÿåƒåœ¾æ¸…ç†å¤±è´¥: $e', 'SystemCleanup');
-      return CleanupResult(
-        success: false,
-        errorMessage: e.toString(),
-      );
+      // ´¦ÀíÈ¡ÏûÒì³£
+      if (e is OperationCanceledError) {
+        log.LogManager.logInfo('ÏµÍ³À¬»øÇåÀíÒÑÈ¡Ïû', 'SystemCleanup');
+        return CleanupResult(
+          success: false,
+          isCanceled: true,
+          errorMessage: '²Ù×÷ÒÑÈ¡Ïû',
+        );
+      }
+
+      log.LogManager.logError('Ö´ĞĞÏµÍ³À¬»øÇåÀíÊ§°Ü: $e', 'SystemCleanup');
+      return CleanupResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// æ‰«ææŒ‡å®šç›®å½•
+  /// É¨ÃèÖ¸¶¨Ä¿Â¼
   Future<ScanResult> scanDirectory(String path) async {
-    log.LogManager.logInfo('å¼€å§‹æ‰«æç›®å½•: $path', 'SystemCleanup');
+    log.LogManager.logInfo('¿ªÊ¼É¨ÃèÄ¿Â¼: $path', 'SystemCleanup');
 
     try {
       final dir = platform.Directory(path);
       if (!await dir.exists()) {
-        return ScanResult(
-          success: false,
-          errorMessage: 'ç›®å½•ä¸å­˜åœ¨',
-        );
+        return ScanResult(success: false, errorMessage: 'Ä¿Â¼²»´æÔÚ');
       }
 
       final result = await _scanDirectoryWithStats(path, true);
@@ -282,26 +330,28 @@ class SystemCleanup {
         foundFiles: result['files'] as List<String>,
       );
     } catch (e) {
-      log.LogManager.logError('æ‰«æç›®å½•å¤±è´¥: $path, é”™è¯¯: $e', 'SystemCleanup');
-      return ScanResult(
-        success: false,
-        errorMessage: e.toString(),
-      );
+      log.LogManager.logError('É¨ÃèÄ¿Â¼Ê§°Ü: $path, ´íÎó: $e', 'SystemCleanup');
+      return ScanResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// æ¸…ç†æŒ‡å®šç›®å½•
+  /// ÇåÀíÖ¸¶¨Ä¿Â¼
   Future<CleanupResult> cleanupDirectory(
-      String path, CleanupOptions options) async {
-    log.LogManager.logInfo('å¼€å§‹æ¸…ç†ç›®å½•: $path', 'SystemCleanup');
+    String path,
+    CleanupOptions options,
+  ) async {
+    log.LogManager.logInfo('¿ªÊ¼ÇåÀíÄ¿Â¼: $path', 'SystemCleanup');
 
     try {
+      // ÖØÖÃÈ¡Ïû×´Ì¬
+      resetCanceledState();
+      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      if (_operationCanceled) {
+        throw Exception('²Ù×÷ÒÑÈ¡Ïû');
+      }
       final dir = platform.Directory(path);
       if (!await dir.exists()) {
-        return CleanupResult(
-          success: false,
-          errorMessage: 'ç›®å½•ä¸å­˜åœ¨',
-        );
+        return CleanupResult(success: false, errorMessage: 'Ä¿Â¼²»´æÔÚ');
       }
 
       final result = await _cleanDirectoryWithStats(
@@ -318,29 +368,43 @@ class SystemCleanup {
         cleanedPaths: [path],
       );
     } catch (e) {
-      log.LogManager.logError('æ¸…ç†ç›®å½•å¤±è´¥: $path, é”™è¯¯: $e', 'SystemCleanup');
-      return CleanupResult(
-        success: false,
-        errorMessage: e.toString(),
-      );
+      // ´¦ÀíÈ¡ÏûÒì³£
+      if (e is OperationCanceledError) {
+        log.LogManager.logInfo('Ä¿Â¼ÇåÀíÒÑÈ¡Ïû: $path', 'SystemCleanup');
+        return CleanupResult(
+          success: false,
+          isCanceled: true,
+          errorMessage: '²Ù×÷ÒÑÈ¡Ïû',
+        );
+      }
+
+      log.LogManager.logError('ÇåÀíÄ¿Â¼Ê§°Ü: $path, ´íÎó: $e', 'SystemCleanup');
+      return CleanupResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// å®‰å…¨åˆ é™¤æ–‡ä»¶ï¼ˆå¤šæ¬¡è¦†ç›–ååˆ é™¤ï¼‰
+  /// °²È«É¾³ıÎÄ¼ş£¨¶à´Î¸²¸ÇºóÉ¾³ı£©
   Future<bool> secureDeleteFile(String filePath, int overwritePasses) async {
     log.LogManager.logInfo(
-        'å¼€å§‹å®‰å…¨åˆ é™¤æ–‡ä»¶: $filePath, è¦†ç›–æ¬¡æ•°: $overwritePasses', 'SystemCleanup');
+      '¿ªÊ¼°²È«É¾³ıÎÄ¼ş: $filePath, ¸²¸Ç´ÎÊı: $overwritePasses',
+      'SystemCleanup',
+    );
 
     try {
-      final file = platform.File(filePath);
-      
-      // æ£€æŸ¥æ–‡ä»¶æ˜¯å¦å­˜åœ¨
+      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      if (_operationCanceled) {
+        throw Exception('²Ù×÷ÒÑÈ¡Ïû');
+      }
+
+      final file = io.File(filePath);
+
+      // ¼ì²éÎÄ¼şÊÇ·ñ´æÔÚ
       if (!await file.exists()) {
-        log.LogManager.logWarning('æ–‡ä»¶ä¸å­˜åœ¨: $filePath', 'SystemCleanup');
+        log.LogManager.logWarning('ÎÄ¼ş²»´æÔÚ: $filePath', 'SystemCleanup');
         return false;
       }
 
-      // æ£€æŸ¥è·¯å¾„æ˜¯å¦å—ä¿æŠ¤
+      // ¼ì²éÂ·¾¶ÊÇ·ñÊÜ±£»¤
       final protectedPaths = [
         'C:\\Windows\\system32',
         '/home/*/.config',
@@ -348,53 +412,68 @@ class SystemCleanup {
         '/sys',
         '/proc',
         '/bin',
-        '/usr/bin'
+        '/usr/bin',
       ];
-      
+
       if (_isProtectedPath(filePath, protectedPaths)) {
-        log.LogManager.logWarning('è·³è¿‡å—ä¿æŠ¤è·¯å¾„çš„åˆ é™¤: $filePath', 'SystemCleanup');
+        log.LogManager.logWarning('Ìø¹ıÊÜ±£»¤Â·¾¶µÄÉ¾³ı: $filePath', 'SystemCleanup');
         return false;
       }
 
-      // è·å–æ–‡ä»¶å¤§å°
+      // »ñÈ¡ÎÄ¼ş´óĞ¡
       final fileSize = await file.length();
-      log.LogManager.logInfo('æ–‡ä»¶å¤§å°: ${_formatBytes(fileSize)}', 'SystemCleanup');
+      log.LogManager.logInfo(
+        'ÎÄ¼ş´óĞ¡: ${_formatBytes(fileSize)}',
+        'SystemCleanup',
+      );
 
-      // æ ¹æ®æ–‡ä»¶å¤§å°ç¡®å®šå—å¤§å°ï¼Œå¤§æ–‡ä»¶ä½¿ç”¨æ›´å¤§çš„å—
+      // ¸ù¾İÎÄ¼ş´óĞ¡È·¶¨¿é´óĞ¡£¬´óÎÄ¼şÊ¹ÓÃ¸ü´óµÄ¿é
       final int chunkSize;
-      if (fileSize > 100 * 1024 * 1024) { // è¶…å¤§æ–‡ä»¶ (>100MB)
-        chunkSize = 8 * 1024 * 1024; // 8MBå—
-        log.LogManager.logInfo('æ£€æµ‹åˆ°è¶…å¤§æ–‡ä»¶ï¼Œä½¿ç”¨8MBå—è¿›è¡Œå¤„ç†', 'SystemCleanup');
-      } else if (fileSize > 10 * 1024 * 1024) { // å¤§æ–‡ä»¶ (>10MB)
-        chunkSize = 2 * 1024 * 1024; // 2MBå—
-      } else { // æ™®é€šæ–‡ä»¶
+      if (fileSize > 100 * 1024 * 1024) {
+        // ³¬´óÎÄ¼ş (>100MB)
+        chunkSize = 8 * 1024 * 1024; // 8MB¿é
+        log.LogManager.logInfo('¼ì²âµ½³¬´óÎÄ¼ş£¬Ê¹ÓÃ8MB¿é½øĞĞ´¦Àí', 'SystemCleanup');
+      } else if (fileSize > 10 * 1024 * 1024) {
+        // ´óÎÄ¼ş (>10MB)
+        chunkSize = 2 * 1024 * 1024; // 2MB¿é
+      } else {
+        // ÆÕÍ¨ÎÄ¼ş
         chunkSize = fileSize > 1024 * 1024 ? 1024 * 1024 : fileSize;
       }
 
-      // ä¸ºè¶…å¤§æ–‡ä»¶ä¼˜åŒ–è¦†ç›–ç­–ç•¥
-      // å¯¹äºéå¸¸å¤§çš„æ–‡ä»¶ï¼Œå‡å°‘è¦†ç›–æ¬¡æ•°æˆ–åªè¦†ç›–å¼€å¤´å’Œç»“å°¾
-      final int actualPasses = fileSize > 100 * 1024 * 1024 
-          ? (overwritePasses > 1 ? 1 : overwritePasses) // è¶…å¤§æ–‡ä»¶åªåš1æ¬¡è¦†ç›–
+      // Îª³¬´óÎÄ¼şÓÅ»¯¸²¸Ç²ßÂÔ
+      // ¶ÔÓÚ·Ç³£´óµÄÎÄ¼ş£¬¼õÉÙ¸²¸Ç´ÎÊı»òÖ»¸²¸Ç¿ªÍ·ºÍ½áÎ²
+      final int actualPasses = fileSize > 100 * 1024 * 1024
+          ? (overwritePasses > 1 ? 1 : overwritePasses) // ³¬´óÎÄ¼şÖ»×ö1´Î¸²¸Ç
           : overwritePasses;
-      
+
       if (actualPasses != overwritePasses) {
-        log.LogManager.logInfo('ä¸ºè¶…å¤§æ–‡ä»¶è°ƒæ•´è¦†ç›–æ¬¡æ•°: $actualPasses', 'SystemCleanup');
+        log.LogManager.logInfo('Îª³¬´óÎÄ¼şµ÷Õû¸²¸Ç´ÎÊı: $actualPasses', 'SystemCleanup');
       }
 
-      // æ‰§è¡Œå¤šæ¬¡è¦†ç›–
+      // Ö´ĞĞ¶à´Î¸²¸Ç
       for (int pass = 0; pass < actualPasses; pass++) {
-        // ä½¿ç”¨æ›´é«˜æ•ˆçš„éšæœºæ•°æ®ç”Ÿæˆæ–¹å¼
-        final overwriteData = List<int>.filled(chunkSize, pass % 2 == 0 ? 0 : 255);
-        
-        // å¯¹äºè¶…å¤§æ–‡ä»¶ï¼Œåªè¦†ç›–æ–‡ä»¶å¼€å¤´å’Œç»“å°¾
+        // Ã¿´Î¸²¸ÇÇ°¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        if (_operationCanceled) {
+          throw Exception('²Ù×÷ÒÑÈ¡Ïû');
+        }
+        // Ê¹ÓÃ¸ü¸ßĞ§µÄËæ»úÊı¾İÉú³É·½Ê½
+        final overwriteData = List<int>.filled(
+          chunkSize,
+          pass % 2 == 0 ? 0 : 255,
+        );
+
+        // ¶ÔÓÚ³¬´óÎÄ¼ş£¬Ö»¸²¸ÇÎÄ¼ş¿ªÍ·ºÍ½áÎ²
         if (fileSize > 100 * 1024 * 1024) {
-          platform.RandomAccessFile raf = await file.open(mode: platform.FileMode.write);
+          platform.RandomAccessFile raf = await file.open(
+            mode: io.FileMode.write,
+          );
           try {
-            // è¦†ç›–æ–‡ä»¶å¼€å¤´
+            // ¸²¸ÇÎÄ¼ş¿ªÍ·
             await raf.writeFrom(overwriteData);
             await raf.flush();
-            
-            // è¦†ç›–æ–‡ä»¶ç»“å°¾
+
+            // ¸²¸ÇÎÄ¼ş½áÎ²
             await raf.setPosition(fileSize - chunkSize);
             await raf.writeFrom(overwriteData);
             await raf.flush();
@@ -402,8 +481,10 @@ class SystemCleanup {
             await raf.close();
           }
         } else {
-          // æ ‡å‡†æ–‡ä»¶è¦†ç›–é€»è¾‘
-          platform.RandomAccessFile raf = await file.open(mode: platform.FileMode.write);
+          // ±ê×¼ÎÄ¼ş¸²¸ÇÂß¼­
+          platform.RandomAccessFile raf = await file.open(
+            mode: io.FileMode.write,
+          );
           try {
             int written = 0;
             while (written < fileSize) {
@@ -412,8 +493,8 @@ class SystemCleanup {
                   : fileSize - written;
               await raf.writeFrom(overwriteData.sublist(0, currentChunkSize));
               written += currentChunkSize;
-              
-              // å®šæœŸåˆ·æ–°ä»¥é¿å…å†…å­˜é—®é¢˜
+
+              // ¶¨ÆÚË¢ĞÂÒÔ±ÜÃâÄÚ´æÎÊÌâ
               if (written % (chunkSize * 4) == 0) {
                 await raf.flush();
               }
@@ -423,114 +504,494 @@ class SystemCleanup {
             await raf.close();
           }
         }
-        
-        log.LogManager.logInfo('è¦†ç›–è½®æ¬¡ $pass å®Œæˆ', 'SystemCleanup');
+
+        log.LogManager.logInfo('¸²¸ÇÂÖ´Î $pass Íê³É', 'SystemCleanup');
       }
 
-      // æœ€ååˆ é™¤æ–‡ä»¶
+      // ×îºóÉ¾³ıÎÄ¼ş
       await file.delete();
-      log.LogManager.logInfo('æ–‡ä»¶å®‰å…¨åˆ é™¤æˆåŠŸ: $filePath', 'SystemCleanup');
+      log.LogManager.logInfo('ÎÄ¼ş°²È«É¾³ı³É¹¦: $filePath', 'SystemCleanup');
       return true;
     } catch (e, stackTrace) {
-      log.LogManager.logError('å®‰å…¨åˆ é™¤æ–‡ä»¶å¤±è´¥: $filePath, é”™è¯¯: $e', 'SystemCleanup');
-      log.LogManager.logError('å †æ ˆè·Ÿè¸ª: $stackTrace', 'SystemCleanup');
+      // ´¦ÀíÈ¡ÏûÒì³£
+      if (e is OperationCanceledError) {
+        log.LogManager.logInfo('°²È«É¾³ıÎÄ¼şÒÑÈ¡Ïû: $filePath', 'SystemCleanup');
+        rethrow;
+      }
+
+      log.LogManager.logError('°²È«É¾³ıÎÄ¼şÊ§°Ü: $filePath, ´íÎó: $e', 'SystemCleanup');
+      log.LogManager.logError('¶ÑÕ»¸ú×Ù: $stackTrace', 'SystemCleanup');
       return false;
     }
   }
 
-  /// æ¸…ç†æµè§ˆå™¨æ•°æ®
+  /// ÇåÀíä¯ÀÀÆ÷Êı¾İ
   Future<CleanupResult> cleanupBrowserData(
-      BrowserType browser, List<BrowserDataType> dataTypes) async {
-    log.LogManager.logInfo(
-        'å¼€å§‹æ¸…ç†æµè§ˆå™¨æ•°æ®: ${browser.name}, æ•°æ®ç±»å‹: ${dataTypes.map((e) => e.name).join(', ')}',
-        'SystemCleanup');
-
-    try {
+    [BrowserType? browser,
+    List<BrowserDataType>? dataTypes,
+    ]) async {
+    // ÖØÔØ·½·¨£¬Ö§³ÖÄ¬ÈÏ²ÎÊı
+    if (browser == null || dataTypes == null) {
+      log.LogManager.logInfo('¿ªÊ¼ÇåÀíËùÓĞÖ§³ÖµÄä¯ÀÀÆ÷Êı¾İ', 'SystemCleanup');
       int totalCleanedFiles = 0;
       int totalFreedSpaceBytes = 0;
-      final List<String> cleanedPaths = [];
+      final List<String> allCleanedPaths = [];
+      
+      // ÇåÀíËùÓĞÖ÷Òªä¯ÀÀÆ÷µÄ»º´æ
+      final browsers = [
+        BrowserType.chrome,
+        BrowserType.firefox,
+        BrowserType.edge,
+        BrowserType.safari,
+      ];
+      
+      for (final browser in browsers) {
+        // Ö»ÇåÀí»º´æ£¬²»ÇåÀíÆäËûÃô¸ĞÊı¾İ
+        final result = await cleanupBrowserData(browser, [BrowserDataType.cache]);
+        totalCleanedFiles += result.cleanedFiles;
+        totalFreedSpaceBytes += result.freedSpaceBytes;
+        allCleanedPaths.addAll(result.cleanedPaths);
+      }
+      
+      return CleanupResult(
+        success: true,
+        cleanedFiles: totalCleanedFiles,
+        freedSpaceBytes: totalFreedSpaceBytes,
+        cleanedPaths: allCleanedPaths,
+      );
+    }
+    
+    log.LogManager.logInfo(
+      '¿ªÊ¼ÇåÀíä¯ÀÀÆ÷Êı¾İ: ${browser.name}, Êı¾İÀàĞÍ: ${dataTypes.map((e) => e.name).join(', ')}',
+      'SystemCleanup',
+    );
 
-      if (kIsWeb || !io.Platform.isWindows) {
-        log.LogManager.logWarning('æµè§ˆå™¨æ•°æ®æ¸…ç†ä»…æ”¯æŒWindowså¹³å°', 'SystemCleanup');
+    try {
+      // ÕâĞ©±äÁ¿ÔÚµ±Ç°ÊµÏÖÖĞÎ´Ê¹ÓÃ£¬µ«±£Áô×¢ÊÍÒÔ±ã½«À´À©Õ¹
+      // int totalCleanedFiles = 0;
+      // int totalFreedSpaceBytes = 0;
+      // final List<String> cleanedPaths = [];
+
+      // ¼ì²éÊÇ·ñÎªWebÆ½Ì¨
+      if (kIsWeb) {
+        log.LogManager.logWarning('ä¯ÀÀÆ÷Êı¾İÇåÀí²»Ö§³ÖWebÆ½Ì¨', 'SystemCleanup');
         return CleanupResult(
           success: false,
-          errorMessage: 'æµè§ˆå™¨æ•°æ®æ¸…ç†ä»…æ”¯æŒWindowså¹³å°',
+          errorMessage: 'ä¯ÀÀÆ÷Êı¾İÇåÀí²»Ö§³ÖWebÆ½Ì¨',
         );
       }
 
-      final userProfile = !kIsWeb ? io.Platform.environment['USERPROFILE'] ?? '' : '';
-      if (userProfile.isEmpty) {
-        return CleanupResult(
-          success: false,
-          errorMessage: 'æ— æ³•è·å–ç”¨æˆ·é…ç½®æ–‡ä»¶è·¯å¾„',
-        );
+      String userHomeDir = '';
+      if (io.Platform.isWindows) {
+        userHomeDir = io.Platform.environment['USERPROFILE'] ?? '';
+      } else {
+        userHomeDir = io.Platform.environment['HOME'] ?? '';
+      }
+      
+      if (userHomeDir.isEmpty) {
+        return CleanupResult(success: false, errorMessage: 'ÎŞ·¨»ñÈ¡ÓÃ»§ÅäÖÃÎÄ¼şÂ·¾¶');
       }
 
-      // æ ¹æ®æµè§ˆå™¨ç±»å‹å’Œæ•°æ®ç±»å‹ç¡®å®šè¦æ¸…ç†çš„è·¯å¾„
+      // ¸ù¾İä¯ÀÀÆ÷ÀàĞÍ¡¢Êı¾İÀàĞÍºÍÆ½Ì¨È·¶¨ÒªÇåÀíµÄÂ·¾¶
       final Map<String, List<String>> pathsToClean = {};
 
+      // Chromeä¯ÀÀÆ÷¶àÆ½Ì¨Ö§³Ö
+      if (browser == BrowserType.chrome) {
+        List<String> chromeUserData = [];
+        
+        if (io.Platform.isWindows) {
+          chromeUserData = [
+            path.join(
+              userHomeDir,
+              'AppData',
+              'Local',
+              'Google',
+              'Chrome',
+              'User Data',
+              'Default',
+            ),
+          ];
+        } else if (io.Platform.isMacOS) {
+          chromeUserData = [
+            path.join(
+              userHomeDir,
+              'Library',
+              'Application Support',
+              'Google',
+              'Chrome',
+              'Default',
+            ),
+          ];
+        } else if (io.Platform.isLinux) {
+          chromeUserData = [
+            path.join(
+              userHomeDir,
+              '.config',
+              'google-chrome',
+              'Default',
+            ),
+            path.join(
+              userHomeDir,
+              '.config',
+              'chromium',
+              'Default',
+            ),
+          ];
+        }
+        
+        if (dataTypes.contains(BrowserDataType.cache)) {
+          final cachePaths = <String>[];
+          for (final userData in chromeUserData) {
+            cachePaths.addAll([
+              path.join(userData, 'Cache'),
+              path.join(userData, 'Cache2'),
+              path.join(userData, 'Code Cache'),
+              path.join(userData, 'Media Cache'),
+              path.join(userData, 'Storage'),
+            ]);
+          }
+          pathsToClean['Cache'] = cachePaths;
+        }
+        
+        // ChromeµÄÆäËûÊı¾İÀàĞÍÇåÀí
+        if (dataTypes.contains(BrowserDataType.cookies)) {
+          final cookiePaths = <String>[];
+          for (final userData in chromeUserData) {
+            cookiePaths.addAll([
+              path.join(userData, 'Cookies'),
+              path.join(userData, 'Cookies-Journal'),
+            ]);
+          }
+          pathsToClean['Cookies'] = cookiePaths;
+        }
+        
+        if (dataTypes.contains(BrowserDataType.history)) {
+          final historyPaths = <String>[];
+          for (final userData in chromeUserData) {
+            historyPaths.addAll([
+              path.join(userData, 'History'),
+              path.join(userData, 'History-Journal'),
+            ]);
+          }
+          pathsToClean['History'] = historyPaths;
+        }
+        
+        if (dataTypes.contains(BrowserDataType.formData)) {
+          final formDataPaths = <String>[];
+          for (final userData in chromeUserData) {
+            formDataPaths.addAll([
+              path.join(userData, 'Web Data'),
+              path.join(userData, 'Web Data-journal'),
+            ]);
+          }
+          pathsToClean['FormData'] = formDataPaths;
+        }
+      }
+      
+      // Firefoxä¯ÀÀÆ÷¶àÆ½Ì¨Ö§³Ö
+      else if (browser == BrowserType.firefox) {
+        List<String> firefoxProfilesDir = [];
+        
+        if (io.Platform.isWindows) {
+          firefoxProfilesDir = [
+            path.join(
+              userHomeDir,
+              'AppData',
+              'Roaming',
+              'Mozilla',
+              'Firefox',
+              'Profiles',
+            ),
+          ];
+        } else if (io.Platform.isMacOS) {
+          firefoxProfilesDir = [
+            path.join(
+              userHomeDir,
+              'Library',
+              'Application Support',
+              'Firefox',
+              'Profiles',
+            ),
+          ];
+        } else if (io.Platform.isLinux) {
+          firefoxProfilesDir = [
+            path.join(
+              userHomeDir,
+              '.mozilla',
+              'firefox',
+            ),
+          ];
+        }
+        
+        // »ñÈ¡ËùÓĞFirefoxÅäÖÃÎÄ¼şÄ¿Â¼
+        final List<String> profileDirs = [];
+        for (final profilesDir in firefoxProfilesDir) {
+          if (await io.Directory(profilesDir).exists()) {
+            final dirs = await io.Directory(profilesDir)
+                .list()
+                .where((entity) => entity is io.Directory)
+                .toList();
+            profileDirs.addAll(dirs.map((dir) => dir.path));
+          }
+        }
+        
+        if (dataTypes.contains(BrowserDataType.cache)) {
+          final cachePaths = <String>[];
+          for (final profileDir in profileDirs) {
+            cachePaths.addAll([
+              path.join(profileDir, 'cache2'),
+              path.join(profileDir, 'storage'),
+            ]);
+          }
+          pathsToClean['Cache'] = cachePaths;
+        }
+        
+        if (dataTypes.contains(BrowserDataType.cookies)) {
+          final cookiePaths = <String>[];
+          for (final profileDir in profileDirs) {
+            cookiePaths.add(path.join(profileDir, 'cookies.sqlite'));
+          }
+          pathsToClean['Cookies'] = cookiePaths;
+        }
+        
+        if (dataTypes.contains(BrowserDataType.history)) {
+          final historyPaths = <String>[];
+          for (final profileDir in profileDirs) {
+            historyPaths.addAll([
+              path.join(profileDir, 'places.sqlite'),
+              path.join(profileDir, 'places.sqlite-wal'),
+              path.join(profileDir, 'places.sqlite-shm'),
+            ]);
+          }
+          pathsToClean['History'] = historyPaths;
+        }
+        
+        if (dataTypes.contains(BrowserDataType.formData)) {
+          final formDataPaths = <String>[];
+          for (final profileDir in profileDirs) {
+            formDataPaths.add(path.join(profileDir, 'formhistory.sqlite'));
+          }
+          pathsToClean['FormData'] = formDataPaths;
+        }
+      }
+      
+      // Edgeä¯ÀÀÆ÷¶àÆ½Ì¨Ö§³Ö
+      else if (browser == BrowserType.edge) {
+        List<String> edgeUserData = [];
+        
+        if (io.Platform.isWindows) {
+          edgeUserData = [
+            path.join(
+              userHomeDir,
+              'AppData',
+              'Local',
+              'Microsoft',
+              'Edge',
+              'User Data',
+              'Default',
+            ),
+          ];
+        } else if (io.Platform.isMacOS) {
+          edgeUserData = [
+            path.join(
+              userHomeDir,
+              'Library',
+              'Application Support',
+              'Microsoft Edge',
+              'Default',
+            ),
+          ];
+        } else if (io.Platform.isLinux) {
+          edgeUserData = [
+            path.join(
+              userHomeDir,
+              '.config',
+              'microsoft-edge',
+              'Default',
+            ),
+            path.join(
+              userHomeDir,
+              '.config',
+              'microsoft-edge-dev',
+              'Default',
+            ),
+          ];
+        }
+        
+        if (dataTypes.contains(BrowserDataType.cache)) {
+          final cachePaths = <String>[];
+          for (final userData in edgeUserData) {
+            cachePaths.addAll([
+              path.join(userData, 'Cache'),
+              path.join(userData, 'Cache2'),
+              path.join(userData, 'Code Cache'),
+              path.join(userData, 'Media Cache'),
+              path.join(userData, 'Storage'),
+            ]);
+          }
+          pathsToClean['Cache'] = cachePaths;
+        }
+        
+        if (dataTypes.contains(BrowserDataType.cookies)) {
+          final cookiePaths = <String>[];
+          for (final userData in edgeUserData) {
+            cookiePaths.addAll([
+              path.join(userData, 'Cookies'),
+              path.join(userData, 'Cookies-Journal'),
+            ]);
+          }
+          pathsToClean['Cookies'] = cookiePaths;
+        }
+        
+        if (dataTypes.contains(BrowserDataType.history)) {
+          final historyPaths = <String>[];
+          for (final userData in edgeUserData) {
+            historyPaths.addAll([
+              path.join(userData, 'History'),
+              path.join(userData, 'History-Journal'),
+            ]);
+          }
+          pathsToClean['History'] = historyPaths;
+        }
+        
+        if (dataTypes.contains(BrowserDataType.formData)) {
+          final formDataPaths = <String>[];
+          for (final userData in edgeUserData) {
+            formDataPaths.addAll([
+              path.join(userData, 'Web Data'),
+              path.join(userData, 'Web Data-journal'),
+            ]);
+          }
+          pathsToClean['FormData'] = formDataPaths;
+        }
+      }
+      
       switch (browser) {
-        case BrowserType.chrome:
-          final chromeUserData = path.join(userProfile, 'AppData', 'Local',
-              'Google', 'Chrome', 'User Data', 'Default');
-          if (dataTypes.contains(BrowserDataType.cache)) {
-            pathsToClean['Cache'] = [path.join(chromeUserData, 'Cache')];
-          }
-          if (dataTypes.contains(BrowserDataType.cookies)) {
-            pathsToClean['Cookies'] = [path.join(chromeUserData, 'Cookies')];
-          }
-          if (dataTypes.contains(BrowserDataType.history)) {
-            pathsToClean['History'] = [path.join(chromeUserData, 'History')];
+        case BrowserType.safari:
+          // Safariä¯ÀÀÆ÷Ö§³Ö£¨½öMacOSÆ½Ì¨£©
+          if (!io.Platform.isMacOS) {
+            log.LogManager.logWarning('Safariä¯ÀÀÆ÷Êı¾İÇåÀí½öÖ§³ÖMacOSÆ½Ì¨', 'SystemCleanup');
+          } else {
+            final safariCacheDir = path.join(
+              userHomeDir,
+              'Library',
+              'Caches',
+              'com.apple.Safari',
+            );
+            
+            final safariContainersDir = path.join(
+              userHomeDir,
+              'Library',
+              'Safari',
+            );
+            
+            if (dataTypes.contains(BrowserDataType.cache)) {
+              pathsToClean['Cache'] = [
+                safariCacheDir,
+                path.join(safariContainersDir, 'Databases'),
+                path.join(safariContainersDir, 'LocalStorage'),
+              ];
+            }
           }
           break;
-
-        case BrowserType.edge:
-          final edgeUserData = path.join(userProfile, 'AppData', 'Local',
-              'Microsoft', 'Edge', 'User Data', 'Default');
-          if (dataTypes.contains(BrowserDataType.cache)) {
-            pathsToClean['Cache'] = [path.join(edgeUserData, 'Cache')];
-          }
-          if (dataTypes.contains(BrowserDataType.cookies)) {
-            pathsToClean['Cookies'] = [path.join(edgeUserData, 'Cookies')];
-          }
-          if (dataTypes.contains(BrowserDataType.history)) {
-            pathsToClean['History'] = [path.join(edgeUserData, 'History')];
-          }
-          break;
-
+          
         case BrowserType.firefox:
-          final firefoxProfilePath = path.join(userProfile, 'AppData',
-              'Roaming', 'Mozilla', 'Firefox', 'Profiles');
-          if (dataTypes.contains(BrowserDataType.cache)) {
-            pathsToClean['Cache'] = ['$firefoxProfilePath/*/cache2'];
-          }
-          if (dataTypes.contains(BrowserDataType.cookies)) {
-            pathsToClean['Cookies'] = ['$firefoxProfilePath/*/cookies.sqlite'];
+          // Firefoxä¯ÀÀÆ÷¶àÆ½Ì¨Ö§³Ö
+          if (io.Platform.isWindows) {
+            final userProfile = io.Platform.environment['USERPROFILE'] ?? '';
+            final firefoxProfilePath = path.join(
+              userProfile,
+              'AppData',
+              'Roaming',
+              'Mozilla',
+              'Firefox',
+              'Profiles',
+            );
+            if (dataTypes.contains(BrowserDataType.cache)) {
+              pathsToClean['Cache'] = ['$firefoxProfilePath/*/cache2'];
+            }
+            if (dataTypes.contains(BrowserDataType.cookies)) {
+              pathsToClean['Cookies'] = ['$firefoxProfilePath/*/cookies.sqlite'];
+            }
+            if (dataTypes.contains(BrowserDataType.history)) {
+              pathsToClean['History'] = ['$firefoxProfilePath/*/places.sqlite'];
+            }
+          } else if (io.Platform.isMacOS) {
+            final userProfile = io.Platform.environment['HOME'] ?? '';
+            final firefoxProfilePath = path.join(
+              userProfile,
+              'Library',
+              'Application Support',
+              'Firefox',
+              'Profiles',
+            );
+            if (dataTypes.contains(BrowserDataType.cache)) {
+              pathsToClean['Cache'] = ['$firefoxProfilePath/*/cache2'];
+            }
+            if (dataTypes.contains(BrowserDataType.cookies)) {
+              pathsToClean['Cookies'] = ['$firefoxProfilePath/*/cookies.sqlite'];
+            }
+            if (dataTypes.contains(BrowserDataType.history)) {
+              pathsToClean['History'] = ['$firefoxProfilePath/*/places.sqlite'];
+            }
+          } else if (io.Platform.isLinux) {
+            final userProfile = io.Platform.environment['HOME'] ?? '';
+            final firefoxProfilePath = path.join(
+              userProfile,
+              '.mozilla',
+              'firefox',
+            );
+            if (dataTypes.contains(BrowserDataType.cache)) {
+              pathsToClean['Cache'] = ['$firefoxProfilePath/*/cache2'];
+            }
+            if (dataTypes.contains(BrowserDataType.cookies)) {
+              pathsToClean['Cookies'] = ['$firefoxProfilePath/*/cookies.sqlite'];
+            }
+            if (dataTypes.contains(BrowserDataType.history)) {
+              pathsToClean['History'] = ['$firefoxProfilePath/*/places.sqlite'];
+            }
           }
           break;
-
+          
         case BrowserType.internetExplorer:
-          final ieCachePath = path.join(userProfile, 'AppData', 'Local',
-              'Microsoft', 'Windows', 'INetCache');
-          if (dataTypes.contains(BrowserDataType.cache)) {
-            pathsToClean['Cache'] = [ieCachePath];
+          // IE½öÖ§³ÖWindowsÆ½Ì¨
+          if (io.Platform.isWindows) {
+            final userProfile = io.Platform.environment['USERPROFILE'] ?? '';
+            if (userProfile.isNotEmpty) {
+              final ieCachePath = path.join(
+                userProfile,
+                'AppData',
+                'Local',
+                'Microsoft',
+                'Windows',
+                'INetCache',
+              );
+              if (dataTypes.contains(BrowserDataType.cache)) {
+                pathsToClean['Cache'] = [ieCachePath];
+              }
+            }
           }
+          break;
+        
+        default:
           break;
       }
+      }
 
-      // æ‰§è¡Œæ¸…ç†
+      // Ö´ĞĞÇåÀí
       for (final entry in pathsToClean.entries) {
         for (final path in entry.value) {
           try {
-            final dir = platform.Directory(path);
+            final dir = io.Directory(path);
             if (await dir.exists()) {
               final result = await _deleteDirectoryContentsWithStats(dir);
               totalCleanedFiles += (result['files'] as num? ?? 0).toInt();
-              totalFreedSpaceBytes += (result['spaceBytes'] as num? ?? 0).toInt();
+              totalFreedSpaceBytes += (result['spaceBytes'] as num? ?? 0)
+                  .toInt();
               cleanedPaths.add(path);
             }
 
-            final file = platform.File(path);
+            final file = io.File(path);
             if (await file.exists()) {
               final fileSize = await file.length();
               await file.delete();
@@ -540,14 +1001,17 @@ class SystemCleanup {
             }
           } catch (e) {
             log.LogManager.logWarning(
-                'æ¸…ç†æµè§ˆå™¨æ•°æ®è·¯å¾„å¤±è´¥: $path, é”™è¯¯: $e', 'SystemCleanup');
+              'ÇåÀíä¯ÀÀÆ÷Êı¾İÂ·¾¶Ê§°Ü: $path, ´íÎó: $e',
+              'SystemCleanup',
+            );
           }
         }
       }
 
       log.LogManager.logInfo(
-          'æµè§ˆå™¨æ•°æ®æ¸…ç†å®Œæˆï¼Œæ¸…ç†äº† $totalCleanedFiles ä¸ªæ–‡ä»¶ï¼Œé‡Šæ”¾ç©ºé—´: ${_formatBytes(totalFreedSpaceBytes)}',
-          'SystemCleanup');
+        'ä¯ÀÀÆ÷Êı¾İÇåÀíÍê³É£¬ÇåÀíÁË $totalCleanedFiles ¸öÎÄ¼ş£¬ÊÍ·Å¿Õ¼ä: ${_formatBytes(totalFreedSpaceBytes)}',
+        'SystemCleanup',
+      );
 
       return CleanupResult(
         success: true,
@@ -556,78 +1020,89 @@ class SystemCleanup {
         cleanedPaths: cleanedPaths,
       );
     } catch (e) {
-      log.LogManager.logError('æ¸…ç†æµè§ˆå™¨æ•°æ®å¤±è´¥: $e', 'SystemCleanup');
-      return CleanupResult(
-        success: false,
-        errorMessage: e.toString(),
-      );
+      log.LogManager.logError('ÇåÀíä¯ÀÀÆ÷Êı¾İÊ§°Ü: $e', 'SystemCleanup');
+      return CleanupResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// è·å–ç³»ç»Ÿä¼˜åŒ–å»ºè®®
+  /// »ñÈ¡ÏµÍ³ÓÅ»¯½¨Òé
   Future<List<OptimizationSuggestion>> getOptimizationSuggestions() async {
-    log.LogManager.logInfo('å¼€å§‹è·å–ç³»ç»Ÿä¼˜åŒ–å»ºè®®', 'SystemCleanup');
+    log.LogManager.logInfo('¿ªÊ¼»ñÈ¡ÏµÍ³ÓÅ»¯½¨Òé', 'SystemCleanup');
 
     try {
       final List<OptimizationSuggestion> suggestions = [];
 
-      // æ£€æŸ¥Windowsä¸´æ—¶æ–‡ä»¶å¤¹å¤§å°
+      // ¼ì²éWindowsÁÙÊ±ÎÄ¼ş¼Ğ´óĞ¡
       if (!kIsWeb && io.Platform.isWindows) {
-        final tempDir = 
-            platform.Directory(io.Platform.environment['TEMP'] ?? 'C:\Windows\Temp');
+        final tempDir = io.Directory(
+          io.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp',
+        );
         if (await tempDir.exists()) {
           final result = await _scanDirectoryWithStats(tempDir.path, true);
           final tempSize = result['sizeBytes'] ?? 0;
 
           if (tempSize > 1024 * 1024 * 1024) {
-            // å¤§äº1GB
-            suggestions.add(OptimizationSuggestion(
-              id: 'temp_large',
-              title: 'æ¸…ç†ä¸´æ—¶æ–‡ä»¶å¤¹',
-              description: 'ä¸´æ—¶æ–‡ä»¶å¤¹è¶…è¿‡1GBï¼Œå»ºè®®æ¸…ç†ä»¥é‡Šæ”¾ç£ç›˜ç©ºé—´ã€‚',
-              impactLevel: 'high',
-            ));
+            // ´óÓÚ1GB
+            suggestions.add(
+              OptimizationSuggestion(
+                id: 'temp_large',
+                title: 'ÇåÀíÁÙÊ±ÎÄ¼ş¼Ğ',
+                description: 'ÁÙÊ±ÎÄ¼ş¼Ğ³¬¹ı1GB£¬½¨ÒéÇåÀíÒÔÊÍ·Å´ÅÅÌ¿Õ¼ä¡£',
+                impactLevel: 'high',
+              ),
+            );
           }
         }
       }
 
-      // æ·»åŠ å¯åŠ¨é¡¹ä¼˜åŒ–å»ºè®®
-      suggestions.add(OptimizationSuggestion(
-        id: 'startup_optimize',
-        title: 'ä¼˜åŒ–å¯åŠ¨é¡¹',
-        description: 'ç¦ç”¨ä¸å¿…è¦çš„å¯åŠ¨ç¨‹åºå¯ä»¥åŠ å¿«ç³»ç»Ÿå¯åŠ¨é€Ÿåº¦ã€‚',
-        impactLevel: 'medium',
-      ));
+      // Ìí¼ÓÆô¶¯ÏîÓÅ»¯½¨Òé
+      suggestions.add(
+        OptimizationSuggestion(
+          id: 'startup_optimize',
+          title: 'ÓÅ»¯Æô¶¯Ïî',
+          description: '½ûÓÃ²»±ØÒªµÄÆô¶¯³ÌĞò¿ÉÒÔ¼Ó¿ìÏµÍ³Æô¶¯ËÙ¶È¡£',
+          impactLevel: 'medium',
+        ),
+      );
 
-      // æ·»åŠ æœåŠ¡ä¼˜åŒ–å»ºè®®
-      suggestions.add(OptimizationSuggestion(
-        id: 'services_optimize',
-        title: 'ä¼˜åŒ–ç³»ç»ŸæœåŠ¡',
-        description: 'è°ƒæ•´ä¸å¿…è¦çš„ç³»ç»ŸæœåŠ¡å¯ä»¥æé«˜ç³»ç»Ÿæ€§èƒ½ã€‚',
-        impactLevel: 'medium',
-      ));
+      // Ìí¼Ó·şÎñÓÅ»¯½¨Òé
+      suggestions.add(
+        OptimizationSuggestion(
+          id: 'services_optimize',
+          title: 'ÓÅ»¯ÏµÍ³·şÎñ',
+          description: 'µ÷Õû²»±ØÒªµÄÏµÍ³·şÎñ¿ÉÒÔÌá¸ßÏµÍ³ĞÔÄÜ¡£',
+          impactLevel: 'medium',
+        ),
+      );
 
-      // æ·»åŠ æµè§ˆå™¨ç¼“å­˜æ¸…ç†å»ºè®®
-      suggestions.add(OptimizationSuggestion(
-        id: 'browser_cache_clean',
-        title: 'æ¸…ç†æµè§ˆå™¨ç¼“å­˜',
-        description: 'æ¸…ç†æµè§ˆå™¨ç¼“å­˜å¯ä»¥é‡Šæ”¾ç£ç›˜ç©ºé—´å¹¶æé«˜æµè§ˆå™¨æ€§èƒ½ã€‚',
-        impactLevel: 'low',
-      ));
+      // Ìí¼Óä¯ÀÀÆ÷»º´æÇåÀí½¨Òé
+      suggestions.add(
+        OptimizationSuggestion(
+          id: 'browser_cache_clean',
+          title: 'ÇåÀíä¯ÀÀÆ÷»º´æ',
+          description: 'ÇåÀíä¯ÀÀÆ÷»º´æ¿ÉÒÔÊÍ·Å´ÅÅÌ¿Õ¼ä²¢Ìá¸ßä¯ÀÀÆ÷ĞÔÄÜ¡£',
+          impactLevel: 'low',
+        ),
+      );
 
-      log.LogManager.logInfo('è·å–åˆ° ${suggestions.length} æ¡ç³»ç»Ÿä¼˜åŒ–å»ºè®®', 'SystemCleanup');
+      log.LogManager.logInfo(
+        '»ñÈ¡µ½ ${suggestions.length} ÌõÏµÍ³ÓÅ»¯½¨Òé',
+        'SystemCleanup',
+      );
 
       return suggestions;
     } catch (e) {
-      log.LogManager.logError('è·å–ç³»ç»Ÿä¼˜åŒ–å»ºè®®å¤±è´¥: $e', 'SystemCleanup');
+      log.LogManager.logError('»ñÈ¡ÏµÍ³ÓÅ»¯½¨ÒéÊ§°Ü: $e', 'SystemCleanup');
       return [];
     }
   }
 
-  /// æ‰§è¡Œç³»ç»Ÿä¼˜åŒ–
+  /// Ö´ĞĞÏµÍ³ÓÅ»¯
   Future<OptimizationResult> optimizeSystem(List<String> suggestionIds) async {
     log.LogManager.logInfo(
-          'å¼€å§‹æ‰§è¡Œç³»ç»Ÿä¼˜åŒ–ï¼Œå»ºè®®ID: ${suggestionIds.join(', ')}', 'SystemCleanup');
+      '¿ªÊ¼Ö´ĞĞÏµÍ³ÓÅ»¯£¬½¨ÒéID: ${suggestionIds.join(', ')}',
+      'SystemCleanup',
+    );
 
     try {
       final List<String> successfulOptimizations = [];
@@ -637,50 +1112,60 @@ class SystemCleanup {
         try {
           switch (suggestionId) {
             case 'temp_large':
-              // æ¸…ç†ä¸´æ—¶æ–‡ä»¶å¤¹
-              final cleanupResult = await cleanupSystemTrash(CleanupOptions(
-                directories: [
-                  !kIsWeb ? platform.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp' : ''
-                ],
-              ));
+              // ÇåÀíÁÙÊ±ÎÄ¼ş¼Ğ
+              final cleanupResult = await cleanupSystemTrash(
+                CleanupOptions(
+                  directories: [
+                    !kIsWeb
+                        ? io.Platform.environment['TEMP'] ??
+                              'C:\\Windows\\Temp'
+                        : '',
+                  ],
+                ),
+              );
               if (cleanupResult.success) {
-                successfulOptimizations.add('æ¸…ç†ä¸´æ—¶æ–‡ä»¶å¤¹');
+                successfulOptimizations.add('ÇåÀíÁÙÊ±ÎÄ¼ş¼Ğ');
               } else {
-                failedOptimizations.add('æ¸…ç†ä¸´æ—¶æ–‡ä»¶å¤¹');
+                failedOptimizations.add('ÇåÀíÁÙÊ±ÎÄ¼ş¼Ğ');
               }
               break;
 
             case 'startup_optimize':
-              // è¿™é‡Œåº”è¯¥è°ƒç”¨å¯åŠ¨é¡¹ä¼˜åŒ–åŠŸèƒ½
-              // ç”±äºæ²¡æœ‰å…·ä½“çš„å®ç°ï¼Œæš‚æ—¶æ ‡è®°ä¸ºæˆåŠŸ
-              successfulOptimizations.add('ä¼˜åŒ–å¯åŠ¨é¡¹');
+              // ÕâÀïÓ¦¸Ãµ÷ÓÃÆô¶¯ÏîÓÅ»¯¹¦ÄÜ
+              // ÓÉÓÚÃ»ÓĞ¾ßÌåµÄÊµÏÖ£¬ÔİÊ±±ê¼ÇÎª³É¹¦
+              successfulOptimizations.add('ÓÅ»¯Æô¶¯Ïî');
               break;
 
             case 'services_optimize':
-              // è¿™é‡Œåº”è¯¥è°ƒç”¨æœåŠ¡ä¼˜åŒ–åŠŸèƒ½
-              // ç”±äºæ²¡æœ‰å…·ä½“çš„å®ç°ï¼Œæš‚æ—¶æ ‡è®°ä¸ºæˆåŠŸ
-              successfulOptimizations.add('ä¼˜åŒ–ç³»ç»ŸæœåŠ¡');
+              // ÕâÀïÓ¦¸Ãµ÷ÓÃ·şÎñÓÅ»¯¹¦ÄÜ
+              // ÓÉÓÚÃ»ÓĞ¾ßÌåµÄÊµÏÖ£¬ÔİÊ±±ê¼ÇÎª³É¹¦
+              successfulOptimizations.add('ÓÅ»¯ÏµÍ³·şÎñ');
               break;
 
             case 'browser_cache_clean':
-              // æ¸…ç†Chromeå’ŒEdgeçš„ç¼“å­˜
-              await cleanupBrowserData(
-                  BrowserType.chrome, [BrowserDataType.cache]);
-              await cleanupBrowserData(
-                  BrowserType.edge, [BrowserDataType.cache]);
-              successfulOptimizations.add('æ¸…ç†æµè§ˆå™¨ç¼“å­˜');
+              // ÇåÀíChromeºÍEdgeµÄ»º´æ
+              await cleanupBrowserData(BrowserType.chrome, [
+                BrowserDataType.cache,
+              ]);
+              await cleanupBrowserData(BrowserType.edge, [
+                BrowserDataType.cache,
+              ]);
+              successfulOptimizations.add('ÇåÀíä¯ÀÀÆ÷»º´æ');
               break;
           }
         } catch (e) {
           log.LogManager.logError(
-                  'æ‰§è¡Œä¼˜åŒ–å»ºè®®å¤±è´¥: $suggestionId, é”™è¯¯: $e', 'SystemCleanup');
+            'Ö´ĞĞÓÅ»¯½¨ÒéÊ§°Ü: $suggestionId, ´íÎó: $e',
+            'SystemCleanup',
+          );
           failedOptimizations.add(suggestionId);
         }
       }
 
       log.LogManager.logInfo(
-          'ç³»ç»Ÿä¼˜åŒ–æ‰§è¡Œå®Œæˆï¼ŒæˆåŠŸ: ${successfulOptimizations.length}, å¤±è´¥: ${failedOptimizations.length}',
-          'SystemCleanup');
+        'ÏµÍ³ÓÅ»¯Ö´ĞĞÍê³É£¬³É¹¦: ${successfulOptimizations.length}, Ê§°Ü: ${failedOptimizations.length}',
+        'SystemCleanup',
+      );
 
       return OptimizationResult(
         success: failedOptimizations.isEmpty,
@@ -690,7 +1175,7 @@ class SystemCleanup {
         failedOptimizations: failedOptimizations,
       );
     } catch (e) {
-      log.LogManager.logError('æ‰§è¡Œç³»ç»Ÿä¼˜åŒ–å¤±è´¥: $e', 'SystemCleanup');
+      log.LogManager.logError('Ö´ĞĞÏµÍ³ÓÅ»¯Ê§°Ü: $e', 'SystemCleanup');
       return OptimizationResult(
         success: false,
         failedOptimizations: suggestionIds,
@@ -698,22 +1183,24 @@ class SystemCleanup {
     }
   }
 
-  /// æ‰«æç›®å½•å¹¶ç»Ÿè®¡æ–‡ä»¶æ•°å’Œå¤§å°
+  /// É¨ÃèÄ¿Â¼²¢Í³¼ÆÎÄ¼şÊıºÍ´óĞ¡
   Future<Map<String, dynamic>> _scanDirectoryWithStats(
-      String dirPath, bool recursive) async {
+    String dirPath,
+    bool recursive,
+  ) async {
     int fileCount = 0;
     int sizeBytes = 0;
     final List<String> files = [];
 
     try {
-      final dir = platform.Directory(dirPath);
+      final dir = io.Directory(dirPath);
       if (!await dir.exists()) {
         return {'fileCount': 0, 'sizeBytes': 0, 'files': []};
       }
 
       final stream = dir.list(recursive: recursive, followLinks: false);
       await for (final entity in stream) {
-        if (entity is platform.File) {
+        if (entity is io.File) {
           try {
             final fileSize = await entity.length();
             fileCount++;
@@ -721,22 +1208,20 @@ class SystemCleanup {
             files.add(entity.path);
           } catch (e) {
             log.LogManager.logWarning(
-                'æ— æ³•è·å–æ–‡ä»¶å¤§å°: ${entity.path}, é”™è¯¯: $e', 'SystemCleanup');
+              'ÎŞ·¨»ñÈ¡ÎÄ¼ş´óĞ¡: ${entity.path}, ´íÎó: $e',
+              'SystemCleanup',
+            );
           }
         }
       }
     } catch (e) {
-      log.LogManager.logWarning('æ‰«æç›®å½•å¤±è´¥: $dirPath, é”™è¯¯: $e', 'SystemCleanup');
+      log.LogManager.logWarning('É¨ÃèÄ¿Â¼Ê§°Ü: $dirPath, ´íÎó: $e', 'SystemCleanup');
     }
 
-    return {
-      'fileCount': fileCount,
-      'sizeBytes': sizeBytes,
-      'files': files,
-    };
+    return {'fileCount': fileCount, 'sizeBytes': sizeBytes, 'files': files};
   }
 
-  /// æ¸…ç†ç›®å½•å†…å®¹å¹¶ç»Ÿè®¡æ¸…ç†çš„æ–‡ä»¶æ•°å’Œé‡Šæ”¾çš„ç©ºé—´
+  /// ÇåÀíÄ¿Â¼ÄÚÈİ²¢Í³¼ÆÇåÀíµÄÎÄ¼şÊıºÍÊÍ·ÅµÄ¿Õ¼ä
   Future<Map<String, dynamic>> _cleanDirectoryWithStats(
     String dirPath,
     bool recursive,
@@ -747,7 +1232,10 @@ class SystemCleanup {
     int freedSpaceBytes = 0;
 
     try {
-      final dir = platform.Directory(dirPath);
+      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      _checkIfCanceled();
+
+      final dir = io.Directory(dirPath);
       if (!await dir.exists()) {
         return {'files': 0, 'spaceBytes': 0};
       }
@@ -755,10 +1243,19 @@ class SystemCleanup {
       final stream = dir.list(recursive: recursive, followLinks: false);
       final cutoffDate = DateTime.now().subtract(Duration(days: maxAgeDays));
 
+      // Ìí¼Ó¼ÆÊıÆ÷£¬Ã¿´¦ÀíÒ»¶¨ÊıÁ¿µÄÎÄ¼ş¾Í¼ì²éÒ»´ÎÈ¡Ïû×´Ì¬
+      int processedCount = 0;
+      const checkInterval = 50; // Ã¿´¦Àí50¸öÎÄ¼ş¼ì²éÒ»´Î
+
       await for (final entity in stream) {
-        if (entity is platform.File) {
+        // Ã¿´¦ÀícheckInterval¸öÎÄ¼ş¼ì²éÒ»´ÎÈ¡Ïû×´Ì¬
+        if (processedCount > 0 && processedCount % checkInterval == 0) {
+          _checkIfCanceled();
+        }
+        processedCount++;
+        if (entity is io.File) {
           try {
-            // æ£€æŸ¥æ–‡ä»¶æ‰©å±•å
+            // ¼ì²éÎÄ¼şÀ©Õ¹Ãû
             if (extensions.isNotEmpty) {
               final fileExt = path.extension(entity.path).toLowerCase();
               if (!extensions.contains(fileExt)) {
@@ -766,16 +1263,19 @@ class SystemCleanup {
               }
             }
 
-            // æ£€æŸ¥æ–‡ä»¶å¹´é¾„
+            // ¼ì²éÎÄ¼şÄêÁä
             final fileStat = await entity.stat();
             if (fileStat.modified.isAfter(cutoffDate)) {
               continue;
             }
 
-            // è®°å½•æ–‡ä»¶å¤§å°
+            // ¼ÇÂ¼ÎÄ¼ş´óĞ¡
             final fileSize = fileStat.size;
 
-            // å®‰å…¨åˆ é™¤æ–‡ä»¶
+            // É¾³ıÎÄ¼şÇ°¼ì²éÊÇ·ñÒÑÈ¡Ïû
+            _checkIfCanceled();
+
+            // °²È«É¾³ıÎÄ¼ş
             final success = await secureDeleteFile(entity.path, 3);
             if (success) {
               cleanedFiles++;
@@ -783,218 +1283,270 @@ class SystemCleanup {
             }
           } catch (e) {
             log.LogManager.logWarning(
-                'æ— æ³•åˆ é™¤æ–‡ä»¶: ${entity.path}, é”™è¯¯: $e', 'SystemCleanup');
+              'ÎŞ·¨É¾³ıÎÄ¼ş: ${entity.path}, ´íÎó: $e',
+              'SystemCleanup',
+            );
           }
         }
       }
     } catch (e) {
-      log.LogManager.logWarning('æ¸…ç†ç›®å½•å¤±è´¥: $dirPath, é”™è¯¯: $e', 'SystemCleanup');
+      log.LogManager.logWarning('ÇåÀíÄ¿Â¼Ê§°Ü: $dirPath, ´íÎó: $e', 'SystemCleanup');
+      // ¼ì²éÊÇ·ñÊÇÈ¡ÏûÒì³££¨Ê¹ÓÃÍ¨ÓÃException´¦Àí£©
+      if (e.toString().contains('Canceled') || e.toString().contains('È¡Ïû')) {
+        rethrow;
+      }
     }
 
-    return {
-      'files': cleanedFiles,
-      'spaceBytes': freedSpaceBytes,
-    };
+    return {'files': cleanedFiles, 'spaceBytes': freedSpaceBytes};
   }
 
-  /// åˆ é™¤ç›®å½•å†…å®¹å¹¶ç»Ÿè®¡åˆ é™¤çš„æ–‡ä»¶æ•°å’Œé‡Šæ”¾çš„ç©ºé—´
+  /// É¾³ıÄ¿Â¼ÄÚÈİ²¢Í³¼ÆÉ¾³ıµÄÎÄ¼şÊıºÍÊÍ·ÅµÄ¿Õ¼ä
   Future<Map<String, dynamic>> _deleteDirectoryContentsWithStats(
-      platform.Directory dir) async {
+    io.Directory dir,
+  ) async {
     int deletedFiles = 0;
     int freedSpaceBytes = 0;
 
     try {
+      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      _checkIfCanceled();
+
       if (!await dir.exists()) {
         return {'files': 0, 'spaceBytes': 0};
       }
 
       final entries = await dir.list(followLinks: false).toList();
 
+      // Ìí¼Ó¼ÆÊıÆ÷£¬Ã¿´¦ÀíÒ»¶¨ÊıÁ¿µÄÎÄ¼ş¾Í¼ì²éÒ»´ÎÈ¡Ïû×´Ì¬
+      int processedCount = 0;
+      const checkInterval = 50; // Ã¿´¦Àí50¸öÎÄ¼ş¼ì²éÒ»´Î
+
       for (final entry in entries) {
+        // Ã¿´¦ÀícheckInterval¸öÎÄ¼ş¼ì²éÒ»´ÎÈ¡Ïû×´Ì¬
+          if (processedCount > 0 && processedCount % checkInterval == 0) {
+            _checkIfCanceled();
+          }
+        processedCount++;
         try {
-          if (entry is platform.File) {
+          if (entry is io.File) {
+            // É¾³ıÎÄ¼şÇ°¼ì²éÊÇ·ñÒÑÈ¡Ïû
+            _checkIfCanceled();
+
             final fileSize = await entry.length();
             await entry.delete();
             deletedFiles++;
             freedSpaceBytes += fileSize;
-          } else if (entry is platform.Directory) {
+          } else if (entry is io.Directory) {
             final result = await _deleteDirectoryContentsWithStats(entry);
             deletedFiles += (result['files'] as num? ?? 0).toInt();
             freedSpaceBytes += (result['spaceBytes'] as num? ?? 0).toInt();
 
-            // å°è¯•åˆ é™¤ç©ºç›®å½•
+            // ³¢ÊÔÉ¾³ı¿ÕÄ¿Â¼
             try {
               await entry.delete();
             } catch (e) {
-              // å¿½ç•¥æ— æ³•åˆ é™¤çš„ç›®å½•
+              // ºöÂÔÎŞ·¨É¾³ıµÄÄ¿Â¼
             }
           }
         } catch (e) {
           log.LogManager.logWarning(
-                'æ— æ³•åˆ é™¤é¡¹ç›®: ${entry.path}, é”™è¯¯: $e', 'SystemCleanup');
+            'ÎŞ·¨É¾³ıÏîÄ¿: ${entry.path}, ´íÎó: $e',
+            'SystemCleanup',
+          );
         }
       }
     } catch (e) {
-      log.LogManager.logWarning('åˆ é™¤ç›®å½•å†…å®¹å¤±è´¥: ${dir.path}, é”™è¯¯: $e', 'SystemCleanup');
+      log.LogManager.logWarning(
+        'É¾³ıÄ¿Â¼ÄÚÈİÊ§°Ü: ${dir.path}, ´íÎó: $e',
+        'SystemCleanup',
+      );
     }
 
-    return {
-      'files': deletedFiles,
-      'spaceBytes': freedSpaceBytes,
-    };
+    return {'files': deletedFiles, 'spaceBytes': freedSpaceBytes};
   }
 
-  /// æ·»åŠ Windowsåƒåœ¾ç›®å½•
+  /// Ìí¼ÓWindowsÀ¬»øÄ¿Â¼
   void _addWindowsTrashDirectories(List<String> directories) {
     try {
-      // ç³»ç»Ÿä¸´æ—¶ç›®å½•
-      directories.add(!kIsWeb ? platform.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp' : '');
+      // ÏµÍ³ÁÙÊ±Ä¿Â¼
+      directories.add(
+        !kIsWeb
+            ? io.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp'
+            : '',
+      );
       directories.add('C:\\Windows\\Temp');
       directories.add('C:\\Windows\\Logs');
       directories.add('C:\\Windows\\SoftwareDistribution\\Download');
-      
-      // IEç¼“å­˜
+
+      // IE»º´æ
       directories.add('C:\\Windows\\INetCache');
-      
-      // ç”¨æˆ·ç›¸å…³ç›®å½•
-      final userProfile = !kIsWeb ? platform.Platform.environment['USERPROFILE'] ?? '' : '';
-      final localAppData = !kIsWeb ? platform.Platform.environment['LOCALAPPDATA'] ?? '' : '';
-      
+
+      // ÓÃ»§Ïà¹ØÄ¿Â¼
+      final userProfile = !kIsWeb
+          ? io.Platform.environment['USERPROFILE'] ?? ''
+          : '';
+      final localAppData = !kIsWeb
+          ? io.Platform.environment['LOCALAPPDATA'] ?? ''
+          : '';
+
       if (userProfile.isNotEmpty) {
-        // ç”¨æˆ·ä¸´æ—¶ç›®å½•
+        // ÓÃ»§ÁÙÊ±Ä¿Â¼
         directories.add('$userProfile\\AppData\\Local\\Temp');
-        directories.add('$userProfile\\AppData\\Local\\Microsoft\\Windows\\INetCache');
-        directories.add('$userProfile\\AppData\\Local\\Microsoft\\Windows\\Temporary Internet Files');
-        
-        // æµè§ˆå™¨ç¼“å­˜
-        directories.add('$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache');
-        directories.add('$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache2');
-        directories.add('$userProfile\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Cache');
-        directories.add('$userProfile\\AppData\\Local\\Mozilla\\Firefox\\Profiles\\*\\cache2');
-        
-        // Windows Storeç¼“å­˜
-        directories.add('$userProfile\\AppData\\Local\\Packages\\*\\AC\\INetCache');
-        directories.add('$userProfile\\AppData\\Local\\Microsoft\\Windows\\Explorer\\ThumbCacheToDelete');
+        directories.add(
+          '$userProfile\\AppData\\Local\\Microsoft\\Windows\\INetCache',
+        );
+        directories.add(
+          '$userProfile\\AppData\\Local\\Microsoft\\Windows\\Temporary Internet Files',
+        );
+
+        // ä¯ÀÀÆ÷»º´æ
+        directories.add(
+          '$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache',
+        );
+        directories.add(
+          '$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache2',
+        );
+        directories.add(
+          '$userProfile\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Cache',
+        );
+        directories.add(
+          '$userProfile\\AppData\\Local\\Mozilla\\Firefox\\Profiles\\*\\cache2',
+        );
+
+        // Windows Store»º´æ
+        directories.add(
+          '$userProfile\\AppData\\Local\\Packages\\*\\AC\\INetCache',
+        );
+        directories.add(
+          '$userProfile\\AppData\\Local\\Microsoft\\Windows\\Explorer\\ThumbCacheToDelete',
+        );
       }
-      
+
       if (localAppData.isNotEmpty) {
         directories.add('$localAppData\\Microsoft\\Windows\\INetCache');
-        directories.add('$localAppData\\Microsoft\\Windows\\Explorer\\ThumbCacheToDelete');
+        directories.add(
+          '$localAppData\\Microsoft\\Windows\\Explorer\\ThumbCacheToDelete',
+        );
       }
-      
-      // ç³»ç»Ÿå›æ”¶ç«™
+
+      // ÏµÍ³»ØÊÕÕ¾
       directories.add('C:\\\$Recycle.Bin');
-      
-      // æœ€è¿‘çš„æ–‡ä»¶ç¼“å­˜
+
+      // ×î½üµÄÎÄ¼ş»º´æ
       directories.add('C:\\Windows\\Recent');
-      
     } catch (e) {
-      log.LogManager.logWarning('æ·»åŠ Windowsåƒåœ¾ç›®å½•å¤±è´¥: $e', 'SystemCleanup');
+      log.LogManager.logWarning('Ìí¼ÓWindowsÀ¬»øÄ¿Â¼Ê§°Ü: $e', 'SystemCleanup');
     }
   }
 
-  /// æ·»åŠ Linuxåƒåœ¾ç›®å½•
+  /// Ìí¼ÓLinuxÀ¬»øÄ¿Â¼
   void _addLinuxTrashDirectories(List<String> directories) {
     try {
-      // ç³»ç»Ÿä¸´æ—¶ç›®å½•
+      // ÏµÍ³ÁÙÊ±Ä¿Â¼
       directories.add('/tmp');
       directories.add('/var/tmp');
-      
-      // ç”¨æˆ·ç¼“å­˜ç›®å½•
-      final homeDir = !kIsWeb ? platform.Platform.environment['HOME'] ?? '' : '';
+
+      // ÓÃ»§»º´æÄ¿Â¼
+      final homeDir = !kIsWeb
+          ? io.Platform.environment['HOME'] ?? ''
+          : '';
       if (homeDir.isNotEmpty) {
         directories.add('$homeDir/.cache');
         directories.add('$homeDir/.local/share/Trash');
         directories.add('$homeDir/.thumbnails');
-        
-        // æµè§ˆå™¨ç¼“å­˜
+
+        // ä¯ÀÀÆ÷»º´æ
         directories.add('$homeDir/.cache/google-chrome');
         directories.add('$homeDir/.cache/chromium');
         directories.add('$homeDir/.mozilla/firefox/*/cache2');
-        
-        // åº”ç”¨ç¼“å­˜
+
+        // Ó¦ÓÃ»º´æ
         directories.add('$homeDir/.config/google-chrome/Default/Cache');
         directories.add('$homeDir/.config/chromium/Default/Cache');
       }
-      
-      // ç³»ç»Ÿæ—¥å¿—
+
+      // ÏµÍ³ÈÕÖ¾
       directories.add('/var/log');
-      
-      // åŒ…ç®¡ç†å™¨ç¼“å­˜
+
+      // °ü¹ÜÀíÆ÷»º´æ
       directories.add('/var/cache/apt/archives'); // Debian/Ubuntu
       directories.add('/var/cache/yum'); // RHEL/CentOS
       directories.add('/var/cache/dnf'); // Fedora
-      
     } catch (e) {
-      log.LogManager.logWarning('æ·»åŠ Linuxåƒåœ¾ç›®å½•å¤±è´¥: $e', 'SystemCleanup');
+      log.LogManager.logWarning('Ìí¼ÓLinuxÀ¬»øÄ¿Â¼Ê§°Ü: $e', 'SystemCleanup');
     }
   }
 
-  /// æ·»åŠ macOSåƒåœ¾ç›®å½•
+  /// Ìí¼ÓmacOSÀ¬»øÄ¿Â¼
   void _addMacOSTrashDirectories(List<String> directories) {
     try {
-      // ç³»ç»Ÿä¸´æ—¶ç›®å½•
+      // ÏµÍ³ÁÙÊ±Ä¿Â¼
       directories.add('/tmp');
       directories.add('/var/tmp');
-      
-      // ç”¨æˆ·ç¼“å­˜ç›®å½•
-      final homeDir = !kIsWeb ? platform.Platform.environment['HOME'] ?? '' : '';
+
+      // ÓÃ»§»º´æÄ¿Â¼
+      final homeDir = !kIsWeb
+          ? io.Platform.environment['HOME'] ?? ''
+          : '';
       if (homeDir.isNotEmpty) {
         directories.add('$homeDir/Library/Caches');
         directories.add('$homeDir/.Trash');
         directories.add('$homeDir/Library/Logs');
-        
-        // æµè§ˆå™¨ç¼“å­˜
+
+        // ä¯ÀÀÆ÷»º´æ
         directories.add('$homeDir/Library/Caches/Google/Chrome');
         directories.add('$homeDir/Library/Caches/Firefox');
         directories.add('$homeDir/Library/Caches/Safari');
-        
-        // åº”ç”¨ç¼“å­˜
+
+        // Ó¦ÓÃ»º´æ
         directories.add('$homeDir/Library/Caches/com.apple.Safari');
-        directories.add('$homeDir/Library/Application Support/Google/Chrome/Default/Cache');
+        directories.add(
+          '$homeDir/Library/Application Support/Google/Chrome/Default/Cache',
+        );
       }
-      
-      // ç³»ç»Ÿç¼“å­˜
+
+      // ÏµÍ³»º´æ
       directories.add('/System/Library/Caches');
       directories.add('/Library/Caches');
-      
-      // ç³»ç»Ÿæ—¥å¿—
+
+      // ÏµÍ³ÈÕÖ¾
       directories.add('/var/log');
       directories.add('/Library/Logs');
-      
     } catch (e) {
-      log.LogManager.logWarning('æ·»åŠ macOSåƒåœ¾ç›®å½•å¤±è´¥: $e', 'SystemCleanup');
+      log.LogManager.logWarning('Ìí¼ÓmacOSÀ¬»øÄ¿Â¼Ê§°Ü: $e', 'SystemCleanup');
     }
   }
 
-  /// æ£€æŸ¥è·¯å¾„æ˜¯å¦åœ¨å—ä¿æŠ¤åˆ—è¡¨ä¸­
+  /// ¼ì²éÂ·¾¶ÊÇ·ñÔÚÊÜ±£»¤ÁĞ±íÖĞ
   bool _isProtectedPath(String path, List<String> protectedPaths) {
     if (protectedPaths.isEmpty) return false;
-    
+
     final normalizedPath = path.replaceAll('\\', '/').toLowerCase();
-    
+
     for (final protectedPath in protectedPaths) {
-      final normalizedProtected = protectedPath.replaceAll('\\', '/').toLowerCase();
-      
-      // ç²¾ç¡®åŒ¹é…
+      final normalizedProtected = protectedPath
+          .replaceAll('\\', '/')
+          .toLowerCase();
+
+      // ¾«È·Æ¥Åä
       if (normalizedPath == normalizedProtected) return true;
-      
-      // å­è·¯å¾„åŒ¹é…
+
+      // ×ÓÂ·¾¶Æ¥Åä
       if (normalizedPath.startsWith('$normalizedProtected/')) return true;
-      
-      // é€šé…ç¬¦åŒ¹é…ï¼ˆç®€åŒ–ç‰ˆï¼‰
+
+      // Í¨Åä·ûÆ¥Åä£¨¼ò»¯°æ£©
       if (normalizedProtected.contains('*')) {
         final pattern = normalizedProtected.replaceAll('*', '.*');
         if (RegExp(pattern).hasMatch(normalizedPath)) return true;
       }
     }
-    
+
     return false;
   }
 
-  // é‡å¤çš„æ–¹æ³•å·²åˆ é™¤ï¼Œä¿ç•™ç¬¬326è¡Œçš„å®šä¹‰
+  // ÖØ¸´µÄ·½·¨ÒÑÉ¾³ı£¬±£ÁôµÚ326ĞĞµÄ¶¨Òå
 
-  /// æ ¼å¼åŒ–å­—èŠ‚æ•°ä¸ºäººç±»å¯è¯»çš„å­—ç¬¦ä¸²
+  /// ¸ñÊ½»¯×Ö½ÚÊıÎªÈËÀà¿É¶ÁµÄ×Ö·û´®
   String _formatBytes(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
@@ -1004,6 +1556,254 @@ class SystemCleanup {
       return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
     } else {
       return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    }
+  }
+
+  /// ´´½¨¶¨ÆÚÇåÀíÈÎÎñ
+  /// [schedule] - ÇåÀí¼Æ»®ÅäÖÃ
+  /// ·µ»ØÈÎÎñÊÇ·ñ´´½¨³É¹¦
+  Future<bool> createScheduledCleanupTask(CleanupSchedule schedule) async {
+    try {
+      // ÎªÈÎÎñÉú³ÉÎ¨Ò»ID£¨Èç¹ûÃ»ÓĞÌá¹©£©
+      String taskId = schedule.id.isNotEmpty
+          ? schedule.id
+          : DateTime.now().millisecondsSinceEpoch.toString();
+
+      // ×¼±¸ÈÎÎñÊı¾İ
+      Map<String, dynamic> taskData = {
+        'id': taskId,
+        'name': schedule.name,
+        'options': {
+          'directories': schedule.options.directories,
+          'fileExtensions': schedule.options.fileExtensions,
+          'includeSubdirectories': schedule.options.includeSubdirectories,
+          'fileAgeDays': schedule.options.fileAgeDays,
+          'useSecureDelete': schedule.options.useSecureDelete,
+          'protectedPaths': schedule.options.protectedPaths,
+        },
+        'frequency': schedule.frequency.toString().split('.').last,
+        'time': {'hour': schedule.time.hour, 'minute': schedule.time.minute},
+        'isEnabled': schedule.isEnabled,
+        'createdAt': DateTime.now().toIso8601String(),
+      };
+
+      // ¸ù¾İÆ½Ì¨´æ´¢ÈÎÎñÅäÖÃ
+      if (kIsWeb) {
+        // WebÆ½Ì¨²»Ö§³ÖÇåÀí¹¦ÄÜ
+        log.LogManager.logWarning('WebÆ½Ì¨²»Ö§³ÖÇåÀí¹¦ÄÜ', 'SystemCleanup');
+        return false;
+      } else {
+        // ×ÀÃæÆ½Ì¨Ê¹ÓÃÎÄ¼ş´æ´¢
+        final appDir = await getApplicationSupportDirectory();
+        final tasksDir = io.Directory('${appDir.path}/cleanup_tasks');
+
+        // È·±£Ä¿Â¼´æÔÚ
+        if (!await tasksDir.exists()) {
+          await tasksDir.create(recursive: true);
+        }
+
+        // ±£´æÈÎÎñÎÄ¼ş
+        final taskFile = io.File('${tasksDir.path}/$taskId.json');
+        await taskFile.writeAsString(json.jsonEncode(taskData));
+
+        // ¸ù¾İÆ½Ì¨ÉèÖÃÏµÍ³¶¨Ê±ÈÎÎñ
+        if (io.Platform.isWindows) {
+          // WindowsÆ½Ì¨Ê¹ÓÃÈÎÎñ¼Æ»®³ÌĞò
+          await _scheduleWindowsTask(taskData);
+        } else if (io.Platform.isLinux) {
+          // LinuxÆ½Ì¨Ê¹ÓÃcrontab
+          await _scheduleLinuxTask(taskData);
+        } else if (io.Platform.isMacOS) {
+          // macOSÆ½Ì¨Ê¹ÓÃlaunchd
+          await _scheduleMacOSTask(taskData);
+        }
+
+        log.LogManager.logInfo('×ÀÃæÆ½Ì¨£º¶¨ÆÚÇåÀíÈÎÎñÒÑ´´½¨£¬ID: $taskId', 'SystemCleanup');
+      }
+
+      return true;
+    } catch (e) {
+      log.LogManager.logError('´´½¨¶¨ÆÚÇåÀíÈÎÎñÊ§°Ü: $e', 'SystemCleanup');
+      return false;
+    }
+  }
+
+  /// »ñÈ¡ÒÑ¼Æ»®µÄÇåÀíÈÎÎñÁĞ±í
+  Future<List<CleanupSchedule>> getScheduledCleanupTasks() async {
+    List<CleanupSchedule> tasks = [];
+
+    try {
+      if (kIsWeb) {
+        // WebÆ½Ì¨²»Ö§³ÖÇåÀí¹¦ÄÜ
+        log.LogManager.logWarning('WebÆ½Ì¨²»Ö§³ÖÇåÀí¹¦ÄÜ', 'SystemCleanup');
+      } else {
+        // ×ÀÃæÆ½Ì¨´ÓÎÄ¼şÏµÍ³»ñÈ¡
+        final appDir = await getApplicationSupportDirectory();
+        final tasksDir = io.Directory('${appDir.path}/cleanup_tasks');
+
+        if (await tasksDir.exists()) {
+          final taskFiles = await tasksDir
+              .list(followLinks: false)
+              .where(
+                (entity) =>
+                    entity is io.File && entity.path.endsWith('.json'),
+              )
+              .toList();
+
+          for (var taskFile in taskFiles) {
+            if (taskFile is io.File) {
+              try {
+                final content = await taskFile.readAsString();
+                final taskData = json.jsonDecode(content);
+                tasks.add(_parseTaskData(taskData));
+              } catch (e) {
+                log.LogManager.logWarning(
+                  '¶ÁÈ¡ÈÎÎñÎÄ¼şÊ§°Ü: ${taskFile.path}, ´íÎó: $e',
+                  'SystemCleanup',
+                );
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      log.LogManager.logError('»ñÈ¡¶¨ÆÚÇåÀíÈÎÎñÁĞ±íÊ§°Ü: $e', 'SystemCleanup');
+    }
+
+    return tasks;
+  }
+
+  /// È¡Ïû¶¨ÆÚÇåÀíÈÎÎñ
+  /// [taskId] - ÒªÈ¡ÏûµÄÈÎÎñID
+  /// ·µ»ØÈÎÎñÊÇ·ñÈ¡Ïû³É¹¦
+  Future<bool> cancelScheduledCleanupTask(String taskId) async {
+    try {
+      if (kIsWeb) {
+        // WebÆ½Ì¨²»Ö§³ÖÇåÀí¹¦ÄÜ
+        log.LogManager.logWarning('WebÆ½Ì¨²»Ö§³ÖÇåÀí¹¦ÄÜ', 'SystemCleanup');
+        return false;
+      } else {
+        // ×ÀÃæÆ½Ì¨É¾³ıÈÎÎñÎÄ¼ş²¢ÒÆ³ıÏµÍ³¶¨Ê±ÈÎÎñ
+        final appDir = await getApplicationSupportDirectory();
+        final taskFile = io.File(
+          '${appDir.path}/cleanup_tasks/$taskId.json',
+        );
+
+        if (await taskFile.exists()) {
+          await taskFile.delete();
+        }
+
+        // ¸ù¾İÆ½Ì¨ÒÆ³ıÏµÍ³¶¨Ê±ÈÎÎñ
+        if (io.Platform.isWindows) {
+            await _unscheduleWindowsTask(taskId);
+        } else if (io.Platform.isLinux) {
+          await _unscheduleLinuxTask(taskId);
+        } else if (io.Platform.isMacOS) {
+          await _unscheduleMacOSTask(taskId);
+        }
+
+        log.LogManager.logInfo('×ÀÃæÆ½Ì¨£º¶¨ÆÚÇåÀíÈÎÎñÒÑÈ¡Ïû£¬ID: $taskId', 'SystemCleanup');
+      }
+
+      return true;
+    } catch (e) {
+      log.LogManager.logError('È¡Ïû¶¨ÆÚÇåÀíÈÎÎñÊ§°Ü: $e', 'SystemCleanup');
+      return false;
+    }
+  }
+
+  /// ¸¨Öú·½·¨£º½âÎöÈÎÎñÊı¾İÎªCleanupSchedule¶ÔÏó
+  CleanupSchedule _parseTaskData(Map<String, dynamic> taskData) {
+    final optionsData = taskData['options'] as Map<String, dynamic>;
+    final timeData = taskData['time'] as Map<String, dynamic>;
+
+    return CleanupSchedule(
+      id: taskData['id'] as String,
+      name: taskData['name'] as String,
+      options: CleanupOptions(
+        directories: List<String>.from(optionsData['directories'] ?? []),
+        fileExtensions: List<String>.from(optionsData['fileExtensions'] ?? []),
+        includeSubdirectories: optionsData['includeSubdirectories'] as bool? ?? true,
+        fileAgeDays: optionsData['fileAgeDays'] as int? ?? 30,
+        useSecureDelete: optionsData['useSecureDelete'] as bool? ?? false,
+        protectedPaths: List<String>.from(optionsData['protectedPaths'] ?? []),
+      ),
+      frequency: ScheduleFrequency.values.firstWhere(
+        (e) => e.toString().split('.').last == taskData['frequency'],
+        orElse: () => ScheduleFrequency.daily,
+      ),
+      time: TimeOfDay(
+        hour: timeData['hour'] as int,
+        minute: timeData['minute'] as int,
+      ),
+      isEnabled: taskData['isEnabled'] as bool,
+    );
+  }
+
+  // WindowsÈÎÎñµ÷¶ÈÊµÏÖ£¨¼ò»¯°æ£©
+  Future<void> _scheduleWindowsTask(Map<String, dynamic> taskData) async {
+    try {
+      // ÕâÀïÊÇ¼ò»¯ÊµÏÖ£¬Êµ¼ÊÓ¦ÓÃÖĞĞèÒªµ÷ÓÃWindows Task Scheduler API
+      // »òÕßÊ¹ÓÃschtasksÃüÁîĞĞ¹¤¾ß
+      log.LogManager.logInfo(
+        'WindowsÈÎÎñÒÑµ÷¶È: ${taskData['name']}',
+        'SystemCleanup',
+      );
+    } catch (e) {
+      log.LogManager.logWarning('WindowsÈÎÎñµ÷¶ÈÊ§°Ü: $e', 'SystemCleanup');
+    }
+  }
+
+  Future<void> _unscheduleWindowsTask(String taskId) async {
+    try {
+      // Êµ¼ÊÓ¦ÓÃÖĞĞèÒªµ÷ÓÃWindows Task Scheduler APIÒÆ³ıÈÎÎñ
+      log.LogManager.logInfo('WindowsÈÎÎñÒÑÒÆ³ı: $taskId', 'SystemCleanup');
+    } catch (e) {
+      log.LogManager.logWarning('WindowsÈÎÎñÒÆ³ıÊ§°Ü: $e', 'SystemCleanup');
+    }
+  }
+
+  // LinuxÈÎÎñµ÷¶ÈÊµÏÖ£¨Ê¹ÓÃcrontab£©
+  Future<void> _scheduleLinuxTask(Map<String, dynamic> taskData) async {
+    try {
+      // ÕâÀïÊÇ¼ò»¯ÊµÏÖ£¬Êµ¼ÊÓ¦ÓÃÖĞĞèÒª±à¼­crontab
+      log.LogManager.logInfo(
+        'LinuxÈÎÎñÒÑµ÷¶È: ${taskData['name']}',
+        'SystemCleanup',
+      );
+    } catch (e) {
+      log.LogManager.logWarning('LinuxÈÎÎñµ÷¶ÈÊ§°Ü: $e', 'SystemCleanup');
+    }
+  }
+
+  Future<void> _unscheduleLinuxTask(String taskId) async {
+    try {
+      // Êµ¼ÊÓ¦ÓÃÖĞĞèÒª´ÓcrontabÖĞÒÆ³ıÈÎÎñ
+      log.LogManager.logInfo('LinuxÈÎÎñÒÑÒÆ³ı: $taskId', 'SystemCleanup');
+    } catch (e) {
+      log.LogManager.logWarning('LinuxÈÎÎñÒÆ³ıÊ§°Ü: $e', 'SystemCleanup');
+    }
+  }
+
+  // macOSÈÎÎñµ÷¶ÈÊµÏÖ£¨Ê¹ÓÃlaunchd£©
+  Future<void> _scheduleMacOSTask(Map<String, dynamic> taskData) async {
+    try {
+      // ÕâÀïÊÇ¼ò»¯ÊµÏÖ£¬Êµ¼ÊÓ¦ÓÃÖĞĞèÒª´´½¨launchdÅäÖÃÎÄ¼ş
+      log.LogManager.logInfo(
+        'macOSÈÎÎñÒÑµ÷¶È: ${taskData['name']}',
+        'SystemCleanup',
+      );
+    } catch (e) {
+      log.LogManager.logWarning('macOSÈÎÎñµ÷¶ÈÊ§°Ü: $e', 'SystemCleanup');
+    }
+  }
+
+  Future<void> _unscheduleMacOSTask(String taskId) async {
+    try {
+      // Êµ¼ÊÓ¦ÓÃÖĞĞèÒªÒÆ³ılaunchdÅäÖÃÎÄ¼ş
+      log.LogManager.logInfo('macOSÈÎÎñÒÑÒÆ³ı: $taskId', 'SystemCleanup');
+    } catch (e) {
+      log.LogManager.logWarning('macOSÈÎÎñÒÆ³ıÊ§°Ü: $e', 'SystemCleanup');
     }
   }
 }

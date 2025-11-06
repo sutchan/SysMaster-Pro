@@ -1,0 +1,9 @@
+﻿  Future<void> _unscheduleMacOSTask(String taskId) async {
+    try {
+      // 实际应用中需要移除launchd配置文件
+      log.LogManager.logInfo('macOS任务已移除: $taskId', 'SystemCleanup');
+    } catch (e) {
+      log.LogManager.logWarning('macOS任务移除失败: $e', 'SystemCleanup');
+    }
+  }
+}

@@ -4,7 +4,8 @@ import '../models/app_config.dart';
 import '../utils/config_manager.dart';
 import '../modules/log_manager.dart' as log;
 import '../utils/system_monitor_util.dart';
-import '../utils/system_optimizer_util.dart';
+import '../utils/system_optimizer_util.dart' show SystemOptimizerUtil, CleanupOptions;
+// import '../utils/system_optimizer.dart'; // 不存在的文件，已注释
 // import '../utils/file_util.dart'; // 暂时注释，需要时取消
 
 // 条件导入文件系统相关库
@@ -20,7 +21,7 @@ class SettingsScreen extends StatefulWidget {
 
 class SettingsScreenState extends State<SettingsScreen> {
   // 应用配置
-  AppConfig _config = AppConfig();
+  AppConfig _config = AppConfig.defaultConfig();
   bool _isLoading = true;
   bool _hasChanges = false;
 
@@ -66,14 +67,14 @@ class SettingsScreenState extends State<SettingsScreen> {
           '系统优化配置: 内存=${_config.memoryOptimizationEnabled}, 启动项=${_config.startupOptimizationEnabled}, 服务=${_config.servicesOptimizationEnabled}',
           'SettingsScreen');
       log.LogManager.logInfo(
-          '日志配置: 级别=${_config.logLevel}, 最大大小=${_config.maxLogSizeMB}MB',
+          '日志配置: 级别=${_config.logLevel.toString().split('.').last}, 最大大小=${_config.maxLogSizeMB}MB',
           'SettingsScreen');
 
       // 保存配置
       await ConfigManager.saveConfig(_config);
 
       // 更新LogManager的日志级别
-      log.LogManager.setLogLevelFromString(_config.logLevel);
+      log.LogManager.setLogLevelFromString(_config.logLevel.toString().split('.').last);
 
       // 通知应用程序刷新主题
       if (!mounted) return;
@@ -126,95 +127,123 @@ class SettingsScreenState extends State<SettingsScreen> {
     setState(() {
       switch (key) {
         case 'themeMode':
-          _config.themeMode = value as ThemeMode;
+          _config = _config.copyWith(themeMode: value as ThemeMode);
           break;
         case 'autoStart':
-          _config.autoStart = value;
+          _config = _config.copyWith(autoStart: value);
           // 仅在非Web平台处理自动启动设置
           if (!kIsWeb) {
             _applyAutoStartSetting(value);
           }
           break;
         case 'showNotifications':
-          _config.showNotifications = value;
+          _config = _config.copyWith(showNotifications: value);
           break;
         case 'minimizeToTray':
-          _config.minimizeToTray = value;
+          _config = _config.copyWith(minimizeToTray: value);
           break;
         case 'refreshRate':
-          _config.refreshRate = value;
+          _config = _config.copyWith(refreshRate: value);
           break;
         case 'language':
-          _config.language = value;
+          _config = _config.copyWith(language: value);
           break;
         case 'checkUpdates':
-          _config.checkUpdates = value;
+          _config = _config.copyWith(checkUpdates: value);
           break;
         case 'darkTheme':
-          _config.darkTheme = value;
+          _config = _config.copyWith(darkTheme: value);
           break;
         case 'showSystemTray':
-          _config.showSystemTray = value as bool;
+          _config = _config.copyWith(showSystemTray: value as bool);
           break;
         case 'memoryOptimizationEnabled':
-          _config.memoryOptimizationEnabled = value as bool;
+          _config = _config.copyWith(memoryOptimizationEnabled: value as bool);
           if (value) {
-            _performOptimization('内存优化', SystemOptimizerUtil.optimizeMemory);
+            _performOptimization('内存优化', () => _optimizeSystem('memory'));
           }
           break;
         case 'startupOptimizationEnabled':
-          _config.startupOptimizationEnabled = value as bool;
+          _config = _config.copyWith(startupOptimizationEnabled: value as bool);
           if (value) {
-            _performOptimization('启动项优化', SystemOptimizerUtil.optimizeStartup);
+            _performOptimization('启动项优化', () => _optimizeSystem('startup'));
           }
           break;
         case 'servicesOptimizationEnabled':
-          _config.servicesOptimizationEnabled = value as bool;
+          _config = _config.copyWith(servicesOptimizationEnabled: value as bool);
           if (value) {
-            _performOptimization('服务优化', SystemOptimizerUtil.optimizeServices);
+            _performOptimization('服务优化', () => _optimizeSystem('services'));
           }
           break;
         case 'diskCleanupEnabled':
-          _config.diskCleanupEnabled = value as bool;
+          _config = _config.copyWith(diskCleanupEnabled: value as bool);
           if (value) {
-            _performOptimization('磁盘清理', SystemOptimizerUtil.cleanupDisk);
+            _performOptimization('磁盘清理', () => _optimizeSystem('disk'));
           }
           break;
         case 'networkOptimizationEnabled':
-          _config.networkOptimizationEnabled = value as bool;
+          _config = _config.copyWith(networkOptimizationEnabled: value as bool);
           if (value) {
-            _performOptimization('网络优化', SystemOptimizerUtil.optimizeNetwork);
+            _performOptimization('网络优化', () => _optimizeSystem('network'));
           }
           break;
         case 'logLevel':
-          _config.logLevel = value;
+            // 将字符串值转换为LogLevel枚举
+            String levelStr = value as String; // 确保值是字符串类型
+            LogLevel logLevel;
+            switch (levelStr.toLowerCase()) {
+              case 'verbose':
+                logLevel = LogLevel.verbose;
+                break;
+              case 'debug':
+                logLevel = LogLevel.debug;
+                break;
+              case 'info':
+                logLevel = LogLevel.info;
+                break;
+              case 'warning':
+                logLevel = LogLevel.warning;
+                break;
+              case 'error':
+                logLevel = LogLevel.error;
+                break;
+              default:
+                logLevel = LogLevel.info; // 默认级别
+                levelStr = 'info'; // 确保使用有效的字符串值
+            }
+            _config = _config.copyWith(logLevel: logLevel);
+            log.LogManager.setLogLevelFromString(levelStr); // 设置日志级别
           break;
         case 'maxLogSizeMB':
-          _config.maxLogSizeMB = value;
+          _config = _config.copyWith(maxLogSizeMB: value);
           break;
         case 'autoCleanupEnabled':
-          _config.autoCleanupEnabled = value as bool;
+          _config = _config.copyWith(autoCleanupEnabled: value as bool);
           break;
         case 'cleanupFrequency':
-          _config.cleanupFrequency = value as CleanupTaskFrequency;
+          _config = _config.copyWith(cleanupFrequency: value as CleanupTaskFrequency);
           break;
         case 'cleanupHour':
-          _config.cleanupHour = value as int;
+          _config = _config.copyWith(cleanupHour: value as int);
           break;
         case 'cleanupMinute':
-          _config.cleanupMinute = value as int;
+          _config = _config.copyWith(cleanupMinute: value as int);
           break;
         case 'browserCleanupTargets':
-          _config.browserCleanupTargets = value as List<String>;
-          break;
+            // 确保正确处理类型转换
+            if (value is List) {
+              // 这里可能需要根据实际情况转换元素类型
+              _config = _config.copyWith(browserCleanupTargets: value.cast<BrowserTarget>());
+            }
+            break;
         case 'secureDeletionEnabled':
-          _config.secureDeletionEnabled = value as bool;
+          _config = _config.copyWith(secureDeletionEnabled: value as bool);
           break;
         case 'secureDeletionPasses':
-          _config.secureDeletionPasses = value as int;
+          _config = _config.copyWith(secureDeletionPasses: value as int);
           break;
         case 'performanceConfig':
-          _config.performanceConfig = value;
+          _config = _config.copyWith(performanceConfig: value);
           break;
       }
       _hasChanges = true;
@@ -245,7 +274,7 @@ class SettingsScreenState extends State<SettingsScreen> {
 
   /// 执行优化操作并显示进度
   Future<void> _performOptimization(
-      String name, Future<bool> Function() optimizationFunction) async {
+      String name, Future<void> Function() optimizationFunction) async {
     try {
       if (!mounted) return;
 
@@ -289,6 +318,32 @@ class SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<bool> _optimizeSystem(String optimizationType) async {
+    // 使用SystemOptimizerUtil单例执行优化操作
+    final optimizer = SystemOptimizerUtil.instance;
+    
+    // 根据优化类型执行不同的操作
+    switch (optimizationType) {
+      case 'memory':
+        // 执行内存优化
+        await optimizer.cleanupSystemTrash(CleanupOptions(includeTemporaryFiles: true));
+        return true;
+      case 'startup':
+        // 执行启动项优化
+        // 使用默认清理选项
+        await optimizer.cleanupSystemTrash(CleanupOptions());
+        return true;
+      case 'services':
+      case 'disk':
+      case 'network':
+        // 其他优化类型使用默认清理选项
+        await optimizer.cleanupSystemTrash(CleanupOptions());
+        return true;
+      default:
+        return false;
+    }
+  }
+
   /// 重置所有设置
   void _resetSettings() {
     showDialog(
@@ -315,7 +370,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                 // 立即保存默认配置
                 await ConfigManager.saveConfig(defaultConfig);
                 // 重置LogManager的日志级别
-                log.LogManager.setLogLevelFromString(defaultConfig.logLevel);
+                log.LogManager.setLogLevelFromString(defaultConfig.logLevel.toString().split('.').last);
                 // 更新开机自启动设置
                 await _applyAutoStartSetting(defaultConfig.autoStart);
 
@@ -865,7 +920,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   /// 构建日志级别选择器
   Widget _buildLogLevelSelector() {
     return DropdownButtonFormField<String>(
-      value: _config.logLevel,
+      value: _config.logLevel.toString().split('.').last,
       decoration: const InputDecoration(
         labelText: '日志级别',
         helperText: '设置日志记录的详细程度',
@@ -956,8 +1011,8 @@ class SettingsScreenState extends State<SettingsScreen> {
       // 在Windows上打开日志文件夹
       String logFolderPath = log.LogManager.getLogFolderPath();
       if (!kIsWeb) {
-        if (platform.Directory(logFolderPath).existsSync()) {
-          platform.Process.start('explorer.exe', [logFolderPath]);
+        if (io.Directory(logFolderPath).existsSync()) {
+          io.Process.start('explorer.exe', [logFolderPath]);
           log.LogManager.logInfo('已打开日志文件夹', 'SettingsScreen');
         } else {
           _showSnackBar('日志文件夹不存在');
