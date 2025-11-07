@@ -1,13 +1,13 @@
-ï»¿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'package:process_run/process_run.dart' as pr;
-import './log_manager.dart' as log;
+import './log_manager.dart';
 
-/// è¿›ç¨‹ä¼˜å…ˆçº§æšä¸¾
+/// ½ø³ÌÓÅÏÈ¼¶Ã¶¾Ù
 enum ProcessPriority {
   idle,
   belowNormal,
@@ -17,7 +17,7 @@ enum ProcessPriority {
   realtime,
 }
 
-/// è¿›ç¨‹æ ‘èŠ‚ç‚¹ç±»
+/// ½ø³ÌÊ÷½ÚµãÀà
 class ProcessNode {
   final ProcessInfo process;
   final List<ProcessNode> children;
@@ -27,7 +27,7 @@ class ProcessNode {
     required this.children,
   });
 
-  /// è·å–æ‰€æœ‰å­èŠ‚ç‚¹ï¼ˆé€’å½’ï¼‰
+  /// »ñÈ¡ËùÓĞ×Ó½Úµã£¨µİ¹é£©
   List<ProcessNode> getAllChildren() {
     final allChildren = <ProcessNode>[];
     for (final child in children) {
@@ -37,16 +37,16 @@ class ProcessNode {
     return allChildren;
   }
 
-  /// è·å–èŠ‚ç‚¹æ€»æ•°ï¼ˆåŒ…å«è‡ªèº«ï¼‰
+  /// »ñÈ¡½Úµã×ÜÊı£¨°üº¬×ÔÉí£©
   int getTotalNodeCount() {
-    int count = 1; // è‡ªèº«
+    int count = 1; // ×ÔÉí
     for (final child in children) {
       count += child.getTotalNodeCount();
     }
     return count;
   }
 
-  /// è·å–æ€»å†…å­˜ä½¿ç”¨é‡ï¼ˆåŒ…å«æ‰€æœ‰å­èŠ‚ç‚¹ï¼‰
+  /// »ñÈ¡×ÜÄÚ´æÊ¹ÓÃÁ¿£¨°üº¬ËùÓĞ×Ó½Úµã£©
   int getTotalMemoryUsage() {
     int totalMemory = process.memoryUsageMB;
     for (final child in children) {
@@ -62,7 +62,7 @@ class ProcessNode {
   }
 }
 
-/// è¿›ç¨‹ä¿¡æ¯ç±»
+/// ½ø³ÌĞÅÏ¢Àà
 class ProcessInfo {
   final int processId;
   final String processName;
@@ -73,7 +73,7 @@ class ProcessInfo {
   final DateTime startTime;
   final String description;
   final int parentProcessId;
-  final String processState; // 'running' æˆ– 'notResponding'
+  final String processState; // 'running' »ò 'notResponding'
 
   ProcessInfo({
     required this.processId,
@@ -91,61 +91,61 @@ class ProcessInfo {
   @override
   String toString() {
     return '''
-è¿›ç¨‹ID: $processId
-è¿›ç¨‹å: $processName
-å¯æ‰§è¡Œè·¯å¾„: $executablePath
-å†…å­˜ä½¿ç”¨: ${memoryUsageMB}MB
-CPUä½¿ç”¨ç‡: ${cpuUsagePercent.toStringAsFixed(1)}%
-ç”¨æˆ·å: $userName
-å¯åŠ¨æ—¶é—´: $startTime
-æè¿°: $description
-çˆ¶è¿›ç¨‹ID: $parentProcessId
+½ø³ÌID: $processId
+½ø³ÌÃû: $processName
+¿ÉÖ´ĞĞÂ·¾¶: $executablePath
+ÄÚ´æÊ¹ÓÃ: ${memoryUsageMB}MB
+CPUÊ¹ÓÃÂÊ: ${cpuUsagePercent.toStringAsFixed(1)}%
+ÓÃ»§Ãû: $userName
+Æô¶¯Ê±¼ä: $startTime
+ÃèÊö: $description
+¸¸½ø³ÌID: $parentProcessId
 ''';
   }
 }
 
-/// è¿›ç¨‹ç®¡ç†å™¨ç±»
+/// ½ø³Ì¹ÜÀíÆ÷Àà
 class ProcessState {
   static const String running = 'running';
   static const String notResponding = 'notResponding';
 }
 
 class ProcessManager {
-  /// æ„é€ å‡½æ•°
+  /// ¹¹Ôìº¯Êı
   ProcessManager() {
-    log.LogManager.logInfo('è¿›ç¨‹ç®¡ç†å™¨åˆå§‹åŒ–', 'ProcessManager');
+    LogManager.logInfo('½ø³Ì¹ÜÀíÆ÷³õÊ¼»¯', 'ProcessManager');
   }
 
-  /// è·å–è¿è¡Œä¸­çš„è¿›ç¨‹åˆ—è¡¨
+  /// »ñÈ¡ÔËĞĞÖĞµÄ½ø³ÌÁĞ±í
   Future<List<ProcessInfo>> getRunningProcesses() async {
-    log.LogManager.logInfo('è·å–è¿è¡Œä¸­çš„è¿›ç¨‹åˆ—è¡¨', 'ProcessManager');
+    LogManager.logInfo('»ñÈ¡ÔËĞĞÖĞµÄ½ø³ÌÁĞ±í', 'ProcessManager');
     final processes = <ProcessInfo>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // åœ¨Windowsä¸Šè·å–è¿›ç¨‹ä¿¡æ¯
+        // ÔÚWindowsÉÏ»ñÈ¡½ø³ÌĞÅÏ¢
         processes.addAll(await _getWindowsProcesses());
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // åœ¨Linux/Macä¸Šè·å–è¿›ç¨‹ä¿¡æ¯
+        // ÔÚLinux/MacÉÏ»ñÈ¡½ø³ÌĞÅÏ¢
         processes.addAll(await _getUnixProcesses());
       }
 
-      // æ£€æµ‹è¿›ç¨‹å“åº”çŠ¶æ€
+      // ¼ì²â½ø³ÌÏìÓ¦×´Ì¬
       await _updateProcessStates(processes);
 
-      log.LogManager.logInfo('æˆåŠŸè·å–åˆ° ${processes.length} ä¸ªè¿›ç¨‹ä¿¡æ¯', 'ProcessManager');
+      LogManager.logInfo('³É¹¦»ñÈ¡µ½ ${processes.length} ¸ö½ø³ÌĞÅÏ¢', 'ProcessManager');
     } catch (e) {
-      log.LogManager.logError('è·å–è¿›ç¨‹åˆ—è¡¨å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('»ñÈ¡½ø³ÌÁĞ±íÊ§°Ü: $e', 'ProcessManager');
     }
 
     return processes;
   }
 
-  /// æ›´æ–°è¿›ç¨‹å“åº”çŠ¶æ€
+  /// ¸üĞÂ½ø³ÌÏìÓ¦×´Ì¬
   Future<void> _updateProcessStates(List<ProcessInfo> processes) async {
-    log.LogManager.logInfo('æ›´æ–°è¿›ç¨‹å“åº”çŠ¶æ€', 'ProcessManager');
+    LogManager.logInfo('¸üĞÂ½ø³ÌÏìÓ¦×´Ì¬', 'ProcessManager');
     
-    // ä½¿ç”¨å¹¶å‘æ–¹å¼æ£€æµ‹å¤šä¸ªè¿›ç¨‹çš„å“åº”çŠ¶æ€ï¼Œæé«˜æ•ˆç‡
+    // Ê¹ÓÃ²¢·¢·½Ê½¼ì²â¶à¸ö½ø³ÌµÄÏìÓ¦×´Ì¬£¬Ìá¸ßĞ§ÂÊ
     final futures = <Future<void>>[];
     
     for (final process in processes) {
@@ -153,7 +153,7 @@ class ProcessManager {
         try {
           final isNotResponding = await isProcessNotResponding(process.processId);
           if (isNotResponding == true) {
-            // åˆ›å»ºæ–°çš„ProcessInfoå®ä¾‹ä»¥æ›´æ–°çŠ¶æ€
+            // ´´½¨ĞÂµÄProcessInfoÊµÀıÒÔ¸üĞÂ×´Ì¬
             final index = processes.indexOf(process);
             if (index != -1) {
               processes[index] = ProcessInfo(
@@ -171,40 +171,40 @@ class ProcessManager {
             }
           }
         } catch (e) {
-          log.LogManager.logDebug('æ›´æ–°è¿›ç¨‹ $process.processId çŠ¶æ€å¤±è´¥: $e', 'ProcessManager');
+          LogManager.logDebug('¸üĞÂ½ø³Ì $process.processId ×´Ì¬Ê§°Ü: $e', 'ProcessManager');
         }
       }));
     }
     
-    // ç­‰å¾…æ‰€æœ‰çŠ¶æ€æ£€æµ‹å®Œæˆ
+    // µÈ´ıËùÓĞ×´Ì¬¼ì²âÍê³É
     await Future.wait(futures);
   }
 
-  /// è·å–è¿è¡Œä¸­çš„è¿›ç¨‹æ•°é‡
-  /// ä¸ºäº†æ•ˆç‡ï¼Œè¿™ä¸ªæ–¹æ³•ç›´æ¥è°ƒç”¨getRunningProcesseså¹¶è¿”å›ç»“æœçš„é•¿åº¦
+  /// »ñÈ¡ÔËĞĞÖĞµÄ½ø³ÌÊıÁ¿
+  /// ÎªÁËĞ§ÂÊ£¬Õâ¸ö·½·¨Ö±½Óµ÷ÓÃgetRunningProcesses²¢·µ»Ø½á¹ûµÄ³¤¶È
   Future<int> getRunningProcessesCount() async {
-    log.LogManager.logInfo('è·å–è¿è¡Œä¸­çš„è¿›ç¨‹æ•°é‡', 'ProcessManager');
+    LogManager.logInfo('»ñÈ¡ÔËĞĞÖĞµÄ½ø³ÌÊıÁ¿', 'ProcessManager');
     try {
       final processes = await getRunningProcesses();
       return processes.length;
     } catch (e) {
-      log.LogManager.logError('è·å–è¿›ç¨‹æ•°é‡å¤±è´¥: $e', 'ProcessManager');
-      return 0; // å‡ºé”™æ—¶è¿”å›0
+      LogManager.logError('»ñÈ¡½ø³ÌÊıÁ¿Ê§°Ü: $e', 'ProcessManager');
+      return 0; // ³ö´íÊ±·µ»Ø0
     }
   }
 
-  /// è·å–Windowsç³»ç»Ÿè¿›ç¨‹ä¿¡æ¯
+  /// »ñÈ¡WindowsÏµÍ³½ø³ÌĞÅÏ¢
   Future<List<ProcessInfo>> _getWindowsProcesses() async {
     final processes = <ProcessInfo>[];
 
     try {
-      // ä½¿ç”¨PowerShellè·å–æ›´å…¨é¢çš„è¿›ç¨‹ä¿¡æ¯ï¼Œå‡å°‘å¤šæ¬¡è°ƒç”¨å¤–éƒ¨å‘½ä»¤ï¼Œå¹¶åŒ…å«çˆ¶è¿›ç¨‹ID
+      // Ê¹ÓÃPowerShell»ñÈ¡¸üÈ«ÃæµÄ½ø³ÌĞÅÏ¢£¬¼õÉÙ¶à´Îµ÷ÓÃÍâ²¿ÃüÁî£¬²¢°üº¬¸¸½ø³ÌID
       final result = await pr.runExecutableArguments('powershell', [
         '-Command',
         "Get-Process | Select-Object Id, Name, Path, WorkingSet, CPU, StartTime, Description, @{Name='ParentId'; Expression={\$_.Parent.Id}} | ConvertTo-Json -Depth 2"
       ]);
 
-      // è§£æJSONç»“æœ
+      // ½âÎöJSON½á¹û
       try {
         final jsonData = result.stdout.toString().trim();
         if (jsonData.isNotEmpty && jsonData != 'null') {
@@ -223,59 +223,59 @@ class ProcessManager {
                       processJson['Description'] as String? ?? '';
                   final parentProcessId = processJson['ParentId'] as int? ?? 0;
 
-                  // è®¡ç®—å†…å­˜ä½¿ç”¨é‡ï¼ˆè½¬æ¢ä¸ºMBï¼‰
+                  // ¼ÆËãÄÚ´æÊ¹ÓÃÁ¿£¨×ª»»ÎªMB£©
                   final memoryUsageMB = (workingSet / (1024 * 1024)).round();
 
-                  // ç¡®ä¿CPUä½¿ç”¨ç‡ä¸ä¸ºè´Ÿ
+                  // È·±£CPUÊ¹ÓÃÂÊ²»Îª¸º
                   final cpuUsagePercent = (cpu < 0 ? 0 : cpu).toDouble();
 
-                  // å¤„ç†å¯åŠ¨æ—¶é—´
+                  // ´¦ÀíÆô¶¯Ê±¼ä
                   DateTime startTime;
                   if (startTimeStr != null && startTimeStr.isNotEmpty) {
                     try {
                       startTime = DateTime.parse(startTimeStr);
                     } catch (e) {
-                      // å¦‚æœè§£æå¤±è´¥ï¼Œä½¿ç”¨å½“å‰æ—¶é—´ä½œä¸ºé»˜è®¤å€¼
+                      // Èç¹û½âÎöÊ§°Ü£¬Ê¹ÓÃµ±Ç°Ê±¼ä×÷ÎªÄ¬ÈÏÖµ
                       startTime = DateTime.now();
                     }
                   } else {
                     startTime = DateTime.now();
                   }
 
-                  // æ·»åŠ è¿›ç¨‹ä¿¡æ¯åˆ°åˆ—è¡¨
+                  // Ìí¼Ó½ø³ÌĞÅÏ¢µ½ÁĞ±í
                   processes.add(ProcessInfo(
                     processId: processId,
                     processName: processName,
                     executablePath: executablePath,
                     memoryUsageMB: memoryUsageMB,
                     cpuUsagePercent: cpuUsagePercent,
-                    userName: 'æœªçŸ¥ç”¨æˆ·', // åœ¨Windowsä¸Šè·å–ç”¨æˆ·åéœ€è¦é¢å¤–çš„å‘½ä»¤
+                    userName: 'Î´ÖªÓÃ»§', // ÔÚWindowsÉÏ»ñÈ¡ÓÃ»§ÃûĞèÒª¶îÍâµÄÃüÁî
                     startTime: startTime,
                     description: description,
                     parentProcessId: parentProcessId,
                   ));
                 } catch (e) {
-                  log.LogManager.logDebug(
-                      'è§£æè¿›ç¨‹JSONå¤±è´¥: $processJson, é”™è¯¯: $e', 'ProcessManager');
+                  LogManager.logDebug(
+                      '½âÎö½ø³ÌJSONÊ§°Ü: $processJson, ´íÎó: $e', 'ProcessManager');
                 }
               }
             }
           }
         }
       } catch (e) {
-        log.LogManager.logError('è§£æè¿›ç¨‹JSONæ•°æ®å¤±è´¥: $e', 'ProcessManager');
+        LogManager.logError('½âÎö½ø³ÌJSONÊı¾İÊ§°Ü: $e', 'ProcessManager');
       }
 
-      // è·å–è¿›ç¨‹ç”¨æˆ·åï¼ˆéœ€è¦é¢å¤–çš„PowerShellå‘½ä»¤ï¼‰
+      // »ñÈ¡½ø³ÌÓÃ»§Ãû£¨ĞèÒª¶îÍâµÄPowerShellÃüÁî£©
       try {
-        // ä½¿ç”¨æ›´å®‰å…¨çš„æ–¹å¼æ„å»ºPowerShellå‘½ä»¤ï¼Œé¿å…å­—ç¬¦ä¸²è½¬ä¹‰é—®é¢˜
+        // Ê¹ÓÃ¸ü°²È«µÄ·½Ê½¹¹½¨PowerShellÃüÁî£¬±ÜÃâ×Ö·û´®×ªÒåÎÊÌâ
         final script = '''
         Get-Process | 
         ForEach-Object {
           \$processId = \$_.Id
           \$ownerInfo = Get-WmiObject -Class Win32_Process -Filter "ProcessId=\$processId" | 
                       Select-Object -ExpandProperty GetOwner
-          \$_.UserName = if (\$ownerInfo) { \$ownerInfo.User } else { 'æœªçŸ¥ç”¨æˆ·' }
+          \$_.UserName = if (\$ownerInfo) { \$ownerInfo.User } else { 'Î´ÖªÓÃ»§' }
           \$_ | Select-Object Id, UserName
         } | ConvertTo-Json -Depth 2
         ''';
@@ -293,19 +293,19 @@ class ProcessManager {
               if (item is Map<String, dynamic>) {
                 try {
                   final pid = item['Id'] as int;
-                  final username = item['UserName'] as String? ?? 'æœªçŸ¥ç”¨æˆ·';
+                  final username = item['UserName'] as String? ?? 'Î´ÖªÓÃ»§';
                   pidToUsername[pid] = username;
                 } catch (e) {
-                  log.LogManager.logDebug(
-                      'è§£æç”¨æˆ·åJSONå¤±è´¥: $item, é”™è¯¯: $e', 'ProcessManager');
+                  LogManager.logDebug(
+                      '½âÎöÓÃ»§ÃûJSONÊ§°Ü: $item, ´íÎó: $e', 'ProcessManager');
                 }
               }
             }
 
-            // æ›´æ–°è¿›ç¨‹çš„ç”¨æˆ·å
+            // ¸üĞÂ½ø³ÌµÄÓÃ»§Ãû
             for (var process in processes) {
               if (pidToUsername.containsKey(process.processId)) {
-                // åˆ›å»ºæ–°çš„ProcessInfoå®ä¾‹ä»¥æ›´æ–°ç”¨æˆ·å
+                // ´´½¨ĞÂµÄProcessInfoÊµÀıÒÔ¸üĞÂÓÃ»§Ãû
                 final index = processes.indexOf(process);
                 processes[index] = ProcessInfo(
                   processId: process.processId,
@@ -322,26 +322,26 @@ class ProcessManager {
           }
         }
       } catch (e) {
-        log.LogManager.logError('è·å–è¿›ç¨‹ç”¨æˆ·åå¤±è´¥: $e', 'ProcessManager');
+        LogManager.logError('»ñÈ¡½ø³ÌÓÃ»§ÃûÊ§°Ü: $e', 'ProcessManager');
       }
     } catch (e) {
-      log.LogManager.logError('è·å–Windowsè¿›ç¨‹ä¿¡æ¯å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('»ñÈ¡Windows½ø³ÌĞÅÏ¢Ê§°Ü: $e', 'ProcessManager');
     }
 
     return processes;
   }
 
-  /// è·å–Unix/Linux/Macç³»ç»Ÿè¿›ç¨‹ä¿¡æ¯
+  /// »ñÈ¡Unix/Linux/MacÏµÍ³½ø³ÌĞÅÏ¢
   Future<List<ProcessInfo>> _getUnixProcesses() async {
     final processes = <ProcessInfo>[];
 
     try {
-      // åœ¨Unixç³»ç»Ÿä¸Šï¼Œä½¿ç”¨pså‘½ä»¤è·å–è¿›ç¨‹ä¿¡æ¯
+      // ÔÚUnixÏµÍ³ÉÏ£¬Ê¹ÓÃpsÃüÁî»ñÈ¡½ø³ÌĞÅÏ¢
       final result = await pr.runExecutableArguments('ps', [
         'aux',
       ]);
 
-      // è·å–çˆ¶è¿›ç¨‹IDä¿¡æ¯
+      // »ñÈ¡¸¸½ø³ÌIDĞÅÏ¢
       final ppidResult = await pr.runExecutableArguments('ps', ['-eo', 'pid,ppid,comm']);
       final Map<int, int> processParentMap = {};
       
@@ -362,7 +362,7 @@ class ProcessManager {
 
       final lines = result.stdout.toString().split('\n');
       for (var i = 1; i < lines.length; i++) {
-        // è·³è¿‡æ ‡é¢˜è¡Œ
+        // Ìø¹ı±êÌâĞĞ
         final line = lines[i].trim();
         if (line.isNotEmpty) {
           try {
@@ -373,7 +373,7 @@ class ProcessManager {
               final cpuUsage = double.parse(parts[2]);
               final memoryUsageStr = parts[5];
               
-              // è§£æå†…å­˜ä½¿ç”¨é‡ - æ³¨æ„ï¼šåœ¨ps auxä¸­ï¼ŒRSSé€šå¸¸ä»¥KBä¸ºå•ä½
+              // ½âÎöÄÚ´æÊ¹ÓÃÁ¿ - ×¢Òâ£ºÔÚps auxÖĞ£¬RSSÍ¨³£ÒÔKBÎªµ¥Î»
               int memoryUsageMB = 0;
               if (memoryUsageStr.endsWith('M')) {
                 memoryUsageMB = int.parse(
@@ -385,7 +385,7 @@ class ProcessManager {
                     .round();
               } else {
                 try {
-                  // é€šå¸¸ps auxçš„RSSåˆ—ä»¥KBä¸ºå•ä½
+                  // Í¨³£ps auxµÄRSSÁĞÒÔKBÎªµ¥Î»
                   final memoryUsageKB = int.parse(memoryUsageStr);
                   memoryUsageMB = (memoryUsageKB / 1024).round();
                 } catch (e) {
@@ -393,14 +393,14 @@ class ProcessManager {
                 }
               }
 
-              // è·å–è¿›ç¨‹åç§°
+              // »ñÈ¡½ø³ÌÃû³Æ
               String processName = parts[10];
               
-              // å¯¹äºå®Œæ•´å‘½ä»¤è¡Œï¼Œéœ€è¦å°†åç»­éƒ¨åˆ†åˆå¹¶
+              // ¶ÔÓÚÍêÕûÃüÁîĞĞ£¬ĞèÒª½«ºóĞø²¿·ÖºÏ²¢
               String fullCommand = '';
               if (parts.length > 10) {
                 fullCommand = parts.sublist(10).join(' ');
-                // æå–è¿›ç¨‹åç§°ï¼ˆå‘½ä»¤ç¬¬ä¸€ä¸ªéƒ¨åˆ†ï¼‰
+                // ÌáÈ¡½ø³ÌÃû³Æ£¨ÃüÁîµÚÒ»¸ö²¿·Ö£©
                 if (fullCommand.contains('/')) {
                   final pathParts = fullCommand.split('/');
                   processName = pathParts.last;
@@ -411,13 +411,13 @@ class ProcessManager {
               
               final parentProcessId = processParentMap[pid] ?? 0;
               
-              // å°è¯•è·å–è¿›ç¨‹çš„å¯æ‰§è¡Œæ–‡ä»¶è·¯å¾„å’Œå¯åŠ¨æ—¶é—´
+              // ³¢ÊÔ»ñÈ¡½ø³ÌµÄ¿ÉÖ´ĞĞÎÄ¼şÂ·¾¶ºÍÆô¶¯Ê±¼ä
               String executablePath = '';
               DateTime startTime = DateTime.now();
               String description = '';
               
               try {
-                // è·å–è¿›ç¨‹çš„å¯æ‰§è¡Œæ–‡ä»¶è·¯å¾„ - MacOSä½¿ç”¨ps -o comm=
+                // »ñÈ¡½ø³ÌµÄ¿ÉÖ´ĞĞÎÄ¼şÂ·¾¶ - MacOSÊ¹ÓÃps -o comm=
                 if (io.Platform.isMacOS) {
                   final pathResult = await pr.runExecutableArguments('ps', [
                     '-o', 'comm=',
@@ -425,14 +425,14 @@ class ProcessManager {
                   ]);
                   executablePath = pathResult.stdout.toString().trim();
                   
-                  // å¦‚æœcomm=ä¸åŒ…å«å®Œæ•´è·¯å¾„ï¼Œå°è¯•ä½¿ç”¨lsofè·å–
+                  // Èç¹ûcomm=²»°üº¬ÍêÕûÂ·¾¶£¬³¢ÊÔÊ¹ÓÃlsof»ñÈ¡
                   if (!executablePath.contains('/')) {
                     final lsofResult = await pr.runExecutableArguments('lsof', [
                       '-p', pid.toString(),
                       '-Fn'
                     ]);
                     final lsofOutput = lsofResult.stdout.toString();
-                    // æŸ¥æ‰¾nå¼€å¤´çš„è¡Œï¼Œå¯èƒ½åŒ…å«è·¯å¾„ä¿¡æ¯
+                    // ²éÕÒn¿ªÍ·µÄĞĞ£¬¿ÉÄÜ°üº¬Â·¾¶ĞÅÏ¢
                     final lines = lsofOutput.split('\n');
                     for (final lsofLine in lines) {
                       if (lsofLine.startsWith('n')) {
@@ -446,15 +446,15 @@ class ProcessManager {
                   }
                 }
                 
-                // è·å–è¿›ç¨‹å¯åŠ¨æ—¶é—´ - ä½¿ç”¨ps -o lstart
+                // »ñÈ¡½ø³ÌÆô¶¯Ê±¼ä - Ê¹ÓÃps -o lstart
                 final startResult = await pr.runExecutableArguments('ps', [
                   '-o', 'lstart=',
                   '-p', pid.toString()
                 ]);
                 final startStr = startResult.stdout.toString().trim();
                 if (startStr.isNotEmpty) {
-                  // è§£æpsè¾“å‡ºçš„å¯åŠ¨æ—¶é—´å­—ç¬¦ä¸²
-                  // æ ¼å¼é€šå¸¸ä¸º: "Wed May 17 10:30:00 2023"
+                  // ½âÎöpsÊä³öµÄÆô¶¯Ê±¼ä×Ö·û´®
+                  // ¸ñÊ½Í¨³£Îª: "Wed May 17 10:30:00 2023"
                   try {
                     final dateParts = startStr.split(' ');
                     if (dateParts.length >= 5) {
@@ -475,14 +475,14 @@ class ProcessManager {
                       }
                     }
                   } catch (e) {
-                    log.LogManager.logDebug('è§£æè¿›ç¨‹å¯åŠ¨æ—¶é—´å¤±è´¥: $e', 'ProcessManager');
+                    LogManager.logDebug('½âÎö½ø³ÌÆô¶¯Ê±¼äÊ§°Ü: $e', 'ProcessManager');
                   }
                 }
                 
-                // å°è¯•è·å–è¿›ç¨‹æè¿°ï¼ˆåœ¨MacOSä¸Šå¯ä»¥ä»å¯æ‰§è¡Œæ–‡ä»¶è·¯å¾„æ¨å¯¼ï¼‰
+                // ³¢ÊÔ»ñÈ¡½ø³ÌÃèÊö£¨ÔÚMacOSÉÏ¿ÉÒÔ´Ó¿ÉÖ´ĞĞÎÄ¼şÂ·¾¶ÍÆµ¼£©
                 if (executablePath.isNotEmpty) {
                   description = executablePath;
-                  // åœ¨MacOSä¸Šï¼Œå°è¯•è·å–åº”ç”¨ç¨‹åºä¿¡æ¯
+                  // ÔÚMacOSÉÏ£¬³¢ÊÔ»ñÈ¡Ó¦ÓÃ³ÌĞòĞÅÏ¢
                   if (io.Platform.isMacOS && executablePath.contains('.app/')) {
                     try {
                       final appPath = executablePath.split('.app/')[0] + '.app';
@@ -495,12 +495,12 @@ class ProcessManager {
                         description = displayName;
                       }
                     } catch (e) {
-                      // å¦‚æœè·å–å¤±è´¥ï¼Œä¿æŒä½¿ç”¨è·¯å¾„ä½œä¸ºæè¿°
+                      // Èç¹û»ñÈ¡Ê§°Ü£¬±£³ÖÊ¹ÓÃÂ·¾¶×÷ÎªÃèÊö
                     }
                   }
                 }
               } catch (e) {
-                log.LogManager.logDebug('è·å–è¿›ç¨‹è¯¦ç»†ä¿¡æ¯å¤±è´¥: $e', 'ProcessManager');
+                LogManager.logDebug('»ñÈ¡½ø³ÌÏêÏ¸ĞÅÏ¢Ê§°Ü: $e', 'ProcessManager');
               }
 
               processes.add(ProcessInfo(
@@ -516,19 +516,19 @@ class ProcessManager {
               ));
             }
           } catch (e) {
-            log.LogManager.logDebug(
-                'è§£æUnixè¿›ç¨‹ä¿¡æ¯å¤±è´¥: $line, é”™è¯¯: $e', 'ProcessManager');
+            LogManager.logDebug(
+                '½âÎöUnix½ø³ÌĞÅÏ¢Ê§°Ü: $line, ´íÎó: $e', 'ProcessManager');
           }
         }
       }
     } catch (e) {
-      log.LogManager.logError('è·å–Unixè¿›ç¨‹ä¿¡æ¯å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('»ñÈ¡Unix½ø³ÌĞÅÏ¢Ê§°Ü: $e', 'ProcessManager');
     }
 
     return processes;
   }
   
-  /// å°†æœˆä»½åç§°è½¬æ¢ä¸ºæ•°å­—
+  /// ½«ÔÂ·İÃû³Æ×ª»»ÎªÊı×Ö
   int? _getMonthNumber(String monthName) {
     final monthMap = {
       'Jan': 1,
@@ -547,84 +547,84 @@ class ProcessManager {
     return monthMap[monthName];
   }
 
-  /// ç»ˆæ­¢è¿›ç¨‹
+  /// ÖÕÖ¹½ø³Ì
   Future<bool> terminateProcess(int processId, {bool force = false}) async {
-    log.LogManager.logInfo('ç»ˆæ­¢è¿›ç¨‹ID: $processId, å¼ºåˆ¶: $force', 'ProcessManager');
+    LogManager.logInfo('ÖÕÖ¹½ø³ÌID: $processId, Ç¿ÖÆ: $force', 'ProcessManager');
 
     try {
-      // æ£€æŸ¥è¿›ç¨‹æ˜¯å¦å­˜åœ¨
+      // ¼ì²é½ø³ÌÊÇ·ñ´æÔÚ
       if (!await isProcessRunning(processId)) {
-        log.LogManager.logWarning('è¿›ç¨‹ID: $processId ä¸å­˜åœ¨æˆ–å·²ç»ˆæ­¢', 'ProcessManager');
+        LogManager.logWarning('½ø³ÌID: $processId ²»´æÔÚ»òÒÑÖÕÖ¹', 'ProcessManager');
         return false;
       }
 
-      // æ£€æŸ¥æ˜¯å¦ä¸ºç³»ç»Ÿå…³é”®è¿›ç¨‹
+      // ¼ì²éÊÇ·ñÎªÏµÍ³¹Ø¼ü½ø³Ì
       if (_isSystemCriticalProcess(processId)) {
-        log.LogManager.logWarning('å°è¯•ç»ˆæ­¢ç³»ç»Ÿå…³é”®è¿›ç¨‹: $processId', 'ProcessManager');
+        LogManager.logWarning('³¢ÊÔÖÕÖ¹ÏµÍ³¹Ø¼ü½ø³Ì: $processId', 'ProcessManager');
         return false;
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // åœ¨Windowsä¸Šç»ˆæ­¢è¿›ç¨‹
+        // ÔÚWindowsÉÏÖÕÖ¹½ø³Ì
         return await _terminateWindowsProcess(processId, force);
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // åœ¨Unixç³»ç»Ÿä¸Šç»ˆæ­¢è¿›ç¨‹
+        // ÔÚUnixÏµÍ³ÉÏÖÕÖ¹½ø³Ì
         return await _terminateUnixProcess(processId, force);
       }
     } catch (e) {
-      log.LogManager.logError('ç»ˆæ­¢è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('ÖÕÖ¹½ø³ÌÊ§°Ü: $e', 'ProcessManager');
     }
 
     return false;
   }
 
-  /// å¼ºåˆ¶ç»“æŸæ— å“åº”è¿›ç¨‹
+  /// Ç¿ÖÆ½áÊøÎŞÏìÓ¦½ø³Ì
   Future<bool> forceTerminateUnresponsiveProcess(int processId) async {
-    log.LogManager.logInfo('å¼ºåˆ¶ç»“æŸæ— å“åº”è¿›ç¨‹ID: $processId', 'ProcessManager');
+    LogManager.logInfo('Ç¿ÖÆ½áÊøÎŞÏìÓ¦½ø³ÌID: $processId', 'ProcessManager');
 
     try {
-      // æ£€æŸ¥è¿›ç¨‹æ˜¯å¦ä¸ºç³»ç»Ÿå…³é”®è¿›ç¨‹
+      // ¼ì²é½ø³ÌÊÇ·ñÎªÏµÍ³¹Ø¼ü½ø³Ì
       if (_isSystemCriticalProcess(processId)) {
-        log.LogManager.logWarning('å°è¯•å¼ºåˆ¶ç»ˆæ­¢ç³»ç»Ÿå…³é”®è¿›ç¨‹: $processId', 'ProcessManager');
+        LogManager.logWarning('³¢ÊÔÇ¿ÖÆÖÕÖ¹ÏµÍ³¹Ø¼ü½ø³Ì: $processId', 'ProcessManager');
         return false;
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // åœ¨Windowsä¸Šä½¿ç”¨taskkillå‘½ä»¤å¼ºåˆ¶ç»“æŸæ— å“åº”è¿›ç¨‹
+        // ÔÚWindowsÉÏÊ¹ÓÃtaskkillÃüÁîÇ¿ÖÆ½áÊøÎŞÏìÓ¦½ø³Ì
         await pr.runExecutableArguments('taskkill', [
           '/PID',
           processId.toString(),
           '/F',
           '/T'
         ]);
-        log.LogManager.logInfo('Windowsä¸Šå¼ºåˆ¶ç»“æŸæ— å“åº”è¿›ç¨‹æˆåŠŸ', 'ProcessManager');
+        LogManager.logInfo('WindowsÉÏÇ¿ÖÆ½áÊøÎŞÏìÓ¦½ø³Ì³É¹¦', 'ProcessManager');
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // åœ¨Linuxä¸Šä½¿ç”¨kill -9å¼ºåˆ¶ç»ˆæ­¢è¿›ç¨‹
+        // ÔÚLinuxÉÏÊ¹ÓÃkill -9Ç¿ÖÆÖÕÖ¹½ø³Ì
         io.Process.killPid(processId, io.ProcessSignal.sigkill);
-        // ç­‰å¾…è¿›ç¨‹ç»ˆæ­¢
+        // µÈ´ı½ø³ÌÖÕÖ¹
         await Future.delayed(const Duration(milliseconds: 500));
-        log.LogManager.logInfo('Linuxä¸Šå¼ºåˆ¶ç»“æŸæ— å“åº”è¿›ç¨‹æˆåŠŸ', 'ProcessManager');
+        LogManager.logInfo('LinuxÉÏÇ¿ÖÆ½áÊøÎŞÏìÓ¦½ø³Ì³É¹¦', 'ProcessManager');
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // åœ¨macOSä¸Šä½¿ç”¨kill -9å¼ºåˆ¶ç»ˆæ­¢è¿›ç¨‹
+        // ÔÚmacOSÉÏÊ¹ÓÃkill -9Ç¿ÖÆÖÕÖ¹½ø³Ì
         io.Process.killPid(processId, io.ProcessSignal.sigkill);
-        log.LogManager.logInfo('macOSä¸Šå¼ºåˆ¶ç»“æŸæ— å“åº”è¿›ç¨‹æˆåŠŸ', 'ProcessManager');
+        LogManager.logInfo('macOSÉÏÇ¿ÖÆ½áÊøÎŞÏìÓ¦½ø³Ì³É¹¦', 'ProcessManager');
       }
 
       return true;
     } catch (e) {
-      log.LogManager.logError('å¼ºåˆ¶ç»“æŸæ— å“åº”è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('Ç¿ÖÆ½áÊøÎŞÏìÓ¦½ø³ÌÊ§°Ü: $e', 'ProcessManager');
       return false;
     }
   }
 
-  /// æ£€æµ‹æ— å“åº”è¿›ç¨‹
+  /// ¼ì²âÎŞÏìÓ¦½ø³Ì
   Future<List<ProcessInfo>> detectUnresponsiveProcesses() async {
-    log.LogManager.logInfo('æ£€æµ‹æ— å“åº”è¿›ç¨‹', 'ProcessManager');
+    LogManager.logInfo('¼ì²âÎŞÏìÓ¦½ø³Ì', 'ProcessManager');
     final unresponsiveProcesses = <ProcessInfo>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // åœ¨Windowsä¸Šä½¿ç”¨PowerShellæ£€æµ‹æ— å“åº”è¿›ç¨‹
+        // ÔÚWindowsÉÏÊ¹ÓÃPowerShell¼ì²âÎŞÏìÓ¦½ø³Ì
         final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           "Get-Process | Where-Object { !\$_.Responding } | Select-Object Id, ProcessName, Path, CPU, WorkingSet, StartTime, UserName | ConvertTo-Json"
@@ -635,10 +635,10 @@ class ProcessManager {
           final processesJson = json.decode(output);
           if (processesJson is List) {
             for (var process in processesJson) {
-              // å°†JSONæ•°æ®è½¬æ¢ä¸ºProcessInfoå¯¹è±¡
+              // ½«JSONÊı¾İ×ª»»ÎªProcessInfo¶ÔÏó
               final processId = process['Id'] ?? 0;
               
-              // è·å–å®Œæ•´è¿›ç¨‹ä¿¡æ¯
+              // »ñÈ¡ÍêÕû½ø³ÌĞÅÏ¢
               final fullProcessInfo = await getProcessById(processId);
               if (fullProcessInfo != null) {
                 unresponsiveProcesses.add(fullProcessInfo);
@@ -647,31 +647,31 @@ class ProcessManager {
           }
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linuxä¸Šçš„ç®€å•æ£€æµ‹é€»è¾‘
-        // è¿™é‡Œä½¿ç”¨åŸºæœ¬æ–¹æ³•ï¼Œå®é™…å®ç°å¯èƒ½éœ€è¦æ›´å¤æ‚çš„æ£€æµ‹æœºåˆ¶
+        // LinuxÉÏµÄ¼òµ¥¼ì²âÂß¼­
+        // ÕâÀïÊ¹ÓÃ»ù±¾·½·¨£¬Êµ¼ÊÊµÏÖ¿ÉÄÜĞèÒª¸ü¸´ÔÓµÄ¼ì²â»úÖÆ
         final processes = await getRunningProcesses();
-        // ç®€åŒ–ç¤ºä¾‹ï¼šæ£€æŸ¥CPUä½¿ç”¨ç‡å¼‚å¸¸é«˜çš„è¿›ç¨‹
+        // ¼ò»¯Ê¾Àı£º¼ì²éCPUÊ¹ÓÃÂÊÒì³£¸ßµÄ½ø³Ì
         for (var process in processes) {
           if (process.cpuUsagePercent > 90 && process.memoryUsageMB > 500) {
             unresponsiveProcesses.add(process);
           }
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // macOSä¸Šä½¿ç”¨pså‘½ä»¤è·å–è¿›ç¨‹çŠ¶æ€
+        // macOSÉÏÊ¹ÓÃpsÃüÁî»ñÈ¡½ø³Ì×´Ì¬
           final result = await pr.runExecutableArguments('ps', [
           '-eo',
           'pid,command,%cpu,rss,start,user,state'
         ]);
 
         final lines = result.stdout.toString().trim().split('\n');
-        // è·³è¿‡æ ‡é¢˜è¡Œ
+        // Ìø¹ı±êÌâĞĞ
         for (var i = 1; i < lines.length; i++) {
           final parts = lines[i].split(RegExp(r'\s+'));
           if (parts.length >= 7) {
             final processId = int.tryParse(parts[0]) ?? 0;
             final state = parts[6];
             
-            // æ£€æŸ¥è¿›ç¨‹çŠ¶æ€æ˜¯å¦å¯èƒ½è¡¨ç¤ºæ— å“åº”
+            // ¼ì²é½ø³Ì×´Ì¬ÊÇ·ñ¿ÉÄÜ±íÊ¾ÎŞÏìÓ¦
             if (state.contains('T') || state.contains('Z')) {
               final fullProcessInfo = await getProcessById(processId);
               if (fullProcessInfo != null) {
@@ -682,14 +682,14 @@ class ProcessManager {
         }
       }
     } catch (e) {
-      log.LogManager.logError('æ£€æµ‹æ— å“åº”è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('¼ì²âÎŞÏìÓ¦½ø³ÌÊ§°Ü: $e', 'ProcessManager');
     }
 
-    log.LogManager.logInfo('å‘ç° ${unresponsiveProcesses.length} ä¸ªæ— å“åº”è¿›ç¨‹', 'ProcessManager');
+    LogManager.logInfo('·¢ÏÖ ${unresponsiveProcesses.length} ¸öÎŞÏìÓ¦½ø³Ì', 'ProcessManager');
     return unresponsiveProcesses;
   }
 
-  /// åœ¨Windowsä¸Šç»ˆæ­¢è¿›ç¨‹
+  /// ÔÚWindowsÉÏÖÕÖ¹½ø³Ì
   Future<bool> _terminateWindowsProcess(int processId, bool force) async {
     try {
       await pr.runExecutableArguments('powershell', [
@@ -699,15 +699,15 @@ class ProcessManager {
             : "Stop-Process -Id $processId"
       ]);
 
-      // æ£€æŸ¥è¿›ç¨‹æ˜¯å¦è¿˜åœ¨è¿è¡Œ
+      // ¼ì²é½ø³ÌÊÇ·ñ»¹ÔÚÔËĞĞ
       return !await isProcessRunning(processId);
     } catch (e) {
-      log.LogManager.logError('Windowsç»ˆæ­¢è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('WindowsÖÕÖ¹½ø³ÌÊ§°Ü: $e', 'ProcessManager');
       return false;
     }
   }
 
-  /// åœ¨Unixç³»ç»Ÿä¸Šç»ˆæ­¢è¿›ç¨‹
+  /// ÔÚUnixÏµÍ³ÉÏÖÕÖ¹½ø³Ì
   Future<bool> _terminateUnixProcess(int processId, bool force) async {
     try {
       final signal = force ? 'KILL' : 'TERM';
@@ -716,21 +716,21 @@ class ProcessManager {
         processId.toString(),
       ]);
 
-      // æ£€æŸ¥è¿›ç¨‹æ˜¯å¦è¿˜åœ¨è¿è¡Œ
+      // ¼ì²é½ø³ÌÊÇ·ñ»¹ÔÚÔËĞĞ
       return !await isProcessRunning(processId);
     } catch (e) {
-      log.LogManager.logError('Unixç»ˆæ­¢è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('UnixÖÕÖ¹½ø³ÌÊ§°Ü: $e', 'ProcessManager');
       return false;
     }
   }
 
-  /// æ£€æŸ¥è¿›ç¨‹æ˜¯å¦æ— å“åº”
+  /// ¼ì²é½ø³ÌÊÇ·ñÎŞÏìÓ¦
   Future<bool> isProcessNotResponding(int processId) async {
-    log.LogManager.logInfo('æ£€æŸ¥è¿›ç¨‹ID: $processId æ˜¯å¦æ— å“åº”', 'ProcessManager');
+    LogManager.logInfo('¼ì²é½ø³ÌID: $processId ÊÇ·ñÎŞÏìÓ¦', 'ProcessManager');
     
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // Windowså¹³å°ä½¿ç”¨PowerShellæ£€æŸ¥è¿›ç¨‹å“åº”çŠ¶æ€
+        // WindowsÆ½Ì¨Ê¹ÓÃPowerShell¼ì²é½ø³ÌÏìÓ¦×´Ì¬
         final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           "\$process = Get-Process -Id $processId -ErrorAction SilentlyContinue; if (\$process) { \$process.Responding -eq \$false } else { \$false }"
@@ -739,23 +739,23 @@ class ProcessManager {
         final output = result.stdout.toString().trim().toLowerCase();
         return output == 'true';
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // MacOSå¹³å°ä½¿ç”¨AppleScriptæ£€æŸ¥åº”ç”¨ç¨‹åºå“åº”çŠ¶æ€
-        // æ³¨æ„ï¼šè¿™åªé€‚ç”¨äºæœ‰GUIçš„åº”ç”¨ç¨‹åº
+        // MacOSÆ½Ì¨Ê¹ÓÃAppleScript¼ì²éÓ¦ÓÃ³ÌĞòÏìÓ¦×´Ì¬
+        // ×¢Òâ£ºÕâÖ»ÊÊÓÃÓÚÓĞGUIµÄÓ¦ÓÃ³ÌĞò
         try {
-          // å…ˆæ£€æŸ¥è¿›ç¨‹æ˜¯å¦å­˜åœ¨
+          // ÏÈ¼ì²é½ø³ÌÊÇ·ñ´æÔÚ
           if (!await isProcessRunning(processId)) {
             return false;
           }
           
-          // è·å–è¿›ç¨‹åç§°
+          // »ñÈ¡½ø³ÌÃû³Æ
           final nameResult = await pr.runExecutableArguments('ps', [
             '-o', 'comm=',
             '-p', processId.toString()
           ]);
           final processName = nameResult.stdout.toString().trim();
           
-          // ä½¿ç”¨AppleScriptæ£€æŸ¥åº”ç”¨æ˜¯å¦æœ‰GUIå¹¶ä¸”æ— å“åº”
-          // è¿™ç§æ–¹æ³•å¯¹éGUIè¿›ç¨‹ä¼šè¿”å›é”™è¯¯ï¼Œæ‰€ä»¥éœ€è¦å•ç‹¬å¤„ç†
+          // Ê¹ÓÃAppleScript¼ì²éÓ¦ÓÃÊÇ·ñÓĞGUI²¢ÇÒÎŞÏìÓ¦
+          // ÕâÖÖ·½·¨¶Ô·ÇGUI½ø³Ì»á·µ»Ø´íÎó£¬ËùÒÔĞèÒªµ¥¶À´¦Àí
           final appleScript = '''
             tell application "System Events"
               set appList to name of every application process whose background only is false
@@ -774,37 +774,37 @@ class ProcessManager {
           
           return scriptResult.stdout.toString().trim().toLowerCase() == 'true';
         } catch (e) {
-          // å¦‚æœAppleScriptæ–¹æ³•å¤±è´¥ï¼Œæ£€æŸ¥è¿›ç¨‹çŠ¶æ€
+          // Èç¹ûAppleScript·½·¨Ê§°Ü£¬¼ì²é½ø³Ì×´Ì¬
           final stateResult = await pr.runExecutableArguments('ps', [
             '-o', 'state=',
             '-p', processId.toString()
           ]);
           
           final state = stateResult.stdout.toString().trim();
-          // æ£€æŸ¥è¿›ç¨‹çŠ¶æ€æ˜¯å¦è¡¨ç¤ºå¯èƒ½æ— å“åº” (T=stopped, Z=zombie)
+          // ¼ì²é½ø³Ì×´Ì¬ÊÇ·ñ±íÊ¾¿ÉÄÜÎŞÏìÓ¦ (T=stopped, Z=zombie)
           return state.contains('T') || state.contains('Z');
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linuxå¹³å°çš„ç®€åŒ–æ£€æµ‹
-        // å¯¹äºGUIåº”ç”¨ï¼Œå¯ä»¥æ£€æŸ¥çª—å£ç®¡ç†å™¨çŠ¶æ€ï¼Œä½†è¿™éœ€è¦é¢å¤–çš„åº“æ”¯æŒ
-        // è¿™é‡Œä½¿ç”¨åŸºæœ¬çš„psçŠ¶æ€æ£€æŸ¥
+        // LinuxÆ½Ì¨µÄ¼ò»¯¼ì²â
+        // ¶ÔÓÚGUIÓ¦ÓÃ£¬¿ÉÒÔ¼ì²é´°¿Ú¹ÜÀíÆ÷×´Ì¬£¬µ«ÕâĞèÒª¶îÍâµÄ¿âÖ§³Ö
+        // ÕâÀïÊ¹ÓÃ»ù±¾µÄps×´Ì¬¼ì²é
         final stateResult = await pr.runExecutableArguments('ps', [
           '-o', 'state=',
           '-p', processId.toString()
         ]);
         
         final state = stateResult.stdout.toString().trim();
-        // æ£€æŸ¥è¿›ç¨‹çŠ¶æ€æ˜¯å¦è¡¨ç¤ºå¯èƒ½æ— å“åº” (T=stopped, Z=zombie)
+        // ¼ì²é½ø³Ì×´Ì¬ÊÇ·ñ±íÊ¾¿ÉÄÜÎŞÏìÓ¦ (T=stopped, Z=zombie)
         return state.contains('T') || state.contains('Z');
       }
     } catch (e) {
-      log.LogManager.logDebug('æ£€æŸ¥è¿›ç¨‹æ— å“åº”çŠ¶æ€å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logDebug('¼ì²é½ø³ÌÎŞÏìÓ¦×´Ì¬Ê§°Ü: $e', 'ProcessManager');
     }
     
     return false;
   }
 
-  /// æ£€æŸ¥è¿›ç¨‹æ˜¯å¦æ­£åœ¨è¿è¡Œ
+  /// ¼ì²é½ø³ÌÊÇ·ñÕıÔÚÔËĞĞ
   Future<bool> isProcessRunning(int processId) async {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
@@ -814,19 +814,19 @@ class ProcessManager {
         ]);
         return int.tryParse(checkResult.stdout.toString().trim()) == 1;
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // åœ¨Unixç³»ç»Ÿä¸Šï¼Œæ£€æŸ¥/proc/$pidç›®å½•æ˜¯å¦å­˜åœ¨
+        // ÔÚUnixÏµÍ³ÉÏ£¬¼ì²é/proc/$pidÄ¿Â¼ÊÇ·ñ´æÔÚ
         final processDir = Directory('/proc/$processId');
         return await processDir.exists();
       }
     } catch (e) {
-      log.LogManager.logError('æ£€æŸ¥è¿›ç¨‹æ˜¯å¦è¿è¡Œå¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('¼ì²é½ø³ÌÊÇ·ñÔËĞĞÊ§°Ü: $e', 'ProcessManager');
     }
     return false;
   }
 
-  /// è·å–è¿›ç¨‹ä¼˜å…ˆçº§
+  /// »ñÈ¡½ø³ÌÓÅÏÈ¼¶
   Future<int?> getProcessPriority(int processId) async {
-    log.LogManager.logInfo('è·å–è¿›ç¨‹ID: $processId çš„ä¼˜å…ˆçº§', 'ProcessManager');
+    LogManager.logInfo('»ñÈ¡½ø³ÌID: $processId µÄÓÅÏÈ¼¶', 'ProcessManager');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
@@ -842,7 +842,7 @@ class ProcessManager {
           '-p',
           processId.toString(),
         ]);
-        // è§£æreniceè¾“å‡ºè·å–ä¼˜å…ˆçº§
+        // ½âÎöreniceÊä³ö»ñÈ¡ÓÅÏÈ¼¶
         final output = reniceResult.stdout.toString().trim();
         final match = RegExp(r'priority changed to (-?\d+)').firstMatch(output);
         if (match != null && match.groupCount >= 1) {
@@ -850,66 +850,66 @@ class ProcessManager {
         }
       }
     } catch (e) {
-      log.LogManager.logError('è·å–è¿›ç¨‹ä¼˜å…ˆçº§å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('»ñÈ¡½ø³ÌÓÅÏÈ¼¶Ê§°Ü: $e', 'ProcessManager');
     }
 
     return null;
   }
 
-  // åˆ é™¤é‡å¤çš„æ–¹æ³•å®šä¹‰
+  // É¾³ıÖØ¸´µÄ·½·¨¶¨Òå
 
 
-  /// å¼ºåˆ¶ç»ˆæ­¢è¿›ç¨‹
+  /// Ç¿ÖÆÖÕÖ¹½ø³Ì
   Future<bool> forceTerminateProcess(int processId) async {
-    log.LogManager.logInfo('å¼ºåˆ¶ç»ˆæ­¢è¿›ç¨‹ID: $processId', 'ProcessManager');
+    LogManager.logInfo('Ç¿ÖÆÖÕÖ¹½ø³ÌID: $processId', 'ProcessManager');
 
     try {
-      // æ£€æŸ¥æ˜¯å¦ä¸ºç³»ç»Ÿå…³é”®è¿›ç¨‹
+      // ¼ì²éÊÇ·ñÎªÏµÍ³¹Ø¼ü½ø³Ì
       if (_isSystemCriticalProcess(processId)) {
-        log.LogManager.logWarning('å°è¯•å¼ºåˆ¶ç»ˆæ­¢ç³»ç»Ÿå…³é”®è¿›ç¨‹: $processId', 'ProcessManager');
+        LogManager.logWarning('³¢ÊÔÇ¿ÖÆÖÕÖ¹ÏµÍ³¹Ø¼ü½ø³Ì: $processId', 'ProcessManager');
         return false;
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // åœ¨Windowsä¸Šä½¿ç”¨PowerShellçš„Stop-Process -Forceå‘½ä»¤
+        // ÔÚWindowsÉÏÊ¹ÓÃPowerShellµÄStop-Process -ForceÃüÁî
         final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           'Stop-Process -Id $processId -Force -ErrorAction Stop'
         ]);
         
-        log.LogManager.logInfo('Windowså¼ºåˆ¶ç»ˆæ­¢è¿›ç¨‹ç»“æœ: é€€å‡ºç  ${result.exitCode}', 'ProcessManager');
+        LogManager.logInfo('WindowsÇ¿ÖÆÖÕÖ¹½ø³Ì½á¹û: ÍË³öÂë ${result.exitCode}', 'ProcessManager');
         return result.exitCode == 0;
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // åœ¨Unixç³»ç»Ÿä¸Šä½¿ç”¨kill -9å¼ºåˆ¶ç»ˆæ­¢è¿›ç¨‹
+        // ÔÚUnixÏµÍ³ÉÏÊ¹ÓÃkill -9Ç¿ÖÆÖÕÖ¹½ø³Ì
         final result = await pr.runExecutableArguments('kill', [
           '-9',
           processId.toString()
         ]);
         
-        log.LogManager.logInfo('Unixå¼ºåˆ¶ç»ˆæ­¢è¿›ç¨‹ç»“æœ: é€€å‡ºç  ${result.exitCode}', 'ProcessManager');
+        LogManager.logInfo('UnixÇ¿ÖÆÖÕÖ¹½ø³Ì½á¹û: ÍË³öÂë ${result.exitCode}', 'ProcessManager');
         return result.exitCode == 0;
       }
     } catch (e) {
-      log.LogManager.logError('å¼ºåˆ¶ç»ˆæ­¢è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('Ç¿ÖÆÖÕÖ¹½ø³ÌÊ§°Ü: $e', 'ProcessManager');
     }
 
     return false;
   }
 
-  /// è®¾ç½®è¿›ç¨‹ä¼˜å…ˆçº§
+  /// ÉèÖÃ½ø³ÌÓÅÏÈ¼¶
   Future<bool> setProcessPriority(int processId, ProcessPriority priority) async {
-    log.LogManager.logInfo('è®¾ç½®è¿›ç¨‹ID: $processId çš„ä¼˜å…ˆçº§ä¸º: $priority', 'ProcessManager');
+    LogManager.logInfo('ÉèÖÃ½ø³ÌID: $processId µÄÓÅÏÈ¼¶Îª: $priority', 'ProcessManager');
 
     try {
-      // æ£€æŸ¥è¿›ç¨‹æ˜¯å¦å­˜åœ¨
+      // ¼ì²é½ø³ÌÊÇ·ñ´æÔÚ
       if (!await isProcessRunning(processId)) {
-        log.LogManager.logWarning('è¿›ç¨‹ID: $processId ä¸å­˜åœ¨æˆ–å·²ç»ˆæ­¢', 'ProcessManager');
+        LogManager.logWarning('½ø³ÌID: $processId ²»´æÔÚ»òÒÑÖÕÖ¹', 'ProcessManager');
         return false;
       }
 
-      // æ£€æŸ¥æ˜¯å¦ä¸ºç³»ç»Ÿå…³é”®è¿›ç¨‹
+      // ¼ì²éÊÇ·ñÎªÏµÍ³¹Ø¼ü½ø³Ì
       if (_isSystemCriticalProcess(processId)) {
-        log.LogManager.logWarning('å°è¯•ä¿®æ”¹ç³»ç»Ÿå…³é”®è¿›ç¨‹ä¼˜å…ˆçº§: $processId', 'ProcessManager');
+        LogManager.logWarning('³¢ÊÔĞŞ¸ÄÏµÍ³¹Ø¼ü½ø³ÌÓÅÏÈ¼¶: $processId', 'ProcessManager');
         return false;
       }
 
@@ -919,16 +919,16 @@ class ProcessManager {
         return await _setUnixProcessPriority(processId, priority);
       }
     } catch (e) {
-      log.LogManager.logError('è®¾ç½®è¿›ç¨‹ä¼˜å…ˆçº§å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('ÉèÖÃ½ø³ÌÓÅÏÈ¼¶Ê§°Ü: $e', 'ProcessManager');
     }
 
     return false;
   }
 
-  /// åœ¨Windowsä¸Šè®¾ç½®è¿›ç¨‹ä¼˜å…ˆçº§
+  /// ÔÚWindowsÉÏÉèÖÃ½ø³ÌÓÅÏÈ¼¶
   Future<bool> _setWindowsProcessPriority(int processId, ProcessPriority priority) async {
     try {
-      // Windowsä¼˜å…ˆçº§å¸¸é‡
+      // WindowsÓÅÏÈ¼¶³£Á¿
       final Map<ProcessPriority, int> priorityValues = {
         ProcessPriority.idle: 64,
         ProcessPriority.belowNormal: 16384,
@@ -940,36 +940,36 @@ class ProcessManager {
 
       final priorityValue = priorityValues[priority]!;
 
-      // ä½¿ç”¨PowerShellè®¾ç½®è¿›ç¨‹ä¼˜å…ˆçº§
+      // Ê¹ÓÃPowerShellÉèÖÃ½ø³ÌÓÅÏÈ¼¶
       await pr.runExecutableArguments('powershell', [
         '-Command',
         "\$process = Get-Process -Id $processId; \$process.PriorityClass = [System.Diagnostics.ProcessPriorityClass]$priorityValue; \$process.PriorityClass"
       ]);
 
-      log.LogManager.logInfo('æˆåŠŸè®¾ç½®Windowsè¿›ç¨‹ä¼˜å…ˆçº§', 'ProcessManager');
+      LogManager.logInfo('³É¹¦ÉèÖÃWindows½ø³ÌÓÅÏÈ¼¶', 'ProcessManager');
       return true;
     } catch (e) {
-      log.LogManager.logError('Windowsè®¾ç½®è¿›ç¨‹ä¼˜å…ˆçº§å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('WindowsÉèÖÃ½ø³ÌÓÅÏÈ¼¶Ê§°Ü: $e', 'ProcessManager');
       return false;
     }
   }
 
-  /// åœ¨Unixç³»ç»Ÿä¸Šè®¾ç½®è¿›ç¨‹ä¼˜å…ˆçº§
+  /// ÔÚUnixÏµÍ³ÉÏÉèÖÃ½ø³ÌÓÅÏÈ¼¶
   Future<bool> _setUnixProcessPriority(int processId, ProcessPriority priority) async {
     try {
-      // Unixä¼˜å…ˆçº§å€¼ (niceå€¼)
+      // UnixÓÅÏÈ¼¶Öµ (niceÖµ)
       final Map<ProcessPriority, int> priorityValues = {
-        ProcessPriority.idle: 19,      // æœ€ä½ä¼˜å…ˆçº§
+        ProcessPriority.idle: 19,      // ×îµÍÓÅÏÈ¼¶
         ProcessPriority.belowNormal: 10,
         ProcessPriority.normal: 0,
         ProcessPriority.aboveNormal: -5,
         ProcessPriority.high: -10,
-        ProcessPriority.realtime: -20,  // æœ€é«˜ä¼˜å…ˆçº§
+        ProcessPriority.realtime: -20,  // ×î¸ßÓÅÏÈ¼¶
       };
 
       final priorityValue = priorityValues[priority]!;
 
-      // ä½¿ç”¨reniceå‘½ä»¤è®¾ç½®ä¼˜å…ˆçº§
+      // Ê¹ÓÃreniceÃüÁîÉèÖÃÓÅÏÈ¼¶
       await pr.runExecutableArguments('renice', [
         '-n',
         priorityValue.toString(),
@@ -977,33 +977,33 @@ class ProcessManager {
         processId.toString(),
       ]);
 
-      log.LogManager.logInfo('æˆåŠŸè®¾ç½®Unixè¿›ç¨‹ä¼˜å…ˆçº§', 'ProcessManager');
+      LogManager.logInfo('³É¹¦ÉèÖÃUnix½ø³ÌÓÅÏÈ¼¶', 'ProcessManager');
       return true;
     } catch (e) {
-      log.LogManager.logError('Unixè®¾ç½®è¿›ç¨‹ä¼˜å…ˆçº§å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('UnixÉèÖÃ½ø³ÌÓÅÏÈ¼¶Ê§°Ü: $e', 'ProcessManager');
       return false;
     }
   }
 
-  /// æ ¹æ®è¿›ç¨‹IDè·å–è¿›ç¨‹ä¿¡æ¯
+  /// ¸ù¾İ½ø³ÌID»ñÈ¡½ø³ÌĞÅÏ¢
   Future<ProcessInfo?> getProcessById(int processId) async {
-    log.LogManager.logInfo('è·å–è¿›ç¨‹ID: $processId çš„è¯¦ç»†ä¿¡æ¯', 'ProcessManager');
+    LogManager.logInfo('»ñÈ¡½ø³ÌID: $processId µÄÏêÏ¸ĞÅÏ¢', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
       return processes.firstWhere(
         (process) => process.processId == processId,
-        orElse: () => throw StateError('è¿›ç¨‹ä¸å­˜åœ¨'),
+        orElse: () => throw StateError('½ø³Ì²»´æÔÚ'),
       );
     } catch (e) {
-      log.LogManager.logError('è·å–è¿›ç¨‹ä¿¡æ¯å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('»ñÈ¡½ø³ÌĞÅÏ¢Ê§°Ü: $e', 'ProcessManager');
       return null;
     }
   }
 
-  /// æ ¹æ®è¿›ç¨‹åç§°è·å–è¿›ç¨‹åˆ—è¡¨
+  /// ¸ù¾İ½ø³ÌÃû³Æ»ñÈ¡½ø³ÌÁĞ±í
   Future<List<ProcessInfo>> getProcessesByName(String processName) async {
-    log.LogManager.logInfo('è·å–è¿›ç¨‹åç§°ä¸º: $processName çš„è¿›ç¨‹åˆ—è¡¨', 'ProcessManager');
+    LogManager.logInfo('»ñÈ¡½ø³ÌÃû³ÆÎª: $processName µÄ½ø³ÌÁĞ±í', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -1013,21 +1013,21 @@ class ProcessManager {
               .contains(processName.toLowerCase()))
           .toList();
     } catch (e) {
-      log.LogManager.logError('æ ¹æ®åç§°è·å–è¿›ç¨‹åˆ—è¡¨å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('¸ù¾İÃû³Æ»ñÈ¡½ø³ÌÁĞ±íÊ§°Ü: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// ç»ˆæ­¢æŒ‡å®šåç§°çš„æ‰€æœ‰è¿›ç¨‹
+  /// ÖÕÖ¹Ö¸¶¨Ãû³ÆµÄËùÓĞ½ø³Ì
   Future<int> terminateProcessesByName(String processName,
       {bool force = false}) async {
-    log.LogManager.logInfo(
-        'ç»ˆæ­¢è¿›ç¨‹åç§°ä¸º: $processName çš„æ‰€æœ‰è¿›ç¨‹, å¼ºåˆ¶: $force', 'ProcessManager');
+    LogManager.logInfo(
+        'ÖÕÖ¹½ø³ÌÃû³ÆÎª: $processName µÄËùÓĞ½ø³Ì, Ç¿ÖÆ: $force', 'ProcessManager');
 
     try {
-      // æ£€æŸ¥æ˜¯å¦ä¸ºç³»ç»Ÿå…³é”®è¿›ç¨‹
+      // ¼ì²éÊÇ·ñÎªÏµÍ³¹Ø¼ü½ø³Ì
       if (_isSystemCriticalProcessName(processName)) {
-        log.LogManager.logWarning('å°è¯•ç»ˆæ­¢ç³»ç»Ÿå…³é”®è¿›ç¨‹: $processName', 'ProcessManager');
+        LogManager.logWarning('³¢ÊÔÖÕÖ¹ÏµÍ³¹Ø¼ü½ø³Ì: $processName', 'ProcessManager');
         return 0;
       }
 
@@ -1041,19 +1041,19 @@ class ProcessManager {
         }
       }
 
-      log.LogManager.logInfo(
-          'æˆåŠŸç»ˆæ­¢äº† $terminatedCount ä¸ªåä¸º $processName çš„è¿›ç¨‹', 'ProcessManager');
+      LogManager.logInfo(
+          '³É¹¦ÖÕÖ¹ÁË $terminatedCount ¸öÃûÎª $processName µÄ½ø³Ì', 'ProcessManager');
       return terminatedCount;
     } catch (e) {
-      log.LogManager.logError('ç»ˆæ­¢è¿›ç¨‹åä¸º $processName çš„è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('ÖÕÖ¹½ø³ÌÃûÎª $processName µÄ½ø³ÌÊ§°Ü: $e', 'ProcessManager');
       return 0;
     }
   }
 
-  /// è·å–ç³»ç»Ÿèµ„æºå ç”¨æœ€é«˜çš„Nä¸ªè¿›ç¨‹
+  /// »ñÈ¡ÏµÍ³×ÊÔ´Õ¼ÓÃ×î¸ßµÄN¸ö½ø³Ì
   Future<List<ProcessInfo>> getTopProcessesByMemoryUsage(
       {int count = 10}) async {
-    log.LogManager.logInfo('è·å–å†…å­˜å ç”¨æœ€é«˜çš„ $count ä¸ªè¿›ç¨‹', 'ProcessManager');
+    LogManager.logInfo('»ñÈ¡ÄÚ´æÕ¼ÓÃ×î¸ßµÄ $count ¸ö½ø³Ì', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -1061,14 +1061,14 @@ class ProcessManager {
 
       return processes.take(count).toList();
     } catch (e) {
-      log.LogManager.logError('è·å–å†…å­˜å ç”¨æœ€é«˜çš„è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('»ñÈ¡ÄÚ´æÕ¼ÓÃ×î¸ßµÄ½ø³ÌÊ§°Ü: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// è·å–ç³»ç»Ÿèµ„æºå ç”¨æœ€é«˜çš„Nä¸ªè¿›ç¨‹ï¼ˆæŒ‰CPUï¼‰
+  /// »ñÈ¡ÏµÍ³×ÊÔ´Õ¼ÓÃ×î¸ßµÄN¸ö½ø³Ì£¨°´CPU£©
   Future<List<ProcessInfo>> getTopProcessesByCpuUsage({int count = 10}) async {
-    log.LogManager.logInfo('è·å–CPUå ç”¨æœ€é«˜çš„ $count ä¸ªè¿›ç¨‹', 'ProcessManager');
+    LogManager.logInfo('»ñÈ¡CPUÕ¼ÓÃ×î¸ßµÄ $count ¸ö½ø³Ì', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -1076,27 +1076,27 @@ class ProcessManager {
 
       return processes.take(count).toList();
     } catch (e) {
-      log.LogManager.logError('è·å–CPUå ç”¨æœ€é«˜çš„è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('»ñÈ¡CPUÕ¼ÓÃ×î¸ßµÄ½ø³ÌÊ§°Ü: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// æ£€æŸ¥æ˜¯å¦ä¸ºç³»ç»Ÿå…³é”®è¿›ç¨‹
+  /// ¼ì²éÊÇ·ñÎªÏµÍ³¹Ø¼ü½ø³Ì
   bool _isSystemCriticalProcess(int processId) {
-    // ç³»ç»Ÿå…³é”®è¿›ç¨‹é€šå¸¸PIDè¾ƒå°
+    // ÏµÍ³¹Ø¼ü½ø³ÌÍ¨³£PID½ÏĞ¡
     if (processId < 1000) {
       return true;
     }
     return false;
   }
 
-  /// æ£€æŸ¥æ˜¯å¦ä¸ºç³»ç»Ÿå…³é”®è¿›ç¨‹åç§°
+  /// ¼ì²éÊÇ·ñÎªÏµÍ³¹Ø¼ü½ø³ÌÃû³Æ
   bool _isSystemCriticalProcessName(String processName) {
     final lowerName = processName.toLowerCase();
     
-    // ç³»ç»Ÿå…³é”®è¿›ç¨‹åç§°åˆ—è¡¨ - åŒ…å«Windowså’ŒMacOSçš„å…³é”®è¿›ç¨‹
+    // ÏµÍ³¹Ø¼ü½ø³ÌÃû³ÆÁĞ±í - °üº¬WindowsºÍMacOSµÄ¹Ø¼ü½ø³Ì
     final criticalProcessNames = [
-      // Windowsç³»ç»Ÿå…³é”®è¿›ç¨‹
+      // WindowsÏµÍ³¹Ø¼ü½ø³Ì
       'System',
       'smss.exe',
       'csrss.exe',
@@ -1106,7 +1106,7 @@ class ProcessManager {
       'svchost.exe',
       'explorer.exe',
       'taskmgr.exe',
-      // MacOSç³»ç»Ÿå…³é”®è¿›ç¨‹
+      // MacOSÏµÍ³¹Ø¼ü½ø³Ì
       'launchd',
       'kernel_task',
       'launchservicesd',
@@ -1117,7 +1117,7 @@ class ProcessManager {
       'discoveryd',
       'mds_stores',
       'loginwindow',
-      // Linuxç³»ç»Ÿå…³é”®è¿›ç¨‹
+      // LinuxÏµÍ³¹Ø¼ü½ø³Ì
       'init',
       'systemd',
       'udevd',
@@ -1132,9 +1132,9 @@ class ProcessManager {
         lowerName.contains(name.toLowerCase().replaceAll('.exe', '')));
   }
 
-  /// æ„å»ºè¿›ç¨‹æ ‘ç»“æ„
+  /// ¹¹½¨½ø³ÌÊ÷½á¹¹
   Future<List<ProcessNode>> buildProcessTree() async {
-    log.LogManager.logInfo('å¼€å§‹æ„å»ºè¿›ç¨‹æ ‘', 'ProcessManager');
+    LogManager.logInfo('¿ªÊ¼¹¹½¨½ø³ÌÊ÷', 'ProcessManager');
     
     try {
       final processes = await getRunningProcesses();
@@ -1142,12 +1142,12 @@ class ProcessManager {
       final nodes = <int, ProcessNode>{};
       final rootNodes = <ProcessNode>[];
 
-      // åˆ›å»ºè¿›ç¨‹IDåˆ°è¿›ç¨‹ä¿¡æ¯çš„æ˜ å°„
+      // ´´½¨½ø³ÌIDµ½½ø³ÌĞÅÏ¢µÄÓ³Éä
       for (final process in processes) {
         processMap[process.processId] = process;
       }
 
-      // åˆ›å»ºæ‰€æœ‰è¿›ç¨‹èŠ‚ç‚¹
+      // ´´½¨ËùÓĞ½ø³Ì½Úµã
       for (final process in processes) {
         nodes[process.processId] = ProcessNode(
           process: process,
@@ -1155,40 +1155,40 @@ class ProcessManager {
         );
       }
 
-      // æ„å»ºçˆ¶å­å…³ç³»
+      // ¹¹½¨¸¸×Ó¹ØÏµ
       for (final process in processes) {
         final node = nodes[process.processId]!;
         
-        // æŸ¥æ‰¾çˆ¶è¿›ç¨‹
+        // ²éÕÒ¸¸½ø³Ì
         final parentProcess = processMap[process.parentProcessId];
         if (parentProcess != null) {
           final parentNode = nodes[process.parentProcessId];
           if (parentNode != null) {
             parentNode.children.add(node);
           } else {
-            // å¦‚æœæ‰¾ä¸åˆ°çˆ¶èŠ‚ç‚¹ï¼Œä½œä¸ºæ ¹èŠ‚ç‚¹
+            // Èç¹ûÕÒ²»µ½¸¸½Úµã£¬×÷Îª¸ù½Úµã
             rootNodes.add(node);
           }
         } else {
-          // æ²¡æœ‰çˆ¶è¿›ç¨‹æˆ–çˆ¶è¿›ç¨‹ä¸å­˜åœ¨ï¼Œä½œä¸ºæ ¹èŠ‚ç‚¹
+          // Ã»ÓĞ¸¸½ø³Ì»ò¸¸½ø³Ì²»´æÔÚ£¬×÷Îª¸ù½Úµã
           rootNodes.add(node);
         }
       }
 
-      // æŒ‰è¿›ç¨‹IDæ’åº
+      // °´½ø³ÌIDÅÅĞò
       rootNodes.sort((a, b) => a.process.processId.compareTo(b.process.processId));
       
-      log.LogManager.logInfo('è¿›ç¨‹æ ‘æ„å»ºå®Œæˆï¼Œå…±${rootNodes.length}ä¸ªæ ¹è¿›ç¨‹', 'ProcessManager');
+      LogManager.logInfo('½ø³ÌÊ÷¹¹½¨Íê³É£¬¹²${rootNodes.length}¸ö¸ù½ø³Ì', 'ProcessManager');
       return rootNodes;
     } catch (e) {
-      log.LogManager.logError('æ„å»ºè¿›ç¨‹æ ‘å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('¹¹½¨½ø³ÌÊ÷Ê§°Ü: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// è·å–æŒ‡å®šè¿›ç¨‹çš„å­è¿›ç¨‹
+  /// »ñÈ¡Ö¸¶¨½ø³ÌµÄ×Ó½ø³Ì
   Future<List<ProcessInfo>> getChildProcesses(int parentProcessId) async {
-    log.LogManager.logInfo('è·å–çˆ¶è¿›ç¨‹ID: $parentProcessId çš„å­è¿›ç¨‹', 'ProcessManager');
+    LogManager.logInfo('»ñÈ¡¸¸½ø³ÌID: $parentProcessId µÄ×Ó½ø³Ì', 'ProcessManager');
     
     try {
       final processes = await getRunningProcesses();
@@ -1196,39 +1196,39 @@ class ProcessManager {
           .where((process) => process.parentProcessId == parentProcessId)
           .toList();
       
-      log.LogManager.logInfo('æ‰¾åˆ°${childProcesses.length}ä¸ªå­è¿›ç¨‹', 'ProcessManager');
+      LogManager.logInfo('ÕÒµ½${childProcesses.length}¸ö×Ó½ø³Ì', 'ProcessManager');
       return childProcesses;
     } catch (e) {
-      log.LogManager.logError('è·å–å­è¿›ç¨‹å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('»ñÈ¡×Ó½ø³ÌÊ§°Ü: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// é€’å½’ç»ˆæ­¢è¿›ç¨‹åŠå…¶æ‰€æœ‰å­è¿›ç¨‹
+  /// µİ¹éÖÕÖ¹½ø³Ì¼°ÆäËùÓĞ×Ó½ø³Ì
   Future<int> terminateProcessTree(int processId, {bool force = false}) async {
-    log.LogManager.logInfo('é€’å½’ç»ˆæ­¢è¿›ç¨‹æ ‘ï¼Œæ ¹è¿›ç¨‹ID: $processId, å¼ºåˆ¶: $force', 'ProcessManager');
+    LogManager.logInfo('µİ¹éÖÕÖ¹½ø³ÌÊ÷£¬¸ù½ø³ÌID: $processId, Ç¿ÖÆ: $force', 'ProcessManager');
     
     int terminatedCount = 0;
     
     try {
-      // é¦–å…ˆè·å–æ‰€æœ‰å­è¿›ç¨‹
+      // Ê×ÏÈ»ñÈ¡ËùÓĞ×Ó½ø³Ì
       final childProcesses = await getChildProcesses(processId);
       
-      // é€’å½’ç»ˆæ­¢å­è¿›ç¨‹
+      // µİ¹éÖÕÖ¹×Ó½ø³Ì
       for (final childProcess in childProcesses) {
         terminatedCount += await terminateProcessTree(childProcess.processId, force: force);
       }
       
-      // æœ€åç»ˆæ­¢çˆ¶è¿›ç¨‹
+      // ×îºóÖÕÖ¹¸¸½ø³Ì
       final success = await terminateProcess(processId, force: force);
       if (success) {
         terminatedCount++;
       }
       
-      log.LogManager.logInfo('è¿›ç¨‹æ ‘ç»ˆæ­¢å®Œæˆï¼Œå…±ç»ˆæ­¢$terminatedCountä¸ªè¿›ç¨‹', 'ProcessManager');
+      LogManager.logInfo('½ø³ÌÊ÷ÖÕÖ¹Íê³É£¬¹²ÖÕÖ¹$terminatedCount¸ö½ø³Ì', 'ProcessManager');
       return terminatedCount;
     } catch (e) {
-      log.LogManager.logError('ç»ˆæ­¢è¿›ç¨‹æ ‘å¤±è´¥: $e', 'ProcessManager');
+      LogManager.logError('ÖÕÖ¹½ø³ÌÊ÷Ê§°Ü: $e', 'ProcessManager');
       return terminatedCount;
     }
   }

@@ -335,7 +335,45 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                     networkProvider.networkInterfaces.isEmpty
                         ? const Center(child: Text('未找到网络适配器'))
                         : Column(
-                            children: networkProvider.networkInterfaces.map((adapterInfo) {
+                            children: networkProvider.networkInterfaces.map((dynamic adapterInfo) {
+                              // 使用try-catch安全地访问属性
+                              String getName() {
+                                try { return adapterInfo.name?.toString() ?? '未知'; } catch (_) { return '未知'; }
+                              }
+                              bool isActive() {
+                                try { return adapterInfo.isActive ?? false; } catch (_) { return false; }
+                              }
+                              String getMacAddress() {
+                                try { return adapterInfo.macAddress?.toString() ?? '未知'; } catch (_) { return '未知'; }
+                              }
+                              String getIPv4Address() {
+                                try {
+                                  if (adapterInfo.ipv4Addresses != null && adapterInfo.ipv4Addresses.isNotEmpty) {
+                                    return adapterInfo.ipv4Addresses.first?.toString() ?? '未知';
+                                  }
+                                  return '未知';
+                                } catch (_) { return '未知'; }
+                              }
+                              String getIPv6Address() {
+                                try {
+                                  if (adapterInfo.ipv6Addresses != null && adapterInfo.ipv6Addresses.isNotEmpty) {
+                                    return adapterInfo.ipv6Addresses.first?.toString() ?? '未知';
+                                  }
+                                  return '未知';
+                                } catch (_) { return '未知'; }
+                              }
+                              String getMTU() {
+                                try { return adapterInfo.mtu?.toString() ?? '未知'; } catch (_) { return '未知'; }
+                              }
+                              String getSpeed() {
+                                try {
+                                  if (adapterInfo.speedMbps != null && adapterInfo.speedMbps > 0) {
+                                    return '${adapterInfo.speedMbps} Mbps';
+                                  }
+                                  return '未知';
+                                } catch (_) { return '未知'; }
+                              }
+                              
                               return Card(
                                 margin: const EdgeInsets.only(bottom: 16),
                                 child: Padding(
@@ -347,7 +385,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(adapterInfo.name,
+                                          Text(getName(),
                                               style: const TextStyle(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold)),
@@ -355,11 +393,11 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 8, vertical: 2),
                                             decoration: BoxDecoration(
-                                              color: adapterInfo.isActive ? Colors.green : Colors.grey, // 活动接口显示绿色
+                                              color: isActive() ? Colors.green : Colors.grey, // 活动接口显示绿色
                                               borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(
-                                              adapterInfo.isActive ? '已连接' : '未连接',
+                                              isActive() ? '已连接' : '未连接',
                                               style: const TextStyle(
                                                   color: Colors.white, fontSize: 12),
                                             ),
@@ -370,15 +408,15 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text('MAC地址: ${adapterInfo.macAddress}',
+                                          Text('MAC地址: ${getMacAddress()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('IPv4地址: ${adapterInfo.ipv4Addresses.isNotEmpty ? adapterInfo.ipv4Addresses.first : '未知'}',
+                                          Text('IPv4地址: ${getIPv4Address()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('IPv6地址: ${adapterInfo.ipv6Addresses.isNotEmpty ? adapterInfo.ipv6Addresses.first : '未知'}',
+                                          Text('IPv6地址: ${getIPv6Address()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('MTU: ${adapterInfo.mtu}',
+                                          Text('MTU: ${getMTU()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('速度: ${adapterInfo.speedMbps > 0 ? '${adapterInfo.speedMbps} Mbps' : '未知'}',
+                                          Text('速度: ${getSpeed()}',
                                               style: const TextStyle(fontSize: 14)),
                                           // 网关信息在NetworkInterfaceInfo类中未提供
                                           Text('网关: 未知',

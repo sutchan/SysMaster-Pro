@@ -1,6 +1,5 @@
 ﻿// 导入必要的包
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'screens/home_screen.dart';
 import 'screens/log_viewer_screen.dart';
@@ -12,11 +11,14 @@ import 'screens/network_monitor_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/performance_monitor_screen.dart';
 import 'screens/cleanup_history_screen.dart';
+import 'pages/maintenance_center_page.dart'; // 导入维护中心页面
 import 'modules/log_manager.dart' as log;
 
 import 'utils/config_manager.dart';
 import 'utils/system_optimizer_util.dart';
+import 'package:provider/provider.dart'; // 使用标准Provider
 import 'models/app_config.dart';
+import 'providers/system_maintenance_provider.dart';
 import 'widgets/side_navigation.dart';
 
 
@@ -47,21 +49,29 @@ void main() async {
     // 注意：实际配置将在性能监控提供者初始化时加载
     
     // 启动应用程序并应用主题配置
-    runApp(
-      ProviderScope(
-        child: SysMasterApp(config: config),
-      ),
-    );
+      runApp(
+        MultiProvider(
+          providers: [
+            Provider<AppConfig>.value(value: config),
+            ChangeNotifierProvider(create: (_) => SystemMaintenanceProvider()),
+          ],
+          child: SysMasterApp(config: config),
+        ),
+      );
   } catch (e) {
     // 如果加载配置失败，使用默认配置
     log.LogManager.logError('加载配置失败，使用默认配置: $e', 'main');
     // 系统工具将在需要时初始化
 
     runApp(
-      ProviderScope(
-        child: SysMasterApp(config: AppConfig.defaultConfig()),
-      ),
-    );
+        MultiProvider(
+          providers: [
+            Provider<AppConfig>.value(value: AppConfig.defaultConfig()),
+            ChangeNotifierProvider(create: (_) => SystemMaintenanceProvider()),
+          ],
+          child: SysMasterApp(config: AppConfig.defaultConfig()),
+        ),
+      );
   }
 }
 
@@ -181,6 +191,8 @@ class _MainNavigatorState extends State<MainNavigator> {
   final List<Widget> _pages = [
     HomeScreen(),
     PerformanceMonitorScreen(),
+    // 添加维护中心页面
+    MaintenanceCenterPage(),
     // Web平台上显示系统优化功能的占位符
     kIsWeb ? PlaceholderScreen(title: '系统优化 (Web版限制)') : SystemOptimizerScreen(),
     // Web平台上显示磁盘管理功能的占位符

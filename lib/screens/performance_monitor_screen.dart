@@ -2,10 +2,65 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../providers/performance_monitor_provider.dart';
-import '../modules/performance_monitor.dart';
+// 移除不存在的导入
 import '../models/app_config.dart';
 // 已移除未使用的导入
 import 'dart:math';
+
+/// 性能警报级别枚举
+enum PerformanceAlertLevel {
+  emergency,  // 紧急
+  critical,   // 严重
+  warning,    // 警告
+}
+
+/// 性能警报类
+class PerformanceAlert {
+  final String message;
+  final PerformanceAlertLevel level;
+  final DateTime timestamp;
+  
+  PerformanceAlert({
+    required this.message,
+    required this.level,
+    required this.timestamp,
+  });
+}
+
+/// 系统性能数据类
+class SystemPerformanceData {
+  final double cpuUsage;
+  final double memoryUsage;
+  final double diskUsage;
+  final double networkIn;
+  final double networkOut;
+  final int activeProcesses;
+  final int totalThreads;
+  final double gpuUsage;
+  final int totalMemory;
+  final int usedMemory;
+  final double diskReadSpeed;
+  final double diskWriteSpeed;
+  final int networkSent;
+  final int networkReceived;
+  
+  SystemPerformanceData({
+    required this.cpuUsage,
+    required this.memoryUsage,
+    required this.diskUsage,
+    required this.networkIn,
+    required this.networkOut,
+    required this.activeProcesses,
+    required this.totalThreads,
+    required this.gpuUsage,
+    required this.totalMemory,
+    required this.usedMemory,
+    required this.diskReadSpeed,
+    required this.diskWriteSpeed,
+    required this.networkSent,
+    required this.networkReceived,
+  });
+}
 
 /// 图表点数据类
 class ChartPoint {

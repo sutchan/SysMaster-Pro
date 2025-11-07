@@ -1,36 +1,36 @@
-ï»¿import 'dart:async';
-import '../models/app_config.dart' hide CleanupType, MemoryCleanLevel; // éšè— models ä¸­çš„å†²çªç±»å‹
-import 'log_manager.dart' as log;
+import 'dart:async';
+import '../models/app_config.dart' hide CleanupType, MemoryCleanLevel; // Òş²Ø models ÖĞµÄ³åÍ»ÀàĞÍ
+import '../modules/log_manager.dart';
 import 'memory_cleaner.dart' show MemoryCleaner, MemoryCleanLevel, CleanupType;
 import 'performance_monitor.dart';
 import 'system_optimizer.dart';
-// æš‚æ—¶æ³¨é‡Šå¯¼å…¥ä»¥è§£å†³æ„å»ºé—®é¢˜
+// ÔİÊ±×¢ÊÍµ¼ÈëÒÔ½â¾ö¹¹½¨ÎÊÌâ
 
-/// ç³»ç»Ÿç»´æŠ¤è°ƒåº¦å™¨çŠ¶æ€æšä¸¾
+/// ÏµÍ³Î¬»¤µ÷¶ÈÆ÷×´Ì¬Ã¶¾Ù
 enum MaintenanceSchedulerState {
-  idle,      // ç©ºé—²çŠ¶æ€
-  running,   // æ­£åœ¨è¿è¡Œ
-  paused,    // å·²æš‚åœ
-  completed, // å·²å®Œæˆ
-  error,     // å‘ç”Ÿé”™è¯¯
+  idle,      // ¿ÕÏĞ×´Ì¬
+  running,   // ÕıÔÚÔËĞĞ
+  paused,    // ÒÑÔİÍ£
+  completed, // ÒÑÍê³É
+  error,     // ·¢Éú´íÎó
 }
 
-/// ç³»ç»Ÿç»´æŠ¤ä»»åŠ¡ç±»å‹æšä¸¾
+/// ÏµÍ³Î¬»¤ÈÎÎñÀàĞÍÃ¶¾Ù
 enum MaintenanceTaskType {
-  memoryCleanup,    // å†…å­˜æ¸…ç†
-  systemOptimization, // ç³»ç»Ÿä¼˜åŒ–
-  diskCleanup,      // ç£ç›˜æ¸…ç†
-  performanceMonitor, // æ€§èƒ½ç›‘æ§
-  allTasks,         // æ‰€æœ‰ä»»åŠ¡
+  memoryCleanup,    // ÄÚ´æÇåÀí
+  systemOptimization, // ÏµÍ³ÓÅ»¯
+  diskCleanup,      // ´ÅÅÌÇåÀí
+  performanceMonitor, // ĞÔÄÜ¼à¿Ø
+  allTasks,         // ËùÓĞÈÎÎñ
 }
 
-/// ç³»ç»Ÿç»´æŠ¤ç»“æœç±»
+/// ÏµÍ³Î¬»¤½á¹ûÀà
 class MaintenanceResult {
-  final bool success;                // æ˜¯å¦æˆåŠŸ
-  final Map<String, dynamic> results; // å„ä»»åŠ¡ç»“æœ
-  final String errorMessage;         // é”™è¯¯ä¿¡æ¯
-  final int totalFreedSpaceMB;       // æ€»å…±é‡Šæ”¾ç©ºé—´(MB)
-  final int totalCleanedFiles;       // æ€»å…±æ¸…ç†æ–‡ä»¶æ•°
+  final bool success;                // ÊÇ·ñ³É¹¦
+  final Map<String, dynamic> results; // ¸÷ÈÎÎñ½á¹û
+  final String errorMessage;         // ´íÎóĞÅÏ¢
+  final int totalFreedSpaceMB;       // ×Ü¹²ÊÍ·Å¿Õ¼ä(MB)
+  final int totalCleanedFiles;       // ×Ü¹²ÇåÀíÎÄ¼şÊı
 
   MaintenanceResult({
     required this.success,
@@ -51,12 +51,12 @@ class MaintenanceResult {
   }
 }
 
-/// ç³»ç»Ÿç»´æŠ¤è¿›åº¦ç±»
+/// ÏµÍ³Î¬»¤½ø¶ÈÀà
 class MaintenanceProgress {
-  final String taskName;      // å½“å‰ä»»åŠ¡åç§°
-  final double progress;      // è¿›åº¦(0.0-1.0)
-  final String statusMessage; // çŠ¶æ€æ¶ˆæ¯
-  final bool isCompleted;     // æ˜¯å¦å®Œæˆ
+  final String taskName;      // µ±Ç°ÈÎÎñÃû³Æ
+  final double progress;      // ½ø¶È(0.0-1.0)
+  final String statusMessage; // ×´Ì¬ÏûÏ¢
+  final bool isCompleted;     // ÊÇ·ñÍê³É
 
   MaintenanceProgress({
     required this.taskName,
@@ -66,18 +66,18 @@ class MaintenanceProgress {
   });
 }
 
-/// ç³»ç»Ÿç»´æŠ¤è°ƒåº¦å™¨ç±» - è´Ÿè´£åè°ƒå†…å­˜æ¸…ç†ã€æ€§èƒ½ç›‘æ§å’Œç³»ç»Ÿä¼˜åŒ–
+/// ÏµÍ³Î¬»¤µ÷¶ÈÆ÷Àà - ¸ºÔğĞ­µ÷ÄÚ´æÇåÀí¡¢ĞÔÄÜ¼à¿ØºÍÏµÍ³ÓÅ»¯
 class SystemMaintenanceScheduler {
   static final SystemMaintenanceScheduler _instance = SystemMaintenanceScheduler._internal();
   factory SystemMaintenanceScheduler() => _instance;
 
-  // æ¨¡å—å®ä¾‹
+  // Ä£¿éÊµÀı
   late final MemoryCleaner _memoryCleaner;
   late final PerformanceMonitor _performanceMonitor;
   late final SystemOptimizer _systemOptimizer;
-  // æš‚æ—¶æ³¨é‡Šä»¥è§£å†³æ„å»ºé—®é¢˜
+  // ÔİÊ±×¢ÊÍÒÔ½â¾ö¹¹½¨ÎÊÌâ
 
-  // çŠ¶æ€æ§åˆ¶
+  // ×´Ì¬¿ØÖÆ
   MaintenanceSchedulerState _state = MaintenanceSchedulerState.idle;
   final StreamController<MaintenanceProgress> _progressController = StreamController<MaintenanceProgress>.broadcast();
   final StreamController<MaintenanceResult> _resultController = StreamController<MaintenanceResult>.broadcast();
@@ -85,7 +85,7 @@ class SystemMaintenanceScheduler {
   List<String> _activeTasks = [];
   bool _isPaused = false;
 
-  // é…ç½®
+  // ÅäÖÃ
   bool _autoMaintenanceEnabled = false;
   Duration _autoMaintenanceInterval = const Duration(days: 1);
   List<MaintenanceTaskType> _scheduledTasks = [MaintenanceTaskType.memoryCleanup];
@@ -94,82 +94,82 @@ class SystemMaintenanceScheduler {
     _memoryCleaner = MemoryCleaner();
     _performanceMonitor = PerformanceMonitor();
     _systemOptimizer = SystemOptimizer();
-    // æš‚æ—¶æ³¨é‡Šä»¥è§£å†³æ„å»ºé—®é¢˜
-    log.LogManager.logInfo('ç³»ç»Ÿç»´æŠ¤è°ƒåº¦å™¨åˆå§‹åŒ–å®Œæˆ', 'SystemMaintenanceScheduler');
+    // ÔİÊ±×¢ÊÍÒÔ½â¾ö¹¹½¨ÎÊÌâ
+    LogManager.logInfo('ÏµÍ³Î¬»¤µ÷¶ÈÆ÷³õÊ¼»¯Íê³É', 'SystemMaintenanceScheduler');
   }
 
-  /// åˆå§‹åŒ–è°ƒåº¦å™¨
+  /// ³õÊ¼»¯µ÷¶ÈÆ÷
   void initialize(AppConfig config) {
-    _autoMaintenanceEnabled = config.autoCleanupEnabled; // ä½¿ç”¨å·²å­˜åœ¨çš„ autoCleanupEnabled
-    _autoMaintenanceInterval = Duration(hours: 24); // ä½¿ç”¨é»˜è®¤å€¼ 24 å°æ—¶
+    _autoMaintenanceEnabled = config.autoCleanupEnabled; // Ê¹ÓÃÒÑ´æÔÚµÄ autoCleanupEnabled
+    _autoMaintenanceInterval = Duration(hours: 24); // Ê¹ÓÃÄ¬ÈÏÖµ 24 Ğ¡Ê±
     _scheduledTasks = _getScheduledTasksFromConfig(config);
     
-    // åˆå§‹åŒ–æ€§èƒ½ç›‘æ§ï¼Œä½¿ç”¨é»˜è®¤å€¼æˆ–å·²å­˜åœ¨çš„é…ç½®
+    // ³õÊ¼»¯ĞÔÄÜ¼à¿Ø£¬Ê¹ÓÃÄ¬ÈÏÖµ»òÒÑ´æÔÚµÄÅäÖÃ
     _performanceMonitor.initialize(
-      samplingInterval: config.refreshRate, // ä½¿ç”¨ refreshRateï¼Œå› ä¸ºå®ƒå·²ç»æœ‰é»˜è®¤å€¼
+      samplingInterval: config.refreshRate, // Ê¹ÓÃ refreshRate£¬ÒòÎªËüÒÑ¾­ÓĞÄ¬ÈÏÖµ
     );
 
-    log.LogManager.logInfo('ç³»ç»Ÿç»´æŠ¤è°ƒåº¦å™¨é…ç½®å·²æ›´æ–°', 'SystemMaintenanceScheduler');
-    log.LogManager.logDebug('è‡ªåŠ¨ç»´æŠ¤: $_autoMaintenanceEnabled, é—´éš”: $_autoMaintenanceInterval, ä»»åŠ¡: $_scheduledTasks', 'SystemMaintenanceScheduler');
+    LogManager.logInfo('ÏµÍ³Î¬»¤µ÷¶ÈÆ÷ÅäÖÃÒÑ¸üĞÂ', 'SystemMaintenanceScheduler');
+    LogManager.logDebug('×Ô¶¯Î¬»¤: $_autoMaintenanceEnabled, ¼ä¸ô: $_autoMaintenanceInterval, ÈÎÎñ: $_scheduledTasks', 'SystemMaintenanceScheduler');
 
-    // å¦‚æœå¯ç”¨äº†è‡ªåŠ¨ç»´æŠ¤ï¼Œè®¾ç½®å®šæœŸä»»åŠ¡
+    // Èç¹ûÆôÓÃÁË×Ô¶¯Î¬»¤£¬ÉèÖÃ¶¨ÆÚÈÎÎñ
     if (_autoMaintenanceEnabled) {
       _setupScheduledMaintenance();
     }
   }
 
-  /// ä»é…ç½®è·å–è°ƒåº¦ä»»åŠ¡åˆ—è¡¨
+  /// ´ÓÅäÖÃ»ñÈ¡µ÷¶ÈÈÎÎñÁĞ±í
   List<MaintenanceTaskType> _getScheduledTasksFromConfig(AppConfig config) {
     final tasks = <MaintenanceTaskType>[];
     
-    // ä½¿ç”¨ autoCleanupEnabled æ›¿ä»£ä¸å­˜åœ¨çš„ autoMemoryCleanup
+    // Ê¹ÓÃ autoCleanupEnabled Ìæ´ú²»´æÔÚµÄ autoMemoryCleanup
     if (config.autoCleanupEnabled) {
       tasks.add(MaintenanceTaskType.memoryCleanup);
     }
     
-    // ä½¿ç”¨ autoCleanupEnabled æ›¿ä»£ä¸å­˜åœ¨çš„ autoMaintenanceEnabled
+    // Ê¹ÓÃ autoCleanupEnabled Ìæ´ú²»´æÔÚµÄ autoMaintenanceEnabled
     if (config.autoCleanupEnabled) {
       tasks.add(MaintenanceTaskType.systemOptimization);
     }
     
-    // æ€§èƒ½ç›‘æ§æ€»æ˜¯è¿è¡Œï¼Œä¸éœ€è¦æ·»åŠ åˆ°è°ƒåº¦ä»»åŠ¡ä¸­
+    // ĞÔÄÜ¼à¿Ø×ÜÊÇÔËĞĞ£¬²»ĞèÒªÌí¼Óµ½µ÷¶ÈÈÎÎñÖĞ
     return tasks;
   }
 
-  /// è®¾ç½®å®šæœŸç»´æŠ¤ä»»åŠ¡
+  /// ÉèÖÃ¶¨ÆÚÎ¬»¤ÈÎÎñ
   void _setupScheduledMaintenance() {
-    // å–æ¶ˆç°æœ‰å®šæ—¶å™¨
+    // È¡ÏûÏÖÓĞ¶¨Ê±Æ÷
     _cancelScheduledMaintenance();
     
-    log.LogManager.logInfo('è®¾ç½®å®šæœŸç»´æŠ¤ä»»åŠ¡ï¼Œé—´éš”: $_autoMaintenanceInterval', 'SystemMaintenanceScheduler');
+    LogManager.logInfo('ÉèÖÃ¶¨ÆÚÎ¬»¤ÈÎÎñ£¬¼ä¸ô: $_autoMaintenanceInterval', 'SystemMaintenanceScheduler');
     
-    // è®¾ç½®æ–°å®šæ—¶å™¨
+    // ÉèÖÃĞÂ¶¨Ê±Æ÷
     _scheduledTaskTimer = Timer.periodic(_autoMaintenanceInterval, (timer) async {
-      log.LogManager.logInfo('æ‰§è¡Œå®šæœŸç»´æŠ¤ä»»åŠ¡', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('Ö´ĞĞ¶¨ÆÚÎ¬»¤ÈÎÎñ', 'SystemMaintenanceScheduler');
       try {
         await performMaintenance(_scheduledTasks);
       } catch (e) {
-        log.LogManager.logError('å®šæœŸç»´æŠ¤ä»»åŠ¡æ‰§è¡Œå¤±è´¥: $e', 'SystemMaintenanceScheduler');
+        LogManager.logError('¶¨ÆÚÎ¬»¤ÈÎÎñÖ´ĞĞÊ§°Ü: $e', 'SystemMaintenanceScheduler');
       }
     });
   }
 
-  /// å–æ¶ˆå®šæœŸç»´æŠ¤ä»»åŠ¡
+  /// È¡Ïû¶¨ÆÚÎ¬»¤ÈÎÎñ
   void _cancelScheduledMaintenance() {
     if (_scheduledTaskTimer != null) {
       _scheduledTaskTimer?.cancel();
       _scheduledTaskTimer = null;
-      log.LogManager.logInfo('å®šæœŸç»´æŠ¤ä»»åŠ¡å·²å–æ¶ˆ', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('¶¨ÆÚÎ¬»¤ÈÎÎñÒÑÈ¡Ïû', 'SystemMaintenanceScheduler');
     }
   }
 
-  /// æ‰§è¡Œç³»ç»Ÿç»´æŠ¤ä»»åŠ¡
+  /// Ö´ĞĞÏµÍ³Î¬»¤ÈÎÎñ
   Future<MaintenanceResult> performMaintenance(List<MaintenanceTaskType> taskTypes) async {
     if (_state == MaintenanceSchedulerState.running) {
-      log.LogManager.logWarning('ç»´æŠ¤ä»»åŠ¡å·²ç»åœ¨è¿è¡Œä¸­', 'SystemMaintenanceScheduler');
+      LogManager.logWarning('Î¬»¤ÈÎÎñÒÑ¾­ÔÚÔËĞĞÖĞ', 'SystemMaintenanceScheduler');
       return MaintenanceResult(
         success: false,
-        errorMessage: 'ç»´æŠ¤ä»»åŠ¡å·²ç»åœ¨è¿è¡Œä¸­',
+        errorMessage: 'Î¬»¤ÈÎÎñÒÑ¾­ÔÚÔËĞĞÖĞ',
       );
     }
 
@@ -180,12 +180,12 @@ class SystemMaintenanceScheduler {
     int totalCleanedFiles = 0;
 
     try {
-      log.LogManager.logInfo('å¼€å§‹æ‰§è¡Œç»´æŠ¤ä»»åŠ¡: ${taskTypes.join(', ')}', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('¿ªÊ¼Ö´ĞĞÎ¬»¤ÈÎÎñ: ${taskTypes.join(', ')}', 'SystemMaintenanceScheduler');
       
-      // é‡ç½®æš‚åœçŠ¶æ€
+      // ÖØÖÃÔİÍ£×´Ì¬
       _isPaused = false;
       
-      // éå†æ‰§è¡Œæ¯ä¸ªä»»åŠ¡
+      // ±éÀúÖ´ĞĞÃ¿¸öÈÎÎñ
       for (int i = 0; i < taskTypes.length && !_isPaused; i++) {
         final taskType = taskTypes[i];
         final taskProgress = (i + 1) / taskTypes.length;
@@ -205,18 +205,18 @@ class SystemMaintenanceScheduler {
             break;
           case MaintenanceTaskType.allTasks:
             await _executeAllTasks(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress);
-            i = taskTypes.length; // è·³è¿‡å…¶ä»–ä»»åŠ¡ï¼Œå› ä¸ºå·²ç»æ‰§è¡Œäº†æ‰€æœ‰ä»»åŠ¡
+            i = taskTypes.length; // Ìø¹ıÆäËûÈÎÎñ£¬ÒòÎªÒÑ¾­Ö´ĞĞÁËËùÓĞÈÎÎñ
             break;
         }
       }
       
-      // æ£€æŸ¥æ˜¯å¦è¢«æš‚åœ
+      // ¼ì²éÊÇ·ñ±»ÔİÍ£
       if (_isPaused) {
         _state = MaintenanceSchedulerState.paused;
-        log.LogManager.logInfo('ç»´æŠ¤ä»»åŠ¡å·²æš‚åœ', 'SystemMaintenanceScheduler');
+        LogManager.logInfo('Î¬»¤ÈÎÎñÒÑÔİÍ£', 'SystemMaintenanceScheduler');
         return MaintenanceResult(
           success: false,
-          errorMessage: 'ç»´æŠ¤ä»»åŠ¡å·²æš‚åœ',
+          errorMessage: 'Î¬»¤ÈÎÎñÒÑÔİÍ£',
           results: results,
           totalFreedSpaceMB: totalFreedSpaceMB,
           totalCleanedFiles: totalCleanedFiles,
@@ -224,7 +224,7 @@ class SystemMaintenanceScheduler {
       }
       
       _state = MaintenanceSchedulerState.completed;
-      log.LogManager.logInfo('æ‰€æœ‰ç»´æŠ¤ä»»åŠ¡æ‰§è¡Œå®Œæˆ', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('ËùÓĞÎ¬»¤ÈÎÎñÖ´ĞĞÍê³É', 'SystemMaintenanceScheduler');
       
       final finalResult = MaintenanceResult(
         success: true,
@@ -238,7 +238,7 @@ class SystemMaintenanceScheduler {
       
     } catch (e, stackTrace) {
       _state = MaintenanceSchedulerState.error;
-      log.LogManager.logError('ç»´æŠ¤ä»»åŠ¡æ‰§è¡Œå¤±è´¥: $e\n$stackTrace', 'SystemMaintenanceScheduler');
+      LogManager.logError('Î¬»¤ÈÎÎñÖ´ĞĞÊ§°Ü: $e\n$stackTrace', 'SystemMaintenanceScheduler');
       
       final errorResult = MaintenanceResult(
         success: false,
@@ -252,52 +252,52 @@ class SystemMaintenanceScheduler {
       return errorResult;
     } finally {
       _activeTasks.clear();
-      // å‘é€å®Œæˆè¿›åº¦
+      // ·¢ËÍÍê³É½ø¶È
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'ç³»ç»Ÿç»´æŠ¤',
+          taskName: 'ÏµÍ³Î¬»¤',
           progress: 1.0,
-          statusMessage: _state == MaintenanceSchedulerState.completed ? 'ç»´æŠ¤å®Œæˆ' : 
-                        _state == MaintenanceSchedulerState.paused ? 'ç»´æŠ¤å·²æš‚åœ' : 'ç»´æŠ¤å¤±è´¥',
+          statusMessage: _state == MaintenanceSchedulerState.completed ? 'Î¬»¤Íê³É' : 
+                        _state == MaintenanceSchedulerState.paused ? 'Î¬»¤ÒÑÔİÍ£' : 'Î¬»¤Ê§°Ü',
           isCompleted: _state == MaintenanceSchedulerState.completed,
         ),
       );
     }
   }
 
-  /// æ‰§è¡Œå†…å­˜æ¸…ç†ä»»åŠ¡
+  /// Ö´ĞĞÄÚ´æÇåÀíÈÎÎñ
   Future<void> _executeMemoryCleanup(
       Map<String, dynamic> results,
       int totalFreedSpaceMB,
       int totalCleanedFiles,
       double taskProgress) async {
-    log.LogManager.logInfo('å¼€å§‹æ‰§è¡Œå†…å­˜æ¸…ç†ä»»åŠ¡', 'SystemMaintenanceScheduler');
+    LogManager.logInfo('¿ªÊ¼Ö´ĞĞÄÚ´æÇåÀíÈÎÎñ', 'SystemMaintenanceScheduler');
     _progressController.add(
       MaintenanceProgress(
-        taskName: 'å†…å­˜æ¸…ç†',
+        taskName: 'ÄÚ´æÇåÀí',
         progress: 0.0,
-        statusMessage: 'å‡†å¤‡æ¸…ç†ç³»ç»Ÿå†…å­˜',
+        statusMessage: '×¼±¸ÇåÀíÏµÍ³ÄÚ´æ',
       ),
     );
 
     try {
-      // æ‰§è¡Œå†…å­˜æ¸…ç† - ç”±äºMemoryCleaneræ²¡æœ‰æä¾›è¿›åº¦æµï¼Œè¿™é‡Œç›´æ¥æ›´æ–°è¿›åº¦
+      // Ö´ĞĞÄÚ´æÇåÀí - ÓÉÓÚMemoryCleanerÃ»ÓĞÌá¹©½ø¶ÈÁ÷£¬ÕâÀïÖ±½Ó¸üĞÂ½ø¶È
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'å†…å­˜æ¸…ç†',
-          progress: taskProgress + 0.1, // å¢åŠ 10%ä½œä¸ºä¸­é—´è¿›åº¦
-          statusMessage: 'æ­£åœ¨æ‰§è¡Œå†…å­˜æ¸…ç†...',
+          taskName: 'ÄÚ´æÇåÀí',
+          progress: taskProgress + 0.1, // Ôö¼Ó10%×÷ÎªÖĞ¼ä½ø¶È
+          statusMessage: 'ÕıÔÚÖ´ĞĞÄÚ´æÇåÀí...',
         ),
       );
 
-      // æ‰§è¡Œå†…å­˜æ¸…ç†
-      // å‡è®¾ cleanMemoryAsync éœ€è¦ level å’Œ cleanupTypes ä¸¤ä¸ªå‚æ•°
+      // Ö´ĞĞÄÚ´æÇåÀí
+      // ¼ÙÉè cleanMemoryAsync ĞèÒª level ºÍ cleanupTypes Á½¸ö²ÎÊı
       final cleanupResult = await _memoryCleaner.cleanMemoryAsync(
         MemoryCleanLevel.normal,
         [CleanupType.fileSystemCache, CleanupType.tempFiles],
       );
       
-      // æ‰‹åŠ¨æ„å»ºç»“æœï¼Œå› ä¸ºMemoryCleanupResultæ²¡æœ‰toJsonæ–¹æ³•
+      // ÊÖ¶¯¹¹½¨½á¹û£¬ÒòÎªMemoryCleanupResultÃ»ÓĞtoJson·½·¨
       results['memoryCleanup'] = {
         'success': cleanupResult.success,
         'message': cleanupResult.message,
@@ -305,88 +305,88 @@ class SystemMaintenanceScheduler {
         'timestamp': cleanupResult.timestamp.toIso8601String(),
       };
       
-      // ä½¿ç”¨freedMemoryMBè€Œä¸æ˜¯cleanedSpaceMB
-      totalFreedSpaceMB = (totalFreedSpaceMB + cleanupResult.freedMemoryMB).toInt(); // ç¡®ä¿ç»“æœæ˜¯ int ç±»å‹
-      // MemoryCleanupResultæ²¡æœ‰cleanedFileså±æ€§ï¼Œè¿™é‡Œä¸å¢åŠ 
+      // Ê¹ÓÃfreedMemoryMB¶ø²»ÊÇcleanedSpaceMB
+      totalFreedSpaceMB = (totalFreedSpaceMB + cleanupResult.freedMemoryMB).toInt(); // È·±£½á¹ûÊÇ int ÀàĞÍ
+      // MemoryCleanupResultÃ»ÓĞcleanedFilesÊôĞÔ£¬ÕâÀï²»Ôö¼Ó
       
-      log.LogManager.logInfo('å†…å­˜æ¸…ç†å®Œæˆï¼Œé‡Šæ”¾å†…å­˜: ${cleanupResult.freedMemoryMB} MB', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('ÄÚ´æÇåÀíÍê³É£¬ÊÍ·ÅÄÚ´æ: ${cleanupResult.freedMemoryMB} MB', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'å†…å­˜æ¸…ç†',
+          taskName: 'ÄÚ´æÇåÀí',
           progress: taskProgress + 0.2,
-          statusMessage: 'å†…å­˜æ¸…ç†å®Œæˆ',
+          statusMessage: 'ÄÚ´æÇåÀíÍê³É',
         ),
       );
     } catch (e) {
-      log.LogManager.logError('å†…å­˜æ¸…ç†ä»»åŠ¡å¤±è´¥: $e', 'SystemMaintenanceScheduler');
+      LogManager.logError('ÄÚ´æÇåÀíÈÎÎñÊ§°Ü: $e', 'SystemMaintenanceScheduler');
       results['memoryCleanup'] = {'error': e.toString(), 'success': false};
-      rethrow; // é‡æ–°æŠ›å‡ºå¼‚å¸¸ï¼Œç”±ä¸Šå±‚å¤„ç†
+      rethrow; // ÖØĞÂÅ×³öÒì³££¬ÓÉÉÏ²ã´¦Àí
     }
   }
 
-  /// æ‰§è¡Œç³»ç»Ÿä¼˜åŒ–ä»»åŠ¡
+  /// Ö´ĞĞÏµÍ³ÓÅ»¯ÈÎÎñ
   Future<void> _executeSystemOptimization(
       Map<String, dynamic> results,
       int totalFreedSpaceMB,
       int totalCleanedFiles,
       double taskProgress) async {
-    log.LogManager.logInfo('å¼€å§‹æ‰§è¡Œç³»ç»Ÿä¼˜åŒ–ä»»åŠ¡', 'SystemMaintenanceScheduler');
+    LogManager.logInfo('¿ªÊ¼Ö´ĞĞÏµÍ³ÓÅ»¯ÈÎÎñ', 'SystemMaintenanceScheduler');
     _progressController.add(
       MaintenanceProgress(
-        taskName: 'ç³»ç»Ÿä¼˜åŒ–',
+        taskName: 'ÏµÍ³ÓÅ»¯',
         progress: taskProgress,
-        statusMessage: 'å‡†å¤‡ä¼˜åŒ–ç³»ç»Ÿè®¾ç½®',
+        statusMessage: '×¼±¸ÓÅ»¯ÏµÍ³ÉèÖÃ',
       ),
     );
 
     try {
-      // æ‰§è¡Œç³»ç»Ÿä¼˜åŒ–
-      // performOptimizationAsync ä¸éœ€è¦å‚æ•°
+      // Ö´ĞĞÏµÍ³ÓÅ»¯
+      // performOptimizationAsync ²»ĞèÒª²ÎÊı
       final success = await _systemOptimizer.performOptimizationAsync();
       
-      // ç”±äº performOptimizationAsync è¿”å›çš„æ˜¯ boolï¼Œç›´æ¥è®°å½•ç»“æœ
+      // ÓÉÓÚ performOptimizationAsync ·µ»ØµÄÊÇ bool£¬Ö±½Ó¼ÇÂ¼½á¹û
       results['systemOptimization'] = {
         'success': success,
       };
       
-      // æ³¨æ„ï¼šç”±äºè¿”å›ç±»å‹æ˜¯ boolï¼Œæˆ‘ä»¬æ— æ³•ç´¯åŠ é‡Šæ”¾ç©ºé—´å’Œæ¸…ç†æ–‡ä»¶æ•°
+      // ×¢Òâ£ºÓÉÓÚ·µ»ØÀàĞÍÊÇ bool£¬ÎÒÃÇÎŞ·¨ÀÛ¼ÓÊÍ·Å¿Õ¼äºÍÇåÀíÎÄ¼şÊı
       
-      log.LogManager.logInfo('ç³»ç»Ÿä¼˜åŒ–å®Œæˆ', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('ÏµÍ³ÓÅ»¯Íê³É', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'ç³»ç»Ÿä¼˜åŒ–',
-          progress: taskProgress + 0.4, // ç³»ç»Ÿä¼˜åŒ–å 40%æƒé‡
-          statusMessage: 'ç³»ç»Ÿä¼˜åŒ–å®Œæˆ',
+          taskName: 'ÏµÍ³ÓÅ»¯',
+          progress: taskProgress + 0.4, // ÏµÍ³ÓÅ»¯Õ¼40%È¨ÖØ
+          statusMessage: 'ÏµÍ³ÓÅ»¯Íê³É',
         ),
       );
     } catch (e) {
-      log.LogManager.logError('ç³»ç»Ÿä¼˜åŒ–ä»»åŠ¡å¤±è´¥: $e', 'SystemMaintenanceScheduler');
+      LogManager.logError('ÏµÍ³ÓÅ»¯ÈÎÎñÊ§°Ü: $e', 'SystemMaintenanceScheduler');
       results['systemOptimization'] = {'error': e.toString(), 'success': false};
       rethrow;
     }
   }
 
-  /// æ‰§è¡Œæ€§èƒ½ç›‘æ§ä»»åŠ¡
+  /// Ö´ĞĞĞÔÄÜ¼à¿ØÈÎÎñ
   Future<void> _executePerformanceMonitor(
       Map<String, dynamic> results,
       double taskProgress) async {
-    log.LogManager.logInfo('å¼€å§‹æ‰§è¡Œæ€§èƒ½ç›‘æ§ä»»åŠ¡', 'SystemMaintenanceScheduler');
+    LogManager.logInfo('¿ªÊ¼Ö´ĞĞĞÔÄÜ¼à¿ØÈÎÎñ', 'SystemMaintenanceScheduler');
     _progressController.add(
       MaintenanceProgress(
-        taskName: 'æ€§èƒ½ç›‘æ§',
+        taskName: 'ĞÔÄÜ¼à¿Ø',
         progress: taskProgress,
-        statusMessage: 'æ”¶é›†å½“å‰ç³»ç»Ÿæ€§èƒ½æ•°æ®',
+        statusMessage: 'ÊÕ¼¯µ±Ç°ÏµÍ³ĞÔÄÜÊı¾İ',
       ),
     );
 
     try {
-      // è·å–å½“å‰æ€§èƒ½æ•°æ®
+      // »ñÈ¡µ±Ç°ĞÔÄÜÊı¾İ
       final currentData = _performanceMonitor.getCurrentPerformanceData();
       
-      // è·å–æ€§èƒ½ç»Ÿè®¡ä¿¡æ¯
+      // »ñÈ¡ĞÔÄÜÍ³¼ÆĞÅÏ¢
       final stats = _performanceMonitor.getPerformanceStatistics();
       
-      // æ‰‹åŠ¨æ„å»º SystemPerformanceData çš„ JSON æ•°æ®ï¼Œå› ä¸ºè¯¥ç±»æ²¡æœ‰ toJson æ–¹æ³•
+      // ÊÖ¶¯¹¹½¨ SystemPerformanceData µÄ JSON Êı¾İ£¬ÒòÎª¸ÃÀàÃ»ÓĞ toJson ·½·¨
       results['performanceMonitor'] = {
         'current': {
           'cpuUsage': currentData.cpuUsage,
@@ -408,73 +408,73 @@ class SystemMaintenanceScheduler {
         'success': true,
       };
       
-      log.LogManager.logInfo('æ€§èƒ½ç›‘æ§æ•°æ®æ”¶é›†å®Œæˆ', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('ĞÔÄÜ¼à¿ØÊı¾İÊÕ¼¯Íê³É', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'æ€§èƒ½ç›‘æ§',
-          progress: taskProgress + 0.1, // æ€§èƒ½ç›‘æ§å 10%æƒé‡
-          statusMessage: 'æ€§èƒ½ç›‘æ§å®Œæˆ',
+          taskName: 'ĞÔÄÜ¼à¿Ø',
+          progress: taskProgress + 0.1, // ĞÔÄÜ¼à¿ØÕ¼10%È¨ÖØ
+          statusMessage: 'ĞÔÄÜ¼à¿ØÍê³É',
         ),
       );
     } catch (e) {
-      log.LogManager.logError('æ€§èƒ½ç›‘æ§ä»»åŠ¡å¤±è´¥: $e', 'SystemMaintenanceScheduler');
+      LogManager.logError('ĞÔÄÜ¼à¿ØÈÎÎñÊ§°Ü: $e', 'SystemMaintenanceScheduler');
       results['performanceMonitor'] = {'error': e.toString(), 'success': false};
       rethrow;
     }
   }
 
-  /// æ‰§è¡Œæ‰€æœ‰ä»»åŠ¡
+  /// Ö´ĞĞËùÓĞÈÎÎñ
   Future<void> _executeAllTasks(
       Map<String, dynamic> results,
       int totalFreedSpaceMB,
       int totalCleanedFiles,
       double taskProgress) async {
-    // ä¾æ¬¡æ‰§è¡Œæ‰€æœ‰ä»»åŠ¡
-    await _executePerformanceMonitor(results, taskProgress); // å…ˆè·å–åŸºå‡†æ€§èƒ½æ•°æ®
+    // ÒÀ´ÎÖ´ĞĞËùÓĞÈÎÎñ
+    await _executePerformanceMonitor(results, taskProgress); // ÏÈ»ñÈ¡»ù×¼ĞÔÄÜÊı¾İ
     await _executeMemoryCleanup(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress + 0.1);
     await _executeDiskCleanup(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress + 0.3);
     await _executeSystemOptimization(results, totalFreedSpaceMB, totalCleanedFiles, taskProgress + 0.6);
-    await _executePerformanceMonitor(results, taskProgress + 0.9); // å†æ¬¡è·å–æ€§èƒ½æ•°æ®è¿›è¡Œå¯¹æ¯”
+    await _executePerformanceMonitor(results, taskProgress + 0.9); // ÔÙ´Î»ñÈ¡ĞÔÄÜÊı¾İ½øĞĞ¶Ô±È
   }
   
-  /// æ‰§è¡Œç£ç›˜æ¸…ç†ä»»åŠ¡
+  /// Ö´ĞĞ´ÅÅÌÇåÀíÈÎÎñ
   Future<void> _executeDiskCleanup(
       Map<String, dynamic> results,
       int totalFreedSpaceMB,
       int totalCleanedFiles,
       double taskProgress) async {
-    log.LogManager.logInfo('å¼€å§‹æ‰§è¡Œç£ç›˜æ¸…ç†ä»»åŠ¡', 'SystemMaintenanceScheduler');
+    LogManager.logInfo('¿ªÊ¼Ö´ĞĞ´ÅÅÌÇåÀíÈÎÎñ', 'SystemMaintenanceScheduler');
     _progressController.add(
       MaintenanceProgress(
-        taskName: 'ç£ç›˜æ¸…ç†',
+        taskName: '´ÅÅÌÇåÀí',
         progress: taskProgress,
-        statusMessage: 'å‡†å¤‡æ¸…ç†ç³»ç»Ÿåƒåœ¾æ–‡ä»¶',
+        statusMessage: '×¼±¸ÇåÀíÏµÍ³À¬»øÎÄ¼ş',
       ),
     );
 
     try {
-      // é¦–å…ˆæ‰«æç³»ç»Ÿåƒåœ¾æ–‡ä»¶
+      // Ê×ÏÈÉ¨ÃèÏµÍ³À¬»øÎÄ¼ş
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'ç£ç›˜æ¸…ç†',
+          taskName: '´ÅÅÌÇåÀí',
           progress: taskProgress + 0.1,
-          statusMessage: 'æ­£åœ¨æ‰«æç³»ç»Ÿåƒåœ¾æ–‡ä»¶...',
+          statusMessage: 'ÕıÔÚÉ¨ÃèÏµÍ³À¬»øÎÄ¼ş...',
         ),
       );
       
-      // æš‚æ—¶æ³¨é‡Šä»¥è§£å†³æ„å»ºé—®é¢˜
+      // ÔİÊ±×¢ÊÍÒÔ½â¾ö¹¹½¨ÎÊÌâ
       // await _systemCleanup.scanSystemTrash();
       
-      // ç„¶åæ‰§è¡Œæ¸…ç†
+      // È»ºóÖ´ĞĞÇåÀí
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'ç£ç›˜æ¸…ç†',
+          taskName: '´ÅÅÌÇåÀí',
           progress: taskProgress + 0.3,
-          statusMessage: 'æ­£åœ¨æ¸…ç†å‘ç°çš„åƒåœ¾æ–‡ä»¶...',
+          statusMessage: 'ÕıÔÚÇåÀí·¢ÏÖµÄÀ¬»øÎÄ¼ş...',
         ),
       );
       
-      // æš‚æ—¶æ³¨é‡Šä»¥è§£å†³æ„å»ºé—®é¢˜ï¼Œå¹¶æ¨¡æ‹Ÿæ¸…ç†ç»“æœ
+      // ÔİÊ±×¢ÊÍÒÔ½â¾ö¹¹½¨ÎÊÌâ£¬²¢Ä£ÄâÇåÀí½á¹û
       // final cleanupResult = await _systemCleanup.cleanupSystemTrash(CleanupOptions());
       final cleanupResult = {
         'success': true,
@@ -483,81 +483,81 @@ class SystemMaintenanceScheduler {
         'cleanedPaths': [],
       };
       
-      // æ„å»ºç»“æœ - cleanupResultå·²ç»æ˜¯Map
+      // ¹¹½¨½á¹û - cleanupResultÒÑ¾­ÊÇMap
       results['diskCleanup'] = cleanupResult;
       
-      // æ›´æ–°æ€»ç»Ÿè®¡æ•°æ®
-      // ç¡®ä¿æ•´æ•°è®¡ç®—
-      // ä¿®å¤ç±»å‹è½¬æ¢é—®é¢˜
+      // ¸üĞÂ×ÜÍ³¼ÆÊı¾İ
+      // È·±£ÕûÊı¼ÆËã
+      // ĞŞ¸´ÀàĞÍ×ª»»ÎÊÌâ
       int freedSpaceMB = (cleanupResult['freedSpaceBytes'] as int) ~/ (1024 * 1024);
       totalFreedSpaceMB = totalFreedSpaceMB + freedSpaceMB;
       totalCleanedFiles += cleanupResult['cleanedFiles'] as int;
       
-      log.LogManager.logInfo('ç£ç›˜æ¸…ç†å®Œæˆï¼Œæ¸…ç†æ–‡ä»¶: ${cleanupResult['cleanedFiles']} ä¸ªï¼Œé‡Šæ”¾ç©ºé—´: ${((cleanupResult['freedSpaceBytes'] as int) / (1024 * 1024)).toStringAsFixed(2)} MB', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('´ÅÅÌÇåÀíÍê³É£¬ÇåÀíÎÄ¼ş: ${cleanupResult['cleanedFiles']} ¸ö£¬ÊÍ·Å¿Õ¼ä: ${((cleanupResult['freedSpaceBytes'] as int) / (1024 * 1024)).toStringAsFixed(2)} MB', 'SystemMaintenanceScheduler');
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'ç£ç›˜æ¸…ç†',
-          progress: taskProgress + 0.4, // ç£ç›˜æ¸…ç†å 40%æƒé‡
-          statusMessage: 'ç£ç›˜æ¸…ç†å®Œæˆ',
+          taskName: '´ÅÅÌÇåÀí',
+          progress: taskProgress + 0.4, // ´ÅÅÌÇåÀíÕ¼40%È¨ÖØ
+          statusMessage: '´ÅÅÌÇåÀíÍê³É',
         ),
       );
     } catch (e) {
-      log.LogManager.logError('ç£ç›˜æ¸…ç†ä»»åŠ¡å¤±è´¥: $e', 'SystemMaintenanceScheduler');
+      LogManager.logError('´ÅÅÌÇåÀíÈÎÎñÊ§°Ü: $e', 'SystemMaintenanceScheduler');
       results['diskCleanup'] = {'error': e.toString(), 'success': false};
       rethrow;
     }
   }
 
-  /// æš‚åœç»´æŠ¤ä»»åŠ¡
+  /// ÔİÍ£Î¬»¤ÈÎÎñ
   void pauseMaintenance() {
     if (_state == MaintenanceSchedulerState.running) {
       _isPaused = true;
       _state = MaintenanceSchedulerState.paused;
-      log.LogManager.logInfo('ç»´æŠ¤ä»»åŠ¡å·²æš‚åœ', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('Î¬»¤ÈÎÎñÒÑÔİÍ£', 'SystemMaintenanceScheduler');
     } else {
-      log.LogManager.logWarning('æ— æ³•æš‚åœéè¿è¡Œä¸­çš„ç»´æŠ¤ä»»åŠ¡', 'SystemMaintenanceScheduler');
+      LogManager.logWarning('ÎŞ·¨ÔİÍ£·ÇÔËĞĞÖĞµÄÎ¬»¤ÈÎÎñ', 'SystemMaintenanceScheduler');
     }
   }
 
-  /// æ¢å¤ç»´æŠ¤ä»»åŠ¡
+  /// »Ö¸´Î¬»¤ÈÎÎñ
   Future<MaintenanceResult> resumeMaintenance() async {
     if (_state == MaintenanceSchedulerState.paused) {
-      log.LogManager.logInfo('æ¢å¤ç»´æŠ¤ä»»åŠ¡', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('»Ö¸´Î¬»¤ÈÎÎñ', 'SystemMaintenanceScheduler');
       _isPaused = false;
-      // é‡æ–°æ‰§è¡Œå‰©ä½™ä»»åŠ¡
+      // ÖØĞÂÖ´ĞĞÊ£ÓàÈÎÎñ
       return performMaintenance(_scheduledTasks);
     } else {
-      log.LogManager.logWarning('æ— æ³•æ¢å¤éæš‚åœçŠ¶æ€çš„ç»´æŠ¤ä»»åŠ¡', 'SystemMaintenanceScheduler');
+      LogManager.logWarning('ÎŞ·¨»Ö¸´·ÇÔİÍ£×´Ì¬µÄÎ¬»¤ÈÎÎñ', 'SystemMaintenanceScheduler');
       return MaintenanceResult(
         success: false,
-        errorMessage: 'ç»´æŠ¤ä»»åŠ¡æœªå¤„äºæš‚åœçŠ¶æ€',
+        errorMessage: 'Î¬»¤ÈÎÎñÎ´´¦ÓÚÔİÍ£×´Ì¬',
       );
     }
   }
 
-  /// åœæ­¢ç»´æŠ¤ä»»åŠ¡
+  /// Í£Ö¹Î¬»¤ÈÎÎñ
   void stopMaintenance() {
     if (_state == MaintenanceSchedulerState.running || _state == MaintenanceSchedulerState.paused) {
       _isPaused = true;
       _state = MaintenanceSchedulerState.idle;
       _activeTasks.clear();
-      log.LogManager.logInfo('ç»´æŠ¤ä»»åŠ¡å·²åœæ­¢', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('Î¬»¤ÈÎÎñÒÑÍ£Ö¹', 'SystemMaintenanceScheduler');
       
-      // å‘é€åœæ­¢çŠ¶æ€
+      // ·¢ËÍÍ£Ö¹×´Ì¬
       _progressController.add(
         MaintenanceProgress(
-          taskName: 'ç³»ç»Ÿç»´æŠ¤',
+          taskName: 'ÏµÍ³Î¬»¤',
           progress: 0.0,
-          statusMessage: 'ç»´æŠ¤å·²åœæ­¢',
+          statusMessage: 'Î¬»¤ÒÑÍ£Ö¹',
           isCompleted: false,
         ),
       );
     } else {
-      log.LogManager.logWarning('æ— æ³•åœæ­¢éè¿è¡Œæˆ–éæš‚åœçŠ¶æ€çš„ç»´æŠ¤ä»»åŠ¡', 'SystemMaintenanceScheduler');
+      LogManager.logWarning('ÎŞ·¨Í£Ö¹·ÇÔËĞĞ»ò·ÇÔİÍ£×´Ì¬µÄÎ¬»¤ÈÎÎñ', 'SystemMaintenanceScheduler');
     }
   }
 
-  /// å¯ç”¨æˆ–ç¦ç”¨è‡ªåŠ¨ç»´æŠ¤
+  /// ÆôÓÃ»ò½ûÓÃ×Ô¶¯Î¬»¤
   void setAutoMaintenanceEnabled(bool enabled) {
     if (_autoMaintenanceEnabled != enabled) {
       _autoMaintenanceEnabled = enabled;
@@ -568,11 +568,11 @@ class SystemMaintenanceScheduler {
         _cancelScheduledMaintenance();
       }
       
-      log.LogManager.logInfo('è‡ªåŠ¨ç»´æŠ¤å·²${enabled ? 'å¯ç”¨' : 'ç¦ç”¨'}', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('×Ô¶¯Î¬»¤ÒÑ${enabled ? 'ÆôÓÃ' : '½ûÓÃ'}', 'SystemMaintenanceScheduler');
     }
   }
 
-  /// è®¾ç½®è‡ªåŠ¨ç»´æŠ¤é—´éš”
+  /// ÉèÖÃ×Ô¶¯Î¬»¤¼ä¸ô
   void setAutoMaintenanceInterval(Duration interval) {
     if (_autoMaintenanceInterval != interval) {
       _autoMaintenanceInterval = interval;
@@ -581,58 +581,58 @@ class SystemMaintenanceScheduler {
         _setupScheduledMaintenance();
       }
       
-      log.LogManager.logInfo('è‡ªåŠ¨ç»´æŠ¤é—´éš”å·²è®¾ç½®ä¸º: $interval', 'SystemMaintenanceScheduler');
+      LogManager.logInfo('×Ô¶¯Î¬»¤¼ä¸ôÒÑÉèÖÃÎª: $interval', 'SystemMaintenanceScheduler');
     }
   }
 
-  /// è®¾ç½®è¦è°ƒåº¦çš„ä»»åŠ¡
+  /// ÉèÖÃÒªµ÷¶ÈµÄÈÎÎñ
   void setScheduledTasks(List<MaintenanceTaskType> tasks) {
     _scheduledTasks = tasks;
-    log.LogManager.logInfo('å·²è®¾ç½®å®šæœŸä»»åŠ¡: $tasks', 'SystemMaintenanceScheduler');
+    LogManager.logInfo('ÒÑÉèÖÃ¶¨ÆÚÈÎÎñ: $tasks', 'SystemMaintenanceScheduler');
   }
 
-  /// è·å–å½“å‰çŠ¶æ€
+  /// »ñÈ¡µ±Ç°×´Ì¬
   MaintenanceSchedulerState get state => _state;
 
-  /// è·å–è¿›åº¦æµ
+  /// »ñÈ¡½ø¶ÈÁ÷
   Stream<MaintenanceProgress> get progressStream => _progressController.stream;
 
-  /// è·å–ç»“æœæµ
+  /// »ñÈ¡½á¹ûÁ÷
   Stream<MaintenanceResult> get resultStream => _resultController.stream;
 
-  /// è·å–æ´»è·ƒä»»åŠ¡
+  /// »ñÈ¡»îÔ¾ÈÎÎñ
   List<String> get activeTasks => List.unmodifiable(_activeTasks);
 
-  /// è·å–æ˜¯å¦å¯ç”¨è‡ªåŠ¨ç»´æŠ¤
+  /// »ñÈ¡ÊÇ·ñÆôÓÃ×Ô¶¯Î¬»¤
   bool get isAutoMaintenanceEnabled => _autoMaintenanceEnabled;
 
-  /// è·å–è‡ªåŠ¨ç»´æŠ¤é—´éš”
+  /// »ñÈ¡×Ô¶¯Î¬»¤¼ä¸ô
   Duration get autoMaintenanceInterval => _autoMaintenanceInterval;
 
-  /// è·å–è°ƒåº¦ä»»åŠ¡åˆ—è¡¨
+  /// »ñÈ¡µ÷¶ÈÈÎÎñÁĞ±í
   List<MaintenanceTaskType> get scheduledTasks => List.unmodifiable(_scheduledTasks);
 
-  /// è·å–å½“å‰æ€§èƒ½æ•°æ®
+  /// »ñÈ¡µ±Ç°ĞÔÄÜÊı¾İ
   SystemPerformanceData getCurrentPerformanceData() {
     return _performanceMonitor.getCurrentPerformanceData();
   }
 
-  /// è·å–æ€§èƒ½å†å²æ•°æ®
+  /// »ñÈ¡ĞÔÄÜÀúÊ·Êı¾İ
   List<SystemPerformanceData> getPerformanceHistory() {
     return _performanceMonitor.getPerformanceHistory();
   }
 
-  /// è·å–å†…å­˜æ¸…ç†ç»Ÿè®¡ä¿¡æ¯
+  /// »ñÈ¡ÄÚ´æÇåÀíÍ³¼ÆĞÅÏ¢
   Map<String, dynamic> getCleanupStatistics() {
     return _memoryCleaner.getCleanupStatistics();
   }
 
-  /// é‡Šæ”¾èµ„æº
+  /// ÊÍ·Å×ÊÔ´
   void dispose() {
     _cancelScheduledMaintenance();
     _progressController.close();
     _resultController.close();
     _performanceMonitor.dispose();
-    log.LogManager.logInfo('ç³»ç»Ÿç»´æŠ¤è°ƒåº¦å™¨å·²é‡Šæ”¾èµ„æº', 'SystemMaintenanceScheduler');
+    LogManager.logInfo('ÏµÍ³Î¬»¤µ÷¶ÈÆ÷ÒÑÊÍ·Å×ÊÔ´', 'SystemMaintenanceScheduler');
   }
 }

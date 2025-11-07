@@ -2,10 +2,65 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../providers/performance_monitor_provider.dart';
-import '../modules/performance_monitor.dart';
+// 移除不存在的导入
 import '../models/app_config.dart';
 // 已移除未使用的导入
 import 'dart:math';
+
+/// 性能警报级别枚举
+enum PerformanceAlertLevel {
+  emergency,  // 紧急
+  critical,   // 严重
+  warning,    // 警告
+}
+
+/// 性能警报类
+class PerformanceAlert {
+  final String message;
+  final PerformanceAlertLevel level;
+  final DateTime timestamp;
+  
+  PerformanceAlert({
+    required this.message,
+    required this.level,
+    required this.timestamp,
+  });
+}
+
+/// 系统性能数据类
+class SystemPerformanceData {
+  final double cpuUsage;
+  final double memoryUsage;
+  final double diskUsage;
+  final double networkIn;
+  final double networkOut;
+  final int activeProcesses;
+  final int totalThreads;
+  final double gpuUsage;
+  final int totalMemory; // 总内存
+  final int usedMemory; // 已使用内存
+  final double diskReadSpeed; // 磁盘读取速度
+  final double diskWriteSpeed; // 磁盘写入速度
+  final int networkSent; // 网络发送数据量（改为int类型）
+  final int networkReceived; // 网络接收数据量（改为int类型）
+  
+  SystemPerformanceData({
+    required this.cpuUsage,
+    required this.memoryUsage,
+    required this.diskUsage,
+    required this.networkIn,
+    required this.networkOut,
+    required this.activeProcesses,
+    required this.totalThreads,
+    required this.gpuUsage,
+    required this.totalMemory,
+    required this.usedMemory,
+    required this.diskReadSpeed,
+    required this.diskWriteSpeed,
+    required this.networkSent,
+    required this.networkReceived,
+  });
+}
 
 /// 图表点数据类
 class ChartPoint {
@@ -808,24 +863,26 @@ class _PerformanceMonitorScreenState
   /// 构建单个警报项
   Widget _buildAlertItem(PerformanceAlert alert) {
     Color getLevelColor(PerformanceAlertLevel level) {
-      switch (level) {
-        case PerformanceAlertLevel.emergency:
-          return Colors.red;
-        case PerformanceAlertLevel.critical:
-          return Colors.orange;
-        case PerformanceAlertLevel.warning:
-          return Colors.yellow;
+      if (level == PerformanceAlertLevel.emergency) {
+        return Colors.red;
+      } else if (level == PerformanceAlertLevel.critical) {
+        return Colors.orange;
+      } else if (level == PerformanceAlertLevel.warning) {
+        return Colors.yellow;
+      } else {
+        return Colors.grey;
       }
     }
 
     String getLevelText(PerformanceAlertLevel level) {
-      switch (level) {
-        case PerformanceAlertLevel.emergency:
-          return '紧急';
-        case PerformanceAlertLevel.critical:
-          return '严重';
-        case PerformanceAlertLevel.warning:
-          return '警告';
+      if (level == PerformanceAlertLevel.emergency) {
+        return '紧急';
+      } else if (level == PerformanceAlertLevel.critical) {
+        return '严重';
+      } else if (level == PerformanceAlertLevel.warning) {
+        return '警告';
+      } else {
+        return '未知';
       }
     }
 

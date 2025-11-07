@@ -1,33 +1,33 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
-// 导入io包用于文件系统操作
+// ????io???????????????
 import 'dart:io' as io;
-import '../modules/log_manager.dart' as log;
+import '../modules/log_manager.dart';
 import 'package:path/path.dart' as path;
 import 'dart:convert' as json;
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/material.dart'; // 用于TimeOfDay类
+import 'package:flutter/material.dart'; // ????TimeOfDay??
 
-/// 计划频率枚举
+/// ?????????
 enum ScheduleFrequency { daily, weekly, monthly, onSystemStartup }
 
-/// 浏览器类型枚举
+/// ????????????
 enum BrowserType { chrome, edge, firefox, internetExplorer }
 
-/// 浏览器数据类型枚举
+/// ????????????????
 enum BrowserDataType { cache, cookies, history, downloads, formData, passwords }
 
-/// 清理选项类
+/// ?????????
 class CleanupOptions {
-  final List<String> directories; // 要清理的目录
-  final List<String> fileExtensions; // 要清理的文件扩展名
-  final bool includeSubdirectories; // 是否包含子目录
-  final int fileAgeDays; // 清理多少天前的文件
-  final bool useSecureDelete; // 是否使用安全删除
-  final int secureDeletePasses; // 安全删除覆盖次数
-  final List<String> protectedPaths; // 受保护的路径列表
-  final bool followSymlinks; // 是否跟随符号链接
-  final int maxFileSizeMB; // 最大文件大小限制（MB）
+  final List<String> directories; // ?????????
+  final List<String> fileExtensions; // ???????????????
+  final bool includeSubdirectories; // ??????????
+  final int fileAgeDays; // ????????????????
+  final bool useSecureDelete; // ?????e?????
+  final int secureDeletePasses; // ?????????????
+  final List<String> protectedPaths; // ???????·???б?
+  final bool followSymlinks; // ?????????????
+  final int maxFileSizeMB; // ????????С?????MB??
 
   CleanupOptions({
     this.directories = const [],
@@ -38,11 +38,11 @@ class CleanupOptions {
     this.secureDeletePasses = 3,
     this.protectedPaths = const [],
     this.followSymlinks = false,
-    this.maxFileSizeMB = 1024, // 默认1GB
+    this.maxFileSizeMB = 1024, // ???1GB
   });
 }
 
-/// 清理计划类
+/// ?????????
 class CleanupSchedule {
   final String id;
   final String name;
@@ -61,7 +61,7 @@ class CleanupSchedule {
   });
 }
 
-/// 扫描结果类
+/// ???????
 class ScanResult {
   final bool success;
   final int fileCount;
@@ -78,7 +78,7 @@ class ScanResult {
   });
 }
 
-/// 清理结果类
+/// ?????????
 class CleanupResult {
   final bool success;
   final int cleanedFiles;
@@ -97,7 +97,7 @@ class CleanupResult {
   });
 }
 
-/// 优化建议类
+/// ?????????
 class OptimizationSuggestion {
   final String id;
   final String title;
@@ -114,7 +114,7 @@ class OptimizationSuggestion {
   });
 }
 
-/// 优化结果类
+/// ????????
 class OptimizationResult {
   final bool success;
   final int appliedSuggestions;
@@ -129,66 +129,66 @@ class OptimizationResult {
   });
 }
 
-/// 系统清理类，负责整合所有清理功能
+/// ????????????????????????????
 class SystemCleanup {
   static final SystemCleanup _instance = SystemCleanup._internal();
 
-  // 取消标志
+  // ??????
   bool _operationCanceled = false;
   factory SystemCleanup() => _instance;
 
   SystemCleanup._internal() {
-    // 初始化清理模块
+    // ????????????
     _init();
   }
 
-  // 设置取消标志
+  // ??????????
   void cancelOperation() {
     _operationCanceled = true;
-    log.LogManager.logInfo('操作已取消', 'SystemCleanup');
+    LogManager.logInfo('?????????', 'SystemCleanup');
   }
 
-  // 重置取消标志
+  // ??????????
   void resetCanceledState() {
     _operationCanceled = false;
   }
 
-  /// 检查操作是否已取消，如果已取消则抛出异常
+  /// ???????????????????????????????
   void _checkIfCanceled() {
     if (_operationCanceled) {
-      throw Exception('操作已取消');
+      throw Exception('?????????');
     }
   }
 
-  /// 初始化清理模块
+  /// ????????????
   void _init() {
-    log.LogManager.logInfo('系统清理模块初始化', 'SystemCleanup');
+    LogManager.logInfo('?????????????', 'SystemCleanup');
   }
 
-  /// 扫描系统垃圾文件
+  /// ????????????
   Future<ScanResult> scanSystemTrash() async {
-    log.LogManager.logInfo('开始扫描系统垃圾文件', 'SystemCleanup');
+    LogManager.logInfo('???????????????', 'SystemCleanup');
 
     try {
       int totalFileCount = 0;
       int totalSizeBytes = 0;
       final List<String> foundFiles = [];
 
-      // 定义要扫描的垃圾文件目录（按平台区分）
+      // ?????????????????????????????
       final List<String> trashDirectories = [];
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // Windows系统垃圾文件位置
+        // Windows?????????λ??
         _addWindowsTrashDirectories(trashDirectories);
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linux系统垃圾文件位置
+        // Linux?????????λ??
         _addLinuxTrashDirectories(trashDirectories);
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // macOS系统垃圾文件位置
+        // macOS?????????λ??
         _addMacOSTrashDirectories(trashDirectories);
       }
 
-      // 扫描每个目录
+      // ????????
       for (final directory in trashDirectories) {
         final dir = platform.Directory(directory);
         if (await dir.exists()) {
@@ -198,16 +198,16 @@ class SystemCleanup {
             totalSizeBytes += (result['sizeBytes'] as num? ?? 0).toInt();
             foundFiles.addAll(result['files'] as List<String>);
           } catch (e) {
-            log.LogManager.logWarning(
-              '扫描目录失败: $directory, 错误: $e',
+            LogManager.logWarning(
+              '????????: $directory, ????: $e',
               'SystemCleanup',
             );
           }
         }
       }
 
-      log.LogManager.logInfo(
-        '系统垃圾文件扫描完成，找到 $totalFileCount 个文件，总大小: ${_formatBytes(totalSizeBytes)}',
+      LogManager.logInfo(
+        '??????????????????? $totalFileCount ??????????С: ${_formatBytes(totalSizeBytes)}',
         'SystemCleanup',
       );
 
@@ -218,26 +218,26 @@ class SystemCleanup {
         foundFiles: foundFiles,
       );
     } catch (e) {
-      log.LogManager.logError('扫描系统垃圾文件失败: $e', 'SystemCleanup');
+      LogManager.logError('???????????????: $e', 'SystemCleanup');
       return ScanResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// 执行系统垃圾清理
+  /// ?????????????
   Future<CleanupResult> cleanupSystemTrash(CleanupOptions options) async {
-    log.LogManager.logInfo('开始执行系统垃圾清理', 'SystemCleanup');
+    LogManager.logInfo('????????????????', 'SystemCleanup');
 
     try {
-      // 重置取消状态
+      // ?????????
       resetCanceledState();
-      // 检查是否已取消
+      // ???????????
         _checkIfCanceled();
-      // 这些变量在当前实现中未使用，但保留注释以便将来扩展
+      // ??Щ?????????????δ?????????????????????
       // int totalCleanedFiles = 0;
       // int totalFreedSpaceBytes = 0;
       // final List<String> cleanedPaths = [];
 
-      // 如果没有指定目录，使用平台特定的系统垃圾目录
+      // ???????????????????????????????
       final List<String> directoriesToClean = options.directories.isNotEmpty
           ? options.directories
           : [];
@@ -252,14 +252,14 @@ class SystemCleanup {
         }
       }
 
-      // 清理每个目录
+      // ?????????
       for (final directory in directoriesToClean) {
-        // 检查是否已取消
+        // ???????????
       _checkIfCanceled();
 
-        // 检查路径是否在受保护列表中
+        // ???·?????????????б???
         if (_isProtectedPath(directory, options.protectedPaths)) {
-          log.LogManager.logInfo('跳过受保护目录: $directory', 'SystemCleanup');
+          LogManager.logInfo('???????????: $directory', 'SystemCleanup');
           continue;
         }
 
@@ -276,16 +276,16 @@ class SystemCleanup {
             totalFreedSpaceBytes += (result['spaceBytes'] as num? ?? 0).toInt();
             cleanedPaths.add(directory);
           } catch (e) {
-            log.LogManager.logWarning(
-              '清理目录失败: $directory, 错误: $e',
+            LogManager.logWarning(
+              '?????????: $directory, ????: $e',
               'SystemCleanup',
             );
           }
         }
       }
 
-      log.LogManager.logInfo(
-        '系统垃圾清理完成，清理了 $totalCleanedFiles 个文件，释放空间: ${_formatBytes(totalFreedSpaceBytes)}',
+      LogManager.logInfo(
+        '???????????????????? $totalCleanedFiles ????????????: ${_formatBytes(totalFreedSpaceBytes)}',
         'SystemCleanup',
       );
 
@@ -296,29 +296,29 @@ class SystemCleanup {
         cleanedPaths: cleanedPaths,
       );
     } catch (e) {
-      // 处理取消异常
+      // ?????????
       if (e is OperationCanceledError) {
-        log.LogManager.logInfo('系统垃圾清理已取消', 'SystemCleanup');
+        LogManager.logInfo('???????????????', 'SystemCleanup');
         return CleanupResult(
           success: false,
           isCanceled: true,
-          errorMessage: '操作已取消',
+          errorMessage: '?????????',
         );
       }
 
-      log.LogManager.logError('执行系统垃圾清理失败: $e', 'SystemCleanup');
+      LogManager.logError('????????????????: $e', 'SystemCleanup');
       return CleanupResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// 扫描指定目录
+  /// ????????
   Future<ScanResult> scanDirectory(String path) async {
-    log.LogManager.logInfo('开始扫描目录: $path', 'SystemCleanup');
+    LogManager.logInfo('????????: $path', 'SystemCleanup');
 
     try {
       final dir = platform.Directory(path);
       if (!await dir.exists()) {
-        return ScanResult(success: false, errorMessage: '目录不存在');
+        return ScanResult(success: false, errorMessage: '????????');
       }
 
       final result = await _scanDirectoryWithStats(path, true);
@@ -330,28 +330,28 @@ class SystemCleanup {
         foundFiles: result['files'] as List<String>,
       );
     } catch (e) {
-      log.LogManager.logError('扫描目录失败: $path, 错误: $e', 'SystemCleanup');
+      LogManager.logError('????????: $path, ????: $e', 'SystemCleanup');
       return ScanResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// 清理指定目录
+  /// ?????????
   Future<CleanupResult> cleanupDirectory(
     String path,
     CleanupOptions options,
   ) async {
-    log.LogManager.logInfo('开始清理目录: $path', 'SystemCleanup');
+    LogManager.logInfo('?????????: $path', 'SystemCleanup');
 
     try {
-      // 重置取消状态
+      // ?????????
       resetCanceledState();
-      // 检查是否已取消
+      // ???????????
       if (_operationCanceled) {
-        throw Exception('操作已取消');
+        throw Exception('?????????');
       }
       final dir = platform.Directory(path);
       if (!await dir.exists()) {
-        return CleanupResult(success: false, errorMessage: '目录不存在');
+        return CleanupResult(success: false, errorMessage: '????????');
       }
 
       final result = await _cleanDirectoryWithStats(
@@ -368,43 +368,43 @@ class SystemCleanup {
         cleanedPaths: [path],
       );
     } catch (e) {
-      // 处理取消异常
+      // ?????????
       if (e is OperationCanceledError) {
-        log.LogManager.logInfo('目录清理已取消: $path', 'SystemCleanup');
+        LogManager.logInfo('???????????: $path', 'SystemCleanup');
         return CleanupResult(
           success: false,
           isCanceled: true,
-          errorMessage: '操作已取消',
+          errorMessage: '?????????',
         );
       }
 
-      log.LogManager.logError('清理目录失败: $path, 错误: $e', 'SystemCleanup');
+      LogManager.logError('?????????: $path, ????: $e', 'SystemCleanup');
       return CleanupResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// 安全删除文件（多次覆盖后删除）
+  /// ?????????????θ?????????
   Future<bool> secureDeleteFile(String filePath, int overwritePasses) async {
-    log.LogManager.logInfo(
-      '开始安全删除文件: $filePath, 覆盖次数: $overwritePasses',
+    LogManager.logInfo(
+      '????????????: $filePath, ???????: $overwritePasses',
       'SystemCleanup',
     );
 
     try {
-      // 检查是否已取消
+      // ???????????
       if (_operationCanceled) {
-        throw Exception('操作已取消');
+        throw Exception('?????????');
       }
 
       final file = io.File(filePath);
 
-      // 检查文件是否存在
+      // ????????????
       if (!await file.exists()) {
-        log.LogManager.logWarning('文件不存在: $filePath', 'SystemCleanup');
+        LogManager.logWarning('?????????: $filePath', 'SystemCleanup');
         return false;
       }
 
-      // 检查路径是否受保护
+      // ???·??????????
       final protectedPaths = [
         'C:\\Windows\\system32',
         '/home/*/.config',
@@ -416,64 +416,64 @@ class SystemCleanup {
       ];
 
       if (_isProtectedPath(filePath, protectedPaths)) {
-        log.LogManager.logWarning('跳过受保护路径的删除: $filePath', 'SystemCleanup');
+        LogManager.logWarning('?????????·???????: $filePath', 'SystemCleanup');
         return false;
       }
 
-      // 获取文件大小
+      // ????????С
       final fileSize = await file.length();
-      log.LogManager.logInfo(
-        '文件大小: ${_formatBytes(fileSize)}',
+      LogManager.logInfo(
+        '?????С: ${_formatBytes(fileSize)}',
         'SystemCleanup',
       );
 
-      // 根据文件大小确定块大小，大文件使用更大的块
+      // ?????????С??????С???????????????
       final int chunkSize;
       if (fileSize > 100 * 1024 * 1024) {
-        // 超大文件 (>100MB)
-        chunkSize = 8 * 1024 * 1024; // 8MB块
-        log.LogManager.logInfo('检测到超大文件，使用8MB块进行处理', 'SystemCleanup');
+        // ??????? (>100MB)
+        chunkSize = 8 * 1024 * 1024; // 8MB??
+        LogManager.logInfo('???????????????8MB????д???', 'SystemCleanup');
       } else if (fileSize > 10 * 1024 * 1024) {
-        // 大文件 (>10MB)
-        chunkSize = 2 * 1024 * 1024; // 2MB块
+        // ????? (>10MB)
+        chunkSize = 2 * 1024 * 1024; // 2MB??
       } else {
-        // 普通文件
+        // ??????
         chunkSize = fileSize > 1024 * 1024 ? 1024 * 1024 : fileSize;
       }
 
-      // 为超大文件优化覆盖策略
-      // 对于非常大的文件，减少覆盖次数或只覆盖开头和结尾
+      // ??????????????????
+      // ????????????????????????????????????β
       final int actualPasses = fileSize > 100 * 1024 * 1024
-          ? (overwritePasses > 1 ? 1 : overwritePasses) // 超大文件只做1次覆盖
+          ? (overwritePasses > 1 ? 1 : overwritePasses) // ??????????1?θ???
           : overwritePasses;
 
       if (actualPasses != overwritePasses) {
-        log.LogManager.logInfo('为超大文件调整覆盖次数: $actualPasses', 'SystemCleanup');
+        LogManager.logInfo('???????????????????: $actualPasses', 'SystemCleanup');
       }
 
-      // 执行多次覆盖
+      // ??ж?θ???
       for (int pass = 0; pass < actualPasses; pass++) {
-        // 每次覆盖前检查是否已取消
+        // ??θ???????????????
         if (_operationCanceled) {
-          throw Exception('操作已取消');
+          throw Exception('?????????');
         }
-        // 使用更高效的随机数据生成方式
+        // ??????Ч???????????????
         final overwriteData = List<int>.filled(
           chunkSize,
           pass % 2 == 0 ? 0 : 255,
         );
 
-        // 对于超大文件，只覆盖文件开头和结尾
+        // ??????????????????????????β
         if (fileSize > 100 * 1024 * 1024) {
           platform.RandomAccessFile raf = await file.open(
             mode: io.FileMode.write,
           );
           try {
-            // 覆盖文件开头
+            // ??????????
             await raf.writeFrom(overwriteData);
             await raf.flush();
 
-            // 覆盖文件结尾
+            // ?????????β
             await raf.setPosition(fileSize - chunkSize);
             await raf.writeFrom(overwriteData);
             await raf.flush();
@@ -481,7 +481,7 @@ class SystemCleanup {
             await raf.close();
           }
         } else {
-          // 标准文件覆盖逻辑
+          // ?????????????
           platform.RandomAccessFile raf = await file.open(
             mode: io.FileMode.write,
           );
@@ -494,7 +494,7 @@ class SystemCleanup {
               await raf.writeFrom(overwriteData.sublist(0, currentChunkSize));
               written += currentChunkSize;
 
-              // 定期刷新以避免内存问题
+              // ???????????????????
               if (written % (chunkSize * 4) == 0) {
                 await raf.flush();
               }
@@ -505,39 +505,39 @@ class SystemCleanup {
           }
         }
 
-        log.LogManager.logInfo('覆盖轮次 $pass 完成', 'SystemCleanup');
+        LogManager.logInfo('??????? $pass ???', 'SystemCleanup');
       }
 
-      // 最后删除文件
+      // ?????????
       await file.delete();
-      log.LogManager.logInfo('文件安全删除成功: $filePath', 'SystemCleanup');
+      LogManager.logInfo('????????????: $filePath', 'SystemCleanup');
       return true;
     } catch (e, stackTrace) {
-      // 处理取消异常
+      // ?????????
       if (e is OperationCanceledError) {
-        log.LogManager.logInfo('安全删除文件已取消: $filePath', 'SystemCleanup');
+        LogManager.logInfo('??????????????: $filePath', 'SystemCleanup');
         rethrow;
       }
 
-      log.LogManager.logError('安全删除文件失败: $filePath, 错误: $e', 'SystemCleanup');
-      log.LogManager.logError('堆栈跟踪: $stackTrace', 'SystemCleanup');
+      LogManager.logError('????????????: $filePath, ????: $e', 'SystemCleanup');
+      LogManager.logError('???????: $stackTrace', 'SystemCleanup');
       return false;
     }
   }
 
-  /// 清理浏览器数据
+  /// ?????????????
   Future<CleanupResult> cleanupBrowserData(
     [BrowserType? browser,
     List<BrowserDataType>? dataTypes,
     ]) async {
-    // 重载方法，支持默认参数
+    // ??????????????????
     if (browser == null || dataTypes == null) {
-      log.LogManager.logInfo('开始清理所有支持的浏览器数据', 'SystemCleanup');
+      LogManager.logInfo('????????????????????????', 'SystemCleanup');
       int totalCleanedFiles = 0;
       int totalFreedSpaceBytes = 0;
       final List<String> allCleanedPaths = [];
       
-      // 清理所有主要浏览器的缓存
+      // ?????????????????????
       final browsers = [
         BrowserType.chrome,
         BrowserType.firefox,
@@ -546,7 +546,7 @@ class SystemCleanup {
       ];
       
       for (final browser in browsers) {
-        // 只清理缓存，不清理其他敏感数据
+        // ????????棬??????????????????
         final result = await cleanupBrowserData(browser, [BrowserDataType.cache]);
         totalCleanedFiles += result.cleanedFiles;
         totalFreedSpaceBytes += result.freedSpaceBytes;
@@ -561,23 +561,23 @@ class SystemCleanup {
       );
     }
     
-    log.LogManager.logInfo(
-      '开始清理浏览器数据: ${browser.name}, 数据类型: ${dataTypes.map((e) => e.name).join(', ')}',
+    LogManager.logInfo(
+      '????????????????: ${browser.name}, ????????: ${dataTypes.map((e) => e.name).join(', ')}',
       'SystemCleanup',
     );
 
     try {
-      // 这些变量在当前实现中未使用，但保留注释以便将来扩展
+      // ??Щ?????????????δ?????????????????????
       // int totalCleanedFiles = 0;
       // int totalFreedSpaceBytes = 0;
       // final List<String> cleanedPaths = [];
 
-      // 检查是否为Web平台
+      // ???????Web??
       if (kIsWeb) {
-        log.LogManager.logWarning('浏览器数据清理不支持Web平台', 'SystemCleanup');
+        LogManager.logWarning('??????????????????Web??', 'SystemCleanup');
         return CleanupResult(
           success: false,
-          errorMessage: '浏览器数据清理不支持Web平台',
+          errorMessage: '??????????????????Web??',
         );
       }
 
@@ -589,13 +589,13 @@ class SystemCleanup {
       }
       
       if (userHomeDir.isEmpty) {
-        return CleanupResult(success: false, errorMessage: '无法获取用户配置文件路径');
+        return CleanupResult(success: false, errorMessage: '????????????????·??');
       }
 
-      // 根据浏览器类型、数据类型和平台确定要清理的路径
+      // ???????????????????????????????????·??
       final Map<String, List<String>> pathsToClean = {};
 
-      // Chrome浏览器多平台支持
+      // Chrome????????????
       if (browser == BrowserType.chrome) {
         List<String> chromeUserData = [];
         
@@ -653,7 +653,7 @@ class SystemCleanup {
           pathsToClean['Cache'] = cachePaths;
         }
         
-        // Chrome的其他数据类型清理
+        // Chrome??????????????????
         if (dataTypes.contains(BrowserDataType.cookies)) {
           final cookiePaths = <String>[];
           for (final userData in chromeUserData) {
@@ -688,7 +688,7 @@ class SystemCleanup {
         }
       }
       
-      // Firefox浏览器多平台支持
+      // Firefox????????????
       else if (browser == BrowserType.firefox) {
         List<String> firefoxProfilesDir = [];
         
@@ -723,7 +723,7 @@ class SystemCleanup {
           ];
         }
         
-        // 获取所有Firefox配置文件目录
+        // ???????Firefox?????????
         final List<String> profileDirs = [];
         for (final profilesDir in firefoxProfilesDir) {
           if (await io.Directory(profilesDir).exists()) {
@@ -775,7 +775,7 @@ class SystemCleanup {
         }
       }
       
-      // Edge浏览器多平台支持
+      // Edge????????????
       else if (browser == BrowserType.edge) {
         List<String> edgeUserData = [];
         
@@ -868,9 +868,9 @@ class SystemCleanup {
       
       switch (browser) {
         case BrowserType.safari:
-          // Safari浏览器支持（仅MacOS平台）
+          // Safari???????????MacOS????
           if (!io.Platform.isMacOS) {
-            log.LogManager.logWarning('Safari浏览器数据清理仅支持MacOS平台', 'SystemCleanup');
+            LogManager.logWarning('Safari??????????????????MacOS??', 'SystemCleanup');
           } else {
             final safariCacheDir = path.join(
               userHomeDir,
@@ -896,7 +896,7 @@ class SystemCleanup {
           break;
           
         case BrowserType.firefox:
-          // Firefox浏览器多平台支持
+          // Firefox????????????
           if (io.Platform.isWindows) {
             final userProfile = io.Platform.environment['USERPROFILE'] ?? '';
             final firefoxProfilePath = path.join(
@@ -954,7 +954,7 @@ class SystemCleanup {
           break;
           
         case BrowserType.internetExplorer:
-          // IE仅支持Windows平台
+          // IE?????Windows??
           if (io.Platform.isWindows) {
             final userProfile = io.Platform.environment['USERPROFILE'] ?? '';
             if (userProfile.isNotEmpty) {
@@ -978,7 +978,7 @@ class SystemCleanup {
       }
       }
 
-      // 执行清理
+      // ???????
       for (final entry in pathsToClean.entries) {
         for (final path in entry.value) {
           try {
@@ -1000,16 +1000,16 @@ class SystemCleanup {
               cleanedPaths.add(path);
             }
           } catch (e) {
-            log.LogManager.logWarning(
-              '清理浏览器数据路径失败: $path, 错误: $e',
+            LogManager.logWarning(
+              '?????????????·?????: $path, ????: $e',
               'SystemCleanup',
             );
           }
         }
       }
 
-      log.LogManager.logInfo(
-        '浏览器数据清理完成，清理了 $totalCleanedFiles 个文件，释放空间: ${_formatBytes(totalFreedSpaceBytes)}',
+      LogManager.logInfo(
+        '??????????????????????? $totalCleanedFiles ????????????: ${_formatBytes(totalFreedSpaceBytes)}',
         'SystemCleanup',
       );
 
@@ -1020,19 +1020,19 @@ class SystemCleanup {
         cleanedPaths: cleanedPaths,
       );
     } catch (e) {
-      log.LogManager.logError('清理浏览器数据失败: $e', 'SystemCleanup');
+      LogManager.logError('????????????????: $e', 'SystemCleanup');
       return CleanupResult(success: false, errorMessage: e.toString());
     }
   }
 
-  /// 获取系统优化建议
+  /// ????????????
   Future<List<OptimizationSuggestion>> getOptimizationSuggestions() async {
-    log.LogManager.logInfo('开始获取系统优化建议', 'SystemCleanup');
+    LogManager.logInfo('???????????????', 'SystemCleanup');
 
     try {
       final List<OptimizationSuggestion> suggestions = [];
 
-      // 检查Windows临时文件夹大小
+      // ???Windows???????д?С
       if (!kIsWeb && io.Platform.isWindows) {
         final tempDir = io.Directory(
           io.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp',
@@ -1042,12 +1042,12 @@ class SystemCleanup {
           final tempSize = result['sizeBytes'] ?? 0;
 
           if (tempSize > 1024 * 1024 * 1024) {
-            // 大于1GB
+            // ????1GB
             suggestions.add(
               OptimizationSuggestion(
                 id: 'temp_large',
-                title: '清理临时文件夹',
-                description: '临时文件夹超过1GB，建议清理以释放磁盘空间。',
+                title: '????????????',
+                description: '???????г???1GB????????????????????',
                 impactLevel: 'high',
               ),
             );
@@ -1055,52 +1055,52 @@ class SystemCleanup {
         }
       }
 
-      // 添加启动项优化建议
+      // ?????????????????
       suggestions.add(
         OptimizationSuggestion(
           id: 'startup_optimize',
-          title: '优化启动项',
-          description: '禁用不必要的启动程序可以加快系统启动速度。',
+          title: '?????????',
+          description: '???ò?????????????????????????????',
           impactLevel: 'medium',
         ),
       );
 
-      // 添加服务优化建议
+      // ??????????????
       suggestions.add(
         OptimizationSuggestion(
           id: 'services_optimize',
-          title: '优化系统服务',
-          description: '调整不必要的系统服务可以提高系统性能。',
+          title: '?????????',
+          description: '??????????????????????????????',
           impactLevel: 'medium',
         ),
       );
 
-      // 添加浏览器缓存清理建议
+      // ?????????????????????
       suggestions.add(
         OptimizationSuggestion(
           id: 'browser_cache_clean',
-          title: '清理浏览器缓存',
-          description: '清理浏览器缓存可以释放磁盘空间并提高浏览器性能。',
+          title: '?????????????',
+          description: '?????????????????????????????????????',
           impactLevel: 'low',
         ),
       );
 
-      log.LogManager.logInfo(
-        '获取到 ${suggestions.length} 条系统优化建议',
+      LogManager.logInfo(
+        '????? ${suggestions.length} ???????????',
         'SystemCleanup',
       );
 
       return suggestions;
     } catch (e) {
-      log.LogManager.logError('获取系统优化建议失败: $e', 'SystemCleanup');
+      LogManager.logError('???????????????: $e', 'SystemCleanup');
       return [];
     }
   }
 
-  /// 执行系统优化
+  /// ????????
   Future<OptimizationResult> optimizeSystem(List<String> suggestionIds) async {
-    log.LogManager.logInfo(
-      '开始执行系统优化，建议ID: ${suggestionIds.join(', ')}',
+    LogManager.logInfo(
+      '?????????????????ID: ${suggestionIds.join(', ')}',
       'SystemCleanup',
     );
 
@@ -1112,7 +1112,7 @@ class SystemCleanup {
         try {
           switch (suggestionId) {
             case 'temp_large':
-              // 清理临时文件夹
+              // ????????????
               final cleanupResult = await cleanupSystemTrash(
                 CleanupOptions(
                   directories: [
@@ -1124,46 +1124,46 @@ class SystemCleanup {
                 ),
               );
               if (cleanupResult.success) {
-                successfulOptimizations.add('清理临时文件夹');
+                successfulOptimizations.add('????????????');
               } else {
-                failedOptimizations.add('清理临时文件夹');
+                failedOptimizations.add('????????????');
               }
               break;
 
             case 'startup_optimize':
-              // 这里应该调用启动项优化功能
-              // 由于没有具体的实现，暂时标记为成功
-              successfulOptimizations.add('优化启动项');
+              // ???????????????????????
+              // ??????о??????????????????
+              successfulOptimizations.add('?????????');
               break;
 
             case 'services_optimize':
-              // 这里应该调用服务优化功能
-              // 由于没有具体的实现，暂时标记为成功
-              successfulOptimizations.add('优化系统服务');
+              // ?????????÷??????????
+              // ??????о??????????????????
+              successfulOptimizations.add('?????????');
               break;
 
             case 'browser_cache_clean':
-              // 清理Chrome和Edge的缓存
+              // ????Chrome??Edge?????
               await cleanupBrowserData(BrowserType.chrome, [
                 BrowserDataType.cache,
               ]);
               await cleanupBrowserData(BrowserType.edge, [
                 BrowserDataType.cache,
               ]);
-              successfulOptimizations.add('清理浏览器缓存');
+              successfulOptimizations.add('?????????????');
               break;
           }
         } catch (e) {
-          log.LogManager.logError(
-            '执行优化建议失败: $suggestionId, 错误: $e',
+          LogManager.logError(
+            '?????????????: $suggestionId, ????: $e',
             'SystemCleanup',
           );
           failedOptimizations.add(suggestionId);
         }
       }
 
-      log.LogManager.logInfo(
-        '系统优化执行完成，成功: ${successfulOptimizations.length}, 失败: ${failedOptimizations.length}',
+      LogManager.logInfo(
+        '???????????????: ${successfulOptimizations.length}, ???: ${failedOptimizations.length}',
         'SystemCleanup',
       );
 
@@ -1175,7 +1175,7 @@ class SystemCleanup {
         failedOptimizations: failedOptimizations,
       );
     } catch (e) {
-      log.LogManager.logError('执行系统优化失败: $e', 'SystemCleanup');
+      LogManager.logError('???????????: $e', 'SystemCleanup');
       return OptimizationResult(
         success: false,
         failedOptimizations: suggestionIds,
@@ -1183,7 +1183,7 @@ class SystemCleanup {
     }
   }
 
-  /// 扫描目录并统计文件数和大小
+  /// ??????????????????С
   Future<Map<String, dynamic>> _scanDirectoryWithStats(
     String dirPath,
     bool recursive,
@@ -1207,21 +1207,21 @@ class SystemCleanup {
             sizeBytes += fileSize;
             files.add(entity.path);
           } catch (e) {
-            log.LogManager.logWarning(
-              '无法获取文件大小: ${entity.path}, 错误: $e',
+            LogManager.logWarning(
+              '???????????С: ${entity.path}, ????: $e',
               'SystemCleanup',
             );
           }
         }
       }
     } catch (e) {
-      log.LogManager.logWarning('扫描目录失败: $dirPath, 错误: $e', 'SystemCleanup');
+      LogManager.logWarning('????????: $dirPath, ????: $e', 'SystemCleanup');
     }
 
     return {'fileCount': fileCount, 'sizeBytes': sizeBytes, 'files': files};
   }
 
-  /// 清理目录内容并统计清理的文件数和释放的空间
+  /// ?????????????????????????????????
   Future<Map<String, dynamic>> _cleanDirectoryWithStats(
     String dirPath,
     bool recursive,
@@ -1232,7 +1232,7 @@ class SystemCleanup {
     int freedSpaceBytes = 0;
 
     try {
-      // 检查是否已取消
+      // ???????????
       _checkIfCanceled();
 
       final dir = io.Directory(dirPath);
@@ -1243,19 +1243,19 @@ class SystemCleanup {
       final stream = dir.list(recursive: recursive, followLinks: false);
       final cutoffDate = DateTime.now().subtract(Duration(days: maxAgeDays));
 
-      // 添加计数器，每处理一定数量的文件就检查一次取消状态
+      // ????????????????????????????????????????
       int processedCount = 0;
-      const checkInterval = 50; // 每处理50个文件检查一次
+      const checkInterval = 50; // ?????50???????????
 
       await for (final entity in stream) {
-        // 每处理checkInterval个文件检查一次取消状态
+        // ?????checkInterval????????????????
         if (processedCount > 0 && processedCount % checkInterval == 0) {
           _checkIfCanceled();
         }
         processedCount++;
         if (entity is io.File) {
           try {
-            // 检查文件扩展名
+            // ???????????
             if (extensions.isNotEmpty) {
               final fileExt = path.extension(entity.path).toLowerCase();
               if (!extensions.contains(fileExt)) {
@@ -1263,36 +1263,36 @@ class SystemCleanup {
               }
             }
 
-            // 检查文件年龄
+            // ??????????
             final fileStat = await entity.stat();
             if (fileStat.modified.isAfter(cutoffDate)) {
               continue;
             }
 
-            // 记录文件大小
+            // ????????С
             final fileSize = fileStat.size;
 
-            // 删除文件前检查是否已取消
+            // ??????????????????
             _checkIfCanceled();
 
-            // 安全删除文件
+            // ?????????
             final success = await secureDeleteFile(entity.path, 3);
             if (success) {
               cleanedFiles++;
               freedSpaceBytes += fileSize;
             }
           } catch (e) {
-            log.LogManager.logWarning(
-              '无法删除文件: ${entity.path}, 错误: $e',
+            LogManager.logWarning(
+              '?????????: ${entity.path}, ????: $e',
               'SystemCleanup',
             );
           }
         }
       }
     } catch (e) {
-      log.LogManager.logWarning('清理目录失败: $dirPath, 错误: $e', 'SystemCleanup');
-      // 检查是否是取消异常（使用通用Exception处理）
-      if (e.toString().contains('Canceled') || e.toString().contains('取消')) {
+      LogManager.logWarning('?????????: $dirPath, ????: $e', 'SystemCleanup');
+      // ?????????????????????Exception??????
+      if (e.toString().contains('Canceled') || e.toString().contains('???')) {
         rethrow;
       }
     }
@@ -1300,7 +1300,7 @@ class SystemCleanup {
     return {'files': cleanedFiles, 'spaceBytes': freedSpaceBytes};
   }
 
-  /// 删除目录内容并统计删除的文件数和释放的空间
+  /// ???????????????????????????????
   Future<Map<String, dynamic>> _deleteDirectoryContentsWithStats(
     io.Directory dir,
   ) async {
@@ -1308,7 +1308,7 @@ class SystemCleanup {
     int freedSpaceBytes = 0;
 
     try {
-      // 检查是否已取消
+      // ???????????
       _checkIfCanceled();
 
       if (!await dir.exists()) {
@@ -1317,19 +1317,19 @@ class SystemCleanup {
 
       final entries = await dir.list(followLinks: false).toList();
 
-      // 添加计数器，每处理一定数量的文件就检查一次取消状态
+      // ????????????????????????????????????????
       int processedCount = 0;
-      const checkInterval = 50; // 每处理50个文件检查一次
+      const checkInterval = 50; // ?????50???????????
 
       for (final entry in entries) {
-        // 每处理checkInterval个文件检查一次取消状态
+        // ?????checkInterval????????????????
           if (processedCount > 0 && processedCount % checkInterval == 0) {
             _checkIfCanceled();
           }
         processedCount++;
         try {
           if (entry is io.File) {
-            // 删除文件前检查是否已取消
+            // ??????????????????
             _checkIfCanceled();
 
             final fileSize = await entry.length();
@@ -1341,23 +1341,23 @@ class SystemCleanup {
             deletedFiles += (result['files'] as num? ?? 0).toInt();
             freedSpaceBytes += (result['spaceBytes'] as num? ?? 0).toInt();
 
-            // 尝试删除空目录
+            // ???????????
             try {
               await entry.delete();
             } catch (e) {
-              // 忽略无法删除的目录
+              // ??????????????
             }
           }
         } catch (e) {
-          log.LogManager.logWarning(
-            '无法删除项目: ${entry.path}, 错误: $e',
+          LogManager.logWarning(
+            '?????????: ${entry.path}, ????: $e',
             'SystemCleanup',
           );
         }
       }
     } catch (e) {
-      log.LogManager.logWarning(
-        '删除目录内容失败: ${dir.path}, 错误: $e',
+      LogManager.logWarning(
+        '????????????: ${dir.path}, ????: $e',
         'SystemCleanup',
       );
     }
@@ -1365,10 +1365,10 @@ class SystemCleanup {
     return {'files': deletedFiles, 'spaceBytes': freedSpaceBytes};
   }
 
-  /// 添加Windows垃圾目录
+  /// ????Windows??????
   void _addWindowsTrashDirectories(List<String> directories) {
     try {
-      // 系统临时目录
+      // ???????
       directories.add(
         !kIsWeb
             ? io.Platform.environment['TEMP'] ?? 'C:\\Windows\\Temp'
@@ -1378,10 +1378,10 @@ class SystemCleanup {
       directories.add('C:\\Windows\\Logs');
       directories.add('C:\\Windows\\SoftwareDistribution\\Download');
 
-      // IE缓存
+      // IE????
       directories.add('C:\\Windows\\INetCache');
 
-      // 用户相关目录
+      // ????????
       final userProfile = !kIsWeb
           ? io.Platform.environment['USERPROFILE'] ?? ''
           : '';
@@ -1390,7 +1390,7 @@ class SystemCleanup {
           : '';
 
       if (userProfile.isNotEmpty) {
-        // 用户临时目录
+        // ????????
         directories.add('$userProfile\\AppData\\Local\\Temp');
         directories.add(
           '$userProfile\\AppData\\Local\\Microsoft\\Windows\\INetCache',
@@ -1399,7 +1399,7 @@ class SystemCleanup {
           '$userProfile\\AppData\\Local\\Microsoft\\Windows\\Temporary Internet Files',
         );
 
-        // 浏览器缓存
+        // ?????????
         directories.add(
           '$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache',
         );
@@ -1413,7 +1413,7 @@ class SystemCleanup {
           '$userProfile\\AppData\\Local\\Mozilla\\Firefox\\Profiles\\*\\cache2',
         );
 
-        // Windows Store缓存
+        // Windows Store????
         directories.add(
           '$userProfile\\AppData\\Local\\Packages\\*\\AC\\INetCache',
         );
@@ -1429,24 +1429,24 @@ class SystemCleanup {
         );
       }
 
-      // 系统回收站
+      // ???????
       directories.add('C:\\\$Recycle.Bin');
 
-      // 最近的文件缓存
+      // ????????????
       directories.add('C:\\Windows\\Recent');
     } catch (e) {
-      log.LogManager.logWarning('添加Windows垃圾目录失败: $e', 'SystemCleanup');
+      LogManager.logWarning('????Windows?????????: $e', 'SystemCleanup');
     }
   }
 
-  /// 添加Linux垃圾目录
+  /// ????Linux??????
   void _addLinuxTrashDirectories(List<String> directories) {
     try {
-      // 系统临时目录
+      // ???????
       directories.add('/tmp');
       directories.add('/var/tmp');
 
-      // 用户缓存目录
+      // ?????????
       final homeDir = !kIsWeb
           ? io.Platform.environment['HOME'] ?? ''
           : '';
@@ -1455,36 +1455,36 @@ class SystemCleanup {
         directories.add('$homeDir/.local/share/Trash');
         directories.add('$homeDir/.thumbnails');
 
-        // 浏览器缓存
+        // ?????????
         directories.add('$homeDir/.cache/google-chrome');
         directories.add('$homeDir/.cache/chromium');
         directories.add('$homeDir/.mozilla/firefox/*/cache2');
 
-        // 应用缓存
+        // ??????
         directories.add('$homeDir/.config/google-chrome/Default/Cache');
         directories.add('$homeDir/.config/chromium/Default/Cache');
       }
 
-      // 系统日志
+      // ?????
       directories.add('/var/log');
 
-      // 包管理器缓存
+      // ????????????
       directories.add('/var/cache/apt/archives'); // Debian/Ubuntu
       directories.add('/var/cache/yum'); // RHEL/CentOS
       directories.add('/var/cache/dnf'); // Fedora
     } catch (e) {
-      log.LogManager.logWarning('添加Linux垃圾目录失败: $e', 'SystemCleanup');
+      LogManager.logWarning('????Linux?????????: $e', 'SystemCleanup');
     }
   }
 
-  /// 添加macOS垃圾目录
+  /// ????macOS??????
   void _addMacOSTrashDirectories(List<String> directories) {
     try {
-      // 系统临时目录
+      // ???????
       directories.add('/tmp');
       directories.add('/var/tmp');
 
-      // 用户缓存目录
+      // ?????????
       final homeDir = !kIsWeb
           ? io.Platform.environment['HOME'] ?? ''
           : '';
@@ -1493,31 +1493,31 @@ class SystemCleanup {
         directories.add('$homeDir/.Trash');
         directories.add('$homeDir/Library/Logs');
 
-        // 浏览器缓存
+        // ?????????
         directories.add('$homeDir/Library/Caches/Google/Chrome');
         directories.add('$homeDir/Library/Caches/Firefox');
         directories.add('$homeDir/Library/Caches/Safari');
 
-        // 应用缓存
+        // ??????
         directories.add('$homeDir/Library/Caches/com.apple.Safari');
         directories.add(
           '$homeDir/Library/Application Support/Google/Chrome/Default/Cache',
         );
       }
 
-      // 系统缓存
+      // ??????
       directories.add('/System/Library/Caches');
       directories.add('/Library/Caches');
 
-      // 系统日志
+      // ?????
       directories.add('/var/log');
       directories.add('/Library/Logs');
     } catch (e) {
-      log.LogManager.logWarning('添加macOS垃圾目录失败: $e', 'SystemCleanup');
+      LogManager.logWarning('????macOS?????????: $e', 'SystemCleanup');
     }
   }
 
-  /// 检查路径是否在受保护列表中
+  /// ???·?????????????б???
   bool _isProtectedPath(String path, List<String> protectedPaths) {
     if (protectedPaths.isEmpty) return false;
 
@@ -1528,13 +1528,13 @@ class SystemCleanup {
           .replaceAll('\\', '/')
           .toLowerCase();
 
-      // 精确匹配
+      // ??????
       if (normalizedPath == normalizedProtected) return true;
 
-      // 子路径匹配
+      // ??·?????
       if (normalizedPath.startsWith('$normalizedProtected/')) return true;
 
-      // 通配符匹配（简化版）
+      // ??????????棩
       if (normalizedProtected.contains('*')) {
         final pattern = normalizedProtected.replaceAll('*', '.*');
         if (RegExp(pattern).hasMatch(normalizedPath)) return true;
@@ -1544,9 +1544,9 @@ class SystemCleanup {
     return false;
   }
 
-  // 重复的方法已删除，保留第326行的定义
+  // ?????????????????????326?е????
 
-  /// 格式化字节数为人类可读的字符串
+  /// ????????????????????????
   String _formatBytes(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
@@ -1559,17 +1559,17 @@ class SystemCleanup {
     }
   }
 
-  /// 创建定期清理任务
-  /// [schedule] - 清理计划配置
-  /// 返回任务是否创建成功
+  /// ????????????????
+  /// [schedule] - ???????????
+  /// ????????????????
   Future<bool> createScheduledCleanupTask(CleanupSchedule schedule) async {
     try {
-      // 为任务生成唯一ID（如果没有提供）
+      // ?????????Ψ?ID????????????
       String taskId = schedule.id.isNotEmpty
           ? schedule.id
           : DateTime.now().millisecondsSinceEpoch.toString();
 
-      // 准备任务数据
+      // ???????????
       Map<String, dynamic> taskData = {
         'id': taskId,
         'name': schedule.name,
@@ -1587,57 +1587,57 @@ class SystemCleanup {
         'createdAt': DateTime.now().toIso8601String(),
       };
 
-      // 根据平台存储任务配置
+      // ???????洢????????
       if (kIsWeb) {
-        // Web平台不支持清理功能
-        log.LogManager.logWarning('Web平台不支持清理功能', 'SystemCleanup');
+        // Web???????????????
+        LogManager.logWarning('Web???????????????', 'SystemCleanup');
         return false;
       } else {
-        // 桌面平台使用文件存储
+        // ?????????????洢
         final appDir = await getApplicationSupportDirectory();
         final tasksDir = io.Directory('${appDir.path}/cleanup_tasks');
 
-        // 确保目录存在
+        // ?????????
         if (!await tasksDir.exists()) {
           await tasksDir.create(recursive: true);
         }
 
-        // 保存任务文件
+        // ???????????
         final taskFile = io.File('${tasksDir.path}/$taskId.json');
         await taskFile.writeAsString(json.jsonEncode(taskData));
 
-        // 根据平台设置系统定时任务
+        // ???????????????????
         if (io.Platform.isWindows) {
-          // Windows平台使用任务计划程序
+          // Windows???????????????
           await _scheduleWindowsTask(taskData);
         } else if (io.Platform.isLinux) {
-          // Linux平台使用crontab
+          // Linux?????crontab
           await _scheduleLinuxTask(taskData);
         } else if (io.Platform.isMacOS) {
-          // macOS平台使用launchd
+          // macOS?????launchd
           await _scheduleMacOSTask(taskData);
         }
 
-        log.LogManager.logInfo('桌面平台：定期清理任务已创建，ID: $taskId', 'SystemCleanup');
+        LogManager.logInfo('???????????????????????????ID: $taskId', 'SystemCleanup');
       }
 
       return true;
     } catch (e) {
-      log.LogManager.logError('创建定期清理任务失败: $e', 'SystemCleanup');
+      LogManager.logError('???????????????????: $e', 'SystemCleanup');
       return false;
     }
   }
 
-  /// 获取已计划的清理任务列表
+  /// ??????????????????б?
   Future<List<CleanupSchedule>> getScheduledCleanupTasks() async {
     List<CleanupSchedule> tasks = [];
 
     try {
       if (kIsWeb) {
-        // Web平台不支持清理功能
-        log.LogManager.logWarning('Web平台不支持清理功能', 'SystemCleanup');
+        // Web???????????????
+        LogManager.logWarning('Web???????????????', 'SystemCleanup');
       } else {
-        // 桌面平台从文件系统获取
+        // ????????????????
         final appDir = await getApplicationSupportDirectory();
         final tasksDir = io.Directory('${appDir.path}/cleanup_tasks');
 
@@ -1657,8 +1657,8 @@ class SystemCleanup {
                 final taskData = json.jsonDecode(content);
                 tasks.add(_parseTaskData(taskData));
               } catch (e) {
-                log.LogManager.logWarning(
-                  '读取任务文件失败: ${taskFile.path}, 错误: $e',
+                LogManager.logWarning(
+                  '?????????????: ${taskFile.path}, ????: $e',
                   'SystemCleanup',
                 );
               }
@@ -1667,23 +1667,23 @@ class SystemCleanup {
         }
       }
     } catch (e) {
-      log.LogManager.logError('获取定期清理任务列表失败: $e', 'SystemCleanup');
+      LogManager.logError('????????????????б????: $e', 'SystemCleanup');
     }
 
     return tasks;
   }
 
-  /// 取消定期清理任务
-  /// [taskId] - 要取消的任务ID
-  /// 返回任务是否取消成功
+  /// ???????????????
+  /// [taskId] - ??????????ID
+  /// ?????????????????
   Future<bool> cancelScheduledCleanupTask(String taskId) async {
     try {
       if (kIsWeb) {
-        // Web平台不支持清理功能
-        log.LogManager.logWarning('Web平台不支持清理功能', 'SystemCleanup');
+        // Web???????????????
+        LogManager.logWarning('Web???????????????', 'SystemCleanup');
         return false;
       } else {
-        // 桌面平台删除任务文件并移除系统定时任务
+        // ??????????????????????????????
         final appDir = await getApplicationSupportDirectory();
         final taskFile = io.File(
           '${appDir.path}/cleanup_tasks/$taskId.json',
@@ -1693,7 +1693,7 @@ class SystemCleanup {
           await taskFile.delete();
         }
 
-        // 根据平台移除系统定时任务
+        // ??????????????????
         if (io.Platform.isWindows) {
             await _unscheduleWindowsTask(taskId);
         } else if (io.Platform.isLinux) {
@@ -1702,17 +1702,17 @@ class SystemCleanup {
           await _unscheduleMacOSTask(taskId);
         }
 
-        log.LogManager.logInfo('桌面平台：定期清理任务已取消，ID: $taskId', 'SystemCleanup');
+        LogManager.logInfo('???????????????????????????ID: $taskId', 'SystemCleanup');
       }
 
       return true;
     } catch (e) {
-      log.LogManager.logError('取消定期清理任务失败: $e', 'SystemCleanup');
+      LogManager.logError('??????????????????: $e', 'SystemCleanup');
       return false;
     }
   }
 
-  /// 辅助方法：解析任务数据为CleanupSchedule对象
+  /// ???????????????????????CleanupSchedule????
   CleanupSchedule _parseTaskData(Map<String, dynamic> taskData) {
     final optionsData = taskData['options'] as Map<String, dynamic>;
     final timeData = taskData['time'] as Map<String, dynamic>;
@@ -1740,70 +1740,70 @@ class SystemCleanup {
     );
   }
 
-  // Windows任务调度实现（简化版）
+  // Windows??????????????棩
   Future<void> _scheduleWindowsTask(Map<String, dynamic> taskData) async {
     try {
-      // 这里是简化实现，实际应用中需要调用Windows Task Scheduler API
-      // 或者使用schtasks命令行工具
-      log.LogManager.logInfo(
-        'Windows任务已调度: ${taskData['name']}',
+      // ??????????????????????????Windows Task Scheduler API
+      // ???????schtasks?????й???
+      LogManager.logInfo(
+        'Windows?????????: ${taskData['name']}',
         'SystemCleanup',
       );
     } catch (e) {
-      log.LogManager.logWarning('Windows任务调度失败: $e', 'SystemCleanup');
+      LogManager.logWarning('Windows??????????: $e', 'SystemCleanup');
     }
   }
 
   Future<void> _unscheduleWindowsTask(String taskId) async {
     try {
-      // 实际应用中需要调用Windows Task Scheduler API移除任务
-      log.LogManager.logInfo('Windows任务已移除: $taskId', 'SystemCleanup');
+      // ???????????????Windows Task Scheduler API???????
+      LogManager.logInfo('Windows?????????: $taskId', 'SystemCleanup');
     } catch (e) {
-      log.LogManager.logWarning('Windows任务移除失败: $e', 'SystemCleanup');
+      LogManager.logWarning('Windows??????????: $e', 'SystemCleanup');
     }
   }
 
-  // Linux任务调度实现（使用crontab）
+  // Linux??????????????crontab??
   Future<void> _scheduleLinuxTask(Map<String, dynamic> taskData) async {
     try {
-      // 这里是简化实现，实际应用中需要编辑crontab
-      log.LogManager.logInfo(
-        'Linux任务已调度: ${taskData['name']}',
+      // ????????????????????????crontab
+      LogManager.logInfo(
+        'Linux?????????: ${taskData['name']}',
         'SystemCleanup',
       );
     } catch (e) {
-      log.LogManager.logWarning('Linux任务调度失败: $e', 'SystemCleanup');
+      LogManager.logWarning('Linux??????????: $e', 'SystemCleanup');
     }
   }
 
   Future<void> _unscheduleLinuxTask(String taskId) async {
     try {
-      // 实际应用中需要从crontab中移除任务
-      log.LogManager.logInfo('Linux任务已移除: $taskId', 'SystemCleanup');
+      // ?????????????crontab?????????
+      LogManager.logInfo('Linux?????????: $taskId', 'SystemCleanup');
     } catch (e) {
-      log.LogManager.logWarning('Linux任务移除失败: $e', 'SystemCleanup');
+      LogManager.logWarning('Linux??????????: $e', 'SystemCleanup');
     }
   }
 
-  // macOS任务调度实现（使用launchd）
+  // macOS??????????????launchd??
   Future<void> _scheduleMacOSTask(Map<String, dynamic> taskData) async {
     try {
-      // 这里是简化实现，实际应用中需要创建launchd配置文件
-      log.LogManager.logInfo(
-        'macOS任务已调度: ${taskData['name']}',
+      // ??????????????????????????launchd???????
+      LogManager.logInfo(
+        'macOS?????????: ${taskData['name']}',
         'SystemCleanup',
       );
     } catch (e) {
-      log.LogManager.logWarning('macOS任务调度失败: $e', 'SystemCleanup');
+      LogManager.logWarning('macOS??????????: $e', 'SystemCleanup');
     }
   }
 
   Future<void> _unscheduleMacOSTask(String taskId) async {
     try {
-      // 实际应用中需要移除launchd配置文件
-      log.LogManager.logInfo('macOS任务已移除: $taskId', 'SystemCleanup');
+      // ??????????????launchd???????
+      LogManager.logInfo('macOS?????????: $taskId', 'SystemCleanup');
     } catch (e) {
-      log.LogManager.logWarning('macOS任务移除失败: $e', 'SystemCleanup');
+      LogManager.logWarning('macOS??????????: $e', 'SystemCleanup');
     }
   }
 }

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../modules/log_manager.dart' as log;
-import '../modules/memory_cleaner.dart' show OperationCanceledError;
+// 暂时注释掉不存在的导入，使用本地类型
 
 /// 清理选项类
 class CleanupOptions {
@@ -68,7 +68,7 @@ class SystemOptimizerUtil {
   void _checkIfCanceled() {
     if (_operationCanceled) {
       resetCanceledState(); // 重置状态，以便下次操作
-      throw OperationCanceledError('操作已取消');
+      throw Exception('Operation canceled');
     }
   }
 

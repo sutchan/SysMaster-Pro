@@ -191,7 +191,6 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         _scanStatus = '加载失败，使用模拟数据';
       });
     }
-  }
 
   // 获取模拟磁盘信息
   List<DiskInfo> _getMockDiskInfo() {
@@ -1817,7 +1816,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   // 磁盘清理功能
   Future<void> _startDiskCleanup() async {
     log.LogManager.logInfo('开始磁盘清理操作', 'DiskManager');
-    
+
     // 确保取消状态被重置
     _isOperationCanceled = false;
 
@@ -1863,7 +1862,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
       try {
         // 创建SystemCleanup实例
         final systemCleanup = SystemCleanup();
-        
+
         // 模拟清理过程
         for (int i = 0; i < cleanupOptions.length; i++) {
           final option = cleanupOptions[i];
@@ -1887,7 +1886,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
               }
               break;
             }
-            
+
             await Future.delayed(const Duration(milliseconds: 50));
 
             if (mounted) {
@@ -1897,7 +1896,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
               });
             }
           }
-          
+
           // 如果在任务中取消，则退出循环
           if (_isOperationCanceled) break;
 
@@ -2054,6 +2053,36 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
     return '${(bytes / math.pow(1024, i)).toStringAsFixed(2)} ${suffixes[i]}';
   }
 
+  // 显示健康报告
+  void _showHealthReport() {
+    StringBuffer report = StringBuffer('磁盘健康报告\n\n');
+
+    for (final disk in _disks) {
+      final usedSpace = disk.totalSpace - disk.freeSpace;
+      final usedPercentage = (usedSpace / disk.totalSpace * 100).round();
+      final freeSpace = disk.freeSpace;
+
+      // 判断磁盘状态等级
+      String healthStatus;
+      if (disk.health >= 90) {
+        healthStatus = '极佳';
+      } else if (disk.health >= 80) {
+        healthStatus = '良好';
+      } else if (disk.health >= 70) {
+        healthStatus = '一般';
+      } else if (disk.health >= 60) {
+        healthStatus = '较差';
+      } else {
+        healthStatus = '危险';
+      }
+
+      report.write('${disk.name}\n');
+      report.write('- 磁盘类型: ${disk.type}\n');
+      report.write('- 文件系统: ${disk.fileSystem}\n');
+      report.write('- 健康状态: ${disk.health}% ($healthStatus)\n');
+    }
+  }
+
   // 磁盘健康检查功能
   Future<void> _checkDiskHealth() async {
     log.LogManager.logInfo('开始磁盘健康检查', 'DiskManager');
@@ -2188,112 +2217,6 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           SnackBar(content: Text('磁盘健康检查失败: $e')),
         );
       }
-    }
-  }
-
-  // 显示健康报告
-  void _showHealthReport() {
-    StringBuffer report = StringBuffer('磁盘健康报告\n\n');
-
-    for (final disk in _disks) {
-      final usedSpace = disk.totalSpace - disk.freeSpace;
-      final usedPercentage = (usedSpace / disk.totalSpace * 100).round();
-      final freeSpace = disk.freeSpace;
-
-      // 判断磁盘状态等级
-      String healthStatus;
-      if (disk.health >= 90) {
-        healthStatus = '极佳';
-      } else if (disk.health >= 80) {
-        healthStatus = '良好';
-      } else if (disk.health >= 70) {
-        healthStatus = '一般';
-      } else if (disk.health >= 60) {
-        healthStatus = '较差';
-      } else {
-        healthStatus = '危险';
-      }
-
-      report.write('${disk.name}\n');
-      report.write('- 磁盘类型: ${disk.type}\n');
-      report.write('- 文件系统: ${disk.fileSystem}\n');
-      report.write('- 健康状态: ${disk.health}% ($healthStatus)\n');
-      report.write(
-          '- 空间使用: ${_formatBytes(usedSpace)} / ${_formatBytes(disk.totalSpace)} ($usedPercentage%)\n');
-      report.write(
-          '- 可用空间: ${_formatBytes(freeSpace)} (${100 - usedPercentage}%)\n');
-
-      // 生成详细的健康建议
-      StringBuffer detailedAdvice = StringBuffer('- 健康建议:\n');
-
-      // 基于健康分数的建议
-      if (disk.health < 60) {
-        detailedAdvice.write('  • 磁盘健康状态危险！请立即备份重要数据\n');
-        detailedAdvice.write('  • 建议尽快更换磁盘以避免数据丢失\n');
-        detailedAdvice.write('  • 减少对该磁盘的写入操作\n');
-      } else if (disk.health < 70) {
-        detailedAdvice.write('  • 磁盘健康状态较差\n');
-        detailedAdvice.write('  • 请定期备份重要数据\n');
-        detailedAdvice.write('  • 考虑在近期内更换磁盘\n');
-      } else if (disk.health < 80) {
-        detailedAdvice.write('  • 磁盘健康状态一般\n');
-        detailedAdvice.write('  • 继续保持定期备份习惯\n');
-      }
-
-      // 基于空间使用的建议
-      if (usedPercentage > 95) {
-        detailedAdvice.write('  • 磁盘空间严重不足！\n');
-        detailedAdvice.write('  • 立即清理不必要的文件或考虑更换更大容量的磁盘\n');
-      } else if (usedPercentage > 90) {
-        detailedAdvice.write('  • 磁盘空间接近满载\n');
-        detailedAdvice.write('  • 建议使用磁盘清理功能清理临时文件和不需要的文件\n');
-      } else if (usedPercentage > 80) {
-        detailedAdvice.write('  • 磁盘空间使用率较高\n');
-        detailedAdvice.write('  • 可以考虑清理大型文件和不常用的应用程序\n');
-      }
-
-      // 基于磁盘类型的特定建议
-      if (disk.type == 'SSD') {
-        if (disk.health < 85) {
-          detailedAdvice.write('  • SSD写入次数较多，建议减少频繁的大量写入操作\n');
-          detailedAdvice.write('  • 启用TRIM功能（如果尚未启用）\n');
-        } else {
-          detailedAdvice.write('  • SSD状态良好，继续保持良好的使用习惯\n');
-        }
-      } else if (disk.type == 'HDD') {
-        detailedAdvice.write('  • 机械硬盘建议定期进行碎片整理\n');
-        detailedAdvice.write('  • 避免在工作时移动电脑，防止硬盘物理损伤\n');
-      }
-
-      // 通用建议
-      if (disk.health >= 80 && usedPercentage <= 80) {
-        detailedAdvice.write('  • 磁盘状态良好！\n');
-        detailedAdvice.write('  • 定期进行磁盘清理和优化以保持性能\n');
-        detailedAdvice.write('  • 继续保持定期备份重要数据的习惯\n');
-      }
-
-      detailedAdvice.write('  • 推荐使用系统内置的磁盘清理功能定期维护磁盘\n');
-
-      report.write(detailedAdvice.toString());
-      report.write('\n');
-    }
-
-    if (mounted) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('磁盘健康报告'),
-          content: SingleChildScrollView(
-            child: Text(report.toString()),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('确定'),
-            ),
-          ],
-        ),
-      );
     }
   }
 }

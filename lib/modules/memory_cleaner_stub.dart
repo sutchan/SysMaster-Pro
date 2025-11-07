@@ -1,5 +1,5 @@
 ﻿import 'dart:async';
-import '../modules/log_manager.dart' as log;
+import '../modules/log_manager.dart';
 
 /// 为Web平台提供的内存清理器存根实现
 class MemoryCleaner {
@@ -8,7 +8,7 @@ class MemoryCleaner {
   
   /// 开始内存清理操作
   Future<Map<String, dynamic>> startCleanup() async {
-    log.LogManager.logInfo('Web平台不支持文件系统清理操作', 'MemoryCleaner');
+    LogManager.logInfo('Web平台不支持文件系统清理操作', 'MemoryCleaner');
     
     // 模拟成功结果
     return {
@@ -22,12 +22,12 @@ class MemoryCleaner {
   /// 取消清理操作
   void cancelCleanup() {
     _isCanceled = true;
-    log.LogManager.logInfo('清理操作已取消', 'MemoryCleaner');
+    LogManager.logInfo('清理操作已取消', 'MemoryCleaner');
   }
   
   /// 检查系统是否需要清理
   Future<Map<String, dynamic>> checkSystemStatus() async {
-    log.LogManager.logInfo('Web平台检查系统状态', 'MemoryCleaner');
+    LogManager.logInfo('Web平台检查系统状态', 'MemoryCleaner');
     
     // 模拟系统状态
     return {
