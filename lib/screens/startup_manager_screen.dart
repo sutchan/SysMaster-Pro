@@ -26,14 +26,16 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
 
   // 加载启动项数据
   Future<void> _loadStartupItems() async {
+    // 在异步操作开始前获取Provider实例，避免跨异步间隙使用context
+    final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
+    
     try {
       setState(() {
         _isLoading = true;
         _errorMessage = null;
       });
 
-      // 通过provider加载数据
-      final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
+      // 使用预先获取的provider实例
       if (provider.state.startupApps.isEmpty) {
         await provider.initialize();
       }
@@ -74,7 +76,9 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
       log.LogManager.logError('修改启动项${app.name}时出错: $e', 'StartupManagerScreen');
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        // 在mounted检查内安全地使用context
+        final scaffoldMessenger = ScaffoldMessenger.of(context);
+        scaffoldMessenger.showSnackBar(
           const SnackBar(content: Text('修改启动项失败，请以管理员身份运行')),
         );
       }
@@ -141,7 +145,9 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        // 在mounted检查内安全地使用context
+        final scaffoldMessenger = ScaffoldMessenger.of(context);
+        scaffoldMessenger.showSnackBar(
           const SnackBar(content: Text('启动项优化完成！')),
         );
       }
@@ -154,7 +160,9 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        // 在mounted检查内安全地使用context
+        final scaffoldMessenger = ScaffoldMessenger.of(context);
+        scaffoldMessenger.showSnackBar(
           SnackBar(content: Text('优化过程中出错: $e')),
         );
       }
@@ -200,7 +208,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
   void _showStartupAppDetails(StartupApp app) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(app.name),
         content: SingleChildScrollView(
           child: Column(
@@ -223,13 +231,12 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('关闭'),
           ),
           ElevatedButton(
             onPressed: () async {
-              // 先保存当前dialog的context引用
-              final dialogContext = context;
+              // 使用builder函数的dialogContext参数
               // 关闭对话框
               Navigator.pop(dialogContext);
               // 执行异步操作

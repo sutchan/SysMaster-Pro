@@ -6,11 +6,9 @@ import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 // 为非Web平台导入dart:io作为io
 import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'package:flutter/material.dart';
-import '../modules/log_manager.dart' as log;
-import '../modules/system_cleanup.dart' as cleanup;
-import '../models/app_config.dart';
-// 导入CleanupTaskFrequency枚举
-import '../models/app_config.dart' show CleanupTaskFrequency;
+import '../utils/log_manager.dart' as log;
+import '../utils/system_cleanup.dart' as cleanup;
+import '../models/app_config.dart' show CleanupTaskFrequency, AppConfig;
 
 // 注意：使用来自AppConfig的CleanupTaskFrequency枚举
 
@@ -398,23 +396,32 @@ class CleanupTaskScheduler {
                 cleanup.BrowserDataType.history
               ];
               
+              // 辅助函数：处理浏览器清理结果
+              void _processBrowserCleanupResult(String browserName, dynamic result) {
+                if (result != null) {
+                  totalCleanedFiles += result.cleanedFiles ?? 0;
+                  int freedSpace = 0;
+                  if (result.freedSpaceBytes is int) {
+                    freedSpace = result.freedSpaceBytes;
+                  } else if (result.freedSpaceBytes is double) {
+                    freedSpace = result.freedSpaceBytes.toInt();
+                  }
+                  totalFreedSpaceBytes += freedSpace;
+                  log.LogManager.logInfo(
+                    '$browserName浏览器数据清理${result.success ? '成功' : '失败'}，清理了 ${result.cleanedFiles} 个文件，释放空间: ${_formatBytes(freedSpace)}',
+                    'CleanupTaskScheduler'
+                  );
+                }
+              }
+              
               // 安全地清理Chrome浏览器数据
                try {
                  log.LogManager.logInfo('清理Chrome浏览器数据', 'CleanupTaskScheduler');
-                 // 使用try-catch避免systemCleanup可能为null的情况
                  final result = await (systemCleanup?.cleanupBrowserData(
                    cleanup.BrowserType.chrome,
                    dataTypes
                  ) ?? Future.value(null));
-                 
-                 if (result != null) {
-                   totalCleanedFiles += result.cleanedFiles ?? 0;
-                   totalFreedSpaceBytes += (result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0);
-                   log.LogManager.logInfo(
-                     'Chrome浏览器数据清理${result.success ? '成功' : '失败'}，清理了 ${result.cleanedFiles} 个文件，释放空间: ${_formatBytes((result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0))}',
-                     'CleanupTaskScheduler'
-                   );
-                 }
+                 _processBrowserCleanupResult('Chrome', result);
                } catch (e) {
                  log.LogManager.logError('Chrome浏览器数据清理异常: $e', 'CleanupTaskScheduler');
                }
@@ -422,20 +429,11 @@ class CleanupTaskScheduler {
                // 安全地清理Edge浏览器数据
                try {
                  log.LogManager.logInfo('清理Edge浏览器数据', 'CleanupTaskScheduler');
-                 // 使用try-catch避免systemCleanup可能为null的情况
                  final result = await (systemCleanup?.cleanupBrowserData(
                    cleanup.BrowserType.edge,
                    dataTypes
                  ) ?? Future.value(null));
-                 
-                 if (result != null) {
-                   totalCleanedFiles += result.cleanedFiles ?? 0;
-                   totalFreedSpaceBytes += (result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0);
-                   log.LogManager.logInfo(
-                     'Edge浏览器数据清理${result.success ? '成功' : '失败'}，清理了 ${result.cleanedFiles} 个文件，释放空间: ${_formatBytes((result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0))}',
-                     'CleanupTaskScheduler'
-                   );
-                 }
+                 _processBrowserCleanupResult('Edge', result);
                } catch (e) {
                  log.LogManager.logError('Edge浏览器数据清理异常: $e', 'CleanupTaskScheduler');
                }
@@ -443,20 +441,11 @@ class CleanupTaskScheduler {
                // 安全地清理Firefox浏览器数据
                try {
                  log.LogManager.logInfo('清理Firefox浏览器数据', 'CleanupTaskScheduler');
-                 // 使用try-catch避免systemCleanup可能为null的情况
                  final result = await (systemCleanup?.cleanupBrowserData(
                    cleanup.BrowserType.firefox,
                    dataTypes
                  ) ?? Future.value(null));
-                 
-                 if (result != null) {
-                   totalCleanedFiles += result.cleanedFiles ?? 0;
-                   totalFreedSpaceBytes += (result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0);
-                   log.LogManager.logInfo(
-                     'Firefox浏览器数据清理${result.success ? '成功' : '失败'}，清理了 ${result.cleanedFiles} 个文件，释放空间: ${_formatBytes((result.freedSpaceBytes is int ? result.freedSpaceBytes : (result.freedSpaceBytes as double?)?.toInt() ?? 0))}',
-                     'CleanupTaskScheduler'
-                   );
-                 }
+                 _processBrowserCleanupResult('Firefox', result);
                } catch (e) {
                  log.LogManager.logError('Firefox浏览器数据清理异常: $e', 'CleanupTaskScheduler');
                }

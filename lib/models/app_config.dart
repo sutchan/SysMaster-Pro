@@ -162,9 +162,9 @@ class PerformanceConfig {
 
   /// 创建一个新的PerformanceConfig实例，复制现有实例的属性并更新指定的属性
   PerformanceConfig copyWith({
-    CpuMode? cpuMode,
-    MemoryStrategy? memoryStrategy,
-    DiskOptimizationLevel? diskOptimizationLevel,
+    String? cpuMode,
+    String? memoryStrategy,
+    int? diskOptimizationLevel,
     Map<String, bool>? networkOptions,
     int? diskReadSpeedLowThreshold,
     int? diskWriteSpeedLowThreshold,

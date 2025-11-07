@@ -1,21 +1,26 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import '../providers/system_optimizer_provider.dart';
-import '../utils/log_manager.dart';
-import '../utils/service_manager_util.dart';
-import '../widgets/glassmorphism_card.dart';
-import '../widgets/custom_switch.dart';
-import '../widgets/app_bar.dart';
-import '../widgets/drawer.dart';
-import '../widgets/search_bar.dart';
+
+
+// 暂时注释掉system_optimizer_provider的导入，因为它与ServiceInfo冲突
+// import '../providers/system_optimizer_provider.dart';
+import '../modules/log_manager.dart' as log;
+import '../utils/service_manager_util.dart' show ServiceManagerUtil, ServiceInfo;
+// 这些组件文件不存在，暂时注释掉
+  // import '../utils/glassmorphism_card.dart';
+  // import '../widgets/glassmorphism_card.dart';
+  // import '../widgets/custom_switch.dart';
+  // import '../widgets/app_bar.dart';
+// import '../widgets/drawer.dart';
+// import '../widgets/search_bar.dart';
 
 class ServiceManagerScreen extends StatefulWidget {
+  const ServiceManagerScreen({super.key});
+
   @override
-  _ServiceManagerScreenState createState() => _ServiceManagerScreenState();
+  ServiceManagerScreenState createState() => ServiceManagerScreenState();
 }
 
-class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
+class ServiceManagerScreenState extends State<ServiceManagerScreen> {
   List<ServiceInfo> _services = [];
   List<ServiceInfo> _filteredServices = [];
   bool _isLoading = true;
@@ -45,12 +50,14 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
         _isLoading = false;
       });
       
-      LogManager.log('Loaded ${services.length} services', level: LogLevel.info);
+      log.LogManager.logInfo('Loaded ${services.length} services', 'ServiceManagerScreen');
     } catch (e) {
-      LogManager.log('Failed to load services: $e', level: LogLevel.error);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('加载服务失败: $e')),
-      );
+      log.LogManager.logError('Failed to load services: $e', 'ServiceManagerScreen');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载服务失败: $e')),
+        );
+      }
       setState(() {
         _isLoading = false;
       });
@@ -137,19 +144,23 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
       // 调用系统API更改启动类型
       await ServiceManagerUtil.changeServiceStartupType(service.name, newType);
       
-      LogManager.log('Changed startup type of service ${service.name} to $newType', level: LogLevel.info);
+      log.LogManager.logInfo('Changed startup type of service ${service.name} to $newType', 'ServiceManagerScreen');
       
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('已将服务 ${service.displayName} 的启动类型更改为 $newType')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('已将服务 ${service.displayName} 的启动类型更改为 $newType')),
+        );
+      }
     } catch (e) {
       // 还原UI状态
       _filterServices();
       
-      LogManager.log('Failed to change startup type for service ${service.name}: $e', level: LogLevel.error);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('更改启动类型失败: $e')),
-      );
+      log.LogManager.logError('Failed to change startup type for service ${service.name}: $e', 'ServiceManagerScreen');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('更改启动类型失败: $e')),
+        );
+      }
     }
   }
 
@@ -181,19 +192,23 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
         await ServiceManagerUtil.stopService(service.name);
       }
       
-      LogManager.log('$action service ${service.name}', level: LogLevel.info);
+      log.LogManager.logInfo('$action service ${service.name}', 'ServiceManagerScreen');
       
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('已${action == 'start' ? '启动' : '停止'}服务 ${service.displayName}')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('已${action == 'start' ? '启动' : '停止'}服务 ${service.displayName}')),
+        );
+      }
     } catch (e) {
       // 还原UI状态
       _filterServices();
       
-      LogManager.log('Failed to ${service.status == 'Running' ? 'stop' : 'start'} service ${service.name}: $e', level: LogLevel.error);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${service.status == 'Running' ? '停止' : '启动'}服务失败: $e')),
-      );
+      log.LogManager.logError('Failed to ${service.status == 'Running' ? 'stop' : 'start'} service ${service.name}: $e', 'ServiceManagerScreen');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${service.status == 'Running' ? '停止' : '启动'}服务失败: $e')),
+        );
+      }
     }
   }
 
@@ -215,8 +230,8 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
-        title: '服务管理',
+      appBar: AppBar(
+        title: Text('服务管理'),
         actions: [
           IconButton(
             icon: Icon(Icons.refresh),
@@ -225,7 +240,7 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
           ),
         ],
       ),
-      drawer: CustomDrawer(),
+      drawer: Drawer(),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -242,8 +257,8 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
             // 搜索栏
             Padding(
               padding: const EdgeInsets.all(16.0),
-              child: CustomSearchBar(
-                onChanged: _onSearchQueryChanged,
+              child: SearchBar(
+                onChanged: (value) => _onSearchQueryChanged(value),
                 hintText: '搜索服务名称或描述...',
               ),
             ),
@@ -255,44 +270,50 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
                 children: [
                   // 状态筛选
                   Expanded(
-                    child: GlassmorphismCard(
-                      child: DropdownButtonFormField<String>(
-                        value: _selectedStatus,
-                        onChanged: _onStatusFilterChanged,
-                        decoration: InputDecoration(
-                          labelText: '服务状态',
-                          border: OutlineInputBorder(),
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                    child: Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: DropdownButtonFormField<String>(
+                          value: _selectedStatus,
+                          onChanged: (value) => _onStatusFilterChanged(value ?? ''),
+                          decoration: InputDecoration(
+                            labelText: '服务状态',
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                          ),
+                          items: [
+                            DropdownMenuItem(value: 'all', child: Text('全部')),
+                            DropdownMenuItem(value: 'running', child: Text('运行中')),
+                            DropdownMenuItem(value: 'stopped', child: Text('已停止')),
+                          ],
                         ),
-                        items: [
-                          DropdownMenuItem(value: 'all', child: Text('全部')),
-                          DropdownMenuItem(value: 'running', child: Text('运行中')),
-                          DropdownMenuItem(value: 'stopped', child: Text('已停止')),
-                        ],
                       ),
                     ),
                   ),
                   SizedBox(width: 8.0),
                   // 启动类型筛选
                   Expanded(
-                    child: GlassmorphismCard(
-                      child: DropdownButtonFormField<String>(
-                        value: _selectedStartup,
-                        onChanged: _onStartupFilterChanged,
-                        decoration: InputDecoration(
-                          labelText: '启动类型',
-                          border: OutlineInputBorder(),
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                    child: Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: DropdownButtonFormField<String>(
+                          value: _selectedStartup,
+                          onChanged: (value) => _onStartupFilterChanged(value ?? ''),
+                          decoration: InputDecoration(
+                            labelText: '启动类型',
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                          ),
+                          items: [
+                            DropdownMenuItem(value: 'all', child: Text('全部')),
+                            DropdownMenuItem(value: 'auto', child: Text('自动')),
+                            DropdownMenuItem(value: 'manual', child: Text('手动')),
+                            DropdownMenuItem(value: 'disabled', child: Text('禁用')),
+                          ],
                         ),
-                        items: [
-                          DropdownMenuItem(value: 'all', child: Text('全部')),
-                          DropdownMenuItem(value: 'auto', child: Text('自动')),
-                          DropdownMenuItem(value: 'manual', child: Text('手动')),
-                          DropdownMenuItem(value: 'disabled', child: Text('禁用')),
-                        ],
                       ),
                     ),
-                  ),
+                  )
                 ],
               ),
             ),
@@ -307,7 +328,7 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
                           itemCount: _filteredServices.length,
                           itemBuilder: (context, index) {
                             final service = _filteredServices[index];
-                            return GlassmorphismCard(
+                            return Card(
                               margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                               child: ExpansionTile(
                                 title: Text(
@@ -360,10 +381,10 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
                                             // 启动/停止按钮
                                             ElevatedButton(
                                               onPressed: () => _toggleService(service),
-                                              child: Text(service.status == 'Running' ? '停止服务' : '启动服务'),
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: service.status == 'Running' ? Colors.red : Colors.green,
                                               ),
+                                              child: Text(service.status == 'Running' ? '停止服务' : '启动服务'),
                                             ),
                                             
                                             // 启动类型选择器
@@ -389,7 +410,7 @@ class _ServiceManagerScreenState extends State<ServiceManagerScreen> {
             ),
           ],
         ),
-      ),
+      )
     );
   }
 }
