@@ -46,6 +46,15 @@ class NetworkMonitorProvider extends ChangeNotifier {
   /// DNS服务器列表
   List<String> _dnsServers = [];
   
+  /// 总下载字节数
+  int _totalDownloadBytes = 0;
+  
+  /// 总上传字节数
+  int _totalUploadBytes = 0;
+  
+  /// 上次流量更新时间
+  DateTime? _lastTrafficUpdateTime;
+  
   /// 是否正在加载
   bool _isLoading = false;
   
@@ -211,11 +220,11 @@ class NetworkMonitorProvider extends ChangeNotifier {
           final deltaTime = now.difference(_lastTrafficUpdateTime!).inSeconds;
           if (deltaTime > 0) {
             _networkRates.forEach((interface, rates) {
-              if (rates.containsKey('downloadRate')) {
-                _totalDownloadBytes += (rates['downloadRate']! * deltaTime).toInt();
+              if (rates.containsKey('downloadSpeed')) {
+                _totalDownloadBytes += (rates['downloadSpeed']! * deltaTime).toInt();
               }
-              if (rates.containsKey('uploadRate')) {
-                _totalUploadBytes += (rates['uploadRate']! * deltaTime).toInt();
+              if (rates.containsKey('uploadSpeed')) {
+                _totalUploadBytes += (rates['uploadSpeed']! * deltaTime).toInt();
               }
             });
           }
@@ -296,8 +305,8 @@ class NetworkMonitorProvider extends ChangeNotifier {
   double getTotalDownloadRate() {
     double totalRate = 0;
     _networkRates.forEach((interface, rates) {
-      if (rates.containsKey('downloadRate')) {
-        totalRate += rates['downloadRate']!;
+      if (rates.containsKey('downloadSpeed')) {
+        totalRate += rates['downloadSpeed']!;
       }
     });
     return totalRate;
@@ -307,12 +316,18 @@ class NetworkMonitorProvider extends ChangeNotifier {
   double getTotalUploadRate() {
     double totalRate = 0;
     _networkRates.forEach((interface, rates) {
-      if (rates.containsKey('uploadRate')) {
-        totalRate += rates['uploadRate']!;
+      if (rates.containsKey('uploadSpeed')) {
+        totalRate += rates['uploadSpeed']!;
       }
     });
     return totalRate;
   }
+  
+  /// 获取总下载字节数
+  int get totalDownloadBytes => _totalDownloadBytes;
+  
+  /// 获取总上传字节数
+  int get totalUploadBytes => _totalUploadBytes;
 
   /// 格式化网络速率显示
   String formatNetworkRate(double bytesPerSecond) {

@@ -11,7 +11,7 @@ enum NetworkInterfaceType {
   wireless,
   loopback,
   virtual,
-  other
+  unknown
 }
 
 /// 网络接口信息类
@@ -37,6 +37,21 @@ class NetworkInterfaceInfo {
     required this.speedMbps,
     required this.mtu,
   });
+  
+  /// 转换为Map格式
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'description': description,
+      'macAddress': macAddress,
+      'type': type.toString().split('.').last,
+      'isActive': isActive,
+      'ipv4Addresses': ipv4Addresses,
+      'ipv6Addresses': ipv6Addresses,
+      'speedMbps': speedMbps,
+      'mtu': mtu,
+    };
+  }
 
   @override
   String toString() {
@@ -69,23 +84,45 @@ class NetworkTrafficStats {
     required this.droppedSent,
     required this.timestamp,
   });
+  
+  /// 转换为Map格式
+  Map<String, dynamic> toMap() {
+    return {
+      'interfaceName': interfaceName,
+      'bytesSent': bytesSent,
+      'bytesReceived': bytesReceived,
+      'packetsSent': packetsSent,
+      'packetsReceived': packetsReceived,
+      'errorsReceived': errorsReceived,
+      'errorsSent': errorsSent,
+      'droppedReceived': droppedReceived,
+      'droppedSent': droppedSent,
+      'timestamp': timestamp.millisecondsSinceEpoch,
+    };
+  }
 
   // 计算与另一个流量统计对象之间的速率
   Map<String, double> calculateRates(NetworkTrafficStats previous) {
     final duration = timestamp.difference(previous.timestamp).inSeconds;
     if (duration <= 0) {
       return {
-        'downloadRate': 0,
-        'uploadRate': 0,
+        'downloadSpeed': 0.0,
+        'uploadSpeed': 0.0,
+        'packetsSentRate': 0.0,
+        'packetsReceivedRate': 0.0,
       };
     }
 
     final downloadBytesDelta = bytesReceived - previous.bytesReceived;
     final uploadBytesDelta = bytesSent - previous.bytesSent;
+    final packetsSentDelta = packetsSent - previous.packetsSent;
+    final packetsReceivedDelta = packetsReceived - previous.packetsReceived;
 
     return {
-      'downloadRate': downloadBytesDelta / duration,
-      'uploadRate': uploadBytesDelta / duration,
+      'downloadSpeed': downloadBytesDelta / duration,
+      'uploadSpeed': uploadBytesDelta / duration,
+      'packetsSentRate': packetsSentDelta / duration,
+      'packetsReceivedRate': packetsReceivedDelta / duration,
     };
   }
 }
@@ -111,6 +148,20 @@ class NetworkConnectionInfo {
     required this.processId,
     required this.processName,
   });
+  
+  /// 转换为Map格式
+  Map<String, dynamic> toMap() {
+    return {
+      'protocol': protocol,
+      'localAddress': localAddress,
+      'localPort': localPort,
+      'remoteAddress': remoteAddress,
+      'remotePort': remotePort,
+      'state': state,
+      'processId': processId,
+      'processName': processName,
+    };
+  }
 }
 
 /// 网络监控器类
@@ -260,7 +311,7 @@ class NetworkMonitor {
         
         for (final adapter in adapters) {
           // 解析接口类型
-          NetworkInterfaceType interfaceType = NetworkInterfaceType.other;
+          NetworkInterfaceType interfaceType = NetworkInterfaceType.unknown;
           final typeValue = adapter['InterfaceType'];
           if (typeValue is String) {
             if (typeValue.contains('Ethernet')) {
@@ -384,7 +435,7 @@ class NetworkMonitor {
   Future<NetworkInterfaceInfo?> _getLinuxInterfaceDetails(String interfaceName) async {
     try {
       // 确定接口类型
-      NetworkInterfaceType type = NetworkInterfaceType.other;
+      NetworkInterfaceType type = NetworkInterfaceType.unknown;
       
       if (interfaceName == 'lo') {
         type = NetworkInterfaceType.loopback;
@@ -524,7 +575,7 @@ class NetworkMonitor {
           
           if (name.isNotEmpty) {
             // 确定接口类型
-            NetworkInterfaceType type = NetworkInterfaceType.other;
+            NetworkInterfaceType type = NetworkInterfaceType.unknown;
             if (name == 'lo0') {
               type = NetworkInterfaceType.loopback;
             } else if (name.startsWith('en')) {
