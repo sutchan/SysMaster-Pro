@@ -69,7 +69,11 @@ enum BrowserTarget {
   /// Edge浏览器
   edge,
   /// Opera浏览器
-  opera
+  opera,
+  /// Safari浏览器
+  safari,
+  /// Internet Explorer浏览器
+  internetExplorer
 }
 
 /// 性能配置类
