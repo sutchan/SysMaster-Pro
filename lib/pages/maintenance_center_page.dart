@@ -73,25 +73,7 @@ class _MaintenanceCenterPageState extends State<MaintenanceCenterPage> {
     // 避免在异步操作中使用可能已释放的context
   }
   
-  // 适配函数：将简单的SystemPerformanceData转换为页面需要的详细类型
-  SystemPerformanceData _adaptPerformanceData(SystemPerformanceData data) {
-    return SystemPerformanceData(
-      cpuUsage: data.cpuUsage,
-      totalMemory: 0,
-      usedMemory: 0,
-      freeMemory: 0,
-      diskUsage: data.diskUsage,
-      diskTotal: 0,
-      diskUsed: 0,
-      diskFree: 0,
-      networkSent: 0,
-      networkReceived: 0,
-      gpuUsage: 0.0,
-      diskReadSpeed: 0.0,
-      diskWriteSpeed: 0.0,
-      timestamp: DateTime.now(),
-    );
-  }
+  // 已移除未使用的_adaptPerformanceData方法
   
   /// 加载性能数据
   Future<void> _loadPerformanceData() async {

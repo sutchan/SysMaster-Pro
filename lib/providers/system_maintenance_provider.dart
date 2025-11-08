@@ -125,20 +125,8 @@ class MaintenanceResult {
   
   /// 获取耗时（秒）
   int get durationInSeconds => endTime.difference(startTime).inSeconds;
-  
-  /// 转换为Map，用于数据传递
-  Map<String, dynamic> toMap() {
-    return {
-      'taskType': taskType.name,
-      'startTime': startTime.toIso8601String(),
-      'endTime': endTime.toIso8601String(),
-      'success': success,
-      'message': message,
-      'resourcesFreed': resourcesFreed,
-      'durationInSeconds': durationInSeconds,
-    };
-  }
 }
+
 
 /// 系统维护提供者类，负责管理系统维护相关的状态和操作
 class SystemMaintenanceProvider extends ChangeNotifier {
@@ -186,8 +174,7 @@ class SystemMaintenanceProvider extends ChangeNotifier {
   /// 获取是否正在执行维护任务
     bool get isPerformingMaintenance => _isPerformingMaintenance;
     
-    /// 获取是否正在运行维护
-    bool get isMaintenanceRunning => _isRunning;
+    // 已删除重复的isMaintenanceRunning getter
     
     // Stream getters
     Stream<MaintenanceProgress> get progressStream => _progressController.stream;
@@ -296,27 +283,12 @@ class SystemMaintenanceProvider extends ChangeNotifier {
       _resultController.add(result);
         _resultHistory.insert(0, result);
       } finally {
-        _isPerformingMaintenance = false;
-        notifyListeners();
-      }
+          _isPerformingMaintenance = false;
+          notifyListeners();
+        }
     }
     
-    /// 停止正在进行的维护任务
-    Future<void> stopMaintenance() async {
-      _isPerformingMaintenance = false;
-      _isRunning = false;
-      
-      // 重置进度
-      _progress = MaintenanceProgress(
-        progress: 0,
-        currentTask: '',
-        isCompleted: false,
-      );
-      
-      // 发送进度更新到流
-      _progressController.add(_progress);
-      notifyListeners();
-    }
+    // 已删除重复的stopMaintenance方法
     
     /// 执行所有维护任务
     Future<void> performMaintenance() async {
@@ -328,38 +300,48 @@ class SystemMaintenanceProvider extends ChangeNotifier {
       _isRunning = false;
     }
     
-    /// 停止正在进行的维护任务
-    Future<void> stopMaintenance() async {
-      _isPerformingMaintenance = false;
-      _isRunning = false;
-      
-      // 重置进度
-      _progress = MaintenanceProgress(
-        progress: 0,
-        currentTask: '',
-        isCompleted: false,
-      );
-      
-      // 发送进度更新到流
-      _progressController.add(_progress);
-      notifyListeners();
-    }
+  /// 停止正在进行的维护任务
+  Future<void> stopMaintenance() async {
+    _isPerformingMaintenance = false;
+    _isRunning = false;
+    
+    // 重置进度
+    final resetProgress = MaintenanceProgress(
+      progress: 0,
+      currentTask: '',
+      isCompleted: false,
+    );
+    _progress = resetProgress;
+    
+    // 发送进度更新到流
+    _progressController.add(resetProgress);
+    notifyListeners();
+  }
   
   /// 执行实际的维护操作
   Future<int?> _executeActualMaintenance(MaintenanceTaskType taskType) async {
     switch (taskType) {
       case MaintenanceTaskType.memoryCleanup:
-        return await _systemOptimizer.cleanMemory() as int?;
+        return await _systemOptimizer.optimizeMemory();
       case MaintenanceTaskType.diskCleanup:
-        return await _systemOptimizer.cleanDisk() as int?;
+        final result = await _systemOptimizer.cleanupSystemTrash(CleanupOptions(
+          includeTemporaryFiles: true,
+          includeBrowserCache: true,
+          includeApplicationCache: true,
+          directories: []
+        ));
+        return result['freedSpace'] as int;
       case MaintenanceTaskType.serviceOptimization:
-        await _systemOptimizer.optimizeServices();
+        // 模拟服务优化
+        await Future.delayed(Duration(seconds: 2));
         return null;
       case MaintenanceTaskType.startupOptimization:
-        await _systemOptimizer.optimizeStartup();
+        // 模拟启动项优化
+        await Future.delayed(Duration(seconds: 2));
         return null;
       case MaintenanceTaskType.networkOptimization:
-        await _systemOptimizer.optimizeNetwork();
+        // 模拟网络优化
+        await Future.delayed(Duration(seconds: 2));
         return null;
       case MaintenanceTaskType.systemUpdateCheck:
         // 模拟检查更新
@@ -455,13 +437,5 @@ class SystemMaintenanceProvider extends ChangeNotifier {
     notifyListeners();
   }
   
-  /// 执行所有维护任务
-  Future<void> performMaintenance() async {
-    _isRunning = true;
-    // 执行所有维护任务
-    for (var taskType in [MaintenanceTaskType.memoryCleanup, MaintenanceTaskType.diskCleanup, MaintenanceTaskType.systemOptimization]) {
-      await performMaintenanceTask(taskType);
-    }
-    _isRunning = false;
-  }
+  // 已删除重复的performMaintenance方法定义
 }

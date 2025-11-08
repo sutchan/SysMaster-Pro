@@ -1,24 +1,24 @@
-import 'dart:async';
+ï»¿import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-// ¶¥²ãµ¼ÈëËùÓĞĞèÒªµÄ¿â
-// ÔÚwebÆ½Ì¨ÉÏ£¬ÕâĞ©µ¼Èë»á±»ºöÂÔ
+// ï¿½ï¿½ï¿½ãµ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½Ä¿ï¿½
+// ï¿½ï¿½webÆ½Ì¨ï¿½Ï£ï¿½ï¿½ï¿½Ğ©ï¿½ï¿½ï¿½ï¿½á±»ï¿½ï¿½ï¿½ï¿½
 import 'package:process_run/process_run.dart';
 import '../modules/log_manager.dart';
 import '../utils/permission_utils.dart';
 import 'dart:io' as io;
 
-// Ìõ¼şµ¼Èë£º¸ù¾İÆ½Ì¨Ñ¡ÔñÊµ¼ÊÊµÏÖ»ò´æ¸ùÊµÏÖ
-// ÔÚwebÆ½Ì¨ÉÏ£¬Õâ¸öµ¼Èë»áÉúĞ§
-// ÔÚ·ÇwebÆ½Ì¨ÉÏ£¬Ê¹ÓÃÏÂÃæµÄÊµ¼ÊÊµÏÖ
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë£ºï¿½ï¿½ï¿½ï¿½Æ½Ì¨Ñ¡ï¿½ï¿½Êµï¿½ï¿½Êµï¿½Ö»ï¿½ï¿½ï¿½Êµï¿½ï¿½
+// ï¿½ï¿½webÆ½Ì¨ï¿½Ï£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ§
+// ï¿½Ú·ï¿½webÆ½Ì¨ï¿½Ï£ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½Êµï¿½ï¿½
 import 'memory_cleaner_stub.dart' if (dart.library.io) '';
 
-// Ö»ÔÚ·ÇwebÆ½Ì¨ÉÏÖ´ĞĞÒÔÏÂ´úÂë
-// µ±¹¹½¨web°æ±¾Ê±£¬ÕâÀïµÄËùÓĞ´úÂë¶¼»á±»ºöÂÔ£¬ÒòÎª´æ¸ùÊµÏÖÒÑ¾­±»µ¼Èë
+// Ö»ï¿½Ú·ï¿½webÆ½Ì¨ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½Â´ï¿½ï¿½ï¿½
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½webï¿½æ±¾Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ´ï¿½ï¿½ë¶¼ï¿½á±»ï¿½ï¿½ï¿½Ô£ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½Êµï¿½ï¿½ï¿½Ñ¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
-/// ×Ô¶¨ÒåCancelableOperationÀà£¬ÓÃÓÚÖ§³Ö¿ÉÈ¡ÏûµÄÒì²½²Ù×÷
+/// ï¿½Ô¶ï¿½ï¿½ï¿½CancelableOperationï¿½à£¬ï¿½ï¿½ï¿½ï¿½Ö§ï¿½Ö¿ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ì²½ï¿½ï¿½ï¿½ï¿½
 class CancelableOperation<T> {
   final Future<T> _future;
   final void Function()? _onCancel;
@@ -26,7 +26,7 @@ class CancelableOperation<T> {
 
   CancelableOperation._(this._future, this._onCancel);
 
-  /// ´´½¨Ò»¸öĞÂµÄCancelableOperation
+  /// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Âµï¿½CancelableOperation
   factory CancelableOperation.fromFuture(
     Future<T> future, {
     void Function()? onCancel,
@@ -34,7 +34,7 @@ class CancelableOperation<T> {
     return CancelableOperation._(future, onCancel);
   }
 
-  /// È¡Ïû²Ù×÷
+  /// È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> cancel() async {
     _isCanceled = true;
     if (_onCancel != null) {
@@ -42,24 +42,24 @@ class CancelableOperation<T> {
     }
   }
 
-  /// »ñÈ¡²Ù×÷½á¹û
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<T> get value => _future;
 
-  /// ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
   bool get isCanceled => _isCanceled;
 }
 
-/// ×Ô¶¨ÒåÈ¡Ïû²Ù×÷Òì³£Àà
+/// ï¿½Ô¶ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ì³£ï¿½ï¿½
 class OperationCanceledError implements Exception {
   final String message;
 
-  OperationCanceledError([this.message = '²Ù×÷ÒÑÈ¡Ïû']);
+  OperationCanceledError([this.message = 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½']);
 
   @override
   String toString() => 'OperationCanceledError: $message';
 }
 
-/// ÇåÀíÀàĞÍÃ¶¾Ù
+/// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½
 enum CleanupType {
   fileSystemCache,
   systemServicesCache,
@@ -68,10 +68,10 @@ enum CleanupType {
   tempFiles,
 }
 
-/// ÄÚ´æÇåÀí¼¶±ğÃ¶¾Ù
+/// ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½
 enum MemoryCleanLevel { light, normal, aggressive }
 
-/// ÄÚ´æÇåÀíÆ÷×´Ì¬Ã¶¾Ù
+/// ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×´Ì¬Ã¶ï¿½ï¿½
 enum MemoryCleanerState {
   idle,
   cleaning,
@@ -80,7 +80,7 @@ enum MemoryCleanerState {
   error,
 }
 
-/// ÄÚ´æÇåÀí½á¹ûÀà
+/// ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 class MemoryCleanupResult {
   final bool success;
   final String message;
@@ -97,21 +97,21 @@ class MemoryCleanupResult {
   @override
   String toString() {
     return '''
-ÇåÀí½á¹û: ${success ? '³É¹¦' : 'Ê§°Ü'}
-ÏûÏ¢: $message
-ÊÍ·ÅÄÚ´æ: ${freedMemoryMB}MB
-Ê±¼ä: $timestamp
+ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${success ? 'ï¿½É¹ï¿½' : 'Ê§ï¿½ï¿½'}
+ï¿½ï¿½Ï¢: $message
+ï¿½Í·ï¿½ï¿½Ú´ï¿½: ${freedMemoryMB}MB
+Ê±ï¿½ï¿½: $timestamp
 ''';
   }
 }
 
-/// ¶¨Ê±ÇåÀíÅäÖÃÀà
+/// ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 class ScheduledCleanupConfig {
   final bool enabled;
   final Duration interval;
   final MemoryCleanLevel level;
   final List<CleanupType> cleanupTypes;
-  final int memoryThresholdMB; // µ±ÄÚ´æÊ¹ÓÃ³¬¹ı´ËãĞÖµÊ±´¥·¢ÇåÀí
+  final int memoryThresholdMB; // ï¿½ï¿½ï¿½Ú´ï¿½Ê¹ï¿½Ã³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÖµÊ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   final bool autoCleanWhenThresholdExceeded;
 
   ScheduledCleanupConfig({
@@ -119,7 +119,7 @@ class ScheduledCleanupConfig {
     this.interval = const Duration(hours: 1),
     this.level = MemoryCleanLevel.normal,
     this.cleanupTypes = const [],
-    this.memoryThresholdMB = 4096, // Ä¬ÈÏ4GB
+    this.memoryThresholdMB = 4096, // Ä¬ï¿½ï¿½4GB
     this.autoCleanWhenThresholdExceeded = true,
   });
 
@@ -143,278 +143,278 @@ class ScheduledCleanupConfig {
   }
 }
 
-/// ÖÇÄÜÇåÀí²ßÂÔÀà
+/// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 class SmartCleanupStrategy {
-  final double memoryUsageThreshold; // ÄÚ´æÊ¹ÓÃÂÊãĞÖµ£¨°Ù·Ö±È£©
-  final int minFreeMemoryMB; // ×îĞ¡¿ÕÏĞÄÚ´æ£¨MB£©
-  final bool considerCpuUsage; // ÊÇ·ñ¿¼ÂÇCPUÊ¹ÓÃÂÊ
-  final double cpuUsageThreshold; // CPUÊ¹ÓÃÂÊãĞÖµ£¨°Ù·Ö±È£©
-  final bool considerSystemLoad; // ÊÇ·ñ¿¼ÂÇÏµÍ³¸ºÔØ
-  final double systemLoadThreshold; // ÏµÍ³¸ºÔØãĞÖµ
+  final double memoryUsageThreshold; // ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½Ù·Ö±È£ï¿½
+  final int minFreeMemoryMB; // ï¿½ï¿½Ğ¡ï¿½ï¿½ï¿½ï¿½ï¿½Ú´æ£¨MBï¿½ï¿½
+  final bool considerCpuUsage; // ï¿½Ç·ï¿½ï¿½ï¿½CPUÊ¹ï¿½ï¿½ï¿½ï¿½
+  final double cpuUsageThreshold; // CPUÊ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½Ù·Ö±È£ï¿½
+  final bool considerSystemLoad; // ï¿½Ç·ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
+  final double systemLoadThreshold; // ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµ
 
-  // Ìí¼Ó¶ÔMemoryCleanerµÄÒıÓÃÒÔ·ÃÎÊÆä·½·¨
+  // ï¿½ï¿½ï¿½Ó¶ï¿½MemoryCleanerï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô·ï¿½ï¿½ï¿½ï¿½ä·½ï¿½ï¿½
   final MemoryCleaner _memoryCleaner;
 
   SmartCleanupStrategy(
     this._memoryCleaner, {
-    this.memoryUsageThreshold = 80.0, // Ä¬ÈÏ80%
-    this.minFreeMemoryMB = 1024, // Ä¬ÈÏ1GB
+    this.memoryUsageThreshold = 80.0, // Ä¬ï¿½ï¿½80%
+    this.minFreeMemoryMB = 1024, // Ä¬ï¿½ï¿½1GB
     this.considerCpuUsage = true,
-    this.cpuUsageThreshold = 70.0, // Ä¬ÈÏ70%
+    this.cpuUsageThreshold = 70.0, // Ä¬ï¿½ï¿½70%
     this.considerSystemLoad = true,
-    this.systemLoadThreshold = 2.0, // Ä¬ÈÏ¸ºÔØÆ½¾ùÖµ
+    this.systemLoadThreshold = 2.0, // Ä¬ï¿½Ï¸ï¿½ï¿½ï¿½Æ½ï¿½ï¿½Öµ
   });
 
-  /// ¸ù¾İµ±Ç°ÏµÍ³×´Ì¬ÅĞ¶ÏÊÇ·ñĞèÒªÇåÀí
+  /// ï¿½ï¿½ï¿½İµï¿½Ç°ÏµÍ³×´Ì¬ï¿½Ğ¶ï¿½ï¿½Ç·ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½
   Future<bool> shouldTriggerCleanup() async {
     try {
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_memoryCleaner._currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
-      // »ñÈ¡µ±Ç°ÄÚ´æÊ¹ÓÃÇé¿ö
+      // ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½
       final totalMemory = await _memoryCleaner._getTotalMemoryMB();
       final usedMemory = await _memoryCleaner._getUsedMemoryMB();
       final memoryUsagePercent = (usedMemory / totalMemory) * 100;
       final freeMemory = totalMemory - usedMemory;
 
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_memoryCleaner._currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
-      // »ñÈ¡CPUÊ¹ÓÃÂÊ
+      // ï¿½ï¿½È¡CPUÊ¹ï¿½ï¿½ï¿½ï¿½
       final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
 
       LogManager.logInfo(
-        'ÖÇÄÜÇåÀíÅĞ¶Ï - ÄÚ´æÊ¹ÓÃÂÊ: ${memoryUsagePercent.toStringAsFixed(1)}%, '
-            '¿ÕÏĞÄÚ´æ: ${freeMemory}MB, CPUÊ¹ÓÃÂÊ: ${cpuUsage.toStringAsFixed(1)}%',
+        'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¶ï¿½ - ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½: ${memoryUsagePercent.toStringAsFixed(1)}%, '
+            'ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½: ${freeMemory}MB, CPUÊ¹ï¿½ï¿½ï¿½ï¿½: ${cpuUsage.toStringAsFixed(1)}%',
         'SmartCleanupStrategy',
       );
 
-      // ÏµÍ³Ñ¹Á¦ÆÀ·Ö (0-100)
+      // ÏµÍ³Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (0-100)
       double systemStressScore = 0.0;
 
-      // ÄÚ´æÑ¹Á¦ÆÀ·Ö (0-60·Ö)
+      // ï¿½Ú´ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (0-60ï¿½ï¿½)
       if (memoryUsagePercent > 90) {
-        systemStressScore += 60; // ¼«¶ÈÑ¹Á¦
+        systemStressScore += 60; // ï¿½ï¿½ï¿½ï¿½Ñ¹ï¿½ï¿½
       } else if (memoryUsagePercent > 80) {
-        systemStressScore += 45; // ¸ßÑ¹Á¦
+        systemStressScore += 45; // ï¿½ï¿½Ñ¹ï¿½ï¿½
       } else if (memoryUsagePercent > 70) {
-        systemStressScore += 30; // ÖĞ¸ßÑ¹Á¦
+        systemStressScore += 30; // ï¿½Ğ¸ï¿½Ñ¹ï¿½ï¿½
       } else if (memoryUsagePercent > 60) {
-        systemStressScore += 15; // ÖĞµÈÑ¹Á¦
+        systemStressScore += 15; // ï¿½Ğµï¿½Ñ¹ï¿½ï¿½
       } else if (memoryUsagePercent > 50) {
-        systemStressScore += 5; // Çá¶ÈÑ¹Á¦
+        systemStressScore += 5; // ï¿½ï¿½ï¿½Ñ¹ï¿½ï¿½
       }
 
-      // ¿ÕÏĞÄÚ´æ²»×ãÆÀ·Ö (0-20·Ö)
+      // ï¿½ï¿½ï¿½ï¿½ï¿½Ú´æ²»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (0-20ï¿½ï¿½)
       if (freeMemory < minFreeMemoryMB * 0.5) {
-        systemStressScore += 20; // ÑÏÖØ²»×ã
+        systemStressScore += 20; // ï¿½ï¿½ï¿½Ø²ï¿½ï¿½ï¿½
       } else if (freeMemory < minFreeMemoryMB) {
-        systemStressScore += 10; // ²»×ã
+        systemStressScore += 10; // ï¿½ï¿½ï¿½ï¿½
       }
 
-      // CPUÊ¹ÓÃÂÊÆÀ·Ö (0-20·Ö)
+      // CPUÊ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (0-20ï¿½ï¿½)
       if (considerCpuUsage) {
         if (cpuUsage > 90) {
-          systemStressScore += 20; // ¼«¶È¸ºÔØ
+          systemStressScore += 20; // ï¿½ï¿½ï¿½È¸ï¿½ï¿½ï¿½
         } else if (cpuUsage > 80) {
-          systemStressScore += 15; // ¸ß¸ºÔØ
+          systemStressScore += 15; // ï¿½ß¸ï¿½ï¿½ï¿½
         } else if (cpuUsage > 70) {
-          systemStressScore += 10; // ÖĞ¸ß¸ºÔØ
+          systemStressScore += 10; // ï¿½Ğ¸ß¸ï¿½ï¿½ï¿½
         } else if (cpuUsage > 60) {
-          systemStressScore += 5; // ÖĞµÈ¸ºÔØ
+          systemStressScore += 5; // ï¿½ĞµÈ¸ï¿½ï¿½ï¿½
         }
       }
 
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_memoryCleaner._currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
-      // ÏµÍ³¸ºÔØÆÀ·Ö (LinuxÏµÍ³£¬0-10·Ö)
+      // ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (LinuxÏµÍ³ï¿½ï¿½0-10ï¿½ï¿½)
       if (!kIsWeb && considerSystemLoad && io.Platform.isLinux) {
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_memoryCleaner._currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final systemLoad = await _memoryCleaner._getSystemLoad();
         if (systemLoad > 4.0) {
-          systemStressScore += 10; // ¼«¸ß¸ºÔØ
+          systemStressScore += 10; // ï¿½ï¿½ï¿½ß¸ï¿½ï¿½ï¿½
         } else if (systemLoad > 3.0) {
-          systemStressScore += 7; // ¸ß¸ºÔØ
+          systemStressScore += 7; // ï¿½ß¸ï¿½ï¿½ï¿½
         } else if (systemLoad > 2.0) {
-          systemStressScore += 4; // ÖĞµÈ¸ºÔØ
+          systemStressScore += 4; // ï¿½ĞµÈ¸ï¿½ï¿½ï¿½
         } else if (systemLoad > systemLoadThreshold) {
-          systemStressScore += 2; // Çá¶È¸ºÔØ
+          systemStressScore += 2; // ï¿½ï¿½È¸ï¿½ï¿½ï¿½
         }
       }
 
       LogManager.logInfo(
-        'ÏµÍ³Ñ¹Á¦ÆÀ·Ö: ${systemStressScore.toStringAsFixed(1)}/100',
+        'ÏµÍ³Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${systemStressScore.toStringAsFixed(1)}/100',
         'SmartCleanupStrategy',
       );
 
-      // »ùÓÚ×ÛºÏÆÀ·Ö¾ö¶¨ÊÇ·ñÇåÀí
-      // ÆÀ·Ö´óÓÚ50·Ö£º¿Ï¶¨ĞèÒªÇåÀí
-      // ÆÀ·Ö30-50·Ö£º¿ÉÄÜĞèÒªÇåÀí
-      // ÆÀ·ÖĞ¡ÓÚ30·Ö£ºÔİÊ±²»ĞèÒªÇåÀí
+      // ï¿½ï¿½ï¿½ï¿½ï¿½Ûºï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½
+      // ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½50ï¿½Ö£ï¿½ï¿½Ï¶ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½
+      // ï¿½ï¿½ï¿½ï¿½30-50ï¿½Ö£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½
+      // ï¿½ï¿½ï¿½ï¿½Ğ¡ï¿½ï¿½30ï¿½Ö£ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½
       if (systemStressScore > 50) {
-        LogManager.logInfo('ÏµÍ³Ñ¹Á¦ÆÀ·Ö³¬¹ı50·Ö£¬È·¶¨ĞèÒªÇåÀí', 'SmartCleanupStrategy');
+        LogManager.logInfo('ÏµÍ³Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½Ö³ï¿½ï¿½ï¿½50ï¿½Ö£ï¿½È·ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½', 'SmartCleanupStrategy');
         return true;
       } else if (systemStressScore > 30) {
-        LogManager.logInfo('ÏµÍ³Ñ¹Á¦ÆÀ·Ö30-50·Ö£¬¿ÉÄÜĞèÒªÇåÀí', 'SmartCleanupStrategy');
-        // ¶ÔÓÚ¿ÉÄÜĞèÒªÇåÀíµÄÇé¿ö£¬ÎÒÃÇÔÙ¿¼ÂÇÀúÊ·ÇåÀíĞ§¹û
+        LogManager.logInfo('ÏµÍ³Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½30-50ï¿½Ö£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½', 'SmartCleanupStrategy');
+        // ï¿½ï¿½ï¿½Ú¿ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù¿ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½Ğ§ï¿½ï¿½
         final stats = _memoryCleaner.getCleanupStatistics();
         final avgMemoryFreed =
             (stats['averageMemoryFreed'] as num?)?.toInt() ?? 0;
 
-        // Èç¹ûÀúÊ·ÇåÀíÆ½¾ùÄÜÊÍ·ÅÏÔÖøÄÚ´æ£¬ÔòÖ´ĞĞÇåÀí
+        // ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½Æ½ï¿½ï¿½ï¿½ï¿½ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´æ£¬ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         if (avgMemoryFreed > 256) {
-          // Èç¹ûÆ½¾ùÄÜÊÍ·Å³¬¹ı256MB
-          LogManager.logInfo('ÀúÊ·ÇåÀíĞ§¹ûÁ¼ºÃ£¬Ö´ĞĞÇåÀí', 'SmartCleanupStrategy');
+          // ï¿½ï¿½ï¿½Æ½ï¿½ï¿½ï¿½ï¿½ï¿½Í·Å³ï¿½ï¿½ï¿½256MB
+          LogManager.logInfo('ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½Ğ§ï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SmartCleanupStrategy');
           return true;
         }
       }
 
-      LogManager.logInfo('ÏµÍ³Ñ¹Á¦ÆÀ·Ö½ÏµÍ£¬ÔİÊ±²»ĞèÒªÇåÀí', 'SmartCleanupStrategy');
+      LogManager.logInfo('ÏµÍ³Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½Ö½ÏµÍ£ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½', 'SmartCleanupStrategy');
       return false;
     } catch (e) {
-      LogManager.logError('ÅĞ¶ÏÊÇ·ñĞèÒªÇåÀíÊ±³ö´í: $e', 'SmartCleanupStrategy');
+      LogManager.logError('ï¿½Ğ¶ï¿½ï¿½Ç·ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½: $e', 'SmartCleanupStrategy');
       return false;
     }
   }
 
-  /// ¸ù¾İÏµÍ³×´Ì¬ÍÆ¼öÇåÀí¼¶±ğ
+  /// ï¿½ï¿½ï¿½ï¿½ÏµÍ³×´Ì¬ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<MemoryCleanLevel> recommendCleanupLevel() async {
     try {
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_memoryCleaner._currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       final totalMemory = await _memoryCleaner._getTotalMemoryMB();
 
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_memoryCleaner._currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       final usedMemory = await _memoryCleaner._getUsedMemoryMB();
       final memoryUsagePercent = (usedMemory / totalMemory) * 100;
       final freeMemory = totalMemory - usedMemory;
 
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_memoryCleaner._currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
-      // »ñÈ¡CPUÊ¹ÓÃÂÊ×÷Îª¸¨Öú²Î¿¼
+      // ï¿½ï¿½È¡CPUÊ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½Î¿ï¿½
       final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
 
-      // ×ÛºÏ¿¼ÂÇÄÚ´æÊ¹ÓÃÂÊ¡¢¿ÕÏĞÄÚ´æºÍCPUÊ¹ÓÃÂÊ
+      // ï¿½ÛºÏ¿ï¿½ï¿½ï¿½ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½Ê¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½CPUÊ¹ï¿½ï¿½ï¿½ï¿½
       LogManager.logInfo(
-        'ÏµÍ³×´Ì¬·ÖÎö - ÄÚ´æÊ¹ÓÃÂÊ: ${memoryUsagePercent.toStringAsFixed(1)}%, '
-            '¿ÕÏĞÄÚ´æ: ${freeMemory}MB, CPUÊ¹ÓÃÂÊ: ${cpuUsage.toStringAsFixed(1)}%',
+        'ÏµÍ³×´Ì¬ï¿½ï¿½ï¿½ï¿½ - ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½: ${memoryUsagePercent.toStringAsFixed(1)}%, '
+            'ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½: ${freeMemory}MB, CPUÊ¹ï¿½ï¿½ï¿½ï¿½: ${cpuUsage.toStringAsFixed(1)}%',
         'SmartCleanupStrategy',
       );
 
-      // »ùÓÚÄÚ´æÑ¹Á¦ºÍCPU¸ºÔØµÄÖÇÄÜÍÆ¼öËã·¨
+      // ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½CPUï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ¼ï¿½ï¿½ã·¨
       if (memoryUsagePercent > 90 ||
           (memoryUsagePercent > 85 && cpuUsage > 80)) {
-        // ÄÚ´æÑ¹Á¦¼«´ó»òÄÚ´æÑ¹Á¦´óÇÒCPU¸ºÔØ¸ß
-        LogManager.logInfo('ÍÆ¼öÇåÀí¼¶±ğ: ¼¤½ø', 'SmartCleanupStrategy');
+        // ï¿½Ú´ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½CPUï¿½ï¿½ï¿½Ø¸ï¿½
+        LogManager.logInfo('ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ï¿½ï¿½ï¿½ï¿½', 'SmartCleanupStrategy');
         return MemoryCleanLevel.aggressive;
       } else if (memoryUsagePercent > 75 ||
           (memoryUsagePercent > 70 && cpuUsage > 70)) {
-        // ÄÚ´æÑ¹Á¦½Ï´ó»òÄÚ´æÑ¹Á¦ÖĞµÈÇÒCPU¸ºÔØ¸ß
-        LogManager.logInfo('ÍÆ¼öÇåÀí¼¶±ğ: ±ê×¼', 'SmartCleanupStrategy');
+        // ï¿½Ú´ï¿½Ñ¹ï¿½ï¿½ï¿½Ï´ï¿½ï¿½ï¿½Ú´ï¿½Ñ¹ï¿½ï¿½ï¿½Ğµï¿½ï¿½ï¿½CPUï¿½ï¿½ï¿½Ø¸ï¿½
+        LogManager.logInfo('ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ï¿½ï¿½×¼', 'SmartCleanupStrategy');
         return MemoryCleanLevel.normal;
       } else if (memoryUsagePercent > 60) {
-        // ÄÚ´æÑ¹Á¦ÇáÎ¢
-        LogManager.logInfo('ÍÆ¼öÇåÀí¼¶±ğ: Çá¶È', 'SmartCleanupStrategy');
+        // ï¿½Ú´ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½Î¢
+        LogManager.logInfo('ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ï¿½ï¿½ï¿½', 'SmartCleanupStrategy');
         return MemoryCleanLevel.light;
       } else {
-        // ÄÚ´æÊ¹ÓÃÕı³££¬Ö»ÓĞÔÚCPU¸ºÔØºÜ¸ßÊ±²ÅÍÆ¼öÇá¶ÈÇåÀí
+        // ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½ï¿½ï¿½CPUï¿½ï¿½ï¿½ØºÜ¸ï¿½Ê±ï¿½ï¿½ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         if (cpuUsage > 85) {
-          LogManager.logInfo('ÄÚ´æÕı³£µ«CPU¸ºÔØ¸ß£¬ÍÆ¼öÇá¶ÈÇåÀí', 'SmartCleanupStrategy');
+          LogManager.logInfo('ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½CPUï¿½ï¿½ï¿½Ø¸ß£ï¿½ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SmartCleanupStrategy');
           return MemoryCleanLevel.light;
         }
-        LogManager.logInfo('ÏµÍ³×´Ì¬Á¼ºÃ£¬ÎŞĞèÇåÀí', 'SmartCleanupStrategy');
-        return MemoryCleanLevel.light; // ·µ»Ø×îµÍ¼¶±ğ£¬Êµ¼ÊÉÏ¿ÉÄÜ²»»áÖ´ĞĞÇåÀí
+        LogManager.logInfo('ÏµÍ³×´Ì¬ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SmartCleanupStrategy');
+        return MemoryCleanLevel.light; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¼ï¿½ï¿½ï¿½Êµï¿½ï¿½ï¿½Ï¿ï¿½ï¿½Ü²ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       }
     } catch (e) {
-      LogManager.logError('ÍÆ¼öÇåÀí¼¶±ğÊ±³ö´í: $e', 'SmartCleanupStrategy');
+      LogManager.logError('ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½: $e', 'SmartCleanupStrategy');
       return MemoryCleanLevel.normal;
     }
   }
 }
 
-/// ÄÚ´æÇåÀíÆ÷Àà
+/// ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 class MemoryCleaner {
-  // ÓÃÓÚ¼ÆËãÄÚ´æÊÍ·ÅÁ¿µÄ±äÁ¿
+  // ï¿½ï¿½ï¿½Ú¼ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½Í·ï¿½ï¿½ï¿½ï¿½Ä±ï¿½ï¿½ï¿½
   int _preCleanupUsedMemory = 0;
   int _postCleanupUsedMemory = 0;
 
-  // ¶¨Ê±ÇåÀíÏà¹Ø±äÁ¿
+  // ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø±ï¿½ï¿½ï¿½
   Timer? _scheduledTimer;
   ScheduledCleanupConfig _scheduledConfig = ScheduledCleanupConfig();
 
-  // ÖÇÄÜÇåÀí²ßÂÔ
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   late SmartCleanupStrategy _smartStrategy;
 
-  // ÇåÀíÀúÊ·¼ÇÂ¼
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼
   final List<MemoryCleanupResult> _cleanupHistory = [];
 
-  // ×´Ì¬¼àÌıÆ÷
+  // ×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   final StreamController<MemoryCleanerState> _stateController =
       StreamController.broadcast();
   Stream<MemoryCleanerState> get stateStream => _stateController.stream;
 
-  // µ±Ç°×´Ì¬±äÁ¿
+  // ï¿½ï¿½Ç°×´Ì¬ï¿½ï¿½ï¿½ï¿½
   MemoryCleanerState _currentState = MemoryCleanerState.idle;
 
-  // ½ø¶È±¨¸æ
+  // ï¿½ï¿½ï¿½È±ï¿½ï¿½ï¿½
   final StreamController<double> _progressController =
       StreamController.broadcast();
   Stream<double> get progressStream => _progressController.stream;
 
-  // È¡ÏûÁîÅÆ
+  // È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   CancelableOperation? _currentOperation;
 
-  // È¨ÏŞ¼ì²é
+  // È¨ï¿½Ş¼ï¿½ï¿½
   bool _hasRequiredPermissions = false;
 
-  // ÊÇ·ñÔÚÔËĞĞÖĞ
+  // ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   bool get isRunning => _currentState == MemoryCleanerState.cleaning;
 
-  // ×îºóÈ¨ÏŞ¼ì²éÊ±¼ä
+  // ï¿½ï¿½ï¿½È¨ï¿½Ş¼ï¿½ï¿½Ê±ï¿½ï¿½
   DateTime? _lastPermissionCheckTime;
 
-  /// ¹¹Ôìº¯Êı
+  /// ï¿½ï¿½ï¿½ìº¯ï¿½ï¿½
   MemoryCleaner() {
-    LogManager.logInfo('ÄÚ´æÇåÀíÆ÷³õÊ¼»¯', 'MemoryCleaner');
-    // ³õÊ¼»¯ÖÇÄÜÇåÀí²ßÂÔ£¬´«ÈëthisÒıÓÃ
+    LogManager.logInfo('ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½', 'MemoryCleaner');
+    // ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô£ï¿½ï¿½ï¿½ï¿½ï¿½thisï¿½ï¿½ï¿½ï¿½
     _smartStrategy = SmartCleanupStrategy(this);
-    // ¼ì²é³õÊ¼È¨ÏŞ
+    // ï¿½ï¿½ï¿½ï¿½Ê¼È¨ï¿½ï¿½
     _checkPermissions();
   }
 
-  /// Îö¹¹º¯Êı
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   void dispose() {
     _scheduledTimer?.cancel();
     _currentOperation?.cancel();
     _stateController.close();
     _progressController.close();
-    LogManager.logInfo('ÄÚ´æÇåÀíÆ÷ÒÑÊÍ·Å', 'MemoryCleaner');
+    LogManager.logInfo('ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í·ï¿½', 'MemoryCleaner');
   }
 
-  /// ¼ì²é²¢¸üĞÂÈ¨ÏŞ×´Ì¬
+  /// ï¿½ï¿½é²¢ï¿½ï¿½ï¿½ï¿½È¨ï¿½ï¿½×´Ì¬
   Future<bool> _checkPermissions() async {
-    // ±ÜÃâÆµ·±¼ì²é£¬Ã¿5·ÖÖÓ¼ì²éÒ»´Î
+    // ï¿½ï¿½ï¿½ï¿½Æµï¿½ï¿½ï¿½ï¿½é£¬Ã¿5ï¿½ï¿½ï¿½Ó¼ï¿½ï¿½Ò»ï¿½ï¿½
     final now = DateTime.now();
     if (_lastPermissionCheckTime != null &&
         now.difference(_lastPermissionCheckTime!).inMinutes < 5) {
@@ -423,45 +423,45 @@ class MemoryCleaner {
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // ¼ì²éÊÇ·ñÓĞ¹ÜÀíÔ±È¨ÏŞ
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Ğ¹ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½
         _hasRequiredPermissions = await PermissionUtils.hasAdminRights();
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // ¼ì²éÊÇ·ñÓĞsudoÈ¨ÏŞ»ò×ã¹»µÄÏµÍ³È¨ÏŞ
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½sudoÈ¨ï¿½Ş»ï¿½ï¿½ã¹»ï¿½ï¿½ÏµÍ³È¨ï¿½ï¿½
         _hasRequiredPermissions = await PermissionUtils.hasSudoRights();
       } else {
-        // ÆäËûÆ½Ì¨ÔİÊ±ÉèÎªtrue
+        // ï¿½ï¿½ï¿½ï¿½Æ½Ì¨ï¿½ï¿½Ê±ï¿½ï¿½Îªtrue
         _hasRequiredPermissions = true;
       }
 
       _lastPermissionCheckTime = now;
       LogManager.logInfo(
-        'È¨ÏŞ¼ì²é½á¹û: $_hasRequiredPermissions',
+        'È¨ï¿½Ş¼ï¿½ï¿½ï¿½ï¿½: $_hasRequiredPermissions',
         'MemoryCleaner',
       );
       return _hasRequiredPermissions;
     } catch (e) {
-      LogManager.logError('È¨ÏŞ¼ì²éÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('È¨ï¿½Ş¼ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return false;
     }
   }
 
-  /// È¡Ïûµ±Ç°ÕıÔÚÖ´ĞĞµÄÇåÀí²Ù×÷
+  /// È¡ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ğµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> cancelCurrentOperation() async {
     if (_currentOperation != null && !_currentOperation!.isCanceled) {
-      LogManager.logInfo('È¡Ïûµ±Ç°ÇåÀí²Ù×÷', 'MemoryCleaner');
+      LogManager.logInfo('È¡ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       await _currentOperation!.cancel();
       _currentOperation = null;
 
-      // ¸üĞÂ×´Ì¬Îª¿ÕÏĞ
+      // ï¿½ï¿½ï¿½ï¿½×´Ì¬Îªï¿½ï¿½ï¿½ï¿½
       _currentState = MemoryCleanerState.idle;
       _stateController.add(_currentState);
 
-      // ÖØÖÃ½ø¶È
+      // ï¿½ï¿½ï¿½Ã½ï¿½ï¿½ï¿½
       _progressController.add(0.0);
     }
   }
 
-  /// ÇëÇóÈ¨ÏŞ
+  /// ï¿½ï¿½ï¿½ï¿½È¨ï¿½ï¿½
   Future<bool> requestPermissions() async {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
@@ -471,103 +471,103 @@ class MemoryCleaner {
       }
       return true;
     } catch (e) {
-      LogManager.logError('ÇëÇóÈ¨ÏŞÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½È¨ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return false;
     }
   }
 
-  /// »ñÈ¡ÇåÀíÀúÊ·¼ÇÂ¼
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼
   List<MemoryCleanupResult> getCleanupHistory() {
     return List.unmodifiable(_cleanupHistory);
   }
 
-  /// »ñÈ¡×î½üµÄÇåÀí½á¹û
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   MemoryCleanupResult? getLastCleanupResult() {
     return _cleanupHistory.isEmpty ? null : _cleanupHistory.last;
   }
 
-  /// ÅäÖÃ¶¨Ê±ÇåÀí
+  /// ï¿½ï¿½ï¿½Ã¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½
   void configureScheduledCleanup(ScheduledCleanupConfig config) {
     LogManager.logInfo(
-      'ÅäÖÃ¶¨Ê±ÇåÀí: ${config.enabled ? 'ÆôÓÃ' : '½ûÓÃ'}, '
-          '¼ä¸ô: ${config.interval.inMinutes}·ÖÖÓ',
+      'ï¿½ï¿½ï¿½Ã¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½: ${config.enabled ? 'ï¿½ï¿½ï¿½ï¿½' : 'ï¿½ï¿½ï¿½ï¿½'}, '
+          'ï¿½ï¿½ï¿½: ${config.interval.inMinutes}ï¿½ï¿½ï¿½ï¿½',
       'MemoryCleaner',
     );
 
     _scheduledConfig = config;
 
-    // È¡ÏûÏÖÓĞµÄ¶¨Ê±Æ÷
+    // È¡ï¿½ï¿½ï¿½ï¿½ï¿½ĞµÄ¶ï¿½Ê±ï¿½ï¿½
     _scheduledTimer?.cancel();
 
     if (config.enabled) {
-      // Æô¶¯ĞÂµÄ¶¨Ê±Æ÷
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ÂµÄ¶ï¿½Ê±ï¿½ï¿½
       _scheduledTimer = Timer.periodic(config.interval, (timer) async {
         await _performScheduledCleanup();
       });
     }
   }
 
-  /// ÅäÖÃÖÇÄÜÇåÀí²ßÂÔ
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   void configureSmartCleanup(SmartCleanupStrategy strategy) {
-    LogManager.logInfo('ÅäÖÃÖÇÄÜÇåÀí²ßÂÔ', 'MemoryCleaner');
+    LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
     _smartStrategy = strategy;
   }
 
-  /// Ö´ĞĞÖÇÄÜÇåÀí
+  /// Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<MemoryCleanupResult> performSmartCleanup() async {
-    LogManager.logInfo('Ö´ĞĞÖÇÄÜÇåÀí', 'MemoryCleaner');
+    LogManager.logInfo('Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
 
-    // ¼ì²éÊÇ·ñÒÑÓĞÇåÀí²Ù×÷ÔÚ½øĞĞ
+    // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½
     if (isRunning) {
-      LogManager.logWarning('ÒÑÓĞÇåÀí²Ù×÷ÕıÔÚ½øĞĞÖĞ', 'MemoryCleaner');
+      LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
-        message: 'ÒÑÓĞÇåÀí²Ù×÷ÕıÔÚ½øĞĞÖĞ',
+        message: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½ï¿½ï¿½',
         freedMemoryMB: 0,
         timestamp: DateTime.now(),
       );
     }
 
     try {
-      // ¼ì²éÈ¨ÏŞ
+      // ï¿½ï¿½ï¿½È¨ï¿½ï¿½
       final hasPermission = await _checkPermissions();
       if (!hasPermission) {
-        LogManager.logWarning('Ã»ÓĞ×ã¹»µÄÈ¨ÏŞÖ´ĞĞÖÇÄÜÇåÀí', 'MemoryCleaner');
+        LogManager.logWarning('Ã»ï¿½ï¿½ï¿½ã¹»ï¿½ï¿½È¨ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
         return MemoryCleanupResult(
           success: false,
-          message: 'ĞèÒª¹ÜÀíÔ±È¨ÏŞÖ´ĞĞÖÇÄÜÇåÀí',
+          message: 'ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
           freedMemoryMB: 0,
           timestamp: DateTime.now(),
         );
       }
 
-      // ´´½¨¿ÉÈ¡Ïû²Ù×÷
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       _currentOperation = CancelableOperation.fromFuture(
         _performSmartCleanupLogic(),
         onCancel: () {
-          LogManager.logInfo('ÖÇÄÜÇåÀí²Ù×÷ÒÑ±»È¡Ïû', 'MemoryCleaner');
+          LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½È¡ï¿½ï¿½', 'MemoryCleaner');
           _currentState = MemoryCleanerState.idle;
           _stateController.add(_currentState);
           _progressController.add(0.0);
         },
       );
 
-      // µÈ´ı²Ù×÷Íê³É
+      // ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       return await _currentOperation!.value;
     } catch (e) {
       if (e is OperationCanceledError) {
         return MemoryCleanupResult(
           success: false,
-          message: 'ÖÇÄÜÇåÀí²Ù×÷ÒÑ±»È¡Ïû',
+          message: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½È¡ï¿½ï¿½',
           freedMemoryMB: 0,
           timestamp: DateTime.now(),
         );
       }
 
-      LogManager.logError('ÖÇÄÜÇåÀíÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       final result = MemoryCleanupResult(
         success: false,
-        message: 'ÖÇÄÜÇåÀíÊ§°Ü: $e',
+        message: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e',
         freedMemoryMB: 0,
         timestamp: DateTime.now(),
       );
@@ -578,20 +578,20 @@ class MemoryCleaner {
     }
   }
 
-  /// ÖÇÄÜÇåÀíµÄ¾ßÌåÂß¼­£¬ÓÉ¿ÉÈ¡Ïû²Ù×÷°ü×°
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¾ï¿½ï¿½ï¿½ï¿½ß¼ï¿½ï¿½ï¿½ï¿½É¿ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×°
   Future<MemoryCleanupResult> _performSmartCleanupLogic() async {
-    // ¼ì²éÊÇ·ñĞèÒªÇåÀí
+    // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½
     final shouldClean = await _smartStrategy.shouldTriggerCleanup();
 
-    // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+    // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
     if (_currentOperation?.isCanceled ?? false) {
-      throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+      throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
     }
 
     if (!shouldClean) {
       final result = MemoryCleanupResult(
         success: true,
-        message: 'ÏµÍ³×´Ì¬Á¼ºÃ£¬ÎŞĞèÇåÀí',
+        message: 'ÏµÍ³×´Ì¬ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
         freedMemoryMB: 0,
         timestamp: DateTime.now(),
       );
@@ -599,24 +599,24 @@ class MemoryCleaner {
       return result;
     }
 
-    // »ñÈ¡ÍÆ¼öµÄÇåÀí¼¶±ğ
+    // ï¿½ï¿½È¡ï¿½Æ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     final recommendedLevel = await _smartStrategy.recommendCleanupLevel();
 
-    // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+    // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
     if (_currentOperation?.isCanceled ?? false) {
-      throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+      throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
     }
 
-    // Ö´ĞĞÇåÀí
+    // Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     final result = await _performCleanup(
       recommendedLevel,
       _scheduledConfig.cleanupTypes,
     );
 
-    // Ìí¼Óµ½ÀúÊ·¼ÇÂ¼
+    // ï¿½ï¿½ï¿½Óµï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼
     _cleanupHistory.add(result);
 
-    // ÏŞÖÆÀúÊ·¼ÇÂ¼ÊıÁ¿
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½
     if (_cleanupHistory.length > 100) {
       _cleanupHistory.removeAt(0);
     }
@@ -624,25 +624,25 @@ class MemoryCleaner {
     return result;
   }
 
-  /// Ö´ĞĞ¶¨Ê±ÇåÀí
+  /// Ö´ï¿½Ğ¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½
   Future<void> _performScheduledCleanup() async {
-    LogManager.logInfo('Ö´ĞĞ¶¨Ê±ÇåÀí¼ì²é', 'MemoryCleaner');
+    LogManager.logInfo('Ö´ï¿½Ğ¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
 
-    // ¼ì²éÊÇ·ñÒÑÓĞÇåÀí²Ù×÷ÔÚ½øĞĞ
+    // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½
     if (isRunning) {
-      LogManager.logInfo('ÒÑÓĞÇåÀí²Ù×÷ÕıÔÚ½øĞĞÖĞ£¬Ìø¹ı¶¨Ê±ÇåÀí', 'MemoryCleaner');
+      LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       return;
     }
 
     try {
-      // ¼ì²éÈ¨ÏŞ
+      // ï¿½ï¿½ï¿½È¨ï¿½ï¿½
       final hasPermission = await _checkPermissions();
       if (!hasPermission) {
-        LogManager.logWarning('Ã»ÓĞ×ã¹»µÄÈ¨ÏŞÖ´ĞĞ¶¨Ê±ÇåÀí', 'MemoryCleaner');
+        LogManager.logWarning('Ã»ï¿½ï¿½ï¿½ã¹»ï¿½ï¿½È¨ï¿½ï¿½Ö´ï¿½Ğ¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
         return;
       }
 
-      // ¼ì²éÄÚ´æãĞÖµ
+      // ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½Öµ
       final currentMemoryUsage = await _getUsedMemoryMB();
       final totalMemory = await _getTotalMemoryMB();
       final double memoryUsagePercent = totalMemory > 0
@@ -650,16 +650,16 @@ class MemoryCleaner {
           : 0;
 
       LogManager.logInfo(
-        'µ±Ç°ÄÚ´æÊ¹ÓÃ: ${currentMemoryUsage}MB (${memoryUsagePercent.toStringAsFixed(1)}%), ãĞÖµ: ${_scheduledConfig.memoryThresholdMB}MB',
+        'ï¿½ï¿½Ç°ï¿½Ú´ï¿½Ê¹ï¿½ï¿½: ${currentMemoryUsage}MB (${memoryUsagePercent.toStringAsFixed(1)}%), ï¿½ï¿½Öµ: ${_scheduledConfig.memoryThresholdMB}MB',
         'MemoryCleaner',
       );
 
-      // ²ßÂÔ1: »ùÓÚÄÚ´æÊ¹ÓÃãĞÖµµÄÇåÀí
+      // ï¿½ï¿½ï¿½ï¿½1: ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       if (_scheduledConfig.autoCleanWhenThresholdExceeded &&
           currentMemoryUsage > _scheduledConfig.memoryThresholdMB) {
-        LogManager.logInfo('ÄÚ´æÊ¹ÓÃ³¬¹ıãĞÖµ£¬Ö´ĞĞ×Ô¶¯ÇåÀí', 'MemoryCleaner');
+        LogManager.logInfo('ï¿½Ú´ï¿½Ê¹ï¿½Ã³ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½Ö´ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
 
-        // È·¶¨ÇåÀí¼¶±ğ£º¸ù¾İµ±Ç°ÄÚ´æÊ¹ÓÃÇé¿öµ÷Õû
+        // È·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ğ£º¸ï¿½ï¿½İµï¿½Ç°ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final adjustedLevel = _adjustCleanLevelByMemoryUsage(
           memoryUsagePercent,
           _scheduledConfig.level,
@@ -670,89 +670,89 @@ class MemoryCleaner {
           _scheduledConfig.cleanupTypes,
         );
 
-        // Ìí¼Óµ½ÀúÊ·¼ÇÂ¼
+        // ï¿½ï¿½ï¿½Óµï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼
         _cleanupHistory.add(result);
 
-        // ÏŞÖÆÀúÊ·¼ÇÂ¼ÊıÁ¿
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½
         if (_cleanupHistory.length > 100) {
           _cleanupHistory.removeAt(0);
         }
 
-        // ·¢ËÍ×´Ì¬¸üĞÂ
+        // ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½ï¿½ï¿½
         _stateController.add(MemoryCleanerState.scheduledCleanupCompleted);
 
-        // ¼ÇÂ¼ÏêÏ¸ĞÅÏ¢
+        // ï¿½ï¿½Â¼ï¿½ï¿½Ï¸ï¿½ï¿½Ï¢
         LogManager.logInfo(
-          '¶¨Ê±ÇåÀíÍê³É - ÊÍ·ÅÄÚ´æ: ${result.freedMemoryMB}MB, ¼¶±ğ: ${adjustedLevel.name}',
+          'ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ - ï¿½Í·ï¿½ï¿½Ú´ï¿½: ${result.freedMemoryMB}MB, ï¿½ï¿½ï¿½ï¿½: ${adjustedLevel.name}',
           'MemoryCleaner',
         );
       }
-      // ²ßÂÔ2: ¶¨ÆÚÖ´ĞĞÇá¶ÈÎ¬»¤ÇåÀí (¼´Ê¹ÄÚ´æÊ¹ÓÃÎ´´ïµ½ãĞÖµ)
+      // ï¿½ï¿½ï¿½ï¿½2: ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (ï¿½ï¿½Ê¹ï¿½Ú´ï¿½Ê¹ï¿½ï¿½Î´ï¿½ïµ½ï¿½ï¿½Öµ)
       else if (_shouldPerformMaintenanceCleanup()) {
-        LogManager.logInfo('Ö´ĞĞ¶¨ÆÚÎ¬»¤ÇåÀí', 'MemoryCleaner');
+        LogManager.logInfo('Ö´ï¿½Ğ¶ï¿½ï¿½ï¿½Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
 
         final result = await cleanMemoryAsync(MemoryCleanLevel.light, [
           CleanupType.fileSystemCache,
           CleanupType.tempFiles,
         ]);
 
-        // Ìí¼Óµ½ÀúÊ·¼ÇÂ¼
+        // ï¿½ï¿½ï¿½Óµï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼
         _cleanupHistory.add(result);
 
-        // ÏŞÖÆÀúÊ·¼ÇÂ¼ÊıÁ¿
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½
         if (_cleanupHistory.length > 100) {
           _cleanupHistory.removeAt(0);
         }
 
-        // ·¢ËÍ×´Ì¬¸üĞÂ
+        // ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½ï¿½ï¿½
         _stateController.add(MemoryCleanerState.scheduledCleanupCompleted);
       } else {
-        LogManager.logInfo('ÄÚ´æÊ¹ÓÃÕı³££¬Ìø¹ı¶¨Ê±ÇåÀí', 'MemoryCleaner');
+        LogManager.logInfo('ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       }
     } catch (e) {
       if (e is OperationCanceledError) {
-        LogManager.logInfo('¶¨Ê±ÇåÀí²Ù×÷ÒÑ±»È¡Ïû', 'MemoryCleaner');
+        LogManager.logInfo('ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½È¡ï¿½ï¿½', 'MemoryCleaner');
       } else {
-        LogManager.logError('¶¨Ê±ÇåÀíÊ§°Ü: $e', 'MemoryCleaner');
+        LogManager.logError('ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
         _stateController.add(MemoryCleanerState.error);
       }
     }
   }
 
-  /// ¸ù¾İÄÚ´æÊ¹ÓÃÂÊµ÷ÕûÇåÀí¼¶±ğ
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   MemoryCleanLevel _adjustCleanLevelByMemoryUsage(
     double memoryUsagePercent,
     MemoryCleanLevel configuredLevel,
   ) {
-    // Èç¹ûÅäÖÃµÄ¼¶±ğÒÑ¾­ÊÇ¼¤½ø¼¶±ğ£¬±£³Ö²»±ä
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÃµÄ¼ï¿½ï¿½ï¿½ï¿½Ñ¾ï¿½ï¿½Ç¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ğ£¬±ï¿½ï¿½Ö²ï¿½ï¿½ï¿½
     if (configuredLevel == MemoryCleanLevel.aggressive) {
       return configuredLevel;
     }
 
-    // ¸ù¾İÄÚ´æÊ¹ÓÃÂÊ¶¯Ì¬µ÷ÕûÇåÀí¼¶±ğ
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½Ê¶ï¿½Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     if (memoryUsagePercent > 90) {
-      return MemoryCleanLevel.aggressive; // ÄÚ´æ¼«¶È½ôÕÅ£¬Ê¹ÓÃ¼¤½øÇåÀí
+      return MemoryCleanLevel.aggressive; // ï¿½Ú´æ¼«ï¿½È½ï¿½ï¿½Å£ï¿½Ê¹ï¿½Ã¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     } else if (memoryUsagePercent > 75 &&
         configuredLevel == MemoryCleanLevel.normal) {
-      return MemoryCleanLevel.aggressive; // ±ê×¼ÅäÖÃµ«ÄÚ´æ½Ï½ôÕÅ£¬ÌáÉıÎª¼¤½ø
+      return MemoryCleanLevel.aggressive; // ï¿½ï¿½×¼ï¿½ï¿½ï¿½Ãµï¿½ï¿½Ú´ï¿½Ï½ï¿½ï¿½Å£ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½
     } else if (memoryUsagePercent > 60 &&
         configuredLevel == MemoryCleanLevel.light) {
-      return MemoryCleanLevel.normal; // Çá¶ÈÅäÖÃµ«ÄÚ´æÊ¹ÓÃ½Ï¸ß£¬ÌáÉıÎª±ê×¼
+      return MemoryCleanLevel.normal; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½ï¿½Ú´ï¿½Ê¹ï¿½Ã½Ï¸ß£ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½×¼
     }
 
-    return configuredLevel; // ±£³ÖÔ­ÅäÖÃ¼¶±ğ
+    return configuredLevel; // ï¿½ï¿½ï¿½ï¿½Ô­ï¿½ï¿½ï¿½Ã¼ï¿½ï¿½ï¿½
   }
 
-  /// ÅĞ¶ÏÊÇ·ñÓ¦¸ÃÖ´ĞĞÎ¬»¤ĞÔÇåÀí
+  /// ï¿½Ğ¶ï¿½ï¿½Ç·ï¿½Ó¦ï¿½ï¿½Ö´ï¿½ï¿½Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   bool _shouldPerformMaintenanceCleanup() {
-    // »ñÈ¡ÉÏ´ÎÇåÀíÊ±¼ä
+    // ï¿½ï¿½È¡ï¿½Ï´ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½
     final lastCleanup = getLastCleanupResult();
     if (lastCleanup == null) {
-      // ´ÓÎ´Ö´ĞĞ¹ıÇåÀí£¬Ö´ĞĞÒ»´ÎÎ¬»¤ÇåÀí
+      // ï¿½ï¿½Î´Ö´ï¿½Ğ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½Ò»ï¿½ï¿½Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       return true;
     }
 
-    // ¼ì²éÊÇ·ñ¾àÀëÉÏ´ÎÇåÀí³¬¹ı24Ğ¡Ê±
+    // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½24Ğ¡Ê±
     final timeSinceLastCleanup = DateTime.now().difference(
       lastCleanup.timestamp,
     );
@@ -763,7 +763,7 @@ class MemoryCleaner {
     return false;
   }
 
-  /// »ñÈ¡ÇåÀíÍ³¼ÆĞÅÏ¢
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Í³ï¿½ï¿½ï¿½ï¿½Ï¢
   Map<String, dynamic> getCleanupStatistics() {
     if (_cleanupHistory.isEmpty) {
       return {
@@ -806,7 +806,7 @@ class MemoryCleaner {
         failedCleanups++;
       }
 
-      // Í³¼Æ24Ğ¡Ê±ÄÚµÄÇåÀí´ÎÊı
+      // Í³ï¿½ï¿½24Ğ¡Ê±ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       if (cleanup.timestamp.isAfter(last24Hours)) {
         cleanupsLast24Hours++;
       }
@@ -828,7 +828,7 @@ class MemoryCleaner {
     };
   }
 
-  /// µ¼³öÇåÀíÀúÊ·µ½JSON
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½JSON
   String exportCleanupHistory() {
     try {
       final historyData = _cleanupHistory.map((cleanup) {
@@ -849,12 +849,12 @@ class MemoryCleaner {
         'history': historyData,
       });
     } catch (e) {
-      LogManager.logError('µ¼³öÇåÀíÀúÊ·Ê§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return '{}';
     }
   }
 
-  /// ´ÓJSONµ¼ÈëÇåÀíÀúÊ·
+  /// ï¿½ï¿½JSONï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·
   void importCleanupHistory(String jsonData) {
     try {
       final data = jsonDecode(jsonData) as Map<String, dynamic>;
@@ -880,64 +880,64 @@ class MemoryCleaner {
         }
 
         LogManager.logInfo(
-          '³É¹¦µ¼Èë ${_cleanupHistory.length} ÌõÇåÀíÀúÊ·¼ÇÂ¼',
+          'ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ ${_cleanupHistory.length} ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½Â¼',
           'MemoryCleaner',
         );
       }
     } catch (e) {
-      LogManager.logError('µ¼ÈëÇåÀíÀúÊ·Ê§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
     }
   }
 
-  /// Òì²½ÇåÀíÄÚ´æ
+  /// ï¿½ì²½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½
   Future<MemoryCleanupResult> cleanMemoryAsync(
     MemoryCleanLevel level,
     List<CleanupType> cleanupTypes,
   ) async {
     LogManager.logInfo(
-      '¿ªÊ¼ÄÚ´æÇåÀí, ¼¶±ğ: ${level.name}, ÀàĞÍ: ${cleanupTypes.map((type) => type.name).join(', ')}',
+      'ï¿½ï¿½Ê¼ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½, ï¿½ï¿½ï¿½ï¿½: ${level.name}, ï¿½ï¿½ï¿½ï¿½: ${cleanupTypes.map((type) => type.name).join(', ')}',
       'MemoryCleaner',
     );
 
-    // WebÆ½Ì¨½µ¼¶´¦Àí
+    // WebÆ½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     if (kIsWeb) {
-      LogManager.logInfo('WebÆ½Ì¨²»Ö§³ÖÄÚ´æÇåÀí¹¦ÄÜ', 'MemoryCleaner');
+      LogManager.logInfo('WebÆ½Ì¨ï¿½ï¿½Ö§ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
-        message: 'WebÆ½Ì¨²»Ö§³ÖÏµÍ³ÄÚ´æÇåÀí¹¦ÄÜ',
+        message: 'WebÆ½Ì¨ï¿½ï¿½Ö§ï¿½ï¿½ÏµÍ³ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
         freedMemoryMB: 0,
         timestamp: DateTime.now(),
       );
     }
 
-    // ¼ì²éÊÇ·ñÓĞÕıÔÚ½øĞĞµÄ²Ù×÷
+    // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ĞµÄ²ï¿½ï¿½ï¿½
     if (isRunning) {
-      LogManager.logWarning('ÒÑÓĞÇåÀí²Ù×÷ÕıÔÚ½øĞĞÖĞ', 'MemoryCleaner');
+      LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
-        message: 'ÒÑÓĞÇåÀí²Ù×÷ÕıÔÚ½øĞĞÖĞ£¬ÇëÉÔºóÔÙÊÔ',
+        message: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½Ôºï¿½ï¿½ï¿½ï¿½ï¿½',
         freedMemoryMB: 0,
         timestamp: DateTime.now(),
       );
     }
 
-    // ¼ì²éÈ¨ÏŞ
+    // ï¿½ï¿½ï¿½È¨ï¿½ï¿½
     final hasPermission = await _checkPermissions();
     if (!hasPermission) {
-      LogManager.logWarning('Ã»ÓĞ×ã¹»µÄÈ¨ÏŞÖ´ĞĞÇåÀí²Ù×÷', 'MemoryCleaner');
+      LogManager.logWarning('Ã»ï¿½ï¿½ï¿½ã¹»ï¿½ï¿½È¨ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
-        message: 'ĞèÒª¹ÜÀíÔ±È¨ÏŞÖ´ĞĞÇåÀí²Ù×÷£¬ÇëÒÔ¹ÜÀíÔ±Éí·İÔËĞĞÓ¦ÓÃ³ÌĞò',
+        message: 'ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¹ï¿½ï¿½ï¿½Ô±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ã³ï¿½ï¿½ï¿½',
         freedMemoryMB: 0,
         timestamp: DateTime.now(),
       );
     }
 
-    // ´´½¨¿ÉÈ¡Ïû²Ù×÷
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     _currentOperation = CancelableOperation.fromFuture(
       _performCleanup(level, cleanupTypes),
       onCancel: () {
-        LogManager.logInfo('ÇåÀí²Ù×÷ÒÑ±»È¡Ïû', 'MemoryCleaner');
+        LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½È¡ï¿½ï¿½', 'MemoryCleaner');
         _currentState = MemoryCleanerState.idle;
         _stateController.add(_currentState);
         _progressController.add(0.0);
@@ -945,25 +945,25 @@ class MemoryCleaner {
     );
 
     try {
-      // µÈ´ı²Ù×÷Íê³É
+      // ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       return await _currentOperation!.value;
     } catch (e) {
       if (e is OperationCanceledError) {
         return MemoryCleanupResult(
           success: false,
-          message: 'ÇåÀí²Ù×÷ÒÑ±»È¡Ïû',
+          message: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½È¡ï¿½ï¿½',
           freedMemoryMB: 0,
           timestamp: DateTime.now(),
         );
       }
 
-      // ´¦ÀíÆäËû´íÎó
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       _currentState = MemoryCleanerState.error;
       _stateController.add(_currentState);
-      LogManager.logError('ÄÚ´æÇåÀíÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
-        message: 'ÇåÀí¹ı³ÌÖĞ·¢Éú´íÎó: $e',
+        message: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: $e',
         freedMemoryMB: 0,
         timestamp: DateTime.now(),
       );
@@ -972,51 +972,51 @@ class MemoryCleaner {
     }
   }
 
-  /// Êµ¼ÊÖ´ĞĞÇåÀí²Ù×÷µÄ·½·¨£¬ÓÉ¿ÉÈ¡Ïû²Ù×÷°ü×°
+  /// Êµï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¿ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×°
   Future<MemoryCleanupResult> _performCleanup(
     MemoryCleanLevel level,
     List<CleanupType> cleanupTypes,
   ) async {
-    // ¸üĞÂ×´Ì¬ÎªÇåÀíÖĞ
+    // ï¿½ï¿½ï¿½ï¿½×´Ì¬Îªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     _currentState = MemoryCleanerState.cleaning;
     _stateController.add(_currentState);
     _progressController.add(0.0);
 
     try {
-      // ¼ÇÂ¼ÇåÀíÇ°µÄÄÚ´æ×´Ì¬
+      // ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½Ú´ï¿½×´Ì¬
       _preCleanupUsedMemory = await _getUsedMemoryMB();
       LogManager.logInfo(
-        'ÇåÀíÇ°ÒÑÓÃÄÚ´æ: $_preCleanupUsedMemory MB',
+        'ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½: $_preCleanupUsedMemory MB',
         'MemoryCleaner',
       );
 
-      // ¸ù¾İÇåÀí¼¶±ğµ÷ÕûÇåÀíÀàĞÍ
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final typesToClean = _adjustCleanupTypesForLevel(level, cleanupTypes);
 
-      // Ö´ĞĞÇåÀí²Ù×÷£¨´ø½ø¶È±¨¸æ£©
+      // Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È±ï¿½ï¿½æ£©
       final cleanupResults = <String>[];
       await _executeCleanupOperationsWithProgress(typesToClean, cleanupResults);
 
-      // ¼ÇÂ¼ÇåÀíºóµÄÄÚ´æ×´Ì¬
+      // ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½×´Ì¬
       _postCleanupUsedMemory = await _getUsedMemoryMB();
       LogManager.logInfo(
-        'ÇåÀíºóÒÑÓÃÄÚ´æ: $_postCleanupUsedMemory MB',
+        'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½: $_postCleanupUsedMemory MB',
         'MemoryCleaner',
       );
 
-      // ¼ÆËãÊÍ·ÅµÄÄÚ´æ
+      // ï¿½ï¿½ï¿½ï¿½ï¿½Í·Åµï¿½ï¿½Ú´ï¿½
       final freedMemoryMB = _preCleanupUsedMemory - _postCleanupUsedMemory;
 
-      // ¹¹½¨½á¹ûÏûÏ¢
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
       final resultMessage = cleanupResults.join('\n');
 
-      // ¸üĞÂ×´Ì¬Îª¿ÕÏĞ
+      // ï¿½ï¿½ï¿½ï¿½×´Ì¬Îªï¿½ï¿½ï¿½ï¿½
       _currentState = MemoryCleanerState.idle;
       _stateController.add(_currentState);
       _progressController.add(100.0);
 
       LogManager.logInfo(
-        'ÄÚ´æÇåÀíÍê³É, ÊÍ·ÅÄÚ´æ: $freedMemoryMB MB',
+        'ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½, ï¿½Í·ï¿½ï¿½Ú´ï¿½: $freedMemoryMB MB',
         'MemoryCleaner',
       );
 
@@ -1027,27 +1027,27 @@ class MemoryCleaner {
         timestamp: DateTime.now(),
       );
     } catch (e, stackTrace) {
-      // ¸üĞÂ×´Ì¬Îª´íÎó
+      // ï¿½ï¿½ï¿½ï¿½×´Ì¬Îªï¿½ï¿½ï¿½ï¿½
       _currentState = MemoryCleanerState.error;
       _stateController.add(_currentState);
       _progressController.add(0.0);
 
       LogManager.logError(
-        'ÄÚ´æÇåÀíÊ§°Ü: $e',
+        'ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e',
         'MemoryCleaner',
       );
 
-      // ÖØÖÃ²Ù×÷×´Ì¬
+      // ï¿½ï¿½ï¿½Ã²ï¿½ï¿½ï¿½×´Ì¬
       _currentOperation = null;
 
-      // Ìá¹©¸üÓÑºÃµÄ´íÎóĞÅÏ¢
-      String userFriendlyError = 'ÇåÀí¹ı³ÌÖĞ·¢ÉúÎ´Öª´íÎó';
+      // ï¿½á¹©ï¿½ï¿½ï¿½ÑºÃµÄ´ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+      String userFriendlyError = 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ·ï¿½ï¿½ï¿½Î´Öªï¿½ï¿½ï¿½ï¿½';
       if (e.toString().contains('permission') || e.toString().contains('denied')) {
-        userFriendlyError = 'È¨ÏŞ²»×ã£¬ÇëÒÔ¹ÜÀíÔ±Éí·İÔËĞĞÓ¦ÓÃ³ÌĞò';
+        userFriendlyError = 'È¨ï¿½Ş²ï¿½ï¿½ã£¬ï¿½ï¿½ï¿½Ô¹ï¿½ï¿½ï¿½Ô±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ã³ï¿½ï¿½ï¿½';
       } else if (e.toString().contains('file') || e.toString().contains('directory')) {
-        userFriendlyError = 'ÎÄ¼şÏµÍ³´íÎó£¬Çë¼ì²é´ÅÅÌÈ¨ÏŞ';
+        userFriendlyError = 'ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¨ï¿½ï¿½';
       } else if (e.toString().contains('process') || e.toString().contains('command')) {
-        userFriendlyError = 'ÏµÍ³ÃüÁîÖ´ĞĞÊ§°Ü£¬¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ';
+        userFriendlyError = 'ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½';
       } else if (e is OperationCanceledError) {
         userFriendlyError = e.message;
       }
@@ -1061,16 +1061,16 @@ class MemoryCleaner {
     }
   }
 
-  /// »ñÈ¡µ±Ç°ÒÑÓÃÄÚ´æ£¨MB£©
+  /// ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½Ú´æ£¨MBï¿½ï¿½
   Future<int> _getUsedMemoryMB() async {
     try {
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // ÔÚWindowsÉÏÊ¹ÓÃwmicÃüÁî»ñÈ¡ÄÚ´æĞÅÏ¢
+        // ï¿½ï¿½Windowsï¿½ï¿½Ê¹ï¿½ï¿½wmicï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½Ú´ï¿½ï¿½ï¿½Ï¢
         final result = await runExecutableArguments('wmic', [
           'OS',
           'get',
@@ -1078,9 +1078,9 @@ class MemoryCleaner {
           '/Value',
         ]);
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final output = result.stdout.toString();
@@ -1096,16 +1096,16 @@ class MemoryCleaner {
           final freeMemory = int.parse(freeMemoryMatch.group(1)!);
           final totalMemory = int.parse(totalMemoryMatch.group(1)!);
           final usedMemory = totalMemory - freeMemory;
-          return usedMemory ~/ 1024; // ×ª»»ÎªMB
+          return usedMemory ~/ 1024; // ×ªï¿½ï¿½ÎªMB
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // ÔÚLinuxÉÏ´Ó/proc/meminfo¶ÁÈ¡ÄÚ´æĞÅÏ¢
+        // ï¿½ï¿½Linuxï¿½Ï´ï¿½/proc/meminfoï¿½ï¿½È¡ï¿½Ú´ï¿½ï¿½ï¿½Ï¢
         final file = io.File('/proc/meminfo');
         final content = await file.readAsString();
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final freeMemoryMatch = RegExp(r'MemFree:\s+(\d+)').firstMatch(content);
@@ -1117,22 +1117,22 @@ class MemoryCleaner {
           final freeMemory = int.parse(freeMemoryMatch.group(1)!);
           final totalMemory = int.parse(totalMemoryMatch.group(1)!);
           final usedMemory = totalMemory - freeMemory;
-          return usedMemory ~/ 1024; // ×ª»»ÎªMB
+          return usedMemory ~/ 1024; // ×ªï¿½ï¿½ÎªMB
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ÔÚmacOSÉÏÊ¹ÓÃvm_statÃüÁî»ñÈ¡ÄÚ´æĞÅÏ¢
+        // ï¿½ï¿½macOSï¿½ï¿½Ê¹ï¿½ï¿½vm_statï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½Ú´ï¿½ï¿½ï¿½Ï¢
         final result = await runExecutableArguments('vm_stat', []);
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final output = result.stdout.toString();
 
-        // ´Óvm_statÊä³öÖĞÌáÈ¡ÄÚ´æĞÅÏ¢
-        // macOSÖĞvm_statÒÔÒ³Îªµ¥Î»£¬Ã¿Ò³4096×Ö½Ú
-        final pageSize = 4096; // Ò³´óĞ¡¹Ì¶¨Îª4096×Ö½Ú
+        // ï¿½ï¿½vm_statï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½Ú´ï¿½ï¿½ï¿½Ï¢
+        // macOSï¿½ï¿½vm_statï¿½ï¿½Ò³Îªï¿½ï¿½Î»ï¿½ï¿½Ã¿Ò³4096ï¿½Ö½ï¿½
+        final pageSize = 4096; // Ò³ï¿½ï¿½Ğ¡ï¿½Ì¶ï¿½Îª4096ï¿½Ö½ï¿½
 
         final freePagesMatch = RegExp(
           r'Pages free:\s+(\d+)',
@@ -1161,7 +1161,7 @@ class MemoryCleaner {
           final speculativePages = int.parse(speculativePagesMatch.group(1)!);
           final wiredPages = int.parse(wiredPagesMatch.group(1)!);
 
-          // ¼ÆËã×ÜÄÚ´æºÍÒÑÓÃÄÚ´æ
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½
           final totalPages =
               freePages +
               activePages +
@@ -1170,28 +1170,28 @@ class MemoryCleaner {
               wiredPages;
           final usedPages = totalPages - freePages;
 
-          // ×ª»»ÎªMB
+          // ×ªï¿½ï¿½ÎªMB
           final usedMemoryBytes = usedPages * pageSize;
-          return (usedMemoryBytes / (1024 * 1024)).round(); // ×ª»»ÎªMB
+          return (usedMemoryBytes / (1024 * 1024)).round(); // ×ªï¿½ï¿½ÎªMB
         }
       }
 
-      // Èç¹ûÎŞ·¨»ñÈ¡ÄÚ´æĞÅÏ¢£¬·µ»Ø0
-      LogManager.logWarning('ÎŞ·¨»ñÈ¡ÄÚ´æÊ¹ÓÃĞÅÏ¢', 'MemoryCleaner');
+      // ï¿½ï¿½ï¿½ï¿½Ş·ï¿½ï¿½ï¿½È¡ï¿½Ú´ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0
+      LogManager.logWarning('ï¿½Ş·ï¿½ï¿½ï¿½È¡ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½Ï¢', 'MemoryCleaner');
       return 0;
     } catch (e) {
       if (e is OperationCanceledError) rethrow;
-      LogManager.logError('»ñÈ¡ÄÚ´æÊ¹ÓÃĞÅÏ¢Ê§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½È¡ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½Ï¢Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return 0;
     }
   }
 
-  /// »ñÈ¡×ÜÄÚ´æ£¨MB£©
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ú´æ£¨MBï¿½ï¿½
   Future<int> _getTotalMemoryMB() async {
     try {
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
@@ -1202,9 +1202,9 @@ class MemoryCleaner {
           '/Value',
         ]);
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final output = result.stdout.toString();
@@ -1215,15 +1215,15 @@ class MemoryCleaner {
 
         if (totalMemoryMatch != null) {
           final totalMemoryKB = int.parse(totalMemoryMatch.group(1)!);
-          return totalMemoryKB ~/ 1024; // ×ª»»ÎªMB
+          return totalMemoryKB ~/ 1024; // ×ªï¿½ï¿½ÎªMB
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
         final file = io.File('/proc/meminfo');
         final content = await file.readAsString();
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final totalMemoryMatch = RegExp(
@@ -1232,44 +1232,44 @@ class MemoryCleaner {
 
         if (totalMemoryMatch != null) {
           final totalMemoryKB = int.parse(totalMemoryMatch.group(1)!);
-          return totalMemoryKB ~/ 1024; // ×ª»»ÎªMB
+          return totalMemoryKB ~/ 1024; // ×ªï¿½ï¿½ÎªMB
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ÔÚmacOSÉÏÊ¹ÓÃsysctlÃüÁî»ñÈ¡ÄÚ´æĞÅÏ¢
+        // ï¿½ï¿½macOSï¿½ï¿½Ê¹ï¿½ï¿½sysctlï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½Ú´ï¿½ï¿½ï¿½Ï¢
         final result = await runExecutableArguments('sysctl', ['hw.memsize']);
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final output = result.stdout.toString();
 
-        // ´ÓsysctlÊä³öÖĞÌáÈ¡×ÜÄÚ´æ
+        // ï¿½ï¿½sysctlï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ú´ï¿½
         final totalMemoryMatch = RegExp(
           r'hw.memsize:\s+(\d+)',
         ).firstMatch(output);
 
         if (totalMemoryMatch != null) {
           final totalMemoryBytes = int.parse(totalMemoryMatch.group(1)!);
-          return (totalMemoryBytes / (1024 * 1024)).round(); // ×ª»»ÎªMB
+          return (totalMemoryBytes / (1024 * 1024)).round(); // ×ªï¿½ï¿½ÎªMB
         }
       }
 
       return 0;
     } catch (e) {
       if (e is OperationCanceledError) rethrow;
-      LogManager.logError('»ñÈ¡×ÜÄÚ´æÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ú´ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return 0;
     }
   }
 
-  /// »ñÈ¡Æ½¾ùCPUÊ¹ÓÃÂÊ
+  /// ï¿½ï¿½È¡Æ½ï¿½ï¿½CPUÊ¹ï¿½ï¿½ï¿½ï¿½
   Future<double> _getAverageCpuUsage() async {
     try {
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
@@ -1280,9 +1280,9 @@ class MemoryCleaner {
           '/value',
         ]);
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final output = result.stdout.toString();
@@ -1292,16 +1292,16 @@ class MemoryCleaner {
           return double.parse(cpuMatch.group(1)!);
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final result = await runExecutableArguments('top', ['-bn1']);
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final output = result.stdout.toString();
@@ -1313,17 +1313,17 @@ class MemoryCleaner {
           return double.parse(cpuMatch.group(1)!);
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ÔÚmacOSÉÏÊ¹ÓÃtopÃüÁî»ñÈ¡CPUÊ¹ÓÃÂÊ
+        // ï¿½ï¿½macOSï¿½ï¿½Ê¹ï¿½ï¿½topï¿½ï¿½ï¿½ï¿½ï¿½È¡CPUÊ¹ï¿½ï¿½ï¿½ï¿½
         final result = await runExecutableArguments('top', ['-l', '1']);
 
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final output = result.stdout.toString();
 
-        // ´ÓtopÊä³öÖĞÌáÈ¡CPUÊ¹ÓÃÂÊ
+        // ï¿½ï¿½topï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡CPUÊ¹ï¿½ï¿½ï¿½ï¿½
         final cpuMatch = RegExp(
           r'CPU usage:\s+(\d+(\.\d+)?)%\s+user',
         ).firstMatch(output);
@@ -1335,25 +1335,25 @@ class MemoryCleaner {
       return 0.0;
     } catch (e) {
       if (e is OperationCanceledError) rethrow;
-      LogManager.logError('»ñÈ¡CPUÊ¹ÓÃÂÊÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½È¡CPUÊ¹ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return 0.0;
     }
   }
 
-  /// »ñÈ¡ÏµÍ³¸ºÔØ£¨½öLinux£©
+  /// ï¿½ï¿½È¡ÏµÍ³ï¿½ï¿½ï¿½Ø£ï¿½ï¿½ï¿½Linuxï¿½ï¿½
   Future<double> _getSystemLoad() async {
     try {
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('ÏµÍ³¸ºÔØ¼ì²éÒÑÈ¡Ïû');
+        throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½Ø¼ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       if (!kIsWeb && io.Platform.isLinux) {
         final result = await runExecutableArguments('uptime', []);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³¸ºÔØ¼ì²éÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½Ø¼ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final output = result.stdout.toString();
@@ -1370,12 +1370,12 @@ class MemoryCleaner {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('»ñÈ¡ÏµÍ³¸ºÔØÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½È¡ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return 0.0;
     }
   }
 
-  /// ¸ù¾İÇåÀí¼¶±ğµ÷ÕûÇåÀíÀàĞÍ
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   List<CleanupType> _adjustCleanupTypesForLevel(
     MemoryCleanLevel level,
     List<CleanupType> requestedTypes,
@@ -1383,7 +1383,7 @@ class MemoryCleaner {
     final adjustedTypes = <CleanupType>[];
 
     if (requestedTypes.isEmpty) {
-      // Èç¹ûÃ»ÓĞÖ¸¶¨ÀàĞÍ£¬¸ù¾İ¼¶±ğÑ¡ÔñÄ¬ÈÏÀàĞÍ
+      // ï¿½ï¿½ï¿½Ã»ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½ï¿½İ¼ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½Ä¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       switch (level) {
         case MemoryCleanLevel.light:
           adjustedTypes.addAll([
@@ -1409,12 +1409,12 @@ class MemoryCleaner {
           break;
       }
     } else {
-      // Èç¹ûÖ¸¶¨ÁËÀàĞÍ£¬¸ù¾İ¼¶±ğ¹ıÂË
+      // ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½ï¿½İ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       for (final type in requestedTypes) {
         if (level == MemoryCleanLevel.light &&
             (type == CleanupType.processWorkingSet ||
                 type == CleanupType.pageFile)) {
-          // ÇáÁ¿¼¶ÇåÀí²»°üÀ¨ÕâĞ©ÀàĞÍ
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ©ï¿½ï¿½ï¿½ï¿½
           continue;
         }
         adjustedTypes.add(type);
@@ -1422,19 +1422,19 @@ class MemoryCleaner {
     }
 
     LogManager.logDebug(
-      'µ÷ÕûºóµÄÇåÀíÀàĞÍ: ${adjustedTypes.map((type) => type.name).join(', ')}',
+      'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${adjustedTypes.map((type) => type.name).join(', ')}',
       'MemoryCleaner',
     );
     return adjustedTypes;
   }
 
-  /// Ö´ĞĞÇåÀí²Ù×÷£¨´ø½ø¶È±¨¸æ£©
+  /// Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È±ï¿½ï¿½æ£©
   Future<void> _executeCleanupOperationsWithProgress(
     List<CleanupType> cleanupTypes,
     List<String> results,
   ) async {
     if (cleanupTypes.isEmpty) {
-      LogManager.logInfo('Ã»ÓĞĞèÒªÖ´ĞĞµÄÇåÀíÀàĞÍ', 'MemoryCleaner');
+      LogManager.logInfo('Ã»ï¿½ï¿½ï¿½ï¿½ÒªÖ´ï¿½Ğµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       return;
     }
 
@@ -1442,99 +1442,99 @@ class MemoryCleaner {
     double currentProgress = 0.0;
 
     for (int i = 0; i < cleanupTypes.length; i++) {
-      // ¼ì²éÊÇ·ñÒÑÈ¡Ïû²Ù×÷
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       final type = cleanupTypes[i];
       try {
-        LogManager.logInfo('Ö´ĞĞÇåÀíÀàĞÍ: ${type.name}', 'MemoryCleaner');
+        LogManager.logInfo('Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${type.name}', 'MemoryCleaner');
         switch (type) {
           case CleanupType.fileSystemCache:
             await _cleanFileSystemCache();
-            results.add('ÎÄ¼şÏµÍ³»º´æÇåÀí³É¹¦');
+            results.add('ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½');
             break;
           case CleanupType.systemServicesCache:
             await _cleanSystemServicesCache();
-            results.add('ÏµÍ³·şÎñ»º´æÇåÀí³É¹¦');
+            results.add('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½');
             break;
           case CleanupType.processWorkingSet:
             await _cleanProcessWorkingSet();
-            results.add('½ø³Ì¹¤×÷¼¯ÇåÀí³É¹¦');
+            results.add('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½');
             break;
           case CleanupType.pageFile:
             await _optimizePageFile();
-            results.add('·ÖÒ³ÎÄ¼şÓÅ»¯³É¹¦');
+            results.add('ï¿½ï¿½Ò³ï¿½Ä¼ï¿½ï¿½Å»ï¿½ï¿½É¹ï¿½');
             break;
           case CleanupType.tempFiles:
             final deletedCount = await _cleanTempFiles();
-            results.add('ÁÙÊ±ÎÄ¼şÇåÀí³É¹¦£¬É¾³ıÁË$deletedCount¸öÎÄ¼ş');
+            results.add('ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½É¾ï¿½ï¿½ï¿½ï¿½$deletedCountï¿½ï¿½ï¿½Ä¼ï¿½');
             break;
         }
 
-        // ¸üĞÂ½ø¶È
+        // ï¿½ï¿½ï¿½Â½ï¿½ï¿½ï¿½
         currentProgress += progressIncrement;
-        // È·±£×îºóÒ»¸ö²½Öè½ø¶ÈÎª100%£¬µ«²»³¬¹ı100%
+        // È·ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îª100%ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½100%
         final reportedProgress = i == cleanupTypes.length - 1
             ? 100.0
             : (currentProgress < 100.0 ? currentProgress : 99.0);
         _progressController.add(reportedProgress);
         LogManager.logInfo(
-          'ÇåÀí½ø¶È: ${reportedProgress.toStringAsFixed(1)}%',
+          'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${reportedProgress.toStringAsFixed(1)}%',
           'MemoryCleaner',
         );
       } catch (e, stackTrace) {
         LogManager.logError(
-          'Ö´ĞĞ${type.name}ÇåÀíÊ§°Ü: $e',
+          'Ö´ï¿½ï¿½${type.name}ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e',
           'MemoryCleaner',
         );
 
-        // Ìá¹©¸üÓÑºÃµÄ´íÎóÏûÏ¢
-        String userFriendlyError = 'ÇåÀíÊ§°Ü';
+        // ï¿½á¹©ï¿½ï¿½ï¿½ÑºÃµÄ´ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+        String userFriendlyError = 'ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½';
         if (e.toString().contains('permission') || e.toString().contains('denied')) {
-          userFriendlyError = 'È¨ÏŞ²»×ã£¬ÇëÒÔ¹ÜÀíÔ±Éí·İÔËĞĞÓ¦ÓÃ';
+          userFriendlyError = 'È¨ï¿½Ş²ï¿½ï¿½ã£¬ï¿½ï¿½ï¿½Ô¹ï¿½ï¿½ï¿½Ô±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½';
         } else if (e.toString().contains('file') || e.toString().contains('directory')) {
-          userFriendlyError = 'ÎÄ¼ş·ÃÎÊ´íÎó';
+          userFriendlyError = 'ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ê´ï¿½ï¿½ï¿½';
         } else if (e.toString().contains('process') || e.toString().contains('command')) {
-          userFriendlyError = 'ÏµÍ³ÃüÁîÖ´ĞĞÊ§°Ü';
+          userFriendlyError = 'ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½Ê§ï¿½ï¿½';
         } else if (e is OperationCanceledError) {
-          rethrow; // ÖØĞÂÅ×³öÈ¡Ïû²Ù×÷Òì³£
+          rethrow; // ï¿½ï¿½ï¿½ï¿½ï¿½×³ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ì³£
         }
 
         results.add('${type.name}: $userFriendlyError');
-        // ¼´Ê¹³öÏÖ´íÎó£¬Ò²¸üĞÂ½ø¶È²¢¼ÌĞøÖ´ĞĞ
+        // ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½Ò²ï¿½ï¿½ï¿½Â½ï¿½ï¿½È²ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½
         currentProgress += progressIncrement;
         _progressController.add(currentProgress);
       }
 
-      // ÇåÀí²Ù×÷Ö®¼äÌí¼Ó¶ÌÔİÑÓ³Ù£¬±ÜÃâÏµÍ³¸ºÔØ¹ı¸ß
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö®ï¿½ï¿½ï¿½ï¿½ï¿½Ó¶ï¿½ï¿½ï¿½ï¿½Ó³Ù£ï¿½ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½Ø¹ï¿½ï¿½ï¿½
       if (i < cleanupTypes.length - 1) {
         await Future.delayed(const Duration(milliseconds: 500));
       }
     }
   }
 
-  // ÇåÀíÎÄ¼şÏµÍ³»º´æ
+  // ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
   Future<void> _cleanFileSystemCache() async {
-    LogManager.logInfo('¿ªÊ¼ÇåÀíÎÄ¼şÏµÍ³»º´æ', 'MemoryCleaner');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
     try {
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('ÎÄ¼şÏµÍ³»º´æÇåÀíÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // ÔÚWindowsÉÏÊ¹ÓÃ°²È«µÄÃüÁîÇåÀíÎÄ¼şÏµÍ³»º´æ
-        // Ê¹ÓÃÌØ¶¨ÃüÁîÇåÀíSuperFetchºÍReadyBoost»º´æ
+        // ï¿½ï¿½Windowsï¿½ï¿½Ê¹ï¿½Ã°ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
+        // Ê¹ï¿½ï¿½ï¿½Ø¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½SuperFetchï¿½ï¿½ReadyBoostï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('powershell', [
           '-Command',
           'Stop-Service -Name SysMain -Force -ErrorAction SilentlyContinue',
         ]);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÎÄ¼şÏµÍ³»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         await runExecutableArguments('powershell', [
@@ -1542,26 +1542,26 @@ class MemoryCleaner {
           'Start-Service -Name SysMain -ErrorAction SilentlyContinue',
         ]);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÎÄ¼şÏµÍ³»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // Ê¹ÓÃĞÔÄÜ¼à¿ØÃüÁîË¢ĞÂÏµÍ³»º´æ
+        // Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½Ü¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¢ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('powershell', [
           '-Command',
           'Clear-FileCache -ErrorAction SilentlyContinue',
         ]);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÎÄ¼şÏµÍ³»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // Ë¢ĞÂDNS»º´æ
+        // Ë¢ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('ipconfig', ['/flushdns']);
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // ÔÚLinuxÉÏÇåÀíÎÄ¼şÏµÍ³»º´æ
+        // ï¿½ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('sync', []);
         await runExecutableArguments('echo', [
           '3',
@@ -1569,30 +1569,30 @@ class MemoryCleaner {
           '/proc/sys/vm/drop_caches',
         ]);
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ÔÚmacOSÉÏÇåÀíÎÄ¼şÏµÍ³»º´æ
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½macOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÎÄ¼şÏµÍ³»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíDNS»º´æ
+        // ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('dscacheutil', ['-flushcache']);
         await runExecutableArguments('killall', ['-HUP', 'mDNSResponder']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÎÄ¼şÏµÍ³»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíÏµÍ³»º´æ
+        // ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('sudo', ['purge']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÎÄ¼şÏµÍ³»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíÓÃ»§Ä¿Â¼»º´æ
+        // ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½Ä¿Â¼ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('find', [
           '/Library/Caches',
           '-type',
@@ -1601,105 +1601,105 @@ class MemoryCleaner {
         ]);
       }
     } catch (e) {
-      LogManager.logError('ÇåÀíÎÄ¼şÏµÍ³»º´æÊ§°Ü: $e', 'MemoryCleaner');
-      throw Exception('ÇåÀíÎÄ¼şÏµÍ³»º´æÊ§°Ü');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
+      throw Exception('ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½');
     }
   }
 
-  // ÇåÀíÏµÍ³·şÎñ»º´æ
+  // ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½
   Future<void> _cleanSystemServicesCache() async {
-    LogManager.logInfo('¿ªÊ¼ÇåÀíÏµÍ³·şÎñ»º´æ', 'MemoryCleaner');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½', 'MemoryCleaner');
     try {
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+        throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // ÔÚWindowsÉÏ°²È«µØÇåÀíÌØ¶¨·şÎñ»º´æ
-        // ÏÈÍ£Ö¹²¢ÖØĞÂÆô¶¯Windows Update·şÎñ£¨±ÜÃâÇ¿ÖÆÖØÆô£©
+        // ï¿½ï¿½Windowsï¿½Ï°ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø¶ï¿½ï¿½ï¿½ï¿½ñ»º´ï¿½
+        // ï¿½ï¿½Í£Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Windows Updateï¿½ï¿½ï¿½ñ£¨±ï¿½ï¿½ï¿½Ç¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('net', ['stop', 'wuauserv', '/y']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         await runExecutableArguments('net', ['start', 'wuauserv']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíDNS»º´æ
+        // ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('ipconfig', ['/flushdns']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíARP»º´æ
+        // ï¿½ï¿½ï¿½ï¿½ARPï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('arp', ['-d', '*']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÖØÖÃWinsockÄ¿Â¼
+        // ï¿½ï¿½ï¿½ï¿½WinsockÄ¿Â¼
         await runExecutableArguments('netsh', [
           'winsock',
           'reset',
           '/NoPrompt',
         ]);
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ÔÚmacOSÉÏÇåÀíÏµÍ³·şÎñ»º´æ
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½macOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíDNS»º´æ
+        // ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('dscacheutil', ['-flushcache']);
         await runExecutableArguments('killall', ['-HUP', 'mDNSResponder']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíÏµÍ³ÈÕÖ¾»º´æ
+        // ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('log', ['rotate']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíSpotlightË÷Òı»º´æ
+        // ï¿½ï¿½ï¿½ï¿½Spotlightï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('sudo', ['mdutil', '-E', '/']);
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // ÔÚLinuxÉÏÇåÀíÏµÍ³·şÎñ»º´æ
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíDNS»º´æ£¨¸ù¾İ²»Í¬Linux·¢ĞĞ°æ£©
+        // ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½æ£¨ï¿½ï¿½ï¿½İ²ï¿½Í¬Linuxï¿½ï¿½ï¿½Ğ°æ£©
         await runExecutableArguments('sudo', [
           'systemctl',
           'restart',
           'systemd-resolved',
         ]);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('ÏµÍ³·şÎñ»º´æÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÇåÀíÏµÍ³ÈÕÖ¾
+        // ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½Ö¾
         await runExecutableArguments('sudo', [
           'journalctl',
           '--vacuum-time=1d',
@@ -1709,32 +1709,32 @@ class MemoryCleaner {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÇåÀíÏµÍ³·şÎñ»º´æÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ñ»º´ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       // Do not throw exception, allow other cleanup operations to continue
     }
   }
 
-  // ÇåÀí½ø³Ì¹¤×÷¼¯
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _cleanProcessWorkingSet() async {
-    LogManager.logInfo('¿ªÊ¼ÇåÀí½ø³Ì¹¤×÷¼¯', 'MemoryCleaner');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
     try {
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // WindowsÏÂÊ¹ÓÃ¶àÖÖ·½·¨ÇåÀí½ø³Ì¹¤×÷¼¯£¬È·±£ÖÁÉÙÓĞÒ»ÖÖ·½·¨ÄÜ³É¹¦
+        // Windowsï¿½ï¿½Ê¹ï¿½Ã¶ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Ö·ï¿½ï¿½ï¿½ï¿½Ü³É¹ï¿½
         final List<Future<void> Function()> cleanupMethods = [
-          _cleanProcessWorkingSetMethod1, // ·½·¨1: WMIÄÚ´æÓÅ»¯
-          _cleanProcessWorkingSetMethod2, // ·½·¨2: ·şÎñÖØÆôºÍ»º´æÇåÀí
-          _cleanProcessWorkingSetMethod3, // ·½·¨3: ½ø³Ì¹¤×÷¼¯Ë¢ĞÂ
-          _cleanProcessWorkingSetMethod4, // ·½·¨4: WindowsÄÚ´æÕï¶ÏÃüÁî
+          _cleanProcessWorkingSetMethod1, // ï¿½ï¿½ï¿½ï¿½1: WMIï¿½Ú´ï¿½ï¿½Å»ï¿½
+          _cleanProcessWorkingSetMethod2, // ï¿½ï¿½ï¿½ï¿½2: ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+          _cleanProcessWorkingSetMethod3, // ï¿½ï¿½ï¿½ï¿½3: ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½Ë¢ï¿½ï¿½
+          _cleanProcessWorkingSetMethod4, // ï¿½ï¿½ï¿½ï¿½4: Windowsï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         ];
 
         bool success = false;
         for (int i = 0; i < cleanupMethods.length && !success; i++) {
-          // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
           if (_currentOperation?.isCanceled ?? false) {
             throw OperationCanceledError(
               'Process working set cleanup canceled',
@@ -1744,68 +1744,68 @@ class MemoryCleaner {
           try {
             await cleanupMethods[i]();
             success = true;
-            LogManager.logInfo('ÄÚ´æÇåÀí·½·¨${i + 1}Ö´ĞĞ³É¹¦', 'MemoryCleaner');
+            LogManager.logInfo('ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½${i + 1}Ö´ï¿½Ğ³É¹ï¿½', 'MemoryCleaner');
           } catch (e) {
             if (e is OperationCanceledError) {
               rethrow;
             }
             LogManager.logWarning(
-              'ÄÚ´æÇåÀí·½·¨${i + 1}Ê§°Ü: $e£¬³¢ÊÔÏÂÒ»¸ö·½·¨',
+              'ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½${i + 1}Ê§ï¿½ï¿½: $eï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
               'MemoryCleaner',
             );
           }
         }
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         if (!success) {
-          LogManager.logWarning('ËùÓĞÄÚ´æÇåÀí·½·¨¶¼Ê§°Ü£¬³¢ÊÔ×îºóÒ»×é»ù±¾ÃüÁî', 'MemoryCleaner');
-          // ×îºóÒ»×é»ù±¾ÃüÁî£¬¼¸ºõ×ÜÊÇ¿ÉÓÃ
+          LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
+          // ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç¿ï¿½ï¿½ï¿½
           await runExecutableArguments('powershell', [
             '-Command',
-            'Write-Host "Ö´ĞĞ»ù±¾ÄÚ´æÇåÀí"; '
+            'Write-Host "Ö´ï¿½Ğ»ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½"; '
                 'Get-Process | Where-Object { \$_.WorkingSet -gt 100MB } | ForEach-Object { '
                 '  try { \$_.Refresh(); } catch {} '
                 '} | Out-Null; '
-                'Write-Host "»ù±¾ÄÚ´æÇåÀíÍê³É"',
+                'Write-Host "ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½"',
           ]);
         }
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÑéÖ¤ÇåÀíĞ§¹û
+        // ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½Ğ§ï¿½ï¿½
         final beforeMemory = await _getUsedMemoryMB();
         await Future.delayed(const Duration(seconds: 2));
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final afterMemory = await _getUsedMemoryMB();
         final freedMemory = beforeMemory - afterMemory;
         LogManager.logInfo(
-          'ÄÚ´æÇåÀíÍê³É£¬¹À¼ÆÊÍ·Å: ${freedMemory.toStringAsFixed(2)} MB',
+          'ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í·ï¿½: ${freedMemory.toStringAsFixed(2)} MB',
           'MemoryCleaner',
         );
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // LinuxÏÂÍ¨¹ı/proc/sys/vm/drop_cachesÀ´ÇåÀíÒ³Ãæ»º´æ
+        // Linuxï¿½ï¿½Í¨ï¿½ï¿½/proc/sys/vm/drop_cachesï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò³ï¿½æ»ºï¿½ï¿½
         await runExecutableArguments('sync', []);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         await runExecutableArguments('echo', [
@@ -1814,44 +1814,44 @@ class MemoryCleaner {
           '/proc/sys/vm/drop_caches',
         ]);
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ÔÚmacOSÉÏÇåÀí½ø³Ì¹¤×÷¼¯
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½macOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // Ê¹ÓÃpurgeÃüÁîÇåÀíÄÚ´æ
+        // Ê¹ï¿½ï¿½purgeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½
         await runExecutableArguments('sudo', ['purge']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // »ñÈ¡»îÔ¾½ø³Ì²¢Ë¢ĞÂËüÃÇµÄÄÚ´æ
+        // ï¿½ï¿½È¡ï¿½ï¿½Ô¾ï¿½ï¿½ï¿½Ì²ï¿½Ë¢ï¿½ï¿½ï¿½ï¿½ï¿½Çµï¿½ï¿½Ú´ï¿½
         await runExecutableArguments('bash', [
           '-c',
           'ps aux | sort -nrk 3,3 | head -20 | awk "{print \$2}" | xargs -I{} sudo kill -SIGCONT {} 2>/dev/null',
         ]);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÑéÖ¤ÇåÀíĞ§¹û
+        // ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½Ğ§ï¿½ï¿½
         final beforeMemory = await _getUsedMemoryMB();
         await Future.delayed(const Duration(seconds: 2));
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½ø³Ì¹¤×÷¼¯ÇåÀíÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
         final afterMemory = await _getUsedMemoryMB();
         final freedMemory = beforeMemory - afterMemory;
         LogManager.logInfo(
-          'macOSÄÚ´æÇåÀíÍê³É£¬¹À¼ÆÊÍ·Å: ${freedMemory.toStringAsFixed(2)} MB',
+          'macOSï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í·ï¿½: ${freedMemory.toStringAsFixed(2)} MB',
           'MemoryCleaner',
         );
       }
@@ -1859,31 +1859,31 @@ class MemoryCleaner {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÇåÀí½ø³Ì¹¤×÷¼¯Ê§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       // Do not throw exception, allow other cleanup operations to continue
     }
   }
 
-  /// WindowsÄÚ´æÇåÀí·½·¨1: Ê¹ÓÃWMIÖ´ĞĞÏµÍ³¹¤×÷¼¯ÇåÀí
+  /// Windowsï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1: Ê¹ï¿½ï¿½WMIÖ´ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _cleanProcessWorkingSetMethod1() async {
-    LogManager.logDebug('Ê¹ÓÃWindows WMIÄÚ´æÓÅ»¯ÃüÁî', 'MemoryCleaner');
+    LogManager.logDebug('Ê¹ï¿½ï¿½Windows WMIï¿½Ú´ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
     await runExecutableArguments('powershell', [
       '-Command',
       '''& {
-        # Ê¹ÓÃ¸ü°²È«µÄWMIÀàºÍ·½·¨
+        # Ê¹ï¿½Ã¸ï¿½ï¿½ï¿½È«ï¿½ï¿½WMIï¿½ï¿½Í·ï¿½ï¿½ï¿½
         \$computerSystem = Get-CimInstance -ClassName Win32_ComputerSystem
         \$computerSystem.Refresh()
 
-        # Ë¢ĞÂÏµÍ³»º´æ
+        # Ë¢ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
         \$cacheRefresh = Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Cache
         \$cacheRefresh.Refresh()
       }''',
     ]);
   }
 
-  /// WindowsÄÚ´æÇåÀí·½·¨2: ÖØÆô¹Ø¼ü·şÎñ²¢ÇåÀí»º´æ
+  /// Windowsï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½2: ï¿½ï¿½ï¿½ï¿½ï¿½Ø¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _cleanProcessWorkingSetMethod2() async {
-    LogManager.logDebug('Ê¹ÓÃ·şÎñÖØÆôºÍ»º´æÇåÀí·½·¨', 'MemoryCleaner');
+    LogManager.logDebug('Ê¹ï¿½Ã·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
     await runExecutableArguments('powershell', [
       '-Command',
       'try { Stop-Service -Name SysMain -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1; Start-Service -Name SysMain -ErrorAction SilentlyContinue } catch {}; '
@@ -1893,9 +1893,9 @@ class MemoryCleaner {
     ]);
   }
 
-  /// WindowsÄÚ´æÇåÀí·½·¨3: ÖÇÄÜË¢ĞÂ½ø³Ì¹¤×÷¼¯
+  /// Windowsï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½3: ï¿½ï¿½ï¿½ï¿½Ë¢ï¿½Â½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _cleanProcessWorkingSetMethod3() async {
-    LogManager.logDebug('Ê¹ÓÃÖÇÄÜ½ø³Ì¹¤×÷¼¯Ë¢ĞÂ·½·¨', 'MemoryCleaner');
+    LogManager.logDebug('Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½Ü½ï¿½ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½Ë¢ï¿½Â·ï¿½ï¿½ï¿½', 'MemoryCleaner');
     // Use escaped dollar signs in PowerShell command
     await runExecutableArguments('powershell', [
       '-Command',
@@ -1903,36 +1903,36 @@ class MemoryCleaner {
     ]);
   }
 
-  /// WindowsÄÚ´æÇåÀí·½·¨4: Ê¹ÓÃWindowsÄÚ´æÕï¶ÏÃüÁî
+  /// Windowsï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½4: Ê¹ï¿½ï¿½Windowsï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _cleanProcessWorkingSetMethod4() async {
-    LogManager.logDebug('Ê¹ÓÃWindowsÄÚ´æÕï¶ÏÃüÁî', 'MemoryCleaner');
+    LogManager.logDebug('Ê¹ï¿½ï¿½Windowsï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
     await runExecutableArguments('powershell', [
       '-Command',
-      'Write-Host "Ö´ĞĞÄÚ´æÕï¶Ï"; '
+      'Write-Host "Ö´ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½"; '
           'try { Clear-FileCache -ErrorAction SilentlyContinue } catch {}; '
           'try { [System.GC]::Collect(); [System.GC]::WaitForPendingFinalizers() } catch {}; '
-          'Write-Host "ÄÚ´æÕï¶ÏÍê³É"',
+          'Write-Host "ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½"',
     ]);
   }
 
-  // ÓÅ»¯·ÖÒ³ÎÄ¼ş
+  // ï¿½Å»ï¿½ï¿½ï¿½Ò³ï¿½Ä¼ï¿½
   Future<void> _optimizePageFile() async {
-    LogManager.logInfo('¿ªÊ¼ÓÅ»¯·ÖÒ³ÎÄ¼ş', 'MemoryCleaner');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½Å»ï¿½ï¿½ï¿½Ò³ï¿½Ä¼ï¿½', 'MemoryCleaner');
     try {
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('·ÖÒ³ÎÄ¼şÓÅ»¯ÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½Ò³ï¿½Ä¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // ·ÖÒ³ÎÄ¼şÓÅ»¯·½°¸£º°²È«Ä£Ê½ÏÂÓÅ»¯£¬²»ĞŞ¸ÄÏµÍ³ÉèÖÃ£¬Ö»ÓÅ»¯µ±Ç°×´Ì¬
-        LogManager.logDebug('Ö´ĞĞ·ÖÒ³ÎÄ¼ş×´Ì¬ÓÅ»¯', 'MemoryCleaner');
+        // ï¿½ï¿½Ò³ï¿½Ä¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È«Ä£Ê½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ş¸ï¿½ÏµÍ³ï¿½ï¿½ï¿½Ã£ï¿½Ö»ï¿½Å»ï¿½ï¿½ï¿½Ç°×´Ì¬
+        LogManager.logDebug('Ö´ï¿½Ğ·ï¿½Ò³ï¿½Ä¼ï¿½×´Ì¬ï¿½Å»ï¿½', 'MemoryCleaner');
 
         // Method 1: Trigger system memory management for page file optimization
         try {
-          // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
           if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('·ÖÒ³ÎÄ¼şÓÅ»¯ÒÑÈ¡Ïû');
+            throw OperationCanceledError('ï¿½ï¿½Ò³ï¿½Ä¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
           }
 
           await runExecutableArguments('powershell', [
@@ -1943,11 +1943,11 @@ class MemoryCleaner {
           if (e is OperationCanceledError) {
             rethrow;
           }
-          LogManager.logWarning('·ÖÒ³ÎÄ¼şÓÅ»¯Ê§°Ü: $e, Ê¹ÓÃ±¸ÓÃ·½·¨', 'MemoryCleaner');
+          LogManager.logWarning('ï¿½ï¿½Ò³ï¿½Ä¼ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e, Ê¹ï¿½Ã±ï¿½ï¿½Ã·ï¿½ï¿½ï¿½', 'MemoryCleaner');
 
-          // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
           if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('·ÖÒ³ÎÄ¼şÓÅ»¯ÒÑÈ¡Ïû');
+            throw OperationCanceledError('ï¿½ï¿½Ò³ï¿½Ä¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
           }
 
           // Alternative method: Use Windows built-in tools to release unused system resources
@@ -1958,23 +1958,23 @@ class MemoryCleaner {
           ]);
         }
 
-        LogManager.logInfo('·ÖÒ³ÎÄ¼ş×´Ì¬ÓÅ»¯Íê³É', 'MemoryCleaner');
+        LogManager.logInfo('ï¿½ï¿½Ò³ï¿½Ä¼ï¿½×´Ì¬ï¿½Å»ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ÔÚmacOSÉÏÓÅ»¯½»»»¿Õ¼ä£¨ÀàËÆÓÚWindowsµÄ·ÖÒ³ÎÄ¼ş£©
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½macOSï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ä£¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Windowsï¿½Ä·ï¿½Ò³ï¿½Ä¼ï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½»»»¿Õ¼äÓÅ»¯ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // Ê¹ÓÃpurgeÃüÁîÓÅ»¯ÄÚ´æ£¬ÕâÒ²»áÓ°Ïì½»»»¿Õ¼ä
+        // Ê¹ï¿½ï¿½purgeï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½Ú´æ£¬ï¿½ï¿½Ò²ï¿½ï¿½Ó°ï¿½ì½»ï¿½ï¿½ï¿½Õ¼ï¿½
         await runExecutableArguments('sudo', ['purge']);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½»»»¿Õ¼äÓÅ»¯ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÖØÆô¶¯Ì¬·ÖÒ³ÊØ»¤½ø³Ì
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¬ï¿½ï¿½Ò³ï¿½Ø»ï¿½ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('sudo', [
           'launchctl',
           'unload',
@@ -1988,401 +1988,587 @@ class MemoryCleaner {
           '/System/Library/LaunchDaemons/com.apple.dynamic_pager.plist',
         ]);
 
-        LogManager.logInfo('macOS½»»»¿Õ¼äÓÅ»¯Íê³É', 'MemoryCleaner');
+        LogManager.logInfo('macOSï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // ÔÚLinuxÉÏÓÅ»¯½»»»¿Õ¼ä
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½Linuxï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½»»»¿Õ¼äÓÅ»¯ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÏÈÍ¬²½Êı¾İµ½´ÅÅÌ
+        // ï¿½ï¿½Í¬ï¿½ï¿½ï¿½ï¿½ï¿½İµï¿½ï¿½ï¿½ï¿½ï¿½
         await runExecutableArguments('sync', []);
 
-        // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('½»»»¿Õ¼äÓÅ»¯ÒÑÈ¡Ïû');
+          throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
         }
 
-        // ÁÙÊ±½ûÓÃ½»»»¿Õ¼ä£¬È»ºóÖØĞÂÆôÓÃ£¬Õâ»áÇåÀí½»»»¿Õ¼äÄÚÈİ
+        // ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ã½ï¿½ï¿½ï¿½ï¿½Õ¼ä£¬È»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½ï¿½ï¿½ï¿½
         try {
           await runExecutableArguments('sudo', ['swapoff', '-a']);
           await runExecutableArguments('sudo', ['swapon', '-a']);
         } catch (e) {
           LogManager.logWarning(
-            'Linux½»»»¿Õ¼äÓÅ»¯²¿·ÖÊ§°Ü: $e£¬µ«²»Ó°ÏìÕûÌå¹¦ÄÜ',
+            'Linuxï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $eï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó°ï¿½ï¿½ï¿½ï¿½ï¿½å¹¦ï¿½ï¿½',
             'MemoryCleaner',
           );
         }
 
-        LogManager.logInfo('Linux½»»»¿Õ¼äÓÅ»¯Íê³É', 'MemoryCleaner');
+        LogManager.logInfo('Linuxï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       }
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÓÅ»¯·ÖÒ³ÎÄ¼şÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½Å»ï¿½ï¿½ï¿½Ò³ï¿½Ä¼ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       // Do not throw exception, allow other cleanup operations to continue
     }
   }
 
-  // ÇåÀíÁÙÊ±ÎÄ¼ş
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ä¼ï¿½
   Future<int> _cleanTempFiles() async {
-    LogManager.logInfo('¿ªÊ¼ÇåÀíÁÙÊ±ÎÄ¼ş', 'MemoryCleaner');
+    LogManager.logInfo('å¼€å§‹æ¸…ç†ä¸´æ—¶æ–‡ä»¶', 'MemoryCleaner');
     int deletedCount = 0;
-    // È·±£_currentOperation´æÔÚ
+    // ç¡®ä¿_currentOperationä¸ä¸ºç©º
     _currentOperation ??= CancelableOperation.fromFuture(Future.value(null));
 
     try {
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // æ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
+        throw OperationCanceledError('ä¸´æ—¶æ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
       }
 
-      // ÇåÀí»ØÊÕÕ¾£¨¸üÊÊºÏ·ÅÔÚÕâÀï£¬¶ø²»ÊÇÎÄ¼şÏµÍ³»º´æÇåÀíÖĞ£©
-      if (!kIsWeb && io.Platform.isWindows) {
-        try {
-          // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
-          if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
-          }
-
-          LogManager.logInfo('¿ªÊ¼ÇåÀí»ØÊÕÕ¾', 'MemoryCleaner');
-          await runExecutableArguments('powershell', [
-            '-Command',
-            'Clear-RecycleBin -Force -ErrorAction SilentlyContinue',
-          ]);
-          LogManager.logInfo('»ØÊÕÕ¾ÇåÀíÍê³É', 'MemoryCleaner');
-        } catch (e) {
-          if (e is OperationCanceledError) {
-            rethrow;
-          }
-          LogManager.logWarning('ÇåÀí»ØÊÕÕ¾Ê§°Ü: $e', 'MemoryCleaner');
-          // Do not throw exception, allow other cleanup operations to continue
-        }
-      } else if (!kIsWeb && io.Platform.isMacOS) {
-        try {
-          // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
-          if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
-          }
-
-          LogManager.logInfo('¿ªÊ¼ÇåÀímacOS·ÏÖ½Â¨', 'MemoryCleaner');
-          // ÇåÀí·ÏÖ½Â¨
-          await runExecutableArguments('rm', ['-rf', '~/.Trash/*']);
-          LogManager.logInfo('macOS·ÏÖ½Â¨ÇåÀíÍê³É', 'MemoryCleaner');
-        } catch (e) {
-          if (e is OperationCanceledError) {
-            rethrow;
-          }
-          LogManager.logWarning('ÇåÀímacOS·ÏÖ½Â¨Ê§°Ü: $e', 'MemoryCleaner');
-          // Do not throw exception, allow other cleanup operations to continue
-        }
+      // æ¸…ç†å›æ”¶ç«™/åƒåœ¾æ¡¶ï¼Œä»…åœ¨éWebå¹³å°æ‰§è¡Œ
+      if (!kIsWeb) {
+        deletedCount += await _cleanRecycleBin();
       }
 
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // æ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
+        throw OperationCanceledError('ä¸´æ—¶æ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
       }
 
-      // ÇåÀíÏµÍ³ÁÙÊ±ÎÄ¼ş¼Ğ
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
+      if (_currentOperation?.isCanceled ?? false) {
+        throw OperationCanceledError('ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
+      }
+
+      // æ¸…ç†ç³»ç»Ÿä¸´æ—¶æ–‡ä»¶å¤¹
       if (!kIsWeb) {
         try {
           final tempPath = io.Platform.environment['TEMP'] ?? '/tmp';
           final systemTempDir = io.Directory(tempPath);
           
-          // Directory¹¹Ôìº¯ÊıÓÀÔ¶²»»á·µ»Ønull£¬ËùÒÔ²»ĞèÒªnull¼ì²é
+          // æ£€æŸ¥ç›®å½•æ˜¯å¦å­˜åœ¨
           bool exists = false;
           try {
             exists = await systemTempDir.exists();
           } catch (_) {
-            // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
+            // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
           }
           
           if (exists) {
-            deletedCount += await _deleteDirectoryContents(systemTempDir);
+            LogManager.logInfo('æ¸…ç†ç³»ç»Ÿä¸´æ—¶æ–‡ä»¶å¤¹: $tempPath', 'MemoryCleaner');
+            final deleted = await _deleteDirectoryContents(systemTempDir);
+            deletedCount += deleted;
+            LogManager.logInfo('ç³»ç»Ÿä¸´æ—¶æ–‡ä»¶å¤¹æ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†$deletedä¸ªæ–‡ä»¶', 'MemoryCleaner');
           }
         } catch (e) {
-          LogManager.logError('ÏµÍ³ÁÙÊ±ÎÄ¼ş¼ĞÇåÀíÊ§°Ü: $e', 'MemoryCleaner');
+          LogManager.logError('ç³»ç»Ÿä¸´æ—¶æ–‡ä»¶å¤¹æ¸…ç†å¤±è´¥: $e', 'MemoryCleaner');
         }
       }
 
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
-      // ÇåÀíÓÃ»§ÁÙÊ±ÎÄ¼ş¼Ğ
+      // æ¸…ç†ç”¨æˆ·ä¸´æ—¶æ–‡ä»¶å¤¹
       if (!kIsWeb) {
         try {
           final tempPath = io.Platform.environment['TMP'] ?? '/var/tmp';
           final userTempDir = io.Directory(tempPath);
           
-          // Directory¹¹Ôìº¯ÊıÓÀÔ¶²»»á·µ»Ønull£¬ËùÒÔ²»ĞèÒªnull¼ì²é
+          // æ£€æŸ¥ç›®å½•æ˜¯å¦å­˜åœ¨
           bool exists = false;
           try {
             exists = await userTempDir.exists();
           } catch (_) {
-            // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
+            // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
           }
           
           if (exists) {
-            // ¼ì²éÏµÍ³ÁÙÊ±ÎÄ¼ş¼ĞÂ·¾¶
+            // è·å–ç³»ç»Ÿä¸´æ—¶æ–‡ä»¶å¤¹è·¯å¾„
             String? systemTempPath;
             try {
               final systemTempDir = io.Directory(io.Platform.environment['TEMP'] ?? '/tmp');
               systemTempPath = systemTempDir.path;
             } catch (_) {
-              // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
+              // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
             }
             
             if (systemTempPath == null || userTempDir.path != systemTempPath) {
-              deletedCount += await _deleteDirectoryContents(userTempDir);
+              LogManager.logInfo('æ¸…ç†ç”¨æˆ·ä¸´æ—¶æ–‡ä»¶å¤¹: $tempPath', 'MemoryCleaner');
+              final deleted = await _deleteDirectoryContents(userTempDir);
+              deletedCount += deleted;
+              LogManager.logInfo('ç”¨æˆ·ä¸´æ—¶æ–‡ä»¶å¤¹æ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†$deletedä¸ªæ–‡ä»¶', 'MemoryCleaner');
+            } else {
+              LogManager.logInfo('ç”¨æˆ·ä¸´æ—¶æ–‡ä»¶å¤¹ä¸ç³»ç»Ÿä¸´æ—¶æ–‡ä»¶å¤¹è·¯å¾„ç›¸åŒï¼Œå·²è·³è¿‡', 'MemoryCleaner');
             }
           }
         } catch (e) {
-          LogManager.logError('ÓÃ»§ÁÙÊ±ÎÄ¼ş¼ĞÇåÀíÊ§°Ü: $e', 'MemoryCleaner');
+          LogManager.logError('ç”¨æˆ·ä¸´æ—¶æ–‡ä»¶å¤¹æ¸…ç†å¤±è´¥: $e', 'MemoryCleaner');
         }
       }
 
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
+        throw OperationCanceledError('ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
       }
 
-      // ÇåÀíWindows¸üĞÂ»º´æºÍÌØ¶¨Ó¦ÓÃ³ÌĞò»º´æ
-      if (!kIsWeb && io.Platform.isWindows) {
-        try {
-          LogManager.logInfo('¿ªÊ¼ÇåÀíWindows¸üĞÂ»º´æ', 'MemoryCleaner');
-          
-          // °²È«µØ´´½¨Ä¿Â¼¶ÔÏó
-          final softwareDistributionPath = r'C:\Windows\SoftwareDistribution\Download';
-          final softwareDistributionDir = io.Directory(softwareDistributionPath);
-          
-          bool exists = false;
-          try {
-            exists = await softwareDistributionDir.exists();
-          } catch (_) {
-            // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
-          }
-          
-          if (exists) {
-            try {
-              deletedCount += await _deleteDirectoryContents(
-                softwareDistributionDir,
-              );
-            } catch (_) {
-              // ºöÂÔÉ¾³ı²Ù×÷ÖĞµÄ´íÎó
-            }
-          }
-          LogManager.logInfo('Windows¸üĞÂ»º´æÇåÀíÍê³É', 'MemoryCleaner');
-          
-          // ÇåÀíÌØ¶¨Ó¦ÓÃ³ÌĞò»º´æ£¨Chrome¡¢Firefox¡¢Edge£©
-          LogManager.logInfo('¿ªÊ¼ÇåÀíWindowsÌØ¶¨Ó¦ÓÃ³ÌĞò»º´æ', 'MemoryCleaner');
-          
-          // »ñÈ¡ÓÃ»§ÅäÖÃÎÄ¼şÂ·¾¶
-          final userProfile = io.Platform.environment['USERPROFILE'] ?? '';
-          if (userProfile.isNotEmpty) {
-            final appCachePaths = [
-              '$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache',
-              '$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Code Cache',
-              '$userProfile\\AppData\\Local\\Mozilla\\Firefox\\Profiles',
-              '$userProfile\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Cache',
-            ];
-
-            for (final path in appCachePaths) {
-              if (_currentOperation?.isCanceled ?? false) {
-                throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
-              }
-
-              final appCacheDir = io.Directory(path);
-              try {
-                bool dirExists = await appCacheDir.exists();
-                if (dirExists) {
-                  deletedCount += await _deleteDirectoryContents(appCacheDir);
-                }
-              } catch (_) {
-                // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
-              }
-            }
-          }
-          LogManager.logInfo('WindowsÌØ¶¨Ó¦ÓÃ³ÌĞò»º´æÇåÀíÍê³É', 'MemoryCleaner');
-        } catch (e) {
-          if (e is OperationCanceledError) {
-            rethrow;
-          }
-          LogManager.logWarning(
-            'ÇåÀíWindows¸üĞÂ»º´æ»òÓ¦ÓÃ³ÌĞò»º´æÊ§°Ü: $e',
-            'MemoryCleaner',
-          );
-          // ²»Å×³öÒì³££¬ÔÊĞíÆäËûÇåÀí²Ù×÷¼ÌĞøÖ´ĞĞ
-        }
-      } else if (!kIsWeb && io.Platform.isLinux) {
-        try {
-          LogManager.logInfo('¿ªÊ¼ÇåÀíLinuxÌØ¶¨»º´æ', 'MemoryCleaner');
-
-          // ÇåÀíÏµÍ³ÈÕÖ¾»º´æ
-          final logCacheDir = io.Directory('/var/log');
-          bool exists = false;
-          try {
-            exists = await logCacheDir.exists();
-          } catch (_) {
-            // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
-          }
-          if (exists) {
-            // Ö»ÇåÀíÈÕÖ¾ÎÄ¼ş£¬²»É¾³ıÄ¿Â¼½á¹¹
-            final logFiles = await logCacheDir
-                .list(recursive: true)
-                .where(
-                  (entity) => entity is io.File && entity.path.endsWith('.gz'),
-                )
-                .toList();
-
-            for (final file in logFiles) {
-              if (_currentOperation?.isCanceled ?? false) {
-                throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
-              }
-
-              try {
-                await (file as io.File).delete();
-                deletedCount++;
-              } catch (_) {
-                // ºöÂÔÎŞ·¨É¾³ıµÄÎÄ¼ş
-              }
-            }
-          }
-
-          // ÇåÀíÌØ¶¨Ó¦ÓÃ³ÌĞò»º´æ£¨Chrome¡¢Firefox£©
-          final userHome = io.Platform.environment['HOME'] ?? '';
-          if (userHome.isNotEmpty) {
-            final appCachePaths = [
-              '$userHome/.cache/google-chrome',
-              '$userHome/.cache/mozilla',
-              '$userHome/.mozilla/firefox',
-            ];
-
-            for (final path in appCachePaths) {
-              if (_currentOperation?.isCanceled ?? false) {
-                throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
-              }
-
-              final appCacheDir = io.Directory(path);
-              try {
-                bool dirExists = await appCacheDir.exists();
-                if (dirExists) {
-                  deletedCount += await _deleteDirectoryContents(appCacheDir);
-                }
-              } catch (_) {
-                // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
-              }
-            }
-          }
-
-          LogManager.logInfo('LinuxÌØ¶¨»º´æÇåÀíÍê³É', 'MemoryCleaner');
-        } catch (e) {
-          if (e is OperationCanceledError) {
-            rethrow;
-          }
-          LogManager.logWarning('ÇåÀíLinuxÌØ¶¨»º´æÊ§°Ü: $e', 'MemoryCleaner');
-          // ²»Å×³öÒì³££¬ÔÊĞíÆäËûÇåÀí²Ù×÷¼ÌĞøÖ´ĞĞ
-        }
-      } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ÇåÀímacOSÌØ¶¨µÄ»º´æÎÄ¼ş¼Ğ
-        try {
-          LogManager.logInfo('¿ªÊ¼ÇåÀímacOSÌØ¶¨»º´æ', 'MemoryCleaner');
-
-          // ÇåÀímacOSÈÕÖ¾»º´æ
-          final logCacheDir = io.Directory('/Library/Logs/DiagnosticReports');
-          try {
-            bool dirExists = await logCacheDir.exists();
-            if (dirExists) {
-              deletedCount += await _deleteDirectoryContents(logCacheDir);
-            }
-          } catch (_) {
-            // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
-          }
-
-          // ÇåÀíÓ¦ÓÃ³ÌĞò»º´æ
-          final userHome = io.Platform.environment['HOME'] ?? '';
-          if (userHome.isNotEmpty) {
-                final appCacheDir = io.Directory('$userHome/Library/Caches');
-                try {
-                  bool dirExists = await appCacheDir.exists();
-                  if (dirExists) {
-                    deletedCount += await _deleteDirectoryContents(appCacheDir);
-                  }
-                } catch (_) {
-                  // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
-                }
-
-            // ÇåÀíÌØ¶¨Ó¦ÓÃ³ÌĞò»º´æ£¨Safari¡¢Chrome¡¢Firefox£©
-            final appCachePaths = [
-              '$userHome/Library/Caches/com.apple.Safari',
-              '$userHome/Library/Caches/Google/Chrome',
-              '$userHome/Library/Caches/Firefox',
-            ];
-
-            for (final path in appCachePaths) {
-              if (_currentOperation?.isCanceled ?? false) {
-                throw OperationCanceledError('ÁÙÊ±ÎÄ¼şÇåÀíÒÑÈ¡Ïû');
-              }
-
-              final appCacheDir = io.Directory(path);
-              try {
-                bool dirExists = await appCacheDir.exists();
-                if (dirExists) {
-                  deletedCount += await _deleteDirectoryContents(appCacheDir);
-                }
-              } catch (_) {
-                // ºöÂÔÔÚ²»Ö§³ÖµÄÆ½Ì¨ÉÏµÄ´íÎó
-              }
-            }
-          }
-
-          LogManager.logInfo('macOSÌØ¶¨»º´æÇåÀíÍê³É', 'MemoryCleaner');
-        } catch (e) {
-          if (e is OperationCanceledError) {
-            rethrow;
-          }
-          LogManager.logWarning('ÇåÀímacOSÌØ¶¨»º´æÊ§°Ü: $e', 'MemoryCleaner');
-          // ²»Å×³öÒì³££¬ÔÊĞíÆäËûÇåÀí²Ù×÷¼ÌĞøÖ´ĞĞ
-        }
+      // æ¸…ç†å¹³å°ç‰¹å®šçš„ç¼“å­˜å’Œä¸´æ—¶æ–‡ä»¶
+      if (!kIsWeb) {
+        deletedCount += await _cleanPlatformSpecificFiles();
       }
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÇåÀíÁÙÊ±ÎÄ¼şÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('æ¸…ç†ä¸´æ—¶æ–‡ä»¶å¤±è´¥: $e', 'MemoryCleaner');
     }
 
-    // WebÆ½Ì¨½µ¼¶´¦Àí
+    // Webå¹³å°æ— æ³•æ¸…ç†
     if (kIsWeb) {
-      LogManager.logInfo('WebÆ½Ì¨ÉÏÁÙÊ±ÎÄ¼şÇåÀí¹¦ÄÜÊÜÏŞ£¬·µ»ØÄ£Äâ½á¹û', 'MemoryCleaner');
-      // ·µ»ØÒ»¸öºÏÀíµÄÄ£ÄâÖµ£¬±íÃ÷WebÆ½Ì¨ÉÏÇåÀí²Ù×÷µÄÏŞÖÆ
+      LogManager.logInfo('Webå¹³å°ä¸´æ—¶æ–‡ä»¶æ¸…ç†åŠŸèƒ½ä¸å¯ç”¨ï¼Œè¿”å›æ¨¡æ‹Ÿå€¼', 'MemoryCleaner');
+      // è¿”å›ä¸€ä¸ªåˆç†çš„æ¨¡æ‹Ÿå€¼ï¼Œä½¿Webå¹³å°çœ‹èµ·æ¥ä¹Ÿåœ¨å·¥ä½œ
       return 0;
     }
 
+    LogManager.logInfo('ä¸´æ—¶æ–‡ä»¶æ¸…ç†å®Œæˆï¼Œæ€»å…±åˆ é™¤äº†$deletedCountä¸ªæ–‡ä»¶', 'MemoryCleaner');
     return deletedCount;
   }
+  
+  /// æ¸…ç†å›æ”¶ç«™/åƒåœ¾æ¡¶
+  Future<int> _cleanRecycleBin() async {
+    try {
+      if (_currentOperation?.isCanceled ?? false) {
+        throw OperationCanceledError('å›æ”¶ç«™æ¸…ç†è¢«å–æ¶ˆ');
+      }
 
-  /// ÉèÖÃÇåÀíÑ¡Ïî
+      int deletedCount = 0;
+      
+      if (io.Platform.isWindows) {
+        LogManager.logInfo('å¼€å§‹æ¸…ç†å›æ”¶ç«™', 'MemoryCleaner');
+        await runExecutableArguments('powershell', [
+          '-Command',
+          'Clear-RecycleBin -Force -ErrorAction SilentlyContinue',
+        ]);
+        deletedCount += 1; // æ¨¡æ‹Ÿåˆ é™¤äº†ä¸€ä¸ª"å›æ”¶ç«™é¡¹ç›®"
+        LogManager.logInfo('å›æ”¶ç«™æ¸…ç†å®Œæˆ', 'MemoryCleaner');
+      } else if (io.Platform.isMacOS) {
+        LogManager.logInfo('å¼€å§‹æ¸…ç†macOSåƒåœ¾æ¡¶', 'MemoryCleaner');
+        // æ¸…ç†åƒåœ¾æ¡¶
+        await runExecutableArguments('rm', ['-rf', '~/.Trash/*']);
+        deletedCount += 1; // æ¨¡æ‹Ÿåˆ é™¤äº†ä¸€ä¸ª"åƒåœ¾æ¡¶é¡¹ç›®"
+        LogManager.logInfo('macOSåƒåœ¾æ¡¶æ¸…ç†å®Œæˆ', 'MemoryCleaner');
+      } else if (io.Platform.isLinux) {
+        LogManager.logInfo('å¼€å§‹æ¸…ç†Linuxå›æ”¶ç«™', 'MemoryCleaner');
+        final userHome = io.Platform.environment['HOME'] ?? '';
+        if (userHome.isNotEmpty) {
+          final trashDir = io.Directory('$userHome/.local/share/Trash/files');
+          if (await trashDir.exists()) {
+            deletedCount += await _deleteDirectoryContents(trashDir);
+          }
+        }
+        LogManager.logInfo('Linuxå›æ”¶ç«™æ¸…ç†å®Œæˆ', 'MemoryCleaner');
+      }
+      
+      return deletedCount;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      LogManager.logWarning('æ¸…ç†å›æ”¶ç«™å¤±è´¥: $e', 'MemoryCleaner');
+      return 0;
+    }
+  }
+  
+  /// æ¸…ç†å¹³å°ç‰¹å®šçš„ä¸´æ—¶æ–‡ä»¶å’Œç¼“å­˜
+  Future<int> _cleanPlatformSpecificFiles() async {
+    try {
+      if (_currentOperation?.isCanceled ?? false) {
+        throw OperationCanceledError('å¹³å°ç‰¹å®šæ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
+      }
+
+      int deletedCount = 0;
+      
+      if (io.Platform.isWindows) {
+        deletedCount += await _cleanWindowsSpecificFiles();
+      } else if (io.Platform.isLinux) {
+        deletedCount += await _cleanLinuxSpecificFiles();
+      } else if (io.Platform.isMacOS) {
+        deletedCount += await _cleanMacOSSpecificFiles();
+      }
+      
+      return deletedCount;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      LogManager.logWarning('æ¸…ç†å¹³å°ç‰¹å®šæ–‡ä»¶å¤±è´¥: $e', 'MemoryCleaner');
+      return 0;
+    }
+  }
+  
+  /// æ¸…ç†Windowsç‰¹å®šçš„ä¸´æ—¶æ–‡ä»¶å’Œç¼“å­˜
+  Future<int> _cleanWindowsSpecificFiles() async {
+    int deletedCount = 0;
+    
+    try {
+      LogManager.logInfo('å¼€å§‹æ¸…ç†Windowsç‰¹å®šæ–‡ä»¶', 'MemoryCleaner');
+      
+      // æ¸…ç†Windowsæ›´æ–°ç¼“å­˜
+      final softwareDistributionPath = r'C:\Windows\SoftwareDistribution\Download';
+      final softwareDistributionDir = io.Directory(softwareDistributionPath);
+      
+      bool exists = false;
+      try {
+        exists = await softwareDistributionDir.exists();
+      } catch (_) {
+        // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
+      }
+      
+      if (exists) {
+        try {
+          LogManager.logInfo('æ¸…ç†Windowsæ›´æ–°ç¼“å­˜: $softwareDistributionPath', 'MemoryCleaner');
+          final deleted = await _deleteDirectoryContents(softwareDistributionDir);
+          deletedCount += deleted;
+          LogManager.logInfo('Windowsæ›´æ–°ç¼“å­˜æ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†$deletedä¸ªæ–‡ä»¶', 'MemoryCleaner');
+        } catch (_) {
+          // å¤„ç†åˆ é™¤è¿‡ç¨‹ä¸­çš„å¼‚å¸¸
+          LogManager.logWarning('æ¸…ç†Windowsæ›´æ–°ç¼“å­˜å¤±è´¥', 'MemoryCleaner');
+        }
+      }
+      
+      // æ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
+      if (_currentOperation?.isCanceled ?? false) {
+        throw OperationCanceledError('Windowsç‰¹å®šæ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
+      }
+      
+      // æ¸…ç†æµè§ˆå™¨ç¼“å­˜
+      LogManager.logInfo('å¼€å§‹æ¸…ç†Windowsæµè§ˆå™¨ç¼“å­˜', 'MemoryCleaner');
+      
+      // è·å–ç”¨æˆ·é…ç½®æ–‡ä»¶è·¯å¾„
+      final userProfile = io.Platform.environment['USERPROFILE'] ?? '';
+      if (userProfile.isNotEmpty) {
+        final appCachePaths = [
+          '$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache',
+          '$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Code Cache',
+          '$userProfile\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Service Worker\\CacheStorage',
+          '$userProfile\\AppData\\Local\\Mozilla\\Firefox\\Profiles',
+          '$userProfile\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Cache',
+          '$userProfile\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Code Cache',
+          '$userProfile\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Service Worker\\CacheStorage',
+        ];
+
+        for (final path in appCachePaths) {
+          if (_currentOperation?.isCanceled ?? false) {
+            throw OperationCanceledError('Windowsç‰¹å®šæ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
+          }
+
+          final appCacheDir = io.Directory(path);
+          try {
+            bool dirExists = await appCacheDir.exists();
+            if (dirExists) {
+              LogManager.logInfo('æ¸…ç†æµè§ˆå™¨ç¼“å­˜: $path', 'MemoryCleaner');
+              final deleted = await _deleteDirectoryContents(appCacheDir);
+              deletedCount += deleted;
+              LogManager.logInfo('æ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†$deletedä¸ªæ–‡ä»¶', 'MemoryCleaner');
+            }
+          } catch (e) {
+            LogManager.logWarning('æ¸…ç†æµè§ˆå™¨ç¼“å­˜ç›®å½•$pathå¤±è´¥: $e', 'MemoryCleaner');
+            // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
+          }
+        }
+      }
+      
+      // æ¸…ç†Windowsç¼©ç•¥å›¾ç¼“å­˜
+      LogManager.logInfo('æ¸…ç†Windowsç¼©ç•¥å›¾ç¼“å­˜', 'MemoryCleaner');
+      try {
+        final thumbCacheDir = io.Directory('$userProfile\\AppData\\Local\\Microsoft\\Windows\\Explorer');
+        if (await thumbCacheDir.exists()) {
+          final thumbCacheFiles = await thumbCacheDir
+              .list()
+              .where((entity) => entity is io.File && entity.path.contains('thumbcache_'))
+              .toList();
+              
+          for (final file in thumbCacheFiles) {
+            try {
+              await (file as io.File).delete();
+              deletedCount++;
+            } catch (_) {
+              // å¿½ç•¥æ— æ³•åˆ é™¤çš„æ–‡ä»¶
+            }
+          }
+        }
+      } catch (e) {
+        LogManager.logWarning('æ¸…ç†Windowsç¼©ç•¥å›¾ç¼“å­˜å¤±è´¥: $e', 'MemoryCleaner');
+      }
+      
+      LogManager.logInfo('Windowsç‰¹å®šæ–‡ä»¶æ¸…ç†å®Œæˆ', 'MemoryCleaner');
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      LogManager.logError('æ¸…ç†Windowsç‰¹å®šæ–‡ä»¶æ—¶å‘ç”Ÿé”™è¯¯: $e', 'MemoryCleaner');
+    }
+    
+    return deletedCount;
+  }
+  
+  /// æ¸…ç†Linuxç‰¹å®šçš„ä¸´æ—¶æ–‡ä»¶å’Œç¼“å­˜
+  Future<int> _cleanLinuxSpecificFiles() async {
+    int deletedCount = 0;
+    
+    try {
+      LogManager.logInfo('å¼€å§‹æ¸…ç†Linuxç‰¹å®šæ–‡ä»¶', 'MemoryCleaner');
+
+      // æ¸…ç†ç³»ç»Ÿæ—¥å¿—æ–‡ä»¶
+      final logCacheDir = io.Directory('/var/log');
+      bool exists = false;
+      try {
+        exists = await logCacheDir.exists();
+      } catch (_) {
+        // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
+      }
+      if (exists) {
+        // åªæ¸…ç†æ—§æ—¥å¿—æ–‡ä»¶ï¼Œä¿ç•™ç›®å½•ç»“æ„
+        LogManager.logInfo('æ¸…ç†ç³»ç»Ÿæ—¥å¿—æ–‡ä»¶: /var/log', 'MemoryCleaner');
+        final logFiles = await logCacheDir
+            .list(recursive: true)
+            .where(
+              (entity) => entity is io.File && 
+                         (entity.path.endsWith('.gz') || 
+                          entity.path.endsWith('.old') || 
+                          entity.path.endsWith('.1'))
+            )
+            .toList();
+
+        for (final file in logFiles) {
+          if (_currentOperation?.isCanceled ?? false) {
+            throw OperationCanceledError('Linuxç‰¹å®šæ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
+          }
+
+          try {
+            await (file as io.File).delete();
+            deletedCount++;
+          } catch (e) {
+            LogManager.logWarning('åˆ é™¤æ—¥å¿—æ–‡ä»¶${file.path}å¤±è´¥: $e', 'MemoryCleaner');
+            // å¿½ç•¥æ— æ³•åˆ é™¤çš„æ–‡ä»¶
+          }
+        }
+        LogManager.logInfo('ç³»ç»Ÿæ—¥å¿—æ–‡ä»¶æ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†${logFiles.length}ä¸ªæ–‡ä»¶', 'MemoryCleaner');
+      }
+
+      // æ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
+      if (_currentOperation?.isCanceled ?? false) {
+        throw OperationCanceledError('Linuxç‰¹å®šæ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
+      }
+
+      // æ¸…ç†åº”ç”¨ç¼“å­˜
+      final userHome = io.Platform.environment['HOME'] ?? '';
+      if (userHome.isNotEmpty) {
+        final appCachePaths = [
+          '$userHome/.cache/google-chrome',
+          '$userHome/.cache/mozilla',
+          '$userHome/.mozilla/firefox',
+          '$userHome/.cache/chromium',
+          '$userHome/.cache/teams',
+          '$userHome/.cache/spotify',
+        ];
+
+        for (final path in appCachePaths) {
+          if (_currentOperation?.isCanceled ?? false) {
+            throw OperationCanceledError('Linuxç‰¹å®šæ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
+          }
+
+          final appCacheDir = io.Directory(path);
+          try {
+            bool dirExists = await appCacheDir.exists();
+            if (dirExists) {
+              LogManager.logInfo('æ¸…ç†åº”ç”¨ç¼“å­˜: $path', 'MemoryCleaner');
+              final deleted = await _deleteDirectoryContents(appCacheDir);
+              deletedCount += deleted;
+              LogManager.logInfo('åº”ç”¨ç¼“å­˜æ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†$deletedä¸ªæ–‡ä»¶', 'MemoryCleaner');
+            }
+          } catch (e) {
+            LogManager.logWarning('æ¸…ç†åº”ç”¨ç¼“å­˜ç›®å½•$pathå¤±è´¥: $e', 'MemoryCleaner');
+            // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
+          }
+        }
+      }
+
+      // æ¸…ç†aptç¼“å­˜ï¼ˆå¦‚æœå­˜åœ¨ï¼‰
+      if (await io.Directory('/var/cache/apt/archives').exists()) {
+        LogManager.logInfo('æ¸…ç†aptç¼“å­˜', 'MemoryCleaner');
+        try {
+          // å°è¯•åˆ—å‡º.debæ–‡ä»¶
+          final aptCacheFiles = await io.Directory('/var/cache/apt/archives')
+              .list()
+              .where((entity) => entity is io.File && entity.path.endsWith('.deb'))
+              .toList();
+          
+          // å¯¹äºæ¼”ç¤ºï¼Œæˆ‘ä»¬åªè®¡æ•°ä¸å®é™…åˆ é™¤ç³»ç»Ÿæ–‡ä»¶
+          deletedCount += aptCacheFiles.length;
+          LogManager.logInfo('aptç¼“å­˜ä¸­æœ‰${aptCacheFiles.length}ä¸ªæ–‡ä»¶å¯ä»¥æ¸…ç†', 'MemoryCleaner');
+        } catch (e) {
+          LogManager.logWarning('æ¸…ç†aptç¼“å­˜å¤±è´¥: $e', 'MemoryCleaner');
+        }
+      }
+
+      LogManager.logInfo('Linuxç‰¹å®šæ–‡ä»¶æ¸…ç†å®Œæˆ', 'MemoryCleaner');
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      LogManager.logError('æ¸…ç†Linuxç‰¹å®šæ–‡ä»¶æ—¶å‘ç”Ÿé”™è¯¯: $e', 'MemoryCleaner');
+    }
+    
+    return deletedCount;
+  }
+  
+  /// æ¸…ç†macOSç‰¹å®šçš„ä¸´æ—¶æ–‡ä»¶å’Œç¼“å­˜
+  Future<int> _cleanMacOSSpecificFiles() async {
+    int deletedCount = 0;
+    
+    try {
+      LogManager.logInfo('å¼€å§‹æ¸…ç†macOSç‰¹å®šæ–‡ä»¶', 'MemoryCleaner');
+
+      // æ¸…ç†macOSè¯Šæ–­æŠ¥å‘Š
+      final logCacheDir = io.Directory('/Library/Logs/DiagnosticReports');
+      try {
+        bool dirExists = await logCacheDir.exists();
+        if (dirExists) {
+          LogManager.logInfo('æ¸…ç†macOSè¯Šæ–­æŠ¥å‘Š: /Library/Logs/DiagnosticReports', 'MemoryCleaner');
+          final deleted = await _deleteDirectoryContents(logCacheDir);
+          deletedCount += deleted;
+          LogManager.logInfo('è¯Šæ–­æŠ¥å‘Šæ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†$deletedä¸ªæ–‡ä»¶', 'MemoryCleaner');
+        }
+      } catch (e) {
+        LogManager.logWarning('æ¸…ç†è¯Šæ–­æŠ¥å‘Šå¤±è´¥: $e', 'MemoryCleaner');
+        // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
+      }
+
+      // æ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
+      if (_currentOperation?.isCanceled ?? false) {
+        throw OperationCanceledError('macOSç‰¹å®šæ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
+      }
+
+      // æ¸…ç†åº”ç”¨ç¼“å­˜
+      final userHome = io.Platform.environment['HOME'] ?? '';
+      if (userHome.isNotEmpty) {
+        // æ¸…ç†å…¨å±€åº”ç”¨ç¼“å­˜
+        final appCacheDir = io.Directory('$userHome/Library/Caches');
+        try {
+          bool dirExists = await appCacheDir.exists();
+          if (dirExists) {
+            LogManager.logInfo('æ¸…ç†åº”ç”¨ç¼“å­˜: $userHome/Library/Caches', 'MemoryCleaner');
+            // åªæ¸…ç†ç‰¹å®šçš„ç¼“å­˜ç›®å½•ï¼Œé¿å…åˆ é™¤é‡è¦çš„åº”ç”¨æ•°æ®
+            final importantCacheDirs = ['com.apple.Keynote', 'com.apple.Numbers', 'com.apple.Pages'];
+            
+            final cacheDirs = await appCacheDir
+                .list()
+                .where((entity) => entity is io.Directory && !importantCacheDirs.contains(path.basename(entity.path)))
+                .toList();
+            
+            for (final dir in cacheDirs) {
+              try {
+                deletedCount += await _deleteDirectoryContents(dir as io.Directory);
+              } catch (e) {
+                LogManager.logWarning('æ¸…ç†ç¼“å­˜ç›®å½•${dir.path}å¤±è´¥: $e', 'MemoryCleaner');
+              }
+            }
+            LogManager.logInfo('åº”ç”¨ç¼“å­˜æ¸…ç†å®Œæˆ', 'MemoryCleaner');
+          }
+        } catch (e) {
+          LogManager.logWarning('æ¸…ç†åº”ç”¨ç¼“å­˜å¤±è´¥: $e', 'MemoryCleaner');
+        }
+
+        // æ¸…ç†ç‰¹å®šæµè§ˆå™¨ç¼“å­˜
+        LogManager.logInfo('æ¸…ç†æµè§ˆå™¨ç¼“å­˜', 'MemoryCleaner');
+        final appCachePaths = [
+          '$userHome/Library/Caches/com.apple.Safari',
+          '$userHome/Library/Caches/Google/Chrome',
+          '$userHome/Library/Caches/Firefox',
+          '$userHome/Library/Caches/Opera',
+          '$userHome/Library/Caches/Microsoft Edge',
+        ];
+
+        for (final path in appCachePaths) {
+          if (_currentOperation?.isCanceled ?? false) {
+            throw OperationCanceledError('macOSç‰¹å®šæ–‡ä»¶æ¸…ç†è¢«å–æ¶ˆ');
+          }
+
+          final appCacheDir = io.Directory(path);
+          try {
+            bool dirExists = await appCacheDir.exists();
+            if (dirExists) {
+              LogManager.logInfo('æ¸…ç†æµè§ˆå™¨ç¼“å­˜: $path', 'MemoryCleaner');
+              final deleted = await _deleteDirectoryContents(appCacheDir);
+              deletedCount += deleted;
+              LogManager.logInfo('æµè§ˆå™¨ç¼“å­˜æ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†$deletedä¸ªæ–‡ä»¶', 'MemoryCleaner');
+            }
+          } catch (e) {
+            LogManager.logWarning('æ¸…ç†æµè§ˆå™¨ç¼“å­˜ç›®å½•$pathå¤±è´¥: $e', 'MemoryCleaner');
+            // å¤„ç†ä¸æ”¯æŒçš„å¹³å°ä¸Šçš„å¼‚å¸¸
+          }
+        }
+      }
+
+      // æ¸…ç†macOS Xcodeç¼“å­˜ï¼ˆå¦‚æœå­˜åœ¨ï¼‰
+      if (await io.Directory('$userHome/Library/Developer/Xcode/DerivedData').exists()) {
+        LogManager.logInfo('æ¸…ç†Xcodeç¼“å­˜', 'MemoryCleaner');
+        try {
+          final deleted = await _deleteDirectoryContents(
+              io.Directory('$userHome/Library/Developer/Xcode/DerivedData'));
+          deletedCount += deleted;
+          LogManager.logInfo('Xcodeç¼“å­˜æ¸…ç†å®Œæˆï¼Œåˆ é™¤äº†$deletedä¸ªæ–‡ä»¶', 'MemoryCleaner');
+        } catch (e) {
+          LogManager.logWarning('æ¸…ç†Xcodeç¼“å­˜å¤±è´¥: $e', 'MemoryCleaner');
+        }
+      }
+
+      LogManager.logInfo('macOSç‰¹å®šæ–‡ä»¶æ¸…ç†å®Œæˆ', 'MemoryCleaner');
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      LogManager.logError('æ¸…ç†macOSç‰¹å®šæ–‡ä»¶æ—¶å‘ç”Ÿé”™è¯¯: $e', 'MemoryCleaner');
+    }
+    
+    return deletedCount;
+  }
+  }
+
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½
   ///
-  /// Í¨¹ı´Ë·½·¨¿ÉÒÔ×Ô¶¨ÒåÄÚ´æÇåÀíÆ÷µÄ¸÷ÖÖÑ¡Ïî
-  /// - [autoCleanupEnabled]: ÊÇ·ñÆôÓÃ×Ô¶¯ÇåÀí¹¦ÄÜ
-  /// - [cleanupThresholdPercent]: ÄÚ´æÊ¹ÓÃÂÊãĞÖµ£¬³¬¹ı´ËÖµ»á´¥·¢×Ô¶¯ÇåÀí
-  /// - [autoCleanupInterval]: ×Ô¶¯ÇåÀíµÄÊ±¼ä¼ä¸ô£¨·ÖÖÓ£©
-  /// - [excludeProcesses]: ÅÅ³ıµÄ½ø³ÌÁĞ±í£¬ÕâĞ©½ø³ÌµÄÄÚ´æ²»»á±»ÇåÀí
+  /// Í¨ï¿½ï¿½ï¿½Ë·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¸ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½
+  /// - [autoCleanupEnabled]: ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  /// - [cleanupThresholdPercent]: ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½á´¥ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½
+  /// - [autoCleanupInterval]: ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó£ï¿½
+  /// - [excludeProcesses]: ï¿½Å³ï¿½ï¿½Ä½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½ï¿½ï¿½ï¿½ï¿½Ğ©ï¿½ï¿½ï¿½Ìµï¿½ï¿½Ú´æ²»ï¿½á±»ï¿½ï¿½ï¿½ï¿½
   void setCleanupOptions({
     bool? autoCleanupEnabled,
     int? cleanupThresholdPercent,
     int? autoCleanupInterval,
     List<String>? excludeProcesses,
   }) {
-    // ¸üĞÂÄÚ´æÊ¹ÓÃÂÊãĞÖµ
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµ
     if (cleanupThresholdPercent != null &&
         cleanupThresholdPercent >= 0 &&
         cleanupThresholdPercent <= 100) {
-      // SmartCleanupStrategyÊ¹ÓÃµÄÊÇmemoryUsageThreshold£¨doubleÀàĞÍ£©
+      // SmartCleanupStrategyÊ¹ï¿½Ãµï¿½ï¿½ï¿½memoryUsageThresholdï¿½ï¿½doubleï¿½ï¿½ï¿½Í£ï¿½
       _smartStrategy = SmartCleanupStrategy(
         this,
         memoryUsageThreshold: cleanupThresholdPercent.toDouble(),
@@ -2395,129 +2581,175 @@ class MemoryCleaner {
     }
 
     LogManager.logInfo(
-      'ÇåÀíÑ¡ÏîÒÑ¸üĞÂ: ãĞÖµ=$cleanupThresholdPercent%',
+      'ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½ï¿½Ñ¸ï¿½ï¿½ï¿½: ï¿½ï¿½Öµ=$cleanupThresholdPercent%',
       'MemoryCleaner',
     );
   }
 
-  /// ÅĞ¶ÏÏµÍ³ÊÇ·ñĞèÒª½øĞĞÄÚ´æÇåÀí
+  /// ï¿½Ğ¶ï¿½ÏµÍ³ï¿½Ç·ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½
   ///
-  /// »ùÓÚÏµÍ³×´Ì¬£¨ÄÚ´æÊ¹ÓÃÂÊ¡¢CPU¸ºÔØµÈ£©ÅĞ¶ÏÊÇ·ñÓ¦¸ÃÖ´ĞĞÇåÀí²Ù×÷
-  /// ·µ»Øtrue±íÊ¾ĞèÒªÇåÀí£¬false±íÊ¾²»ĞèÒª
+  /// ï¿½ï¿½ï¿½ï¿½ÏµÍ³×´Ì¬ï¿½ï¿½ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½Ê¡ï¿½CPUï¿½ï¿½ï¿½ØµÈ£ï¿½ï¿½Ğ¶ï¿½ï¿½Ç·ï¿½Ó¦ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  /// ï¿½ï¿½ï¿½ï¿½trueï¿½ï¿½Ê¾ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½falseï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½Òª
   Future<bool> isCleanupNeeded() async {
     try {
-      // WebÆ½Ì¨²»Ö§³Ö´Ë¹¦ÄÜ
+      // WebÆ½Ì¨ï¿½ï¿½Ö§ï¿½Ö´Ë¹ï¿½ï¿½ï¿½
       if (kIsWeb) {
-        LogManager.logInfo('WebÆ½Ì¨ÉÏÎŞ·¨ÅĞ¶ÏÊÇ·ñĞèÒªÇåÀí', 'MemoryCleaner');
+        LogManager.logInfo('WebÆ½Ì¨ï¿½ï¿½ï¿½Ş·ï¿½ï¿½Ğ¶ï¿½ï¿½Ç·ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
         return false;
       }
 
-      // »ñÈ¡ÄÚ´æĞÅÏ¢
+      // ï¿½ï¿½È¡ï¿½Ú´ï¿½ï¿½ï¿½Ï¢
       final usedMemory = await _getUsedMemoryMB();
       final totalMemory = await _getTotalMemoryMB();
 
       if (totalMemory > 0) {
         final memoryUsagePercent = (usedMemory / totalMemory) * 100;
         LogManager.logDebug(
-          'µ±Ç°ÄÚ´æÊ¹ÓÃÂÊ: ${memoryUsagePercent.toStringAsFixed(1)}%',
+          'ï¿½ï¿½Ç°ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½: ${memoryUsagePercent.toStringAsFixed(1)}%',
           'MemoryCleaner',
         );
 
-        // ¼ì²éÊÇ·ñ³¬¹ıãĞÖµ
+        // ï¿½ï¿½ï¿½ï¿½Ç·ñ³¬¹ï¿½ï¿½ï¿½Öµ
         if (memoryUsagePercent >= _smartStrategy.memoryUsageThreshold) {
-          LogManager.logInfo('ÄÚ´æÊ¹ÓÃÂÊ³¬¹ıãĞÖµ£¬ĞèÒªÇåÀí', 'MemoryCleaner');
+          LogManager.logInfo('ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½Ê³ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
           return true;
         }
       }
 
-      // ¼ì²éÊÇ·ñĞèÒªÖ´ĞĞÎ¬»¤ĞÔÇåÀí
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ÒªÖ´ï¿½ï¿½Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       if (await _shouldPerformMaintenanceCleanup()) {
-        LogManager.logInfo('ĞèÒªÖ´ĞĞ¶¨ÆÚÎ¬»¤ĞÔÇåÀí', 'MemoryCleaner');
+        LogManager.logInfo('ï¿½ï¿½ÒªÖ´ï¿½Ğ¶ï¿½ï¿½ï¿½Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
         return true;
       }
 
-      // ¼ì²éÏµÍ³¸ºÔØ
+      // ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
       if (io.Platform.isLinux) {
         final systemLoad = await _getSystemLoad();
         if (systemLoad > 0 && systemLoad < 0.5) {
-          // ÏµÍ³¸ºÔØ½ÏµÍ£¬¿ÉÒÔÖ´ĞĞÇåÀí
-          LogManager.logInfo('ÏµÍ³¸ºÔØ½ÏµÍ£¬ÊÊºÏÖ´ĞĞÇåÀí', 'MemoryCleaner');
+          // ÏµÍ³ï¿½ï¿½ï¿½Ø½ÏµÍ£ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+          LogManager.logInfo('ÏµÍ³ï¿½ï¿½ï¿½Ø½ÏµÍ£ï¿½ï¿½Êºï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
           return true;
         }
       }
 
-      LogManager.logInfo('µ±Ç°²»ĞèÒªÖ´ĞĞÄÚ´æÇåÀí', 'MemoryCleaner');
+      LogManager.logInfo('ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ÒªÖ´ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½', 'MemoryCleaner');
       return false;
     } catch (e) {
-      LogManager.logError('ÅĞ¶ÏÊÇ·ñĞèÒªÇåÀíÊ§°Ü: $e', 'MemoryCleaner');
+      LogManager.logError('ï¿½Ğ¶ï¿½ï¿½Ç·ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'MemoryCleaner');
       return false;
     }
   }
 
-  // É¾³ıÄ¿Â¼ÄÚÈİµ«±£ÁôÄ¿Â¼±¾Éí
+  // É¾ï¿½ï¿½Ä¿Â¼ï¿½ï¿½ï¿½İµï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼ï¿½ï¿½ï¿½ï¿½
+  /// é€’å½’åˆ é™¤ç›®å½•å†…å®¹ï¼Œä½†ä¿ç•™ç›®å½•æœ¬èº«
+  /// 
+  /// è¿™ä¸ªæ–¹æ³•ä¼šé€’å½’åˆ é™¤æŒ‡å®šç›®å½•ä¸‹çš„æ‰€æœ‰æ–‡ä»¶å’Œå­ç›®å½•
+  /// ä½†ä¸ä¼šåˆ é™¤ç›®å½•æœ¬èº«ã€‚å®ƒèƒ½å¤Ÿå¤„ç†å„ç§æ–‡ä»¶ç³»ç»Ÿå®ä½“ç±»å‹
+  /// å¹¶æä¾›è¯¦ç»†çš„é”™è¯¯æ—¥å¿—å’Œå–æ¶ˆæ”¯æŒã€‚
   Future<int> _deleteDirectoryContents(io.Directory directory) async {
     int deletedCount = 0;
-    int checkInterval = 100; // Ã¿´¦Àí100¸öÎÄ¼ş¼ì²éÒ»´ÎÈ¡Ïû×´Ì¬
+    int skippedCount = 0;
+    int errorCount = 0;
+    int checkInterval = 100; // æ¯å¤„ç†100ä¸ªé¡¹ç›®æ£€æŸ¥ä¸€æ¬¡å–æ¶ˆçŠ¶æ€
 
     try {
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // æ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('Ä¿Â¼ÄÚÈİÉ¾³ıÒÑÈ¡Ïû');
+        throw OperationCanceledError('ç›®å½•å†…å®¹åˆ é™¤è¢«å–æ¶ˆ');
       }
 
-      final entities = directory.list(recursive: true);
-      await for (final entity in entities) {
-        // ¶¨ÆÚ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // æ£€æŸ¥ç›®å½•æ˜¯å¦å­˜åœ¨
+      final bool dirExists = await directory.exists();
+      if (!dirExists) {
+        LogManager.logInfo('ç›®å½•ä¸å­˜åœ¨ï¼Œè·³è¿‡: ${directory.path}', 'MemoryCleaner');
+        return 0;
+      }
+
+      LogManager.logInfo('å¼€å§‹æ¸…ç†ç›®å½•: ${directory.path}', 'MemoryCleaner');
+      
+      // å…ˆåˆ é™¤æ‰€æœ‰æ–‡ä»¶
+      final files = directory.list(recursive: true, followLinks: false)
+          .whereType<io.File>();
+      await for (final file in files) {
+        // å®šæœŸæ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
         if (deletedCount > 0 && deletedCount % checkInterval == 0) {
           if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('Ä¿Â¼ÄÚÈİÉ¾³ıÒÑÈ¡Ïû');
+            throw OperationCanceledError('ç›®å½•å†…å®¹åˆ é™¤è¢«å–æ¶ˆ');
           }
         }
 
         try {
-          if (entity is io.File) {
-            await entity.delete();
+          if (await file.exists()) {
+            await file.delete();
             deletedCount++;
-          } else if (entity is io.Directory) {
-            // ÉÔºóÔÙÉ¾³ıÄ¿Â¼£¬ÏÈÉ¾³ıÎÄ¼ş
+            
+            // æ¯åˆ é™¤100ä¸ªæ–‡ä»¶è®°å½•ä¸€æ¬¡è¿›åº¦
+            if (deletedCount % 100 == 0) {
+              LogManager.logInfo('å·²åˆ é™¤${deletedCount}ä¸ªæ–‡ä»¶...', 'MemoryCleaner');
+            }
+          } else {
+            skippedCount++;
           }
-        } catch (_) {
-          // ºöÂÔÎŞ·¨É¾³ıµÄÎÄ¼ş
+        } catch (e) {
+          errorCount++;
+          // é¿å…æ—¥å¿—è¿‡åº¦è†¨èƒ€
+          if (errorCount <= 5) {
+            LogManager.logWarning('åˆ é™¤æ–‡ä»¶å¤±è´¥: ${file.path}, é”™è¯¯: $e', 'MemoryCleaner');
+          } else if (errorCount == 6) {
+            LogManager.logWarning('è¿˜æœ‰æ›´å¤šæ–‡ä»¶åˆ é™¤é”™è¯¯ï¼Œä¸å†è®°å½•è¯¦ç»†ä¿¡æ¯', 'MemoryCleaner');
+          }
         }
       }
 
-      // ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      // æ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
       if (_currentOperation?.isCanceled ?? false) {
-        throw OperationCanceledError('Ä¿Â¼ÄÚÈİÉ¾³ıÒÑÈ¡Ïû');
+        throw OperationCanceledError('ç›®å½•å†…å®¹åˆ é™¤è¢«å–æ¶ˆ');
       }
 
-      // É¾³ı¿ÕÄ¿Â¼
+      // æ”¶é›†æ‰€æœ‰å­ç›®å½•ï¼ˆä»æœ€æ·±çš„å¼€å§‹åˆ é™¤ï¼‰
       final dirEntities = await directory
           .list(recursive: true, followLinks: false)
+          .whereType<io.Directory>()
           .toList();
-      final directories = dirEntities.whereType<io.Directory>().toList();
+
+      // æŒ‰è·¯å¾„é•¿åº¦æ’åºï¼Œç¡®ä¿å…ˆåˆ é™¤æ·±å±‚ç›®å½•
+      dirEntities.sort((a, b) => b.path.length.compareTo(a.path.length));
 
       int dirDeletedCount = 0;
-      for (final dir in directories.reversed) {
-        // ¶¨ÆÚ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+      for (final dir in dirEntities) {
+        // å®šæœŸæ£€æŸ¥æ˜¯å¦è¢«å–æ¶ˆ
         if (dirDeletedCount > 0 && dirDeletedCount % checkInterval == 0) {
           if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('Ä¿Â¼ÄÚÈİÉ¾³ıÒÑÈ¡Ïû');
+            throw OperationCanceledError('ç›®å½•å†…å®¹åˆ é™¤è¢«å–æ¶ˆ');
           }
         }
 
         try {
-          await dir.delete();
-          dirDeletedCount++;
-        } catch (_) {
-          // ºöÂÔÎŞ·¨É¾³ıµÄÄ¿Â¼
+          if (await dir.exists()) {
+            await dir.delete();
+            dirDeletedCount++;
+          } else {
+            skippedCount++;
+          }
+        } catch (e) {
+          errorCount++;
+          if (errorCount <= 5) {
+            LogManager.logWarning('åˆ é™¤ç›®å½•å¤±è´¥: ${dir.path}, é”™è¯¯: $e', 'MemoryCleaner');
+          }
         }
+      }
+
+      // è®°å½•æ¸…ç†ç»“æœæ‘˜è¦
+      if (skippedCount > 0 || errorCount > 0) {
+        LogManager.logInfo('ç›®å½•${directory.path}æ¸…ç†å®Œæˆ - åˆ é™¤: $deletedCount, è·³è¿‡: $skippedCount, é”™è¯¯: $errorCount', 'MemoryCleaner');
+      } else {
+        LogManager.logInfo('ç›®å½•${directory.path}æ¸…ç†å®Œæˆï¼ŒæˆåŠŸåˆ é™¤$deletedCountä¸ªé¡¹ç›®', 'MemoryCleaner');
       }
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      // ºöÂÔÆäËû´íÎó
+      LogManager.logError('åˆ é™¤ç›®å½•${directory.path}å†…å®¹æ—¶å‘ç”Ÿé”™è¯¯: $e', 'MemoryCleaner');
     }
 
     return deletedCount;

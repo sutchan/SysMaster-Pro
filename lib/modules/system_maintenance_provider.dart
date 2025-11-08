@@ -15,7 +15,7 @@ class MaintenanceProgress {
   final MaintenanceTaskType taskType;
   final double progress;
   final String status;
-  
+
   MaintenanceProgress(this.taskId, this.taskType, this.progress, this.status);
 }
 
@@ -25,8 +25,9 @@ class MaintenanceResult {
   final bool success;
   final String message;
   final DateTime timestamp;
-  
-  MaintenanceResult(this.taskId, this.taskType, this.success, this.message, this.timestamp);
+
+  MaintenanceResult(
+      this.taskId, this.taskType, this.success, this.message, this.timestamp);
 }
 
 enum MaintenanceSchedulerState {
@@ -41,30 +42,32 @@ class SystemPerformanceData {
   final double cpuUsage;
   final double memoryUsage;
   final double diskUsage;
-  
+
   SystemPerformanceData(this.cpuUsage, this.memoryUsage, this.diskUsage);
 }
 
 class SystemMaintenanceScheduler {
-  StreamController<MaintenanceProgress> progressStream = StreamController.broadcast();
-  StreamController<MaintenanceResult> resultStream = StreamController.broadcast();
-  
+  StreamController<MaintenanceProgress> progressStream =
+      StreamController.broadcast();
+  StreamController<MaintenanceResult> resultStream =
+      StreamController.broadcast();
+
   // 添加缺少的状态和属性
   MaintenanceSchedulerState _state = MaintenanceSchedulerState.idle;
   bool _isAutoMaintenanceEnabled = false;
   Duration _autoMaintenanceInterval = Duration(hours: 24);
   List<MaintenanceTaskType> _scheduledTasks = [];
   List<String> _activeTasks = [];
-  
+
   void initialize(AppConfig config) {
     // 初始化逻辑
   }
-  
+
   void dispose() {
     progressStream.close();
     resultStream.close();
   }
-  
+
   // 添加缺少的方法
   Future<void> performMaintenance(List<MaintenanceTaskType> taskTypes) async {
     // 实现维护任务逻辑
@@ -73,70 +76,61 @@ class SystemMaintenanceScheduler {
     for (var taskType in taskTypes) {
       String taskId = 'task_${DateTime.now().millisecondsSinceEpoch}';
       _activeTasks.add(taskId);
-      
+
       // 模拟进度更新
       for (int i = 0; i <= 100; i += 10) {
         await Future.delayed(Duration(milliseconds: 100));
-        progressStream.add(MaintenanceProgress(
-          taskId,
-          taskType,
-          i / 100,
-          'Processing...'
-        ));
+        progressStream.add(
+            MaintenanceProgress(taskId, taskType, i / 100, 'Processing...'));
       }
-      
+
       // 模拟完成结果
-      resultStream.add(MaintenanceResult(
-        taskId,
-        taskType,
-        true,
-        'Task completed successfully',
-        DateTime.now()
-      ));
-      
+      resultStream.add(MaintenanceResult(taskId, taskType, true,
+          'Task completed successfully', DateTime.now()));
+
       _activeTasks.remove(taskId);
     }
-    
+
     _state = MaintenanceSchedulerState.completed;
   }
-  
+
   void pauseMaintenance() {
     _state = MaintenanceSchedulerState.paused;
   }
-  
+
   Future<void> resumeMaintenance() async {
     _state = MaintenanceSchedulerState.running;
   }
-  
+
   void stopMaintenance() {
     _state = MaintenanceSchedulerState.idle;
     _activeTasks.clear();
   }
-  
+
   void setAutoMaintenanceEnabled(bool enabled) {
     _isAutoMaintenanceEnabled = enabled;
   }
-  
+
   void setAutoMaintenanceInterval(Duration interval) {
     _autoMaintenanceInterval = interval;
   }
-  
+
   void setScheduledTasks(List<MaintenanceTaskType> tasks) {
     _scheduledTasks = tasks;
   }
-  
+
   Future<SystemPerformanceData> getCurrentPerformanceData() async {
     return SystemPerformanceData(0.0, 0.0, 0.0);
   }
-  
+
   Future<List<SystemPerformanceData>> getPerformanceHistory() async {
     return [];
   }
-  
+
   Future<Map<String, dynamic>> getCleanupStatistics() async {
     return {};
   }
-  
+
   // 添加getter方法
   MaintenanceSchedulerState get state => _state;
   bool get isAutoMaintenanceEnabled => _isAutoMaintenanceEnabled;
@@ -159,14 +153,14 @@ class SystemMaintenanceProvider extends ChangeNotifier {
   MaintenanceProgress? _currentProgress;
   final List<MaintenanceProgress> _progressHistory = [];
   final List<MaintenanceResult> _resultHistory = [];
-  
+
   SystemMaintenanceProvider(this._appConfig) {
     _scheduler = SystemMaintenanceScheduler();
     // 初始化调度器
     _scheduler.initialize(_appConfig);
-    
+
     // 监听进度更新
-    _scheduler.progressStream.listen((progress) {
+    _scheduler.progressStream.stream.listen((progress) {
       _currentProgress = progress;
       _progressHistory.add(progress);
       // 限制历史记录大小
@@ -175,9 +169,9 @@ class SystemMaintenanceProvider extends ChangeNotifier {
       }
       notifyListeners();
     });
-    
+
     // 监听结果更新
-    _scheduler.resultStream.listen((result) {
+    _scheduler.resultStream.stream.listen((result) {
       _lastResult = result;
       _resultHistory.add(result);
       // 限制历史记录大小
@@ -188,7 +182,7 @@ class SystemMaintenanceProvider extends ChangeNotifier {
       notifyListeners();
     });
   }
-  
+
   /// 执行系统维护任务
   Future<void> performMaintenance(List<MaintenanceTaskType> taskTypes) async {
     if (!_isMaintenanceRunning) {
@@ -198,14 +192,14 @@ class SystemMaintenanceProvider extends ChangeNotifier {
       // 不需要在这里设置_isMaintenanceRunning = false，因为会在结果流回调中处理
     }
   }
-  
+
   /// 暂停维护任务
   void pauseMaintenance() {
     _scheduler.pauseMaintenance();
     _isMaintenanceRunning = false;
     notifyListeners();
   }
-  
+
   /// 恢复维护任务
   Future<void> resumeMaintenance() async {
     if (!_isMaintenanceRunning) {
@@ -214,56 +208,56 @@ class SystemMaintenanceProvider extends ChangeNotifier {
       await _scheduler.resumeMaintenance();
     }
   }
-  
+
   /// 停止维护任务
   void stopMaintenance() {
     _scheduler.stopMaintenance();
     _isMaintenanceRunning = false;
     notifyListeners();
   }
-  
+
   /// 更新配置
   void updateConfig(AppConfig newConfig) {
     // 由于 AppConfig 没有 updateFrom 方法，我们直接初始化新的调度器
     _scheduler.initialize(newConfig);
     notifyListeners();
   }
-  
+
   /// 启用或禁用自动维护
   void setAutoMaintenanceEnabled(bool enabled) {
     // 只更新调度器的设置，不修改final的AppConfig
     _scheduler.setAutoMaintenanceEnabled(enabled);
     notifyListeners();
   }
-  
+
   /// 设置自动维护间隔（小时）
   void setAutoMaintenanceInterval(int hours) {
     // 由于 AppConfig 没有 autoMaintenanceIntervalHours 属性，我们直接设置调度器
     _scheduler.setAutoMaintenanceInterval(Duration(hours: hours));
     notifyListeners();
   }
-  
+
   /// 设置调度任务
   void setScheduledTasks(List<MaintenanceTaskType> tasks) {
     _scheduler.setScheduledTasks(tasks);
     notifyListeners();
   }
-  
+
   /// 获取当前性能数据
   Future<SystemPerformanceData> getCurrentPerformanceData() async {
     return _scheduler.getCurrentPerformanceData();
   }
-  
+
   /// 获取性能历史数据
   Future<List<SystemPerformanceData>> getPerformanceHistory() async {
     return _scheduler.getPerformanceHistory();
   }
-  
+
   /// 获取内存清理统计信息
   Future<Map<String, dynamic>> getCleanupStatistics() async {
     return _scheduler.getCleanupStatistics();
   }
-  
+
   /// 状态getter
   bool get isMaintenanceRunning => _isMaintenanceRunning;
   MaintenanceResult? get lastResult => _lastResult;
@@ -275,7 +269,7 @@ class SystemMaintenanceProvider extends ChangeNotifier {
   Duration get autoMaintenanceInterval => _scheduler.autoMaintenanceInterval;
   List<MaintenanceTaskType> get scheduledTasks => _scheduler.scheduledTasks;
   List<String> get activeTasks => _scheduler.activeTasks;
-  
+
   @override
   void dispose() {
     _scheduler.dispose();

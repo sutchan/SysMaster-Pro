@@ -1,4 +1,4 @@
-import 'dart:async';
+ï»¿import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import './log_manager.dart';
@@ -7,17 +7,17 @@ import '../modules/memory_cleaner.dart' show OperationCanceledError;
 import '../modules/process_manager.dart';
 import '../modules/system_cleanup.dart' as cleanup;
 import '../utils/config_manager.dart';
-import '../models/app_config.dart'; // µ¼ÈëËùÓĞÅäÖÃºÍÃ¶¾ÙÀàĞÍ
-// ¸ù¾İÆ½Ì¨Ìõ¼şµ¼ÈëÎÄ¼şÏµÍ³¿â
+import '../models/app_config.dart'; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ãºï¿½Ã¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+// ï¿½ï¿½ï¿½ï¿½Æ½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ÏµÍ³ï¿½ï¿½
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'dart:io' as io;
 
-// Æô¶¯ÏîĞÅÏ¢Àà
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½
 class StartupItem {
   final String name;
   final String path;
   final String type; // registry, task, folder
-  final bool canDisable; // ÊÇ·ñ¿ÉÒÔ½ûÓÃ
+  final bool canDisable; // ï¿½Ç·ï¿½ï¿½ï¿½Ô½ï¿½ï¿½ï¿½
 
   StartupItem({
     required this.name,
@@ -27,13 +27,13 @@ class StartupItem {
   });
 }
 
-// ÏµÍ³·şÎñĞÅÏ¢Àà
+// ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½
 class ServiceInfo {
-  final String name; // ·şÎñÃû³Æ
-  final String displayName; // ÏÔÊ¾Ãû³Æ
+  final String name; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  final String displayName; // ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½
   final String status; // Running, Stopped, Paused
   final String startType; // Automatic, Manual, Disabled
-  final bool canOptimize; // ÊÇ·ñ¿ÉÒÔÓÅ»¯
+  final bool canOptimize; // ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½
 
   ServiceInfo({
     required this.name,
@@ -44,7 +44,7 @@ class ServiceInfo {
   });
 }
 
-// ´ÅÅÌÇåÀí½á¹ûÀà
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 class DiskCleanupResult {
   final bool success;
   final int cleanedFiles;
@@ -59,7 +59,7 @@ class DiskCleanupResult {
   });
 }
 
-// ÍøÂçÓÅ»¯½á¹ûÀà
+// ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 class NetworkOptimizationResult {
   final bool success;
   final List<String> optimizedSettings;
@@ -72,132 +72,132 @@ class NetworkOptimizationResult {
   });
 }
 
-/// ÏµÍ³ÓÅ»¯Æ÷Àà
+/// ÏµÍ³ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
 class SystemOptimizer {
   late memory_cleaner.MemoryCleaner _memoryCleaner;
   late ProcessManager _processManager;
   bool _operationCanceled = false;
 
-  /// ¹¹Ôìº¯Êı
+  /// ï¿½ï¿½ï¿½ìº¯ï¿½ï¿½
   SystemOptimizer() {
-    LogManager.logInfo('ÏµÍ³ÓÅ»¯Æ÷³õÊ¼»¯', 'SystemOptimizer');
-    // ÅäÖÃ½«ÔÚperformOptimizationAsyncÖĞÒì²½¼ÓÔØ
+    LogManager.logInfo('ÏµÍ³ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½', 'SystemOptimizer');
+    // ï¿½ï¿½ï¿½Ã½ï¿½ï¿½ï¿½performOptimizationAsyncï¿½ï¿½ï¿½ì²½ï¿½ï¿½ï¿½ï¿½
     _memoryCleaner = memory_cleaner.MemoryCleaner();
     _processManager = ProcessManager();
   }
   
-  /// È¡Ïûµ±Ç°ÕıÔÚÖ´ĞĞµÄÓÅ»¯²Ù×÷
+  /// È¡ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ğµï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
   void cancelOperation() {
     _operationCanceled = true;
-    LogManager.logInfo('ÓÅ»¯²Ù×÷ÒÑ±»È¡Ïû', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½È¡ï¿½ï¿½', 'SystemOptimizer');
   }
   
-  /// ÖØÖÃÈ¡Ïû×´Ì¬
+  /// ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½×´Ì¬
   void resetCanceledState() {
     _operationCanceled = false;
   }
   
-  /// ¼ì²é²Ù×÷ÊÇ·ñÒÑ±»È¡Ïû£¬Èç¹ûÈ¡ÏûÔòÅ×³öOperationCanceledError
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Ñ±ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½×³ï¿½OperationCanceledError
   void _checkIfCanceled() {
     if (_operationCanceled) {
-      throw OperationCanceledError('²Ù×÷ÒÑÈ¡Ïû');
+      throw OperationCanceledError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½');
     }
   }
 
-  /// Ö´ĞĞÏµÍ³ÓÅ»¯
+  /// Ö´ï¿½ï¿½ÏµÍ³ï¿½Å»ï¿½
   Future<bool> performOptimizationAsync() async {
-    LogManager.logInfo('¿ªÊ¼Ö´ĞĞÏµÍ³ÓÅ»¯', 'SystemOptimizer');
-    resetCanceledState(); // ÖØÖÃÈ¡Ïû×´Ì¬
+    LogManager.logInfo('ï¿½ï¿½Ê¼Ö´ï¿½ï¿½ÏµÍ³ï¿½Å»ï¿½', 'SystemOptimizer');
+    resetCanceledState(); // ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½×´Ì¬
 
     try {
-      // Ê¹ÓÃ¾²Ì¬·½·¨¼ÓÔØÅäÖÃ
+      // Ê¹ï¿½Ã¾ï¿½Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final config = await ConfigManager.loadConfig();
 
-      // ¼ÇÂ¼ÓÅ»¯Ç°µÄÏµÍ³×´Ì¬
-      await _logSystemState('ÓÅ»¯Ç°');
+      // ï¿½ï¿½Â¼ï¿½Å»ï¿½Ç°ï¿½ï¿½ÏµÍ³×´Ì¬
+      await _logSystemState('ï¿½Å»ï¿½Ç°');
       _checkIfCanceled();
 
-      // Ö´ĞĞ¸÷ÏîÓÅ»¯ÈÎÎñ
+      // Ö´ï¿½Ğ¸ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
       final tasks = <String>[];
 
-      // 1. ÇåÀíÄÚ´æ
+      // 1. ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½
       if (config.memoryOptimizationEnabled) {
-        tasks.add('ÇåÀíÄÚ´æ');
+        tasks.add('ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½');
         await _optimizeMemory(config);
         _checkIfCanceled();
       }
 
-      // 2. ÓÅ»¯Æô¶¯Ïî
+      // 2. ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       if (config.startupOptimizationEnabled) {
-        tasks.add('ÓÅ»¯Æô¶¯Ïî');
+        tasks.add('ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½');
         await _optimizeStartup(config);
         _checkIfCanceled();
       }
   
-      // 3. ÓÅ»¯ÏµÍ³·şÎñ
+      // 3. ï¿½Å»ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
       if (config.servicesOptimizationEnabled) {
-        tasks.add('ÓÅ»¯ÏµÍ³·şÎñ');
+        tasks.add('ï¿½Å»ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½');
         await _optimizeServices(config);
         _checkIfCanceled();
       }
 
-      // 4. ÇåÀí´ÅÅÌ¿Õ¼ä
+      // 4. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½
       if (config.diskCleanupEnabled) {
-        tasks.add('ÇåÀí´ÅÅÌ¿Õ¼ä');
+        tasks.add('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½');
         final diskResult = await _cleanDiskSpace(config);
         _checkIfCanceled();
         if (diskResult.success) {
           LogManager.logInfo(
-              '´ÅÅÌÇåÀí½á¹û: ${diskResult.cleanedFiles}¸öÎÄ¼ş, ÊÍ·Å${diskResult.freedSpaceMB}MB',
+              'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${diskResult.cleanedFiles}ï¿½ï¿½ï¿½Ä¼ï¿½, ï¿½Í·ï¿½${diskResult.freedSpaceMB}MB',
               'SystemOptimizer');
         } else {
-          LogManager.logWarning('´ÅÅÌÇåÀí²¿·ÖÊ§°Ü£¬ÒÑ³¢ÊÔÇåÀí: ${diskResult.cleanedFiles}¸öÎÄ¼ş',
+          LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½Ñ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${diskResult.cleanedFiles}ï¿½ï¿½ï¿½Ä¼ï¿½',
               'SystemOptimizer');
         }
       }
 
-      // 5. ÓÅ»¯ÍøÂçÉèÖÃ
+      // 5. ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       if (config.networkOptimizationEnabled) {
-        tasks.add('ÓÅ»¯ÍøÂçÉèÖÃ');
+        tasks.add('ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½');
         final networkResult = await _optimizeNetwork(config);
         _checkIfCanceled();
         if (networkResult.success) {
           LogManager.logInfo(
-              'ÍøÂçÓÅ»¯Íê³É: ${networkResult.optimizedSettings.length}ÏîÉèÖÃÒÑÓÅ»¯',
+              'ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½: ${networkResult.optimizedSettings.length}ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½',
               'SystemOptimizer');
         } else {
           LogManager.logWarning(
-              'ÍøÂçÓÅ»¯²¿·ÖÊ§°Ü£¬³É¹¦: ${networkResult.optimizedSettings.length}Ïî, Ê§°Ü: ${networkResult.failedSettings.length}Ïî',
+              'ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½É¹ï¿½: ${networkResult.optimizedSettings.length}ï¿½ï¿½, Ê§ï¿½ï¿½: ${networkResult.failedSettings.length}ï¿½ï¿½',
               'SystemOptimizer');
         }
       }
 
-      // ¼ÇÂ¼ÓÅ»¯ºóµÄÏµÍ³×´Ì¬
-      await _logSystemState('ÓÅ»¯ºó');
+      // ï¿½ï¿½Â¼ï¿½Å»ï¿½ï¿½ï¿½ï¿½ÏµÍ³×´Ì¬
+      await _logSystemState('ï¿½Å»ï¿½ï¿½ï¿½');
 
       LogManager.logInfo(
-          'ÏµÍ³ÓÅ»¯Íê³É£¬ÒÑÖ´ĞĞÈÎÎñ: ${tasks.join(', ')}', 'SystemOptimizer');
+          'ÏµÍ³ï¿½Å»ï¿½ï¿½ï¿½É£ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${tasks.join(', ')}', 'SystemOptimizer');
       return true;
     } catch (e) {
       if (e is OperationCanceledError) {
-        LogManager.logInfo('ÏµÍ³ÓÅ»¯ÒÑÈ¡Ïû', 'SystemOptimizer');
+        LogManager.logInfo('ÏµÍ³ï¿½Å»ï¿½ï¿½ï¿½È¡ï¿½ï¿½', 'SystemOptimizer');
         return false;
       }
-      LogManager.logError('ÏµÍ³ÓÅ»¯Ö´ĞĞÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ÏµÍ³ï¿½Å»ï¿½Ö´ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     } finally {
-      resetCanceledState(); // Íê³ÉºóÖØÖÃÈ¡Ïû×´Ì¬
+      resetCanceledState(); // ï¿½ï¿½Éºï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½×´Ì¬
     }
   }
 
-  /// Ö´ĞĞÌØ¶¨µÄÓÅ»¯ÈÎÎñ
-  /// [taskName] ÈÎÎñÃû³Æ: memory, startup, services, disk, network
+  /// Ö´ï¿½ï¿½ï¿½Ø¶ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
+  /// [taskName] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: memory, startup, services, disk, network
   Future<bool> performSpecificOptimization(String taskName) async {
-    LogManager.logInfo('¿ªÊ¼Ö´ĞĞÌØ¶¨ÓÅ»¯ÈÎÎñ: $taskName', 'SystemOptimizer');
-    resetCanceledState(); // ÖØÖÃÈ¡Ïû×´Ì¬
+    LogManager.logInfo('ï¿½ï¿½Ê¼Ö´ï¿½ï¿½ï¿½Ø¶ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½: $taskName', 'SystemOptimizer');
+    resetCanceledState(); // ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½×´Ì¬
 
     try {
-      // Ê¹ÓÃ¾²Ì¬·½·¨¼ÓÔØÅäÖÃ
+      // Ê¹ï¿½Ã¾ï¿½Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final config = await ConfigManager.loadConfig();
       _checkIfCanceled();
 
@@ -218,36 +218,36 @@ class SystemOptimizer {
           final diskResult = await _cleanDiskSpace(config);
           _checkIfCanceled();
           LogManager.logInfo(
-              '´ÅÅÌÇåÀí½á¹û: ${diskResult.cleanedFiles}¸öÎÄ¼ş, ÊÍ·Å${diskResult.freedSpaceMB}MB',
+              'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${diskResult.cleanedFiles}ï¿½ï¿½ï¿½Ä¼ï¿½, ï¿½Í·ï¿½${diskResult.freedSpaceMB}MB',
               'SystemOptimizer');
           break;
         case 'network':
           final networkResult = await _optimizeNetwork(config);
           _checkIfCanceled();
           LogManager.logInfo(
-              'ÍøÂçÓÅ»¯Íê³É: ${networkResult.optimizedSettings.length}ÏîÉèÖÃÒÑÓÅ»¯',
+              'ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½: ${networkResult.optimizedSettings.length}ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½',
               'SystemOptimizer');
           break;
         default:
-          LogManager.logError('Î´ÖªµÄÓÅ»¯ÈÎÎñ: $taskName', 'SystemOptimizer');
+          LogManager.logError('Î´Öªï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½: $taskName', 'SystemOptimizer');
           return false;
       }
 
-      LogManager.logInfo('ÌØ¶¨ÓÅ»¯ÈÎÎñÍê³É: $taskName', 'SystemOptimizer');
+      LogManager.logInfo('ï¿½Ø¶ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: $taskName', 'SystemOptimizer');
       return true;
     } catch (e) {
       if (e is OperationCanceledError) {
-        LogManager.logInfo('ÌØ¶¨ÓÅ»¯ÈÎÎñÒÑÈ¡Ïû: $taskName', 'SystemOptimizer');
+        LogManager.logInfo('ï¿½Ø¶ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½: $taskName', 'SystemOptimizer');
         return false;
       }
-      LogManager.logError('ÌØ¶¨ÓÅ»¯ÈÎÎñÖ´ĞĞÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½Ø¶ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     } finally {
-      resetCanceledState(); // Íê³ÉºóÖØÖÃÈ¡Ïû×´Ì¬
+      resetCanceledState(); // ï¿½ï¿½Éºï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½×´Ì¬
     }
   }
 
-  /// ¼ÇÂ¼ÏµÍ³×´Ì¬
+  /// ï¿½ï¿½Â¼ÏµÍ³×´Ì¬
   Future<void> _logSystemState(String prefix) async {
     try {
       final memoryUsage = await _getCurrentMemoryUsage();
@@ -256,16 +256,16 @@ class SystemOptimizer {
 
       LogManager.logInfo(
           '''$prefix ÏµÍ³×´Ì¬:\n'''
-              '''ÄÚ´æÊ¹ÓÃ: ${memoryUsage['used']}MB/${memoryUsage['total']}MB\n'''
-              '''´ÅÅÌ¿Õ¼ä: ${diskSpace['used']}GB/${diskSpace['total']}GB\n'''
-              '''ÔËĞĞ½ø³ÌÊı: ${runningProcesses.length}''',
+              '''ï¿½Ú´ï¿½Ê¹ï¿½ï¿½: ${memoryUsage['used']}MB/${memoryUsage['total']}MB\n'''
+              '''ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½: ${diskSpace['used']}GB/${diskSpace['total']}GB\n'''
+              '''ï¿½ï¿½ï¿½Ğ½ï¿½ï¿½ï¿½ï¿½ï¿½: ${runningProcesses.length}''',
           'SystemOptimizer');
     } catch (e) {
-      LogManager.logError('¼ÇÂ¼ÏµÍ³×´Ì¬Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½Â¼ÏµÍ³×´Ì¬Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
 
-  /// »ñÈ¡µ±Ç°ÄÚ´æÊ¹ÓÃÇé¿ö
+  /// ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<Map<String, int>> _getCurrentMemoryUsage() async {
     try {
       if (!kIsWeb) {
@@ -294,17 +294,17 @@ class SystemOptimizer {
             };
           }
         } else if (io.Platform.isMacOS || io.Platform.isLinux) {
-          // MacOSºÍLinuxÊ¹ÓÃvm_stat»òfreeÃüÁî»ñÈ¡ÄÚ´æĞÅÏ¢
+          // MacOSï¿½ï¿½LinuxÊ¹ï¿½ï¿½vm_statï¿½ï¿½freeï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½Ú´ï¿½ï¿½ï¿½Ï¢
           if (io.Platform.isMacOS) {
-            // MacOSÊ¹ÓÃvm_statÃüÁî
+            // MacOSÊ¹ï¿½ï¿½vm_statï¿½ï¿½ï¿½ï¿½
             final result = await runExecutableArguments('vm_stat', []);
             final output = result.stdout.toString();
 
-            // ½âÎövm_statÊä³ö
-            // Ò³Ãæ´óĞ¡Í¨³£Îª4KB
+            // ï¿½ï¿½ï¿½ï¿½vm_statï¿½ï¿½ï¿½
+            // Ò³ï¿½ï¿½ï¿½Ğ¡Í¨ï¿½ï¿½Îª4KB
             final pageSize = 4096;
             
-            // »ñÈ¡Ò³ÃæÊıÁ¿
+            // ï¿½ï¿½È¡Ò³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             final freePagesMatch = RegExp(r'Pages free:\s+(\d+)').firstMatch(output);
             final activePagesMatch = RegExp(r'Pages active:\s+(\d+)').firstMatch(output);
             final inactivePagesMatch = RegExp(r'Pages inactive:\s+(\d+)').firstMatch(output);
@@ -314,12 +314,12 @@ class SystemOptimizer {
               final freePages = int.parse(freePagesMatch.group(1)!);
               int totalPages = freePages;
               
-              // ÀÛ¼ÓÆäËûÒ³Ãæ¼ÆÊı
+              // ï¿½Û¼ï¿½ï¿½ï¿½ï¿½ï¿½Ò³ï¿½ï¿½ï¿½ï¿½ï¿½
               if (activePagesMatch != null) totalPages += int.parse(activePagesMatch.group(1)!);
               if (inactivePagesMatch != null) totalPages += int.parse(inactivePagesMatch.group(1)!);
               if (wiredPagesMatch != null) totalPages += int.parse(wiredPagesMatch.group(1)!);
               
-              // ×ª»»ÎªMB
+              // ×ªï¿½ï¿½ÎªMB
               final totalMemoryMB = (totalPages * pageSize) ~/ (1024 * 1024);
               final freeMemoryMB = (freePages * pageSize) ~/ (1024 * 1024);
               
@@ -330,11 +330,11 @@ class SystemOptimizer {
               };
             }
           } else {
-            // LinuxÊ¹ÓÃfreeÃüÁî
+            // LinuxÊ¹ï¿½ï¿½freeï¿½ï¿½ï¿½ï¿½
             final result = await runExecutableArguments('free', ['-m']);
             final output = result.stdout.toString();
             
-            // ½âÎöfreeÃüÁîÊä³ö
+            // ï¿½ï¿½ï¿½ï¿½freeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             final lines = output.split('\n');
             for (final line in lines) {
               if (line.startsWith('Mem:')) {
@@ -352,14 +352,14 @@ class SystemOptimizer {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡ÄÚ´æÊ¹ÓÃÇé¿öÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡ï¿½Ú´ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
-    // ·µ»ØÄ¬ÈÏÖµ
+    // ï¿½ï¿½ï¿½ï¿½Ä¬ï¿½ï¿½Öµ
     return {'total': 0, 'free': 0, 'used': 0};
   }
 
-  /// »ñÈ¡µ±Ç°´ÅÅÌ¿Õ¼äÇé¿ö
+  /// ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½ï¿½ï¿½ï¿½
   Future<Map<String, double>> _getCurrentDiskSpace() async {
     try {
       if (!kIsWeb) {
@@ -382,40 +382,40 @@ class SystemOptimizer {
             final size = int.parse(sizeMatch.group(1)!);
 
             return {
-              'total': size / (1024 * 1024 * 1024), // ×ª»»ÎªGB
+              'total': size / (1024 * 1024 * 1024), // ×ªï¿½ï¿½ÎªGB
               'free': freeSpace / (1024 * 1024 * 1024),
               'used': (size - freeSpace) / (1024 * 1024 * 1024),
             };
           }
         } else if (io.Platform.isMacOS || io.Platform.isLinux) {
-          // MacOSºÍLinuxÊ¹ÓÃdfÃüÁî»ñÈ¡´ÅÅÌĞÅÏ¢
+          // MacOSï¿½ï¿½LinuxÊ¹ï¿½ï¿½dfï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
           final result = await runExecutableArguments('df', ['-h', '/']);
           final output = result.stdout.toString();
           
-          // ½âÎödfÃüÁîÊä³ö
+          // ï¿½ï¿½ï¿½ï¿½dfï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           final lines = output.split('\n');
           for (final line in lines) {
-            // Ìø¹ı±êÌâĞĞ
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             if (!line.startsWith('/')) continue;
             
             final parts = line.split(RegExp(r'\s+'));
-            // Í¨³£df -hÊä³ö¸ñÊ½: ÎÄ¼şÏµÍ³ ÈİÁ¿ ÒÑÓÃ ¿ÉÓÃ ÒÑÓÃ% ¹ÒÔØµã
-            // ÎÒÃÇ¹Ø×¢¹ÒÔØµãÎª'/'µÄĞĞ
+            // Í¨ï¿½ï¿½df -hï¿½ï¿½ï¿½ï¿½ï¿½Ê½: ï¿½Ä¼ï¿½ÏµÍ³ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½% ï¿½ï¿½ï¿½Øµï¿½
+            // ï¿½ï¿½ï¿½Ç¹ï¿½×¢ï¿½ï¿½ï¿½Øµï¿½Îª'/'ï¿½ï¿½ï¿½ï¿½
             if (parts.length >= 6 && parts[parts.length-1] == '/') {
-              // ³¢ÊÔ½âÎöÈİÁ¿¡¢ÒÑÓÃºÍ¿ÉÓÃ¿Õ¼ä
-              // ×¢Òâ£ºÕâÀï¼ò»¯´¦Àí£¬ÎÒÃÇÖ»È¡µÚÒ»¸öÆ¥ÅäµÄ´ÅÅÌ£¨Í¨³£ÊÇ¸ùÄ¿Â¼£©
-              // Êµ¼ÊÊ¹ÓÃÖĞ¿ÉÄÜĞèÒª¸ù¾İĞèÒªµ÷Õû
+              // ï¿½ï¿½ï¿½Ô½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÃºÍ¿ï¿½ï¿½Ã¿Õ¼ï¿½
+              // ×¢ï¿½â£ºï¿½ï¿½ï¿½ï¿½ò»¯´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö»È¡ï¿½ï¿½Ò»ï¿½ï¿½Æ¥ï¿½ï¿½Ä´ï¿½ï¿½Ì£ï¿½Í¨ï¿½ï¿½ï¿½Ç¸ï¿½Ä¿Â¼ï¿½ï¿½
+              // Êµï¿½ï¿½Ê¹ï¿½ï¿½ï¿½Ğ¿ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½
               final totalStr = parts[1];
               final usedStr = parts[2];
               final freeStr = parts[3];
               
-              // ³¢ÊÔ½«´øÓĞµ¥Î»µÄ×Ö·û´®×ª»»ÎªGB
+              // ï¿½ï¿½ï¿½Ô½ï¿½ï¿½ï¿½ï¿½Ğµï¿½Î»ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½×ªï¿½ï¿½ÎªGB
               double? totalGB = _parseSizeToGB(totalStr);
               double? usedGB = _parseSizeToGB(usedStr);
               double? freeGB = _parseSizeToGB(freeStr);
               
               if (totalGB != null && (usedGB != null || freeGB != null)) {
-                // Èç¹ûÓĞÒ»¸öÖµÈ±Ê§£¬Í¨¹ıÆäËûÁ½¸ö¼ÆËã
+                // ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ÖµÈ±Ê§ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                 if (usedGB == null && freeGB != null) {
                   usedGB = totalGB - freeGB;
                 } else if (freeGB == null && usedGB != null) {
@@ -433,17 +433,17 @@ class SystemOptimizer {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡´ÅÅÌ¿Õ¼äÇé¿öÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
-    // ·µ»ØÄ¬ÈÏÖµ
+    // ï¿½ï¿½ï¿½ï¿½Ä¬ï¿½ï¿½Öµ
     return {'total': 0, 'free': 0, 'used': 0};
   }
   
-  /// ½«´øÓĞµ¥Î»µÄ´óĞ¡×Ö·û´®½âÎöÎªGB
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½Ğµï¿½Î»ï¿½Ä´ï¿½Ğ¡ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÎªGB
   double? _parseSizeToGB(String sizeStr) {
     try {
-      // ´¦Àí²»Í¬µ¥Î»
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¬ï¿½ï¿½Î»
       if (sizeStr.contains('G') || sizeStr.contains('g')) {
         return double.parse(sizeStr.replaceAll(RegExp(r'[^0-9.]'), ''));
       } else if (sizeStr.contains('M') || sizeStr.contains('m')) {
@@ -453,43 +453,43 @@ class SystemOptimizer {
       } else if (sizeStr.contains('T') || sizeStr.contains('t')) {
         return double.parse(sizeStr.replaceAll(RegExp(r'[^0-9.]'), '')) * 1024;
       } else {
-        // ¼ÙÉèÊÇ×Ö½Ú
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö½ï¿½
         return double.parse(sizeStr) / (1024 * 1024 * 1024);
       }
     } catch (e) {
-      LogManager.logError('½âÎö´óĞ¡×Ö·û´®Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¡ï¿½Ö·ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return null;
     }
   }
 
-  /// ÓÅ»¯ÄÚ´æ
+  /// ï¿½Å»ï¿½ï¿½Ú´ï¿½
   Future<void> _optimizeMemory(AppConfig config) async {
-    LogManager.logInfo('¿ªÊ¼ÄÚ´æÓÅ»¯', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½Ú´ï¿½ï¿½Å»ï¿½', 'SystemOptimizer');
 
     try {
-      // ¸ù¾İÅäÖÃÈ·¶¨ÄÚ´æÇåÀí¼¶±ğºÍÀàĞÍ£¬²¢×ª»»ÎªMemoryCleanerĞèÒªµÄÀàĞÍ
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½×ªï¿½ï¿½ÎªMemoryCleanerï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final appLevel = config.memoryCleanLevel;
       final appCleanupTypes = config.memoryCleanupTypes;
 
-      // Ó³Éäµ½MemoryCleanerÖĞµÄÃ¶¾ÙÀàĞÍ
+      // Ó³ï¿½äµ½MemoryCleanerï¿½Ğµï¿½Ã¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final level = _mapToMemoryCleanerLevel(appLevel);
       final cleanupTypes = _mapToMemoryCleanerTypes(appCleanupTypes, appLevel);
 
-      LogManager.logDebug('Ê¹ÓÃÄÚ´æÇåÀí¼¶±ğ: $level', 'SystemOptimizer');
+      LogManager.logDebug('Ê¹ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: $level', 'SystemOptimizer');
       LogManager.logDebug(
-          'Ê¹ÓÃÄÚ´æÇåÀíÀàĞÍ: ${cleanupTypes.map((t) => t.toString().split('.').last).join(', ')}',
+          'Ê¹ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${cleanupTypes.map((t) => t.toString().split('.').last).join(', ')}',
           'SystemOptimizer');
 
-      // Ö´ĞĞÄÚ´æÇåÀí
+      // Ö´ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½
       final result = await _memoryCleaner.cleanMemoryAsync(level, cleanupTypes);
       LogManager.logInfo(
-          'ÄÚ´æÓÅ»¯Íê³É£¬ÊÍ·ÅÄÚ´æ: ${result.freedMemoryMB}MB', 'SystemOptimizer');
+          'ï¿½Ú´ï¿½ï¿½Å»ï¿½ï¿½ï¿½É£ï¿½ï¿½Í·ï¿½ï¿½Ú´ï¿½: ${result.freedMemoryMB}MB', 'SystemOptimizer');
     } catch (e) {
-      LogManager.logError('ÄÚ´æÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½Ú´ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
 
-  // Ó³ÉäAppConfigÖĞµÄMemoryCleanLevelµ½MemoryCleanerÖĞµÄMemoryCleanLevel
+  // Ó³ï¿½ï¿½AppConfigï¿½Ğµï¿½MemoryCleanLevelï¿½ï¿½MemoryCleanerï¿½Ğµï¿½MemoryCleanLevel
   memory_cleaner.MemoryCleanLevel _mapToMemoryCleanerLevel(dynamic level) {
     switch (level.toString()) {
       case 'MemoryCleanLevel.light':
@@ -501,19 +501,19 @@ class SystemOptimizer {
     }
   }
 
-  // Ó³ÉäAppConfigÖĞµÄCleanupTypeµ½MemoryCleanerÖĞµÄCleanupType
+  // Ó³ï¿½ï¿½AppConfigï¿½Ğµï¿½CleanupTypeï¿½ï¿½MemoryCleanerï¿½Ğµï¿½CleanupType
   List<memory_cleaner.CleanupType> _mapToMemoryCleanerTypes(
       List<dynamic> types, dynamic level) {
     final result = <memory_cleaner.CleanupType>[];
 
-    // Ìí¼ÓÄ¬ÈÏÇåÀíÀàĞÍ
+    // ï¿½ï¿½ï¿½ï¿½Ä¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     result.addAll([
       memory_cleaner.CleanupType.fileSystemCache,
       memory_cleaner.CleanupType.systemServicesCache,
       memory_cleaner.CleanupType.tempFiles,
     ]);
 
-    // ¸ù¾İÇåÀí¼¶±ğµ÷Õû
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     if (level.toString() != 'MemoryCleanLevel.light') {
       result.add(memory_cleaner.CleanupType.processWorkingSet);
     }
@@ -522,7 +522,7 @@ class SystemOptimizer {
       result.add(memory_cleaner.CleanupType.pageFile);
     }
 
-    // ¸ù¾İÓÃ»§Ñ¡ÔñÌí¼Ó¶îÍâµÄÇåÀíÀàĞÍ
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½Ó¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     if (types.contains('temporaryFiles')) {
       result.add(memory_cleaner.CleanupType.tempFiles);
     }
@@ -532,92 +532,92 @@ class SystemOptimizer {
     if (types.contains('memory')) {
       result.add(memory_cleaner.CleanupType.processWorkingSet);
     }
-    // ÒÆ³ı²»Ö§³ÖµÄÃ¶¾ÙÖµÒıÓÃ
+    // ï¿½Æ³ï¿½ï¿½ï¿½Ö§ï¿½Öµï¿½Ã¶ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½
 
     return result;
   }
 
-  /// ÓÅ»¯Æô¶¯Ïî
+  /// ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _optimizeStartup(AppConfig config) async {
-    LogManager.logInfo('¿ªÊ¼ÓÅ»¯Æô¶¯Ïî', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     try {
       if (!kIsWeb) {
         _checkIfCanceled();
         if (io.Platform.isWindows) {
-          // WindowsÆ½Ì¨ÓÅ»¯
-          // »ñÈ¡ÅäÖÃÖĞµÄÆô¶¯ÀıÍâÁĞ±í
+          // WindowsÆ½Ì¨ï¿½Å»ï¿½
+          // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ğµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½
           final exceptions = config.startupExceptions;
           LogManager.logDebug(
-              'Æô¶¯ÏîÓÅ»¯ÀıÍâÁĞ±í: ${exceptions.join(', ')}', 'SystemOptimizer');
+              'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½: ${exceptions.join(', ')}', 'SystemOptimizer');
           _checkIfCanceled();
 
-          // ÓÅ»¯×¢²á±íÆô¶¯Ïî
+          // ï¿½Å»ï¿½×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           await _optimizeRegistryStartup(exceptions);
           _checkIfCanceled();
 
-          // ÓÅ»¯ÈÎÎñ¼Æ»®Æô¶¯Ïî
+          // ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           await _optimizeTaskSchedulerStartup(exceptions);
           _checkIfCanceled();
 
-          // ÓÅ»¯Æô¶¯ÎÄ¼ş¼Ğ
+          // ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
           await _optimizeStartupFolder(exceptions);
         } else if (io.Platform.isMacOS) {
-          // MacOSÆ½Ì¨ÓÅ»¯
+          // MacOSÆ½Ì¨ï¿½Å»ï¿½
           await _optimizeMacOSStartup();
         } else if (io.Platform.isLinux) {
-          // LinuxÆ½Ì¨ÓÅ»¯
+          // LinuxÆ½Ì¨ï¿½Å»ï¿½
           await _optimizeLinuxStartup();
         } else {
-          // ÆäËûÆ½Ì¨Ôİ²»Ö§³ÖÆô¶¯ÏîÓÅ»¯
-          LogManager.logWarning('µ±Ç°Æ½Ì¨Ôİ²»Ö§³ÖÆô¶¯ÏîÓÅ»¯¹¦ÄÜ¡£', 'SystemOptimizer');
+          // ï¿½ï¿½ï¿½ï¿½Æ½Ì¨ï¿½İ²ï¿½Ö§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½
+          LogManager.logWarning('ï¿½ï¿½Ç°Æ½Ì¨ï¿½İ²ï¿½Ö§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½Ü¡ï¿½', 'SystemOptimizer');
         }
       }
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('Æô¶¯ÏîÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
   
-  /// ÓÅ»¯MacOSÆô¶¯Ïî
+  /// ï¿½Å»ï¿½MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _optimizeMacOSStartup() async {
     try {
-      LogManager.logInfo('¿ªÊ¼ÓÅ»¯MacOSÆô¶¯Ïî...', 'SystemOptimizer');
+      LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½Å»ï¿½MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½...', 'SystemOptimizer');
       
-      // »ñÈ¡µ±Ç°Æô¶¯ÏîÁĞ±í
+      // ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½
       final startupItems = await _getMacOSStartupItems();
       
       LogManager.logInfo(
-          '·¢ÏÖ ${startupItems.length} ¸öMacOSÆô¶¯Ïî', 
+          'ï¿½ï¿½ï¿½ï¿½ ${startupItems.length} ï¿½ï¿½MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 
           'SystemOptimizer');
       
-      // ÎªÁË°²È«Æğ¼û£¬ÎÒÃÇ²»»á×Ô¶¯½ûÓÃËùÓĞÆô¶¯Ïî
-      // ¶øÊÇÌá¹©Êµ¼ÊµÄÓÅ»¯·½·¨£¬¸ù¾İÆô¶¯ÏîÀàĞÍÖ´ĞĞÏàÓ¦µÄÓÅ»¯²Ù×÷
+      // Îªï¿½Ë°ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç²ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+      // ï¿½ï¿½ï¿½ï¿½ï¿½á¹©Êµï¿½Êµï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
       int optimizedCount = 0;
       
       for (final item in startupItems) {
         _checkIfCanceled();
         
         LogManager.logInfo(
-            '×¼±¸ÓÅ»¯Æô¶¯Ïî: ${item.name} (ÀàĞÍ: ${item.type})', 
+            '×¼ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${item.name} (ï¿½ï¿½ï¿½ï¿½: ${item.type})', 
             'SystemOptimizer');
         
         bool success = false;
         
-        // ¸ù¾İÆô¶¯ÏîÀàĞÍÖ´ĞĞ²»Í¬µÄÓÅ»¯²Ù×÷
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ğ²ï¿½Í¬ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
         switch (item.type) {
           case 'launchd':
-            // ¶ÔÓÚlaunchd·şÎñ£¬³¢ÊÔ½ûÓÃ£¨unload£©
+            // ï¿½ï¿½ï¿½ï¿½launchdï¿½ï¿½ï¿½ñ£¬³ï¿½ï¿½Ô½ï¿½ï¿½Ã£ï¿½unloadï¿½ï¿½
             success = await _disableMacOSLaunchdService(item.name);
             break;
           case 'plist':
-            // ¶ÔÓÚplistÎÄ¼ş£¬ÒÆ¶¯µ½±¸·İÄ¿Â¼
+            // ï¿½ï¿½ï¿½ï¿½plistï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Æ¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
             success = await _backupAndDisablePlist(item.path);
             break;
           case 'login_item':
-            // ¶ÔÓÚUIµÇÂ¼Ïî£¬Ê¹ÓÃAppleScript½ûÓÃ
+            // ï¿½ï¿½ï¿½ï¿½UIï¿½ï¿½Â¼ï¿½î£¬Ê¹ï¿½ï¿½AppleScriptï¿½ï¿½ï¿½ï¿½
             success = await _disableMacOSLoginItem(item.name);
             break;
         }
@@ -625,35 +625,35 @@ class SystemOptimizer {
         if (success) {
           optimizedCount++;
           LogManager.logInfo(
-              '³É¹¦ÓÅ»¯Æô¶¯Ïî: ${item.name}', 
+              'ï¿½É¹ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${item.name}', 
               'SystemOptimizer');
         } else {
           LogManager.logWarning(
-              'ÓÅ»¯Æô¶¯ÏîÊ§°Ü: ${item.name}', 
+              'ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${item.name}', 
               'SystemOptimizer');
         }
         
-        // Ìí¼Ó¶ÌÔİÑÓ³Ù£¬±ÜÃâ²Ù×÷¹ı¿ì
+        // ï¿½ï¿½ï¿½Ó¶ï¿½ï¿½ï¿½ï¿½Ó³Ù£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         await Future.delayed(const Duration(milliseconds: 100));
       }
       
       LogManager.logInfo(
-          'MacOSÆô¶¯ÏîÓÅ»¯Íê³É£¬³É¹¦ÓÅ»¯ $optimizedCount ¸öÆô¶¯Ïî¡£', 
+          'MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½É£ï¿½ï¿½É¹ï¿½ï¿½Å»ï¿½ $optimizedCount ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î¡£', 
           'SystemOptimizer');
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÓÅ»¯MacOSÆô¶¯ÏîÊ±³ö´í: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½Å»ï¿½MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
   
-  /// ½ûÓÃMacOS launchd·şÎñ
+  /// ï¿½ï¿½ï¿½ï¿½MacOS launchdï¿½ï¿½ï¿½ï¿½
   Future<bool> _disableMacOSLaunchdService(String serviceLabel) async {
     try {
-      LogManager.logDebug('½ûÓÃMacOS launchd·şÎñ: $serviceLabel', 'SystemOptimizer');
+      LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½MacOS launchdï¿½ï¿½ï¿½ï¿½: $serviceLabel', 'SystemOptimizer');
       
-      // Ê¹ÓÃlaunchctl unload½ûÓÃ·şÎñ
+      // Ê¹ï¿½ï¿½launchctl unloadï¿½ï¿½ï¿½Ã·ï¿½ï¿½ï¿½
       final result = await runExecutableArguments(
           'launchctl', 
           ['unload', '-w', serviceLabel]
@@ -661,53 +661,53 @@ class SystemOptimizer {
       
       return result.exitCode == 0;
     } catch (e) {
-      LogManager.logError('½ûÓÃlaunchd·şÎñÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½launchdï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ±¸·İ²¢½ûÓÃMacOS plistÎÄ¼ş
+  /// ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½MacOS plistï¿½Ä¼ï¿½
   Future<bool> _backupAndDisablePlist(String plistPath) async {
     try {
-      LogManager.logDebug('±¸·İ²¢½ûÓÃMacOS plistÎÄ¼ş: $plistPath', 'SystemOptimizer');
+      LogManager.logDebug('ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½MacOS plistï¿½Ä¼ï¿½: $plistPath', 'SystemOptimizer');
       
-      // ´´½¨±¸·İÄ¿Â¼
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
       final backupDir = io.Directory('${io.Platform.environment['HOME']}/.SysMaster/startup_backup');
       if (!await backupDir.exists()) {
         await backupDir.create(recursive: true);
       }
       
-      // Éú³É±¸·İÎÄ¼şÂ·¾¶
+      // ï¿½ï¿½ï¿½É±ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½Â·ï¿½ï¿½
       final fileName = plistPath.split('/').last;
       final backupPath = '${backupDir.path}/$fileName.bak';
       
-      // ¸´ÖÆÎÄ¼şµ½±¸·İÄ¿Â¼
+      // ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
       final sourceFile = io.File(plistPath);
       final backupFile = io.File(backupPath);
       
-      // ¼ì²éÎÄ¼şÊÇ·ñ´æÔÚ
+      // ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½
       if (await sourceFile.exists()) {
         await sourceFile.copy(backupFile.path);
         
-        // ÖØÃüÃûÔ­Ê¼ÎÄ¼şÒÔ½ûÓÃËü
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô­Ê¼ï¿½Ä¼ï¿½ï¿½Ô½ï¿½ï¿½ï¿½ï¿½ï¿½
         await sourceFile.rename('${sourceFile.path}.disabled');
-        LogManager.logInfo('ÒÑ±¸·İ²¢½ûÓÃplistÎÄ¼ş: $plistPath', 'SystemOptimizer');
+        LogManager.logInfo('ï¿½Ñ±ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½plistï¿½Ä¼ï¿½: $plistPath', 'SystemOptimizer');
         return true;
       }
       
       return false;
     } catch (e) {
-      LogManager.logError('±¸·İ²¢½ûÓÃplistÎÄ¼şÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½plistï¿½Ä¼ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ½ûÓÃMacOSµÇÂ¼Ïî
+  /// ï¿½ï¿½ï¿½ï¿½MacOSï¿½ï¿½Â¼ï¿½ï¿½
   Future<bool> _disableMacOSLoginItem(String itemName) async {
     try {
-      LogManager.logDebug('½ûÓÃMacOSµÇÂ¼Ïî: $itemName', 'SystemOptimizer');
+      LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½MacOSï¿½ï¿½Â¼ï¿½ï¿½: $itemName', 'SystemOptimizer');
       
-      // Ê¹ÓÃAppleScript½ûÓÃµÇÂ¼Ïî
+      // Ê¹ï¿½ï¿½AppleScriptï¿½ï¿½ï¿½Ãµï¿½Â¼ï¿½ï¿½
       final result = await runExecutableArguments(
         'osascript',
         [
@@ -718,48 +718,48 @@ class SystemOptimizer {
       
       return result.exitCode == 0;
     } catch (e) {
-      LogManager.logError('½ûÓÃMacOSµÇÂ¼ÏîÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½MacOSï¿½ï¿½Â¼ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÓÅ»¯LinuxÆô¶¯Ïî
+  /// ï¿½Å»ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _optimizeLinuxStartup() async {
     try {
-      LogManager.logInfo('¿ªÊ¼ÓÅ»¯LinuxÆô¶¯Ïî...', 'SystemOptimizer');
+      LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½Å»ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½...', 'SystemOptimizer');
       
-      // »ñÈ¡µ±Ç°Æô¶¯ÏîÁĞ±í
+      // ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½
       final startupItems = await _getLinuxStartupItems();
       
       LogManager.logInfo(
-          '·¢ÏÖ ${startupItems.length} ¸öLinuxÆô¶¯Ïî', 
+          'ï¿½ï¿½ï¿½ï¿½ ${startupItems.length} ï¿½ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 
           'SystemOptimizer');
       
-      // ÎªÁË°²È«Æğ¼û£¬ÎÒÃÇ²»»á×Ô¶¯½ûÓÃËùÓĞÆô¶¯Ïî
-      // ¶øÊÇÌá¹©Êµ¼ÊµÄÓÅ»¯·½·¨£¬¸ù¾İÆô¶¯ÏîÀàĞÍÖ´ĞĞÏàÓ¦µÄÓÅ»¯²Ù×÷
+      // Îªï¿½Ë°ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç²ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+      // ï¿½ï¿½ï¿½ï¿½ï¿½á¹©Êµï¿½Êµï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
       int optimizedCount = 0;
       
       for (final item in startupItems) {
         _checkIfCanceled();
         
         LogManager.logInfo(
-            '×¼±¸ÓÅ»¯Æô¶¯Ïî: ${item.name} (ÀàĞÍ: ${item.type})', 
+            '×¼ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${item.name} (ï¿½ï¿½ï¿½ï¿½: ${item.type})', 
             'SystemOptimizer');
         
         bool success = false;
         
-        // ¸ù¾İÆô¶¯ÏîÀàĞÍÖ´ĞĞ²»Í¬µÄÓÅ»¯²Ù×÷
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ğ²ï¿½Í¬ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
         switch (item.type) {
           case 'systemd_service':
-            // ¶ÔÓÚsystemd·şÎñ£¬³¢ÊÔ½ûÓÃ
+            // ï¿½ï¿½ï¿½ï¿½systemdï¿½ï¿½ï¿½ñ£¬³ï¿½ï¿½Ô½ï¿½ï¿½ï¿½
             success = await _disableLinuxSystemdService(item.name);
             break;
           case 'desktop':
-            // ¶ÔÓÚ.desktopÎÄ¼ş£¬ÒÆ¶¯µ½±¸·İÄ¿Â¼
+            // ï¿½ï¿½ï¿½ï¿½.desktopï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Æ¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
             success = await _backupAndDisableDesktopFile(item.path);
             break;
           case 'script':
-            // ¶ÔÓÚÆô¶¯½Å±¾£¬×¢ÊÍµôÖ´ĞĞĞĞ»òÒÆ¶¯µ½±¸·İÄ¿Â¼
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½ï¿½ï¿½×¢ï¿½Íµï¿½Ö´ï¿½ï¿½ï¿½Ğ»ï¿½ï¿½Æ¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
             success = await _disableLinuxStartupScript(item.path);
             break;
         }
@@ -767,153 +767,153 @@ class SystemOptimizer {
         if (success) {
           optimizedCount++;
           LogManager.logInfo(
-              '³É¹¦ÓÅ»¯Æô¶¯Ïî: ${item.name}', 
+              'ï¿½É¹ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${item.name}', 
               'SystemOptimizer');
         } else {
           LogManager.logWarning(
-              'ÓÅ»¯Æô¶¯ÏîÊ§°Ü: ${item.name}', 
+              'ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${item.name}', 
               'SystemOptimizer');
         }
         
-        // Ìí¼Ó¶ÌÔİÑÓ³Ù£¬±ÜÃâ²Ù×÷¹ı¿ì
+        // ï¿½ï¿½ï¿½Ó¶ï¿½ï¿½ï¿½ï¿½Ó³Ù£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         await Future.delayed(const Duration(milliseconds: 100));
       }
       
       LogManager.logInfo(
-          'LinuxÆô¶¯ÏîÓÅ»¯Íê³É£¬³É¹¦ÓÅ»¯ $optimizedCount ¸öÆô¶¯Ïî¡£', 
+          'Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½É£ï¿½ï¿½É¹ï¿½ï¿½Å»ï¿½ $optimizedCount ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î¡£', 
           'SystemOptimizer');
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÓÅ»¯LinuxÆô¶¯ÏîÊ±³ö´í: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½Å»ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
   
-  /// ½ûÓÃLinux systemd·şÎñ
+  /// ï¿½ï¿½ï¿½ï¿½Linux systemdï¿½ï¿½ï¿½ï¿½
   Future<bool> _disableLinuxSystemdService(String serviceName) async {
     try {
-      LogManager.logDebug('½ûÓÃLinux systemd·şÎñ: $serviceName', 'SystemOptimizer');
+      LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Linux systemdï¿½ï¿½ï¿½ï¿½: $serviceName', 'SystemOptimizer');
       
-      // ³¢ÊÔÊ¹ÓÃ--userÑ¡Ïî½ûÓÃÓÃ»§·şÎñ
+      // ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½--userÑ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½
       final result = await runExecutableArguments(
           'systemctl', 
           ['--user', 'disable', serviceName]
       );
       
       if (result.exitCode == 0) {
-        LogManager.logInfo('ÒÑ½ûÓÃsystemdÓÃ»§·şÎñ: $serviceName', 'SystemOptimizer');
+        LogManager.logInfo('ï¿½Ñ½ï¿½ï¿½ï¿½systemdï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½: $serviceName', 'SystemOptimizer');
         return true;
       } else {
-        // ³¢ÊÔÊ¹ÓÃsudo½ûÓÃÏµÍ³·şÎñ£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©
-        LogManager.logDebug('³¢ÊÔÊ¹ÓÃsudo½ûÓÃÏµÍ³·şÎñ: $serviceName', 'SystemOptimizer');
+        // ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½sudoï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ñ£¨¿ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½
+        LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½sudoï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½: $serviceName', 'SystemOptimizer');
         final sudoResult = await runExecutableArguments(
             'sudo', 
             ['systemctl', 'disable', serviceName]
         );
         
         if (sudoResult.exitCode == 0) {
-          LogManager.logInfo('ÒÑÊ¹ÓÃsudo½ûÓÃÏµÍ³·şÎñ: $serviceName', 'SystemOptimizer');
+          LogManager.logInfo('ï¿½ï¿½Ê¹ï¿½ï¿½sudoï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½: $serviceName', 'SystemOptimizer');
           return true;
         }
       }
       
       return false;
     } catch (e) {
-      LogManager.logError('½ûÓÃsystemd·şÎñÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½systemdï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ±¸·İ²¢½ûÓÃLinux .desktopÎÄ¼ş
+  /// ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½Linux .desktopï¿½Ä¼ï¿½
   Future<bool> _backupAndDisableDesktopFile(String desktopFilePath) async {
     try {
-      LogManager.logDebug('±¸·İ²¢½ûÓÃLinux .desktopÎÄ¼ş: $desktopFilePath', 'SystemOptimizer');
+      LogManager.logDebug('ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½Linux .desktopï¿½Ä¼ï¿½: $desktopFilePath', 'SystemOptimizer');
       
-      // ´´½¨±¸·İÄ¿Â¼
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
       final backupDir = io.Directory('${io.Platform.environment['HOME']}/.SysMaster/startup_backup');
       if (!await backupDir.exists()) {
         await backupDir.create(recursive: true);
       }
       
-      // Éú³É±¸·İÎÄ¼şÂ·¾¶
+      // ï¿½ï¿½ï¿½É±ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½Â·ï¿½ï¿½
       final fileName = desktopFilePath.split('/').last;
       final backupPath = '${backupDir.path}/$fileName.bak';
       
-      // ¸´ÖÆÎÄ¼şµ½±¸·İÄ¿Â¼
+      // ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
       final sourceFile = io.File(desktopFilePath);
       final backupFile = io.File(backupPath);
       
-      // ¼ì²éÎÄ¼şÊÇ·ñ´æÔÚ
+      // ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½
       if (await sourceFile.exists()) {
         await sourceFile.copy(backupFile.path);
         
-        // ĞŞ¸ÄÎÄ¼şÄÚÈİ£¬½ûÓÃ×Ô¶¯Æô¶¯
+        // ï¿½Ş¸ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½İ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½
         final content = await sourceFile.readAsString();
         final modifiedContent = content.replaceAll(
             'X-GNOME-Autostart-enabled=true', 
             'X-GNOME-Autostart-enabled=false'
         );
         
-        // È·±£Ìí¼Ó½ûÓÃ±ê¼Ç
+        // È·ï¿½ï¿½ï¿½ï¿½ï¿½Ó½ï¿½ï¿½Ã±ï¿½ï¿½
         if (!modifiedContent.contains('X-GNOME-Autostart-enabled=false')) {
           await sourceFile.writeAsString('$modifiedContent\nX-GNOME-Autostart-enabled=false\n');
         } else {
           await sourceFile.writeAsString(modifiedContent);
         }
         
-        LogManager.logInfo('ÒÑ±¸·İ²¢½ûÓÃ.desktopÎÄ¼ş: $desktopFilePath', 'SystemOptimizer');
+        LogManager.logInfo('ï¿½Ñ±ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½.desktopï¿½Ä¼ï¿½: $desktopFilePath', 'SystemOptimizer');
         return true;
       }
       
       return false;
     } catch (e) {
-      LogManager.logError('±¸·İ²¢½ûÓÃ.desktopÎÄ¼şÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½.desktopï¿½Ä¼ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ½ûÓÃLinuxÆô¶¯½Å±¾
+  /// ï¿½ï¿½ï¿½ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½
   Future<bool> _disableLinuxStartupScript(String scriptPath) async {
     try {
-      LogManager.logDebug('½ûÓÃLinuxÆô¶¯½Å±¾: $scriptPath', 'SystemOptimizer');
+      LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½: $scriptPath', 'SystemOptimizer');
       
-      // ´´½¨±¸·İÄ¿Â¼
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
       final backupDir = io.Directory('${io.Platform.environment['HOME']}/.SysMaster/startup_backup');
       if (!await backupDir.exists()) {
         await backupDir.create(recursive: true);
       }
       
-      // Éú³É±¸·İÎÄ¼şÂ·¾¶
+      // ï¿½ï¿½ï¿½É±ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½Â·ï¿½ï¿½
       final fileName = scriptPath.split('/').last;
       final backupPath = '${backupDir.path}/$fileName.bak';
       
-      // ¸´ÖÆÎÄ¼şµ½±¸·İÄ¿Â¼
+      // ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
       final sourceFile = io.File(scriptPath);
       final backupFile = io.File(backupPath);
       
-      // ¼ì²éÎÄ¼şÊÇ·ñ´æÔÚ
+      // ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½
       if (await sourceFile.exists()) {
         await sourceFile.copy(backupFile.path);
         
-        // ³¢ÊÔÒÆ³ıÖ´ĞĞÈ¨ÏŞ£¨¸ü°²È«µÄ·½·¨£©
+        // ï¿½ï¿½ï¿½ï¿½ï¿½Æ³ï¿½Ö´ï¿½ï¿½È¨ï¿½Ş£ï¿½ï¿½ï¿½ï¿½ï¿½È«ï¿½Ä·ï¿½ï¿½ï¿½ï¿½ï¿½
         final chmodResult = await runExecutableArguments(
             'chmod', 
             ['-x', scriptPath]
         );
         
         if (chmodResult.exitCode == 0) {
-          LogManager.logInfo('ÒÑÒÆ³ı½Å±¾Ö´ĞĞÈ¨ÏŞ: $scriptPath', 'SystemOptimizer');
+          LogManager.logInfo('ï¿½ï¿½ï¿½Æ³ï¿½ï¿½Å±ï¿½Ö´ï¿½ï¿½È¨ï¿½ï¿½: $scriptPath', 'SystemOptimizer');
           return true;
         } else {
-          // ³¢ÊÔÊ¹ÓÃsudoÒÆ³ıÖ´ĞĞÈ¨ÏŞ
+          // ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½sudoï¿½Æ³ï¿½Ö´ï¿½ï¿½È¨ï¿½ï¿½
           final sudoChmodResult = await runExecutableArguments(
               'sudo', 
               ['chmod', '-x', scriptPath]
           );
           
           if (sudoChmodResult.exitCode == 0) {
-            LogManager.logInfo('ÒÑÊ¹ÓÃsudoÒÆ³ı½Å±¾Ö´ĞĞÈ¨ÏŞ: $scriptPath', 'SystemOptimizer');
+            LogManager.logInfo('ï¿½ï¿½Ê¹ï¿½ï¿½sudoï¿½Æ³ï¿½ï¿½Å±ï¿½Ö´ï¿½ï¿½È¨ï¿½ï¿½: $scriptPath', 'SystemOptimizer');
             return true;
           }
         }
@@ -921,47 +921,47 @@ class SystemOptimizer {
       
       return false;
     } catch (e) {
-      LogManager.logError('½ûÓÃÆô¶¯½Å±¾Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
 
-  /// »ñÈ¡ËùÓĞÆô¶¯ÏîÁĞ±í
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½
   Future<List<StartupItem>> getAllStartupItems() async {
-    LogManager.logInfo('»ñÈ¡ËùÓĞÆô¶¯ÏîÁĞ±í', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½', 'SystemOptimizer');
     final startupItems = <StartupItem>[];
 
     try {
       if (!kIsWeb) {
         if (io.Platform.isWindows) {
-          // »ñÈ¡×¢²á±íÆô¶¯Ïî
+          // ï¿½ï¿½È¡×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           startupItems.addAll(await _getRegistryStartupItems());
-          // »ñÈ¡ÈÎÎñ¼Æ»®Æô¶¯Ïî
+          // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           startupItems.addAll(await _getTaskSchedulerStartupItems());
-          // »ñÈ¡Æô¶¯ÎÄ¼ş¼ĞÏîÄ¿
+          // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿
           startupItems.addAll(await _getStartupFolderItems());
         } else if (io.Platform.isMacOS) {
-          // »ñÈ¡MacOSÆô¶¯Ïî
+          // ï¿½ï¿½È¡MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           startupItems.addAll(await _getMacOSStartupItems());
         } else if (io.Platform.isLinux) {
-          // »ñÈ¡LinuxÆô¶¯Ïî
+          // ï¿½ï¿½È¡Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           startupItems.addAll(await _getLinuxStartupItems());
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡Æô¶¯ÏîÁĞ±íÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return startupItems;
   }
 
-  /// »ñÈ¡×¢²á±íÆô¶¯Ïî
+  /// ï¿½ï¿½È¡×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<List<StartupItem>> _getRegistryStartupItems() async {
     final items = <StartupItem>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // »ñÈ¡ÓÃ»§¼¶Æô¶¯Ïî
+        // ï¿½ï¿½È¡ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final result1 = await runExecutableArguments('powershell', [
           '-Command',
           r'''Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { $_.Name -ne 'PSPath' -and $_.Name -ne 'PSParentPath' -and $_.Name -ne 'PSChildName' -and $_.Name -ne 'PSDrive' -and $_.Name -ne 'PSProvider' } | ForEach-Object { "$($_.Name)|$($_.Value)|registry" }'''
@@ -984,7 +984,7 @@ class SystemOptimizer {
           }
         }
 
-        // »ñÈ¡ÏµÍ³¼¶Æô¶¯Ïî£¨ĞèÒª¹ÜÀíÔ±È¨ÏŞ£©
+        // ï¿½ï¿½È¡ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î£¨ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½
         final result2 = await runExecutableArguments('powershell', [
           '-Command',
           r'''Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object -ExpandProperty PSObject.Properties | Where-Object { $_.Name -ne 'PSPath' -and $_.Name -ne 'PSParentPath' -and $_.Name -ne 'PSChildName' -and $_.Name -ne 'PSDrive' -and $_.Name -ne 'PSProvider' } | ForEach-Object { "$($_.Name)|$($_.Value)|registry" }'''
@@ -1008,35 +1008,35 @@ class SystemOptimizer {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡×¢²á±íÆô¶¯ÏîÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return items;
   }
 
-  /// ÓÅ»¯×¢²á±íÆô¶¯Ïî
+  /// ï¿½Å»ï¿½×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _optimizeRegistryStartup(List<String> exceptions) async {
-    LogManager.logDebug('ÓÅ»¯×¢²á±íÆô¶¯Ïî', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½Å»ï¿½×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // »ñÈ¡×¢²á±íÆô¶¯Ïî
+        // ï¿½ï¿½È¡×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final registryItems = await _getRegistryStartupItems();
         _checkIfCanceled();
 
-        // ¹ıÂËĞèÒªÓÅ»¯µÄÆô¶¯Ïî
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         for (final item in registryItems) {
           _checkIfCanceled();
           if (!exceptions.contains(item.name)) {
             LogManager.logDebug(
-                'Ç±ÔÚ¿ÉÓÅ»¯µÄ×¢²á±íÆô¶¯Ïî: ${item.name} - ${item.path}', 'SystemOptimizer');
+                'Ç±ï¿½Ú¿ï¿½ï¿½Å»ï¿½ï¿½ï¿½×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${item.name} - ${item.path}', 'SystemOptimizer');
                 
-            // Êµ¼ÊÖ´ĞĞÓÅ»¯²Ù×÷ - ÔÚÊµ¼ÊÓ¦ÓÃÖĞ£¬ÕâĞèÒª½÷É÷´¦Àí
-            // ÕâÀïÎÒÃÇÌá¹©Á½ÖÖÑ¡Ïî£º1.±¸·İ²¢½ûÓÃ 2.ÍêÈ«É¾³ı
-            // Îª°²È«Æğ¼û£¬ÎÒÃÇÄ¬ÈÏ²ÉÓÃ±¸·İ²¢½ûÓÃµÄ·½Ê½
+            // Êµï¿½ï¿½Ö´ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ - ï¿½ï¿½Êµï¿½ï¿½Ó¦ï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½á¹©ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½î£º1.ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½ 2.ï¿½ï¿½È«É¾ï¿½ï¿½
+            // Îªï¿½ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¬ï¿½Ï²ï¿½ï¿½Ã±ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ÃµÄ·ï¿½Ê½
             final backupResult = await _backupAndDisableRegistryStartup(item.name, 'HKCU');
             if (backupResult) {
-              LogManager.logInfo('ÒÑ±¸·İ²¢½ûÓÃ×¢²á±íÆô¶¯Ïî: ${item.name}', 'SystemOptimizer');
+              LogManager.logInfo('ï¿½Ñ±ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${item.name}', 'SystemOptimizer');
             }
           }
         }
@@ -1045,25 +1045,25 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('×¢²á±íÆô¶¯ÏîÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
   
-  /// ±¸·İ²¢½ûÓÃ×¢²á±íÆô¶¯Ïî
+  /// ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<bool> _backupAndDisableRegistryStartup(String name, String rootKey) async {
     try {
-      // ÔÚÊµ¼ÊÓ¦ÓÃÖĞ£¬Ó¦¸ÃÏÈ±¸·İ×¢²á±íÏî£¬È»ºóÔÙ½ûÓÃ»òÉ¾³ı
-      // ÕâÀï½ö×öÊ¾Àı£¬Êµ¼ÊÓ¦ÓÃĞèÒª¸üÍêÉÆµÄ´íÎó´¦ÀíºÍ»Ø¹ö»úÖÆ
+      // ï¿½ï¿½Êµï¿½ï¿½Ó¦ï¿½ï¿½ï¿½Ğ£ï¿½Ó¦ï¿½ï¿½ï¿½È±ï¿½ï¿½ï¿½×¢ï¿½ï¿½ï¿½ï¿½î£¬È»ï¿½ï¿½ï¿½Ù½ï¿½ï¿½Ã»ï¿½É¾ï¿½ï¿½
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ÆµÄ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í»Ø¹ï¿½ï¿½ï¿½ï¿½ï¿½
       final backupResult = await runExecutableArguments('powershell', [
         '-Command',
         r"Copy-ItemProperty -Path '$rootKey:\Software\Microsoft\Windows\CurrentVersion\Run' -Name '$name' -Destination 'HKCU:\Software\SysMaster\Backup\Startup' -Force -ErrorAction SilentlyContinue"
       ]);
       
       if (backupResult.exitCode == 0) {
-        LogManager.logDebug('ÒÑ±¸·İÆô¶¯Ïî: $name', 'SystemOptimizer');
+        LogManager.logDebug('ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: $name', 'SystemOptimizer');
       }
       
-      // ½ûÓÃÆô¶¯Ïî£¨¶ø²»ÊÇÉ¾³ı£©
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î£¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¾ï¿½ï¿½ï¿½ï¿½
       final disableResult = await runExecutableArguments('powershell', [
         '-Command',
         r"Rename-ItemProperty -Path '$rootKey:\Software\Microsoft\Windows\CurrentVersion\Run' -Name '$name' -NewName 'DISABLED_$name' -Force -ErrorAction SilentlyContinue"
@@ -1071,18 +1071,18 @@ class SystemOptimizer {
       
       return disableResult.exitCode == 0;
     } catch (e) {
-      LogManager.logError('±¸·İ²¢½ûÓÃÆô¶¯ÏîÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
 
-  /// »ñÈ¡ÈÎÎñ¼Æ»®Æô¶¯Ïî
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<List<StartupItem>> _getTaskSchedulerStartupItems() async {
     final items = <StartupItem>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // Ê¹ÓÃPowerShell»ñÈ¡Æô¶¯ÈÎÎñ
+        // Ê¹ï¿½ï¿½PowerShellï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final result = await runExecutableArguments('powershell', [
           '-Command',
           r'''Get-ScheduledTask | Where-Object { $_.Settings.Enabled -eq $true -and ($_.TaskPath -like '*\\Microsoft\\Windows\\Start Menu\\Programs\\Startup*' -or $_.Triggers.StartBoundary) } | Select-Object TaskName, TaskPath, @{Name='Execute';Expression={(Get-ScheduledTaskInfo $_.TaskPath$_.TaskName).TaskName}} | ForEach-Object { "$($_.TaskName)|$($_.TaskPath)|task" }'''
@@ -1106,33 +1106,33 @@ class SystemOptimizer {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡ÈÎÎñ¼Æ»®Æô¶¯ÏîÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return items;
   }
 
-  /// ÓÅ»¯ÈÎÎñ¼Æ»®Æô¶¯Ïî
+  /// ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<void> _optimizeTaskSchedulerStartup(List<String> exceptions) async {
-    LogManager.logDebug('ÓÅ»¯ÈÎÎñ¼Æ»®Æô¶¯Ïî', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // »ñÈ¡ÈÎÎñ¼Æ»®Æô¶¯Ïî
+        // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final taskItems = await _getTaskSchedulerStartupItems();
         _checkIfCanceled();
 
-        // ¹ıÂËĞèÒªÓÅ»¯µÄÈÎÎñ
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         for (final item in taskItems) {
           _checkIfCanceled();
           if (!exceptions.contains(item.name)) {
-            LogManager.logDebug('Ç±ÔÚ¿ÉÓÅ»¯µÄÈÎÎñ¼Æ»®Æô¶¯Ïî: ${item.name} - ${item.path}',
+            LogManager.logDebug('Ç±ï¿½Ú¿ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${item.name} - ${item.path}',
                 'SystemOptimizer');
             
-            // Êµ¼ÊÖ´ĞĞÓÅ»¯²Ù×÷ - ½ûÓÃÈÎÎñ¶ø²»ÊÇÉ¾³ı
+            // Êµï¿½ï¿½Ö´ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¾ï¿½ï¿½
             final disabled = await _disableScheduledTask(item.name, item.path);
             if (disabled) {
-              LogManager.logInfo('ÒÑ½ûÓÃÈÎÎñ¼Æ»®Æô¶¯Ïî: ${item.name}', 'SystemOptimizer');
+              LogManager.logInfo('ï¿½Ñ½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${item.name}', 'SystemOptimizer');
             }
           }
         }
@@ -1141,14 +1141,14 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÈÎÎñ¼Æ»®Æô¶¯ÏîÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½Æ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
   
-  /// ½ûÓÃÈÎÎñ¼Æ»®
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ»ï¿½
   Future<bool> _disableScheduledTask(String taskName, String taskPath) async {
     try {
-      // Êµ¼Ê½ûÓÃÈÎÎñ¼Æ»®
+      // Êµï¿½Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ»ï¿½
       final result = await runExecutableArguments('powershell', [
         '-Command',
         r"Disable-ScheduledTask -TaskName '$taskName' -TaskPath '$taskPath' -ErrorAction Stop"
@@ -1156,24 +1156,24 @@ class SystemOptimizer {
       
       return result.exitCode == 0;
     } catch (e) {
-      LogManager.logError('½ûÓÃÈÎÎñ¼Æ»®Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
 
-  /// »ñÈ¡Æô¶¯ÎÄ¼ş¼ĞÏîÄ¿
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿
   Future<List<StartupItem>> _getStartupFolderItems() async {
     final items = <StartupItem>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // »ñÈ¡Æô¶¯ÎÄ¼ş¼ĞÂ·¾¶
+        // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½Â·ï¿½ï¿½
         final userStartupPath = 
             '${io.Platform.environment['APPDATA']}\Microsoft\Windows\Start Menu\Programs\Startup';
         final commonStartupPath = 
             '${io.Platform.environment['ALLUSERSPROFILE']}\Microsoft\Windows\Start Menu\Programs\Startup';
 
-        // ¼ì²éÓÃ»§Æô¶¯ÎÄ¼ş¼Ğ
+        // ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
         final userDir = io.Directory(userStartupPath);
         if (await userDir.exists()) {
           final files = userDir.listSync();
@@ -1188,7 +1188,7 @@ class SystemOptimizer {
           }
         }
 
-        // ¼ì²é¹«¹²Æô¶¯ÎÄ¼ş¼Ğ£¨ĞèÒª¹ÜÀíÔ±È¨ÏŞ£©
+        // ï¿½ï¿½é¹«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½
         final commonDir = platform.Directory(commonStartupPath);
         if (await commonDir.exists()) {
           try {
@@ -1204,38 +1204,38 @@ class SystemOptimizer {
             }
           } catch (e) {
             LogManager.logWarning(
-                'ÎŞ·¨·ÃÎÊ¹«¹²Æô¶¯ÎÄ¼ş¼Ğ£¨ĞèÒª¹ÜÀíÔ±È¨ÏŞ£©: $e', 'SystemOptimizer');
+                'ï¿½Ş·ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½: $e', 'SystemOptimizer');
           }
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡Æô¶¯ÎÄ¼ş¼ĞÏîÄ¿Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return items;
   }
 
-  /// ÓÅ»¯Æô¶¯ÎÄ¼ş¼Ğ
+  /// ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
   Future<void> _optimizeStartupFolder(List<String> exceptions) async {
-    LogManager.logDebug('ÓÅ»¯Æô¶¯ÎÄ¼ş¼Ğ', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // »ñÈ¡Æô¶¯ÎÄ¼ş¼ĞÏîÄ¿
+        // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿
         final folderItems = await _getStartupFolderItems();
         _checkIfCanceled();
 
-        // ¹ıÂËĞèÒªÓÅ»¯µÄÏîÄ¿
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿
         for (final item in folderItems) {
           _checkIfCanceled();
           if (!exceptions.contains(item.name)) {
-            LogManager.logDebug('Ç±ÔÚ¿ÉÓÅ»¯µÄÆô¶¯ÎÄ¼ş¼ĞÏîÄ¿: ${item.name} - ${item.path}',
+            LogManager.logDebug('Ç±ï¿½Ú¿ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿: ${item.name} - ${item.path}',
                 'SystemOptimizer');
                 
-            // Êµ¼ÊÖ´ĞĞÓÅ»¯²Ù×÷ - ÒÆ¶¯µ½±¸·İÎÄ¼ş¼Ğ¶ø²»ÊÇÉ¾³ı
+            // Êµï¿½ï¿½Ö´ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ - ï¿½Æ¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ¶ï¿½ï¿½ï¿½ï¿½ï¿½É¾ï¿½ï¿½
             final moved = await _backupAndRemoveStartupFolderItem(item.path);
             if (moved) {
-              LogManager.logInfo('ÒÑ±¸·İ²¢ÒÆ³ıÆô¶¯ÎÄ¼ş¼ĞÏîÄ¿: ${item.name}', 'SystemOptimizer');
+              LogManager.logInfo('ï¿½Ñ±ï¿½ï¿½İ²ï¿½ï¿½Æ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿: ${item.name}', 'SystemOptimizer');
             }
           }
         }
@@ -1244,41 +1244,41 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('Æô¶¯ÎÄ¼ş¼ĞÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
   
-  /// ±¸·İ²¢ÒÆ³ıÆô¶¯ÎÄ¼ş¼ĞÏîÄ¿
+  /// ï¿½ï¿½ï¿½İ²ï¿½ï¿½Æ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿
   Future<bool> _backupAndRemoveStartupFolderItem(String itemPath) async {
     try {
-      // ´´½¨±¸·İÎÄ¼ş¼Ğ
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
       final backupFolder = io.Directory(
           '${io.Platform.environment['APPDATA']}\SysMaster\Backup\Startup');
       if (!await backupFolder.exists()) {
         await backupFolder.create(recursive: true);
       }
       
-      // »ñÈ¡ÎÄ¼şÃû
+      // ï¿½ï¿½È¡ï¿½Ä¼ï¿½ï¿½ï¿½
       final fileName = itemPath.split('\\').last;
       final backupPath = '${backupFolder.path}\\$fileName';
       
-      // ÒÆ¶¯ÎÄ¼şµ½±¸·İÎÄ¼ş¼Ğ
+      // ï¿½Æ¶ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
       final file = io.File(itemPath);
       if (await file.exists()) {
         await file.rename(backupPath);
-        LogManager.logDebug('ÒÑ±¸·İÆô¶¯ÏîÎÄ¼ş: $fileName', 'SystemOptimizer');
+        LogManager.logDebug('ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½: $fileName', 'SystemOptimizer');
         return true;
       }
       return false;
     } catch (e) {
-      LogManager.logError('±¸·İ²¢ÒÆ³ıÆô¶¯ÎÄ¼ş¼ĞÏîÄ¿Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½İ²ï¿½ï¿½Æ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
 
-  /// »ñÈ¡ËùÓĞÏµÍ³·şÎñ
+  /// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
   Future<List<ServiceInfo>> getAllServices() async {
-    LogManager.logInfo('»ñÈ¡ËùÓĞÏµÍ³·şÎñ', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
     final services = <ServiceInfo>[];
 
     try {
@@ -1295,7 +1295,7 @@ class SystemOptimizer {
             if (line.isNotEmpty) {
               final parts = line.split('|');
               if (parts.length >= 4) {
-                // ¹ıÂËµôÏµÍ³ºËĞÄ·şÎñ£¬±ÜÃâÎó²Ù×÷
+                // ï¿½ï¿½ï¿½Ëµï¿½ÏµÍ³ï¿½ï¿½ï¿½Ä·ï¿½ï¿½ñ£¬±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                 final canOptimize = !_isEssentialSystemService(parts[0]);
 
                 services.add(ServiceInfo(
@@ -1311,15 +1311,15 @@ class SystemOptimizer {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡ÏµÍ³·şÎñÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return services;
   }
 
-  /// ¼ì²éÊÇ·ñÎª±ØÒªµÄÏµÍ³·şÎñ
+  /// ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Îªï¿½ï¿½Òªï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
   bool _isEssentialSystemService(String serviceName) {
-    // ÁĞ³öÏµÍ³ºËĞÄ·şÎñ£¬ÕâĞ©·şÎñ²»Ó¦¸Ã±»ÓÅ»¯
+    // ï¿½Ğ³ï¿½ÏµÍ³ï¿½ï¿½ï¿½Ä·ï¿½ï¿½ï¿½ï¿½ï¿½Ğ©ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ã±ï¿½ï¿½Å»ï¿½
     final essentialServices = [
       'WinDefend',
       'WSearch',
@@ -1353,22 +1353,22 @@ class SystemOptimizer {
     return essentialServices.contains(serviceName.toLowerCase());
   }
 
-  /// ÓÅ»¯ÏµÍ³·şÎñ
+  /// ï¿½Å»ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
   Future<void> _optimizeServices(AppConfig config) async {
-    LogManager.logInfo('¿ªÊ¼ÓÅ»¯ÏµÍ³·şÎñ', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½Å»ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // »ñÈ¡ÅäÖÃÖĞµÄ·şÎñÀıÍâÁĞ±í
+        // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ĞµÄ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½
         final exceptions = config.serviceExceptions;
         LogManager.logDebug(
-            '·şÎñÓÅ»¯ÀıÍâÁĞ±í: ${exceptions.join(', ')}', 'SystemOptimizer');
+            'ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½: ${exceptions.join(', ')}', 'SystemOptimizer');
 
-        // »ñÈ¡ËùÓĞ·şÎñ
+        // ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ğ·ï¿½ï¿½ï¿½
         final allServices = await getAllServices();
         _checkIfCanceled();
 
-        // ÕÒ³ö¿ÉÒÔÓÅ»¯µÄ·şÎñ£¨Èç×Ô¶¯Æô¶¯µ«µ±Ç°Î´ÔËĞĞµÄ·şÎñ£©
+        // ï¿½Ò³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½Ä·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°Î´ï¿½ï¿½ï¿½ĞµÄ·ï¿½ï¿½ï¿½
         final servicesToOptimize = allServices.where((service) {
           return service.canOptimize &&
               !exceptions.contains(service.name.toLowerCase()) &&
@@ -1377,44 +1377,44 @@ class SystemOptimizer {
         }).toList();
 
         LogManager.logInfo(
-            '·¢ÏÖ ${servicesToOptimize.length} ¸öÇ±ÔÚ¿ÉÓÅ»¯µÄ·şÎñ', 'SystemOptimizer');
+            'ï¿½ï¿½ï¿½ï¿½ ${servicesToOptimize.length} ï¿½ï¿½Ç±ï¿½Ú¿ï¿½ï¿½Å»ï¿½ï¿½Ä·ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
-        // ¶ÔÓÚ¿ÉÓÅ»¯µÄ·şÎñ£¬½«Æô¶¯ÀàĞÍĞŞ¸ÄÎªÊÖ¶¯
+        // ï¿½ï¿½ï¿½Ú¿ï¿½ï¿½Å»ï¿½ï¿½Ä·ï¿½ï¿½ñ£¬½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ş¸ï¿½Îªï¿½Ö¶ï¿½
         int optimizedCount = 0;
         for (final service in servicesToOptimize) {
           _checkIfCanceled();
           LogManager.logDebug(
-              'ÓÅ»¯·şÎñ: ${service.displayName} (${service.name}) - ´Ó ${service.startType} ¸ÄÎª Manual',
+              'ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½: ${service.displayName} (${service.name}) - ï¿½ï¿½ ${service.startType} ï¿½ï¿½Îª Manual',
               'SystemOptimizer');
               
-          // Êµ¼ÊÖ´ĞĞÓÅ»¯²Ù×÷
+          // Êµï¿½ï¿½Ö´ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½
           final success = await _changeServiceStartType(service.name, 'Manual');
           if (success) {
             optimizedCount++;
           }
           
-          // ¶ÌÔİÑÓ³Ù£¬±ÜÃâ²Ù×÷¹ı¿ì
+          // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³Ù£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           await Future.delayed(const Duration(milliseconds: 100));
         }
         
-        LogManager.logInfo('³É¹¦ÓÅ»¯ $optimizedCount ¸öÏµÍ³·şÎñ', 'SystemOptimizer');
+        LogManager.logInfo('ï¿½É¹ï¿½ï¿½Å»ï¿½ $optimizedCount ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
       }
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÏµÍ³·şÎñÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
 
-  /// ĞŞ¸Ä·şÎñµÄÆô¶¯ÀàĞÍ
+  /// ï¿½Ş¸Ä·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<bool> _changeServiceStartType(String serviceName, String startType) async {
     LogManager.logDebug(
-        'ĞŞ¸Ä·şÎñÆô¶¯ÀàĞÍ: $serviceName -> $startType', 'SystemOptimizer');
+        'ï¿½Ş¸Ä·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: $serviceName -> $startType', 'SystemOptimizer');
 
     try {
-      // ÔÚÊµ¼ÊÓ¦ÓÃÖĞ£¬ĞŞ¸Ä·şÎñÆô¶¯ÀàĞÍĞèÒª¹ÜÀíÔ±È¨ÏŞ
-      // ÕâÀïÊ¹ÓÃPowerShellÃüÁîĞŞ¸Ä·şÎñÆô¶¯ÀàĞÍ
+      // ï¿½ï¿½Êµï¿½ï¿½Ó¦ï¿½ï¿½ï¿½Ğ£ï¿½ï¿½Ş¸Ä·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½
+      // ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½PowerShellï¿½ï¿½ï¿½ï¿½ï¿½Ş¸Ä·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final result = await runExecutableArguments('powershell', [
         '-Command',
         r"Set-Service -Name '$serviceName' -StartupType $startType -ErrorAction Stop"
@@ -1422,38 +1422,38 @@ class SystemOptimizer {
 
       if (result.exitCode == 0) {
         LogManager.logInfo(
-            '³É¹¦ĞŞ¸Ä·şÎñ $serviceName µÄÆô¶¯ÀàĞÍÎª $startType', 'SystemOptimizer');
+            'ï¿½É¹ï¿½ï¿½Ş¸Ä·ï¿½ï¿½ï¿½ $serviceName ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îª $startType', 'SystemOptimizer');
         return true;
       } else {
         LogManager.logError(
-            'ĞŞ¸Ä·şÎñÆô¶¯ÀàĞÍÊ§°Ü: ${result.stderr}', 'SystemOptimizer');
+            'ï¿½Ş¸Ä·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${result.stderr}', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
       LogManager.logError(
-          'ĞŞ¸Ä·şÎñ $serviceName Æô¶¯ÀàĞÍÊ±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+          'ï¿½Ş¸Ä·ï¿½ï¿½ï¿½ $serviceName ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
 
-  /// ÇåÀí´ÅÅÌ¿Õ¼ä
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½
   Future<DiskCleanupResult> _cleanDiskSpace(AppConfig config) async {
-    LogManager.logInfo('¿ªÊ¼ÇåÀí´ÅÅÌ¿Õ¼ä', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½', 'SystemOptimizer');
 
     int totalCleanedFiles = 0;
     int totalFreedSpaceMB = 0;
     final allCleanedPaths = <String>[];
 
     try {
-      // »ñÈ¡ÅäÖÃÖĞµÄ´ÅÅÌÇåÀíÑ¡Ïî
+      // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ĞµÄ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½
       final cleanupOptions = config.diskCleanupOptions;
       LogManager.logDebug(
-          '´ÅÅÌÇåÀíÑ¡Ïî: ${cleanupOptions.map((o) => o.toString().split('.').last).join(', ')}',
+          'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½: ${cleanupOptions.map((o) => o.toString().split('.').last).join(', ')}',
           'SystemOptimizer');
 
-      // ¸ù¾İÅäÖÃÖ´ĞĞÏàÓ¦µÄÇåÀíÈÎÎñ
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       if (cleanupOptions.contains(DiskCleanupOption.tempFiles)) {
-        LogManager.logDebug('Ö´ĞĞÁÙÊ±ÎÄ¼şÇåÀí', 'SystemOptimizer');
+        LogManager.logDebug('Ö´ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
         final tempResult = await _cleanTempFolders();
         totalCleanedFiles += tempResult.cleanedFiles;
         totalFreedSpaceMB += tempResult.freedSpaceMB;
@@ -1461,7 +1461,7 @@ class SystemOptimizer {
       }
 
       if (cleanupOptions.contains(DiskCleanupOption.browserCache)) {
-        LogManager.logDebug('Ö´ĞĞä¯ÀÀÆ÷»º´æÇåÀí', 'SystemOptimizer');
+        LogManager.logDebug('Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
         final browserResult = await _cleanBrowserCache();
         totalCleanedFiles += browserResult.cleanedFiles;
         totalFreedSpaceMB += browserResult.freedSpaceMB;
@@ -1469,29 +1469,29 @@ class SystemOptimizer {
       }
 
       if (cleanupOptions.contains(DiskCleanupOption.windowsUpdateCache)) {
-        LogManager.logDebug('Ö´ĞĞWindows¸üĞÂ»º´æÇåÀí', 'SystemOptimizer');
-        // ¼ì²éÊÇ·ñĞèÒªÈ·ÈÏÎ£ÏÕ²Ù×÷
+        LogManager.logDebug('Ö´ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ÒªÈ·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½
         if (!config.requiresConfirmationForDangerousActions) {
-          // Êµ¼ÊÇåÀíWindows¸üĞÂ»º´æ£¨ĞèÒª¹ÜÀíÔ±È¨ÏŞ£©
+          // Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½æ£¨ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½
           await _cleanWindowsUpdateCache();
         } else {
-          LogManager.logWarning('Windows¸üĞÂ»º´æÇåÀíĞèÒª¹ÜÀíÔ±È¨ÏŞºÍÓÃ»§È·ÈÏ', 'SystemOptimizer');
+          LogManager.logWarning('Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Şºï¿½ï¿½Ã»ï¿½È·ï¿½ï¿½', 'SystemOptimizer');
         }
       }
 
       if (cleanupOptions.contains(DiskCleanupOption.recycleBin)) {
-        LogManager.logDebug('Ö´ĞĞ»ØÊÕÕ¾ÇåÀí', 'SystemOptimizer');
-        // ¼ì²éÊÇ·ñĞèÒªÈ·ÈÏÎ£ÏÕ²Ù×÷
+        LogManager.logDebug('Ö´ï¿½Ğ»ï¿½ï¿½ï¿½Õ¾ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ÒªÈ·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½
         if (!config.requiresConfirmationForDangerousActions) {
-          // Êµ¼ÊÇå¿Õ»ØÊÕÕ¾
+          // Êµï¿½ï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾
           await _emptyRecycleBin();
         } else {
-          LogManager.logWarning('»ØÊÕÕ¾Çå¿ÕĞèÒªÓÃ»§È·ÈÏ', 'SystemOptimizer');
+          LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½Õ¾ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½Ã»ï¿½È·ï¿½ï¿½', 'SystemOptimizer');
         }
       }
 
       LogManager.logInfo(
-          '´ÅÅÌ¿Õ¼äÇåÀíÍê³É£¬ÇåÀíÎÄ¼şÊı: $totalCleanedFiles, ÊÍ·Å¿Õ¼ä: ${totalFreedSpaceMB}MB',
+          'ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½: $totalCleanedFiles, ï¿½Í·Å¿Õ¼ï¿½: ${totalFreedSpaceMB}MB',
           'SystemOptimizer');
 
       return DiskCleanupResult(
@@ -1501,7 +1501,7 @@ class SystemOptimizer {
         cleanedPaths: allCleanedPaths,
       );
     } catch (e) {
-      LogManager.logError('´ÅÅÌ¿Õ¼äÇåÀíÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½Ì¿Õ¼ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return DiskCleanupResult(
         success: false,
         cleanedFiles: totalCleanedFiles,
@@ -1511,9 +1511,9 @@ class SystemOptimizer {
     }
   }
 
-  /// ÇåÀíÁÙÊ±ÎÄ¼ş¼Ğ
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½
   Future<DiskCleanupResult> _cleanTempFolders() async {
-    LogManager.logDebug('ÇåÀíÁÙÊ±ÎÄ¼ş¼Ğ', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
@@ -1521,11 +1521,11 @@ class SystemOptimizer {
 
     try {
       if (!kIsWeb) {
-        // ¼ì²éÊÇ·ñÒÑÈ¡Ïû
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
         _checkIfCanceled();
         
         if (io.Platform.isWindows) {
-          // WindowsÆ½Ì¨ÁÙÊ±ÎÄ¼ş¼Ğ
+          // WindowsÆ½Ì¨ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½
           final userTempPath = 
               io.Platform.environment['TEMP'] ?? 'C:\Windows\Temp';
           final windowsTempPath = 'C:\\Windows\\Temp';
@@ -1534,7 +1534,7 @@ class SystemOptimizer {
             await _cleanSingleTempFolder(path, cleanedFiles, freedSpaceMB, cleanedPaths);
           }
         } else if (io.Platform.isMacOS) {
-          // MacOSÆ½Ì¨ÁÙÊ±ÎÄ¼ş¼Ğ
+          // MacOSÆ½Ì¨ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½
           final homeDir = io.Platform.environment['HOME'] ?? '';
           final tempDirs = [
             '/tmp',
@@ -1548,7 +1548,7 @@ class SystemOptimizer {
             await _cleanSingleTempFolder(path, cleanedFiles, freedSpaceMB, cleanedPaths);
           }
         } else if (io.Platform.isLinux) {
-          // LinuxÆ½Ì¨ÁÙÊ±ÎÄ¼ş¼Ğ
+          // LinuxÆ½Ì¨ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½
           final homeDir = io.Platform.environment['HOME'] ?? '';
           final tempDirs = [
             '/tmp',
@@ -1567,7 +1567,7 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÇåÀíÁÙÊ±ÎÄ¼ş¼ĞÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return DiskCleanupResult(
@@ -1578,7 +1578,7 @@ class SystemOptimizer {
     );
   }
   
-  /// ÇåÀíµ¥¸öÁÙÊ±ÎÄ¼ş¼Ğ
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½
   Future<void> _cleanSingleTempFolder(
       String path,
       int cleanedFiles,
@@ -1589,27 +1589,27 @@ class SystemOptimizer {
       
       final dir = io.Directory(path);
       if (await dir.exists()) {
-        // È·±£ÊÇ°²È«µÄÄ¿Â¼£¨±ÜÃâÉ¾³ıÖØÒªÏµÍ³Ä¿Â¼£©
+        // È·ï¿½ï¿½ï¿½Ç°ï¿½È«ï¿½ï¿½Ä¿Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¾ï¿½ï¿½ï¿½ï¿½ÒªÏµÍ³Ä¿Â¼ï¿½ï¿½
         if (!_isProtectedSystemDir(path)) {
           final result = await _deleteDirectoryContentsWithStats(dir);
           cleanedFiles += result['files'] ?? 0;
           freedSpaceMB += result['spaceMB'] ?? 0;
           cleanedPaths.add(path);
           LogManager.logDebug(
-              'ÇåÀíÁÙÊ±ÎÄ¼ş¼Ğ $path: ${result['files']} ¸öÎÄ¼ş, ${result['spaceMB']}MB',
+              'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½ $path: ${result['files']} ï¿½ï¿½ï¿½Ä¼ï¿½, ${result['spaceMB']}MB',
               'SystemOptimizer');
         } else {
-          LogManager.logWarning('Ìø¹ıÊÜ±£»¤Ä¿Â¼: $path', 'SystemOptimizer');
+          LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½ï¿½Ü±ï¿½ï¿½ï¿½Ä¿Â¼: $path', 'SystemOptimizer');
         }
       }
     } catch (e) {
-      LogManager.logWarning('ÎŞ·¨ÇåÀíÁÙÊ±ÎÄ¼ş¼Ğ $path: $e', 'SystemOptimizer');
+      LogManager.logWarning('ï¿½Ş·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ä¼ï¿½ï¿½ï¿½ $path: $e', 'SystemOptimizer');
     }
   }
   
-  /// ¼ì²éÄ¿Â¼ÊÇ·ñÎªÊÜ±£»¤µÄÏµÍ³Ä¿Â¼
+  /// ï¿½ï¿½ï¿½Ä¿Â¼ï¿½Ç·ï¿½Îªï¿½Ü±ï¿½ï¿½ï¿½ï¿½ï¿½ÏµÍ³Ä¿Â¼
   bool _isProtectedSystemDir(String path) {
-    // ¶¨ÒåÊÜ±£»¤µÄÏµÍ³Ä¿Â¼ÁĞ±í
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ü±ï¿½ï¿½ï¿½ï¿½ï¿½ÏµÍ³Ä¿Â¼ï¿½Ğ±ï¿½
     final protectedDirs = [
       '/etc',
       '/bin',
@@ -1626,7 +1626,7 @@ class SystemOptimizer {
       'C:\\Windows\\SysWOW64',
     ];
     
-    // ¼ì²éÂ·¾¶ÊÇ·ñ°üº¬ÈÎºÎÊÜ±£»¤µÄÄ¿Â¼
+    // ï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½Îºï¿½ï¿½Ü±ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Â¼
     for (final protectedDir in protectedDirs) {
       if (path.startsWith(protectedDir)) {
         return true;
@@ -1636,54 +1636,145 @@ class SystemOptimizer {
     return false;
   }
 
-  /// É¾³ıÄ¿Â¼ÄÚÈİ²¢Í³¼ÆĞÅÏ¢
+  /// É¾ï¿½ï¿½Ä¿Â¼ï¿½ï¿½ï¿½İ²ï¿½Í³ï¿½ï¿½ï¿½ï¿½Ï¢
+  /// é€’å½’åˆ é™¤ç›®å½•å†…å®¹å¹¶æ”¶é›†ç»Ÿè®¡ä¿¡æ¯
+  /// 
+  /// è¿™ä¸ªæ–¹æ³•ä¼šé€’å½’åˆ é™¤æŒ‡å®šç›®å½•ä¸‹çš„æ‰€æœ‰æ–‡ä»¶ï¼Œå¹¶è¿”å›
+  /// åˆ é™¤çš„æ–‡ä»¶æ•°é‡å’Œé‡Šæ”¾çš„ç©ºé—´å¤§å°ï¼ˆä»¥MBä¸ºå•ä½ï¼‰ã€‚
   Future<Map<String, int>> _deleteDirectoryContentsWithStats(
       io.Directory directory) async {
     int filesDeleted = 0;
     int totalSizeBytes = 0;
+    int skippedCount = 0;
+    int errorCount = 0;
 
     try {
       _checkIfCanceled();
       
-      // ÏÈÉ¾³ıËùÓĞÎÄ¼ş²¢Í³¼Æ
+      // æ£€æŸ¥ç›®å½•æ˜¯å¦å­˜åœ¨
+      if (!await directory.exists()) {
+        LogManager.logInfo('ç›®å½•ä¸å­˜åœ¨ï¼Œè·³è¿‡: ${directory.path}', 'SystemOptimizer');
+        return {'files': 0, 'spaceMB': 0};
+      }
+      
+      LogManager.logInfo('å¼€å§‹æ¸…ç†ç›®å½•å¹¶ç»Ÿè®¡: ${directory.path}', 'SystemOptimizer');
+      
+      // å…ˆåˆ é™¤æ‰€æœ‰æ–‡ä»¶å¹¶ç»Ÿè®¡
       final entities = directory.list(recursive: true);
       await for (final entity in entities) {
         _checkIfCanceled();
         try {
           if (entity is io.File) {
-            final fileStat = await entity.stat();
-            totalSizeBytes += fileStat.size;
-            await entity.delete();
-            filesDeleted++;
+            if (await entity.exists()) {
+              final fileStat = await entity.stat();
+              totalSizeBytes += fileStat.size;
+              await entity.delete();
+              filesDeleted++;
+              
+              // å®šæœŸè®°å½•è¿›åº¦
+              if (filesDeleted % 100 == 0) {
+                final currentMB = (totalSizeBytes / (1024 * 1024)).toStringAsFixed(2);
+                LogManager.logInfo('å·²åˆ é™¤${filesDeleted}ä¸ªæ–‡ä»¶ï¼Œé‡Šæ”¾${currentMB} MB', 'SystemOptimizer');
+              }
+            } else {
+              skippedCount++;
+            }
           }
         } catch (e) {
-          // ºöÂÔÎŞ·¨É¾³ıµÄÎÄ¼ş£¨Èç±»Ëø¶¨µÄÎÄ¼ş£©
-          LogManager.logDebug('ÎŞ·¨É¾³ıÎÄ¼ş ${entity.path}: $e', 'SystemOptimizer');
+          errorCount++;
+          // é¿å…æ—¥å¿—è¿‡åº¦è†¨èƒ€
+          if (errorCount <= 5) {
+            LogManager.logWarning('æ— æ³•åˆ é™¤æ–‡ä»¶ ${entity.path}: $e', 'SystemOptimizer');
+          } else if (errorCount == 6) {
+            LogManager.logWarning('è¿˜æœ‰æ›´å¤šæ–‡ä»¶åˆ é™¤é”™è¯¯ï¼Œä¸å†è®°å½•è¯¦ç»†ä¿¡æ¯', 'SystemOptimizer');
+          }
         }
       }
 
-      // É¾³ı¿ÕÄ¿Â¼ - ²ÉÓÃµİ¹é·½Ê½´Ó×îÉî²ã¿ªÊ¼É¾³ı
+      // åˆ é™¤ç©ºç›®å½• - ä½¿ç”¨é€’å½’æ–¹æ³•ä»åº•éƒ¨å¼€å§‹åˆ é™¤
+      LogManager.logInfo('å¼€å§‹åˆ é™¤ç©ºç›®å½•...', 'SystemOptimizer');
       await _deleteEmptyDirectoriesRecursive(directory);
+      
+      // è®°å½•æ¸…ç†ç»“æœæ‘˜è¦
+      final freedSpaceMB = (totalSizeBytes / (1024 * 1024)).round();
+      LogManager.logInfo(
+        'ç›®å½•${directory.path}æ¸…ç†å®Œæˆ - åˆ é™¤: $filesDeletedä¸ªæ–‡ä»¶, é‡Šæ”¾: $freedSpaceMB MB, è·³è¿‡: $skippedCount, é”™è¯¯: $errorCount',
+        'SystemOptimizer'
+      );
       
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('É¾³ıÄ¿Â¼ÄÚÈİÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('åˆ é™¤ç›®å½•å†…å®¹å¤±è´¥: $e', 'SystemOptimizer');
     }
 
-    // ×ª»»ÎªMB£¨ËÄÉáÎåÈëµ½ÕûÊı£©
+    // è½¬æ¢ä¸ºMBå¹¶è¿”å›ç»“æœ
     final freedSpaceMB = (totalSizeBytes / (1024 * 1024)).round();
 
-    return {'files': filesDeleted, 'spaceMB': freedSpaceMB};
+    return {
+      'files': filesDeleted, 
+      'spaceMB': freedSpaceMB,
+      'skipped': skippedCount,
+      'errors': errorCount
+    };
   }
   
-  /// µİ¹éÉ¾³ı¿ÕÄ¿Â¼
+  /// é€’å½’åˆ é™¤ç©ºç›®å½•
+  /// 
+  /// ä»æœ€æ·±å±‚çš„ç›®å½•å¼€å§‹ï¼Œé€’å½’åˆ é™¤æ‰€æœ‰ç©ºç›®å½•ã€‚
+  /// è¿™å¯ä»¥ç¡®ä¿åœ¨åˆ é™¤çˆ¶ç›®å½•ä¹‹å‰ï¼Œæ‰€æœ‰å­ç›®å½•éƒ½å·²è¢«å¤„ç†ã€‚
   Future<void> _deleteEmptyDirectoriesRecursive(io.Directory directory) async {
     try {
       _checkIfCanceled();
       
-      // Ê×ÏÈµİ¹é´¦ÀíËùÓĞ×ÓÄ¿Â¼
+      // æ£€æŸ¥ç›®å½•æ˜¯å¦å­˜åœ¨
+      if (!await directory.exists()) {
+        return;
+      }
+      
+      // å…ˆé€’å½’å¤„ç†æ‰€æœ‰å­ç›®å½•
+      final entities = await directory.list().toList();
+      for (final entity in entities) {
+        _checkIfCanceled();
+        if (entity is io.Directory) {
+          // é€’å½’å¤„ç†å­ç›®å½•
+          await _deleteEmptyDirectoriesRecursive(entity);
+        }
+      }
+      
+      // å†æ¬¡åˆ—å‡ºç›®å½•å†…å®¹ï¼Œæ£€æŸ¥æ˜¯å¦ä¸ºç©º
+      final remainingEntities = await directory.list().toList();
+      if (remainingEntities.isEmpty) {
+        try {
+          await directory.delete();
+          LogManager.logInfo('åˆ é™¤ç©ºç›®å½•: ${directory.path}', 'SystemOptimizer');
+        } catch (e) {
+          LogManager.logWarning('æ— æ³•åˆ é™¤ç©ºç›®å½•: ${directory.path}, é”™è¯¯: $e', 'SystemOptimizer');
+        }
+      } else if (remainingEntities.every((e) => e is! io.File)) {
+        // å¦‚æœç›®å½•åªåŒ…å«å…¶ä»–ç›®å½•ç¬¦å·é“¾æ¥ç­‰éæ–‡ä»¶é¡¹ï¼Œä¹Ÿå°è¯•åˆ é™¤
+        try {
+          await directory.delete();
+          LogManager.logInfo('åˆ é™¤ä»…åŒ…å«å­ç›®å½•/ç¬¦å·é“¾æ¥çš„ç›®å½•: ${directory.path}', 'SystemOptimizer');
+        } catch (e) {
+          LogManager.logWarning('æ— æ³•åˆ é™¤ç›®å½•: ${directory.path}, é”™è¯¯: $e', 'SystemOptimizer');
+        }
+      }
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        rethrow;
+      }
+      LogManager.logWarning('é€’å½’åˆ é™¤ç©ºç›®å½•æ—¶å‡ºé”™: $e', 'SystemOptimizer');
+    }
+  }
+  
+  // åŸå§‹æ–¹æ³•å†…å®¹ï¼ˆä¿ç•™ä½œä¸ºå¤‡ä»½ï¼‰
+  Future<void> _deleteEmptyDirectoriesRecursiveOriginal(io.Directory directory) async {
+    try {
+      _checkIfCanceled();
+      
+      // å…ˆé€’å½’å¤„ç†æ‰€æœ‰å­ç›®å½•
       final entities = await directory.list().toList();
       for (final entity in entities) {
         _checkIfCanceled();
@@ -1692,55 +1783,55 @@ class SystemOptimizer {
         }
       }
       
-      // ¼ì²éµ±Ç°Ä¿Â¼ÊÇ·ñÎª¿Õ
+      // æ£€æŸ¥å½“å‰ç›®å½•æ˜¯å¦ä¸ºç©º
       final remainingEntities = await directory.list().toList();
       if (remainingEntities.isEmpty) {
         try {
           await directory.delete();
-          LogManager.logDebug('É¾³ı¿ÕÄ¿Â¼: ${directory.path}', 'SystemOptimizer');
+          LogManager.logDebug('åˆ é™¤ç©ºç›®å½•: ${directory.path}', 'SystemOptimizer');
         } catch (e) {
-          // ºöÂÔÎŞ·¨É¾³ıµÄÄ¿Â¼
-          LogManager.logDebug('ÎŞ·¨É¾³ıÄ¿Â¼ ${directory.path}: $e', 'SystemOptimizer');
+          // å¿½ç•¥æ— æ³•åˆ é™¤çš„ç©ºç›®å½•
+          LogManager.logDebug('æ— æ³•åˆ é™¤ç›®å½• ${directory.path}: $e', 'SystemOptimizer');
         }
       }
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('µİ¹éÉ¾³ı¿ÕÄ¿Â¼Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½İ¹ï¿½É¾ï¿½ï¿½ï¿½ï¿½Ä¿Â¼Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
   
-  /// ÇåÀíWindows¸üĞÂ»º´æ
+  /// ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½
   Future<void> _cleanWindowsUpdateCache() async {
-    LogManager.logInfo('¿ªÊ¼ÇåÀíWindows¸üĞÂ»º´æ', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½', 'SystemOptimizer');
     
     try {
       if (!kIsWeb && io.Platform.isWindows) {
         _checkIfCanceled();
         
-        // Windows¸üĞÂ»º´æÄ¿Â¼
+        // Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½Ä¿Â¼
         final updateCachePath = 'C:\Windows\SoftwareDistribution\Download';
         final updateDir = io.Directory(updateCachePath);
         
-        // ¼ì²éÄ¿Â¼ÊÇ·ñ´æÔÚ
+        // ï¿½ï¿½ï¿½Ä¿Â¼ï¿½Ç·ï¿½ï¿½ï¿½ï¿½
         if (!await updateDir.exists()) {
-          LogManager.logWarning('Windows¸üĞÂ»º´æÄ¿Â¼²»´æÔÚ: $updateCachePath', 'SystemOptimizer');
+          LogManager.logWarning('Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½Ä¿Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: $updateCachePath', 'SystemOptimizer');
           return;
         }
         
-        // Í£Ö¹Windows¸üĞÂ·şÎñ
-        LogManager.logDebug('Í£Ö¹Windows¸üĞÂ·şÎñ...', 'SystemOptimizer');
+        // Í£Ö¹Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½
+        LogManager.logDebug('Í£Ö¹Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½...', 'SystemOptimizer');
         await _stopWindowsUpdateService();
         
         try {
-          // É¾³ı»º´æÄÚÈİ
-          LogManager.logDebug('É¾³ıWindows¸üĞÂ»º´æÄÚÈİ...', 'SystemOptimizer');
+          // É¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+          LogManager.logDebug('É¾ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½...', 'SystemOptimizer');
           final result = await _deleteDirectoryContentsWithStats(updateDir);
-          LogManager.logInfo('Windows¸üĞÂ»º´æÇåÀíÍê³É: ${result['files']} ¸öÎÄ¼ş, ${result['spaceMB']}MB', 'SystemOptimizer');
+          LogManager.logInfo('Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${result['files']} ï¿½ï¿½ï¿½Ä¼ï¿½, ${result['spaceMB']}MB', 'SystemOptimizer');
         } finally {
-          // ÎŞÂÛÊÇ·ñ³É¹¦£¬¶¼³¢ÊÔÖØÆôWindows¸üĞÂ·şÎñ
-          LogManager.logDebug('ÖØÆôWindows¸üĞÂ·şÎñ...', 'SystemOptimizer');
+          // ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½
+          LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½...', 'SystemOptimizer');
           await _startWindowsUpdateService();
         }
       }
@@ -1748,13 +1839,13 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÇåÀíWindows¸üĞÂ»º´æÊ§°Ü: $e', 'SystemOptimizer');
-      // È·±£ÔÚÒì³£Çé¿öÏÂÒ²³¢ÊÔÖØÆô·şÎñ
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
+      // È·ï¿½ï¿½ï¿½ï¿½ï¿½ì³£ï¿½ï¿½ï¿½ï¿½ï¿½Ò²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       await _startWindowsUpdateService();
     }
   }
   
-  /// Í£Ö¹Windows¸üĞÂ·şÎñ
+  /// Í£Ö¹Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½
   Future<void> _stopWindowsUpdateService() async {
     try {
       final result = await runExecutableArguments('powershell', [
@@ -1763,16 +1854,16 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('Windows¸üĞÂ·şÎñÒÑÍ£Ö¹', 'SystemOptimizer');
+        LogManager.logDebug('Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½Í£Ö¹', 'SystemOptimizer');
       } else {
-        LogManager.logError('Í£Ö¹Windows¸üĞÂ·şÎñÊ§°Ü: ${result.stderr}', 'SystemOptimizer');
+        LogManager.logError('Í£Ö¹Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${result.stderr}', 'SystemOptimizer');
       }
     } catch (e) {
-      LogManager.logError('Í£Ö¹Windows¸üĞÂ·şÎñÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('Í£Ö¹Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
     }
   }
   
-  /// Æô¶¯Windows¸üĞÂ·şÎñ
+  /// ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½
   Future<void> _startWindowsUpdateService() async {
     try {
       final result = await runExecutableArguments('powershell', [
@@ -1781,46 +1872,46 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('Windows¸üĞÂ·şÎñÒÑÆô¶¯', 'SystemOptimizer');
+        LogManager.logDebug('Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
       } else {
-        LogManager.logError('Æô¶¯Windows¸üĞÂ·şÎñÊ§°Ü: ${result.stderr}', 'SystemOptimizer');
+        LogManager.logError('ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${result.stderr}', 'SystemOptimizer');
       }
     } catch (e) {
-      LogManager.logError('Æô¶¯Windows¸üĞÂ·şÎñÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
     }
   }
   
-  /// Çå¿Õ»ØÊÕÕ¾
+  /// ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾
   Future<void> _emptyRecycleBin() async {
-    LogManager.logInfo('¿ªÊ¼Çå¿Õ»ØÊÕÕ¾', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾', 'SystemOptimizer');
     
     try {
       if (!kIsWeb && io.Platform.isWindows) {
         _checkIfCanceled();
         
-        // Ê¹ÓÃPowerShellÃüÁîÇå¿Õ»ØÊÕÕ¾
+        // Ê¹ï¿½ï¿½PowerShellï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾
         final result = await runExecutableArguments('powershell', [
           '-Command',
           r"Clear-RecycleBin -Force -ErrorAction Stop"
         ]);
         
         if (result.exitCode == 0) {
-          LogManager.logInfo('»ØÊÕÕ¾Çå¿Õ³É¹¦', 'SystemOptimizer');
+          LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½Õ¾ï¿½ï¿½Õ³É¹ï¿½', 'SystemOptimizer');
         } else {
-          LogManager.logError('Çå¿Õ»ØÊÕÕ¾Ê§°Ü: ${result.stderr}', 'SystemOptimizer');
+          LogManager.logError('ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾Ê§ï¿½ï¿½: ${result.stderr}', 'SystemOptimizer');
         }
       }
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('Çå¿Õ»ØÊÕÕ¾Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
   
-  /// ÇåÀíä¯ÀÀÆ÷»º´æ
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<DiskCleanupResult> _cleanBrowserCache() async {
-    LogManager.logDebug('ÇåÀíä¯ÀÀÆ÷»º´æ', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
     
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
@@ -1829,20 +1920,20 @@ class SystemOptimizer {
     try {
       _checkIfCanceled();
       
-      // µ÷ÓÃÏµÍ³ÇåÀíÄ£¿éµÄä¯ÀÀÆ÷Êı¾İÇåÀí¹¦ÄÜ
+      // ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ä£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final cleanupResult = await cleanup.SystemCleanup().cleanupBrowserData();
       
-      // Í³¼ÆÇåÀí½á¹û
+      // Í³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       cleanedFiles = cleanupResult.cleanedFiles;
       freedSpaceMB = (cleanupResult.freedSpace / (1024 * 1024)).round();
       cleanedPaths.addAll(cleanupResult.cleanedPaths);
       
-      LogManager.logInfo('ä¯ÀÀÆ÷»º´æÇåÀíÍê³É: $cleanedFiles ¸öÎÄ¼ş, $freedSpaceMB MB', 'SystemOptimizer');
+      LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: $cleanedFiles ï¿½ï¿½ï¿½Ä¼ï¿½, $freedSpaceMB MB', 'SystemOptimizer');
     } catch (e) {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÇåÀíä¯ÀÀÆ÷»º´æÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
     
     return DiskCleanupResult(
@@ -1853,101 +1944,101 @@ class SystemOptimizer {
     );
   }
   
-  /// ¼ì²é²Ù×÷ÊÇ·ñÒÑÈ¡Ïû
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½È¡ï¿½ï¿½
   void _checkIfCanceled() {
     if (_cancelToken?.isCancellationRequested ?? false) {
-      LogManager.logInfo('²Ù×÷ÒÑ±»ÓÃ»§È¡Ïû', 'SystemOptimizer');
+      LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½ï¿½Ã»ï¿½È¡ï¿½ï¿½', 'SystemOptimizer');
       throw OperationCanceledError();
     }
   }
 
-  /// ÇåÀíWindows¸üĞÂ»º´æ
+  /// ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½
   Future<void> _cleanWindowsUpdateCache() async {
-    LogManager.logInfo('¿ªÊ¼ÇåÀíWindows¸üĞÂ»º´æ', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     try {
-      // ¼ì²éÊÇ·ñÎªWindowsÏµÍ³
+      // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ÎªWindowsÏµÍ³
       if (kIsWeb || !io.Platform.isWindows) {
-        LogManager.logWarning('·ÇWindowsÏµÍ³£¬Ìø¹ıWindows¸üĞÂ»º´æÇåÀí', 'SystemOptimizer');
+        LogManager.logWarning('ï¿½ï¿½WindowsÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
         return;
       }
 
-      // ¼ì²é²¢È·ÈÏÎ£ÏÕ²Ù×÷
-      if (!await _confirmDangerousAction('ÇåÀíWindows¸üĞÂ»º´æ£¨ĞèÒª¹ÜÀíÔ±È¨ÏŞ£©')) {
-        LogManager.logInfo('ÓÃ»§È¡ÏûÇåÀíWindows¸üĞÂ»º´æ', 'SystemOptimizer');
+      // ï¿½ï¿½é²¢È·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½
+      if (!await _confirmDangerousAction('ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½æ£¨ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½')) {
+        LogManager.logInfo('ï¿½Ã»ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½', 'SystemOptimizer');
         return;
       }
 
-      // ÏÈÍ£Ö¹Windows Update·şÎñ
-      LogManager.logDebug('Í£Ö¹Windows Update·şÎñ', 'SystemOptimizer');
+      // ï¿½ï¿½Í£Ö¹Windows Updateï¿½ï¿½ï¿½ï¿½
+      LogManager.logDebug('Í£Ö¹Windows Updateï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
       await runExecutableArguments('net', ['stop', 'wuauserv']);
 
-      // É¾³ıSoftwareDistributionÎÄ¼ş¼Ğ
+      // É¾ï¿½ï¿½SoftwareDistributionï¿½Ä¼ï¿½ï¿½ï¿½
       final updateCachePath = r'C:\Windows\SoftwareDistribution';
       final dir = io.Directory(updateCachePath);
       if (await dir.exists()) {
-        LogManager.logDebug('É¾³ı¸üĞÂ»º´æÄ¿Â¼: $updateCachePath', 'SystemOptimizer');
-        // ×¢Òâ£ºÔÚÊµ¼ÊÉú²ú»·¾³ÖĞ£¬½¨ÒéÊ¹ÓÃÒì²½É¾³ı²¢´¦Àí´óÎÄ¼ş
+        LogManager.logDebug('É¾ï¿½ï¿½ï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½Ä¿Â¼: $updateCachePath', 'SystemOptimizer');
+        // ×¢ï¿½â£ºï¿½ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ì²½É¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½
         await dir.delete(recursive: true);
         await dir.create();
       }
 
-      // ÖØÆôWindows Update·şÎñ
-      LogManager.logDebug('ÖØÆôWindows Update·şÎñ', 'SystemOptimizer');
+      // ï¿½ï¿½ï¿½ï¿½Windows Updateï¿½ï¿½ï¿½ï¿½
+      LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Windows Updateï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
       await runExecutableArguments('net', ['start', 'wuauserv']);
 
-      LogManager.logInfo('Windows¸üĞÂ»º´æÇåÀíÍê³É', 'SystemOptimizer');
+      LogManager.logInfo('Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
     } catch (e) {
-      LogManager.logError('ÇåÀíWindows¸üĞÂ»º´æÊ§°Ü: $e', 'SystemOptimizer');
-      // ³¢ÊÔÖØĞÂÆô¶¯Windows Update·şÎñ£¬È·±£ÏµÍ³¹¦ÄÜ²»ÊÜÓ°Ïì
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½Windowsï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
+      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Windows Updateï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½Ü²ï¿½ï¿½ï¿½Ó°ï¿½ï¿½
       try {
         await runExecutableArguments('net', ['start', 'wuauserv']);
       } catch (startError) {
         LogManager.logError(
-            'ÖØÆôWindows Update·şÎñÊ§°Ü: $startError', 'SystemOptimizer');
+            'ï¿½ï¿½ï¿½ï¿½Windows Updateï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $startError', 'SystemOptimizer');
       }
     }
   }
 
-  // É¾³ıÁËÎ´Ê¹ÓÃµÄ_calculateDirectorySize·½·¨
+  // É¾ï¿½ï¿½ï¿½ï¿½Î´Ê¹ï¿½Ãµï¿½_calculateDirectorySizeï¿½ï¿½ï¿½ï¿½
 
-  /// Çå¿Õ»ØÊÕÕ¾
+  /// ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾
   Future<void> _emptyRecycleBin() async {
-    LogManager.logInfo('¿ªÊ¼Çå¿Õ»ØÊÕÕ¾', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾', 'SystemOptimizer');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // ¼ì²é²¢È·ÈÏÎ£ÏÕ²Ù×÷
-        if (!await _confirmDangerousAction('Çå¿Õ»ØÊÕÕ¾£¨Êı¾İ½«ÎŞ·¨»Ö¸´£©')) {
-          LogManager.logInfo('ÓÃ»§È¡ÏûÇå¿Õ»ØÊÕÕ¾', 'SystemOptimizer');
+        // ï¿½ï¿½é²¢È·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½
+        if (!await _confirmDangerousAction('ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾ï¿½ï¿½ï¿½ï¿½ï¿½İ½ï¿½ï¿½Ş·ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½')) {
+          LogManager.logInfo('ï¿½Ã»ï¿½È¡ï¿½ï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾', 'SystemOptimizer');
           return;
         }
 
-        // Ê¹ÓÃWindows ShellÃüÁîÇå¿Õ»ØÊÕÕ¾
-        LogManager.logDebug('Ö´ĞĞWindows»ØÊÕÕ¾Çå¿ÕÃüÁî', 'SystemOptimizer');
+        // Ê¹ï¿½ï¿½Windows Shellï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾
+        LogManager.logDebug('Ö´ï¿½ï¿½Windowsï¿½ï¿½ï¿½ï¿½Õ¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
-        // Ê¹ÓÃPowerShellÃüÁîÇå¿Õ»ØÊÕÕ¾
+        // Ê¹ï¿½ï¿½PowerShellï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾
         final result = await runExecutableArguments(
             'powershell', ['-Command', 'Clear-RecycleBin -Force']);
 
         if (result.exitCode == 0) {
-          LogManager.logInfo('»ØÊÕÕ¾Çå¿Õ³É¹¦', 'SystemOptimizer');
+          LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½Õ¾ï¿½ï¿½Õ³É¹ï¿½', 'SystemOptimizer');
         } else {
           LogManager.logError(
-              '»ØÊÕÕ¾Çå¿ÕÊ§°Ü£¬´íÎóÂë: ${result.exitCode}', 'SystemOptimizer');
-          LogManager.logError('´íÎóÊä³ö: ${result.stderr}', 'SystemOptimizer');
+              'ï¿½ï¿½ï¿½ï¿½Õ¾ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${result.exitCode}', 'SystemOptimizer');
+          LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${result.stderr}', 'SystemOptimizer');
         }
       } else {
-        LogManager.logWarning('·ÇWindowsÏµÍ³£¬Ìø¹ı»ØÊÕÕ¾Çå¿Õ', 'SystemOptimizer');
+        LogManager.logWarning('ï¿½ï¿½WindowsÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¾ï¿½ï¿½ï¿½', 'SystemOptimizer');
       }
     } catch (e) {
-      LogManager.logError('Çå¿Õ»ØÊÕÕ¾Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½Õ»ï¿½ï¿½ï¿½Õ¾Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
   }
 
-  /// ÇåÀíä¯ÀÀÆ÷»º´æ
+  /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<DiskCleanupResult> _cleanBrowserCache() async {
-    LogManager.logDebug('ÇåÀíä¯ÀÀÆ÷»º´æ', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     int totalCleanedFiles = 0;
     int totalFreedSpaceMB = 0;
@@ -1955,7 +2046,7 @@ class SystemOptimizer {
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // ÇåÀíChromeä¯ÀÀÆ÷»º´æ
+        // ï¿½ï¿½ï¿½ï¿½Chromeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final chromeResult = await _cleanChromeCache();
         totalCleanedFiles += chromeResult.cleanedFiles;
         totalFreedSpaceMB += chromeResult.freedSpaceMB;
@@ -1963,7 +2054,7 @@ class SystemOptimizer {
           cleanedPaths.addAll(chromeResult.cleanedPaths);
         }
 
-        // ÇåÀíFirefoxä¯ÀÀÆ÷»º´æ
+        // ï¿½ï¿½ï¿½ï¿½Firefoxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final firefoxResult = await _cleanFirefoxCache();
         totalCleanedFiles += firefoxResult.cleanedFiles;
         totalFreedSpaceMB += firefoxResult.freedSpaceMB;
@@ -1971,7 +2062,7 @@ class SystemOptimizer {
           cleanedPaths.addAll(firefoxResult.cleanedPaths);
         }
 
-        // ÇåÀíEdgeä¯ÀÀÆ÷»º´æ
+        // ï¿½ï¿½ï¿½ï¿½Edgeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final edgeResult = await _cleanEdgeCache();
         totalCleanedFiles += edgeResult.cleanedFiles;
         totalFreedSpaceMB += edgeResult.freedSpaceMB;
@@ -1980,7 +2071,7 @@ class SystemOptimizer {
         }
       }
     } catch (e) {
-      LogManager.logError('ÇåÀíä¯ÀÀÆ÷»º´æÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return DiskCleanupResult(
@@ -1991,7 +2082,7 @@ class SystemOptimizer {
     );
   }
 
-  /// ÇåÀíChromeä¯ÀÀÆ÷»º´æ
+  /// ï¿½ï¿½ï¿½ï¿½Chromeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<DiskCleanupResult> _cleanChromeCache() async {
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
@@ -2009,12 +2100,12 @@ class SystemOptimizer {
           cleanedFiles = result['files'] ?? 0;
           freedSpaceMB = result['spaceMB'] ?? 0;
           cleanedPaths.add(chromeCachePath);
-          LogManager.logDebug('ÇåÀíChrome»º´æ: $cleanedFiles ¸öÎÄ¼ş, $freedSpaceMB MB',
+          LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Chromeï¿½ï¿½ï¿½ï¿½: $cleanedFiles ï¿½ï¿½ï¿½Ä¼ï¿½, $freedSpaceMB MB',
               'SystemOptimizer');
         }
       }
     } catch (e) {
-      LogManager.logWarning('ÇåÀíChrome»º´æÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½Chromeï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return DiskCleanupResult(
@@ -2025,7 +2116,7 @@ class SystemOptimizer {
     );
   }
 
-  /// ÇåÀíFirefoxä¯ÀÀÆ÷»º´æ
+  /// ï¿½ï¿½ï¿½ï¿½Firefoxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<DiskCleanupResult> _cleanFirefoxCache() async {
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
@@ -2049,12 +2140,12 @@ class SystemOptimizer {
             }
           }
           LogManager.logDebug(
-              'ÇåÀíFirefox»º´æ: $cleanedFiles ¸öÎÄ¼ş, $freedSpaceMB MB',
+              'ï¿½ï¿½ï¿½ï¿½Firefoxï¿½ï¿½ï¿½ï¿½: $cleanedFiles ï¿½ï¿½ï¿½Ä¼ï¿½, $freedSpaceMB MB',
               'SystemOptimizer');
         }
       }
     } catch (e) {
-      LogManager.logWarning('ÇåÀíFirefox»º´æÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½Firefoxï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return DiskCleanupResult(
@@ -2065,7 +2156,7 @@ class SystemOptimizer {
     );
   }
 
-  /// ÇåÀíEdgeä¯ÀÀÆ÷»º´æ
+  /// ï¿½ï¿½ï¿½ï¿½Edgeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<DiskCleanupResult> _cleanEdgeCache() async {
     int cleanedFiles = 0;
     int freedSpaceMB = 0;
@@ -2082,12 +2173,12 @@ class SystemOptimizer {
           cleanedFiles = result['files'] ?? 0;
           freedSpaceMB = result['spaceMB'] ?? 0;
           cleanedPaths.add(edgeCachePath);
-          LogManager.logDebug('ÇåÀíEdge»º´æ: $cleanedFiles ¸öÎÄ¼ş, $freedSpaceMB MB',
+          LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Edgeï¿½ï¿½ï¿½ï¿½: $cleanedFiles ï¿½ï¿½ï¿½Ä¼ï¿½, $freedSpaceMB MB',
               'SystemOptimizer');
         }
       }
     } catch (e) {
-      LogManager.logWarning('ÇåÀíEdge»º´æÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logWarning('ï¿½ï¿½ï¿½ï¿½Edgeï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return DiskCleanupResult(
@@ -2098,16 +2189,16 @@ class SystemOptimizer {
     );
   }
 
-  // É¾³ıÁËÎ´Ê¹ÓÃµÄ_deleteDirectoryContents·½·¨£¬±£Áô_deleteDirectoryContentsWithStats·½·¨
+  // É¾ï¿½ï¿½ï¿½ï¿½Î´Ê¹ï¿½Ãµï¿½_deleteDirectoryContentsï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½_deleteDirectoryContentsWithStatsï¿½ï¿½ï¿½ï¿½
 
-  /// ¼ì²éÊÇ·ñÎª¹ÜÀíÔ±È¨ÏŞÔËĞĞ
+  /// ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Îªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<bool> _isRunningAsAdmin() async {
     if (kIsWeb) {
       return false;
     }
 
     try {
-      // Ê¹ÓÃPowerShellÃüÁî¼ì²éÊÇ·ñÓĞ¹ÜÀíÔ±È¨ÏŞ
+      // Ê¹ï¿½ï¿½PowerShellï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Ğ¹ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½
       final result = await runExecutableArguments('powershell', [
         '-Command',
         '([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")'
@@ -2115,96 +2206,96 @@ class SystemOptimizer {
 
       return result.stdout.toString().trim().toLowerCase() == 'true';
     } catch (e) {
-      LogManager.logError('¼ì²é¹ÜÀíÔ±È¨ÏŞÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
       return false;
     }
   }
 
-  /// È·ÈÏÎ£ÏÕ²Ù×÷
-  /// ÔÚÊµ¼ÊÓ¦ÓÃÖĞ£¬ÕâÓ¦¸ÃÏÔÊ¾Ò»¸ö¶Ô»°¿òÈÃÓÃ»§È·ÈÏ
-  /// Ä¿Ç°·µ»ØÒ»¸öÄ£ÄâµÄÈ·ÈÏ½á¹û
+  /// È·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½
+  /// ï¿½ï¿½Êµï¿½ï¿½Ó¦ï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½Ê¾Ò»ï¿½ï¿½ï¿½Ô»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½È·ï¿½ï¿½
+  /// Ä¿Ç°ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½Ä£ï¿½ï¿½ï¿½È·ï¿½Ï½ï¿½ï¿½
   Future<bool> _confirmDangerousAction(String actionDescription) async {
-    LogManager.logWarning('Î£ÏÕ²Ù×÷È·ÈÏÇëÇó: $actionDescription', 'SystemOptimizer');
+    LogManager.logWarning('Î£ï¿½Õ²ï¿½ï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: $actionDescription', 'SystemOptimizer');
 
-    // ¼ì²éÊÇ·ñÎª¹ÜÀíÔ±È¨ÏŞ
+    // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Îªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½
     final isAdmin = await _isRunningAsAdmin();
 
-    // ¼ÇÂ¼È·ÈÏĞÅÏ¢µ½ÈÕÖ¾
+    // ï¿½ï¿½Â¼È·ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Ö¾
       if (!isAdmin) {
-        LogManager.logError('Î£ÏÕ²Ù×÷ĞèÒª¹ÜÀíÔ±È¨ÏŞ', 'SystemOptimizer');
+        LogManager.logError('Î£ï¿½Õ²ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½', 'SystemOptimizer');
         return false;
       }
 
-    // ÔÚÊµ¼ÊµÄUIÊµÏÖÖĞ£¬ÕâÀïÓ¦¸Ãµ÷ÓÃshowDialog²¢·µ»ØÓÃ»§µÄÑ¡Ôñ
-    // ÓÉÓÚÊÇ¿ØÖÆÌ¨Ä£Ê½£¬ÎÒÃÇÔİÊ±·µ»ØtrueÓÃÓÚÑİÊ¾
-    // ×¢Òâ£ºÔÚÉú²ú»·¾³ÖĞÓ¦¸Ã¸ÄÎª·µ»Øfalse£¬²¢ÒªÇóÓÃ»§ÔÚUIÖĞÃ÷È·È·ÈÏ
+    // ï¿½ï¿½Êµï¿½Êµï¿½UIÊµï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ãµï¿½ï¿½ï¿½showDialogï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ç¿ï¿½ï¿½ï¿½Ì¨Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½trueï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾
+    // ×¢ï¿½â£ºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ã¸ï¿½Îªï¿½ï¿½ï¿½ï¿½falseï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½UIï¿½ï¿½ï¿½ï¿½È·È·ï¿½ï¿½
     return true;
   }
 
-  /// ÓÅ»¯ÍøÂçÉèÖÃ
+  /// ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<NetworkOptimizationResult> _optimizeNetwork(AppConfig config) async {
-    LogManager.logInfo('¿ªÊ¼ÓÅ»¯ÍøÂçÉèÖÃ', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     final optimizedSettings = <String>[];
     final failedSettings = <String>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // ¸ù¾İÅäÖÃ¾ö¶¨ÊÇ·ñÇåÀíDNS»º´æ
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¾ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
         if (config.flushDnsOnOptimization) {
           final dnsSuccess = await _flushDnsCache();
           if (dnsSuccess) {
-            optimizedSettings.add('DNS»º´æÇåÀí');
+            optimizedSettings.add('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½');
           } else {
-            failedSettings.add('DNS»º´æÇåÀí');
+            failedSettings.add('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½');
           }
         } else {
-          LogManager.logDebug('DNS»º´æÇåÀíÒÑ½ûÓÃ', 'SystemOptimizer');
+          LogManager.logDebug('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ½ï¿½ï¿½ï¿½', 'SystemOptimizer');
         }
 
-        // ÊÍ·ÅÒÑ¹ıÆÚµÄDHCP×âÔ¼
+        // ï¿½Í·ï¿½ï¿½Ñ¹ï¿½ï¿½Úµï¿½DHCPï¿½ï¿½Ô¼
         final dhcpSuccess = await _releaseRenewDhcp();
         if (dhcpSuccess) {
-          optimizedSettings.add('DHCP×âÔ¼¸üĞÂ');
+          optimizedSettings.add('DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½');
         } else {
-          failedSettings.add('DHCP×âÔ¼¸üĞÂ');
+          failedSettings.add('DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½');
         }
 
-        // ¸ù¾İÅäÖÃ¾ö¶¨ÊÇ·ñÓÅ»¯TCP/IPÉèÖÃ
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¾ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½
         if (config.optimizeTcpSettings) {
-          // ÓÅ»¯TCP/IPÉèÖÃ£¨ĞèÒª¹ÜÀíÔ±È¨ÏŞ£©
+          // ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½
           final tcpIpSuccess = await _optimizeTcpIpSettings();
           if (tcpIpSuccess.isNotEmpty) {
             optimizedSettings.addAll(tcpIpSuccess);
           }
         } else {
-          LogManager.logDebug('TCP/IPÉèÖÃÓÅ»¯ÒÑ½ûÓÃ', 'SystemOptimizer');
+          LogManager.logDebug('TCP/IPï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½Ñ½ï¿½ï¿½ï¿½', 'SystemOptimizer');
         }
 
-        // ¼ì²éÊÇ·ñĞèÒªÈ·ÈÏÎ£ÏÕ²Ù×÷£¬¾ö¶¨ÊÇ·ñÖØÖÃWinsock
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ÒªÈ·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½Winsock
         if (!config.requiresConfirmationForDangerousActions) {
-          // ÖØÖÃWinsockÉèÖÃ
+          // ï¿½ï¿½ï¿½ï¿½Winsockï¿½ï¿½ï¿½ï¿½
           final winsockSuccess = await _resetWinsock();
           if (winsockSuccess) {
-            optimizedSettings.add('WinsockÖØÖÃ');
+            optimizedSettings.add('Winsockï¿½ï¿½ï¿½ï¿½');
           } else {
-            failedSettings.add('WinsockÖØÖÃ');
+            failedSettings.add('Winsockï¿½ï¿½ï¿½ï¿½');
           }
         } else {
-          LogManager.logWarning('WinsockÖØÖÃĞèÒªÓÃ»§È·ÈÏ', 'SystemOptimizer');
-          // Ö»Ö´ĞĞ×´Ì¬¼ì²é
+          LogManager.logWarning('Winsockï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½Ã»ï¿½È·ï¿½ï¿½', 'SystemOptimizer');
+          // Ö»Ö´ï¿½ï¿½×´Ì¬ï¿½ï¿½ï¿½
           final result = await runExecutableArguments(
               'netsh', ['winsock', 'show', 'catalog']);
           if (result.exitCode == 0) {
-            optimizedSettings.add('Winsock×´Ì¬¼ì²é');
+            optimizedSettings.add('Winsock×´Ì¬ï¿½ï¿½ï¿½');
           } else {
-            failedSettings.add('Winsock×´Ì¬¼ì²é');
+            failedSettings.add('Winsock×´Ì¬ï¿½ï¿½ï¿½');
           }
         }
       }
     } catch (e) {
-      LogManager.logError('ÍøÂçÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
-      failedSettings.add('ÍøÂçÓÅ»¯Ö÷Á÷³Ì');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
+      failedSettings.add('ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½');
     }
 
     return NetworkOptimizationResult(
@@ -2214,59 +2305,59 @@ class SystemOptimizer {
     );
   }
 
-  /// ÇåÀíDNS»º´æ
+  /// ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
   Future<bool> _flushDnsCache() async {
-    LogManager.logDebug('ÇåÀíDNS»º´æ', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     try {
       _checkIfCanceled();
       
       if (!kIsWeb) {
         if (io.Platform.isWindows) {
-          // WindowsÆ½Ì¨ÇåÀíDNS»º´æ
+          // WindowsÆ½Ì¨ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
           final result = await runExecutableArguments('ipconfig', ['/flushdns']);
           
           if (result.exitCode == 0) {
-            LogManager.logInfo('DNS»º´æÇåÀí³É¹¦', 'SystemOptimizer');
+            LogManager.logInfo('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logError('DNS»º´æÇåÀíÊ§°Ü: ${result.stdout}', 'SystemOptimizer');
+            LogManager.logError('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${result.stdout}', 'SystemOptimizer');
             return false;
           }
         } else if (io.Platform.isMacOS) {
-          // MacOSÆ½Ì¨ÇåÀíDNS»º´æ
+          // MacOSÆ½Ì¨ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
           final result = await runExecutableArguments('dscacheutil', ['-flushcache']);
           final result2 = await runExecutableArguments('killall', ['-HUP', 'mDNSResponder']);
           
           if (result.exitCode == 0 && result2.exitCode == 0) {
-            LogManager.logInfo('MacOS DNS»º´æÇåÀí³É¹¦', 'SystemOptimizer');
+            LogManager.logInfo('MacOS DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logError('MacOS DNS»º´æÇåÀíÊ§°Ü', 'SystemOptimizer');
+            LogManager.logError('MacOS DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½', 'SystemOptimizer');
             return false;
           }
         } else if (io.Platform.isLinux) {
-          // LinuxÆ½Ì¨ÇåÀíDNS»º´æ
+          // LinuxÆ½Ì¨ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
           try {
-            // ¶ÔÓÚsystemdÏµÍ³
+            // ï¿½ï¿½ï¿½ï¿½systemdÏµÍ³
             final result = await runExecutableArguments('systemctl', ['restart', 'systemd-resolved']);
             if (result.exitCode == 0) {
-              LogManager.logInfo('Linux DNS»º´æÇåÀí³É¹¦ (systemd)', 'SystemOptimizer');
+              LogManager.logInfo('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ (systemd)', 'SystemOptimizer');
               return true;
             }
           } catch (e) {
-            LogManager.logDebug('³¢ÊÔsystemd·½Ê½ÇåÀíDNS»º´æÊ§°Ü£¬³¢ÊÔÆäËû·½Ê½', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½systemdï¿½ï¿½Ê½ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê½', 'SystemOptimizer');
           }
           
-          // ±¸Ñ¡·½·¨
+          // ï¿½ï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½
           try {
             final result = await runExecutableArguments('resolvectl', ['flush-caches']);
             if (result.exitCode == 0) {
-              LogManager.logInfo('Linux DNS»º´æÇåÀí³É¹¦ (resolvectl)', 'SystemOptimizer');
+              LogManager.logInfo('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ (resolvectl)', 'SystemOptimizer');
               return true;
             }
           } catch (e) {
-            LogManager.logError('Linux DNS»º´æÇåÀíÊ§°Ü', 'SystemOptimizer');
+            LogManager.logError('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½', 'SystemOptimizer');
           }
           
           return false;
@@ -2277,37 +2368,37 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÇåÀíDNS»º´æÊ±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÊÍ·Å²¢¸üĞÂDHCP×âÔ¼
+  /// ï¿½Í·Å²ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
   Future<bool> _releaseRenewDhcp() async {
-    LogManager.logDebug('ÊÍ·Å²¢¸üĞÂDHCP×âÔ¼', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½Í·Å²ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼', 'SystemOptimizer');
     
     try {
       _checkIfCanceled();
       
       if (!kIsWeb) {
         if (io.Platform.isWindows) {
-          // ÊÍ·ÅËùÓĞÍøÂçÊÊÅäÆ÷µÄDHCP×âÔ¼
+          // ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
           final releaseResult = await runExecutableArguments('ipconfig', ['/release']);
           if (releaseResult.exitCode != 0) {
-            LogManager.logWarning('ÊÍ·ÅDHCP×âÔ¼Ê§°Ü: ${releaseResult.stdout}', 'SystemOptimizer');
+            LogManager.logWarning('ï¿½Í·ï¿½DHCPï¿½ï¿½Ô¼Ê§ï¿½ï¿½: ${releaseResult.stdout}', 'SystemOptimizer');
           }
           
-          // ¸üĞÂËùÓĞÍøÂçÊÊÅäÆ÷µÄDHCP×âÔ¼
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
           final renewResult = await runExecutableArguments('ipconfig', ['/renew']);
           if (renewResult.exitCode == 0) {
-            LogManager.logInfo('DHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
+            LogManager.logInfo('DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logError('¸üĞÂDHCP×âÔ¼Ê§°Ü: ${renewResult.stdout}', 'SystemOptimizer');
+            LogManager.logError('ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼Ê§ï¿½ï¿½: ${renewResult.stdout}', 'SystemOptimizer');
             return false;
           }
         } else if (io.Platform.isMacOS) {
-          // »ñÈ¡ËùÓĞ»î¶¯ÍøÂç½Ó¿Ú
+          // ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ğ»î¶¯ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½
           final result = await runExecutableArguments('networksetup', ['-listallhardwareports']);
           final output = result.stdout.toString();
           
@@ -2320,16 +2411,16 @@ class SystemOptimizer {
             final interfaceName = match.group(2);
             if (interfaceName != null) {
               try {
-                // ÊÍ·ÅDHCP×âÔ¼
+                // ï¿½Í·ï¿½DHCPï¿½ï¿½Ô¼
                 await runExecutableArguments('sudo', ['ipconfig', 'set', interfaceName, 'BOOTP']);
-                // ¸üĞÂDHCP×âÔ¼
+                // ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
                 final renewResult = await runExecutableArguments('sudo', ['ipconfig', 'set', interfaceName, 'DHCP']);
                 if (renewResult.exitCode == 0) {
-                  LogManager.logInfo('MacOS ÍøÂç½Ó¿Ú $interfaceName DHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
+                  LogManager.logInfo('MacOS ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interfaceName DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
                   atLeastOneSuccess = true;
                 }
               } catch (e) {
-                LogManager.logWarning('MacOS ÍøÂç½Ó¿Ú $interfaceName DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+                LogManager.logWarning('MacOS ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interfaceName DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
               }
             }
           }
@@ -2337,7 +2428,7 @@ class SystemOptimizer {
           return atLeastOneSuccess;
         } else if (io.Platform.isLinux) {
           try {
-            // »ñÈ¡ËùÓĞÍøÂç½Ó¿Ú
+            // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½
             final result = await runExecutableArguments('ip', ['link', 'show']);
             final output = result.stdout.toString();
             
@@ -2350,23 +2441,23 @@ class SystemOptimizer {
               final interfaceName = match.group(1);
               if (interfaceName != null && !interfaceName.startsWith('lo')) {
                 try {
-                  // ³¢ÊÔDHCPÖØĞÂ»ñÈ¡
+                  // ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½ï¿½Â»ï¿½È¡
                   final renewResult = await runExecutableArguments('dhclient', ['-r', interfaceName]);
                   final startResult = await runExecutableArguments('dhclient', [interfaceName]);
                   
                   if (startResult.exitCode == 0) {
-                    LogManager.logInfo('Linux ÍøÂç½Ó¿Ú $interfaceName DHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
+                    LogManager.logInfo('Linux ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interfaceName DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
                     atLeastOneSuccess = true;
                   }
                 } catch (e) {
-                  LogManager.logWarning('Linux ÍøÂç½Ó¿Ú $interfaceName DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+                  LogManager.logWarning('Linux ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interfaceName DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
                 }
               }
             }
             
             return atLeastOneSuccess;
           } catch (e) {
-            LogManager.logError('Linux DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logError('Linux DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
             return false;
           }
         }
@@ -2376,14 +2467,14 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÊÍ·Å²¢¸üĞÂDHCP×âÔ¼Ê±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½Í·Å²ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÓÅ»¯TCP/IPÉèÖÃ
+  /// ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½
   Future<List<String>> _optimizeTcpIpSettings() async {
-    LogManager.logDebug('ÓÅ»¯TCP/IPÉèÖÃ', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
     
     final optimizedSettings = <String>[];
     
@@ -2391,34 +2482,34 @@ class SystemOptimizer {
       _checkIfCanceled();
       
       if (!kIsWeb && io.Platform.isWindows) {
-        // ÓÅ»¯TCP´°¿Ú´óĞ¡ºÍ»º³åÇø
+        // ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½
         final tcpWindowResult = await _optimizeTcpWindowSize();
         if (tcpWindowResult) {
-          optimizedSettings.add('TCP´°¿Ú´óĞ¡ÓÅ»¯');
+          optimizedSettings.add('TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Å»ï¿½');
         }
         
         _checkIfCanceled();
         
-        // ÆôÓÃTCP Chimney Offload£¨ÍøÂç¼ÓËÙ£©
+        // ï¿½ï¿½ï¿½ï¿½TCP Chimney Offloadï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù£ï¿½
         final chimneyResult = await _enableTcpChimneyOffload();
         if (chimneyResult) {
-          optimizedSettings.add('TCP Chimney OffloadÆôÓÃ');
+          optimizedSettings.add('TCP Chimney Offloadï¿½ï¿½ï¿½ï¿½');
         }
         
         _checkIfCanceled();
         
-        // ÓÅ»¯TCPÓµÈû¿ØÖÆËã·¨
+        // ï¿½Å»ï¿½TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨
         final congestionResult = await _optimizeTcpCongestionControl();
         if (congestionResult) {
-          optimizedSettings.add('TCPÓµÈû¿ØÖÆËã·¨ÓÅ»¯');
+          optimizedSettings.add('TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½Å»ï¿½');
         }
         
         _checkIfCanceled();
         
-        // ÓÅ»¯MTUÉèÖÃ
+        // ï¿½Å»ï¿½MTUï¿½ï¿½ï¿½ï¿½
         final mtuResult = await _optimizeMtuSettings();
         if (mtuResult) {
-          optimizedSettings.add('MTUÉèÖÃÓÅ»¯');
+          optimizedSettings.add('MTUï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½');
         }
       }
       
@@ -2427,15 +2518,15 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÓÅ»¯TCP/IPÉèÖÃÊ±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return optimizedSettings;
     }
   }
   
-  /// ÓÅ»¯TCP´°¿Ú´óĞ¡
+  /// ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡
   Future<bool> _optimizeTcpWindowSize() async {
     try {
-      // µ÷ÕûTCP´°¿Ú´óĞ¡ºÍ»º³åÇø²ÎÊı
+      // ï¿½ï¿½ï¿½ï¿½TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final tcpWindowScript = '''
         Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'TcpWindowSize' -Value 65536 -Type DWord -ErrorAction SilentlyContinue
         Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'Tcp1323Opts' -Value 3 -Type DWord -ErrorAction SilentlyContinue
@@ -2447,19 +2538,19 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('TCP´°¿Ú´óĞ¡ÓÅ»¯³É¹¦', 'SystemOptimizer');
+        LogManager.logDebug('TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Å»ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
         return true;
       } else {
-        LogManager.logWarning('TCP´°¿Ú´óĞ¡ÓÅ»¯Ê§°Ü£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©', 'SystemOptimizer');
+        LogManager.logWarning('TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Å»ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
-      LogManager.logError('TCP´°¿Ú´óĞ¡ÓÅ»¯Òì³£: $e', 'SystemOptimizer');
+      LogManager.logError('TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Å»ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÆôÓÃTCP Chimney Offload
+  /// ï¿½ï¿½ï¿½ï¿½TCP Chimney Offload
   Future<bool> _enableTcpChimneyOffload() async {
     try {
       final result = await runExecutableArguments('powershell', [
@@ -2468,19 +2559,19 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('TCP Chimney OffloadÆôÓÃ³É¹¦', 'SystemOptimizer');
+        LogManager.logDebug('TCP Chimney Offloadï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
         return true;
       } else {
-        LogManager.logWarning('TCP Chimney OffloadÆôÓÃÊ§°Ü£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©', 'SystemOptimizer');
+        LogManager.logWarning('TCP Chimney Offloadï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
-      LogManager.logError('TCP Chimney OffloadÆôÓÃÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('TCP Chimney Offloadï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÓÅ»¯TCPÓµÈû¿ØÖÆËã·¨
+  /// ï¿½Å»ï¿½TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨
   Future<bool> _optimizeTcpCongestionControl() async {
     try {
       final result = await runExecutableArguments('powershell', [
@@ -2489,22 +2580,22 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('TCPÓµÈû¿ØÖÆËã·¨ÓÅ»¯³É¹¦', 'SystemOptimizer');
+        LogManager.logDebug('TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½Å»ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
         return true;
       } else {
-        LogManager.logWarning('TCPÓµÈû¿ØÖÆËã·¨ÓÅ»¯Ê§°Ü£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©', 'SystemOptimizer');
+        LogManager.logWarning('TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½Å»ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
-      LogManager.logError('TCPÓµÈû¿ØÖÆËã·¨ÓÅ»¯Òì³£: $e', 'SystemOptimizer');
+      LogManager.logError('TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½Å»ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÓÅ»¯MTUÉèÖÃ
+  /// ï¿½Å»ï¿½MTUï¿½ï¿½ï¿½ï¿½
   Future<bool> _optimizeMtuSettings() async {
     try {
-      // ³¢ÊÔÎªÖ÷ÒªÍøÂçÊÊÅäÆ÷ÉèÖÃ×î¼ÑMTU
+      // ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½MTU
       final getAdaptersScript = '''
         \$adapters = Get-NetAdapter | Where-Object {\$_.Status -eq 'Up'} | Select-Object -First 1
         if (\$adapters) {
@@ -2520,35 +2611,35 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('MTUÉèÖÃÓÅ»¯³É¹¦', 'SystemOptimizer');
+        LogManager.logDebug('MTUï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
         return true;
       } else {
-        LogManager.logWarning('MTUÉèÖÃÓÅ»¯Ê§°Ü£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©', 'SystemOptimizer');
+        LogManager.logWarning('MTUï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
-      LogManager.logError('MTUÉèÖÃÓÅ»¯Òì³£: $e', 'SystemOptimizer');
+      LogManager.logError('MTUï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÖØÖÃWinsock
+  /// ï¿½ï¿½ï¿½ï¿½Winsock
   Future<bool> _resetWinsock() async {
-    LogManager.logDebug('ÖØÖÃWinsock', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Winsock', 'SystemOptimizer');
     
     try {
       _checkIfCanceled();
       
       if (!kIsWeb && io.Platform.isWindows) {
-        // ÖØÖÃWinsockÄ¿Â¼
+        // ï¿½ï¿½ï¿½ï¿½WinsockÄ¿Â¼
         final resetResult = await runExecutableArguments('netsh', ['winsock', 'reset']);
         
         if (resetResult.exitCode == 0) {
-          LogManager.logInfo('WinsockÖØÖÃ³É¹¦', 'SystemOptimizer');
-          LogManager.logWarning('WinsockÒÑÖØÖÃ£¬½¨ÒéÖØÆô¼ÆËã»úÒÔÓ¦ÓÃ¸ü¸Ä', 'SystemOptimizer');
+          LogManager.logInfo('Winsockï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
+          LogManager.logWarning('Winsockï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ã¸ï¿½ï¿½ï¿½', 'SystemOptimizer');
           return true;
         } else {
-          LogManager.logError('WinsockÖØÖÃÊ§°Ü: ${resetResult.stdout}', 'SystemOptimizer');
+          LogManager.logError('Winsockï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${resetResult.stdout}', 'SystemOptimizer');
           return false;
         }
       }
@@ -2557,57 +2648,57 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÖØÖÃWinsockÊ±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½WinsockÊ±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
       
       if (!kIsWeb) {
         if (io.Platform.isWindows) {
-          // WindowsÆ½Ì¨ÇåÀíDNS»º´æ
+          // WindowsÆ½Ì¨ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
           final result = await runExecutableArguments('ipconfig', ['/flushdns']);
           
           if (result.exitCode == 0) {
-            LogManager.logInfo('DNS»º´æÇåÀí³É¹¦', 'SystemOptimizer');
+            LogManager.logInfo('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logError('DNS»º´æÇåÀíÊ§°Ü: ${result.stdout}', 'SystemOptimizer');
+            LogManager.logError('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${result.stdout}', 'SystemOptimizer');
             return false;
           }
         } else if (io.Platform.isMacOS) {
-          // MacOSÆ½Ì¨ÇåÀíDNS»º´æ
+          // MacOSÆ½Ì¨ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
           final result = await runExecutableArguments('dscacheutil', ['-flushcache']);
           final result2 = await runExecutableArguments('killall', ['-HUP', 'mDNSResponder']);
           
           if (result.exitCode == 0 && result2.exitCode == 0) {
-            LogManager.logInfo('MacOS DNS»º´æÇåÀí³É¹¦', 'SystemOptimizer');
+            LogManager.logInfo('MacOS DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logError('MacOS DNS»º´æÇåÀíÊ§°Ü', 'SystemOptimizer');
+            LogManager.logError('MacOS DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½', 'SystemOptimizer');
             return false;
           }
         } else if (io.Platform.isLinux) {
-          // LinuxÆ½Ì¨ÇåÀíDNS»º´æ
+          // LinuxÆ½Ì¨ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½
           try {
-            // ¶ÔÓÚsystemdÏµÍ³
+            // ï¿½ï¿½ï¿½ï¿½systemdÏµÍ³
             final result = await runExecutableArguments('systemctl', ['restart', 'systemd-resolved']);
             if (result.exitCode == 0) {
-              LogManager.logInfo('Linux DNS»º´æÇåÀí³É¹¦ (systemd)', 'SystemOptimizer');
+              LogManager.logInfo('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ (systemd)', 'SystemOptimizer');
               return true;
             }
           } catch (e) {
-            LogManager.logDebug('³¢ÊÔsystemd·½Ê½ÇåÀíDNS»º´æÊ§°Ü£¬³¢ÊÔÆäËû·½Ê½', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½systemdï¿½ï¿½Ê½ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê½', 'SystemOptimizer');
           }
           
-          // ±¸Ñ¡·½·¨
+          // ï¿½ï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½
           try {
             final result = await runExecutableArguments('resolvectl', ['flush-caches']);
             if (result.exitCode == 0) {
-              LogManager.logInfo('Linux DNS»º´æÇåÀí³É¹¦ (resolvectl)', 'SystemOptimizer');
+              LogManager.logInfo('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ (resolvectl)', 'SystemOptimizer');
               return true;
             }
           } catch (e) {
-            LogManager.logError('Linux DNS»º´æÇåÀíÊ§°Ü', 'SystemOptimizer');
+            LogManager.logError('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½', 'SystemOptimizer');
           }
           
           return false;
@@ -2618,37 +2709,37 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÇåÀíDNS»º´æÊ±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÊÍ·Å²¢¸üĞÂDHCP×âÔ¼
+  /// ï¿½Í·Å²ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
   Future<bool> _releaseRenewDhcp() async {
-    LogManager.logDebug('ÊÍ·Å²¢¸üĞÂDHCP×âÔ¼', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½Í·Å²ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼', 'SystemOptimizer');
     
     try {
       _checkIfCanceled();
       
       if (!kIsWeb) {
         if (io.Platform.isWindows) {
-          // ÊÍ·ÅËùÓĞÍøÂçÊÊÅäÆ÷µÄDHCP×âÔ¼
+          // ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
           final releaseResult = await runExecutableArguments('ipconfig', ['/release']);
           if (releaseResult.exitCode != 0) {
-            LogManager.logWarning('ÊÍ·ÅDHCP×âÔ¼Ê§°Ü: ${releaseResult.stdout}', 'SystemOptimizer');
+            LogManager.logWarning('ï¿½Í·ï¿½DHCPï¿½ï¿½Ô¼Ê§ï¿½ï¿½: ${releaseResult.stdout}', 'SystemOptimizer');
           }
           
-          // ¸üĞÂËùÓĞÍøÂçÊÊÅäÆ÷µÄDHCP×âÔ¼
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
           final renewResult = await runExecutableArguments('ipconfig', ['/renew']);
           if (renewResult.exitCode == 0) {
-            LogManager.logInfo('DHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
+            LogManager.logInfo('DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logError('¸üĞÂDHCP×âÔ¼Ê§°Ü: ${renewResult.stdout}', 'SystemOptimizer');
+            LogManager.logError('ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼Ê§ï¿½ï¿½: ${renewResult.stdout}', 'SystemOptimizer');
             return false;
           }
         } else if (io.Platform.isMacOS) {
-          // »ñÈ¡ËùÓĞ»î¶¯ÍøÂç½Ó¿Ú
+          // ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ğ»î¶¯ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½
           final result = await runExecutableArguments('networksetup', ['-listallhardwareports']);
           final output = result.stdout.toString();
           
@@ -2661,16 +2752,16 @@ class SystemOptimizer {
             final interfaceName = match.group(2);
             if (interfaceName != null) {
               try {
-                // ÊÍ·ÅDHCP×âÔ¼
+                // ï¿½Í·ï¿½DHCPï¿½ï¿½Ô¼
                 await runExecutableArguments('sudo', ['ipconfig', 'set', interfaceName, 'BOOTP']);
-                // ¸üĞÂDHCP×âÔ¼
+                // ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
                 final renewResult = await runExecutableArguments('sudo', ['ipconfig', 'set', interfaceName, 'DHCP']);
                 if (renewResult.exitCode == 0) {
-                  LogManager.logInfo('MacOS ÍøÂç½Ó¿Ú $interfaceName DHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
+                  LogManager.logInfo('MacOS ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interfaceName DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
                   atLeastOneSuccess = true;
                 }
               } catch (e) {
-                LogManager.logWarning('MacOS ÍøÂç½Ó¿Ú $interfaceName DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+                LogManager.logWarning('MacOS ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interfaceName DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
               }
             }
           }
@@ -2678,7 +2769,7 @@ class SystemOptimizer {
           return atLeastOneSuccess;
         } else if (io.Platform.isLinux) {
           try {
-            // »ñÈ¡ËùÓĞÍøÂç½Ó¿Ú
+            // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½
             final result = await runExecutableArguments('ip', ['link', 'show']);
             final output = result.stdout.toString();
             
@@ -2691,23 +2782,23 @@ class SystemOptimizer {
               final interfaceName = match.group(1);
               if (interfaceName != null && !interfaceName.startsWith('lo')) {
                 try {
-                  // ³¢ÊÔDHCPÖØĞÂ»ñÈ¡
+                  // ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½ï¿½Â»ï¿½È¡
                   final renewResult = await runExecutableArguments('dhclient', ['-r', interfaceName]);
                   final startResult = await runExecutableArguments('dhclient', [interfaceName]);
                   
                   if (startResult.exitCode == 0) {
-                    LogManager.logInfo('Linux ÍøÂç½Ó¿Ú $interfaceName DHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
+                    LogManager.logInfo('Linux ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interfaceName DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
                     atLeastOneSuccess = true;
                   }
                 } catch (e) {
-                  LogManager.logWarning('Linux ÍøÂç½Ó¿Ú $interfaceName DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+                  LogManager.logWarning('Linux ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interfaceName DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
                 }
               }
             }
             
             return atLeastOneSuccess;
           } catch (e) {
-            LogManager.logError('Linux DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logError('Linux DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
             return false;
           }
         }
@@ -2717,14 +2808,14 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÊÍ·Å²¢¸üĞÂDHCP×âÔ¼Ê±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½Í·Å²ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÓÅ»¯TCP/IPÉèÖÃ
+  /// ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½
   Future<List<String>> _optimizeTcpIpSettings() async {
-    LogManager.logDebug('ÓÅ»¯TCP/IPÉèÖÃ', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
     
     final optimizedSettings = <String>[];
     
@@ -2732,34 +2823,34 @@ class SystemOptimizer {
       _checkIfCanceled();
       
       if (!kIsWeb && io.Platform.isWindows) {
-        // ÓÅ»¯TCP´°¿Ú´óĞ¡ºÍ»º³åÇø
+        // ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½
         final tcpWindowResult = await _optimizeTcpWindowSize();
         if (tcpWindowResult) {
-          optimizedSettings.add('TCP´°¿Ú´óĞ¡ÓÅ»¯');
+          optimizedSettings.add('TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Å»ï¿½');
         }
         
         _checkIfCanceled();
         
-        // ÆôÓÃTCP Chimney Offload£¨ÍøÂç¼ÓËÙ£©
+        // ï¿½ï¿½ï¿½ï¿½TCP Chimney Offloadï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù£ï¿½
         final chimneyResult = await _enableTcpChimneyOffload();
         if (chimneyResult) {
-          optimizedSettings.add('TCP Chimney OffloadÆôÓÃ');
+          optimizedSettings.add('TCP Chimney Offloadï¿½ï¿½ï¿½ï¿½');
         }
         
         _checkIfCanceled();
         
-        // ÓÅ»¯TCPÓµÈû¿ØÖÆËã·¨
+        // ï¿½Å»ï¿½TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨
         final congestionResult = await _optimizeTcpCongestionControl();
         if (congestionResult) {
-          optimizedSettings.add('TCPÓµÈû¿ØÖÆËã·¨ÓÅ»¯');
+          optimizedSettings.add('TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½Å»ï¿½');
         }
         
         _checkIfCanceled();
         
-        // ÓÅ»¯MTUÉèÖÃ
+        // ï¿½Å»ï¿½MTUï¿½ï¿½ï¿½ï¿½
         final mtuResult = await _optimizeMtuSettings();
         if (mtuResult) {
-          optimizedSettings.add('MTUÉèÖÃÓÅ»¯');
+          optimizedSettings.add('MTUï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½');
         }
       }
       
@@ -2768,15 +2859,15 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÓÅ»¯TCP/IPÉèÖÃÊ±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return optimizedSettings;
     }
   }
   
-  /// ÓÅ»¯TCP´°¿Ú´óĞ¡
+  /// ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡
   Future<bool> _optimizeTcpWindowSize() async {
     try {
-      // µ÷ÕûTCP´°¿Ú´óĞ¡ºÍ»º³åÇø²ÎÊı
+      // ï¿½ï¿½ï¿½ï¿½TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       final tcpWindowScript = '''
         Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'TcpWindowSize' -Value 65536 -Type DWord -ErrorAction SilentlyContinue
         Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'Tcp1323Opts' -Value 3 -Type DWord -ErrorAction SilentlyContinue
@@ -2789,19 +2880,19 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('TCP´°¿Ú´óĞ¡ÓÅ»¯³É¹¦', 'SystemOptimizer');
+        LogManager.logDebug('TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Å»ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
         return true;
       } else {
-        LogManager.logWarning('TCP´°¿Ú´óĞ¡ÓÅ»¯Ê§°Ü£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©', 'SystemOptimizer');
+        LogManager.logWarning('TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Å»ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
-      LogManager.logError('TCP´°¿Ú´óĞ¡ÓÅ»¯Òì³£: $e', 'SystemOptimizer');
+      LogManager.logError('TCPï¿½ï¿½ï¿½Ú´ï¿½Ğ¡ï¿½Å»ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÆôÓÃTCP Chimney Offload
+  /// ï¿½ï¿½ï¿½ï¿½TCP Chimney Offload
   Future<bool> _enableTcpChimneyOffload() async {
     try {
       final result = await runExecutableArguments('powershell', [
@@ -2810,19 +2901,19 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('TCP Chimney OffloadÆôÓÃ³É¹¦', 'SystemOptimizer');
+        LogManager.logDebug('TCP Chimney Offloadï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
         return true;
       } else {
-        LogManager.logWarning('TCP Chimney OffloadÆôÓÃÊ§°Ü£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©', 'SystemOptimizer');
+        LogManager.logWarning('TCP Chimney Offloadï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
-      LogManager.logError('TCP Chimney OffloadÆôÓÃÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('TCP Chimney Offloadï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÓÅ»¯TCPÓµÈû¿ØÖÆËã·¨
+  /// ï¿½Å»ï¿½TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨
   Future<bool> _optimizeTcpCongestionControl() async {
     try {
       final result = await runExecutableArguments('powershell', [
@@ -2831,22 +2922,22 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('TCPÓµÈû¿ØÖÆËã·¨ÓÅ»¯³É¹¦', 'SystemOptimizer');
+        LogManager.logDebug('TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½Å»ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
         return true;
       } else {
-        LogManager.logWarning('TCPÓµÈû¿ØÖÆËã·¨ÓÅ»¯Ê§°Ü£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©', 'SystemOptimizer');
+        LogManager.logWarning('TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½Å»ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
-      LogManager.logError('TCPÓµÈû¿ØÖÆËã·¨ÓÅ»¯Òì³£: $e', 'SystemOptimizer');
+      LogManager.logError('TCPÓµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½Å»ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÓÅ»¯MTUÉèÖÃ
+  /// ï¿½Å»ï¿½MTUï¿½ï¿½ï¿½ï¿½
   Future<bool> _optimizeMtuSettings() async {
     try {
-      // ³¢ÊÔÎªÖ÷ÒªÍøÂçÊÊÅäÆ÷ÉèÖÃ×î¼ÑMTU
+      // ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½MTU
       final getAdaptersScript = '''
         \$adapters = Get-NetAdapter | Where-Object {\$_.Status -eq 'Up'} | Select-Object -First 1
         if (\$adapters) {
@@ -2862,35 +2953,35 @@ class SystemOptimizer {
       ]);
       
       if (result.exitCode == 0) {
-        LogManager.logDebug('MTUÉèÖÃÓÅ»¯³É¹¦', 'SystemOptimizer');
+        LogManager.logDebug('MTUï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
         return true;
       } else {
-        LogManager.logWarning('MTUÉèÖÃÓÅ»¯Ê§°Ü£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©', 'SystemOptimizer');
+        LogManager.logWarning('MTUï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½', 'SystemOptimizer');
         return false;
       }
     } catch (e) {
-      LogManager.logError('MTUÉèÖÃÓÅ»¯Òì³£: $e', 'SystemOptimizer');
+      LogManager.logError('MTUï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
   
-  /// ÖØÖÃWinsock
+  /// ï¿½ï¿½ï¿½ï¿½Winsock
   Future<bool> _resetWinsock() async {
-    LogManager.logDebug('ÖØÖÃWinsock', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Winsock', 'SystemOptimizer');
     
     try {
       _checkIfCanceled();
       
       if (!kIsWeb && io.Platform.isWindows) {
-        // ÖØÖÃWinsockÄ¿Â¼
+        // ï¿½ï¿½ï¿½ï¿½WinsockÄ¿Â¼
         final resetResult = await runExecutableArguments('netsh', ['winsock', 'reset']);
         
         if (resetResult.exitCode == 0) {
-          LogManager.logInfo('WinsockÖØÖÃ³É¹¦', 'SystemOptimizer');
-          LogManager.logWarning('WinsockÒÑÖØÖÃ£¬½¨ÒéÖØÆô¼ÆËã»úÒÔÓ¦ÓÃ¸ü¸Ä', 'SystemOptimizer');
+          LogManager.logInfo('Winsockï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
+          LogManager.logWarning('Winsockï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ã¸ï¿½ï¿½ï¿½', 'SystemOptimizer');
           return true;
         } else {
-          LogManager.logError('WinsockÖØÖÃÊ§°Ü: ${resetResult.stdout}', 'SystemOptimizer');
+          LogManager.logError('Winsockï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: ${resetResult.stdout}', 'SystemOptimizer');
           return false;
         }
       }
@@ -2899,22 +2990,22 @@ class SystemOptimizer {
       if (e is OperationCanceledError) {
         rethrow;
       }
-      LogManager.logError('ÖØÖÃWinsockÊ±·¢ÉúÒì³£: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½WinsockÊ±ï¿½ï¿½ï¿½ï¿½ï¿½ì³£: $e', 'SystemOptimizer');
       return false;
     }
   }
           final result = await runExecutableArguments('ipconfig', ['/flushdns']);
           if (result.exitCode == 0 &&
-              result.stdout.toString().contains('DNS ½âÎö»º´æÒÑ³É¹¦Ë¢ĞÂ')) {
-            LogManager.logInfo('DNS»º´æÇåÀí³É¹¦', 'SystemOptimizer');
+              result.stdout.toString().contains('DNS ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ³É¹ï¿½Ë¢ï¿½ï¿½')) {
+            LogManager.logInfo('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logWarning('DNS»º´æÇåÀíÃüÁîÖ´ĞĞ£¬µ«½á¹û²»·ûºÏÔ¤ÆÚ', 'SystemOptimizer');
+            LogManager.logWarning('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½', 'SystemOptimizer');
             return false;
           }
         } else if (io.Platform.isMacOS) {
-          // MacOSÇåÀíDNS»º´æµÄÃüÁî
-          // ²»Í¬°æ±¾µÄmacOS¿ÉÄÜÊ¹ÓÃ²»Í¬µÄÃüÁî
+          // MacOSï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+          // ï¿½ï¿½Í¬ï¿½æ±¾ï¿½ï¿½macOSï¿½ï¿½ï¿½ï¿½Ê¹ï¿½Ã²ï¿½Í¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
           final commands = [
             ['sudo', 'killall', '-HUP', 'mDNSResponder'],
             ['sudo', 'killall', '-HUP', 'mDNSResponderHelper'],
@@ -2925,94 +3016,94 @@ class SystemOptimizer {
             try {
               final result = await runExecutableArguments(cmd[0], cmd.sublist(1));
               if (result.exitCode == 0) {
-                LogManager.logInfo('MacOS DNS»º´æÇåÀí³É¹¦', 'SystemOptimizer');
+                LogManager.logInfo('MacOS DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
                 return true;
               }
             } catch (e) {
-              // Èç¹ûÒ»¸öÃüÁîÊ§°Ü£¬³¢ÊÔÏÂÒ»¸ö
-              LogManager.logDebug('³¢ÊÔÃüÁî $cmd Ê§°Ü: $e', 'SystemOptimizer');
+              // ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½
+              LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ $cmd Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
             }
           }
           
-          // Èç¹ûËùÓĞÃüÁî¶¼Ê§°ÜÁË
-          LogManager.logWarning('MacOS DNS»º´æÇåÀíÊ§°Ü£¬¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ', 'SystemOptimizer');
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î¶¼Ê§ï¿½ï¿½ï¿½ï¿½
+          LogManager.logWarning('MacOS DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½', 'SystemOptimizer');
           return false;
         } else if (io.Platform.isLinux) {
-          // LinuxÇåÀíDNS»º´æµÄÃüÁî
-          // ³¢ÊÔÊ¹ÓÃsystemd-resolved£¨½ÏĞÂµÄLinuxÏµÍ³£©
+          // Linuxï¿½ï¿½ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+          // ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½systemd-resolvedï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½LinuxÏµÍ³ï¿½ï¿½
           try {
             final result = await runExecutableArguments('sudo', ['systemctl', 'restart', 'systemd-resolved']);
             if (result.exitCode == 0) {
-              LogManager.logInfo('Linux DNS»º´æÇåÀí³É¹¦ (systemd-resolved)', 'SystemOptimizer');
+              LogManager.logInfo('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ (systemd-resolved)', 'SystemOptimizer');
               return true;
             }
           } catch (e) {
-            LogManager.logDebug('³¢ÊÔsystemd-resolvedÃüÁîÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½systemd-resolvedï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
           
-          // ³¢ÊÔÊ¹ÓÃdns-clean£¨Ò»Ğ©½Ï¾ÉµÄÏµÍ³£©
+          // ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½dns-cleanï¿½ï¿½Ò»Ğ©ï¿½Ï¾Éµï¿½ÏµÍ³ï¿½ï¿½
           try {
             final result = await runExecutableArguments('sudo', ['service', 'dns-clean', 'restart']);
             if (result.exitCode == 0) {
-              LogManager.logInfo('Linux DNS»º´æÇåÀí³É¹¦ (dns-clean)', 'SystemOptimizer');
+              LogManager.logInfo('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ (dns-clean)', 'SystemOptimizer');
               return true;
             }
           } catch (e) {
-            LogManager.logDebug('³¢ÊÔdns-cleanÃüÁîÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½dns-cleanï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
           
-          // ³¢ÊÔÖ±½ÓÇå³ınscd»º´æ
+          // ï¿½ï¿½ï¿½ï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½nscdï¿½ï¿½ï¿½ï¿½
           try {
             final result = await runExecutableArguments('sudo', ['nscd', '-i', 'hosts']);
             if (result.exitCode == 0) {
-              LogManager.logInfo('Linux DNS»º´æÇåÀí³É¹¦ (nscd)', 'SystemOptimizer');
+              LogManager.logInfo('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ (nscd)', 'SystemOptimizer');
               return true;
             }
           } catch (e) {
-            LogManager.logDebug('³¢ÊÔnscdÃüÁîÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½nscdï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
           
-          LogManager.logWarning('Linux DNS»º´æÇåÀíÊ§°Ü£¬¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ»ò²»Ö§³Öµ±Ç°µÄDNS½âÎöÆ÷', 'SystemOptimizer');
+          LogManager.logWarning('Linux DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş»ï¿½Ö§ï¿½Öµï¿½Ç°ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
           return false;
         } else {
-          LogManager.logWarning('µ±Ç°Æ½Ì¨²»Ö§³ÖDNS»º´æÇåÀí', 'SystemOptimizer');
+          LogManager.logWarning('ï¿½ï¿½Ç°Æ½Ì¨ï¿½ï¿½Ö§ï¿½ï¿½DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
         }
       }
     } catch (e) {
-      LogManager.logError('DNS»º´æÇåÀíÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
     return false;
   }
 
-  /// ÊÍ·Å²¢¸üĞÂDHCP×âÔ¼
+  /// ï¿½Í·Å²ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
   Future<bool> _releaseRenewDhcp() async {
-    LogManager.logDebug('ÊÍ·Å²¢¸üĞÂDHCP×âÔ¼', 'SystemOptimizer');
+    LogManager.logDebug('ï¿½Í·Å²ï¿½ï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼', 'SystemOptimizer');
 
     try {
       if (!kIsWeb) {
         if (io.Platform.isWindows) {
-          // ÏÈÊÍ·Å
+          // ï¿½ï¿½ï¿½Í·ï¿½
           await runExecutableArguments('ipconfig', ['/release']);
           await Future.delayed(Duration(seconds: 1));
-          // ÔÙ¸üĞÂ
+          // ï¿½Ù¸ï¿½ï¿½ï¿½
           final renewResult = await runExecutableArguments('ipconfig', ['/renew']);
 
           if (renewResult.exitCode == 0) {
-            LogManager.logInfo('DHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
+            LogManager.logInfo('DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logWarning('DHCP×âÔ¼¸üĞÂÊ§°Ü', 'SystemOptimizer');
+            LogManager.logWarning('DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½', 'SystemOptimizer');
             return false;
           }
         } else if (io.Platform.isMacOS) {
-          // MacOS¸üĞÂDHCP×âÔ¼
+          // MacOSï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
           try {
-            // »ñÈ¡»î¶¯ÍøÂç½Ó¿ÚÁĞ±í
+            // ï¿½ï¿½È¡ï¿½î¶¯ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½Ğ±ï¿½
             final interfacesResult = await runExecutableArguments('ifconfig', ['-l']);
             if (interfacesResult.exitCode == 0) {
               final interfaces = interfacesResult.stdout.toString().trim().split(' ');
               
-              // ¹ıÂË³ö¿ÉÄÜµÄÍøÂç½Ó¿Ú£¨ÅÅ³ı»Ø»·½Ó¿ÚµÈ£©
+              // ï¿½ï¿½ï¿½Ë³ï¿½ï¿½ï¿½ï¿½Üµï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú£ï¿½ï¿½Å³ï¿½ï¿½Ø»ï¿½ï¿½Ó¿ÚµÈ£ï¿½
               final networkInterfaces = interfaces.where((iface) {
                 return iface.isNotEmpty && 
                        !iface.startsWith('lo') && 
@@ -3021,150 +3112,150 @@ class SystemOptimizer {
               }).toList();
               
               if (networkInterfaces.isNotEmpty) {
-                // ¶ÔÓÚÃ¿¸öÍøÂç½Ó¿Ú£¬³¢ÊÔ¹Ø±ÕºÍÖØĞÂÆôÓÃDHCP
+                // ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú£ï¿½ï¿½ï¿½ï¿½Ô¹Ø±Õºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½DHCP
                 for (final iface in networkInterfaces) {
                   try {
-                    // ¹Ø±ÕDHCP
+                    // ï¿½Ø±ï¿½DHCP
                     await runExecutableArguments('sudo', ['ipconfig', 'set', iface, 'BOOTP']);
                     await Future.delayed(Duration(milliseconds: 500));
-                    // ÖØĞÂÆôÓÃDHCP
+                    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½DHCP
                     final result = await runExecutableArguments('sudo', ['ipconfig', 'set', iface, 'DHCP']);
                     
                     if (result.exitCode == 0) {
-                      LogManager.logInfo('MacOS $iface ½Ó¿ÚDHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
-                      // ³É¹¦¸üĞÂÒ»¸ö½Ó¿Ú¾Í·µ»Ø³É¹¦
+                      LogManager.logInfo('MacOS $iface ï¿½Ó¿ï¿½DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
+                      // ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ó¿Ú¾Í·ï¿½ï¿½Ø³É¹ï¿½
                       return true;
                     }
                   } catch (e) {
-                    LogManager.logDebug('MacOS $iface ½Ó¿ÚDHCP¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+                    LogManager.logDebug('MacOS $iface ï¿½Ó¿ï¿½DHCPï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
                   }
                 }
               }
             }
           } catch (e) {
-            LogManager.logError('MacOS DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logError('MacOS DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
           
-          LogManager.logWarning('MacOS DHCP×âÔ¼¸üĞÂÊ§°Ü£¬¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ', 'SystemOptimizer');
+          LogManager.logWarning('MacOS DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½', 'SystemOptimizer');
           return false;
         } else if (io.Platform.isLinux) {
-          // Linux¸üĞÂDHCP×âÔ¼
+          // Linuxï¿½ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
           try {
-            // »ñÈ¡ÍøÂç½Ó¿ÚÁĞ±í
+            // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½Ğ±ï¿½
             final interfacesResult = await runExecutableArguments('ip', ['link', 'show']);
             if (interfacesResult.exitCode == 0) {
               final output = interfacesResult.stdout.toString();
               final interfaceLines = output.split('\n').where((line) => line.contains('state')).toList();
               
-              // ÌáÈ¡½Ó¿ÚÃû³Æ
+              // ï¿½ï¿½È¡ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½
               final networkInterfaces = interfaceLines.map((line) {
                 final parts = line.split(':');
                 return parts.length > 1 ? parts[1].trim() : null;
               }).where((iface) => iface != null && iface != 'lo').toList().cast<String>();
               
               if (networkInterfaces.isNotEmpty) {
-                // ¶ÔÓÚÃ¿¸öÍøÂç½Ó¿Ú£¬³¢ÊÔÊÍ·ÅºÍ¸üĞÂDHCP×âÔ¼
+                // ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í·ÅºÍ¸ï¿½ï¿½ï¿½DHCPï¿½ï¿½Ô¼
                 for (final iface in networkInterfaces) {
                   try {
-                    // ÊÍ·Å×âÔ¼
+                    // ï¿½Í·ï¿½ï¿½ï¿½Ô¼
                     await runExecutableArguments('sudo', ['dhclient', '-r', iface]);
                     await Future.delayed(Duration(milliseconds: 500));
-                    // ÇëÇóĞÂ×âÔ¼
+                    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¼
                     final result = await runExecutableArguments('sudo', ['dhclient', iface]);
                     
                     if (result.exitCode == 0 || result.exitCode == 1) {
-                      // dhclientÔÚ³É¹¦Ê±¿ÉÄÜ·µ»Ø0»ò1£¨È¡¾öÓÚ°æ±¾£©
-                      LogManager.logInfo('Linux $iface ½Ó¿ÚDHCP×âÔ¼¸üĞÂ³É¹¦', 'SystemOptimizer');
-                      // ³É¹¦¸üĞÂÒ»¸ö½Ó¿Ú¾Í·µ»Ø³É¹¦
+                      // dhclientï¿½Ú³É¹ï¿½Ê±ï¿½ï¿½ï¿½Ü·ï¿½ï¿½ï¿½0ï¿½ï¿½1ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ú°æ±¾ï¿½ï¿½
+                      LogManager.logInfo('Linux $iface ï¿½Ó¿ï¿½DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½Â³É¹ï¿½', 'SystemOptimizer');
+                      // ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ó¿Ú¾Í·ï¿½ï¿½Ø³É¹ï¿½
                       return true;
                     }
                   } catch (e) {
-                    LogManager.logDebug('Linux $iface ½Ó¿ÚDHCP¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+                    LogManager.logDebug('Linux $iface ï¿½Ó¿ï¿½DHCPï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
                   }
                 }
               }
             }
           } catch (e) {
-            LogManager.logError('Linux DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logError('Linux DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
           
-          LogManager.logWarning('Linux DHCP×âÔ¼¸üĞÂÊ§°Ü£¬¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ', 'SystemOptimizer');
+          LogManager.logWarning('Linux DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½', 'SystemOptimizer');
           return false;
         } else {
-          LogManager.logWarning('µ±Ç°Æ½Ì¨²»Ö§³ÖDHCP×âÔ¼¸üĞÂ', 'SystemOptimizer');
+          LogManager.logWarning('ï¿½ï¿½Ç°Æ½Ì¨ï¿½ï¿½Ö§ï¿½ï¿½DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
         }
       }
     } catch (e) {
-      LogManager.logError('DHCP×âÔ¼¸üĞÂÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('DHCPï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
     return false;
   }
 
-  /// ÓÅ»¯TCP/IPÉèÖÃ
+  /// ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½
   Future<List<String>> _optimizeTcpIpSettings() async {
-    LogManager.logInfo('¿ªÊ¼ÓÅ»¯TCP/IPÉèÖÃ', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½Å»ï¿½TCP/IPï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
     final optimizedSettings = <String>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // ¼ì²éÊÇ·ñÎª¹ÜÀíÔ±È¨ÏŞ
+        // ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Îªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½
         final isAdmin = await _isRunningAsAdmin();
 
-        // ¼ì²âTCP×Ô¶¯µ÷ÓÅ¼¶±ğ
-        LogManager.logDebug('¼ì²âTCP×Ô¶¯µ÷ÓÅ¼¶±ğ', 'SystemOptimizer');
-        // Ö´ĞĞÃüÁîµ«²»Ê¹ÓÃ½á¹û£¬½öÓÃÓÚÈÕÖ¾¼ÇÂ¼
+        // ï¿½ï¿½ï¿½TCPï¿½Ô¶ï¿½ï¿½ï¿½ï¿½Å¼ï¿½ï¿½ï¿½
+        LogManager.logDebug('ï¿½ï¿½ï¿½TCPï¿½Ô¶ï¿½ï¿½ï¿½ï¿½Å¼ï¿½ï¿½ï¿½', 'SystemOptimizer');
+        // Ö´ï¿½ï¿½ï¿½ï¿½ï¿½îµ«ï¿½ï¿½Ê¹ï¿½Ã½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½Â¼
         await runExecutableArguments('netsh', ['int', 'tcp', 'show', 'global']);
 
         if (isAdmin) {
-          LogManager.logDebug('ÒÔ¹ÜÀíÔ±È¨ÏŞÖ´ĞĞTCP/IPÓÅ»¯', 'SystemOptimizer');
+          LogManager.logDebug('ï¿½Ô¹ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½Ö´ï¿½ï¿½TCP/IPï¿½Å»ï¿½', 'SystemOptimizer');
 
-          // ÖØÖÃTCP/IPÕ»
-          LogManager.logDebug('ÖØÖÃTCP/IPÕ»', 'SystemOptimizer');
+          // ï¿½ï¿½ï¿½ï¿½TCP/IPÕ»
+          LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½TCP/IPÕ»', 'SystemOptimizer');
           final resetResult =
               await runExecutableArguments('netsh', ['int', 'ip', 'reset']);
 
           if (resetResult.exitCode == 0) {
-            optimizedSettings.add('TCP/IPÕ»ÖØÖÃ');
+            optimizedSettings.add('TCP/IPÕ»ï¿½ï¿½ï¿½ï¿½');
           } else {
-            LogManager.logWarning('TCP/IPÕ»ÖØÖÃÊ§°Ü£¬¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ', 'SystemOptimizer');
+            LogManager.logWarning('TCP/IPÕ»ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½', 'SystemOptimizer');
           }
           
-          // ÉèÖÃTCP´°¿Ú×Ô¶¯µ÷Ğ³¼¶±ğ
-          LogManager.logDebug('ÉèÖÃTCP´°¿Ú×Ô¶¯µ÷Ğ³¼¶±ğ', 'SystemOptimizer');
+          // ï¿½ï¿½ï¿½ï¿½TCPï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½Ğ³ï¿½ï¿½ï¿½ï¿½
+          LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½TCPï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½Ğ³ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
           final tcpResult = await runExecutableArguments('netsh',
               ['int', 'tcp', 'set', 'global', 'autotuninglevel=normal']);
 
           if (tcpResult.exitCode == 0) {
-            optimizedSettings.add('TCP´°¿Ú×Ô¶¯µ÷Ğ³ÉèÖÃ');
+            optimizedSettings.add('TCPï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½Ğ³ï¿½ï¿½ï¿½ï¿½');
           } else {
-            LogManager.logWarning('TCP´°¿Ú×Ô¶¯µ÷Ğ³ÉèÖÃÊ§°Ü£¬¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ', 'SystemOptimizer');
+            LogManager.logWarning('TCPï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½Ğ³ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½', 'SystemOptimizer');
           }
 
-          // ÉèÖÃ½ÓÊÕ»º³åÇø´óĞ¡
+          // ï¿½ï¿½ï¿½Ã½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¡
           try {
-            LogManager.logDebug('ÓÅ»¯TCP½ÓÊÕ»º³åÇø´óĞ¡', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¡', 'SystemOptimizer');
             final bufferResult = await runExecutableArguments(
                 'netsh', ['int', 'tcp', 'set', 'global', 'rss=enabled']);
             if (bufferResult.exitCode == 0) {
-              optimizedSettings.add('TCP½ÓÊÕ»º³åÇøÓÅ»¯');
+              optimizedSettings.add('TCPï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½');
             }
           } catch (e) {
-            LogManager.logDebug('TCP½ÓÊÕ»º³åÇøÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+            LogManager.logDebug('TCPï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
         } else {
-          LogManager.logWarning('TCP/IPÉèÖÃÓÅ»¯ĞèÒª¹ÜÀíÔ±È¨ÏŞ', 'SystemOptimizer');
-          optimizedSettings.add('TCP/IPÉèÖÃ¼ì²â£¨ÎŞÈ¨ÏŞĞŞ¸Ä£©');
+          LogManager.logWarning('TCP/IPï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½ï¿½', 'SystemOptimizer');
+          optimizedSettings.add('TCP/IPï¿½ï¿½ï¿½Ã¼ï¿½â£¨ï¿½ï¿½È¨ï¿½ï¿½ï¿½Ş¸Ä£ï¿½');
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        LogManager.logDebug('Ö´ĞĞMacOS TCP/IPÓÅ»¯', 'SystemOptimizer');
+        LogManager.logDebug('Ö´ï¿½ï¿½MacOS TCP/IPï¿½Å»ï¿½', 'SystemOptimizer');
         
         try {
-          // »ñÈ¡µ±Ç°ÍøÂç½Ó¿ÚĞÅÏ¢
-          LogManager.logDebug('»ñÈ¡ÍøÂç½Ó¿ÚĞÅÏ¢', 'SystemOptimizer');
+          // ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½Ï¢
+          LogManager.logDebug('ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½Ï¢', 'SystemOptimizer');
           await runExecutableArguments('ifconfig', []);
           
-          // ÓÅ»¯TCPÁ¬½Ó²ÎÊı
-          LogManager.logDebug('ÓÅ»¯TCPÁ¬½Ó²ÎÊı', 'SystemOptimizer');
+          // ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½Ó²ï¿½ï¿½ï¿½
+          LogManager.logDebug('ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½Ó²ï¿½ï¿½ï¿½', 'SystemOptimizer');
           final tcpParams = [
             ['sysctl', ['-w', 'net.inet.tcp.win_scale_factor=8']],
             ['sysctl', ['-w', 'net.inet.tcp.autorcvbufmax=16777216']],
@@ -3175,33 +3266,33 @@ class SystemOptimizer {
             try {
               final result = await runExecutableArguments(param[0] as String, param[1] as List<String>);
               if (result.exitCode == 0) {
-                optimizedSettings.add('MacOS TCP²ÎÊıÓÅ»¯');
-                break; // Ö»ÒªÒ»¸ö³É¹¦¾Í¼ÇÂ¼Ò»´Î
+                optimizedSettings.add('MacOS TCPï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½');
+                break; // Ö»ÒªÒ»ï¿½ï¿½ï¿½É¹ï¿½ï¿½Í¼ï¿½Â¼Ò»ï¿½ï¿½
               }
             } catch (e) {
-              LogManager.logDebug('MacOS TCP²ÎÊıÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+              LogManager.logDebug('MacOS TCPï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
             }
           }
           
-          // Çå³ıARP»º´æ
-          LogManager.logDebug('Çå³ıARP»º´æ', 'SystemOptimizer');
+          // ï¿½ï¿½ï¿½ARPï¿½ï¿½ï¿½ï¿½
+          LogManager.logDebug('ï¿½ï¿½ï¿½ARPï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
           try {
             final arpResult = await runExecutableArguments('sudo', ['arp', '-a', '-d']);
             if (arpResult.exitCode == 0) {
-              optimizedSettings.add('ARP»º´æÇåÀí');
+              optimizedSettings.add('ARPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½');
             }
           } catch (e) {
-            LogManager.logDebug('ARP»º´æÇåÀíÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logDebug('ARPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
         } catch (e) {
-          LogManager.logWarning('MacOS TCP/IPÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+          LogManager.logWarning('MacOS TCP/IPï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        LogManager.logDebug('Ö´ĞĞLinux TCP/IPÓÅ»¯', 'SystemOptimizer');
+        LogManager.logDebug('Ö´ï¿½ï¿½Linux TCP/IPï¿½Å»ï¿½', 'SystemOptimizer');
         
         try {
-          // ÓÅ»¯TCP»º³åÇøÉèÖÃ
-          LogManager.logDebug('ÓÅ»¯TCP»º³åÇøÉèÖÃ', 'SystemOptimizer');
+          // ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+          LogManager.logDebug('ï¿½Å»ï¿½TCPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
           final tcpSettings = [
             ['sudo', ['sysctl', '-w', 'net.core.rmem_max=16777216']],
             ['sudo', ['sysctl', '-w', 'net.core.wmem_max=16777216']],
@@ -3218,139 +3309,139 @@ class SystemOptimizer {
                 settingsApplied = true;
               }
             } catch (e) {
-              LogManager.logDebug('Linux TCP²ÎÊıÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+              LogManager.logDebug('Linux TCPï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
             }
           }
           
           if (settingsApplied) {
-            optimizedSettings.add('Linux TCP»º³åÇøÓÅ»¯');
+            optimizedSettings.add('Linux TCPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½');
             
-            // ±£´æÉèÖÃµ½sysctl.conf£¨Èç¹ûĞèÒª£©
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½sysctl.confï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½
             try {
               await runExecutableArguments('sudo', ['sysctl', '-p']);
             } catch (e) {
-              LogManager.logDebug('±£´æsysctlÉèÖÃÊ§°Ü: $e', 'SystemOptimizer');
+              LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½sysctlï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
             }
           }
           
-          // Çå³ıARP»º´æ
-          LogManager.logDebug('Çå³ıARP»º´æ', 'SystemOptimizer');
+          // ï¿½ï¿½ï¿½ARPï¿½ï¿½ï¿½ï¿½
+          LogManager.logDebug('ï¿½ï¿½ï¿½ARPï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
           try {
             final arpResult = await runExecutableArguments('sudo', ['ip', 'neighbor', 'flush', 'all']);
             if (arpResult.exitCode == 0) {
-              optimizedSettings.add('ARP»º´æÇåÀí');
+              optimizedSettings.add('ARPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½');
             }
           } catch (e) {
-            LogManager.logDebug('ARP»º´æÇåÀíÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logDebug('ARPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
         } catch (e) {
-          LogManager.logWarning('Linux TCP/IPÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+          LogManager.logWarning('Linux TCP/IPï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
         }
       }
 
-      LogManager.logInfo('TCP/IPÉèÖÃÓÅ»¯Íê³É£¬³É¹¦ÓÅ»¯ÏîÄ¿Êı: ${optimizedSettings.length}',
+      LogManager.logInfo('TCP/IPï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½É£ï¿½ï¿½É¹ï¿½ï¿½Å»ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½: ${optimizedSettings.length}',
           'SystemOptimizer');
     } catch (e) {
-      LogManager.logError('TCP/IPÉèÖÃÓÅ»¯Ê§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('TCP/IPï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return optimizedSettings;
   }
 
-  /// ÖØÖÃWinsockÉèÖÃ
+  /// ï¿½ï¿½ï¿½ï¿½Winsockï¿½ï¿½ï¿½ï¿½
   Future<bool> _resetWinsock() async {
-    LogManager.logInfo('¿ªÊ¼ÍøÂçÖØÖÃ²Ù×÷', 'SystemOptimizer');
+    LogManager.logInfo('ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã²ï¿½ï¿½ï¿½', 'SystemOptimizer');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // ¼ì²é²¢È·ÈÏÎ£ÏÕ²Ù×÷
-        if (!await _confirmDangerousAction('ÖØÖÃWinsockÉèÖÃ£¨¿ÉÄÜĞèÒªÖØÆô£©')) {
-          LogManager.logInfo('ÓÃ»§È¡ÏûÖØÖÃWinsockÉèÖÃ', 'SystemOptimizer');
-          // ÈÔÈ»Ö´ĞĞ×´Ì¬¼ì²é
+        // ï¿½ï¿½é²¢È·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½
+        if (!await _confirmDangerousAction('ï¿½ï¿½ï¿½ï¿½Winsockï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½')) {
+          LogManager.logInfo('ï¿½Ã»ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Winsockï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
+          // ï¿½ï¿½È»Ö´ï¿½ï¿½×´Ì¬ï¿½ï¿½ï¿½
           final checkResult = await runExecutableArguments(
               'netsh', ['winsock', 'show', 'catalog']);
           return checkResult.exitCode == 0;
         }
 
-        // ÖØÖÃWinsockÄ¿Â¼
-        LogManager.logDebug('Ö´ĞĞWinsockÖØÖÃÃüÁî', 'SystemOptimizer');
+        // ï¿½ï¿½ï¿½ï¿½WinsockÄ¿Â¼
+        LogManager.logDebug('Ö´ï¿½ï¿½Winsockï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
         final result =
             await runExecutableArguments('netsh', ['winsock', 'reset']);
 
         if (result.exitCode == 0) {
-          LogManager.logInfo('WinsockÖØÖÃ³É¹¦', 'SystemOptimizer');
+          LogManager.logInfo('Winsockï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
           return true;
         } else {
           LogManager.logError(
-              'WinsockÖØÖÃÊ§°Ü£¬´íÎóÂë: ${result.exitCode}', 'SystemOptimizer');
-          LogManager.logError('´íÎóÊä³ö: ${result.stderr}', 'SystemOptimizer');
-          // ³¢ÊÔ¼ì²éµ±Ç°×´Ì¬
+              'Winsockï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${result.exitCode}', 'SystemOptimizer');
+          LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${result.stderr}', 'SystemOptimizer');
+          // ï¿½ï¿½ï¿½Ô¼ï¿½éµ±Ç°×´Ì¬
           final checkResult = await runExecutableArguments(
               'netsh', ['winsock', 'show', 'catalog']);
           return checkResult.exitCode == 0;
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // ¼ì²é²¢È·ÈÏÎ£ÏÕ²Ù×÷
-        if (!await _confirmDangerousAction('ÖØÖÃÍøÂç½Ó¿Ú£¨¿ÉÄÜĞèÒªÖØÆôÍøÂçÁ¬½Ó£©')) {
-          LogManager.logInfo('ÓÃ»§È¡ÏûMacOSÍøÂçÖØÖÃ', 'SystemOptimizer');
+        // ï¿½ï¿½é²¢È·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½
+        if (!await _confirmDangerousAction('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó£ï¿½')) {
+          LogManager.logInfo('ï¿½Ã»ï¿½È¡ï¿½ï¿½MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
           return false;
         }
 
-        LogManager.logDebug('Ö´ĞĞMacOSÍøÂçÖØÖÃ²Ù×÷', 'SystemOptimizer');
+        LogManager.logDebug('Ö´ï¿½ï¿½MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã²ï¿½ï¿½ï¿½', 'SystemOptimizer');
         
-        // »ñÈ¡»îÔ¾µÄÍøÂç½Ó¿Ú
+        // ï¿½ï¿½È¡ï¿½ï¿½Ô¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½
         final ifconfigResult = await runExecutableArguments('ifconfig', []);
         if (ifconfigResult.exitCode == 0) {
           final output = ifconfigResult.stdout.toString();
           
-          // ²éÕÒ²¢ÖØÖÃÖ÷ÒªÍøÂç½Ó¿Ú£¨Í¨³£ÊÇen0»òen1£©
+          // ï¿½ï¿½ï¿½Ò²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ó¿Ú£ï¿½Í¨ï¿½ï¿½ï¿½ï¿½en0ï¿½ï¿½en1ï¿½ï¿½
           final interfaces = ['en0', 'en1'];
           bool resetSuccess = false;
           
           for (var interface in interfaces) {
             if (output.contains(interface)) {
               try {
-                LogManager.logDebug('ÖØÖÃÍøÂç½Ó¿Ú: $interface', 'SystemOptimizer');
+                LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½: $interface', 'SystemOptimizer');
                 
-                // ¹Ø±Õ½Ó¿Ú
+                // ï¿½Ø±Õ½Ó¿ï¿½
                 final downResult = await runExecutableArguments('sudo', ['ifconfig', interface, 'down']);
                 
                 if (downResult.exitCode == 0) {
-                  // ¶ÌÔİÑÓ³Ù
+                  // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½
                   await Future.delayed(Duration(milliseconds: 1000));
                   
-                  // ÆôÓÃ½Ó¿Ú
+                  // ï¿½ï¿½ï¿½Ã½Ó¿ï¿½
                   final upResult = await runExecutableArguments('sudo', ['ifconfig', interface, 'up']);
                   
                   if (upResult.exitCode == 0) {
-                    LogManager.logInfo('ÍøÂç½Ó¿Ú $interface ÖØÖÃ³É¹¦', 'SystemOptimizer');
+                    LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interface ï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
                     resetSuccess = true;
                     break;
                   }
                 }
               } catch (e) {
-                LogManager.logDebug('ÖØÖÃÍøÂç½Ó¿Ú $interface Ê§°Ü: $e', 'SystemOptimizer');
+                LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interface Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
               }
             }
           }
           
           if (resetSuccess) {
-            LogManager.logInfo('MacOSÍøÂçÖØÖÃ³É¹¦', 'SystemOptimizer');
+            LogManager.logInfo('MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
             return true;
           } else {
-            LogManager.logWarning('Î´ÕÒµ½¿ÉÖØÖÃµÄÍøÂç½Ó¿Ú', 'SystemOptimizer');
+            LogManager.logWarning('Î´ï¿½Òµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½', 'SystemOptimizer');
           }
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // ¼ì²é²¢È·ÈÏÎ£ÏÕ²Ù×÷
-        if (!await _confirmDangerousAction('ÖØÖÃÍøÂç·şÎñ£¨¿ÉÄÜĞèÒªÖØÆôÍøÂçÁ¬½Ó£©')) {
-          LogManager.logInfo('ÓÃ»§È¡ÏûLinuxÍøÂçÖØÖÃ', 'SystemOptimizer');
+        // ï¿½ï¿½é²¢È·ï¿½ï¿½Î£ï¿½Õ²ï¿½ï¿½ï¿½
+        if (!await _confirmDangerousAction('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ñ£¨¿ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó£ï¿½')) {
+          LogManager.logInfo('ï¿½Ã»ï¿½È¡ï¿½ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', 'SystemOptimizer');
           return false;
         }
 
-        LogManager.logDebug('Ö´ĞĞLinuxÍøÂçÖØÖÃ²Ù×÷', 'SystemOptimizer');
+        LogManager.logDebug('Ö´ï¿½ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã²ï¿½ï¿½ï¿½', 'SystemOptimizer');
         
-        // ³¢ÊÔ²»Í¬µÄLinuxÍøÂç·şÎñÖØÆô·½·¨
+        // ï¿½ï¿½ï¿½Ô²ï¿½Í¬ï¿½ï¿½Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         final restartCommands = [
           ['sudo', ['systemctl', 'restart', 'networking']],
           ['sudo', ['systemctl', 'restart', 'NetworkManager']],
@@ -3361,28 +3452,28 @@ class SystemOptimizer {
         
         for (var command in restartCommands) {
           try {
-            LogManager.logDebug('³¢ÊÔÖØÆôÍøÂç·şÎñ: ${(command[1] as List<String>).join(' ')}', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: ${(command[1] as List<String>).join(' ')}', 'SystemOptimizer');
             final result = await runExecutableArguments(command[0] as String, command[1] as List<String>);
             
             if (result.exitCode == 0) {
-              LogManager.logInfo('LinuxÍøÂç·şÎñÖØÆô³É¹¦', 'SystemOptimizer');
+              LogManager.logInfo('Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½', 'SystemOptimizer');
               resetSuccess = true;
               break;
             }
           } catch (e) {
-            LogManager.logDebug('ÖØÆôÍøÂç·şÎñÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
         }
         
         if (!resetSuccess) {
-          // ³¢ÊÔ±¸ÓÃ·½·¨£ºÖØÖÃÍøÂç½Ó¿Ú
+          // ï¿½ï¿½ï¿½Ô±ï¿½ï¿½Ã·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½
           try {
-            LogManager.logDebug('³¢ÊÔÖØÖÃÍøÂç½Ó¿Ú', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½', 'SystemOptimizer');
             final interfacesResult = await runExecutableArguments('ip', ['link', 'show']);
             
             if (interfacesResult.exitCode == 0) {
               final output = interfacesResult.stdout.toString();
-              // ¼òµ¥Æ¥Åä³£¼û½Ó¿ÚÃû£¨Ìø¹ı»·»Ø½Ó¿Ú£©
+              // ï¿½ï¿½Æ¥ï¿½ä³£ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø½Ó¿Ú£ï¿½
               final interfaceRegex = RegExp(r'(eth\d+|wlan\d+|en\w+)');
               final matches = interfaceRegex.allMatches(output);
               
@@ -3390,64 +3481,64 @@ class SystemOptimizer {
                 final interface = match.group(1);
                 if (interface != null) {
                   try {
-                    // ¹Ø±Õ²¢ÖØĞÂÆôÓÃ½Ó¿Ú
+                    // ï¿½Ø±Õ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã½Ó¿ï¿½
                     await runExecutableArguments('sudo', ['ip', 'link', 'set', interface, 'down']);
                     await Future.delayed(Duration(milliseconds: 500));
                     final result = await runExecutableArguments('sudo', ['ip', 'link', 'set', interface, 'up']);
                     
                     if (result.exitCode == 0) {
-                      LogManager.logInfo('ÍøÂç½Ó¿Ú $interface ÖØÖÃ³É¹¦', 'SystemOptimizer');
+                      LogManager.logInfo('ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interface ï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
                       resetSuccess = true;
                       break;
                     }
                   } catch (e) {
-                    LogManager.logDebug('ÖØÖÃÍøÂç½Ó¿Ú $interface Ê§°Ü: $e', 'SystemOptimizer');
+                    LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ $interface Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
                   }
                 }
               }
             }
           } catch (e) {
-            LogManager.logDebug('ÍøÂç½Ó¿ÚÖØÖÃÊ§°Ü: $e', 'SystemOptimizer');
+            LogManager.logDebug('ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
           }
         }
         
         if (resetSuccess) {
-          LogManager.logInfo('LinuxÍøÂçÖØÖÃ³É¹¦', 'SystemOptimizer');
+          LogManager.logInfo('Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã³É¹ï¿½', 'SystemOptimizer');
           return true;
         }
       } else {
-        LogManager.logWarning('µ±Ç°Æ½Ì¨²»Ö§³ÖÍøÂçÖØÖÃ²Ù×÷', 'SystemOptimizer');
+        LogManager.logWarning('ï¿½ï¿½Ç°Æ½Ì¨ï¿½ï¿½Ö§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã²ï¿½ï¿½ï¿½', 'SystemOptimizer');
       }
     } catch (e) {
-      LogManager.logError('ÍøÂçÖØÖÃÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
 
     return false;
   }
   
-  /// »ñÈ¡MacOSÆô¶¯Ïî
+  /// ï¿½ï¿½È¡MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<List<StartupItem>> _getMacOSStartupItems() async {
     final items = <StartupItem>[];
     
     try {
-      // 1. »ñÈ¡µÇÂ¼Ïî£¨Ê¹ÓÃlaunchctlÃüÁî£©
+      // 1. ï¿½ï¿½È¡ï¿½ï¿½Â¼ï¿½î£¨Ê¹ï¿½ï¿½launchctlï¿½ï¿½ï¿½î£©
       final launchctlResult = await runExecutableArguments('launchctl', ['list']);
       if (launchctlResult.exitCode == 0) {
         final output = launchctlResult.stdout.toString();
         final lines = output.split('\n');
         
-        // Ìø¹ı±êÌâĞĞ
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         for (int i = 1; i < lines.length; i++) {
           final line = lines[i].trim();
           if (line.isNotEmpty) {
             final parts = line.split(RegExp(r'\s+'));
             if (parts.length >= 3) {
               final label = parts[2];
-              // ¹ıÂËµôÏµÍ³·şÎñ£¬Ö»»ñÈ¡ÓÃ»§Ïà¹ØµÄÆô¶¯Ïî
+              // ï¿½ï¿½ï¿½Ëµï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½È¡ï¿½Ã»ï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
               if (label.contains('user')) {
                 items.add(StartupItem(
                   name: label,
-                  path: label, // ÔÚMacOSÖĞ£¬ÎÒÃÇÊ¹ÓÃlabel×÷Îª±êÊ¶
+                  path: label, // ï¿½ï¿½MacOSï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½labelï¿½ï¿½Îªï¿½ï¿½Ê¶
                   type: 'launchd',
                 ));
               }
@@ -3456,11 +3547,11 @@ class SystemOptimizer {
         }
       }
       
-      // 2. »ñÈ¡µÇÂ¼ÏîÎÄ¼ş¼ĞÖĞµÄÄÚÈİ
+      // 2. ï¿½ï¿½È¡ï¿½ï¿½Â¼ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ğµï¿½ï¿½ï¿½ï¿½ï¿½
       final userStartupPath = '${io.Platform.environment['HOME']}/Library/LaunchAgents';
       final systemStartupPath = '/Library/LaunchAgents';
       
-      // ¼ì²éÓÃ»§Æô¶¯ÏîÎÄ¼ş¼Ğ
+      // ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
       final userDir = io.Directory(userStartupPath);
       if (await userDir.exists()) {
         final files = userDir.listSync();
@@ -3475,7 +3566,7 @@ class SystemOptimizer {
         }
       }
       
-      // ¼ì²éÏµÍ³Æô¶¯ÏîÎÄ¼ş¼Ğ£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©
+      // ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½
       final systemDir = io.Directory(systemStartupPath);
       if (await systemDir.exists()) {
         try {
@@ -3491,11 +3582,11 @@ class SystemOptimizer {
           }
         } catch (e) {
           LogManager.logWarning(
-              'ÎŞ·¨·ÃÎÊÏµÍ³Æô¶¯ÏîÎÄ¼ş¼Ğ£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©: $e', 'SystemOptimizer');
+              'ï¿½Ş·ï¿½ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½: $e', 'SystemOptimizer');
         }
       }
       
-      // 3. »ñÈ¡ÓÃ»§µÇÂ¼Ïî£¨Ê¹ÓÃosascriptÃüÁî»ñÈ¡UIµÇÂ¼Ïî£©
+      // 3. ï¿½ï¿½È¡ï¿½Ã»ï¿½ï¿½ï¿½Â¼ï¿½î£¨Ê¹ï¿½ï¿½osascriptï¿½ï¿½ï¿½ï¿½ï¿½È¡UIï¿½ï¿½Â¼ï¿½î£©
       final osascriptResult = await runExecutableArguments(
         'osascript',
         [
@@ -3507,13 +3598,13 @@ class SystemOptimizer {
       if (osascriptResult.exitCode == 0) {
         final output = osascriptResult.stdout.toString().trim();
         if (output.isNotEmpty) {
-          // ½âÎö¶ººÅ·Ö¸ôµÄÓ¦ÓÃÃû³ÆÁĞ±í
+          // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å·Ö¸ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½
           final loginItems = output.split(', ');
           for (final item in loginItems) {
             if (item.isNotEmpty) {
               items.add(StartupItem(
                 name: item,
-                path: item, // ÔÚUIµÇÂ¼ÏîÖĞ£¬ÎÒÃÇÖ»ÓĞÓ¦ÓÃÃû³Æ
+                path: item, // ï¿½ï¿½UIï¿½ï¿½Â¼ï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                 type: 'login_item',
               ));
             }
@@ -3521,18 +3612,18 @@ class SystemOptimizer {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡MacOSÆô¶¯ÏîÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡MacOSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
     
     return items;
   }
   
-  /// »ñÈ¡LinuxÆô¶¯Ïî
+  /// ï¿½ï¿½È¡Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   Future<List<StartupItem>> _getLinuxStartupItems() async {
     final items = <StartupItem>[];
     
     try {
-      // 1. ¼ì²ésystemdÓÃ»§·şÎñ
+      // 1. ï¿½ï¿½ï¿½systemdï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½
       final systemdUserResult = await runExecutableArguments(
         'systemctl',
         ['--user', 'list-unit-files', '--type=service']
@@ -3542,7 +3633,7 @@ class SystemOptimizer {
         final output = systemdUserResult.stdout.toString();
         final lines = output.split('\n');
         
-        // Ìø¹ı±êÌâĞĞ
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         for (int i = 1; i < lines.length; i++) {
           final line = lines[i].trim();
           if (line.isNotEmpty) {
@@ -3563,11 +3654,11 @@ class SystemOptimizer {
         }
       }
       
-      // 2. ¼ì²éÆô¶¯Ó¦ÓÃÎÄ¼ş¼Ğ
+      // 2. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
       final autostartPath = '${io.Platform.environment['HOME']}/.config/autostart';
       final globalAutostartPath = '/etc/xdg/autostart';
       
-      // ¼ì²éÓÃ»§×Ô¶¯Æô¶¯ÎÄ¼ş¼Ğ
+      // ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
       final userDir = io.Directory(autostartPath);
       if (await userDir.exists()) {
         final files = userDir.listSync();
@@ -3582,7 +3673,7 @@ class SystemOptimizer {
         }
       }
       
-      // ¼ì²éÈ«¾Ö×Ô¶¯Æô¶¯ÎÄ¼ş¼Ğ
+      // ï¿½ï¿½ï¿½È«ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
       final globalDir = io.Directory(globalAutostartPath);
       if (await globalDir.exists()) {
         try {
@@ -3598,11 +3689,11 @@ class SystemOptimizer {
           }
         } catch (e) {
           LogManager.logWarning(
-              'ÎŞ·¨·ÃÎÊÈ«¾Ö×Ô¶¯Æô¶¯ÎÄ¼ş¼Ğ£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©: $e', 'SystemOptimizer');
+              'ï¿½Ş·ï¿½ï¿½ï¿½ï¿½ï¿½È«ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ô±È¨ï¿½Ş£ï¿½: $e', 'SystemOptimizer');
         }
       }
       
-      // 3. ¼ì²éÆô¶¯½Å±¾£¨ÈçÊÊÓÃ£©
+      // 3. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½
       final rcLocalPath = '/etc/rc.local';
       final rcLocalFile = io.File(rcLocalPath);
       if (await rcLocalFile.exists()) {
@@ -3613,7 +3704,7 @@ class SystemOptimizer {
         ));
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡LinuxÆô¶¯ÏîÊ§°Ü: $e', 'SystemOptimizer');
+      LogManager.logError('ï¿½ï¿½È¡Linuxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: $e', 'SystemOptimizer');
     }
     
     return items;

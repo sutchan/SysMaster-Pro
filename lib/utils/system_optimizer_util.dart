@@ -1,5 +1,8 @@
 ﻿import 'dart:async';
 import 'dart:io';
+import 'dart:math';
+import 'dart:isolate';
+import 'package:logging/logging.dart' as log;
 import 'package:flutter/foundation.dart';
 
 import '../modules/log_manager.dart' as log;
@@ -73,154 +76,356 @@ class SystemOptimizerUtil {
   }
 
   /// 清理系统垃圾文件
+  /// 
+  /// 根据提供的选项执行系统清理操作，包括：
+  /// - 清理临时文件
+  /// - 清理浏览器缓存
+  /// - 清理应用缓存
+  /// - 清理指定目录
+  /// 
+  /// 返回一个包含清理结果统计的映射，包括：
+  /// - deleted: 删除的文件数量
+  /// - skipped: 跳过的文件/目录数量
+  /// - errors: 处理过程中发生的错误数量
+  /// - freedSpace: 释放的磁盘空间（字节）
   Future<Map<String, int>> cleanupSystemTrash(CleanupOptions options) async {
     try {
       // 重置取消状态
       resetCanceledState();
-      final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
+      final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 0};
+      
+      log.LogManager.logInfo('开始系统垃圾文件清理', 'SystemOptimizerUtil');
+      log.LogManager.logDebug('清理选项: 临时文件=${options.includeTemporaryFiles}, ' +
+          '浏览器缓存=${options.includeBrowserCache}, ' +
+          '应用缓存=${options.includeApplicationCache}, ' +
+          '指定目录=${options.directories.length}', 'SystemOptimizerUtil');
 
       // 清理临时文件
       if (options.includeTemporaryFiles) {
         _checkIfCanceled();
-        final tempResult = await _cleanTemporaryFiles();
-        result['deleted'] = (result['deleted'] as int) + (tempResult['deleted'] as int);
-        result['skipped'] = (result['skipped'] as int) + (tempResult['skipped'] as int);
-        result['freedSpace'] = (result['freedSpace'] as int) + (tempResult['freedSpace'] as int);
+        log.LogManager.logInfo('开始清理临时文件', 'SystemOptimizerUtil');
+        try {
+          final tempResult = await _cleanTemporaryFiles();
+          result['deleted'] = (result['deleted'] as int) + (tempResult['deleted'] as int);
+          result['skipped'] = (result['skipped'] as int) + (tempResult['skipped'] as int);
+          result['freedSpace'] = (result['freedSpace'] as int) + (tempResult['freedSpace'] as int);
+          result['errors'] = (result['errors'] as int) + (tempResult['errors'] as int? ?? 0);
+          log.LogManager.logInfo('临时文件清理完成: 删除${tempResult['deleted']}个文件', 'SystemOptimizerUtil');
+        } catch (e) {
+          log.LogManager.logWarning('临时文件清理失败: $e', 'SystemOptimizerUtil');
+          result['errors'] = (result['errors'] as int) + 1;
+        }
       }
 
       // 清理浏览器缓存
       if (options.includeBrowserCache) {
         _checkIfCanceled();
-        final browserResult = await _cleanBrowserCache();
-        result['deleted'] = (result['deleted'] as int) + (browserResult['deleted'] as int);
-        result['skipped'] = (result['skipped'] as int) + (browserResult['skipped'] as int);
-        result['freedSpace'] = (result['freedSpace'] as int) + (browserResult['freedSpace'] as int);
+        log.LogManager.logInfo('开始清理浏览器缓存', 'SystemOptimizerUtil');
+        try {
+          final browserResult = await _cleanBrowserCache();
+          result['deleted'] = (result['deleted'] as int) + (browserResult['deleted'] as int);
+          result['skipped'] = (result['skipped'] as int) + (browserResult['skipped'] as int);
+          result['freedSpace'] = (result['freedSpace'] as int) + (browserResult['freedSpace'] as int);
+          result['errors'] = (result['errors'] as int) + (browserResult['errors'] as int? ?? 0);
+          log.LogManager.logInfo('浏览器缓存清理完成: 删除${browserResult['deleted']}个文件', 'SystemOptimizerUtil');
+        } catch (e) {
+          log.LogManager.logWarning('浏览器缓存清理失败: $e', 'SystemOptimizerUtil');
+          result['errors'] = (result['errors'] as int) + 1;
+        }
       }
 
       // 清理应用缓存
       if (options.includeApplicationCache) {
         _checkIfCanceled();
-        final appResult = await _cleanApplicationCache();
-        result['deleted'] = (result['deleted'] as int) + (appResult['deleted'] as int);
-        result['skipped'] = (result['skipped'] as int) + (appResult['skipped'] as int);
-        result['freedSpace'] = (result['freedSpace'] as int) + (appResult['freedSpace'] as int);
+        log.LogManager.logInfo('开始清理应用缓存', 'SystemOptimizerUtil');
+        try {
+          final appResult = await _cleanApplicationCache();
+          result['deleted'] = (result['deleted'] as int) + (appResult['deleted'] as int);
+          result['skipped'] = (result['skipped'] as int) + (appResult['skipped'] as int);
+          result['freedSpace'] = (result['freedSpace'] as int) + (appResult['freedSpace'] as int);
+          result['errors'] = (result['errors'] as int) + (appResult['errors'] as int? ?? 0);
+          log.LogManager.logInfo('应用缓存清理完成: 删除${appResult['deleted']}个文件', 'SystemOptimizerUtil');
+        } catch (e) {
+          log.LogManager.logWarning('应用缓存清理失败: $e', 'SystemOptimizerUtil');
+          result['errors'] = (result['errors'] as int) + 1;
+        }
       }
 
       // 清理指定目录
       if (options.directories.isNotEmpty) {
         _checkIfCanceled();
-        final dirResult = await _cleanDirectories(options.directories);
-        result['deleted'] = (result['deleted'] as int) + (dirResult['deleted'] as int);
-        result['skipped'] = (result['skipped'] as int) + (dirResult['skipped'] as int);
-        result['freedSpace'] = (result['freedSpace'] as int) + (dirResult['freedSpace'] as int);
+        log.LogManager.logInfo('开始清理${options.directories.length}个指定目录', 'SystemOptimizerUtil');
+        try {
+          final dirResult = await _cleanDirectories(options.directories);
+          result['deleted'] = (result['deleted'] as int) + (dirResult['deleted'] as int);
+          result['skipped'] = (result['skipped'] as int) + (dirResult['skipped'] as int);
+          result['freedSpace'] = (result['freedSpace'] as int) + (dirResult['freedSpace'] as int);
+          result['errors'] = (result['errors'] as int) + (dirResult['errors'] as int? ?? 0);
+          log.LogManager.logInfo('指定目录清理完成: 删除${dirResult['deleted']}个文件', 'SystemOptimizerUtil');
+        } catch (e) {
+          log.LogManager.logWarning('指定目录清理失败: $e', 'SystemOptimizerUtil');
+          result['errors'] = (result['errors'] as int) + 1;
+        }
       }
 
+      // 计算和格式化释放的空间
       final freedSpace = result['freedSpace'] as int;
       final freedSpaceMB = freedSpace / (1024 * 1024);
-      log.LogManager.logInfo('系统清理完成: 删除${result['deleted']}个文件，跳过${result['skipped']}个文件，释放${freedSpaceMB.toStringAsFixed(2)}MB空间', 'SystemOptimizerUtil');
+      final freedSpaceGB = freedSpace / (1024 * 1024 * 1024);
+      
+      // 根据空间大小选择合适的单位显示
+      final spaceInfo = freedSpaceGB >= 1.0
+          ? '释放${freedSpaceGB.toStringAsFixed(2)}GB空间'
+          : '释放${freedSpaceMB.toStringAsFixed(2)}MB空间';
+      
+      // 记录详细的清理结果摘要
+      log.LogManager.logInfo(
+          '系统清理完成: 删除${result['deleted']}个文件，跳过${result['skipped']}个项目，' +
+          '错误${result['errors']}个，$spaceInfo', 
+          'SystemOptimizerUtil');
+      
       return result;
     } catch (e) {
+      if (e is OperationCanceledError) {
+        log.LogManager.logInfo('系统清理操作被用户取消', 'SystemOptimizerUtil');
+        rethrow;
+      }
       log.LogManager.logError('系统清理失败: $e', 'SystemOptimizerUtil');
-      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
+      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 1};
     }
   }
 
   /// 清理指定目录列表
+  /// 
+  /// 递归清理多个目录中的文件，合并所有目录的清理结果
+  /// 
+  /// 返回一个包含清理结果统计的映射，包括：
+  /// - deleted: 删除的文件数量
+  /// - skipped: 跳过的文件/目录数量
+  /// - errors: 处理过程中发生的错误数量
+  /// - freedSpace: 释放的磁盘空间（字节）
   Future<Map<String, int>> _cleanDirectories(List<String> directoryPaths) async {
-    final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
+    final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 0};
+    
+    log.LogManager.logInfo('开始清理${directoryPaths.length}个指定目录', 'SystemOptimizerUtil');
+    log.LogManager.logDebug('目录列表: $directoryPaths', 'SystemOptimizerUtil');
+    
+    int processedDirs = 0;
     
     for (final dirPath in directoryPaths) {
       _checkIfCanceled();
-      final dirResult = await _cleanDirectory(dirPath);
-      result['deleted'] = (result['deleted'] as int) + (dirResult['deleted'] as int);
-      result['skipped'] = (result['skipped'] as int) + (dirResult['skipped'] as int);
-      result['freedSpace'] = (result['freedSpace'] as int) + (dirResult['freedSpace'] as int);
+      processedDirs++;
+      
+      log.LogManager.logInfo('清理目录 ($processedDirs/${directoryPaths.length}): $dirPath', 'SystemOptimizerUtil');
+      
+      try {
+        final dirResult = await _cleanDirectory(dirPath);
+        result['deleted'] = (result['deleted'] as int) + (dirResult['deleted'] as int);
+        result['skipped'] = (result['skipped'] as int) + (dirResult['skipped'] as int);
+        result['freedSpace'] = (result['freedSpace'] as int) + (dirResult['freedSpace'] as int);
+        result['errors'] = (result['errors'] as int) + (dirResult['errors'] as int? ?? 0);
+        
+        log.LogManager.logDebug('目录清理结果: $dirPath - ' +
+            '删除${dirResult['deleted']}个文件, 跳过${dirResult['skipped']}个项目, ' +
+            '错误${dirResult['errors']}个', 'SystemOptimizerUtil');
+      } catch (e) {
+        if (e is OperationCanceledError) {
+          log.LogManager.logInfo('目录清理操作被用户取消: $dirPath', 'SystemOptimizerUtil');
+          rethrow;
+        }
+        log.LogManager.logError('清理目录失败: $dirPath, 错误: $e', 'SystemOptimizerUtil');
+        result['errors'] = (result['errors'] as int) + 1;
+      }
     }
+    
+    log.LogManager.logInfo('所有目录清理完成: 删除${result['deleted']}个文件，跳过${result['skipped']}个项目，' +
+        '错误${result['errors']}个，释放${(result['freedSpace'] as int)/(1024*1024).toStringAsFixed(2)}MB空间', 'SystemOptimizerUtil');
     
     return result;
   }
 
   /// 清理单个目录
+  /// 
+  /// 递归清理指定目录中的文件，同时统计删除的文件数量和释放的空间。
+  /// 处理流程：
+  /// 1. 检查操作是否被取消
+  /// 2. 验证目录是否存在
+  /// 3. 递归遍历目录内容
+  /// 4. 处理文件：检查权限并删除
+  /// 5. 处理子目录：递归清理并删除空目录
+  /// 6. 记录清理进度和结果
   Future<Map<String, int>> _cleanDirectory(String dirPath) async {
-    final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
+    final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 0};
     
     try {
       _checkIfCanceled();
       final dir = Directory(dirPath);
+      
       if (!await dir.exists()) {
+        log.LogManager.logInfo('目录不存在，跳过清理: $dirPath', 'SystemOptimizerUtil');
         return result;
       }
       
+      log.LogManager.logInfo('开始清理目录: $dirPath', 'SystemOptimizerUtil');
+      
+      // 首先获取目录中所有实体
       final entities = await dir.list(recursive: true).toList();
+      log.LogManager.logDebug('发现 ${entities.length} 个文件/目录需要处理', 'SystemOptimizerUtil');
       
       // 在处理大量文件前先检查是否已取消
       _checkIfCanceled();
       
-      // 添加计数器，每处理一定数量的文件就检查一次取消状态
+      // 添加计数器，每处理一定数量的文件就检查一次取消状态并记录进度
       int processedCount = 0;
       const checkInterval = 50; // 每处理50个文件检查一次
+      const progressLogInterval = 100; // 每处理100个文件记录一次进度
       
       for (final entity in entities) {
         // 每处理checkInterval个文件检查一次取消状态
         if (processedCount > 0 && processedCount % checkInterval == 0) {
           _checkIfCanceled();
         }
+        
+        // 记录进度日志
+        if (processedCount > 0 && processedCount % progressLogInterval == 0) {
+          log.LogManager.logInfo('处理进度: $processedCount/${entities.length} 个项目', 'SystemOptimizerUtil');
+        }
+        
         processedCount++;
+        
         try {
           if (entity is File) {
             final stat = await entity.stat();
+            
+            // 检查是否有写权限
             if (stat.mode & 0x0200 > 0) {
-              await entity.delete();
-              result['deleted'] = (result['deleted'] as int) + 1;
-              result['freedSpace'] = (result['freedSpace'] as int) + stat.size;
+              try {
+                await entity.delete();
+                result['deleted'] = (result['deleted'] as int) + 1;
+                result['freedSpace'] = (result['freedSpace'] as int) + stat.size;
+              } catch (e) {
+                // 即使有权限，删除仍可能失败
+                log.LogManager.logWarning('删除文件失败: ${entity.path}, 错误: $e', 'SystemOptimizerUtil');
+                result['errors'] = (result['errors'] as int) + 1;
+                result['skipped'] = (result['skipped'] as int) + 1;
+              }
             } else {
+              log.LogManager.logDebug('没有写权限，跳过文件: ${entity.path}', 'SystemOptimizerUtil');
               result['skipped'] = (result['skipped'] as int) + 1;
             }
           } else if (entity is Directory) {
             // 递归清理子目录前先检查是否已取消
             _checkIfCanceled();
+            
+            log.LogManager.logDebug('递归清理子目录: ${entity.path}', 'SystemOptimizerUtil');
             final subDirResult = await _cleanDirectory(entity.path);
+            
+            // 合并统计结果
             result['deleted'] = (result['deleted'] as int) + (subDirResult['deleted'] as int);
             result['skipped'] = (result['skipped'] as int) + (subDirResult['skipped'] as int);
             result['freedSpace'] = (result['freedSpace'] as int) + (subDirResult['freedSpace'] as int);
+            result['errors'] = (result['errors'] as int) + (subDirResult['errors'] as int ?? 0);
             
             // 删除空目录
             try {
               final subEntities = await entity.list().toList();
               if (subEntities.isEmpty) {
                 await entity.delete();
+                log.LogManager.logInfo('删除空目录: ${entity.path}', 'SystemOptimizerUtil');
               }
             } catch (e) {
-              // 忽略删除空目录的错误
+              log.LogManager.logWarning('无法删除空目录: ${entity.path}, 错误: $e', 'SystemOptimizerUtil');
             }
           }
         } catch (e) {
-          log.LogManager.logWarning('处理文件/目录失败: ${entity.path}, 错误: $e', 'SystemOptimizerUtil');
+          // 限制错误日志数量，避免日志过大
+          if ((result['errors'] as int) < 100) { // 最多记录100个错误
+            log.LogManager.logWarning('处理文件/目录失败: ${entity.path}, 错误: $e', 'SystemOptimizerUtil');
+          }
+          result['errors'] = (result['errors'] as int) + 1;
           result['skipped'] = (result['skipped'] as int) + 1;
         }
       }
+      
+      // 记录清理结果摘要
+      final freedSpaceMB = (result['freedSpace'] as int) / (1024 * 1024);
+      log.LogManager.logInfo(
+        '目录清理完成: $dirPath - 删除 ${result['deleted']} 个文件, 跳过 ${result['skipped']} 个项目, ' +
+        '错误 ${result['errors']} 个, 释放 ${freedSpaceMB.toStringAsFixed(2)} MB 空间',
+        'SystemOptimizerUtil'
+      );
     } catch (e) {
-      log.LogManager.logWarning('清理目录失败: $dirPath, 错误: $e', 'SystemOptimizerUtil');
+      if (e is OperationCanceledError) {
+        log.LogManager.logInfo('目录清理操作被用户取消: $dirPath', 'SystemOptimizerUtil');
+        rethrow;
+      }
+      log.LogManager.logError('清理目录失败: $dirPath, 错误: $e', 'SystemOptimizerUtil');
+      result['errors'] = (result['errors'] as int) + 1;
     }
     
     return result;
   }
 
   /// 清理临时文件
+  /// 
+  /// 清理系统中的临时文件，包括缓存文件、临时目录等
+  /// 
+  /// 返回一个包含清理结果统计的映射，包括：
+  /// - deleted: 删除的文件数量
+  /// - skipped: 跳过的文件数量
+  /// - errors: 处理过程中发生的错误数量
+  /// - freedSpace: 释放的磁盘空间（字节）
   Future<Map<String, int>> _cleanTemporaryFiles() async {
-    final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
-    final tempFiles = await _findTempFiles();
+    final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 0};
     
-    for (final file in tempFiles) {
-      try {
-        final fileSize = await _getFileSize(file);
-        await File(file).delete();
-        result['deleted'] = (result['deleted'] as int) + 1;
-        result['freedSpace'] = (result['freedSpace'] as int) + fileSize;
-      } catch (e) {
-        log.LogManager.logWarning('删除临时文件失败: $file - $e', 'SystemOptimizerUtil');
-        result['skipped'] = (result['skipped'] as int) + 1;
+    log.LogManager.logInfo('开始清理临时文件', 'SystemOptimizerUtil');
+    
+    try {
+      _checkIfCanceled();
+      final tempFiles = await _findTempFiles();
+      
+      log.LogManager.logInfo('找到${tempFiles.length}个临时文件待清理', 'SystemOptimizerUtil');
+      
+      int processedFiles = 0;
+      for (final file in tempFiles) {
+        _checkIfCanceled();
+        processedFiles++;
+        
+        if (processedFiles % 100 == 0) {
+          log.LogManager.logInfo('正在清理临时文件 ($processedFiles/${tempFiles.length})', 'SystemOptimizerUtil');
+        }
+        
+        try {
+          final fileSize = await _getFileSize(file);
+          await File(file).delete();
+          result['deleted'] = (result['deleted'] as int) + 1;
+          result['freedSpace'] = (result['freedSpace'] as int) + fileSize;
+        } on FileSystemException catch (e) {
+          // 区分不同类型的文件系统异常
+          if (e.osError?.errorCode == 5) { // 访问被拒绝
+            log.LogManager.logWarning('无法访问临时文件(权限问题): $file', 'SystemOptimizerUtil');
+            result['skipped'] = (result['skipped'] as int) + 1;
+          } else {
+            log.LogManager.logWarning('删除临时文件失败: $file - $e', 'SystemOptimizerUtil');
+            result['errors'] = (result['errors'] as int) + 1;
+          }
+        } catch (e) {
+          log.LogManager.logWarning('删除临时文件异常: $file - $e', 'SystemOptimizerUtil');
+          result['errors'] = (result['errors'] as int) + 1;
+        }
       }
+      
+      // 计算和格式化释放的空间
+      final freedSpaceMB = (result['freedSpace'] as int) / (1024 * 1024);
+      log.LogManager.logInfo('临时文件清理完成: 删除${result['deleted']}个文件，跳过${result['skipped']}个文件，' +
+          '错误${result['errors']}个，释放${freedSpaceMB.toStringAsFixed(2)}MB空间', 'SystemOptimizerUtil');
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        log.LogManager.logInfo('临时文件清理操作被用户取消', 'SystemOptimizerUtil');
+        rethrow;
+      }
+      log.LogManager.logError('临时文件清理过程出错: $e', 'SystemOptimizerUtil');
+      result['errors'] = (result['errors'] as int) + 1;
     }
     
     return result;
@@ -307,28 +512,34 @@ class SystemOptimizerUtil {
   }
 
   /// 清理浏览器缓存
+  /// 
+  /// 根据不同操作系统获取Chrome、Firefox和Edge等主流浏览器的缓存路径，并对其进行清理。
+  /// 返回统计信息，包括删除的文件数、跳过的文件数、释放的空间以及发生的错误数。
   Future<Map<String, int>> _cleanBrowserCache() async {
     final cachePaths = <String>[];
     
+    // 移动平台和Web平台暂不实现浏览器缓存清理
     if (kIsWeb || Platform.isAndroid || Platform.isIOS) {
-      // 移动平台和Web平台暂不实现浏览器缓存清理
-      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
+      log.LogManager.logInfo('当前平台不支持浏览器缓存清理', 'SystemOptimizerUtil');
+      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 0};
     }
     
     try {
+      log.LogManager.logInfo('开始清理浏览器缓存', 'SystemOptimizerUtil');
+      
       if (Platform.isWindows) {
         // Chrome缓存路径
-        final chromeCachePath = '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache';
+        final chromeCachePath = '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Cache';
         cachePaths.add(chromeCachePath);
         
         // Firefox缓存路径
-        final firefoxCachePath = '${Platform.environment['LOCALAPPDATA']}\\Mozilla\\Firefox\\Profiles';
+        final firefoxCachePath = '${Platform.environment['LOCALAPPDATA']}\Mozilla\Firefox\Profiles';
         if (Directory(firefoxCachePath).existsSync()) {
           cachePaths.add(firefoxCachePath);
         }
         
         // Edge缓存路径
-        final edgeCachePath = '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Edge\\User Data\\Default\\Cache';
+        final edgeCachePath = '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Cache';
         cachePaths.add(edgeCachePath);
       } else if (Platform.isLinux) {
         // Linux浏览器缓存路径
@@ -348,37 +559,64 @@ class SystemOptimizerUtil {
         ]);
       }
       
+      log.LogManager.logDebug('找到浏览器缓存路径: $cachePaths', 'SystemOptimizerUtil');
+      
       // 清理找到的缓存目录
-      final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
-      for (final cachePath in cachePaths) {
+      final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 0};
+      for (int i = 0; i < cachePaths.length; i++) {
+        final cachePath = cachePaths[i];
+        
         // 检查是否已取消
         _checkIfCanceled();
         
+        log.LogManager.logDebug('处理第 ${i+1}/${cachePaths.length} 个浏览器缓存路径: $cachePath', 'SystemOptimizerUtil');
+        
         if (Directory(cachePath).existsSync()) {
-          final dirResult = await _cleanDirectory(cachePath);
-          result['deleted'] = (result['deleted'] as int) + (dirResult['deleted'] as int);
-          result['skipped'] = (result['skipped'] as int) + (dirResult['skipped'] as int);
-          result['freedSpace'] = (result['freedSpace'] as int) + (dirResult['freedSpace'] as int);
+          try {
+            final dirResult = await _cleanDirectory(cachePath);
+            result['deleted'] = (result['deleted'] as int) + (dirResult['deleted'] as int);
+            result['skipped'] = (result['skipped'] as int) + (dirResult['skipped'] as int);
+            result['freedSpace'] = (result['freedSpace'] as int) + (dirResult['freedSpace'] as int);
+            result['errors'] = (result['errors'] as int) + (dirResult['errors'] ?? 0);
+          } catch (e) {
+            log.LogManager.logError('清理浏览器缓存目录 $cachePath 时出错: $e', 'SystemOptimizerUtil');
+            result['errors'] = (result['errors'] as int) + 1;
+          }
+        } else {
+          log.LogManager.logInfo('浏览器缓存目录不存在: $cachePath', 'SystemOptimizerUtil');
         }
       }
       
+      // 格式化释放空间为人类可读格式
+      final freedSpaceFormatted = _formatFileSize(result['freedSpace'] as int);
+      log.LogManager.logInfo('浏览器缓存清理完成，删除 ${result['deleted']} 个文件，跳过 ${result['skipped']} 个文件，释放空间 $freedSpaceFormatted，发生 ${result['errors']} 个错误', 'SystemOptimizerUtil');
+      
       return result;
+    } on OperationCanceledError catch (e) {
+      log.LogManager.logInfo('浏览器缓存清理已取消', 'SystemOptimizerUtil');
+      rethrow; // 重新抛出取消操作异常，以便上层处理
     } catch (e) {
       log.LogManager.logError('清理浏览器缓存失败: $e', 'SystemOptimizerUtil');
-      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
+      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 1};
     }
   }
 
   /// 清理应用缓存
+  /// 
+  /// 根据不同操作系统获取常见应用的缓存路径，并对其进行清理。
+  /// 返回统计信息，包括删除的文件数、跳过的文件数、释放的空间以及发生的错误数。
   Future<Map<String, int>> _cleanApplicationCache() async {
     final appCachePaths = <String>[];
     
+    // 移动平台和Web平台暂不实现应用缓存清理
     if (kIsWeb || Platform.isAndroid || Platform.isIOS) {
-      // 移动平台和Web平台暂不实现应用缓存清理
-      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
+      log.LogManager.logInfo('当前平台不支持应用缓存清理', 'SystemOptimizerUtil');
+      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 0};
     }
     
     try {
+      log.LogManager.logInfo('开始清理应用缓存', 'SystemOptimizerUtil');
+      
       if (Platform.isWindows) {
         // Windows应用缓存路径
         final localAppData = Platform.environment['LOCALAPPDATA'] ?? '';
@@ -401,24 +639,71 @@ class SystemOptimizerUtil {
         ]);
       }
       
+      log.LogManager.logDebug('找到应用缓存路径: $appCachePaths', 'SystemOptimizerUtil');
+      
       // 清理找到的应用缓存目录
-      final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
-      for (final cachePath in appCachePaths) {
+      final result = {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 0};
+      for (int i = 0; i < appCachePaths.length; i++) {
+        final cachePath = appCachePaths[i];
+        
         // 检查是否已取消
         _checkIfCanceled();
         
+        log.LogManager.logDebug('处理第 ${i+1}/${appCachePaths.length} 个应用缓存路径: $cachePath', 'SystemOptimizerUtil');
+        
         if (Directory(cachePath).existsSync()) {
-          final dirResult = await _cleanDirectory(cachePath);
-          result['deleted'] = (result['deleted'] as int) + (dirResult['deleted'] as int);
-          result['skipped'] = (result['skipped'] as int) + (dirResult['skipped'] as int);
-          result['freedSpace'] = (result['freedSpace'] as int) + (dirResult['freedSpace'] as int);
+          try {
+            final dirResult = await _cleanDirectory(cachePath);
+            result['deleted'] = (result['deleted'] as int) + (dirResult['deleted'] as int);
+            result['skipped'] = (result['skipped'] as int) + (dirResult['skipped'] as int);
+            result['freedSpace'] = (result['freedSpace'] as int) + (dirResult['freedSpace'] as int);
+            result['errors'] = (result['errors'] as int) + (dirResult['errors'] ?? 0);
+          } catch (e) {
+            log.LogManager.logError('清理应用缓存目录 $cachePath 时出错: $e', 'SystemOptimizerUtil');
+            result['errors'] = (result['errors'] as int) + 1;
+          }
+        } else {
+          log.LogManager.logInfo('应用缓存目录不存在: $cachePath', 'SystemOptimizerUtil');
         }
       }
       
+      // 格式化释放空间为人类可读格式
+      final freedSpaceFormatted = _formatFileSize(result['freedSpace'] as int);
+      log.LogManager.logInfo('应用缓存清理完成，删除 ${result['deleted']} 个文件，跳过 ${result['skipped']} 个文件，释放空间 $freedSpaceFormatted，发生 ${result['errors']} 个错误', 'SystemOptimizerUtil');
+      
       return result;
+    } on OperationCanceledError catch (e) {
+      log.LogManager.logInfo('应用缓存清理已取消', 'SystemOptimizerUtil');
+      rethrow; // 重新抛出取消操作异常，以便上层处理
     } catch (e) {
       log.LogManager.logError('清理应用缓存失败: $e', 'SystemOptimizerUtil');
-      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0};
+      return {'deleted': 0, 'skipped': 0, 'freedSpace': 0, 'errors': 1};
+    }
+  }
+  
+  /// 将字节数格式化为人类可读的文件大小
+  /// 
+  /// 根据大小自动选择合适的单位（B, KB, MB, GB, TB）
+  String _formatFileSize(int bytes) {
+    if (bytes == 0) return '0 B';
+    
+    const suffixes = ['B', 'KB', 'MB', 'GB', 'TB'];
+    final index = (log(bytes) / log(1024)).floor();
+    
+    // 确保索引在有效范围内
+    final safeIndex = index < suffixes.length ? index : suffixes.length - 1;
+    
+    final size = bytes / pow(1024, safeIndex);
+    
+    // 根据大小选择合适的精度
+    if (safeIndex == 0) {
+      return '${size.toStringAsFixed(0)} ${suffixes[safeIndex]}';
+    } else if (size < 10) {
+      return '${size.toStringAsFixed(2)} ${suffixes[safeIndex]}';
+    } else if (size < 100) {
+      return '${size.toStringAsFixed(1)} ${suffixes[safeIndex]}';
+    } else {
+      return '${size.toStringAsFixed(0)} ${suffixes[safeIndex]}';
     }
   }
 
