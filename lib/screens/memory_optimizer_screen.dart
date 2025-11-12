@@ -2,8 +2,7 @@
 import 'dart:async';
 import 'dart:math';
 
-/// 内存优化页面 - 新UI设计
-class MemoryOptimizerScreen extends StatefulWidget {
+/// 閸愬懎鐡ㄦ导妯哄妞ょ敻娼?- 閺傜櫊I鐠佹崘顓?class MemoryOptimizerScreen extends StatefulWidget {
   const MemoryOptimizerScreen({super.key});
 
   @override
@@ -11,22 +10,13 @@ class MemoryOptimizerScreen extends StatefulWidget {
 }
 
 class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
-  // 内存使用数据 - 按照UI设计图设置
-  late int _totalMemory; // 64GB
+  // 閸愬懎鐡ㄤ娇鐢ㄦ暟鎹?- 閹稿鍙嶶I鐠佹崘顓搁崶鎹愵啎缂? late int _totalMemory; // 64GB
   late int _usedMemory; // 42.5GB
   late int _availableMemory; // 20.5GB
-  late int _compressedMemory; // 1.8GB 压缩内存
-  late int _committedMemory; // 58.7GB 已提交内存
-  late int _peakCommittedMemory; // 73.2GB 峰值提交内存
-  late int _cachedMemory; // 19.2GB 已缓存内存
-  late int _pagedPool; // 1.0GB 分页缓冲池
-  late int _nonPagedPool; // 1.6GB 非分页缓冲池
-  late double _speed; // 速度
-  late double _usedCompression; // 已使用的压缩
-  late double _hardFaultsPerSec; // 为硬件保留的内存
+  late int _compressedMemory; // 1.8GB 閸樺缂夐崘鍛摠
+  late int _committedMemory; // 58.7GB 鐎圭寮惰ぐ浣圭閵堝懎鏁堕悗?  late int _peakCommittedMemory; // 73.2GB 鐎瑰嫭婢橀埀顒€鍚嬭ぐ浣圭閵堝懎鏁堕悗?  late int _cachedMemory; // 19.2GB 鐎规瓕灏欑槐锔锯偓娑櫭崬瀵糕偓?  late int _pagedPool; // 1.0GB 闁告帒妫濋妴澶岀磽閹惧啿鏆辨慨?  late int _nonPagedPool; // 1.6GB 闂傚牏鍋涢崹搴亜閻㈢數澶勯柛鎰级閻?  late double _speed; // 闂侇偆鍠庣€?  late double _usedCompression; // 鐎规瓕寮撴繛鍥偨閵娧勭暠闁告ê顑囩紓?  late double _hardFaultsPerSec; // 閻椻晝鎮婇崘鍛摠閻ㄥ嫭鏅犻梾婊勬殶
 
-  // 内存趋势数据 - 生成60个点的数据
-  List<double> _memoryTrendData = [];
+  // 閸愬懎鐡ㄧ搾瀣◢鏁版嵁 - 鐢熸垚60娑擃亞鍋ｉ惃鍕殶閹? List<double> _memoryTrendData = [];
   Timer? _timer;
   final Random _random = Random();
 
@@ -43,30 +33,19 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     super.dispose();
   }
 
-  /// 初始化内存数据
-  void _initializeData() {
-    // 初始化内存数据
-    _totalMemory = 64 * 1024; // 64GB
+  /// 闁告帗绻傞～鎰板礌閺嵮冩暥閻庢稒蓱閺嗙喖骞?  void _initializeData() {
+    // 闁告帗绻傞～鎰板礌閺嵮冩暥閻庢稒蓱閺嗙喖骞?    _totalMemory = 64 * 1024; // 64GB
     _usedMemory = 42500; // 42.5GB
     _availableMemory = 20500; // 20.5GB
-    _compressedMemory = 1800; // 1.8GB 压缩内存
-    _committedMemory = 58700; // 58.7GB 已提交内存
-    _peakCommittedMemory = 73200; // 73.2GB 峰值提交内存
-    _cachedMemory = 19200; // 19.2GB 已缓存内存
-    _pagedPool = 1000; // 1.0GB 分页缓冲池
-    _nonPagedPool = 1600; // 1.6GB 非分页缓冲池
-    _speed = 2.0; // 速度
-    _usedCompression = 2.0; // 已使用的压缩
-    _hardFaultsPerSec = 3.0; // 为硬件保留的内存
+    _compressedMemory = 1800; // 1.8GB 閸樺缂夐崘鍛摠
+    _committedMemory = 58700; // 58.7GB 鐎圭寮惰ぐ浣圭閵堝懎鏁堕悗?    _peakCommittedMemory = 73200; // 73.2GB 鐎瑰嫭婢橀埀顒€鍚嬭ぐ浣圭閵堝懎鏁堕悗?    _cachedMemory = 19200; // 19.2GB 鐎规瓕灏欑槐锔锯偓娑櫭崬瀵糕偓?    _pagedPool = 1000; // 1.0GB 闁告帒妫濋妴澶岀磽閹惧啿鏆辨慨?    _nonPagedPool = 1600; // 1.6GB 闂傚牏鍋涢崹搴亜閻㈢數澶勯柛鎰级閻?    _speed = 2.0; // 闂侇偆鍠庣€?    _usedCompression = 2.0; // 鐎规瓕寮撴繛鍥偨閵娧勭暠闁告ê顑囩紓?    _hardFaultsPerSec = 3.0; // 閻椻晝鎮婇崘鍛摠閻ㄥ嫭鏅犻梾婊勬殶
     
-    // 初始化内存趋势数据，生成60个点，保持在42GB左右小幅波动
-    _memoryTrendData = List.generate(60, (_) => 
+    // 闁告帗绻傞～鎰板礌閺嵮冩暥閻庢稒顭堢粔濂稿礉閹稿孩娈堕柟璇″櫙缁辨繄鏁撻幋?0濞戞搩浜為崑锝夋晬鐏炶偐绠介柟闀愮濠€?2GB鐎归潻绠戣ぐ鍝ヤ焊韫囨挾鐣芥繛澶堝灩婵?    _memoryTrendData = List.generate(60, (_) => 
       42500 + (_random.nextDouble() * 1000 - 500)
     );
   }
 
-  /// 启动内存监控，每秒更新一次
-  void _startMonitoring() {
+  /// 閸氼垰濮╅崘鍛摠閻╂垶甯堕敍灞剧槨缁夋帗娲块弬棰佺濞? void _startMonitoring() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) {
         _updateMemoryData();
@@ -76,21 +55,17 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     });
   }
 
-  /// 更新内存数据（模拟）
-  void _updateMemoryData() {
+  /// 閺囧瓨鏌婇崘鍛摠鏁版嵁閿涘牊膩閹风噦绱?  void _updateMemoryData() {
     setState(() {
-      // 模拟内存使用变化，在42GB左右小幅波动
-      _usedMemory = (42500 + (_random.nextDouble() * 1000 - 500)).round();
+      // 濡剝瀚欓崘鍛摠浣跨敤閸欐ê瀵查敍灞芥躬42GB瀹革箑褰哥亸蹇撶畽閹藉棗濮?      _usedMemory = (42500 + (_random.nextDouble() * 1000 - 500)).round();
       _availableMemory = _totalMemory - _usedMemory;
       
-      // 更新内存趋势数据
-      _memoryTrendData.removeAt(0);
+      // 閺囧瓨鏌婇崘鍛摠鐡掑濞嶆暟鎹?      _memoryTrendData.removeAt(0);
       _memoryTrendData.add(_usedMemory.toDouble());
     });
   }
 
-  /// 格式化内存显示
-  String _formatMemory(int mb) {
+  /// 闁哄秶鍘х槐锟犲礌閺嵮冩暥閻庢稒蓱濡绮?  String _formatMemory(int mb) {
     return '${(mb / 1024).toStringAsFixed(1)} GB';
   }
 
@@ -101,7 +76,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         elevation: 0,
-        title: const Text('内存', style: TextStyle(color: Colors.white, fontSize: 18)),
+        title: const Text('閸愬懎鐡?, style: TextStyle(color: Colors.white, fontSize: 18)),
       ),
       body: SafeArea(
         child: Container(
@@ -110,19 +85,17 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 顶部显示总内存和当前内存使用量
-              Row(
+              // 妞ゅ爼鍎撮弰鍓с仛閹鍞寸€涙ê鎷拌ぐ鎾冲閸愬懎鐡ㄤ娇鐢ㄩ柌?             Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('内存使用量', style: TextStyle(color: Colors.white, fontSize: 16)),
+                  const Text('閸愬懎鐡ㄤ娇鐢ㄩ柌?, style: TextStyle(color: Colors.white, fontSize: 16)),
                   Text(_formatMemory(_totalMemory), style: TextStyle(color: Colors.white, fontSize: 16)),
                 ],
               ),
               
               const SizedBox(height: 16),
               
-              // 内存趋势图表
-              Container(
+              // 閸愬懎鐡ㄧ搾瀣◢閸ユ崘銆?              Container(
                 height: 200,
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.blue),
@@ -136,26 +109,25 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                 ),
               ),
               
-              // 时间标签
+              // 閺冨爼妫块弽鍥唶
               const SizedBox(height: 4),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('60 秒', style: TextStyle(color: Colors.white, fontSize: 12)),
+                  const Text('60 缂?, style: TextStyle(color: Colors.white, fontSize: 12)),
                   const Text('0', style: TextStyle(color: Colors.white, fontSize: 12)),
                 ],
               ),
               
               const SizedBox(height: 24),
               
-              // 内存组合进度条
-              const Text('内存组合', style: TextStyle(color: Colors.white, fontSize: 16)),
+              // 閸愬懎鐡ㄧ紒鍕値杩涘害閺?             const Text('閸愬懎鐡ㄧ紒鍕値', style: TextStyle(color: Colors.white, fontSize: 16)),
               const SizedBox(height: 8),
               _buildMemoryCombinedBar(),
               
               const SizedBox(height: 24),
               
-              // 内存详细信息表格
+              // 閸愬懎鐡ㄧ拠锔剧矎娣団剝浼呯悰銊︾壐
               _buildMemoryDetailsTable(),
             ],
           ),
@@ -164,11 +136,10 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
   
-  /// 构建内存组合进度条
-  Widget _buildMemoryCombinedBar() {
+  /// 閺嬪嫬缂撻崘鍛摠缂佸嫬鎮庤繘搴﹂弶? Widget _buildMemoryCombinedBar() {
     final usedPercentage = _usedMemory / _totalMemory;
     final availablePercentage = _availableMemory / _totalMemory;
-    final screenWidth = MediaQuery.of(context).size.width - 32; // 减去padding
+    final screenWidth = MediaQuery.of(context).size.width - 32; // 闁告垵绻愰獮鎼峚dding
     
     return Container(
       height: 24,
@@ -178,13 +149,11 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       ),
       child: Row(
         children: [
-          // 已使用部分
-          Container(
+          // 鐎规瓕寮撴繛鍥偨閵娾晛鍔ラ柛?          Container(
             width: usedPercentage * screenWidth,
             color: Colors.blue,
           ),
-          // 可用部分
-          Container(
+          // 闁告瑯鍨抽弫銈夋焾閵娿儱鐎?          Container(
             width: availablePercentage * screenWidth,
             color: Colors.transparent,
           ),
@@ -193,8 +162,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
   
-  /// 构建内存详细信息表格
-  Widget _buildMemoryDetailsTable() {
+  /// 閺嬪嫬缂撻崘鍛摠鐠囷妇绮忔穱鈩冧紖鐞涖劍鐗?  Widget _buildMemoryDetailsTable() {
     return Table(
       columnWidths: const {
         0: FlexColumnWidth(3),
@@ -202,36 +170,35 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         2: FlexColumnWidth(1),
       },
       children: [
-        // 第一行
-        _buildTableRow([
-          '使用中(已压缩)',
+        // 缂佹鍏涚粩瀵告偘?        _buildTableRow([
+          '浣跨敤濞?鐎瑰憡褰冪敮鍥╃磽?',
           '${_formatMemory(_usedMemory)} (${_formatMemory(_compressedMemory)})',
           ''
         ]),
         _buildTableRow([
-          '可用',
+          '闁告瑯鍨抽弫?,
           _formatMemory(_availableMemory),
-          '速度:'
+          '闂侇偆鍠庣€?'
         ]),
         _buildTableRow([
-          '已提交',
+          '鐎圭寮惰ぐ浣圭?,
           '${_formatMemory(_committedMemory)}/${_formatMemory(_peakCommittedMemory)}',
           _speed.toString()
         ]),
         _buildTableRow([
-          '已缓存',
+          '鐎规瓕灏欑槐锔锯偓?,
           _formatMemory(_cachedMemory),
-          '已使用的压缩:'
+          '鐎规瓕寮撴繛鍥偨閵娧勭暠闁告ê顑囩紓?'
         ]),
         _buildTableRow([
-            '分页缓冲池',
+            '闁告帒妫濋妴澶岀磽閹惧啿鏆辨慨?,
             _formatMemory(_pagedPool),
             _usedCompression.toString()
           ]),
           _buildTableRow([
-            '非分页缓冲池',
+            '闂傚牏鍋涢崹搴亜閻㈢數澶勯柛鎰级閻?,
             _formatMemory(_nonPagedPool),
-            '为硬件保留的内存:'
+            '閻椻晝鎮婇崘鍛摠閻ㄥ嫭鏅犻梾?'
           ]),
           _buildTableRow([
             '',
@@ -242,8 +209,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
   
-  /// 构建表格行
-  TableRow _buildTableRow(List<String> texts) {
+  /// 闁哄瀚紓鎾舵偘閵婏妇澹愰悶?  TableRow _buildTableRow(List<String> texts) {
     return TableRow(
       children: texts.map((text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
@@ -253,8 +219,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   }
 }
 
-/// 内存趋势图表绘制器
-class MemoryTrendChartPainter extends CustomPainter {
+/// 閸愬懎鐡ㄧ搾瀣◢閸ユ崘銆冪紒妯哄煑閸ｂ暉lass MemoryTrendChartPainter extends CustomPainter {
   final List<double> data;
   final double maxValue;
   
@@ -265,39 +230,34 @@ class MemoryTrendChartPainter extends CustomPainter {
   
   @override
   void paint(Canvas canvas, Size size) {
-    // 绘制网格线
-    _drawGridLines(canvas, size);
+    // 缂備焦锚閸╂绱旈幋鐐靛缂?    _drawGridLines(canvas, size);
     
-    // 绘制趋势线和填充区域
-    _drawTrendLine(canvas, size);
+    // 缂備焦锚閸╂鎼剧€ｎ亜鈼㈢紒鎯х仢閹风増绻呴銏犲笭闁告牕鎼悡?    _drawTrendLine(canvas, size);
   }
   
-  /// 绘制网格线
-  void _drawGridLines(Canvas canvas, Size size) {
+  /// 缂備焦锚閸╂绱旈幋鐐靛缂?  void _drawGridLines(Canvas canvas, Size size) {
     final gridPaint = Paint()
       ..color = Colors.blue.withOpacity(0.3)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     
-    // 绘制垂直网格线 (6条)
+    // 缂備焦锚閸╂宕归崒婊勭函缂傚啯鍨堕悧鍝ョ棯?(6闁?
     for (int i = 0; i <= 6; i++) {
       final x = size.width * i / 6;
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
     }
     
-    // 绘制水平网格线 (5条)
+    // 缂備焦锚閸╂顫濋弶鎴︽尙缂傚啯鍨堕悧鍝ョ棯?(5闁?
     for (int i = 0; i <= 5; i++) {
       final y = size.height - (size.height * i / 5);
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
   }
   
-  /// 绘制趋势线和填充区域
-  void _drawTrendLine(Canvas canvas, Size size) {
+  /// 缂備焦锚閸╂鎼剧€ｎ亜鈼㈢紒鎯х仢閹风増绻呴銏犲笭闁告牕鎼悡?  void _drawTrendLine(Canvas canvas, Size size) {
     if (data.length < 2) return;
     
-    // 绘制填充区域
-    final path = Path();
+    // 缂備焦锚閸╂绻呴銏犲笭闁告牕鎼悡?    final path = Path();
     path.moveTo(0, size.height);
     
     for (int i = 0; i < data.length; i++) {
@@ -317,8 +277,7 @@ class MemoryTrendChartPainter extends CustomPainter {
         ..style = PaintingStyle.fill
     );
     
-    // 绘制趋势线
-    final linePaint = Paint()
+    // 缂備焦锚閸╂鎼剧€ｎ亜鈼㈢紒?    final linePaint = Paint()
       ..color = Colors.blue
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
@@ -336,3 +295,5 @@ class MemoryTrendChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
+\n\n
+

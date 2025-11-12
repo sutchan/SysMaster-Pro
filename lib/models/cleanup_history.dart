@@ -1,262 +1,206 @@
 ﻿import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
+import 'dart:core';
 import 'package:path_provider/path_provider.dart';
 import '../modules/log_manager.dart' as log;
 
-/// 清理历史记录项
-class CleanupHistoryItem {
-  final String id;              // 唯一标识符
-  final DateTime timestamp;      // 清理时间戳
-  final int junkFileCount;       // 清理的垃圾文件数量
-  final int registryKeyCount;    // 清理的注册表项数量
-  final int startupItemCount;    // 优化的启动项数量
-  final int serviceOptimizationCount; // 优化的服务数量
-  final int memoryFreed;         // 释放的内存（字节）
-  final int diskSpaceFreed;      // 释放的磁盘空间（字节）
-  final String cleanupType;      // 清理类型 ("quick", "deep", "custom")
-  final Map<String, dynamic> details; // 详细信息
+/// 娓呯悊閸樺棗褰剁拋鏉跨秿妞?class CleanupHistoryItem {
+  final String id;
+  final String name;
+  final DateTime timestamp;
+  final int filesCleaned;
+  final int bytesFreed;
+  final String category;
+  final String details;
 
   CleanupHistoryItem({
     required this.id,
+    required this.name,
     required this.timestamp,
-    required this.junkFileCount,
-    required this.registryKeyCount,
-    required this.startupItemCount,
-    required this.serviceOptimizationCount,
-    required this.memoryFreed,
-    required this.diskSpaceFreed,
-    required this.cleanupType,
-    required this.details,
+    this.filesCleaned = 0,
+    this.bytesFreed = 0,
+    this.category = 'system',
+    this.details = '',
   });
 
-  /// 从JSON创建CleanupHistoryItem
+  /// 娴犲东SON閸掓稑缂揅leanupHistoryItem
   factory CleanupHistoryItem.fromJson(Map<String, dynamic> json) {
     return CleanupHistoryItem(
-      id: json['id'] ?? '',
+      id: json['id'],
+      name: json['name'],
       timestamp: DateTime.parse(json['timestamp']),
-      junkFileCount: json['junkFileCount'] ?? 0,
-      registryKeyCount: json['registryKeyCount'] ?? 0,
-      startupItemCount: json['startupItemCount'] ?? 0,
-      serviceOptimizationCount: json['serviceOptimizationCount'] ?? 0,
-      memoryFreed: json['memoryFreed'] ?? 0,
-      diskSpaceFreed: json['diskSpaceFreed'] ?? 0,
-      cleanupType: json['cleanupType'] ?? 'custom',
-      details: json['details'] ?? {},
+      filesCleaned: json['filesCleaned'] ?? 0,
+      bytesFreed: json['bytesFreed'] ?? 0,
+      category: json['category'] ?? 'system',
+      details: json['details'] ?? '',
     );
   }
 
-  /// 转换为JSON
+  /// 鏉烆剚宕叉稉绡擲ON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'name': name,
       'timestamp': timestamp.toIso8601String(),
-      'junkFileCount': junkFileCount,
-      'registryKeyCount': registryKeyCount,
-      'startupItemCount': startupItemCount,
-      'serviceOptimizationCount': serviceOptimizationCount,
-      'memoryFreed': memoryFreed,
-      'diskSpaceFreed': diskSpaceFreed,
-      'cleanupType': cleanupType,
+      'filesCleaned': filesCleaned,
+      'bytesFreed': bytesFreed,
+      'category': category,
       'details': details,
     };
   }
 
-  /// 获取清理类型的显示名称
-  String getCleanupTypeDisplayName() {
-    switch (cleanupType) {
-      case 'quick':
-        return '快速清理';
-      case 'deep':
-        return '深度清理';
-      case 'custom':
-        return '自定义清理';
-      default:
-        return '其他清理';
+  /// 閺嶇厧绱￠崠鏍с亣鐏忓繑妯夌粈?  String formatBytes() {
+    if (bytesFreed < 1024) {
+      return '$bytesFreed B';
+    } else if (bytesFreed < 1024 * 1024) {
+      return '${(bytesFreed / 1024).toStringAsFixed(2)} KB';
+    } else if (bytesFreed < 1024 * 1024 * 1024) {
+      return '${(bytesFreed / (1024 * 1024)).toStringAsFixed(2)} MB';
+    } else {
+      return '${(bytesFreed / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
     }
-  }
-
-  /// 格式化日期时间
-  String formatDateTime() {
-    return '${timestamp.year}-${_twoDigits(timestamp.month)}-${_twoDigits(timestamp.day)} ${_twoDigits(timestamp.hour)}:${_twoDigits(timestamp.minute)}';
-  }
-
-  /// 格式化字节数
-  String formatBytes(int bytes) {
-    if (bytes == 0) return '0 B';
-    final k = 1024;
-    final sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-    final i = (bytes.toString().length / 3).floor();
-    return '${(bytes / math.pow(k, i)).toStringAsFixed(2)} ${sizes[i]}';
-  }
-
-  String _twoDigits(int n) {
-    return n.toString().padLeft(2, '0');
   }
 }
 
-/// 清理历史记录管理器
-class CleanupHistoryManager {
-  static final CleanupHistoryManager _instance = CleanupHistoryManager._private();
-  static const String _fileName = 'cleanup_history.json';
-  List<CleanupHistoryItem> _historyItems = [];
-  bool _isInitialized = false;
+/// 娓呯悊閸樺棗褰剁拋鏉跨秿缁狅紕鎮婄猾?class CleanupHistoryManager {
+  static final CleanupHistoryManager _instance =
+      CleanupHistoryManager._internal();
+  final String _fileName = 'cleanup_history.json';
+  List<CleanupHistoryItem>? _history;
+  static bool _isInitialized = false;
 
-  factory CleanupHistoryManager() {
+  /// 缁変焦婀侀弸鍕偓鐘插毐閺?  CleanupHistoryManager._internal();
+
+  /// 閼惧嘲褰囬崡鏇氱伐鐎圭偘绶?  factory CleanupHistoryManager() {
     return _instance;
   }
 
-  CleanupHistoryManager._private();
-
-  /// 初始化历史记录管理器
-  Future<void> initialize() async {
+  /// 閸掓繂顫愰崠鏍у坊閸欒尪顔囪ぐ?  Future<void> initialize() async {
     if (_isInitialized) return;
-    
-    try {
-      await _loadHistory();
-      _isInitialized = true;
-    } catch (e) {
-      log.LogManager.logError('初始化清理历史记录失败: $e', 'CleanupHistoryManager');
-    }
+    await _loadHistory();
+    _isInitialized = true;
   }
 
-  /// 获取所有历史记录
-  Future<List<CleanupHistoryItem>> getHistory() async {
+  /// 閼惧嘲褰囬幍鈧張澶婂坊閸欒尪顔囪ぐ?  Future<List<CleanupHistoryItem>> getHistory() async {
     if (!_isInitialized) {
       await initialize();
     }
-    return _historyItems.toList();
+    return _history ?? [];
   }
 
-  /// 添加新的清理记录
-  Future<void> addHistoryItem(CleanupHistoryItem item) async {
-    try {
-      if (!_isInitialized) {
-        await initialize();
-      }
-      
-      _historyItems.add(item);
-      // 保持历史记录不超过100条
-      if (_historyItems.length > 100) {
-        _historyItems = _historyItems.sublist(_historyItems.length - 100);
-      }
-      
-      await _saveHistory();
-      log.LogManager.logInfo('添加清理历史记录成功: ${item.id}', 'CleanupHistoryManager');
-    } catch (e) {
-      log.LogManager.logError('添加清理历史记录失败: $e', 'CleanupHistoryManager');
-    }
-  }
-
-  /// 删除历史记录
-  Future<void> deleteHistoryItem(String id) async {
-    try {
-      if (!_isInitialized) {
-        await initialize();
-      }
-      
-      _historyItems.removeWhere((item) => item.id == id);
-      await _saveHistory();
-      log.LogManager.logInfo('删除清理历史记录成功: $id', 'CleanupHistoryManager');
-    } catch (e) {
-      log.LogManager.logError('删除清理历史记录失败: $e', 'CleanupHistoryManager');
-    }
-  }
-
-  /// 清空所有历史记录
-  Future<void> clearAllHistory() async {
-    try {
-      if (!_isInitialized) {
-        await initialize();
-      }
-      
-      _historyItems.clear();
-      await _saveHistory();
-      log.LogManager.logInfo('清空所有清理历史记录成功', 'CleanupHistoryManager');
-    } catch (e) {
-      log.LogManager.logError('清空清理历史记录失败: $e', 'CleanupHistoryManager');
-    }
-  }
-
-  /// 获取指定日期范围的历史记录
-  Future<List<CleanupHistoryItem>> getHistoryByDateRange(DateTime start, DateTime end) async {
+  /// 濞ｈ濮為崢鍡楀蕉鐠佹澘缍嶆い?  Future<void> addHistoryItem(CleanupHistoryItem item) async {
     if (!_isInitialized) {
       await initialize();
     }
-    
-    return _historyItems.where((item) {
-      final itemDate = DateTime(item.timestamp.year, item.timestamp.month, item.timestamp.day);
-      final startDate = DateTime(start.year, start.month, start.day);
-      final endDate = DateTime(end.year, end.month, end.day);
-      return itemDate.isAfter(startDate.subtract(Duration(days: 1))) && 
-             itemDate.isBefore(endDate.add(Duration(days: 1)));
+    _history ??= [];
+    _history!.add(item);
+
+    // 娣囨繃瀵旈崢鍡楀蕉鐠佹澘缍嶆稉宥堢Т鏉?00閺?    if (_history!.length > 100) {
+      _history!.removeRange(0, _history!.length - 100);
+    }
+
+    await _saveHistory();
+  }
+
+  /// 閸掔娀娅庨崢鍡楀蕉鐠佹澘缍嶆い?  Future<void> deleteHistoryItem(String id) async {
+    if (!_isInitialized) {
+      await initialize();
+    }
+    _history?.removeWhere((item) => item.id == id);
+    await _saveHistory();
+  }
+
+  /// 濞撳懐鈹栭幍鈧張澶婂坊閸欒尪顔囪ぐ?  Future<void> clearAllHistory() async {
+    if (!_isInitialized) {
+      await initialize();
+    }
+    _history?.clear();
+    await _saveHistory();
+  }
+
+  /// 閹稿妫╅張鐔诲瘱閸ョ骞忛崣鏍у坊閸欒尪顔囪ぐ?  Future<List<CleanupHistoryItem>> getHistoryByDateRange(
+      DateTime startDate, DateTime endDate) async {
+    if (!_isInitialized) {
+      await initialize();
+    }
+    if (_history == null) return [];
+
+    return _history!.where((item) {
+      final itemDate = DateTime(
+          item.timestamp.year, item.timestamp.month, item.timestamp.day);
+      final start = DateTime(startDate.year, startDate.month, startDate.day);
+      final end = DateTime(endDate.year, endDate.month, endDate.day);
+      return itemDate.isAfter(start.subtract(Duration(days: 1))) &&
+          itemDate.isBefore(end.add(Duration(days: 1)));
     }).toList();
   }
 
-  /// 统计总清理信息
-  Future<Map<String, dynamic>> getStatistics() async {
+  /// 閼惧嘲褰囨竻鐞嗙紒鐔活吀娣団剝浼?  Future<Map<String, dynamic>> getStatistics() async {
     if (!_isInitialized) {
       await initialize();
     }
-    
-    int totalJunkFiles = 0;
-    int totalRegistryKeys = 0;
-    int totalStartupItems = 0;
-    int totalServiceOptimizations = 0;
-    int totalMemoryFreed = 0;
-    int totalDiskSpaceFreed = 0;
-    
-    for (var item in _historyItems) {
-      totalJunkFiles += item.junkFileCount;
-      totalRegistryKeys += item.registryKeyCount;
-      totalStartupItems += item.startupItemCount;
-      totalServiceOptimizations += item.serviceOptimizationCount;
-      totalMemoryFreed += item.memoryFreed;
-      totalDiskSpaceFreed += item.diskSpaceFreed;
+    if (_history == null || _history!.isEmpty) {
+      return {
+        'totalCleanups': 0,
+        'totalFilesCleaned': 0,
+        'totalBytesFreed': 0,
+        'averageCleanupSize': 0,
+      };
     }
-    
+
+    final totalFilesCleaned =
+        _history!.fold(0, (int sum, item) => sum + item.filesCleaned);
+    final totalBytesFreed =
+        _history!.fold(0, (int sum, item) => sum + item.bytesFreed);
+
     return {
-      'totalCleanups': _historyItems.length,
-      'totalJunkFiles': totalJunkFiles,
-      'totalRegistryKeys': totalRegistryKeys,
-      'totalStartupItems': totalStartupItems,
-      'totalServiceOptimizations': totalServiceOptimizations,
-      'totalMemoryFreed': totalMemoryFreed,
-      'totalDiskSpaceFreed': totalDiskSpaceFreed,
+      'totalCleanups': _history!.length,
+      'totalFilesCleaned': totalFilesCleaned,
+      'totalBytesFreed': totalBytesFreed,
+      'averageCleanupSize': totalBytesFreed / _history!.length,
     };
   }
 
-  /// 从文件加载历史记录
-  Future<void> _loadHistory() async {
+  /// 閸旂姾娴囬崢鍡楀蕉鐠佹澘缍?  Future<void> _loadHistory() async {
     try {
       final file = await _getHistoryFile();
-      if (await file.exists()) {
-        final contents = await file.readAsString();
-        final List<dynamic> jsonList = jsonDecode(contents);
-        _historyItems = jsonList.map((json) => CleanupHistoryItem.fromJson(json)).toList();
-        // 按时间戳降序排序
-        _historyItems.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+      if (!file.existsSync()) {
+        _history = [];
+        return;
       }
+
+      final jsonString = await file.readAsString();
+      if (jsonString.isEmpty) {
+        _history = [];
+        return;
+      }
+
+      final jsonList = jsonDecode(jsonString) as List<dynamic>;
+      _history = jsonList
+          .map((json) =>
+              CleanupHistoryItem.fromJson(json as Map<String, dynamic>))
+          .toList();
     } catch (e) {
-      log.LogManager.logError('加载清理历史记录失败: $e', 'CleanupHistoryManager');
-      _historyItems = [];
+      log.LogManager.logError('閸旂姾娴囨竻鐞嗛崢鍡楀蕉鐠佹澘缍嶉敊璇? $e', 'CleanupHistoryManager');
+      _history = [];
     }
   }
 
-  /// 保存历史记录到文件
-  Future<void> _saveHistory() async {
+  /// 娣囨繂鐡ㄩ崢鍡楀蕉鐠佹澘缍?  Future<void> _saveHistory() async {
+    if (_history == null) return;
+
     try {
       final file = await _getHistoryFile();
-      final jsonList = _historyItems.map((item) => item.toJson()).toList();
+      final jsonList = _history!.map((item) => item.toJson()).toList();
       await file.writeAsString(jsonEncode(jsonList));
     } catch (e) {
-      log.LogManager.logError('保存清理历史记录失败: $e', 'CleanupHistoryManager');
+      log.LogManager.logError('娣囨繂鐡ㄦ竻鐞嗛崢鍡楀蕉鐠佹澘缍嶉敊璇? $e', 'CleanupHistoryManager');
     }
   }
 
-  /// 获取历史记录文件
-  Future<File> _getHistoryFile() async {
+  /// 閼惧嘲褰囬崢鍡楀蕉鐠佹澘缍嶆枃浠?  Future<File> _getHistoryFile() async {
     final directory = await getApplicationDocumentsDirectory();
     return File('${directory.path}/$_fileName');
   }
 }
+

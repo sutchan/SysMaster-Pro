@@ -1,4 +1,4 @@
-import 'dart:async';
+ï»¿import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -6,10 +6,9 @@ import 'package:process_run/process_run.dart';
 import '../utils/system_monitor_util.dart';
 import '../modules/log_manager.dart';
 import 'dart:io' as io;
-// ¸ù¾İÆ½Ì¨Ìõ¼şµ¼ÈëÎÄ¼şÏµÍ³¿â
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 
-/// ĞÔÄÜ¾¯±¨ÀàĞÍÃ¶¾Ù
+/// é¬Ñ†å…˜ç’€ï¸½å§¤ç»«è¯²ç€·é‹æ°«å¦‡
 enum PerformanceAlertType {
   cpuHigh,
   memoryHigh,
@@ -19,29 +18,28 @@ enum PerformanceAlertType {
   diskLowSpeed,
 }
 
-/// ĞÔÄÜ¾¯±¨¼¶±ğÃ¶¾Ù
+/// é¬Ñ†å…˜ç’€ï¸½å§¤ç»¾ÑƒåŸ†é‹æ°«å¦‡
 enum PerformanceAlertLevel {
   warning,
   critical,
   emergency,
 }
 
-/// ±¨¸æ¸ñÊ½Ã¶¾Ù
+/// é¶ãƒ¥æ†¡éç…ç´¡é‹æ°«å¦‡
 enum ReportFormat { csv, json, pdf }
 
-/// ĞÔÄÜ¾¯±¨ÅäÖÃÀà
+/// é¬Ñ†å…˜ç’€ï¸½å§¤é–°å¶‡ç–†
 class PerformanceAlertConfig {
   final bool enabled;
   final double cpuThreshold;
   final double memoryThreshold;
   final double diskThreshold;
   final double networkThreshold;
-  final double diskSpeedLowThreshold; // ´ÅÅÌ¶ÁĞ´ËÙ¶ÈµÍãĞÖµ (KB/s)
+  final double diskSpeedLowThreshold; // çº¾ä½ºæ´ç’‡è¯²å•“é–«ç†·å®³æµ£åº¨æ§‡éŠ?KB/s)
   final Duration alertCooldown;
   final Map<PerformanceAlertLevel, Duration> levelThresholds;
 
-  // ÏµÍ³¹ıÔØ¼ì²âÏà¹ØãĞÖµ
-  final double cpuOverloadThreshold;
+  // ç»¯è¤ç²ºæ©å›ªæµ‡é¸å›¨çˆ£æ¦›æ¨¿î…»éŠ?  final double cpuOverloadThreshold;
   final double memoryOverloadThreshold;
   final double diskOverloadThreshold;
   final double gpuOverloadThreshold;
@@ -54,22 +52,19 @@ class PerformanceAlertConfig {
     this.memoryThreshold = 85.0,
     this.diskThreshold = 90.0,
     this.networkThreshold = 1000.0, // MB/s
-    this.diskSpeedLowThreshold = 10240.0, // 10MB/s (10240KB/s) ×÷ÎªµÍËÙãĞÖµ
-    this.alertCooldown = const Duration(minutes: 5),
+    this.diskSpeedLowThreshold = 10240.0, // 10MB/s (10240KB/s) ç‘™å—•è´Ÿæµ£åº¢â‚¬Ñ†å…˜éŠ?    this.alertCooldown = const Duration(minutes: 5)
     this.levelThresholds = const {
       PerformanceAlertLevel.warning: Duration(seconds: 30),
       PerformanceAlertLevel.critical: Duration(minutes: 2),
       PerformanceAlertLevel.emergency: Duration(minutes: 5),
     },
 
-    // ÏµÍ³¹ıÔØ¼ì²âÄ¬ÈÏÖµ
+    // ç»¯è¤ç²ºæ©å›ªæµ‡é©ç¨¿å§é™å‚›æšŸ
     this.cpuOverloadThreshold = 70.0,
     this.memoryOverloadThreshold = 75.0,
     this.diskOverloadThreshold = 80.0,
     this.gpuOverloadThreshold = 75.0,
-    this.overloadMetricsCount = 2, // ÖÁÉÙÁ½ÏîÖ¸±êÒì³£´¥·¢ÏµÍ³¹ıÔØ¾¯±¨
-    this.systemLoadThreshold = 70.0, // ÏµÍ³¸ºÔØ·ÖÊıãĞÖµ
-  });
+    this.overloadMetricsCount = 2, // ç“’å‘°ç¹ƒå§ã‚†å¯šéå›¨æšŸé–²å¿šĞ•é™æˆ éƒ´ç¼ç†»ç¹ƒæå€Ÿî„Ÿé¶?    this.systemLoadThreshold = 70.0, // ç»¯è¤ç²ºç’ç†»æµ‡é—ƒå â‚¬?  );
 
   PerformanceAlertConfig copyWith({
     bool? enabled,
@@ -98,8 +93,8 @@ class PerformanceAlertConfig {
       alertCooldown: alertCooldown ?? this.alertCooldown,
       levelThresholds: levelThresholds ?? this.levelThresholds,
 
-      // ¹ıÔØ¼ì²âÅäÖÃµÄ¸´ÖÆ
-      cpuOverloadThreshold: cpuOverloadThreshold ?? this.cpuOverloadThreshold,
+      // æ©å›ªæµ‡é¸å›¨çˆ£é©ç¨¿å§é™å‚›æšŸ
+      cpuOverloadThreshold: cpuOverloadThreshold ?? this.cpuOverloadThreshold
       memoryOverloadThreshold:
           memoryOverloadThreshold ?? this.memoryOverloadThreshold,
       diskOverloadThreshold:
@@ -111,7 +106,7 @@ class PerformanceAlertConfig {
   }
 }
 
-/// ĞÔÄÜ¾¯±¨Àà
+/// é¬Ñ†å…˜ç’€ï¸½å§¤
 class PerformanceAlert {
   final PerformanceAlertType type;
   final PerformanceAlertLevel level;
@@ -163,24 +158,21 @@ class PerformanceAlert {
   }
 }
 
-/// ÏµÍ³ĞÔÄÜÊı¾İÀà
-class SystemPerformanceData {
-  final double cpuUsage; // CPUÊ¹ÓÃÂÊ(%)
-  final int totalMemory; // ×ÜÄÚ´æ(MB)
-  final int usedMemory; // ÒÑÓÃÄÚ´æ(MB)
-  final int freeMemory; // ¿ÉÓÃÄÚ´æ(MB)
-  final double diskUsage; // ´ÅÅÌÊ¹ÓÃÂÊ(%)
-  final int diskTotal; // ×Ü´ÅÅÌ¿Õ¼ä(MB)
-  final int diskUsed; // ÒÑÓÃ´ÅÅÌ¿Õ¼ä(MB)
-  final int diskFree; // ¿ÉÓÃ´ÅÅÌ¿Õ¼ä(MB)
-  final int networkSent; // ÍøÂç·¢ËÍ×Ö½ÚÊı
-  final int networkReceived; // ÍøÂç½ÓÊÕ×Ö½ÚÊı
-  final double gpuUsage; // GPUÊ¹ÓÃÂÊ(%)
-  final double diskReadSpeed; // ´ÅÅÌ¶ÁÈ¡ËÙ¶È(KB/s)
-  final double diskWriteSpeed; // ´ÅÅÌĞ´ÈëËÙ¶È(KB/s)
-  final DateTime timestamp; // Êı¾İ²É¼¯Ê±¼ä´Á
-
-  SystemPerformanceData({
+/// ç»¯è¤ç²ºé¬Ñ†å…˜éç‰ˆåµç»«?class SystemPerformanceData {
+  final double cpuUsage; // CPUæµ£è·¨æ•¤éœ?%)
+  final int totalMemory; // é¬è¯²å”´ç€›?MB)
+  final int usedMemory; // å®¸èŒ¬æ•¤éå‘­ç“¨(MB)
+  final int freeMemory; // ç»Œæ´ªæ£½éå‘­ç“¨(MB)
+  final double diskUsage; // çº¾ä½ºæ´æµ£è·¨æ•¤éœ?%)
+  final int diskTotal; // é¬è¤î—†é©æ¨¼â”–é—‚?MB)
+  final int diskUsed; // å®¸èŒ¬æ•¤çº¾ä½ºæ´ç»Œæ´ªæ£¿(MB)
+  final int diskFree; // é™îˆœæ•¤çº¾ä½ºæ´ç»Œæ´ªæ£¿(MB)
+  final int networkSent; // å®¸æ’å½‚é–«ä½¸ç“§é‘ºå‚›æšŸ
+  final int networkReceived; // å®¸å‰å¸´é€è·ºç“§é‘ºå‚›æšŸ
+  final double gpuUsage; // GPUæµ£è·¨æ•¤éœ?%)
+  final double diskReadSpeed; // çº¾ä½ºæ´ç’‡è¯²å½‡é–«ç†·å®³(KB/s)
+  final double diskWriteSpeed; // çº¾ä½ºæ´éæ¬å†é–«ç†·å®³(KB/s)
+  final DateTime timestamp; // éç‰ˆåµé–²å›¬æ³¦éƒå •æ£¿é´?  SystemPerformanceData({
     required this.cpuUsage,
     required this.totalMemory,
     required this.usedMemory,
@@ -200,45 +192,41 @@ class SystemPerformanceData {
   @override
   String toString() {
     return '''
-CPUÊ¹ÓÃÂÊ: ${cpuUsage.toStringAsFixed(1)}%
-GPUÊ¹ÓÃÂÊ: ${gpuUsage.toStringAsFixed(1)}%
-ÄÚ´æ: ${usedMemory}MB/${totalMemory}MB (${(usedMemory / totalMemory * 100).toStringAsFixed(1)}%)
-´ÅÅÌ: ${diskUsed}MB/${diskTotal}MB (${diskUsage.toStringAsFixed(1)}%)
-´ÅÅÌ¶ÁĞ´: ¶Á ${diskReadSpeed.toStringAsFixed(1)}KB/s, Ğ´ ${diskWriteSpeed.toStringAsFixed(1)}KB/s
-ÍøÂç: ·¢ËÍ ${networkSent}B, ½ÓÊÕ ${networkReceived}B
-Ê±¼ä: $timestamp
+CPUæµ£è·¨æ•¤éœ? ${cpuUsage.toStringAsFixed(1)}%
+GPUæµ£è·¨æ•¤éœ? ${gpuUsage.toStringAsFixed(1)}%
+éå‘­ç“¨: ${usedMemory}MB/${totalMemory}MB (${(usedMemory / totalMemory * 100).toStringAsFixed(1)}%)
+çº¾ä½ºæ´: ${diskUsed}MB/${diskTotal}MB (${diskUsage.toStringAsFixed(1)}%)
+çº¾ä½ºæ´ç’‡è¯²å•“: ç’‡?{diskReadSpeed.toStringAsFixed(1)}KB/s, é?{diskWriteSpeed.toStringAsFixed(1)}KB/s
+ç¼ƒæˆ ç²¶: é™æˆ¦â‚¬?${networkSent}B, éºãƒ¦æ•¹ ${networkReceived}B
+éƒå •æ£¿: $timestamp
 ''';
   }
 }
 
-/// ĞÔÄÜ¼à¿ØÆ÷Àà
-class PerformanceMonitor {
+/// é¬Ñ†å…˜é©æˆå¸¶ç»«?class PerformanceMonitor {
   Timer? _performanceTimer;
   final List<SystemPerformanceData> _performanceHistory = [];
-  final int _historySize = 60; // ±£Áô60¸öÊı¾İµã£¨Ô¼1·ÖÖÓ£©
+  final int _historySize = 60; // ç€›æ¨ºå60æ¶“î…æšŸé¹î†¾å£(ç»¾?é’å—›æŒ“)
 
-  // ÓÃÓÚ¼ÆËãÍøÂçÁ÷Á¿µÄ±äÁ¿
-  int _prevNetworkSent = 0;
+  // é¢ã„¤ç°¬ç’ï¼„ç•»ç¼ƒæˆ ç²¶å¨´ä¾€å™ºé¨å‹«å½‰é–²?  int _prevNetworkSent = 0;
   int _prevNetworkReceived = 0;
   DateTime? _lastNetworkUpdate;
 
-  // »º´æ×î½üÒ»´ÎĞÔÄÜÊı¾İ
+  // ç€›æ¨ºåæ¶“å©ç«´å¨†â„ƒâ‚¬Ñ†å…˜éç‰ˆåµ
   SystemPerformanceData? _lastPerformanceData;
 
-  // ÅäÖÃ²ÎÊı
-  int _samplingInterval = 1; // Ä¬ÈÏÃ¿Ãë²ÉÑùÒ»´Î
-  bool _enableCpuMonitoring = true;
+  // é–°å¶‡ç–†é™å‚›æšŸ
+  int _samplingInterval = 1; // æ¦›æ¨¿î…»å§£å¿•î—é–²å›¬æ³¦æ¶“â‚¬å¨†?    bool _enableCpuMonitoring = true;
   bool _enableMemoryMonitoring = true;
   bool _enableDiskMonitoring = true;
   bool _enableNetworkMonitoring = true;
 
-  // ÓÃÓÚ¸ú×Ù³õÊ¼»¯×´Ì¬
-  bool _initialized = false;
+  // é¢ã„¤ç°¬å¨´ä½¸åµæ¿®å¬ªå¯²é˜èˆµâ‚¬?  bool _initialized = false;
 
-  // ĞÔÄÜ¾¯±¨Ïà¹Ø
+  // ç’€ï¸½å§¤é–°å¶‡ç–†
   PerformanceAlertConfig _alertConfig = const PerformanceAlertConfig();
 
-  /// ¼ì²éĞÔÄÜ¼à¿ØÆ÷ÊÇ·ñÒÑ³õÊ¼»¯
+  /// é‘¾å³°å½‡é„îˆšæƒå®¸æ’åµæ¿®å¬ªå¯²
   bool get isInitialized => _initialized;
   final StreamController<PerformanceAlert> _alertController =
       StreamController<PerformanceAlert>.broadcast();
@@ -247,51 +235,45 @@ class PerformanceMonitor {
   final Map<PerformanceAlertType, DateTime> _lastAlertTimes = {};
   SystemPerformanceData? _prevPerformanceData;
 
-  // ĞÔÄÜÊı¾İÀúÊ·¼ÇÂ¼£¬ÓÃÓÚÇ÷ÊÆ·ÖÎö
+  // ç’æ¿ç¶é¬Ñ†å…˜é˜å——å½¶ç’æ¿ç¶
 
-  /// ³õÊ¼»¯ĞÔÄÜ¼à¿ØÆ÷
-  void initialize({
+  /// é’æ¿†îé–æ ¨â‚¬Ñ†å…˜é©æˆå¸¶ç»«?  void initialize({
     int samplingInterval = 1,
     bool enableCpuMonitoring = true,
     bool enableMemoryMonitoring = true,
     bool enableDiskMonitoring = true,
     bool enableNetworkMonitoring = true,
   }) {
-    LogManager.logInfo('³õÊ¼»¯ĞÔÄÜ¼à¿ØÆ÷', 'PerformanceMonitor');
+    LogManager.logInfo('é’æ¿†îé–æ ¨â‚¬Ñ†å…˜é©æˆå¸¶ç»«?, 'PerformanceMonitor');
 
     try {
-      // ³õÊ¼»¯ËùÓĞ×´Ì¬±äÁ¿
-      _prevNetworkSent = 0;
+      // é’æ¿†îé–æ «ç¶‰ç¼æ»…å§¸é¬ä½¸å½‰é–²?      _prevNetworkSent = 0;
       _prevNetworkReceived = 0;
       _lastNetworkUpdate = null;
       _lastPerformanceData = null;
 
-      // È·±£ÀúÊ·Êı¾İÁĞ±íÒÑ³õÊ¼»¯
+      // çº­î†»ç¹šé¬Ñ†å…˜é˜å——å½¶é’æ¥„ã€ƒå®¸æ’åµæ¿®å¬ªå¯²
       if (_performanceHistory.isEmpty) {
-        // _performanceHistoryÒÑ¾­ÔÚÉùÃ÷Ê±³õÊ¼»¯£¬ÕâÀïÖ»ÊÇÈ·±£°²È«
-        LogManager.logDebug('È·ÈÏĞÔÄÜÀúÊ·Êı¾İÁĞ±íÒÑ³õÊ¼»¯', 'PerformanceMonitor');
+        // _performanceHistoryé¦ã„¦ç€¯é–«çŠ²åš±éé¢è…‘å®¸æ’åµæ¿®å¬ªå¯²é”›å²ƒç¹–é–²å±¼ç²æµ£æ»ƒç•¨éã„¦î—…éŒ?        LogManager.logDebug('çº­î†»ç¹šé¬Ñ†å…˜é˜å——å½¶é’æ¥„ã€ƒå®¸æ’åµæ¿®å¬ªå¯²', 'PerformanceMonitor');
       }
 
-      // ÉèÖÃÅäÖÃ²ÎÊı£¬È·±£²ÉÑù¼ä¸ôÓĞĞ§
-      _samplingInterval = samplingInterval.clamp(1, 60); // ÏŞÖÆÔÚ1-60ÃëÖ®¼ä
-      _enableCpuMonitoring = enableCpuMonitoring;
+      // é–°å¶‡ç–†é™å‚›æšŸéªå‰â€˜æ·‡æ¿†å½‡éŠå…¼æ¹é?      _samplingInterval = samplingInterval.clamp(1, 60); // é—„æ„¬åŸ—é¦?-60ç»‰æç®£é—‚?     _enableCpuMonitoring = enableCpuMonitoring;
       _enableMemoryMonitoring = enableMemoryMonitoring;
       _enableDiskMonitoring = enableDiskMonitoring;
       _enableNetworkMonitoring = enableNetworkMonitoring;
 
-      // Á¢¼´ÊÕ¼¯Ò»´ÎÊı¾İ×÷Îª³õÊ¼Öµ
-      _collectPerformanceData().then((data) {
+      // é—æ’æ´­å¨‰ï¸¾ç²­é¡‘è·¨î±æ¿å—å‰é†ç†¼å¹‘é¡”è¤ç¨Šå¨‘æ’³æ«é¨å«æ…¨ç€£îå“?      _collectPerformanceData().then((data) {
         try {
           _lastPerformanceData = data;
           _performanceHistory.add(data);
-          LogManager.logInfo('³õÊ¼ĞÔÄÜÊı¾İÒÑÊÕ¼¯', 'PerformanceMonitor');
+          LogManager.logInfo('é’æ¿†îé–æ ¨â‚¬Ñ†å…˜éç‰ˆåµé€å •æ³¦', 'PerformanceMonitor');
         } catch (addError) {
           LogManager.logError(
-              'Ìí¼Ó³õÊ¼ĞÔÄÜÊı¾İÊ§°Ü: $addError', 'PerformanceMonitor');
+              'å¨£è¯²å§é’æ¿†îé¬Ñ†å…˜éç‰ˆåµé–¿æ¬’î‡¤: $addError', 'PerformanceMonitor');
         }
       }).catchError((error) {
-        LogManager.logError('ÊÕ¼¯³õÊ¼ĞÔÄÜÊı¾İÊ§°Ü: $error', 'PerformanceMonitor');
-        // ´´½¨Ä¬ÈÏÊı¾İ×÷Îªºó±¸
+        LogManager.logError('é€å •æ³¦é’æ¿†îé¬Ñ†å…˜éç‰ˆåµé–¿æ¬’î‡¤: $error', 'PerformanceMonitor');
+        // ç’å‰§ç–†æ¦›æ¨¿î…»é¬Ñ†å…˜éç‰ˆåµ
         _lastPerformanceData = SystemPerformanceData(
           cpuUsage: 0.0,
           totalMemory: 8192,
@@ -307,12 +289,10 @@ class PerformanceMonitor {
         );
       });
 
-      // Æô¶¯ĞÔÄÜ¼à¿Ø¶¨Ê±Æ÷
-      try {
-        // È·±£Ö®Ç°µÄ¶¨Ê±Æ÷ÒÑÈ¡Ïû£¨Èç¹û´æÔÚ£©
-        _performanceTimer?.cancel();
+      // éšîˆšå§©é¬Ñ†å…˜é©æˆå¸¶ç€¹æ°­æ¤‚é£?      try {
+        // çº­î†»ç¹šæ¶”å¬ªå¢ é¨å‹«ç•¾éƒè·ºæ«’çšî‚¢å½‡å¨‘å ¬ç´™æ¿¡å‚›ç‰ç€›æ¨ºæ¹ªé”›?      _performanceTimer?.cancel();
       } catch (e) {
-        // ºöÂÔ´íÎó
+        // è¹‡ç•Œæšé–¿æ¬’î‡¤
       }
 
       _performanceTimer =
@@ -321,24 +301,22 @@ class PerformanceMonitor {
           _updatePerformanceData();
         } catch (updateError) {
           LogManager.logError(
-              '¶¨Ê±Æ÷¸üĞÂĞÔÄÜÊı¾İÊ§°Ü: $updateError', 'PerformanceMonitor');
-          // ¶¨Ê±Æ÷¼ÌĞøÔËĞĞ£¬²»ÖĞ¶Ï
+              'ç€¹æ°­æ¤‚é£ã„¦æ´¿é‚ç‰ˆâ‚¬Ñ†å…˜éç‰ˆåµé–¿æ¬’î‡¤: $updateError', 'PerformanceMonitor');
+          // ç€¹æ°­æ¤‚é£ã„¤ç²›é¦ã„¨ç¹ç›å²‹ç´ç¼Ñ…ç”»
         }
       });
 
       _initialized = true;
-      LogManager.logInfo('ĞÔÄÜ¼à¿ØÆ÷³õÊ¼»¯Íê³É', 'PerformanceMonitor');
+      LogManager.logInfo('é¬Ñ†å…˜é©æˆå¸¶ç»«è¯²åµæ¿®å¬ªå¯²é´æ„¬å§›', 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('ĞÔÄÜ¼à¿ØÆ÷³õÊ¼»¯Ê§°Ü: $e', 'PerformanceMonitor');
-      // ²»ÖØĞÂÅ×³öÒì³££¬¶øÊÇ³¢ÊÔÇåÀí×ÊÔ´²¢¼ÌĞøÔËĞĞ
-      try {
+      LogManager.logError('é¬Ñ†å…˜é©æˆå¸¶ç»«è¯²åµæ¿®å¬ªå¯²é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
+      // é’æ¿†îé–æ §å½‚é¢ç†·ç´“ç”¯é©ç´çæ¿Šç˜¯é–²å©ƒæ–é©ç¨¿å§ç’§å‹¬ç°®éªå •å™¸ç¼ƒî†¾å§¸é¬?     try {
         _performanceTimer?.cancel();
       } catch (e) {
-        LogManager.logError('È¡ÏûĞÔÄÜ¼à¿Ø¶¨Ê±Æ÷Ê±³ö´í: $e', 'PerformanceMonitor');
+        LogManager.logError('é™æ ¨ç§·é¬Ñ†å…˜é©æˆå¸¶ç€¹æ°­æ¤‚é£ã„¦æ¤‚é‘æ´ªæ•Š: $e', 'PerformanceMonitor');
       }
 
-      // ´´½¨Ä¬ÈÏÊı¾İ£¬È·±£Ó¦ÓÃ²»»á±ÀÀ£
-      _lastPerformanceData = SystemPerformanceData(
+      // ç’å‰§ç–†æ¦›æ¨¿î…»éç‰ˆåµé”›å²€â€˜æ·‡æ¿‡å¸´é™ï½ˆå…˜æ¾¶ç†¸æ·æµ£?     _lastPerformanceData = SystemPerformanceData(
         cpuUsage: 0.0,
         totalMemory: 8192,
         usedMemory: 4096,
@@ -354,22 +332,21 @@ class PerformanceMonitor {
     }
   }
 
-  /// ¸üĞÂĞÔÄÜ¼à¿ØÆ÷ÉèÖÃ
+  /// é‡å­˜æŸŠé¬Ñ†å…˜é©æˆå¸¶ç’å‰§ç–†
   void updateSettings(
       {int? samplingInterval,
       bool? enableCpuMonitoring,
       bool? enableMemoryMonitoring,
       bool? enableDiskMonitoring,
       bool? enableNetworkMonitoring}) {
-    LogManager.logInfo('¸üĞÂĞÔÄÜ¼à¿ØÆ÷ÉèÖÃ', 'PerformanceMonitor');
+    LogManager.logInfo('é‡å­˜æŸŠé¬Ñ†å…˜é©æˆå¸¶ç’å‰§ç–†', 'PerformanceMonitor');
 
     try {
-      // ¸üĞÂÅäÖÃ²ÎÊı
+      // æ´æ—‚æ•¤é–°å¶‡ç–†é™æ¨»æ´¿
       bool timerNeedRestart = false;
 
       if (samplingInterval != null) {
-        final newInterval = samplingInterval.clamp(1, 60); // ÏŞÖÆÔÚ1-60ÃëÖ®¼ä
-        if (newInterval != _samplingInterval) {
+        final newInterval = samplingInterval.clamp(1, 60); // é—„æ„¬åŸ—é¦?-60ç»‰æç®£é—‚?       if (newInterval != _samplingInterval) {
           _samplingInterval = newInterval;
           timerNeedRestart = true;
         }
@@ -387,31 +364,28 @@ class PerformanceMonitor {
         _enableNetworkMonitoring = enableNetworkMonitoring;
       }
 
-      // Èç¹û²ÉÑù¼ä¸ô¸Ä±ä£¬ÖØÆô¶¨Ê±Æ÷
+      // æ¿¡å‚›ç‰é—‚æ’®æ®§é€ç‘°å½‰é”›å²„æ¸¶ç‘•ä¾€å™¸éšîˆšç•¾éƒè·ºæ«’
       if (timerNeedRestart) {
         try {
-          // °²È«È¡Ïûµ±Ç°¶¨Ê±Æ÷
-          // °²È«¼ì²é²¢È¡Ïû¶¨Ê±Æ÷
-          _performanceTimer?.cancel();
+          // ç€¹å¤Šåé™æ ¨ç§·è¤°æ’³å¢ ç€¹æ°­æ¤‚é£?          // ç€¹å¤Šåé–²å¶†æŸŠéšîˆœæ•¤ç€¹æ°­æ¤‚é£?          _performanceTimer?.cancel();
 
-          // ´´½¨ĞÂµÄ¶¨Ê±Æ÷
-          _performanceTimer =
+          // é’æ¶˜ç¼“é‚æ‰®æ®‘ç€¹æ°­æ¤‚é£?          _performanceTimer =
               Timer.periodic(Duration(seconds: _samplingInterval), (timer) {
             try {
               _updatePerformanceData();
             } catch (updateError) {
               LogManager.logError(
-                  '¶¨Ê±Æ÷¸üĞÂĞÔÄÜÊı¾İÊ§°Ü: $updateError', 'PerformanceMonitor');
-              // ¶¨Ê±Æ÷¼ÌĞøÔËĞĞ£¬²»ÖĞ¶Ï
+                  'ç€¹æ°­æ¤‚é£ã„¦æ´¿é‚ç‰ˆâ‚¬Ñ†å…˜éç‰ˆåµé–¿æ¬’î‡¤: $updateError', 'PerformanceMonitor');
+              // ç€¹æ°­æ¤‚é£ã„¤ç²›é¦ã„¨ç¹ç›å²‹ç´ç¼Ñ…ç”»
             }
           });
 
           LogManager.logInfo(
-              'ĞÔÄÜ¼à¿Ø¶¨Ê±Æ÷ÒÑÖØÆô£¬ĞÂµÄ¼ä¸ô: $_samplingIntervalÃë', 'PerformanceMonitor');
+              'é¬Ñ†å…˜é©æˆå¸¶ç€¹æ°­æ¤‚é£ã„¦æ´¿é‚é¢è´Ÿé‚æ‰®æ®‘é—‚æ’®æ®§: $_samplingIntervalç»‰?, 'PerformanceMonitor');
         } catch (timerError) {
           LogManager.logError(
-              'ÖØÆôĞÔÄÜ¼à¿Ø¶¨Ê±Æ÷Ê§°Ü: $timerError', 'PerformanceMonitor');
-          // ³¢ÊÔ×îĞ¡»¯µÄ»Ö¸´
+              'é’æ¶˜ç¼“é¬Ñ†å…˜é©æˆå¸¶ç€¹æ°­æ¤‚é£ã„¥ã‘ç’? $timerError', 'PerformanceMonitor');
+          // çæ¿Šç˜¯é–²å¶†æŸŠé­ãˆ î˜²
           try {
             if (_performanceTimer?.isActive == false) {
               _performanceTimer = Timer.periodic(Duration(seconds: 1), (timer) {
@@ -419,65 +393,63 @@ class PerformanceMonitor {
                   _updatePerformanceData();
                 } catch (e) {
                   LogManager.logError(
-                      '»Ö¸´Ä£Ê½ÏÂ¸üĞÂĞÔÄÜÊı¾İÊ§°Ü: $e', 'PerformanceMonitor');
+                      'é—„å¶‡éª‡å¦¯â€³ç´¡æ¶“å¬«æ´¿é‚ç‰ˆâ‚¬Ñ†å…˜éç‰ˆåµé–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
                 }
               });
             }
           } catch (e) {
-            LogManager.logError('»ñÈ¡³õÊ¼ĞÔÄÜÊı¾İÊ§°Ü: $e', 'PerformanceMonitor');
+            LogManager.logError('é­ãˆ î˜²é˜ç†·îå¦¯â€³ç´¡é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
           }
         }
       }
 
-      LogManager.logInfo('ĞÔÄÜ¼à¿ØÆ÷ÉèÖÃ¸üĞÂÍê³É', 'PerformanceMonitor');
+      LogManager.logInfo('é¬Ñ†å…˜é©æˆå¸¶ç’å‰§ç–†é‡å­˜æŸŠé´æ„¬å§›', 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('¸üĞÂĞÔÄÜ¼à¿ØÆ÷ÉèÖÃÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('é‡å­˜æŸŠé¬Ñ†å…˜é©æˆå¸¶ç’å‰§ç–†éƒè·ºç´“ç”¯? $e', 'PerformanceMonitor');
     }
   }
 
-  /// ¸üĞÂĞÔÄÜÊı¾İ
+  /// é‡å­˜æŸŠé¬Ñ†å…˜éç‰ˆåµ
   void _updatePerformanceData() {
     try {
       _collectPerformanceData().then((performanceData) {
-        // Ìí¼Óµ½ÀúÊ·¼ÇÂ¼²¢±£³Ö¹Ì¶¨´óĞ¡
+        // å¨£è¯²å§é’æ¿å·»é™èŒ¶î†‡è¤°æ›è‹Ÿæ·‡æ¿‡å¯”é¥å“„ç•¾æ¾¶Ñƒçš¬
         _lastPerformanceData = performanceData;
         _performanceHistory.add(performanceData);
         if (_performanceHistory.length > _historySize) {
           _performanceHistory.removeAt(0);
         }
 
-        // ¼ì²éĞÔÄÜ¾¯±¨
+        // å¦«â‚¬å¨´å¬«â‚¬Ñ†å…˜ç’€ï¸½å§¤
         _checkPerformanceAlerts(performanceData);
 
-        // ¼ÇÂ¼ĞÔÄÜÊı¾İ¸üĞÂÈÕÖ¾£¨Ã¿10Ãë¼ÇÂ¼Ò»´Î£©
-        if (_performanceHistory.length % 10 == 0) {
+        // ç’æ¿ç¶é¬Ñ†å…˜è¹‡î‚¤åæ·‡â„ƒä¼…é”›å±¾ç˜¡10æ¶“î…æšŸé¹î†¾å£ç’æ¿ç¶æ¶“â‚¬å¨†?       if (_performanceHistory.length % 10 == 0) {
           LogManager.logDebug(
-              'ĞÔÄÜÊı¾İÒÑ¸üĞÂ: CPU=${performanceData.cpuUsage.toStringAsFixed(1)}%, ÄÚ´æ=${performanceData.usedMemory}MB/${performanceData.totalMemory}MB',
+              'é¬Ñ†å…˜éç‰ˆåµå§’å‚î›¦: CPU=${performanceData.cpuUsage.toStringAsFixed(1)}%, éå‘­ç“¨=${performanceData.usedMemory}MB/${performanceData.totalMemory}MB',
               'PerformanceMonitor');
         }
       });
     } catch (e) {
-      LogManager.logError('¸üĞÂĞÔÄÜÊı¾İÊ§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('é‡å­˜æŸŠé¬Ñ†å…˜éç‰ˆåµé–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
     }
   }
 
-  /// ÊÕ¼¯µ±Ç°ĞÔÄÜÊı¾İ
+  /// é€å •æ³¦è¤°æ’³å¢ é¬Ñ†å…˜éç‰ˆåµ
   Future<SystemPerformanceData> _collectPerformanceData() async {
     try {
-      // ¸ù¾İÅäÖÃ»ñÈ¡CPUÊ¹ÓÃÂÊ
-      double cpuUsage = 0.0;
+      // éè§„åµé–°å¶‡ç–†é‘¾å³°å½‡CPUæµ£è·¨æ•¤éœ?      double cpuUsage = 0.0;
       if (_enableCpuMonitoring) {
         try {
           cpuUsage = await SystemMonitorUtil.getCpuUsage();
-          // È·±£CPUÊ¹ÓÃÂÊÔÚÓĞĞ§·¶Î§ÄÚ
+          // çº­î†»ç¹šCPUæµ£è·¨æ•¤éœå›§æ¹ªéˆå¤‹æ™¥é‘¼å†¨æ´¿æ¶”å¬ªå”´
           cpuUsage = cpuUsage.clamp(0.0, 100.0);
         } catch (e) {
-          LogManager.logError('»ñÈ¡CPUÊ¹ÓÃÂÊÊ§°Ü: $e', 'PerformanceMonitor');
+          LogManager.logError('é‘¾å³°å½‡CPUæµ£è·¨æ•¤éœå›§ã‘ç’? $e', 'PerformanceMonitor');
           cpuUsage = 0.0;
         }
       }
 
-      // ¸ù¾İÅäÖÃ»ñÈ¡ÄÚ´æĞÅÏ¢
+      // éè§„åµé–°å¶‡ç–†é‘¾å³°å½‡éå‘­ç“¨æ·‡â„ƒä¼…
       int totalMemory = 0;
       int usedMemory = 0;
       int freeMemory = 0;
@@ -488,25 +460,23 @@ class PerformanceMonitor {
           usedMemory = memoryInfo['usedMemory'] as int? ?? 0;
           freeMemory = memoryInfo['freeMemory'] as int? ?? 0;
 
-          // ÑéÖ¤ÄÚ´æÊı¾İµÄºÏÀíĞÔ
+          // çº­î†»ç¹šéå‘­ç“¨éç‰ˆåµé¦ã„¥æ‚éå—šå¯–é¥æ‘å”´
           if (totalMemory < 0) totalMemory = 0;
           if (usedMemory < 0) usedMemory = 0;
           if (freeMemory < 0) freeMemory = 0;
           if (totalMemory > 0 && usedMemory > totalMemory) {
-            // ÄÚ´æÊı¾İÒì³££¬µ÷ÕûÎªºÏÀíÖµ
-            usedMemory = totalMemory ~/ 2;
+            // éå‘­ç“¨éç‰ˆåµå¯®å‚šçˆ¶éƒè®¹ç´ç’å‰§ç–†æ¶“å“„æ‚éå——â‚¬?            usedMemory = totalMemory ~/ 2;
             freeMemory = totalMemory - usedMemory;
           }
         } catch (e) {
-          LogManager.logError('»ñÈ¡ÄÚ´æĞÅÏ¢Ê§°Ü: $e', 'PerformanceMonitor');
-          // Ê¹ÓÃÄ¬ÈÏÖµ
-          totalMemory = 8 * 1024 * 1024 * 1024; // 8GB
+          LogManager.logError('é‘¾å³°å½‡éå‘­ç“¨æ·‡â„ƒä¼…é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
+          // æµ£è·¨æ•¤æ¦›æ¨¿î…»éŠ?         totalMemory = 8 * 1024 * 1024 * 1024; // 8GB
           usedMemory = 4 * 1024 * 1024 * 1024; // 4GB
           freeMemory = 4 * 1024 * 1024 * 1024;
         }
       }
 
-      // ¸ù¾İÅäÖÃ»ñÈ¡´ÅÅÌĞÅÏ¢
+      // éè§„åµé–°å¶‡ç–†é‘¾å³°å½‡çº¾ä½ºæ´æ·‡â„ƒä¼…
       double diskUsage = 0.0;
       int diskTotal = 0;
       int diskUsed = 0;
@@ -519,43 +489,40 @@ class PerformanceMonitor {
           diskFree = diskInfo['freeSpaceMB'] as int? ?? 0;
           diskUsage = diskInfo['usagePercentage'] as double? ?? 0.0;
 
-          // ÑéÖ¤´ÅÅÌÊı¾İµÄºÏÀíĞÔ
-          if (diskTotal < 0) diskTotal = 0;
+          // æ¥ å²ƒç˜‰çº¾ä½ºæ´éç‰ˆåµé¨å‹«æ‚éå—˜â‚¬?          if (diskTotal < 0) diskTotal = 0;
           if (diskUsed < 0) diskUsed = 0;
           if (diskFree < 0) diskFree = 0;
           if (diskTotal > 0 && diskUsed > diskTotal) {
-            // ´ÅÅÌÊı¾İÒì³££¬µ÷ÕûÎªºÏÀíÖµ
-            diskUsed = diskTotal ~/ 2;
+            // çº¾ä½ºæ´å¯®å‚šçˆ¶é¯å‘­å–Œé”›å²ƒî†•ç¼ƒî†»è´Ÿæ¦›æ¨¿î…»éŠ?            diskUsed = diskTotal ~/ 2;
             diskFree = diskTotal - diskUsed;
             diskUsage = 50.0;
           }
-          // È·±£Ê¹ÓÃÂÊÔÚÓĞĞ§·¶Î§ÄÚ
+          // çº­î†»ç¹šæµ£è·¨æ•¤éœå›§æ¹ªéˆå¤‹æ™¥é‘¼å†¨æ´¿æ¶”å¬ªå”´
           diskUsage = diskUsage.clamp(0.0, 100.0);
         } catch (e) {
-          LogManager.logError('»ñÈ¡´ÅÅÌĞÅÏ¢Ê§°Ü: $e', 'PerformanceMonitor');
-          // Ê¹ÓÃÄ¬ÈÏÖµ
-          diskTotal = 100000; // 100GB (MB)
+          LogManager.logError('é‘¾å³°å½‡çº¾ä½ºæ´æ·‡â„ƒä¼…é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
+          // æµ£è·¨æ•¤æ¦›æ¨¿î…»éŠ?         diskTotal = 100000; // 100GB (MB)
           diskUsed = 50000; // 50GB (MB)
           diskFree = 50000; // 50GB (MB)
           diskUsage = 50.0;
         }
       }
 
-      // ¸ù¾İÅäÖÃ»ñÈ¡ÍøÂçĞÅÏ¢
+      // éè§„åµé–°å¶‡ç–†é‘¾å³°å½‡ç¼ƒæˆ ç²¶æ·‡â„ƒä¼…
       int networkSent = 0;
       int networkReceived = 0;
       if (_enableNetworkMonitoring) {
         try {
           final currentTime = DateTime.now();
-          // Ê×´Îµ÷ÓÃÊ±³õÊ¼»¯
+          // æ££æ ¨î‚¼ç’‹å†ªæ•¤éƒè·ºåµæ¿®å¬ªå¯²
           if (_lastNetworkUpdate == null) {
             _lastNetworkUpdate = currentTime;
-            // »ñÈ¡³õÊ¼ÍøÂçÍ³¼ÆÊı¾İ
+            // é‘¾å³°å½‡é’æ¿†îç¼ƒæˆ ç²¶ç¼ç†»î…¸éç‰ˆåµ
             final initialStats = await _getNetworkStats();
             _prevNetworkSent = initialStats['sent'] ?? 0;
             _prevNetworkReceived = initialStats['received'] ?? 0;
           } else {
-            // »ñÈ¡Êµ¼ÊµÄÍøÂçÍ³¼ÆĞÅÏ¢
+            // é‘¾å³°å½‡ç€¹ç‚´æ¤‚ç¼ƒæˆ ç²¶ç¼ç†»î…¸æ·‡â„ƒä¼…
             final timeDiff =
                 currentTime.difference(_lastNetworkUpdate!).inSeconds;
             if (timeDiff > 0) {
@@ -563,19 +530,17 @@ class PerformanceMonitor {
               final currentSent = currentStats['sent'] ?? 0;
               final currentReceived = currentStats['received'] ?? 0;
 
-              // ¼ÆËãÔöÁ¿£¬·ÀÖ¹Òç³ö
+              // ç’ï¼„ç•»ç¼ƒæˆ ç²¶å¨´ä¾€å™º
               try {
                 networkSent = (currentSent - _prevNetworkSent).abs();
                 networkReceived =
                     (currentReceived - _prevNetworkReceived).abs();
               } catch (e) {
-                // ´¦Àí¿ÉÄÜµÄÒç³ö
-                networkSent = 0;
+                // æ¾¶å‹­æ‚Šé™îˆå…˜é¨å‹¬å­©é‘?                networkSent = 0;
                 networkReceived = 0;
               }
 
-              // ÏŞÖÆÍøÂçÊı¾İµÄ×î´óÖµ£¬±ÜÃâÒì³£´óµÄÖµ
-              const maxNetworkValue = 1024 * 1024 * 1024; // 1GB
+              // ç’å‰§ç–†ç¼ƒæˆ ç²¶éç‰ˆåµé¨å‹¬æ¸¶æ¾¶Ñƒâ‚¬ç¡·ç´æ¾¶å‹­æ‚Šå¯®å‚šçˆ¶éæ¿â‚¬?              const maxNetworkValue = 1024 * 1024 * 1024; // 1GB
               if (networkSent > maxNetworkValue) networkSent = maxNetworkValue;
               if (networkReceived > maxNetworkValue) {
                 networkReceived = maxNetworkValue;
@@ -587,13 +552,13 @@ class PerformanceMonitor {
             }
           }
         } catch (e) {
-          LogManager.logError('»ñÈ¡ÍøÂçĞÅÏ¢Ê§°Ü: $e', 'PerformanceMonitor');
+          LogManager.logError('é‘¾å³°å½‡ç¼ƒæˆ ç²¶æ·‡â„ƒä¼…é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
           networkSent = 0;
           networkReceived = 0;
         }
       }
 
-      // »ñÈ¡Êµ¼Ê´ÅÅÌ¶ÁĞ´ËÙ¶È
+      // é‘¾å³°å½‡ç€¹ç‚´æ¤‚çº¾ä½ºæ´ç’‡è¯²å•“é–«ç†·å®³
       double diskReadSpeed = 0.0;
       double diskWriteSpeed = 0.0;
       if (_enableDiskMonitoring) {
@@ -602,24 +567,23 @@ class PerformanceMonitor {
           diskReadSpeed = diskIO['readSpeed'] ?? 0.0;
           diskWriteSpeed = diskIO['writeSpeed'] ?? 0.0;
         } catch (e) {
-          LogManager.logError('»ñÈ¡´ÅÅÌI/OËÙ¶ÈÊ§°Ü: $e', 'PerformanceMonitor');
+          LogManager.logError('é‘¾å³°å½‡çº¾ä½ºæ´I/Oé–«ç†·å®³é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
         }
       }
 
-      // »ñÈ¡Êµ¼ÊGPUÊ¹ÓÃÂÊ
-      double gpuUsage = 0.0;
+      // é‘¾å³°å½‡ç€¹ç‚´æ¤‚GPUæµ£è·¨æ•¤éœ?      double gpuUsage = 0.0;
       if (_enableCpuMonitoring) {
         try {
           gpuUsage = await _getGPUUsage();
           gpuUsage = gpuUsage.clamp(0.0, 100.0);
         } catch (e) {
-          LogManager.logError('»ñÈ¡GPUÊ¹ÓÃÂÊÊ§°Ü: $e', 'PerformanceMonitor');
+          LogManager.logError('é‘¾å³°å½‡GPUæµ£è·¨æ•¤éœå›§ã‘ç’? $e', 'PerformanceMonitor');
         }
       }
 
       return SystemPerformanceData(
         cpuUsage: cpuUsage,
-        totalMemory: totalMemory ~/ (1024 * 1024), // ×ª»»ÎªMB
+        totalMemory: totalMemory ~/ (1024 * 1024), // æî„å´²æ¶“ç¯—B
         usedMemory: usedMemory ~/ (1024 * 1024),
         freeMemory: freeMemory ~/ (1024 * 1024),
         diskUsage: diskUsage,
@@ -634,16 +598,13 @@ class PerformanceMonitor {
         timestamp: DateTime.now(),
       );
     } catch (e) {
-      LogManager.logError('ÊÕ¼¯ĞÔÄÜÊı¾İÒì³£: $e', 'PerformanceMonitor');
-      // ·µ»ØÄ¬ÈÏÊı¾İ
+      LogManager.logError('é€å •æ³¦é¬Ñ†å…˜éç‰ˆåµå¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
+      // æ©æ–¿æ´–æ¦›æ¨¿î…»éç‰ˆåµ
       return SystemPerformanceData(
         cpuUsage: 0.0,
-        totalMemory: 8192, // 8GBÊ¾ÀıÖµ
-        usedMemory: 4096, // 4GBÊ¾ÀıÖµ
-        freeMemory: 4096,
+        totalMemory: 8192, // 8GBç»€è½°ç·¥éŠ?       usedMemory: 4096, // 4GBç»€è½°ç·¥éŠ?       freeMemory: 4096,
         diskUsage: 0.0,
-        diskTotal: 100000, // Ê¾ÀıÖµ
-        diskUsed: 50000,
+        diskTotal: 100000, // ç»€è½°ç·¥éŠ?       diskUsed: 50000,
         diskFree: 50000,
         networkSent: 0,
         networkReceived: 0,
@@ -655,7 +616,7 @@ class PerformanceMonitor {
     }
   }
 
-  /// »ñÈ¡´ÅÅÌI/OĞÔÄÜÊı¾İ£¨Æ½Ì¨ÎŞ¹Ø·½·¨£©
+  /// é‘¾å³°å½‡çº¾ä½ºæ´I/Oé¬Ñ†å…˜éç‰ˆåµé”›å±½é’©é™ä¼´â‚¬å‚å¤ç€¹ç‚µå¹‡
   Future<Map<String, dynamic>> _getDiskIO() async {
     final diskIO = <String, dynamic>{
       'readSpeed': 0.0,
@@ -670,11 +631,11 @@ class PerformanceMonitor {
       return _getDiskIOMacOS();
     }
 
-    LogManager.logWarning('²»Ö§³ÖµÄ²Ù×÷ÏµÍ³£¬ÎŞ·¨»ñÈ¡´ÅÅÌI/OÊı¾İ', 'PerformanceMonitor');
+    LogManager.logWarning('æ¶“å¶†æ•®é¸ä½ºæ®‘é¿å¶„ç¶”ç»¯è¤ç²ºé”›å±¾æ£¤å¨‰æ›¡å¹é™æ «î—†é©æ¥­/Oéç‰ˆåµ', 'PerformanceMonitor');
     return diskIO;
   }
 
-  /// »ñÈ¡WindowsÏµÍ³´ÅÅÌI/OĞÔÄÜÊı¾İ
+  /// é‘¾å³°å½‡Windowsç»¯è¤ç²ºçº¾ä½ºæ´I/Oé¬Ñ†å…˜éç‰ˆåµ
   Future<Map<String, dynamic>> _getDiskIOWindows() async {
     final diskIO = <String, dynamic>{
       'readSpeed': 0.0,
@@ -682,7 +643,7 @@ class PerformanceMonitor {
     };
 
     try {
-      // Ê¹ÓÃPowerShell»ñÈ¡´ÅÅÌĞÔÄÜ¼ÆÊıÆ÷
+      // æµ£è·¨æ•¤PowerShellé‘¾å³°å½‡çº¾ä½ºæ´é¬Ñ†å…˜éç‰ˆåµ
       final String psCommand = '''
       Get-Counter -Counter "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec", "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec" |
       Select-Object -ExpandProperty CounterSamples |
@@ -690,7 +651,7 @@ class PerformanceMonitor {
         @{Name = \$_.Path; Value = \$_.CookedValue}
       } | ConvertTo-Json''';
 
-      final process = await platform.Process.start(
+      final process = await io.Process.start(
         'powershell',
         ['-Command', psCommand],
         runInShell: true,
@@ -718,21 +679,21 @@ class PerformanceMonitor {
             }
           }
 
-          // ×ª»»ÎªKB/s
+          // æî„å´²æ¶“ç¯•B/s
           diskIO['readSpeed'] = readBytesPerSec / 1024;
           diskIO['writeSpeed'] = writeBytesPerSec / 1024;
         } catch (e) {
-          LogManager.logError('½âÎö´ÅÅÌI/OÊı¾İÊ§°Ü: $e', 'PerformanceMonitor');
+          LogManager.logError('ç‘™ï½†ç€½çº¾ä½ºæ´I/Oéç‰ˆåµé–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡Windows´ÅÅÌI/OÊı¾İÒì³£: $e', 'PerformanceMonitor');
-    }
+        LogManager.logError('é‘¾å³°å½‡Windowsçº¾ä½ºæ´I/Oéç‰ˆåµå¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
+      }
 
     return diskIO;
   }
 
-  /// »ñÈ¡LinuxÏµÍ³´ÅÅÌI/OĞÔÄÜÊı¾İ
+  /// é‘¾å³°å½‡Linuxç»¯è¤ç²ºçº¾ä½ºæ´I/Oé¬Ñ†å…˜éç‰ˆåµ
   Future<Map<String, dynamic>> _getDiskIOLinux() async {
     final diskIO = <String, dynamic>{
       'readSpeed': 0.0,
@@ -740,13 +701,13 @@ class PerformanceMonitor {
     };
 
     try {
-      // LinuxÏÂ¶ÁÈ¡/proc/diskstats»ñÈ¡´ÅÅÌI/OĞÅÏ¢
-      final platform.File diskStatsFile = platform.File('/proc/diskstats');
+      // Linuxç»¯è¤ç²ºç’‡è¯²å½‡/proc/diskstatsé‘¾å³°å½‡çº¾ä½ºæ´I/Oæ·‡â„ƒä¼…
+      final io.File diskStatsFile = io.File('/proc/diskstats');
       if (await diskStatsFile.exists()) {
         final String content = await diskStatsFile.readAsString();
         final lines = content.split('\n');
 
-        // ²éÕÒ×Ü´ÅÅÌÍ³¼Æ£¨»òÀÛ¼ÓËùÓĞ´ÅÅÌ£©
+        // é€å •æ³¦éµâ‚¬éˆå¤Œî—†é©æ¨¼ç²ºç’â˜…ç´ç’ï¼„ç•»é¬æ˜î‡°éæ¬“å™º
         double readSectors = 0.0;
         double writeSectors = 0.0;
 
@@ -755,7 +716,7 @@ class PerformanceMonitor {
 
           final parts = line.trim().split(RegExp(r'\s+'));
           if (parts.length >= 14) {
-            // Ìø¹ı·ÖÇø£¬Ö»´¦ÀíÎïÀí´ÅÅÌ£¨Í¨³£ÒÔÊı×Ö¿ªÍ·µÄÉè±¸Ãû£©
+            // ç’ºå® ç¹ƒæ¶“å¶…ç¹€ç‘•ä½ºæ®‘ç’æƒ§î˜¬é”›å±½å½§æ¾¶å‹­æ‚Šç€¹ç‚ºæª¯çº¾ä½ºæ´ç’æƒ§î˜¬
             final deviceName = parts[2];
             if (!deviceName.startsWith(RegExp(r'[a-z]+\d+$'))) continue;
 
@@ -764,19 +725,19 @@ class PerformanceMonitor {
           }
         }
 
-        // ¼ÙÉèÃ¿¸öÉÈÇø512×Ö½Ú£¬×ª»»ÎªKB/s
-        // ×¢Òâ£ºÕâÀïĞèÒªÁ½´Î²ÉÑù¼ÆËãËÙÂÊ£¬¼ò»¯´¦Àí
+        // å§£å¿é‡œéµå›§å°¯512ç€›æ¥„å¦­é”›å²ƒæµ†é¹î­è´ŸKB/s
+        // å¨‰ã„¦å‰°é”›æ°³ç¹–é–²å²„æ¸¶ç‘•ä½¸ç•¾éƒå •å™°éå‡¤ç´éšï¹€å¯æµ¼æ°­æ¹é‹å¿“æ¨Š
         diskIO['readSpeed'] = (readSectors * 512) / 1024;
         diskIO['writeSpeed'] = (writeSectors * 512) / 1024;
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡Linux´ÅÅÌI/OÊı¾İÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('é‘¾å³°å½‡Linuxçº¾ä½ºæ´I/Oéç‰ˆåµå¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
     }
 
     return diskIO;
   }
 
-  /// »ñÈ¡macOSÏµÍ³´ÅÅÌI/OĞÔÄÜÊı¾İ
+  /// é‘¾å³°å½‡macOSç»¯è¤ç²ºçº¾ä½ºæ´I/Oé¬Ñ†å…˜éç‰ˆåµ
   Future<Map<String, dynamic>> _getDiskIOMacOS() async {
     final diskIO = <String, dynamic>{
       'readSpeed': 0.0,
@@ -784,27 +745,26 @@ class PerformanceMonitor {
     };
 
     try {
-      // Ê¹ÓÃiostatÃüÁî»ñÈ¡´ÅÅÌI/OĞÅÏ¢
-      final process = await platform.Process.start(
+      // æµ£è·¨æ•¤iostaté›æˆ’æŠ¤é‘¾å³°å½‡çº¾ä½ºæ´I/Oæ·‡â„ƒä¼…
+      final process = await io.Process.start(
         'iostat',
-        ['-d', '1', '2'], // ¼ä¸ô1Ãë£¬²ÉÑù2´Î
-        runInShell: true,
+        ['-d', '1', '2'], // é—‚æ’®æ®§1ç»‰æç´é–²å›¨ç‰±2å¨†?       runInShell: true,
       );
 
       final output = await process.stdout.transform(utf8.decoder).join();
       final exitCode = await process.exitCode;
 
       if (exitCode == 0 && output.isNotEmpty) {
-        // ½âÎöiostatÊä³ö£¬ÌáÈ¡¶ÁĞ´ËÙÂÊ
-        // ×¢Òâ£ºÊµ¼Ê½âÎöÂß¼­ĞèÒª¸ù¾İiostatÊä³ö¸ñÊ½µ÷Õû
+        // ç‘™ï½†ç€½iostatæˆæ’³åš­é‘¾å³°å½‡çº¾ä½ºæ´I/Oæ·‡â„ƒä¼…
+        // å¨‰ã„¦å‰°é”›æ°¬ç–„é—„å‘­ç–„éœä¼´æ¸¶ç‘•ä½¹ç‰´é¹ç”¶ostatæˆæ’³åš­éç…ç´¡ç‘™ï½†ç€½
         final lines = output.split('\n');
         for (var i = 0; i < lines.length; i++) {
           if (lines[i].contains('disk0')) {
             final parts = lines[i].trim().split(RegExp(r'\s+'));
             if (parts.length >= 6) {
-              // ¼ÙÉèµÚ4ºÍµÚ5ÁĞ·Ö±ğÊÇ¶ÁÈ¡ºÍĞ´ÈëµÄ¿éÊı
+              // ç‘™ï½†ç€½ç»—?éœå²€îƒ‡5é’æ¥æšŸé¹î†»ç¶”æ¶“é¸¿î‡°éæ¬“â‚¬ç†ºå·¼
               diskIO['readSpeed'] =
-                  double.parse(parts[3]) * 512 / 1024; // ¼ÙÉèÃ¿¸ö¿é512×Ö½Ú
+                  double.parse(parts[3]) * 512 / 1024; // å§£å¿é‡œéµå›§å°¯512ç€›æ¥„å¦­
               diskIO['writeSpeed'] = double.parse(parts[4]) * 512 / 1024;
             }
             break;
@@ -812,25 +772,22 @@ class PerformanceMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡macOS´ÅÅÌI/OÊı¾İÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('é‘¾å³°å½‡macOSçº¾ä½ºæ´I/Oéç‰ˆåµå¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
     }
 
     return diskIO;
   }
 
-  /// »ñÈ¡GPUÊ¹ÓÃÂÊ
-  Future<double> _getGPUUsage() async {
+  /// é‘¾å³°å½‡GPUæµ£è·¨æ•¤éœ?  Future<double> _getGPUUsage() async {
     try {
-      // ÔÚWindowsÏµÍ³ÉÏÊ¹ÓÃPowerShell»ñÈ¡GPUÊ¹ÓÃÂÊ
-      // ·½·¨1: Ê¹ÓÃWindowsĞÔÄÜ¼ÆÊıÆ÷
-      final String psCommand = '''
+      // é¦â•“indowsç»¯è¤ç²ºæ¶“î…å¨‡é¢â‰’owerShellé‘¾å³°å½‡GPUæµ£è·¨æ•¤éœ?      // é‚è§„ç¡¶1: æµ£è·¨æ•¤Windowsé¬Ñ†å…˜ç’â„ƒæšŸé£?     final String psCommand = '''
       Get-Counter -Counter "\\GPU Engine(*)\\Utilization Percentage" |
       Select-Object -ExpandProperty CounterSamples |
       Where-Object { \$_.InstanceName -like "engtype_3D*" } |
       Measure-Object -Property CookedValue -Average |
       Select-Object -ExpandProperty Average''';
 
-      final process = await platform.Process.start(
+      final process = await io.Process.start(
         'powershell',
         ['-Command', psCommand],
         runInShell: true,
@@ -846,12 +803,11 @@ class PerformanceMonitor {
         }
       }
 
-      // ·½·¨2: Èç¹û·½·¨1Ê§°Ü£¬³¢ÊÔÊ¹ÓÃWMI»ñÈ¡GPUĞÅÏ¢×÷Îª±¸Ñ¡
-      final String wmiCommand = '''
+      // é‚è§„ç¡¶2: æ¿¡å‚›ç‰é‚è§„ç¡¶1é–¿æ¬’î‡¤é”›å±½çš¾ç’‡æ›šå¨‡é¢â•“MIé‘¾å³°å½‡GPUæ·‡â„ƒä¼…æµ£æ»€è´Ÿæ¾¶å›¬â‚¬?     final String wmiCommand = '''
       Get-CimInstance -Namespace root\\cimv2 -ClassName Win32_VideoController |
       Select-Object Name''';
 
-      final wmiProcess = await platform.Process.start(
+      final wmiProcess = await io.Process.start(
         'powershell',
         ['-Command', wmiCommand],
         runInShell: true,
@@ -860,17 +816,14 @@ class PerformanceMonitor {
       await wmiProcess.stdout.transform(utf8.decoder).join();
       await wmiProcess.exitCode;
 
-      // ÓÉÓÚÎŞ·¨Ö±½ÓÍ¨¹ı¼òµ¥ÃüÁî»ñÈ¡GPUÊ¹ÓÃÂÊ£¬ÕâÀï·µ»Ø0
-      // Êµ¼ÊÓ¦ÓÃÖĞÓ¦¿¼ÂÇÊ¹ÓÃ×¨ÓÃ¿â»ò¸ü¸´ÔÓµÄ·½·¨
-    } catch (e) {
-      LogManager.logError('»ñÈ¡GPUÊ¹ÓÃÂÊÒì³£: $e', 'PerformanceMonitor');
+      // æ¿¡å‚›ç‰éƒçŠ³ç¡¶é©å­˜å¸´é–«æ°³ç¹ƒé›æˆ’æŠ¤é‘¾å³°å½‡GPUæµ£è·¨æ•¤éœå›·ç´é’æ¬’ç¹‘é¥?      // ç€¹ç‚ºæª¯æ´æ—‚æ•¤æ´æ—‡î‡šé‘°å†­æª»æµ£è·¨æ•¤æ¶“æ’²ç¬Ÿé„æƒ§å´±æ¤¹åå§©é¨å‹¬å¸´é™?   } catch (e) {
+      LogManager.logError('é‘¾å³°å½‡GPUæµ£è·¨æ•¤éœå›§ã‘ç’? $e', 'PerformanceMonitor');
     }
 
     return 0.0;
   }
 
-  /// »ñÈ¡´ÅÅÌĞÅÏ¢µÄË½ÓĞ·½·¨
-  Future<Map<String, dynamic>> _getDiskInfo() async {
+  /// é‘¾å³°å½‡çº¾ä½ºæ´æ·‡â„ƒä¼…é¨å‹«å”´é–®ã„¦æŸŸå¨‰?  Future<Map<String, dynamic>> _getDiskInfo() async {
     final info = <String, dynamic>{
       'totalSpaceMB': 0,
       'usedSpaceMB': 0,
@@ -880,15 +833,14 @@ class PerformanceMonitor {
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // Ê×ÏÈ³¢ÊÔwmic·½·¨
+        // çæ¿Šç˜¯æµ£è·¨æ•¤wmicé›æˆ’æŠ¤
         try {
-          final result = await platform.Process.run(
+          final result = await io.Process.run(
               'wmic', ['logicaldisk', 'get', 'DeviceID,Size,FreeSpace']);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
-            final lines = output.trim().split('\n').skip(1); // Ìø¹ı±êÌâĞĞ
-
+            final lines = output.trim().split('\n').skip(1); // ç’ºå® ç¹ƒéå›¬î•½ç›?
             int totalSpaceBytes = 0;
             int freeSpaceBytes = 0;
 
@@ -898,13 +850,13 @@ class PerformanceMonitor {
               try {
                 final parts = line.trim().split(RegExp('\\s+'));
                 if (parts.length >= 3) {
-                  // È·±£½âÎöÕıÈ·µÄÁĞ
+                  // çº­î†»ç¹šéç‰ˆåµéç…ç´¡å§ï½‡â€˜
                   final freeSpace =
                       double.tryParse(parts[parts.length - 2]) ?? 0;
                   final totalSize =
                       double.tryParse(parts[parts.length - 1]) ?? 0;
 
-                  // Ö»ÀÛ¼ÓÓĞĞ§µÄ´ÅÅÌ¿Õ¼äÊı¾İ
+                  // é™î„î˜©éå—˜æ¹éå ¢æ®‘é—ˆç‚ºæµ‚éç‰ˆåµ
                   if (totalSize > 0 && freeSpace >= 0) {
                     totalSpaceBytes += totalSize.toInt();
                     freeSpaceBytes += freeSpace.toInt();
@@ -912,37 +864,36 @@ class PerformanceMonitor {
                 }
               } catch (parseError) {
                 LogManager.logWarning(
-                    '½âÎöµ¥ĞĞ´ÅÅÌĞÅÏ¢Ê§°Ü: $parseError', 'PerformanceMonitor');
-                // ¼ÌĞø´¦ÀíÏÂÒ»ĞĞ
-                continue;
+                    'ç‘™ï½†ç€½çº¾ä½ºæ´æ·‡â„ƒä¼…é–¿æ¬’î‡¤: $parseError', 'PerformanceMonitor');
+                // ç’ºå® ç¹ƒè¤°æ’³å¢ ç›?                continue;
               }
             }
 
-            // ÑéÖ¤ÊÕ¼¯µ½µÄÊı¾İ
+            // çº­î†»ç¹šç’ï¼„ç•»ç¼æ’´ç‰éˆå¤‹æ™¥
             if (totalSpaceBytes > 0) {
               final usedSpaceBytes = totalSpaceBytes - freeSpaceBytes;
               final usagePercentage = (usedSpaceBytes / totalSpaceBytes) * 100;
 
-              // ×ª»»ÎªMB
+              // æî„å´²æ¶“ç¯—B
               info['totalSpaceMB'] = (totalSpaceBytes / (1024 * 1024)).toInt();
               info['usedSpaceMB'] = (usedSpaceBytes / (1024 * 1024)).toInt();
               info['freeSpaceMB'] = (freeSpaceBytes / (1024 * 1024)).toInt();
               info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
             } else {
               LogManager.logWarning(
-                  'Î´ÊÕ¼¯µ½ÓĞĞ§´ÅÅÌĞÅÏ¢£¬Ê¹ÓÃ±¸ÓÃ·½·¨', 'PerformanceMonitor');
+                  'éˆî‡å¹é™æ §åŸŒéˆå¤‹æ™¥çº¾ä½ºæ´æ·‡â„ƒä¼…é”›å±¼å¨‡é¢ã„©ç²¯ç’ã‚…â‚¬?, 'PerformanceMonitor');
               throw Exception('No valid disk data collected');
             }
           } else {
-            LogManager.logWarning(
-                'wmicÃüÁîÖ´ĞĞÊ§°Ü»òÎŞÊä³ö£¬Ê¹ÓÃ±¸ÓÃ·½·¨', 'PerformanceMonitor');
+              LogManager.logWarning(
+                  'wmicé›æˆ’æŠ¤éµÑ†î”‘é–¿æ¬’î‡¤é”›å±½çš¾ç’‡æ›šå¨‡é¢ã„©ç²¯ç’ã‚…â‚¬?, 'PerformanceMonitor');
             throw Exception('wmic command failed');
           }
         } catch (primaryError) {
-          // ±¸ÓÃ·½·¨£ºÊ¹ÓÃPowerShell
+          // çæ¿Šç˜¯æµ£è·¨æ•¤PowerShell
           try {
             LogManager.logInfo(
-                '³¢ÊÔÊ¹ÓÃPowerShell»ñÈ¡´ÅÅÌĞÅÏ¢', 'PerformanceMonitor');
+                'çæ¿Šç˜¯æµ£è·¨æ•¤PowerShellé‘¾å³°å½‡çº¾ä½ºæ´æ·‡â„ƒä¼…', 'PerformanceMonitor');
             final result = await runExecutableArguments('powershell', [
               '-Command',
               "Get-PSDrive -PSProvider FileSystem | ForEach-Object { [PSCustomObject]@{ Used = \$_.Used; Free = \$_.Free } } | ConvertTo-Json"
@@ -955,7 +906,7 @@ class PerformanceMonitor {
                 final jsonOutput = result.stdout.toString().trim();
                 List<dynamic> drivesList;
 
-                // ´¦ÀíJSONÊı×é»òµ¥¸ö¶ÔÏó
+                // æ¾¶å‹­æ‚ŠJSONæˆæ’³åš­éç…ç´¡
                 if (jsonOutput.startsWith('[') && jsonOutput.endsWith(']')) {
                   drivesList = jsonDecode(jsonOutput) as List<dynamic>;
                 } else {
@@ -977,7 +928,7 @@ class PerformanceMonitor {
                   final usagePercentage =
                       (usedSpaceBytes / totalSpaceBytes) * 100;
 
-                  // ×ª»»ÎªMB
+                  // æî„å´²æ¶“ç¯—B
                   info['totalSpaceMB'] =
                       (totalSpaceBytes / (1024 * 1024)).toInt();
                   info['usedSpaceMB'] =
@@ -988,24 +939,22 @@ class PerformanceMonitor {
                 }
               } catch (jsonError) {
                 LogManager.logError(
-                    '½âÎöPowerShell´ÅÅÌJSONÊ§°Ü: $jsonError', 'PerformanceMonitor');
+                    'ç‘™ï½†ç€½PowerShellæˆæ’³åš­JSONé–¿æ¬’î‡¤: $jsonError', 'PerformanceMonitor');
               }
             }
           } catch (secondaryError) {
             LogManager.logError(
-                'PowerShell»ñÈ¡´ÅÅÌĞÅÏ¢Ê§°Ü: $secondaryError', 'PerformanceMonitor');
+                'PowerShellé‘¾å³°å½‡çº¾ä½ºæ´æ·‡â„ƒä¼…é–¿æ¬’î‡¤: $secondaryError', 'PerformanceMonitor');
           }
         }
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
-        // Unix/Linux/MacOSµÄ´ÅÅÌĞÅÏ¢»ñÈ¡·½Ê½
-        try {
-          // Ê×ÏÈ³¢ÊÔÊ¹ÓÃ¸ü¾«È·µÄdf -B 1
-          final result = await platform.Process.run('df', ['-B', '1']);
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
+        // Unix/Linux/MacOSé¨å‹­î—†é©æ¨¹ä¿Šé­îˆå¹é™æ ¨æŸŸå¨‰?       try {
+          // çæ¿Šç˜¯æµ£è·¨æ•¤dfé›æˆ’æŠ¤é‘¾å³°å½‡é‘å—™â€˜éç‰ˆåµ
+          final result = await io.Process.run('df', ['-B', '1']);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
-            final lines = output.trim().split('\n').skip(1); // Ìø¹ı±êÌâĞĞ
-
+            final lines = output.trim().split('\n').skip(1); // ç’ºå® ç¹ƒéå›¬î•½ç›?
             int totalSpaceBytes = 0;
             int freeSpaceBytes = 0;
 
@@ -1015,15 +964,14 @@ class PerformanceMonitor {
               final parts = line.trim().split(RegExp('\\s+'));
               if (parts.length >= 6) {
                 try {
-                  // µÚÒ»ÁĞÊÇ¹ÒÔØµã£¬µÚ¶şÁĞÊÇ×Ü´óĞ¡£¬µÚËÄÁĞÊÇ¿ÕÏĞ
-                  if (!kIsWeb && platform.Platform.isLinux && parts[0].startsWith('/dev/')) {
+                  // æ©å›¨æŠ¤é‰â€²æ¬¢é”›å±½å½§æ¾¶å‹­æ‚Šç€¹ç‚ºæª¯é¨å‹­î—†é©æ¨¿î†•æ¾¶?                  if (!kIsWeb && io.Platform.isLinux && parts[0].startsWith('/dev/')) {
                     final totalSize = int.tryParse(parts[1]) ?? 0;
                     final freeSize = int.tryParse(parts[3]) ?? 0;
                     if (totalSize > 0) {
                       totalSpaceBytes += totalSize;
                       freeSpaceBytes += freeSize;
                     }
-                  } else if (!kIsWeb && platform.Platform.isMacOS && parts[0].startsWith('/dev/')) {
+                  } else if (!kIsWeb && io.Platform.isMacOS && parts[0].startsWith('/dev/')) {
                     final totalSize = int.tryParse(parts[1]) ?? 0;
                     final usedSize = int.tryParse(parts[2]) ?? 0;
                     if (totalSize > 0) {
@@ -1033,7 +981,7 @@ class PerformanceMonitor {
                   }
                 } catch (parseError) {
                   LogManager.logWarning(
-                      '½âÎö´ÅÅÌĞÅÏ¢Ê§°Ü: $parseError', 'PerformanceMonitor');
+                      'ç‘™ï½†ç€½çº¾ä½ºæ´æ·‡â„ƒä¼…é–¿æ¬’î‡¤: $parseError', 'PerformanceMonitor');
                 }
               }
             }
@@ -1042,45 +990,37 @@ class PerformanceMonitor {
               final usedSpaceBytes = totalSpaceBytes - freeSpaceBytes;
               final usagePercentage = (usedSpaceBytes / totalSpaceBytes) * 100;
 
-              // ×ª»»ÎªMB
+              // æî„å´²æ¶“ç¯—B
               info['totalSpaceMB'] = (totalSpaceBytes / (1024 * 1024)).toInt();
               info['usedSpaceMB'] = (usedSpaceBytes / (1024 * 1024)).toInt();
               info['freeSpaceMB'] = (freeSpaceBytes / (1024 * 1024)).toInt();
               info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
             } else {
-              // ÍË»Øµ½¼ò»¯´¦Àí
-              LogManager.logWarning(
-                  'df -B 1Î´·µ»ØÓĞĞ§Êı¾İ£¬Ê¹ÓÃ¼ò»¯´¦Àí', 'PerformanceMonitor');
+              // æ©æ–¿æ´–æ¦›æ¨¿î…»éŠ?              LogManager.logWarning(
+                  'df -B 1éˆî‡å¹é™æ ¨æ¹éå ŸæšŸé¹î‡†ç´æµ£è·¨æ•¤æ¾¶å›¬â‚¬å¤‹æŸŸå¨‰?, 'PerformanceMonitor');
               throw Exception('df -B 1 failed');
             }
           }
         } catch (primaryError) {
-          // ¼ò»¯´¦Àí
-          final result = await platform.Process.run('df', ['-h']);
+          // æ¾¶å›¬â‚¬å¤‹æŸŸå¨‰?          final result = await io.Process.run('df', ['-h']);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
-            final lines = output.trim().split('\n').skip(1); // Ìø¹ı±êÌâĞĞ
-
-            // ÕâÀï¼ò»¯´¦Àí£¬Ö»Í³¼ÆµÚÒ»¸ö´ÅÅÌ·ÖÇø
-            for (final line in lines) {
+            final lines = output.trim().split('\n').skip(1); // ç’ºå® ç¹ƒéå›¬î•½ç›?
+            // é¢å˜ç°¬df -hæˆæ’³åš­æ¶“è½°æ±‰ç»«è¯²å½²ç’‡ç»˜ç‰¸å¯®å¿¥ç´é—‡â‚¬ç‘•ä½ºå£’å¨ˆå©‚î˜©é?           for (final line in lines) {
               final parts = line.trim().split(RegExp('\\s+'));
               if (parts.length >= 6) {
                 try {
-                  // ½âÎöÊ¹ÓÃÂÊ°Ù·Ö±È
-                  final usagePercentage =
+                  // é™îˆ™äº’é©å­˜å¸´æµ£è·¨æ•¤é§æƒ§åå§£?                  final usagePercentage =
                       double.tryParse(parts[4].replaceAll('%', '')) ?? 0.0;
 
-                  // ¼òµ¥Ä£ÄâMBÖµ£¬Êµ¼ÊÓ¦ÓÃÖĞĞèÒª¸ü¾«È·µÄ½âÎö
-                  info['totalSpaceMB'] = 100000; // Ê¾ÀıÖµ
-                  info['usedSpaceMB'] =
+                  // æµ¼æ‰®ç•»MBéŠç¡·ç´ç€¹ç‚ºæª¯æ´æ—‚æ•¤é™îˆå…˜é—‡â‚¬ç‘•ä½¹æ´¿ç»®å‰§â€˜é¨å‹®Ğ’é‹?                  info['totalSpaceMB'] = 100000; // ç»€è½°ç·¥éŠ?                  info['usedSpaceMB'] =
                       (100000 * usagePercentage / 100).toInt();
                   info['freeSpaceMB'] = 100000 - info['usedSpaceMB'];
                   info['usagePercentage'] = usagePercentage.clamp(0.0, 100.0);
-                  break; // Ö»È¡µÚÒ»¸ö·ÖÇø
-                } catch (e) {
+                  break; // é™î„å½‡ç»—îƒ¿ç«´æ¶“î†î—†é©æ¨¹ä¿Šé­?                } catch (e) {
                   LogManager.logWarning(
-                      '½âÎö´ÅÅÌĞÅÏ¢Ê§°Ü: $e', 'PerformanceMonitor');
+                      'ç‘™ï½†ç€½çº¾ä½ºæ´æ·‡â„ƒä¼…é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
                 }
               }
             }
@@ -1088,16 +1028,14 @@ class PerformanceMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡´ÅÅÌĞÅÏ¢Òì³£: $e', 'PerformanceMonitor');
-      // Ìá¹©Ä¬ÈÏÖµ
-      info['totalSpaceMB'] = 100000; // 100GB (MB)
+      LogManager.logError('é‘¾å³°å½‡çº¾ä½ºæ´æ·‡â„ƒä¼…å¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
+      // é»æ„ªç·µæ¦›æ¨¿î…»éŠ?     info['totalSpaceMB'] = 100000; // 100GB (MB)
       info['usedSpaceMB'] = 50000; // 50GB (MB)
       info['freeSpaceMB'] = 50000; // 50GB (MB)
       info['usagePercentage'] = 50.0;
     }
 
-    // ×îÖÕÑéÖ¤·µ»ØÖµµÄºÏÀíĞÔ
-    if (info['totalSpaceMB'] <= 0) {
+    // éå¶†î‚¼æ¥ å²ƒç˜‰çº­î†»ç¹šéŠå…¼æ¹é?    if (info['totalSpaceMB'] <= 0) {
       info['totalSpaceMB'] = 100000;
       info['usedSpaceMB'] = 50000;
       info['freeSpaceMB'] = 50000;
@@ -1107,13 +1045,13 @@ class PerformanceMonitor {
     return info;
   }
 
-  /// »ñÈ¡ÍøÂçÍ³¼ÆÊı¾İ
+  /// é‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸æ·‡â„ƒä¼…
   Future<Map<String, int>> _getNetworkStats() async {
-    LogManager.logInfo('»ñÈ¡ÍøÂçÍ³¼ÆÊı¾İ', 'PerformanceMonitor');
+    LogManager.logInfo('é‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸æ·‡â„ƒä¼…', 'PerformanceMonitor');
     try {
-      if (!kIsWeb && platform.Platform.isWindows) {
-        // ³¢ÊÔ¶àÖÖWindowsÍøÂçÍ³¼Æ·½·¨
-        // ·½·¨1: PowerShell Get-NetAdapterStatistics
+      if (!kIsWeb && io.Platform.isWindows) {
+        // Windowsç¼ƒæˆ ç²¶ç¼ç†»î…¸é‚è§„ç¡¶
+        // é‚è§„ç¡¶1: PowerShell Get-NetAdapterStatistics
         try {
           final result = await runExecutableArguments('powershell', [
             '-Command',
@@ -1124,31 +1062,29 @@ class PerformanceMonitor {
             final stdoutStr = result.stdout.toString().trim();
             if (stdoutStr.isNotEmpty) {
               try {
-                // ÇåÀíÊä³ö£¬È·±£ÊÇÓĞĞ§µÄJSON
+                // å¨“å‘¯æ‚Šæˆæ’³åš­éªè·ºçš¾ç’‡æ›¡Ğ’é‹æ€SON
                 final cleanOutput =
                     stdoutStr.replaceAll('\r\n', '').replaceAll('\n', '');
                 List<dynamic> statsList;
 
-                // ´¦ÀíJSONÊı×é»òµ¥¸ö¶ÔÏó
+                // æ¾¶å‹­æ‚ŠJSONæˆæ’³åš­éç…ç´¡
                 if (cleanOutput.startsWith('[') && cleanOutput.endsWith(']')) {
                   statsList = jsonDecode(cleanOutput) as List<dynamic>;
                 } else {
-                  // ³¢ÊÔ×÷Îªµ¥¸ö¶ÔÏó´¦Àí
-                  try {
+                  // çæ¿Šç˜¯ç‘™ï½†ç€½æ¶“å“„å´Ÿæ¶“î„î‡®ç’?                  try {
                     statsList = [jsonDecode(cleanOutput)];
                   } catch (e) {
-                    // Èç¹û½âÎöÊ§°Ü£¬³¢ÊÔ×÷ÎªÊı×é´¦Àí
-                    try {
+                    // çæ¿Šç˜¯æµ ãƒ¦æšŸç¼å‹«èˆ°å¯®å¿šĞ’é‹?                   try {
                       statsList = jsonDecode('[$cleanOutput]') as List<dynamic>;
                     } catch (nestedError) {
                       LogManager.logError(
-                          'JSON¸ñÊ½ÎŞ·¨Ê¶±ğ: $cleanOutput', 'PerformanceMonitor');
+                          'JSONéç…ç´¡éƒçŠ³ç¡¶ç’‡å——åŸ†: $cleanOutput', 'PerformanceMonitor');
                       throw Exception('Invalid JSON format');
                     }
                   }
                 }
 
-                // »ã×ÜËùÓĞÍøÂçÊÊÅäÆ÷µÄÍ³¼ÆÊı¾İ
+                // ç’ï¼„ç•»ç¼ƒæˆ ç²¶å¨´ä¾€å™ºç¼ç†»î…¸éç‰ˆåµ
                 int totalSent = 0;
                 int totalReceived = 0;
 
@@ -1159,25 +1095,25 @@ class PerformanceMonitor {
                   }
                 }
 
-                // ÑéÖ¤·µ»ØµÄÊı¾İ
+                // çº­î†»ç¹šç¼æ’´ç‰éˆå¤‹æ™¥
                 if (totalSent >= 0 && totalReceived >= 0) {
                   return {'sent': totalSent, 'received': totalReceived};
                 }
               } catch (jsonError) {
                 LogManager.logError(
-                    '½âÎöÍøÂçÍ³¼ÆJSONÊ§°Ü: $jsonError', 'PerformanceMonitor');
+                    'ç‘™ï½†ç€½ç¼ƒæˆ ç²¶ç¼ç†»î…¸JSONé–¿æ¬’î‡¤: $jsonError', 'PerformanceMonitor');
                 throw Exception('JSON parse error');
               }
             }
           }
         } catch (primaryError) {
           LogManager.logWarning(
-              'PowerShell»ñÈ¡ÍøÂçÍ³¼ÆÊ§°Ü£¬Ê¹ÓÃ±¸ÓÃ·½·¨', 'PerformanceMonitor');
+                  'PowerShellé‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸é–¿æ¬’î‡¤é”›å±¼å¨‡é¢ã„©ç²¯ç’ã‚…â‚¬?, 'PerformanceMonitor');
         }
 
-        // ·½·¨2: netstat -e
+        // é‚è§„ç¡¶2: netstat -e
         try {
-          final netstatResult = await platform.Process.run('netstat', ['-e']);
+          final netstatResult = await io.Process.run('netstat', ['-e']);
           if (netstatResult.exitCode == 0 && netstatResult.stdout != null) {
             final stats = _parseNetstatOutput(netstatResult.stdout.toString());
             if (stats['sent'] != null &&
@@ -1189,10 +1125,10 @@ class PerformanceMonitor {
           }
         } catch (secondaryError) {
           LogManager.logError(
-              'netstat -e»ñÈ¡ÍøÂçÍ³¼ÆÊ§°Ü: $secondaryError', 'PerformanceMonitor');
+                  'netstat -eé‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸é–¿æ¬’î‡¤: $secondaryError', 'PerformanceMonitor');
         }
 
-        // ·½·¨3: ¸ü¼òµ¥µÄPowerShellÃüÁî
+        // é‚è§„ç¡¶3: ç» â‚¬é—æ› æ®‘PowerShellé›æˆ’æŠ¤
         try {
           final simpleResult = await runExecutableArguments('powershell', [
             '-Command',
@@ -1201,17 +1137,16 @@ class PerformanceMonitor {
 
           if (simpleResult.exitCode == 0) {
             LogManager.logInfo(
-                'Ê¹ÓÃ¼òµ¥PowerShellÃüÁî»ñÈ¡ÍøÂçÍ³¼Æ', 'PerformanceMonitor');
-            // ¼´Ê¹ÎŞ·¨½âÎö±í¸ñÊä³ö£¬ÖÁÉÙÈ·ÈÏÍøÂçÃüÁî¿ÉÒÔÖ´ĞĞ
-          }
+                'æµ£è·¨æ•¤ç» â‚¬é—æ˜‰owerShellé›æˆ’æŠ¤é‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸', 'PerformanceMonitor');
+            // æ©æ¬“å™·æµ å‘¬ç¶”ç’æ¿ç¶é”›å±½ç–„é—„å‘´æ¸¶ç‘•ä½½Ğ’é‹æ„¯ã€ƒéè‰°ç·­é‘é¸¿å¹é™æ ¨æšŸé¹?          }
         } catch (tertiaryError) {
           LogManager.logError(
-              '¼òµ¥PowerShellÃüÁî»ñÈ¡ÍøÂçÍ³¼ÆÊ§°Ü: $tertiaryError', 'PerformanceMonitor');
+              'ç» â‚¬é—æ˜‰owerShellé›æˆ’æŠ¤é‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸é–¿æ¬’î‡¤: $tertiaryError', 'PerformanceMonitor');
         }
-      } else if (!kIsWeb && platform.Platform.isLinux) {
-        // ÔÚLinuxÉÏÊ¹ÓÃ/proc/net/dev»ñÈ¡ÍøÂçÍ³¼ÆĞÅÏ¢
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        // é¦â†™inuxæ¶“î…å¨‡é¢?proc/net/devé‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸æ·‡â„ƒä¼…
         try {
-          final result = await platform.Process.run('cat', ['/proc/net/dev']);
+          final result = await io.Process.run('cat', ['/proc/net/dev']);
           if (result.exitCode == 0 && result.stdout != null) {
             final stats = _parseLinuxNetworkStats(result.stdout.toString());
             if (stats['sent'] != null &&
@@ -1223,12 +1158,12 @@ class PerformanceMonitor {
           }
         } catch (linuxError) {
           LogManager.logError(
-              'Linux»ñÈ¡ÍøÂçÍ³¼ÆÊ§°Ü: $linuxError', 'PerformanceMonitor');
+              'Linuxé‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸é–¿æ¬’î‡¤: $linuxError', 'PerformanceMonitor');
         }
-      } else if (!kIsWeb && platform.Platform.isMacOS) {
-        // ÔÚMacOSÉÏÊ¹ÓÃnetstatÃüÁî»ñÈ¡ÍøÂçÍ³¼ÆĞÅÏ¢
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // é¦âˆ•acOSæ¶“î…å¨‡é¢â•ªetstaté›æˆ’æŠ¤é‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸æ·‡â„ƒä¼…
         try {
-          final result = await platform.Process.run('netstat', ['-ibn']);
+          final result = await io.Process.run('netstat', ['-ibn']);
           if (result.exitCode == 0 && result.stdout != null) {
             final stats = _parseMacOSNetworkStats(result.stdout.toString());
             if (stats['sent'] != null &&
@@ -1240,32 +1175,30 @@ class PerformanceMonitor {
           }
         } catch (macOSError) {
           LogManager.logError(
-              'MacOS»ñÈ¡ÍøÂçÍ³¼ÆÊ§°Ü: $macOSError', 'PerformanceMonitor');
+              'MacOSé‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸é–¿æ¬’î‡¤: $macOSError', 'PerformanceMonitor');
         }
       }
 
-      // ËùÓĞ·½·¨¶¼Ê§°Ü£¬·µ»ØÉÏ´ÎµÄÖµ»òÄ¬ÈÏÖµ
-      LogManager.logWarning('ËùÓĞÍøÂçÍ³¼Æ·½·¨Ê§°Ü£¬·µ»Ø°²È«Ä¬ÈÏÖµ', 'PerformanceMonitor');
+      // æ¿¡å‚›ç‰éµâ‚¬éˆå¤‹æŸŸå¨‰æ›¢å…˜æ¾¶è¾«è§¦é”›å±½å¯æ©æ–¿æ´–æ¶“å©ƒî‚¼é¨å‹«â‚¬å…¼å¨æ¦›æ¨¿î…»éŠ?      LogManager.logWarning('éµâ‚¬éˆå¤Œç¶‰ç¼æ»…ç²ºç’â„ƒæŸŸå¯®å¿“ã‘ç’ãƒ¯ç´æ©æ–¿æ´–æ¶“å©ƒî‚¼é¨å‹«â‚¬å…¼å¨æ¦›æ¨¿î…»éŠ?, 'PerformanceMonitor');
       return {
         'sent': _prevNetworkSent >= 0 ? _prevNetworkSent : 0,
         'received': _prevNetworkReceived >= 0 ? _prevNetworkReceived : 0
       };
     } catch (e) {
-      LogManager.logError('»ñÈ¡ÍøÂçÍ³¼ÆÊı¾İÒì³£: $e', 'PerformanceMonitor');
-      // ·µ»Ø°²È«Ä¬ÈÏÖµ
-      return {
+      LogManager.logError('é‘¾å³°å½‡ç¼ƒæˆ ç²¶ç¼ç†»î…¸æ·‡â„ƒä¼…å¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
+      // æ©æ–¿æ´–æ¶“å©ƒî‚¼é¨å‹¯ç²¯ç’ã‚…â‚¬?      return {
         'sent': _prevNetworkSent >= 0 ? _prevNetworkSent : 0,
         'received': _prevNetworkReceived >= 0 ? _prevNetworkReceived : 0
       };
     }
   }
 
-  /// ½âÎöWindows netstat -eÊä³ö
+  /// ç‘™ï½†ç€½Windows netstat -eæˆæ’³åš­
   Map<String, int> _parseNetstatOutput(String output) {
     try {
       final lines = output.split('\n');
 
-      // ²éÕÒ°üº¬Í³¼ÆÊı¾İµÄĞĞ
+      // éŒãƒ¦å£˜é–å‘­æƒˆç¼ç†»î…¸æ·‡â„ƒä¼…é¨å‹®î”‘
       bool foundHeader = false;
       for (var line in lines) {
         if (line.trim().toLowerCase().contains('received') &&
@@ -1278,30 +1211,29 @@ class PerformanceMonitor {
           final dataLine = line.trim();
           final parts = dataLine.split(RegExp(r'\\s+'));
 
-          // È·±£ÓĞ×ã¹»µÄ²¿·Ö£¬²¢ÇÒµÚÒ»²¿·ÖÊÇÊı×Ö
+          // çº­î†»ç¹šéç‰ˆåµç›å²ƒå†»æ¾¶ç†¼æš±é”›å±½è‹Ÿæ¶“æ—‚îƒ‡æ¶“â‚¬æ¶“î„å“ç»±çŠ³æ§¸éæ¿ç“§
           if (parts.isNotEmpty && RegExp(r'^\\d+$').hasMatch(parts[0])) {
             try {
-              // Í¨³£µÚÒ»²¿·ÖÊÇ½ÓÊÕµÄ×Ö½ÚÊı£¬µÚ¶ş²¿·ÖÊÇ·¢ËÍµÄ×Ö½ÚÊı
-              final received = int.tryParse(parts[0]) ?? 0;
+              // é–«æ°³ç¹ƒç»—îƒ¿ç«´æ¶“î…æšŸç€›æ¥„Ğ’é‹æ„­å¸´é€è·ºç“§é‘ºå‚¦ç´é–«æ°³ç¹ƒç»—îƒ¿ç°©æ¶“î…æšŸç€›æ¥„Ğ’é‹æ„¬å½‚é–«ä½¸ç“§é‘º?              final received = int.tryParse(parts[0]) ?? 0;
               final sent = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
 
               return {'received': received, 'sent': sent};
             } catch (e) {
               LogManager.logError(
-                  '½âÎönetstatÊä³öÊ§°Ü: $e', 'PerformanceMonitor');
+                  'ç‘™ï½†ç€½netstatæˆæ’³åš­é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
             }
           }
           break;
         }
       }
     } catch (e) {
-      LogManager.logError('netstatÊä³ö½âÎö¹ı³ÌÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('netstatç‘™ï½†ç€½æ©å›©â–¼å¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
     }
 
     return {'sent': 0, 'received': 0};
   }
 
-  /// ½âÎöLinuxÍøÂçÍ³¼ÆĞÅÏ¢
+  /// ç‘™ï½†ç€½Linuxç¼ƒæˆ ç²¶ç¼ç†»î…¸æ·‡â„ƒä¼…
   Map<String, int> _parseLinuxNetworkStats(String output) {
     try {
       final lines = output.split('\n');
@@ -1309,29 +1241,26 @@ class PerformanceMonitor {
       int totalSent = 0;
 
       for (var line in lines) {
-        // Ìø¹ı±êÌâĞĞ¡¢¿ÕĞĞºÍ»Ø»·½Ó¿Ú
+        // ç’ºå® ç¹ƒéå›¬î•½ç›å±½æ‹°éœîˆšæ´–éºãƒ¥å½›
         if (line.contains(':') &&
             !line.startsWith('Inter') &&
             !line.trim().startsWith('lo:')) {
           try {
             final parts = line.trim().split(RegExp(r'\\s+'));
-            // È·±£ÓĞ×ã¹»µÄ²¿·Ö²¢ÇÒ¸ñÊ½ÕıÈ·
-            if (parts.length >= 10) {
-              // Í¨³£µÚ1ÁĞÊÇ½Ó¿ÚÃû£¬µÚ2ÁĞÊÇ½ÓÊÕµÄ×Ö½ÚÊı£¬µÚ10ÁĞÊÇ·¢ËÍµÄ×Ö½ÚÊı
-              // ĞŞÕıË÷Òı£ºparts[0] ÊÇ½Ó¿ÚÃû:£¬ËùÒÔ×Ö½ÚÊıÔÚ parts[1] ºÍ parts[9]
+            // çº­î†»ç¹šéç‰ˆåµç›å²ƒå†»æ¾¶ç†¼æš±é”›å±¾ç‰¸å¯®å¿”î„œçº­?            if (parts.length >= 10) {
+              // é–«æ°³ç¹ƒç»—?é’æ¥„Ğ’é‹æ„­å¸´é€è·ºç“§é‘ºå‚¦ç´é–«æ°³ç¹ƒç»—?0é’æ¥„Ğ’é‹æ„¬å½‚é–«ä½¸ç“§é‘º?              // å¨‰ã„¦å‰°é”›æ°­å¸´é™ï½…æ‚•é¦â•¬arts[0]é”›å±½å¯˜éšî‚¢å•‹é™å‡¤ç´éºãƒ¦æ•¹é¦â•¬arts[1]é”›å±½å½‚é–«ä½¸æ¹ªparts[9]
               final receivedBytes = int.tryParse(parts[1]) ?? 0;
               final sentBytes = int.tryParse(parts[9]) ?? 0;
 
-              // Ö»ÀÛ¼ÓÓĞĞ§Êı¾İ
+              // é™î†ç–®é”çŠ³æ¹éå ¢æ®‘éç‰ˆåµ
               if (receivedBytes >= 0 && sentBytes >= 0) {
                 totalReceived += receivedBytes;
                 totalSent += sentBytes;
               }
             }
           } catch (e) {
-            // ºöÂÔµ¥ĞĞ½âÎö´íÎó
-            LogManager.logWarning(
-                '½âÎöµ¥ĞĞLinuxÍøÂçÍ³¼ÆÊ§°Ü: $e', 'PerformanceMonitor');
+            // ç¼Ñ…ç”»æ¾¶å‹­æ‚Šæ¶“å¬©ç«´æ¶“î…å¸´é™?            LogManager.logWarning(
+                'ç‘™ï½†ç€½Linuxç¼ƒæˆ ç²¶ç¼ç†»î…¸é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
             continue;
           }
         }
@@ -1339,12 +1268,12 @@ class PerformanceMonitor {
 
       return {'received': totalReceived, 'sent': totalSent};
     } catch (e) {
-      LogManager.logError('LinuxÍøÂçÍ³¼Æ½âÎö¹ı³ÌÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('Linuxç¼ƒæˆ ç²¶ç¼ç†»î…¸ç‘™ï½†ç€½æ©å›©â–¼å¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
       return {'received': 0, 'sent': 0};
     }
   }
 
-  /// ½âÎöMacOSÍøÂçÍ³¼ÆĞÅÏ¢
+  /// ç‘™ï½†ç€½MacOSç¼ƒæˆ ç²¶ç¼ç†»î…¸æ·‡â„ƒä¼…
   Map<String, int> _parseMacOSNetworkStats(String output) {
     try {
       final lines = output.split('\n');
@@ -1352,21 +1281,19 @@ class PerformanceMonitor {
       int totalSent = 0;
 
       for (var line in lines) {
-        // Ìø¹ı±êÌâĞĞ¡¢¿ÕĞĞºÍ»Ø»·½Ó¿Ú
+        // ç’ºå® ç¹ƒéå›¬î•½ç›å±½æ‹°éœîˆšæ´–éºãƒ¥å½›
         if (!line.startsWith('Name') &&
             line.isNotEmpty &&
             !line.startsWith('--') &&
             !line.trim().startsWith('lo0')) {
           try {
             final parts = line.trim().split(RegExp(r'\\s+'));
-            // È·±£ÓĞ×ã¹»µÄ²¿·Ö
+            // çº­î†»ç¹šéç‰ˆåµç›å²ƒå†»æ¾¶ç†¼æš±
             if (parts.length >= 7) {
-              // ¸ù¾İ²»Í¬macOS°æ±¾¿ÉÄÜĞèÒªµ÷ÕûË÷Òı
-              // ³¢ÊÔ²»Í¬µÄ¿ÉÄÜÎ»ÖÃÀ´»ñÈ¡½ÓÊÕºÍ·¢ËÍ×Ö½ÚÊı
-              int receivedBytes = 0;
+              // éè§„åµæ¶“å¶…æ‚“macOSé—å Ÿæ¹°é¨å‹¬æšŸé¹î†½ç‰¸å¯®å¿šî›¦å§¹?              // æµ£è·¨æ•¤æ¶“å¶…æ‚“æµ£å¶‡ç–†é¨å‹¬æšŸé¹î†½æ½µé‘¾å³°å½‡éºãƒ¦æ•¹éœå±½å½‚é–«ä½¸ç“§é‘º?              int receivedBytes = 0;
               int sentBytes = 0;
 
-              // ³¢ÊÔ¼¸¸ö¿ÉÄÜµÄÎ»ÖÃ
+              // çæ¿Šç˜¯æµ åº¡î˜¿æ¶“î„å½²é‘³ç•Œæ®‘æµ£å¶‡ç–†
               for (int i = 3; i < (6 < parts.length ? 6 : parts.length); i++) {
                 if (receivedBytes == 0) {
                   receivedBytes = int.tryParse(parts[i]) ?? 0;
@@ -1379,16 +1306,15 @@ class PerformanceMonitor {
                 }
               }
 
-              // Ö»ÀÛ¼ÓÓĞĞ§Êı¾İ
+              // é™î†ç–®é”çŠ³æ¹éå ¢æ®‘éç‰ˆåµ
               if (receivedBytes >= 0 && sentBytes >= 0) {
                 totalReceived += receivedBytes;
                 totalSent += sentBytes;
               }
             }
           } catch (e) {
-            // ºöÂÔµ¥ĞĞ½âÎö´íÎó
-            LogManager.logWarning(
-                '½âÎöµ¥ĞĞMacOSÍøÂçÍ³¼ÆÊ§°Ü: $e', 'PerformanceMonitor');
+            // ç¼Ñ…ç”»æ¾¶å‹­æ‚Šæ¶“å¬©ç«´æ¶“î…å¸´é™?            LogManager.logWarning(
+                'ç‘™ï½†ç€½MacOSç¼ƒæˆ ç²¶ç¼ç†»î…¸é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
             continue;
           }
         }
@@ -1396,16 +1322,15 @@ class PerformanceMonitor {
 
       return {'received': totalReceived, 'sent': totalSent};
     } catch (e) {
-      LogManager.logError('MacOSÍøÂçÍ³¼Æ½âÎö¹ı³ÌÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('MacOSç¼ƒæˆ ç²¶ç¼ç†»î…¸ç‘™ï½†ç€½æ©å›©â–¼å¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
       return {'received': 0, 'sent': 0};
     }
   }
 
-  /// »ñÈ¡µ±Ç°ĞÔÄÜÊı¾İ
+  /// é‘¾å³°å½‡è¤°æ’³å¢ é¬Ñ†å…˜éç‰ˆåµ
   SystemPerformanceData getCurrentPerformanceData() {
     try {
-      // ·µ»ØÊı¾İµÄ¸±±¾£¬±ÜÃâÍâ²¿ĞŞ¸ÄÓ°ÏìÄÚ²¿×´Ì¬
-      if (_lastPerformanceData != null) {
+      // æ©æ–¿æ´–æ¶“å©ƒî‚¼é¨å‹¬â‚¬Ñ†å…˜éç‰ˆåµé”›å²€â€˜æ·‡æ¿‡å¢éˆå¤Šâ‚¬è‚©æ®‘éšå ¢æ‚Šé¬?      if (_lastPerformanceData != null) {
         return SystemPerformanceData(
           cpuUsage: _lastPerformanceData!.cpuUsage.clamp(0.0, 100.0),
           totalMemory: _lastPerformanceData!.totalMemory.abs(),
@@ -1421,18 +1346,15 @@ class PerformanceMonitor {
         );
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡µ±Ç°ĞÔÄÜÊı¾İÊ§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('é‘¾å³°å½‡è¤°æ’³å¢ é¬Ñ†å…˜éç‰ˆåµé–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
     }
 
-    // Èç¹û»¹Ã»ÓĞÊı¾İ»ò³öÏÖ´íÎó£¬·µ»ØÒ»¸öÄ¬ÈÏµÄĞÔÄÜÊı¾İ¶ÔÏó
+    // æ¿¡å‚›ç‰å¨Œâ„ƒæ¹é˜å——å½¶éç‰ˆåµé´æ §åš­éœæ¿ç´“ç”¯é©ç´æ©æ–¿æ´–æ¶“â‚¬æ¶“îˆç²¯ç’ã‚‡æ®‘é¬Ñ†å…˜éç‰ˆåµç€µç¡…è–„
     return SystemPerformanceData(
       cpuUsage: 0.0,
-      totalMemory: 8192, // 8GBÊ¾ÀıÖµ
-      usedMemory: 4096, // 4GBÊ¾ÀıÖµ
-      freeMemory: 4096,
+      totalMemory: 8192, // 8GBç»€è½°ç·¥éŠ?      usedMemory: 4096, // 4GBç»€è½°ç·¥éŠ?      freeMemory: 4096,
       diskUsage: 0.0,
-      diskTotal: 100000, // Ê¾ÀıÖµ
-      diskUsed: 50000,
+      diskTotal: 100000, // ç»€è½°ç·¥éŠ?      diskUsed: 50000,
       diskFree: 50000,
       networkSent: 0,
       networkReceived: 0,
@@ -1440,12 +1362,12 @@ class PerformanceMonitor {
     );
   }
 
-  /// »ñÈ¡ĞÔÄÜÀúÊ·Êı¾İ
+  /// é‘¾å³°å½‡é¬Ñ†å…˜é˜å——å½¶éç‰ˆåµ
   List<SystemPerformanceData> getPerformanceHistory() {
     return List.from(_performanceHistory);
   }
 
-  /// »ñÈ¡ĞÔÄÜÍ³¼ÆĞÅÏ¢
+  /// é‘¾å³°å½‡é¬Ñ†å…˜ç¼ç†»î…¸æ·‡â„ƒä¼…
   Map<String, dynamic> getPerformanceStatistics() {
     try {
       if (_performanceHistory.isEmpty) {
@@ -1488,23 +1410,23 @@ class PerformanceMonitor {
       int totalNetworkReceived = 0;
 
       for (final data in _performanceHistory) {
-        // CPUÍ³¼Æ
+        // CPUç¼ç†»î…¸
         totalCpuUsage += data.cpuUsage;
         maxCpuUsage = math.max(maxCpuUsage, data.cpuUsage);
         minCpuUsage = math.min(minCpuUsage, data.cpuUsage);
 
-        // ÄÚ´æÍ³¼Æ
+        // éå‘­ç“¨ç¼ç†»î…¸
         final memoryUsagePercent = (data.usedMemory / data.totalMemory) * 100;
         totalMemoryUsage += memoryUsagePercent;
         maxMemoryUsage = math.max(maxMemoryUsage, memoryUsagePercent);
         minMemoryUsage = math.min(minMemoryUsage, memoryUsagePercent);
 
-        // ´ÅÅÌÍ³¼Æ
+        // çº¾ä½ºæ´ç¼ç†»î…¸
         totalDiskUsage += data.diskUsage;
         maxDiskUsage = math.max(maxDiskUsage, data.diskUsage);
         minDiskUsage = math.min(minDiskUsage, data.diskUsage);
 
-        // ÍøÂçÍ³¼Æ
+        // çº¾ä½ºæ´ç¼ç†»î…¸
         totalNetworkSent += data.networkSent;
         totalNetworkReceived += data.networkReceived;
       }
@@ -1540,7 +1462,7 @@ class PerformanceMonitor {
         'avgNetworkReceived': avgNetworkReceived,
       };
     } catch (e) {
-      LogManager.logError('»ñÈ¡ĞÔÄÜÍ³¼ÆĞÅÏ¢Ê§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('é‘¾å³°å½‡é¬Ñ†å…˜ç¼ç†»î…¸æ·‡â„ƒä¼…é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
       return {
         'sampleCount': 0,
         'duration': Duration.zero,
@@ -1561,7 +1483,7 @@ class PerformanceMonitor {
     }
   }
 
-  /// µ¼³öĞÔÄÜÀúÊ·Êı¾İÎªJSON
+  /// ç€µç…åš­é¬Ñ†å…˜é˜å——å½¶éç‰ˆåµæ¶“ç¯”SON
   String exportPerformanceHistory() {
     try {
       final historyData = _performanceHistory
@@ -1592,12 +1514,12 @@ class PerformanceMonitor {
 
       return jsonEncode(exportData);
     } catch (e) {
-      LogManager.logError('µ¼³öĞÔÄÜÀúÊ·Êı¾İÊ§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('ç€µç…åš­é¬Ñ†å…˜é˜å——å½¶éç‰ˆåµé–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
       return '{}';
     }
   }
 
-  /// ´ÓJSONµ¼ÈëĞÔÄÜÀúÊ·Êı¾İ
+  /// æµ å¶«SONç€µç…å†é¬Ñ†å…˜é˜å——å½¶éç‰ˆåµ
   void importPerformanceHistory(String jsonData) {
     try {
       final data = jsonDecode(jsonData);
@@ -1632,73 +1554,71 @@ class PerformanceMonitor {
               );
               importedHistory.add(performanceData);
             } catch (e) {
-              LogManager.logWarning('½âÎöµ¥ÌõĞÔÄÜÊı¾İÊ§°Ü: $e', 'PerformanceMonitor');
+              LogManager.logWarning('ç‘™ï½†ç€½é—æ›šé‡œç’æ¿ç¶é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
             }
           }
         }
 
-        // Çå¿ÕÏÖÓĞÀúÊ·²¢µ¼ÈëĞÂÊı¾İ
+        // å¨“å‘¯â”–é˜ç†¸æ¹é˜å——å½¶éç‰ˆåµéªèˆµåŠé”çŠ²î‡±éãƒ§æ®‘éç‰ˆåµ
         _performanceHistory.clear();
         _performanceHistory.addAll(importedHistory);
 
         LogManager.logInfo(
-            '³É¹¦µ¼Èë ${importedHistory.length} ÌõĞÔÄÜÀúÊ·Êı¾İ', 'PerformanceMonitor');
+            'é´æ„¬å§›ç€µç…å† ${importedHistory.length} é‰â„ƒâ‚¬Ñ†å…˜é˜å——å½¶éç‰ˆåµ', 'PerformanceMonitor');
       }
     } catch (e) {
-      LogManager.logError('µ¼ÈëĞÔÄÜÀúÊ·Êı¾İÊ§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('ç€µç…å†é¬Ñ†å…˜é˜å——å½¶éç‰ˆåµé–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
     }
   }
 
-  /// ÅäÖÃĞÔÄÜ¾¯±¨
+  /// é–°å¶‡ç–†é¬Ñ†å…˜ç’€ï¹€æ†¡
   void configurePerformanceAlerts(PerformanceAlertConfig config) {
     try {
       _alertConfig = config;
-      LogManager.logInfo('ĞÔÄÜ¾¯±¨ÅäÖÃÒÑ¸üĞÂ', 'PerformanceMonitor');
+      LogManager.logInfo('é¬Ñ†å…˜ç’€ï¹€æ†¡é–°å¶‡ç–†å®¸å‰æ´¿é‚?, 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('ÅäÖÃĞÔÄÜ¾¯±¨Ê§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('é–°å¶‡ç–†é¬Ñ†å…˜ç’€ï¹€æ†¡é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
     }
   }
 
-  /// »ñÈ¡ĞÔÄÜ¾¯±¨Á÷
-  Stream<PerformanceAlert> get alertStream => _alertController.stream;
+  /// é‘¾å³°å½‡é¬Ñ†å…˜ç’€ï¹€æ†¡å¨´?  Stream<PerformanceAlert> get alertStream => _alertController.stream;
 
-  /// »ñÈ¡¾¯±¨ÀúÊ·
+  /// é‘¾å³°å½‡ç’€ï¹€æ†¡é˜å——å½¶
   List<PerformanceAlert> getAlertHistory() {
     return List.from(_alertHistory);
   }
 
-  /// Çå³ı¾¯±¨ÀúÊ·
+  /// å¨“å‘´æ«ç’€ï¹€æ†¡é˜å——å½¶
   void clearAlertHistory() {
     try {
       _alertHistory.clear();
       _lastAlertTimes.clear();
-      LogManager.logInfo('¾¯±¨ÀúÊ·ÒÑÇå³ı', 'PerformanceMonitor');
+      LogManager.logInfo('ç’€ï¹€æ†¡é˜å——å½¶å®¸å‰ç«»é—„?, 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('Çå³ı¾¯±¨ÀúÊ·Ê§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('å¨“å‘´æ«ç’€ï¹€æ†¡é˜å——å½¶é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
     }
   }
 
-  /// ¼ì²éĞÔÄÜ¾¯±¨
+  /// å¦«â‚¬å¨´å¬«â‚¬Ñ†å…˜ç’€ï¹€æ†¡
   void _checkPerformanceAlerts(SystemPerformanceData currentData) {
     if (!_alertConfig.enabled) return;
 
     try {
       final now = DateTime.now();
 
-      // ¼ì²éCPUÊ¹ÓÃÂÊ¾¯±¨
-      if (_enableCpuMonitoring &&
+      // å¦«â‚¬éŒî™‰PUæµ£è·¨æ•¤éœå›ªî„Ÿé›?      if (_enableCpuMonitoring &&
           currentData.cpuUsage > _alertConfig.cpuThreshold) {
         _triggerAlertIfNeeded(
           PerformanceAlertType.cpuHigh,
           currentData.cpuUsage,
           _alertConfig.cpuThreshold,
-          'CPUÊ¹ÓÃÂÊ¹ı¸ß: ${currentData.cpuUsage.toStringAsFixed(1)}%',
+          'CPUæµ£è·¨æ•¤éœå›ªç¹ƒæ¥‚? ${currentData.cpuUsage.toStringAsFixed(1)}%',
           now,
           {'cpuUsage': currentData.cpuUsage},
         );
       }
 
-      // ¼ì²éÄÚ´æÊ¹ÓÃÂÊ¾¯±¨
+      // å¦«â‚¬å¨´å¬ªå”´ç€›æ¨¹å¨‡é¢ã„§å·¼ç’€ï¹€æ†¡
       if (_enableMemoryMonitoring) {
         final memoryUsagePercent =
             (currentData.usedMemory / currentData.totalMemory) * 100;
@@ -1707,7 +1627,7 @@ class PerformanceMonitor {
             PerformanceAlertType.memoryHigh,
             memoryUsagePercent,
             _alertConfig.memoryThreshold,
-            'ÄÚ´æÊ¹ÓÃÂÊ¹ı¸ß: ${memoryUsagePercent.toStringAsFixed(1)}%',
+            'éå‘­ç“¨æµ£è·¨æ•¤éœå›ªç¹ƒæ¥‚? ${memoryUsagePercent.toStringAsFixed(1)}%',
             now,
             {
               'usedMemory': currentData.usedMemory,
@@ -1718,14 +1638,14 @@ class PerformanceMonitor {
         }
       }
 
-      // ¼ì²é´ÅÅÌÊ¹ÓÃÂÊ¾¯±¨
+      // å¦«â‚¬å¨´å¬¬î—†é©æ¨¹å¨‡é¢ã„§å·¼ç’€ï¹€æ†¡
       if (_enableDiskMonitoring &&
           currentData.diskUsage > _alertConfig.diskThreshold) {
         _triggerAlertIfNeeded(
           PerformanceAlertType.diskHigh,
           currentData.diskUsage,
           _alertConfig.diskThreshold,
-          '´ÅÅÌÊ¹ÓÃÂÊ¹ı¸ß: ${currentData.diskUsage.toStringAsFixed(1)}%',
+          'çº¾ä½ºæ´æµ£è·¨æ•¤éœå›ªç¹ƒæ¥‚? ${currentData.diskUsage.toStringAsFixed(1)}%',
           now,
           {
             'diskUsage': currentData.diskUsage,
@@ -1736,16 +1656,16 @@ class PerformanceMonitor {
         );
       }
 
-      // ¼ì²é´ÅÅÌ¶ÁĞ´ËÙ¶ÈµÍ¾¯±¨
+      // å¦«â‚¬éŒãƒ§î—†é©æ¨¿î‡°éæ¬“â‚¬ç†·å®³æ©å›¦ç¶†ç’€ï¹€æ†¡
       if (_enableDiskMonitoring) {
-        // ¼ì²é¶ÁÈ¡ËÙ¶È£¨µ¥Î»£ºKB/s£©
+        // å¦«â‚¬éŒãƒ¨î‡°é™æ ­â‚¬ç†·å®³é”›å±½å´Ÿæµ£å¶„è´ŸKB/s
         if (currentData.diskReadSpeed > 0 &&
             currentData.diskReadSpeed < _alertConfig.diskSpeedLowThreshold) {
           _triggerAlertIfNeeded(
             PerformanceAlertType.diskLowSpeed,
             currentData.diskReadSpeed,
             _alertConfig.diskSpeedLowThreshold,
-            '´ÅÅÌ¶ÁÈ¡ËÙ¶ÈÒì³£µÍ: ${currentData.diskReadSpeed.toStringAsFixed(2)} KB/s',
+            'çº¾ä½ºæ´ç’‡è¯²å½‡é–«ç†·å®³å¯®å‚šçˆ¶é±? ${currentData.diskReadSpeed.toStringAsFixed(2)} KB/s',
             now,
             {
               'diskReadSpeed': currentData.diskReadSpeed,
@@ -1753,14 +1673,13 @@ class PerformanceMonitor {
             },
           );
         }
-        // ¼ì²éĞ´ÈëËÙ¶È£¨µ¥Î»£ºKB/s£©- Ê¹ÓÃ¶ÀÁ¢µÄifÌõ¼ş£¬È·±£Á½ÖÖËÙ¶È¶¼ÄÜ´¥·¢¾¯±¨
-        if (currentData.diskWriteSpeed > 0 &&
+        // å¦«â‚¬å¨´å¬ªå•“éãƒ©â‚¬ç†·å®³é”›å±½å´Ÿæµ£å¶„è´ŸKB/s - æµ£è·¨æ•¤é©ç¨¿æ‚“é¨å‹®Ğ•é™æˆæ½¯æµ å‰â€˜æ·‡æ¿Šî‡°éæ¬“â‚¬ç†·å®³é–®ç•Œç´¦é±î­ç¯ƒé‘³èŠ¥î„œçº­î†¼æ†¡ç’€?        if (currentData.diskWriteSpeed > 0 &&
             currentData.diskWriteSpeed < _alertConfig.diskSpeedLowThreshold) {
           _triggerAlertIfNeeded(
             PerformanceAlertType.diskLowSpeed,
             currentData.diskWriteSpeed,
             _alertConfig.diskSpeedLowThreshold,
-            '´ÅÅÌĞ´ÈëËÙ¶ÈÒì³£µÍ: ${currentData.diskWriteSpeed.toStringAsFixed(2)} KB/s',
+            'çº¾ä½ºæ´éæ¬å†é–«ç†·å®³å¯®å‚šçˆ¶é±? ${currentData.diskWriteSpeed.toStringAsFixed(2)} KB/s',
             now,
             {
               'diskReadSpeed': currentData.diskReadSpeed,
@@ -1770,7 +1689,7 @@ class PerformanceMonitor {
         }
       }
 
-      // ¼ì²éÍøÂçÊ¹ÓÃÂÊ¾¯±¨£¨¼ò»¯°æ±¾£¬»ùÓÚ×ÜÁ÷Á¿£©
+      // å¦«â‚¬å¨´å¬¬ç¶‰ç¼æ»€å¨‡é¢ã„§å·¼ç’€ï¹€æ†¡(æ¶“åºç¬‚æ¶“â‚¬æ¶“î†å¢—éˆî„‚æµ‰å§£æ—€æ¹é€ç¡…ç¹˜)
       if (_enableNetworkMonitoring && _prevPerformanceData != null) {
         final timeDiff = currentData.timestamp
             .difference(_prevPerformanceData!.timestamp)
@@ -1788,7 +1707,7 @@ class PerformanceMonitor {
               PerformanceAlertType.networkHigh,
               totalNetworkRate,
               _alertConfig.networkThreshold,
-              'ÍøÂçÁ÷Á¿¹ı¸ß: ${totalNetworkRate.toStringAsFixed(2)} MB/s',
+              'ç¼ƒæˆ ç²¶æµ£è·¨æ•¤éœå›ªç¹ƒæ¥‚? ${totalNetworkRate.toStringAsFixed(2)} MB/s',
               now,
               {
                 'networkSent': currentData.networkSent,
@@ -1800,15 +1719,14 @@ class PerformanceMonitor {
         }
       }
 
-      // ¼ì²éÏµÍ³¹ıÔØ¾¯±¨£¨×ÛºÏÖ¸±ê£©
+      // å¦«â‚¬å¨´å¬¬éƒ´ç¼ç†»ç¹ƒæç•Œå§¸é¬?ç¼ç…æ‚é¸å›¨çˆ£)
       if (_isSystemOverloaded(currentData)) {
         final loadScore = _calculateSystemLoadScore(currentData);
         final alertMessage = _generateOverloadAlertMessage(currentData);
         _triggerAlertIfNeeded(
           PerformanceAlertType.systemOverload,
           loadScore,
-          _alertConfig.systemLoadThreshold, // Ê¹ÓÃÅäÖÃµÄÏµÍ³¸ºÔØãĞÖµ
-          alertMessage,
+          _alertConfig.systemLoadThreshold, // æµ£è·¨æ•¤é–°å¶‡ç–†é¨å‹­éƒ´ç¼ç†»ç¤‹æä»‹æ§‡éŠ?          alertMessage,
           now,
           {
             'cpuUsage': currentData.cpuUsage,
@@ -1823,17 +1741,16 @@ class PerformanceMonitor {
         );
       }
 
-      // ¼ÇÂ¼ĞÔÄÜÊı¾İµ½ÀúÊ·¼ÇÂ¼
-      _recordPerformanceHistory(currentData);
+      // ç’æ¿ç¶é¬Ñ†å…˜éç‰ˆåµé¨å‹«å·»é™èŒ¶î†‡è¤°?      _recordPerformanceHistory(currentData);
 
-      // ±£´æµ±Ç°Êı¾İ×÷ÎªÏÂÒ»´Î±È½ÏµÄ»ù´¡
+      // ç’å‰§ç–†è¤°æ’³å¢ éç‰ˆåµæ¶“è½°ç¬…å¨†â„ƒç˜®æˆå†ªæ®‘éå›§å™¯
       _prevPerformanceData = currentData;
     } catch (e) {
-      LogManager.logError('¼ì²éĞÔÄÜ¾¯±¨Ê§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('é¬Ñ†å…˜é©æˆå¸¶æ©å›©â–¼é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
     }
   }
 
-  /// ´¥·¢¾¯±¨£¨Èç¹ûĞèÒª£©
+  /// ç‘™ï¹€å½‚ç’€ï¹€æ†¡(æ¿¡å‚›ç‰é—‡â‚¬ç‘•?
   void _triggerAlertIfNeeded(
     PerformanceAlertType type,
     double currentValue,
@@ -1843,19 +1760,18 @@ class PerformanceMonitor {
     Map<String, dynamic> additionalData,
   ) {
     try {
-      // ¼ì²éÀäÈ´Ê±¼ä
-      final lastAlertTime = _lastAlertTimes[type];
+      // å¦«â‚¬å¨´å¬ªå–é—å­˜æ¤‚é—‚?      final lastAlertTime = _lastAlertTimes[type];
       if (lastAlertTime != null) {
         final timeSinceLastAlert = timestamp.difference(lastAlertTime);
         if (timeSinceLastAlert < _alertConfig.alertCooldown) {
-          return; // »¹ÔÚÀäÈ´ÆÚÄÚ£¬²»´¥·¢¾¯±¨
+          return; // æµ å¶…æ¹ªéå³°åµˆéˆç†·å”´é”›å²ƒçƒ¦æ©å›¬â‚¬æ°±ç…¡
         }
       }
 
-      // È·¶¨¾¯±¨¼¶±ğ
+      // çº­î†¼ç•¾ç’€ï¹€æ†¡ç»¾ÑƒåŸ†
       final level = _determineAlertLevel(type, currentValue, threshold);
 
-      // ´´½¨¾¯±¨
+      // é’æ¶˜ç¼“ç’€ï¹€æ†¡ç€µç¡…è–„
       final alert = PerformanceAlert(
         type: type,
         level: level,
@@ -1866,28 +1782,25 @@ class PerformanceMonitor {
         additionalData: additionalData,
       );
 
-      // Ìí¼Óµ½ÀúÊ·¼ÇÂ¼
-      _alertHistory.add(alert);
+      // å¨£è¯²å§é’æ¿å·»é™èŒ¶î†‡è¤°?      _alertHistory.add(alert);
 
-      // ÏŞÖÆÀúÊ·¼ÇÂ¼´óĞ¡
-      if (_alertHistory.length > 1000) {
+      // é—‚å‹¬åŠ•é©æ¥…å´¢é¡æ¥€è•‰é ä½¹æ¾˜ç¼å¶†å¾„è¤é¨?      if (_alertHistory.length > 1000) {
         _alertHistory.removeAt(0);
       }
 
-      // ¸üĞÂ×îºó¾¯±¨Ê±¼ä
-      _lastAlertTimes[type] = timestamp;
+      // é‡å­˜æŸŠéˆâ‚¬éšåº¤Ğ•é™æˆæ¤‚é—‚?     _lastAlertTimes[type] = timestamp;
 
-      // ·¢ËÍ¾¯±¨µ½Á÷
+      // ç‘™ï¹€å½‚ç’€ï¸½å§¤
       _alertController.add(alert);
 
-      // ¼ÇÂ¼ÈÕÖ¾
-      LogManager.logWarning('ĞÔÄÜ¾¯±¨: $message', 'PerformanceMonitor');
+      // ç’æ¿ç¶éƒãƒ¥ç¹”
+      LogManager.logWarning('é¬Ñ†å…˜ç’€ï¸½å§¤: $message', 'PerformanceMonitor');
     } catch (e) {
-      LogManager.logError('´¥·¢ĞÔÄÜ¾¯±¨Ê§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('ç‘™ï¹€å½‚ç’€ï¸½å§¤é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
     }
   }
 
-  /// È·¶¨¾¯±¨¼¶±ğ
+  /// çº­î‡€æ•“é‚ã‚†å«¹é–¿ç†¸æ»é·çƒ½æ•“é‚ã‚†å«¹é–¿ç†¸æ»é·çƒ½æ•“é‚ã‚†å«¹
   PerformanceAlertLevel _determineAlertLevel(
       PerformanceAlertType type, double currentValue, double threshold) {
     final percentage = (currentValue / threshold) * 100;
@@ -1901,16 +1814,13 @@ class PerformanceMonitor {
     }
   }
 
-  /// ¼ì²éÏµÍ³ÊÇ·ñ¹ıÔØ
-  bool _isSystemOverloaded(SystemPerformanceData data) {
+  /// å¦«â‚¬å¨´å¬¬éƒ´ç¼ç†¸æ§¸éšï¹ç¹ƒæ?  bool _isSystemOverloaded(SystemPerformanceData data) {
     try {
       int overloadCount = 0;
 
-      // È·±£Êı¾İÓĞĞ§
-      if (data.totalMemory <= 0) return false;
+      // æ¥ å²ƒç˜‰éç‰ˆåµéˆå¤‹æ™¥é¬?      if (data.totalMemory <= 0) return false;
 
-      // Ê¹ÓÃÅäÖÃµÄãĞÖµ½øĞĞÏµÍ³¹ıÔØ¼ì²â
-      if (data.cpuUsage >= _alertConfig.cpuOverloadThreshold) {
+      // æµ£è·¨æ•¤é–°å¶‡ç–†é¨å‹¯æ§‡éŠå…¼î—…éŒãƒ§éƒ´ç¼ç†»ç¹ƒæèŠ¥å¯šé?      if (data.cpuUsage >= _alertConfig.cpuOverloadThreshold) {
         overloadCount++;
       }
       if ((data.usedMemory / data.totalMemory) * 100 >=
@@ -1924,113 +1834,102 @@ class PerformanceMonitor {
         overloadCount++;
       }
 
-      return overloadCount >= _alertConfig.overloadMetricsCount; // ´ïµ½ÅäÖÃµÄÒì³£Ö¸±êÊıÁ¿
-    } catch (e) {
-      LogManager.logError('¼ì²éÏµÍ³¹ıÔØ×´Ì¬Òì³£: $e', 'PerformanceMonitor');
+      return overloadCount >= _alertConfig.overloadMetricsCount; // æˆæƒ§åŸŒé–°å¶‡ç–†é¨å‹®ç¹ƒæèŠ¥å¯šéå›¨æšŸé–²?    } catch (e) {
+      LogManager.logError('å¦«â‚¬å¨´å¬¬éƒ´ç¼ç†»ç¹ƒæç•Œå§¸é¬ä¾€æ•Šç’‡? $e', 'PerformanceMonitor');
       return false;
     }
   }
 
-  /// ¼ÆËãÏµÍ³¸ºÔØ·ÖÊı
+  /// ç’ï¼„ç•»ç»¯è¤ç²ºç’ç†»æµ‡é’å—˜æšŸ
   double _calculateSystemLoadScore(SystemPerformanceData data) {
     try {
       double score = 0.0;
 
-      // È·±£Êı¾İÓĞĞ§
+      // çº­î†»ç¹šéç‰ˆåµéˆå¤‹æ™¥
       if (data.totalMemory <= 0) return 0.0;
 
-      score += (data.cpuUsage / 100) * 30; // CPUÕ¼30·Ö
-      score +=
-          ((data.usedMemory / data.totalMemory) * 100 / 100) * 30; // ÄÚ´æÕ¼30·Ö
-      score += (data.diskUsage / 100) * 20; // ´ÅÅÌÕ¼20·Ö
-      score += (data.gpuUsage / 100) * 20; // GPUÕ¼20·Ö
-
-      return score.clamp(0.0, 100.0);
+      score += (data.cpuUsage / 100) * 30; // CPUé—?0é’?      score +=
+          ((data.usedMemory / data.totalMemory) * 100 / 100) * 30; // éå‘­ç“¨é—?0é’?      score += (data.diskUsage / 100) * 20; // çº¾ä½ºæ´é—?0é’?      score += (data.gpuUsage / 100) * 20; // GPUé—?0é’?      return score.clamp(0.0, 100.0);
     } catch (e) {
-      LogManager.logError('¼ÆËãÏµÍ³¸ºÔØ·ÖÊıÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('ç’ï¼„ç•»ç»¯è¤ç²ºç’ç†»æµ‡é’å—˜æšŸå¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
       return 0.0;
     }
   }
 
-  /// ¼ÇÂ¼ĞÔÄÜÊı¾İµ½ÀúÊ·¼ÇÂ¼
-  void _recordPerformanceHistory(SystemPerformanceData data) {
+  /// ç’æ¿ç¶é¬Ñ†å…˜éç‰ˆåµé¨å‹«å·»é™èŒ¶î†‡è¤°?  void _recordPerformanceHistory(SystemPerformanceData data) {
     try {
-      // Ö±½ÓÌí¼ÓSystemPerformanceData¶ÔÏóµ½ÀúÊ·¼ÇÂ¼
-      _performanceHistory.add(data);
+      // é©å­˜å¸´å¨£è¯²å§SystemPerformanceDataé’æ¿å·»é™èŒ¶î†‡è¤°?      _performanceHistory.add(data);
 
-      // ±£³ÖÀúÊ·¼ÇÂ¼ÔÚºÏÀí·¶Î§ÄÚ
+      // æ·‡æ¿‡å¯”é˜å——å½¶ç’æ¿ç¶é¦ã„¥æ‚éå—šå¯–é¥æ‘å”´
       if (_performanceHistory.length > _historySize) {
         _performanceHistory.removeAt(0);
       }
     } catch (e) {
-      LogManager.logError('¼ÇÂ¼ĞÔÄÜÀúÊ·Êı¾İÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('ç’æ¿ç¶é¬Ñ†å…˜é˜å——å½¶éç‰ˆåµå¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
     }
   }
 
-  /// »ñÈ¡¹ıÔØµÄÖ¸±êÁĞ±í
-  List<String> _getOverloadedMetrics(SystemPerformanceData data) {
+  /// é‘¾å³°å½‡æ©å›ªæµ‡é¨å‹¬å¯šéå›§åªç›?  List<String> _getOverloadedMetrics(SystemPerformanceData data) {
     try {
       final List<String> metrics = [];
 
-      // È·±£Êı¾İÓĞĞ§
+      // çº­î†»ç¹šéç‰ˆåµéˆå¤‹æ™¥
       if (data.totalMemory <= 0) return metrics;
 
       if (data.cpuUsage >= _alertConfig.cpuOverloadThreshold) {
-        metrics.add('CPUÊ¹ÓÃÂÊ (${data.cpuUsage.toStringAsFixed(1)}%)');
+        metrics.add('CPUæµ£è·¨æ•¤éœ?${data.cpuUsage.toStringAsFixed(1)}%)');
       }
       if ((data.usedMemory / data.totalMemory) * 100 >=
           _alertConfig.memoryOverloadThreshold) {
         metrics.add(
-            'ÄÚ´æÊ¹ÓÃÂÊ (${((data.usedMemory / data.totalMemory) * 100).toStringAsFixed(1)}%)');
+            'éå‘­ç“¨æµ£è·¨æ•¤éœ?${((data.usedMemory / data.totalMemory) * 100).toStringAsFixed(1)}%)');
       }
       if (data.diskUsage >= _alertConfig.diskOverloadThreshold) {
-        metrics.add('´ÅÅÌÊ¹ÓÃÂÊ (${data.diskUsage.toStringAsFixed(1)}%)');
+        metrics.add('çº¾ä½ºæ´æµ£è·¨æ•¤éœ?${data.diskUsage.toStringAsFixed(1)}%)');
       }
       if (data.gpuUsage >= _alertConfig.gpuOverloadThreshold) {
-        metrics.add('GPUÊ¹ÓÃÂÊ (${data.gpuUsage.toStringAsFixed(1)}%)');
+        metrics.add('GPUæµ£è·¨æ•¤éœ?${data.gpuUsage.toStringAsFixed(1)}%)');
       }
 
       return metrics;
     } catch (e) {
-      LogManager.logError('»ñÈ¡¹ıÔØÖ¸±êÁĞ±íÒì³£: $e', 'PerformanceMonitor');
+      LogManager.logError('é‘¾å³°å½‡æ©å›ªæµ‡é¸å›¨çˆ£é’æ¥„ã€ƒå¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
       return [];
     }
   }
 
-  /// Éú³ÉÏµÍ³¹ıÔØ¾¯±¨ÏûÏ¢
+  /// é¢ç†¸åšç»¯è¤ç²ºæ©å›ªæµ‡ç’€ï¹€æ†¡å¨‘å Ÿä¼…
   String _generateOverloadAlertMessage(SystemPerformanceData data) {
     try {
       final List<String> overloadedMetrics = _getOverloadedMetrics(data);
       final double loadScore = _calculateSystemLoadScore(data);
 
-      String message = 'ÏµÍ³¹ıÔØ¾¯±¨£¡\nµ±Ç°ÏµÍ³¸ºÔØ·ÖÊı: ${loadScore.toStringAsFixed(1)}/100';
-      message += '\n¹ıÔØÖ¸±ê: ${overloadedMetrics.join(', ')}';
+      String message = 'ç»¯è¤ç²ºç’ç†»æµ‡æ©å›¬ç®\nè¤°æ’³å¢ ç»¯è¤ç²ºç’ç†»æµ‡é’å—˜æšŸ: ${loadScore.toStringAsFixed(1)}/100';
+      message += '\næ©å›ªæµ‡é¸å›¨çˆ£: ${overloadedMetrics.join(', ')}';
 
-      // Ìí¼ÓÏµÍ³¸ºÔØãĞÖµ¼ì²é
-      if (loadScore >= _alertConfig.systemLoadThreshold) {
-        message += '\nÏµÍ³×ÜÌå¸ºÔØ³¬³öÔ¤ÉèãĞÖµ(${_alertConfig.systemLoadThreshold})';
+      // å¦«â‚¬éŒãƒ§éƒ´ç¼ç†»ç¤‹æä»‹æ§‡éŠå…¼æ½¯æµ ?      if (loadScore >= _alertConfig.systemLoadThreshold) {
+        message += '\nç»¯è¤ç²ºç’ç†»æµ‡å®¸èŒ¬ç²¡ç“’å‘°ç¹ƒç’€ï¹€æ†¡é—ƒå â‚¬?${_alertConfig.systemLoadThreshold})';
       }
 
       return message;
     } catch (e) {
-      LogManager.logError('Éú³É¹ıÔØ¾¯±¨ÏûÏ¢Òì³£: $e', 'PerformanceMonitor');
-      return 'ÏµÍ³¹ıÔØ¾¯±¨£¡¼ì²âµ½ÏµÍ³×ÊÔ´Õ¼ÓÃ¹ı¸ß¡£';
+      LogManager.logError('é¢ç†¸åšç»¯è¤ç²ºæ©å›ªæµ‡ç’€ï¹€æ†¡å¨‘å Ÿä¼…å¯®å‚šçˆ¶: $e', 'PerformanceMonitor');
+      return 'ç»¯è¤ç²ºç’ç†»æµ‡æ©å›¬ç®é”›å±¾î—…å¨´å¬ªåŸŒç»¯è¤ç²ºç’§å‹¬ç°®é—çŠµæ•¤æ©å›¬ç®éŠ†?;
     }
   }
 
-  /// µ¼³öĞÔÄÜ±¨¸æ
+  /// ç€µç…åš­é¬Ñ†å…˜é¶ãƒ¥æ†¡
   Future<String> exportPerformanceReport(ReportFormat format) async {
     try {
       final timestamp = DateTime.now();
-      final directory = platform.Directory.systemTemp;
+      final directory = io.Directory.systemTemp;
       String filePath;
       String content;
 
-      // Éú³ÉÎÄ¼şÃû
-      final filename =
+      // é¢ç†¸åšé‚å›¦æ¬¢éš?      final filename =
           'performance_report_${timestamp.year}${timestamp.month.toString().padLeft(2, '0')}${timestamp.day.toString().padLeft(2, '0')}_${timestamp.hour.toString().padLeft(2, '0')}${timestamp.minute.toString().padLeft(2, '0')}';
 
-      // ×¼±¸Êı¾İ
+      // é‘å——î˜¬éç‰ˆåµ
       final historyData = _performanceHistory
           .map((data) => {
                 'timestamp': data.timestamp.toIso8601String(),
@@ -2045,12 +1944,12 @@ class PerformanceMonitor {
 
       switch (format) {
         case ReportFormat.csv:
-          // Éú³ÉCSVÄÚÈİ
+          // é¢ç†¸åšCSVé¶ãƒ¥æ†¡
           content = _generateCSVReport(historyData);
           filePath = '${directory.path}/$filename.csv';
           break;
         case ReportFormat.json:
-          // Éú³ÉJSONÄÚÈİ
+          // é¢ç†¸åšJSONé¶ãƒ¥æ†¡
           final jsonData = {
             'reportTime': timestamp.toIso8601String(),
             'sampleCount': historyData.length,
@@ -2062,49 +1961,48 @@ class PerformanceMonitor {
           filePath = '${directory.path}/$filename.json';
           break;
         case ReportFormat.pdf:
-          // ¼ò»¯°æPDFµ¼³ö£¨Êµ¼ÊÓ¦ÓÃÖĞ¿ÉÄÜĞèÒªÊ¹ÓÃpdfÉú³É¿â£©
+          // é¢ç†¸åšPDFé¶ãƒ¥æ†¡é”›å ç–„é—„å‘­ç°²ç’‡ãƒ¤å¨‡é¢â•¬dfé¢ç†¸åšæ´æ“„ç´š
           content = _generatePDFReport(historyData);
-          filePath = '${directory.path}/$filename.txt'; // Ê¹ÓÃtxt×÷ÎªÌæ´ú
+          filePath = '${directory.path}/$filename.txt'; // æµ£è·¨æ•¤txtæµ£æ»€è´Ÿé‡å¤¸å”¬
           break;
       }
 
-      // Ğ´ÈëÎÄ¼ş
+      // éæ¬å†é‚å›¦æ¬¢
       final file = io.File(filePath);
-    await file.writeAsString(content);
+      await file.writeAsString(content);
 
-      LogManager.logInfo('ĞÔÄÜ±¨¸æÒÑµ¼³ö: $filePath', 'PerformanceMonitor');
+      LogManager.logInfo('é¬Ñ†å…˜é¶ãƒ¥æ†¡å®¸æ’î‡±é‘? $filePath', 'PerformanceMonitor');
       return filePath;
     } catch (e) {
-      LogManager.logError('µ¼³öĞÔÄÜ±¨¸æÊ§°Ü: $e', 'PerformanceMonitor');
+      LogManager.logError('ç€µç…åš­é¬Ñ†å…˜é¶ãƒ¥æ†¡é–¿æ¬’î‡¤: $e', 'PerformanceMonitor');
       rethrow;
     }
   }
 
-  /// Éú³ÉCSV¸ñÊ½±¨¸æ
+  /// é¢ç†¸åšCSVéç…ç´¡é¶ãƒ¥æ†¡
   String _generateCSVReport(List<Map<String, dynamic>> data) {
     final StringBuffer csv = StringBuffer();
 
-    // Ìí¼Ó±¨¸æ±êÌâºÍÔªÊı¾İ
-    csv.writeln('===== ÏµÍ³ĞÔÄÜ¼à¿Ø±¨¸æ =====');
-    csv.writeln('Éú³ÉÊ±¼ä:,${DateTime.now()}');
-    csv.writeln('Êı¾İÑù±¾Êı:,${data.length}');
-    csv.writeln('²ÉÑù¼ä¸ô:,${_samplingInterval}ms');
-    csv.writeln('¾¯±¨×ÜÊı:,${_alertHistory.length}');
+    // å¨£è¯²å§é¶ãƒ¥æ†¡éå›¬î•½éœå±½å“éç‰ˆåµ
+    csv.writeln('===== ç»¯è¤ç²ºé¬Ñ†å…˜é©æˆå¸¶é¶ãƒ¥æ†¡ =====');
+    csv.writeln('é¢ç†¸åšéƒå •æ£¿:,${DateTime.now()}');
+    csv.writeln('éé”‹æ¹°éä¼´å™º:,${data.length}');
+    csv.writeln('é–²å›¨ç‰±é—‚æ’®æ®§:,${_samplingInterval}ms');
+    csv.writeln('é›å©…î„Ÿéä¼´å™º:,${_alertHistory.length}');
     csv.writeln();
 
-    // ¼ÆËãÍ³¼ÆĞÅÏ¢
+    // å¨£è¯²å§ç¼ç†»î…¸æ·‡â„ƒä¼…
     String summary = _calculatePerformanceSummary(data);
     csv.writeln(summary);
     csv.writeln();
 
-    // CSV±êÌâĞĞ
+    // CSVéç‰ˆåµéæ¬å†
     csv.writeln(
-        'Ê±¼ä´Á,CPUÊ¹ÓÃÂÊ(%),ÄÚ´æÊ¹ÓÃÂÊ(%),´ÅÅÌÊ¹ÓÃÂÊ(%),GPUÊ¹ÓÃÂÊ(%),´ÅÅÌ¶ÁÈ¡ËÙ¶È(KB/s),´ÅÅÌĞ´ÈëËÙ¶È(KB/s),ÍøÂç·¢ËÍÁ¿(KB),ÍøÂç½ÓÊÕÁ¿(KB)');
+        'éƒå •æ£¿é´?CPUæµ£è·¨æ•¤éœ?%),éå‘­ç“¨æµ£è·¨æ•¤éœ?%),çº¾ä½ºæ´æµ£è·¨æ•¤éœ?%),GPUæµ£è·¨æ•¤éœ?%),çº¾ä½ºæ´ç’‡è¯²å½‡é–«ç†·å®³(KB/s),çº¾ä½ºæ´éæ¬å†é–«ç†·å®³(KB/s),ç¼ƒæˆ ç²¶é™æˆ¦â‚¬ä¾€å™º(KB),ç¼ƒæˆ ç²¶éºãƒ¦æ•¹é–²?KB)');
 
-    // CSVÊı¾İĞĞ
-    for (int i = 0; i < data.length; i++) {
+    // CSVéç‰ˆåµç›?    for (int i = 0; i < data.length; i++) {
       final row = data[i];
-      // ¼ÆËãÍøÂçÁ÷Á¿ (»ùÓÚÊµ¼ÊµÄĞÔÄÜÀúÊ·Êı¾İ)
+      // ç’ï¼„ç•»ç¼ƒæˆ ç²¶å¨´ä¾€å™º (æ©æ¬“å™·æµ£è·¨æ•¤ç€¹ç‚ºæª¯é¨å‹¬â‚¬Ñ†å…˜é˜å——å½¶éç‰ˆåµ)
       int sent = 0, received = 0;
       if (i < _performanceHistory.length) {
         sent = (_performanceHistory[i].networkSent / 1024).round();
@@ -2115,10 +2013,10 @@ class PerformanceMonitor {
           '${row['timestamp']},${row['cpuUsage'].toStringAsFixed(2)},${row['memoryUsage'].toStringAsFixed(2)},${row['diskUsage'].toStringAsFixed(2)},${row['gpuUsage'].toStringAsFixed(2)},${row['diskReadSpeed'].toStringAsFixed(2)},${row['diskWriteSpeed'].toStringAsFixed(2)},$sent,$received');
     }
 
-    // Ìí¼Ó¾¯±¨ĞÅÏ¢
+    // å¨£è¯²å§é›å©…î„Ÿé˜å——å½¶
     csv.writeln();
-    csv.writeln('===== ¾¯±¨ÀúÊ· =====');
-    csv.writeln('Ê±¼ä´Á,¾¯±¨¼¶±ğ,¾¯±¨ÀàĞÍ,ÏûÏ¢');
+    csv.writeln('===== é›å©…î„Ÿé˜å——å½¶ =====');
+    csv.writeln('éƒå •æ£¿é´?é›å©…î„Ÿç»¾ÑƒåŸ†,é›å©…î„Ÿç»«è¯²ç€·,å¨‘å Ÿä¼…');
     for (final alert in _alertHistory) {
       csv.writeln(
           '${alert.timestamp},${alert.level.name},${alert.type.name},${alert.message}');
@@ -2127,47 +2025,47 @@ class PerformanceMonitor {
     return csv.toString();
   }
 
-  /// Éú³ÉPDF¸ñÊ½±¨¸æ£¨ÔöÇ¿°æ£©
+  /// é¢ç†¸åšPDFéç…ç´¡é¶ãƒ¥æ†¡(é—çŠ±ç¶…)
   String _generatePDFReport(List<Map<String, dynamic>> data) {
     final StringBuffer report = StringBuffer();
 
-    report.writeln('===== ÏµÍ³ĞÔÄÜÏêÏ¸±¨¸æ =====');
+    report.writeln('===== ç»¯è¤ç²ºé¬Ñ†å…˜ç’‡ï¸¾ç²é¶ãƒ¥æ†¡ =====');
     report.writeln('=' * 50);
-    report.writeln('Éú³ÉÊ±¼ä: ${DateTime.now()}');
-    report.writeln('Êı¾İÑù±¾Êı: ${data.length}');
-    report.writeln('²ÉÑù¼ä¸ô: ${_samplingInterval}ms');
-    report.writeln('¼à¿ØÊ±³¤: ${_formatDuration(_calculateMonitoringDuration())}');
-    report.writeln('\n===== ĞÔÄÜÍ³¼ÆÕªÒª =====');
+    report.writeln('é¢ç†¸åšéƒå •æ£¿: ${DateTime.now()}');
+    report.writeln('éé”‹æ¹°éä¼´å™º: ${data.length}');
+    report.writeln('é–²å›¨ç‰±é—‚æ’®æ®§: ${_samplingInterval}ms');
+    report.writeln('é©æˆå¸¶éƒå •æ£¿: ${_formatDuration(_calculateMonitoringDuration())}');
+    report.writeln('\n===== é¬Ñ†å…˜ç¼ç†»î…¸é½æ¨¿î›¦ =====');
     report.writeln('-' * 30);
 
-    // ¼ÆËãÏêÏ¸Í³¼ÆĞÅÏ¢
+    // ç’ï¼„ç•»ç’‡ï¸¾ç²ç¼ç†»î…¸æ·‡â„ƒä¼…
     if (data.isNotEmpty) {
-      // CPUÍ³¼Æ
+      // CPUç¼ç†»î…¸
       final cpuValues = data.map((d) => d['cpuUsage'] as double).toList();
       final cpuAvg = cpuValues.reduce((a, b) => a + b) / cpuValues.length;
       final cpuMax = cpuValues.reduce((a, b) => a > b ? a : b);
       final cpuMin = cpuValues.reduce((a, b) => a < b ? a : b);
 
-      // ÄÚ´æÍ³¼Æ
+      // éå‘­ç“¨ç¼ç†»î…¸
       final memoryValues = data.map((d) => d['memoryUsage'] as double).toList();
       final memoryAvg =
           memoryValues.reduce((a, b) => a + b) / memoryValues.length;
       final memoryMax = memoryValues.reduce((a, b) => a > b ? a : b);
       final memoryMin = memoryValues.reduce((a, b) => a < b ? a : b);
 
-      // ´ÅÅÌÍ³¼Æ
+      // çº¾ä½ºæ´ç¼ç†»î…¸
       final diskValues = data.map((d) => d['diskUsage'] as double).toList();
       final diskAvg = diskValues.reduce((a, b) => a + b) / diskValues.length;
       final diskMax = diskValues.reduce((a, b) => a > b ? a : b);
       final diskMin = diskValues.reduce((a, b) => a < b ? a : b);
 
-      // GPUÍ³¼Æ
+      // GPUç¼ç†»î…¸
       final gpuValues = data.map((d) => d['gpuUsage'] as double).toList();
       final gpuAvg = gpuValues.reduce((a, b) => a + b) / gpuValues.length;
       final gpuMax = gpuValues.reduce((a, b) => a > b ? a : b);
       final gpuMin = gpuValues.reduce((a, b) => a < b ? a : b);
 
-      // ´ÅÅÌI/OÍ³¼Æ
+      // çº¾ä½ºæ´I/Oç¼ç†»î…¸
       final diskReadValues =
           data.map((d) => d['diskReadSpeed'] as double).toList();
       final diskWriteValues =
@@ -2177,51 +2075,50 @@ class PerformanceMonitor {
       final diskWriteAvg =
           diskWriteValues.reduce((a, b) => a + b) / diskWriteValues.length;
 
-      // ÍøÂçÍ³¼Æ
+      // ç¼ƒæˆ ç²¶å¨´ä¾€å™ºç¼ç†»î…¸
       int totalSent = 0, totalReceived = 0;
       for (var perfData in _performanceHistory) {
         totalSent += perfData.networkSent;
         totalReceived += perfData.networkReceived;
       }
 
-      // Êä³öÍ³¼ÆĞÅÏ¢
-      report.writeln('CPUÊ¹ÓÃÂÊ:');
-      report.writeln('  Æ½¾ù: ${cpuAvg.toStringAsFixed(2)}%');
-      report.writeln('  ×î¸ß: ${cpuMax.toStringAsFixed(2)}%');
-      report.writeln('  ×îµÍ: ${cpuMin.toStringAsFixed(2)}%');
+      // æˆæ’³åš­ç¼ç†»î…¸æ·‡â„ƒä¼…
+      report.writeln('CPUæµ£è·¨æ•¤éœ?);
+      report.writeln('  éªå†²æ½: ${cpuAvg.toStringAsFixed(2)}%');
+      report.writeln('  éˆâ‚¬æ¥‚? ${cpuMax.toStringAsFixed(2)}%');
+      report.writeln('  éˆâ‚¬æµ£? ${cpuMin.toStringAsFixed(2)}%');
       report.writeln();
 
-      report.writeln('ÄÚ´æÊ¹ÓÃÂÊ:');
-      report.writeln('  Æ½¾ù: ${memoryAvg.toStringAsFixed(2)}%');
-      report.writeln('  ×î¸ß: ${memoryMax.toStringAsFixed(2)}%');
-      report.writeln('  ×îµÍ: ${memoryMin.toStringAsFixed(2)}%');
+      report.writeln('éå‘­ç“¨æµ£è·¨æ•¤éœ?);
+      report.writeln('  éªå†²æ½: ${memoryAvg.toStringAsFixed(2)}%');
+      report.writeln('  éˆâ‚¬æ¥‚? ${memoryMax.toStringAsFixed(2)}%');
+      report.writeln('  éˆâ‚¬æµ£? ${memoryMin.toStringAsFixed(2)}%');
       report.writeln();
 
-      report.writeln('´ÅÅÌÊ¹ÓÃÂÊ:');
-      report.writeln('  Æ½¾ù: ${diskAvg.toStringAsFixed(2)}%');
-      report.writeln('  ×î¸ß: ${diskMax.toStringAsFixed(2)}%');
-      report.writeln('  ×îµÍ: ${diskMin.toStringAsFixed(2)}%');
+      report.writeln('çº¾ä½ºæ´æµ£è·¨æ•¤éœ?);
+      report.writeln('  éªå†²æ½: ${diskAvg.toStringAsFixed(2)}%');
+      report.writeln('  éˆâ‚¬æ¥‚? ${diskMax.toStringAsFixed(2)}%');
+      report.writeln('  éˆâ‚¬æµ£? ${diskMin.toStringAsFixed(2)}%');
       report.writeln();
 
-      report.writeln('GPUÊ¹ÓÃÂÊ:');
-      report.writeln('  Æ½¾ù: ${gpuAvg.toStringAsFixed(2)}%');
-      report.writeln('  ×î¸ß: ${gpuMax.toStringAsFixed(2)}%');
-      report.writeln('  ×îµÍ: ${gpuMin.toStringAsFixed(2)}%');
+      report.writeln('GPUæµ£è·¨æ•¤éœ?);
+      report.writeln('  éªå†²æ½: ${gpuAvg.toStringAsFixed(2)}%');
+      report.writeln('  éˆâ‚¬æ¥‚? ${gpuMax.toStringAsFixed(2)}%');
+      report.writeln('  éˆâ‚¬æµ£? ${gpuMin.toStringAsFixed(2)}%');
       report.writeln();
 
-      report.writeln('´ÅÅÌI/O:');
-      report.writeln('  Æ½¾ù¶ÁÈ¡ËÙ¶È: ${diskReadAvg.toStringAsFixed(2)} KB/s');
-      report.writeln('  Æ½¾ùĞ´ÈëËÙ¶È: ${diskWriteAvg.toStringAsFixed(2)} KB/s');
+      report.writeln('çº¾ä½ºæ´I/O:');
+      report.writeln('  éªå†²æ½ç’‡è¯²å½‡é–«ç†·å®³: ${diskReadAvg.toStringAsFixed(2)} KB/s');
+      report.writeln('  éªå†²æ½éæ¬å†é–«ç†·å®³: ${diskWriteAvg.toStringAsFixed(2)} KB/s');
       report.writeln();
 
-      report.writeln('ÍøÂçÁ÷Á¿:');
-      report.writeln('  ×Ü·¢ËÍ: ${_formatBytes(totalSent)}');
-      report.writeln('  ×Ü½ÓÊÕ: ${_formatBytes(totalReceived)}');
-      report.writeln('  ×Ü¼Æ: ${_formatBytes(totalSent + totalReceived)}');
+      report.writeln('ç¼ƒæˆ ç²¶å¨´ä¾€å™º:');
+      report.writeln('  é¬è¯²å½‚é–«? ${_formatBytes(totalSent)}');
+      report.writeln('  é¬ç»˜å¸´é€? ${_formatBytes(totalReceived)}');
+      report.writeln('  é¬æ˜î…¸: ${_formatBytes(totalSent + totalReceived)}');
     }
 
-    // ÏµÍ³¸ºÔØÆÀ·Ö
-    report.writeln('\n===== ÏµÍ³¸ºÔØÆÀ·Ö =====');
+    // ç»¯è¤ç²ºè¤°æ’³å¢ é˜èˆµâ‚¬?    report.writeln('\n===== ç»¯è¤ç²ºè¤°æ’³å¢ é˜èˆµâ‚¬?=====');
     report.writeln('-' * 30);
     if (_performanceHistory.isNotEmpty) {
       final latestData = _performanceHistory.last;
@@ -2229,29 +2126,28 @@ class PerformanceMonitor {
       String loadStatus;
 
       if (loadScore < 30) {
-        loadStatus = '¸ºÔØ½ÏµÍ';
+        loadStatus = 'ç’ç†»æµ‡æˆå†­äº¤';
       } else if (loadScore < 60) {
-        loadStatus = '¸ºÔØÕı³£';
+        loadStatus = 'å§ï½…çˆ¶ç’ç†»æµ‡';
       } else if (loadScore < 80) {
-        loadStatus = '¸ºÔØ½Ï¸ß';
+        loadStatus = 'ç’ç†»æµ‡æˆå†®å™¸';
       } else {
-        loadStatus = '¸ºÔØ¹ı¸ß';
+        loadStatus = 'æ¶“ãƒ©å™¸æ©å›ªæµ‡';
       }
 
-      report.writeln('µ±Ç°ÏµÍ³¸ºÔØÆÀ·Ö: ${loadScore.toStringAsFixed(1)}/100');
-      report.writeln('×´Ì¬: $loadStatus');
+      report.writeln('è¤°æ’³å¢ ç»¯è¤ç²ºç’ç†»æµ‡é’å—˜æšŸ: ${loadScore.toStringAsFixed(1)}/100');
+      report.writeln('é˜èˆµâ‚¬? $loadStatus');
     }
 
-    // ¾¯±¨ÀúÊ·
-    report.writeln('\n===== ¾¯±¨ÀúÊ· =====');
+    // ç’€ï¹€æ†¡é˜å——å½¶
+    report.writeln('\n===== ç’€ï¹€æ†¡é˜å——å½¶ =====');
     report.writeln('-' * 30);
     if (_alertHistory.isNotEmpty) {
-      report.writeln('×Ü¾¯±¨Êı: ${_alertHistory.length}');
-      report.writeln('»îÔ¾¾¯±¨Êı: ${_activeAlerts.length}');
-      report.writeln('\n×î½ü¾¯±¨¼ÇÂ¼:');
+      report.writeln('é¬æ˜î„Ÿé›å©ƒæšŸ: ${_alertHistory.length}');
+      report.writeln('è¤°æ’³å¢ å¨²æ˜ç©¬ç’€ï¹€æ†¡: ${_activeAlerts.length}');
+      report.writeln('\nç’€ï¹€æ†¡ç’‡ï¸½å„ç’æ¿ç¶:');
 
-      // °´¾¯±¨¼¶±ğ·Ö×é
-      final alertsByLevel = <PerformanceAlertLevel, List<PerformanceAlert>>{};
+      // é¸å¤Œéª‡é’î‚¢åç¼å‹®î„Ÿé›?      final alertsByLevel = <PerformanceAlertLevel, List<PerformanceAlert>>{};
       for (var level in PerformanceAlertLevel.values) {
         alertsByLevel[level] = [];
       }
@@ -2260,8 +2156,7 @@ class PerformanceMonitor {
         alertsByLevel[alert.level]?.add(alert);
       }
 
-      // Êä³ö¸÷¼¶±ğµÄ¾¯±¨
-      for (var level in [
+      // é¸å¤Œéª‡é’î‚£æ¨‰ç»€é¸¿î„Ÿé›?      for (var level in [
         PerformanceAlertLevel.emergency,
         PerformanceAlertLevel.critical,
         PerformanceAlertLevel.warning
@@ -2269,100 +2164,97 @@ class PerformanceMonitor {
         final levelAlerts = alertsByLevel[level]!;
         if (levelAlerts.isNotEmpty) {
           report.writeln(
-              '\n${level.name.toUpperCase()} (${levelAlerts.length}Ìõ):');
+              '\n${level.name.toUpperCase()} (${levelAlerts.length}é‰?:');
           for (final alert in levelAlerts.take(5)) {
-            // Ã¿¸ö¼¶±ğ×î¶àÏÔÊ¾5Ìõ
-            report.writeln(
+            // å§£å¿é‡œç»¾ÑƒåŸ†éˆâ‚¬æ¾¶æ°­æ¨‰ç»€?é‰?            report.writeln(
                 '  [${alert.timestamp}] ${alert.type.name}: ${alert.message}');
             if (alert.additionalData.isNotEmpty) {
-              report.writeln('    ÏêÇé: ${alert.additionalData}');
+              report.writeln('    ç’‡ï¸½å„: ${alert.additionalData}');
             }
           }
           if (levelAlerts.length > 5) {
-            report.writeln('    ... »¹ÓĞ ${levelAlerts.length - 5} Ìõ');
+            report.writeln('    ... éªä½ºæšéæœµç¶‘ ${levelAlerts.length - 5} é‰?);
           }
         }
       }
     } else {
-      report.writeln('ÎŞ¾¯±¨¼ÇÂ¼');
+      report.writeln('éƒçŠºî„Ÿé›å©…î†‡è¤°?);
     }
 
     return report.toString();
   }
 
-  /// ¼ÆËãĞÔÄÜÕªÒª
+  /// ç’ï¼„ç•»é¬Ñ†å…˜é½æ¨¿î›¦
   String _calculatePerformanceSummary(List<Map<String, dynamic>> data) {
-    if (data.isEmpty) return '===== ĞÔÄÜÍ³¼ÆÕªÒª =====\nÔİÎŞÊı¾İ';
+    if (data.isEmpty) return '===== é¬Ñ†å…˜ç¼ç†»î…¸é½æ¨¿î›¦ =====\né†å‚›æ£¤éç‰ˆåµ';
 
     final StringBuffer summary = StringBuffer();
-    summary.writeln('===== ĞÔÄÜÍ³¼ÆÕªÒª =====');
+    summary.writeln('===== é¬Ñ†å…˜ç¼ç†»î…¸é½æ¨¿î›¦ =====');
 
-    // CPUÍ³¼Æ
-    final cpuValues = data.map((d) => d['cpuUsage'] as double).toList();
+    // CPUç¼‚ä½ºå–•é¡“?    final cpuValues = data.map((d) => d['cpuUsage'] as double).toList();
     final cpuAvg = cpuValues.reduce((a, b) => a + b) / cpuValues.length;
     final cpuMax = cpuValues.reduce((a, b) => a > b ? a : b);
     final cpuMin = cpuValues.reduce((a, b) => a < b ? a : b);
 
-    // ÄÚ´æÍ³¼Æ
+    // é–¸æ„¬æ‡é¡ã„§ç´’é”æ´»å€
     final memoryValues = data.map((d) => d['memoryUsage'] as double).toList();
     final memoryAvg =
         memoryValues.reduce((a, b) => a + b) / memoryValues.length;
 
-    // ÍøÂçÍ³¼Æ
+    // ç¼ƒæˆ ç²¶ç¼ç†»î…¸
     int totalSent = 0, totalReceived = 0;
     for (var perfData in _performanceHistory) {
       totalSent += perfData.networkSent;
       totalReceived += perfData.networkReceived;
     }
 
-    summary.writeln('Í³¼ÆÏî,Æ½¾ùÖµ,×î´óÖµ,×îĞ¡Öµ');
+    summary.writeln('ç¼ç†»î…¸æ¤¤?éªå†²æ½éŠ?éˆâ‚¬æ¾¶Ñƒâ‚¬?éˆâ‚¬çå¿“â‚¬?);
     summary.writeln(
-        'CPUÊ¹ÓÃÂÊ(%),${cpuAvg.toStringAsFixed(2)},${cpuMax.toStringAsFixed(2)},${cpuMin.toStringAsFixed(2)}');
+        'CPUæµ£è·¨æ•¤éœ?%),${cpuAvg.toStringAsFixed(2)},${cpuMax.toStringAsFixed(2)},${cpuMin.toStringAsFixed(2)}');
     summary.writeln(
-        'ÄÚ´æÊ¹ÓÃÂÊ(%),${memoryAvg.toStringAsFixed(2)},${memoryValues.reduce((a, b) => a > b ? a : b).toStringAsFixed(2)},${memoryValues.reduce((a, b) => a < b ? a : b).toStringAsFixed(2)}');
-    summary.writeln('ÍøÂçÁ÷Á¿Í³¼Æ');
-    summary.writeln('×Ü·¢ËÍÁ÷Á¿,${_formatBytes(totalSent)}');
-    summary.writeln('×Ü½ÓÊÕÁ÷Á¿,${_formatBytes(totalReceived)}');
+        'éå‘­ç“¨æµ£è·¨æ•¤éœ?%),${memoryAvg.toStringAsFixed(2)},${memoryValues.reduce((a, b) => a > b ? a : b).toStringAsFixed(2)},${memoryValues.reduce((a, b) => a < b ? a : b).toStringAsFixed(2)}');
+    summary.writeln('ç¼ƒæˆ ç²¶å¨´ä¾€å™ºç¼ç†»î…¸');
+    summary.writeln('é¬è¯²å½‚é–«ä¾€å™º,${_formatBytes(totalSent)}');
+    summary.writeln('é¬ç»˜å¸´é€å •å™º,${_formatBytes(totalReceived)}');
 
     return summary.toString();
   }
 
-  /// ¼ÆËã¼à¿ØÊ±³¤
+  /// ç’ï¼„ç•»é©æˆå¸¶éƒå •æ£¿
   Duration _calculateMonitoringDuration() {
     if (_performanceHistory.isEmpty) return Duration.zero;
 
     final firstData = _performanceHistory.first;
     final lastData = _performanceHistory.last;
 
-    // Ö±½ÓÊ¹ÓÃÒÑÓĞµÄDateTimeÀàĞÍÊ±¼ä´Á
-    try {
+    // é©å­˜å¸´æµ£è·¨æ•¤ç€µç¡…è–„æ¶“î… æ®‘DateTimeç’ï¼„ç•»éƒå •æ£¿å®¸?    try {
       final firstTime = firstData.timestamp;
       final lastTime = lastData.timestamp;
       return lastTime.difference(firstTime);
     } catch (e) {
-      // Èç¹ûÊ±¼ä´Á±È½ÏÊ§°Ü£¬Ê¹ÓÃÑù±¾ÊıºÍ²ÉÑù¼ä¸ô¹ÀËã
-      LogManager.logWarning('¼ÆËã¼à¿ØÊ±³¤Ê§°Ü£¬Ê¹ÓÃ¹ÀËãÖµ: $e', 'PerformanceMonitor');
+      // éƒå •æ£¿å®¸î†¿î…¸ç» æ¥€ã‘ç’ãƒ¯ç´æµ£è·¨æ•¤æµ¼æ‰®ç•»éŠ?é©è½°ç°¬é–²å›¨ç‰±é—‚æ’®æ®§éœå±¾æšŸé¹î‡€å™º)
+      LogManager.logWarning('ç’ï¼„ç•»éƒå •æ£¿å®¸î†¼ã‘ç’ãƒ¯ç´æµ£è·¨æ•¤æµ¼æ‰®ç•»éŠ? $e', 'PerformanceMonitor');
       return Duration(
           milliseconds: _performanceHistory.length * _samplingInterval);
     }
   }
 
-  /// ¸ñÊ½»¯³ÖĞøÊ±¼äÎª¿É¶Á¸ñÊ½
+  /// éç…ç´¡é–æ ¨å¯”ç¼î…Ÿæ¤‚é—‚ç¿ è´Ÿé™îˆî‡°éç…ç´¡
   String _formatDuration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes.remainder(60);
     final seconds = duration.inSeconds.remainder(60);
 
     if (hours > 0) {
-      return '$hoursĞ¡Ê±$minutes·ÖÖÓ$secondsÃë';
+      return '$hoursçå¿”æ¤‚$minutesé’å—›æŒ“$secondsç»‰?;
     } else if (minutes > 0) {
-      return '$minutes·ÖÖÓ$secondsÃë';
+      return '$minutesé’å—›æŒ“$secondsç»‰?;
     } else {
-      return '$secondsÃë';
+      return '$secondsç»‰?;
     }
   }
 
-  /// ¸ñÊ½»¯×Ö½Ú´óĞ¡ÎªÈËÀà¿É¶Á¸ñÊ½
+  /// éç…ç´¡é–æ §ç“§é‘ºå‚šã‡çå¿è´Ÿé™îˆî‡°éç…ç´¡
   String _formatBytes(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
@@ -2375,41 +2267,39 @@ class PerformanceMonitor {
     }
   }
 
-  /// ÊÍ·Å×ÊÔ´
+  /// é–²å©ƒæ–ç’§å‹¬ç°®
   void dispose() {
-    LogManager.logInfo('ÊÍ·ÅĞÔÄÜ¼à¿ØÆ÷×ÊÔ´', 'PerformanceMonitor');
+    LogManager.logInfo('é–²å©ƒæ–é¬Ñ†å…˜é©æˆå¸¶é£ã„¨ç¥«å©§?, 'PerformanceMonitor');
     try {
-      // °²È«È¡Ïû¶¨Ê±Æ÷
-      _performanceTimer?.cancel();
+      // é™æ ¨ç§·ç€¹æ°­æ¤‚é£?      _performanceTimer?.cancel();
     } catch (timerError) {
-      LogManager.logError('È¡ÏûĞÔÄÜ¼à¿Ø¶¨Ê±Æ÷Ê§°Ü: $timerError', 'PerformanceMonitor');
+      LogManager.logError('é™æ ¨ç§·é¬Ñ†å…˜é©æˆå¸¶ç€¹æ°­æ¤‚é£ã„¥ã‘ç’? $timerError', 'PerformanceMonitor');
     }
 
     try {
-      // ¹Ø±Õ¾¯±¨Á÷¿ØÖÆÆ÷
-      _alertController.close();
+      // éæŠ½æ£´ç’€ï¹€æ†¡éºÑƒåŸ—é£?      _alertController.close();
     } catch (alertError) {
-      LogManager.logError('¹Ø±Õ¾¯±¨Á÷¿ØÖÆÆ÷Ê§°Ü: $alertError', 'PerformanceMonitor');
+      LogManager.logError('éæŠ½æ£´ç’€ï¹€æ†¡éºÑƒåŸ—é£ã„¥ã‘ç’? $alertError', 'PerformanceMonitor');
     }
 
     try {
-      // ÇåÀíÀúÊ·Êı¾İ
+      // å¨“å‘¯â”–é˜å——å½¶éç‰ˆåµ
       _performanceHistory.clear();
       _alertHistory.clear();
       _lastAlertTimes.clear();
     } catch (historyError) {
-      LogManager.logError('ÇåÀíÀúÊ·Êı¾İÊ§°Ü: $historyError', 'PerformanceMonitor');
+      LogManager.logError('å¨“å‘¯â”–é˜å——å½¶éç‰ˆåµé–¿æ¬’î‡¤: $historyError', 'PerformanceMonitor');
     }
 
     try {
-      // ÖØÖÃÍøÂçÍ³¼ÆÏà¹Ø±äÁ¿
-      _prevNetworkSent = 0;
+      // é–²å¶‡ç–†é©æˆå¸¶é£ã„§å§¸é¬?      _prevNetworkSent = 0;
       _prevNetworkReceived = 0;
       _lastNetworkUpdate = null;
       _lastPerformanceData = null;
       _prevPerformanceData = null;
     } catch (resetError) {
-      LogManager.logError('ÖØÖÃĞÔÄÜ¼à¿Ø±äÁ¿Ê§°Ü: $resetError', 'PerformanceMonitor');
+      LogManager.logError('é–²å¶‡ç–†é¬Ñ†å…˜é©æˆå¸¶é£ã„¥ã‘ç’? $resetError', 'PerformanceMonitor');
     }
   }
 }
+\n\n

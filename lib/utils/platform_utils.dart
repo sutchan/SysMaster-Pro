@@ -1,17 +1,14 @@
-﻿// 平台工具基础类 - 用于非Web平台
+﻿// 骞冲彴瀹搞儱鍙块崺铏诡攨缁?- 閻劋绨棃婵縠b骞冲彴
 
 
-// 通用平台工具类
-class PlatformUtils {
-  // 获取用户代理信息
+// 闁氨鏁ゅ钩鍙板銉ュ徔缁?class PlatformUtils {
+  // 閼惧嘲褰囬悽銊﹀煕娴狅絿鎮婃穱鈩冧紖
   static String getUserAgent() {
-    // 非Web平台返回空字符串
-    return '';
+    // 闂堟靠eb骞冲彴鏉╂柨娲栫粚鍝勭摟缁楋缚瑕?    return '';
   }
   
-  // 获取屏幕信息
-  static Map<String, dynamic> getScreenInfo() {
-    // 非Web平台返回null值
-    return {'width': null, 'height': null};
+  // 閼惧嘲褰囩仦蹇撶娣団剝浼?  static Map<String, dynamic> getScreenInfo() {
+    // 闂堟靠eb骞冲彴鏉╂柨娲杗ull閸?    return {'width': null, 'height': null};
   }
-}
+}\n\n
+

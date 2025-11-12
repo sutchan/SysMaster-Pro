@@ -1,52 +1,42 @@
 ﻿import 'package:flutter/material.dart';
 
-/// 自定义的简单Provider实现，用于临时替代官方provider包
+/// 闁煎浜滈悾鐐▕婢跺本鐣辩紒鐘亾闁告妲坮ovider閻庡湱鍋熼獮鍥晬瀹€鈧弫銈嗙鎼存繂顦查柡鍐煐濞存稒绂掗敐鍛毉闁哄倻顒秗ovider闁?
+/// 闁告帗绋戠紓鎼峳ovider闁汇劌瀚ú鏍嫬閸愩劌姣愰柡浣瑰鐞氼偊宕?typedef Create<T> = T Function(BuildContext context);
 
-/// 创建provider的回调函数类型
-typedef Create<T> = T Function(BuildContext context);
-
-/// 基础的ChangeNotifier实现
-class ChangeNotifier {
+/// 闁糕晞娅ｉ、鍛存儍閸戞笁angeNotifier閻庡湱鍋熼獮?class ChangeNotifier {
   final List<VoidCallback> _listeners = [];
   bool _disposed = false;
 
-  /// 添加监听器
-  void addListener(VoidCallback listener) {
+  /// 婵烇綀顕ф慨鐐烘儎閹存繃鍎旈柛?  void addListener(VoidCallback listener) {
     if (_disposed) {
       throw FlutterError('Cannot add listener to disposed ChangeNotifier');
     }
     _listeners.add(listener);
   }
 
-  /// 移除监听器
-  void removeListener(VoidCallback listener) {
+  /// 缂佸顭峰▍搴ㄦ儎閹存繃鍎旈柛?  void removeListener(VoidCallback listener) {
     _listeners.remove(listener);
   }
 
-  /// 通知所有监听器
-  void notifyListeners() {
+  /// 闂侇偅姘ㄩ悡锟犲箥閳ь剟寮垫径灞剧＇闁告凹鍓欏▍?  void notifyListeners() {
     if (_disposed) {
       throw FlutterError('Cannot notify listeners of disposed ChangeNotifier');
     }
-    // 复制监听器列表以防在回调中修改
-    final listeners = List<VoidCallback>.from(_listeners);
+    // 濠㈣泛绉撮崺妤呮儎閹存繃鍎旈柛锝冨妼閸亞鎮伴妸銈勭鞍闂傚啯褰冨﹢顏堝炊閻愬墎娈跺☉鎿冨幒閹便劑寮?    final listeners = List<VoidCallback>.from(_listeners);
     for (final listener in listeners) {
       listener();
     }
   }
 
-  /// 释放资源
-  void dispose() {
+  /// 闂佹彃锕ラ弬浣烘導閸曨剛鐖?  void dispose() {
     _disposed = true;
     _listeners.clear();
   }
 
-  /// 是否已释放
-  bool get disposed => _disposed;
+  /// 鏄惁鐎瑰憡鐓￠崳鎾绩?  bool get disposed => _disposed;
 }
 
-/// 简单的InheritedWidget实现
-class InheritedProvider<T> extends InheritedWidget {
+/// 缂佺姭鍋撻柛妤佹礈濞堟厲nheritedWidget閻庡湱鍋熼獮?class InheritedProvider<T> extends InheritedWidget {
   final T value;
 
   const InheritedProvider({
@@ -61,8 +51,7 @@ class InheritedProvider<T> extends InheritedWidget {
   }
 }
 
-/// Provider包装器
-class Provider<T extends ChangeNotifier> extends StatefulWidget {
+/// Provider闁告牕鎳撻ˉ濠囧闯?class Provider<T extends ChangeNotifier> extends StatefulWidget {
   final Create<T> create;
   final Widget child;
 
@@ -96,8 +85,7 @@ class _ProviderState<T extends ChangeNotifier> extends State<Provider<T>> {
   }
 }
 
-/// Provider.of的简单实现
-extension ProviderExtension on BuildContext {
+/// Provider.of闁汇劌瀚悾婵嬪础閺囩偟鏉介柣?extension ProviderExtension on BuildContext {
   T get<T extends ChangeNotifier>() {
     final InheritedProvider<T>? provider = dependOnInheritedWidgetOfExactType<InheritedProvider<T>>();
     if (provider == null) {
@@ -107,8 +95,7 @@ extension ProviderExtension on BuildContext {
   }
 }
 
-/// Consumer组件的简单实现
-class Consumer<T extends ChangeNotifier> extends StatelessWidget {
+/// Consumer缂備礁瀚▎銏ゆ儍閸曨厾鏆嗛柛妤佹礀閻ゅ嫰鎮?class Consumer<T extends ChangeNotifier> extends StatelessWidget {
   final Widget Function(BuildContext context, T value, Widget? child) builder;
   final Widget? child;
 
@@ -119,3 +106,5 @@ class Consumer<T extends ChangeNotifier> extends StatelessWidget {
     return builder(context, context.get<T>(), child);
   }
 }
+\n\n
+

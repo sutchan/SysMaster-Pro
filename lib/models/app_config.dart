@@ -1,123 +1,91 @@
 ﻿import 'package:flutter/material.dart';
 
-/// 内存清理级别枚举
-enum MemoryCleanLevel {
-  /// 轻度清理
-  light,
-  /// 正常清理
-  normal,
-  /// 激进清理
-  aggressive
-}
-
-/// 清理类型枚举
-enum CleanupType {
-  /// 文件系统缓存
-  fileSystemCache,
-  /// 系统服务缓存
-  systemServicesCache,
-  /// 临时文件
-  tempFiles,
-  /// 进程工作集
-  processWorkingSet
-}
-
-/// 磁盘清理选项枚举
-enum DiskCleanupOption {
-  /// 临时文件
-  tempFiles,
-  /// 浏览器缓存
-  browserCache,
-  /// Windows更新缓存
-  windowsUpdateCache,
-  /// 回收站
-  recycleBin
-}
-
-/// 日志级别枚举
+/// 鏃ュ織绾у埆鏋氫妇
 enum LogLevel {
-  /// 详细日志
   verbose,
-  /// 调试日志
   debug,
-  /// 信息日志
   info,
-  /// 警告日志
   warning,
-  /// 错误日志
-  error
+  error,
 }
 
-/// 清理任务频率枚举
+/// 鍐呭瓨娓呯悊绾у埆鏋氫妇
+enum MemoryCleanLevel {
+  light,
+  normal,
+  aggressive,
+}
+
+/// 娓呯悊绫诲瀷鏋氫妇
+enum CleanupType {
+  fileSystemCache,
+  systemServicesCache,
+  tempFiles,
+  processWorkingSet,
+}
+
+/// 纾佺洏娓呯悊閫夐」鏋氫妇
+enum DiskCleanupOption {
+  tempFiles,
+  browserCache,
+  windowsUpdateCache,
+  thumbnails,
+  recycleBin,
+  logFiles,
+}
+
+/// 娓呯悊浠诲姟棰戠巼鏋氫妇
 enum CleanupTaskFrequency {
-  /// 每天
   daily,
-  /// 每周
   weekly,
-  /// 每月
   monthly,
-  /// 从不
-  never
+  never,
 }
 
-/// 浏览器目标枚举
-enum BrowserTarget {
-  /// Chrome浏览器
+/// 娴忚鍣ㄦ竻鐞嗙洰鏍囨灇涓緀num BrowserTarget {
   chrome,
-  /// Firefox浏览器
   firefox,
-  /// Edge浏览器
   edge,
-  /// Opera浏览器
   opera,
-  /// Safari浏览器
-  safari,
-  /// Internet Explorer浏览器
-  internetExplorer
+  brave,
 }
 
-/// 性能配置类
-class PerformanceConfig {
-  /// CPU性能模式
+/// 鎬ц兘閰嶇疆绫?class PerformanceConfig {
+  /// CPU鎬ц兘妯″紡
   final String cpuMode;
-  
-  /// 内存优化策略
+
+  /// 鍐呭瓨浼樺寲绛栫暐
   final String memoryStrategy;
-  
-  /// 磁盘优化级别
+
+  /// 纾佺洏浼樺寲绾у埆
   final int diskOptimizationLevel;
-  
-  /// 网络优化选项
+
+  /// 缃戠粶浼樺寲閫夐」
   final Map<String, bool> networkOptions;
-  
-  /// 磁盘读取速度低阈值（KB/s）
+
+  /// 纾佺洏璇诲彇閫熷害闃堝€?(KB/s)
   final int diskReadSpeedLowThreshold;
-  
-  /// 磁盘写入速度低阈值（KB/s）
+
+  /// 纾佺洏鍐欏叆閫熷害闃堝€?(KB/s)
   final int diskWriteSpeedLowThreshold;
-  
-  /// 内存警告阈值（MB）
+
+  /// 鍐呭瓨璀﹀憡闃堝€?(MB)
   final int memoryWarningThreshold;
-  
-  /// 内存临界阈值（MB）
+
+  /// 鍐呭瓨涓寸晫闃堝€?(MB)
   final int memoryCriticalThreshold;
-  
-  /// CPU警告阈值（百分比）
+
+  /// CPU璀﹀憡闃堝€?(鐧惧垎姣?
   final int cpuWarningThreshold;
-  
-  /// CPU临界阈值（百分比）
+
+  /// CPU涓寸晫闃堝€?(鐧惧垎姣?
   final int cpuCriticalThreshold;
 
-  /// 构造函数
-  PerformanceConfig({
+  /// 鏋勯€犲嚱鏁?  const PerformanceConfig({
     this.cpuMode = 'balanced',
-    this.memoryStrategy = 'aggressive',
+    this.memoryStrategy = 'normal',
     this.diskOptimizationLevel = 2,
-    this.networkOptions = const {
-      'tcpOptimization': true,
-      'dnsCacheFlush': true,
-        'bandwidthOptimization': false,
-     },
+    this.networkOptions = const {'tcpOptimization': true, 'dnsFlush': true},
     this.diskReadSpeedLowThreshold = 1000,
     this.diskWriteSpeedLowThreshold = 500,
     this.memoryWarningThreshold = 1024,
@@ -126,19 +94,15 @@ class PerformanceConfig {
     this.cpuCriticalThreshold = 90,
   });
 
-  /// 从JSON创建PerformanceConfig实例
+  /// 浠嶫SON鍒涘缓PerformanceConfig瀹炰緥
   factory PerformanceConfig.fromJson(Map<String, dynamic> json) {
     return PerformanceConfig(
       cpuMode: json['cpuMode'] ?? 'balanced',
-      memoryStrategy: json['memoryStrategy'] ?? 'aggressive',
+      memoryStrategy: json['memoryStrategy'] ?? 'normal',
       diskOptimizationLevel: json['diskOptimizationLevel'] ?? 2,
-      networkOptions: json['networkOptions'] is Map
+      networkOptions: json['networkOptions'] != null
           ? Map<String, bool>.from(json['networkOptions'])
-          : const {
-              'tcpOptimization': true,
-              'dnsCacheFlush': true,
-              'bandwidthOptimization': false,
-            },
+          : const {'tcpOptimization': true, 'dnsFlush': true},
       diskReadSpeedLowThreshold: json['diskReadSpeedLowThreshold'] ?? 1000,
       diskWriteSpeedLowThreshold: json['diskWriteSpeedLowThreshold'] ?? 500,
       memoryWarningThreshold: json['memoryWarningThreshold'] ?? 1024,
@@ -148,7 +112,7 @@ class PerformanceConfig {
     );
   }
 
-  /// 转换为JSON
+  /// 杞崲涓篔SON
   Map<String, dynamic> toJson() {
     return {
       'cpuMode': cpuMode,
@@ -164,8 +128,7 @@ class PerformanceConfig {
     };
   }
 
-  /// 创建一个新的PerformanceConfig实例，复制现有实例的属性并更新指定的属性
-  PerformanceConfig copyWith({
+  /// 鍒涘缓涓€涓柊鐨凱erformanceConfig瀹炰緥锛屽鍒剁幇鏈夊疄渚嬬殑灞炴€у苟鏇存柊鎸囧畾鐨勫睘鎬?  PerformanceConfig copyWith({
     String? cpuMode,
     String? memoryStrategy,
     int? diskOptimizationLevel,
@@ -192,109 +155,104 @@ class PerformanceConfig {
   }
 }
 
-/// 应用配置类
-class AppConfig {
-  /// 主题模式
+/// 搴旂敤閰嶇疆绫?class AppConfig {
+  /// 涓婚妯″紡
   final ThemeMode themeMode;
 
-  /// 暗色主题
+  /// 娣辫壊涓婚
   final bool darkTheme;
 
-  /// 开机自启动
+  /// 寮€鏈鸿嚜鍚姩
   final bool autoStart;
 
-  /// 显示通知
+  /// 鏄剧ず閫氱煡
   final bool showNotifications;
 
-  /// 最小化到托盘
-  final bool minimizeToTray;
+  /// 鏈€灏忓寲鍒版墭鐩?  final bool minimizeToTray;
 
-  /// 显示系统托盘
+  /// 鏄剧ず绯荤粺鎵樼洏
   final bool showSystemTray;
 
-  /// 刷新频率（秒）
+  /// 鏇存柊棰戠巼
   final int refreshRate;
 
-  /// 语言
+  /// 璇█
   final String language;
 
-  /// 检查更新
-  final bool checkUpdates;
+  /// 妫€娴嬫洿鏂? final bool checkUpdates;
 
-  /// 内存优化是否启用
+  /// 鍐呭瓨浼樺寲鏄惁鍚敤
   final bool memoryOptimizationEnabled;
 
-  /// 启动优化是否启用
+  /// 鍚姩浼樺寲鏄惁鍚敤
   final bool startupOptimizationEnabled;
 
-  /// 服务优化是否启用
+  /// 鏈嶅姟浼樺寲鏄惁鍚敤
   final bool servicesOptimizationEnabled;
 
-  /// 磁盘清理是否启用
+  /// 纾佺洏娓呯悊鏄惁鍚敤
   final bool diskCleanupEnabled;
 
-  /// 网络优化是否启用
+  /// 缃戠粶浼樺寲鏄惁鍚敤
   final bool networkOptimizationEnabled;
 
-  /// 内存清理级别
+  /// CPU浼樺寲鏄惁鍚敤
+  final bool cpuOptimizationEnabled;
+
+  /// 鍐呭瓨娓呯悊绾у埆
   final MemoryCleanLevel memoryCleanLevel;
 
-  /// 内存清理类型列表
+  /// 鍐呭瓨娓呯悊绫诲瀷鍒楄〃
   final List<CleanupType> memoryCleanupTypes;
 
-  /// 磁盘清理选项列表
+  /// 纾佺洏娓呯悊閫夐」鍒楄〃
   final List<DiskCleanupOption> diskCleanupOptions;
 
-  /// 是否优化TCP设置
+  /// 鏄惁浼樺寲TCP璁剧疆
   final bool optimizeTcpSettings;
 
-  /// 优化时是否刷新DNS
+  /// 浼樺寲鏃舵槸鍚﹀埛鏂癉NS
   final bool flushDnsOnOptimization;
 
-  /// 启动项例外列表
-  final List<String> startupExceptions;
+  /// 鍚姩椤规帓闄ゅ垪琛?  final List<String> startupExceptions;
 
-  /// 服务例外列表
+  /// 鏈嶅姟鎺掗櫎鍒楄〃
   final List<String> serviceExceptions;
 
-  /// 日志级别
+  /// 鏃ュ織绾у埆
   final LogLevel logLevel;
 
-  /// 最大日志大小（MB）
+  /// 鏈€澶ф棩蹇楀ぇ灏?MB)
   final int maxLogSizeMB;
 
-  /// 开发者模式
-  final bool developerMode;
+  /// 寮€鍙戣€呮ā寮?  final bool developerMode;
 
-  /// 危险操作需要确认
-  final bool requiresConfirmationForDangerousActions;
+  /// 鍗遍櫓鎿嶄綔闇€瑕佺‘璁?  final bool requiresConfirmationForDangerousActions;
 
-  /// 自动清理是否启用
+  /// 鑷姩娓呯悊鏄惁鍚敤
   final bool autoCleanupEnabled;
 
-  /// 清理任务频率
+  /// 娓呯悊浠诲姟棰戠巼
   final CleanupTaskFrequency cleanupFrequency;
 
-  /// 清理小时
+  /// 娓呯悊灏忔椂
   final int cleanupHour;
 
-  /// 清理分钟
+  /// 娓呯悊鍒嗛挓
   final int cleanupMinute;
 
-  /// 浏览器清理目标列表
-  final List<BrowserTarget> browserCleanupTargets;
+  /// 娴忚鍣ㄦ竻鐞嗙洰鏍囧垪琛?  final List<BrowserTarget> browserCleanupTargets;
 
-  /// 安全删除是否启用
+  /// 瀹夊叏鍒犻櫎鏄惁鍚敤
   final bool secureDeletionEnabled;
 
-  /// 安全删除次数
+  /// 瀹夊叏鍒犻櫎娆℃暟
   final int secureDeletionPasses;
 
-  /// 性能配置
+  /// 鎬ц兘閰嶇疆
   final PerformanceConfig performanceConfig;
 
-  /// 构造函数
-  AppConfig({
+  /// 鏋勯€犲嚱鏁? const AppConfig({
     this.themeMode = ThemeMode.system,
     this.darkTheme = false,
     this.autoStart = false,
@@ -309,6 +267,7 @@ class AppConfig {
     this.servicesOptimizationEnabled = true,
     this.diskCleanupEnabled = true,
     this.networkOptimizationEnabled = true,
+    this.cpuOptimizationEnabled = true,
     this.memoryCleanLevel = MemoryCleanLevel.normal,
     this.memoryCleanupTypes = const [
       CleanupType.fileSystemCache,
@@ -338,7 +297,7 @@ class AppConfig {
     required this.performanceConfig,
   });
 
-  /// 获取默认配置实例
+  /// 鑾峰彇榛樿閰嶇疆瀹炰緥
   static AppConfig defaultConfig() {
     return AppConfig(
       themeMode: ThemeMode.system,
@@ -355,6 +314,7 @@ class AppConfig {
       servicesOptimizationEnabled: true,
       diskCleanupEnabled: true,
       networkOptimizationEnabled: true,
+      cpuOptimizationEnabled: true,
       memoryCleanLevel: MemoryCleanLevel.normal,
       memoryCleanupTypes: const [
         CleanupType.fileSystemCache,
@@ -385,7 +345,7 @@ class AppConfig {
     );
   }
 
-  /// 从JSON创建AppConfig实例
+  /// 浠嶫SON鍒涘缓AppConfig瀹炰緥
   factory AppConfig.fromJson(Map<String, dynamic> json) {
     return AppConfig(
       themeMode: json.containsKey('themeMode')
@@ -404,6 +364,7 @@ class AppConfig {
       servicesOptimizationEnabled: json['servicesOptimizationEnabled'] ?? true,
       diskCleanupEnabled: json['diskCleanupEnabled'] ?? true,
       networkOptimizationEnabled: json['networkOptimizationEnabled'] ?? true,
+      cpuOptimizationEnabled: json['cpuOptimizationEnabled'] ?? true,
       memoryCleanLevel: json.containsKey('memoryCleanLevel')
           ? _parseMemoryCleanLevel(json['memoryCleanLevel'])
           : MemoryCleanLevel.normal,
@@ -417,13 +378,16 @@ class AppConfig {
             ],
       diskCleanupOptions: json.containsKey('diskCleanupOptions')
           ? _parseDiskCleanupOptions(json['diskCleanupOptions'])
-          : const [DiskCleanupOption.tempFiles, DiskCleanupOption.browserCache],
+          : const [
+              DiskCleanupOption.tempFiles,
+              DiskCleanupOption.browserCache
+            ],
       optimizeTcpSettings: json['optimizeTcpSettings'] ?? true,
       flushDnsOnOptimization: json['flushDnsOnOptimization'] ?? true,
-      startupExceptions: json['startupExceptions'] is List
+      startupExceptions: json.containsKey('startupExceptions')
           ? List<String>.from(json['startupExceptions'])
           : const [],
-      serviceExceptions: json['serviceExceptions'] is List
+      serviceExceptions: json.containsKey('serviceExceptions')
           ? List<String>.from(json['serviceExceptions'])
           : const [],
       logLevel: json.containsKey('logLevel')
@@ -431,42 +395,78 @@ class AppConfig {
           : LogLevel.info,
       maxLogSizeMB: json['maxLogSizeMB'] ?? 10,
       developerMode: json['developerMode'] ?? false,
-      requiresConfirmationForDangerousActions:
-          json['requiresConfirmationForDangerousActions'] ?? true,
+      requiresConfirmationForDangerousActions: json['requiresConfirmationForDangerousActions'] ?? true,
       autoCleanupEnabled: json['autoCleanupEnabled'] ?? false,
       cleanupFrequency: json.containsKey('cleanupFrequency')
           ? _parseCleanupTaskFrequency(json['cleanupFrequency'])
           : CleanupTaskFrequency.weekly,
       cleanupHour: json['cleanupHour'] ?? 2,
       cleanupMinute: json['cleanupMinute'] ?? 0,
-      browserCleanupTargets: json['browserCleanupTargets'] is List
-          ? List<BrowserTarget>.from(json['browserCleanupTargets'])
+      browserCleanupTargets: json.containsKey('browserCleanupTargets')
+          ? _parseBrowserTargets(json['browserCleanupTargets'])
           : const [],
       secureDeletionEnabled: json['secureDeletionEnabled'] ?? false,
       secureDeletionPasses: json['secureDeletionPasses'] ?? 3,
-      performanceConfig: json.containsKey('performanceConfig') &&
-              json['performanceConfig'] is Map<String, dynamic>
+      performanceConfig: json.containsKey('performanceConfig')
           ? PerformanceConfig.fromJson(json['performanceConfig'])
           : PerformanceConfig(),
     );
   }
 
-  /// 将ThemeMode转换为字符串
-  static String themeModeToString(ThemeMode mode) {
-    if (mode == ThemeMode.light) return 'light';
-    if (mode == ThemeMode.dark) return 'dark';
-    return 'system'; // 默认值，包括ThemeMode.system和其他所有情况
+  /// 杞崲涓篔SON
+  Map<String, dynamic> toJson() {
+    return {
+      'themeMode': themeMode.toString().split('.').last,
+      'darkTheme': darkTheme,
+      'autoStart': autoStart,
+      'showNotifications': showNotifications,
+      'minimizeToTray': minimizeToTray,
+      'showSystemTray': showSystemTray,
+      'refreshRate': refreshRate,
+      'language': language,
+      'checkUpdates': checkUpdates,
+      'memoryOptimizationEnabled': memoryOptimizationEnabled,
+      'startupOptimizationEnabled': startupOptimizationEnabled,
+      'servicesOptimizationEnabled': servicesOptimizationEnabled,
+      'diskCleanupEnabled': diskCleanupEnabled,
+      'networkOptimizationEnabled': networkOptimizationEnabled,
+      'cpuOptimizationEnabled': cpuOptimizationEnabled,
+      'memoryCleanLevel': memoryCleanLevel.toString().split('.').last,
+      'memoryCleanupTypes': memoryCleanupTypes
+          .map((type) => type.toString().split('.').last)
+          .toList(),
+      'diskCleanupOptions': diskCleanupOptions
+          .map((option) => option.toString().split('.').last)
+          .toList(),
+      'optimizeTcpSettings': optimizeTcpSettings,
+      'flushDnsOnOptimization': flushDnsOnOptimization,
+      'startupExceptions': startupExceptions,
+      'serviceExceptions': serviceExceptions,
+      'logLevel': logLevel.toString().split('.').last,
+      'maxLogSizeMB': maxLogSizeMB,
+      'developerMode': developerMode,
+      'requiresConfirmationForDangerousActions': requiresConfirmationForDangerousActions,
+      'autoCleanupEnabled': autoCleanupEnabled,
+      'cleanupFrequency': cleanupFrequency.toString().split('.').last,
+      'cleanupHour': cleanupHour,
+      'cleanupMinute': cleanupMinute,
+      'browserCleanupTargets': browserCleanupTargets
+          .map((target) => target.toString().split('.').last)
+          .toList(),
+      'secureDeletionEnabled': secureDeletionEnabled,
+      'secureDeletionPasses': secureDeletionPasses,
+      'performanceConfig': performanceConfig.toJson(),
+    };
   }
 
-  /// 解析ThemeMode
+  /// 瑙ｆ瀽ThemeMode
   static ThemeMode _parseThemeMode(String mode) {
     final modeLower = mode.toLowerCase();
     if (modeLower == 'light') return ThemeMode.light;
     if (modeLower == 'dark') return ThemeMode.dark;
-    return ThemeMode.system; // 默认值，包括'system'和其他所有情况
-  }
+    return ThemeMode.system; // 榛樿鍊硷紝鍖呮嫭'system'鍜屾墍鏈夊叾浠栨儏鍐?  }
 
-  /// 解析LogLevel
+  /// 瑙ｆ瀽LogLevel
   static LogLevel _parseLogLevel(String level) {
     switch (level.toLowerCase()) {
       case 'verbose':
@@ -484,7 +484,7 @@ class AppConfig {
     }
   }
 
-  /// 解析清理任务频率
+  /// 瑙ｆ瀽娓呯悊浠诲姟棰戠巼
   static CleanupTaskFrequency _parseCleanupTaskFrequency(String frequency) {
     switch (frequency.toLowerCase()) {
       case 'daily':
@@ -500,7 +500,7 @@ class AppConfig {
     }
   }
 
-  /// 解析内存清理级别
+  /// 瑙ｆ瀽鍐呭瓨娓呯悊绾у埆
   static MemoryCleanLevel _parseMemoryCleanLevel(String level) {
     switch (level.toLowerCase()) {
       case 'light':
@@ -512,115 +512,85 @@ class AppConfig {
     }
   }
 
-  /// 解析清理类型列表
-  static List<CleanupType> _parseCleanupTypes(dynamic jsonValue) {
-    if (jsonValue is List) {
-      final types = <CleanupType>[];
-      for (final typeStr in jsonValue) {
-        if (typeStr is String) {
-          switch (typeStr.toLowerCase()) {
-            case 'filesystemcache':
-              types.add(CleanupType.fileSystemCache);
-              break;
-            case 'systemservicescache':
-              types.add(CleanupType.systemServicesCache);
-              break;
-            case 'tempfiles':
-              types.add(CleanupType.tempFiles);
-              break;
-            case 'processworkingset':
-              types.add(CleanupType.processWorkingSet);
-              break;
-          }
-        }
-      }
-      return types;
+  /// 瑙ｆ瀽CleanupType鍒楄〃
+  static List<CleanupType> _parseCleanupTypes(List<dynamic> types) {
+    return types
+        .map((type) => _parseCleanupType(type.toString()))
+        .whereType<CleanupType>()
+        .toList();
+  }
+
+  /// 瑙ｆ瀽鍗曚釜CleanupType
+  static CleanupType? _parseCleanupType(String type) {
+    switch (type.toLowerCase()) {
+      case 'filesystemcache':
+        return CleanupType.fileSystemCache;
+      case 'systemservicescache':
+        return CleanupType.systemServicesCache;
+      case 'tempfiles':
+        return CleanupType.tempFiles;
+      case 'processworkingset':
+        return CleanupType.processWorkingSet;
+      default:
+        return null;
     }
-    // 默认返回所有清理类型
-    return [
-      CleanupType.fileSystemCache,
-      CleanupType.systemServicesCache,
-      CleanupType.tempFiles,
-      CleanupType.processWorkingSet
-    ];
   }
 
-  /// 解析磁盘清理选项列表
-  static List<DiskCleanupOption> _parseDiskCleanupOptions(dynamic jsonValue) {
-    if (jsonValue is List) {
-      final options = <DiskCleanupOption>[];
-      for (final optionStr in jsonValue) {
-        if (optionStr is String) {
-          switch (optionStr.toLowerCase()) {
-            case 'tempfiles':
-              options.add(DiskCleanupOption.tempFiles);
-              break;
-            case 'browsercache':
-              options.add(DiskCleanupOption.browserCache);
-              break;
-            case 'windowsupdatecache':
-              options.add(DiskCleanupOption.windowsUpdateCache);
-              break;
-            case 'recyclebin':
-              options.add(DiskCleanupOption.recycleBin);
-              break;
-          }
-        }
-      }
-      return options;
+  /// 瑙ｆ瀽DiskCleanupOption鍒楄〃
+  static List<DiskCleanupOption> _parseDiskCleanupOptions(List<dynamic> options) {
+    return options
+        .map((option) => _parseDiskCleanupOption(option.toString()))
+        .whereType<DiskCleanupOption>()
+        .toList();
+  }
+
+  /// 瑙ｆ瀽鍗曚釜DiskCleanupOption
+  static DiskCleanupOption? _parseDiskCleanupOption(String option) {
+    switch (option.toLowerCase()) {
+      case 'tempfiles':
+        return DiskCleanupOption.tempFiles;
+      case 'browsercache':
+        return DiskCleanupOption.browserCache;
+      case 'windowsupdatecache':
+        return DiskCleanupOption.windowsUpdateCache;
+      case 'thumbnails':
+        return DiskCleanupOption.thumbnails;
+      case 'recyclebin':
+        return DiskCleanupOption.recycleBin;
+      case 'logfiles':
+        return DiskCleanupOption.logFiles;
+      default:
+        return null;
     }
-    // 默认返回安全的清理选项
-    return [DiskCleanupOption.tempFiles, DiskCleanupOption.browserCache];
   }
 
-  /// 转换为JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'themeMode': themeModeToString(themeMode),
-      'darkTheme': darkTheme,
-      'autoStart': autoStart,
-      'showNotifications': showNotifications,
-      'minimizeToTray': minimizeToTray,
-      'showSystemTray': showSystemTray,
-      'refreshRate': refreshRate,
-      'language': language,
-      'checkUpdates': checkUpdates,
-      'memoryOptimizationEnabled': memoryOptimizationEnabled,
-      'startupOptimizationEnabled': startupOptimizationEnabled,
-      'servicesOptimizationEnabled': servicesOptimizationEnabled,
-      'diskCleanupEnabled': diskCleanupEnabled,
-      'networkOptimizationEnabled': networkOptimizationEnabled,
-      'memoryCleanLevel': memoryCleanLevel.toString().split('.').last,
-      'memoryCleanupTypes': memoryCleanupTypes
-          .map((type) => type.toString().split('.').last)
-          .toList(),
-      'diskCleanupOptions': diskCleanupOptions
-          .map((option) => option.toString().split('.').last)
-          .toList(),
-      'optimizeTcpSettings': optimizeTcpSettings,
-      'flushDnsOnOptimization': flushDnsOnOptimization,
-      'startupExceptions': startupExceptions,
-      'serviceExceptions': serviceExceptions,
-      'logLevel': logLevel.toString().split('.').last,
-      'maxLogSizeMB': maxLogSizeMB,
-      'developerMode': developerMode,
-      'requiresConfirmationForDangerousActions':
-          requiresConfirmationForDangerousActions,
-      'autoCleanupEnabled': autoCleanupEnabled,
-      'cleanupFrequency': cleanupFrequency.toString().split('.').last,
-      'cleanupHour': cleanupHour,
-      'cleanupMinute': cleanupMinute,
-      'browserCleanupTargets': browserCleanupTargets
-          .map((target) => target.toString().split('.').last)
-          .toList(),
-      'secureDeletionEnabled': secureDeletionEnabled,
-      'secureDeletionPasses': secureDeletionPasses,
-      'performanceConfig': performanceConfig.toJson(),
-    };
+  /// 瑙ｆ瀽BrowserTarget鍒楄〃
+  static List<BrowserTarget> _parseBrowserTargets(List<dynamic> targets) {
+    return targets
+        .map((target) => _parseBrowserTarget(target.toString()))
+        .whereType<BrowserTarget>()
+        .toList();
   }
 
-  /// 创建配置的副本，允许更新特定属性
-  AppConfig copyWith({
+  /// 瑙ｆ瀽鍗曚釜BrowserTarget
+  static BrowserTarget? _parseBrowserTarget(String target) {
+    switch (target.toLowerCase()) {
+      case 'chrome':
+        return BrowserTarget.chrome;
+      case 'firefox':
+        return BrowserTarget.firefox;
+      case 'edge':
+        return BrowserTarget.edge;
+      case 'opera':
+        return BrowserTarget.opera;
+      case 'brave':
+        return BrowserTarget.brave;
+      default:
+        return null;
+    }
+  }
+
+  /// 鍒涘缓閰嶇疆鐨勫壇鏈紝鍏佽鏇存柊鎸囧畾灞炴€? AppConfig copyWith({
     ThemeMode? themeMode,
     bool? darkTheme,
     bool? autoStart,
@@ -635,6 +605,7 @@ class AppConfig {
     bool? servicesOptimizationEnabled,
     bool? diskCleanupEnabled,
     bool? networkOptimizationEnabled,
+    bool? cpuOptimizationEnabled,
     MemoryCleanLevel? memoryCleanLevel,
     List<CleanupType>? memoryCleanupTypes,
     List<DiskCleanupOption>? diskCleanupOptions,
@@ -670,6 +641,7 @@ class AppConfig {
       servicesOptimizationEnabled: servicesOptimizationEnabled ?? this.servicesOptimizationEnabled,
       diskCleanupEnabled: diskCleanupEnabled ?? this.diskCleanupEnabled,
       networkOptimizationEnabled: networkOptimizationEnabled ?? this.networkOptimizationEnabled,
+      cpuOptimizationEnabled: cpuOptimizationEnabled ?? this.cpuOptimizationEnabled,
       memoryCleanLevel: memoryCleanLevel ?? this.memoryCleanLevel,
       memoryCleanupTypes: memoryCleanupTypes ?? this.memoryCleanupTypes,
       diskCleanupOptions: diskCleanupOptions ?? this.diskCleanupOptions,
@@ -693,28 +665,22 @@ class AppConfig {
   }
 }
 
-/// 窗口配置类
-class WindowConfig {
-  /// 窗口X坐标
-  final int x;
-  
-  /// 窗口Y坐标
-  final int y;
-  
-  /// 窗口宽度
-  final int width;
-  
-  /// 窗口高度
-  final int height;
-  
-  /// 是否最大化
-  final bool maximized;
-  
-  /// 是否全屏
-  final bool fullscreen;
+/// 缁愭褰涢柊宥囩枂缁?class WindowConfig {
+  /// 缁愭褰沊閸ф劖鐖?  final int x;
 
-  /// 构造函数
-  WindowConfig({
+  /// 缁愭褰沋閸ф劖鐖?  final int y;
+
+  /// 缁愭褰涚€硅棄瀹?  final int width;
+
+  /// 缁愭褰涙妯哄
+  final int height;
+
+  /// 鏄惁閺堚偓婢堆冨
+  final bool maximized;
+
+  /// 鏄惁閸忋劌鐫?  final bool fullscreen;
+
+  /// 閺嬪嫰鈧姴鍤遍弫?  const WindowConfig({
     this.x = 0,
     this.y = 0,
     this.width = 1024,
@@ -723,8 +689,7 @@ class WindowConfig {
     this.fullscreen = false,
   });
 
-  /// 从JSON创建WindowConfig实例
-  factory WindowConfig.fromJson(Map<String, dynamic> json) {
+  /// 娴犲东SON閸掓稑缂揥indowConfig鐎圭偘绶?  factory WindowConfig.fromJson(Map<String, dynamic> json) {
     return WindowConfig(
       x: json['x'] ?? 0,
       y: json['y'] ?? 0,
@@ -735,7 +700,7 @@ class WindowConfig {
     );
   }
 
-  /// 转换为JSON
+  /// 鏉烆剚宕叉稉绡擲ON
   Map<String, dynamic> toJson() {
     return {
       'x': x,
@@ -745,5 +710,23 @@ class WindowConfig {
       'maximized': maximized,
       'fullscreen': fullscreen,
     };
+  }
+
+  /// 閸掓稑缂撶粣妤€褰涢柊宥囩枂閻ㄥ嫬澹囬張?  WindowConfig copyWith({
+    int? x,
+    int? y,
+    int? width,
+    int? height,
+    bool? maximized,
+    bool? fullscreen,
+  }) {
+    return WindowConfig(
+      x: x ?? this.x,
+      y: y ?? this.y,
+      width: width ?? this.width,
+      height: height ?? this.height,
+      maximized: maximized ?? this.maximized,
+      fullscreen: fullscreen ?? this.fullscreen,
+    );
   }
 }

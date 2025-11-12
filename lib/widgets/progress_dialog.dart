@@ -1,7 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 
-/// 进度对话框组件
-class ProgressDialog extends StatelessWidget {
+/// 杩涘害瀵硅瘽妗嗙粍浠?class ProgressDialog extends StatelessWidget {
   final String title;
   final String message;
   final double progress;
@@ -19,7 +18,7 @@ class ProgressDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 确保进度值在0到1之间并且是double类型
+    // 纭繚杩涘害鍊煎湪0鍒?涔嬮棿骞朵笖鏄痙ouble绫诲瀷
     final double displayProgress = (progress < 0 ? 0.0 : (progress > 1 ? 1.0 : progress)).toDouble();
     
     return AlertDialog(

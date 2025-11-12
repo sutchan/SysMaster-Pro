@@ -1,441 +1,423 @@
-﻿import 'dart:async';
-import 'package:flutter/foundation.dart';
-import '../modules/log_manager.dart' as log;
-import '../utils/system_optimizer_util.dart';
-import '../utils/cleanup_task_scheduler.dart';
+﻿import 'package:flutter/material.dart';
+import '../models/app_config.dart';
 
-/// 维护任务类型枚举
+/// 缂佸瓨濮㈡禒璇插缁鐎烽弸姘
 enum MaintenanceTaskType {
-  /// 内存清理
-  memoryCleanup,
-  /// 磁盘清理
-  diskCleanup,
-  /// 服务优化
-  serviceOptimization,
-  /// 启动项优化
-  startupOptimization,
-  /// 网络优化
-  networkOptimization,
-  /// 系统更新检查
-  systemUpdateCheck,
-  /// 完整系统扫描
-  fullSystemScan,
-  /// 系统清理
-  systemCleanup,
-  /// 浏览器清理
-  browserCleanup,
-  /// 注册表修复
-  registryRepair,
-  /// 性能优化
-  performanceOptimize,
-  /// 磁盘碎片整理
-  diskDefrag,
-  /// 注册表清理
-  registryCleanup,
-  /// 恶意软件扫描
-  malwareScan,
-  /// 系统优化
-  systemOptimization,
-  /// 系统扫描
-  systemScan,
+  /// 缁崵绮烘枃浠舵娴?  systemFileCheck,
+
+  /// 绾句胶娲忕喊搴ｅ閺佸鎮?  diskDefragmentation,
+
+  /// 缁崵绮烘枃浠舵竻鐞?  systemFileCleanup,
+
+  /// 缁崵绮洪張宥呭娴兼ê瀵?  serviceOptimization,
+
+  /// 濞夈劌鍞界悰銊︾閻?  registryCleanup,
+
+  /// 閸氼垰濮╂い閫涚喘閸?  startupOptimization,
+
+  /// 缁崵绮虹紓鎾崇摠娓呯悊
+  systemCacheCleanup,
+
+  /// 閹埖鍓版潪顖欐閹殿偅寮?  malwareScan,
 }
 
-/// 维护进度类
-class MaintenanceProgress {
-  /// 当前进度百分比
-  final int progress;
-  
-  /// 当前任务名称
-  final String currentTask;
-  
-  /// 是否完成
-  final bool isCompleted;
-  
-  /// 是否成功
-  final bool isSuccessful;
-  
-  /// 错误消息
+/// 缂佸瓨濮㈡禒璇插閻樿埖鈧焦鐏囨稉?enum MaintenanceTaskStatus {
+  /// 缁涘绶熸稉?  pending,
+
+  /// 鏉╂稖顢戞稉?  inProgress,
+
+  /// 瀹告彃鐣幋?  completed,
+
+  /// 瀹告彃銇戠拹?  failed,
+
+  /// 瀹歌尪鐑︽潻?  skipped,
+}
+
+/// 缂佸瓨濮㈡禒璇插缂佹挻鐏夌猾?class MaintenanceTaskResult {
+  /// 娴犺濮熺猾璇茬€?  final MaintenanceTaskType type;
+
+  /// 娴犺濮熼悩鑸碘偓?  final MaintenanceTaskStatus status;
+
+  /// 娴犺濮熻繘搴?  final int progress;
+
+  /// 娓呯悊婢堆冪毈(鐎涙濡?
+  final int cleanedSize;
+
+  /// 闁挎瑨顕ゆ穱鈩冧紖
   final String? errorMessage;
-  
-  /// 耗时（毫秒）
-  final int? durationMs;
-  
-  MaintenanceProgress({
+
+  /// 閼版妞?濮ｎ偆顫?
+  final int durationMs;
+
+  /// 閺嬪嫰鈧姴鍤遍弫?  const MaintenanceTaskResult({
+    required this.type,
+    this.status = MaintenanceTaskStatus.pending,
     this.progress = 0,
-    this.currentTask = '',
-    this.isCompleted = false,
-    this.isSuccessful = false,
+    this.cleanedSize = 0,
     this.errorMessage,
-    this.durationMs,
+    this.durationMs = 0,
   });
-  
-  /// 获取状态信息
-  String get status {
-    if (isCompleted) {
-      if (isSuccessful) return '$currentTask 完成';
-      return '$currentTask 失败: $errorMessage';
-    }
-    return currentTask;
+
+  /// 閸掓稑缂撴稉鈧稉顏呮煀閻ㄥ嚜aintenanceTaskResult鐎圭偘绶ラ敍灞筋槻閸掑墎骞囬張澶婄杽娓氬娈戠仦鐐粹偓褍鑻熼弴瀛樻煀閹稿洤鐣剧殑灞炴€? MaintenanceTaskResult copyWith({
+    MaintenanceTaskType? type,
+    MaintenanceTaskStatus? status,
+    int? progress,
+    int? cleanedSize,
+    String? errorMessage,
+    int? durationMs,
+  }) {
+    return MaintenanceTaskResult(
+      type: type ?? this.type,
+      status: status ?? this.status,
+      progress: progress ?? this.progress,
+      cleanedSize: cleanedSize ?? this.cleanedSize,
+      errorMessage: errorMessage ?? this.errorMessage,
+      durationMs: durationMs ?? this.durationMs,
+    );
   }
 }
 
-/// 维护结果类
-class MaintenanceResult {
-  /// 任务类型
-  final MaintenanceTaskType taskType;
-  
-  /// 开始时间
-  final DateTime startTime;
-  
-  /// 结束时间
-  final DateTime endTime;
-  
-  /// 是否成功
-  final bool success;
-  
-  /// 结果消息
-  final String message;
-  
-  /// 释放的资源（例如内存、磁盘空间，单位MB）
-  final int? resourcesFreed;
-  
-  MaintenanceResult({
-    required this.taskType,
-    required this.startTime,
-    required this.endTime,
-    required this.success,
-    required this.message,
-    this.resourcesFreed = 0,
+/// 缁崵绮虹紒瀛樺Б閹绘劒绶甸懓鍛Ц閹胶琚?class SystemMaintenanceState {
+  /// 鏄惁濮濓絽婀幍褑顢戠紒瀛樺Б
+  final bool isRunning;
+
+  /// 瑜版挸澧犲锝呮躬閹笛嗩攽閻ㄥ嫪鎹㈤崝?  final MaintenanceTaskType? currentTask;
+
+  /// 娴犺濮熺紒鎾寸亯閸掓銆?  final List<MaintenanceTaskResult> taskResults;
+
+  /// 閺佺繝缍嬭繘搴?  final int overallProgress;
+
+  /// 鏄惁鍚敤閼奉亜濮╃紒瀛樺Б
+  final bool autoMaintenanceEnabled;
+
+  /// 閼奉亜濮╃紒瀛樺Б妫版垹宸?  final CleanupTaskFrequency maintenanceFrequency;
+
+  /// 閺堚偓閸氬海娣幎銈嗘闂?  final DateTime? lastMaintenanceTime;
+
+  /// 缁鳖垵顓告竻鐞嗘径褍鐨?鐎涙濡?
+  final int totalCleanedSize;
+
+  /// 閺嬪嫰鈧姴鍤遍弫?  const SystemMaintenanceState({
+    this.isRunning = false,
+    this.currentTask = null,
+    this.taskResults = const [],
+    this.overallProgress = 0,
+    this.autoMaintenanceEnabled = false,
+    this.maintenanceFrequency = CleanupTaskFrequency.weekly,
+    this.lastMaintenanceTime = null,
+    this.totalCleanedSize = 0,
   });
-  
-  /// 获取时间戳（使用startTime作为时间戳）
-  DateTime get timestamp => startTime;
-  
-  /// 转换为Map
-  Map<String, dynamic> toMap() {
-    return {
-      'taskType': taskType.toString(),
-      'startTime': startTime.millisecondsSinceEpoch,
-      'endTime': endTime.millisecondsSinceEpoch,
-      'success': success,
-      'message': message,
-      'resourcesFreed': resourcesFreed,
-    };
+
+  /// 閸掓稑缂撴稉鈧稉顏呮煀閻ㄥ嚪ystemMaintenanceState鐎圭偘绶ラ敍灞筋槻閸掑墎骞囬張澶婄杽娓氬娈戠仦鐐粹偓褍鑻熼弴瀛樻煀閹稿洤鐣剧殑灞炴€? SystemMaintenanceState copyWith({
+    bool? isRunning,
+    MaintenanceTaskType? currentTask,
+    List<MaintenanceTaskResult>? taskResults,
+    int? overallProgress,
+    bool? autoMaintenanceEnabled,
+    CleanupTaskFrequency? maintenanceFrequency,
+    DateTime? lastMaintenanceTime,
+    int? totalCleanedSize,
+  }) {
+    return SystemMaintenanceState(
+      isRunning: isRunning ?? this.isRunning,
+      currentTask: currentTask ?? this.currentTask,
+      taskResults: taskResults ?? this.taskResults,
+      overallProgress: overallProgress ?? this.overallProgress,
+      autoMaintenanceEnabled:
+          autoMaintenanceEnabled ?? this.autoMaintenanceEnabled,
+      maintenanceFrequency: maintenanceFrequency ?? this.maintenanceFrequency,
+      lastMaintenanceTime: lastMaintenanceTime ?? this.lastMaintenanceTime,
+      totalCleanedSize: totalCleanedSize ?? this.totalCleanedSize,
+    );
   }
-  
-  /// 获取耗时（秒）
-  int get durationInSeconds => endTime.difference(startTime).inSeconds;
 }
 
-
-/// 系统维护提供者类，负责管理系统维护相关的状态和操作
+/// 缁崵绮虹紒瀛樺Б閹绘劒绶甸懓鍛閿涘矁绀嬬拹锝囶吀閻炲棛閮寸紒鐔烘樊閹躲倗娴夐崗宕囨畱閻樿埖鈧礁鎷伴幙宥勭稊
 class SystemMaintenanceProvider extends ChangeNotifier {
-  /// 系统优化工具实例
-  final SystemOptimizerUtil _systemOptimizer = SystemOptimizerUtil.instance;
-  
-  /// 清理任务调度器实例
-  final CleanupTaskScheduler _cleanupScheduler = CleanupTaskScheduler.instance;
-  
-  /// 当前维护进度
-  MaintenanceProgress _progress = MaintenanceProgress();
-  
-  /// 维护结果历史记录
-  List<MaintenanceResult> _resultHistory = [];
-  
-  /// 是否正在执行维护任务
-  bool _isPerformingMaintenance = false;
-  bool _isRunning = false; // 添加isRunning标志
-  
-  // StreamControllers用于进度和结果更新
-  final StreamController<MaintenanceProgress> _progressController = StreamController<MaintenanceProgress>.broadcast();
-  final StreamController<MaintenanceResult> _resultController = StreamController<MaintenanceResult>.broadcast();
-  
-  /// 是否启用自动维护
-  bool _autoMaintenanceEnabled = false;
-  
-  /// 维护间隔（分钟）
-  int _maintenanceInterval = 60 * 24; // 默认24小时
-  
-  // 维护设置
-  bool _isAutoMaintenanceEnabled = false;
-  int _autoMaintenanceInterval = 7; // 默认7天
-  
-  // Getters
-  bool get isAutoMaintenanceEnabled => _isAutoMaintenanceEnabled;
-  int get autoMaintenanceInterval => _autoMaintenanceInterval;
-  bool get isMaintenanceRunning => _isRunning;
-  
-  /// 获取当前维护进度
-  MaintenanceProgress get progress => _progress;
-  
-  /// 获取维护结果历史
-  List<MaintenanceResult> get resultHistory => _resultHistory;
-  
-  /// 获取是否正在执行维护任务
-    bool get isPerformingMaintenance => _isPerformingMaintenance;
-    
-    // 已删除重复的isMaintenanceRunning getter
-    
-    // Stream getters
-    Stream<MaintenanceProgress> get progressStream => _progressController.stream;
-    Stream<MaintenanceResult> get resultStream => _resultController.stream;
-  
-  /// 获取是否启用自动维护
-  bool get autoMaintenanceEnabled => _autoMaintenanceEnabled;
-  
-  /// 获取维护间隔（分钟）
-  int get maintenanceInterval => _maintenanceInterval;
-  
-  /// 执行单个维护任务
-  Future<void> performMaintenanceTask(MaintenanceTaskType taskType) async {
-    if (_isPerformingMaintenance) {
-      log.LogManager.logWarning('已有维护任务在执行中，忽略新请求', 'SystemMaintenanceProvider');
-      return;
-    }
-    
-    _isPerformingMaintenance = true;
-    _progress = MaintenanceProgress(
-      progress: 0,
-      currentTask: getTaskTypeName(taskType),
-      isCompleted: false,
-      isSuccessful: false,
-    );
-    
-    final startTime = DateTime.now();
+  /// 瑜版挸澧犻悩鑸碘偓?  SystemMaintenanceState state = const SystemMaintenanceState(
+    autoMaintenanceEnabled: false,
+    maintenanceFrequency: CleanupTaskFrequency.weekly,
+    lastMaintenanceTime: null,
+  );
+
+  /// 閺嬪嫰鈧姴鍤遍弫?  SystemMaintenanceProvider() {
+    _initTaskResults();
+  }
+
+  /// 闁氨鐓￠幍鈧張澶屾磧閸氼剙娅掗敍鍫滃▏閻⑩€揾angeNotifier閻ㄥ埖otifyListeners閺傝纭堕敍?
+  /// 閸掓繂顫愰崠鏍︽崲閸旓紕绮ㄩ弸婊冨灙鐞?  void _initTaskResults() {
+    final tasks = getAllMaintenanceTasks();
+    final initialResults =
+        tasks.map((task) => MaintenanceTaskResult(type: task)).toList();
+    _updateState(state.copyWith(taskResults: initialResults));
+  }
+
+  /// 閺囧瓨鏌婇悩鑸碘偓浣歌嫙闁氨鐓￠惄鎴濇儔閸?  void _updateState(SystemMaintenanceState newState) {
+    state = newState;
     notifyListeners();
-    
+  }
+
+  /// 閺囧瓨鏌婇懛顏勫З缂佸瓨濮㈤柊宥囩枂
+  void updateAutoMaintenanceConfig({
+    required bool enabled,
+    required CleanupTaskFrequency frequency,
+  }) {
+    _updateState(state.copyWith(
+      autoMaintenanceEnabled: enabled,
+      maintenanceFrequency: frequency,
+    ));
+  }
+
+  /// 瀵偓婵閮寸紒鐔烘樊閹?  Future<void> startMaintenance(List<MaintenanceTaskType> tasks) async {
+    if (state.isRunning) return;
+
+    // 閸掓繂顫愰崠鏍︽崲閸旓紕绮ㄩ弸?    final List<MaintenanceTaskResult> initialResults =
+        tasks.map((task) => MaintenanceTaskResult(type: task)).toList();
+
+    // 閺囧瓨鏌婇悩鑸碘偓浣疯礋鏉╂劘顢戞稉?    _updateState(state.copyWith(
+      isRunning: true,
+      taskResults: initialResults,
+      overallProgress: 0,
+      totalCleanedSize: 0,
+    ));
+
     try {
-      log.LogManager.logInfo('开始执行维护任务: ${getTaskTypeName(taskType)}', 'SystemMaintenanceProvider');
-      
-      // 模拟进度更新
-      for (int i = 10; i <= 90; i += 10) {
-        await Future.delayed(Duration(milliseconds: 200));
-        _progress = MaintenanceProgress(
-          progress: i,
-          currentTask: getTaskTypeName(taskType),
-          isCompleted: false,
-          isSuccessful: false,
-        );
-        notifyListeners();
-      }
-      
-      // 执行实际的维护操作
-      int? resourcesFreed = await _executeActualMaintenance(taskType);
-      
-      final endTime = DateTime.now();
-      final durationMs = endTime.difference(startTime).inMilliseconds;
-      
-      // 更新进度为完成
-        _progress = MaintenanceProgress(
-          progress: 100,
-          currentTask: getTaskTypeName(taskType),
-          isCompleted: true,
-          isSuccessful: true,
-          durationMs: durationMs,
-        );
-        
-        // 发送进度更新到流
-        _progressController.add(_progress);
-      
-      // 添加到历史记录
-      final result = MaintenanceResult(
-        taskType: taskType,
-        startTime: startTime,
-        endTime: endTime,
-        success: true,
-        message: '${getTaskTypeName(taskType)} 完成',
-        resourcesFreed: resourcesFreed,
-      );
-      
-      // 发送结果到流
-      _resultController.add(result);
-      _resultHistory.insert(0, result);
-      // 限制历史记录数量
-      if (_resultHistory.length > 10) {
-        _resultHistory = _resultHistory.sublist(0, 10);
-      }
-      
-      log.LogManager.logInfo('维护任务完成: ${getTaskTypeName(taskType)}', 'SystemMaintenanceProvider');
-    } catch (e) {
-      log.LogManager.logError('维护任务执行失败: $e', 'SystemMaintenanceProvider');
-      
-      _progress = MaintenanceProgress(
-        progress: 100,
-        currentTask: getTaskTypeName(taskType),
-        isCompleted: true,
-        isSuccessful: false,
-        errorMessage: e.toString(),
-      );
-      
-      // 发送进度更新到流
-      _progressController.add(_progress);
-      
-      // 添加失败结果到历史记录
-      final result = MaintenanceResult(
-        taskType: taskType,
-        startTime: startTime,
-        endTime: DateTime.now(),
-        success: false,
-        message: '${getTaskTypeName(taskType)} 失败: $e',
-      );
-      
-      // 发送结果到流
-      _resultController.add(result);
-        _resultHistory.insert(0, result);
-      } finally {
-          _isPerformingMaintenance = false;
-          notifyListeners();
+      // 濡剝瀚欓幍褑顢戝В蹇庨嚋娴犺濮?      for (int i = 0; i < tasks.length; i++) {
+        final task = tasks[i];
+        _updateCurrentTask(task);
+
+        // 濡剝瀚欐禒璇插杩涘害
+        for (int progress = 0; progress <= 100; progress += 20) {
+          _updateTaskProgress(task, progress);
+          // 濡剝瀚欐禒璇插閹笛嗩攽閺冨爼妫?          await Future.delayed(const Duration(milliseconds: 100));
         }
-    }
-    
-    // 已删除重复的stopMaintenance方法
-    
-    /// 执行所有维护任务
-    Future<void> performMaintenance() async {
-      _isRunning = true;
-      // 执行所有维护任务
-      for (var taskType in [MaintenanceTaskType.memoryCleanup, MaintenanceTaskType.diskCleanup, MaintenanceTaskType.systemOptimization]) {
-        await performMaintenanceTask(taskType);
+
+        // 閺嶅洩顔囨禒璇插鐎瑰本鍨?        _completeTask(task, cleanedSize: 1024 * 1024 * (i + 1)); // 濡剝瀚欐竻鐞嗘径褍鐨?
+        // 閺囧瓨鏌婇弫缈犵秼杩涘害
+        final newOverallProgress = ((i + 1) / tasks.length * 100).round();
+        _updateState(state.copyWith(overallProgress: newOverallProgress));
       }
-      _isRunning = false;
-    }
-    
-  /// 停止正在进行的维护任务
-  Future<void> stopMaintenance() async {
-    _isPerformingMaintenance = false;
-    _isRunning = false;
-    
-    // 重置进度
-    final resetProgress = MaintenanceProgress(
-      progress: 0,
-      currentTask: '',
-      isCompleted: false,
-    );
-    _progress = resetProgress;
-    
-    // 发送进度更新到流
-    _progressController.add(resetProgress);
-    notifyListeners();
-  }
-  
-  /// 执行实际的维护操作
-  Future<int?> _executeActualMaintenance(MaintenanceTaskType taskType) async {
-    switch (taskType) {
-      case MaintenanceTaskType.memoryCleanup:
-        return await _systemOptimizer.optimizeMemory();
-      case MaintenanceTaskType.diskCleanup:
-        final result = await _systemOptimizer.cleanupSystemTrash(CleanupOptions(
-          includeTemporaryFiles: true,
-          includeBrowserCache: true,
-          includeApplicationCache: true,
-          directories: []
-        ));
-        return result['freedSpace'] as int;
-      case MaintenanceTaskType.serviceOptimization:
-        // 模拟服务优化
-        await Future.delayed(Duration(seconds: 2));
-        return null;
-      case MaintenanceTaskType.startupOptimization:
-        // 模拟启动项优化
-        await Future.delayed(Duration(seconds: 2));
-        return null;
-      case MaintenanceTaskType.networkOptimization:
-        // 模拟网络优化
-        await Future.delayed(Duration(seconds: 2));
-        return null;
-      case MaintenanceTaskType.systemUpdateCheck:
-        // 模拟检查更新
-        await Future.delayed(Duration(seconds: 1));
-        return null;
-      case MaintenanceTaskType.fullSystemScan:
-        // 执行完整系统扫描
-        await _performFullSystemScan();
-        return null;
-      default:
-        return null;
+
+      // 閺嶅洩顔囩紒瀛樺Б鐎瑰本鍨?      _updateState(state.copyWith(
+        isRunning: false,
+        currentTask: null,
+        lastMaintenanceTime: DateTime.now(),
+      ));
+    } catch (error) {
+      // 婢跺嫮鎮婇柨娆掝嚖
+      if (state.currentTask != null) {
+        _failTask(state.currentTask!, errorMessage: error.toString());
+      }
+      _updateState(state.copyWith(
+        isRunning: false,
+        currentTask: null,
+      ));
     }
   }
-  
-  /// 执行完整系统扫描
-  Future<void> _performFullSystemScan() async {
-    // 这里会依次执行所有的维护任务
-    for (var taskType in MaintenanceTaskType.values) {
-      if (taskType != MaintenanceTaskType.fullSystemScan) {
-        _progress = MaintenanceProgress(
-          progress: 100 ~/ (MaintenanceTaskType.values.length - 1) * MaintenanceTaskType.values.indexOf(taskType),
-          currentTask: '完整扫描 - ${getTaskTypeName(taskType)}',
-          isCompleted: false,
-          isSuccessful: false,
+
+  /// 鍙栨秷缂佸瓨濮?  void cancelMaintenance() {
+    if (state.currentTask != null) {
+      _skipTask(state.currentTask!);
+    }
+    _updateState(state.copyWith(
+      isRunning: false,
+      currentTask: null,
+    ));
+  }
+
+  /// 閺囧瓨鏌婅ぐ鎾冲娴犺濮?  void _updateCurrentTask(MaintenanceTaskType task) {
+    _updateState(state.copyWith(currentTask: task));
+  }
+
+  /// 閺囧瓨鏌婃禒璇插杩涘害
+  void _updateTaskProgress(MaintenanceTaskType task, int progress) {
+    final updatedResults = state.taskResults.map((result) {
+      if (result.type == task) {
+        return result.copyWith(
+          progress: progress,
+          status: progress == 0
+              ? MaintenanceTaskStatus.pending
+              : MaintenanceTaskStatus.inProgress,
         );
-        notifyListeners();
-        
-        await _executeActualMaintenance(taskType);
       }
+      return result;
+    }).toList();
+
+    _updateState(state.copyWith(taskResults: updatedResults));
+  }
+
+  /// 鐎瑰本鍨氭禒璇插
+  void _completeTask(MaintenanceTaskType task, {required int cleanedSize}) {
+    final updatedResults = state.taskResults.map((result) {
+      if (result.type == task) {
+        return result.copyWith(
+          status: MaintenanceTaskStatus.completed,
+          progress: 100,
+          cleanedSize: cleanedSize,
+        );
+      }
+      return result;
+    }).toList();
+
+    // 鐠侊紕鐣婚幀缁樼閻炲棗銇囩亸?    final totalCleanedSize =
+        updatedResults.fold<int>(0, (sum, result) => sum + result.cleanedSize);
+
+    _updateState(state.copyWith(
+      taskResults: updatedResults,
+      totalCleanedSize: totalCleanedSize,
+    ));
+  }
+
+  /// 娴犺濮熼敊璇?  void _failTask(MaintenanceTaskType task, {required String errorMessage}) {
+    final updatedResults = state.taskResults.map((result) {
+      if (result.type == task) {
+        return result.copyWith(
+          status: MaintenanceTaskStatus.failed,
+          errorMessage: errorMessage,
+        );
+      }
+      return result;
+    }).toList();
+
+    _updateState(state.copyWith(taskResults: updatedResults));
+  }
+
+  /// 鐠哄疇绻冩禒璇插
+  void _skipTask(MaintenanceTaskType task) {
+    final updatedResults = state.taskResults.map((result) {
+      if (result.type == task) {
+        return result.copyWith(
+          status: MaintenanceTaskStatus.skipped,
+        );
+      }
+      return result;
+    }).toList();
+
+    _updateState(state.copyWith(taskResults: updatedResults));
+  }
+
+  /// 闁插秶鐤嗙紒瀛樺Б閻樿埖鈧?  void resetMaintenanceState() {
+    _updateState(const SystemMaintenanceState(
+      autoMaintenanceEnabled: false,
+      maintenanceFrequency: CleanupTaskFrequency.weekly,
+      lastMaintenanceTime: null,
+    ));
+  }
+
+  /// 妫€娴嬨儲妲搁崥锕傛付鐟曚焦澧界悰宀冨殰閸斻劎娣幎?  bool shouldRunAutoMaintenance() {
+    if (!state.autoMaintenanceEnabled || state.lastMaintenanceTime == null) {
+      return false;
     }
-  }
-  
-  /// 设置自动维护状态
-  void setAutoMaintenanceEnabled(bool enabled) {
-    _autoMaintenanceEnabled = enabled;
-    _cleanupScheduler.setAutoCleanupEnabled(enabled);
-    notifyListeners();
-  }
-  
-  // 设置自动维护状态
-  void setAutoMaintenance(bool enabled) {
-    _isAutoMaintenanceEnabled = enabled;
-    notifyListeners();
-  }
-  
-  // 设置自动维护间隔
-  void setAutoMaintenanceInterval(int days) {
-    _autoMaintenanceInterval = days;
-    notifyListeners();
-  }
-  
-  /// 设置维护间隔
-  void setMaintenanceInterval(int minutes) {
-    _maintenanceInterval = minutes;
-    _cleanupScheduler.setCleanupInterval(minutes);
-    notifyListeners();
-  }
-  
-  /// 获取任务类型的中文名称
-  String getTaskTypeName(MaintenanceTaskType taskType) {
-    switch (taskType) {
-      case MaintenanceTaskType.memoryCleanup:
-        return '内存清理';
-      case MaintenanceTaskType.diskCleanup:
-        return '磁盘清理';
-      case MaintenanceTaskType.serviceOptimization:
-        return '服务优化';
-      case MaintenanceTaskType.startupOptimization:
-        return '启动项优化';
-      case MaintenanceTaskType.networkOptimization:
-        return '网络优化';
-      case MaintenanceTaskType.systemUpdateCheck:
-        return '系统更新检查';
-      case MaintenanceTaskType.fullSystemScan:
-        return '完整系统扫描';
+
+    final now = DateTime.now();
+    final lastMaintenance = state.lastMaintenanceTime!;
+    final difference = now.difference(lastMaintenance);
+
+    switch (state.maintenanceFrequency) {
+      case CleanupTaskFrequency.daily:
+        return difference.inDays >= 1;
+      case CleanupTaskFrequency.weekly:
+        return difference.inDays >= 7;
+      case CleanupTaskFrequency.monthly:
+        return difference.inDays >= 30;
+      case CleanupTaskFrequency.never:
       default:
-        return '未知任务';
+        return false;
     }
   }
-  
-  /// 清除历史记录
-  void clearHistory() {
-    _resultHistory.clear();
-    notifyListeners();
+
+  /// 閼惧嘲褰囨禒璇插閻ㄥ嫭妯夌粈鍝勬倳缁?  String getTaskDisplayName(MaintenanceTaskType type) {
+    switch (type) {
+      case MaintenanceTaskType.systemFileCheck:
+        return '缁崵绮烘枃浠舵娴?;
+      case MaintenanceTaskType.diskDefragmentation:
+        return '绾句胶娲忕喊搴ｅ閺佸鎮?;
+      case MaintenanceTaskType.systemFileCleanup:
+        return '缁崵绮烘枃浠舵竻鐞?;
+      case MaintenanceTaskType.serviceOptimization:
+        return '缁崵绮洪張宥呭娴兼ê瀵?;
+      case MaintenanceTaskType.registryCleanup:
+        return '濞夈劌鍞界悰銊︾閻?;
+      case MaintenanceTaskType.startupOptimization:
+        return '閸氼垰濮╂い閫涚喘閸?;
+      case MaintenanceTaskType.systemCacheCleanup:
+        return '缁崵绮虹紓鎾崇摠娓呯悊';
+      case MaintenanceTaskType.malwareScan:
+        return '閹埖鍓版潪顖欐閹殿偅寮?;
+      default:
+        return '閺堫亞鐓℃禒璇插';
+    }
   }
-  
-  /// 取消当前正在执行的维护任务
-  void cancelMaintenance() {
-    // 这里可以添加取消维护任务的逻辑
-    // 注意：在实际应用中，可能需要更复杂的取消机制
-    _isPerformingMaintenance = false;
-    _progress = MaintenanceProgress();
-    notifyListeners();
+
+  /// 閼惧嘲褰囨禒璇插閻ㄥ嫬娴橀弽?  IconData getTaskIcon(MaintenanceTaskType type) {
+    switch (type) {
+      case MaintenanceTaskType.systemFileCheck:
+        return Icons.system_update;
+      case MaintenanceTaskType.diskDefragmentation:
+        return Icons.storage;
+      case MaintenanceTaskType.systemFileCleanup:
+        return Icons.cleaning_services;
+      case MaintenanceTaskType.serviceOptimization:
+        return Icons.tune;
+      case MaintenanceTaskType.registryCleanup:
+        return Icons.settings_system_daydream;
+      case MaintenanceTaskType.startupOptimization:
+        return Icons.start;
+      case MaintenanceTaskType.systemCacheCleanup:
+        return Icons.cloud_off;
+      case MaintenanceTaskType.malwareScan:
+        return Icons.security;
+      default:
+        return Icons.help;
+    }
   }
-  
-  // 已删除重复的performMaintenance方法定义
+
+  /// 閼惧嘲褰囬幍鈧張澶婂讲閻劎娈戠紒瀛樺Б娴犺濮?  List<MaintenanceTaskType> getAllMaintenanceTasks() {
+    return [
+      MaintenanceTaskType.systemFileCheck,
+      MaintenanceTaskType.diskDefragmentation,
+      MaintenanceTaskType.systemFileCleanup,
+      MaintenanceTaskType.serviceOptimization,
+      MaintenanceTaskType.registryCleanup,
+      MaintenanceTaskType.startupOptimization,
+      MaintenanceTaskType.systemCacheCleanup,
+      MaintenanceTaskType.malwareScan,
+    ];
+  }
+
+  /// 閼惧嘲褰囨禒璇插閻樿埖鈧胶娈戦弰鍓с仛閺傚洦婀?  String getTaskStatusText(MaintenanceTaskStatus status) {
+    switch (status) {
+      case MaintenanceTaskStatus.pending:
+        return '缁涘绶熸稉?;
+      case MaintenanceTaskStatus.inProgress:
+        return '鏉╂稖顢戞稉?;
+      case MaintenanceTaskStatus.completed:
+        return '瀹告彃鐣幋?;
+      case MaintenanceTaskStatus.failed:
+        return '瀹告彃銇戠拹?;
+      case MaintenanceTaskStatus.skipped:
+        return '瀹歌尪鐑︽潻?;
+      default:
+        return '閺堫亞鐓￠悩鑸碘偓?;
+    }
+  }
+
+  /// 閼惧嘲褰囨禒璇插閻樿埖鈧胶娈戞０婊嗗
+  Color getTaskStatusColor(MaintenanceTaskStatus status) {
+    switch (status) {
+      case MaintenanceTaskStatus.pending:
+        return Colors.grey;
+      case MaintenanceTaskStatus.inProgress:
+        return Colors.blue;
+      case MaintenanceTaskStatus.completed:
+        return Colors.green;
+      case MaintenanceTaskStatus.failed:
+        return Colors.red;
+      case MaintenanceTaskStatus.skipped:
+        return Colors.orange;
+      default:
+        return Colors.grey;
+    }
+  }
 }
+

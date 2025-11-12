@@ -1,103 +1,98 @@
 ﻿# SysMaster Pro
 
-SysMaster Pro 是一款功能全面的跨平台系统工具，主要面向Windows系统优化，使用Dart/Flutter开发，旨在帮助用户监控、管理和优化系统性能，提供现代化UI体验。支持Windows桌面应用和Web应用。
+SysMaster Pro 鏄竴娆惧姛鑳藉叏闈㈢殑 Windows 涓撶敤绯荤粺宸ュ叿锛屼笓涓?Windows 绯荤粺浼樺寲璁捐锛屼娇鐢?Dart/Flutter 寮€鍙戯紝鏃ㄥ湪甯姪鐢ㄦ埛鐩戞帶銆佺鐞嗗拰浼樺寲 Windows 绯荤粺鎬ц兘锛屾彁渚涚幇浠ｅ寲 UI 浣撻獙銆?
+## 涓昏鍔熻兘
 
-## 主要功能
+- **杩涚▼绠＄悊**锛氭煡鐪嬨€佺粨鏉熷拰浼樺厛绾ц皟鏁达紝璇︾粏鐩戞帶 CPU 鍜屽唴瀛樺崰鐢ㄣ€?- **鎬ц兘鐩戞帶**锛欳PU銆佸唴瀛樸€佺鐩樺拰缃戠粶浣跨敤瀹炴椂杩借釜锛屾敮鎸?CSV銆丣SON 鍜?PDF 鏍煎紡鐨勬€ц兘鎶ュ憡瀵煎嚭鍔熻兘锛屾彁渚涘巻鍙叉暟鎹洖椤俱€?- **绯荤粺淇℃伅鏀堕泦**锛氳幏鍙栧畬鏁寸殑绯荤粺閰嶇疆鍜岀‖浠朵俊鎭紝鍖呮嫭 CPU銆佷富鏉裤€佸唴瀛樸€佺‖鐩樼瓑銆?- **鍐呭瓨浼樺寲**锛氭竻鐞嗗拰浼樺寲绯荤粺鍐呭瓨浣跨敤锛屼竴閿噴鏀惧崰鐢ㄨ祫婧愩€?- **绯荤粺浼樺寲**锛氫紭鍖栧惎鍔ㄩ」銆佺郴缁熸湇鍔″拰缃戠粶璁剧疆锛屾彁鍗囩郴缁熸暣浣撴€ц兘銆?- **绯荤粺鏃ュ織鏌ョ湅**锛氭煡鐪嬪簲鐢ㄧ▼搴忔棩蹇楄褰曪紝渚夸簬鏁呴殰鎺掓煡銆?- **璁剧疆绠＄悊**锛氶厤缃簲鐢ㄧ▼搴忚涓哄拰鍋忓ソ銆?- **缁存姢涓績**锛氶泦鎴愬唴瀛樻竻鐞嗐€佺郴缁熶紭鍖栧拰鎬ц兘鐩戞帶鐨勪竴绔欏紡缁存姢骞冲彴銆?- **纾佺洏绠＄悊**锛氱洃鎺х鐩樹娇鐢ㄦ儏鍐靛拰鎬ц兘銆?- **缃戠粶鐩戞帶**锛氬畬鏁寸洃鎺х綉缁滄椿鍔紝鍖呮嫭涓婁紶/涓嬭浇閫熷害銆?
+## 鎶€鏈爤
 
--   **进程管理**：查看、结束和优先级调整，详细监控CPU和内存占用。
--   **性能监控**：CPU、内存、磁盘和网络使用率实时监控，支持CSV、JSON和PDF格式的性能报告导出功能，提供历史数据追踪。
--   **系统信息收集**：获取详细的系统硬件和软件信息，包括CPU、主板、内存、硬盘等。
--   **内存优化**：清理和优化系统内存使用，一键释放占用资源。
--   **系统优化**：优化启动项、系统服务和网络设置，提升系统整体性能。
--   **系统日志查看**：查看应用程序日志记录，便于故障排查。
--   **设置管理**：配置应用程序行为和偏好。
--   **维护中心**：集成内存清理、系统优化和性能监控的一站式维护平台。
--   **磁盘管理**：监控磁盘使用情况和性能。
--   **网络监控**：详细监控网络活动，包括上传/下载速度。
+- **寮€鍙戣瑷€**锛欴art
+- **UI 妗嗘灦**锛欶lutter 3.35.5
+- **鐘舵€佺鐞?*锛歅rovider銆丗lutter Riverpod
+- **閰嶇疆瀛樺偍**锛欽SON銆丼haredPreferences
+- **绐楀彛绠＄悊**锛歸indow_manager
+- **鍥捐〃灞曠ず**锛歠l_chart
+- **鏂囦欢鎿嶄綔**锛歠ile銆乸ath銆乸ath_provider
+- **绯荤粺浜や簰**锛歱rocess_run銆乻ystem_info2
+- **缃戠粶璇锋眰**锛歨ttp
 
-## 技术栈
-
--   **开发语言**：Dart
--   **UI 框架**：Flutter 3.35.5
--   **状态管理**：Provider、Flutter Riverpod
--   **配置存储**：JSON、SharedPreferences
--   **窗口管理**：window_manager
--   **图表展示**：fl_chart
--   **文件操作**：file、path、path_provider
--   **系统交互**：process_run、system_info2
--   **网络请求**：http
-
-## 项目结构
+## 椤圭洰缁撴瀯
 
 ```
 SysMaster-Pro/
-├── .gitattributes
-├── .gitignore
-├── .metadata
-├── App.config
-├── LICENSE
-├── README.en.md
-├── README.md              (此文件)
-├── analysis_options.yaml
-├── assets/                (静态资源文件)
-├── build/                 (构建输出目录)
-├── dist/                  (发布分发目录)
-├── docs/                  (项目文档)
-├── lib/                   (Dart/Flutter 项目代码)
-│   ├── main.dart          (应用入口)
-│   ├── models/            (数据模型)
-│   ├── modules/           (功能模块)
-│   ├── pages/             (页面组件)
-│   ├── providers/         (状态管理)
-│   ├── screens/           (UI屏幕)
-│   ├── services/          (服务组件)
-│   ├── utils/             (工具类)
-│   └── widgets/           (UI组件)
-├── pubspec.yaml           (Flutter依赖)
-├── run_as_admin.bat       (管理员权限运行脚本)
-├── src/                   (其他源代码)
-└── test/                  (测试文件)
+鈹溾攢鈹€ .gitattributes
+鈹溾攢鈹€ .gitignore
+鈹溾攢鈹€ .metadata
+鈹溾攢鈹€ App.config
+鈹溾攢鈹€ LICENSE
+鈹溾攢鈹€ README.en.md
+鈹溾攢鈹€ README.md              (鏈枃妗?
+鈹溾攢鈹€ analysis_options.yaml
+鈹溾攢鈹€ assets/                (澶栭儴璧勬簮鏂囦欢)
+鈹溾攢鈹€ build/                 (鏋勫缓杈撳嚭鐩綍)
+鈹溾攢鈹€ dist/                  (鍙戝竷鍒嗗彂鐩綍)
+鈹溾攢鈹€ docs/                  (椤圭洰鏂囨。)
+鈹?  鈹溾攢鈹€ 01_椤圭洰姒傝堪/        (椤圭洰姒傝堪鏂囨。)
+鈹?  鈹溾攢鈹€ 02_绯荤粺鏋舵瀯/        (绯荤粺鏋舵瀯鏂囨。)
+鈹?  鈹溾攢鈹€ 03_鍔熻兘妯″潡/        (鍔熻兘妯″潡鏂囨。)
+鈹?  鈹溾攢鈹€ 04_寮€鍙戞寚鍗?        (寮€鍙戞寚鍗楁枃妗?
+鈹?  鈹溾攢鈹€ 05_API鏂囨。/         (API鏂囨。)
+鈹?  鈹溾攢鈹€ 06_娴嬭瘯鏂囨。/        (娴嬭瘯鏂囨。)
+鈹?  鈹溾攢鈹€ 07_鐢ㄦ埛鎵嬪唽/        (鐢ㄦ埛鎵嬪唽鏂囨。)
+鈹?  鈹溾攢鈹€ 08_閮ㄧ讲鏂囨。/        (閮ㄧ讲鏂囨。)
+鈹?  鈹溾攢鈹€ 09_鏁呴殰鎺掗櫎/        (鏁呴殰鎺掗櫎鏂囨。)
+鈹?  鈹溾攢鈹€ 10_鐗堟湰鍘嗗彶/        (鐗堟湰鍘嗗彶鏂囨。)
+鈹?  鈹溾攢鈹€ 11_椤圭洰绠＄悊/        (椤圭洰绠＄悊鏂囨。)
+鈹?  鈹溾攢鈹€ modules/           (妯″潡璇︾粏鏂囨。)
+鈹?  鈹斺攢鈹€ 褰掓。/              (褰掓。鏂囨。)
+鈹溾攢鈹€ lib/                   (Dart/Flutter 椤圭洰浠ｇ爜)
+鈹?  鈹溾攢鈹€ main.dart          (搴旂敤鍏ュ彛)
+鈹?  鈹溾攢鈹€ models/            (鏁版嵁妯″瀷)
+鈹?  鈹溾攢鈹€ modules/           (鍔熻兘妯″潡)
+鈹?  鈹溾攢鈹€ pages/             (椤甸潰缁勪欢)
+鈹?  鈹溾攢鈹€ providers/         (鐘舵€佺鐞?
+鈹?  鈹溾攢鈹€ screens/           (UI灞忓箷)
+鈹?  鈹溾攢鈹€ services/          (鏈嶅姟缁勪欢)
+鈹?  鈹溾攢鈹€ utils/             (宸ュ叿绫?
+鈹?  鈹斺攢鈹€ widgets/           (UI缁勪欢)
+鈹溾攢鈹€ pubspec.yaml           (Flutter渚濊禆)
+鈹溾攢鈹€ run_as_admin.bat       (绠＄悊鍛樻潈闄愯繍琛岃剼鏈?
+鈹溾攢鈹€ src/                   (鍏朵粬婧愪唬鐮?
+鈹斺攢鈹€ test/                  (娴嬭瘯鏂囦欢)
 ```
 
-## 如何运行项目
+## 濡備綍杩愯椤圭洰
 
-### 安装依赖
-1.  确保已安装 Flutter SDK 3.0 或更高版本。
-2.  在项目根目录运行 `flutter pub get` 安装依赖。
+### 瀹夎渚濊禆
 
-### 运行开发版本
-1.  运行 Windows 版本：`flutter run -d windows`
-2.  运行 Web 版本：`flutter run -d chrome`
+1. 纭繚宸插畨瑁?Flutter SDK 3.0 鎴栨洿楂樼増鏈€?2. 鍦ㄩ」鐩牴鐩綍杩愯 `flutter pub get` 瀹夎渚濊禆銆?
+### 杩愯寮€鍙戠増鏈?
+1. 杩愯 Windows 鐗堟湰锛歚flutter run -d windows`
 
-### 构建发布版本
-1.  构建 Windows 版本：`flutter build windows --release`
-2.  构建 Web 版本：`flutter build web`
+### 鏋勫缓鍙戝竷鐗堟湰
 
-### Windows 构建要求
-Windows 版本构建需要：
-- Visual Studio 2022 Community 或更高版本
-- 使用C++的桌面开发工作负载
-- Windows SDK 组件
+1. 鏋勫缓 Windows 鐗堟湰锛歚flutter build windows --release`
 
-详细构建说明请参阅 [BUILD_INSTRUCTIONS.md](docs/BUILD_INSTRUCTIONS.md) 文件。
+### Windows 鏋勫缓瑕佹眰
 
-## 系统要求
+Windows 鐗堟湰鏋勫缓闇€瑕侊細
 
-### 运行环境
-- Windows 10/11（桌面版）
-- 现代浏览器（Web版）
-- 管理员权限（某些系统操作需要）
+- Visual Studio 2022 Community 鎴栨洿楂樼増鏈?- 浣跨敤 C++鐨勬闈㈠紑鍙戝伐浣滆礋杞?- Windows SDK 缁勪欢
 
-### 开发环境
-- Flutter 3.0 或更高版本
-- Dart 3.0 或更高版本
-- Visual Studio 2022（Windows构建）
-- Chrome/Edge（Web开发）
+璇︾粏鏋勫缓璇存槑璇峰弬鑰?[鏋勫缓鎸囧崡](docs/08_閮ㄧ讲鏂囨。/鏋勫缓鎸囧崡.md) 鏂囨。銆?
+## 绯荤粺瑕佹眰
 
-## 作者
+### 杩愯鐜
 
+- Windows 10/11(妗岄潰鐗?
+- 绠＄悊鍛樻潈闄?鏌愪簺绯荤粺鎿嶄綔闇€瑕?
+
+### 寮€鍙戠幆澧?
+- Flutter 3.0 鎴栨洿楂樼増鏈?- Dart 3.0 鎴栨洿楂樼増鏈?- Visual Studio 2022(Windows 鏋勫缓)
+
+## 浣滆€?
 SutChan
 
-## 许可证
+## 璁稿彲璇?
+鏈」鐩噰鐢?GNU General Public License Version 2 (GPL v2) 寮€婧愯鍙瘉 - 璇︾粏淇℃伅璇峰弬鑰?[LICENSE](LICENSE) 鏂囨。銆?\n\n
 
-本项目采用 GNU General Public License Version 2 (GPL v2) 开源许可证 - 详细信息请参阅 [LICENSE](LICENSE) 文件。

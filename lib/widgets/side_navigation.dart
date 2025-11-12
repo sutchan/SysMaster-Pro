@@ -1,6 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 
-/// 侧边导航栏组件
+/// 左侧导航栏组件
 class SideNavigation extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
@@ -41,10 +41,14 @@ class SideNavigation extends StatelessWidget {
       width: navWidth,
       height: double.infinity,
       decoration: BoxDecoration(
-        color: backgroundColor ?? (isDarkMode ? const Color(0xFF2A2A2A) : Colors.white),
+        color: backgroundColor ??
+            (isDarkMode ? const Color(0xFF2A2A2A) : Colors.white),
         border: showDivider
-            ? Border(right: BorderSide(
-                color: isDarkMode ? const Color(0xFF3A3A3A) : const Color(0xFFE0E0E0),
+            ? Border(
+                right: BorderSide(
+                color: isDarkMode
+                    ? const Color(0xFF3A3A3A)
+                    : const Color(0xFFE0E0E0),
                 width: 1.0,
               ))
             : null,
@@ -74,12 +78,11 @@ class SideNavigation extends StatelessWidget {
   // 构建导航栏头部
   Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
-      padding: isExpanded
-          ? const EdgeInsets.all(16.0)
-          : const EdgeInsets.all(8.0),
+      padding:
+          isExpanded ? const EdgeInsets.all(16.0) : const EdgeInsets.all(8.0),
       child: isExpanded
           ? Row(
               children: [
@@ -89,15 +92,15 @@ class SideNavigation extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-              'SysMaster Pro',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              '系统优化大师',
-              style: theme.textTheme.bodySmall,
-            ),
+                      'SysMaster Pro',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '系统优化大师',
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ],
@@ -117,7 +120,7 @@ class SideNavigation extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = items[index];
         final isSelected = selectedIndex == index;
-        
+
         return _NavigationItem(
           icon: item.icon,
           title: item.title,
@@ -126,9 +129,9 @@ class SideNavigation extends StatelessWidget {
           onTap: () => onItemSelected(index),
           selectedColor: selectedItemColor ?? theme.primaryColor,
           unselectedColor: unselectedItemColor ??
-                (theme.brightness == Brightness.dark
-                    ? Colors.grey.shade400
-                    : Colors.grey.shade600),
+              (theme.brightness == Brightness.dark
+                  ? Colors.grey.shade400
+                  : Colors.grey.shade600),
           badge: item.badge,
         );
       },
@@ -139,7 +142,7 @@ class SideNavigation extends StatelessWidget {
   Widget _buildFooter(BuildContext context) {
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       padding: const EdgeInsets.all(8.0),
@@ -147,12 +150,14 @@ class SideNavigation extends StatelessWidget {
         children: [
           if (showDivider)
             Divider(
-              color: isDarkMode ? const Color(0xFF3A3A3A) : const Color(0xFFE0E0E0),
+              color: isDarkMode
+                  ? const Color(0xFF3A3A3A)
+                  : const Color(0xFFE0E0E0),
               height: 1.0,
             ),
           IconButton(
             icon: Icon(isExpanded ? Icons.chevron_left : Icons.chevron_right),
-            tooltip: isExpanded ? '收起导航栏' : '展开导航栏',
+            tooltip: isExpanded ? '收起侧边栏' : '展开侧边栏',
             onPressed: onExpandedChanged != null
                 ? () => onExpandedChanged!(!isExpanded)
                 : null,
@@ -183,7 +188,7 @@ class SideNavigation extends StatelessWidget {
         title: '系统优化',
         badge: null,
       ),
-      
+
       _NavigationItemData(
         icon: Icons.storage,
         title: '磁盘管理',
@@ -194,12 +199,12 @@ class SideNavigation extends StatelessWidget {
         title: '系统设置',
         badge: null,
       ),
-     _NavigationItemData(
+      _NavigationItemData(
         icon: Icons.info_outline,
         title: '关于',
         badge: 'Pro',
       ),
-      // 添加更多导航项以匹配main.dart中的页面数量
+      // 娣诲姞鏇村瀵艰埅椤逛互鍖归厤main.dart涓殑椤甸潰鏁伴噺
       _NavigationItemData(
         icon: Icons.memory,
         title: '进程管理',
@@ -229,7 +234,7 @@ class SideNavigation extends StatelessWidget {
   }
 }
 
-/// 导航项目数据模型
+/// 瀵艰埅椤圭洰数据妯″瀷
 class _NavigationItemData {
   final IconData icon;
   final String title;
@@ -242,7 +247,7 @@ class _NavigationItemData {
   });
 }
 
-/// 单个导航项目组件
+/// 鍗曚釜瀵艰埅椤圭洰缁勪欢
 class _NavigationItem extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -269,14 +274,15 @@ class _NavigationItem extends StatelessWidget {
     final theme = Theme.of(context);
     final iconColor = isSelected ? selectedColor : unselectedColor;
     final backgroundColor = isSelected
-        ? selectedColor.withOpacity(0.1)
+        ? selectedColor.withOpacity(0.1) // 保持原方法，因为withValues可能不是标准方法
         : Colors.transparent;
 
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.0),
       splashColor: selectedColor.withOpacity(0.2),
-      highlightColor: selectedColor.withOpacity(0.1),
+      highlightColor:
+          selectedColor.withOpacity(0.1),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: isExpanded
@@ -297,7 +303,8 @@ class _NavigationItem extends StatelessWidget {
                       title,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: isSelected ? selectedColor : null,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -326,7 +333,7 @@ class _NavigationItem extends StatelessWidget {
   // 构建徽章
   Widget _buildBadge(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
       decoration: BoxDecoration(
@@ -334,7 +341,7 @@ class _NavigationItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(10.0),
       ),
       child: Text(
-        badge!, 
+        badge!,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 10.0,
@@ -365,7 +372,7 @@ class ResponsiveSideNavigationLayout extends StatefulWidget {
       _ResponsiveSideNavigationLayoutState();
 }
 
-class _ResponsiveSideNavigationLayoutState 
+class _ResponsiveSideNavigationLayoutState
     extends State<ResponsiveSideNavigationLayout> {
   bool _isSideNavExpanded = true;
   bool _isMobileSideNavVisible = false;
@@ -375,10 +382,11 @@ class _ResponsiveSideNavigationLayoutState
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 1024;
-        final showSideNav = isDesktop || (widget.showSideNavOnMobile && _isMobileSideNavVisible);
+        final showSideNav = isDesktop ||
+            (widget.showSideNavOnMobile && _isMobileSideNavVisible);
 
         if (isDesktop) {
-          // 桌面布局：侧边导航栏 + 主内容
+          // 桌面端布局：侧边导航 + 主内容
           return Row(
             children: [
               SideNavigation(
@@ -397,14 +405,13 @@ class _ResponsiveSideNavigationLayoutState
             ],
           );
         } else {
-          // 移动布局：可切换显示的侧边导航栏
+          // 移动端布局：可切换显示的侧边导航栏
           return Stack(
             children: [
               _buildMainContent(context, showMobileToggle: true),
               if (showSideNav)
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
-                  transform: Matrix4.identity(),
                   child: Container(
                     color: Colors.white,
                     width: 280.0,
@@ -428,8 +435,9 @@ class _ResponsiveSideNavigationLayoutState
     );
   }
 
-  // 构建主内容区域
-  Widget _buildMainContent(BuildContext context, {bool showMobileToggle = false}) {
+  // 构建主体内容区域
+  Widget _buildMainContent(BuildContext context,
+      {bool showMobileToggle = false}) {
     return Scaffold(
       floatingActionButton: showMobileToggle
           ? FloatingActionButton(

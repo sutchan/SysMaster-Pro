@@ -1,31 +1,38 @@
-import 'dart:io' as io;
-import 'dart:io' if (dart.library.html) 'dart:html' as platform;
-import 'dart:async';
+ï»¿import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import '../modules/log_manager.dart';
+import 'dart:io' as io;
+import 'dart:math';
+import 'dart:typed_data';
+import 'dart:io'; // å¨£è¯²å§HttpClienté—‡â‚¬ç‘•ä½ºæ®‘import
 
-/// ÍøÂç½Ó¿ÚÀàĞÍÃ¶¾Ù
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+import '../utils/log_manager.dart';
+
+/// ç½‘ç»œæ¥å£ç±»å‹æšä¸¾
 enum NetworkInterfaceType {
-  wired,
-  wireless,
-  loopback,
-  virtual,
-  unknown
+  wifi,       // æ— çº¿ç½‘ç»œ
+  ethernet,   // æœ‰çº¿ç½‘ç»œ
+  mobile,     // ç§»åŠ¨ç½‘ç»œ
+  loopback,   // å›ç¯ç½‘ç»œ
+  bluetooth,  // è“ç‰™ç½‘ç»œ
+  vpn,        // VPNç½‘ç»œ
+  other       // å…¶ä»–ç±»å‹
 }
 
-/// ÍøÂç½Ó¿ÚĞÅÏ¢Àà
+/// ç½‘ç»œæ¥å£ä¿¡æ¯ç±»
 class NetworkInterfaceInfo {
-  final String name;
-  final String description;
-  final String macAddress;
-  final NetworkInterfaceType type;
-  final bool isActive;
-  final List<String> ipv4Addresses;
-  final List<String> ipv6Addresses;
-  final int speedMbps;
-  final int mtu;
-
+  final String name;           // æ¥å£åç§°
+  final String description;    // æ¥å£æè¿°
+  final String macAddress;     // MACåœ°å€
+  final NetworkInterfaceType type; // æ¥å£ç±»å‹
+  final bool isActive;         // æ˜¯å¦æ´»åŠ¨
+  final List<String> ipv4Addresses; // IPv4åœ°å€åˆ—è¡¨
+  final List<String> ipv6Addresses; // IPv6åœ°å€åˆ—è¡¨
+  final int speedMbps;         // è¿æ¥é€Ÿåº¦(Mbps)
+  final int mtu;               // MTUå€¼
   NetworkInterfaceInfo({
     required this.name,
     required this.description,
@@ -37,8 +44,8 @@ class NetworkInterfaceInfo {
     required this.speedMbps,
     required this.mtu,
   });
-  
-  /// ×ª»»ÎªMap¸ñÊ½
+
+  /// è½¬æ¢ä¸ºMap
   Map<String, dynamic> toMap() {
     return {
       'name': name,
@@ -53,39 +60,51 @@ class NetworkInterfaceInfo {
     };
   }
 
-  @override
-  String toString() {
-    return 'NetworkInterfaceInfo{name: $name, description: $description, macAddress: $macAddress, type: $type, isActive: $isActive}';
+  /// ä»Mapåˆ›å»ºå®ä¾‹
+  factory NetworkInterfaceInfo.fromMap(Map<String, dynamic> map) {
+    return NetworkInterfaceInfo(
+      name: map['name'],
+      description: map['description'],
+      macAddress: map['macAddress'],
+      type: NetworkInterfaceType.values.firstWhere(
+        (e) => e.toString().split('.').last == map['type'],
+        orElse: () => NetworkInterfaceType.other,
+      ),
+      isActive: map['isActive'],
+      ipv4Addresses: List<String>.from(map['ipv4Addresses']),
+      ipv6Addresses: List<String>.from(map['ipv6Addresses']),
+      speedMbps: map['speedMbps'],
+      mtu: map['mtu'],
+    );
   }
 }
 
-/// ÍøÂçÁ÷Á¿Í³¼ÆÀà
+/// ç½‘ç»œæµé‡ç»Ÿè®¡ç±»
 class NetworkTrafficStats {
-  final String interfaceName;
-  final int bytesSent;
-  final int bytesReceived;
-  final int packetsSent;
-  final int packetsReceived;
-  final int errorsReceived;
-  final int errorsSent;
-  final int droppedReceived;
-  final int droppedSent;
-  final DateTime timestamp;
-
+  final String interfaceName;    // æ¥å£åç§°
+  final int bytesSent;           // å‘é€å­—èŠ‚æ•°
+  final int bytesReceived;       // æ¥æ”¶å­—èŠ‚æ•°
+  final int packetsSent;         // å‘é€æ•°æ®åŒ…æ•°
+  final int packetsReceived;     // æ¥æ”¶æ•°æ®åŒ…æ•°
+  final int errorsSent;          // å‘é€é”™è¯¯æ•°
+  final int errorsReceived;      // æ¥æ”¶é”™è¯¯æ•°
+  final int droppedSent;         // ä¸¢å¼ƒçš„å‘é€åŒ…æ•°
+  final int droppedReceived;     // ä¸¢å¼ƒçš„æ¥æ”¶åŒ…æ•°
+  final DateTime timestamp;      // ç»Ÿè®¡æ—¶é—´æˆ³
   NetworkTrafficStats({
     required this.interfaceName,
     required this.bytesSent,
     required this.bytesReceived,
     required this.packetsSent,
     required this.packetsReceived,
-    required this.errorsReceived,
     required this.errorsSent,
-    required this.droppedReceived,
+    required this.errorsReceived,
     required this.droppedSent,
+    required this.droppedReceived,
     required this.timestamp,
   });
-  
-  /// ×ª»»ÎªMap¸ñÊ½
+
+  /// è½¬æ¢ä¸ºMap
   Map<String, dynamic> toMap() {
     return {
       'interfaceName': interfaceName,
@@ -93,50 +112,51 @@ class NetworkTrafficStats {
       'bytesReceived': bytesReceived,
       'packetsSent': packetsSent,
       'packetsReceived': packetsReceived,
-      'errorsReceived': errorsReceived,
       'errorsSent': errorsSent,
-      'droppedReceived': droppedReceived,
+      'errorsReceived': errorsReceived,
       'droppedSent': droppedSent,
-      'timestamp': timestamp.millisecondsSinceEpoch,
+      'droppedReceived': droppedReceived,
+      'timestamp': timestamp.toIso8601String(),
     };
   }
 
-  // ¼ÆËãÓëÁíÒ»¸öÁ÷Á¿Í³¼Æ¶ÔÏóÖ®¼äµÄËÙÂÊ
-  Map<String, double> calculateRates(NetworkTrafficStats previous) {
-    final duration = timestamp.difference(previous.timestamp).inSeconds;
-    if (duration <= 0) {
-      return {
-        'downloadSpeed': 0.0,
-        'uploadSpeed': 0.0,
-        'packetsSentRate': 0.0,
-        'packetsReceivedRate': 0.0,
-      };
-    }
+  /// ä»Mapåˆ›å»ºå®ä¾‹  factory NetworkTrafficStats.fromMap(Map<String, dynamic> map) {
+    return NetworkTrafficStats(
+      interfaceName: map['interfaceName'],
+      bytesSent: map['bytesSent'],
+      bytesReceived: map['bytesReceived'],
+      packetsSent: map['packetsSent'],
+      packetsReceived: map['packetsReceived'],
+      errorsSent: map['errorsSent'],
+      errorsReceived: map['errorsReceived'],
+      droppedSent: map['droppedSent'],
+      droppedReceived: map['droppedReceived'],
+      timestamp: DateTime.parse(map['timestamp']),
+    );
+  }
 
-    final downloadBytesDelta = bytesReceived - previous.bytesReceived;
-    final uploadBytesDelta = bytesSent - previous.bytesSent;
-    final packetsSentDelta = packetsSent - previous.packetsSent;
-    final packetsReceivedDelta = packetsReceived - previous.packetsReceived;
+  /// è®¡ç®—å‘é€é€Ÿç‡(å­—èŠ‚/ç§’)  double calculateSentRate(NetworkTrafficStats previous) {
+    final timeDiff = timestamp.difference(previous.timestamp).inSeconds.toDouble();
+    if (timeDiff <= 0) return 0;
+    return (bytesSent - previous.bytesSent) / timeDiff;
+  }
 
-    return {
-      'downloadSpeed': downloadBytesDelta / duration,
-      'uploadSpeed': uploadBytesDelta / duration,
-      'packetsSentRate': packetsSentDelta / duration,
-      'packetsReceivedRate': packetsReceivedDelta / duration,
-    };
+  /// è®¡ç®—æ¥æ”¶é€Ÿç‡(å­—èŠ‚/ç§’)
+  double calculateReceivedRate(NetworkTrafficStats previous) {
+    final timeDiff = timestamp.difference(previous.timestamp).inSeconds.toDouble();
+    if (timeDiff <= 0) return 0;
+    return (bytesReceived - previous.bytesReceived) / timeDiff;
   }
 }
 
-/// ÍøÂçÁ¬½ÓĞÅÏ¢Àà
-class NetworkConnectionInfo {
-  final String protocol;
-  final String localAddress;
-  final int localPort;
-  final String remoteAddress;
-  final int remotePort;
-  final String state;
-  final int processId;
-  final String processName;
+/// ç½‘ç»œè¿æ¥ä¿¡æ¯ç±»class NetworkConnectionInfo {
+  final String protocol;       // åè®®(TCP/UDP)
+  final String localAddress;   // æœ¬åœ°åœ°å€
+  final int localPort;         // æœ¬åœ°ç«¯å£
+  final String remoteAddress;  // è¿œç¨‹åœ°å€
+  final int remotePort;        // è¿œç¨‹ç«¯å£
+  final String state;          // è¿æ¥çŠ¶æ€  final int processId;         // è¿›ç¨‹ID
+  final String processName;    // è¿›ç¨‹åç§°
 
   NetworkConnectionInfo({
     required this.protocol,
@@ -148,8 +168,8 @@ class NetworkConnectionInfo {
     required this.processId,
     required this.processName,
   });
-  
-  /// ×ª»»ÎªMap¸ñÊ½
+
+  /// è½¬æ¢ä¸ºMap
   Map<String, dynamic> toMap() {
     return {
       'protocol': protocol,
@@ -162,148 +182,142 @@ class NetworkConnectionInfo {
       'processName': processName,
     };
   }
+
+  /// ä»Mapåˆ›å»ºå®ä¾‹
+  factory NetworkConnectionInfo.fromMap(Map<String, dynamic> map) {
+    return NetworkConnectionInfo(
+      protocol: map['protocol'],
+      localAddress: map['localAddress'],
+      localPort: map['localPort'],
+      remoteAddress: map['remoteAddress'],
+      remotePort: map['remotePort'],
+      state: map['state'],
+      processId: map['processId'],
+      processName: map['processName'],
+    );
+  }
+
+  /// æ˜¯å¦ä¸ºæœ¬åœ°è¿æ¥  bool isLocalConnection() {
+    return remoteAddress == '127.0.0.1' || 
+           remoteAddress == 'localhost' ||
+           remoteAddress == '::1' ||
+           remoteAddress.startsWith('fe80:');
+  }
+
+  /// è·å–è¿æ¥æ–¹å‘  String getConnectionDirection() {
+    if (remoteAddress.isEmpty || remotePort == 0) {
+      return 'LISTENING';
+    } else if (isLocalConnection()) {
+      return 'LOCAL';
+    } else {
+      return 'EXTERNAL';
+    }
+  }
 }
 
-/// ÍøÂç¼à¿ØÆ÷Àà
+/// ç½‘ç»œç›‘æ§ç±»
 class NetworkMonitor {
-  /// µ¥ÀıÊµÀı
+  /// å•ä¾‹å®ä¾‹
   static final NetworkMonitor _instance = NetworkMonitor._internal();
-
-  /// ÉÏ´ÎÁ÷Á¿Í³¼ÆÊı¾İ
-  Map<String, NetworkTrafficStats>? _lastTrafficStats;
-
-  /// Á÷Á¿¼àÌı¶¨Ê±Æ÷
-  Timer? _trafficTimer;
-  
-  /// ¼à¿Ø×´Ì¬±êÖ¾
-  bool _isMonitoringTraffic = false;
-  
-  /// ÊÇ·ñÒÑ³õÊ¼»¯
-  bool _isInitialized = false;
-
-  /// Á÷Á¿±ä»¯»Øµ÷º¯Êı
-  Function(Map<String, Map<String, double>>)? _onTrafficUpdate;
-
-  /// Ë½ÓĞ¹¹Ôìº¯Êı
-  NetworkMonitor._internal();
-
-  /// »ñÈ¡µ¥ÀıÊµÀı
   factory NetworkMonitor() => _instance;
-
-  /// ³õÊ¼»¯ÍøÂç¼à¿ØÆ÷
-  void initialize() {
-    LogManager.logInfo('³õÊ¼»¯ÍøÂç¼à¿ØÆ÷', 'NetworkMonitor');
-    _isInitialized = true;
-  }
-
-  /// »ñÈ¡ÊÇ·ñÒÑ³õÊ¼»¯
-  bool get isInitialized => _isInitialized;
-
-  /// »ñÈ¡ÊÇ·ñÕıÔÚ¼à¿ØÁ÷Á¿
-  bool get isMonitoringTraffic => _isMonitoringTraffic;
-
-  /// ¿ªÊ¼¼à¿ØÍøÂçÁ÷Á¿
+  
+  NetworkMonitor._internal();
+  
+  /// æµé‡ç›‘æ§å®šæ—¶å™¨
+  Timer? _trafficMonitoringTimer;
+  
+  /// ä¸Šä¸€æ¬¡æµé‡ç»Ÿè®¡
+  Map<String, NetworkTrafficStats>? _previousTrafficStats;
+  
+  /// æµé‡å˜åŒ–ç›‘å¬å™¨
+  Function(Map<String, Map<String, double>>)? _onTrafficChanged;
+  
+  /// å¯åŠ¨æµé‡ç›‘æ§
   void startTrafficMonitoring({
     Duration interval = const Duration(seconds: 1),
-    required Function(Map<String, Map<String, double>>) onUpdate,
+    required Function(Map<String, Map<String, double>>) onTrafficChanged,
   }) {
-    LogManager.logInfo('¿ªÊ¼¼à¿ØÍøÂçÁ÷Á¿£¬¼ä¸ô: ${interval.inSeconds}Ãë', 'NetworkMonitor');
+    LogManager.logInfo('å¯åŠ¨æµé‡ç›‘æ§', 'NetworkMonitor');
     
-    _onTrafficUpdate = onUpdate;
+    // åœæ­¢ä¹‹å‰çš„ç›‘æ§   stopTrafficMonitoring();
     
-    // Í£Ö¹Ö®Ç°µÄ¶¨Ê±Æ÷
-    _stopTrafficMonitoring();
+    _onTrafficChanged = onTrafficChanged;
     
-    // Á¢¼´»ñÈ¡Ò»´Î³õÊ¼Êı¾İ
-    _updateTrafficStats();
-    
-    // ÉèÖÃ¶¨Ê±Æ÷
-    _trafficTimer = Timer.periodic(interval, (_) {
-      _updateTrafficStats();
+    // åˆå§‹åŒ–ä¸Šä¸€æ¬¡æµé‡ç»Ÿè®¡   getNetworkTrafficStats().then((stats) {
+      _previousTrafficStats = stats;
     });
-  }
-
-  /// Í£Ö¹¼à¿ØÍøÂçÁ÷Á¿
-  void stopTrafficMonitoring() {
-    LogManager.logInfo('Í£Ö¹¼à¿ØÍøÂçÁ÷Á¿', 'NetworkMonitor');
-    _stopTrafficMonitoring();
-  }
-
-  /// ÄÚ²¿Í£Ö¹¼à¿Ø·½·¨
-  void _stopTrafficMonitoring() {
-    _trafficTimer?.cancel();
-    _trafficTimer = null;
-  }
-
-  /// ¸üĞÂÁ÷Á¿Í³¼ÆÊı¾İ
-  Future<void> _updateTrafficStats() async {
-    try {
-      final currentStats = await getNetworkTrafficStats();
-      if (currentStats.isEmpty) return;
-
-      if (_lastTrafficStats != null && _onTrafficUpdate != null) {
-        final rates = <String, Map<String, double>>{};
-        
-        // ¼ÆËãÃ¿¸ö½Ó¿ÚµÄËÙÂÊ
-        for (final interfaceName in currentStats.keys) {
-          final currentStat = currentStats[interfaceName];
-          final previousStat = _lastTrafficStats![interfaceName];
-          
-          if (currentStat != null && previousStat != null) {
-            rates[interfaceName] = currentStat.calculateRates(previousStat);
-          }
-        }
-        
-        // µ÷ÓÃ»Øµ÷º¯Êı
-        _onTrafficUpdate!(rates);
+    
+    // è®¾ç½®å®šæ—¶ç›‘æ§    _trafficMonitoringTimer = Timer.periodic(interval, (_) async {
+      if (_previousTrafficStats == null) {
+        _previousTrafficStats = await getNetworkTrafficStats();
+        return;
       }
       
-      // ¸üĞÂÉÏ´ÎÍ³¼ÆÊı¾İ
-      _lastTrafficStats = currentStats;
-    } catch (e) {
-      LogManager.logError('¸üĞÂÁ÷Á¿Í³¼ÆÊ§°Ü: $e', 'NetworkMonitor');
-    }
+      final currentStats = await getNetworkTrafficStats();
+      final rates = <String, Map<String, double>>{};
+      
+      // è®¡ç®—å„æ¥å£çš„é€Ÿç‡
+      currentStats.forEach((interfaceName, currentStat) {
+        if (_previousTrafficStats!.containsKey(interfaceName)) {
+          final previousStat = _previousTrafficStats![interfaceName];
+          rates[interfaceName] = {
+            'sentRate': currentStat.calculateSentRate(previousStat),
+            'receivedRate': currentStat.calculateReceivedRate(previousStat),
+          };
+        }
+      });
+      
+      // é€šçŸ¥ç›‘å¬å™¨      _onTrafficChanged?.call(rates);
+      
+      // æ›´æ–°ä¸Šä¸€æ¬¡æµé‡ç»Ÿè®¡      _previousTrafficStats = currentStats;
+    });
   }
-
-  /// »ñÈ¡ÍøÂç½Ó¿ÚĞÅÏ¢ÁĞ±í
-  Future<List<NetworkInterfaceInfo>> getNetworkInterfaces() async {
-    LogManager.logInfo('»ñÈ¡ÍøÂç½Ó¿ÚĞÅÏ¢', 'NetworkMonitor');
+  
+  /// åœæ­¢æµé‡ç›‘æ§
+  void stopTrafficMonitoring() {
+    LogManager.logInfo('åœæ­¢æµé‡ç›‘æ§', 'NetworkMonitor');
     
-    try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        return await _getWindowsNetworkInterfaces();
-      } else if (!kIsWeb && io.Platform.isLinux) {
-        return await _getLinuxNetworkInterfaces();
-      } else if (!kIsWeb && io.Platform.isMacOS) {
-        return await _getMacOSNetworkInterfaces();
-      } else {
-        LogManager.logDebug('µ±Ç°²Ù×÷ÏµÍ³Æ½Ì¨: ${!kIsWeb ? io.Platform.operatingSystem : 'Web'}', 'NetworkMonitor');
-        return [];
-      }
-    } catch (e) {
-      LogManager.logError('»ñÈ¡ÍøÂç½Ó¿ÚĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
-      return [];
-    }
+    _trafficMonitoringTimer?.cancel();
+    _trafficMonitoringTimer = null;
+    _previousTrafficStats = null;
+    _onTrafficChanged = null;
   }
-
-  /// »ñÈ¡WindowsÍøÂç½Ó¿ÚĞÅÏ¢
-  Future<List<NetworkInterfaceInfo>> _getWindowsNetworkInterfaces() async {
-    // WebÆ½Ì¨²»Ö§³ÖProcess API
-    if (kIsWeb) {
-      LogManager.logDebug('WebÆ½Ì¨²»Ö§³Ö»ñÈ¡WindowsÍøÂç½Ó¿ÚĞÅÏ¢', 'NetworkMonitor');
-      return [];
-    }
+  
+  /// è·å–ç½‘ç»œæ¥å£åˆ—è¡¨
+  Future<List<NetworkInterfaceInfo>> getNetworkInterfaces() async {
+    LogManager.logInfo('è·å–ç½‘ç»œæ¥å£åˆ—è¡¨', 'NetworkMonitor');
     
     final interfaces = <NetworkInterfaceInfo>[];
     
     try {
-      LogManager.logDebug('¿ªÊ¼»ñÈ¡WindowsÍøÂç½Ó¿ÚĞÅÏ¢', 'NetworkMonitor');
-      // Ê¹ÓÃPowerShell»ñÈ¡ÍøÂç½Ó¿ÚĞÅÏ¢
+      if (!kIsWeb && io.Platform.isWindows) {
+        final windowsInterfaces = await _getWindowsNetworkInterfaces();
+        interfaces.addAll(windowsInterfaces);
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        final linuxInterfaces = await _getLinuxNetworkInterfaces();
+        interfaces.addAll(linuxInterfaces);
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        final macosInterfaces = await _getMacOSNetworkInterfaces();
+        interfaces.addAll(macosInterfaces);
+      }
+    } catch (e) {
+      LogManager.logError('è·å–ç½‘ç»œæ¥å£åˆ—è¡¨é”™è¯¯: $e', 'NetworkMonitor');
+    }
+    
+    return interfaces;
+  }
+  
+  /// è·å–Windowsç½‘ç»œæ¥å£ä¿¡æ¯
+  Future<List<NetworkInterfaceInfo>> _getWindowsNetworkInterfaces() async {
+    final interfaces = <NetworkInterfaceInfo>[];
+    
+    try {
+      // ä½¿ç”¨PowerShellè·å–ç½‘ç»œé€‚é…å™¨ä¿¡æ¯
       final result = await io.Process.run(
         'powershell',
         [
           '-Command',
-          'Get-NetAdapter | Select-Object Name, Description, MacAddress, Status, LinkSpeed, Mtu, InterfaceType | ConvertTo-Json'
+          'Get-NetAdapter | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, MTU | ConvertTo-Json'
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
@@ -312,8 +326,7 @@ class NetworkMonitor {
       if (result.exitCode == 0 && result.stdout.isNotEmpty) {
         final jsonData = jsonDecode(result.stdout);
         
-        // ´¦Àíµ¥¸ö½Ó¿ÚºÍ¶à¸ö½Ó¿ÚµÄÇé¿ö
-        final List<dynamic> adapters;
+        // å¤„ç†é€‚é…å™¨æ•°æ®ï¼Œç¡®ä¿æ˜¯åˆ—è¡¨æ ¼å¼        final List<dynamic> adapters;
         if (jsonData is List) {
           adapters = jsonData;
         } else if (jsonData is Map) {
@@ -323,292 +336,297 @@ class NetworkMonitor {
         }
         
         for (final adapter in adapters) {
-          // ½âÎö½Ó¿ÚÀàĞÍ
-          NetworkInterfaceType interfaceType = NetworkInterfaceType.unknown;
-          final typeValue = adapter['InterfaceType'];
-          if (typeValue is String) {
-            if (typeValue.contains('Ethernet')) {
-              interfaceType = NetworkInterfaceType.wired;
-            } else if (typeValue.contains('Wireless')) {
-              interfaceType = NetworkInterfaceType.wireless;
-            } else if (typeValue.contains('Loopback')) {
-              interfaceType = NetworkInterfaceType.loopback;
-            } else if (typeValue.contains('Virtual')) {
-              interfaceType = NetworkInterfaceType.virtual;
-            }
+          final name = adapter['Name'] ?? '';
+          final description = adapter['InterfaceDescription'] ?? '';
+          final macAddress = adapter['MacAddress'] ?? '';
+          final status = adapter['Status'] ?? '';
+          final linkSpeed = adapter['LinkSpeed'] ?? '';
+          final mtu = adapter['MTU'] ?? 1500;
+          
+          // è§£æé“¾æ¥é€Ÿåº¦          int speedMbps = 0;
+          final speedMatch = RegExp(r'(\d+)').firstMatch(linkSpeed);
+          if (speedMatch != null) {
+            speedMbps = int.tryParse(speedMatch.group(1)!) ?? 0;
           }
           
-          // »ñÈ¡IPµØÖ·
-          final ipv4Addresses = <String>[];
-          final ipv6Addresses = <String>[];
+          // ç¡®å®šæ¥å£ç±»å‹
+          NetworkInterfaceType type = NetworkInterfaceType.other;
+          final lowerDescription = description.toLowerCase();
+          if (lowerDescription.contains('wifi') || lowerDescription.contains('wireless')) {
+            type = NetworkInterfaceType.wifi;
+          } else if (lowerDescription.contains('ethernet') || lowerDescription.contains('eth')) {
+            type = NetworkInterfaceType.ethernet;
+          } else if (lowerDescription.contains('bluetooth')) {
+            type = NetworkInterfaceType.bluetooth;
+          } else if (lowerDescription.contains('loopback') || name.toLowerCase().contains('loopback')) {
+            type = NetworkInterfaceType.loopback;
+          } else if (lowerDescription.contains('vpn')) {
+            type = NetworkInterfaceType.vpn;
+          }
           
-          final ipResult = await io.Process.run(
+          // è·å–IPåœ°å€ä¿¡æ¯          final ipResult = await io.Process.run(
             'powershell',
             [
               '-Command',
-              "Get-NetIPAddress -InterfaceAlias \"${adapter['Name']}\" | Select-Object IPAddress, AddressFamily | ConvertTo-Json"
+              "Get-NetIPAddress -InterfaceAlias '$name' | Where-Object { \$_.AddressFamily -eq 'IPv4' -or \$_.AddressFamily -eq 'IPv6' } | Select-Object IPAddress, AddressFamily | ConvertTo-Json"
             ],
             stdoutEncoding: utf8,
-            stderrEncoding: utf8,
           );
           
-          if (ipResult.exitCode == 0 && ipResult.stdout.isNotEmpty) {
-            final ipJsonData = jsonDecode(ipResult.stdout);
-            
-            // ´¦Àíµ¥¸öIPºÍ¶à¸öIPµÄÇé¿ö
-            final List<dynamic> ips;
-            if (ipJsonData is List) {
-              ips = ipJsonData;
-            } else if (ipJsonData is Map) {
-              ips = [ipJsonData];
-            } else {
-              ips = [];
-            }
-            
-            for (final ip in ips) {
-              if (ip['AddressFamily'] == 2) {
-                ipv4Addresses.add(ip['IPAddress']);
-              } else if (ip['AddressFamily'] == 23) {
-                ipv6Addresses.add(ip['IPAddress']);
-              }
-            }
-          }
+          final ipv4Addresses = <String>[];
+          final ipv6Addresses = <String>[];
           
-          // ½âÎöÍøËÙ
-          int speedMbps = 0;
-          final speedStr = adapter['LinkSpeed'];
-          if (speedStr is String) {
-            final match = RegExp(r'(\d+)').firstMatch(speedStr);
-            if (match != null) {
-              speedMbps = int.tryParse(match.group(1)!) ?? 0;
+          if (ipResult.exitCode == 0 && ipResult.stdout.isNotEmpty) {
+            try {
+              final ipJsonData = jsonDecode(ipResult.stdout);
+              
+              final List<dynamic> ipAddresses;
+              if (ipJsonData is List) {
+                ipAddresses = ipJsonData;
+              } else if (ipJsonData is Map) {
+                ipAddresses = [ipJsonData];
+              } else {
+                ipAddresses = [];
+              }
+              
+              for (final ip in ipAddresses) {
+                final address = ip['IPAddress'] ?? '';
+                final addressFamily = ip['AddressFamily'] ?? '';
+                
+                if (addressFamily == 'IPv4') {
+                  ipv4Addresses.add(address);
+                } else if (addressFamily == 'IPv6') {
+                  ipv6Addresses.add(address);
+                }
+              }
+            } catch (e) {
+              LogManager.logDebug('è§£æIPåœ°å€é”™è¯¯: $e', 'NetworkMonitor');
             }
           }
           
           interfaces.add(NetworkInterfaceInfo(
-            name: adapter['Name'] ?? '',
-            description: adapter['Description'] ?? '',
-            macAddress: adapter['MacAddress'] ?? '',
-            type: interfaceType,
-            isActive: adapter['Status'] == 'Up',
+            name: name,
+            description: description,
+            macAddress: macAddress,
+            type: type,
+            isActive: status == 'Up',
             ipv4Addresses: ipv4Addresses,
             ipv6Addresses: ipv6Addresses,
             speedMbps: speedMbps,
-            mtu: adapter['Mtu'] ?? 1500,
+            mtu: mtu,
           ));
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡WindowsÍøÂç½Ó¿ÚĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–Windowsç½‘ç»œæ¥å£ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return interfaces;
   }
-
-  /// »ñÈ¡LinuxÍøÂç½Ó¿ÚĞÅÏ¢
+  
+  /// è·å–Linuxç½‘ç»œæ¥å£ä¿¡æ¯
   Future<List<NetworkInterfaceInfo>> _getLinuxNetworkInterfaces() async {
-    // WebÆ½Ì¨²»Ö§³ÖÎÄ¼şÏµÍ³²Ù×÷
-    if (kIsWeb) {
-      LogManager.logDebug('WebÆ½Ì¨²»Ö§³Ö»ñÈ¡LinuxÍøÂç½Ó¿ÚĞÅÏ¢', 'NetworkMonitor');
-      return [];
-    }
-    
     final interfaces = <NetworkInterfaceInfo>[];
     
     try {
-      // ¶ÁÈ¡/proc/net/dev»ñÈ¡ÍøÂç½Ó¿ÚĞÅÏ¢
-    final devFile = io.File('/proc/net/dev');
-      final content = await devFile.readAsString();
-      
-      final lines = content.split('\n');
-      
-      // Ìø¹ı±êÌâĞĞ
-      for (int i = 2; i < lines.length; i++) {
-        final line = lines[i].trim();
-        if (line.isEmpty) continue;
-        
-        final parts = line.split(':');
-        if (parts.length < 2) continue;
-        
-        final interfaceName = parts[0].trim();
-        
-        // »ñÈ¡½Ó¿ÚÏêÏ¸ĞÅÏ¢
-        final info = await _getLinuxInterfaceDetails(interfaceName);
-        if (info != null) {
-          interfaces.add(info);
-        }
-      }
-    } catch (e) {
-      LogManager.logError('»ñÈ¡LinuxÍøÂç½Ó¿ÚĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
-    }
-    
-    return interfaces;
-  }
-
-  /// »ñÈ¡Linux½Ó¿ÚÏêÏ¸ĞÅÏ¢
-  Future<NetworkInterfaceInfo?> _getLinuxInterfaceDetails(String interfaceName) async {
-    try {
-      // È·¶¨½Ó¿ÚÀàĞÍ
-      NetworkInterfaceType type = NetworkInterfaceType.unknown;
-      
-      if (interfaceName == 'lo') {
-        type = NetworkInterfaceType.loopback;
-      } else {
-        // ¼ì²éÊÇ·ñÎªÎŞÏß½Ó¿Ú
-      final wirelessPath = io.Directory('/sys/class/net/$interfaceName/wireless');
-        if (await wirelessPath.exists()) {
-          type = NetworkInterfaceType.wireless;
-        } else {
-          // ¼ì²éÊÇ·ñÎªĞéÄâ½Ó¿Ú
-      final virtualFile = io.File('/sys/class/net/$interfaceName/device');
-          if (!await virtualFile.exists()) {
-            type = NetworkInterfaceType.virtual;
-          } else {
-            type = NetworkInterfaceType.wired;
-          }
-        }
-      }
-      
-      // »ñÈ¡MACµØÖ·
-      final macFile = io.File('/sys/class/net/$interfaceName/address');
-      String macAddress = '';
-      if (await macFile.exists()) {
-        macAddress = await macFile.readAsString().then((value) => value.trim());
-      }
-      
-      // »ñÈ¡MTU
-      final mtuFile = io.File('/sys/class/net/$interfaceName/mtu');
-      int mtu = 1500;
-      if (await mtuFile.exists()) {
-        final mtuStr = await mtuFile.readAsString().then((value) => value.trim());
-        mtu = int.tryParse(mtuStr) ?? 1500;
-      }
-      
-      // ¼ì²é½Ó¿ÚÊÇ·ñ¼¤»î
-      final operstateFile = io.File('/sys/class/net/$interfaceName/operstate');
-      bool isActive = false;
-      if (await operstateFile.exists()) {
-        final state = await operstateFile.readAsString().then((value) => value.trim());
-        isActive = state == 'up';
-      }
-      
-      // »ñÈ¡IPµØÖ·
-      final ipv4Addresses = <String>[];
-      final ipv6Addresses = <String>[];
-      
-      if (!kIsWeb) {
-        final interfaces = await io.NetworkInterface.list();
-        for (final interface in interfaces) {
-          if (interface.name == interfaceName) {
-            for (final address in interface.addresses) {
-              if (address.address.contains(':')) {
-                ipv6Addresses.add(address.address);
-              } else {
-                ipv4Addresses.add(address.address);
-              }
-            }
-            break;
-          }
-        }
-      }
-      
-      // »ñÈ¡ÍøËÙ£¨ĞèÒªsudoÈ¨ÏŞ£©
-      int speedMbps = 0;
-      if (!kIsWeb) {
-        try {
-          final result = await io.Process.run(
-          'cat',
-          ['/sys/class/net/$interfaceName/speed'],
-          stdoutEncoding: utf8,
-        );
-        if (result.exitCode == 0) {
-          speedMbps = int.tryParse(result.stdout.trim()) ?? 0;
-        }
-        } catch (e) {
-          // »ñÈ¡ËÙ¶ÈÊ§°Ü£¬ºöÂÔ´íÎó
-        }
-      }
-      
-      return NetworkInterfaceInfo(
-        name: interfaceName,
-        description: interfaceName, // LinuxÉÏÃ»ÓĞÖ±½ÓµÄÃèÊöĞÅÏ¢
-        macAddress: macAddress,
-        type: type,
-        isActive: isActive,
-        ipv4Addresses: ipv4Addresses,
-        ipv6Addresses: ipv6Addresses,
-        speedMbps: speedMbps,
-        mtu: mtu,
-      );
-    } catch (e) {
-      LogManager.logError('»ñÈ¡Linux½Ó¿ÚÏêÏ¸ĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
-      return null;
-    }
-  }
-
-  /// »ñÈ¡MacOSÍøÂç½Ó¿ÚĞÅÏ¢
-  Future<List<NetworkInterfaceInfo>> _getMacOSNetworkInterfaces() async {
-    // WebÆ½Ì¨²»Ö§³ÖProcess API
-    if (kIsWeb) {
-      LogManager.logDebug('WebÆ½Ì¨²»Ö§³Ö»ñÈ¡MacOSÍøÂç½Ó¿ÚĞÅÏ¢', 'NetworkMonitor');
-      return [];
-    }
-    
-    final interfaces = <NetworkInterfaceInfo>[];
-    
-    try {
-      // Ê¹ÓÃnetworksetupÃüÁî»ñÈ¡½Ó¿ÚĞÅÏ¢
-      final result = await io.Process.run(
-        'networksetup',
-        ['-listallhardwareports'],
+      // ä½¿ç”¨ifconfigè·å–ç½‘ç»œæ¥å£ä¿¡æ¯      final result = await io.Process.run(
+        'ifconfig',
+        ['-a'],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
       );
       
       if (result.exitCode == 0) {
         final output = result.stdout;
-        final sections = output.split('\n\n');
+        final interfaceBlocks = output.split('\n\n');
         
-        for (final section in sections) {
-          if (section.isEmpty) continue;
+        for (final block in interfaceBlocks) {
+          if (block.trim().isEmpty) continue;
           
-          final lines = section.split('\n');
-          String name = '';
-          String description = '';
-          String macAddress = '';
+          final lines = block.split('\n');
+          if (lines.isEmpty) continue;
           
-          for (final line in lines) {
-            if (line.startsWith('Hardware Port:')) {
-              description = line.substring('Hardware Port:'.length).trim();
-            } else if (line.startsWith('Device:')) {
-              name = line.substring('Device:'.length).trim();
-            } else if (line.startsWith('Ethernet Address:')) {
-              macAddress = line.substring('Ethernet Address:'.length).trim();
+          // æå–æ¥å£åç§°
+          final nameMatch = RegExp(r'^(\S+):').firstMatch(lines[0]);
+          if (nameMatch == null) continue;
+          
+          final name = nameMatch.group(1)!;
+          
+          // ä¿ç•™æœ¬åœ°å›ç¯æ¥å£
+          // if (name == 'lo') continue;
+          
+          // æå–MACåœ°å€          String macAddress = '';
+          final macMatch = RegExp(r'ether\s+([0-9a-fA-F:]+)').firstMatch(block);
+          if (macMatch != null) {
+            macAddress = macMatch.group(1)!;
+          }
+          
+          // æå–IPv4åœ°å€          final ipv4Addresses = <String>[];
+          final ipv4Matches = RegExp(r'inet\s+([0-9.]+)').allMatches(block);
+          for (final match in ipv4Matches) {
+            if (match.groupCount >= 1) {
+              ipv4Addresses.add(match.group(1)!);
             }
           }
           
-          if (name.isNotEmpty) {
-            // È·¶¨½Ó¿ÚÀàĞÍ
-            NetworkInterfaceType type = NetworkInterfaceType.unknown;
-            if (name == 'lo0') {
-              type = NetworkInterfaceType.loopback;
-            } else if (name.startsWith('en')) {
-              type = NetworkInterfaceType.wired;
-            } else if (name.startsWith('wi')) {
-              type = NetworkInterfaceType.wireless;
-            } else if (name.startsWith('utun')) {
-              type = NetworkInterfaceType.virtual;
+          // æå–IPv6åœ°å€          final ipv6Addresses = <String>[];
+          final ipv6Matches = RegExp(r'inet6\s+([a-fA-F0-9:]+)').allMatches(block);
+          for (final match in ipv6Matches) {
+            if (match.groupCount >= 1) {
+              ipv6Addresses.add(match.group(1)!);
+            }
+          }
+          
+          // æå–MTU
+          int mtu = 1500;
+          final mtuMatch = RegExp(r'mtu\s+(\d+)').firstMatch(block);
+          if (mtuMatch != null && mtuMatch.groupCount >= 1) {
+            mtu = int.tryParse(mtuMatch.group(1)!) ?? 1500;
+          }
+          
+          // ç¡®å®šæ¥å£æ˜¯å¦è¿æ¥
+          bool isActive = block.contains('UP');
+          
+          // ç¡®å®šæ¥å£ç±»å‹          NetworkInterfaceType type = NetworkInterfaceType.other;
+          if (name.startsWith('wlan') || name.startsWith('wl')) {
+            type = NetworkInterfaceType.wifi;
+          } else if (name.startsWith('eth') || name.startsWith('en')) {
+            type = NetworkInterfaceType.ethernet;
+          } else if (name.startsWith('lo')) {
+            type = NetworkInterfaceType.loopback;
+          } else if (name.startsWith('bt')) {
+            type = NetworkInterfaceType.bluetooth;
+          } else if (name.contains('tun') || name.contains('tap')) {
+            type = NetworkInterfaceType.vpn;
+          }
+          
+          // è·å–æ¥å£æè¿°
+          String description = name;
+          try {
+            final sysClassPath = '/sys/class/net/$name/device/uevent';
+            final sysClassFile = io.File(sysClassPath);
+            if (await sysClassFile.exists()) {
+              final content = await sysClassFile.readAsString();
+              final modaliasMatch = RegExp(r'MODALIAS=(\S+)').firstMatch(content);
+              if (modaliasMatch != null) {
+                description = modaliasMatch.group(1)!;
+              }
+            }
+          } catch (e) {
+            LogManager.logDebug('è·å–Linuxæ¥å£æè¿°é”™è¯¯: $e', 'NetworkMonitor');
+          }
+          
+          // è·å–é€Ÿåº¦ä¿¡æ¯
+          int speedMbps = 0;
+          try {
+            final speedFile = io.File('/sys/class/net/$name/speed');
+            if (await speedFile.exists()) {
+              final speedStr = await speedFile.readAsString();
+              speedMbps = int.tryParse(speedStr.trim()) ?? 0;
+            }
+          } catch (e) {
+            LogManager.logDebug('è·å–Linuxæ¥å£é€Ÿåº¦é”™è¯¯: $e', 'NetworkMonitor');
+          }
+          
+          interfaces.add(NetworkInterfaceInfo(
+            name: name,
+            description: description,
+            macAddress: macAddress,
+            type: type,
+            isActive: isActive,
+            ipv4Addresses: ipv4Addresses,
+            ipv6Addresses: ipv6Addresses,
+            speedMbps: speedMbps,
+            mtu: mtu,
+          ));
+        }
+      }
+    } catch (e) {
+      LogManager.logError('è·å–Linuxç½‘ç»œæ¥å£ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
+    }
+    
+    return interfaces;
+  }
+  
+  /// è·å–macOSç½‘ç»œæ¥å£ä¿¡æ¯
+  Future<List<NetworkInterfaceInfo>> _getMacOSNetworkInterfaces() async {
+    final interfaces = <NetworkInterfaceInfo>[];
+    
+    try {
+      // ä½¿ç”¨networksetupè·å–ç½‘ç»œæœåŠ¡åˆ—è¡¨      final result = await io.Process.run(
+        'networksetup',
+        ['-listallnetworkservices'],
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      );
+      
+      if (result.exitCode == 0) {
+        final output = result.stdout;
+        final lines = output.split('\n');
+        
+        // è·³è¿‡æ ‡é¢˜è¡Œï¼Œä»ç¬¬ä¸‰è¡Œå¼€å§‹å¤„ç†
+        for (int i = 2; i < lines.length; i++) {
+          final name = lines[i].trim();
+          if (name.isEmpty) continue;
+          
+          // è·³è¿‡è¢«ç¦ç”¨çš„æœåŠ¡(ä»¥*å¼€å¤´)          if (name.startsWith('*')) continue;
+          
+          try {
+            // è·å–ç¡¬ä»¶ç«¯å£ä¿¡æ¯            final hardwareResult = await io.Process.run(
+              'networksetup',
+              ['-gethardwareport', name],
+              stdoutEncoding: utf8,
+            );
+            
+            String deviceName = '';
+            final deviceMatch = RegExp(r'Device: (.+)').firstMatch(hardwareResult.stdout);
+            if (deviceMatch != null && deviceMatch.groupCount >= 1) {
+              deviceName = deviceMatch.group(1)!;
+            } else {
+              continue;
             }
             
-            // ¼ì²é½Ó¿ÚÊÇ·ñ¼¤»î
-            final statusResult = await io.Process.run(
+            // æå–MACåœ°å€            String macAddress = '';
+            final macResult = await io.Process.run(
+              'ifconfig',
+              [deviceName],
+              stdoutEncoding: utf8,
+            );
+            
+            final macMatch = RegExp(r'ether\s+([0-9a-fA-F:]+)').firstMatch(macResult.stdout);
+            if (macMatch != null && macMatch.groupCount >= 1) {
+              macAddress = macMatch.group(1)!;
+            }
+            
+            // ç¡®å®šæ¥å£ç±»å‹            NetworkInterfaceType type = NetworkInterfaceType.other;
+            if (deviceName.startsWith('en') && deviceName.length > 2) {
+              final thirdChar = deviceName[2];
+              if (thirdChar == '0' || thirdChar == '1') {
+                // æœ‰çº¿ç½‘ç»œ                type = NetworkInterfaceType.ethernet;
+              } else if (thirdChar == 's') {
+                // Thunderbolt
+                type = NetworkInterfaceType.ethernet;
+              }
+            } else if (deviceName.startsWith('en')) {
+              type = NetworkInterfaceType.ethernet;
+            } else if (deviceName.startsWith('wl')) {
+              type = NetworkInterfaceType.wifi;
+            } else if (deviceName.startsWith('lo')) {
+              type = NetworkInterfaceType.loopback;
+            } else if (deviceName.startsWith('utun')) {
+              type = NetworkInterfaceType.vpn;
+            }
+            
+            // é–¼æƒ§å˜²è¤°å›¬å¹’éŠ‰ãƒ¥ç¶“é–¹è¯²ç¹—é«?            String description = name;
+            
+            // é–¹æ’å„±è¤°æ¶™æ§¸éšï¹€â”‘éˆ§î„€Ãº?            final statusResult = await io.Process.run(
               'ifconfig',
               [name],
               stdoutEncoding: utf8,
             );
             bool isActive = statusResult.stdout.contains('status: active');
             
-            // »ñÈ¡IPµØÖ·
-            final ipv4Addresses = <String>[];
+            // é–¼æƒ§å˜²è¤°å˜”Pé–¸ï¸½æ¾˜å¨¼?            final ipv4Addresses = <String>[];
             final ipv6Addresses = <String>[];
             
             final ifconfigResult = await io.Process.run(
@@ -618,8 +636,7 @@ class NetworkMonitor {
             );
             
             final ifconfigOutput = ifconfigResult.stdout;
-            // Æ¥ÅäIPv4µØÖ·
-            final ipv4Regex = RegExp(r'inet\s+([\d.]+)');
+            // é–¸æ §ç¶Šé˜î—¯Pv4é–¸ï¸½æ¾˜å¨¼?            final ipv4Regex = RegExp(r'inet\s+([\d.]+)');
             final ipv4Matches = ipv4Regex.allMatches(ifconfigOutput);
             for (final match in ipv4Matches) {
               if (match.groupCount >= 1) {
@@ -627,8 +644,7 @@ class NetworkMonitor {
               }
             }
             
-            // Æ¥ÅäIPv6µØÖ·
-            final ipv6Regex = RegExp(r'inet6\s+([a-fA-F0-9:]+)');
+            // é–¸æ §ç¶Šé˜î—¯Pv6é–¸ï¸½æ¾˜å¨¼?            final ipv6Regex = RegExp(r'inet6\s+([a-fA-F0-9:]+)');
             final ipv6Matches = ipv6Regex.allMatches(ifconfigOutput);
             for (final match in ipv6Matches) {
               if (match.groupCount >= 1) {
@@ -636,7 +652,7 @@ class NetworkMonitor {
               }
             }
             
-            // »ñÈ¡MTU
+            // é–¼æƒ§å˜²è¤°å˜™TU
             int mtu = 1500;
             final mtuRegex = RegExp(r'mtu\s+(\d+)');
             final mtuMatch = mtuRegex.firstMatch(ifconfigOutput);
@@ -644,19 +660,17 @@ class NetworkMonitor {
               mtu = int.tryParse(mtuMatch.group(1)!) ?? 1500;
             }
             
-            // »ñÈ¡ÍøËÙ
+            // è·å–ç½‘ç»œé€Ÿåº¦
             int speedMbps = 0;
             try {
-              // Ê¹ÓÃsystem_profiler»ñÈ¡ÍøÂç½Ó¿ÚÏêÏ¸ĞÅÏ¢
-              final spResult = await io.Process.run(
+              // ä½¿ç”¨system_profileré–¼æƒ§å˜²è¤°å›©ç´”é´çŠµæ•é–¹æ’å„±è¤°æ¶šæ‹ é””å‰§çŸå¨£å›£å‰æµ¼?              final spResult = await io.Process.run(
                 'system_profiler',
                 ['SPNetworkDataType'],
                 stdoutEncoding: utf8,
               );
               
               final spOutput = spResult.stdout;
-              // ²éÕÒµ±Ç°½Ó¿ÚµÄÍøËÙĞÅÏ¢
-              final speedRegex = RegExp(r'Link Speed: ([\d]+) Mbps');
+              // é–¹å«å„³é©å²ƒãé¾å†²î–…é–¹æ’å„±è¤°æ¶¢æƒƒé•îˆ—å“é”å³°î†Šå¨£å›£å‰æµ¼?              final speedRegex = RegExp(r'Link Speed: ([\d]+) Mbps');
               final sectionRegex = RegExp(r'\b$name\b[\s\S]+?(?=\n\n\S|$)');
               final sectionMatch = sectionRegex.firstMatch(spOutput);
               
@@ -668,7 +682,7 @@ class NetworkMonitor {
                 }
               }
               
-              // Èç¹ûsystem_profilerÊ§°Ü£¬³¢ÊÔÊ¹ÓÃnetworksetup
+              // å©µâ€³å€¹éå¡»ystem_profileré–¿æ¬’î‡¤é–¿æ¶˜è‹¯é¨å‰§æ‹ é‡æ°¬â–é–»â‘©æš˜etworksetup
               if (speedMbps == 0) {
                 final nsResult = await io.Process.run(
                   'networksetup',
@@ -677,15 +691,15 @@ class NetworkMonitor {
                 );
                 
                 if (nsResult.stdout.contains('Active') && name.startsWith('en')) {
-                  // ¼ÙÉèÓĞÏßÍøÂçµÄÄ¬ÈÏËÙ¶È
-                  speedMbps = 1000; // Ä¬ÈÏ1Gbps
+                  // é–ºå î˜±é¤åº£ç´”é´çŠµæ•é–»ã„¥å«°ç»®îˆœæ‹‹éŠˆå¤†å“é”å³°î†Š
+                  speedMbps = 1000; // å§’æ¶™îŸˆé¡“?Gbps
                 } else if (nsResult.stdout.contains('Active') && name.startsWith('wi')) {
-                  // ¼ÙÉèÎŞÏßÍøÂçµÄÄ¬ÈÏËÙ¶È
-                  speedMbps = 54; // Ä¬ÈÏ54Mbps
+                  // é–ºå†ªå§·é¤åº£ç´”é´çŠµæ•é–»ã„¥å«°ç»®îˆœæ‹‹éŠˆå¤†å“é”å³°î†Š
+                  speedMbps = 54; // å§’æ¶™îŸˆé¡“?4Mbps
                 }
               }
             } catch (e) {
-              LogManager.logDebug('»ñÈ¡MacOSÍøÂç½Ó¿ÚËÙ¶ÈÊ§°Ü: $e', 'NetworkMonitor');
+              LogManager.logDebug('è·å–MacOSç½‘ç»œæ¥å£é€Ÿåº¦é”™è¯¯: $e', 'NetworkMonitor');
             }
             
             interfaces.add(NetworkInterfaceInfo(
@@ -699,19 +713,22 @@ class NetworkMonitor {
               speedMbps: speedMbps,
               mtu: mtu,
             ));
+          } catch (e) {
+            LogManager.logDebug('å¤„ç†MacOSæ¥å£ $name é”™è¯¯: $e', 'NetworkMonitor');
+            continue;
           }
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡MacOSÍøÂç½Ó¿ÚĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–MacOSç½‘ç»œæ¥å£ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return interfaces;
   }
-
-  /// »ñÈ¡ÍøÂçÁ÷Á¿Í³¼ÆĞÅÏ¢
+  
+  /// è·å–ç½‘ç»œæµé‡ç»Ÿè®¡ä¿¡æ¯
   Future<Map<String, NetworkTrafficStats>> getNetworkTrafficStats() async {
-    LogManager.logInfo('»ñÈ¡ÍøÂçÁ÷Á¿Í³¼ÆĞÅÏ¢', 'NetworkMonitor');
+    LogManager.logInfo('è·å–ç½‘ç»œæµé‡ç»Ÿè®¡ä¿¡æ¯', 'NetworkMonitor');
     
     final stats = <String, NetworkTrafficStats>{};
     
@@ -727,19 +744,18 @@ class NetworkMonitor {
         stats.addAll(macosStats);
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡ÍøÂçÁ÷Á¿Í³¼ÆÊ§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–ç½‘ç»œæµé‡ç»Ÿè®¡ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return stats;
   }
-
-  /// »ñÈ¡WindowsÍøÂçÁ÷Á¿Í³¼Æ
+  
+  /// è·å–Windowsç½‘ç»œæµé‡ç»Ÿè®¡
   Future<Map<String, NetworkTrafficStats>> _getWindowsNetworkTrafficStats() async {
     final stats = <String, NetworkTrafficStats>{};
     
     try {
-      // Ê¹ÓÃPowerShell»ñÈ¡ÍøÂçÊÊÅäÆ÷Í³¼ÆĞÅÏ¢
-      final result = await io.Process.run(
+      // ä½¿ç”¨PowerShellè·å–ç½‘ç»œé€‚é…å™¨ç»Ÿè®¡ä¿¡æ¯      final result = await io.Process.run(
         'powershell',
         [
           '-Command',
@@ -752,8 +768,7 @@ class NetworkMonitor {
       if (result.exitCode == 0 && result.stdout.isNotEmpty) {
         final jsonData = jsonDecode(result.stdout);
         
-        // ´¦Àíµ¥¸ö½Ó¿ÚºÍ¶à¸ö½Ó¿ÚµÄÇé¿ö
-        final List<dynamic> adapters;
+        // å©¢è·ºå«®é®å©‡å´¡é‡æ°¶åš‹é–¹æ’å„±è¤°æ¶¢å´ªçç­‹æ¨‹å¨‘æ“ƒäºç”¯æ’®å´£é”å›¨ç•±é–¹îˆšæ‡é ?        final List<dynamic> adapters;
         if (jsonData is List) {
           adapters = jsonData;
         } else if (jsonData is Map) {
@@ -781,25 +796,24 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡WindowsÍøÂçÁ÷Á¿Í³¼ÆÊ§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–Windowsç½‘ç»œæµé‡ç»Ÿè®¡é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return stats;
   }
-
-  /// »ñÈ¡LinuxÍøÂçÁ÷Á¿Í³¼Æ
+  
+  /// è·å–Linuxç½‘ç»œæµé‡ç»Ÿè®¡
   Future<Map<String, NetworkTrafficStats>> _getLinuxNetworkTrafficStats() async {
     final stats = <String, NetworkTrafficStats>{};
     
     try {
-      // ¶ÁÈ¡/proc/net/dev»ñÈ¡Á÷Á¿Í³¼Æ
-    final devFile = io.File('/proc/net/dev');
+      // è¯»å–/proc/net/devæ–‡ä»¶è·å–ç½‘ç»œé€‚é…å™¨ç»Ÿè®¡ä¿¡æ¯
+      final devFile = io.File('/proc/net/dev');
       final content = await devFile.readAsString();
       
       final lines = content.split('\n');
       
-      // Ìø¹ı±êÌâĞĞ
-      for (int i = 2; i < lines.length; i++) {
+      // è·³è¿‡æ ‡é¢˜è¡Œ      for (int i = 2; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
         
@@ -825,18 +839,18 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡LinuxÍøÂçÁ÷Á¿Í³¼ÆÊ§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('é‘¾å³°å½‡Linuxç¼ƒæˆ ç²¶å¨´ä¾€å™ºç¼ç†»î…¸é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return stats;
   }
-
-  /// »ñÈ¡MacOSÍøÂçÁ÷Á¿Í³¼Æ
+  
+  /// é–¼æƒ§å˜²è¤°å˜™acOSç¼‚å†©å¹ç»®è·ºÃ¹æ¸šâ‚¬é£è™¹ç´’é”æ´»å€
   Future<Map<String, NetworkTrafficStats>> _getMacOSNetworkTrafficStats() async {
     final stats = <String, NetworkTrafficStats>{};
     
     try {
-      // Ê¹ÓÃnetstatÃüÁî»ñÈ¡»ù±¾ÍøÂçÍ³¼Æ
+      // ä½¿ç”¨netstaté–¸æ¶™åé¶ã‚‰æ‡¢å®„æ¿çµ¿ç¼‚å†©å¹ç»®è·ºÃ¹æ¸šâ‚¬é£è™¹ç´’é”æ´»å€
       final result = await io.Process.run(
         'netstat',
         ['-ibn'],
@@ -847,8 +861,7 @@ class NetworkMonitor {
       if (result.exitCode == 0) {
         final lines = result.stdout.split('\n');
         
-        // ³¢ÊÔÍ¨¹ısysctl»ñÈ¡¸üÏêÏ¸µÄ´íÎóºÍ¶ª°üĞÅÏ¢
-        final sysctlResult = await io.Process.run(
+        // é–¸æ°¬æœ¬å¦å‚æŸ…å§˜å´‡ç®–sysctlé–¼æƒ§å˜²è¤°å›¬å¼´çº¾å¬µåšŠç¼‚ä½¸æ£›å¨ˆæˆ¦å¹’éŠ‰ï¸½æšªé–¸æ»ƒè‹¯è¤°å‚æŸ…æµ£è§„æ®¶é–¹?        final sysctlResult = await io.Process.run(
           'sysctl',
           ['-a'],
           stdoutEncoding: utf8,
@@ -856,8 +869,7 @@ class NetworkMonitor {
         
         final sysctlOutput = sysctlResult.stdout;
         
-        // Ìø¹ı±êÌâĞĞ
-        for (int i = 1; i < lines.length; i++) {
+        // è·³è¿‡æ ‡é¢˜è¡Œ        for (int i = 1; i < lines.length; i++) {
           final line = lines[i].trim();
           if (line.isEmpty || line.startsWith('--')) continue;
           
@@ -865,13 +877,11 @@ class NetworkMonitor {
           if (parts.length >= 10) {
             final interfaceName = parts[0];
             
-            // ³¢ÊÔ´Ósysctl»ñÈ¡¸ü×¼È·µÄ´íÎóºÍ¶ª°üÊı¾İ
-            int errorsReceived = int.tryParse(parts[2]) ?? 0;
-            int errorsSent = errorsReceived; // Ä¬ÈÏÎª½ÓÊÕ´íÎóÖµ
-            int droppedReceived = 0;
+            // éå¿”ç¹†é¦îˆ›ç¦’å®¸æ¢±sctlé–¼æƒ§å˜²è¤°å›¬å¼´é‰æˆæ«™ç»¾î…§å–šå¨ˆæˆ¦å¹’éŠ‰ï¸½æšªé–¸æ»ƒè‹¯è¤°å‚æŸ…æ¸šâ‚¬éå©„æ‹ ?            int errorsReceived = int.tryParse(parts[2]) ?? 0;
+            int errorsSent = errorsReceived; // å§’æ¶™îŸˆé¡“ç»˜ç¨‰é‘æ¨ºå¤é–ºâ‚¬ç’ºå“„ç…‚é–»ã„¥å«¬éˆ§?            int droppedReceived = 0;
             int droppedSent = 0;
             
-            // ´ÓsysctlÊä³öÖĞÌáÈ¡¸üÏêÏ¸µÄÍ³¼ÆĞÅÏ¢
+            // å¨´çŠ²çªysctlé‰å ŸæŒ¸é¤î…Ÿç¨‰é¡“â€³ç®¯é–¸æ¬ç‰é¡•æ¶šç´’é¡æ¬ç•±ç¼‚ä½ºå–•é¡“å‘Šç©±éˆ©å†§ç´–
             final interfaceRegex = RegExp(r'net\.stat\.interface\.$interfaceName\.(.+?)=(\d+)');
             final matches = interfaceRegex.allMatches(sysctlOutput);
             
@@ -880,8 +890,7 @@ class NetworkMonitor {
                 final key = match.group(1)!;
                 final value = int.tryParse(match.group(2)!) ?? 0;
                 
-                // ¸ù¾İsysctl¼üÃûÓ³Éäµ½¶ÔÓ¦µÄÍ³¼ÆÊı¾İ
-                if (key == 'ierrors') {
+                // éå¿“æ•„ysctlé—æ¬¾å–—å¦²Ñ…äº¸é•î‚¢ç…‚éç”µæ‡“ç»¨æŸ¥æƒƒé•î… åŸ é ä½²â‚¬å´‡æ‘Ÿæ¿?                if (key == 'ierrors') {
                   errorsReceived = value;
                 } else if (key == 'oerrors') {
                   errorsSent = value;
@@ -909,15 +918,15 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡MacOSÍøÂçÁ÷Á¿Í³¼ÆÊ§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–macOSç½‘ç»œæµé‡ç»Ÿè®¡ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return stats;
   }
-
-  /// »ñÈ¡ÍøÂçÁ¬½ÓĞÅÏ¢
+  
+  /// è·å–ç½‘ç»œè¿æ¥ä¿¡æ¯
   Future<List<NetworkConnectionInfo>> getNetworkConnections() async {
-    LogManager.logInfo('»ñÈ¡ÍøÂçÁ¬½ÓĞÅÏ¢', 'NetworkMonitor');
+    LogManager.logInfo('è·å–ç½‘ç»œè¿æ¥ä¿¡æ¯', 'NetworkMonitor');
     
     final connections = <NetworkConnectionInfo>[];
     
@@ -933,19 +942,17 @@ class NetworkMonitor {
         connections.addAll(macosConnections);
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡ÍøÂçÁ¬½ÓĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–ç½‘ç»œè¿æ¥ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return connections;
   }
-
-  /// »ñÈ¡WindowsÍøÂçÁ¬½ÓĞÅÏ¢
-  Future<List<NetworkConnectionInfo>> _getWindowsNetworkConnections() async {
+  
+  /// è·å–Windowsç½‘ç»œè¿æ¥ä¿¡æ¯  Future<List<NetworkConnectionInfo>> _getWindowsNetworkConnections() async {
     final connections = <NetworkConnectionInfo>[];
     
     try {
-      // Ê¹ÓÃPowerShell»ñÈ¡ÍøÂçÁ¬½Ó
-      final result = await io.Process.run(
+      // ä½¿ç”¨PowerShellè·å–TCPè¿æ¥      final result = await io.Process.run(
         'powershell',
         [
           '-Command',
@@ -958,8 +965,7 @@ class NetworkMonitor {
       if (result.exitCode == 0 && result.stdout.isNotEmpty) {
         final jsonData = jsonDecode(result.stdout);
         
-        // ´¦Àíµ¥¸öÁ¬½ÓºÍ¶à¸öÁ¬½ÓµÄÇé¿ö
-        final List<dynamic> tcpConnections;
+        // å¤„ç†JSONæ•°æ®ï¼Œå¯èƒ½æ˜¯å•ä¸ªå¯¹è±¡æˆ–å¯¹è±¡æ•°ç»„        final List<dynamic> tcpConnections;
         if (jsonData is List) {
           tcpConnections = jsonData;
         } else if (jsonData is Map) {
@@ -968,8 +974,7 @@ class NetworkMonitor {
           tcpConnections = [];
         }
         
-        // »ñÈ¡½ø³ÌIDµ½½ø³ÌÃû³ÆµÄÓ³Éä
-        final processMap = <int, String>{};
+        // è·å–è¿›ç¨‹IDåˆ°è¿›ç¨‹åçš„æ˜ å°„        final processMap = <int, String>{};
         final processResult = await io.Process.run(
           'powershell',
           [
@@ -1000,8 +1005,7 @@ class NetworkMonitor {
           }
         }
         
-        // ´¦ÀíTCPÁ¬½Ó
-        for (final connection in tcpConnections) {
+        // å¤„ç†TCPè¿æ¥        for (final connection in tcpConnections) {
           final localAddress = connection['LocalAddress'] ?? '';
           final localPort = connection['LocalPort'] ?? 0;
           final remoteAddress = connection['RemoteAddress'] ?? '';
@@ -1021,8 +1025,7 @@ class NetworkMonitor {
           ));
         }
         
-        // »ñÈ¡UDPÁ¬½Ó
-        final udpResult = await io.Process.run(
+        // è·å–UDPè¿æ¥        final udpResult = await io.Process.run(
           'powershell',
           [
             '-Command',
@@ -1034,8 +1037,7 @@ class NetworkMonitor {
         if (udpResult.exitCode == 0 && udpResult.stdout.isNotEmpty) {
           final udpJsonData = jsonDecode(udpResult.stdout);
           
-          // ´¦Àíµ¥¸öUDP¶ËµãºÍ¶à¸öUDP¶ËµãµÄÇé¿ö
-          final List<dynamic> udpEndpoints;
+          // å¤„ç†JSONæ•°æ®ï¼Œå¯èƒ½æ˜¯å•ä¸ªå¯¹è±¡æˆ–å¯¹è±¡æ•°ç»„          final List<dynamic> udpEndpoints;
           if (udpJsonData is List) {
             udpEndpoints = udpJsonData;
           } else if (udpJsonData is Map) {
@@ -1044,8 +1046,7 @@ class NetworkMonitor {
             udpEndpoints = [];
           }
           
-          // ´¦ÀíUDP¶Ëµã
-          for (final endpoint in udpEndpoints) {
+          // å¤„ç†UDPç«¯ç‚¹          for (final endpoint in udpEndpoints) {
             final localAddress = endpoint['LocalAddress'] ?? '';
             final localPort = endpoint['LocalPort'] ?? 0;
             final processId = endpoint['OwningProcess'] ?? 0;
@@ -1064,30 +1065,28 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡WindowsÍøÂçÁ¬½ÓĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–Windowsç½‘ç»œè¿æ¥ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return connections;
   }
-
-  /// »ñÈ¡LinuxÍøÂçÁ¬½ÓĞÅÏ¢
-  Future<List<NetworkConnectionInfo>> _getLinuxNetworkConnections() async {
+  
+  /// è·å–Linuxç½‘ç»œè¿æ¥ä¿¡æ¯  Future<List<NetworkConnectionInfo>> _getLinuxNetworkConnections() async {
     final connections = <NetworkConnectionInfo>[];
     
     try {
-        // Ê¹ÓÃnetstatÃüÁî»ñÈ¡Á¬½ÓĞÅÏ¢
-        final result = await io.Process.run(
-          'netstat',
-          ['-tunapl'],
-          stdoutEncoding: utf8,
-          stderrEncoding: utf8,
-        );
+      // ä½¿ç”¨netstatå‘½ä»¤è·å–ç½‘ç»œè¿æ¥ä¿¡æ¯
+      final result = await io.Process.run(
+        'netstat',
+        ['-tunapl'],
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      );
       
       if (result.exitCode == 0) {
         final lines = result.stdout.split('\n');
         
-        // Ìø¹ı±êÌâĞĞ
-        for (int i = 2; i < lines.length; i++) {
+        // å©¢è·ºå«®é®å©ƒæšŸé¹î†¾æ‚°?        for (int i = 2; i < lines.length; i++) {
           final line = lines[i].trim();
           if (line.isEmpty) continue;
           
@@ -1098,8 +1097,7 @@ class NetworkMonitor {
             final remoteAddress = parts[4];
             final state = protocol == 'udp' ? 'LISTENING' : parts[5];
             
-            // ½âÎö±¾µØµØÖ·ºÍ¶Ë¿Ú
-            String localAddr = '0.0.0.0';
+            // è§£ææœ¬åœ°åœ°å€å’Œç«¯å£            String localAddr = '0.0.0.0';
             int localPort = 0;
             final localParts = localAddress.split(':');
             if (localParts.length >= 2) {
@@ -1107,8 +1105,7 @@ class NetworkMonitor {
               localPort = int.tryParse(localParts.last) ?? 0;
             }
             
-            // ½âÎöÔ¶³ÌµØÖ·ºÍ¶Ë¿Ú
-            String remoteAddr = '';
+            // è§£æè¿œç¨‹åœ°å€å’Œç«¯å£            String remoteAddr = '';
             int remotePort = 0;
             final remoteParts = remoteAddress.split(':');
             if (remoteParts.length >= 2 && remoteAddress != '*:*') {
@@ -1116,8 +1113,7 @@ class NetworkMonitor {
               remotePort = int.tryParse(remoteParts.last) ?? 0;
             }
             
-            // ½âÎö½ø³ÌĞÅÏ¢
-            String processInfo = parts.length > 6 ? parts[6] : '';
+            // æå–è¿›ç¨‹ä¿¡æ¯            String processInfo = parts.length > 6 ? parts[6] : '';
             int processId = 0;
             String processName = '';
             
@@ -1126,7 +1122,7 @@ class NetworkMonitor {
               processId = int.tryParse(pidMatch.group(1)!) ?? 0;
             }
             
-            final nameMatch = RegExp(r'/(\S+)$').firstMatch(processInfo);
+            final nameMatch = RegExp(r'/([^/]+)$').firstMatch(processInfo);
             if (nameMatch != null && nameMatch.groupCount >= 1) {
               processName = nameMatch.group(1)!;
             }
@@ -1145,30 +1141,28 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡LinuxÍøÂçÁ¬½ÓĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–Linuxç½‘ç»œè¿æ¥ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return connections;
   }
-
-  /// »ñÈ¡MacOSÍøÂçÁ¬½ÓĞÅÏ¢
-  Future<List<NetworkConnectionInfo>> _getMacOSNetworkConnections() async {
+  
+  /// è·å–macOSç½‘ç»œè¿æ¥ä¿¡æ¯  Future<List<NetworkConnectionInfo>> _getMacOSNetworkConnections() async {
     final connections = <NetworkConnectionInfo>[];
     
     try {
-        // Ê¹ÓÃlsofÃüÁî»ñÈ¡ÍøÂçÁ¬½Ó
-        final result = await io.Process.run(
-          'lsof',
-          ['-i', '-n', '-P'],
-          stdoutEncoding: utf8,
-          stderrEncoding: utf8,
-        );
+      // ä½¿ç”¨lsofå‘½ä»¤è·å–ç½‘ç»œè¿æ¥ä¿¡æ¯
+      final result = await io.Process.run(
+        'lsof',
+        ['-i', '-n', '-P'],
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      );
       
       if (result.exitCode == 0) {
         final lines = result.stdout.split('\n');
         
-        // Ìø¹ı±êÌâĞĞ
-        for (int i = 1; i < lines.length; i++) {
+        // å©¢è·ºå«®é®å©ƒæšŸé¹î†¾æ‚°?        for (int i = 1; i < lines.length; i++) {
           final line = lines[i].trim();
           if (line.isEmpty) continue;
           
@@ -1178,19 +1172,16 @@ class NetworkMonitor {
             final processId = int.tryParse(parts[1]) ?? 0;
             final protocolInfo = parts[8];
             
-            // ½âÎöĞ­ÒéĞÅÏ¢
-            final protocolMatch = RegExp(r'^(tcp|udp)').firstMatch(protocolInfo);
+            // æå–åè®®ç±»å‹            final protocolMatch = RegExp(r'^(tcp|udp)').firstMatch(protocolInfo);
             final protocol = protocolMatch != null ? protocolMatch.group(1)!.toUpperCase() : 'UNKNOWN';
             
-            // ½âÎöµØÖ·ĞÅÏ¢
-            String localAddress = '';
+            // åˆå§‹åŒ–è¿æ¥ä¿¡æ¯            String localAddress = '';
             int localPort = 0;
             String remoteAddress = '';
             int remotePort = 0;
             String state = 'LISTENING';
             
-            // ´¦ÀíTCPÁ¬½Ó
-            if (protocol == 'TCP') {
+            // å¤„ç†TCPè¿æ¥            if (protocol == 'TCP') {
               final tcpMatch = RegExp(r'(\S+):(\d+)->(\S+):(\d+)\s*(\w+)').firstMatch(protocolInfo);
               if (tcpMatch != null && tcpMatch.groupCount >= 5) {
                 localAddress = tcpMatch.group(1)!;
@@ -1199,9 +1190,8 @@ class NetworkMonitor {
                 remotePort = int.tryParse(tcpMatch.group(4)!) ?? 0;
                 state = tcpMatch.group(5)!;
               }
-            } 
-            // ´¦ÀíUDPÁ¬½Ó
-            else if (protocol == 'UDP') {
+            }
+            // å¤„ç†UDPè¿æ¥            else if (protocol == 'UDP') {
               final udpMatch = RegExp(r'(\S+):(\d+)').firstMatch(protocolInfo);
               if (udpMatch != null && udpMatch.groupCount >= 2) {
                 localAddress = udpMatch.group(1)!;
@@ -1223,29 +1213,28 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡MacOSÍøÂçÁ¬½ÓĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–MacOSç½‘ç»œè¿æ¥ä¿¡æ¯é”™è¯¯: $e', 'NetworkMonitor');
     }
     
     return connections;
   }
-
-  /// »ñÈ¡DNS·şÎñÆ÷ĞÅÏ¢
-  Future<List<String>> getDnsServers() async {
-    LogManager.logInfo('»ñÈ¡DNS·şÎñÆ÷ĞÅÏ¢', 'NetworkMonitor');
+  
+  /// è·å–DNSæœåŠ¡å™¨ä¿¡æ¯  Future<List<String>> getDnsServers() async {
+    LogManager.logInfo('è·å–DNSæœåŠ¡å™¨ä¿¡æ¯', 'NetworkMonitor');
     
     final dnsServers = <String>[];
     
     try {
-        if (!kIsWeb && io.Platform.isWindows) {
-          final result = await io.Process.run(
-            'powershell',
-            [
-              '-Command',
-              'Get-NetIPConfiguration | Select-Object -ExpandProperty DNSServer | Select-Object -ExpandProperty ServerAddresses | ConvertTo-Json'
-            ],
-            stdoutEncoding: utf8,
-            stderrEncoding: utf8,
-          );
+      if (!kIsWeb && io.Platform.isWindows) {
+        final result = await io.Process.run(
+          'powershell',
+          [
+            '-Command',
+            'Get-NetIPConfiguration | Select-Object -ExpandProperty DNSServer | Select-Object -ExpandProperty ServerAddresses | ConvertTo-Json'
+          ],
+          stdoutEncoding: utf8,
+          stderrEncoding: utf8,
+        );
         
         if (result.exitCode == 0 && result.stdout.isNotEmpty) {
           final jsonData = jsonDecode(result.stdout);
@@ -1256,8 +1245,8 @@ class NetworkMonitor {
           }
         }
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-          // ¶ÁÈ¡/etc/resolv.conf
-          final resolvFile = io.File('/etc/resolv.conf');
+        // ç’‡è¯²å½‡/etc/resolv.conf
+        final resolvFile = io.File('/etc/resolv.conf');
         if (await resolvFile.exists()) {
           final content = await resolvFile.readAsString();
           final lines = content.split('\n');
@@ -1274,70 +1263,70 @@ class NetworkMonitor {
         }
       }
     } catch (e) {
-      LogManager.logError('»ñÈ¡DNS·şÎñÆ÷ĞÅÏ¢Ê§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('è·å–DNSæœåŠ¡å™¨ä¿¡æ¯å¤±è´¥: $e', 'NetworkMonitor');
     }
     
     return dnsServers;
   }
+}
 
-  /// ÍøÂç²âËÙ½á¹ûÀà
-  class NetworkSpeedTestResult {
-    final double downloadSpeed; // ÏÂÔØËÙ¶È (×Ö½Ú/Ãë)
-    final double uploadSpeed; // ÉÏ´«ËÙ¶È (×Ö½Ú/Ãë)
-    final double latency; // ÑÓ³Ù (ºÁÃë)
-    final int testDuration; // ²âÊÔ³ÖĞøÊ±¼ä (Ãë)
-    final DateTime timestamp; // ²âÊÔÊ±¼ä
+/// ç½‘ç»œæµ‹é€Ÿç»“æœç±»
+class NetworkSpeedTestResult {
+  final double downloadSpeed; // ä¸‹è½½é€Ÿåº¦ (å­—èŠ‚/ç§’)
+  final double uploadSpeed; // ä¸Šä¼ é€Ÿåº¦ (å­—èŠ‚/ç§’)
+  final double latency; // å»¶è¿Ÿ (æ¯«ç§’)
+  final int testDuration; // æµ‹è¯•æŒç»­æ—¶é—´ (ç§’)
+  final DateTime timestamp; // æµ‹è¯•æ—¶é—´
 
-    NetworkSpeedTestResult({
-      required this.downloadSpeed,
-      required this.uploadSpeed,
-      required this.latency,
-      required this.testDuration,
-      required this.timestamp,
-    });
+  NetworkSpeedTestResult({
+    required this.downloadSpeed,
+    required this.uploadSpeed,
+    required this.latency,
+    required this.testDuration,
+    required this.timestamp,
+  });
 
-    /// ×ª»»ÎªMap
-    Map<String, dynamic> toMap() {
-      return {
-        'downloadSpeed': downloadSpeed,
-        'uploadSpeed': uploadSpeed,
-        'latency': latency,
-        'testDuration': testDuration,
-        'timestamp': timestamp.toIso8601String(),
-      };
-    }
+  /// è½¬æ¢ä¸ºMap
+  Map<String, dynamic> toMap() {
+    return {
+      'downloadSpeed': downloadSpeed,
+      'uploadSpeed': uploadSpeed,
+      'latency': latency,
+      'testDuration': testDuration,
+      'timestamp': timestamp.toIso8601String(),
+    };
+  }
 
-    /// ¸ñÊ½»¯ÏÔÊ¾ÏÂÔØËÙ¶È
-    String formatDownloadSpeed() {
-      if (downloadSpeed < 1024) {
-        return '${downloadSpeed.toStringAsFixed(1)} B/s';
-      } else if (downloadSpeed < 1024 * 1024) {
-        return '${(downloadSpeed / 1024).toStringAsFixed(1)} KB/s';
-      } else {
-        return '${(downloadSpeed / (1024 * 1024)).toStringAsFixed(1)} MB/s';
-      }
-    }
-
-    /// ¸ñÊ½»¯ÏÔÊ¾ÉÏ´«ËÙ¶È
-    String formatUploadSpeed() {
-      if (uploadSpeed < 1024) {
-        return '${uploadSpeed.toStringAsFixed(1)} B/s';
-      } else if (uploadSpeed < 1024 * 1024) {
-        return '${(uploadSpeed / 1024).toStringAsFixed(1)} KB/s';
-      } else {
-        return '${(uploadSpeed / (1024 * 1024)).toStringAsFixed(1)} MB/s';
-      }
+  /// æ ¼å¼åŒ–æ˜¾ç¤ºä¸‹è½½é€Ÿåº¦
+  String formatDownloadSpeed() {
+    if (downloadSpeed < 1024) {
+      return '${downloadSpeed.toStringAsFixed(1)} B/s';
+    } else if (downloadSpeed < 1024 * 1024) {
+      return '${(downloadSpeed / 1024).toStringAsFixed(1)} KB/s';
+    } else {
+      return '${(downloadSpeed / (1024 * 1024)).toStringAsFixed(1)} MB/s';
     }
   }
 
-  /// Ö´ĞĞÍøÂç²âËÙ
-  Future<NetworkSpeedTestResult> runNetworkSpeedTest({
+  /// æ ¼å¼åŒ–æ˜¾ç¤ºä¸Šä¼ é€Ÿåº¦
+  String formatUploadSpeed() {
+    if (uploadSpeed < 1024) {
+      return '${uploadSpeed.toStringAsFixed(1)} B/s';
+    } else if (uploadSpeed < 1024 * 1024) {
+      return '${(uploadSpeed / 1024).toStringAsFixed(1)} KB/s';
+    } else {
+      return '${(uploadSpeed / (1024 * 1024)).toStringAsFixed(1)} MB/s';
+    }
+  }
+}
+
+  /// è¿è¡Œç½‘ç»œæµ‹é€Ÿ  Future<NetworkSpeedTestResult> runNetworkSpeedTest({
     Duration testDuration = const Duration(seconds: 5),
     String testServerUrl = 'https://www.google.com',
     int pingCount = 5,
   }) async {
     try {
-      // ²âÁ¿ÑÓ³Ù
+      // æµ‹é‡å»¶è¿Ÿ
       double totalLatency = 0;
       int successfulPings = 0;
       
@@ -1353,17 +1342,16 @@ class NetworkMonitor {
           totalLatency += stopwatch.elapsedMilliseconds;
           successfulPings++;
         } catch (e) {
-          // ºöÂÔµ¥´ÎpingÊ§°Ü
+          // å¿½ç•¥å•æ¬¡pingé”™è¯¯
           continue;
         }
       }
       
       double latency = successfulPings > 0 ? totalLatency / successfulPings : 0;
       
-      // ²âÁ¿ÏÂÔØËÙ¶È
-      final downloadSpeed = await _measureDownloadSpeed(testDuration);
+      // æµ‹é‡ä¸‹è½½é€Ÿåº¦      final downloadSpeed = await _measureDownloadSpeed(testDuration);
       
-      // ²âÁ¿ÉÏ´«ËÙ¶È£¨¼ò»¯ÊµÏÖ£©
+      // æµ‹é‡ä¸Šä¼ é€Ÿåº¦
       final uploadSpeed = await _measureUploadSpeed(testDuration);
       
       return NetworkSpeedTestResult(
@@ -1374,12 +1362,12 @@ class NetworkMonitor {
         timestamp: DateTime.now(),
       );
     } catch (e) {
-      LogManager.logError('ÍøÂç²âËÙÊ§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('ç½‘ç»œæµ‹é€Ÿå¤±è´¥: $e', 'NetworkMonitor');
       rethrow;
     }
   }
 
-  /// ²âÁ¿ÏÂÔØËÙ¶È
+  /// æµ‹é‡ä¸‹è½½é€Ÿåº¦
   Future<double> _measureDownloadSpeed(Duration duration) async {
     try {
       final testFileUrl = 'https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png';
@@ -1399,27 +1387,26 @@ class NetworkMonitor {
           
           client.close();
         } catch (e) {
-          // ºöÂÔµ¥´ÎÏÂÔØ´íÎó
+          // å¿½ç•¥å•æ¬¡ä¸‹è½½é”™è¯¯
           continue;
         }
         
-        // ¶ÌÔİÔİÍ£±ÜÃâ¹ıÃÜÇëÇó
+        // çŸ­æš‚æš‚åœä»¥é˜²æ­¢CPUè¿‡è½½
         await Future.delayed(Duration(milliseconds: 100));
       }
       
       final elapsedSeconds = DateTime.now().difference(startTime).inMilliseconds / 1000.0;
       return elapsedSeconds > 0 ? totalBytes / elapsedSeconds : 0;
     } catch (e) {
-      LogManager.logError('²âÁ¿ÏÂÔØËÙ¶ÈÊ§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('æµ‹é‡ä¸‹è½½é€Ÿåº¦é”™è¯¯: $e', 'NetworkMonitor');
       return 0;
     }
   }
 
-  /// ²âÁ¿ÉÏ´«ËÙ¶È
+  /// æµ‹é‡ä¸Šä¼ é€Ÿåº¦
   Future<double> _measureUploadSpeed(Duration duration) async {
     try {
-      // ´´½¨Ò»¸ö1MBµÄ²âÊÔÊı¾İ
-      final testData = List<int>.filled(1024 * 1024, 0);
+      // åˆ›å»ºä¸€ä¸ª1MBçš„æµ‹è¯•æ•°æ®     final testData = List<int>.filled(1024 * 1024, 0);
       final startTime = DateTime.now();
       int totalBytes = 0;
       
@@ -1435,25 +1422,27 @@ class NetworkMonitor {
           totalBytes += testData.length;
           client.close();
         } catch (e) {
-          // ºöÂÔµ¥´ÎÉÏ´«´íÎó
+          // å¿½ç•¥å•æ¬¡ä¸Šä¼ é”™è¯¯
           continue;
         }
         
-        // ¶ÌÔİÔİÍ£±ÜÃâ¹ıÃÜÇëÇó
+        // çŸ­æš‚æš‚åœä»¥é˜²æ­¢CPUè¿‡è½½
         await Future.delayed(Duration(milliseconds: 100));
       }
       
       final elapsedSeconds = DateTime.now().difference(startTime).inMilliseconds / 1000.0;
       return elapsedSeconds > 0 ? totalBytes / elapsedSeconds : 0;
     } catch (e) {
-      LogManager.logError('²âÁ¿ÉÏ´«ËÙ¶ÈÊ§°Ü: $e', 'NetworkMonitor');
+      LogManager.logError('æµ‹é‡ä¸Šä¼ é€Ÿåº¦é”™è¯¯: $e', 'NetworkMonitor');
       return 0;
     }
   }
 
-  /// ÊÍ·ÅÍøÂç×ÊÔ´
+  /// é‡Šæ”¾ç½‘ç»œèµ„æº
   void dispose() {
-    LogManager.logInfo('ÊÍ·ÅÍøÂç¼à¿ØÆ÷×ÊÔ´', 'NetworkMonitor');
+    LogManager.logInfo('é‡Šæ”¾ç½‘ç»œç›‘æ§èµ„æº', 'NetworkMonitor');
     stopTrafficMonitoring();
   }
 }
+\n\n
+

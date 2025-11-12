@@ -1,83 +1,61 @@
-﻿// 导入必要的包
+﻿// 瀵煎叆蹇呰鐨勫寘
+import 'dart:core' as core;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'screens/home_screen.dart';
+import 'package:provider/provider.dart';
+
+// 瀵煎叆妯″瀷鍜屾彁渚涜€?import 'models/app_config.dart' as appConfig;
+import 'providers/system_maintenance_provider.dart' as smp;
+import 'providers/performance_monitor_provider.dart' as pmp;
+import 'providers/network_monitor_provider.dart' as nmp;
+import 'providers/system_optimizer_provider.dart' as sop;
+import 'screens/system_info_screen.dart';
 import 'screens/log_viewer_screen.dart';
-import 'screens/process_manager_screen.dart';
-import 'screens/memory_optimizer_screen.dart';
-import 'screens/disk_manager_screen.dart';
-import 'screens/system_optimizer_screen.dart';
-import 'screens/network_monitor_screen.dart';
-import 'screens/settings_screen.dart';
-import 'screens/performance_monitor_screen.dart';
-import 'screens/cleanup_history_screen.dart';
-import 'pages/maintenance_center_page.dart'; // 导入维护中心页面
-import 'modules/log_manager.dart' as log;
-
-import 'utils/config_manager.dart';
-import 'utils/system_optimizer_util.dart';
-import 'package:provider/provider.dart'; // 使用标准Provider
-import 'models/app_config.dart';
-import 'providers/system_maintenance_provider.dart';
-import 'widgets/side_navigation.dart';
-
 
 void main() async {
-  // 确保Flutter初始化完成
-  WidgetsFlutterBinding.ensureInitialized();
+  // 纭繚Flutter鍒濆鍖栧畬鎴?  WidgetsFlutterBinding.ensureInitialized();
 
-  // 初始化日志管理器
-  log.LogManager.init();
-  
-  // 记录平台信息
-  log.LogManager.logInfo('平台: ${kIsWeb ? 'Web' : defaultTargetPlatform}', 'main');
+  // 璁板綍骞冲彴淇℃伅锛堢畝鍗曠増鏈級
+  debugPrint('骞冲彴: ${kIsWeb ? 'Web' : defaultTargetPlatform}');
 
   try {
-    // 加载应用配置
-    final config = await ConfigManager.loadConfig();
-    log.LogManager.logInfo('应用配置加载成功', 'main');
+    // 绠€鍖栫殑閰嶇疆鍔犺浇
+    // 瀹為檯椤圭洰涓彲鑳介渶瑕佸疄鐜癈onfigManager鎴栦娇鐢ㄥ叾浠栭厤缃柟寮?    final config = appConfig.AppConfig.defaultConfig();
+    debugPrint('浣跨敤榛樿搴旂敤閰嶇疆');
 
-    // 初始化系统优化工具（包括清理任务调度器）
-    // Web平台不执行系统级优化初始化
-    if (!kIsWeb) {
-      SystemOptimizerUtil.initialize();
-    } else {
-      log.LogManager.logInfo('Web平台：跳过系统级优化初始化', 'main');
-    }
-
-    // 在ProviderScope前初始化性能监控配置
-    // 注意：实际配置将在性能监控提供者初始化时加载
-    
-    // 启动应用程序并应用主题配置
-      runApp(
-        MultiProvider(
-          providers: [
-            Provider<AppConfig>.value(value: config),
-            ChangeNotifierProvider(create: (_) => SystemMaintenanceProvider()),
-          ],
-          child: SysMasterApp(config: config),
-        ),
-      );
-  } catch (e) {
-    // 如果加载配置失败，使用默认配置
-    log.LogManager.logError('加载配置失败，使用默认配置: $e', 'main');
-    // 系统工具将在需要时初始化
-
+    // 鍚姩搴旂敤绋嬪簭
     runApp(
-        MultiProvider(
-          providers: [
-            Provider<AppConfig>.value(value: AppConfig.defaultConfig()),
-            ChangeNotifierProvider(create: (_) => SystemMaintenanceProvider()),
-          ],
-          child: SysMasterApp(config: AppConfig.defaultConfig()),
-        ),
-      );
+      MultiProvider(
+        providers: [
+          Provider<appConfig.AppConfig>.value(value: config),
+          ChangeNotifierProvider(create: (_) => smp.SystemMaintenanceProvider()),
+          ChangeNotifierProvider(create: (_) => pmp.PerformanceMonitorProvider()),
+          ChangeNotifierProvider(create: (_) => nmp.NetworkMonitorProvider()),
+          ChangeNotifierProvider(create: (_) => sop.SystemOptimizerProvider()),
+        ],
+        child: SysMasterApp(config: config),
+      )
+    );
+  } catch (e) {
+    // 閿欒澶勭悊
+    debugPrint('鍒濆鍖栭敊璇? $e');
+    runApp(
+      MultiProvider(
+        providers: [
+          Provider<appConfig.AppConfig>.value(value: appConfig.AppConfig.defaultConfig()),
+          ChangeNotifierProvider(create: (_) => smp.SystemMaintenanceProvider()),
+          ChangeNotifierProvider(create: (_) => pmp.PerformanceMonitorProvider()),
+          ChangeNotifierProvider(create: (_) => nmp.NetworkMonitorProvider()),
+          ChangeNotifierProvider(create: (_) => sop.SystemOptimizerProvider()),
+        ],
+        child: SysMasterApp(config: appConfig.AppConfig.defaultConfig()),
+      ),
+    );
   }
 }
 
-// 应用程序类 - 支持动态主题切换
-class SysMasterApp extends StatefulWidget {
-  final AppConfig config;
+// 搴旂敤绋嬪簭绫? 鏀寔鍔ㄦ€佷富棰樺垏鎹?class SysMasterApp extends StatefulWidget {
+  final appConfig.AppConfig config;
 
   const SysMasterApp({super.key, required this.config});
 
@@ -86,7 +64,7 @@ class SysMasterApp extends StatefulWidget {
 }
 
 class _SysMasterAppState extends State<SysMasterApp> {
-  late AppConfig _currentConfig;
+  late appConfig.AppConfig _currentConfig;
 
   @override
   void initState() {
@@ -94,8 +72,7 @@ class _SysMasterAppState extends State<SysMasterApp> {
     _currentConfig = widget.config;
   }
 
-  /// 更新应用配置，主要用于主题切换
-  void updateConfig(AppConfig newConfig) {
+  /// 鏇存柊搴旂敤閰嶇疆锛屼富瑕佺敤浜庝富棰樺垏鎹?  void updateConfig(appConfig.AppConfig newConfig) {
     setState(() {
       _currentConfig = newConfig;
     });
@@ -103,15 +80,6 @@ class _SysMasterAppState extends State<SysMasterApp> {
 
   @override
   Widget build(BuildContext context) {
-    // 注册全局主题更新回调
-    // 注意：在实际应用中，推荐使用Provider或其他状态管理方案
-    // 这里使用一个简单的方法，通过配置管理器的静态方法更新主题
-    ConfigManager.onThemeChanged = (newConfig) {
-      if (mounted) {
-        updateConfig(newConfig);
-      }
-    };
-
     return MaterialApp(
       title: 'SysMaster Pro',
       theme: ThemeData(
@@ -121,9 +89,8 @@ class _SysMasterAppState extends State<SysMasterApp> {
           primary: const Color(0xFF1976D2),
           secondary: const Color(0xFF4CAF50),
           error: const Color(0xFFF44336),
-          background: const Color(0xFFFFFFFF),
-          surface: const Color(0xFFF5F5F5),
-          onBackground: const Color(0xFF212121),
+          surface: const Color(0xFFFFFFFF),
+          onSurface: const Color(0xFF212121),
         ),
         textTheme: const TextTheme(
           displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
@@ -146,21 +113,20 @@ class _SysMasterAppState extends State<SysMasterApp> {
           primary: const Color(0xFF90CAF9),
           secondary: const Color(0xFF81C784),
           error: const Color(0xFFEF5350),
-          background: const Color(0xFF121212),
-          surface: const Color(0xFF1E1E1E),
-          onBackground: const Color(0xFFFFFFFF),
+          surface: const Color(0xFF121212),
+          onSurface: const Color(0xFFFFFFFF),
         ),
       ),
       themeMode: _currentConfig.themeMode,
-      home: MainNavigator(),
+      home: const MainNavigator(),
       debugShowCheckedModeBanner: false,
     );
   }
 }
 
-// 占位符页面，用于代替需要复杂配置的页面
+// 鍗犱綅绗﹂〉闈紝鐢ㄤ簬鏇挎崲闇€瑕佹潈闄愰厤缃殑椤甸潰
 class PlaceholderScreen extends StatelessWidget {
-  final String title;
+  final core.String title;
   const PlaceholderScreen({super.key, required this.title});
 
   @override
@@ -176,7 +142,75 @@ class PlaceholderScreen extends StatelessWidget {
   }
 }
 
-// 主导航器，使用响应式侧边导航布局
+// 绠€鍗曠殑HomeScreen鏇夸唬
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('SysMaster Pro'),
+      ),
+      body: const Center(
+        child: Text('娆㈣繋浣跨敤SysMaster Pro'),
+      ),
+    );
+  }
+}
+
+// 绠€鍗曠殑SettingsScreen鏇夸唬
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('璁剧疆'),
+      ),
+      body: const Center(
+        child: Text('璁剧疆椤甸潰'),
+      ),
+    );
+  }
+}
+
+// 绠€鍗曠殑鎬ц兘鐩戞帶椤甸潰鏇夸唬
+class PerformanceMonitorScreen extends StatelessWidget {
+  const PerformanceMonitorScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('鎬ц兘鐩戞帶'),
+      ),
+      body: const Center(
+        child: Text('鎬ц兘鐩戞帶椤甸潰'),
+      ),
+    );
+  }
+}
+
+// 绠€鍗曠殑缁存姢涓績椤甸潰鏇夸唬
+class MaintenanceCenterPage extends StatelessWidget {
+  const MaintenanceCenterPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('缁存姢涓績'),
+      ),
+      body: const Center(
+        child: Text('缁存姢涓績椤甸潰'),
+      ),
+    );
+  }
+}
+
+// 涓诲鑸櫒锛屼娇鐢ㄧ畝鍗曠殑搴曢儴瀵艰埅
 class MainNavigator extends StatefulWidget {
   const MainNavigator({super.key});
 
@@ -185,31 +219,26 @@ class MainNavigator extends StatefulWidget {
 }
 
 class _MainNavigatorState extends State<MainNavigator> {
-  int _selectedIndex = 0; // 当前选中的页面索引
-  
-  // 页面列表 - 根据平台提供不同的页面
-  final List<Widget> _pages = [
-    HomeScreen(),
-    PerformanceMonitorScreen(),
-    // 添加维护中心页面
-    MaintenanceCenterPage(),
-    // Web平台上显示系统优化功能的占位符
-    kIsWeb ? PlaceholderScreen(title: '系统优化 (Web版限制)') : SystemOptimizerScreen(),
-    // Web平台上显示磁盘管理功能的占位符
-    kIsWeb ? PlaceholderScreen(title: '磁盘管理 (Web版限制)') : DiskManagerScreen(),
-    SettingsScreen(),
-    // Web平台上显示进程管理功能的占位符
-    kIsWeb ? PlaceholderScreen(title: '进程管理 (Web版限制)') : ProcessManagerScreen(),
-    // Web平台上显示内存优化功能的占位符
-    kIsWeb ? PlaceholderScreen(title: '内存优化 (Web版限制)') : MemoryOptimizerScreen(),
-    // Web平台上网络监控功能可以保留，但功能会有限制
-    NetworkMonitorScreen(),
-    LogViewerScreen(),
-    // 清理历史记录页面
-    CleanupHistoryScreen(),
+  core.int _selectedIndex = 0; // 褰撳墠閫変腑鐨勯〉闈㈢储寮?  
+  // 绠€鍖栫殑椤甸潰鍒楄〃
+  final core.List<Widget> _pages = [
+    const HomeScreen(),
+    const PerformanceMonitorScreen(),
+    const LogViewerScreen(),
+    const SystemInfoScreen(),
+    const SettingsScreen(),
   ];
 
-  void _onItemSelected(int index) {
+  // 椤甸潰鏍囬
+  final core.List<core.String> _titles = [
+    '棣栭〉',
+    '鎬ц兘鐩戞帶',
+    '鏃ュ織',
+    '绯荤粺淇℃伅',
+    '璁剧疆',
+  ];
+
+  void _onItemSelected(core.int index) {
     setState(() {
       _selectedIndex = index;
     });
@@ -217,11 +246,38 @@ class _MainNavigatorState extends State<MainNavigator> {
 
   @override
   Widget build(BuildContext context) {
-    return ResponsiveSideNavigationLayout(
-      selectedIndex: _selectedIndex,
-      onItemSelected: _onItemSelected,
-      child: Scaffold(
-        body: _pages[_selectedIndex],
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_titles[_selectedIndex]),
+      ),
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: '棣栭〉',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.show_chart),
+            label: '鎬ц兘',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.description),
+            label: '鏃ュ織',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.info),
+            label: '绯荤粺',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings),
+            label: '璁剧疆',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Theme.of(context).colorScheme.primary,
+        unselectedItemColor: Colors.grey,
+        onTap: _onItemSelected,
       ),
     );
   }

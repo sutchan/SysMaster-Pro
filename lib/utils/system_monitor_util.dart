@@ -1,33 +1,25 @@
-﻿// 系统监控工具类
-import 'dart:async';
+﻿// 绯荤粺鐩戞帶宸ュ叿绫?import 'dart:async';
 import 'dart:convert';
-// 导入基础库
-import 'package:flutter/foundation.dart' show kIsWeb;
+// 瀵煎叆鏍稿績搴?import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../modules/log_manager.dart' as log;
 
-// 对于非web平台使用dart:io
+// 瀵逛簬闈濿eb平台使用dart:io
 import 'dart:io' as io;
 
-// 平台工具类 - 使用条件导入不同平台的实现
-import 'platform_utils.dart' as platform_utils;
+// 平台宸ュ叿绫?- 使用鏉′欢瀵煎叆涓嶅悓平台鐨勫疄鐜?import 'platform_utils.dart' as platform_utils;
 
-// 不再直接导入dart:html，所有平台相关功能都通过platform_utils提供
+// 涓嶅啀鐩存帴瀵煎叆dart:html锛屾墍鏈夊钩鍙扮浉鍏冲姛鑳介兘閫氳繃platform_utils鎻愪緵
 
-// 平台特定代码通过条件检查实现，避免直接导入web-only库
-
-/// 系统监控工具类，提供系统各项指标的监控功能
-class SystemMonitorUtil {
-  // 性能监控相关
+// 平台鐗瑰畾浠ｇ爜閫氳繃鏉′欢妫€娴嬪疄鐜帮紝閬垮厤鐩存帴瀵煎叆web-only搴?/// 绯荤粺鐩戞帶宸ュ叿绫伙紝鎻愪緵绯荤粺鍚勯」鎸囨爣鐨勭洃鎺у姛鑳?class SystemMonitorUtil {
+  // 鎬ц兘鐩戞帶鐩稿叧
   static final Map<String, double> _previousCpuTimes = {};
 
-  /// 获取当前CPU使用率
-  static Future<double> getCpuUsage() async {
+  /// 鑾峰彇褰撳墠CPU使用鐜?  static Future<double> getCpuUsage() async {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
         try {
-          // 在Windows上获取CPU使用率
-          final result = await io.Process.run(
+          // 鍦╓indows涓婅幏鍙朇PU使用鐜?          final result = await io.Process.run(
               'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list']);
           if (result.exitCode == 0) {
             final output = result.stdout.toString().trim();
@@ -40,8 +32,8 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          log.LogManager.logError('Windows获取CPU使用率失败: $e', 'SystemMonitorUtil');
-          // 备用方法：使用PowerShell
+          log.LogManager.logError('Windows鑾峰彇CPU使用鐜囧け璐? $e', 'SystemMonitorUtil');
+          // 澶囩敤鏂规硶锛氫娇鐢≒owerShell
           try {
             final result = await io.Process.run('powershell', [
               '-Command',
@@ -56,20 +48,18 @@ class SystemMonitorUtil {
             }
           } catch (psError) {
             log.LogManager.logError(
-                'PowerShell获取CPU使用率失败: $psError', 'SystemMonitorUtil');
+                'PowerShell鑾峰彇CPU使用鐜囧け璐? $psError', 'SystemMonitorUtil');
           }
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
         try {
-          // 在Linux上获取CPU使用率
-          return await _calculateLinuxCpuUsage();
+          // 鍦↙inux涓婅幏鍙朇PU使用鐜?          return await _calculateLinuxCpuUsage();
         } catch (e) {
-          log.LogManager.logError('Linux获取CPU使用率失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux鑾峰彇CPU使用鐜囧け璐? $e', 'SystemMonitorUtil');
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
         try {
-          // 在macOS上获取CPU使用率
-          final result = await io.Process.run('top', ['-l', '1', '-n', '0']);
+          // 鍦∕acOS涓婅幏鍙朇PU使用鐜?          final result = await io.Process.run('top', ['-l', '1', '-n', '0']);
           if (result.exitCode == 0) {
             final output = result.stdout.toString();
             final match = RegExp(
@@ -84,26 +74,22 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          log.LogManager.logError('MacOS获取CPU使用率失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('MacOS鑾峰彇CPU使用鐜囧け璐? $e', 'SystemMonitorUtil');
         }
       } else if (kIsWeb) {
-        // Web平台特殊处理 - Web平台无法直接获取CPU使用率
-        // 在Web平台上提供模拟数据或空值
-        log.LogManager.logInfo('Web平台不支持CPU使用率监控', 'SystemMonitorUtil');
+        // Web平台鐗规畩澶勭悊 - Web平台鏃犳硶鐩存帴鑾峰彇CPU使用鐜?        // 鍦╓eb平台涓婃彁渚涙ā鎷熸暟鎹垨绌哄€?        log.LogManager.logInfo('Web平台涓嶆敮鎸丆PU使用鐜囩洃鎺?, 'SystemMonitorUtil');
         return 0.0;
       }
 
-      // 如果无法获取CPU使用率，返回默认值
-      log.LogManager.logWarning('无法获取CPU使用率，返回默认值', 'SystemMonitorUtil');
+      // 濡傛灉鏃犳硶鑾峰彇CPU使用鐜囷紝杩斿洖榛樿鍊?      log.LogManager.logWarning('鏃犳硶鑾峰彇CPU使用鐜囷紝杩斿洖榛樿鍊?, 'SystemMonitorUtil');
       return 0.0;
     } catch (e) {
-      log.LogManager.logError('获取CPU使用率异常: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('鑾峰彇CPU使用鐜囧紓甯? $e', 'SystemMonitorUtil');
       return 0.0;
     }
   }
 
-  /// 计算Linux系统的CPU使用率
-  static Future<double> _calculateLinuxCpuUsage() async {
+  /// 璁＄畻Linux绯荤粺鐨凜PU使用鐜?  static Future<double> _calculateLinuxCpuUsage() async {
     try {
       final result = await io.Process.run('cat', ['/proc/stat']);
       if (result.exitCode == 0 && result.stdout != null) {
@@ -118,23 +104,21 @@ class SystemMonitorUtil {
             final nice = double.tryParse(parts[2]) ?? 0;
             final system = double.tryParse(parts[3]) ?? 0;
             final idle = double.tryParse(parts[4]) ?? 0;
-            // 计算总的CPU时间
+            // 璁＄畻鎬荤殑CPU鏃堕棿
             final total = user + nice + system + idle;
 
-            // 获取上次的CPU时间记录
+            // 鑾峰彇涓婃鐨凜PU鏃堕棿璁板綍
             final previousTotal = _previousCpuTimes['total'] ?? 0;
             final previousIdle = _previousCpuTimes['idle'] ?? 0;
 
-            // 计算差值
-            final totalDiff = total - previousTotal;
+            // 璁＄畻宸€?            final totalDiff = total - previousTotal;
             final idleDiff = idle - previousIdle;
 
-            // 更新记录
+            // 鏇存柊璁板綍
             _previousCpuTimes['total'] = total;
             _previousCpuTimes['idle'] = idle;
 
-            // 计算CPU使用率
-            if (totalDiff > 0) {
+            // 璁＄畻CPU使用鐜?            if (totalDiff > 0) {
               final cpuUsage = (1.0 - idleDiff / totalDiff) * 100.0;
               return cpuUsage.clamp(0.0, 100.0);
             }
@@ -143,33 +127,31 @@ class SystemMonitorUtil {
       }
       return 0.0;
     } catch (e) {
-      log.LogManager.logError('计算Linux CPU使用率失败: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('璁＄畻Linux CPU使用鐜囧け璐? $e', 'SystemMonitorUtil');
       return 0.0;
     }
   }
 
-  /// 获取内存使用信息
+  /// 鑾峰彇鍐呭瓨使用淇℃伅
   static Future<Map<String, dynamic>> getMemoryInfo() async {
     final memoryInfo = <String, dynamic>{};
 
     try {
-      // Web平台特殊处理
+      // Web平台鐗规畩澶勭悊
       if (kIsWeb) {
-        // Web平台无法直接获取内存信息
-        // 在Web平台上提供模拟数据或空值
-        memoryInfo['totalMemory'] = 8 * 1024 * 1024 * 1024; // 8GB默认内存
-        memoryInfo['usedMemory'] = 4 * 1024 * 1024 * 1024; // 4GB已用内存
-        memoryInfo['freeMemory'] = 4 * 1024 * 1024 * 1024; // 4GB可用内存
+        // Web平台鏃犳硶鐩存帴鑾峰彇鍐呭瓨淇℃伅
+        // 鍦╓eb平台涓婃彁渚涙ā鎷熸暟鎹垨榛樿鍊?        memoryInfo['totalMemory'] = 8 * 1024 * 1024 * 1024; // 8GB榛樿鍐呭瓨
+        memoryInfo['usedMemory'] = 4 * 1024 * 1024 * 1024; // 4GB宸茬敤鍐呭瓨
+        memoryInfo['freeMemory'] = 4 * 1024 * 1024 * 1024; // 4GB鍙敤鍐呭瓨
         memoryInfo['usagePercentage'] = 50.0;
-        log.LogManager.logInfo('Web平台使用默认内存信息', 'SystemMonitorUtil');
+        log.LogManager.logInfo('Web平台使用榛樿鍐呭瓨淇℃伅', 'SystemMonitorUtil');
         return memoryInfo;
       }
 
       // Windows平台
       if (io.Platform.isWindows) {
         try {
-          // 在Windows上获取内存信息
-          final result = await io.Process.run('wmic', [
+          // 鍦╓indows涓婅幏鍙栧唴瀛樹俊鎭?         final result = await io.Process.run('wmic', [
             'OS',
             'get',
             'TotalVisibleMemorySize,FreePhysicalMemory',
@@ -178,7 +160,7 @@ class SystemMonitorUtil {
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
 
-            // 解析输出获取总内存和可用内存
+            // 瑙ｆ瀽杈撳嚭鑾峰彇鎬诲唴瀛樺拰鍙敤鍐呭瓨
             final totalMatch =
                 RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
             final freeMatch =
@@ -191,8 +173,7 @@ class SystemMonitorUtil {
               final totalMemory = int.tryParse(totalMatch.group(1)!) ?? 0;
               final freeMemory = int.tryParse(freeMatch.group(1)!) ?? 0;
 
-              // 转换为字节
-              final totalMemoryBytes = totalMemory * 1024;
+              // 转换为字节             final totalMemoryBytes = totalMemory * 1024;
               final freeMemoryBytes = freeMemory * 1024;
               final usedMemoryBytes = totalMemoryBytes - freeMemoryBytes;
 
@@ -205,8 +186,8 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          log.LogManager.logError('Windows获取内存信息失败: $e', 'SystemMonitorUtil');
-          // 备用方法：使用PowerShell
+          log.LogManager.logError('Windows鑾峰彇鍐呭瓨淇℃伅错误: $e', 'SystemMonitorUtil');
+          // 澶囩敤鏂规硶锛氫娇鐢≒owerShell
           try {
             final psResult = await io.Process.run('powershell', [
               '-Command',
@@ -236,18 +217,17 @@ class SystemMonitorUtil {
                 }
               } catch (parseError) {
                 log.LogManager.logError(
-                    '解析PowerShell内存信息失败: $parseError', 'SystemMonitorUtil');
+                    '解析PowerShell内存信息错误: $parseError', 'SystemMonitorUtil');
               }
             }
           } catch (psError) {
             log.LogManager.logError(
-                'PowerShell获取内存信息失败: $psError', 'SystemMonitorUtil');
+                'PowerShell获取内存信息错误: $psError', 'SystemMonitorUtil');
           }
         }
       } else if (io.Platform.isLinux) {
         try {
-          // 在Linux上获取内存信息
-          final result = await io.Process.run('cat', ['/proc/meminfo']);
+          // 在Linux上获取内存信息         final result = await io.Process.run('cat', ['/proc/meminfo']);
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
 
@@ -276,7 +256,7 @@ class SystemMonitorUtil {
               final buffersBytes = buffers * 1024;
               final cachedBytes = cached * 1024;
 
-              // 计算实际可用内存（Linux中free+buffers+cached）
+              // 计算实际可用内存(Linux中free+buffers+cached)
               final availableMemoryBytes =
                   freeMemoryBytes + buffersBytes + cachedBytes;
               final usedMemoryBytes = totalMemoryBytes - availableMemoryBytes;
@@ -292,12 +272,11 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          log.LogManager.logError('Linux获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取内存信息错误: $e', 'SystemMonitorUtil');
         }
       } else if (io.Platform.isMacOS) {
         try {
-          // 在MacOS上获取内存信息
-          final sysctlResult = await io.Process.run('sysctl', ['hw.memsize']);
+          // 在MacOS上获取内存信息         final sysctlResult = await io.Process.run('sysctl', ['hw.memsize']);
           final totalMemory =
               sysctlResult.exitCode == 0 && sysctlResult.stdout != null
                   ? int.tryParse(RegExp(r'\d+')
@@ -312,7 +291,7 @@ class SystemMonitorUtil {
             if (vmResult.exitCode == 0 && vmResult.stdout != null) {
               final output = vmResult.stdout.toString();
 
-              // vm_stat输出的是页面数，每个页面4KB
+              // vm_stat输出的是页数，每个页面4KB
               const int pageSize = 4096;
 
               final freePagesMatch =
@@ -333,7 +312,7 @@ class SystemMonitorUtil {
             }
           }
         } catch (e) {
-          log.LogManager.logError('MacOS获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('MacOS获取内存信息错误: $e', 'SystemMonitorUtil');
         }
       }
 
@@ -367,12 +346,11 @@ class SystemMonitorUtil {
     try {
       // Web平台特殊处理
       if (kIsWeb) {
-        // 注意：Web平台仅在浏览器环境中运行，不支持文件系统操作
+        // 注意：Web平台只在浏览器环境中运行，不支持文件系统操作
         systemInfo['os'] = 'Web浏览器';
         systemInfo['version'] = '浏览器环境';
 
-        // 获取浏览器信息
-        try {
+        // 鑾峰彇鏄剧ず鍣ㄤ俊鎭?        try {
           final userAgent = platform_utils.PlatformUtils.getUserAgent();
           if (userAgent.isNotEmpty) {
             systemInfo['browser'] = _detectBrowser(userAgent);
@@ -383,7 +361,7 @@ class SystemMonitorUtil {
           systemInfo['browser'] = '未知浏览器';
         }
 
-        // 获取屏幕信息
+        // 鑾峰彇灞忓箷淇℃伅
         try {
           final screenInfo = platform_utils.PlatformUtils.getScreenInfo();
           final width = screenInfo['width'];
@@ -397,9 +375,9 @@ class SystemMonitorUtil {
           systemInfo['screen'] = '未知';
         }
 
-        // 性能信息
+        // 鎬ц兘淇℃伅
         try {
-          systemInfo['processor'] = '浏览器环境 (Web)';
+          systemInfo['processor'] = '浏览器环境(Web)';
           systemInfo['memory'] = '浏览器内存管理';
         } catch (e) {
           systemInfo['processor'] = '浏览器环境';
@@ -408,13 +386,13 @@ class SystemMonitorUtil {
       }
       // Windows平台
       else if (!kIsWeb && io.Platform.isWindows) {
-        // Windows系统信息
+        // Windows绯荤粺淇℃伅
         systemInfo['os'] = 'Windows';
 
-        // 获取Windows版本信息
+        // 鑾峰彇Windows版本淇℃伅
         try {
           systemInfo['version'] = io.Platform.operatingSystemVersion;
-          // 尝试获取更详细的Windows版本信息
+          // 灏濊瘯鑾峰彇鏇磋缁嗙殑Windows版本淇℃伅
           try {
             final result = await io.Process.run('powershell', [
               '-Command',
@@ -427,15 +405,14 @@ class SystemMonitorUtil {
               }
             }
           } catch (psError) {
-            // 忽略错误，使用之前获取的版本信息
+            // 蹇界暐閿欒锛屼娇鐢ㄤ箣鍓嶈幏鍙栫殑版本淇℃伅
           }
         } catch (e) {
           systemInfo['version'] = '未知版本';
-          log.LogManager.logError('获取Windows版本信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('获取Windows版本信息错误: $e', 'SystemMonitorUtil');
         }
 
-        // 获取处理器信息
-        try {
+        // 鑾峰彇澶勭悊鍣ㄤ俊鎭?        try {
           final result = await io.Process.run(
               'wmic', ['cpu', 'get', 'Name', '/format:list']);
           if (result.exitCode == 0 && result.stdout != null) {
@@ -447,7 +424,7 @@ class SystemMonitorUtil {
               systemInfo['processor'] = '处理器信息';
             }
           } else {
-            // 备用方法：使用PowerShell
+            // 澶囩敤鏂规硶锛氫娇鐢≒owerShell
             try {
               final psResult = await io.Process.run('powershell',
                   ['-Command', '(Get-CimInstance Win32_Processor).Name']);
@@ -460,7 +437,7 @@ class SystemMonitorUtil {
                 }
               }
             } catch (psError) {
-              systemInfo['processor'] = '处理器信息';
+              systemInfo['processor'] = '澶勭悊鍣ㄤ俊鎭?;
               log.LogManager.logError(
                   'PowerShell获取处理器信息失败: $psError', 'SystemMonitorUtil');
             }
@@ -470,10 +447,9 @@ class SystemMonitorUtil {
           log.LogManager.logError('获取处理器信息失败: $e', 'SystemMonitorUtil');
         }
 
-        // 获取内存信息
+        // 鑾峰彇鍐呭瓨淇℃伅
         try {
-          // 从getMemoryInfo方法获取总内存并格式化
-          final memInfo = await getMemoryInfo();
+          // 浠巊etMemoryInfo鏂规硶鑾峰彇鎬诲唴瀛樺苟鏍煎紡鍖?          final memInfo = await getMemoryInfo();
           if (memInfo.containsKey('totalMemory')) {
             final totalMemoryBytes = memInfo['totalMemory'] as int;
             final totalMemoryGB =
@@ -484,17 +460,15 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['memory'] = '未知内存';
-          log.LogManager.logError('获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('获取内存信息错误: $e', 'SystemMonitorUtil');
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linux系统信息
+        // Linux绯荤粺淇℃伅
         systemInfo['os'] = 'Linux';
         systemInfo['version'] = io.Platform.operatingSystemVersion;
 
-        // 获取处理器信息
-        try {
-          // 获取处理器信息
-          final result = await io.Process.run('cat', ['/proc/cpuinfo']);
+        // 鑾峰彇澶勭悊鍣ㄤ俊鎭?        try {
+          // 鑾峰彇澶勭悊鍣ㄤ俊鎭?          final result = await io.Process.run('cat', ['/proc/cpuinfo']);
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
             final modelMatch =
@@ -510,7 +484,7 @@ class SystemMonitorUtil {
           log.LogManager.logError('Linux获取处理器信息失败: $e', 'SystemMonitorUtil');
         }
 
-        // 获取内存信息
+        // 鑾峰彇鍐呭瓨淇℃伅
         try {
           final memInfo = await getMemoryInfo();
           if (memInfo.containsKey('totalMemory')) {
@@ -523,15 +497,14 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['memory'] = 'Linux内存';
-          log.LogManager.logError('Linux获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取内存信息错误: $e', 'SystemMonitorUtil');
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // macOS系统信息
+        // macOS绯荤粺淇℃伅
         systemInfo['os'] = 'macOS';
         systemInfo['version'] = io.Platform.operatingSystemVersion;
 
-        // 获取处理器信息
-        try {
+        // 鑾峰彇澶勭悊鍣ㄤ俊鎭?        try {
           final result = await io.Process.run(
               'sysctl', ['-n', 'machdep.cpu.brand_string']);
           if (result.exitCode == 0 && result.stdout != null) {
@@ -544,7 +517,7 @@ class SystemMonitorUtil {
           log.LogManager.logError('macOS获取处理器信息失败: $e', 'SystemMonitorUtil');
         }
 
-        // 获取内存信息
+        // 鑾峰彇鍐呭瓨淇℃伅
         try {
           final memInfo = await getMemoryInfo();
           if (memInfo.containsKey('totalMemory')) {
@@ -557,17 +530,17 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           systemInfo['memory'] = 'macOS内存';
-          log.LogManager.logError('macOS获取内存信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('macOS获取内存信息错误: $e', 'SystemMonitorUtil');
         }
       } else {
-        // 其他系统
+        // 鍏朵粬绯荤粺
         systemInfo['os'] = io.Platform.operatingSystem;
         systemInfo['version'] = io.Platform.operatingSystemVersion;
         systemInfo['processor'] = '未知处理器';
-        systemInfo['memory'] = '未知内存';
+          systemInfo['memory'] = '未知内存';
       }
     } catch (e) {
-      log.LogManager.logError('获取系统信息失败: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('获取系统信息错误: $e', 'SystemMonitorUtil');
       // 设置默认值
       systemInfo['os'] = kIsWeb ? 'Web浏览器' : io.Platform.operatingSystem;
       systemInfo['version'] = '未知';
@@ -604,7 +577,7 @@ class SystemMonitorUtil {
           if (result.exitCode == 0 && result.stdout != null) {
             final output = result.stdout.toString();
 
-            // 解析输出获取读取和写入速度
+            // 解析输出获取读取和写入速率
             final readMatch = RegExp(
                     r'\\PhysicalDisk\(_Total\\Disk Read Bytes/sec.*?CookedValue\s+:\s+(\d+)')
                 .firstMatch(output);
@@ -624,7 +597,7 @@ class SystemMonitorUtil {
           }
         } catch (e) {
           log.LogManager.logError(
-              'Windows获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
+              'Windows获取磁盘I/O信息错误: $e', 'SystemMonitorUtil');
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
         try {
@@ -642,19 +615,19 @@ class SystemMonitorUtil {
                   totalRead += int.tryParse(parts[5]) ?? 0;
                   totalWrite += int.tryParse(parts[9]) ?? 0;
                 } catch (parseError) {
-                  // 忽略解析错误
+                  // 蹇界暐瑙ｆ瀽閿欒
                 }
               }
             }
 
             diskIOInfo['readSectors'] = totalRead;
             diskIOInfo['writeSectors'] = totalWrite;
-            // 假设每个扇区512字节
+            // 假定每个扇区512字节
             diskIOInfo['readBytesPerSecond'] = totalRead * 512;
             diskIOInfo['writeBytesPerSecond'] = totalWrite * 512;
           }
         } catch (e) {
-          log.LogManager.logError('Linux获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取磁盘I/O信息错误: $e', 'SystemMonitorUtil');
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
         try {
@@ -676,19 +649,18 @@ class SystemMonitorUtil {
                   }
                 } catch (parseError) {
                   log.LogManager.logError(
-                      '解析macOS磁盘I/O数据失败: $parseError', 'SystemMonitorUtil');
+                      '解析macOS磁盘I/O数据错误: $parseError', 'SystemMonitorUtil');
                 }
                 break;
               }
             }
           }
         } catch (e) {
-          log.LogManager.logError('MacOS获取磁盘I/O信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('MacOS获取磁盘I/O信息错误: $e', 'SystemMonitorUtil');
         }
       }
 
-      // 如果没有获取到任何数据，提供默认值
-      if (!diskIOInfo.containsKey('readBytesPerSecond')) {
+      // 如果没有获取到任何数据，提供默认值      if (!diskIOInfo.containsKey('readBytesPerSecond')) {
         diskIOInfo['readBytesPerSecond'] = 0;
       }
       if (!diskIOInfo.containsKey('writeBytesPerSecond')) {
@@ -741,8 +713,7 @@ class SystemMonitorUtil {
 
       if (!kIsWeb && io.Platform.isWindows) {
         try {
-          // 在Windows上获取进程信息
-          final result = await io.Process.run('powershell', [
+          // 在Windows上获取进程信息          final result = await io.Process.run('powershell', [
             '-Command',
             'Get-Process | Select-Object Id, ProcessName, WorkingSet, CPU | ConvertTo-Json'
           ]);
@@ -759,24 +730,22 @@ class SystemMonitorUtil {
                   'memoryUsage': processData['WorkingSet'] ?? 0,
                   'cpuUsage': processData['CPU'] ?? 0.0,
                 };
-                processList.add(process);
+                  processList.add(process);
               }
             }
           }
         } catch (e) {
-          log.LogManager.logError('Windows获取进程信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Windows获取进程信息错误: $e', 'SystemMonitorUtil');
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
         try {
-          // 在Linux上获取进程信息
-          final result = await io.Process.run('ps', [
+          // 在Linux上获取进程信息          final result = await io.Process.run('ps', [
             'aux',
           ]);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final lines = result.stdout.toString().split('\n');
-            // 跳过标题行
-            for (int i = 1; i < lines.length; i++) {
+            // 璺宠繃鏍囬琛?            for (int i = 1; i < lines.length; i++) {
               final line = lines[i].trim();
               if (line.isNotEmpty) {
                 final parts = line.split(RegExp('\\s+'));
@@ -791,31 +760,28 @@ class SystemMonitorUtil {
                       'pid': pid,
                       'name': name,
                       'cpuUsage': cpuUsage,
-                      'memoryUsage': memoryUsage * 1024 * 1024, // 转换为字节
-                    };
+                      'memoryUsage': memoryUsage * 1024 * 1024, // 杞崲涓哄瓧鑺?                    };
                     processList.add(process);
                   } catch (parseError) {
-                    // 忽略解析错误的行
+                    // 蹇界暐瑙ｆ瀽閿欒鐨勮
                   }
                 }
               }
             }
           }
         } catch (e) {
-          log.LogManager.logError('Linux获取进程信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('Linux获取进程信息错误: $e', 'SystemMonitorUtil');
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
         try {
-          // 在macOS上获取进程信息
-          final result = await io.Process.run('ps', [
+          // 在macOS上获取进程信息          final result = await io.Process.run('ps', [
             '-Ao',
             'pid,pcpu,pmem,comm',
           ]);
 
           if (result.exitCode == 0 && result.stdout != null) {
             final lines = result.stdout.toString().split('\n');
-            // 跳过标题行
-            for (int i = 1; i < lines.length; i++) {
+            // 璺宠繃鏍囬琛?            for (int i = 1; i < lines.length; i++) {
               final line = lines[i].trim();
               if (line.isNotEmpty) {
                 final parts = line.split(RegExp('\\s+'));
@@ -826,8 +792,7 @@ class SystemMonitorUtil {
                     final memoryUsagePercent = double.tryParse(parts[2]) ?? 0.0;
                     final name = parts[3];
 
-                    // 获取总内存以计算实际内存使用量
-                    final memInfo = await getMemoryInfo();
+                    // 获取总内存以计算实际内存使用量                    final memInfo = await getMemoryInfo();
                     final totalMemory = memInfo['totalMemory'] as int? ?? 0;
                     final memoryUsage =
                         (memoryUsagePercent / 100.0) * totalMemory;
@@ -840,18 +805,18 @@ class SystemMonitorUtil {
                     };
                     processList.add(process);
                   } catch (parseError) {
-                    // 忽略解析错误的行
+                    // 蹇界暐瑙ｆ瀽閿欒鐨勮
                   }
                 }
               }
             }
           }
         } catch (e) {
-          log.LogManager.logError('macOS获取进程信息失败: $e', 'SystemMonitorUtil');
+          log.LogManager.logError('macOS获取进程信息错误: $e', 'SystemMonitorUtil');
         }
       }
 
-      // 按内存使用率降序排序
+      // 鎸夊唴瀛樹娇鐢ㄧ巼闄嶅簭鎺掑簭
       processList.sort((a, b) {
         final memA = a['memoryUsage'] as num? ?? 0;
         final memB = b['memoryUsage'] as num? ?? 0;
@@ -867,11 +832,11 @@ class SystemMonitorUtil {
     return processList;
   }
 
-  /// 终止指定的进程
+  /// 结束指定的进程
   static Future<bool> terminateProcess(int pid) async {
     try {
       if (kIsWeb) {
-        log.LogManager.logWarning('Web平台不支持终止进程操作', 'SystemMonitorUtil');
+        log.LogManager.logWarning('Web平台不支持结束进程操作', 'SystemMonitorUtil');
         return false;
       }
 
@@ -887,15 +852,17 @@ class SystemMonitorUtil {
       }
 
       if (result) {
-        log.LogManager.logInfo('成功终止进程 $pid', 'SystemMonitorUtil');
+        log.LogManager.logInfo('成功结束进程 $pid', 'SystemMonitorUtil');
       } else {
-        log.LogManager.logError('终止进程 $pid 失败', 'SystemMonitorUtil');
+        log.LogManager.logError('结束进程 $pid 错误', 'SystemMonitorUtil');
       }
 
       return result;
     } catch (e) {
-      log.LogManager.logError('终止进程异常: $e', 'SystemMonitorUtil');
+      log.LogManager.logError('结束进程异常: $e', 'SystemMonitorUtil');
       return false;
     }
   }
 }
+\n\n
+

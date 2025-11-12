@@ -1,9 +1,7 @@
 ﻿import 'package:flutter/material.dart';
-// 暂时移除维护结果相关导入，使用本地类型
 
-/// 维护结果卡片组件
+/// 缁存姢缁撴灉鍗＄墖缁勪欢
 class ResultCard extends StatelessWidget {
-  // 本地维护结果类型定义
   final Map<String, dynamic> result;
   final VoidCallback? onTap;
 
@@ -25,14 +23,14 @@ class ResultCard extends StatelessWidget {
               children: [
                 Text(
                   _getTaskName(result['taskType']),
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 _getStatusIndicator(result['success'] ?? false),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              result['message'] ?? '',
+              (result['message'] ?? '').toString(),
               style: TextStyle(color: Colors.grey[700]),
             ),
             const SizedBox(height: 8),
@@ -64,48 +62,50 @@ class ResultCard extends StatelessWidget {
   }
 
   String _getTaskName(dynamic type) {
-    // 使用字符串映射代替枚举
-    final taskNames = {
-      'memoryCleanup': '内存清理',
-      'diskCleanup': '磁盘清理',
-      'systemOptimization': '系统优化',
-      'fullMaintenance': '全面维护',
+    final Map<String, String> taskNames = {
+      'memoryCleanup': '鍐呭瓨娓呯悊',
+      'diskCleanup': '纾佺洏娓呯悊',
+      'systemOptimization': '绯荤粺浼樺寲',
+      'fullMaintenance': '鍏ㄩ潰缁存姢',
     };
-    return taskNames[type.toString()] ?? '未知任务';
+    return taskNames[type?.toString() ?? ''] ?? '鏈煡浠诲姟';
   }
 
   String _formatDate(dynamic dateValue) {
     DateTime date;
-    if (dateValue is String) {
-      date = DateTime.parse(dateValue);
+    if (dateValue is String && dateValue.isNotEmpty) {
+      try {
+        date = DateTime.parse(dateValue);
+      } catch (_) {
+        return '鏈煡鏃堕棿';
+      }
     } else if (dateValue is DateTime) {
       date = dateValue;
     } else {
-      return '未知时间';
+      return '鏈煡鏃堕棿';
     }
 
     final now = DateTime.now();
     final diff = now.difference(date);
 
     if (diff.inDays > 0) {
-      return '${diff.inDays}天前';
+      return '${diff.inDays}澶╁墠';
     } else if (diff.inHours > 0) {
-      return '${diff.inHours}小时前';
+      return '${diff.inHours}灏忔椂鍓?;
     } else if (diff.inMinutes > 0) {
-      return '${diff.inMinutes}分钟前';
+      return '${diff.inMinutes}鍒嗛挓鍓?;
     } else {
-      return '刚刚';
+      return '鍒氬垰';
     }
   }
 
   Widget _buildDetailsButton() {
     if (onTap == null) {
-      return Container();
+      return const SizedBox.shrink();
     }
-
     return TextButton(
       onPressed: onTap,
-      child: const Text('查看详情'),
+      child: const Text('鏌ョ湅璇︽儏'),
     );
   }
 }

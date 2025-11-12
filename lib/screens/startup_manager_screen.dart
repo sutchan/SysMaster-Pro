@@ -24,9 +24,8 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
     _loadStartupItems();
   }
 
-  // 加载启动项数据
-  Future<void> _loadStartupItems() async {
-    // 在异步操作开始前获取Provider实例，避免跨异步间隙使用context
+  // 闁告梻濮惧ù鍥触椤栨艾袟濡炪倛顫夐弳鐔煎箲?  Future<void> _loadStartupItems() async {
+    // 閸︺劌绱撳銉︽惙娴ｆ粌绱戞慨瀣閼惧嘲褰嘝rovider鐎圭偘绶ラ敍宀勪缉閸忓秴鍨垫慨瀣閺堢喖妫夸娇鐢╟ontext
     final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
     
     try {
@@ -35,18 +34,17 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         _errorMessage = null;
       });
 
-      // 使用预先获取的provider实例
-      if (provider.state.startupApps.isEmpty) {
+      // 浣跨敤妫板嫬鍘涢懢宄板絿閻ㄥ埦rovider鐎圭偘绶?      if (provider.state.startupApps.isEmpty) {
         await provider.initialize();
       }
 
-      // 获取原始启动项数据 - 使用单例方式
+      // 閼惧嘲褰囬崢鐔奉潗閸氼垰濮╂い瑙勬殶閹? 浣跨敤閸楁洑绶ラ弬鐟扮础
       await SystemOptimizerUtil.instance.getStartupItems();
 
     } catch (e) {
-      log.LogManager.logError('加载启动项失败: $e', 'StartupManagerScreen');
+      log.LogManager.logError('闁告梻濮惧ù鍥触椤栨艾袟濡炪倗鎳撻妵鎴犳嫻? $e', 'StartupManagerScreen');
       setState(() {
-        _errorMessage = '加载启动项失败，请检查系统权限';
+        _errorMessage = '闁告梻濮惧ù鍥触椤栨艾袟濡炪倗鎳撻妵鎴犳嫻閵夘垳绀夐悹鍥敱椤ュ懘寮婚妷褔鍏囩紓浣哄枑濞煎牓姊?;
       });
     } finally {
       setState(() {
@@ -55,53 +53,50 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
     }
   }
 
-  // 切换启动项状态
-  Future<void> _toggleStartupApp(StartupApp app, bool isEnabled) async {
+  // 闁告帒娲﹀畷鏌ュ触椤栨艾袟濡炪倕婀辨慨鎼佸箑?  Future<void> _toggleStartupApp(StartupApp app, bool isEnabled) async {
     try {
-      // 通过provider修改状态
-      final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
+      // 闂侇偅淇虹换鍍穜ovider濞ｅ浂鍠楅弫濂告偐閼哥鍋?      final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
       await provider.toggleStartupApp(app.name, isEnabled);
 
-      log.LogManager.logInfo('启动项${app.name}已${isEnabled ? '启用' : '禁用'}', 'StartupManagerScreen');
+      log.LogManager.logInfo('闁告凹鍨版慨鈺傘亜?{app.name}鐎?{isEnabled ? '鍚敤' : '缂佸倷鑳堕弫?}', 'StartupManagerScreen');
 
-      // 显示成功消息
+      // 闁哄嫬澧介妵姘灇閸旂喎鈽夐崼鐔剁礀
       if (mounted) {
-        // 在mounted检查内安全地使用context
+        // 闁革腹鏆昽unted濡偓濞村鍎遍崬瀵糕偓鐟邦槸閸欏繘宕锋０浣糕枏闁烩懇鏆塷ntext
         final scaffoldMessenger = ScaffoldMessenger.of(context);
         scaffoldMessenger.showSnackBar(
-          SnackBar(content: Text('启动项${app.name}已${isEnabled ? '启用' : '禁用'}')),
+          SnackBar(content: Text('闁告凹鍨版慨鈺傘亜?{app.name}鐎?{isEnabled ? '鍚敤' : '缂佸倷鑳堕弫?}')),
         );
       }
     } catch (e) {
-      log.LogManager.logError('修改启动项${app.name}时出错: $e', 'StartupManagerScreen');
+      log.LogManager.logError('濞ｅ浂鍠楅弫濂稿触椤栨艾袟濡?{app.name}闁哄啳娉涢崵顓㈡煥? $e', 'StartupManagerScreen');
 
       if (mounted) {
-        // 在mounted检查内安全地使用context
+        // 闁革腹鏆昽unted濡偓濞村鍎遍崬瀵糕偓鐟邦槸閸欏繘宕锋０浣糕枏闁烩懇鏆塷ntext
         final scaffoldMessenger = ScaffoldMessenger.of(context);
         scaffoldMessenger.showSnackBar(
-          const SnackBar(content: Text('修改启动项失败，请以管理员身份运行')),
+          const SnackBar(content: Text('濞ｅ浂鍠楅弫濂稿触椤栨艾袟濡炪倗鎳撻妵鎴犳嫻閵夘垳绀夐悹鍥腹娴滄帞绮婚敍鍕€為柛娑欘焾闂娾晜绂掗崐鐔虹閻?)),
         );
       }
     }
   }
 
-  // 一键优化启动项
-  Future<void> _optimizeAllStartupApps() async {
-    // 先获取Provider实例，避免在异步操作中使用context
+  // 濞戞挴鍋撻梺娆惧枙缁鳖參宕犻弽褎鍎欓柛鏂诲姂閵?  Future<void> _optimizeAllStartupApps() async {
+    // 闁稿繐鐗愰獮蹇涘矗閺堢垘ovider閻庡湱鍋樼欢銉╂晬瀹€鍕級闁稿繐绉村﹢顏勵嚕閸屾侗鍔勯柟鍨С缂嶆梹绋夐婵嗏枏闁烩懇鏆塷ntext
     final provider = Provider.of<SystemOptimizerProvider>(context, listen: false);
     final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('优化启动项'),
-            content: const Text('确定要优化所有启动项吗？这会禁用可能影响系统性能的不必要启动项。'),
+            title: const Text('濞村吋锚鐎垫煡宕ラ姘楀?),
+            content: const Text('绾喖鐣剧憰浣风喘閸栨牗澧嶉張澶婃儙閸斻劑銆嶉崥妤嬬吹鏉╂瑥鐨㈢粋浣烘暏閸欘垵鍏樿ぐ鍗炴惙缁崵绮洪幀褑鍏橀惃鍕瑝韫囧懓顩﹂崥顖氬З妞ゅ箍鈧?),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('取消'),
+                child: const Text('鍙栨秷'),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('确定'),
+                child: const Text('绾喖鐣?),
               ),
             ],
           ),
@@ -114,17 +109,15 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
       setState(() {
         _isOptimizing = true;
         _progress = 0.0;
-        _statusMessage = '开始优化启动项...';
+        _statusMessage = '鐎殿喒鍋撳┑顔碱儎缁鳖參宕犻弽褎鍎欓柛鏂诲姂閵?..';
       });
 
       final startupApps = provider.state.startupApps;
 
-      // 执行优化
-      for (int i = 0; i < startupApps.length; i++) {
+      // 闁圭瑳鍡╂斀濞村吋锚鐎?      for (int i = 0; i < startupApps.length; i++) {
         final app = startupApps[i];
         
-        // 识别可能不需要的启动项（通常是一些更新器、助手等）
-        if (app.name.toLowerCase().contains('updater') ||
+        // 閻犲洤妫楅崺鍡涘矗椤栨繂鍘村☉鎾崇Ч濞撳墎鎲版担鐑樼暠闁告凹鍨版慨鈺傘亜閻у摜绀勯梺顐ｈ壘閻栧爼寮伴娆戭伇濞存粍绋掑ú鍧楀棘閺夋寧鐝ら柕鍡曠婵亪骞嶇€ｎ剛鎼奸柨?        if (app.name.toLowerCase().contains('updater') ||
             app.name.toLowerCase().contains('helper') ||
             app.name.toLowerCase().contains('notification') ||
             app.name.toLowerCase().contains('scheduler')) {
@@ -133,7 +126,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         
         setState(() {
           _progress = (i + 1) / startupApps.length;
-          _statusMessage = '已优化 ${i + 1}/${startupApps.length} 个启动项';
+          _statusMessage = '鐎规瓕寮撶槐顓㈠礌?${i + 1}/${startupApps.length} 濞戞搩浜滈幆搴ㄥ礉閵娾斂鈧?;
         });
         
         await Future.delayed(const Duration(milliseconds: 200));
@@ -141,29 +134,29 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
       }
 
       setState(() {
-        _statusMessage = '启动项优化完成';
+        _statusMessage = '闁告凹鍨版慨鈺傘亜闁稓鍠橀柛鏍ㄧ墪閻ｎ剟骞?;
       });
 
       if (mounted) {
-        // 在mounted检查内安全地使用context
+        // 闁革腹鏆昽unted濡偓濞村鍎遍崬瀵糕偓鐟邦槸閸欏繘宕锋０浣糕枏闁烩懇鏆塷ntext
         final scaffoldMessenger = ScaffoldMessenger.of(context);
         scaffoldMessenger.showSnackBar(
-          const SnackBar(content: Text('启动项优化完成！')),
+          const SnackBar(content: Text('闁告凹鍨版慨鈺傘亜闁稓鍠橀柛鏍ㄧ墪閻ｎ剟骞嬮幇鍓佺＜')),
         );
       }
 
     } catch (e) {
-      log.LogManager.logError('优化启动项时出错: $e', 'StartupManagerScreen');
+      log.LogManager.logError('濞村吋锚鐎垫煡宕ラ姘楀銈堫潐濡炲倿宕欏ú顏呮櫓: $e', 'StartupManagerScreen');
       setState(() {
-        _statusMessage = '优化失败';
-        _errorMessage = '优化过程中出错: $e';
+        _statusMessage = '濞村吋锚鐎垫煡鏁婄拠?;
+        _errorMessage = '濞村吋锚鐎靛弶娼婚崶鈹炬煠濞戞搩鍘奸崵顓㈡煥? $e';
       });
 
       if (mounted) {
-        // 在mounted检查内安全地使用context
+        // 闁革腹鏆昽unted濡偓濞村鍎遍崬瀵糕偓鐟邦槸閸欏繘宕锋０浣糕枏闁烩懇鏆塷ntext
         final scaffoldMessenger = ScaffoldMessenger.of(context);
         scaffoldMessenger.showSnackBar(
-          SnackBar(content: Text('优化过程中出错: $e')),
+          SnackBar(content: Text('濞村吋锚鐎靛弶娼婚崶鈹炬煠濞戞搩鍘奸崵顓㈡煥? $e')),
         );
       }
     } finally {
@@ -173,38 +166,36 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
     }
   }
 
-  // 获取启动项风险评估
-  String _getRiskLevel(StartupApp app) {
+  // 閼惧嘲褰囬崥顖氬З妞ゅ綊顥撻梽鈺勭槑缁? String _getRiskLevel(StartupApp app) {
     if (app.name.toLowerCase().contains('microsoft') ||
         app.name.toLowerCase().contains('windows')) {
-      return '低风险';
+      return '濞达絽閰ｉˉ鎾绘⒔?;
     } else if (app.name.toLowerCase().contains('updater') ||
                app.name.toLowerCase().contains('helper')) {
-      return '中风险';
+      return '濞戞搩鍙冮ˉ鎾绘⒔?;
     } else if (app.priority == 'High') {
-      return '中高风险';
+      return '濞戞搩鍙冮悵顔筋槹鎼淬劍鐝?;
     } else {
-      return '低风险';
+      return '濞达絽閰ｉˉ鎾绘⒔?;
     }
   }
 
-  // 获取风险评估对应的颜色
-  Color _getRiskColor(String riskLevel) {
+  // 閼惧嘲褰囨搴ㄦ珦鐠囧嫮楠囩€电懓绨查惃鍕杹閼? Color _getRiskColor(String riskLevel) {
     switch (riskLevel) {
-      case '低风险':
+      case '濞达絽閰ｉˉ鎾绘⒔?:
         return Colors.green;
-      case '中风险':
+      case '濞戞搩鍙冮ˉ鎾绘⒔?:
         return Colors.yellow.shade600;
-      case '中高风险':
+      case '濞戞搩鍙冮悵顔筋槹鎼淬劍鐝?:
         return Colors.orange;
-      case '高风险':
+      case '濡ゅ倹锕㈤ˉ鎾绘⒔?:
         return Colors.red;
       default:
         return Colors.grey;
     }
   }
 
-  // 启动项详情对话框
+  // 闁告凹鍨版慨鈺傘亜绾拋鍤婇柟顖氭噹椤曨喚鎷犲┑鍥舵敱
   void _showStartupAppDetails(StartupApp app) {
     showDialog(
       context: context,
@@ -215,16 +206,16 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildDetailRow('可执行文件:', app.executable),
-              _buildDetailRow('状态:', app.isEnabled ? '已启用' : '已禁用'),
-              _buildDetailRow('优先级:', app.priority),
-              _buildDetailRow('来源:', app.source),
-              _buildDetailRow('风险评估:', _getRiskLevel(app)),
+              _buildDetailRow('闁告瑯鍨辨晶鐣屾偘鐏炵偓鐎ù?', app.executable),
+              _buildDetailRow('闁绘鍩栭埀?', app.isEnabled ? '鐎瑰憡褰冮幆搴ㄦ偨? : '鐎规瓕灏欓々锕傛偨?),
+              _buildDetailRow('濞村吋锚閸樻稓鐥?', app.priority),
+              _buildDetailRow('闁哄鍎茬花?', app.source),
+              _buildDetailRow('濡炲閰ｅ▍鎾舵嫚閸曨亜寮?', _getRiskLevel(app)),
               _buildDetailRow(
-                '建议:', 
-                app.isEnabled && (_getRiskLevel(app) != '低风险')
-                    ? '建议禁用此启动项以提高系统性能'
-                    : '此启动项目前设置合理'
+                '鐎点倝缂氶?', 
+                app.isEnabled && (_getRiskLevel(app) != '濞达絽閰ｉˉ鎾绘⒔?)
+                    ? '鐎点倝缂氶鍛矉娴ｇ儤鏆忔慨婵勫€曢幆搴ㄥ礉閵娾斂鈧秵绂掗妷锕€绲瑰Δ鍌涱焽闁绱掗悢绯曞亾瑜戦崗?
+                    : '婵縿鍊曢幆搴ㄥ礉閵娾斂鈧秹鎯勯鐓庮枀璁剧疆闁告艾鐗忛幃?
               ),
             ],
           ),
@@ -232,25 +223,21 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('关闭'),
+            child: const Text('鍏抽棴'),
           ),
           ElevatedButton(
             onPressed: () async {
-              // 使用builder函数的dialogContext参数
-              // 关闭对话框
-              Navigator.pop(dialogContext);
-              // 执行异步操作
-              await _toggleStartupApp(app, !app.isEnabled);
+              // 浣跨敤builder闁告垼濮ら弳鐔兼儍閸掝柉alogContext闁告瑥鍊归弳?              // 鍏抽棴閻庣數顢婇惁钘夘浖?              Navigator.pop(dialogContext);
+              // 闁圭瑳鍡╂斀鐎殿喖鍊归鐐哄箼瀹ュ嫮绋?              await _toggleStartupApp(app, !app.isEnabled);
             },
-            child: Text(app.isEnabled ? '禁用' : '启用'),
+            child: Text(app.isEnabled ? '缂佸倷鑳堕弫? : '鍚敤'),
           ),
         ],
       ),
     );
   }
 
-  // 构建详情行
-  Widget _buildDetailRow(String label, String value) {
+  // 闁哄瀚紓鎾舵嫚閿旇棄鍓伴悶?  Widget _buildDetailRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Column(
@@ -271,11 +258,11 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('启动项管理器'),
+        title: const Text('闁告凹鍨版慨鈺傘亜閸︻収鍚€闁荤偛妫楀▍?),
         actions: [
           ElevatedButton.icon(
             icon: const Icon(Icons.refresh),
-            label: const Text('刷新'),
+            label: const Text('閺囧瓨鏌?),
             onPressed: _loadStartupItems,
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).primaryColor,
@@ -285,7 +272,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
           const SizedBox(width: 16),
           ElevatedButton.icon(
             icon: const Icon(Icons.auto_awesome),
-            label: const Text('一键优化'),
+            label: const Text('濞戞挴鍋撻梺娆惧枙缁鳖參宕?),
             onPressed: _optimizeAllStartupApps,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue,
@@ -300,8 +287,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 错误提示
-            if (hasError)
+            // 闂佹寧鐟ㄩ銈夊箵閹邦喓浠?            if (hasError)
               Card(
                 elevation: 4,
                 color: Colors.red.shade50,
@@ -309,15 +295,15 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
-                      const Text('错误', style: TextStyle(
+                      const Text('闂佹寧鐟ㄩ?, style: TextStyle(
                           fontSize: 16, fontWeight: FontWeight.bold,
                           color: Colors.red)),
                       const SizedBox(height: 8),
-                      Text(_errorMessage ?? provider.state.error ?? '未知错误'),
+                      Text(_errorMessage ?? provider.state.error ?? '闁哄牜浜為悡锟犳煥濞嗘帩鍤?),
                       const SizedBox(height: 8),
                       ElevatedButton(
                         onPressed: _loadStartupItems,
-                        child: const Text('重试'),
+                        child: const Text('闂佹彃绉烽惁?),
                       ),
                     ],
                   ),
@@ -325,8 +311,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
               ),
             const SizedBox(height: 16),
 
-            // 加载提示
-            if (_isLoading && !hasError)
+            // 闁告梻濮惧ù鍥箵閹邦喓浠?            if (_isLoading && !hasError)
               const Card(
                 elevation: 4,
                 child: Padding(
@@ -336,7 +321,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                       children: [
                         CircularProgressIndicator(),
                         SizedBox(height: 16),
-                        Text('正在加载启动项...'),
+                        Text('婵繐绲藉﹢顏堝礉閻樼儤绁伴柛姘煎灠婵晜銇?..'),
                       ],
                     ),
                   ),
@@ -344,38 +329,37 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
               ),
             const SizedBox(height: 16),
 
-            // 启动项统计信息
-            Card(
+            // 闁告凹鍨版慨鈺傘亜閸︻厾鍩犻悹浣测偓韫箚闁?            Card(
               elevation: 4,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('启动项统计', 
+                    const Text('闁告凹鍨版慨鈺傘亜閸︻厾鍩犻悹?, 
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         _buildStatCard(
-                          '总启动项', 
+                          '闁诡剝顕ч幆搴ㄥ礉閵娾斂鈧?, 
                           startupApps.length.toString(),
                           Colors.blue,
                         ),
                         _buildStatCard(
-                          '已启用', 
+                          '鐎瑰憡褰冮幆搴ㄦ偨?, 
                           startupApps.where((app) => app.isEnabled).length.toString(),
                           Colors.green,
                         ),
                         _buildStatCard(
-                          '已禁用', 
+                          '鐎规瓕灏欓々锕傛偨?, 
                           startupApps.where((app) => !app.isEnabled).length.toString(),
                           Colors.grey,
                         ),
                         _buildStatCard(
-                          '高风险项', 
-                          startupApps.where((app) => _getRiskLevel(app) == '高风险' || _getRiskLevel(app) == '中高风险').length.toString(),
+                          '濡ゅ倹锕㈤ˉ鎾绘⒔閳哄懌鈧?, 
+                          startupApps.where((app) => _getRiskLevel(app) == '濡ゅ倹锕㈤ˉ鎾绘⒔? || _getRiskLevel(app) == '濞戞搩鍙冮悵顔筋槹鎼淬劍鐝?).length.toString(),
                           Colors.orange,
                         ),
                       ],
@@ -387,8 +371,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
 
             const SizedBox(height: 24),
 
-            // 进度和状态
-            if (_isOptimizing)
+            // 杩涘害闁告粌鐬兼慨鎼佸箑?            if (_isOptimizing)
               Card(
                 elevation: 4,
                 child: Padding(
@@ -405,8 +388,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
 
             const SizedBox(height: 24),
 
-            // 启动项列表
-            const Text('启动项列表', 
+            // 闁告凹鍨版慨鈺傘亜閻熸澘鐏欓悶?            const Text('闁告凹鍨版慨鈺傘亜閻熸澘鐏欓悶?, 
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
 
@@ -416,7 +398,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                 child: Padding(
                   padding: EdgeInsets.all(32.0),
                   child: Center(
-                    child: Text('未找到启动项'),
+                    child: Text('闁哄牜浜濇竟姗€宕氶弶鎸庡剻闁告柣鍔戦妴?),
                   ),
                 ),
               )
@@ -465,7 +447,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                                 Switch(
                                   value: app.isEnabled,
                                   onChanged: (value) {
-                                    // 直接调用异步函数，避免在onChanged回调中使用async/await
+                                    // 闁烩晛鐡ㄧ敮瀵告嫬閸愵亝鏆忕€殿喖鍊归鐐哄礄閼恒儲娈堕柨娑樼焸娴尖晠宕楀鍛含onChanged闁搞儳鍋犻惃鐔哥▔椤撴繂鈻忛柣鈶╂殕sync/await
                                     _toggleStartupApp(app, value);
                                   },
                                 ),
@@ -527,27 +509,26 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
 
             const SizedBox(height: 24),
 
-            // 启动项优化建议
-            Card(
+            // 闁告凹鍨版慨鈺傘亜闁稓鍠橀柛鏍ㄧ墪缂傛挾鎷?            Card(
               elevation: 4,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('优化建议', 
+                    const Text('濞村吋锚鐎垫彃顕欐ウ娆惧敶', 
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
                     const Text(
-                      '启动项管理可以有效提高系统启动速度和运行性能。以下是一些建议：',
+                      '闁告凹鍨版慨鈺傘亜閸︻収鍚€闁荤偛妫楄ぐ鍙夌閵夛附绠掗柡浣哥墛瑜颁焦顨囧Ο濂稿厙缂備胶鍠庨幆搴ㄥ礉閵娾斁鍋撻悢宄邦唺闁告粌鐭佺换宥囨偘鐏為敮鍋撹閸忔﹢濡撮崒娆庣鞍濞戞挸顑嗗Σ鍛婄▔閳ь剚绂嶅☉妯肩处閻犱緡鍣槐?,
                       style: TextStyle(fontSize: 14),
                     ),
                     const SizedBox(height: 12),
-                    _buildTip('禁用不必要的第三方应用启动项，特别是更新器和助手类程序'),
-                    _buildTip('保留系统必要服务和常用应用的启动项'),
-                    _buildTip('定期检查新安装应用是否添加了启动项'),
-                    _buildTip('高优先级的非系统启动项通常可以禁用'),
-                    _buildTip('某些应用（如杀毒软件）可能需要保持自启动以提供完整保护'),
+                    _buildTip('缂佸倷鑳堕弫銈嗙▔瀹ュ懐绠戦悷鏇氳兌濞堟垹绮璺ㄧ憦闁哄倻鎳撶花鏌ユ偨閵娿儲鍎欓柛鏂诲姂閵嗗秹鏁嶅畝鈧竟鎺楀礆椤愶絾笑闁哄洤鐡ㄩ弻濠囧闯閵娿儲瀚查柛鏂烘櫆婢ф粎鐚鹃懡銈傛煠閹?),
+                    _buildTip('濞ｅ洦绻勯弳鈧紒顖濆吹缁缚绠涢崨閭︽矗闁哄牆绉存慨鐔煎椽鐏炵晫鍩楅柣顫妼缁ㄦ煡鎮介妸褎鐣遍柛姘煎灠婵晜銇?),
+                    _buildTip('閻庤纰嶅﹢鈩冾梾濞村鍎查弻濠勨偓鐟邦槼椤ュ﹥鎯旈弮鍌涙殢鏄惁婵烇綀顕ф慨鐐寸閸℃鍎欓柛鏂诲姂閵?),
+                    _buildTip('濡ゅ倹眉缁鳖參宕楅崼銏ょ崜闁汇劌瀚板顏嗗寲閼姐倗鍩犻柛姘煎灠婵晜銇勮ぐ鎺嗗亾濮橆剛鍩楅柛娆樺灟娴滄帞绮嬫担鐑樻殢'),
+                    _buildTip('闁哄本鍔掔花鐑樻償閺冨倹鏆忛柨娑樼墕椤┭囧级閳ь剙袙閹烘洝鎷ù鐘侯啇缁辨岸宕ｉ婵嗗幋闂傚洠鍋撻悷鏇氭缁绘岸骞愭担钘夋闁告凹鍨版慨鈺傜閵夛箑绲瑰〒姘☉閻ｎ剟寮紙鐘电闁?),
                   ],
                 ),
               ),
@@ -558,8 +539,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
     );
   }
 
-  // 构建统计卡片
-  Widget _buildStatCard(String title, String value, Color color) {
+  // 闁哄瀚紓鎾剁磼閻旀椿鍚€闁告绱曟晶?  Widget _buildStatCard(String title, String value, Color color) {
     return Card(
       elevation: 2,
       child: Padding(
@@ -588,8 +568,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
     );
   }
 
-  // 构建建议项
-  Widget _buildTip(String text) {
+  // 闁哄瀚紓鎾愁嚈妤︽鍞村?  Widget _buildTip(String text) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
@@ -611,3 +590,5 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
     );
   }
 }
+\n\n
+

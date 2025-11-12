@@ -3,15 +3,13 @@ import 'package:flutter/foundation.dart';
 import 'package:sysmaster_pro/utils/system_monitor_util.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 
-/// 系统信息类，存储操作系统相关信息
+/// 绯荤粺淇℃伅绫伙紝瀛樺偍鎿嶄綔绯荤粺鐩稿叧淇℃伅
 class SystemInfo {
-  final String osName;            // 操作系统名称
-  final String osVersion;         // 操作系统版本
-  final String architecture;      // 系统架构
-  final int systemUptime;         // 系统运行时间（秒）
-  final String hostname;          // 主机名
-  final String browserInfo;       // 浏览器信息（Web平台）
-
+  final String osName;            // 鎿嶄綔绯荤粺鍚嶇О
+  final String osVersion;         // 鎿嶄綔绯荤粺鐗堟湰
+  final String architecture;      // 绯荤粺鏋舵瀯
+  final int systemUptime;         // 绯荤粺杩愯鏃堕棿(绉?
+  final String hostname;          // 涓绘満鍚?  final String browserInfo;       // 娴忚鍣ㄤ俊鎭?Web骞冲彴)
   SystemInfo({
     required this.osName,
     required this.osVersion,
@@ -21,7 +19,7 @@ class SystemInfo {
     this.browserInfo = '',
   });
 
-  /// 转换为Map
+  /// 杞崲涓篗ap
   Map<String, dynamic> toMap() {
     return {
       'osName': osName,
@@ -39,16 +37,14 @@ class SystemInfo {
   }
 }
 
-/// 硬件信息类，存储计算机硬件相关信息
-class HardwareInfo {
-  final String cpuModel;           // CPU型号
-  final int cpuCores;              // CPU核心数
-  final int totalMemory;           // 总内存（MB）
-  final int availableMemory;       // 可用内存（MB）
-  final List<DiskInfo> disks;      // 磁盘信息列表
-  final List<NetworkInterfaceInfo> networkInterfaces; // 网络接口信息
-  final String gpuInfo;            // GPU信息
-  final String motherboard;        // 主板信息
+/// 纭欢淇℃伅绫伙紝瀛樺偍璁＄畻鏈虹‖浠剁浉鍏充俊鎭?class HardwareInfo {
+  final String cpuModel;           // CPU鍨嬪彿
+  final int cpuCores;              // CPU鏍稿績鏁?  final int totalMemory;           // 鎬诲唴瀛?MB)
+  final int availableMemory;       // 鍙敤鍐呭瓨(MB)
+  final List<DiskInfo> disks;      // 纾佺洏淇℃伅鍒楄〃
+  final List<NetworkInterfaceInfo> networkInterfaces; // 缃戠粶鎺ュ彛淇℃伅
+  final String gpuInfo;            // GPU淇℃伅
+  final String motherboard;        // 涓绘澘淇℃伅
 
   HardwareInfo({
     required this.cpuModel,
@@ -61,7 +57,7 @@ class HardwareInfo {
     this.motherboard = '',
   });
 
-  /// 转换为Map
+  /// 杞崲涓篗ap
   Map<String, dynamic> toMap() {
     return {
       'cpuModel': cpuModel,
@@ -81,14 +77,11 @@ class HardwareInfo {
   }
 }
 
-/// 磁盘信息类
-class DiskInfo {
-  final String name;            // 磁盘名称
-  final String mountPoint;      // 挂载点
-  final String fileSystem;      // 文件系统类型
-  final int totalSpace;         // 总空间（MB）
-  final int freeSpace;          // 可用空间（MB）
-
+/// 纾佺洏淇℃伅绫?class DiskInfo {
+  final String name;            // 纾佺洏鍚嶇О
+  final String mountPoint;      // 鎸傝浇鐐?  final String fileSystem;      // 鏂囦欢绯荤粺绫诲瀷
+  final int totalSpace;         // 鎬荤┖闂?MB)
+  final int freeSpace;          // 鍙敤绌洪棿(MB)
   DiskInfo({
     required this.name,
     required this.mountPoint,
@@ -97,7 +90,7 @@ class DiskInfo {
     required this.freeSpace,
   });
 
-  /// 转换为Map
+  /// 杞崲涓篗ap
   Map<String, dynamic> toMap() {
     return {
       'name': name,
@@ -109,12 +102,11 @@ class DiskInfo {
   }
 }
 
-/// 网络接口信息类
-class NetworkInterfaceInfo {
-  final String name;            // 接口名称
-  final String macAddress;      // MAC地址
-  final List<String> ipAddresses; // IP地址列表
-  final bool isUp;              // 接口是否启用
+/// 缃戠粶鎺ュ彛淇℃伅绫?class NetworkInterfaceInfo {
+  final String name;            // 鎺ュ彛鍚嶇О
+  final String macAddress;      // MAC鍦板潃
+  final List<String> ipAddresses; // IP鍦板潃鍒楄〃
+  final bool isUp;              // 鎺ュ彛鏄惁鍚敤
 
   NetworkInterfaceInfo({
     required this.name,
@@ -123,7 +115,7 @@ class NetworkInterfaceInfo {
     required this.isUp,
   });
 
-  /// 转换为Map
+  /// 杞崲涓篗ap
   Map<String, dynamic> toMap() {
     return {
       'name': name,
@@ -134,7 +126,7 @@ class NetworkInterfaceInfo {
   }
 }
 
-/// 系统信息监控器类，实现对系统硬件和状态信息的监控
+/// 绯荤粺淇℃伅鐩戞帶鍣ㄧ被锛屽疄鐜板绯荤粺鐜鍜岀姸鎬佷俊鎭殑鐩戞帶
 class SystemInfoMonitor {
   static final SystemInfoMonitor _instance = SystemInfoMonitor._internal();
   factory SystemInfoMonitor() => _instance;
@@ -144,18 +136,18 @@ class SystemInfoMonitor {
 
   SystemInfoMonitor._internal();
 
-  /// 初始化系统信息监控器
+  /// 鍒濆鍖栫郴缁熶俊鎭洃鎺у櫒
   Future<void> initialize() async {
     try {
       _isInitialized = true;
-      LogManager.logInfo('系统信息监控器初始化', 'SystemInfoMonitor');
+      LogManager.logInfo('绯荤粺淇℃伅鐩戞帶鍣ㄥ垵濮嬪寲', 'SystemInfoMonitor');
     } catch (e) {
-      LogManager.logError('初始化系统信息监控器失败: $e', 'SystemInfoMonitor');
+      LogManager.logError('鍒濆鍖栫郴缁熶俊鎭洃鎺у櫒閿欒: $e', 'SystemInfoMonitor');
       _isInitialized = false;
     }
   }
 
-  /// 获取系统信息
+  /// 鑾峰彇绯荤粺淇℃伅
   Future<SystemInfo> getSystemInfo() async {
     try {
       if (!_isInitialized) {
@@ -163,7 +155,7 @@ class SystemInfoMonitor {
       }
 
       final systemInfoMap = await SystemMonitorUtil.getSystemInfo();
-      final osName = systemInfoMap['os'] ?? (kIsWeb ? 'Web浏览器' : io.Platform.operatingSystem);
+      final osName = systemInfoMap['os'] ?? (kIsWeb ? 'Web娴忚鍣? : io.Platform.operatingSystem);
       final osVersion = systemInfoMap['version'] ?? io.Platform.operatingSystemVersion;
       final architecture = _getArchitecture();
       final systemUptime = await _getSystemUptime();
@@ -179,17 +171,17 @@ class SystemInfoMonitor {
         browserInfo: browserInfo,
       );
     } catch (e) {
-      LogManager.logError('获取系统信息失败: $e', 'SystemInfoMonitor');
-      // 返回默认值以避免应用崩溃
+      LogManager.logError('鑾峰彇绯荤粺淇℃伅閿欒: $e', 'SystemInfoMonitor');
+      // 杩斿洖榛樿鍊间互閬垮厤搴旂敤宕╂簝
       return SystemInfo(
-        osName: kIsWeb ? 'Web浏览器' : io.Platform.operatingSystem,
+        osName: kIsWeb ? 'Web娴忚鍣? : io.Platform.operatingSystem,
         osVersion: io.Platform.operatingSystemVersion,
         architecture: _getArchitecture(),
       );
     }
   }
 
-  /// 获取硬件信息
+  /// 鑾峰彇纭欢淇℃伅
   Future<HardwareInfo> getHardwareInfo() async {
     try {
       if (!_isInitialized) {
@@ -215,10 +207,10 @@ class SystemInfoMonitor {
         motherboard: motherboard,
       );
     } catch (e) {
-      LogManager.logError('获取硬件信息失败: $e', 'SystemInfoMonitor');
-      // 返回默认值以避免应用崩溃
+      LogManager.logError('鑾峰彇纭欢淇℃伅閿欒: $e', 'SystemInfoMonitor');
+      // 杩斿洖榛樿鍊间互閬垮厤搴旂敤宕╂簝
       return HardwareInfo(
-        cpuModel: '未知处理器',
+        cpuModel: '鏈煡澶勭悊鍣?,
         cpuCores: 1,
         totalMemory: 0,
         availableMemory: 0,
@@ -228,8 +220,7 @@ class SystemInfoMonitor {
     }
   }
 
-  /// 监控系统状态变化
-  Stream<Map<String, dynamic>> monitorSystemStateChanges({int intervalSeconds = 1}) {
+  /// 鐩戞帶绯荤粺鐘舵€佸彉鍖?  Stream<Map<String, dynamic>> monitorSystemStateChanges({int intervalSeconds = 1}) {
     return Stream.periodic(Duration(seconds: intervalSeconds), (_) async {
       try {
         final systemInfo = await getSystemInfo();
@@ -245,19 +236,19 @@ class SystemInfoMonitor {
           'memoryUsage': memoryInfo,
         };
       } catch (e) {
-        LogManager.logError('监控系统状态变化失败: $e', 'SystemInfoMonitor');
+        LogManager.logError('鐩戞帶绯荤粺鐘舵€佸彉鍖栧け璐? $e', 'SystemInfoMonitor');
         return {'error': e.toString(), 'timestamp': DateTime.now()};
       }
     }).asyncExpand((event) => Stream.fromFuture(event));
   }
 
-  /// 清理资源
+  /// 娓呯悊璧勬簮
   void dispose() {
     _isInitialized = false;
-    LogManager.logInfo('系统信息监控器已清理', 'SystemInfoMonitor');
+    LogManager.logInfo('绯荤粺淇℃伅鐩戞帶鍣ㄥ凡娓呯悊', 'SystemInfoMonitor');
   }
 
-  // 私有辅助方法
+  // 绉佹湁杈呭姪鏂规硶
 
   String _getArchitecture() {
     if (kIsWeb) return 'Web';
@@ -275,9 +266,9 @@ class SystemInfoMonitor {
   Future<int> _getSystemUptime() async {
     try {
       if (kIsWeb) return 0;
-      
+
       if (io.Platform.isWindows) {
-        // 使用更简单的PowerShell命令，避免复杂的变量引用
+        // 浣跨敤鏇寸畝鍗曠殑PowerShell鍛戒护锛岄伩鍏嶅鏉傜殑鍙橀噺寮曠敤
         final result = await io.Process.run('powershell', [
           '-Command',
           '((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalSeconds'
@@ -307,7 +298,7 @@ class SystemInfoMonitor {
         }
       }
     } catch (e) {
-      LogManager.logWarning('获取系统运行时间失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇绯荤粺杩愯鏃堕棿閿欒: $e', 'SystemInfoMonitor');
     }
     return 0;
   }
@@ -315,7 +306,7 @@ class SystemInfoMonitor {
   Future<String> _getHostname() async {
     try {
       if (kIsWeb) return 'localhost';
-      
+
       if (io.Platform.isWindows) {
         final result = await io.Process.run('hostname', []);
         if (result.exitCode == 0) return result.stdout.toString().trim();
@@ -324,15 +315,15 @@ class SystemInfoMonitor {
         if (result.exitCode == 0) return result.stdout.toString().trim();
       }
     } catch (e) {
-      LogManager.logWarning('获取主机名失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇涓绘満鍚嶅け璐? $e', 'SystemInfoMonitor');
     }
     return 'localhost';
   }
 
   Future<String> _getCpuModel() async {
     try {
-      if (kIsWeb) return 'Web浏览器';
-      
+      if (kIsWeb) return 'Web娴忚鍣?;
+
       if (io.Platform.isWindows) {
         final result = await io.Process.run('wmic', ['cpu', 'get', 'Name', '/format:list']);
         if (result.exitCode == 0) {
@@ -350,15 +341,15 @@ class SystemInfoMonitor {
         if (result.exitCode == 0) return result.stdout.toString().trim();
       }
     } catch (e) {
-      LogManager.logWarning('获取CPU型号失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇CPU鍨嬪彿閿欒: $e', 'SystemInfoMonitor');
     }
-    return '未知处理器';
+    return '鏈煡澶勭悊鍣?;
   }
 
   Future<int> _getCpuCores() async {
     try {
       if (kIsWeb) return 1;
-      
+
       if (io.Platform.isWindows) {
         final result = await io.Process.run('wmic', ['cpu', 'get', 'NumberOfCores', '/format:list']);
         if (result.exitCode == 0) {
@@ -375,7 +366,7 @@ class SystemInfoMonitor {
         if (result.exitCode == 0) return int.parse(result.stdout.toString().trim());
       }
     } catch (e) {
-      LogManager.logWarning('获取CPU核心数失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇CPU鏍稿績鏁伴敊璇? $e', 'SystemInfoMonitor');
     }
     return 1;
   }
@@ -383,7 +374,7 @@ class SystemInfoMonitor {
   Future<Map<String, int>> _getMemoryInfo() async {
     try {
       if (kIsWeb) return {'total': 0, 'available': 0};
-      
+
       if (io.Platform.isWindows) {
         final result = await io.Process.run('powershell', [
           '-Command',
@@ -413,12 +404,11 @@ class SystemInfoMonitor {
         final result = await io.Process.run('sysctl', ['-n', 'hw.memsize']);
         if (result.exitCode == 0) {
           final total = int.parse(result.stdout.toString().trim()) ~/ (1024 * 1024);
-          // macOS获取可用内存比较复杂，这里返回一个估计值
-          return {'total': total, 'available': total ~/ 2};
+          // macOS鑾峰彇鍙敤鍐呭瓨姣旇緝澶嶆潅锛岃繖閲岃繑鍥炰竴涓及绠楀€?          return {'total': total, 'available': total ~/ 2};
         }
       }
     } catch (e) {
-      LogManager.logWarning('获取内存信息失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇鍐呭瓨淇℃伅閿欒: $e', 'SystemInfoMonitor');
     }
     return {'total': 0, 'available': 0};
   }
@@ -427,27 +417,27 @@ class SystemInfoMonitor {
     final disks = <DiskInfo>[];
     try {
       if (kIsWeb) return disks;
-      
+
       if (io.Platform.isWindows) {
         final result = await io.Process.run('wmic', ['logicaldisk', 'get', 'DeviceID,VolumeName,Size,FreeSpace,FileSystem', '/format:list']);
         if (result.exitCode == 0) {
           final sections = result.stdout.toString().trim().split('\r\n\r\n');
           for (final section in sections) {
             if (section.isEmpty) continue;
-            
+
             final deviceIdMatch = RegExp(r'DeviceID=(\w:)').firstMatch(section);
             final volumeNameMatch = RegExp(r'VolumeName=(.+)').firstMatch(section);
             final sizeMatch = RegExp(r'Size=(\d+)').firstMatch(section);
             final freeSpaceMatch = RegExp(r'FreeSpace=(\d+)').firstMatch(section);
             final fileSystemMatch = RegExp(r'FileSystem=(.+)').firstMatch(section);
-            
+
             if (deviceIdMatch != null) {
               final mountPoint = deviceIdMatch.group(1)!;
               final name = volumeNameMatch?.group(1)?.trim() ?? mountPoint;
               final size = sizeMatch != null ? (int.parse(sizeMatch.group(1)!) ~/ (1024 * 1024)) : 0;
               final freeSpace = freeSpaceMatch != null ? (int.parse(freeSpaceMatch.group(1)!) ~/ (1024 * 1024)) : 0;
               final fileSystem = fileSystemMatch?.group(1)?.trim() ?? 'Unknown';
-              
+
               disks.add(DiskInfo(
                 name: name,
                 mountPoint: mountPoint,
@@ -462,19 +452,17 @@ class SystemInfoMonitor {
         final result = await io.Process.run('df', ['-h']);
         if (result.exitCode == 0) {
           final lines = result.stdout.toString().trim().split('\n');
-          // 跳过标题行
-          for (int i = 1; i < lines.length; i++) {
-            final parts = lines[i].trim().split(RegExp('\s+'));
+          // 璺宠繃鏍囬琛?          for (int i = 1; i < lines.length; i++) {
+            final parts = lines[i].trim().split(RegExp(r'\s+'));
             if (parts.length >= 6) {
               final mountPoint = parts[5];
-              // 跳过系统特殊分区
+              // 璺宠繃绯荤粺鐗规畩鍒嗗尯
               if (!mountPoint.startsWith('/proc') && !mountPoint.startsWith('/sys')) {
                 disks.add(DiskInfo(
                   name: parts[0],
                   mountPoint: mountPoint,
                   fileSystem: parts[1],
-                  totalSpace: 0, // df -h的输出需要额外处理才能获得MB数
-                  freeSpace: 0,
+                  totalSpace: 0,                  freeSpace: 0,
                 ));
               }
             }
@@ -484,13 +472,12 @@ class SystemInfoMonitor {
         final result = await io.Process.run('df', ['-h']);
         if (result.exitCode == 0) {
           final lines = result.stdout.toString().trim().split('\n');
-          // 跳过标题行
-          for (int i = 1; i < lines.length; i++) {
-            final parts = lines[i].trim().split(RegExp('\s+'));
+          // 璺宠繃鏍囬琛?          for (int i = 1; i < lines.length; i++) {
+            final parts = lines[i].trim().split(RegExp(r'\s+'));
             if (parts.length >= 6) {
               disks.add(DiskInfo(
                 name: parts[0],
-                mountPoint: parts[8],
+                mountPoint: parts[5],
                 fileSystem: parts[1],
                 totalSpace: 0,
                 freeSpace: 0,
@@ -500,7 +487,7 @@ class SystemInfoMonitor {
         }
       }
     } catch (e) {
-      LogManager.logWarning('获取磁盘信息失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇纾佺洏淇℃伅閿欒: $e', 'SystemInfoMonitor');
     }
     return disks;
   }
@@ -509,11 +496,11 @@ class SystemInfoMonitor {
     final interfaces = <NetworkInterfaceInfo>[];
     try {
       if (kIsWeb) return interfaces;
-      
+
       if (io.Platform.isWindows) {
         final result = await io.Process.run('ipconfig', ['/all']);
         if (result.exitCode == 0) {
-          // 简化实现，实际解析需要更复杂的逻辑
+          // 绠€鍖栧疄鐜帮紝瀹為檯瑙ｆ瀽闇€瑕佹洿澶嶆潅鐨勯€昏緫
           final output = result.stdout.toString();
           final adapterMatches = RegExp(r'((?:Ethernet adapter|Wireless LAN adapter).+?)\r\n').allMatches(output);
           for (final match in adapterMatches) {
@@ -541,15 +528,15 @@ class SystemInfoMonitor {
         }
       }
     } catch (e) {
-      LogManager.logWarning('获取网络接口信息失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇缃戠粶鎺ュ彛淇℃伅閿欒: $e', 'SystemInfoMonitor');
     }
     return interfaces;
   }
 
   Future<String> _getGpuInfo() async {
     try {
-      if (kIsWeb) return 'Web浏览器';
-      
+      if (kIsWeb) return 'Web娴忚鍣?;
+
       if (io.Platform.isWindows) {
         final result = await io.Process.run('powershell', [
           '-Command',
@@ -568,8 +555,7 @@ class SystemInfoMonitor {
           if (match != null) return match.group(1)!.trim();
         }
       } else if (io.Platform.isLinux) {
-        // 对于Linux，我们需要执行两次命令：首先获取GPU设备ID，然后获取详细信息
-        final deviceIdResult = await io.Process.run('/bin/sh', [
+        // 瀵逛簬Linux锛屾垜浠渶瑕佹墽琛屼袱娆″懡浠わ細棣栧厛鑾峰彇GPU璁惧ID锛岀劧鍚庤幏鍙栬缁嗕俊鎭?        final deviceIdResult = await io.Process.run('/bin/sh', [
           '-c', 'lspci | grep -i vga | cut -d" " -f 1'
         ]);
         if (deviceIdResult.exitCode == 0 && deviceIdResult.stdout.toString().trim().isNotEmpty) {
@@ -578,33 +564,32 @@ class SystemInfoMonitor {
           if (result.exitCode == 0) {
             final match = RegExp(r'VGA compatible controller:\s*(.+)').firstMatch(result.stdout.toString());
             if (match != null) {
-              return match.group(1)?.trim() ?? '未知GPU';
+              return match.group(1)?.trim() ?? '鏈煡GPU';
             }
           }
         }
       }
     } catch (e) {
-      LogManager.logWarning('获取GPU信息失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇GPU淇℃伅閿欒: $e', 'SystemInfoMonitor');
     }
-    
-    // 默认返回值
-    return '未知GPU';
+
+    return '鏈煡GPU';
   }
 
   Future<String> _getMotherboardInfo() async {
     try {
-      if (kIsWeb) return 'Web浏览器';
-      
+      if (kIsWeb) return 'Web娴忚鍣?;
+
       if (io.Platform.isWindows) {
         final result = await io.Process.run('wmic', ['baseboard', 'get', 'Product,Manufacturer', '/format:list']);
         if (result.exitCode == 0) {
           final output = result.stdout.toString();
           final manufacturerMatch = RegExp(r'Manufacturer=(.+)').firstMatch(output);
           final productMatch = RegExp(r'Product=(.+)').firstMatch(output);
-          
+
           final manufacturer = manufacturerMatch?.group(1)?.trim() ?? '';
           final product = productMatch?.group(1)?.trim() ?? '';
-          
+
           return '$manufacturer $product'.trim();
         }
       } else if (io.Platform.isLinux) {
@@ -613,16 +598,16 @@ class SystemInfoMonitor {
           final output = result.stdout.toString();
           final manufacturerMatch = RegExp(r'Manufacturer:\s*(.+)').firstMatch(output);
           final productMatch = RegExp(r'Product Name:\s*(.+)').firstMatch(output);
-          
+
           final manufacturer = manufacturerMatch?.group(1)?.trim() ?? '';
           final product = productMatch?.group(1)?.trim() ?? '';
-          
+
           return '$manufacturer $product'.trim();
         }
       }
     } catch (e) {
-      LogManager.logWarning('获取主板信息失败: $e', 'SystemInfoMonitor');
+      LogManager.logWarning('鑾峰彇涓绘澘淇℃伅閿欒: $e', 'SystemInfoMonitor');
     }
-    return '未知主板';
+    return '鏈煡涓绘澘';
   }
-}
+}\n\n

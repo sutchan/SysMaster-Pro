@@ -5,13 +5,12 @@ import '../utils/config_manager.dart';
 import '../modules/log_manager.dart' as log;
 import '../utils/system_monitor_util.dart';
 import '../utils/system_optimizer_util.dart' show SystemOptimizerUtil, CleanupOptions;
-// import '../utils/system_optimizer.dart'; // 不存在的文件，已注释
-// import '../utils/file_util.dart'; // 暂时注释，需要时取消
+// import '../utils/system_optimizer.dart'; // 涓嶅瓨鍦ㄧ殑鏂囦欢锛屽凡娉ㄩ噴
+// import '../utils/file_util.dart'; // 鏆傛椂娉ㄩ噴锛屽悗缁渶瑕佹椂鍙栨秷
 
-// 条件导入文件系统相关库
-import 'dart:io' if (dart.library.html) 'dart:html' as io;
+// 鏉′欢瀵煎叆鏂囦欢绯荤粺鐩稿叧搴?import 'dart:io' if (dart.library.html) 'dart:html' as io;
 
-/// 设置页面，允许用户配置应用程序的各项参数
+/// 璁剧疆椤甸潰锛屽厑璁哥敤鎴烽厤缃簲鐢ㄧ▼搴忕殑鍚勯」鍙傛暟
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -20,22 +19,21 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class SettingsScreenState extends State<SettingsScreen> {
-  // 应用配置
+  // 搴旂敤閰嶇疆
   AppConfig _config = AppConfig.defaultConfig();
   bool _isLoading = true;
   bool _hasChanges = false;
 
-  // 初始化配置
-  @override
+  // 鍒濆鍖栭厤缃? @override
   void initState() {
     super.initState();
     _loadSettings();
   }
 
-  /// 从存储中加载设置
+  /// 浠庡瓨鍌ㄤ腑鍔犺浇璁剧疆
   Future<void> _loadSettings() async {
     try {
-      // 初始化LogManager
+      // 鍒濆鍖?LogManager
       log.LogManager.init();
 
       final config = await ConfigManager.loadConfig();
@@ -43,53 +41,52 @@ class SettingsScreenState extends State<SettingsScreen> {
         _config = config;
         _isLoading = false;
       });
-      log.LogManager.logInfo('设置加载成功', 'SettingsScreen');
+      log.LogManager.logInfo('璁剧疆鍔犺浇鎴愬姛', 'SettingsScreen');
     } catch (e) {
-        log.LogManager.logError('初始化设置失败: $e', 'SettingsScreen');
+        log.LogManager.logError('鍒濆鍖栬缃け璐?$e', 'SettingsScreen');
       setState(() {
         _isLoading = false;
-        // 使用默认配置
+        // 浣跨敤榛樿閰嶇疆
         _config = AppConfig.defaultConfig();
       });
-      _showSnackBar('加载设置失败，使用默认配置');
+      _showSnackBar('鍔犺浇璁剧疆閿欒锛屽凡浣跨敤榛樿閰嶇疆);
     }
   }
 
-  /// 保存设置到存储中
+  /// 淇濆瓨璁剧疆鍒板瓨鍌ㄤ腑
   Future<void> _saveSettings() async {
     try {
-      log.LogManager.logInfo('开始保存设置', 'SettingsScreen');
-      // 输出保存的配置信息到日志
+      log.LogManager.logInfo('寮€濮嬩繚瀛樿缃? 'SettingsScreen');
+      // 杈撳嚭淇濆瓨鐨勯厤缃俊鎭埌鏃ュ織
       log.LogManager.logInfo(
-          '保存的配置: 主题=${_config.themeMode.toString()}, 自动启动=${_config.autoStart}, 通知=${_config.showNotifications}',
+          '淇濆瓨鐨勯厤缃? 涓婚=${_config.themeMode.toString()}, 閼奉亜濮╅崥顖氬З=${_config.autoStart}, 闁氨鐓?${_config.showNotifications}',
           'SettingsScreen');
       log.LogManager.logInfo(
-          '系统优化配置: 内存=${_config.memoryOptimizationEnabled}, 启动项=${_config.startupOptimizationEnabled}, 服务=${_config.servicesOptimizationEnabled}',
+          '绯荤粺浼樺寲閰嶇疆: 鍐呭瓨=${_config.memoryOptimizationEnabled}, 閸氼垰濮╂い?${_config.startupOptimizationEnabled}, 閺堝秴濮?${_config.servicesOptimizationEnabled}',
           'SettingsScreen');
       log.LogManager.logInfo(
-          '日志配置: 级别=${_config.logLevel.toString().split('.').last}, 最大大小=${_config.maxLogSizeMB}MB',
+          '鏃ュ織閰嶇疆: 绛夌骇=${_config.logLevel.toString().split('.').last}, 閺堚偓婢堆冦亣鐏?${_config.maxLogSizeMB}MB',
           'SettingsScreen');
 
-      // 保存配置
+      // 淇濆瓨閰嶇疆
       await ConfigManager.saveConfig(_config);
 
-      // 更新LogManager的日志级别
-      log.LogManager.setLogLevelFromString(_config.logLevel.toString().split('.').last);
+      // 鏇存柊 LogManager 鐨勬棩蹇楃瓑绾?     log.LogManager.setLogLevelFromString(_config.logLevel.toString().split('.').last);
 
-      // 通知应用程序刷新主题
+      // 閫氱煡搴旂敤绋嬪簭鏇存柊涓婚
       if (!mounted) return;
       if (ModalRoute.of(context)?.isCurrent == false) {
         Navigator.pop(context);
       } else {
-        // 刷新当前页面以应用新主题
+        // 鏇存柊褰撳墠椤甸潰浠ュ簲鐢ㄦ柊涓婚
         setState(() {});
       }
 
-      // 显示保存成功提示
+      // 鏄剧ず淇濆瓨鎴愬姛鎻愮ず
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('设置已成功保存'),
+            content: Text('璁剧疆宸叉垚鍔熶繚瀛?,
             backgroundColor: Colors.green,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
@@ -100,13 +97,13 @@ class SettingsScreenState extends State<SettingsScreen> {
       setState(() {
         _hasChanges = false;
       });
-      log.LogManager.logInfo('设置已保存', 'SettingsScreen');
+      log.LogManager.logInfo('璁剧疆宸蹭繚瀛? 'SettingsScreen');
     } catch (e) {
-      log.LogManager.logError('保存设置失败: $e', 'SettingsScreen');
+      log.LogManager.logError('淇濆瓨璁剧疆閿欒: $e', 'SettingsScreen');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('保存设置失败: $e'),
+            content: Text('淇濆瓨璁剧疆閿欒: $e'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
@@ -115,14 +112,14 @@ class SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  /// 显示 SnackBar 消息
+  /// 鏄剧ず SnackBar 娑堟伅
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
   }
 
-  /// 处理设置变更
+  /// 澶勭悊璁剧疆鍙樻洿
   void _handleSettingChange(String key, dynamic value) {
     setState(() {
       switch (key) {
@@ -131,8 +128,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           break;
         case 'autoStart':
           _config = _config.copyWith(autoStart: value);
-          // 仅在非Web平台处理自动启动设置
-          if (!kIsWeb) {
+          // 娴犲懎婀棃婵縠b骞冲彴婢跺嫮鎮婇懛顏勫З閸氼垰濮╄缃?          if (!kIsWeb) {
             _applyAutoStartSetting(value);
           }
           break;
@@ -160,37 +156,36 @@ class SettingsScreenState extends State<SettingsScreen> {
         case 'memoryOptimizationEnabled':
           _config = _config.copyWith(memoryOptimizationEnabled: value as bool);
           if (value) {
-            _performOptimization('内存优化', () => _optimizeSystem('memory'));
+            _performOptimization('鍐呭瓨浼樺寲', () => _optimizeSystem('memory'));
           }
           break;
         case 'startupOptimizationEnabled':
           _config = _config.copyWith(startupOptimizationEnabled: value as bool);
           if (value) {
-            _performOptimization('启动项优化', () => _optimizeSystem('startup'));
+            _performOptimization('鍚姩椤逛紭鍖? () => _optimizeSystem('startup'));
           }
           break;
         case 'servicesOptimizationEnabled':
           _config = _config.copyWith(servicesOptimizationEnabled: value as bool);
           if (value) {
-            _performOptimization('服务优化', () => _optimizeSystem('services'));
+            _performOptimization('鏈嶅姟浼樺寲', () => _optimizeSystem('services'));
           }
           break;
         case 'diskCleanupEnabled':
           _config = _config.copyWith(diskCleanupEnabled: value as bool);
           if (value) {
-            _performOptimization('磁盘清理', () => _optimizeSystem('disk'));
+            _performOptimization('纾佺洏娓呯悊', () => _optimizeSystem('disk'));
           }
           break;
         case 'networkOptimizationEnabled':
           _config = _config.copyWith(networkOptimizationEnabled: value as bool);
           if (value) {
-            _performOptimization('网络优化', () => _optimizeSystem('network'));
+            _performOptimization('缃戠粶浼樺寲', () => _optimizeSystem('network'));
           }
           break;
         case 'logLevel':
-            // 将字符串值转换为LogLevel枚举
-            String levelStr = value as String; // 确保值是字符串类型
-            LogLevel logLevel;
+            // 灏嗗瓧绗︿覆鍊艰浆鎹负 LogLevel 鏋氫妇
+            String levelStr = value as String; // 纭繚鍊间负瀛楃涓茬被鍨?           LogLevel logLevel;
             switch (levelStr.toLowerCase()) {
               case 'verbose':
                 logLevel = LogLevel.verbose;
@@ -208,11 +203,9 @@ class SettingsScreenState extends State<SettingsScreen> {
                 logLevel = LogLevel.error;
                 break;
               default:
-                logLevel = LogLevel.info; // 默认级别
-                levelStr = 'info'; // 确保使用有效的字符串值
-            }
+                logLevel = LogLevel.info; // 姒涙顓荤痪褍鍩?                levelStr = 'info'; // 纭繚浣跨敤鏈夋晥鐨勫瓧绗︿覆鍊?           }
             _config = _config.copyWith(logLevel: logLevel);
-            log.LogManager.setLogLevelFromString(levelStr); // 设置日志级别
+            log.LogManager.setLogLevelFromString(levelStr); // 璁剧疆鏃ュ織绛夌骇
           break;
         case 'maxLogSizeMB':
           _config = _config.copyWith(maxLogSizeMB: value);
@@ -230,10 +223,9 @@ class SettingsScreenState extends State<SettingsScreen> {
           _config = _config.copyWith(cleanupMinute: value as int);
           break;
         case 'browserCleanupTargets':
-            // 确保正确处理类型转换
+            // 绾喕绻氬锝団€樻径鍕倞缁鐎锋潪顒佸床
             if (value is List) {
-              // 这里可能需要根据实际情况转换元素类型
-              _config = _config.copyWith(browserCleanupTargets: value.cast<BrowserTarget>());
+              // 鏉╂瑩鍣烽崣顖濆厴闂団偓鐟曚焦鐗撮幑顔肩杽闂勫懏鍎忛崘浣冩祮閹广垹鍘撶槐鐘佃閸?              _config = _config.copyWith(browserCleanupTargets: value.cast<BrowserTarget>());
             }
             break;
         case 'secureDeletionEnabled':
@@ -250,93 +242,85 @@ class SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  /// 应用开机自启动设置
-  Future<void> _applyAutoStartSetting(bool enable) async {
+  /// 鎼存梻鏁ゅ鈧張楦垮殰閸氼垰濮╄缃?  Future<void> _applyAutoStartSetting(bool enable) async {
     try {
-      log.LogManager.logInfo('正在更新开机自启动设置: $enable', 'SettingsScreen');
-      // 调用ConfigManager的方法来设置开机自启动
+      log.LogManager.logInfo('濮濓絽婀弴瀛樻煀瀵偓閺堥缚鍤滈崥顖氬З璁剧疆: $enable', 'SettingsScreen');
+      // 鐠嬪啰鏁onfigManager閻ㄥ嫭鏌熷▔鏇熸降璁剧疆瀵偓閺堥缚鍤滈崥顖氬З
       final success = await ConfigManager().setStartupWithWindows(enable);
       if (success) {
-        log.LogManager.logInfo('开机自启动设置更新成功', 'SettingsScreen');
+        log.LogManager.logInfo('瀵偓閺堥缚鍤滈崥顖氬З璁剧疆閺囧瓨鏌婃垚鍔?, 'SettingsScreen');
       } else {
-        log.LogManager.logWarning('开机自启动设置更新失败', 'SettingsScreen');
+        log.LogManager.logWarning('瀵偓閺堥缚鍤滈崥顖氬З璁剧疆閺囧瓨鏌婇敊璇?, 'SettingsScreen');
         if (mounted) {
-          _showSnackBar('应用开机自启动设置失败，请确保您有足够权限');
+          _showSnackBar('鎼存梻鏁ゅ鈧張楦垮殰閸氼垰濮╄缃敊璇敍宀冾嚞绾喕绻氶幃銊︽箒鐡掑啿顧勯弶鍐');
         }
       }
     } catch (e) {
-      log.LogManager.logError('更新开机自启动设置时出错: $e', 'SettingsScreen');
+      log.LogManager.logError('閺囧瓨鏌婂鈧張楦垮殰閸氼垰濮╄缃弮璺哄毉闁? $e', 'SettingsScreen');
       if (mounted) {
-        _showSnackBar('应用开机自启动设置时发生错误');
+        _showSnackBar('鎼存梻鏁ゅ鈧張楦垮殰閸氼垰濮╄缃弮璺哄絺閻㈢喖鏁婄拠?);
       }
     }
   }
 
-  /// 执行优化操作并显示进度
-  Future<void> _performOptimization(
+  /// 閹笛嗩攽娴兼ê瀵查幙宥勭稊楠炶埖妯夌粈楦跨箻鎼?  Future<void> _performOptimization(
       String name, Future<bool> Function() optimizationFunction) async {
     try {
       if (!mounted) return;
 
-      // 显示加载指示器
-      showDialog(
+      // 閺勫墽銇氶崝鐘烘祰閹稿洨銇氶崳?      showDialog(
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: Text('正在执行$name'),
+          title: Text('濮濓絽婀幍褑顢?name'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const CircularProgressIndicator(),
               const SizedBox(height: 16),
-              Text('正在优化系统，请稍候...'),
+              Text('濮濓絽婀导妯哄绯荤粺閿涘矁顕粙宥呪偓?..'),
             ],
           ),
         ),
       );
 
-      // 执行优化
-      final success = await optimizationFunction();
+      // 閹笛嗩攽娴兼ê瀵?      final success = await optimizationFunction();
 
-      // 关闭对话框
-      if (mounted) {
+      // 鍏抽棴鐎电鐦藉?      if (mounted) {
         Navigator.pop(context);
 
-        // 显示结果
+        // 閺勫墽銇氱紒鎾寸亯
         if (success) {
-          _showSnackBar('$name执行成功');
+          _showSnackBar('$name閹笛嗩攽鎴愬姛');
         } else {
-          _showSnackBar('$name执行完成，但部分操作可能未成功');
+          _showSnackBar('$name閹笛嗩攽鐎瑰本鍨氶敍灞肩稻闁劌鍨庨幙宥勭稊閸欘垵鍏橀張顏呭灇閸?);
         }
       }
     } catch (e) {
-      log.LogManager.logError('执行$name失败: $e', 'SettingsScreen');
+      log.LogManager.logError('閹笛嗩攽$name閿欒: $e', 'SettingsScreen');
       if (mounted) {
         Navigator.pop(context);
-        _showSnackBar('执行$name时发生错误: $e');
+        _showSnackBar('閹笛嗩攽$name閺冭泛褰傞悽鐔兼晩鐠? $e');
       }
     }
   }
 
   Future<bool> _optimizeSystem(String optimizationType) async {
-    // 使用SystemOptimizerUtil单例执行优化操作
-    final optimizer = SystemOptimizerUtil.instance;
+    // 浣跨敤SystemOptimizerUtil閸楁洑绶ラ幍褑顢戞导妯哄閹垮秳缍?    final optimizer = SystemOptimizerUtil.instance;
     
-    // 根据优化类型执行不同的操作
-    switch (optimizationType) {
+    // 閺嶈宓佹导妯哄缁鐎烽幍褑顢戞稉宥呮倱閻ㄥ嫭鎼锋担?    switch (optimizationType) {
       case 'memory':
-        // 执行内存优化
+        // 閹笛嗩攽鍐呭瓨浼樺寲
         await optimizer.cleanupSystemTrash(CleanupOptions(includeTemporaryFiles: true));
         return true;
       case 'startup':
-        // 执行启动项优化
-        // 使用默认清理选项
+        // 閹笛嗩攽鍚姩椤逛紭鍖?       // 浣跨敤姒涙顓绘竻鐞嗛€夐」
         await optimizer.cleanupSystemTrash(CleanupOptions());
         return true;
       case 'services':
       case 'disk':
       case 'network':
-        // 其他优化类型使用默认清理选项
+        // 閸忔湹绮导妯哄缁鐎蜂娇鐢ㄦ妯款吇娓呯悊閫夐」
         await optimizer.cleanupSystemTrash(CleanupOptions());
         return true;
       default:
@@ -344,45 +328,40 @@ class SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  /// 重置所有设置
-  void _resetSettings() {
+  /// 闁插秶鐤嗛幍鈧張澶庮啎缂?  void _resetSettings() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('重置所有设置'),
-        content: const Text('确定要将所有设置重置为默认值吗？此操作不可撤销。'),
+        title: const Text('闁插秶鐤嗛幍鈧張澶庮啎缂?),
+        content: const Text('绾喖鐣剧憰浣哥殺閹碘偓閺堝顔曠純顕€鍣哥純顔昏礋姒涙顓婚崐鐓庢偋閿涚喐顒濋幙宥勭稊娑撳秴褰查幘銈夋敘閵?),
         actions: [
           TextButton(
             onPressed: () {
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('取消'),
+            child: const Text('鍙栨秷'),
           ),
           TextButton(
             onPressed: () async {
               try {
-                // 获取默认配置
-                final defaultConfig = AppConfig.defaultConfig();
+                // 閼惧嘲褰囨妯款吇闁板秶鐤?                final defaultConfig = AppConfig.defaultConfig();
                 setState(() {
                   _config = defaultConfig;
                   _hasChanges = true;
                 });
-                // 立即保存默认配置
-                await ConfigManager.saveConfig(defaultConfig);
-                // 重置LogManager的日志级别
-                log.LogManager.setLogLevelFromString(defaultConfig.logLevel.toString().split('.').last);
-                // 更新开机自启动设置
-                await _applyAutoStartSetting(defaultConfig.autoStart);
+                // 缁斿宓嗕繚瀛樻妯款吇闁板秶鐤?                await ConfigManager.saveConfig(defaultConfig);
+                // 闁插秶鐤哃ogManager閻ㄥ嫭妫╄箛妤冮獓閸?                log.LogManager.setLogLevelFromString(defaultConfig.logLevel.toString().split('.').last);
+                // 閺囧瓨鏌婂鈧張楦垮殰閸氼垰濮╄缃?                await _applyAutoStartSetting(defaultConfig.autoStart);
 
-                _showSnackBar('所有设置已重置为默认值');
-                log.LogManager.logInfo('设置已重置为默认值', 'SettingsScreen');
+                _showSnackBar('閹碘偓閺堝顔曠純顔煎嚒闁插秶鐤嗘稉娲帛鐠併倕鈧?);
+                log.LogManager.logInfo('璁剧疆瀹告煡鍣哥純顔昏礋姒涙顓婚崐?, 'SettingsScreen');
               } catch (e) {
-                _showSnackBar('重置设置失败: $e');
-                log.LogManager.logError('重置设置失败: $e', 'SettingsScreen');
+                _showSnackBar('闁插秶鐤嗚缃敊璇? $e');
+                log.LogManager.logError('闁插秶鐤嗚缃敊璇? $e', 'SettingsScreen');
               }
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('重置'),
+            child: const Text('闁插秶鐤?),
           ),
         ],
       ),
@@ -393,14 +372,14 @@ class SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        appBar: AppBar(title: Text('设置')),
+        appBar: AppBar(title: Text('璁剧疆')),
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('设置'),
+        title: const Text('璁剧疆'),
         actions: [
           if (_hasChanges)
             TextButton(
@@ -408,7 +387,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               style: TextButton.styleFrom(
                 foregroundColor: Colors.blue,
               ),
-              child: const Text('保存'),
+              child: const Text('淇濆瓨'),
             ),
         ],
       ),
@@ -431,15 +410,13 @@ class SettingsScreenState extends State<SettingsScreen> {
             _buildSystemSection(),
             const SizedBox(height: 24),
             _buildAboutSection(),
-            const SizedBox(height: 50), // 底部留一些空白
-          ],
+            const SizedBox(height: 50), // 鎼存洟鍎撮悾娆庣娴滄稓鈹栭惂?          ],
         ),
       ),
     );
   }
 
-  /// 构建通用设置部分
-  Widget _buildGeneralSection() {
+  /// 閺嬪嫬缂撻€氱敤璁剧疆闁劌鍨?  Widget _buildGeneralSection() {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -449,7 +426,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '通用',
+              '閫氱敤',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -461,7 +438,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建外观设置部分
+  /// 閺嬪嫬缂撳瑙傝缃柈銊ュ瀻
   Widget _buildAppearanceSection() {
     return Card(
       elevation: 2,
@@ -472,7 +449,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '外观',
+              '澶栬',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -484,7 +461,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建行为设置部分
+  /// 閺嬪嫬缂撹涓鸿缃柈銊ュ瀻
   Widget _buildBehaviorSection() {
     return Card(
       elevation: 2,
@@ -495,7 +472,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '行为',
+              '琛屼负',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -509,7 +486,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建系统优化设置部分
+  /// 閺嬪嫬缂撶郴缁熶紭鍖栬缃柈銊ュ瀻
   Widget _buildSystemOptimizationSection() {
     return Card(
       elevation: 2,
@@ -520,7 +497,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '系统优化',
+              '绯荤粺浼樺寲',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -535,8 +512,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建清理任务配置部分
-  Widget _buildCleanupTasksSection() {
+  /// 閺嬪嫬缂撴竻鐞嗕换鍔￠柊宥囩枂闁劌鍨?  Widget _buildCleanupTasksSection() {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -546,7 +522,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '清理任务',
+              '娓呯悊浠诲姟',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -564,11 +540,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建自动清理开关
-  Widget _buildAutoCleanupToggle() {
+  /// 閺嬪嫬缂撻懛顏勫З娓呯悊瀵偓閸?  Widget _buildAutoCleanupToggle() {
     return SwitchListTile(
-      title: const Text('启用自动清理任务'),
-      subtitle: const Text('定期自动执行系统清理操作'),
+      title: const Text('鍚敤閼奉亜濮╂竻鐞嗕换鍔?),
+      subtitle: const Text('鐎规碍婀￠懛顏勫З閹笛嗩攽绯荤粺娓呯悊閹垮秳缍?),
       value: _config.autoCleanupEnabled,
       onChanged: (value) {
         _handleSettingChange('autoCleanupEnabled', value);
@@ -576,26 +551,25 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建清理频率选择器
-  Widget _buildCleanupFrequencySelector() {
+  /// 閺嬪嫬缂撴竻鐞嗘０鎴犲芳闁瀚ㄩ崳?  Widget _buildCleanupFrequencySelector() {
     return DropdownButtonFormField<CleanupTaskFrequency>(
       value: _config.cleanupFrequency,
       decoration: const InputDecoration(
-        labelText: '清理频率',
-        helperText: '设置自动清理的执行频率',
+        labelText: '娓呯悊妫版垹宸?,
+        helperText: '璁剧疆閼奉亜濮╂竻鐞嗛惃鍕⒔鐞涘矂顣堕悳?,
       ),
       items: [
         DropdownMenuItem(
           value: CleanupTaskFrequency.daily,
-          child: const Text('每天'),
+          child: const Text('濮ｅ繐銇?),
         ),
         DropdownMenuItem(
           value: CleanupTaskFrequency.weekly,
-          child: const Text('每周'),
+          child: const Text('濮ｅ繐鎳?),
         ),
         DropdownMenuItem(
           value: CleanupTaskFrequency.monthly,
-          child: const Text('每月'),
+          child: const Text('濮ｅ繑婀€'),
         ),
       ],
       onChanged: (value) {
@@ -606,16 +580,15 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建清理时间选择器
-  Widget _buildCleanupTimeSelector() {
+  /// 閺嬪嫬缂撴竻鐞嗛弮鍫曟？闁瀚ㄩ崳?  Widget _buildCleanupTimeSelector() {
     return Row(
       children: [
         Expanded(
           child: DropdownButtonFormField<int>(
             value: _config.cleanupHour,
             decoration: const InputDecoration(
-              labelText: '小时',
-              helperText: '选择清理执行的小时',
+              labelText: '鐏忓繑妞?,
+              helperText: '闁瀚ㄦ竻鐞嗛幍褑顢戦惃鍕毈閺?,
             ),
             items: List<int>.generate(24, (i) => i).map((hour) {
               return DropdownMenuItem<int>(
@@ -635,8 +608,8 @@ class SettingsScreenState extends State<SettingsScreen> {
           child: DropdownButtonFormField<int>(
             value: _config.cleanupMinute,
             decoration: const InputDecoration(
-              labelText: '分钟',
-              helperText: '选择清理执行的分钟',
+              labelText: '閸掑棝鎸?,
+              helperText: '闁瀚ㄦ竻鐞嗛幍褑顢戦惃鍕瀻闁?,
             ),
             items: List<int>.generate(60, (i) => i)
                 .where((minute) => minute % 5 == 0)
@@ -657,12 +630,11 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建浏览器清理目标选择器
-  Widget _buildBrowserCleanupTargets() {
+  /// 閺嬪嫬缂撳ù蹇氼潔閸ｃ劍绔婚悶鍡欐窗閺嶅洭鈧瀚ㄩ崳?  Widget _buildBrowserCleanupTargets() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('浏览器数据清理:'),
+        const Text('娴忚鍣ㄦ暟鎹竻鐞?),
         const SizedBox(height: 8),
         _buildBrowserCheckbox('Chrome', 'chrome'),
         _buildBrowserCheckbox('Edge', 'edge'),
@@ -672,8 +644,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 将浏览器字符串键转换为BrowserTarget枚举
-  BrowserTarget _stringToBrowserTarget(String browserKey) {
+  /// 鐏忓棙绁荤憴鍫濇珤鐎涙顑佹稉鏌ユ暛鏉烆剚宕叉稉绡塺owserTarget閺嬫矮濡?  BrowserTarget _stringToBrowserTarget(String browserKey) {
     switch (browserKey) {
       case 'chrome':
         return BrowserTarget.chrome;
@@ -684,11 +655,10 @@ class SettingsScreenState extends State<SettingsScreen> {
       case 'opera':
         return BrowserTarget.opera;
       default:
-        return BrowserTarget.chrome; // 默认值
-    }
+        return BrowserTarget.chrome; // 姒涙顓婚崐?    }
   }
 
-  /// 构建浏览器复选框
+  /// 閺嬪嫬缂撳ù蹇氼潔閸ｃ劌顦查柅澶嬵攱
   Widget _buildBrowserCheckbox(String label, String browserKey) {
     final browserTarget = _stringToBrowserTarget(browserKey);
     final isChecked = _config.browserCleanupTargets.contains(browserTarget);
@@ -710,8 +680,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 滑块列表项组件
-  Widget sliderListTile({
+  /// 濠婃垵娼￠崚妤勩€冩い鍦矋娴?  Widget sliderListTile({
     required String title,
     String? subtitle,
     required double value,
@@ -736,15 +705,15 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建性能监控选项
+  /// 閺嬪嫬缂撻幀褑鍏橀惄鎴炲付閫夐」
   Widget _buildPerformanceMonitorOptions() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('磁盘速度告警阈值:'),
+        const Text('纾佺洏璇婚€熸參闃堝€?),
         const SizedBox(height: 8),
         sliderListTile(
-            title: '磁盘读取速度低阈值',
+            title: '纾佺洏璇婚€熸參闃堝€?
             subtitle: '${_config.performanceConfig.diskReadSpeedLowThreshold} KB/s',
            value: _config.performanceConfig.diskReadSpeedLowThreshold.toDouble(),
            min: 100,
@@ -758,7 +727,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           },
         ),
         sliderListTile(
-            title: '磁盘写入速度低阈值',
+            title: '纾佺洏鍐欏叆鎱㈤槇鍊?
             subtitle: '${_config.performanceConfig.diskWriteSpeedLowThreshold} KB/s',
            value: _config.performanceConfig.diskWriteSpeedLowThreshold.toDouble(),
            min: 100,
@@ -776,14 +745,14 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建安全删除选项
+  /// 閺嬪嫬缂撶€瑰鍙忛崚鐘绘珟閫夐」
   Widget _buildSecureDeletionOptions() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SwitchListTile(
-          title: const Text('启用安全删除'),
-          subtitle: const Text('使用多次覆盖确保数据不可恢复'),
+          title: const Text('鍚敤鐎瑰鍙忛崚鐘绘珟'),
+          subtitle: const Text('浣跨敤澶氭瑕嗙洊纭繚鏁版嵁涓嶅彲鎭㈠'),
           value: _config.secureDeletionEnabled,
           onChanged: (value) {
             _handleSettingChange('secureDeletionEnabled', value);
@@ -793,13 +762,13 @@ class SettingsScreenState extends State<SettingsScreen> {
           DropdownButtonFormField<int>(
             value: _config.secureDeletionPasses,
             decoration: const InputDecoration(
-              labelText: '覆盖次数',
-              helperText: '数据安全删除的覆盖次数',
+              labelText: '瑕嗙洊娆℃暟',
+              helperText: '鏁版嵁瀹夊叏鍒犻櫎鐨勮鐩栨鏁?
             ),
             items: [1, 3, 7, 35].map((passes) {
               return DropdownMenuItem<int>(
                 value: passes,
-                child: Text('$passes 次'),
+                child: Text('$passes 濞?),
               );
             }).toList(),
             onChanged: (value) {
@@ -812,11 +781,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建内存优化开关
-  Widget _buildMemoryOptimizationToggle() {
+  /// 閺嬪嫬缂撳唴瀛樹紭鍖栧鈧崗?  Widget _buildMemoryOptimizationToggle() {
     return SwitchListTile(
-      title: const Text('启用内存优化'),
-      subtitle: const Text('定期清理系统内存'),
+      title: const Text('鍚敤鍐呭瓨浼樺寲'),
+      subtitle: const Text('瀹氭湡娓呯悊绯荤粺鍐呭瓨'),
       value: _config.memoryOptimizationEnabled,
       onChanged: (value) {
         _handleSettingChange('memoryOptimizationEnabled', value);
@@ -824,11 +792,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建启动项优化开关
-  Widget _buildStartupOptimizationToggle() {
+  /// 閺嬪嫬缂撻崥顖氬З妞ら€涚喘閸栨牕绱戦崗?  Widget _buildStartupOptimizationToggle() {
     return SwitchListTile(
-      title: const Text('启用启动项优化'),
-      subtitle: const Text('管理Windows启动项'),
+      title: const Text('鍚敤鍚姩椤逛紭鍖?,
+      subtitle: const Text('绠＄悊Windows鍚姩椤?,
       value: _config.startupOptimizationEnabled,
       onChanged: (value) {
         _handleSettingChange('startupOptimizationEnabled', value);
@@ -836,11 +803,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建系统服务优化开关
-  Widget _buildServicesOptimizationToggle() {
+  /// 閺嬪嫬缂撶郴缁熸湇鍔′紭鍖栧鈧崗?  Widget _buildServicesOptimizationToggle() {
     return SwitchListTile(
-      title: const Text('启用系统服务优化'),
-      subtitle: const Text('优化Windows系统服务'),
+      title: const Text('鍚敤绯荤粺鏈嶅姟浼樺寲'),
+      subtitle: const Text('浼樺寲Windows绯荤粺鏈嶅姟'),
       value: _config.servicesOptimizationEnabled,
       onChanged: (value) {
         _handleSettingChange('servicesOptimizationEnabled', value);
@@ -848,11 +814,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建磁盘清理开关
-  Widget _buildDiskCleanupToggle() {
+  /// 閺嬪嫬缂撶鐩樻竻鐞嗗鈧崗?  Widget _buildDiskCleanupToggle() {
     return SwitchListTile(
-      title: const Text('启用磁盘清理'),
-      subtitle: const Text('清理临时文件和缓存'),
+      title: const Text('鍚敤纾佺洏娓呯悊'),
+      subtitle: const Text('娓呯悊涓存椂鏂囦欢鍜岀紦瀛?,
       value: _config.diskCleanupEnabled,
       onChanged: (value) {
         _handleSettingChange('diskCleanupEnabled', value);
@@ -860,11 +825,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建网络优化开关
-  Widget _buildNetworkOptimizationToggle() {
+  /// 閺嬪嫬缂撶綉缁滀紭鍖栧鈧崗?  Widget _buildNetworkOptimizationToggle() {
     return SwitchListTile(
-      title: const Text('启用网络优化'),
-      subtitle: const Text('优化网络设置'),
+      title: const Text('鍚敤缃戠粶浼樺寲'),
+      subtitle: const Text('浼樺寲缃戠粶璁剧疆'),
       value: _config.networkOptimizationEnabled,
       onChanged: (value) {
         _handleSettingChange('networkOptimizationEnabled', value);
@@ -872,7 +836,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建系统设置部分
+  /// 閺嬪嫬缂撶郴缁熻缃柈銊ュ瀻
   Widget _buildSystemSection() {
     return Card(
       elevation: 2,
@@ -883,7 +847,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '系统',
+              '绯荤粺',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -894,7 +858,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建日志设置部分
+  /// 閺嬪嫬缂撴棩蹇楄缃柈銊ュ瀻
   Widget _buildLogsSection() {
     return Card(
       elevation: 2,
@@ -905,7 +869,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '日志设置',
+              '鏃ュ織璁剧疆',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -918,13 +882,13 @@ class SettingsScreenState extends State<SettingsScreen> {
                   onPressed: () {
                     _clearLogs();
                   },
-                  child: const Text('清除日志'),
+                  child: const Text('濞撳懘娅庨弮銉ョ箶'),
                 ),
                 TextButton(
                   onPressed: () {
                     _openLogsFolder();
                   },
-                  child: const Text('打开日志文件夹'),
+                  child: const Text('閹垫挸绱戦弮銉ョ箶鏂囦欢婢?),
                 ),
               ],
             ),
@@ -934,13 +898,12 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建日志级别选择器
-  Widget _buildLogLevelSelector() {
+  /// 閺嬪嫬缂撻弮銉ョ箶缁狙冨焼闁瀚ㄩ崳?  Widget _buildLogLevelSelector() {
     return DropdownButtonFormField<String>(
       value: _config.logLevel.toString().split('.').last,
       decoration: const InputDecoration(
-        labelText: '日志级别',
-        helperText: '设置日志记录的详细程度',
+        labelText: '閺冦儱绻旂痪褍鍩?,
+        helperText: '璁剧疆閺冦儱绻旂拋鏉跨秿閻ㄥ嫯顕涚紒鍡欌柤鎼?,
       ),
       items: _logLevelOptions.entries.map((entry) {
         return DropdownMenuItem<String>(
@@ -951,30 +914,27 @@ class SettingsScreenState extends State<SettingsScreen> {
       onChanged: (value) {
         if (value != null) {
           _handleSettingChange('logLevel', value);
-          // 更新LogManager的日志级别
-          log.LogManager.setLogLevelFromString(value);
-          _showSnackBar('日志级别已更改');
+          // 閺囧瓨鏌奓ogManager閻ㄥ嫭妫╄箛妤冮獓閸?          log.LogManager.setLogLevelFromString(value);
+          _showSnackBar('閺冦儱绻旂痪褍鍩嗗鍙夋纯閺€?);
         }
       },
     );
   }
 
-  /// 可用的日志级别选项
-  final Map<String, String> _logLevelOptions = {
-    'error': '仅错误',
-    'warning': '警告和错误',
-    'info': '信息、警告和错误',
-    'debug': '调试、信息、警告和错误',
-    'verbose': '详细记录所有信息',
+  /// 閸欘垳鏁ら惃鍕）韫囨楠囬崚顐︹偓澶愩€?  final Map<String, String> _logLevelOptions = {
+    'error': '娴犲懘鏁婄拠?,
+    'warning': '鐠€锕€鎲￠崪宀勬晩鐠?,
+    'info': '娣団剝浼呴妴浣筋劅閸涘﹤鎷伴柨娆掝嚖',
+    'debug': '鐠嬪啳鐦妴浣蜂繆閹垬鈧浇顒熼崨濠傛嫲闁挎瑨顕?,
+    'verbose': '鐠囷妇绮忕拋鏉跨秿閹碘偓閺堝淇婇幁?,
   };
 
-  /// 构建日志大小选择器
-  Widget _buildLogSizeSelector() {
+  /// 閺嬪嫬缂撻弮銉ョ箶婢堆冪毈闁瀚ㄩ崳?  Widget _buildLogSizeSelector() {
     return DropdownButtonFormField<int>(
       value: _config.maxLogSizeMB,
       decoration: const InputDecoration(
-        labelText: '最大日志大小',
-        helperText: '单个日志文件的最大大小（MB）',
+        labelText: '閺堚偓婢堆勬）韫囨銇囩亸?,
+        helperText: '閸楁洑閲滈弮銉ョ箶鏂囦欢閻ㄥ嫭娓舵径褍銇囩亸蹇ョ礄MB閿?,
       ),
       items: [5, 10, 20, 50, 100].map((size) {
         return DropdownMenuItem<int>(
@@ -985,67 +945,64 @@ class SettingsScreenState extends State<SettingsScreen> {
       onChanged: (value) {
         if (value != null) {
           _handleSettingChange('maxLogSizeMB', value);
-          _showSnackBar('最大日志大小已更改');
+          _showSnackBar('閺堚偓婢堆勬）韫囨銇囩亸蹇撳嚒閺囧瓨鏁?);
         }
       },
     );
   }
 
-  /// 清除日志
+  /// 濞撳懘娅庨弮銉ョ箶
   void _clearLogs() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('清除日志'),
-        content: const Text('确定要清除所有日志文件吗？此操作不可撤销。'),
+        title: const Text('濞撳懘娅庨弮銉ョ箶'),
+        content: const Text('绾喖鐣剧憰浣圭闂勩倖澧嶉張澶嬫）韫囨鏋冩禒璺烘偋閿涚喐顒濋幙宥勭稊娑撳秴褰查幘銈夋敘閵?),
         actions: [
           TextButton(
             onPressed: () {
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('取消'),
+            child: const Text('鍙栨秷'),
           ),
           TextButton(
             onPressed: () async {
               try {
                 await log.LogManager.clearLogs();
-                _showSnackBar('日志已清除');
+                _showSnackBar('閺冦儱绻斿鍙夌闂?);
               } catch (e) {
-                _showSnackBar('清除日志失败: $e');
+                _showSnackBar('濞撳懘娅庨弮銉ョ箶閿欒: $e');
               }
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('清除'),
+            child: const Text('濞撳懘娅?),
           ),
         ],
       ),
     );
   }
 
-  /// 打开日志文件夹
-  void _openLogsFolder() {
+  /// 閹垫挸绱戦弮銉ョ箶鏂囦欢婢?  void _openLogsFolder() {
     try {
-      // 在Windows上打开日志文件夹
-      String logFolderPath = log.LogManager.getLogFolderPath();
+      // 閸︹晸indows娑撳﹥澧﹀鈧弮銉ョ箶鏂囦欢婢?      String logFolderPath = log.LogManager.getLogFolderPath();
       if (!kIsWeb) {
         if (io.Directory(logFolderPath).existsSync()) {
           io.Process.start('explorer.exe', [logFolderPath]);
-          log.LogManager.logInfo('已打开日志文件夹', 'SettingsScreen');
+          log.LogManager.logInfo('瀹稿弶澧﹀鈧弮銉ョ箶鏂囦欢婢?, 'SettingsScreen');
         } else {
-          _showSnackBar('日志文件夹不存在');
+          _showSnackBar('閺冦儱绻旀枃浠舵径閫涚瑝鐎涙ê婀?);
         }
       } else {
-        log.LogManager.logWarning('Web平台不支持打开文件夹', 'SettingsScreen');
-        _showSnackBar('Web平台不支持此操作');
+        log.LogManager.logWarning('Web骞冲彴娑撳秵鏁幐浣瑰ⅵ瀵偓鏂囦欢婢?, 'SettingsScreen');
+        _showSnackBar('Web骞冲彴娑撳秵鏁幐浣诡劃閹垮秳缍?);
       }
     } catch (e) {
-      log.LogManager.logError('打开日志文件夹失败: $e', 'SettingsScreen');
-      _showSnackBar('无法打开日志文件夹');
+      log.LogManager.logError('閹垫挸绱戦弮銉ョ箶鏂囦欢婢剁懓銇戠拹? $e', 'SettingsScreen');
+      _showSnackBar('閺冪姵纭堕幍鎾崇磻閺冦儱绻旀枃浠舵径?);
     }
   }
 
-  /// 构建关于部分
-  Widget _buildAboutSection() {
+  /// 閺嬪嫬缂撻崗鍏呯艾闁劌鍨?  Widget _buildAboutSection() {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -1055,20 +1012,20 @@ class SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '关于',
+              '閸忓厖绨?,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             const Text('SysMaster Pro'),
-            const Text('版本: 1.0.0'),
+            const Text('鐗堟湰: 1.0.0'),
             const SizedBox(height: 8),
-            const Text('专为Windows系统优化设计的系统管理工具'),
+            const Text('娑撴挷璐焀indows绯荤粺浼樺寲鐠佹崘顓搁惃鍕兇缂佺喓顓搁悶鍡椾紣閸?),
             const SizedBox(height: 8),
             ElevatedButton(
               onPressed: () {
                 _showAboutDialog();
               },
-              child: const Text('查看详情'),
+              child: const Text('閺屻儳婀呯拠锔藉剰'),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -1078,7 +1035,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
               ),
-              child: const Text('重置所有设置'),
+              child: const Text('闁插秶鐤嗛幍鈧張澶庮啎缂?),
             ),
           ],
         ),
@@ -1086,13 +1043,12 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建语言选择器
-  Widget _buildLanguageSelector() {
+  /// 閺嬪嫬缂撶拠顓♀枅闁瀚ㄩ崳?  Widget _buildLanguageSelector() {
     return DropdownButtonFormField<String>(
       value: _config.language,
       decoration: const InputDecoration(
-        labelText: '语言',
-        helperText: '应用界面语言',
+        labelText: '鐠囶叀鈻?,
+        helperText: '鎼存梻鏁ら悾宀勬桨鐠囶叀鈻?,
       ),
       items: _availableLanguages.entries.map((entry) {
         return DropdownMenuItem<String>(
@@ -1103,23 +1059,21 @@ class SettingsScreenState extends State<SettingsScreen> {
       onChanged: (value) {
         if (value != null) {
           _handleSettingChange('language', value);
-          _showSnackBar('语言设置已更改，应用将在重启后生效');
+          _showSnackBar('鐠囶叀鈻堣缃鍙夋纯閺€鐧哥礉鎼存梻鏁ょ亸鍡楁躬闁插秴鎯庨崥搴ｆ晸閺?);
         }
       },
     );
   }
 
-  /// 可用语言列表
-  final Map<String, String> _availableLanguages = {
-    'zh_CN': '简体中文',
+  /// 閸欘垳鏁ょ拠顓♀枅閸掓銆?  final Map<String, String> _availableLanguages = {
+    'zh_CN': '缁犫偓娴ｆ挷鑵戦弬?,
     'en_US': 'English (US)',
-    // 可以添加更多语言
+    // 閸欘垯浜掑ǎ璇插閺囨潙顦跨拠顓♀枅
   };
 
-  /// 构建主题选择器
-  Widget _buildThemeSelector() {
+  /// 閺嬪嫬缂撴稉濠氼暯闁瀚ㄩ崳?  Widget _buildThemeSelector() {
     return ListTile(
-      title: const Text('主题'),
+      title: const Text('娑撳顣?),
       subtitle: Text(_getThemeDisplayName(_config.themeMode)),
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
@@ -1128,30 +1082,27 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 获取主题显示名称
-  String _getThemeDisplayName(ThemeMode mode) {
+  /// 閼惧嘲褰囨稉濠氼暯閺勫墽銇氶崥宥囆?  String _getThemeDisplayName(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
-        return '跟随系统';
+        return '鐠虹喖娈㈢郴缁?;
       case ThemeMode.light:
-        return '浅色';
+        return '濞村懓澹?;
       case ThemeMode.dark:
-        return '深色';
+        return '濞ｈ精澹?;
     }
-    // 理论上不会执行到这里，因为已经涵盖了所有可能的ThemeMode值
-  }
+    // 閻炲棜顔戞稉濠佺瑝娴兼碍澧界悰灞藉煂鏉╂瑩鍣烽敍灞芥礈娑撳搫鍑＄紒蹇斿厹閻╂牔绨￠幍鈧張澶婂讲閼崇晫娈慣hemeMode閸?  }
 
-  /// 显示主题选择对话框
-  void _showThemeSelectionDialog() {
+  /// 閺勫墽銇氭稉濠氼暯闁瀚ㄧ€电鐦藉?  void _showThemeSelectionDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('选择主题'),
+        title: const Text('闁瀚ㄦ稉濠氼暯'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: const Text('跟随系统'),
+              title: const Text('鐠虹喖娈㈢郴缁?),
               trailing: _config.themeMode == ThemeMode.system
                   ? const Icon(Icons.check)
                   : null,
@@ -1161,7 +1112,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               },
             ),
             ListTile(
-              title: const Text('浅色'),
+              title: const Text('濞村懓澹?),
               trailing: _config.themeMode == ThemeMode.light
                   ? const Icon(Icons.check)
                   : null,
@@ -1171,7 +1122,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               },
             ),
             ListTile(
-              title: const Text('深色'),
+              title: const Text('濞ｈ精澹?),
               trailing: _config.themeMode == ThemeMode.dark
                   ? const Icon(Icons.check)
                   : null,
@@ -1186,37 +1137,34 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建刷新频率选择器
-  Widget _buildRefreshRateSelector() {
+  /// 閺嬪嫬缂撴洿鏂版０鎴犲芳闁瀚ㄩ崳?  Widget _buildRefreshRateSelector() {
     return DropdownButtonFormField<int>(
       value: _config.refreshRate,
       decoration: const InputDecoration(
-        labelText: '数据刷新频率',
-        helperText: '实时性能数据的刷新速度',
+        labelText: '鏁版嵁鏇存柊妫版垹宸?,
+        helperText: '鐎圭偞妞傞幀褑鍏樻暟鎹惃鍕煕閺備即鈧喎瀹?,
       ),
       items: _refreshRateOptions.map((option) {
         return DropdownMenuItem<int>(
           value: option,
-          child: Text('$option秒'),
+          child: Text('$option缁?),
         );
       }).toList(),
       onChanged: (value) {
         if (value != null) {
           _handleSettingChange('refreshRate', value);
-          _showSnackBar('刷新频率已更改');
+          _showSnackBar('鏇存柊妫版垹宸煎鍙夋纯閺€?);
         }
       },
     );
   }
 
-  /// 可用的刷新频率选项（秒）
-  final List<int> _refreshRateOptions = [1, 2, 3, 5, 10, 15];
+  /// 閸欘垳鏁ら惃鍕煕閺備即顣堕悳鍥偓澶愩€嶉敍鍫㈩潡閿?  final List<int> _refreshRateOptions = [1, 2, 3, 5, 10, 15];
 
-  /// 构建开机自启动开关
-  Widget _buildAutoStartToggle() {
+  /// 閺嬪嫬缂撳鈧張楦垮殰閸氼垰濮╁鈧崗?  Widget _buildAutoStartToggle() {
     return SwitchListTile(
-      title: const Text('开机自启动'),
-      subtitle: const Text('Windows启动时自动运行程序'),
+      title: const Text('瀵偓閺堥缚鍤滈崥顖氬З'),
+      subtitle: const Text('Windows閸氼垰濮╅弮鎯板殰閸斻劏绻嶇悰宀€鈻兼惔?),
       value: _config.autoStart,
       onChanged: (value) {
         _handleSettingChange('autoStart', value);
@@ -1224,11 +1172,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建显示通知开关
-  Widget _buildShowNotificationsToggle() {
+  /// 閺嬪嫬缂撻弰鍓с仛闁氨鐓″鈧崗?  Widget _buildShowNotificationsToggle() {
     return SwitchListTile(
-      title: const Text('显示通知'),
-      subtitle: const Text('允许程序显示系统通知'),
+      title: const Text('閺勫墽銇氶柅姘辩叀'),
+      subtitle: const Text('閸忎浇顔忕粙瀣碍閺勫墽銇氱郴缁熼柅姘辩叀'),
       value: _config.showNotifications,
       onChanged: (value) {
         _handleSettingChange('showNotifications', value);
@@ -1236,11 +1183,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建最小化到托盘开关
-  Widget _buildMinimizeToTrayToggle() {
+  /// 閺嬪嫬缂撻張鈧亸蹇撳閸掔増澧惄妯虹磻閸?  Widget _buildMinimizeToTrayToggle() {
     return SwitchListTile(
-      title: const Text('最小化到托盘'),
-      subtitle: const Text('关闭窗口时最小化到系统托盘'),
+      title: const Text('閺堚偓鐏忓繐瀵查崚鐗堝閻?),
+      subtitle: const Text('鍏抽棴缁愭褰涢弮鑸垫付鐏忓繐瀵查崚鎵兇缂佺喐澧惄?),
       value: _config.minimizeToTray,
       onChanged: (value) {
         _handleSettingChange('minimizeToTray', value);
@@ -1248,11 +1194,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建显示系统托盘开关
-  Widget _buildShowSystemTrayToggle() {
+  /// 閺嬪嫬缂撻弰鍓с仛绯荤粺閹垫娲忓鈧崗?  Widget _buildShowSystemTrayToggle() {
     return SwitchListTile(
-      title: const Text('显示系统托盘'),
-      subtitle: const Text('在任务栏显示程序图标'),
+      title: const Text('閺勫墽銇氱郴缁熼幍妯兼磸'),
+      subtitle: const Text('閸︺劋鎹㈤崝鈩冪埉閺勫墽銇氱粙瀣碍閸ョ偓鐖?),
       value: _config.showSystemTray,
       onChanged: (value) {
         _handleSettingChange('showSystemTray', value);
@@ -1260,11 +1205,10 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建检查更新开关
-  Widget _buildCheckUpdatesToggle() {
+  /// 閺嬪嫬缂撴娴嬨儲娲块弬鏉跨磻閸?  Widget _buildCheckUpdatesToggle() {
     return SwitchListTile(
-      title: const Text('自动检查更新'),
-      subtitle: const Text('定期检查程序更新'),
+      title: const Text('閼奉亜濮╂娴嬨儲娲块弬?),
+      subtitle: const Text('鐎规碍婀℃娴嬨儳鈻兼惔蹇旀纯閺?),
       value: _config.checkUpdates,
       onChanged: (value) {
         _handleSettingChange('checkUpdates', value);
@@ -1272,13 +1216,11 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建系统信息卡片
-  Widget _buildSystemInfoCard() {
+  /// 閺嬪嫬缂撶郴缁熸穱鈩冧紖閸楋紕澧?  Widget _buildSystemInfoCard() {
     return FutureBuilder<Map<String, String>>(
       future: SystemMonitorUtil.getSystemInfo(),
       builder: (context, snapshot) {
-        // 默认显示加载状态
-        if (!snapshot.hasData) {
+        // 姒涙顓婚弰鍓с仛閸旂姾娴囬悩鑸碘偓?        if (!snapshot.hasData) {
           return Card(
             elevation: 1,
             child: Padding(
@@ -1286,13 +1228,13 @@ class SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Windows系统信息',
+                  const Text('Windows绯荤粺娣団剝浼?,
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  _buildSystemInfoRow('操作系统:', '加载中...'),
-                  _buildSystemInfoRow('系统版本:', '加载中...'),
-                  _buildSystemInfoRow('处理器:', '加载中...'),
-                  _buildSystemInfoRow('内存:', '加载中...'),
+                  _buildSystemInfoRow('閹垮秳缍旂郴缁?', '閸旂姾娴囨稉?..'),
+                  _buildSystemInfoRow('绯荤粺鐗堟湰:', '閸旂姾娴囨稉?..'),
+                  _buildSystemInfoRow('婢跺嫮鎮婇崳?', '閸旂姾娴囨稉?..'),
+                  _buildSystemInfoRow('閸愬懎鐡?', '閸旂姾娴囨稉?..'),
                 ],
               ),
             ),
@@ -1308,13 +1250,13 @@ class SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('系统信息',
+                const Text('绯荤粺娣団剝浼?,
                     style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                _buildSystemInfoRow('操作系统:', systemInfo['os'] ?? '未知'),
-                _buildSystemInfoRow('系统版本:', systemInfo['version'] ?? '未知'),
-                _buildSystemInfoRow('处理器:', systemInfo['processor'] ?? '未知'),
-                _buildSystemInfoRow('内存:', systemInfo['memory'] ?? '未知'),
+                _buildSystemInfoRow('閹垮秳缍旂郴缁?', systemInfo['os'] ?? '閺堫亞鐓?),
+                _buildSystemInfoRow('绯荤粺鐗堟湰:', systemInfo['version'] ?? '閺堫亞鐓?),
+                _buildSystemInfoRow('婢跺嫮鎮婇崳?', systemInfo['processor'] ?? '閺堫亞鐓?),
+                _buildSystemInfoRow('閸愬懎鐡?', systemInfo['memory'] ?? '閺堫亞鐓?),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -1323,7 +1265,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                       onPressed: () {
                         _openSystemInfo();
                       },
-                      child: const Text('打开详细系统信息'),
+                      child: const Text('閹垫挸绱戠拠锔剧矎绯荤粺娣団剝浼?),
                     ),
                   ],
                 ),
@@ -1335,8 +1277,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 构建系统信息行
-  Widget _buildSystemInfoRow(String label, String value) {
+  /// 閺嬪嫬缂撶郴缁熸穱鈩冧紖鐞?  Widget _buildSystemInfoRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.0),
       child: Row(
@@ -1349,20 +1290,20 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// 打开系统信息
+  /// 閹垫挸绱戠郴缁熸穱鈩冧紖
   void _openSystemInfo() {
     try {
-      // 在Windows上打开系统信息
+      // 閸︹晸indows娑撳﹥澧﹀鈧郴缁熸穱鈩冧紖
       if (!kIsWeb && io.Platform.isWindows) {
         io.Process.start('msinfo32.exe', []);
-        log.LogManager.logInfo('已打开系统信息面板', 'SettingsScreen');
+        log.LogManager.logInfo('瀹稿弶澧﹀鈧郴缁熸穱鈩冧紖闂堛垺婢?, 'SettingsScreen');
       } else {
-        log.LogManager.logWarning('Web平台不支持运行系统工具', 'SettingsScreen');
-        _showSnackBar('Web平台不支持此操作');
+        log.LogManager.logWarning('Web骞冲彴娑撳秵鏁幐浣界箥鐞涘瞼閮寸紒鐔蜂紣閸?, 'SettingsScreen');
+        _showSnackBar('Web骞冲彴娑撳秵鏁幐浣诡劃閹垮秳缍?);
       }
     } catch (e) {
-      log.LogManager.logError('打开系统信息失败: $e', 'SettingsScreen');
-      _showSnackBar('无法打开系统信息面板');
+      log.LogManager.logError('閹垫挸绱戠郴缁熸穱鈩冧紖閿欒: $e', 'SettingsScreen');
+      _showSnackBar('閺冪姵纭堕幍鎾崇磻绯荤粺娣団剝浼呴棃銏℃緲');
     }
   }
 
@@ -1370,21 +1311,22 @@ class SettingsScreenState extends State<SettingsScreen> {
 
 
 
-  /// 显示关于对话框
-  void _showAboutDialog() {
+  /// 閺勫墽銇氶崗鍏呯艾鐎电鐦藉?  void _showAboutDialog() {
     showDialog(
       context: context,
       builder: (context) => AboutDialog(
         applicationName: 'SysMaster Pro',
         applicationVersion: '1.0.0',
         applicationIcon: const Icon(Icons.supervised_user_circle, size: 48),
-        applicationLegalese: '© 2025 SutChan. All rights reserved.',
+        applicationLegalese: '婕?2025 SutChan. All rights reserved.',
         children: const [
           SizedBox(height: 12),
-          Text('专为Windows系统优化设计的系统管理工具'),
-          Text('使用Flutter框架开发'),
+          Text('娑撴挷璐焀indows绯荤粺浼樺寲鐠佹崘顓搁惃鍕兇缂佺喓顓搁悶鍡椾紣閸?),
+          Text('浣跨敤Flutter濡楀棙鐏﹀鈧崣?),
         ],
       ),
     );
   }
 }
+\n\n
+

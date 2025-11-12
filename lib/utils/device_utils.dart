@@ -5,16 +5,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../modules/log_manager.dart' as log;
 
-// 使用dart:io命名空间
+// 浣跨敤dart:io閸涜棄鎮曠粚娲？
 import 'dart:io' as io;
 import 'dart:math' as math;
-// 显式导入需要的类
-import 'dart:io' show NetworkInterface, InternetAddressType;
+// 閺勬儳绱＄€电厧鍙嗛棁鈧憰浣烘畱缁?import 'dart:io' show NetworkInterface, InternetAddressType;
 
-/// 设备工具类，提供系统信息获取和设备相关功能
-class DeviceUtils {
-  /// 获取计算机名称
-  static Future<String?> getComputerName() async {
+/// 鐠佹儳顦銉ュ徔缁紮绱濋幓鎰返缁崵绮烘穱鈩冧紖閼惧嘲褰囬崪宀冾啎缂冾喚娴夐崗鍐插閼?class DeviceUtils {
+  /// 閼惧嘲褰囩拋锛勭暬閺堝搫鎮曠粔?  static Future<String?> getComputerName() async {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
         final result = await io.Process.run('hostname', []);
@@ -28,17 +25,15 @@ class DeviceUtils {
         }
       }
     } catch (e) {
-      log.LogManager.logError('获取计算机名称失败: $e', 'DeviceUtils');
+      log.LogManager.logError('閼惧嘲褰囩拋锛勭暬閺堝搫鎮曠粔鏉裤亼鐠? $e', 'DeviceUtils');
     }
     return null;
   }
 
-  /// 获取操作系统版本
-  static Future<String?> getOsVersion() async {
+  /// 閼惧嘲褰囬幙宥勭稊缁崵绮虹増鏈?  static Future<String?> getOsVersion() async {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // 使用PowerShell获取Windows版本信息
-        final result = await io.Process.run(
+        // 浣跨敤PowerShell閼惧嘲褰嘩indows鐗堟湰娣団剝浼?        final result = await io.Process.run(
           'powershell',
           ['(Get-CimInstance Win32_OperatingSystem).Caption + " " + (Get-CimInstance Win32_OperatingSystem).Version'],
         );
@@ -65,20 +60,17 @@ class DeviceUtils {
           return result.stdout.toString().trim().replaceAll('\n', ' ');
         }
       }
-      // 返回Dart提供的基本信息
-      return !kIsWeb ? '${io.Platform.operatingSystem} ${io.Platform.operatingSystemVersion}' : 'Web浏览器';
+      // 鏉╂柨娲朌art閹绘劒绶甸惃鍕唨閺堫兛淇婇幁?      return !kIsWeb ? '${io.Platform.operatingSystem} ${io.Platform.operatingSystemVersion}' : 'Web濞村繗顫嶉崳?;
     } catch (e) {
-      log.LogManager.logError('获取操作系统版本失败: $e', 'DeviceUtils');
+      log.LogManager.logError('閼惧嘲褰囬幙宥勭稊缁崵绮虹増鏈敊璇? $e', 'DeviceUtils');
     }
     return null;
   }
 
-  /// 获取CPU信息
-  static Future<String?> getCpuInfo() async {
+  /// 閼惧嘲褰嘋PU娣団剝浼?  static Future<String?> getCpuInfo() async {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // 使用PowerShell获取CPU信息
-        final result = await io.Process.run(
+        // 浣跨敤PowerShell閼惧嘲褰嘋PU娣団剝浼?        final result = await io.Process.run(
           'powershell',
           ['(Get-CimInstance Win32_Processor).Name'],
         );
@@ -102,17 +94,15 @@ class DeviceUtils {
         }
       }
     } catch (e) {
-      log.LogManager.logError('获取CPU信息失败: $e', 'DeviceUtils');
+      log.LogManager.logError('閼惧嘲褰嘋PU娣団剝浼呴敊璇? $e', 'DeviceUtils');
     }
     return null;
   }
 
-  /// 获取总内存大小（字节）
-  static Future<int?> getTotalMemory() async {
+  /// 閼惧嘲褰囬幀璇插敶鐎涙ê銇囩亸?鐎涙濡?  static Future<int?> getTotalMemory() async {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // 使用PowerShell获取内存信息
-        final result = await io.Process.run(
+        // 浣跨敤PowerShell閼惧嘲褰囬崘鍛摠娣団剝浼?        final result = await io.Process.run(
           'powershell',
           ['(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory'],
         );
@@ -126,8 +116,7 @@ class DeviceUtils {
           for (var line in lines) {
             if (line.startsWith('MemTotal:')) {
               final memTotal = int.tryParse(line.split(':')[1].trim().split(' ')[0]);
-              return memTotal != null ? memTotal * 1024 : null; // 转换为字节
-            }
+              return memTotal != null ? memTotal * 1024 : null; // 鏉烆剚宕叉稉鍝勭摟閼?           }
           }
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
@@ -137,76 +126,64 @@ class DeviceUtils {
         }
       }
     } catch (e) {
-      log.LogManager.logError('获取总内存失败: $e', 'DeviceUtils');
+      log.LogManager.logError('閼惧嘲褰囬幀璇插敶鐎涙ê銇戠拹? $e', 'DeviceUtils');
     }
     return null;
   }
 
-  /// 获取本地IP地址
-  static Future<String?> getLocalIpAddress() async {
+  /// 閼惧嘲褰囬張顒€婀碔P閸︽澘娼?  static Future<String?> getLocalIpAddress() async {
     try {
-        // 尝试获取IPv4地址
-        final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
+        // 鐏忔繆鐦懢宄板絿IPv4閸︽澘娼?        final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
         for (var interface in interfaces) {
-          // 跳过回环接口和无效接口
-          if (interface.name == 'lo' || interface.addresses.isEmpty) continue;
+          // 鐠哄疇绻冮崶鐐靛箚閹恒儱褰涢崪灞炬￥閺佸牊甯撮崣?          if (interface.name == 'lo' || interface.addresses.isEmpty) continue;
           
           for (var address in interface.addresses) {
-            // 返回第一个有效的IPv4地址
-            if (address.type == InternetAddressType.IPv4) {
+            // 鏉╂柨娲栫粭顑跨娑擃亝婀侀弫鍫㈡畱IPv4閸︽澘娼?            if (address.type == InternetAddressType.IPv4) {
               return address.address;
             }
           }
         }
         
-        // 如果找不到IPv4地址，尝试IPv6
+        // 婵″倹鐏夐幍鍙ョ瑝閸掔檺Pv4閸︽澘娼冮敍灞界毦鐠囨椌Pv6
         final interfacesIPv6 = await NetworkInterface.list(type: InternetAddressType.IPv6);
         for (var interface in interfacesIPv6) {
-          // 跳过回环接口和无效接口
-          if (interface.name == 'lo' || interface.addresses.isEmpty) continue;
+          // 鐠哄疇绻冮崶鐐靛箚閹恒儱褰涢崪灞炬￥閺佸牊甯撮崣?          if (interface.name == 'lo' || interface.addresses.isEmpty) continue;
           
           for (var address in interface.addresses) {
-            // 返回第一个有效的IPv6地址
-            if (address.type == InternetAddressType.IPv6) {
+            // 鏉╂柨娲栫粭顑跨娑擃亝婀侀弫鍫㈡畱IPv6閸︽澘娼?            if (address.type == InternetAddressType.IPv6) {
               return address.address;
             }
           }
         }
       } catch (e) {
-      log.LogManager.logError('获取本地IP地址失败: $e', 'DeviceUtils');
+      log.LogManager.logError('閼惧嘲褰囬張顒€婀碔P閸︽澘娼冮敊璇? $e', 'DeviceUtils');
     }
     return null;
   }
 
-  /// 获取设备存储路径
+  /// 閼惧嘲褰囩拋鎯ь槵鐎涙ê鍋嶇捄顖氱窞
   static Future<String> getStoragePath() async {
     if (!kIsWeb && (io.Platform.isAndroid || io.Platform.isIOS)) {
       final directory = await getApplicationDocumentsDirectory();
       return directory.path;
     } else if (!kIsWeb) {
-      // 桌面平台使用用户目录
-      return io.Platform.environment['USERPROFILE'] ?? 
+      // 濡楀矂娼板钩鍙颁娇鐢ㄩ悽銊﹀煕閻╊喖缍?      return io.Platform.environment['USERPROFILE'] ?? 
              io.Platform.environment['HOME'] ?? 
              io.Directory.current.path;
     } else {
-      // Web平台返回空字符串或提示信息
-      return '';
+      // Web骞冲彴鏉╂柨娲栫粚鍝勭摟缁楋缚瑕嗛幋鏍ㄥ絹缁€杞颁繆閹?     return '';
     }
   }
 
-  /// 检查设备是否为平板
+  /// 妫€娴嬨儴顔曟径鍥ㄦЦ閸氾缚璐熼獮铏緲
   static bool isTablet(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    return screenWidth >= 600; // 600dp是Flutter Material Design的平板阈值
-  }
+    return screenWidth >= 600; // 600dp闁哄嫮鏋憀utter Material Design闁汇劌瀚柦鈺呭级閸ф顫岄柛?  }
 
-  /// 检查是否连接到互联网
-  static Future<bool> isConnectedToInternet() async {
+  /// 妫€娴嬨儲妲搁崥锕佺箾閹恒儱鍩屾禍鎺曚粓缂?  static Future<bool> isConnectedToInternet() async {
     try {
       if (kIsWeb) {
-        // Web平台的网络检查可能需要特殊处理
-        return true; // 简化处理，实际应用可能需要更复杂的检查
-      }
+        // Web骞冲彴閻ㄥ嫮缍夌紒婊勵梾閺屻儱褰查懗浠嬫付鐟曚胶澹掑▓濠傤槱閻?        return true; // 缁犫偓閸栨牕顦╅悶鍡礉鐎圭偤妾惔鏃傛暏閸欘垵鍏橀棁鈧憰浣规纯婢跺秵娼呴惃鍕梾閺?     }
       final result = await io.InternetAddress.lookup('8.8.8.8');
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } catch (e) {
@@ -214,37 +191,32 @@ class DeviceUtils {
     }
   }
 
-  /// 获取设备唯一标识符
-  static Future<String> getDeviceIdentifier() async {
+  /// 閼惧嘲褰囩拋鎯ь槵閸烆垯绔撮弽鍥槕缁?  static Future<String> getDeviceIdentifier() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final key = 'device_identifier';
       
-      // 检查是否已经有存储的标识符
-      if (prefs.containsKey(key)) {
+      // 妫€娴嬨儲妲搁崥锕€鍑＄紒蹇旀箒鐎涙ê鍋嶉惃鍕垼鐠囧棛顑?      if (prefs.containsKey(key)) {
         return prefs.getString(key)!;
       }
       
-      // 生成新的唯一标识符
-      String identifier;
-      // 桌面平台使用机器信息生成标识符
-      if (!kIsWeb && (io.Platform.isWindows || io.Platform.isLinux || io.Platform.isMacOS)) {
-        // 桌面平台使用机器信息生成标识符
-        final cpuInfo = await getCpuInfo() ?? '';
+      // 鐢熸垚閺傛壆娈戦崬顖欑閺嶅洩鐦戠粭?      String identifier;
+      // 濡楀矂娼板钩鍙颁娇鐢ㄧ拋鎯ь槵娣団剝浼呯敓鎴愰弽鍥槕缁?      if (!kIsWeb && (io.Platform.isWindows || io.Platform.isLinux || io.Platform.isMacOS)) {
+        // 濡楀矂娼板钩鍙颁娇鐢ㄧ拋鎯ь槵娣団剝浼呯敓鎴愰弽鍥槕缁?        final cpuInfo = await getCpuInfo() ?? '';
         final memoryInfo = await getTotalMemory() ?? 0;
         identifier = '$cpuInfo-$memoryInfo-${DateTime.now().millisecondsSinceEpoch}';
       } else {
-        // 移动平台或Web使用时间戳和随机数
-        identifier = DateTime.now().millisecondsSinceEpoch.toString() + 
+        // 缁夎濮╁钩鍙伴幋鏈〆b浣跨敤閺冨爼妫块幋鍐叉嫲闂呭繑婧€閺?        identifier = DateTime.now().millisecondsSinceEpoch.toString() + 
                     (1000000 + math.Random().nextInt(9000000)).toString();
       }
       
-      // 存储标识符
-      await prefs.setString(key, identifier);
+      // 鐎涙ê鍋嶉弽鍥槕缁?      await prefs.setString(key, identifier);
       return identifier;
     } catch (e) {
-      log.LogManager.logError('获取设备标识符失败: $e', 'DeviceUtils');
+      log.LogManager.logError('閼惧嘲褰囩拋鎯ь槵閺嶅洩鐦戠粭锕€銇戠拹? $e', 'DeviceUtils');
       return DateTime.now().millisecondsSinceEpoch.toString();
     }
   }
 }
+\n\n
+

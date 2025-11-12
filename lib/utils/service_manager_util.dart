@@ -3,14 +3,11 @@ import 'dart:async';
 import 'dart:convert';
 import '../modules/log_manager.dart' as log;
 
-/// 服务信息类，存储服务的详细信息
-class ServiceInfo {
-  final String name;          // 服务名称
-  final String displayName;   // 显示名称
-  final String description;   // 服务描述
-  final String status;        // 运行状态 (Running, Stopped, 等)
-  final String startupType;   // 启动类型 (Automatic, Manual, Disabled)
-  final int pid;              // 进程ID，如果服务未运行则为0
+/// 閺堝秴濮熸穱鈩冧紖缁紮绱濈€涙ê鍋嶉張宥呭閻ㄥ嫯顕涚紒鍡曚繆閹?class ServiceInfo {
+  final String name;          // 閺堝秴濮熼崥宥囆?  final String displayName;   // 閺勫墽銇氶崥宥囆?  final String description;   // 閺堝秴濮熼幓蹇氬牚
+  final String status;        // 鏉╂劘顢戦悩鑸碘偓?Running, Stopped, 缁?
+  final String startupType;   // 閸氼垰濮╃猾璇茬€?(Automatic, Manual, Disabled)
+  final int pid;              // 鏉╂稓鈻糏D閿涘苯顩ч弸婊勬箛閸斺剝婀潻鎰攽閸掓瑤璐?
 
   ServiceInfo({
     required this.name,
@@ -27,10 +24,8 @@ class ServiceInfo {
   }
 }
 
-/// 服务管理工具类，提供跨平台的服务管理功能
-class ServiceManagerUtil {
-  /// 获取系统中的所有服务
-  static Future<List<ServiceInfo>> getServices() async {
+/// 閺堝秴濮熺粻锛勬倞瀹搞儱鍙跨猾浼欑礉閹绘劒绶电捄銊ラ挬閸欐壆娈戦張宥呭缁狅紕鎮婂姛鑳?class ServiceManagerUtil {
+  /// 閼惧嘲褰囩化鑽ょ埠娑擃厾娈戦幍鈧張澶嬫箛閸?  static Future<List<ServiceInfo>> getServices() async {
     try {
       if (Platform.isWindows) {
         return _getWindowsServices();
@@ -39,19 +34,17 @@ class ServiceManagerUtil {
       } else if (Platform.isMacOS) {
         return _getMacOSServices();
       } else {
-        throw UnsupportedError('当前平台不支持服务管理');
+        throw UnsupportedError('瑜版挸澧犲钩鍙版稉宥嗘暜閹镐焦婀囬崝锛勵吀閻?);
       }
     } catch (e) {
-      log.LogManager.logError('获取服务列表失败: $e', 'ServiceManagerUtil');
+      log.LogManager.logError('閼惧嘲褰囬張宥呭閸掓銆冮柨娆掝嚖: $e', 'ServiceManagerUtil');
       return [];
     }
   }
 
-  /// 获取Windows系统的服务列表
-  static Future<List<ServiceInfo>> _getWindowsServices() async {
+  /// 閼惧嘲褰嘩indows缁崵绮洪惃鍕箛閸斺€冲灙鐞?  static Future<List<ServiceInfo>> _getWindowsServices() async {
     try {
-      // 使用PowerShell获取服务列表（简化版本）
-      final process = await Process.start(
+      // 浣跨敤PowerShell閼惧嘲褰囬張宥呭閸掓銆冮敍鍫㈢暆閸栨牜澧楅敍?      final process = await Process.start(
         'powershell',
         [
           '-Command',
@@ -70,14 +63,11 @@ class ServiceManagerUtil {
         errorOutput.write(data);
       });
 
-      await process.exitCode; // 获取退出码但不使用变量
-      // 移除未使用的 exitCode 变量，但保留错误检查
-      if (errorOutput.toString().isNotEmpty) {
-        throw Exception('PowerShell命令执行失败: ${errorOutput.toString()}');
+      await process.exitCode; // 閼惧嘲褰囬柅鈧崙铏圭垳娴ｅ棔绗変娇鐢ㄩ崣姗€鍣?      // 缁夊娅庨張顏冨▏閻劎娈?exitCode 閸欐﹢鍣洪敍灞肩稻娣囨繄鏆€闁挎瑨顕ゅΛ鈧ù?     if (errorOutput.toString().isNotEmpty) {
+        throw Exception('PowerShell閸涙垝鎶ら幍褑顢戦柨娆掝嚖: ${errorOutput.toString()}');
       }
 
-      // 解析JSON输出
-      final services = <ServiceInfo>[];
+      // 鐟欙絾鐎絁SON鏉堟挸鍤?      final services = <ServiceInfo>[];
       final outputStr = output.toString();
       
       if (outputStr.isNotEmpty) {
@@ -93,30 +83,27 @@ class ServiceManagerUtil {
                   description: item['Description']?.toString() ?? '',
                   status: item['Status']?.toString() ?? 'Unknown',
                   startupType: _mapWindowsStartType(item['StartType']?.toString()),
-                  pid: 0, // 简化版本不包含 PID 信息
-                );
+                  pid: 0, // 缁犫偓閸栨牜澧楅張顑跨瑝閸栧懎鎯?PID 娣団剝浼?                );
                 services.add(service);
               }
             }
           }
         } catch (e) {
-          log.LogManager.logError('解析JSON输出失败: $e', 'ServiceManagerUtil');
+          log.LogManager.logError('鐟欙絾鐎絁SON鏉堟挸鍤柨娆掝嚖: $e', 'ServiceManagerUtil');
         }
       }
 
-      log.LogManager.logInfo('成功获取Windows服务列表，共${services.length}个服务', 'ServiceManagerUtil');
+      log.LogManager.logInfo('鎴愬姛閼惧嘲褰嘩indows閺堝秴濮熼崚妤勩€冮敍灞藉彙${services.length}娑擃亝婀囬崝?, 'ServiceManagerUtil');
       return services;
     } catch (e) {
-      log.LogManager.logError('获取Windows服务失败: $e', 'ServiceManagerUtil');
+      log.LogManager.logError('閼惧嘲褰嘩indows閺堝秴濮熼柨娆掝嚖: $e', 'ServiceManagerUtil');
       return [];
     }
   }
 
-  /// 获取Linux系统的服务列表
-  static Future<List<ServiceInfo>> _getLinuxServices() async {
+  /// 閼惧嘲褰嘗inux缁崵绮洪惃鍕箛閸斺€冲灙鐞?  static Future<List<ServiceInfo>> _getLinuxServices() async {
     try {
-      // 使用systemctl获取服务列表
-      final process = await Process.start(
+      // 浣跨敤systemctl閼惧嘲褰囬張宥呭閸掓銆?      final process = await Process.start(
         'systemctl',
         ['list-units', '--type=service', '--all', '--output=json'],
         runInShell: true,
@@ -134,13 +121,11 @@ class ServiceManagerUtil {
 
       final exitCode = await process.exitCode;
       if (exitCode != 0) {
-        // 如果systemctl失败，尝试使用service命令作为备选
-        log.LogManager.logWarning('systemctl命令执行失败，尝试使用service命令', 'ServiceManagerUtil');
+        // 婵″倹鐏塻ystemctl閿欒閿涘苯鐨剧拠鏇氬▏閻⑩暞ervice閸涙垝鎶ゆ担婊€璐熸径鍥偓?       log.LogManager.logWarning('systemctl閸涙垝鎶ら幍褑顢戦敊璇敍灞界毦鐠囨洑濞囬悽鈺痚rvice閸涙垝鎶?, 'ServiceManagerUtil');
         return _getLinuxServicesFallback();
       }
 
-      // 解析JSON输出
-      final services = <ServiceInfo>[];
+      // 鐟欙絾鐎絁SON鏉堟挸鍤?      final services = <ServiceInfo>[];
       final dynamic result = _parseJson(output.toString());
       
       if (result is List) {
@@ -149,8 +134,7 @@ class ServiceManagerUtil {
             final serviceName = item['unit']?.toString() ?? 'Unknown';
             final status = item['active_state']?.toString() ?? 'Unknown';
             
-            // 获取服务描述和启动类型（需要额外命令）
-            final description = await _getLinuxServiceDescription(serviceName);
+            // 閼惧嘲褰囬張宥呭閹诲繗鍫崪灞芥儙閸斻劎琚崹瀣剁礄闂団偓鐟曚線顤傛径鏍ф嚒娴犮倧绱?            final description = await _getLinuxServiceDescription(serviceName);
             final startupType = await _getLinuxServiceStartupType(serviceName);
             
             final service = ServiceInfo(
@@ -159,26 +143,23 @@ class ServiceManagerUtil {
               description: description,
               status: status == 'active' ? 'Running' : 'Stopped',
               startupType: startupType,
-              pid: 0, // Linux服务PID获取需要额外处理
-            );
+              pid: 0, // Linux閺堝秴濮烶ID閼惧嘲褰囬棁鈧憰渚€顤傛径鏍ь槱閻?           );
             services.add(service);
           }
         }
       }
 
-      log.LogManager.logInfo('成功获取Linux服务列表，共${services.length}个服务', 'ServiceManagerUtil');
+      log.LogManager.logInfo('鎴愬姛閼惧嘲褰嘗inux閺堝秴濮熼崚妤勩€冮敍灞藉彙${services.length}娑擃亝婀囬崝?, 'ServiceManagerUtil');
       return services;
     } catch (e) {
-      log.LogManager.logError('获取Linux服务失败: $e', 'ServiceManagerUtil');
+      log.LogManager.logError('閼惧嘲褰嘗inux閺堝秴濮熼柨娆掝嚖: $e', 'ServiceManagerUtil');
       return _getLinuxServicesFallback();
     }
   }
 
-  /// Linux服务获取的备选方法
-  static Future<List<ServiceInfo>> _getLinuxServicesFallback() async {
+  /// Linux閺堝秴濮熼懢宄板絿閻ㄥ嫬顦柅澶嬫煙濞?  static Future<List<ServiceInfo>> _getLinuxServicesFallback() async {
     try {
-      // 使用service命令获取服务列表
-      final process = await Process.start(
+      // 浣跨敤service閸涙垝鎶ら懢宄板絿閺堝秴濮熼崚妤勩€?      final process = await Process.start(
         'service',
         ['--status-all'],
         runInShell: true,
@@ -199,16 +180,14 @@ class ServiceManagerUtil {
             final statusChar = parts[0].trim();
             final serviceName = parts[1].trim();
             
-            // 获取服务描述
-            final description = await _getLinuxServiceDescription(serviceName);
+            // 閼惧嘲褰囬張宥呭閹诲繗鍫?            final description = await _getLinuxServiceDescription(serviceName);
             
             final service = ServiceInfo(
               name: serviceName,
               displayName: serviceName,
               description: description,
               status: statusChar == '+' ? 'Running' : statusChar == '-' ? 'Stopped' : 'Unknown',
-              startupType: 'Unknown', // 无法通过简单命令获取
-              pid: 0,
+              startupType: 'Unknown', // 閺冪姵纭堕柅姘崇箖缁犫偓閸楁洖鎳℃禒銈堝箯閸?             pid: 0,
             );
             services.add(service);
           }
@@ -217,16 +196,14 @@ class ServiceManagerUtil {
 
       return services;
     } catch (e) {
-      log.LogManager.logError('Linux服务备选方法也失败: $e', 'ServiceManagerUtil');
+      log.LogManager.logError('Linux閺堝秴濮熸径鍥偓澶嬫煙濞夋洑绡冮柨娆掝嚖: $e', 'ServiceManagerUtil');
       return [];
     }
   }
 
-  /// 获取macOS系统的服务列表
-  static Future<List<ServiceInfo>> _getMacOSServices() async {
+  /// 閼惧嘲褰噈acOS缁崵绮洪惃鍕箛閸斺€冲灙鐞?  static Future<List<ServiceInfo>> _getMacOSServices() async {
     try {
-      // 使用launchctl获取服务列表
-      final process = await Process.start(
+      // 浣跨敤launchctl閼惧嘲褰囬張宥呭閸掓銆?      final process = await Process.start(
         'launchctl',
         ['list'],
         runInShell: true,
@@ -238,39 +215,34 @@ class ServiceManagerUtil {
       });
 
       final services = <ServiceInfo>[];
-      final lines = output.toString().split('\n').skip(1); // 跳过标题行
-      
+      final lines = output.toString().split('\n').skip(1); // 鐠哄疇绻冮弽鍥暯鐞?     
       for (var line in lines) {
         if (line.trim().isNotEmpty) {
           final parts = line.trim().split(RegExp('\\s+'));
           if (parts.length >= 3) {
             final pid = int.tryParse(parts[0]) ?? 0;
-            // 移除未使用的 status 变量
-            final serviceName = parts[2];
+          // 缁夊娅庨張顏冨▏閻劎娈?status 閸欐﹢鍣?          final serviceName = parts[2];
             
             final service = ServiceInfo(
               name: serviceName,
               displayName: serviceName,
-              description: '', // 简化处理
-              status: pid > 0 ? 'Running' : 'Stopped',
-              startupType: 'Automatic', // 简化处理
-              pid: pid,
+              description: '', // 缁犫偓閸栨牕顦╅悶?             status: pid > 0 ? 'Running' : 'Stopped',
+              startupType: 'Automatic', // 缁犫偓閸栨牕顦╅悶?             pid: pid,
             );
             services.add(service);
           }
         }
       }
 
-      log.LogManager.logInfo('成功获取macOS服务列表，共${services.length}个服务', 'ServiceManagerUtil');
+      log.LogManager.logInfo('鎴愬姛閼惧嘲褰噈acOS閺堝秴濮熼崚妤勩€冮敍灞藉彙${services.length}娑擃亝婀囬崝?, 'ServiceManagerUtil');
       return services;
     } catch (e) {
-      log.LogManager.logError('获取macOS服务失败: $e', 'ServiceManagerUtil');
+      log.LogManager.logError('閼惧嘲褰噈acOS閺堝秴濮熼柨娆掝嚖: $e', 'ServiceManagerUtil');
       return [];
     }
   }
 
-  /// 启动指定服务
-  static Future<bool> startService(String serviceName) async {
+  /// 閸氼垰濮╅幐鍥х暰閺堝秴濮?  static Future<bool> startService(String serviceName) async {
     try {
       if (Platform.isWindows) {
         return _startWindowsService(serviceName);
@@ -279,16 +251,15 @@ class ServiceManagerUtil {
       } else if (Platform.isMacOS) {
         return _startMacOSService(serviceName);
       } else {
-        throw UnsupportedError('当前平台不支持服务管理');
+        throw UnsupportedError('瑜版挸澧犲钩鍙版稉宥嗘暜閹镐焦婀囬崝锛勵吀閻?);
       }
     } catch (e) {
-      log.LogManager.logError('启动服务失败 $serviceName: $e', 'ServiceManagerUtil');
+      log.LogManager.logError('閸氼垰濮╅張宥呭闁挎瑨顕?$serviceName: $e', 'ServiceManagerUtil');
       return false;
     }
   }
 
-  /// 停止指定服务
-  static Future<bool> stopService(String serviceName) async {
+  /// 閸嬫粍顒涢幐鍥х暰閺堝秴濮?  static Future<bool> stopService(String serviceName) async {
     try {
       if (Platform.isWindows) {
         return _stopWindowsService(serviceName);
@@ -297,16 +268,15 @@ class ServiceManagerUtil {
       } else if (Platform.isMacOS) {
         return _stopMacOSService(serviceName);
       } else {
-        throw UnsupportedError('当前平台不支持服务管理');
+        throw UnsupportedError('瑜版挸澧犲钩鍙版稉宥嗘暜閹镐焦婀囬崝锛勵吀閻?);
       }
     } catch (e) {
-      log.LogManager.logError('停止服务失败 $serviceName: $e', 'ServiceManagerUtil');
+      log.LogManager.logError('閸嬫粍顒涢張宥呭闁挎瑨顕?$serviceName: $e', 'ServiceManagerUtil');
       return false;
     }
   }
 
-  /// 更改服务的启动类型
-  static Future<bool> changeServiceStartupType(String serviceName, String newType) async {
+  /// 娣囶喗鏁奸張宥呭閻ㄥ嫬鎯庨崝銊ц閸?  static Future<bool> changeServiceStartupType(String serviceName, String newType) async {
     try {
       if (Platform.isWindows) {
         return _changeWindowsServiceStartupType(serviceName, newType);
@@ -315,15 +285,15 @@ class ServiceManagerUtil {
       } else if (Platform.isMacOS) {
         return _changeMacOSServiceStartupType(serviceName, newType);
       } else {
-        throw UnsupportedError('当前平台不支持服务管理');
+        throw UnsupportedError('鐟滅増鎸告晶鐘查挬閸欑増绋夊鍡樻殰闁归晲鐒﹀﹢鍥礉閿涘嫷鍚€闁?);
       }
     } catch (e) {
-      log.LogManager.logError('更改服务启动类型失败 $serviceName -> $newType: $e', 'ServiceManagerUtil');
+      log.LogManager.logError('闁哄洤鐡ㄩ弫濂稿嫉瀹ュ懎顫ら柛姘煎灠婵晝鐚剧拠鑼偓鐑芥晩鐠?$serviceName -> $newType: $e', 'ServiceManagerUtil');
       return false;
     }
   }
 
-  /// Windows平台启动服务
+  /// Windows骞冲彴閸氼垰濮╅張宥呭
   static Future<bool> _startWindowsService(String serviceName) async {
     final process = await Process.start(
       'powershell',
@@ -335,7 +305,7 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Windows平台停止服务
+  /// Windows骞冲彴閸嬫粍顒涢張宥呭
   static Future<bool> _stopWindowsService(String serviceName) async {
     final process = await Process.start(
       'powershell',
@@ -347,10 +317,8 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Windows平台更改服务启动类型
-  static Future<bool> _changeWindowsServiceStartupType(String serviceName, String newType) async {
-    // 将通用类型映射到Windows特定类型
-    String windowsType;
+  /// Windows骞冲彴娣囶喗鏁奸張宥呭閸氼垰濮╃猾璇茬€?  static Future<bool> _changeWindowsServiceStartupType(String serviceName, String newType) async {
+    // 閻忓繐妫濋埀顒佹皑閺併倗鐚剧拠鑼偓鐑藉及閻樿尙娈搁柛鎺旀珜indows闁绘鎳撻悾鍓х尵鐠囪尙鈧?    String windowsType;
     switch (newType) {
       case 'Automatic':
         windowsType = 'Automatic';
@@ -362,7 +330,7 @@ class ServiceManagerUtil {
         windowsType = 'Disabled';
         break;
       default:
-        throw ArgumentError('不支持的启动类型: $newType');
+        throw ArgumentError('娑撳秵鏁幐浣烘畱閸氼垰濮╃猾璇茬€? $newType');
     }
 
     final process = await Process.start(
@@ -375,7 +343,7 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Linux平台启动服务
+  /// Linux骞冲彴閸氼垰濮╅張宥呭
   static Future<bool> _startLinuxService(String serviceName) async {
     final process = await Process.start(
       'systemctl',
@@ -387,7 +355,7 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Linux平台停止服务
+  /// Linux骞冲彴閸嬫粍顒涢張宥呭
   static Future<bool> _stopLinuxService(String serviceName) async {
     final process = await Process.start(
       'systemctl',
@@ -399,8 +367,7 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Linux平台更改服务启动类型
-  static Future<bool> _changeLinuxServiceStartupType(String serviceName, String newType) async {
+  /// Linux骞冲彴娣囶喗鏁奸張宥呭閸氼垰濮╃猾璇茬€?  static Future<bool> _changeLinuxServiceStartupType(String serviceName, String newType) async {
     String command;
     switch (newType) {
       case 'Automatic':
@@ -410,11 +377,11 @@ class ServiceManagerUtil {
         command = 'disable';
         break;
       case 'Manual':
-        // Linux没有直接对应的Manual类型，这里简化处理为disable
+        // Linux娌℃湁閻╁瓨甯寸€电懓绨查惃鍑猘nual缁鐎烽敍宀冪箹闁插瞼鐣濋崠鏍ь槱閻炲棔璐焏isable
         command = 'disable';
         break;
       default:
-        throw ArgumentError('不支持的启动类型: $newType');
+        throw ArgumentError('娑撳秵鏁幐浣烘畱閸氼垰濮╃猾璇茬€? $newType');
     }
 
     final process = await Process.start(
@@ -427,7 +394,7 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// macOS平台启动服务
+  /// macOS骞冲彴閸氼垰濮╅張宥呭
   static Future<bool> _startMacOSService(String serviceName) async {
     final process = await Process.start(
       'launchctl',
@@ -439,7 +406,7 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// macOS平台停止服务
+  /// macOS骞冲彴閸嬫粍顒涢張宥呭
   static Future<bool> _stopMacOSService(String serviceName) async {
     final process = await Process.start(
       'launchctl',
@@ -451,14 +418,12 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// macOS平台更改服务启动类型
-  static Future<bool> _changeMacOSServiceStartupType(String serviceName, String newType) async {
-    // macOS的服务管理比较复杂，这里简化处理
-    log.LogManager.logWarning('macOS平台服务启动类型更改功能尚未完全实现', 'ServiceManagerUtil');
+  /// macOS骞冲彴娣囶喗鏁奸張宥呭閸氼垰濮╃猾璇茬€?  static Future<bool> _changeMacOSServiceStartupType(String serviceName, String newType) async {
+    // macOS閻ㄥ嫭婀囬崝锛勵吀閻炲棙鐦潏鍐槻閺夊偊绱濇潻娆撳櫡缁犫偓閸栨牕顦╅悶?    log.LogManager.logWarning('macOS骞冲彴閺堝秴濮熼崥顖氬З缁鐎锋穱顔芥暭鍔熻兘鐏忔碍婀€瑰苯鍙忕€圭偟骞?, 'ServiceManagerUtil');
     return false;
   }
 
-  /// 获取Linux服务描述
+  /// 閼惧嘲褰嘗inux閺堝秴濮熼幓蹇氬牚
   static Future<String> _getLinuxServiceDescription(String serviceName) async {
     try {
       final process = await Process.start(
@@ -482,8 +447,7 @@ class ServiceManagerUtil {
     }
   }
 
-  /// 获取Linux服务启动类型
-  static Future<String> _getLinuxServiceStartupType(String serviceName) async {
+  /// 閼惧嘲褰嘗inux閺堝秴濮熼崥顖氬З缁鐎?  static Future<String> _getLinuxServiceStartupType(String serviceName) async {
     try {
       final process = await Process.start(
         'systemctl',
@@ -505,8 +469,7 @@ class ServiceManagerUtil {
     }
   }
 
-  /// 映射Windows服务启动类型
-  static String _mapWindowsStartType(String? startType) {
+  /// 閺勭姴鐨燱indows閺堝秴濮熼崥顖氬З缁鐎?  static String _mapWindowsStartType(String? startType) {
     switch (startType) {
       case 'Automatic':
       case 'AutomaticDelayedStart':
@@ -520,12 +483,12 @@ class ServiceManagerUtil {
     }
   }
 
-  /// 解析JSON字符串
-  static dynamic _parseJson(String jsonString) {
+  /// 鐟欙絾鐎絁SON鐎涙顑佹稉?  static dynamic _parseJson(String jsonString) {
       try {
         return json.decode(jsonString);
     } catch (e) {
-      throw FormatException('无效的JSON格式');
+      throw FormatException('鏃犳晥閻ㄥ嚙SON閺嶇厧绱?);
     }
   }
-}
+}\n\n
+

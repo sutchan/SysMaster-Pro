@@ -1,145 +1,151 @@
 ﻿import 'package:flutter/material.dart';
+import 'dart:math';
 
-/// 性能仪表盘组件
-class PerformanceGauge extends StatelessWidget {
-  final String label;
-  final double value;
-  final String unit;
-  final Color color;
-  final double size;
-  final bool showPercentage;
-
-  const PerformanceGauge({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.color,
-    this.size = 120,
-    this.showPercentage = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // 确保值在有效范围内
-    final displayValue = value < 0 ? 0 : (value > 100 ? 100 : value);
-    
-    // 根据值获取颜色
-    Color gaugeColor;
-    if (displayValue < 30) {
-      gaugeColor = Colors.green;
-    } else if (displayValue < 70) {
-      gaugeColor = Colors.orange;
-    } else {
-      gaugeColor = Colors.red;
-    }
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: size,
-          height: size,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // 背景圆弧
-              CustomPaint(
-                size: Size(size, size),
-                painter: _GaugePainter(
-                  angle: -135, // 起始角度
-                  sweepAngle: 270, // 总角度范围
-                  strokeWidth: 12,
-                  color: Colors.grey.shade300,
-                ),
-              ),
-              // 进度圆弧
-              CustomPaint(
-                size: Size(size, size),
-                painter: _GaugePainter(
-                  angle: -135,
-                  sweepAngle: 270 * displayValue / 100,
-                  strokeWidth: 12,
-                  color: gaugeColor,
-                ),
-              ),
-              // 数值显示
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    displayValue.toStringAsFixed(unit == '%' ? 1 : 0),
-                    style: TextStyle(
-                      fontSize: size * 0.22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  Text(
-                    unit,
-                    style: TextStyle(
-                      fontSize: size * 0.14,
-                      color: Colors.black54,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.black54,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// 仪表盘绘制器
-class _GaugePainter extends CustomPainter {
+/// 性能仪表盘绘制器
+class PerformanceGaugePainter extends CustomPainter {
   final double angle;
   final double sweepAngle;
   final double strokeWidth;
   final Color color;
+  final Color backgroundColor;
+  final double value;
+  final String label;
 
-  _GaugePainter({
+  PerformanceGaugePainter({
     required this.angle,
     required this.sweepAngle,
     required this.strokeWidth,
     required this.color,
+    required this.backgroundColor,
+    required this.value,
+    required this.label,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width - strokeWidth) / 2;
-    
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = strokeWidth
+    final radius = min(size.width, size.height) / 2 - strokeWidth / 2;
+
+    // 绘制背景弧
+    final backgroundPaint = Paint()
+      ..color = backgroundColor
       ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    // 绘制圆弧
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
-      angle * (3.141592653589793 / 180), // 转换为弧度
-      sweepAngle * (3.141592653589793 / 180), // 转换为弧度
+      angle,
+      sweepAngle,
       false,
-      paint,
+      backgroundPaint,
+    );
+
+    // 绘制进度弧
+    final progressPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    final progressSweepAngle = sweepAngle * value;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      angle,
+      progressSweepAngle,
+      false,
+      progressPaint,
+    );
+
+    // 绘制文字
+    final textPainter = TextPainter(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: '${(value * 100).toStringAsFixed(0)}%\n',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          TextSpan(
+            text: label,
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey,
+            ),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    );
+
+    textPainter.layout(minWidth: 0, maxWidth: size.width * 0.8);
+    textPainter.paint(
+      canvas,
+      Offset(
+        center.dx - textPainter.width / 2,
+        center.dy - textPainter.height / 2,
+      ),
     );
   }
 
   @override
-  bool shouldRepaint(covariant _GaugePainter oldDelegate) {
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
+    if (oldDelegate is! PerformanceGaugePainter) return true;
     return oldDelegate.angle != angle ||
            oldDelegate.sweepAngle != sweepAngle ||
            oldDelegate.strokeWidth != strokeWidth ||
            oldDelegate.color != color;
+  }
+}
+
+/// 性能仪表盘组件
+class PerformanceGauge extends StatelessWidget {
+  final double value; // 0.0 到 1.0 之间的值
+  final String label;
+  final double strokeWidth;
+  final Color? color;
+  final Color? backgroundColor;
+  final double size;
+  final Color? textColor;
+
+  const PerformanceGauge({
+    super.key,
+    required this.value,
+    required this.label,
+    this.strokeWidth = 12.0,
+    this.color,
+    this.backgroundColor,
+    this.size = 150.0,
+    this.textColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final effectiveColor = color ?? theme.primaryColor;
+    final effectiveBackgroundColor = backgroundColor ?? Colors.grey.withOpacity(0.2);
+    
+    // 确保值在 0.0 到 1.0 之间
+    final clampedValue = value.clamp(0.0, 1.0);
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: PerformanceGaugePainter(
+          angle: 5 * pi / 6, // 150度
+          sweepAngle: 7 * pi / 6, // 210度
+          strokeWidth: strokeWidth,
+          color: effectiveColor,
+          backgroundColor: effectiveBackgroundColor,
+          value: clampedValue,
+          label: label,
+        ),
+      ),
+    );
   }
 }
