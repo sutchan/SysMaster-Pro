@@ -198,7 +198,7 @@ class PerformanceConfig {
 /// 应用配置类
 class AppConfig {
   /// 应用版本
-  static const String appVersion = '1.0.3+4';
+  static const String appVersion = '1.0.4+1';
 
   /// 主题模式
   final ThemeMode themeMode;
@@ -324,7 +324,7 @@ class AppConfig {
   final int cleanupTaskScheduleMinute;
 
   /// 清理任务目标列表
-  final List\u003cCleanupType\u003e cleanupTaskTargets;
+  final List<CleanupType> cleanupTaskTargets;
 
   /// 获取应用版本
   String get version => appVersion;
@@ -433,7 +433,7 @@ class AppConfig {
       browserCleanupTargets: [],
       secureDeletionEnabled: false,
       secureDeletionPasses: 3,
-      performanceConfig: PerformanceConfig(),
+      performanceConfig: const PerformanceConfig(),
       cleanupTaskEnabled: false,
       cleanupTaskScheduleType: CleanupScheduleType.weekly,
       cleanupTaskScheduleHour: 3,
@@ -579,7 +579,7 @@ class AppConfig {
       'cleanupTaskScheduleHour': cleanupTaskScheduleHour,
       'cleanupTaskScheduleMinute': cleanupTaskScheduleMinute,
       'cleanupTaskTargets': cleanupTaskTargets
-          .map((target) =\u003e target.toString().split('.').last)
+          .map((target) => target.toString().split('.').last)
           .toList(),
     };
   }
@@ -663,10 +663,10 @@ class AppConfig {
   }
 
   /// 解析清理任务目标列表
-  static List\u003cCleanupType\u003e _parseCleanupTaskTargets(List\u003cdynamic\u003e targets) {
+  static List<CleanupType> _parseCleanupTaskTargets(List<dynamic> targets) {
     return targets
-        .map((target) =\u003e _parseCleanupType(target.toString()))
-        .whereType\u003cCleanupType\u003e()
+        .map((target) => _parseCleanupType(target.toString()))
+        .whereType<CleanupType>()
         .toList();
   }
 
