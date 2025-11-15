@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Custom application bar component
+/// 自定义应用栏组件
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
   final List<Widget>? actions;
@@ -29,16 +29,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize {
-    // Default app bar height, can be adjusted based on whether it is the home page
+    // 默认应用栏高度，可根据是否为首页进行调整
     return Size.fromHeight(isHome ? 80.0 : kToolbarHeight);
   }
 
   @override
+  /// 构建组件
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
 
-    // Build AppBar
+    // 构建 AppBar
     return AppBar(
       title: title,
       actions: actions,
@@ -51,12 +52,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: titleSpacing,
       shape: _buildAppBarShape(),
       shadowColor: Colors.black.withAlpha((255 * 0.2).round()),
-      // Home page app bar bottom content
+      // 首页应用栏底部内容
       bottom: isHome ? _buildHomeAppBarBottom(context) : null,
     );
   }
 
-  // Build home app bar bottom content
+  /// 构建首页应用栏底部内容
   PreferredSizeWidget _buildHomeAppBarBottom(BuildContext context) {
     return PreferredSize(
       preferredSize: const Size.fromHeight(4.0),
@@ -76,21 +77,21 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  // Get navigation bar background color
+  /// 获取导航栏背景色
   Color _getBackgroundColor(bool isDarkMode) {
     return isDarkMode
         ? const Color(0xFF1E1E1E)
         : Colors.white;
   }
 
-  // Get navigation bar foreground color
+  /// 获取导航栏前景色
   Color _getForegroundColor(bool isDarkMode) {
     return isDarkMode
         ? Colors.white
         : Colors.black87;
   }
 
-  // Build app bar shape
+  /// 构建应用栏形状
   ShapeBorder _buildAppBarShape() {
     return const RoundedRectangleBorder(
       borderRadius: BorderRadius.only(
@@ -101,7 +102,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// App bar action button component
+/// 应用栏操作按钮组件
 class AppBarActionButton extends StatelessWidget {
   final IconData icon;
   final String? tooltip;
@@ -133,14 +134,14 @@ class AppBarActionButton extends StatelessWidget {
       iconSize: 24.0,
       padding: const EdgeInsets.all(8.0),
       splashRadius: 24.0,
-      // Set splash color and highlight color
+      // 设置点击波纹颜色和高亮颜色
       splashColor: theme.primaryColor.withAlpha((255 * 0.3).round()),
       highlightColor: theme.primaryColor.withAlpha((255 * 0.1).round()),
     );
   }
 }
 
-/// Responsive app bar component
+/// 响应式应用栏组件
 class ResponsiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
   final List<Widget>? desktopActions;
@@ -158,13 +159,13 @@ class ResponsiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Determine if it is desktop mode based on screen width
+        // 根据屏幕宽度判断是否为桌面模式
         final isDesktop = constraints.maxWidth >= 600;
 
         return CustomAppBar(
@@ -172,7 +173,7 @@ class ResponsiveAppBar extends StatelessWidget implements PreferredSizeWidget {
           actions: isDesktop ? desktopActions : mobileActions,
           automaticallyImplyLeading: automaticallyImplyLeading,
           leading: leading,
-          // Center title on mobile
+          // 在移动端居中标题
           centerTitle: !isDesktop,
         );
       },
@@ -180,7 +181,7 @@ class ResponsiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Searchable app bar component
+/// 可搜索应用栏组件
 class SearchableAppBar extends StatefulWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
@@ -200,7 +201,7 @@ class SearchableAppBar extends StatefulWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   State<SearchableAppBar> createState() => _SearchableAppBarState();
@@ -224,6 +225,7 @@ class _SearchableAppBarState extends State<SearchableAppBar> {
   }
 
   void _toggleSearch() {
+    /// 切换搜索模式
     setState(() {
       _isSearching = !_isSearching;
       if (!_isSearching) {
@@ -234,6 +236,7 @@ class _SearchableAppBarState extends State<SearchableAppBar> {
     });
   }
 
+  /// 搜索文本变更回调
   void _onSearchTextChanged(String text) {
     widget.onSearchChanged?.call(text);
   }
@@ -250,11 +253,12 @@ class _SearchableAppBarState extends State<SearchableAppBar> {
     );
   }
 
+  /// 构建搜索输入框
   Widget _buildSearchField(ThemeData theme) {
     return TextField(
       controller: _searchController,
       decoration: InputDecoration(
-        hintText: 'Search...',
+        hintText: '搜索...',
         hintStyle: TextStyle(
           color: theme.brightness == Brightness.dark
               ? Colors.white60
@@ -279,19 +283,20 @@ class _SearchableAppBarState extends State<SearchableAppBar> {
     );
   }
 
+  /// 构建应用栏右侧操作按钮
   List<Widget> _buildActions() {
     final List<Widget> actions = [];
 
     if (_isSearching) {
       actions.add(AppBarActionButton(
         icon: Icons.close,
-        tooltip: 'Close search',
+        tooltip: '关闭搜索',
         onPressed: _toggleSearch,
       ));
     } else {
       actions.add(AppBarActionButton(
         icon: Icons.search,
-        tooltip: 'Search',
+        tooltip: '搜索',
         onPressed: _toggleSearch,
       ));
 

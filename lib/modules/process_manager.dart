@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -105,48 +105,57 @@ CPU使用率: ${cpuUsagePercent.toStringAsFixed(1)}%
   }
 }
 
-/// 鏉╂稓鈻肩粻锛勬倞閸ｃ劎琚?class ProcessState {
+/// 进程状态常量
+class ProcessState {
   static const String running = 'running';
   static const String notResponding = 'notResponding';
 }
 
 class ProcessManager {
-  /// 閺嬪嫰鈧姴鍤遍弫?  ProcessManager() {
-    LogManager.logInfo('鏉╂稓鈻肩粻锛勬倞閸ｃ劌鍨垫慨瀣', 'ProcessManager');
+  /// 初始化进程管理器
+  ProcessManager() {
+    LogManager.logInfo('初始化进程管理器', 'ProcessManager');
   }
 
-  /// 閼惧嘲褰囨潻鎰攽娑擃厾娈戞潻娑氣柤閸掓銆?  Future<List<ProcessInfo>> getRunningProcesses() async {
-    LogManager.logInfo('閼惧嘲褰囨潻鎰攽娑擃厾娈戞潻娑氣柤閸掓銆?, 'ProcessManager');
+  /// 获取当前运行的所有进程列表
+  Future<List<ProcessInfo>> getRunningProcesses() async {
+    LogManager.logInfo('开始获取运行中的进程列表', 'ProcessManager');
     final processes = <ProcessInfo>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // 閸︹晸indows娑撳﹨骞忛崣鏍箻缁嬪淇婇幁?        processes.addAll(await _getWindowsProcesses());
+        // Windows平台获取进程列表
+        processes.addAll(await _getWindowsProcesses());
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // 閸︹啓inux/Mac娑撳﹨骞忛崣鏍箻缁嬪淇婇幁?        processes.addAll(await _getUnixProcesses());
+        // Linux/Mac平台获取进程列表
+        processes.addAll(await _getUnixProcesses());
       }
 
-      // 濡偓濞村绻樼粙瀣惙鎼存梻濮搁幀?      await _updateProcessStates(processes);
+      // 更新进程状态（响应/无响应）
+      await _updateProcessStates(processes);
 
-      LogManager.logInfo('成功閼惧嘲褰囬崚?${processes.length} 娑擃亣绻樼粙瀣╀繆閹?, 'ProcessManager');
+      LogManager.logInfo('成功获取到 ${processes.length} 个运行中的进程', 'ProcessManager');
     } catch (e) {
-      LogManager.logError('閼惧嘲褰囨潻娑氣柤閸掓銆冮敊璇? $e', 'ProcessManager');
+      LogManager.logError('获取运行进程列表失败: $e', 'ProcessManager');
     }
 
     return processes;
   }
 
-  /// 閺囧瓨鏌婃潻娑氣柤閸濆秴绨查悩鑸碘偓?  Future<void> _updateProcessStates(List<ProcessInfo> processes) async {
-    LogManager.logInfo('閺囧瓨鏌婃潻娑氣柤閸濆秴绨查悩鑸碘偓?, 'ProcessManager');
+  /// 更新进程状态（响应/无响应）
+  Future<void> _updateProcessStates(List<ProcessInfo> processes) async {
+    LogManager.logInfo('开始更新进程状态', 'ProcessManager');
     
-    // 使用楠炶泛褰傞弬鐟扮础濡偓濞村顦挎稉顏囩箻缁嬪娈戦崫宥呯安閻樿埖鈧緤绱濋幓鎰扮彯閺佸牏宸?    final futures = <Future<void>>[];
+    // 使用异步并行处理提高性能
+    final futures = <Future<void>>[];
     
     for (final process in processes) {
       futures.add(Future(() async {
         try {
           final isNotResponding = await isProcessNotResponding(process.processId);
           if (isNotResponding == true) {
-            // 閸掓稑缂撻弬鎵畱ProcessInfo鐎圭偘绶ユ禒銉︽纯閺傛壆濮搁幀?            final index = processes.indexOf(process);
+            // 创建新的ProcessInfo对象更新状态
+            final index = processes.indexOf(process);
             if (index != -1) {
               processes[index] = ProcessInfo(
                 processId: process.processId,
@@ -163,31 +172,34 @@ class ProcessManager {
             }
           }
         } catch (e) {
-          LogManager.logDebug('鏇存柊杩涚▼ $process.processId 鐘舵€佸け璐? $e', 'ProcessManager');
-        }
+            LogManager.logDebug('更新进程 $process.processId 状态失败: $e', 'ProcessManager');
+          }
       }));
     }
     
-    // 缁涘绶熼幍鈧張澶屽Ц閹焦顥呭ù瀣暚閹?    await Future.wait(futures);
+    // 等待所有异步任务完成
+    await Future.wait(futures);
   }
 
-  /// 閼惧嘲褰囨潻鎰攽娑擃厾娈戞潻娑氣柤閺佷即鍣?  /// 娑撹桨绨￠弫鍫㈠芳閿涘矁绻栨稉顏呮煙濞夋洜娲块幒銉ㄧ殶閻⑩暎etRunningProcesses楠炴儼绻戦崶鐐电波閺嬫粎娈戦梹鍨
+  /// 获取运行中的进程数量
+  /// 注意：此方法直接调用getRunningProcesses，会获取完整进程列表后再统计数量
   Future<int> getRunningProcessesCount() async {
-    LogManager.logInfo('閼惧嘲褰囨潻鎰攽娑擃厾娈戞潻娑氣柤閺佷即鍣?, 'ProcessManager');
+    LogManager.logInfo('开始获取运行中的进程数量', 'ProcessManager');
     try {
       final processes = await getRunningProcesses();
       return processes.length;
     } catch (e) {
-      LogManager.logError('閼惧嘲褰囨潻娑氣柤閺佷即鍣洪敊璇? $e', 'ProcessManager');
-      return 0; // 閸戞椽鏁婇弮鎯扮箲閸?
+      LogManager.logError('获取运行进程数量失败: $e', 'ProcessManager');
+      return 0; // 获取失败时返回0
     }
   }
 
-  /// 閼惧嘲褰嘩indows缁崵绮烘潻娑氣柤娣団剝浼?  Future<List<ProcessInfo>> _getWindowsProcesses() async {
+  /// 获取Windows系统的进程列表
+  Future<List<ProcessInfo>> _getWindowsProcesses() async {
     final processes = <ProcessInfo>[];
 
     try {
-      // 使用PowerShell閼惧嘲褰囬弴鏉戝弿闂堛垻娈戞潻娑氣柤娣団剝浼呴敍灞藉櫤鐏忔垵顦垮▎陇鐨熼悽銊ヮ樆闁劌鎳℃禒銈忕礉楠炶泛瀵橀崥顐ゅ煑鏉╂稓鈻糏D
+      // 使用PowerShell获取进程信息，包含基本信息和父进程ID
       final result = await pr.runExecutableArguments('powershell', [
         '-Command',
         "Get-Process | Select-Object Id, Name, Path, WorkingSet, CPU, StartTime, Description, @{Name='ParentId'; Expression={\$_.Parent.Id}} | ConvertTo-Json -Depth 2"
@@ -223,7 +235,8 @@ class ProcessManager {
                     try {
                       startTime = DateTime.parse(startTimeStr);
                     } catch (e) {
-                      // 婵″倹鐏夌憴锝嗙€介敊璇敍灞煎▏閻劌缍嬮崜宥嗘闂傜繝缍旀稉娲帛鐠併倕鈧?                      startTime = DateTime.now();
+                      // 解析时间失败时使用当前时间作为默认值
+                      startTime = DateTime.now();
                     }
                   } else {
                     startTime = DateTime.now();
@@ -235,30 +248,33 @@ class ProcessManager {
                     executablePath: executablePath,
                     memoryUsageMB: memoryUsageMB,
                     cpuUsagePercent: cpuUsagePercent,
-                    userName: '閺堫亞鐓￠悽銊﹀煕', // 閸︹晸indows娑撳﹨骞忛崣鏍暏閹村嘲鎮曢棁鈧憰渚€顤傛径鏍畱閸涙垝鎶?                    startTime: startTime,
+                    userName: '未知用户', // Windows平台暂时使用默认值，后续会更新
+                    startTime: startTime,
                     description: description,
                     parentProcessId: parentProcessId,
                   ));
                 } catch (e) {
                   LogManager.logDebug(
-                      '鐟欙絾鐎芥潻娑氣柤JSON閿欒: $processJson, 闁挎瑨顕? $e', 'ProcessManager');
+                      '解析进程JSON数据失败: $processJson, 错误: $e', 'ProcessManager');
                 }
               }
             }
           }
         }
       } catch (e) {
-        LogManager.logError('鐟欙絾鐎芥潻娑氣柤JSON数据閿欒: $e', 'ProcessManager');
+        LogManager.logError('解析进程JSON数据失败: $e', 'ProcessManager');
       }
 
-      // 閼惧嘲褰囨潻娑氣柤閻劍鍩涢崥宥忕礄闂団偓鐟曚線顤傛径鏍畱PowerShell閸涙垝鎶ら敍?      try {
-        // 使用閺囨潙鐣ㄩ崗銊ф畱閺傜懓绱￠弸鍕紦PowerShell閸涙垝鎶ら敍宀勪缉閸忓秴鐡х粭锔胯鏉烆兛绠熼梻顕€顣?        final script = '''
+      // 获取进程的用户名信息，需要额外的PowerShell命令
+      try {
+        // 使用另一个PowerShell命令获取进程的用户名信息
+        final script = '''
         Get-Process | 
         ForEach-Object {
           \$processId = \$_.Id
           \$ownerInfo = Get-WmiObject -Class Win32_Process -Filter "ProcessId=\$processId" | 
                       Select-Object -ExpandProperty GetOwner
-          \$_.UserName = if (\$ownerInfo) { \$ownerInfo.User } else { '閺堫亞鐓￠悽銊﹀煕' }
+          \$_.UserName = if (\$ownerInfo) { \$ownerInfo.User } else { '未知用户' }
           \$_ | Select-Object Id, UserName
         } | ConvertTo-Json -Depth 2
         ''';
@@ -276,19 +292,19 @@ class ProcessManager {
               if (item is Map<String, dynamic>) {
                 try {
                   final pid = item['Id'] as int;
-                  final username = item['UserName'] as String? ?? '閺堫亞鐓￠悽銊﹀煕';
+                  final username = item['UserName'] as String? ?? '未知用户';
                   pidToUsername[pid] = username;
                 } catch (e) {
                   LogManager.logDebug(
-                      '鐟欙絾鐎介悽銊﹀煕閸氬布SON閿欒: $item, 闁挎瑨顕? $e', 'ProcessManager');
+                      '解析用户信息JSON数据失败: $item, 错误: $e', 'ProcessManager');
                 }
               }
             }
 
-            // 閺囧瓨鏌婃潻娑氣柤閻ㄥ嫮鏁ら幋宄版倳
+            // 更新进程的用户名信息
             for (var process in processes) {
               if (pidToUsername.containsKey(process.processId)) {
-                // 閸掓稑缂撻弬鎵畱ProcessInfo鐎圭偘绶ユ禒銉︽纯閺傛壆鏁ら幋宄版倳
+                // 创建新的ProcessInfo对象更新用户名信息
                 final index = processes.indexOf(process);
                 processes[index] = ProcessInfo(
                   processId: process.processId,
@@ -305,25 +321,27 @@ class ProcessManager {
           }
         }
       } catch (e) {
-        LogManager.logError('閼惧嘲褰囨潻娑氣柤閻劍鍩涢崥宥呫亼鐠? $e', 'ProcessManager');
+        LogManager.logError('获取进程用户名信息失败: $e', 'ProcessManager');
       }
     } catch (e) {
-      LogManager.logError('閼惧嘲褰嘩indows鏉╂稓鈻兼穱鈩冧紖閿欒: $e', 'ProcessManager');
+      LogManager.logError('获取Windows进程列表失败: $e', 'ProcessManager');
     }
 
     return processes;
   }
 
-  /// 閼惧嘲褰嘦nix/Linux/Mac缁崵绮烘潻娑氣柤娣団剝浼?  Future<List<ProcessInfo>> _getUnixProcesses() async {
+  /// 获取Unix/Linux/Mac系统的进程列表
+  Future<List<ProcessInfo>> _getUnixProcesses() async {
     final processes = <ProcessInfo>[];
 
     try {
-      // 閸︹晳nix缁崵绮烘稉濠忕礉使用ps閸涙垝鎶ら懢宄板絿鏉╂稓鈻兼穱鈩冧紖
+      // Unix系统使用ps命令获取进程信息
       final result = await pr.runExecutableArguments('ps', [
         'aux',
       ]);
 
-      // 閼惧嘲褰囬悥鎯扮箻缁嬪┉D娣団剝浼?      final ppidResult = await pr.runExecutableArguments('ps', ['-eo', 'pid,ppid,comm']);
+      // 获取进程父进程ID信息
+      final ppidResult = await pr.runExecutableArguments('ps', ['-eo', 'pid,ppid,comm']);
       final Map<int, int> processParentMap = {};
       
       if (ppidResult.exitCode == 0) {
@@ -343,7 +361,8 @@ class ProcessManager {
 
       final lines = result.stdout.toString().split('\n');
       for (var i = 1; i < lines.length; i++) {
-        // 鐠哄疇绻冮弽鍥暯鐞?        final line = lines[i].trim();
+        // 跳过标题行
+            final line = lines[i].trim();
         if (line.isNotEmpty) {
           try {
             final parts = line.split(RegExp(r'\s+'));
@@ -353,7 +372,8 @@ class ProcessManager {
               final cpuUsage = double.parse(parts[2]);
               final memoryUsageStr = parts[5];
               
-              // 鐟欙絾鐎介崘鍛摠使用闁?- 濞夈劍鍓伴敍姘躬ps aux娑擃叏绱漅SS闁艾鐖舵禒顧態娑撳搫宕熸担?              int memoryUsageMB = 0;
+              // 解析内存使用量（支持不同单位：M/G/K）
+              int memoryUsageMB = 0;
               if (memoryUsageStr.endsWith('M')) {
                 memoryUsageMB = int.parse(
                     memoryUsageStr.substring(0, memoryUsageStr.length - 1));
@@ -364,21 +384,22 @@ class ProcessManager {
                     .round();
               } else {
                 try {
-                  // 闁艾鐖秔s aux閻ㄥ嚧SS閸掓ぞ浜扠B娑撳搫宕熸担?                  final memoryUsageKB = int.parse(memoryUsageStr);
+                      // ps aux命令输出的是KB单位
+                  final memoryUsageKB = int.parse(memoryUsageStr);
                   memoryUsageMB = (memoryUsageKB / 1024).round();
                 } catch (e) {
                   memoryUsageMB = 0;
                 }
               }
 
-              // 閼惧嘲褰囨潻娑氣柤閸氬秶袨
+              // 获取进程名称
               String processName = parts[10];
               
               // 对于非Web平台处理命令行参数
               String fullCommand = '';
               if (parts.length > 10) {
                 fullCommand = parts.sublist(10).join(' ');
-                // 閹绘劕褰囨潻娑氣柤閸氬秶袨閿涘牆鎳℃禒銈囶儑娑撯偓娑擃亪鍎撮崚鍡礆
+                // 从完整命令中提取进程名称
                 if (fullCommand.contains('/')) {
                   final pathParts = fullCommand.split('/');
                   processName = pathParts.last;
@@ -389,12 +410,13 @@ class ProcessManager {
               
               final parentProcessId = processParentMap[pid] ?? 0;
               
-              // 鐏忔繆鐦懢宄板絿鏉╂稓鈻奸惃鍕讲閹笛嗩攽文件鐠侯垰绶為崪灞芥儙閸斻劍妞傞梻?              String executablePath = '';
+              // 获取更详细的进程信息：可执行文件路径、启动时间和描述
+              String executablePath = '';
               DateTime startTime = DateTime.now();
               String description = '';
               
               try {
-                // 閼惧嘲褰囨潻娑氣柤閻ㄥ嫬褰查幍褑顢戞枃浠剁捄顖氱窞 - MacOS使用ps -o comm=
+                // 获取进程的可执行文件路径 - MacOS使用ps -o comm=
                 if (io.Platform.isMacOS) {
                   final pathResult = await pr.runExecutableArguments('ps', [
                     '-o', 'comm=',
@@ -402,13 +424,14 @@ class ProcessManager {
                   ]);
                   executablePath = pathResult.stdout.toString().trim();
                   
-                  // 婵″倹鐏塩omm=娑撳秴瀵橀崥顐㈢暚閺佺鐭惧鍕剁礉鐏忔繆鐦娇鐢╨sof閼惧嘲褰?                  if (!executablePath.contains('/')) {
+                  // 如果comm=输出不包含路径，尝试使用lsof获取完整路径
+                  if (!executablePath.contains('/')) {
                     final lsofResult = await pr.runExecutableArguments('lsof', [
                       '-p', pid.toString(),
                       '-Fn'
                     ]);
                     final lsofOutput = lsofResult.stdout.toString();
-                    // 閺屻儲澹榥瀵偓婢跺娈戠悰宀嬬礉閸欘垵鍏橀崠鍛儓鐠侯垰绶炴穱鈩冧紖
+                    // 查找与进程名称匹配的文件路径
                     final lines = lsofOutput.split('\n');
                     for (final lsofLine in lines) {
                       if (lsofLine.startsWith('n')) {
@@ -422,14 +445,15 @@ class ProcessManager {
                   }
                 }
                 
-                // 閼惧嘲褰囨潻娑氣柤閸氼垰濮╅弮鍫曟？ - 使用ps -o lstart
+                // 获取进程启动时间 - 使用ps -o lstart
                 final startResult = await pr.runExecutableArguments('ps', [
                   '-o', 'lstart=',
                   '-p', pid.toString()
                 ]);
                 final startStr = startResult.stdout.toString().trim();
                 if (startStr.isNotEmpty) {
-                  // 鐟欙絾鐎絧s鏉堟挸鍤惃鍕儙閸斻劍妞傞梻鏉戠摟缁楋缚瑕?                  // 閺嶇厧绱￠柅姘埗娑? "Wed May 17 10:30:00 2023"
+                  // 解析ps命令输出的启动时间字符串
+                  // 格式示例: "Wed May 17 10:30:00 2023"
                   try {
                     final dateParts = startStr.split(' ');
                     if (dateParts.length >= 5) {
@@ -454,9 +478,10 @@ class ProcessManager {
                   }
                 }
                 
-                // 鐏忔繆鐦懢宄板絿鏉╂稓鈻奸幓蹇氬牚閿涘牆婀狹acOS娑撳﹤褰叉禒銉ょ矤閸欘垱澧界悰灞炬瀮娴犳儼鐭惧鍕腹鐎电》绱?                if (executablePath.isNotEmpty) {
+                // 根据可执行文件路径生成进程描述，MacOS应用程序使用更友好的名称
+                if (executablePath.isNotEmpty) {
                   description = executablePath;
-                  // 閸︹垥acOS娑撳绱濈亸婵婄槸閼惧嘲褰囨惔鏃傛暏缁嬪绨穱鈩冧紖
+                  // MacOS应用程序尝试获取显示名称
                   if (io.Platform.isMacOS && executablePath.contains('.app/')) {
                     try {
                       final appPath = executablePath.split('.app/')[0] + '.app';
@@ -469,11 +494,12 @@ class ProcessManager {
                         description = displayName;
                       }
                     } catch (e) {
-                      // 婵″倹鐏夐懢宄板絿閿欒閿涘奔绻氶幐浣峰▏閻劏鐭惧鍕稊娑撶儤寮挎潻?                    }
+                      // 获取应用程序显示名称失败时，使用默认描述
+                    }
                   }
                 }
               } catch (e) {
-                LogManager.logDebug('鑾峰彇杩涚▼璇︾粏淇℃伅閿欒: $e', 'ProcessManager');
+                LogManager.logDebug('获取进程详细信息失败: $e', 'ProcessManager');
               }
 
               processes.add(ProcessInfo(
@@ -490,18 +516,18 @@ class ProcessManager {
             }
           } catch (e) {
             LogManager.logDebug(
-                '瑙ｆ瀽Unix杩涚▼淇℃伅错误: $line, 閿欒: $e', 'ProcessManager');
+                '解析Unix进程信息错误: $line, 错误: $e', 'ProcessManager');
           }
         }
       }
     } catch (e) {
-      LogManager.logError('鑾峰彇Unix杩涚▼淇℃伅错误: $e', 'ProcessManager');
+      LogManager.logError('获取Unix进程信息错误: $e', 'ProcessManager');
     }
 
     return processes;
   }
   
-  /// 鐏忓棙婀€娴犺棄鎮曠粔鎷屾祮閹诡澀璐熼弫鏉跨摟
+  /// 将月份名称转换为月份数字
   int? _getMonthNumber(String monthName) {
     final monthMap = {
       'Jan': 1,
@@ -520,28 +546,32 @@ class ProcessManager {
     return monthMap[monthName];
   }
 
-  /// 缂佸牊顒涙潻娑氣柤
+  /// 终止指定进程
   Future<bool> terminateProcess(int processId, {bool force = false}) async {
-    LogManager.logInfo('缂佸牊顒涙潻娑氣柤ID: $processId, 瀵搫鍩? $force', 'ProcessManager');
+    LogManager.logInfo('终止进程ID: $processId, 强制模式: $force', 'ProcessManager');
 
     try {
-      // 妫€娴嬨儴绻樼粙瀣Ц閸氾箑鐡ㄩ崷?      if (!await isProcessRunning(processId)) {
-        LogManager.logWarning('鏉╂稓鈻糏D: $processId 娑撳秴鐡ㄩ崷銊﹀灗瀹歌尙绮撳?, 'ProcessManager');
+      // 检查进程是否正在运行
+      if (!await isProcessRunning(processId)) {
+        LogManager.logWarning('进程ID: $processId 已不在运行状态', 'ProcessManager');
         return false;
       }
 
-      // 妫€娴嬨儲妲搁崥锔胯礋缁崵绮洪崗鎶芥暛鏉╂稓鈻?      if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('鐏忔繆鐦紒鍫燁剾缁崵绮洪崗鎶芥暛鏉╂稓鈻? $processId', 'ProcessManager');
+      // 检查是否为系统关键进程
+      if (_isSystemCriticalProcess(processId)) {
+        LogManager.logWarning('尝试终止系统关键进程: $processId', 'ProcessManager');
         return false;
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // 閸︹晸indows娑撳﹦绮撳銏ｇ箻缁?        return await _terminateWindowsProcess(processId, force);
+        // Windows平台终止进程
+        return await _terminateWindowsProcess(processId, force);
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // 閸︹晳nix缁崵绮烘稉濠勭矒濮濄垼绻樼粙?        return await _terminateUnixProcess(processId, force);
+        // Unix平台终止进程
+        return await _terminateUnixProcess(processId, force);
       }
     } catch (e) {
-      LogManager.logError('缂佸牊顒涙潻娑氣柤閿欒: $e', 'ProcessManager');
+      LogManager.logError('终止进程失败: $e', 'ProcessManager');
     }
 
     return false;
@@ -549,7 +579,7 @@ class ProcessManager {
 
   /// 强制终止无响应的僵尸进程
   Future<bool> forceTerminateUnresponsiveProcess(int processId) async {
-    LogManager.logInfo('强制终止僵尸进程ID: $processId', 'ProcessManager');
+    LogManager.logInfo('强制终止无响应进程ID: $processId', 'ProcessManager');
 
     try {
       // 妫€娴嬨儴绻樼粙瀣Ц閸氾缚璐熺化鑽ょ埠閸忔娊鏁潻娑氣柤
@@ -559,36 +589,41 @@ class ProcessManager {
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // 閸︹晸indows娑撳﹣濞囬悽鈺癮skkill閸涙垝鎶ゅ鍝勫煑缂佹挻娼弮鐘叉惙鎼存棁绻樼粙?        await pr.runExecutableArguments('taskkill', [
+        // Windows平台使用taskkill命令强制终止进程及其子进程
+        await pr.runExecutableArguments('taskkill', [
           '/PID',
           processId.toString(),
           '/F',
           '/T'
         ]);
-        LogManager.logInfo('Windows娑撳﹤宸遍崚鍓佺波閺夌喐妫ら崫宥呯安鏉╂稓鈻兼垚鍔?, 'ProcessManager');
+        LogManager.logInfo('Windows平台已成功强制终止进程', 'ProcessManager');
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // 閸︹啓inux娑撳﹣濞囬悽鈺ll -9瀵搫鍩楃紒鍫燁剾鏉╂稓鈻?        io.Process.killPid(processId, io.ProcessSignal.sigkill);
-        // 缁涘绶熸潻娑氣柤缂佸牊顒?        await Future.delayed(const Duration(milliseconds: 500));
-        LogManager.logInfo('Linux娑撳﹤宸遍崚鍓佺波閺夌喐妫ら崫宥呯安鏉╂稓鈻兼垚鍔?, 'ProcessManager');
+        // Linux平台使用kill -9强制终止进程
+        io.Process.killPid(processId, io.ProcessSignal.sigkill);
+        // 等待进程终止
+        await Future.delayed(const Duration(milliseconds: 500));
+        LogManager.logInfo('Linux平台已成功强制终止进程', 'ProcessManager');
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // 閸︹暕acOS娑撳﹣濞囬悽鈺ll -9瀵搫鍩楃紒鍫燁剾鏉╂稓鈻?        io.Process.killPid(processId, io.ProcessSignal.sigkill);
-        LogManager.logInfo('macOS娑撳﹤宸遍崚鍓佺波閺夌喐妫ら崫宥呯安鏉╂稓鈻兼垚鍔?, 'ProcessManager');
+        // macOS平台使用kill -9强制终止进程
+        io.Process.killPid(processId, io.ProcessSignal.sigkill);
+        LogManager.logInfo('macOS平台已成功强制终止进程', 'ProcessManager');
       }
 
       return true;
     } catch (e) {
-      LogManager.logError('强制终止僵尸进程失败: $e', 'ProcessManager');
+      LogManager.logError('强制终止无响应进程失败: $e', 'ProcessManager');
       return false;
     }
   }
 
-  /// 濡偓濞村妫ら崫宥呯安鏉╂稓鈻?  Future<List<ProcessInfo>> detectUnresponsiveProcesses() async {
-    LogManager.logInfo('濡偓濞村妫ら崫宥呯安鏉╂稓鈻?, 'ProcessManager');
+  /// 检测无响应进程
+  Future<List<ProcessInfo>> detectUnresponsiveProcesses() async {
+    LogManager.logInfo('检测无响应进程', 'ProcessManager');
     final unresponsiveProcesses = <ProcessInfo>[];
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // 閸︹晸indows娑撳﹣濞囬悽鈮抩werShell濡偓濞村妫ら崫宥呯安鏉╂稓鈻?        final result = await pr.runExecutableArguments('powershell', [
+        // Windows平台使用PowerShell检测无响应进程        final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           "Get-Process | Where-Object { !\$_.Responding } | Select-Object Id, ProcessName, Path, CPU, WorkingSet, StartTime, UserName | ConvertTo-Json"
         ]);
@@ -598,9 +633,9 @@ class ProcessManager {
           final processesJson = json.decode(output);
           if (processesJson is List) {
             for (var process in processesJson) {
-              // 鐏忓捈SON数据鏉烆剚宕叉稉绡渞ocessInfo鐎电钖?              final processId = process['Id'] ?? 0;
+              // 解析JSON数据创建ProcessInfo对象              final processId = process['Id'] ?? 0;
               
-              // 閼惧嘲褰囩€瑰本鏆ｆ潻娑氣柤娣団剝浼?              final fullProcessInfo = await getProcessById(processId);
+              // 获取完整的进程信息              final fullProcessInfo = await getProcessById(processId);
               if (fullProcessInfo != null) {
                 unresponsiveProcesses.add(fullProcessInfo);
               }
@@ -608,26 +643,27 @@ class ProcessManager {
           }
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linux娑撳﹦娈戠粻鈧崡鏇燁梾濞村鈧槒绶?        // 鏉╂瑩鍣蜂娇鐢ㄩ崺鐑樻拱閺傝纭堕敍灞界杽闂勫懎鐤勯悳鏉垮讲閼充粙娓剁憰浣规纯婢跺秵娼呴惃鍕梾濞村婧€閸?        final processes = await getRunningProcesses();
-        // 缁犫偓閸栨牜銇氭笟瀣剁窗妫€娴嬵檳PU使用閻滃洤绱撶敮鎼佺彯閻ㄥ嫯绻樼粙?        for (var process in processes) {
+        // Linux平台使用CPU和内存使用率判断进程是否无响应
+        // 注：Linux没有直接检测无响应进程的API，使用高CPU和内存使用率作为判断依据        final processes = await getRunningProcesses();
+        // 对于消耗大量资源的进程，检查CPU使用率是否超过阈值        for (var process in processes) {
           if (process.cpuUsagePercent > 90 && process.memoryUsageMB > 500) {
             unresponsiveProcesses.add(process);
           }
         }
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // macOS娑撳﹣濞囬悽鈺瑂閸涙垝鎶ら懢宄板絿鏉╂稓鈻奸悩鑸碘偓?          final result = await pr.runExecutableArguments('ps', [
+        // macOS平台使用ps命令检测进程状态          final result = await pr.runExecutableArguments('ps', [
           '-eo',
           'pid,command,%cpu,rss,start,user,state'
         ]);
 
         final lines = result.stdout.toString().trim().split('\n');
-        // 鐠哄疇绻冮弽鍥暯鐞?        for (var i = 1; i < lines.length; i++) {
+        // 跳过标题行        for (var i = 1; i < lines.length; i++) {
           final parts = lines[i].split(RegExp(r'\s+'));
           if (parts.length >= 7) {
             final processId = int.tryParse(parts[0]) ?? 0;
             final state = parts[6];
             
-            // 妫€娴嬨儴绻樼粙瀣Ц閹焦妲搁崥锕€褰查懗鍊熴€冪粈鐑樻￥閸濆秴绨?            if (state.contains('T') || state.contains('Z')) {
+            // 检查进程状态是否为停止(T)或僵尸(Z)状态            if (state.contains('T') || state.contains('Z')) {
               final fullProcessInfo = await getProcessById(processId);
               if (fullProcessInfo != null) {
                 unresponsiveProcesses.add(fullProcessInfo);
@@ -637,14 +673,14 @@ class ProcessManager {
         }
       }
     } catch (e) {
-      LogManager.logError('濡偓濞村妫ら崫宥呯安鏉╂稓鈻奸敊璇? $e', 'ProcessManager');
+      LogManager.logError('检测无响应进程失败: $e', 'ProcessManager');
     }
 
-    LogManager.logInfo('閸欐垹骞?${unresponsiveProcesses.length} 娑擃亝妫ら崫宥呯安鏉╂稓鈻?, 'ProcessManager');
+    LogManager.logInfo('发现 ${unresponsiveProcesses.length} 个无响应进程', 'ProcessManager');
     return unresponsiveProcesses;
   }
 
-  /// 閸︹晸indows娑撳﹦绮撳銏ｇ箻缁?  Future<bool> _terminateWindowsProcess(int processId, bool force) async {
+  /// Windows平台终止进程  Future<bool> _terminateWindowsProcess(int processId, bool force) async {
     try {
       await pr.runExecutableArguments('powershell', [
         '-Command',
@@ -653,14 +689,14 @@ class ProcessManager {
             : "Stop-Process -Id $processId"
       ]);
 
-      // 妫€娴嬨儴绻樼粙瀣Ц閸氾箒绻曢崷銊ㄧ箥鐞?      return !await isProcessRunning(processId);
+      // 检查进程是否已终止      return !await isProcessRunning(processId);
     } catch (e) {
-      LogManager.logError('Windows缂佸牊顒涙潻娑氣柤閿欒: $e', 'ProcessManager');
+      LogManager.logError('Windows终止进程失败: $e', 'ProcessManager');
       return false;
     }
   }
 
-  /// 閸︹晳nix缁崵绮烘稉濠勭矒濮濄垼绻樼粙?  Future<bool> _terminateUnixProcess(int processId, bool force) async {
+  /// Unix平台终止进程  Future<bool> _terminateUnixProcess(int processId, bool force) async {
     try {
       final signal = force ? 'KILL' : 'TERM';
       await pr.runExecutableArguments('kill', [
@@ -668,20 +704,20 @@ class ProcessManager {
         processId.toString(),
       ]);
 
-      // 妫€娴嬨儴绻樼粙瀣Ц閸氾箒绻曢崷銊ㄧ箥鐞?      return !await isProcessRunning(processId);
+      // 检查进程是否已终止      return !await isProcessRunning(processId);
     } catch (e) {
-      LogManager.logError('Unix缂佸牊顒涙潻娑氣柤閿欒: $e', 'ProcessManager');
+      LogManager.logError('Unix终止进程失败: $e', 'ProcessManager');
       return false;
     }
   }
 
-  /// 妫€娴嬨儴绻樼粙瀣Ц閸氾附妫ら崫宥呯安
+  /// 检查进程是否无响应
   Future<bool> isProcessNotResponding(int processId) async {
-    LogManager.logInfo('检查进程ID: $processId 是否僵尸进程', 'ProcessManager');
+    LogManager.logInfo('检查进程ID: $processId 是否无响应', 'ProcessManager');
     
     try {
       if (!kIsWeb && io.Platform.isWindows) {
-        // Windows平台使用PowerShell妫€娴嬨儴绻樼粙瀣惙鎼存梻濮搁幀?        final result = await pr.runExecutableArguments('powershell', [
+        // Windows平台使用PowerShell检查进程响应状态        final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           "\$process = Get-Process -Id $processId -ErrorAction SilentlyContinue; if (\$process) { \$process.Responding -eq \$false } else { \$false }"
         ]);
@@ -689,19 +725,21 @@ class ProcessManager {
         final output = result.stdout.toString().trim().toLowerCase();
         return output == 'true';
       } else if (!kIsWeb && io.Platform.isMacOS) {
-        // MacOS平台使用AppleScript妫€娴嬨儱绨查悽銊р柤鎼村繐鎼锋惔鏃傚Ц閹?        // 濞夈劍鍓伴敍姘崇箹閸欘亪鈧倻鏁ゆ禍搴㈡箒GUI閻ㄥ嫬绨查悽銊р柤鎼?        try {
-          // 閸忓牊顥呴弻銉ㄧ箻缁嬪妲搁崥锕€鐡ㄩ崷?          if (!await isProcessRunning(processId)) {
+        // MacOS平台使用AppleScript检查应用程序响应状态
+        // 仅对GUI应用程序有效，命令行进程无法检测响应状态        try {
+          // 检查进程是否正在运行          if (!await isProcessRunning(processId)) {
             return false;
           }
           
-          // 閼惧嘲褰囨潻娑氣柤閸氬秶袨
+          // 获取进程名称
           final nameResult = await pr.runExecutableArguments('ps', [
             '-o', 'comm=',
             '-p', processId.toString()
           ]);
           final processName = nameResult.stdout.toString().trim();
           
-          // 使用AppleScript妫€娴嬨儱绨查悽銊︽Ц閸氾附婀丟UI楠炴湹绗栭弮鐘叉惙鎼?          // 鏉╂瑧顫掗弬瑙勭《鐎靛綊娼狦UI鏉╂稓鈻兼导姘崇箲閸ョ偤鏁婄拠顖ょ礉閹碘偓娴犮儵娓剁憰浣稿礋閻欘剙顦╅悶?          final appleScript = '''
+          // 使用AppleScript检查应用程序UI响应状态
+          // 注：仅对具有UI界面的应用程序有效，后台进程无法通过此方式检测          final appleScript = '''
             tell application "System Events"
               set appList to name of every application process whose background only is false
               if "$processName" is in appList then
@@ -719,36 +757,36 @@ class ProcessManager {
           
           return scriptResult.stdout.toString().trim().toLowerCase() == 'true';
         } catch (e) {
-          // 婵″倹鐏堿ppleScript閺傝纭堕敊璇敍灞绢梾閺屻儴绻樼粙瀣Ц閹?          final stateResult = await pr.runExecutableArguments('ps', [
+            // AppleScript检测失败时，使用ps命令检查进程状态          final stateResult = await pr.runExecutableArguments('ps', [
             '-o', 'state=',
             '-p', processId.toString()
           ]);
           
           final state = stateResult.stdout.toString().trim();
-          // 妫€娴嬨儴绻樼粙瀣Ц閹焦妲搁崥锕併€冪粈鍝勫讲閼宠姤妫ら崫宥呯安 (T=stopped, Z=zombie)
+          // 检查进程状态是否为停止(T)或僵尸(Z)状态
           return state.contains('T') || state.contains('Z');
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linux平台特殊处理
-        // 对于非GUI进程使用ps命令
-        // 工具使用ps命令
-        final stateResult = await pr.runExecutableArguments('ps', [
+          // Linux平台特殊处理
+          // 对于非GUI进程使用ps命令
+          // 工具使用ps命令
+          final stateResult = await pr.runExecutableArguments('ps', [
           '-o', 'state=',
           '-p', processId.toString()
         ]);
         
         final state = stateResult.stdout.toString().trim();
-        // 妫€娴嬨儴绻樼粙瀣Ц閹焦妲搁崥锕併€冪粈鍝勫讲閼宠姤妫ら崫宥呯安 (T=stopped, Z=zombie)
+          // 检查进程状态是否为停止(T)或僵尸(Z)状态
         return state.contains('T') || state.contains('Z');
       }
     } catch (e) {
-      LogManager.logDebug('妫€娴嬭繘绋嬫棤鍝嶅簲鐘舵€佸け璐? $e', 'ProcessManager');
+      LogManager.logDebug('检查进程无响应状态失败: $e', 'ProcessManager');
     }
     
     return false;
   }
 
-  /// 妫€娴嬨儴绻樼粙瀣Ц閸氾附顒滈崷銊ㄧ箥鐞?  Future<bool> isProcessRunning(int processId) async {
+  /// 检查进程是否正在运行  Future<bool> isProcessRunning(int processId) async {
     try {
       if (!kIsWeb && io.Platform.isWindows) {
         final checkResult = await pr.runExecutableArguments('powershell', [
@@ -757,17 +795,17 @@ class ProcessManager {
         ]);
         return int.tryParse(checkResult.stdout.toString().trim()) == 1;
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // 閸︹晳nix缁崵绮烘稉濠忕礉妫€娴?proc/$pid閻╊喖缍嶆槸鍚︾€涙ê婀?        final processDir = Directory('/proc/$processId');
+        // Unix平台使用检查/proc/$pid目录是否存在        final processDir = Directory('/proc/$processId');
         return await processDir.exists();
       }
     } catch (e) {
-      LogManager.logError('妫€娴嬨儴绻樼粙瀣Ц閸氾箒绻嶇悰灞姐亼鐠? $e', 'ProcessManager');
+      LogManager.logError('检查进程运行状态失败: $e', 'ProcessManager');
     }
     return false;
   }
 
-  /// 閼惧嘲褰囨潻娑氣柤娴兼ê鍘涚痪?  Future<int?> getProcessPriority(int processId) async {
-    LogManager.logInfo('閼惧嘲褰囨潻娑氣柤ID: $processId 閻ㄥ嫪绱崗鍫㈤獓', 'ProcessManager');
+  /// 获取进程优先级  Future<int?> getProcessPriority(int processId) async {
+    LogManager.logInfo('获取进程ID: $processId 的优先级', 'ProcessManager');
 
     try {
       if (!kIsWeb && io.Platform.isWindows) {
@@ -783,81 +821,82 @@ class ProcessManager {
           '-p',
           processId.toString(),
         ]);
-        // 鐟欙絾鐎絩enice鏉堟挸鍤懢宄板絿娴兼ê鍘涚痪?        final output = reniceResult.stdout.toString().trim();
+        // 解析renice命令输出获取当前优先级        final output = reniceResult.stdout.toString().trim();
         final match = RegExp(r'priority changed to (-?\d+)').firstMatch(output);
         if (match != null && match.groupCount >= 1) {
           return int.tryParse(match.group(1)!);
         }
       }
     } catch (e) {
-      LogManager.logError('閼惧嘲褰囨潻娑氣柤娴兼ê鍘涚痪褍銇戠拹? $e', 'ProcessManager');
+      LogManager.logError('获取进程优先级失败: $e', 'ProcessManager');
     }
 
     return null;
   }
 
-  // 閸掔娀娅庨柌宥咁槻閻ㄥ嫭鏌熷▔鏇炵暰娑?
+  // 检查是否为系统关键进程
 
-  /// 瀵搫鍩楃紒鍫燁剾鏉╂稓鈻?  Future<bool> forceTerminateProcess(int processId) async {
-    LogManager.logInfo('瀵搫鍩楃紒鍫燁剾鏉╂稓鈻糏D: $processId', 'ProcessManager');
+  /// 强制终止进程  Future<bool> forceTerminateProcess(int processId) async {
+    LogManager.logInfo('强制终止进程ID: $processId', 'ProcessManager');
 
     try {
-      // 妫€娴嬨儲妲搁崥锔胯礋缁崵绮洪崗鎶芥暛鏉╂稓鈻?      if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('鐏忔繆鐦鍝勫煑缂佸牊顒涚化鑽ょ埠閸忔娊鏁潻娑氣柤: $processId', 'ProcessManager');
+      // 检查是否为系统关键进程
+      if (_isSystemCriticalProcess(processId)) {
+        LogManager.logWarning('尝试强制终止系统关键进程: $processId', 'ProcessManager');
         return false;
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-        // 閸︹晸indows娑撳﹣濞囬悽鈮抩werShell閻ㄥ嚪top-Process -Force閸涙垝鎶?        final result = await pr.runExecutableArguments('powershell', [
+        // Windows平台使用PowerShell的Stop-Process -Force命令        final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           'Stop-Process -Id $processId -Force -ErrorAction Stop'
         ]);
         
-        LogManager.logInfo('Windows瀵搫鍩楃紒鍫燁剾鏉╂稓鈻肩紒鎾寸亯: 闁偓閸戣櫣鐖?${result.exitCode}', 'ProcessManager');
+        LogManager.logInfo('Windows强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
         return result.exitCode == 0;
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // 閸︹晳nix缁崵绮烘稉濠佸▏閻⑩暓ill -9瀵搫鍩楃紒鍫燁剾鏉╂稓鈻?        final result = await pr.runExecutableArguments('kill', [
+        // Unix平台使用kill -9强制终止进程        final result = await pr.runExecutableArguments('kill', [
           '-9',
           processId.toString()
         ]);
         
-        LogManager.logInfo('Unix瀵搫鍩楃紒鍫燁剾鏉╂稓鈻肩紒鎾寸亯: 闁偓閸戣櫣鐖?${result.exitCode}', 'ProcessManager');
+        LogManager.logInfo('Unix强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
         return result.exitCode == 0;
       }
     } catch (e) {
-      LogManager.logError('瀵搫鍩楃紒鍫燁剾鏉╂稓鈻奸敊璇? $e', 'ProcessManager');
+      LogManager.logError('强制终止进程失败: $e', 'ProcessManager');
     }
 
     return false;
   }
 
-  /// 设置鏉╂稓鈻兼导妯哄帥缁?  Future<bool> setProcessPriority(int processId, ProcessPriority priority) async {
-    LogManager.logInfo('设置鏉╂稓鈻糏D: $processId 閻ㄥ嫪绱崗鍫㈤獓娑? $priority', 'ProcessManager');
+  /// 设置进程优先级  Future<bool> setProcessPriority(int processId, ProcessPriority priority) async {
+    LogManager.logInfo('设置进程ID: $processId 的优先级为: $priority', 'ProcessManager');
 
     try {
-      // 妫€娴嬨儴绻樼粙瀣Ц閸氾箑鐡ㄩ崷?      if (!await isProcessRunning(processId)) {
-        LogManager.logWarning('鏉╂稓鈻糏D: $processId 娑撳秴鐡ㄩ崷銊﹀灗瀹歌尙绮撳?, 'ProcessManager');
+      // 检查进程是否正在运行      if (!await isProcessRunning(processId)) {
+        LogManager.logWarning('进程ID: $processId 已不在运行状态', 'ProcessManager');
         return false;
       }
 
-      // 妫€娴嬨儲妲搁崥锔胯礋缁崵绮洪崗鎶芥暛鏉╂稓鈻?      if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('鐏忔繆鐦穱顔芥暭缁崵绮洪崗鎶芥暛鏉╂稓鈻兼导妯哄帥缁? $processId', 'ProcessManager');
+      // 检查是否为系统关键进程      if (_isSystemCriticalProcess(processId)) {
+        LogManager.logWarning('尝试修改系统关键进程的优先级: $processId', 'ProcessManager');
         return false;
       }
 
       if (!kIsWeb && io.Platform.isWindows) {
-      return await _setWindowsProcessPriority(processId, priority);
-    } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
+        return await _setWindowsProcessPriority(processId, priority);
+      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
         return await _setUnixProcessPriority(processId, priority);
       }
     } catch (e) {
-      LogManager.logError('设置鏉╂稓鈻兼导妯哄帥缁狙冦亼鐠? $e', 'ProcessManager');
+      LogManager.logError('设置进程优先级失败: $e', 'ProcessManager');
     }
 
     return false;
   }
 
-  /// 閸︹晸indows娑撳﹨顔曠純顔跨箻缁嬪绱崗鍫㈤獓
+  /// Windows平台设置进程优先级
   Future<bool> _setWindowsProcessPriority(int processId, ProcessPriority priority) async {
     try {
       // Windows娴兼ê鍘涚痪褍鐖堕柌?      final Map<ProcessPriority, int> priorityValues = {
@@ -966,17 +1005,18 @@ class ProcessManager {
       }
 
       LogManager.logInfo(
-          '成功缂佸牊顒涙禍?$terminatedCount 娑擃亜鎮曟稉?$processName 閻ㄥ嫯绻樼粙?, 'ProcessManager');
+          '成功终止 $terminatedCount 个名称为 $processName 的进程', 'ProcessManager');
       return terminatedCount;
     } catch (e) {
-      LogManager.logError('缂佸牊顒涙潻娑氣柤閸氬秳璐?$processName 閻ㄥ嫯绻樼粙瀣亼鐠? $e', 'ProcessManager');
+      LogManager.logError('终止名称为 $processName 的进程失败: $e', 'ProcessManager');
       return 0;
     }
   }
 
-  /// 閼惧嘲褰囩化鑽ょ埠鐠у嫭绨崡鐘垫暏閺堚偓妤傛娈慛娑擃亣绻樼粙?  Future<List<ProcessInfo>> getTopProcessesByMemoryUsage(
+  /// 获取内存占用最高的进程列表
+  Future<List<ProcessInfo>> getTopProcessesByMemoryUsage(
       {int count = 10}) async {
-    LogManager.logInfo('閼惧嘲褰囬崘鍛摠閸楃姷鏁ら張鈧妯兼畱 $count 娑擃亣绻樼粙?, 'ProcessManager');
+    LogManager.logInfo('获取内存占用最高的 $count 个进程', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -984,13 +1024,14 @@ class ProcessManager {
 
       return processes.take(count).toList();
     } catch (e) {
-      LogManager.logError('閼惧嘲褰囬崘鍛摠閸楃姷鏁ら張鈧妯兼畱鏉╂稓鈻奸敊璇? $e', 'ProcessManager');
+      LogManager.logError('获取内存占用最高的进程失败: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// 閼惧嘲褰囩化鑽ょ埠鐠у嫭绨崡鐘垫暏閺堚偓妤傛娈慛娑擃亣绻樼粙瀣剁礄閹稿PU閿?  Future<List<ProcessInfo>> getTopProcessesByCpuUsage({int count = 10}) async {
-    LogManager.logInfo('閼惧嘲褰嘋PU閸楃姷鏁ら張鈧妯兼畱 $count 娑擃亣绻樼粙?, 'ProcessManager');
+  /// 获取CPU占用最高的进程列表
+  Future<List<ProcessInfo>> getTopProcessesByCpuUsage({int count = 10}) async {
+    LogManager.logInfo('获取CPU占用最高的 $count 个进程', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -998,23 +1039,27 @@ class ProcessManager {
 
       return processes.take(count).toList();
     } catch (e) {
-      LogManager.logError('閼惧嘲褰嘋PU閸楃姷鏁ら張鈧妯兼畱鏉╂稓鈻奸敊璇? $e', 'ProcessManager');
+      LogManager.logError('获取CPU占用最高的进程失败: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// 妫€娴嬨儲妲搁崥锔胯礋缁崵绮洪崗鎶芥暛鏉╂稓鈻?  bool _isSystemCriticalProcess(int processId) {
-    // 缁崵绮洪崗鎶芥暛鏉╂稓鈻奸柅姘埗PID鏉堝啫鐨?    if (processId < 1000) {
+  /// 检查是否为系统关键进程
+  bool _isSystemCriticalProcess(int processId) {
+    // 系统关键进程的PID通常较小
+    if (processId < 1000) {
       return true;
     }
     return false;
   }
 
-  /// 妫€娴嬨儲妲搁崥锔胯礋缁崵绮洪崗鎶芥暛鏉╂稓鈻奸崥宥囆?  bool _isSystemCriticalProcessName(String processName) {
+  /// 根据名称检查是否为系统关键进程
+  bool _isSystemCriticalProcessName(String processName) {
     final lowerName = processName.toLowerCase();
     
-    // 缁崵绮洪崗鎶芥暛鏉╂稓鈻奸崥宥囆為崚妤勩€?- 閸栧懎鎯圵indows閸滃acOS閻ㄥ嫬鍙ч柨顔跨箻缁?    final criticalProcessNames = [
-      // Windows缁崵绮洪崗鎶芥暛鏉╂稓鈻?      'System',
+    // 系统关键进程名称列表 - 涵盖Windows、macOS和Linux平台
+    final criticalProcessNames = [
+      // Windows系统关键进程      'System',
       'smss.exe',
       'csrss.exe',
       'wininit.exe',
@@ -1023,7 +1068,7 @@ class ProcessManager {
       'svchost.exe',
       'explorer.exe',
       'taskmgr.exe',
-      // MacOS缁崵绮洪崗鎶芥暛鏉╂稓鈻?      'launchd',
+      // MacOS系统关键进程      'launchd',
       'kernel_task',
       'launchservicesd',
       'WindowServer',
@@ -1033,7 +1078,7 @@ class ProcessManager {
       'discoveryd',
       'mds_stores',
       'loginwindow',
-      // Linux缁崵绮洪崗鎶芥暛鏉╂稓鈻?      'init',
+      // Linux系统关键进程      'init',
       'systemd',
       'udevd',
       'kernel',
@@ -1056,47 +1101,47 @@ class ProcessManager {
       final nodes = <int, ProcessNode>{};
       final rootNodes = <ProcessNode>[];
 
-      // 閸掓稑缂撴潻娑氣柤ID閸掓媽绻樼粙瀣╀繆閹垳娈戦弰鐘茬殸
+      // 先将所有进程ID映射到进程对象
       for (final process in processes) {
         processMap[process.processId] = process;
       }
 
-      // 閸掓稑缂撻幍鈧張澶庣箻缁嬪濡悙?      for (final process in processes) {
+      // 为每个进程创建节点      for (final process in processes) {
         nodes[process.processId] = ProcessNode(
           process: process,
           children: [],
         );
       }
 
-      // 閺嬪嫬缂撻悥璺虹摍閸忓磭閮?      for (final process in processes) {
+      // 构建进程树结构      for (final process in processes) {
         final node = nodes[process.processId]!;
         
-        // 閺屻儲澹橀悥鎯扮箻缁?        final parentProcess = processMap[process.parentProcessId];
+        // 查找父进程        final parentProcess = processMap[process.parentProcessId];
         if (parentProcess != null) {
           final parentNode = nodes[process.parentProcessId];
           if (parentNode != null) {
             parentNode.children.add(node);
           } else {
-            // 婵″倹鐏夐幍鍙ョ瑝閸掓壆鍩楅懞鍌滃仯閿涘奔缍旀稉鐑樼壌閼哄倻鍋?            rootNodes.add(node);
+            // 父进程不存在，将此节点作为根节点            rootNodes.add(node);
           }
         } else {
-          // 没有閻栨儼绻樼粙瀣灗閻栨儼绻樼粙瀣╃瑝鐎涙ê婀敍灞肩稊娑撶儤鐗撮懞鍌滃仯
+          // 没有父进程，将此节点作为根节点
           rootNodes.add(node);
         }
       }
 
-      // 閹稿绻樼粙濠璂閹烘帒绨?      rootNodes.sort((a, b) => a.process.processId.compareTo(b.process.processId));
+      // 根节点按进程ID排序      rootNodes.sort((a, b) => a.process.processId.compareTo(b.process.processId));
       
-      LogManager.logInfo('鏉╂稓鈻奸弽鎴炵€鍝勭暚閹存劧绱濋崗?{rootNodes.length}娑擃亝鐗存潻娑氣柤', 'ProcessManager');
+      LogManager.logInfo('成功构建进程树，包含 ${rootNodes.length} 个根进程', 'ProcessManager');
       return rootNodes;
     } catch (e) {
-      LogManager.logError('閺嬪嫬缂撴潻娑氣柤閺嶆垵銇戠拹? $e', 'ProcessManager');
+      LogManager.logError('构建进程树失败: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// 閼惧嘲褰囬幐鍥х暰鏉╂稓鈻奸惃鍕摍鏉╂稓鈻?  Future<List<ProcessInfo>> getChildProcesses(int parentProcessId) async {
-    LogManager.logInfo('閼惧嘲褰囬悥鎯扮箻缁嬪┉D: $parentProcessId 閻ㄥ嫬鐡欐潻娑氣柤', 'ProcessManager');
+  /// 获取指定父进程ID的所有子进程  Future<List<ProcessInfo>> getChildProcesses(int parentProcessId) async {
+    LogManager.logInfo('获取父进程ID: $parentProcessId 的子进程', 'ProcessManager');
     
     try {
       final processes = await getRunningProcesses();
@@ -1104,37 +1149,37 @@ class ProcessManager {
           .where((process) => process.parentProcessId == parentProcessId)
           .toList();
       
-      LogManager.logInfo('閹垫儳鍩?{childProcesses.length}娑擃亜鐡欐潻娑氣柤', 'ProcessManager');
+      LogManager.logInfo('找到 ${childProcesses.length} 个子进程', 'ProcessManager');
       return childProcesses;
     } catch (e) {
-      LogManager.logError('閼惧嘲褰囩€涙劘绻樼粙瀣亼鐠? $e', 'ProcessManager');
+      LogManager.logError('获取子进程失败: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// 闁帒缍婄紒鍫燁剾鏉╂稓鈻奸崣濠傚従閹碘偓閺堝鐡欐潻娑氣柤
+  /// 终止整个进程树，包括所有子进程和父进程
   Future<int> terminateProcessTree(int processId, {bool force = false}) async {
-    LogManager.logInfo('闁帒缍婄紒鍫燁剾鏉╂稓鈻奸弽鎴礉閺嶇绻樼粙濠璂: $processId, 瀵搫鍩? $force', 'ProcessManager');
+    LogManager.logInfo('终止进程树，进程ID: $processId, 强制终止: $force', 'ProcessManager');
     
     int terminatedCount = 0;
     
     try {
-      // 妫ｆ牕鍘涢懢宄板絿閹碘偓閺堝鐡欐潻娑氣柤
+      // 获取所有子进程
       final childProcesses = await getChildProcesses(processId);
       
-      // 闁帒缍婄紒鍫燁剾鐎涙劘绻樼粙?      for (final childProcess in childProcesses) {
+      // 递归终止所有子进程      for (final childProcess in childProcesses) {
         terminatedCount += await terminateProcessTree(childProcess.processId, force: force);
       }
       
-      // 閺堚偓閸氬海绮撳銏㈠煑鏉╂稓鈻?      final success = await terminateProcess(processId, force: force);
+      // 最后终止父进程      final success = await terminateProcess(processId, force: force);
       if (success) {
         terminatedCount++;
       }
       
-      LogManager.logInfo('鏉╂稓鈻奸弽鎴犵矒濮濄垹鐣幋鎰剁礉閸忚京绮撳?terminatedCount娑擃亣绻樼粙?, 'ProcessManager');
+      LogManager.logInfo('成功终止进程树中的 $terminatedCount 个进程', 'ProcessManager');
       return terminatedCount;
     } catch (e) {
-      LogManager.logError('缂佸牊顒涙潻娑氣柤閺嶆垵銇戠拹? $e', 'ProcessManager');
+      LogManager.logError('终止进程树失败: $e', 'ProcessManager');
       return terminatedCount;
     }
   }

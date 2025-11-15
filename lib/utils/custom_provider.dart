@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// 创建函数类型定义
 typedef Create<T> = T Function(BuildContext context);
 
 /// 扩展BuildContext以方便获取Provider
- extension ProviderExtension on BuildContext {
+extension ProviderExtension on BuildContext {
   /// 获取指定类型的Provider值
-  T get<T>() {
+  T get<T extends ChangeNotifier>() {
     final provider = dependOnInheritedWidgetOfExactType<InheritedProvider<T>>();
     if (provider == null) {
       throw FlutterError('Error: No $T found in context');
@@ -18,10 +18,6 @@ typedef Create<T> = T Function(BuildContext context);
 /// 继承自InheritedWidget的Provider实现
 class InheritedProvider<T extends ChangeNotifier> extends InheritedWidget {
   final T value;
-  bool _disposed = false;
-  
-  /// 检查Provider是否已被释放
-  bool get disposed => _disposed;
   
   /// 构造函数
   const InheritedProvider({
@@ -74,14 +70,14 @@ class _ProviderState<T extends ChangeNotifier> extends State<Provider<T>> {
 
 /// Consumer组件，用于监听Provider的变化并重建UI
 class Consumer<T extends ChangeNotifier> extends StatelessWidget {
-  final Widget Function(BuildContext context, T value, Widget? child) builder;
-  final Widget? child;
+  final Widget Function(BuildContext context, T value, Widget? consumerChild) builder;
+  final Widget? consumerChild;
   
   /// 构造函数
-  const Consumer({super.key, required this.builder, this.child});
+  const Consumer({super.key, required this.builder, this.consumerChild});
   
   @override
   Widget build(BuildContext context) {
-    return builder(context, context.get<T>(), child);
+    return builder(context, context.get<T>(), consumerChild);
   }
 }

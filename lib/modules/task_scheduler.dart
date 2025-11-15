@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
@@ -182,6 +182,203 @@ class ScheduledTask {
           next = next.add(const Duration(days: 1));
         }
         return next;
+
+      case TaskFrequency.monthly:
+        var next = DateTime(now.year, now.month, nextRunTime.day,
+            nextRunTime.hour, nextRunTime.minute, nextRunTime.second);
+        if (next.isBefore(now) || next.isAtSameMomentAs(now)) {
+          next = DateTime(now.year, now.month + 1, nextRunTime.day,
+              nextRunTime.hour, nextRunTime.minute, nextRunTime.second);
+        }
+        return next;
+
+      case TaskFrequency.custom:
+        var next = lastRunTime ?? nextRunTime;
+        while (next.isBefore(now) || next.isAtSameMomentAs(now)) {
+          next = next.add(Duration(minutes: customIntervalMinutes));
+        }
+        return next;
+    }
+  }
+}
+
+/// 任务执行历史记录类
+class TaskExecutionHistory {
+  final String taskId;
+  final DateTime executionTime;
+  final TaskStatus status;
+  final String? message;
+
+  TaskExecutionHistory({
+    required this.taskId,
+    required this.executionTime,
+    required this.status,
+    this.message,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'taskId': taskId,
+      'executionTime': executionTime.toIso8601String(),
+      'status': status.index,
+      'message': message,
+    };
+  }
+
+  factory TaskExecutionHistory.fromMap(Map<String, dynamic> map) {
+    return TaskExecutionHistory(
+      taskId: map['taskId'],
+      executionTime: DateTime.parse(map['executionTime']),
+      status: TaskStatus.values[map['status']],
+      message: map['message'],
+    );
+  }
+}
+
+/// 任务调度器类
+/// 负责管理定时任务的创建、读取、更新、删除和执行
+class TaskScheduler {
+  final ConfigManager _configManager = ConfigManager();
+  final LogManager _logManager = LogManager();
+  final String _tasksConfigKey = 'scheduledTasks';
+  final String _historyConfigKey = 'taskExecutionHistory';
+
+  List<ScheduledTask> _tasks = [];
+  Map<String, List<TaskExecutionHistory>> _history = {};
+
+  TaskScheduler() {
+    _loadTasksFromConfig();
+    _loadHistoryFromConfig();
+  }
+
+  /// 从配置中加载任务
+  void _loadTasksFromConfig() {
+    try {
+      final tasksJson = _configManager.getString(_tasksConfigKey, defaultValue: '[]');
+      final List<dynamic> taskList = json.decode(tasksJson);
+      _tasks = taskList.map((e) => ScheduledTask.fromMap(e)).toList();
+    } catch (e, stackTrace) {
+      _logManager.log(
+        'Error loading tasks from config: $e',
+        level: LogLevel.error,
+        stackTrace: stackTrace,
+      );
+      _tasks = [];
+    }
+  }
+
+  /// 从配置中加载历史记录
+  void _loadHistoryFromConfig() {
+    try {
+      final historyJson = _configManager.getString(_historyConfigKey, defaultValue: '{}');
+      final Map<String, dynamic> historyMap = json.decode(historyJson);
+      _history = historyMap.map((key, value) => MapEntry(
+        key,
+        (value as List<dynamic>).map((e) => TaskExecutionHistory.fromMap(e)).toList(),
+      ));
+    } catch (e, stackTrace) {
+      _logManager.log(
+        'Error loading task history from config: $e',
+        level: LogLevel.error,
+        stackTrace: stackTrace,
+      );
+      _history = {};
+    }
+  }
+
+  /// 将任务保存到配置
+  void _saveTasksToConfig() {
+    try {
+      final tasksJson = json.encode(_tasks.map((e) => e.toMap()).toList());
+      _configManager.setString(_tasksConfigKey, tasksJson);
+    } catch (e, stackTrace) {
+      _logManager.log(
+        'Error saving tasks to config: $e',
+        level: LogLevel.error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  /// 将历史记录保存到配置
+  void _saveHistoryToConfig() {
+    try {
+      final historyJson = json.encode(_history.map((key, value) => MapEntry(
+        key,
+        value.map((e) => e.toMap()).toList(),
+      )));
+      _configManager.setString(_historyConfigKey, historyJson);
+    } catch (e, stackTrace) {
+      _logManager.log(
+        'Error saving task history to config: $e',
+        level: LogLevel.error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  /// 获取所有任务
+  List<ScheduledTask> getAllTasks() {
+    return List.unmodifiable(_tasks);
+  }
+
+  /// 获取指定任务的历史记录
+  List<TaskExecutionHistory> getTaskHistory(String taskId) {
+    return List.unmodifiable(_history[taskId] ?? []);
+  }
+
+  /// 添加新任务
+  void addTask(ScheduledTask task) {
+    _tasks.add(task);
+    _saveTasksToConfig();
+  }
+
+  /// 更新任务
+  void updateTask(ScheduledTask updatedTask) {
+    final index = _tasks.indexWhere((task) => task.id == updatedTask.id);
+    if (index != -1) {
+      _tasks[index] = updatedTask;
+      _saveTasksToConfig();
+    }
+  }
+
+  /// 切换任务启用状态
+  void toggleTaskEnabled(String taskId, bool enabled) {
+    final index = _tasks.indexWhere((task) => task.id == taskId);
+    if (index != -1) {
+      _tasks[index] = _tasks[index].copyWith(isEnabled: enabled);
+      _saveTasksToConfig();
+    }
+  }
+
+  /// 手动执行任务
+  Future<void> executeTaskManually(String taskId) async {
+    final task = _tasks.firstWhere((t) => t.id == taskId);
+    if (task != null) {
+      _logManager.log('Manually executing task: ${task.name}', level: LogLevel.info);
+      // 模拟任务执行
+      await Future.delayed(const Duration(seconds: 2));
+      final newHistory = TaskExecutionHistory(
+        taskId: taskId,
+        executionTime: DateTime.now(),
+        status: TaskStatus.completed, // 假设成功
+        message: '手动执行成功',
+      );
+      _history.update(taskId, (value) => [...value, newHistory],
+          ifAbsent: () => [newHistory]);
+      _saveHistoryToConfig();
+      _logManager.log('Task ${task.name} executed manually.', level: LogLevel.info);
+    }
+  }
+
+  /// 删除任务
+  void deleteTask(String taskId) {
+    _tasks.removeWhere((task) => task.id == taskId);
+    _history.remove(taskId); // 同时删除历史记录
+    _saveTasksToConfig();
+    _saveHistoryToConfig();
+  }
+}
         
       case TaskFrequency.weekly:
         // 计算与下次相同星期几的时间差

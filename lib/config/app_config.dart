@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
-/// Log level enumeration
+/// 日志级别枚举
 enum LogLevel {
   verbose,
   debug,
@@ -9,14 +9,14 @@ enum LogLevel {
   error,
 }
 
-/// Memory cleaning level enumeration
+/// 内存清理级别枚举
 enum MemoryCleanLevel {
   light,
   normal,
   aggressive,
 }
 
-/// Cleanup type enumeration
+/// 清理类型枚举
 enum CleanupType {
   fileSystemCache,
   systemServicesCache,
@@ -24,7 +24,7 @@ enum CleanupType {
   processWorkingSet,
 }
 
-/// Disk cleanup options enumeration
+/// 磁盘清理选项枚举
 enum DiskCleanupOption {
   tempFiles,
   browserCache,
@@ -34,7 +34,7 @@ enum DiskCleanupOption {
   logFiles,
 }
 
-/// Cleanup task frequency enumeration
+/// 清理任务频率枚举
 enum CleanupTaskFrequency {
   daily,
   weekly,
@@ -42,7 +42,19 @@ enum CleanupTaskFrequency {
   never,
 }
 
-/// Browser cleanup target enumeration
+/// 清理调度类型枚举
+enum CleanupScheduleType {
+  /// 每日
+  daily,
+  /// 每周
+  weekly,
+  /// 每月
+  monthly,
+  /// 从不
+  never,
+}
+
+/// 浏览器清理目标枚举
 enum BrowserTarget {
   chrome,
   firefox,
@@ -51,48 +63,48 @@ enum BrowserTarget {
   brave,
 }
 
-/// Performance configuration class
+/// 性能配置类
 class PerformanceConfig {
-  /// CPU performance mode
+  /// CPU性能模式
   final String cpuMode;
 
-  /// Memory optimization strategy
+  /// 内存优化策略
   final String memoryStrategy;
 
-  /// Disk optimization level
+  /// 磁盘优化级别
   final int diskOptimizationLevel;
 
-  /// Network optimization options
+  /// 网络优化选项
   final Map<String, bool> networkOptions;
 
-  /// Disk read speed threshold (KB/s)
+  /// 磁盘读取速度阈值 (KB/s)
   final int diskReadSpeedLowThreshold;
 
-  /// Disk write speed threshold (KB/s)
+  /// 磁盘写入速度阈值 (KB/s)
   final int diskWriteSpeedLowThreshold;
 
-  /// Memory warning threshold (MB)
+  /// 内存警告阈值 (MB)
   final int memoryWarningThreshold;
 
-  /// Memory critical threshold (MB)
+  /// 内存临界阈值 (MB)
   final int memoryCriticalThreshold;
 
-  /// CPU warning threshold (percentage)
+  /// CPU警告阈值 (百分比)
   final int cpuWarningThreshold;
 
-  /// CPU critical threshold (percentage)
+  /// CPU临界阈值 (百分比)
   final int cpuCriticalThreshold;
 
-  /// Whether performance monitoring is enabled
+  /// 是否启用性能监控
   final bool performanceMonitoring;
 
-  /// Performance refresh interval in milliseconds
+  /// 性能刷新间隔（毫秒）
   final int performanceRefreshInterval;
 
-  /// Whether performance alerts are enabled
+  /// 是否启用性能告警
   final bool performanceAlerts;
 
-  /// Constructor  
+  /// 构造函数
   const PerformanceConfig({
     this.cpuMode = 'balanced',
     this.memoryStrategy = 'normal',
@@ -109,7 +121,7 @@ class PerformanceConfig {
     this.performanceAlerts = true,
   });
 
-  /// Create PerformanceConfig instance from JSON
+  /// 从 JSON 创建 PerformanceConfig 实例
   factory PerformanceConfig.fromJson(Map<String, dynamic> json) {
     return PerformanceConfig(
       cpuMode: json['cpuMode'] ?? 'balanced',
@@ -130,7 +142,7 @@ class PerformanceConfig {
     );
   }
 
-  /// Convert to JSON
+  /// 转换为 JSON
   Map<String, dynamic> toJson() {
     return {
       'cpuMode': cpuMode,
@@ -149,7 +161,7 @@ class PerformanceConfig {
     };
   }
 
-  /// Create a new PerformanceConfig instance, copying all properties from the current instance and updating the specified properties
+  /// 复制当前实例并更新指定属性，创建新的 PerformanceConfig 实例
   PerformanceConfig copyWith({
     String? cpuMode,
     String? memoryStrategy,
@@ -183,120 +195,141 @@ class PerformanceConfig {
   }
 }
 
-/// Application configuration class
+/// 应用配置类
 class AppConfig {
-  /// Theme mode
+  /// 应用版本
+  static const String appVersion = '1.0.3+4';
+
+  /// 主题模式
   final ThemeMode themeMode;
 
-  /// Dark theme
+  /// 深色主题
   final bool darkTheme;
 
-  /// Auto start on boot
+  /// 开机自启动
   final bool autoStart;
 
-  /// Show notifications
+  /// 显示通知
   final bool showNotifications;
 
-  /// Minimize to tray
+  /// 最小化到托盘
   final bool minimizeToTray;
 
-  /// Show system tray
+  /// 显示系统托盘
   final bool showSystemTray;
 
-  /// Refresh rate
+  /// 刷新频率
   final int refreshRate;
 
-  /// Language
+  /// 语言
   final String language;
 
-  /// Check for updates
+  /// 检查更新
   final bool checkUpdates;
 
-  /// Memory optimization enabled
+  /// 启用内存优化
   final bool memoryOptimizationEnabled;
 
-  /// Startup optimization enabled
+  /// 启用启动项优化
   final bool startupOptimizationEnabled;
 
-  /// Services optimization enabled
+  /// 启用服务优化
   final bool servicesOptimizationEnabled;
 
-  /// Disk cleanup enabled
+  /// 启用磁盘清理
   final bool diskCleanupEnabled;
 
-  /// Network optimization enabled
+  /// 启用网络优化
   final bool networkOptimizationEnabled;
 
-  /// CPU optimization enabled
+  /// 启用 CPU 优化
   final bool cpuOptimizationEnabled;
 
-  /// Memory cleaning level
+  /// 内存清理级别
   final MemoryCleanLevel memoryCleanLevel;
 
-  /// Memory cleanup type list
+  /// 内存清理类型列表
   final List<CleanupType> memoryCleanupTypes;
 
-  /// Disk cleanup options list
+  /// 磁盘清理选项列表
   final List<DiskCleanupOption> diskCleanupOptions;
 
-  /// Whether to optimize TCP settings
+  /// 是否优化 TCP 设置
   final bool optimizeTcpSettings;
 
-  /// Whether to flush DNS when optimizing
+  /// 优化时是否刷新 DNS
   final bool flushDnsOnOptimization;
 
-  /// Startup exclusion list
+  /// 启动项排除列表
   final List<String> startupExceptions;
 
-  /// Service exclusion list
+  /// 服务排除列表
   final List<String> serviceExceptions;
 
-  /// Log level
+  /// 日志级别
   final LogLevel logLevel;
 
-  /// Maximum log size (MB)
+  /// 最大日志大小（MB）
   final int maxLogSizeMB;
 
-  /// Maximum log age in days
+  /// 最大日志保留天数
   final int maxLogAgeDays;
 
-  /// Cleanup log files
+  /// 清理日志文件
   final bool cleanupLogFiles;
 
-  /// Show network alerts
+  /// 显示网络告警
   final bool showNetworkAlerts;
 
-  /// Developer mode
+  /// 开发者模式
   final bool developerMode;
 
-  /// Dangerous operations require confirmation
+  /// 危险操作需要确认
   final bool requiresConfirmationForDangerousActions;
 
-  /// Auto cleanup enabled
+  /// 启用自动清理
   final bool autoCleanupEnabled;
 
-  /// Cleanup task frequency
+  /// 清理任务频率
   final CleanupTaskFrequency cleanupFrequency;
 
-  /// Cleanup hour
+  /// 清理小时
   final int cleanupHour;
 
-  /// Cleanup minute
+  /// 清理分钟
   final int cleanupMinute;
 
-  /// Browser cleanup target list
+  /// 浏览器清理目标列表
   final List<BrowserTarget> browserCleanupTargets;
 
-  /// Secure deletion enabled
+  /// 启用安全删除
   final bool secureDeletionEnabled;
 
-  /// Secure deletion passes
+  /// 安全删除遍数
   final int secureDeletionPasses;
 
-  /// Performance configuration
+  /// 性能配置
   final PerformanceConfig performanceConfig;
 
-  /// Constructor
+  /// 是否启用清理任务调度
+  final bool cleanupTaskEnabled;
+
+  /// 清理任务调度类型
+  final CleanupScheduleType cleanupTaskScheduleType;
+
+  /// 清理任务调度时间（小时）
+  final int cleanupTaskScheduleHour;
+
+  /// 清理任务调度时间（分钟）
+  final int cleanupTaskScheduleMinute;
+
+  /// 清理任务目标列表
+  final List\u003cCleanupType\u003e cleanupTaskTargets;
+
+  /// 获取应用版本
+  String get version => appVersion;
+
+  /// 构造函数
   const AppConfig({
     this.themeMode = ThemeMode.system,
     this.darkTheme = false,
@@ -343,11 +376,19 @@ class AppConfig {
     this.secureDeletionEnabled = false,
     this.secureDeletionPasses = 3,
     required this.performanceConfig,
+    this.cleanupTaskEnabled = false,
+    this.cleanupTaskScheduleType = CleanupScheduleType.weekly,
+    this.cleanupTaskScheduleHour = 3,
+    this.cleanupTaskScheduleMinute = 0,
+    this.cleanupTaskTargets = const [
+      CleanupType.fileSystemCache,
+      CleanupType.tempFiles,
+    ],
   });
 
-  /// Get default configuration instance
+  /// 获取默认配置实例
   static AppConfig defaultConfig() {
-    return AppConfig(
+    return const AppConfig(
       themeMode: ThemeMode.system,
       darkTheme: false,
       autoStart: false,
@@ -364,20 +405,20 @@ class AppConfig {
       networkOptimizationEnabled: true,
       cpuOptimizationEnabled: true,
       memoryCleanLevel: MemoryCleanLevel.normal,
-      memoryCleanupTypes: const [
+      memoryCleanupTypes: [
         CleanupType.fileSystemCache,
         CleanupType.systemServicesCache,
         CleanupType.tempFiles,
         CleanupType.processWorkingSet
       ],
-      diskCleanupOptions: const [
+      diskCleanupOptions: [
         DiskCleanupOption.tempFiles,
         DiskCleanupOption.browserCache
       ],
       optimizeTcpSettings: true,
       flushDnsOnOptimization: true,
-      startupExceptions: const [],
-      serviceExceptions: const [],
+      startupExceptions: [],
+      serviceExceptions: [],
       logLevel: LogLevel.info,
       maxLogSizeMB: 10,
       maxLogAgeDays: 7,
@@ -389,14 +430,22 @@ class AppConfig {
       cleanupFrequency: CleanupTaskFrequency.weekly,
       cleanupHour: 2,
       cleanupMinute: 0,
-      browserCleanupTargets: const [],
+      browserCleanupTargets: [],
       secureDeletionEnabled: false,
       secureDeletionPasses: 3,
       performanceConfig: PerformanceConfig(),
+      cleanupTaskEnabled: false,
+      cleanupTaskScheduleType: CleanupScheduleType.weekly,
+      cleanupTaskScheduleHour: 3,
+      cleanupTaskScheduleMinute: 0,
+      cleanupTaskTargets: const [
+        CleanupType.fileSystemCache,
+        CleanupType.tempFiles,
+      ],
     );
   }
 
-  /// Create AppConfig instance from JSON
+  /// 从 JSON 创建 AppConfig 实例
   factory AppConfig.fromJson(Map<String, dynamic> json) {
     return AppConfig(
       themeMode: json.containsKey('themeMode')
@@ -463,11 +512,23 @@ class AppConfig {
       secureDeletionPasses: json['secureDeletionPasses'] ?? 3,
       performanceConfig: json.containsKey('performanceConfig')
           ? PerformanceConfig.fromJson(json['performanceConfig'])
-          : PerformanceConfig(),
+          : const PerformanceConfig(),
+      cleanupTaskEnabled: json['cleanupTaskEnabled'] ?? false,
+      cleanupTaskScheduleType: json.containsKey('cleanupTaskScheduleType')
+          ? _parseCleanupScheduleType(json['cleanupTaskScheduleType'])
+          : CleanupScheduleType.weekly,
+      cleanupTaskScheduleHour: json['cleanupTaskScheduleHour'] ?? 3,
+      cleanupTaskScheduleMinute: json['cleanupTaskScheduleMinute'] ?? 0,
+      cleanupTaskTargets: json.containsKey('cleanupTaskTargets')
+          ? _parseCleanupTaskTargets(json['cleanupTaskTargets'])
+          : const [
+              CleanupType.fileSystemCache,
+              CleanupType.tempFiles,
+            ],
     );
   }
 
-  /// Convert to JSON
+  /// 转换为 JSON
   Map<String, dynamic> toJson() {
     return {
       'themeMode': themeMode.toString().split('.').last,
@@ -513,10 +574,17 @@ class AppConfig {
       'secureDeletionEnabled': secureDeletionEnabled,
       'secureDeletionPasses': secureDeletionPasses,
       'performanceConfig': performanceConfig.toJson(),
+      'cleanupTaskEnabled': cleanupTaskEnabled,
+      'cleanupTaskScheduleType': cleanupTaskScheduleType.toString().split('.').last,
+      'cleanupTaskScheduleHour': cleanupTaskScheduleHour,
+      'cleanupTaskScheduleMinute': cleanupTaskScheduleMinute,
+      'cleanupTaskTargets': cleanupTaskTargets
+          .map((target) =\u003e target.toString().split('.').last)
+          .toList(),
     };
   }
 
-  /// Parse ThemeMode
+  /// 解析 ThemeMode
   static ThemeMode _parseThemeMode(String mode) {
     final modeLower = mode.toLowerCase();
     if (modeLower == 'light') return ThemeMode.light;
@@ -524,7 +592,7 @@ class AppConfig {
     return ThemeMode.system; // Default value, including 'system' and all other cases
   }
 
-  /// Parse LogLevel
+  /// 解析 LogLevel
   static LogLevel _parseLogLevel(String level) {
     switch (level.toLowerCase()) {
       case 'verbose':
@@ -542,7 +610,7 @@ class AppConfig {
     }
   }
 
-  /// Parse cleanup task frequency
+  /// 解析清理任务频率
   static CleanupTaskFrequency _parseCleanupTaskFrequency(String frequency) {
     switch (frequency.toLowerCase()) {
       case 'daily':
@@ -558,7 +626,23 @@ class AppConfig {
     }
   }
 
-  /// Parse memory cleaning level
+  /// 解析清理调度类型
+  static CleanupScheduleType _parseCleanupScheduleType(String type) {
+    switch (type.toLowerCase()) {
+      case 'daily':
+        return CleanupScheduleType.daily;
+      case 'weekly':
+        return CleanupScheduleType.weekly;
+      case 'monthly':
+        return CleanupScheduleType.monthly;
+      case 'never':
+        return CleanupScheduleType.never;
+      default:
+        return CleanupScheduleType.weekly;
+    }
+  }
+
+  /// 解析内存清理级别
   static MemoryCleanLevel _parseMemoryCleanLevel(String level) {
     switch (level.toLowerCase()) {
       case 'light':
@@ -570,7 +654,7 @@ class AppConfig {
     }
   }
 
-  /// Parse CleanupType list
+  /// 解析 CleanupType 列表
   static List<CleanupType> _parseCleanupTypes(List<dynamic> types) {
     return types
         .map((type) => _parseCleanupType(type.toString()))
@@ -578,7 +662,15 @@ class AppConfig {
         .toList();
   }
 
-  /// Parse single CleanupType
+  /// 解析清理任务目标列表
+  static List\u003cCleanupType\u003e _parseCleanupTaskTargets(List\u003cdynamic\u003e targets) {
+    return targets
+        .map((target) =\u003e _parseCleanupType(target.toString()))
+        .whereType\u003cCleanupType\u003e()
+        .toList();
+  }
+
+  /// 解析单个 CleanupType
   static CleanupType? _parseCleanupType(String type) {
     switch (type.toLowerCase()) {
       case 'filesystemcache':
@@ -594,7 +686,7 @@ class AppConfig {
     }
   }
 
-  /// Parse DiskCleanupOption list
+  /// 解析 DiskCleanupOption 列表
   static List<DiskCleanupOption> _parseDiskCleanupOptions(List<dynamic> options) {
     return options
         .map((option) => _parseDiskCleanupOption(option.toString()))
@@ -602,7 +694,7 @@ class AppConfig {
         .toList();
   }
 
-  /// Parse single DiskCleanupOption
+  /// 解析单个 DiskCleanupOption
   static DiskCleanupOption? _parseDiskCleanupOption(String option) {
     switch (option.toLowerCase()) {
       case 'tempfiles':
@@ -622,7 +714,7 @@ class AppConfig {
     }
   }
 
-  /// Parse BrowserTarget list
+  /// 解析 BrowserTarget 列表
   static List<BrowserTarget> _parseBrowserTargets(List<dynamic> targets) {
     return targets
         .map((target) => _parseBrowserTarget(target.toString()))
@@ -630,7 +722,7 @@ class AppConfig {
         .toList();
   }
 
-  /// Parse single BrowserTarget
+  /// 解析单个 BrowserTarget
   static BrowserTarget? _parseBrowserTarget(String target) {
     switch (target.toLowerCase()) {
       case 'chrome':
@@ -648,7 +740,7 @@ class AppConfig {
     }
   }
 
-  /// Create a copy of the configuration, allowing updates to specified properties
+  /// 创建配置副本并更新指定属性
   AppConfig copyWith({
     ThemeMode? themeMode,
     bool? darkTheme,
@@ -730,27 +822,27 @@ class AppConfig {
   }
 }
 
-/// Window configuration class
+/// 窗口配置类
 class WindowConfig {
-  /// Window X coordinate
+  /// 窗口 X 坐标
   final int x;
 
-  /// Window Y coordinate
+  /// 窗口 Y 坐标
   final int y;
 
-  /// Window width
+  /// 窗口宽度
   final int width;
 
-  /// Window height
+  /// 窗口高度
   final int height;
 
-  /// Whether the window is maximized
+  /// 是否最大化
   final bool maximized;
 
-  /// Whether the window is fullscreen
+  /// 是否全屏
   final bool fullscreen;
 
-  /// Constructor
+  /// 构造函数
   const WindowConfig({
     this.x = 0,
     this.y = 0,
@@ -760,7 +852,7 @@ class WindowConfig {
     this.fullscreen = false,
   });
 
-  /// Create WindowConfig instance from JSON
+  /// 从 JSON 创建 WindowConfig 实例
   factory WindowConfig.fromJson(Map<String, dynamic> json) {
     return WindowConfig(
       x: json['x'] ?? 0,
@@ -772,7 +864,7 @@ class WindowConfig {
     );
   }
 
-  /// Convert to JSON
+  /// 转换为 JSON
   Map<String, dynamic> toJson() {
     return {
       'x': x,
@@ -784,7 +876,7 @@ class WindowConfig {
     };
   }
 
-  /// Create a copy of the window configuration, allowing updates to specified properties
+  /// 创建窗口配置副本并更新指定属性
   WindowConfig copyWith({
     int? x,
     int? y,

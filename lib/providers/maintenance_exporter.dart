@@ -1,71 +1,82 @@
 import 'system_maintenance_provider.dart';
 
-/// 鐎电厧鍤化鑽ょ埠缂佸瓨濮㈢紒鎾寸亯閸掔増鏋冩禒?class MaintenanceExporter {
-  /// 鐎电厧鍤紒瀛樺Б缂佹挻鐏夐崚鐧圫V閺嶇厧绱?  static String exportToCsv(SystemMaintenanceState state) {
+/// 系统维护结果导出器
+class MaintenanceExporter {
+  /// 将系统维护状态导出为CSV格式
+  static String exportToCsv(SystemMaintenanceState state) {
     final StringBuffer buffer = StringBuffer();
 
-    // 鍐欏叆CSV婢舵挳鍎?    buffer.writeln('娴犺濮熼崥宥囆?閻樿埖鈧?杩涘害,娓呯悊婢堆冪毈(MB),闁挎瑨顕ゆ穱鈩冧紖');
+    // 写入CSV表头
+    buffer.writeln('任务名称,状态,进度,清理大小(MB),错误信息');
 
-    // 鍐欏叆娴犺濮熺紒鎾寸亯
+    // 写入维护任务结果
     for (final result in state.taskResults) {
       final displayName = _getTaskDisplayName(result.type);
       final statusText = _getTaskStatusText(result.status);
-      final cleanedSizeMB = (result.cleanedSize / (1024 * 1024)).toStringAsFixed(2);
+      final cleanedSizeMB =
+          (result.cleanedSize / (1024 * 1024)).toStringAsFixed(2);
       final errorMessage = result.errorMessage ?? '';
 
-      // 鏉烆兛绠烠SV閻楄鐣╃€涙顑?      final escapedDisplayName = _escapeCsvField(displayName);
+      // 转义CSV字段中的特殊字符
+      final escapedDisplayName = _escapeCsvField(displayName);
       final escapedErrorMessage = _escapeCsvField(errorMessage);
 
-      buffer.writeln('$escapedDisplayName,$statusText,${result.progress},$cleanedSizeMB,$escapedErrorMessage');
+      buffer.writeln(
+          '$escapedDisplayName,$statusText,${result.progress},$cleanedSizeMB,$escapedErrorMessage');
     }
 
     return buffer.toString();
   }
 
-  /// 閼惧嘲褰囨禒璇插閻ㄥ嫭妯夌粈鍝勬倳缁?  static String _getTaskDisplayName(MaintenanceTaskType type) {
+  /// 获取任务显示名称
+  static String _getTaskDisplayName(MaintenanceTaskType type) {
     switch (type) {
       case MaintenanceTaskType.systemFileCheck:
-        return '缁崵绮烘枃浠舵娴?;
+        return '系统文件检查';
       case MaintenanceTaskType.diskDefragmentation:
-        return '绾句胶娲忕喊搴ｅ閺佸鎮?;
+        return '磁盘碎片整理';
       case MaintenanceTaskType.systemFileCleanup:
-        return '缁崵绮烘枃浠舵竻鐞?;
+        return '系统文件清理';
       case MaintenanceTaskType.serviceOptimization:
-        return '缁崵绮洪張宥呭娴兼ê瀵?;
+        return '系统服务优化';
       case MaintenanceTaskType.registryCleanup:
-        return '濞夈劌鍞界悰銊︾閻?;
+        return '注册表清理';
       case MaintenanceTaskType.startupOptimization:
-        return '閸氼垰濮╂い閫涚喘閸?;
+        return '启动项优化';
       case MaintenanceTaskType.systemCacheCleanup:
-        return '缁崵绮虹紓鎾崇摠娓呯悊';
+        return '系统缓存清理';
       case MaintenanceTaskType.malwareScan:
-        return '閹埖鍓版潪顖欐閹殿偅寮?;
+        return '恶意软件扫描';
       default:
-        return '閺堫亞鐓℃禒璇插';
+        return '未知任务';
     }
   }
 
-  /// 閼惧嘲褰囨禒璇插閻樿埖鈧胶娈戦弰鍓с仛閺傚洦婀?  static String _getTaskStatusText(MaintenanceTaskStatus status) {
+  /// 获取任务状态文本
+  static String _getTaskStatusText(MaintenanceTaskStatus status) {
     switch (status) {
       case MaintenanceTaskStatus.pending:
-        return '缁涘绶熸稉?;
+        return '等待中';
       case MaintenanceTaskStatus.inProgress:
-        return '鏉╂稖顢戞稉?;
+        return '进行中';
       case MaintenanceTaskStatus.completed:
-        return '瀹告彃鐣幋?;
+        return '已完成';
       case MaintenanceTaskStatus.failed:
-        return '瀹告彃銇戠拹?;
+        return '失败';
       case MaintenanceTaskStatus.skipped:
-        return '瀹歌尪鐑︽潻?;
+        return '已跳过';
       default:
-        return '閺堫亞鐓￠悩鑸碘偓?;
+        return '未知状态';
     }
   }
 
-  /// 鏉烆兛绠烠SV鐎涙顔屾稉顓犳畱閻楄鐣╃€涙顑?  static String _escapeCsvField(String field) {
+  /// 转义CSV字段中的特殊字符
+  static String _escapeCsvField(String field) {
     if (field.contains(',') || field.contains('"') || field.contains('\n')) {
-      // 閺囨寧宕查崣灞界穿閸欒渹璐熸稉銈勯嚋閸欏苯绱╅崣?      final escaped = field.replaceAll('"', '""');
-      // 閻劌寮诲鏇炲娇閸栧懎娲跨€涙顔?      return '"$escaped"';
+      // 转义双引号
+      final escaped = field.replaceAll('"', '""');
+      // 用双引号包裹整个字段
+      return '"$escaped"';
     }
     return field;
   }

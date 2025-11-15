@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:charts_flutter/flutter.dart' as charts;
+﻿import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 
 /// 图表数据模型
 class ChartData {
   final String label;
   final double value;
-  final charts.Color color;
+  final Color color;
 
   ChartData({
     required this.label,
@@ -31,16 +31,6 @@ class SimplePieChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chartData = data.map((item) =>
-      charts.Series<ChartData, String>(
-        id: item.label,
-        data: [item],
-        domainFn: (datum, index) => datum.label,
-        measureFn: (datum, index) => datum.value,
-        colorFn: (datum, index) => datum.color,
-      )
-    ).toList();
-
     return Column(
       children: [
         if (title != null)
@@ -54,21 +44,33 @@ class SimplePieChart extends StatelessWidget {
         SizedBox(
           height: radius * 2,
           width: radius * 2,
-          child: charts.PieChart(
-            chartData,
-            animate: animate,
-            animationDuration: const Duration(milliseconds: 800),
-            defaultRenderer: charts.ArcRendererConfig(
-              arcWidth: radius * 0.4,
-              startAngle: 4 / 5 * 3.14,
-              arcLength: 7 / 5 * 3.14,
+          child: PieChart(
+            PieChartData(
+              sections: data.asMap().entries.map((entry) {
+                final index = entry.key;
+                final item = entry.value;
+                return PieChartSectionData(
+                  color: item.color,
+                  value: item.value,
+                  title: '${item.value.toStringAsFixed(1)}%',
+                  radius: radius * 0.4,
+                  titleStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                );
+              }).toList(),
+              sectionsSpace: 2,
+              centerSpaceRadius: radius * 0.2,
+              borderData: FlBorderData(show: false),
+              // Fl_chart does not have direct animation control like charts_flutter,
+              // animation is usually handled by the parent widget or implicitly.
+              // For now, we'll omit explicit animation settings here.
             ),
-            layoutConfig: charts.LayoutConfig(
-              leftMarginSpec: charts.MarginSpec.fixedPixel(0),
-              topMarginSpec: charts.MarginSpec.fixedPixel(0),
-              rightMarginSpec: charts.MarginSpec.fixedPixel(0),
-              bottomMarginSpec: charts.MarginSpec.fixedPixel(0),
-            ),
+            swapAnimationDuration:
+                animate ? const Duration(milliseconds: 800) : Duration.zero,
+            swapAnimationCurve: Curves.easeInOutQuad,
           ),
         ),
       ],
@@ -97,17 +99,6 @@ class SimpleBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chartData = [
-      charts.Series<ChartData, String>(
-        id: 'Data',
-        data: data,
-        domainFn: (datum, index) => datum.label,
-        measureFn: (datum, index) => datum.value,
-        colorFn: (datum, index) => datum.color,
-        labelAccessorFn: (datum, index) => '${datum.value.toStringAsFixed(1)}',
-      ),
-    ];
-
     return Column(
       children: [
         if (title != null)
@@ -120,28 +111,99 @@ class SimpleBarChart extends StatelessWidget {
           ),
         SizedBox(
           height: 250,
-          child: charts.BarChart(
-            chartData,
-            animate: animate,
-            animationDuration: const Duration(milliseconds: 800),
-            barGroupingType: charts.BarGroupingType.grouped,
-            barRendererDecorator: charts.BarLabelDecorator<String>(),
-            domainAxis: charts.OrdinalAxisSpec(
-              renderSpec: charts.SmallTickRendererSpec(
-                labelRotation: 0,
-                labelStyle: const charts.TextStyleSpec(
-                  fontSize: 10,
+          child: BarChart(
+            BarChartData(
+              barGroups: data.asMap().entries.map((entry) {
+                final index = entry.key;
+                final item = entry.value;
+                return BarChartGroupData(
+                  x: index,
+                  barRods: [
+                    BarChartRodData(
+                      toY: item.value,
+                      color: item.color,
+                      width: 15,
+                      borderRadius: BorderRadius.circular(4),
+                      backDrawRodData: BackgroundBarChartRodData(
+                        show: true,
+                        toY: data
+                                .map((e) => e.value)
+                                .reduce((a, b) => a > b ? a : b) *
+                            1.2, // 动态设置背景柱的高度
+                        color: Colors.grey.withOpacity(0.2),
+                      ),
+                    ),
+                  ],
+                );
+              }).toList(),
+              titlesData: FlTitlesData(
+                show: true,
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    getTitlesWidget: (value, meta) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Text(
+                          data[value.toInt()].label,
+                          style: const TextStyle(fontSize: 10),
+                        ),
+                      );
+                    },
+                    reservedSize: 30,
+                  ),
+                ),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 40,
+                    getTitlesWidget: (value, meta) {
+                      return Text(
+                        value.toInt().toString(),
+                        style: const TextStyle(fontSize: 10),
+                      );
+                    },
+                  ),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+              ),
+              borderData: FlBorderData(
+                show: false,
+              ),
+              gridData: const FlGridData(show: true),
+              barTouchData: BarTouchData(
+                touchTooltipData: BarTouchTooltipData(
+                  tooltipBgColor: Colors.blueGrey,
+                  getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                    return BarTooltipItem(
+                      data[group.x.toInt()].label + '\n',
+                      const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      children: <TextSpan>[
+                        TextSpan(
+                          text: rod.toY.toStringAsFixed(1),
+                          style: const TextStyle(
+                            color: Colors.yellow,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
-            primaryMeasureAxis: charts.NumericAxisSpec(
-              renderSpec: charts.GridlineRendererSpec(
-                labelStyle: const charts.TextStyleSpec(
-                  fontSize: 10,
-                ),
-              ),
-            ),
-            barGroupInnerPadding: barGroupSpace / 100,
+            swapAnimationDuration:
+                animate ? const Duration(milliseconds: 800) : Duration.zero,
+            swapAnimationCurve: Curves.easeInOutQuad,
           ),
         ),
         if (xAxisLabel != null)
