@@ -1,4 +1,4 @@
-﻿/// 维护任务类型枚举
+/// 维护任务类型枚举
 enum MaintenanceTaskType {
   memoryCleanup,
   systemOptimization,
@@ -46,5 +46,4 @@ class MaintenanceTask {
       parameters: Map<String, dynamic>.from(map['parameters'] ?? {}),
     );
   }
-}\n\n
-
+}

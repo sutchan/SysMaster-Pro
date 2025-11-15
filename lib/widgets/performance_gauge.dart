@@ -1,7 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'dart:math';
 
-/// 性能仪表盘绘制器
+/// Performance gauge painter
 class PerformanceGaugePainter extends CustomPainter {
   final double angle;
   final double sweepAngle;
@@ -26,7 +26,7 @@ class PerformanceGaugePainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = min(size.width, size.height) / 2 - strokeWidth / 2;
 
-    // 绘制背景弧
+    // Draw background arc
     final backgroundPaint = Paint()
       ..color = backgroundColor
       ..style = PaintingStyle.stroke
@@ -41,7 +41,7 @@ class PerformanceGaugePainter extends CustomPainter {
       backgroundPaint,
     );
 
-    // 绘制进度弧
+    // Draw progress arc
     final progressPaint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -57,7 +57,7 @@ class PerformanceGaugePainter extends CustomPainter {
       progressPaint,
     );
 
-    // 绘制文字
+    // Draw text
     final textPainter = TextPainter(
       text: TextSpan(
         children: [
@@ -102,9 +102,9 @@ class PerformanceGaugePainter extends CustomPainter {
   }
 }
 
-/// 性能仪表盘组件
+/// Performance gauge widget
 class PerformanceGauge extends StatelessWidget {
-  final double value; // 0.0 到 1.0 之间的值
+  final double value; // Value between 0.0 and 1.0
   final String label;
   final double strokeWidth;
   final Color? color;
@@ -127,9 +127,9 @@ class PerformanceGauge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final effectiveColor = color ?? theme.primaryColor;
-    final effectiveBackgroundColor = backgroundColor ?? Colors.grey.withOpacity(0.2);
+    final effectiveBackgroundColor = backgroundColor ?? Colors.grey.withValues(alpha: 0.2);
     
-    // 确保值在 0.0 到 1.0 之间
+    // Ensure value is between 0.0 and 1.0
     final clampedValue = value.clamp(0.0, 1.0);
 
     return SizedBox(

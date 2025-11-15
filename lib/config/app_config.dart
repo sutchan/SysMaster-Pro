@@ -1,6 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
-/// 鏃ュ織绾у埆鏋氫妇
+/// Log level enumeration
 enum LogLevel {
   verbose,
   debug,
@@ -9,14 +9,14 @@ enum LogLevel {
   error,
 }
 
-/// 鍐呭瓨娓呯悊绾у埆鏋氫妇
+/// Memory cleaning level enumeration
 enum MemoryCleanLevel {
   light,
   normal,
   aggressive,
 }
 
-/// 娓呯悊绫诲瀷鏋氫妇
+/// Cleanup type enumeration
 enum CleanupType {
   fileSystemCache,
   systemServicesCache,
@@ -24,7 +24,7 @@ enum CleanupType {
   processWorkingSet,
 }
 
-/// 纾佺洏娓呯悊閫夐」鏋氫妇
+/// Disk cleanup options enumeration
 enum DiskCleanupOption {
   tempFiles,
   browserCache,
@@ -34,7 +34,7 @@ enum DiskCleanupOption {
   logFiles,
 }
 
-/// 娓呯悊浠诲姟棰戠巼鏋氫妇
+/// Cleanup task frequency enumeration
 enum CleanupTaskFrequency {
   daily,
   weekly,
@@ -42,7 +42,8 @@ enum CleanupTaskFrequency {
   never,
 }
 
-/// 娴忚鍣ㄦ竻鐞嗙洰鏍囨灇涓緀num BrowserTarget {
+/// Browser cleanup target enumeration
+enum BrowserTarget {
   chrome,
   firefox,
   edge,
@@ -50,38 +51,49 @@ enum CleanupTaskFrequency {
   brave,
 }
 
-/// 鎬ц兘閰嶇疆绫?class PerformanceConfig {
-  /// CPU鎬ц兘妯″紡
+/// Performance configuration class
+class PerformanceConfig {
+  /// CPU performance mode
   final String cpuMode;
 
-  /// 鍐呭瓨浼樺寲绛栫暐
+  /// Memory optimization strategy
   final String memoryStrategy;
 
-  /// 纾佺洏浼樺寲绾у埆
+  /// Disk optimization level
   final int diskOptimizationLevel;
 
-  /// 缃戠粶浼樺寲閫夐」
+  /// Network optimization options
   final Map<String, bool> networkOptions;
 
-  /// 纾佺洏璇诲彇閫熷害闃堝€?(KB/s)
+  /// Disk read speed threshold (KB/s)
   final int diskReadSpeedLowThreshold;
 
-  /// 纾佺洏鍐欏叆閫熷害闃堝€?(KB/s)
+  /// Disk write speed threshold (KB/s)
   final int diskWriteSpeedLowThreshold;
 
-  /// 鍐呭瓨璀﹀憡闃堝€?(MB)
+  /// Memory warning threshold (MB)
   final int memoryWarningThreshold;
 
-  /// 鍐呭瓨涓寸晫闃堝€?(MB)
+  /// Memory critical threshold (MB)
   final int memoryCriticalThreshold;
 
-  /// CPU璀﹀憡闃堝€?(鐧惧垎姣?
+  /// CPU warning threshold (percentage)
   final int cpuWarningThreshold;
 
-  /// CPU涓寸晫闃堝€?(鐧惧垎姣?
+  /// CPU critical threshold (percentage)
   final int cpuCriticalThreshold;
 
-  /// 鏋勯€犲嚱鏁?  const PerformanceConfig({
+  /// Whether performance monitoring is enabled
+  final bool performanceMonitoring;
+
+  /// Performance refresh interval in milliseconds
+  final int performanceRefreshInterval;
+
+  /// Whether performance alerts are enabled
+  final bool performanceAlerts;
+
+  /// Constructor  
+  const PerformanceConfig({
     this.cpuMode = 'balanced',
     this.memoryStrategy = 'normal',
     this.diskOptimizationLevel = 2,
@@ -92,9 +104,12 @@ enum CleanupTaskFrequency {
     this.memoryCriticalThreshold = 512,
     this.cpuWarningThreshold = 80,
     this.cpuCriticalThreshold = 90,
+    this.performanceMonitoring = true,
+    this.performanceRefreshInterval = 3000,
+    this.performanceAlerts = true,
   });
 
-  /// 浠嶫SON鍒涘缓PerformanceConfig瀹炰緥
+  /// Create PerformanceConfig instance from JSON
   factory PerformanceConfig.fromJson(Map<String, dynamic> json) {
     return PerformanceConfig(
       cpuMode: json['cpuMode'] ?? 'balanced',
@@ -109,10 +124,13 @@ enum CleanupTaskFrequency {
       memoryCriticalThreshold: json['memoryCriticalThreshold'] ?? 512,
       cpuWarningThreshold: json['cpuWarningThreshold'] ?? 80,
       cpuCriticalThreshold: json['cpuCriticalThreshold'] ?? 90,
+      performanceMonitoring: json['performanceMonitoring'] ?? true,
+      performanceRefreshInterval: json['performanceRefreshInterval'] ?? 3000,
+      performanceAlerts: json['performanceAlerts'] ?? true,
     );
   }
 
-  /// 杞崲涓篔SON
+  /// Convert to JSON
   Map<String, dynamic> toJson() {
     return {
       'cpuMode': cpuMode,
@@ -125,10 +143,14 @@ enum CleanupTaskFrequency {
       'memoryCriticalThreshold': memoryCriticalThreshold,
       'cpuWarningThreshold': cpuWarningThreshold,
       'cpuCriticalThreshold': cpuCriticalThreshold,
+      'performanceMonitoring': performanceMonitoring,
+      'performanceRefreshInterval': performanceRefreshInterval,
+      'performanceAlerts': performanceAlerts,
     };
   }
 
-  /// 鍒涘缓涓€涓柊鐨凱erformanceConfig瀹炰緥锛屽鍒剁幇鏈夊疄渚嬬殑灞炴€у苟鏇存柊鎸囧畾鐨勫睘鎬?  PerformanceConfig copyWith({
+  /// Create a new PerformanceConfig instance, copying all properties from the current instance and updating the specified properties
+  PerformanceConfig copyWith({
     String? cpuMode,
     String? memoryStrategy,
     int? diskOptimizationLevel,
@@ -139,6 +161,9 @@ enum CleanupTaskFrequency {
     int? memoryCriticalThreshold,
     int? cpuWarningThreshold,
     int? cpuCriticalThreshold,
+    bool? performanceMonitoring,
+    int? performanceRefreshInterval,
+    bool? performanceAlerts,
   }) {
     return PerformanceConfig(
       cpuMode: cpuMode ?? this.cpuMode,
@@ -151,108 +176,128 @@ enum CleanupTaskFrequency {
       memoryCriticalThreshold: memoryCriticalThreshold ?? this.memoryCriticalThreshold,
       cpuWarningThreshold: cpuWarningThreshold ?? this.cpuWarningThreshold,
       cpuCriticalThreshold: cpuCriticalThreshold ?? this.cpuCriticalThreshold,
+      performanceMonitoring: performanceMonitoring ?? this.performanceMonitoring,
+      performanceRefreshInterval: performanceRefreshInterval ?? this.performanceRefreshInterval,
+      performanceAlerts: performanceAlerts ?? this.performanceAlerts,
     );
   }
 }
 
-/// 搴旂敤閰嶇疆绫?class AppConfig {
-  /// 涓婚妯″紡
+/// Application configuration class
+class AppConfig {
+  /// Theme mode
   final ThemeMode themeMode;
 
-  /// 娣辫壊涓婚
+  /// Dark theme
   final bool darkTheme;
 
-  /// 寮€鏈鸿嚜鍚姩
+  /// Auto start on boot
   final bool autoStart;
 
-  /// 鏄剧ず閫氱煡
+  /// Show notifications
   final bool showNotifications;
 
-  /// 鏈€灏忓寲鍒版墭鐩?  final bool minimizeToTray;
+  /// Minimize to tray
+  final bool minimizeToTray;
 
-  /// 鏄剧ず绯荤粺鎵樼洏
+  /// Show system tray
   final bool showSystemTray;
 
-  /// 鏇存柊棰戠巼
+  /// Refresh rate
   final int refreshRate;
 
-  /// 璇█
+  /// Language
   final String language;
 
-  /// 妫€娴嬫洿鏂? final bool checkUpdates;
+  /// Check for updates
+  final bool checkUpdates;
 
-  /// 鍐呭瓨浼樺寲鏄惁鍚敤
+  /// Memory optimization enabled
   final bool memoryOptimizationEnabled;
 
-  /// 鍚姩浼樺寲鏄惁鍚敤
+  /// Startup optimization enabled
   final bool startupOptimizationEnabled;
 
-  /// 鏈嶅姟浼樺寲鏄惁鍚敤
+  /// Services optimization enabled
   final bool servicesOptimizationEnabled;
 
-  /// 纾佺洏娓呯悊鏄惁鍚敤
+  /// Disk cleanup enabled
   final bool diskCleanupEnabled;
 
-  /// 缃戠粶浼樺寲鏄惁鍚敤
+  /// Network optimization enabled
   final bool networkOptimizationEnabled;
 
-  /// CPU浼樺寲鏄惁鍚敤
+  /// CPU optimization enabled
   final bool cpuOptimizationEnabled;
 
-  /// 鍐呭瓨娓呯悊绾у埆
+  /// Memory cleaning level
   final MemoryCleanLevel memoryCleanLevel;
 
-  /// 鍐呭瓨娓呯悊绫诲瀷鍒楄〃
+  /// Memory cleanup type list
   final List<CleanupType> memoryCleanupTypes;
 
-  /// 纾佺洏娓呯悊閫夐」鍒楄〃
+  /// Disk cleanup options list
   final List<DiskCleanupOption> diskCleanupOptions;
 
-  /// 鏄惁浼樺寲TCP璁剧疆
+  /// Whether to optimize TCP settings
   final bool optimizeTcpSettings;
 
-  /// 浼樺寲鏃舵槸鍚﹀埛鏂癉NS
+  /// Whether to flush DNS when optimizing
   final bool flushDnsOnOptimization;
 
-  /// 鍚姩椤规帓闄ゅ垪琛?  final List<String> startupExceptions;
+  /// Startup exclusion list
+  final List<String> startupExceptions;
 
-  /// 鏈嶅姟鎺掗櫎鍒楄〃
+  /// Service exclusion list
   final List<String> serviceExceptions;
 
-  /// 鏃ュ織绾у埆
+  /// Log level
   final LogLevel logLevel;
 
-  /// 鏈€澶ф棩蹇楀ぇ灏?MB)
+  /// Maximum log size (MB)
   final int maxLogSizeMB;
 
-  /// 寮€鍙戣€呮ā寮?  final bool developerMode;
+  /// Maximum log age in days
+  final int maxLogAgeDays;
 
-  /// 鍗遍櫓鎿嶄綔闇€瑕佺‘璁?  final bool requiresConfirmationForDangerousActions;
+  /// Cleanup log files
+  final bool cleanupLogFiles;
 
-  /// 鑷姩娓呯悊鏄惁鍚敤
+  /// Show network alerts
+  final bool showNetworkAlerts;
+
+  /// Developer mode
+  final bool developerMode;
+
+  /// Dangerous operations require confirmation
+  final bool requiresConfirmationForDangerousActions;
+
+  /// Auto cleanup enabled
   final bool autoCleanupEnabled;
 
-  /// 娓呯悊浠诲姟棰戠巼
+  /// Cleanup task frequency
   final CleanupTaskFrequency cleanupFrequency;
 
-  /// 娓呯悊灏忔椂
+  /// Cleanup hour
   final int cleanupHour;
 
-  /// 娓呯悊鍒嗛挓
+  /// Cleanup minute
   final int cleanupMinute;
 
-  /// 娴忚鍣ㄦ竻鐞嗙洰鏍囧垪琛?  final List<BrowserTarget> browserCleanupTargets;
+  /// Browser cleanup target list
+  final List<BrowserTarget> browserCleanupTargets;
 
-  /// 瀹夊叏鍒犻櫎鏄惁鍚敤
+  /// Secure deletion enabled
   final bool secureDeletionEnabled;
 
-  /// 瀹夊叏鍒犻櫎娆℃暟
+  /// Secure deletion passes
   final int secureDeletionPasses;
 
-  /// 鎬ц兘閰嶇疆
+  /// Performance configuration
   final PerformanceConfig performanceConfig;
 
-  /// 鏋勯€犲嚱鏁? const AppConfig({
+  /// Constructor
+  const AppConfig({
     this.themeMode = ThemeMode.system,
     this.darkTheme = false,
     this.autoStart = false,
@@ -285,6 +330,9 @@ enum CleanupTaskFrequency {
     this.serviceExceptions = const [],
     this.logLevel = LogLevel.info,
     this.maxLogSizeMB = 10,
+    this.maxLogAgeDays = 7,
+    this.cleanupLogFiles = true,
+    this.showNetworkAlerts = true,
     this.developerMode = false,
     this.requiresConfirmationForDangerousActions = true,
     this.autoCleanupEnabled = false,
@@ -297,7 +345,7 @@ enum CleanupTaskFrequency {
     required this.performanceConfig,
   });
 
-  /// 鑾峰彇榛樿閰嶇疆瀹炰緥
+  /// Get default configuration instance
   static AppConfig defaultConfig() {
     return AppConfig(
       themeMode: ThemeMode.system,
@@ -332,6 +380,9 @@ enum CleanupTaskFrequency {
       serviceExceptions: const [],
       logLevel: LogLevel.info,
       maxLogSizeMB: 10,
+      maxLogAgeDays: 7,
+      cleanupLogFiles: true,
+      showNetworkAlerts: true,
       developerMode: false,
       requiresConfirmationForDangerousActions: true,
       autoCleanupEnabled: false,
@@ -345,7 +396,7 @@ enum CleanupTaskFrequency {
     );
   }
 
-  /// 浠嶫SON鍒涘缓AppConfig瀹炰緥
+  /// Create AppConfig instance from JSON
   factory AppConfig.fromJson(Map<String, dynamic> json) {
     return AppConfig(
       themeMode: json.containsKey('themeMode')
@@ -394,6 +445,9 @@ enum CleanupTaskFrequency {
           ? _parseLogLevel(json['logLevel'])
           : LogLevel.info,
       maxLogSizeMB: json['maxLogSizeMB'] ?? 10,
+      maxLogAgeDays: json['maxLogAgeDays'] ?? 7,
+      cleanupLogFiles: json['cleanupLogFiles'] ?? true,
+      showNetworkAlerts: json['showNetworkAlerts'] ?? true,
       developerMode: json['developerMode'] ?? false,
       requiresConfirmationForDangerousActions: json['requiresConfirmationForDangerousActions'] ?? true,
       autoCleanupEnabled: json['autoCleanupEnabled'] ?? false,
@@ -413,7 +467,7 @@ enum CleanupTaskFrequency {
     );
   }
 
-  /// 杞崲涓篔SON
+  /// Convert to JSON
   Map<String, dynamic> toJson() {
     return {
       'themeMode': themeMode.toString().split('.').last,
@@ -444,6 +498,9 @@ enum CleanupTaskFrequency {
       'serviceExceptions': serviceExceptions,
       'logLevel': logLevel.toString().split('.').last,
       'maxLogSizeMB': maxLogSizeMB,
+      'maxLogAgeDays': maxLogAgeDays,
+      'cleanupLogFiles': cleanupLogFiles,
+      'showNetworkAlerts': showNetworkAlerts,
       'developerMode': developerMode,
       'requiresConfirmationForDangerousActions': requiresConfirmationForDangerousActions,
       'autoCleanupEnabled': autoCleanupEnabled,
@@ -459,14 +516,15 @@ enum CleanupTaskFrequency {
     };
   }
 
-  /// 瑙ｆ瀽ThemeMode
+  /// Parse ThemeMode
   static ThemeMode _parseThemeMode(String mode) {
     final modeLower = mode.toLowerCase();
     if (modeLower == 'light') return ThemeMode.light;
     if (modeLower == 'dark') return ThemeMode.dark;
-    return ThemeMode.system; // 榛樿鍊硷紝鍖呮嫭'system'鍜屾墍鏈夊叾浠栨儏鍐?  }
+    return ThemeMode.system; // Default value, including 'system' and all other cases
+  }
 
-  /// 瑙ｆ瀽LogLevel
+  /// Parse LogLevel
   static LogLevel _parseLogLevel(String level) {
     switch (level.toLowerCase()) {
       case 'verbose':
@@ -484,7 +542,7 @@ enum CleanupTaskFrequency {
     }
   }
 
-  /// 瑙ｆ瀽娓呯悊浠诲姟棰戠巼
+  /// Parse cleanup task frequency
   static CleanupTaskFrequency _parseCleanupTaskFrequency(String frequency) {
     switch (frequency.toLowerCase()) {
       case 'daily':
@@ -500,7 +558,7 @@ enum CleanupTaskFrequency {
     }
   }
 
-  /// 瑙ｆ瀽鍐呭瓨娓呯悊绾у埆
+  /// Parse memory cleaning level
   static MemoryCleanLevel _parseMemoryCleanLevel(String level) {
     switch (level.toLowerCase()) {
       case 'light':
@@ -512,7 +570,7 @@ enum CleanupTaskFrequency {
     }
   }
 
-  /// 瑙ｆ瀽CleanupType鍒楄〃
+  /// Parse CleanupType list
   static List<CleanupType> _parseCleanupTypes(List<dynamic> types) {
     return types
         .map((type) => _parseCleanupType(type.toString()))
@@ -520,7 +578,7 @@ enum CleanupTaskFrequency {
         .toList();
   }
 
-  /// 瑙ｆ瀽鍗曚釜CleanupType
+  /// Parse single CleanupType
   static CleanupType? _parseCleanupType(String type) {
     switch (type.toLowerCase()) {
       case 'filesystemcache':
@@ -536,7 +594,7 @@ enum CleanupTaskFrequency {
     }
   }
 
-  /// 瑙ｆ瀽DiskCleanupOption鍒楄〃
+  /// Parse DiskCleanupOption list
   static List<DiskCleanupOption> _parseDiskCleanupOptions(List<dynamic> options) {
     return options
         .map((option) => _parseDiskCleanupOption(option.toString()))
@@ -544,7 +602,7 @@ enum CleanupTaskFrequency {
         .toList();
   }
 
-  /// 瑙ｆ瀽鍗曚釜DiskCleanupOption
+  /// Parse single DiskCleanupOption
   static DiskCleanupOption? _parseDiskCleanupOption(String option) {
     switch (option.toLowerCase()) {
       case 'tempfiles':
@@ -564,7 +622,7 @@ enum CleanupTaskFrequency {
     }
   }
 
-  /// 瑙ｆ瀽BrowserTarget鍒楄〃
+  /// Parse BrowserTarget list
   static List<BrowserTarget> _parseBrowserTargets(List<dynamic> targets) {
     return targets
         .map((target) => _parseBrowserTarget(target.toString()))
@@ -572,7 +630,7 @@ enum CleanupTaskFrequency {
         .toList();
   }
 
-  /// 瑙ｆ瀽鍗曚釜BrowserTarget
+  /// Parse single BrowserTarget
   static BrowserTarget? _parseBrowserTarget(String target) {
     switch (target.toLowerCase()) {
       case 'chrome':
@@ -590,7 +648,8 @@ enum CleanupTaskFrequency {
     }
   }
 
-  /// 鍒涘缓閰嶇疆鐨勫壇鏈紝鍏佽鏇存柊鎸囧畾灞炴€? AppConfig copyWith({
+  /// Create a copy of the configuration, allowing updates to specified properties
+  AppConfig copyWith({
     ThemeMode? themeMode,
     bool? darkTheme,
     bool? autoStart,
@@ -615,6 +674,9 @@ enum CleanupTaskFrequency {
     List<String>? serviceExceptions,
     LogLevel? logLevel,
     int? maxLogSizeMB,
+    int? maxLogAgeDays,
+    bool? cleanupLogFiles,
+    bool? showNetworkAlerts,
     bool? developerMode,
     bool? requiresConfirmationForDangerousActions,
     bool? autoCleanupEnabled,
@@ -651,6 +713,9 @@ enum CleanupTaskFrequency {
       serviceExceptions: serviceExceptions ?? this.serviceExceptions,
       logLevel: logLevel ?? this.logLevel,
       maxLogSizeMB: maxLogSizeMB ?? this.maxLogSizeMB,
+      maxLogAgeDays: maxLogAgeDays ?? this.maxLogAgeDays,
+      cleanupLogFiles: cleanupLogFiles ?? this.cleanupLogFiles,
+      showNetworkAlerts: showNetworkAlerts ?? this.showNetworkAlerts,
       developerMode: developerMode ?? this.developerMode,
       requiresConfirmationForDangerousActions: requiresConfirmationForDangerousActions ?? this.requiresConfirmationForDangerousActions,
       autoCleanupEnabled: autoCleanupEnabled ?? this.autoCleanupEnabled,
@@ -665,22 +730,28 @@ enum CleanupTaskFrequency {
   }
 }
 
-/// 缁愭褰涢柊宥囩枂缁?class WindowConfig {
-  /// 缁愭褰沊閸ф劖鐖?  final int x;
+/// Window configuration class
+class WindowConfig {
+  /// Window X coordinate
+  final int x;
 
-  /// 缁愭褰沋閸ф劖鐖?  final int y;
+  /// Window Y coordinate
+  final int y;
 
-  /// 缁愭褰涚€硅棄瀹?  final int width;
+  /// Window width
+  final int width;
 
-  /// 缁愭褰涙妯哄
+  /// Window height
   final int height;
 
-  /// 鏄惁閺堚偓婢堆冨
+  /// Whether the window is maximized
   final bool maximized;
 
-  /// 鏄惁閸忋劌鐫?  final bool fullscreen;
+  /// Whether the window is fullscreen
+  final bool fullscreen;
 
-  /// 閺嬪嫰鈧姴鍤遍弫?  const WindowConfig({
+  /// Constructor
+  const WindowConfig({
     this.x = 0,
     this.y = 0,
     this.width = 1024,
@@ -689,7 +760,8 @@ enum CleanupTaskFrequency {
     this.fullscreen = false,
   });
 
-  /// 娴犲东SON閸掓稑缂揥indowConfig鐎圭偘绶?  factory WindowConfig.fromJson(Map<String, dynamic> json) {
+  /// Create WindowConfig instance from JSON
+  factory WindowConfig.fromJson(Map<String, dynamic> json) {
     return WindowConfig(
       x: json['x'] ?? 0,
       y: json['y'] ?? 0,
@@ -700,7 +772,7 @@ enum CleanupTaskFrequency {
     );
   }
 
-  /// 鏉烆剚宕叉稉绡擲ON
+  /// Convert to JSON
   Map<String, dynamic> toJson() {
     return {
       'x': x,
@@ -712,7 +784,8 @@ enum CleanupTaskFrequency {
     };
   }
 
-  /// 閸掓稑缂撶粣妤€褰涢柊宥囩枂閻ㄥ嫬澹囬張?  WindowConfig copyWith({
+  /// Create a copy of the window configuration, allowing updates to specified properties
+  WindowConfig copyWith({
     int? x,
     int? y,
     int? width,

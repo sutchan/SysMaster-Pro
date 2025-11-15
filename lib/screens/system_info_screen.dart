@@ -1,8 +1,8 @@
-﻿// 绯荤粺淇℃伅灞忓箷锛屽睍绀虹郴缁熶笌纭欢淇℃伅
+// 系统信息页面，显示系统与设备信息
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
 
-/// 绯荤粺淇℃伅灞忓箷缁勪欢
+/// System information screen component
 class SystemInfoScreen extends StatefulWidget {
   const SystemInfoScreen({super.key});
 
@@ -16,13 +16,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
   Map<String, dynamic>? _hardwareInfo;
   bool _loading = false;
 
-  /// 鍒濆鍖栨椂鍔犺浇绯荤粺涓庣‖浠朵俊鎭?  @override
+  /// 初始化时加载系统与硬件信息
+  @override
   void initState() {
     super.initState();
     _refreshData();
   }
 
-  /// 鍒锋柊骞跺姞杞界郴缁熶笌纭欢淇℃伅
+  /// 刷新并加载系统与设备信息
   Future<void> _refreshData() async {
     setState(() {
       _loading = true;
@@ -35,9 +36,10 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
         _hardwareInfo = hw.toMap();
       });
     } catch (e) {
-      // 绠€鍗曢敊璇彁绀?      if (mounted) {
+      // 简单错误提示
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('鍔犺浇绯荤粺淇℃伅澶辫触: $e')),
+          SnackBar(content: Text('加载系统信息失败: $e')),
         );
       }
     } finally {
@@ -49,7 +51,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
     }
   }
 
-  /// 鏋勫缓淇℃伅鍗＄墖
+  /// 构建信息卡片
   Widget _buildInfoCard(String title, List<Widget> children) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -67,7 +69,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
     );
   }
 
-  /// 鏋勫缓閿€艰
+  /// 构建键值行
   Widget _buildKV(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -80,55 +82,55 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
     );
   }
 
-  /// 鏋勫缓椤甸潰
+  /// 构建页面
   @override
   Widget build(BuildContext context) {
     final sys = _systemInfo ?? {};
     final hw = _hardwareInfo ?? {};
 
     return Scaffold(
-      appBar: AppBar(title: const Text('绯荤粺淇℃伅')),
+      appBar: AppBar(title: const Text('系统信息')),
       body: RefreshIndicator(
         onRefresh: _refreshData,
         child: ListView(
           children: [
             if (_loading)
               const LinearProgressIndicator(minHeight: 2),
-            _buildInfoCard('绯荤粺', [
-              _buildKV('鎿嶄綔绯荤粺', (sys['osName'] ?? '鏈煡').toString()),
-              _buildKV('鐗堟湰', (sys['osVersion'] ?? '鏈煡').toString()),
-              _buildKV('鏋舵瀯', (sys['architecture'] ?? '鏈煡').toString()),
-              _buildKV('杩愯鏃堕棿(绉?', (sys['systemUptime'] ?? 0).toString()),
-              _buildKV('涓绘満鍚?, (sys['hostname'] ?? '鏈煡').toString()),
-              _buildKV('娴忚鍣?, (sys['browserInfo'] ?? '').toString()),
+            _buildInfoCard('系统', [
+              _buildKV('操作系统', (sys['osName'] ?? '未知').toString()),
+                _buildKV('版本', (sys['osVersion'] ?? '未知').toString()),
+                _buildKV('架构', (sys['architecture'] ?? '未知').toString()),
+              _buildKV('运行时间(秒)', (sys['systemUptime'] ?? 0).toString()),
+              _buildKV('主机名', (sys['hostname'] ?? '未知').toString()),
+              _buildKV('浏览器', (sys['browserInfo'] ?? '').toString()),
             ]),
-            _buildInfoCard('纭欢', [
-              _buildKV('CPU 鍨嬪彿', (hw['cpuModel'] ?? '鏈煡').toString()),
-              _buildKV('CPU 鏍稿績鏁?, (hw['cpuCores'] ?? 0).toString()),
-              _buildKV('鍐呭瓨鎬婚噺(MB)', (hw['totalMemory'] ?? 0).toString()),
-              _buildKV('鍙敤鍐呭瓨(MB)', (hw['availableMemory'] ?? 0).toString()),
+            _buildInfoCard('硬件', [
+              _buildKV('CPU 型号', (hw['cpuModel'] ?? '未知').toString()),
+              _buildKV('CPU 核心数', (hw['cpuCores'] ?? 0).toString()),
+              _buildKV('内存总量(MB)', (hw['totalMemory'] ?? 0).toString()),
+                _buildKV('可用内存(MB)', (hw['availableMemory'] ?? 0).toString()),
             ]),
-            _buildInfoCard('纾佺洏', [
+            _buildInfoCard('磁盘', [
               ...(((hw['disks'] ?? []) as List)
                   .cast<Map<String, dynamic>>()
                   .map((d) => _buildKV(
                         (d['mountPoint'] ?? d['name'] ?? '纾佺洏').toString(),
-                        '鎬?${d['totalSpace'] ?? 0} MB 路 浣?${d['freeSpace'] ?? 0} MB',
+                        '总 ${d['totalSpace'] ?? 0} MB / 可用 ${d['freeSpace'] ?? 0} MB',
                       ))
                   .toList()),
             ]),
-            _buildInfoCard('缃戠粶', [
+            _buildInfoCard('网络', [
               ...(((hw['networkInterfaces'] ?? []) as List)
                   .cast<Map<String, dynamic>>()
                   .map((n) => _buildKV(
-                        (n['name'] ?? '缃戝崱').toString(),
+                        (n['name'] ?? '网卡').toString(),
                         'MAC ${n['macAddress'] ?? 'Unknown'}',
                       ))
                   .toList()),
             ]),
-            _buildInfoCard('鏄惧崱/涓绘澘', [
-              _buildKV('GPU', (hw['gpuInfo'] ?? '鏈煡').toString()),
-              _buildKV('涓绘澘', (hw['motherboard'] ?? '鏈煡').toString()),
+            _buildInfoCard('显卡/主板', [
+              _buildKV('GPU', (hw['gpuInfo'] ?? '未知').toString()),
+              _buildKV('主板', (hw['motherboard'] ?? '未知').toString()),
             ]),
             const SizedBox(height: 12),
           ],

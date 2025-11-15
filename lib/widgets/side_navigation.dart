@@ -1,6 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
-/// 左侧导航栏组件
+/// Side navigation bar component
 class SideNavigation extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
@@ -54,7 +54,7 @@ class SideNavigation extends StatelessWidget {
             : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 8.0,
             spreadRadius: 2.0,
             offset: const Offset(2.0, 0.0),
@@ -75,7 +75,7 @@ class SideNavigation extends StatelessWidget {
     );
   }
 
-  // 构建导航栏头部
+  // Build navigation bar header
   Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
 
@@ -109,7 +109,7 @@ class SideNavigation extends StatelessWidget {
     );
   }
 
-  // 构建导航项目列表
+  // Build navigation item list
   Widget _buildNavigationItems(BuildContext context) {
     final theme = Theme.of(context);
     final items = _getNavigationItems();
@@ -138,7 +138,7 @@ class SideNavigation extends StatelessWidget {
     );
   }
 
-  // 构建导航栏底部
+  // Build navigation bar footer
   Widget _buildFooter(BuildContext context) {
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
@@ -156,11 +156,11 @@ class SideNavigation extends StatelessWidget {
               height: 1.0,
             ),
           IconButton(
-            icon: Icon(isExpanded ? Icons.chevron_left : Icons.chevron_right),
-            tooltip: isExpanded ? '收起侧边栏' : '展开侧边栏',
-            onPressed: onExpandedChanged != null
-                ? () => onExpandedChanged!(!isExpanded)
-                : null,
+              icon: Icon(isExpanded ? Icons.chevron_left : Icons.chevron_right),
+              tooltip: isExpanded ? 'Collapse sidebar' : 'Expand sidebar',
+              onPressed: onExpandedChanged != null
+                  ? () => onExpandedChanged!(!isExpanded)
+                  : null,
             color: theme.iconTheme.color,
             iconSize: 20.0,
             padding: const EdgeInsets.all(12.0),
@@ -170,71 +170,70 @@ class SideNavigation extends StatelessWidget {
     );
   }
 
-  // 获取导航项目列表
+  // Get navigation item list
   List<_NavigationItemData> _getNavigationItems() {
     return [
       _NavigationItemData(
         icon: Icons.dashboard,
-        title: '仪表盘',
+        title: 'Dashboard',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.monitor,
-        title: '性能监控',
+        title: 'Performance Monitor',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.auto_awesome,
-        title: '系统优化',
+        title: 'System Optimization',
         badge: null,
       ),
-
       _NavigationItemData(
         icon: Icons.storage,
-        title: '磁盘管理',
+        title: 'Disk Management',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.settings,
-        title: '系统设置',
+        title: 'Settings',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.info_outline,
-        title: '关于',
+        title: 'About',
         badge: 'Pro',
       ),
-      // 娣诲姞鏇村瀵艰埅椤逛互鍖归厤main.dart涓殑椤甸潰鏁伴噺
+      // Add more navigation items to match the page count in main.dart
       _NavigationItemData(
         icon: Icons.memory,
-        title: '进程管理',
+        title: 'Process Manager',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.sd_storage,
-        title: '内存优化',
+        title: 'Memory Optimizer',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.network_check,
-        title: '网络监控',
+        title: 'Network Monitor',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.history,
-        title: '日志查看',
+        title: 'Log Viewer',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.cleaning_services,
-        title: '清理历史',
+        title: 'Cleanup History',
         badge: null,
       ),
     ];
   }
 }
 
-/// 瀵艰埅椤圭洰数据妯″瀷
+/// Navigation item data model
 class _NavigationItemData {
   final IconData icon;
   final String title;
@@ -247,7 +246,7 @@ class _NavigationItemData {
   });
 }
 
-/// 鍗曚釜瀵艰埅椤圭洰缁勪欢
+/// Single navigation item component
 class _NavigationItem extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -274,15 +273,15 @@ class _NavigationItem extends StatelessWidget {
     final theme = Theme.of(context);
     final iconColor = isSelected ? selectedColor : unselectedColor;
     final backgroundColor = isSelected
-        ? selectedColor.withOpacity(0.1) // 保持原方法，因为withValues可能不是标准方法
+        ? selectedColor.withValues(alpha: 0.1)
         : Colors.transparent;
 
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.0),
-      splashColor: selectedColor.withOpacity(0.2),
+      splashColor: selectedColor.withValues(alpha: 0.2),
       highlightColor:
-          selectedColor.withOpacity(0.1),
+          selectedColor.withValues(alpha: 0.1),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: isExpanded
@@ -330,7 +329,7 @@ class _NavigationItem extends StatelessWidget {
     );
   }
 
-  // 构建徽章
+  // Build badge
   Widget _buildBadge(BuildContext context) {
     final theme = Theme.of(context);
 
@@ -352,7 +351,7 @@ class _NavigationItem extends StatelessWidget {
   }
 }
 
-/// 响应式侧边导航布局
+/// Responsive side navigation layout
 class ResponsiveSideNavigationLayout extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
@@ -386,7 +385,7 @@ class _ResponsiveSideNavigationLayoutState
             (widget.showSideNavOnMobile && _isMobileSideNavVisible);
 
         if (isDesktop) {
-          // 桌面端布局：侧边导航 + 主内容
+          // Desktop layout: side navigation + main content
           return Row(
             children: [
               SideNavigation(
@@ -405,7 +404,7 @@ class _ResponsiveSideNavigationLayoutState
             ],
           );
         } else {
-          // 移动端布局：可切换显示的侧边导航栏
+          // Mobile layout: toggleable side navigation bar
           return Stack(
             children: [
               _buildMainContent(context, showMobileToggle: true),
@@ -435,7 +434,7 @@ class _ResponsiveSideNavigationLayoutState
     );
   }
 
-  // 构建主体内容区域
+  // Build main content area
   Widget _buildMainContent(BuildContext context,
       {bool showMobileToggle = false}) {
     return Scaffold(

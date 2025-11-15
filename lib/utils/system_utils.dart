@@ -1,8 +1,9 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'dart:convert';
 
-/// 缁崵绮哄銉ュ徔缁紮绱濋幓鎰返缁崵绮洪惄绋垮彠閻ㄥ嫰鈧氨鏁ゅ姛鑳?class SystemUtils {
-  /// 閼惧嘲褰囧钩鍙版穱鈩冧紖
+/// System utilities class providing common system-related functions
+class SystemUtils {
+  /// Get platform information
   static String getPlatformInfo() {
     if (Platform.isWindows) return 'Windows';
     if (Platform.isMacOS) return 'macOS';
@@ -12,15 +13,17 @@ import 'dart:convert';
     return 'Unknown';
   }
 
-  /// 妫€娴嬨儲妲搁崥锔芥Ц濡楀矂娼板钩鍙?  static bool isDesktopPlatform() {
+  /// Check if current platform is desktop platform
+  static bool isDesktopPlatform() {
     return Platform.isWindows || Platform.isMacOS || Platform.isLinux;
   }
 
-  /// 閼惧嘲褰囩化鑽ょ埠閺嬭埖鐎?  static String getSystemArchitecture() {
+  /// Get system architecture
+  static String getSystemArchitecture() {
     return Platform.operatingSystemVersion;
   }
 
-  /// 鐎瑰鍙忛崷鎷屝掗弸鎬濻ON
+  /// Safely decode JSON string
   static Map<String, dynamic>? safeJsonDecode(String jsonString) {
     try {
       return jsonDecode(jsonString);
@@ -29,7 +32,8 @@ import 'dart:convert';
     }
   }
 
-  /// 鐎瑰鍙忛崷鐗堢壐瀵繐瀵叉枃浠舵径褍鐨?  static String formatFileSize(int bytes) {
+  /// Format file size in human readable format
+  static String formatFileSize(int bytes) {
     if (bytes < 0) return '0 B';
     if (bytes == 0) return '0 B';
 
@@ -45,7 +49,8 @@ import 'dart:convert';
     return '${size.toStringAsFixed(2)} ${units[unitIndex]}';
   }
 
-  /// 鐎瑰鍙忛崷鐗堢壐瀵繐瀵查幐浣虹敾閺冨爼妫?  static String formatDuration(int milliseconds) {
+  /// Format duration in human readable format
+  static String formatDuration(int milliseconds) {
     if (milliseconds < 0) return '0 ms';
     if (milliseconds < 1000) return '$milliseconds ms';
     
@@ -59,7 +64,7 @@ import 'dart:convert';
     return '${hours.toStringAsFixed(1)} h';
   }
 
-  /// 鐎瑰鍙忛崷鏉跨殺鐎涙顑佹稉鑼舵祮閹诡澀璐熼弫瀛樻殶
+  /// Safely parse integer value with optional default value
   static int? safeParseInt(String? value, {int? defaultValue}) {
     if (value == null || value.trim().isEmpty) return defaultValue;
     try {
@@ -69,7 +74,8 @@ import 'dart:convert';
     }
   }
 
-  /// 鐎瑰鍙忛崷鏉跨殺鐎涙顑佹稉鑼舵祮閹诡澀璐熷ù顔惧仯閺?  static double? safeParseDouble(String? value, {double? defaultValue}) {
+  /// Safely parse double value with optional default value
+  static double? safeParseDouble(String? value, {double? defaultValue}) {
     if (value == null || value.trim().isEmpty) return defaultValue;
     try {
       return double.parse(value.trim());

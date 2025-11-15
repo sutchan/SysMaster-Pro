@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -217,7 +217,7 @@ class ProcessManager {
                   // 纭繚CPU使用鐜囦笉涓鸿礋
                   final cpuUsagePercent = (cpu < 0 ? 0 : cpu).toDouble();
 
-                  // 澶勭悊鍚姩鏃堕棿
+                  // 处理启动时间
                   DateTime startTime;
                   if (startTimeStr != null && startTimeStr.isNotEmpty) {
                     try {
@@ -374,7 +374,8 @@ class ProcessManager {
               // 閼惧嘲褰囨潻娑氣柤閸氬秶袨
               String processName = parts[10];
               
-              // 鐎甸€涚艾鐎瑰本鏆ｉ崨鎴掓姢鐞涘矉绱濋棁鈧憰浣哥殺閸氬海鐢婚柈銊ュ瀻閸氬牆鑻?              String fullCommand = '';
+              // 对于非Web平台处理命令行参数
+              String fullCommand = '';
               if (parts.length > 10) {
                 fullCommand = parts.sublist(10).join(' ');
                 // 閹绘劕褰囨潻娑氣柤閸氬秶袨閿涘牆鎳℃禒銈囶儑娑撯偓娑擃亪鍎撮崚鍡礆
@@ -449,7 +450,7 @@ class ProcessManager {
                       }
                     }
                   } catch (e) {
-                    LogManager.logDebug('瑙ｆ瀽杩涚▼鍚姩鏃堕棿閿欒: $e', 'ProcessManager');
+                    LogManager.logDebug('解析进程启动时间错误: $e', 'ProcessManager');
                   }
                 }
                 
@@ -546,8 +547,9 @@ class ProcessManager {
     return false;
   }
 
-  /// 瀵搫鍩楃紒鎾存将閺冪姴鎼锋惔鏃囩箻缁?  Future<bool> forceTerminateUnresponsiveProcess(int processId) async {
-    LogManager.logInfo('瀵搫鍩楃紒鎾存将閺冪姴鎼锋惔鏃囩箻缁嬪┉D: $processId', 'ProcessManager');
+  /// 强制终止无响应的僵尸进程
+  Future<bool> forceTerminateUnresponsiveProcess(int processId) async {
+    LogManager.logInfo('强制终止僵尸进程ID: $processId', 'ProcessManager');
 
     try {
       // 妫€娴嬨儴绻樼粙瀣Ц閸氾缚璐熺化鑽ょ埠閸忔娊鏁潻娑氣柤
@@ -575,7 +577,7 @@ class ProcessManager {
 
       return true;
     } catch (e) {
-      LogManager.logError('瀵搫鍩楃紒鎾存将閺冪姴鎼锋惔鏃囩箻缁嬪銇戠拹? $e', 'ProcessManager');
+      LogManager.logError('强制终止僵尸进程失败: $e', 'ProcessManager');
       return false;
     }
   }
@@ -675,7 +677,7 @@ class ProcessManager {
 
   /// 妫€娴嬨儴绻樼粙瀣Ц閸氾附妫ら崫宥呯安
   Future<bool> isProcessNotResponding(int processId) async {
-    LogManager.logInfo('妫€娴嬨儴绻樼粙濠璂: $processId 是否閺冪姴鎼锋惔?, 'ProcessManager');
+    LogManager.logInfo('检查进程ID: $processId 是否僵尸进程', 'ProcessManager');
     
     try {
       if (!kIsWeb && io.Platform.isWindows) {
@@ -727,7 +729,10 @@ class ProcessManager {
           return state.contains('T') || state.contains('Z');
         }
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linux平台閻ㄥ嫮鐣濋崠鏍梾濞?        // 鐎甸€涚艾GUI鎼存梻鏁ら敍灞藉讲娴犮儲顥呴弻銉х崶閸欙絿顓搁悶鍡楁珤閻樿埖鈧緤绱濇担鍡氱箹闂団偓鐟曚線顤傛径鏍畱鎼存挻鏁幐?        // 鏉╂瑩鍣蜂娇鐢ㄩ崺鐑樻拱閻ㄥ埦s閻樿埖鈧焦顥呴弻?        final stateResult = await pr.runExecutableArguments('ps', [
+        // Linux平台特殊处理
+        // 对于非GUI进程使用ps命令
+        // 工具使用ps命令
+        final stateResult = await pr.runExecutableArguments('ps', [
           '-o', 'state=',
           '-p', processId.toString()
         ]);

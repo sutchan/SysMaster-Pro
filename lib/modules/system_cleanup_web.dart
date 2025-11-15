@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import './log_manager.dart';
 
@@ -132,4 +132,4 @@ class SystemCleanup {
   Future<bool> deleteTask(String taskId) async {
     return false;
   }
-}\n\n
+}

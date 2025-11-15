@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import './log_manager.dart';
@@ -8,7 +8,7 @@ import '../modules/process_manager.dart';
 import '../modules/system_cleanup.dart' as cleanup;
 import '../utils/config_manager.dart';
 import '../utils/system_monitor_util.dart';
-import '../models/app_config.dart'; // 配置模型，包含性能设置
+import '../config/app_config.dart'; // 配置模型，包含性能设置
 // 根据平台选择导入不同的系统库
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'dart:io' as io;

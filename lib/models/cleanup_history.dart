@@ -1,10 +1,11 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:core';
 import 'package:path_provider/path_provider.dart';
 import '../modules/log_manager.dart' as log;
 
-/// 娓呯悊閸樺棗褰剁拋鏉跨秿妞?class CleanupHistoryItem {
+/// Cleanup history item class
+class CleanupHistoryItem {
   final String id;
   final String name;
   final DateTime timestamp;
@@ -23,7 +24,7 @@ import '../modules/log_manager.dart' as log;
     this.details = '',
   });
 
-  /// 娴犲东SON閸掓稑缂揅leanupHistoryItem
+  /// Create CleanupHistoryItem from JSON
   factory CleanupHistoryItem.fromJson(Map<String, dynamic> json) {
     return CleanupHistoryItem(
       id: json['id'],
@@ -36,7 +37,7 @@ import '../modules/log_manager.dart' as log;
     );
   }
 
-  /// 鏉烆剚宕叉稉绡擲ON
+  /// Convert to JSON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -49,7 +50,8 @@ import '../modules/log_manager.dart' as log;
     };
   }
 
-  /// 閺嶇厧绱￠崠鏍с亣鐏忓繑妯夌粈?  String formatBytes() {
+  /// Format bytes to human readable string
+  String formatBytes() {
     if (bytesFreed < 1024) {
       return '$bytesFreed B';
     } else if (bytesFreed < 1024 * 1024) {
@@ -62,47 +64,55 @@ import '../modules/log_manager.dart' as log;
   }
 }
 
-/// 娓呯悊閸樺棗褰剁拋鏉跨秿缁狅紕鎮婄猾?class CleanupHistoryManager {
+/// Cleanup history manager class
+class CleanupHistoryManager {
   static final CleanupHistoryManager _instance =
       CleanupHistoryManager._internal();
   final String _fileName = 'cleanup_history.json';
   List<CleanupHistoryItem>? _history;
   static bool _isInitialized = false;
 
-  /// 缁変焦婀侀弸鍕偓鐘插毐閺?  CleanupHistoryManager._internal();
+  /// Private constructor
+  CleanupHistoryManager._internal();
 
-  /// 閼惧嘲褰囬崡鏇氱伐鐎圭偘绶?  factory CleanupHistoryManager() {
+  /// Factory constructor
+  factory CleanupHistoryManager() {
     return _instance;
   }
 
-  /// 閸掓繂顫愰崠鏍у坊閸欒尪顔囪ぐ?  Future<void> initialize() async {
+  /// Initialize the history manager
+  Future<void> initialize() async {
     if (_isInitialized) return;
     await _loadHistory();
     _isInitialized = true;
   }
 
-  /// 閼惧嘲褰囬幍鈧張澶婂坊閸欒尪顔囪ぐ?  Future<List<CleanupHistoryItem>> getHistory() async {
+  /// Get cleanup history
+  Future<List<CleanupHistoryItem>> getHistory() async {
     if (!_isInitialized) {
       await initialize();
     }
     return _history ?? [];
   }
 
-  /// 濞ｈ濮為崢鍡楀蕉鐠佹澘缍嶆い?  Future<void> addHistoryItem(CleanupHistoryItem item) async {
+  /// Add a history item
+  Future<void> addHistoryItem(CleanupHistoryItem item) async {
     if (!_isInitialized) {
       await initialize();
     }
     _history ??= [];
     _history!.add(item);
 
-    // 娣囨繃瀵旈崢鍡楀蕉鐠佹澘缍嶆稉宥堢Т鏉?00閺?    if (_history!.length > 100) {
+    // Limit history to 100 items
+    if (_history!.length > 100) {
       _history!.removeRange(0, _history!.length - 100);
     }
 
     await _saveHistory();
   }
 
-  /// 閸掔娀娅庨崢鍡楀蕉鐠佹澘缍嶆い?  Future<void> deleteHistoryItem(String id) async {
+  /// Delete a history item by ID
+  Future<void> deleteHistoryItem(String id) async {
     if (!_isInitialized) {
       await initialize();
     }
@@ -110,7 +120,8 @@ import '../modules/log_manager.dart' as log;
     await _saveHistory();
   }
 
-  /// 濞撳懐鈹栭幍鈧張澶婂坊閸欒尪顔囪ぐ?  Future<void> clearAllHistory() async {
+  /// Clear all history
+  Future<void> clearAllHistory() async {
     if (!_isInitialized) {
       await initialize();
     }
@@ -118,7 +129,8 @@ import '../modules/log_manager.dart' as log;
     await _saveHistory();
   }
 
-  /// 閹稿妫╅張鐔诲瘱閸ョ骞忛崣鏍у坊閸欒尪顔囪ぐ?  Future<List<CleanupHistoryItem>> getHistoryByDateRange(
+  /// Get history by date range
+  Future<List<CleanupHistoryItem>> getHistoryByDateRange(
       DateTime startDate, DateTime endDate) async {
     if (!_isInitialized) {
       await initialize();
@@ -135,7 +147,8 @@ import '../modules/log_manager.dart' as log;
     }).toList();
   }
 
-  /// 閼惧嘲褰囨竻鐞嗙紒鐔活吀娣団剝浼?  Future<Map<String, dynamic>> getStatistics() async {
+  /// Get cleanup statistics
+  Future<Map<String, dynamic>> getStatistics() async {
     if (!_isInitialized) {
       await initialize();
     }
@@ -161,7 +174,8 @@ import '../modules/log_manager.dart' as log;
     };
   }
 
-  /// 閸旂姾娴囬崢鍡楀蕉鐠佹澘缍?  Future<void> _loadHistory() async {
+  /// Load history from file
+  Future<void> _loadHistory() async {
     try {
       final file = await _getHistoryFile();
       if (!file.existsSync()) {
@@ -181,12 +195,13 @@ import '../modules/log_manager.dart' as log;
               CleanupHistoryItem.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      log.LogManager.logError('閸旂姾娴囨竻鐞嗛崢鍡楀蕉鐠佹澘缍嶉敊璇? $e', 'CleanupHistoryManager');
+      log.LogManager.logError('Error loading cleanup history: $e', 'CleanupHistoryManager');
       _history = [];
     }
   }
 
-  /// 娣囨繂鐡ㄩ崢鍡楀蕉鐠佹澘缍?  Future<void> _saveHistory() async {
+  /// Save history to file
+  Future<void> _saveHistory() async {
     if (_history == null) return;
 
     try {
@@ -194,11 +209,12 @@ import '../modules/log_manager.dart' as log;
       final jsonList = _history!.map((item) => item.toJson()).toList();
       await file.writeAsString(jsonEncode(jsonList));
     } catch (e) {
-      log.LogManager.logError('娣囨繂鐡ㄦ竻鐞嗛崢鍡楀蕉鐠佹澘缍嶉敊璇? $e', 'CleanupHistoryManager');
+      log.LogManager.logError('Error saving cleanup history: $e', 'CleanupHistoryManager');
     }
   }
 
-  /// 閼惧嘲褰囬崢鍡楀蕉鐠佹澘缍嶆枃浠?  Future<File> _getHistoryFile() async {
+  /// Get history file
+  Future<File> _getHistoryFile() async {
     final directory = await getApplicationDocumentsDirectory();
     return File('${directory.path}/$_fileName');
   }

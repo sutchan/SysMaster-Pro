@@ -1,6 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
-/// 娴兼ê瀵叉い瑙勬殶閹诡喗膩閸?class OptimizationItem {
+/// Optimization item class
+class OptimizationItem {
   final String title;
   final String description;
   final bool isSelected;
@@ -28,12 +29,13 @@
   }
 }
 
-/// 閸氼垰濮╂い瑙勬殶閹诡喗膩閸?class StartupApp {
+/// Startup application class
+class StartupApp {
   final String id;
   final String name;
   final String path;
   final bool isEnabled;
-  final int impactScore; // 瑜板崬鎼烽崚鍡樻殶閿?-10閿涘矁绉烘妯哄閸濆秷绉烘径?
+  final int impactScore; // Impact score from 1-10, where 10 is the highest impact
   StartupApp({
     required this.id,
     required this.name,
@@ -59,7 +61,8 @@
   }
 }
 
-/// 閺堝秴濮熼悩鑸碘偓浣圭亣娑?enum ServiceStatus {
+/// Service status enum
+enum ServiceStatus {
   running,
   stopped,
   paused,
@@ -67,7 +70,7 @@
   stopping,
 }
 
-/// 閺堝秴濮熼崥顖氬З缁鐎烽弸姘
+/// Service startup type
 enum ServiceStartupType {
   automatic,
   automaticDelayed,
@@ -75,7 +78,8 @@ enum ServiceStartupType {
   disabled,
 }
 
-/// 缁崵绮洪張宥呭鏁版嵁濡€崇€?class SystemService {
+/// System service class
+class SystemService {
   final String id;
   final String name;
   final String description;
@@ -115,13 +119,15 @@ enum ServiceStartupType {
   }
 }
 
-/// 娴兼ê瀵插楦款唴娑撱儵鍣哥粙瀣閺嬫矮濡?enum OptimizationSeverity {
+/// Optimization severity enum
+enum OptimizationSeverity {
   low,
   medium,
   high,
 }
 
-/// 娴兼ê瀵插楦款唴鏁版嵁濡€崇€?class OptimizationSuggestion {
+/// Optimization suggestion class
+class OptimizationSuggestion {
   final String title;
   final String description;
   final OptimizationSeverity severity;
@@ -135,7 +141,8 @@ enum ServiceStartupType {
   });
 }
 
-/// 娴兼ê瀵查幎銉ユ啞鏁版嵁濡€崇€?class OptimizationReport {
+/// Optimization report class
+class OptimizationReport {
   final DateTime timestamp;
   final int optimizationScore;
   final List<OptimizationSuggestion> suggestions;
@@ -151,7 +158,8 @@ enum ServiceStartupType {
   });
 }
 
-/// 缁崵绮烘导妯哄閸ｃ劎濮搁幀浣规殶閹诡喗膩閸?class SystemOptimizerState {
+/// System optimizer state class
+class SystemOptimizerState {
   final List<OptimizationItem> optimizationItems;
   final List<StartupApp> startupApps;
   final List<SystemService> services;

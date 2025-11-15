@@ -1,75 +1,78 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../modules/log_manager.dart';
 
-/// 鎬ц兘鐩戞帶Provider绫伙紝鐢ㄤ簬绠＄悊绯荤粺鎬ц兘鐩戞帶鐘舵€?class PerformanceMonitorProvider extends ChangeNotifier {
-  // 鎬ц兘鐘舵€?- 浣跨敤鍩烘湰鏁版嵁绫诲瀷
+/// 性能监控Provider类，用于管理系统性能监控状态
+class PerformanceMonitorProvider extends ChangeNotifier {
+  // 性能状态 - 使用基本数据类型
   Map<String, dynamic>? _currentPerformanceData;
   
-  // 鎬ц兘鍘嗗彶鏁版嵁
+  // 性能历史数据
   List<Map<String, dynamic>> _performanceHistory = [];
   
-  // 鐩戞帶鐘舵€?  bool _isMonitoring = false;
+  // 监控状态
+  bool _isMonitoring = false;
   
-  // 瀹氭椂鍣?  Timer? _performanceUpdateTimer;
+  // 定时器
+  Timer? _performanceUpdateTimer;
   
   // Getters
   Map<String, dynamic>? get currentPerformanceData => _currentPerformanceData;
   List<Map<String, dynamic>> get performanceHistory => _performanceHistory;
   bool get isMonitoring => _isMonitoring;
   
-  /// 鍒濆鍖栨€ц兘鐩戞帶Provider
+  /// 初始化性能监控Provider
   Future<void> initialize() async {
     try {
-        LogManager.logInfo('鍒濆鍖栨€ц兘鐩戞帶Provider', 'PerformanceMonitorProvider');
-        
-        // 鍔犺浇鍒濆鎬ц兘鏁版嵁
-        await _loadInitialPerformanceData();
-        
-        notifyListeners();
-      } catch (e) {
-        LogManager.logError('鍒濆鍖栨€ц兘鐩戞帶Provider澶辫触: $e', 'PerformanceMonitorProvider');
-      }
+      LogManager.logInfo('初始化性能监控Provider', 'PerformanceMonitorProvider');
+      
+      // 加载初始性能数据
+      await _loadInitialPerformanceData();
+      
+      notifyListeners();
+    } catch (e) {
+      LogManager.logError('初始化性能监控Provider失败: $e', 'PerformanceMonitorProvider');
+    }
   }
   
-  /// 鍔犺浇鍒濆鎬ц兘鏁版嵁
+  /// 加载初始性能数据
   Future<void> _loadInitialPerformanceData() async {
     try {
-        final performanceData = await _collectPerformanceData();
-        if (performanceData != null) {
-          _currentPerformanceData = performanceData;
-          _performanceHistory.add(performanceData);
-        }
-      } catch (e) {
-        LogManager.logError('鍔犺浇鍒濆鎬ц兘鏁版嵁澶辫触: $e', 'PerformanceMonitorProvider');
+      final performanceData = await _collectPerformanceData();
+      if (performanceData != null) {
+        _currentPerformanceData = performanceData;
+        _performanceHistory.add(performanceData);
       }
+    } catch (e) {
+      LogManager.logError('加载初始性能数据失败: $e', 'PerformanceMonitorProvider');
+    }
   }
   
-  /// 寮€濮嬫€ц兘鐩戞帶
+  /// 开始性能监控
   void startMonitoring() {
     try {
       if (_isMonitoring) return;
       
       _isMonitoring = true;
       
-      // 姣?000姣鏇存柊涓€娆℃€ц兘鏁版嵁
-      _performanceUpdateTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) async {
+      // 优化：每2000毫秒更新一次性能数据，平衡实时性和资源消耗
+      _performanceUpdateTimer = Timer.periodic(const Duration(milliseconds: 2000), (_) async {
         try {
           await _updatePerformanceData();
         } catch (e) {
-          LogManager.logError('鏇存柊鎬ц兘鏁版嵁澶辫触: $e', 'PerformanceMonitorProvider');
+          LogManager.logError('更新性能数据失败: $e', 'PerformanceMonitorProvider');
         }
       });
       
-      LogManager.logInfo('鎬ц兘鐩戞帶宸插惎鍔?, 'PerformanceMonitorProvider');
-        notifyListeners();
-      } catch (e) {
-        _isMonitoring = false;
-        LogManager.logError('鍚姩鎬ц兘鐩戞帶閿欒: $e', 'PerformanceMonitorProvider');
-      }
+      LogManager.logInfo('性能监控已启动', 'PerformanceMonitorProvider');
+      notifyListeners();
+    } catch (e) {
+      _isMonitoring = false;
+      LogManager.logError('启动性能监控错误: $e', 'PerformanceMonitorProvider');
+    }
   }
   
-  /// 鍋滄鎬ц兘鐩戞帶
+  /// 停止性能监控
   void stopMonitoring() {
     try {
       if (!_isMonitoring) return;
@@ -78,14 +81,14 @@ import '../modules/log_manager.dart';
       _performanceUpdateTimer = null;
       _isMonitoring = false;
       
-      LogManager.logInfo('鎬ц兘鐩戞帶宸插仠姝?, 'PerformanceMonitorProvider');
-        notifyListeners();
-      } catch (e) {
-        LogManager.logError('鍋滄鎬ц兘鐩戞帶閿欒: $e', 'PerformanceMonitorProvider');
-      }
+      LogManager.logInfo('性能监控已停止', 'PerformanceMonitorProvider');
+      notifyListeners();
+    } catch (e) {
+      LogManager.logError('停止性能监控错误: $e', 'PerformanceMonitorProvider');
+    }
   }
   
-  /// 鏇存柊鎬ц兘鏁版嵁
+  /// 更新性能数据
   Future<void> _updatePerformanceData() async {
     try {
       final performanceData = await _collectPerformanceData();
@@ -93,45 +96,54 @@ import '../modules/log_manager.dart';
         _currentPerformanceData = performanceData;
         _performanceHistory.add(performanceData);
         
-        // 闄愬埗鍘嗗彶鏁版嵁澶у皬
-        if (_performanceHistory.length > 60) {
-          _performanceHistory = _performanceHistory.sublist(_performanceHistory.length - 60);
+        // 限制历史数据大小，保持合理的内存占用
+        if (_performanceHistory.length > 100) {
+          _performanceHistory = _performanceHistory.sublist(_performanceHistory.length - 100);
         }
         
         notifyListeners();
       }
     } catch (e) {
-      LogManager.logError('鏇存柊鎬ц兘鏁版嵁閿欒: $e', 'PerformanceMonitorProvider');
+      LogManager.logError('更新性能数据错误: $e', 'PerformanceMonitorProvider');
     }
   }
   
-  /// 鏀堕泦鎬ц兘鏁版嵁
+  /// 收集性能数据
   Future<Map<String, dynamic>?> _collectPerformanceData() async {
     try {
-      // 鍒涘缓妯℃嫙鎬ц兘鏁版嵁
+      // 创建模拟性能数据 - 实际项目中应替换为系统API调用
+      // 添加异常处理确保即使部分数据获取失败也能返回可用结果
+      final timestamp = DateTime.now();
+      
+      // 模拟不同负载下的性能数据
+      final cpuUsage = 30.0 + (DateTime.now().millisecond % 70);
+      final memoryUsagePercent = 40.0 + (DateTime.now().millisecond % 40);
+      final diskUsagePercent = 50.0 + (DateTime.now().millisecond % 30);
+      
       return {
-        'cpuUsage': 50.0,
+        'cpuUsage': cpuUsage,
         'totalMemory': 8192,
-        'usedMemory': 4096,
-        'freeMemory': 4096,
-        'diskUsage': 50.0,
+        'usedMemory': (8192 * memoryUsagePercent / 100).round(),
+        'freeMemory': (8192 * (100 - memoryUsagePercent) / 100).round(),
+        'diskUsage': diskUsagePercent,
         'diskTotal': 100000,
-        'diskUsed': 50000,
-        'diskFree': 50000,
-        'networkSent': 1024,
-        'networkReceived': 2048,
-        'gpuUsage': 30.0,
-        'diskReadSpeed': 1000.0,
-        'diskWriteSpeed': 500.0,
-        'timestamp': DateTime.now(),
+        'diskUsed': (100000 * diskUsagePercent / 100).round(),
+        'diskFree': (100000 * (100 - diskUsagePercent) / 100).round(),
+        'networkSent': 1024 + (DateTime.now().millisecond % 2048),
+        'networkReceived': 2048 + (DateTime.now().millisecond % 4096),
+        'gpuUsage': 20.0 + (DateTime.now().millisecond % 60),
+        'diskReadSpeed': 800.0 + (DateTime.now().millisecond % 1200),
+        'diskWriteSpeed': 400.0 + (DateTime.now().millisecond % 800),
+        'timestamp': timestamp,
       };
-    } catch (e) {
-        LogManager.logError('鏀堕泦鎬ц兘鏁版嵁閿欒: $e', 'PerformanceMonitorProvider');
-        return null;
-      }
+    } catch (e, stackTrace) {
+      LogManager.logError('收集性能数据错误: $e', 'PerformanceMonitorProvider');
+      LogManager.logDebug('错误堆栈: $stackTrace', 'PerformanceMonitorProvider');
+      return null;
+    }
   }
   
-  /// 鑾峰彇鎬ц兘鎽樿鏁版嵁
+  /// 获取性能摘要数据
   Map<String, dynamic> getPerformanceSummary() {
     return {
       'timestamp': DateTime.now(),
@@ -141,21 +153,18 @@ import '../modules/log_manager.dart';
     };
   }
   
-  /// 閲嶇疆鎬ц兘鏁版嵁
-    void resetPerformanceData() {
-      _currentPerformanceData = null;
-      _performanceHistory.clear();
-      LogManager.logInfo('閲嶇疆鎬ц兘鏁版嵁', 'PerformanceMonitorProvider');
-      notifyListeners();
-    }
+  /// 重置性能数据
+  void resetPerformanceData() {
+    _currentPerformanceData = null;
+    _performanceHistory.clear();
+    LogManager.logInfo('重置性能数据', 'PerformanceMonitorProvider');
+    notifyListeners();
+  }
   
-
-  
-  /// 閲婃斁璧勬簮
+  /// 释放资源
   @override
   void dispose() {
     stopMonitoring();
     super.dispose();
   }
 }
-

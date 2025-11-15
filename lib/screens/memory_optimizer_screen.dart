@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -219,7 +219,8 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   }
 }
 
-/// 閸愬懎鐡ㄧ搾瀣◢閸ユ崘銆冪紒妯哄煑閸ｂ暉lass MemoryTrendChartPainter extends CustomPainter {
+/// Memory trend chart painter class
+class MemoryTrendChartPainter extends CustomPainter {
   final List<double> data;
   final double maxValue;
   
@@ -237,7 +238,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   
   /// 缂備焦锚閸╂绱旈幋鐐靛缂?  void _drawGridLines(Canvas canvas, Size size) {
     final gridPaint = Paint()
-      ..color = Colors.blue.withOpacity(0.3)
+      ..color = Colors.blue.withValues(alpha: 0.3)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     
@@ -273,7 +274,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     canvas.drawPath(
       path,
       Paint()
-        ..color = Colors.blue.withOpacity(0.5)
+        ..color = Colors.blue.withValues(alpha: 0.5)
         ..style = PaintingStyle.fill
     );
     

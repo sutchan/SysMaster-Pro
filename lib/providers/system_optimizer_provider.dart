@@ -1,22 +1,25 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/system_optimizer.dart';
 import '../modules/log_manager.dart' as log;
 
-/// 缁崵绮烘导妯哄閸ｂ墥rovider缁?class SystemOptimizerProvider extends ChangeNotifier {
+/// 系统优化提供者类
+class SystemOptimizerProvider extends ChangeNotifier {
   SystemOptimizerState _state = SystemOptimizerState();
   SystemOptimizerState get state => _state;
 
-  /// 闁氨鐓￠幍鈧張澶屾磧閸氼剙娅掗敍鍫滃▏閻⑩€揾angeNotifier閻ㄥ埖otifyListeners閺傝纭堕敍?
-  /// 閸掓繂顫愰崠鏍ㄦ殶閹?  Future<void> initialize() async {
+  /// 初始化系统优化提供者
+  Future<void> initialize() async {
     try {
       _updateState(isLoading: true);
 
-      // 閼惧嘲褰囨妯款吇娴兼ê瀵叉い?      final defaultItems = _getDefaultOptimizationItems();
+      // 获取默认优化项
+      final defaultItems = _getDefaultOptimizationItems();
 
-      // 濡剝瀚欓懢宄板絿閸氼垰濮╂い鐟版嫲閺堝秴濮熸暟鎹?      final startupApps = await _fetchStartupApps();
+      // 获取启动项和服务数据
+      final startupApps = await _fetchStartupApps();
       final services = await _fetchServices();
 
       _updateState(
@@ -26,54 +29,57 @@ import '../modules/log_manager.dart' as log;
         isLoading: false,
       );
 
-      log.LogManager.logInfo('缁崵绮烘导妯哄閸ｃ劍鏆熼幑顔煎灥婵瀵茬€瑰本鍨?, 'SystemOptimizerProvider');
+      log.LogManager.logInfo('系统优化提供者初始化完成', 'SystemOptimizerProvider');
     } catch (e) {
       _updateState(
-        error: '閸掓繂顫愰崠鏍с亼鐠? $e',
+        error: '初始化失败: $e',
         isLoading: false,
       );
-      log.LogManager.logError('閸掓繂顫愰崠鏍兇缂佺喍绱崠鏍ф珤鏁版嵁闁挎瑨顕? $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('初始化系统优化提供者失败: $e', 'SystemOptimizerProvider');
       rethrow;
     }
   }
 
-  /// 閼惧嘲褰囨妯款吇娴兼ê瀵叉い?  List<OptimizationItem> _getDefaultOptimizationItems() {
+  /// 获取默认优化项
+  List<OptimizationItem> _getDefaultOptimizationItems() {
     return [
       OptimizationItem(
-        title: '娓呯悊缁崵绮烘稉瀛樻鏂囦欢',
-        description: '娓呯悊娑撳瓨妞傛枃浠堕妴浣虹处鐎涙ê鎷伴弮銉ョ箶鏂囦欢',
+        title: '清理系统临时文件',
+        description: '清理系统临时文件夹中的无用文件',
         isSelected: true,
         icon: Icons.delete_outline,
       ),
       OptimizationItem(
-        title: '娴兼ê瀵查崥顖氬З妞?,
-        description: '缁備胶鏁ゆ稉宥夋付鐟曚胶娈戦崥顖氬З缁嬪绨?,
+        title: '优化启动项',
+        description: '禁用不必要的启动程序',
         isSelected: true,
         icon: Icons.launch_outlined,
       ),
       OptimizationItem(
-        title: '娴兼ê瀵茬化鑽ょ埠閺堝秴濮?,
-        description: '缁備胶鏁ら幋鏍ф鏉╃喍绗夎箛鍛邦洣閻ㄥ嫮閮寸紒鐔告箛閸?,
+        title: '优化服务',
+        description: '调整系统服务的启动类型',
         isSelected: false,
         icon: Icons.settings_system_daydream,
       ),
       OptimizationItem(
-        title: '闁插﹥鏂侀崘鍛摠',
-        description: '娓呯悊閸愬懎鐡ㄩ崪宀勩€夐棃銏℃瀮娴?,
+        title: '内存优化',
+        description: '清理系统内存',
         isSelected: true,
         icon: Icons.memory,
       ),
       OptimizationItem(
-        title: '娴兼ê瀵茬純鎴犵捕璁剧疆',
-        description: '娴兼ê瀵睺CP/IP璁剧疆閸滃瓕NS缂傛挸鐡?,
+        title: '网络设置优化',
+        description: '优化TCP/IP设置和DNS配置',
         isSelected: false,
         icon: Icons.wifi,
       ),
     ];
   }
 
-  /// 濡剝瀚欓懢宄板絿閸氼垰濮╂い瑙勬殶閹?  Future<List<StartupApp>> _fetchStartupApps() async {
-    // 濡剝瀚欑純鎴犵捕瀵ゆ儼绻?    await Future.delayed(const Duration(milliseconds: 500));
+  /// 获取启动项数据
+  Future<List<StartupApp>> _fetchStartupApps() async {
+    // 模拟获取数据
+    await Future.delayed(const Duration(milliseconds: 500));
 
     return [
       StartupApp(
@@ -114,15 +120,16 @@ import '../modules/log_manager.dart' as log;
     ];
   }
 
-  /// 濡剝瀚欓懢宄板絿缁崵绮洪張宥呭鏁版嵁
+  /// 获取系统服务数据
   Future<List<SystemService>> _fetchServices() async {
-    // 濡剝瀚欑純鎴犵捕瀵ゆ儼绻?    await Future.delayed(const Duration(milliseconds: 500));
+    // 模拟获取数据
+    await Future.delayed(const Duration(milliseconds: 500));
 
     return [
       SystemService(
         id: '1',
         name: 'Windows Update',
-        description: 'Windows閺囧瓨鏌婇張宥呭',
+        description: 'Windows更新服务',
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         isOptimized: false,
@@ -131,7 +138,7 @@ import '../modules/log_manager.dart' as log;
       SystemService(
         id: '2',
         name: 'Print Spooler',
-        description: '閹垫挸宓冮張鍝勬倵閸欐澘顦╅悶鍡樻箛閸?,
+        description: '打印后台处理服务',
         status: ServiceStatus.stopped,
         startupType: ServiceStartupType.automatic,
         isOptimized: true,
@@ -140,7 +147,7 @@ import '../modules/log_manager.dart' as log;
       SystemService(
         id: '3',
         name: 'Windows Search',
-        description: 'Windows閹兼粎鍌ㄩ張宥呭',
+        description: 'Windows搜索服务',
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         isOptimized: false,
@@ -149,7 +156,7 @@ import '../modules/log_manager.dart' as log;
       SystemService(
         id: '4',
         name: 'Firewall',
-        description: 'Windows闂冭尙浼€婢ф瑦婀囬崝?,
+        description: 'Windows防火墙服务',
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         isOptimized: false,
@@ -158,7 +165,7 @@ import '../modules/log_manager.dart' as log;
       SystemService(
         id: '5',
         name: 'Background Intelligent Transfer Service',
-        description: '閸氬骸褰撮弲楦垮厴娴肩姾绶張宥呭',
+        description: '后台智能传输服务',
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         isOptimized: true,
@@ -167,7 +174,8 @@ import '../modules/log_manager.dart' as log;
     ];
   }
 
-  /// 閺囧瓨鏌婃导妯哄妞ゅ綊鈧瀚ㄩ悩鑸碘偓?  void updateOptimizationItemSelection(String title, bool isSelected) {
+  /// 更新优化项选择状态
+  void updateOptimizationItemSelection(String title, bool isSelected) {
     final updatedItems = _state.optimizationItems.map((item) {
       if (item.title == title) {
         return item.copyWith(isSelected: isSelected);
@@ -178,7 +186,8 @@ import '../modules/log_manager.dart' as log;
     _updateState(optimizationItems: updatedItems);
   }
 
-  /// 閺囧瓨鏌婇崥顖氬З妞ゅ湱濮搁幀?  void updateStartupAppStatus(String id, bool isEnabled) {
+  /// 更新启动项状态
+  void updateStartupAppStatus(String id, bool isEnabled) {
     final updatedApps = _state.startupApps.map((app) {
       if (app.id == id) {
         return app.copyWith(isEnabled: isEnabled);
@@ -189,7 +198,8 @@ import '../modules/log_manager.dart' as log;
     _updateState(startupApps: updatedApps);
   }
 
-  /// 閺囧瓨鏌婇張宥呭閸氼垰濮╃猾璇茬€?  void updateServiceStartupType(String id, ServiceStartupType startupType) {
+  /// 更新服务启动类型
+  void updateServiceStartupType(String id, ServiceStartupType startupType) {
     final updatedServices = _state.services.map((service) {
       if (service.id == id) {
         return service.copyWith(
@@ -203,31 +213,31 @@ import '../modules/log_manager.dart' as log;
     _updateState(services: updatedServices);
   }
 
-  /// 鎼存梻鏁ゆ导妯哄
+  /// 应用优化
   Future<void> applyOptimizations() async {
     try {
       _updateState(isApplying: true, cleanProgress: 0);
 
-      // 閼惧嘲褰囬柅澶夎厬閻ㄥ嫪绱崠鏍€?      final selectedItems =
-          _state.optimizationItems.where((item) => item.isSelected).toList();
+      // 获取选中的优化项
+      final selectedItems = _state.optimizationItems.where((item) => item.isSelected).toList();
 
-      // 濡剝瀚欓幍褑顢戝В蹇庨嚋娴兼ê瀵叉い?      for (int i = 0; i < selectedItems.length; i++) {
+      // 模拟应用优化过程
+      for (int i = 0; i < selectedItems.length; i++) {
         final item = selectedItems[i];
         _updateState(currentOptimizationStep: item.title);
 
-        // 濡剝瀚欐导妯哄杩涘害
+        // 更新进度
         for (int progress = 0; progress <= 100; progress += 20) {
-          final overallProgress =
-              ((i * 100 + progress) / selectedItems.length).round();
+          final overallProgress = ((i * 100 + progress) / selectedItems.length).round();
           _updateState(cleanProgress: overallProgress);
           await Future.delayed(const Duration(milliseconds: 200));
         }
 
-        log.LogManager.logInfo(
-            '瀹告彃鐣幋鎰喘閸? ${item.title}', 'SystemOptimizerProvider');
+        log.LogManager.logInfo('完成优化项: ${item.title}', 'SystemOptimizerProvider');
       }
 
-      // 娣囨繂鐡ㄦ导妯哄闁板秶鐤?      await _saveOptimizationSettings();
+      // 保存优化设置
+      await _saveOptimizationSettings();
 
       _updateState(
         isApplying: false,
@@ -235,34 +245,38 @@ import '../modules/log_manager.dart' as log;
         lastOptimizationTime: DateTime.now(),
       );
 
-      log.LogManager.logInfo('閹碘偓閺堝绱崠鏍у嚒鐎瑰本鍨?, 'SystemOptimizerProvider');
+      log.LogManager.logInfo('优化应用完成', 'SystemOptimizerProvider');
     } catch (e) {
       _updateState(
         isApplying: false,
-        error: '鎼存梻鏁ゆ导妯哄閿欒: $e',
+        error: '应用优化失败: $e',
       );
-      log.LogManager.logError('鎼存梻鏁ゆ导妯哄閺冭泛褰傞悽鐔兼晩鐠? $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('应用系统优化失败: $e', 'SystemOptimizerProvider');
     }
   }
 
-  /// 娣囨繂鐡ㄦ导妯哄闁板秶鐤嗛崚鐗堟拱閸︽澘鐡ㄩ崒?  Future<void> _saveOptimizationSettings() async {
+  /// 保存优化设置
+  Future<void> _saveOptimizationSettings() async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      // 娣囨繂鐡ㄦ导妯哄妞ゅ綊鈧瀚ㄩ悩鑸碘偓?      final selectedItemsJson = _state.optimizationItems
+      // 保存优化项选择状态
+      final selectedItemsJson = _state.optimizationItems
           .map((item) => {'title': item.title, 'isSelected': item.isSelected})
           .toList();
       await prefs.setString(
           'optimization_items',
-          // 鏉╂瑩鍣锋惔鏃囶嚉浣跨敤jsonEncode閿涘奔绲炬稉杞扮啊缁犫偓閸栨牗鍨滄禒顑垮▏閻劌鐡х粭锔胯
+          // 注意：这里应该使用jsonEncode，而不是toString()
           selectedItemsJson.toString());
 
-      // 娣囨繂鐡ㄩ崥顖氬З妞ゅ湱濮搁幀?      final startupAppsJson = _state.startupApps
+      // 保存启动项状态
+      final startupAppsJson = _state.startupApps
           .map((app) => {'id': app.id, 'isEnabled': app.isEnabled})
           .toList();
       await prefs.setString('startup_apps', startupAppsJson.toString());
 
-      // 娣囨繂鐡ㄩ張宥呭閻樿埖鈧?      final servicesJson = _state.services
+      // 保存服务设置
+      final servicesJson = _state.services
           .where((service) => service.isOptimized)
           .map((service) => {
                 'id': service.id,
@@ -271,37 +285,40 @@ import '../modules/log_manager.dart' as log;
           .toList();
       await prefs.setString('optimized_services', servicesJson.toString());
 
-      // 娣囨繂鐡ㄩ張鈧崥搴濈喘閸栨牗妞傞梻?      await prefs.setInt(
-          'last_optimization_time', DateTime.now().millisecondsSinceEpoch);
+      // 保存最后优化时间
+      await prefs.setInt('last_optimization_time', DateTime.now().millisecondsSinceEpoch);
     } catch (e) {
-      log.LogManager.logError('娣囨繂鐡ㄦ导妯哄闁板秶鐤嗛敊璇? $e', 'SystemOptimizerProvider');
-      throw e;
+      log.LogManager.logError('保存优化设置失败: $e', 'SystemOptimizerProvider');
+      rethrow;
     }
   }
 
-  /// 閸旂姾娴囨导妯哄闁板秶鐤?  Future<void> loadOptimizationSettings() async {
+  /// 加载优化设置
+  Future<void> loadOptimizationSettings() async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      // 閸旂姾娴囬張鈧崥搴濈喘閸栨牗妞傞梻?      final lastOptimizationTimeMillis = prefs.getInt('last_optimization_time');
+      // 加载最后优化时间
+      final lastOptimizationTimeMillis = prefs.getInt('last_optimization_time');
       if (lastOptimizationTimeMillis != null) {
         _updateState(
-            lastOptimizationTime: DateTime.fromMillisecondsSinceEpoch(
-                lastOptimizationTimeMillis));
+            lastOptimizationTime: DateTime.fromMillisecondsSinceEpoch(lastOptimizationTimeMillis));
       }
 
-      // 鏉╂瑩鍣烽崣顖欎簰濞ｈ濮為崝鐘烘祰閸忔湹绮导妯哄闁板秶鐤嗛惃鍕偓鏄忕帆
+      // 注意：这里需要实现完整的加载逻辑
     } catch (e) {
-      log.LogManager.logError('閸旂姾娴囨导妯哄闁板秶鐤嗛敊璇? $e', 'SystemOptimizerProvider');
+      log.LogManager.logError('加载优化设置失败: $e', 'SystemOptimizerProvider');
     }
   }
 
-  /// 闁插秶鐤嗘导妯哄妞?  void resetOptimizationItems() {
+  /// 重置优化项
+  void resetOptimizationItems() {
     final defaultItems = _getDefaultOptimizationItems();
     _updateState(optimizationItems: defaultItems);
   }
 
-  /// 閹俱倝鏀㈤張宥呭娴兼ê瀵?  void undoServiceOptimizations() {
+  /// 撤销服务优化
+  void undoServiceOptimizations() {
     final updatedServices = _state.services.map((service) {
       if (service.isOptimized && service.canBeDisabled) {
         return service.copyWith(
@@ -315,7 +332,8 @@ import '../modules/log_manager.dart' as log;
     _updateState(services: updatedServices);
   }
 
-  /// 閹俱倝鏀㈤崥顖氬З妞ら€涚喘閸?  void undoStartupOptimizations() {
+  /// 撤销启动项优化
+  void undoStartupOptimizations() {
     final updatedApps = _state.startupApps.map((app) {
       if (!app.isEnabled) {
         return app.copyWith(isEnabled: true);
@@ -326,17 +344,19 @@ import '../modules/log_manager.dart' as log;
     _updateState(startupApps: updatedApps);
   }
 
-  /// 閼惧嘲褰囬崥顖氬З妞ら€涚喘閸栨牕缂撶拋?  List<OptimizationSuggestion> getStartupOptimizationSuggestions() {
+  /// 获取启动项优化建议
+  List<OptimizationSuggestion> getStartupOptimizationSuggestions() {
     final suggestions = <OptimizationSuggestion>[];
 
-    // 閺屻儲澹樻妯哄閸濆秳绗栧惎鐢ㄩ惃鍕儙閸斻劑銆?    final highImpactApps = _state.startupApps
+    // 查找高影响的启用启动项
+    final highImpactApps = _state.startupApps
         .where((app) => app.isEnabled && app.impactScore >= 4)
         .toList();
 
     if (highImpactApps.isNotEmpty) {
       suggestions.add(OptimizationSuggestion(
-        title: '缁備胶鏁ゆ妯哄閸濆秴鎯庨崝銊┿€?,
-        description: '閸欐垹骞?{highImpactApps.length}娑擃亪鐝ぐ鍗炴惙閸氼垰濮╂い鐧哥礉瀵ら缚顔呯粋浣烘暏娴犮儲褰佹妯烘儙閸斻劑鈧喎瀹?,
+        title: '禁用高影响启动项',
+        description: '禁用${highImpactApps.length}个高影响启动项可以显著提高系统启动速度',
         severity: OptimizationSeverity.high,
         affectedItems: highImpactApps.map((app) => app.name).toList(),
       ));
@@ -345,11 +365,12 @@ import '../modules/log_manager.dart' as log;
     return suggestions;
   }
 
-  /// 閼惧嘲褰囬張宥呭娴兼ê瀵插楦款唴
+  /// 获取服务优化建议
   List<OptimizationSuggestion> getServiceOptimizationSuggestions() {
     final suggestions = <OptimizationSuggestion>[];
 
-    // 閺屻儲澹橀崣顖滎洣閻劋绲鹃懛顏勫З閸氼垰濮╅惃鍕箛閸?    final optimizableServices = _state.services
+    // 查找可优化的服务
+    final optimizableServices = _state.services
         .where((service) =>
             service.canBeDisabled &&
             service.startupType == ServiceStartupType.automatic &&
@@ -358,28 +379,29 @@ import '../modules/log_manager.dart' as log;
 
     if (optimizableServices.isNotEmpty) {
       suggestions.add(OptimizationSuggestion(
-        title: '娴兼ê瀵茬化鑽ょ埠閺堝秴濮?,
-        description: '閸欐垹骞?{optimizableServices.length}娑擃亜褰叉导妯哄閻ㄥ嫮閮寸紒鐔告箛閸斺槄绱濆楦款唴鐠嬪啯鏆ｉ崥顖氬З缁鐎?,
+        title: '优化系统服务',
+        description: '调整${optimizableServices.length}个系统服务的启动类型可以提高系统性能',
         severity: OptimizationSeverity.medium,
-        affectedItems:
-            optimizableServices.map((service) => service.name).toList(),
+        affectedItems: optimizableServices.map((service) => service.name).toList(),
       ));
     }
 
     return suggestions;
   }
 
-  /// 鐠侊紕鐣婚弫缈犵秼娴兼ê瀵查崚鍡樻殶
+  /// 计算优化评分
   int calculateOptimizationScore() {
-    // 閸╄櫣顢呴崚鍡樻殶
+    // 基础评分
     int score = 100;
 
-    // 閸氼垰濮╂い纭呯槑閸掑棴绱欏В蹇庨嚋妤傛ê濂栭崫宥呮儙閻劑銆嶉幍?0閸掑棴绱?    final highImpactEnabledApps = _state.startupApps
+    // 每个高影响启用的启动项减10分
+    final highImpactEnabledApps = _state.startupApps
         .where((app) => app.isEnabled && app.impactScore >= 4)
         .length;
     score -= highImpactEnabledApps * 10;
 
-    // 閺堝秴濮熺拠鍕瀻閿涘牊鐦℃稉顏勫讲娴兼ê瀵叉担鍡樻弓娴兼ê瀵查惃鍕箛閸斺剝澧?閸掑棴绱?    final unoptimizedServices = _state.services
+    // 每个未优化的可优化服务减5分
+    final unoptimizedServices = _state.services
         .where((service) =>
             service.canBeDisabled &&
             service.startupType == ServiceStartupType.automatic &&
@@ -387,10 +409,11 @@ import '../modules/log_manager.dart' as log;
         .length;
     score -= unoptimizedServices * 5;
 
-    // 绾喕绻氶崚鍡樻殶閸?-100娑斿妫?    return score.clamp(0, 100);
+    // 确保评分在0-100之间
+    return score.clamp(0, 100);
   }
 
-  /// 鐢熸垚娴兼ê瀵查幎銉ユ啞
+  /// 生成优化报告
   OptimizationReport generateOptimizationReport() {
     final startupSuggestions = getStartupOptimizationSuggestions();
     final serviceSuggestions = getServiceOptimizationSuggestions();
@@ -401,14 +424,17 @@ import '../modules/log_manager.dart' as log;
       optimizationScore: calculateOptimizationScore(),
       suggestions: allSuggestions,
       optimizedItems: allSuggestions.length,
-      potentialPerformanceGain: allSuggestions.length * 5, // 濡剝瀚欓幀褑鍏橀幓鎰磳閻ф儳鍨庡В?    );
+      potentialPerformanceGain: allSuggestions.length * 5, // 估算潜在性能提升
+    );
   }
 
-  /// 濞撳懘娅庢导妯哄闁挎瑨顕ら悩鑸碘偓?  void clearError() {
+  /// 清除错误信息
+  void clearError() {
     _updateState(error: null);
   }
 
-  /// 閺囧瓨鏌婇悩鑸碘偓?  void _updateState({
+  /// 更新状态
+  void _updateState({
     List<OptimizationItem>? optimizationItems,
     List<StartupApp>? startupApps,
     List<SystemService>? services,
@@ -433,4 +459,3 @@ import '../modules/log_manager.dart' as log;
     notifyListeners();
   }
 }
-

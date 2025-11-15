@@ -1,6 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
-/// 缁存姢缁撴灉鍗＄墖缁勪欢
+/// Maintenance result card widget
 class ResultCard extends StatelessWidget {
   final Map<String, dynamic> result;
   final VoidCallback? onTap;
@@ -63,12 +63,12 @@ class ResultCard extends StatelessWidget {
 
   String _getTaskName(dynamic type) {
     final Map<String, String> taskNames = {
-      'memoryCleanup': '鍐呭瓨娓呯悊',
-      'diskCleanup': '纾佺洏娓呯悊',
-      'systemOptimization': '绯荤粺浼樺寲',
-      'fullMaintenance': '鍏ㄩ潰缁存姢',
+      'memoryCleanup': 'Memory Cleanup',
+      'diskCleanup': 'Disk Cleanup',
+      'systemOptimization': 'System Optimization',
+      'fullMaintenance': 'Full Maintenance',
     };
-    return taskNames[type?.toString() ?? ''] ?? '鏈煡浠诲姟';
+    return taskNames[type?.toString() ?? ''] ?? 'Unknown Task';
   }
 
   String _formatDate(dynamic dateValue) {
@@ -77,25 +77,25 @@ class ResultCard extends StatelessWidget {
       try {
         date = DateTime.parse(dateValue);
       } catch (_) {
-        return '鏈煡鏃堕棿';
+        return 'Unknown Time';
       }
     } else if (dateValue is DateTime) {
       date = dateValue;
     } else {
-      return '鏈煡鏃堕棿';
+      return 'Unknown Time';
     }
 
     final now = DateTime.now();
     final diff = now.difference(date);
 
     if (diff.inDays > 0) {
-      return '${diff.inDays}澶╁墠';
+      return '${diff.inDays} days ago';
     } else if (diff.inHours > 0) {
-      return '${diff.inHours}灏忔椂鍓?;
+      return '${diff.inHours} hours ago';
     } else if (diff.inMinutes > 0) {
-      return '${diff.inMinutes}鍒嗛挓鍓?;
+      return '${diff.inMinutes} minutes ago';
     } else {
-      return '鍒氬垰';
+      return 'Just now';
     }
   }
 
@@ -105,7 +105,7 @@ class ResultCard extends StatelessWidget {
     }
     return TextButton(
       onPressed: onTap,
-      child: const Text('鏌ョ湅璇︽儏'),
+      child: const Text('View Details'),
     );
   }
 }

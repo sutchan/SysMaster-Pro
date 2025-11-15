@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../modules/log_manager.dart' as log;
 
@@ -137,7 +137,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       initialDate: _dateRange?.start ?? now.subtract(const Duration(days: 7)),
       firstDate: firstDate,
       lastDate: now,
-      helpText: '閫夋嫨寮€濮嬫棩鏈?,
+      helpText: '閫夋嫨寮€濮嬫棩鏈?',
     );
     if (startDate == null || !mounted) return null;
     final DateTime? endDate = await showDatePicker(
@@ -158,7 +158,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('鏃ュ織鏌ョ湅鍣?),
+        title: const Text('鏃ュ織鏌ョ湅鍣?'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -168,12 +168,12 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
           IconButton(
             icon: const Icon(Icons.filter_alt),
             onPressed: _clearFilters,
-            tooltip: '娓呴櫎绛涢€?,
+            tooltip: '娓呴櫎绛涢€?',
           ),
           IconButton(
             icon: const Icon(Icons.delete_sweep),
             onPressed: _clearAllLogs,
-            tooltip: '娓呯┖鎵€鏈夋棩蹇?,
+            tooltip: '娓呯┖鎵€鏈夋棩蹇?',
             color: Colors.red,
           ),
         ],
@@ -313,7 +313,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
         builder: (dialogContext) => AlertDialog(
           title: const Text('纭娓呯┖鏃ュ織'),
           content:
-              const Text('纭瑕佹竻绌烘墍鏈夋棩蹇楁枃浠跺悧锛熸鎿嶄綔涓嶅彲鎾ら攢銆?),
+              const Text('纭瑕佹竻绌烘墍鏈夋棩蹇楁枃浠跺悧锛熸鎿嶄綔涓嶅彲鎾ら攢銆?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),

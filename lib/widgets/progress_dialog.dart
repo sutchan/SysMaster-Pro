@@ -1,6 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
-/// 杩涘害瀵硅瘽妗嗙粍浠?class ProgressDialog extends StatelessWidget {
+/// Progress dialog widget
+class ProgressDialog extends StatelessWidget {
   final String title;
   final String message;
   final double progress;
@@ -18,7 +19,7 @@
 
   @override
   Widget build(BuildContext context) {
-    // 纭繚杩涘害鍊煎湪0鍒?涔嬮棿骞朵笖鏄痙ouble绫诲瀷
+    // Ensure progress value is between 0 and 1 and is a double type
     final double displayProgress = (progress < 0 ? 0.0 : (progress > 1 ? 1.0 : progress)).toDouble();
     
     return AlertDialog(

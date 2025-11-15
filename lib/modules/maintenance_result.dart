@@ -1,14 +1,14 @@
-ï»¿import 'maintenance_task.dart';
+import 'maintenance_task.dart';
 import 'dart:convert';
 
-/// ç»´æŠ¤çŠ¶æ€æšä¸¾
+/// Î¬»¤×´Ì¬Ã¶¾Ù
 enum MaintenanceStatus {
   success,
   failed,
   partialSuccess
 }
 
-/// ç»´æŠ¤ç»“æœç±»
+/// Î¬»¤½á¹ûÀà
 class MaintenanceResult {
   final String id;
   final DateTime timestamp;
@@ -32,7 +32,7 @@ class MaintenanceResult {
     this.errorInfo,
   });
 
-  /// è½¬æ¢ä¸ºMap
+  /// ×ª»»ÎªMap
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -47,12 +47,12 @@ class MaintenanceResult {
     };
   }
 
-  /// ä»Mapåˆ›å»ºå®ä¾‹
+  /// ´ÓMap´´½¨ÊµÀı
   factory MaintenanceResult.fromMap(Map<String, dynamic> map) {
     return MaintenanceResult(
       id: map['id'],
       timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
-      tasks: (map['tasks'] as List<dynamic>).map((taskMap) => MaintenanceTask.fromMap(taskMap)).toList(), // è½¬æ¢ä»»åŠ¡åˆ—è¡¨
+      tasks: (map['tasks'] as List<dynamic>).map((taskMap) => MaintenanceTask.fromMap(taskMap)).toList(), // ×ª»»ÈÎÎñÁĞ±í
       status: MaintenanceStatus.values[map['status']],
       processedItems: map['processedItems'] ?? 0,
       removedItems: map['removedItems'] ?? 0,
@@ -62,12 +62,11 @@ class MaintenanceResult {
     );
   }
 
-  /// è½¬æ¢ä¸ºJSONå­—ç¬¦ä¸²
+  /// ×ª»»ÎªJSON×Ö·û´®
   String toJson() => json.encode(toMap());
 
-  /// ä»JSONå­—ç¬¦ä¸²åˆ›å»ºå®ä¾‹
+  /// ´ÓJSON×Ö·û´®´´½¨ÊµÀı
   factory MaintenanceResult.fromJson(String jsonString) {
     return MaintenanceResult.fromMap(json.decode(jsonString));
   }
-}\n\n
-
+}}\n\n

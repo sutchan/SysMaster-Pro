@@ -1,8 +1,8 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
-import '../models/app_config.dart' show LogLevel;
+import '../config/app_config.dart' show LogLevel;
 import '../utils/config_manager.dart';
 import 'log_manager.dart';
 
@@ -535,7 +535,8 @@ class TaskScheduler {
     await _executeTask(task);
   }
 
-  /// 鑾峰彇鎵€鏈変换鍔?  List<ScheduledTask> getAllTasks() {
+  /// 鑾峰彇鎵€鏈変换鍔?
+  List<ScheduledTask> getAllTasks() {
     return List.from(_tasks);
   }
 

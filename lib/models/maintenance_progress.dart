@@ -1,7 +1,8 @@
-﻿import '../modules/maintenance_task.dart';
+import '../modules/maintenance_task.dart';
 import 'dart:core';
 
-/// 缂佸瓨濮㈣繘搴︾猾?class MaintenanceProgress {
+/// Maintenance progress class
+class MaintenanceProgress {
   final String taskId;
   final String taskName;
   final MaintenanceTaskType taskType;
@@ -24,7 +25,8 @@ import 'dart:core';
     this.bytesFreed = 0,
   }) : timestamp = timestamp ?? DateTime.now();
 
-  /// 閸掓稑缂撹繘搴﹂弴瀛樻煀鐎圭偘绶?  MaintenanceProgress update({
+  /// Update maintenance progress
+  MaintenanceProgress update({
     double? progress,
     String? statusMessage,
     int? processedItems,
