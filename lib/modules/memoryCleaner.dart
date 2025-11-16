@@ -1938,13 +1938,16 @@ class MemoryCleaner {
           throw OperationCanceledError('虚拟内存优化已取�?);
         }
 
-        // ʹ��purge命令优化内存，也会影响虚拟内�?        await runExecutableArguments('sudo', ['purge']);
+        // 使用purge命令优化内存，也会影响虚拟内存
+        await runExecutableArguments('sudo', ['purge']);
 
-        // ���是否取消操�?        if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('虚拟内存优化已取�?);
+        // 检查是否取消操作
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('虚拟内存优化已取消');
         }
 
-        // 重新启动动态页面文件服�?        await runExecutableArguments('sudo', [
+        // 重新启动动态页面文件服务
+        await runExecutableArguments('sudo', [
           'launchctl',
           'unload',
           '-w',
@@ -1959,14 +1962,18 @@ class MemoryCleaner {
 
         LogManager.logInfo('macOS虚拟内存优化完成', 'MemoryCleaner');
       } else if (!kIsWeb && io.Platform.isLinux) {
-        // 在Linux上优化虚拟内�?        // ���是否取消操�?        if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('虚拟内存优化已取�?);
+        // 在Linux上优化虚拟内存
+        // 检查是否取消操作
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('虚拟内存优化已取消');
         }
 
-        // 同步所有文件系统缓�?        await runExecutableArguments('sync', []);
+        // 同步所有文件系统缓存
+        await runExecutableArguments('sync', []);
 
-        // ���是否取消操�?        if (_currentOperation?.isCanceled ?? false) {
-          throw OperationCanceledError('虚拟内存优化已取�?);
+        // 检查是否取消操作
+        if (_currentOperation?.isCanceled ?? false) {
+          throw OperationCanceledError('虚拟内存优化已取消');
         }
 
         // 临时�ر�交换空间，然后重新打开，以优化交换空间占用
@@ -2438,10 +2445,11 @@ class MemoryCleaner {
             LogManager.logInfo('应用缓存����完成', 'MemoryCleaner');
           }
         } catch (e) {
-          LogManager.logWarning('����应用缓存����: $e', 'MemoryCleaner');
+          LogManager.logWarning('清理应用缓存失败: $e', 'MemoryCleaner');
         }
 
-        // ����特定浏览器缓�?       LogManager.logInfo('����浏览器缓�?, 'MemoryCleaner');
+        // 清理特定浏览器缓存
+        LogManager.logInfo('清理浏览器缓存', 'MemoryCleaner');
         final appCachePaths = [
           '$userHome/Library/Caches/com.apple.Safari',
           '$userHome/Library/Caches/Google/Chrome',
@@ -2452,7 +2460,7 @@ class MemoryCleaner {
 
         for (final path in appCachePaths) {
           if (_currentOperation?.isCanceled ?? false) {
-            throw OperationCanceledError('macOS特定�文件�����已取�?);
+            throw OperationCanceledError('macOS特定文件清理已取消');
           }
 
           final appCacheDir = io.Directory(path);
