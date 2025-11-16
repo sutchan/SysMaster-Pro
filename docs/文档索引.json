@@ -1,0 +1,132 @@
+﻿{
+  "project_name": "SysMaster-Pro",
+  "project_version": "1.0.0",
+  "update_time": "2024-10-20",
+  "documents": [
+    {
+      "category": "鏂囨。鎸囧崡",
+      "path": "01_鏂囨。鎸囧崡/README.md",
+      "title": "鏂囨。鎸囧崡",
+      "description": "椤圭洰鏂囨。浣撶郴鎸囧崡鍜屼娇鐢ㄨ鏄?,
+      "type": "guide"
+    },
+    {
+      "category": "椤圭洰鎻忚堪",
+      "path": "02_椤圭洰鎻忚堪/README.md",
+      "title": "椤圭洰鎻忚堪",
+      "description": "椤圭洰姒傝堪銆佺洰鏍囧拰浠峰€煎畾浣?,
+      "type": "overview"
+    },
+    {
+      "category": "绯荤粺鏋舵瀯",
+      "path": "03_绯荤粺鏋舵瀯/README.md",
+      "title": "绯荤粺鏋舵瀯",
+      "description": "椤圭洰鐨勭郴缁熸灦鏋勮璁″拰鎶€鏈爤璇存槑",
+      "type": "architecture"
+    },
+    {
+      "category": "鍔熻兘妯″潡",
+      "path": "04_鍔熻兘妯″潡/README.md",
+      "title": "鍔熻兘妯″潡姒傝",
+      "description": "鍚勫姛鑳芥ā鍧楃殑姒傝堪鍜屽叧绯?,
+      "type": "module"
+    },
+    {
+      "category": "鍔熻兘妯″潡",
+      "path": "04_鍔熻兘妯″潡/鍐呭瓨娓呯悊妯″潡.md",
+      "title": "鍐呭瓨娓呯悊妯″潡",
+      "description": "鍐呭瓨浼樺寲鍜屾竻鐞嗙浉鍏冲姛鑳借鏄?,
+      "type": "module"
+    },
+    {
+      "category": "鍔熻兘妯″潡",
+      "path": "04_鍔熻兘妯″潡/鎬ц兘鐩戞帶妯″潡.md",
+      "title": "鎬ц兘鐩戞帶妯″潡",
+      "description": "绯荤粺鎬ц兘鐩戞帶鍜屽垎鏋愬姛鑳?,
+      "type": "module"
+    },
+    {
+      "category": "鍔熻兘妯″潡",
+      "path": "04_鍔熻兘妯″潡/鏃ュ織绠＄悊妯″潡.md",
+      "title": "鏃ュ織绠＄悊妯″潡",
+      "description": "绯荤粺鏃ュ織鏀堕泦鍜屽垎鏋愬姛鑳?,
+      "type": "module"
+    },
+    {
+      "category": "鍔熻兘妯″潡",
+      "path": "04_鍔熻兘妯″潡/绯荤粺淇℃伅鐩戞帶妯″潡.md",
+      "title": "绯荤粺淇℃伅鐩戞帶妯″潡",
+      "description": "绯荤粺纭欢鍜岃蒋浠朵俊鎭洃鎺?,
+      "type": "module"
+    },
+    {
+      "category": "鍔熻兘妯″潡",
+      "path": "04_鍔熻兘妯″潡/绯荤粺娓呯悊妯″潡.md",
+      "title": "绯荤粺娓呯悊妯″潡",
+      "description": "绯荤粺鍨冨溇鏂囦欢娓呯悊鍔熻兘",
+      "type": "module"
+    },
+    {
+      "category": "鍔熻兘妯″潡",
+      "path": "04_鍔熻兘妯″潡/缃戠粶鐩戞帶妯″潡.md",
+      "title": "缃戠粶鐩戞帶妯″潡",
+      "description": "缃戠粶杩炴帴鍜屾€ц兘鐩戞帶鍔熻兘",
+      "type": "module"
+    },
+    {
+      "category": "鍔熻兘妯″潡",
+      "path": "04_鍔熻兘妯″潡/杩涚▼绠＄悊妯″潡.md",
+      "title": "杩涚▼绠＄悊妯″潡",
+      "description": "绯荤粺杩涚▼鐩戞帶鍜岀鐞嗗姛鑳?,
+      "type": "module"
+    },
+    {
+      "category": "鎶€鏈枃妗?,
+      "path": "05_鎶€鏈枃妗?README.md",
+      "title": "鎶€鏈枃妗?,
+      "description": "椤圭洰鐩稿叧鎶€鏈粏鑺傚拰瀹炵幇鏂囨。",
+      "type": "technical"
+    },
+    {
+      "category": "瀹夎閮ㄧ讲",
+      "path": "06_瀹夎閮ㄧ讲/README.md",
+      "title": "瀹夎閮ㄧ讲鎸囧崡",
+      "description": "椤圭洰瀹夎鍜岄儴缃茶鏄?,
+      "type": "installation"
+    },
+    {
+      "category": "娴嬭瘯鏂囨。",
+      "path": "07_娴嬭瘯鏂囨。/README.md",
+      "title": "娴嬭瘯鏂囨。",
+      "description": "娴嬭瘯璁″垝銆佹祴璇曠敤渚嬪拰娴嬭瘯缁撴灉",
+      "type": "testing"
+    },
+    {
+      "category": "閮ㄧ讲鏂囨。",
+      "path": "08_閮ㄧ讲鏂囨。/README.md",
+      "title": "閮ㄧ讲鏂囨。",
+      "description": "璇︾粏鐨勯儴缃叉祦绋嬪拰閰嶇疆璇存槑",
+      "type": "deployment"
+    },
+    {
+      "category": "杩愮淮鏂囨。",
+      "path": "09_杩愮淮鏂囨。/README.md",
+      "title": "杩愮淮鏂囨。",
+      "description": "绯荤粺杩愮淮鍜岀淮鎶ょ浉鍏虫枃妗?,
+      "type": "operation"
+    },
+    {
+      "category": "闄勫綍",
+      "path": "10_闄勫綍/README.md",
+      "title": "闄勫綍",
+      "description": "鍏朵粬琛ュ厖璇存槑鏂囨。",
+      "type": "appendix"
+    }
+  ],
+  "meta": {
+    "author": "Sut",
+    "contact": "https://github.com/sutchan",
+    "encoding": "UTF-8",
+    "generator": "SysMaster-Pro Documentation Generator"
+  }
+}

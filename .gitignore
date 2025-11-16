@@ -1,51 +1,53 @@
-﻿# 缂栬瘧杈撳嚭鐩綍
+# 编译输出目录
 /bin
 /obj
 /build/*
 !/build/.gitkeep
 
-# 骞冲彴鐗瑰畾鐨勬瀯寤鸿緭鍑?/build/windows
+# 平台特定的构建输出
+/build/windows
 /build/android
 /build/ios
 /build/macos
 /build/linux
 /build/web
 
-# Flutter 缂撳瓨
+# Flutter 缓存
 .pub-cache
 .pub
 .dart_tool
 .flutter-plugins
 .flutter-plugins-dependencies
 
-# Android 鏋勫缓杈撳嚭
+# Android 构建输出
 android/.gradle
 android/build
 android/app/build
 *.iml
 
-# iOS 鏋勫缓杈撳嚭
+# iOS 构建输出
 ios/Pods
 ios/Runner.xcworkspace
 
-# macOS 鏋勫缓杈撳嚭
+# macOS 构建输出
 macos/Pods
 macos/Flutter/GeneratedPluginRegistrant.swift
 macos/Runner.xcworkspace
 
-# Windows 鏋勫缓杈撳嚭
+# Windows 构建输出
 windows/flutter/ephemeral
 windows/flutter/generated_plugin_registrant.cc
-windows/flutter/generated_plugin_registrant.h
+windows/flutter/generated_registrant.h
 windows/flutter/generated_plugins.cmake
 windows/out
 
-# 鍖呯洰褰?/packages
+# 包目录
+/packages
 
-# 娴嬭瘯缁撴灉
+# 测试结果
 /TestResults
 
-# 涓存椂鏂囦欢
+# 临时文件
 *.suo
 *.ntvs*
 *.njsproj
@@ -55,50 +57,48 @@ windows/out
 *.userosscache
 *.sln.docstates
 
-# 鏃ュ織鏂囦欢
+# 日志文件
 *.log
 app_log.txt
 
-# 鐜鍙橀噺鏂囦欢
+# 环境变量文件
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 
-# 鎿嶄綔绯荤粺鏂囦欢
+# 操作系统文件
 .DS_Store
 Thumbs.db
 
-# IDE鏂囦欢
+# IDE文件
 .idea/
 .vscode/
 .history/
 
-# 鍏朵粬涓存椂鏂囦欢
+# 其他临时文件
 *.swp
 *.swo
 *~
 
-# 浠ｇ爜鐢熸垚鏂囦欢
+# 代码生成文件
 *.generated.cs
 *.g.cs
 
-# 鏈湴鍖栨枃浠?*.resx
+# 本地化文件
+*.resx
 *.resources
 *.resource
 
-# 涓嶈蹇界暐椤圭洰閰嶇疆鏂囦欢
+# 不要忽略项目配置文件
 !.gitignore
 !.editorconfig
 !*.sln
 !*.csproj
 !*.code-workspace
-
-# 鏂囨。鏂囦欢澶癸紙涓嶅拷鐣ワ級
 !docs/
 /.vs
-/docs
 /android
 /macos
 /web
@@ -106,5 +106,9 @@ Thumbs.db
 *.code-workspace
 *.csproj
 *.lock
-/output\n*.bak\n/.trae\n
+/output
+*.bak
+/.trae
 /test
+build_log.txt
+修复报告.md

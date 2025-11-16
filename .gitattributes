@@ -1,45 +1,49 @@
-﻿# 鑷姩妫€娴嬫枃鏈枃浠跺苟鎵цLF瑙勮寖鍖?* text=auto
+﻿# 自动检测文本文件并执行LF规范化
+* text=auto
 
-# 鐗瑰畾鏂囦欢绫诲瀷鐨勮缃?*.cs   text diff=csharp
+# 指定文件类型的设置
+*.cs   text diff=csharp
 *.vb   text diff=vb
 *.resx text
 *.csproj text merge=union
 *.sln  text merge=union eol=crlf
 
-# 鍥惧儚鏂囦欢涓嶅仛LF瑙勮寖鍖?*.png  binary
+# 图像文件不做LF规范化
+*.png  binary
 *.jpg  binary
 *.gif  binary
 *.ico  binary
 
-# 閰嶇疆鏂囦欢
+# 配置文件
 *.config text
 *.settings text
 *.xml text
 *.xsd text
 
-# 鏂囨。鏂囦欢
+# 文档文件
 *.md text
 *.txt text
 *.rtf text
 *.docx binary
 *.pdf binary
 
-# 鏈湴鍖栨枃浠?*.resx text
+# 本地化文件
+*.resx text
 *.resources binary
 *.resource binary
 
-# 缂栬瘧杈撳嚭鏂囦欢
+# 编译输出文件
 *.dll binary
 *.exe binary
 *.pdb binary
 *.suo binary
 *.cache binary
 
-# IDE鏂囦欢
+# IDE文件
 *.user binary
 *.sln.docstates binary
 
-# 蹇界暐琛屽熬宸紓
+# 强制使用Windows行尾
 *.cs -text eol=crlf
 *.vb -text eol=crlf
 *.csproj -text eol=crlf
