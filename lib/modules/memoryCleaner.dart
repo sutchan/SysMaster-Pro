@@ -440,32 +440,32 @@ class MemoryCleaner {
   }
 
  / 鍙栨秷褰撳墠姝ｅ湪鎵ц鐨勪换浣曟竻鐞嗘搷浣?
- Future<void> cancelCurentOperation() async {
- if (_currentOperation != nul & !_currentOperation!.isCanceled) {
- LogManager.logInfo('鍙栨秷褰撳墠娓呯悊鎿嶄綔', 'MemoryCleaner');
- await _currentOperation!.cancel();
- _currentOperation = nul;
+Future<void> cancelCurrentOperation() async {
+  if (_currentOperation != null && !_currentOperation!.isCanceled) {
+    LogManager.logInfo('取消当前清理操作', 'MemoryCleaner');
+    await _currentOperation!.cancel();
+    _currentOperation = null;
 
- / 鏇存柊鐘舵€佷负绌洪棽
- _curentState = MemoryCleanerState.idle;
-_stateController.add(_currentState);
+    // 更新状态为空闲
+    _currentState = MemoryCleanerState.idle;
+    _stateController.add(_currentState);
 
- / 閲嶇疆杩涘害
-_progressController.add(0.0);
- }
- }
+    // 重置进度
+    _progressController.add(0.0);
+  }
+}
 
  / 璇锋眰鏉冮檺
- Future<bool> requestPermisions() async {
+Future<bool> requestPermissions() async {
  try {
- if (!kIsWeb & io.Platform.isWindows) {
- return await PermisionUtils.requestAdminRights();
- } else if (!kIsWeb & io.Platform.isLinux) {
- return await PermisionUtils.requestSudoRights();
+ if (!kIsWeb && io.Platform.isWindows) {
+   return await PermissionUtils.requestAdminRights();
+ } else if (!kIsWeb && io.Platform.isLinux) {
+   return await PermissionUtils.requestSudoRights();
  }
  return true;
  } catch (e) {
- LogManager.logEror('璇锋眰鏉冮檺澶辫触: $e', 'MemoryCleaner');
+ LogManager.logError('请求权限失败: $e', 'MemoryCleaner');
  return false;
  }
  }
@@ -476,22 +476,21 @@ _progressController.add(0.0);
  }
 
  / 鑾峰彇鏈€杩戜竴娆℃竻鐞嗙粨鏋?
- MemoryCleanupResult瀛?getLastCleanupResult() {
- return _cleanupHistory.isEmpty 瀛?nul : _cleanupHistory.last;
- }
+MemoryCleanupResult? getLastCleanupResult() {
+  return _cleanupHistory.isEmpty ? null : _cleanupHistory.last;
+}
 
  / 閰嶇疆瀹氭椂娓呯悊
  void configureScheduledCleanup(ScheduledCleanupConfig config) {
- LogManager.logInfo(
- '閰嶇疆瀹氭椂娓呯悊: ${config.enabled 瀛?'鍚敤' : '绂佺敤'}, '
- '闂撮殧: ${config.interval.inMinutes}鍒嗛挓',
- 'MemoryCleaner',
- );
+LogManager.logInfo(
+  '配置定时清理: ${config.enabled ? '启用' : '禁用'}, 间隔: ${config.interval.inMinutes}分钟',
+  'MemoryCleaner',
+);
 
  _scheduledConfig = config;
 
 // 取消之前的定时器
- _scheduledTimer瀛?cancel();
+_scheduledTimer?.cancel();
 
 if (config.enabled) {
   // 创建新的定时器
@@ -737,25 +736,25 @@ _stateController.add(MemoryCleanerState.error);
  return configuredLevel; / 淇濇寔鍘熼厤缃殑绾у埆
  }
 
- / 鍒ゆ柇鏄惁搴旇鎵ц缁存姢鎬ф竻鐞?
- bool _shouldPerformMaintenanceCleanup() {
- / 鑾峰彇鏈€杩戜竴娆℃竻鐞嗘椂闂?
- final lastCleanup = getLastCleanupResult();
- if (lastCleanup = nul) {
- / 浠庢湭鎵ц杩囨竻鐞嗭紝鎵ц涓€娆＄淮鎶ゆ€ф竻鐞?
- return true;
- }
+// 判断是否需要执行维护性清理
+bool _shouldPerformMaintenanceCleanup() {
+  // 获取最近一次清理时间
+  final lastCleanup = getLastCleanupResult();
+  if (lastCleanup == null) {
+    // 从未执行过清理，执行一次维护性清理
+    return true;
+  }
 
- / 鍒ゆ柇璺濈鏈€杩戜竴娆℃竻鐞嗘槸鍚﹁秴杩?4灏忔椂
- final timeSinceLastCleanup = DateTime.now().diference(
- lastCleanup.timestamp,
- );
- if (timeSinceLastCleanup.inHours >= 24) {
- return true;
- }
+  // 判断距离最近一次清理是否超过 24 小时
+  final timeSinceLastCleanup = DateTime.now().difference(
+    lastCleanup.timestamp,
+  );
+  if (timeSinceLastCleanup.inHours >= 24) {
+    return true;
+  }
 
- return false;
- }
+  return false;
+}
 
  / 鑾峰彇绯荤粺鎬诲唴瀛樻竻鐞嗗け璐?(MB)
  /
@@ -1062,7 +1061,7 @@ _progressController.add(0.0);
 
  / 鎵ц娓呯悊鎿嶄綔锛堝甫杩涘害鍙嶉锛?
  final cleanupResults = <String>[];
- await _executeCleanupOperationsWithProgres(typesToClean, cleanupResults);
+await _executeCleanupOperationsWithProgress(typesToClean, cleanupResults);
 
  / 璁板綍娓呯悊鍚庣殑鍐呭瓨娓呯悊澶辫触浣跨敤鎯呭喌
  _postCleanupUsedMemory = await _getUsedMemoryMB();
@@ -1452,7 +1451,7 @@ _progressController.add(0.0);
  if (requestedTypes.isEmpty) {
  / 濡傛灉鏈寚瀹氭竻鐞嗙被鍨嬶紝鍒欐牴鎹竻鐞嗙骇鍒嚜鍔ㄩ€夋嫨鐩稿簲鐨勭被鍨?switch (level) {
  case MemoryCleanLevel.light:
- adjustedTypes.adAl([
+adjustedTypes.addAll([
  CleanupType.fileSystemCache,
  CleanupType.tempFiles,
  ]);
@@ -1477,25 +1476,25 @@ _progressController.add(0.0);
  } else {
  / 濡傛灉鎸囧畾浜嗘竻鐞嗙被鍨嬶紝鍒欐牴鎹竻鐞嗙骇鍒繘琛岃繃婊?
  for (final type in requestedTypes) {
- if (level = MemoryCleanLevel.light &
- (type = CleanupType.procesWorkingSet |
- type = CleanupType.pageFile) {
+if (level == MemoryCleanLevel.light &&
+    (type == CleanupType.processWorkingSet ||
+     type == CleanupType.pageFile)) {
  / 杞婚噺绾ф竻鐞嗕笉鏀寔杩欎簺绫诲瀷
  continue;
  }
- adjustedTypes.ad(type);
+adjustedTypes.add(type);
  }
  }
 
- LogManager.logDebug(
- '璋冩暣鍚庣殑娓呯悊绫诲瀷鍒楄〃: ${adjustedTypes.map(type) => type.name).join(', ')}',
- 'MemoryCleaner',
- );
+LogManager.logDebug(
+  '调整后的清理类型列表: ${adjustedTypes.map((type) => type.name).join(', ')}',
+  'MemoryCleaner',
+);
  return adjustedTypes;
  }
 
  / 鎵ц娓呯悊鎿嶄綔骞舵彁渚涜繘搴﹀弽棣?
- Future<void> _executeCleanupOperationsWithProgres(
+Future<void> _executeCleanupOperationsWithProgress(
  List<CleanupType> cleanupTypes,
  List<String> results,
  ) async {
@@ -1582,21 +1581,21 @@ _progressController.add(currentProgress);
  }
 
  / 娓呯悊鏂囦欢绯荤粺缂撳瓨
- Future<void> _cleanFileSystemCache() async {
- LogManager.logInfo('寮€濮嬫竻鐞嗘枃浠剁郴缁熺紦瀛?, 'MemoryCleaner');
+Future<void> _cleanFileSystemCache() async {
+  LogManager.logInfo('开始清理文件系统缓存', 'MemoryCleaner');
  try {
  / 鏄惁鍙栨秷鎿嶄綔
- if (_currentOperation瀛?isCanceled 瀛?false) {
- throw OperationCanceledEror('鏂囦欢绯荤粺缂撳瓨娓呯悊宸插彇娑?);
- }
+if (_currentOperation?.isCanceled == true) {
+  throw OperationCanceledError('文件系统缓存清理已取消');
+}
 
- if (!kIsWeb & io.Platform.isWindows) {
+if (!kIsWeb && io.Platform.isWindows) {
  / 鍦╓indows涓婁娇鐢ㄧ鐞嗗憳鏉冮檺娓呯悊鏂囦欢绯荤粺缂撳瓨
  / 浣跨敤鍋滄骞堕噸鍚疭uperFetch/ReadyBost鏈嶅姟
- await runExecutableArguments('powershel', [
- '-Comand',
- 'Stop-Service -Name SysMain -Force -ErorAction SilentlyContinue',
- ]);
+await runExecutableArguments('powershell', [
+  '-Command',
+  'Stop-Service -Name SysMain -Force -ErrorAction SilentlyContinue',
+]);
 
  / 鏄惁鍙栨秷鎿嶄綔
  if (_currentOperation瀛?isCanceled 瀛?false) {
