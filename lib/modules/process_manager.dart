@@ -1,11 +1,11 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'package:process_run/process_run.dart' as pr;
-import './log_manager.dart';
+import '../utils/log_manager.dart';
 
 /// 进程优先级枚举
 enum ProcessPriority {
@@ -145,10 +145,10 @@ class ProcessManager {
   /// 更新进程状态（响应/无响应）
   Future<void> _updateProcessStates(List<ProcessInfo> processes) async {
     LogManager.logInfo('开始更新进程状态', 'ProcessManager');
-    
+
     // 使用异步并行处理提高性能
     final futures = <Future<void>>[];
-    
+
     for (final process in processes) {
       futures.add(Future(() async {
         try {
@@ -176,7 +176,7 @@ class ProcessManager {
           }
       }));
     }
-    
+
     // 等待所有异步任务完成
     await Future.wait(futures);
   }
@@ -205,7 +205,7 @@ class ProcessManager {
         "Get-Process | Select-Object Id, Name, Path, WorkingSet, CPU, StartTime, Description, @{Name='ParentId'; Expression={\$_.Parent.Id}} | ConvertTo-Json -Depth 2"
       ]);
 
-      // 鐟欙絾鐎絁SON缂佹挻鐏?      try {
+      // 解析JSON数据      try {
         final jsonData = result.stdout.toString().trim();
         if (jsonData.isNotEmpty && jsonData != 'null') {
           final dynamic processesJson = jsonDecode(jsonData);
@@ -223,10 +223,10 @@ class ProcessManager {
                       processJson['Description'] as String? ?? '';
                   final parentProcessId = processJson['ParentId'] as int? ?? 0;
 
-                  // 璁＄畻鍐呭瓨使用閲?杞崲涓篗B)
+                  // 计算内存使用量(转换为MB)
                   final memoryUsageMB = (workingSet / (1024 * 1024)).round();
 
-                  // 纭繚CPU使用鐜囦笉涓鸿礋
+                  // 确保CPU使用率不为负
                   final cpuUsagePercent = (cpu < 0 ? 0 : cpu).toDouble();
 
                   // 处理启动时间
@@ -242,7 +242,7 @@ class ProcessManager {
                     startTime = DateTime.now();
                   }
 
-                  // 濞ｈ濮炴潻娑氣柤娣団剝浼呴崚鏉垮灙鐞?                  processes.add(ProcessInfo(
+                  // 创建进程信息对象                  processes.add(ProcessInfo(
                     processId: processId,
                     processName: processName,
                     executablePath: executablePath,
@@ -269,10 +269,10 @@ class ProcessManager {
       try {
         // 使用另一个PowerShell命令获取进程的用户名信息
         final script = '''
-        Get-Process | 
+        Get-Process |
         ForEach-Object {
           \$processId = \$_.Id
-          \$ownerInfo = Get-WmiObject -Class Win32_Process -Filter "ProcessId=\$processId" | 
+          \$ownerInfo = Get-WmiObject -Class Win32_Process -Filter "ProcessId=\$processId" |
                       Select-Object -ExpandProperty GetOwner
           \$_.UserName = if (\$ownerInfo) { \$ownerInfo.User } else { '未知用户' }
           \$_ | Select-Object Id, UserName
@@ -343,7 +343,7 @@ class ProcessManager {
       // 获取进程父进程ID信息
       final ppidResult = await pr.runExecutableArguments('ps', ['-eo', 'pid,ppid,comm']);
       final Map<int, int> processParentMap = {};
-      
+
       if (ppidResult.exitCode == 0) {
         final ppidLines = ppidResult.stdout.toString().split('\n');
         for (final line in ppidLines) {
@@ -371,7 +371,7 @@ class ProcessManager {
               final pid = int.parse(parts[1]);
               final cpuUsage = double.parse(parts[2]);
               final memoryUsageStr = parts[5];
-              
+
               // 解析内存使用量（支持不同单位：M/G/K）
               int memoryUsageMB = 0;
               if (memoryUsageStr.endsWith('M')) {
@@ -394,7 +394,7 @@ class ProcessManager {
 
               // 获取进程名称
               String processName = parts[10];
-              
+
               // 对于非Web平台处理命令行参数
               String fullCommand = '';
               if (parts.length > 10) {
@@ -407,14 +407,14 @@ class ProcessManager {
                   processName = fullCommand.split(' ')[0];
                 }
               }
-              
+
               final parentProcessId = processParentMap[pid] ?? 0;
-              
+
               // 获取更详细的进程信息：可执行文件路径、启动时间和描述
               String executablePath = '';
               DateTime startTime = DateTime.now();
               String description = '';
-              
+
               try {
                 // 获取进程的可执行文件路径 - MacOS使用ps -o comm=
                 if (io.Platform.isMacOS) {
@@ -423,7 +423,7 @@ class ProcessManager {
                     '-p', pid.toString()
                   ]);
                   executablePath = pathResult.stdout.toString().trim();
-                  
+
                   // 如果comm=输出不包含路径，尝试使用lsof获取完整路径
                   if (!executablePath.contains('/')) {
                     final lsofResult = await pr.runExecutableArguments('lsof', [
@@ -444,7 +444,7 @@ class ProcessManager {
                     }
                   }
                 }
-                
+
                 // 获取进程启动时间 - 使用ps -o lstart
                 final startResult = await pr.runExecutableArguments('ps', [
                   '-o', 'lstart=',
@@ -461,7 +461,7 @@ class ProcessManager {
                       final day = int.parse(dateParts[2]);
                       final timeParts = dateParts[3].split(':');
                       final year = int.parse(dateParts[4]);
-                      
+
                       if (month != null && timeParts.length >= 2) {
                         startTime = DateTime(
                           year,
@@ -477,7 +477,7 @@ class ProcessManager {
                     LogManager.logDebug('解析进程启动时间错误: $e', 'ProcessManager');
                   }
                 }
-                
+
                 // 根据可执行文件路径生成进程描述，MacOS应用程序使用更友好的名称
                 if (executablePath.isNotEmpty) {
                   description = executablePath;
@@ -526,7 +526,7 @@ class ProcessManager {
 
     return processes;
   }
-  
+
   /// 将月份名称转换为月份数字
   int? _getMonthNumber(String monthName) {
     final monthMap = {
@@ -634,7 +634,7 @@ class ProcessManager {
           if (processesJson is List) {
             for (var process in processesJson) {
               // 解析JSON数据创建ProcessInfo对象              final processId = process['Id'] ?? 0;
-              
+
               // 获取完整的进程信息              final fullProcessInfo = await getProcessById(processId);
               if (fullProcessInfo != null) {
                 unresponsiveProcesses.add(fullProcessInfo);
@@ -662,7 +662,7 @@ class ProcessManager {
           if (parts.length >= 7) {
             final processId = int.tryParse(parts[0]) ?? 0;
             final state = parts[6];
-            
+
             // 检查进程状态是否为停止(T)或僵尸(Z)状态            if (state.contains('T') || state.contains('Z')) {
               final fullProcessInfo = await getProcessById(processId);
               if (fullProcessInfo != null) {
@@ -714,14 +714,14 @@ class ProcessManager {
   /// 检查进程是否无响应
   Future<bool> isProcessNotResponding(int processId) async {
     LogManager.logInfo('检查进程ID: $processId 是否无响应', 'ProcessManager');
-    
+
     try {
       if (!kIsWeb && io.Platform.isWindows) {
         // Windows平台使用PowerShell检查进程响应状态        final result = await pr.runExecutableArguments('powershell', [
           '-Command',
           "\$process = Get-Process -Id $processId -ErrorAction SilentlyContinue; if (\$process) { \$process.Responding -eq \$false } else { \$false }"
         ]);
-        
+
         final output = result.stdout.toString().trim().toLowerCase();
         return output == 'true';
       } else if (!kIsWeb && io.Platform.isMacOS) {
@@ -730,14 +730,14 @@ class ProcessManager {
           // 检查进程是否正在运行          if (!await isProcessRunning(processId)) {
             return false;
           }
-          
+
           // 获取进程名称
           final nameResult = await pr.runExecutableArguments('ps', [
             '-o', 'comm=',
             '-p', processId.toString()
           ]);
           final processName = nameResult.stdout.toString().trim();
-          
+
           // 使用AppleScript检查应用程序UI响应状态
           // 注：仅对具有UI界面的应用程序有效，后台进程无法通过此方式检测          final appleScript = '''
             tell application "System Events"
@@ -750,18 +750,18 @@ class ProcessManager {
               end if
             end tell
           ''';
-          
+
           final scriptResult = await pr.runExecutableArguments('osascript', [
             '-e', appleScript
           ]);
-          
+
           return scriptResult.stdout.toString().trim().toLowerCase() == 'true';
         } catch (e) {
             // AppleScript检测失败时，使用ps命令检查进程状态          final stateResult = await pr.runExecutableArguments('ps', [
             '-o', 'state=',
             '-p', processId.toString()
           ]);
-          
+
           final state = stateResult.stdout.toString().trim();
           // 检查进程状态是否为停止(T)或僵尸(Z)状态
           return state.contains('T') || state.contains('Z');
@@ -774,7 +774,7 @@ class ProcessManager {
           '-o', 'state=',
           '-p', processId.toString()
         ]);
-        
+
         final state = stateResult.stdout.toString().trim();
           // 检查进程状态是否为停止(T)或僵尸(Z)状态
         return state.contains('T') || state.contains('Z');
@@ -782,7 +782,7 @@ class ProcessManager {
     } catch (e) {
       LogManager.logDebug('检查进程无响应状态失败: $e', 'ProcessManager');
     }
-    
+
     return false;
   }
 
@@ -851,7 +851,7 @@ class ProcessManager {
           '-Command',
           'Stop-Process -Id $processId -Force -ErrorAction Stop'
         ]);
-        
+
         LogManager.logInfo('Windows强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
         return result.exitCode == 0;
       } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
@@ -859,7 +859,7 @@ class ProcessManager {
           '-9',
           processId.toString()
         ]);
-        
+
         LogManager.logInfo('Unix强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
         return result.exitCode == 0;
       }
@@ -967,8 +967,9 @@ class ProcessManager {
     }
   }
 
-  /// 閺嶈宓佹潻娑氣柤閸氬秶袨閼惧嘲褰囨潻娑氣柤閸掓銆?  Future<List<ProcessInfo>> getProcessesByName(String processName) async {
-    LogManager.logInfo('閼惧嘲褰囨潻娑氣柤閸氬秶袨娑? $processName 閻ㄥ嫯绻樼粙瀣灙鐞?, 'ProcessManager');
+  /// 根据进程名称获取进程列表
+  Future<List<ProcessInfo>> getProcessesByName(String processName) async {
+    LogManager.logInfo('根据名称查找进程: $processName', 'ProcessManager');
 
     try {
       final processes = await getRunningProcesses();
@@ -978,15 +979,16 @@ class ProcessManager {
               .contains(processName.toLowerCase()))
           .toList();
     } catch (e) {
-      LogManager.logError('閺嶈宓侀崥宥囆為懢宄板絿鏉╂稓鈻奸崚妤勩€冮敊璇? $e', 'ProcessManager');
+      LogManager.logError('根据名称查找进程失败: $e', 'ProcessManager');
       return [];
     }
   }
 
-  /// 缂佸牊顒涢幐鍥х暰閸氬秶袨閻ㄥ嫭澧嶉張澶庣箻缁?  Future<int> terminateProcessesByName(String processName,
+  /// 根据进程名称终止进程
+  Future<int> terminateProcessesByName(String processName,
       {bool force = false}) async {
     LogManager.logInfo(
-        '缂佸牊顒涙潻娑氣柤閸氬秶袨娑? $processName 閻ㄥ嫭澧嶉張澶庣箻缁? 瀵搫鍩? $force', 'ProcessManager');
+        '根据名称终止进程: $processName, 强制模式: $force', 'ProcessManager');
 
     try {
       // 妫€娴嬨儲妲搁崥锔胯礋缁崵绮洪崗鎶芥暛鏉╂稓鈻?      if (_isSystemCriticalProcessName(processName)) {
@@ -1056,7 +1058,7 @@ class ProcessManager {
   /// 根据名称检查是否为系统关键进程
   bool _isSystemCriticalProcessName(String processName) {
     final lowerName = processName.toLowerCase();
-    
+
     // 系统关键进程名称列表 - 涵盖Windows、macOS和Linux平台
     final criticalProcessNames = [
       // Windows系统关键进程      'System',
@@ -1094,7 +1096,7 @@ class ProcessManager {
 
   /// 閺嬪嫬缂撴潻娑氣柤閺嶆垹绮ㄩ弸?  Future<List<ProcessNode>> buildProcessTree() async {
     LogManager.logInfo('瀵偓婵鐎楦跨箻缁嬪鐖?, 'ProcessManager');
-    
+
     try {
       final processes = await getRunningProcesses();
       final processMap = <int, ProcessInfo>{};
@@ -1115,7 +1117,7 @@ class ProcessManager {
 
       // 构建进程树结构      for (final process in processes) {
         final node = nodes[process.processId]!;
-        
+
         // 查找父进程        final parentProcess = processMap[process.parentProcessId];
         if (parentProcess != null) {
           final parentNode = nodes[process.parentProcessId];
@@ -1131,7 +1133,7 @@ class ProcessManager {
       }
 
       // 根节点按进程ID排序      rootNodes.sort((a, b) => a.process.processId.compareTo(b.process.processId));
-      
+
       LogManager.logInfo('成功构建进程树，包含 ${rootNodes.length} 个根进程', 'ProcessManager');
       return rootNodes;
     } catch (e) {
@@ -1142,13 +1144,13 @@ class ProcessManager {
 
   /// 获取指定父进程ID的所有子进程  Future<List<ProcessInfo>> getChildProcesses(int parentProcessId) async {
     LogManager.logInfo('获取父进程ID: $parentProcessId 的子进程', 'ProcessManager');
-    
+
     try {
       final processes = await getRunningProcesses();
       final childProcesses = processes
           .where((process) => process.parentProcessId == parentProcessId)
           .toList();
-      
+
       LogManager.logInfo('找到 ${childProcesses.length} 个子进程', 'ProcessManager');
       return childProcesses;
     } catch (e) {
@@ -1160,22 +1162,22 @@ class ProcessManager {
   /// 终止整个进程树，包括所有子进程和父进程
   Future<int> terminateProcessTree(int processId, {bool force = false}) async {
     LogManager.logInfo('终止进程树，进程ID: $processId, 强制终止: $force', 'ProcessManager');
-    
+
     int terminatedCount = 0;
-    
+
     try {
       // 获取所有子进程
       final childProcesses = await getChildProcesses(processId);
-      
+
       // 递归终止所有子进程      for (final childProcess in childProcesses) {
         terminatedCount += await terminateProcessTree(childProcess.processId, force: force);
       }
-      
+
       // 最后终止父进程      final success = await terminateProcess(processId, force: force);
       if (success) {
         terminatedCount++;
       }
-      
+
       LogManager.logInfo('成功终止进程树中的 $terminatedCount 个进程', 'ProcessManager');
       return terminatedCount;
     } catch (e) {
@@ -1185,4 +1187,3 @@ class ProcessManager {
   }
 }
 \n\n
-

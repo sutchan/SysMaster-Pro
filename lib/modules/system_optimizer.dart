@@ -1,7 +1,7 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
-import './log_manager.dart';
+import '../utils/log_manager.dart';
 import '../modules/memory_cleaner.dart' as memory_cleaner;
 import '../modules/memory_cleaner.dart' show OperationCanceledError;
 import '../modules/process_manager.dart';
@@ -123,7 +123,9 @@ class SystemOptimizer {
 
     try {
       // 使用配置来决定执行哪些优化任务
-      final config = await ConfigManager.loadConfig();
+      final configManager = ConfigManager();
+      await configManager.initialize();
+      final config = configManager.config;
 
       // 记录优化前的系统状态
       await _logSystemState('优化前');
@@ -220,7 +222,9 @@ class SystemOptimizer {
     resetCanceledState(); // 重置取消状态
 
     try {
-      final config = await ConfigManager.loadConfig();
+      final configManager = ConfigManager();
+      await configManager.initialize();
+      final config = configManager.config;
 
       // 根据任务名称执行对应的优化
       switch (taskName) {

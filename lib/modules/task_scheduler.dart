@@ -397,7 +397,7 @@ class TaskScheduler {
         return next;
         
       case TaskFrequency.monthly:
-        // 绠€鍗曞鐞嗭細涓嬩釜鏈堢殑鍚屼竴澶╋紝濡傛灉涓嶅瓨鍦ㄥ垯使用鏈堟湯
+        // 简单处理：下个月的同一天，如果不存在则使用月末
         int year = now.year;
         int month = now.month + 1;
         
@@ -416,7 +416,7 @@ class TaskScheduler {
         var next = DateTime(year, month, day,
             nextRunTime.hour, nextRunTime.minute, nextRunTime.second);
             
-        // 濡傛灉鏃堕棿杩樻槸灏忎簬绛変簬鐜板湪锛屽垯鍐嶅姞涓€涓湀
+        // 如果时间还是小于等于现在，则再加一个月
         if (next.isBefore(now) || next.isAtSameMomentAs(now)) {
           month++;
           if (month > 12) {
@@ -444,20 +444,21 @@ class TaskScheduler {
   }
 }
 
-/// 浠诲姟鎵ц缁撴灉绫?class TaskExecutionResult {
+/// 任务执行结果类
+class TaskExecutionResult {
   /// 是否成功
   final bool success;
   
-  /// 閿欒娑堟伅
+  /// 错误消息
   final String errorMessage;
   
-  /// 鎵ц鏃堕棿锛堟绉掞級
+  /// 执行时间(毫秒)
   final int executionTimeMs;
   
-  /// 棰濆缁撴灉数据
+  /// 额外结果数据
   final Map<String, dynamic> resultData;
   
-  /// 鏋勯€犲嚱鏁?  TaskExecutionResult({
+  /// 构造函数  TaskExecutionResult({
     required this.success,
     this.errorMessage = '',
     this.executionTimeMs = 0,
@@ -475,22 +476,24 @@ class TaskScheduler {
   }
 }
 
-/// 浠诲姟鎵ц鍘嗗彶璁板綍绫?class TaskExecutionHistory {
-  /// 鎵цID
+/// 任务执行历史记录类
+class TaskExecutionHistory {
+  /// 执行ID
   final String executionId;
   
-  /// 浠诲姟ID
+  /// 任务ID
   final String taskId;
   
-  /// 寮€濮嬫椂闂?  final DateTime startTime;
+  /// 开始时间
+  final DateTime startTime;
   
-  /// 缁撴潫鏃堕棿
+  /// 结束时间
   final DateTime endTime;
   
-  /// 鎵ц缁撴灉
+  /// 执行结果
   final TaskExecutionResult result;
   
-  /// 鏋勯€犲嚱鏁?  TaskExecutionHistory({
+  /// 构造函数  TaskExecutionHistory({
     required this.executionId,
     required this.taskId,
     required this.startTime,
@@ -498,7 +501,7 @@ class TaskScheduler {
     required this.result,
   });
 
-  /// 杞崲涓篗ap
+  /// 转换为Map
   Map<String, dynamic> toMap() {
     return {
       'executionId': executionId,
@@ -509,7 +512,7 @@ class TaskScheduler {
     };
   }
 
-  /// 浠嶮ap鍒涘缓瀹炰緥
+  /// 从Map创建实例
   factory TaskExecutionHistory.fromMap(Map<String, dynamic> map) {
     return TaskExecutionHistory(
       executionId: map['executionId'],
@@ -526,41 +529,41 @@ class TaskScheduler {
   }
 }
 
-/// 浠诲姟璋冨害鍣ㄧ被
+/// 任务调度器类
 class TaskScheduler {
-  // 鍗曚緥妯″紡
+  // 单例模式
   static final TaskScheduler _instance = TaskScheduler._internal();
   factory TaskScheduler() => _instance;
 
-  // 绉佹湁鏋勯€犲嚱鏁?  TaskScheduler._internal() {
+  // 私有构造函数  TaskScheduler._internal() {
     _loadTasks();
     _initializeScheduler();
-    LogManager.logInfo('瀹氭椂浠诲姟璋冨害鍣ㄥ垵濮嬪寲瀹屾垚', 'TaskScheduler');
+    LogManager.logInfo('定时任务调度器初始化完成', 'TaskScheduler');
   }
 
-  // 浠诲姟鍒楄〃
+  // 任务列表
   final List<ScheduledTask> _tasks = [];
   
-  // 鎵ц鍘嗗彶璁板綍
+  // 执行历史记录
   final List<TaskExecutionHistory> _executionHistory = [];
   
-  // 瀹氭椂鍣?  Timer? _schedulerTimer;
+  // 定时器  Timer? _schedulerTimer;
   
-  // 浠诲姟鎵ц鎺у埗鍣?  final StreamController<TaskExecutionHistory> _executionController = 
+  // 任务执行控制器  final StreamController<TaskExecutionHistory> _executionController = 
       StreamController<TaskExecutionHistory>.broadcast();
 
-  /// 鑾峰彇浠诲姟鎵ц娴?  Stream<TaskExecutionHistory> get executionStream => _executionController.stream;
+  /// 获取任务执行流  Stream<TaskExecutionHistory> get executionStream => _executionController.stream;
 
-  /// 鍒濆鍖栬皟搴﹀櫒
+  /// 初始化调度器
   void _initializeScheduler() {
-    // 姣忓垎閽熸鏌ヤ竴娆′换鍔?    _schedulerTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
+    // 每分钟检查一次任务执行    _schedulerTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
       _checkAndExecuteTasks();
     });
     
-    // 绔嬪嵆鎵ц涓€娆℃鏌?    _checkAndExecuteTasks();
+    // 立即执行一次检查    _checkAndExecuteTasks();
   }
 
-  /// 检测ュ苟鎵ц鍒版湡浠诲姟
+  /// 检测并执行到期任务
   void _checkAndExecuteTasks() {
     final now = DateTime.now();
     
@@ -573,16 +576,16 @@ class TaskScheduler {
     }
   }
 
-  /// 鎵ц浠诲姟
+  /// 执行任务
   Future<void> _executeTask(ScheduledTask task) async {
-    LogManager.logInfo('寮€濮嬫墽琛屼换鍔? ${task.name} (ID: ${task.id})', 'TaskScheduler');
+    LogManager.logInfo('开始执行任务: ${task.name} (ID: ${task.id})', 'TaskScheduler');
     
     final executionId = 'exec_${DateTime.now().millisecondsSinceEpoch}_${task.id}';
     final startTime = DateTime.now();
     TaskExecutionResult? result;
     
     try {
-      // 鏍规嵁浠诲姟绫诲瀷鎵ц涓嶅悓鐨勬搷浣?      switch (task.type) {
+      // 根据任务类型执行不同的操作      switch (task.type) {
         case TaskType.systemMaintenance:
           result = await _executeSystemMaintenanceTask(task);
           break;
@@ -599,10 +602,10 @@ class TaskScheduler {
           result = await _executeMonitoringTask(task);
           break;
         default:
-          throw Exception('鏈煡鐨勪换鍔＄被鍨? ${task.type}');
+          throw Exception('未知的任务类型: ${task.type}');
       }
     } catch (e) {
-      LogManager.logError('浠诲姟鎵ц错误: $e', 'TaskScheduler');
+      LogManager.logError('任务执行错误: $e', 'TaskScheduler');
       result = TaskExecutionResult(
         success: false,
         errorMessage: e.toString(),
@@ -620,11 +623,11 @@ class TaskScheduler {
           result: result.copyWith(executionTimeMs: executionTimeMs),
         );
         
-        // 鏇存柊浠诲姟鐘舵€?        final updatedTask = task.copyWith(
+        // 更新任务状态        final updatedTask = task.copyWith(
           lastRunTime: startTime,
           lastStatus: result.success ? TaskStatus.completed : TaskStatus.failed,
           nextRunTime: task.frequency == TaskFrequency.once 
-              ? DateTime.fromMillisecondsSinceEpoch(0) // 涓€娆℃€т换鍔℃爣璁颁负宸插畬鎴?              : task.calculateNextRunTime(),
+              ? DateTime.fromMillisecondsSinceEpoch(0) // 一次性任务标记为已完成              : task.calculateNextRunTime(),
         );
         
         _updateTask(updatedTask);
@@ -632,73 +635,73 @@ class TaskScheduler {
         _executionController.add(history);
         
         LogManager.logInfo(
-          '浠诲姟鎵ц瀹屾垚: ${task.name}, 鐘舵€? ${result.success ? '成功' : '错误'}, 鑰楁椂: ${executionTimeMs}ms', 
+          '任务执行完成: ${task.name}, 状态: ${result.success ? '成功' : '错误'}, 耗时: ${executionTimeMs}ms', 
           'TaskScheduler'
         );
       }
     }
   }
 
-  /// 鎵ц绯荤粺缁存姢浠诲姟
+  /// 执行系统维护任务
   Future<TaskExecutionResult> _executeSystemMaintenanceTask(ScheduledTask task) async {
-    // 杩欓噷闇€瑕侀泦鎴愮郴缁熺淮鎶ゆā鍧?    // 鏆傛椂杩斿洖妯℃嫙缁撴灉
+    // 这里需要集成系统维护模块    // 临时返回模拟结果
     return TaskExecutionResult(
       success: true,
       resultData: {'maintenanceType': task.parameters['maintenanceType'] ?? 'general'},
     );
   }
 
-  /// 鎵ц鍒嗘瀽浠诲姟
+  /// 执行分析任务
   Future<TaskExecutionResult> _executeAnalysisTask(ScheduledTask task) async {
-    // 鏆傛椂杩斿洖妯℃嫙缁撴灉
+    // 临时返回模拟结果
     return TaskExecutionResult(
       success: true,
-      resultData: {'analysisResult': '绯荤粺鐘舵€佹甯?},
+      resultData: {'analysisResult': '系统状态良好'},
     );
   }
 
-  /// 鎵ц鑷畾涔夎剼鏈换鍔?  Future<TaskExecutionResult> _executeCustomScriptTask(ScheduledTask task) async {
-    // 瀹夊叏检测ュ拰鎵ц鑷畾涔夎剼鏈?    // 鏆傛椂杩斿洖妯℃嫙缁撴灉
+  /// 执行自定义脚本任务  Future<TaskExecutionResult> _executeCustomScriptTask(ScheduledTask task) async {
+    // 安全检测和执行自定义脚本    // 临时返回模拟结果
     return TaskExecutionResult(
       success: true,
-      resultData: {'scriptOutput': '鑴氭湰鎵ц成功'},
+      resultData: {'scriptOutput': '脚本执行成功'},
     );
   }
 
-  /// 鎵ц清理浠诲姟
+  /// 执行清理任务
   Future<TaskExecutionResult> _executeCleanupTask(ScheduledTask task) async {
-    // 鏆傛椂杩斿洖妯℃嫙缁撴灉
+    // 临时返回模拟结果
     return TaskExecutionResult(
       success: true,
       resultData: {'cleanedSpaceMB': 1024, 'filesCleaned': 156},
     );
   }
 
-  /// 鎵ц鐩戞帶浠诲姟
+  /// 执行监控任务
   Future<TaskExecutionResult> _executeMonitoringTask(ScheduledTask task) async {
-    // 鏆傛椂杩斿洖妯℃嫙缁撴灉
+    // 临时返回模拟结果
     return TaskExecutionResult(
       success: true,
-      resultData: {'monitoringData': '绯荤粺鐩戞帶数据宸叉敹闆?},
+      resultData: {'monitoringData': '系统监控数据已采集'},
     );
   }
 
-  /// 娣诲姞浠诲姟
+  /// 添加任务
   String addTask(ScheduledTask task) {
     _tasks.add(task);
     _saveTasks();
-    LogManager.logInfo('娣诲姞浠诲姟: ${task.name} (ID: ${task.id})', 'TaskScheduler');
+    LogManager.logInfo('添加任务: ${task.name} (ID: ${task.id})', 'TaskScheduler');
     return task.id;
   }
 
-  /// 鏇存柊浠诲姟
+  /// 更新任务
   void updateTask(ScheduledTask task) {
     _updateTask(task);
     _saveTasks();
-    LogManager.logInfo('鏇存柊浠诲姟: ${task.name} (ID: ${task.id})', 'TaskScheduler');
+    LogManager.logInfo('更新任务: ${task.name} (ID: ${task.id})', 'TaskScheduler');
   }
 
-  /// 鍐呴儴鏇存柊浠诲姟鏂规硶
+  /// 内部更新任务方法
   void _updateTask(ScheduledTask task) {
     final index = _tasks.indexWhere((t) => t.id == task.id);
     if (index != -1) {
@@ -706,43 +709,42 @@ class TaskScheduler {
     }
   }
 
-  /// 鍒犻櫎浠诲姟
+  /// 删除任务
   void deleteTask(String taskId) {
     _tasks.removeWhere((task) => task.id == taskId);
     _saveTasks();
-    LogManager.logInfo('鍒犻櫎浠诲姟: $taskId', 'TaskScheduler');
+    LogManager.logInfo('删除任务: $taskId', 'TaskScheduler');
   }
 
-  /// 启用/绂佺敤浠诲姟
+  /// 启用/禁用任务
   void toggleTaskEnabled(String taskId, bool enabled) {
     final index = _tasks.indexWhere((task) => task.id == taskId);
     if (index != -1) {
       _tasks[index] = _tasks[index].copyWith(isEnabled: enabled);
       _saveTasks();
       LogManager.logInfo(
-        '${enabled ? '启用' : '绂佺敤'}浠诲姟: ${_tasks[index].name} (ID: $taskId)', 
+        '${enabled ? '启用' : '禁用'}任务: ${_tasks[index].name} (ID: $taskId)', 
         'TaskScheduler'
       );
     }
   }
 
-  /// 鎵嬪姩鎵ц浠诲姟
+  /// 手动执行任务
   Future<void> executeTaskManually(String taskId) async {
-    final task = _tasks.firstWhere((t) => t.id == taskId, orElse: () => throw Exception('浠诲姟涓嶅瓨鍦?));
+    final task = _tasks.firstWhere((t) => t.id == taskId, orElse: () => throw Exception('任务不存在'));
     await _executeTask(task);
   }
 
-  /// 鑾峰彇鎵€鏈変换鍔?
-  List<ScheduledTask> getAllTasks() {
+  /// 获取所有任务  List<ScheduledTask> getAllTasks() {
     return List.from(_tasks);
   }
 
-  /// 鑾峰彇浠诲姟
+  /// 获取任务
   ScheduledTask? getTask(String taskId) {
     return _tasks.firstWhere((task) => task.id == taskId, orElse: () => null);
   }
 
-  /// 鑾峰彇浠诲姟鎵ц鍘嗗彶
+  /// 获取任务执行历史
   List<TaskExecutionHistory> getTaskHistory(String taskId, {int limit = 10}) {
     return _executionHistory
         .where((history) => history.taskId == taskId)
@@ -752,45 +754,45 @@ class TaskScheduler {
         .toList();
   }
 
-  /// 娣诲姞鎵ц鍘嗗彶
+  /// 添加执行历史
   void _addExecutionHistory(TaskExecutionHistory history) {
     _executionHistory.add(history);
     
-    // 鍙繚鐣欐渶杩?000鏉″巻鍙茶褰?    if (_executionHistory.length > 1000) {
+    // 只保存最近1000条历史记录    if (_executionHistory.length > 1000) {
       _executionHistory.removeRange(0, _executionHistory.length - 1000);
     }
     
     _saveExecutionHistory();
   }
 
-  /// 淇濆瓨浠诲姟鍒板瓨鍌?  void _saveTasks() {
+  /// 保存任务到存储  void _saveTasks() {
     try {
       final tasksData = json.encode(_tasks.map((task) => task.toMap()).toList());
       ConfigManager.saveValue('scheduledTasks', tasksData);
     } catch (e) {
-      LogManager.logError('淇濆瓨浠诲姟错误: $e', 'TaskScheduler');
+      LogManager.logError('保存任务错误: $e', 'TaskScheduler');
     }
   }
 
-  /// 鍔犺浇浠诲姟
+  /// 加载任务
   void _loadTasks() {
     try {
       final tasksData = ConfigManager.getValue('scheduledTasks');
       if (tasksData != null) {
         final List<dynamic> tasksJson = json.decode(tasksData);
         _tasks.addAll(tasksJson.map((json) => ScheduledTask.fromMap(json)));
-        LogManager.logInfo('鍔犺浇浜?${_tasks.length} 涓换鍔?, 'TaskScheduler');
+        LogManager.logInfo('加载了 ${_tasks.length} 个任务', 'TaskScheduler');
       }
     } catch (e) {
-      LogManager.logError('鍔犺浇浠诲姟错误: $e', 'TaskScheduler');
+      LogManager.logError('加载任务错误: $e', 'TaskScheduler');
       _tasks.clear();
     }
   }
 
-  /// 淇濆瓨鎵ц鍘嗗彶
+  /// 保存执行历史
   void _saveExecutionHistory() {
     try {
-      // 鍙繚瀛樻渶杩?00鏉″巻鍙茶褰?      final historyToSave = _executionHistory
+      // 只保存最近100条历史记录      final historyToSave = _executionHistory
           .reversed
           .take(100)
           .map((history) => history.toMap())
@@ -799,11 +801,11 @@ class TaskScheduler {
       final historyData = json.encode(historyToSave);
       ConfigManager.saveValue('taskExecutionHistory', historyData);
     } catch (e) {
-      LogManager.logError('淇濆瓨鎵ц鍘嗗彶错误: $e', 'TaskScheduler');
+      LogManager.logError('保存执行历史错误: $e', 'TaskScheduler');
     }
   }
 
-  /// 鍔犺浇鎵ц鍘嗗彶
+  /// 加载执行历史
   void _loadExecutionHistory() {
     try {
       final historyData = ConfigManager.getValue('taskExecutionHistory');
@@ -812,15 +814,15 @@ class TaskScheduler {
         _executionHistory.addAll(historyJson.map((json) => TaskExecutionHistory.fromMap(json)));
       }
     } catch (e) {
-      LogManager.logError('鍔犺浇鎵ц鍘嗗彶错误: $e', 'TaskScheduler');
+      LogManager.logError('加载执行历史错误: $e', 'TaskScheduler');
       _executionHistory.clear();
     }
   }
 
-  /// 鍋滄璋冨害鍣?  void stop() {
+  /// 停止调度器  void stop() {
     _schedulerTimer?.cancel();
     _executionController.close();
-    LogManager.logInfo('瀹氭椂浠诲姟璋冨害鍣ㄥ凡鍋滄', 'TaskScheduler');
+    LogManager.logInfo('定时任务调度器已停止', 'TaskScheduler');
   }
 }
 

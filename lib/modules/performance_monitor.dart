@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../utils/system_monitor_util.dart';
-import 'log_manager.dart' as log;
+import '../modules/log_manager.dart' as log;
 import 'dart:io' as io;
 // 根据平台条件导入文件系统库
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
@@ -235,33 +235,14 @@ class SystemPerformanceData {
           DateTime.now(),
     );
   }
-}
 
-/// 性能监控服务类
-/// 负责采集系统性能数据、触发性能警报等
-class PerformanceMonitor {
-  /// 构造函数
-  PerformanceMonitor();
-
-  /// 启动性能监控
-  /// 此处可以添加启动监控的逻辑，例如定时采集数据
-  void startMonitoring() {
-    // TODO: 实现性能监控启动逻辑
-    print('Performance monitoring started.');
-  }
-
-  /// 停止性能监控
-  /// 此处可以添加停止监控的逻辑
-  void stopMonitoring() {
-    // TODO: 实现性能监控停止逻辑
-    print('Performance monitoring stopped.');
-  }
-}
+  /// 转为可读字符串，便于日志与调试
+  @override
   String toString() {
     return '''
 CPU使用率: ${cpuUsage.toStringAsFixed(1)}%
 GPU使用率: ${gpuUsage.toStringAsFixed(1)}%
-内存: ${usedMemory}MB/${totalMemory}MB (${(usedMemory / totalMemory * 100).toStringAsFixed(1)}%)
+内存: ${usedMemory}MB/${totalMemory}MB (${totalMemory > 0 ? (usedMemory / totalMemory * 100).toStringAsFixed(1) : '0.0'}%)
 磁盘: ${diskUsed}MB/${diskTotal}MB (${diskUsage.toStringAsFixed(1)}%)
 磁盘读写: 读 ${diskReadSpeed.toStringAsFixed(1)}KB/s, 写 ${diskWriteSpeed.toStringAsFixed(1)}KB/s
 网络: 发送 ${networkSent}B, 接收 ${networkReceived}B
@@ -269,6 +250,9 @@ GPU使用率: ${gpuUsage.toStringAsFixed(1)}%
 ''';
   }
 }
+
+/// 性能监控器类
+/// 负责采集系统性能数据、触发性能警报等
 
 /// 性能监控器类
 class PerformanceMonitor {
@@ -413,6 +397,37 @@ class PerformanceMonitor {
     }
   }
 
+  /// 启动性能监控
+  /// 当尚未初始化时将进行初始化，并启动定时采集
+  void startMonitoring() {
+    try {
+      if (!_initialized) {
+        initialize();
+        return;
+      }
+      _performanceTimer?.cancel();
+      _performanceTimer =
+          Timer.periodic(Duration(seconds: _samplingInterval), (timer) {
+        _updatePerformanceData();
+      });
+      log.LogManager.logInfo('性能监控已启动', 'PerformanceMonitor');
+    } catch (e) {
+      log.LogManager.logError('启动性能监控失败: $e', 'PerformanceMonitor');
+    }
+  }
+
+  /// 停止性能监控
+  /// 取消定时器但保留历史与配置
+  void stopMonitoring() {
+    try {
+      _performanceTimer?.cancel();
+      _performanceTimer = null;
+      log.LogManager.logInfo('性能监控已停止', 'PerformanceMonitor');
+    } catch (e) {
+      log.LogManager.logError('停止性能监控失败: $e', 'PerformanceMonitor');
+    }
+  }
+
   /// 更新性能监控器设置
   void updateSettings(
       {int? samplingInterval,
@@ -527,7 +542,8 @@ class PerformanceMonitor {
       double cpuUsage = 0.0;
       if (_enableCpuMonitoring) {
         try {
-          cpuUsage = await SystemMonitorUtil.getCpuUsage();
+          final monitor = SystemMonitorUtil();
+          cpuUsage = await monitor.getCpuUsage();
           // 确保CPU使用率在有效范围内
           cpuUsage = cpuUsage.clamp(0.0, 100.0);
         } catch (e) {
@@ -542,10 +558,12 @@ class PerformanceMonitor {
       int freeMemory = 0;
       if (_enableMemoryMonitoring) {
         try {
-          final memoryInfo = await SystemMonitorUtil.getMemoryInfo();
-          totalMemory = memoryInfo['totalMemory'] as int? ?? 0;
-          usedMemory = memoryInfo['usedMemory'] as int? ?? 0;
-          freeMemory = memoryInfo['freeMemory'] as int? ?? 0;
+          final monitor = SystemMonitorUtil();
+          final totalBytes = await monitor.getTotalMemory();
+          final usedBytes = await monitor.getUsedMemory();
+          totalMemory = (totalBytes / (1024 * 1024)).toInt();
+          usedMemory = (usedBytes / (1024 * 1024)).toInt();
+          freeMemory = totalMemory - usedMemory;
 
           // 验证内存数据的合理性
           if (totalMemory < 0) totalMemory = 0;
@@ -559,9 +577,9 @@ class PerformanceMonitor {
         } catch (e) {
           log.LogManager.logError('获取内存信息失败: $e', 'PerformanceMonitor');
           // 使用默认值
-          totalMemory = 8 * 1024 * 1024 * 1024; // 8GB
-          usedMemory = 4 * 1024 * 1024 * 1024; // 4GB
-          freeMemory = 4 * 1024 * 1024 * 1024;
+          totalMemory = 8192; // MB
+          usedMemory = 4096; // MB
+          freeMemory = 4096; // MB
         }
       }
 
@@ -678,9 +696,9 @@ class PerformanceMonitor {
 
       return SystemPerformanceData(
         cpuUsage: cpuUsage,
-        totalMemory: totalMemory ~/ (1024 * 1024), // 转换为MB
-        usedMemory: usedMemory ~/ (1024 * 1024),
-        freeMemory: freeMemory ~/ (1024 * 1024),
+        totalMemory: totalMemory,
+        usedMemory: usedMemory,
+        freeMemory: freeMemory,
         diskUsage: diskUsage,
         diskTotal: diskTotal,
         diskUsed: diskUsed,

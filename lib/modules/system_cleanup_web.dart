@@ -1,82 +1,10 @@
-import 'dart:async';
-import 'package:flutter/foundation.dart' show kIsWeb;
+﻿import 'dart:async';
 import './log_manager.dart';
-
-/// 清理结果类
-class CleanupResult {
-  final bool success;
-  final int cleanedFiles;
-  final int freedSpaceBytes;
-  final List<String> cleanedPaths;
-  final String? errorMessage;
-  final bool isCanceled;
-
-  CleanupResult({
-    required this.success,
-    this.cleanedFiles = 0,
-    this.freedSpaceBytes = 0,
-    this.cleanedPaths = const [],
-    this.errorMessage,
-    this.isCanceled = false,
-  });
-}
-
-/// 清理计划频率枚举
-enum ScheduleFrequency { daily, weekly, monthly, onSystemStartup }
-
-/// 浏览器类型枚举
-enum BrowserType { chrome, edge, firefox, safari, internetExplorer }
-
-/// 浏览器数据类型枚举
-enum BrowserDataType { cache, cookies, history, downloads, formData, passwords }
-
-/// 清理选项配置类
-class CleanupOptions {
-  final List<String> directories;
-  final List<String> fileExtensions;
-  final bool includeSubdirectories;
-  final int fileAgeDays;
-  final bool useSecureDelete;
-  final int secureDeletePasses;
-  final List<String> protectedPaths;
-  final bool followSymlinks;
-  final int maxFileSizeMB;
-
-  CleanupOptions({
-    this.directories = const [],
-    this.fileExtensions = const [],
-    this.includeSubdirectories = true,
-    this.fileAgeDays = 30,
-    this.useSecureDelete = false,
-    this.secureDeletePasses = 3,
-    this.protectedPaths = const [],
-    this.followSymlinks = false,
-    this.maxFileSizeMB = 1024,
-  });
-}
-
-/// 清理任务类
-class CleanupTask {
-  String id;
-  String name;
-  String description;
-  CleanupOptions options;
-  bool isEnabled;
-  ScheduleFrequency? frequency;
-
-  CleanupTask({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.options,
-    this.isEnabled = true,
-    this.frequency,
-  });
-}
+import './system_cleanup.dart'; // 导入统一的接口和类定义
 
 /// SystemCleanup的Web版本实现
 class SystemCleanup {
-  /// 清理娴忚鍣ㄦ暟鎹殑Web版本瀹炵幇
+  /// 清理浏览器数据的Web版本实现
   Future<CleanupResult> cleanBrowserData({
     required BrowserType browser,
     required List<BrowserDataType> dataTypes,
@@ -120,16 +48,23 @@ class SystemCleanup {
     );
   }
 
-  // 其他需要方法的Web版本实现...
-  Future<List<CleanupTask>> loadTasks() async {
+  /// 加载清理任务的Web版本实现
+  Future<List<CleanupSchedule>> loadTasks() async {
+    LogManager.logInfo('Web平台加载清理任务', 'SystemCleanup');
     return [];
   }
 
-  Future<bool> saveTask(CleanupTask task) async {
+  /// 保存清理任务的Web版本实现
+  Future<bool> saveTask(CleanupSchedule task) async {
+    LogManager.logInfo('Web平台保存清理任务: ${task.name}', 'SystemCleanup');
+    LogManager.logWarning('Web平台不支持保存清理任务', 'SystemCleanup');
     return false;
   }
 
+  /// 删除清理任务的Web版本实现
   Future<bool> deleteTask(String taskId) async {
+    LogManager.logInfo('Web平台删除清理任务: $taskId', 'SystemCleanup');
+    LogManager.logWarning('Web平台不支持删除清理任务', 'SystemCleanup');
     return false;
   }
 }

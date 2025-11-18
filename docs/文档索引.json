@@ -4,122 +4,129 @@
   "update_time": "2024-10-20",
   "documents": [
     {
-      "category": "鏂囨。鎸囧崡",
-      "path": "01_鏂囨。鎸囧崡/README.md",
-      "title": "鏂囨。鎸囧崡",
-      "description": "椤圭洰鏂囨。浣撶郴鎸囧崡鍜屼娇鐢ㄨ鏄?,
+      "category": "文档指南",
+      "path": "01_文档指南/README.md",
+      "title": "文档指南",
+      "description": "项目文档体系指南和使用说明",
       "type": "guide"
     },
     {
-      "category": "椤圭洰鎻忚堪",
-      "path": "02_椤圭洰鎻忚堪/README.md",
-      "title": "椤圭洰鎻忚堪",
-      "description": "椤圭洰姒傝堪銆佺洰鏍囧拰浠峰€煎畾浣?,
-      "type": "overview"
+      "category": "开发文档",
+      "path": "02_开发文档/README.md",
+      "title": "开发文档",
+      "description": "开发相关文档和规范",
+      "type": "development"
     },
     {
-      "category": "绯荤粺鏋舵瀯",
-      "path": "03_绯荤粺鏋舵瀯/README.md",
-      "title": "绯荤粺鏋舵瀯",
-      "description": "椤圭洰鐨勭郴缁熸灦鏋勮璁″拰鎶€鏈爤璇存槑",
+      "category": "系统架构",
+      "path": "03_系统架构/README.md",
+      "title": "系统架构",
+      "description": "项目的系统架构设计和功能模块说明",
       "type": "architecture"
     },
     {
-      "category": "鍔熻兘妯″潡",
-      "path": "04_鍔熻兘妯″潡/README.md",
-      "title": "鍔熻兘妯″潡姒傝",
-      "description": "鍚勫姛鑳芥ā鍧楃殑姒傝堪鍜屽叧绯?,
+      "category": "功能模块",
+      "path": "04_功能模块/README.md",
+      "title": "功能模块概览",
+      "description": "各功能模块的说明和关联",
       "type": "module"
     },
     {
-      "category": "鍔熻兘妯″潡",
-      "path": "04_鍔熻兘妯″潡/鍐呭瓨娓呯悊妯″潡.md",
-      "title": "鍐呭瓨娓呯悊妯″潡",
-      "description": "鍐呭瓨浼樺寲鍜屾竻鐞嗙浉鍏冲姛鑳借鏄?,
+      "category": "功能模块",
+      "path": "04_功能模块/内存清理模块.md",
+      "title": "内存清理模块",
+      "description": "内存优化和清理相关功能说明",
       "type": "module"
     },
     {
-      "category": "鍔熻兘妯″潡",
-      "path": "04_鍔熻兘妯″潡/鎬ц兘鐩戞帶妯″潡.md",
-      "title": "鎬ц兘鐩戞帶妯″潡",
-      "description": "绯荤粺鎬ц兘鐩戞帶鍜屽垎鏋愬姛鑳?,
+      "category": "功能模块",
+      "path": "04_功能模块/性能监控模块.md",
+      "title": "性能监控模块",
+      "description": "系统性能监控和分析功能",
       "type": "module"
     },
     {
-      "category": "鍔熻兘妯″潡",
-      "path": "04_鍔熻兘妯″潡/鏃ュ織绠＄悊妯″潡.md",
-      "title": "鏃ュ織绠＄悊妯″潡",
-      "description": "绯荤粺鏃ュ織鏀堕泦鍜屽垎鏋愬姛鑳?,
+      "category": "功能模块",
+      "path": "04_功能模块/日志管理模块.md",
+      "title": "日志管理模块",
+      "description": "系统日志收集和分析功能",
       "type": "module"
     },
     {
-      "category": "鍔熻兘妯″潡",
-      "path": "04_鍔熻兘妯″潡/绯荤粺淇℃伅鐩戞帶妯″潡.md",
-      "title": "绯荤粺淇℃伅鐩戞帶妯″潡",
-      "description": "绯荤粺纭欢鍜岃蒋浠朵俊鎭洃鎺?,
+      "category": "功能模块",
+      "path": "04_功能模块/系统信息监控模块.md",
+      "title": "系统信息监控模块",
+      "description": "系统硬件和软件信息监控",
       "type": "module"
     },
     {
-      "category": "鍔熻兘妯″潡",
-      "path": "04_鍔熻兘妯″潡/绯荤粺娓呯悊妯″潡.md",
-      "title": "绯荤粺娓呯悊妯″潡",
-      "description": "绯荤粺鍨冨溇鏂囦欢娓呯悊鍔熻兘",
+      "category": "功能模块",
+      "path": "04_功能模块/系统清理模块.md",
+      "title": "系统清理模块",
+      "description": "系统垃圾文件清理功能",
       "type": "module"
     },
     {
-      "category": "鍔熻兘妯″潡",
-      "path": "04_鍔熻兘妯″潡/缃戠粶鐩戞帶妯″潡.md",
-      "title": "缃戠粶鐩戞帶妯″潡",
-      "description": "缃戠粶杩炴帴鍜屾€ц兘鐩戞帶鍔熻兘",
+      "category": "功能模块",
+      "path": "04_功能模块/网络监控模块.md",
+      "title": "网络监控模块",
+      "description": "网络连接和性能监控功能",
       "type": "module"
     },
     {
-      "category": "鍔熻兘妯″潡",
-      "path": "04_鍔熻兘妯″潡/杩涚▼绠＄悊妯″潡.md",
-      "title": "杩涚▼绠＄悊妯″潡",
-      "description": "绯荤粺杩涚▼鐩戞帶鍜岀鐞嗗姛鑳?,
+      "category": "功能模块",
+      "path": "04_功能模块/进程管理模块.md",
+      "title": "进程管理模块",
+      "description": "系统进程监控和管理功能",
       "type": "module"
     },
     {
-      "category": "鎶€鏈枃妗?,
-      "path": "05_鎶€鏈枃妗?README.md",
-      "title": "鎶€鏈枃妗?,
-      "description": "椤圭洰鐩稿叧鎶€鏈粏鑺傚拰瀹炵幇鏂囨。",
+      "category": "功能模块",
+      "path": "04_功能模块/启动项管理模块.md",
+      "title": "启动项管理模块",
+      "description": "系统启动项监控和管理功能",
+      "type": "module"
+    },
+    {
+      "category": "技术文档",
+      "path": "05_技术文档/README.md",
+      "title": "技术文档",
+      "description": "项目相关技术细节和实现文档",
       "type": "technical"
     },
     {
-      "category": "瀹夎閮ㄧ讲",
-      "path": "06_瀹夎閮ㄧ讲/README.md",
-      "title": "瀹夎閮ㄧ讲鎸囧崡",
-      "description": "椤圭洰瀹夎鍜岄儴缃茶鏄?,
+      "category": "安装部署",
+      "path": "06_安装部署/README.md",
+      "title": "安装部署指南",
+      "description": "项目安装和部署说明",
       "type": "installation"
     },
     {
-      "category": "娴嬭瘯鏂囨。",
-      "path": "07_娴嬭瘯鏂囨。/README.md",
-      "title": "娴嬭瘯鏂囨。",
-      "description": "娴嬭瘯璁″垝銆佹祴璇曠敤渚嬪拰娴嬭瘯缁撴灉",
+      "category": "测试文档",
+      "path": "07_测试文档/README.md",
+      "title": "测试文档",
+      "description": "测试方案、测试用例和测试结果",
       "type": "testing"
     },
     {
-      "category": "閮ㄧ讲鏂囨。",
-      "path": "08_閮ㄧ讲鏂囨。/README.md",
-      "title": "閮ㄧ讲鏂囨。",
-      "description": "璇︾粏鐨勯儴缃叉祦绋嬪拰閰嶇疆璇存槑",
+      "category": "部署文档",
+      "path": "08_部署文档/README.md",
+      "title": "部署文档",
+      "description": "详细的部署流程和配置说明",
       "type": "deployment"
     },
     {
-      "category": "杩愮淮鏂囨。",
-      "path": "09_杩愮淮鏂囨。/README.md",
-      "title": "杩愮淮鏂囨。",
-      "description": "绯荤粺杩愮淮鍜岀淮鎶ょ浉鍏虫枃妗?,
+      "category": "运维文档",
+      "path": "09_运维文档/README.md",
+      "title": "运维文档",
+      "description": "系统运维和维护相关文档",
       "type": "operation"
     },
     {
-      "category": "闄勫綍",
-      "path": "10_闄勫綍/README.md",
-      "title": "闄勫綍",
-      "description": "鍏朵粬琛ュ厖璇存槑鏂囨。",
+      "category": "附录",
+      "path": "10_附录/README.md",
+      "title": "附录",
+      "description": "其他补充说明文档",
       "type": "appendix"
     }
   ],

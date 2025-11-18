@@ -60,7 +60,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(title,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             ...children,
           ],
@@ -94,12 +96,11 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
         onRefresh: _refreshData,
         child: ListView(
           children: [
-            if (_loading)
-              const LinearProgressIndicator(minHeight: 2),
+            if (_loading) const LinearProgressIndicator(minHeight: 2),
             _buildInfoCard('系统', [
               _buildKV('操作系统', (sys['osName'] ?? '未知').toString()),
-                _buildKV('版本', (sys['osVersion'] ?? '未知').toString()),
-                _buildKV('架构', (sys['architecture'] ?? '未知').toString()),
+              _buildKV('版本', (sys['osVersion'] ?? '未知').toString()),
+              _buildKV('架构', (sys['architecture'] ?? '未知').toString()),
               _buildKV('运行时间(秒)', (sys['systemUptime'] ?? 0).toString()),
               _buildKV('主机名', (sys['hostname'] ?? '未知').toString()),
               _buildKV('浏览器', (sys['browserInfo'] ?? '').toString()),
@@ -108,13 +109,13 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
               _buildKV('CPU 型号', (hw['cpuModel'] ?? '未知').toString()),
               _buildKV('CPU 核心数', (hw['cpuCores'] ?? 0).toString()),
               _buildKV('内存总量(MB)', (hw['totalMemory'] ?? 0).toString()),
-                _buildKV('可用内存(MB)', (hw['availableMemory'] ?? 0).toString()),
+              _buildKV('可用内存(MB)', (hw['availableMemory'] ?? 0).toString()),
             ]),
             _buildInfoCard('磁盘', [
               ...(((hw['disks'] ?? []) as List)
                   .cast<Map<String, dynamic>>()
                   .map((d) => _buildKV(
-                        (d['mountPoint'] ?? d['name'] ?? '纾佺洏').toString(),
+                        (d['mountPoint'] ?? d['name'] ?? '磁盘').toString(),
                         '总 ${d['totalSpace'] ?? 0} MB / 可用 ${d['freeSpace'] ?? 0} MB',
                       ))
                   .toList()),
@@ -139,5 +140,3 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
     );
   }
 }
-
-
