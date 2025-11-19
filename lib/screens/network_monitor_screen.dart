@@ -201,7 +201,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
               ),
             ),
 
-            const SizedBox(height: 24)
+            const SizedBox(height: 24),
                         // 流量趋势
                         Card(
               elevation: 4,
@@ -489,7 +489,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
             const SizedBox(height: 24),
 
-            // DNS闁哄牆绉存慨鐔煎闯閵娿倓绻嗛柟?
+            // DNS 服务器
             Card(
               elevation: 4,
               child: Padding(
@@ -547,11 +547,10 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   }
 }
 
-// 婵炲鍔嶉崜浼存晬濮濅骏tworkStatus缂侇偉顕у﹢鐙絜tworkMonitorProvider濞戞搩鍘奸崙锛勭磼韫囨挾鏆板☉鏂款檧缁辨繃娼诲▎鎾虫濞戞挸绉撮崯鈧梺鎻掔Т椤﹁尙鈧鐭粻鐒卬
+// 网络数据模型
 class NetworkTrafficPoint {
   final DateTime timestamp;
-  final int value;
-  // 閻庢稒顨夋俊?缂佸濡皀
+  final int value; // 速率或流量值
   NetworkTrafficPoint(this.timestamp, this.value);
 }
 
