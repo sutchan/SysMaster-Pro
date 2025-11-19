@@ -387,6 +387,6 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
         ),
       )
     );
-  }
-}\n\n
+}
+}
 

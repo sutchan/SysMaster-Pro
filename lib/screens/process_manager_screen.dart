@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 // Process state and priority constants
-// 鏉╂稓鈻奸悩鑸碘偓浣哥埗闁?const String processStateRunning = 'running';
+// 进程状态常量
+const String processStateRunning = 'running';
 const String processStateStopped = 'stopped';
 const String processStateZombie = 'zombie';
 
-// 鏉╂稓鈻兼导妯哄帥缁狙冪埗闁?const String processPriorityLow = 'low';
+// 进程优先级常量
+const String processPriorityLow = 'low';
 const String processPriorityNormal = 'normal';
 const String processPriorityHigh = 'high';
 const String processPriorityRealtime = 'realtime';
@@ -62,8 +64,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       return;
     }
 
-    _processManager = null; // 閸忓牆鍨垫慨瀣娑撶皠ull閿涘矂浼╅崗宥囪閺堫亜鐣炬稊澶屾畱闁挎瑨顕?      await _loadProcesses();
-      // 璁剧疆鐎规碍婀￠弴瀛樻煀閿涘本鐦?缁夋帗娲块弬棰佺濞?      _refreshTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    _processManager = null; // 初始化为 null，避免未就绪时误用      await _loadProcesses();
+      // 设置定时刷新，间隔 3 秒      _refreshTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
       if (mounted) {
         _loadProcesses();
       } else {
@@ -74,19 +76,19 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
 
   Future<void> _loadProcesses() async {
     if (_processManager == null) {
-        // 鐎圭偤妾娇鐢ㄩ弮璺虹安鐠囥儱鐤勬笟瀣ProcessManager
+        // 使用系统 ProcessManager（待接入）
         // _processManager = ProcessManager();
         // 鏉╂瑩鍣蜂娇鐢ㄥΟ鈩冨珯鏁版嵁
         _processes = _generateMockProcesses();
       } else {
         try {
-          // 鐎圭偤妾娇鐢ㄩ弮璺虹安鐠囥儴鐨熼悽鈺沺rocessManager.getProcesses()
+          // 调用 ProcessManager.getProcesses()
           // _processes = await _processManager.getProcesses();
-          // 鏉╂瑩鍣蜂娇鐢ㄥΟ鈩冨珯鏁版嵁
+          // 目前使用模拟数据
           _processes = _generateMockProcesses();
         } catch (e) {
           // 婢跺嫮鎮婇柨娆掝嚖
-          debugPrint('閸旂姾娴囨潻娑氣柤闁挎瑨顕? $e');
+          debugPrint('加载进程列表错误: $e');
         }
       }
 
@@ -107,7 +109,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                (processMap['description']?.toString().toLowerCase().contains(query) ?? false) ||
                (processMap['userName']?.toString().toLowerCase().contains(query) ?? false) ||
                (processMap['processId']?.toString().contains(query) ?? false) ||
-               (processMap['processState'] == processStateZombie && query.contains('閺冪姴鎼锋惔?));
+               (processMap['processState'] == processStateZombie && query.contains('未响应')));
       }).toList();
     }
 
@@ -351,14 +353,14 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         context: context,
         builder: (context) {
           return AlertDialog(
-            title: const Text('鍔熻兘娑撳秴褰查悽?),
-            content: const Text('Web骞冲彴娑撳秵鏁幐浣界箻缁嬪顓搁悶鍡楀閼冲鈧倽顕崷銊︻攽闂堛垺鍨ㄧ粔璇插З鐠佹儳顦稉濠呯箥鐞涘本顒濇惔鏃傛暏閵?),
+            title: const Text('功能不支持'),
+            content: const Text('Web 平台暂不支持进程管理功能，请在桌面环境使用。'),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                child: const Text('绾喖鐣?),
+                child: const Text('关闭'),
               ),
             ],
           );

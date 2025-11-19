@@ -11,27 +11,34 @@ class NetworkMonitorScreen extends StatefulWidget {
 }
 
 class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
-  // 缂傚啯鍨圭划璺好规笟鈧崳娲储閸℃钑夋暟鎹?  List<NetworkTrafficPoint> _downloadHistory = [];
+  // 网络流量历史数据（下载/上传）
+  List<NetworkTrafficPoint> _downloadHistory = [];
   List<NetworkTrafficPoint> _uploadHistory = [];
-  // 闂傚嫭鍔曢崺妤呭储閸℃钑夋暟鎹柣鎰潐閺嗙喖鏌?  final int _maxHistoryPoints = 30;
+  // 最大历史点数
+  final int _maxHistoryPoints = 30;
   Timer? _refreshTimer;
-  // 闂佹寧鐟ㄩ銈嗙┍閳╁啩绱?  String? _errorMessage;
+  // 闂佹寧鐟ㄩ銈嗙┍閳╁啩绱?
+   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    // 闁告帗绻傞～鎰板礌閺嵮冨潑闁告瑥寮堕弳鐔煎箲?    _initializeHistoryData();
-    // 璁剧疆鏁版嵁閺囧瓨鏌婇悗瑙勭濡炲倿宕?    _startDataRefresh();
+    // 初始化历史数据
+    _initializeHistoryData();
+    // 启动数据刷新定时器
+    _startDataRefresh();
   }
 
   @override
   void dispose() {
-    // 娓呯悊閻庤纰嶅鍌炲闯?    _refreshTimer?.cancel();
+    // 清理定时器
+    _refreshTimer?.cancel();
     super.dispose();
   }
 
   void _initializeHistoryData() {
-    // 闁告帗绻傞～鎰板礌閺嵮冨潑闁告瑥寮堕弳鐔煎箲椤旀儳浠?    final now = DateTime.now();
+    // 初始化历史数据时间基准
+    final now = DateTime.now();
     _downloadHistory = List.generate(
         _maxHistoryPoints,
         (index) => NetworkTrafficPoint(
@@ -43,29 +50,33 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   }
 
   void _startDataRefresh() {
-    // 婵絽绻掗～妤佹纯閺傜増绋夐埀顒€鈻庨埄鍐╂闁?    _refreshTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    // 每秒刷新一次
+    _refreshTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _updateNetworkData();
     });
   }
 
   void _updateNetworkData() {
     if (!mounted) return;
-    
+
     try {
-      // 闁兼儳鍢茶ぐ鍥╃磾閹寸姷鎹曢柣鈺傚灦鐢爼骞撻幇顏嗚繑闁?      final networkProvider = Provider.of<NetworkMonitorProvider>(context, listen: false);
-      
+      // 获取网络监控 Provider
+      final networkProvider = Provider.of<NetworkMonitorProvider>(context, listen: false);
+
       setState(() {
         _errorMessage = null;
-        
-        // 缂佸顭峰▍搴ㄥ嫉閳ь剟寮濞堟垶鏆熼幑顕€鎮?        if (_downloadHistory.length >= _maxHistoryPoints) {
+
+        // 维持历史数组长度不超过上限
+        if (_downloadHistory.length >= _maxHistoryPoints) {
           _downloadHistory.removeAt(0);
           _uploadHistory.removeAt(0);
         }
 
-        // 婵烇綀顕ф慨鐐哄棘閻楀牊娈堕柟璇″枤閸嬶綁鏁嶇仦鐓庘枏闁活潿鍔嶈ぐ浣圭瑹濞戞壕鍋撻崨顒冨幀闁汇劌瀚﹢锛勨偓鍦仦閺嗙喖骞?        final now = DateTime.now();
+        // 获取当前时间与速率值
+        final now = DateTime.now();
         final downloadRate = networkProvider.getTotalDownloadRate();
         final uploadRate = networkProvider.getTotalUploadRate();
-        
+
         _downloadHistory.add(NetworkTrafficPoint(now, downloadRate.toInt()));
         _uploadHistory.add(NetworkTrafficPoint(now, uploadRate.toInt()));
       });
@@ -78,11 +89,12 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
     }
   }
 
-  // _formatSpeed闁哄倽顫夌涵璺侯啅閼碱儷鈺呮⒔閵堝繒绀夐柛銉уС鐠愮兇etworkMonitorProvider濞戞搩鍘介惀鍛村嫉婢跺本绁查幖瀛樻⒒濞堟吇etter
+  // 速度显示部件辅助（标签+数值）
 
   @override
   Widget build(BuildContext context) {
-    // 闁兼儳鍢茶ぐ鍥╃磾閹寸姷鎹曢柣鈺傚灦鐢爼骞撻幇顏嗚繑闁?    return Consumer<NetworkMonitorProvider>(
+    // 通过 Provider 构建 UI
+    return Consumer<NetworkMonitorProvider>(
       builder: (context, networkProvider, child) {
         return Scaffold(
           appBar: AppBar(
@@ -103,19 +115,21 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 闁哄嫬澧介妵姘舵煥濞嗘帩鍤栧ǎ鍥ｅ墲娴煎懘鏁嶉崼婵愭搐闁哄绮嶅﹢渚€鏁?                if (_errorMessage != null)
+                // 错误提示卡片
+                if (_errorMessage != null)
                   Card(
                     color: Colors.red.shade100,
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),
                       child: Text(
-                        _errorMessage!, 
+                        _errorMessage!,
                         style: const TextStyle(color: Colors.red),
                       ),
                     ),
                   ),
-                
-                // 缂傚啯鍨圭划鍫曟偐閼哥鍋撴担璇℃搐閻?                Card(
+
+                // 网络使用概览卡片
+                Card(
                   elevation: 4,
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
@@ -130,7 +144,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                     fontSize: 18, fontWeight: FontWeight.bold)),
                             ElevatedButton(
                               onPressed: () {
-                                // 闂侇偆鍠庣€瑰啿霉鐎ｎ厾妲搁柛鏃傚枙閸忔﹢寮抽崒娑欏紦閻庡湱鍋熼獮?                              },
+                                // 进行一次手动采样，立即更新
+                                 },
                               child: const Text('立即采样'),
                             )
                           ],
@@ -138,7 +153,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
                         const SizedBox(height: 16),
 
-                        // 缂傚啯鍨圭划鑸垫交閻愭潙澶嶉柣妯垮煐閳?                        Row(
+                        // 网络状态指示与文本
+                        Row(
                           children: [
                             Container(
                               width: 12,
@@ -171,25 +187,85 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                 networkProvider.formatNetworkRate(networkProvider.getTotalUploadRate()),
                                 Colors.green),
                             _buildSpeedMetric(
-                                '累计下载', 
+                                '累计下载',
                                 networkProvider.formatNetworkTraffic(networkProvider.totalDownloadBytes),
                                 Colors.purple),
                             _buildSpeedMetric(
-                                '累计上传', 
+                                '累计上传',
                                 networkProvider.formatNetworkTraffic(networkProvider.totalUploadBytes),
                                 Colors.orange),
                           ],
-                        )\n                  ],\n                ),\n              ),\n            ),\n\n            const SizedBox(height: 24),\n\n            // 婵炵繝绶氶崳娲儎閹寸偛浠橀柛銉﹀礃閵嗗儨n            Card(\n              elevation: 4,\n              child: Padding(\n                padding: const EdgeInsets.all(16.0),\n                child: Column(\n                  crossAxisAlignment: CrossAxisAlignment.start,\n                  children: [\n                    const Text('閻庡湱鍋炲鍌毭规笟鈧崳娲儎閹寸偛浠?,\n                        style: TextStyle(\n                            fontSize: 18, fontWeight: FontWeight.bold)),\n                    const SizedBox(height: 16),\n\n                    // 婵炵繝绶氶崳娲炊閹规劑鈧儨n                    SizedBox(\n                      height: 200,\n                      child: CustomPaint(\n                        painter: TrafficChartPainter(\n                          downloadData: _downloadHistory,\n                          uploadData: _uploadHistory,\n                          downloadColor: Colors.blue,\n                          uploadColor: Colors.green,\n                        ),\n                      ),\n                    ),\n\n                    const SizedBox(height: 16),\n\n                    // 闁搞儱褰炵欢顧                    Row(\n                      children: [\n                        Row(\n                          children: [\n                            Container(\n                                width: 12,\n                                height: 12,\n                                color: Colors.blue,\n                                margin: const EdgeInsets.only(right: 4)),\n                            const Text('濞戞挸顑堝ù?, style: TextStyle(fontSize: 14)),\n                          ],\n                        ),\n                        const SizedBox(width: 24),\n                        Row(\n                          children: [\n                            Container(\n                                width: 12,\n                                height: 12,\n                                color: Colors.green,\n                                margin: const EdgeInsets.only(right: 4)),\n                            const Text('濞戞挸锕ｇ槐?, style: TextStyle(fontSize: 14)),\n                          ],\n                        ),\n                        const Spacer(),\n                        Switch(
+                        )
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 24)
+                        // 流量趋势
+                        Card(
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('流量趋势',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 16),
+
+                    // 趋势图
+                    SizedBox(
+                      height: 200,
+                      child: CustomPaint(
+                        painter: TrafficChartPainter(
+                          downloadData: _downloadHistory,
+                          uploadData: _uploadHistory,
+                          downloadColor: Colors.blue,
+                          uploadColor: Colors.green,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // 图例与监控开关
+                    Row(
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                                width: 12,
+                                height: 12,
+                                color: Colors.blue,
+                                margin: const EdgeInsets.only(right: 4)),
+                            const Text('下载', style: TextStyle(fontSize: 14)),
+                          ],
+                        ),
+                        const SizedBox(width: 24),
+                        Row(
+                          children: [
+                            Container(
+                                width: 12,
+                                height: 12,
+                                color: Colors.green,
+                                margin: const EdgeInsets.only(right: 4)),
+                            const Text('上传', style: TextStyle(fontSize: 14)),
+                          ],
+                        ),
+                        const Spacer(),
+                        Switch(
                           value: networkProvider.isMonitoringTraffic,
                           onChanged: (value) {
                             networkProvider.toggleTrafficMonitoring(interval: const Duration(seconds: 1));
                           },
                         ),
-                        const Text('闁烩晜鍨剁敮?, style: TextStyle(fontSize: 14)),
+                        const Text('监控开关', style: TextStyle(fontSize: 14)),
                       ],
                     ),
                     const SizedBox(height: 24),
-                    // 婵炵繝绶氶崳娲炊閹规劑鈧?(浣跨敤闁煎浜滈悾鐐▕婢跺瞼甯涢柛鎺曟硾濞?
+                    // 流量趋势图（重复展示，使用相同数据集）
                     SizedBox(
                       height: 200,
                       child: CustomPaint(
@@ -239,9 +315,12 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                   ],
                 ),
               ),
-            ),\n\n            const SizedBox(height: 24),
+            ),
 
-            // 闂侇偄鍊块崢銈夊闯閵娿倓绻嗛柟?            Card(
+            const SizedBox(height: 24),
+
+            // 闂侇偄鍊块崢銈夊闯閵娿倓绻嗛柟?
+            Card(
               elevation: 4,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -256,7 +335,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         ? const Center(child: Text('未检测到任何网络适配器'))
                         : Column(
                             children: networkProvider.networkInterfaces.map((dynamic adapterInfo) {
-                              // 浣跨敤try-catch閻庣懓顦崣蹇涘捶閹峰矈鍟忛梻鍌ゅ枛閻﹢骞€?                              String getName() {
+                              // 使用 try-catch 安全读取适配器信息
+                              String getName() {
                                 try { return adapterInfo.name?.toString() ?? '未知'; } catch (_) { return '未知'; }
                               }
                               bool isActive() {
@@ -292,7 +372,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                   return '未知';
                                 } catch (_) { return '未知'; }
                               }
-                              
+
                               return Card(
                                 margin: const EdgeInsets.only(bottom: 16),
                                 child: Padding(
@@ -312,7 +392,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 8, vertical: 2),
                                             decoration: BoxDecoration(
-                                              color: isActive() ? Colors.green : Colors.grey, // 婵炶尪顕ф慨鈺呭箳閵夈儱缍撻柡鍕⒔閵囨氨绱掗懗顖氼棌
+                                              color: isActive() ? Colors.green : Colors.grey, // 活跃状态标记颜色
                                               borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(
@@ -337,7 +417,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                               style: const TextStyle(fontSize: 14)),
                                           Text('速率: ${getSpeed()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          // 缂傚啯鍨甸崣褎绌遍埄鍐х礀闁革腹鍨積tworkInterfaceInfo缂侇偉顔婇懙鎴﹀嫉椤忓懎绲瑰〒?                                          Text('接口类型: 未知',
+                                          // 缂傚啯鍨甸崣褎绌遍埄鍐х礀闁革腹鍨積tworkInterfaceInfo缂侇偉顔婇懙鎴﹀嫉椤忓懎绲瑰〒?
+                                          Text('接口类型: 未知',
                                               style: const TextStyle(fontSize: 14)),
                                         ],
                                       )
@@ -354,7 +435,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
             const SizedBox(height: 24),
 
-            // 閺夆晜绋撻埢鑲╃磾閹寸姷鎹曚娇鐢?            Card(
+            // 活动连接
+            Card(
               elevation: 4,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -365,7 +447,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
-                    // 闁哄嫬澧介妵姘交濞戞埃鏌ょ紓鍐╁灩缁埖娼婚悙鏉戝濞ｅ洠鍓濇导?                    networkProvider.networkConnections.isEmpty
+                    // 连接列表为空时的提示
+                    networkProvider.networkConnections.isEmpty
                         ? const Center(child: Text('未检测到连接'))
                         : ListView.builder(
                             shrinkWrap: true,
@@ -382,8 +465,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                         : '??',
                                       style: const TextStyle(color: Colors.blue)),
                                 ),
-                                title: Text(connection.processName.isNotEmpty 
-                                    ? connection.processName 
+                                title: Text(connection.processName.isNotEmpty
+                                    ? connection.processName
                                     : '未知进程'),
                                 subtitle: Text('${connection.localAddress}:${connection.localPort} → ${connection.remoteAddress}:${connection.remotePort}'),
                                 trailing: Column(
@@ -406,7 +489,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
             const SizedBox(height: 24),
 
-            // DNS闁哄牆绉存慨鐔煎闯閵娿倓绻嗛柟?            Card(
+            // DNS闁哄牆绉存慨鐔煎闯閵娿倓绻嗛柟?
+            Card(
               elevation: 4,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -436,5 +520,217 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                   ],
                 ),
               ),
-            ),\n          ],\n        ),\n      ),\n    );\n      },\n    );\n  }\n\n  Widget _buildSpeedMetric(String label, String value, Color color) {\n    return Column(\n      children: [\n        Text(\n          label,\n          style: const TextStyle(fontSize: 14, color: Colors.grey),\n        ),\n        const SizedBox(height: 4),\n        Text(\n          value,\n          style: TextStyle(\n              fontSize: 16, fontWeight: FontWeight.bold, color: color),\n        ),\n      ],\n    );\n  }\n}\n\n// 婵炲鍔嶉崜浼存晬濮濅骏tworkStatus缂侇偉顕у﹢鐙絜tworkMonitorProvider濞戞搩鍘奸崙锛勭磼韫囨挾鏆板☉鏂款檧缁辨繃娼诲▎鎾虫濞戞挸绉撮崯鈧梺鎻掔Т椤﹁尙鈧鐭粻鐒卬\nclass NetworkTrafficPoint {\n  final DateTime timestamp;\n  final int value; // 閻庢稒顨夋俊?缂佸濡皀\n  NetworkTrafficPoint(this.timestamp, this.value);\n}\n\nclass ActiveConnection {\n  final String localAddress;\n  final int localPort;\n  final String remoteAddress;\n  final int remotePort;\n  final String protocol;\n  final String state;\n  final String processName;\n\n  ActiveConnection(\n    this.localAddress,\n    this.localPort,\n    this.remoteAddress,\n    this.remotePort,\n    this.protocol,\n    this.state,\n    this.processName,\n  );\n}\n\nclass ProcessNetworkUsage {\n  final String name;\n  final String description;\n  final double totalDownload; // MB\n  final double totalUpload; // MB\n  final int currentDownload; // B/s\n  final int currentUpload; // B/s\n\n  ProcessNetworkUsage(\n    this.name,\n    this.description,\n    this.totalDownload,\n    this.totalUpload,\n    this.currentDownload,\n    this.currentUpload,\n  );\n}\n\nclass NetworkAdapter {\n  final String name;\n  final String macAddress;\n  final String ipv4Address;\n  final String ipv6Address;\n  final String subnetMask;\n  final String gateway;\n  final List<String> dnsServers;\n  final bool isConnected;\n  final int speed; // Mbps\n\n  NetworkAdapter({\n    required this.name,\n    required this.macAddress,\n    required this.ipv4Address,\n    required this.ipv6Address,\n    required this.subnetMask,\n    required this.gateway,\n    required this.dnsServers,\n    required this.isConnected,\n    required this.speed,\n  });\n}\n\nclass TrafficChartPainter extends CustomPainter {\n  final List<NetworkTrafficPoint> downloadData;\n  final List<NetworkTrafficPoint> uploadData;\n  final Color downloadColor;\n  final Color uploadColor;\n\n  TrafficChartPainter({\n    required this.downloadData,\n    required this.uploadData,\n    required this.downloadColor,\n    required this.uploadColor,\n  });\n\n  @override\n  void paint(Canvas canvas, Size size) {\n    // 缂備焦锚閸╂鎳楃仦鐐彲缂傚啯鍨堕悧绔唍    _drawGrid(canvas, size);\n\n    // 濡偓濞村鍎插Σ鎼佸触閿旇姤绠掓暟鎹甛n    final hasData = downloadData.isNotEmpty && uploadData.isNotEmpty;\n    if (!hasData) {\n      // 濠碘€冲€归悘澶嬬梾閺堝鏆熼幑顕€鏁嶅畝鈧划顖炲礆閼搁潧绲圭紒鈧悜妯荤€柡鍫㈡偟n      final textPainter = TextPainter(\n        text: const TextSpan(\n          text: '闁哄棗鍊瑰Λ銈吤规笟鈧崳鐑樻殶閹?,\n          style: TextStyle(color: Colors.grey, fontSize: 16),\n        ),\n        textAlign: TextAlign.center,\n        textDirection: TextDirection.ltr,\n      );\n      textPainter.layout(minWidth: size.width);\n      textPainter.paint(\n        canvas,\n        Offset(\n          (size.width - textPainter.width) / 2,\n          (size.height - textPainter.height) / 2,\n        ),\n      );\n      return;\n    }\n\n    // 闁瑰灚鍎抽崺宀勫嫉閳ь剚寰勮閳ь剛鍞眓    final values = <int>[];\n    if (downloadData.isNotEmpty) {\n      values.addAll(downloadData.map((p) => p.value));\n    }\n    if (uploadData.isNotEmpty) {\n      values.addAll(uploadData.map((p) => p.value));\n    }\n    final maxValue = values.reduce((a, b) => a > b ? a : b);\n\n    // 缂備焦锚閸╂绋夌€ｎ厽绁伴柡鍥皺閸ゅ毒n    if (downloadData.isNotEmpty) {\n      _drawLine(canvas, size, downloadData, maxValue,\n          downloadColor.withAlpha((0.8 * 255).round()));\n    }\n\n    // 缂備焦锚閸╂绋夋繝浣虹倞闁哄洩灏欓崵宥緉    if (uploadData.isNotEmpty) {\n      _drawLine(canvas, size, uploadData, maxValue,\n          uploadColor.withAlpha((0.8 * 255).round()));\n    }\n  }\n\n  void _drawGrid(Canvas canvas, Size size) {\n    final gridPaint = Paint()\n      ..color = Colors.grey.shade300\n      ..strokeWidth = 0.5;\n\n    // 婵ɑ娼欓柦鈺冪磾閹寸偟澹愮紒鍓х瑲n    for (int i = 0; i <= 4; i++) {\n      final y = size.height * 0.1 + (size.height * 0.8 * i / 4);\n      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);\n    }\n\n    // 闁搞劌鍊诲ú璺ㄧ磾閹寸偟澹愮紒鍓х瑲n    for (int i = 0; i <= 5; i++) {\n      final x = size.width * i / 5;\n      canvas.drawLine(\n          Offset(x, size.height * 0.1), Offset(x, size.height), gridPaint);\n    }\n  }\n\n  void _drawLine(Canvas canvas, Size size, List<NetworkTrafficPoint> data,\n      int maxValue, Color color) {\n    if (data.isEmpty) return;\n\n    final paint = Paint()\n      ..color = color\n      ..strokeWidth = 2\n      ..style = PaintingStyle.stroke;\n\n    final path = Path();\n    for (int i = 0; i < data.length; i++) {\n      final x = i * (size.width / (data.length - 1));\n      // 婵烇綀顕ф慨鐐哄嫉閳ь剛浜歌箛鎾亾绾绀夐梺顒€鐏濋崢銈夊箥閳ь剟寮垫径灞戒化闂侇喛妫勫﹢顏呮償閺囥垹鍔n      final minValue = maxValue * 0.1;\n      final effectiveMax = maxValue > minValue ? maxValue : minValue;\n      final y = size.height -\n          (data[i].value / effectiveMax * size.height * 0.8 +\n              size.height * 0.1);\n\n      if (i == 0) {\n        path.moveTo(x, y);\n      } else {\n        path.lineTo(x, y);\n      }\n    }\n\n    canvas.drawPath(path, paint);\n  }\n\n  @override\n  bool shouldRepaint(covariant CustomPainter oldDelegate) {\n    return true;\n  }\n}\n\n
+            ),
+          ],
+        ),
+      ),
+    );
+      },
+    );
+  }
 
+  Widget _buildSpeedMetric(String label, String value, Color color) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+              fontSize: 16, fontWeight: FontWeight.bold, color: color),
+        ),
+      ],
+    );
+  }
+}
+
+// 婵炲鍔嶉崜浼存晬濮濅骏tworkStatus缂侇偉顕у﹢鐙絜tworkMonitorProvider濞戞搩鍘奸崙锛勭磼韫囨挾鏆板☉鏂款檧缁辨繃娼诲▎鎾虫濞戞挸绉撮崯鈧梺鎻掔Т椤﹁尙鈧鐭粻鐒卬
+class NetworkTrafficPoint {
+  final DateTime timestamp;
+  final int value;
+  // 閻庢稒顨夋俊?缂佸濡皀
+  NetworkTrafficPoint(this.timestamp, this.value);
+}
+
+class ActiveConnection {
+  final String localAddress;
+  final int localPort;
+  final String remoteAddress;
+  final int remotePort;
+  final String protocol;
+  final String state;
+  final String processName;
+
+  ActiveConnection(
+    this.localAddress,
+    this.localPort,
+    this.remoteAddress,
+    this.remotePort,
+    this.protocol,
+    this.state,
+    this.processName,
+  );
+}
+
+class ProcessNetworkUsage {
+  final String name;
+  final String description;
+  final double totalDownload; // MB
+  final double totalUpload; // MB
+  final int currentDownload; // B/s
+  final int currentUpload; // B/s
+
+  ProcessNetworkUsage(
+    this.name,
+    this.description,
+    this.totalDownload,
+    this.totalUpload,
+    this.currentDownload,
+    this.currentUpload,
+  );
+}
+
+class NetworkAdapter {
+  final String name;
+  final String macAddress;
+  final String ipv4Address;
+  final String ipv6Address;
+  final String subnetMask;
+  final String gateway;
+  final List<String> dnsServers;
+  final bool isConnected;
+  final int speed; // Mbps
+
+  NetworkAdapter({
+    required this.name,
+    required this.macAddress,
+    required this.ipv4Address,
+    required this.ipv6Address,
+    required this.subnetMask,
+    required this.gateway,
+    required this.dnsServers,
+    required this.isConnected,
+    required this.speed,
+  });
+}
+
+class TrafficChartPainter extends CustomPainter {
+  final List<NetworkTrafficPoint> downloadData;
+  final List<NetworkTrafficPoint> uploadData;
+  final Color downloadColor;
+  final Color uploadColor;
+
+  TrafficChartPainter({
+    required this.downloadData,
+    required this.uploadData,
+    required this.downloadColor,
+    required this.uploadColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 绘制网格
+    _drawGrid(canvas, size);
+
+    // 检查是否有数据
+    final hasData = downloadData.isNotEmpty && uploadData.isNotEmpty;
+    if (!hasData) {
+      // 无数据时显示提示文本
+      final textPainter = TextPainter(
+        text: const TextSpan(
+          text: '暂无数据',
+          style: TextStyle(color: Colors.grey, fontSize: 16),
+        ),
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+      );
+      textPainter.layout(minWidth: size.width);
+      textPainter.paint(
+        canvas,
+        Offset(
+          (size.width - textPainter.width) / 2,
+          (size.height - textPainter.height) / 2,
+        ),
+      );
+      return;
+    }
+
+    // 计算最大值
+    final values = <int>[];
+    if (downloadData.isNotEmpty) {
+      values.addAll(downloadData.map((p) => p.value));
+    }
+    if (uploadData.isNotEmpty) {
+      values.addAll(uploadData.map((p) => p.value));
+    }
+    final maxValue = values.reduce((a, b) => a > b ? a : b);
+
+    // 绘制下载折线
+    if (downloadData.isNotEmpty) {
+      _drawLine(canvas, size, downloadData, maxValue,
+          downloadColor.withAlpha((0.8 * 255).round()));
+    }
+
+    // 绘制上传折线
+    if (uploadData.isNotEmpty) {
+      _drawLine(canvas, size, uploadData, maxValue,
+          uploadColor.withAlpha((0.8 * 255).round()));
+    }
+  }
+
+  void _drawGrid(Canvas canvas, Size size) {
+    final gridPaint = Paint()
+      ..color = Colors.grey.shade300
+      ..strokeWidth = 0.5;
+
+    // 水平线
+    for (int i = 0; i <= 4; i++) {
+      final y = size.height * 0.1 + (size.height * 0.8 * i / 4);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    // 垂直线
+    for (int i = 0; i <= 5; i++) {
+      final x = size.width * i / 5;
+      canvas.drawLine(
+          Offset(x, size.height * 0.1), Offset(x, size.height), gridPaint);
+    }
+  }
+
+  void _drawLine(Canvas canvas, Size size, List<NetworkTrafficPoint> data,
+      int maxValue, Color color) {
+    if (data.isEmpty) return;
+
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+
+    final path = Path();
+    for (int i = 0; i < data.length; i++) {
+      final x = i * (size.width / (data.length - 1));
+      // 设定有效最大值，避免低值导致图形过低
+      final minValue = maxValue * 0.1;
+      final effectiveMax = maxValue > minValue ? maxValue : minValue;
+      final y = size.height -
+          (data[i].value / effectiveMax * size.height * 0.8 +
+              size.height * 0.1);
+
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
+    return true;
+  }
+}
