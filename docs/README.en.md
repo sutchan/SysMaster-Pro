@@ -3,7 +3,7 @@
   <p>Powerful System Management & Optimization Tool</p>
 </div>
 
-[涓枃](README.md) | [English](README.en.md)
+[中文](README.md) | [English](README.en.md)
 
 ## Introduction
 
@@ -130,45 +130,42 @@ We welcome contributions from the community! If you'd like to contribute to the 
 
 ```
 SysMaster-Pro/
-鈹溾攢鈹€ .gitattributes
-鈹溾攢鈹€ .gitignore
-鈹溾攢鈹€ .metadata
-鈹溾攢鈹€ App.config
-鈹溾攢鈹€ LICENSE
-鈹溾攢鈹€ README.en.md
-鈹溾攢鈹€ README.md              (This file)
-鈹溾攢鈹€ analysis_options.yaml
-鈹溾攢鈹€ assets/                (Static resource files)
-鈹溾攢鈹€ build/                 (Build output directory)
-鈹溾攢鈹€ dist/                  (Distribution directory)
-鈹溾攢鈹€ docs/                  (Project documentation)
-鈹?  鈹溾攢鈹€ 01_椤圭洰姒傝堪/        (Project overview docs)
-鈹?  鈹溾攢鈹€ 02_绯荤粺鏋舵瀯/        (System architecture docs)
-鈹?  鈹溾攢鈹€ 03_鍔熻兘妯″潡/        (Functional module docs)
-鈹?  鈹溾攢鈹€ 04_寮€鍙戞寚鍗?        (Development guides)
-鈹?  鈹溾攢鈹€ 05_API鏂囨。/         (API documentation)
-鈹?  鈹溾攢鈹€ 06_娴嬭瘯鏂囨。/        (Testing documentation)
-鈹?  鈹溾攢鈹€ 07_鐢ㄦ埛鎵嬪唽/        (User manuals)
-鈹?  鈹溾攢鈹€ 08_閮ㄧ讲鏂囨。/        (Deployment documentation)
-鈹?  鈹溾攢鈹€ 09_鏁呴殰鎺掗櫎/        (Troubleshooting docs)
-鈹?  鈹溾攢鈹€ 10_鐗堟湰鍘嗗彶/        (Version history)
-鈹?  鈹溾攢鈹€ 11_椤圭洰绠＄悊/        (Project management)
-鈹?  鈹溾攢鈹€ modules/           (Module detailed docs)
-鈹?  鈹斺攢鈹€ 褰掓。/              (Archive)
-鈹溾攢鈹€ lib/                   (Dart/Flutter project code)
-鈹?  鈹溾攢鈹€ main.dart          (Application entry)
-鈹?  鈹溾攢鈹€ models/            (Data models)
-鈹?  鈹溾攢鈹€ modules/           (Functional modules)
-鈹?  鈹溾攢鈹€ pages/             (Page components)
-鈹?  鈹溾攢鈹€ providers/         (State management)
-鈹?  鈹溾攢鈹€ screens/           (UI screens)
-鈹?  鈹溾攢鈹€ services/          (Service components)
-鈹?  鈹溾攢鈹€ utils/             (Utility classes)
-鈹?  鈹斺攢鈹€ widgets/           (UI components)
-鈹溾攢鈹€ pubspec.yaml           (Flutter dependencies)
-鈹溾攢鈹€ run_as_admin.bat       (Run as administrator script)
-鈹溾攢鈹€ src/                   (Other source code)
-鈹斺攢鈹€ test/                  (Test files)
+├── .gitattributes
+├── .gitignore
+├── .metadata
+├── App.config
+├── LICENSE
+├── README.en.md
+├── README.md              (This file)
+├── analysis_options.yaml
+├── assets/                (Static resource files)
+├── build/                 (Build output directory)
+├── dist/                  (Distribution directory)
+├── docs/                  (Project documentation)
+│   ├── 01_文档指南/            (Documentation guide)
+│   ├── 02_开发文档/            (Development docs)
+│   ├── 03_系统架构/            (System architecture)
+│   ├── 04_功能模块/            (Feature modules)
+│   ├── 05_技术文档/            (Technical docs)
+│   ├── 06_安装部署/            (Installation & deployment)
+│   ├── 07_测试文档/            (Testing docs)
+│   ├── 08_部署文档/            (Deployment docs)
+│   ├── 09_运维文档/            (Operations docs)
+│   └── 10_附录/               (Appendix)
+├── lib/                   (Dart/Flutter project code)
+│   ├── main.dart          (Application entry)
+│   ├── models/            (Data models)
+│   ├── modules/           (Functional modules)
+│   ├── pages/             (Page components)
+│   ├── providers/         (State management)
+│   ├── screens/           (UI screens)
+│   ├── services/          (Service components)
+│   ├── utils/             (Utility classes)
+│   └── widgets/           (UI components)
+├── pubspec.yaml           (Flutter dependencies)
+├── run_as_admin.bat       (Run as administrator script)
+├── src/                   (Other source code)
+└── test/                  (Test files)
 ```
 
 ## License
@@ -188,6 +185,6 @@ Thank you to all the developers and users who have contributed to this project!
 ---
 
 <div align="center">
-  <p>漏 2025 SutChan. All rights reserved.</p>
+  <p>© 2025 SutChan. All rights reserved.</p>
 </div>\n\n
 

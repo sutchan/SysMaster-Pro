@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:provider/provider.dart';
 import '../providers/network_monitor_provider.dart';
@@ -72,7 +72,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = '闁兼儳鍢茶ぐ鍥╃磾閹寸姷鎹曟暟鎹柨娆掝嚖: $e';
+          _errorMessage = '获取网络数据错误: $e';
         });
       }
     }
@@ -86,7 +86,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
       builder: (context, networkProvider, child) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text('缂傚啯鍨圭划鍫曟儎閹寸偛浠?),
+            title: const Text('网络监控'),
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh),
@@ -94,7 +94,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                   networkProvider.reinitialize();
                   _updateNetworkData();
                 },
-                tooltip: '閺囧瓨鏌婃暟鎹?,
+                tooltip: '刷新数据',
               ),
             ],
           ),
@@ -125,13 +125,13 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('缂傚啯鍨圭划鍫曟偐閼哥鍋撴担璇℃搐閻?,
+                            const Text('网络使用概览',
                                 style: TextStyle(
                                     fontSize: 18, fontWeight: FontWeight.bold)),
                             ElevatedButton(
                               onPressed: () {
                                 // 闂侇偆鍠庣€瑰啿霉鐎ｎ厾妲搁柛鏃傚枙閸忔﹢寮抽崒娑欏紦閻庡湱鍋熼獮?                              },
-                              child: const Text('婵炴潙顑夐埀?),
+                              child: const Text('立即采样'),
                             )
                           ],
                         ),
@@ -144,13 +144,13 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                               width: 12,
                               height: 12,
                               decoration: BoxDecoration(
-                                color: networkProvider.getActiveNetworkInterfaces().isNotEmpty ? Colors.green : Colors.red, // 闁哄牆顦板鍧楀礉閵婏箑澶嶉柛娆欑稻濡绮堥搹纭呴浌闁肩顕滅槐婵嬪触閿曗偓閸垳鐥姀锝咁棌
+                                color: networkProvider.getActiveNetworkInterfaces().isNotEmpty ? Colors.green : Colors.red,
                                 shape: BoxShape.circle,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '缂傚啯鍨圭划鍫曟偐閼哥鍋? ${networkProvider.getActiveNetworkInterfaces().isNotEmpty ? '鐎规瓕灏换娑㈠箳? : '闁哄牜浜ｇ换娑㈠箳?}',
+                              '网络状态：${networkProvider.getActiveNetworkInterfaces().isNotEmpty ? '已连接' : '未连接'}',
                               style: const TextStyle(fontSize: 16),
                             ),
                           ],
@@ -163,19 +163,19 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             _buildSpeedMetric(
-                                '濞戞挸顑堝ù鍥焻閻斿嘲顔?,
+                                '下载速率',
                                 networkProvider.formatNetworkRate(networkProvider.getTotalDownloadRate()),
                                 Colors.blue),
                             _buildSpeedMetric(
-                                '濞戞挸锕ｇ槐鍫曟焻閻斿嘲顔?,
+                                '上传速率',
                                 networkProvider.formatNetworkRate(networkProvider.getTotalUploadRate()),
                                 Colors.green),
                             _buildSpeedMetric(
-                                '闁诡剝顔婄粭鍛姜?, 
+                                '累计下载', 
                                 networkProvider.formatNetworkTraffic(networkProvider.totalDownloadBytes),
                                 Colors.purple),
                             _buildSpeedMetric(
-                                '闁诡剝顔婄粭鍌涘?, 
+                                '累计上传', 
                                 networkProvider.formatNetworkTraffic(networkProvider.totalUploadBytes),
                                 Colors.orange),
                           ],
@@ -212,7 +212,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                 height: 12,
                                 color: Colors.blue,
                                 margin: const EdgeInsets.only(right: 4)),
-                            const Text('濞戞挸顑堝ù?, style: TextStyle(fontSize: 14)),
+                            const Text('下载', style: TextStyle(fontSize: 14)),
                           ],
                         ),
                         const SizedBox(width: 24),
@@ -223,7 +223,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                 height: 12,
                                 color: Colors.green,
                                 margin: const EdgeInsets.only(right: 4)),
-                            const Text('濞戞挸锕ｇ槐?, style: TextStyle(fontSize: 14)),
+                            const Text('上传', style: TextStyle(fontSize: 14)),
                           ],
                         ),
                         const Spacer(),
@@ -233,7 +233,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                             networkProvider.toggleTrafficMonitoring(interval: const Duration(seconds: 1));
                           },
                         ),
-                        const Text('闁烩晜鍨剁敮?, style: TextStyle(fontSize: 14)),
+                        const Text('监控开关', style: TextStyle(fontSize: 14)),
                       ],
                     ),
                   ],
@@ -248,49 +248,49 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('缂傚啯鍨圭划鍫曟焻閸岀偛甯抽柛?,
+                    const Text('网络适配器列表',
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
                     networkProvider.networkInterfaces.isEmpty
-                        ? const Center(child: Text('闁哄牜浜濇竟姗€宕氶幍顔剧Ч缂備焦绮撻埀顒€鍊块崢銈夊闯?))
+                        ? const Center(child: Text('未检测到任何网络适配器'))
                         : Column(
                             children: networkProvider.networkInterfaces.map((dynamic adapterInfo) {
                               // 浣跨敤try-catch閻庣懓顦崣蹇涘捶閹峰矈鍟忛梻鍌ゅ枛閻﹢骞€?                              String getName() {
-                                try { return adapterInfo.name?.toString() ?? '闁哄牜浜為悡?; } catch (_) { return '闁哄牜浜為悡?; }
+                                try { return adapterInfo.name?.toString() ?? '未知'; } catch (_) { return '未知'; }
                               }
                               bool isActive() {
                                 try { return adapterInfo.isActive ?? false; } catch (_) { return false; }
                               }
                               String getMacAddress() {
-                                try { return adapterInfo.macAddress?.toString() ?? '闁哄牜浜為悡?; } catch (_) { return '闁哄牜浜為悡?; }
+                                try { return adapterInfo.macAddress?.toString() ?? '未知'; } catch (_) { return '未知'; }
                               }
                               String getIPv4Address() {
                                 try {
                                   if (adapterInfo.ipv4Addresses != null && adapterInfo.ipv4Addresses.isNotEmpty) {
-                                    return adapterInfo.ipv4Addresses.first?.toString() ?? '闁哄牜浜為悡?;
+                                    return adapterInfo.ipv4Addresses.first?.toString() ?? '未知';
                                   }
-                                  return '闁哄牜浜為悡?;
-                                } catch (_) { return '闁哄牜浜為悡?; }
+                                  return '未知';
+                                } catch (_) { return '未知'; }
                               }
                               String getIPv6Address() {
                                 try {
                                   if (adapterInfo.ipv6Addresses != null && adapterInfo.ipv6Addresses.isNotEmpty) {
-                                    return adapterInfo.ipv6Addresses.first?.toString() ?? '闁哄牜浜為悡?;
+                                    return adapterInfo.ipv6Addresses.first?.toString() ?? '未知';
                                   }
-                                  return '闁哄牜浜為悡?;
-                                } catch (_) { return '闁哄牜浜為悡?; }
+                                  return '未知';
+                                } catch (_) { return '未知'; }
                               }
                               String getMTU() {
-                                try { return adapterInfo.mtu?.toString() ?? '闁哄牜浜為悡?; } catch (_) { return '闁哄牜浜為悡?; }
+                                try { return adapterInfo.mtu?.toString() ?? '未知'; } catch (_) { return '未知'; }
                               }
                               String getSpeed() {
                                 try {
                                   if (adapterInfo.speedMbps != null && adapterInfo.speedMbps > 0) {
                                     return '${adapterInfo.speedMbps} Mbps';
                                   }
-                                  return '闁哄牜浜為悡?;
-                                } catch (_) { return '闁哄牜浜為悡?; }
+                                  return '未知';
+                                } catch (_) { return '未知'; }
                               }
                               
                               return Card(
@@ -316,7 +316,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                               borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(
-                                              isActive() ? '鐎规瓕灏换娑㈠箳? : '闁哄牜浜ｇ换娑㈠箳?,
+                                              isActive() ? '已连接' : '未连接',
                                               style: const TextStyle(
                                                   color: Colors.white, fontSize: 12),
                                             ),
@@ -327,17 +327,17 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text('MAC闁革附婢樺? ${getMacAddress()}',
+                                          Text('MAC地址: ${getMacAddress()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('IPv4闁革附婢樺? ${getIPv4Address()}',
+                                          Text('IPv4地址: ${getIPv4Address()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('IPv6闁革附婢樺? ${getIPv6Address()}',
+                                          Text('IPv6地址: ${getIPv6Address()}',
                                               style: const TextStyle(fontSize: 14)),
                                           Text('MTU: ${getMTU()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          Text('闂侇偆鍠庣€? ${getSpeed()}',
+                                          Text('速率: ${getSpeed()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          // 缂傚啯鍨甸崣褎绌遍埄鍐х礀闁革腹鍨積tworkInterfaceInfo缂侇偉顔婇懙鎴﹀嫉椤忓懎绲瑰〒?                                          Text('缂傚啯鍨甸崣? 闁哄牜浜為悡?,
+                                          // 缂傚啯鍨甸崣褎绌遍埄鍐х礀闁革腹鍨積tworkInterfaceInfo缂侇偉顔婇懙鎴﹀嫉椤忓懎绲瑰〒?                                          Text('接口类型: 未知',
                                               style: const TextStyle(fontSize: 14)),
                                         ],
                                       )
@@ -361,12 +361,12 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('閺夆晜绋撻埢鑲╃磾閹寸姷鎹曚娇鐢?,
+                    const Text('活动连接',
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
                     // 闁哄嫬澧介妵姘交濞戞埃鏌ょ紓鍐╁灩缁埖娼婚悙鏉戝濞ｅ洠鍓濇导?                    networkProvider.networkConnections.isEmpty
-                        ? const Center(child: Text('闁哄棗鍊瑰Λ銈吤虹拠鎻捫楅弶鈺冨仦鐢?))
+                        ? const Center(child: Text('未检测到连接'))
                         : ListView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -384,8 +384,8 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                 ),
                                 title: Text(connection.processName.isNotEmpty 
                                     ? connection.processName 
-                                    : '闁哄牜浜為悡鈩冩交濞戞埃鏌?),
-                                subtitle: Text('${connection.localAddress}:${connection.localPort} 闁?${connection.remoteAddress}:${connection.remotePort}'),
+                                    : '未知进程'),
+                                subtitle: Text('${connection.localAddress}:${connection.localPort} → ${connection.remoteAddress}:${connection.remotePort}'),
                                 trailing: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -413,12 +413,12 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('DNS闁哄牆绉存慨鐔煎闯?,
+                    const Text('DNS 服务器',
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
                     networkProvider.dnsServers.isEmpty
-                        ? const Center(child: Text('闁哄牜浜濇竟姗€宕氶惂濉廠闁哄牆绉存慨鐔煎闯閵娿倓绻嗛柟?))
+                        ? const Center(child: Text('未检测到 DNS 服务器'))
                         : Column(
                             children: networkProvider.dnsServers.map((dns) {
                               return Padding(

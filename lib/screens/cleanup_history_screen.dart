@@ -28,7 +28,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     _loadHistory();
   }
 
-  /// 闁告梻濮惧ù鍥ㄧ閻炲棝宕㈤崱妤€钑夐悹浣规緲缂?  Future<void> _loadHistory() async {
+  /// 加载清理历史记录数据  Future<void> _loadHistory() async {
     try {
       setState(() {
         _isLoading = true;
@@ -45,11 +45,11 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
         _isLoading = false;
       });
 
-      LogManager.log('闁告梻濮惧ù鍥ㄧ閻炲棝宕㈤崱妤€钑夐悹浣规緲缂嶅秵鍨氶崝鐔兼晬鐏炶棄褰?{items.length}闁哄銈庡敹鐟?, level: LogLevel.info);
+      LogManager.log('加载清理历史记录成功，共获取 ${items.length} 条记录', level: LogLevel.info);
     } catch (e) {
-      LogManager.log('闁告梻濮惧ù鍥ㄧ閻炲棝宕㈤崱妤€钑夐悹浣规緲缂嶅秹鏁婄拠? $e', level: LogLevel.error);
+      LogManager.log('加载清理历史记录失败: $e', level: LogLevel.error);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('闁告梻濮惧ù鍥储閸℃钑夐悹浣规緲缂嶅秹鏁婄拠? $e')),
+        SnackBar(content: Text('加载清理历史记录失败: $e')),
       );
       setState(() {
         _isLoading = false;
@@ -57,7 +57,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     }
   }
 
-  /// 閺囧瓨鏌婇柛妯烘瑜板墎鎷嬮弶璺ㄧЭ
+  /// 刷新清理历史记录
   Future<void> _refreshHistory() async {
     if (_isRefreshing) return;
 
@@ -72,13 +72,13 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     });
   }
 
-  /// 閹煎瓨姊婚弫銈囩驳濞戔懇鍋撴径濠冪彜
+  /// 应用筛选条件
   void _applyFilters() {
     setState(() {
       _filteredItems = _historyItems.where((item) {
-        // 缂侇偉顕ч悗椋庣驳濞戔懇鍋?        bool typeMatch = _selectedFilter == 'all' || item.cleanupType == _selectedFilter;
+        // 类型匹配检查        bool typeMatch = _selectedFilter == 'all' || item.cleanupType == _selectedFilter;
 
-        // 闁哄啨鍎插﹢锟犳嚑閸愩劍绾紒娑欑洴閳?        bool dateMatch = _dateRange == null ||
+        // 日期范围匹配检查        bool dateMatch = _dateRange == null ||
             (item.timestamp.isAfter(_dateRange!.start.subtract(Duration(days: 1))) &&
                 item.timestamp.isBefore(_dateRange!.end.add(Duration(days: 1))));
 
@@ -87,12 +87,12 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     });
   }
 
-  /// 濠㈣泛瀚幃濠勭尵鐠囪尙鈧绮靛☉鈶╁亾婢跺﹤缍侀柛?  void _onTypeFilterChanged(String filter) {
+  /// 处理清理类型筛选器变更  void _onTypeFilterChanged(String filter) {
     _selectedFilter = filter;
     _applyFilters();
   }
 
-  /// 濠㈣泛瀚幃濠囧籍閵夛附鍩傞柤鐓庡暙濞插潡鏌呮径瀣仴
+  /// 选择日期范围筛选条件
   Future<void> _selectDateRange() async {
     final DateTime now = DateTime.now();
     final DateTime initialStart = DateTime(now.year, now.month, 1);
@@ -124,19 +124,19 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     }
   }
 
-  /// 婵炴挸鎳樺▍搴ㄥ籍閵夛附鍩傜紒娑欑洴閳?  void _clearDateFilter() {
+  /// 清除日期筛选条件  void _clearDateFilter() {
     setState(() {
       _dateRange = null;
     });
     _applyFilters();
   }
 
-  /// 闁告帞濞€濞呭酣宕￠弴姘跺殝闁告ê妫楄ぐ鍓佹媼閺夎法绉?  Future<void> _deleteHistoryItem(String id) async {
+  /// 删除单条清理历史记录  Future<void> _deleteHistoryItem(String id) async {
     final confirm = await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('缁绢収鍠涢濠氬礆閻樼粯鐝?),
-        content: Text('缁绢収鍠栭悾鍓ф啺娴ｇ鐏╅梻鍕╁€涚换鏍级閳╁啰顏搁柣鐐叉椤斿洩銇愰弴鐐村亱闁?),
+        title: Text('确认删除'),
+        content: Text('确定要删除这条清理历史记录吗？此操作不可撤销。'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -144,7 +144,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text('闁告帞濞€濞?),
+            child: Text('删除'),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
           ),
         ],
@@ -155,25 +155,25 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
       try {
         final historyManager = CleanupHistoryManager();
         await historyManager.deleteHistoryItem(id);
-        await _loadHistory(); // 闂佹彃绉甸弻濠囧礉閻樼儤绁伴柛妯烘瑜板墎鎷嬮弶璺ㄧЭ
+        await _loadHistory(); // 删除后刷新历史记录
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('闁告帞濞€濞呭孩鍨氶崝?)),
+          SnackBar(content: Text('删除清理历史记录成功')),
         );
       } catch (e) {
-        LogManager.log('闁告帞濞€濞呭酣宕㈤崱妤€钑夐悹浣规緲缂嶅秹鏁婄拠? $e', level: LogLevel.error);
+        LogManager.log('删除清理历史记录失败: $e', level: LogLevel.error);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('闁告帞濞€濞呭酣鏁婄拠? $e')),
+          SnackBar(content: Text('删除清理历史记录失败: $e')),
         );
       }
     }
   }
 
-  /// 婵炴挸鎳愰埞鏍箥閳ь剟寮垫径濠傚潑闁告瑨灏鍥亹?  Future<void> _clearAllHistory() async {
+  /// 清空所有清理历史记录  Future<void> _clearAllHistory() async {
     final confirm = await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('缁绢収鍠涢璇层€掗崨顖楁晞'),
-        content: Text('缁绢収鍠栭悾鍓ф啺娴ｅ湱顏哥紒宀€鍎ゆ晶宥夊嫉婢跺顏搁柣鐐叉椤斿洩銇愰弴鐐村亱闁挎稓鍠愰婵嬪箼瀹ュ嫮绋婂☉鎾崇Т瑜版煡骞侀姀鐙€妲婚柕?),
+        title: Text('确认清空所有记录'),
+        content: Text('确定要清空所有清理历史记录吗？此操作不可撤销，所有记录将被永久删除。'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -181,7 +181,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text('婵炴挸鎳愰埞?),
+            child: Text('清空所有'),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
           ),
         ],
@@ -192,20 +192,20 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
       try {
         final historyManager = CleanupHistoryManager();
         await historyManager.clearAllHistory();
-        await _loadHistory(); // 闂佹彃绉甸弻濠囧礉閻樼儤绁伴柛妯烘瑜板墎鎷嬮弶璺ㄧЭ
+        await _loadHistory(); // 清空后刷新历史记录
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('闁圭鍋撻柡鍫濐槸瀹稿宕ｉ懠棰濆敹鐟滅増娲栭崙鈥炽€掗崨顖楁晞')),
+          SnackBar(content: Text('清空所有清理历史记录成功')),
         );
       } catch (e) {
-        LogManager.log('婵炴挸鎳愰埞鏍储閸℃钑夐悹浣规緲缂嶅秹鏁婄拠? $e', level: LogLevel.error);
+        LogManager.log('清空所有清理历史记录失败: $e', level: LogLevel.error);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('婵炴挸鎳愰埞鏍晩鐠? $e')),
+          SnackBar(content: Text('清空所有清理历史记录失败: $e')),
         );
       }
     }
   }
 
-  /// 闁哄秶鍘х槐锟犲礌閺嵮呮憻闁煎搫鍊归弳?  String _formatBytes(int bytes) {
+  /// 格式化字节大小显示  String _formatBytes(int bytes) {
     if (bytes == 0) return '0 B';
     final k = 1024;
     final sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -213,7 +213,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     return '${(bytes / pow(k, i)).toStringAsFixed(2)} ${sizes[i]}';
   }
 
-  /// 闁兼儳鍢茶ぐ鍥ㄧ閻炲棛鐚剧拠鑼偓鐑芥儍閸曨垼鏉归柤?  Color _getCleanupTypeColor(String type) {
+  /// 根据清理类型获取对应颜色  Color _getCleanupTypeColor(String type) {
     switch (type) {
       case 'quick':
         return Colors.blue;
@@ -230,17 +230,17 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: '娓呯悊闁告ê妫楄ぐ鍓佹媼閺夎法绉?,
+        title: '清理历史记录',
         actions: [
           IconButton(
             icon: Icon(Icons.refresh),
             onPressed: _isRefreshing ? null : _refreshHistory,
-            tooltip: '閺囧瓨鏌婇柛妯烘瑜板墎鎷嬮弶璺ㄧЭ',
+            tooltip: '刷新清理历史记录',
           ),
           IconButton(
             icon: Icon(Icons.delete_sweep),
             onPressed: _historyItems.isEmpty ? null : _clearAllHistory,
-            tooltip: '婵炴挸鎳愰埞鏍箥閳ь剟寮垫径濠傚潑闁告瑨灏鍥亹?,
+            tooltip: '清空所有清理历史记录',
             color: _historyItems.isEmpty ? Colors.grey : Colors.red,
           ),
         ],
@@ -269,21 +269,21 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('娓呯悊缂備胶鍠曢?, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                            Text('清理统计信息', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                             SizedBox(height: 12),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 _StatisticItem(
-                                  label: '闁诡剛绮粩濠氭偠閸℃﹩鍋ч柡?,
+                                  label: '总清理次数',
                                   value: _statistics['totalCleanups']?.toString() ?? '0',
                                 ),
                                 _StatisticItem(
-                                  label: '闂佹彃锕ラ弬浣虹矚濞差亝锛?,
+                                  label: '释放磁盘空间',
                                   value: _formatBytes(_statistics['totalDiskSpaceFreed'] ?? 0),
                                 ),
                                 _StatisticItem(
-                                  label: '娓呯悊鏂囦欢闁?,
+                                  label: '清理文件数',
                                   value: _statistics['totalJunkFiles']?.toString() ?? '0',
                                 ),
                               ],
@@ -301,14 +301,14 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('娓呯悊閻℃帒顑呮繛宥夋晬閸絿绠?婵炲棌妲勭槐?, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            Text('最近5次清理磁盘空间变化趋势', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                             SizedBox(height: 12),
                             Container(
                               height: 200,
                               child: ChartWidget(
                                 data: _historyItems.take(5).toList().reversed,
                                 onDataPointTap: (index) {
-                                  // 闁绘劗鎳撻崵顕€宕堕幑鎰┾偓鍐╂殶閹诡噣鎮欓悷鏉胯濞寸姰鍎插Ο澶岀矆妤︽鍤婄紓浣告娣囧﹪骞?                                  LogManager.log('闁绘劗鎳撻崵顔界閸℃绂堥悶娑栧妽閺嗙喖骞戦鎯т化: $index', level: LogLevel.info);
+                                  // 闁绘劗鎳撻崵顕€宕堕幑鎰┾偓鍐╂殶閹诡噣鎮欓悷鏉胯濞寸姰鍎插Ο澶岀矆妤︽鍤婄紓浣告娣囧﹪骞?                                  LogManager.log('点击图表数据点，索引: $index', level: LogLevel.info);
                                 },
                               ),
                             ),
@@ -319,7 +319,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
 
                   SizedBox(height: 16),
 
-                  // 缂佹稒鐩埀顒€顦▍?                  Padding(
+                  // 筛选条件区域                  Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(
                       children: [
@@ -329,27 +329,27 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                               value: _selectedFilter,
                               onChanged: _onTypeFilterChanged,
                               decoration: InputDecoration(
-                                labelText: '娓呯悊缂侇偉顕ч悗?,
+                                labelText: '清理类型筛选',
                                 border: OutlineInputBorder(),
                                 contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
                               ),
                               items: [
-                                DropdownMenuItem(value: 'all', child: Text('闁稿繈鍔戦崕瀵哥尵鐠囪尙鈧?)),
-                                DropdownMenuItem(value: 'quick', child: Text('闊浂鍋婇埀顒傚枑缁斿鎮?)),
-                                DropdownMenuItem(value: 'deep', child: Text('婵烇絽宕€硅櫕绔婚悶?)),
-                                DropdownMenuItem(value: 'custom', child: Text('闁煎浜滈悾鐐▕婢跺顏搁柣?)),
+                                DropdownMenuItem(value: 'all', child: Text('所有类型')),
+                                DropdownMenuItem(value: 'quick', child: Text('快速清理')),
+                                DropdownMenuItem(value: 'deep', child: Text('深度清理')),
+                                DropdownMenuItem(value: 'custom', child: Text('自定义清理')),
                               ],
                             ),
                           ),
                         ),
                         SizedBox(width: 8.0),
-                        // 闁哄啨鍎插﹢锟犳嚑閸愩劍绾梺顐㈩槹鐎?                        Expanded(
+                        // 日期范围选择按钮                        Expanded(
                           child: GlassmorphismCard(
                             child: TextButton.icon(
                               onPressed: _selectDateRange,
                               icon: Icon(Icons.calendar_today),
                               label: Text(_dateRange == null
-                                  ? '闂侇偄顦扮€氥劑寮妷锔藉焸闁肩厧鍟ú?
+                                  ? '选择日期范围'
                                   : '${DateFormat('MM/dd').format(_dateRange!.start)} - ${DateFormat('MM/dd').format(_dateRange!.end)}'),
                               style: TextButton.styleFrom(
                                 alignment: Alignment.centerLeft,
@@ -363,7 +363,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                           IconButton(
                             icon: Icon(Icons.clear),
                             onPressed: _clearDateFilter,
-                            tooltip: '婵炴挸鎳樺▍搴ㄥ籍閵夛附鍩傜紒娑欑洴閳?,
+                            tooltip: '清除日期筛选条件',
                             color: Colors.red,
                           ),
                       ],
@@ -372,9 +372,9 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
 
                   SizedBox(height: 16),
 
-                  // 闁告ê妫楄ぐ鍓佹媼閺夎法绉块柛鎺擃殙閵?                  Expanded(
+                  // 历史记录列表区域                  Expanded(
                     child: _filteredItems.isEmpty
-                        ? Center(child: Text('娌℃湁闁瑰灚鍎抽崺宀勫礌瑜版帒甯抽柣銊ュ缁斿鎮堕崱姘煎敹鐟?))
+                        ? Center(child: Text('没有找到匹配的清理历史记录'))
                         : ListView.builder(
                             itemCount: _filteredItems.length,
                             itemBuilder: (context, index) {
@@ -389,11 +389,11 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                                       color: _getCleanupTypeColor(item.cleanupType),
                                     ),
                                   ),
-                                  subtitle: Text('${item.formatDateTime()} - 闂佹彃锕ラ弬?${_formatBytes(item.diskSpaceFreed)}'),
+                                  subtitle: Text('${item.formatDateTime()} - 释放空间: ${_formatBytes(item.diskSpaceFreed)}'),
                                   trailing: IconButton(
                                     icon: Icon(Icons.delete, color: Colors.red),
                                     onPressed: () => _deleteHistoryItem(item.id),
-                                    tooltip: '闁告帞濞€濞呭骸顫㈤妶鍫敹鐟?,
+                                    tooltip: '删除此清理历史记录',
                                   ),
                                   children: [
                                     Padding(
@@ -401,16 +401,16 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          _DetailItem(label: '娓呯悊闁哄啫鐖煎Λ?, value: item.timestamp.toString()),
-                                          _DetailItem(label: '娓呯悊缂侇偉顕ч悗?, value: item.getCleanupTypeDisplayName()),
-                                          _DetailItem(label: '闁搞劌鍟┃鍥ㄦ瀮娴犲爼寮导鏉戞', value: '${item.junkFileCount} 濞?),
-                                          _DetailItem(label: '婵炲鍔岄崬鐣屾偘閵娾斂鈧秹寮导鏉戞', value: '${item.registryKeyCount} 濞?),
-                                          _DetailItem(label: '闁告凹鍨版慨鈺傘亜闁稓鍠橀柛?, value: '${item.startupItemCount} 濞?),
-                                          _DetailItem(label: '闁哄牆绉存慨鐔稿濡搫顕?, value: '${item.serviceOptimizationCount} 濞?),
-                                          _DetailItem(label: '闂佹彃锕ラ弬渚€宕橀崨顓犳憼', value: _formatBytes(item.memoryFreed)),
-                                          _DetailItem(label: '闂佹彃锕ラ弬浣哄娴ｇ儤纾哥紒灞炬そ濡?, value: _formatBytes(item.diskSpaceFreed)),
+                                          _DetailItem(label: '清理时间', value: item.timestamp.toString()),
+                                          _DetailItem(label: '清理类型', value: item.getCleanupTypeDisplayName()),
+                                          _DetailItem(label: '清理垃圾文件数', value: '${item.junkFileCount} 个'),
+                                          _DetailItem(label: '清理注册表项数', value: '${item.registryKeyCount} 个'),
+                                          _DetailItem(label: '优化启动项数', value: '${item.startupItemCount} 个'),
+                                          _DetailItem(label: '优化服务数', value: '${item.serviceOptimizationCount} 个'),
+                                          _DetailItem(label: '释放内存空间', value: _formatBytes(item.memoryFreed)),
+                                          _DetailItem(label: '释放磁盘空间', value: _formatBytes(item.diskSpaceFreed)),
                                           if (item.details.isNotEmpty)
-                                            _DetailItem(label: '閻犲浄濡囩划蹇旂┍閳╁啩绱?, value: '闁绘劗鎳撻崵顕€寮婚妷褎绠?),
+                                            _DetailItem(label: '详细信息', value: '查看详细信息'),
                                         ],
                                       ),
                                     ),
@@ -427,7 +427,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
   }
 }
 
-/// 缂備胶鍠曢鍛婄┍閳╁啩绱栧銈呮贡缁秵绂?class _StatisticItem extends StatelessWidget {
+/// 统计项组件class _StatisticItem extends StatelessWidget {
   final String label;
   final String value;
 
@@ -451,7 +451,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
   }
 }
 
-/// 閻犲浄闄勯崕蹇斻亜閸︻厾鐭嬪ù?class _DetailItem extends StatelessWidget {
+/// 详情项组件class _DetailItem extends StatelessWidget {
   final String label;
   final String value;
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 
 // 閺嗗倹妞傚▔銊╁櫞閹哄』ystem_optimizer_provider閻ㄥ嫬顕遍崗銉礉閸ョ姳璐熺€瑰啩绗孲erviceInfo閸愯尙鐛?// import '../providers/system_optimizer_provider.dart';
@@ -52,7 +52,7 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
       log.LogManager.logError('Failed to load services: $e', 'ServiceManagerScreen');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('閸旂姾娴囬張宥呭閿欒: $e')),
+          SnackBar(content: Text('加载服务列表错误: $e')),
         );
       }
       setState(() {
@@ -135,7 +135,7 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('宸插皢鏈嶅姟 ${service.displayName} 鐨勫惎鍔ㄧ被鍨嬩慨鏀逛负 $newType')),
+          SnackBar(content: Text('已将服务 ${service.displayName} 的启动类型更改为 $newType')),
         );
       }
     } catch (e) {
@@ -144,7 +144,7 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
       log.LogManager.logError('Failed to change startup type for service ${service.name}: $e', 'ServiceManagerScreen');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('淇敼鍚姩绫诲瀷閿欒: $e')),
+          SnackBar(content: Text('修改启动类型错误: $e')),
         );
       }
     }
@@ -180,7 +180,7 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('宸?{action == 'start' ? '鍚姩' : '鍋滄'}鏈嶅姟 ${service.displayName}')),
+          SnackBar(content: Text('已${action == 'start' ? '启动' : '停止'}服务 ${service.displayName}')),
         );
       }
     } catch (e) {
@@ -189,7 +189,7 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
       log.LogManager.logError('Failed to ${service.status == 'Running' ? 'stop' : 'start'} service ${service.name}: $e', 'ServiceManagerScreen');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${service.status == 'Running' ? '鍋滄' : '鍚姩'}鏈嶅姟閿欒: $e')),
+          SnackBar(content: Text('${service.status == 'Running' ? '停止' : '启动'}服务错误: $e')),
         );
       }
     }
@@ -213,12 +213,12 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('鏈嶅姟绠＄悊'),
+        title: Text('服务管理'),
         actions: [
           IconButton(
             icon: Icon(Icons.refresh),
             onPressed: _isRefreshing ? null : _refreshServices,
-            tooltip: '鏇存柊鏈嶅姟鍒楄〃',
+            tooltip: '更新服务列表',
           ),
         ],
       ),
@@ -240,7 +240,7 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
               padding: const EdgeInsets.all(16.0),
               child: SearchBar(
                 onChanged: (value) => _onSearchQueryChanged(value),
-                hintText: '鎼滅储鏈嶅姟鍚嶇О鎴栨弿杩?..',
+                hintText: '搜索服务名称或描述…',
               ),
             ),
             
@@ -256,14 +256,14 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
                           value: _selectedStatus,
                           onChanged: (value) => _onStatusFilterChanged(value ?? ''),
                           decoration: InputDecoration(
-                            labelText: '鏈嶅姟鐘舵€?,
+                            labelText: '服务状态',
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
                           ),
                           items: [
-                            DropdownMenuItem(value: 'all', child: Text('鍏ㄩ儴')),
-                            DropdownMenuItem(value: 'running', child: Text('杩愯涓?)),
-                            DropdownMenuItem(value: 'stopped', child: Text('宸插仠姝?)),
+                            DropdownMenuItem(value: 'all', child: Text('全部')),
+                            DropdownMenuItem(value: 'running', child: Text('运行中')),
+                            DropdownMenuItem(value: 'stopped', child: Text('已停止')),
                           ],
                         ),
                       ),
@@ -278,15 +278,15 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
                           value: _selectedStartup,
                           onChanged: (value) => _onStartupFilterChanged(value ?? ''),
                           decoration: InputDecoration(
-                            labelText: '鍚姩绫诲瀷',
+                            labelText: '启动类型',
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
                           ),
                           items: [
-                            DropdownMenuItem(value: 'all', child: Text('鍏ㄩ儴')),
-                            DropdownMenuItem(value: 'auto', child: Text('鑷姩')),
-                            DropdownMenuItem(value: 'manual', child: Text('鎵嬪姩')),
-                            DropdownMenuItem(value: 'disabled', child: Text('绂佺敤')),
+                            DropdownMenuItem(value: 'all', child: Text('全部')),
+                            DropdownMenuItem(value: 'auto', child: Text('自动')),
+                            DropdownMenuItem(value: 'manual', child: Text('手动')),
+                            DropdownMenuItem(value: 'disabled', child: Text('禁用')),
                           ],
                         ),
                       ),
@@ -300,7 +300,7 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
               child: _isLoading
                   ? Center(child: CircularProgressIndicator())
                   : _filteredServices.isEmpty
-                      ? Center(child: Text('娌℃湁鎵惧埌鍖归厤鐨勬湇鍔?))
+                      ? Center(child: Text('没有找到匹配的服务'))
                       : ListView.builder(
                           itemCount: _filteredServices.length,
                           itemBuilder: (context, index) {
@@ -345,10 +345,10 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text('鏈嶅姟鍚嶇О: ${service.name}'),
-                                        if (service.pid != 0) Text('杩涚▼ID: ${service.pid}'),
+                                        Text('服务名称: ${service.name}'),
+                                        if (service.pid != 0) Text('进程ID: ${service.pid}'),
                                         SizedBox(height: 8.0),
-                                        Text('鎻忚堪: ${service.description}'),
+                                        Text('描述: ${service.description}'),
                                         SizedBox(height: 16.0),
                                         
                                         // 閺堝秴濮熼幙宥勭稊閹稿鎸?                                        Row(
@@ -360,16 +360,16 @@ class ServiceManagerScreenState extends State<ServiceManagerScreen> {
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: service.status == 'Running' ? Colors.red : Colors.green,
                                               ),
-                                              child: Text(service.status == 'Running' ? '鍋滄鏈嶅姟' : '鍚姩鏈嶅姟'),
+                                              child: Text(service.status == 'Running' ? '停止服务' : '启动服务'),
                                             ),
                                             
                                             // 閸氼垰濮╃猾璇茬€烽柅澶嬪閸?                                            DropdownButton<String>(
                                               value: service.startupType,
                                               onChanged: (value) => _changeServiceStartupType(service, value!),
                                               items: [
-                                                DropdownMenuItem(value: 'Automatic', child: Text('鑷姩')),
-                                                DropdownMenuItem(value: 'Manual', child: Text('鎵嬪姩')),
-                                                DropdownMenuItem(value: 'Disabled', child: Text('绂佺敤')),
+                                                DropdownMenuItem(value: 'Automatic', child: Text('自动')),
+                                                DropdownMenuItem(value: 'Manual', child: Text('手动')),
+                                                DropdownMenuItem(value: 'Disabled', child: Text('禁用')),
                                               ],
                                             ),
                                           ],

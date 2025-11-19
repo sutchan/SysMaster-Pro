@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -76,7 +76,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         elevation: 0,
-        title: const Text('閸愬懎鐡?, style: TextStyle(color: Colors.white, fontSize: 18)),
+        title: const Text('内存优化', style: TextStyle(color: Colors.white, fontSize: 18)),
       ),
       body: SafeArea(
         child: Container(
@@ -88,7 +88,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
               // 妞ゅ爼鍎撮弰鍓с仛閹鍞寸€涙ê鎷拌ぐ鎾冲閸愬懎鐡ㄤ娇鐢ㄩ柌?             Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('閸愬懎鐡ㄤ娇鐢ㄩ柌?, style: TextStyle(color: Colors.white, fontSize: 16)),
+                  const Text('总内存', style: TextStyle(color: Colors.white, fontSize: 16)),
                   Text(_formatMemory(_totalMemory), style: TextStyle(color: Colors.white, fontSize: 16)),
                 ],
               ),
@@ -114,14 +114,14 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('60 缂?, style: TextStyle(color: Colors.white, fontSize: 12)),
+                  const Text('60 秒', style: TextStyle(color: Colors.white, fontSize: 12)),
                   const Text('0', style: TextStyle(color: Colors.white, fontSize: 12)),
                 ],
               ),
               
               const SizedBox(height: 24),
               
-              // 閸愬懎鐡ㄧ紒鍕値杩涘害閺?             const Text('閸愬懎鐡ㄧ紒鍕値', style: TextStyle(color: Colors.white, fontSize: 16)),
+              // 閸愬懎鐡ㄧ紒鍕値杩涘害閺?             const Text('内存速度', style: TextStyle(color: Colors.white, fontSize: 16)),
               const SizedBox(height: 8),
               _buildMemoryCombinedBar(),
               
@@ -171,34 +171,34 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       },
       children: [
         // 缂佹鍏涚粩瀵告偘?        _buildTableRow([
-          '浣跨敤濞?鐎瑰憡褰冪敮鍥╃磽?',
+          '已用内存（含压缩）',
           '${_formatMemory(_usedMemory)} (${_formatMemory(_compressedMemory)})',
           ''
         ]),
         _buildTableRow([
-          '闁告瑯鍨抽弫?,
+          '可用内存',
           _formatMemory(_availableMemory),
-          '闂侇偆鍠庣€?'
+          '速度'
         ]),
         _buildTableRow([
-          '鐎圭寮惰ぐ浣圭?,
+          '已提交/峰值提交',
           '${_formatMemory(_committedMemory)}/${_formatMemory(_peakCommittedMemory)}',
           _speed.toString()
         ]),
         _buildTableRow([
-          '鐎规瓕灏欑槐锔锯偓?,
+          '缓存',
           _formatMemory(_cachedMemory),
-          '鐎规瓕寮撴繛鍥偨閵娧勭暠闁告ê顑囩紓?'
+          '压缩占用'
         ]),
         _buildTableRow([
-            '闁告帒妫濋妴澶岀磽閹惧啿鏆辨慨?,
+            '分页池',
             _formatMemory(_pagedPool),
             _usedCompression.toString()
           ]),
           _buildTableRow([
-            '闂傚牏鍋涢崹搴亜閻㈢數澶勯柛鎰级閻?,
+            '非分页池',
             _formatMemory(_nonPagedPool),
-            '閻椻晝鎮婇崘鍛摠閻ㄥ嫭鏅犻梾?'
+            '硬缺页/秒'
           ]),
           _buildTableRow([
             '',

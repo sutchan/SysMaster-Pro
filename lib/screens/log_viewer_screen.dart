@@ -36,8 +36,8 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       _applyFilters();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('鍔犺浇鏃ュ織閿欒: $e')));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('加载日志错误: $e')));
       }
     } finally {
       if (mounted) {
@@ -137,7 +137,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       initialDate: _dateRange?.start ?? now.subtract(const Duration(days: 7)),
       firstDate: firstDate,
       lastDate: now,
-      helpText: '閫夋嫨寮€濮嬫棩鏈?',
+      helpText: '选择开始日期',
     );
     if (startDate == null || !mounted) return null;
     final DateTime? endDate = await showDatePicker(
@@ -145,7 +145,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       initialDate: _dateRange?.end ?? now,
       firstDate: startDate,
       lastDate: now,
-      helpText: '閫夋嫨缁撴潫鏃ユ湡',
+      helpText: '选择结束日期',
     );
     if (endDate == null || !mounted) return null;
     return DateTimeRange(
@@ -158,22 +158,22 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('鏃ュ織鏌ョ湅鍣?'),
+        title: const Text('日志查看'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loadLogs,
-            tooltip: '鏇存柊鏃ュ織',
+            tooltip: '刷新日志',
           ),
           IconButton(
             icon: const Icon(Icons.filter_alt),
             onPressed: _clearFilters,
-            tooltip: '娓呴櫎绛涢€?',
+            tooltip: '清除筛选',
           ),
           IconButton(
             icon: const Icon(Icons.delete_sweep),
             onPressed: _clearAllLogs,
-            tooltip: '娓呯┖鎵€鏈夋棩蹇?',
+            tooltip: '清空所有日志',
             color: Colors.red,
           ),
         ],
@@ -188,7 +188,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                   TextField(
                     controller: _searchController,
                     decoration: const InputDecoration(
-                      labelText: '鎼滅储鏃ュ織',
+                      labelText: '搜索日志',
                       prefixIcon: Icon(Icons.search),
                       border: OutlineInputBorder(),
                     ),
@@ -206,7 +206,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                         child: DropdownButtonFormField<String>(
                           initialValue: _selectedLogLevel,
                           decoration:
-                              const InputDecoration(labelText: '鏃ュ織绛夌骇'),
+                              const InputDecoration(labelText: '日志等级'),
                           items: [
                             'All',
                             'Error',
@@ -233,7 +233,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                       const SizedBox(width: 8),
                       ElevatedButton(
                         onPressed: _showDateRangePicker,
-                        child: const Text('閫夋嫨鏃ユ湡鑼冨洿'),
+                        child: const Text('选择日期范围'),
                       ),
                     ],
                   ),
@@ -245,7 +245,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _filteredLogs.isEmpty
-                    ? const Center(child: Text('娌℃湁鎵惧埌鏃ュ織鏉＄洰'))
+                    ? const Center(child: Text('未找到日志条目'))
                     : ListView.builder(
                         itemCount: _filteredLogs.length,
                         itemBuilder: (context, index) {
@@ -277,9 +277,9 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                            '鏃堕棿: ${DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(item.timestamp)}'),
+                                            '时间: ${DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(item.timestamp)}'),
                                         const SizedBox(height: 8),
-                                        const Text('鍐呭:',
+                                        const Text('内容:',
                                             style: TextStyle(
                                                 fontWeight:
                                                     FontWeight.bold)),
@@ -290,7 +290,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                                       TextButton(
                                         onPressed: () =>
                                             Navigator.pop(dialogContext),
-                                        child: const Text('鍏抽棴'),
+                                        child: const Text('关闭'),
                                       ),
                                     ],
                                   ),
@@ -311,13 +311,13 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       showDialog(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('纭娓呯┖鏃ュ織'),
+          title: const Text('确认清空日志'),
           content:
-              const Text('纭瑕佹竻绌烘墍鏈夋棩蹇楁枃浠跺悧锛熸鎿嶄綔涓嶅彲鎾ら攢銆?'),
+              const Text('确认要清空所有日志记录？此操作不可撤销'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('鍙栨秷'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () async {
@@ -331,7 +331,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                   _applyFilters();
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('鎵€鏈夋棩蹇楀凡娓呯┖')),
+                      const SnackBar(content: Text('所有日志已清空')),
                     );
                     setState(() {
                       _isLoading = false;
@@ -340,7 +340,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
                 }
               },
               style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: const Text('纭'),
+              child: const Text('确认'),
             ),
           ],
         ),
@@ -348,7 +348,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('娓呯┖鏃ュ織閿欒: $e')),
+          SnackBar(content: Text('清空日志错误: $e')),
         );
       }
     }
