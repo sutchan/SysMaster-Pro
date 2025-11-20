@@ -1,9 +1,9 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../models/system_optimizer.dart';
-import '../modules/log_manager.dart' as log;
+import '../models/systemOptimizer.dart';
+import '../modules/logManager.dart' as log;
 
 /// 系统优化提供者类
 class SystemOptimizerProvider extends ChangeNotifier {

@@ -1,6 +1,6 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import '../modules/log_manager.dart' as log;
+import '../modules/logManager.dart' as log;
 
 /// System monitoring utility class
 /// Provides system resource monitoring capabilities for different platforms

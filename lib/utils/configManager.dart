@@ -1,8 +1,8 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'package:path/path.dart' as path;
 import '../modules/log_manager.dart' as log;
-import '../config/app_config.dart';
+import '../config/appConfig.dart';
 import './file_util.dart';
 import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'package:flutter/foundation.dart' show kIsWeb;

@@ -2,11 +2,11 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart'; // 用于TimeOfDay类
-import './log_manager.dart';
+import './logManager.dart';
 
 // 导入平台实现
-import 'system_cleanup_impl.dart' as impl;
-import 'system_cleanup_web.dart' as web;
+import 'systemCleanupImpl.dart' as impl;
+import 'systemCleanupWeb.dart' as web;
 
 // 定义所有平台无关的枚举和类
 

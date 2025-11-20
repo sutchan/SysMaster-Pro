@@ -24,7 +24,14 @@ class NetworkMonitor {
   // 网络接口信息
   List<NetworkInterface> _networkInterfaces = [];
 
-  // 回调函数
+  /// 回调函数，当网络状态改变时调用
+  ///
+  /// 该回调函数会传递一个包含网络状态信息的Map对象，包含以下键值对：
+  /// - 'totalDownload': 总下载流量（字节）
+  /// - 'totalUpload': 总上传流量（字节）
+  /// - 'downloadSpeed': 当前下载速度（字节/秒）
+  /// - 'uploadSpeed': 当前上传速度（字节/秒）
+  /// - 'interfaces': 网络接口列表，每个接口包含名称、地址、子网掩码等信息
   Function(Map<String, dynamic>)? onNetworkStatusChanged;
 
   /// 初始化网络监控
@@ -198,10 +205,10 @@ class NetworkMonitor {
   Future<Map<String, dynamic>> runSpeedTest() async {
     try {
       log.LogManager.logInfo('开始网络速度测试', 'NetworkMonitor');
-      
+
       // 模拟速度测试
       await Future.delayed(Duration(seconds: 2));
-      
+
       final results = {
         'downloadSpeed': 12.5, // Mbps
         'uploadSpeed': 3.2, // Mbps
@@ -209,7 +216,7 @@ class NetworkMonitor {
         'jitter': 2, // ms
         'timestamp': DateTime.now().millisecondsSinceEpoch,
       };
-      
+
       log.LogManager.logInfo('网络速度测试完成', 'NetworkMonitor');
       return results;
     } catch (e) {

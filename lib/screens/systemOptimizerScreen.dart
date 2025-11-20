@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'dart:math';
 import 'package:provider/provider.dart';
-import '../../modules/log_manager.dart' as log;
+import '../../modules/logManager.dart' as log;
 import '../../providers/system_optimizer_provider.dart';
 
 class SystemOptimizerScreen extends StatefulWidget {

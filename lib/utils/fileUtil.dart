@@ -1,9 +1,9 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:typed_data';
 import 'dart:math' as math;
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:path/path.dart' as path;
-import '../modules/log_manager.dart' as log;
+import '../modules/logManager.dart' as log;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 // For non-Web platforms, use dart:io

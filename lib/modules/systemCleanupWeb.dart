@@ -1,5 +1,5 @@
 ﻿import 'dart:async';
-import './log_manager.dart';
+import './logManager.dart';
 import './system_cleanup.dart'; // 导入统一的接口和类定义
 
 /// SystemCleanup的Web版本实现

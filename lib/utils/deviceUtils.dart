@@ -1,10 +1,10 @@
-import 'dart:io' as io;
+﻿import 'dart:io' as io;
 import 'dart:html' as html;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../modules/log_manager.dart';
+import '../modules/logManager.dart';
 
 /// 设备工具类，提供设备相关信息和操作
 class DeviceUtils {

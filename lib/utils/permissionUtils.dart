@@ -1,6 +1,6 @@
-import 'package:process_run/process_run.dart';
+﻿import 'package:process_run/process_run.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import '../modules/log_manager.dart' as log;
+import '../modules/logManager.dart' as log;
 
 
 /// Permission utility class for checking and requesting permissions

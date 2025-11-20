@@ -1,21 +1,21 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'dart:async';
 
 // 应用配置
-import 'config/app_config.dart';
+import 'package:sysmaster_pro/config/appConfig.dart';
 
 // 提供者
-import 'providers/system_maintenance_provider.dart';
-import 'providers/performance_monitor_provider.dart';
-import 'providers/network_monitor_provider.dart';
-import 'providers/system_optimizer_provider.dart';
+import 'package:sysmaster_pro/providers/systemMaintenanceProvider.dart';
+import 'package:sysmaster_pro/providers/performanceMonitorProvider.dart';
+import 'package:sysmaster_pro/providers/networkMonitorProvider.dart';
+import 'package:sysmaster_pro/providers/systemOptimizerProvider.dart';
 
 // 页面组件
-import 'screens/system_info_screen.dart';
-import 'screens/log_viewer_screen.dart';
+import 'package:sysmaster_pro/screens/systemInfoScreen.dart';
+import 'package:sysmaster_pro/screens/logViewerScreen.dart';
 
 void main() async {
   // 确保Flutter初始化完成

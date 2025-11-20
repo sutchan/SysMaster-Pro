@@ -1,14 +1,14 @@
 ﻿import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
-import '../utils/log_manager.dart';
-import '../modules/memory_cleaner.dart' as memory_cleaner;
+import '../utils/logManager.dart';
+import '../modules/memoryCleaner.dart' as memory_cleaner;
 import '../modules/memory_cleaner.dart' show OperationCanceledError;
 import '../modules/process_manager.dart';
-import '../modules/system_cleanup.dart' as cleanup;
-import '../utils/config_manager.dart';
-import '../utils/system_monitor_util.dart';
-import '../config/app_config.dart'; // 配置模型，包含性能设置
+import '../modules/systemCleanup.dart' as cleanup;
+import '../utils/configManager.dart';
+import '../utils/systemMonitorUtil.dart';
+import '../config/appConfig.dart'; // 配置模型，包含性能设置
 // 根据平台选择导入不同的系统库
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'dart:io' as io;

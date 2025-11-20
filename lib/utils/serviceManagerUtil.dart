@@ -1,7 +1,7 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
-import '../modules/log_manager.dart' as log;
+import '../modules/logManager.dart' as log;
 
 /// Service information model class
 class ServiceInfo {

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
 import 'package:process_run/process_run.dart' as pr;
-import '../utils/log_manager.dart';
+import 'package:logger/logger.dart';
 
 /// 进程优先级枚举
 enum ProcessPriority {

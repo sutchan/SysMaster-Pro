@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
-import '../config/app_config.dart' show LogLevel;
+import '../config/appConfig.dart' show LogLevel;
 import '../utils/config_manager.dart';
 import 'log_manager.dart';
 
@@ -379,68 +379,6 @@ class TaskScheduler {
     _saveHistoryToConfig();
   }
 }
-        
-      case TaskFrequency.weekly:
-        // 计算与下次相同星期几的时间差
-        int daysUntilNext = nextRunTime.weekday - now.weekday;
-        if (daysUntilNext <= 0) {
-          daysUntilNext += 7;
-        }
-        
-        var next = DateTime(now.year, now.month, now.day + daysUntilNext,
-            nextRunTime.hour, nextRunTime.minute, nextRunTime.second);
-            
-        // 如果时间还是小于等于现在，则再加一周
-        if (next.isBefore(now) || next.isAtSameMomentAs(now)) {
-          next = next.add(const Duration(days: 7));
-        }
-        return next;
-        
-      case TaskFrequency.monthly:
-        // 简单处理：下个月的同一天，如果不存在则使用月末
-        int year = now.year;
-        int month = now.month + 1;
-        
-        if (month > 12) {
-          month = 1;
-          year++;
-        }
-        
-        int day = nextRunTime.day;
-        int daysInMonth = DateTime(year, month + 1, 0).day;
-        
-        if (day > daysInMonth) {
-          day = daysInMonth;
-        }
-        
-        var next = DateTime(year, month, day,
-            nextRunTime.hour, nextRunTime.minute, nextRunTime.second);
-            
-        // 如果时间还是小于等于现在，则再加一个月
-        if (next.isBefore(now) || next.isAtSameMomentAs(now)) {
-          month++;
-          if (month > 12) {
-            month = 1;
-            year++;
-          }
-          
-          daysInMonth = DateTime(year, month + 1, 0).day;
-          day = nextRunTime.day;
-          if (day > daysInMonth) {
-            day = daysInMonth;
-          }
-          
-          next = DateTime(year, month, day,
-              nextRunTime.hour, nextRunTime.minute, nextRunTime.second);
-        }
-        return next;
-        
-      case TaskFrequency.custom:
-        return now.add(Duration(minutes: customIntervalMinutes));
-        
-      default:
-        return now.add(const Duration(minutes: 60));
-    }
   }
 }
 
@@ -465,7 +403,7 @@ class TaskExecutionResult {
     this.resultData = const {},
   });
 
-  /// 杞崲涓篗ap
+  /// 转换为Map
   Map<String, dynamic> toMap() {
     return {
       'success': success,
