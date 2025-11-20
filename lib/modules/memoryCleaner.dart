@@ -462,7 +462,7 @@ Future<void> cancelCurrentOperation() async {
   }
 }
 
- /// 请求系统权限以执行内存清理操作。
+/// 请求系统权限以执行内存清理操作。
   ///
   /// 该方法会根据当前平台（Windows或Linux）调用相应的权限请求工具。
   /// 在Windows上，它会尝试请求管理员权限；在Linux上，它会尝试请求sudo权限。
@@ -484,17 +484,38 @@ Future<void> cancelCurrentOperation() async {
  }
 
  // 获取清理历史记录
- List<MemoryCleanupResult> getCleanupHistory() {
+ /// 获取内存清理历史记录。
+  ///
+  /// 返回一个不可修改的 `MemoryCleanupResult` 列表，其中包含所有已执行的内存清理操作的结果。
+  /// 列表中的每个元素都代表一次清理操作的详细信息，例如是否成功、释放的内存量和时间戳。
+  ///
+  /// 返回值：一个 `List<MemoryCleanupResult>`，表示内存清理历史记录。
+  List<MemoryCleanupResult> getCleanupHistory() {
  return List.unmodifiable(_cleanupHistory);
  }
 
  // 获取最近一次清理结果
-MemoryCleanupResult? getLastCleanupResult() {
+/// 获取最后一次内存清理的结果。
+  ///
+  /// 如果存在清理历史记录，则返回最近一次 `MemoryCleanupResult` 对象；
+  /// 否则返回 `null`。
+  ///
+  /// 返回值：一个 `MemoryCleanupResult?` 对象，表示最后一次内存清理的结果，
+  /// 如果没有历史记录则为 `null`。
+  MemoryCleanupResult? getLastCleanupResult() {
   return _cleanupHistory.isEmpty ? null : _cleanupHistory.last;
 }
 
  // 配置定时清理
- void configureScheduledCleanup(ScheduledCleanupConfig config) {
+ /// 配置定时内存清理功能。
+  ///
+  /// 根据传入的 `config` 对象启用或禁用定时清理，并设置清理间隔。
+  /// 如果定时清理已启用，则会创建一个周期性定时器，按照指定的间隔执行清理操作。
+  /// 每次配置时，会取消之前可能存在的定时器。
+  ///
+  /// [config]：`ScheduledCleanupConfig` 对象，包含定时清理的配置信息，
+  /// 例如是否启用、清理间隔等。
+  void configureScheduledCleanup(ScheduledCleanupConfig config) {
 LogManager.logInfo(
   '配置定时清理: ${config.enabled ? '启用' : '禁用'}, 间隔: ${config.interval.inMinutes}分钟',
   'MemoryCleaner',
@@ -514,13 +535,27 @@ if (config.enabled) {
  }
 
 // 配置智能清理策略
-void configureSmartCleanup(SmartCleanupStrategy strategy) {
+/// 配置智能内存清理策略。
+  ///
+  /// 此方法用于设置或更新内存清理模块所使用的智能清理策略。
+  /// 智能清理策略定义了系统何时以及如何根据预设条件（例如内存使用率、系统负载等）
+  /// 自动触发内存清理。
+  ///
+  /// [strategy]：`SmartCleanupStrategy` 对象，包含智能清理的详细规则和阈值。
+  void configureSmartCleanup(SmartCleanupStrategy strategy) {
   LogManager.logInfo('配置智能清理策略', 'MemoryCleaner');
   _smartStrategy = strategy;
 }
 
  // 执行智能清理
- Future<MemoryCleanupResult> performSmartCleanup() async {
+ /// 执行智能内存清理。
+  ///
+  /// 此方法根据当前配置的智能清理策略 (`_smartStrategy`) 来决定是否执行清理操作。
+  /// 它会评估当前系统状态（例如内存使用率），如果满足策略中定义的条件，
+  /// 则会触发实际的内存清理过程。
+  ///
+  /// 返回值：一个 `Future<MemoryCleanupResult>`，表示智能清理操作的结果。
+  Future<MemoryCleanupResult> performSmartCleanup() async {
  LogManager.logInfo('执行智能清理', 'MemoryCleaner');
 
  // 是否已经有清理操作在运行
@@ -585,7 +620,14 @@ _progressController.add(0.0);
  }
 
  // 智能清理的具体逻辑，包含取消和结果处理
- Future<MemoryCleanupResult> _performSmartCleanupLogic() async {
+ /// 智能清理的具体逻辑实现。
+  ///
+  /// 此私有方法封装了智能内存清理的核心流程，包括判断是否需要触发清理、
+  /// 执行实际的清理操作以及处理清理结果。它会检查操作是否被取消，
+  /// 并根据智能清理策略的判断来决定是否继续执行清理。
+  ///
+  /// 返回值：一个 `Future<MemoryCleanupResult>`，表示智能清理操作的详细结果。
+  Future<MemoryCleanupResult> _performSmartCleanupLogic() async {
     try {
       // 是否需要清理?
       final shouldClean = await _smartStrategy.shouldTriggerCleanup();

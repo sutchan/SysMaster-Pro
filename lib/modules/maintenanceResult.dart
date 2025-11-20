@@ -1,4 +1,4 @@
-﻿import 'package:sysmaster_pro/modules/maintenanceTask.dart';
+﻿import 'maintenance_task.dart';
 import 'dart:convert';
 
 /// 维护状态枚举
@@ -12,7 +12,7 @@ enum MaintenanceStatus {
 class MaintenanceResult {
   final String id;
   final DateTime timestamp;
-  final List<MaintenanceTask> tasks;
+  final List<dynamic> tasks;
   final MaintenanceStatus status;
   final int processedItems;
   final int removedItems;
@@ -37,7 +37,7 @@ class MaintenanceResult {
     return {
       'id': id,
       'timestamp': timestamp.millisecondsSinceEpoch,
-      'tasks': tasks.map((task) => task.toMap()).toList(),
+      'tasks': tasks.map((task) => task?.toMap()).toList(),
       'status': status.index,
       'processedItems': processedItems,
       'removedItems': removedItems,
@@ -52,7 +52,7 @@ class MaintenanceResult {
     return MaintenanceResult(
       id: map['id'],
       timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
-      tasks: (map['tasks'] as List<dynamic>).map((taskMap) => MaintenanceTask.fromMap(taskMap)).toList(), // 转换任务列表
+      tasks: (map['tasks'] as List<dynamic>).map((taskMap) => taskMap).toList(), // 保持任务列表为动态类型
       status: MaintenanceStatus.values[map['status']],
       processedItems: map['processedItems'] ?? 0,
       removedItems: map['removedItems'] ?? 0,
