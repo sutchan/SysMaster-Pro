@@ -195,7 +195,8 @@ class CleanupHistoryManager {
               CleanupHistoryItem.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      log.LogManager.logError('Error loading cleanup history: $e', 'CleanupHistoryManager');
+      log.LogManager.logError(
+          'Error loading cleanup history: $e', 'CleanupHistoryManager');
       _history = [];
     }
   }
@@ -209,7 +210,8 @@ class CleanupHistoryManager {
       final jsonList = _history!.map((item) => item.toJson()).toList();
       await file.writeAsString(jsonEncode(jsonList));
     } catch (e) {
-      log.LogManager.logError('Error saving cleanup history: $e', 'CleanupHistoryManager');
+      log.LogManager.logError(
+          'Error saving cleanup history: $e', 'CleanupHistoryManager');
     }
   }
 
@@ -219,4 +221,3 @@ class CleanupHistoryManager {
     return File('${directory.path}/$_fileName');
   }
 }
-

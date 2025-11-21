@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+﻿﻿import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io' as io;
 
@@ -12,12 +12,16 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 enum LogLevel {
   /// 调试级别：用于详细的内部诊断信息，通常只在开发环境中启用。
   debug,
+
   /// 信息级别：用于记录应用程序的正常运行事件，提供一般性的操作信息。
   info,
+
   /// 警告级别：表示可能存在问题或非预期情况，但应用程序仍能继续运行。
   warning,
+
   /// 错误级别：表示发生了错误，可能影响应用程序的某个功能，但通常不会导致应用程序崩溃。
   error,
+
   /// 致命级别：表示发生了严重错误，应用程序可能无法继续运行或即将崩溃。
   fatal,
 }
@@ -65,7 +69,7 @@ class LogManager {
   static late String _logFilePath;
   static late io.Directory _logDirectory;
   static late LogLevel _currentLogLevel;
-  static late int _MAX_LOG_SIZE_MB;
+  static late int _maxLogSizeMB;
   static late bool _isInitialized;
   static String _DEFAULT_LOG_FILE_NAME = 'sysmaster'; // Default log file name
 
@@ -77,7 +81,7 @@ class LogManager {
   /// 并将 `_isInitialized` 标志设置为 `false`。
   static void _initializeStaticVariables() {
     _logDirectory = io.Directory.systemTemp;
-    _logFilePath = '$_DEFAULT_LOG_FILE_NAME.log';
+    _logFilePath = '${_DEFAULT_LOG_FILE_NAME}.log';
     _currentLogLevel = LogLevel.info;
     _maxLogSizeMB = 20; // Default max log size (MB)
     _isInitialized = false;
@@ -85,6 +89,7 @@ class LogManager {
 
   // Static initialization
   static bool _staticVariablesInitialized = false;
+
   /// 确保静态变量已初始化。
   ///
   /// 如果 `_staticVariablesInitialized` 为 `false`，则调用 `_initializeStaticVariables()`
@@ -97,7 +102,7 @@ class LogManager {
   }
 
   /// 获取当前日志文件的最大大小（MB）。
-  static int get maxLogSizeMB => _MAX_LOG_SIZE_MB;
+  static int get maxLogSizeMB => _maxLogSizeMB;
 
   /// 设置日志文件的最大大小（MB）。
   ///
@@ -121,10 +126,10 @@ class LogManager {
       // At the same time set a secure default path to ensure logFilePath is not uninitialized error
       try {
         _logDirectory = io.Directory.systemTemp;
-        _logFilePath = '${_logDirectory.path}/$_DEFAULT_LOG_FILE_NAME.log';
+        _logFilePath = '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}.log';
       } catch (e) {
         // Last resort safety
-        _logFilePath = '$_DEFAULT_LOG_FILE_NAME-last_resort.log';
+        _logFilePath = '${_DEFAULT_LOG_FILE_NAME}-last_resort.log';
       }
 
       // Then asynchronously set up the complete log path
@@ -133,9 +138,11 @@ class LogManager {
           _currentLogLevel = _getLogLevelFromConfig();
           _isInitialized = true;
           // Record initialization log to console
-          _fallbackLog('INFO', 'Log manager initialized successfully', 'LogManager');
+          _fallbackLog(
+              'INFO', 'Log manager initialized successfully', 'LogManager');
         } catch (e) {
-          _fallbackLog('ERROR', 'Log manager post-initialization processing failed: $e');
+          _fallbackLog(
+              'ERROR', 'Log manager post-initialization processing failed: $e');
         }
       }).catchError((e) {
         // If asynchronous initialization fails, at least be able to output error messages to the console
@@ -161,27 +168,31 @@ class LogManager {
         if (!await _logDirectory.exists()) {
           await _logDirectory.create(recursive: true);
         }
-        _logFilePath = '${_logDirectory.path}/$_DEFAULT_LOG_FILE_NAME-${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
+        _logFilePath = '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}-${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
       } catch (e) {
         // Check if it's a binding or plugin issue (common in test environments)
         if (e.toString().contains('Binding has not yet been initialized') ||
             e.toString().contains('MissingPluginException')) {
           // In a test environment, use system temporary directory
           _logDirectory = io.Directory.systemTemp;
-          _logFilePath = '${_logDirectory.path}/$_DEFAULT_LOG_FILE_NAME-test-${DateTime.now().millisecondsSinceEpoch}.log';
-          _fallbackLog('WARNING', 'Test environment detected: Using system temporary directory as log directory');
+          _logFilePath = '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}-test-${DateTime.now().millisecondsSinceEpoch}.log';
+          _fallbackLog('WARNING',
+              'Test environment detected: Using system temporary directory as log directory');
         } else {
           // Other errors, use current working directory
           _logDirectory = io.Directory.current;
-          _logFilePath = '$_DEFAULT_LOG_FILE_NAME-${DateTime.now().millisecondsSinceEpoch}.log';
-          _fallbackLog('WARNING', 'Failed to create standard log directory, using current directory: $e');
+          _logFilePath = '${_DEFAULT_LOG_FILE_NAME}-${DateTime.now().millisecondsSinceEpoch}.log';
+          _fallbackLog('WARNING',
+              'Failed to create standard log directory, using current directory: $e');
         }
       }
     } catch (e) {
       // Finally ensure that there is an available log path even if an error occurs
       _logDirectory = io.Directory.systemTemp;
-      _logFilePath = '${_logDirectory.path}/$_DEFAULT_LOG_FILE_NAME-last_resort.log';
-      _fallbackLog('ERROR', 'Error setting log file path, using last resort path: $e');
+      _logFilePath =
+          '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}-last_resort.log';
+      _fallbackLog(
+          'ERROR', 'Error setting log file path, using last resort path: $e');
     }
   }
 
@@ -210,7 +221,8 @@ class LogManager {
         await _setupLogFile();
       }
 
-      final logFilePath = '${_logDirectory.path}/$_DEFAULT_LOG_FILE_NAME-${DateFormat('yyyyMMdd').format(date)}.log';
+      final logFilePath =
+          '${_logDirectory.path}/$_DEFAULT_LOG_FILE_NAME-${DateFormat('yyyyMMdd').format(date)}.log';
       final logFile = io.File(logFilePath);
 
       if (await logFile.exists()) {
@@ -240,7 +252,8 @@ class LogManager {
   static LogEntry? _parseLogLine(String line) {
     try {
       // Standard expression matching log format: [yyyy-MM-dd HH:mm:ss.SSS] [LEVEL] [SOURCE] message
-      final regex = RegExp(r'\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\] \[(\w+)\] \[(\w+)\] (.+)');
+      final regex = RegExp(
+          r'\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\] \[(\w+)\] \[(\w+)\] (.+)');
       final match = regex.firstMatch(line);
 
       if (match != null) {
@@ -297,7 +310,8 @@ class LogManager {
       for (var file in files) {
         if (file is io.File) {
           final fileName = file.path.split(io.Platform.pathSeparator).last;
-          final match = RegExp('$_DEFAULT_LOG_FILE_NAME-(\\d{8})\\.log').firstMatch(fileName);
+          final match = RegExp('$_DEFAULT_LOG_FILE_NAME-(\\d{8})\\.log')
+              .firstMatch(fileName);
           if (match != null) {
             try {
               final date = DateFormat('yyyyMMdd').parse(match.group(1)!);
@@ -356,7 +370,12 @@ class LogManager {
     return logs;
   }
 
-  /// Clear all log files
+  /// 清除所有日志文件。
+  ///
+  /// 此方法会删除日志目录下所有符合命名规范的日志文件。
+  /// 在执行此操作之前，会确保日志管理器已初始化。
+  ///
+  /// 返回值：一个 `Future<void>`，表示操作完成。
   static Future<void> clearAllLogs() async {
     try {
       if (!_isInitialized) {
@@ -375,11 +394,18 @@ class LogManager {
     }
   }
 
-  /// Clear all logs - exposed method
+  /// 清除所有日志文件，这是一个暴露给外部调用的方法。
+  ///
+  /// 此方法会调用内部的 `clearAllLogs` 方法来执行实际的日志文件删除操作。
+  /// 并在操作完成后，将结果输出到控制台。
+  /// 如果在清理过程中发生错误，错误信息也会被记录并重新抛出。
+  ///
+  /// 返回值：一个 `Future<void>`，表示操作完成。
   static Future<void> clearLogs() async {
     try {
       await clearAllLogs();
-      _writeToConsole(LogLevel.info, 'All logs have been cleared', 'LogManager');
+      _writeToConsole(
+          LogLevel.info, 'All logs have been cleared', 'LogManager');
     } catch (e) {
       _writeToConsole(LogLevel.error, 'Error clearing logs: $e', 'LogManager');
       _fallbackLog('ERROR', 'Error clearing logs: $e');
@@ -387,14 +413,20 @@ class LogManager {
     }
   }
 
-  /// Set maximum log file size
+  /// 设置日志文件的最大大小。
+  ///
+  /// [maxSizeMB] 日志文件的最大大小，单位为 MB。
   static void setMaxLogSize(int maxSizeMB) {
     _maxLogSizeMB = maxSizeMB;
-    _writeToConsole(LogLevel.info, 'Maximum log size set to $maxSizeMB MB', 'LogManager');
-    _writeToLogFile(LogLevel.info, 'Maximum log size set to $maxSizeMB MB', 'LogManager');
+    _writeToConsole(
+        LogLevel.info, 'Maximum log size set to $maxSizeMB MB', 'LogManager');
+    _writeToLogFile(
+        LogLevel.info, 'Maximum log size set to $maxSizeMB MB', 'LogManager');
   }
 
-  /// Get the log file folder path
+  /// 获取日志文件存储的文件夹路径。
+  ///
+  /// 返回值：日志文件所在目录的绝对路径字符串。
   static String getLogFolderPath() {
     try {
       return _logDirectory.path;
@@ -404,26 +436,44 @@ class LogManager {
     }
   }
 
-  /// Get log level from configuration
+  /// 从配置中获取日志级别。
+  ///
+  /// 此方法尝试从应用程序配置中读取日志级别设置。如果配置中未指定或读取失败，
+  /// 则会回退到默认的 `LogLevel.info`。
+  ///
+  /// 返回值：一个 `LogLevel` 枚举值，表示当前的日志级别。
   static LogLevel _getLogLevelFromConfig() {
     try {
       // Try to read log level from configuration file
       // This will be replaced by the configuration object passed during ConfigManager initialization
       return LogLevel.info;
     } catch (e) {
-      _fallbackLog('WARNING', 'Failed to get log level from configuration, using default level: $e');
+      _fallbackLog('WARNING',
+          'Failed to get log level from configuration, using default level: $e');
       return LogLevel.info;
     }
   }
 
-  /// Set log level
+  /// 设置当前的日志级别。
+  ///
+  /// 只有当日志的级别大于或等于当前设置的日志级别时，日志才会被记录。
+  ///
+  /// [level] 要设置的 `LogLevel` 枚举值。
   static void setLogLevel(LogLevel level) {
     _currentLogLevel = level;
-    _writeToConsole(LogLevel.info, 'Log level has been set to: ${level.name}', 'LogManager');
-    _writeToLogFile(LogLevel.info, 'Log level has been set to: ${level.name}', 'LogManager');
+    _writeToConsole(LogLevel.info, 'Log level has been set to: ${level.name}',
+        'LogManager');
+    _writeToLogFile(LogLevel.info, 'Log level has been set to: ${level.name}',
+        'LogManager');
   }
 
-  /// Set log level (from string)
+  /// 从字符串设置日志级别。
+  ///
+  /// 此方法允许通过字符串名称（如 'debug', 'info'）来设置日志级别。
+  /// 它会解析传入的字符串，并将其映射到对应的 `LogLevel` 枚举值。
+  /// 如果字符串无法识别，则默认为 `LogLevel.info`。
+  ///
+  /// [levelString] 表示日志级别的字符串。
   static void setLogLevelFromString(String levelString) {
     try {
       final levelMap = {
@@ -444,7 +494,12 @@ class LogManager {
     }
   }
 
-  /// Set log file name (without extension)
+  /// 设置日志文件名（不带扩展名）。
+  ///
+  /// 此方法允许动态更改日志文件的基础名称。如果日志管理器已初始化，
+  /// 则会更新日志文件的完整路径。
+  ///
+  /// [fileName] 新的日志文件基础名称，不应包含 `.log` 扩展名。
   static Future<void> setLogFileName(String fileName) async {
     if (fileName.isEmpty) {
       _fallbackLog('WARNING', 'Log file name cannot be empty');
@@ -452,14 +507,20 @@ class LogManager {
     }
 
     // Remove .log extension if present
-    final cleanFileName = fileName.endsWith('.log') ? fileName.substring(0, fileName.length - 4) : fileName;
+    final cleanFileName = fileName.endsWith('.log')
+        ? fileName.substring(0, fileName.length - 4)
+        : fileName;
 
     _DEFAULT_LOG_FILE_NAME = cleanFileName;
 
     // If already initialized, update the log file path
     if (_isInitialized) {
-      _logFilePath = '${_logDirectory.path}${io.Platform.pathSeparator}$_DEFAULT_LOG_FILE_NAME.log';
-      _writeToConsole(LogLevel.info, 'Log file name updated to: $_DEFAULT_LOG_FILE_NAME.log', 'LogManager');
+      _logFilePath =
+          '${_logDirectory.path}${io.Platform.pathSeparator}$_DEFAULT_LOG_FILE_NAME.log';
+      _writeToConsole(
+          LogLevel.info,
+          'Log file name updated to: $_DEFAULT_LOG_FILE_NAME.log',
+          'LogManager');
     }
   }
 
@@ -471,32 +532,48 @@ class LogManager {
   /// [level] 日志级别字符串（例如 'INFO', 'ERROR'）。
   /// [message] 日志消息内容。
   /// [source] 日志来源，默认为 'LogManager'。
-  static void _fallbackLog(String level, String message, [String source = 'LogManager']) {
+  static void _fallbackLog(String level, String message,
+      [String source = 'LogManager']) {
     // Use the log function from developer instead of print
     developer.log(message, name: source);
   }
 
-  /// Record debug log
+  /// 记录调试级别的日志。
+  ///
+  /// [message] 日志消息内容。
+  /// [source] 日志来源，通常是记录该日志的类或模块的名称。
   static void logDebug(String message, String source) {
     _log(LogLevel.debug, message, source);
   }
 
-  /// Record info log
+  /// 记录信息级别的日志。
+  ///
+  /// [message] 日志消息内容。
+  /// [source] 日志来源，通常是记录该日志的类或模块的名称。
   static void logInfo(String message, String source) {
     _log(LogLevel.info, message, source);
   }
 
-  /// Record warning log
+  /// 记录警告级别的日志。
+  ///
+  /// [message] 日志消息内容。
+  /// [source] 日志来源，通常是记录该日志的类或模块的名称。
   static void logWarning(String message, String source) {
     _log(LogLevel.warning, message, source);
   }
 
-  /// Record error log
+  /// 记录错误级别的日志。
+  ///
+  /// [message] 日志消息内容。
+  /// [source] 日志来源，通常是记录该日志的类或模块的名称。
   static void logError(String message, String source) {
     _log(LogLevel.error, message, source);
   }
 
-  /// Record fatal error log
+  /// 记录致命错误级别的日志。
+  ///
+  /// [message] 日志消息内容。
+  /// [source] 日志来源，通常是记录该日志的类或模块的名称。
   static void logFatal(String message, String source) {
     _log(LogLevel.fatal, message, source);
   }
@@ -505,7 +582,7 @@ class LogManager {
   static void _log(LogLevel level, String message, String source) {
     // Ensure static variables are initialized first
     _ensureStaticInitialized();
-    
+
     // Ensure the logging system is initialized
     if (!_isInitialized) {
       // Initialize but don't wait
@@ -545,7 +622,9 @@ class LogManager {
     }
 
     // Use fallbackLog instead of direct print calls to avoid Flutter warnings
-    final logEntry = colorCode.isNotEmpty && !kIsWeb && io.Platform.isWindows ? entry.toString() : '$colorCode${entry.toString()}$resetCode';
+    final logEntry = colorCode.isNotEmpty && !kIsWeb && io.Platform.isWindows
+        ? entry.toString()
+        : '$colorCode${entry.toString()}$resetCode';
     _fallbackLog(entry.level.name.toUpperCase(), logEntry);
   }
 
@@ -554,7 +633,8 @@ class LogManager {
     try {
       final entry = LogEntry(DateTime.now(), level, message, source);
       final logFile = io.File(_logFilePath);
-      logFile.writeAsStringSync('${entry.toString()}\n', mode: io.FileMode.append, flush: true);
+      logFile.writeAsStringSync('${entry.toString()}\n',
+          mode: io.FileMode.append, flush: true);
     } catch (e) {
       // Avoid log write errors affecting application execution
       _fallbackLog('ERROR', 'Error writing to log file: $e');
