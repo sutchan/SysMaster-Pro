@@ -1,4 +1,5 @@
-﻿import 'dart:async';
+﻿/// 文件名: systemOptimizer.dart
+import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../utils/logManager.dart';

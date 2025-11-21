@@ -1,4 +1,5 @@
-﻿import 'dart:async';
+﻿/// 文件名: systemOptimizerProvider.dart
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';

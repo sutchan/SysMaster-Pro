@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿/// 文件名: systemOptimizerScreen.dart
+import 'package:flutter/material.dart';
 import 'dart:math';
 import 'package:provider/provider.dart';
 import '../../modules/logManager.dart' as log;
