@@ -1,4 +1,5 @@
-﻿﻿import 'dart:async';
+﻿﻿/// 文件名: logManager.dart
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io' as io;
 

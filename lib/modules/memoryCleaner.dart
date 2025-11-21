@@ -1,4 +1,5 @@
-﻿import 'dart:async';import 'dart:convert';import 'package:flutter/foundation.dart' show kIsWeb;// 注意：根据平台选择性导入// 在 Web 平台上，这些包可能无法使用import 'package:process_run/process_run.dart';import './logManager.dart' as log;import '../utils/permission_utils.dart';import 'dart:io' as io;
+﻿/// 文件名: memoryCleaner.dart
+import 'dart:async';import 'dart:convert';import 'package:flutter/foundation.dart' show kIsWeb;// 注意：根据平台选择性导入// 在 Web 平台上，这些包可能无法使用import 'package:process_run/process_run.dart';import './logManager.dart' as log;import '../utils/permission_utils.dart';import 'dart:io' as io;
 import '../modules/systemOptimizer.dart';
 import 'dart:ffi';
 import 'package:ffi/ffi.dart';

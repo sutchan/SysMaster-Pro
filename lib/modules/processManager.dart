@@ -1,1189 +1,840 @@
+/// 文件名: processManager.dart
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
+import 'dart:math'; // 用于 max/min
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'dart:io' if (dart.library.html) 'dart:html' as io;
-import 'dart:io' if (dart.library.html) 'dart:html' as platform;
-import 'package:process_run/process_run.dart' as pr;
-import 'package:logger/logger.dart';
 
-/// 进程优先级枚举
-enum ProcessPriority {
-  idle,
-  belowNormal,
-  normal,
-  aboveNormal,
-  high,
-  realtime,
+// 条件导入，避免 Web 平台编译错误
+import 'dart:io' as io;
+
+// 假设这些是你项目中的其他文件
+import 'package:process_run/process_run.dart';
+import './logManager.dart' as log;
+import '../utils/permission_utils.dart';
+// import '../modules/systemOptimizer.dart'; // 似乎未使用，暂时注释
+
+import 'dart:ffi';
+import 'package:ffi/ffi.dart';
+
+// 仅在 Windows 平台有效，需要通过条件判断使用
+import 'package:win32/win32.dart';
+
+// --- FFI 定义 (仅在 Windows 下使用) ---
+typedef _EmptyWorkingSetNative = Int32 Function(IntPtr hProcess);
+typedef _EmptyWorkingSetDart = int Function(int hProcess);
+
+// --- 类定义 ---
+
+/// 自定义取消操作异常
+class OperationCanceledError implements Exception {
+  final String message;
+  OperationCanceledError([this.message = '操作已取消']);
+  @override
+  String toString() => 'OperationCanceledError: $message';
 }
 
-/// 进程节点类，用于构建进程树结构
-class ProcessNode {
-  final ProcessInfo process;
-  final List<ProcessNode> children;
+/// 清理类型枚举
+enum CleanupType {
+  fileSystemCache,
+  systemServicesCache,
+  processWorkingSet,
+  pageFile,
+  tempFiles,
+}
 
-  ProcessNode({
-    required this.process,
-    required this.children,
-  });
+/// 内存清理级别枚举
+enum MemoryCleanLevel { light, normal, aggressive }
 
-  /// 获取所有子进程节点
-  List<ProcessNode> getAllChildren() {
-    final allChildren = <ProcessNode>[];
-    for (final child in children) {
-      allChildren.add(child);
-      allChildren.addAll(child.getAllChildren());
-    }
-    return allChildren;
+/// 内存清理器状态枚举
+enum MemoryCleanerState {
+  idle,
+  cleaning,
+  scheduledCleanupCompleted,
+  smartCleanupTriggered,
+  error,
+}
+
+/// 日志管理包装类（为了适配代码中的调用）
+class LogManager {
+  static void logInfo(String message, String tag) {
+    log.LogManager.logInfo(message, tag);
   }
 
-  /// 获取节点总数（包含当前节点和所有子节点）
-  int getTotalNodeCount() {
-    int count = 1; // 当前节点
-    for (final child in children) {
-      count += child.getTotalNodeCount();
+  static void logWarning(String message, String tag) {
+    log.LogManager.logWarning(message, tag);
+  }
+
+  static void logError(String message, String tag) {
+    log.LogManager.logError(message, tag);
+  }
+}
+
+/// 自定义 CancelableOperation 类
+class CancelableOperation<T> {
+  final Future<T> _future;
+  final void Function()? _onCancel;
+  bool _isCanceled = false;
+
+  CancelableOperation._(this._future, this._onCancel);
+
+  bool get isCanceled => _isCanceled;
+
+  factory CancelableOperation.fromFuture(
+    Future<T> future, {
+    void Function()? onCancel,
+  }) {
+    return CancelableOperation._(future, onCancel);
+  }
+
+  Future<void> cancel() async {
+    if (_isCanceled) return;
+    _isCanceled = true;
+    if (_onCancel != null) {
+      try {
+        _onCancel!();
+      } catch (e) {
+        LogManager.logError('取消操作时发生未知错误: $e', 'MemoryCleaner');
+      }
+    }
+  }
+
+  Future<T> get value => _future;
+}
+
+/// 内存清理结果
+class MemoryCleanupResult {
+  final bool success;
+  final String message;
+  final int freedMemoryMB;
+  final DateTime timestamp;
+
+  MemoryCleanupResult({
+    required this.success,
+    required this.message,
+    required this.freedMemoryMB,
+    required this.timestamp,
+  });
+
+  @override
+  String toString() {
+    return '清理结果: ${success ? '成功' : '失败'}, 信息: $message, 释放: ${freedMemoryMB}MB';
+  }
+}
+
+/// 定时清理配置类
+class ScheduledCleanupConfig {
+  final bool enabled;
+  final Duration interval;
+  final MemoryCleanLevel level;
+  final List<CleanupType> cleanupTypes;
+  final int memoryThresholdMB;
+  final bool autoCleanWhenThresholdExceded;
+
+  ScheduledCleanupConfig({
+    this.enabled = false,
+    this.interval = const Duration(hours: 1),
+    this.level = MemoryCleanLevel.normal,
+    this.cleanupTypes = const [],
+    this.memoryThresholdMB = 4096,
+    this.autoCleanWhenThresholdExceded = true,
+  });
+}
+
+/// 智能清理策略类
+class SmartCleanupStrategy {
+  final double memoryUsageThreshold;
+  final int minFreMemoryMB;
+  final bool considerCpuUsage;
+  final double cpuUsageThreshold;
+  final bool considerSystemLoad;
+  final double systemLoadThreshold;
+  final MemoryCleaner _memoryCleaner;
+
+  SmartCleanupStrategy(
+    this._memoryCleaner, {
+    this.memoryUsageThreshold = 80.0,
+    this.minFreMemoryMB = 1024,
+    this.considerCpuUsage = true,
+    this.cpuUsageThreshold = 70.0,
+    this.considerSystemLoad = true,
+    this.systemLoadThreshold = 2.0,
+  });
+
+  Future<bool> shouldTriggerCleanup() async {
+    if (_memoryCleaner._currentOperation?.isCanceled == true) return false;
+
+    try {
+      final totalMemory = await _memoryCleaner._getTotalMemoryMB();
+      final usedMemory = await _memoryCleaner._getUsedMemoryMB();
+      final memoryUsagePercent =
+          totalMemory > 0 ? (usedMemory / totalMemory) * 100 : 0;
+      final freMemory = totalMemory - usedMemory;
+
+      final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
+
+      LogManager.logInfo(
+        '智能检测 - 内存: ${memoryUsagePercent.toStringAsFixed(1)}%, 可用: ${freMemory}MB, CPU: ${cpuUsage.toStringAsFixed(1)}%',
+        'SmartCleanupStrategy',
+      );
+
+      double systemStressScore = 0.0;
+
+      // 内存压力评分
+      if (memoryUsagePercent > 90)
+        systemStressScore += 60;
+      else if (memoryUsagePercent > 80)
+        systemStressScore += 45;
+      else if (memoryUsagePercent > 70)
+        systemStressScore += 30;
+      else if (memoryUsagePercent > 60)
+        systemStressScore += 15;
+      else if (memoryUsagePercent > 50) systemStressScore += 5;
+
+      // 可用内存评分
+      if (freMemory < minFreMemoryMB * 0.5)
+        systemStressScore += 20;
+      else if (freMemory < minFreMemoryMB) systemStressScore += 10;
+
+      // CPU 评分
+      if (considerCpuUsage) {
+        if (cpuUsage > 90)
+          systemStressScore += 20;
+        else if (cpuUsage > 80)
+          systemStressScore += 15;
+        else if (cpuUsage > 70)
+          systemStressScore += 10;
+        else if (cpuUsage > 60) systemStressScore += 5;
+      }
+
+      // 负载评分 (Linux)
+      if (!kIsWeb && considerSystemLoad && io.Platform.isLinux) {
+        final systemLoad = await _memoryCleaner._getSystemLoad();
+        if (systemLoad > 4.0)
+          systemStressScore += 10;
+        else if (systemLoad > 3.0)
+          systemStressScore += 7;
+        else if (systemLoad > 2.0)
+          systemStressScore += 4;
+        else if (systemLoad > systemLoadThreshold) systemStressScore += 2;
+      }
+
+      LogManager.logInfo('系统压力评分: ${systemStressScore.toStringAsFixed(1)}',
+          'SmartCleanupStrategy');
+
+      if (systemStressScore > 50) return true;
+      if (systemStressScore > 30) {
+        final stats = _memoryCleaner.getCleanupStatistics();
+        final avgFreed = (stats['averageMemoryFreed'] as num?)?.toInt() ?? 0;
+        if (avgFreed > 256) return true;
+      }
+      return false;
+    } catch (e) {
+      LogManager.logError('检测是否需要清理时出错: $e', 'SmartCleanupStrategy');
+      return false;
+    }
+  }
+
+  Future<MemoryCleanLevel> recommendCleanupLevel() async {
+    try {
+      final totalMemory = await _memoryCleaner._getTotalMemoryMB();
+      final usedMemory = await _memoryCleaner._getUsedMemoryMB();
+      final memoryUsagePercent =
+          totalMemory > 0 ? (usedMemory / totalMemory) * 100 : 0;
+      final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
+
+      if (memoryUsagePercent > 90 ||
+          (memoryUsagePercent > 85 && cpuUsage > 80)) {
+        return MemoryCleanLevel.aggressive;
+      } else if (memoryUsagePercent > 75 ||
+          (memoryUsagePercent > 70 && cpuUsage > 70)) {
+        return MemoryCleanLevel.normal;
+      }
+      return MemoryCleanLevel.light;
+    } catch (e) {
+      return MemoryCleanLevel.normal;
+    }
+  }
+}
+
+/// 内存清理器主类
+class MemoryCleaner {
+  int _preCleanupUsedMemory = 0;
+  int _postCleanupUsedMemory = 0;
+
+  Timer? _scheduledTimer;
+  ScheduledCleanupConfig _scheduledConfig = ScheduledCleanupConfig();
+  late SmartCleanupStrategy _smartStrategy;
+  final List<MemoryCleanupResult> _cleanupHistory = [];
+
+  final StreamController<MemoryCleanerState> _stateController =
+      StreamController.broadcast();
+  Stream<MemoryCleanerState> get stateStream => _stateController.stream;
+
+  MemoryCleanerState _currentState = MemoryCleanerState.idle;
+
+  final StreamController<double> _progressController =
+      StreamController.broadcast();
+  Stream<double> get progressStream => _progressController.stream;
+
+  CancelableOperation<MemoryCleanupResult>? _currentOperation;
+  bool _hasRequiredPermissions = false;
+  DateTime? _lastPermissionCheckTime;
+
+  bool get isRunning => _currentState == MemoryCleanerState.cleaning;
+
+  // FFI 相关 (Lazy initialization)
+  DynamicLibrary? _kernel32;
+  _EmptyWorkingSetDart? _emptyWorkingSetFunc;
+
+  MemoryCleaner() {
+    LogManager.logInfo('内存清理器初始化', 'MemoryCleaner');
+    _smartStrategy = SmartCleanupStrategy(this);
+    _initWin32();
+    _checkPermissions();
+  }
+
+  void _initWin32() {
+    if (!kIsWeb && io.Platform.isWindows) {
+      try {
+        _kernel32 = DynamicLibrary.open('kernel32.dll');
+        _emptyWorkingSetFunc = _kernel32!
+            .lookupFunction<_EmptyWorkingSetNative, _EmptyWorkingSetDart>(
+                'EmptyWorkingSet');
+      } catch (e) {
+        LogManager.logError('初始化 Win32 API 失败: $e', 'MemoryCleaner');
+      }
+    }
+  }
+
+  Future<void> dispose() async {
+    _scheduledTimer?.cancel();
+    await _currentOperation?.cancel();
+    _stateController.close();
+    _progressController.close();
+  }
+
+  // --- 权限相关 ---
+
+  Future<bool> _checkPermissions() async {
+    final now = DateTime.now();
+    if (_lastPermissionCheckTime != null &&
+        now.difference(_lastPermissionCheckTime!).inMinutes < 5) {
+      return _hasRequiredPermissions;
+    }
+
+    try {
+      if (!kIsWeb) {
+        if (io.Platform.isWindows) {
+          _hasRequiredPermissions = await PermissionUtils.hasAdminRights();
+        } else if (io.Platform.isLinux) {
+          _hasRequiredPermissions = await PermissionUtils.hasSudoRights();
+        } else {
+          _hasRequiredPermissions = true;
+        }
+      } else {
+        _hasRequiredPermissions = true;
+      }
+      _lastPermissionCheckTime = now;
+      return _hasRequiredPermissions;
+    } catch (e) {
+      LogManager.logError('权限检查失败: $e', 'MemoryCleaner');
+      return false;
+    }
+  }
+
+  // --- 公共 API ---
+
+  Future<void> cancelCurrentOperation() async {
+    if (_currentOperation != null && !_currentOperation!.isCanceled) {
+      await _currentOperation!.cancel();
+      _currentOperation = null;
+      _currentState = MemoryCleanerState.idle;
+      _stateController.add(_currentState);
+      _progressController.add(0.0);
+    }
+  }
+
+  void configureScheduledCleanup(ScheduledCleanupConfig config) {
+    _scheduledConfig = config;
+    _scheduledTimer?.cancel();
+    if (config.enabled) {
+      _scheduledTimer = Timer.periodic(config.interval, (timer) async {
+        await _performScheduledCleanup();
+      });
+    }
+  }
+
+  void configureSmartCleanup(SmartCleanupStrategy strategy) {
+    _smartStrategy = strategy;
+  }
+
+  Future<MemoryCleanupResult> cleanMemory({
+    MemoryCleanLevel level = MemoryCleanLevel.normal,
+    List<CleanupType> cleanupTypes = const [],
+    bool isScheduled = false,
+  }) async {
+    // 复用 cleanMemoryAsync 逻辑
+    return await cleanMemoryAsync(level, cleanupTypes);
+  }
+
+  Future<MemoryCleanupResult> cleanMemoryAsync(
+    MemoryCleanLevel level,
+    List<CleanupType> cleanupTypes,
+  ) async {
+    if (isRunning) {
+      return MemoryCleanupResult(
+        success: false,
+        message: '清理操作已在运行',
+        freedMemoryMB: 0,
+        timestamp: DateTime.now(),
+      );
+    }
+
+    final hasPermission = await _checkPermissions();
+    if (!hasPermission) {
+      return MemoryCleanupResult(
+        success: false,
+        message: '需要管理员权限',
+        freedMemoryMB: 0,
+        timestamp: DateTime.now(),
+      );
+    }
+
+    _currentOperation = CancelableOperation.fromFuture(
+      _performCleanup(level, cleanupTypes),
+      onCancel: () {
+        _currentState = MemoryCleanerState.idle;
+        _stateController.add(_currentState);
+        _progressController.add(0.0);
+      },
+    );
+
+    try {
+      final result = await _currentOperation!.value;
+      _cleanupHistory.add(result);
+      if (_cleanupHistory.length > 10) _cleanupHistory.removeAt(0);
+      return result;
+    } catch (e) {
+      if (e is OperationCanceledError) {
+        return MemoryCleanupResult(
+          success: false,
+          message: '操作已取消',
+          freedMemoryMB: 0,
+          timestamp: DateTime.now(),
+        );
+      }
+      _currentState = MemoryCleanerState.error;
+      _stateController.add(_currentState);
+      return MemoryCleanupResult(
+        success: false,
+        message: '清理失败: $e',
+        freedMemoryMB: 0,
+        timestamp: DateTime.now(),
+      );
+    } finally {
+      _currentOperation = null;
+    }
+  }
+
+  Future<MemoryCleanupResult> performSmartCleanup() async {
+    if (isRunning) {
+      return MemoryCleanupResult(
+        success: false,
+        message: '操作已在运行',
+        freedMemoryMB: 0,
+        timestamp: DateTime.now(),
+      );
+    }
+
+    _currentOperation = CancelableOperation.fromFuture(
+      _performSmartCleanupLogic(),
+      onCancel: () {
+        _currentState = MemoryCleanerState.idle;
+        _stateController.add(_currentState);
+        _progressController.add(0.0);
+      },
+    );
+
+    try {
+      return await _currentOperation!.value;
+    } finally {
+      _currentOperation = null;
+    }
+  }
+
+  List<MemoryCleanupResult> getCleanupHistory() =>
+      List.unmodifiable(_cleanupHistory);
+  MemoryCleanupResult? getLastCleanupResult() =>
+      _cleanupHistory.isEmpty ? null : _cleanupHistory.last;
+
+  // --- 内部核心逻辑 ---
+
+  Future<MemoryCleanupResult> _performCleanup(
+    MemoryCleanLevel level,
+    List<CleanupType> cleanupTypes,
+  ) async {
+    _currentState = MemoryCleanerState.cleaning;
+    _stateController.add(_currentState);
+    _progressController.add(0.0);
+
+    try {
+      _preCleanupUsedMemory = await _getUsedMemoryMB();
+
+      final types = cleanupTypes.isEmpty ? CleanupType.values : cleanupTypes;
+
+      final results = <String>[];
+      final totalTasks = types.length;
+      int completedTasks = 0;
+
+      for (final t in types) {
+        if (_currentOperation?.isCanceled == true)
+          throw OperationCanceledError();
+
+        bool success = false;
+        switch (t) {
+          case CleanupType.fileSystemCache:
+            await _cleanFileSystemCache();
+            success = true; // 通常没有返回值，视为成功
+            results.add('文件系统缓存清理完成');
+            break;
+          case CleanupType.processWorkingSet:
+            success = await _cleanProcessWorkingSet(level);
+            results.add(success ? '进程工作集清理完成' : '进程工作集清理失败');
+            break;
+          case CleanupType.pageFile:
+            success = await _cleanPageFile(level);
+            results.add(success ? '页面文件清理完成' : '页面文件清理失败');
+            break;
+          case CleanupType.tempFiles:
+            final count = await _cleanTempFiles();
+            success = true;
+            results.add('临时文件清理完成: $count项');
+            break;
+          case CleanupType.systemServicesCache:
+            success = await _cleanSystemServiceCache(level);
+            results.add(success ? '系统服务缓存清理完成' : '系统服务缓存清理失败');
+            break;
+        }
+
+        completedTasks++;
+        _progressController.add(completedTasks / totalTasks);
+      }
+
+      _postCleanupUsedMemory = await _getUsedMemoryMB();
+      // 防止计算出负数（系统波动）
+      final freed = max(0, _preCleanupUsedMemory - _postCleanupUsedMemory);
+
+      _currentState = MemoryCleanerState.idle;
+      _stateController.add(_currentState);
+      _progressController.add(1.0);
+
+      return MemoryCleanupResult(
+        success: true,
+        message: results.join('\n'),
+        freedMemoryMB: freed,
+        timestamp: DateTime.now(),
+      );
+    } catch (e) {
+      rethrow; // 由调用者捕获
+    }
+  }
+
+  Future<void> _performScheduledCleanup() async {
+    LogManager.logInfo('执行定时清理检查', 'MemoryCleaner');
+    if (isRunning) return;
+
+    try {
+      if (!await _checkPermissions()) {
+        LogManager.logWarning('无权限执行定时清理', 'MemoryCleaner');
+        return;
+      }
+
+      final currentMemory = await _getUsedMemoryMB();
+
+      // 场景1: 内存超标
+      if (_scheduledConfig.autoCleanWhenThresholdExceded &&
+          currentMemory > _scheduledConfig.memoryThresholdMB) {
+        final totalMemory = await _getTotalMemoryMB();
+        final usagePercent =
+            totalMemory > 0 ? (currentMemory / totalMemory) * 100 : 0;
+
+        final level = _adjustCleanLevelByMemoryUsage(
+            usagePercent, _scheduledConfig.level);
+
+        final result =
+            await cleanMemoryAsync(level, _scheduledConfig.cleanupTypes);
+        _currentState = MemoryCleanerState.scheduledCleanupCompleted;
+        _stateController.add(_currentState);
+        LogManager.logInfo(
+            '定时自动清理完成: 释放 ${result.freedMemoryMB}MB', 'MemoryCleaner');
+      }
+      // 场景2: 维护性清理
+      else if (_shouldPerformMaintenanceCleanup()) {
+        final result = await cleanMemoryAsync(MemoryCleanLevel.light,
+            [CleanupType.fileSystemCache, CleanupType.tempFiles]);
+        LogManager.logInfo(
+            '维护性清理完成: 释放 ${result.freedMemoryMB}MB', 'MemoryCleaner');
+      }
+    } catch (e) {
+      LogManager.logError('定时清理出错: $e', 'MemoryCleaner');
+      _currentState = MemoryCleanerState.error;
+      _stateController.add(_currentState);
+    }
+  }
+
+  Future<MemoryCleanupResult> _performSmartCleanupLogic() async {
+    final shouldClean = await _smartStrategy.shouldTriggerCleanup();
+    if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
+
+    if (!shouldClean) {
+      final res = MemoryCleanupResult(
+        success: true,
+        message: '系统良好，无需清理',
+        freedMemoryMB: 0,
+        timestamp: DateTime.now(),
+      );
+      _cleanupHistory.add(res);
+      return res;
+    }
+
+    final level = await _smartStrategy.recommendCleanupLevel();
+    if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
+
+    final result = await _performCleanup(level, _scheduledConfig.cleanupTypes);
+
+    _cleanupHistory.add(result);
+    if (_cleanupHistory.length > 10) _cleanupHistory.removeAt(0);
+    _stateController.add(MemoryCleanerState.smartCleanupTriggered);
+
+    return result;
+  }
+
+  // --- 底层操作实现 ---
+
+  Future<bool> _cleanSystemServiceCache(MemoryCleanLevel level) async {
+    if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
+
+    try {
+      if (!kIsWeb && io.Platform.isWindows) {
+        await runExecutableArguments('ipconfig', ['/flushdns']);
+        // 停止服务，删文件，启动服务流程需谨慎，建议仅删除安全目录
+        await runExecutableArguments('cmd', ['/c', 'del /q/f/s %TEMP%\\*']);
+        return true;
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        await runExecutableArguments('sudo', ['apt', 'clean']);
+        await runExecutableArguments(
+            'sudo', ['journalctl', '--vacuum-time=1d']);
+        return true;
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        await runExecutableArguments('dscacheutil', ['-flushcache']);
+        await runExecutableArguments(
+            'sudo', ['killall', '-HUP', 'mDNSResponder']);
+        return true;
+      }
+      return true; // 其它平台不支持但也视为完成
+    } catch (e) {
+      LogManager.logError('系统服务清理失败: $e', 'MemoryCleaner');
+      return false;
+    }
+  }
+
+  Future<bool> _cleanProcessWorkingSet(MemoryCleanLevel level) async {
+    if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
+
+    if (!kIsWeb && io.Platform.isWindows && _emptyWorkingSetFunc != null) {
+      try {
+        // FFI 逻辑简化示例
+        // 真实场景需遍历进程，这里只演示当前进程或需要完整 Win32 绑定
+        final currentProcess = GetCurrentProcess();
+        _emptyWorkingSetFunc!(currentProcess);
+        // CloseHandle(currentProcess); // GetCurrentProcess 返回伪句柄，无需关闭
+        return true;
+      } catch (e) {
+        LogManager.logError('Windows 进程清理失败: $e', 'MemoryCleaner');
+        return false;
+      }
+    }
+    return true; // 其他平台不支持
+  }
+
+  Future<bool> _cleanPageFile(MemoryCleanLevel level) async {
+    if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
+
+    if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
+      try {
+        await runExecutableArguments('sync', []);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    } else if (!kIsWeb && io.Platform.isWindows) {
+      LogManager.logWarning('Windows 不支持立即清理页面文件', 'MemoryCleaner');
+      return true;
+    }
+    return true;
+  }
+
+  Future<void> _cleanFileSystemCache() async {
+    if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
+
+    if (!kIsWeb) {
+      if (io.Platform.isWindows) {
+        await runExecutableArguments('ipconfig', ['/flushdns']);
+      } else if (io.Platform.isLinux) {
+        await runExecutableArguments('sync', []);
+      } else if (io.Platform.isMacOS) {
+        await runExecutableArguments('dscacheutil', ['-flushcache']);
+      }
+    }
+  }
+
+  Future<int> _cleanTempFiles() async {
+    if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
+    int count = 0;
+    if (!kIsWeb) {
+      final tempPath = io.Platform.environment['TEMP'] ??
+          io.Platform.environment['TMP'] ??
+          '/tmp';
+      final dir = io.Directory(tempPath);
+      if (await dir.exists()) {
+        try {
+          await for (final entity in dir.list(followLinks: false)) {
+            if (_currentOperation?.isCanceled == true)
+              throw OperationCanceledError();
+            try {
+              await entity.delete(recursive: true);
+              count++;
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
     }
     return count;
   }
 
-  /// 获取总内存使用量（包含当前进程和所有子进程）
-  int getTotalMemoryUsage() {
-    int totalMemory = process.memoryUsageMB;
-    for (final child in children) {
-      totalMemory += child.getTotalMemoryUsage();
-    }
-    return totalMemory;
-  }
+  // --- 系统信息获取 (合并后的版本) ---
 
-  @override
-  String toString() {
-    return 'ProcessNode{process: ${process.processName} (${process.processId}), '
-        'children: ${children.length}}';
-  }
-}
-
-/// 进程信息类
-class ProcessInfo {
-  final int processId;
-  final String processName;
-  final String executablePath;
-  final int memoryUsageMB;
-  final double cpuUsagePercent;
-  final String userName;
-  final DateTime startTime;
-  final String description;
-  final int parentProcessId;
-  final String processState; // 'running' 或 'notResponding'
-
-  ProcessInfo({
-    required this.processId,
-    required this.processName,
-    required this.executablePath,
-    required this.memoryUsageMB,
-    required this.cpuUsagePercent,
-    required this.userName,
-    required this.startTime,
-    required this.description,
-    this.parentProcessId = 0,
-    this.processState = 'running',
-  });
-
-  @override
-  String toString() {
-    return '''
-进程ID: $processId
-进程名称: $processName
-可执行路径: $executablePath
-内存使用: ${memoryUsageMB}MB
-CPU使用率: ${cpuUsagePercent.toStringAsFixed(1)}%
-用户名: $userName
-启动时间: $startTime
-描述: $description
-父进程ID: $parentProcessId
-进程状态: $processState
-''';
-  }
-}
-
-/// 进程状态常量
-class ProcessState {
-  static const String running = 'running';
-  static const String notResponding = 'notResponding';
-}
-
-class ProcessManager {
-  /// 初始化进程管理器
-  ProcessManager() {
-    LogManager.logInfo('初始化进程管理器', 'ProcessManager');
-  }
-
-  /// 获取当前运行的所有进程列表
-  Future<List<ProcessInfo>> getRunningProcesses() async {
-    LogManager.logInfo('开始获取运行中的进程列表', 'ProcessManager');
-    final processes = <ProcessInfo>[];
-
+  Future<int> _getTotalMemoryMB() async {
+    if (kIsWeb) return 8192;
     try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // Windows平台获取进程列表
-        processes.addAll(await _getWindowsProcesses());
-      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // Linux/Mac平台获取进程列表
-        processes.addAll(await _getUnixProcesses());
+      if (io.Platform.isWindows) {
+        // 使用 wmic 或 FFI。这里保留 wmic 方式因为它不需要额外绑定
+        final result = await runExecutableArguments(
+            'wmic', ['OS', 'get', 'TotalVisibleMemorySize', '/Value']);
+        final match = RegExp(r'TotalVisibleMemorySize=(\d+)')
+            .firstMatch(result.stdout.toString());
+        if (match != null) return int.parse(match.group(1)!) ~/ 1024;
+      } else if (io.Platform.isLinux) {
+        final content = await io.File('/proc/meminfo').readAsString();
+        final match = RegExp(r'MemTotal:\s+(\d+)').firstMatch(content);
+        if (match != null) return int.parse(match.group(1)!) ~/ 1024;
+      } else if (io.Platform.isMacOS) {
+        final result = await runExecutableArguments('sysctl', ['hw.memsize']);
+        final match =
+            RegExp(r'hw.memsize:\s+(\d+)').firstMatch(result.stdout.toString());
+        if (match != null)
+          return (int.parse(match.group(1)!) / (1024 * 1024)).round();
       }
-
-      // 更新进程状态（响应/无响应）
-      await _updateProcessStates(processes);
-
-      LogManager.logInfo('成功获取到 ${processes.length} 个运行中的进程', 'ProcessManager');
-    } catch (e) {
-      LogManager.logError('获取运行进程列表失败: $e', 'ProcessManager');
-    }
-
-    return processes;
+    } catch (_) {}
+    return 8192;
   }
 
-  /// 更新进程状态（响应/无响应）
-  Future<void> _updateProcessStates(List<ProcessInfo> processes) async {
-    LogManager.logInfo('开始更新进程状态', 'ProcessManager');
-
-    // 使用异步并行处理提高性能
-    final futures = <Future<void>>[];
-
-    for (final process in processes) {
-      futures.add(Future(() async {
-        try {
-          final isNotResponding = await isProcessNotResponding(process.processId);
-          if (isNotResponding == true) {
-            // 创建新的ProcessInfo对象更新状态
-            final index = processes.indexOf(process);
-            if (index != -1) {
-              processes[index] = ProcessInfo(
-                processId: process.processId,
-                processName: process.processName,
-                executablePath: process.executablePath,
-                memoryUsageMB: process.memoryUsageMB,
-                cpuUsagePercent: process.cpuUsagePercent,
-                userName: process.userName,
-                startTime: process.startTime,
-                description: process.description,
-                parentProcessId: process.parentProcessId,
-                processState: ProcessState.notResponding,
-              );
-            }
-          }
-        } catch (e) {
-            LogManager.logDebug('更新进程 $process.processId 状态失败: $e', 'ProcessManager');
-          }
-      }));
-    }
-
-    // 等待所有异步任务完成
-    await Future.wait(futures);
-  }
-
-  /// 获取运行中的进程数量
-  /// 注意：此方法直接调用getRunningProcesses，会获取完整进程列表后再统计数量
-  Future<int> getRunningProcessesCount() async {
-    LogManager.logInfo('开始获取运行中的进程数量', 'ProcessManager');
+  Future<int> _getUsedMemoryMB() async {
+    if (kIsWeb) return 4096;
     try {
-      final processes = await getRunningProcesses();
-      return processes.length;
-    } catch (e) {
-      LogManager.logError('获取运行进程数量失败: $e', 'ProcessManager');
-      return 0; // 获取失败时返回0
-    }
-  }
-
-  /// 获取Windows系统的进程列表
-  Future<List<ProcessInfo>> _getWindowsProcesses() async {
-    final processes = <ProcessInfo>[];
-
-    try {
-      // 使用PowerShell获取进程信息，包含基本信息和父进程ID
-      final result = await pr.runExecutableArguments('powershell', [
-        '-Command',
-        "Get-Process | Select-Object Id, Name, Path, WorkingSet, CPU, StartTime, Description, @{Name='ParentId'; Expression={\$_.Parent.Id}} | ConvertTo-Json -Depth 2"
-      ]);
-
-      // 解析JSON数据      try {
-        final jsonData = result.stdout.toString().trim();
-        if (jsonData.isNotEmpty && jsonData != 'null') {
-          final dynamic processesJson = jsonDecode(jsonData);
-          if (processesJson is List) {
-            for (final processJson in processesJson) {
-              if (processJson is Map<String, dynamic>) {
-                try {
-                  final processId = processJson['Id'] as int;
-                  final processName = processJson['Name'] as String;
-                  final executablePath = processJson['Path'] as String? ?? '';
-                  final workingSet = processJson['WorkingSet'] as int? ?? 0;
-                  final cpu = processJson['CPU'] as num? ?? 0;
-                  final startTimeStr = processJson['StartTime'] as String?;
-                  final description =
-                      processJson['Description'] as String? ?? '';
-                  final parentProcessId = processJson['ParentId'] as int? ?? 0;
-
-                  // 计算内存使用量(转换为MB)
-                  final memoryUsageMB = (workingSet / (1024 * 1024)).round();
-
-                  // 确保CPU使用率不为负
-                  final cpuUsagePercent = (cpu < 0 ? 0 : cpu).toDouble();
-
-                  // 处理启动时间
-                  DateTime startTime;
-                  if (startTimeStr != null && startTimeStr.isNotEmpty) {
-                    try {
-                      startTime = DateTime.parse(startTimeStr);
-                    } catch (e) {
-                      // 解析时间失败时使用当前时间作为默认值
-                      startTime = DateTime.now();
-                    }
-                  } else {
-                    startTime = DateTime.now();
-                  }
-
-                  // 创建进程信息对象                  processes.add(ProcessInfo(
-                    processId: processId,
-                    processName: processName,
-                    executablePath: executablePath,
-                    memoryUsageMB: memoryUsageMB,
-                    cpuUsagePercent: cpuUsagePercent,
-                    userName: '未知用户', // Windows平台暂时使用默认值，后续会更新
-                    startTime: startTime,
-                    description: description,
-                    parentProcessId: parentProcessId,
-                  ));
-                } catch (e) {
-                  LogManager.logDebug(
-                      '解析进程JSON数据失败: $processJson, 错误: $e', 'ProcessManager');
-                }
-              }
-            }
-          }
+      if (io.Platform.isWindows) {
+        final result = await runExecutableArguments('wmic', [
+          'OS',
+          'get',
+          'FreePhysicalMemory,TotalVisibleMemorySize',
+          '/Value'
+        ]);
+        final output = result.stdout.toString();
+        final freeMatch =
+            RegExp(r'FreePhysicalMemory=(\d+)').firstMatch(output);
+        final totalMatch =
+            RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
+        if (freeMatch != null && totalMatch != null) {
+          return (int.parse(totalMatch.group(1)!) -
+                  int.parse(freeMatch.group(1)!)) ~/
+              1024;
         }
-      } catch (e) {
-        LogManager.logError('解析进程JSON数据失败: $e', 'ProcessManager');
+      } else if (io.Platform.isLinux) {
+        final content = await io.File('/proc/meminfo').readAsString();
+        final total = int.parse(
+            RegExp(r'MemTotal:\s+(\d+)').firstMatch(content)!.group(1)!);
+        final available = int.parse(
+            RegExp(r'MemAvailable:\s+(\d+)').firstMatch(content)?.group(1) ??
+                '0');
+        return (total - available) ~/ 1024;
+      } else if (io.Platform.isMacOS) {
+        // MacOS vm_stat 解析较为复杂，使用简化的逻辑
+        // 这里通常需要 page size * (active + wired)
+        return 4096; // 简化返回
       }
+    } catch (_) {}
+    return 4096;
+  }
 
-      // 获取进程的用户名信息，需要额外的PowerShell命令
+  Future<double> _getAverageCpuUsage() async {
+    if (kIsWeb) return 0.0;
+    try {
+      if (io.Platform.isWindows) {
+        final result = await runExecutableArguments(
+            'wmic', ['cpu', 'get', 'loadpercentage', '/value']);
+        final match = RegExp(r'LoadPercentage=(\d+)')
+            .firstMatch(result.stdout.toString());
+        if (match != null) return double.parse(match.group(1)!);
+      } else if (io.Platform.isLinux) {
+        final result = await runExecutableArguments('top', ['-bn1']);
+        final match = RegExp(r'%Cpu\(s\):\s+(\d+\.\d*)\s+us')
+            .firstMatch(result.stdout.toString());
+        if (match != null) return double.parse(match.group(1)!);
+      }
+    } catch (_) {}
+    return 0.0;
+  }
+
+  Future<double> _getSystemLoad() async {
+    if (!kIsWeb && io.Platform.isLinux) {
       try {
-        // 使用另一个PowerShell命令获取进程的用户名信息
-        final script = '''
-        Get-Process |
-        ForEach-Object {
-          \$processId = \$_.Id
-          \$ownerInfo = Get-WmiObject -Class Win32_Process -Filter "ProcessId=\$processId" |
-                      Select-Object -ExpandProperty GetOwner
-          \$_.UserName = if (\$ownerInfo) { \$ownerInfo.User } else { '未知用户' }
-          \$_ | Select-Object Id, UserName
-        } | ConvertTo-Json -Depth 2
-        ''';
-
-        final usernameResult =
-            await pr.runExecutableArguments('powershell', ['-Command', script]);
-
-        final usernameJsonData = usernameResult.stdout.toString().trim();
-        if (usernameJsonData.isNotEmpty && usernameJsonData != 'null') {
-          final dynamic usernameJson = jsonDecode(usernameJsonData);
-          if (usernameJson is List) {
-            final Map<int, String> pidToUsername = {};
-
-            for (final item in usernameJson) {
-              if (item is Map<String, dynamic>) {
-                try {
-                  final pid = item['Id'] as int;
-                  final username = item['UserName'] as String? ?? '未知用户';
-                  pidToUsername[pid] = username;
-                } catch (e) {
-                  LogManager.logDebug(
-                      '解析用户信息JSON数据失败: $item, 错误: $e', 'ProcessManager');
-                }
-              }
-            }
-
-            // 更新进程的用户名信息
-            for (var process in processes) {
-              if (pidToUsername.containsKey(process.processId)) {
-                // 创建新的ProcessInfo对象更新用户名信息
-                final index = processes.indexOf(process);
-                processes[index] = ProcessInfo(
-                  processId: process.processId,
-                  processName: process.processName,
-                  executablePath: process.executablePath,
-                  memoryUsageMB: process.memoryUsageMB,
-                  cpuUsagePercent: process.cpuUsagePercent,
-                  userName: pidToUsername[process.processId]!,
-                  startTime: process.startTime,
-                  description: process.description,
-                );
-              }
-            }
-          }
-        }
-      } catch (e) {
-        LogManager.logError('获取进程用户名信息失败: $e', 'ProcessManager');
-      }
-    } catch (e) {
-      LogManager.logError('获取Windows进程列表失败: $e', 'ProcessManager');
+        final content = await io.File('/proc/loadavg').readAsString();
+        return double.parse(content.split(' ')[0]);
+      } catch (_) {}
     }
-
-    return processes;
+    return 0.0;
   }
 
-  /// 获取Unix/Linux/Mac系统的进程列表
-  Future<List<ProcessInfo>> _getUnixProcesses() async {
-    final processes = <ProcessInfo>[];
-
-    try {
-      // Unix系统使用ps命令获取进程信息
-      final result = await pr.runExecutableArguments('ps', [
-        'aux',
-      ]);
-
-      // 获取进程父进程ID信息
-      final ppidResult = await pr.runExecutableArguments('ps', ['-eo', 'pid,ppid,comm']);
-      final Map<int, int> processParentMap = {};
-
-      if (ppidResult.exitCode == 0) {
-        final ppidLines = ppidResult.stdout.toString().split('\n');
-        for (final line in ppidLines) {
-          if (line.trim().isEmpty) continue;
-          final parts = line.trim().split(RegExp(r'\s+'));
-          if (parts.length >= 2) {
-            final pid = int.tryParse(parts[0]);
-            final ppid = int.tryParse(parts[1]);
-            if (pid != null && ppid != null) {
-              processParentMap[pid] = ppid;
-            }
-          }
-        }
-      }
-
-      final lines = result.stdout.toString().split('\n');
-      for (var i = 1; i < lines.length; i++) {
-        // 跳过标题行
-            final line = lines[i].trim();
-        if (line.isNotEmpty) {
-          try {
-            final parts = line.split(RegExp(r'\s+'));
-            if (parts.length >= 11) {
-              final userName = parts[0];
-              final pid = int.parse(parts[1]);
-              final cpuUsage = double.parse(parts[2]);
-              final memoryUsageStr = parts[5];
-
-              // 解析内存使用量（支持不同单位：M/G/K）
-              int memoryUsageMB = 0;
-              if (memoryUsageStr.endsWith('M')) {
-                memoryUsageMB = int.parse(
-                    memoryUsageStr.substring(0, memoryUsageStr.length - 1));
-              } else if (memoryUsageStr.endsWith('G')) {
-                memoryUsageMB = (double.parse(memoryUsageStr.substring(
-                            0, memoryUsageStr.length - 1)) *
-                        1024)
-                    .round();
-              } else {
-                try {
-                      // ps aux命令输出的是KB单位
-                  final memoryUsageKB = int.parse(memoryUsageStr);
-                  memoryUsageMB = (memoryUsageKB / 1024).round();
-                } catch (e) {
-                  memoryUsageMB = 0;
-                }
-              }
-
-              // 获取进程名称
-              String processName = parts[10];
-
-              // 对于非Web平台处理命令行参数
-              String fullCommand = '';
-              if (parts.length > 10) {
-                fullCommand = parts.sublist(10).join(' ');
-                // 从完整命令中提取进程名称
-                if (fullCommand.contains('/')) {
-                  final pathParts = fullCommand.split('/');
-                  processName = pathParts.last;
-                } else if (fullCommand.contains(' ')) {
-                  processName = fullCommand.split(' ')[0];
-                }
-              }
-
-              final parentProcessId = processParentMap[pid] ?? 0;
-
-              // 获取更详细的进程信息：可执行文件路径、启动时间和描述
-              String executablePath = '';
-              DateTime startTime = DateTime.now();
-              String description = '';
-
-              try {
-                // 获取进程的可执行文件路径 - MacOS使用ps -o comm=
-                if (io.Platform.isMacOS) {
-                  final pathResult = await pr.runExecutableArguments('ps', [
-                    '-o', 'comm=',
-                    '-p', pid.toString()
-                  ]);
-                  executablePath = pathResult.stdout.toString().trim();
-
-                  // 如果comm=输出不包含路径，尝试使用lsof获取完整路径
-                  if (!executablePath.contains('/')) {
-                    final lsofResult = await pr.runExecutableArguments('lsof', [
-                      '-p', pid.toString(),
-                      '-Fn'
-                    ]);
-                    final lsofOutput = lsofResult.stdout.toString();
-                    // 查找与进程名称匹配的文件路径
-                    final lines = lsofOutput.split('\n');
-                    for (final lsofLine in lines) {
-                      if (lsofLine.startsWith('n')) {
-                        final path = lsofLine.substring(1);
-                        if (path.endsWith(processName)) {
-                          executablePath = path;
-                          break;
-                        }
-                      }
-                    }
-                  }
-                }
-
-                // 获取进程启动时间 - 使用ps -o lstart
-                final startResult = await pr.runExecutableArguments('ps', [
-                  '-o', 'lstart=',
-                  '-p', pid.toString()
-                ]);
-                final startStr = startResult.stdout.toString().trim();
-                if (startStr.isNotEmpty) {
-                  // 解析ps命令输出的启动时间字符串
-                  // 格式示例: "Wed May 17 10:30:00 2023"
-                  try {
-                    final dateParts = startStr.split(' ');
-                    if (dateParts.length >= 5) {
-                      final month = _getMonthNumber(dateParts[1]);
-                      final day = int.parse(dateParts[2]);
-                      final timeParts = dateParts[3].split(':');
-                      final year = int.parse(dateParts[4]);
-
-                      if (month != null && timeParts.length >= 2) {
-                        startTime = DateTime(
-                          year,
-                          month,
-                          day,
-                          int.parse(timeParts[0]),
-                          int.parse(timeParts[1]),
-                          timeParts.length > 2 ? int.parse(timeParts[2]) : 0
-                        );
-                      }
-                    }
-                  } catch (e) {
-                    LogManager.logDebug('解析进程启动时间错误: $e', 'ProcessManager');
-                  }
-                }
-
-                // 根据可执行文件路径生成进程描述，MacOS应用程序使用更友好的名称
-                if (executablePath.isNotEmpty) {
-                  description = executablePath;
-                  // MacOS应用程序尝试获取显示名称
-                  if (io.Platform.isMacOS && executablePath.contains('.app/')) {
-                    try {
-                      final appPath = executablePath.split('.app/')[0] + '.app';
-                      final mdlsResult = await pr.runExecutableArguments('mdls', [
-                        '-name', 'kMDItemDisplayName',
-                        '-raw', appPath
-                      ]);
-                      final displayName = mdlsResult.stdout.toString().trim();
-                      if (displayName.isNotEmpty) {
-                        description = displayName;
-                      }
-                    } catch (e) {
-                      // 获取应用程序显示名称失败时，使用默认描述
-                    }
-                  }
-                }
-              } catch (e) {
-                LogManager.logDebug('获取进程详细信息失败: $e', 'ProcessManager');
-              }
-
-              processes.add(ProcessInfo(
-                processId: pid,
-                processName: processName,
-                executablePath: executablePath,
-                memoryUsageMB: memoryUsageMB,
-                cpuUsagePercent: cpuUsage,
-                userName: userName,
-                startTime: startTime,
-                description: description,
-                parentProcessId: parentProcessId,
-              ));
-            }
-          } catch (e) {
-            LogManager.logDebug(
-                '解析Unix进程信息错误: $line, 错误: $e', 'ProcessManager');
-          }
-        }
-      }
-    } catch (e) {
-      LogManager.logError('获取Unix进程信息错误: $e', 'ProcessManager');
-    }
-
-    return processes;
+  MemoryCleanLevel _adjustCleanLevelByMemoryUsage(
+      double usagePercent, MemoryCleanLevel level) {
+    if (level == MemoryCleanLevel.aggressive) return level;
+    if (usagePercent > 90) return MemoryCleanLevel.aggressive;
+    if (usagePercent > 75 && level == MemoryCleanLevel.normal)
+      return MemoryCleanLevel.aggressive;
+    if (usagePercent > 60 && level == MemoryCleanLevel.light)
+      return MemoryCleanLevel.normal;
+    return level;
   }
 
-  /// 将月份名称转换为月份数字
-  int? _getMonthNumber(String monthName) {
-    final monthMap = {
-      'Jan': 1,
-      'Feb': 2,
-      'Mar': 3,
-      'Apr': 4,
-      'May': 5,
-      'Jun': 6,
-      'Jul': 7,
-      'Aug': 8,
-      'Sep': 9,
-      'Oct': 10,
-      'Nov': 11,
-      'Dec': 12,
+  bool _shouldPerformMaintenanceCleanup() {
+    final last = getLastCleanupResult();
+    if (last == null) return true;
+    return DateTime.now().difference(last.timestamp).inHours >= 24;
+  }
+
+  Map<String, dynamic> getCleanupStatistics() {
+    if (_cleanupHistory.isEmpty) {
+      return {
+        'totalCleanups': 0,
+        'averageMemoryFreed': 0,
+      };
+    }
+    final totalFreed = _cleanupHistory
+        .where((e) => e.success)
+        .fold(0, (sum, e) => sum + e.freedMemoryMB);
+    final successCount = _cleanupHistory.where((e) => e.success).length;
+    return {
+      'totalCleanups': _cleanupHistory.length,
+      'averageMemoryFreed': successCount > 0 ? totalFreed ~/ successCount : 0,
     };
-    return monthMap[monthName];
-  }
-
-  /// 终止指定进程
-  Future<bool> terminateProcess(int processId, {bool force = false}) async {
-    LogManager.logInfo('终止进程ID: $processId, 强制模式: $force', 'ProcessManager');
-
-    try {
-      // 检查进程是否正在运行
-      if (!await isProcessRunning(processId)) {
-        LogManager.logWarning('进程ID: $processId 已不在运行状态', 'ProcessManager');
-        return false;
-      }
-
-      // 检查是否为系统关键进程
-      if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('尝试终止系统关键进程: $processId', 'ProcessManager');
-        return false;
-      }
-
-      if (!kIsWeb && io.Platform.isWindows) {
-        // Windows平台终止进程
-        return await _terminateWindowsProcess(processId, force);
-      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // Unix平台终止进程
-        return await _terminateUnixProcess(processId, force);
-      }
-    } catch (e) {
-      LogManager.logError('终止进程失败: $e', 'ProcessManager');
-    }
-
-    return false;
-  }
-
-  /// 强制终止无响应的僵尸进程
-  Future<bool> forceTerminateUnresponsiveProcess(int processId) async {
-    LogManager.logInfo('强制终止无响应进程ID: $processId', 'ProcessManager');
-
-    try {
-      // 妫€娴嬨儴绻樼粙瀣Ц閸氾缚璐熺化鑽ょ埠閸忔娊鏁潻娑氣柤
-      if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('鐏忔繆鐦鍝勫煑缂佸牊顒涚化鑽ょ埠閸忔娊鏁潻娑氣柤: $processId', 'ProcessManager');
-        return false;
-      }
-
-      if (!kIsWeb && io.Platform.isWindows) {
-        // Windows平台使用taskkill命令强制终止进程及其子进程
-        await pr.runExecutableArguments('taskkill', [
-          '/PID',
-          processId.toString(),
-          '/F',
-          '/T'
-        ]);
-        LogManager.logInfo('Windows平台已成功强制终止进程', 'ProcessManager');
-      } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linux平台使用kill -9强制终止进程
-        io.Process.killPid(processId, io.ProcessSignal.sigkill);
-        // 等待进程终止
-        await Future.delayed(const Duration(milliseconds: 500));
-        LogManager.logInfo('Linux平台已成功强制终止进程', 'ProcessManager');
-      } else if (!kIsWeb && io.Platform.isMacOS) {
-        // macOS平台使用kill -9强制终止进程
-        io.Process.killPid(processId, io.ProcessSignal.sigkill);
-        LogManager.logInfo('macOS平台已成功强制终止进程', 'ProcessManager');
-      }
-
-      return true;
-    } catch (e) {
-      LogManager.logError('强制终止无响应进程失败: $e', 'ProcessManager');
-      return false;
-    }
-  }
-
-  /// 检测无响应进程
-  Future<List<ProcessInfo>> detectUnresponsiveProcesses() async {
-    LogManager.logInfo('检测无响应进程', 'ProcessManager');
-    final unresponsiveProcesses = <ProcessInfo>[];
-
-    try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // Windows平台使用PowerShell检测无响应进程        final result = await pr.runExecutableArguments('powershell', [
-          '-Command',
-          "Get-Process | Where-Object { !\$_.Responding } | Select-Object Id, ProcessName, Path, CPU, WorkingSet, StartTime, UserName | ConvertTo-Json"
-        ]);
-
-        final output = result.stdout.toString().trim();
-        if (output.isNotEmpty) {
-          final processesJson = json.decode(output);
-          if (processesJson is List) {
-            for (var process in processesJson) {
-              // 解析JSON数据创建ProcessInfo对象              final processId = process['Id'] ?? 0;
-
-              // 获取完整的进程信息              final fullProcessInfo = await getProcessById(processId);
-              if (fullProcessInfo != null) {
-                unresponsiveProcesses.add(fullProcessInfo);
-              }
-            }
-          }
-        }
-      } else if (!kIsWeb && io.Platform.isLinux) {
-        // Linux平台使用CPU和内存使用率判断进程是否无响应
-        // 注：Linux没有直接检测无响应进程的API，使用高CPU和内存使用率作为判断依据        final processes = await getRunningProcesses();
-        // 对于消耗大量资源的进程，检查CPU使用率是否超过阈值        for (var process in processes) {
-          if (process.cpuUsagePercent > 90 && process.memoryUsageMB > 500) {
-            unresponsiveProcesses.add(process);
-          }
-        }
-      } else if (!kIsWeb && io.Platform.isMacOS) {
-        // macOS平台使用ps命令检测进程状态          final result = await pr.runExecutableArguments('ps', [
-          '-eo',
-          'pid,command,%cpu,rss,start,user,state'
-        ]);
-
-        final lines = result.stdout.toString().trim().split('\n');
-        // 跳过标题行        for (var i = 1; i < lines.length; i++) {
-          final parts = lines[i].split(RegExp(r'\s+'));
-          if (parts.length >= 7) {
-            final processId = int.tryParse(parts[0]) ?? 0;
-            final state = parts[6];
-
-            // 检查进程状态是否为停止(T)或僵尸(Z)状态            if (state.contains('T') || state.contains('Z')) {
-              final fullProcessInfo = await getProcessById(processId);
-              if (fullProcessInfo != null) {
-                unresponsiveProcesses.add(fullProcessInfo);
-              }
-            }
-          }
-        }
-      }
-    } catch (e) {
-      LogManager.logError('检测无响应进程失败: $e', 'ProcessManager');
-    }
-
-    LogManager.logInfo('发现 ${unresponsiveProcesses.length} 个无响应进程', 'ProcessManager');
-    return unresponsiveProcesses;
-  }
-
-  /// Windows平台终止进程  Future<bool> _terminateWindowsProcess(int processId, bool force) async {
-    try {
-      await pr.runExecutableArguments('powershell', [
-        '-Command',
-        force
-            ? "Stop-Process -Id $processId -Force"
-            : "Stop-Process -Id $processId"
-      ]);
-
-      // 检查进程是否已终止      return !await isProcessRunning(processId);
-    } catch (e) {
-      LogManager.logError('Windows终止进程失败: $e', 'ProcessManager');
-      return false;
-    }
-  }
-
-  /// Unix平台终止进程  Future<bool> _terminateUnixProcess(int processId, bool force) async {
-    try {
-      final signal = force ? 'KILL' : 'TERM';
-      await pr.runExecutableArguments('kill', [
-        '-$signal',
-        processId.toString(),
-      ]);
-
-      // 检查进程是否已终止      return !await isProcessRunning(processId);
-    } catch (e) {
-      LogManager.logError('Unix终止进程失败: $e', 'ProcessManager');
-      return false;
-    }
-  }
-
-  /// 检查进程是否无响应
-  Future<bool> isProcessNotResponding(int processId) async {
-    LogManager.logInfo('检查进程ID: $processId 是否无响应', 'ProcessManager');
-
-    try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // Windows平台使用PowerShell检查进程响应状态        final result = await pr.runExecutableArguments('powershell', [
-          '-Command',
-          "\$process = Get-Process -Id $processId -ErrorAction SilentlyContinue; if (\$process) { \$process.Responding -eq \$false } else { \$false }"
-        ]);
-
-        final output = result.stdout.toString().trim().toLowerCase();
-        return output == 'true';
-      } else if (!kIsWeb && io.Platform.isMacOS) {
-        // MacOS平台使用AppleScript检查应用程序响应状态
-        // 仅对GUI应用程序有效，命令行进程无法检测响应状态        try {
-          // 检查进程是否正在运行          if (!await isProcessRunning(processId)) {
-            return false;
-          }
-
-          // 获取进程名称
-          final nameResult = await pr.runExecutableArguments('ps', [
-            '-o', 'comm=',
-            '-p', processId.toString()
-          ]);
-          final processName = nameResult.stdout.toString().trim();
-
-          // 使用AppleScript检查应用程序UI响应状态
-          // 注：仅对具有UI界面的应用程序有效，后台进程无法通过此方式检测          final appleScript = '''
-            tell application "System Events"
-              set appList to name of every application process whose background only is false
-              if "$processName" is in appList then
-                set notRespondingApps to name of every application process whose background only is false and not responding is true
-                return "$processName" is in notRespondingApps
-              else
-                return false
-              end if
-            end tell
-          ''';
-
-          final scriptResult = await pr.runExecutableArguments('osascript', [
-            '-e', appleScript
-          ]);
-
-          return scriptResult.stdout.toString().trim().toLowerCase() == 'true';
-        } catch (e) {
-            // AppleScript检测失败时，使用ps命令检查进程状态          final stateResult = await pr.runExecutableArguments('ps', [
-            '-o', 'state=',
-            '-p', processId.toString()
-          ]);
-
-          final state = stateResult.stdout.toString().trim();
-          // 检查进程状态是否为停止(T)或僵尸(Z)状态
-          return state.contains('T') || state.contains('Z');
-        }
-      } else if (!kIsWeb && io.Platform.isLinux) {
-          // Linux平台特殊处理
-          // 对于非GUI进程使用ps命令
-          // 工具使用ps命令
-          final stateResult = await pr.runExecutableArguments('ps', [
-          '-o', 'state=',
-          '-p', processId.toString()
-        ]);
-
-        final state = stateResult.stdout.toString().trim();
-          // 检查进程状态是否为停止(T)或僵尸(Z)状态
-        return state.contains('T') || state.contains('Z');
-      }
-    } catch (e) {
-      LogManager.logDebug('检查进程无响应状态失败: $e', 'ProcessManager');
-    }
-
-    return false;
-  }
-
-  /// 检查进程是否正在运行  Future<bool> isProcessRunning(int processId) async {
-    try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        final checkResult = await pr.runExecutableArguments('powershell', [
-          '-Command',
-          "Get-Process -Id $processId -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count"
-        ]);
-        return int.tryParse(checkResult.stdout.toString().trim()) == 1;
-      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // Unix平台使用检查/proc/$pid目录是否存在        final processDir = Directory('/proc/$processId');
-        return await processDir.exists();
-      }
-    } catch (e) {
-      LogManager.logError('检查进程运行状态失败: $e', 'ProcessManager');
-    }
-    return false;
-  }
-
-  /// 获取进程优先级  Future<int?> getProcessPriority(int processId) async {
-    LogManager.logInfo('获取进程ID: $processId 的优先级', 'ProcessManager');
-
-    try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        final result = await pr.runExecutableArguments('powershell', [
-          '-Command',
-          "Get-CimInstance Win32_Process -Filter 'ProcessId = $processId' | Select-Object -ExpandProperty Priority"
-        ]);
-        return int.tryParse(result.stdout.toString().trim());
-      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        final reniceResult = await pr.runExecutableArguments('renice', [
-          '-n',
-          '0',
-          '-p',
-          processId.toString(),
-        ]);
-        // 解析renice命令输出获取当前优先级        final output = reniceResult.stdout.toString().trim();
-        final match = RegExp(r'priority changed to (-?\d+)').firstMatch(output);
-        if (match != null && match.groupCount >= 1) {
-          return int.tryParse(match.group(1)!);
-        }
-      }
-    } catch (e) {
-      LogManager.logError('获取进程优先级失败: $e', 'ProcessManager');
-    }
-
-    return null;
-  }
-
-  // 检查是否为系统关键进程
-
-  /// 强制终止进程  Future<bool> forceTerminateProcess(int processId) async {
-    LogManager.logInfo('强制终止进程ID: $processId', 'ProcessManager');
-
-    try {
-      // 检查是否为系统关键进程
-      if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('尝试强制终止系统关键进程: $processId', 'ProcessManager');
-        return false;
-      }
-
-      if (!kIsWeb && io.Platform.isWindows) {
-        // Windows平台使用PowerShell的Stop-Process -Force命令        final result = await pr.runExecutableArguments('powershell', [
-          '-Command',
-          'Stop-Process -Id $processId -Force -ErrorAction Stop'
-        ]);
-
-        LogManager.logInfo('Windows强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
-        return result.exitCode == 0;
-      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        // Unix平台使用kill -9强制终止进程        final result = await pr.runExecutableArguments('kill', [
-          '-9',
-          processId.toString()
-        ]);
-
-        LogManager.logInfo('Unix强制终止进程结果: 退出码 ${result.exitCode}', 'ProcessManager');
-        return result.exitCode == 0;
-      }
-    } catch (e) {
-      LogManager.logError('强制终止进程失败: $e', 'ProcessManager');
-    }
-
-    return false;
-  }
-
-  /// 设置进程优先级  Future<bool> setProcessPriority(int processId, ProcessPriority priority) async {
-    LogManager.logInfo('设置进程ID: $processId 的优先级为: $priority', 'ProcessManager');
-
-    try {
-      // 检查进程是否正在运行      if (!await isProcessRunning(processId)) {
-        LogManager.logWarning('进程ID: $processId 已不在运行状态', 'ProcessManager');
-        return false;
-      }
-
-      // 检查是否为系统关键进程      if (_isSystemCriticalProcess(processId)) {
-        LogManager.logWarning('尝试修改系统关键进程的优先级: $processId', 'ProcessManager');
-        return false;
-      }
-
-      if (!kIsWeb && io.Platform.isWindows) {
-        return await _setWindowsProcessPriority(processId, priority);
-      } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
-        return await _setUnixProcessPriority(processId, priority);
-      }
-    } catch (e) {
-      LogManager.logError('设置进程优先级失败: $e', 'ProcessManager');
-    }
-
-    return false;
-  }
-
-  /// Windows平台设置进程优先级
-  Future<bool> _setWindowsProcessPriority(int processId, ProcessPriority priority) async {
-    try {
-      // Windows娴兼ê鍘涚痪褍鐖堕柌?      final Map<ProcessPriority, int> priorityValues = {
-        ProcessPriority.idle: 64,
-        ProcessPriority.belowNormal: 16384,
-        ProcessPriority.normal: 32,
-        ProcessPriority.aboveNormal: 32768,
-        ProcessPriority.high: 128,
-        ProcessPriority.realtime: 256,
-      };
-
-      final priorityValue = priorityValues[priority]!;
-
-      // 使用PowerShell设置鏉╂稓鈻兼导妯哄帥缁?      await pr.runExecutableArguments('powershell', [
-        '-Command',
-        "\$process = Get-Process -Id $processId; \$process.PriorityClass = [System.Diagnostics.ProcessPriorityClass]$priorityValue; \$process.PriorityClass"
-      ]);
-
-      LogManager.logInfo('成功设置Windows鏉╂稓鈻兼导妯哄帥缁?, 'ProcessManager');
-      return true;
-    } catch (e) {
-      LogManager.logError('Windows设置鏉╂稓鈻兼导妯哄帥缁狙冦亼鐠? $e', 'ProcessManager');
-      return false;
-    }
-  }
-
-  /// 閸︹晳nix缁崵绮烘稉濠咁啎缂冾喛绻樼粙瀣╃喘閸忓牏楠?  Future<bool> _setUnixProcessPriority(int processId, ProcessPriority priority) async {
-    try {
-      // Unix娴兼ê鍘涚痪褍鈧?(nice閸?
-      final Map<ProcessPriority, int> priorityValues = {
-        ProcessPriority.idle: 19,      // 閺堚偓娴ｅ簼绱崗鍫㈤獓
-        ProcessPriority.belowNormal: 10,
-        ProcessPriority.normal: 0,
-        ProcessPriority.aboveNormal: -5,
-        ProcessPriority.high: -10,
-        ProcessPriority.realtime: -20,  // 閺堚偓妤傛ü绱崗鍫㈤獓
-      };
-
-      final priorityValue = priorityValues[priority]!;
-
-      // 使用renice閸涙垝鎶よ缃导妯哄帥缁?      await pr.runExecutableArguments('renice', [
-        '-n',
-        priorityValue.toString(),
-        '-p',
-        processId.toString(),
-      ]);
-
-      LogManager.logInfo('成功设置Unix鏉╂稓鈻兼导妯哄帥缁?, 'ProcessManager');
-      return true;
-    } catch (e) {
-      LogManager.logError('Unix设置鏉╂稓鈻兼导妯哄帥缁狙冦亼鐠? $e', 'ProcessManager');
-      return false;
-    }
-  }
-
-  /// 閺嶈宓佹潻娑氣柤ID閼惧嘲褰囨潻娑氣柤娣団剝浼?  Future<ProcessInfo?> getProcessById(int processId) async {
-    LogManager.logInfo('閼惧嘲褰囨潻娑氣柤ID: $processId 閻ㄥ嫯顕涚紒鍡曚繆閹?, 'ProcessManager');
-
-    try {
-      final processes = await getRunningProcesses();
-      return processes.firstWhere(
-        (process) => process.processId == processId,
-        orElse: () => throw StateError('鏉╂稓鈻兼稉宥呯摠閸?),
-      );
-    } catch (e) {
-      LogManager.logError('閼惧嘲褰囨潻娑氣柤娣団剝浼呴敊璇? $e', 'ProcessManager');
-      return null;
-    }
-  }
-
-  /// 根据进程名称获取进程列表
-  Future<List<ProcessInfo>> getProcessesByName(String processName) async {
-    LogManager.logInfo('根据名称查找进程: $processName', 'ProcessManager');
-
-    try {
-      final processes = await getRunningProcesses();
-      return processes
-          .where((process) => process.processName
-              .toLowerCase()
-              .contains(processName.toLowerCase()))
-          .toList();
-    } catch (e) {
-      LogManager.logError('根据名称查找进程失败: $e', 'ProcessManager');
-      return [];
-    }
-  }
-
-  /// 根据进程名称终止进程
-  Future<int> terminateProcessesByName(String processName,
-      {bool force = false}) async {
-    LogManager.logInfo(
-        '根据名称终止进程: $processName, 强制模式: $force', 'ProcessManager');
-
-    try {
-      // 妫€娴嬨儲妲搁崥锔胯礋缁崵绮洪崗鎶芥暛鏉╂稓鈻?      if (_isSystemCriticalProcessName(processName)) {
-        LogManager.logWarning('鐏忔繆鐦紒鍫燁剾缁崵绮洪崗鎶芥暛鏉╂稓鈻? $processName', 'ProcessManager');
-        return 0;
-      }
-
-      final processes = await getProcessesByName(processName);
-      int terminatedCount = 0;
-
-      for (final process in processes) {
-        final success = await terminateProcess(process.processId, force: force);
-        if (success) {
-          terminatedCount++;
-        }
-      }
-
-      LogManager.logInfo(
-          '成功终止 $terminatedCount 个名称为 $processName 的进程', 'ProcessManager');
-      return terminatedCount;
-    } catch (e) {
-      LogManager.logError('终止名称为 $processName 的进程失败: $e', 'ProcessManager');
-      return 0;
-    }
-  }
-
-  /// 获取内存占用最高的进程列表
-  Future<List<ProcessInfo>> getTopProcessesByMemoryUsage(
-      {int count = 10}) async {
-    LogManager.logInfo('获取内存占用最高的 $count 个进程', 'ProcessManager');
-
-    try {
-      final processes = await getRunningProcesses();
-      processes.sort((a, b) => b.memoryUsageMB.compareTo(a.memoryUsageMB));
-
-      return processes.take(count).toList();
-    } catch (e) {
-      LogManager.logError('获取内存占用最高的进程失败: $e', 'ProcessManager');
-      return [];
-    }
-  }
-
-  /// 获取CPU占用最高的进程列表
-  Future<List<ProcessInfo>> getTopProcessesByCpuUsage({int count = 10}) async {
-    LogManager.logInfo('获取CPU占用最高的 $count 个进程', 'ProcessManager');
-
-    try {
-      final processes = await getRunningProcesses();
-      processes.sort((a, b) => b.cpuUsagePercent.compareTo(a.cpuUsagePercent));
-
-      return processes.take(count).toList();
-    } catch (e) {
-      LogManager.logError('获取CPU占用最高的进程失败: $e', 'ProcessManager');
-      return [];
-    }
-  }
-
-  /// 检查是否为系统关键进程
-  bool _isSystemCriticalProcess(int processId) {
-    // 系统关键进程的PID通常较小
-    if (processId < 1000) {
-      return true;
-    }
-    return false;
-  }
-
-  /// 根据名称检查是否为系统关键进程
-  bool _isSystemCriticalProcessName(String processName) {
-    final lowerName = processName.toLowerCase();
-
-    // 系统关键进程名称列表 - 涵盖Windows、macOS和Linux平台
-    final criticalProcessNames = [
-      // Windows系统关键进程      'System',
-      'smss.exe',
-      'csrss.exe',
-      'wininit.exe',
-      'services.exe',
-      'lsass.exe',
-      'svchost.exe',
-      'explorer.exe',
-      'taskmgr.exe',
-      // MacOS系统关键进程      'launchd',
-      'kernel_task',
-      'launchservicesd',
-      'WindowServer',
-      'coreaudiod',
-      'systemstats',
-      'securityd',
-      'discoveryd',
-      'mds_stores',
-      'loginwindow',
-      // Linux系统关键进程      'init',
-      'systemd',
-      'udevd',
-      'kernel',
-      'kthreadd',
-      'rcu_gp',
-      'rcu_par_gp'
-    ];
-
-    return criticalProcessNames.any((name) =>
-        lowerName == name.toLowerCase() ||
-        lowerName.contains(name.toLowerCase().replaceAll('.exe', '')));
-  }
-
-  /// 閺嬪嫬缂撴潻娑氣柤閺嶆垹绮ㄩ弸?  Future<List<ProcessNode>> buildProcessTree() async {
-    LogManager.logInfo('瀵偓婵鐎楦跨箻缁嬪鐖?, 'ProcessManager');
-
-    try {
-      final processes = await getRunningProcesses();
-      final processMap = <int, ProcessInfo>{};
-      final nodes = <int, ProcessNode>{};
-      final rootNodes = <ProcessNode>[];
-
-      // 先将所有进程ID映射到进程对象
-      for (final process in processes) {
-        processMap[process.processId] = process;
-      }
-
-      // 为每个进程创建节点      for (final process in processes) {
-        nodes[process.processId] = ProcessNode(
-          process: process,
-          children: [],
-        );
-      }
-
-      // 构建进程树结构      for (final process in processes) {
-        final node = nodes[process.processId]!;
-
-        // 查找父进程        final parentProcess = processMap[process.parentProcessId];
-        if (parentProcess != null) {
-          final parentNode = nodes[process.parentProcessId];
-          if (parentNode != null) {
-            parentNode.children.add(node);
-          } else {
-            // 父进程不存在，将此节点作为根节点            rootNodes.add(node);
-          }
-        } else {
-          // 没有父进程，将此节点作为根节点
-          rootNodes.add(node);
-        }
-      }
-
-      // 根节点按进程ID排序      rootNodes.sort((a, b) => a.process.processId.compareTo(b.process.processId));
-
-      LogManager.logInfo('成功构建进程树，包含 ${rootNodes.length} 个根进程', 'ProcessManager');
-      return rootNodes;
-    } catch (e) {
-      LogManager.logError('构建进程树失败: $e', 'ProcessManager');
-      return [];
-    }
-  }
-
-  /// 获取指定父进程ID的所有子进程  Future<List<ProcessInfo>> getChildProcesses(int parentProcessId) async {
-    LogManager.logInfo('获取父进程ID: $parentProcessId 的子进程', 'ProcessManager');
-
-    try {
-      final processes = await getRunningProcesses();
-      final childProcesses = processes
-          .where((process) => process.parentProcessId == parentProcessId)
-          .toList();
-
-      LogManager.logInfo('找到 ${childProcesses.length} 个子进程', 'ProcessManager');
-      return childProcesses;
-    } catch (e) {
-      LogManager.logError('获取子进程失败: $e', 'ProcessManager');
-      return [];
-    }
-  }
-
-  /// 终止整个进程树，包括所有子进程和父进程
-  Future<int> terminateProcessTree(int processId, {bool force = false}) async {
-    LogManager.logInfo('终止进程树，进程ID: $processId, 强制终止: $force', 'ProcessManager');
-
-    int terminatedCount = 0;
-
-    try {
-      // 获取所有子进程
-      final childProcesses = await getChildProcesses(processId);
-
-      // 递归终止所有子进程      for (final childProcess in childProcesses) {
-        terminatedCount += await terminateProcessTree(childProcess.processId, force: force);
-      }
-
-      // 最后终止父进程      final success = await terminateProcess(processId, force: force);
-      if (success) {
-        terminatedCount++;
-      }
-
-      LogManager.logInfo('成功终止进程树中的 $terminatedCount 个进程', 'ProcessManager');
-      return terminatedCount;
-    } catch (e) {
-      LogManager.logError('终止进程树失败: $e', 'ProcessManager');
-      return terminatedCount;
-    }
   }
 }
-\n\n

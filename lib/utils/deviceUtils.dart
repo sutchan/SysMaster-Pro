@@ -1,4 +1,5 @@
-﻿import 'dart:io' as io;
+﻿/// 文件名: deviceUtils.dart
+import 'dart:io' as io;
 import 'dart:html' as html;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;

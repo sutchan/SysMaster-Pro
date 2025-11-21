@@ -1,4 +1,5 @@
-﻿import 'package:process_run/process_run.dart';
+﻿/// 文件名: permissionUtils.dart
+import 'package:process_run/process_run.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../modules/logManager.dart' as log;
 

@@ -1,10 +1,11 @@
-﻿import 'dart:async';
+﻿/// 文件名: performanceMonitor.dart
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../utils/systemMonitorUtil.dart';
-import 'dart:developer' as developer;
+import '../modules/log_manager.dart' as log;
 import 'dart:io' as io;
 // 根据平台条件导入文件系统库
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;

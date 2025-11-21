@@ -1,4 +1,5 @@
-﻿import 'dart:async';
+﻿/// 文件名: fileUtil.dart
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:math' as math;
 import 'package:crypto/crypto.dart' as crypto;

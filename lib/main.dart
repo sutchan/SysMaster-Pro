@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿/// 文件名: main.dart
+import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

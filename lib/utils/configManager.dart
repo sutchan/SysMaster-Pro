@@ -1,4 +1,5 @@
-﻿import 'dart:async';
+﻿/// 文件名: configManager.dart
+import 'dart:async';
 import 'dart:convert';
 import 'package:path/path.dart' as path;
 import '../modules/log_manager.dart' as log;

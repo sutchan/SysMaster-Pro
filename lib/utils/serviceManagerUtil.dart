@@ -1,4 +1,5 @@
-﻿import 'dart:io';
+﻿/// 文件名: serviceManagerUtil.dart
+import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 import '../modules/logManager.dart' as log;

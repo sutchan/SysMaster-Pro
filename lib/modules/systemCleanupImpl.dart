@@ -1,4 +1,5 @@
-﻿// 非Web平台的系统清理功能实现
+﻿/// 文件名: systemCleanupImpl.dart
+// 非Web平台的系统清理功能实现
 import 'dart:async';
 import 'log_manager.dart';
 import 'systemCleanup.dart'; // 导入统一的接口和类定义
