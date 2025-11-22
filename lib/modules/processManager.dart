@@ -1,4 +1,7 @@
 /// 文件名: processManager.dart
+/// 版本号: 1.0.3
+/// 更新日期: 2025-11-22
+/// 描述: 内存清理模块，负责系统内存的分析、清理和优化。
 import 'dart:async';
 import 'dart:math'; // 用于 max/min
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -9,7 +12,7 @@ import 'dart:io' as io;
 // 假设这些是你项目中的其他文件
 import 'package:process_run/process_run.dart';
 import './logManager.dart' as log;
-import '../utils/permission_utils.dart';
+import '../utils/permissionUtils.dart';
 // import '../modules/systemOptimizer.dart'; // 似乎未使用，暂时注释
 
 import 'dart:ffi';
@@ -149,6 +152,58 @@ class SmartCleanupStrategy {
   final double systemLoadThreshold;
   final MemoryCleaner _memoryCleaner;
 
+  // 内存压力评分常量
+  static const double MEMORY_STRESS_THRESHOLD_90 = 90.0;
+  static const double MEMORY_STRESS_THRESHOLD_80 = 80.0;
+  static const double MEMORY_STRESS_THRESHOLD_70 = 70.0;
+  static const double MEMORY_STRESS_THRESHOLD_60 = 60.0;
+  static const double MEMORY_STRESS_THRESHOLD_50 = 50.0;
+
+  static const double MEMORY_STRESS_SCORE_90 = 60.0;
+  static const double MEMORY_STRESS_SCORE_80 = 45.0;
+  static const double MEMORY_STRESS_SCORE_70 = 30.0;
+  static const double MEMORY_STRESS_SCORE_60 = 15.0;
+  static const double MEMORY_STRESS_SCORE_50 = 5.0;
+
+  // 可用内存评分常量
+  static const double FREE_MEMORY_STRESS_SCORE_HIGH = 20.0;
+  static const double FREE_MEMORY_STRESS_SCORE_MEDIUM = 10.0;
+
+  // CPU 压力评分常量
+  static const double CPU_STRESS_THRESHOLD_90 = 90.0;
+  static const double CPU_STRESS_THRESHOLD_80 = 80.0;
+  static const double CPU_STRESS_THRESHOLD_70 = 70.0;
+  static const double CPU_STRESS_THRESHOLD_60 = 60.0;
+
+  static const double CPU_STRESS_SCORE_90 = 20.0;
+  static const double CPU_STRESS_SCORE_80 = 15.0;
+  static const double CPU_STRESS_SCORE_70 = 10.0;
+  static const double CPU_STRESS_SCORE_60 = 5.0;
+
+  // 负载评分常量 (Linux)
+  static const double LINUX_LOAD_THRESHOLD_4 = 4.0;
+  static const double LINUX_LOAD_THRESHOLD_3 = 3.0;
+  static const double LINUX_LOAD_THRESHOLD_2 = 2.0;
+
+  static const double LINUX_LOAD_SCORE_4 = 10.0;
+  static const double LINUX_LOAD_SCORE_3 = 7.0;
+  static const double LINUX_LOAD_SCORE_2 = 4.0;
+  static const double LINUX_LOAD_SCORE_DEFAULT = 2.0;
+
+  // 清理触发阈值
+  static const double CLEANUP_TRIGGER_SCORE_HIGH = 50.0;
+  static const double CLEANUP_TRIGGER_SCORE_MEDIUM = 30.0;
+  static const int AVERAGE_FREED_MEMORY_THRESHOLD = 256;
+
+  // 推荐清理级别阈值
+  static const double AGGRESSIVE_MEMORY_THRESHOLD_1 = 90.0;
+  static const double AGGRESSIVE_MEMORY_THRESHOLD_2 = 85.0;
+  static const double AGGRESSIVE_CPU_THRESHOLD = 80.0;
+
+  static const double NORMAL_MEMORY_THRESHOLD_1 = 75.0;
+  static const double NORMAL_MEMORY_THRESHOLD_2 = 70.0;
+  static const double NORMAL_CPU_THRESHOLD = 70.0;
+
   SmartCleanupStrategy(
     this._memoryCleaner, {
     this.memoryUsageThreshold = 80.0,
@@ -179,52 +234,56 @@ class SmartCleanupStrategy {
       double systemStressScore = 0.0;
 
       // 内存压力评分
-      if (memoryUsagePercent > 90)
-        systemStressScore += 60;
-      else if (memoryUsagePercent > 80)
-        systemStressScore += 45;
-      else if (memoryUsagePercent > 70)
-        systemStressScore += 30;
-      else if (memoryUsagePercent > 60)
-        systemStressScore += 15;
-      else if (memoryUsagePercent > 50) systemStressScore += 5;
+      if (memoryUsagePercent > MEMORY_STRESS_THRESHOLD_90)
+        systemStressScore += MEMORY_STRESS_SCORE_90;
+      else if (memoryUsagePercent > MEMORY_STRESS_THRESHOLD_80)
+        systemStressScore += MEMORY_STRESS_SCORE_80;
+      else if (memoryUsagePercent > MEMORY_STRESS_THRESHOLD_70)
+        systemStressScore += MEMORY_STRESS_SCORE_70;
+      else if (memoryUsagePercent > MEMORY_STRESS_THRESHOLD_60)
+        systemStressScore += MEMORY_STRESS_SCORE_60;
+      else if (memoryUsagePercent > MEMORY_STRESS_THRESHOLD_50)
+        systemStressScore += MEMORY_STRESS_SCORE_50;
 
       // 可用内存评分
       if (freMemory < minFreMemoryMB * 0.5)
-        systemStressScore += 20;
-      else if (freMemory < minFreMemoryMB) systemStressScore += 10;
+        systemStressScore += FREE_MEMORY_STRESS_SCORE_HIGH;
+      else if (freMemory < minFreMemoryMB)
+        systemStressScore += FREE_MEMORY_STRESS_SCORE_MEDIUM;
 
       // CPU 评分
       if (considerCpuUsage) {
-        if (cpuUsage > 90)
-          systemStressScore += 20;
-        else if (cpuUsage > 80)
-          systemStressScore += 15;
-        else if (cpuUsage > 70)
-          systemStressScore += 10;
-        else if (cpuUsage > 60) systemStressScore += 5;
+        if (cpuUsage > CPU_STRESS_THRESHOLD_90)
+          systemStressScore += CPU_STRESS_SCORE_90;
+        else if (cpuUsage > CPU_STRESS_THRESHOLD_80)
+          systemStressScore += CPU_STRESS_SCORE_80;
+        else if (cpuUsage > CPU_STRESS_THRESHOLD_70)
+          systemStressScore += CPU_STRESS_SCORE_70;
+        else if (cpuUsage > CPU_STRESS_THRESHOLD_60)
+          systemStressScore += CPU_STRESS_SCORE_60;
       }
 
       // 负载评分 (Linux)
       if (!kIsWeb && considerSystemLoad && io.Platform.isLinux) {
         final systemLoad = await _memoryCleaner._getSystemLoad();
-        if (systemLoad > 4.0)
-          systemStressScore += 10;
-        else if (systemLoad > 3.0)
-          systemStressScore += 7;
-        else if (systemLoad > 2.0)
-          systemStressScore += 4;
-        else if (systemLoad > systemLoadThreshold) systemStressScore += 2;
+        if (systemLoad > LINUX_LOAD_THRESHOLD_4)
+          systemStressScore += LINUX_LOAD_SCORE_4;
+        else if (systemLoad > LINUX_LOAD_THRESHOLD_3)
+          systemStressScore += LINUX_LOAD_SCORE_3;
+        else if (systemLoad > LINUX_LOAD_THRESHOLD_2)
+          systemStressScore += LINUX_LOAD_SCORE_2;
+        else if (systemLoad > systemLoadThreshold)
+          systemStressScore += LINUX_LOAD_SCORE_DEFAULT;
       }
 
       LogManager.logInfo('系统压力评分: ${systemStressScore.toStringAsFixed(1)}',
           'SmartCleanupStrategy');
 
-      if (systemStressScore > 50) return true;
-      if (systemStressScore > 30) {
+      if (systemStressScore > CLEANUP_TRIGGER_SCORE_HIGH) return true;
+      if (systemStressScore > CLEANUP_TRIGGER_SCORE_MEDIUM) {
         final stats = _memoryCleaner.getCleanupStatistics();
         final avgFreed = (stats['averageMemoryFreed'] as num?)?.toInt() ?? 0;
-        if (avgFreed > 256) return true;
+        if (avgFreed > AVERAGE_FREED_MEMORY_THRESHOLD) return true;
       }
       return false;
     } catch (e) {
@@ -241,11 +300,13 @@ class SmartCleanupStrategy {
           totalMemory > 0 ? (usedMemory / totalMemory) * 100 : 0;
       final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
 
-      if (memoryUsagePercent > 90 ||
-          (memoryUsagePercent > 85 && cpuUsage > 80)) {
+      if (memoryUsagePercent > AGGRESSIVE_MEMORY_THRESHOLD_1 ||
+          (memoryUsagePercent > AGGRESSIVE_MEMORY_THRESHOLD_2 &&
+              cpuUsage > AGGRESSIVE_CPU_THRESHOLD)) {
         return MemoryCleanLevel.aggressive;
-      } else if (memoryUsagePercent > 75 ||
-          (memoryUsagePercent > 70 && cpuUsage > 70)) {
+      } else if (memoryUsagePercent > NORMAL_MEMORY_THRESHOLD_1 ||
+          (memoryUsagePercent > NORMAL_MEMORY_THRESHOLD_2 &&
+              cpuUsage > NORMAL_CPU_THRESHOLD)) {
         return MemoryCleanLevel.normal;
       }
       return MemoryCleanLevel.light;

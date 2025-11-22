@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 /// 创建函数类型定义
 typedef Create<T> = T Function(BuildContext context);

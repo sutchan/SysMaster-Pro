@@ -1,4 +1,4 @@
-﻿/// 文件名: cleanupHistoryScreen.dart
+/// 文件名: cleanupHistoryScreen.dart
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/cleanupHistory.dart';

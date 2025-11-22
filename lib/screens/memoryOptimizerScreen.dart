@@ -1,4 +1,4 @@
-﻿/// 文件名: memoryOptimizerScreen.dart
+/// 文件名: memoryOptimizerScreen.dart
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';

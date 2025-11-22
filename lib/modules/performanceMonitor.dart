@@ -1,4 +1,4 @@
-﻿/// 文件名: performanceMonitor.dart
+/// 文件名: performanceMonitor.dart
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;

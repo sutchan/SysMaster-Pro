@@ -1,4 +1,4 @@
-﻿/// 文件名: deviceUtils.dart
+/// 文件名: deviceUtils.dart
 import 'dart:io' as io;
 import 'dart:html' as html;
 import 'package:flutter/material.dart';

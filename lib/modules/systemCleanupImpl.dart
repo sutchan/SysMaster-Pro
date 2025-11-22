@@ -1,4 +1,4 @@
-﻿/// 文件名: systemCleanupImpl.dart
+/// 文件名: systemCleanupImpl.dart
 // 非Web平台的系统清理功能实现
 import 'dart:async';
 import 'log_manager.dart';

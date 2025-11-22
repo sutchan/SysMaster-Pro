@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../modules/task_scheduler.dart';
-import '../widgets/custom_app_bar.dart';
+import 'package:sysmaster_pro/widgets/custom_app_bar.dart';
 import '../widgets/side_navigation.dart';
+import '../modules/task_scheduler.dart';
 
 class TaskSchedulerScreen extends StatefulWidget {
   const TaskSchedulerScreen({Key? key}) : super(key: key);
@@ -102,7 +102,7 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
         );
       },
     );
-    
+
     if (confirmed ?? false) {
       _scheduler.deleteTask(taskId);
       if (_selectedTaskId == taskId) {
@@ -145,7 +145,9 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('任务列表', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      const Text('任务列表',
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold)),
                       ElevatedButton(
                         onPressed: () => _showTaskDialog(),
                         child: const Text('添加任务'),
@@ -165,19 +167,25 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
                                 child: ListTile(
                                   title: Text(task.name),
                                   subtitle: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       if (task.description.isNotEmpty)
-                                        Text(task.description, style: TextStyle(color: Colors.grey[600])),
+                                        Text(task.description,
+                                            style: TextStyle(
+                                                color: Colors.grey[600])),
                                       const SizedBox(height: 4),
                                       Text(
                                         '下次运行时间: ${DateFormat('yyyy-MM-dd HH:mm').format(task.nextRunTime)}',
-                                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                                        style: TextStyle(
+                                            color: Colors.grey[600],
+                                            fontSize: 12),
                                       ),
                                       Text(
                                         '状态: ${_getStatusText(task.lastStatus)}',
                                         style: TextStyle(
-                                          color: _getStatusColor(task.lastStatus),
+                                          color:
+                                              _getStatusColor(task.lastStatus),
                                           fontSize: 12,
                                         ),
                                       ),
@@ -207,7 +215,9 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
                                       ),
                                       const PopupMenuItem(
                                         value: 'delete',
-                                        child: Text('删除', style: TextStyle(color: Colors.red)),
+                                        child: Text('删除',
+                                            style:
+                                                TextStyle(color: Colors.red)),
                                       ),
                                     ],
                                     onSelected: (value) {
@@ -235,7 +245,7 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
                 ],
               ),
             ),
-            
+
             // 任务历史记录
             if (_selectedTaskId != null) ...[
               const Divider(height: 32),
@@ -249,7 +259,8 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
                       children: [
                         Text(
                           '任务历史 - ${_tasks.firstWhere((t) => t.id == _selectedTaskId)?.name}',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close),
@@ -271,28 +282,38 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
                               itemBuilder: (context, index) {
                                 final history = _taskHistory![index];
                                 return Card(
-                                  margin: const EdgeInsets.symmetric(vertical: 8),
+                                  margin:
+                                      const EdgeInsets.symmetric(vertical: 8),
                                   child: ListTile(
                                     title: Text(
                                       '执行时间: ${DateFormat('yyyy-MM-dd HH:mm:ss').format(history.startTime)}',
                                     ),
                                     subtitle: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           '状态: ${history.result.success ? '成功' : '失败'}',
                                           style: TextStyle(
-                                            color: history.result.success ? Colors.green : Colors.red,
+                                            color: history.result.success
+                                                ? Colors.green
+                                                : Colors.red,
                                           ),
                                         ),
                                         Text(
                                           '执行时间: ${history.result.executionTimeMs}ms',
-                                          style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                                          style: TextStyle(
+                                              color: Colors.grey[600],
+                                              fontSize: 12),
                                         ),
-                                        if (!history.result.success && history.result.errorMessage.isNotEmpty)
+                                        if (!history.result.success &&
+                                            history
+                                                .result.errorMessage.isNotEmpty)
                                           Text(
                                             '错误: ${history.result.errorMessage}',
-                                            style: const TextStyle(color: Colors.red, fontSize: 12),
+                                            style: const TextStyle(
+                                                color: Colors.red,
+                                                fontSize: 12),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),

@@ -1,50 +1,73 @@
-﻿/// maintenance_result.dart
-///
-/// 定义了维护任务的结果数据结构。
-///
-/// 包含 [MaintenanceResult] 类，用于封装维护任务的执行结果，
-/// 包括任务ID、名称、类型、执行状态、消息和时间戳。
-// 移除不存在的导入，MaintenanceResult 无需依赖 maintenance_task.dart
+/// 文件名: maintenanceResult.dart
+import 'package:sysmaster_pro/modules/maintenanceTask.dart';
+import 'dart:convert';
 
+/// 维护状态枚举
+enum MaintenanceStatus {
+  success,
+  failed,
+  partialSuccess
+}
+
+/// 维护结果类
 class MaintenanceResult {
-  final String taskId;
-  final String taskName;
-  final String taskType;
-  final bool success;
-  final String message;
+  final String id;
   final DateTime timestamp;
+  final List<MaintenanceTask> tasks;
+  final MaintenanceStatus status;
+  final int processedItems;
+  final int removedItems;
+  final int bytesFreed;
+  final List<String> logs;
+  final Map<String, dynamic>? errorInfo;
 
   MaintenanceResult({
-    required this.taskId,
-    required this.taskName,
-    required this.taskType,
-    required this.success,
-    this.message = '',
-    DateTime? timestamp,
-  }) : timestamp = timestamp ?? DateTime.now();
+    required this.id,
+    required this.timestamp,
+    required this.tasks,
+    required this.status,
+    this.processedItems = 0,
+    this.removedItems = 0,
+    this.bytesFreed = 0,
+    this.logs = const [],
+    this.errorInfo,
+  });
 
-  /// Creates a copy of this [MaintenanceResult] with the given fields replaced with the new values.
-  /// 创建此 [MaintenanceResult] 的副本，并用新值替换给定字段。
-  MaintenanceResult copyWith({
-    String? taskId,
-    String? taskName,
-    String? taskType,
-    bool? success,
-    String? message,
-    DateTime? timestamp,
-  }) {
+  /// 转换为Map
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'timestamp': timestamp.millisecondsSinceEpoch,
+      'tasks': tasks.map((task) => task.toMap()).toList(),
+      'status': status.index,
+      'processedItems': processedItems,
+      'removedItems': removedItems,
+      'bytesFreed': bytesFreed,
+      'logs': logs,
+      'errorInfo': errorInfo,
+    };
+  }
+
+  /// 从Map创建实例
+  factory MaintenanceResult.fromMap(Map<String, dynamic> map) {
     return MaintenanceResult(
-      taskId: taskId ?? this.taskId,
-      taskName: taskName ?? this.taskName,
-      taskType: taskType ?? this.taskType,
-      success: success ?? this.success,
-      message: message ?? this.message,
-      timestamp: timestamp ?? this.timestamp,
+      id: map['id'],
+      timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
+      tasks: (map['tasks'] as List<dynamic>).map((taskMap) => MaintenanceTask.fromMap(taskMap)).toList(),
+      status: MaintenanceStatus.values[map['status']],
+      processedItems: map['processedItems'] ?? 0,
+      removedItems: map['removedItems'] ?? 0,
+      bytesFreed: map['bytesFreed'] ?? 0,
+      logs: List<String>.from(map['logs'] ?? []),
+      errorInfo: map['errorInfo'],
     );
   }
 
-  @override
-  String toString() {
-    return 'MaintenanceResult(taskId: $taskId, taskName: $taskName, taskType: $taskType, success: $success, message: $message, timestamp: $timestamp)';
+  /// 转换为JSON字符串
+  String toJson() => json.encode(toMap());
+
+  /// 从JSON字符串创建实例
+  factory MaintenanceResult.fromJson(String jsonString) {
+    return MaintenanceResult.fromMap(json.decode(jsonString));
   }
 }

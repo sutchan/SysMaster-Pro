@@ -1,6 +1,10 @@
-﻿# SysMaster Pro
+# SysMaster Pro
 
 SysMaster Pro 是一款功能全面的 Windows 专用系统工具，专为 Windows 系统优化设计，使用 Dart/Flutter 开发，旨在帮助用户监控、管理和优化 Windows 系统性能，提供现代化 UI 体验。
+
+**文档版本**: 1.0.0  
+**最后更新时间**: 2024-10-21  
+**对应应用版本**: 1.0.3
 
 ## 主要功能
 
@@ -33,43 +37,103 @@ SysMaster Pro 是一款功能全面的 Windows 专用系统工具，专为 Windo
 SysMaster-Pro/
 ├── .gitattributes
 ├── .gitignore
-├── .metadata
-├── App.config
+├── .venv/
 ├── LICENSE
 ├── README.en.md
 ├── README.md              (本文档)
-├── analysis_options.yaml
 ├── assets/                (外部资源文件)
+│   ├── config/
+│   ├── fonts/
+│   ├── icons/
+│   └── images/
 ├── build/                 (构建输出目录)
 ├── dist/                  (发布分发目录)
+│   └── sysmaster_pro.exe
 ├── docs/                  (项目文档)
-│   ├── 01_项目概述/        (项目概述文档)
-│   ├── 02_系统架构/        (系统架构文档)
-│   ├── 03_功能模块/        (功能模块文档)
-│   ├── 04_开发指南/        (开发指南文档)
-│   ├── 05_API文档/         (API文档)
-│   ├── 06_测试文档/        (测试文档)
-│   ├── 07_用户手册/        (用户手册文档)
+│   ├── 01_文档指南/        (文档指南)
+│   ├── 02_开发文档/        (开发文档)
+│   ├── 03_系统架构/        (系统架构文档)
+│   ├── 04_功能模块/        (功能模块文档)
+│   ├── 05_技术文档/        (技术文档)
+│   ├── 06_安装部署/        (安装部署文档)
+│   ├── 07_测试文档/        (测试文档)
 │   ├── 08_部署文档/        (部署文档)
-│   ├── 09_故障排除/        (故障排除文档)
-│   ├── 10_版本历史/        (版本历史文档)
-│   ├── 11_项目管理/        (项目管理文档)
-│   ├── modules/           (模块详细文档)
-│   └── 规范/              (规范文档)
+│   ├── 09_运维文档/        (运维文档)
+│   ├── 10_附录/           (附录)
+│   ├── CHANGELOG.md       (版本变更记录)
+│   ├── README.en.md       (英文版README)
+│   ├── README.md          (本文档)
+│   ├── index.md           (文档索引)
+│   ├── project_review.md  (项目评估)
+│   ├── project_review_report.md (项目评估报告)
+│   └── 文档格式规范.md     (文档格式规范)
 ├── lib/                   (Dart/Flutter 项目代码)
+│   ├── config/            (配置文件)
+│   │   └── appConfig.dart
 │   ├── main.dart          (应用入口)
 │   ├── models/            (数据模型)
+│   │   ├── cleanupHistory.dart
+│   │   ├── maintenanceProgress.dart
+│   │   └── systemOptimizer.dart
 │   ├── modules/           (功能模块)
+│   │   ├── logManager.dart
+│   │   ├── maintenanceTask.dart
+│   │   ├── maintenance_result.dart
+│   │   ├── memoryCleaner.dart
+│   │   ├── networkMonitor.dart
+│   │   ├── performanceMonitor.dart
+│   │   ├── processManager.dart
+│   │   ├── systemCleanup.dart
+│   │   ├── systemCleanupImpl.dart
+│   │   ├── systemCleanupWeb.dart
+│   │   ├── systemInfoMonitor.dart
+│   │   ├── systemOptimizer.dart
+│   │   ├── taskScheduler.dart
+│   │   └── task_scheduler.dart
 │   ├── pages/             (页面组件)
 │   ├── providers/         (状态管理)
+│   │   ├── maintenanceExporter.dart
+│   │   ├── networkMonitorProvider.dart
+│   │   ├── performanceMonitorProvider.dart
+│   │   ├── systemMaintenanceProvider.dart
+│   │   └── systemOptimizerProvider.dart
 │   ├── screens/           (UI屏幕)
+│   │   ├── cleanupHistoryScreen.dart
+│   │   ├── diskManagerScreen.dart
+│   │   ├── logViewerScreen.dart
+│   │   ├── memoryOptimizerScreen.dart
+│   │   ├── networkMonitorScreen.dart
+│   │   ├── processManagerScreen.dart
+│   │   ├── serviceManagerScreen.dart
+│   │   ├── settingsScreen.dart
+│   │   ├── startupManagerScreen.dart
+│   │   ├── systemInfoScreen.dart
+│   │   ├── systemOptimizerScreen.dart
+│   │   └── taskSchedulerScreen.dart
 │   ├── services/          (服务组件)
+│   │   └── maintenance_task.dart
 │   ├── utils/             (工具类)
+│   │   ├── configManager.dart
+│   │   ├── customProvider.dart
+│   │   ├── dateTimeUtil.dart
+│   │   ├── deviceUtils.dart
+│   │   ├── fileUtil.dart
+│   │   ├── permissionUtils.dart
+│   │   ├── platformUtils.dart
+│   │   ├── platformUtilsWeb.dart
+│   │   ├── serviceManagerUtil.dart
+│   │   ├── systemMonitorUtil.dart
+│   │   ├── systemOptimizerUtil.dart
+│   │   ├── systemUtils.dart
+│   │   └── webPathProvider.dart
 │   └── widgets/           (UI组件)
-├── pubspec.yaml           (Flutter依赖)
-├── run_as_admin.bat       (管理员权限运行脚本)
-├── src/                   (其他源代码)
-└── test/                  (测试文件)
+│       ├── chartWidget.dart
+│       ├── customAppBar.dart
+│       ├── performanceGauge.dart
+│       ├── progressDialog.dart
+│       ├── resultCard.dart
+│       └── sideNavigation.dart
+└── pubspec.yaml           (Flutter依赖)
 ```
 
 ## 如何运行项目
@@ -95,7 +159,7 @@ Windows 版本构建需要：
 - 使用 C++的桌面开发工作负载
 - Windows SDK 组件
 
-详细构建说明请参考 [构建指南](docs/08_部署文档/构建指南.md) 文档。
+详细构建说明请参考 [安装说明](docs/06_安装部署/安装说明.md) 文档。
 
 ## 系统要求
 

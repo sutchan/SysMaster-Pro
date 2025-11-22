@@ -1,4 +1,4 @@
-﻿/// 文件名: taskScheduler.dart
+/// 文件名: taskScheduler.dart
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -203,186 +203,6 @@ class ScheduledTask {
   }
 }
 
-/// 任务执行历史记录类
-class TaskExecutionHistory {
-  final String taskId;
-  final DateTime executionTime;
-  final TaskStatus status;
-  final String? message;
-
-  TaskExecutionHistory({
-    required this.taskId,
-    required this.executionTime,
-    required this.status,
-    this.message,
-  });
-
-  Map<String, dynamic> toMap() {
-    return {
-      'taskId': taskId,
-      'executionTime': executionTime.toIso8601String(),
-      'status': status.index,
-      'message': message,
-    };
-  }
-
-  factory TaskExecutionHistory.fromMap(Map<String, dynamic> map) {
-    return TaskExecutionHistory(
-      taskId: map['taskId'],
-      executionTime: DateTime.parse(map['executionTime']),
-      status: TaskStatus.values[map['status']],
-      message: map['message'],
-    );
-  }
-}
-
-/// 任务调度器类
-/// 负责管理定时任务的创建、读取、更新、删除和执行
-class TaskScheduler {
-  final ConfigManager _configManager = ConfigManager();
-  final LogManager _logManager = LogManager();
-  final String _tasksConfigKey = 'scheduledTasks';
-  final String _historyConfigKey = 'taskExecutionHistory';
-
-  List<ScheduledTask> _tasks = [];
-  Map<String, List<TaskExecutionHistory>> _history = {};
-
-  TaskScheduler() {
-    _loadTasksFromConfig();
-    _loadHistoryFromConfig();
-  }
-
-  /// 从配置中加载任务
-  void _loadTasksFromConfig() {
-    try {
-      final tasksJson = _configManager.getString(_tasksConfigKey, defaultValue: '[]');
-      final List<dynamic> taskList = json.decode(tasksJson);
-      _tasks = taskList.map((e) => ScheduledTask.fromMap(e)).toList();
-    } catch (e, stackTrace) {
-      _logManager.log(
-        'Error loading tasks from config: $e',
-        level: LogLevel.error,
-        stackTrace: stackTrace,
-      );
-      _tasks = [];
-    }
-  }
-
-  /// 从配置中加载历史记录
-  void _loadHistoryFromConfig() {
-    try {
-      final historyJson = _configManager.getString(_historyConfigKey, defaultValue: '{}');
-      final Map<String, dynamic> historyMap = json.decode(historyJson);
-      _history = historyMap.map((key, value) => MapEntry(
-        key,
-        (value as List<dynamic>).map((e) => TaskExecutionHistory.fromMap(e)).toList(),
-      ));
-    } catch (e, stackTrace) {
-      _logManager.log(
-        'Error loading task history from config: $e',
-        level: LogLevel.error,
-        stackTrace: stackTrace,
-      );
-      _history = {};
-    }
-  }
-
-  /// 将任务保存到配置
-  void _saveTasksToConfig() {
-    try {
-      final tasksJson = json.encode(_tasks.map((e) => e.toMap()).toList());
-      _configManager.setString(_tasksConfigKey, tasksJson);
-    } catch (e, stackTrace) {
-      _logManager.log(
-        'Error saving tasks to config: $e',
-        level: LogLevel.error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// 将历史记录保存到配置
-  void _saveHistoryToConfig() {
-    try {
-      final historyJson = json.encode(_history.map((key, value) => MapEntry(
-        key,
-        value.map((e) => e.toMap()).toList(),
-      )));
-      _configManager.setString(_historyConfigKey, historyJson);
-    } catch (e, stackTrace) {
-      _logManager.log(
-        'Error saving task history to config: $e',
-        level: LogLevel.error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// 获取所有任务
-  List<ScheduledTask> getAllTasks() {
-    return List.unmodifiable(_tasks);
-  }
-
-  /// 获取指定任务的历史记录
-  List<TaskExecutionHistory> getTaskHistory(String taskId) {
-    return List.unmodifiable(_history[taskId] ?? []);
-  }
-
-  /// 添加新任务
-  void addTask(ScheduledTask task) {
-    _tasks.add(task);
-    _saveTasksToConfig();
-  }
-
-  /// 更新任务
-  void updateTask(ScheduledTask updatedTask) {
-    final index = _tasks.indexWhere((task) => task.id == updatedTask.id);
-    if (index != -1) {
-      _tasks[index] = updatedTask;
-      _saveTasksToConfig();
-    }
-  }
-
-  /// 切换任务启用状态
-  void toggleTaskEnabled(String taskId, bool enabled) {
-    final index = _tasks.indexWhere((task) => task.id == taskId);
-    if (index != -1) {
-      _tasks[index] = _tasks[index].copyWith(isEnabled: enabled);
-      _saveTasksToConfig();
-    }
-  }
-
-  /// 手动执行任务
-  Future<void> executeTaskManually(String taskId) async {
-    final task = _tasks.firstWhere((t) => t.id == taskId);
-    if (task != null) {
-      _logManager.log('Manually executing task: ${task.name}', level: LogLevel.info);
-      // 模拟任务执行
-      await Future.delayed(const Duration(seconds: 2));
-      final newHistory = TaskExecutionHistory(
-        taskId: taskId,
-        executionTime: DateTime.now(),
-        status: TaskStatus.completed, // 假设成功
-        message: '手动执行成功',
-      );
-      _history.update(taskId, (value) => [...value, newHistory],
-          ifAbsent: () => [newHistory]);
-      _saveHistoryToConfig();
-      _logManager.log('Task ${task.name} executed manually.', level: LogLevel.info);
-    }
-  }
-
-  /// 删除任务
-  void deleteTask(String taskId) {
-    _tasks.removeWhere((task) => task.id == taskId);
-    _history.remove(taskId); // 同时删除历史记录
-    _saveTasksToConfig();
-    _saveHistoryToConfig();
-  }
-}
-  }
-}
-
 /// 任务执行结果类
 class TaskExecutionResult {
   /// 是否成功
@@ -397,7 +217,8 @@ class TaskExecutionResult {
   /// 额外结果数据
   final Map<String, dynamic> resultData;
   
-  /// 构造函数  TaskExecutionResult({
+  /// 构造函数
+  TaskExecutionResult({
     required this.success,
     this.errorMessage = '',
     this.executionTimeMs = 0,
@@ -432,7 +253,8 @@ class TaskExecutionHistory {
   /// 执行结果
   final TaskExecutionResult result;
   
-  /// 构造函数  TaskExecutionHistory({
+  /// 构造函数
+  TaskExecutionHistory({
     required this.executionId,
     required this.taskId,
     required this.startTime,
@@ -474,8 +296,10 @@ class TaskScheduler {
   static final TaskScheduler _instance = TaskScheduler._internal();
   factory TaskScheduler() => _instance;
 
-  // 私有构造函数  TaskScheduler._internal() {
+  // 私有构造函数
+  TaskScheduler._internal() {
     _loadTasks();
+    _loadExecutionHistory();
     _initializeScheduler();
     LogManager.logInfo('定时任务调度器初始化完成', 'TaskScheduler');
   }
@@ -486,12 +310,15 @@ class TaskScheduler {
   // 执行历史记录
   final List<TaskExecutionHistory> _executionHistory = [];
   
-  // 定时器  Timer? _schedulerTimer;
+  // 定时器
+  Timer? _schedulerTimer;
   
-  // 任务执行控制器  final StreamController<TaskExecutionHistory> _executionController = 
+  // 任务执行控制器
+  final StreamController<TaskExecutionHistory> _executionController = 
       StreamController<TaskExecutionHistory>.broadcast();
 
-  /// 获取任务执行流  Stream<TaskExecutionHistory> get executionStream => _executionController.stream;
+  /// 获取任务执行流
+Stream<TaskExecutionHistory> get executionStream => _executionController.stream;
 
   /// 初始化调度器
   void _initializeScheduler() {
@@ -599,7 +426,8 @@ class TaskScheduler {
     );
   }
 
-  /// 执行自定义脚本任务  Future<TaskExecutionResult> _executeCustomScriptTask(ScheduledTask task) async {
+  /// 执行自定义脚本任务
+Future<TaskExecutionResult> _executeCustomScriptTask(ScheduledTask task) async {
     // 安全检测和执行自定义脚本    // 临时返回模拟结果
     return TaskExecutionResult(
       success: true,
@@ -674,7 +502,8 @@ class TaskScheduler {
     await _executeTask(task);
   }
 
-  /// 获取所有任务  List<ScheduledTask> getAllTasks() {
+  /// 获取所有任务
+List<ScheduledTask> getAllTasks() {
     return List.from(_tasks);
   }
 
@@ -704,7 +533,8 @@ class TaskScheduler {
     _saveExecutionHistory();
   }
 
-  /// 保存任务到存储  void _saveTasks() {
+  /// 保存任务到存储
+void _saveTasks() {
     try {
       final tasksData = json.encode(_tasks.map((task) => task.toMap()).toList());
       ConfigManager.saveValue('scheduledTasks', tasksData);
@@ -728,16 +558,10 @@ class TaskScheduler {
     }
   }
 
-  /// 保存执行历史
+  /// 保存执行历史到存储
   void _saveExecutionHistory() {
     try {
-      // 只保存最近100条历史记录      final historyToSave = _executionHistory
-          .reversed
-          .take(100)
-          .map((history) => history.toMap())
-          .toList();
-      
-      final historyData = json.encode(historyToSave);
+      final historyData = json.encode(_executionHistory.map((history) => history.toMap()).toList());
       ConfigManager.saveValue('taskExecutionHistory', historyData);
     } catch (e) {
       LogManager.logError('保存执行历史错误: $e', 'TaskScheduler');
@@ -750,18 +574,13 @@ class TaskScheduler {
       final historyData = ConfigManager.getValue('taskExecutionHistory');
       if (historyData != null) {
         final List<dynamic> historyJson = json.decode(historyData);
-        _executionHistory.addAll(historyJson.map((json) => TaskExecutionHistory.fromMap(json)));
+        _executionHistory.addAll(
+            historyJson.map((json) => TaskExecutionHistory.fromMap(json as Map<String, dynamic>)));
+        LogManager.logInfo('加载了 ${_executionHistory.length} 条执行历史', 'TaskScheduler');
       }
     } catch (e) {
       LogManager.logError('加载执行历史错误: $e', 'TaskScheduler');
       _executionHistory.clear();
     }
   }
-
-  /// 停止调度器  void stop() {
-    _schedulerTimer?.cancel();
-    _executionController.close();
-    LogManager.logInfo('定时任务调度器已停止', 'TaskScheduler');
-  }
-}
 

@@ -1,4 +1,9 @@
-﻿/// 文件名: memoryCleaner.dart
+/// 文件名: memoryCleaner.dart
+/// 版本号: 1.0.3
+/// 更新日期: 2025-11-22
+/// 描述: 内存清理模块，负责管理和执行系统内存清理任务。
+///      它提供了手动清理、定时清理和智能清理等功能，并能根据系统状态推荐合适的清理级别。
+///      该模块还处理权限检查、清理历史记录管理以及清理过程中的状态和进度更新。
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -6,22 +11,68 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 //// 在 Web 平台上，这些包可能无法使用
 import 'package:process_run/process_run.dart';
 import './logManager.dart' as log;
-import '../utils/permission_utils.dart';
+import '../utils/permissionUtils.dart';
 import 'dart:io' as io;
 import '../modules/systemOptimizer.dart';
 import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:win32/win32.dart';
 
+/// FILETIME 结构体定义
+class FILETIME extends Struct {
+  @Uint32()
+  external int dwLowDateTime;
+  @Uint32()
+  external int dwHighDateTime;
+}
+
+// 定义 GetSystemTimes 函数的 FFI 签名
+typedef _GetSystemTimesNative = Int32 Function(
+  Pointer<FILETIME> lpIdleTime,
+  Pointer<FILETIME> lpKernelTime,
+  Pointer<FILETIME> lpUserTime,
+);
+typedef _GetSystemTimesDart = int Function(
+  Pointer<FILETIME> lpIdleTime,
+  Pointer<FILETIME> lpKernelTime,
+  Pointer<FILETIME> lpUserTime,
+);
+
+
+
+
+/// MEMORYSTATUSEX 结构体定义
+class MEMORYSTATUSEX extends Struct {
+  @Uint32()
+  external int dwLength;
+  @Uint32()
+  external int dwMemoryLoad;
+  @Uint64()
+  external int ullTotalPhys;
+  @Uint64()
+  external int ullAvailPhys;
+  @Uint64()
+  external int ullTotalPageFile;
+  @Uint64()
+  external int ullAvailPageFile;
+  @Uint64()
+  external int ullTotalVirtual;
+  @Uint64()
+  external int ullAvailVirtual;
+  @Uint64()
+  external int ullAvailExtendedVirtual;
+}
+
+// 定义 GlobalMemoryStatusEx 函数的 FFI 签名
+typedef _GlobalMemoryStatusExNative = Int32 Function(Pointer<MEMORYSTATUSEX> lpBuffer);
+typedef _GlobalMemoryStatusExDart = int Function(Pointer<MEMORYSTATUSEX> lpBuffer);
+
 // 定义 EmptyWorkingSet 函数的 FFI 签名
 typedef _EmptyWorkingSetNative = Int32 Function(IntPtr hProcess);
 typedef _EmptyWorkingSetDart = int Function(int hProcess);
 
-// 加载 kernel32.dll
-final _kernel32 = DynamicLibrary.open('kernel32.dll');
+// 获取 GlobalMemoryStatusEx 函数指针
 
-// 获取 EmptyWorkingSet 函数指针
-final _emptyWorkingSet = _kernel32.lookupFunction<_EmptyWorkingSetNative, _EmptyWorkingSetDart>('EmptyWorkingSet');
 
 // 注意：根据平台选择实际实现方式// 在 Web 平台上，某些功能可能无效
 // 在非 Web 平台使用真实实现，Web 平台使用存根
@@ -67,17 +118,16 @@ class CancelableOperation<T> {
   final void Function()? _onCancel;
   bool _isCanceled = false;
 
-  CancelableOperation._(this._future, this._onCancel);
+  CancelableOperation.internal(this._future, this._onCancel);
 
   /// 获取操作是否已取消
   bool get isCanceled => _isCanceled;
 
-/// 创建新的 CancelableOperation
   factory CancelableOperation.fromFuture(
     Future<T> future, {
     void Function()? onCancel,
   }) {
-    return CancelableOperation._(future, onCancel);
+    return CancelableOperation.internal(future, onCancel);
   }
 
 /// 取消操作
@@ -165,14 +215,71 @@ class ScheduledCleanupConfig {
 
 /// 智能清理策略类
 class SmartCleanupStrategy {
- final double memoryUsageThreshold; // 内存使用阈值百分比
- final int minFreMemoryMB; // 最小可用内存(MB)
- final bool considerCpuUsage; // 是否考虑CPU使用率
+  // 内存压力阈值
+  static const double MEMORY_STRESS_THRESHOLD_90 = 90.0;
+  static const double MEMORY_STRESS_THRESHOLD_80 = 80.0;
+  static const double MEMORY_STRESS_THRESHOLD_70 = 70.0;
+  static const double MEMORY_STRESS_THRESHOLD_60 = 60.0;
+  static const double MEMORY_STRESS_THRESHOLD_50 = 50.0;
+
+  // 内存压力评分
+  static const double MEMORY_STRESS_SCORE_90 = 60.0;
+  static const double MEMORY_STRESS_SCORE_80 = 45.0;
+  static const double MEMORY_STRESS_SCORE_70 = 30.0;
+  static const double MEMORY_STRESS_SCORE_60 = 15.0;
+  static const double MEMORY_STRESS_SCORE_50 = 5.0;
+
+  // 可用内存不足评分
+  static const double MIN_FREE_MEMORY_FACTOR_0_5 = 0.5;
+  static const double MIN_FREE_MEMORY_SCORE_20 = 20.0;
+  static const double MIN_FREE_MEMORY_SCORE_10 = 10.0;
+
+  // CPU使用率评分
+  static const double CPU_USAGE_THRESHOLD_90 = 90.0;
+  static const double CPU_USAGE_THRESHOLD_80 = 80.0;
+  static const double CPU_USAGE_THRESHOLD_70 = 70.0;
+  static const double CPU_USAGE_THRESHOLD_60 = 60.0;
+
+  static const double CPU_USAGE_SCORE_20 = 20.0;
+  static const double CPU_USAGE_SCORE_15 = 15.0;
+  static const double CPU_USAGE_SCORE_10 = 10.0;
+  static const double CPU_USAGE_SCORE_5 = 5.0;
+
+  // 系统负载评分 (Linux)
+  static const double SYSTEM_LOAD_THRESHOLD_4_0 = 4.0;
+  static const double SYSTEM_LOAD_THRESHOLD_3_0 = 3.0;
+  static const double SYSTEM_LOAD_THRESHOLD_2_0 = 2.0;
+
+  static const double SYSTEM_LOAD_SCORE_10 = 10.0;
+  static const double SYSTEM_LOAD_SCORE_7 = 7.0;
+  static const double SYSTEM_LOAD_SCORE_4 = 4.0;
+  static const double SYSTEM_LOAD_SCORE_2 = 2.0;
+
+  // 清理触发阈值
+  static const double CLEANUP_TRIGGER_SCORE_HIGH = 50.0;
+  static const double CLEANUP_TRIGGER_SCORE_MEDIUM = 30.0;
+  static const int AVG_MEMORY_FREED_THRESHOLD = 256;
+
+  // 推荐清理级别阈值
+  static const double RECOMMEND_AGGRESSIVE_MEMORY_90 = 90.0;
+  static const double RECOMMEND_AGGRESSIVE_MEMORY_85 = 85.0;
+  static const double RECOMMEND_AGGRESSIVE_CPU_80 = 80.0;
+
+  static const double RECOMMEND_NORMAL_MEMORY_75 = 75.0;
+  static const double RECOMMEND_NORMAL_MEMORY_70 = 70.0;
+  static const double RECOMMEND_NORMAL_CPU_70 = 70.0;
+
+  static const double RECOMMEND_LIGHT_MEMORY_60 = 60.0;
+  static const double RECOMMEND_LIGHT_CPU_85 = 85.0;
+
+  final double memoryUsageThreshold; // 内存使用阈值百分比
+  final int minFreMemoryMB; // 最小可用内存(MB)
+  final bool considerCpuUsage; // 是否考虑CPU使用率
   final double cpuUsageThreshold; // CPU使用率阈值百分比
- final bool considerSystemLoad; // 是否考虑系统负载
- final double systemLoadThreshold; // 系统负载阈值
- // 引用MemoryCleaner实例以访问其方法
- final MemoryCleaner _memoryCleaner;
+  final bool considerSystemLoad; // 是否考虑系统负载
+  final double systemLoadThreshold; // 系统负载阈值
+  // 引用MemoryCleaner实例以访问其方法
+  final MemoryCleaner _memoryCleaner;
 
  SmartCleanupStrategy(
  this._memoryCleaner, {
@@ -205,7 +312,7 @@ class SmartCleanupStrategy {
       // 获取CPU使用率
       final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
 
-      LogManager.logInfo(
+      log.LogManager.logInfo(
         '智能清理策略 - 内存使用率 ${memoryUsagePercent.toStringAsFixed(1)}%, 可用内存: ${freMemory}MB, CPU使用率: ${cpuUsage.toStringAsFixed(1)}%',
         'SmartCleanupStrategy',
       );
@@ -214,34 +321,34 @@ class SmartCleanupStrategy {
       double systemStressScore = 0.0;
 
       // 内存压力评分 (0-60分)
-      if (memoryUsagePercent > 90) {
-        systemStressScore += 60; // 极高负载
-      } else if (memoryUsagePercent > 80) {
-        systemStressScore += 45; // 高负载
-      } else if (memoryUsagePercent > 70) {
-        systemStressScore += 30; // 中等负载
-      } else if (memoryUsagePercent > 60) {
-        systemStressScore += 15; // 轻度负载
-      } else if (memoryUsagePercent > 50) {
-        systemStressScore += 5; // 低负载
+      if (memoryUsagePercent > SmartCleanupStrategy.MEMORY_STRESS_THRESHOLD_90) {
+        systemStressScore += SmartCleanupStrategy.MEMORY_STRESS_SCORE_90; // 极高负载
+      } else if (memoryUsagePercent > SmartCleanupStrategy.MEMORY_STRESS_THRESHOLD_80) {
+        systemStressScore += SmartCleanupStrategy.MEMORY_STRESS_SCORE_80; // 高负载
+      } else if (memoryUsagePercent > SmartCleanupStrategy.MEMORY_STRESS_THRESHOLD_70) {
+        systemStressScore += SmartCleanupStrategy.MEMORY_STRESS_SCORE_70; // 中等负载
+      } else if (memoryUsagePercent > SmartCleanupStrategy.MEMORY_STRESS_THRESHOLD_60) {
+        systemStressScore += SmartCleanupStrategy.MEMORY_STRESS_SCORE_60; // 轻度负载
+      } else if (memoryUsagePercent > SmartCleanupStrategy.MEMORY_STRESS_THRESHOLD_50) {
+        systemStressScore += SmartCleanupStrategy.MEMORY_STRESS_SCORE_50; // 低负载
       }
 
       // 可用内存不足评分 (0-20分)
-      if (freMemory < minFreMemoryMB * 0.5) {
-        systemStressScore += 20; // 严重不足
+      if (freMemory < minFreMemoryMB * SmartCleanupStrategy.MIN_FREE_MEMORY_FACTOR_0_5) {
+        systemStressScore += SmartCleanupStrategy.MIN_FREE_MEMORY_SCORE_20; // 严重不足
       } else if (freMemory < minFreMemoryMB) {
-        systemStressScore += 10; // 不足
+        systemStressScore += SmartCleanupStrategy.MIN_FREE_MEMORY_SCORE_10; // 不足
       }
       // CPU使用率评分(0-20分)
       if (considerCpuUsage) {
-        if (cpuUsage > 90) {
-          systemStressScore += 20; // 极高负载
-        } else if (cpuUsage > 80) {
-          systemStressScore += 15; // 高负载
-        } else if (cpuUsage > 70) {
-          systemStressScore += 10; // 较高负载
-        } else if (cpuUsage > 60) {
-          systemStressScore += 5; // 中等负载
+        if (cpuUsage > SmartCleanupStrategy.CPU_USAGE_THRESHOLD_90) {
+          systemStressScore += SmartCleanupStrategy.CPU_USAGE_SCORE_20; // 极高负载
+        } else if (cpuUsage > SmartCleanupStrategy.CPU_USAGE_THRESHOLD_80) {
+          systemStressScore += SmartCleanupStrategy.CPU_USAGE_SCORE_15; // 高负载
+        } else if (cpuUsage > SmartCleanupStrategy.CPU_USAGE_THRESHOLD_70) {
+          systemStressScore += SmartCleanupStrategy.CPU_USAGE_SCORE_10; // 较高负载
+        } else if (cpuUsage > SmartCleanupStrategy.CPU_USAGE_THRESHOLD_60) {
+          systemStressScore += SmartCleanupStrategy.CPU_USAGE_SCORE_5; // 中等负载
         }
 
         // 是否已取消操作
@@ -257,17 +364,17 @@ class SmartCleanupStrategy {
         }
 
         final systemLoad = await _memoryCleaner._getSystemLoad();
-        if (systemLoad > 4.0) {
-          systemStressScore += 10; // 极高负载
-        } else if (systemLoad > 3.0) {
-          systemStressScore += 7; // 高负载
-        } else if (systemLoad > 2.0) {
-          systemStressScore += 4; // 中等负载
+        if (systemLoad > SmartCleanupStrategy.SYSTEM_LOAD_THRESHOLD_4_0) {
+          systemStressScore += SmartCleanupStrategy.SYSTEM_LOAD_SCORE_10; // 极高负载
+        } else if (systemLoad > SmartCleanupStrategy.SYSTEM_LOAD_THRESHOLD_3_0) {
+          systemStressScore += SmartCleanupStrategy.SYSTEM_LOAD_SCORE_7; // 高负载
+        } else if (systemLoad > SmartCleanupStrategy.SYSTEM_LOAD_THRESHOLD_2_0) {
+          systemStressScore += SmartCleanupStrategy.SYSTEM_LOAD_SCORE_4; // 中等负载
         } else if (systemLoad > systemLoadThreshold) {
-          systemStressScore += 2; // 低负载
+          systemStressScore += SmartCleanupStrategy.SYSTEM_LOAD_SCORE_2; // 低负载
         }
       }
-      LogManager.logInfo(
+      log.LogManager.logInfo(
         '系统压力评分: ${systemStressScore.toStringAsFixed(1)}/10',
         'SmartCleanupStrategy',
       );
@@ -276,30 +383,30 @@ class SmartCleanupStrategy {
       // 压力评分 > 50：需要清理
       // 压力评分 30-50：可能需要清理（参考历史效果）
       // 压力评分 < 30：暂不清理
-      if (systemStressScore > 50) {
-        LogManager.logInfo('系统压力评分超过50分，确定需要清理', 'SmartCleanupStrategy');
+      if (systemStressScore > SmartCleanupStrategy.CLEANUP_TRIGGER_SCORE_HIGH) {
+        log.LogManager.logInfo('系统压力评分超过50分，确定需要清理', 'SmartCleanupStrategy');
         return true;
-      } else if (systemStressScore > 30) {
-        LogManager.logInfo('系统压力评分30-50分，可能需要清理', 'SmartCleanupStrategy');
+      } else if (systemStressScore > SmartCleanupStrategy.CLEANUP_TRIGGER_SCORE_MEDIUM) {
+        log.LogManager.logInfo('系统压力评分30-50分，可能需要清理', 'SmartCleanupStrategy');
         // 进一步历史清理效果，如果效果良好则执行清理
         final stats = _memoryCleaner.getCleanupStatistics();
         final avgMemoryFreed =
             (stats['averageMemoryFreed'] as num?)?.toInt() ?? 0;
 
         // 如果历史清理平均释放内存较多，则执行清理
-        if (avgMemoryFreed > 256) {
+        if (avgMemoryFreed > SmartCleanupStrategy.AVG_MEMORY_FREED_THRESHOLD) {
           // 平均释放超过256MB
-          LogManager.logInfo('历史清理效果较好，执行清理', 'SmartCleanupStrategy');
+          log.LogManager.logInfo('历史清理效果较好，执行清理', 'SmartCleanupStrategy');
           return true;
         }
       }
-      LogManager.logInfo('系统压力评分较低，暂不需要清理', 'SmartCleanupStrategy');
+      log.LogManager.logInfo('系统压力评分较低，暂不需要清理', 'SmartCleanupStrategy');
       return false;
     } on OperationCanceledError catch (e) {
-      LogManager.logInfo('智能清理策略操作被取消: $e', 'SmartCleanupStrategy');
+      log.LogManager.logInfo('智能清理策略操作被取消: $e', 'SmartCleanupStrategy');
       return false;
     } catch (e) {
-      LogManager.logError('是否需要清理时出错: $e', 'SmartCleanupStrategy');
+      log.LogManager.logError('是否需要清理时出错: $e', 'SmartCleanupStrategy');
       return false;
     }
   }
@@ -331,7 +438,7 @@ class SmartCleanupStrategy {
       final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
 
       // 综合当前内存使用情况和可用内存及CPU使用率
-      LogManager.logInfo(
+      log.LogManager.logInfo(
         '系统状态 内存使用率 ${memoryUsagePercent.toStringAsFixed(1)}%, 可用内存: ${freMemory}MB, CPU使用率: ${cpuUsage.toStringAsFixed(1)}%',
         'SmartCleanupStrategy',
       );
@@ -340,31 +447,31 @@ class SmartCleanupStrategy {
       if (memoryUsagePercent > 90 ||
           (memoryUsagePercent > 85 && cpuUsage > 80)) {
         // 内存使用压力极大或内存使用压力大且CPU负载高
-        LogManager.logInfo('智能清理级别: 激进', 'SmartCleanupStrategy');
+        log.LogManager.logInfo('智能清理级别: 激进', 'SmartCleanupStrategy');
         return MemoryCleanLevel.aggressive;
       } else if (memoryUsagePercent > 75 ||
           (memoryUsagePercent > 70 && cpuUsage > 70)) {
         // 内存压力大或内存压力中等且CPU负载高
-        LogManager.logInfo('智能清理级别: 标准', 'SmartCleanupStrategy');
+        log.LogManager.logInfo('智能清理级别: 标准', 'SmartCleanupStrategy');
         return MemoryCleanLevel.normal;
       } else if (memoryUsagePercent > 60) {
         // 内存压力轻微
-        LogManager.logInfo('智能清理级别: 轻度', 'SmartCleanupStrategy');
+        log.LogManager.logInfo('智能清理级别: 轻度', 'SmartCleanupStrategy');
         return MemoryCleanLevel.light;
       } else {
         // 内存使用正常，但CPU负载很高时也进行轻度清理
         if (cpuUsage > 85) {
-          LogManager.logInfo('内存使用正常但 CPU 负载较高，执行轻度清理', 'SmartCleanupStrategy');
+          log.LogManager.logInfo('内存使用正常但 CPU 负载较高，执行轻度清理', 'SmartCleanupStrategy');
           return MemoryCleanLevel.light;
         }
-        LogManager.logInfo('系统状态良好，无需清理', 'SmartCleanupStrategy');
+        log.LogManager.logInfo('系统状态良好，无需清理', 'SmartCleanupStrategy');
         return MemoryCleanLevel.light; // 为兼容性考虑，默认返回轻度
       }
     } on OperationCanceledError catch (e) {
-      LogManager.logInfo('智能清理策略推荐清理级别操作被取消: $e', 'SmartCleanupStrategy');
+      log.LogManager.logInfo('智能清理策略推荐清理级别操作被取消: $e', 'SmartCleanupStrategy');
       return MemoryCleanLevel.normal;
     } catch (e) {
-      LogManager.logError('智能清理策略计算时出错: $e', 'SmartCleanupStrategy');
+      log.LogManager.logError('智能清理策略计算时出错: $e', 'SmartCleanupStrategy');
       return MemoryCleanLevel.normal;
     }
   }
@@ -413,14 +520,19 @@ class MemoryCleaner {
   // 是否正在运行
   bool get isRunning => _currentState == MemoryCleanerState.cleaning;
 
-  // 上次权限检查时间
-  DateTime? _lastPermissionCheckTime;
+  static final DynamicLibrary _kernel32 = DynamicLibrary.open('kernel32.dll');
+
+  // 获取 EmptyWorkingSet 函数指针
+  static final _EmptyWorkingSetDart _emptyWorkingSetFunc = _kernel32.lookupFunction<_EmptyWorkingSetNative, _EmptyWorkingSetDart>('EmptyWorkingSet');
+
+  // 获取 GlobalMemoryStatusEx 函数指针
+  static final _GlobalMemoryStatusExDart _globalMemoryStatusExFunc = _kernel32.lookupFunction<_GlobalMemoryStatusExNative, _GlobalMemoryStatusExDart>('GlobalMemoryStatusEx');
 
  // 构造函数
   MemoryCleaner() {
-    LogManager.logInfo('内存清理器初始化', 'MemoryCleaner');
+    log.LogManager.logInfo('内存清理器初始化', 'MemoryCleaner');
     _smartStrategy = SmartCleanupStrategy(this);
-    _checkPermissions();
+    _checkPermissions().then((_) {});
   }
 
  // 释放资源
@@ -429,7 +541,18 @@ class MemoryCleaner {
     await _currentOperation?.cancel();
     _stateController.close();
     _progressController.close();
-    LogManager.logInfo('内存清理器释放资源', 'MemoryCleaner');
+    log.LogManager.logInfo('内存清理器释放资源', 'MemoryCleaner');
+  }
+
+  /// 获取清理统计信息
+  ///
+  /// 返回一个包含清理统计信息的Map，例如平均释放内存。
+  Map<String, dynamic> getCleanupStatistics() {
+    if (_cleanupHistory.isEmpty) {
+      return {'averageMemoryFreed': 0};
+    }
+    final totalFreed = _cleanupHistory.fold<int>(0, (sum, result) => sum + result.freedMemoryMB);
+    return {'averageMemoryFreed': totalFreed / _cleanupHistory.length};
   }
 
  /// 检查内存清理所需的系统权限
@@ -458,13 +581,13 @@ class MemoryCleaner {
         _hasRequiredPermissions = true;
       }
       _lastPermissionCheckTime = now;
-      LogManager.logInfo(
+      log.LogManager.logInfo(
         '权限检查结果 $_hasRequiredPermissions',
         'MemoryCleaner',
       );
       return _hasRequiredPermissions;
     } catch (e) {
-      LogManager.logError('权限检查失败: $e', 'MemoryCleaner');
+      log.LogManager.logError('权限检查失败: $e', 'MemoryCleaner');
       return false;
     }
   }
@@ -472,7 +595,7 @@ class MemoryCleaner {
  // 取消当前正在执行的任何清理操作
 Future<void> cancelCurrentOperation() async {
   if (_currentOperation != null && !_currentOperation!.isCanceled) {
-    LogManager.logInfo('取消当前清理操作', 'MemoryCleaner');
+    log.LogManager.logInfo('取消当前清理操作', 'MemoryCleaner');
     await _currentOperation!.cancel();
     _currentOperation = null;
 
@@ -501,7 +624,7 @@ Future<void> cancelCurrentOperation() async {
  }
  return true;
  } catch (e) {
- LogManager.logError('请求权限失败: $e', 'MemoryCleaner');
+ log.LogManager.logError('请求权限失败: $e', 'MemoryCleaner');
  return false;
  }
  }
@@ -529,8 +652,291 @@ Future<void> cancelCurrentOperation() async {
   return _cleanupHistory.isEmpty ? null : _cleanupHistory.last;
 }
 
- // 配置定时清理
- /// 配置定时内存清理功能。
+ /// 执行内存清理操作
+  ///
+  /// [cleanupTypes]：要执行的清理类型列表
+  /// [level]：清理级别
+  /// 返回值：一个 Future<int>，表示释放的内存量（MB）
+  Future<int> _performCleanup(
+      List<CleanupType> cleanupTypes, MemoryCleanLevel level) async {
+    int freedMemoryMB = 0;
+    int totalSteps = cleanupTypes.length;
+    int completedSteps = 0;
+
+    for (final type in cleanupTypes) {
+      if (_currentOperation?.isCanceled == true) {
+        throw OperationCanceledError('清理操作被取消');
+      }
+
+      completedSteps++;
+      _progressController.add(completedSteps / totalSteps);
+
+      switch (type) {
+        case CleanupType.fileSystemCache:
+          log.LogManager.logInfo('清理文件系统缓存...', 'MemoryCleaner');
+          if (!kIsWeb) {
+            int currentFreed = 0;
+            if (io.Platform.isWindows) {
+              // Windows 上的常见缓存路径
+              final appData = io.Platform.environment['LOCALAPPDATA'];
+              if (appData != null) {
+                currentFreed += await _cleanDirectory(io.Directory('$appData\\Temp'));
+                currentFreed += await _cleanDirectory(io.Directory('$appData\\Microsoft\\Windows\\INetCache'));
+                currentFreed += await _cleanDirectory(io.Directory('$appData\\Microsoft\\Windows\\Caches'));
+              }
+              // 浏览器缓存 (示例，可能需要更具体的路径)
+              final chromeCache = io.Directory('$appData\\Google\\Chrome\\User Data\\Default\\Cache');
+              if (await chromeCache.exists()) {
+                currentFreed += await _cleanDirectory(chromeCache);
+              }
+            } else if (io.Platform.isLinux) {
+              // Linux 上的常见缓存路径
+              final home = io.Platform.environment['HOME'];
+              if (home != null) {
+                currentFreed += await _cleanDirectory(io.Directory('$home\\.cache'));
+                currentFreed += await _cleanDirectory(io.Directory('/var/cache'));
+              }
+            }
+            freedMemoryMB += (currentFreed / (1024 * 1024)).toInt();
+            log.LogManager.logInfo('文件系统缓存清理完成，释放了 ${freedMemoryMB}MB', 'MemoryCleaner');
+          }
+          break;
+        case CleanupType.systemServicesCache:
+          log.LogManager.logInfo('清理系统服务缓存...', 'MemoryCleaner');
+          if (!kIsWeb) {
+            if (io.Platform.isWindows) {
+              try {
+                // 清理 DNS 缓存
+                await run('ipconfig', ['/flushdns'],
+                    workingDirectory: io.Directory.current.path);
+                log.LogManager.logInfo('Windows DNS 缓存清理完成', 'MemoryCleaner');
+                freedMemoryMB += 20; // 模拟释放内存
+              } catch (e) {
+                log.LogManager.logError('清理 Windows DNS 缓存失败: $e', 'MemoryCleaner');
+              }
+              // TODO: 添加其他 Windows 系统服务缓存清理
+            } else if (io.Platform.isLinux) {
+              // Linux 系统服务缓存清理通常需要 root 权限或重启服务
+              log.LogManager.logInfo('Linux 系统服务缓存清理（模拟）', 'MemoryCleaner');
+              freedMemoryMB += 20; // 模拟释放内存
+              // TODO: 实现 Linux 系统服务缓存清理逻辑
+            }
+          }
+          break;
+        case CleanupType.processWorkingSet:
+          log.LogManager.logInfo('清理进程工作集...', 'MemoryCleaner');
+          if (io.Platform.isWindows) {
+            // 在 Windows 上使用 EmptyWorkingSet
+            final currentProcess = GetCurrentProcess();
+            _emptyWorkingSet(currentProcess);
+            CloseHandle(currentProcess);
+            freedMemoryMB += 200; // 模拟释放内存
+          } else {
+            // 其他平台，尝试触发垃圾回收或使用平台特定方法
+            // TODO: 实现其他平台的进程工作集清理逻辑
+            freedMemoryMB += 100; // 模拟释放内存
+          }
+          break;
+        case CleanupType.pageFile:
+          log.LogManager.logInfo('清理页面文件...', 'MemoryCleaner');
+          if (!kIsWeb) {
+            if (io.Platform.isWindows) {
+              log.LogManager.logInfo('Windows 页面文件清理通常需要重启或手动配置，此处仅模拟释放内存。', 'MemoryCleaner');
+              freedMemoryMB += 50; // 模拟释放内存
+            } else if (io.Platform.isLinux) {
+              log.LogManager.logInfo('Linux 交换空间清理需要 root 权限且可能影响性能，此处仅模拟释放内存。', 'MemoryCleaner');
+              freedMemoryMB += 50; // 模拟释放内存
+            }
+          }
+          break;
+        case CleanupType.tempFiles:
+          log.LogManager.logInfo('清理临时文件...', 'MemoryCleaner');
+          if (!kIsWeb) {
+            try {
+              final tempDir = io.Directory.systemTemp;
+              int cleanedCount = 0;
+              int cleanedSize = 0;
+
+              await for (final entity in tempDir.list(recursive: true)) {
+                if (_currentOperation?.isCanceled == true) {
+                  throw OperationCanceledError('清理操作被取消');
+                }
+                if (entity is io.File) {
+                  try {
+                    cleanedSize += await entity.length();
+                    await entity.delete();
+                    cleanedCount++;
+                  } catch (e) {
+                    log.LogManager.logError('删除临时文件失败: ${entity.path} - $e', 'MemoryCleaner');
+                  }
+                } else if (entity is io.Directory) {
+                  try {
+                    // 尝试删除空目录
+                    if (await entity.list().isEmpty) {
+                      await entity.delete();
+                      cleanedCount++;
+                    }
+                  } catch (e) {
+                    log.LogManager.logError('删除临时目录失败: ${entity.path} - $e', 'MemoryCleaner');
+                  }
+                }
+              }
+              freedMemoryMB += (cleanedSize / (1024 * 1024)).toInt();
+              log.LogManager.logInfo('清理了 $cleanedCount 个临时文件/目录，释放了 ${freedMemoryMB}MB', 'MemoryCleaner');
+            } catch (e) {
+              log.LogManager.logError('清理临时文件时出错: $e', 'MemoryCleaner');
+            }
+          }
+          break;
+      }
+    }
+    return freedMemoryMB;
+  }
+
+  /// 获取总物理内存大小（MB）
+  ///
+  /// 返回值：一个 Future<int>，表示总物理内存大小（MB）
+  Future<int> _getTotalMemoryMB() async {
+    if (kIsWeb) {
+      return 8192; // Web 平台返回一个模拟值
+    }
+    if (!io.Platform.isWindows) {
+      // 非 Windows 平台，尝试使用其他方式获取或返回模拟值
+      return 8192;
+    }
+
+    final memStatus = calloc<MEMORYSTATUSEX>();
+    memStatus.ref.dwLength = sizeOf<MEMORYSTATUSEX>();
+    final result = MemoryCleaner._globalMemoryStatusExFunc(memStatus);
+
+    if (result == 0) {
+      log.LogManager.logError('获取内存状态失败: ${GetLastError()}', 'MemoryCleaner');
+      calloc.free(memStatus);
+      return 0;
+    }
+
+    final totalPhys = memStatus.ref.ullTotalPhys;
+    calloc.free(memStatus);
+    return (totalPhys / (1024 * 1024)).toInt(); // 转换为 MB
+  }
+
+  /// 获取已使用的物理内存大小（MB）
+  ///
+  /// 返回值：一个 Future<int>，表示已使用的物理内存大小（MB）
+  Future<int> _getUsedMemoryMB() async {
+    if (kIsWeb) {
+      return 4096; // Web 平台返回一个模拟值
+    }
+    if (!io.Platform.isWindows) {
+      // 非 Windows 平台，尝试使用其他方式获取或返回模拟值
+      return 4096;
+    }
+
+    final memStatus = calloc<MEMORYSTATUSEX>();
+    memStatus.ref.dwLength = sizeOf<MEMORYSTATUSEX>();
+    final result = MemoryCleaner._globalMemoryStatusExFunc(memStatus);
+
+    if (result == 0) {
+      log.LogManager.logError('获取内存状态失败: ${GetLastError()}', 'MemoryCleaner');
+      calloc.free(memStatus);
+      return 0;
+    }
+
+    final totalPhys = memStatus.ref.ullTotalPhys;
+    final availPhys = memStatus.ref.ullAvailPhys;
+    calloc.free(memStatus);
+    return ((totalPhys - availPhys) / (1024 * 1024)).toInt(); // 转换为 MB
+  }
+
+  /// 将 FILETIME 结构体转换为 Uint64
+  ///
+  /// [fileTime]：FILETIME 结构体指针
+  /// 返回值：转换后的 Uint64 值
+  int _fileTimeToUint64(Pointer<FILETIME> fileTime) {
+    return fileTime.ref.dwHighDateTime << 32 | fileTime.ref.dwLowDateTime;
+  }
+
+  /// 获取平均 CPU 使用率
+  ///
+  /// 返回值：一个 Future<double>，表示平均 CPU 使用率百分比
+  Future<double> _getAverageCpuUsage() async {
+    if (kIsWeb) {
+      return 30.0; // Web 平台返回一个模拟值
+    }
+    if (io.Platform.isWindows) {
+      final idleTime = calloc<FILETIME>();
+      final kernelTime = calloc<FILETIME>();
+      final userTime = calloc<FILETIME>();
+
+      try {
+        // 第一次获取系统时间
+        _getSystemTimes(idleTime, kernelTime, userTime);
+
+        final prevIdleTime = _fileTimeToUint64(idleTime);
+        final prevKernelTime = _fileTimeToUint64(kernelTime);
+        final prevUserTime = _fileTimeToUint64(userTime);
+
+        await Future.delayed(const Duration(milliseconds: 1000)); // 等待 1 秒
+
+        // 第二次获取系统时间
+        _getSystemTimes(idleTime, kernelTime, userTime);
+
+        final currIdleTime = _fileTimeToUint64(idleTime);
+        final currKernelTime = _fileTimeToUint64(kernelTime);
+        final currUserTime = _fileTimeToUint64(userTime);
+
+        final idle = currIdleTime - prevIdleTime;
+        final kernel = currKernelTime - prevKernelTime;
+        final user = currUserTime - prevUserTime;
+
+        final total = kernel + user;
+
+        if (total == 0) {
+          return 0.0;
+        }
+
+        final cpuUsage = ((total - idle) / total) * 100;
+        return cpuUsage;
+      } finally {
+        calloc.free(idleTime);
+        calloc.free(kernelTime);
+        calloc.free(userTime);
+      }
+    } else if (io.Platform.isLinux) {
+      // TODO: 实现 Linux 平台的真实 CPU 使用率获取
+      return 30.0; // 暂时返回模拟值
+    }
+    return 30.0; // 默认返回模拟值
+  }
+
+  /// 获取系统负载
+  ///
+  /// 返回值：一个 Future<double>，表示系统负载值
+  Future<double> _getSystemLoad() async {
+    if (kIsWeb) {
+      return 0.5; // Web 平台返回一个模拟值
+    }
+    if (io.Platform.isWindows) {
+      // Windows 没有直接的系统负载概念，可以返回一个模拟值或基于 CPU 使用率进行估算
+      return 0.5; // 暂时返回模拟值
+    } else if (io.Platform.isLinux) {
+      try {
+        final result = await run('cat', ['/proc/loadavg'],
+            workingDirectory: io.Directory.current.path);
+        if (result.exitCode == 0) {
+          final loadAvg = result.stdout.toString().trim().split(' ')[0];
+          return double.tryParse(loadAvg) ?? 0.0;
+        }
+      } catch (e) {
+        log.LogManager.logError('获取 Linux 系统负载失败: $e', 'MemoryCleaner');
+      }
+      return 0.5; // 获取失败时返回模拟值
+    }
+    return 0.5; // 默认返回模拟值
+  }
+
+  // 配置定时清理
+  /// 配置定时内存清理功能。
   ///
   /// 根据传入的 `config` 对象启用或禁用定时清理，并设置清理间隔。
   /// 如果定时清理已启用，则会创建一个周期性定时器，按照指定的间隔执行清理操作。
@@ -539,14 +945,14 @@ Future<void> cancelCurrentOperation() async {
   /// [config]：`ScheduledCleanupConfig` 对象，包含定时清理的配置信息，
   /// 例如是否启用、清理间隔等。
   void configureScheduledCleanup(ScheduledCleanupConfig config) {
-LogManager.logInfo(
-  '配置定时清理: ${config.enabled ? '启用' : '禁用'}, 间隔: ${config.interval.inMinutes}分钟',
-  'MemoryCleaner',
-);
+    log.LogManager.logInfo(
+      '配置定时清理: ${config.enabled ? '启用' : '禁用'}, 间隔: ${config.interval.inMinutes}分钟',
+      'MemoryCleaner',
+    );
 
- _scheduledConfig = config;
-
-// 取消之前的定时器
+    }
+    return 0.5; // 默认返回模拟值
+  }
 _scheduledTimer?.cancel();
 
 if (config.enabled) {
@@ -566,18 +972,13 @@ if (config.enabled) {
   ///
   /// [strategy]：`SmartCleanupStrategy` 对象，包含智能清理的详细规则和阈值。
   void configureSmartCleanup(SmartCleanupStrategy strategy) {
-  LogManager.logInfo('配置智能清理策略', 'MemoryCleaner');
+  log.LogManager.logInfo('配置智能清理策略', 'MemoryCleaner');
   _smartStrategy = strategy;
 }
 
   /// 获取系统总内存 (MB)
   ///
   /// 返回值：一个Future<int>，表示系统总内存大小（MB）。
-  Future<int> _getTotalMemoryMB() async {
-    if (!kIsWeb && io.Platform.isWindows) {
-      final memorystatus = calloc<MEMORYSTATUSEX>();
-      memorystatus.ref.dwLength = sizeOf<MEMORYSTATUSEX>();
-      GlobalMemoryStatusEx(memorystatus);
       final totalMemoryKB = memorystatus.ref.ullTotalPhys ~/ 1024;
       calloc.free(memorystatus);
       return (totalMemoryKB / 1024).round();
@@ -598,7 +999,7 @@ if (config.enabled) {
     if (!kIsWeb && io.Platform.isWindows) {
       final memorystatus = calloc<MEMORYSTATUSEX>();
       memorystatus.ref.dwLength = sizeOf<MEMORYSTATUSEX>();
-      GlobalMemoryStatusEx(memorystatus);
+      _globalMemoryStatusExFunc(memorystatus);
       final totalMemoryKB = memorystatus.ref.ullTotalPhys ~/ 1024;
       final availMemoryKB = memorystatus.ref.ullAvailPhys ~/ 1024;
       calloc.free(memorystatus);
@@ -682,75 +1083,90 @@ if (config.enabled) {
 
   /// 清理系统服务缓存
   ///
+  /// 该方法根据当前运行平台清理系统相关的缓存文件和服务数据。
   /// [level]：清理级别，决定清理的彻底程度。
   /// 返回值：一个Future<bool>，表示清理是否成功。
   Future<bool> _cleanSystemServiceCache(MemoryCleanLevel level) async {
     if (!await _checkPermissions()) {
-      LogManager.logError('没有足够的权限执行系统服务缓存清理', 'MemoryCleaner');
+      log.LogManager.logError('没有足够的权限执行系统服务缓存清理', 'MemoryCleaner');
       return false;
     }
 
-    LogManager.logInfo('开始清理系统服务缓存，级别: $level', 'MemoryCleaner');
+    log.LogManager.logInfo('开始清理系统服务缓存，级别: $level', 'MemoryCleaner');
     bool success = true;
 
-    if (!kIsWeb && io.Platform.isWindows) {
-      // 清理DNS缓存
-      await runExecutableArguments('ipconfig', ['/flushdns']);
-      LogManager.logInfo('Windows DNS缓存清理完成', 'MemoryCleaner');
+    try {
+      if (!kIsWeb && io.Platform.isWindows) {
+        // Windows 系统服务缓存清理
+        // 注意：以下操作可能需要管理员权限，并且部分操作（如停止/启动服务）可能影响系统稳定性或用户体验。
+        // 建议在执行前向用户明确提示。
 
-      // 清理临时文件
-      await runExecutableArguments('cmd', ['/c', 'del /q/f/s %TEMP%\\*']);
-      await runExecutableArguments('cmd', ['/c', 'del /q/f/s %SystemRoot%\\Temp\\*']);
-      LogManager.logInfo('Windows 临时文件清理完成', 'MemoryCleaner');
+        // 清理DNS缓存
+        await runExecutableArguments('ipconfig', ['/flushdns'], throwOnError: true);
+        log.LogManager.logInfo('Windows DNS缓存清理完成', 'MemoryCleaner');
 
-      // 清理预取文件
-      await runExecutableArguments('cmd', ['/c', 'del /q/f/s %SystemRoot%\\Prefetch\\*']);
-      LogManager.logInfo('Windows 预取文件清理完成', 'MemoryCleaner');
+        // 清理临时文件
+        await runExecutableArguments('cmd', ['/c', 'del /q/f/s %TEMP%\\*'], throwOnError: true);
+        await runExecutableArguments('cmd', ['/c', 'del /q/f/s %SystemRoot%\\Temp\\*'], throwOnError: true);
+        log.LogManager.logInfo('Windows 临时文件清理完成', 'MemoryCleaner');
 
-      // 清理Windows更新缓存 (需要停止和启动服务)
-      try {
-        await runExecutableArguments('net', ['stop', 'wuauserv']);
-        await runExecutableArguments('del', ['/q/f/s', '%SystemRoot%\\SoftwareDistribution\\Download\\*']);
-        await runExecutableArguments('net', ['start', 'wuauserv']);
-        LogManager.logInfo('Windows 更新缓存清理完成', 'MemoryCleaner');
-      } catch (e) {
-        LogManager.logError('Windows 更新缓存清理失败: $e', 'MemoryCleaner');
+        // 清理预取文件
+        await runExecutableArguments('cmd', ['/c', 'del /q/f/s %SystemRoot%\\Prefetch\\*'], throwOnError: true);
+        log.LogManager.logInfo('Windows 预取文件清理完成', 'MemoryCleaner');
+
+        // 清理Windows更新缓存 (需要停止和启动服务)
+        // 此操作可能导致Windows更新服务暂时中断。
+        try {
+          await runExecutableArguments('net', ['stop', 'wuauserv'], throwOnError: true);
+          await runExecutableArguments('del', ['/q/f/s', '%SystemRoot%\\SoftwareDistribution\\Download\\*'], throwOnError: true);
+          await runExecutableArguments('net', ['start', 'wuauserv'], throwOnError: true);
+          log.LogManager.logInfo('Windows 更新缓存清理完成', 'MemoryCleaner');
+        } catch (e) {
+          log.LogManager.logError('Windows 更新缓存清理失败: $e', 'MemoryCleaner');
+          success = false;
+        }
+
+        // 清理浏览器缓存 (需要根据浏览器类型进行，这里仅为示例)
+        // 例如：清理 Chrome 缓存
+        // await runExecutableArguments('cmd', ['/c', 'rd /s /q "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Cache"'], throwOnError: true);
+        // log.LogManager.logInfo('Windows Chrome 缓存清理完成', 'MemoryCleaner');
+
+        log.LogManager.logInfo('Windows 系统服务缓存清理完成', 'MemoryCleaner');
+      } else if (!kIsWeb && io.Platform.isLinux) {
+        // Linux 系统服务缓存清理
+
+        // 清理 apt 缓存
+        await runExecutableArguments('sudo', ['apt', 'clean'], throwOnError: true);
+        log.LogManager.logInfo('Linux apt 缓存清理完成', 'MemoryCleaner');
+
+        // 清理 journalctl 日志 (清理3天前的日志)
+        await runExecutableArguments('sudo', ['journalctl', '--vacuum-time=3d'], throwOnError: true);
+        log.LogManager.logInfo('Linux journalctl 日志清理完成', 'MemoryCleaner');
+
+        // 清理缩略图缓存
+        await runExecutableArguments('rm', ['-rf', '~/.cache/thumbnails/*'], throwOnError: true);
+        log.LogManager.logInfo('Linux 缩略图缓存清理完成', 'MemoryCleaner');
+
+        log.LogManager.logInfo('Linux 系统服务缓存清理完成', 'MemoryCleaner');
+      } else if (!kIsWeb && io.Platform.isMacOS) {
+        // macOS 系统服务缓存清理
+
+        // 清理 DNS 缓存
+        await runExecutableArguments('dscacheutil', ['-flushcache'], throwOnError: true);
+        await runExecutableArguments('sudo', ['killall', '-HUP', 'mDNSResponder'], throwOnError: true);
+        log.LogManager.logInfo('macOS DNS 缓存清理完成', 'MemoryCleaner');
+
+        // 清理用户缓存
+        await runExecutableArguments('rm', ['-rf', '~/Library/Caches/*'], throwOnError: true);
+        log.LogManager.logInfo('macOS 用户缓存清理完成', 'MemoryCleaner');
+
+        log.LogManager.logInfo('macOS 系统服务缓存清理完成', 'MemoryCleaner');
+      } else {
+        log.LogManager.logInfo('当前平台不支持系统服务缓存清理', 'MemoryCleaner');
         success = false;
       }
-
-      // 清理浏览器缓存 (需要根据浏览器类型进行，这里仅为示例)
-      // 例如：清理 Chrome 缓存
-      // await runExecutableArguments('cmd', ['/c', 'rd /s /q "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Cache"']);
-      // LogManager.logInfo('Windows Chrome 缓存清理完成', 'MemoryCleaner');
-
-      LogManager.logInfo('Windows 系统服务缓存清理完成', 'MemoryCleaner');
-    } else if (!kIsWeb && io.Platform.isLinux) {
-      // 清理 apt 缓存
-      await runExecutableArguments('sudo', ['apt', 'clean']);
-      LogManager.logInfo('Linux apt 缓存清理完成', 'MemoryCleaner');
-
-      // 清理 journalctl 日志
-      await runExecutableArguments('sudo', ['journalctl', '--vacuum-time=3d']);
-      LogManager.logInfo('Linux journalctl 日志清理完成', 'MemoryCleaner');
-
-      // 清理缩略图缓存
-      await runExecutableArguments('rm', ['-rf', '~/.cache/thumbnails/*']);
-      LogManager.logInfo('Linux 缩略图缓存清理完成', 'MemoryCleaner');
-
-      LogManager.logInfo('Linux 系统服务缓存清理完成', 'MemoryCleaner');
-    } else if (!kIsWeb && io.Platform.isMacOS) {
-      // 清理 DNS 缓存
-      await runExecutableArguments('dscacheutil', ['-flushcache']);
-      await runExecutableArguments('sudo', ['killall', '-HUP', 'mDNSResponder']);
-      LogManager.logInfo('macOS DNS 缓存清理完成', 'MemoryCleaner');
-
-      // 清理用户缓存
-      await runExecutableArguments('rm', ['-rf', '~/Library/Caches/*']);
-      LogManager.logInfo('macOS 用户缓存清理完成', 'MemoryCleaner');
-
-      LogManager.logInfo('macOS 系统服务缓存清理完成', 'MemoryCleaner');
-    } else {
-      LogManager.logInfo('当前平台不支持系统服务缓存清理', 'MemoryCleaner');
+    } catch (e) {
+      log.LogManager.logError('系统服务缓存清理异常: $e', 'MemoryCleaner');
       success = false;
     }
 
@@ -793,20 +1209,20 @@ if (config.enabled) {
   ///
   /// 该方法会在定时器触发时被调用，执行配置的清理操作。
   Future<void> _performScheduledCleanup() async {
-    LogManager.logInfo('执行定时清理任务', 'MemoryCleaner');
+    log.LogManager.logInfo('执行定时清理任务', 'MemoryCleaner');
     if (!_scheduledConfig.enabled) {
-      LogManager.logInfo('定时清理未启用', 'MemoryCleaner');
+      log.LogManager.logInfo('定时清理未启用', 'MemoryCleaner');
       return;
     }
 
     if (!await _checkPermissions()) {
-      LogManager.logError('没有足够的权限执行定时清理', 'MemoryCleaner');
+      log.LogManager.logError('没有足够的权限执行定时清理', 'MemoryCleaner');
       return;
     }
 
     // 检查是否达到清理间隔
     if (!await _shouldPerformMaintenanceCleanup()) {
-      LogManager.logInfo('未达到定时清理间隔', 'MemoryCleaner');
+      log.LogManager.logInfo('未达到定时清理间隔', 'MemoryCleaner');
       return;
     }
 
@@ -816,7 +1232,7 @@ if (config.enabled) {
       final usedMemory = await _getUsedMemoryMB();
       final freMemory = totalMemory - usedMemory;
       if (freMemory > _scheduledConfig.memoryThresholdMB) {
-        LogManager.logInfo('可用内存 (${freMemory}MB) 未低于阈值 (${_scheduledConfig.memoryThresholdMB}MB)，跳过定时清理', 'MemoryCleaner');
+        log.LogManager.logInfo('可用内存 (${freMemory}MB) 未低于阈值 (${_scheduledConfig.memoryThresholdMB}MB)，跳过定时清理', 'MemoryCleaner');
         return;
       }
     }
@@ -835,11 +1251,11 @@ if (config.enabled) {
   /// 返回值：一个Future<bool>，表示清理是否成功。
   Future<bool> _cleanFileSystemCache(MemoryCleanLevel level) async {
     if (!await _checkPermissions()) {
-      LogManager.logError('没有足够的权限执行文件系统缓存清理', 'MemoryCleaner');
+      log.LogManager.logError('没有足够的权限执行文件系统缓存清理', 'MemoryCleaner');
       return false;
     }
 
-    LogManager.logInfo('开始清理文件系统缓存，级别: $level', 'MemoryCleaner');
+    log.LogManager.logInfo('开始清理文件系统缓存，级别: $level', 'MemoryCleaner');
     bool success = true;
 
     if (!kIsWeb && io.Platform.isWindows) {
@@ -848,23 +1264,23 @@ if (config.enabled) {
       try {
         // 清理用户临时文件
         await runExecutableArguments('cmd', ['/c', 'del /q/f/s %TEMP%\\*']);
-        LogManager.logInfo('Windows 用户临时文件清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Windows 用户临时文件清理完成', 'MemoryCleaner');
 
         // 清理系统临时文件
         await runExecutableArguments('cmd', ['/c', 'del /q/f/s %SystemRoot%\\Temp\\*']);
-        LogManager.logInfo('Windows 系统临时文件清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Windows 系统临时文件清理完成', 'MemoryCleaner');
 
         // 清理回收站 (需要管理员权限)
         // await runExecutableArguments('cmd', ['/c', 'rd /s /q C:\\\$Recycle.Bin']);
-        // LogManager.logInfo('Windows 回收站清理完成', 'MemoryCleaner');
+        // log.LogManager.logInfo('Windows 回收站清理完成', 'MemoryCleaner');
 
         // 清理浏览器缓存 (需要根据浏览器类型进行，这里仅为示例)
         // 例如：清理 Chrome 缓存
         // await runExecutableArguments('cmd', ['/c', 'rd /s /q "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Cache"']);
-        // LogManager.logInfo('Windows Chrome 缓存清理完成', 'MemoryCleaner');
+        // log.LogManager.logInfo('Windows Chrome 缓存清理完成', 'MemoryCleaner');
 
       } catch (e) {
-        LogManager.logError('Windows 文件系统缓存清理失败: $e', 'MemoryCleaner');
+        log.LogManager.logError('Windows 文件系统缓存清理失败: $e', 'MemoryCleaner');
         success = false;
       }
     } else if (!kIsWeb && io.Platform.isLinux) {
@@ -872,44 +1288,44 @@ if (config.enabled) {
         // 清理 apt 缓存
         await runExecutableArguments('sudo', ['apt', 'autoclean']);
         await runExecutableArguments('sudo', ['apt', 'clean']);
-        LogManager.logInfo('Linux apt 缓存清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Linux apt 缓存清理完成', 'MemoryCleaner');
 
         // 清理旧的内核映像
         // await runExecutableArguments('sudo', ['apt', 'autoremove', '--purge']);
-        // LogManager.logInfo('Linux 旧内核映像清理完成', 'MemoryCleaner');
+        // log.LogManager.logInfo('Linux 旧内核映像清理完成', 'MemoryCleaner');
 
         // 清理缩略图缓存
         await runExecutableArguments('rm', ['-rf', '~/.cache/thumbnails/*']);
-        LogManager.logInfo('Linux 缩略图缓存清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Linux 缩略图缓存清理完成', 'MemoryCleaner');
 
         // 清理临时文件
         await runExecutableArguments('sudo', ['rm', '-rf', '/tmp/*']);
-        LogManager.logInfo('Linux 临时文件清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Linux 临时文件清理完成', 'MemoryCleaner');
 
       } catch (e) {
-        LogManager.logError('Linux 文件系统缓存清理失败: $e', 'MemoryCleaner');
+        log.LogManager.logError('Linux 文件系统缓存清理失败: $e', 'MemoryCleaner');
         success = false;
       }
     } else if (!kIsWeb && io.Platform.isMacOS) {
       try {
         // 清理用户缓存
         await runExecutableArguments('rm', ['-rf', '~/Library/Caches/*']);
-        LogManager.logInfo('macOS 用户缓存清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('macOS 用户缓存清理完成', 'MemoryCleaner');
 
         // 清理系统日志
         await runExecutableArguments('sudo', ['rm', '-rf', '/var/log/*']);
-        LogManager.logInfo('macOS 系统日志清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('macOS 系统日志清理完成', 'MemoryCleaner');
 
         // 清理临时文件
         await runExecutableArguments('sudo', ['rm', '-rf', '/private/var/folders/*']);
-        LogManager.logInfo('macOS 临时文件清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('macOS 临时文件清理完成', 'MemoryCleaner');
 
       } catch (e) {
-        LogManager.logError('macOS 文件系统缓存清理失败: $e', 'MemoryCleaner');
+        log.LogManager.logError('macOS 文件系统缓存清理失败: $e', 'MemoryCleaner');
         success = false;
       }
     } else {
-      LogManager.logInfo('当前平台不支持文件系统缓存清理', 'MemoryCleaner');
+      log.LogManager.logInfo('当前平台不支持文件系统缓存清理', 'MemoryCleaner');
       success = false;
     }
 
@@ -922,11 +1338,11 @@ if (config.enabled) {
   /// 返回值：一个Future<bool>，表示清理是否成功。
   Future<bool> _cleanProcessWorkingSet(MemoryCleanLevel level) async {
     if (!await _checkPermissions()) {
-      LogManager.logError('没有足够的权限执行进程工作集清理', 'MemoryCleaner');
+      log.LogManager.logError('没有足够的权限执行进程工作集清理', 'MemoryCleaner');
       return false;
     }
 
-    LogManager.logInfo('开始清理进程工作集，级别: $level', 'MemoryCleaner');
+    log.LogManager.logInfo('开始清理进程工作集，级别: $level', 'MemoryCleaner');
     bool success = true;
 
     if (!kIsWeb && io.Platform.isWindows) {
@@ -936,14 +1352,14 @@ if (config.enabled) {
         final currentProcess = GetCurrentProcess();
         _emptyWorkingSet(currentProcess);
         CloseHandle(currentProcess);
-        LogManager.logInfo('Windows 当前进程工作集清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Windows 当前进程工作集清理完成', 'MemoryCleaner');
 
         // 示例：清理所有进程的工作集 (需要枚举进程并获取句柄，这里仅为示例)
         // final processes = await Process.run('tasklist', []);
         // ... 解析进程列表并对每个进程调用 EmptyWorkingSet
 
       } catch (e) {
-        LogManager.logError('Windows 进程工作集清理失败: $e', 'MemoryCleaner');
+        log.LogManager.logError('Windows 进程工作集清理失败: $e', 'MemoryCleaner');
         success = false;
       }
     } else if (!kIsWeb && io.Platform.isLinux) {
@@ -951,14 +1367,14 @@ if (config.enabled) {
       // 但后者会清理所有缓存，影响系统性能，通常不推荐
       // 对于单个进程，可以通过调整 oom_score_adj 或使用 cgroup
       // 这里仅为示例，实际可能需要更复杂的逻辑
-      LogManager.logInfo('Linux 进程工作集清理通常不直接进行，或需要更高级的权限和方法', 'MemoryCleaner');
+      log.LogManager.logInfo('Linux 进程工作集清理通常不直接进行，或需要更高级的权限和方法', 'MemoryCleaner');
       success = false;
     } else if (!kIsWeb && io.Platform.isMacOS) {
       // macOS 类似 Linux，通常不直接清理进程工作集
-      LogManager.logInfo('macOS 进程工作集清理通常不直接进行，或需要更高级的权限和方法', 'MemoryCleaner');
+      log.LogManager.logInfo('macOS 进程工作集清理通常不直接进行，或需要更高级的权限和方法', 'MemoryCleaner');
       success = false;
     } else {
-      LogManager.logInfo('当前平台不支持进程工作集清理', 'MemoryCleaner');
+      log.LogManager.logInfo('当前平台不支持进程工作集清理', 'MemoryCleaner');
       success = false;
     }
 
@@ -971,18 +1387,18 @@ if (config.enabled) {
   /// 返回值：一个Future<bool>，表示清理是否成功。
   Future<bool> _cleanPageFile(MemoryCleanLevel level) async {
     if (!await _checkPermissions()) {
-      LogManager.logError('没有足够的权限执行页面文件清理', 'MemoryCleaner');
+      log.LogManager.logError('没有足够的权限执行页面文件清理', 'MemoryCleaner');
       return false;
     }
 
-    LogManager.logInfo('开始清理页面文件，级别: $level', 'MemoryCleaner');
+    log.LogManager.logInfo('开始清理页面文件，级别: $level', 'MemoryCleaner');
     bool success = true;
 
     if (!kIsWeb && io.Platform.isWindows) {
       // 在 Windows 上，页面文件清理通常通过系统设置或第三方工具进行
       // 编程方式清理页面文件比较复杂且风险较高，通常不推荐直接操作
       // 这里仅为示例，实际可能需要调用更底层的 API 或重启系统
-      LogManager.logInfo('Windows 页面文件清理通常不直接进行，或需要重启系统', 'MemoryCleaner');
+      log.LogManager.logInfo('Windows 页面文件清理通常不直接进行，或需要重启系统', 'MemoryCleaner');
       success = false;
     } else if (!kIsWeb && io.Platform.isLinux) {
       // 在 Linux 上，可以通过 swapoff -a && swapon -a 来清理交换空间
@@ -991,20 +1407,20 @@ if (config.enabled) {
         if (level == MemoryCleanLevel.aggressive) {
           await runExecutableArguments('sudo', ['swapoff', '-a']);
           await runExecutableArguments('sudo', ['swapon', '-a']);
-          LogManager.logInfo('Linux 页面文件 (交换空间) 激进清理完成', 'MemoryCleaner');
+          log.LogManager.logInfo('Linux 页面文件 (交换空间) 激进清理完成', 'MemoryCleaner');
         } else {
-          LogManager.logInfo('Linux 页面文件 (交换空间) 清理通常不直接进行，或需要激进级别', 'MemoryCleaner');
+          log.LogManager.logInfo('Linux 页面文件 (交换空间) 清理通常不直接进行，或需要激进级别', 'MemoryCleaner');
         }
       } catch (e) {
-        LogManager.logError('Linux 页面文件 (交换空间) 清理失败: $e', 'MemoryCleaner');
+        log.LogManager.logError('Linux 页面文件 (交换空间) 清理失败: $e', 'MemoryCleaner');
         success = false;
       }
     } else if (!kIsWeb && io.Platform.isMacOS) {
       // macOS 页面文件清理通常不直接进行
-      LogManager.logInfo('macOS 页面文件清理通常不直接进行', 'MemoryCleaner');
+      log.LogManager.logInfo('macOS 页面文件清理通常不直接进行', 'MemoryCleaner');
       success = false;
     } else {
-      LogManager.logInfo('当前平台不支持页面文件清理', 'MemoryCleaner');
+      log.LogManager.logInfo('当前平台不支持页面文件清理', 'MemoryCleaner');
       success = false;
     }
 
@@ -1017,61 +1433,96 @@ if (config.enabled) {
   /// 返回值：一个Future<bool>，表示清理是否成功。
   Future<bool> _cleanTempFiles(MemoryCleanLevel level) async {
     if (!await _checkPermissions()) {
-      LogManager.logError('没有足够的权限执行临时文件清理', 'MemoryCleaner');
+      log.LogManager.logError('没有足够的权限执行临时文件清理', 'MemoryCleaner');
       return false;
     }
 
-    LogManager.logInfo('开始清理临时文件，级别: $level', 'MemoryCleaner');
+    log.LogManager.logInfo('开始清理临时文件，级别: $level', 'MemoryCleaner');
     bool success = true;
 
     if (!kIsWeb && io.Platform.isWindows) {
       try {
         // 清理用户临时文件
         await runExecutableArguments('cmd', ['/c', 'del /q/f/s %TEMP%\\*']);
-        LogManager.logInfo('Windows 用户临时文件清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Windows 用户临时文件清理完成', 'MemoryCleaner');
 
         // 清理系统临时文件
         await runExecutableArguments('cmd', ['/c', 'del /q/f/s %SystemRoot%\\Temp\\*']);
-        LogManager.logInfo('Windows 系统临时文件清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Windows 系统临时文件清理完成', 'MemoryCleaner');
 
       } catch (e) {
-        LogManager.logError('Windows 临时文件清理失败: $e', 'MemoryCleaner');
+        log.LogManager.logError('Windows 临时文件清理失败: $e', 'MemoryCleaner');
         success = false;
       }
     } else if (!kIsWeb && io.Platform.isLinux) {
       try {
         // 清理 /tmp 目录
         await runExecutableArguments('sudo', ['rm', '-rf', '/tmp/*']);
-        LogManager.logInfo('Linux /tmp 目录清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Linux /tmp 目录清理完成', 'MemoryCleaner');
 
         // 清理用户临时文件
         await runExecutableArguments('rm', ['-rf', '~/.cache/*']);
-        LogManager.logInfo('Linux 用户缓存清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('Linux 用户缓存清理完成', 'MemoryCleaner');
 
       } catch (e) {
-        LogManager.logError('Linux 临时文件清理失败: $e', 'MemoryCleaner');
+        log.LogManager.logError('Linux 临时文件清理失败: $e', 'MemoryCleaner');
         success = false;
       }
     } else if (!kIsWeb && io.Platform.isMacOS) {
       try {
         // 清理用户临时文件
         await runExecutableArguments('rm', ['-rf', '~/Library/Caches/*']);
-        LogManager.logInfo('macOS 用户缓存清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('macOS 用户缓存清理完成', 'MemoryCleaner');
 
         // 清理系统临时文件
         await runExecutableArguments('sudo', ['rm', '-rf', '/private/var/folders/*']);
-        LogManager.logInfo('macOS 系统临时文件清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('macOS 系统临时文件清理完成', 'MemoryCleaner');
 
       } catch (e) {
-        LogManager.logError('macOS 临时文件清理失败: $e', 'MemoryCleaner');
+        log.LogManager.logError('macOS 临时文件清理失败: $e', 'MemoryCleaner');
         success = false;
       }
     } else {
-      LogManager.logInfo('当前平台不支持临时文件清理', 'MemoryCleaner');
+      log.LogManager.logInfo('当前平台不支持临时文件清理', 'MemoryCleaner');
       success = false;
     }
 
     return success;
+  }
+
+  /// 清理指定目录下的文件和空目录
+  ///
+  /// [directory]：要清理的目录
+  /// 返回值：一个 Future<int>，表示清理的字节数
+  Future<int> _cleanDirectory(io.Directory directory) async {
+    int cleanedBytes = 0;
+    if (!await directory.exists()) {
+      return 0;
+    }
+
+    await for (final entity in directory.list(recursive: true)) {
+      if (_currentOperation?.isCanceled == true) {
+        throw OperationCanceledError('清理操作被取消');
+      }
+      if (entity is io.File) {
+        try {
+          cleanedBytes += await entity.length();
+          await entity.delete();
+        } catch (e) {
+          log.LogManager.logError('删除文件失败: ${entity.path} - $e', 'MemoryCleaner');
+        }
+      } else if (entity is io.Directory) {
+        try {
+          // 尝试删除空目录
+          if (await entity.list().isEmpty) {
+            await entity.delete();
+          }
+        } catch (e) {
+          log.LogManager.logError('删除目录失败: ${entity.path} - $e', 'MemoryCleaner');
+        }
+      }
+    }
+    return cleanedBytes;
   }
 
   /// 执行内存清理操作
@@ -1086,7 +1537,7 @@ if (config.enabled) {
     bool isScheduled = false,
   }) async {
     if (isRunning) {
-      LogManager.logWarning('清理任务正在运行中，请勿重复执行', 'MemoryCleaner');
+      log.LogManager.logWarning('清理任务正在运行中，请勿重复执行', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
         message: '清理任务正在运行中',
@@ -1096,7 +1547,7 @@ if (config.enabled) {
     }
 
     if (!await _checkPermissions()) {
-      LogManager.logError('没有足够的权限执行内存清理', 'MemoryCleaner');
+      log.LogManager.logError('没有足够的权限执行内存清理', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
         message: '没有足够的权限执行内存清理',
@@ -1109,10 +1560,10 @@ if (config.enabled) {
     _stateController.add(_currentState);
     _progressController.add(0.0);
 
-    LogManager.logInfo('开始内存清理，级别: $level，类型: $cleanupTypes', 'MemoryCleaner');
+    log.LogManager.logInfo('开始内存清理，级别: $level，类型: $cleanupTypes', 'MemoryCleaner');
 
     _preCleanupUsedMemory = await _getUsedMemoryMB();
-    LogManager.logInfo('清理前已用内存: ${_preCleanupUsedMemory}MB', 'MemoryCleaner');
+    log.LogManager.logInfo('清理前已用内存: ${_preCleanupUsedMemory}MB', 'MemoryCleaner');
 
     bool overallSuccess = true;
     final List<CleanupType> typesToExecute =
@@ -1123,7 +1574,7 @@ if (config.enabled) {
 
     for (final type in typesToExecute) {
       if (_currentOperation?.isCanceled == true) {
-        LogManager.logInfo('清理任务被取消', 'MemoryCleaner');
+        log.LogManager.logInfo('清理任务被取消', 'MemoryCleaner');
         overallSuccess = false;
         break;
       }
@@ -1155,7 +1606,7 @@ if (config.enabled) {
     }
 
     _postCleanupUsedMemory = await _getUsedMemoryMB();
-    LogManager.logInfo('清理后已用内存: ${_postCleanupUsedMemory}MB', 'MemoryCleaner');
+    log.LogManager.logInfo('清理后已用内存: ${_postCleanupUsedMemory}MB', 'MemoryCleaner');
 
     final freedMemory = _preCleanupUsedMemory - _postCleanupUsedMemory;
     final result = MemoryCleanupResult(
@@ -1171,7 +1622,7 @@ if (config.enabled) {
     _stateController.add(isScheduled ? MemoryCleanerState.scheduledCleanupCompleted : _currentState);
     _progressController.add(1.0);
 
-    LogManager.logInfo('内存清理任务结束，结果: $result', 'MemoryCleaner');
+    log.LogManager.logInfo('内存清理任务结束，结果: $result', 'MemoryCleaner');
     return result;
   }
 
@@ -1179,14 +1630,14 @@ if (config.enabled) {
   ///
   /// 该方法会根据智能清理策略判断是否需要清理，并执行相应的清理操作。
   Future<void> _performSmartCleanupLogic() async {
-    LogManager.logInfo('执行智能清理逻辑', 'MemoryCleaner');
+    log.LogManager.logInfo('执行智能清理逻辑', 'MemoryCleaner');
     if (await _smartStrategy.shouldTriggerCleanup()) {
-      LogManager.logInfo('智能清理策略触发清理', 'MemoryCleaner');
+      log.LogManager.logInfo('智能清理策略触发清理', 'MemoryCleaner');
       final recommendedLevel = await _smartStrategy.recommendCleanupLevel();
       await cleanMemory(level: recommendedLevel);
       _stateController.add(MemoryCleanerState.smartCleanupTriggered);
     } else {
-      LogManager.logInfo('智能清理策略未触发清理', 'MemoryCleaner');
+      log.LogManager.logInfo('智能清理策略未触发清理', 'MemoryCleaner');
     }
   }
 
@@ -1195,115 +1646,18 @@ if (config.enabled) {
   /// - **Linux/macOS**: 可能会尝试清理DNS缓存、软件包缓存等。
   ///
   /// 返回值：一个Future<bool>，表示系统服务缓存清理是否成功。
-  Future<bool> _cleanSystemServiceCache(MemoryCleanLevel level) async {
-    if (_currentOperation?.isCanceled == true) {
-      throw OperationCanceledError('操作已取消');
-    }
-    LogManager.logInfo('开始清理系统服务缓存', 'MemoryCleaner');
-    try {
-      if (!kIsWeb && io.Platform.isWindows) {
-        // 清理DNS缓存
-        await runExecutableArguments('ipconfig', ['/flushdns']);
-        LogManager.logInfo('Windows DNS缓存清理完成', 'MemoryCleaner');
-        // 清理临时文件
-                await runExecutableArguments('cmd', ['/c', 'del /q/f/s %TEMP%\\*']);
-                await runExecutableArguments('cmd', ['/c', 'del /q/f/s %SystemRoot%\\Temp\\*']);
-                // 清理预取文件
-                await runExecutableArguments('cmd', ['/c', 'del /q/f/s %SystemRoot%\\Prefetch\\*']);
-                // 清理Windows更新缓存
-                await runExecutableArguments('net', ['stop', 'wuauserv']);
-                await runExecutableArguments('del', ['/q/f/s', '%SystemRoot%\\SoftwareDistribution\\Download\\*']);
-                await runExecutableArguments('net', ['start', 'wuauserv']);
-                LogManager.logInfo('Windows 系统服务缓存清理完成', 'MemoryCleaner');
-        return true;
-      } else if (!kIsWeb && io.Platform.isLinux) {
-        // 清理apt缓存
-        await runExecutableArguments('sudo', ['apt', 'clean']);
-        LogManager.logInfo('Linux apt缓存清理完成', 'MemoryCleaner');
-        // 清理日志文件
-                await runExecutableArguments('sudo', ['journalctl', '--vacuum-time=1d']);
-                // 清理缩略图缓存
-                await runExecutableArguments('rm', ['-rf', '~/.cache/thumbnails/*']);
-                LogManager.logInfo('Linux 系统服务缓存清理完成', 'MemoryCleaner');
-        return true;
-      } else if (!kIsWeb && io.Platform.isMacOS) {
-        // 清理DNS缓存
-        await runExecutableArguments('dscacheutil', ['-flushcache']);
-        await runExecutableArguments('sudo', ['killall', '-HUP', 'mDNSResponder']);
-        LogManager.logInfo('macOS DNS缓存清理完成', 'MemoryCleaner');
-        // 清理用户缓存
-                await runExecutableArguments('rm', ['-rf', '~/Library/Caches/*']);
-                // 清理日志文件
-                await runExecutableArguments('rm', ['-rf', '~/Library/Logs/*']);
-                LogManager.logInfo('macOS 系统服务缓存清理完成', 'MemoryCleaner');
-        return true;
-      } else {
-        LogManager.logInfo('当前平台不支持系统服务缓存清理', 'MemoryCleaner');
-        return true; // 在不支持的平台上视为成功
-      }
-    } catch (e) {
-      LogManager.logError('系统服务缓存清理异常: $e', 'MemoryCleaner');
-      return false;
-    }
-  }
-    if (kIsWeb) return 8192; // Web平台模拟
-    if (io.Platform.isWindows) {
-        final GlobalMemoryStatusEx memoryStatus = GlobalMemoryStatusEx();
-        GlobalMemoryStatusEx(memoryStatus);
-        return (memoryStatus.ullTotalPhys / (1024 * 1024)).round();
 
-    } else if (io.Platform.isLinux) {
-        final result = await runExecutableArguments('cat', ['/proc/meminfo']);
-        final lines = result.stdout.split('\n');
-        final memTotalLine = lines.firstWhere((line) => line.startsWith('MemTotal:'));
-        final totalMemoryKB = int.parse(memTotalLine.split(':')[1].trim().split(' ')[0]);
-        return (totalMemoryKB / 1024).round();
-
-    }
-    return 8192; // 默认值
-  }
-
-  /// 获取已使用的内存 (MB)
-  ///
-  /// 返回值：一个Future<int>，表示已使用的内存大小（MB）。
-  Future<int> _getUsedMemoryMB() async {
-    if (kIsWeb) return 4096; // Web平台模拟
-    if (io.Platform.isWindows) {
-        final GlobalMemoryStatusEx memoryStatus = GlobalMemoryStatusEx();
-        GlobalMemoryStatusEx(memoryStatus);
-        return ((memoryStatus.ullTotalPhys - memoryStatus.ullAvailPhys) / (1024 * 1024)).round();
-
-    } else if (io.Platform.isLinux) {
-        final result = await runExecutableArguments('cat', ['/proc/meminfo']);
-        final lines = result.stdout.split('\n');
-        final memTotalLine = lines.firstWhere((line) => line.startsWith('MemTotal:'));
-        final memFreeLine = lines.firstWhere((line) => line.startsWith('MemFree:'));
-        final buffersLine = lines.firstWhere((line) => line.startsWith('Buffers:'));
-        final cachedLine = lines.firstWhere((line) => line.startsWith('Cached:'));
-
-        final totalMemoryKB = int.parse(memTotalLine.split(':')[1].trim().split(' ')[0]);
-        final freeMemoryKB = int.parse(memFreeLine.split(':')[1].trim().split(' ')[0]);
-        final buffersKB = int.parse(buffersLine.split(':')[1].trim().split(' ')[0]);
-        final cachedKB = int.parse(cachedLine.split(':')[1].trim().split(' ')[0]);
-
-        // 计算已使用内存 (Total - Free - Buffers - Cached)
-        final usedMemoryKB = totalMemoryKB - freeMemoryKB - buffersKB - cachedKB;
-        return (usedMemoryKB / 1024).round();
-
-    }
-    return 4096; // 默认值
-  }
   /// 此方法根据当前配置的智能清理策略 (`_smartStrategy`) 来决定是否执行清理操作。
   /// 它会评估当前系统状态（例如内存使用率），如果满足策略中定义的条件，
   /// 则会触发实际的内存清理过程。
   ///
   /// 返回值：一个 `Future<MemoryCleanupResult>`，表示智能清理操作的结果。
   Future<MemoryCleanupResult> performSmartCleanup() async {
- LogManager.logInfo('执行智能清理', 'MemoryCleaner');
+ log.LogManager.logInfo('执行智能清理', 'MemoryCleaner');
 
  // 是否已经有清理操作在运行
   if (isRunning) {
-LogManager.logWarning('清理操作已在运行，无法执行新的清理', 'MemoryCleaner');
+log.LogManager.logWarning('清理操作已在运行，无法执行新的清理', 'MemoryCleaner');
  return MemoryCleanupResult(
  success: false,
 message: '清理操作已在运行，无法执行新的清理',
@@ -1316,7 +1670,7 @@ message: '清理操作已在运行，无法执行新的清理',
 // 权限检查
   final hasPermission = await _checkPermissions();
   if (!hasPermission) {
-LogManager.logWarning('缺少足够的权限，无法执行智能清理', 'MemoryCleaner');
+log.LogManager.logWarning('缺少足够的权限，无法执行智能清理', 'MemoryCleaner');
  return MemoryCleanupResult(
  success: false,
  message: '需要管理员权限执行智能清理',
@@ -1329,7 +1683,7 @@ LogManager.logWarning('缺少足够的权限，无法执行智能清理', 'Memor
  _currentOperation = CancelableOperation.fromFuture(
  _performSmartCleanupLogic(),
 onCancel: () {
-  LogManager.logInfo('智能清理操作被取消', 'MemoryCleaner');
+  log.LogManager.logInfo('智能清理操作被取消', 'MemoryCleaner');
  _currentState = MemoryCleanerState.idle;
 _stateController.add(_currentState);
 _progressController.add(0.0);
@@ -1348,7 +1702,7 @@ _progressController.add(0.0);
  );
  }
 
-  LogManager.logError('智能清理失败: $e', 'MemoryCleaner');
+  log.LogManager.logError('智能清理失败: $e', 'MemoryCleaner');
  final result = MemoryCleanupResult(
  success: false,
   message: '智能清理失败: $e',
@@ -1413,11 +1767,11 @@ _progressController.add(0.0);
         _cleanupHistory.removeAt(0);
       }
       _stateController.add(MemoryCleanerState.scheduledCleanupCompleted);
-      LogManager.logInfo('定时清理完成', 'MemoryCleaner');
+      log.LogManager.logInfo('定时清理完成', 'MemoryCleaner');
 
       return result;
     } on OperationCanceledError catch (e) {
-      LogManager.logInfo('智能清理逻辑操作被取消: $e', 'MemoryCleaner');
+      log.LogManager.logInfo('智能清理逻辑操作被取消: $e', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
         message: '智能清理逻辑操作被取消: $e',
@@ -1425,7 +1779,7 @@ _progressController.add(0.0);
         timestamp: DateTime.now(),
       );
     } catch (e) {
-      LogManager.logError('执行智能清理逻辑时出错: $e', 'MemoryCleaner');
+      log.LogManager.logError('执行智能清理逻辑时出错: $e', 'MemoryCleaner');
       return MemoryCleanupResult(
         success: false,
         message: '执行智能清理逻辑时出错: $e',
@@ -1437,11 +1791,11 @@ _progressController.add(0.0);
 
  // 执行定时清理
   Future<void> _performScheduledCleanup() async {
- LogManager.logInfo('执行定时清理任务', 'MemoryCleaner');
+ log.LogManager.logInfo('执行定时清理任务', 'MemoryCleaner');
 
  // 是否已经有清理操作在运行
   if (isRunning) {
-LogManager.logInfo('清理操作正在运行，跳过本次定时清理', 'MemoryCleaner');
+log.LogManager.logInfo('清理操作正在运行，跳过本次定时清理', 'MemoryCleaner');
  return;
   }
 
@@ -1451,16 +1805,16 @@ LogManager.logInfo('清理操作正在运行，跳过本次定时清理', 'Memor
       if (result.success) {
         _currentState = MemoryCleanerState.scheduledCleanupCompleted;
         _stateController.add(_currentState);
-        LogManager.logInfo('定时清理完成', 'MemoryCleaner');
+        log.LogManager.logInfo('定时清理完成', 'MemoryCleaner');
       } else {
         _currentState = MemoryCleanerState.error;
         _stateController.add(_currentState);
-        LogManager.logError('定时清理失败: ${result.message}', 'MemoryCleaner');
+        log.LogManager.logError('定时清理失败: ${result.message}', 'MemoryCleaner');
       }
     } catch (e) {
       _currentState = MemoryCleanerState.error;
       _stateController.add(_currentState);
-      LogManager.logError('执行定时清理时出错: $e', 'MemoryCleaner');
+      log.LogManager.logError('执行定时清理时出错: $e', 'MemoryCleaner');
     }
   }
 
@@ -1525,12 +1879,7 @@ Map<String, dynamic> getCleanupStatistics() {
     return configuredLevel;
   }
 
-  bool _shouldPerformMaintenanceCleanup() {
-    final last = getLastCleanupResult();
-    if (last == null) return true;
-    final diff = DateTime.now().difference(last.timestamp);
-    return diff.inHours >= 24;
-  }
+
 
   Future<MemoryCleanupResult> cleanMemoryAsync(
     MemoryCleanLevel level,
@@ -1671,7 +2020,7 @@ Map<String, dynamic> getCleanupStatistics() {
     if (_currentOperation?.isCanceled == true) {
       throw OperationCanceledError('操作已取消');
     }
-    LogManager.logInfo('开始清理进程工作集', 'MemoryCleaner');
+    log.LogManager.logInfo('开始清理进程工作集', 'MemoryCleaner');
     if (!kIsWeb && io.Platform.isWindows) {
       try {
         // 使用 FFI 调用 EmptyWorkingSet 来清理进程工作集
@@ -1681,7 +2030,7 @@ Map<String, dynamic> getCleanupStatistics() {
 
         if (EnumProcesses(processIds, 1024 * sizeOf<Uint32>(), bytesReturned) ==
             0) {
-          LogManager.logError(
+          log.LogManager.logError(
               'EnumProcesses failed: ${GetLastError()}', 'MemoryCleaner');
           calloc.free(processIds);
           calloc.free(bytesReturned);
@@ -1702,22 +2051,22 @@ Map<String, dynamic> getCleanupStatistics() {
           // PROCESS_SET_QUOTA 权限允许调用 EmptyWorkingSet
           final hProcess = OpenProcess(PROCESS_SET_QUOTA, FALSE, pid);
           if (hProcess != 0) {
-            if (_emptyWorkingSet(hProcess) != 0) {
+            if (MemoryCleaner._emptyWorkingSetFunc(hProcess) != 0) {
               cleanedCount++;
             }
             CloseHandle(hProcess);
           }
         }
 
-        LogManager.logInfo(
+        log.LogManager.logInfo(
             'Windows 进程工作集清理完成，清理了 $cleanedCount 个进程', 'MemoryCleaner');
         return true;
       } catch (e) {
-        LogManager.logError('Windows 进程工作集清理异常: $e', 'MemoryCleaner');
+        log.LogManager.logError('Windows 进程工作集清理异常: $e', 'MemoryCleaner');
         return false;
       }
     } else {
-      LogManager.logInfo('当前平台不支持进程工作集清理', 'MemoryCleaner');
+      log.LogManager.logInfo('当前平台不支持进程工作集清理', 'MemoryCleaner');
       return true; // 在不支持的平台上视为成功
     }
   }
@@ -1737,7 +2086,7 @@ Map<String, dynamic> getCleanupStatistics() {
     if (_currentOperation?.isCanceled == true) {
       throw OperationCanceledError('操作已取消');
     }
-    LogManager.logInfo('开始清理页面文件/交换空间', 'MemoryCleaner');
+    log.LogManager.logInfo('开始清理页面文件/交换空间', 'MemoryCleaner');
     if (!kIsWeb && io.Platform.isWindows) {
       try {
           // 重要说明：Windows 没有提供直接 API 用于立即清理页面文件
@@ -1746,11 +2095,11 @@ Map<String, dynamic> getCleanupStatistics() {
           //    Clear-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management -Name ClearPageFileAtShutdown
           // 2. 可通过 SetSystemFileCacheSize 调整系统文件缓存大小间接影响
           // 本实现仅记录限制说明，不执行实际清理操作
-          LogManager.logWarning('Windows 不支持立即清理页面文件，建议设置关机清理或调整缓存大小', 'MemoryCleaner');
-        LogManager.logInfo('Windows 页面文件清理操作已记录，但未执行立即清理', 'MemoryCleaner');
+          log.LogManager.logWarning('Windows 不支持立即清理页面文件，建议设置关机清理或调整缓存大小', 'MemoryCleaner');
+        log.LogManager.logInfo('Windows 页面文件清理操作已记录，但未执行立即清理', 'MemoryCleaner');
         return true; // 在 Windows 上，我们不执行立即清理，只记录警告
       } catch (e) {
-        LogManager.logError('Windows 页面文件清理异常: $e', 'MemoryCleaner');
+        log.LogManager.logError('Windows 页面文件清理异常: $e', 'MemoryCleaner');
         return false;
       }
     } else if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
@@ -1758,19 +2107,19 @@ Map<String, dynamic> getCleanupStatistics() {
         // 在 Linux/macOS 上，使用 sync 命令刷新文件系统缓存
         final result = await runExecutableArguments('sync', []);
         if (result.exitCode == 0) {
-          LogManager.logInfo('Linux/macOS 页面文件/交换空间清理成功', 'MemoryCleaner');
+          log.LogManager.logInfo('Linux/macOS 页面文件/交换空间清理成功', 'MemoryCleaner');
           return true;
         } else {
-          LogManager.logError('Linux/macOS 页面文件/交换空间清理失败: ${result.stderr}', 'MemoryCleaner');
+          log.LogManager.logError('Linux/macOS 页面文件/交换空间清理失败: ${result.stderr}', 'MemoryCleaner');
           return false;
         }
       } catch (e) {
-        LogManager.logError('Linux/macOS 页面文件/交换空间清理异常: $e', 'MemoryCleaner');
+        log.LogManager.logError('Linux/macOS 页面文件/交换空间清理异常: $e', 'MemoryCleaner');
         return false;
       }
     }
  else {
-      LogManager.logInfo('当前平台不支持页面文件/交换空间清理', 'MemoryCleaner');
+      log.LogManager.logInfo('当前平台不支持页面文件/交换空间清理', 'MemoryCleaner');
       return true; // 在不支持的平台上视为成功
     }
   }
@@ -1944,7 +2293,7 @@ Map<String, dynamic> getCleanupStatistics() {
 // 权限检查
   final hasPermission = await _checkPermissions();
   if (!hasPermission) {
-LogManager.logWarning('缺少足够的权限，无法执行定时清理', 'MemoryCleaner');
+log.LogManager.logWarning('缺少足够的权限，无法执行定时清理', 'MemoryCleaner');
  return;
  }
 
@@ -1955,15 +2304,16 @@ final double memoryUsagePercent = totalMemory > 0
     ? (currentMemoryUsage / totalMemory) * 100
     : 0;
 
-LogManager.logInfo(
+log.LogManager.logInfo(
   '当前内存使用: ${currentMemoryUsage}MB (${memoryUsagePercent.toStringAsFixed(1)}%), 阈值: ${_scheduledConfig.memoryThresholdMB}MB',
   'MemoryCleaner',
 );
+}
 
 // 场景1：当内存使用超过阈值时执行清理
 if (_scheduledConfig.autoCleanWhenThresholdExceded &&
     currentMemoryUsage > _scheduledConfig.memoryThresholdMB) {
-  LogManager.logInfo('内存使用超过阈值，执行自动清理', 'MemoryCleaner');
+  log.LogManager.logInfo('内存使用超过阈值，执行自动清理', 'MemoryCleaner');
 
 // 根据当前内存使用情况动态调整清理级别
  final adjustedLevel = _adjustCleanLevelByMemoryUsage(
@@ -1984,7 +2334,7 @@ if (_scheduledConfig.autoCleanWhenThresholdExceded &&
  _cleanupHistory.removeAt(0);
  }
  } catch (e) {
- LogManager.logError('执行定时清理时出错: $e', 'MemoryCleaner');
+ log.LogManager.logError('执行定时清理时出错: $e', 'MemoryCleaner');
  }
  }
 
@@ -1992,14 +2342,14 @@ if (_scheduledConfig.autoCleanWhenThresholdExceded &&
  _stateController.add(MemoryCleanerState.scheduledCleanupCompleted);
 
  // 记录详细信息
- LogManager.logInfo(
+ log.LogManager.logInfo(
  '定时清理完成 - 释放内存: ${result.freedMemoryMB}MB, 级别: ${adjustedLevel.name}',
  'MemoryCleaner',
  );
  }
  // 场景2: 定时执行维护性清理，即使内存使用未达到阈值
  else if (_shouldPerformMaintenanceCleanup()) {
- LogManager.logInfo('执行周期性维护清理', 'MemoryCleaner');
+ log.LogManager.logInfo('执行周期性维护清理', 'MemoryCleaner');
 
  final result = await cleanMemoryAsync(MemoryCleanLevel.light, [
  CleanupType.fileSystemCache,

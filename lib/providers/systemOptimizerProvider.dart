@@ -1,4 +1,4 @@
-﻿/// 文件名: systemOptimizerProvider.dart
+/// 文件名: systemOptimizerProvider.dart
 import 'dart:async';
 
 import 'package:flutter/material.dart';

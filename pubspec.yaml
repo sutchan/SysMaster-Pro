@@ -1,9 +1,9 @@
-﻿name: sysmaster_pro
+name: sysmaster_pro
 description: A comprehensive Windows system optimization and management tool
 author: Sut
 homepage: https://github.com/sutchan
 
-version: 1.0.3+1
+version: 1.0.3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

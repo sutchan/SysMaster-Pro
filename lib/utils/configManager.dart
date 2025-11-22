@@ -1,4 +1,4 @@
-﻿/// 文件名: configManager.dart
+/// 文件名: configManager.dart
 import 'dart:async';
 import 'dart:convert';
 import 'package:path/path.dart' as path;

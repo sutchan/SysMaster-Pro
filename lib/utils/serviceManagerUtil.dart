@@ -1,4 +1,4 @@
-﻿/// 文件名: serviceManagerUtil.dart
+/// 文件名: serviceManagerUtil.dart
 import 'dart:io';
 import 'dart:async';
 import 'dart:convert';

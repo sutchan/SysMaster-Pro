@@ -1,4 +1,7 @@
-﻿﻿/// 文件名: logManager.dart
+/// 文件名: logManager.dart
+/// 版本号: 1.0.3
+/// 更新日期: 2025-11-22
+/// 描述: 日志管理模块，提供统一的日志记录、存储和管理功能。
 import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io' as io;
@@ -169,20 +172,23 @@ class LogManager {
         if (!await _logDirectory.exists()) {
           await _logDirectory.create(recursive: true);
         }
-        _logFilePath = '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}-${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
+        _logFilePath =
+            '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}-${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
       } catch (e) {
         // Check if it's a binding or plugin issue (common in test environments)
         if (e.toString().contains('Binding has not yet been initialized') ||
             e.toString().contains('MissingPluginException')) {
           // In a test environment, use system temporary directory
           _logDirectory = io.Directory.systemTemp;
-          _logFilePath = '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}-test-${DateTime.now().millisecondsSinceEpoch}.log';
+          _logFilePath =
+              '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}-test-${DateTime.now().millisecondsSinceEpoch}.log';
           _fallbackLog('WARNING',
               'Test environment detected: Using system temporary directory as log directory');
         } else {
           // Other errors, use current working directory
           _logDirectory = io.Directory.current;
-          _logFilePath = '${_DEFAULT_LOG_FILE_NAME}-${DateTime.now().millisecondsSinceEpoch}.log';
+          _logFilePath =
+              '${_DEFAULT_LOG_FILE_NAME}-${DateTime.now().millisecondsSinceEpoch}.log';
           _fallbackLog('WARNING',
               'Failed to create standard log directory, using current directory: $e');
         }
@@ -547,9 +553,87 @@ class LogManager {
     _log(LogLevel.debug, message, source);
   }
 
-  /// 记录信息级别的日志。
   ///
+  /// 根据日志级别、消息和来源，将日志写入控制台和日志文件。
+  /// 同时处理日志文件大小限制和轮转。
+  ///
+  /// [level] 日志级别。
   /// [message] 日志消息内容。
+  /// [source] 日志来源。
+  static void _log(LogLevel level, String message, String source) {
+    if (!_isInitialized) {
+      _fallbackLog('WARNING',
+          'LogManager not initialized, logging to console only.', 'LogManager');
+      _fallbackLog(level.name.toUpperCase(), message, source);
+      return;
+    }
+
+    if (level.index < _currentLogLevel.index) {
+      return; // Filter logs based on current log level
+    }
+
+    final entry = LogEntry(DateTime.now(), level, message, source);
+
+    _writeToConsole(level, message, source);
+    _writeToLogFile(level, message, source);
+    _checkLogFileSize();
+  }
+
+  /// 将日志写入控制台。
+  ///
+  /// [level] 日志级别。
+  /// [message] 日志消息内容。
+  /// [source] 日志来源。
+  static void _writeToConsole(LogLevel level, String message, String source) {
+    // Use the log function from developer instead of print
+    developer.log(message, name: source, level: level.index * 1000);
+  }
+
+  /// 将日志写入日志文件。
+  ///
+  /// [level] 日志级别。
+  /// [message] 日志消息内容。
+  /// [source] 日志来源。
+  static Future<void> _writeToLogFile(
+      LogLevel level, String message, String source) async {
+    try {
+      final file = io.File(_logFilePath);
+      if (!await file.exists()) {
+        await file.create(recursive: true);
+      }
+      final entry = LogEntry(DateTime.now(), level, message, source);
+      await file.writeAsString('${entry.toString()}\n',
+          mode: io.FileMode.append);
+    } catch (e) {
+      _fallbackLog('ERROR', 'Failed to write log to file: $e', 'LogManager');
+    }
+  }
+
+  /// 检查日志文件大小，如果超过限制则进行轮转。
+  ///
+  /// 当日志文件大小超过 `_maxLogSizeMB` 时，会将当前日志文件重命名为带有时间戳的备份文件，
+  /// 并创建一个新的空日志文件。
+  static Future<void> _checkLogFileSize() async {
+    try {
+      final file = io.File(_logFilePath);
+      if (await file.exists()) {
+        final fileSizeMB = await file.length() / (1024 * 1024);
+        if (fileSizeMB > _maxLogSizeMB) {
+          final newFileName =
+              '${_logDirectory.path}/${_DEFAULT_LOG_FILE_NAME}-${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.log';
+          await file.rename(newFileName);
+          _fallbackLog(
+              'INFO', 'Log file rotated to $newFileName', 'LogManager');
+          // Create a new log file
+          await io.File(_logFilePath).create();
+        }
+      }
+    } catch (e) {
+      _fallbackLog(
+          'ERROR', 'Failed to check or rotate log file: $e', 'LogManager');
+    }
+  }
+
   /// [source] 日志来源，通常是记录该日志的类或模块的名称。
   static void logInfo(String message, String source) {
     _log(LogLevel.info, message, source);
@@ -577,68 +661,5 @@ class LogManager {
   /// [source] 日志来源，通常是记录该日志的类或模块的名称。
   static void logFatal(String message, String source) {
     _log(LogLevel.fatal, message, source);
-  }
-
-  /// Core logging method
-  static void _log(LogLevel level, String message, String source) {
-    // Ensure static variables are initialized first
-    _ensureStaticInitialized();
-
-    // Ensure the logging system is initialized
-    if (!_isInitialized) {
-      // Initialize but don't wait
-      init();
-      // At least output to console
-      _fallbackLog(level.name.toUpperCase(), message, source);
-      return;
-    }
-
-    if (level.index >= _currentLogLevel.index) {
-      _writeToConsole(level, message, source);
-      _writeToLogFile(level, message, source);
-    }
-  }
-
-  /// Write to console
-  static void _writeToConsole(LogLevel level, String message, String source) {
-    final entry = LogEntry(DateTime.now(), level, message, source);
-
-    // Set different colors according to log level (in a standalone terminal)
-    String colorCode = '';
-    String resetCode = '\x1B[0m';
-
-    switch (level) {
-      case LogLevel.debug:
-        colorCode = '\x1B[36m'; // Cyan
-        break;
-      case LogLevel.warning:
-        colorCode = '\x1B[33m'; // Yellow
-        break;
-      case LogLevel.error:
-      case LogLevel.fatal:
-        colorCode = '\x1B[31m'; // Red
-        break;
-      default:
-        colorCode = '';
-    }
-
-    // Use fallbackLog instead of direct print calls to avoid Flutter warnings
-    final logEntry = colorCode.isNotEmpty && !kIsWeb && io.Platform.isWindows
-        ? entry.toString()
-        : '$colorCode${entry.toString()}$resetCode';
-    _fallbackLog(entry.level.name.toUpperCase(), logEntry);
-  }
-
-  /// Write to log file
-  static void _writeToLogFile(LogLevel level, String message, String source) {
-    try {
-      final entry = LogEntry(DateTime.now(), level, message, source);
-      final logFile = io.File(_logFilePath);
-      logFile.writeAsStringSync('${entry.toString()}\n',
-          mode: io.FileMode.append, flush: true);
-    } catch (e) {
-      // Avoid log write errors affecting application execution
-      _fallbackLog('ERROR', 'Error writing to log file: $e');
-    }
   }
 }

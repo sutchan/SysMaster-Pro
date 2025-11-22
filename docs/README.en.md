@@ -1,7 +1,11 @@
-﻿<div align="center">
+<div align="center">
   <h1>SysMaster Pro</h1>
   <p>Powerful System Management & Optimization Tool</p>
 </div>
+
+**Document Version**: 1.0.0  
+**Last Updated**: 2024-10-21  
+**Corresponding App Version**: 1.0.3
 
 [中文](README.md) | [English](README.en.md)
 

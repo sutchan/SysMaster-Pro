@@ -1,4 +1,4 @@
-﻿/// 文件名: systemMonitorUtil.dart
+/// 文件名: systemMonitorUtil.dart
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../modules/logManager.dart' as log;

@@ -1,7 +1,7 @@
 /// 文件名: networkMonitor.dart
 import 'dart:async';
 import 'dart:io';
-import '../modules/log_manager.dart' as log;
+import './logManager.dart' as log;
 
 /// 网络监控类，用于监控系统网络状态和流量
 class NetworkMonitor {
