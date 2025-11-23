@@ -1,11 +1,11 @@
-/// 文件名: performanceMonitor.dart
+﻿/// 文件名: performanceMonitor.dart
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../utils/systemMonitorUtil.dart';
-import '../modules/log_manager.dart' as log;
+import 'logManager.dart' as log;
 import 'dart:io' as io;
 // 根据平台条件导入文件系统库
 import 'dart:io' if (dart.library.html) 'dart:html' as platform;
@@ -243,9 +243,11 @@ class SystemPerformanceData {
     return '''
 CPU使用率: ${cpuUsage.toStringAsFixed(1)}%
 GPU使用率: ${gpuUsage.toStringAsFixed(1)}%
-内存: ${usedMemory}MB/${totalMemory}MB (${totalMemory > 0 ? (usedMemory / totalMemory * 100).toStringAsFixed(1) : '0.0'}%)
+内存: ${usedMemory}MB/${totalMemory}MB
+(${totalMemory > 0 ? (usedMemory / totalMemory * 100).toStringAsFixed(1) : '0.0'}%)
 磁盘: ${diskUsed}MB/${diskTotal}MB (${diskUsage.toStringAsFixed(1)}%)
-磁盘读写: 读 ${diskReadSpeed.toStringAsFixed(1)}KB/s, 写 ${diskWriteSpeed.toStringAsFixed(1)}KB/s
+磁盘读写: 读 ${diskReadSpeed.toStringAsFixed(1)}KB/s,
+写 ${diskWriteSpeed.toStringAsFixed(1)}KB/s
 网络: 发送 ${networkSent}B, 接收 ${networkReceived}B
 时间: $timestamp
 ''';
@@ -256,6 +258,10 @@ GPU使用率: ${gpuUsage.toStringAsFixed(1)}%
 /// 负责采集系统性能数据、触发性能警报等
 
 /// 性能监控器类
+/// 性能监控器类
+///
+/// 负责监控系统性能指标，包括CPU使用率、内存使用情况、磁盘使用情况
+/// 和网络流量等。支持性能警报、历史数据记录和趋势分析。
 class PerformanceMonitor {
   Timer? _performanceTimer;
   final List<SystemPerformanceData> _performanceHistory = [];
@@ -1074,7 +1080,8 @@ class PerformanceMonitor {
                 'PowerShell获取磁盘信息失败: $secondaryError', 'PerformanceMonitor');
           }
         }
-      } else if (!kIsWeb && (platform.Platform.isLinux || platform.Platform.isMacOS)) {
+      } else if (!kIsWeb &&
+          (platform.Platform.isLinux || platform.Platform.isMacOS)) {
         // Unix/Linux/MacOS的磁盘信息获取方式
         try {
           // 首先尝试使用更精确的df -B 1
@@ -1094,14 +1101,18 @@ class PerformanceMonitor {
               if (parts.length >= 6) {
                 try {
                   // 第一列是挂载点，第二列是总大小，第四列是空闲
-                  if (!kIsWeb && platform.Platform.isLinux && parts[0].startsWith('/dev/')) {
+                  if (!kIsWeb &&
+                      platform.Platform.isLinux &&
+                      parts[0].startsWith('/dev/')) {
                     final totalSize = int.tryParse(parts[1]) ?? 0;
                     final freeSize = int.tryParse(parts[3]) ?? 0;
                     if (totalSize > 0) {
                       totalSpaceBytes += totalSize;
                       freeSpaceBytes += freeSize;
                     }
-                  } else if (!kIsWeb && platform.Platform.isMacOS && parts[0].startsWith('/dev/')) {
+                  } else if (!kIsWeb &&
+                      platform.Platform.isMacOS &&
+                      parts[0].startsWith('/dev/')) {
                     final totalSize = int.tryParse(parts[1]) ?? 0;
                     final usedSize = int.tryParse(parts[2]) ?? 0;
                     if (totalSize > 0) {
@@ -2148,7 +2159,7 @@ class PerformanceMonitor {
 
       // 写入文件
       final file = io.File(filePath);
-    await file.writeAsString(content);
+      await file.writeAsString(content);
 
       log.LogManager.logInfo('性能报告已导出: $filePath', 'PerformanceMonitor');
       return filePath;
@@ -2487,7 +2498,10 @@ class PerformanceMonitor {
       _lastPerformanceData = null;
       _prevPerformanceData = null;
     } catch (resetError) {
-      log.LogManager.logError('重置性能监控变量失败: $resetError', 'PerformanceMonitor');
+      log.LogManager.logError(
+        '重置性能监控变量失败: $resetError',
+        'PerformanceMonitor',
+      );
     }
   }
 }

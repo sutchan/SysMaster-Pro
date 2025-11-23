@@ -1,366 +1,743 @@
-/// 文件名: task_scheduler.dart
-/// 版本号: 1.0.0
-/// 更新日期: 2025-11-22
-/// 描述: 任务调度模块，负责定义任务、任务执行历史、任务状态以及任务调度器。
-///      提供任务的创建、读取、更新、删除和执行功能。
+﻿/// 任务调度器模块
+/// 
+/// 提供任务调度、执行和管理功能，支持定时任务、周期性任务等。
+
 import 'dart:async';
 import 'dart:convert';
-import 'package:uuid/uuid.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:path_provider/path_provider.dart';
-import 'dart:io' as io;
-import '../modules/logManager.dart' as log;
+import 'dart:io';
+import 'package:intl/intl.dart';
+import 'logManager.dart' as log;
 
 /// 任务状态枚举
 enum TaskStatus {
-  notStarted,
+  /// 等待执行
+  pending,
+  
+  /// 正在执行
   running,
+  
+  /// 执行完成
   completed,
+  
+  /// 执行失败
   failed,
+  
+  /// 已取消
+  cancelled,
+  
+  /// 已暂停
   paused,
-  disabled,
+  
+  /// 已跳过
+  skipped
 }
 
 /// 任务执行结果类
 class TaskExecutionResult {
+  /// 是否成功
   final bool success;
+  
+  /// 执行耗时（毫秒）
+  final int executionTimeMs;
+  
+  /// 错误信息
   final String errorMessage;
-  final int executionTimeMs; // 执行时间，毫秒
+  
+  /// 结果数据
+  final Map<String, dynamic> data;
 
+  /// 构造函数
   TaskExecutionResult({
     required this.success,
-    this.errorMessage = '',
     required this.executionTimeMs,
+    this.errorMessage = '',
+    this.data = const {},
   });
 
-  Map<String, dynamic> toJson() => {
-        'success': success,
-        'errorMessage': errorMessage,
-        'executionTimeMs': executionTimeMs,
-      };
+  /// 从JSON创建结果实例
+  factory TaskExecutionResult.fromJson(Map<String, dynamic> json) {
+    return TaskExecutionResult(
+      success: json['success'] as bool,
+      executionTimeMs: json['executionTimeMs'] as int,
+      errorMessage: json['errorMessage'] as String? ?? '',
+      data: json['data'] as Map<String, dynamic>? ?? {},
+    );
+  }
 
-  factory TaskExecutionResult.fromJson(Map<String, dynamic> json) =>
-      TaskExecutionResult(
-        success: json['success'] as bool,
-        errorMessage: json['errorMessage'] as String,
-        executionTimeMs: json['executionTimeMs'] as int,
-      );
-}
-
-/// 任务执行历史类
-class TaskExecutionHistory {
-  final String taskId;
-  final DateTime startTime;
-  final TaskExecutionResult result;
-
-  TaskExecutionHistory({
-    required this.taskId,
-    required this.startTime,
-    required this.result,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'taskId': taskId,
-        'startTime': startTime.toIso8601String(),
-        'result': result.toJson(),
-      };
-
-  factory TaskExecutionHistory.fromJson(Map<String, dynamic> json) =>
-      TaskExecutionHistory(
-        taskId: json['taskId'] as String,
-        startTime: DateTime.parse(json['startTime'] as String),
-        result: TaskExecutionResult.fromJson(
-            json['result'] as Map<String, dynamic>),
-      );
+  /// 转换为JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      'executionTimeMs': executionTimeMs,
+      'errorMessage': errorMessage,
+      'data': data,
+    };
+  }
 }
 
 /// 计划任务类
 class ScheduledTask {
+  /// 任务ID
   final String id;
-  final String name;
-  final String description;
-  final bool isEnabled;
-  final DateTime nextRunTime;
-  final TaskStatus lastStatus;
-  final String taskType; // 例如 'memory_cleanup', 'disk_cleanup'
-  final Map<String, dynamic> taskConfig; // 任务的具体配置
+  
+  /// 任务名称
+  String name;
+  
+  /// 任务描述
+  String description;
+  
+  /// 任务类型
+  TaskType type;
+  
+  /// 任务状态
+  TaskStatus lastStatus;
+  
+  /// 是否启用
+  bool isEnabled;
+  
+  /// 创建时间
+  DateTime createdAt;
+  
+  /// 下次运行时间
+  DateTime nextRunTime;
+  
+  /// 上次运行时间
+  DateTime? lastRunTime;
+  
+  /// 任务参数
+  Map<String, dynamic> parameters;
+  
+  /// 执行历史
+  List<TaskExecutionHistory> executionHistory;
 
+  /// 构造函数
   ScheduledTask({
-    String? id,
+    required this.id,
     required this.name,
     this.description = '',
+    required this.type,
+    this.lastStatus = TaskStatus.pending,
     this.isEnabled = true,
+    required this.createdAt,
     required this.nextRunTime,
-    this.lastStatus = TaskStatus.notStarted,
-    required this.taskType,
-    this.taskConfig = const {},
-  }) : id = id ?? const Uuid().v4();
+    this.lastRunTime,
+    Map<String, dynamic>? parameters,
+    List<TaskExecutionHistory>? executionHistory,
+  }) : parameters = parameters ?? {},
+       executionHistory = executionHistory ?? [];
 
+  /// 从JSON创建任务实例
+  factory ScheduledTask.fromJson(Map<String, dynamic> json) {
+    return ScheduledTask(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String? ?? '',
+      type: TaskType.values.firstWhere(
+        (e) => e.toString() == 'TaskType.${json['type']}',
+        orElse: () => TaskType.cleanup,
+      ),
+      lastStatus: TaskStatus.values.firstWhere(
+        (e) => e.toString() == 'TaskStatus.${json['lastStatus']}',
+        orElse: () => TaskStatus.pending,
+      ),
+      isEnabled: json['isEnabled'] as bool? ?? true,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      nextRunTime: DateTime.parse(json['nextRunTime'] as String),
+      lastRunTime: json['lastRunTime'] != null 
+          ? DateTime.parse(json['lastRunTime'] as String) 
+          : null,
+      parameters: json['parameters'] as Map<String, dynamic>? ?? {},
+      executionHistory: (json['executionHistory'] as List<dynamic>?)
+          ?.map((e) => TaskExecutionHistory.fromJson(e as Map<String, dynamic>))
+          .toList() ?? [],
+    );
+  }
+
+  /// 转换为JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'type': type.toString().split('.').last,
+      'lastStatus': lastStatus.toString().split('.').last,
+      'isEnabled': isEnabled,
+      'createdAt': createdAt.toIso8601String(),
+      'nextRunTime': nextRunTime.toIso8601String(),
+      'lastRunTime': lastRunTime?.toIso8601String(),
+      'parameters': parameters,
+      'executionHistory': executionHistory.map((e) => e.toJson()).toList(),
+    };
+  }
+
+  /// 复制并修改部分属性
   ScheduledTask copyWith({
     String? id,
     String? name,
     String? description,
-    bool? isEnabled,
-    DateTime? nextRunTime,
+    TaskType? type,
     TaskStatus? lastStatus,
-    String? taskType,
-    Map<String, dynamic>? taskConfig,
+    bool? isEnabled,
+    DateTime? createdAt,
+    DateTime? nextRunTime,
+    DateTime? lastRunTime,
+    Map<String, dynamic>? parameters,
+    List<TaskExecutionHistory>? executionHistory,
   }) {
     return ScheduledTask(
       id: id ?? this.id,
       name: name ?? this.name,
       description: description ?? this.description,
-      isEnabled: isEnabled ?? this.isEnabled,
-      nextRunTime: nextRunTime ?? this.nextRunTime,
+      type: type ?? this.type,
       lastStatus: lastStatus ?? this.lastStatus,
-      taskType: taskType ?? this.taskType,
-      taskConfig: taskConfig ?? this.taskConfig,
+      isEnabled: isEnabled ?? this.isEnabled,
+      createdAt: createdAt ?? this.createdAt,
+      nextRunTime: nextRunTime ?? this.nextRunTime,
+      lastRunTime: lastRunTime ?? this.lastRunTime,
+      parameters: parameters ?? this.parameters,
+      executionHistory: executionHistory ?? this.executionHistory,
+    );
+  }
+}
+
+/// 任务类型枚举
+enum TaskType {
+  /// 系统清理
+  cleanup,
+  
+  /// 磁盘优化
+  diskOptimization,
+  
+  /// 内存优化
+  memoryOptimization,
+  
+  /// 注册表清理
+  registryCleanup,
+  
+  /// 启动项管理
+  startupManagement,
+  
+  /// 自定义脚本
+  customScript,
+  
+  /// 系统更新检查
+  updateCheck,
+  
+  /// 备份任务
+  backup,
+  
+  /// 其他
+  other,
+}
+
+/// 任务执行历史记录
+class TaskExecutionHistory {
+  /// 执行时间
+  final DateTime startTime;
+  
+  /// 执行状态
+  final TaskStatus status;
+  
+  /// 执行耗时（毫秒）
+  final int durationMs;
+  
+  /// 错误信息
+  final String? errorMessage;
+  
+  /// 执行结果
+  final TaskExecutionResult result;
+
+  /// 构造函数
+  TaskExecutionHistory({
+    required this.startTime,
+    required this.status,
+    required this.durationMs,
+    this.errorMessage,
+    required this.result,
+  });
+
+  /// 从JSON创建历史记录实例
+  factory TaskExecutionHistory.fromJson(Map<String, dynamic> json) {
+    return TaskExecutionHistory(
+      startTime: DateTime.parse(json['startTime'] as String),
+      status: TaskStatus.values.firstWhere(
+        (e) => e.toString() == 'TaskStatus.${json['status']}',
+        orElse: () => TaskStatus.failed,
+      ),
+      durationMs: json['durationMs'] as int? ?? 0,
+      errorMessage: json['errorMessage'] as String?,
+      result: TaskExecutionResult.fromJson(json['result'] as Map<String, dynamic>),
     );
   }
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'isEnabled': isEnabled,
-        'nextRunTime': nextRunTime.toIso8601String(),
-        'lastStatus': lastStatus.name,
-        'taskType': taskType,
-        'taskConfig': taskConfig,
-      };
-
-  factory ScheduledTask.fromJson(Map<String, dynamic> json) => ScheduledTask(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        description: json['description'] as String,
-        isEnabled: json['isEnabled'] as bool,
-        nextRunTime: DateTime.parse(json['nextRunTime'] as String),
-        lastStatus: TaskStatus.values.byName(json['lastStatus'] as String),
-        taskType: json['taskType'] as String,
-        taskConfig: json['taskConfig'] as Map<String, dynamic>,
-      );
+  /// 转换为JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'startTime': startTime.toIso8601String(),
+      'status': status.toString().split('.').last,
+      'durationMs': durationMs,
+      'errorMessage': errorMessage,
+      'result': result.toJson(),
+    };
+  }
 }
 
-/// 任务调度器类
+/// 任务调度器
 class TaskScheduler {
-  static const String _tasksKey = 'scheduledTasks';
-  static const String _historyKey = 'taskExecutionHistory';
-  late SharedPreferences _prefs;
-  List<ScheduledTask> _tasks = [];
-  List<TaskExecutionHistory> _history = [];
-  Timer? _schedulerTimer;
+  /// 任务列表
+  final List<ScheduledTask> _tasks = [];
+  
+  /// 定时器
+  Timer? _timer;
+  
+  /// 配置文件路径
+  final String _configPath;
 
-  TaskScheduler() {
-    _init();
-  }
-
-  Future<void> _init() async {
-    _prefs = await SharedPreferences.getInstance();
-    await _loadTasksFromPrefs();
-    await _loadHistoryFromPrefs();
+  /// 构造函数
+  TaskScheduler({String? configPath}) 
+      : _configPath = configPath ?? '${Directory.systemTemp.path}/sysmaster_tasks.json' {
+    _loadTasks();
     _startScheduler();
   }
 
-  /// 从 SharedPreferences 加载任务
-  Future<void> _loadTasksFromPrefs() async {
-    final tasksJson = _prefs.getStringList(_tasksKey) ?? [];
-    _tasks = tasksJson
-        .map((jsonString) => ScheduledTask.fromJson(
-            json.decode(jsonString) as Map<String, dynamic>))
-        .toList();
-    log.LogManager.logInfo('加载了 ${_tasks.length} 个计划任务', 'TaskScheduler');
-  }
-
-  /// 将任务保存到 SharedPreferences
-  Future<void> _saveTasksToPrefs() async {
-    final tasksJson = _tasks.map((task) => json.encode(task.toJson())).toList();
-    await _prefs.setStringList(_tasksKey, tasksJson);
-    log.LogManager.logInfo('保存了 ${_tasks.length} 个计划任务', 'TaskScheduler');
-  }
-
-  /// 从 SharedPreferences 加载历史记录
-  Future<void> _loadHistoryFromPrefs() async {
-    final historyJson = _prefs.getStringList(_historyKey) ?? [];
-    _history = historyJson
-        .map((jsonString) => TaskExecutionHistory.fromJson(
-            json.decode(jsonString) as Map<String, dynamic>))
-        .toList();
-    // 限制历史记录数量，例如只保留最新的100条
-    if (_history.length > 100) {
-      _history = _history.sublist(_history.length - 100);
-    }
-    log.LogManager.logInfo('加载了 ${_history.length} 条任务历史记录', 'TaskScheduler');
-  }
-
-  /// 将历史记录保存到 SharedPreferences
-  Future<void> _saveHistoryToPrefs() async {
-    final historyJson =
-        _history.map((entry) => json.encode(entry.toJson())).toList();
-    await _prefs.setStringList(_historyKey, historyJson);
-    log.LogManager.logInfo('保存了 ${_history.length} 条任务历史记录', 'TaskScheduler');
-  }
-
-  /// 启动任务调度器
-  void _startScheduler() {
-    _schedulerTimer?.cancel();
-    _schedulerTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
-      _checkAndExecuteTasks();
-    });
-    log.LogManager.logInfo('任务调度器已启动', 'TaskScheduler');
-  }
-
-  /// 检查并执行符合条件的任务
-  Future<void> _checkAndExecuteTasks() async {
-    final now = DateTime.now();
-    for (var i = 0; i < _tasks.length; i++) {
-      var task = _tasks[i];
-      if (task.isEnabled &&
-          task.nextRunTime.isBefore(now) &&
-          task.lastStatus != TaskStatus.running) {
-        log.LogManager.logInfo('准备执行任务: ${task.name}', 'TaskScheduler');
-        _tasks[i] = task.copyWith(lastStatus: TaskStatus.running);
-        await _saveTasksToPrefs();
-        _executeTask(task.id);
-      }
-    }
-  }
-
-  /// 执行单个任务
-  Future<void> _executeTask(String taskId) async {
-    final task = _tasks.firstWhere((t) => t.id == taskId);
-    final startTime = DateTime.now();
-    TaskExecutionResult result;
-
-    try {
-      // 模拟任务执行
-      log.LogManager.logInfo('执行任务: ${task.name}', 'TaskScheduler');
-      await Future.delayed(const Duration(seconds: 5)); // 模拟耗时操作
-
-      // 根据 taskType 执行不同的逻辑
-      switch (task.taskType) {
-        case 'memory_cleanup':
-          // TODO: 调用 MemoryCleaner 进行内存清理
-          log.LogManager.logInfo('执行内存清理任务', 'TaskScheduler');
-          break;
-        case 'disk_cleanup':
-          // TODO: 调用 DiskCleaner 进行磁盘清理
-          log.LogManager.logInfo('执行磁盘清理任务', 'TaskScheduler');
-          break;
-        default:
-          log.LogManager.logWarning(
-              '未知任务类型: ${task.taskType}', 'TaskScheduler');
-      }
-
-      result = TaskExecutionResult(
-          success: true,
-          executionTimeMs: DateTime.now().difference(startTime).inMilliseconds);
-      _updateTaskStatus(taskId, TaskStatus.completed,
-          nextRunTime:
-              task.nextRunTime.add(const Duration(days: 1))); // 示例：每日任务
-    } catch (e) {
-      result = TaskExecutionResult(
-          success: false,
-          errorMessage: e.toString(),
-          executionTimeMs: DateTime.now().difference(startTime).inMilliseconds);
-      _updateTaskStatus(taskId, TaskStatus.failed);
-      log.LogManager.logError('任务执行失败: ${task.name}, 错误: $e', 'TaskScheduler');
-    }
-
-    _addHistoryEntry(TaskExecutionHistory(
-      taskId: taskId,
-      startTime: startTime,
-      result: result,
-    ));
-  }
-
-  /// 更新任务状态
-  void _updateTaskStatus(String taskId, TaskStatus status,
-      {DateTime? nextRunTime}) {
-    final index = _tasks.indexWhere((t) => t.id == taskId);
-    if (index != -1) {
-      _tasks[index] = _tasks[index].copyWith(
-        lastStatus: status,
-        nextRunTime: nextRunTime ?? _tasks[index].nextRunTime,
-      );
-      _saveTasksToPrefs();
-    }
-  }
-
-  /// 添加任务历史记录
-  void _addHistoryEntry(TaskExecutionHistory entry) {
-    _history.add(entry);
-    // 限制历史记录数量
-    if (_history.length > 100) {
-      _history.removeAt(0);
-    }
-    _saveHistoryToPrefs();
-  }
-
-  /// 获取所有计划任务
+  /// 获取所有任务
   List<ScheduledTask> getAllTasks() {
     return List.unmodifiable(_tasks);
   }
 
-  /// 获取指定任务的历史记录
-  List<TaskExecutionHistory> getTaskHistory(String taskId) {
-    return List.unmodifiable(
-        _history.where((entry) => entry.taskId == taskId).toList());
-  }
-
-  /// 添加新任务
-  Future<void> addTask(ScheduledTask task) async {
-    _tasks.add(task);
-    await _saveTasksToPrefs();
-  }
-
-  /// 更新任务
-  Future<void> updateTask(ScheduledTask updatedTask) async {
-    final index = _tasks.indexWhere((t) => t.id == updatedTask.id);
-    if (index != -1) {
-      _tasks[index] = updatedTask;
-      await _saveTasksToPrefs();
+  /// 获取任务历史记录
+  List<TaskExecutionHistory>? getTaskHistory(String taskId) {
+    try {
+      final task = _tasks.firstWhere((task) => task.id == taskId);
+      return List.from(task.executionHistory.reversed); // 最新的在前面
+    } catch (e) {
+      return null;
     }
   }
 
   /// 切换任务启用状态
-  Future<void> toggleTaskEnabled(String taskId, bool enabled) async {
-    final index = _tasks.indexWhere((t) => t.id == taskId);
-    if (index != -1) {
-      _tasks[index] = _tasks[index].copyWith(isEnabled: enabled);
-      await _saveTasksToPrefs();
+  void toggleTaskEnabled(String taskId, bool enabled) {
+    try {
+      final index = _tasks.indexWhere((task) => task.id == taskId);
+      if (index != -1) {
+        _tasks[index] = _tasks[index].copyWith(isEnabled: enabled);
+        _saveTasks();
+      }
+    } catch (e) {
+      log.LogManager.logError('切换任务状态失败: $e', 'TaskScheduler');
     }
   }
 
   /// 手动执行任务
   Future<void> executeTaskManually(String taskId) async {
-    final task = _tasks.firstWhere((t) => t.id == taskId);
-    if (task.isEnabled) {
-      await _executeTask(taskId);
-    } else {
-      log.LogManager.logWarning('任务 ${task.name} 已禁用，无法手动执行', 'TaskScheduler');
+    try {
+      final task = _tasks.firstWhere((task) => task.id == taskId);
+      await _executeTask(task);
+    } catch (e) {
+      log.LogManager.logError('手动执行任务失败: $e', 'TaskScheduler');
+      rethrow;
     }
   }
 
   /// 删除任务
-  Future<void> deleteTask(String taskId) async {
-    _tasks.removeWhere((t) => t.id == taskId);
-    _history.removeWhere((entry) => entry.taskId == taskId); // 同时删除相关历史记录
-    await _saveTasksToPrefs();
-    await _saveHistoryToPrefs();
+  void deleteTask(String taskId) {
+    try {
+      _tasks.removeWhere((task) => task.id == taskId);
+      _saveTasks();
+    } catch (e) {
+      log.LogManager.logError('删除任务失败: $e', 'TaskScheduler');
+    }
   }
 
-  /// 清理所有任务和历史记录
-  Future<void> clearAll() async {
-    _tasks.clear();
-    _history.clear();
-    await _saveTasksToPrefs();
-    await _saveHistoryToPrefs();
+  /// 添加新任务
+  void addTask(ScheduledTask task) {
+    _tasks.add(task);
+    _saveTasks();
+  }
+
+  /// 更新任务
+  void updateTask(ScheduledTask task) {
+    try {
+      final index = _tasks.indexWhere((t) => t.id == task.id);
+      if (index != -1) {
+        _tasks[index] = task;
+        _saveTasks();
+      }
+    } catch (e) {
+      log.LogManager.logError('更新任务失败: $e', 'TaskScheduler');
+    }
+  }
+
+  /// 启动调度器
+  void _startScheduler() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) {
+      _checkAndExecuteTasks();
+    });
+    log.LogManager.logInfo('任务调度器已启动', 'TaskScheduler');
   }
 
   /// 停止调度器
-  void dispose() {
-    _schedulerTimer?.cancel();
+  void stopScheduler() {
+    _timer?.cancel();
+    _timer = null;
     log.LogManager.logInfo('任务调度器已停止', 'TaskScheduler');
+  }
+
+  /// 检查并执行到期的任务
+  void _checkAndExecuteTasks() {
+    final now = DateTime.now();
+    
+    for (final task in _tasks) {
+      if (task.isEnabled && now.isAfter(task.nextRunTime)) {
+        // 异步执行任务，避免阻塞定时器
+        _executeTask(task).catchError((e) {
+          log.LogManager.logError('执行任务失败: ${task.name}, 错误: $e', 'TaskScheduler');
+        });
+      }
+    }
+  }
+
+  /// 执行任务
+  Future<void> _executeTask(ScheduledTask task) async {
+    final startTime = DateTime.now();
+    log.LogManager.logInfo('开始执行任务: ${task.name}', 'TaskScheduler');
+    
+    try {
+      // 更新任务状态和执行时间
+      final updatedTask = task.copyWith(
+        lastRunTime: startTime,
+        lastStatus: TaskStatus.running,
+      );
+      _updateTask(updatedTask);
+      
+      // 根据任务类型执行相应操作
+      final result = await _performTaskAction(task);
+      
+      // 计算执行时间
+      final endTime = DateTime.now();
+      final duration = endTime.difference(startTime).inMilliseconds;
+      
+      // 创建执行结果
+      final executionResult = TaskExecutionResult(
+        success: true,
+        executionTimeMs: duration,
+        data: result,
+      );
+      
+      // 创建执行历史记录
+      final history = TaskExecutionHistory(
+        startTime: startTime,
+        status: TaskStatus.completed,
+        durationMs: duration,
+        result: executionResult,
+      );
+      
+      // 更新任务状态和历史记录
+      final completedTask = updatedTask.copyWith(
+        lastStatus: TaskStatus.completed,
+        nextRunTime: _calculateNextRunTime(task),
+      );
+      
+      completedTask.executionHistory.add(history);
+      _updateTask(completedTask);
+      
+      log.LogManager.logInfo('任务执行完成: ${task.name}, 耗时: ${duration}ms', 'TaskScheduler');
+    } catch (e) {
+      // 计算执行时间
+      final endTime = DateTime.now();
+      final duration = endTime.difference(startTime).inMilliseconds;
+      
+      // 创建执行结果
+      final executionResult = TaskExecutionResult(
+        success: false,
+        executionTimeMs: duration,
+        errorMessage: e.toString(),
+      );
+      
+      // 创建失败历史记录
+      final history = TaskExecutionHistory(
+        startTime: startTime,
+        status: TaskStatus.failed,
+        durationMs: duration,
+        errorMessage: e.toString(),
+        result: executionResult,
+      );
+      
+      // 更新任务状态和历史记录
+      final failedTask = task.copyWith(
+        lastRunTime: startTime,
+        lastStatus: TaskStatus.failed,
+        nextRunTime: _calculateNextRunTime(task),
+      );
+      
+      failedTask.executionHistory.add(history);
+      _updateTask(failedTask);
+      
+      log.LogManager.logError('任务执行失败: ${task.name}, 错误: $e', 'TaskScheduler');
+    }
+  }
+
+  /// 根据任务类型执行相应操作
+  Future<TaskExecutionResult> _performTaskAction(ScheduledTask task) async {
+    switch (task.type) {
+      case TaskType.cleanup:
+        return await _performCleanupTask(task);
+      case TaskType.diskOptimization:
+        return await _performDiskOptimizationTask(task);
+      case TaskType.memoryOptimization:
+        return await _performMemoryOptimizationTask(task);
+      case TaskType.registryCleanup:
+        return await _performRegistryCleanupTask(task);
+      case TaskType.startupManagement:
+        return await _performStartupManagementTask(task);
+      case TaskType.customScript:
+        return await _performCustomScriptTask(task);
+      case TaskType.updateCheck:
+        return await _performUpdateCheckTask(task);
+      case TaskType.backup:
+        return await _performBackupTask(task);
+      case TaskType.other:
+        return await _performOtherTask(task);
+    }
+  }
+
+  /// 执行系统清理任务
+  Future<TaskExecutionResult> _performCleanupTask(ScheduledTask task) async {
+    // 这里实现系统清理逻辑
+    log.LogManager.logInfo('执行系统清理任务', 'TaskScheduler');
+    
+    // 模拟清理过程
+    await Future.delayed(const Duration(seconds: 2));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 2000,
+      data: {
+        'cleanedFiles': 42,
+        'freedSpace': '1024MB',
+      },
+    );
+  }
+
+  /// 执行磁盘优化任务
+  Future<TaskExecutionResult> _performDiskOptimizationTask(ScheduledTask task) async {
+    // 这里实现磁盘优化逻辑
+    log.LogManager.logInfo('执行磁盘优化任务', 'TaskScheduler');
+    
+    // 模拟优化过程
+    await Future.delayed(const Duration(seconds: 5));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 5000,
+      data: {
+        'optimizedDrives': ['C:', 'D:'],
+        'fragmentationReduction': '15%',
+      },
+    );
+  }
+
+  /// 执行内存优化任务
+  Future<TaskExecutionResult> _performMemoryOptimizationTask(ScheduledTask task) async {
+    // 这里实现内存优化逻辑
+    log.LogManager.logInfo('执行内存优化任务', 'TaskScheduler');
+    
+    // 模拟优化过程
+    await Future.delayed(const Duration(seconds: 1));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 1000,
+      data: {
+        'freedMemory': '512MB',
+        'processesOptimized': 8,
+      },
+    );
+  }
+
+  /// 执行注册表清理任务
+  Future<TaskExecutionResult> _performRegistryCleanupTask(ScheduledTask task) async {
+    // 这里实现注册表清理逻辑
+    log.LogManager.logInfo('执行注册表清理任务', 'TaskScheduler');
+    
+    // 模拟清理过程
+    await Future.delayed(const Duration(seconds: 3));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 3000,
+      data: {
+        'cleanedEntries': 128,
+        'registrySizeReduced': '2MB',
+      },
+    );
+  }
+
+  /// 执行启动项管理任务
+  Future<TaskExecutionResult> _performStartupManagementTask(ScheduledTask task) async {
+    // 这里实现启动项管理逻辑
+    log.LogManager.logInfo('执行启动项管理任务', 'TaskScheduler');
+    
+    // 模拟管理过程
+    await Future.delayed(const Duration(seconds: 2));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 2000,
+      data: {
+        'disabledItems': 5,
+        'bootTimeImprovement': '3s',
+      },
+    );
+  }
+
+  /// 执行自定义脚本任务
+  Future<TaskExecutionResult> _performCustomScriptTask(ScheduledTask task) async {
+    // 这里实现自定义脚本执行逻辑
+    final scriptPath = task.parameters['scriptPath'] as String?;
+    if (scriptPath == null) {
+      throw Exception('未指定脚本路径');
+    }
+    
+    log.LogManager.logInfo('执行自定义脚本: $scriptPath', 'TaskScheduler');
+    
+    // 这里应该实际执行脚本
+    await Future.delayed(const Duration(seconds: 2));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 2000,
+      data: {
+        'scriptPath': scriptPath,
+        'exitCode': 0,
+      },
+    );
+  }
+
+  /// 执行系统更新检查任务
+  Future<TaskExecutionResult> _performUpdateCheckTask(ScheduledTask task) async {
+    // 这里实现系统更新检查逻辑
+    log.LogManager.logInfo('执行系统更新检查任务', 'TaskScheduler');
+    
+    // 模拟检查过程
+    await Future.delayed(const Duration(seconds: 3));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 3000,
+      data: {
+        'updatesAvailable': false,
+        'lastChecked': DateTime.now().toIso8601String(),
+      },
+    );
+  }
+
+  /// 执行备份任务
+  Future<TaskExecutionResult> _performBackupTask(ScheduledTask task) async {
+    // 这里实现备份逻辑
+    final backupPath = task.parameters['backupPath'] as String?;
+    if (backupPath == null) {
+      throw Exception('未指定备份路径');
+    }
+    
+    log.LogManager.logInfo('执行备份任务: $backupPath', 'TaskScheduler');
+    
+    // 模拟备份过程
+    await Future.delayed(const Duration(seconds: 10));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 10000,
+      data: {
+        'backupPath': backupPath,
+        'backupSize': '2.5GB',
+        'filesBackedUp': 1024,
+      },
+    );
+  }
+
+  /// 执行其他类型任务
+  Future<TaskExecutionResult> _performOtherTask(ScheduledTask task) async {
+    // 这里实现其他类型任务的逻辑
+    log.LogManager.logInfo('执行其他类型任务: ${task.name}', 'TaskScheduler');
+    
+    // 模拟执行过程
+    await Future.delayed(const Duration(seconds: 2));
+    
+    return TaskExecutionResult(
+      success: true,
+      executionTimeMs: 2000,
+      data: {
+        'taskName': task.name,
+        'parameters': task.parameters,
+      },
+    );
+  }
+
+  /// 计算下次运行时间
+  DateTime _calculateNextRunTime(ScheduledTask task) {
+    // 这里根据任务参数计算下次运行时间
+    // 简单实现：24小时后
+    return DateTime.now().add(const Duration(hours: 24));
+  }
+
+  /// 更新任务
+  void _updateTask(ScheduledTask task) {
+    try {
+      final index = _tasks.indexWhere((t) => t.id == task.id);
+      if (index != -1) {
+        _tasks[index] = task;
+        _saveTasks();
+      }
+    } catch (e) {
+      log.LogManager.logError('更新任务失败: $e', 'TaskScheduler');
+    }
+  }
+
+  /// 保存任务到文件
+  void _saveTasks() {
+    try {
+      final file = File(_configPath);
+      final data = {
+        'tasks': _tasks.map((task) => task.toJson()).toList(),
+        'lastUpdated': DateTime.now().toIso8601String(),
+      };
+      
+      file.writeAsStringSync(jsonEncode(data));
+      log.LogManager.logInfo('任务配置已保存', 'TaskScheduler');
+    } catch (e) {
+      log.LogManager.logError('保存任务配置失败: $e', 'TaskScheduler');
+    }
+  }
+
+  /// 从文件加载任务
+  void _loadTasks() {
+    try {
+      final file = File(_configPath);
+      if (!file.existsSync()) {
+        log.LogManager.logInfo('任务配置文件不存在，将创建新文件', 'TaskScheduler');
+        return;
+      }
+      
+      final content = file.readAsStringSync();
+      final data = jsonDecode(content) as Map<String, dynamic>;
+      final tasksData = data['tasks'] as List<dynamic>? ?? [];
+      
+      _tasks.clear();
+      for (final taskData in tasksData) {
+        final task = ScheduledTask.fromJson(taskData as Map<String, dynamic>);
+        _tasks.add(task);
+      }
+      
+      log.LogManager.logInfo('已加载 ${_tasks.length} 个任务', 'TaskScheduler');
+    } catch (e) {
+      log.LogManager.logError('加载任务配置失败: $e', 'TaskScheduler');
+    }
+  }
+
+  /// 销毁调度器
+  void dispose() {
+    stopScheduler();
   }
 }

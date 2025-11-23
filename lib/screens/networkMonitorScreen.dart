@@ -1,4 +1,4 @@
-/// 文件名: networkMonitorScreen.dart
+﻿/// 文件名: networkMonitorScreen.dart
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:provider/provider.dart';
@@ -18,7 +18,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   // 最大历史点数
   final int _maxHistoryPoints = 30;
   Timer? _refreshTimer;
-  // 闂佹寧鐟ㄩ銈嗙┍閳╁啩绱?
+  // 错误消息
    String? _errorMessage;
 
   @override
@@ -175,7 +175,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
                         const SizedBox(height: 16),
 
-                        // 闂侇偆鍠庣€规娊骞愰崶銊у灱
+                        // 网络速度指标
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
@@ -320,7 +320,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
             const SizedBox(height: 24),
 
-            // 闂侇偄鍊块崢銈夊闯閵娿倓绻嗛柟?
+            // 网络适配器列表
             Card(
               elevation: 4,
               child: Padding(
@@ -418,7 +418,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                                               style: const TextStyle(fontSize: 14)),
                                           Text('速率: ${getSpeed()}',
                                               style: const TextStyle(fontSize: 14)),
-                                          // 缂傚啯鍨甸崣褎绌遍埄鍐х礀闁革腹鍨積tworkInterfaceInfo缂侇偉顔婇懙鎴﹀嫉椤忓懎绲瑰〒?
+                                          // 接口类型信息暂时显示为未知
                                           Text('接口类型: 未知',
                                               style: const TextStyle(fontSize: 14)),
                                         ],

@@ -1,6 +1,6 @@
-// 系统信息页面，显示系统与设备信息
+﻿// 系统信息页面，显示系统与设备信息
 import 'package:flutter/material.dart';
-import '../modules/system_info_monitor.dart';
+import '../modules/systemInfoMonitor.dart';
 
 /// System information screen component
 class SystemInfoScreen extends StatefulWidget {
@@ -39,7 +39,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
       // 简单错误提示
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('加载系统信息失败: $e')),
+          SnackBar(
+            content: Text('加载系统信息失败: $e')
+          ),
         );
       }
     } finally {
@@ -60,9 +62,13 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16, 
+                fontWeight: FontWeight.bold
+              )
+            ),
             const SizedBox(height: 8),
             ...children,
           ],
@@ -78,7 +84,10 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
       child: Row(
         children: [
           Expanded(child: Text(label)),
-          Text(value, style: const TextStyle(color: Colors.black54)),
+          Text(
+            value, 
+            style: const TextStyle(color: Colors.black54)
+          ),
         ],
       ),
     );
@@ -98,25 +107,56 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
           children: [
             if (_loading) const LinearProgressIndicator(minHeight: 2),
             _buildInfoCard('系统', [
-              _buildKV('操作系统', (sys['osName'] ?? '未知').toString()),
-              _buildKV('版本', (sys['osVersion'] ?? '未知').toString()),
-              _buildKV('架构', (sys['architecture'] ?? '未知').toString()),
-              _buildKV('运行时间(秒)', (sys['systemUptime'] ?? 0).toString()),
-              _buildKV('主机名', (sys['hostname'] ?? '未知').toString()),
-              _buildKV('浏览器', (sys['browserInfo'] ?? '').toString()),
+              _buildKV(
+                '操作系统', 
+                (sys['osName'] ?? '未知').toString()
+              ),
+              _buildKV(
+                '版本', 
+                (sys['osVersion'] ?? '未知').toString()
+              ),
+              _buildKV(
+                '架构', 
+                (sys['architecture'] ?? '未知').toString()
+              ),
+              _buildKV(
+                '运行时间(秒)', 
+                (sys['systemUptime'] ?? 0).toString()
+              ),
+              _buildKV(
+                '主机名', 
+                (sys['hostname'] ?? '未知').toString()
+              ),
+              _buildKV(
+                '浏览器', 
+                (sys['browserInfo'] ?? '').toString()
+              ),
             ]),
             _buildInfoCard('硬件', [
-              _buildKV('CPU 型号', (hw['cpuModel'] ?? '未知').toString()),
-              _buildKV('CPU 核心数', (hw['cpuCores'] ?? 0).toString()),
-              _buildKV('内存总量(MB)', (hw['totalMemory'] ?? 0).toString()),
-              _buildKV('可用内存(MB)', (hw['availableMemory'] ?? 0).toString()),
+              _buildKV(
+                'CPU 型号', 
+                (hw['cpuModel'] ?? '未知').toString()
+              ),
+              _buildKV(
+                'CPU 核心数', 
+                (hw['cpuCores'] ?? 0).toString()
+              ),
+              _buildKV(
+                '内存总量(MB)', 
+                (hw['totalMemory'] ?? 0).toString()
+              ),
+              _buildKV(
+                '可用内存(MB)', 
+                (hw['availableMemory'] ?? 0).toString()
+              ),
             ]),
             _buildInfoCard('磁盘', [
               ...(((hw['disks'] ?? []) as List)
                   .cast<Map<String, dynamic>>()
                   .map((d) => _buildKV(
                         (d['mountPoint'] ?? d['name'] ?? '磁盘').toString(),
-                        '总 ${d['totalSpace'] ?? 0} MB / 可用 ${d['freeSpace'] ?? 0} MB',
+                        '总 ${d['totalSpace'] ?? 0} MB / '
+                        '可用 ${d['freeSpace'] ?? 0} MB',
                       ))
                   .toList()),
             ]),
@@ -130,8 +170,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                   .toList()),
             ]),
             _buildInfoCard('显卡/主板', [
-              _buildKV('GPU', (hw['gpuInfo'] ?? '未知').toString()),
-              _buildKV('主板', (hw['motherboard'] ?? '未知').toString()),
+              _buildKV(
+                'GPU', 
+                (hw['gpuInfo'] ?? '未知').toString()
+              ),
+              _buildKV(
+                '主板', 
+                (hw['motherboard'] ?? '未知').toString()
+              ),
             ]),
             const SizedBox(height: 12),
           ],

@@ -1,4 +1,4 @@
-/// 文件名: systemCleanup.dart
+﻿/// 文件名: systemCleanup.dart
 // 系统清理功能主入口文件，使用条件导入处理平台差异
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -137,7 +137,9 @@ class OptimizationResult {
 }
 
 /// 系统清理功能的统一接口实现
-/// 根据当前平台自动选择相应的实现
+/// 
+/// 根据当前平台自动选择相应的实现，提供清理浏览器数据、清理目录、
+/// 管理清理任务等功能。支持进度跟踪和取消操作。
 class SystemCleanup {
   final dynamic _implementation;
 

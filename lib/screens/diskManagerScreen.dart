@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../utils/file_util.dart';
 import '../../modules/log_manager.dart' as log;
@@ -133,7 +133,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                   final volumeName = diskInfo['VolumeName'] ?? '未命名卷';
 
                   /// 判断磁盘类型为SSD或HDD
-                  String diskType = 'HDD';
+                  String diskTypeStr = 'HDD';
                   try {
                     final typeResult = await runExecutableArguments(
                       'powershell',
@@ -144,7 +144,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                     );
                     if (typeResult.stdout.toString().trim().toUpperCase() ==
                         'SSD') {
-                      diskType = 'SSD';
+                      diskTypeStr = 'SSD';
                     }
                   } catch (e) {
                      log.LogManager.logWarning('获取磁盘类型失败: $e', 'DiskManager');
@@ -158,7 +158,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                     name: size > 0 ? '$volumeName ($id:)' : '未知磁盘 ($id:)',
                     totalSize: size,
                     freeSpace: freeSpace,
-                    diskType: diskType,
+                    diskType: diskTypeStr,
                     fileSystem: fileSystem,
                   ));
                 }

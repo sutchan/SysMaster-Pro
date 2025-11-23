@@ -1,7 +1,7 @@
-/// 文件名: systemCleanupWeb.dart
+﻿/// 文件名: systemCleanupWeb.dart
 import 'dart:async';
 import './logManager.dart';
-import './system_cleanup.dart'; // 导入统一的接口和类定义
+import 'systemCleanup.dart'; // 导入统一的接口和类定义
 
 /// SystemCleanup的Web版本实现
 class SystemCleanup {

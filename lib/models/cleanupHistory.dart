@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:core';
 import 'package:path_provider/path_provider.dart';
-import '../services/log_manager.dart' as log;
+import '../modules/logManager.dart' as log;
 
 /// Cleanup history item class
 class CleanupHistoryItem {

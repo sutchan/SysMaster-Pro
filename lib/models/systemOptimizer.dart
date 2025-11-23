@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// Optimization item class
 class OptimizationItem {
@@ -6,12 +6,14 @@ class OptimizationItem {
   final String description;
   final bool isSelected;
   final IconData icon;
+  final OptimizationSeverity severity;
 
   OptimizationItem({
     required this.title,
     required this.description,
     required this.isSelected,
     required this.icon,
+    this.severity = OptimizationSeverity.medium,
   });
 
   OptimizationItem copyWith({
@@ -19,12 +21,14 @@ class OptimizationItem {
     String? description,
     bool? isSelected,
     IconData? icon,
+    OptimizationSeverity? severity,
   }) {
     return OptimizationItem(
       title: title ?? this.title,
       description: description ?? this.description,
       isSelected: isSelected ?? this.isSelected,
       icon: icon ?? this.icon,
+      severity: severity ?? this.severity,
     );
   }
 }
@@ -158,51 +162,100 @@ class OptimizationReport {
   });
 }
 
+/// 垃圾文件类
+class JunkFile {
+  final String id;
+  final String name;
+  final String path;
+  final int sizeBytes;
+  final String category;
+  final DateTime lastAccessed;
+  final bool isSelected;
+
+  JunkFile({
+    required this.id,
+    required this.name,
+    required this.path,
+    required this.sizeBytes,
+    required this.category,
+    required this.lastAccessed,
+    this.isSelected = false,
+  });
+
+  JunkFile copyWith({
+    String? id,
+    String? name,
+    String? path,
+    int? sizeBytes,
+    String? category,
+    DateTime? lastAccessed,
+    bool? isSelected,
+  }) {
+    return JunkFile(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      path: path ?? this.path,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      category: category ?? this.category,
+      lastAccessed: lastAccessed ?? this.lastAccessed,
+      isSelected: isSelected ?? this.isSelected,
+    );
+  }
+}
+
 /// System optimizer state class
 class SystemOptimizerState {
   final List<OptimizationItem> optimizationItems;
   final List<StartupApp> startupApps;
   final List<SystemService> services;
+  final List<JunkFile> junkFiles;
   final bool isLoading;
   final bool isApplying;
   final String? currentOptimizationStep;
   final int cleanProgress;
   final String? error;
   final DateTime? lastOptimizationTime;
+  final int optimizationScore;
 
   SystemOptimizerState({
     this.optimizationItems = const [],
     this.startupApps = const [],
     this.services = const [],
+    this.junkFiles = const [],
     this.isLoading = false,
     this.isApplying = false,
     this.currentOptimizationStep,
     this.cleanProgress = 0,
     this.error,
     this.lastOptimizationTime,
+    this.optimizationScore = 75,
   });
 
   SystemOptimizerState copyWith({
     List<OptimizationItem>? optimizationItems,
     List<StartupApp>? startupApps,
     List<SystemService>? services,
+    List<JunkFile>? junkFiles,
     bool? isLoading,
     bool? isApplying,
     String? currentOptimizationStep,
     int? cleanProgress,
     String? error,
     DateTime? lastOptimizationTime,
+    int? optimizationScore,
   }) {
     return SystemOptimizerState(
       optimizationItems: optimizationItems ?? this.optimizationItems,
       startupApps: startupApps ?? this.startupApps,
       services: services ?? this.services,
+      junkFiles: junkFiles ?? this.junkFiles,
       isLoading: isLoading ?? this.isLoading,
       isApplying: isApplying ?? this.isApplying,
-      currentOptimizationStep: currentOptimizationStep,
+      currentOptimizationStep: currentOptimizationStep ?? this.currentOptimizationStep,
       cleanProgress: cleanProgress ?? this.cleanProgress,
-      error: error,
-      lastOptimizationTime: lastOptimizationTime,
+      error: error ?? this.error,
+      lastOptimizationTime: lastOptimizationTime ?? this.lastOptimizationTime,
+      optimizationScore: optimizationScore ?? this.optimizationScore,
     );
   }
 }

@@ -1,4 +1,4 @@
-/// 文件名: processManagerScreen.dart
+﻿/// 文件名: processManagerScreen.dart
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -56,7 +56,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     });
 
     if (kIsWeb) {
-      // Web骞冲彴娑撳秵鏁幐浣界箻缁嬪顓搁悶?      setState(() {
+      // Web平台不支持进程管理功能
+      setState(() {
         _isLoading = false;
         _processes = [];
         _filteredProcesses = [];
@@ -65,8 +66,10 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       return;
     }
 
-    _processManager = null; // 初始化为 null，避免未就绪时误用      await _loadProcesses();
-      // 设置定时刷新，间隔 3 秒      _refreshTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    _processManager = null; // 初始化为 null，避免未就绪时误用
+    await _loadProcesses();
+    // 设置定时刷新，间隔 3 秒
+    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
       if (mounted) {
         _loadProcesses();
       } else {
@@ -77,21 +80,21 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
 
   Future<void> _loadProcesses() async {
     if (_processManager == null) {
-        // 使用系统 ProcessManager（待接入）
-        // _processManager = ProcessManager();
-        // 鏉╂瑩鍣蜂娇鐢ㄥΟ鈩冨珯鏁版嵁
+      // 使用系统 ProcessManager（待接入）
+      // _processManager = ProcessManager();
+      // 目前使用模拟数据
+      _processes = _generateMockProcesses();
+    } else {
+      try {
+        // 调用 ProcessManager.getProcesses()
+        // _processes = await _processManager.getProcesses();
+        // 目前使用模拟数据
         _processes = _generateMockProcesses();
-      } else {
-        try {
-          // 调用 ProcessManager.getProcesses()
-          // _processes = await _processManager.getProcesses();
-          // 目前使用模拟数据
-          _processes = _generateMockProcesses();
-        } catch (e) {
-          // 婢跺嫮鎮婇柨娆掝嚖
-          debugPrint('加载进程列表错误: $e');
-        }
+      } catch (e) {
+        // 处理错误
+        debugPrint('加载进程列表错误: $e');
       }
+    }
 
     setState(() {
       _isLoading = false;
@@ -100,7 +103,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   }
 
   void _applySearchAndSort() {
-    // 閹兼粎鍌ㄦ潻鍥ㄦ姢
+    // 应用过滤和排序
     List<dynamic> filtered = _processes;
     if (_searchQuery.isNotEmpty) {
       String query = _searchQuery.toLowerCase();
@@ -114,7 +117,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       }).toList();
     }
 
-    // 閹烘帒绨?    switch (_sortBy) {
+    // 排序
+    switch (_sortBy) {
       case 'cpu':
         filtered.sort((a, b) {
           final aCpu = (a['cpuUsage'] as num?) ?? 0;
@@ -144,7 +148,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         });
         break;
       case 'state':
-        // 閹稿鍙庢潻娑氣柤閻樿埖鈧焦甯撴惔蹇ョ礉閸忓牊妯夌粈鐑樻￥閸濆秴绨查惃鍕箻缁?        filtered.sort((a, b) {
+        // 未响应进程排在前面
+        filtered.sort((a, b) {
           bool aIsNotResponding = a['processState'] == processStateZombie;
           bool bIsNotResponding = b['processState'] == processStateZombie;
           if (aIsNotResponding && !bIsNotResponding) return -1;
@@ -153,7 +158,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         });
         break;
       default:
-        // 姒涙顓婚幐濉丳U浣跨敤閻滃洭妾锋惔蹇斿笓鎼?        filtered.sort((a, b) {
+        // 默认按CPU使用率降序排列
+        filtered.sort((a, b) {
           final aCpu = (a['cpuUsage'] as num?) ?? 0;
           final bCpu = (b['cpuUsage'] as num?) ?? 0;
           return bCpu.compareTo(aCpu);
@@ -166,7 +172,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   }
 
   void _viewProcessDetails(dynamic process) {
-    // 閻庡湱鍋熼獮鍥蓟閵壯勭畽閺夆晜绋撻埢鑲╂嫚閿旇棄鍓伴柣銊ュ閳ь剚妲掔欢?    // 閺夆晜鐟╅崳鐑藉矗椤忓懏笑濞戞挴鍋撳☉鎿冧簻瀹曠増鎷呭鍥跺剨
+    // 显示进程详情对话框
+    // 在对话框中显示进程的详细信息
     showDialog(
       context: context,
       builder: (context) {
@@ -228,21 +235,21 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     return _mapPriorityText(priority);
     switch (priority) {
       case processPriorityLow:
-        return '娴?;
+        return '低';
       case processPriorityBelowNormal:
-        return '娴ｅ簼绨锝呯埗';
+        return '低于正常';
       case processPriorityNormal:
-        return '濮濓絽鐖?;
+        return '正常';
       case processPriorityAboveNormal:
-        return '妤傛ü绨锝呯埗';
+        return '高于正常';
       case processPriorityHigh:
-        return '妤?;
+        return '高';
       case processPriorityRealtime:
-        return '鐎圭偞妞?;
+        return '实时';
       case processPriorityIdle:
-        return '缁屾椽妫?;
+        return '空闲';
       default:
-        return '閺堫亞鐓?;
+        return '未知';
     }
   }
 
@@ -300,14 +307,17 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         setState(() {
           _isLoading = true;
         });
-        // 鐎圭偤妾娇鐢ㄩ弮璺虹安鐠囥儴鐨熼悽鈺沺rocessManager.terminateProcess()
+        // 使用系统ProcessManager的terminateProcess()方法
         // await _processManager.terminateProcess(processId, force);
-        // 濡剝瀚欐潻娑氣柤缂佸牊顒?        await Future.delayed(const Duration(milliseconds: 500));
-        // 闁插秵鏌婇崝鐘烘祰鏉╂稓鈻奸崚妤勩€?        await _loadProcesses();
-        // 閺勫墽銇氭垚鍔熷☉鍫熶紖
+        // 模拟进程终止
+        await Future.delayed(const Duration(milliseconds: 500));
+        // 重新加载进程列表
+        await _loadProcesses();
+        // 显示成功消息
         _showSuccessMessage('进程${force ? '强制' : ''}终止成功');
       } catch (e) {
-        // 閺勫墽銇氶柨娆掝嚖濞戝牊浼?        _showErrorMessage('终止进程失败: $e');
+        // 显示错误消息
+        _showErrorMessage('终止进程失败: $e');
       } finally {
         if (mounted) {
           setState(() {
@@ -323,16 +333,17 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       setState(() {
         _isLoading = true;
       });
-      // 鐎圭偤妾娇鐢ㄩ弮璺虹安鐠囥儴鐨熼悽鈺沺rocessManager.checkForUnresponsiveProcesses()
+      // 使用系统ProcessManager的checkForUnresponsiveProcesses()
         // final unresponsiveCount = await _processManager.checkForUnresponsiveProcesses();
-        // 濡剝瀚欏Λ鈧ù瀣￥閸濆秴绨叉潻娑氣柤
+        // 模拟检查未响应进程
         await Future.delayed(const Duration(seconds: 2));
         final unresponsiveCount = _processes.where((p) => p['processState'] == processStateZombie).length;
         setState(() {
           _unresponsiveProcessCount = unresponsiveCount;
           _isLoading = false;
         });
-        // 閺勫墽銇氬Λ鈧ù瀣波閺?      if (unresponsiveCount > 0) {
+        // 显示检查结果
+        if (unresponsiveCount > 0) {
           _showInfoMessage('检测到 $unresponsiveCount 个未响应进程');
         } else {
           _showInfoMessage('没有检测到未响应进程');
@@ -392,7 +403,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   }
 
   List<Map<String, dynamic>> _generateMockProcesses() {
-    // 鐢熸垚濡剝瀚欐潻娑氣柤鏁版嵁
+    // 生成模拟进程数据
     return [
       {
         'processId': '1234',
@@ -467,7 +478,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // 闁瑰吋绮庨崒銊ヮ浖?            TextField(
+            // 搜索框
+            TextField(
               decoration: const InputDecoration(
                 labelText: '搜索进程',
                 prefixIcon: Icon(Icons.search),
@@ -482,7 +494,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 缁崵绮烘潻娑氣柤閺勫墽銇氬鈧崗?            Row(
+            // 系统进程显示开关
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('仅显示系统进程'),
@@ -499,7 +512,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 鏉╂稓鈻肩紒鐔活吀娣団剝浼?            Card(
+            // 统计信息
+            Card(
               elevation: 2,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -521,7 +535,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 闁瑰灝绉崇紞鏃堝箰婢舵劖灏?            Row(
+            // 操作按钮
+            Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 ElevatedButton(
@@ -538,7 +553,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 閺夆晜绋撻埢濂稿礆濡ゅ嫨鈧?            Expanded(
+            // 进程列表
+            Expanded(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _filteredProcesses.isEmpty

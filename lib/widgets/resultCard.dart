@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// Maintenance result card widget
 class ResultCard extends StatelessWidget {
@@ -72,21 +72,21 @@ class ResultCard extends StatelessWidget {
   }
 
   String _formatDate(dynamic dateValue) {
-    DateTime date;
+    DateTime formattedDate;
     if (dateValue is String && dateValue.isNotEmpty) {
       try {
-        date = DateTime.parse(dateValue);
+        formattedDate = DateTime.parse(dateValue);
       } catch (_) {
         return 'Unknown Time';
       }
     } else if (dateValue is DateTime) {
-      date = dateValue;
+      formattedDate = dateValue;
     } else {
       return 'Unknown Time';
     }
 
     final now = DateTime.now();
-    final diff = now.difference(date);
+    final diff = now.difference(formattedDate);
 
     if (diff.inDays > 0) {
       return '${diff.inDays} days ago';

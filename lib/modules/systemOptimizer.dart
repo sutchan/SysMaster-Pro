@@ -1,9 +1,9 @@
-/// 文件名: systemOptimizer.dart
+﻿/// 文件名: systemOptimizer.dart
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:process_run/process_run.dart';
 import '../utils/logManager.dart';
-import '../modules/memoryCleaner.dart' as memory_cleaner;
+import '../modules/process_manager.dart' as process_manager;
 import '../modules/memory_cleaner.dart' show OperationCanceledError;
 import '../modules/process_manager.dart';
 import '../modules/systemCleanup.dart' as cleanup;
@@ -86,8 +86,12 @@ class CpuOptimizationResult {
 }
 
 /// 系统优化器类
+/// 系统优化器类
+/// 
+/// 负责执行各种系统优化任务，包括内存优化、启动项优化、服务优化、
+/// 磁盘清理、网络优化和CPU优化等。支持取消操作和进度跟踪。
 class SystemOptimizer {
-  late memory_cleaner.MemoryCleaner _memoryCleaner;
+  late process_manager.ProcessManager _memoryCleaner;
   late ProcessManager _processManager;
   bool _operationCanceled = false;
 
@@ -95,7 +99,7 @@ class SystemOptimizer {
   SystemOptimizer() {
     LogManager.logInfo('系统优化器初始化开始', 'SystemOptimizer');
     // 初始化优化所需的异步工具
-    _memoryCleaner = memory_cleaner.MemoryCleaner();
+    _memoryCleaner = process_manager.ProcessManager();
     _processManager = ProcessManager();
   }
   
@@ -849,48 +853,48 @@ class SystemOptimizer {
     }
   }
 
-  // 映射AppConfig的MemoryCleanLevel到MemoryCleaner的MemoryCleanLevel
-  memory_cleaner.MemoryCleanLevel _mapToMemoryCleanerLevel(dynamic level) {
+  // 映射AppConfig的MemoryCleanLevel到ProcessManager的ProcessCleanLevel
+  process_manager.ProcessCleanLevel _mapToMemoryCleanerLevel(dynamic level) {
     switch (level.toString()) {
       case 'MemoryCleanLevel.light':
-        return memory_cleaner.MemoryCleanLevel.light;
+        return process_manager.ProcessCleanLevel.light;
       case 'MemoryCleanLevel.aggressive':
-        return memory_cleaner.MemoryCleanLevel.aggressive;
+        return process_manager.ProcessCleanLevel.aggressive;
       default:
-        return memory_cleaner.MemoryCleanLevel.normal;
+        return process_manager.ProcessCleanLevel.normal;
     }
   }
 
-  // 映射AppConfig的CleanupType到MemoryCleaner的CleanupType
-  List<memory_cleaner.CleanupType> _mapToMemoryCleanerTypes(
+  // 映射AppConfig的CleanupType到ProcessManager的CleanupType
+  List<process_manager.CleanupType> _mapToMemoryCleanerTypes(
       List<dynamic> types, dynamic level) {
-    final result = <memory_cleaner.CleanupType>[];
+    final result = <process_manager.CleanupType>[];
 
     // 处理默认的清理类型
     result.addAll([
-      memory_cleaner.CleanupType.fileSystemCache,
-      memory_cleaner.CleanupType.systemServicesCache,
-      memory_cleaner.CleanupType.tempFiles,
+      process_manager.CleanupType.fileSystemCache,
+      process_manager.CleanupType.systemServicesCache,
+      process_manager.CleanupType.tempFiles,
     ]);
 
     // 根据清理级别添加额外的类型
     if (level.toString() != 'MemoryCleanLevel.light') {
-      result.add(memory_cleaner.CleanupType.processWorkingSet);
+      result.add(process_manager.CleanupType.processWorkingSet);
     }
 
     if (level.toString() == 'MemoryCleanLevel.aggressive') {
-      result.add(memory_cleaner.CleanupType.pageFile);
+      result.add(process_manager.CleanupType.pageFile);
     }
 
     // 根据用户选择的特定类型添加清理项目
     if (types.contains('temporaryFiles')) {
-      result.add(memory_cleaner.CleanupType.tempFiles);
+      result.add(process_manager.CleanupType.tempFiles);
     }
     if (types.contains('cacheFiles')) {
-      result.add(memory_cleaner.CleanupType.fileSystemCache);
+      result.add(process_manager.CleanupType.fileSystemCache);
     }
     if (types.contains('memory')) {
-      result.add(memory_cleaner.CleanupType.processWorkingSet);
+      result.add(process_manager.CleanupType.processWorkingSet);
     }
     // 确保我们不会添加重复的值
 

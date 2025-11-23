@@ -1,4 +1,4 @@
-/// 文件名: permissionUtils.dart
+﻿/// 文件名: permissionUtils.dart
 /// 版本号: 1.0.0
 /// 更新日期: 2025-11-22
 /// 描述: 权限工具类，用于检查和请求系统权限（如管理员权限或sudo权限）。
@@ -26,12 +26,14 @@ class PermissionUtils {
     try {
       // 尝试执行一个需要管理员权限的命令，例如修改系统时间
       // 注意：这里使用一个相对安全的命令进行测试，实际应用中可能需要更精确的判断
-      final result = await run('net session',
-          runInShell: true,
-          stdout: null, // 不输出到控制台
-          stderr: null, // 不输出到控制台
-          workingDirectory: io.Directory.current.path);
-      return result.exitCode == 0;
+      final results = await run(
+        'net session',
+        runInShell: true,
+        stdout: null, // 不输出到控制台
+        stderr: null, // 不输出到控制台
+        workingDirectory: io.Directory.current.path
+      );
+      return results.isNotEmpty && results.first.exitCode == 0;
     } catch (e) {
       log.LogManager.logError('检查管理员权限失败: $e', 'PermissionUtils');
       return false;
@@ -56,12 +58,15 @@ class PermissionUtils {
       // 实际的UAC提升通常需要重新启动应用程序或使用特定的COM接口
       // 这里仅作示意，不保证能直接弹出UAC提示并提升当前进程权限
       // 更好的做法是启动一个新进程并以管理员身份运行
-      final result = await run('powershell -Command "Start-Process \"${io.Platform.resolvedExecutable}\" -Verb RunAs"',
-          runInShell: true,
-          stdout: null,
-          stderr: null,
-          workingDirectory: io.Directory.current.path);
-      return result.exitCode == 0;
+      final results = await run(
+        'powershell -Command "Start-Process \"'
+        '${io.Platform.resolvedExecutable}\" -Verb RunAs"',
+        runInShell: true,
+        stdout: null,
+        stderr: null,
+        workingDirectory: io.Directory.current.path
+      );
+      return results.isNotEmpty && results.first.exitCode == 0;
     } catch (e) {
       log.LogManager.logError('请求管理员权限失败: $e', 'PermissionUtils');
       return false;
@@ -79,12 +84,14 @@ class PermissionUtils {
     }
     try {
       // 尝试执行一个无密码的sudo命令，例如sudo -n true
-      final result = await run('sudo -n true',
-          runInShell: true,
-          stdout: null,
-          stderr: null,
-          workingDirectory: io.Directory.current.path);
-      return result.exitCode == 0;
+      final results = await run(
+        'sudo -n true',
+        runInShell: true,
+        stdout: null,
+        stderr: null,
+        workingDirectory: io.Directory.current.path
+      );
+      return results.isNotEmpty && results.first.exitCode == 0;
     } catch (e) {
       log.LogManager.logError('检查sudo权限失败: $e', 'PermissionUtils');
       return false;
@@ -104,12 +111,14 @@ class PermissionUtils {
       log.LogManager.logInfo('尝试请求sudo权限...', 'PermissionUtils');
       // 实际的sudo密码提示需要用户交互，这里仅作示意
       // 更好的做法是启动一个新进程并以sudo身份运行
-      final result = await run('sudo -S true', // -S 从标准输入读取密码
-          runInShell: true,
-          stdout: null,
-          stderr: null,
-          workingDirectory: io.Directory.current.path);
-      return result.exitCode == 0;
+      final results = await run(
+        'sudo -S true', // -S 从标准输入读取密码
+        runInShell: true,
+        stdout: null,
+        stderr: null,
+        workingDirectory: io.Directory.current.path
+      );
+      return results.isNotEmpty && results.first.exitCode == 0;
     } catch (e) {
       log.LogManager.logError('请求sudo权限失败: $e', 'PermissionUtils');
       return false;

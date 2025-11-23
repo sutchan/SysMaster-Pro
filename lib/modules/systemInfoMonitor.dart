@@ -1,7 +1,7 @@
-import 'dart:io' as io;
+﻿import 'dart:io' as io;
 import 'package:flutter/foundation.dart';
-import 'package:sysmaster_pro/utils/system_monitor_util.dart';
-import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/utils/systemMonitorUtil.dart';
+import 'package:sysmaster_pro/modules/logManager.dart';
 
 /// 系统信息类，存储操作系统相关信息
 class SystemInfo {

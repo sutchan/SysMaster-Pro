@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/startup_manager_provider.dart';
 import '../models/startup_app.dart';
@@ -275,7 +275,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
             if (_hasError)
               Card(
                 elevation: 4,
-                color: Colors.red.withOpacity(0.1),
+                color: Colors.red.withValues(alpha: 0.1),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -450,7 +450,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: _getRiskColor(riskLevel).withOpacity(0.2),
+                                        color: _getRiskColor(riskLevel).withValues(alpha: 0.2),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Text(

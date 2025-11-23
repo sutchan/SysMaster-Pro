@@ -1,18 +1,40 @@
-/// 文件名: serviceManagerUtil.dart
+﻿/// 文件名: serviceManagerUtil.dart
+/// 
+/// 版本: 1.0.3
+/// 更新日期: 2025-11-22
+/// 描述: 系统服务管理工具类，提供系统服务的启动、停止和状态查询功能
+/// 支持Windows、Linux和macOS平台的服务管理
+
 import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 import '../modules/logManager.dart' as log;
 
-/// Service information model class
+/// 服务信息模型类
+/// 
+/// 用于存储系统服务的基本信息，包括名称、显示名称、描述、状态、启动类型和进程ID
 class ServiceInfo {
-  final String name;          // Service name
-  final String displayName;   // Service display name
-  final String description;   // Service description
-  final String status;        // Service status (Running, Stopped, etc.)
-  final String startupType;   // Service startup type (Automatic, Manual, Disabled)
-  final int pid;              // Service process ID
+  /// 服务名称
+  final String name;          
+  /// 服务显示名称
+  final String displayName;   
+  /// 服务描述
+  final String description;   
+  /// 服务状态（Running、Stopped等）
+  final String status;        
+  /// 服务启动类型（Automatic、Manual、Disabled）
+  final String startupType;   
+  /// 服务进程ID
+  final int pid;              
 
+  /// 创建服务信息对象
+  /// 
+  /// [name] 服务名称
+  /// [displayName] 服务显示名称
+  /// [description] 服务描述
+  /// [status] 服务状态
+  /// [startupType] 服务启动类型
+  /// [pid] 服务进程ID
   ServiceInfo({
     required this.name,
     required this.displayName,
@@ -28,11 +50,15 @@ class ServiceInfo {
   }
 }
 
-/// Service management utility class
-/// Used to manage system service startup, shutdown and status queries
-/// Supports service management on different platforms
+/// 服务管理工具类
+/// 
+/// 用于管理系统服务的启动、停止和状态查询
+/// 支持Windows、Linux和macOS平台的服务管理
 class ServiceManagerUtil {
-  /// Get system service list
+  /// 获取系统服务列表
+  /// 
+  /// 返回当前系统中的所有服务信息列表
+  /// 根据不同平台调用相应的实现方法
   static Future<List<ServiceInfo>> getServices() async {
     try {
       if (Platform.isWindows) {
@@ -50,7 +76,11 @@ class ServiceManagerUtil {
     }
   }
 
-  /// Get Windows system services
+  /// 获取Windows系统服务
+  /// 
+  /// 使用PowerShell命令获取Windows系统服务信息
+  /// 解析JSON输出并转换为ServiceInfo对象列表
+  /// 返回Windows系统服务列表
   static Future<List<ServiceInfo>> _getWindowsServices() async {
     try {
       // Use PowerShell to get Windows system services
@@ -58,7 +88,8 @@ class ServiceManagerUtil {
         'powershell',
         [
           '-Command',
-          'Get-Service | Select-Object Name, DisplayName, Status, StartType, Description | ConvertTo-Json'
+          'Get-Service | Select-Object Name, DisplayName, Status, '
+          'StartType, Description, ProcessId | ConvertTo-Json'
         ],
         runInShell: true,
       );
@@ -107,7 +138,11 @@ class ServiceManagerUtil {
         }
       }
 
-      log.LogManager.logInfo('Successfully retrieved Windows system services, found ${services.length} services', 'ServiceManagerUtil');
+      log.LogManager.logInfo(
+        'Successfully retrieved Windows system services, '
+        'found ${services.length} services',
+        'ServiceManagerUtil'
+      );
       return services;
     } catch (e) {
       log.LogManager.logError('Error getting Windows system services: $e', 'ServiceManagerUtil');
@@ -115,13 +150,23 @@ class ServiceManagerUtil {
     }
   }
 
-  /// Get services on Linux platform  
+  /// 获取Linux平台的服务
+  /// 
+  /// 使用systemctl命令获取Linux系统服务信息
+  /// 解析JSON输出并转换为ServiceInfo对象列表
+  /// 如果systemctl命令失败，将使用备用方法获取服务信息
+  /// 返回Linux系统服务列表
   static Future<List<ServiceInfo>> _getLinuxServices() async {
     try {
       // Use systemctl to get service information      
       final process = await Process.start(
         'systemctl',
-        ['list-units', '--type=service', '--all', '--output=json'],
+        [
+          'list-units',
+          '--type=service',
+          '--all',
+          '--output=json'
+        ],
         runInShell: true,
       );
 
@@ -137,8 +182,12 @@ class ServiceManagerUtil {
 
       final exitCode = await process.exitCode;
       if (exitCode != 0) {
-        // Log warning if systemctl fails and fallback to alternative method       
-        log.LogManager.logWarning('systemctl command failed, falling back to alternative method to get service information', 'ServiceManagerUtil');
+        // Log warning if systemctl fails and fallback to alternative method
+        log.LogManager.logWarning(
+          'systemctl command failed, falling back to alternative method '
+          'to get service information',
+          'ServiceManagerUtil'
+        );
         return _getLinuxServicesFallback();
       }
 
@@ -152,7 +201,7 @@ class ServiceManagerUtil {
             final serviceName = item['unit']?.toString() ?? 'Unknown';
             final status = item['active_state']?.toString() ?? 'Unknown';
             
-            // Get service description            
+            // Get service description and startup type            
             final description = await _getLinuxServiceDescription(serviceName);
             final startupType = await _getLinuxServiceStartupType(serviceName);
             
@@ -169,7 +218,10 @@ class ServiceManagerUtil {
         }
       }
 
-      log.LogManager.logInfo('Successfully retrieved Linux services: ${services.length} services found', 'ServiceManagerUtil');
+      log.LogManager.logInfo(
+        'Successfully retrieved Linux services: ${services.length} services found',
+        'ServiceManagerUtil'
+      );
       return services;
     } catch (e) {
       log.LogManager.logError('Error getting Linux services: $e', 'ServiceManagerUtil');
@@ -177,7 +229,11 @@ class ServiceManagerUtil {
     }
   }
 
-  /// Get services on Linux platform using fallback method
+  /// 使用备用方法获取Linux平台的服务
+  /// 
+  /// 当systemctl命令不可用时，使用service命令获取服务信息
+  /// 解析命令输出并转换为ServiceInfo对象列表
+  /// 返回Linux系统服务列表
   static Future<List<ServiceInfo>> _getLinuxServicesFallback() async {
     try {
       // Use service command to get service information
@@ -220,12 +276,19 @@ class ServiceManagerUtil {
 
       return services;
     } catch (e) {
-      log.LogManager.logError('Error getting Linux services using fallback method: $e', 'ServiceManagerUtil');
+      log.LogManager.logError(
+        'Error getting Linux services using fallback method: $e',
+        'ServiceManagerUtil'
+      );
       return [];
     }
   }
 
-  /// Get services on macOS platform
+  /// 获取macOS平台的服务
+  /// 
+  /// 使用launchctl命令获取macOS系统服务信息
+  /// 解析命令输出并转换为ServiceInfo对象列表
+  /// 返回macOS系统服务列表
   static Future<List<ServiceInfo>> _getMacOSServices() async {
     try {
       // Use launchctl to get service information
@@ -241,19 +304,19 @@ class ServiceManagerUtil {
       });
 
       final services = <ServiceInfo>[];
-      final lines = output.toString().split('\n').skip(1); // Skip header line     
+      final lines = output.toString().split('\n').skip(1); // Skip header line
       for (var line in lines) {
         if (line.trim().isNotEmpty) {
           final parts = line.trim().split(RegExp('\\s+'));
           if (parts.length >= 3) {
             final pid = int.tryParse(parts[0]) ?? 0;
-            // Parse status from PID           
+            // Parse status from PID
             final serviceName = parts[2];
             
             final service = ServiceInfo(
               name: serviceName,
               displayName: serviceName,
-              description: '', // Description not available through this method             
+              description: '', // Description not available through this method
               status: pid > 0 ? 'Running' : 'Stopped',
               startupType: 'Automatic', // Startup type defaults to Automatic for macOS services
               pid: pid,
@@ -263,7 +326,10 @@ class ServiceManagerUtil {
         }
       }
 
-      log.LogManager.logInfo('Successfully retrieved macOS services: ${services.length} services found', 'ServiceManagerUtil');
+      log.LogManager.logInfo(
+        'Successfully retrieved macOS services: ${services.length} services found',
+        'ServiceManagerUtil'
+      );
       return services;
     } catch (e) {
       log.LogManager.logError('Error getting macOS services: $e', 'ServiceManagerUtil');
@@ -271,7 +337,11 @@ class ServiceManagerUtil {
     }
   }
 
-  /// Start system service
+  /// 启动系统服务
+  /// 
+  /// 根据当前平台调用相应的服务启动方法
+  /// [serviceName] 要启动的服务名称
+  /// 返回true表示启动成功，false表示启动失败
   static Future<bool> startService(String serviceName) async {
     try {
       if (Platform.isWindows) {
@@ -284,12 +354,19 @@ class ServiceManagerUtil {
         throw UnsupportedError('Unsupported platform');
       }
     } catch (e) {
-      log.LogManager.logError('Failed to start service $serviceName: $e', 'ServiceManagerUtil');
+      log.LogManager.logError(
+        'Failed to start service $serviceName: $e',
+        'ServiceManagerUtil'
+      );
       return false;
     }
   }
 
-  /// Stop system service
+  /// 停止系统服务
+  /// 
+  /// 根据当前平台调用相应的服务停止方法
+  /// [serviceName] 要停止的服务名称
+  /// 返回true表示停止成功，false表示停止失败
   static Future<bool> stopService(String serviceName) async {
     try {
       if (Platform.isWindows) {
@@ -302,12 +379,20 @@ class ServiceManagerUtil {
         throw UnsupportedError('Unsupported platform');
       }
     } catch (e) {
-      log.LogManager.logError('Failed to stop service $serviceName: $e', 'ServiceManagerUtil');
+      log.LogManager.logError(
+        'Failed to stop service $serviceName: $e',
+        'ServiceManagerUtil'
+      );
       return false;
     }
   }
 
-  /// Change service startup type
+  /// 更改服务启动类型
+  /// 
+  /// 根据当前平台调用相应的服务启动类型更改方法
+  /// [serviceName] 要更改的服务名称
+  /// [newType] 新的启动类型（Automatic、Manual、Disabled）
+  /// 返回true表示更改成功，false表示更改失败
   static Future<bool> changeServiceStartupType(String serviceName, String newType) async {
     try {
       if (Platform.isWindows) {
@@ -320,12 +405,19 @@ class ServiceManagerUtil {
         throw UnsupportedError('Unsupported platform');
       }
     } catch (e) {
-      log.LogManager.logError('Failed to change service startup type $serviceName -> $newType: $e', 'ServiceManagerUtil');
+      log.LogManager.logError(
+        'Failed to change service startup type $serviceName -> $newType: $e',
+        'ServiceManagerUtil'
+      );
       return false;
     }
   }
 
-  /// Start Windows system service
+  /// 启动Windows系统服务
+  /// 
+  /// 使用PowerShell命令启动指定的Windows服务
+  /// [serviceName] 要启动的服务名称
+  /// 返回true表示启动成功，false表示启动失败
   static Future<bool> _startWindowsService(String serviceName) async {
     final process = await Process.start(
       'powershell',
@@ -337,7 +429,11 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Stop Windows system service
+  /// 停止Windows系统服务
+  /// 
+  /// 使用PowerShell命令停止指定的Windows服务
+  /// [serviceName] 要停止的服务名称
+  /// 返回true表示停止成功，false表示停止失败
   static Future<bool> _stopWindowsService(String serviceName) async {
     final process = await Process.start(
       'powershell',
@@ -349,8 +445,16 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Change Windows system service startup type
-  static Future<bool> _changeWindowsServiceStartupType(String serviceName, String newType) async {
+  /// 更改Windows系统服务启动类型
+  /// 
+  /// 使用PowerShell命令更改指定Windows服务的启动类型
+  /// [serviceName] 要更改的服务名称
+  /// [newType] 新的启动类型（Automatic、Manual、Disabled）
+  /// 返回true表示更改成功，false表示更改失败
+  static Future<bool> _changeWindowsServiceStartupType(
+    String serviceName, 
+    String newType
+  ) async {
     // Map startup type to Windows equivalent
     String windowsType;
     switch (newType) {
@@ -369,7 +473,10 @@ class ServiceManagerUtil {
 
     final process = await Process.start(
       'powershell',
-      ['-Command', 'Set-Service -Name "$serviceName" -StartupType $windowsType'],
+      [
+        '-Command', 
+        'Set-Service -Name "$serviceName" -StartupType $windowsType'
+      ],
       runInShell: true,
     );
     
@@ -377,11 +484,18 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Start Linux system service
+  /// 启动Linux系统服务
+  /// 
+  /// 使用systemctl命令启动指定的Linux服务
+  /// [serviceName] 要启动的服务名称
+  /// 返回true表示启动成功，false表示启动失败
   static Future<bool> _startLinuxService(String serviceName) async {
     final process = await Process.start(
       'systemctl',
-      ['start', serviceName],
+      [
+        'start', 
+        serviceName
+      ],
       runInShell: true,
     );
     
@@ -389,11 +503,18 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Stop Linux system service
+  /// 停止Linux系统服务
+  /// 
+  /// 使用systemctl命令停止指定的Linux服务
+  /// [serviceName] 要停止的服务名称
+  /// 返回true表示停止成功，false表示停止失败
   static Future<bool> _stopLinuxService(String serviceName) async {
     final process = await Process.start(
       'systemctl',
-      ['stop', serviceName],
+      [
+        'stop', 
+        serviceName
+      ],
       runInShell: true,
     );
     
@@ -401,8 +522,16 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Change Linux system service startup type
-  static Future<bool> _changeLinuxServiceStartupType(String serviceName, String newType) async {
+  /// 更改Linux系统服务启动类型
+  /// 
+  /// 使用systemctl命令更改指定Linux服务的启动类型
+  /// [serviceName] 要更改的服务名称
+  /// [newType] 新的启动类型（Automatic、Manual、Disabled）
+  /// 返回true表示更改成功，false表示更改失败
+  static Future<bool> _changeLinuxServiceStartupType(
+    String serviceName, 
+    String newType
+  ) async {
     String command;
     switch (newType) {
       case 'Automatic':
@@ -421,7 +550,10 @@ class ServiceManagerUtil {
 
     final process = await Process.start(
       'systemctl',
-      [command, serviceName],
+      [
+        command, 
+        serviceName
+      ],
       runInShell: true,
     );
     
@@ -429,7 +561,11 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Start macOS system service
+  /// 启动macOS系统服务
+  /// 
+  /// 使用launchctl命令启动指定的macOS服务
+  /// [serviceName] 要启动的服务名称
+  /// 返回true表示启动成功，false表示启动失败
   static Future<bool> _startMacOSService(String serviceName) async {
     final process = await Process.start(
       'launchctl',
@@ -441,7 +577,11 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Stop macOS system service
+  /// 停止macOS系统服务
+  /// 
+  /// 使用launchctl命令停止指定的macOS服务
+  /// [serviceName] 要停止的服务名称
+  /// 返回true表示停止成功，false表示停止失败
   static Future<bool> _stopMacOSService(String serviceName) async {
     final process = await Process.start(
       'launchctl',
@@ -453,19 +593,38 @@ class ServiceManagerUtil {
     return exitCode == 0;
   }
 
-  /// Change macOS system service startup type
-  static Future<bool> _changeMacOSServiceStartupType(String serviceName, String newType) async {
+  /// 更改macOS系统服务启动类型
+  /// 
+  /// macOS平台不支持直接更改服务启动类型
+  /// [serviceName] 要更改的服务名称
+  /// [newType] 新的启动类型
+  /// 返回false表示不支持此操作
+  static Future<bool> _changeMacOSServiceStartupType(
+    String serviceName, 
+    String newType
+  ) async {
     // macOS doesn't support changing service startup type directly
-    log.LogManager.logWarning('macOS platform does not support changing service startup type directly', 'ServiceManagerUtil');
+    log.LogManager.logWarning(
+      'macOS platform does not support changing service startup type directly',
+      'ServiceManagerUtil'
+    );
     return false;
   }
 
-  /// Get Linux system service description
+  /// 获取Linux系统服务描述
+  /// 
+  /// 使用systemctl命令获取指定Linux服务的描述信息
+  /// [serviceName] 服务名称
+  /// 返回服务描述文本，获取失败返回空字符串
   static Future<String> _getLinuxServiceDescription(String serviceName) async {
     try {
       final process = await Process.start(
         'systemctl',
-        ['show', serviceName, '--property=Description'],
+        [
+          'show', 
+          serviceName, 
+          '--property=Description'
+        ],
         runInShell: true,
       );
 
@@ -484,7 +643,11 @@ class ServiceManagerUtil {
     }
   }
 
-  /// Get Linux system service startup type
+  /// 获取Linux系统服务启动类型
+  /// 
+  /// 使用systemctl命令获取指定Linux服务的启动类型
+  /// [serviceName] 服务名称
+  /// 返回启动类型（Automatic、Manual、Disabled），获取失败返回Unknown
   static Future<String> _getLinuxServiceStartupType(String serviceName) async {
     try {
       final process = await Process.start(
@@ -507,7 +670,11 @@ class ServiceManagerUtil {
     }
   }
 
-  /// Map Windows system service startup type
+  /// 映射Windows系统服务启动类型
+  /// 
+  /// 将Windows系统服务的原始启动类型转换为标准化的启动类型
+  /// [startType] Windows系统服务的原始启动类型
+  /// 返回标准化的启动类型（Automatic、Manual、Disabled或Unknown）
   static String _mapWindowsStartType(String? startType) {
     switch (startType) {
       case 'Automatic':
@@ -522,7 +689,11 @@ class ServiceManagerUtil {
     }
   }
 
-  /// Parse JSON string
+  /// 解析JSON字符串
+  /// 
+  /// 将JSON字符串解析为Dart对象
+  /// [jsonString] 要解析的JSON字符串
+  /// 返回解析后的Dart对象，解析失败抛出FormatException异常
   static dynamic _parseJson(String jsonString) {
     try {
       return json.decode(jsonString);

@@ -1,7 +1,7 @@
-/// 文件名: processManager.dart
+﻿/// 文件名: processManager.dart
 /// 版本号: 1.0.3
 /// 更新日期: 2025-11-22
-/// 描述: 内存清理模块，负责系统内存的分析、清理和优化。
+/// 描述: 进程管理模块，负责系统进程的管理和优化。
 import 'dart:async';
 import 'dart:math'; // 用于 max/min
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -16,7 +16,6 @@ import '../utils/permissionUtils.dart';
 // import '../modules/systemOptimizer.dart'; // 似乎未使用，暂时注释
 
 import 'dart:ffi';
-import 'package:ffi/ffi.dart';
 
 // 仅在 Windows 平台有效，需要通过条件判断使用
 import 'package:win32/win32.dart';
@@ -44,11 +43,11 @@ enum CleanupType {
   tempFiles,
 }
 
-/// 内存清理级别枚举
-enum MemoryCleanLevel { light, normal, aggressive }
+/// 进程清理级别枚举
+enum ProcessCleanLevel { light, normal, aggressive }
 
-/// 内存清理器状态枚举
-enum MemoryCleanerState {
+/// 进程管理器状态枚举
+enum ProcessManagerState {
   idle,
   cleaning,
   scheduledCleanupCompleted,
@@ -95,7 +94,7 @@ class CancelableOperation<T> {
       try {
         _onCancel!();
       } catch (e) {
-        LogManager.logError('取消操作时发生未知错误: $e', 'MemoryCleaner');
+        LogManager.logError('取消操作时发生未知错误: $e', 'ProcessManager');
       }
     }
   }
@@ -103,14 +102,14 @@ class CancelableOperation<T> {
   Future<T> get value => _future;
 }
 
-/// 内存清理结果
-class MemoryCleanupResult {
+/// 进程清理结果
+class ProcessCleanupResult {
   final bool success;
   final String message;
   final int freedMemoryMB;
   final DateTime timestamp;
 
-  MemoryCleanupResult({
+  ProcessCleanupResult({
     required this.success,
     required this.message,
     required this.freedMemoryMB,
@@ -127,7 +126,7 @@ class MemoryCleanupResult {
 class ScheduledCleanupConfig {
   final bool enabled;
   final Duration interval;
-  final MemoryCleanLevel level;
+  final ProcessCleanLevel level;
   final List<CleanupType> cleanupTypes;
   final int memoryThresholdMB;
   final bool autoCleanWhenThresholdExceded;
@@ -135,7 +134,7 @@ class ScheduledCleanupConfig {
   ScheduledCleanupConfig({
     this.enabled = false,
     this.interval = const Duration(hours: 1),
-    this.level = MemoryCleanLevel.normal,
+    this.level = ProcessCleanLevel.normal,
     this.cleanupTypes = const [],
     this.memoryThresholdMB = 4096,
     this.autoCleanWhenThresholdExceded = true,
@@ -150,7 +149,7 @@ class SmartCleanupStrategy {
   final double cpuUsageThreshold;
   final bool considerSystemLoad;
   final double systemLoadThreshold;
-  final MemoryCleaner _memoryCleaner;
+  final ProcessManager _processManager;
 
   // 内存压力评分常量
   static const double MEMORY_STRESS_THRESHOLD_90 = 90.0;
@@ -205,7 +204,7 @@ class SmartCleanupStrategy {
   static const double NORMAL_CPU_THRESHOLD = 70.0;
 
   SmartCleanupStrategy(
-    this._memoryCleaner, {
+    this._processManager, {
     this.memoryUsageThreshold = 80.0,
     this.minFreMemoryMB = 1024,
     this.considerCpuUsage = true,
@@ -215,16 +214,16 @@ class SmartCleanupStrategy {
   });
 
   Future<bool> shouldTriggerCleanup() async {
-    if (_memoryCleaner._currentOperation?.isCanceled == true) return false;
+    if (_processManager._currentOperation?.isCanceled == true) return false;
 
     try {
-      final totalMemory = await _memoryCleaner._getTotalMemoryMB();
-      final usedMemory = await _memoryCleaner._getUsedMemoryMB();
+      final totalMemory = await _processManager._getTotalMemoryMB();
+      final usedMemory = await _processManager._getUsedMemoryMB();
       final memoryUsagePercent =
           totalMemory > 0 ? (usedMemory / totalMemory) * 100 : 0;
       final freMemory = totalMemory - usedMemory;
 
-      final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
+      final cpuUsage = await _processManager._getAverageCpuUsage();
 
       LogManager.logInfo(
         '智能检测 - 内存: ${memoryUsagePercent.toStringAsFixed(1)}%, 可用: ${freMemory}MB, CPU: ${cpuUsage.toStringAsFixed(1)}%',
@@ -265,7 +264,7 @@ class SmartCleanupStrategy {
 
       // 负载评分 (Linux)
       if (!kIsWeb && considerSystemLoad && io.Platform.isLinux) {
-        final systemLoad = await _memoryCleaner._getSystemLoad();
+        final systemLoad = await _processManager._getSystemLoad();
         if (systemLoad > LINUX_LOAD_THRESHOLD_4)
           systemStressScore += LINUX_LOAD_SCORE_4;
         else if (systemLoad > LINUX_LOAD_THRESHOLD_3)
@@ -281,7 +280,7 @@ class SmartCleanupStrategy {
 
       if (systemStressScore > CLEANUP_TRIGGER_SCORE_HIGH) return true;
       if (systemStressScore > CLEANUP_TRIGGER_SCORE_MEDIUM) {
-        final stats = _memoryCleaner.getCleanupStatistics();
+        final stats = _processManager.getCleanupStatistics();
         final avgFreed = (stats['averageMemoryFreed'] as num?)?.toInt() ?? 0;
         if (avgFreed > AVERAGE_FREED_MEMORY_THRESHOLD) return true;
       }
@@ -292,62 +291,66 @@ class SmartCleanupStrategy {
     }
   }
 
-  Future<MemoryCleanLevel> recommendCleanupLevel() async {
+  Future<ProcessCleanLevel> recommendCleanupLevel() async {
     try {
-      final totalMemory = await _memoryCleaner._getTotalMemoryMB();
-      final usedMemory = await _memoryCleaner._getUsedMemoryMB();
+      final totalMemory = await _processManager._getTotalMemoryMB();
+      final usedMemory = await _processManager._getUsedMemoryMB();
       final memoryUsagePercent =
           totalMemory > 0 ? (usedMemory / totalMemory) * 100 : 0;
-      final cpuUsage = await _memoryCleaner._getAverageCpuUsage();
+      final cpuUsage = await _processManager._getAverageCpuUsage();
 
       if (memoryUsagePercent > AGGRESSIVE_MEMORY_THRESHOLD_1 ||
           (memoryUsagePercent > AGGRESSIVE_MEMORY_THRESHOLD_2 &&
               cpuUsage > AGGRESSIVE_CPU_THRESHOLD)) {
-        return MemoryCleanLevel.aggressive;
+        return ProcessCleanLevel.aggressive;
       } else if (memoryUsagePercent > NORMAL_MEMORY_THRESHOLD_1 ||
           (memoryUsagePercent > NORMAL_MEMORY_THRESHOLD_2 &&
               cpuUsage > NORMAL_CPU_THRESHOLD)) {
-        return MemoryCleanLevel.normal;
+        return ProcessCleanLevel.normal;
       }
-      return MemoryCleanLevel.light;
+      return ProcessCleanLevel.light;
     } catch (e) {
-      return MemoryCleanLevel.normal;
+      return ProcessCleanLevel.normal;
     }
   }
 }
 
-/// 内存清理器主类
-class MemoryCleaner {
+/// 进程管理器主类
+/// 进程管理器类
+///
+/// 负责管理系统进程，包括进程清理、内存优化、权限检查等功能。
+/// 支持定时清理、智能清理策略和取消操作。
+class ProcessManager {
   int _preCleanupUsedMemory = 0;
   int _postCleanupUsedMemory = 0;
 
   Timer? _scheduledTimer;
   ScheduledCleanupConfig _scheduledConfig = ScheduledCleanupConfig();
   late SmartCleanupStrategy _smartStrategy;
-  final List<MemoryCleanupResult> _cleanupHistory = [];
+  final List<ProcessCleanupResult> _cleanupHistory = [];
 
-  final StreamController<MemoryCleanerState> _stateController =
+  final StreamController<ProcessManagerState> _stateController =
       StreamController.broadcast();
-  Stream<MemoryCleanerState> get stateStream => _stateController.stream;
+  Stream<ProcessManagerState> get stateStream => _stateController.stream;
 
-  MemoryCleanerState _currentState = MemoryCleanerState.idle;
+  ProcessManagerState _currentState = ProcessManagerState.idle;
 
   final StreamController<double> _progressController =
       StreamController.broadcast();
   Stream<double> get progressStream => _progressController.stream;
 
-  CancelableOperation<MemoryCleanupResult>? _currentOperation;
+  CancelableOperation<ProcessCleanupResult>? _currentOperation;
   bool _hasRequiredPermissions = false;
   DateTime? _lastPermissionCheckTime;
 
-  bool get isRunning => _currentState == MemoryCleanerState.cleaning;
+  bool get isRunning => _currentState == ProcessManagerState.cleaning;
 
   // FFI 相关 (Lazy initialization)
   DynamicLibrary? _kernel32;
   _EmptyWorkingSetDart? _emptyWorkingSetFunc;
 
-  MemoryCleaner() {
-    LogManager.logInfo('内存清理器初始化', 'MemoryCleaner');
+  ProcessManager() {
+    LogManager.logInfo('进程管理器初始化', 'ProcessManager');
     _smartStrategy = SmartCleanupStrategy(this);
     _initWin32();
     _checkPermissions();
@@ -361,7 +364,7 @@ class MemoryCleaner {
             .lookupFunction<_EmptyWorkingSetNative, _EmptyWorkingSetDart>(
                 'EmptyWorkingSet');
       } catch (e) {
-        LogManager.logError('初始化 Win32 API 失败: $e', 'MemoryCleaner');
+        LogManager.logError('初始化 Win32 API 失败: $e', 'ProcessManager');
       }
     }
   }
@@ -397,7 +400,7 @@ class MemoryCleaner {
       _lastPermissionCheckTime = now;
       return _hasRequiredPermissions;
     } catch (e) {
-      LogManager.logError('权限检查失败: $e', 'MemoryCleaner');
+      LogManager.logError('权限检查失败: $e', 'ProcessManager');
       return false;
     }
   }
@@ -408,7 +411,7 @@ class MemoryCleaner {
     if (_currentOperation != null && !_currentOperation!.isCanceled) {
       await _currentOperation!.cancel();
       _currentOperation = null;
-      _currentState = MemoryCleanerState.idle;
+      _currentState = ProcessManagerState.idle;
       _stateController.add(_currentState);
       _progressController.add(0.0);
     }
@@ -428,8 +431,8 @@ class MemoryCleaner {
     _smartStrategy = strategy;
   }
 
-  Future<MemoryCleanupResult> cleanMemory({
-    MemoryCleanLevel level = MemoryCleanLevel.normal,
+  Future<ProcessCleanupResult> cleanMemory({
+    ProcessCleanLevel level = ProcessCleanLevel.normal,
     List<CleanupType> cleanupTypes = const [],
     bool isScheduled = false,
   }) async {
@@ -437,12 +440,12 @@ class MemoryCleaner {
     return await cleanMemoryAsync(level, cleanupTypes);
   }
 
-  Future<MemoryCleanupResult> cleanMemoryAsync(
-    MemoryCleanLevel level,
+  Future<ProcessCleanupResult> cleanMemoryAsync(
+    ProcessCleanLevel level,
     List<CleanupType> cleanupTypes,
   ) async {
     if (isRunning) {
-      return MemoryCleanupResult(
+      return ProcessCleanupResult(
         success: false,
         message: '清理操作已在运行',
         freedMemoryMB: 0,
@@ -452,7 +455,7 @@ class MemoryCleaner {
 
     final hasPermission = await _checkPermissions();
     if (!hasPermission) {
-      return MemoryCleanupResult(
+      return ProcessCleanupResult(
         success: false,
         message: '需要管理员权限',
         freedMemoryMB: 0,
@@ -463,7 +466,7 @@ class MemoryCleaner {
     _currentOperation = CancelableOperation.fromFuture(
       _performCleanup(level, cleanupTypes),
       onCancel: () {
-        _currentState = MemoryCleanerState.idle;
+        _currentState = ProcessManagerState.idle;
         _stateController.add(_currentState);
         _progressController.add(0.0);
       },
@@ -476,16 +479,16 @@ class MemoryCleaner {
       return result;
     } catch (e) {
       if (e is OperationCanceledError) {
-        return MemoryCleanupResult(
+        return ProcessCleanupResult(
           success: false,
           message: '操作已取消',
           freedMemoryMB: 0,
           timestamp: DateTime.now(),
         );
       }
-      _currentState = MemoryCleanerState.error;
+      _currentState = ProcessManagerState.error;
       _stateController.add(_currentState);
-      return MemoryCleanupResult(
+      return ProcessCleanupResult(
         success: false,
         message: '清理失败: $e',
         freedMemoryMB: 0,
@@ -496,9 +499,9 @@ class MemoryCleaner {
     }
   }
 
-  Future<MemoryCleanupResult> performSmartCleanup() async {
+  Future<ProcessCleanupResult> performSmartCleanup() async {
     if (isRunning) {
-      return MemoryCleanupResult(
+      return ProcessCleanupResult(
         success: false,
         message: '操作已在运行',
         freedMemoryMB: 0,
@@ -509,7 +512,7 @@ class MemoryCleaner {
     _currentOperation = CancelableOperation.fromFuture(
       _performSmartCleanupLogic(),
       onCancel: () {
-        _currentState = MemoryCleanerState.idle;
+        _currentState = ProcessManagerState.idle;
         _stateController.add(_currentState);
         _progressController.add(0.0);
       },
@@ -522,18 +525,18 @@ class MemoryCleaner {
     }
   }
 
-  List<MemoryCleanupResult> getCleanupHistory() =>
+  List<ProcessCleanupResult> getCleanupHistory() =>
       List.unmodifiable(_cleanupHistory);
-  MemoryCleanupResult? getLastCleanupResult() =>
+  ProcessCleanupResult? getLastCleanupResult() =>
       _cleanupHistory.isEmpty ? null : _cleanupHistory.last;
 
   // --- 内部核心逻辑 ---
 
-  Future<MemoryCleanupResult> _performCleanup(
-    MemoryCleanLevel level,
+  Future<ProcessCleanupResult> _performCleanup(
+    ProcessCleanLevel level,
     List<CleanupType> cleanupTypes,
   ) async {
-    _currentState = MemoryCleanerState.cleaning;
+    _currentState = ProcessManagerState.cleaning;
     _stateController.add(_currentState);
     _progressController.add(0.0);
 
@@ -584,11 +587,11 @@ class MemoryCleaner {
       // 防止计算出负数（系统波动）
       final freed = max(0, _preCleanupUsedMemory - _postCleanupUsedMemory);
 
-      _currentState = MemoryCleanerState.idle;
+      _currentState = ProcessManagerState.idle;
       _stateController.add(_currentState);
       _progressController.add(1.0);
 
-      return MemoryCleanupResult(
+      return ProcessCleanupResult(
         success: true,
         message: results.join('\n'),
         freedMemoryMB: freed,
@@ -600,12 +603,12 @@ class MemoryCleaner {
   }
 
   Future<void> _performScheduledCleanup() async {
-    LogManager.logInfo('执行定时清理检查', 'MemoryCleaner');
+    LogManager.logInfo('执行定时清理检查', 'ProcessManager');
     if (isRunning) return;
 
     try {
       if (!await _checkPermissions()) {
-        LogManager.logWarning('无权限执行定时清理', 'MemoryCleaner');
+        LogManager.logWarning('无权限执行定时清理', 'ProcessManager');
         return;
       }
 
@@ -616,38 +619,38 @@ class MemoryCleaner {
           currentMemory > _scheduledConfig.memoryThresholdMB) {
         final totalMemory = await _getTotalMemoryMB();
         final usagePercent =
-            totalMemory > 0 ? (currentMemory / totalMemory) * 100 : 0;
+            totalMemory > 0 ? (currentMemory / totalMemory) * 100 : 0.0;
 
         final level = _adjustCleanLevelByMemoryUsage(
             usagePercent, _scheduledConfig.level);
 
         final result =
             await cleanMemoryAsync(level, _scheduledConfig.cleanupTypes);
-        _currentState = MemoryCleanerState.scheduledCleanupCompleted;
+        _currentState = ProcessManagerState.scheduledCleanupCompleted;
         _stateController.add(_currentState);
         LogManager.logInfo(
-            '定时自动清理完成: 释放 ${result.freedMemoryMB}MB', 'MemoryCleaner');
+            '定时自动清理完成: 释放 ${result.freedMemoryMB}MB', 'ProcessManager');
       }
       // 场景2: 维护性清理
       else if (_shouldPerformMaintenanceCleanup()) {
-        final result = await cleanMemoryAsync(MemoryCleanLevel.light,
+        final result = await cleanMemoryAsync(ProcessCleanLevel.light,
             [CleanupType.fileSystemCache, CleanupType.tempFiles]);
         LogManager.logInfo(
-            '维护性清理完成: 释放 ${result.freedMemoryMB}MB', 'MemoryCleaner');
+            '维护性清理完成: 释放 ${result.freedMemoryMB}MB', 'ProcessManager');
       }
     } catch (e) {
-      LogManager.logError('定时清理出错: $e', 'MemoryCleaner');
-      _currentState = MemoryCleanerState.error;
+      LogManager.logError('定时清理出错: $e', 'ProcessManager');
+      _currentState = ProcessManagerState.error;
       _stateController.add(_currentState);
     }
   }
 
-  Future<MemoryCleanupResult> _performSmartCleanupLogic() async {
+  Future<ProcessCleanupResult> _performSmartCleanupLogic() async {
     final shouldClean = await _smartStrategy.shouldTriggerCleanup();
     if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
 
     if (!shouldClean) {
-      final res = MemoryCleanupResult(
+      final res = ProcessCleanupResult(
         success: true,
         message: '系统良好，无需清理',
         freedMemoryMB: 0,
@@ -664,14 +667,14 @@ class MemoryCleaner {
 
     _cleanupHistory.add(result);
     if (_cleanupHistory.length > 10) _cleanupHistory.removeAt(0);
-    _stateController.add(MemoryCleanerState.smartCleanupTriggered);
+    _stateController.add(ProcessManagerState.smartCleanupTriggered);
 
     return result;
   }
 
   // --- 底层操作实现 ---
 
-  Future<bool> _cleanSystemServiceCache(MemoryCleanLevel level) async {
+  Future<bool> _cleanSystemServiceCache(ProcessCleanLevel level) async {
     if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
 
     try {
@@ -693,12 +696,12 @@ class MemoryCleaner {
       }
       return true; // 其它平台不支持但也视为完成
     } catch (e) {
-      LogManager.logError('系统服务清理失败: $e', 'MemoryCleaner');
+      LogManager.logError('系统服务清理失败: $e', 'ProcessManager');
       return false;
     }
   }
 
-  Future<bool> _cleanProcessWorkingSet(MemoryCleanLevel level) async {
+  Future<bool> _cleanProcessWorkingSet(ProcessCleanLevel level) async {
     if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
 
     if (!kIsWeb && io.Platform.isWindows && _emptyWorkingSetFunc != null) {
@@ -710,14 +713,14 @@ class MemoryCleaner {
         // CloseHandle(currentProcess); // GetCurrentProcess 返回伪句柄，无需关闭
         return true;
       } catch (e) {
-        LogManager.logError('Windows 进程清理失败: $e', 'MemoryCleaner');
+        LogManager.logError('Windows 进程清理失败: $e', 'ProcessManager');
         return false;
       }
     }
     return true; // 其他平台不支持
   }
 
-  Future<bool> _cleanPageFile(MemoryCleanLevel level) async {
+  Future<bool> _cleanPageFile(ProcessCleanLevel level) async {
     if (_currentOperation?.isCanceled == true) throw OperationCanceledError();
 
     if (!kIsWeb && (io.Platform.isLinux || io.Platform.isMacOS)) {
@@ -728,7 +731,7 @@ class MemoryCleaner {
         return false;
       }
     } else if (!kIsWeb && io.Platform.isWindows) {
-      LogManager.logWarning('Windows 不支持立即清理页面文件', 'MemoryCleaner');
+      LogManager.logWarning('Windows 不支持立即清理页面文件', 'ProcessManager');
       return true;
     }
     return true;
@@ -865,14 +868,14 @@ class MemoryCleaner {
     return 0.0;
   }
 
-  MemoryCleanLevel _adjustCleanLevelByMemoryUsage(
-      double usagePercent, MemoryCleanLevel level) {
-    if (level == MemoryCleanLevel.aggressive) return level;
-    if (usagePercent > 90) return MemoryCleanLevel.aggressive;
-    if (usagePercent > 75 && level == MemoryCleanLevel.normal)
-      return MemoryCleanLevel.aggressive;
-    if (usagePercent > 60 && level == MemoryCleanLevel.light)
-      return MemoryCleanLevel.normal;
+  ProcessCleanLevel _adjustCleanLevelByMemoryUsage(
+      double usagePercent, ProcessCleanLevel level) {
+    if (level == ProcessCleanLevel.aggressive) return level;
+    if (usagePercent > 90) return ProcessCleanLevel.aggressive;
+    if (usagePercent > 75 && level == ProcessCleanLevel.normal)
+      return ProcessCleanLevel.aggressive;
+    if (usagePercent > 60 && level == ProcessCleanLevel.light)
+      return ProcessCleanLevel.normal;
     return level;
   }
 

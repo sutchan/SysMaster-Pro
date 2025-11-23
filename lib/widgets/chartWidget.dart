@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 /// 图表数据模型
@@ -130,7 +130,7 @@ class SimpleBarChart extends StatelessWidget {
                                 .map((e) => e.value)
                                 .reduce((a, b) => a > b ? a : b) *
                             1.2, // 动态设置背景柱的高度
-                        color: Colors.grey.withOpacity(0.2),
+                        color: Colors.grey.withValues(alpha: 0.2),
                       ),
                     ),
                   ],

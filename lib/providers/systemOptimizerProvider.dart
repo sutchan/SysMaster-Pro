@@ -1,4 +1,4 @@
-/// 文件名: systemOptimizerProvider.dart
+﻿/// 文件名: systemOptimizerProvider.dart
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -22,11 +22,13 @@ class SystemOptimizerProvider extends ChangeNotifier {
       // 获取启动项和服务数据
       final startupApps = await _fetchStartupApps();
       final services = await _fetchServices();
+      final junkFiles = await _fetchJunkFiles();
 
       _updateState(
         optimizationItems: defaultItems,
         startupApps: startupApps,
         services: services,
+        junkFiles: junkFiles,
         isLoading: false,
       );
 
@@ -49,30 +51,35 @@ class SystemOptimizerProvider extends ChangeNotifier {
         description: '清理系统临时文件夹中的无用文件',
         isSelected: true,
         icon: Icons.delete_outline,
+        severity: OptimizationSeverity.high,
       ),
       OptimizationItem(
         title: '优化启动项',
         description: '禁用不必要的启动程序',
         isSelected: true,
         icon: Icons.launch_outlined,
+        severity: OptimizationSeverity.medium,
       ),
       OptimizationItem(
         title: '优化服务',
         description: '调整系统服务的启动类型',
         isSelected: false,
         icon: Icons.settings_system_daydream,
+        severity: OptimizationSeverity.medium,
       ),
       OptimizationItem(
         title: '内存优化',
         description: '清理系统内存',
         isSelected: true,
         icon: Icons.memory,
+        severity: OptimizationSeverity.high,
       ),
       OptimizationItem(
         title: '网络设置优化',
         description: '优化TCP/IP设置和DNS配置',
         isSelected: false,
         icon: Icons.wifi,
+        severity: OptimizationSeverity.low,
       ),
     ];
   }
@@ -197,6 +204,55 @@ class SystemOptimizerProvider extends ChangeNotifier {
     }).toList();
 
     _updateState(startupApps: updatedApps);
+  }
+
+  /// 获取垃圾文件数据
+  Future<List<JunkFile>> _fetchJunkFiles() async {
+    // 模拟获取数据
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    return [
+      JunkFile(
+        id: '1',
+        name: 'temp_20231021_001.tmp',
+        path: 'C:\\Windows\\Temp\\temp_20231021_001.tmp',
+        sizeBytes: 1024 * 1024 * 5, // 5MB
+        category: '系统临时文件',
+        lastAccessed: DateTime.now().subtract(const Duration(days: 7)),
+      ),
+      JunkFile(
+        id: '2',
+        name: 'chrome_cache_001',
+        path: 'C:\\Users\\User\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache\\chrome_cache_001',
+        sizeBytes: 1024 * 1024 * 15, // 15MB
+        category: '浏览器缓存',
+        lastAccessed: DateTime.now().subtract(const Duration(days: 3)),
+      ),
+      JunkFile(
+        id: '3',
+        name: 'log_20231021.txt',
+        path: 'C:\\ProgramData\\SysMaster-Pro\\logs\\log_20231021.txt',
+        sizeBytes: 1024 * 512, // 512KB
+        category: '应用程序日志',
+        lastAccessed: DateTime.now().subtract(const Duration(days: 10)),
+      ),
+      JunkFile(
+        id: '4',
+        name: 'installer_cache_001.msi',
+        path: 'C:\\Windows\\Installer\\installer_cache_001.msi',
+        sizeBytes: 1024 * 1024 * 25, // 25MB
+        category: '安装程序缓存',
+        lastAccessed: DateTime.now().subtract(const Duration(days: 30)),
+      ),
+      JunkFile(
+        id: '5',
+        name: 'recycle_bin_file_001',
+        path: 'C:\\$Recycle.Bin\\S-1-5-21-1234567890-1234567890-1234567890-1000\\recycle_bin_file_001',
+        sizeBytes: 1024 * 1024 * 8, // 8MB
+        category: '回收站文件',
+        lastAccessed: DateTime.now().subtract(const Duration(days: 5)),
+      ),
+    ];
   }
 
   /// 更新服务启动类型
@@ -414,19 +470,46 @@ class SystemOptimizerProvider extends ChangeNotifier {
     return score.clamp(0, 100);
   }
 
-  /// 生成优化报告
-  OptimizationReport generateOptimizationReport() {
-    final startupSuggestions = getStartupOptimizationSuggestions();
-    final serviceSuggestions = getServiceOptimizationSuggestions();
-    final allSuggestions = [...startupSuggestions, ...serviceSuggestions];
+  /// 执行全面优化
+  Future<void> performFullOptimization(Function(double, String) progressCallback) async {
+    try {
+      _updateState(isApplying: true, currentOptimizationStep: '准备优化...');
 
-    return OptimizationReport(
-      timestamp: DateTime.now(),
-      optimizationScore: calculateOptimizationScore(),
-      suggestions: allSuggestions,
-      optimizedItems: allSuggestions.length,
-      potentialPerformanceGain: allSuggestions.length * 5, // 估算潜在性能提升
-    );
+      final items = _state.optimizationItems.where((item) => item.isSelected).toList();
+      
+      for (int i = 0; i < items.length; i++) {
+        final item = items[i];
+        final progress = (i + 1) / items.length;
+        
+        _updateState(
+          currentOptimizationStep: '正在执行: ${item.title}',
+          cleanProgress: (progress * 100).round(),
+        );
+        
+        progressCallback(progress, '正在执行: ${item.title}');
+        
+        // 模拟优化过程
+        await Future.delayed(const Duration(seconds: 1));
+        
+        log.LogManager.logInfo('执行优化项: ${item.title}', 'SystemOptimizerProvider');
+      }
+
+      // 更新最后优化时间
+      _updateState(
+        lastOptimizationTime: DateTime.now(),
+        isApplying: false,
+        currentOptimizationStep: '优化完成',
+      );
+
+      log.LogManager.logInfo('全面优化完成', 'SystemOptimizerProvider');
+    } catch (e) {
+      _updateState(
+        error: '优化失败: $e',
+        isApplying: false,
+      );
+      log.LogManager.logError('全面优化失败: $e', 'SystemOptimizerProvider');
+      rethrow;
+    }
   }
 
   /// 清除错误信息

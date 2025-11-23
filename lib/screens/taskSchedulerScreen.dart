@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:sysmaster_pro/widgets/custom_app_bar.dart';
-import '../widgets/side_navigation.dart';
+import '../widgets/customAppBar.dart';
+import '../widgets/sideNavigation.dart';
 import '../modules/task_scheduler.dart';
 
 class TaskSchedulerScreen extends StatefulWidget {
@@ -258,7 +258,7 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          '任务历史 - ${_tasks.firstWhere((t) => t.id == _selectedTaskId)?.name}',
+                          '任务历史 - ${_tasks.firstWhere((t) => t.id == _selectedTaskId).name}',
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold),
                         ),
@@ -275,7 +275,7 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
                     ),
                     const SizedBox(height: 16),
                     Expanded(
-                      child: _taskHistory!.isEmpty
+                      child: (_taskHistory?.isEmpty ?? true)
                           ? const Center(child: Text('没有任务历史记录'))
                           : ListView.builder(
                               itemCount: _taskHistory!.length,
@@ -336,20 +336,20 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
 
   String _getStatusText(TaskStatus status) {
     switch (status) {
-      case TaskStatus.notStarted:
-        return '未开始';
+      case TaskStatus.pending:
+        return '等待中';
       case TaskStatus.running:
         return '运行中';
       case TaskStatus.completed:
         return '已完成';
       case TaskStatus.failed:
         return '失败';
+      case TaskStatus.cancelled:
+        return '已取消';
       case TaskStatus.paused:
         return '已暂停';
-      case TaskStatus.disabled:
-        return '已禁用';
-      default:
-        return '未知';
+      case TaskStatus.skipped:
+        return '已跳过';
     }
   }
 
@@ -363,10 +363,12 @@ class _TaskSchedulerScreenState extends State<TaskSchedulerScreen> {
         return Colors.red;
       case TaskStatus.paused:
         return Colors.orange;
-      case TaskStatus.disabled:
+      case TaskStatus.cancelled:
         return Colors.grey;
-      default:
+      case TaskStatus.skipped:
         return Colors.grey[600]!;
+      case TaskStatus.pending:
+        return Colors.amber;
     }
   }
 }
