@@ -1,3 +1,8 @@
+﻿/// 文件名: performance_gauge.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 性能仪表盘组件，用于可视化显示系统性能指标
+
 import 'package:flutter/material.dart';
 import 'dart:math';
 

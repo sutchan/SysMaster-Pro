@@ -1,4 +1,7 @@
-/// 文件名: memoryOptimizerScreen.dart
+﻿/// 文件名: memoryOptimizerScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 内存优化界面，显示内存使用情况、趋势图和内存详情，支持内存清理操作
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';

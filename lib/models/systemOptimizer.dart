@@ -1,4 +1,9 @@
-﻿import 'package:flutter/material.dart';
+﻿/// 文件名: systemOptimizer.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 系统优化模型，定义优化项、启动应用、系统服务和垃圾文件等数据结构
+
+import 'package:flutter/material.dart';
 
 /// Optimization item class
 class OptimizationItem {

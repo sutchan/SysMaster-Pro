@@ -1,4 +1,9 @@
-﻿import 'package:flutter/material.dart';
+﻿/// 文件名: result_card.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 结果卡片组件，用于显示维护任务的执行结果
+
+import 'package:flutter/material.dart';
 
 /// Maintenance result card widget
 class ResultCard extends StatelessWidget {

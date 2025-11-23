@@ -1,3 +1,8 @@
+﻿/// 文件名: appConfig.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 应用程序配置类，定义应用程序的各种配置选项和枚举类型
+
 import 'package:flutter/material.dart';
 
 /// 日志级别枚举

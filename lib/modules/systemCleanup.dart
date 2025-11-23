@@ -1,4 +1,8 @@
 ﻿/// 文件名: systemCleanup.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 系统清理模块，负责清理系统垃圾文件、浏览器缓存和优化存储空间
+
 // 系统清理功能主入口文件，使用条件导入处理平台差异
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;

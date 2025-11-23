@@ -1,3 +1,7 @@
+﻿/// 文件名: logViewerScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 日志查看界面，显示系统日志记录，支持按级别、日期和关键词筛选日志
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../modules/log_manager.dart' as log;

@@ -22,13 +22,11 @@ class SystemOptimizerProvider extends ChangeNotifier {
       // 获取启动项和服务数据
       final startupApps = await _fetchStartupApps();
       final services = await _fetchServices();
-      final junkFiles = await _fetchJunkFiles();
 
       _updateState(
         optimizationItems: defaultItems,
         startupApps: startupApps,
         services: services,
-        junkFiles: junkFiles,
         isLoading: false,
       );
 
@@ -247,7 +245,7 @@ class SystemOptimizerProvider extends ChangeNotifier {
       JunkFile(
         id: '5',
         name: 'recycle_bin_file_001',
-        path: 'C:\\$Recycle.Bin\\S-1-5-21-1234567890-1234567890-1234567890-1000\\recycle_bin_file_001',
+        path: 'C:\\\$Recycle.Bin\\S-1-5-21-1234567890-1234567890-1234567890-1000\\recycle_bin_file_001',
         sizeBytes: 1024 * 1024 * 8, // 8MB
         category: '回收站文件',
         lastAccessed: DateTime.now().subtract(const Duration(days: 5)),

@@ -82,4 +82,19 @@ class PlatformUtils {
       };
     }
   }
+  
+  /// 检查是否为Windows平台
+  /// 
+  /// 返回当前平台是否为Windows
+  static bool isWindows() {
+    try {
+      return Platform.isWindows;
+    } catch (e) {
+      log.LogManager.logError(
+        'Error checking platform: $e',
+        'PlatformUtils'
+      );
+      return false;
+    }
+  }
 }

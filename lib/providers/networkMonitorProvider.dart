@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart';
-import '../modules/network_monitor.dart';
+﻿import 'package:flutter/foundation.dart';
+import '../modules/networkMonitor.dart';
 
 /// 网络监控提供者类，用于管理网络监控相关状态和数据
 class NetworkMonitorProvider extends ChangeNotifier {
@@ -140,5 +140,169 @@ class NetworkMonitorProvider extends ChangeNotifier {
   /// 获取活跃连接数量
   int getActiveConnectionsCount() {
     return _networkConnections.length;
+  }
+  
+  /// 获取总下载速率
+  double getTotalDownloadRate() {
+    try {
+      if (_trafficStats != null && _trafficStats!.containsKey('downloadRate')) {
+        return (_trafficStats!['downloadRate'] as num).toDouble();
+      }
+      return 0.0;
+    } catch (e) {
+      return 0.0;
+    }
+  }
+  
+  /// 获取总上传速率
+  double getTotalUploadRate() {
+    try {
+      if (_trafficStats != null && _trafficStats!.containsKey('uploadRate')) {
+        return (_trafficStats!['uploadRate'] as num).toDouble();
+      }
+      return 0.0;
+    } catch (e) {
+      return 0.0;
+    }
+  }
+  
+  /// 格式化网络速率显示
+  String formatNetworkRate(double rate) {
+    if (rate < 1024) {
+      return '${rate.toStringAsFixed(2)} B/s';
+    } else if (rate < 1024 * 1024) {
+      return '${(rate / 1024).toStringAsFixed(2)} KB/s';
+    } else if (rate < 1024 * 1024 * 1024) {
+      return '${(rate / (1024 * 1024)).toStringAsFixed(2)} MB/s';
+    } else {
+      return '${(rate / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB/s';
+    }
+  }
+  
+  /// 格式化网络流量显示
+  String formatNetworkTraffic(int bytes) {
+    if (bytes < 1024) {
+      return '${bytes} B';
+    } else if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(2)} KB';
+    } else if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+    } else {
+      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    }
+  }
+  
+  /// 获取网络状态信息
+  Map<dynamic, dynamic> getNetworkStatus() {
+    try {
+      final activeInterfaces = _networkInterfaces.where((interface) {
+        try {
+          return interface['isActive'] == true;
+        } catch (e) {
+          return false;
+        }
+      }).toList();
+      
+      return {
+        'isConnected': activeInterfaces.isNotEmpty,
+        'activeInterfaces': activeInterfaces.length,
+        'totalInterfaces': _networkInterfaces.length,
+        'hasInternet': activeInterfaces.isNotEmpty,
+        'connectionType': activeInterfaces.isNotEmpty 
+            ? (activeInterfaces.first['type'] ?? '未知') 
+            : '无连接',
+      };
+    } catch (e) {
+      return {
+        'isConnected': false,
+        'activeInterfaces': 0,
+        'totalInterfaces': 0,
+        'hasInternet': false,
+        'connectionType': '未知',
+      };
+    }
+  }
+  
+  /// 获取流量数据
+  Map<dynamic, dynamic> getTrafficData() {
+    try {
+      final downloadRate = getTotalDownloadRate();
+      final uploadRate = getTotalUploadRate();
+      
+      return {
+        'downloadRate': downloadRate,
+        'uploadRate': uploadRate,
+        'totalRate': downloadRate + uploadRate,
+        'totalDownload': 0, // 需要从系统获取
+        'totalUpload': 0,   // 需要从系统获取
+        'timestamp': DateTime.now().millisecondsSinceEpoch,
+      };
+    } catch (e) {
+      return {
+        'downloadRate': 0.0,
+        'uploadRate': 0.0,
+        'totalRate': 0.0,
+        'totalDownload': 0,
+        'totalUpload': 0,
+        'timestamp': DateTime.now().millisecondsSinceEpoch,
+      };
+    }
+  }
+  
+  /// 获取活跃的网络接口列表
+  List<dynamic> getActiveNetworkInterfaces() {
+    return _networkInterfaces.where((interface) {
+      try {
+        return interface['isActive'] == true;
+      } catch (e) {
+        return false;
+      }
+    }).toList();
+  }
+  
+  /// 是否正在监控流量
+  bool get isMonitoringTraffic => _isMonitoring;
+  
+  /// 切换流量监控状态
+  void toggleTrafficMonitoring({Duration? interval}) {
+    if (_isMonitoring) {
+      stopTrafficMonitoring();
+    } else {
+      startTrafficMonitoring();
+    }
+  }
+  
+  /// 总下载字节数
+  int get totalDownloadBytes {
+    try {
+      if (_trafficStats != null && _trafficStats!.containsKey('totalDownload')) {
+        return (_trafficStats!['totalDownload'] as num).toInt();
+      }
+      return 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+  
+  /// 总上传字节数
+  int get totalUploadBytes {
+    try {
+      if (_trafficStats != null && _trafficStats!.containsKey('totalUpload')) {
+        return (_trafficStats!['totalUpload'] as num).toInt();
+      }
+      return 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+  
+  /// 重新初始化网络监控
+  void reinitialize() {
+    _isMonitoring = false;
+    _trafficStats = {};
+    _networkInterfaces = [];
+    _networkConnections = [];
+    _dnsServers = [];
+    loadAllNetworkInfo();
   }
 }

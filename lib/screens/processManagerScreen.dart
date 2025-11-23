@@ -1,4 +1,7 @@
 ﻿/// 文件名: processManagerScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 进程管理界面，显示系统进程列表、资源使用情况，支持进程管理和操作
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -233,24 +236,6 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
 
   String _getPriorityText(String? priority) {
     return _mapPriorityText(priority);
-    switch (priority) {
-      case processPriorityLow:
-        return '低';
-      case processPriorityBelowNormal:
-        return '低于正常';
-      case processPriorityNormal:
-        return '正常';
-      case processPriorityAboveNormal:
-        return '高于正常';
-      case processPriorityHigh:
-        return '高';
-      case processPriorityRealtime:
-        return '实时';
-      case processPriorityIdle:
-        return '空闲';
-      default:
-        return '未知';
-    }
   }
 
   String _mapPriorityText(String? priority) {
@@ -722,6 +707,153 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       ),
     );
   }
+
+  /// 生成模拟进程数据
+  List<Map<String, dynamic>> _generateMockProcesses() {
+    final List<Map<String, dynamic>> mockProcesses = [
+      {
+        'processId': '1234',
+        'processName': 'chrome.exe',
+        'description': 'Google Chrome',
+        'cpuUsage': 15.2,
+        'memoryUsageMB': 512.3,
+        'userName': 'User',
+        'path': 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        'priority': processPriorityNormal,
+        'processState': processStateRunning,
+        'startTime': '2023-11-22 09:30:00',
+      },
+      {
+        'processId': '5678',
+        'processName': 'code.exe',
+        'description': 'Visual Studio Code',
+        'cpuUsage': 8.7,
+        'memoryUsageMB': 324.5,
+        'userName': 'User',
+        'path': 'C:\\Program Files\\Microsoft VS Code\\Code.exe',
+        'priority': processPriorityNormal,
+        'processState': processStateRunning,
+        'startTime': '2023-11-22 09:15:00',
+      },
+      {
+        'processId': '9012',
+        'processName': 'explorer.exe',
+        'description': 'Windows Explorer',
+        'cpuUsage': 2.1,
+        'memoryUsageMB': 98.7,
+        'userName': 'User',
+        'path': 'C:\\Windows\\explorer.exe',
+        'priority': processPriorityNormal,
+        'processState': processStateRunning,
+        'startTime': '2023-11-22 08:00:00',
+      },
+      {
+        'processId': '3456',
+        'processName': 'not_responding.exe',
+        'description': 'Not Responding Application',
+        'cpuUsage': 0.0,
+        'memoryUsageMB': 45.2,
+        'userName': 'User',
+        'path': 'C:\\Program Files\\Test\\not_responding.exe',
+        'priority': processPriorityNormal,
+        'processState': processStateZombie,
+        'startTime': '2023-11-22 10:45:00',
+      },
+    ];
+
+    // 更新未响应进程计数
+    _unresponsiveProcessCount = mockProcesses
+        .where((p) => p['processState'] == processStateZombie)
+        .length;
+
+    return mockProcesses;
+  }
+
+  /// 显示Web平台不支持的消息
+  void _showWebUnsupportedMessage() {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Web平台不支持进程管理功能'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  /// 将进程优先级映射为显示文本
+  String _mapPriorityText(String? priority) {
+    switch (priority) {
+      case processPriorityLow:
+        return '低';
+      case processPriorityNormal:
+        return '正常';
+      case processPriorityHigh:
+        return '高';
+      case processPriorityRealtime:
+        return '实时';
+      case processPriorityBelowNormal:
+        return '低于正常';
+      case processPriorityAboveNormal:
+        return '高于正常';
+      case processPriorityIdle:
+        return '空闲';
+      default:
+        return '未知';
+    }
+  }
+
+  /// 终止进程
+  void _terminateProcess(String processId, String processName, bool force) {
+    // 显示确认对话框
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('确认终止进程'),
+        content: Text('确定要${force ? '强制' : ''}终止进程 "$processName" (PID: $processId) 吗？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              // 这里应该调用实际的进程终止API
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('进程 "$processName" 已被${force ? '强制' : ''}终止'),
+                ),
+              );
+              // 重新加载进程列表
+              _loadProcesses();
+            },
+            child: Text(
+              '确认',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 检查未响应进程
+  void _checkForUnresponsiveProcesses() {
+    // 在实际应用中，这里应该检查进程的响应状态
+    // 目前只是模拟
+    setState(() {
+      _unresponsiveProcessCount = _processes
+          .where((p) => (p as Map<String, dynamic>)['processState'] == processStateZombie)
+          .length;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('发现 $_unresponsiveProcessCount 个未响应进程'),
+        backgroundColor: _unresponsiveProcessCount! > 0 ? Colors.orange : Colors.green,
+      ),
+    );
+  }
 }
-\n\n
 

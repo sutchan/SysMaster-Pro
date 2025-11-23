@@ -1,3 +1,8 @@
+﻿/// 文件名: custom_app_bar.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 自定义应用栏组件，提供统一的应用程序顶部导航栏
+
 import 'package:flutter/material.dart';
 
 /// 自定义应用栏

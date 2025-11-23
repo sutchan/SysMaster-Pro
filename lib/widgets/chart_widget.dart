@@ -1,4 +1,9 @@
-﻿import 'package:flutter/material.dart';
+/// 文件名: chart_widget.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 图表组件，提供饼图和柱状图的可视化功能
+
+import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 /// 图表数据模型
@@ -47,7 +52,6 @@ class SimplePieChart extends StatelessWidget {
           child: PieChart(
             PieChartData(
               sections: data.asMap().entries.map((entry) {
-                final index = entry.key;
                 final item = entry.value;
                 return PieChartSectionData(
                   color: item.color,

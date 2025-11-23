@@ -1,7 +1,7 @@
-/// 文件名: logManager.dart
-/// 版本号: 1.0.3
-/// 更新日期: 2025-11-22
-/// 描述: 日志管理模块，提供统一的日志记录、存储和管理功能。
+﻿/// 文件名: logManager.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 日志管理模块，提供统一的日志记录、存储和管理功能
 import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io' as io;

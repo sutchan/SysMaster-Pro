@@ -1,4 +1,7 @@
-/// 文件名: maintenanceProgress.dart
+﻿/// 文件名: maintenanceProgress.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 维护进度模型，用于表示和更新系统维护任务的进度信息
 import '../services/maintenance_task.dart';
 import 'dart:core';
 

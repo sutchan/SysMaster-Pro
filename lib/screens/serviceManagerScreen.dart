@@ -1,8 +1,8 @@
 ﻿/// 文件名: serviceManagerScreen.dart
 ///
-/// 版本: 1.0.3
-/// 更新日期: 2025-11-22
-/// 描述: 服务管理屏幕，提供系统服务的查看、启动、停止和配置功能
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 服务管理界面，显示系统服务列表，支持启动、停止和配置服务
 
 import 'package:flutter/material.dart';
 import '../utils/serviceManagerUtil.dart';

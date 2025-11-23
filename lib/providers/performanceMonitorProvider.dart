@@ -1,6 +1,6 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../modules/log_manager.dart';
+import '../modules/logManager.dart';
 
 /// 性能监控Provider类，用于管理系统性能监控状态
 class PerformanceMonitorProvider extends ChangeNotifier {

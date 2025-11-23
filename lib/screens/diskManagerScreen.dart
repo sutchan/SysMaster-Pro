@@ -1,4 +1,8 @@
-﻿import 'package:flutter/material.dart';
+﻿/// 文件名: diskManagerScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 磁盘管理界面，显示磁盘空间使用情况、文件分类统计和大文件管理
+import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../utils/file_util.dart';
 import '../../modules/log_manager.dart' as log;
@@ -6,6 +10,7 @@ import 'dart:async';
 import 'package:process_run/process_run.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
+import 'dart:math';
 
 /// 磁盘管理核心逻辑初始化，导入文件操作模块
 import 'dart:io' as io;
@@ -81,7 +86,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
   }
 
   Future<void> _loadDiskInfo() async {
-     log.LogManager.logInfo('开始加载磁盘信息数据', 'DiskManager');
+    log.LogManager.logInfo('开始加载磁盘信息数据', 'DiskManager');
 
     /// 设置扫描状态为正在扫描
     setState(() {
@@ -147,8 +152,8 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
                       diskTypeStr = 'SSD';
                     }
                   } catch (e) {
-                     log.LogManager.logWarning('获取磁盘类型失败: $e', 'DiskManager');
-                    }
+                    log.LogManager.logWarning('获取磁盘类型失败: $e', 'DiskManager');
+                  }
 
                   /// 模拟计算磁盘健康度（测试用）
                   int health = 85 + (id.codeUnitAt(0) % 15);
@@ -168,6 +173,7 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
           }
         } else {
           log.LogManager.logError('通过wmic获取磁盘信息失败', 'DiskManager');
+
           /// 加载模拟磁盘信息
           disks.addAll(_getMockDiskInfo());
         }
@@ -233,6 +239,106 @@ class _DiskManagerScreenState extends State<DiskManagerScreen> {
         _isScanning = false;
         _scanStatus = '磁盘信息加载失败，使用模拟数据';
       });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('磁盘管理'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            // 扫描进度指示器
+            if (_isScanning)
+              Card(
+                elevation: 2,
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    children: [
+                      LinearProgressIndicator(value: _scanProgress),
+                      const SizedBox(height: 8),
+                      Text(_scanStatus),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 16),
+
+            // 磁盘列表
+            Expanded(
+              child: _disks.isEmpty
+                  ? const Center(child: Text('没有检测到磁盘'))
+                  : ListView.builder(
+                      itemCount: _disks.length,
+                      itemBuilder: (context, index) {
+                        final disk = _disks[index];
+                        return Card(
+                          elevation: 2,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      disk.name,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      disk.diskType,
+                                      style: TextStyle(
+                                        color: disk.diskType == 'SSD'
+                                            ? Colors.green
+                                            : Colors.blue,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text('文件系统: ${disk.fileSystem}'),
+                                const SizedBox(height: 8),
+                                LinearProgressIndicator(
+                                  value: (disk.totalSize - disk.freeSpace) /
+                                      disk.totalSize,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '已使用: ${_formatBytes(disk.totalSize - disk.freeSpace)} / '
+                                  '总计: ${_formatBytes(disk.totalSize)} '
+                                  '(${((disk.totalSize - disk.freeSpace) / disk.totalSize * 100).toStringAsFixed(1)}%)',
+                                ),
+                                const SizedBox(height: 8),
+                                Text('可用空间: ${_formatBytes(disk.freeSpace)}'),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 格式化字节数为可读格式
+  String _formatBytes(int bytes) {
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    if (bytes == 0) return '0 B';
+    int i = (bytes.abs().log() / 1024.log()).floor();
+    return '${(bytes / 1024.pow(i)).toStringAsFixed(1)} ${units[i]}';
   }
 }
 

@@ -1,4 +1,9 @@
-﻿// 系统信息页面，显示系统与设备信息
+﻿/// 文件名: systemInfoScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 系统信息界面，显示操作系统、硬件、磁盘、网络和主板/显卡等系统详细信息
+
+// 系统信息页面，显示系统与设备信息
 import 'package:flutter/material.dart';
 import '../modules/systemInfoMonitor.dart';
 

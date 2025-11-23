@@ -1,7 +1,12 @@
-﻿import 'package:flutter/material.dart';
+﻿/// 文件名: taskSchedulerScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 任务调度屏幕，提供任务创建、编辑、执行和历史记录查看功能
+
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../widgets/customAppBar.dart';
-import '../widgets/sideNavigation.dart';
+import '../widgets/custom_app_bar.dart';
+import '../widgets/side_navigation.dart';
 import '../modules/task_scheduler.dart';
 
 class TaskSchedulerScreen extends StatefulWidget {

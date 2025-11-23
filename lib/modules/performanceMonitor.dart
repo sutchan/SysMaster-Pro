@@ -1,4 +1,8 @@
 ﻿/// 文件名: performanceMonitor.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 性能监控模块，负责系统性能数据的采集、分析和警报管理
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;

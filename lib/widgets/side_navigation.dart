@@ -1,3 +1,8 @@
+﻿/// 文件名: side_navigation.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 侧边导航栏组件，提供应用程序的主要导航功能
+
 import 'package:flutter/material.dart';
 
 /// Side navigation bar component

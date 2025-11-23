@@ -1,16 +1,13 @@
 ﻿/// 文件名: configManager.dart
-///
-/// 版本: 1.0.3
-/// 更新日期: 2025-11-22
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
 /// 描述: 配置管理工具类，提供应用程序配置的加载、保存和更新功能
-/// 支持深色主题、自动清理、通知等配置项的管理
 
 import 'dart:async';
 import 'dart:convert';
 import 'package:path/path.dart' as path;
 import '../modules/log_manager.dart' as log;
 import '../config/appConfig.dart';
-import './file_util.dart';
 import 'dart:io' if (dart.library.html) 'dart:html' as io;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart'
@@ -333,7 +330,7 @@ class ConfigManager {
       );
       await _saveConfig();
       log.LogManager.logInfo('Cleanup settings updated', 'ConfigManager');
-    } catch (e, stackTrace) {
+    } catch (e) {
       log.LogManager.logError(
         'Failed to update cleanup settings: $e',
         'ConfigManager',

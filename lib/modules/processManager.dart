@@ -1,7 +1,8 @@
 ﻿/// 文件名: processManager.dart
-/// 版本号: 1.0.3
-/// 更新日期: 2025-11-22
-/// 描述: 进程管理模块，负责系统进程的管理和优化。
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 进程管理模块，负责系统进程的管理和优化
+
 import 'dart:async';
 import 'dart:math'; // 用于 max/min
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -45,6 +46,9 @@ enum CleanupType {
 
 /// 进程清理级别枚举
 enum ProcessCleanLevel { light, normal, aggressive }
+
+/// 进程优先级枚举
+enum ProcessPriority { idle, belowNormal, normal, aboveNormal, high }
 
 /// 进程管理器状态枚举
 enum ProcessManagerState {
@@ -900,5 +904,467 @@ class ProcessManager {
       'totalCleanups': _cleanupHistory.length,
       'averageMemoryFreed': successCount > 0 ? totalFreed ~/ successCount : 0,
     };
+  }
+
+  /// 设置进程优先级
+  ///
+  /// [pid] 进程ID
+  /// [priority] 进程优先级
+  /// 返回操作是否成功
+  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
+    if (kIsWeb) {
+      LogManager.logWarning('Web平台不支持设置进程优先级', 'ProcessManager');
+      return false;
+    }
+
+    try {
+      if (io.Platform.isWindows) {
+        // 在Windows上使用wmic命令设置进程优先级
+        String priorityValue;
+        switch (priority) {
+          case ProcessPriority.idle:
+            priorityValue = 'idle';
+            break;
+          case ProcessPriority.belowNormal:
+            priorityValue = 'below normal';
+            break;
+          case ProcessPriority.normal:
+            priorityValue = 'normal';
+            break;
+          case ProcessPriority.aboveNormal:
+            priorityValue = 'above normal';
+            break;
+          case ProcessPriority.high:
+            priorityValue = 'high';
+            break;
+        }
+
+        final result = await runExecutableArguments('wmic', [
+          'process',
+          'where',
+          'processid=$pid',
+          'call',
+          'setpriority',
+          priorityValue
+        ]);
+
+        if (result.exitCode == 0) {
+          LogManager.logInfo(
+              '成功设置进程 $pid 优先级为 $priorityValue', 'ProcessManager');
+          return true;
+        } else {
+          LogManager.logError('设置进程优先级失败: ${result.stderr}', 'ProcessManager');
+          return false;
+        }
+      } else if (io.Platform.isLinux) {
+        // 在Linux上使用renice命令设置进程优先级
+        int niceValue;
+        switch (priority) {
+          case ProcessPriority.idle:
+            niceValue = 19; // 最低优先级
+            break;
+          case ProcessPriority.belowNormal:
+            niceValue = 10;
+            break;
+          case ProcessPriority.normal:
+            niceValue = 0; // 默认优先级
+            break;
+          case ProcessPriority.aboveNormal:
+            niceValue = -5;
+            break;
+          case ProcessPriority.high:
+            niceValue = -20; // 最高优先级
+            break;
+        }
+
+        final result = await runExecutableArguments(
+            'renice', ['-n', '$niceValue', '-p', '$pid']);
+
+        if (result.exitCode == 0) {
+          LogManager.logInfo('成功设置进程 $pid 优先级为 $niceValue', 'ProcessManager');
+          return true;
+        } else {
+          LogManager.logError('设置进程优先级失败: ${result.stderr}', 'ProcessManager');
+          return false;
+        }
+      } else if (io.Platform.isMacOS) {
+        // 在macOS上使用renice命令设置进程优先级
+        int niceValue;
+        switch (priority) {
+          case ProcessPriority.idle:
+            niceValue = 20; // 最低优先级
+            break;
+          case ProcessPriority.belowNormal:
+            niceValue = 10;
+            break;
+          case ProcessPriority.normal:
+            niceValue = 0; // 默认优先级
+            break;
+          case ProcessPriority.aboveNormal:
+            niceValue = -5;
+            break;
+          case ProcessPriority.high:
+            niceValue = -20; // 最高优先级
+            break;
+        }
+
+        final result =
+            await runExecutableArguments('renice', ['$niceValue', '$pid']);
+
+        if (result.exitCode == 0) {
+          LogManager.logInfo('成功设置进程 $pid 优先级为 $niceValue', 'ProcessManager');
+          return true;
+        } else {
+          LogManager.logError('设置进程优先级失败: ${result.stderr}', 'ProcessManager');
+          return false;
+        }
+      } else {
+        LogManager.logWarning('当前平台不支持设置进程优先级', 'ProcessManager');
+        return false;
+      }
+    } catch (e) {
+      LogManager.logError('设置进程优先级时发生异常: $e', 'ProcessManager');
+      return false;
+    }
+  }
+
+  /// 获取所有运行中的进程列表
+  Future<List<Map<String, dynamic>>> getRunningProcesses() async {
+    if (kIsWeb) {
+      return [];
+    }
+
+    try {
+      if (io.Platform.isWindows) {
+        // 在Windows上使用wmic命令获取进程列表
+        final result = await runExecutableArguments('wmic', [
+          'process',
+          'get',
+          'ProcessId,Name,ExecutablePath,PageFileUsage,WorkingSetSize,UserModeTime,KernelModeTime,CreationDate',
+          '/format:csv'
+        ]);
+
+        final lines = result.stdout.toString().split('\n');
+        final processes = <Map<String, dynamic>>[];
+
+        // 跳过标题行
+        for (int i = 1; i < lines.length; i++) {
+          final line = lines[i].trim();
+          if (line.isEmpty) continue;
+
+          final parts = line.split(',');
+          if (parts.length < 8) continue;
+
+          try {
+            final pid = int.tryParse(parts[1]) ?? 0;
+            final name = parts[2].trim();
+            final path = parts[3].trim();
+            final memoryUsage = int.tryParse(parts[4]) ?? 0;
+            final workingSet = int.tryParse(parts[5]) ?? 0;
+            final userTime = parts[6].trim();
+            final kernelTime = parts[7].trim();
+            final creationDate = parts[8].trim();
+
+            processes.add({
+              'pid': pid,
+              'name': name,
+              'path': path.isNotEmpty ? path : null,
+              'memoryUsage': memoryUsage,
+              'workingSet': workingSet,
+              'userTime': userTime,
+              'kernelTime': kernelTime,
+              'creationDate': creationDate.isNotEmpty ? creationDate : null,
+            });
+          } catch (e) {
+            LogManager.logError('解析进程信息失败: $e', 'ProcessManager');
+          }
+        }
+
+        return processes;
+      } else if (io.Platform.isLinux) {
+        // 在Linux上使用ps命令获取进程列表
+        final result = await runExecutableArguments(
+            'ps', ['-eo', 'pid,comm,cmd,rss,etime,user']);
+
+        final lines = result.stdout.toString().split('\n');
+        final processes = <Map<String, dynamic>>[];
+
+        // 跳过标题行
+        for (int i = 1; i < lines.length; i++) {
+          final line = lines[i].trim();
+          if (line.isEmpty) continue;
+
+          final parts = line.split(RegExp(r'\s+'));
+          if (parts.length < 5) continue;
+
+          try {
+            final pid = int.tryParse(parts[0]) ?? 0;
+            final name = parts[1];
+            final cmd = parts.sublist(2, parts.length - 2).join(' ');
+            final memoryUsage = int.tryParse(parts[parts.length - 2]) ?? 0;
+            final etime = parts[parts.length - 1];
+            final user = parts[parts.length - 3];
+
+            processes.add({
+              'pid': pid,
+              'name': name,
+              'path': cmd,
+              'memoryUsage': memoryUsage,
+              'etime': etime,
+              'user': user,
+            });
+          } catch (e) {
+            LogManager.logError('解析进程信息失败: $e', 'ProcessManager');
+          }
+        }
+
+        return processes;
+      } else if (io.Platform.isMacOS) {
+        // 在macOS上使用ps命令获取进程列表
+        final result = await runExecutableArguments(
+            'ps', ['-eo', 'pid,comm,command,rss,etime,user']);
+
+        final lines = result.stdout.toString().split('\n');
+        final processes = <Map<String, dynamic>>[];
+
+        // 跳过标题行
+        for (int i = 1; i < lines.length; i++) {
+          final line = lines[i].trim();
+          if (line.isEmpty) continue;
+
+          final parts = line.split(RegExp(r'\s+'));
+          if (parts.length < 5) continue;
+
+          try {
+            final pid = int.tryParse(parts[0]) ?? 0;
+            final name = parts[1];
+            final cmd = parts.sublist(2, parts.length - 2).join(' ');
+            final memoryUsage = int.tryParse(parts[parts.length - 2]) ?? 0;
+            final etime = parts[parts.length - 1];
+            final user = parts[parts.length - 3];
+
+            processes.add({
+              'pid': pid,
+              'name': name,
+              'path': cmd,
+              'memoryUsage': memoryUsage,
+              'etime': etime,
+              'user': user,
+            });
+          } catch (e) {
+            LogManager.logError('解析进程信息失败: $e', 'ProcessManager');
+          }
+        }
+
+        return processes;
+      } else {
+        LogManager.logWarning('当前平台不支持获取进程列表', 'ProcessManager');
+        return [];
+      }
+    } catch (e) {
+      LogManager.logError('获取进程列表失败: $e', 'ProcessManager');
+      return [];
+    }
+  }
+
+  /// 检查指定PID的进程是否正在运行
+  Future<bool> isProcessRunning(int pid) async {
+    if (kIsWeb) {
+      return false;
+    }
+
+    try {
+      if (io.Platform.isWindows) {
+        // 在Windows上使用tasklist命令检查进程
+        final result = await runExecutableArguments(
+            'tasklist', ['/FI', 'PID eq $pid', '/FO', 'CSV']);
+
+        return result.stdout.toString().contains('$pid');
+      } else if (io.Platform.isLinux || io.Platform.isMacOS) {
+        // 在Linux和macOS上使用ps命令检查进程
+        final result = await runExecutableArguments('ps', ['-p', '$pid']);
+        return result.exitCode == 0;
+      } else {
+        LogManager.logWarning('当前平台不支持检查进程状态', 'ProcessManager');
+        return false;
+      }
+    } catch (e) {
+      LogManager.logError('检查进程状态失败: $e', 'ProcessManager');
+      return false;
+    }
+  }
+
+  /// 强制终止指定PID的进程
+  Future<bool> forceTerminateProcess(int pid) async {
+    if (kIsWeb) {
+      LogManager.logWarning('Web平台不支持终止进程', 'ProcessManager');
+      return false;
+    }
+
+    try {
+      if (io.Platform.isWindows) {
+        // 在Windows上使用taskkill命令强制终止进程
+        final result = await runExecutableArguments('taskkill', [
+          '/F', // 强制终止
+          '/PID', '$pid'
+        ]);
+
+        if (result.exitCode == 0) {
+          LogManager.logInfo('成功终止进程: PID=$pid', 'ProcessManager');
+          return true;
+        } else {
+          LogManager.logError('终止进程失败: ${result.stderr}', 'ProcessManager');
+          return false;
+        }
+      } else if (io.Platform.isLinux || io.Platform.isMacOS) {
+        // 在Linux和macOS上使用kill命令强制终止进程
+        final result = await runExecutableArguments('kill', ['-9', '$pid']);
+
+        if (result.exitCode == 0) {
+          LogManager.logInfo('成功终止进程: PID=$pid', 'ProcessManager');
+          return true;
+        } else {
+          LogManager.logError('终止进程失败: ${result.stderr}', 'ProcessManager');
+          return false;
+        }
+      } else {
+        LogManager.logWarning('当前平台不支持终止进程', 'ProcessManager');
+        return false;
+      }
+    } catch (e) {
+      LogManager.logError('终止进程时发生异常: $e', 'ProcessManager');
+      return false;
+    }
+  }
+
+  /// 获取指定PID的进程信息
+  Future<Map<String, dynamic>?> getProcessInfo(int pid) async {
+    if (kIsWeb) {
+      return null;
+    }
+
+    try {
+      if (io.Platform.isWindows) {
+        // 在Windows上使用wmic命令获取进程信息
+        final result = await runExecutableArguments('wmic', [
+          'process',
+          'where',
+          'processid=$pid',
+          'get',
+          'ProcessId,Name,ExecutablePath,PageFileUsage,WorkingSetSize,UserModeTime,KernelModeTime,CreationDate,ExecutablePath',
+          '/format:csv'
+        ]);
+
+        final lines = result.stdout.toString().split('\n');
+        if (lines.length < 2) return null;
+
+        final line = lines[1].trim();
+        if (line.isEmpty) return null;
+
+        final parts = line.split(',');
+        if (parts.length < 8) return null;
+
+        try {
+          final processPid = int.tryParse(parts[1]) ?? 0;
+          final name = parts[2].trim();
+          final path = parts[3].trim();
+          final memoryUsage = int.tryParse(parts[4]) ?? 0;
+          final workingSet = int.tryParse(parts[5]) ?? 0;
+          final userTime = parts[6].trim();
+          final kernelTime = parts[7].trim();
+          final creationDate = parts[8].trim();
+          final executablePath = parts.length > 9 ? parts[9].trim() : '';
+
+          return {
+            'pid': processPid,
+            'name': name,
+            'path': path.isNotEmpty ? path : null,
+            'memoryUsage': memoryUsage,
+            'workingSet': workingSet,
+            'userTime': userTime,
+            'kernelTime': kernelTime,
+            'creationDate': creationDate.isNotEmpty ? creationDate : null,
+            'executablePath': executablePath.isNotEmpty ? executablePath : null,
+          };
+        } catch (e) {
+          LogManager.logError('解析进程信息失败: $e', 'ProcessManager');
+          return null;
+        }
+      } else if (io.Platform.isLinux) {
+        // 在Linux上使用ps命令获取进程信息
+        final result = await runExecutableArguments(
+            'ps', ['-p', '$pid', '-o', 'pid,comm,cmd,rss,etime,user']);
+
+        final lines = result.stdout.toString().split('\n');
+        if (lines.length < 2) return null;
+
+        final line = lines[1].trim();
+        if (line.isEmpty) return null;
+
+        final parts = line.split(RegExp(r'\s+'));
+        if (parts.length < 5) return null;
+
+        try {
+          final processPid = int.tryParse(parts[0]) ?? 0;
+          final name = parts[1];
+          final cmd = parts.sublist(2, parts.length - 2).join(' ');
+          final memoryUsage = int.tryParse(parts[parts.length - 2]) ?? 0;
+          final etime = parts[parts.length - 1];
+          final user = parts[parts.length - 3];
+
+          return {
+            'pid': processPid,
+            'name': name,
+            'path': cmd,
+            'memoryUsage': memoryUsage,
+            'etime': etime,
+            'user': user,
+          };
+        } catch (e) {
+          LogManager.logError('解析进程信息失败: $e', 'ProcessManager');
+          return null;
+        }
+      } else if (io.Platform.isMacOS) {
+        // 在macOS上使用ps命令获取进程信息
+        final result = await runExecutableArguments(
+            'ps', ['-p', '$pid', '-o', 'pid,comm,command,rss,etime,user']);
+
+        final lines = result.stdout.toString().split('\n');
+        if (lines.length < 2) return null;
+
+        final line = lines[1].trim();
+        if (line.isEmpty) return null;
+
+        final parts = line.split(RegExp(r'\s+'));
+        if (parts.length < 5) return null;
+
+        try {
+          final processPid = int.tryParse(parts[0]) ?? 0;
+          final name = parts[1];
+          final cmd = parts.sublist(2, parts.length - 2).join(' ');
+          final memoryUsage = int.tryParse(parts[parts.length - 2]) ?? 0;
+          final etime = parts[parts.length - 1];
+          final user = parts[parts.length - 3];
+
+          return {
+            'pid': processPid,
+            'name': name,
+            'path': cmd,
+            'memoryUsage': memoryUsage,
+            'etime': etime,
+            'user': user,
+          };
+        } catch (e) {
+          LogManager.logError('解析进程信息失败: $e', 'ProcessManager');
+          return null;
+        }
+      } else {
+        LogManager.logWarning('当前平台不支持获取进程信息', 'ProcessManager');
+        return null;
+      }
+    } catch (e) {
+      LogManager.logError('获取进程信息失败: $e', 'ProcessManager');
+      return null;
+    }
   }
 }

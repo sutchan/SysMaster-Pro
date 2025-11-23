@@ -1,4 +1,8 @@
-﻿import 'package:flutter/material.dart';
+﻿/// 文件名: startupManagerScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 启动项管理界面，显示和管理系统启动项，支持禁用/启用操作和风险评估
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/startup_manager_provider.dart';
 import '../models/startup_app.dart';
@@ -184,7 +188,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
   void _showStartupAppDetails(StartupApp app) {
     showDialog(
       context: context,
-      builder: (dialogContext) {
+      builder: (context) {
         return AlertDialog(
           title: Text(app.name),
           content: SingleChildScrollView(
@@ -201,15 +205,13 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
           actions: [
             TextButton(
               onPressed: () {
-                // 使用builder提供的dialogContext关闭对话框
-                Navigator.pop(dialogContext);
+                Navigator.pop(context);
               },
               child: const Text('关闭'),
             ),
             ElevatedButton(
               onPressed: () async {
-                // 使用builder提供的dialogContext关闭对话框
-                Navigator.pop(dialogContext);
+                Navigator.pop(context);
                 // 切换启动项状态
                 await _toggleStartupApp(app, !app.isEnabled);
               },

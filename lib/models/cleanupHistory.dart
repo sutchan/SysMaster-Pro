@@ -1,4 +1,7 @@
-/// 文件名: cleanupHistory.dart
+﻿/// 文件名: cleanupHistory.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 清理历史记录模型，管理清理操作的历史记录和统计信息
 import 'dart:convert';
 import 'dart:io';
 import 'dart:core';

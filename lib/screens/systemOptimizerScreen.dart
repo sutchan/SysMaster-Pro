@@ -1,4 +1,7 @@
 ﻿/// 文件名: systemOptimizerScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 系统优化界面，提供系统优化项管理、垃圾文件清理和系统性能优化功能
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/systemOptimizerProvider.dart';

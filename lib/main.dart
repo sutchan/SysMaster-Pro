@@ -1,4 +1,8 @@
 /// 文件名: main.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: SysMaster-Pro 应用程序入口文件，负责应用初始化和基本配置
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';

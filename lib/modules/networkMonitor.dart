@@ -1,4 +1,8 @@
-/// 文件名: networkMonitor.dart
+﻿/// 文件名: networkMonitor.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 网络监控模块，负责监控网络状态、流量统计和网络接口信息
+
 import 'dart:async';
 import 'dart:io';
 import './logManager.dart' as log;

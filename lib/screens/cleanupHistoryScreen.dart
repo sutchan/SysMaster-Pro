@@ -1,4 +1,7 @@
-/// 文件名: cleanupHistoryScreen.dart
+﻿/// 文件名: cleanupHistoryScreen.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 清理历史记录界面，显示系统清理操作的历史记录、统计信息和图表分析
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/cleanupHistory.dart';
@@ -29,7 +32,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     _loadHistory();
   }
 
-  /// 加载清理历史记录数据  Future<void> _loadHistory() async {
+  /// 加载清理历史记录数据
+  Future<void> _loadHistory() async {
     try {
       setState(() {
         _isLoading = true;
@@ -77,9 +81,11 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
   void _applyFilters() {
     setState(() {
       _filteredItems = _historyItems.where((item) {
-        // 类型匹配检查        bool typeMatch = _selectedFilter == 'all' || item.cleanupType == _selectedFilter;
+        // 类型匹配检查
+        bool typeMatch = _selectedFilter == 'all' || item.cleanupType == _selectedFilter;
 
-        // 日期范围匹配检查        bool dateMatch = _dateRange == null ||
+        // 日期范围匹配检查
+        bool dateMatch = _dateRange == null ||
             (item.timestamp.isAfter(_dateRange!.start.subtract(Duration(days: 1))) &&
                 item.timestamp.isBefore(_dateRange!.end.add(Duration(days: 1))));
 
@@ -88,7 +94,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     });
   }
 
-  /// 处理清理类型筛选器变更  void _onTypeFilterChanged(String filter) {
+  /// 处理清理类型筛选器变更
+  void _onTypeFilterChanged(String filter) {
     _selectedFilter = filter;
     _applyFilters();
   }
@@ -125,14 +132,16 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     }
   }
 
-  /// 清除日期筛选条件  void _clearDateFilter() {
+  /// 清除日期筛选条件
+  void _clearDateFilter() {
     setState(() {
       _dateRange = null;
     });
     _applyFilters();
   }
 
-  /// 删除单条清理历史记录  Future<void> _deleteHistoryItem(String id) async {
+  /// 删除单条清理历史记录
+  Future<void> _deleteHistoryItem(String id) async {
     final confirm = await showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -141,7 +150,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('鍙栨秷'),
+            child: Text('取消'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -169,7 +178,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     }
   }
 
-  /// 清空所有清理历史记录  Future<void> _clearAllHistory() async {
+  /// 清空所有清理历史记录
+  Future<void> _clearAllHistory() async {
     final confirm = await showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -178,7 +188,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('鍙栨秷'),
+            child: Text('取消'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -206,7 +216,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     }
   }
 
-  /// 格式化字节大小显示  String _formatBytes(int bytes) {
+  /// 格式化字节大小显示
+  String _formatBytes(int bytes) {
     if (bytes == 0) return '0 B';
     final k = 1024;
     final sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -214,7 +225,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     return '${(bytes / pow(k, i)).toStringAsFixed(2)} ${sizes[i]}';
   }
 
-  /// 根据清理类型获取对应颜色  Color _getCleanupTypeColor(String type) {
+  /// 根据清理类型获取对应颜色
+  Color _getCleanupTypeColor(String type) {
     switch (type) {
       case 'quick':
         return Colors.blue;
@@ -262,7 +274,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
             ? Center(child: CircularProgressIndicator())
             : Column(
                 children: [
-                  // 缂備胶鍠曢鍛婄┍閳╁啩绱栭柛妤嬬磿婢?                  if (_statistics.isNotEmpty)
+                  // 统计信息区域
+                  if (_statistics.isNotEmpty)
                     GlassmorphismCard(
                       margin: EdgeInsets.all(16.0),
                       child: Padding(
@@ -294,7 +307,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                       ),
                     ),
 
-                  // 鏁版嵁闁搞儲宕橀妴?                  if (_historyItems.length >= 5)
+                  // 数据图表区域
+                  if (_historyItems.length >= 5)
                     GlassmorphismCard(
                       margin: EdgeInsets.symmetric(horizontal: 16.0),
                       child: Padding(
@@ -309,7 +323,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                               child: ChartWidget(
                                 data: _historyItems.take(5).toList().reversed,
                                 onDataPointTap: (index) {
-                                  // 闁绘劗鎳撻崵顕€宕堕幑鎰┾偓鍐╂殶閹诡噣鎮欓悷鏉胯濞寸姰鍎插Ο澶岀矆妤︽鍤婄紓浣告娣囧﹪骞?                                  LogManager.log('点击图表数据点，索引: $index', level: LogLevel.info);
+                                  // 点击图表数据点
+                                  LogManager.log('点击图表数据点，索引: $index', level: LogLevel.info);
                                 },
                               ),
                             ),
@@ -320,11 +335,13 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
 
                   SizedBox(height: 16),
 
-                  // 筛选条件区域                  Padding(
+                  // 筛选条件区域
+                  Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(
                       children: [
-                        // 缂侇偉顕ч悗椋庣驳濞戔懇鍋?                        Expanded(
+                        // 清理类型筛选器
+                        Expanded(
                           child: GlassmorphismCard(
                             child: DropdownButtonFormField<String>(
                               value: _selectedFilter,
@@ -344,7 +361,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
                           ),
                         ),
                         SizedBox(width: 8.0),
-                        // 日期范围选择按钮                        Expanded(
+                        // 日期范围选择按钮
+                        Expanded(
                           child: GlassmorphismCard(
                             child: TextButton.icon(
                               onPressed: _selectDateRange,
@@ -373,7 +391,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
 
                   SizedBox(height: 16),
 
-                  // 历史记录列表区域                  Expanded(
+                  // 历史记录列表区域
+                  Expanded(
                     child: _filteredItems.isEmpty
                         ? Center(child: Text('没有找到匹配的清理历史记录'))
                         : ListView.builder(
@@ -428,7 +447,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
   }
 }
 
-/// 统计项组件class _StatisticItem extends StatelessWidget {
+/// 统计项组件
+class _StatisticItem extends StatelessWidget {
   final String label;
   final String value;
 
@@ -452,7 +472,8 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
   }
 }
 
-/// 详情项组件class _DetailItem extends StatelessWidget {
+/// 详情项组件
+class _DetailItem extends StatelessWidget {
   final String label;
   final String value;
 

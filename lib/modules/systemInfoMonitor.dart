@@ -1,4 +1,9 @@
-﻿import 'dart:io' as io;
+﻿/// 文件名: systemInfoMonitor.dart
+/// 版本号: 1.0.4
+/// 更新日期: 2025-06-17
+/// 描述: 系统信息监控模块，负责获取和监控系统、硬件、磁盘和网络信息
+
+import 'dart:io' as io;
 import 'package:flutter/foundation.dart';
 import 'package:sysmaster_pro/utils/systemMonitorUtil.dart';
 import 'package:sysmaster_pro/modules/logManager.dart';

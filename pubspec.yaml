@@ -1,9 +1,8 @@
-name: sysmaster_pro
+﻿name: sysmaster_pro
 description: A comprehensive Windows system optimization and management tool
-author: Sut
 homepage: https://github.com/sutchan
 
-version: 1.0.3
+version: 1.0.4
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -23,6 +22,7 @@ dependencies:
   win32: ^5.0.0
   process_run: ^1.1.0
   crypto: ^3.0.0
+  path: ^1.8.3
 
 dev_dependencies:
   flutter_test:
