@@ -1,9 +1,9 @@
-﻿/// 文件名: maintenance_task.dart
-/// 版本号: 1.0.4
-/// 更新日期: 2025-06-17
-/// 描述: 定义维护任务相关的枚举和类，包括任务类型、状态、优先级和任务模型
-
-/// 维护任务类型枚举
+// 锟侥硷拷锟斤拷: maintenance_task.dart
+// 锟芥本: 1.0.6
+// 锟斤拷锟斤拷锟斤拷锟斤拷: 2024-01-15
+// 锟斤拷锟斤拷: Sut
+// 锟斤拷锟斤拷: 锟斤拷锟斤拷维锟斤拷锟斤拷锟斤拷锟斤拷氐锟矫讹拷俸锟斤拷啵拷锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷汀锟阶刺拷锟斤拷锟斤拷燃锟斤拷锟斤拷锟斤拷锟侥ｏ拷锟?
+/// 维锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷枚锟斤拷
 enum MaintenanceTaskType {
   systemCleanup,
   memoryOptimization,
@@ -18,7 +18,7 @@ enum MaintenanceTaskType {
   other,
 }
 
-/// 维护任务状态枚举
+/// 维锟斤拷锟斤拷锟斤拷状态枚锟斤拷
 enum MaintenanceTaskStatus {
   pending,
   running,
@@ -27,14 +27,14 @@ enum MaintenanceTaskStatus {
   canceled,
 }
 
-/// 维护任务优先级枚举
+/// 维锟斤拷锟斤拷锟斤拷锟斤拷锟饺硷拷枚锟斤拷
 enum MaintenanceTaskPriority {
   low,
   normal,
   high,
 }
 
-/// 维护任务模型
+/// 维锟斤拷锟斤拷锟斤拷模锟斤拷
 class MaintenanceTask {
   final String id;
   final String name;

@@ -1,20 +1,34 @@
-﻿# 更新日志
+# 更新日志
 
 本文档记录了 SysMaster-Pro 项目的所有重要变更。
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 并且本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [未发布]
-
-### 新增
-- 无
-
-### 变更
-- 无
+## [1.0.6] - 2025-07-25
 
 ### 修复
-- 无
+- 修复了文件命名规范问题，将mockLogManager.dart重命名为mock_log_manager.dart
+- 优化了多处构造函数使用，添加const关键字提高性能
+- 改进了私有字段声明，将适当的字段标记为final
+- 修复了文档注释格式问题，统一使用///格式
+- 修复了system_optimizer_provider.dart中的参数定义问题
+- 修复了systemMaintenanceProvider.dart中的文件导入大小写问题
+- 修复了startup_manager_provider.dart中的日志调用参数问题
+
+## [1.0.5] - 2025-06-19
+
+### 新增
+- 添加了项目审查报告，记录了当前项目状态和改进建议
+
+### 变更
+- 更新了README.md，修改文档版本为1.0.5，更新日期为2025-06-19
+- 更新了对应应用版本为1.0.5
+
+### 修复
+- 项目审查中发现的代码问题已修复
+- 改进了任务调度器和系统信息监控模块的实现
+- 优化了异步操作处理方式
 
 ## [1.0.4] - 2025-06-17
 

@@ -1,5 +1,9 @@
-/// 文件名: maintenanceResult.dart
-import 'package:sysmaster_pro/modules/maintenanceTask.dart';
+/// 文件名: maintenance_result.dart
+/// 版本: 1.0.6
+/// 更新日期: 2024-01-15
+/// 作者: Sut
+/// 描述: 维护任务结果的定义和处理
+import 'package:sysmaster_pro/modules/maintenance_task.dart';
 import 'dart:convert';
 
 /// 维护状态枚举
@@ -9,7 +13,7 @@ enum MaintenanceStatus {
   partialSuccess
 }
 
-/// 维护结果类
+/// ά�������
 class MaintenanceResult {
   final String id;
   final DateTime timestamp;
@@ -33,7 +37,7 @@ class MaintenanceResult {
     this.errorInfo,
   });
 
-  /// 转换为Map
+  /// ת��ΪMap
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -48,7 +52,7 @@ class MaintenanceResult {
     };
   }
 
-  /// 从Map创建实例
+  /// ��Map����ʵ��
   factory MaintenanceResult.fromMap(Map<String, dynamic> map) {
     return MaintenanceResult(
       id: map['id'],
@@ -63,10 +67,10 @@ class MaintenanceResult {
     );
   }
 
-  /// 转换为JSON字符串
+  /// ת��ΪJSON�ַ���
   String toJson() => json.encode(toMap());
 
-  /// 从JSON字符串创建实例
+  /// ��JSON�ַ�������ʵ��
   factory MaintenanceResult.fromJson(String jsonString) {
     return MaintenanceResult.fromMap(json.decode(jsonString));
   }

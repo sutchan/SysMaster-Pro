@@ -1,6 +1,13 @@
-# sysmaster_pro
+# SysMaster-Pro
 
-A new Flutter project.
+一个专注于 Windows 系统的专用性能及编码优化工具，提供功能监控、内存清理、系统维护等功能。
+
+## 版本信息
+
+当前版本: 1.0.6
+更新日期: 2025-07-25
+
+作者: Sut (https://github.com/sutchan)
 
 ## Getting Started
 

@@ -1,7 +1,8 @@
-﻿/// 文件名: task_scheduler.dart
-/// 版本号: 1.0.4
+/// 文件名: task_scheduler.dart
+/// 版本号: 1.0.5
 /// 更新日期: 2025-06-17
-/// 描述: 任务调度模型，定义任务状态、优先级和任务管理相关数据结构
+/// 作者: Sut
+/// 描述: 任务调度模型，用于管理和执行系统优化任务
 
 /// 任务状态枚举
 enum TaskStatus {
@@ -42,7 +43,8 @@ enum TaskPriority {
   urgent
 }
 
-/// 任务类
+/// 任务模型
+/// 表示系统需要执行的单个任务，包含任务信息和状态
 class Task {
   /// 任务ID
   final String id;
@@ -68,7 +70,7 @@ class Task {
   /// 完成时间
   final DateTime? completedAt;
   
-  /// 任务进度（0-100）
+  /// 任务进度 (0-100%)
   final int progress;
   
   /// 错误信息
@@ -81,6 +83,18 @@ class Task {
   final Map<String, dynamic>? result;
 
   /// 构造函数
+  /// - [id]: 任务唯一标识符
+  /// - [name]: 任务名称
+  /// - [description]: 任务描述（可选）
+  /// - [status]: 任务状态，默认为pending
+  /// - [priority]: 任务优先级，默认为normal
+  /// - [createdAt]: 创建时间
+  /// - [startedAt]: 开始执行时间（可选）
+  /// - [completedAt]: 完成时间（可选）
+  /// - [progress]: 任务进度 (0-100%)，默认为0
+  /// - [errorMessage]: 错误信息（可选）
+  /// - [parameters]: 任务参数（可选）
+  /// - [result]: 任务结果（可选）
   const Task({
     required this.id,
     required this.name,
@@ -102,14 +116,8 @@ class Task {
       id: json['id'] as String,
       name: json['name'] as String,
       description: json['description'] as String?,
-      status: TaskStatus.values.firstWhere(
-        (e) => e.toString() == 'TaskStatus.${json['status']}',
-        orElse: () => TaskStatus.pending,
-      ),
-      priority: TaskPriority.values.firstWhere(
-        (e) => e.toString() == 'TaskPriority.${json['priority']}',
-        orElse: () => TaskPriority.normal,
-      ),
+      status: _parseTaskStatus(json['status'] as String?),
+      priority: _parseTaskPriority(json['priority'] as String?),
       createdAt: DateTime.parse(json['createdAt'] as String),
       startedAt: json['startedAt'] != null 
           ? DateTime.parse(json['startedAt'] as String) 
@@ -142,7 +150,7 @@ class Task {
     };
   }
 
-  /// 复制并修改部分属性
+  /// 创建任务的副本
   Task copyWith({
     String? id,
     String? name,
@@ -173,14 +181,14 @@ class Task {
     );
   }
 
-  /// 获取任务执行时长
+  /// 获取任务执行时间
   Duration? get executionDuration {
     if (startedAt == null) return null;
     final endTime = completedAt ?? DateTime.now();
     return endTime.difference(startedAt!);
   }
 
-  /// 任务是否已完成（成功、失败、取消或跳过）
+  /// 判断任务是否已完成
   bool get isFinished {
     return status == TaskStatus.completed ||
            status == TaskStatus.failed ||
@@ -188,13 +196,13 @@ class Task {
            status == TaskStatus.skipped;
   }
 
-  /// 任务是否正在运行
+  /// 判断任务是否正在运行
   bool get isRunning => status == TaskStatus.running;
 
-  /// 任务是否等待执行
+  /// 判断任务是否等待执行
   bool get isPending => status == TaskStatus.pending;
 
-  /// 任务是否已暂停
+  /// 判断任务是否已暂停
   bool get isPaused => status == TaskStatus.paused;
 
   @override
@@ -212,12 +220,41 @@ class Task {
   int get hashCode => id.hashCode;
 }
 
-/// 任务调度器类
+/// 解析任务状态枚举
+TaskStatus _parseTaskStatus(String? statusString) {
+  if (statusString == null) return TaskStatus.pending;
+  
+  try {
+    return TaskStatus.values.firstWhere(
+      (e) => e.toString().split('.').last == statusString,
+      orElse: () => TaskStatus.pending,
+    );
+  } catch (e) {
+    return TaskStatus.pending;
+  }
+}
+
+/// 解析任务优先级枚举
+TaskPriority _parseTaskPriority(String? priorityString) {
+  if (priorityString == null) return TaskPriority.normal;
+  
+  try {
+    return TaskPriority.values.firstWhere(
+      (e) => e.toString().split('.').last == priorityString,
+      orElse: () => TaskPriority.normal,
+    );
+  } catch (e) {
+    return TaskPriority.normal;
+  }
+}
+
+/// 任务调度器
+/// 用于管理系统中的任务，提供任务的添加、查询、更新和删除功能
 class TaskScheduler {
   /// 任务列表
   final List<Task> _tasks = [];
 
-  /// 获取所有任务
+  /// 获取任务列表
   List<Task> get tasks => List.unmodifiable(_tasks);
 
   /// 添加任务
@@ -226,21 +263,21 @@ class TaskScheduler {
     _tasks.sort((a, b) => _comparePriority(a.priority, b.priority));
   }
 
-  /// 获取指定状态的任务
+  /// 获取指定状态的任务列表
   List<Task> getTasksByStatus(TaskStatus status) {
     return _tasks.where((task) => task.status == status).toList();
   }
 
-  /// 获取待执行的任务
+  /// 获取待执行任务
   List<Task> get pendingTasks => getTasksByStatus(TaskStatus.pending);
 
-  /// 获取正在运行的任务
+  /// 获取正在执行的任务
   List<Task> get runningTasks => getTasksByStatus(TaskStatus.running);
 
-  /// 获取已完成的任务
+  /// 获取已完成任务
   List<Task> get completedTasks => getTasksByStatus(TaskStatus.completed);
 
-  /// 获取失败的任务
+  /// 获取失败任务
   List<Task> get failedTasks => getTasksByStatus(TaskStatus.failed);
 
   /// 根据ID获取任务
@@ -268,7 +305,7 @@ class TaskScheduler {
         errorMessage: errorMessage,
       );
     } else if (task.isFinished) {
-      // 任务已结束，不再更新
+      // 已完成任务不能再修改状态
       return false;
     } else if (newStatus == TaskStatus.completed || 
                newStatus == TaskStatus.failed || 
@@ -333,7 +370,7 @@ class TaskScheduler {
     if (task == null) return false;
 
     if (task.isRunning) {
-      // 正在运行的任务不能删除
+      // 正在执行的任务不能删除
       return false;
     }
 
@@ -341,7 +378,7 @@ class TaskScheduler {
     return true;
   }
 
-  /// 清除已完成的任务
+  /// 清除已完成任务
   void clearCompletedTasks() {
     _tasks.removeWhere((task) => task.isFinished);
   }

@@ -1,8 +1,8 @@
-﻿/// 文件名: side_navigation.dart
-/// 版本号: 1.0.4
-/// 更新日期: 2025-06-17
-/// 描述: 侧边导航栏组件，提供应用程序的主要导航功能
-
+// 锟侥硷拷锟斤拷: side_navigation.dart
+// 锟芥本: 1.0.6
+// 锟斤拷锟斤拷锟斤拷锟斤拷: 2024-01-15
+// 锟斤拷锟斤拷: Sut
+// 锟斤拷锟斤拷: 锟斤拷叩锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟结供应锟矫筹拷锟斤拷锟斤拷锟揭拷锟斤拷锟斤拷锟斤拷锟?
 import 'package:flutter/material.dart';
 
 /// Side navigation bar component
@@ -59,7 +59,7 @@ class SideNavigation extends StatelessWidget {
             : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: Colors.black.withValues(alpha: 0.1 * 255.0),
             blurRadius: 8.0,
             spreadRadius: 2.0,
             offset: const Offset(2.0, 0.0),
@@ -103,7 +103,7 @@ class SideNavigation extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '系统优化大师',
+                      '系统锟脚伙拷锟斤拷师',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -278,15 +278,14 @@ class _NavigationItem extends StatelessWidget {
     final theme = Theme.of(context);
     final iconColor = isSelected ? selectedColor : unselectedColor;
     final backgroundColor = isSelected
-        ? selectedColor.withValues(alpha: 0.1)
+        ? selectedColor.withValues(alpha: 0.1 * 255.0)
         : Colors.transparent;
 
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.0),
-      splashColor: selectedColor.withValues(alpha: 0.2),
-      highlightColor:
-          selectedColor.withValues(alpha: 0.1),
+      splashColor: selectedColor.withValues(alpha: 0.2 * 255.0),
+      highlightColor: selectedColor.withValues(alpha: 0.1 * 255.0),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: isExpanded

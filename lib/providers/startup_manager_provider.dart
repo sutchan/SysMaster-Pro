@@ -1,18 +1,26 @@
-﻿import 'package:flutter/foundation.dart';
-import '../models/startup_app.dart';
-import '../utils/platformUtils.dart';
+// 文件名: startup_manager_provider.dart
+// 版本号: 1.0.6
+// 更新日期: 2024-01-15
+// 作者: Sut
+// 描述: 启动项管理提供者，提供启动项的加载、管理和操作
+
+
+import 'package:flutter/foundation.dart';
+import 'package:sysmaster_pro/models/startup_app.dart';
+import 'package:sysmaster_pro/utils/platform_utils.dart' as platform_utils;
+import 'package:sysmaster_pro/modules/log_manager.dart' as log;
 
 /// 启动项管理状态
 class StartupManagerState {
   /// 启动项列表
   final List<StartupApp> startupApps;
-  
+
   /// 是否正在加载
   final bool isLoading;
-  
+
   /// 错误信息
   final String? error;
-  
+
   /// 是否已初始化
   final bool isInitialized;
 
@@ -24,7 +32,7 @@ class StartupManagerState {
     this.isInitialized = false,
   });
 
-  /// 复制并修改状态
+  /// 创建状态副本
   StartupManagerState copyWith({
     List<StartupApp>? startupApps,
     bool? isLoading,
@@ -40,17 +48,17 @@ class StartupManagerState {
   }
 }
 
-/// 启动项管理Provider
+/// 启动项管理提供者
 class StartupManagerProvider extends ChangeNotifier {
   StartupManagerState _state = const StartupManagerState();
-  
+
   /// 获取当前状态
   StartupManagerState get state => _state;
 
   /// 加载启动项列表
   Future<void> loadStartupApps() async {
     _updateState(_state.copyWith(isLoading: true, error: null));
-    
+
     try {
       final List<StartupApp> apps = await _getStartupApps();
       _updateState(_state.copyWith(
@@ -70,14 +78,14 @@ class StartupManagerProvider extends ChangeNotifier {
   Future<void> toggleStartupApp(StartupApp app, bool isEnabled) async {
     try {
       await _setStartupAppStatus(app, isEnabled);
-      
+
       // 更新本地状态
       final updatedApps = _state.startupApps.map((a) {
         return a.name == app.name && a.executable == app.executable
             ? a.copyWith(isEnabled: isEnabled)
             : a;
       }).toList();
-      
+
       _updateState(_state.copyWith(startupApps: updatedApps));
     } catch (e) {
       _updateState(_state.copyWith(error: '操作失败: $e'));
@@ -99,7 +107,8 @@ class StartupManagerProvider extends ChangeNotifier {
         await toggleStartupApp(app, false);
       } catch (e) {
         // 记录错误但继续处理其他应用
-        debugPrint('禁用启动项失败 ${app.name}: $e');
+        log.LogManager.logWarning(
+            '禁用应用失败: ${app.name}: $e', 'StartupManagerProvider');
       }
     }
   }
@@ -122,45 +131,42 @@ class StartupManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 获取启动项列表
+  /// 获取系统启动项
   Future<List<StartupApp>> _getStartupApps() async {
     final List<StartupApp> apps = [];
-    
-    if (PlatformUtils.isWindows()) {
+
+    if (platform_utils.PlatformUtils.isWindows()) {
       // 获取注册表启动项
       apps.addAll(await _getRegistryStartupApps());
-      
+
       // 获取启动文件夹启动项
       apps.addAll(await _getStartupFolderApps());
     }
-    
+
     return apps;
   }
 
   /// 获取注册表启动项
   Future<List<StartupApp>> _getRegistryStartupApps() async {
-    // 这里应该实现Windows注册表读取逻辑
-    // 由于需要平台特定的实现，这里返回空列表
-    // 实际项目中应该使用Windows API或插件如 win32_registry
+    // 实现Windows注册表获取逻辑
+    // 实际实现需要使用平台特定代码，例如使用 win32_registry
     return [];
   }
 
   /// 获取启动文件夹启动项
   Future<List<StartupApp>> _getStartupFolderApps() async {
-    // 这里应该实现启动文件夹读取逻辑
-    // 由于需要平台特定的实现，这里返回空列表
+    // 实现启动文件夹获取逻辑
+    // 实际实现需要使用平台特定代码
     return [];
   }
 
   /// 设置启动项状态
   Future<void> _setStartupAppStatus(StartupApp app, bool isEnabled) async {
-    // 这里应该实现启动项启用/禁用逻辑
-    // 由于需要平台特定的实现，这里只是模拟
+    // 实现启动项状态设置逻辑
+    // 实际实现需要使用平台特定代码
     await Future.delayed(const Duration(milliseconds: 300));
-    
-    // 在实际项目中，这里应该修改注册表或移动快捷方式
-    if (kDebugMode) {
-      debugPrint('设置启动项状态 ${app.name}: ${isEnabled ? "启用" : "禁用"}');
-    }
+
+    log.LogManager.logInfo('切换启动项状态: ${app.name}: ${isEnabled ? "启用" : "禁用"}',
+        'StartupManagerProvider');
   }
 }

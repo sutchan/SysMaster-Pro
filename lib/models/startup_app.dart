@@ -1,10 +1,14 @@
-﻿/// 文件名: startup_app.dart
-/// 版本号: 1.0.4
+/// 文件名: startup_app.dart
+/// 版本号: 1.0.5
 /// 更新日期: 2025-06-17
-/// 描述: 启动项应用数据模型，定义系统启动项的数据结构和操作方法
+/// 作者: Sut
+/// 描述: 启动项应用模型，用于表示系统启动项的详细信息
 
-/// 启动项应用数据模型
+/// 启动项应用类
 class StartupApp {
+  /// 应用ID
+  final String id;
+  
   /// 应用名称
   final String name;
   
@@ -26,7 +30,7 @@ class StartupApp {
   /// 注册表路径
   final String? registryPath;
   
-  /// 启动位置（注册表、启动文件夹等）
+  /// 启动位置（如启动文件夹路径等）
   final String? startupLocation;
   
   /// 发布者信息
@@ -40,9 +44,27 @@ class StartupApp {
   
   /// 最后修改时间
   final DateTime? lastModified;
+  
+  /// 影响分数（1-5分，5为最高影响）
+  final int impactScore;
 
   /// 构造函数
+  /// [id]: 应用ID
+  /// [name]: 应用名称
+  /// [executable]: 可执行文件路径
+  /// [isEnabled]: 是否启用
+  /// [iconPath]: 应用图标路径
+  /// [description]: 应用描述
+  /// [arguments]: 启动参数
+  /// [registryPath]: 注册表路径
+  /// [startupLocation]: 启动位置
+  /// [publisher]: 发布者信息
+  /// [version]: 版本信息
+  /// [fileSize]: 文件大小
+  /// [lastModified]: 最后修改时间
+  /// [impactScore]: 影响分数（1-5分，5为最高影响）
   StartupApp({
+    required this.id,
     required this.name,
     required this.executable,
     this.isEnabled = true,
@@ -55,11 +77,13 @@ class StartupApp {
     this.version,
     this.fileSize,
     this.lastModified,
+    this.impactScore = 3, // 默认中等影响
   });
 
-  /// 从JSON创建对象
+  /// 从JSON创建应用实例
   factory StartupApp.fromJson(Map<String, dynamic> json) {
     return StartupApp(
+      id: json['id'] ?? '',
       name: json['name'] ?? '',
       executable: json['executable'] ?? '',
       isEnabled: json['isEnabled'] ?? true,
@@ -74,12 +98,14 @@ class StartupApp {
       lastModified: json['lastModified'] != null 
           ? DateTime.parse(json['lastModified']) 
           : null,
+      impactScore: json['impactScore'] ?? 3, // 默认中等影响
     );
   }
 
   /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'name': name,
       'executable': executable,
       'isEnabled': isEnabled,
@@ -92,11 +118,13 @@ class StartupApp {
       'version': version,
       'fileSize': fileSize,
       'lastModified': lastModified?.toIso8601String(),
+      'impactScore': impactScore,
     };
   }
 
-  /// 复制对象并修改部分属性
+  /// 创建应用副本
   StartupApp copyWith({
+    String? id,
     String? name,
     String? executable,
     bool? isEnabled,
@@ -109,8 +137,10 @@ class StartupApp {
     String? version,
     int? fileSize,
     DateTime? lastModified,
+    int? impactScore,
   }) {
     return StartupApp(
+      id: id ?? this.id,
       name: name ?? this.name,
       executable: executable ?? this.executable,
       isEnabled: isEnabled ?? this.isEnabled,
@@ -123,6 +153,7 @@ class StartupApp {
       version: version ?? this.version,
       fileSize: fileSize ?? this.fileSize,
       lastModified: lastModified ?? this.lastModified,
+      impactScore: impactScore ?? this.impactScore,
     );
   }
 
@@ -139,6 +170,6 @@ class StartupApp {
 
   @override
   String toString() {
-    return 'StartupApp{name: $name, executable: $executable, isEnabled: $isEnabled}';
+    return 'StartupApp{id: $id, name: $name, executable: $executable, isEnabled: $isEnabled}';
   }
 }

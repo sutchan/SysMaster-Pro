@@ -1,17 +1,15 @@
-﻿/// 文件名: file_util.dart
-///
-/// 版本: 1.0.0
-/// 更新日期: 2025-11-22
-/// 描述: 文件操作工具类，提供文件读写、格式化等通用功能
+// 文件名: file_util.dart
+// 版本号: 1.0.6
+// 更新日期: 2024-01-15
+// 作者: Sut
+// 描述: 文件工具类，提供文件读写、格式转换等通用功能
 
 import 'dart:convert';
 import 'dart:io' if (dart.library.html) 'dart:html' as io;
+import 'dart:io' show FileMode;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-// 导入 FileMode 用于文件写入模式
-import 'dart:io';
-
-/// 文件操作工具类
+/// 文件工具类
 class FileUtil {
   /// 读取文件内容
   ///
@@ -37,7 +35,7 @@ class FileUtil {
   ///
   /// [filePath] 文件路径
   /// [content] 文件内容
-  /// [append] 是否追加内容，默认为false（覆盖模式）
+  /// [append] 是否追加写入，默认为false（覆盖模式）
   static Future<void> writeFile(String filePath, String content, {bool append = false}) async {
     try {
       if (kIsWeb) {
@@ -125,7 +123,7 @@ class FileUtil {
   /// 获取文件扩展名
   ///
   /// [filePath] 文件路径
-  /// 返回文件扩展名（包含点号）
+  /// 返回文件扩展名（不包含点）
   static String getFileExtension(String filePath) {
     try {
       return filePath.split('.').last;
@@ -149,7 +147,7 @@ class FileUtil {
   /// 读取JSON文件
   ///
   /// [filePath] 文件路径
-  /// 返回解析后的JSON对象
+  /// 返回解析后的JSON数据
   static Future<Map<String, dynamic>> readJsonFile(String filePath) async {
     try {
       final content = await readFile(filePath);
@@ -172,7 +170,7 @@ class FileUtil {
     }
   }
 
-  /// 追加内容到文件
+  /// 追加写入文件
   ///
   /// [file] 文件对象
   /// [content] 要追加的内容
@@ -195,15 +193,15 @@ class FileUtil {
     }
   }
 
-  /// 获取应用程序目录
+  /// 获取应用数据目录
   ///
-  /// 返回应用程序文档目录
+  /// 返回应用数据目录
   static Future<io.Directory> getAppDirectory() async {
     if (kIsWeb) {
       // Web平台返回当前目录
       return io.Directory.current;
     } else {
-      // 桌面平台返回应用程序文档目录
+      // 桌面平台返回系统临时目录
       return io.Directory.systemTemp;
     }
   }

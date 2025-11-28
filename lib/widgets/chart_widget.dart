@@ -1,8 +1,8 @@
-/// 文件名: chart_widget.dart
-/// 版本号: 1.0.4
-/// 更新日期: 2025-06-17
-/// 描述: 图表组件，提供饼图和柱状图的可视化功能
-
+// 文件名: chart_widget.dart
+// 版本号: 1.0.6
+// 更新日期: 2024-01-15
+// 作者: Sut
+// 描述: 图表组件，提供饼图、柱状图等图表展示功能
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
@@ -68,9 +68,6 @@ class SimplePieChart extends StatelessWidget {
               sectionsSpace: 2,
               centerSpaceRadius: radius * 0.2,
               borderData: FlBorderData(show: false),
-              // Fl_chart does not have direct animation control like charts_flutter,
-              // animation is usually handled by the parent widget or implicitly.
-              // For now, we'll omit explicit animation settings here.
             ),
             swapAnimationDuration:
                 animate ? const Duration(milliseconds: 800) : Duration.zero,
@@ -133,8 +130,8 @@ class SimpleBarChart extends StatelessWidget {
                         toY: data
                                 .map((e) => e.value)
                                 .reduce((a, b) => a > b ? a : b) *
-                            1.2, // 动态设置背景柱的高度
-                        color: Colors.grey.withValues(alpha: 0.2),
+                            1.2, // 动态计算背景高度
+                        color: Colors.grey.withValues(alpha: 0.2 * 255.0),
                       ),
                     ),
                   ],
@@ -185,7 +182,7 @@ class SimpleBarChart extends StatelessWidget {
                   tooltipBgColor: Colors.blueGrey,
                   getTooltipItem: (group, groupIndex, rod, rodIndex) {
                     return BarTooltipItem(
-                      data[group.x.toInt()].label + '\n',
+                      '${data[group.x.toInt()].label}\n',
                       const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -223,7 +220,7 @@ class SimpleBarChart extends StatelessWidget {
   }
 }
 
-/// 图表图例组件
+/// 图表图例项组件
 class ChartLegendItem extends StatelessWidget {
   final Color color;
   final String label;
@@ -244,9 +241,9 @@ class ChartLegendItem extends StatelessWidget {
           width: size,
           height: size,
           color: color,
-          margin: EdgeInsets.only(right: 4.0),
+          margin: const EdgeInsets.only(right: 4.0),
         ),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         Text(label),
       ],
     );

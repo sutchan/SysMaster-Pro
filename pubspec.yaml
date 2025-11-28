@@ -1,8 +1,8 @@
-﻿name: sysmaster_pro
+name: sysmaster_pro
 description: A comprehensive Windows system optimization and management tool
 homepage: https://github.com/sutchan
 
-version: 1.0.4
+version: 1.0.6
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -28,6 +28,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^2.0.0
+  mockito: ^5.4.4
+  build_runner: ^2.4.7
 
 flutter:
   uses-material-design: true

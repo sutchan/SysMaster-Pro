@@ -1,7 +1,8 @@
-﻿/// 文件名: performance_gauge.dart
-/// 版本号: 1.0.4
-/// 更新日期: 2025-06-17
-/// 描述: 性能仪表盘组件，用于可视化显示系统性能指标
+// �ļ���: performance_gauge.dart
+// �汾: 1.0.6
+// ��������: 2024-01-15
+// ����: Sut
+// ����: �����Ǳ�����������ڿ��ӻ���ʾϵͳ����ָ��
 
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -16,7 +17,7 @@ class PerformanceGaugePainter extends CustomPainter {
   final double value;
   final String label;
 
-  PerformanceGaugePainter({
+  const PerformanceGaugePainter({
     required this.angle,
     required this.sweepAngle,
     required this.strokeWidth,
@@ -69,14 +70,14 @@ class PerformanceGaugePainter extends CustomPainter {
           TextSpan(
             text: '${(value * 100).toStringAsFixed(0)}%\n',
             style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
           ),
           TextSpan(
             text: label,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 14,
               color: Colors.grey,
             ),
@@ -133,24 +134,24 @@ class PerformanceGauge extends StatelessWidget {
     final theme = Theme.of(context);
     final effectiveColor = color ?? theme.primaryColor;
     final effectiveBackgroundColor = backgroundColor ?? Colors.grey.withValues(alpha: 0.2);
-    
+
     // Ensure value is between 0.0 and 1.0
     final clampedValue = value.clamp(0.0, 1.0);
 
     return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: PerformanceGaugePainter(
-          angle: 5 * pi / 6, // 150度
-          sweepAngle: 7 * pi / 6, // 210度
-          strokeWidth: strokeWidth,
-          color: effectiveColor,
-          backgroundColor: effectiveBackgroundColor,
-          value: clampedValue,
-          label: label,
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: PerformanceGaugePainter(
+            angle: 5 * pi / 6, // 150��
+            sweepAngle: 7 * pi / 6, // 210��
+            strokeWidth: strokeWidth,
+            color: effectiveColor,
+            backgroundColor: effectiveBackgroundColor,
+            value: clampedValue,
+            label: label,
+          ),
         ),
-      ),
-    );
+      );
   }
 }
