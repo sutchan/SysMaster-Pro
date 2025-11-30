@@ -1,4 +1,4 @@
-﻿/// :? performance_monitor_page.dart
+/// :? performance_monitor_page.dart
 /// : 1.0.7
 /// : 2025-11-30
 /// : 
@@ -34,10 +34,8 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
   void initState() {
     super.initState();
     
-    // ?    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<PerformanceMonitorProvider>(context, listen: false);
-      provider.initializeMonitoring();
-    });
+    final provider = Provider.of<PerformanceMonitorProvider>(context, listen: false);
+    provider.initializeMonitoring();
   }
   
   /// 
@@ -95,7 +93,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               IconButton(
                 icon: Icon(provider.isMonitoring ? Icons.pause : Icons.play_arrow),
                 onPressed: () => provider.toggleMonitoring(),
-                tooltip: provider.isMonitoring ? '' : '?,
+                tooltip: provider.isMonitoring ? '暂停监控' : '开始监控',
               ),
             ],
           ),
@@ -147,7 +145,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               height: 200.0,
               child: SimpleLineChart(
                 data: _cpuHistory,
-                title: 'CPU?,
+                title: 'CPU使用率',
                 lineColor: Colors.blue,
                 maxY: 100,
               ),
@@ -189,7 +187,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               height: 200.0,
               child: SimpleLineChart(
                 data: _memoryHistory,
-                title: '?,
+                title: '内存使用率',
                 lineColor: Colors.green,
                 maxY: 100,
               ),
@@ -231,7 +229,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               height: 200.0,
               child: SimpleLineChart(
                 data: _diskHistory,
-                title: '?,
+                title: '磁盘使用率',
                 lineColor: Colors.orange,
                 maxY: 100,
               ),

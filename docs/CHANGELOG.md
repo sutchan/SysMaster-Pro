@@ -1,4 +1,4 @@
-# SysMaster-Pro 版本更新日志
+﻿# SysMaster-Pro 版本更新日志
 
 ## 1.0.7 (2025-11-30)
 

@@ -1,4 +1,4 @@
-﻿// :? process_manager_page.dart
+// :? process_manager_page.dart
 // : 1.0.7
 // : 2025-11-30
 // : Sut
@@ -19,7 +19,7 @@ class ProcessManagerPage extends StatefulWidget {
 }
 
 class _ProcessManagerPageState extends State<ProcessManagerPage> {
-  /// ?  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
   
   @override
   void initState() {
@@ -39,9 +39,9 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
     super.dispose();
   }
   
-  /// ?  Timer? _refreshTimer;
+  Timer? _refreshTimer;
   
-  /// ?  void _startAutoRefresh() {
+  void _startAutoRefresh() {
     _refreshTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
       final provider = Provider.of<ProcessManagerProvider>(context, listen: false);
       provider.loadProcesses();
@@ -89,7 +89,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
               ),
               ListTile(
                 leading: const Icon(Icons.speed),
-                title: const Text('?),
+                title: const Text('设置优先级'),
                 onTap: () {
                   Navigator.pop(context);
                   _showPriorityDialog(context, process);
@@ -136,11 +136,11 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                 _buildDetailRow('PID', process.pid.toString()),
                 _buildDetailRow('', process.name),
                 _buildDetailRow('', process.path),
-                _buildDetailRow('?, _getStatusText(process.status)),
-                _buildDetailRow('?, _getPriorityText(process.priority)),
-                _buildDetailRow('CPU ?, '${process.cpuUsage.toStringAsFixed(1)}%'),
+                _buildDetailRow('状态', _getStatusText(process.status)),
+                _buildDetailRow('优先级', _getPriorityText(process.priority)),
+                _buildDetailRow('CPU使用率', '${process.cpuUsage.toStringAsFixed(1)}%'),
                 _buildDetailRow('', _formatBytes(process.memoryUsage, 2)),
-                _buildDetailRow('?, process.username),
+                _buildDetailRow('用户名', process.username),
                 _buildDetailRow('', process.description),
                 _buildDetailRow('', process.startTime.toString()),
               ],
@@ -157,7 +157,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
     );
   }
   
-  /// ?  Widget _buildDetailRow(String label, String value) {
+  Widget _buildDetailRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
@@ -175,14 +175,14 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
     );
   }
   
-  /// ?  String _getStatusText(ProcessStatus status) {
+  String _getStatusText(ProcessStatus status) {
     switch (status) {
       case ProcessStatus.running:
-        return '?;
+        return '运行中';
       case ProcessStatus.suspended:
-        return '?;
+        return '已暂停';
       case ProcessStatus.stopped:
-        return '?;
+        return '已停止';
       case ProcessStatus.zombie:
         return '';
       default:
@@ -190,12 +190,12 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
     }
   }
   
-  /// ?  String _getPriorityText(ProcessPriority priority) {
+  String _getPriorityText(ProcessPriority priority) {
     switch (priority) {
       case ProcessPriority.realtime:
         return '';
       case ProcessPriority.high:
-        return '?;
+        return '高';
       case ProcessPriority.aboveNormal:
         return '';
       case ProcessPriority.normal:
@@ -203,7 +203,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       case ProcessPriority.belowNormal:
         return '';
       case ProcessPriority.low:
-        return '?;
+        return '低';
       case ProcessPriority.idle:
         return '';
       default:
@@ -218,7 +218,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       builder: (context) {
         return AlertDialog(
           title: const Text(''),
-          content: Text('?"${process.name}" (PID: ${process.pid}) '),
+          content: Text('确定要终止进程 "${process.name}" (PID: ${process.pid}) 吗？'),"${process.name}" (PID: ${process.pid}) '),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -245,7 +245,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('?),
+          title: const Text('设置进程优先级'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -275,7 +275,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
     );
   }
   
-  /// ?  void _setProcessPriority(BuildContext context, ProcessInfo process, ProcessPriority priority) {
+  void _setProcessPriority(BuildContext context, ProcessInfo process, ProcessPriority priority) {
     final provider = Provider.of<ProcessManagerProvider>(context, listen: false);
     provider.setProcessPriority(process.pid, priority);
   }
@@ -337,7 +337,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: '?,
+                      hintText: '搜索进程...'
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _searchController.text.isNotEmpty
                           ? IconButton(
@@ -439,7 +439,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
     );
   }
   
-  /// ?  Color _getStatusColor(ProcessStatus status) {
+  Color _getStatusColor(ProcessStatus status) {
     switch (status) {
       case ProcessStatus.running:
         return Colors.green;
