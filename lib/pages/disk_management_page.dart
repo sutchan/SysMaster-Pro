@@ -1,5 +1,5 @@
 /// 文件: disk_management_page.dart
-/// 版本: 1.0.6
+/// 版本: 1.0.7
 /// 更新日期: 2025-11-30
 /// 描述: 磁盘管理页面，包含磁盘概览、目录分析、大文件查找、重复文件查找和文件类型分析功能
 /// 作者: Sut
@@ -7,9 +7,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
-import 'package:sysmaster_pro/services/disk_analyzer_service.dart';
-import 'package:sysmaster_pro/services/system_info_service.dart';
-import '../modules/log_manager';
+import '../services/disk_analyzer_service.dart';
+import '../services/system_info_service.dart';
+import '../modules/log_manager.dart';
+import '../models/disk_info.dart';
+import '../models/file_type_category.dart';
 
 /// 磁盘管理页面
 class DiskManagementPage extends StatefulWidget {
