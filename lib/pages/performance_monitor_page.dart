@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/performance_data.dart';
 import '../providers/performance_monitor_provider.dart';
 import '../widgets/chart_widget.dart';
 
@@ -31,6 +32,9 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> with Si
 
   @override
   void dispose() {
+    // 停止性能监控
+    final provider = Provider.of<PerformanceMonitorProvider>(context, listen: false);
+    provider.stopMonitoring();
     _tabController.dispose();
     super.dispose();
   }
@@ -72,7 +76,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> with Si
   }
 
   /// 构建CPU监控页面
-  Widget _buildCpuTab(data) {
+  Widget _buildCpuTab(PerformanceData data) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -135,7 +139,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> with Si
   }
 
   /// 构建内存监控页面
-  Widget _buildMemoryTab(data) {
+  Widget _buildMemoryTab(PerformanceData data) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -208,7 +212,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> with Si
   }
 
   /// 构建磁盘监控页面
-  Widget _buildDiskTab(data) {
+  Widget _buildDiskTab(PerformanceData data) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -269,7 +273,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> with Si
   }
 
   /// 构建网络监控页面
-  Widget _buildNetworkTab(data) {
+  Widget _buildNetworkTab(PerformanceData data) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -524,9 +528,10 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> with Si
 
   /// 格式化字节数
   String _formatBytes(double bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    final int bytesInt = bytes.toInt();
+    if (bytesInt < 1024) return '$bytesInt B';
+    if (bytesInt < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    if (bytesInt < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
     return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
   }
 }

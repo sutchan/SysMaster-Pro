@@ -288,12 +288,11 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
 
   /// 切换启动项状态
   Future<void> _toggleStartupApp(StartupApp app, bool isEnabled, StartupManagerProvider provider) async {
-    final currentContext = context;
     try {
       await provider.toggleStartupApp(app, isEnabled);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(currentContext).showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('操作失败: $e'),
             backgroundColor: Colors.red,
@@ -305,7 +304,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
 
   /// 删除启动项
   void _deleteStartupApp(StartupApp app, StartupManagerProvider provider) {
-    final currentContext = context;
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -325,23 +324,19 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                 try {
                   // 调用provider的deleteStartupApp方法删除启动项
                   await provider.deleteStartupApp(app);
-                  if (mounted) {
-                    ScaffoldMessenger.of(currentContext).showSnackBar(
-                      SnackBar(
-                        content: Text('删除启动项 "${app.name}" 成功'),
-                        backgroundColor: Colors.green,
-                      ),
-                    );
-                  }
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text('删除启动项 "${app.name}" 成功'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
                 } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(currentContext).showSnackBar(
-                      SnackBar(
-                        content: Text('删除失败: $e'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text('删除失败: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
                 }
               },
               style: TextButton.styleFrom(
@@ -361,6 +356,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
     final executableController = TextEditingController();
     final argumentsController = TextEditingController();
     final registryPathController = TextEditingController(text: r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run');
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
     
     showDialog(
       context: context,
@@ -424,27 +420,24 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                   startupLocation: '注册表',
                 );
                 
+                // 先关闭对话框
+                Navigator.of(dialogContext).pop();
+                
                 try {
                   await provider.addStartupApp(app);
-                  Navigator.of(dialogContext).pop();
-                  
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('添加启动项 "${app.name}" 成功'),
-                        backgroundColor: Colors.green,
-                      ),
-                    );
-                  }
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text('添加启动项 "${app.name}" 成功'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
                 } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('添加失败: $e'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text('添加失败: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
                 }
               },
               child: const Text('添加'),
@@ -461,6 +454,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
     final executableController = TextEditingController(text: app.executable);
     final argumentsController = TextEditingController(text: app.arguments ?? '');
     final registryPathController = TextEditingController(text: app.registryPath ?? '');
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
     
     showDialog(
       context: context,
@@ -524,24 +518,19 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                 try {
                   await provider.editStartupApp(updatedApp);
                   Navigator.of(dialogContext).pop();
-                  
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('编辑启动项 "${updatedApp.name}" 成功'),
-                        backgroundColor: Colors.green,
-                      ),
-                    );
-                  }
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text('编辑启动项 "${updatedApp.name}" 成功'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
                 } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('编辑失败: $e'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text('编辑失败: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
                 }
               },
               child: const Text('保存'),

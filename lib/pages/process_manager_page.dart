@@ -455,39 +455,45 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       builder: (context) {
         bool forceTerminate = false;
         
-        return AlertDialog(
-          title: const Text('结束进程'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('确定要结束该进程吗？'),
-              CheckboxListTile(
-                title: const Text('强制结束'),
-                value: forceTerminate,
-                onChanged: (value) {
-                  forceTerminate = value ?? false;
-                },
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text('结束进程'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('确定要结束该进程吗？'),
+                  CheckboxListTile(
+                    title: const Text('强制结束'),
+                    value: forceTerminate,
+                    onChanged: (value) {
+                      setState(() {
+                        forceTerminate = value ?? false;
+                      });
+                    },
+                  ),
+                ],
               ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('取消'),
-            ),
-            TextButton(
-              onPressed: () {
-                provider.terminateProcess(pid, forceTerminate);
-                Navigator.pop(context);
-              },
-              child: const Text('确定'),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
-            ),
-          ],
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text('取消'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    provider.terminateProcess(pid, forceTerminate);
+                    Navigator.pop(context);
+                  },
+                  child: const Text('确定'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.red,
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -500,38 +506,44 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('调整进程优先级'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: ProcessPriority.values.map((priority) {
-              return RadioListTile<ProcessPriority>(
-                title: Text(_getPriorityName(priority)),
-                value: priority,
-                groupValue: selectedPriority,
-                onChanged: (value) {
-                  if (value != null) {
-                    selectedPriority = value;
-                  }
-                },
-              );
-            }).toList(),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('取消'),
-            ),
-            TextButton(
-              onPressed: () {
-                provider.setProcessPriority(pid, selectedPriority);
-                Navigator.pop(context);
-              },
-              child: const Text('确定'),
-            ),
-          ],
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text('调整进程优先级'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: ProcessPriority.values.map((priority) {
+                  return RadioListTile<ProcessPriority>(
+                    title: Text(_getPriorityName(priority)),
+                    value: priority,
+                    groupValue: selectedPriority,
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          selectedPriority = value;
+                        });
+                      }
+                    },
+                  );
+                }).toList(),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text('取消'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    provider.setProcessPriority(pid, selectedPriority);
+                    Navigator.pop(context);
+                  },
+                  child: const Text('确定'),
+                ),
+              ],
+            );
+          },
         );
       },
     );

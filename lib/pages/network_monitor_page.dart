@@ -6,6 +6,7 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:sysmaster_pro/models/network_info.dart';
 import 'package:sysmaster_pro/services/network_monitor_service.dart';
 import 'package:sysmaster_pro/services/port_monitor_service.dart';
@@ -29,6 +30,15 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
 
   // 网络速度数据
   NetworkSpeed? _networkSpeed;
+  
+  // 历史网络速度数据
+  List<NetworkSpeed> _historicalSpeedData = [];
+  
+  // 最大历史数据点数量
+  static const int _maxHistoricalDataPoints = 60;
+  
+  // 当前时间范围
+  TimeRange _currentTimeRange = TimeRange.day;
   
   // 网络流量数据
   NetworkTraffic? _networkTraffic;
@@ -96,6 +106,14 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
     _speedSubscription = _networkMonitorService.networkSpeedStream.listen((speed) {
       setState(() {
         _networkSpeed = speed;
+        
+        // 添加到历史数据
+        _historicalSpeedData.add(speed);
+        
+        // 保持历史数据不超过最大数量
+        if (_historicalSpeedData.length > _maxHistoricalDataPoints) {
+          _historicalSpeedData.removeAt(0);
+        }
       });
     });
   }
@@ -108,7 +126,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
   /// 加载网络流量数据
   Future<void> _loadNetworkTraffic() async {
     try {
-      final traffic = await _networkMonitorService.getNetworkTraffic(TimeRange.day);
+      final traffic = await _networkMonitorService.getNetworkTraffic(_currentTimeRange);
       setState(() {
         _networkTraffic = traffic;
       });
@@ -202,6 +220,183 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       return '${(traffic / 1024).toStringAsFixed(1)} MB';
     } else {
       return '${(traffic / (1024 * 1024)).toStringAsFixed(1)} GB';
+    }
+  }
+  
+  /// 构建网络速度历史图表
+  Widget _buildNetworkSpeedChart() {
+    return Column(
+      children: [
+        // 自定义图例
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: const BoxDecoration(
+                      color: Colors.blue,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Text('下载速度'),
+                ],
+              ),
+              const SizedBox(width: 20),
+              Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: const BoxDecoration(
+                      color: Colors.green,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Text('上传速度'),
+                ],
+              ),
+            ],
+          ),
+        ),
+        // 图表
+        SizedBox(
+          height: 300,
+          child: LineChart(
+            LineChartData(
+              gridData: FlGridData(
+                show: true,
+                drawVerticalLine: true,
+                getDrawingHorizontalLine: (value) {
+                  return FlLine(
+                    color: const Color(0xffe0e0e0),
+                    strokeWidth: 1,
+                  );
+                },
+                getDrawingVerticalLine: (value) {
+                  return FlLine(
+                    color: const Color(0xffe0e0e0),
+                    strokeWidth: 1,
+                  );
+                },
+              ),
+              titlesData: FlTitlesData(
+                show: true,
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 30,
+                    getTitlesWidget: (value, meta) {
+                      final index = value.toInt();
+                      if (index >= 0 && index < _historicalSpeedData.length) {
+                        final time = _historicalSpeedData[index].timestamp;
+                        return Text(
+                          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:${time.second.toString().padLeft(2, '0')}',
+                          style: const TextStyle(fontSize: 10),
+                        );
+                      }
+                      return const Text('');
+                    },
+                    interval: _historicalSpeedData.length > 20 ? _historicalSpeedData.length / 10 : 1,
+                  ),
+                ),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 50,
+                    getTitlesWidget: (value, meta) {
+                      return Text(
+                        _formatSpeed(value.toDouble()),
+                        style: const TextStyle(fontSize: 10),
+                      );
+                    },
+                  ),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+              ),
+              borderData: FlBorderData(
+                show: true,
+                border: Border.all(color: const Color(0xffe0e0e0), width: 1),
+              ),
+              minX: 0,
+              maxX: _historicalSpeedData.isNotEmpty ? _historicalSpeedData.length - 1 : 0,
+              minY: 0,
+              maxY: _getMaxSpeed() + 10,
+              lineBarsData: [
+                // 下载速度线
+                LineChartBarData(
+                  spots: _historicalSpeedData.asMap().entries.map((entry) {
+                    return FlSpot(entry.key.toDouble(), entry.value.downloadSpeed);
+                  }).toList(),
+                  isCurved: true,
+                  color: Colors.blue,
+                  barWidth: 2,
+                  isStrokeCapRound: true,
+                  dotData: FlDotData(show: false),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: Colors.blue.withOpacity(0.1),
+                  ),
+                ),
+                // 上传速度线
+                LineChartBarData(
+                  spots: _historicalSpeedData.asMap().entries.map((entry) {
+                    return FlSpot(entry.key.toDouble(), entry.value.uploadSpeed);
+                  }).toList(),
+                  isCurved: true,
+                  color: Colors.green,
+                  barWidth: 2,
+                  isStrokeCapRound: true,
+                  dotData: FlDotData(show: false),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: Colors.green.withOpacity(0.1),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+  
+  /// 获取历史数据中的最大速度值
+  double _getMaxSpeed() {
+    if (_historicalSpeedData.isEmpty) {
+      return 100;
+    }
+    
+    double maxDownload = _historicalSpeedData.map((data) => data.downloadSpeed).reduce((a, b) => a > b ? a : b);
+    double maxUpload = _historicalSpeedData.map((data) => data.uploadSpeed).reduce((a, b) => a > b ? a : b);
+    
+    return maxDownload > maxUpload ? maxDownload : maxUpload;
+  }
+  
+  /// 切换时间范围
+  Future<void> _changeTimeRange(TimeRange range) async {
+    setState(() {
+      _currentTimeRange = range;
+      _isLoading = true;
+    });
+    
+    try {
+      await _loadNetworkTraffic();
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -307,6 +502,14 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+                  // 网络速度历史图表
+                  const Text(
+                    '速度历史',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  _buildNetworkSpeedChart(),
                 ],
               ),
             ),
@@ -321,9 +524,42 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    '今日流量',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        '网络流量',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      // 时间范围选择器
+                      ToggleButtons(
+                        isSelected: [
+                          _currentTimeRange == TimeRange.day,
+                          _currentTimeRange == TimeRange.week,
+                          _currentTimeRange == TimeRange.month,
+                        ],
+                        onPressed: (index) {
+                          _changeTimeRange(TimeRange.values[index]);
+                        },
+                        children: const [
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: Text('今日'),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: Text('本周'),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: Text('本月'),
+                          ),
+                        ],
+                        selectedColor: Colors.white,
+                        fillColor: Theme.of(context).primaryColor,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   Row(
