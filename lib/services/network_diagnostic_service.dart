@@ -1,4 +1,4 @@
-// File: network_diagnostic_service.dart
+﻿// File: network_diagnostic_service.dart
 // Version: 1.0.7
 // Date: 2025-11-30
 // Author: Sut
@@ -14,7 +14,7 @@ class NetworkDiagnosticService {
   factory NetworkDiagnosticService() => _instance;
   NetworkDiagnosticService._internal();
 
-  /// ?Ping)
+  /// 执行 Ping 测试，检查网络连通性和延迟
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
       //  Windows API ?Ping 
@@ -69,7 +69,7 @@ class NetworkDiagnosticService {
     }
   }
 
-  /// 
+  /// 测试网络下载和上传速度
   Future<SpeedTestResult> testSpeed() async {
     try {
       // 
@@ -99,7 +99,7 @@ class NetworkDiagnosticService {
       );
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'NetworkDiagnosticService');
+      await logManager.logError('Speed test failed: $e', 'NetworkDiagnosticService');
       return SpeedTestResult(
         downloadSpeed: 0.0,
         uploadSpeed: 0.0,
@@ -113,7 +113,7 @@ class NetworkDiagnosticService {
     }
   }
 
-  /// 
+  /// 诊断网络问题，识别网络连接不稳定、DNS 配置异常等问题
   Future<DiagnosticResult> diagnoseNetworkIssues() async {
     try {
       // Simulate network diagnostics (in real implementation, use Windows API via FFI)

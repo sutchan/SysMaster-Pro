@@ -191,7 +191,7 @@ class SettingsPage extends StatelessWidget {
       title: Text(title),
       value: value,
       onChanged: onChanged,
-      activeColor: Theme.of(context).primaryColor,
+      activeThumbColor: Theme.of(context).primaryColor,
     );
   }
   

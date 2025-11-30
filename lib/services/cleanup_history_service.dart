@@ -1,4 +1,4 @@
-// File: cleanup_history_service.dart
+﻿// File: cleanup_history_service.dart
 // Version: 1.0.0
 // Date: 2025-11-30
 // Author: Sut

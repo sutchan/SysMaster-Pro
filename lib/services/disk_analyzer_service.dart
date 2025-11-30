@@ -1,4 +1,4 @@
-// File: disk_analyzer_service.dart
+﻿// File: disk_analyzer_service.dart
 // Version: 1.0.8
 // Date: 2025-12-01
 // Author: Sut

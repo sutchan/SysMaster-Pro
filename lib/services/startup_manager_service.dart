@@ -1,4 +1,4 @@
-// File: startup_manager_service.dart
+﻿// File: startup_manager_service.dart
 // Version: 1.0.6
 // Date: 2025-11-29
 // Author: Sut

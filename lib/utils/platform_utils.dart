@@ -1,4 +1,4 @@
-// File: platform_utils.dart
+﻿// File: platform_utils.dart
 // Version: 1.0.6
 // Date: 2025-11-29
 // Author: Sut

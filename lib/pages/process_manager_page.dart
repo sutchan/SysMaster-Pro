@@ -195,7 +195,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       case ProcessPriority.realtime:
         return '';
       case ProcessPriority.high:
-        return '高';
+        return '';
       case ProcessPriority.aboveNormal:
         return '';
       case ProcessPriority.normal:
@@ -205,8 +205,6 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       case ProcessPriority.low:
         return '低';
       case ProcessPriority.idle:
-        return '';
-      default:
         return '';
     }
   }
@@ -382,7 +380,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                       if (provider.resourceStats != null) ...[
                         Container(
                           padding: const EdgeInsets.all(8.0),
-                          color: Theme.of(context).primaryColor.withOpacity(0.1),
+                          color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
@@ -420,7 +418,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                                       
                                       return Card(
                                         margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                                        color: isSelected ? Theme.of(context).primaryColor.withOpacity(0.1) : null,
+                                        color: isSelected ? Theme.of(context).primaryColor.withValues(alpha: 0.1) : null,
                                         child: ListTile(
                                           leading: CircleAvatar(
                                             backgroundColor: _getStatusColor(process.status),

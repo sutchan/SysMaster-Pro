@@ -1,4 +1,4 @@
-// File: progress_dialog.dart
+﻿// File: progress_dialog.dart
 // Version: 1.0.6
 // Date: 2024-01-15
 // Author: Sut

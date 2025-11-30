@@ -1,4 +1,4 @@
-/// :? chart_widget.dart
+﻿/// :? chart_widget.dart
 /// : 1.0.6
 /// : 2025-11-29
 /// : Sut

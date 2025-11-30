@@ -1,4 +1,4 @@
-/// :? settings_service.dart
+﻿/// :? settings_service.dart
 /// : 1.0.7
 /// : 2025-11-30
 /// : 
