@@ -5,6 +5,7 @@
 // 描述: 网络监控服务，提供网络速度、流量、连接和适配器监控功能
 import 'dart:async';
 import 'package:sysmaster_pro/models/network_info.dart';
+import '../modules/log_manager.dart';
 
 /// 网络监控服务类
 class NetworkMonitorService {
@@ -46,7 +47,8 @@ class NetworkMonitorService {
         timestamp: now,
       );
     } catch (e) {
-      print('获取网络速度失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('获取网络速度失败: $e', 'NetworkMonitorService');
       // 返回默认值
       return NetworkSpeed(
         downloadSpeed: 0,
@@ -73,7 +75,8 @@ class NetworkMonitorService {
         timestamp: now,
       );
     } catch (e) {
-      print('获取网络流量失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('获取网络流量失败: $e', 'NetworkMonitorService');
       // 返回默认值
       return NetworkTraffic(
         totalDownload: 0,
@@ -119,7 +122,8 @@ class NetworkMonitorService {
       
       return connections;
     } catch (e) {
-      print('获取网络连接失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('获取网络连接失败: $e', 'NetworkMonitorService');
       return [];
     }
   }
@@ -129,10 +133,12 @@ class NetworkMonitorService {
     try {
       // 这里应该调用 Windows API 关闭实际的网络连接
       // 目前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
-      print('关闭网络连接: ${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}');
+      final logManager = LogManager();
+      await logManager.logInfo('关闭网络连接: ${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}', 'NetworkMonitorService');
       return true;
     } catch (e) {
-      print('关闭网络连接失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('关闭网络连接失败: $e', 'NetworkMonitorService');
       return false;
     }
   }
@@ -188,7 +194,8 @@ class NetworkMonitorService {
       
       return adapters;
     } catch (e) {
-      print('获取网络适配器失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('获取网络适配器失败: $e', 'NetworkMonitorService');
       return [];
     }
   }
@@ -198,10 +205,12 @@ class NetworkMonitorService {
     try {
       // 这里应该调用 Windows API 启用/禁用实际的网络适配器
       // 目前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
-      print('${enabled ? '启用' : '禁用'}网络适配器: $adapterId');
+      final logManager = LogManager();
+      await logManager.logInfo('${enabled ? '启用' : '禁用'}网络适配器: $adapterId', 'NetworkMonitorService');
       return true;
     } catch (e) {
-      print('${enabled ? '启用' : '禁用'}网络适配器失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('${enabled ? '启用' : '禁用'}网络适配器失败: $e', 'NetworkMonitorService');
       return false;
     }
   }

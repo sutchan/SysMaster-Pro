@@ -9,6 +9,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:sysmaster_pro/models/network_info.dart';
 import 'package:sysmaster_pro/services/network_monitor_service.dart';
 import 'package:sysmaster_pro/providers/network_monitor_provider.dart';
+import '../modules/log_manager.dart';
 
 /// 网络监控页面
 class NetworkMonitorPage extends StatefulWidget {
@@ -52,7 +53,8 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       await _networkMonitorService.getNetworkTraffic(_selectedTimeRange);
       // 历史数据通过stream获取，这里不需要额外处理
     } catch (e) {
-      print('加载历史数据失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('加载历史数据失败: $e', 'NetworkMonitorPage');
     }
   }
   

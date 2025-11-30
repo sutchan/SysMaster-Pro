@@ -89,6 +89,7 @@ class LogManager {
     final logLine = '$timestamp [$levelStr] [$source] $message\n';
     
     // 输出到控制台
+    // 注意：这里使用print是安全的，因为这是日志系统本身，不会导致递归调用
     print(logLine);
     
     // 写入到文件
@@ -96,6 +97,7 @@ class LogManager {
       try {
         await _logFile!.writeAsString(logLine, mode: FileMode.append);
       } catch (e) {
+        // 写入日志文件失败时，只能使用print，因为日志系统本身出现问题
         print('写入日志文件失败: $e');
       }
     }

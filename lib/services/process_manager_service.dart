@@ -1,9 +1,11 @@
 // 文件名: process_manager_service.dart
-// 版本: 1.0.6
+// 版本: 1.0.7
 // 更新日期: 2025-11-30
 // 作者: Sut
 // 描述: 进程管理服务，提供进程查看、结束、优先级调整等功能
 import '../models/process_info.dart';
+import '../modules/log_manager.dart';
+import '../utils/custom_error.dart';
 
 /// 进程管理服务
 class ProcessManagerService {
@@ -69,7 +71,8 @@ class ProcessManagerService {
   Future<bool> terminateProcess(int pid, bool force) async {
     // TODO: 实现Windows API调用结束进程
     await Future.delayed(const Duration(milliseconds: 200));
-    print('结束进程: $pid, 强制: $force');
+    final logManager = LogManager();
+    await logManager.logInfo('结束进程: $pid, 强制: $force', 'ProcessManagerService');
     return true;
   }
   
@@ -77,7 +80,8 @@ class ProcessManagerService {
   Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     // TODO: 实现Windows API调用调整进程优先级
     await Future.delayed(const Duration(milliseconds: 100));
-    print('调整进程 $pid 优先级为: $priority');
+    final logManager = LogManager();
+    await logManager.logInfo('调整进程 $pid 优先级为: $priority', 'ProcessManagerService');
     return true;
   }
   
@@ -85,7 +89,8 @@ class ProcessManagerService {
   Future<bool> suspendProcess(int pid) async {
     // TODO: 实现Windows API调用暂停进程
     await Future.delayed(const Duration(milliseconds: 100));
-    print('暂停进程: $pid');
+    final logManager = LogManager();
+    await logManager.logInfo('暂停进程: $pid', 'ProcessManagerService');
     return true;
   }
   
@@ -93,7 +98,40 @@ class ProcessManagerService {
   Future<bool> resumeProcess(int pid) async {
     // TODO: 实现Windows API调用恢复进程
     await Future.delayed(const Duration(milliseconds: 100));
-    print('恢复进程: $pid');
+    final logManager = LogManager();
+    await logManager.logInfo('恢复进程: $pid', 'ProcessManagerService');
     return true;
+  }
+  
+  /// 获取进程详细信息
+  Future<ProcessDetail> getProcessDetail(int pid) async {
+    // TODO: 实现Windows API调用获取进程详细信息
+    await Future.delayed(const Duration(milliseconds: 300));
+    
+    // 模拟获取进程基本信息
+    final processInfo = ProcessInfo(
+      pid: pid,
+      name: 'explorer.exe',
+      path: 'C:\\Windows\\explorer.exe',
+      cpuUsage: 2.3,
+      memoryUsage: 1024 * 1024 * 150, // 150MB
+      priority: ProcessPriority.normal,
+      status: ProcessStatus.running,
+      startTime: DateTime.now().subtract(const Duration(hours: 2)),
+      username: 'User',
+      description: 'Windows Explorer',
+    );
+    
+    return ProcessDetail(
+      basicInfo: processInfo,
+      detailedInfo: {
+        'threadCount': 25,
+        'handleCount': 1500,
+        'gpuUsage': 0.5,
+        'networkConnections': 3,
+        'diskReadBytes': 1024 * 1024 * 100, // 100MB
+        'diskWriteBytes': 1024 * 1024 * 50, // 50MB
+      },
+    );
   }
 }

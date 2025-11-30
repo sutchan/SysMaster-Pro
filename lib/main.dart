@@ -1,5 +1,5 @@
 /// 文件名: main.dart
-/// 版本: 1.0.6
+/// 版本: 1.0.7
 /// 更新日期: 2025-11-30
 /// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 
@@ -9,6 +9,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'providers/startup_manager_provider.dart';
 import 'providers/settings_provider.dart';
+import 'providers/performance_monitor_provider.dart';
 import 'modules/log_manager.dart';
 import 'widgets/side_navigation.dart';
 import 'pages/about_page.dart';
@@ -37,6 +38,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => StartupManagerProvider()),
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
+        ChangeNotifierProvider(create: (_) => PerformanceMonitorProvider()),
       ],
       child: MaterialApp(
         title: 'SysMaster-Pro',
@@ -84,7 +86,8 @@ class _MainScreenState extends State<MainScreen> {
       await logManager.initialize();
       await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
     } catch (e) {
-      print('应用程序初始化失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('应用程序初始化失败: $e', 'MainApp');
     }
   }
 

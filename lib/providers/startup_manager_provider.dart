@@ -6,6 +6,7 @@
 
 import 'package:flutter/foundation.dart';
 import '../models/startup_app.dart';
+import '../modules/log_manager.dart';
 
 /// 启动管理提供者
 class StartupManagerProvider extends ChangeNotifier {
@@ -51,7 +52,8 @@ class StartupManagerProvider extends ChangeNotifier {
         ),
       ];
     } catch (e) {
-      print('加载启动项失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('加载启动项失败: $e', 'StartupManagerProvider');
     } finally {
       _isLoading = false;
       notifyListeners();

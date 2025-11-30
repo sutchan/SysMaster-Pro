@@ -5,6 +5,7 @@
 // 描述: 网络诊断服务，提供网络连通性测试、速度测试、故障诊断和配置检查功能
 import 'dart:async';
 import 'package:sysmaster_pro/models/network_info.dart';
+import '../modules/log_manager.dart';
 
 /// 网络诊断服务类
 class NetworkDiagnosticService {
@@ -50,7 +51,8 @@ class NetworkDiagnosticService {
         endTime: endTime,
       );
     } catch (e) {
-      print('Ping测试失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('Ping测试失败: $e', 'NetworkDiagnosticService');
       return PingResult(
         host: host,
         packetCount: count,
@@ -96,7 +98,8 @@ class NetworkDiagnosticService {
         endTime: endTime,
       );
     } catch (e) {
-      print('速度测试失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('速度测试失败: $e', 'NetworkDiagnosticService');
       return SpeedTestResult(
         downloadSpeed: 0.0,
         uploadSpeed: 0.0,
@@ -145,7 +148,8 @@ class NetworkDiagnosticService {
         endTime: endTime,
       );
     } catch (e) {
-      print('网络故障诊断失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('网络故障诊断失败: $e', 'NetworkDiagnosticService');
       return DiagnosticResult(
         isHealthy: false,
         issues: ['诊断过程中发生错误'],
@@ -193,7 +197,8 @@ class NetworkDiagnosticService {
         recommendations: recommendations,
       );
     } catch (e) {
-      print('网络配置检查失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('网络配置检查失败: $e', 'NetworkDiagnosticService');
       return ConfigCheckResult(
         isIpConfigValid: false,
         isDnsConfigValid: false,
@@ -250,7 +255,8 @@ class NetworkDiagnosticService {
         summary: summary,
       );
     } catch (e) {
-      print('生成诊断报告失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('生成诊断报告失败: $e', 'NetworkDiagnosticService');
       return DiagnosticReport(
         reportId: 'error_report',
         createdAt: DateTime.now(),

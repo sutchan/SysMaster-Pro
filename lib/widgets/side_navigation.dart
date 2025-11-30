@@ -39,49 +39,54 @@ class _SideNavigationState extends State<SideNavigation> {
       'index': 1,
     },
     {
+      'icon': Icons.manage_search,
+      'title': '进程管理',
+      'index': 2,
+    },
+    {
       'icon': Icons.memory,
       'title': '内存优化',
-      'index': 2,
+      'index': 3,
     },
     {
       'icon': Icons.storage,
       'title': '磁盘管理',
-      'index': 3,
+      'index': 4,
     },
     {
       'icon': Icons.network_check,
       'title': '网络监控',
-      'index': 4,
-    },
-    {
-      'icon': Icons.settings,
-      'title': '系统优化',
       'index': 5,
-    },
-    {
-      'icon': Icons.manage_search,
-      'title': '进程管理',
-      'index': 6,
     },
     {
       'icon': Icons.timer,
       'title': '启动管理',
-      'index': 7,
+      'index': 6,
     },
     {
-      'icon': Icons.history,
-      'title': '清理历史',
-      'index': 8,
+      'icon': Icons.settings,
+      'title': '系统优化',
+      'index': 7,
     },
     {
       'icon': Icons.file_copy,
       'title': '日志查看',
+      'index': 8,
+    },
+    {
+      'icon': Icons.history,
+      'title': '清理历史',
       'index': 9,
+    },
+    {
+      'icon': Icons.settings_applications,
+      'title': '设置',
+      'index': 10,
     },
     {
       'icon': Icons.info,
       'title': '关于',
-      'index': 10,
+      'index': 11,
     },
   ];
 

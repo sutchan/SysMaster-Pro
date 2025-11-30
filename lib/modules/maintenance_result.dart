@@ -5,6 +5,7 @@
 // 描述: 维护任务执行结果模块
 
 import 'maintenance_task.dart';
+import 'log_manager.dart';
 
 /// 维护结果状态枚举
 enum MaintenanceResultStatus {
@@ -163,7 +164,8 @@ class MaintenanceResultManager {
     // 实现结果保存逻辑
     // 可以保存到本地数据库或文件
     await Future.delayed(const Duration(milliseconds: 100));
-    print('维护结果已保存: ${result.id}');
+    final logManager = LogManager();
+    logManager.logInfo('维护结果已保存: ${result.id}', 'MaintenanceResult');
   }
 
   /// 获取维护结果历史记录
@@ -199,7 +201,8 @@ class MaintenanceResultManager {
   Future<void> cleanupOldResults(DateTime beforeDate) async {
     // 实现清理旧结果逻辑
     await Future.delayed(const Duration(milliseconds: 100));
-    print('旧维护结果已清理');
+    final logManager = LogManager();
+    logManager.logInfo('旧维护结果已清理', 'MaintenanceResult');
   }
 }
 

@@ -1,5 +1,5 @@
 // 文件名: process_analyzer_service.dart
-// 版本: 1.0.6
+// 版本: 1.0.7
 // 更新日期: 2025-11-30
 // 作者: Sut
 // 描述: 进程分析服务，提供进程风险评估、资源使用分析等功能
@@ -68,7 +68,7 @@ class ProcessAnalyzerService {
     
     final ntdllModule = ProcessModule(
       name: 'ntdll.dll',
-      path: 'C:\Windows\System32\ntdll.dll',
+      path: r'C:\Windows\System32\ntdll.dll',
       size: 1024 * 1024 * 2, // 2MB
       version: '10.0.19041.3636',
       description: 'NT Layer DLL',
@@ -76,7 +76,7 @@ class ProcessAnalyzerService {
     
     final kernel32Module = ProcessModule(
       name: 'kernel32.dll',
-      path: 'C:\Windows\System32\kernel32.dll',
+      path: r'C:\Windows\System32\kernel32.dll',
       size: (1024 * 1024 * 1.5).toInt(), // 1.5MB
       version: '10.0.19041.3636',
       description: 'Windows NT Base API Client DLL',

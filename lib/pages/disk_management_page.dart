@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
 import 'package:sysmaster_pro/services/disk_analyzer_service.dart';
 import 'package:sysmaster_pro/services/system_info_service.dart';
+import '../modules/log_manager/log_manager.dart';
 
 /// 磁盘管理页面
 class DiskManagementPage extends StatefulWidget {
@@ -72,7 +73,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
         }
       });
     } catch (e) {
-      print('加载磁盘列表失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('加载磁盘列表失败: $e', 'DiskManagementPage');
     }
   }
 
@@ -123,7 +125,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
         _isAnalyzing = false;
         _analysisStatus = '分析失败: $e';
       });
-      print('目录分析失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('目录分析失败: $e', 'DiskManagementPage');
     }
   }
 
@@ -162,7 +165,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
         _isAnalyzing = false;
         _analysisStatus = '查找失败: $e';
       });
-      print('大文件查找失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('大文件查找失败: $e', 'DiskManagementPage');
     }
   }
 
@@ -200,7 +204,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
         _isAnalyzing = false;
         _analysisStatus = '查找失败: $e';
       });
-      print('重复文件查找失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('重复文件查找失败: $e', 'DiskManagementPage');
     }
   }
 
@@ -238,7 +243,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
         _isAnalyzing = false;
         _analysisStatus = '分析失败: $e';
       });
-      print('文件类型分析失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('文件类型分析失败: $e', 'DiskManagementPage');
     }
   }
 

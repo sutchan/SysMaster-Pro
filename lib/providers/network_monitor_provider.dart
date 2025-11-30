@@ -7,6 +7,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/network_info.dart';
 import '../services/network_monitor_service.dart';
+import '../modules/log_manager.dart';
 
 /// 网络监控提供者
 class NetworkMonitorProvider extends ChangeNotifier {
@@ -55,7 +56,8 @@ class NetworkMonitorProvider extends ChangeNotifier {
       // 开始监听网络速度变化
       _startMonitoring();
     } catch (e) {
-      print('初始化网络监控失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('初始化网络监控失败: $e', 'NetworkMonitorProvider');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -82,7 +84,8 @@ class NetworkMonitorProvider extends ChangeNotifier {
       
       notifyListeners();
     } catch (e) {
-      print('加载网络数据失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('加载网络数据失败: $e', 'NetworkMonitorProvider');
     }
   }
   
@@ -106,7 +109,8 @@ class NetworkMonitorProvider extends ChangeNotifier {
       }
       return result;
     } catch (e) {
-      print('关闭网络连接失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('关闭网络连接失败: $e', 'NetworkMonitorProvider');
       return false;
     }
   }
@@ -138,7 +142,8 @@ class NetworkMonitorProvider extends ChangeNotifier {
       }
       return result;
     } catch (e) {
-      print('启用/禁用网络适配器失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('启用/禁用网络适配器失败: $e', 'NetworkMonitorProvider');
       return false;
     }
   }
@@ -149,7 +154,8 @@ class NetworkMonitorProvider extends ChangeNotifier {
       _networkConnections = await _networkMonitorService.getNetworkConnections();
       notifyListeners();
     } catch (e) {
-      print('刷新网络连接列表失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('刷新网络连接列表失败: $e', 'NetworkMonitorProvider');
     }
   }
   
@@ -159,7 +165,8 @@ class NetworkMonitorProvider extends ChangeNotifier {
       _networkAdapters = await _networkMonitorService.getNetworkAdapters();
       notifyListeners();
     } catch (e) {
-      print('刷新网络适配器列表失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('刷新网络适配器列表失败: $e', 'NetworkMonitorProvider');
     }
   }
 }

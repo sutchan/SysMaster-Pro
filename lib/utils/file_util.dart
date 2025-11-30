@@ -1,12 +1,13 @@
 /// 文件名: file_util.dart
-/// 版本: 1.0.6
-/// 更新日期: 2025-11-29
+/// 版本: 1.0.7
+/// 更新日期: 2025-11-30
 /// 作者: Sut
 /// 描述: 文件工具类，提供文件读写、格式转换等通用功能
 
 import 'dart:convert';
 import 'dart:io' as io;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import './custom_error.dart';
 
 /// 文件工具类
 class FileUtil {
@@ -26,7 +27,14 @@ class FileUtil {
         return await file.readAsString();
       }
     } catch (e) {
-      throw Exception('读取文件失败: $e');
+      throw CustomError(
+        type: ErrorType.fileOperation,
+        message: '读取文件失败',
+        details: '无法读取文件: $filePath',
+        originalError: e,
+        location: 'FileUtil.readFile',
+        solution: '请检查文件路径是否正确，以及是否有读取权限',
+      );
     }
   }
 
@@ -56,7 +64,14 @@ class FileUtil {
         }
       }
     } catch (e) {
-      throw Exception('写入文件失败: $e');
+      throw CustomError(
+        type: ErrorType.fileOperation,
+        message: '写入文件失败',
+        details: '无法写入文件: $filePath',
+        originalError: e,
+        location: 'FileUtil.writeFile',
+        solution: '请检查文件路径是否正确，以及是否有写入权限',
+      );
     }
   }
 
@@ -76,6 +91,7 @@ class FileUtil {
         return await file.exists();
       }
     } catch (e) {
+      // 文件存在检查失败时，返回false，不抛出异常
       return false;
     }
   }
@@ -99,7 +115,14 @@ class FileUtil {
         }
       }
     } catch (e) {
-      throw Exception('删除文件失败: $e');
+      throw CustomError(
+        type: ErrorType.fileOperation,
+        message: '删除文件失败',
+        details: '无法删除文件: $filePath',
+        originalError: e,
+        location: 'FileUtil.deleteFile',
+        solution: '请检查文件路径是否正确，以及是否有删除权限',
+      );
     }
   }
 

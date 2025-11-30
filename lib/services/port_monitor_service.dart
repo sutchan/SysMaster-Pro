@@ -6,6 +6,7 @@
 
 import 'dart:async';
 import 'package:sysmaster_pro/models/network_info.dart';
+import '../modules/log_manager.dart';
 
 /// 端口监控服务类
 class PortMonitorService {
@@ -108,7 +109,8 @@ class PortMonitorService {
       
       return portInfos;
     } catch (e) {
-      print('端口扫描失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('端口扫描失败: $e', 'PortMonitorService');
       return [];
     }
   }
@@ -168,7 +170,8 @@ class PortMonitorService {
       
       return portOccupancies;
     } catch (e) {
-      print('获取端口占用失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('获取端口占用失败: $e', 'PortMonitorService');
       return [];
     }
   }
@@ -178,10 +181,12 @@ class PortMonitorService {
     try {
       // 这里应该调用 Windows API 添加实际的端口转发规则
       // 当前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
-      print('添加端口转发规则: ${rule.name} (${rule.externalPort} -> ${rule.internalIp}:${rule.internalPort})');
+      final logManager = LogManager();
+      await logManager.logInfo('添加端口转发规则: ${rule.name} (${rule.externalPort} -> ${rule.internalIp}:${rule.internalPort})', 'PortMonitorService');
       return true;
     } catch (e) {
-      print('添加端口转发规则失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('添加端口转发规则失败: $e', 'PortMonitorService');
       return false;
     }
   }
@@ -191,10 +196,12 @@ class PortMonitorService {
     try {
       // 这里应该调用 Windows API 删除实际的端口转发规则
       // 当前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
-      print('删除端口转发规则: $ruleId');
+      final logManager = LogManager();
+      await logManager.logInfo('删除端口转发规则: $ruleId', 'PortMonitorService');
       return true;
     } catch (e) {
-      print('删除端口转发规则失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('删除端口转发规则失败: $e', 'PortMonitorService');
       return false;
     }
   }
@@ -251,7 +258,8 @@ class PortMonitorService {
       
       return rules;
     } catch (e) {
-      print('获取端口转发规则失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('获取端口转发规则失败: $e', 'PortMonitorService');
       return [];
     }
   }
@@ -261,10 +269,12 @@ class PortMonitorService {
     try {
       // 这里应该调用 Windows API 更新实际的端口转发规则
       // 当前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
-      print('更新端口转发规则: ${rule.id} - ${rule.name}');
+      final logManager = LogManager();
+      await logManager.logInfo('更新端口转发规则: ${rule.id} - ${rule.name}', 'PortMonitorService');
       return true;
     } catch (e) {
-      print('更新端口转发规则失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('更新端口转发规则失败: $e', 'PortMonitorService');
       return false;
     }
   }
@@ -274,10 +284,12 @@ class PortMonitorService {
     try {
       // 这里应该调用 Windows API 启用/禁用实际的端口转发规则
       // 当前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
-      print('${enabled ? '启用' : '禁用'}端口转发规则: $ruleId');
+      final logManager = LogManager();
+      await logManager.logInfo('${enabled ? '启用' : '禁用'}端口转发规则: $ruleId', 'PortMonitorService');
       return true;
     } catch (e) {
-      print('${enabled ? '启用' : '禁用'}端口转发规则失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('${enabled ? '启用' : '禁用'}端口转发规则失败: $e', 'PortMonitorService');
       return false;
     }
   }

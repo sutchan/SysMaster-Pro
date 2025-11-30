@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/services/system_info_service.dart';
 import 'package:sysmaster_pro/services/performance_monitor_service.dart';
+import '../modules/log_manager.dart';
 
 /// 仪表盘页面
 /// 显示系统概览、性能监控、系统健康状态和网络速度监控
@@ -61,7 +62,8 @@ class _DashboardPageState extends State<DashboardPage> {
         _systemHealth = systemHealth;
       });
     } catch (e) {
-      print('加载初始数据失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('加载初始数据失败: $e', 'DashboardPage');
     }
   }
 
@@ -112,7 +114,8 @@ class _DashboardPageState extends State<DashboardPage> {
         _performanceData['diskUsage'] = diskUsage;
       });
     } catch (e) {
-      print('更新性能数据失败: $e');
+      final logManager = LogManager();
+      await logManager.logError('更新性能数据失败: $e', 'DashboardPage');
     }
   }
 
