@@ -1,17 +1,15 @@
-// 文件名: process_manager_service.dart
-// 版本号: 1.0.6
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 进程管理服务，提供进程查看、结束、优先级调整等功能
-
+﻿// 鏂囦欢鍚? process_manager_service.dart
+// 鐗堟湰鍙? 1.0.6
+// 鏇存柊鏃ユ湡: 2025-11-30
+// 浣滆€? Sut
+// 鎻忚堪: 杩涚▼绠＄悊鏈嶅姟锛屾彁渚涜繘绋嬫煡鐪嬨€佺粨鏉熴€佷紭鍏堢骇璋冩暣绛夊姛鑳?
 import '../models/process_info.dart';
 
-/// 进程管理服务
+/// 杩涚▼绠＄悊鏈嶅姟
 class ProcessManagerService {
-  /// 获取所有进程列表
-  Future<List<ProcessInfo>> getProcessList() async {
-    // TODO: 实现Windows API调用获取进程列表
-    // 这里返回模拟数据，实际实现需要调用Windows API
+  /// 鑾峰彇鎵€鏈夎繘绋嬪垪琛?  Future<List<ProcessInfo>> getProcessList() async {
+    // TODO: 瀹炵幇Windows API璋冪敤鑾峰彇杩涚▼鍒楄〃
+    // 杩欓噷杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佽皟鐢╓indows API
     await Future.delayed(const Duration(milliseconds: 500));
     
     return [
@@ -70,9 +68,9 @@ class ProcessManagerService {
     ];
   }
   
-  /// 获取进程详细信息
+  /// 鑾峰彇杩涚▼璇︾粏淇℃伅
   Future<ProcessDetail> getProcessDetail(int pid) async {
-    // TODO: 实现Windows API调用获取进程详细信息
+    // TODO: 瀹炵幇Windows API璋冪敤鑾峰彇杩涚▼璇︾粏淇℃伅
     await Future.delayed(const Duration(milliseconds: 300));
     
     final basicInfo = ProcessInfo(
@@ -130,42 +128,38 @@ class ProcessManagerService {
     );
   }
   
-  /// 结束进程
+  /// 缁撴潫杩涚▼
   Future<bool> terminateProcess(int pid, bool force) async {
-    // TODO: 实现Windows API调用结束进程
+    // TODO: 瀹炵幇Windows API璋冪敤缁撴潫杩涚▼
     await Future.delayed(const Duration(milliseconds: 200));
-    print('结束进程: $pid, 强制: $force');
+    print('缁撴潫杩涚▼: $pid, 寮哄埗: $force');
     return true;
   }
   
-  /// 调整进程优先级
-  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
-    // TODO: 实现Windows API调用调整进程优先级
-    await Future.delayed(const Duration(milliseconds: 100));
-    print('调整进程 $pid 优先级为: $priority');
+  /// 璋冩暣杩涚▼浼樺厛绾?  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
+    // TODO: 瀹炵幇Windows API璋冪敤璋冩暣杩涚▼浼樺厛绾?    await Future.delayed(const Duration(milliseconds: 100));
+    print('璋冩暣杩涚▼ $pid 浼樺厛绾т负: $priority');
     return true;
   }
   
-  /// 暂停进程
+  /// 鏆傚仠杩涚▼
   Future<bool> suspendProcess(int pid) async {
-    // TODO: 实现Windows API调用暂停进程
+    // TODO: 瀹炵幇Windows API璋冪敤鏆傚仠杩涚▼
     await Future.delayed(const Duration(milliseconds: 100));
-    print('暂停进程: $pid');
+    print('鏆傚仠杩涚▼: $pid');
     return true;
   }
   
-  /// 恢复进程
+  /// 鎭㈠杩涚▼
   Future<bool> resumeProcess(int pid) async {
-    // TODO: 实现Windows API调用恢复进程
+    // TODO: 瀹炵幇Windows API璋冪敤鎭㈠杩涚▼
     await Future.delayed(const Duration(milliseconds: 100));
-    print('恢复进程: $pid');
+    print('鎭㈠杩涚▼: $pid');
     return true;
   }
   
-  /// 获取进程树
-  Future<List<ProcessTreeItem>> getProcessTree() async {
-    // TODO: 实现获取进程树
-    await Future.delayed(const Duration(milliseconds: 400));
+  /// 鑾峰彇杩涚▼鏍?  Future<List<ProcessTreeItem>> getProcessTree() async {
+    // TODO: 瀹炵幇鑾峰彇杩涚▼鏍?    await Future.delayed(const Duration(milliseconds: 400));
     
     final systemProcess = ProcessInfo(
       pid: 1, 
@@ -224,3 +218,4 @@ class ProcessManagerService {
     ];
   }
 }
+

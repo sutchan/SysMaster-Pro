@@ -1,13 +1,12 @@
-// 文件名: side_navigation.dart
-// 版本: 1.0.6
-// 更新日期: 2024-01-15
-// 作者: Sut
-// 描述: 侧边导航栏组件，为应用提供统一的导航菜单和布局管理
+﻿// 鏂囦欢鍚? side_navigation.dart
+// 鐗堟湰: 1.0.6
+// 鏇存柊鏃ユ湡: 2024-01-15
+// 浣滆€? Sut
+// 鎻忚堪: 渚ц竟瀵艰埅鏍忕粍浠讹紝涓哄簲鐢ㄦ彁渚涚粺涓€鐨勫鑸彍鍗曞拰甯冨眬绠＄悊
 import 'package:flutter/material.dart';
 
-/// 侧边导航栏组件
-///
-/// 提供可折叠的侧边导航菜单，支持桌面和移动设备的响应式布局
+/// 渚ц竟瀵艰埅鏍忕粍浠?///
+/// 鎻愪緵鍙姌鍙犵殑渚ц竟瀵艰埅鑿滃崟锛屾敮鎸佹闈㈠拰绉诲姩璁惧鐨勫搷搴斿紡甯冨眬
 class SideNavigation extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
@@ -105,7 +104,7 @@ class SideNavigation extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '系统优化大师',
+                      '绯荤粺浼樺寲澶у笀',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -164,7 +163,7 @@ class SideNavigation extends StatelessWidget {
             ),
           IconButton(
             icon: Icon(isExpanded ? Icons.chevron_left : Icons.chevron_right),
-            tooltip: isExpanded ? '收起侧边栏' : '展开侧边栏',
+            tooltip: isExpanded ? '鏀惰捣渚ц竟鏍? : '灞曞紑渚ц竟鏍?,
             onPressed: onExpandedChanged != null
                 ? () => onExpandedChanged!(!isExpanded)
                 : null,
@@ -182,71 +181,70 @@ class SideNavigation extends StatelessWidget {
     return [
       _NavigationItemData(
         icon: Icons.dashboard,
-        title: '仪表盘',
+        title: '浠〃鐩?,
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.monitor,
-        title: '性能监控',
+        title: '鎬ц兘鐩戞帶',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.memory,
-        title: '进程管理',
+        title: '杩涚▼绠＄悊',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.sd_storage,
-        title: '内存优化',
+        title: '鍐呭瓨浼樺寲',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.storage,
-        title: '磁盘管理',
+        title: '纾佺洏绠＄悊',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.network_check,
-        title: '网络监控',
+        title: '缃戠粶鐩戞帶',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.start,
-        title: '启动管理',
+        title: '鍚姩绠＄悊',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.auto_awesome,
-        title: '系统优化',
+        title: '绯荤粺浼樺寲',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.history,
-        title: '日志查看',
+        title: '鏃ュ織鏌ョ湅',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.cleaning_services,
-        title: '清理历史',
+        title: '娓呯悊鍘嗗彶',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.settings,
-        title: '设置',
+        title: '璁剧疆',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.info_outline,
-        title: '关于',
-        badge: '专业版',
+        title: '鍏充簬',
+        badge: '涓撲笟鐗?,
       ),
     ];
   }
 }
 
-/// 导航项数据模型
-///
-/// 用于存储导航项的图标、标题和徽章信息
+/// 瀵艰埅椤规暟鎹ā鍨?///
+/// 鐢ㄤ簬瀛樺偍瀵艰埅椤圭殑鍥炬爣銆佹爣棰樺拰寰界珷淇℃伅
 class _NavigationItemData {
   final IconData icon;
   final String title;
@@ -259,10 +257,8 @@ class _NavigationItemData {
   });
 }
 
-/// 单个导航项组件
-///
-/// 显示导航项的图标、标题和徽章，支持选中状态和展开/折叠状态
-class _NavigationItem extends StatelessWidget {
+/// 鍗曚釜瀵艰埅椤圭粍浠?///
+/// 鏄剧ず瀵艰埅椤圭殑鍥炬爣銆佹爣棰樺拰寰界珷锛屾敮鎸侀€変腑鐘舵€佸拰灞曞紑/鎶樺彔鐘舵€?class _NavigationItem extends StatelessWidget {
   final IconData icon;
   final String title;
   final bool isSelected;
@@ -365,10 +361,9 @@ class _NavigationItem extends StatelessWidget {
   }
 }
 
-/// 响应式侧边导航布局
+/// 鍝嶅簲寮忎晶杈瑰鑸竷灞€
 ///
-/// 根据屏幕尺寸自动调整侧边导航的显示方式，支持桌面和移动设备
-class ResponsiveSideNavigationLayout extends StatefulWidget {
+/// 鏍规嵁灞忓箷灏哄鑷姩璋冩暣渚ц竟瀵艰埅鐨勬樉绀烘柟寮忥紝鏀寔妗岄潰鍜岀Щ鍔ㄨ澶?class ResponsiveSideNavigationLayout extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
   final bool showSideNavOnMobile;
@@ -472,3 +467,4 @@ class _ResponsiveSideNavigationLayoutState
     );
   }
 }
+

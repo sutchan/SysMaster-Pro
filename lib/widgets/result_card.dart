@@ -1,25 +1,22 @@
-// 文件名: result_card.dart
-// 版本: 1.0.6
-// 更新日期: 2024-01-15
-// 作者: Sut
-// 描述: 维护结果卡片组件，用于显示系统维护任务的执行结果
+﻿// 鏂囦欢鍚? result_card.dart
+// 鐗堟湰: 1.0.6
+// 鏇存柊鏃ユ湡: 2024-01-15
+// 浣滆€? Sut
+// 鎻忚堪: 缁存姢缁撴灉鍗＄墖缁勪欢锛岀敤浜庢樉绀虹郴缁熺淮鎶や换鍔＄殑鎵ц缁撴灉
 
 import 'package:flutter/material.dart';
 
-/// 维护结果卡片组件
+/// 缁存姢缁撴灉鍗＄墖缁勪欢
 ///
-/// 用于显示系统维护任务的执行结果，包括任务类型、状态、消息和时间等信息
-class ResultCard extends StatelessWidget {
-  /// 维护结果数据
+/// 鐢ㄤ簬鏄剧ず绯荤粺缁存姢浠诲姟鐨勬墽琛岀粨鏋滐紝鍖呮嫭浠诲姟绫诲瀷銆佺姸鎬併€佹秷鎭拰鏃堕棿绛変俊鎭?class ResultCard extends StatelessWidget {
+  /// 缁存姢缁撴灉鏁版嵁
   final Map<String, dynamic> result;
   
-  /// 点击事件回调
+  /// 鐐瑰嚮浜嬩欢鍥炶皟
   final VoidCallback? onTap;
 
-  /// 构造函数
-  ///
-  /// [result] 是维护结果数据，包含任务类型、状态、消息和时间等信息
-  /// [onTap] 是点击事件回调，用于查看详细信息
+  /// 鏋勯€犲嚱鏁?  ///
+  /// [result] 鏄淮鎶ょ粨鏋滄暟鎹紝鍖呭惈浠诲姟绫诲瀷銆佺姸鎬併€佹秷鎭拰鏃堕棿绛変俊鎭?  /// [onTap] 鏄偣鍑讳簨浠跺洖璋冿紝鐢ㄤ簬鏌ョ湅璇︾粏淇℃伅
   const ResultCard({super.key, required this.result, this.onTap});
 
   @override
@@ -65,10 +62,10 @@ class ResultCard extends StatelessWidget {
     );
   }
 
-  /// 获取状态指示器
+  /// 鑾峰彇鐘舵€佹寚绀哄櫒
   ///
-  /// [success] 表示任务是否成功执行
-  /// 返回一个圆形指示器，成功为绿色，失败为红色
+  /// [success] 琛ㄧず浠诲姟鏄惁鎴愬姛鎵ц
+  /// 杩斿洖涓€涓渾褰㈡寚绀哄櫒锛屾垚鍔熶负缁胯壊锛屽け璐ヤ负绾㈣壊
   Widget _getStatusIndicator(bool success) {
     return Container(
       width: 12,
@@ -80,10 +77,9 @@ class ResultCard extends StatelessWidget {
     );
   }
 
-  /// 获取任务名称
+  /// 鑾峰彇浠诲姟鍚嶇О
   ///
-  /// [type] 是任务类型
-  /// 返回对应的任务名称字符串
+  /// [type] 鏄换鍔＄被鍨?  /// 杩斿洖瀵瑰簲鐨勪换鍔″悕绉板瓧绗︿覆
   String _getTaskName(dynamic type) {
     final Map<String, String> taskNames = {
       'memoryCleanup': 'Memory Cleanup',
@@ -94,10 +90,9 @@ class ResultCard extends StatelessWidget {
     return taskNames[type?.toString() ?? ''] ?? 'Unknown Task';
   }
 
-  /// 格式化日期
-  ///
-  /// [dateValue] 是日期值，可以是字符串或 DateTime 对象
-  /// 返回格式化后的相对时间字符串，如 "3 days ago" 或 "Just now"
+  /// 鏍煎紡鍖栨棩鏈?  ///
+  /// [dateValue] 鏄棩鏈熷€硷紝鍙互鏄瓧绗︿覆鎴?DateTime 瀵硅薄
+  /// 杩斿洖鏍煎紡鍖栧悗鐨勭浉瀵规椂闂村瓧绗︿覆锛屽 "3 days ago" 鎴?"Just now"
   String _formatDate(dynamic dateValue) {
     DateTime formattedDate;
     if (dateValue is String && dateValue.isNotEmpty) {
@@ -126,16 +121,17 @@ class ResultCard extends StatelessWidget {
     }
   }
 
-  /// 构建详情按钮
+  /// 鏋勫缓璇︽儏鎸夐挳
   ///
-  /// 如果 [onTap] 不为空，返回一个 "View Details" 按钮，否则返回空组件
+  /// 濡傛灉 [onTap] 涓嶄负绌猴紝杩斿洖涓€涓?"View Details" 鎸夐挳锛屽惁鍒欒繑鍥炵┖缁勪欢
   Widget _buildDetailsButton() {
     if (onTap == null) {
       return const SizedBox.shrink();
     }
     return TextButton(
       onPressed: onTap,
-      child: const Text('查看详情'),
+      child: const Text('鏌ョ湅璇︽儏'),
     );
   }
 }
+

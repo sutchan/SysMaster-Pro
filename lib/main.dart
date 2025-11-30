@@ -1,7 +1,7 @@
-/// 文件名: main.dart
-/// 版本: 1.0.6
-/// 更新日期: 2025-07-25
-/// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和界面渲染
+﻿/// 鏂囦欢鍚? main.dart
+/// 鐗堟湰: 1.0.6
+/// 鏇存柊鏃ユ湡: 2025-07-25
+/// 鎻忚堪: SysMaster-Pro 搴旂敤绋嬪簭涓诲叆鍙ｆ枃浠讹紝璐熻矗搴旂敤鍒濆鍖栧拰鐣岄潰娓叉煋
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -79,9 +79,9 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<void> _initializeApp() async {
     try {
-      log.LogManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
+      log.LogManager.logInfo('SysMaster-Pro 搴旂敤绋嬪簭鍚姩', 'MainApp');
     } catch (e) {
-      log.LogManager.logError('应用程序初始化失败: $e', 'MainApp');
+      log.LogManager.logError('搴旂敤绋嬪簭鍒濆鍖栧け璐? $e', 'MainApp');
     }
   }
 

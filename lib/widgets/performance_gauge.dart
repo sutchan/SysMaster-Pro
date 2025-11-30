@@ -1,8 +1,8 @@
-// 文件名: performance_gauge.dart
-// 版本: 1.0.6
-// 更新日期: 2024-01-15
-// 作者: Sut
-// 描述: 性能仪表盘组件，用于直观显示系统性能指标
+﻿// 鏂囦欢鍚? performance_gauge.dart
+// 鐗堟湰: 1.0.6
+// 鏇存柊鏃ユ湡: 2024-01-15
+// 浣滆€? Sut
+// 鎻忚堪: 鎬ц兘浠〃鐩樼粍浠讹紝鐢ㄤ簬鐩磋鏄剧ず绯荤粺鎬ц兘鎸囨爣
 
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -146,8 +146,8 @@ class PerformanceGauge extends StatelessWidget {
         height: size,
         child: CustomPaint(
           painter: PerformanceGaugePainter(
-            angle: 5 * pi / 6, // 150��
-            sweepAngle: 7 * pi / 6, // 210��
+            angle: 5 * pi / 6, // 150锟斤拷
+            sweepAngle: 7 * pi / 6, // 210锟斤拷
             strokeWidth: strokeWidth,
             color: effectiveColor,
             backgroundColor: effectiveBackgroundColor,
@@ -158,3 +158,4 @@ class PerformanceGauge extends StatelessWidget {
       );
   }
 }
+

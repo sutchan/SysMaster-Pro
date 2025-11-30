@@ -1,10 +1,9 @@
-/// 文件名: maintenance_task.dart
-/// 版本: 1.0.6
-/// 更新日期: 2025-11-29
-/// 作者: Sut
-/// 描述: 维护任务服务，提供维护任务的定义和管理功能
-
-/// 维护任务类型枚举
+﻿/// 鏂囦欢鍚? maintenance_task.dart
+/// 鐗堟湰: 1.0.6
+/// 鏇存柊鏃ユ湡: 2025-11-29
+/// 浣滆€? Sut
+/// 鎻忚堪: 缁存姢浠诲姟鏈嶅姟锛屾彁渚涚淮鎶や换鍔＄殑瀹氫箟鍜岀鐞嗗姛鑳?
+/// 缁存姢浠诲姟绫诲瀷鏋氫妇
 enum MaintenanceTaskType {
   systemCleanup,
   memoryOptimization,
@@ -19,8 +18,7 @@ enum MaintenanceTaskType {
   other,
 }
 
-/// 维护任务状态枚举
-enum MaintenanceTaskStatus {
+/// 缁存姢浠诲姟鐘舵€佹灇涓?enum MaintenanceTaskStatus {
   pending,
   running,
   completed,
@@ -28,14 +26,13 @@ enum MaintenanceTaskStatus {
   canceled,
 }
 
-/// 维护任务优先级枚举
-enum MaintenanceTaskPriority {
+/// 缁存姢浠诲姟浼樺厛绾ф灇涓?enum MaintenanceTaskPriority {
   low,
   normal,
   high,
 }
 
-/// 维护任务模型
+/// 缁存姢浠诲姟妯″瀷
 class MaintenanceTask {
   final String id;
   final String name;
@@ -48,17 +45,13 @@ class MaintenanceTask {
   final String? description;
   final String? errorMessage;
 
-  /// 构造函数
-  /// [id]: 任务ID
-  /// [name]: 任务名称
-  /// [type]: 任务类型
-  /// [status]: 任务状态
-  /// [priority]: 任务优先级
-  /// [scheduledTime]: 计划执行时间
-  /// [startTime]: 实际开始时间
-  /// [endTime]: 实际结束时间
-  /// [description]: 任务描述
-  /// [errorMessage]: 错误信息
+  /// 鏋勯€犲嚱鏁?  /// [id]: 浠诲姟ID
+  /// [name]: 浠诲姟鍚嶇О
+  /// [type]: 浠诲姟绫诲瀷
+  /// [status]: 浠诲姟鐘舵€?  /// [priority]: 浠诲姟浼樺厛绾?  /// [scheduledTime]: 璁″垝鎵ц鏃堕棿
+  /// [startTime]: 瀹為檯寮€濮嬫椂闂?  /// [endTime]: 瀹為檯缁撴潫鏃堕棿
+  /// [description]: 浠诲姟鎻忚堪
+  /// [errorMessage]: 閿欒淇℃伅
   MaintenanceTask({
     required this.id,
     required this.name,
@@ -72,7 +65,7 @@ class MaintenanceTask {
     this.errorMessage,
   });
 
-  /// 创建任务副本
+  /// 鍒涘缓浠诲姟鍓湰
   MaintenanceTask copyWith({
     String? id,
     String? name,
@@ -113,3 +106,4 @@ class MaintenanceTask {
   @override
   int get hashCode => id.hashCode;
 }
+

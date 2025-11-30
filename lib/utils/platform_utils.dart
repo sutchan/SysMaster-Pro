@@ -1,82 +1,81 @@
-/// 文件名: platform_utils.dart
-/// 版本: 1.0.6
-/// 更新日期: 2025-11-29
-/// 作者: Sut
-/// 描述: 平台工具类，提供平台检测和相关功能
+﻿/// 鏂囦欢鍚? platform_utils.dart
+/// 鐗堟湰: 1.0.6
+/// 鏇存柊鏃ユ湡: 2025-11-29
+/// 浣滆€? Sut
+/// 鎻忚堪: 骞冲彴宸ュ叿绫伙紝鎻愪緵骞冲彴妫€娴嬪拰鐩稿叧鍔熻兘
 
 import 'package:flutter/foundation.dart' show kIsWeb, TargetPlatform, defaultTargetPlatform;
 
-/// 平台工具类，提供平台检测和相关功能
+/// 骞冲彴宸ュ叿绫伙紝鎻愪緵骞冲彴妫€娴嬪拰鐩稿叧鍔熻兘
 class PlatformUtils {
-  /// 私有构造函数，防止实例化
-  PlatformUtils._();
+  /// 绉佹湁鏋勯€犲嚱鏁帮紝闃叉瀹炰緥鍖?  PlatformUtils._();
 
-  /// 检查是否为Windows平台
+  /// 妫€鏌ユ槸鍚︿负Windows骞冲彴
   ///
-  /// 返回值：如果是Windows平台返回true，否则返回false
+  /// 杩斿洖鍊硷細濡傛灉鏄疻indows骞冲彴杩斿洖true锛屽惁鍒欒繑鍥瀎alse
   static bool isWindows() {
     if (kIsWeb) return false;
     return defaultTargetPlatform == TargetPlatform.windows;
   }
 
-  /// 检查是否为macOS平台
+  /// 妫€鏌ユ槸鍚︿负macOS骞冲彴
   ///
-  /// 返回值：如果是macOS平台返回true，否则返回false
+  /// 杩斿洖鍊硷細濡傛灉鏄痬acOS骞冲彴杩斿洖true锛屽惁鍒欒繑鍥瀎alse
   static bool isMacOS() {
     if (kIsWeb) return false;
     return defaultTargetPlatform == TargetPlatform.macOS;
   }
 
-  /// 检查是否为Linux平台
+  /// 妫€鏌ユ槸鍚︿负Linux骞冲彴
   ///
-  /// 返回值：如果是Linux平台返回true，否则返回false
+  /// 杩斿洖鍊硷細濡傛灉鏄疞inux骞冲彴杩斿洖true锛屽惁鍒欒繑鍥瀎alse
   static bool isLinux() {
     if (kIsWeb) return false;
     return defaultTargetPlatform == TargetPlatform.linux;
   }
 
-  /// 检查是否为Android平台
+  /// 妫€鏌ユ槸鍚︿负Android骞冲彴
   ///
-  /// 返回值：如果是Android平台返回true，否则返回false
+  /// 杩斿洖鍊硷細濡傛灉鏄疉ndroid骞冲彴杩斿洖true锛屽惁鍒欒繑鍥瀎alse
   static bool isAndroid() {
     if (kIsWeb) return false;
     return defaultTargetPlatform == TargetPlatform.android;
   }
 
-  /// 检查是否为iOS平台
+  /// 妫€鏌ユ槸鍚︿负iOS骞冲彴
   ///
-  /// 返回值：如果是iOS平台返回true，否则返回false
+  /// 杩斿洖鍊硷細濡傛灉鏄痠OS骞冲彴杩斿洖true锛屽惁鍒欒繑鍥瀎alse
   static bool isIOS() {
     if (kIsWeb) return false;
     return defaultTargetPlatform == TargetPlatform.iOS;
   }
 
-  /// 检查是否为Web平台
+  /// 妫€鏌ユ槸鍚︿负Web骞冲彴
   ///
-  /// 返回值：如果是Web平台返回true，否则返回false
+  /// 杩斿洖鍊硷細濡傛灉鏄疻eb骞冲彴杩斿洖true锛屽惁鍒欒繑鍥瀎alse
   static bool isWeb() {
     return kIsWeb;
   }
 
-  /// 检查是否为桌面平台
+  /// 妫€鏌ユ槸鍚︿负妗岄潰骞冲彴
   ///
-  /// 返回值：如果是桌面平台（Windows、macOS、Linux）返回true，否则返回false
+  /// 杩斿洖鍊硷細濡傛灉鏄闈㈠钩鍙帮紙Windows銆乵acOS銆丩inux锛夎繑鍥瀟rue锛屽惁鍒欒繑鍥瀎alse
   static bool isDesktop() {
     if (kIsWeb) return false;
     return isWindows() || isMacOS() || isLinux();
   }
 
-  /// 检查是否为移动平台
+  /// 妫€鏌ユ槸鍚︿负绉诲姩骞冲彴
   ///
-  /// 返回值：如果是移动平台（Android、iOS）返回true，否则返回false
+  /// 杩斿洖鍊硷細濡傛灉鏄Щ鍔ㄥ钩鍙帮紙Android銆乮OS锛夎繑鍥瀟rue锛屽惁鍒欒繑鍥瀎alse
   static bool isMobile() {
     if (kIsWeb) return false;
     return isAndroid() || isIOS();
   }
 
-  /// 获取当前平台名称
+  /// 鑾峰彇褰撳墠骞冲彴鍚嶇О
   ///
-  /// 返回值：当前平台的名称字符串
+  /// 杩斿洖鍊硷細褰撳墠骞冲彴鐨勫悕绉板瓧绗︿覆
   static String getPlatformName() {
     if (isWeb()) return 'Web';
     if (isWindows()) return 'Windows';

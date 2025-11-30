@@ -1,36 +1,34 @@
-// 文件名: network_monitor_service.dart
-// 版本号: 1.0.6
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 网络监控服务，提供网络速度、流量、连接和适配器监控功能
-
+﻿// 鏂囦欢鍚? network_monitor_service.dart
+// 鐗堟湰鍙? 1.0.6
+// 鏇存柊鏃ユ湡: 2025-11-30
+// 浣滆€? Sut
+// 鎻忚堪: 缃戠粶鐩戞帶鏈嶅姟锛屾彁渚涚綉缁滈€熷害銆佹祦閲忋€佽繛鎺ュ拰閫傞厤鍣ㄧ洃鎺у姛鑳?
 import 'dart:async';
 import 'package:sysmaster_pro/models/network_info.dart';
 
-/// 网络监控服务类
-class NetworkMonitorService {
-  // 单例实例
+/// 缃戠粶鐩戞帶鏈嶅姟绫?class NetworkMonitorService {
+  // 鍗曚緥瀹炰緥
   static final NetworkMonitorService _instance = NetworkMonitorService._internal();
   factory NetworkMonitorService() => _instance;
   NetworkMonitorService._internal();
 
-  // 网络速度更新频率（毫秒）
+  // 缃戠粶閫熷害鏇存柊棰戠巼锛堟绉掞級
   static const int _speedUpdateInterval = 1000;
   
-  // 上次获取的网络字节数
+  // 涓婃鑾峰彇鐨勭綉缁滃瓧鑺傛暟
   int _lastUploadBytes = 0;
   int _lastDownloadBytes = 0;
   DateTime _lastUpdateTime = DateTime.now();
 
-  /// 获取网络速度
+  /// 鑾峰彇缃戠粶閫熷害
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
-      // 这里应该调用 Windows API 获取实际的网络速度数据
-      // 目前返回模拟数据，实际实现需要使用 ffi 调用 Windows API
+      // 杩欓噷搴旇璋冪敤 Windows API 鑾峰彇瀹為檯鐨勭綉缁滈€熷害鏁版嵁
+      // 鐩墠杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API
       final now = DateTime.now();
       final elapsed = now.difference(_lastUpdateTime).inMilliseconds / 1000.0;
       
-      // 模拟数据：随机生成上传和下载速度
+      // 妯℃嫙鏁版嵁锛氶殢鏈虹敓鎴愪笂浼犲拰涓嬭浇閫熷害
       final uploadBytes = _lastUploadBytes + (100000 + (DateTime.now().millisecondsSinceEpoch % 500000)).toInt();
       final downloadBytes = _lastDownloadBytes + (200000 + (DateTime.now().millisecondsSinceEpoch % 1000000)).toInt();
       
@@ -49,9 +47,8 @@ class NetworkMonitorService {
         timestamp: now,
       );
     } catch (e) {
-      print('获取网络速度失败: $e');
-      // 返回默认值
-      return NetworkSpeed(
+      print('鑾峰彇缃戠粶閫熷害澶辫触: $e');
+      // 杩斿洖榛樿鍊?      return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
         uploadBytes: 0,
@@ -61,15 +58,14 @@ class NetworkMonitorService {
     }
   }
 
-  /// 获取网络流量
+  /// 鑾峰彇缃戠粶娴侀噺
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
-      // 这里应该调用 Windows API 获取实际的网络流量数据
-      // 目前返回模拟数据，实际实现需要使用 ffi 调用 Windows API
+      // 杩欓噷搴旇璋冪敤 Windows API 鑾峰彇瀹為檯鐨勭綉缁滄祦閲忔暟鎹?      // 鐩墠杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API
       final now = DateTime.now();
       List<NetworkSpeed> historicalData = [];
       
-      // 根据时间范围生成模拟历史数据
+      // 鏍规嵁鏃堕棿鑼冨洿鐢熸垚妯℃嫙鍘嗗彶鏁版嵁
       int dataPoints = range == TimeRange.day ? 24 : range == TimeRange.week ? 7 : 30;
       
       for (int i = 0; i < dataPoints; i++) {
@@ -87,8 +83,7 @@ class NetworkMonitorService {
         ));
       }
       
-      // 计算总流量
-      int totalUpload = historicalData.fold(0, (sum, item) => sum + item.uploadBytes);
+      // 璁＄畻鎬绘祦閲?      int totalUpload = historicalData.fold(0, (sum, item) => sum + item.uploadBytes);
       int totalDownload = historicalData.fold(0, (sum, item) => sum + item.downloadBytes);
       
       return NetworkTraffic(
@@ -99,9 +94,8 @@ class NetworkMonitorService {
         timeRange: range,
       );
     } catch (e) {
-      print('获取网络流量失败: $e');
-      // 返回默认值
-      return NetworkTraffic(
+      print('鑾峰彇缃戠粶娴侀噺澶辫触: $e');
+      // 杩斿洖榛樿鍊?      return NetworkTraffic(
         totalUpload: 0,
         totalDownload: 0,
         totalTraffic: 0,
@@ -111,14 +105,13 @@ class NetworkMonitorService {
     }
   }
 
-  /// 获取网络连接
+  /// 鑾峰彇缃戠粶杩炴帴
   Future<List<NetworkConnection>> getNetworkConnections() async {
     try {
-      // 这里应该调用 Windows API 获取实际的网络连接数据
-      // 目前返回模拟数据，实际实现需要使用 ffi 调用 Windows API
+      // 杩欓噷搴旇璋冪敤 Windows API 鑾峰彇瀹為檯鐨勭綉缁滆繛鎺ユ暟鎹?      // 鐩墠杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API
       List<NetworkConnection> connections = [];
       
-      // 模拟 TCP 连接数据
+      // 妯℃嫙 TCP 杩炴帴鏁版嵁
       connections.add(NetworkConnection(
         pid: 1234,
         processName: 'chrome.exe',
@@ -155,7 +148,7 @@ class NetworkMonitorService {
         startTime: DateTime.now().subtract(const Duration(hours: 2)),
       ));
       
-      // 模拟 UDP 连接数据
+      // 妯℃嫙 UDP 杩炴帴鏁版嵁
       connections.add(NetworkConnection(
         pid: 3456,
         processName: 'discord.exe',
@@ -170,34 +163,31 @@ class NetworkMonitorService {
       
       return connections;
     } catch (e) {
-      print('获取网络连接失败: $e');
+      print('鑾峰彇缃戠粶杩炴帴澶辫触: $e');
       return [];
     }
   }
 
-  /// 关闭网络连接
+  /// 鍏抽棴缃戠粶杩炴帴
   Future<bool> closeConnection(NetworkConnection connection) async {
     try {
-      // 这里应该调用 Windows API 关闭实际的网络连接
-      // 目前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
-      print('关闭网络连接: ${connection.localAddress}:${connection.localPort} -> ${connection.remoteAddress}:${connection.remotePort}');
+      // 杩欓噷搴旇璋冪敤 Windows API 鍏抽棴瀹為檯鐨勭綉缁滆繛鎺?      // 鐩墠杩斿洖妯℃嫙缁撴灉锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API
+      print('鍏抽棴缃戠粶杩炴帴: ${connection.localAddress}:${connection.localPort} -> ${connection.remoteAddress}:${connection.remotePort}');
       return true;
     } catch (e) {
-      print('关闭网络连接失败: $e');
+      print('鍏抽棴缃戠粶杩炴帴澶辫触: $e');
       return false;
     }
   }
 
-  /// 获取网络适配器
-  Future<List<NetworkAdapter>> getNetworkAdapters() async {
+  /// 鑾峰彇缃戠粶閫傞厤鍣?  Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
-      // 这里应该调用 Windows API 获取实际的网络适配器数据
-      // 目前返回模拟数据，实际实现需要使用 ffi 调用 Windows API
+      // 杩欓噷搴旇璋冪敤 Windows API 鑾峰彇瀹為檯鐨勭綉缁滈€傞厤鍣ㄦ暟鎹?      // 鐩墠杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API
       List<NetworkAdapter> adapters = [];
       
       adapters.add(NetworkAdapter(
         id: 'Ethernet0',
-        name: '以太网',
+        name: '浠ュお缃?,
         description: 'Intel(R) Ethernet Connection (7) I219-V',
         status: AdapterStatus.up,
         speed: 1000,
@@ -223,7 +213,7 @@ class NetworkMonitorService {
       
       adapters.add(NetworkAdapter(
         id: 'Loopback0',
-        name: '本地连接* 1',
+        name: '鏈湴杩炴帴* 1',
         description: 'Microsoft Loopback Adapter',
         status: AdapterStatus.up,
         speed: 10000,
@@ -236,25 +226,23 @@ class NetworkMonitorService {
       
       return adapters;
     } catch (e) {
-      print('获取网络适配器失败: $e');
+      print('鑾峰彇缃戠粶閫傞厤鍣ㄥけ璐? $e');
       return [];
     }
   }
 
-  /// 启用/禁用网络适配器
-  Future<bool> setAdapterEnabled(String adapterId, bool enabled) async {
+  /// 鍚敤/绂佺敤缃戠粶閫傞厤鍣?  Future<bool> setAdapterEnabled(String adapterId, bool enabled) async {
     try {
-      // 这里应该调用 Windows API 启用/禁用实际的网络适配器
-      // 目前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
-      print('${enabled ? '启用' : '禁用'}网络适配器: $adapterId');
+      // 杩欓噷搴旇璋冪敤 Windows API 鍚敤/绂佺敤瀹為檯鐨勭綉缁滈€傞厤鍣?      // 鐩墠杩斿洖妯℃嫙缁撴灉锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API
+      print('${enabled ? '鍚敤' : '绂佺敤'}缃戠粶閫傞厤鍣? $adapterId');
       return true;
     } catch (e) {
-      print('${enabled ? '启用' : '禁用'}网络适配器失败: $e');
+      print('${enabled ? '鍚敤' : '绂佺敤'}缃戠粶閫傞厤鍣ㄥけ璐? $e');
       return false;
     }
   }
 
-  /// 监听网络速度变化
+  /// 鐩戝惉缃戠粶閫熷害鍙樺寲
   Stream<NetworkSpeed> get networkSpeedStream {
     return Stream.periodic(
       Duration(milliseconds: _speedUpdateInterval),
@@ -262,3 +250,4 @@ class NetworkMonitorService {
     ).asyncMap((future) => future);
   }
 }
+
