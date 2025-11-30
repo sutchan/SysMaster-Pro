@@ -267,8 +267,6 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
         return '系统文件';
       case FileTypeCategory.other:
         return '其他文件';
-      default:
-        return '未知文件类型';
     }
   }
 
@@ -464,4 +462,386 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                           if (_directoryAnalysisResult!.children.isNotEmpty) ...[
                             const Text(
                               '子目录大小分布:',
-                              style: TextStyle
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 12),
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: _directoryAnalysisResult!.children.length,
+                              itemBuilder: (context, index) {
+                                final child = _directoryAnalysisResult!.children[index];
+                                final percentage = (child.size / _directoryAnalysisResult!.size) * 100;
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            path.basename(child.path),
+                                            style: const TextStyle(fontSize: 14),
+                                          ),
+                                          Text(
+                                            '${_formatFileSize(child.size)} (${percentage.toStringAsFixed(1)}%)',
+                                            style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                          ),
+                                        ],
+                                      ),
+                                      LinearProgressIndicator(
+                                        value: percentage / 100,
+                                        backgroundColor: Colors.grey[200],
+                                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                                        minHeight: 6,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          // 大文件查找
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '大文件查找',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<DiskInfo>(
+                        initialValue: _selectedDisk,
+                        decoration: InputDecoration(
+                          labelText: '选择磁盘',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        items: _disks.map((disk) {
+                          return DropdownMenuItem<DiskInfo>(
+                            value: disk,
+                            child: Text('${disk.driveLetter} ${disk.name}'),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedDisk = value;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ElevatedButton(
+                      onPressed: _startLargeFileSearch,
+                      child: _isAnalyzing ? const SizedBox(
+                        width: 20, height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      ) : const Text('查找'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (_isAnalyzing) ...[
+                  LinearProgressIndicator(
+                    value: _analysisProgress / 100,
+                    backgroundColor: Colors.grey[200],
+                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                    minHeight: 8,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$_analysisStatus ($_analysisProgress%)',
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (_largeFiles.isNotEmpty) ...[
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: _largeFiles.length,
+                      itemBuilder: (context, index) {
+                        final file = _largeFiles[index];
+                        return Card(
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  file.name,
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  file.path,
+                                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      '大小: ${_formatFileSize(file.size)}',
+                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                    ),
+                                    Text(
+                                      '修改时间: ${file.modifiedTime.toString().substring(0, 19)}',
+                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          // 重复文件
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '重复文件查找',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<DiskInfo>(
+                        initialValue: _selectedDisk,
+                        decoration: InputDecoration(
+                          labelText: '选择磁盘',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        items: _disks.map((disk) {
+                          return DropdownMenuItem<DiskInfo>(
+                            value: disk,
+                            child: Text('${disk.driveLetter} ${disk.name}'),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedDisk = value;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ElevatedButton(
+                      onPressed: _startDuplicateFileSearch,
+                      child: _isAnalyzing ? const SizedBox(
+                        width: 20, height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      ) : const Text('查找'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (_isAnalyzing) ...[
+                  LinearProgressIndicator(
+                    value: _analysisProgress / 100,
+                    backgroundColor: Colors.grey[200],
+                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                    minHeight: 8,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$_analysisStatus ($_analysisProgress%)',
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (_duplicateFileGroups.isNotEmpty) ...[
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: _duplicateFileGroups.length,
+                      itemBuilder: (context, index) {
+                        final group = _duplicateFileGroups[index];
+                        return Card(
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          margin: const EdgeInsets.only(bottom: 16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '重复文件组 (大小: ${_formatFileSize(group.size)}, 数量: ${group.files.length})',
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 12),
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: group.files.length,
+                                  itemBuilder: (context, fileIndex) {
+                                    final file = group.files[fileIndex];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            file.name,
+                                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                                          ),
+                                          Text(
+                                            file.path,
+                                            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                                          ),
+                                          Text(
+                                            '修改时间: ${file.modifiedTime.toString().substring(0, 19)}',
+                                            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          // 文件类型分析
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '文件类型分析',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<DiskInfo>(
+                        initialValue: _selectedDisk,
+                        decoration: InputDecoration(
+                          labelText: '选择磁盘',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        items: _disks.map((disk) {
+                          return DropdownMenuItem<DiskInfo>(
+                            value: disk,
+                            child: Text('${disk.driveLetter} ${disk.name}'),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedDisk = value;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ElevatedButton(
+                      onPressed: _startFileTypeAnalysis,
+                      child: _isAnalyzing ? const SizedBox(
+                        width: 20, height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      ) : const Text('分析'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (_isAnalyzing) ...[
+                  LinearProgressIndicator(
+                    value: _analysisProgress / 100,
+                    backgroundColor: Colors.grey[200],
+                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                    minHeight: 8,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$_analysisStatus ($_analysisProgress%)',
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (_fileTypeDistributions.isNotEmpty) ...[
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: _fileTypeDistributions.length,
+                      itemBuilder: (context, index) {
+                        final distribution = _fileTypeDistributions[index];
+                        return Card(
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          margin: const EdgeInsets.only(bottom: 16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _getFileCategoryName(distribution.category),
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      '文件数量: ${distribution.count}',
+                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                    ),
+                                    Text(
+                                      '总大小: ${_formatFileSize(distribution.totalSize)}',
+                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '扩展名: ${distribution.extension}',
+                                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
