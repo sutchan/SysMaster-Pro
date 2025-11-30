@@ -31,7 +31,7 @@ class SettingsService {
   
   /// 加载设置
   /// 
-  /// 浠庢湰鍦板瓨鍌ㄥ姞杞藉簲鐢ㄧ▼搴忚缃紝濡傛灉鏂囦欢涓嶅瓨鍦ㄥ垯杩斿洖榛樿璁剧疆
+  /// 从本地存储加载应用程序设置，如果文件不存在则返回默认设置
   Future<AppSettings> loadSettings() async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -55,7 +55,7 @@ class SettingsService {
   
   /// 保存设置
   /// 
-  /// 灏嗗簲鐢ㄧ▼搴忚缃繚瀛樺埌鏈湴瀛樺偍
+  /// 将应用程序设置保存到本地存储
   Future<bool> saveSettings(AppSettings settings) async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -75,7 +75,7 @@ class SettingsService {
   
   /// 重置设置
   /// 
-  /// 灏嗗簲鐢ㄧ▼搴忚缃噸缃负榛樿鍊煎苟淇濆瓨
+  /// 将应用程序设置重置为默认值并保存
   Future<bool> resetSettings() async {
     try {
       final defaultSettings = AppSettings.defaultSettings();
@@ -98,7 +98,7 @@ class SettingsService {
     }
   }
   
-  /// 鑾峰彇璁剧疆鏂囦欢澶у皬
+  /// 获取设置文件大小
   Future<int> getSettingsFileSize() async {
     try {
       final filePath = await _getSettingsFilePath();

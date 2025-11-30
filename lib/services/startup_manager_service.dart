@@ -14,14 +14,13 @@ import 'package:process_run/process_run.dart';
 class StartupManagerService {
   final LogManager _logManager = LogManager();
 
-/// 鍚姩椤圭鐞嗘湇鍔＄被
-class StartupManagerService {
   /// 获取注册表启动项
   Future<List<StartupApp>> getRegistryStartupApps() async {
     final List<StartupApp> apps = [];
     
     try {
-      // 娉ㄥ唽琛ㄨ矾寰勫垪琛?      final registryPaths = [
+      // 注册表路径列表
+      final registryPaths = [
         r'HKLM\Software\Microsoft\Windows\CurrentVersion\Run',
         r'HKLM\Software\Microsoft\Windows\CurrentVersion\RunOnce',
         r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run',
@@ -35,7 +34,7 @@ class StartupManagerService {
         apps.addAll(startupApps);
       }
     } catch (e) {
-      LogManager.logError('获取注册表启动项失败: $e', 'StartupManagerService');
+      await _logManager.logError('获取注册表启动项失败: $e', 'StartupManagerService');
     }
     
     return apps;
@@ -46,7 +45,7 @@ class StartupManagerService {
     final List<StartupApp> apps = [];
     
     try {
-      // 浣跨敤reg query鍛戒护鑾峰彇娉ㄥ唽琛ㄩ」
+      // 使用reg query命令获取注册表项
       final result = await runExecutableArguments(
         'reg',
         ['query', registryPath, '/v', '*'],
@@ -56,7 +55,7 @@ class StartupManagerService {
       final output = result.stdout.toString();
       final lines = output.split('\n');
       
-      // 瑙ｆ瀽杈撳嚭锛屾彁鍙栧惎鍔ㄩ」淇℃伅
+      // 解析输出，提取启动项信息
       for (int i = 0; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty || line.startsWith('HKEY_') || line.startsWith('命令成功完成')) {
@@ -94,7 +93,7 @@ class StartupManagerService {
         }
       }
     } catch (e) {
-      LogManager.logError('从注册表路径 $registryPath 获取启动项失败: $e', 'StartupManagerService');
+      await _logManager.logError('从注册表路径 $registryPath 获取启动项失败: $e', 'StartupManagerService');
     }
     
     return apps;
@@ -105,7 +104,8 @@ class StartupManagerService {
     final List<StartupApp> apps = [];
     
     try {
-      // 鑾峰彇鍚姩鏂囦欢澶硅矾寰?      final startupFolders = await _getStartupFolders();
+      // 获取启动文件夹路径
+      final startupFolders = await _getStartupFolders();
       
       for (final folderPath in startupFolders) {
         final directory = Directory(folderPath);
@@ -128,7 +128,7 @@ class StartupManagerService {
         }
       }
     } catch (e) {
-      LogManager.logError('获取启动文件夹启动项失败: $e', 'StartupManagerService');
+      await _logManager.logError('获取启动文件夹启动项失败: $e', 'StartupManagerService');
     }
     
     return apps;
@@ -139,21 +139,23 @@ class StartupManagerService {
     final List<String> folders = [];
     
     try {
-      // 鑾峰彇鐢ㄦ埛鍚姩鏂囦欢澶?      final userStartup = await runExecutableArguments(
+      // 获取用户启动文件夹
+      final userStartup = await runExecutableArguments(
         'echo',
         ['%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'],
         runInShell: true,
       );
       folders.add(userStartup.stdout.toString().trim());
       
-      // 鑾峰彇鍏叡鍚姩鏂囦欢澶?      final publicStartup = await runExecutableArguments(
+      // 获取公共启动文件夹
+      final publicStartup = await runExecutableArguments(
         'echo',
         ['%PUBLIC%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'],
         runInShell: true,
       );
       folders.add(publicStartup.stdout.toString().trim());
     } catch (e) {
-      LogManager.logError('获取启动文件夹路径失败: $e', 'StartupManagerService');
+      await _logManager.logError('获取启动文件夹路径失败: $e', 'StartupManagerService');
     }
     
     return folders;
@@ -164,15 +166,15 @@ class StartupManagerService {
     final List<StartupApp> allApps = [];
     
     try {
-      // 鑾峰彇娉ㄥ唽琛ㄥ惎鍔ㄩ」
+      // 获取注册表启动项
       final registryApps = await getRegistryStartupApps();
       allApps.addAll(registryApps);
       
-      // 鑾峰彇鍚姩鏂囦欢澶瑰惎鍔ㄩ」
+      // 获取启动文件夹启动项
       final folderApps = await getStartupFolderApps();
       allApps.addAll(folderApps);
     } catch (e) {
-      LogManager.logError('获取所有启动项失败: $e', 'StartupManagerService');
+      await _logManager.logError('获取所有启动项失败: $e', 'StartupManagerService');
     }
     
     return allApps;
@@ -186,12 +188,13 @@ class StartupManagerService {
         // 对于注册表启动项，我们需要恢复或创建注册表值        final registryKey = app.registryPath!;
         final valueName = app.name;
         
-        // 鏋勫缓瀹屾暣鐨勫懡浠よ
+        // 构建完整的命令行
         final fullCommand = app.arguments != null && app.arguments!.isNotEmpty
             ? '"${app.executable}" ${app.arguments}'
             : '"${app.executable}"';
         
-        // 浣跨敤reg add鍛戒护鍒涘缓鎴栦慨鏀规敞鍐岃〃鍊?        final result = await runExecutableArguments(
+        // 使用reg add命令创建或修改注册表值
+        final result = await runExecutableArguments(
           'reg',
           ['add', registryKey, '/v', valueName, '/t', 'REG_SZ', '/d', fullCommand, '/f'],
           runInShell: true,
@@ -205,7 +208,7 @@ class StartupManagerService {
         
         final disabledFile = File(disabledPath);
         if (disabledFile.existsSync()) {
-          // 鎭㈠鏂囦欢
+          // 恢复文件
           await disabledFile.rename(originalPath);
           return true;
         }
@@ -214,7 +217,7 @@ class StartupManagerService {
       }
       return false;
     } catch (e) {
-      LogManager.logError('启用启动项 ${app.name} 失败: $e', 'StartupManagerService');
+      await _logManager.logError('启用启动项 ${app.name} 失败: $e', 'StartupManagerService');
       return false;
     }
   }
@@ -227,7 +230,8 @@ class StartupManagerService {
         // 对于注册表启动项，我们需要删除注册表值        final registryKey = app.registryPath!;
         final valueName = app.name;
         
-        // 浣跨敤reg delete鍛戒护鍒犻櫎娉ㄥ唽琛ㄥ€?        final result = await runExecutableArguments(
+        // 使用reg delete命令删除注册表值
+        final result = await runExecutableArguments(
           'reg',
           ['delete', registryKey, '/v', valueName, '/f'],
           runInShell: true,
@@ -242,7 +246,8 @@ class StartupManagerService {
         
         final originalFile = File(originalPath);
         if (originalFile.existsSync()) {
-          // 閲嶅懡鍚嶆枃浠?          await originalFile.rename(disabledPath);
+          // 重命名文件
+          await originalFile.rename(disabledPath);
           return true;
         }
         
@@ -250,7 +255,7 @@ class StartupManagerService {
       }
       return false;
     } catch (e) {
-      LogManager.logError('禁用启动项 ${app.name} 失败: $e', 'StartupManagerService');
+      await _logManager.logError('禁用启动项 ${app.name} 失败: $e', 'StartupManagerService');
       return false;
     }
   }
@@ -263,7 +268,8 @@ class StartupManagerService {
         // 对于注册表启动项，我们需要删除注册表值        final registryKey = app.registryPath!;
         final valueName = app.name;
         
-        // 浣跨敤reg delete鍛戒护鍒犻櫎娉ㄥ唽琛ㄥ€?        final result = await runExecutableArguments(
+        // 使用reg delete命令删除注册表值
+        final result = await runExecutableArguments(
           'reg',
           ['delete', registryKey, '/v', valueName, '/f'],
           runInShell: true,
@@ -290,7 +296,7 @@ class StartupManagerService {
       }
       return false;
     } catch (e) {
-      LogManager.logError('删除启动项 ${app.name} 失败: $e', 'StartupManagerService');
+      await _logManager.logError('删除启动项 ${app.name} 失败: $e', 'StartupManagerService');
       return false;
     }
   }
@@ -303,12 +309,13 @@ class StartupManagerService {
         final registryKey = app.registryPath!;
         final valueName = app.name;
         
-        // 鏋勫缓瀹屾暣鐨勫懡浠よ
+        // 构建完整的命令行
         final fullCommand = app.arguments != null && app.arguments!.isNotEmpty
             ? '"${app.executable}" ${app.arguments}'
             : '"${app.executable}"';
         
-        // 浣跨敤reg add鍛戒护鍒涘缓娉ㄥ唽琛ㄥ€?        final result = await runExecutableArguments(
+        // 使用reg add命令创建注册表值
+        final result = await runExecutableArguments(
           'reg',
           ['add', registryKey, '/v', valueName, '/t', 'REG_SZ', '/d', fullCommand, '/f'],
           runInShell: true,
@@ -318,10 +325,11 @@ class StartupManagerService {
       } else if (app.startupLocation != null) {
         // 启动文件夹启动项添加逻辑
         // 这里需要创建快捷方式或复制文件到启动文件夹
-        // 简化实现: 创建一个指向可执行文件的快捷方式        final startupFolder = app.startupLocation!;
+        // 简化实现: 创建一个指向可执行文件的快捷方式
+        final startupFolder = app.startupLocation!;
         final shortcutPath = '$startupFolder\\${app.name}.lnk';
         
-        // 浣跨敤PowerShell鍛戒护鍒涘缓蹇嵎鏂瑰紡
+        // 使用PowerShell命令创建快捷方式
         final psCommand = '''
         \$WScriptShell = New-Object -ComObject WScript.Shell
         \$Shortcut = \$WScriptShell.CreateShortcut('$shortcutPath')
@@ -340,7 +348,7 @@ class StartupManagerService {
       }
       return false;
     } catch (e) {
-      LogManager.logError('添加启动项 ${app.name} 失败: $e', 'StartupManagerService');
+      await _logManager.logError('添加启动项 ${app.name} 失败: $e', 'StartupManagerService');
       return false;
     }
   }
@@ -352,7 +360,7 @@ class StartupManagerService {
       await deleteStartupApp(app);
       return await addStartupApp(app);
     } catch (e) {
-      LogManager.logError('编辑启动项 ${app.name} 失败: $e', 'StartupManagerService');
+      await _logManager.logError('编辑启动项 ${app.name} 失败: $e', 'StartupManagerService');
       return false;
     }
   }
@@ -360,7 +368,7 @@ class StartupManagerService {
   /// 备份启动项
   Future<Map<String, dynamic>> backupStartupItems(List<StartupApp> items) async {
     try {
-      // 灏嗗惎鍔ㄩ」杞崲涓篔SON鏍煎紡杩涜澶囦唤
+      // 将启动项转换为JSON格式进行备份
       final backupData = {
         'version': '1.0',
         'backupDate': DateTime.now().toIso8601String(),
@@ -369,7 +377,7 @@ class StartupManagerService {
       
       return backupData;
     } catch (e) {
-      LogManager.logError('备份启动项失败: $e', 'StartupManagerService');
+      await _logManager.logError('备份启动项失败: $e', 'StartupManagerService');
       rethrow;
     }
   }
@@ -386,7 +394,7 @@ class StartupManagerService {
       
       return true;
     } catch (e) {
-      LogManager.logError('恢复启动项失败: $e', 'StartupManagerService');
+      await _logManager.logError('恢复启动项失败: $e', 'StartupManagerService');
       return false;
     }
   }
@@ -404,14 +412,15 @@ class StartupManagerService {
       }
     }
     
-    // 澶勭悊涓嶅甫寮曞彿鐨勮矾寰?    final spaceIndex = commandLine.indexOf(' ');
+    // 处理不带引号的路径
+    final spaceIndex = commandLine.indexOf(' ');
     if (spaceIndex != -1) {
       final executable = commandLine.substring(0, spaceIndex);
       final arguments = commandLine.substring(spaceIndex + 1).trim();
       return [executable, arguments];
     }
     
-    // 鍙湁鍙墽琛屾枃浠讹紝娌℃湁鍙傛暟
+    // 只有可执行文件，没有参数
     return [commandLine, ''];
   }
 }
