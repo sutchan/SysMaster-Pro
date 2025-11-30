@@ -208,7 +208,6 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
                 show: true,
                 color: Colors.blue.withOpacity(0.1),
               ),
-              title: '下载速度',
             ),
             LineChartBarData(
               spots: uploadSpots,
@@ -221,7 +220,6 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
                 show: true,
                 color: Colors.green.withOpacity(0.1),
               ),
-              title: '上传速度',
             ),
           ],
           minY: 0,

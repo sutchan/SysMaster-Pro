@@ -18,11 +18,14 @@ class PerformanceMonitorPage extends StatefulWidget {
 }
 
 class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
-  /// CPU?  List<double> _cpuHistory = List.generate(60, (_) => 0.0);
+  /// CPU使用率历史数据
+  List<double> _cpuHistory = List.generate(60, (_) => 0.0);
   
-  /// ?  List<double> _memoryHistory = List.generate(60, (_) => 0.0);
+  /// 内存使用率历史数据
+  List<double> _memoryHistory = List.generate(60, (_) => 0.0);
   
-  /// ?  List<double> _diskHistory = List.generate(60, (_) => 0.0);
+  /// 磁盘使用率历史数据
+  List<double> _diskHistory = List.generate(60, (_) => 0.0);
   
   /// 
   List<double> _networkDownloadHistory = List.generate(60, (_) => 0.0);
@@ -88,7 +91,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
         
         return Scaffold(
           appBar: AppBar(
-            title: const Text(''),
+            title: const Text('性能监控'),
             actions: [
               IconButton(
                 icon: Icon(provider.isMonitoring ? Icons.pause : Icons.play_arrow),
@@ -136,12 +139,13 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'CPU',
+              'CPU监控',
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
             
-            // CPU?            SizedBox(
+            // CPU使用率图表
+            SizedBox(
               height: 200.0,
               child: SimpleLineChart(
                 data: _cpuHistory,
@@ -157,7 +161,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  ': ${performanceData['cpuUsage'].toStringAsFixed(1)}%',
+                  'CPU使用率: ${performanceData['cpuUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],
@@ -178,12 +182,13 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '',
+              '内存监控',
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
             
-            // ?            SizedBox(
+            // 内存使用率图表
+            SizedBox(
               height: 200.0,
               child: SimpleLineChart(
                 data: _memoryHistory,
@@ -199,7 +204,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '? ${performanceData['memoryUsage'].toStringAsFixed(1)}%',
+                  '内存使用率: ${performanceData['memoryUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],
@@ -220,12 +225,13 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '',
+              '磁盘监控',
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
             
-            // ?            SizedBox(
+            // 磁盘使用率图表
+            SizedBox(
               height: 200.0,
               child: SimpleLineChart(
                 data: _diskHistory,
@@ -241,7 +247,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '? ${performanceData['diskUsage'].toStringAsFixed(1)}%',
+                  '磁盘使用率: ${performanceData['diskUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],
@@ -262,7 +268,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '',
+              '网络监控',
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
@@ -272,7 +278,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               height: 200.0,
               child: SimpleLineChart(
                 data: _networkDownloadHistory,
-                title: '',
+                title: '下载速度',
                 lineColor: Colors.blue,
                 maxY: 50000,
               ),
@@ -284,7 +290,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               height: 200.0,
               child: SimpleLineChart(
                 data: _networkUploadHistory,
-                title: '',
+                title: '上传速度',
                 lineColor: Colors.green,
                 maxY: 10000,
               ),
@@ -296,11 +302,11 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  ': ${_formatSpeed(performanceData['downloadSpeed'])}',
+                  '下载速度: ${_formatSpeed(performanceData['downloadSpeed'])}',
                   style: const TextStyle(fontSize: 16.0),
                 ),
                 Text(
-                  ': ${_formatSpeed(performanceData['uploadSpeed'])}',
+                  '上传速度: ${_formatSpeed(performanceData['uploadSpeed'])}',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],

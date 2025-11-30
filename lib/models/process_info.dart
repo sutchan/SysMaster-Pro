@@ -140,11 +140,14 @@ class ResourceUsageAnalysis {
   final List<int> diskIoTrend;
   /// IO
   final List<int> networkIoTrend;
-  /// PU?  final double peakCpuUsage;
-  /// 
+  /// CPU峰值使用率
+  final double peakCpuUsage;
+  /// 内存峰值使用率
   final int peakMemoryUsage;
-  /// CPU?  final double averageCpuUsage;
-  /// ?  final int averageMemoryUsage;
+  /// CPU平均使用率
+  final double averageCpuUsage;
+  /// 内存平均使用率
+  final int averageMemoryUsage;
 
   ResourceUsageAnalysis({
     required this.cpuUsageTrend,
@@ -182,9 +185,10 @@ class ProcessModule {
 
 /// 
 class DependencyTreeItem {
-  /// 
+  /// 模块信息
   final ProcessModule module;
-  /// ?  final List<DependencyTreeItem> children;
+  /// 子依赖项
+  final List<DependencyTreeItem> children;
 
   DependencyTreeItem({
     required this.module,
@@ -194,13 +198,14 @@ class DependencyTreeItem {
 
 /// 
 class DependencyAnalysis {
-  /// 
+  /// 正常依赖项
   final List<ProcessModule> normalDependencies;
-  /// 
+  /// 缺失依赖项
   final List<ProcessModule> missingDependencies;
-  /// 
+  /// 可疑依赖项
   final List<ProcessModule> suspiciousDependencies;
-  /// ?  final List<DependencyTreeItem> dependencyTree;
+  /// 依赖树
+  final List<DependencyTreeItem> dependencyTree;
 
   DependencyAnalysis({
     required this.normalDependencies,

@@ -4,8 +4,10 @@
 // : 
 
 class AppSettings {
-  // 
-  bool autoStart; // ?  bool realTimeMonitoring; // 
+  // 开机自启
+  bool autoStart;
+  // 实时监控
+  bool realTimeMonitoring;
   
   // 
   bool notificationsEnabled; // 

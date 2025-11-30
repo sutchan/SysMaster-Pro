@@ -1,4 +1,4 @@
-﻿/// : disk_analyzer_service.dart
+/// : disk_analyzer_service.dart
 /// : 1.0.8
 /// : 2025-12-01
 /// : 
@@ -7,6 +7,8 @@
 import 'dart:io';
 import 'package:path/path.dart' as path;
 import '../models/disk_info.dart';
+import '../modules/log_manager.dart';
+import '../utils/custom_error.dart';
 
 /// 
 typedef ProgressCallback = void Function(int current, int total, String status);
@@ -27,8 +29,8 @@ class DiskAnalyzerService {
     int processedFiles = 0;
     
     // 
-    void countFiles(String path) {
-      final dir = Directory(path);
+    void countFiles(String dirPath) {
+      final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
       
       for (var entity in entities) {
@@ -43,8 +45,8 @@ class DiskAnalyzerService {
     countFiles(directoryPath);
     
     // 
-    DirectorySizeInfo analyze(String path) {
-      final dir = Directory(path);
+    DirectorySizeInfo analyze(String dirPath) {
+      final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
       
       int totalSize = 0;
@@ -80,8 +82,8 @@ class DiskAnalyzerService {
       children.sort((a, b) => b.size.compareTo(a.size));
       
       return DirectorySizeInfo(
-        path: path,
-        name: path.basename(path),
+        path: dirPath,
+        name: path.basename(dirPath),
         size: totalSize,
         fileCount: fileCount,
         subdirectoryCount: subdirectoryCount,
@@ -108,8 +110,8 @@ class DiskAnalyzerService {
     int processedFiles = 0;
     
     // 
-    void countFiles(String path) {
-      final dir = Directory(path);
+    void countFiles(String dirPath) {
+      final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
       
       for (var entity in entities) {
@@ -124,8 +126,8 @@ class DiskAnalyzerService {
     countFiles(directoryPath);
     
     // 
-    void search(String path) {
-      final dir = Directory(path);
+    void search(String dirPath) {
+      final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
       
       for (var entity in entities) {
@@ -185,8 +187,8 @@ class DiskAnalyzerService {
     int processedFiles = 0;
     
     // 
-    void collectFiles(String path) {
-      final dir = Directory(path);
+    void collectFiles(String dirPath) {
+      final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
       
       for (var entity in entities) {
@@ -198,8 +200,8 @@ class DiskAnalyzerService {
       }
     }
     
-    void searchFiles(String path) {
-      final dir = Directory(path);
+    void searchFiles(String dirPath) {
+      final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
       
       for (var entity in entities) {
@@ -340,8 +342,8 @@ class DiskAnalyzerService {
       }
     }
     
-    void analyze(String path) {
-      final dir = Directory(path);
+    void analyze(String dirPath) {
+      final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
       
       for (var entity in entities) {

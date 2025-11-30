@@ -1,42 +1,49 @@
-﻿// :? custom_error.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : ?
-/// ?enum ErrorType {
-  /// :
+﻿/// 文件: custom_error.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: 自定义错误类，用于统一处理应用中的各种错误
+
+/// 错误类型枚举
+enum ErrorType {
+  /// 文件操作错误
   fileOperation,
-  /// 
+  /// 网络请求错误
   networkRequest,
-  /// API
+  /// 系统API错误
   systemApi,
-  /// 
+  /// 数据解析错误
   dataParsing,
-  /// 
+  /// 权限错误
   permission,
-  /// ?  resourceNotFound,
-  /// 
+  /// 资源未找到错误
+  resourceNotFound,
+  /// 未知错误
   unknown,
 }
 
-/// ?class CustomError implements Exception {
-  /// 
+/// 自定义错误类，实现Exception接口
+class CustomError implements Exception {
+  /// 错误类型
   final ErrorType type;
   
-  /// 
+  /// 错误消息
   final String message;
   
-  /// 
+  /// 错误详情
   final String? details;
   
-  /// 
+  /// 原始错误
   final dynamic originalError;
   
-  /// ?  final String? location;
+  /// 错误发生位置
+  final String? location;
   
-  /// ?  final String? solution;
+  /// 解决方案建议
+  final String? solution;
 
-  /// ?  const CustomError({
+  /// 构造函数
+  const CustomError({
     required this.type,
     required this.message,
     this.details,
@@ -51,19 +58,19 @@
     buffer.writeln('$type: $message');
     
     if (details != null) {
-      buffer.writeln(': $details');
+      buffer.writeln('详情: $details');
     }
     
     if (location != null) {
-      buffer.writeln(': $location');
+      buffer.writeln('位置: $location');
     }
     
     if (originalError != null) {
-      buffer.writeln(': $originalError');
+      buffer.writeln('原始错误: $originalError');
     }
     
     if (solution != null) {
-      buffer.writeln('? $solution');
+      buffer.writeln('建议解决方案: $solution');
     }
     
     return buffer.toString();

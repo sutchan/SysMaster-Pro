@@ -1,14 +1,14 @@
-﻿// :? process_manager_service.dart
+// :? process_manager_service.dart
 // : 1.0.7
 // : 2025-11-30
 // : Sut
-// : ?import '../models/process_info.dart';
+import '../models/process_info.dart';
 import '../modules/log_manager.dart';
 import '../utils/custom_error.dart';
 
 /// 
 class ProcessManagerService {
-  /// ?  Future<List<ProcessInfo>> getProcesses() async {
+  Future<List<ProcessInfo>> getProcesses() async {
     try {
       // TODO: Windows API
       // indows API
@@ -74,7 +74,7 @@ class ProcessManagerService {
         details: '',
         originalError: e,
         location: 'ProcessManagerService.getProcesses',
-        solution: '?,
+        solution: '请检查系统API调用权限',
       );
     }
   }
@@ -102,7 +102,7 @@ class ProcessManagerService {
     }
   }
   
-  /// ?  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
+  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
       // TODO: Windows API?      await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
@@ -114,7 +114,7 @@ class ProcessManagerService {
       
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '?,
+        message: '设置进程优先级失败',
         details: ' $pid ',
         originalError: e,
         location: 'ProcessManagerService.setProcessPriority',
