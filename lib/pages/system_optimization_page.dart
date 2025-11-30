@@ -1,4 +1,4 @@
-﻿// : system_optimization_page.dart
+// : system_optimization_page.dart
 // : 1.0.8
 // : 2025-12-01
 // : Sut
@@ -208,7 +208,7 @@ class SystemOptimizationPage extends StatelessWidget {
                 onChanged: (value) {
                   // 这里可以添加状态管理逻辑
                 },
-                activeColor: const Color(0xFF6C63FF),
+                activeThumbColor: const Color(0xFF6C63FF),
                 inactiveTrackColor: const Color(0xFF2A2A3E),
                 inactiveThumbColor: const Color(0xFFA0A0B0),
               ),

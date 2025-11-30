@@ -248,15 +248,19 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: ProcessPriority.values.map((priority) {
-                return RadioListTile<ProcessPriority>(
+                return ListTile(
                   title: Text(_getPriorityText(priority)),
-                  value: priority,
-                  groupValue: process.priority,
-                  onChanged: (value) {
-                    if (value != null) {
-                      Navigator.pop(context);
-                      _setProcessPriority(context, process, value);
-                    }
+                  leading: Icon(
+                    process.priority == priority 
+                        ? Icons.radio_button_checked 
+                        : Icons.radio_button_unchecked,
+                    color: process.priority == priority 
+                        ? Theme.of(context).primaryColor 
+                        : null,
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _setProcessPriority(context, process, priority);
                   },
                 );
               }).toList(),
