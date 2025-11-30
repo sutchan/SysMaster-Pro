@@ -1,8 +1,7 @@
 # 编译输出目录
 /bin
 /obj
-/build/*
-!/build/.gitkeep
+
 
 # 平台特定的构建输出
 /build/windows
@@ -103,7 +102,6 @@ Thumbs.db
 /macos
 /web
 /windows
-*.code-workspace
 *.csproj
 *.lock
 /output
@@ -112,3 +110,4 @@ Thumbs.db
 /test
 build_log.txt
 修复报告.md
+*.zip

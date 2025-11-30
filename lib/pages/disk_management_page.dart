@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
 import 'package:sysmaster_pro/services/disk_analyzer_service.dart';
 import 'package:sysmaster_pro/services/system_info_service.dart';
-import '../modules/log_manager/log_manager.dart';
+import '../modules/log_manager';
 
 /// 磁盘管理页面
 class DiskManagementPage extends StatefulWidget {
