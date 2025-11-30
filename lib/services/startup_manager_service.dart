@@ -185,12 +185,13 @@ class StartupManagerService {
     try {
       if (app.registryPath != null) {
         // 注册表启动项启用逻辑
-        // 对于注册表启动项，我们需要恢复或创建注册表值        final registryKey = app.registryPath!;
+        // 对于注册表启动项，我们需要恢复或创建注册表值
+        final registryKey = app.registryPath!;
         final valueName = app.name;
         
         // 构建完整的命令行
         final fullCommand = app.arguments != null && app.arguments!.isNotEmpty
-            ? '"${app.executable}" ${app.arguments}'
+            ? '"${app.executable}" ${app.arguments!}'
             : '"${app.executable}"';
         
         // 使用reg add命令创建或修改注册表值
@@ -227,7 +228,8 @@ class StartupManagerService {
     try {
       if (app.registryPath != null) {
         // 注册表启动项禁用逻辑
-        // 对于注册表启动项，我们需要删除注册表值        final registryKey = app.registryPath!;
+        // 对于注册表启动项，我们需要删除注册表值
+        final registryKey = app.registryPath!;
         final valueName = app.name;
         
         // 使用reg delete命令删除注册表值
@@ -265,7 +267,8 @@ class StartupManagerService {
     try {
       if (app.registryPath != null) {
         // 注册表启动项删除逻辑
-        // 对于注册表启动项，我们需要删除注册表值        final registryKey = app.registryPath!;
+        // 对于注册表启动项，我们需要删除注册表值
+        final registryKey = app.registryPath!;
         final valueName = app.name;
         
         // 使用reg delete命令删除注册表值
@@ -311,7 +314,7 @@ class StartupManagerService {
         
         // 构建完整的命令行
         final fullCommand = app.arguments != null && app.arguments!.isNotEmpty
-            ? '"${app.executable}" ${app.arguments}'
+            ? '"${app.executable}" ${app.arguments!}'
             : '"${app.executable}"';
         
         // 使用reg add命令创建注册表值

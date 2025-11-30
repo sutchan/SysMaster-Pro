@@ -4,7 +4,7 @@
 // 作者: Sut
 // 描述: 维护任务执行结果模块
 
-import '../services/maintenance_task.dart';
+import 'maintenance_task.dart';
 
 /// 维护结果状态枚举
 enum MaintenanceResultStatus {

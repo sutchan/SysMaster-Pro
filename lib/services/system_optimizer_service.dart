@@ -97,43 +97,28 @@ class SystemOptimizerService {
     await Future.delayed(const Duration(seconds: 1));
     
     return [
-      StartupItem(
-        id: '1',
-        name: '微信',
-        path: 'C:\Program Files\WeChat\WeChat.exe',
-        isEnabled: true,
-        type: 'Application',
-        score: 60,
-        description: '微信聊天软件',
-        size: 1024 * 1024 * 100,
-        createTime: DateTime.now().subtract(const Duration(days: 30)),
-        modifyTime: DateTime.now().subtract(const Duration(days: 7)),
-      ),
-      StartupItem(
-        id: '2',
-        name: 'QQ',
-        path: 'C:\Program Files\Tencent\QQ\Bin\QQ.exe',
-        isEnabled: true,
-        type: 'Application',
-        score: 55,
-        description: 'QQ聊天软件',
-        size: 1024 * 1024 * 120,
-        createTime: DateTime.now().subtract(const Duration(days: 60)),
-        modifyTime: DateTime.now().subtract(const Duration(days: 15)),
-      ),
-      StartupItem(
-        id: '3',
-        name: 'Chrome',
-        path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
-        isEnabled: true,
-        type: 'Application',
-        score: 70,
-        description: 'Google Chrome浏览器',
-        size: 1024 * 1024 * 150,
-        createTime: DateTime.now().subtract(const Duration(days: 90)),
-        modifyTime: DateTime.now().subtract(const Duration(days: 5)),
-      ),
-    ];
+        StartupItem(
+          id: '1',
+          name: '微信',
+          path: 'C:\Program Files\WeChat\WeChat.exe',
+          enabled: true,
+          delay: 0,
+        ),
+        StartupItem(
+          id: '2',
+          name: 'QQ',
+          path: 'C:\Program Files\Tencent\QQ\Bin\QQ.exe',
+          enabled: true,
+          delay: 0,
+        ),
+        StartupItem(
+          id: '3',
+          name: 'Chrome',
+          path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+          enabled: true,
+          delay: 0,
+        ),
+      ];
   }
   
   /// 获取服务列表
@@ -232,45 +217,33 @@ class SystemOptimizerService {
             id: '1',
             name: '平衡',
             description: '在性能和能耗之间取得平衡',
-            isActive: true,
           ),
           PowerPlan(
             id: '2',
             name: '高性能',
             description: '优先考虑性能，能耗较高',
-            isActive: false,
           ),
           PowerPlan(
             id: '3',
             name: '节能',
             description: '优先考虑节能，性能较低',
-            isActive: false,
           ),
         ],
-        energySaverEnabled: false,
-        displayTimeout: 10,
-        hardDiskTimeout: 20,
-        sleepTimeout: 30,
       ),
-      virtualMemory: VirtualMemorySettings(
-        automaticallyManage: true,
-        pageFiles: {
-          'C:': VirtualMemoryPageFile(
-            driveLetter: 'C:',
-            initialSize: 1024,
-            maximumSize: 8192,
-            automaticallyManage: true,
-          ),
-        },
-        totalSize: 8192,
-      ),
-      systemUpdates: SystemUpdateSettings(
-        automaticallyCheckForUpdates: true,
-        installationOption: UpdateInstallationOption.automatic,
-        checkFrequency: 1,
-        downloadUpdates: true,
-        includeRecommendedUpdates: true,
-        installationTime: const TimeOfDay(hour: 3, minute: 0),
+      startupApps: [
+        StartupApp(
+          id: '1',
+          name: '微信',
+          path: 'C:\\Program Files\\WeChat\\WeChat.exe',
+          enabled: true,
+          delay: 0,
+        ),
+      ],
+      scheduledTasks: [],
+      systemProtection: SystemProtectionSettings(
+        enabled: true,
+        diskSpaceUsage: 5,
+        restorePoints: [],
       ),
     );
   }

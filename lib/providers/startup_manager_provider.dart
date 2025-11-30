@@ -34,23 +34,20 @@ class StartupManagerProvider extends ChangeNotifier {
         StartupApp(
           id: '1',
           name: '微信',
-          path: 'C:\\Program Files\\WeChat\\WeChat.exe',
-          enabled: true,
-          delay: 0,
+          executable: 'C:\\Program Files\\WeChat\\WeChat.exe',
+          isEnabled: true,
         ),
         StartupApp(
           id: '2',
           name: 'QQ',
-          path: 'C:\\Program Files\\Tencent\\QQ\\Bin\\QQ.exe',
-          enabled: false,
-          delay: 0,
+          executable: 'C:\\Program Files\\Tencent\\QQ\\Bin\\QQ.exe',
+          isEnabled: false,
         ),
         StartupApp(
           id: '3',
           name: 'Chrome',
-          path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-          enabled: true,
-          delay: 5,
+          executable: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+          isEnabled: true,
         ),
       ];
     } catch (e) {
