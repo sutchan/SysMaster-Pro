@@ -1,10 +1,10 @@
-﻿/// : network_info.dart
-/// : 1.0.8
-/// : 2025-12-01
-/// : 
-/// : Sut
+// File: network_info.dart
+// Version: 1.0.8
+// Date: 2025-12-01
+// Author: Sut
+// Description: Network information data models
 
-/// 
+/// 网络速度信息
 class NetworkSpeed {
   final int downloadSpeed;
   final int uploadSpeed;
