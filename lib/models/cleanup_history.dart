@@ -1,25 +1,26 @@
-﻿// cleanup_history.dart
-// : 1.0.0
-// : 2025-11-30
-// 
+﻿/// 文件: cleanup_history.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: 清理历史记录相关模型定义
 
-
-
-/// 
+/// 清理类型枚举
 enum CleanupType {
-  memory,    // 
-  disk,      // 
-  registry,  //   all,       // 
+  memory,    // 内存清理
+  disk,      // 磁盘清理
+  registry,  // 注册表清理
+  all,       // 全部清理
 }
 
-/// 
+/// 清理级别枚举
 enum CleanupLevel {
-  light,     // 
-  medium,    // 
-  deep,      // 
+  light,     // 轻度清理
+  medium,    // 中度清理
+  deep,      // 深度清理
 }
 
-/// class CleanupHistory {
+/// 清理历史记录类
+class CleanupHistory {
   final String id;
   final DateTime timestamp;
   final CleanupType type;
@@ -29,7 +30,8 @@ enum CleanupLevel {
   final Duration duration;
   final String? details;
 
-  ///   CleanupHistory({
+  /// 构造函数
+  CleanupHistory({
     required this.id,
     required this.timestamp,
     required this.type,
@@ -40,7 +42,7 @@ enum CleanupLevel {
     this.details,
   });
 
-  /// JSONCleanupHistory
+  /// 从JSON创建CleanupHistory
   factory CleanupHistory.fromJson(Map<String, dynamic> json) {
     return CleanupHistory(
       id: json['id'],
@@ -54,7 +56,7 @@ enum CleanupLevel {
     );
   }
 
-  /// JSON
+  /// 转换为JSON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -69,14 +71,16 @@ enum CleanupLevel {
   }
 }
 
-/// class CleanupHistoryStats {
+/// 清理历史统计类
+class CleanupHistoryStats {
   final int totalCleanups;
   final int successfulCleanups;
   final int failedCleanups;
   final int totalFreedSpace;
   final Duration averageDuration;
 
-  ///   CleanupHistoryStats({
+  /// 构造函数
+  CleanupHistoryStats({
     required this.totalCleanups,
     required this.successfulCleanups,
     required this.failedCleanups,
@@ -84,7 +88,8 @@ enum CleanupLevel {
     required this.averageDuration,
   });
 
-  ///   factory CleanupHistoryStats.fromHistoryList(List<CleanupHistory> historyList) {
+  /// 从历史列表创建统计数据
+  factory CleanupHistoryStats.fromHistoryList(List<CleanupHistory> historyList) {
     if (historyList.isEmpty) {
       return CleanupHistoryStats(
         totalCleanups: 0,

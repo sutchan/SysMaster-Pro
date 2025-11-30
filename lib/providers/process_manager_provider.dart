@@ -1,4 +1,4 @@
-﻿// :? process_manager_provider.dart
+// :? process_manager_provider.dart
 // : 1.0.7
 // : 2025-11-30
 // : Sut
@@ -17,12 +17,12 @@ class ProcessManagerProvider extends ChangeNotifier {
   /// 
   List<ProcessInfo> _filteredProcesses = [];
   
-  /// ?  bool _isLoading = false;
+  bool _isLoading = false;
   
   /// 
   String? _errorMessage;
   
-  /// ?  String _searchKeyword = '';
+  String _searchKeyword = '';
   
   /// 
   ProcessSortType _sortType = ProcessSortType.cpuUsage;
@@ -36,12 +36,12 @@ class ProcessManagerProvider extends ChangeNotifier {
   /// 
   List<ProcessInfo> get processes => _filteredProcesses;
   
-  /// ?  bool get isLoading => _isLoading;
+  bool get isLoading => _isLoading;
   
   /// 
   String? get errorMessage => _errorMessage;
   
-  /// ?  String get searchKeyword => _searchKeyword;
+  String get searchKeyword => _searchKeyword;
   
   /// 
   ProcessSortType get sortType => _sortType;
@@ -72,7 +72,7 @@ class ProcessManagerProvider extends ChangeNotifier {
     }
   }
   
-  /// ?  void setSearchKeyword(String keyword) {
+  void setSearchKeyword(String keyword) {
     _searchKeyword = keyword;
     _updateFilteredProcesses();
     notifyListeners();
@@ -81,7 +81,7 @@ class ProcessManagerProvider extends ChangeNotifier {
   /// 
   void setSortType(ProcessSortType sortType) {
     if (_sortType == sortType) {
-      // ?      _isAscending = !_isAscending;
+      _isAscending = !_isAscending;
     } else {
       _sortType = sortType;
       _isAscending = false;
@@ -137,7 +137,7 @@ class ProcessManagerProvider extends ChangeNotifier {
     final totalCpuUsage = _processes.fold(0.0, (sum, p) => sum + p.cpuUsage);
     final totalMemoryUsage = _processes.fold(0, (sum, p) => sum + p.memoryUsage);
     
-    // ?    const totalMemory = 16 * 1024 * 1024 * 1024; // 16GB
+    const totalMemory = 16 * 1024 * 1024 * 1024; // 16GB
     const availableMemory = 8 * 1024 * 1024 * 1024; // 8GB
     
     _resourceStats = ProcessResourceStats(
@@ -165,7 +165,7 @@ class ProcessManagerProvider extends ChangeNotifier {
     }
   }
   
-  /// ?  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
+  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
       final result = await _service.setProcessPriority(pid, priority);
       if (result) {
@@ -173,7 +173,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       }
       return result;
     } catch (e) {
-      _errorMessage = '? $e';
+      _errorMessage = '设置进程优先级失败: $e';
       notifyListeners();
       return false;
     }
@@ -217,9 +217,12 @@ class ProcessManagerProvider extends ChangeNotifier {
 
 /// 
 enum ProcessSortType {
-  pid,          // ID
-  name,         // ?  cpuUsage,     // PU?  memoryUsage,  // 
-  startTime,    // ?}
+  pid,          // 进程ID
+  name,         // 进程名称
+  cpuUsage,     // CPU使用率
+  memoryUsage,  // 内存使用率
+  startTime,    // 启动时间
+}
 
 
 

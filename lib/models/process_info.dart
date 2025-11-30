@@ -1,4 +1,4 @@
-﻿// ? process_info.dart
+// ? process_info.dart
 // : 1.0.7
 // : 2025-11-30
 // : Sut
@@ -12,11 +12,14 @@ class ProcessInfo {
   final String name;
   /// 
   final String path;
-  /// CPU?  final double cpuUsage;
-  /// 
+  /// CPU使用率
+  final double cpuUsage;
+  /// 内存使用率
   final int memoryUsage;
-  /// ?  final ProcessStatus status;
-  /// ?  final ProcessPriority priority;
+  /// 进程状态
+  final ProcessStatus status;
+  /// 进程优先级
+  final ProcessPriority priority;
   /// 
   final DateTime startTime;
   /// 
@@ -38,26 +41,38 @@ class ProcessInfo {
   });
 }
 
-/// ?enum ProcessStatus {
-  running,    // ?  suspended,  // 
-  stopped,    // ?  zombie,     // 
-  unknown,    // 
+/// 
+enum ProcessStatus {
+  running,    // 运行中
+  suspended,  // 已暂停
+  stopped,    // 已停止
+  zombie,     // 僵尸进程
+  unknown,    // 未知
 }
 
-/// ?enum ProcessPriority {
-  realtime,   // 
-  high,       // ?  aboveNormal,// 
-  normal,     // 
-  belowNormal,// 
-  low,        // ?  idle,       // 
+/// 
+enum ProcessPriority {
+  realtime,   // 实时
+  high,       // 高
+  aboveNormal,// 高于正常
+  normal,     // 正常
+  belowNormal,// 低于正常
+  low,        // 低
+  idle,       // 空闲
 }
 
-/// ?class ProcessGroup {
-  /// ?  final String name;
-  /// ?  final int processCount;
-  /// PU?  final double cpuUsage;
-  /// ?  final int memoryUsage;
-  /// ?  final List<ProcessInfo> processes;
+/// 
+class ProcessGroup {
+  /// 进程组名称
+  final String name;
+  /// 进程数量
+  final int processCount;
+  /// CPU使用率
+  final double cpuUsage;
+  /// 内存使用率
+  final int memoryUsage;
+  /// 进程列表
+  final List<ProcessInfo> processes;
 
   ProcessGroup({
     required this.name,
@@ -72,13 +87,16 @@ class ProcessInfo {
 class ProcessResourceStats {
   /// 
   final int totalProcesses;
-  /// ?  final int runningProcesses;
-  /// PU?  final double totalCpuUsage;
-  /// 
+  /// 运行中的进程数量
+  final int runningProcesses;
+  /// 总CPU使用率
+  final double totalCpuUsage;
+  /// 总内存使用率
   final int totalMemoryUsage;
-  /// 
+  /// 可用内存
   final int availableMemory;
-  /// ?  final int totalMemory;
+  /// 总内存
+  final int totalMemory;
 
   ProcessResourceStats({
     required this.totalProcesses,
