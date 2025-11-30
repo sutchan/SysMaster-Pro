@@ -1,21 +1,18 @@
-/// 文件名: system_optimizer_service.dart
-/// 版本: 1.0.6
-/// 更新日期: 2025-11-30
-/// 描述: 系统优化服务类，提供系统优化功能
-/// 作者: Sut
+﻿/// :? system_optimizer_service.dart
+/// : 1.0.6
+/// : 2025-11-30
+/// : 
+/// : Sut
 
 import '../models/system_optimization.dart';
 
-/// 系统优化服务类
-class SystemOptimizerService {
-  /// 优化启动项
-  Future<OptimizationResult> optimizeStartupItems(List<StartupItem> items) async {
-    // 模拟优化启动项
-    await Future.delayed(const Duration(seconds: 2));
+/// ?class SystemOptimizerService {
+  /// ?  Future<OptimizationResult> optimizeStartupItems(List<StartupItem> items) async {
+    // ?    await Future.delayed(const Duration(seconds: 2));
     
     return OptimizationResult(
       success: true,
-      message: '启动项优化成功',
+      message: '?,
       optimizedCount: items.length,
       beforeScore: 65,
       afterScore: 85,
@@ -23,14 +20,14 @@ class SystemOptimizerService {
     );
   }
   
-  /// 优化服务
+  /// 
   Future<OptimizationResult> optimizeServices(List<ServiceItem> items) async {
-    // 模拟优化服务
+    // 
     await Future.delayed(const Duration(seconds: 3));
     
     return OptimizationResult(
       success: true,
-      message: '服务优化成功',
+      message: '',
       optimizedCount: items.length,
       beforeScore: 70,
       afterScore: 88,
@@ -38,14 +35,14 @@ class SystemOptimizerService {
     );
   }
   
-  /// 优化网络设置
+  /// 
   Future<OptimizationResult> optimizeNetworkSettings() async {
-    // 模拟优化网络设置
+    // 
     await Future.delayed(const Duration(seconds: 2));
     
     return OptimizationResult(
       success: true,
-      message: '网络设置优化成功',
+      message: '',
       optimizedCount: 5,
       beforeScore: 68,
       afterScore: 82,
@@ -53,14 +50,14 @@ class SystemOptimizerService {
     );
   }
   
-  /// 优化磁盘
+  /// 
   Future<OptimizationResult> optimizeDisk(String driveLetter) async {
-    // 模拟优化磁盘
+    // 
     await Future.delayed(const Duration(seconds: 4));
     
     return OptimizationResult(
       success: true,
-      message: '磁盘优化成功',
+      message: '',
       optimizedCount: 1,
       beforeScore: 72,
       afterScore: 90,
@@ -68,14 +65,14 @@ class SystemOptimizerService {
     );
   }
   
-  /// 优化系统设置
+  /// 
   Future<OptimizationResult> optimizeSystemSettings(List<SettingCategory> categories) async {
-    // 模拟优化系统设置
+    // 
     await Future.delayed(const Duration(seconds: 3));
     
     return OptimizationResult(
       success: true,
-      message: '系统设置优化成功',
+      message: '',
       optimizedCount: categories.length,
       beforeScore: 75,
       afterScore: 87,
@@ -83,22 +80,20 @@ class SystemOptimizerService {
     );
   }
   
-  /// 恢复优化
+  /// 
   Future<bool> restoreOptimization(OptimizationBackup backup) async {
-    // 模拟恢复优化
+    // 
     await Future.delayed(const Duration(seconds: 2));
     return true;
   }
   
-  /// 获取启动项列表
-  Future<List<StartupItem>> getStartupItems() async {
-    // 模拟获取启动项列表
-    await Future.delayed(const Duration(seconds: 1));
+  /// ?  Future<List<StartupItem>> getStartupItems() async {
+    // ?    await Future.delayed(const Duration(seconds: 1));
     
     return [
         StartupItem(
           id: '1',
-          name: '微信',
+          name: '',
           path: r'C:\Program Files\WeChat\WeChat.exe',
           enabled: true,
           delay: 0,
@@ -120,9 +115,9 @@ class SystemOptimizerService {
       ];
   }
   
-  /// 获取服务列表
+  /// 
   Future<List<ServiceItem>> getServices() async {
-    // 模拟获取服务列表
+    // 
     await Future.delayed(const Duration(seconds: 1));
     
     return [
@@ -130,7 +125,7 @@ class SystemOptimizerService {
         id: '1',
         name: 'wuauserv',
         displayName: 'Windows Update',
-        description: '启用检测、下载和安装Windows更新。如果此服务被禁用，这台计算机将无法使用Windows Update或其自动更新功能，并且这些程序将无法使用Windows Update代理(WUA)。',
+        description: 'WindowsWindows UpdateWindows Update(WUA)?,
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         score: 80,
@@ -141,7 +136,7 @@ class SystemOptimizerService {
         id: '2',
         name: 'BITS',
         displayName: 'Background Intelligent Transfer Service',
-        description: '使用空闲网络带宽在后台传输文件。如果服务被禁用，例如Windows Update和MSN Explorer的功能将无法自动下载程序和其他信息，并且这些程序将无法使用Windows Update代理(WUA)。',
+        description: 'indows UpdateSN Explorerindows Update(WUA)?,
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         score: 75,
@@ -152,7 +147,7 @@ class SystemOptimizerService {
         id: '3',
         name: 'PrintSpooler',
         displayName: 'Print Spooler',
-        description: '将文件加载到内存中以便稍后打印。',
+        description: '?,
         status: ServiceStatus.stopped,
         startupType: ServiceStartupType.manual,
         score: 40,
@@ -162,9 +157,9 @@ class SystemOptimizerService {
     ];
   }
   
-  /// 获取网络信息
+  /// 
   Future<NetworkInfo> getNetworkInfo() async {
-    // 模拟获取网络信息
+    // 
     await Future.delayed(const Duration(seconds: 1));
     
     return NetworkInfo(
@@ -176,7 +171,7 @@ class SystemOptimizerService {
       score: 85,
       adapters: [
         NetworkAdapter(
-          name: 'WiFi适配器',
+          name: 'WiFi?,
           description: 'Intel(R) Dual Band Wireless-AC 8265',
           isEnabled: true,
           ipAddresses: ['192.168.1.100', 'fe80::1234:5678:9abc:def0'],
@@ -184,7 +179,7 @@ class SystemOptimizerService {
           speed: 867,
         ),
         NetworkAdapter(
-          name: '以太网适配器',
+          name: '?,
           description: 'Realtek PCIe GbE Family Controller',
           isEnabled: false,
           ipAddresses: [],
@@ -195,9 +190,9 @@ class SystemOptimizerService {
     );
   }
   
-  /// 获取系统设置
+  /// 
   Future<SystemSettings> getSystemSettings() async {
-    // 模拟获取系统设置
+    // 
     await Future.delayed(const Duration(seconds: 1));
     
     return SystemSettings(
@@ -214,25 +209,25 @@ class SystemOptimizerService {
         plans: [
           PowerPlan(
             id: '1',
-            name: '平衡',
-            description: '在性能和能耗之间取得平衡',
+            name: '',
+            description: '?,
           ),
           PowerPlan(
             id: '2',
-            name: '高性能',
-            description: '优先考虑性能，能耗较高',
+            name: '',
+            description: '?,
           ),
           PowerPlan(
             id: '3',
-            name: '节能',
-            description: '优先考虑节能，性能较低',
+            name: '',
+            description: '',
           ),
         ],
       ),
       startupApps: [
         StartupApp(
           id: '1',
-          name: '微信',
+          name: '',
           path: r'C:\Program Files\WeChat\WeChat.exe',
           enabled: true,
           delay: 0,
@@ -247,3 +242,4 @@ class SystemOptimizerService {
     );
   }
 }
+

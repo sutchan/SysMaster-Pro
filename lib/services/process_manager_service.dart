@@ -1,19 +1,17 @@
-// 文件名: process_manager_service.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 进程管理服务，提供进程查看、结束、优先级调整等功能
-import '../models/process_info.dart';
+﻿// :? process_manager_service.dart
+// : 1.0.7
+// : 2025-11-30
+// : Sut
+// : ?import '../models/process_info.dart';
 import '../modules/log_manager.dart';
 import '../utils/custom_error.dart';
 
-/// 进程管理服务
+/// 
 class ProcessManagerService {
-  /// 获取所有进程列表
-  Future<List<ProcessInfo>> getProcesses() async {
+  /// ?  Future<List<ProcessInfo>> getProcesses() async {
     try {
-      // TODO: 实现Windows API调用获取进程列表
-      // 这里返回模拟数据，实际实现需要使用Windows API
+      // TODO: Windows API
+      // indows API
       await Future.delayed(const Duration(milliseconds: 500));
       
       return [
@@ -68,117 +66,115 @@ class ProcessManagerService {
     ];
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('获取进程列表失败: $e', 'ProcessManagerService');
+      await logManager.logError(': $e', 'ProcessManagerService');
       
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '获取进程列表失败',
-        details: '无法获取系统进程信息',
+        message: '',
+        details: '',
         originalError: e,
         location: 'ProcessManagerService.getProcesses',
-        solution: '请检查是否有足够的权限访问系统进程信息',
+        solution: '?,
       );
     }
   }
   
-  /// 结束进程
+  /// 
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
-      // TODO: 实现Windows API调用结束进程
+      // TODO: Windows API
       await Future.delayed(const Duration(milliseconds: 200));
       final logManager = LogManager();
-      await logManager.logInfo('结束进程: $pid, 强制: $force', 'ProcessManagerService');
+      await logManager.logInfo(': $pid, : $force', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('结束进程失败: $e', 'ProcessManagerService');
+      await logManager.logError(': $e', 'ProcessManagerService');
       
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '结束进程失败',
-        details: '无法结束进程 $pid',
+        message: '',
+        details: ' $pid',
         originalError: e,
         location: 'ProcessManagerService.terminateProcess',
-        solution: '请检查进程ID是否正确，以及是否有足够的权限结束该进程',
+        solution: 'D',
       );
     }
   }
   
-  /// 调整进程优先级
-  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
+  /// ?  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
-      // TODO: 实现Windows API调用调整进程优先级
-      await Future.delayed(const Duration(milliseconds: 100));
+      // TODO: Windows API?      await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo('调整进程 $pid 优先级为: $priority', 'ProcessManagerService');
+      await logManager.logInfo(' $pid : $priority', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('调整进程优先级失败: $e', 'ProcessManagerService');
+      await logManager.logError('? $e', 'ProcessManagerService');
       
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '调整进程优先级失败',
-        details: '无法调整进程 $pid 的优先级',
+        message: '?,
+        details: ' $pid ',
         originalError: e,
         location: 'ProcessManagerService.setProcessPriority',
-        solution: '请检查进程ID是否正确，以及是否有足够的权限调整该进程的优先级',
+        solution: 'D',
       );
     }
   }
   
-  /// 暂停进程
+  /// 
   Future<bool> suspendProcess(int pid) async {
     try {
-      // TODO: 实现Windows API调用暂停进程
+      // TODO: Windows API
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo('暂停进程: $pid', 'ProcessManagerService');
+      await logManager.logInfo(': $pid', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('暂停进程失败: $e', 'ProcessManagerService');
+      await logManager.logError(': $e', 'ProcessManagerService');
       
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '暂停进程失败',
-        details: '无法暂停进程 $pid',
+        message: '',
+        details: ' $pid',
         originalError: e,
         location: 'ProcessManagerService.suspendProcess',
-        solution: '请检查进程ID是否正确，以及是否有足够的权限暂停该进程',
+        solution: 'D',
       );
     }
   }
   
-  /// 恢复进程
+  /// 
   Future<bool> resumeProcess(int pid) async {
     try {
-      // TODO: 实现Windows API调用恢复进程
+      // TODO: Windows API
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo('恢复进程: $pid', 'ProcessManagerService');
+      await logManager.logInfo(': $pid', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('恢复进程失败: $e', 'ProcessManagerService');
+      await logManager.logError(': $e', 'ProcessManagerService');
       
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '恢复进程失败',
-        details: '无法恢复进程 $pid',
+        message: '',
+        details: ' $pid',
         originalError: e,
         location: 'ProcessManagerService.resumeProcess',
-        solution: '请检查进程ID是否正确，以及是否有足够的权限恢复该进程',
+        solution: 'D',
       );
     }
   }
   
-  /// 获取进程详细信息
+  /// 
   Future<ProcessDetail> getProcessDetail(int pid) async {
-    // TODO: 实现Windows API调用获取进程详细信息
+    // TODO: Windows API
     await Future.delayed(const Duration(milliseconds: 300));
     
-    // 模拟获取进程基本信息
+    // 
     final processInfo = ProcessInfo(
       pid: pid,
       name: 'explorer.exe',

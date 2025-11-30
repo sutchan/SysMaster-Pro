@@ -1,12 +1,11 @@
-/// 文件名: chart_widget.dart
-/// 版本: 1.0.6
-/// 更新日期: 2025-11-29
-/// 作者: Sut
-/// 描述: 图表组件，提供饼图、柱状图等图表展示功能
-import 'package:flutter/material.dart';
+﻿/// :? chart_widget.dart
+/// : 1.0.6
+/// : 2025-11-29
+/// : Sut
+/// : ?import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
-/// 图表数据模型
+/// 
 class ChartData {
   final String label;
   final double value;
@@ -19,8 +18,7 @@ class ChartData {
   });
 }
 
-/// 简单饼图组件
-class SimplePieChart extends StatelessWidget {
+/// ?class SimplePieChart extends StatelessWidget {
   final List<ChartData> data;
   final String? title;
   final bool animate;
@@ -79,7 +77,7 @@ class SimplePieChart extends StatelessWidget {
   }
 }
 
-/// 简单柱状图组件
+/// 
 class SimpleBarChart extends StatelessWidget {
   final List<ChartData> data;
   final String? title;
@@ -130,7 +128,7 @@ class SimpleBarChart extends StatelessWidget {
                   toY: data
                           .map((e) => e.value)
                           .reduce((a, b) => a > b ? a : b) *
-                      1.2, // 鍔ㄦ€佽绠楄儗鏅珮搴?                  color: Colors.grey.withAlpha(51), // 0.2 opacity as alpha value (0-255)
+                      1.2, // ?                  color: Colors.grey.withAlpha(51), // 0.2 opacity as alpha value (0-255)
                 ),
                     ),
                   ],
@@ -219,8 +217,7 @@ class SimpleBarChart extends StatelessWidget {
   }
 }
 
-/// 图表图例项组件
-class ChartLegendItem extends StatelessWidget {
+/// ?class ChartLegendItem extends StatelessWidget {
   final Color color;
   final String label;
   final double size;
@@ -249,7 +246,7 @@ class ChartLegendItem extends StatelessWidget {
   }
 }
 
-/// 简单折线图组件
+/// 
 class SimpleLineChart extends StatelessWidget {
   final List<double> data;
   final String? title;
@@ -337,3 +334,4 @@ class SimpleLineChart extends StatelessWidget {
     );
   }
 }
+

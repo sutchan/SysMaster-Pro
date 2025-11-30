@@ -1,42 +1,39 @@
-// 文件名: task_scheduler.dart
+﻿// 鏂囦欢鍚? task_scheduler.dart
 // 版本: 1.0.7
 // 更新日期: 2025-11-30
 // 作者: Sut
-// 描述: 任务调度相关模型定义
+// 描述: 浠诲姟璋冨害鐩稿叧妯″瀷瀹氫箟
 
-import 'package:flutter/material.dart'; // 导入TimeOfDay
+import 'package:flutter/material.dart'; // 瀵煎叆TimeOfDay
 
-/// 任务调度类型枚举
+/// 浠诲姟璋冨害绫诲瀷鏋氫妇
 enum TaskScheduleType {
-  daily,      // 每天
-  weekly,     // 每周
-  monthly,    // 每月
-  once,       // 一次性
-  onLogon,    // 登录时
-  onStartup,  // 启动时
-}
+  daily,      // 姣忓ぉ
+  weekly,     // 姣忓懆
+  monthly,    // 姣忔湀
+  once,       // 涓€娆℃€?  onLogon,    // 鐧诲綍鏃?  onStartup,  // 鍚姩鏃?}
 
-/// 任务执行日期枚举
+/// 浠诲姟鎵ц鏃ユ湡鏋氫妇
 enum TaskDay {
-  monday,    // 周一
-  tuesday,   // 周二
-  wednesday, // 周三
-  thursday,  // 周四
-  friday,    // 周五
-  saturday,  // 周六
-  sunday,    // 周日
+  monday,    // 鍛ㄤ竴
+  tuesday,   // 鍛ㄤ簩
+  wednesday, // 鍛ㄤ笁
+  thursday,  // 鍛ㄥ洓
+  friday,    // 鍛ㄤ簲
+  saturday,  // 鍛ㄥ叚
+  sunday,    // 鍛ㄦ棩
 }
 
-/// 任务调度模型
+/// 浠诲姟璋冨害妯″瀷
 class TaskSchedule {
-  final TaskScheduleType type;       // 调度类型
-  final List<TaskDay> days;          // 执行日期（仅适用于每周）
-  final TimeOfDay time;              // 执行时间
-  final int monthDay;                // 每月执行日期（仅适用于每月）
-  final bool runAsAdministrator;     // 是否以管理员身份运行
-  final String? executionWindow;     // 执行窗口
-  final String? repeatInterval;      // 重复间隔
-  final String? stopAfterDuration;   // 执行超时时间
+  final TaskScheduleType type;       // 璋冨害绫诲瀷
+  final List<TaskDay> days;          // 鎵ц鏃ユ湡锛堜粎閫傜敤浜庢瘡鍛級
+  final TimeOfDay time;              // 鎵ц鏃堕棿
+  final int monthDay;                // 姣忔湀鎵ц鏃ユ湡锛堜粎閫傜敤浜庢瘡鏈堬級
+  final bool runAsAdministrator;     // 鏄惁浠ョ鐞嗗憳韬唤杩愯
+  final String? executionWindow;     // 鎵ц绐楀彛
+  final String? repeatInterval;      // 閲嶅闂撮殧
+  final String? stopAfterDuration;   // 鎵ц瓒呮椂鏃堕棿
 
   TaskSchedule({
     required this.type,
@@ -50,27 +47,22 @@ class TaskSchedule {
   });
 }
 
-/// 任务执行状态枚举
-enum TaskExecutionStatus {
-  pending,    // 等待执行
-  running,    // 正在执行
-  completed,  // 执行完成
-  failed,     // 执行失败
-  canceled,   // 已取消
-  skipped,    // 已跳过
-}
+/// 浠诲姟鎵ц鐘舵€佹灇涓?enum TaskExecutionStatus {
+  pending,    // 绛夊緟鎵ц
+  running,    // 姝ｅ湪鎵ц
+  completed,  // 鎵ц瀹屾垚
+  failed,     // 鎵ц澶辫触
+  canceled,   // 宸插彇娑?  skipped,    // 宸茶烦杩?}
 
-/// 任务执行结果模型
+/// 浠诲姟鎵ц缁撴灉妯″瀷
 class TaskExecutionResult {
-  final String id;                   // 执行记录ID
-  final String taskId;               // 任务ID
-  final DateTime startTime;          // 开始时间
-  final DateTime? endTime;           // 结束时间
-  final TaskExecutionStatus status;  // 执行状态
-  final String? resultMessage;       // 结果消息
-  final int? exitCode;               // 退出码
-  final String? logPath;             // 日志路径
-  final Map<String, dynamic>? metrics; // 执行指标
+  final String id;                   // 鎵ц璁板綍ID
+  final String taskId;               // 浠诲姟ID
+  final DateTime startTime;          // 寮€濮嬫椂闂?  final DateTime? endTime;           // 缁撴潫鏃堕棿
+  final TaskExecutionStatus status;  // 鎵ц鐘舵€?  final String? resultMessage;       // 缁撴灉娑堟伅
+  final int? exitCode;               // 閫€鍑虹爜
+  final String? logPath;             // 鏃ュ織璺緞
+  final Map<String, dynamic>? metrics; // 鎵ц鎸囨爣
 
   TaskExecutionResult({
     required this.id,
@@ -85,12 +77,11 @@ class TaskExecutionResult {
   });
 }
 
-/// 任务依赖模型
+/// 浠诲姟渚濊禆妯″瀷
 class TaskDependency {
-  final String taskId;               // 依赖任务ID
-  final bool waitForCompletion;      // 是否等待依赖任务完成
-  final bool continueOnFailure;      // 依赖任务失败时是否继续执行
-
+  final String taskId;               // 渚濊禆浠诲姟ID
+  final bool waitForCompletion;      // 鏄惁绛夊緟渚濊禆浠诲姟瀹屾垚
+  final bool continueOnFailure;      // 渚濊禆浠诲姟澶辫触鏃舵槸鍚︾户缁墽琛?
   TaskDependency({
     required this.taskId,
     this.waitForCompletion = true,
@@ -98,10 +89,10 @@ class TaskDependency {
   });
 }
 
-/// 任务触发条件模型
+/// 浠诲姟瑙﹀彂鏉′欢妯″瀷
 class TaskTrigger {
-  final String type;                 // 触发类型
-  final Map<String, dynamic> parameters; // 触发参数
+  final String type;                 // 瑙﹀彂绫诲瀷
+  final Map<String, dynamic> parameters; // 瑙﹀彂鍙傛暟
 
   TaskTrigger({
     required this.type,
@@ -109,24 +100,24 @@ class TaskTrigger {
   });
 }
 
-/// 计划任务模型
+/// 璁″垝浠诲姟妯″瀷
 class ScheduledTask {
-  final String id;                   // 任务ID
-  final String name;                 // 任务名称
-  final String description;          // 任务描述
-  final bool enabled;                // 是否启用
-  final TaskSchedule schedule;       // 调度信息
-  final List<TaskTrigger> triggers;  // 触发条件
-  final List<TaskDependency> dependencies; // 任务依赖
-  final String action;               // 执行动作
-  final String? arguments;           // 执行参数
-  final String? workingDirectory;    // 工作目录
-  final String? userAccount;         // 执行账户
-  final bool hidden;                 // 是否隐藏执行
-  final List<String> tags;           // 任务标签
-  final DateTime createdAt;          // 创建时间
-  final DateTime updatedAt;          // 更新时间
-  final TaskExecutionResult? lastExecutionResult; // 上次执行结果
+  final String id;                   // 浠诲姟ID
+  final String name;                 // 浠诲姟鍚嶇О
+  final String description;          // 浠诲姟描述
+  final bool enabled;                // 鏄惁鍚敤
+  final TaskSchedule schedule;       // 璋冨害淇℃伅
+  final List<TaskTrigger> triggers;  // 瑙﹀彂鏉′欢
+  final List<TaskDependency> dependencies; // 浠诲姟渚濊禆
+  final String action;               // 鎵ц鍔ㄤ綔
+  final String? arguments;           // 鎵ц鍙傛暟
+  final String? workingDirectory;    // 宸ヤ綔鐩綍
+  final String? userAccount;         // 鎵ц璐︽埛
+  final bool hidden;                 // 鏄惁闅愯棌鎵ц
+  final List<String> tags;           // 浠诲姟鏍囩
+  final DateTime createdAt;          // 鍒涘缓鏃堕棿
+  final DateTime updatedAt;          // 鏇存柊鏃堕棿
+  final TaskExecutionResult? lastExecutionResult; // 涓婃鎵ц缁撴灉
 
   ScheduledTask({
     required this.id,
@@ -148,15 +139,15 @@ class ScheduledTask {
   });
 }
 
-/// 任务执行日志模型
+/// 浠诲姟鎵ц鏃ュ織妯″瀷
 class TaskExecutionLog {
-  final String id;                   // 日志ID
-  final String taskId;               // 任务ID
-  final String executionId;          // 执行记录ID
-  final DateTime timestamp;          // 日志时间
-  final String level;                // 日志级别
-  final String message;              // 日志消息
-  final String? details;             // 详细信息
+  final String id;                   // 鏃ュ織ID
+  final String taskId;               // 浠诲姟ID
+  final String executionId;          // 鎵ц璁板綍ID
+  final DateTime timestamp;          // 鏃ュ織鏃堕棿
+  final String level;                // 鏃ュ織绾у埆
+  final String message;              // 鏃ュ織娑堟伅
+  final String? details;             // 璇︾粏淇℃伅
 
   TaskExecutionLog({
     required this.id,
@@ -169,14 +160,13 @@ class TaskExecutionLog {
   });
 }
 
-/// 任务分类模型
+/// 浠诲姟鍒嗙被妯″瀷
 class TaskCategory {
-  final String id;                   // 分类ID
-  final String name;                 // 分类名称
-  final String description;          // 分类描述
-  final String icon;                 // 分类图标
-  final int taskCount;               // 分类下任务数量
-
+  final String id;                   // 鍒嗙被ID
+  final String name;                 // 鍒嗙被鍚嶇О
+  final String description;          // 鍒嗙被描述
+  final String icon;                 // 鍒嗙被鍥炬爣
+  final int taskCount;               // 鍒嗙被涓嬩换鍔℃暟閲?
   TaskCategory({
     required this.id,
     required this.name,
@@ -186,22 +176,17 @@ class TaskCategory {
   });
 }
 
-/// 任务优先级枚举
-enum TaskPriority {
-  low,       // 低优先级
-  normal,    // 正常优先级
-  high,      // 高优先级
-  critical,  // 关键优先级
-}
+/// 浠诲姟浼樺厛绾ф灇涓?enum TaskPriority {
+  low,       // 浣庝紭鍏堢骇
+  normal,    // 姝ｅ父浼樺厛绾?  high,      // 楂樹紭鍏堢骇
+  critical,  // 鍏抽敭浼樺厛绾?}
 
-/// 任务执行上下文模型
-class TaskExecutionContext {
-  final String executionId;          // 执行ID
-  final String taskId;               // 任务ID
-  final DateTime startTime;          // 开始时间
-  final Map<String, dynamic> environment; // 环境变量
-  final Map<String, dynamic> parameters; // 执行参数
-  final String workingDirectory;    // 工作目录
+/// 浠诲姟鎵ц涓婁笅鏂囨ā鍨?class TaskExecutionContext {
+  final String executionId;          // 鎵цID
+  final String taskId;               // 浠诲姟ID
+  final DateTime startTime;          // 寮€濮嬫椂闂?  final Map<String, dynamic> environment; // 鐜鍙橀噺
+  final Map<String, dynamic> parameters; // 鎵ц鍙傛暟
+  final String workingDirectory;    // 宸ヤ綔鐩綍
 
   TaskExecutionContext({
     required this.executionId,
@@ -212,5 +197,6 @@ class TaskExecutionContext {
     required this.workingDirectory,
   });
 }
+
 
 

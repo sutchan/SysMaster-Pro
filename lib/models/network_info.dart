@@ -1,7 +1,8 @@
-// 网络信息模型定义
-// 文件名: network_info.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
+/// 文件: network_info.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 描述: 网络信息相关模型定义
+/// 作者: Sut
 
 /// 网络速度模型
 class NetworkSpeed {
@@ -65,7 +66,7 @@ class NetworkAdapter {
   final List<String> ipAddresses;
   final String subnetMask;
   final String defaultGateway;
-  final String dnsServers;
+  final List<String> dnsServers;
   final AdapterStatus status;
   final int speed;
   final bool isWireless;

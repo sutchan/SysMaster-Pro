@@ -1,8 +1,8 @@
-/// 文件名: settings_service.dart
-/// 版本: 1.0.7
-/// 更新日期: 2025-11-30
-/// 描述: 设置服务，负责应用设置的存储、加载和管理
-/// 作者: Sut
+﻿/// :? settings_service.dart
+/// : 1.0.7
+/// : 2025-11-30
+/// : 
+/// : Sut
 
 import 'dart:convert';
 import 'dart:io';
@@ -11,27 +11,26 @@ import '../models/settings.dart';
 import '../modules/log_manager.dart';
 
 class SettingsService {
-  /// 设置文件路径
+  /// :
   static const String _settingsFileName = 'app_settings.json';
   
-  // 日志管理器实例
-  final LogManager _logManager = LogManager();
+  // ?  final LogManager _logManager = LogManager();
   
-  /// 获取应用文档目录
+  /// 
   Future<Directory> _getAppDirectory() async {
     final directory = await getApplicationDocumentsDirectory();
     return directory;
   }
   
-  /// 获取设置文件路径
+  /// :
   Future<String> _getSettingsFilePath() async {
     final directory = await _getAppDirectory();
     return '${directory.path}/$_settingsFileName';
   }
   
-  /// 加载设置
   /// 
-  /// 从本地存储加载应用程序设置，如果文件不存在则返回默认设置
+  /// 
+  /// :
   Future<AppSettings> loadSettings() async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -41,21 +40,21 @@ class SettingsService {
         final content = await file.readAsString();
         final json = jsonDecode(content);
         final settings = AppSettings.fromJson(json);
-        await _logManager.logInfo('设置加载成功', 'SettingsService');
+        await _logManager.logInfo('', 'SettingsService');
         return settings;
       } else {
-        await _logManager.logInfo('设置文件不存在，使用默认设置', 'SettingsService');
+        await _logManager.logInfo(':', 'SettingsService');
         return AppSettings.defaultSettings();
       }
     } catch (e) {
-      await _logManager.logError('加载设置失败: $e', 'SettingsService');
+      await _logManager.logError(': $e', 'SettingsService');
       return AppSettings.defaultSettings();
     }
   }
   
-  /// 保存设置
   /// 
-  /// 将应用程序设置保存到本地存储
+  /// 
+  /// 
   Future<bool> saveSettings(AppSettings settings) async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -65,40 +64,39 @@ class SettingsService {
       final content = jsonEncode(json);
       
       await file.writeAsString(content);
-      await _logManager.logInfo('设置保存成功', 'SettingsService');
+      await _logManager.logInfo('', 'SettingsService');
       return true;
     } catch (e) {
-      await _logManager.logError('保存设置失败: $e', 'SettingsService');
+      await _logManager.logError(': $e', 'SettingsService');
       return false;
     }
   }
   
-  /// 重置设置
   /// 
-  /// 将应用程序设置重置为默认值并保存
+  /// 
+  /// 
   Future<bool> resetSettings() async {
     try {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
     } catch (e) {
-      await _logManager.logError('重置设置失败: $e', 'SettingsService');
+      await _logManager.logError(': $e', 'SettingsService');
       return false;
     }
   }
   
-  /// 检查设置文件是否存在
-  Future<bool> settingsFileExists() async {
+  /// ?  Future<bool> settingsFileExists() async {
     try {
       final filePath = await _getSettingsFilePath();
       final file = File(filePath);
       return await file.exists();
     } catch (e) {
-      await _logManager.logError('检查设置文件失败: $e', 'SettingsService');
+      await _logManager.logError('? $e', 'SettingsService');
       return false;
     }
   }
   
-  /// 获取设置文件大小
+  /// :
   Future<int> getSettingsFileSize() async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -109,8 +107,9 @@ class SettingsService {
       }
       return 0;
     } catch (e) {
-      await _logManager.logError('获取设置文件大小失败: $e', 'SettingsService');
+      await _logManager.logError(':: $e', 'SettingsService');
       return 0;
     }
   }
 }
+

@@ -1,12 +1,11 @@
-// 文件名: system_optimization_page.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 系统优化页面，用于优化系统设置
-
+﻿// :? system_optimization_page.dart
+// : 1.0.7
+// : 2025-11-30
+// : Sut
+// : ?
 import 'package:flutter/material.dart';
 
-/// 系统优化页面
+/// 
 class SystemOptimizationPage extends StatelessWidget {
   const SystemOptimizationPage({Key? key}) : super(key: key);
 
@@ -14,11 +13,12 @@ class SystemOptimizationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('系统优化'),
+        title: const Text(''),
       ),
       body: const Center(
-        child: Text('系统优化页面'),
+        child: Text(''),
       ),
     );
   }
 }
+

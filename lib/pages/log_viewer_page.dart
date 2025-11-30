@@ -1,12 +1,11 @@
-// 文件名: log_viewer_page.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 日志查看页面，用于查看应用日志
-
+﻿// :? log_viewer_page.dart
+// : 1.0.7
+// : 2025-11-30
+// : Sut
+// : ?
 import 'package:flutter/material.dart';
 
-/// 日志查看页面
+/// 
 class LogViewerPage extends StatelessWidget {
   const LogViewerPage({Key? key}) : super(key: key);
 
@@ -14,11 +13,12 @@ class LogViewerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('日志查看'),
+        title: const Text(''),
       ),
       body: const Center(
-        child: Text('日志查看页面'),
+        child: Text(''),
       ),
     );
   }
 }
+

@@ -1,9 +1,8 @@
-// 文件名: progress_dialog.dart
-// 版本: 1.0.6
-// 更新日期: 2024-01-15
-// 作者: Sut
-// 描述: 进度对话框组件，用于显示操作进度和状态信息
-import 'package:flutter/material.dart';
+﻿// :? progress_dialog.dart
+// : 1.0.6
+// : 2024-01-15
+// : Sut
+// : ?import 'package:flutter/material.dart';
 
 /// Progress dialog widget
 class ProgressDialog extends StatelessWidget {
@@ -59,4 +58,5 @@ class ProgressDialog extends StatelessWidget {
     );
   }
 }
+
 

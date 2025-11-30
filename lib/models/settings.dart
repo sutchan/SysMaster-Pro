@@ -1,35 +1,33 @@
-// settings.dart - 应用设置模型
+﻿// settings.dart - 搴旂敤设置妯″瀷
 // 版本: 1.0.0
 // 更新日期: 2025-11-30
-// 描述: 定义应用的所有设置选项和序列化方法
+// 描述: 瀹氫箟搴旂敤鐨勬墍鏈夎缃€夐」鍜屽簭鍒楀寲鏂规硶
 
 class AppSettings {
-  // 系统设置
-  bool autoStart; // 开机自启
-  bool realTimeMonitoring; // 实时监控
+  // 绯荤粺设置
+  bool autoStart; // 寮€鏈鸿嚜鍚?  bool realTimeMonitoring; // 瀹炴椂鐩戞帶
   
-  // 通知设置
-  bool notificationsEnabled; // 启用通知
+  // 閫氱煡设置
+  bool notificationsEnabled; // 鍚敤閫氱煡
   
-  // 外观设置
-  String themeMode; // 主题模式: light, dark, system
+  // 澶栬设置
+  String themeMode; // 涓婚妯″紡: light, dark, system
   
-  // 语言设置
-  String language; // 语言代码: zh, en, etc.
+  // 璇█设置
+  String language; // 璇█浠ｇ爜: zh, en, etc.
   
-  // 日志设置
-  bool loggingEnabled; // 启用日志
-  String logLevel; // 日志级别: debug, info, warning, error, critical
+  // 鏃ュ織设置
+  bool loggingEnabled; // 鍚敤鏃ュ織
+  String logLevel; // 鏃ュ織绾у埆: debug, info, warning, error, critical
   
-  // 自动清理设置
-  bool autoCleanupEnabled; // 启用自动清理
-  int autoCleanupInterval; // 自动清理间隔(天)
+  // 鑷姩娓呯悊设置
+  bool autoCleanupEnabled; // 鍚敤鑷姩娓呯悊
+  int autoCleanupInterval; // 鑷姩娓呯悊闂撮殧(澶?
   
-  // 性能优化设置
-  bool performanceTipsEnabled; // 启用性能提示
+  // 鎬ц兘浼樺寲设置
+  bool performanceTipsEnabled; // 鍚敤鎬ц兘鎻愮ず
   
-  // 构造函数
-  AppSettings({
+  // 鏋勯€犲嚱鏁?  AppSettings({
     required this.autoStart,
     required this.realTimeMonitoring,
     required this.notificationsEnabled,
@@ -42,7 +40,7 @@ class AppSettings {
     required this.performanceTipsEnabled,
   });
   
-  // 默认设置
+  // 榛樿设置
   factory AppSettings.defaultSettings() {
     return AppSettings(
       autoStart: false,
@@ -58,7 +56,7 @@ class AppSettings {
     );
   }
   
-  // 从JSON创建AppSettings实例
+  // 浠嶫SON鍒涘缓AppSettings瀹炰緥
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
       autoStart: json['autoStart'] ?? false,
@@ -74,7 +72,7 @@ class AppSettings {
     );
   }
   
-  // 转换为JSON
+  // 杞崲涓篔SON
   Map<String, dynamic> toJson() {
     return {
       'autoStart': autoStart,
@@ -90,8 +88,7 @@ class AppSettings {
     };
   }
   
-  // 复制方法，用于创建修改后的副本
-  AppSettings copyWith({
+  // 澶嶅埗鏂规硶锛岀敤浜庡垱寤轰慨鏀瑰悗鐨勫壇鏈?  AppSettings copyWith({
     bool? autoStart,
     bool? realTimeMonitoring,
     bool? notificationsEnabled,

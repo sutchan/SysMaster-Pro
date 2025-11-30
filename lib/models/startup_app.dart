@@ -1,10 +1,10 @@
-// 文件名: startup_app.dart
+﻿// 鏂囦欢鍚? startup_app.dart
 // 版本: 1.0.7
 // 更新日期: 2025-11-30
 // 作者: Sut
-// 描述: 启动应用模型定义
+// 描述: 鍚姩搴旂敤妯″瀷瀹氫箟
 
-/// 启动应用模型
+/// 鍚姩搴旂敤妯″瀷
 class StartupApp {
   final String id;
   final String name;
@@ -24,7 +24,7 @@ class StartupApp {
     this.startupLocation,
   });
 
-  /// 转换为JSON格式
+  /// 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -37,7 +37,7 @@ class StartupApp {
     };
   }
 
-  /// 从JSON格式创建
+  /// 浠嶫SON鏍煎紡鍒涘缓
   factory StartupApp.fromJson(Map<String, dynamic> json) {
     return StartupApp(
       id: json['id'] as String,
@@ -50,3 +50,4 @@ class StartupApp {
     );
   }
 }
+

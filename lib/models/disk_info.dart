@@ -1,38 +1,34 @@
-// 文件名: disk_info.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 磁盘信息相关模型定义
+﻿/// 文件: disk_info.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: 磁盘信息相关模型定义
 
 /// 磁盘基本信息模型
-class DiskBasicInfo {
+class DiskInfo {
   /// 磁盘盘符
   final String driveLetter;
   /// 磁盘名称
-  final String volumeName;
+  final String name;
   /// 文件系统类型
   final String fileSystem;
-  /// 总容量（字节）
+  /// 总容量(字节)
   final int totalSize;
-  /// 已用空间（字节）
+  /// 已用空间(字节)
   final int usedSize;
-  /// 可用空间（字节）
+  /// 可用空间(字节)
   final int freeSize;
-  /// 磁盘类型
-  final DiskType type;
-  /// 磁盘状态
-  final DiskStatus status;
+  /// 使用率百分比
+  final double usagePercent;
 
-  DiskBasicInfo({
+  DiskInfo({
     required this.driveLetter,
-    required this.volumeName,
+    required this.name,
     required this.fileSystem,
     required this.totalSize,
     required this.usedSize,
     required this.freeSize,
-    required this.type,
-    required this.status,
-  });
+  }) : usagePercent = totalSize > 0 ? (usedSize / totalSize) * 100 : 0;
 }
 
 /// 磁盘类型枚举
@@ -58,17 +54,17 @@ enum DiskStatus {
 class DiskPerformanceInfo {
   /// 磁盘盘符
   final String driveLetter;
-  /// 读取速度（字节/秒）
+  /// 读取速度(字节/秒)
   final double readSpeed;
-  /// 写入速度（字节/秒）
+  /// 写入速度(字节/秒)
   final double writeSpeed;
-  /// IOPS（每秒输入输出操作数）
+  /// IOPS(每秒输入输出操作数)
   final int iops;
-  /// 磁盘使用率百分比
+  /// 磁盘利用率
   final double utilization;
-  /// 平均读取延迟（毫秒）
+  /// 平均读取延迟(毫秒)
   final double avgReadLatency;
-  /// 平均写入延迟（毫秒）
+  /// 平均写入延迟(毫秒)
   final double avgWriteLatency;
 
   DiskPerformanceInfo({
@@ -90,11 +86,11 @@ class DiskPartition {
   final String volumeName;
   /// 文件系统类型
   final String fileSystem;
-  /// 总容量（字节）
+  /// 总容量(字节)
   final int totalSize;
-  /// 已用空间（字节）
+  /// 已用空间(字节)
   final int usedSize;
-  /// 可用空间（字节）
+  /// 可用空间(字节)
   final int freeSize;
   /// 分区类型
   final PartitionType type;
@@ -120,13 +116,13 @@ enum PartitionType {
   unknown,    // 未知
 }
 
-/// 大文件模型
+/// 大文件信息模型
 class LargeFile {
   /// 文件路径
   final String path;
   /// 文件名
   final String name;
-  /// 文件大小（字节）
+  /// 文件大小(字节)
   final int size;
   /// 文件修改时间
   final DateTime modifiedTime;
@@ -145,12 +141,14 @@ class DirectorySizeInfo {
   final String path;
   /// 目录名称
   final String name;
-  /// 目录大小（字节）
+  /// 目录大小(字节)
   final int size;
   /// 子目录数量
   final int subdirectoryCount;
   /// 文件数量
   final int fileCount;
+  /// 子目录列表
+  final List<DirectorySizeInfo> children;
 
   DirectorySizeInfo({
     required this.path,
@@ -158,6 +156,23 @@ class DirectorySizeInfo {
     required this.size,
     required this.subdirectoryCount,
     required this.fileCount,
+    this.children = const [],
+  });
+}
+
+/// 重复文件组模型
+class DuplicateFileGroup {
+  /// 文件大小(字节)
+  final int size;
+  /// 文件哈希值
+  final String hash;
+  /// 重复文件列表
+  final List<LargeFile> files;
+
+  DuplicateFileGroup({
+    required this.size,
+    required this.hash,
+    required this.files,
   });
 }
 
@@ -167,7 +182,7 @@ class FileTypeDistribution {
   final String extension;
   /// 文件类型描述
   final String description;
-  /// 该类型文件的总大小（字节）
+  /// 该类型文件的总大小(字节)
   final int totalSize;
   /// 该类型文件的数量
   final int count;
@@ -189,7 +204,7 @@ enum FileTypeCategory {
   image,      // 图片
   video,      // 视频
   audio,      // 音频
-  archive,    // 压缩包
+  archive,    // 压缩文件
   executable, // 可执行文件
   system,     // 系统文件
   other,      // 其他

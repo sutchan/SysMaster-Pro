@@ -1,27 +1,25 @@
-// cleanup_history.dart
+﻿// cleanup_history.dart
 // 版本: 1.0.0
 // 更新日期: 2025-11-30
-// 清理历史数据模型
+// 清理历史鏁版嵁妯″瀷
 
 
 
-/// 清理类型枚举
+/// 娓呯悊绫诲瀷鏋氫妇
 enum CleanupType {
-  memory,    // 内存清理
-  disk,      // 磁盘清理
-  registry,  // 注册表清理
-  all,       // 全量清理
+  memory,    // 鍐呭瓨娓呯悊
+  disk,      // 纾佺洏娓呯悊
+  registry,  // 娉ㄥ唽琛ㄦ竻鐞?  all,       // 鍏ㄩ噺娓呯悊
 }
 
-/// 清理级别枚举
+/// 娓呯悊绾у埆鏋氫妇
 enum CleanupLevel {
-  light,     // 轻度清理
-  medium,    // 中度清理
-  deep,      // 深度清理
+  light,     // 杞诲害娓呯悊
+  medium,    // 涓害娓呯悊
+  deep,      // 娣卞害娓呯悊
 }
 
-/// 清理历史记录类
-class CleanupHistory {
+/// 清理历史璁板綍绫?class CleanupHistory {
   final String id;
   final DateTime timestamp;
   final CleanupType type;
@@ -31,8 +29,7 @@ class CleanupHistory {
   final Duration duration;
   final String? details;
 
-  /// 构造函数
-  CleanupHistory({
+  /// 鏋勯€犲嚱鏁?  CleanupHistory({
     required this.id,
     required this.timestamp,
     required this.type,
@@ -43,7 +40,7 @@ class CleanupHistory {
     this.details,
   });
 
-  /// 从JSON映射创建CleanupHistory实例
+  /// 浠嶫SON鏄犲皠鍒涘缓CleanupHistory瀹炰緥
   factory CleanupHistory.fromJson(Map<String, dynamic> json) {
     return CleanupHistory(
       id: json['id'],
@@ -57,7 +54,7 @@ class CleanupHistory {
     );
   }
 
-  /// 转换为JSON映射
+  /// 杞崲涓篔SON鏄犲皠
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -72,16 +69,14 @@ class CleanupHistory {
   }
 }
 
-/// 清理历史统计信息类
-class CleanupHistoryStats {
+/// 清理历史缁熻淇℃伅绫?class CleanupHistoryStats {
   final int totalCleanups;
   final int successfulCleanups;
   final int failedCleanups;
   final int totalFreedSpace;
   final Duration averageDuration;
 
-  /// 构造函数
-  CleanupHistoryStats({
+  /// 鏋勯€犲嚱鏁?  CleanupHistoryStats({
     required this.totalCleanups,
     required this.successfulCleanups,
     required this.failedCleanups,
@@ -89,8 +84,7 @@ class CleanupHistoryStats {
     required this.averageDuration,
   });
 
-  /// 从清理历史列表计算统计信息
-  factory CleanupHistoryStats.fromHistoryList(List<CleanupHistory> historyList) {
+  /// 浠庢竻鐞嗗巻鍙插垪琛ㄨ绠楃粺璁′俊鎭?  factory CleanupHistoryStats.fromHistoryList(List<CleanupHistory> historyList) {
     if (historyList.isEmpty) {
       return CleanupHistoryStats(
         totalCleanups: 0,
@@ -118,3 +112,4 @@ class CleanupHistoryStats {
     );
   }
 }
+

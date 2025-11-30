@@ -1,21 +1,20 @@
-// 文件名: system_optimization.dart
+﻿// 鏂囦欢鍚? system_optimization.dart
 // 版本: 1.0.7
 // 更新日期: 2025-11-30
 // 作者: Sut
-// 描述: 系统优化相关模型定义
+// 描述: 系统优化鐩稿叧妯″瀷瀹氫箟
 
-import 'package:flutter/material.dart'; // 导入TimeOfDay
-import 'task_scheduler.dart'; // 导入任务调度相关模型
+import 'package:flutter/material.dart'; // 瀵煎叆TimeOfDay
+import 'task_scheduler.dart'; // 瀵煎叆浠诲姟璋冨害鐩稿叧妯″瀷
 
-/// 视觉效果级别枚举
+/// 瑙嗚鏁堟灉绾у埆鏋氫妇
 enum VisualEffectsLevel {
-  full,    // 完整视觉效果
-  basic,   // 基本视觉效果
-  minimal, // 最小视觉效果
-  off,     // 关闭视觉效果
+  full,    // 瀹屾暣瑙嗚鏁堟灉
+  basic,   // 鍩烘湰瑙嗚鏁堟灉
+  minimal, // 鏈€灏忚瑙夋晥鏋?  off,     // 鍏抽棴瑙嗚鏁堟灉
 }
 
-/// 视觉效果设置模型
+/// 瑙嗚鏁堟灉设置妯″瀷
 class VisualEffectsSettings {
   final bool enabled;
   final VisualEffectsLevel level;
@@ -34,7 +33,7 @@ class VisualEffectsSettings {
   });
 }
 
-/// 电源计划模型
+/// 鐢垫簮璁″垝妯″瀷
 class PowerPlan {
   final String id;
   final String name;
@@ -47,7 +46,7 @@ class PowerPlan {
   });
 }
 
-/// 电源设置模型
+/// 鐢垫簮设置妯″瀷
 class PowerSettings {
   final String currentPlan;
   final List<PowerPlan> plans;
@@ -58,7 +57,7 @@ class PowerSettings {
   });
 }
 
-/// 启动应用模型
+/// 鍚姩搴旂敤妯″瀷
 class StartupApp {
   final String id;
   final String name;
@@ -77,7 +76,7 @@ class StartupApp {
 
 
 
-/// 系统保护设置模型
+/// 绯荤粺淇濇姢设置妯″瀷
 class SystemProtectionSettings {
   final bool enabled;
   final int diskSpaceUsage;
@@ -90,16 +89,14 @@ class SystemProtectionSettings {
   });
 }
 
-/// 还原点类型枚举
-enum RestorePointType {
+/// 杩樺師鐐圭被鍨嬫灇涓?enum RestorePointType {
   systemUpdate,
   applicationInstall,
   manual,
   systemCheckpoint,
 }
 
-/// 还原点模型
-class RestorePoint {
+/// 杩樺師鐐规ā鍨?class RestorePoint {
   final String id;
   final String name;
   final DateTime date;
@@ -113,7 +110,7 @@ class RestorePoint {
   });
 }
 
-/// 系统设置模型
+/// 绯荤粺设置妯″瀷
 class SystemSettings {
   final VisualEffectsSettings visualEffects;
   final PowerSettings powerSettings;
@@ -130,7 +127,7 @@ class SystemSettings {
   });
 }
 
-/// 系统优化建议模型
+/// 系统优化寤鸿妯″瀷
 class OptimizationSuggestion {
   final String id;
   final String title;
@@ -149,7 +146,7 @@ class OptimizationSuggestion {
   });
 }
 
-/// 优化结果模型
+/// 浼樺寲缁撴灉妯″瀷
 class OptimizationResult {
   final bool success;
   final String message;
@@ -168,8 +165,7 @@ class OptimizationResult {
   });
 }
 
-/// 启动项模型
-class StartupItem {
+/// 鍚姩椤规ā鍨?class StartupItem {
   final String id;
   final String name;
   final String path;
@@ -185,8 +181,7 @@ class StartupItem {
   });
 }
 
-/// 服务状态枚举
-enum ServiceStatus {
+/// 鏈嶅姟鐘舵€佹灇涓?enum ServiceStatus {
   running,
   stopped,
   paused,
@@ -194,7 +189,7 @@ enum ServiceStatus {
   stopping,
 }
 
-/// 服务启动类型枚举
+/// 鏈嶅姟鍚姩绫诲瀷鏋氫妇
 enum ServiceStartupType {
   automatic,
   manual,
@@ -202,8 +197,7 @@ enum ServiceStartupType {
   delayedAutomatic,
 }
 
-/// 服务项模型
-class ServiceItem {
+/// 鏈嶅姟椤规ā鍨?class ServiceItem {
   final String id;
   final String name;
   final String displayName;
@@ -227,8 +221,7 @@ class ServiceItem {
   });
 }
 
-/// 网络适配器模型
-class NetworkAdapter {
+/// 缃戠粶閫傞厤鍣ㄦā鍨?class NetworkAdapter {
   final String name;
   final String description;
   final bool isEnabled;
@@ -246,7 +239,7 @@ class NetworkAdapter {
   });
 }
 
-/// 网络信息模型
+/// 缃戠粶淇℃伅妯″瀷
 class NetworkInfo {
   final bool isConnected;
   final String networkType;
@@ -267,7 +260,7 @@ class NetworkInfo {
   });
 }
 
-/// 设置类别枚举
+/// 设置绫诲埆鏋氫妇
 enum SettingCategory {
   visualEffects,
   powerSettings,
@@ -276,7 +269,7 @@ enum SettingCategory {
   systemProtection,
 }
 
-/// 优化备份模型
+/// 浼樺寲澶囦唤妯″瀷
 class OptimizationBackup {
   final String id;
   final DateTime timestamp;
@@ -288,3 +281,4 @@ class OptimizationBackup {
     required this.backupData,
   });
 }
+

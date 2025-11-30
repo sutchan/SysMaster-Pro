@@ -1,12 +1,12 @@
-// 文件名: side_navigation.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 侧边导航组件，用于应用的主要导航菜单
+﻿// : side_navigation.dart
+// : 1.0.7
+// : 2025-11-30
+// : Sut
+// : 
 
 import 'package:flutter/material.dart';
 
-/// 侧边导航组件
+/// 
 class SideNavigation extends StatefulWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
@@ -26,66 +26,66 @@ class SideNavigation extends StatefulWidget {
 }
 
 class _SideNavigationState extends State<SideNavigation> {
-  // 导航项数据
+  // 
   final List<Map<String, dynamic>> _navItems = [
     {
       'icon': Icons.dashboard,
-      'title': '系统概览',
+      'title': '',
       'index': 0,
     },
     {
       'icon': Icons.show_chart,
-      'title': '性能监控',
+      'title': '',
       'index': 1,
     },
     {
       'icon': Icons.manage_search,
-      'title': '进程管理',
+      'title': '',
       'index': 2,
     },
     {
       'icon': Icons.memory,
-      'title': '内存优化',
+      'title': '',
       'index': 3,
     },
     {
       'icon': Icons.storage,
-      'title': '磁盘管理',
+      'title': '',
       'index': 4,
     },
     {
       'icon': Icons.network_check,
-      'title': '网络监控',
+      'title': '',
       'index': 5,
     },
     {
       'icon': Icons.timer,
-      'title': '启动管理',
+      'title': '',
       'index': 6,
     },
     {
       'icon': Icons.settings,
-      'title': '系统优化',
+      'title': '',
       'index': 7,
     },
     {
       'icon': Icons.file_copy,
-      'title': '日志查看',
+      'title': '',
       'index': 8,
     },
     {
       'icon': Icons.history,
-      'title': '清理历史',
+      'title': '',
       'index': 9,
     },
     {
       'icon': Icons.settings_applications,
-      'title': '设置',
+      'title': '',
       'index': 10,
     },
     {
       'icon': Icons.info,
-      'title': '关于',
+      'title': '',
       'index': 11,
     },
   ];
@@ -95,16 +95,16 @@ class _SideNavigationState extends State<SideNavigation> {
     return Scaffold(
       body: Row(
         children: [
-          // 侧边导航栏
+          // 
           if (widget.showSideNavOnMobile) _buildSideNav(),
-          // 主内容区域
+          // 
           Expanded(child: widget.child),
         ],
       ),
     );
   }
 
-  /// 构建侧边导航栏
+  /// 
   Widget _buildSideNav() {
     return Container(
       width: 240,
@@ -126,7 +126,7 @@ class _SideNavigationState extends State<SideNavigation> {
     );
   }
 
-  /// 构建导航项
+  /// 
   Widget _buildNavItem({
     required IconData icon,
     required String title,
@@ -138,7 +138,7 @@ class _SideNavigationState extends State<SideNavigation> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2A2A3E).withValues(alpha: 0.8) : Colors.transparent,
+          color: isSelected ? const Color(0xFF2A2A3E).withOpacity(0.8) : Colors.transparent,
           border: Border(
             left: BorderSide(
               color: isSelected ? const Color(0xFF6C63FF) : Colors.transparent,

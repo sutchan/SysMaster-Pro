@@ -1,25 +1,22 @@
-// 文件名: result_card.dart
-// 版本: 1.0.6
-// 更新日期: 2024-01-15
-// 作者: Sut
-// 描述: 维护结果卡片组件，用于显示系统维护任务的执行结果
+﻿// :? result_card.dart
+// : 1.0.6
+// : 2024-01-15
+// : Sut
+// : 
 
 import 'package:flutter/material.dart';
 
-/// 维护结果卡片组件
+/// 
 ///
-/// 用于显示系统维护任务的执行结果，包括任务类型、状态、消息和时间等信息
-class ResultCard extends StatelessWidget {
-  /// 维护结果数据
+/// ?class ResultCard extends StatelessWidget {
+  /// 
   final Map<String, dynamic> result;
   
-  /// 点击事件回调
+  /// 
   final VoidCallback? onTap;
 
-  /// 构造函数
-  ///
-  /// [result] 是维护结果数据，包含任务类型、状态、消息和时间等信息
-  /// [onTap] 是点击事件回调，用于查看详细信息
+  /// ?  ///
+  /// [result] ?  /// [onTap] 
   const ResultCard({super.key, required this.result, this.onTap});
 
   @override
@@ -65,10 +62,10 @@ class ResultCard extends StatelessWidget {
     );
   }
 
-  /// 获取状态指示器
+  /// 
   ///
-  /// [success] 表示任务是否成功执行
-  /// 返回一个圆形指示器，成功为绿色，失败为红色
+  /// [success] 
+  /// 
   Widget _getStatusIndicator(bool success) {
     return Container(
       width: 12,
@@ -80,10 +77,9 @@ class ResultCard extends StatelessWidget {
     );
   }
 
-  /// 获取任务名称
+  /// 
   ///
-  /// [type] 是任务类型
-  /// 返回对应的任务名称字符串
+  /// [type] ?  /// 
   String _getTaskName(dynamic type) {
     final Map<String, String> taskNames = {
       'memoryCleanup': 'Memory Cleanup',
@@ -94,10 +90,9 @@ class ResultCard extends StatelessWidget {
     return taskNames[type?.toString() ?? ''] ?? 'Unknown Task';
   }
 
-  /// 格式化日期
-  ///
-  /// [dateValue] 是日期值，可以是字符串或 DateTime 对象
-  /// 返回格式化后的相对时间字符串，如 "3 days ago" 或 "Just now"
+  /// ?  ///
+  /// [dateValue] ?DateTime 
+  ///  "3 days ago" ?"Just now"
   String _formatDate(dynamic dateValue) {
     DateTime formattedDate;
     if (dateValue is String && dateValue.isNotEmpty) {
@@ -126,17 +121,18 @@ class ResultCard extends StatelessWidget {
     }
   }
 
-  /// 构建详情按钮
+  /// 
   ///
-  /// 如果 [onTap] 不为空，返回一个 "查看详情" 按钮，否则返回空组件
+  ///  [onTap] ?"" 
   Widget _buildDetailsButton() {
     if (onTap == null) {
       return const SizedBox.shrink();
     }
     return TextButton(
       onPressed: onTap,
-      child: const Text('查看详情'),
+      child: const Text(''),
     );
   }
 }
+
 

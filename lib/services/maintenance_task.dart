@@ -1,9 +1,8 @@
-/// 文件: maintenance_task.dart
-/// 版本: 1.0.6
-/// 更新日期: 2025-11-29
-/// 作者: Sut
-/// 描述: 维护任务服务，提供系统维护任务的定义和管理功能
-/// 维护任务类型枚举
+﻿/// :: maintenance_task.dart
+/// : 1.0.6
+/// : 2025-11-29
+/// : Sut
+/// : ?/// 
 enum MaintenanceTaskType {
   systemCleanup,
   memoryOptimization,
@@ -18,8 +17,7 @@ enum MaintenanceTaskType {
   other,
 }
 
-/// 维护任务状态枚举
-enum MaintenanceTaskStatus {
+/// ?enum MaintenanceTaskStatus {
   pending,
   running,
   completed,
@@ -27,14 +25,13 @@ enum MaintenanceTaskStatus {
   canceled,
 }
 
-/// 维护任务优先级枚举
-enum MaintenanceTaskPriority {
+/// ?enum MaintenanceTaskPriority {
   low,
   normal,
   high,
 }
 
-/// 维护任务模型
+/// 
 class MaintenanceTask {
   final String id;
   final String name;
@@ -47,17 +44,13 @@ class MaintenanceTask {
   final String? description;
   final String? errorMessage;
 
-  /// 构造函数
-  /// [id]: 任务ID
-  /// [name]: 任务名称
-  /// [type]: 任务类型
-  /// [status]: 任务状态
-  /// [priority]: 任务优先级
-  /// [scheduledTime]: 计划执行时间
-  /// [startTime]: 实际开始时间
-  /// [endTime]: 实际结束时间
-  /// [description]: 任务描述
-  /// [errorMessage]: 错误信息
+  /// ?  /// [id]: ID
+  /// [name]: 
+  /// [type]: 
+  /// [status]: ?  /// [priority]: ?  /// [scheduledTime]: 
+  /// [startTime]: ?  /// [endTime]: 
+  /// [description]: 
+  /// [errorMessage]: 
   MaintenanceTask({
     required this.id,
     required this.name,
@@ -71,7 +64,7 @@ class MaintenanceTask {
     this.errorMessage,
   });
 
-  /// 创建任务副本
+  /// 
   MaintenanceTask copyWith({
     String? id,
     String? name,
@@ -112,4 +105,5 @@ class MaintenanceTask {
   @override
   int get hashCode => id.hashCode;
 }
+
 

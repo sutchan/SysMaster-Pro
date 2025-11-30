@@ -1,29 +1,26 @@
-// 文件名: port_monitor_service.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 端口监控服务，提供端口扫描、端口占用查询和端口转发规则管理功能
+﻿// :? port_monitor_service.dart
+// : 1.0.7
+// : 2025-11-30
+// : Sut
+// : 
 
 import 'dart:async';
 import 'package:sysmaster_pro/models/network_info.dart';
 import '../modules/log_manager.dart';
 
-/// 端口监控服务类
-class PortMonitorService {
-  // 单例实现
+/// ?class PortMonitorService {
+  // 
   static final PortMonitorService _instance = PortMonitorService._internal();
   factory PortMonitorService() => _instance;
   PortMonitorService._internal();
 
-  /// 扫描端口
+  /// 
   Future<List<PortInfo>> scanPorts(String ipAddress, PortRange range, ScanType type) async {
     try {
-      // 这里应该调用 Windows API 进行实际的端口扫描
-      // 当前返回模拟数据，实际实现需要使用 ffi 调用 Windows API 或使用 socket 编程
+      //  Windows API ?      // ?ffi  Windows API ?socket 
       List<PortInfo> portInfos = [];
       
-      // 根据扫描类型确定扫描的端口数量
-      int portCount = 0;
+      // ?      int portCount = 0;
       switch (type) {
         case ScanType.fast:
           portCount = 100;
@@ -36,12 +33,11 @@ class PortMonitorService {
           break;
       }
       
-      // 模拟端口扫描结果
+      // 
       for (int i = 0; i < portCount; i++) {
         final port = range.startPort + i;
         
-        // 模拟一些常见端口为开放状态
-        bool isOpen = [21, 22, 23, 25, 53, 80, 443, 3306, 5432, 8080].contains(port);
+        // ?        bool isOpen = [21, 22, 23, 25, 53, 80, 443, 3306, 5432, 8080].contains(port);
         
         String service = '';
         String description = '';
@@ -50,47 +46,47 @@ class PortMonitorService {
           switch (port) {
             case 21:
               service = 'ftp';
-              description = '文件传输协议';
+              description = ':';
               break;
             case 22:
               service = 'ssh';
-              description = '安全外壳协议';
+              description = '';
               break;
             case 23:
               service = 'telnet';
-              description = '远程登录协议';
+              description = '';
               break;
             case 25:
               service = 'smtp';
-              description = '简单邮件传输协议';
+              description = '?;
               break;
             case 53:
               service = 'dns';
-              description = '域名系统';
+              description = '';
               break;
             case 80:
               service = 'http';
-              description = '超文本传输协议';
+              description = '?;
               break;
             case 443:
               service = 'https';
-              description = '安全超文本传输协议';
+              description = '?;
               break;
             case 3306:
               service = 'mysql';
-              description = 'MySQL数据库';
+              description = 'MySQL?;
               break;
             case 5432:
               service = 'postgresql';
-              description = 'PostgreSQL数据库';
+              description = 'PostgreSQL?;
               break;
             case 8080:
               service = 'http-proxy';
-              description = 'HTTP代理服务器';
+              description = 'HTTP?;
               break;
             default:
               service = 'unknown';
-              description = '未知服务';
+              description = '';
           }
         }
         
@@ -103,26 +99,25 @@ class PortMonitorService {
           description: description,
         ));
         
-        // 模拟扫描延迟
+        // 
         await Future.delayed(const Duration(milliseconds: 10));
       }
       
       return portInfos;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('端口扫描失败: $e', 'PortMonitorService');
+      await logManager.logError(': $e', 'PortMonitorService');
       return [];
     }
   }
 
-  /// 获取端口占用情况
+  /// 
   Future<List<PortOccupancy>> getPortOccupancies() async {
     try {
-      // 这里应该调用 Windows API 获取实际的端口占用数据
-      // 当前返回模拟数据，实际实现需要使用 ffi 调用 Windows API
+      //  Windows API ?      // ?ffi  Windows API
       List<PortOccupancy> portOccupancies = [];
       
-      // 模拟端口占用数据
+      // 
       portOccupancies.add(PortOccupancy(
         port: 80,
         protocol: NetworkProtocol.tcp,
@@ -171,53 +166,50 @@ class PortMonitorService {
       return portOccupancies;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('获取端口占用失败: $e', 'PortMonitorService');
+      await logManager.logError(': $e', 'PortMonitorService');
       return [];
     }
   }
 
-  /// 添加端口转发规则
+  /// 
   Future<bool> addPortForwardingRule(PortForwardingRule rule) async {
     try {
-      // 这里应该调用 Windows API 添加实际的端口转发规则
-      // 当前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
+      //  Windows API ?      // ?ffi  Windows API
       final logManager = LogManager();
-      await logManager.logInfo('添加端口转发规则: ${rule.name} (${rule.externalPort} -> ${rule.internalIp}:${rule.internalPort})', 'PortMonitorService');
+      await logManager.logInfo(': ${rule.name} (${rule.externalPort} -> ${rule.internalIp}:${rule.internalPort})', 'PortMonitorService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('添加端口转发规则失败: $e', 'PortMonitorService');
+      await logManager.logError(': $e', 'PortMonitorService');
       return false;
     }
   }
 
-  /// 删除端口转发规则
+  /// 
   Future<bool> deletePortForwardingRule(String ruleId) async {
     try {
-      // 这里应该调用 Windows API 删除实际的端口转发规则
-      // 当前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
+      //  Windows API ?      // ?ffi  Windows API
       final logManager = LogManager();
-      await logManager.logInfo('删除端口转发规则: $ruleId', 'PortMonitorService');
+      await logManager.logInfo(': $ruleId', 'PortMonitorService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('删除端口转发规则失败: $e', 'PortMonitorService');
+      await logManager.logError(': $e', 'PortMonitorService');
       return false;
     }
   }
 
-  /// 获取端口转发规则
+  /// 
   Future<List<PortForwardingRule>> getPortForwardingRules() async {
     try {
-      // 这里应该调用 Windows API 获取实际的端口转发规则
-      // 当前返回模拟数据，实际实现需要使用 ffi 调用 Windows API
+      //  Windows API ?      // ?ffi  Windows API
       List<PortForwardingRule> rules = [];
       
-      // 模拟端口转发规则数据
+      // 
       rules.add(PortForwardingRule(
         id: 'rule1',
-        name: 'Web服务器',
-        description: '将外部80端口转发到内部Web服务器',
+        name: 'Web?,
+        description: '?0eb?,
         externalIp: '0.0.0.0',
         externalPort: 80,
         internalIp: '192.168.1.101',
@@ -230,8 +222,8 @@ class PortMonitorService {
       
       rules.add(PortForwardingRule(
         id: 'rule2',
-        name: 'MySQL数据库',
-        description: '将外部3306端口转发到内部MySQL数据库',
+        name: 'MySQL?,
+        description: '?306ySQL?,
         externalIp: '0.0.0.0',
         externalPort: 3306,
         internalIp: '192.168.1.102',
@@ -244,8 +236,8 @@ class PortMonitorService {
       
       rules.add(PortForwardingRule(
         id: 'rule3',
-        name: '远程桌面',
-        description: '将外部3389端口转发到内部远程桌面服务',
+        name: '',
+        description: '?389?,
         externalIp: '0.0.0.0',
         externalPort: 3389,
         internalIp: '192.168.1.103',
@@ -259,38 +251,37 @@ class PortMonitorService {
       return rules;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('获取端口转发规则失败: $e', 'PortMonitorService');
+      await logManager.logError(': $e', 'PortMonitorService');
       return [];
     }
   }
 
-  /// 更新端口转发规则
+  /// 
   Future<bool> updatePortForwardingRule(PortForwardingRule rule) async {
     try {
-      // 这里应该调用 Windows API 更新实际的端口转发规则
-      // 当前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
+      //  Windows API ?      // ?ffi  Windows API
       final logManager = LogManager();
-      await logManager.logInfo('更新端口转发规则: ${rule.id} - ${rule.name}', 'PortMonitorService');
+      await logManager.logInfo(': ${rule.id} - ${rule.name}', 'PortMonitorService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('更新端口转发规则失败: $e', 'PortMonitorService');
+      await logManager.logError(': $e', 'PortMonitorService');
       return false;
     }
   }
 
-  /// 启用/禁用端口转发规则
+  /// /
   Future<bool> setPortForwardingRuleEnabled(String ruleId, bool enabled) async {
     try {
-      // 这里应该调用 Windows API 启用/禁用实际的端口转发规则
-      // 当前返回模拟结果，实际实现需要使用 ffi 调用 Windows API
+      //  Windows API /?      // ?ffi  Windows API
       final logManager = LogManager();
-      await logManager.logInfo('${enabled ? '启用' : '禁用'}端口转发规则: $ruleId', 'PortMonitorService');
+      await logManager.logInfo('${enabled ? '' : ''}: $ruleId', 'PortMonitorService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('${enabled ? '启用' : '禁用'}端口转发规则失败: $e', 'PortMonitorService');
+      await logManager.logError('${enabled ? '' : ''}: $e', 'PortMonitorService');
       return false;
     }
   }
 }
+

@@ -1,8 +1,8 @@
-// 鏂囦欢鍚? performance_gauge.dart
-// 鐗堟湰: 1.0.6
-// 鏇存柊鏃ユ湡: 2024-01-15
-// 浣滆€? Sut
-// 鎻忚堪: 鎬ц兘浠〃鐩樼粍浠讹紝鐢ㄤ簬鐩磋鏄剧ず绯荤粺鎬ц兘鎸囨爣
+﻿// ? performance_gauge.dart
+// ? 1.0.6
+// : 2024-01-15
+// ? Sut
+// ? 
 
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -146,9 +146,7 @@ class PerformanceGauge extends StatelessWidget {
         height: size,
         child: CustomPaint(
           painter: PerformanceGaugePainter(
-            angle: 5 * pi / 6, // 150锟斤拷
-            sweepAngle: 7 * pi / 6, // 210锟斤拷
-            strokeWidth: strokeWidth,
+            angle: 5 * pi / 6, // 150?            sweepAngle: 7 * pi / 6, // 210?            strokeWidth: strokeWidth,
             color: effectiveColor,
             backgroundColor: effectiveBackgroundColor,
             value: clampedValue,
@@ -158,4 +156,5 @@ class PerformanceGauge extends StatelessWidget {
       );
   }
 }
+
 
