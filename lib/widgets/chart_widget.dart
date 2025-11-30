@@ -1,4 +1,4 @@
-﻿/// :? chart_widget.dart
+/// :? chart_widget.dart
 /// : 1.0.6
 /// : 2025-11-29
 /// : Sut
@@ -18,7 +18,8 @@ class ChartData {
   });
 }
 
-/// ?class SimplePieChart extends StatelessWidget {
+/// 
+class SimplePieChart extends StatelessWidget {
   final List<ChartData> data;
   final String? title;
   final bool animate;
@@ -217,7 +218,8 @@ class SimpleBarChart extends StatelessWidget {
   }
 }
 
-/// ?class ChartLegendItem extends StatelessWidget {
+/// 
+class ChartLegendItem extends StatelessWidget {
   final Color color;
   final String label;
   final double size;

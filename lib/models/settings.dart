@@ -1,4 +1,4 @@
-﻿// settings.dart - 
+// settings.dart - 
 // : 1.0.0
 // : 2025-11-30
 // : 
@@ -27,7 +27,7 @@ class AppSettings {
   // 
   bool performanceTipsEnabled; // 
   
-  //   AppSettings({
+  AppSettings({
     required this.autoStart,
     required this.realTimeMonitoring,
     required this.notificationsEnabled,
@@ -88,7 +88,7 @@ class AppSettings {
     };
   }
   
-  // ?  AppSettings copyWith({
+  AppSettings copyWith({
     bool? autoStart,
     bool? realTimeMonitoring,
     bool? notificationsEnabled,

@@ -218,7 +218,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       builder: (context) {
         return AlertDialog(
           title: const Text(''),
-          content: Text('确定要终止进程 "${process.name}" (PID: ${process.pid}) 吗？'),"${process.name}" (PID: ${process.pid}) '),
+          content: Text('确定要终止进程 "${process.name}" (PID: ${process.pid}) 吗？'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -332,12 +332,12 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
             ),
             body: Column(
               children: [
-                // ?                Padding(
+                Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: '搜索进程...'
+                      hintText: '搜索进程...',
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _searchController.text.isNotEmpty
                           ? IconButton(

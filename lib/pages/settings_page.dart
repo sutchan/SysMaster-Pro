@@ -1,4 +1,4 @@
-﻿// :? settings_page.dart
+// :? settings_page.dart
 // : 1.0.7
 // : 2025-11-30
 // : Sut
@@ -28,7 +28,7 @@ class SettingsPage extends StatelessWidget {
               // 
               _buildSectionTitle(''),
               _buildSwitchListTile(
-                title: '?,
+                title: '开机自启',
                 value: settings.autoStart,
                 onChanged: (value) => settingsProvider.updateAutoStart(value),
                 context: context,
@@ -118,7 +118,7 @@ class SettingsPage extends StatelessWidget {
               ),
               ListTile(
                 title: const Text(''),
-                subtitle: Text('?${settings.autoCleanupInterval} ?),
+                subtitle: Text('自动清理间隔: ${settings.autoCleanupInterval} 天'),
                 trailing: SizedBox(
                   width: 150,
                   child: Slider(
@@ -126,7 +126,7 @@ class SettingsPage extends StatelessWidget {
                     min: 1,
                     max: 30,
                     divisions: 29,
-                    label: '${settings.autoCleanupInterval} ?,
+                    label: '${settings.autoCleanupInterval} 天',
                     onChanged: (value) => settingsProvider.updateAutoCleanupInterval(value.toInt()),
                   ),
                 ),
@@ -151,7 +151,7 @@ class SettingsPage extends StatelessWidget {
                   _showResetConfirmationDialog(context, settingsProvider);
                 },
                 icon: const Icon(Icons.restore),
-                label: const Text('?),
+                label: const Text('恢复默认设置'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red,
                   foregroundColor: Colors.white,
@@ -195,7 +195,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
   
-  /// ?  Widget _buildDropdownListTile({
+  Widget _buildDropdownListTile({
     required String title,
     required String value,
     required List<DropdownMenuItem<String>> items,
@@ -217,13 +217,13 @@ class SettingsPage extends StatelessWidget {
     );
   }
   
-  /// ?  void _showResetConfirmationDialog(BuildContext context, SettingsProvider settingsProvider) {
+  void _showResetConfirmationDialog(BuildContext context, SettingsProvider settingsProvider) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text(''),
-          content: const Text('?),
+          content: const Text('确定要恢复所有设置为默认值吗？'),
           actions: [
             TextButton(
               onPressed: () {
@@ -238,7 +238,7 @@ class SettingsPage extends StatelessWidget {
                 // 
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('?),
+                    content: Text('设置已恢复为默认值'),
                     duration: Duration(seconds: 2),
                   ),
                 );

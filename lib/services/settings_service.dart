@@ -1,4 +1,4 @@
-﻿/// :? settings_service.dart
+/// :? settings_service.dart
 /// : 1.0.7
 /// : 2025-11-30
 /// : 
@@ -14,7 +14,7 @@ class SettingsService {
   /// :
   static const String _settingsFileName = 'app_settings.json';
   
-  // ?  final LogManager _logManager = LogManager();
+  final LogManager _logManager = LogManager();
   
   /// 
   Future<Directory> _getAppDirectory() async {
@@ -85,13 +85,16 @@ class SettingsService {
     }
   }
   
-  /// ?  Future<bool> settingsFileExists() async {
+  /// 
+  /// 
+  /// 
+  Future<bool> settingsFileExists() async {
     try {
       final filePath = await _getSettingsFilePath();
       final file = File(filePath);
       return await file.exists();
     } catch (e) {
-      await _logManager.logError('? $e', 'SettingsService');
+      await _logManager.logError('检查设置文件存在性失败: $e', 'SettingsService');
       return false;
     }
   }
