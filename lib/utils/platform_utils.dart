@@ -1,4 +1,4 @@
-﻿/// 鏂囦欢鍚? platform_utils.dart
+/// 鏂囦欢鍚? platform_utils.dart
 /// 鐗堟湰: 1.0.6
 /// 鏇存柊鏃ユ湡: 2025-11-29
 /// 浣滆€? Sut

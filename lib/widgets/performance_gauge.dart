@@ -1,4 +1,4 @@
-﻿// 鏂囦欢鍚? performance_gauge.dart
+// 鏂囦欢鍚? performance_gauge.dart
 // 鐗堟湰: 1.0.6
 // 鏇存柊鏃ユ湡: 2024-01-15
 // 浣滆€? Sut

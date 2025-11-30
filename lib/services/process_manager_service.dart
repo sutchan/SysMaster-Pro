@@ -1,15 +1,16 @@
-﻿// 鏂囦欢鍚? process_manager_service.dart
-// 鐗堟湰鍙? 1.0.6
-// 鏇存柊鏃ユ湡: 2025-11-30
-// 浣滆€? Sut
-// 鎻忚堪: 杩涚▼绠＄悊鏈嶅姟锛屾彁渚涜繘绋嬫煡鐪嬨€佺粨鏉熴€佷紭鍏堢骇璋冩暣绛夊姛鑳?
+// 文件名: process_manager_service.dart
+// 版本: 1.0.6
+// 更新日期: 2025-11-30
+// 作者: Sut
+// 描述: 进程管理服务，提供进程查看、结束、优先级调整等功能
 import '../models/process_info.dart';
 
-/// 杩涚▼绠＄悊鏈嶅姟
+/// 进程管理服务
 class ProcessManagerService {
-  /// 鑾峰彇鎵€鏈夎繘绋嬪垪琛?  Future<List<ProcessInfo>> getProcessList() async {
-    // TODO: 瀹炵幇Windows API璋冪敤鑾峰彇杩涚▼鍒楄〃
-    // 杩欓噷杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佽皟鐢╓indows API
+  /// 获取所有进程列表
+  Future<List<ProcessInfo>> getProcessList() async {
+    // TODO: 实现Windows API调用获取进程列表
+    // 这里返回模拟数据，实际实现需要使用Windows API
     await Future.delayed(const Duration(milliseconds: 500));
     
     return [
@@ -17,7 +18,7 @@ class ProcessManagerService {
         pid: 1, 
         parentPid: 0,
         name: 'System',
-        path: 'C:\\Windows\\System32\\ntoskrnl.exe',
+        path: 'C:\Windows\System32\ntoskrnl.exe',
         cpuUsage: 0.5,
         memoryUsage: 1024 * 1024 * 100, // 100MB
         priority: ProcessPriority.realtime,
@@ -43,7 +44,7 @@ class ProcessManagerService {
         pid: 1234, 
         parentPid: 1, 
         name: 'explorer.exe',
-        path: 'C:\\Windows\\explorer.exe',
+        path: 'C:\Windows\explorer.exe',
         cpuUsage: 2.3,
         memoryUsage: 1024 * 1024 * 150, // 150MB
         priority: ProcessPriority.normal,
@@ -56,7 +57,7 @@ class ProcessManagerService {
         pid: 5678, 
         parentPid: 1234, 
         name: 'chrome.exe',
-        path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
         cpuUsage: 8.7,
         memoryUsage: 1024 * 1024 * 500, // 500MB
         priority: ProcessPriority.normal,
@@ -68,16 +69,16 @@ class ProcessManagerService {
     ];
   }
   
-  /// 鑾峰彇杩涚▼璇︾粏淇℃伅
+  /// 获取进程详细信息
   Future<ProcessDetail> getProcessDetail(int pid) async {
-    // TODO: 瀹炵幇Windows API璋冪敤鑾峰彇杩涚▼璇︾粏淇℃伅
+    // TODO: 实现Windows API调用获取进程详细信息
     await Future.delayed(const Duration(milliseconds: 300));
     
     final basicInfo = ProcessInfo(
       pid: pid, 
       parentPid: 1234,
       name: 'chrome.exe',
-      path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+      path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
       cpuUsage: 8.7,
       memoryUsage: 1024 * 1024 * 500, // 500MB
       priority: ProcessPriority.normal,
@@ -95,14 +96,14 @@ class ProcessManagerService {
       modules: [
         ProcessModule(
           name: 'chrome.exe',
-          path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+          path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
           size: 1024 * 1024 * 20, // 20MB
           version: '120.0.6099.199',
           description: 'Google Chrome',
         ),
         ProcessModule(
           name: 'ntdll.dll',
-          path: 'C:\\Windows\\System32\\ntdll.dll',
+          path: 'C:\Windows\System32\ntdll.dll',
           size: 1024 * 1024 * 2, // 2MB
           version: '10.0.19041.3636',
           description: 'NT Layer DLL',
@@ -119,53 +120,57 @@ class ProcessManagerService {
         ),
       ],
       environmentVariables: {
-        'TEMP': '%USERPROFILE%\\AppData\\Local\\Temp',
-        'PATH': 'C:\\Windows\\System32;C:\\Windows;',
+        'TEMP': '%USERPROFILE%\AppData\Local\Temp',
+        'PATH': 'C:\Windows\System32;C:\Windows;',
       },
-      commandLine: '"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --profile-directory=Default',
-      workingDirectory: 'C:\\Users\\User',
+      commandLine: '"C:\Program Files\Google\Chrome\Application\chrome.exe" --profile-directory=Default',
+      workingDirectory: 'C:\Users\User',
       architecture: 'x64',
     );
   }
   
-  /// 缁撴潫杩涚▼
+  /// 结束进程
   Future<bool> terminateProcess(int pid, bool force) async {
-    // TODO: 瀹炵幇Windows API璋冪敤缁撴潫杩涚▼
+    // TODO: 实现Windows API调用结束进程
     await Future.delayed(const Duration(milliseconds: 200));
-    print('缁撴潫杩涚▼: $pid, 寮哄埗: $force');
+    print('结束进程: $pid, 强制: $force');
     return true;
   }
   
-  /// 璋冩暣杩涚▼浼樺厛绾?  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
-    // TODO: 瀹炵幇Windows API璋冪敤璋冩暣杩涚▼浼樺厛绾?    await Future.delayed(const Duration(milliseconds: 100));
-    print('璋冩暣杩涚▼ $pid 浼樺厛绾т负: $priority');
+  /// 调整进程优先级
+  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
+    // TODO: 实现Windows API调用调整进程优先级
+    await Future.delayed(const Duration(milliseconds: 100));
+    print('调整进程 $pid 优先级为: $priority');
     return true;
   }
   
-  /// 鏆傚仠杩涚▼
+  /// 暂停进程
   Future<bool> suspendProcess(int pid) async {
-    // TODO: 瀹炵幇Windows API璋冪敤鏆傚仠杩涚▼
+    // TODO: 实现Windows API调用暂停进程
     await Future.delayed(const Duration(milliseconds: 100));
-    print('鏆傚仠杩涚▼: $pid');
+    print('暂停进程: $pid');
     return true;
   }
   
-  /// 鎭㈠杩涚▼
+  /// 恢复进程
   Future<bool> resumeProcess(int pid) async {
-    // TODO: 瀹炵幇Windows API璋冪敤鎭㈠杩涚▼
+    // TODO: 实现Windows API调用恢复进程
     await Future.delayed(const Duration(milliseconds: 100));
-    print('鎭㈠杩涚▼: $pid');
+    print('恢复进程: $pid');
     return true;
   }
   
-  /// 鑾峰彇杩涚▼鏍?  Future<List<ProcessTreeItem>> getProcessTree() async {
-    // TODO: 瀹炵幇鑾峰彇杩涚▼鏍?    await Future.delayed(const Duration(milliseconds: 400));
+  /// 获取进程树
+  Future<List<ProcessTreeItem>> getProcessTree() async {
+    // TODO: 实现获取进程树
+    await Future.delayed(const Duration(milliseconds: 400));
     
     final systemProcess = ProcessInfo(
       pid: 1, 
       parentPid: 0,
       name: 'System',
-      path: 'C:\\Windows\\System32\\ntoskrnl.exe',
+      path: 'C:\Windows\System32\ntoskrnl.exe',
       cpuUsage: 0.5,
       memoryUsage: 1024 * 1024 * 100, // 100MB
       priority: ProcessPriority.realtime,
@@ -179,7 +184,7 @@ class ProcessManagerService {
       pid: 1234, 
       parentPid: 1, 
       name: 'explorer.exe',
-      path: 'C:\\Windows\\explorer.exe',
+      path: 'C:\Windows\explorer.exe',
       cpuUsage: 2.3,
       memoryUsage: 1024 * 1024 * 150, // 150MB
       priority: ProcessPriority.normal,
@@ -193,7 +198,7 @@ class ProcessManagerService {
       pid: 5678, 
       parentPid: 1234, 
       name: 'chrome.exe',
-      path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+      path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
       cpuUsage: 8.7,
       memoryUsage: 1024 * 1024 * 500, // 500MB
       priority: ProcessPriority.normal,
@@ -218,4 +223,3 @@ class ProcessManagerService {
     ];
   }
 }
-

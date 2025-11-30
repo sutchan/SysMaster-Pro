@@ -1,18 +1,20 @@
-﻿/// 鏂囦欢鍚? file_util.dart
-/// 鐗堟湰: 1.0.6
-/// 鏇存柊鏃ユ湡: 2025-11-29
-/// 浣滆€? Sut
-/// 鎻忚堪: 鏂囦欢宸ュ叿绫伙紝鎻愪緵鏂囦欢璇诲啓銆佹牸寮忚浆鎹㈢瓑閫氱敤鍔熻兘
+/// 文件名: file_util.dart
+/// 版本: 1.0.6
+/// 更新日期: 2025-11-29
+/// 作者: Sut
+/// 描述: 文件工具类，提供文件读写、格式转换等通用功能
 
 import 'dart:convert';
 import 'dart:io' as io;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-/// 鏂囦欢宸ュ叿绫?class FileUtil {
-  /// 璇诲彇鏂囦欢鍐呭
+/// 文件工具类
+class FileUtil {
+  /// 读取文件内容
   ///
-  /// [filePath] 鏂囦欢璺緞
-  /// 杩斿洖鏂囦欢鍐呭瀛楃涓?  static Future<String> readFile(String filePath) async {
+  /// [filePath] 文件路径
+  /// 返回文件内容字符串
+  static Future<String> readFile(String filePath) async {
     try {
       if (kIsWeb) {
         // Web骞冲彴瀹炵幇
@@ -24,15 +26,15 @@ import 'package:flutter/foundation.dart' show kIsWeb;
         return await file.readAsString();
       }
     } catch (e) {
-      throw Exception('璇诲彇鏂囦欢澶辫触: $e');
+      throw Exception('读取文件失败: $e');
     }
   }
 
-  /// 鍐欏叆鏂囦欢鍐呭
+  /// 写入文件内容
   ///
-  /// [filePath] 鏂囦欢璺緞
-  /// [content] 鏂囦欢鍐呭
-  /// [append] 鏄惁杩藉姞鍐欏叆锛岄粯璁や负false锛堣鐩栨ā寮忥級
+  /// [filePath] 文件路径
+  /// [content] 文件内容
+  /// [append] 是否追加写入，默认为false（覆盖模式）
   static Future<void> writeFile(String filePath, String content, {bool append = false}) async {
     try {
       if (kIsWeb) {
@@ -54,13 +56,14 @@ import 'package:flutter/foundation.dart' show kIsWeb;
         }
       }
     } catch (e) {
-      throw Exception('鍐欏叆鏂囦欢澶辫触: $e');
+      throw Exception('写入文件失败: $e');
     }
   }
 
-  /// 妫€鏌ユ枃浠舵槸鍚﹀瓨鍦?  ///
-  /// [filePath] 鏂囦欢璺緞
-  /// 杩斿洖鏂囦欢鏄惁瀛樺湪
+  /// 检查文件是否存在
+  ///
+  /// [filePath] 文件路径
+  /// 返回文件是否存在
   static Future<bool> fileExists(String filePath) async {
     try {
       if (kIsWeb) {
@@ -77,9 +80,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
     }
   }
 
-  /// 鍒犻櫎鏂囦欢
+  /// 删除文件
   ///
-  /// [filePath] 鏂囦欢璺緞
+  /// [filePath] 文件路径
   static Future<void> deleteFile(String filePath) async {
     try {
       if (kIsWeb) {
@@ -96,12 +99,14 @@ import 'package:flutter/foundation.dart' show kIsWeb;
         }
       }
     } catch (e) {
-      throw Exception('鍒犻櫎鏂囦欢澶辫触: $e');
+      throw Exception('删除文件失败: $e');
     }
   }
 
-  /// 鏍煎紡鍖栨枃浠跺ぇ灏?  ///
-  /// [bytes] 瀛楄妭鏁?  /// 杩斿洖鏍煎紡鍖栧悗鐨勬枃浠跺ぇ灏忓瓧绗︿覆
+  /// 格式化文件大小
+  ///
+  /// [bytes] 字节数
+  /// 返回格式化后的文件大小字符串
   static String formatFileSize(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
@@ -114,9 +119,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
     }
   }
 
-  /// 鑾峰彇鏂囦欢鎵╁睍鍚?  ///
-  /// [filePath] 鏂囦欢璺緞
-  /// 杩斿洖鏂囦欢鎵╁睍鍚嶏紙涓嶅寘鍚偣锛?  static String getFileExtension(String filePath) {
+  /// 获取文件扩展名
+  ///
+  /// [filePath] 文件路径
+  /// 返回文件扩展名（不包含点）
+  static String getFileExtension(String filePath) {
     try {
       return filePath.split('.').last;
     } catch (e) {
@@ -124,9 +131,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
     }
   }
 
-  /// 鑾峰彇鏂囦欢鍚嶏紙涓嶅惈璺緞锛?  ///
-  /// [filePath] 鏂囦欢璺緞
-  /// 杩斿洖鏂囦欢鍚?  static String getFileName(String filePath) {
+  /// 获取文件名（不含路径）
+  ///
+  /// [filePath] 文件路径
+  /// 返回文件名
+  static String getFileName(String filePath) {
     try {
       return filePath.split('/').last.split('\\').last;
     } catch (e) {
@@ -134,36 +143,36 @@ import 'package:flutter/foundation.dart' show kIsWeb;
     }
   }
 
-  /// 璇诲彇JSON鏂囦欢
+  /// 读取JSON文件
   ///
-  /// [filePath] 鏂囦欢璺緞
-  /// 杩斿洖瑙ｆ瀽鍚庣殑JSON鏁版嵁
+  /// [filePath] 文件路径
+  /// 返回解析后的JSON数据
   static Future<Map<String, dynamic>> readJsonFile(String filePath) async {
     try {
       final content = await readFile(filePath);
       return jsonDecode(content) as Map<String, dynamic>;
     } catch (e) {
-      throw Exception('璇诲彇JSON鏂囦欢澶辫触: $e');
+      throw Exception('读取JSON文件失败: $e');
     }
   }
 
-  /// 鍐欏叆JSON鏂囦欢
+  /// 写入JSON文件
   ///
-  /// [filePath] 鏂囦欢璺緞
-  /// [data] 瑕佸啓鍏ョ殑JSON鏁版嵁
+  /// [filePath] 文件路径
+  /// [data] 要写入的JSON数据
   static Future<void> writeJsonFile(String filePath, Map<String, dynamic> data) async {
     try {
       final content = jsonEncode(data);
       await writeFile(filePath, content);
     } catch (e) {
-      throw Exception('鍐欏叆JSON鏂囦欢澶辫触: $e');
+      throw Exception('写入JSON文件失败: $e');
     }
   }
 
-  /// 杩藉姞鍐欏叆鏂囦欢
+  /// 追加写入文件
   ///
-  /// [file] 鏂囦欢瀵硅薄
-  /// [content] 瑕佽拷鍔犵殑鍐呭
+  /// [file] 文件对象
+  /// [content] 要追加的内容
   static Future<void> appendToFile(io.File file, String content) async {
     try {
       if (kIsWeb) {
@@ -179,13 +188,13 @@ import 'package:flutter/foundation.dart' show kIsWeb;
         await file.writeAsString(content, mode: io.FileMode.append, flush: true);
       }
     } catch (e) {
-      throw Exception('杩藉姞鏂囦欢鍐呭澶辫触: $e');
+      throw Exception('追加文件内容失败: $e');
     }
   }
 
-  /// 鑾峰彇搴旂敤鏁版嵁鐩綍
+  /// 获取应用数据目录
   ///
-  /// 杩斿洖搴旂敤鏁版嵁鐩綍
+  /// 返回应用数据目录
   static Future<io.Directory> getAppDirectory() async {
     if (kIsWeb) {
       // Web骞冲彴杩斿洖褰撳墠鐩綍

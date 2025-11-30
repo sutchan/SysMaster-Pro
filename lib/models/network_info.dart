@@ -1,2 +1,119 @@
-﻿}
+// 网络信息模型定义
+// 文件名: network_info.dart
+// 版本: 1.0.7
+// 更新日期: 2025-11-30
 
+/// 网络速度模型
+class NetworkSpeed {
+  final int downloadSpeed;
+  final int uploadSpeed;
+  final DateTime timestamp;
+
+  NetworkSpeed({
+    required this.downloadSpeed,
+    required this.uploadSpeed,
+    required this.timestamp,
+  });
+}
+
+/// 网络流量模型
+class NetworkTraffic {
+  final int totalDownload;
+  final int totalUpload;
+  final DateTime timestamp;
+
+  NetworkTraffic({
+    required this.totalDownload,
+    required this.totalUpload,
+    required this.timestamp,
+  });
+}
+
+/// 网络连接模型
+class NetworkConnection {
+  final String id;
+  final String localIp;
+  final String remoteIp;
+  final int localPort;
+  final int remotePort;
+  final NetworkProtocol protocol;
+  final String processName;
+  final int processId;
+  final ConnectionStatus status;
+  final DateTime startTime;
+
+  NetworkConnection({
+    required this.id,
+    required this.localIp,
+    required this.remoteIp,
+    required this.localPort,
+    required this.remotePort,
+    required this.protocol,
+    required this.processName,
+    required this.processId,
+    required this.status,
+    required this.startTime,
+  });
+}
+
+/// 网络适配器模型
+class NetworkAdapter {
+  final String id;
+  final String name;
+  final String description;
+  final String macAddress;
+  final List<String> ipAddresses;
+  final String subnetMask;
+  final String defaultGateway;
+  final String dnsServers;
+  final AdapterStatus status;
+  final int speed;
+  final bool isWireless;
+
+  NetworkAdapter({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.macAddress,
+    required this.ipAddresses,
+    required this.subnetMask,
+    required this.defaultGateway,
+    required this.dnsServers,
+    required this.status,
+    required this.speed,
+    required this.isWireless,
+  });
+}
+
+/// 时间范围枚举
+enum TimeRange {
+  lastMinute,
+  last5Minutes,
+  last15Minutes,
+  lastHour,
+  lastDay,
+}
+
+/// 网络协议枚举
+enum NetworkProtocol {
+  tcp,
+  udp,
+  icmp,
+  other,
+}
+
+/// 连接状态枚举
+enum ConnectionStatus {
+  established,
+  listening,
+  timeWait,
+  closeWait,
+  closed,
+}
+
+/// 适配器状态枚举
+enum AdapterStatus {
+  enabled,
+  disabled,
+  disconnected,
+}

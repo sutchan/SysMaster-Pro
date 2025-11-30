@@ -1,29 +1,31 @@
-﻿// 鏂囦欢鍚? network_diagnostic_service.dart
-// 鐗堟湰鍙? 1.0.6
-// 鏇存柊鏃ユ湡: 2025-11-30
-// 浣滆€? Sut
-// 鎻忚堪: 缃戠粶璇婃柇鏈嶅姟锛屾彁渚涚綉缁滆繛閫氭€ф祴璇曘€侀€熷害娴嬭瘯銆佹晠闅滆瘖鏂拰閰嶇疆妫€鏌ュ姛鑳?
+// 文件名: network_diagnostic_service.dart
+// 版本: 1.0.6
+// 更新日期: 2025-11-30
+// 作者: Sut
+// 描述: 网络诊断服务，提供网络连通性测试、速度测试、故障诊断和配置检查功能
 import 'dart:async';
 import 'package:sysmaster_pro/models/network_info.dart';
 
-/// 缃戠粶璇婃柇鏈嶅姟绫?class NetworkDiagnosticService {
-  // 鍗曚緥瀹炰緥
+/// 网络诊断服务类
+class NetworkDiagnosticService {
+  // 单例实现
   static final NetworkDiagnosticService _instance = NetworkDiagnosticService._internal();
   factory NetworkDiagnosticService() => _instance;
   NetworkDiagnosticService._internal();
 
-  /// 娴嬭瘯缃戠粶杩為€氭€э紙Ping娴嬭瘯锛?  Future<PingResult> ping(String host, {int count = 4}) async {
+  /// 测试网络连通性(Ping测试)
+  Future<PingResult> ping(String host, {int count = 4}) async {
     try {
-      // 杩欓噷搴旇璋冪敤 Windows API 杩涜瀹為檯鐨?Ping 娴嬭瘯
-      // 鐩墠杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API 鎴栦娇鐢?socket 缂栫▼
+      // 这里应该调用 Windows API 进行实际的 Ping 测试
+      // 当前返回模拟数据，实际实现需要使用 ffi 调用 Windows API 或使用 socket 编程
       final startTime = DateTime.now();
       
-      // 妯℃嫙 Ping 缁撴灉
-      int receivedCount = count - (DateTime.now().millisecondsSinceEpoch % 2); // 闅忔満涓㈠け 0 鎴?1 涓寘
+      // 模拟 Ping 结果
+      int receivedCount = count - (DateTime.now().millisecondsSinceEpoch % 2); // 随机丢失 0 或 1 个包
       int lostCount = count - receivedCount;
       double lossRate = (lostCount / count) * 100;
       
-      // 妯℃嫙寤惰繜鏁版嵁
+      // 模拟延迟数据
       double minLatency = 10.0 + (DateTime.now().millisecondsSinceEpoch % 20);
       double maxLatency = minLatency + 30.0 + (DateTime.now().millisecondsSinceEpoch % 50);
       double avgLatency = (minLatency + maxLatency) / 2;
@@ -31,7 +33,7 @@ import 'package:sysmaster_pro/models/network_info.dart';
       
       final endTime = DateTime.now();
       
-      // 妯℃嫙 Ping 寤惰繜
+      // 模拟 Ping 延迟
       await Future.delayed(Duration(milliseconds: count * 100));
       
       return PingResult(
@@ -48,7 +50,7 @@ import 'package:sysmaster_pro/models/network_info.dart';
         endTime: endTime,
       );
     } catch (e) {
-      print('Ping娴嬭瘯澶辫触: $e');
+      print('Ping测试失败: $e');
       return PingResult(
         host: host,
         packetCount: count,
@@ -65,14 +67,14 @@ import 'package:sysmaster_pro/models/network_info.dart';
     }
   }
 
-  /// 娴嬭瘯缃戠粶閫熷害
+  /// 测试网络速度
   Future<SpeedTestResult> testSpeed() async {
     try {
-      // 杩欓噷搴旇璋冪敤缃戠粶閫熷害娴嬭瘯鏈嶅姟杩涜瀹為檯鐨勯€熷害娴嬭瘯
-      // 鐩墠杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?HTTP 璇锋眰娴嬭瘯涓嬭浇/涓婁紶閫熷害
+      // 这里应该调用网络速度测试服务进行实际的速度测试
+      // 当前返回模拟数据，实际实现需要使用 HTTP 请求测试下载/上传速度
       final startTime = DateTime.now();
       
-      // 妯℃嫙閫熷害娴嬭瘯缁撴灉
+      // 模拟速度测试结果
       double downloadSpeed = 50.0 + (DateTime.now().millisecondsSinceEpoch % 100); // 50-150 Mbps
       double uploadSpeed = 20.0 + (DateTime.now().millisecondsSinceEpoch % 50); // 20-70 Mbps
       double latency = 15.0 + (DateTime.now().millisecondsSinceEpoch % 30); // 15-45 ms
@@ -80,7 +82,7 @@ import 'package:sysmaster_pro/models/network_info.dart';
       
       final endTime = DateTime.now();
       
-      // 妯℃嫙閫熷害娴嬭瘯寤惰繜
+      // 模拟速度测试延迟
       await Future.delayed(const Duration(seconds: 3));
       
       return SpeedTestResult(
@@ -94,7 +96,7 @@ import 'package:sysmaster_pro/models/network_info.dart';
         endTime: endTime,
       );
     } catch (e) {
-      print('閫熷害娴嬭瘯澶辫触: $e');
+      print('速度测试失败: $e');
       return SpeedTestResult(
         downloadSpeed: 0.0,
         uploadSpeed: 0.0,
@@ -108,28 +110,31 @@ import 'package:sysmaster_pro/models/network_info.dart';
     }
   }
 
-  /// 璇婃柇缃戠粶鏁呴殰
+  /// 诊断网络故障
   Future<DiagnosticResult> diagnoseNetworkIssues() async {
     try {
-      // 杩欓噷搴旇璋冪敤 Windows API 杩涜瀹為檯鐨勭綉缁滄晠闅滆瘖鏂?      // 鐩墠杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API 鎴栧垎鏋愮郴缁熸棩蹇?      final startTime = DateTime.now();
+      // 这里应该调用 Windows API 进行实际的网络故障诊断
+      // 当前返回模拟数据，实际实现需要使用 ffi 调用 Windows API 或分析系统日志
+      final startTime = DateTime.now();
       
-      // 妯℃嫙璇婃柇缁撴灉
-      bool isHealthy = DateTime.now().millisecondsSinceEpoch % 2 == 0; // 闅忔満鍋ュ悍鐘舵€?      List<String> issues = [];
+      // 模拟诊断结果
+      bool isHealthy = DateTime.now().millisecondsSinceEpoch % 2 == 0; // 随机健康状态
+      List<String> issues = [];
       List<String> recommendations = [];
       
       if (!isHealthy) {
-        issues.add('缃戠粶杩炴帴涓嶇ǔ瀹?);
-        issues.add('DNS 瑙ｆ瀽寤惰繜杈冮珮');
-        recommendations.add('妫€鏌ヨ矾鐢卞櫒杩炴帴');
-        recommendations.add('灏濊瘯鏇存崲 DNS 鏈嶅姟鍣?);
-        recommendations.add('閲嶅惎缃戠粶閫傞厤鍣?);
+        issues.add('网络连接不稳定');
+        issues.add('DNS 解析延迟较高');
+        recommendations.add('检查路由器连接');
+        recommendations.add('尝试更换 DNS 服务器');
+        recommendations.add('重启网络适配器');
       } else {
-        recommendations.add('缃戠粶鐘舵€佽壇濂斤紝鏃犻渶鐗规畩澶勭悊');
+        recommendations.add('网络状态良好，无需特殊处理');
       }
       
       final endTime = DateTime.now();
       
-      // 妯℃嫙璇婃柇寤惰繜
+      // 模拟诊断延迟
       await Future.delayed(const Duration(seconds: 2));
       
       return DiagnosticResult(
@@ -140,39 +145,44 @@ import 'package:sysmaster_pro/models/network_info.dart';
         endTime: endTime,
       );
     } catch (e) {
-      print('缃戠粶鏁呴殰璇婃柇澶辫触: $e');
+      print('网络故障诊断失败: $e');
       return DiagnosticResult(
         isHealthy: false,
-        issues: ['璇婃柇杩囩▼涓彂鐢熼敊璇?],
-        recommendations: ['璇烽噸璇曡瘖鏂搷浣?],
+        issues: ['诊断过程中发生错误'],
+        recommendations: ['请重试诊断操作'],
         startTime: DateTime.now(),
         endTime: DateTime.now(),
       );
     }
   }
 
-  /// 妫€鏌ョ綉缁滈厤缃?  Future<ConfigCheckResult> checkNetworkConfig() async {
+  /// 检查网络配置
+  Future<ConfigCheckResult> checkNetworkConfig() async {
     try {
-      // 杩欓噷搴旇璋冪敤 Windows API 妫€鏌ュ疄闄呯殑缃戠粶閰嶇疆
-      // 鐩墠杩斿洖妯℃嫙鏁版嵁锛屽疄闄呭疄鐜伴渶瑕佷娇鐢?ffi 璋冪敤 Windows API
-      // 妯℃嫙閰嶇疆妫€鏌ョ粨鏋?      bool isIpConfigValid = DateTime.now().millisecondsSinceEpoch % 2 == 0; // 闅忔満 IP 閰嶇疆鐘舵€?      bool isDnsConfigValid = DateTime.now().millisecondsSinceEpoch % 3 != 0; // 闅忔満 DNS 閰嶇疆鐘舵€?      bool isGatewayValid = true; // 鍋囪缃戝叧鎬绘槸鏈夋晥鐨?      
+      // 这里应该调用 Windows API 检查实际的网络配置
+      // 当前返回模拟数据，实际实现需要使用 ffi 调用 Windows API
+      // 模拟配置检查结果
+      bool isIpConfigValid = DateTime.now().millisecondsSinceEpoch % 2 == 0; // 随机 IP 配置状态
+      bool isDnsConfigValid = DateTime.now().millisecondsSinceEpoch % 3 != 0; // 随机 DNS 配置状态
+      bool isGatewayValid = true; // 假设网关总是有效的
+      
       List<String> issues = [];
       List<String> recommendations = [];
       
       if (!isIpConfigValid) {
-        issues.add('IP 鍦板潃閰嶇疆寮傚父');
-        recommendations.add('妫€鏌?IP 鍦板潃璁剧疆');
-        recommendations.add('灏濊瘯閲嶆柊鑾峰彇 IP 鍦板潃');
+        issues.add('IP 地址配置异常');
+        recommendations.add('检查 IP 地址设置');
+        recommendations.add('尝试重新获取 IP 地址');
       }
       
       if (!isDnsConfigValid) {
-        issues.add('DNS 閰嶇疆寮傚父');
-        recommendations.add('妫€鏌?DNS 鏈嶅姟鍣ㄨ缃?);
-        recommendations.add('灏濊瘯浣跨敤鍏叡 DNS 鏈嶅姟鍣紙濡?8.8.8.8锛?);
+        issues.add('DNS 配置异常');
+        recommendations.add('检查 DNS 服务器设置');
+        recommendations.add('尝试使用公共 DNS 服务器（如 8.8.8.8）');
       }
       
       if (issues.isEmpty) {
-        recommendations.add('缃戠粶閰嶇疆姝ｅ父锛屾棤闇€鐗规畩澶勭悊');
+        recommendations.add('网络配置正常，无需特殊处理');
       }
       
       return ConfigCheckResult(
@@ -183,52 +193,71 @@ import 'package:sysmaster_pro/models/network_info.dart';
         recommendations: recommendations,
       );
     } catch (e) {
-      print('缃戠粶閰嶇疆妫€鏌ュけ璐? $e');
+      print('网络配置检查失败: $e');
       return ConfigCheckResult(
         isIpConfigValid: false,
         isDnsConfigValid: false,
         isGatewayValid: false,
-        issues: ['閰嶇疆妫€鏌ヨ繃绋嬩腑鍙戠敓閿欒'],
-        recommendations: ['璇烽噸璇曢厤缃鏌ユ搷浣?],
+        issues: ['配置检查过程中发生错误'],
+        recommendations: ['请重试配置检查操作'],
       );
     }
   }
 
-  /// 鐢熸垚璇婃柇鎶ュ憡
+  /// 生成诊断报告
   Future<DiagnosticReport> generateDiagnosticReport() async {
     try {
-      // 鐢熸垚鎶ュ憡 ID
+      // 生成报告 ID
       final reportId = 'report_${DateTime.now().millisecondsSinceEpoch}';
       final createdAt = DateTime.now();
       
-      // 鎵ц鍚勯」璇婃柇娴嬭瘯
+      // 执行各项诊断测试
       final pingResult = await ping('www.baidu.com');
       final speedTestResult = await testSpeed();
       final diagnosticResult = await diagnoseNetworkIssues();
       final configCheckResult = await checkNetworkConfig();
       
-      // 鐢熸垚鎶ュ憡鎽樿
-      String summary = '缃戠粶璇婃柇鎶ュ憡\n';
-      summary += '====================================\n';
-      summary += '鎶ュ憡 ID: $reportId\n';
-      summary += '鐢熸垚鏃堕棿: ${createdAt.toLocal().toString()}\n';
-      summary += '====================================\n';
-      summary += 'Ping 娴嬭瘯缁撴灉: ${pingResult.lossRate < 10 ? '鑹ソ' : '杈冨樊'}\n';
-      summary += '骞冲潎寤惰繜: ${pingResult.avgLatency.toStringAsFixed(1)} ms\n';
-      summary += '涓㈠寘鐜? ${pingResult.lossRate.toStringAsFixed(1)}%\n';
-      summary += '====================================\n';
-      summary += '涓嬭浇閫熷害: ${speedTestResult.downloadSpeed.toStringAsFixed(1)} Mbps\n';
-      summary += '涓婁紶閫熷害: ${speedTestResult.uploadSpeed.toStringAsFixed(1)} Mbps\n';
-      summary += '缃戠粶寤惰繜: ${speedTestResult.latency.toStringAsFixed(1)} ms\n';
-      summary += '====================================\n';
-      summary += '缃戠粶鐘舵€? ${diagnosticResult.isHealthy ? '鍋ュ悍' : '寮傚父'}\n';
+      // 生成报告摘要
+      String summary = '网络诊断报告
+';
+      summary += '====================================
+';
+      summary += '报告 ID: $reportId
+';
+      summary += '生成时间: ${createdAt.toLocal().toString()}
+';
+      summary += '====================================
+';
+      summary += 'Ping 测试结果: ${pingResult.lossRate < 10 ? '良好' : '较差'}
+';
+      summary += '平均延迟: ${pingResult.avgLatency.toStringAsFixed(1)} ms
+';
+      summary += '丢包率: ${pingResult.lossRate.toStringAsFixed(1)}%
+';
+      summary += '====================================
+';
+      summary += '下载速度: ${speedTestResult.downloadSpeed.toStringAsFixed(1)} Mbps
+';
+      summary += '上传速度: ${speedTestResult.uploadSpeed.toStringAsFixed(1)} Mbps
+';
+      summary += '网络延迟: ${speedTestResult.latency.toStringAsFixed(1)} ms
+';
+      summary += '====================================
+';
+      summary += '网络状态: ${diagnosticResult.isHealthy ? '健康' : '异常'}
+';
       if (diagnosticResult.issues.isNotEmpty) {
-        summary += '鍙戠幇闂: ${diagnosticResult.issues.join(', ')}\n';
+        summary += '发现问题: ${diagnosticResult.issues.join(', ')}
+';
       }
-      summary += '====================================\n';
-      summary += 'IP 閰嶇疆: ${configCheckResult.isIpConfigValid ? '姝ｅ父' : '寮傚父'}\n';
-      summary += 'DNS 閰嶇疆: ${configCheckResult.isDnsConfigValid ? '姝ｅ父' : '寮傚父'}\n';
-      summary += '缃戝叧閰嶇疆: ${configCheckResult.isGatewayValid ? '姝ｅ父' : '寮傚父'}\n';
+      summary += '====================================
+';
+      summary += 'IP 配置: ${configCheckResult.isIpConfigValid ? '正常' : '异常'}
+';
+      summary += 'DNS 配置: ${configCheckResult.isDnsConfigValid ? '正常' : '异常'}
+';
+      summary += '网关配置: ${configCheckResult.isGatewayValid ? '正常' : '异常'}
+';
       
       return DiagnosticReport(
         reportId: reportId,
@@ -240,14 +269,14 @@ import 'package:sysmaster_pro/models/network_info.dart';
         summary: summary,
       );
     } catch (e) {
-      print('鐢熸垚璇婃柇鎶ュ憡澶辫触: $e');
+      print('生成诊断报告失败: $e');
       return DiagnosticReport(
         reportId: 'error_report',
         createdAt: DateTime.now(),
         diagnosticResult: DiagnosticResult(
           isHealthy: false,
-          issues: ['鐢熸垚鎶ュ憡杩囩▼涓彂鐢熼敊璇?],
-          recommendations: ['璇烽噸璇曠敓鎴愭姤鍛婃搷浣?],
+          issues: ['生成报告过程中发生错误'],
+          recommendations: ['请重试生成报告操作'],
           startTime: DateTime.now(),
           endTime: DateTime.now(),
         ),
@@ -258,9 +287,8 @@ import 'package:sysmaster_pro/models/network_info.dart';
           issues: [],
           recommendations: [],
         ),
-        summary: '鐢熸垚鎶ュ憡澶辫触: $e',
+        summary: '生成诊断报告失败: $e',
       );
     }
   }
 }
-

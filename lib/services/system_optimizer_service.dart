@@ -1,19 +1,22 @@
-﻿/// 鏂囦欢鍚? system_optimizer_service.dart
-/// 鐗堟湰: 1.0.6
-/// 鏇存柊鏃ユ湡: 2025-11-30
-/// 鎻忚堪: 绯荤粺浼樺寲鏈嶅姟绫伙紝鎻愪緵绯荤粺浼樺寲鍔熻兘
-/// 浣滆€? Sut
+/// 文件名: system_optimizer_service.dart
+/// 版本: 1.0.6
+/// 更新日期: 2025-11-30
+/// 描述: 系统优化服务类，提供系统优化功能
+/// 作者: Sut
 
 import 'package:flutter/material.dart';
 import '../models/system_optimization.dart';
 
-/// 绯荤粺浼樺寲鏈嶅姟绫?class SystemOptimizerService {
-  /// 浼樺寲鍚姩椤?  Future<OptimizationResult> optimizeStartupItems(List<StartupItem> items) async {
-    // 妯℃嫙浼樺寲鍚姩椤?    await Future.delayed(const Duration(seconds: 2));
+/// 系统优化服务类
+class SystemOptimizerService {
+  /// 优化启动项
+  Future<OptimizationResult> optimizeStartupItems(List<StartupItem> items) async {
+    // 模拟优化启动项
+    await Future.delayed(const Duration(seconds: 2));
     
     return OptimizationResult(
       success: true,
-      message: '鍚姩椤逛紭鍖栨垚鍔?,
+      message: '启动项优化成功',
       optimizedCount: items.length,
       beforeScore: 65,
       afterScore: 85,
@@ -21,14 +24,14 @@ import '../models/system_optimization.dart';
     );
   }
   
-  /// 浼樺寲鏈嶅姟
+  /// 优化服务
   Future<OptimizationResult> optimizeServices(List<ServiceItem> items) async {
-    // 妯℃嫙浼樺寲鏈嶅姟
+    // 模拟优化服务
     await Future.delayed(const Duration(seconds: 3));
     
     return OptimizationResult(
       success: true,
-      message: '鏈嶅姟浼樺寲鎴愬姛',
+      message: '服务优化成功',
       optimizedCount: items.length,
       beforeScore: 70,
       afterScore: 88,
@@ -36,14 +39,14 @@ import '../models/system_optimization.dart';
     );
   }
   
-  /// 浼樺寲缃戠粶璁剧疆
+  /// 优化网络设置
   Future<OptimizationResult> optimizeNetworkSettings() async {
-    // 妯℃嫙浼樺寲缃戠粶璁剧疆
+    // 模拟优化网络设置
     await Future.delayed(const Duration(seconds: 2));
     
     return OptimizationResult(
       success: true,
-      message: '缃戠粶璁剧疆浼樺寲鎴愬姛',
+      message: '网络设置优化成功',
       optimizedCount: 5,
       beforeScore: 68,
       afterScore: 82,
@@ -51,14 +54,14 @@ import '../models/system_optimization.dart';
     );
   }
   
-  /// 浼樺寲纾佺洏
+  /// 优化磁盘
   Future<OptimizationResult> optimizeDisk(String driveLetter) async {
-    // 妯℃嫙浼樺寲纾佺洏
+    // 模拟优化磁盘
     await Future.delayed(const Duration(seconds: 4));
     
     return OptimizationResult(
       success: true,
-      message: '纾佺洏浼樺寲鎴愬姛',
+      message: '磁盘优化成功',
       optimizedCount: 1,
       beforeScore: 72,
       afterScore: 90,
@@ -66,14 +69,14 @@ import '../models/system_optimization.dart';
     );
   }
   
-  /// 浼樺寲绯荤粺璁剧疆
+  /// 优化系统设置
   Future<OptimizationResult> optimizeSystemSettings(List<SettingCategory> categories) async {
-    // 妯℃嫙浼樺寲绯荤粺璁剧疆
+    // 模拟优化系统设置
     await Future.delayed(const Duration(seconds: 3));
     
     return OptimizationResult(
       success: true,
-      message: '绯荤粺璁剧疆浼樺寲鎴愬姛',
+      message: '系统设置优化成功',
       optimizedCount: categories.length,
       beforeScore: 75,
       afterScore: 87,
@@ -81,25 +84,27 @@ import '../models/system_optimization.dart';
     );
   }
   
-  /// 鎭㈠浼樺寲
+  /// 恢复优化
   Future<bool> restoreOptimization(OptimizationBackup backup) async {
-    // 妯℃嫙鎭㈠浼樺寲
+    // 模拟恢复优化
     await Future.delayed(const Duration(seconds: 2));
     return true;
   }
   
-  /// 鑾峰彇鍚姩椤瑰垪琛?  Future<List<StartupItem>> getStartupItems() async {
-    // 妯℃嫙鑾峰彇鍚姩椤瑰垪琛?    await Future.delayed(const Duration(seconds: 1));
+  /// 获取启动项列表
+  Future<List<StartupItem>> getStartupItems() async {
+    // 模拟获取启动项列表
+    await Future.delayed(const Duration(seconds: 1));
     
     return [
       StartupItem(
         id: '1',
-        name: '寰俊',
-        path: 'C:\\Program Files\\WeChat\\WeChat.exe',
+        name: '微信',
+        path: 'C:\Program Files\WeChat\WeChat.exe',
         isEnabled: true,
         type: 'Application',
         score: 60,
-        description: '寰俊鑱婂ぉ杞欢',
+        description: '微信聊天软件',
         size: 1024 * 1024 * 100,
         createTime: DateTime.now().subtract(const Duration(days: 30)),
         modifyTime: DateTime.now().subtract(const Duration(days: 7)),
@@ -107,11 +112,11 @@ import '../models/system_optimization.dart';
       StartupItem(
         id: '2',
         name: 'QQ',
-        path: 'C:\\Program Files\\Tencent\\QQ\\Bin\\QQ.exe',
+        path: 'C:\Program Files\Tencent\QQ\Bin\QQ.exe',
         isEnabled: true,
         type: 'Application',
         score: 55,
-        description: 'QQ鑱婂ぉ杞欢',
+        description: 'QQ聊天软件',
         size: 1024 * 1024 * 120,
         createTime: DateTime.now().subtract(const Duration(days: 60)),
         modifyTime: DateTime.now().subtract(const Duration(days: 15)),
@@ -119,11 +124,11 @@ import '../models/system_optimization.dart';
       StartupItem(
         id: '3',
         name: 'Chrome',
-        path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
         isEnabled: true,
         type: 'Application',
         score: 70,
-        description: 'Google Chrome娴忚鍣?,
+        description: 'Google Chrome浏览器',
         size: 1024 * 1024 * 150,
         createTime: DateTime.now().subtract(const Duration(days: 90)),
         modifyTime: DateTime.now().subtract(const Duration(days: 5)),
@@ -131,9 +136,9 @@ import '../models/system_optimization.dart';
     ];
   }
   
-  /// 鑾峰彇鏈嶅姟鍒楄〃
+  /// 获取服务列表
   Future<List<ServiceItem>> getServices() async {
-    // 妯℃嫙鑾峰彇鏈嶅姟鍒楄〃
+    // 模拟获取服务列表
     await Future.delayed(const Duration(seconds: 1));
     
     return [
@@ -141,41 +146,41 @@ import '../models/system_optimization.dart';
         id: '1',
         name: 'wuauserv',
         displayName: 'Windows Update',
-        description: '鍚敤妫€娴嬨€佷笅杞藉拰瀹夎Windows鏇存柊銆傚鏋滄鏈嶅姟琚鐢紝杩欏彴璁＄畻鏈哄皢鏃犳硶浣跨敤Windows Update鎴栧叾鑷姩鏇存柊鍔熻兘锛屼笖杩欎簺绋嬪簭灏嗘棤娉曚娇鐢╓indows Update浠ｇ悊(WUA)銆?,
+        description: '启用检测、下载和安装Windows更新。如果此服务被禁用，这台计算机将无法使用Windows Update或其自动更新功能，并且这些程序将无法使用Windows Update代理(WUA)。',
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         score: 80,
-        path: 'C:\\Windows\\system32\\svchost.exe -k netsvcs',
+        path: 'C:\Windows\system32\svchost.exe -k netsvcs',
         processId: 1234,
       ),
       ServiceItem(
         id: '2',
         name: 'BITS',
         displayName: 'Background Intelligent Transfer Service',
-        description: '浣跨敤绌洪棽缃戠粶甯﹀鍦ㄥ悗鍙颁紶杈撴枃浠躲€傚鏋滄湇鍔¤绂佺敤锛屼緥濡俉indows Update鍜孧SN Explorer鐨勫姛鑳藉皢鏃犳硶鑷姩涓嬭浇绋嬪簭鍜屽叾浠栦俊鎭€?,
+        description: '使用空闲网络带宽在后台传输文件。如果服务被禁用，例如Windows Update和MSN Explorer的功能将无法自动下载程序和其他信息，并且这些程序将无法使用Windows Update代理(WUA)。',
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         score: 75,
-        path: 'C:\\Windows\\system32\\svchost.exe -k netsvcs',
+        path: 'C:\Windows\system32\svchost.exe -k netsvcs',
         processId: 5678,
       ),
       ServiceItem(
         id: '3',
         name: 'PrintSpooler',
         displayName: 'Print Spooler',
-        description: '灏嗘枃浠跺姞杞藉埌鍐呭瓨涓互渚跨◢鍚庢墦鍗般€?,
+        description: '将文件加载到内存中以便稍后打印。',
         status: ServiceStatus.stopped,
         startupType: ServiceStartupType.manual,
         score: 40,
-        path: 'C:\\Windows\\system32\\spoolsv.exe',
+        path: 'C:\Windows\system32\spoolsv.exe',
         processId: null,
       ),
     ];
   }
   
-  /// 鑾峰彇缃戠粶淇℃伅
+  /// 获取网络信息
   Future<NetworkInfo> getNetworkInfo() async {
-    // 妯℃嫙鑾峰彇缃戠粶淇℃伅
+    // 模拟获取网络信息
     await Future.delayed(const Duration(seconds: 1));
     
     return NetworkInfo(
@@ -187,7 +192,7 @@ import '../models/system_optimization.dart';
       score: 85,
       adapters: [
         NetworkAdapter(
-          name: 'WiFi閫傞厤鍣?,
+          name: 'WiFi适配器',
           description: 'Intel(R) Dual Band Wireless-AC 8265',
           isEnabled: true,
           ipAddresses: ['192.168.1.100', 'fe80::1234:5678:9abc:def0'],
@@ -195,7 +200,7 @@ import '../models/system_optimization.dart';
           speed: 867,
         ),
         NetworkAdapter(
-          name: '浠ュお缃戦€傞厤鍣?,
+          name: '以太网适配器',
           description: 'Realtek PCIe GbE Family Controller',
           isEnabled: false,
           ipAddresses: [],
@@ -206,9 +211,9 @@ import '../models/system_optimization.dart';
     );
   }
   
-  /// 鑾峰彇绯荤粺璁剧疆
+  /// 获取系统设置
   Future<SystemSettings> getSystemSettings() async {
-    // 妯℃嫙鑾峰彇绯荤粺璁剧疆
+    // 模拟获取系统设置
     await Future.delayed(const Duration(seconds: 1));
     
     return SystemSettings(
@@ -225,20 +230,20 @@ import '../models/system_optimization.dart';
         plans: [
           PowerPlan(
             id: '1',
-            name: '骞宠　',
-            description: '鍦ㄦ€ц兘鍜岃兘鑰椾箣闂村彇寰楀钩琛?,
+            name: '平衡',
+            description: '在性能和能耗之间取得平衡',
             isActive: true,
           ),
           PowerPlan(
             id: '2',
-            name: '楂樻€ц兘',
-            description: '浼樺厛鑰冭檻鎬ц兘锛岃兘鑰楄緝楂?,
+            name: '高性能',
+            description: '优先考虑性能，能耗较高',
             isActive: false,
           ),
           PowerPlan(
             id: '3',
-            name: '鑺傝兘',
-            description: '浼樺厛鑰冭檻鑺傝兘锛屾€ц兘杈冧綆',
+            name: '节能',
+            description: '优先考虑节能，性能较低',
             isActive: false,
           ),
         ],
@@ -270,4 +275,3 @@ import '../models/system_optimization.dart';
     );
   }
 }
-

@@ -1,7 +1,7 @@
-﻿/// 鏂囦欢鍚? main.dart
-/// 鐗堟湰: 1.0.6
-/// 鏇存柊鏃ユ湡: 2025-07-25
-/// 鎻忚堪: SysMaster-Pro 搴旂敤绋嬪簭涓诲叆鍙ｆ枃浠讹紝璐熻矗搴旂敤鍒濆鍖栧拰鐣岄潰娓叉煋
+/// 文件名: main.dart
+/// 版本: 1.0.6
+/// 更新日期: 2025-11-30
+/// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +9,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'providers/startup_manager_provider.dart';
 import 'providers/settings_provider.dart';
-import 'modules/log_manager.dart' as log;
+import 'modules/log_manager.dart';
 import 'widgets/side_navigation.dart';
 import 'pages/about_page.dart';
 import 'pages/cleanup_history_page.dart';
@@ -79,9 +79,12 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<void> _initializeApp() async {
     try {
-      log.LogManager.logInfo('SysMaster-Pro 搴旂敤绋嬪簭鍚姩', 'MainApp');
+      // 初始化日志管理器
+      final logManager = LogManager();
+      await logManager.initialize();
+      await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
     } catch (e) {
-      log.LogManager.logError('搴旂敤绋嬪簭鍒濆鍖栧け璐? $e', 'MainApp');
+      print('应用程序初始化失败: $e');
     }
   }
 
@@ -93,18 +96,11 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Row(
-        children: [
-          SideNavigation(
-            selectedIndex: _selectedIndex,
-            onItemSelected: _onItemSelected,
-          ),
-          Expanded(
-            child: _getSelectedScreen(),
-          ),
-        ],
-      ),
+    return SideNavigation(
+      selectedIndex: _selectedIndex,
+      onItemSelected: _onItemSelected,
+      showSideNavOnMobile: true,
+      child: _getSelectedScreen(),
     );
   }
 
@@ -115,27 +111,27 @@ class _MainScreenState extends State<MainScreen> {
       case 1:
         return const PerformanceMonitorPage();
       case 2:
-        return const ProcessManagerPage();
+        return ProcessManagerPage();
       case 3:
-        return const MemoryOptimizerPage();
+        return MemoryOptimizerPage();
       case 4:
-        return const DiskManagementPage();
+        return DiskManagementPage();
       case 5:
-        return const NetworkMonitorPage();
+        return NetworkMonitorPage();
       case 6:
-        return const StartupManagerPage();
+        return StartupManagerPage();
       case 7:
-        return const SystemOptimizationPage();
+        return SystemOptimizationPage();
       case 8:
-        return const LogViewerPage();
+        return LogViewerPage();
       case 9:
-        return const CleanupHistoryPage();
+        return CleanupHistoryPage();
       case 10:
-        return const SettingsPage();
+        return SettingsPage();
       case 11:
-        return const AboutPage();
+        return AboutPage();
       default:
-        return const DashboardPage();
+        return DashboardPage();
     }
   }
 }

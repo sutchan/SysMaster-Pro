@@ -1,31 +1,31 @@
-﻿// 鏂囦欢鍚? process_analyzer_service.dart
-// 鐗堟湰鍙? 1.0.6
-// 鏇存柊鏃ユ湡: 2025-11-30
-// 浣滆€? Sut
-// 鎻忚堪: 杩涚▼鍒嗘瀽鏈嶅姟锛屾彁渚涜繘绋嬮闄╄瘎浼般€佽祫婧愬崰鐢ㄥ垎鏋愮瓑鍔熻兘
+// 文件名: process_analyzer_service.dart
+// 版本: 1.0.6
+// 更新日期: 2025-11-30
+// 作者: Sut
+// 描述: 进程分析服务，提供进程风险评估、资源使用分析等功能
 
 import '../models/process_info.dart';
 import 'process_manager_service.dart';
 
-/// 杩涚▼鍒嗘瀽鏈嶅姟
+/// 进程分析服务
 class ProcessAnalyzerService {
-  /// 璇勪及杩涚▼椋庨櫓
+  /// 评估进程风险
   Future<ProcessRiskAssessment> assessProcessRisk(int pid) async {
-    // TODO: 瀹炵幇杩涚▼椋庨櫓璇勪及閫昏緫
+    // TODO: 实现进程风险评估逻辑
     await Future.delayed(const Duration(milliseconds: 300));
     
     return ProcessRiskAssessment(
-      riskLevel: '浣?,
+      riskLevel: '低',
       riskScore: 25,
-      description: '璇ヨ繘绋嬩负绯荤粺姝ｅ父杩涚▼锛岄闄╄緝浣?,
-      riskFactors: ['杩涚▼璺緞鍦ㄧ郴缁熺洰褰?, '杩涚▼鎵€鏈夎€呬负SYSTEM', '鏃犲紓甯哥綉缁滆繛鎺?],
-      recommendations: ['鏃犻渶鐗规畩澶勭悊', '瀹氭湡鐩戞帶杩涚▼鐘舵€?],
+      description: '该进程为系统正常进程，风险较低',
+      riskFactors: ['进程路径在系统目录', '进程所有者为SYSTEM', '无敏感网络连接'],
+      recommendations: ['无需特殊处理', '定期监控进程状态'],
     );
   }
   
-  /// 鍒嗘瀽璧勬簮鍗犵敤
+  /// 分析资源使用
   Future<ResourceUsageAnalysis> analyzeResourceUsage(int pid) async {
-    // TODO: 瀹炵幇璧勬簮鍗犵敤鍒嗘瀽閫昏緫
+    // TODO: 实现资源使用分析逻辑
     await Future.delayed(const Duration(milliseconds: 400));
     
     return ResourceUsageAnalysis(
@@ -61,14 +61,14 @@ class ProcessAnalyzerService {
     );
   }
   
-  /// 鍒嗘瀽杩涚▼渚濊禆
+  /// 分析进程依赖
   Future<DependencyAnalysis> analyzeDependencies(int pid) async {
-    // TODO: 瀹炵幇杩涚▼渚濊禆鍒嗘瀽閫昏緫
+    // TODO: 实现进程依赖分析逻辑
     await Future.delayed(const Duration(milliseconds: 500));
     
     final ntdllModule = ProcessModule(
       name: 'ntdll.dll',
-      path: 'C:\\Windows\\System32\\ntdll.dll',
+      path: 'C:\Windows\System32\ntdll.dll',
       size: 1024 * 1024 * 2, // 2MB
       version: '10.0.19041.3636',
       description: 'NT Layer DLL',
@@ -76,7 +76,7 @@ class ProcessAnalyzerService {
     
     final kernel32Module = ProcessModule(
       name: 'kernel32.dll',
-      path: 'C:\\Windows\\System32\\kernel32.dll',
+      path: 'C:\Windows\System32\kernel32.dll',
       size: (1024 * 1024 * 1.5).toInt(), // 1.5MB
       version: '10.0.19041.3636',
       description: 'Windows NT Base API Client DLL',
@@ -101,9 +101,9 @@ class ProcessAnalyzerService {
     );
   }
   
-  /// 鐢熸垚杩涚▼鎶ュ憡
+  /// 生成进程报告
   Future<ProcessReport> generateProcessReport(int pid) async {
-    // TODO: 瀹炵幇杩涚▼鎶ュ憡鐢熸垚閫昏緫
+    // TODO: 实现进程报告生成逻辑
     await Future.delayed(const Duration(milliseconds: 600));
     
     final processManagerService = ProcessManagerService();
@@ -122,4 +122,3 @@ class ProcessAnalyzerService {
     );
   }
 }
-

@@ -1,11 +1,12 @@
-﻿/// 鏂囦欢鍚? chart_widget.dart
-/// 鐗堟湰: 1.0.6
-/// 鏇存柊鏃ユ湡: 2025-11-29
-/// 浣滆€? Sut
-/// 鎻忚堪: 鍥捐〃缁勪欢锛屾彁渚涢ゼ鍥俱€佹煴鐘跺浘绛夊浘琛ㄥ睍绀哄姛鑳?import 'package:flutter/material.dart';
+/// 文件名: chart_widget.dart
+/// 版本: 1.0.6
+/// 更新日期: 2025-11-29
+/// 作者: Sut
+/// 描述: 图表组件，提供饼图、柱状图等图表展示功能
+import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
-/// 鍥捐〃鏁版嵁妯″瀷
+/// 图表数据模型
 class ChartData {
   final String label;
   final double value;
@@ -18,7 +19,8 @@ class ChartData {
   });
 }
 
-/// 绠€鍗曢ゼ鍥剧粍浠?class SimplePieChart extends StatelessWidget {
+/// 简单饼图组件
+class SimplePieChart extends StatelessWidget {
   final List<ChartData> data;
   final String? title;
   final bool animate;
@@ -77,7 +79,7 @@ class ChartData {
   }
 }
 
-/// 绠€鍗曟煴鐘跺浘缁勪欢
+/// 简单柱状图组件
 class SimpleBarChart extends StatelessWidget {
   final List<ChartData> data;
   final String? title;
@@ -217,7 +219,8 @@ class SimpleBarChart extends StatelessWidget {
   }
 }
 
-/// 鍥捐〃鍥句緥椤圭粍浠?class ChartLegendItem extends StatelessWidget {
+/// 图表图例项组件
+class ChartLegendItem extends StatelessWidget {
   final Color color;
   final String label;
   final double size;
@@ -246,7 +249,7 @@ class SimpleBarChart extends StatelessWidget {
   }
 }
 
-/// 绠€鍗曟姌绾垮浘缁勪欢
+/// 简单折线图组件
 class SimpleLineChart extends StatelessWidget {
   final List<double> data;
   final String? title;
