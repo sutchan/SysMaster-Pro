@@ -313,6 +313,9 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
     );
   }
   
+  // 选中的进程
+  ProcessInfo? _selectedProcess;
+  
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -321,121 +324,259 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
         builder: (context, provider, child) {
           return Scaffold(
             appBar: AppBar(
-              title: const Text(''),
+              title: const Text('进程管理'),
               actions: [
                 IconButton(
                   icon: const Icon(Icons.refresh),
                   onPressed: () => provider.loadProcesses(),
-                  tooltip: '',
+                  tooltip: '刷新进程列表',
                 ),
               ],
             ),
-            body: Column(
+            body: Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: '搜索进程...',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _searchController.text.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear),
-                              onPressed: () {
-                                _searchController.clear();
-                                provider.setSearchKeyword('');
-                              },
-                            )
-                          : null,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                    ),
-                    onChanged: (value) => provider.setSearchKeyword(value),
-                  ),
-                ),
-                
-                // 
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                // 左侧：进程列表
+                Expanded(
+                  flex: 2,
+                  child: Column(
                     children: [
-                      _buildSortButton(context, ProcessSortType.name, ''),
-                      _buildSortButton(context, ProcessSortType.cpuUsage, 'CPU'),
-                      _buildSortButton(context, ProcessSortType.memoryUsage, ''),
-                      _buildSortButton(context, ProcessSortType.pid, 'PID'),
-                      _buildSortButton(context, ProcessSortType.startTime, ''),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: TextField(
+                          controller: _searchController,
+                          decoration: InputDecoration(
+                            hintText: '搜索进程...',
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: _searchController.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      provider.setSearchKeyword('');
+                                    },
+                                  )
+                                : null,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                          ),
+                          onChanged: (value) => provider.setSearchKeyword(value),
+                        ),
+                      ),
+                      
+                      // 排序按钮
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildSortButton(context, ProcessSortType.name, '名称'),
+                            _buildSortButton(context, ProcessSortType.cpuUsage, 'CPU'),
+                            _buildSortButton(context, ProcessSortType.memoryUsage, '内存'),
+                            _buildSortButton(context, ProcessSortType.pid, 'PID'),
+                            _buildSortButton(context, ProcessSortType.startTime, '启动时间'),
+                          ],
+                        ),
+                      ),
+                      
+                      // 资源统计
+                      if (provider.resourceStats != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(8.0),
+                          color: Theme.of(context).primaryColor.withOpacity(0.1),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              Text('总进程: ${provider.resourceStats!.totalProcesses}'),
+                              Text('运行中: ${provider.resourceStats!.runningProcesses}'),
+                              Text('CPU使用率: ${provider.resourceStats!.totalCpuUsage.toStringAsFixed(1)}%'),
+                              Text('内存使用: ${_formatBytes(provider.resourceStats!.totalMemoryUsage, 2)}'),
+                            ],
+                          ),
+                        ),
+                      ],
+                      
+                      // 进程列表
+                      Expanded(
+                        child: provider.isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : provider.errorMessage != null
+                                ? Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(provider.errorMessage!),
+                                        TextButton(
+                                          onPressed: () => provider.loadProcesses(),
+                                          child: const Text('重新加载'),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : ListView.builder(
+                                    itemCount: provider.processes.length,
+                                    itemBuilder: (context, index) {
+                                      final process = provider.processes[index];
+                                      final isSelected = _selectedProcess?.pid == process.pid;
+                                      
+                                      return Card(
+                                        margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                                        color: isSelected ? Theme.of(context).primaryColor.withOpacity(0.1) : null,
+                                        child: ListTile(
+                                          leading: CircleAvatar(
+                                            backgroundColor: _getStatusColor(process.status),
+                                            radius: 12,
+                                          ),
+                                          title: Text(process.name),
+                                          subtitle: Text('PID: ${process.pid} | ${process.username}'),
+                                          trailing: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text('${process.cpuUsage.toStringAsFixed(1)}%'),
+                                              const SizedBox(width: 16),
+                                              Text(_formatBytes(process.memoryUsage, 1)),
+                                            ],
+                                          ),
+                                          onTap: () {
+                                            setState(() {
+                                              _selectedProcess = process;
+                                            });
+                                          },
+                                          onLongPress: () => _showProcessMenu(context, process),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                      ),
                     ],
                   ),
                 ),
                 
-                // 
-                if (provider.resourceStats != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(8.0),
-                    color: Theme.of(context).primaryColor.withOpacity(0.1),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        Text(': ${provider.resourceStats!.totalProcesses}'),
-                        Text('? ${provider.resourceStats!.runningProcesses}'),
-                        Text('CPU ? ${provider.resourceStats!.totalCpuUsage.toStringAsFixed(1)}%'),
-                        Text(': ${_formatBytes(provider.resourceStats!.totalMemoryUsage, 2)}'),
-                      ],
-                    ),
-                  ),
-                ],
-                
-                // 
+                // 右侧：进程详情
                 Expanded(
-                  child: provider.isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : provider.errorMessage != null
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(provider.errorMessage!),
-                                  TextButton(
-                                    onPressed: () => provider.loadProcesses(),
-                                    child: const Text(''),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : ListView.builder(
-                              itemCount: provider.processes.length,
-                              itemBuilder: (context, index) {
-                                final process = provider.processes[index];
-                                return Card(
-                                  margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                                  child: ListTile(
-                                    leading: CircleAvatar(
-                                      backgroundColor: _getStatusColor(process.status),
-                                      radius: 12,
-                                    ),
-                                    title: Text(process.name),
-                                    subtitle: Text('PID: ${process.pid} | ${process.username}'),
-                                    trailing: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text('${process.cpuUsage.toStringAsFixed(1)}%'),
-                                        const SizedBox(width: 16),
-                                        Text(_formatBytes(process.memoryUsage, 1)),
-                                      ],
-                                    ),
-                                    onTap: () => _showProcessMenu(context, process),
-                                  ),
-                                );
-                              },
+                  flex: 1,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border(left: BorderSide(color: Colors.grey.shade300, width: 1)),
+                    ),
+                    child: _selectedProcess != null
+                        ? _buildProcessDetails(_selectedProcess!)
+                        : const Center(
+                            child: Text(
+                              '请选择一个进程查看详情',
+                              style: TextStyle(color: Colors.grey),
                             ),
+                          ),
+                  ),
                 ),
               ],
             ),
           );
         },
       ),
+    );
+  }
+  
+  /// 构建进程详情面板
+  Widget _buildProcessDetails(ProcessInfo process) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 进程基本信息
+          Text(
+            process.name,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'PID: ${process.pid}',
+            style: const TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+          const SizedBox(height: 16),
+          
+          // 进程状态
+          _buildDetailSection('状态信息', [
+            _buildDetailRow('状态', _getStatusText(process.status)),
+            _buildDetailRow('优先级', _getPriorityText(process.priority)),
+            _buildDetailRow('用户名', process.username),
+            _buildDetailRow('启动时间', process.startTime.toString()),
+          ]),
+          
+          // 资源使用
+          _buildDetailSection('资源使用', [
+            _buildDetailRow('CPU使用率', '${process.cpuUsage.toStringAsFixed(1)}%'),
+            _buildDetailRow('内存使用', _formatBytes(process.memoryUsage, 2)),
+          ]),
+          
+          // 文件信息
+          _buildDetailSection('文件信息', [
+            _buildDetailRow('文件路径', process.path),
+            _buildDetailRow('描述', process.description),
+          ]),
+          
+          // 操作按钮
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () => _terminateProcess(context, process),
+                icon: const Icon(Icons.stop),
+                label: const Text('终止进程'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed: () => _showPriorityDialog(context, process),
+                icon: const Icon(Icons.speed),
+                label: const Text('设置优先级'),
+              ),
+              if (process.status == ProcessStatus.running) ...[
+                ElevatedButton.icon(
+                  onPressed: () => _suspendProcess(context, process),
+                  icon: const Icon(Icons.pause),
+                  label: const Text('暂停'),
+                ),
+              ] else ...[
+                ElevatedButton.icon(
+                  onPressed: () => _resumeProcess(context, process),
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('恢复'),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+  
+  /// 构建详情分组
+  Widget _buildDetailSection(String title, List<Widget> children) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 16),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12.0),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(8.0),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
+        ),
+      ],
     );
   }
   

@@ -329,8 +329,8 @@ class DiskAnalyzerService {
     int processedFiles = 0;
     
     // 
-    void countFiles(String path) {
-      final dir = Directory(path);
+    void countFiles(String dirPath) {
+      final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
       
       for (var entity in entities) {
