@@ -484,7 +484,7 @@ class DiskAnalyzerService {
       
       // 代码文件类型
       if (['dart', 'java', 'cpp', 'c', 'cs', 'js', 'ts', 'html', 'css', 'py', 'php', 'go', 'rb'].contains(extension)) {
-        return FileTypeCategory.document;
+        return FileTypeCategory.code;
       }
       
       // 系统文件类型
@@ -551,7 +551,7 @@ class DiskAnalyzerService {
         distributions.add(FileTypeDistribution(
           category: category,
           extensions: extensions,
-          totalSize: totalSize,
+          totalSize: categoryTotalSize,
           fileCount: fileCount,
           percentage: percentage,
         ));

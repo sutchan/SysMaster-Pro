@@ -1,5 +1,5 @@
 // 文件名: network_diagnostic_service.dart
-// 版本: 1.0.6
+// 版本: 1.0.7
 // 更新日期: 2025-11-30
 // 作者: Sut
 // 描述: 网络诊断服务，提供网络连通性测试、速度测试、故障诊断和配置检查功能
@@ -218,46 +218,27 @@ class NetworkDiagnosticService {
       final configCheckResult = await checkNetworkConfig();
       
       // 生成报告摘要
-      String summary = '网络诊断报告
-';
-      summary += '====================================
-';
-      summary += '报告 ID: $reportId
-';
-      summary += '生成时间: ${createdAt.toLocal().toString()}
-';
-      summary += '====================================
-';
-      summary += 'Ping 测试结果: ${pingResult.lossRate < 10 ? '良好' : '较差'}
-';
-      summary += '平均延迟: ${pingResult.avgLatency.toStringAsFixed(1)} ms
-';
-      summary += '丢包率: ${pingResult.lossRate.toStringAsFixed(1)}%
-';
-      summary += '====================================
-';
-      summary += '下载速度: ${speedTestResult.downloadSpeed.toStringAsFixed(1)} Mbps
-';
-      summary += '上传速度: ${speedTestResult.uploadSpeed.toStringAsFixed(1)} Mbps
-';
-      summary += '网络延迟: ${speedTestResult.latency.toStringAsFixed(1)} ms
-';
-      summary += '====================================
-';
-      summary += '网络状态: ${diagnosticResult.isHealthy ? '健康' : '异常'}
-';
+      String summary = '网络诊断报告\n';
+      summary += '====================================\n';
+      summary += '报告 ID: $reportId\n';
+      summary += '生成时间: ${createdAt.toLocal().toString()}\n';
+      summary += '====================================\n';
+      summary += 'Ping 测试结果: ${pingResult.lossRate < 10 ? '良好' : '较差'}\n';
+      summary += '平均延迟: ${pingResult.avgLatency.toStringAsFixed(1)} ms\n';
+      summary += '丢包率: ${pingResult.lossRate.toStringAsFixed(1)}%\n';
+      summary += '====================================\n';
+      summary += '下载速度: ${speedTestResult.downloadSpeed.toStringAsFixed(1)} Mbps\n';
+      summary += '上传速度: ${speedTestResult.uploadSpeed.toStringAsFixed(1)} Mbps\n';
+      summary += '网络延迟: ${speedTestResult.latency.toStringAsFixed(1)} ms\n';
+      summary += '====================================\n';
+      summary += '网络状态: ${diagnosticResult.isHealthy ? '健康' : '异常'}\n';
       if (diagnosticResult.issues.isNotEmpty) {
-        summary += '发现问题: ${diagnosticResult.issues.join(', ')}
-';
+        summary += '发现问题: ${diagnosticResult.issues.join(', ')}\n';
       }
-      summary += '====================================
-';
-      summary += 'IP 配置: ${configCheckResult.isIpConfigValid ? '正常' : '异常'}
-';
-      summary += 'DNS 配置: ${configCheckResult.isDnsConfigValid ? '正常' : '异常'}
-';
-      summary += '网关配置: ${configCheckResult.isGatewayValid ? '正常' : '异常'}
-';
+      summary += '====================================\n';
+      summary += 'IP 配置: ${configCheckResult.isIpConfigValid ? '正常' : '异常'}\n';
+      summary += 'DNS 配置: ${configCheckResult.isDnsConfigValid ? '正常' : '异常'}\n';
+      summary += '网关配置: ${configCheckResult.isGatewayValid ? '正常' : '异常'}\n';
       
       return DiagnosticReport(
         reportId: reportId,
