@@ -1,17 +1,16 @@
-﻿/// :? network_monitor_page.dart
-/// : 1.0.6
-/// : 2025-11-30
-/// : Sut
-/// : 
+/// 文件: network_monitor_page.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: 网络监控页面，显示网络速度、流量和连接信息
+
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:sysmaster_pro/models/network_info.dart';
-import 'package:sysmaster_pro/services/network_monitor_service.dart';
-import 'package:sysmaster_pro/providers/network_monitor_provider.dart';
+import '../models/network_info.dart';
+import '../services/network_monitor_service.dart';
 import '../modules/log_manager.dart';
 
-/// 
+/// 网络监控页面
 class NetworkMonitorPage extends StatefulWidget {
   const NetworkMonitorPage({super.key});
 
@@ -20,24 +19,37 @@ class NetworkMonitorPage extends StatefulWidget {
 }
 
 class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
-  // ?  TimeRange _selectedTimeRange = TimeRange.lastHour;
+  // 时间范围选择
+  TimeRange _selectedTimeRange = TimeRange.lastHour;
   
-  // 
+  // 历史速度数据
   List<NetworkSpeed> _historicalSpeedData = [];
   
-  // ?  late final NetworkMonitorService _networkMonitorService;
+  // 网络监控服务
+  late final NetworkMonitorService _networkMonitorService;
   
+  // 网络连接列表
+  List<NetworkConnection> _networkConnections = [];
+  
+  // 网络适配器列表
+  List<NetworkAdapter> _networkAdapters = [];
+  
+  // 是否正在加载
+  bool _isLoading = false;
+
   @override
   void initState() {
     super.initState();
     _networkMonitorService = NetworkMonitorService();
     _loadHistoricalData();
+    _loadNetworkConnections();
+    _loadNetworkAdapters();
     
-    // 
+    // 监听网络速度变化
     _networkMonitorService.networkSpeedStream.listen((speed) {
       setState(() {
         _historicalSpeedData.add(speed);
-        // ?0
+        // 只保留最近60个数据点
         if (_historicalSpeedData.length > 60) {
           _historicalSpeedData.removeAt(0);
         }
@@ -45,17 +57,45 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
     });
   }
   
-  /// 
+  /// 加载历史数据
   Future<void> _loadHistoricalData() async {
     try {
       await _networkMonitorService.getNetworkTraffic(_selectedTimeRange);
-      // stream?    } catch (e) {
+      // 实际应用中应该从服务获取历史数据
+    } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'NetworkMonitorPage');
+      await logManager.logError('加载历史数据失败: $e', 'NetworkMonitorPage');
     }
   }
   
-  /// ?  Widget _buildTimeRangeSelector() {
+  /// 加载网络连接
+  Future<void> _loadNetworkConnections() async {
+    try {
+      final connections = await _networkMonitorService.getNetworkConnections();
+      setState(() {
+        _networkConnections = connections;
+      });
+    } catch (e) {
+      final logManager = LogManager();
+      await logManager.logError('加载网络连接失败: $e', 'NetworkMonitorPage');
+    }
+  }
+  
+  /// 加载网络适配器
+  Future<void> _loadNetworkAdapters() async {
+    try {
+      final adapters = await _networkMonitorService.getNetworkAdapters();
+      setState(() {
+        _networkAdapters = adapters;
+      });
+    } catch (e) {
+      final logManager = LogManager();
+      await logManager.logError('加载网络适配器失败: $e', 'NetworkMonitorPage');
+    }
+  }
+  
+  /// 构建时间范围选择器
+  Widget _buildTimeRangeSelector() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -85,35 +125,35 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
     );
   }
   
-  /// 
+  /// 获取时间范围文本
   String _getTimeRangeText(TimeRange range) {
     switch (range) {
       case TimeRange.lastMinute:
-        return '1';
+        return '1分钟';
       case TimeRange.last5Minutes:
-        return '5';
+        return '5分钟';
       case TimeRange.last15Minutes:
-        return '15';
+        return '15分钟';
       case TimeRange.lastHour:
-        return '1';
+        return '1小时';
       case TimeRange.lastDay:
-        return '1?;
+        return '1天';
     }
   }
   
-  /// 
+  /// 构建网络速度图表
   Widget _buildNetworkSpeedChart() {
     if (_historicalSpeedData.isEmpty) {
-      return const Center(child: Text(''));
+      return const Center(child: Text('暂无数据'));
     }
     
-    // 
+    // 准备图表数据
     List<FlSpot> downloadSpots = [];
     List<FlSpot> uploadSpots = [];
     
     for (int i = 0; i < _historicalSpeedData.length; i++) {
       final speed = _historicalSpeedData[i];
-      // B/s
+      // 转换为KB/s
       final downloadSpeed = speed.downloadSpeed / 1024;
       final uploadSpeed = speed.uploadSpeed / 1024;
       
@@ -151,160 +191,187 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
                 },
               ),
             ),
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           ),
           borderData: FlBorderData(
             show: true,
-            border: Border.all(color: const Color(0xff37434d), width: 1),
+            border: Border.all(color: Colors.grey[300]!),
           ),
-          minX: 0,
-          maxX: (_historicalSpeedData.length - 1).toDouble(),
-          minY: 0,
-          maxY: _getMaxSpeed(downloadSpots, uploadSpots),
           lineBarsData: [
-            // ?            LineChartBarData(
+            LineChartBarData(
               spots: downloadSpots,
               isCurved: true,
               color: Colors.blue,
               barWidth: 2,
               isStrokeCapRound: true,
               dotData: const FlDotData(show: false),
-              belowBarData: BarAreaData(show: false),
+              belowBarData: BarAreaData(
+                show: true,
+                color: Colors.blue.withOpacity(0.1),
+              ),
+              title: '下载速度',
             ),
-            // ?            LineChartBarData(
+            LineChartBarData(
               spots: uploadSpots,
               isCurved: true,
               color: Colors.green,
               barWidth: 2,
               isStrokeCapRound: true,
               dotData: const FlDotData(show: false),
-              belowBarData: BarAreaData(show: false),
+              belowBarData: BarAreaData(
+                show: true,
+                color: Colors.green.withOpacity(0.1),
+              ),
+              title: '上传速度',
             ),
           ],
+          minY: 0,
+          maxY: 100,
         ),
       ),
     );
   }
   
-  /// 
-  double _getMaxSpeed(List<FlSpot> downloadSpots, List<FlSpot> uploadSpots) {
-    double max = 0;
-    
-    for (var spot in downloadSpots) {
-      if (spot.y > max) max = spot.y;
-    }
-    
-    for (var spot in uploadSpots) {
-      if (spot.y > max) max = spot.y;
-    }
-    
-    // 10%?    return max * 1.1;
-  }
-  
-  /// 
-  Widget _buildChartLegend() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Row(
-          children: [
-            Container(width: 12, height: 12, color: Colors.blue),
-            const SizedBox(width: 4),
-            const Text(''),
-          ],
+  /// 构建网络连接列表
+  Widget _buildNetworkConnectionsList() {
+    return Expanded(
+      child: Card(
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '网络连接',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: _networkConnections.length,
+                  itemBuilder: (context, index) {
+                    final connection = _networkConnections[index];
+                    return ListTile(
+                      title: Text('${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}'),
+                      subtitle: Text('${connection.protocol.toString().split('.').last} - ${connection.processName} (PID: ${connection.processId})'),
+                      trailing: Text(connection.status.toString().split('.').last),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton.icon(
+                onPressed: _loadNetworkConnections,
+                icon: const Icon(Icons.refresh),
+                label: const Text('刷新'),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(width: 20),
-        Row(
-          children: [
-            Container(width: 12, height: 12, color: Colors.green),
-            const SizedBox(width: 4),
-            const Text(''),
-          ],
-        ),
-      ],
+      ),
     );
   }
   
+  /// 构建网络适配器列表
+  Widget _buildNetworkAdaptersList() {
+    return Expanded(
+      child: Card(
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '网络适配器',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: _networkAdapters.length,
+                  itemBuilder: (context, index) {
+                    final adapter = _networkAdapters[index];
+                    return ListTile(
+                      title: Text(adapter.name),
+                      subtitle: Text(adapter.description),
+                      trailing: Switch(
+                        value: adapter.status == AdapterStatus.enabled,
+                        onChanged: (value) async {
+                          await _networkMonitorService.setAdapterEnabled(adapter.id, value);
+                          _loadNetworkAdapters();
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton.icon(
+                onPressed: _loadNetworkAdapters,
+                icon: const Icon(Icons.refresh),
+                label: const Text('刷新'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(''),
+        title: const Text('网络监控'),
+        elevation: 0,
+        toolbarHeight: 48,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            // 时间范围选择器
+            _buildTimeRangeSelector(),
+            const SizedBox(height: 12),
+            
+            // 网络速度图表
+            Card(
+              elevation: 2,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '网络速度',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildNetworkSpeedChart(),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             
-            // ?            _buildTimeRangeSelector(),
-            const SizedBox(height: 16),
-            
-            // 
-            _buildChartLegend(),
-            const SizedBox(height: 8),
-            
-            // 
-            _buildNetworkSpeedChart(),
-            const SizedBox(height: 24),
-            
-            // 
-            Consumer<NetworkMonitorProvider>(
-              builder: (context, provider, child) {
-                final networkSpeed = provider.networkSpeed;
-                if (networkSpeed == null) {
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: const Text(''),
-                    ),
-                  );
-                }
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        Column(
-                          children: [
-                            const Text(''),
-                            const SizedBox(height: 8),
-                            Text(
-                              '${(networkSpeed.downloadSpeed / 1024).toStringAsFixed(1)} KB/s',
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.blue,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Column(
-                          children: [
-                            const Text(''),
-                            const SizedBox(height: 8),
-                            Text(
-                              '${(networkSpeed.uploadSpeed / 1024).toStringAsFixed(1)} KB/s',
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.green,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+            // 网络连接和适配器列表
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      _buildNetworkConnectionsList(),
+                      const SizedBox(height: 12),
+                      _buildNetworkAdaptersList(),
+                    ],
                   ),
-                );
-              },
+                ),
+              ],
             ),
           ],
         ),

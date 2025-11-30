@@ -1,10 +1,10 @@
-/// 文件: network_info.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-01
-/// 描述: 网络信息相关模型定义
-/// 作者: Sut
+﻿/// : network_info.dart
+/// : 1.0.8
+/// : 2025-12-01
+/// : 
+/// : Sut
 
-/// 网络速度模型
+/// 
 class NetworkSpeed {
   final int downloadSpeed;
   final int uploadSpeed;
@@ -17,7 +17,7 @@ class NetworkSpeed {
   });
 }
 
-/// 网络流量模型
+/// 
 class NetworkTraffic {
   final int totalDownload;
   final int totalUpload;
@@ -30,7 +30,7 @@ class NetworkTraffic {
   });
 }
 
-/// 网络连接模型
+/// 
 class NetworkConnection {
   final String id;
   final String localIp;
@@ -57,7 +57,7 @@ class NetworkConnection {
   });
 }
 
-/// 网络适配器模型
+/// 
 class NetworkAdapter {
   final String id;
   final String name;
@@ -86,7 +86,7 @@ class NetworkAdapter {
   });
 }
 
-/// 时间范围枚举
+/// 
 enum TimeRange {
   lastMinute,
   last5Minutes,
@@ -95,7 +95,7 @@ enum TimeRange {
   lastDay,
 }
 
-/// 网络协议枚举
+/// 
 enum NetworkProtocol {
   tcp,
   udp,
@@ -103,7 +103,7 @@ enum NetworkProtocol {
   other,
 }
 
-/// 连接状态枚举
+/// 
 enum ConnectionStatus {
   established,
   listening,
@@ -112,14 +112,14 @@ enum ConnectionStatus {
   closed,
 }
 
-/// 适配器状态枚举
+/// 
 enum AdapterStatus {
   enabled,
   disabled,
   disconnected,
 }
 
-/// 端口信息模型
+/// 
 class PortInfo {
   final String ipAddress;
   final int port;
@@ -138,7 +138,7 @@ class PortInfo {
   });
 }
 
-/// 端口范围模型
+/// 
 class PortRange {
   final int startPort;
   final int endPort;
@@ -149,14 +149,14 @@ class PortRange {
   });
 }
 
-/// 扫描类型枚举
+/// 
 enum ScanType {
   fast,
   full,
   custom,
 }
 
-/// 端口占用信息模型
+/// 
 class PortOccupancy {
   final int port;
   final NetworkProtocol protocol;
@@ -175,7 +175,7 @@ class PortOccupancy {
   });
 }
 
-/// 端口转发规则模型
+/// 
 class PortForwardingRule {
   final String id;
   final String name;
@@ -204,7 +204,7 @@ class PortForwardingRule {
   });
 }
 
-/// Ping 测试结果模型
+/// Ping 
 class PingResult {
   final String host;
   final int packetCount;
@@ -233,7 +233,7 @@ class PingResult {
   });
 }
 
-/// 速度测试结果模型
+/// 
 class SpeedTestResult {
   final double downloadSpeed;
   final double uploadSpeed;
@@ -256,7 +256,7 @@ class SpeedTestResult {
   });
 }
 
-/// 网络诊断结果模型
+/// 
 class DiagnosticResult {
   final bool isHealthy;
   final List<String> issues;
@@ -273,7 +273,7 @@ class DiagnosticResult {
   });
 }
 
-/// 网络配置检查结果模型
+/// 
 class ConfigCheckResult {
   final bool isIpConfigValid;
   final bool isDnsConfigValid;
@@ -290,7 +290,7 @@ class ConfigCheckResult {
   });
 }
 
-/// 网络诊断报告模型
+/// 
 class DiagnosticReport {
   final String reportId;
   final DateTime createdAt;

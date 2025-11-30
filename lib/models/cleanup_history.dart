@@ -1,25 +1,25 @@
 ﻿// cleanup_history.dart
-// 版本: 1.0.0
-// 更新日期: 2025-11-30
-// 清理历史鏁版嵁妯″瀷
+// : 1.0.0
+// : 2025-11-30
+// 
 
 
 
-/// 娓呯悊绫诲瀷鏋氫妇
+/// 
 enum CleanupType {
-  memory,    // 鍐呭瓨娓呯悊
-  disk,      // 纾佺洏娓呯悊
-  registry,  // 娉ㄥ唽琛ㄦ竻鐞?  all,       // 鍏ㄩ噺娓呯悊
+  memory,    // 
+  disk,      // 
+  registry,  //   all,       // 
 }
 
-/// 娓呯悊绾у埆鏋氫妇
+/// 
 enum CleanupLevel {
-  light,     // 杞诲害娓呯悊
-  medium,    // 涓害娓呯悊
-  deep,      // 娣卞害娓呯悊
+  light,     // 
+  medium,    // 
+  deep,      // 
 }
 
-/// 清理历史璁板綍绫?class CleanupHistory {
+/// class CleanupHistory {
   final String id;
   final DateTime timestamp;
   final CleanupType type;
@@ -29,7 +29,7 @@ enum CleanupLevel {
   final Duration duration;
   final String? details;
 
-  /// 鏋勯€犲嚱鏁?  CleanupHistory({
+  ///   CleanupHistory({
     required this.id,
     required this.timestamp,
     required this.type,
@@ -40,7 +40,7 @@ enum CleanupLevel {
     this.details,
   });
 
-  /// 浠嶫SON鏄犲皠鍒涘缓CleanupHistory瀹炰緥
+  /// JSONCleanupHistory
   factory CleanupHistory.fromJson(Map<String, dynamic> json) {
     return CleanupHistory(
       id: json['id'],
@@ -54,7 +54,7 @@ enum CleanupLevel {
     );
   }
 
-  /// 杞崲涓篔SON鏄犲皠
+  /// JSON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -69,14 +69,14 @@ enum CleanupLevel {
   }
 }
 
-/// 清理历史缁熻淇℃伅绫?class CleanupHistoryStats {
+/// class CleanupHistoryStats {
   final int totalCleanups;
   final int successfulCleanups;
   final int failedCleanups;
   final int totalFreedSpace;
   final Duration averageDuration;
 
-  /// 鏋勯€犲嚱鏁?  CleanupHistoryStats({
+  ///   CleanupHistoryStats({
     required this.totalCleanups,
     required this.successfulCleanups,
     required this.failedCleanups,
@@ -84,7 +84,7 @@ enum CleanupLevel {
     required this.averageDuration,
   });
 
-  /// 浠庢竻鐞嗗巻鍙插垪琛ㄨ绠楃粺璁′俊鎭?  factory CleanupHistoryStats.fromHistoryList(List<CleanupHistory> historyList) {
+  ///   factory CleanupHistoryStats.fromHistoryList(List<CleanupHistory> historyList) {
     if (historyList.isEmpty) {
       return CleanupHistoryStats(
         totalCleanups: 0,

@@ -1,12 +1,12 @@
-﻿// :? about_page.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : 
+/// 文件: about_page.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 描述: 关于页面，显示应用程序的基本信息
+/// 作者: Sut
 
 import 'package:flutter/material.dart';
 
-/// 
+/// 关于页面
 class AboutPage extends StatelessWidget {
   const AboutPage({Key? key}) : super(key: key);
 
@@ -14,7 +14,7 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(''),
+        title: const Text('关于'),
       ),
       body: Center(
         child: Padding(
@@ -22,7 +22,7 @@ class AboutPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // 
+              // 应用图标
               const CircleAvatar(
                 radius: 60,
                 backgroundColor: Colors.blue,
@@ -34,7 +34,8 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               
-              // ?              const Text(
+              // 应用名称和版本
+              const Text(
                 'SysMaster-Pro',
                 style: TextStyle(
                   fontSize: 24,
@@ -43,7 +44,7 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                ' 1.0.7',
+                '版本 1.0.8',
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey,
@@ -51,9 +52,9 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               
-              // 
+              // 应用描述
               Text(
-                'SysMaster-Pro  Windows ?,
+                'SysMaster-Pro 是一款专业的 Windows 系统优化工具，提供全面的系统管理和优化功能。',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -62,8 +63,9 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               
-              // :?              Text(
-                ': Sut',
+              // 作者信息
+              Text(
+                '作者: Sut',
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
@@ -80,9 +82,9 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               
-              // 
+              // 版权信息
               Text(
-                ' 2025 SysMaster-Pro. ?,
+                '© 2025 SysMaster-Pro. 保留所有权利.',
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey[500],
@@ -95,4 +97,3 @@ class AboutPage extends StatelessWidget {
     );
   }
 }
-

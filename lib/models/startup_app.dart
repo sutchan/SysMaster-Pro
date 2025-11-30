@@ -1,10 +1,10 @@
-﻿// 鏂囦欢鍚? startup_app.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 鍚姩搴旂敤妯″瀷瀹氫箟
+﻿// ? startup_app.dart
+// : 1.0.7
+// : 2025-11-30
+// : Sut
+// : 
 
-/// 鍚姩搴旂敤妯″瀷
+/// 
 class StartupApp {
   final String id;
   final String name;
@@ -24,7 +24,7 @@ class StartupApp {
     this.startupLocation,
   });
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// SON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -37,7 +37,7 @@ class StartupApp {
     };
   }
 
-  /// 浠嶫SON鏍煎紡鍒涘缓
+  /// SON
   factory StartupApp.fromJson(Map<String, dynamic> json) {
     return StartupApp(
       id: json['id'] as String,

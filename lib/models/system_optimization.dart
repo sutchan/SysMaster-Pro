@@ -1,20 +1,20 @@
-﻿// 鏂囦欢鍚? system_optimization.dart
-// 版本: 1.0.7
-// 更新日期: 2025-11-30
-// 作者: Sut
-// 描述: 系统优化鐩稿叧妯″瀷瀹氫箟
+﻿// ? system_optimization.dart
+// : 1.0.7
+// : 2025-11-30
+// : Sut
+// : 
 
-import 'package:flutter/material.dart'; // 瀵煎叆TimeOfDay
-import 'task_scheduler.dart'; // 瀵煎叆浠诲姟璋冨害鐩稿叧妯″瀷
+import 'package:flutter/material.dart'; // TimeOfDay
+import 'task_scheduler.dart'; // 
 
-/// 瑙嗚鏁堟灉绾у埆鏋氫妇
+/// 
 enum VisualEffectsLevel {
-  full,    // 瀹屾暣瑙嗚鏁堟灉
-  basic,   // 鍩烘湰瑙嗚鏁堟灉
-  minimal, // 鏈€灏忚瑙夋晥鏋?  off,     // 鍏抽棴瑙嗚鏁堟灉
+  full,    // 
+  basic,   // 
+  minimal, // ?  off,     // 
 }
 
-/// 瑙嗚鏁堟灉设置妯″瀷
+/// 
 class VisualEffectsSettings {
   final bool enabled;
   final VisualEffectsLevel level;
@@ -33,7 +33,7 @@ class VisualEffectsSettings {
   });
 }
 
-/// 鐢垫簮璁″垝妯″瀷
+/// 
 class PowerPlan {
   final String id;
   final String name;
@@ -46,7 +46,7 @@ class PowerPlan {
   });
 }
 
-/// 鐢垫簮设置妯″瀷
+/// 
 class PowerSettings {
   final String currentPlan;
   final List<PowerPlan> plans;
@@ -57,7 +57,7 @@ class PowerSettings {
   });
 }
 
-/// 鍚姩搴旂敤妯″瀷
+/// 
 class StartupApp {
   final String id;
   final String name;
@@ -76,7 +76,7 @@ class StartupApp {
 
 
 
-/// 绯荤粺淇濇姢设置妯″瀷
+/// 
 class SystemProtectionSettings {
   final bool enabled;
   final int diskSpaceUsage;
@@ -89,14 +89,14 @@ class SystemProtectionSettings {
   });
 }
 
-/// 杩樺師鐐圭被鍨嬫灇涓?enum RestorePointType {
+/// ?enum RestorePointType {
   systemUpdate,
   applicationInstall,
   manual,
   systemCheckpoint,
 }
 
-/// 杩樺師鐐规ā鍨?class RestorePoint {
+/// ?class RestorePoint {
   final String id;
   final String name;
   final DateTime date;
@@ -110,7 +110,7 @@ class SystemProtectionSettings {
   });
 }
 
-/// 绯荤粺设置妯″瀷
+/// 
 class SystemSettings {
   final VisualEffectsSettings visualEffects;
   final PowerSettings powerSettings;
@@ -127,7 +127,7 @@ class SystemSettings {
   });
 }
 
-/// 系统优化寤鸿妯″瀷
+/// 
 class OptimizationSuggestion {
   final String id;
   final String title;
@@ -146,7 +146,7 @@ class OptimizationSuggestion {
   });
 }
 
-/// 浼樺寲缁撴灉妯″瀷
+/// 
 class OptimizationResult {
   final bool success;
   final String message;
@@ -165,7 +165,7 @@ class OptimizationResult {
   });
 }
 
-/// 鍚姩椤规ā鍨?class StartupItem {
+/// ?class StartupItem {
   final String id;
   final String name;
   final String path;
@@ -181,7 +181,7 @@ class OptimizationResult {
   });
 }
 
-/// 鏈嶅姟鐘舵€佹灇涓?enum ServiceStatus {
+/// ?enum ServiceStatus {
   running,
   stopped,
   paused,
@@ -189,7 +189,7 @@ class OptimizationResult {
   stopping,
 }
 
-/// 鏈嶅姟鍚姩绫诲瀷鏋氫妇
+/// 
 enum ServiceStartupType {
   automatic,
   manual,
@@ -197,7 +197,7 @@ enum ServiceStartupType {
   delayedAutomatic,
 }
 
-/// 鏈嶅姟椤规ā鍨?class ServiceItem {
+/// ?class ServiceItem {
   final String id;
   final String name;
   final String displayName;
@@ -221,7 +221,7 @@ enum ServiceStartupType {
   });
 }
 
-/// 缃戠粶閫傞厤鍣ㄦā鍨?class NetworkAdapter {
+/// ?class NetworkAdapter {
   final String name;
   final String description;
   final bool isEnabled;
@@ -239,7 +239,7 @@ enum ServiceStartupType {
   });
 }
 
-/// 缃戠粶淇℃伅妯″瀷
+/// 
 class NetworkInfo {
   final bool isConnected;
   final String networkType;
@@ -260,7 +260,7 @@ class NetworkInfo {
   });
 }
 
-/// 设置绫诲埆鏋氫妇
+/// 
 enum SettingCategory {
   visualEffects,
   powerSettings,
@@ -269,7 +269,7 @@ enum SettingCategory {
   systemProtection,
 }
 
-/// 浼樺寲澶囦唤妯″瀷
+/// 
 class OptimizationBackup {
   final String id;
   final DateTime timestamp;

@@ -1,33 +1,33 @@
-﻿// settings.dart - 搴旂敤设置妯″瀷
-// 版本: 1.0.0
-// 更新日期: 2025-11-30
-// 描述: 瀹氫箟搴旂敤鐨勬墍鏈夎缃€夐」鍜屽簭鍒楀寲鏂规硶
+﻿// settings.dart - 
+// : 1.0.0
+// : 2025-11-30
+// : 
 
 class AppSettings {
-  // 绯荤粺设置
-  bool autoStart; // 寮€鏈鸿嚜鍚?  bool realTimeMonitoring; // 瀹炴椂鐩戞帶
+  // 
+  bool autoStart; // ?  bool realTimeMonitoring; // 
   
-  // 閫氱煡设置
-  bool notificationsEnabled; // 鍚敤閫氱煡
+  // 
+  bool notificationsEnabled; // 
   
-  // 澶栬设置
-  String themeMode; // 涓婚妯″紡: light, dark, system
+  // 
+  String themeMode; // : light, dark, system
   
-  // 璇█设置
-  String language; // 璇█浠ｇ爜: zh, en, etc.
+  // 
+  String language; // : zh, en, etc.
   
-  // 鏃ュ織设置
-  bool loggingEnabled; // 鍚敤鏃ュ織
-  String logLevel; // 鏃ュ織绾у埆: debug, info, warning, error, critical
+  // 
+  bool loggingEnabled; // 
+  String logLevel; // : debug, info, warning, error, critical
   
-  // 鑷姩娓呯悊设置
-  bool autoCleanupEnabled; // 鍚敤鑷姩娓呯悊
-  int autoCleanupInterval; // 鑷姩娓呯悊闂撮殧(澶?
+  // 
+  bool autoCleanupEnabled; // 
+  int autoCleanupInterval; // (?
   
-  // 鎬ц兘浼樺寲设置
-  bool performanceTipsEnabled; // 鍚敤鎬ц兘鎻愮ず
+  // 
+  bool performanceTipsEnabled; // 
   
-  // 鏋勯€犲嚱鏁?  AppSettings({
+  //   AppSettings({
     required this.autoStart,
     required this.realTimeMonitoring,
     required this.notificationsEnabled,
@@ -40,7 +40,7 @@ class AppSettings {
     required this.performanceTipsEnabled,
   });
   
-  // 榛樿设置
+  // 
   factory AppSettings.defaultSettings() {
     return AppSettings(
       autoStart: false,
@@ -56,7 +56,7 @@ class AppSettings {
     );
   }
   
-  // 浠嶫SON鍒涘缓AppSettings瀹炰緥
+  // SONAppSettings
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
       autoStart: json['autoStart'] ?? false,
@@ -72,7 +72,7 @@ class AppSettings {
     );
   }
   
-  // 杞崲涓篔SON
+  // SON
   Map<String, dynamic> toJson() {
     return {
       'autoStart': autoStart,
@@ -88,7 +88,7 @@ class AppSettings {
     };
   }
   
-  // 澶嶅埗鏂规硶锛岀敤浜庡垱寤轰慨鏀瑰悗鐨勫壇鏈?  AppSettings copyWith({
+  // ?  AppSettings copyWith({
     bool? autoStart,
     bool? realTimeMonitoring,
     bool? notificationsEnabled,

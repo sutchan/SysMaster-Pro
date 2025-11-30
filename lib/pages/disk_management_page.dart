@@ -1,8 +1,8 @@
-﻿/// : disk_management_page.dart
-/// : 1.0.7
-/// : 2025-11-30
-/// : 
-/// : Sut
+/// 文件: disk_management_page.dart
+/// 版本: 1.0.7
+/// 更新日期: 2025-12-01
+/// 描述: 磁盘管理页面，包含磁盘概览、目录分析、大文件查找、重复文件查找和文件类型分析功能
+/// 作者: Sut
 
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
@@ -11,7 +11,7 @@ import '../services/system_info_service.dart';
 import '../modules/log_manager.dart';
 import '../models/disk_info.dart';
 
-/// 
+/// 磁盘管理页面
 class DiskManagementPage extends StatefulWidget {
   const DiskManagementPage({super.key});
 
@@ -23,30 +23,30 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
   final DiskAnalyzerService _diskAnalyzerService = DiskAnalyzerService();
   final SystemInfoService _systemInfoService = SystemInfoService();
   
-  // 
+  // 标签控制器
   late TabController _tabController;
   
-  // 
+  // 磁盘列表
   List<DiskInfo> _disks = [];
-  // 
+  // 选中的磁盘
   DiskInfo? _selectedDisk;
-  // 
+  // 目录分析结果
   DirectorySizeInfo? _directoryAnalysisResult;
-  // 
+  // 大文件列表
   List<LargeFile> _largeFiles = [];
-  // 
+  // 重复文件组列表
   List<DuplicateFileGroup> _duplicateFileGroups = [];
-  // 
+  // 文件类型分布
   List<FileTypeDistribution> _fileTypeDistributions = [];
   
-  // 
+  // 分析状态
   bool _isAnalyzing = false;
-  // 
+  // 分析进度
   int _analysisProgress = 0;
-  // 
+  // 分析状态消息
   String _analysisStatus = '';
   
-  // 100MB
+  // 大文件最小大小（默认100MB）
   final int _largeFileMinSize = 100 * 1024 * 1024;
 
   @override
@@ -62,7 +62,7 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
     super.dispose();
   }
 
-  /// 
+  /// 加载磁盘列表
   Future<void> _loadDisks() async {
     try {
       final disks = await _systemInfoService.getDisks();
@@ -74,11 +74,11 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
       });
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'DiskManagementPage');
+      await logManager.logError('加载磁盘列表失败: $e', 'DiskManagementPage');
     }
   }
 
-  /// 
+  /// 格式化文件大小
   String _formatFileSize(int size) {
     if (size < 1024) {
       return '$size B';
@@ -91,7 +91,7 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
     }
   }
 
-  /// 
+  /// 开始目录分析
   Future<void> _startDirectoryAnalysis() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -100,7 +100,7 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '...';
+      _analysisStatus = '正在准备分析...';
       _directoryAnalysisResult = null;
     });
 
@@ -118,19 +118,19 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
       setState(() {
         _directoryAnalysisResult = result;
         _isAnalyzing = false;
-        _analysisStatus = '';
+        _analysisStatus = '分析完成';
       });
     } catch (e) {
       setState(() {
         _isAnalyzing = false;
-        _analysisStatus = ': $e';
+        _analysisStatus = '分析失败: $e';
       });
       final logManager = LogManager();
-      await logManager.logError(': $e', 'DiskManagementPage');
+      await logManager.logError('目录分析失败: $e', 'DiskManagementPage');
     }
   }
 
-  /// 
+  /// 开始大文件查找
   Future<void> _startLargeFileSearch() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -139,7 +139,7 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '...';
+      _analysisStatus = '正在准备查找大文件...';
       _largeFiles = [];
     });
 
@@ -158,19 +158,19 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
       setState(() {
         _largeFiles = result;
         _isAnalyzing = false;
-        _analysisStatus = '';
+        _analysisStatus = '查找完成';
       });
     } catch (e) {
       setState(() {
         _isAnalyzing = false;
-        _analysisStatus = ': $e';
+        _analysisStatus = '查找失败: $e';
       });
       final logManager = LogManager();
-      await logManager.logError(': $e', 'DiskManagementPage');
+      await logManager.logError('大文件查找失败: $e', 'DiskManagementPage');
     }
   }
 
-  /// 
+  /// 开始重复文件查找
   Future<void> _startDuplicateFileSearch() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -179,7 +179,7 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '...';
+      _analysisStatus = '正在准备查找重复文件...';
       _duplicateFileGroups = [];
     });
 
@@ -197,19 +197,19 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
       setState(() {
         _duplicateFileGroups = result;
         _isAnalyzing = false;
-        _analysisStatus = '';
+        _analysisStatus = '查找完成';
       });
     } catch (e) {
       setState(() {
         _isAnalyzing = false;
-        _analysisStatus = ': $e';
+        _analysisStatus = '查找失败: $e';
       });
       final logManager = LogManager();
-      await logManager.logError(': $e', 'DiskManagementPage');
+      await logManager.logError('重复文件查找失败: $e', 'DiskManagementPage');
     }
   }
 
-  /// 
+  /// 开始文件类型分析
   Future<void> _startFileTypeAnalysis() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -218,7 +218,7 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '...';
+      _analysisStatus = '正在准备分析文件类型...';
       _fileTypeDistributions = [];
     });
 
@@ -236,39 +236,39 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
       setState(() {
         _fileTypeDistributions = result;
         _isAnalyzing = false;
-        _analysisStatus = '';
+        _analysisStatus = '分析完成';
       });
     } catch (e) {
       setState(() {
         _isAnalyzing = false;
-        _analysisStatus = ': $e';
+        _analysisStatus = '分析失败: $e';
       });
       final logManager = LogManager();
-      await logManager.logError(': $e', 'DiskManagementPage');
+      await logManager.logError('文件类型分析失败: $e', 'DiskManagementPage');
     }
   }
 
-  /// 
+  /// 获取文件分类名称
   String _getFileCategoryName(FileTypeCategory category) {
     switch (category) {
       case FileTypeCategory.document:
-        return '';
+        return '文档';
       case FileTypeCategory.image:
-        return '';
+        return '图片';
       case FileTypeCategory.video:
-        return '';
+        return '视频';
       case FileTypeCategory.audio:
-        return '';
+        return '音频';
       case FileTypeCategory.archive:
-        return '';
+        return '压缩包';
       case FileTypeCategory.executable:
-        return '';
+        return '可执行文件';
       case FileTypeCategory.system:
-        return '';
+        return '系统文件';
       case FileTypeCategory.other:
-        return '';
+        return '其他文件';
       default:
-        return '';
+        return '未知文件类型';
     }
   }
 
@@ -276,32 +276,32 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(''),
+        title: const Text('磁盘管理'),
         elevation: 0,
         toolbarHeight: 48,
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
           tabs: const [
-            Tab(text: '', icon: Icon(Icons.storage)),
-            Tab(text: '', icon: Icon(Icons.folder_open)),
-            Tab(text: '', icon: Icon(Icons.file_download)),
-            Tab(text: '', icon: Icon(Icons.copy_all)),
-            Tab(text: '', icon: Icon(Icons.insert_drive_file)),
+            Tab(text: '磁盘概览', icon: Icon(Icons.storage)),
+            Tab(text: '目录分析', icon: Icon(Icons.folder_open)),
+            Tab(text: '大文件查找', icon: Icon(Icons.file_download)),
+            Tab(text: '重复文件', icon: Icon(Icons.copy_all)),
+            Tab(text: '文件类型', icon: Icon(Icons.insert_drive_file)),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
         children: [
-          // 
+          // 磁盘概览
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '',
+                  '磁盘概览',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -339,15 +339,15 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          ': ${_formatFileSize(disk.totalSize)}',
+                                          '总容量: ${_formatFileSize(disk.totalSize)}',
                                           style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                                         ),
                                         Text(
-                                          ': ${_formatFileSize(disk.usedSize)} (${disk.usagePercent.toStringAsFixed(1)}%)',
+                                          '已使用: ${_formatFileSize(disk.usedSize)} (${disk.usagePercent.toStringAsFixed(1)}%)',
                                           style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                                         ),
                                         Text(
-                                          ': ${_formatFileSize(disk.freeSize)}',
+                                          '可用: ${_formatFileSize(disk.freeSize)}',
                                           style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                                         ),
                                       ],
@@ -387,14 +387,14 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
               ],
             ),
           ),
-          // 
+          // 目录分析
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '',
+                  '目录分析',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -404,7 +404,7 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                       child: DropdownButtonFormField<DiskInfo>(
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
-                          labelText: '',
+                          labelText: '选择磁盘',
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                         items: _disks.map((disk) {
@@ -426,7 +426,7 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                       child: _isAnalyzing ? const SizedBox(
                         width: 20, height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ) : const Text(''),
+                      ) : const Text('开始分析'),
                     ),
                   ],
                 ),
@@ -452,399 +452,16 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            ': ${_directoryAnalysisResult!.path}',
+                            '目录: ${_directoryAnalysisResult!.path}',
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            ': ${_formatFileSize(_directoryAnalysisResult!.size)}, : ${_directoryAnalysisResult!.fileCount}, : ${_directoryAnalysisResult!.subdirectoryCount}',
+                            '总大小: ${_formatFileSize(_directoryAnalysisResult!.size)}, 文件数: ${_directoryAnalysisResult!.fileCount}, 子目录数: ${_directoryAnalysisResult!.subdirectoryCount}',
                             style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                           ),
                           const SizedBox(height: 16),
                           if (_directoryAnalysisResult!.children.isNotEmpty) ...[
                             const Text(
-                              ':',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 12),
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: _directoryAnalysisResult!.children.length,
-                              itemBuilder: (context, index) {
-                                final child = _directoryAnalysisResult!.children[index];
-                                final percentage = (child.size / _directoryAnalysisResult!.size) * 100;
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            path.basename(child.path),
-                                            style: const TextStyle(fontSize: 14),
-                                          ),
-                                          Text(
-                                            '${_formatFileSize(child.size)} (${percentage.toStringAsFixed(1)}%)',
-                                            style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                                          ),
-                                        ],
-                                      ),
-                                      LinearProgressIndicator(
-                                        value: percentage / 100,
-                                        backgroundColor: Colors.grey[200],
-                                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
-                                        minHeight: 6,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          // 
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<DiskInfo>(
-                        initialValue: _selectedDisk,
-                        decoration: InputDecoration(
-                          labelText: '',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        items: _disks.map((disk) {
-                          return DropdownMenuItem<DiskInfo>(
-                            value: disk,
-                            child: Text('${disk.driveLetter} ${disk.name}'),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            _selectedDisk = value;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton(
-                      onPressed: _startLargeFileSearch,
-                      child: _isAnalyzing ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ) : const Text(''),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (_isAnalyzing) ...[
-                  LinearProgressIndicator(
-                    value: _analysisProgress / 100,
-                    backgroundColor: Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
-                    minHeight: 8,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '$_analysisStatus ($_analysisProgress%)',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (_largeFiles.isNotEmpty) ...[
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: _largeFiles.length,
-                      itemBuilder: (context, index) {
-                        final file = _largeFiles[index];
-                        return Card(
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  file.name,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  file.path,
-                                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      ': ${_formatFileSize(file.size)}',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                                    ),
-                                    Text(
-                                      ': ${file.modifiedTime.toString().substring(0, 19)}',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          // 
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<DiskInfo>(
-                        initialValue: _selectedDisk,
-                        decoration: InputDecoration(
-                          labelText: '',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        items: _disks.map((disk) {
-                          return DropdownMenuItem<DiskInfo>(
-                            value: disk,
-                            child: Text('${disk.driveLetter} ${disk.name}'),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            _selectedDisk = value;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton(
-                      onPressed: _startDuplicateFileSearch,
-                      child: _isAnalyzing ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ) : const Text(''),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (_isAnalyzing) ...[
-                  LinearProgressIndicator(
-                    value: _analysisProgress / 100,
-                    backgroundColor: Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
-                    minHeight: 8,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '$_analysisStatus ($_analysisProgress%)',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (_duplicateFileGroups.isNotEmpty) ...[
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: _duplicateFileGroups.length,
-                      itemBuilder: (context, index) {
-                        final group = _duplicateFileGroups[index];
-                        return Card(
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          margin: const EdgeInsets.only(bottom: 16),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  ' (: ${_formatFileSize(group.size)}, : ${group.files.length})',
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                ),
-                                const SizedBox(height: 12),
-                                ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: group.files.length,
-                                  itemBuilder: (context, fileIndex) {
-                                    final file = group.files[fileIndex];
-                                    return Padding(
-                                      padding: const EdgeInsets.only(bottom: 8),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            file.name,
-                                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                                          ),
-                                          Text(
-                                            file.path,
-                                            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                                          ),
-                                          Text(
-                                            ': ${file.modifiedTime.toString().substring(0, 19)}',
-                                            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          // 
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<DiskInfo>(
-                        initialValue: _selectedDisk,
-                        decoration: InputDecoration(
-                          labelText: '',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        items: _disks.map((disk) {
-                          return DropdownMenuItem<DiskInfo>(
-                            value: disk,
-                            child: Text('${disk.driveLetter} ${disk.name}'),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            _selectedDisk = value;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton(
-                      onPressed: _startFileTypeAnalysis,
-                      child: _isAnalyzing ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ) : const Text(''),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (_isAnalyzing) ...[
-                  LinearProgressIndicator(
-                    value: _analysisProgress / 100,
-                    backgroundColor: Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
-                    minHeight: 8,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '$_analysisStatus ($_analysisProgress%)',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (_fileTypeDistributions.isNotEmpty) ...[
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: _fileTypeDistributions.length,
-                      itemBuilder: (context, index) {
-                        final distribution = _fileTypeDistributions[index];
-                        return Card(
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          margin: const EdgeInsets.only(bottom: 16),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _getFileCategoryName(distribution.category),
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      ': ${distribution.count}',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                                    ),
-                                    Text(
-                                      ': ${_formatFileSize(distribution.totalSize)}',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                //  FileTypeDistribution  percentage 
-                                Text(
-                                  ': ${distribution.extension}',
-                                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+                              '子目录大小分布:',
+                              style: TextStyle
