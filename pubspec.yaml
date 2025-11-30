@@ -23,6 +23,7 @@ dependencies:
   process_run: ^1.1.0
   crypto: ^3.0.0
   path: ^1.8.3
+  url_launcher: ^6.2.0
 
 dev_dependencies:
   flutter_test:
@@ -33,11 +34,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  assets:
-    - assets/images/
-    - assets/icons/
-    - assets/config/
 
   fonts:
     - family: Roboto

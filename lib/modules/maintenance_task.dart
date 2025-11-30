@@ -72,10 +72,12 @@ class MaintenanceTask {
   /// 从Map创建实例
   factory MaintenanceTask.fromMap(Map<String, dynamic> map) {
     return MaintenanceTask(
-      id: map['id'] as String,
-      name: map['name'] as String,
-      description: map['description'] as String,
-      type: MaintenanceTaskType.values[map['type'] as int],
+      id: map['id']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
+      type: map['type'] != null && map['type'] >= 0 && map['type'] < MaintenanceTaskType.values.length
+          ? MaintenanceTaskType.values[map['type'] as int]
+          : MaintenanceTaskType.other,
       parameters: map['parameters'] as Map<String, dynamic>? ?? {},
       isEnabled: map['isEnabled'] as bool? ?? true,
     );
@@ -86,6 +88,40 @@ class MaintenanceTask {
   
   /// 从JSON字符串创建实例
   factory MaintenanceTask.fromJson(String jsonString) {
-    return MaintenanceTask.fromMap(json.decode(jsonString) as Map<String, dynamic>);
+    final decoded = json.decode(jsonString);
+    return MaintenanceTask.fromMap(decoded as Map<String, dynamic>? ?? {});
   }
+
+  /// 创建副本
+  MaintenanceTask copyWith({
+    String? id,
+    String? name,
+    String? description,
+    MaintenanceTaskType? type,
+    Map<String, dynamic>? parameters,
+    bool? isEnabled,
+  }) {
+    return MaintenanceTask(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      type: type ?? this.type,
+      parameters: parameters ?? this.parameters,
+      isEnabled: isEnabled ?? this.isEnabled,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'MaintenanceTask(id: $id, name: $name, type: $type, isEnabled: $isEnabled)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is MaintenanceTask && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }

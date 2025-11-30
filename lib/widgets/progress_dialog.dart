@@ -1,8 +1,8 @@
-// 锟侥硷拷锟斤拷: progress_dialog.dart
-// 锟芥本: 1.0.6
-// 锟斤拷锟斤拷锟斤拷锟斤拷: 2024-01-15
-// 锟斤拷锟斤拷: Sut
-// 锟斤拷锟斤拷: 锟斤拷锟饺对伙拷锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟绞撅拷锟斤拷锟斤拷锟斤拷群锟阶刺?
+// 文件名: progress_dialog.dart
+// 版本: 1.0.6
+// 更新日期: 2024-01-15
+// 作者: Sut
+// 描述: 进度对话框组件，用于显示操作进度和状态信息
 import 'package:flutter/material.dart';
 
 /// Progress dialog widget
@@ -18,14 +18,14 @@ class ProgressDialog extends StatelessWidget {
     required this.title,
     required this.message,
     required this.progress,
-    required this.actions,
+    this.actions = const [],
     this.showProgressBar = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Ensure progress value is between 0 and 1 and is a double type
-    final double displayProgress = (progress < 0 ? 0.0 : (progress > 1 ? 1.0 : progress)).toDouble();
+    // Ensure progress value is between 0 and 1
+    final double displayProgress = progress < 0 ? 0.0 : (progress > 1 ? 1.0 : progress);
     
     return AlertDialog(
       title: Text(title),

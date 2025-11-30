@@ -1,8 +1,8 @@
-// �ļ���: performance_gauge.dart
-// �汾: 1.0.6
-// ��������: 2024-01-15
-// ����: Sut
-// ����: �����Ǳ�����������ڿ��ӻ���ʾϵͳ����ָ��
+// 文件名: performance_gauge.dart
+// 版本: 1.0.6
+// 更新日期: 2024-01-15
+// 作者: Sut
+// 描述: 性能仪表盘组件，用于直观显示系统性能指标
 
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -104,7 +104,10 @@ class PerformanceGaugePainter extends CustomPainter {
     return oldDelegate.angle != angle ||
            oldDelegate.sweepAngle != sweepAngle ||
            oldDelegate.strokeWidth != strokeWidth ||
-           oldDelegate.color != color;
+           oldDelegate.color != color ||
+           oldDelegate.backgroundColor != backgroundColor ||
+           oldDelegate.value != value ||
+           oldDelegate.label != label;
   }
 }
 

@@ -113,17 +113,19 @@ class Task {
   /// 从JSON创建任务实例
   factory Task.fromJson(Map<String, dynamic> json) {
     return Task(
-      id: json['id'] as String,
-      name: json['name'] as String,
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
       description: json['description'] as String?,
-      status: _parseTaskStatus(json['status'] as String?),
-      priority: _parseTaskPriority(json['priority'] as String?),
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      status: _parseTaskStatus(json['status']?.toString()),
+      priority: _parseTaskPriority(json['priority']?.toString()),
+      createdAt: json['createdAt'] != null 
+          ? DateTime.parse(json['createdAt'].toString()) 
+          : DateTime.now(),
       startedAt: json['startedAt'] != null 
-          ? DateTime.parse(json['startedAt'] as String) 
+          ? DateTime.parse(json['startedAt'].toString()) 
           : null,
       completedAt: json['completedAt'] != null 
-          ? DateTime.parse(json['completedAt'] as String) 
+          ? DateTime.parse(json['completedAt'].toString()) 
           : null,
       progress: json['progress'] as int? ?? 0,
       errorMessage: json['errorMessage'] as String?,
@@ -341,7 +343,7 @@ class TaskScheduler {
   /// 更新任务结果
   bool updateTaskResult(String taskId, Map<String, dynamic> result) {
     final task = getTaskById(taskId);
-    if (task == null || task.isFinished) return false;
+    if (task == null) return false;
 
     final index = _tasks.indexOf(task);
     final updatedTask = task.copyWith(result: result);

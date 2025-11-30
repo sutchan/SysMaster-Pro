@@ -1,9 +1,10 @@
-// 锟侥硷拷锟斤拷: maintenance_task.dart
-// 锟芥本: 1.0.6
-// 锟斤拷锟斤拷锟斤拷锟斤拷: 2024-01-15
-// 锟斤拷锟斤拷: Sut
-// 锟斤拷锟斤拷: 锟斤拷锟斤拷维锟斤拷锟斤拷锟斤拷锟斤拷氐锟矫讹拷俸锟斤拷啵拷锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷汀锟阶刺拷锟斤拷锟斤拷燃锟斤拷锟斤拷锟斤拷锟侥ｏ拷锟?
-/// 维锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷枚锟斤拷
+/// 文件名: maintenance_task.dart
+/// 版本: 1.0.6
+/// 更新日期: 2025-11-29
+/// 作者: Sut
+/// 描述: 维护任务服务，提供维护任务的定义和管理功能
+
+/// 维护任务类型枚举
 enum MaintenanceTaskType {
   systemCleanup,
   memoryOptimization,
@@ -18,7 +19,7 @@ enum MaintenanceTaskType {
   other,
 }
 
-/// 维锟斤拷锟斤拷锟斤拷状态枚锟斤拷
+/// 维护任务状态枚举
 enum MaintenanceTaskStatus {
   pending,
   running,
@@ -27,14 +28,14 @@ enum MaintenanceTaskStatus {
   canceled,
 }
 
-/// 维锟斤拷锟斤拷锟斤拷锟斤拷锟饺硷拷枚锟斤拷
+/// 维护任务优先级枚举
 enum MaintenanceTaskPriority {
   low,
   normal,
   high,
 }
 
-/// 维锟斤拷锟斤拷锟斤拷模锟斤拷
+/// 维护任务模型
 class MaintenanceTask {
   final String id;
   final String name;
@@ -47,6 +48,17 @@ class MaintenanceTask {
   final String? description;
   final String? errorMessage;
 
+  /// 构造函数
+  /// [id]: 任务ID
+  /// [name]: 任务名称
+  /// [type]: 任务类型
+  /// [status]: 任务状态
+  /// [priority]: 任务优先级
+  /// [scheduledTime]: 计划执行时间
+  /// [startTime]: 实际开始时间
+  /// [endTime]: 实际结束时间
+  /// [description]: 任务描述
+  /// [errorMessage]: 错误信息
   MaintenanceTask({
     required this.id,
     required this.name,
@@ -60,6 +72,7 @@ class MaintenanceTask {
     this.errorMessage,
   });
 
+  /// 创建任务副本
   MaintenanceTask copyWith({
     String? id,
     String? name,
@@ -85,4 +98,18 @@ class MaintenanceTask {
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  @override
+  String toString() {
+    return 'MaintenanceTask(id: $id, name: $name, status: $status)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is MaintenanceTask && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }

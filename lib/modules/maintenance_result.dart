@@ -13,7 +13,8 @@ enum MaintenanceStatus {
   partialSuccess
 }
 
-/// ά�������
+/// 维护结果类
+/// 表示维护任务执行的结果信息
 class MaintenanceResult {
   final String id;
   final DateTime timestamp;
@@ -37,7 +38,7 @@ class MaintenanceResult {
     this.errorInfo,
   });
 
-  /// ת��ΪMap
+  /// 转换为Map
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -52,13 +53,15 @@ class MaintenanceResult {
     };
   }
 
-  /// ��Map����ʵ��
+  /// 从Map创建实例
   factory MaintenanceResult.fromMap(Map<String, dynamic> map) {
     return MaintenanceResult(
-      id: map['id'],
-      timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
-      tasks: (map['tasks'] as List<dynamic>).map((taskMap) => MaintenanceTask.fromMap(taskMap)).toList(),
-      status: MaintenanceStatus.values[map['status']],
+      id: map['id']?.toString() ?? '',
+      timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp'] ?? DateTime.now().millisecondsSinceEpoch),
+      tasks: (map['tasks'] as List<dynamic>? ?? []).map((taskMap) => MaintenanceTask.fromMap(taskMap)).toList(),
+      status: map['status'] != null && map['status'] >= 0 && map['status'] < MaintenanceStatus.values.length
+          ? MaintenanceStatus.values[map['status']]
+          : MaintenanceStatus.failed,
       processedItems: map['processedItems'] ?? 0,
       removedItems: map['removedItems'] ?? 0,
       bytesFreed: map['bytesFreed'] ?? 0,
@@ -67,11 +70,50 @@ class MaintenanceResult {
     );
   }
 
-  /// ת��ΪJSON�ַ���
+  /// 转换为JSON字符串
   String toJson() => json.encode(toMap());
 
-  /// ��JSON�ַ�������ʵ��
+  /// 从JSON字符串创建实例
   factory MaintenanceResult.fromJson(String jsonString) {
     return MaintenanceResult.fromMap(json.decode(jsonString));
   }
+
+  /// 创建副本
+  MaintenanceResult copyWith({
+    String? id,
+    DateTime? timestamp,
+    List<MaintenanceTask>? tasks,
+    MaintenanceStatus? status,
+    int? processedItems,
+    int? removedItems,
+    int? bytesFreed,
+    List<String>? logs,
+    Map<String, dynamic>? errorInfo,
+  }) {
+    return MaintenanceResult(
+      id: id ?? this.id,
+      timestamp: timestamp ?? this.timestamp,
+      tasks: tasks ?? this.tasks,
+      status: status ?? this.status,
+      processedItems: processedItems ?? this.processedItems,
+      removedItems: removedItems ?? this.removedItems,
+      bytesFreed: bytesFreed ?? this.bytesFreed,
+      logs: logs ?? this.logs,
+      errorInfo: errorInfo ?? this.errorInfo,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'MaintenanceResult(id: $id, status: $status, processed: $processedItems, removed: $removedItems, freed: $bytesFreed bytes)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is MaintenanceResult && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }

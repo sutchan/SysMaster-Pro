@@ -1,12 +1,11 @@
-// 文件名: file_util.dart
-// 版本号: 1.0.6
-// 更新日期: 2024-01-15
-// 作者: Sut
-// 描述: 文件工具类，提供文件读写、格式转换等通用功能
+/// 文件名: file_util.dart
+/// 版本: 1.0.6
+/// 更新日期: 2025-11-29
+/// 作者: Sut
+/// 描述: 文件工具类，提供文件读写、格式转换等通用功能
 
 import 'dart:convert';
-import 'dart:io' if (dart.library.html) 'dart:html' as io;
-import 'dart:io' show FileMode;
+import 'dart:io' as io;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// 文件工具类
@@ -51,7 +50,7 @@ class FileUtil {
         // 桌面平台实现
         final file = io.File(filePath);
         if (append) {
-          await file.writeAsString(content, mode: FileMode.append);
+          await file.writeAsString(content, mode: io.FileMode.append);
         } else {
           await file.writeAsString(content);
         }
@@ -186,7 +185,7 @@ class FileUtil {
         }
       } else {
         // 桌面平台实现
-        await file.writeAsString(content, mode: FileMode.append, flush: true);
+        await file.writeAsString(content, mode: io.FileMode.append, flush: true);
       }
     } catch (e) {
       throw Exception('追加文件内容失败: $e');

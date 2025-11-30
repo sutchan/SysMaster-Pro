@@ -1,11 +1,13 @@
-// 锟侥硷拷锟斤拷: side_navigation.dart
-// 锟芥本: 1.0.6
-// 锟斤拷锟斤拷锟斤拷锟斤拷: 2024-01-15
-// 锟斤拷锟斤拷: Sut
-// 锟斤拷锟斤拷: 锟斤拷叩锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟结供应锟矫筹拷锟斤拷锟斤拷锟揭拷锟斤拷锟斤拷锟斤拷锟?
+// 文件名: side_navigation.dart
+// 版本: 1.0.6
+// 更新日期: 2024-01-15
+// 作者: Sut
+// 描述: 侧边导航栏组件，为应用提供统一的导航菜单和布局管理
 import 'package:flutter/material.dart';
 
-/// Side navigation bar component
+/// 侧边导航栏组件
+///
+/// 提供可折叠的侧边导航菜单，支持桌面和移动设备的响应式布局
 class SideNavigation extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
@@ -52,14 +54,14 @@ class SideNavigation extends StatelessWidget {
             ? Border(
                 right: BorderSide(
                 color: isDarkMode
-                    ? const Color(0xFF3A3A3A)
-                    : const Color(0xFFE0E0E0),
-                width: 1.0,
-              ))
+                ? const Color(0xFF3A3A3A)
+                : const Color(0xFFE0E0E0),
+            width: 1.0,
+          ))
             : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1 * 255.0),
+            color: Colors.black.withOpacity(0.1),
             blurRadius: 8.0,
             spreadRadius: 2.0,
             offset: const Offset(2.0, 0.0),
@@ -103,7 +105,7 @@ class SideNavigation extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '系统锟脚伙拷锟斤拷师',
+                      '系统优化大师',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -161,11 +163,11 @@ class SideNavigation extends StatelessWidget {
               height: 1.0,
             ),
           IconButton(
-              icon: Icon(isExpanded ? Icons.chevron_left : Icons.chevron_right),
-              tooltip: isExpanded ? 'Collapse sidebar' : 'Expand sidebar',
-              onPressed: onExpandedChanged != null
-                  ? () => onExpandedChanged!(!isExpanded)
-                  : null,
+            icon: Icon(isExpanded ? Icons.chevron_left : Icons.chevron_right),
+            tooltip: isExpanded ? '收起侧边栏' : '展开侧边栏',
+            onPressed: onExpandedChanged != null
+                ? () => onExpandedChanged!(!isExpanded)
+                : null,
             color: theme.iconTheme.color,
             iconSize: 20.0,
             padding: const EdgeInsets.all(12.0),
@@ -180,65 +182,71 @@ class SideNavigation extends StatelessWidget {
     return [
       _NavigationItemData(
         icon: Icons.dashboard,
-        title: 'Dashboard',
+        title: '仪表盘',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.monitor,
-        title: 'Performance Monitor',
+        title: '性能监控',
         badge: null,
       ),
-      _NavigationItemData(
-        icon: Icons.auto_awesome,
-        title: 'System Optimization',
-        badge: null,
-      ),
-      _NavigationItemData(
-        icon: Icons.storage,
-        title: 'Disk Management',
-        badge: null,
-      ),
-      _NavigationItemData(
-        icon: Icons.settings,
-        title: 'Settings',
-        badge: null,
-      ),
-      _NavigationItemData(
-        icon: Icons.info_outline,
-        title: 'About',
-        badge: 'Pro',
-      ),
-      // Add more navigation items to match the page count in main.dart
       _NavigationItemData(
         icon: Icons.memory,
-        title: 'Process Manager',
+        title: '进程管理',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.sd_storage,
-        title: 'Memory Optimizer',
+        title: '内存优化',
+        badge: null,
+      ),
+      _NavigationItemData(
+        icon: Icons.storage,
+        title: '磁盘管理',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.network_check,
-        title: 'Network Monitor',
+        title: '网络监控',
+        badge: null,
+      ),
+      _NavigationItemData(
+        icon: Icons.start,
+        title: '启动管理',
+        badge: null,
+      ),
+      _NavigationItemData(
+        icon: Icons.auto_awesome,
+        title: '系统优化',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.history,
-        title: 'Log Viewer',
+        title: '日志查看',
         badge: null,
       ),
       _NavigationItemData(
         icon: Icons.cleaning_services,
-        title: 'Cleanup History',
+        title: '清理历史',
         badge: null,
+      ),
+      _NavigationItemData(
+        icon: Icons.settings,
+        title: '设置',
+        badge: null,
+      ),
+      _NavigationItemData(
+        icon: Icons.info_outline,
+        title: '关于',
+        badge: '专业版',
       ),
     ];
   }
 }
 
-/// Navigation item data model
+/// 导航项数据模型
+///
+/// 用于存储导航项的图标、标题和徽章信息
 class _NavigationItemData {
   final IconData icon;
   final String title;
@@ -251,7 +259,9 @@ class _NavigationItemData {
   });
 }
 
-/// Single navigation item component
+/// 单个导航项组件
+///
+/// 显示导航项的图标、标题和徽章，支持选中状态和展开/折叠状态
 class _NavigationItem extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -278,14 +288,14 @@ class _NavigationItem extends StatelessWidget {
     final theme = Theme.of(context);
     final iconColor = isSelected ? selectedColor : unselectedColor;
     final backgroundColor = isSelected
-        ? selectedColor.withValues(alpha: 0.1 * 255.0)
+        ? selectedColor.withOpacity(0.1)
         : Colors.transparent;
 
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.0),
-      splashColor: selectedColor.withValues(alpha: 0.2 * 255.0),
-      highlightColor: selectedColor.withValues(alpha: 0.1 * 255.0),
+      splashColor: selectedColor.withOpacity(0.2),
+      highlightColor: selectedColor.withOpacity(0.1),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: isExpanded
@@ -355,7 +365,9 @@ class _NavigationItem extends StatelessWidget {
   }
 }
 
-/// Responsive side navigation layout
+/// 响应式侧边导航布局
+///
+/// 根据屏幕尺寸自动调整侧边导航的显示方式，支持桌面和移动设备
 class ResponsiveSideNavigationLayout extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;

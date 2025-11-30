@@ -1,8 +1,8 @@
-// 文件名: chart_widget.dart
-// 版本号: 1.0.6
-// 更新日期: 2024-01-15
-// 作者: Sut
-// 描述: 图表组件，提供饼图、柱状图等图表展示功能
+/// 文件名: chart_widget.dart
+/// 版本: 1.0.6
+/// 更新日期: 2025-11-29
+/// 作者: Sut
+/// 描述: 图表组件，提供饼图、柱状图等图表展示功能
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
@@ -126,13 +126,13 @@ class SimpleBarChart extends StatelessWidget {
                       width: 15,
                       borderRadius: BorderRadius.circular(4),
                       backDrawRodData: BackgroundBarChartRodData(
-                        show: true,
-                        toY: data
-                                .map((e) => e.value)
-                                .reduce((a, b) => a > b ? a : b) *
-                            1.2, // 动态计算背景高度
-                        color: Colors.grey.withValues(alpha: 0.2 * 255.0),
-                      ),
+                  show: true,
+                  toY: data
+                          .map((e) => e.value)
+                          .reduce((a, b) => a > b ? a : b) *
+                      1.2, // 动态计算背景高度
+                  color: Colors.grey.withAlpha(51), // 0.2 opacity as alpha value (0-255)
+                ),
                     ),
                   ],
                 );
@@ -245,6 +245,95 @@ class ChartLegendItem extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(label),
+      ],
+    );
+  }
+}
+
+/// 简单折线图组件
+class SimpleLineChart extends StatelessWidget {
+  final List<double> data;
+  final String? title;
+  final bool animate;
+  final Color lineColor;
+  final double maxY;
+
+  const SimpleLineChart({
+    super.key,
+    required this.data,
+    this.title,
+    this.animate = true,
+    this.lineColor = Colors.blue,
+    this.maxY = 100.0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16.0),
+            child: Text(
+              title!,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        SizedBox(
+          height: 250,
+          child: LineChart(
+            LineChartData(
+              gridData: const FlGridData(show: true),
+              titlesData: FlTitlesData(
+                show: true,
+                bottomTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 40,
+                    getTitlesWidget: (value, meta) {
+                      return Text(
+                        value.toInt().toString(),
+                        style: const TextStyle(fontSize: 10),
+                      );
+                    },
+                  ),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+              ),
+              borderData: FlBorderData(
+                show: false,
+              ),
+              minX: 0,
+              maxX: data.length.toDouble() - 1,
+              minY: 0,
+              maxY: maxY,
+              lineBarsData: [
+                LineChartBarData(
+                  spots: data.asMap().entries.map((entry) {
+                    return FlSpot(entry.key.toDouble(), entry.value);
+                  }).toList(),
+                  isCurved: true,
+                  color: lineColor,
+                  barWidth: 2,
+                  isStrokeCapRound: true,
+                  dotData: const FlDotData(show: false),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: lineColor.withAlpha(77), // 0.3 opacity as alpha value (0-255)
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

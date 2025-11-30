@@ -317,7 +317,7 @@ class LogManager {
       for (var file in files) {
         if (file is io.File) {
           final fileName = file.path.split(io.Platform.pathSeparator).last;
-          final match = RegExp(r'$_defaultLogFileName-(\d{8})\.log').firstMatch(fileName);
+          final match = RegExp('$_defaultLogFileName-(\\d{8})\\.log').firstMatch(fileName);
           if (match != null) {
             try {
               final date = DateFormat('yyyyMMdd').parse(match.group(1)!);
@@ -520,10 +520,10 @@ class LogManager {
 
     // If already initialized, update the log file path
     if (_isInitialized) {
-      _logFilePath = '${_logDirectory.path}${io.Platform.pathSeparator}$_defaultLogFileName.log';
+      _logFilePath = '${_logDirectory.path}${io.Platform.pathSeparator}$_defaultLogFileName-${DateFormat('yyyyMMdd').format(DateTime.now())}.log';
       _writeToConsole(
           LogLevel.info,
-          'Log file name updated to: $_defaultLogFileName.log',
+          'Log file name updated to: $_defaultLogFileName-${DateFormat('yyyyMMdd').format(DateTime.now())}.log',
           'LogManager');
     }
   }

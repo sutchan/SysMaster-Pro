@@ -58,8 +58,8 @@ class TaskExecutionResult {
   /// 从JSON创建执行结果
   factory TaskExecutionResult.fromJson(Map<String, dynamic> json) {
     return TaskExecutionResult(
-      success: json['success'] as bool,
-      executionTimeMs: json['executionTimeMs'] as int,
+      success: json['success'] as bool? ?? false,
+      executionTimeMs: json['executionTimeMs'] as int? ?? 0,
       errorMessage: json['errorMessage'] as String? ?? '',
       data: json['data'] as Map<String, dynamic>? ?? {},
     );
@@ -160,22 +160,26 @@ class ScheduledTask {
   /// 从JSON创建调度任务
   factory ScheduledTask.fromJson(Map<String, dynamic> json) {
     return ScheduledTask(
-      id: json['id'] as String,
-      name: json['name'] as String,
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
       description: json['description'] as String? ?? '',
       type: TaskType.values.firstWhere(
-        (e) => e.toString() == 'TaskType.${json['type'] as String? ?? ''}',
+        (e) => e.toString() == 'TaskType.${json['type']?.toString() ?? ''}',
         orElse: () => TaskType.cleanup,
       ),
       lastStatus: TaskStatus.values.firstWhere(
-        (e) => e.toString() == 'TaskStatus.${json['lastStatus']}',
+        (e) => e.toString() == 'TaskStatus.${json['lastStatus']?.toString() ?? ''}',
         orElse: () => TaskStatus.pending,
       ),
       isEnabled: json['isEnabled'] as bool? ?? true,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      nextRunTime: DateTime.parse(json['nextRunTime'] as String),
+      createdAt: json['createdAt'] != null 
+          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      nextRunTime: json['nextRunTime'] != null 
+          ? DateTime.tryParse(json['nextRunTime'].toString()) ?? DateTime.now().add(const Duration(hours: 24))
+          : DateTime.now().add(const Duration(hours: 24)),
       lastRunTime: json['lastRunTime'] != null
-          ? DateTime.parse(json['lastRunTime'] as String)
+          ? DateTime.tryParse(json['lastRunTime'].toString())
           : null,
       parameters: json['parameters'] as Map<String, dynamic>? ?? {},
       executionHistory: (json['executionHistory'] as List<dynamic>?)
@@ -262,14 +266,16 @@ class TaskExecutionHistory {
   /// 从JSON创建执行历史
   factory TaskExecutionHistory.fromJson(Map<String, dynamic> json) {
     return TaskExecutionHistory(
-      startTime: DateTime.parse(json['startTime'] as String),
+      startTime: json['startTime'] != null 
+          ? DateTime.tryParse(json['startTime'].toString()) ?? DateTime.now()
+          : DateTime.now(),
       status: TaskStatus.values.firstWhere(
-        (e) => e.toString() == 'TaskStatus.${json['status']}',
+        (e) => e.toString() == 'TaskStatus.${json['status']?.toString() ?? ''}',
         orElse: () => TaskStatus.failed,
       ),
       durationMs: json['durationMs'] as int? ?? 0,
       errorMessage: json['errorMessage'] as String?,
-      result: TaskExecutionResult.fromJson(json['result'] as Map<String, dynamic>),
+      result: TaskExecutionResult.fromJson(json['result'] as Map<String, dynamic>? ?? {}),
     );
   }
 

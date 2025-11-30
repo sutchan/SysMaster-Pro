@@ -6,11 +6,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'dart:async';
 
 import 'providers/startup_manager_provider.dart';
+import 'providers/settings_provider.dart';
 import 'modules/log_manager.dart' as log;
 import 'widgets/side_navigation.dart';
+import 'pages/about_page.dart';
+import 'pages/cleanup_history_page.dart';
+import 'pages/dashboard_page.dart';
+import 'pages/disk_management_page.dart';
+import 'pages/log_viewer_page.dart';
+import 'pages/memory_optimizer_page.dart';
+import 'pages/network_monitor_page.dart';
+import 'pages/performance_monitor_page.dart';
+import 'pages/process_manager_page.dart';
+import 'pages/settings_page.dart';
+import 'pages/startup_manager_page.dart';
+import 'pages/system_optimization_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -24,6 +36,7 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => StartupManagerProvider()),
+        ChangeNotifierProvider(create: (_) => SettingsProvider()),
       ],
       child: MaterialApp(
         title: 'SysMaster-Pro',
@@ -96,12 +109,33 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _getSelectedScreen() {
-    // 目前只实现了启动项管理功能，其他功能需要后续开发
-    return Center(
-      child: Text(
-        'SysMaster-Pro 主界面',
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
-    );
+    switch (_selectedIndex) {
+      case 0:
+        return const DashboardPage();
+      case 1:
+        return const PerformanceMonitorPage();
+      case 2:
+        return const ProcessManagerPage();
+      case 3:
+        return const MemoryOptimizerPage();
+      case 4:
+        return const DiskManagementPage();
+      case 5:
+        return const NetworkMonitorPage();
+      case 6:
+        return const StartupManagerPage();
+      case 7:
+        return const SystemOptimizationPage();
+      case 8:
+        return const LogViewerPage();
+      case 9:
+        return const CleanupHistoryPage();
+      case 10:
+        return const SettingsPage();
+      case 11:
+        return const AboutPage();
+      default:
+        return const DashboardPage();
+    }
   }
 }
