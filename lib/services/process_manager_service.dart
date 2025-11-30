@@ -8,7 +8,7 @@ import '../models/process_info.dart';
 /// 进程管理服务
 class ProcessManagerService {
   /// 获取所有进程列表
-  Future<List<ProcessInfo>> getProcessList() async {
+  Future<List<ProcessInfo>> getProcesses() async {
     // TODO: 实现Windows API调用获取进程列表
     // 这里返回模拟数据，实际实现需要使用Windows API
     await Future.delayed(const Duration(milliseconds: 500));
@@ -18,7 +18,7 @@ class ProcessManagerService {
         pid: 1, 
         parentPid: 0,
         name: 'System',
-        path: 'C:\Windows\System32\ntoskrnl.exe',
+        path: 'C:\\Windows\\System32\\ntoskrnl.exe',
         cpuUsage: 0.5,
         memoryUsage: 1024 * 1024 * 100, // 100MB
         priority: ProcessPriority.realtime,
@@ -44,7 +44,7 @@ class ProcessManagerService {
         pid: 1234, 
         parentPid: 1, 
         name: 'explorer.exe',
-        path: 'C:\Windows\explorer.exe',
+        path: 'C:\\Windows\\explorer.exe',
         cpuUsage: 2.3,
         memoryUsage: 1024 * 1024 * 150, // 150MB
         priority: ProcessPriority.normal,
@@ -57,7 +57,7 @@ class ProcessManagerService {
         pid: 5678, 
         parentPid: 1234, 
         name: 'chrome.exe',
-        path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+        path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
         cpuUsage: 8.7,
         memoryUsage: 1024 * 1024 * 500, // 500MB
         priority: ProcessPriority.normal,
@@ -78,7 +78,7 @@ class ProcessManagerService {
       pid: pid, 
       parentPid: 1234,
       name: 'chrome.exe',
-      path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+      path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
       cpuUsage: 8.7,
       memoryUsage: 1024 * 1024 * 500, // 500MB
       priority: ProcessPriority.normal,
@@ -96,14 +96,14 @@ class ProcessManagerService {
       modules: [
         ProcessModule(
           name: 'chrome.exe',
-          path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+          path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
           size: 1024 * 1024 * 20, // 20MB
           version: '120.0.6099.199',
           description: 'Google Chrome',
         ),
         ProcessModule(
           name: 'ntdll.dll',
-          path: 'C:\Windows\System32\ntdll.dll',
+          path: 'C:\\Windows\\System32\\ntdll.dll',
           size: 1024 * 1024 * 2, // 2MB
           version: '10.0.19041.3636',
           description: 'NT Layer DLL',
@@ -120,11 +120,11 @@ class ProcessManagerService {
         ),
       ],
       environmentVariables: {
-        'TEMP': '%USERPROFILE%\AppData\Local\Temp',
-        'PATH': 'C:\Windows\System32;C:\Windows;',
+        'TEMP': '%USERPROFILE%\\AppData\\Local\\Temp',
+        'PATH': 'C:\\Windows\\System32;C:\\Windows;',
       },
-      commandLine: '"C:\Program Files\Google\Chrome\Application\chrome.exe" --profile-directory=Default',
-      workingDirectory: 'C:\Users\User',
+      commandLine: '"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --profile-directory=Default',
+      workingDirectory: 'C:\\Users\\User',
       architecture: 'x64',
     );
   }
@@ -170,7 +170,7 @@ class ProcessManagerService {
       pid: 1, 
       parentPid: 0,
       name: 'System',
-      path: 'C:\Windows\System32\ntoskrnl.exe',
+      path: 'C:\\Windows\\System32\\ntoskrnl.exe',
       cpuUsage: 0.5,
       memoryUsage: 1024 * 1024 * 100, // 100MB
       priority: ProcessPriority.realtime,
@@ -184,7 +184,7 @@ class ProcessManagerService {
       pid: 1234, 
       parentPid: 1, 
       name: 'explorer.exe',
-      path: 'C:\Windows\explorer.exe',
+      path: 'C:\\Windows\\explorer.exe',
       cpuUsage: 2.3,
       memoryUsage: 1024 * 1024 * 150, // 150MB
       priority: ProcessPriority.normal,
@@ -198,7 +198,7 @@ class ProcessManagerService {
       pid: 5678, 
       parentPid: 1234, 
       name: 'chrome.exe',
-      path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+      path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
       cpuUsage: 8.7,
       memoryUsage: 1024 * 1024 * 500, // 500MB
       priority: ProcessPriority.normal,

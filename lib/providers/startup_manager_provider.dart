@@ -59,30 +59,17 @@ class StartupManagerProvider extends ChangeNotifier {
   }
   
   /// 启用/禁用启动项
-  Future<void> toggleStartupApp(String id, bool enabled) async {
+  Future<void> toggleStartupApp(String id, bool isEnabled) async {
     final index = _startupApps.indexWhere((app) => app.id == id);
     if (index != -1) {
       _startupApps[index] = StartupApp(
         id: _startupApps[index].id,
         name: _startupApps[index].name,
-        path: _startupApps[index].path,
-        enabled: enabled,
-        delay: _startupApps[index].delay,
-      );
-      notifyListeners();
-    }
-  }
-  
-  /// 设置启动延迟
-  Future<void> setStartupDelay(String id, int delay) async {
-    final index = _startupApps.indexWhere((app) => app.id == id);
-    if (index != -1) {
-      _startupApps[index] = StartupApp(
-        id: _startupApps[index].id,
-        name: _startupApps[index].name,
-        path: _startupApps[index].path,
-        enabled: _startupApps[index].enabled,
-        delay: delay,
+        executable: _startupApps[index].executable,
+        isEnabled: isEnabled,
+        arguments: _startupApps[index].arguments,
+        registryPath: _startupApps[index].registryPath,
+        startupLocation: _startupApps[index].startupLocation,
       );
       notifyListeners();
     }

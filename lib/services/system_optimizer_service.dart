@@ -4,7 +4,6 @@
 /// 描述: 系统优化服务类，提供系统优化功能
 /// 作者: Sut
 
-import 'package:flutter/material.dart';
 import '../models/system_optimization.dart';
 
 /// 系统优化服务类
@@ -100,21 +99,21 @@ class SystemOptimizerService {
         StartupItem(
           id: '1',
           name: '微信',
-          path: 'C:\Program Files\WeChat\WeChat.exe',
+          path: r'C:\Program Files\WeChat\WeChat.exe',
           enabled: true,
           delay: 0,
         ),
         StartupItem(
           id: '2',
           name: 'QQ',
-          path: 'C:\Program Files\Tencent\QQ\Bin\QQ.exe',
+          path: r'C:\Program Files\Tencent\QQ\Bin\QQ.exe',
           enabled: true,
           delay: 0,
         ),
         StartupItem(
           id: '3',
           name: 'Chrome',
-          path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+          path: r'C:\Program Files\Google\Chrome\Application\chrome.exe',
           enabled: true,
           delay: 0,
         ),
@@ -135,7 +134,7 @@ class SystemOptimizerService {
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         score: 80,
-        path: 'C:\Windows\system32\svchost.exe -k netsvcs',
+        path: r'C:\Windows\system32\svchost.exe -k netsvcs',
         processId: 1234,
       ),
       ServiceItem(
@@ -146,7 +145,7 @@ class SystemOptimizerService {
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         score: 75,
-        path: 'C:\Windows\system32\svchost.exe -k netsvcs',
+        path: r'C:\Windows\system32\svchost.exe -k netsvcs',
         processId: 5678,
       ),
       ServiceItem(
@@ -157,7 +156,7 @@ class SystemOptimizerService {
         status: ServiceStatus.stopped,
         startupType: ServiceStartupType.manual,
         score: 40,
-        path: 'C:\Windows\system32\spoolsv.exe',
+        path: r'C:\Windows\system32\spoolsv.exe',
         processId: null,
       ),
     ];
@@ -234,7 +233,7 @@ class SystemOptimizerService {
         StartupApp(
           id: '1',
           name: '微信',
-          path: 'C:\\Program Files\\WeChat\\WeChat.exe',
+          path: r'C:\Program Files\WeChat\WeChat.exe',
           enabled: true,
           delay: 0,
         ),

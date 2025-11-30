@@ -117,3 +117,88 @@ enum AdapterStatus {
   disabled,
   disconnected,
 }
+
+/// 端口信息模型
+class PortInfo {
+  final String ipAddress;
+  final int port;
+  final NetworkProtocol protocol;
+  final bool isOpen;
+  final String service;
+  final String description;
+
+  PortInfo({
+    required this.ipAddress,
+    required this.port,
+    required this.protocol,
+    required this.isOpen,
+    required this.service,
+    required this.description,
+  });
+}
+
+/// 端口范围模型
+class PortRange {
+  final int startPort;
+  final int endPort;
+
+  PortRange({
+    required this.startPort,
+    required this.endPort,
+  });
+}
+
+/// 扫描类型枚举
+enum ScanType {
+  fast,
+  full,
+  custom,
+}
+
+/// 端口占用信息模型
+class PortOccupancy {
+  final int port;
+  final NetworkProtocol protocol;
+  final int pid;
+  final String processName;
+  final String localAddress;
+  final DateTime startTime;
+
+  PortOccupancy({
+    required this.port,
+    required this.protocol,
+    required this.pid,
+    required this.processName,
+    required this.localAddress,
+    required this.startTime,
+  });
+}
+
+/// 端口转发规则模型
+class PortForwardingRule {
+  final String id;
+  final String name;
+  final String description;
+  final String externalIp;
+  final int externalPort;
+  final String internalIp;
+  final int internalPort;
+  final NetworkProtocol protocol;
+  final bool enabled;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  PortForwardingRule({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.externalIp,
+    required this.externalPort,
+    required this.internalIp,
+    required this.internalPort,
+    required this.protocol,
+    required this.enabled,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+}

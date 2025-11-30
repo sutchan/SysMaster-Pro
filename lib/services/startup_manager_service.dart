@@ -204,7 +204,8 @@ class StartupManagerService {
         return result.exitCode == 0;
       } else if (app.startupLocation != null) {
         // 启动文件夹启动项启用逻辑
-        // 检查是否有.disabled后缀的备份文件        final originalPath = app.executable;
+        // 检查是否有.disabled后缀的备份文件
+        final originalPath = app.executable;
         final disabledPath = '$originalPath.disabled';
         
         final disabledFile = File(disabledPath);
