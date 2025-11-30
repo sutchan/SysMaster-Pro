@@ -1,8 +1,9 @@
-﻿// :? progress_dialog.dart
-// : 1.0.6
-// : 2024-01-15
-// : Sut
-// : ?import 'package:flutter/material.dart';
+// File: progress_dialog.dart
+// Version: 1.0.6
+// Date: 2024-01-15
+// Author: Sut
+// Description: Progress dialog widget for displaying progress information to users
+import 'package:flutter/material.dart';
 
 /// Progress dialog widget
 class ProgressDialog extends StatelessWidget {

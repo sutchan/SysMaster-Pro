@@ -1,15 +1,15 @@
 /// :? performance_monitor_page.dart
 /// : 1.0.7
 /// : 2025-11-30
-/// : 
 /// : Sut
+/// : 性能监控页面
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
-import 'package:sysmaster_pro/widgets/chart_widget.dart';
+import '../providers/performance_monitor_provider.dart';
+import '../widgets/chart_widget.dart';
 
-/// 
+/// 性能监控页面
 class PerformanceMonitorPage extends StatefulWidget {
   const PerformanceMonitorPage({Key? key}) : super(key: key);
 
@@ -27,10 +27,10 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
   /// 磁盘使用率历史数据
   List<double> _diskHistory = List.generate(60, (_) => 0.0);
   
-  /// 
+  /// 网络下载速度历史数据
   List<double> _networkDownloadHistory = List.generate(60, (_) => 0.0);
   
-  /// 
+  /// 网络上传速度历史数据
   List<double> _networkUploadHistory = List.generate(60, (_) => 0.0);
   
   @override
@@ -41,39 +41,31 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
     provider.initializeMonitoring();
   }
   
-  /// 
+  /// 更新历史数据
   void _updateHistoryData(Map<String, dynamic> data) {
     // CPU
     _cpuHistory.removeAt(0);
     _cpuHistory.add(data['cpuUsage'] ?? 0.0);
     
-    // 
+    // 内存
     _memoryHistory.removeAt(0);
     _memoryHistory.add(data['memoryUsage'] ?? 0.0);
     
-    // 
+    // 磁盘
     _diskHistory.removeAt(0);
     _diskHistory.add(data['diskUsage'] ?? 0.0);
     
-    // 
+    // 网络下载
     _networkDownloadHistory.removeAt(0);
     _networkDownloadHistory.add(data['downloadSpeed'] ?? 0.0);
     
-    // 
+    // 网络上传
     _networkUploadHistory.removeAt(0);
     _networkUploadHistory.add(data['uploadSpeed'] ?? 0.0);
   }
   
-  /// 
-  String _formatBytes(num bytes) {
-    final double bytesDouble = bytes.toDouble();
-    if (bytesDouble <= 0) return "0 B";
-    const List<String> units = ["B", "KB", "MB", "GB", "TB"];
-    int i = (bytesDouble == 0 ? 0 : (bytesDouble.abs() / 1024).floor());
-    return "${(bytesDouble / (1024 * i)).toStringAsFixed(2)} ${units[i]}";
-  }
-  
-  /// 
+  /// 格式化字节
+  /// 格式化速度
   String _formatSpeed(num bytesPerSecond) {
     final double bytesDouble = bytesPerSecond.toDouble();
     if (bytesDouble <= 0) return "0 B/s";
@@ -86,7 +78,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
   Widget build(BuildContext context) {
     return Consumer<PerformanceMonitorProvider>(
       builder: (context, provider, child) {
-        // 
+        // 更新历史数据
         _updateHistoryData(provider.performanceData);
         
         return Scaffold(
@@ -107,19 +99,19 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // CPU
+                      // CPU监控
                       _buildCpuCard(provider.performanceData),
                       const SizedBox(height: 16.0),
                       
-                      // 
+                      // 内存监控
                       _buildMemoryCard(provider.performanceData),
                       const SizedBox(height: 16.0),
                       
-                      // 
+                      // 磁盘监控
                       _buildDiskCard(provider.performanceData),
                       const SizedBox(height: 16.0),
                       
-                      // 
+                      // 网络监控
                       _buildNetworkCard(provider.performanceData),
                     ],
                   ),
@@ -129,7 +121,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
     );
   }
   
-  /// CPU
+  /// 构建CPU监控卡片
   Widget _buildCpuCard(Map<String, dynamic> performanceData) {
     return Card(
       elevation: 2.0,
@@ -156,7 +148,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             ),
             const SizedBox(height: 16.0),
             
-            // CPU
+            // CPU使用率信息
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -172,7 +164,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
     );
   }
   
-  /// 
+  /// 构建内存监控卡片
   Widget _buildMemoryCard(Map<String, dynamic> performanceData) {
     return Card(
       elevation: 2.0,
@@ -199,7 +191,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             ),
             const SizedBox(height: 16.0),
             
-            // 
+            // 内存使用率信息
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -215,7 +207,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
     );
   }
   
-  /// 
+  /// 构建磁盘监控卡片
   Widget _buildDiskCard(Map<String, dynamic> performanceData) {
     return Card(
       elevation: 2.0,
@@ -242,7 +234,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             ),
             const SizedBox(height: 16.0),
             
-            // 
+            // 磁盘使用率信息
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -258,7 +250,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
     );
   }
   
-  /// 
+  /// 构建网络监控卡片
   Widget _buildNetworkCard(Map<String, dynamic> performanceData) {
     return Card(
       elevation: 2.0,
@@ -273,7 +265,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             ),
             const SizedBox(height: 16.0),
             
-            // 
+            // 下载速度图表
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
@@ -285,7 +277,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             ),
             const SizedBox(height: 16.0),
             
-            // 
+            // 上传速度图表
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
@@ -297,7 +289,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             ),
             const SizedBox(height: 16.0),
             
-            // 
+            // 网络速度信息
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

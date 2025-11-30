@@ -12,60 +12,52 @@ class SystemOptimizationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('系统优化'),
-        backgroundColor: const Color(0xFF1E1E2E),
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: Container(
-        color: const Color(0xFF1A1A2E),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 优化评分卡片
-              _buildOptimizationScoreCard(),
-              const SizedBox(height: 24),
-              // 优化选项列表
-              const Text(
-                '优化选项',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+    return Container(
+      color: const Color(0xFF1A1A2E),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 优化评分卡片
+            _buildOptimizationScoreCard(),
+            const SizedBox(height: 24),
+            // 优化选项列表
+            const Text(
+              '优化选项',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 16),
-              _buildOptimizationOptions(),
-              const SizedBox(height: 24),
-              // 优化按钮
-              Center(
-                child: SizedBox(
-                  width: 200,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      _showOptimizationDialog(context);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6C63FF),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+            ),
+            const SizedBox(height: 16),
+            _buildOptimizationOptions(),
+            const SizedBox(height: 24),
+            // 优化按钮
+            Center(
+              child: SizedBox(
+                width: 200,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () {
+                    _showOptimizationDialog(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6C63FF),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      '开始优化',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
+                  ),
+                  child: const Text(
+                    '开始优化',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

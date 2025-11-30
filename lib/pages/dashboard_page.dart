@@ -1,103 +1,78 @@
+/// :? dashboard_page.dart
+/// : 1.0.7
+/// : 2025-11-30
+/// : Sut
+/// : 仪表盘页面
+
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../services/system_info_service.dart';
-import '../services/performance_monitor_service.dart';
+
 import '../modules/log_manager.dart';
 
 /// 仪表盘页面
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({Key? key}) : super(key: key);
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  final SystemInfoService _systemInfoService = SystemInfoService();
-  final PerformanceMonitorService _performanceMonitorService = PerformanceMonitorService();
-  
-  // 系统概览数据
-  Map<String, dynamic> _systemOverview = {};
   // 性能数据
-  Map<String, dynamic> _performanceData = {
+  final Map<String, double> _performanceData = {
     'cpuUsage': 0.0,
     'memoryUsage': 0.0,
     'diskUsage': 0.0,
-    'networkUpload': 0.0,
-    'networkDownload': 0.0,
   };
-  // 系统健康状态
-  Map<String, dynamic> _systemHealth = {};
+
   // 网络速度
-  Map<String, dynamic> _networkSpeed = {
+  final Map<String, double> _networkSpeed = {
     'uploadSpeed': 0.0,
     'downloadSpeed': 0.0,
   };
-  
-  // 更新定时器
+
+  // 系统概览
+  final Map<String, String> _systemOverview = {
+    'osName': 'Windows 11',
+    'osVersion': '23H2',
+    'cpuModel': 'Intel Core i7-12700K',
+    'uptime': '2h 30m',
+  };
+
+  // 系统健康状态
+  final Map<String, dynamic> _systemHealth = {
+    'cpuTemperature': 45.5,
+    'fanSpeed': 1500,
+    'batteryLevel': 85,
+    'batteryStatus': 'charging',
+  };
+
+  // 定时器
   Timer? _updateTimer;
 
   @override
   void initState() {
     super.initState();
-    _loadInitialData();
-    _startMonitoring();
+    _startUpdateTimer();
   }
 
   @override
   void dispose() {
-    _stopMonitoring();
+    _stopUpdateTimer();
     super.dispose();
   }
 
-  /// 加载初始数据
-  Future<void> _loadInitialData() async {
-    try {
-      final systemOverview = await _systemInfoService.getSystemOverview();
-      final systemHealth = await _systemInfoService.getSystemHealth();
-      
-      setState(() {
-        _systemOverview = systemOverview;
-        _systemHealth = systemHealth;
-      });
-    } catch (e) {
-      final logManager = LogManager();
-      await logManager.logError('加载初始数据失败: $e', 'DashboardPage');
-    }
-  }
-
-  /// 开始监控
-  void _startMonitoring() {
+  /// 启动更新定时器
+  void _startUpdateTimer() {
     _updateTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _updatePerformanceData();
-    });
-    
-    _performanceMonitorService.startMonitoring();
-    _performanceMonitorService.performanceStream.listen((data) {
-      setState(() {
-        if (data.containsKey('cpuUsage')) {
-          _performanceData['cpuUsage'] = data['cpuUsage'];
-        }
-        if (data.containsKey('memoryUsage')) {
-          _performanceData['memoryUsage'] = data['memoryUsage'];
-        }
-        if (data.containsKey('diskUsage')) {
-          _performanceData['diskUsage'] = data['diskUsage'];
-        }
-        if (data.containsKey('uploadSpeed')) {
-          _networkSpeed['uploadSpeed'] = data['uploadSpeed'];
-        }
-        if (data.containsKey('downloadSpeed')) {
-          _networkSpeed['downloadSpeed'] = data['downloadSpeed'];
-        }
-      });
+      _updateNetworkSpeed();
     });
   }
 
-  /// 停止监控
-  void _stopMonitoring() {
+  /// 停止更新定时器
+  void _stopUpdateTimer() {
     _updateTimer?.cancel();
-    _performanceMonitorService.stopMonitoring();
   }
 
   /// 更新性能数据
@@ -113,6 +88,21 @@ class _DashboardPageState extends State<DashboardPage> {
     } catch (e) {
       final logManager = LogManager();
       await logManager.logError('更新性能数据失败: $e', 'DashboardPage');
+    }
+  }
+
+  /// 更新网络速度
+  Future<void> _updateNetworkSpeed() async {
+    try {
+      // 这里应该调用实际的系统API获取网络速度数据
+      // 目前使用模拟数据
+      setState(() {
+        _networkSpeed['uploadSpeed'] = _generateRandomValue(0, 100000);
+        _networkSpeed['downloadSpeed'] = _generateRandomValue(0, 500000);
+      });
+    } catch (e) {
+      final logManager = LogManager();
+      await logManager.logError('更新网络速度数据失败: $e', 'DashboardPage');
     }
   }
 
@@ -148,6 +138,11 @@ class _DashboardPageState extends State<DashboardPage> {
                   title: '版本',
                   value: _systemOverview['osVersion'] ?? '23H2',
                   icon: Icons.info_outline,
+                ),
+                _buildOverviewItem(
+                  title: 'CPU型号',
+                  value: _systemOverview['cpuModel'] ?? 'Intel Core i7',
+                  icon: Icons.memory,
                 ),
                 _buildOverviewItem(
                   title: '运行时间',
@@ -230,122 +225,115 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('仪表盘'),
-        elevation: 0,
-        toolbarHeight: 48,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 系统概览
-            _buildSystemOverviewCard(),
-            const SizedBox(height: 12),
-            
-            // 性能指标
-            const Text(
-              '性能指标',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
-              childAspectRatio: 1.8,
-              children: [
-                // CPU使用率
-                _buildMetricCard(
-                  title: 'CPU使用率',
-                  value: '${_performanceData['cpuUsage'].toStringAsFixed(1)}%',
-                  icon: Icons.memory,
-                  color: Colors.blue,
-                  progress: _performanceData['cpuUsage'] / 100,
-                ),
-                // 内存使用率
-                _buildMetricCard(
-                  title: '内存使用率',
-                  value: '${_performanceData['memoryUsage'].toStringAsFixed(1)}%',
-                  icon: Icons.sd_storage,
-                  color: Colors.green,
-                  progress: _performanceData['memoryUsage'] / 100,
-                ),
-                // 磁盘使用率
-                _buildMetricCard(
-                  title: '磁盘使用率(C:)',
-                  value: '${_performanceData['diskUsage'].toStringAsFixed(1)}%',
-                  icon: Icons.storage,
-                  color: Colors.orange,
-                  progress: _performanceData['diskUsage'] / 100,
-                ),
-                // 上传速度
-                _buildMetricCard(
-                  title: '上传速度',
-                  value: '${(_networkSpeed['uploadSpeed'] / 1024).toStringAsFixed(1)} KB/s',
-                  icon: Icons.upload,
-                  color: Colors.purple,
-                  progress: 0,
-                ),
-                // 下载速度
-                _buildMetricCard(
-                  title: '下载速度',
-                  value: '${(_networkSpeed['downloadSpeed'] / 1024).toStringAsFixed(1)} KB/s',
-                  icon: Icons.download,
-                  color: Colors.teal,
-                  progress: 0,
-                ),
-                // 运行时间
-                _buildMetricCard(
-                  title: '运行时间',
-                  value: _systemOverview['uptime'] ?? '0h 0m',
-                  icon: Icons.timer,
-                  color: Colors.red,
-                  progress: 0,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            
-            // 系统健康状态
-            const Text(
-              '系统健康状态',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildHealthItem(
-                      title: 'CPU温度',
-                      value: '${_systemHealth['cpuTemperature'] ?? 45.5}°C',
-                      status: _systemHealth['cpuTemperatureStatus'] ?? 'normal',
-                    ),
-                    _buildHealthItem(
-                      title: '风扇转速',
-                      value: '${_systemHealth['fanSpeed'] ?? 1500} RPM',
-                      status: _systemHealth['fanSpeedStatus'] ?? 'normal',
-                    ),
-                    _buildHealthItem(
-                      title: '电池状态',
-                      value: '${_systemHealth['batteryLevel'] ?? 85}%',
-                      status: _systemHealth['batteryStatus'] ?? 'charging',
-                    ),
-                  ],
-                ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 系统概览
+          _buildSystemOverviewCard(),
+          const SizedBox(height: 12),
+          
+          // 性能指标
+          const Text(
+            '性能指标',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            childAspectRatio: 1.8,
+            children: [
+              // CPU使用率
+              _buildMetricCard(
+                title: 'CPU使用率',
+                value: '${(_performanceData['cpuUsage'] ?? 0.0).toStringAsFixed(1)}%',
+                icon: Icons.memory,
+                color: Colors.blue,
+                progress: (_performanceData['cpuUsage'] ?? 0.0) / 100,
+              ),
+              // 内存使用率
+              _buildMetricCard(
+                title: '内存使用率',
+                value: '${(_performanceData['memoryUsage'] ?? 0.0).toStringAsFixed(1)}%',
+                icon: Icons.sd_storage,
+                color: Colors.green,
+                progress: (_performanceData['memoryUsage'] ?? 0.0) / 100,
+              ),
+              // 磁盘使用率
+              _buildMetricCard(
+                title: '磁盘使用率(C:)',
+                value: '${(_performanceData['diskUsage'] ?? 0.0).toStringAsFixed(1)}%',
+                icon: Icons.storage,
+                color: Colors.orange,
+                progress: (_performanceData['diskUsage'] ?? 0.0) / 100,
+              ),
+              // 上传速度
+              _buildMetricCard(
+                title: '上传速度',
+                value: '${((_networkSpeed['uploadSpeed'] ?? 0.0) / 1024).toStringAsFixed(1)} KB/s',
+                icon: Icons.upload,
+                color: Colors.purple,
+                progress: 0,
+              ),
+              // 下载速度
+              _buildMetricCard(
+                title: '下载速度',
+                value: '${((_networkSpeed['downloadSpeed'] ?? 0.0) / 1024).toStringAsFixed(1)} KB/s',
+                icon: Icons.download,
+                color: Colors.teal,
+                progress: 0,
+              ),
+              // 运行时间
+              _buildMetricCard(
+                title: '运行时间',
+                value: _systemOverview['uptime'] ?? '0h 0m',
+                icon: Icons.timer,
+                color: Colors.red,
+                progress: 0,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          
+          // 系统健康状态
+          const Text(
+            '系统健康状态',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            elevation: 2,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildHealthItem(
+                    title: 'CPU温度',
+                    value: '${_systemHealth['cpuTemperature'] ?? 45.5}°C',
+                    status: _systemHealth['cpuTemperatureStatus'] ?? 'normal',
+                  ),
+                  _buildHealthItem(
+                    title: '风扇转速',
+                    value: '${_systemHealth['fanSpeed'] ?? 1500} RPM',
+                    status: _systemHealth['fanSpeedStatus'] ?? 'normal',
+                  ),
+                  _buildHealthItem(
+                    title: '电池状态',
+                    value: '${_systemHealth['batteryLevel'] ?? 85}%',
+                    status: _systemHealth['batteryStatus'] ?? 'charging',
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -358,7 +346,7 @@ class _DashboardPageState extends State<DashboardPage> {
   }) {
     Color statusColor = Colors.green;
     if (status == 'warning') {
-      statusColor = Colors.orange;
+      statusColor = Colors.yellow;
     } else if (status == 'error') {
       statusColor = Colors.red;
     }
@@ -372,7 +360,7 @@ class _DashboardPageState extends State<DashboardPage> {
         const SizedBox(height: 4),
         Text(
           value,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: statusColor),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
         Container(

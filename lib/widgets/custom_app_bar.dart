@@ -1,17 +1,18 @@
-﻿// :? custom_app_bar.dart
-// : 1.0.6
-// : 2024-01-15
-// : Sut
-// : ?import 'package:flutter/material.dart';
+﻿// File: custom_app_bar.dart
+// Version: 1.0.6
+// Date: 2024-01-15
+// Author: Sut
+// Description: Custom app bar widget that implements PreferredSizeWidget for use in Scaffold appBar property
+import 'package:flutter/material.dart';
 
-/// 
-///
-/// 
-/// ?[PreferredSizeWidget] ?[Scaffold] ?`appBar` ?class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
-  /// ?  final String title;
+/// Custom app bar widget that implements PreferredSizeWidget for use in Scaffold appBar property
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  /// The title to display in the app bar
+  final String title;
 
-  /// ?  ///
-  /// [title] ?  const CustomAppBar({
+  /// Creates a custom app bar widget
+  /// [title]: The title to display in the app bar
+  const CustomAppBar({
     Key? key,
     required this.title,
   }) : super(key: key);

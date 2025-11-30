@@ -1,4 +1,4 @@
-﻿// : side_navigation.dart
+// : side_navigation.dart
 // : 1.0.7
 // : 2025-11-30
 // : Sut
@@ -30,77 +30,75 @@ class _SideNavigationState extends State<SideNavigation> {
   final List<Map<String, dynamic>> _navItems = [
     {
       'icon': Icons.dashboard,
-      'title': '',
+      'title': '仪表盘',
       'index': 0,
     },
     {
       'icon': Icons.show_chart,
-      'title': '',
+      'title': '性能监控',
       'index': 1,
     },
     {
       'icon': Icons.manage_search,
-      'title': '',
+      'title': '进程管理',
       'index': 2,
     },
     {
       'icon': Icons.memory,
-      'title': '',
+      'title': '内存优化',
       'index': 3,
     },
     {
       'icon': Icons.storage,
-      'title': '',
+      'title': '磁盘管理',
       'index': 4,
     },
     {
       'icon': Icons.network_check,
-      'title': '',
+      'title': '网络监控',
       'index': 5,
     },
     {
       'icon': Icons.timer,
-      'title': '',
+      'title': '启动管理',
       'index': 6,
     },
     {
       'icon': Icons.settings,
-      'title': '',
+      'title': '系统优化',
       'index': 7,
     },
     {
       'icon': Icons.file_copy,
-      'title': '',
+      'title': '日志查看',
       'index': 8,
     },
     {
       'icon': Icons.history,
-      'title': '',
+      'title': '清理历史',
       'index': 9,
     },
     {
       'icon': Icons.settings_applications,
-      'title': '',
+      'title': '设置',
       'index': 10,
     },
     {
       'icon': Icons.info,
-      'title': '',
+      'title': '关于',
       'index': 11,
     },
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Row(
-        children: [
-          // 
-          if (widget.showSideNavOnMobile) _buildSideNav(),
-          // 
-          Expanded(child: widget.child),
-        ],
-      ),
+    return Row(
+      children: [
+        // 
+        if (widget.showSideNavOnMobile) _buildSideNav(),
+        // 
+        Expanded(child: widget.child),
+      ],
     );
   }
 
@@ -138,7 +136,7 @@ class _SideNavigationState extends State<SideNavigation> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2A2A3E).withOpacity(0.8) : Colors.transparent,
+          color: isSelected ? const Color(0xFF2A2A3E).withAlpha(204) : Colors.transparent, // 使用withAlpha代替withOpacity
           border: Border(
             left: BorderSide(
               color: isSelected ? const Color(0xFF6C63FF) : Colors.transparent,

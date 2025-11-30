@@ -1,28 +1,26 @@
-/// : disk_analyzer_service.dart
-/// : 1.0.8
-/// : 2025-12-01
-/// : 
-/// : Sut
+// File: disk_analyzer_service.dart
+// Version: 1.0.8
+// Date: 2025-12-01
+// Author: Sut
+// Description: Disk analyzer service for directory analysis, large file detection, duplicate file finding, and file type analysis
 
 import 'dart:io';
 import 'package:path/path.dart' as path;
 import '../models/disk_info.dart';
-import '../modules/log_manager.dart';
-import '../utils/custom_error.dart';
 
-/// 
+/// Progress callback for disk analysis operations
 typedef ProgressCallback = void Function(int current, int total, String status);
 
-/// 
+/// Disk analyzer service for directory analysis, large file detection, duplicate file finding, and file type analysis
 class DiskAnalyzerService {
-  /// 
+  /// Analyze directory size and structure
   Future<DirectorySizeInfo> analyzeDirectory(
     String directoryPath,
     {ProgressCallback? progressCallback}
   ) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception(': $directoryPath');
+      throw Exception('Directory not found: $directoryPath');
     }
     
     int totalFiles = 0;
@@ -324,7 +322,6 @@ class DiskAnalyzerService {
     
     Map<String, int> extensionSizeMap = {};
     Map<String, int> extensionCountMap = {};
-    int totalSize = 0;
     int totalFiles = 0;
     int processedFiles = 0;
     
@@ -350,7 +347,6 @@ class DiskAnalyzerService {
         if (entity is File) {
           try {
             final size = entity.lengthSync();
-            totalSize += size;
             
             final extension = path.extension(entity.path).toLowerCase().replaceFirst('.', '');
             extensionSizeMap[extension] = (extensionSizeMap[extension] ?? 0) + size;

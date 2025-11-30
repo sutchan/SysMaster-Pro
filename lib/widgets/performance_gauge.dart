@@ -1,4 +1,4 @@
-﻿// ? performance_gauge.dart
+// ? performance_gauge.dart
 // ? 1.0.6
 // : 2024-01-15
 // ? Sut
@@ -146,7 +146,9 @@ class PerformanceGauge extends StatelessWidget {
         height: size,
         child: CustomPaint(
           painter: PerformanceGaugePainter(
-            angle: 5 * pi / 6, // 150?            sweepAngle: 7 * pi / 6, // 210?            strokeWidth: strokeWidth,
+            angle: 5 * pi / 6, // 150 degrees
+            sweepAngle: 7 * pi / 6, // 210 degrees
+            strokeWidth: strokeWidth,
             color: effectiveColor,
             backgroundColor: effectiveBackgroundColor,
             value: clampedValue,

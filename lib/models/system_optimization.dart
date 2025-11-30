@@ -1,20 +1,18 @@
-﻿// ? system_optimization.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : 
+// File: system_optimization.dart
+// Version: 1.0.7
+// Date: 2025-11-30
+// Author: Sut
+// Description: System optimization models
 
-import 'package:flutter/material.dart'; // TimeOfDay
-import 'task_scheduler.dart'; // 
-
-/// 
+/// Visual effects level enumeration
 enum VisualEffectsLevel {
-  full,    // 
-  basic,   // 
-  minimal, // ?  off,     // 
+  full,    // Full visual effects
+  basic,   // Basic visual effects
+  minimal, // Minimal visual effects
+  off,     // No visual effects
 }
 
-/// 
+/// Visual effects settings model
 class VisualEffectsSettings {
   final bool enabled;
   final VisualEffectsLevel level;
@@ -33,7 +31,7 @@ class VisualEffectsSettings {
   });
 }
 
-/// 
+/// Power plan model
 class PowerPlan {
   final String id;
   final String name;
@@ -46,7 +44,7 @@ class PowerPlan {
   });
 }
 
-/// 
+/// Power settings model
 class PowerSettings {
   final String currentPlan;
   final List<PowerPlan> plans;
@@ -57,7 +55,7 @@ class PowerSettings {
   });
 }
 
-/// 
+/// Startup app model
 class StartupApp {
   final String id;
   final String name;
@@ -74,13 +72,11 @@ class StartupApp {
   });
 }
 
-
-
-/// 
+/// System protection settings model
 class SystemProtectionSettings {
   final bool enabled;
   final int diskSpaceUsage;
-  final List<RestorePoint> restorePoints;
+  final List<Map<String, dynamic>> restorePoints;
 
   SystemProtectionSettings({
     required this.enabled,
@@ -89,33 +85,12 @@ class SystemProtectionSettings {
   });
 }
 
-/// ?enum RestorePointType {
-  systemUpdate,
-  applicationInstall,
-  manual,
-  systemCheckpoint,
-}
-
-/// ?class RestorePoint {
-  final String id;
-  final String name;
-  final DateTime date;
-  final RestorePointType type;
-
-  RestorePoint({
-    required this.id,
-    required this.name,
-    required this.date,
-    required this.type,
-  });
-}
-
-/// 
+/// System settings model
 class SystemSettings {
   final VisualEffectsSettings visualEffects;
   final PowerSettings powerSettings;
   final List<StartupApp> startupApps;
-  final List<ScheduledTask> scheduledTasks;
+  final List<Map<String, dynamic>> scheduledTasks;
   final SystemProtectionSettings systemProtection;
 
   SystemSettings({
@@ -165,7 +140,8 @@ class OptimizationResult {
   });
 }
 
-/// ?class StartupItem {
+/// 启动项模型
+class StartupItem {
   final String id;
   final String name;
   final String path;
@@ -181,7 +157,8 @@ class OptimizationResult {
   });
 }
 
-/// ?enum ServiceStatus {
+/// 服务状态枚举
+enum ServiceStatus {
   running,
   stopped,
   paused,
@@ -197,7 +174,8 @@ enum ServiceStartupType {
   delayedAutomatic,
 }
 
-/// ?class ServiceItem {
+/// 服务项模型
+class ServiceItem {
   final String id;
   final String name;
   final String displayName;
@@ -221,7 +199,8 @@ enum ServiceStartupType {
   });
 }
 
-/// ?class NetworkAdapter {
+/// 网络适配器模型
+class NetworkAdapter {
   final String name;
   final String description;
   final bool isEnabled;

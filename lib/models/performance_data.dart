@@ -1,20 +1,22 @@
-﻿// ? performance_data.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : 
+﻿// File: performance_data.dart
+// Version: 1.0.7
+// Date: 2025-11-30
+// Author: Sut
+// Description: Performance data models
 
-/// CPU
+/// CPU performance data model
 class CpuPerformanceData {
-  /// CPU
+  /// CPU usage percentage
   final double usage;
-  /// CPU
+  /// Individual core usages
   final List<double> coreUsages;
-  /// CPU?  final double temperature;
-  /// CPUHz?  final int frequency;
-  /// 
+  /// CPU temperature in Celsius
+  final double temperature;
+  /// CPU frequency in Hz
+  final int frequency;
+  /// Data collection start time
   final DateTime startTime;
-  /// 
+  /// Data collection timestamp
   final DateTime timestamp;
 
   CpuPerformanceData({
@@ -27,21 +29,23 @@ class CpuPerformanceData {
   });
 }
 
-/// 
+/// Memory performance data model
 class MemoryPerformanceData {
-  /// ?  final int totalPhysical;
-  /// 
+  /// Total physical memory in bytes
+  final int totalPhysical;
+  /// Used physical memory in bytes
   final int usedPhysical;
-  /// 
+  /// Available physical memory in bytes
   final int availablePhysical;
-  /// ?  final int totalVirtual;
-  /// 
+  /// Total virtual memory in bytes
+  final int totalVirtual;
+  /// Used virtual memory in bytes
   final int usedVirtual;
-  /// 
+  /// Available virtual memory in bytes
   final int availableVirtual;
-  /// 
+  /// Memory usage percentage
   final double usage;
-  /// 
+  /// Data collection timestamp
   final DateTime timestamp;
 
   MemoryPerformanceData({
@@ -56,18 +60,19 @@ class MemoryPerformanceData {
   });
 }
 
-/// 
+/// Disk performance data model
 class DiskPerformanceData {
-  /// 
+  /// Drive letter (e.g., C:)
   final String driveLetter;
-  /// ?
+  /// Disk read speed in MB/s
   final double readSpeed;
-  /// ?
+  /// Disk write speed in MB/s
   final double writeSpeed;
-  /// IOPS?  final int iops;
-  /// 
+  /// Input/Output Operations Per Second
+  final int iops;
+  /// Disk utilization percentage
   final double utilization;
-  /// 
+  /// Data collection timestamp
   final DateTime timestamp;
 
   DiskPerformanceData({
@@ -80,17 +85,17 @@ class DiskPerformanceData {
   });
 }
 
-/// 
+/// Network performance data model
 class NetworkPerformanceData {
-  /// 
+  /// Network interface name
   final String interfaceName;
-  /// ?
+  /// Network download speed in MB/s
   final double downloadSpeed;
-  /// ?
+  /// Network upload speed in MB/s
   final double uploadSpeed;
-  /// 
+  /// Network utilization percentage
   final double utilization;
-  /// 
+  /// Data collection timestamp
   final DateTime timestamp;
 
   NetworkPerformanceData({
@@ -102,19 +107,19 @@ class NetworkPerformanceData {
   });
 }
 
-/// 
+/// System performance overview model
 class SystemPerformanceOverview {
-  /// CPU
+  /// CPU performance data
   final CpuPerformanceData cpu;
-  /// 
+  /// Memory performance data
   final MemoryPerformanceData memory;
-  /// 
+  /// List of disk performance data
   final List<DiskPerformanceData> disks;
-  /// 
+  /// List of network performance data
   final List<NetworkPerformanceData> networks;
-  /// 
+  /// Data collection start time
   final DateTime startTime;
-  /// 
+  /// Data collection timestamp
   final DateTime timestamp;
 
   SystemPerformanceOverview({
@@ -127,14 +132,15 @@ class SystemPerformanceOverview {
   });
 }
 
-/// 
+/// Performance history data model
 class PerformanceHistoryData {
-  /// 
+  /// Type of performance data
   final PerformanceDataType type;
-  /// ?  final List<PerformanceDataPoint> dataPoints;
-  /// 
+  /// List of performance data points
+  final List<PerformanceDataPoint> dataPoints;
+  /// Data collection interval in seconds
   final int interval;
-  /// 
+  /// Time range for the history data
   final Duration timeRange;
 
   PerformanceHistoryData({
@@ -145,7 +151,7 @@ class PerformanceHistoryData {
   });
 }
 
-/// 
+/// Performance data type enumeration
 enum PerformanceDataType {
   cpu,
   memory,
@@ -155,9 +161,12 @@ enum PerformanceDataType {
   networkUpload,
 }
 
-/// ?class PerformanceDataPoint {
-  /// ?  final double value;
-  /// ?  final DateTime timestamp;
+/// Performance data point model
+class PerformanceDataPoint {
+  /// Data value
+  final double value;
+  /// Data timestamp
+  final DateTime timestamp;
 
   PerformanceDataPoint({
     required this.value,
@@ -165,12 +174,15 @@ enum PerformanceDataType {
   });
 }
 
-/// 
+/// System load data model
 class SystemLoad {
-  /// 1?  final double load1m;
-  /// 5?  final double load5m;
-  /// 15?  final double load15m;
-  /// 
+  /// System load average over 1 minute
+  final double load1m;
+  /// System load average over 5 minutes
+  final double load5m;
+  /// System load average over 15 minutes
+  final double load15m;
+  /// Data collection timestamp
   final DateTime timestamp;
 
   SystemLoad({

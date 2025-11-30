@@ -1,8 +1,8 @@
-﻿/// :? startup_manager_service.dart
-/// : 1.0.6
-/// : 2025-11-29
-/// : Sut
-/// : 
+// File: startup_manager_service.dart
+// Version: 1.0.6
+// Date: 2025-11-29
+// Author: Sut
+// Description: Startup application management service
 
 import 'dart:async';
 import 'dart:io';
@@ -10,15 +10,17 @@ import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
 import 'package:process_run/process_run.dart';
 
-/// ?class StartupManagerService {
+/// Startup application management service for managing Windows startup items
+class StartupManagerService {
   final LogManager _logManager = LogManager();
 
-  /// 
+  /// Get startup applications from Windows registry
   Future<List<StartupApp>> getRegistryStartupApps() async {
     final List<StartupApp> apps = [];
     
     try {
-      // ?      final registryPaths = [
+      // Registry paths for startup items
+      final registryPaths = [
         r'HKLM\Software\Microsoft\Windows\CurrentVersion\Run',
         r'HKLM\Software\Microsoft\Windows\CurrentVersion\RunOnce',
         r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run',
@@ -32,17 +34,18 @@ import 'package:process_run/process_run.dart';
         apps.addAll(startupApps);
       }
     } catch (e) {
-      await _logManager.logError(': $e', 'StartupManagerService');
+      await _logManager.logError('Failed to get registry startup apps: $e', 'StartupManagerService');
     }
     
     return apps;
   }
   
-  /// ?  Future<List<StartupApp>> _getStartupAppsFromRegistryPath(String registryPath) async {
+  /// Get startup applications from a specific registry path
+  Future<List<StartupApp>> _getStartupAppsFromRegistryPath(String registryPath) async {
     final List<StartupApp> apps = [];
     
     try {
-      // reg query
+      // Query registry for startup items
       final result = await runExecutableArguments(
         'reg',
         ['query', registryPath, '/v', '*'],
@@ -52,14 +55,14 @@ import 'package:process_run/process_run.dart';
       final output = result.stdout.toString();
       final lines = output.split('\n');
       
-      // 
+      // Parse registry output
       for (int i = 0; i < lines.length; i++) {
         final line = lines[i].trim();
-        if (line.isEmpty || line.startsWith('HKEY_') || line.startsWith('')) {
+        if (line.isEmpty || line.startsWith('HKEY_') || line.startsWith('---')) {
           continue;
         }
         
-        // :         
+        // Split line into parts: name, type, data
         final parts = line.split(RegExp(r'\s+'));
         if (parts.length < 3) {
           continue;
@@ -70,37 +73,39 @@ import 'package:process_run/process_run.dart';
         final data = parts.sublist(2).join(' ');
         
         if (type == 'REG_SZ' || type == 'REG_EXPAND_SZ') {
-          // 
-        final executableAndArgs = _parseExecutableAndArgs(data);
-        final executable = executableAndArgs[0];
-        final arguments = executableAndArgs[1];
-        
-        // ?        final app = StartupApp(
-          id: 'registry_${registryPath}_$name',
-          name: name,
-          executable: executable,
-          isEnabled: true,
-          arguments: arguments,
-          registryPath: registryPath,
-          startupLocation: '?,
+          // Parse executable path and arguments
+          final executableAndArgs = _parseExecutableAndArgs(data);
+          final executable = executableAndArgs[0];
+          final arguments = executableAndArgs[1];
+          
+          // Create StartupApp instance
+          final app = StartupApp(
+            id: 'registry_${registryPath}_$name',
+            name: name,
+            executable: executable,
+            isEnabled: true,
+            arguments: arguments,
+            registryPath: registryPath,
+            startupLocation: registryPath,
           );
           
           apps.add(app);
         }
       }
     } catch (e) {
-      await _logManager.logError(' $registryPath ? $e', 'StartupManagerService');
+      await _logManager.logError('Failed to get startup apps from $registryPath: $e', 'StartupManagerService');
     }
     
     return apps;
   }
   
-  /// :
+  /// Get startup applications from Windows startup folders
   Future<List<StartupApp>> getStartupFolderApps() async {
     final List<StartupApp> apps = [];
     
     try {
-      // :?      final startupFolders = await _getStartupFolders();
+      // Get all startup folder paths
+      final startupFolders = await _getStartupFolders();
       
       for (final folderPath in startupFolders) {
         final directory = Directory(folderPath);
@@ -123,69 +128,73 @@ import 'package:process_run/process_run.dart';
         }
       }
     } catch (e) {
-      await _logManager.logError(':: $e', 'StartupManagerService');
+      await _logManager.logError('Failed to get startup folder apps: $e', 'StartupManagerService');
     }
     
     return apps;
   }
   
-  /// 
+  /// Get all Windows startup folder paths
   Future<List<String>> _getStartupFolders() async {
     final List<String> folders = [];
     
     try {
-      // :?      final userStartup = await runExecutableArguments(
+      // Get user startup folder
+      final userStartup = await runExecutableArguments(
         'echo',
         ['%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'],
         runInShell: true,
       );
       folders.add(userStartup.stdout.toString().trim());
       
-      // :?      final publicStartup = await runExecutableArguments(
+      // Get public startup folder
+      final publicStartup = await runExecutableArguments(
         'echo',
         ['%PUBLIC%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'],
         runInShell: true,
       );
       folders.add(publicStartup.stdout.toString().trim());
     } catch (e) {
-      await _logManager.logError(':? $e', 'StartupManagerService');
+      await _logManager.logError('Failed to get startup folders: $e', 'StartupManagerService');
     }
     
     return folders;
   }
   
-  /// 
+  /// Get all startup applications from registry and startup folders
   Future<List<StartupApp>> getAllStartupApps() async {
     final List<StartupApp> allApps = [];
     
     try {
-      // 
+      // Get registry startup apps
       final registryApps = await getRegistryStartupApps();
       allApps.addAll(registryApps);
       
-      // :
+      // Get startup folder apps
       final folderApps = await getStartupFolderApps();
       allApps.addAll(folderApps);
     } catch (e) {
-      await _logManager.logError(': $e', 'StartupManagerService');
+      await _logManager.logError('Failed to get all startup apps: $e', 'StartupManagerService');
     }
     
     return allApps;
   }
   
-  /// ?  Future<bool> enableStartupApp(StartupApp app) async {
+  /// Enable a startup application
+  Future<bool> enableStartupApp(StartupApp app) async {
     try {
       if (app.registryPath != null) {
-        // 
-        // ?        final registryKey = app.registryPath!;
+        // Enable registry startup item
+        final registryKey = app.registryPath!;
         final valueName = app.name;
         
-        // 
+        // Build full command string
         final fullCommand = app.arguments != null && app.arguments!.isNotEmpty
             ? '"${app.executable}" ${app.arguments!}'
             : '"${app.executable}"';
         
-        // reg add?        final result = await runExecutableArguments(
+        // Add registry entry
+        final result = await runExecutableArguments(
           'reg',
           ['add', registryKey, '/v', valueName, '/t', 'REG_SZ', '/d', fullCommand, '/f'],
           runInShell: true,
@@ -193,13 +202,13 @@ import 'package:process_run/process_run.dart';
         
         return result.exitCode == 0;
       } else if (app.startupLocation != null) {
-        // :
-        // .disabled?        final originalPath = app.executable;
+        // Enable startup folder item by removing .disabled extension
+        final originalPath = app.executable;
         final disabledPath = '$originalPath.disabled';
         
         final disabledFile = File(disabledPath);
         if (disabledFile.existsSync()) {
-          // :
+          // Rename to original name to enable
           await disabledFile.rename(originalPath);
           return true;
         }
@@ -208,19 +217,21 @@ import 'package:process_run/process_run.dart';
       }
       return false;
     } catch (e) {
-      await _logManager.logError('?${app.name} : $e', 'StartupManagerService');
+      await _logManager.logError('Failed to enable startup app ${app.name}: $e', 'StartupManagerService');
       return false;
     }
   }
   
-  /// ?  Future<bool> disableStartupApp(StartupApp app) async {
+  /// Disable a startup application
+  Future<bool> disableStartupApp(StartupApp app) async {
     try {
       if (app.registryPath != null) {
-        // 
-        // ?        final registryKey = app.registryPath!;
+        // Disable registry startup item by deleting registry entry
+        final registryKey = app.registryPath!;
         final valueName = app.name;
         
-        // reg delete?        final result = await runExecutableArguments(
+        // Delete registry entry
+        final result = await runExecutableArguments(
           'reg',
           ['delete', registryKey, '/v', valueName, '/f'],
           runInShell: true,
@@ -228,14 +239,14 @@ import 'package:process_run/process_run.dart';
         
         return result.exitCode == 0;
       } else if (app.startupLocation != null) {
-        // :
-        // ?disabled
+        // Disable startup folder item by adding .disabled extension
         final originalPath = app.executable;
         final disabledPath = '$originalPath.disabled';
         
         final originalFile = File(originalPath);
         if (originalFile.existsSync()) {
-          // ?          await originalFile.rename(disabledPath);
+          // Rename to add .disabled extension
+          await originalFile.rename(disabledPath);
           return true;
         }
         
@@ -243,19 +254,21 @@ import 'package:process_run/process_run.dart';
       }
       return false;
     } catch (e) {
-      await _logManager.logError('?${app.name} : $e', 'StartupManagerService');
+      await _logManager.logError('Failed to disable startup app ${app.name}: $e', 'StartupManagerService');
       return false;
     }
   }
   
-  /// ?  Future<bool> deleteStartupApp(StartupApp app) async {
+  /// Delete a startup application
+  Future<bool> deleteStartupApp(StartupApp app) async {
     try {
       if (app.registryPath != null) {
-        // 
-        // ?        final registryKey = app.registryPath!;
+        // Delete registry startup item
+        final registryKey = app.registryPath!;
         final valueName = app.name;
         
-        // reg delete?        final result = await runExecutableArguments(
+        // Delete registry entry
+        final result = await runExecutableArguments(
           'reg',
           ['delete', registryKey, '/v', valueName, '/f'],
           runInShell: true,
@@ -263,15 +276,14 @@ import 'package:process_run/process_run.dart';
         
         return result.exitCode == 0;
       } else if (app.startupLocation != null) {
-        // :
-        // :
+        // Delete startup folder item and its disabled version if exists
         final originalPath = app.executable;
         final originalFile = File(originalPath);
         if (originalFile.existsSync()) {
           await originalFile.delete();
         }
         
-        // ?disabled:
+        // Delete disabled version if it exists
         final disabledPath = '$originalPath.disabled';
         final disabledFile = File(disabledPath);
         if (disabledFile.existsSync()) {
@@ -282,24 +294,26 @@ import 'package:process_run/process_run.dart';
       }
       return false;
     } catch (e) {
-      await _logManager.logError('?${app.name} : $e', 'StartupManagerService');
+      await _logManager.logError('Failed to delete startup app ${app.name}: $e', 'StartupManagerService');
       return false;
     }
   }
   
-  /// ?  Future<bool> addStartupApp(StartupApp app) async {
+  /// Add a new startup application
+  Future<bool> addStartupApp(StartupApp app) async {
     try {
       if (app.registryPath != null) {
-        // 
+        // Add registry startup item
         final registryKey = app.registryPath!;
         final valueName = app.name;
         
-        // 
+        // Build full command string
         final fullCommand = app.arguments != null && app.arguments!.isNotEmpty
             ? '"${app.executable}" ${app.arguments!}'
             : '"${app.executable}"';
         
-        // reg add?        final result = await runExecutableArguments(
+        // Add registry entry
+        final result = await runExecutableArguments(
           'reg',
           ['add', registryKey, '/v', valueName, '/t', 'REG_SZ', '/d', fullCommand, '/f'],
           runInShell: true,
@@ -307,12 +321,11 @@ import 'package:process_run/process_run.dart';
         
         return result.exitCode == 0;
       } else if (app.startupLocation != null) {
-        // :
-        // :
-        // ? :?        final startupFolder = app.startupLocation!;
+        // Add startup folder shortcut
+        final startupFolder = app.startupLocation!;
         final shortcutPath = '$startupFolder\\${app.name}.lnk';
         
-        // PowerShell
+        // Create shortcut using PowerShell
         final psCommand = '''
         \$WScriptShell = New-Object -ComObject WScript.Shell
         \$Shortcut = \$WScriptShell.CreateShortcut('$shortcutPath')
@@ -331,25 +344,27 @@ import 'package:process_run/process_run.dart';
       }
       return false;
     } catch (e) {
-      await _logManager.logError('?${app.name} : $e', 'StartupManagerService');
+      await _logManager.logError('Failed to add startup app ${app.name}: $e', 'StartupManagerService');
       return false;
     }
   }
   
-  /// ?  Future<bool> editStartupApp(StartupApp app) async {
+  /// Edit an existing startup application
+  Future<bool> editStartupApp(StartupApp app) async {
     try {
-      // 
+      // Edit by deleting and re-adding the app
       await deleteStartupApp(app);
       return await addStartupApp(app);
     } catch (e) {
-      await _logManager.logError('?${app.name} : $e', 'StartupManagerService');
+      await _logManager.logError('Failed to edit startup app ${app.name}: $e', 'StartupManagerService');
       return false;
     }
   }
   
-  /// ?  Future<Map<String, dynamic>> backupStartupItems(List<StartupApp> items) async {
+  /// Backup startup items to JSON format
+  Future<Map<String, dynamic>> backupStartupItems(List<StartupApp> items) async {
     try {
-      // SON
+      // Create backup data structure
       final backupData = {
         'version': '1.0',
         'backupDate': DateTime.now().toIso8601String(),
@@ -358,12 +373,13 @@ import 'package:process_run/process_run.dart';
       
       return backupData;
     } catch (e) {
-      await _logManager.logError('? $e', 'StartupManagerService');
+      await _logManager.logError('Failed to backup startup items: $e', 'StartupManagerService');
       rethrow;
     }
   }
   
-  /// ?  Future<bool> restoreStartupItems(Map<String, dynamic> backupData) async {
+  /// Restore startup items from JSON backup data
+  Future<bool> restoreStartupItems(Map<String, dynamic> backupData) async {
     try {
       final List<dynamic> itemsJson = backupData['startupItems'];
       
@@ -374,14 +390,14 @@ import 'package:process_run/process_run.dart';
       
       return true;
     } catch (e) {
-      await _logManager.logError('? $e', 'StartupManagerService');
+      await _logManager.logError('Failed to restore startup items: $e', 'StartupManagerService');
       return false;
     }
   }
   
-  /// 
+  /// Parse command line into executable path and arguments
   List<String> _parseExecutableAndArgs(String commandLine) {
-    // :?    // 
+    // Handle quoted executable paths
     if (commandLine.startsWith('"')) {
       final endQuoteIndex = commandLine.indexOf('"', 1);
       if (endQuoteIndex != -1) {
@@ -391,14 +407,15 @@ import 'package:process_run/process_run.dart';
       }
     }
     
-    // ?    final spaceIndex = commandLine.indexOf(' ');
+    // Handle unquoted executable paths
+    final spaceIndex = commandLine.indexOf(' ');
     if (spaceIndex != -1) {
       final executable = commandLine.substring(0, spaceIndex);
       final arguments = commandLine.substring(spaceIndex + 1).trim();
       return [executable, arguments];
     }
     
-    // 
+    // No arguments case
     return [commandLine, ''];
   }
 }

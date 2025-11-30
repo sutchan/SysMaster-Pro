@@ -1,52 +1,58 @@
-﻿// cleanup_history_service.dart
-// : 1.0.0
-// : 2025-11-30
-// ?
+// File: cleanup_history_service.dart
+// Version: 1.0.0
+// Date: 2025-11-30
+// Author: Sut
+// Description: Service for managing cleanup history
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import '../models/cleanup_history.dart';
 import '../modules/log_manager.dart';
 
-/// ?class CleanupHistoryService {
+/// Service for managing cleanup history records
+class CleanupHistoryService {
   static final CleanupHistoryService _instance = CleanupHistoryService._internal();
   factory CleanupHistoryService() => _instance;
   CleanupHistoryService._internal();
 
-  /// 
+  /// Maximum number of history records to keep
   static const int _maxHistoryCount = 100;
   
-  /// :?  static const String _historyFileName = 'cleanup_history.json';
+  /// Name of the history file
+  static const String _historyFileName = 'cleanup_history.json';
 
-  /// :
+  /// Get the history file path
   Future<File> _getHistoryFile() async {
     final directory = await getApplicationDocumentsDirectory();
     return File('${directory.path}/$_historyFileName');
   }
 
-  /// 
+  /// Save cleanup history record
   Future<bool> saveHistory(CleanupHistory history) async {
     try {
       final file = await _getHistoryFile();
       List<CleanupHistory> historyList = await getAllHistory();
       
-      // ?      historyList.insert(0, history);
+      // Add new history to the beginning
+      historyList.insert(0, history);
       
-      // 
+      // Keep only the most recent records
       if (historyList.length > _maxHistoryCount) {
         historyList = historyList.sublist(0, _maxHistoryCount);
       }
       
-      // SON?      final jsonList = historyList.map((h) => h.toJson()).toList();
+      // Convert to JSON and write to file
+      final jsonList = historyList.map((h) => h.toJson()).toList();
       await file.writeAsString(json.encode(jsonList));
       return true;
     } catch (e) {
-      LogManager().logError(': $e', 'CleanupHistoryService');
+      LogManager().logError('Failed to save cleanup history: $e', 'CleanupHistoryService');
       return false;
     }
   }
 
-  /// ?  Future<List<CleanupHistory>> getAllHistory() async {
+  /// Get all cleanup history records
+  Future<List<CleanupHistory>> getAllHistory() async {
     try {
       final file = await _getHistoryFile();
       if (!await file.exists()) {
@@ -61,18 +67,18 @@ import '../modules/log_manager.dart';
       final jsonList = json.decode(jsonString) as List<dynamic>;
       return jsonList.map((json) => CleanupHistory.fromJson(json as Map<String, dynamic>)).toList();
     } catch (e) {
-      LogManager().logError(': $e', 'CleanupHistoryService');
+      LogManager().logError('Failed to get cleanup history: $e', 'CleanupHistoryService');
       return [];
     }
   }
 
-  /// 
+  /// Get cleanup history by type
   Future<List<CleanupHistory>> getHistoryByType(CleanupType type) async {
     final allHistory = await getAllHistory();
     return allHistory.where((h) => h.type == type).toList();
   }
 
-  /// 
+  /// Get cleanup history by date range
   Future<List<CleanupHistory>> getHistoryByDateRange(DateTime startDate, DateTime endDate) async {
     final allHistory = await getAllHistory();
     return allHistory.where((h) => 
@@ -80,7 +86,8 @@ import '../modules/log_manager.dart';
     ).toList();
   }
 
-  /// ?  Future<bool> deleteHistory(String id) async {
+  /// Delete a specific cleanup history record
+  Future<bool> deleteHistory(String id) async {
     try {
       final file = await _getHistoryFile();
       List<CleanupHistory> historyList = await getAllHistory();
@@ -91,12 +98,13 @@ import '../modules/log_manager.dart';
       await file.writeAsString(json.encode(jsonList));
       return true;
     } catch (e) {
-      LogManager().logError(': $e', 'CleanupHistoryService');
+      LogManager().logError('Failed to delete cleanup history: $e', 'CleanupHistoryService');
       return false;
     }
   }
 
-  /// ?  Future<bool> clearAllHistory() async {
+  /// Clear all cleanup history records
+  Future<bool> clearAllHistory() async {
     try {
       final file = await _getHistoryFile();
       if (await file.exists()) {
@@ -104,12 +112,12 @@ import '../modules/log_manager.dart';
       }
       return true;
     } catch (e) {
-      LogManager().logError(': $e', 'CleanupHistoryService');
+      LogManager().logError('Failed to clear cleanup history: $e', 'CleanupHistoryService');
       return false;
     }
   }
 
-  /// 
+  /// Get cleanup history statistics
   Future<CleanupHistoryStats> getHistoryStats() async {
     final allHistory = await getAllHistory();
     return CleanupHistoryStats.fromHistoryList(allHistory);

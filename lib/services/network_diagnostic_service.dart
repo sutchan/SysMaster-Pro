@@ -1,12 +1,14 @@
-﻿// :? network_diagnostic_service.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : ?import 'dart:async';
-import 'package:sysmaster_pro/models/network_info.dart';
+// File: network_diagnostic_service.dart
+// Version: 1.0.7
+// Date: 2025-11-30
+// Author: Sut
+// Description: Network diagnostic service for ping, speed test, and network configuration checks
+import 'dart:async';
+import '../models/network_info.dart';
 import '../modules/log_manager.dart';
 
-/// ?class NetworkDiagnosticService {
+/// Network diagnostic service for ping, speed test, and network configuration checks
+class NetworkDiagnosticService {
   // 
   static final NetworkDiagnosticService _instance = NetworkDiagnosticService._internal();
   factory NetworkDiagnosticService() => _instance;
@@ -114,20 +116,22 @@ import '../modules/log_manager.dart';
   /// 
   Future<DiagnosticResult> diagnoseNetworkIssues() async {
     try {
-      //  Windows API ?      // ?ffi  Windows API ?      final startTime = DateTime.now();
+      // Simulate network diagnostics (in real implementation, use Windows API via FFI)
+      final startTime = DateTime.now();
       
-      // 
-      bool isHealthy = DateTime.now().millisecondsSinceEpoch % 2 == 0; // ?      List<String> issues = [];
+      // Generate random health status for demo
+      bool isHealthy = DateTime.now().millisecondsSinceEpoch % 2 == 0;
+      List<String> issues = [];
       List<String> recommendations = [];
       
       if (!isHealthy) {
-        issues.add('?);
-        issues.add('DNS ');
-        recommendations.add('');
-        recommendations.add(' DNS ?);
-        recommendations.add('?);
+        issues.add('网络连接不稳定');
+        issues.add('DNS 配置异常');
+        recommendations.add('检查网络线缆连接');
+        recommendations.add('重置 DNS 配置');
+        recommendations.add('重启网络设备');
       } else {
-        recommendations.add('');
+        recommendations.add('网络状态良好');
       }
       
       final endTime = DateTime.now();
@@ -144,39 +148,42 @@ import '../modules/log_manager.dart';
       );
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'NetworkDiagnosticService');
+      await logManager.logError('Network diagnosis failed: $e', 'NetworkDiagnosticService');
       return DiagnosticResult(
         isHealthy: false,
-        issues: ['?],
-        recommendations: ['?],
+        issues: ['网络诊断失败'],
+        recommendations: ['检查网络连接并重试'],
         startTime: DateTime.now(),
         endTime: DateTime.now(),
       );
     }
   }
 
-  /// ?  Future<ConfigCheckResult> checkNetworkConfig() async {
+  /// Check network configuration validity
+  Future<ConfigCheckResult> checkNetworkConfig() async {
     try {
-      //  Windows API 
-      // ?ffi  Windows API
-      // ?      bool isIpConfigValid = DateTime.now().millisecondsSinceEpoch % 2 == 0; //  IP ?      bool isDnsConfigValid = DateTime.now().millisecondsSinceEpoch % 3 != 0; //  DNS ?      bool isGatewayValid = true; // ?      
+      // Simulate network configuration check (in real implementation, use Windows API)
+      bool isIpConfigValid = DateTime.now().millisecondsSinceEpoch % 2 == 0; // Random IP config validity
+      bool isDnsConfigValid = DateTime.now().millisecondsSinceEpoch % 3 != 0; // Random DNS config validity
+      bool isGatewayValid = true; // Assume gateway is valid for demo
+      
       List<String> issues = [];
       List<String> recommendations = [];
       
       if (!isIpConfigValid) {
-        issues.add('IP ');
-        recommendations.add('?IP ');
-        recommendations.add(' IP ');
+        issues.add('IP 配置异常');
+        recommendations.add('检查 IP 地址设置');
+        recommendations.add('尝试重新获取 IP 地址');
       }
       
       if (!isDnsConfigValid) {
-        issues.add('DNS ');
-        recommendations.add('?DNS ?);
-        recommendations.add(' DNS ?8.8.8.8?);
+        issues.add('DNS 配置异常');
+        recommendations.add('检查 DNS 服务器设置');
+        recommendations.add('尝试使用公共 DNS 如 8.8.8.8');
       }
       
       if (issues.isEmpty) {
-        recommendations.add('');
+        recommendations.add('网络配置正常');
       }
       
       return ConfigCheckResult(
@@ -188,52 +195,52 @@ import '../modules/log_manager.dart';
       );
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('? $e', 'NetworkDiagnosticService');
+      await logManager.logError('Network config check failed: $e', 'NetworkDiagnosticService');
       return ConfigCheckResult(
         isIpConfigValid: false,
         isDnsConfigValid: false,
         isGatewayValid: false,
-        issues: [''],
-        recommendations: ['?],
+        issues: ['网络配置检查失败'],
+        recommendations: ['检查网络连接并重试'],
       );
     }
   }
 
-  /// 
+  /// Generate comprehensive network diagnostic report
   Future<DiagnosticReport> generateDiagnosticReport() async {
     try {
-      //  ID
+      // Generate report ID
       final reportId = 'report_${DateTime.now().millisecondsSinceEpoch}';
       final createdAt = DateTime.now();
       
-      // 
+      // Perform various network tests
       final pingResult = await ping('www.baidu.com');
       final speedTestResult = await testSpeed();
       final diagnosticResult = await diagnoseNetworkIssues();
       final configCheckResult = await checkNetworkConfig();
       
-      // 
+      // Generate summary report
       String summary = '\n';
       summary += '====================================\n';
-      summary += ' ID: $reportId\n';
-      summary += ': ${createdAt.toLocal().toString()}\n';
+      summary += ' 报告 ID: $reportId\n';
+      summary += '生成时间: ${createdAt.toLocal().toString()}\n';
       summary += '====================================\n';
-      summary += 'Ping : ${pingResult.lossRate < 10 ? '' : ''}\n';
-      summary += ': ${pingResult.avgLatency.toStringAsFixed(1)} ms\n';
-      summary += '? ${pingResult.lossRate.toStringAsFixed(1)}%\n';
+      summary += 'Ping 状态: ${pingResult.lossRate < 10 ? '正常' : '异常'}\n';
+      summary += '平均延迟: ${pingResult.avgLatency.toStringAsFixed(1)} ms\n';
+      summary += '丢包率: ${pingResult.lossRate.toStringAsFixed(1)}%\n';
       summary += '====================================\n';
-      summary += ': ${speedTestResult.downloadSpeed.toStringAsFixed(1)} Mbps\n';
-      summary += ': ${speedTestResult.uploadSpeed.toStringAsFixed(1)} Mbps\n';
-      summary += ': ${speedTestResult.latency.toStringAsFixed(1)} ms\n';
+      summary += '下载速度: ${speedTestResult.downloadSpeed.toStringAsFixed(1)} Mbps\n';
+      summary += '上传速度: ${speedTestResult.uploadSpeed.toStringAsFixed(1)} Mbps\n';
+      summary += '网络延迟: ${speedTestResult.latency.toStringAsFixed(1)} ms\n';
       summary += '====================================\n';
-      summary += '? ${diagnosticResult.isHealthy ? '' : ''}\n';
+      summary += '网络健康: ${diagnosticResult.isHealthy ? '正常' : '异常'}\n';
       if (diagnosticResult.issues.isNotEmpty) {
-        summary += ': ${diagnosticResult.issues.join(', ')}\n';
+        summary += '问题: ${diagnosticResult.issues.join(', ')}\n';
       }
       summary += '====================================\n';
-      summary += 'IP : ${configCheckResult.isIpConfigValid ? '' : ''}\n';
-      summary += 'DNS : ${configCheckResult.isDnsConfigValid ? '' : ''}\n';
-      summary += ': ${configCheckResult.isGatewayValid ? '' : ''}\n';
+      summary += 'IP 配置: ${configCheckResult.isIpConfigValid ? '正常' : '异常'}\n';
+      summary += 'DNS 配置: ${configCheckResult.isDnsConfigValid ? '正常' : '异常'}\n';
+      summary += '网关配置: ${configCheckResult.isGatewayValid ? '正常' : '异常'}\n';
       
       return DiagnosticReport(
         reportId: reportId,
@@ -246,14 +253,14 @@ import '../modules/log_manager.dart';
       );
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'NetworkDiagnosticService');
+      await logManager.logError('Failed to generate diagnostic report: $e', 'NetworkDiagnosticService');
       return DiagnosticReport(
         reportId: 'error_report',
         createdAt: DateTime.now(),
         diagnosticResult: DiagnosticResult(
           isHealthy: false,
-          issues: ['?],
-          recommendations: ['?],
+          issues: ['生成报告失败'],
+          recommendations: ['检查网络连接并重试'],
           startTime: DateTime.now(),
           endTime: DateTime.now(),
         ),
@@ -264,7 +271,7 @@ import '../modules/log_manager.dart';
           issues: [],
           recommendations: [],
         ),
-        summary: ': $e',
+        summary: '生成报告失败: $e',
       );
     }
   }

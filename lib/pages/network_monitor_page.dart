@@ -23,7 +23,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
   TimeRange _selectedTimeRange = TimeRange.lastHour;
   
   // 历史速度数据
-  List<NetworkSpeed> _historicalSpeedData = [];
+  final List<NetworkSpeed> _historicalSpeedData = [];
   
   // 网络监控服务
   late final NetworkMonitorService _networkMonitorService;
@@ -33,9 +33,6 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
   
   // 网络适配器列表
   List<NetworkAdapter> _networkAdapters = [];
-  
-  // 是否正在加载
-  bool _isLoading = false;
 
   @override
   void initState() {
@@ -321,59 +318,47 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('网络监控'),
-        elevation: 0,
-        toolbarHeight: 48,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 时间范围选择器
-            _buildTimeRangeSelector(),
-            const SizedBox(height: 12),
-            
-            // 网络速度图表
-            Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      '网络速度',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 8),
-                    _buildNetworkSpeedChart(),
-                  ],
-                ),
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 时间范围选择器
+          _buildTimeRangeSelector(),
+          const SizedBox(height: 12),
+          
+          // 网络速度图表
+          Card(
+            elevation: 2,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '网络速度',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  _buildNetworkSpeedChart(),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            
-            // 网络连接和适配器列表
-            Row(
+          ),
+          const SizedBox(height: 12),
+          
+          // 网络连接和适配器列表
+          Expanded(
+            child: Row(
               children: [
-                Expanded(
-                  child: Column(
-                    children: [
-                      _buildNetworkConnectionsList(),
-                      const SizedBox(height: 12),
-                      _buildNetworkAdaptersList(),
-                    ],
-                  ),
-                ),
+                _buildNetworkConnectionsList(),
+                const SizedBox(width: 12),
+                _buildNetworkAdaptersList(),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
-  }
-}
+  }}

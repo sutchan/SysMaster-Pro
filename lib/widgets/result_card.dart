@@ -1,23 +1,27 @@
-﻿// :? result_card.dart
-// : 1.0.6
-// : 2024-01-15
-// : Sut
-// : 
+// File: result_card.dart
+// Version: 1.0.6
+// Date: 2024-01-15
+// Author: Sut
+// Description: Result card widget for displaying task results
 
 import 'package:flutter/material.dart';
 
-/// 
-///
-/// ?class ResultCard extends StatelessWidget {
-  /// 
+/// Result card widget for displaying task results
+class ResultCard extends StatelessWidget {
+  /// Task result data
   final Map<String, dynamic> result;
   
-  /// 
+  /// On tap callback
   final VoidCallback? onTap;
 
-  /// ?  ///
-  /// [result] ?  /// [onTap] 
-  const ResultCard({super.key, required this.result, this.onTap});
+  /// Creates a result card widget
+  /// [result]: Task result data
+  /// [onTap]: Callback when details button is tapped
+  const ResultCard({
+    super.key,
+    required this.result,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
