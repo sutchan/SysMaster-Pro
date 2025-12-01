@@ -6,7 +6,7 @@
 
 import 'dart:async';
 import 'dart:io';
-import '../modules/network_monitor.dart';
+import 'network_monitor_service.dart';
 
 /// 性能监控服务，用于实时监控系统性能指标
 /// 实现了单例模式，提供性能数据的实时流
@@ -48,6 +48,12 @@ class PerformanceMonitorService {
   Future<void> _updatePerformanceData() async {
     final performanceData = await _getRealPerformanceData();
     _performanceController.add(performanceData);
+  }
+  
+  /// 获取性能数据
+  /// 通过调用Windows系统命令获取CPU、内存、磁盘和网络性能数据
+  Future<Map<String, dynamic>> getPerformanceData() async {
+    return _getRealPerformanceData();
   }
   
   /// 获取真实性能数据
@@ -127,9 +133,16 @@ class PerformanceMonitorService {
       data['diskUsage'] = 0.0;
     }
     
-    // 网络速度暂时使用模拟数据，后续将实现真实网络速度检测
-    data['uploadSpeed'] = 0.0;
-    data['downloadSpeed'] = 0.0;
+    // 获取网络速度
+    try {
+      final networkMonitor = NetworkMonitorService();
+      final networkSpeed = await networkMonitor.getNetworkSpeed();
+      data['uploadSpeed'] = networkSpeed.uploadSpeed.toDouble();
+      data['downloadSpeed'] = networkSpeed.downloadSpeed.toDouble();
+    } catch (e) {
+      data['uploadSpeed'] = 0.0;
+      data['downloadSpeed'] = 0.0;
+    }
     
     return data;
   }

@@ -95,18 +95,34 @@ class NetworkMonitorService {
   /// 根据指定时间范围返回网络总流量
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
-      // 后续将通过Windows API获取真实网络流量
-      // 目前使用模拟数据，后续将通过ffi调用Windows API
-      final now = DateTime.now();
+      // 使用PowerShell获取网络适配器统计信息
+      final result = await Process.run('powershell', ['-Command', 'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json']);
+      final output = result.stdout.toString().trim();
       
-      // 生成模拟的网络流量数据
-      final totalUpload = (1000000 + (DateTime.now().millisecondsSinceEpoch % 5000000)).toInt();
-      final totalDownload = (2000000 + (DateTime.now().millisecondsSinceEpoch % 10000000)).toInt();
+      if (output.isNotEmpty) {
+        // 解析JSON输出
+        final adapters = jsonDecode(output) as List;
+        int totalUpload = 0;
+        int totalDownload = 0;
+        
+        for (final adapter in adapters) {
+          final adapterMap = adapter as Map<String, dynamic>;
+          totalUpload += adapterMap['SentBytes'] as int;
+          totalDownload += adapterMap['ReceivedBytes'] as int;
+        }
+        
+        return NetworkTraffic(
+          totalDownload: totalDownload,
+          totalUpload: totalUpload,
+          timestamp: DateTime.now(),
+        );
+      }
       
+      // 如果获取失败，返回默认值
       return NetworkTraffic(
-        totalDownload: totalDownload,
-        totalUpload: totalUpload,
-        timestamp: now,
+        totalDownload: 0,
+        totalUpload: 0,
+        timestamp: DateTime.now(),
       );
     } catch (e) {
       final logManager = LogManager();
@@ -124,36 +140,45 @@ class NetworkMonitorService {
   /// 返回当前系统所有网络连接信息
   Future<List<NetworkConnection>> getNetworkConnections() async {
     try {
-      // 后续将通过Windows API获取真实网络连接
-      // 目前使用模拟数据，后续将通过ffi调用Windows API
+      // 使用PowerShell获取网络连接信息
+      final result = await Process.run('powershell', ['-Command', 'Get-NetTCPConnection | Where-Object { \$_.State -eq "Established" } | Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess | ConvertTo-Json']);
+      final output = result.stdout.toString().trim();
+      
       List<NetworkConnection> connections = [];
       
-      // 添加模拟的TCP连接
-      connections.add(NetworkConnection(
-        id: '1',
-        localIp: '192.168.1.100',
-        remoteIp: '104.26.10.129',
-        localPort: 54321,
-        remotePort: 443,
-        protocol: NetworkProtocol.tcp,
-        processName: 'Chrome',
-        processId: 1234,
-        status: ConnectionStatus.established,
-        startTime: DateTime.now().subtract(const Duration(minutes: 5)),
-      ));
-      
-      connections.add(NetworkConnection(
-        id: '2',
-        localIp: '192.168.1.100',
-        remoteIp: '103.235.46.195',
-        localPort: 54322,
-        remotePort: 443,
-        protocol: NetworkProtocol.tcp,
-        processName: 'Firefox',
-        processId: 5678,
-        status: ConnectionStatus.established,
-        startTime: DateTime.now().subtract(const Duration(minutes: 10)),
-      ));
+      if (output.isNotEmpty) {
+        final connectionList = jsonDecode(output) as List;
+        
+        for (int i = 0; i < connectionList.length; i++) {
+          final connection = connectionList[i] as Map<String, dynamic>;
+          
+          // 获取进程名称
+          String processName = '';
+          try {
+            final processResult = await Process.run('powershell', ['-Command', "Get-Process -Id ${connection['OwningProcess']} | Select-Object Name | ConvertTo-Json"]);
+            final processOutput = processResult.stdout.toString().trim();
+            if (processOutput.isNotEmpty) {
+              final processInfo = jsonDecode(processOutput) as Map<String, dynamic>;
+              processName = processInfo['Name'] as String;
+            }
+          } catch (e) {
+            processName = 'Unknown';
+          }
+          
+          connections.add(NetworkConnection(
+            id: (i + 1).toString(),
+            localIp: connection['LocalAddress'] as String,
+            remoteIp: connection['RemoteAddress'] as String,
+            localPort: connection['LocalPort'] as int,
+            remotePort: connection['RemotePort'] as int,
+            protocol: NetworkProtocol.tcp,
+            processName: processName,
+            processId: connection['OwningProcess'] as int,
+            status: ConnectionStatus.established,
+            startTime: DateTime.now().subtract(const Duration(minutes: 5)), // 暂时使用当前时间减去5分钟，后续将获取真实的连接建立时间
+          ));
+        }
+      }
       
       return connections;
     } catch (e) {

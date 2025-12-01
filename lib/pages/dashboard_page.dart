@@ -5,9 +5,13 @@
 /// : 仪表盘页面
 
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../modules/log_manager.dart';
+import '../services/performance_monitor_service.dart';
+import '../services/network_monitor_service.dart';
+import '../services/system_info_service.dart';
 
 /// 仪表盘页面
 class DashboardPage extends StatefulWidget {
@@ -53,7 +57,14 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   void initState() {
     super.initState();
+    _initializeData();
     _startUpdateTimer();
+  }
+
+  /// 初始化数据
+  Future<void> _initializeData() async {
+    await _updateSystemOverview();
+    await _updateSystemHealth();
   }
 
   @override
@@ -75,15 +86,67 @@ class _DashboardPageState extends State<DashboardPage> {
     _updateTimer?.cancel();
   }
 
+  /// 更新系统概览数据
+  Future<void> _updateSystemOverview() async {
+    try {
+      final systemInfoService = SystemInfoService();
+      final overview = await systemInfoService.getSystemOverview();
+      final bootTime = await systemInfoService.getBootTime();
+      final uptime = DateTime.now().difference(bootTime);
+      
+      // 获取CPU型号
+      final cpuResult = await Process.run('wmic', ['cpu', 'get', 'Name', '/format:list']);
+      final cpuOutput = cpuResult.stdout.toString();
+      String cpuModel = 'Unknown';
+      for (final line in cpuOutput.split('\n')) {
+        if (line.startsWith('Name')) {
+          cpuModel = line.split('=')[1].trim();
+          break;
+        }
+      }
+      
+      setState(() {
+        _systemOverview['osName'] = overview['osName'];
+        _systemOverview['osVersion'] = overview['osVersion'];
+        _systemOverview['cpuModel'] = cpuModel;
+        _systemOverview['uptime'] = '${uptime.inHours}h ${uptime.inMinutes % 60}m';
+      });
+    } catch (e) {
+      final logManager = LogManager();
+      await logManager.logError('更新系统概览数据失败: $e', 'DashboardPage');
+    }
+  }
+
+  /// 更新系统健康状态
+  Future<void> _updateSystemHealth() async {
+    try {
+      final systemInfoService = SystemInfoService();
+      final health = await systemInfoService.getSystemHealth();
+      
+      setState(() {
+        _systemHealth['cpuTemperature'] = health['cpuTemperature'];
+        _systemHealth['cpuTemperatureStatus'] = health['cpuTemperatureStatus'];
+        _systemHealth['fanSpeed'] = health['fanSpeed'];
+        _systemHealth['fanSpeedStatus'] = health['fanSpeedStatus'];
+        _systemHealth['batteryLevel'] = health['batteryLevel'];
+        _systemHealth['batteryStatus'] = health['batteryStatus'];
+      });
+    } catch (e) {
+      final logManager = LogManager();
+      await logManager.logError('更新系统健康状态失败: $e', 'DashboardPage');
+    }
+  }
+
   /// 更新性能数据
   Future<void> _updatePerformanceData() async {
     try {
-      // 这里应该调用实际的系统API获取性能数据
-      // 目前使用模拟数据
+      final performanceMonitor = PerformanceMonitorService();
+      final performanceData = await performanceMonitor.getPerformanceData();
+      
       setState(() {
-        _performanceData['cpuUsage'] = _generateRandomValue(0, 100);
-        _performanceData['memoryUsage'] = _generateRandomValue(0, 100);
-        _performanceData['diskUsage'] = _generateRandomValue(0, 100);
+        _performanceData['cpuUsage'] = performanceData['cpuUsage'] ?? 0.0;
+        _performanceData['memoryUsage'] = performanceData['memoryUsage'] ?? 0.0;
+        _performanceData['diskUsage'] = performanceData['diskUsage'] ?? 0.0;
       });
     } catch (e) {
       final logManager = LogManager();
@@ -94,21 +157,17 @@ class _DashboardPageState extends State<DashboardPage> {
   /// 更新网络速度
   Future<void> _updateNetworkSpeed() async {
     try {
-      // 这里应该调用实际的系统API获取网络速度数据
-      // 目前使用模拟数据
+      final networkMonitor = NetworkMonitorService();
+      final networkSpeed = await networkMonitor.getNetworkSpeed();
+      
       setState(() {
-        _networkSpeed['uploadSpeed'] = _generateRandomValue(0, 100000);
-        _networkSpeed['downloadSpeed'] = _generateRandomValue(0, 500000);
+        _networkSpeed['uploadSpeed'] = networkSpeed.uploadSpeed.toDouble();
+        _networkSpeed['downloadSpeed'] = networkSpeed.downloadSpeed.toDouble();
       });
     } catch (e) {
       final logManager = LogManager();
       await logManager.logError('更新网络速度数据失败: $e', 'DashboardPage');
     }
-  }
-
-  /// 生成随机值
-  double _generateRandomValue(double min, double max) {
-    return min + (max - min) * (DateTime.now().millisecond / 1000);
   }
 
   /// 构建系统概览卡片
