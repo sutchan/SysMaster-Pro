@@ -5,6 +5,8 @@
 // Description: 网络监控服务，用于监控网络速度、流量、连接和适配器
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import '../models/network_info.dart';
 import '../modules/log_manager.dart';
 
@@ -37,25 +39,44 @@ class NetworkMonitorService {
   /// 返回上传和下载速度，单位为KB/s
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
-      // 后续将通过Windows API获取真实网络速度
-      // 目前使用模拟数据，后续将通过ffi调用Windows API
       final now = DateTime.now();
       final elapsed = now.difference(_lastUpdateTime).inMilliseconds / 1000.0;
       
-      // 生成模拟的网络流量数据
-      final uploadBytes = _lastUploadBytes + (100000 + (DateTime.now().millisecondsSinceEpoch % 500000)).toInt();
-      final downloadBytes = _lastDownloadBytes + (200000 + (DateTime.now().millisecondsSinceEpoch % 1000000)).toInt();
+      // 使用PowerShell获取网络适配器统计信息
+      final result = await Process.run('powershell', ['-Command', 'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json']);
+      final output = result.stdout.toString().trim();
       
-      final uploadSpeed = (uploadBytes - _lastUploadBytes) / elapsed / 1024.0;
-      final downloadSpeed = (downloadBytes - _lastDownloadBytes) / elapsed / 1024.0;
+      if (output.isNotEmpty) {
+        // 解析JSON输出
+        final adapters = jsonDecode(output) as List;
+        int totalUploadBytes = 0;
+        int totalDownloadBytes = 0;
+        
+        for (final adapter in adapters) {
+          final adapterMap = adapter as Map<String, dynamic>;
+          totalUploadBytes += adapterMap['SentBytes'] as int;
+          totalDownloadBytes += adapterMap['ReceivedBytes'] as int;
+        }
+        
+        // 计算速度
+        final uploadSpeed = (_lastUploadBytes == 0) ? 0.0 : (totalUploadBytes - _lastUploadBytes) / elapsed / 1024.0;
+        final downloadSpeed = (_lastDownloadBytes == 0) ? 0.0 : (totalDownloadBytes - _lastDownloadBytes) / elapsed / 1024.0;
+        
+        _lastUploadBytes = totalUploadBytes;
+        _lastDownloadBytes = totalDownloadBytes;
+        _lastUpdateTime = now;
+        
+        return NetworkSpeed(
+          downloadSpeed: downloadSpeed.toInt(),
+          uploadSpeed: uploadSpeed.toInt(),
+          timestamp: now,
+        );
+      }
       
-      _lastUploadBytes = uploadBytes;
-      _lastDownloadBytes = downloadBytes;
-      _lastUpdateTime = now;
-      
+      // 如果获取失败，返回默认值
       return NetworkSpeed(
-        downloadSpeed: downloadSpeed.toInt(),
-        uploadSpeed: uploadSpeed.toInt(),
+        downloadSpeed: 0,
+        uploadSpeed: 0,
         timestamp: now,
       );
     } catch (e) {
@@ -147,39 +168,73 @@ class NetworkMonitorService {
   /// 返回当前系统所有网络适配器信息
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
-      // 后续将通过Windows API获取真实网络适配器
-      // 目前使用模拟数据，后续将通过ffi调用Windows API
+      // 使用PowerShell获取网络适配器信息
+      final result = await Process.run('powershell', ['-Command', 'Get-NetAdapter | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, MediaType | ConvertTo-Json']);
+      final output = result.stdout.toString().trim();
+      
       List<NetworkAdapter> adapters = [];
       
-      // 添加模拟的以太网适配器
-      adapters.add(NetworkAdapter(
-        id: '1',
-        name: '以太网',
-        description: 'Intel(R) Ethernet Connection (7) I219-V',
-        macAddress: '00:1A:2B:3C:4D:5E',
-        ipAddresses: ['192.168.1.100'],
-        subnetMask: '255.255.255.0',
-        defaultGateway: '192.168.1.1',
-        dnsServers: ['8.8.8.8', '1.1.1.1'],
-        status: AdapterStatus.enabled,
-        speed: 1000000000,
-        isWireless: false,
-      ));
-      
-      // 添加模拟的Wi-Fi适配器
-      adapters.add(NetworkAdapter(
-        id: '2',
-        name: 'Wi-Fi',
-        description: 'Intel(R) Wireless-AC 9560 160MHz',
-        macAddress: '00:1A:2B:3C:4D:5F',
-        ipAddresses: [],
-        subnetMask: '',
-        defaultGateway: '',
-        dnsServers: [],
-        status: AdapterStatus.disabled,
-        speed: 867000000,
-        isWireless: true,
-      ));
+      if (output.isNotEmpty) {
+        final adapterList = jsonDecode(output) as List;
+        
+        for (int i = 0; i < adapterList.length; i++) {
+          final adapter = adapterList[i] as Map<String, dynamic>;
+          
+          // 获取IP地址信息
+          final ipResult = await Process.run('powershell', ['-Command', "Get-NetIPAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object IPAddress, PrefixLength | ConvertTo-Json"]);
+          final ipOutput = ipResult.stdout.toString().trim();
+          
+          List<String> ipAddresses = [];
+          String subnetMask = '';
+          
+          if (ipOutput.isNotEmpty) {
+            final ipInfo = jsonDecode(ipOutput) as Map<String, dynamic>;
+            ipAddresses.add(ipInfo['IPAddress'] as String);
+            
+            // 计算子网掩码
+            final prefixLength = ipInfo['PrefixLength'] as int;
+            final mask = List.filled(32, 0);
+            for (int j = 0; j < prefixLength; j++) {
+              mask[j] = 1;
+            }
+            subnetMask = '${mask.sublist(0, 8).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(8, 16).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(16, 24).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(24, 32).fold(0, (a, b) => (a << 1) | b)}';
+          }
+          
+          // 获取默认网关
+          final gatewayResult = await Process.run('powershell', ['-Command', "Get-NetRoute -InterfaceAlias '${adapter['Name']}' -DestinationPrefix '0.0.0.0/0' | Select-Object NextHop | ConvertTo-Json"]);
+          final gatewayOutput = gatewayResult.stdout.toString().trim();
+          
+          String defaultGateway = '';
+          if (gatewayOutput.isNotEmpty) {
+            final gatewayInfo = jsonDecode(gatewayOutput) as Map<String, dynamic>;
+            defaultGateway = gatewayInfo['NextHop'] as String;
+          }
+          
+          // 获取DNS服务器
+          final dnsResult = await Process.run('powershell', ['-Command', "Get-DnsClientServerAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object ServerAddresses | ConvertTo-Json"]);
+          final dnsOutput = dnsResult.stdout.toString().trim();
+          
+          List<String> dnsServers = [];
+          if (dnsOutput.isNotEmpty) {
+            final dnsInfo = jsonDecode(dnsOutput) as Map<String, dynamic>;
+            dnsServers = List<String>.from(dnsInfo['ServerAddresses'] as List);
+          }
+          
+          adapters.add(NetworkAdapter(
+            id: (i + 1).toString(),
+            name: adapter['Name'] as String,
+            description: adapter['InterfaceDescription'] as String,
+            macAddress: adapter['MacAddress'] as String? ?? '',
+            ipAddresses: ipAddresses,
+            subnetMask: subnetMask,
+            defaultGateway: defaultGateway,
+            dnsServers: dnsServers,
+            status: adapter['Status'] == 'Up' ? AdapterStatus.enabled : AdapterStatus.disabled,
+            speed: int.tryParse((adapter['LinkSpeed'] as String).replaceAll(RegExp(r'[^0-9]'), '')) ?? 0,
+            isWireless: (adapter['MediaType'] as String?)?.contains('Wireless') ?? false,
+          ));
+        }
+      }
       
       return adapters;
     } catch (e) {

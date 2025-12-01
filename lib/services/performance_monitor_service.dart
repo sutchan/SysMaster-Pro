@@ -6,6 +6,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import '../modules/network_monitor.dart';
 
 /// 性能监控服务，用于实时监控系统性能指标
 /// 实现了单例模式，提供性能数据的实时流

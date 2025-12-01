@@ -135,11 +135,82 @@ class SystemInfoService {
       final batteryLevel = int.tryParse(batteryInfo['EstimatedChargeRemaining'] ?? '0') ?? 0;
       final batteryStatus = batteryInfo['BatteryStatus'] == '2' ? 'charging' : 'discharging';
       
+      // 获取CPU温度
+      double cpuTemperature = 0.0;
+      try {
+        // 尝试使用Win32_TemperatureProbe获取CPU温度
+        final tempResult = await Process.run('wmic', ['path', 'Win32_TemperatureProbe', 'get', 'CurrentReading', '/format:list']);
+        final tempOutput = tempResult.stdout.toString();
+        
+        for (final line in tempOutput.split('\n')) {
+          if (line.startsWith('CurrentReading')) {
+            final tempStr = line.split('=')[1].trim();
+            final temp = int.tryParse(tempStr) ?? 0;
+            // Win32_TemperatureProbe返回的温度单位是0.1摄氏度，需要转换为摄氏度
+            cpuTemperature = temp / 10.0;
+            break;
+          }
+        }
+        
+        // 如果使用Win32_TemperatureProbe获取失败，尝试使用MSAcpi_ThermalZoneTemperature
+        if (cpuTemperature == 0.0) {
+          final acpiResult = await Process.run('wmic', ['path', 'MSAcpi_ThermalZoneTemperature', 'get', 'CurrentTemperature', '/format:list']);
+          final acpiOutput = acpiResult.stdout.toString();
+          
+          for (final line in acpiOutput.split('\n')) {
+            if (line.startsWith('CurrentTemperature')) {
+              final tempStr = line.split('=')[1].trim();
+              final temp = int.tryParse(tempStr) ?? 0;
+              // MSAcpi_ThermalZoneTemperature返回的温度单位是0.1开尔文，需要转换为摄氏度
+              cpuTemperature = temp / 10.0 - 273.15;
+              break;
+            }
+          }
+        }
+      } catch (e) {
+        // 如果获取温度失败，使用默认值
+        cpuTemperature = 0.0;
+      }
+      
+      // 获取风扇速度
+      int fanSpeed = 0;
+      try {
+        final fanResult = await Process.run('wmic', ['path', 'Win32_Fan', 'get', 'CurrentSpeed', '/format:list']);
+        final fanOutput = fanResult.stdout.toString();
+        
+        for (final line in fanOutput.split('\n')) {
+          if (line.startsWith('CurrentSpeed')) {
+            final fanStr = line.split('=')[1].trim();
+            fanSpeed = int.tryParse(fanStr) ?? 0;
+            break;
+          }
+        }
+      } catch (e) {
+        // 如果获取风扇速度失败，使用默认值
+        fanSpeed = 0;
+      }
+      
+      // 判断CPU温度状态
+      String cpuTemperatureStatus = 'normal';
+      if (cpuTemperature > 70) {
+        cpuTemperatureStatus = 'high';
+      } else if (cpuTemperature > 50) {
+        cpuTemperatureStatus = 'warning';
+      }
+      
+      // 判断风扇速度状态
+      String fanSpeedStatus = 'normal';
+      if (fanSpeed > 3000) {
+        fanSpeedStatus = 'high';
+      } else if (fanSpeed > 1500) {
+        fanSpeedStatus = 'warning';
+      }
+      
       return {
-        'cpuTemperature': 0.0, // CPU温度暂时使用模拟数据，后续将实现真实温度检测
-        'cpuTemperatureStatus': 'normal',
-        'fanSpeed': 0, // 风扇速度暂时使用模拟数据，后续将实现真实风扇速度检测
-        'fanSpeedStatus': 'normal',
+        'cpuTemperature': cpuTemperature,
+        'cpuTemperatureStatus': cpuTemperatureStatus,
+        'fanSpeed': fanSpeed,
+        'fanSpeedStatus': fanSpeedStatus,
         'batteryStatus': batteryStatus,
         'batteryLevel': batteryLevel,
       };
