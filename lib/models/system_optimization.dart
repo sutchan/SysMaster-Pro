@@ -1,4 +1,4 @@
-﻿﻿// File: system_optimization.dart
+﻿// File: system_optimization.dart
 // Version: 1.0.7
 // Date: 2025-11-30
 // Author: Sut
