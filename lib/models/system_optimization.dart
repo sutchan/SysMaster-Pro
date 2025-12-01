@@ -1,15 +1,15 @@
-﻿// File: system_optimization.dart
-// Version: 1.0.7
-// Date: 2025-11-30
-// Author: Sut
-// Description: System optimization models
+/// 文件名: system_optimization.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-11-30
+/// 作者: Sut
+/// 描述: System optimization models
 
 /// Visual effects level enumeration
 enum VisualEffectsLevel {
-  full,    // Full visual effects
-  basic,   // Basic visual effects
+  full, // Full visual effects
+  basic, // Basic visual effects
   minimal, // Minimal visual effects
-  off,     // No visual effects
+  off, // No visual effects
 }
 
 /// Visual effects settings model
@@ -102,7 +102,7 @@ class SystemSettings {
   });
 }
 
-/// 
+///
 class OptimizationSuggestion {
   final String id;
   final String title;
@@ -121,7 +121,7 @@ class OptimizationSuggestion {
   });
 }
 
-/// 
+///
 class OptimizationResult {
   final bool success;
   final String message;
@@ -166,7 +166,7 @@ enum ServiceStatus {
   stopping,
 }
 
-/// 
+///
 enum ServiceStartupType {
   automatic,
   manual,
@@ -218,7 +218,7 @@ class NetworkAdapter {
   });
 }
 
-/// 
+///
 class NetworkInfo {
   final bool isConnected;
   final String networkType;
@@ -239,7 +239,7 @@ class NetworkInfo {
   });
 }
 
-/// 
+///
 enum SettingCategory {
   visualEffects,
   powerSettings,
@@ -248,7 +248,7 @@ enum SettingCategory {
   systemProtection,
 }
 
-/// 
+///
 class OptimizationBackup {
   final String id;
   final DateTime timestamp;
@@ -260,4 +260,3 @@ class OptimizationBackup {
     required this.backupData,
   });
 }
-

@@ -1,8 +1,8 @@
-﻿/// :? performance_monitor_page.dart
-/// : 1.0.7
-/// : 2025-11-30
-/// : Sut
-/// : 性能监控页面
+﻿/// 文件名: performance_monitor_page.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -20,50 +20,51 @@ class PerformanceMonitorPage extends StatefulWidget {
 class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
   /// CPU使用率历史数据
   List<double> _cpuHistory = List.generate(60, (_) => 0.0);
-  
+
   /// 内存使用率历史数据
   List<double> _memoryHistory = List.generate(60, (_) => 0.0);
-  
+
   /// 磁盘使用率历史数据
   List<double> _diskHistory = List.generate(60, (_) => 0.0);
-  
+
   /// 网络下载速度历史数据
   List<double> _networkDownloadHistory = List.generate(60, (_) => 0.0);
-  
+
   /// 网络上传速度历史数据
   List<double> _networkUploadHistory = List.generate(60, (_) => 0.0);
-  
+
   @override
   void initState() {
     super.initState();
-    
-    final provider = Provider.of<PerformanceMonitorProvider>(context, listen: false);
+
+    final provider =
+        Provider.of<PerformanceMonitorProvider>(context, listen: false);
     provider.initializeMonitoring();
   }
-  
+
   /// 更新历史数据
   void _updateHistoryData(Map<String, dynamic> data) {
     // CPU
     _cpuHistory.removeAt(0);
     _cpuHistory.add(data['cpuUsage'] ?? 0.0);
-    
+
     // 内存
     _memoryHistory.removeAt(0);
     _memoryHistory.add(data['memoryUsage'] ?? 0.0);
-    
+
     // 磁盘
     _diskHistory.removeAt(0);
     _diskHistory.add(data['diskUsage'] ?? 0.0);
-    
+
     // 网络下载
     _networkDownloadHistory.removeAt(0);
     _networkDownloadHistory.add(data['downloadSpeed'] ?? 0.0);
-    
+
     // 网络上传
     _networkUploadHistory.removeAt(0);
     _networkUploadHistory.add(data['uploadSpeed'] ?? 0.0);
   }
-  
+
   /// 格式化字节
   /// 格式化速度
   String _formatSpeed(num bytesPerSecond) {
@@ -73,20 +74,21 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
     int i = (bytesDouble == 0 ? 0 : (bytesDouble.abs() / 1024).floor());
     return "${(bytesDouble / (1024 * i)).toStringAsFixed(2)} ${units[i]}";
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Consumer<PerformanceMonitorProvider>(
       builder: (context, provider, child) {
         // 更新历史数据
         _updateHistoryData(provider.performanceData);
-        
+
         return Scaffold(
           appBar: AppBar(
             title: const Text('性能监控'),
             actions: [
               IconButton(
-                icon: Icon(provider.isMonitoring ? Icons.pause : Icons.play_arrow),
+                icon: Icon(
+                    provider.isMonitoring ? Icons.pause : Icons.play_arrow),
                 onPressed: () => provider.toggleMonitoring(),
                 tooltip: provider.isMonitoring ? '暂停监控' : '开始监控',
               ),
@@ -102,15 +104,15 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
                       // CPU监控
                       _buildCpuCard(provider.performanceData),
                       const SizedBox(height: 16.0),
-                      
+
                       // 内存监控
                       _buildMemoryCard(provider.performanceData),
                       const SizedBox(height: 16.0),
-                      
+
                       // 磁盘监控
                       _buildDiskCard(provider.performanceData),
                       const SizedBox(height: 16.0),
-                      
+
                       // 网络监控
                       _buildNetworkCard(provider.performanceData),
                     ],
@@ -120,7 +122,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
       },
     );
   }
-  
+
   /// 构建CPU监控卡片
   Widget _buildCpuCard(Map<String, dynamic> performanceData) {
     return Card(
@@ -135,7 +137,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
-            
+
             // CPU使用率图表
             SizedBox(
               height: 200.0,
@@ -147,7 +149,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               ),
             ),
             const SizedBox(height: 16.0),
-            
+
             // CPU使用率信息
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -163,7 +165,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
       ),
     );
   }
-  
+
   /// 构建内存监控卡片
   Widget _buildMemoryCard(Map<String, dynamic> performanceData) {
     return Card(
@@ -178,7 +180,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
-            
+
             // 内存使用率图表
             SizedBox(
               height: 200.0,
@@ -190,7 +192,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               ),
             ),
             const SizedBox(height: 16.0),
-            
+
             // 内存使用率信息
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -206,7 +208,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
       ),
     );
   }
-  
+
   /// 构建磁盘监控卡片
   Widget _buildDiskCard(Map<String, dynamic> performanceData) {
     return Card(
@@ -221,7 +223,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
-            
+
             // 磁盘使用率图表
             SizedBox(
               height: 200.0,
@@ -233,7 +235,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               ),
             ),
             const SizedBox(height: 16.0),
-            
+
             // 磁盘使用率信息
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -249,7 +251,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
       ),
     );
   }
-  
+
   /// 构建网络监控卡片
   Widget _buildNetworkCard(Map<String, dynamic> performanceData) {
     return Card(
@@ -264,7 +266,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
-            
+
             // 下载速度图表
             SizedBox(
               height: 200.0,
@@ -276,7 +278,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               ),
             ),
             const SizedBox(height: 16.0),
-            
+
             // 上传速度图表
             SizedBox(
               height: 200.0,
@@ -288,7 +290,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               ),
             ),
             const SizedBox(height: 16.0),
-            
+
             // 网络速度信息
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -1,30 +1,32 @@
-// File: system_optimizer_service.dart
-// Version: 1.0.8
-// Date: 2025-12-01
-// Author: Sut
-// Description: 系统优化服务，用于优化启动项、系统服务、网络设置和系统设置
+﻿/// 文件名: system_optimizer_service.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: 系统优化服务，用于优化启动项、系统服务、网络设置和系统设置
 
 import '../models/system_optimization.dart';
 
 /// 系统优化服务，用于优化系统各项设置
 /// 实现了单例模式，提供系统优化相关功能
 class SystemOptimizerService {
-  static final SystemOptimizerService _instance = SystemOptimizerService._internal();
-  
+  static final SystemOptimizerService _instance =
+      SystemOptimizerService._internal();
+
   /// 工厂构造函数，返回单例实例
   factory SystemOptimizerService() {
     return _instance;
   }
-  
+
   /// 私有构造函数
   SystemOptimizerService._internal();
-  
+
   /// 优化启动项
   /// 禁用不必要的启动项，提高系统启动速度
-  Future<OptimizationResult> optimizeStartupItems(List<StartupItem> items) async {
+  Future<OptimizationResult> optimizeStartupItems(
+      List<StartupItem> items) async {
     // 模拟优化过程
     await Future.delayed(const Duration(seconds: 2));
-    
+
     return OptimizationResult(
       success: true,
       message: '启动项优化完成',
@@ -34,13 +36,13 @@ class SystemOptimizerService {
       timestamp: DateTime.now(),
     );
   }
-  
+
   /// 优化系统服务
   /// 禁用或调整不必要的系统服务，释放系统资源
   Future<OptimizationResult> optimizeServices(List<ServiceItem> items) async {
     // 模拟优化过程
     await Future.delayed(const Duration(seconds: 3));
-    
+
     return OptimizationResult(
       success: true,
       message: '系统服务优化完成',
@@ -50,13 +52,13 @@ class SystemOptimizerService {
       timestamp: DateTime.now(),
     );
   }
-  
+
   /// 优化网络设置
   /// 调整网络参数，提高网络性能
   Future<OptimizationResult> optimizeNetworkSettings() async {
     // 模拟优化过程
     await Future.delayed(const Duration(seconds: 2));
-    
+
     return OptimizationResult(
       success: true,
       message: '网络设置优化完成',
@@ -66,13 +68,13 @@ class SystemOptimizerService {
       timestamp: DateTime.now(),
     );
   }
-  
+
   /// 优化磁盘
   /// 清理磁盘碎片，优化磁盘性能
   Future<OptimizationResult> optimizeDisk(String driveLetter) async {
     // 模拟优化过程
     await Future.delayed(const Duration(seconds: 4));
-    
+
     return OptimizationResult(
       success: true,
       message: '$driveLetter 磁盘优化完成',
@@ -82,13 +84,14 @@ class SystemOptimizerService {
       timestamp: DateTime.now(),
     );
   }
-  
+
   /// 优化系统设置
   /// 调整系统各项设置，提高系统性能和稳定性
-  Future<OptimizationResult> optimizeSystemSettings(List<SettingCategory> categories) async {
+  Future<OptimizationResult> optimizeSystemSettings(
+      List<SettingCategory> categories) async {
     // 模拟优化过程
     await Future.delayed(const Duration(seconds: 3));
-    
+
     return OptimizationResult(
       success: true,
       message: '系统设置优化完成',
@@ -98,7 +101,7 @@ class SystemOptimizerService {
       timestamp: DateTime.now(),
     );
   }
-  
+
   /// 恢复优化设置
   /// 从备份中恢复系统优化设置
   Future<bool> restoreOptimization(OptimizationBackup backup) async {
@@ -106,44 +109,44 @@ class SystemOptimizerService {
     await Future.delayed(const Duration(seconds: 2));
     return true;
   }
-  
+
   /// 获取启动项列表
   /// 返回系统中所有启动项，用于优化选择
   Future<List<StartupItem>> getStartupItems() async {
     // 模拟获取启动项
     await Future.delayed(const Duration(seconds: 1));
-    
+
     return [
-        StartupItem(
-          id: '1',
-          name: '微信',
-          path: r'C:\Program Files\WeChat\WeChat.exe',
-          enabled: true,
-          delay: 0,
-        ),
-        StartupItem(
-          id: '2',
-          name: 'QQ',
-          path: r'C:\Program Files\Tencent\QQ\Bin\QQ.exe',
-          enabled: true,
-          delay: 0,
-        ),
-        StartupItem(
-          id: '3',
-          name: 'Chrome',
-          path: r'C:\Program Files\Google\Chrome\Application\chrome.exe',
-          enabled: true,
-          delay: 0,
-        ),
-      ];
+      StartupItem(
+        id: '1',
+        name: '微信',
+        path: r'C:\Program Files\WeChat\WeChat.exe',
+        enabled: true,
+        delay: 0,
+      ),
+      StartupItem(
+        id: '2',
+        name: 'QQ',
+        path: r'C:\Program Files\Tencent\QQ\Bin\QQ.exe',
+        enabled: true,
+        delay: 0,
+      ),
+      StartupItem(
+        id: '3',
+        name: 'Chrome',
+        path: r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+        enabled: true,
+        delay: 0,
+      ),
+    ];
   }
-  
+
   /// 获取系统服务列表
   /// 返回系统中所有服务，用于优化选择
   Future<List<ServiceItem>> getServices() async {
     // 模拟获取系统服务
     await Future.delayed(const Duration(seconds: 1));
-    
+
     return [
       ServiceItem(
         id: '1',
@@ -180,13 +183,13 @@ class SystemOptimizerService {
       ),
     ];
   }
-  
+
   /// 获取网络信息
   /// 返回当前网络状态和配置信息，用于网络优化
   Future<NetworkInfo> getNetworkInfo() async {
     // 模拟获取网络信息
     await Future.delayed(const Duration(seconds: 1));
-    
+
     return NetworkInfo(
       isConnected: true,
       networkType: 'WiFi',
@@ -214,13 +217,13 @@ class SystemOptimizerService {
       ],
     );
   }
-  
+
   /// 获取系统设置
   /// 返回当前系统各项设置，用于系统优化
   Future<SystemSettings> getSystemSettings() async {
     // 模拟获取系统设置
     await Future.delayed(const Duration(seconds: 1));
-    
+
     return SystemSettings(
       visualEffects: VisualEffectsSettings(
         enabled: true,
@@ -268,4 +271,3 @@ class SystemOptimizerService {
     );
   }
 }
-

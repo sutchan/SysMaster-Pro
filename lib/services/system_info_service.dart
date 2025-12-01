@@ -1,8 +1,8 @@
-// File: system_info_service.dart
-// Version: 1.0.8
-// Date: 2025-12-01
-// Author: Sut
-// Description: 系统信息服务，用于获取系统基本信息、磁盘信息和系统健康状态
+﻿/// 文件名: system_info_service.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: 系统信息服务，用于获取系统基本信息、磁盘信息和系统健康状态
 
 import 'dart:io';
 import '../models/disk_info.dart';
@@ -11,23 +11,24 @@ import '../models/disk_info.dart';
 /// 实现了单例模式，提供系统信息的获取方法
 class SystemInfoService {
   static final SystemInfoService _instance = SystemInfoService._internal();
-  
+
   /// 工厂构造函数，返回单例实例
   factory SystemInfoService() {
     return _instance;
   }
-  
+
   /// 私有构造函数
   SystemInfoService._internal();
-  
+
   /// 获取系统概览信息
   /// 包括操作系统名称、版本、架构和运行时间
   Future<Map<String, dynamic>> getSystemOverview() async {
     try {
       // 获取操作系统基本信息
-      final result = await Process.run('wmic', ['os', 'get', 'Caption,Version,OSArchitecture', '/format:list']);
+      final result = await Process.run('wmic',
+          ['os', 'get', 'Caption,Version,OSArchitecture', '/format:list']);
       final output = result.stdout.toString();
-      
+
       final osInfo = <String, String>{};
       for (final line in output.split('\n')) {
         final parts = line.split('=');
@@ -35,11 +36,11 @@ class SystemInfoService {
           osInfo[parts[0].trim()] = parts[1].trim();
         }
       }
-      
+
       // 获取系统运行时间
       final uptime = await getUptime();
       final uptimeStr = '${uptime.inHours}h ${uptime.inMinutes % 60}m';
-      
+
       return {
         'osName': osInfo['Caption'] ?? 'Windows',
         'osVersion': osInfo['Version'] ?? 'Unknown',
@@ -56,20 +57,25 @@ class SystemInfoService {
       };
     }
   }
-  
+
   /// 获取磁盘信息列表
   /// 返回所有逻辑磁盘的详细信息，包括容量、使用情况等
   Future<List<DiskInfo>> getDisks() async {
     try {
       final disks = <DiskInfo>[];
-      
+
       // 获取逻辑磁盘信息
-      final result = await Process.run('wmic', ['logicaldisk', 'get', 'DeviceID,FileSystem,Size,FreeSpace', '/format:list']);
+      final result = await Process.run('wmic', [
+        'logicaldisk',
+        'get',
+        'DeviceID,FileSystem,Size,FreeSpace',
+        '/format:list'
+      ]);
       final output = result.stdout.toString();
-      
+
       final diskLines = output.split('\n');
       Map<String, String>? currentDisk;
-      
+
       for (final line in diskLines) {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
@@ -77,15 +83,15 @@ class SystemInfoService {
             // 处理当前磁盘信息
             final driveLetter = currentDisk['DeviceID']!;
             final fileSystem = currentDisk['FileSystem'] ?? '';
-            
+
             // 解析磁盘容量信息
             final totalSizeStr = currentDisk['Size'] ?? '0';
             final freeSpaceStr = currentDisk['FreeSpace'] ?? '0';
-            
+
             final totalSize = int.tryParse(totalSizeStr) ?? 0;
             final freeSize = int.tryParse(freeSpaceStr) ?? 0;
             final usedSize = totalSize - freeSize;
-            
+
             if (totalSize > 0) {
               disks.add(DiskInfo(
                 driveLetter: driveLetter,
@@ -108,22 +114,28 @@ class SystemInfoService {
           }
         }
       }
-      
+
       return disks;
     } catch (e) {
       // 发生错误时返回空列表
       return [];
     }
   }
-  
+
   /// 获取系统健康状态
   /// 包括CPU温度、风扇速度和电池状态
   Future<Map<String, dynamic>> getSystemHealth() async {
     try {
       // 获取电池信息
-      final batteryResult = await Process.run('wmic', ['path', 'Win32_Battery', 'get', 'BatteryStatus,EstimatedChargeRemaining', '/format:list']);
+      final batteryResult = await Process.run('wmic', [
+        'path',
+        'Win32_Battery',
+        'get',
+        'BatteryStatus,EstimatedChargeRemaining',
+        '/format:list'
+      ]);
       final batteryOutput = batteryResult.stdout.toString();
-      
+
       final batteryInfo = <String, String>{};
       for (final line in batteryOutput.split('\n')) {
         final parts = line.split('=');
@@ -131,17 +143,25 @@ class SystemInfoService {
           batteryInfo[parts[0].trim()] = parts[1].trim();
         }
       }
-      
-      final batteryLevel = int.tryParse(batteryInfo['EstimatedChargeRemaining'] ?? '0') ?? 0;
-      final batteryStatus = batteryInfo['BatteryStatus'] == '2' ? 'charging' : 'discharging';
-      
+
+      final batteryLevel =
+          int.tryParse(batteryInfo['EstimatedChargeRemaining'] ?? '0') ?? 0;
+      final batteryStatus =
+          batteryInfo['BatteryStatus'] == '2' ? 'charging' : 'discharging';
+
       // 获取CPU温度
       double cpuTemperature = 0.0;
       try {
         // 尝试使用Win32_TemperatureProbe获取CPU温度
-        final tempResult = await Process.run('wmic', ['path', 'Win32_TemperatureProbe', 'get', 'CurrentReading', '/format:list']);
+        final tempResult = await Process.run('wmic', [
+          'path',
+          'Win32_TemperatureProbe',
+          'get',
+          'CurrentReading',
+          '/format:list'
+        ]);
         final tempOutput = tempResult.stdout.toString();
-        
+
         for (final line in tempOutput.split('\n')) {
           if (line.startsWith('CurrentReading')) {
             final tempStr = line.split('=')[1].trim();
@@ -151,12 +171,18 @@ class SystemInfoService {
             break;
           }
         }
-        
+
         // 如果使用Win32_TemperatureProbe获取失败，尝试使用MSAcpi_ThermalZoneTemperature
         if (cpuTemperature == 0.0) {
-          final acpiResult = await Process.run('wmic', ['path', 'MSAcpi_ThermalZoneTemperature', 'get', 'CurrentTemperature', '/format:list']);
+          final acpiResult = await Process.run('wmic', [
+            'path',
+            'MSAcpi_ThermalZoneTemperature',
+            'get',
+            'CurrentTemperature',
+            '/format:list'
+          ]);
           final acpiOutput = acpiResult.stdout.toString();
-          
+
           for (final line in acpiOutput.split('\n')) {
             if (line.startsWith('CurrentTemperature')) {
               final tempStr = line.split('=')[1].trim();
@@ -171,13 +197,14 @@ class SystemInfoService {
         // 如果获取温度失败，使用默认值
         cpuTemperature = 0.0;
       }
-      
+
       // 获取风扇速度
       int fanSpeed = 0;
       try {
-        final fanResult = await Process.run('wmic', ['path', 'Win32_Fan', 'get', 'CurrentSpeed', '/format:list']);
+        final fanResult = await Process.run('wmic',
+            ['path', 'Win32_Fan', 'get', 'CurrentSpeed', '/format:list']);
         final fanOutput = fanResult.stdout.toString();
-        
+
         for (final line in fanOutput.split('\n')) {
           if (line.startsWith('CurrentSpeed')) {
             final fanStr = line.split('=')[1].trim();
@@ -189,7 +216,7 @@ class SystemInfoService {
         // 如果获取风扇速度失败，使用默认值
         fanSpeed = 0;
       }
-      
+
       // 判断CPU温度状态
       String cpuTemperatureStatus = 'normal';
       if (cpuTemperature > 70) {
@@ -197,7 +224,7 @@ class SystemInfoService {
       } else if (cpuTemperature > 50) {
         cpuTemperatureStatus = 'warning';
       }
-      
+
       // 判断风扇速度状态
       String fanSpeedStatus = 'normal';
       if (fanSpeed > 3000) {
@@ -205,7 +232,7 @@ class SystemInfoService {
       } else if (fanSpeed > 1500) {
         fanSpeedStatus = 'warning';
       }
-      
+
       return {
         'cpuTemperature': cpuTemperature,
         'cpuTemperatureStatus': cpuTemperatureStatus,
@@ -226,24 +253,26 @@ class SystemInfoService {
       };
     }
   }
-  
+
   /// 获取系统启动时间
   /// 返回系统最后一次启动的时间
   Future<DateTime> getBootTime() async {
     try {
-      final result = await Process.run('wmic', ['os', 'get', 'LastBootUpTime', '/format:list']);
+      final result = await Process.run(
+          'wmic', ['os', 'get', 'LastBootUpTime', '/format:list']);
       final output = result.stdout.toString();
-      
+
       final bootTimeStr = output.split('=')[1].trim().substring(0, 14);
-      final bootTime = DateTime.parse('${bootTimeStr.substring(0, 4)}-${bootTimeStr.substring(4, 6)}-${bootTimeStr.substring(6, 8)} ${bootTimeStr.substring(8, 10)}:${bootTimeStr.substring(10, 12)}:${bootTimeStr.substring(12, 14)}');
-      
+      final bootTime = DateTime.parse(
+          '${bootTimeStr.substring(0, 4)}-${bootTimeStr.substring(4, 6)}-${bootTimeStr.substring(6, 8)} ${bootTimeStr.substring(8, 10)}:${bootTimeStr.substring(10, 12)}:${bootTimeStr.substring(12, 14)}');
+
       return bootTime;
     } catch (e) {
       // 发生错误时返回当前时间
       return DateTime.now();
     }
   }
-  
+
   /// 获取系统运行时间
   /// 返回系统从启动到现在的运行时长
   Future<Duration> getUptime() async {

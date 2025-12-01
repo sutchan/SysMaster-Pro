@@ -1,8 +1,8 @@
-﻿// File: result_card.dart
-// Version: 1.0.6
-// Date: 2024-01-15
-// Author: Sut
-// Description: Result card widget for displaying task results
+/// 文件名: result_card.dart
+/// 版本: 1.0.8
+/// 更新日期: 2024-01-15
+/// 作者: Sut
+/// 描述: Result card widget for displaying task results
 
 import 'package:flutter/material.dart';
 
@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 class ResultCard extends StatelessWidget {
   /// Task result data
   final Map<String, dynamic> result;
-  
+
   /// On tap callback
   final VoidCallback? onTap;
 
@@ -39,7 +39,8 @@ class ResultCard extends StatelessWidget {
               children: [
                 Text(
                   _getTaskName(result['taskType']),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 _getStatusIndicator(result['success'] ?? false),
               ],
@@ -66,10 +67,10 @@ class ResultCard extends StatelessWidget {
     );
   }
 
-  /// 
   ///
-  /// [success] 
-  /// 
+  ///
+  /// [success]
+  ///
   Widget _getStatusIndicator(bool success) {
     return Container(
       width: 12,
@@ -81,9 +82,9 @@ class ResultCard extends StatelessWidget {
     );
   }
 
-  /// 
   ///
-  /// [type] ?  /// 
+  ///
+  /// [type] ?  ///
   String _getTaskName(dynamic type) {
     final Map<String, String> taskNames = {
       'memoryCleanup': 'Memory Cleanup',
@@ -95,7 +96,7 @@ class ResultCard extends StatelessWidget {
   }
 
   /// ?  ///
-  /// [dateValue] ?DateTime 
+  /// [dateValue] ?DateTime
   ///  "3 days ago" ?"Just now"
   String _formatDate(dynamic dateValue) {
     DateTime formattedDate;
@@ -125,9 +126,9 @@ class ResultCard extends StatelessWidget {
     }
   }
 
-  /// 
   ///
-  ///  [onTap] ?"" 
+  ///
+  ///  [onTap] ?""
   Widget _buildDetailsButton() {
     if (onTap == null) {
       return const SizedBox.shrink();
@@ -138,5 +139,3 @@ class ResultCard extends StatelessWidget {
     );
   }
 }
-
-

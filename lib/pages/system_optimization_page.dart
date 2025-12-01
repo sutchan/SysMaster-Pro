@@ -1,8 +1,8 @@
-﻿﻿// : system_optimization_page.dart
-// : 1.0.8
-// : 2025-12-01
-// : Sut
-// : 系统优化页面，用于提供系统优化功能
+﻿/// 文件名: system_optimization_page.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 
@@ -94,7 +94,8 @@ class SystemOptimizationPage extends StatelessWidget {
                   value: 0.75,
                   strokeWidth: 12,
                   backgroundColor: const Color(0xFF2A2A3E),
-                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF6C63FF)),
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFF6C63FF)),
                 ),
               ),
               const Text(
@@ -243,7 +244,8 @@ class SystemOptimizationPage extends StatelessWidget {
               Navigator.pop(context);
               _showOptimizationProgressDialog(context);
             },
-            child: const Text('开始', style: TextStyle(color: const Color(0xFF6C63FF))),
+            child: const Text('开始',
+                style: TextStyle(color: const Color(0xFF6C63FF))),
           ),
         ],
       ),
@@ -305,11 +307,11 @@ class SystemOptimizationPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('确定', style: TextStyle(color: const Color(0xFF6C63FF))),
+            child: const Text('确定',
+                style: TextStyle(color: const Color(0xFF6C63FF))),
           ),
         ],
       ),
     );
   }
 }
-

@@ -1,8 +1,8 @@
-// File: cleanup_history_service.dart
-// Version: 1.0.8
-// Date: 2025-12-01
-// Author: Sut
-// Description: 清理历史管理服务，用于管理系统清理操作的历史记录
+﻿/// 文件名: cleanup_history_service.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: 清理历史管理服务，用于管理系统清理操作的历史记录
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -11,13 +11,14 @@ import '../modules/log_manager.dart';
 
 /// 清理历史管理服务，用于管理系统清理操作的历史记录
 class CleanupHistoryService {
-  static final CleanupHistoryService _instance = CleanupHistoryService._internal();
+  static final CleanupHistoryService _instance =
+      CleanupHistoryService._internal();
   factory CleanupHistoryService() => _instance;
   CleanupHistoryService._internal();
 
   /// Maximum number of history records to keep
   static const int _maxHistoryCount = 100;
-  
+
   /// Name of the history file
   static const String _historyFileName = 'cleanup_history.json';
 
@@ -32,21 +33,22 @@ class CleanupHistoryService {
     try {
       final file = await _getHistoryFile();
       List<CleanupHistory> historyList = await getAllHistory();
-      
+
       // Add new history to the beginning
       historyList.insert(0, history);
-      
+
       // Keep only the most recent records
       if (historyList.length > _maxHistoryCount) {
         historyList = historyList.sublist(0, _maxHistoryCount);
       }
-      
+
       // Convert to JSON and write to file
       final jsonList = historyList.map((h) => h.toJson()).toList();
       await file.writeAsString(json.encode(jsonList));
       return true;
     } catch (e) {
-      LogManager().logError('Failed to save cleanup history: $e', 'CleanupHistoryService');
+      LogManager().logError(
+          'Failed to save cleanup history: $e', 'CleanupHistoryService');
       return false;
     }
   }
@@ -58,16 +60,19 @@ class CleanupHistoryService {
       if (!await file.exists()) {
         return [];
       }
-      
+
       final jsonString = await file.readAsString();
       if (jsonString.isEmpty) {
         return [];
       }
-      
+
       final jsonList = json.decode(jsonString) as List<dynamic>;
-      return jsonList.map((json) => CleanupHistory.fromJson(json as Map<String, dynamic>)).toList();
+      return jsonList
+          .map((json) => CleanupHistory.fromJson(json as Map<String, dynamic>))
+          .toList();
     } catch (e) {
-      LogManager().logError('Failed to get cleanup history: $e', 'CleanupHistoryService');
+      LogManager().logError(
+          'Failed to get cleanup history: $e', 'CleanupHistoryService');
       return [];
     }
   }
@@ -79,11 +84,13 @@ class CleanupHistoryService {
   }
 
   /// Get cleanup history by date range
-  Future<List<CleanupHistory>> getHistoryByDateRange(DateTime startDate, DateTime endDate) async {
+  Future<List<CleanupHistory>> getHistoryByDateRange(
+      DateTime startDate, DateTime endDate) async {
     final allHistory = await getAllHistory();
-    return allHistory.where((h) => 
-      h.timestamp.isAfter(startDate) && h.timestamp.isBefore(endDate)
-    ).toList();
+    return allHistory
+        .where((h) =>
+            h.timestamp.isAfter(startDate) && h.timestamp.isBefore(endDate))
+        .toList();
   }
 
   /// Delete a specific cleanup history record
@@ -91,14 +98,15 @@ class CleanupHistoryService {
     try {
       final file = await _getHistoryFile();
       List<CleanupHistory> historyList = await getAllHistory();
-      
+
       historyList.removeWhere((h) => h.id == id);
-      
+
       final jsonList = historyList.map((h) => h.toJson()).toList();
       await file.writeAsString(json.encode(jsonList));
       return true;
     } catch (e) {
-      LogManager().logError('Failed to delete cleanup history: $e', 'CleanupHistoryService');
+      LogManager().logError(
+          'Failed to delete cleanup history: $e', 'CleanupHistoryService');
       return false;
     }
   }
@@ -112,7 +120,8 @@ class CleanupHistoryService {
       }
       return true;
     } catch (e) {
-      LogManager().logError('Failed to clear cleanup history: $e', 'CleanupHistoryService');
+      LogManager().logError(
+          'Failed to clear cleanup history: $e', 'CleanupHistoryService');
       return false;
     }
   }
@@ -123,4 +132,3 @@ class CleanupHistoryService {
     return CleanupHistoryStats.fromHistoryList(allHistory);
   }
 }
-

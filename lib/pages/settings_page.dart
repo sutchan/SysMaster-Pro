@@ -1,14 +1,14 @@
-﻿﻿// :? settings_page.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : 
+﻿/// 文件名: settings_page.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 
-/// 
+///
 class SettingsPage extends StatelessWidget {
   const SettingsPage({Key? key}) : super(key: key);
 
@@ -21,11 +21,11 @@ class SettingsPage extends StatelessWidget {
       body: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
           final settings = settingsProvider.settings;
-          
+
           return ListView(
             padding: const EdgeInsets.all(16.0),
             children: [
-              // 
+              //
               _buildSectionTitle(''),
               _buildSwitchListTile(
                 title: '开机自启',
@@ -36,24 +36,26 @@ class SettingsPage extends StatelessWidget {
               _buildSwitchListTile(
                 title: '',
                 value: settings.realTimeMonitoring,
-                onChanged: (value) => settingsProvider.updateRealTimeMonitoring(value),
+                onChanged: (value) =>
+                    settingsProvider.updateRealTimeMonitoring(value),
                 context: context,
               ),
-              
+
               const SizedBox(height: 20),
-              
-              // 
+
+              //
               _buildSectionTitle(''),
               _buildSwitchListTile(
                 title: '',
                 value: settings.notificationsEnabled,
-                onChanged: (value) => settingsProvider.updateNotificationsEnabled(value),
+                onChanged: (value) =>
+                    settingsProvider.updateNotificationsEnabled(value),
                 context: context,
               ),
-              
+
               const SizedBox(height: 20),
-              
-              // 
+
+              //
               _buildSectionTitle(''),
               _buildDropdownListTile(
                 title: '',
@@ -66,10 +68,10 @@ class SettingsPage extends StatelessWidget {
                 onChanged: (value) => settingsProvider.updateThemeMode(value),
                 context: context,
               ),
-              
+
               const SizedBox(height: 20),
-              
-              // 
+
+              //
               _buildSectionTitle(''),
               _buildDropdownListTile(
                 title: '',
@@ -81,15 +83,16 @@ class SettingsPage extends StatelessWidget {
                 onChanged: (value) => settingsProvider.updateLanguage(value),
                 context: context,
               ),
-              
+
               const SizedBox(height: 20),
-              
-              // 
+
+              //
               _buildSectionTitle(''),
               _buildSwitchListTile(
                 title: '',
                 value: settings.loggingEnabled,
-                onChanged: (value) => settingsProvider.updateLoggingEnabled(value),
+                onChanged: (value) =>
+                    settingsProvider.updateLoggingEnabled(value),
                 context: context,
               ),
               _buildDropdownListTile(
@@ -105,15 +108,16 @@ class SettingsPage extends StatelessWidget {
                 onChanged: (value) => settingsProvider.updateLogLevel(value),
                 context: context,
               ),
-              
+
               const SizedBox(height: 20),
-              
-              // 
+
+              //
               _buildSectionTitle(''),
               _buildSwitchListTile(
                 title: '',
                 value: settings.autoCleanupEnabled,
-                onChanged: (value) => settingsProvider.updateAutoCleanupEnabled(value),
+                onChanged: (value) =>
+                    settingsProvider.updateAutoCleanupEnabled(value),
                 context: context,
               ),
               ListTile(
@@ -127,25 +131,27 @@ class SettingsPage extends StatelessWidget {
                     max: 30,
                     divisions: 29,
                     label: '${settings.autoCleanupInterval} 天',
-                    onChanged: (value) => settingsProvider.updateAutoCleanupInterval(value.toInt()),
+                    onChanged: (value) => settingsProvider
+                        .updateAutoCleanupInterval(value.toInt()),
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 20),
-              
-              // 
+
+              //
               _buildSectionTitle(''),
               _buildSwitchListTile(
                 title: '',
                 value: settings.performanceTipsEnabled,
-                onChanged: (value) => settingsProvider.updatePerformanceTipsEnabled(value),
+                onChanged: (value) =>
+                    settingsProvider.updatePerformanceTipsEnabled(value),
                 context: context,
               ),
-              
+
               const SizedBox(height: 30),
-              
-              // 
+
+              //
               ElevatedButton.icon(
                 onPressed: () {
                   _showResetConfirmationDialog(context, settingsProvider);
@@ -164,8 +170,8 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-  
-  /// 
+
+  ///
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -179,8 +185,8 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-  
-  /// 
+
+  ///
   Widget _buildSwitchListTile({
     required String title,
     required bool value,
@@ -194,7 +200,7 @@ class SettingsPage extends StatelessWidget {
       activeThumbColor: Theme.of(context).primaryColor,
     );
   }
-  
+
   Widget _buildDropdownListTile({
     required String title,
     required String value,
@@ -216,8 +222,9 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-  
-  void _showResetConfirmationDialog(BuildContext context, SettingsProvider settingsProvider) {
+
+  void _showResetConfirmationDialog(
+      BuildContext context, SettingsProvider settingsProvider) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -235,7 +242,7 @@ class SettingsPage extends StatelessWidget {
               onPressed: () {
                 settingsProvider.resetSettings();
                 Navigator.of(context).pop();
-                // 
+                //
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('设置已恢复为默认值'),

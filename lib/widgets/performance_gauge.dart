@@ -1,8 +1,8 @@
-﻿// ? performance_gauge.dart
-// ? 1.0.6
-// : 2024-01-15
-// ? Sut
-// ? 
+﻿/// 文件名: performance_gauge.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -70,10 +70,10 @@ class PerformanceGaugePainter extends CustomPainter {
           TextSpan(
             text: '${(value * 100).toStringAsFixed(0)}%\n',
             style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           ),
           TextSpan(
             text: label,
@@ -102,12 +102,12 @@ class PerformanceGaugePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
     if (oldDelegate is! PerformanceGaugePainter) return true;
     return oldDelegate.angle != angle ||
-           oldDelegate.sweepAngle != sweepAngle ||
-           oldDelegate.strokeWidth != strokeWidth ||
-           oldDelegate.color != color ||
-           oldDelegate.backgroundColor != backgroundColor ||
-           oldDelegate.value != value ||
-           oldDelegate.label != label;
+        oldDelegate.sweepAngle != sweepAngle ||
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.color != color ||
+        oldDelegate.backgroundColor != backgroundColor ||
+        oldDelegate.value != value ||
+        oldDelegate.label != label;
   }
 }
 
@@ -136,27 +136,26 @@ class PerformanceGauge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final effectiveColor = color ?? theme.primaryColor;
-    final effectiveBackgroundColor = backgroundColor ?? Colors.grey.withValues(alpha: 0.2);
+    final effectiveBackgroundColor =
+        backgroundColor ?? Colors.grey.withValues(alpha: 0.2);
 
     // Ensure value is between 0.0 and 1.0
     final clampedValue = value.clamp(0.0, 1.0);
 
     return SizedBox(
-        width: size,
-        height: size,
-        child: CustomPaint(
-          painter: PerformanceGaugePainter(
-            angle: 5 * pi / 6, // 150 degrees
-            sweepAngle: 7 * pi / 6, // 210 degrees
-            strokeWidth: strokeWidth,
-            color: effectiveColor,
-            backgroundColor: effectiveBackgroundColor,
-            value: clampedValue,
-            label: label,
-          ),
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: PerformanceGaugePainter(
+          angle: 5 * pi / 6, // 150 degrees
+          sweepAngle: 7 * pi / 6, // 210 degrees
+          strokeWidth: strokeWidth,
+          color: effectiveColor,
+          backgroundColor: effectiveBackgroundColor,
+          value: clampedValue,
+          label: label,
         ),
-      );
+      ),
+    );
   }
 }
-
-

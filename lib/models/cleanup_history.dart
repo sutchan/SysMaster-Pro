@@ -1,22 +1,22 @@
-﻿/// 文件: cleanup_history.dart
+﻿/// 文件名: cleanup_history.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
 /// 作者: Sut
-/// 描述: 清理历史记录相关模型定义
+/// 描述: SysMaster-Pro 模块
 
 /// 清理类型枚举
 enum CleanupType {
-  memory,    // 内存清理
-  disk,      // 磁盘清理
-  registry,  // 注册表清理
-  all,       // 全部清理
+  memory, // 内存清理
+  disk, // 磁盘清理
+  registry, // 注册表清理
+  all, // 全部清理
 }
 
 /// 清理级别枚举
 enum CleanupLevel {
-  light,     // 轻度清理
-  medium,    // 中度清理
-  deep,      // 深度清理
+  light, // 轻度清理
+  medium, // 中度清理
+  deep, // 深度清理
 }
 
 /// 清理历史记录类
@@ -89,7 +89,8 @@ class CleanupHistoryStats {
   });
 
   /// 从历史列表创建统计数据
-  factory CleanupHistoryStats.fromHistoryList(List<CleanupHistory> historyList) {
+  factory CleanupHistoryStats.fromHistoryList(
+      List<CleanupHistory> historyList) {
     if (historyList.isEmpty) {
       return CleanupHistoryStats(
         totalCleanups: 0,
@@ -104,8 +105,8 @@ class CleanupHistoryStats {
     final successfulCleanups = historyList.where((h) => h.success).length;
     final failedCleanups = totalCleanups - successfulCleanups;
     final totalFreedSpace = historyList.fold(0, (sum, h) => sum + h.freedSpace);
-    final totalDuration = historyList.fold(
-        Duration.zero, (sum, h) => sum + h.duration);
+    final totalDuration =
+        historyList.fold(Duration.zero, (sum, h) => sum + h.duration);
     final averageDuration = totalDuration ~/ totalCleanups;
 
     return CleanupHistoryStats(
@@ -117,4 +118,3 @@ class CleanupHistoryStats {
     );
   }
 }
-

@@ -1,8 +1,8 @@
-/// :? dashboard_page.dart
-/// : 1.0.7
-/// : 2025-11-30
-/// : Sut
-/// : 仪表盘页面
+﻿/// 文件名: dashboard_page.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'dart:async';
 import 'dart:io';
@@ -93,9 +93,10 @@ class _DashboardPageState extends State<DashboardPage> {
       final overview = await systemInfoService.getSystemOverview();
       final bootTime = await systemInfoService.getBootTime();
       final uptime = DateTime.now().difference(bootTime);
-      
+
       // 获取CPU型号
-      final cpuResult = await Process.run('wmic', ['cpu', 'get', 'Name', '/format:list']);
+      final cpuResult =
+          await Process.run('wmic', ['cpu', 'get', 'Name', '/format:list']);
       final cpuOutput = cpuResult.stdout.toString();
       String cpuModel = 'Unknown';
       for (final line in cpuOutput.split('\n')) {
@@ -104,12 +105,13 @@ class _DashboardPageState extends State<DashboardPage> {
           break;
         }
       }
-      
+
       setState(() {
         _systemOverview['osName'] = overview['osName'];
         _systemOverview['osVersion'] = overview['osVersion'];
         _systemOverview['cpuModel'] = cpuModel;
-        _systemOverview['uptime'] = '${uptime.inHours}h ${uptime.inMinutes % 60}m';
+        _systemOverview['uptime'] =
+            '${uptime.inHours}h ${uptime.inMinutes % 60}m';
       });
     } catch (e) {
       final logManager = LogManager();
@@ -122,7 +124,7 @@ class _DashboardPageState extends State<DashboardPage> {
     try {
       final systemInfoService = SystemInfoService();
       final health = await systemInfoService.getSystemHealth();
-      
+
       setState(() {
         _systemHealth['cpuTemperature'] = health['cpuTemperature'];
         _systemHealth['cpuTemperatureStatus'] = health['cpuTemperatureStatus'];
@@ -142,7 +144,7 @@ class _DashboardPageState extends State<DashboardPage> {
     try {
       final performanceMonitor = PerformanceMonitorService();
       final performanceData = await performanceMonitor.getPerformanceData();
-      
+
       setState(() {
         _performanceData['cpuUsage'] = performanceData['cpuUsage'] ?? 0.0;
         _performanceData['memoryUsage'] = performanceData['memoryUsage'] ?? 0.0;
@@ -159,7 +161,7 @@ class _DashboardPageState extends State<DashboardPage> {
     try {
       final networkMonitor = NetworkMonitorService();
       final networkSpeed = await networkMonitor.getNetworkSpeed();
-      
+
       setState(() {
         _networkSpeed['uploadSpeed'] = networkSpeed.uploadSpeed.toDouble();
         _networkSpeed['downloadSpeed'] = networkSpeed.downloadSpeed.toDouble();
@@ -270,12 +272,13 @@ class _DashboardPageState extends State<DashboardPage> {
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            if (progress > 0) LinearProgressIndicator(
-              value: progress,
-              backgroundColor: Colors.grey[200],
-              valueColor: AlwaysStoppedAnimation<Color>(color),
-              minHeight: 6,
-            ),
+            if (progress > 0)
+              LinearProgressIndicator(
+                value: progress,
+                backgroundColor: Colors.grey[200],
+                valueColor: AlwaysStoppedAnimation<Color>(color),
+                minHeight: 6,
+              ),
           ],
         ),
       ),
@@ -292,7 +295,7 @@ class _DashboardPageState extends State<DashboardPage> {
           // 系统概览
           _buildSystemOverviewCard(),
           const SizedBox(height: 12),
-          
+
           // 性能指标
           const Text(
             '性能指标',
@@ -310,7 +313,8 @@ class _DashboardPageState extends State<DashboardPage> {
               // CPU使用率
               _buildMetricCard(
                 title: 'CPU使用率',
-                value: '${(_performanceData['cpuUsage'] ?? 0.0).toStringAsFixed(1)}%',
+                value:
+                    '${(_performanceData['cpuUsage'] ?? 0.0).toStringAsFixed(1)}%',
                 icon: Icons.memory,
                 color: Colors.blue,
                 progress: (_performanceData['cpuUsage'] ?? 0.0) / 100,
@@ -318,7 +322,8 @@ class _DashboardPageState extends State<DashboardPage> {
               // 内存使用率
               _buildMetricCard(
                 title: '内存使用率',
-                value: '${(_performanceData['memoryUsage'] ?? 0.0).toStringAsFixed(1)}%',
+                value:
+                    '${(_performanceData['memoryUsage'] ?? 0.0).toStringAsFixed(1)}%',
                 icon: Icons.sd_storage,
                 color: Colors.green,
                 progress: (_performanceData['memoryUsage'] ?? 0.0) / 100,
@@ -326,7 +331,8 @@ class _DashboardPageState extends State<DashboardPage> {
               // 磁盘使用率
               _buildMetricCard(
                 title: '磁盘使用率(C:)',
-                value: '${(_performanceData['diskUsage'] ?? 0.0).toStringAsFixed(1)}%',
+                value:
+                    '${(_performanceData['diskUsage'] ?? 0.0).toStringAsFixed(1)}%',
                 icon: Icons.storage,
                 color: Colors.orange,
                 progress: (_performanceData['diskUsage'] ?? 0.0) / 100,
@@ -334,7 +340,8 @@ class _DashboardPageState extends State<DashboardPage> {
               // 上传速度
               _buildMetricCard(
                 title: '上传速度',
-                value: '${((_networkSpeed['uploadSpeed'] ?? 0.0) / 1024).toStringAsFixed(1)} KB/s',
+                value:
+                    '${((_networkSpeed['uploadSpeed'] ?? 0.0) / 1024).toStringAsFixed(1)} KB/s',
                 icon: Icons.upload,
                 color: Colors.purple,
                 progress: 0,
@@ -342,7 +349,8 @@ class _DashboardPageState extends State<DashboardPage> {
               // 下载速度
               _buildMetricCard(
                 title: '下载速度',
-                value: '${((_networkSpeed['downloadSpeed'] ?? 0.0) / 1024).toStringAsFixed(1)} KB/s',
+                value:
+                    '${((_networkSpeed['downloadSpeed'] ?? 0.0) / 1024).toStringAsFixed(1)} KB/s',
                 icon: Icons.download,
                 color: Colors.teal,
                 progress: 0,
@@ -358,7 +366,7 @@ class _DashboardPageState extends State<DashboardPage> {
             ],
           ),
           const SizedBox(height: 12),
-          
+
           // 系统健康状态
           const Text(
             '系统健康状态',
@@ -367,7 +375,8 @@ class _DashboardPageState extends State<DashboardPage> {
           const SizedBox(height: 8),
           Card(
             elevation: 2,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Row(

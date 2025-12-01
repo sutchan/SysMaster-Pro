@@ -1,34 +1,34 @@
-﻿// settings.dart - 
+﻿// settings.dart -
 // : 1.0.0
 // : 2025-11-30
-// : 
+// :
 
 class AppSettings {
   // 开机自启
   bool autoStart;
   // 实时监控
   bool realTimeMonitoring;
-  
-  // 
-  bool notificationsEnabled; // 
-  
-  // 
+
+  //
+  bool notificationsEnabled; //
+
+  //
   String themeMode; // : light, dark, system
-  
-  // 
+
+  //
   String language; // : zh, en, etc.
-  
-  // 
-  bool loggingEnabled; // 
+
+  //
+  bool loggingEnabled; //
   String logLevel; // : debug, info, warning, error, critical
-  
-  // 
-  bool autoCleanupEnabled; // 
+
+  //
+  bool autoCleanupEnabled; //
   int autoCleanupInterval; // (?
-  
-  // 
-  bool performanceTipsEnabled; // 
-  
+
+  //
+  bool performanceTipsEnabled; //
+
   AppSettings({
     required this.autoStart,
     required this.realTimeMonitoring,
@@ -41,8 +41,8 @@ class AppSettings {
     required this.autoCleanupInterval,
     required this.performanceTipsEnabled,
   });
-  
-  // 
+
+  //
   factory AppSettings.defaultSettings() {
     return AppSettings(
       autoStart: false,
@@ -57,7 +57,7 @@ class AppSettings {
       performanceTipsEnabled: true,
     );
   }
-  
+
   // SONAppSettings
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
@@ -73,7 +73,7 @@ class AppSettings {
       performanceTipsEnabled: json['performanceTipsEnabled'] ?? true,
     );
   }
-  
+
   // SON
   Map<String, dynamic> toJson() {
     return {
@@ -89,7 +89,7 @@ class AppSettings {
       'performanceTipsEnabled': performanceTipsEnabled,
     };
   }
-  
+
   AppSettings copyWith({
     bool? autoStart,
     bool? realTimeMonitoring,
@@ -112,7 +112,8 @@ class AppSettings {
       logLevel: logLevel ?? this.logLevel,
       autoCleanupEnabled: autoCleanupEnabled ?? this.autoCleanupEnabled,
       autoCleanupInterval: autoCleanupInterval ?? this.autoCleanupInterval,
-      performanceTipsEnabled: performanceTipsEnabled ?? this.performanceTipsEnabled,
+      performanceTipsEnabled:
+          performanceTipsEnabled ?? this.performanceTipsEnabled,
     );
   }
 }

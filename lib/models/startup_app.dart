@@ -1,10 +1,10 @@
-﻿// ? startup_app.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : 
+﻿/// 文件名: startup_app.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
-/// 
+///
 class StartupApp {
   final String id;
   final String name;
@@ -50,4 +50,3 @@ class StartupApp {
     );
   }
 }
-

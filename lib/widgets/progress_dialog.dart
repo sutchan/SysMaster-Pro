@@ -1,8 +1,8 @@
-﻿// File: progress_dialog.dart
-// Version: 1.0.6
-// Date: 2024-01-15
-// Author: Sut
-// Description: Progress dialog widget for displaying progress information to users
+/// 文件名: progress_dialog.dart
+/// 版本: 1.0.8
+/// 更新日期: 2024-01-15
+/// 作者: Sut
+/// 描述: Progress dialog widget for displaying progress information to users
 import 'package:flutter/material.dart';
 
 /// Progress dialog widget
@@ -25,8 +25,9 @@ class ProgressDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Ensure progress value is between 0 and 1
-    final double displayProgress = progress < 0 ? 0.0 : (progress > 1 ? 1.0 : progress);
-    
+    final double displayProgress =
+        progress < 0 ? 0.0 : (progress > 1 ? 1.0 : progress);
+
     return AlertDialog(
       title: Text(title),
       content: Column(
@@ -59,5 +60,3 @@ class ProgressDialog extends StatelessWidget {
     );
   }
 }
-
-

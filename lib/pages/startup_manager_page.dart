@@ -1,8 +1,8 @@
-// : startup_manager_page.dart
-// : 1.0.8
-// : 2025-12-01
-// : Sut
-// : 启动管理页面，用于管理系统启动项
+﻿/// 文件名: startup_manager_page.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -22,7 +22,8 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
   void initState() {
     super.initState();
     // 加载启动项数据
-    Provider.of<StartupManagerProvider>(context, listen: false).loadStartupApps();
+    Provider.of<StartupManagerProvider>(context, listen: false)
+        .loadStartupApps();
   }
 
   @override
@@ -89,7 +90,9 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  app.name.isNotEmpty ? app.name : app.executable.split('\\').last,
+                  app.name.isNotEmpty
+                      ? app.name
+                      : app.executable.split('\\').last,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -183,4 +186,3 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
     );
   }
 }
-

@@ -1,10 +1,11 @@
-﻿// File: platform_utils.dart
-// Version: 1.0.6
-// Date: 2025-11-29
-// Author: Sut
-// Description: Platform utility class for detecting platform type and properties
+/// 文件名: platform_utils.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-11-29
+/// 作者: Sut
+/// 描述: Platform utility class for detecting platform type and properties
 
-import 'package:flutter/foundation.dart' show kIsWeb, TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, TargetPlatform, defaultTargetPlatform;
 
 /// Platform utility class for detecting platform type and properties
 class PlatformUtils {
@@ -69,4 +70,3 @@ class PlatformUtils {
     return 'Unknown';
   }
 }
-

@@ -1,11 +1,8 @@
-﻿/// :? chart_widget.dart
-/// : 1.0.6
-/// : 2025-11-29
-/// : Sut
-import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
-
-/// 
+﻿/// 文件名: chart_widget.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 class ChartData {
   final String label;
   final double value;
@@ -18,7 +15,7 @@ class ChartData {
   });
 }
 
-/// 
+///
 class SimplePieChart extends StatelessWidget {
   final List<ChartData> data;
   final String? title;
@@ -78,7 +75,7 @@ class SimplePieChart extends StatelessWidget {
   }
 }
 
-/// 
+///
 class SimpleBarChart extends StatelessWidget {
   final List<ChartData> data;
   final String? title;
@@ -125,12 +122,12 @@ class SimpleBarChart extends StatelessWidget {
                       width: 15,
                       borderRadius: BorderRadius.circular(4),
                       backDrawRodData: BackgroundBarChartRodData(
-                  show: true,
-                  toY: data
-                          .map((e) => e.value)
-                          .reduce((a, b) => a > b ? a : b) *
-                      1.2, // ?                  color: Colors.grey.withAlpha(51), // 0.2 opacity as alpha value (0-255)
-                ),
+                        show: true,
+                        toY: data
+                                .map((e) => e.value)
+                                .reduce((a, b) => a > b ? a : b) *
+                            1.2, // ?                  color: Colors.grey.withAlpha(51), // 0.2 opacity as alpha value (0-255)
+                      ),
                     ),
                   ],
                 );
@@ -218,7 +215,7 @@ class SimpleBarChart extends StatelessWidget {
   }
 }
 
-/// 
+///
 class ChartLegendItem extends StatelessWidget {
   final Color color;
   final String label;
@@ -248,7 +245,7 @@ class ChartLegendItem extends StatelessWidget {
   }
 }
 
-/// 
+///
 class SimpleLineChart extends StatelessWidget {
   final List<double> data;
   final String? title;
@@ -325,7 +322,8 @@ class SimpleLineChart extends StatelessWidget {
                   dotData: const FlDotData(show: false),
                   belowBarData: BarAreaData(
                     show: true,
-                    color: lineColor.withAlpha(77), // 0.3 opacity as alpha value (0-255)
+                    color: lineColor
+                        .withAlpha(77), // 0.3 opacity as alpha value (0-255)
                   ),
                 ),
               ],
@@ -336,4 +334,3 @@ class SimpleLineChart extends StatelessWidget {
     );
   }
 }
-

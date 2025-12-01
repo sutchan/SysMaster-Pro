@@ -1,8 +1,8 @@
-﻿// :? memory_optimizer_page.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : 内存优化页面
+﻿/// 文件名: memory_optimizer_page.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/memory_cleanup_service.dart';
@@ -19,7 +19,7 @@ class MemoryOptimizerPage extends StatefulWidget {
 class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
   final MemoryMonitorService _memoryMonitorService = MemoryMonitorService();
   final MemoryCleanupService _memoryCleanupService = MemoryCleanupService();
-  
+
   // 内存使用情况
   MemoryUsage? _memoryUsage;
   // 内存详情
@@ -28,7 +28,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
   List<ProcessMemoryUsage> _processMemoryList = [];
   // 加载状态
   bool _isLoading = false;
-  
+
   // 更新定时器
   Timer? _updateTimer;
 
@@ -52,14 +52,15 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       setState(() {
         _isLoading = true;
       });
-      
+
       // 获取内存使用情况
       final memoryUsage = await _memoryMonitorService.getMemoryUsage();
       // 获取内存详情
       final memoryDetails = await _memoryMonitorService.getMemoryDetails();
       // 获取进程内存占用
-      final processMemoryList = await _memoryMonitorService.getProcessMemoryUsage();
-      
+      final processMemoryList =
+          await _memoryMonitorService.getProcessMemoryUsage();
+
       setState(() {
         _memoryUsage = memoryUsage;
         _memoryDetails = memoryDetails;
@@ -78,14 +79,14 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
   void _startMonitoring() {
     // 启动内存监控服务
     _memoryMonitorService.startMonitoring(interval: 1000);
-    
+
     // 监听内存使用情况变化
     _memoryMonitorService.memoryUsageStream.listen((memoryUsage) {
       setState(() {
         _memoryUsage = memoryUsage;
       });
     });
-    
+
     // 定期更新进程内存占用列表
     _updateTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
       _updateProcessMemoryList();
@@ -101,7 +102,8 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
   /// 更新进程内存占用列表
   Future<void> _updateProcessMemoryList() async {
     try {
-      final processMemoryList = await _memoryMonitorService.getProcessMemoryUsage();
+      final processMemoryList =
+          await _memoryMonitorService.getProcessMemoryUsage();
       setState(() {
         _processMemoryList = processMemoryList;
       });
@@ -116,13 +118,13 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       setState(() {
         _isLoading = true;
       });
-      
+
       final result = await _memoryCleanupService.cleanupMemory(level);
-      
+
       setState(() {
         _isLoading = false;
       });
-      
+
       // 显示清理结果
       _showCleanupResultDialog(result);
     } catch (e) {
@@ -139,13 +141,13 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       setState(() {
         _isLoading = true;
       });
-      
+
       final result = await _memoryCleanupService.optimizeMemoryAllocation();
-      
+
       setState(() {
         _isLoading = false;
       });
-      
+
       // 显示优化结果
       _showOptimizationResultDialog(result);
     } catch (e) {
@@ -162,13 +164,13 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       setState(() {
         _isLoading = true;
       });
-      
+
       final result = await _memoryCleanupService.defragMemory();
-      
+
       setState(() {
         _isLoading = false;
       });
-      
+
       // 显示碎片整理结果
       _showDefragResultDialog(result);
     } catch (e) {
@@ -192,8 +194,10 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
             Text('清理状态: ${result.success ? '成功' : '失败'}'),
             if (result.success) ...[
               Text('释放内存: ${MemoryUsage.formatSize(result.freedMemory)}'),
-              Text('清理前使用: ${MemoryUsage.formatSize(result.beforeUsage.usedPhysical)}'),
-              Text('清理后使用: ${MemoryUsage.formatSize(result.afterUsage.usedPhysical)}'),
+              Text(
+                  '清理前使用: ${MemoryUsage.formatSize(result.beforeUsage.usedPhysical)}'),
+              Text(
+                  '清理后使用: ${MemoryUsage.formatSize(result.afterUsage.usedPhysical)}'),
               Text('清理耗时: ${result.duration.inSeconds}秒'),
             ],
           ],
@@ -278,10 +282,10 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
     if (_memoryUsage == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    
+
     final usedPhysicalPercent = _memoryUsage!.physicalUsagePercent;
     final usedVirtualPercent = _memoryUsage!.virtualUsagePercent;
-    
+
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -295,7 +299,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            
+
             // 物理内存
             _buildMemoryBar(
               title: '物理内存',
@@ -305,7 +309,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               color: Colors.blue,
             ),
             const SizedBox(height: 16),
-            
+
             // 虚拟内存
             _buildMemoryBar(
               title: '虚拟内存',
@@ -315,7 +319,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               color: Colors.green,
             ),
             const SizedBox(height: 16),
-            
+
             // 内存详情
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -403,7 +407,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
     if (_memoryDetails == null) {
       return const SizedBox();
     }
-    
+
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -417,13 +421,11 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            
             Text(
               '总物理内存: ${MemoryUsage.formatSize(_memoryDetails!.totalPhysicalMemory)}',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            
             if (_memoryDetails!.memoryModules.isEmpty) ...[
               const Text('未检测到内存模块信息'),
             ] else ...[
@@ -482,7 +484,6 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -507,7 +508,6 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               ],
             ),
             const SizedBox(height: 16),
-            
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -584,7 +584,6 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            
             if (_processMemoryList.isEmpty) ...[
               const Center(child: Text('未检测到进程信息')),
             ] else ...[
@@ -655,15 +654,15 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
                   // 内存使用情况
                   _buildMemoryUsageCard(),
                   const SizedBox(height: 16),
-                  
+
                   // 内存详情
                   _buildMemoryDetailsCard(),
                   const SizedBox(height: 16),
-                  
+
                   // 内存清理
                   _buildMemoryCleanupCard(),
                   const SizedBox(height: 16),
-                  
+
                   // 进程内存占用
                   _buildProcessMemoryList(),
                 ],

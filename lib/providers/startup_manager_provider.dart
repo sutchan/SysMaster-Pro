@@ -1,36 +1,36 @@
-﻿/// : startup_manager_provider.dart
-/// : 1.0.8
-/// : 2025-12-01
-/// : Sut
-/// : 
+﻿/// 文件名: startup_manager_provider.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/foundation.dart';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
 
-/// 
+///
 class StartupManagerProvider extends ChangeNotifier {
-  // 
+  //
   List<StartupApp> _startupApps = [];
-  
-  // 
+
+  //
   bool _isLoading = false;
-  
-  // 
+
+  //
   List<StartupApp> get startupApps => _startupApps;
-  
-  // 
+
+  //
   bool get isLoading => _isLoading;
-  
-  /// 
+
+  ///
   Future<void> loadStartupApps() async {
     _isLoading = true;
     notifyListeners();
-    
+
     try {
-      // 
+      //
       await Future.delayed(const Duration(seconds: 1));
-      
+
       _startupApps = [
         StartupApp(
           id: '1',
@@ -47,7 +47,8 @@ class StartupManagerProvider extends ChangeNotifier {
         StartupApp(
           id: '3',
           name: 'Chrome',
-          executable: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+          executable:
+              'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
           isEnabled: true,
         ),
       ];
@@ -59,7 +60,7 @@ class StartupManagerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-  
+
   /// /
   Future<void> toggleStartupApp(String id, bool isEnabled) async {
     final index = _startupApps.indexWhere((app) => app.id == id);
@@ -76,8 +77,8 @@ class StartupManagerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-  
-  /// 
+
+  ///
   Future<void> removeStartupApp(String id) async {
     _startupApps.removeWhere((app) => app.id == id);
     notifyListeners();

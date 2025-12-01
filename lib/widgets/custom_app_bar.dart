@@ -1,8 +1,8 @@
-﻿// File: custom_app_bar.dart
-// Version: 1.0.6
-// Date: 2024-01-15
-// Author: Sut
-// Description: Custom app bar widget that implements PreferredSizeWidget for use in Scaffold appBar property
+/// 文件名: custom_app_bar.dart
+/// 版本: 1.0.8
+/// 更新日期: 2024-01-15
+/// 作者: Sut
+/// 描述: Custom app bar widget that implements PreferredSizeWidget for use in Scaffold appBar property
 import 'package:flutter/material.dart';
 
 /// Custom app bar widget that implements PreferredSizeWidget for use in Scaffold appBar property
@@ -28,5 +28,3 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
-
-

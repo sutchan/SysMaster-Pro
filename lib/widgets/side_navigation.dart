@@ -1,12 +1,12 @@
-﻿// : side_navigation.dart
-// : 1.0.7
-// : 2025-11-30
-// : Sut
-// : 
+﻿/// 文件名: side_navigation.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 
-/// 
+///
 class SideNavigation extends StatefulWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
@@ -26,7 +26,7 @@ class SideNavigation extends StatefulWidget {
 }
 
 class _SideNavigationState extends State<SideNavigation> {
-  // 
+  //
   final List<Map<String, dynamic>> _navItems = [
     {
       'icon': Icons.dashboard,
@@ -94,15 +94,15 @@ class _SideNavigationState extends State<SideNavigation> {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        // 
+        //
         if (widget.showSideNavOnMobile) _buildSideNav(),
-        // 
+        //
         Expanded(child: widget.child),
       ],
     );
   }
 
-  /// 
+  ///
   Widget _buildSideNav() {
     return Container(
       width: 240,
@@ -112,7 +112,7 @@ class _SideNavigationState extends State<SideNavigation> {
         itemBuilder: (context, index) {
           final item = _navItems[index];
           final isSelected = widget.selectedIndex == item['index'];
-          
+
           return _buildNavItem(
             icon: item['icon'] as IconData,
             title: item['title'] as String,
@@ -124,7 +124,7 @@ class _SideNavigationState extends State<SideNavigation> {
     );
   }
 
-  /// 
+  ///
   Widget _buildNavItem({
     required IconData icon,
     required String title,
@@ -136,7 +136,9 @@ class _SideNavigationState extends State<SideNavigation> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2A2A3E).withAlpha(204) : Colors.transparent, // 使用withAlpha代替withOpacity
+          color: isSelected
+              ? const Color(0xFF2A2A3E).withAlpha(204)
+              : Colors.transparent, // 使用withAlpha代替withOpacity
           border: Border(
             left: BorderSide(
               color: isSelected ? const Color(0xFF6C63FF) : Colors.transparent,
@@ -149,7 +151,9 @@ class _SideNavigationState extends State<SideNavigation> {
             Icon(
               icon,
               size: 20,
-              color: isSelected ? const Color(0xFF6C63FF) : const Color(0xFFA0A0B0),
+              color: isSelected
+                  ? const Color(0xFF6C63FF)
+                  : const Color(0xFFA0A0B0),
             ),
             const SizedBox(width: 12),
             Text(
@@ -157,7 +161,9 @@ class _SideNavigationState extends State<SideNavigation> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected ? const Color(0xFF6C63FF) : const Color(0xFFA0A0B0),
+                color: isSelected
+                    ? const Color(0xFF6C63FF)
+                    : const Color(0xFFA0A0B0),
               ),
             ),
           ],

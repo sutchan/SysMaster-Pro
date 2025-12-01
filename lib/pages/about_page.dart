@@ -1,8 +1,8 @@
-﻿/// 文件: about_page.dart
+﻿/// 文件名: about_page.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
-/// 描述: 关于页面，显示应用程序的基本信息
 /// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 
@@ -33,7 +33,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              
+
               // 应用名称和版本
               const Text(
                 'SysMaster-Pro',
@@ -51,7 +51,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              
+
               // 应用描述
               Text(
                 'SysMaster-Pro 是一款专业的 Windows 系统优化工具，提供全面的系统管理和优化功能。',
@@ -62,7 +62,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              
+
               // 作者信息
               Text(
                 '作者: Sut',
@@ -81,7 +81,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              
+
               // 版权信息
               Text(
                 '© 2025 SysMaster-Pro. 保留所有权利.',

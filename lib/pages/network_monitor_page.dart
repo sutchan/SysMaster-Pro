@@ -1,8 +1,8 @@
-﻿﻿﻿/// 文件: network_monitor_page.dart
+﻿/// 文件名: network_monitor_page.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
 /// 作者: Sut
-/// 描述: 网络监控页面，显示网络速度、流量和连接信息
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -21,16 +21,16 @@ class NetworkMonitorPage extends StatefulWidget {
 class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
   // 时间范围选择
   TimeRange _selectedTimeRange = TimeRange.lastHour;
-  
+
   // 历史速度数据
   final List<NetworkSpeed> _historicalSpeedData = [];
-  
+
   // 网络监控服务
   late final NetworkMonitorService _networkMonitorService;
-  
+
   // 网络连接列表
   List<NetworkConnection> _networkConnections = [];
-  
+
   // 网络适配器列表
   List<NetworkAdapter> _networkAdapters = [];
 
@@ -41,7 +41,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
     _loadHistoricalData();
     _loadNetworkConnections();
     _loadNetworkAdapters();
-    
+
     // 监听网络速度变化
     _networkMonitorService.networkSpeedStream.listen((speed) {
       setState(() {
@@ -53,7 +53,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       });
     });
   }
-  
+
   /// 加载历史数据
   Future<void> _loadHistoricalData() async {
     try {
@@ -64,7 +64,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       await logManager.logError('加载历史数据失败: $e', 'NetworkMonitorPage');
     }
   }
-  
+
   /// 加载网络连接
   Future<void> _loadNetworkConnections() async {
     try {
@@ -77,7 +77,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       await logManager.logError('加载网络连接失败: $e', 'NetworkMonitorPage');
     }
   }
-  
+
   /// 加载网络适配器
   Future<void> _loadNetworkAdapters() async {
     try {
@@ -90,7 +90,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       await logManager.logError('加载网络适配器失败: $e', 'NetworkMonitorPage');
     }
   }
-  
+
   /// 构建时间范围选择器
   Widget _buildTimeRangeSelector() {
     return SingleChildScrollView(
@@ -107,12 +107,11 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
                 });
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: _selectedTimeRange == range 
-                    ? Theme.of(context).primaryColor 
+                backgroundColor: _selectedTimeRange == range
+                    ? Theme.of(context).primaryColor
                     : Colors.grey[200],
-                foregroundColor: _selectedTimeRange == range 
-                    ? Colors.white 
-                    : Colors.black,
+                foregroundColor:
+                    _selectedTimeRange == range ? Colors.white : Colors.black,
               ),
               child: Text(_getTimeRangeText(range)),
             ),
@@ -121,7 +120,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       ),
     );
   }
-  
+
   /// 获取时间范围文本
   String _getTimeRangeText(TimeRange range) {
     switch (range) {
@@ -137,27 +136,27 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
         return '1天';
     }
   }
-  
+
   /// 构建网络速度图表
   Widget _buildNetworkSpeedChart() {
     if (_historicalSpeedData.isEmpty) {
       return const Center(child: Text('暂无数据'));
     }
-    
+
     // 准备图表数据
     List<FlSpot> downloadSpots = [];
     List<FlSpot> uploadSpots = [];
-    
+
     for (int i = 0; i < _historicalSpeedData.length; i++) {
       final speed = _historicalSpeedData[i];
       // 转换为KB/s
       final downloadSpeed = speed.downloadSpeed / 1024;
       final uploadSpeed = speed.uploadSpeed / 1024;
-      
+
       downloadSpots.add(FlSpot(i.toDouble(), downloadSpeed));
       uploadSpots.add(FlSpot(i.toDouble(), uploadSpeed));
     }
-    
+
     return SizedBox(
       height: 300,
       child: LineChart(
@@ -171,9 +170,11 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
                 reservedSize: 30,
                 interval: _historicalSpeedData.length > 20 ? 5 : 1,
                 getTitlesWidget: (value, meta) {
-                  if (value.toInt() >= 0 && value.toInt() < _historicalSpeedData.length) {
+                  if (value.toInt() >= 0 &&
+                      value.toInt() < _historicalSpeedData.length) {
                     final time = _historicalSpeedData[value.toInt()].timestamp;
-                    return Text('${time.hour}:${time.minute.toString().padLeft(2, '0')}');
+                    return Text(
+                        '${time.hour}:${time.minute.toString().padLeft(2, '0')}');
                   }
                   return const Text('');
                 },
@@ -225,7 +226,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       ),
     );
   }
-  
+
   /// 构建网络连接列表
   Widget _buildNetworkConnectionsList() {
     return Expanded(
@@ -248,9 +249,12 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
                   itemBuilder: (context, index) {
                     final connection = _networkConnections[index];
                     return ListTile(
-                      title: Text('${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}'),
-                      subtitle: Text('${connection.protocol.toString().split('.').last} - ${connection.processName} (PID: ${connection.processId})'),
-                      trailing: Text(connection.status.toString().split('.').last),
+                      title: Text(
+                          '${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}'),
+                      subtitle: Text(
+                          '${connection.protocol.toString().split('.').last} - ${connection.processName} (PID: ${connection.processId})'),
+                      trailing:
+                          Text(connection.status.toString().split('.').last),
                     );
                   },
                 ),
@@ -267,7 +271,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       ),
     );
   }
-  
+
   /// 构建网络适配器列表
   Widget _buildNetworkAdaptersList() {
     return Expanded(
@@ -295,7 +299,8 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
                       trailing: Switch(
                         value: adapter.status == AdapterStatus.enabled,
                         onChanged: (value) async {
-                          await _networkMonitorService.setAdapterEnabled(adapter.id, value);
+                          await _networkMonitorService.setAdapterEnabled(
+                              adapter.id, value);
                           _loadNetworkAdapters();
                         },
                       ),
@@ -326,11 +331,12 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
           // 时间范围选择器
           _buildTimeRangeSelector(),
           const SizedBox(height: 12),
-          
+
           // 网络速度图表
           Card(
             elevation: 2,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -347,7 +353,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
             ),
           ),
           const SizedBox(height: 12),
-          
+
           // 网络连接和适配器列表
           Expanded(
             child: Row(
@@ -361,4 +367,5 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
         ],
       ),
     );
-  }}
+  }
+}

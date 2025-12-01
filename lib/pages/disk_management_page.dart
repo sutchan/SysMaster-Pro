@@ -1,8 +1,8 @@
-﻿/// 文件: disk_management_page.dart
-/// 版本: 1.0.7
+﻿/// 文件名: disk_management_page.dart
+/// 版本: 1.0.8
 /// 更新日期: 2025-12-01
-/// 描述: 磁盘管理页面，包含磁盘概览、目录分析、大文件查找、重复文件查找和文件类型分析功能
 /// 作者: Sut
+/// 描述: SysMaster-Pro 模块
 
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
@@ -19,13 +19,14 @@ class DiskManagementPage extends StatefulWidget {
   State<DiskManagementPage> createState() => _DiskManagementPageState();
 }
 
-class _DiskManagementPageState extends State<DiskManagementPage> with SingleTickerProviderStateMixin {
+class _DiskManagementPageState extends State<DiskManagementPage>
+    with SingleTickerProviderStateMixin {
   final DiskAnalyzerService _diskAnalyzerService = DiskAnalyzerService();
   final SystemInfoService _systemInfoService = SystemInfoService();
-  
+
   // 标签控制器
   late TabController _tabController;
-  
+
   // 磁盘列表
   List<DiskInfo> _disks = [];
   // 选中的磁盘
@@ -38,14 +39,14 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
   List<DuplicateFileGroup> _duplicateFileGroups = [];
   // 文件类型分布
   List<FileTypeDistribution> _fileTypeDistributions = [];
-  
+
   // 分析状态
   bool _isAnalyzing = false;
   // 分析进度
   int _analysisProgress = 0;
   // 分析状态消息
   String _analysisStatus = '';
-  
+
   // 大文件最小大小（默认100MB）
   final int _largeFileMinSize = 100 * 1024 * 1024;
 
@@ -310,22 +311,27 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                       final disk = _disks[index];
                       return Card(
                         elevation: 2,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     '${disk.driveLetter} ${disk.name}',
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold),
                                   ),
                                   Text(
                                     disk.fileSystem,
-                                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                                    style: TextStyle(
+                                        fontSize: 14, color: Colors.grey[600]),
                                   ),
                                 ],
                               ),
@@ -334,19 +340,26 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                                 children: [
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           '总容量: ${_formatFileSize(disk.totalSize)}',
-                                          style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              color: Colors.grey[700]),
                                         ),
                                         Text(
                                           '已使用: ${_formatFileSize(disk.usedSize)} (${disk.usagePercent.toStringAsFixed(1)}%)',
-                                          style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              color: Colors.grey[700]),
                                         ),
                                         Text(
                                           '可用: ${_formatFileSize(disk.freeSize)}',
-                                          style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              color: Colors.grey[700]),
                                         ),
                                       ],
                                     ),
@@ -358,15 +371,21 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                                       children: [
                                         Text(
                                           '${disk.usagePercent.toStringAsFixed(1)}%',
-                                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                                          style: const TextStyle(
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.bold),
                                         ),
                                         const SizedBox(height: 8),
                                         LinearProgressIndicator(
                                           value: disk.usagePercent / 100,
                                           backgroundColor: Colors.grey[200],
-                                          valueColor: AlwaysStoppedAnimation<Color>(
-                                            disk.usagePercent > 80 ? Colors.red : 
-                                            disk.usagePercent > 60 ? Colors.orange : Colors.green,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            disk.usagePercent > 80
+                                                ? Colors.red
+                                                : disk.usagePercent > 60
+                                                    ? Colors.orange
+                                                    : Colors.green,
                                           ),
                                           minHeight: 10,
                                         ),
@@ -403,7 +422,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
                           labelText: '选择磁盘',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
                         items: _disks.map((disk) {
                           return DropdownMenuItem<DiskInfo>(
@@ -421,10 +441,14 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                     const SizedBox(width: 12),
                     ElevatedButton(
                       onPressed: _startDirectoryAnalysis,
-                      child: _isAnalyzing ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ) : const Text('开始分析'),
+                      child: _isAnalyzing
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Text('开始分析'),
                     ),
                   ],
                 ),
@@ -433,7 +457,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                   LinearProgressIndicator(
                     value: _analysisProgress / 100,
                     backgroundColor: Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.blue),
                     minHeight: 8,
                   ),
                   const SizedBox(height: 8),
@@ -451,49 +476,64 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         children: [
                           Text(
                             '目录: ${_directoryAnalysisResult!.path}',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             '总大小: ${_formatFileSize(_directoryAnalysisResult!.size)}, 文件数: ${_directoryAnalysisResult!.fileCount}, 子目录数: ${_directoryAnalysisResult!.subdirectoryCount}',
-                            style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                            style: TextStyle(
+                                fontSize: 14, color: Colors.grey[700]),
                           ),
                           const SizedBox(height: 16),
-                          if (_directoryAnalysisResult!.children.isNotEmpty) ...[
+                          if (_directoryAnalysisResult!
+                              .children.isNotEmpty) ...[
                             const Text(
                               '子目录大小分布:',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 12),
                             ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: _directoryAnalysisResult!.children.length,
+                              itemCount:
+                                  _directoryAnalysisResult!.children.length,
                               itemBuilder: (context, index) {
-                                final child = _directoryAnalysisResult!.children[index];
-                                final percentage = (child.size / _directoryAnalysisResult!.size) * 100;
+                                final child =
+                                    _directoryAnalysisResult!.children[index];
+                                final percentage = (child.size /
+                                        _directoryAnalysisResult!.size) *
+                                    100;
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 8),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
                                             path.basename(child.path),
-                                            style: const TextStyle(fontSize: 14),
+                                            style:
+                                                const TextStyle(fontSize: 14),
                                           ),
                                           Text(
                                             '${_formatFileSize(child.size)} (${percentage.toStringAsFixed(1)}%)',
-                                            style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                            style: TextStyle(
+                                                fontSize: 14,
+                                                color: Colors.grey[700]),
                                           ),
                                         ],
                                       ),
                                       LinearProgressIndicator(
                                         value: percentage / 100,
                                         backgroundColor: Colors.grey[200],
-                                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                                        valueColor:
+                                            const AlwaysStoppedAnimation<Color>(
+                                                Colors.blue),
                                         minHeight: 6,
                                       ),
                                     ],
@@ -528,7 +568,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
                           labelText: '选择磁盘',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
                         items: _disks.map((disk) {
                           return DropdownMenuItem<DiskInfo>(
@@ -546,10 +587,14 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                     const SizedBox(width: 12),
                     ElevatedButton(
                       onPressed: _startLargeFileSearch,
-                      child: _isAnalyzing ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ) : const Text('查找'),
+                      child: _isAnalyzing
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Text('查找'),
                     ),
                   ],
                 ),
@@ -558,7 +603,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                   LinearProgressIndicator(
                     value: _analysisProgress / 100,
                     backgroundColor: Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.blue),
                     minHeight: 8,
                   ),
                   const SizedBox(height: 8),
@@ -576,7 +622,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         final file = _largeFiles[index];
                         return Card(
                           elevation: 2,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(12),
                             child: Column(
@@ -584,24 +631,32 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                               children: [
                                 Text(
                                   file.name,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   file.path,
-                                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                                  style: TextStyle(
+                                      fontSize: 14, color: Colors.grey[600]),
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       '大小: ${_formatFileSize(file.size)}',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                      style: TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.grey[700]),
                                     ),
                                     Text(
                                       '修改时间: ${file.modifiedTime.toString().substring(0, 19)}',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                      style: TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.grey[700]),
                                     ),
                                   ],
                                 ),
@@ -634,7 +689,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
                           labelText: '选择磁盘',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
                         items: _disks.map((disk) {
                           return DropdownMenuItem<DiskInfo>(
@@ -652,10 +708,14 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                     const SizedBox(width: 12),
                     ElevatedButton(
                       onPressed: _startDuplicateFileSearch,
-                      child: _isAnalyzing ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ) : const Text('查找'),
+                      child: _isAnalyzing
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Text('查找'),
                     ),
                   ],
                 ),
@@ -664,7 +724,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                   LinearProgressIndicator(
                     value: _analysisProgress / 100,
                     backgroundColor: Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.blue),
                     minHeight: 8,
                   ),
                   const SizedBox(height: 8),
@@ -682,7 +743,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         final group = _duplicateFileGroups[index];
                         return Card(
                           elevation: 2,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                           margin: const EdgeInsets.only(bottom: 16),
                           child: Padding(
                             padding: const EdgeInsets.all(12),
@@ -691,7 +753,9 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                               children: [
                                 Text(
                                   '重复文件组 (大小: ${_formatFileSize(group.size)}, 数量: ${group.files.length})',
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                                 const SizedBox(height: 12),
                                 ListView.builder(
@@ -703,19 +767,26 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                                     return Padding(
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             file.name,
-                                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                                            style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w500),
                                           ),
                                           Text(
                                             file.path,
-                                            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                                            style: TextStyle(
+                                                fontSize: 13,
+                                                color: Colors.grey[600]),
                                           ),
                                           Text(
                                             '修改时间: ${file.modifiedTime.toString().substring(0, 19)}',
-                                            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                                            style: TextStyle(
+                                                fontSize: 13,
+                                                color: Colors.grey[600]),
                                           ),
                                         ],
                                       ),
@@ -751,7 +822,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
                           labelText: '选择磁盘',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
                         items: _disks.map((disk) {
                           return DropdownMenuItem<DiskInfo>(
@@ -769,10 +841,14 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                     const SizedBox(width: 12),
                     ElevatedButton(
                       onPressed: _startFileTypeAnalysis,
-                      child: _isAnalyzing ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ) : const Text('分析'),
+                      child: _isAnalyzing
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Text('分析'),
                     ),
                   ],
                 ),
@@ -781,7 +857,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                   LinearProgressIndicator(
                     value: _analysisProgress / 100,
                     backgroundColor: Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.blue),
                     minHeight: 8,
                   ),
                   const SizedBox(height: 8),
@@ -799,7 +876,8 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                         final distribution = _fileTypeDistributions[index];
                         return Card(
                           elevation: 2,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                           margin: const EdgeInsets.only(bottom: 16),
                           child: Padding(
                             padding: const EdgeInsets.all(12),
@@ -808,26 +886,34 @@ class _DiskManagementPageState extends State<DiskManagementPage> with SingleTick
                               children: [
                                 Text(
                                   _getFileCategoryName(distribution.category),
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       '文件数量: ${distribution.count}',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                      style: TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.grey[700]),
                                     ),
                                     Text(
                                       '总大小: ${_formatFileSize(distribution.totalSize)}',
-                                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                      style: TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.grey[700]),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   '扩展名: ${distribution.extension}',
-                                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                                  style: TextStyle(
+                                      fontSize: 14, color: Colors.grey[600]),
                                 ),
                               ],
                             ),

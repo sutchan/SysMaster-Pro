@@ -1,8 +1,8 @@
-﻿/// 文件: file_util.dart
+﻿/// 文件名: file_util.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
 /// 作者: Sut
-/// 描述: 文件操作工具类，提供文件读写、检查、删除等功能
+/// 描述: SysMaster-Pro 模块
 
 import 'dart:convert';
 import 'dart:io' as io;
@@ -35,7 +35,8 @@ class FileUtil {
   /// [filePath] : 文件路径
   /// [content] : 要写入的内容
   /// [append] : 是否追加写入，默认为false
-  static Future<void> writeFile(String filePath, String content, {bool append = false}) async {
+  static Future<void> writeFile(String filePath, String content,
+      {bool append = false}) async {
     try {
       final file = io.File(filePath);
       if (append) {
@@ -154,7 +155,8 @@ class FileUtil {
   ///
   /// [filePath] : 文件路径
   /// [data] : 要写入的JSON数据
-  static Future<void> writeJsonFile(String filePath, Map<String, dynamic> data) async {
+  static Future<void> writeJsonFile(
+      String filePath, Map<String, dynamic> data) async {
     try {
       final content = jsonEncode(data);
       await writeFile(filePath, content);
@@ -202,4 +204,3 @@ class FileUtil {
     }
   }
 }
-

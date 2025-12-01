@@ -1,8 +1,8 @@
-// File: disk_analyzer_service.dart
-// Version: 1.0.8
-// Date: 2025-12-01
-// Author: Sut
-// Description: 磁盘分析服务，用于目录分析、大文件检测、重复文件查找和文件类型分析
+﻿/// 文件名: disk_analyzer_service.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: 磁盘分析服务，用于目录分析、大文件检测、重复文件查找和文件类型分析
 
 import 'dart:io';
 import 'package:path/path.dart' as path;
@@ -15,35 +15,33 @@ typedef ProgressCallback = void Function(int current, int total, String status);
 /// 实现了单例模式，提供目录分析、大文件检测、重复文件查找和文件类型分析功能
 class DiskAnalyzerService {
   static final DiskAnalyzerService _instance = DiskAnalyzerService._internal();
-  
+
   /// 工厂构造函数，返回单例实例
   factory DiskAnalyzerService() {
     return _instance;
   }
-  
+
   /// 私有构造函数
   DiskAnalyzerService._internal();
-  
+
   /// 分析目录大小和结构
   /// [directoryPath] 要分析的目录路径
   /// [progressCallback] 进度回调函数
-  Future<DirectorySizeInfo> analyzeDirectory(
-    String directoryPath,
-    {ProgressCallback? progressCallback}
-  ) async {
+  Future<DirectorySizeInfo> analyzeDirectory(String directoryPath,
+      {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
       throw Exception('目录不存在: $directoryPath');
     }
-    
+
     int totalFiles = 0;
     int processedFiles = 0;
-    
+
     // 统计总文件数
     void countFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
-      
+
       for (var entity in entities) {
         if (entity is File) {
           totalFiles++;
@@ -52,29 +50,30 @@ class DiskAnalyzerService {
         }
       }
     }
-    
+
     countFiles(directoryPath);
-    
+
     // 递归分析目录
     DirectorySizeInfo analyze(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
-      
+
       int totalSize = 0;
       int fileCount = 0;
       int subdirectoryCount = 0;
       List<DirectorySizeInfo> children = [];
-      
+
       for (var entity in entities) {
         if (entity is File) {
           final size = entity.lengthSync();
           totalSize += size;
           fileCount++;
           processedFiles++;
-          
+
           // 调用进度回调
           if (progressCallback != null) {
-            progressCallback(processedFiles, totalFiles, '分析文件: ${entity.path}');
+            progressCallback(
+                processedFiles, totalFiles, '分析文件: ${entity.path}');
           }
         } else if (entity is Directory) {
           try {
@@ -88,10 +87,10 @@ class DiskAnalyzerService {
           }
         }
       }
-      
+
       // 按大小排序子目录
       children.sort((a, b) => b.size.compareTo(a.size));
-      
+
       return DirectorySizeInfo(
         path: dirPath,
         name: path.basename(dirPath),
@@ -101,33 +100,30 @@ class DiskAnalyzerService {
         children: children,
       );
     }
-    
+
     return analyze(directoryPath);
   }
-  
+
   /// 查找大文件
   /// [directoryPath] 要搜索的目录路径
   /// [minSize] 大文件的最小大小（字节）
   /// [progressCallback] 进度回调函数
-  Future<List<LargeFile>> findLargeFiles(
-    String directoryPath,
-    int minSize,
-    {ProgressCallback? progressCallback}
-  ) async {
+  Future<List<LargeFile>> findLargeFiles(String directoryPath, int minSize,
+      {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
       throw Exception('目录不存在: $directoryPath');
     }
-    
+
     List<LargeFile> largeFiles = [];
     int totalFiles = 0;
     int processedFiles = 0;
-    
+
     // 统计总文件数
     void countFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
-      
+
       for (var entity in entities) {
         if (entity is File) {
           totalFiles++;
@@ -136,14 +132,14 @@ class DiskAnalyzerService {
         }
       }
     }
-    
+
     countFiles(directoryPath);
-    
+
     // 递归搜索大文件
     void search(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
-      
+
       for (var entity in entities) {
         if (entity is File) {
           try {
@@ -157,10 +153,11 @@ class DiskAnalyzerService {
               ));
             }
             processedFiles++;
-            
+
             // 调用进度回调
             if (progressCallback != null) {
-              progressCallback(processedFiles, totalFiles, '搜索文件: ${entity.path}');
+              progressCallback(
+                  processedFiles, totalFiles, '搜索文件: ${entity.path}');
             }
           } catch (e) {
             // 忽略无法访问的文件
@@ -176,37 +173,35 @@ class DiskAnalyzerService {
         }
       }
     }
-    
+
     search(directoryPath);
-    
+
     // 按大小排序大文件
     largeFiles.sort((a, b) => b.size.compareTo(a.size));
-    
+
     return largeFiles;
   }
-  
+
   /// 查找重复文件
   /// [directoryPath] 要搜索的目录路径
   /// [progressCallback] 进度回调函数
-  Future<List<DuplicateFileGroup>> findDuplicateFiles(
-    String directoryPath,
-    {ProgressCallback? progressCallback}
-  ) async {
+  Future<List<DuplicateFileGroup>> findDuplicateFiles(String directoryPath,
+      {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
       throw Exception('目录不存在: $directoryPath');
     }
-    
+
     // 收集所有文件
     List<LargeFile> allFiles = [];
     int totalFiles = 0;
     int processedFiles = 0;
-    
+
     // 统计总文件数
     void collectFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
-      
+
       for (var entity in entities) {
         if (entity is File) {
           totalFiles++;
@@ -215,12 +210,12 @@ class DiskAnalyzerService {
         }
       }
     }
-    
+
     // 递归搜索文件
     void searchFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
-      
+
       for (var entity in entities) {
         if (entity is File) {
           try {
@@ -232,10 +227,11 @@ class DiskAnalyzerService {
               modifiedTime: entity.lastModifiedSync(),
             ));
             processedFiles++;
-            
+
             // 调用进度回调
             if (progressCallback != null) {
-              progressCallback(processedFiles, totalFiles, '收集文件: ${entity.path}');
+              progressCallback(
+                  processedFiles, totalFiles, '收集文件: ${entity.path}');
             }
           } catch (e) {
             // 忽略无法访问的文件
@@ -251,14 +247,15 @@ class DiskAnalyzerService {
         }
       }
     }
-    
+
     collectFiles(directoryPath);
     searchFiles(directoryPath);
-    
+
     // 按大小分组文件
     Map<int, List<LargeFile>> filesBySize = {};
     for (var file in allFiles) {
-      if (file.size < 1024 * 1024) { // 忽略小于1MB的文件
+      if (file.size < 1024 * 1024) {
+        // 忽略小于1MB的文件
         continue;
       }
       if (!filesBySize.containsKey(file.size)) {
@@ -266,7 +263,7 @@ class DiskAnalyzerService {
       }
       filesBySize[file.size]!.add(file);
     }
-    
+
     // 生成重复文件组
     List<DuplicateFileGroup> duplicateGroups = [];
     for (var entry in filesBySize.entries) {
@@ -278,22 +275,20 @@ class DiskAnalyzerService {
         ));
       }
     }
-    
+
     return duplicateGroups;
   }
-  
+
   /// 分析文件类型分布
   /// [directoryPath] 要分析的目录路径
   /// [progressCallback] 进度回调函数
-  Future<List<FileTypeDistribution>> analyzeFileTypes(
-    String directoryPath,
-    {ProgressCallback? progressCallback}
-  ) async {
+  Future<List<FileTypeDistribution>> analyzeFileTypes(String directoryPath,
+      {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
       throw Exception('目录不存在: $directoryPath');
     }
-    
+
     // 文件扩展名到类型类别的映射
     Map<String, FileTypeCategory> extensionCategoryMap = {
       // 文档类型
@@ -306,7 +301,7 @@ class DiskAnalyzerService {
       'ppt': FileTypeCategory.document,
       'pptx': FileTypeCategory.document,
       'md': FileTypeCategory.document,
-      
+
       // 图片类型
       'jpg': FileTypeCategory.image,
       'jpeg': FileTypeCategory.image,
@@ -314,43 +309,43 @@ class DiskAnalyzerService {
       'gif': FileTypeCategory.image,
       'bmp': FileTypeCategory.image,
       'svg': FileTypeCategory.image,
-      
+
       // 视频类型
       'mp4': FileTypeCategory.video,
       'avi': FileTypeCategory.video,
       'mov': FileTypeCategory.video,
       'wmv': FileTypeCategory.video,
       'flv': FileTypeCategory.video,
-      
+
       // 音频类型
       'mp3': FileTypeCategory.audio,
       'wav': FileTypeCategory.audio,
       'flac': FileTypeCategory.audio,
       'aac': FileTypeCategory.audio,
-      
+
       // 压缩包类型
       'zip': FileTypeCategory.archive,
       'rar': FileTypeCategory.archive,
       '7z': FileTypeCategory.archive,
       'tar': FileTypeCategory.archive,
       'gz': FileTypeCategory.archive,
-      
+
       // 可执行文件类型
       'exe': FileTypeCategory.executable,
       'dll': FileTypeCategory.executable,
       'sys': FileTypeCategory.system,
     };
-    
+
     Map<String, int> extensionSizeMap = {};
     Map<String, int> extensionCountMap = {};
     int totalFiles = 0;
     int processedFiles = 0;
-    
+
     // 统计总文件数
     void countFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
-      
+
       for (var entity in entities) {
         if (entity is File) {
           totalFiles++;
@@ -359,26 +354,30 @@ class DiskAnalyzerService {
         }
       }
     }
-    
+
     // 递归分析文件类型
     void analyze(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
-      
+
       for (var entity in entities) {
         if (entity is File) {
           try {
             final size = entity.lengthSync();
-            
-            final extension = path.extension(entity.path).toLowerCase().replaceFirst('.', '');
-            extensionSizeMap[extension] = (extensionSizeMap[extension] ?? 0) + size;
-            extensionCountMap[extension] = (extensionCountMap[extension] ?? 0) + 1;
-            
+
+            final extension =
+                path.extension(entity.path).toLowerCase().replaceFirst('.', '');
+            extensionSizeMap[extension] =
+                (extensionSizeMap[extension] ?? 0) + size;
+            extensionCountMap[extension] =
+                (extensionCountMap[extension] ?? 0) + 1;
+
             processedFiles++;
-            
+
             // 调用进度回调
             if (progressCallback != null) {
-              progressCallback(processedFiles, totalFiles, '分析文件: ${entity.path}');
+              progressCallback(
+                  processedFiles, totalFiles, '分析文件: ${entity.path}');
             }
           } catch (e) {
             // 忽略无法访问的文件
@@ -394,16 +393,17 @@ class DiskAnalyzerService {
         }
       }
     }
-    
+
     countFiles(directoryPath);
     analyze(directoryPath);
-    
+
     // 生成文件类型分布列表
     List<FileTypeDistribution> distributions = [];
     for (var entry in extensionSizeMap.entries) {
       final extension = entry.key;
-      final category = extensionCategoryMap[extension] ?? FileTypeCategory.other;
-      
+      final category =
+          extensionCategoryMap[extension] ?? FileTypeCategory.other;
+
       distributions.add(FileTypeDistribution(
         extension: extension,
         description: _getExtensionDescription(extension),
@@ -412,13 +412,13 @@ class DiskAnalyzerService {
         category: category,
       ));
     }
-    
+
     // 按大小排序文件类型分布
     distributions.sort((a, b) => b.totalSize.compareTo(a.totalSize));
-    
+
     return distributions;
   }
-  
+
   /// 获取文件扩展名的描述
   /// [extension] 文件扩展名
   String _getExtensionDescription(String extension) {
@@ -449,7 +449,7 @@ class DiskAnalyzerService {
       'exe': '可执行文件',
       'dll': '动态链接库',
     };
-    
+
     return descriptionMap[extension] ?? '未知文件类型';
   }
 }

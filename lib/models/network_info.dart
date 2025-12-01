@@ -1,8 +1,8 @@
-﻿// File: network_info.dart
-// Version: 1.0.8
-// Date: 2025-12-01
-// Author: Sut
-// Description: Network information data models
+﻿/// 文件名: network_info.dart
+/// 版本: 1.0.8
+/// 更新日期: 2025-12-01
+/// 作者: Sut
+/// 描述: Network information data models
 
 /// 网络速度信息
 class NetworkSpeed {
@@ -17,7 +17,7 @@ class NetworkSpeed {
   });
 }
 
-/// 
+///
 class NetworkTraffic {
   final int totalDownload;
   final int totalUpload;
@@ -30,7 +30,7 @@ class NetworkTraffic {
   });
 }
 
-/// 
+///
 class NetworkConnection {
   final String id;
   final String localIp;
@@ -57,7 +57,7 @@ class NetworkConnection {
   });
 }
 
-/// 
+///
 class NetworkAdapter {
   final String id;
   final String name;
@@ -86,7 +86,7 @@ class NetworkAdapter {
   });
 }
 
-/// 
+///
 enum TimeRange {
   lastMinute,
   last5Minutes,
@@ -95,7 +95,7 @@ enum TimeRange {
   lastDay,
 }
 
-/// 
+///
 enum NetworkProtocol {
   tcp,
   udp,
@@ -103,7 +103,7 @@ enum NetworkProtocol {
   other,
 }
 
-/// 
+///
 enum ConnectionStatus {
   established,
   listening,
@@ -112,14 +112,14 @@ enum ConnectionStatus {
   closed,
 }
 
-/// 
+///
 enum AdapterStatus {
   enabled,
   disabled,
   disconnected,
 }
 
-/// 
+///
 class PortInfo {
   final String ipAddress;
   final int port;
@@ -138,7 +138,7 @@ class PortInfo {
   });
 }
 
-/// 
+///
 class PortRange {
   final int startPort;
   final int endPort;
@@ -149,14 +149,14 @@ class PortRange {
   });
 }
 
-/// 
+///
 enum ScanType {
   fast,
   full,
   custom,
 }
 
-/// 
+///
 class PortOccupancy {
   final int port;
   final NetworkProtocol protocol;
@@ -175,7 +175,7 @@ class PortOccupancy {
   });
 }
 
-/// 
+///
 class PortForwardingRule {
   final String id;
   final String name;
@@ -204,7 +204,7 @@ class PortForwardingRule {
   });
 }
 
-/// Ping 
+/// Ping
 class PingResult {
   final String host;
   final int packetCount;
@@ -233,7 +233,7 @@ class PingResult {
   });
 }
 
-/// 
+///
 class SpeedTestResult {
   final double downloadSpeed;
   final double uploadSpeed;
@@ -256,7 +256,7 @@ class SpeedTestResult {
   });
 }
 
-/// 
+///
 class DiagnosticResult {
   final bool isHealthy;
   final List<String> issues;
@@ -273,7 +273,7 @@ class DiagnosticResult {
   });
 }
 
-/// 
+///
 class ConfigCheckResult {
   final bool isIpConfigValid;
   final bool isDnsConfigValid;
@@ -290,7 +290,7 @@ class ConfigCheckResult {
   });
 }
 
-/// 
+///
 class DiagnosticReport {
   final String reportId;
   final DateTime createdAt;
