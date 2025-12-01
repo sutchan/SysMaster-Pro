@@ -1,4 +1,4 @@
-// File: network_info.dart
+﻿// File: network_info.dart
 // Version: 1.0.8
 // Date: 2025-12-01
 // Author: Sut

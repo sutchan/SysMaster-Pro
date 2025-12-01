@@ -1,4 +1,4 @@
-// : startup_manager_page.dart
+﻿// : startup_manager_page.dart
 // : 1.0.8
 // : 2025-12-01
 // : Sut

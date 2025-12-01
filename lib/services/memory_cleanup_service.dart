@@ -1,8 +1,8 @@
-﻿// File: memory_cleanup_service.dart
-// Version: 1.0.7
-// Date: 2025-11-30
+// File: memory_cleanup_service.dart
+// Version: 1.0.8
+// Date: 2025-12-01
 // Author: Sut
-// Description: Memory cleanup and monitoring service
+// Description: 内存清理和监控服务，用于监控内存使用情况和执行内存清理操作
 
 import 'dart:async';
 import 'dart:math';
@@ -170,6 +170,16 @@ class ScheduledCleanupSettings {
 
 /// 内存监控服务类
 class MemoryMonitorService {
+  static final MemoryMonitorService _instance = MemoryMonitorService._internal();
+  
+  /// 工厂构造函数，返回单例实例
+  factory MemoryMonitorService() {
+    return _instance;
+  }
+  
+  /// 私有构造函数
+  MemoryMonitorService._internal();
+  
   Timer? _monitorTimer;
   final StreamController<MemoryUsage> _memoryUsageStreamController = StreamController<MemoryUsage>.broadcast();
   
@@ -363,6 +373,16 @@ class MemoryMonitorService {
 
 /// 内存清理服务类
 class MemoryCleanupService {
+  static final MemoryCleanupService _instance = MemoryCleanupService._internal();
+  
+  /// 工厂构造函数，返回单例实例
+  factory MemoryCleanupService() {
+    return _instance;
+  }
+  
+  /// 私有构造函数
+  MemoryCleanupService._internal();
+  
   /// 清理内存
   Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level) async {
     try {

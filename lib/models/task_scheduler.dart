@@ -1,4 +1,4 @@
-// File: task_scheduler.dart
+﻿// File: task_scheduler.dart
 // Version: 1.0.7
 // Date: 2025-11-30
 // Author: Sut

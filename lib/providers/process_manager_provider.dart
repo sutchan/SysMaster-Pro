@@ -1,4 +1,4 @@
-// :? process_manager_provider.dart
+﻿// :? process_manager_provider.dart
 // : 1.0.7
 // : 2025-11-30
 // : Sut

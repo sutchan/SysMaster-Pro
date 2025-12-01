@@ -1,15 +1,15 @@
-﻿// File: cleanup_history_service.dart
-// Version: 1.0.0
-// Date: 2025-11-30
+// File: cleanup_history_service.dart
+// Version: 1.0.8
+// Date: 2025-12-01
 // Author: Sut
-// Description: Service for managing cleanup history
+// Description: 清理历史管理服务，用于管理系统清理操作的历史记录
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import '../models/cleanup_history.dart';
 import '../modules/log_manager.dart';
 
-/// Service for managing cleanup history records
+/// 清理历史管理服务，用于管理系统清理操作的历史记录
 class CleanupHistoryService {
   static final CleanupHistoryService _instance = CleanupHistoryService._internal();
   factory CleanupHistoryService() => _instance;
