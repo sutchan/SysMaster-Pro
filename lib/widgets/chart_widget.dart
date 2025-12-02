@@ -3,6 +3,10 @@
 /// 更新日期: 2025-12-01
 /// 作者: Sut
 /// 描述: SysMaster-Pro 模块
+
+import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
+
 class ChartData {
   final String label;
   final double value;
