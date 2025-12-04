@@ -1,6 +1,6 @@
-/// 文件名: platform_utils.dart
+﻿/// 文件名: platform_utils.dart
 /// 版本: 1.0.8
-/// 更新日期: 2025-11-29
+/// 更新日期: 2025-12-03
 /// 作者: Sut
 /// 描述: Platform utility class for detecting platform type and properties
 

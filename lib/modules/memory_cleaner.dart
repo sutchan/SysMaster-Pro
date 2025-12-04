@@ -1,6 +1,6 @@
 /// 文件名: memory_cleaner.dart
 /// 版本: 1.0.8
-/// 更新日期: 2025-12-01
+/// 更新日期: 2025-12-03
 /// 作者: Sut
 /// 描述: 内存清理模块，用于清理系统内存和管理清理历史
 
@@ -58,7 +58,8 @@ class MemoryCleaner {
       );
 
       if (exitCode != 0) {
-        throw Exception('Memory cleanup command failed with exit code: $exitCode');
+        throw Exception(
+            'Memory cleanup command failed with exit code: $exitCode');
       }
 
       // Wait for cleanup to complete

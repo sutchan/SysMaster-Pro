@@ -1,6 +1,6 @@
 /// 文件名: system_optimizer.dart
 /// 版本: 1.0.8
-/// 更新日期: 2025-12-01
+/// 更新日期: 2025-12-03
 /// 作者: Sut
 /// 描述: 系统优化模块，用于优化系统设置和性能
 
@@ -22,7 +22,7 @@ class SystemOptimizer {
 
   // Log manager instance
   final LogManager _logManager = LogManager();
-  
+
   // Other module instances
   final StartupManager _startupManager = StartupManager();
   final MemoryCleaner _memoryCleaner = MemoryCleaner();
@@ -32,12 +32,12 @@ class SystemOptimizer {
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing system optimizer...', 'SystemOptimizer');
-    
+
     // Initialize other modules
     await _startupManager.initialize();
     await _memoryCleaner.initialize();
     await _systemCleaner.initialize();
-    
+
     await _logManager.logInfo(
         'System optimizer initialized successfully', 'SystemOptimizer');
   }
@@ -525,10 +525,9 @@ class SystemOptimizer {
     try {
       // Get all suggestions first
       final suggestions = await getOptimizationSuggestions();
-      final suggestion = suggestions.firstWhere(
-          (s) => s.id == suggestionId, 
+      final suggestion = suggestions.firstWhere((s) => s.id == suggestionId,
           orElse: () => throw Exception('Suggestion not found'));
-      
+
       // Apply specific optimization based on suggestion category
       switch (suggestion.category) {
         case 'startup':
@@ -580,16 +579,16 @@ class SystemOptimizer {
         'SystemOptimizer');
     return results;
   }
-  
+
   /// Optimize startup items
   Future<OptimizationResult> _optimizeStartupItems() async {
     await _logManager.logInfo('Optimizing startup items...', 'SystemOptimizer');
-    
+
     try {
       // Get startup impact analysis
       final impactAnalysis = await _startupManager.getStartupImpactAnalysis();
       int optimizedCount = 0;
-      
+
       // Disable startup items with high impact
       for (final analysis in impactAnalysis) {
         if (analysis.recommendation == 'disable') {
@@ -597,7 +596,7 @@ class SystemOptimizer {
           optimizedCount++;
         }
       }
-      
+
       return OptimizationResult(
         success: true,
         message: '启动项优化完成，共优化 $optimizedCount 个启动项',
@@ -619,15 +618,15 @@ class SystemOptimizer {
       );
     }
   }
-  
+
   /// Clean memory
   Future<OptimizationResult> _cleanMemory() async {
     await _logManager.logInfo('Cleaning memory...', 'SystemOptimizer');
-    
+
     try {
       // Clean memory
       final result = await _memoryCleaner.cleanMemory();
-      
+
       return OptimizationResult(
         success: result.success,
         message: '内存清理完成，释放了 ${result.freedMemory ~/ (1024 * 1024)} MB 内存',
@@ -649,11 +648,11 @@ class SystemOptimizer {
       );
     }
   }
-  
+
   /// Clean system junk files
   Future<OptimizationResult> _cleanSystemJunk() async {
     await _logManager.logInfo('Cleaning system junk...', 'SystemOptimizer');
-    
+
     try {
       // Scan for junk files
       final junkFiles = await _systemCleaner.scanJunkFiles([
@@ -663,13 +662,14 @@ class SystemOptimizer {
         JunkType.browserCache,
         JunkType.appTempFiles,
       ]);
-      
+
       // Clean junk files
       final result = await _systemCleaner.cleanupJunkFiles(junkFiles);
-      
+
       return OptimizationResult(
         success: true,
-        message: '系统清理完成，共清理 ${result.successCount} 个文件，释放了 ${result.freedSpace ~/ (1024 * 1024)} MB 空间',
+        message:
+            '系统清理完成，共清理 ${result.successCount} 个文件，释放了 ${result.freedSpace ~/ (1024 * 1024)} MB 空间',
         optimizedCount: result.successCount,
         beforeScore: 80,
         afterScore: 85,
@@ -688,11 +688,11 @@ class SystemOptimizer {
       );
     }
   }
-  
+
   /// Adjust visual effects for better performance
   Future<OptimizationResult> _adjustVisualEffects() async {
     await _logManager.logInfo('Adjusting visual effects...', 'SystemOptimizer');
-    
+
     try {
       // Set visual effects to minimal for better performance
       // Create a new settings object with minimal level
@@ -704,9 +704,9 @@ class SystemOptimizer {
         taskbarAnimations: false,
         smoothScrolling: false,
       );
-      
+
       await setVisualEffectsSettings(minimalSettings);
-      
+
       return OptimizationResult(
         success: true,
         message: '视觉效果调整完成，已设置为最佳性能模式',
@@ -732,12 +732,12 @@ class SystemOptimizer {
   /// Close the system optimizer
   Future<void> close() async {
     await _logManager.logInfo('Closing system optimizer...', 'SystemOptimizer');
-    
+
     // Close other modules
     await _startupManager.close();
     await _memoryCleaner.close();
     await _systemCleaner.close();
-    
+
     await _logManager.logInfo(
         'System optimizer closed successfully', 'SystemOptimizer');
   }

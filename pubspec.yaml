@@ -1,8 +1,9 @@
-﻿name: sysmaster_pro
+name: sysmaster_pro
 description: A comprehensive Windows system optimization and management tool
 homepage: https://github.com/sutchan
 
-version: 1.0.8
+# 本项目仅构建和支持 Windows 平台
+version: 1.0.9
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -34,13 +35,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  fonts:
-    - family: Roboto
-      fonts:
-        - asset: assets/fonts/Roboto-Regular.ttf
-        - asset: assets/fonts/Roboto-Bold.ttf
-          weight: 700
-    - family: MaterialIcons
-      fonts:
-        - asset: assets/fonts/MaterialIcons-Regular.ttf

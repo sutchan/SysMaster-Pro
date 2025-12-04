@@ -1,6 +1,6 @@
-/// 文件名: system_optimization.dart
+﻿/// 文件名: system_optimization.dart
 /// 版本: 1.0.8
-/// 更新日期: 2025-11-30
+/// 更新日期: 2025-12-02
 /// 作者: Sut
 /// 描述: System optimization models
 

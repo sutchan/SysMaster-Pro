@@ -1,6 +1,6 @@
 /// 文件名: network_monitor.dart
 /// 版本: 1.0.8
-/// 更新日期: 2025-12-02
+/// 更新日期: 2025-12-03
 /// 作者: Sut
 /// 描述: 网络监控模块服务类
 
@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import '../models/network_monitor.dart';
+import '../modules/log_manager.dart';
 
 /// 网络监控服务类
 class NetworkMonitorService {
@@ -15,6 +16,9 @@ class NetworkMonitorService {
       NetworkMonitorService._internal();
   factory NetworkMonitorService() => _instance;
   NetworkMonitorService._internal();
+
+  // 日志管理器实例
+  final LogManager _logManager = LogManager();
 
   // 私有变量
   final List<StreamController<NetworkSpeed>> _speedControllers = [];
@@ -57,7 +61,8 @@ class NetworkMonitorService {
         interfaceName: 'Unknown',
       );
     } catch (e) {
-      print('Error getting network speed: $e');
+      await _logManager.logError(
+          'Error getting network speed: $e', 'NetworkMonitorService');
       return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
@@ -95,7 +100,8 @@ class NetworkMonitorService {
         interfaceName: 'Ethernet',
       );
     } catch (e) {
-      print('Error getting network traffic: $e');
+      await _logManager.logError(
+          'Error getting network traffic: $e', 'NetworkMonitorService');
       return NetworkTraffic(
         totalTraffic: 0,
         uploadTraffic: 0,
@@ -178,7 +184,8 @@ class NetworkMonitorService {
 
       return connections;
     } catch (e) {
-      print('Error getting network connections: $e');
+      await _logManager.logError(
+          'Error getting network connections: $e', 'NetworkMonitorService');
       return [];
     }
   }
@@ -199,7 +206,8 @@ class NetworkMonitorService {
 
       return result.exitCode == 0;
     } catch (e) {
-      print('Error closing connection: $e');
+      await _logManager.logError(
+          'Error closing connection: $e', 'NetworkMonitorService');
       return false;
     }
   }
@@ -289,7 +297,8 @@ class NetworkMonitorService {
 
       return adapters;
     } catch (e) {
-      print('Error getting network adapters: $e');
+      await _logManager.logError(
+          'Error getting network adapters: $e', 'NetworkMonitorService');
       return [];
     }
   }
@@ -425,7 +434,8 @@ class NetworkMonitorService {
 
       return occupancies;
     } catch (e) {
-      print('Error getting port occupancies: $e');
+      await _logManager.logError(
+          'Error getting port occupancies: $e', 'NetworkMonitorService');
       return [];
     }
   }
@@ -513,7 +523,8 @@ class NetworkMonitorService {
         testTime: DateTime.now(),
       );
     } catch (e) {
-      print('Error pinging host: $e');
+      await _logManager.logError(
+          'Error pinging host: $e', 'NetworkMonitorService');
       return PingResult(
         host: host,
         successRate: 0,

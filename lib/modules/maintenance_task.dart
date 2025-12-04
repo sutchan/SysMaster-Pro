@@ -18,7 +18,7 @@ class MaintenanceTaskService {
 
   // 任务列表
   final List<task_model.MaintenanceTask> _tasks = [];
-  
+
   // 执行历史
   final List<task_model.TaskExecutionHistory> _executionHistory = [];
 
@@ -43,7 +43,8 @@ class MaintenanceTaskService {
   }
 
   /// 创建新任务
-  Future<task_model.MaintenanceTask> createTask(task_model.TaskCreateRequest request) async {
+  Future<task_model.MaintenanceTask> createTask(
+      task_model.TaskCreateRequest request) async {
     try {
       // 生成唯一任务ID
       final taskId = 'task_${DateTime.now().millisecondsSinceEpoch}';
@@ -92,7 +93,8 @@ class MaintenanceTaskService {
   }
 
   /// 获取任务列表
-  Future<List<task_model.MaintenanceTask>> getTasks({task_model.TaskFilter? filter}) async {
+  Future<List<task_model.MaintenanceTask>> getTasks(
+      {task_model.TaskFilter? filter}) async {
     try {
       await _logManager.logInfo(
           'Getting tasks with filter: $filter', 'MaintenanceTaskService');
@@ -108,16 +110,15 @@ class MaintenanceTaskService {
       // 按类型过滤
       if (filter.type != null) {
         final filterType = filter.type;
-        filteredTasks = 
+        filteredTasks =
             filteredTasks.where((task) => task.type == filterType).toList();
       }
 
       // 按状态过滤
       if (filter.status != null) {
         final filterStatus = filter.status;
-        filteredTasks = filteredTasks
-            .where((task) => task.status == filterStatus)
-            .toList();
+        filteredTasks =
+            filteredTasks.where((task) => task.status == filterStatus).toList();
       }
 
       // 按优先级过滤
@@ -193,7 +194,8 @@ class MaintenanceTaskService {
   }
 
   /// 更新任务
-  Future<task_model.MaintenanceTask> updateTask(String taskId, task_model.TaskUpdateRequest request) async {
+  Future<task_model.MaintenanceTask> updateTask(
+      String taskId, task_model.TaskUpdateRequest request) async {
     try {
       await _logManager.logInfo(
           'Updating task: $taskId', 'MaintenanceTaskService');
@@ -447,7 +449,8 @@ class MaintenanceTaskService {
         startTime: startTime,
         endTime: endTime,
         duration: duration,
-        resultSummary: status == task_model.ExecutionStatus.succeeded ? '执行成功' : '执行失败',
+        resultSummary:
+            status == task_model.ExecutionStatus.succeeded ? '执行成功' : '执行失败',
       );
       _executionHistory.add(executionHistory);
 
@@ -477,7 +480,8 @@ class MaintenanceTaskService {
   }
 
   /// 获取任务执行历史
-  Future<List<task_model.TaskExecutionHistory>> getTaskHistory(String taskId) async {
+  Future<List<task_model.TaskExecutionHistory>> getTaskHistory(
+      String taskId) async {
     try {
       await _logManager.logInfo('Getting execution history for task: $taskId',
           'MaintenanceTaskService');
@@ -512,7 +516,8 @@ class MaintenanceTaskService {
           'Getting all execution history', 'MaintenanceTaskService');
 
       // 按执行时间倒序排列
-      final history = List<task_model.TaskExecutionHistory>.from(_executionHistory);
+      final history =
+          List<task_model.TaskExecutionHistory>.from(_executionHistory);
       history.sort((a, b) => b.startTime.compareTo(a.startTime));
 
       return history;

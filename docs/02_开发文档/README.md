@@ -107,10 +107,10 @@ SysMaster-Pro 项目严格遵循 Dart 和 Flutter 代码规范，确保代码的
 | 工具名称 | 用途 | 推荐版本 |
 |----------|------|----------|
 | VS Code | 主要开发工具 | 1.80.0+ |
-| Android Studio | 辅助开发工具 | 2023.0.1+ |
 | Flutter Inspector | UI 调试工具 | 内置 |
 | Dart DevTools | 性能分析工具 | 内置 |
 | Git | 版本控制工具 | 2.30.0+ |
+| Windows Terminal | 命令行工具 | 1.18.0+ |
 
 ### 6.2 推荐插件
 

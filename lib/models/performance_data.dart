@@ -1,6 +1,6 @@
-/// 文件名: performance_data.dart
+﻿/// 文件名: performance_data.dart
 /// 版本: 1.0.8
-/// 更新日期: 2025-11-30
+/// 更新日期: 2025-12-01
 /// 作者: Sut
 /// 描述: Performance data models
 

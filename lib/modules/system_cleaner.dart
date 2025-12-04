@@ -1,6 +1,6 @@
-/// 文件名: system_cleaner.dart
+﻿/// 文件名: system_cleaner.dart
 /// 版本: 1.0.8
-/// 更新日期: 2025-12-01
+/// 更新日期: 2025-12-03
 /// 作者: Sut
 /// 描述: 系统清理模块，用于清理系统垃圾文件和优化磁盘空间
 
@@ -240,11 +240,11 @@ class SystemCleaner {
       // 扫描常见浏览器缓存目录
       final browserCachePaths = [
         // Chrome缓存
-        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Cache',
+        '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache',
         // Edge缓存
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Cache',
+        '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Edge\\User Data\\Default\\Cache',
         // Firefox缓存
-        '${Platform.environment['LOCALAPPDATA']}\Mozilla\Firefox\Profiles',
+        '${Platform.environment['LOCALAPPDATA']}\\Mozilla\\Firefox\\Profiles',
       ];
 
       for (final path in browserCachePaths) {
