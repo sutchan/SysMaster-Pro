@@ -1,4 +1,4 @@
-﻿/// 文件名: memory_cleanup_service.dart
+/// 文件名: memory_cleanup_service.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
 /// 作者: Sut

@@ -1,10 +1,10 @@
-﻿/// 文件名: memory_cleaner.dart
+/// 文件名: memory_cleaner.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
 /// 作者: Sut
 /// 描述: 内存清理模块，用于清理系统内存和管理清理历史
 
-import 'dart:async';
+import 'dart:async' show TimeoutException;
 import 'dart:io';
 import '../models/performance_data.dart';
 import '../modules/log_manager.dart';
@@ -38,14 +38,28 @@ class MemoryCleaner {
     final beforeStats = await getMemoryStats();
 
     try {
-      // Execute memory cleanup command
+      // Execute memory cleanup command with timeout
       // Note: This is a simplified implementation for Windows
       // In a real application, you would use Windows API calls for more effective memory cleanup
-      await Process.run(
+      final process = await Process.start(
         'rundll32.exe',
         ['advapi32.dll,ProcessIdleTasks'],
         runInShell: true,
       );
+
+      // Add timeout to prevent infinite waiting
+      final timeout = const Duration(seconds: 10);
+      final exitCode = await process.exitCode.timeout(
+        timeout,
+        onTimeout: () {
+          process.kill();
+          throw TimeoutException('Memory cleanup command timed out', timeout);
+        },
+      );
+
+      if (exitCode != 0) {
+        throw Exception('Memory cleanup command failed with exit code: $exitCode');
+      }
 
       // Wait for cleanup to complete
       await Future.delayed(const Duration(seconds: 2));

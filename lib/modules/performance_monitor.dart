@@ -1,4 +1,4 @@
-﻿/// 文件名: performance_monitor.dart
+/// 文件名: performance_monitor.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
 /// 作者: Sut
@@ -116,30 +116,107 @@ class PerformanceMonitor {
   /// Get CPU performance data
   Future<CpuPerformanceData> _getCpuData() async {
     try {
-      // Use Windows Management Instrumentation (WMI) to get CPU usage
+      // Get overall CPU usage using typeperf
       final result = await Process.run(
-        'wmic',
-        ['cpu', 'get', 'LoadPercentage', '/format:list'],
+        'typeperf',
+        ['-sc', '1', '"\Processor(_Total)\% Processor Time"'],
         runInShell: true,
       );
 
+      double usage = 0.0;
+      List<double> coreUsages = [];
+      double frequency = 0.0;
+      double temperature = 0.0;
+
       if (result.exitCode == 0) {
         final output = result.stdout.toString();
-        final loadPercentage =
-            double.tryParse(output.split('=')[1].trim()) ?? 0.0;
-
-        return CpuPerformanceData(
-          usage: loadPercentage,
-          coreUsages: [],
-          frequency: 0,
-          temperature: 0,
-          startTime: DateTime.now(),
-          timestamp: DateTime.now(),
-        );
+        final lines = output.split('\n');
+        if (lines.length > 2) {
+          final dataLine = lines[2].trim();
+          final parts = dataLine.split(',');
+          if (parts.length > 1) {
+            final usageStr = parts[1].replaceAll('"', '');
+            usage = double.tryParse(usageStr) ?? 0.0;
+          }
+        }
       }
+
+      // Get CPU frequency
+      final freqResult = await Process.run(
+        'wmic',
+        ['cpu', 'get', 'CurrentClockSpeed,MaxClockSpeed', '/format:list'],
+        runInShell: true,
+      );
+
+      if (freqResult.exitCode == 0) {
+        final output = freqResult.stdout.toString();
+        final currentFreqMatch =
+            RegExp(r'CurrentClockSpeed=([0-9]+)').firstMatch(output);
+        if (currentFreqMatch != null) {
+          frequency = double.tryParse(currentFreqMatch.group(1) ?? '0') ?? 0.0;
+        }
+      }
+
+      // Get CPU temperature using WMI (if available)
+      final tempResult = await Process.run(
+        'wmic',
+        [
+          'path',
+          'Win32_TemperatureProbe',
+          'get',
+          'CurrentReading',
+          '/format:list'
+        ],
+        runInShell: true,
+      );
+
+      if (tempResult.exitCode == 0) {
+        final output = tempResult.stdout.toString();
+        final tempMatch = RegExp(r'CurrentReading=([0-9]+)').firstMatch(output);
+        if (tempMatch != null) {
+          // Convert from tenths of degrees Celsius to degrees Celsius
+          temperature =
+              (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
+        }
+      }
+
+      return CpuPerformanceData(
+        usage: usage,
+        coreUsages: coreUsages,
+        frequency: frequency.toInt(),
+        temperature: temperature,
+        startTime: DateTime.now(),
+        timestamp: DateTime.now(),
+      );
     } catch (e) {
       await _logManager.logError(
           'Failed to get CPU data: $e', 'PerformanceMonitor');
+
+      // Fallback to simple WMI method
+      try {
+        final result = await Process.run(
+          'wmic',
+          ['cpu', 'get', 'LoadPercentage', '/format:list'],
+          runInShell: true,
+        );
+
+        if (result.exitCode == 0) {
+          final output = result.stdout.toString();
+          final loadPercentage =
+              double.tryParse(output.split('=')[1].trim()) ?? 0.0;
+
+          return CpuPerformanceData(
+            usage: loadPercentage,
+            coreUsages: [],
+            frequency: 0,
+            temperature: 0,
+            startTime: DateTime.now(),
+            timestamp: DateTime.now(),
+          );
+        }
+      } catch (fallbackError) {
+        // Ignore fallback error
+      }
     }
 
     // Return default values on error
@@ -229,25 +306,57 @@ class PerformanceMonitor {
   /// Get disk performance data
   Future<DiskPerformanceData> _getDiskData() async {
     try {
-      // Use Windows Management Instrumentation (WMI) to get disk stats
+      // Use typeperf to get disk performance counters
       final result = await Process.run(
-        'wmic',
-        ['diskdrive', 'get', 'DeviceID,Size,FreeSpace', '/format:list'],
+        'typeperf',
+        [
+          '-sc',
+          '1',
+          '"\PhysicalDisk(_Total)\% Disk Time"',
+          '"\PhysicalDisk(_Total)\Disk Reads/sec"',
+          '"\PhysicalDisk(_Total)\Disk Writes/sec"'
+        ],
         runInShell: true,
       );
 
+      double utilization = 0.0;
+      double readSpeed = 0.0;
+      double writeSpeed = 0.0;
+
       if (result.exitCode == 0) {
-        // This is a simplified implementation
-        // In a real application, you would parse the output and return detailed disk data
-        return DiskPerformanceData(
-          driveLetter: 'C:',
-          readSpeed: 0,
-          writeSpeed: 0,
-          iops: 0,
-          utilization: 0,
-          timestamp: DateTime.now(),
-        );
+        final output = result.stdout.toString();
+        final lines = output.split('\n');
+        if (lines.length > 2) {
+          final dataLine = lines[2].trim();
+          final parts = dataLine.split(',');
+          if (parts.length > 3) {
+            // Parse disk time percentage
+            final utilizationStr = parts[1].replaceAll('"', '');
+            utilization = double.tryParse(utilizationStr) ?? 0.0;
+
+            // Parse reads/sec and writes/sec (convert to bytes/sec using typical sector size of 512 bytes)
+            final readsPerSecStr = parts[2].replaceAll('"', '');
+            final writesPerSecStr = parts[3].replaceAll('"', '');
+
+            final readsPerSec = double.tryParse(readsPerSecStr) ?? 0.0;
+            final writesPerSec = double.tryParse(writesPerSecStr) ?? 0.0;
+
+            // Assuming typical sector size of 512 bytes
+            readSpeed = readsPerSec * 512;
+            writeSpeed = writesPerSec * 512;
+          }
+        }
       }
+
+      return DiskPerformanceData(
+        driveLetter: 'C:',
+        readSpeed: readSpeed,
+        writeSpeed: writeSpeed,
+        iops:
+            0, // Simplified: IOPS calculation would require more complex parsing
+        utilization: utilization,
+        timestamp: DateTime.now(),
+      );
     } catch (e) {
       await _logManager.logError(
           'Failed to get disk data: $e', 'PerformanceMonitor');
@@ -267,23 +376,53 @@ class PerformanceMonitor {
   /// Get network performance data
   Future<NetworkPerformanceData> _getNetworkData() async {
     try {
-      // Use Windows Management Instrumentation (WMI) to get network stats
+      // Use typeperf to get network performance counters
       final result = await Process.run(
-        'wmic',
-        ['nic', 'get', 'Name,Speed', '/format:list'],
+        'typeperf',
+        [
+          '-sc',
+          '1',
+          '"\Network Interface(*)\Bytes Received/sec"',
+          '"\Network Interface(*)\Bytes Sent/sec"'
+        ],
         runInShell: true,
       );
 
       if (result.exitCode == 0) {
-        // This is a simplified implementation
-        // In a real application, you would parse the output and return detailed network data
-        return NetworkPerformanceData(
-          interfaceName: 'Ethernet',
-          downloadSpeed: 0,
-          uploadSpeed: 0,
-          utilization: 0,
-          timestamp: DateTime.now(),
-        );
+        final output = result.stdout.toString();
+        final lines = output.split('\n');
+
+        // Find the first network interface that has data
+        for (int i = 2; i < lines.length; i++) {
+          final dataLine = lines[i].trim();
+          if (dataLine.isNotEmpty) {
+            final parts = dataLine.split(',');
+            if (parts.length > 3) {
+              // Extract interface name from the first part
+              final interfacePart = parts[0].replaceAll('"', '');
+              final interfaceName =
+                  interfacePart.split('\\')[1].split('(*)')[0];
+
+              // Parse received and sent bytes/sec
+              final receivedStr = parts[1].replaceAll('"', '');
+              final sentStr = parts[2].replaceAll('"', '');
+
+              final downloadSpeed = double.tryParse(receivedStr) ?? 0.0;
+              final uploadSpeed = double.tryParse(sentStr) ?? 0.0;
+
+              // Calculate utilization (simplified)
+              double utilization = 0.0;
+
+              return NetworkPerformanceData(
+                interfaceName: interfaceName,
+                downloadSpeed: downloadSpeed,
+                uploadSpeed: uploadSpeed,
+                utilization: utilization,
+                timestamp: DateTime.now(),
+              );
+            }
+          }
+        }
       }
     } catch (e) {
       await _logManager.logError(
