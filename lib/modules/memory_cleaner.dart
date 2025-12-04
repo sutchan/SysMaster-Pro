@@ -22,6 +22,9 @@ class MemoryCleaner {
   // Cleanup history
   final List<CleanupResult> _cleanupHistory = [];
 
+  // Timeout duration for memory cleanup command
+  static const Duration _cleanupTimeout = Duration(seconds: 10);
+
   /// Initialize the memory cleaner
   Future<void> initialize() async {
     await _logManager.logInfo(
@@ -48,12 +51,11 @@ class MemoryCleaner {
       );
 
       // Add timeout to prevent infinite waiting
-      final timeout = const Duration(seconds: 10);
       final exitCode = await process.exitCode.timeout(
-        timeout,
+        _cleanupTimeout,
         onTimeout: () {
           process.kill();
-          throw TimeoutException('Memory cleanup command timed out', timeout);
+          throw TimeoutException('Memory cleanup command timed out', _cleanupTimeout);
         },
       );
 

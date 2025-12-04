@@ -1,4 +1,4 @@
-﻿/// 文件名: process_manager.dart
+/// 文件名: process_manager.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-03
 /// 作者: Sut

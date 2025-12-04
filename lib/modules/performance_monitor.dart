@@ -1,4 +1,4 @@
-﻿/// 文件名: performance_monitor.dart
+/// 文件名: performance_monitor.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-03
 /// 作者: Sut
@@ -119,7 +119,7 @@ class PerformanceMonitor {
       // Get overall CPU usage using typeperf
       final result = await Process.run(
         'typeperf',
-        ['-sc', '1', '"\Processor(_Total)\% Processor Time"'],
+        ['-sc', '1', r'"\Processor(_Total)\% Processor Time"'],
         runInShell: true,
       );
 
@@ -312,9 +312,9 @@ class PerformanceMonitor {
         [
           '-sc',
           '1',
-          '"\PhysicalDisk(_Total)\% Disk Time"',
-          '"\PhysicalDisk(_Total)\Disk Reads/sec"',
-          '"\PhysicalDisk(_Total)\Disk Writes/sec"'
+          r'"\PhysicalDisk(_Total)\% Disk Time"',
+          r'"\PhysicalDisk(_Total)\Disk Reads/sec"',
+          r'"\PhysicalDisk(_Total)\Disk Writes/sec"'
         ],
         runInShell: true,
       );
@@ -382,8 +382,8 @@ class PerformanceMonitor {
         [
           '-sc',
           '1',
-          '"\Network Interface(*)\Bytes Received/sec"',
-          '"\Network Interface(*)\Bytes Sent/sec"'
+          r'"\Network Interface(*)\Bytes Received/sec"',
+          r'"\Network Interface(*)\Bytes Sent/sec"'
         ],
         runInShell: true,
       );

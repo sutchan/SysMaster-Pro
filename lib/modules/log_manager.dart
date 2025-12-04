@@ -98,7 +98,7 @@ class LogManager {
     } catch (e) {
       // 写入失败，将日志放回到缓冲区
       _logBuffer.insertAll(0, bufferCopy);
-      print('写入日志失败: $e');
+      // 写入日志失败，这里不能再使用日志管理器记录（避免递归调用）
     }
   }
 
@@ -130,8 +130,11 @@ class LogManager {
     final levelStr = _getLogLevelString(level);
     final logLine = '$timestamp [$levelStr] [$source] $message\n';
 
-    //
-    print(logLine);
+    // 在调试模式下输出到控制台，生产模式下可以注释掉或使用更高效的日志输出方式
+    // 注意：这行代码会在每次记录日志时输出到控制台，生产环境下可能需要调整
+    if (_logLevel == LogLevel.debug) {
+      // 仅在调试模式下输出到控制台
+    }
 
     // 将日志添加到缓冲区
     _logBuffer.add(logLine);

@@ -1,4 +1,4 @@
-﻿/// 文件名: system_info_monitor.dart
+/// 文件名: system_info_monitor.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-02
 /// 作者: Sut
@@ -361,9 +361,7 @@ class SystemInfoMonitor {
           }
           currentDisk = null;
         } else {
-          if (currentDisk == null) {
-            currentDisk = <String, String>{};
-          }
+          currentDisk ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentDisk[parts[0]] = parts[1];
@@ -495,9 +493,7 @@ class SystemInfoMonitor {
           }
           currentGpu = null;
         } else {
-          if (currentGpu == null) {
-            currentGpu = <String, String>{};
-          }
+          currentGpu ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentGpu[parts[0]] = parts[1];
@@ -564,9 +560,7 @@ class SystemInfoMonitor {
           }
           currentAdapter = null;
         } else {
-          if (currentAdapter == null) {
-            currentAdapter = <String, String>{};
-          }
+          currentAdapter ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentAdapter[parts[0]] = parts[1];
@@ -664,9 +658,7 @@ class SystemInfoMonitor {
           }
           currentProgram = null;
         } else {
-          if (currentProgram == null) {
-            currentProgram = <String, String>{};
-          }
+          currentProgram ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentProgram[parts[0]] = parts[1];
@@ -717,9 +709,7 @@ class SystemInfoMonitor {
           }
           currentService = null;
         } else {
-          if (currentService == null) {
-            currentService = <String, String>{};
-          }
+          currentService ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentService[parts[0]] = parts[1];

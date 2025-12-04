@@ -321,7 +321,7 @@ class NetworkMonitorService {
 
       return result.exitCode == 0;
     } catch (e) {
-      print('Error setting adapter enabled: $e');
+      await _logManager.logError('Error setting adapter enabled: $e', 'NetworkMonitorService');
       return false;
     }
   }
@@ -346,28 +346,28 @@ class NetworkMonitorService {
     }
 
     // 简单的端口扫描实现
-    for (int port = scanStartPort; port <= scanEndPort; port++) {
-      try {
-        final socket = await Socket.connect(ipAddress, port,
-            timeout: Duration(milliseconds: 500));
-        socket.close();
-        ports.add(PortInfo(
-          ipAddress: ipAddress,
-          port: port,
-          isOpen: true,
-          serviceName: _getServiceName(port),
-          protocol: 'TCP',
-          responseTime: 0,
-        ));
-      } catch (e) {
-        // 端口关闭，忽略错误
-      }
+      for (int port = scanStartPort; port <= scanEndPort; port++) {
+        try {
+          final socket = await Socket.connect(ipAddress, port,
+              timeout: const Duration(milliseconds: 500));
+          socket.close();
+          ports.add(PortInfo(
+            ipAddress: ipAddress,
+            port: port,
+            isOpen: true,
+            serviceName: _getServiceName(port),
+            protocol: 'TCP',
+            responseTime: 0,
+          ));
+        } catch (e) {
+          // 端口关闭，忽略错误
+        }
 
-      // 每扫描100个端口暂停一下，避免占用过多资源
-      if (port % 100 == 0) {
-        await Future.delayed(Duration(milliseconds: 100));
+        // 每扫描100个端口暂停一下，避免占用过多资源
+        if (port % 100 == 0) {
+          await Future.delayed(const Duration(milliseconds: 100));
+        }
       }
-    }
 
     return ports;
   }
@@ -544,14 +544,12 @@ class NetworkMonitorService {
     _speedControllers.add(controller);
 
     // 如果定时器未启动，则启动
-    if (_speedTimer == null) {
-      _speedTimer = Timer.periodic(Duration(seconds: 1), (timer) async {
+      _speedTimer ??= Timer.periodic(const Duration(seconds: 1), (timer) async {
         final speed = await getNetworkSpeed();
         for (final controller in _speedControllers) {
           controller.add(speed);
         }
       });
-    }
 
     return controller.stream;
   }

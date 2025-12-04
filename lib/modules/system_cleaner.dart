@@ -1,4 +1,4 @@
-﻿/// 文件名: system_cleaner.dart
+/// 文件名: system_cleaner.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-03
 /// 作者: Sut
@@ -114,7 +114,7 @@ class SystemCleaner {
 
     try {
       // Windows临时文件夹路径
-      final tempPath = '${Platform.environment['WINDIR']}\Temp';
+      final tempPath = '${Platform.environment['WINDIR']}\\Temp';
       final tempDir = Directory(tempPath);
 
       if (tempDir.existsSync()) {
@@ -646,11 +646,7 @@ class SystemCleaner {
         'powershell.exe',
         [
           '-Command',
-          'Get-ChildItem -Path "' +
-              driveLetter +
-              '" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { \$_.Length -gt ' +
-              minSizeBytes.toString() +
-              ' } | Select-Object FullName,Name,Length,LastWriteTime | Format-List'
+          'Get-ChildItem -Path "$driveLetter" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { \$_.Length -gt $minSizeBytes } | Select-Object FullName,Name,Length,LastWriteTime | Format-List'
         ],
         runInShell: true,
       );
