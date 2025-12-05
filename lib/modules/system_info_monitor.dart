@@ -925,7 +925,7 @@ class SystemInfoMonitor {
       final cpuStatus = _evaluateCpuStatus(cpuUsage, cpuTemperature);
       final memoryStatus = _evaluateMemoryStatus(memoryUsage);
       final diskStatus = _evaluateDiskStatus(diskUsage);
-      final networkStatus = 'normal'; // 需要额外逻辑
+      const networkStatus = 'normal'; // 需要额外逻辑
 
       // 计算总体健康评分
       final performanceScore = _calculatePerformanceScore(

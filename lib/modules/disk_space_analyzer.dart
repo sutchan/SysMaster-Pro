@@ -1,4 +1,4 @@
-﻿/// 文件名: disk_space_analyzer.dart
+/// 文件名: disk_space_analyzer.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-03
 /// 作者: Sut
@@ -129,17 +129,17 @@ class DiskSpaceAnalyzer {
       // In a real application, you would recursively scan the drive for large files
       return [
         LargeFile(
-          path: '$driveLetter\\Windows\\System32\\ntoskrnl.exe',
+          path: r'$driveLetter\Windows\System32\ntoskrnl.exe',
           name: 'ntoskrnl.exe',
           size: 10000000, // 10MB
-          modifiedTime: DateTime.now().subtract(Duration(days: 30)),
+          modifiedTime: DateTime.now().subtract(const Duration(days: 30)),
         ),
         LargeFile(
           path:
-              '$driveLetter\\Program Files\\Microsoft Office\\Office16\\WINWORD.EXE',
+              r'$driveLetter\Program Files\Microsoft Office\Office16\WINWORD.EXE',
           name: 'WINWORD.EXE',
           size: 20000000, // 20MB
-          modifiedTime: DateTime.now().subtract(Duration(days: 15)),
+          modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
         ),
       ];
     } catch (e) {

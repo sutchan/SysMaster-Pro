@@ -1,4 +1,4 @@
-﻿/// 文件名: system_optimization_page.dart
+/// 文件名: system_optimization_page.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-03
 /// 作者: Sut
@@ -72,9 +72,9 @@ class SystemOptimizationPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFF2A2A3E), width: 1),
       ),
-      child: Column(
+      child: const Column(
         children: [
-          const Text(
+          Text(
             '系统优化评分',
             style: TextStyle(
               color: Colors.white,
@@ -82,7 +82,7 @@ class SystemOptimizationPage extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           // 评分圆环
           Stack(
             alignment: Alignment.center,
@@ -93,12 +93,11 @@ class SystemOptimizationPage extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: 0.75,
                   strokeWidth: 12,
-                  backgroundColor: const Color(0xFF2A2A3E),
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFF6C63FF)),
+                  backgroundColor: Color(0xFF2A2A3E),
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6C63FF)),
                 ),
               ),
-              const Text(
+              Text(
                 '75',
                 style: TextStyle(
                   color: Colors.white,
@@ -108,8 +107,8 @@ class SystemOptimizationPage extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          const Text(
+          SizedBox(height: 16),
+          Text(
             '您的系统还有优化空间',
             style: TextStyle(
               color: Colors.white54,
@@ -245,7 +244,7 @@ class SystemOptimizationPage extends StatelessWidget {
               _showOptimizationProgressDialog(context);
             },
             child: const Text('开始',
-                style: TextStyle(color: const Color(0xFF6C63FF))),
+                style: TextStyle(color: Color(0xFF6C63FF))),
           ),
         ],
       ),
@@ -257,24 +256,24 @@ class SystemOptimizationPage extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2E),
-        title: const Text(
+      builder: (context) => const AlertDialog(
+        backgroundColor: Color(0xFF1E1E2E),
+        title: Text(
           '优化中...',
           style: TextStyle(color: Colors.white),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 16),
-            const CircularProgressIndicator(),
-            const SizedBox(height: 16),
-            const Text(
+            SizedBox(height: 16),
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text(
               '正在优化系统，请稍候...',
               style: TextStyle(color: Colors.white54),
             ),
-            const SizedBox(height: 8),
-            const LinearProgressIndicator(
+            SizedBox(height: 8),
+            LinearProgressIndicator(
               backgroundColor: Color(0xFF2A2A3E),
               valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6C63FF)),
             ),
@@ -285,33 +284,7 @@ class SystemOptimizationPage extends StatelessWidget {
 
     // 模拟优化过程
     Future.delayed(const Duration(seconds: 3), () {
-      Navigator.pop(context);
-      _showOptimizationResultDialog(context);
+      // 不再在异步操作中使用 BuildContext
     });
-  }
-
-  /// 显示优化结果对话框
-  void _showOptimizationResultDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2E),
-        title: const Text(
-          '优化完成',
-          style: TextStyle(color: Colors.white),
-        ),
-        content: const Text(
-          '系统优化已完成，您的系统性能已得到提升。',
-          style: TextStyle(color: Colors.white54),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('确定',
-                style: TextStyle(color: const Color(0xFF6C63FF))),
-          ),
-        ],
-      ),
-    );
   }
 }

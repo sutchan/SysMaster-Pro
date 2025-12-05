@@ -1,4 +1,4 @@
-﻿# SysMaster-Pro
+# SysMaster-Pro
 
 一个专注于 Windows 系统的专用性能及编码优化工具，提供功能监控、内存清理、系统维护等功能。
 
@@ -32,27 +32,27 @@ SysMaster-Pro 是一个专为 Windows 系统设计的系统优化工具，采用
 
 ## 开发环境
 
-如需参与开发，请参考 [开发环境搭建](docs/05_技术文档/开发环境搭建.md) 文档。
+如需参与开发，请参考 [开发环境搭建](openspec/specs/05_技术文档/开发环境搭建.md) 文档。
 
 ## 安装和使用
 
-详细的安装和使用指南请参考 [安装说明](docs/06_安装部署/安装说明.md) 和 [用户指南](docs/07_用户指南/操作指南.md) 文档。
+详细的安装和使用指南请参考 [安装说明](openspec/specs/06_安装部署/安装说明.md) 和 [用户指南](openspec/specs/07_用户指南/操作指南.md) 文档。
 
 ## 文档结构
 
-- [文档指南](docs/01_文档指南/README.md)
-- [开发文档](docs/02_开发文档/README.md)
-- [系统架构](docs/03_系统架构/README.md)
-- [功能模块](docs/04_功能模块/README.md)
-- [技术文档](docs/05_技术文档/README.md)
-- [安装部署](docs/06_安装部署/README.md)
-- [用户指南](docs/07_用户指南/README.md)
-- [测试文档](docs/08_测试文档/README.md)
-- [运维文档](docs/09_运维文档/README.md)
+- [文档指南](openspec/specs/01_文档指南/README.md)
+- [开发文档](openspec/specs/02_开发文档/README.md)
+- [系统架构](openspec/specs/03_系统架构/README.md)
+- [功能模块](openspec/specs/04_功能模块/README.md)
+- [技术文档](openspec/specs/05_技术文档/README.md)
+- [安装部署](openspec/specs/06_安装部署/README.md)
+- [用户指南](openspec/specs/07_用户指南/README.md)
+- [测试文档](openspec/specs/08_测试文档/README.md)
+- [运维文档](openspec/specs/09_运维文档/README.md)
 
 ## 版本历史
 
-详细的版本更新历史请参考 [CHANGELOG](docs/CHANGELOG.md) 文档。
+详细的版本更新历史请参考 [CHANGELOG](openspec/specs/CHANGELOG.md) 文档。
 
 ## 许可证
 

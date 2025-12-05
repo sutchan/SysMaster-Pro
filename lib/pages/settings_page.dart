@@ -250,10 +250,10 @@ class SettingsPage extends StatelessWidget {
                   ),
                 );
               },
-              child: const Text(''),
               style: TextButton.styleFrom(
                 foregroundColor: Colors.red,
               ),
+              child: const Text(''),
             ),
           ],
         );

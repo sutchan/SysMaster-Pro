@@ -1,4 +1,4 @@
-﻿/// 文件名: startup_manager.dart
+/// 文件名: startup_manager.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-03
 /// 作者: Sut
@@ -342,7 +342,7 @@ class StartupManager {
           itemTimings.add(StartupItemTiming(
             itemId: item.id,
             name: item.name,
-            startTime: Duration(seconds: 5), // Estimated start time after boot
+            startTime: const Duration(seconds: 5), // Estimated start time after boot
             endTime: Duration(
                 seconds: 5 + (estimatedDelay ~/ 1000)), // Estimated end time
             duration: Duration(milliseconds: estimatedDelay),
@@ -351,25 +351,25 @@ class StartupManager {
 
         return StartupTimeStats(
           totalStartupTime:
-              Duration(seconds: 45), // Estimated total startup time
+              const Duration(seconds: 45), // Estimated total startup time
           criticalPathTime:
-              Duration(seconds: 30), // Estimated critical path time
+              const Duration(seconds: 30), // Estimated critical path time
           items: itemTimings,
         );
       }
 
       // Fallback values if event log query fails
       return StartupTimeStats(
-        totalStartupTime: Duration(seconds: 30),
-        criticalPathTime: Duration(seconds: 20),
+        totalStartupTime: const Duration(seconds: 30),
+        criticalPathTime: const Duration(seconds: 20),
         items: [],
       );
     } catch (e) {
       await _logManager.logError(
           'Failed to get startup time statistics: $e', 'StartupManager');
       return StartupTimeStats(
-        totalStartupTime: Duration(seconds: 30),
-        criticalPathTime: Duration(seconds: 20),
+        totalStartupTime: const Duration(seconds: 30),
+        criticalPathTime: const Duration(seconds: 20),
         items: [],
       );
     }

@@ -1,6 +1,6 @@
 /// 文件名: main.dart
-/// 版本: 1.0.9
-/// 更新日期: 2025-12-04
+/// 版本: 1.0.10
+/// 更新日期: 2025-12-05
 /// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 
 import 'package:flutter/material.dart';
@@ -24,6 +24,7 @@ import 'pages/process_manager_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/startup_manager_page.dart';
 import 'pages/system_optimization_page.dart';
+import 'utils/theme_utils.dart';
 
 void main() {
   runApp(const MyApp());
@@ -98,6 +99,14 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   @override
+  void dispose() {
+    // 释放日志管理器资源，取消定时器
+    final logManager = LogManager();
+    logManager.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SideNavigation(
       selectedIndex: _selectedIndex,
@@ -114,27 +123,27 @@ class _MainScreenState extends State<MainScreen> {
       case 1:
         return const PerformanceMonitorPage();
       case 2:
-        return ProcessManagerPage();
+        return const ProcessManagerPage();
       case 3:
-        return MemoryOptimizerPage();
+        return const MemoryOptimizerPage();
       case 4:
-        return DiskManagementPage();
+        return const DiskManagementPage();
       case 5:
-        return NetworkMonitorPage();
+        return const NetworkMonitorPage();
       case 6:
-        return StartupManagerPage();
+        return const StartupManagerPage();
       case 7:
-        return SystemOptimizationPage();
+        return const SystemOptimizationPage();
       case 8:
-        return LogViewerPage();
+        return const LogViewerPage();
       case 9:
-        return CleanupHistoryPage();
+        return const CleanupHistoryPage();
       case 10:
-        return SettingsPage();
+        return const SettingsPage();
       case 11:
-        return AboutPage();
+        return const AboutPage();
       default:
-        return DashboardPage();
+        return const DashboardPage();
     }
   }
 }

@@ -170,6 +170,12 @@ class LogManager {
     await _writeLog(LogLevel.critical, message, source);
   }
 
+  /// 释放资源，取消定时器
+  void dispose() {
+    _bufferTimer?.cancel();
+    _bufferTimer = null;
+  }
+
   ///
   String get logFilePath => _logFilePath;
 

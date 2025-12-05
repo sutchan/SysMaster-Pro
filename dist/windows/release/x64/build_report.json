@@ -1,0 +1,10 @@
+{
+    "Version":  "",
+    "Arch":  "x64",
+    "BuildTime":  "2025-12-05 21:39:51",
+    "BuildType":  "release",
+    "DistDir":  "E:\\Dropbox\\GitHub\\SysMaster-Pro\\dist\\windows\\release\\x64",
+    "ProjectRoot":  "E:\\Dropbox\\GitHub\\SysMaster-Pro",
+    "BuildCommand":  "flutter build windows --release",
+    "BuildOutputDir":  "E:\\Dropbox\\GitHub\\SysMaster-Pro\\build\\windows\\x64\\runner\\release"
+}

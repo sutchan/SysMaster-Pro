@@ -1,4 +1,4 @@
-﻿/// 文件名: about_page.dart
+/// 文件名: about_page.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
 /// 作者: Sut
@@ -72,7 +72,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'GitHub: https://github.com/sutchan',
                 style: TextStyle(
                   fontSize: 14,

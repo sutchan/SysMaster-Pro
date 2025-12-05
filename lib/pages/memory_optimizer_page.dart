@@ -460,7 +460,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('模块 $index'),
-            Text('${MemoryUsage.formatSize(module.capacity)}'),
+            Text(MemoryUsage.formatSize(module.capacity)),
             Text('${module.speed} MHz'),
             Text(module.manufacturer.isNotEmpty ? module.manufacturer : '未知'),
           ],

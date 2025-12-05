@@ -1,8 +1,10 @@
-﻿{
+{
 	"folders": [
 		{
 			"path": "."
 		}
 	],
-	"settings": {}
+	"settings": {
+		"markdown.validate.enabled": true
+	}
 }

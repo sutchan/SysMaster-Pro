@@ -153,8 +153,8 @@ class SystemCleaner {
     try {
       // 扫描常见缓存目录
       final commonCachePaths = [
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\INetCache',
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\Explorer',
+        '${Platform.environment['LOCALAPPDATA']}/Microsoft/Windows/INetCache',
+        '${Platform.environment['LOCALAPPDATA']}/Microsoft/Windows/Explorer',
       ];
 
       for (final path in commonCachePaths) {
@@ -196,8 +196,8 @@ class SystemCleaner {
     try {
       // 扫描常见日志目录
       final commonLogPaths = [
-        '${Platform.environment['WINDIR']}\Logs',
-        '${Platform.environment['PROGRAMDATA']}\Microsoft\Windows\WER\ReportArchive',
+        '${Platform.environment['WINDIR']}/Logs',
+        '${Platform.environment['PROGRAMDATA']}/Microsoft/Windows/WER/ReportArchive',
       ];
 
       for (final path in commonLogPaths) {
@@ -286,7 +286,7 @@ class SystemCleaner {
     try {
       // Windows更新临时文件夹
       final updateTempPath =
-          '${Platform.environment['WINDIR']}\SoftwareDistribution\Download';
+          '${Platform.environment['WINDIR']}/SoftwareDistribution/Download';
       final updateTempDir = Directory(updateTempPath);
 
       if (updateTempDir.existsSync()) {
@@ -364,7 +364,7 @@ class SystemCleaner {
 
     try {
       // 诊断日志目录
-      final diagLogPath = '${Platform.environment['WINDIR']}\System32\LogFiles';
+      final diagLogPath = '${Platform.environment['WINDIR']}/System32/LogFiles';
       final diagLogDir = Directory(diagLogPath);
 
       if (diagLogDir.existsSync()) {
@@ -409,7 +409,7 @@ class SystemCleaner {
     try {
       // 下载缓存目录
       final downloadCachePath =
-          '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\INetCache';
+          '${Platform.environment['LOCALAPPDATA']}/Microsoft/Windows/INetCache';
       final downloadCacheDir = Directory(downloadCachePath);
 
       if (downloadCacheDir.existsSync()) {

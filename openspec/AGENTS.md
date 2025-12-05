@@ -454,3 +454,66 @@ openspec archive <change-id> [--yes|-y]  # 标记完成（添加 --yes 用于自
 ```
 
 记住：规范是事实。变更是提案。保持它们同步。
+
+## 项目特定规范
+
+### 代码规范
+- **Dart 代码规范**：
+  - 缩进使用 2 个空格
+  - 每行不超过 80 个字符
+  - 方法参数超过 3 个时，每行一个参数
+  - 类名使用大驼峰命名法（UpperCamelCase）
+  - 方法名/函数名使用小驼峰命名法（lowerCamelCase）
+  - 私有方法/变量以下划线开头
+  - 布尔变量以 is/has 开头
+  - 常量使用全大写加下划线
+
+- **Flutter 代码规范**：
+  - 无状态组件使用 `StatelessWidget` 后缀
+  - 有状态组件使用 `StatefulWidget` 后缀
+  - 组件状态类使用下划线开头，与组件类名对应
+  - 优先使用 `Column` 和 `Row` 进行布局
+  - 避免嵌套过深（建议不超过 5 层）
+
+### 项目结构
+```
+lib/
+├── config/            # 配置文件
+├── main.dart          # 应用入口
+├── models/            # 数据模型
+├── modules/           # 功能模块
+├── pages/             # 页面组件
+├── providers/         # 状态管理
+├── screens/           # UI 屏幕
+├── services/          # 服务层
+├── utils/             # 工具类
+└── widgets/           # UI 组件
+```
+
+### 状态管理
+- 简单状态使用 `setState`
+- 中型状态使用 `Provider`
+- 复杂状态使用 `Riverpod`
+
+### 测试规范
+- 测试类型：单元测试、集成测试、Widget 测试
+- 测试文件命名：
+  - 单元测试文件：`模块名_test.dart`
+  - 集成测试文件：`模块名_integration_test.dart`
+  - Widget 测试文件：`组件名_widget_test.dart`
+- 核心模块测试覆盖率 > 80%
+
+### Git 工作流
+- 主分支：main（稳定版），开发分支：develop
+- 功能分支：feature/功能名称
+- Bug 修复分支：bugfix/问题描述
+- 提交信息格式：`[类型] 简短描述`
+- 类型包括：feat（新功能）、fix（修复）、docs（文档）、style（样式）、refactor（重构）、test（测试）、chore（构建过程或辅助工具变动）
+
+### 文档规范
+- 所有模块必须有对应的文档文件（位于 docs/ 目录下）
+- 文档必须包含：概述、功能特点、API 说明、使用示例
+- 文档使用 Markdown 格式编写
+- 代码修改后必须同步更新文档
+- 文档必须包含版本信息和更新日期
+- 重要变更必须记录在 CHANGELOG.md 中

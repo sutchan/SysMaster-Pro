@@ -194,7 +194,7 @@ class ProcessManager {
       // 暂时使用模拟的CPU使用率和优先级
       // 后续可以通过性能计数器获取更准确的数据
       final cpuUsage = (pid % 100) / 10.0;
-      final priority = ProcessPriority.normal;
+      const priority = ProcessPriority.normal;
 
       processes.add(ProcessInfo(
         pid: pid,

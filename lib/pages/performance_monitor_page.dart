@@ -1,4 +1,4 @@
-﻿/// 文件名: performance_monitor_page.dart
+/// 文件名: performance_monitor_page.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-02
 /// 作者: Sut
@@ -19,19 +19,19 @@ class PerformanceMonitorPage extends StatefulWidget {
 
 class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
   /// CPU使用率历史数据
-  List<double> _cpuHistory = List.generate(60, (_) => 0.0);
+  final List<double> _cpuHistory = List.generate(60, (_) => 0.0);
 
   /// 内存使用率历史数据
-  List<double> _memoryHistory = List.generate(60, (_) => 0.0);
+  final List<double> _memoryHistory = List.generate(60, (_) => 0.0);
 
   /// 磁盘使用率历史数据
-  List<double> _diskHistory = List.generate(60, (_) => 0.0);
+  final List<double> _diskHistory = List.generate(60, (_) => 0.0);
 
   /// 网络下载速度历史数据
-  List<double> _networkDownloadHistory = List.generate(60, (_) => 0.0);
+  final List<double> _networkDownloadHistory = List.generate(60, (_) => 0.0);
 
   /// 网络上传速度历史数据
-  List<double> _networkUploadHistory = List.generate(60, (_) => 0.0);
+  final List<double> _networkUploadHistory = List.generate(60, (_) => 0.0);
 
   @override
   void initState() {

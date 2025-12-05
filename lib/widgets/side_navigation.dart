@@ -1,4 +1,4 @@
-﻿/// 文件名: side_navigation.dart
+/// 文件名: side_navigation.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-01
 /// 作者: Sut
@@ -131,42 +131,45 @@ class _SideNavigationState extends State<SideNavigation> {
     required bool isSelected,
     required Function() onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF2A2A3E).withAlpha(204)
-              : Colors.transparent, // 使用withAlpha代替withOpacity
-          border: Border(
-            left: BorderSide(
-              color: isSelected ? const Color(0xFF6C63FF) : Colors.transparent,
-              width: 3,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? const Color(0xFF2A2A3E).withAlpha(204)
+                : Colors.transparent, // 使用withAlpha代替withOpacity
+            border: Border(
+              left: BorderSide(
+                color: isSelected ? const Color(0xFF6C63FF) : Colors.transparent,
+                width: 3,
+              ),
             ),
           ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: 20,
-              color: isSelected
-                  ? const Color(0xFF6C63FF)
-                  : const Color(0xFFA0A0B0),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 20,
                 color: isSelected
                     ? const Color(0xFF6C63FF)
                     : const Color(0xFFA0A0B0),
               ),
-            ),
-          ],
+              const SizedBox(width: 12),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  color: isSelected
+                      ? const Color(0xFF6C63FF)
+                      : const Color(0xFFA0A0B0),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

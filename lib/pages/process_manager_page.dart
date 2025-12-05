@@ -232,8 +232,8 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                     Provider.of<ProcessManagerProvider>(context, listen: false);
                 await provider.terminateProcess(process.pid, false);
               },
-              child: const Text(''),
               style: TextButton.styleFrom(foregroundColor: Colors.red),
+              child: const Text(''),
             ),
           ],
         );

@@ -1,4 +1,4 @@
-﻿/// 文件名: task_scheduler.dart
+/// 文件名: task_scheduler.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-03
 /// 作者: Sut
@@ -257,7 +257,7 @@ class TaskScheduler {
 
     _taskTimers[task.id] = timer;
     _logManager.logInfo(
-        'Scheduled task ${task.name} (${task.id}) for ${nextExecutionTime}',
+        'Scheduled task ${task.name} (${task.id}) for $nextExecutionTime',
         'TaskScheduler');
   }
 
