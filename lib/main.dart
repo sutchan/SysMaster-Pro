@@ -11,7 +11,6 @@ import 'providers/startup_manager_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/performance_monitor_provider.dart';
 import 'modules/log_manager.dart';
-import 'widgets/side_navigation.dart';
 import 'pages/about_page.dart';
 import 'pages/cleanup_history_page.dart';
 import 'pages/dashboard_page.dart';
@@ -25,6 +24,7 @@ import 'pages/settings_page.dart';
 import 'pages/startup_manager_page.dart';
 import 'pages/system_optimization_page.dart';
 import 'utils/theme_utils.dart';
+import 'widgets/main_layout.dart';
 
 void main() {
   runApp(const MyApp());
@@ -41,24 +41,46 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ChangeNotifierProvider(create: (_) => PerformanceMonitorProvider()),
       ],
-      child: MaterialApp(
-        title: 'SysMaster-Pro',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          primarySwatch: Colors.blue,
-          brightness: Brightness.light,
-          visualDensity: VisualDensity.adaptivePlatformDensity,
-        ),
-        home: const MainScreen(),
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale('zh', 'CN'),
-          Locale('en', 'US'),
-        ],
+      child: Consumer<SettingsProvider>(
+        builder: (context, settingsProvider, child) {
+          // 根据设置获取主题模式
+          final themeMode = settingsProvider.settings.themeMode;
+          AppThemeMode appThemeMode;
+          
+          switch (themeMode) {
+            case 'light':
+              appThemeMode = AppThemeMode.light;
+              break;
+            case 'dark':
+              appThemeMode = AppThemeMode.dark;
+              break;
+            case 'system':
+            default:
+              appThemeMode = WidgetsBinding.instance.window.platformBrightness == Brightness.dark
+                  ? AppThemeMode.dark
+                  : AppThemeMode.light;
+              break;
+          }
+          
+          return MaterialApp(
+            title: 'SysMaster-Pro',
+            debugShowCheckedModeBanner: false,
+            // 使用自定义主题
+            theme: AppTheme.getThemeData(AppThemeMode.light),
+            darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
+            themeMode: appThemeMode == AppThemeMode.light ? ThemeMode.light : ThemeMode.dark,
+            home: const MainScreen(),
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('zh', 'CN'),
+              Locale('en', 'US'),
+            ],
+          );
+        },
       ),
     );
   }
@@ -108,10 +130,9 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SideNavigation(
+    return MainLayout(
       selectedIndex: _selectedIndex,
       onItemSelected: _onItemSelected,
-      showSideNavOnMobile: true,
       child: _getSelectedScreen(),
     );
   }
