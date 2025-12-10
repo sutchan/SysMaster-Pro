@@ -15,8 +15,10 @@ import 'dart:async';
 enum MaintenanceStatus {
   /// 成功
   success,
+
   /// 失败
   failed,
+
   /// 部分成功
   partialSuccess,
 }
@@ -25,10 +27,13 @@ enum MaintenanceStatus {
 enum TaskStatus {
   /// 成功
   success,
+
   /// 失败
   failed,
+
   /// 跳过
   skipped,
+
   /// 警告
   warning,
 }
@@ -37,8 +42,10 @@ enum TaskStatus {
 enum ReportFormat {
   /// CSV格式
   csv,
+
   /// JSON格式
   json,
+
   /// PDF格式
   pdf,
 }
@@ -157,7 +164,7 @@ class MaintenanceResultManager {
   Future<MaintenanceResult> getLatestResult() async {
     // TODO: 实现获取最近的维护结果
     await Future.delayed(const Duration(milliseconds: 100));
-    
+
     return MaintenanceResult(
       id: '1',
       timestamp: DateTime.now(),
@@ -168,7 +175,8 @@ class MaintenanceResultManager {
   }
 
   /// 获取历史维护结果列表
-  Future<List<MaintenanceResult>> getHistoryResults({int limit = 10, int offset = 0}) async {
+  Future<List<MaintenanceResult>> getHistoryResults(
+      {int limit = 10, int offset = 0}) async {
     // TODO: 实现获取历史维护结果列表
     await Future.delayed(const Duration(milliseconds: 100));
     return [];
