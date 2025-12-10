@@ -1,4 +1,4 @@
-﻿# SysMaster-Pro 项目规则文件
+# SysMaster-Pro 项目规则文件
 
 ## 1. 项目描述
 

@@ -1,0 +1,27 @@
+{
+    "app":  {
+                "author":  "Sut",
+                "description":  "Windows 系统性能优化工具",
+                "name":  "SysMaster-Pro",
+                "version":  "1.0.9"
+            },
+    "build":  {
+                  "id":  "20251205235505-9312",
+                  "architecture":  "x64",
+                  "timestamp":  "2025-12-05 23:55:06",
+                  "type":  "debug",
+                  "flutterVersion":  {
+
+                                     },
+                  "dartVersion":  {
+
+                                  },
+                  "platform":  "windows"
+              },
+    "environment":  {
+                        "powershellVersion":  "5.1.26100.7309",
+                        "osVersion":  "Microsoft Windows NT 10.0.26100.0",
+                        "user":  "Admin",
+                        "machine":  "T5820"
+                    }
+}
