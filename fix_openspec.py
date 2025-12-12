@@ -35,11 +35,36 @@ def fix_file(file_path):
         with open(file_path, 'rb') as f:
             content_bytes = f.read()
         
-        # 2. 检测编码并解码
-        encoding = detect_encoding(file_path)
-        content = content_bytes.decode(encoding, errors='replace')
+        # 2. 增强的编码检测和乱码修复
+        # 尝试多种编码组合来修复乱码
+        content = None
+        encodings_to_try = ['utf-8', 'gbk', 'gb2312', 'big5', 'latin-1']
         
-        # 3. 修复乱码字符
+        for encoding in encodings_to_try:
+            try:
+                # 尝试用当前编码解码
+                temp_content = content_bytes.decode(encoding)
+                # 检查解码结果中是否包含大量乱码特征
+                if len(re.findall(r'[\ufffd]', temp_content)) / len(temp_content) < 0.1:
+                    content = temp_content
+                    break
+            except UnicodeDecodeError:
+                continue
+        
+        # 如果所有编码都失败，使用默认方式
+        if content is None:
+            encoding = detect_encoding(file_path)
+            content = content_bytes.decode(encoding, errors='replace')
+        
+        # 3. 修复常见乱码序列
+        # 修复GBK被错误解码为UTF-8的情况
+        try:
+            # 尝试将UTF-8编码的字符串按GBK解码，再按UTF-8编码
+            gbk_encoded = content.encode('latin-1')
+            content = gbk_encoded.decode('gbk')
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            pass
+        
         # 移除UTF-8替换字符
         content = re.sub(r'\ufffd', '', content)
         # 移除空字符
