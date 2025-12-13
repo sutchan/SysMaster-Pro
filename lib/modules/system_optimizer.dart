@@ -7,9 +7,10 @@ import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';
 import '../models/system_cleanup.dart';
+import '../models/cleanup_history.dart' show CleanupLevel;
 import '../modules/log_manager.dart';
 import '../modules/startup_manager.dart';
-import '../modules/memory_cleaner.dart';
+import '../services/memory_cleanup_service.dart';
 import '../modules/system_cleaner.dart';
 /// System optimizer service class
 class SystemOptimizer {
@@ -21,7 +22,7 @@ class SystemOptimizer {
   final LogManager _logManager = LogManager();
   // Other module instances
   final StartupManager _startupManager = StartupManager();
-  final MemoryCleaner _memoryCleaner = MemoryCleaner();
+  final MemoryCleanupService _memoryCleaner = MemoryCleanupService();
   final SystemCleaner _systemCleaner = SystemCleaner();
   /// Initialize the system optimizer
   Future<void> initialize() async {
@@ -29,7 +30,6 @@ class SystemOptimizer {
         'Initializing system optimizer...', 'SystemOptimizer');
     // Initialize other modules
     await _startupManager.initialize();
-    await _memoryCleaner.initialize();
     await _systemCleaner.initialize();
     await _logManager.logInfo(
         'System optimizer initialized successfully', 'SystemOptimizer');
@@ -546,8 +546,8 @@ class SystemOptimizer {
   Future<OptimizationResult> _cleanMemory() async {
     await _logManager.logInfo('Cleaning memory...', 'SystemOptimizer');
     try {
-      // Clean memory
-      final result = await _memoryCleaner.cleanMemory();
+      // Clean memory with medium level
+      final result = await _memoryCleaner.cleanupMemory(CleanupLevel.medium);
       return OptimizationResult(
         success: result.success,
         message: '内存清理完成，释放了 ${result.freedMemory ~/ (1024 * 1024)} MB 内存',
@@ -646,7 +646,6 @@ class SystemOptimizer {
     await _logManager.logInfo('Closing system optimizer...', 'SystemOptimizer');
     // Close other modules
     await _startupManager.close();
-    await _memoryCleaner.close();
     await _systemCleaner.close();
     await _logManager.logInfo(
         'System optimizer closed successfully', 'SystemOptimizer');

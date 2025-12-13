@@ -5,7 +5,7 @@
 /// 描述: 系统清理屏幕组件
 import 'package:flutter/material.dart';
 import '../models/system_cleanup.dart';
-import '../modules/system_cleanup.dart';
+import '../modules/system_cleaner.dart';
 import '../modules/log_manager.dart';
 import '../widgets/card_widget.dart';
 /// 系统清理屏幕组件
@@ -15,7 +15,7 @@ class SystemCleanupScreen extends StatefulWidget {
   _SystemCleanupScreenState createState() => _SystemCleanupScreenState();
 }
 class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
-  final SystemCleanup _systemCleanup = SystemCleanup();
+  final SystemCleaner _systemCleanup = SystemCleaner();
   List<JunkFile> _junkFiles = [];
   List<JunkType> _selectedJunkTypes = [];
   bool _isScanning = false;
@@ -282,8 +282,6 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
         return '事件日志';
       case JunkType.downloadCache:
         return '下载缓存';
-      default:
-        return type.toString();
     }
   }
 }

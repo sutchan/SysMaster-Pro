@@ -119,7 +119,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
-                data: _cpuHistory,
+                dataPoints: _cpuHistory,
                 title: 'CPU使用率',
                 lineColor: Colors.blue,
                 maxY: 100,
@@ -159,7 +159,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
-                data: _memoryHistory,
+                dataPoints: _memoryHistory,
                 title: '内存使用率',
                 lineColor: Colors.green,
                 maxY: 100,
@@ -199,7 +199,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
-                data: _diskHistory,
+                dataPoints: _diskHistory,
                 title: '磁盘使用率',
                 lineColor: Colors.orange,
                 maxY: 100,
@@ -239,7 +239,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
-                data: _networkDownloadHistory,
+                dataPoints: _networkDownloadHistory,
                 title: '下载速度',
                 lineColor: Colors.blue,
                 maxY: 50000,
@@ -250,7 +250,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
-                data: _networkUploadHistory,
+                dataPoints: _networkUploadHistory,
                 title: '上传速度',
                 lineColor: Colors.green,
                 maxY: 10000,

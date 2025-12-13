@@ -111,6 +111,6 @@ class CleanupHistoryService {
   /// Get cleanup history statistics
   Future<CleanupHistoryStats> getHistoryStats() async {
     final allHistory = await getAllHistory();
-    return CleanupHistoryStats.fromHistoryList(allHistory);
+    return CleanupHistoryStats.fromList(allHistory);
   }
 }
