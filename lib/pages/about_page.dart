@@ -1,10 +1,10 @@
-/// 文件名: about_page.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-01
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
+// 文件名: about_page.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-01
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
-/// 关于页面
+// 关于页面
 class AboutPage extends StatelessWidget {
   const AboutPage({Key? key}) : super(key: key);
   @override

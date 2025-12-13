@@ -1,13 +1,13 @@
-/// 文件名: memory_optimizer_page.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-04
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
+// 文件名: memory_optimizer_page.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-04
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/memory_cleanup_service.dart';
 import '../models/cleanup_history.dart' show CleanupLevel;
-/// 内存优化页面
+// 内存优化页面
 class MemoryOptimizerPage extends StatefulWidget {
   const MemoryOptimizerPage({Key? key}) : super(key: key);
   @override
@@ -38,7 +38,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
     _memoryMonitorService.dispose();
     super.dispose();
   }
-  /// 加载初始数据
+  // 加载初始数据
   Future<void> _loadInitialData() async {
     try {
       setState(() {
@@ -64,7 +64,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       _showErrorDialog('加载数据失败: $e');
     }
   }
-  /// 开始监控
+  // 开始监控
   void _startMonitoring() {
     // 启动内存监控服务
     _memoryMonitorService.startMonitoring(interval: 1000);
@@ -79,12 +79,12 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       _updateProcessMemoryList();
     });
   }
-  /// 停止监控
+  // 停止监控
   void _stopMonitoring() {
     _memoryMonitorService.stopMonitoring();
     _updateTimer?.cancel();
   }
-  /// 更新进程内存占用列表
+  // 更新进程内存占用列表
   Future<void> _updateProcessMemoryList() async {
     try {
       final processMemoryList =
@@ -96,7 +96,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       // 忽略更新失败
     }
   }
-  /// 清理内存
+  // 清理内存
   Future<void> _cleanupMemory(CleanupLevel level) async {
     try {
       setState(() {
@@ -115,7 +115,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       _showErrorDialog('清理内存失败: $e');
     }
   }
-  /// 优化内存分配
+  // 优化内存分配
   Future<void> _optimizeMemoryAllocation() async {
     try {
       setState(() {
@@ -134,7 +134,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       _showErrorDialog('优化内存分配失败: $e');
     }
   }
-  /// 内存碎片整理
+  // 内存碎片整理
   Future<void> _defragMemory() async {
     try {
       setState(() {
@@ -153,7 +153,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       _showErrorDialog('内存碎片整理失败: $e');
     }
   }
-  /// 显示清理结果对话框
+  // 显示清理结果对话框
   void _showCleanupResultDialog(MemoryCleanupResult result) {
     showDialog(
       context: context,
@@ -183,7 +183,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 显示优化结果对话框
+  // 显示优化结果对话框
   void _showOptimizationResultDialog(MemoryOptimizationResult result) {
     showDialog(
       context: context,
@@ -206,7 +206,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 显示碎片整理结果对话框
+  // 显示碎片整理结果对话框
   void _showDefragResultDialog(MemoryDefragResult result) {
     showDialog(
       context: context,
@@ -229,7 +229,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 显示错误对话框
+  // 显示错误对话框
   void _showErrorDialog(String message) {
     showDialog(
       context: context,
@@ -245,7 +245,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 构建内存使用情况卡片
+  // 构建内存使用情况卡片
   Widget _buildMemoryUsageCard() {
     if (_memoryUsage == null) {
       return const Center(child: CircularProgressIndicator());
@@ -310,7 +310,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 构建内存使用条
+  // 构建内存使用条
   Widget _buildMemoryBar({
     required String title,
     required int used,
@@ -343,7 +343,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ],
     );
   }
-  /// 构建内存详情项
+  // 构建内存详情项
   Widget _buildMemoryDetailItem({
     required String title,
     required String value,
@@ -362,7 +362,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ],
     );
   }
-  /// 构建内存详情卡片
+  // 构建内存详情卡片
   Widget _buildMemoryDetailsCard() {
     if (_memoryDetails == null) {
       return const SizedBox();
@@ -401,7 +401,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 构建内存模块项
+  // 构建内存模块项
   Widget _buildMemoryModuleItem({
     required int index,
     required MemoryModule module,
@@ -426,7 +426,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 构建内存清理卡片
+  // 构建内存清理卡片
   Widget _buildMemoryCleanupCard() {
     return Card(
       elevation: 2,
@@ -487,7 +487,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 构建清理按钮
+  // 构建清理按钮
   Widget _buildCleanupButton({
     required String title,
     required CleanupLevel level,
@@ -505,7 +505,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 构建操作按钮
+  // 构建操作按钮
   Widget _buildActionButton({
     required String title,
     required VoidCallback onPressed,
@@ -523,7 +523,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 构建进程内存占用列表
+  // 构建进程内存占用列表
   Widget _buildProcessMemoryList() {
     return Card(
       elevation: 2,
@@ -557,7 +557,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  /// 构建进程内存占用项
+  // 构建进程内存占用项
   Widget _buildProcessMemoryItem({required ProcessMemoryUsage process}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),

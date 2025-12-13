@@ -1,8 +1,8 @@
-/// 文件名: dashboard_page.dart
-/// 版本: 1.0.9
-/// 更新日期: 2025-12-05
-/// 作者: Sut
-/// 描述: SysMaster-Pro 仪表板页面，展示系统概览、性能指标和健康状态
+// 文件名: dashboard_page.dart
+// 版本: 1.0.9
+// 更新日期: 2025-12-05
+// 作者: Sut
+// 描述: SysMaster-Pro 仪表板页面，展示系统概览、性能指标和健康状态
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -12,7 +12,7 @@ import '../services/network_monitor_service.dart';
 import '../services/system_info_service.dart';
 import '../widgets/card_widget.dart';
 import '../utils/theme_utils.dart';
-/// 仪表盘页面
+// 仪表盘页面
 class DashboardPage extends StatefulWidget {
   const DashboardPage({Key? key}) : super(key: key);
   @override
@@ -52,7 +52,7 @@ class _DashboardPageState extends State<DashboardPage> {
     _initializeData();
     _startUpdateTimer();
   }
-  /// 初始化数据
+  // 初始化数据
   Future<void> _initializeData() async {
     await _updateSystemOverview();
     await _updateSystemHealth();
@@ -62,18 +62,18 @@ class _DashboardPageState extends State<DashboardPage> {
     _stopUpdateTimer();
     super.dispose();
   }
-  /// 启动更新定时器
+  // 启动更新定时器
   void _startUpdateTimer() {
     _updateTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _updatePerformanceData();
       _updateNetworkSpeed();
     });
   }
-  /// 停止更新定时器
+  // 停止更新定时器
   void _stopUpdateTimer() {
     _updateTimer?.cancel();
   }
-  /// 更新系统概览数据
+  // 更新系统概览数据
   Future<void> _updateSystemOverview() async {
     try {
       final systemInfoService = SystemInfoService();
@@ -103,7 +103,7 @@ class _DashboardPageState extends State<DashboardPage> {
       await logManager.logError('更新系统概览数据失败: $e', 'DashboardPage');
     }
   }
-  /// 更新系统健康状态
+  // 更新系统健康状态
   Future<void> _updateSystemHealth() async {
     try {
       final systemInfoService = SystemInfoService();
@@ -121,7 +121,7 @@ class _DashboardPageState extends State<DashboardPage> {
       await logManager.logError('更新系统健康状态失败: $e', 'DashboardPage');
     }
   }
-  /// 更新性能数据
+  // 更新性能数据
   Future<void> _updatePerformanceData() async {
     try {
       final performanceMonitor = PerformanceMonitorService();
@@ -136,7 +136,7 @@ class _DashboardPageState extends State<DashboardPage> {
       await logManager.logError('更新性能数据失败: $e', 'DashboardPage');
     }
   }
-  /// 更新网络速度
+  // 更新网络速度
   Future<void> _updateNetworkSpeed() async {
     try {
       final networkMonitor = NetworkMonitorService();
@@ -150,7 +150,7 @@ class _DashboardPageState extends State<DashboardPage> {
       await logManager.logError('更新网络速度数据失败: $e', 'DashboardPage');
     }
   }
-  /// 构建系统概览卡片
+  // 构建系统概览卡片
   Widget _buildSystemOverviewCard() {
     return CardWidget(
       title: '系统概览',
@@ -184,7 +184,7 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
     );
   }
-  /// 构建概览项
+  // 构建概览项
   Widget _buildOverviewItem({
     required String title,
     required String value,
@@ -215,7 +215,7 @@ class _DashboardPageState extends State<DashboardPage> {
       ],
     );
   }
-  /// 构建指标卡片
+  // 构建指标卡片
   Widget _buildMetricCard({
     required String title,
     required String value,
@@ -369,7 +369,7 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
     );
   }
-  /// 构建健康状态项
+  // 构建健康状态项
   Widget _buildHealthItem({
     required String title,
     required String value,

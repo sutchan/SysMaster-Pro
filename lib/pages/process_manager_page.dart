@@ -1,15 +1,15 @@
-/// 文件名: process_manager_page.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
+// 文件名: process_manager_page.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
 import 'dart:math';
 import '../providers/process_manager_provider.dart';
 import '../models/process_info.dart';
-///
+//
 class ProcessManagerPage extends StatefulWidget {
   const ProcessManagerPage({Key? key}) : super(key: key);
   @override
@@ -41,18 +41,18 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       provider.loadProcesses();
     });
   }
-  ///
+  //
   void _stopAutoRefresh() {
     _refreshTimer?.cancel();
   }
-  ///
+  //
   String _formatBytes(int bytes, int decimals) {
     if (bytes <= 0) return '0 B';
     const suffixes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
     var i = (log(bytes) / log(1024)).floor();
     return '${(bytes / pow(1024, i)).toStringAsFixed(decimals)} ${suffixes[i]}';
   }
-  ///
+  //
   void _showProcessMenu(BuildContext context, ProcessInfo process) {
     showModalBottomSheet(
       context: context,
@@ -111,7 +111,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       },
     );
   }
-  ///
+  //
   void _showProcessDetails(BuildContext context, ProcessInfo process) {
     showDialog(
       context: context,
@@ -196,7 +196,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
         return '';
     }
   }
-  ///
+  //
   void _terminateProcess(BuildContext context, ProcessInfo process) {
     showDialog(
       context: context,
@@ -224,7 +224,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       },
     );
   }
-  ///
+  //
   void _showPriorityDialog(BuildContext context, ProcessInfo process) {
     showDialog(
       context: context,
@@ -269,19 +269,19 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
         Provider.of<ProcessManagerProvider>(context, listen: false);
     provider.setProcessPriority(process.pid, priority);
   }
-  ///
+  //
   void _suspendProcess(BuildContext context, ProcessInfo process) {
     final provider =
         Provider.of<ProcessManagerProvider>(context, listen: false);
     provider.suspendProcess(process.pid);
   }
-  ///
+  //
   void _resumeProcess(BuildContext context, ProcessInfo process) {
     final provider =
         Provider.of<ProcessManagerProvider>(context, listen: false);
     provider.resumeProcess(process.pid);
   }
-  ///
+  //
   Widget _buildSortButton(
       BuildContext context, ProcessSortType sortType, String label) {
     final provider = Provider.of<ProcessManagerProvider>(context);
@@ -486,7 +486,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       ),
     );
   }
-  /// 构建进程详情面板
+  // 构建进程详情面板
   Widget _buildProcessDetails(ProcessInfo process) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
@@ -560,7 +560,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       ),
     );
   }
-  /// 构建详情分组
+  // 构建详情分组
   Widget _buildDetailSection(String title, List<Widget> children) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,29 +1,29 @@
-/// 文件名: process_info.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-01
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
-///
+// 文件名: process_info.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-01
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
+//
 class ProcessInfo {
-  /// ID
+  // ID
   final int pid;
-  ///
+  //
   final String name;
-  ///
+  //
   final String path;
-  /// CPU使用率
+  // CPU使用率
   final double cpuUsage;
-  /// 内存使用率
+  // 内存使用率
   final int memoryUsage;
-  /// 进程状态
+  // 进程状态
   final ProcessStatus status;
-  /// 进程优先级
+  // 进程优先级
   final ProcessPriority priority;
-  ///
+  //
   final DateTime startTime;
-  ///
+  //
   final String username;
-  ///
+  //
   final String description;
   ProcessInfo({
     required this.pid,
@@ -38,7 +38,7 @@ class ProcessInfo {
     required this.description,
   });
 }
-///
+//
 enum ProcessStatus {
   running, // 运行中
   suspended, // 已暂停
@@ -46,7 +46,7 @@ enum ProcessStatus {
   zombie, // 僵尸进程
   unknown, // 未知
 }
-///
+//
 enum ProcessPriority {
   realtime, // 实时
   high, // 高
@@ -56,17 +56,17 @@ enum ProcessPriority {
   low, // 低
   idle, // 空闲
 }
-///
+//
 class ProcessGroup {
-  /// 进程组名称
+  // 进程组名称
   final String name;
-  /// 进程数量
+  // 进程数量
   final int processCount;
-  /// CPU使用率
+  // CPU使用率
   final double cpuUsage;
-  /// 内存使用率
+  // 内存使用率
   final int memoryUsage;
-  /// 进程列表
+  // 进程列表
   final List<ProcessInfo> processes;
   ProcessGroup({
     required this.name,
@@ -76,19 +76,19 @@ class ProcessGroup {
     required this.processes,
   });
 }
-///
+//
 class ProcessResourceStats {
-  ///
+  //
   final int totalProcesses;
-  /// 运行中的进程数量
+  // 运行中的进程数量
   final int runningProcesses;
-  /// 总CPU使用率
+  // 总CPU使用率
   final double totalCpuUsage;
-  /// 总内存使用率
+  // 总内存使用率
   final int totalMemoryUsage;
-  /// 可用内存
+  // 可用内存
   final int availableMemory;
-  /// 总内存
+  // 总内存
   final int totalMemory;
   ProcessResourceStats({
     required this.totalProcesses,
@@ -99,17 +99,17 @@ class ProcessResourceStats {
     required this.totalMemory,
   });
 }
-///
+//
 class ProcessRiskAssessment {
-  ///
+  //
   final String riskLevel;
-  ///
+  //
   final int riskScore;
-  ///
+  //
   final String description;
-  ///
+  //
   final List<String> riskFactors;
-  ///
+  //
   final List<String> recommendations;
   ProcessRiskAssessment({
     required this.riskLevel,
@@ -119,23 +119,23 @@ class ProcessRiskAssessment {
     required this.recommendations,
   });
 }
-///
+//
 class ResourceUsageAnalysis {
-  /// CPU
+  // CPU
   final List<double> cpuUsageTrend;
-  ///
+  //
   final List<int> memoryUsageTrend;
-  /// IO
+  // IO
   final List<int> diskIoTrend;
-  /// IO
+  // IO
   final List<int> networkIoTrend;
-  /// CPU峰值使用率
+  // CPU峰值使用率
   final double peakCpuUsage;
-  /// 内存峰值使用率
+  // 内存峰值使用率
   final int peakMemoryUsage;
-  /// CPU平均使用率
+  // CPU平均使用率
   final double averageCpuUsage;
-  /// 内存平均使用率
+  // 内存平均使用率
   final int averageMemoryUsage;
   ResourceUsageAnalysis({
     required this.cpuUsageTrend,
@@ -148,17 +148,17 @@ class ResourceUsageAnalysis {
     required this.averageMemoryUsage,
   });
 }
-///
+//
 class ProcessModule {
-  ///
+  //
   final String name;
-  ///
+  //
   final String path;
-  ///
+  //
   final int size;
-  ///
+  //
   final String version;
-  ///
+  //
   final String description;
   ProcessModule({
     required this.name,
@@ -168,26 +168,26 @@ class ProcessModule {
     required this.description,
   });
 }
-///
+//
 class DependencyTreeItem {
-  /// 模块信息
+  // 模块信息
   final ProcessModule module;
-  /// 子依赖项
+  // 子依赖项
   final List<DependencyTreeItem> children;
   DependencyTreeItem({
     required this.module,
     this.children = const [],
   });
 }
-///
+//
 class DependencyAnalysis {
-  /// 正常依赖项
+  // 正常依赖项
   final List<ProcessModule> normalDependencies;
-  /// 缺失依赖项
+  // 缺失依赖项
   final List<ProcessModule> missingDependencies;
-  /// 可疑依赖项
+  // 可疑依赖项
   final List<ProcessModule> suspiciousDependencies;
-  /// 依赖树
+  // 依赖树
   final List<DependencyTreeItem> dependencyTree;
   DependencyAnalysis({
     required this.normalDependencies,
@@ -196,30 +196,30 @@ class DependencyAnalysis {
     required this.dependencyTree,
   });
 }
-///
+//
 class ProcessDetail {
-  ///
+  //
   final ProcessInfo basicInfo;
-  ///
+  //
   final Map<String, dynamic> detailedInfo;
   ProcessDetail({
     required this.basicInfo,
     this.detailedInfo = const {},
   });
 }
-///
+//
 class ProcessReport {
-  ///
+  //
   final DateTime generatedAt;
-  ///
+  //
   final ProcessInfo processInfo;
-  ///
+  //
   final ProcessDetail processDetail;
-  ///
+  //
   final ProcessRiskAssessment riskAssessment;
-  ///
+  //
   final ResourceUsageAnalysis resourceUsage;
-  ///
+  //
   final DependencyAnalysis dependencyAnalysis;
   ProcessReport({
     required this.generatedAt,

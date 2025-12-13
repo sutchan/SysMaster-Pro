@@ -1,16 +1,16 @@
-/// 文件名: system_optimization.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-02
-/// 作者: Sut
-/// 描述: System optimization models
-/// Visual effects level enumeration
+// 文件名: system_optimization.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: System optimization models
+// Visual effects level enumeration
 enum VisualEffectsLevel {
   full, // Full visual effects
   basic, // Basic visual effects
   minimal, // Minimal visual effects
   off, // No visual effects
 }
-/// Visual effects settings model
+// Visual effects settings model
 class VisualEffectsSettings {
   final bool enabled;
   final VisualEffectsLevel level;
@@ -27,7 +27,7 @@ class VisualEffectsSettings {
     required this.smoothScrolling,
   });
 }
-/// Power plan model
+// Power plan model
 class PowerPlan {
   final String id;
   final String name;
@@ -38,7 +38,7 @@ class PowerPlan {
     required this.description,
   });
 }
-/// Power settings model
+// Power settings model
 class PowerSettings {
   final String currentPlan;
   final List<PowerPlan> plans;
@@ -47,7 +47,7 @@ class PowerSettings {
     required this.plans,
   });
 }
-/// Startup app model
+// Startup app model
 class StartupApp {
   final String id;
   final String name;
@@ -62,7 +62,7 @@ class StartupApp {
     required this.delay,
   });
 }
-/// System protection settings model
+// System protection settings model
 class SystemProtectionSettings {
   final bool enabled;
   final int diskSpaceUsage;
@@ -73,7 +73,7 @@ class SystemProtectionSettings {
     required this.restorePoints,
   });
 }
-/// System settings model
+// System settings model
 class SystemSettings {
   final VisualEffectsSettings visualEffects;
   final PowerSettings powerSettings;
@@ -88,7 +88,7 @@ class SystemSettings {
     required this.systemProtection,
   });
 }
-///
+//
 class OptimizationSuggestion {
   final String id;
   final String title;
@@ -105,7 +105,7 @@ class OptimizationSuggestion {
     required this.category,
   });
 }
-///
+//
 class OptimizationResult {
   final bool success;
   final String message;
@@ -122,7 +122,7 @@ class OptimizationResult {
     required this.timestamp,
   });
 }
-/// 启动项模型
+// 启动项模型
 class StartupItem {
   final String id;
   final String name;
@@ -137,7 +137,7 @@ class StartupItem {
     required this.delay,
   });
 }
-/// 服务状态枚举
+// 服务状态枚举
 enum ServiceStatus {
   running,
   stopped,
@@ -145,14 +145,14 @@ enum ServiceStatus {
   starting,
   stopping,
 }
-///
+//
 enum ServiceStartupType {
   automatic,
   manual,
   disabled,
   delayedAutomatic,
 }
-/// 服务项模型
+// 服务项模型
 class ServiceItem {
   final String id;
   final String name;
@@ -175,7 +175,7 @@ class ServiceItem {
     this.processId,
   });
 }
-/// 网络适配器模型
+// 网络适配器模型
 class NetworkAdapter {
   final String name;
   final String description;
@@ -192,7 +192,7 @@ class NetworkAdapter {
     required this.speed,
   });
 }
-///
+//
 class NetworkInfo {
   final bool isConnected;
   final String networkType;
@@ -211,7 +211,7 @@ class NetworkInfo {
     required this.adapters,
   });
 }
-///
+//
 enum SettingCategory {
   visualEffects,
   powerSettings,
@@ -219,7 +219,7 @@ enum SettingCategory {
   scheduledTasks,
   systemProtection,
 }
-///
+//
 class OptimizationBackup {
   final String id;
   final DateTime timestamp;

@@ -1,29 +1,29 @@
-/// 文件名: cleanup_history_service.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-01
-/// 作者: Sut
-/// 描述: 清理历史管理服务，用于管理系统清理操作的历史记录
+// 文件名: cleanup_history_service.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-01
+// 作者: Sut
+// 描述: 清理历史管理服务，用于管理系统清理操作的历史记录
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import '../models/cleanup_history.dart';
 import '../modules/log_manager.dart';
-/// 清理历史管理服务，用于管理系统清理操作的历史记录
+// 清理历史管理服务，用于管理系统清理操作的历史记录
 class CleanupHistoryService {
   static final CleanupHistoryService _instance =
       CleanupHistoryService._internal();
   factory CleanupHistoryService() => _instance;
   CleanupHistoryService._internal();
-  /// Maximum number of history records to keep
+  // Maximum number of history records to keep
   static const int _maxHistoryCount = 100;
-  /// Name of the history file
+  // Name of the history file
   static const String _historyFileName = 'cleanup_history.json';
-  /// Get the history file path
+  // Get the history file path
   Future<File> _getHistoryFile() async {
     final directory = await getApplicationDocumentsDirectory();
     return File('${directory.path}/$_historyFileName');
   }
-  /// Save cleanup history record
+  // Save cleanup history record
   Future<bool> saveHistory(CleanupHistory history) async {
     try {
       final file = await _getHistoryFile();
@@ -44,7 +44,7 @@ class CleanupHistoryService {
       return false;
     }
   }
-  /// Get all cleanup history records
+  // Get all cleanup history records
   Future<List<CleanupHistory>> getAllHistory() async {
     try {
       final file = await _getHistoryFile();
@@ -65,12 +65,12 @@ class CleanupHistoryService {
       return [];
     }
   }
-  /// Get cleanup history by type
+  // Get cleanup history by type
   Future<List<CleanupHistory>> getHistoryByType(CleanupType type) async {
     final allHistory = await getAllHistory();
     return allHistory.where((h) => h.type == type).toList();
   }
-  /// Get cleanup history by date range
+  // Get cleanup history by date range
   Future<List<CleanupHistory>> getHistoryByDateRange(
       DateTime startDate, DateTime endDate) async {
     final allHistory = await getAllHistory();
@@ -79,7 +79,7 @@ class CleanupHistoryService {
             h.timestamp.isAfter(startDate) && h.timestamp.isBefore(endDate))
         .toList();
   }
-  /// Delete a specific cleanup history record
+  // Delete a specific cleanup history record
   Future<bool> deleteHistory(String id) async {
     try {
       final file = await _getHistoryFile();
@@ -94,7 +94,7 @@ class CleanupHistoryService {
       return false;
     }
   }
-  /// Clear all cleanup history records
+  // Clear all cleanup history records
   Future<bool> clearAllHistory() async {
     try {
       final file = await _getHistoryFile();
@@ -108,7 +108,7 @@ class CleanupHistoryService {
       return false;
     }
   }
-  /// Get cleanup history statistics
+  // Get cleanup history statistics
   Future<CleanupHistoryStats> getHistoryStats() async {
     final allHistory = await getAllHistory();
     return CleanupHistoryStats.fromList(allHistory);

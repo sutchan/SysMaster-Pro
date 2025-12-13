@@ -1,14 +1,14 @@
-/// 文件名: network_monitor_page.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
+// 文件名: network_monitor_page.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../models/network_info.dart';
 import '../services/network_monitor_service.dart';
 import '../modules/log_manager.dart';
-/// 网络监控页面
+// 网络监控页面
 class NetworkMonitorPage extends StatefulWidget {
   const NetworkMonitorPage({super.key});
   @override
@@ -43,7 +43,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       });
     });
   }
-  /// 加载历史数据
+  // 加载历史数据
   Future<void> _loadHistoricalData() async {
     try {
       await _networkMonitorService.getNetworkTraffic(_selectedTimeRange);
@@ -53,7 +53,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       await logManager.logError('加载历史数据失败: $e', 'NetworkMonitorPage');
     }
   }
-  /// 加载网络连接
+  // 加载网络连接
   Future<void> _loadNetworkConnections() async {
     try {
       final connections = await _networkMonitorService.getNetworkConnections();
@@ -65,7 +65,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       await logManager.logError('加载网络连接失败: $e', 'NetworkMonitorPage');
     }
   }
-  /// 加载网络适配器
+  // 加载网络适配器
   Future<void> _loadNetworkAdapters() async {
     try {
       final adapters = await _networkMonitorService.getNetworkAdapters();
@@ -77,7 +77,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       await logManager.logError('加载网络适配器失败: $e', 'NetworkMonitorPage');
     }
   }
-  /// 构建时间范围选择器
+  // 构建时间范围选择器
   Widget _buildTimeRangeSelector() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -106,7 +106,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       ),
     );
   }
-  /// 获取时间范围文本
+  // 获取时间范围文本
   String _getTimeRangeText(TimeRange range) {
     switch (range) {
       case TimeRange.lastMinute:
@@ -121,7 +121,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
         return '1天';
     }
   }
-  /// 构建网络速度图表
+  // 构建网络速度图表
   Widget _buildNetworkSpeedChart() {
     if (_historicalSpeedData.isEmpty) {
       return const Center(child: Text('暂无数据'));
@@ -206,7 +206,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       ),
     );
   }
-  /// 构建网络连接列表
+  // 构建网络连接列表
   Widget _buildNetworkConnectionsList() {
     return Expanded(
       child: Card(
@@ -250,7 +250,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       ),
     );
   }
-  /// 构建网络适配器列表
+  // 构建网络适配器列表
   Widget _buildNetworkAdaptersList() {
     return Expanded(
       child: Card(

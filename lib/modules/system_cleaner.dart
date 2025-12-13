@@ -1,13 +1,13 @@
-/// 文件名: system_cleaner.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: 系统清理模块，用于清理系统垃圾文件和优化磁盘空间
+// 文件名: system_cleaner.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 系统清理模块，用于清理系统垃圾文件和优化磁盘空间
 import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
-/// 系统清理服务类
+// 系统清理服务类
 class SystemCleaner {
   // 单例模式实现
   static final SystemCleaner _instance = SystemCleaner._internal();
@@ -17,18 +17,18 @@ class SystemCleaner {
   final LogManager _logManager = LogManager();
   // 清理进度回调
   void Function(double)? _cleanupProgressCallback;
-  /// 初始化系统清理模块
+  // 初始化系统清理模块
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing system cleaner...', 'SystemCleaner');
     await _logManager.logInfo(
         'System cleaner initialized successfully', 'SystemCleaner');
   }
-  /// 设置清理进度回调
+  // 设置清理进度回调
   void setProgressCallback(void Function(double) callback) {
     _cleanupProgressCallback = callback;
   }
-  /// 扫描垃圾文件
+  // 扫描垃圾文件
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
     await _logManager.logInfo(
         'Starting junk file scan with types: $junkTypes', 'SystemCleaner');
@@ -49,7 +49,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 按类型扫描垃圾文件
+  // 按类型扫描垃圾文件
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -94,7 +94,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 扫描Windows临时文件夹
+  // 扫描Windows临时文件夹
   Future<List<JunkFile>> _scanWindowsTempFiles() async {
     final List<JunkFile> files = [];
     try {
@@ -128,7 +128,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 扫描缓存文件
+  // 扫描缓存文件
   Future<List<JunkFile>> _scanCacheFiles() async {
     final List<JunkFile> files = [];
     try {
@@ -167,7 +167,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 扫描日志文件
+  // 扫描日志文件
   Future<List<JunkFile>> _scanLogFiles() async {
     final List<JunkFile> files = [];
     try {
@@ -206,7 +206,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 扫描浏览器缓存
+  // 扫描浏览器缓存
   Future<List<JunkFile>> _scanBrowserCache() async {
     final List<JunkFile> files = [];
     try {
@@ -249,7 +249,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 扫描系统更新临时文件
+  // 扫描系统更新临时文件
   Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
     final List<JunkFile> files = [];
     try {
@@ -284,7 +284,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 扫描应用程序临时文件
+  // 扫描应用程序临时文件
   Future<List<JunkFile>> _scanAppTempFiles() async {
     final List<JunkFile> files = [];
     try {
@@ -320,7 +320,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 扫描诊断日志
+  // 扫描诊断日志
   Future<List<JunkFile>> _scanDiagnosticLogs() async {
     final List<JunkFile> files = [];
     try {
@@ -354,12 +354,12 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 扫描事件日志
+  // 扫描事件日志
   Future<List<JunkFile>> _scanEventLogs() async {
     // 事件日志需要通过Windows API访问，这里返回空列表
     return [];
   }
-  /// 扫描下载缓存
+  // 扫描下载缓存
   Future<List<JunkFile>> _scanDownloadCache() async {
     final List<JunkFile> files = [];
     try {
@@ -394,7 +394,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 清理垃圾文件
+  // 清理垃圾文件
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
         'Starting cleanup of ${junkFiles.length} junk files', 'SystemCleaner');
@@ -458,7 +458,7 @@ class SystemCleaner {
       );
     }
   }
-  /// 清空回收站
+  // 清空回收站
   Future<CleanupResult> emptyRecycleBin() async {
     await _logManager.logInfo('Emptying recycle bin...', 'SystemCleaner');
     final startTime = DateTime.now();
@@ -512,7 +512,7 @@ class SystemCleaner {
       );
     }
   }
-  /// 获取磁盘使用情况
+  // 获取磁盘使用情况
   Future<DiskUsage> getDiskUsage(String driveLetter) async {
     await _logManager.logInfo(
         'Getting disk usage for $driveLetter', 'SystemCleaner');
@@ -564,7 +564,7 @@ class SystemCleaner {
       );
     }
   }
-  /// 查找大文件
+  // 查找大文件
   Future<List<LargeFile>> findLargeFiles(String driveLetter,
       {int minSizeBytes = 100000000}) async {
     await _logManager.logInfo(
@@ -626,7 +626,7 @@ class SystemCleaner {
       return [];
     }
   }
-  /// 关闭系统清理模块
+  // 关闭系统清理模块
   Future<void> close() async {
     await _logManager.logInfo('Closing system cleaner...', 'SystemCleaner');
     await _logManager.logInfo(

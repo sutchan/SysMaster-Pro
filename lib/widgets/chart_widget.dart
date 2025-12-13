@@ -1,23 +1,23 @@
-/// 文件名: chart_widget.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-12
-/// 作者: Sut
-/// 描述: 图表组件，提供简单的折线图功能
+// 文件名: chart_widget.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-12
+// 作者: Sut
+// 描述: 图表组件，提供简单的折线图功能
 
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
-/// 简单折线图组件
+// 简单折线图组件
 class SimpleLineChart extends StatelessWidget {
-  /// 图表标题
+  // 图表标题
   final String title;
-  /// 数据点列表
+  // 数据点列表
   final List<double> dataPoints;
-  /// Y轴最大值
+  // Y轴最大值
   final double maxY;
-  /// 图表高度
+  // 图表高度
   final double height;
-  /// 图表颜色
+  // 图表颜色
   final Color lineColor;
 
   const SimpleLineChart({
@@ -49,10 +49,10 @@ class SimpleLineChart extends StatelessWidget {
               Expanded(
                 child: LineChart(
                   LineChartData(
-                    gridData: FlGridData(show: true),
+                    gridData: const FlGridData(show: true),
                     titlesData: FlTitlesData(
                       show: true,
-                      bottomTitles: AxisTitles(
+                      bottomTitles: const AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
                           reservedSize: 30,
@@ -81,7 +81,7 @@ class SimpleLineChart extends StatelessWidget {
                         color: lineColor,
                         barWidth: 2,
                         isStrokeCapRound: true,
-                        dotData: FlDotData(show: false),
+                        dotData: const FlDotData(show: false),
                         belowBarData: BarAreaData(show: false),
                       ),
                     ],

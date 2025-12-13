@@ -1,10 +1,10 @@
-/// 文件名: system_optimization_page.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
+// 文件名: system_optimization_page.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
-/// 系统优化页面，用于提供系统优化功能
+// 系统优化页面，用于提供系统优化功能
 class SystemOptimizationPage extends StatelessWidget {
   const SystemOptimizationPage({Key? key}) : super(key: key);
   @override
@@ -59,7 +59,7 @@ class SystemOptimizationPage extends StatelessWidget {
       ),
     );
   }
-  /// 构建优化评分卡片
+  // 构建优化评分卡片
   Widget _buildOptimizationScoreCard() {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -115,7 +115,7 @@ class SystemOptimizationPage extends StatelessWidget {
       ),
     );
   }
-  /// 构建优化选项列表
+  // 构建优化选项列表
   Widget _buildOptimizationOptions() {
     final optimizationOptions = [
       {
@@ -212,7 +212,7 @@ class SystemOptimizationPage extends StatelessWidget {
       }).toList(),
     );
   }
-  /// 显示优化对话框
+  // 显示优化对话框
   void _showOptimizationDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -242,7 +242,7 @@ class SystemOptimizationPage extends StatelessWidget {
       ),
     );
   }
-  /// 显示优化进度对话框
+  // 显示优化进度对话框
   void _showOptimizationProgressDialog(BuildContext context) {
     showDialog(
       context: context,

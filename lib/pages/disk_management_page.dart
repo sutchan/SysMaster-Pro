@@ -1,15 +1,15 @@
-/// 文件名: disk_management_page.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-04
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
+// 文件名: disk_management_page.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-04
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
 import '../services/disk_analyzer_service.dart';
 import '../services/system_info_service.dart';
 import '../modules/log_manager.dart';
 import '../models/disk_info.dart';
-/// 磁盘管理页面
+// 磁盘管理页面
 class DiskManagementPage extends StatefulWidget {
   const DiskManagementPage({super.key});
   @override
@@ -52,7 +52,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     _tabController.dispose();
     super.dispose();
   }
-  /// 加载磁盘列表
+  // 加载磁盘列表
   Future<void> _loadDisks() async {
     try {
       final disks = await _systemInfoService.getDisks();
@@ -67,7 +67,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('加载磁盘列表失败: $e', 'DiskManagementPage');
     }
   }
-  /// 格式化文件大小
+  // 格式化文件大小
   String _formatFileSize(int size) {
     if (size < 1024) {
       return '$size B';
@@ -79,7 +79,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
     }
   }
-  /// 开始目录分析
+  // 开始目录分析
   Future<void> _startDirectoryAnalysis() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -114,7 +114,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('目录分析失败: $e', 'DiskManagementPage');
     }
   }
-  /// 开始大文件查找
+  // 开始大文件查找
   Future<void> _startLargeFileSearch() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -150,7 +150,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('大文件查找失败: $e', 'DiskManagementPage');
     }
   }
-  /// 开始重复文件查找
+  // 开始重复文件查找
   Future<void> _startDuplicateFileSearch() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -185,7 +185,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('重复文件查找失败: $e', 'DiskManagementPage');
     }
   }
-  /// 开始文件类型分析
+  // 开始文件类型分析
   Future<void> _startFileTypeAnalysis() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -220,7 +220,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('文件类型分析失败: $e', 'DiskManagementPage');
     }
   }
-  /// 获取文件分类名称
+  // 获取文件分类名称
   String _getFileCategoryName(FileTypeCategory category) {
     switch (category) {
       case FileTypeCategory.document:

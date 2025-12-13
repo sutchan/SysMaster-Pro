@@ -1,8 +1,8 @@
-/// 文件名: memory_cleanup_service.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: 内存清理和监控服务，用于监控内存使用情况和执行内存清理操作
+// 文件名: memory_cleanup_service.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 内存清理和监控服务，用于监控内存使用情况和执行内存清理操作
 import 'dart:async';
 import 'dart:math';
 import '../modules/log_manager.dart';
@@ -10,7 +10,7 @@ import '../models/cleanup_history.dart'
     show CleanupLevel, CleanupType, CleanupHistory;
 import 'cleanup_history_service.dart';
 import 'package:process_run/process_run.dart';
-/// 内存使用情况类
+// 内存使用情况类
 class MemoryUsage {
   final int totalPhysical;
   final int freePhysical;
@@ -18,10 +18,10 @@ class MemoryUsage {
   final int totalVirtual;
   final int freeVirtual;
   final int usedVirtual;
-  /// 物理内存使用率百分比
+  // 物理内存使用率百分比
   double get physicalUsagePercent =>
       totalPhysical > 0 ? (usedPhysical / totalPhysical) * 100 : 0.0;
-  /// 虚拟内存使用率百分比
+  // 虚拟内存使用率百分比
   double get virtualUsagePercent =>
       totalVirtual > 0 ? (usedVirtual / totalVirtual) * 100 : 0.0;
   MemoryUsage({
@@ -32,7 +32,7 @@ class MemoryUsage {
     required this.freeVirtual,
     required this.usedVirtual,
   });
-  /// 创建空的 MemoryUsage 对象
+  // 创建空的 MemoryUsage 对象
   factory MemoryUsage.empty() {
     return MemoryUsage(
       totalPhysical: 0,
@@ -43,7 +43,7 @@ class MemoryUsage {
       usedVirtual: 0,
     );
   }
-  /// 格式化字节大小
+  // 格式化字节大小
   static String formatSize(int bytes) {
     if (bytes == 0) return '0 B';
     final units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -60,16 +60,16 @@ class MemoryUsage {
     return 'MemoryUsage{totalPhysical: $totalPhysical, freePhysical: $freePhysical, usedPhysical: $usedPhysical, totalVirtual: $totalVirtual, freeVirtual: $freeVirtual, usedVirtual: $usedVirtual}';
   }
 }
-/// 内存详情类
+// 内存详情类
 class MemoryDetails {
   final List<MemoryModule> memoryModules;
   MemoryDetails({required this.memoryModules});
-  /// 总物理内存大小
+  // 总物理内存大小
   int get totalPhysicalMemory {
     return memoryModules.fold(0, (sum, module) => sum + module.capacity);
   }
 }
-/// 内存模块类
+// 内存模块类
 class MemoryModule {
   final int capacity;
   final String manufacturer;
@@ -82,7 +82,7 @@ class MemoryModule {
     required this.speed,
   });
 }
-/// 进程内存占用类
+// 进程内存占用类
 class ProcessMemoryUsage {
   final String name;
   final int pid;
@@ -93,7 +93,7 @@ class ProcessMemoryUsage {
     required this.memoryUsage,
   });
 }
-/// 内存清理结果类
+// 内存清理结果类
 class MemoryCleanupResult {
   final bool success;
   final int freedMemory;
@@ -110,7 +110,7 @@ class MemoryCleanupResult {
     required this.cleanupLevel,
   });
 }
-/// 内存优化结果类
+// 内存优化结果类
 class MemoryOptimizationResult {
   final bool success;
   final String message;
@@ -119,7 +119,7 @@ class MemoryOptimizationResult {
     required this.message,
   });
 }
-/// 内存碎片整理结果类
+// 内存碎片整理结果类
 class MemoryDefragResult {
   final bool success;
   final String message;
@@ -128,7 +128,7 @@ class MemoryDefragResult {
     required this.message,
   });
 }
-/// 定时清理设置类
+// 定时清理设置类
 class ScheduledCleanupSettings {
   final Duration interval;
   final CleanupLevel cleanupLevel;
@@ -143,20 +143,20 @@ class ScheduledCleanupSettings {
     return 'ScheduledCleanupSettings{interval: $interval, cleanupLevel: $cleanupLevel, enabled: $enabled}';
   }
 }
-/// 内存监控服务类
+// 内存监控服务类
 class MemoryMonitorService {
   static final MemoryMonitorService _instance =
       MemoryMonitorService._internal();
-  /// 工厂构造函数，返回单例实例
+  // 工厂构造函数，返回单例实例
   factory MemoryMonitorService() {
     return _instance;
   }
-  /// 私有构造函数
+  // 私有构造函数
   MemoryMonitorService._internal();
   Timer? _monitorTimer;
   final StreamController<MemoryUsage> _memoryUsageStreamController =
       StreamController<MemoryUsage>.broadcast();
-  /// 获取内存使用情况
+  // 获取内存使用情况
   Future<MemoryUsage> getMemoryUsage() async {
     try {
       // 使用 wmic 命令获取内存信息
@@ -208,7 +208,7 @@ class MemoryMonitorService {
       return MemoryUsage.empty();
     }
   }
-  /// 获取内存详情
+  // 获取内存详情
   Future<MemoryDetails> getMemoryDetails() async {
     try {
       // 使用 wmic 命令获取内存模块信息
@@ -255,7 +255,7 @@ class MemoryMonitorService {
       return MemoryDetails(memoryModules: []);
     }
   }
-  /// 获取进程内存占用列表
+  // 获取进程内存占用列表
   Future<List<ProcessMemoryUsage>> getProcessMemoryUsage() async {
     try {
       // 使用 tasklist 命令获取进程信息
@@ -291,7 +291,7 @@ class MemoryMonitorService {
       return [];
     }
   }
-  /// 解析 CSV 行
+  // 解析 CSV 行
   List<String> _parseCsvLine(String line) {
     final parts = <String>[];
     final buffer = StringBuffer();
@@ -310,7 +310,7 @@ class MemoryMonitorService {
     parts.add(buffer.toString());
     return parts;
   }
-  /// 开始监控内存使用情况
+  // 开始监控内存使用情况
   void startMonitoring({int interval = 1000}) {
     stopMonitoring();
     _monitorTimer =
@@ -319,32 +319,32 @@ class MemoryMonitorService {
       _memoryUsageStreamController.add(memoryUsage);
     });
   }
-  /// 停止监控内存使用情况
+  // 停止监控内存使用情况
   void stopMonitoring() {
     _monitorTimer?.cancel();
     _monitorTimer = null;
   }
-  /// 获取内存使用情况流
+  // 获取内存使用情况流
   Stream<MemoryUsage> get memoryUsageStream {
     return _memoryUsageStreamController.stream;
   }
-  /// 释放资源
+  // 释放资源
   void dispose() {
     stopMonitoring();
     _memoryUsageStreamController.close();
   }
 }
-/// 内存清理服务类
+// 内存清理服务类
 class MemoryCleanupService {
   static final MemoryCleanupService _instance =
       MemoryCleanupService._internal();
-  /// 工厂构造函数，返回单例实例
+  // 工厂构造函数，返回单例实例
   factory MemoryCleanupService() {
     return _instance;
   }
-  /// 私有构造函数
+  // 私有构造函数
   MemoryCleanupService._internal();
-  /// 清理内存
+  // 清理内存
   Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level) async {
     try {
       final startTime = DateTime.now();
@@ -412,14 +412,14 @@ class MemoryCleanupService {
       );
     }
   }
-  /// 生成唯一ID
+  // 生成唯一ID
   String _generateId() {
     final random = Random();
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final randomNumber = random.nextInt(10000);
     return '${timestamp}_$randomNumber';
   }
-  /// 快速清理内存
+  // 快速清理内存
   Future<void> _quickCleanup() async {
     try {
       // 刷新DNS缓存
@@ -439,7 +439,7 @@ class MemoryCleanupService {
       LogManager().logError('快速清理失败: $e', 'MemoryCleanupService');
     }
   }
-  /// 标准清理内存
+  // 标准清理内存
   Future<void> _mediumCleanup() async {
     try {
       // 先执行快速清理
@@ -455,7 +455,7 @@ class MemoryCleanupService {
       LogManager().logError('标准清理失败: $e', 'MemoryCleanupService');
     }
   }
-  /// 深度清理内存
+  // 深度清理内存
   Future<void> _deepCleanup() async {
     try {
       // 先执行快速清理
@@ -477,7 +477,7 @@ class MemoryCleanupService {
       LogManager().logError('深度清理失败: $e', 'MemoryCleanupService');
     }
   }
-  /// 优化内存分配
+  // 优化内存分配
   Future<MemoryOptimizationResult> optimizeMemoryAllocation() async {
     try {
       // 启用自动页面文件管理
@@ -505,7 +505,7 @@ class MemoryCleanupService {
       );
     }
   }
-  /// 内存碎片整理
+  // 内存碎片整理
   Future<MemoryDefragResult> defragMemory() async {
     try {
       // 运行磁盘碎片整理
@@ -539,7 +539,7 @@ class MemoryCleanupService {
       );
     }
   }
-  /// 设置定时清理
+  // 设置定时清理
   void setScheduledCleanup(ScheduledCleanupSettings settings) {
     // 定时清理设置实现
     LogManager().logInfo('定时清理设置已更新: $settings', 'MemoryCleanupService');

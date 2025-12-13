@@ -1,10 +1,10 @@
-/// 文件名: task_scheduler.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-02
-/// 作者: Sut
-/// 描述: Task scheduler models
+// 文件名: task_scheduler.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: Task scheduler models
 import 'package:flutter/material.dart'; // TimeOfDay
-/// Task schedule type enumeration
+// Task schedule type enumeration
 enum TaskScheduleType {
   daily, // Daily
   weekly, // Weekly
@@ -13,7 +13,7 @@ enum TaskScheduleType {
   onLogon, // On logon
   onStartup, // On startup
 }
-/// Task day enumeration
+// Task day enumeration
 enum TaskDay {
   monday, // Monday
   tuesday, // Tuesday
@@ -23,7 +23,7 @@ enum TaskDay {
   saturday, // Saturday
   sunday, // Sunday
 }
-/// Task schedule model
+// Task schedule model
 class TaskSchedule {
   final TaskScheduleType type; // Schedule type
   final List<TaskDay> days; // Days for weekly schedule
@@ -44,7 +44,7 @@ class TaskSchedule {
     this.stopAfterDuration,
   });
 }
-/// Task execution status enumeration
+// Task execution status enumeration
 enum TaskExecutionStatus {
   pending, // Pending
   running, // Running
@@ -53,7 +53,7 @@ enum TaskExecutionStatus {
   canceled, // Canceled
   skipped, // Skipped
 }
-/// Task execution result model
+// Task execution result model
 class TaskExecutionResult {
   final String id; // Result ID
   final String taskId; // Task ID
@@ -76,7 +76,7 @@ class TaskExecutionResult {
     this.metrics,
   });
 }
-/// Task dependency model
+// Task dependency model
 class TaskDependency {
   final String taskId; // Dependency task ID
   final bool waitForCompletion; // Wait for completion
@@ -87,7 +87,7 @@ class TaskDependency {
     this.continueOnFailure = false,
   });
 }
-/// Task trigger model
+// Task trigger model
 class TaskTrigger {
   final String type; // Trigger type
   final Map<String, dynamic> parameters; // Trigger parameters
@@ -96,7 +96,7 @@ class TaskTrigger {
     required this.parameters,
   });
 }
-/// Scheduled task model
+// Scheduled task model
 class ScheduledTask {
   final String id; // Task ID
   final String name; // Task name
@@ -133,7 +133,7 @@ class ScheduledTask {
     this.lastExecutionResult,
   });
 }
-/// Task execution log model
+// Task execution log model
 class TaskExecutionLog {
   final String id; // Log ID
   final String taskId; // Task ID
@@ -152,7 +152,7 @@ class TaskExecutionLog {
     this.details,
   });
 }
-/// Task category model
+// Task category model
 class TaskCategory {
   final String id; // Category ID
   final String name; // Category name
@@ -167,14 +167,14 @@ class TaskCategory {
     this.taskCount = 0,
   });
 }
-/// Task priority enumeration
+// Task priority enumeration
 enum TaskPriority {
   low, // Low priority
   normal, // Normal priority
   high, // High priority
   critical, // Critical priority
 }
-/// Task execution context model
+// Task execution context model
 class TaskExecutionContext {
   final String executionId; // Execution ID
   final String taskId; // Task ID

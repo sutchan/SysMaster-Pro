@@ -1,26 +1,26 @@
-/// 文件名: disk_analyzer_service.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-04
-/// 作者: Sut
-/// 描述: 磁盘分析服务，用于目录分析、大文件检测、重复文件查找和文件类型分析
+// 文件名: disk_analyzer_service.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-04
+// 作者: Sut
+// 描述: 磁盘分析服务，用于目录分析、大文件检测、重复文件查找和文件类型分析
 import 'dart:io';
 import 'package:path/path.dart' as path;
 import '../models/disk_info.dart';
-/// 磁盘分析操作的进度回调
+// 磁盘分析操作的进度回调
 typedef ProgressCallback = void Function(int current, int total, String status);
-/// 磁盘分析服务，用于分析磁盘使用情况
-/// 实现了单例模式，提供目录分析、大文件检测、重复文件查找和文件类型分析功能
+// 磁盘分析服务，用于分析磁盘使用情况
+// 实现了单例模式，提供目录分析、大文件检测、重复文件查找和文件类型分析功能
 class DiskAnalyzerService {
   static final DiskAnalyzerService _instance = DiskAnalyzerService._internal();
-  /// 工厂构造函数，返回单例实例
+  // 工厂构造函数，返回单例实例
   factory DiskAnalyzerService() {
     return _instance;
   }
-  /// 私有构造函数
+  // 私有构造函数
   DiskAnalyzerService._internal();
-  /// 分析目录大小和结构
-  /// [directoryPath] 要分析的目录路径
-  /// [progressCallback] 进度回调函数
+  // 分析目录大小和结构
+  // [directoryPath] 要分析的目录路径
+  // [progressCallback] 进度回调函数
   Future<DirectorySizeInfo> analyzeDirectory(String directoryPath,
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
@@ -86,10 +86,10 @@ class DiskAnalyzerService {
     }
     return analyze(directoryPath);
   }
-  /// 查找大文件
-  /// [directoryPath] 要搜索的目录路径
-  /// [minSize] 大文件的最小大小（字节）
-  /// [progressCallback] 进度回调函数
+  // 查找大文件
+  // [directoryPath] 要搜索的目录路径
+  // [minSize] 大文件的最小大小（字节）
+  // [progressCallback] 进度回调函数
   Future<List<LargeFile>> findLargeFiles(String directoryPath, int minSize,
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
@@ -153,9 +153,9 @@ class DiskAnalyzerService {
     largeFiles.sort((a, b) => b.size.compareTo(a.size));
     return largeFiles;
   }
-  /// 查找重复文件
-  /// [directoryPath] 要搜索的目录路径
-  /// [progressCallback] 进度回调函数
+  // 查找重复文件
+  // [directoryPath] 要搜索的目录路径
+  // [progressCallback] 进度回调函数
   Future<List<DuplicateFileGroup>> findDuplicateFiles(String directoryPath,
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
@@ -239,9 +239,9 @@ class DiskAnalyzerService {
     }
     return duplicateGroups;
   }
-  /// 分析文件类型分布
-  /// [directoryPath] 要分析的目录路径
-  /// [progressCallback] 进度回调函数
+  // 分析文件类型分布
+  // [directoryPath] 要分析的目录路径
+  // [progressCallback] 进度回调函数
   Future<List<FileTypeDistribution>> analyzeFileTypes(String directoryPath,
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
@@ -359,8 +359,8 @@ class DiskAnalyzerService {
     distributions.sort((a, b) => b.totalSize.compareTo(a.totalSize));
     return distributions;
   }
-  /// 获取文件扩展名的描述
-  /// [extension] 文件扩展名
+  // 获取文件扩展名的描述
+  // [extension] 文件扩展名
   String _getExtensionDescription(String extension) {
     Map<String, String> descriptionMap = {
       'txt': '文本文件',

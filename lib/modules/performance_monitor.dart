@@ -1,13 +1,13 @@
-/// 文件名: performance_monitor.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: 性能监控模块，用于实时监控系统性能数据
+// 文件名: performance_monitor.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 性能监控模块，用于实时监控系统性能数据
 import 'dart:async';
 import 'dart:io';
 import '../models/performance_data.dart';
 import '../modules/log_manager.dart';
-/// Performance monitor service class
+// Performance monitor service class
 class PerformanceMonitor {
   // Singleton pattern implementation
   static final PerformanceMonitor _instance = PerformanceMonitor._internal();
@@ -36,7 +36,7 @@ class PerformanceMonitor {
   final List<NetworkPerformanceData> _networkHistory = [];
   // Maximum history length
   static const int _maxHistoryLength = 1000;
-  /// Initialize the performance monitor
+  // Initialize the performance monitor
   Future<void> initialize({int updateInterval = _defaultUpdateInterval}) async {
     await _logManager.logInfo(
         'Initializing performance monitor...', 'PerformanceMonitor');
@@ -46,7 +46,7 @@ class PerformanceMonitor {
     await _logManager.logInfo(
         'Performance monitor initialized successfully', 'PerformanceMonitor');
   }
-  /// Start monitoring performance
+  // Start monitoring performance
   void _startMonitoring() {
     if (_updateTimer != null) {
       _updateTimer?.cancel();
@@ -58,7 +58,7 @@ class PerformanceMonitor {
     // Initial update
     _updatePerformanceData();
   }
-  /// Update performance data
+  // Update performance data
   Future<void> _updatePerformanceData() async {
     try {
       // Update CPU data
@@ -86,13 +86,13 @@ class PerformanceMonitor {
           'Failed to update performance data: $e', 'PerformanceMonitor');
     }
   }
-  /// Trim history to maximum length
+  // Trim history to maximum length
   void _trimHistory<T>(List<T> history) {
     if (history.length > _maxHistoryLength) {
       history.removeRange(0, history.length - _maxHistoryLength);
     }
   }
-  /// Get CPU performance data
+  // Get CPU performance data
   Future<CpuPerformanceData> _getCpuData() async {
     try {
       // Get overall CPU usage using typeperf
@@ -197,7 +197,7 @@ class PerformanceMonitor {
       timestamp: DateTime.now(),
     );
   }
-  /// Get memory performance data
+  // Get memory performance data
   Future<MemoryPerformanceData> _getMemoryData() async {
     try {
       // Use Windows Management Instrumentation (WMI) to get memory stats
@@ -262,7 +262,7 @@ class PerformanceMonitor {
       timestamp: DateTime.now(),
     );
   }
-  /// Get disk performance data
+  // Get disk performance data
   Future<DiskPerformanceData> _getDiskData() async {
     try {
       // Use typeperf to get disk performance counters
@@ -324,7 +324,7 @@ class PerformanceMonitor {
       timestamp: DateTime.now(),
     );
   }
-  /// Get network performance data
+  // Get network performance data
   Future<NetworkPerformanceData> _getNetworkData() async {
     try {
       // Use typeperf to get network performance counters
@@ -382,33 +382,33 @@ class PerformanceMonitor {
       timestamp: DateTime.now(),
     );
   }
-  /// Get CPU data stream
+  // Get CPU data stream
   Stream<CpuPerformanceData> get cpuDataStream => _cpuDataStream.stream;
-  /// Get memory data stream
+  // Get memory data stream
   Stream<MemoryPerformanceData> get memoryDataStream =>
       _memoryDataStream.stream;
-  /// Get disk data stream
+  // Get disk data stream
   Stream<DiskPerformanceData> get diskDataStream => _diskDataStream.stream;
-  /// Get network data stream
+  // Get network data stream
   Stream<NetworkPerformanceData> get networkDataStream =>
       _networkDataStream.stream;
-  /// Get CPU history
+  // Get CPU history
   List<CpuPerformanceData> getCpuHistory() {
     return List.from(_cpuHistory);
   }
-  /// Get memory history
+  // Get memory history
   List<MemoryPerformanceData> getMemoryHistory() {
     return List.from(_memoryHistory);
   }
-  /// Get disk history
+  // Get disk history
   List<DiskPerformanceData> getDiskHistory() {
     return List.from(_diskHistory);
   }
-  /// Get network history
+  // Get network history
   List<NetworkPerformanceData> getNetworkHistory() {
     return List.from(_networkHistory);
   }
-  /// Clear performance history
+  // Clear performance history
   Future<void> clearHistory() async {
     _cpuHistory.clear();
     _memoryHistory.clear();
@@ -417,25 +417,25 @@ class PerformanceMonitor {
     await _logManager.logInfo(
         'Performance history cleared', 'PerformanceMonitor');
   }
-  /// Set update interval
+  // Set update interval
   Future<void> setUpdateInterval(int milliseconds) async {
     _updateInterval = milliseconds;
     _startMonitoring();
     await _logManager.logInfo(
         'Update interval set to $milliseconds ms', 'PerformanceMonitor');
   }
-  /// Stop monitoring
+  // Stop monitoring
   Future<void> stopMonitoring() async {
     _updateTimer?.cancel();
     _updateTimer = null;
     await _logManager.logInfo('Monitoring stopped', 'PerformanceMonitor');
   }
-  /// Start monitoring
+  // Start monitoring
   Future<void> startMonitoring() async {
     _startMonitoring();
     await _logManager.logInfo('Monitoring started', 'PerformanceMonitor');
   }
-  /// Close the performance monitor
+  // Close the performance monitor
   Future<void> close() async {
     await _logManager.logInfo(
         'Closing performance monitor...', 'PerformanceMonitor');

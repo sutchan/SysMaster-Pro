@@ -1,26 +1,26 @@
-/// 文件名: startup_manager_service.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-01
-/// 作者: Sut
-/// 描述: 启动项管理服务，用于管理Windows系统启动项
+// 文件名: startup_manager_service.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-01
+// 作者: Sut
+// 描述: 启动项管理服务，用于管理Windows系统启动项
 import 'dart:async';
 import 'dart:io';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
 import 'package:process_run/process_run.dart';
-/// 启动项管理服务，用于管理Windows系统启动项
-/// 实现了单例模式，提供启动项的获取、启用、禁用、添加、删除等功能
+// 启动项管理服务，用于管理Windows系统启动项
+// 实现了单例模式，提供启动项的获取、启用、禁用、添加、删除等功能
 class StartupManagerService {
   static final StartupManagerService _instance =
       StartupManagerService._internal();
-  /// 工厂构造函数，返回单例实例
+  // 工厂构造函数，返回单例实例
   factory StartupManagerService() {
     return _instance;
   }
-  /// 私有构造函数
+  // 私有构造函数
   StartupManagerService._internal();
   final LogManager _logManager = LogManager();
-  /// Get startup applications from Windows registry
+  // Get startup applications from Windows registry
   Future<List<StartupApp>> getRegistryStartupApps() async {
     final List<StartupApp> apps = [];
     try {
@@ -43,7 +43,7 @@ class StartupManagerService {
     }
     return apps;
   }
-  /// Get startup applications from a specific registry path
+  // Get startup applications from a specific registry path
   Future<List<StartupApp>> _getStartupAppsFromRegistryPath(
       String registryPath) async {
     final List<StartupApp> apps = [];
@@ -97,7 +97,7 @@ class StartupManagerService {
     }
     return apps;
   }
-  /// Get startup applications from Windows startup folders
+  // Get startup applications from Windows startup folders
   Future<List<StartupApp>> getStartupFolderApps() async {
     final List<StartupApp> apps = [];
     try {
@@ -127,7 +127,7 @@ class StartupManagerService {
     }
     return apps;
   }
-  /// Get all Windows startup folder paths
+  // Get all Windows startup folder paths
   Future<List<String>> _getStartupFolders() async {
     final List<String> folders = [];
     try {
@@ -151,7 +151,7 @@ class StartupManagerService {
     }
     return folders;
   }
-  /// Get all startup applications from registry and startup folders
+  // Get all startup applications from registry and startup folders
   Future<List<StartupApp>> getAllStartupApps() async {
     final List<StartupApp> allApps = [];
     try {
@@ -167,7 +167,7 @@ class StartupManagerService {
     }
     return allApps;
   }
-  /// Enable a startup application
+  // Enable a startup application
   Future<bool> enableStartupApp(StartupApp app) async {
     try {
       if (app.registryPath != null) {
@@ -214,7 +214,7 @@ class StartupManagerService {
       return false;
     }
   }
-  /// Disable a startup application
+  // Disable a startup application
   Future<bool> disableStartupApp(StartupApp app) async {
     try {
       if (app.registryPath != null) {
@@ -248,7 +248,7 @@ class StartupManagerService {
       return false;
     }
   }
-  /// Delete a startup application
+  // Delete a startup application
   Future<bool> deleteStartupApp(StartupApp app) async {
     try {
       if (app.registryPath != null) {
@@ -284,7 +284,7 @@ class StartupManagerService {
       return false;
     }
   }
-  /// Add a new startup application
+  // Add a new startup application
   Future<bool> addStartupApp(StartupApp app) async {
     try {
       if (app.registryPath != null) {
@@ -338,7 +338,7 @@ class StartupManagerService {
       return false;
     }
   }
-  /// Edit an existing startup application
+  // Edit an existing startup application
   Future<bool> editStartupApp(StartupApp app) async {
     try {
       // Edit by deleting and re-adding the app
@@ -350,7 +350,7 @@ class StartupManagerService {
       return false;
     }
   }
-  /// Backup startup items to JSON format
+  // Backup startup items to JSON format
   Future<Map<String, dynamic>> backupStartupItems(
       List<StartupApp> items) async {
     try {
@@ -367,7 +367,7 @@ class StartupManagerService {
       rethrow;
     }
   }
-  /// Restore startup items from JSON backup data
+  // Restore startup items from JSON backup data
   Future<bool> restoreStartupItems(Map<String, dynamic> backupData) async {
     try {
       final List<dynamic> itemsJson = backupData['startupItems'];
@@ -382,7 +382,7 @@ class StartupManagerService {
       return false;
     }
   }
-  /// Parse command line into executable path and arguments
+  // Parse command line into executable path and arguments
   List<String> _parseExecutableAndArgs(String commandLine) {
     // Handle quoted executable paths
     if (commandLine.startsWith('"')) {

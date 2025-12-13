@@ -6,7 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
-/// 
+// 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({Key? key}) : super(key: key);
   @override
@@ -162,7 +162,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
   
-  /// 
+  // 
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -177,7 +177,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
   
-  /// 
+  // 
   Widget _buildSwitchListTile({
     required String title,
     required bool value,
@@ -240,10 +240,10 @@ class SettingsPage extends StatelessWidget {
                   ),
                 );
               },
-              child: const Text(''),
               style: TextButton.styleFrom(
                 foregroundColor: Colors.red,
               ),
+              child: const Text(''),
             ),
           ],
         );

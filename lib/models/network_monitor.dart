@@ -3,33 +3,33 @@
 // 更新日期: 2025-12-02
 // 作者: Sut
 // 描述: 网络监控模块数据模型
-/// 时间范围枚举
+// 时间范围枚举
 enum TimeRange {
-  /// 今天
+  // 今天
   today,
-  /// 本周
+  // 本周
   thisWeek,
-  /// 本月
+  // 本月
   thisMonth,
 }
-/// 扫描类型枚举
+// 扫描类型枚举
 enum ScanType {
-  /// 快速扫描
+  // 快速扫描
   fast,
-  /// 全面扫描
+  // 全面扫描
   full,
-  /// 自定义扫描
+  // 自定义扫描
   custom,
 }
-/// 网络速度模型
+// 网络速度模型
 class NetworkSpeed {
-  /// 上传速度 (字节/秒)
+  // 上传速度 (字节/秒)
   final double uploadSpeed;
-  /// 下载速度 (字节/秒)
+  // 下载速度 (字节/秒)
   final double downloadSpeed;
-  /// 时间戳
+  // 时间戳
   final DateTime timestamp;
-  /// 网络接口名称
+  // 网络接口名称
   final String interfaceName;
   NetworkSpeed({
     required this.uploadSpeed,
@@ -38,19 +38,19 @@ class NetworkSpeed {
     required this.interfaceName,
   });
 }
-/// 网络流量模型
+// 网络流量模型
 class NetworkTraffic {
-  /// 总流量 (字节)
+  // 总流量 (字节)
   final int totalTraffic;
-  /// 上传流量 (字节)
+  // 上传流量 (字节)
   final int uploadTraffic;
-  /// 下载流量 (字节)
+  // 下载流量 (字节)
   final int downloadTraffic;
-  /// 开始时间
+  // 开始时间
   final DateTime startTime;
-  /// 结束时间
+  // 结束时间
   final DateTime endTime;
-  /// 网络接口名称
+  // 网络接口名称
   final String interfaceName;
   NetworkTraffic({
     required this.totalTraffic,
@@ -61,31 +61,31 @@ class NetworkTraffic {
     required this.interfaceName,
   });
 }
-/// 网络连接模型
+// 网络连接模型
 class NetworkConnection {
-  /// 连接ID
+  // 连接ID
   final String id;
-  /// 协议类型
+  // 协议类型
   final String protocol;
-  /// 本地地址
+  // 本地地址
   final String localAddress;
-  /// 本地端口
+  // 本地端口
   final int localPort;
-  /// 远程地址
+  // 远程地址
   final String remoteAddress;
-  /// 远程端口
+  // 远程端口
   final int remotePort;
-  /// 状态
+  // 状态
   final String state;
-  /// 进程ID
+  // 进程ID
   final int processId;
-  /// 进程名称
+  // 进程名称
   final String processName;
-  /// 连接时间
+  // 连接时间
   final DateTime connectTime;
-  /// 接收字节数
+  // 接收字节数
   final int bytesReceived;
-  /// 发送字节数
+  // 发送字节数
   final int bytesSent;
   NetworkConnection({
     required this.id,
@@ -102,31 +102,31 @@ class NetworkConnection {
     required this.bytesSent,
   });
 }
-/// 网络适配器模型
+// 网络适配器模型
 class NetworkAdapter {
-  /// 适配器ID
+  // 适配器ID
   final String id;
-  /// 适配器名称
+  // 适配器名称
   final String name;
-  /// 描述
+  // 描述
   final String description;
-  /// MAC地址
+  // MAC地址
   final String macAddress;
-  /// IP地址列表
+  // IP地址列表
   final List<String> ipAddresses;
-  /// 子网掩码列表
+  // 子网掩码列表
   final List<String> subnetMasks;
-  /// 默认网关
+  // 默认网关
   final List<String> gateways;
-  /// DNS服务器
+  // DNS服务器
   final List<String> dnsServers;
-  /// 状态
+  // 状态
   final bool isEnabled;
-  /// 连接状态
+  // 连接状态
   final String connectionState;
-  /// 速度 (Mbps)
+  // 速度 (Mbps)
   final int speed;
-  /// 类型
+  // 类型
   final String type;
   NetworkAdapter({
     required this.id,
@@ -143,19 +143,19 @@ class NetworkAdapter {
     required this.type,
   });
 }
-/// 端口信息模型
+// 端口信息模型
 class PortInfo {
-  /// IP地址
+  // IP地址
   final String ipAddress;
-  /// 端口号
+  // 端口号
   final int port;
-  /// 状态 (开放/关闭)
+  // 状态 (开放/关闭)
   final bool isOpen;
-  /// 服务名称
+  // 服务名称
   final String serviceName;
-  /// 协议
+  // 协议
   final String protocol;
-  /// 响应时间 (ms)
+  // 响应时间 (ms)
   final int responseTime;
   PortInfo({
     required this.ipAddress,
@@ -166,19 +166,19 @@ class PortInfo {
     required this.responseTime,
   });
 }
-/// 端口占用模型
+// 端口占用模型
 class PortOccupancy {
-  /// 端口号
+  // 端口号
   final int port;
-  /// 协议
+  // 协议
   final String protocol;
-  /// 本地地址
+  // 本地地址
   final String localAddress;
-  /// 进程ID
+  // 进程ID
   final int processId;
-  /// 进程名称
+  // 进程名称
   final String processName;
-  /// 占用时间
+  // 占用时间
   final DateTime occupyTime;
   PortOccupancy({
     required this.port,
@@ -189,25 +189,25 @@ class PortOccupancy {
     required this.occupyTime,
   });
 }
-/// 端口转发规则模型
+// 端口转发规则模型
 class PortForwardingRule {
-  /// 规则ID
+  // 规则ID
   final String id;
-  /// 名称
+  // 名称
   final String name;
-  /// 协议
+  // 协议
   final String protocol;
-  /// 外部端口
+  // 外部端口
   final int externalPort;
-  /// 内部IP
+  // 内部IP
   final String internalIp;
-  /// 内部端口
+  // 内部端口
   final int internalPort;
-  /// 是否启用
+  // 是否启用
   final bool isEnabled;
-  /// 创建时间
+  // 创建时间
   final DateTime createdAt;
-  /// 描述
+  // 描述
   final String description;
   PortForwardingRule({
     required this.id,
@@ -221,23 +221,23 @@ class PortForwardingRule {
     required this.description,
   });
 }
-/// Ping测试结果模型
+// Ping测试结果模型
 class PingResult {
-  /// 目标主机
+  // 目标主机
   final String host;
-  /// 成功率 (%)
+  // 成功率 (%)
   final double successRate;
-  /// 平均延迟 (ms)
+  // 平均延迟 (ms)
   final double avgLatency;
-  /// 最大延迟 (ms)
+  // 最大延迟 (ms)
   final double maxLatency;
-  /// 最小延迟 (ms)
+  // 最小延迟 (ms)
   final double minLatency;
-  /// 丢包数
+  // 丢包数
   final int packetLoss;
-  /// 总包数
+  // 总包数
   final int totalPackets;
-  /// 测试时间
+  // 测试时间
   final DateTime testTime;
   PingResult({
     required this.host,
@@ -250,19 +250,19 @@ class PingResult {
     required this.testTime,
   });
 }
-/// 速度测试结果模型
+// 速度测试结果模型
 class SpeedTestResult {
-  /// 下载速度 (字节/秒)
+  // 下载速度 (字节/秒)
   final double downloadSpeed;
-  /// 上传速度 (字节/秒)
+  // 上传速度 (字节/秒)
   final double uploadSpeed;
-  /// 延迟 (ms)
+  // 延迟 (ms)
   final double latency;
-  /// 抖动 (ms)
+  // 抖动 (ms)
   final double jitter;
-  /// 测试服务器
+  // 测试服务器
   final String serverName;
-  /// 测试时间
+  // 测试时间
   final DateTime testTime;
   SpeedTestResult({
     required this.downloadSpeed,
@@ -273,19 +273,19 @@ class SpeedTestResult {
     required this.testTime,
   });
 }
-/// 网络诊断结果模型
+// 网络诊断结果模型
 class NetworkDiagnosticResult {
-  /// 诊断ID
+  // 诊断ID
   final String id;
-  /// 诊断时间
+  // 诊断时间
   final DateTime diagnoseTime;
-  /// 问题列表
+  // 问题列表
   final List<DiagnosticIssue> issues;
-  /// 修复建议
+  // 修复建议
   final List<String> suggestions;
-  /// 整体状态
+  // 整体状态
   final String overallStatus;
-  /// 诊断耗时 (ms)
+  // 诊断耗时 (ms)
   final int duration;
   NetworkDiagnosticResult({
     required this.id,
@@ -296,19 +296,19 @@ class NetworkDiagnosticResult {
     required this.duration,
   });
 }
-/// 诊断问题模型
+// 诊断问题模型
 class DiagnosticIssue {
-  /// 问题ID
+  // 问题ID
   final String id;
-  /// 问题描述
+  // 问题描述
   final String description;
-  /// 严重程度
+  // 严重程度
   final String severity;
-  /// 影响范围
+  // 影响范围
   final String impact;
-  /// 修复方法
+  // 修复方法
   final String fixMethod;
-  /// 是否可自动修复
+  // 是否可自动修复
   final bool canAutoFix;
   DiagnosticIssue({
     required this.id,
@@ -319,19 +319,19 @@ class DiagnosticIssue {
     required this.canAutoFix,
   });
 }
-/// 配置检查结果模型
+// 配置检查结果模型
 class ConfigCheckResult {
-  /// 检查时间
+  // 检查时间
   final DateTime checkTime;
-  /// IP配置状态
+  // IP配置状态
   final String ipConfigStatus;
-  /// DNS配置状态
+  // DNS配置状态
   final String dnsConfigStatus;
-  /// 网关配置状态
+  // 网关配置状态
   final String gatewayConfigStatus;
-  /// 问题列表
+  // 问题列表
   final List<String> issues;
-  /// 建议列表
+  // 建议列表
   final List<String> suggestions;
   ConfigCheckResult({
     required this.checkTime,
@@ -342,25 +342,25 @@ class ConfigCheckResult {
     required this.suggestions,
   });
 }
-/// 网络诊断报告模型
+// 网络诊断报告模型
 class NetworkDiagnosticReport {
-  /// 报告ID
+  // 报告ID
   final String id;
-  /// 生成时间
+  // 生成时间
   final DateTime generateTime;
-  /// 诊断结果
+  // 诊断结果
   final NetworkDiagnosticResult diagnosticResult;
-  /// 配置检查结果
+  // 配置检查结果
   final ConfigCheckResult configCheckResult;
-  /// 网络连接列表
+  // 网络连接列表
   final List<NetworkConnection> connections;
-  /// 网络适配器列表
+  // 网络适配器列表
   final List<NetworkAdapter> adapters;
-  /// 开放端口列表
+  // 开放端口列表
   final List<PortInfo> openPorts;
-  /// 报告摘要
+  // 报告摘要
   final String summary;
-  /// 建议列表
+  // 建议列表
   final List<String> recommendations;
   NetworkDiagnosticReport({
     required this.id,

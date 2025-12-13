@@ -1,14 +1,14 @@
-/// 文件名: system_info_monitor.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-02
-/// 作者: Sut
-/// 描述: 系统信息监控模块，用于实时监控和显示Windows系统的详细信息
+// 文件名: system_info_monitor.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: 系统信息监控模块，用于实时监控和显示Windows系统的详细信息
 import 'dart:async';
 import 'dart:io';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
-/// 系统信息监控服务类
-/// 实现了单例模式，提供系统信息的获取和监控功能
+// 系统信息监控服务类
+// 实现了单例模式，提供系统信息的获取和监控功能
 class SystemInfoMonitor {
   static final SystemInfoMonitor _instance = SystemInfoMonitor._internal();
   final LogManager _logManager = LogManager();
@@ -25,7 +25,7 @@ class SystemInfoMonitor {
   // 监控数据流
   final StreamController<SystemMonitorData> _monitorDataStream =
       StreamController<SystemMonitorData>.broadcast();
-  /// 初始化系统信息监控
+  // 初始化系统信息监控
   Future<void> initialize(
       {int monitorInterval = _defaultMonitorInterval}) async {
     await _logManager.logInfo(
@@ -36,7 +36,7 @@ class SystemInfoMonitor {
     await _logManager.logInfo(
         'System info monitor initialized successfully', 'SystemInfoMonitor');
   }
-  /// 开始监控系统信息
+  // 开始监控系统信息
   void _startMonitoring() {
     if (_monitorTimer != null) {
       _monitorTimer?.cancel();
@@ -48,7 +48,7 @@ class SystemInfoMonitor {
     // 初始更新
     _updateMonitorData();
   }
-  /// 更新监控数据
+  // 更新监控数据
   Future<void> _updateMonitorData() async {
     try {
       // 获取各项监控数据
@@ -73,7 +73,7 @@ class SystemInfoMonitor {
           'Failed to update monitor data: $e', 'SystemInfoMonitor');
     }
   }
-  /// 获取系统概览信息
+  // 获取系统概览信息
   Future<SystemOverview> getSystemOverview() async {
     try {
       // 获取操作系统信息
@@ -130,7 +130,7 @@ class SystemInfoMonitor {
       );
     }
   }
-  /// 获取CPU信息
+  // 获取CPU信息
   Future<CpuInfo> getCpuInfo() async {
     try {
       // 获取CPU基本信息
@@ -180,7 +180,7 @@ class SystemInfoMonitor {
       );
     }
   }
-  /// 获取内存信息
+  // 获取内存信息
   Future<MemoryInfo> getMemoryInfo() async {
     try {
       // 获取内存信息
@@ -252,7 +252,7 @@ class SystemInfoMonitor {
       );
     }
   }
-  /// 获取磁盘信息列表
+  // 获取磁盘信息列表
   Future<List<SystemDiskInfo>> getDisksInfo() async {
     try {
       final disks = <SystemDiskInfo>[];
@@ -332,7 +332,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
-  /// 获取主板信息
+  // 获取主板信息
   Future<MotherboardInfo> getMotherboardInfo() async {
     try {
       // 获取主板信息
@@ -389,7 +389,7 @@ class SystemInfoMonitor {
       );
     }
   }
-  /// 获取显卡信息列表
+  // 获取显卡信息列表
   Future<List<GpuInfo>> getGpusInfo() async {
     try {
       final gpus = <GpuInfo>[];
@@ -451,7 +451,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
-  /// 获取网络适配器信息列表
+  // 获取网络适配器信息列表
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
       final adapters = <NetworkAdapter>[];
@@ -512,7 +512,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
-  /// 获取操作系统信息
+  // 获取操作系统信息
   Future<OsInfo> getOsInfo() async {
     try {
       // 获取操作系统信息
@@ -556,7 +556,7 @@ class SystemInfoMonitor {
       );
     }
   }
-  /// 获取已安装程序列表
+  // 获取已安装程序列表
   Future<List<InstalledProgram>> getInstalledPrograms() async {
     try {
       final programs = <InstalledProgram>[];
@@ -603,7 +603,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
-  /// 获取系统服务列表
+  // 获取系统服务列表
   Future<List<SystemService>> getSystemServices() async {
     try {
       final services = <SystemService>[];
@@ -650,7 +650,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
-  /// 获取CPU使用率
+  // 获取CPU使用率
   Future<double> getCpuUsage() async {
     try {
       // 使用wmic获取CPU使用率
@@ -673,7 +673,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
-  /// 获取内存使用率
+  // 获取内存使用率
   Future<double> getMemoryUsage() async {
     try {
       // 使用wmic获取内存使用率
@@ -707,7 +707,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
-  /// 获取磁盘使用率
+  // 获取磁盘使用率
   Future<Map<String, double>> getDiskUsage() async {
     try {
       final diskUsage = <String, double>{};
@@ -745,7 +745,7 @@ class SystemInfoMonitor {
       return {};
     }
   }
-  /// 获取网络速度
+  // 获取网络速度
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
       // 这里使用简化实现，实际应用中需要更复杂的逻辑来计算网络速度
@@ -766,7 +766,7 @@ class SystemInfoMonitor {
       );
     }
   }
-  /// 获取CPU温度
+  // 获取CPU温度
   Future<double> getCpuTemperature() async {
     try {
       // 尝试使用Win32_TemperatureProbe获取CPU温度
@@ -816,7 +816,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
-  /// 获取系统健康状态
+  // 获取系统健康状态
   Future<SystemHealthStatus> getSystemHealthStatus() async {
     try {
       // 获取各项健康指标
@@ -861,7 +861,7 @@ class SystemInfoMonitor {
       );
     }
   }
-  /// 获取组件温度
+  // 获取组件温度
   Future<double> _getComponentTemperature(String component) async {
     try {
       // 实现组件温度获取逻辑
@@ -873,7 +873,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
-  /// 根据内存类型代码获取内存类型字符串
+  // 根据内存类型代码获取内存类型字符串
   String _getMemoryTypeString(int memoryType) {
     final memoryTypeMap = {
       0: 'Unknown',
@@ -908,7 +908,7 @@ class SystemInfoMonitor {
     };
     return memoryTypeMap[memoryType] ?? 'Unknown';
   }
-  /// 从ipconfig输出中获取适配器的IP地址
+  // 从ipconfig输出中获取适配器的IP地址
   String _getIpAddressForAdapter(String ipOutput, String adapterName) {
     if (adapterName.isEmpty) return 'Unknown';
     final lines = ipOutput.split('\n');
@@ -928,7 +928,7 @@ class SystemInfoMonitor {
     }
     return 'Unknown';
   }
-  /// 格式化WMI日期
+  // 格式化WMI日期
   String _formatWmiDate(String wmiDate) {
     if (wmiDate.isEmpty || wmiDate.length < 8) return 'Unknown';
     final year = wmiDate.substring(0, 4);
@@ -936,7 +936,7 @@ class SystemInfoMonitor {
     final day = wmiDate.substring(6, 8);
     return '$year-$month-$day';
   }
-  /// 评估CPU状态
+  // 评估CPU状态
   String _evaluateCpuStatus(double usage, double temperature) {
     if (usage > 90 || temperature > 80) {
       return 'high';
@@ -946,7 +946,7 @@ class SystemInfoMonitor {
       return 'normal';
     }
   }
-  /// 评估内存状态
+  // 评估内存状态
   String _evaluateMemoryStatus(double usage) {
     if (usage > 90) {
       return 'high';
@@ -956,7 +956,7 @@ class SystemInfoMonitor {
       return 'normal';
     }
   }
-  /// 评估磁盘状态
+  // 评估磁盘状态
   String _evaluateDiskStatus(Map<String, double> diskUsage) {
     for (final usage in diskUsage.values) {
       if (usage > 90) {
@@ -967,7 +967,7 @@ class SystemInfoMonitor {
     }
     return 'normal';
   }
-  /// 计算性能评分
+  // 计算性能评分
   int _calculatePerformanceScore(double cpuUsage, double memoryUsage,
       Map<String, double> diskUsage, double cpuTemperature) {
     // 计算各项评分
@@ -993,7 +993,7 @@ class SystemInfoMonitor {
         (cpuScore + memoryScore + diskScore + temperatureScore) / 4;
     return totalScore.round();
   }
-  /// 生成健康建议
+  // 生成健康建议
   List<String> _generateHealthSuggestions(
       String cpuStatus, String memoryStatus, String diskStatus) {
     final suggestions = <String>[];
@@ -1014,7 +1014,7 @@ class SystemInfoMonitor {
     }
     return suggestions;
   }
-  /// 确定总体状态
+  // 确定总体状态
   String _determineOverallStatus(List<String> statuses) {
     if (statuses.contains('high')) {
       return 'high';
@@ -1024,23 +1024,23 @@ class SystemInfoMonitor {
       return 'normal';
     }
   }
-  /// 获取监控数据流
+  // 获取监控数据流
   Stream<SystemMonitorData> get monitorDataStream => _monitorDataStream.stream;
-  /// 设置监控间隔
+  // 设置监控间隔
   Future<void> setMonitorInterval(int milliseconds) async {
     _monitorInterval = milliseconds;
     _startMonitoring();
     await _logManager.logInfo(
         'Monitor interval set to $milliseconds ms', 'SystemInfoMonitor');
   }
-  /// 停止监控
+  // 停止监控
   Future<void> stopMonitoring() async {
     _monitorTimer?.cancel();
     _monitorTimer = null;
     await _logManager.logInfo(
         'System info monitoring stopped', 'SystemInfoMonitor');
   }
-  /// 关闭系统信息监控
+  // 关闭系统信息监控
   Future<void> close() async {
     await _logManager.logInfo(
         'Closing system info monitor...', 'SystemInfoMonitor');

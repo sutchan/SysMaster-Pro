@@ -1,13 +1,13 @@
-/// 文件名: disk_space_analyzer.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: 磁盘空间分析模块，用于分析和管理磁盘空间
+// 文件名: disk_space_analyzer.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 磁盘空间分析模块，用于分析和管理磁盘空间
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
 import '../modules/log_manager.dart';
-/// Disk space analyzer service class
+// Disk space analyzer service class
 class DiskSpaceAnalyzer {
   // Singleton pattern implementation
   static final DiskSpaceAnalyzer _instance = DiskSpaceAnalyzer._internal();
@@ -15,14 +15,14 @@ class DiskSpaceAnalyzer {
   DiskSpaceAnalyzer._internal();
   // Log manager instance
   final LogManager _logManager = LogManager();
-  /// Initialize the disk space analyzer
+  // Initialize the disk space analyzer
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing disk space analyzer...', 'DiskSpaceAnalyzer');
     await _logManager.logInfo(
         'Disk space analyzer initialized successfully', 'DiskSpaceAnalyzer');
   }
-  /// Get disk information for all drives
+  // Get disk information for all drives
   Future<List<DiskInfo>> getDiskInfo() async {
     await _logManager.logInfo(
         'Getting disk information...', 'DiskSpaceAnalyzer');
@@ -76,7 +76,7 @@ class DiskSpaceAnalyzer {
       return [];
     }
   }
-  /// Get disk partitions for a specific drive
+  // Get disk partitions for a specific drive
   Future<List<DiskPartition>> getDiskPartitions(String driveLetter) async {
     await _logManager.logInfo(
         'Getting disk partitions for $driveLetter...', 'DiskSpaceAnalyzer');
@@ -100,7 +100,7 @@ class DiskSpaceAnalyzer {
       return [];
     }
   }
-  /// Get large files on a specific drive
+  // Get large files on a specific drive
   Future<List<LargeFile>> getLargeFiles(String driveLetter,
       {int minSizeBytes = 100000000}) async {
     await _logManager.logInfo(
@@ -129,7 +129,7 @@ class DiskSpaceAnalyzer {
       return [];
     }
   }
-  /// Get directory size information
+  // Get directory size information
   Future<DirectorySizeInfo> getDirectorySize(String path) async {
     await _logManager.logInfo(
         'Getting directory size for $path...', 'DiskSpaceAnalyzer');
@@ -174,7 +174,7 @@ class DiskSpaceAnalyzer {
       );
     }
   }
-  /// Get duplicate files
+  // Get duplicate files
   Future<List<DuplicateFileGroup>> getDuplicateFiles(String driveLetter) async {
     await _logManager.logInfo(
         'Getting duplicate files on $driveLetter...', 'DiskSpaceAnalyzer');
@@ -207,7 +207,7 @@ class DiskSpaceAnalyzer {
       return [];
     }
   }
-  /// Get file type distribution
+  // Get file type distribution
   Future<List<FileTypeDistribution>> getFileTypeDistribution(
       String driveLetter) async {
     await _logManager.logInfo(
@@ -245,7 +245,7 @@ class DiskSpaceAnalyzer {
       return [];
     }
   }
-  /// Delete file
+  // Delete file
   Future<bool> deleteFile(String filePath) async {
     await _logManager.logInfo('Deleting file: $filePath', 'DiskSpaceAnalyzer');
     try {
@@ -266,7 +266,7 @@ class DiskSpaceAnalyzer {
       return false;
     }
   }
-  /// Delete directory
+  // Delete directory
   Future<bool> deleteDirectory(String directoryPath) async {
     await _logManager.logInfo(
         'Deleting directory: $directoryPath', 'DiskSpaceAnalyzer');
@@ -288,7 +288,7 @@ class DiskSpaceAnalyzer {
       return false;
     }
   }
-  /// Close the disk space analyzer
+  // Close the disk space analyzer
   Future<void> close() async {
     await _logManager.logInfo(
         'Closing disk space analyzer...', 'DiskSpaceAnalyzer');

@@ -1,11 +1,11 @@
-/// 文件名: log_manager.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-04
-/// 作者: Sut
-/// 描述: 日志管理模块，用于记录系统日志和操作日志
+// 文件名: log_manager.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-04
+// 作者: Sut
+// 描述: 日志管理模块，用于记录系统日志和操作日志
 import 'dart:io';
 import 'dart:async';
-///
+//
 enum LogLevel {
   debug, //
   info, //
@@ -13,7 +13,7 @@ enum LogLevel {
   error, //
   critical, //
 }
-///
+//
 class LogManager {
   //
   static final LogManager _instance = LogManager._internal();
@@ -31,7 +31,7 @@ class LogManager {
   static const int _maxBufferSize = 10;
   // 缓冲写入定时器
   Timer? _bufferTimer;
-  ///
+  //
   Future<void> initialize(
       {String? logFilePath, LogLevel logLevel = LogLevel.info}) async {
     _logLevel = logLevel;
@@ -57,7 +57,7 @@ class LogManager {
     //
     logInfo('', 'LogManager');
   }
-  /// 启动缓冲写入定时器
+  // 启动缓冲写入定时器
   void _startBufferTimer() {
     // 每500毫秒检查一次缓冲区
     _bufferTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
@@ -66,7 +66,7 @@ class LogManager {
       }
     });
   }
-  /// 刷新日志缓冲区到文件
+  // 刷新日志缓冲区到文件
   Future<void> _flushBuffer() async {
     if (_logBuffer.isEmpty || _logFile == null) {
       return;
@@ -83,7 +83,7 @@ class LogManager {
       // 写入日志失败，这里不能再使用日志管理器记录（避免递归调用）
     }
   }
-  ///
+  //
   String _getLogLevelString(LogLevel level) {
     switch (level) {
       case LogLevel.debug:
@@ -98,7 +98,7 @@ class LogManager {
         return 'CRITICAL';
     }
   }
-  ///
+  //
   Future<void> _writeLog(LogLevel level, String message, String source) async {
     //
     if (level.index < _logLevel.index) {
@@ -120,38 +120,38 @@ class LogManager {
       await _flushBuffer();
     }
   }
-  ///
+  //
   Future<void> logDebug(String message, String source) async {
     await _writeLog(LogLevel.debug, message, source);
   }
-  ///
+  //
   Future<void> logInfo(String message, String source) async {
     await _writeLog(LogLevel.info, message, source);
   }
-  ///
+  //
   Future<void> logWarning(String message, String source) async {
     await _writeLog(LogLevel.warning, message, source);
   }
-  ///
+  //
   Future<void> logError(String message, String source) async {
     await _writeLog(LogLevel.error, message, source);
   }
-  ///
+  //
   Future<void> logCritical(String message, String source) async {
     await _writeLog(LogLevel.critical, message, source);
   }
-  /// 释放资源，取消定时器
+  // 释放资源，取消定时器
   void dispose() {
     _bufferTimer?.cancel();
     _bufferTimer = null;
   }
-  ///
+  //
   String get logFilePath => _logFilePath;
-  ///
+  //
   void setLogLevel(LogLevel level) {
     _logLevel = level;
   }
-  ///
+  //
   Future<void> close() async {
     logInfo('', 'LogManager');
     // 停止缓冲定时器

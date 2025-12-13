@@ -1,22 +1,22 @@
-/// 文件名: system_info_service.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-02
-/// 作者: Sut
-/// 描述: 系统信息服务，用于获取系统基本信息、磁盘信息和系统健康状态
+// 文件名: system_info_service.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: 系统信息服务，用于获取系统基本信息、磁盘信息和系统健康状态
 import 'dart:io';
 import '../models/disk_info.dart';
-/// 系统信息服务，用于获取系统相关信息
-/// 实现了单例模式，提供系统信息的获取方法
+// 系统信息服务，用于获取系统相关信息
+// 实现了单例模式，提供系统信息的获取方法
 class SystemInfoService {
   static final SystemInfoService _instance = SystemInfoService._internal();
-  /// 工厂构造函数，返回单例实例
+  // 工厂构造函数，返回单例实例
   factory SystemInfoService() {
     return _instance;
   }
-  /// 私有构造函数
+  // 私有构造函数
   SystemInfoService._internal();
-  /// 获取系统概览信息
-  /// 包括操作系统名称、版本、架构和运行时间
+  // 获取系统概览信息
+  // 包括操作系统名称、版本、架构和运行时间
   Future<Map<String, dynamic>> getSystemOverview() async {
     try {
       // 获取操作系统基本信息
@@ -49,8 +49,8 @@ class SystemInfoService {
       };
     }
   }
-  /// 获取磁盘信息列表
-  /// 返回所有逻辑磁盘的详细信息，包括容量、使用情况等
+  // 获取磁盘信息列表
+  // 返回所有逻辑磁盘的详细信息，包括容量、使用情况等
   Future<List<DiskInfo>> getDisks() async {
     try {
       final disks = <DiskInfo>[];
@@ -103,8 +103,8 @@ class SystemInfoService {
       return [];
     }
   }
-  /// 获取系统健康状态
-  /// 包括CPU温度、风扇速度和电池状态
+  // 获取系统健康状态
+  // 包括CPU温度、风扇速度和电池状态
   Future<Map<String, dynamic>> getSystemHealth() async {
     try {
       // 获取电池信息
@@ -223,8 +223,8 @@ class SystemInfoService {
       };
     }
   }
-  /// 获取系统启动时间
-  /// 返回系统最后一次启动的时间
+  // 获取系统启动时间
+  // 返回系统最后一次启动的时间
   Future<DateTime> getBootTime() async {
     try {
       final result = await Process.run(
@@ -239,8 +239,8 @@ class SystemInfoService {
       return DateTime.now();
     }
   }
-  /// 获取系统运行时间
-  /// 返回系统从启动到现在的运行时长
+  // 获取系统运行时间
+  // 返回系统从启动到现在的运行时长
   Future<Duration> getUptime() async {
     try {
       final bootTime = await getBootTime();

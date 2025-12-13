@@ -1,8 +1,8 @@
-/// 文件名: system_optimizer.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: 系统优化模块，用于优化系统设置和性能
+// 文件名: system_optimizer.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 系统优化模块，用于优化系统设置和性能
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';
@@ -12,7 +12,7 @@ import '../modules/log_manager.dart';
 import '../modules/startup_manager.dart';
 import '../services/memory_cleanup_service.dart';
 import '../modules/system_cleaner.dart';
-/// System optimizer service class
+// System optimizer service class
 class SystemOptimizer {
   // Singleton pattern implementation
   static final SystemOptimizer _instance = SystemOptimizer._internal();
@@ -24,7 +24,7 @@ class SystemOptimizer {
   final StartupManager _startupManager = StartupManager();
   final MemoryCleanupService _memoryCleaner = MemoryCleanupService();
   final SystemCleaner _systemCleaner = SystemCleaner();
-  /// Initialize the system optimizer
+  // Initialize the system optimizer
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing system optimizer...', 'SystemOptimizer');
@@ -34,7 +34,7 @@ class SystemOptimizer {
     await _logManager.logInfo(
         'System optimizer initialized successfully', 'SystemOptimizer');
   }
-  /// Get current visual effects settings
+  // Get current visual effects settings
   Future<VisualEffectsSettings> getVisualEffectsSettings() async {
     await _logManager.logInfo(
         'Getting visual effects settings...', 'SystemOptimizer');
@@ -81,7 +81,7 @@ class SystemOptimizer {
       );
     }
   }
-  /// Set visual effects settings
+  // Set visual effects settings
   Future<bool> setVisualEffectsSettings(VisualEffectsSettings settings) async {
     await _logManager.logInfo(
         'Setting visual effects settings...', 'SystemOptimizer');
@@ -138,7 +138,7 @@ class SystemOptimizer {
       return false;
     }
   }
-  /// Get power settings
+  // Get power settings
   Future<PowerSettings> getPowerSettings() async {
     await _logManager.logInfo('Getting power settings...', 'SystemOptimizer');
     try {
@@ -183,7 +183,7 @@ class SystemOptimizer {
       plans: [],
     );
   }
-  /// Set power plan
+  // Set power plan
   Future<bool> setPowerPlan(String planId) async {
     await _logManager.logInfo('Setting power plan: $planId', 'SystemOptimizer');
     try {
@@ -208,7 +208,7 @@ class SystemOptimizer {
       return false;
     }
   }
-  /// Get system protection settings
+  // Get system protection settings
   Future<SystemProtectionSettings> getSystemProtectionSettings() async {
     await _logManager.logInfo(
         'Getting system protection settings...', 'SystemOptimizer');
@@ -253,7 +253,7 @@ class SystemOptimizer {
       );
     }
   }
-  /// Set system protection settings
+  // Set system protection settings
   Future<bool> setSystemProtectionSettings(
       SystemProtectionSettings settings) async {
     await _logManager.logInfo(
@@ -287,7 +287,7 @@ class SystemOptimizer {
       return false;
     }
   }
-  /// Get startup items
+  // Get startup items
   Future<List<StartupItem>> getStartupItems() async {
     await _logManager.logInfo('Getting startup items...', 'SystemOptimizer');
     final List<StartupItem> startupItems = [];
@@ -330,7 +330,7 @@ class SystemOptimizer {
       return [];
     }
   }
-  /// Parse startup items from registry output
+  // Parse startup items from registry output
   List<StartupItem> _parseStartupItems(String output, String registryHive) {
     final List<StartupItem> items = [];
     final lines = output.split('\n');
@@ -356,7 +356,7 @@ class SystemOptimizer {
     }
     return items;
   }
-  /// Enable startup item
+  // Enable startup item
   Future<bool> enableStartupItem(String itemId) async {
     await _logManager.logInfo(
         'Enabling startup item: $itemId', 'SystemOptimizer');
@@ -370,7 +370,7 @@ class SystemOptimizer {
       return false;
     }
   }
-  /// Disable startup item
+  // Disable startup item
   Future<bool> disableStartupItem(String itemId) async {
     await _logManager.logInfo(
         'Disabling startup item: $itemId', 'SystemOptimizer');
@@ -419,7 +419,7 @@ class SystemOptimizer {
       return false;
     }
   }
-  /// Get optimization suggestions
+  // Get optimization suggestions
   Future<List<OptimizationSuggestion>> getOptimizationSuggestions() async {
     await _logManager.logInfo(
         'Getting optimization suggestions...', 'SystemOptimizer');
@@ -451,7 +451,7 @@ class SystemOptimizer {
       return [];
     }
   }
-  /// Apply optimization suggestion
+  // Apply optimization suggestion
   Future<OptimizationResult> applyOptimizationSuggestion(
       String suggestionId) async {
     await _logManager.logInfo(
@@ -492,7 +492,7 @@ class SystemOptimizer {
       );
     }
   }
-  /// Apply all optimization suggestions
+  // Apply all optimization suggestions
   Future<List<OptimizationResult>> applyAllOptimizationSuggestions() async {
     await _logManager.logInfo(
         'Applying all optimization suggestions...', 'SystemOptimizer');
@@ -507,7 +507,7 @@ class SystemOptimizer {
         'SystemOptimizer');
     return results;
   }
-  /// Optimize startup items
+  // Optimize startup items
   Future<OptimizationResult> _optimizeStartupItems() async {
     await _logManager.logInfo('Optimizing startup items...', 'SystemOptimizer');
     try {
@@ -542,7 +542,7 @@ class SystemOptimizer {
       );
     }
   }
-  /// Clean memory
+  // Clean memory
   Future<OptimizationResult> _cleanMemory() async {
     await _logManager.logInfo('Cleaning memory...', 'SystemOptimizer');
     try {
@@ -569,7 +569,7 @@ class SystemOptimizer {
       );
     }
   }
-  /// Clean system junk files
+  // Clean system junk files
   Future<OptimizationResult> _cleanSystemJunk() async {
     await _logManager.logInfo('Cleaning system junk...', 'SystemOptimizer');
     try {
@@ -605,7 +605,7 @@ class SystemOptimizer {
       );
     }
   }
-  /// Adjust visual effects for better performance
+  // Adjust visual effects for better performance
   Future<OptimizationResult> _adjustVisualEffects() async {
     await _logManager.logInfo('Adjusting visual effects...', 'SystemOptimizer');
     try {
@@ -641,7 +641,7 @@ class SystemOptimizer {
       );
     }
   }
-  /// Close the system optimizer
+  // Close the system optimizer
   Future<void> close() async {
     await _logManager.logInfo('Closing system optimizer...', 'SystemOptimizer');
     // Close other modules

@@ -1,13 +1,13 @@
-/// 文件名: network_diagnostic_service.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: 网络诊断服务，用于执行Ping测试、速度测试和网络配置检查
+// 文件名: network_diagnostic_service.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 网络诊断服务，用于执行Ping测试、速度测试和网络配置检查
 import 'dart:async';
 import '../models/network_info.dart';
 import '../modules/log_manager.dart';
-/// 网络诊断服务，用于执行Ping测试、速度测试和网络配置检查
-/// 实现了单例模式，提供全面的网络诊断功能
+// 网络诊断服务，用于执行Ping测试、速度测试和网络配置检查
+// 实现了单例模式，提供全面的网络诊断功能
 class NetworkDiagnosticService {
   // 单例实例
   static final NetworkDiagnosticService _instance =
@@ -18,12 +18,12 @@ class NetworkDiagnosticService {
   NetworkDiagnosticService._internal();
   // 日志管理器实例
   final LogManager _logManager = LogManager();
-  /// 执行 Ping 测试，检查网络连通性和延迟
-  /// 参数:
-  /// - host: 要测试的主机地址
-  /// - count: 发送的数据包数量，默认为4个
-  /// 返回:
-  /// - PingResult: 包含Ping测试结果的对象
+  // 执行 Ping 测试，检查网络连通性和延迟
+  // 参数:
+  // - host: 要测试的主机地址
+  // - count: 发送的数据包数量，默认为4个
+  // 返回:
+  // - PingResult: 包含Ping测试结果的对象
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
       await _logManager.logInfo(
@@ -77,9 +77,9 @@ class NetworkDiagnosticService {
       );
     }
   }
-  /// 测试网络下载和上传速度
-  /// 返回:
-  /// - SpeedTestResult: 包含下载速度、上传速度、延迟和抖动的测试结果
+  // 测试网络下载和上传速度
+  // 返回:
+  // - SpeedTestResult: 包含下载速度、上传速度、延迟和抖动的测试结果
   Future<SpeedTestResult> testSpeed() async {
     try {
       await _logManager.logInfo('开始执行网络速度测试', 'NetworkDiagnosticService');
@@ -124,9 +124,9 @@ class NetworkDiagnosticService {
       );
     }
   }
-  /// 诊断网络问题，识别网络连接不稳定、DNS 配置异常等问题
-  /// 返回:
-  /// - DiagnosticResult: 包含网络健康状态、问题列表和建议的诊断结果
+  // 诊断网络问题，识别网络连接不稳定、DNS 配置异常等问题
+  // 返回:
+  // - DiagnosticResult: 包含网络健康状态、问题列表和建议的诊断结果
   Future<DiagnosticResult> diagnoseNetworkIssues() async {
     try {
       await _logManager.logInfo('开始执行网络问题诊断', 'NetworkDiagnosticService');
@@ -169,9 +169,9 @@ class NetworkDiagnosticService {
       );
     }
   }
-  /// 检查网络配置有效性
-  /// 返回:
-  /// - ConfigCheckResult: 包含IP配置、DNS配置和网关配置有效性的检查结果
+  // 检查网络配置有效性
+  // 返回:
+  // - ConfigCheckResult: 包含IP配置、DNS配置和网关配置有效性的检查结果
   Future<ConfigCheckResult> checkNetworkConfig() async {
     try {
       await _logManager.logInfo('开始执行网络配置检查', 'NetworkDiagnosticService');
@@ -218,10 +218,10 @@ class NetworkDiagnosticService {
       );
     }
   }
-  /// 生成综合网络诊断报告
-  /// 执行Ping测试、速度测试、网络问题诊断和网络配置检查，生成完整的诊断报告
-  /// 返回:
-  /// - DiagnosticReport: 包含所有测试结果和综合分析的诊断报告
+  // 生成综合网络诊断报告
+  // 执行Ping测试、速度测试、网络问题诊断和网络配置检查，生成完整的诊断报告
+  // 返回:
+  // - DiagnosticReport: 包含所有测试结果和综合分析的诊断报告
   Future<DiagnosticReport> generateDiagnosticReport() async {
     try {
       await _logManager.logInfo('开始生成综合网络诊断报告', 'NetworkDiagnosticService');

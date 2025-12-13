@@ -1,12 +1,12 @@
-/// 文件名: main_layout.dart
-/// 版本: 1.0.0
-/// 更新日期: 2025-12-05
-/// 作者: Sut
-/// 描述: SysMaster-Pro 主应用布局组件，包含顶部导航栏、侧边导航栏和主内容区
+// 文件名: main_layout.dart
+// 版本: 1.0.0
+// 更新日期: 2025-12-05
+// 作者: Sut
+// 描述: SysMaster-Pro 主应用布局组件，包含顶部导航栏、侧边导航栏和主内容区
 import 'package:flutter/material.dart';
 import 'side_navigation.dart';
 import '../utils/theme_utils.dart';
-/// 主应用布局组件
+// 主应用布局组件
 class MainLayout extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
@@ -59,7 +59,7 @@ class MainLayout extends StatelessWidget {
       ),
     );
   }
-  /// 构建顶部导航栏
+  // 构建顶部导航栏
   Widget _buildTopNav(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
@@ -118,7 +118,7 @@ class MainLayout extends StatelessWidget {
       ),
     );
   }
-  /// 构建底部状态栏
+  // 构建底部状态栏
   Widget _buildBottomStatusBar(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(

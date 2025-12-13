@@ -1,21 +1,21 @@
-/// 文件名: side_navigation.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-12
-/// 作者: Sut
-/// 描述: 侧边导航组件，提供应用程序的主要导航功能
+// 文件名: side_navigation.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-12
+// 作者: Sut
+// 描述: 侧边导航组件，提供应用程序的主要导航功能
 
 import 'package:flutter/material.dart';
 import '../utils/theme_utils.dart';
 
-/// 侧边导航组件
+// 侧边导航组件
 class SideNavigation extends StatelessWidget {
-  /// 当前选中的导航项索引
+  // 当前选中的导航项索引
   final int selectedIndex;
-  /// 导航项选中回调
+  // 导航项选中回调
   final Function(int) onItemSelected;
-  /// 是否在移动设备上显示侧边导航
+  // 是否在移动设备上显示侧边导航
   final bool showSideNavOnMobile;
-  /// 子组件
+  // 子组件
   final Widget child;
 
   const SideNavigation({
@@ -109,7 +109,7 @@ class SideNavigation extends StatelessWidget {
     );
   }
 
-  /// 构建导航项
+  // 构建导航项
   Widget _buildNavItem(
     BuildContext context,
     int index,

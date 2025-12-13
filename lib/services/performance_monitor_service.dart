@@ -1,54 +1,54 @@
-/// 文件名: performance_monitor_service.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-02
-/// 作者: Sut
-/// 描述: 性能监控服务，用于实时监控系统CPU、内存、磁盘和网络性能
+// 文件名: performance_monitor_service.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: 性能监控服务，用于实时监控系统CPU、内存、磁盘和网络性能
 import 'dart:async';
 import 'dart:io';
 import 'network_monitor_service.dart';
-/// 性能监控服务，用于实时监控系统性能指标
-/// 实现了单例模式，提供性能数据的实时流
+// 性能监控服务，用于实时监控系统性能指标
+// 实现了单例模式，提供性能数据的实时流
 class PerformanceMonitorService {
   static final PerformanceMonitorService _instance =
       PerformanceMonitorService._internal();
-  /// 工厂构造函数，返回单例实例
+  // 工厂构造函数，返回单例实例
   factory PerformanceMonitorService() {
     return _instance;
   }
-  /// 私有构造函数
+  // 私有构造函数
   PerformanceMonitorService._internal();
-  /// 性能数据流控制器，用于广播性能数据
+  // 性能数据流控制器，用于广播性能数据
   final StreamController<Map<String, dynamic>> _performanceController =
       StreamController<Map<String, dynamic>>.broadcast();
-  /// 性能数据流，外部可订阅获取实时性能数据
+  // 性能数据流，外部可订阅获取实时性能数据
   Stream<Map<String, dynamic>> get performanceStream =>
       _performanceController.stream;
-  /// 监控定时器，用于定期更新性能数据
+  // 监控定时器，用于定期更新性能数据
   Timer? _monitoringTimer;
-  /// 开始性能监控
-  /// 每隔1秒更新一次性能数据
+  // 开始性能监控
+  // 每隔1秒更新一次性能数据
   void startMonitoring() {
     _monitoringTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _updatePerformanceData();
     });
   }
-  /// 停止性能监控
+  // 停止性能监控
   void stopMonitoring() {
     _monitoringTimer?.cancel();
   }
-  /// 更新性能数据
-  /// 从系统获取最新性能数据并通过流广播
+  // 更新性能数据
+  // 从系统获取最新性能数据并通过流广播
   Future<void> _updatePerformanceData() async {
     final performanceData = await _getRealPerformanceData();
     _performanceController.add(performanceData);
   }
-  /// 获取性能数据
-  /// 通过调用Windows系统命令获取CPU、内存、磁盘和网络性能数据
+  // 获取性能数据
+  // 通过调用Windows系统命令获取CPU、内存、磁盘和网络性能数据
   Future<Map<String, dynamic>> getPerformanceData() async {
     return _getRealPerformanceData();
   }
-  /// 获取真实性能数据
-  /// 通过调用Windows系统命令获取CPU、内存、磁盘和网络性能数据
+  // 获取真实性能数据
+  // 通过调用Windows系统命令获取CPU、内存、磁盘和网络性能数据
   Future<Map<String, dynamic>> _getRealPerformanceData() async {
     final data = <String, dynamic>{};
     try {
@@ -139,8 +139,8 @@ class PerformanceMonitorService {
     }
     return data;
   }
-  /// 释放资源
-  /// 关闭定时器和流控制器，防止内存泄漏
+  // 释放资源
+  // 关闭定时器和流控制器，防止内存泄漏
   void dispose() {
     _monitoringTimer?.cancel();
     _performanceController.close();

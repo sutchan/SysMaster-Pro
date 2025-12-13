@@ -1,8 +1,8 @@
 /// 文件名: system_cleanup_screen.dart
 /// 版本: 1.0.8
-/// 更新日期: 2025-12-03
+/// 更新日期: 2025-12-13
 /// 作者: Sut
-/// 描述: 系统清理屏幕组件
+/// 描述: 系统清理屏幕组件，用于清理系统垃圾文件、临时文件等
 import 'package:flutter/material.dart';
 import '../models/system_cleanup.dart';
 import '../modules/system_cleaner.dart';
@@ -11,10 +11,11 @@ import '../widgets/card_widget.dart';
 /// 系统清理屏幕组件
 /// 用于清理系统垃圾文件、临时文件等
 class SystemCleanupScreen extends StatefulWidget {
+  const SystemCleanupScreen({Key? key}) : super(key: key);
   @override
-  _SystemCleanupScreenState createState() => _SystemCleanupScreenState();
+  SystemCleanupScreenState createState() => SystemCleanupScreenState();
 }
-class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
+class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   final SystemCleaner _systemCleanup = SystemCleaner();
   List<JunkFile> _junkFiles = [];
   List<JunkType> _selectedJunkTypes = [];
@@ -94,8 +95,10 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
       LogManager().logInfo('系统清理执行完成，释放空间: ${_formatBytes(result.freedSpace)}',
           'SystemCleanupScreen');
       // 显示清理成功的消息
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('清理成功！释放空间: ${_formatBytes(result.freedSpace)}')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('清理成功！释放空间: ${_formatBytes(result.freedSpace)}')));
+      }
     } catch (error) {
       setState(() {
         _statusMessage = '清理出错: $error';
@@ -110,14 +113,15 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
   }
   /// 格式化字节数显示
   String _formatBytes(int bytes) {
-    if (bytes < 1024)
+    if (bytes < 1024) {
       return '$bytes B';
-    else if (bytes < 1024 * 1024)
+    } else if (bytes < 1024 * 1024) {
       return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    else if (bytes < 1024 * 1024 * 1024)
+    } else if (bytes < 1024 * 1024 * 1024) {
       return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
-    else
+    } else {
       return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    }
   }
   /// 切换垃圾类型选择
   void _toggleJunkType(JunkType type) {
@@ -133,10 +137,10 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('系统清理'),
+        title: const Text('系统清理'),
       ),
       body: Padding(
-        padding: EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -160,7 +164,7 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
                 ],
               ),
             ),
-            SizedBox(height: 16.0),
+            const SizedBox(height: 16.0),
             // 统计信息
             CardWidget(
               title: '统计信息',
@@ -174,11 +178,11 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
                 ],
               ),
             ),
-            SizedBox(height: 16.0),
+            const SizedBox(height: 16.0),
             // 进度条
             if (_isScanning || _isCleaning) ...[
               LinearProgressIndicator(value: _progress),
-              SizedBox(height: 16.0),
+              const SizedBox(height: 16.0),
             ],
             // 操作按钮
             Row(
@@ -188,25 +192,25 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
                     onPressed:
                         (_isScanning || _isCleaning) ? null : _scanJunkFiles,
                     child: _isScanning
-                        ? Row(
+                        ? const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white)),
-                              ),
-                              SizedBox(width: 8),
-                              Text('扫描中...'),
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                            Colors.white)),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text('扫描中...'),
                             ],
                           )
-                        : Text('扫描文件'),
+                        : const Text('扫描文件'),
                   ),
                 ),
-                SizedBox(width: 16.0),
+                const SizedBox(width: 16.0),
                 Expanded(
                   child: ElevatedButton(
                     onPressed:
@@ -214,40 +218,40 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
                             ? null
                             : _performCleanup,
                     child: _isCleaning
-                        ? Row(
+                        ? const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white)),
-                              ),
-                              SizedBox(width: 8),
-                              Text('清理中...'),
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                            Colors.white)),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text('清理中...'),
                             ],
                           )
-                        : Text('开始清理'),
+                        : const Text('开始清理'),
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 16.0),
+            const SizedBox(height: 16.0),
             // 状态消息
             Card(
               elevation: 1.0,
               child: Padding(
-                padding: EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(16.0),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, color: Colors.blue),
-                    SizedBox(width: 8.0),
+                    const Icon(Icons.info_outline, color: Colors.blue),
+                    const SizedBox(width: 8.0),
                     Expanded(
                       child: Text(
                         _statusMessage,
-                        style: TextStyle(fontSize: 16.0),
+                        style: const TextStyle(fontSize: 16.0),
                       ),
                     ),
                   ],
@@ -261,27 +265,19 @@ class _SystemCleanupScreenState extends State<SystemCleanupScreen> {
   }
   /// 获取垃圾类型标签
   String _getJunkTypeLabel(JunkType type) {
-    switch (type) {
-      case JunkType.temporaryFiles:
-        return '临时文件';
-      case JunkType.cacheFiles:
-        return '缓存文件';
-      case JunkType.logFiles:
-        return '日志文件';
-      case JunkType.recycleBin:
-        return '回收站文件';
-      case JunkType.browserCache:
-        return '浏览器缓存';
-      case JunkType.windowsUpdateTemp:
-        return '系统更新临时文件';
-      case JunkType.appTempFiles:
-        return '应用程序临时文件';
-      case JunkType.diagnosticLogs:
-        return '诊断日志';
-      case JunkType.eventLogs:
-        return '事件日志';
-      case JunkType.downloadCache:
-        return '下载缓存';
-    }
+    // 使用map替代switch，避免不可达代码
+    const typeLabels = {
+      JunkType.temporaryFiles: '临时文件',
+      JunkType.cacheFiles: '缓存文件',
+      JunkType.logFiles: '日志文件',
+      JunkType.recycleBin: '回收站文件',
+      JunkType.browserCache: '浏览器缓存',
+      JunkType.windowsUpdateTemp: '系统更新临时文件',
+      JunkType.appTempFiles: '应用程序临时文件',
+      JunkType.diagnosticLogs: '诊断日志',
+      JunkType.eventLogs: '事件日志',
+      JunkType.downloadCache: '下载缓存',
+    };
+    return typeLabels[type] ?? type.toString().split('.').last;
   }
 }

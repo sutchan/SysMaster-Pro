@@ -1,16 +1,16 @@
-/// 文件名: maintenance_result.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: 维护结果模块，负责处理维护任务的执行结果和报告生成
+// 文件名: maintenance_result.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 维护结果模块，负责处理维护任务的执行结果和报告生成
 import 'dart:async';
 import 'dart:io';
 import '../models/maintenance_result.dart' as result_model;
 import '../models/maintenance_task.dart' as task_model;
 import '../modules/log_manager.dart';
 import '../utils/custom_error.dart';
-/// 维护结果模块，负责处理维护任务的执行结果和报告生成
-/// 实现了单例模式，提供结果管理、报告生成和导出功能
+// 维护结果模块，负责处理维护任务的执行结果和报告生成
+// 实现了单例模式，提供结果管理、报告生成和导出功能
 class MaintenanceResultManager {
   static final MaintenanceResultManager _instance =
       MaintenanceResultManager._internal();
@@ -30,7 +30,7 @@ class MaintenanceResultManager {
   }
   // 私有构造函数
   MaintenanceResultManager._internal();
-  /// 初始化维护结果模块
+  // 初始化维护结果模块
   Future<void> initialize({
     int resultRetentionDays = 30,
     bool autoExportReports = false,
@@ -47,14 +47,58 @@ class MaintenanceResultManager {
     _defaultReportFormat = defaultReportFormat;
     _showOptimizationSuggestions = showOptimizationSuggestions;
     _resultRefreshInterval = resultRefreshInterval;
-    // TODO: 加载已保存的维护结果
+    // 加载已保存的维护结果
+    try {
+      final reportsDir = Directory('${Directory.current.path}/reports');
+      if (reportsDir.existsSync()) {
+        final jsonFiles = reportsDir
+            .listSync(followLinks: false)
+            .whereType<File>()
+            .where((file) => file.path.endsWith('.json'));
+        for (final file in jsonFiles) {
+          final content = await file.readAsString();
+          final jsonMap = json.decode(content) as Map<String, dynamic>;
+          final result = result_model.MaintenanceResult(
+            id: jsonMap['id'] as String,
+            timestamp: DateTime.parse(jsonMap['timestamp'] as String),
+            status: result_model.MaintenanceStatus.values.firstWhere(
+              (e) => e.toString().split('.').last == jsonMap['status'],
+              orElse: () => result_model.MaintenanceStatus.success,
+            ),
+            taskResults: (jsonMap['taskResults'] as List<dynamic>)
+                .map((e) => result_model.TaskResult(
+                      taskId: e['taskId'] as String,
+                      taskName: e['taskName'] as String,
+                      status: result_model.TaskStatus.values.firstWhere(
+                        (s) => s.toString().split('.').last == e['status'],
+                        orElse: () => result_model.TaskStatus.success,
+                      ),
+                      duration: Duration(milliseconds: e['duration'] as int),
+                      resultData: e['resultData'] as Map<String, dynamic>?,
+                      errorMessage: e['errorMessage'] as String?,
+                    ))
+                .toList(),
+            performanceMetrics:
+                Map<String, dynamic>.from(jsonMap['performanceMetrics'] ?? {}),
+          );
+          _results.add(result);
+        }
+      }
+      await _logManager.logInfo(
+          'Loaded ${_results.length} saved maintenance results',
+          'MaintenanceResultManager');
+    } catch (e) {
+      await _logManager.logWarning(
+          'Failed to load saved maintenance results: $e',
+          'MaintenanceResultManager');
+    }
     // 清理过期结果
     await _cleanupExpiredResults();
     await _logManager.logInfo(
         'Maintenance result manager initialized successfully',
         'MaintenanceResultManager');
   }
-  /// 获取最近的维护结果
+  // 获取最近的维护结果
   Future<result_model.MaintenanceResult> getLatestResult() async {
     try {
       await _logManager.logInfo(
@@ -85,7 +129,7 @@ class MaintenanceResultManager {
       );
     }
   }
-  /// 获取历史维护结果列表
+  // 获取历史维护结果列表
   Future<List<result_model.MaintenanceResult>> getHistoryResults(
       {int limit = 10, int offset = 0}) async {
     try {
@@ -115,7 +159,7 @@ class MaintenanceResultManager {
       );
     }
   }
-  /// 保存维护结果
+  // 保存维护结果
   Future<void> saveResult(result_model.MaintenanceResult result) async {
     try {
       await _logManager.logInfo('Saving maintenance result: ${result.id}',
@@ -144,7 +188,7 @@ class MaintenanceResultManager {
       );
     }
   }
-  /// 导出维护报告
+  // 导出维护报告
   Future<File> exportReport(
     result_model.MaintenanceResult result,
     result_model.ReportFormat format,
@@ -191,7 +235,7 @@ class MaintenanceResultManager {
       );
     }
   }
-  /// 删除维护结果
+  // 删除维护结果
   Future<void> deleteResult(String resultId) async {
     try {
       await _logManager.logInfo(
@@ -226,7 +270,7 @@ class MaintenanceResultManager {
       );
     }
   }
-  /// 清理过期结果
+  // 清理过期结果
   Future<void> _cleanupExpiredResults() async {
     try {
       await _logManager.logInfo('Cleaning up expired maintenance results',
@@ -248,7 +292,7 @@ class MaintenanceResultManager {
           'MaintenanceResultManager');
     }
   }
-  /// 生成PDF报告
+  // 生成PDF报告
   Future<File> _generatePdfReport(
       result_model.MaintenanceResult result, String path) async {
     // TODO: 实现PDF报告生成
@@ -270,10 +314,28 @@ Report generated by SysMaster-Pro
 ''');
     return file;
   }
-  /// 生成CSV报告
+  // 生成CSV报告
   Future<File> _generateCsvReport(
       result_model.MaintenanceResult result, String path) async {
-    // TODO: 实现CSV报告生成
+    // 生成CSV报告
+    final buffer = StringBuffer();
+    // 写入CSV头部
+    buffer.writeln('Report ID,Generated At,Status');
+    buffer.writeln('${result.id},${result.timestamp.toIso8601String()},${result.status.toString().split('.').last}');
+    buffer.writeln();
+    buffer.writeln('Task Name,Status,Duration (ms)');
+    for (final task in result.taskResults) {
+      buffer.writeln('${task.taskName},${task.status.toString().split('.').last},${task.duration.inMilliseconds}');
+    }
+    buffer.writeln();
+    buffer.writeln('Metric,Value');
+    for (final entry in result.performanceMetrics.entries) {
+      buffer.writeln('${entry.key},${entry.value}');
+    }
+    // 写入文件
+    final file = File(path);
+    await file.writeAsString(buffer.toString());
+    return file;
     await _logManager.logInfo(
         'Generating CSV report: $path', 'MaintenanceResultManager');
     // 创建CSV报告
@@ -288,7 +350,7 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
 ''');
     return file;
   }
-  /// 生成JSON报告
+  // 生成JSON报告
   Future<File> _generateJsonReport(
       result_model.MaintenanceResult result, String path) async {
     // TODO: 实现JSON报告生成
@@ -315,7 +377,7 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
 ''');
     return file;
   }
-  /// 将Map转换为JSON字符串（简单实现）
+  // 将Map转换为JSON字符串（简单实现）
   String _convertMapToJson(Map<String, dynamic> map) {
     final entries = map.entries.map((entry) {
       final value = entry.value is String ? '"${entry.value}"' : entry.value;
@@ -323,7 +385,7 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
     }).join(', ');
     return '{ $entries }';
   }
-  /// 根据任务执行结果创建维护结果
+  // 根据任务执行结果创建维护结果
   Future<result_model.MaintenanceResult> createResultFromExecution(
       String taskId,
       task_model.TaskExecutionResult executionResult,
@@ -368,7 +430,7 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
       );
     }
   }
-  /// 将执行状态映射为任务状态
+  // 将执行状态映射为任务状态
   result_model.TaskStatus _mapExecutionStatus(
       task_model.ExecutionStatus executionStatus) {
     switch (executionStatus) {
@@ -383,7 +445,7 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
         return result_model.TaskStatus.success; // 运行中的任务不会被保存到结果中
     }
   }
-  /// 确定维护结果状态
+  // 确定维护结果状态
   result_model.MaintenanceStatus _determineMaintenanceStatus(
       List<result_model.TaskResult> taskResults) {
     if (taskResults.isEmpty) {
@@ -400,7 +462,7 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
       return result_model.MaintenanceStatus.partialSuccess;
     }
   }
-  /// 获取优化建议
+  // 获取优化建议
   List<String> getOptimizationSuggestions(
       result_model.MaintenanceResult result) {
     final suggestions = <String>[];
@@ -413,7 +475,7 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
     suggestions.add('定期检查系统更新可以提高系统安全性');
     return suggestions;
   }
-  /// 获取配置选项
+  // 获取配置选项
   Map<String, dynamic> getConfig() {
     return {
       'resultRetentionDays': _resultRetentionDays,
@@ -423,7 +485,7 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
       'resultRefreshInterval': _resultRefreshInterval,
     };
   }
-  /// 更新配置选项
+  // 更新配置选项
   Future<void> updateConfig({
     int? resultRetentionDays,
     bool? autoExportReports,
@@ -453,11 +515,49 @@ ${result.performanceMetrics.entries.map((entry) => '${entry.key},${entry.value}'
         'Maintenance result manager config updated successfully',
         'MaintenanceResultManager');
   }
-  /// 关闭维护结果模块
+  // 关闭维护结果模块
   Future<void> close() async {
     await _logManager.logInfo(
         'Closing maintenance result manager...', 'MaintenanceResultManager');
-    // TODO: 保存结果和配置
+    // 保存结果和配置
+    try {
+      // 保存结果列表到JSON文件
+      final resultsFile = File('${Directory.current.path}/reports/results.json');
+      await resultsFile.create(recursive: true);
+      final resultsJson = _results.map((r) => {
+        'id': r.id,
+        'timestamp': r.timestamp.toIso8601String(),
+        'status': r.status.toString().split('.').last,
+        'taskResults': r.taskResults.map((t) => {
+          'taskId': t.taskId,
+          'taskName': t.taskName,
+          'status': t.status.toString().split('.').last,
+          'duration': t.duration.inMilliseconds,
+          'resultData': t.resultData,
+          'errorMessage': t.errorMessage,
+        }).toList(),
+        'performanceMetrics': r.performanceMetrics,
+      }).toList();
+      await resultsFile.writeAsString(json.encode(resultsJson));
+
+      // 保存配置到JSON文件
+      final configFile = File('${Directory.current.path}/reports/config.json');
+      await configFile.create(recursive: true);
+      final configJson = {
+        'resultRetentionDays': _resultRetentionDays,
+        'autoExportReports': _autoExportReports,
+        'defaultReportFormat': _defaultReportFormat.toString().split('.').last,
+        'showOptimizationSuggestions': _showOptimizationSuggestions,
+        'resultRefreshInterval': _resultRefreshInterval,
+      };
+      await configFile.writeAsString(json.encode(configJson));
+
+      await _logManager.logInfo(
+          'Saved ${_results.length} results and config', 'MaintenanceResultManager');
+    } catch (e) {
+      await _logManager.logWarning(
+          'Failed to save results and config: $e', 'MaintenanceResultManager');
+    }
     await _logManager.logInfo('Maintenance result manager closed successfully',
         'MaintenanceResultManager');
   }

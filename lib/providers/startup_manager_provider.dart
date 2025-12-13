@@ -1,12 +1,12 @@
-/// 文件名: startup_manager_provider.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-04
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
+// 文件名: startup_manager_provider.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-04
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
 import 'package:flutter/foundation.dart';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
-///
+//
 class StartupManagerProvider extends ChangeNotifier {
   //
   List<StartupApp> _startupApps = [];
@@ -16,7 +16,7 @@ class StartupManagerProvider extends ChangeNotifier {
   List<StartupApp> get startupApps => _startupApps;
   //
   bool get isLoading => _isLoading;
-  ///
+  //
   Future<void> loadStartupApps() async {
     _isLoading = true;
     notifyListeners();
@@ -52,7 +52,7 @@ class StartupManagerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-  /// /
+  // /
   Future<void> toggleStartupApp(String id, bool isEnabled) async {
     final index = _startupApps.indexWhere((app) => app.id == id);
     if (index != -1) {
@@ -68,7 +68,7 @@ class StartupManagerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-  ///
+  //
   Future<void> removeStartupApp(String id) async {
     _startupApps.removeWhere((app) => app.id == id);
     notifyListeners();

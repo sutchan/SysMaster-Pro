@@ -1,11 +1,11 @@
-/// 文件名: card_widget.dart
-/// 版本: 1.0.0
-/// 更新日期: 2025-12-05
-/// 作者: Sut
-/// 描述: SysMaster-Pro 卡片组件，用于展示各种信息和数据
+// 文件名: card_widget.dart
+// 版本: 1.0.0
+// 更新日期: 2025-12-05
+// 作者: Sut
+// 描述: SysMaster-Pro 卡片组件，用于展示各种信息和数据
 import 'package:flutter/material.dart';
 import '../utils/theme_utils.dart';
-/// 卡片组件
+// 卡片组件
 class CardWidget extends StatelessWidget {
   final String title;
   final Widget? icon;
@@ -55,7 +55,7 @@ class CardWidget extends StatelessWidget {
       ),
     );
   }
-  /// 构建卡片标题区
+  // 构建卡片标题区
   Widget _buildCardHeader(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
@@ -93,7 +93,7 @@ class CardWidget extends StatelessWidget {
       ),
     );
   }
-  /// 构建卡片操作区
+  // 构建卡片操作区
   Widget _buildCardActions() {
     return Padding(
       padding: const EdgeInsets.only(top: 16),

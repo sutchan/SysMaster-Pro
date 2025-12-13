@@ -1,14 +1,14 @@
-/// 文件名: network_monitor.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: 网络监控模块服务类
+// 文件名: network_monitor.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 网络监控模块服务类
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import '../models/network_monitor.dart';
 import '../modules/log_manager.dart';
-/// 网络监控服务类
+// 网络监控服务类
 class NetworkMonitorService {
   static final NetworkMonitorService _instance =
       NetworkMonitorService._internal();
@@ -19,7 +19,7 @@ class NetworkMonitorService {
   // 私有变量
   final List<StreamController<NetworkSpeed>> _speedControllers = [];
   Timer? _speedTimer;
-  /// 获取网络速度
+  // 获取网络速度
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
       // 使用 PowerShell 获取网络适配器信息和流量
@@ -63,7 +63,7 @@ class NetworkMonitorService {
       );
     }
   }
-  /// 获取网络流量
+  // 获取网络流量
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
       // 目前返回模拟数据，后续需要实现真实流量统计
@@ -101,7 +101,7 @@ class NetworkMonitorService {
       );
     }
   }
-  /// 获取网络连接列表
+  // 获取网络连接列表
   Future<List<NetworkConnection>> getNetworkConnections() async {
     try {
       // 使用 netstat 命令获取网络连接
@@ -169,7 +169,7 @@ class NetworkMonitorService {
       return [];
     }
   }
-  /// 关闭网络连接
+  // 关闭网络连接
   Future<bool> closeConnection(NetworkConnection connection) async {
     try {
       // 使用 PowerShell 关闭连接
@@ -189,7 +189,7 @@ class NetworkMonitorService {
       return false;
     }
   }
-  /// 获取网络适配器列表
+  // 获取网络适配器列表
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
       // 使用 PowerShell 获取网络适配器信息
@@ -270,7 +270,7 @@ class NetworkMonitorService {
       return [];
     }
   }
-  /// 启用/禁用网络适配器
+  // 启用/禁用网络适配器
   Future<bool> setAdapterEnabled(String adapterId, bool enabled) async {
     try {
       // 使用 PowerShell 启用/禁用网络适配器
@@ -292,7 +292,7 @@ class NetworkMonitorService {
       return false;
     }
   }
-  /// 扫描端口
+  // 扫描端口
   Future<List<PortInfo>> scanPorts(
       String ipAddress, int startPort, int endPort, ScanType type) async {
     final ports = <PortInfo>[];
@@ -332,7 +332,7 @@ class NetworkMonitorService {
     }
     return ports;
   }
-  /// 获取端口占用情况
+  // 获取端口占用情况
   Future<List<PortOccupancy>> getPortOccupancies() async {
     try {
       // 使用 netstat 命令获取端口占用情况
@@ -391,7 +391,7 @@ class NetworkMonitorService {
       return [];
     }
   }
-  /// 测试网络连通性
+  // 测试网络连通性
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
       // 使用系统 ping 命令
@@ -480,7 +480,7 @@ class NetworkMonitorService {
       );
     }
   }
-  /// 开始实时网络速度监控
+  // 开始实时网络速度监控
   Stream<NetworkSpeed> startSpeedMonitoring() {
     final controller = StreamController<NetworkSpeed>();
     _speedControllers.add(controller);
@@ -493,7 +493,7 @@ class NetworkMonitorService {
     });
     return controller.stream;
   }
-  /// 停止实时网络速度监控
+  // 停止实时网络速度监控
   void stopSpeedMonitoring(Stream<NetworkSpeed> stream) {
     _speedControllers.removeWhere((controller) => controller.stream == stream);
     // 如果没有控制器了，停止定时器
@@ -539,7 +539,7 @@ class NetworkMonitorService {
     };
     return serviceMap[port] ?? 'Unknown';
   }
-  /// 释放资源
+  // 释放资源
   void dispose() {
     _speedTimer?.cancel();
     for (final controller in _speedControllers) {

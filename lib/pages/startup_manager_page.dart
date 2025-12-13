@@ -1,13 +1,13 @@
-/// 文件名: startup_manager_page.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-04
-/// 作者: Sut
-/// 描述: SysMaster-Pro 模块
+// 文件名: startup_manager_page.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-04
+// 作者: Sut
+// 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/startup_manager_provider.dart';
 import '../models/startup_app.dart';
-/// 启动管理页面，用于管理系统启动项
+// 启动管理页面，用于管理系统启动项
 class StartupManagerPage extends StatefulWidget {
   const StartupManagerPage({Key? key}) : super(key: key);
   @override
@@ -54,7 +54,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
     );
   }
-  /// 构建启动项列表项
+  // 构建启动项列表项
   Widget _buildStartupAppItem(StartupApp app) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -146,7 +146,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
     );
   }
-  /// 显示删除确认对话框
+  // 显示删除确认对话框
   void _showDeleteConfirmationDialog(StartupApp app) {
     showDialog(
       context: context,

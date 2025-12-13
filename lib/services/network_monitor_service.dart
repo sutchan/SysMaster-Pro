@@ -1,15 +1,15 @@
-/// 文件名: network_monitor_service.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-02
-/// 作者: Sut
-/// 描述: 网络监控服务，用于监控网络速度、流量、连接和适配器
+// 文件名: network_monitor_service.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: 网络监控服务，用于监控网络速度、流量、连接和适配器
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import '../models/network_info.dart';
 import '../modules/log_manager.dart';
-/// 网络监控服务，用于监控和管理网络连接
-/// 实现了单例模式，提供网络速度、流量、连接和适配器的监控功能
+// 网络监控服务，用于监控和管理网络连接
+// 实现了单例模式，提供网络速度、流量、连接和适配器的监控功能
 class NetworkMonitorService {
   // 单例实例
   static final NetworkMonitorService _instance =
@@ -27,10 +27,10 @@ class NetworkMonitorService {
       StreamController<NetworkSpeed>.broadcast();
   // 速度更新定时器
   Timer? _speedUpdateTimer;
-  /// 网络速度流，外部可订阅获取实时网络速度
+  // 网络速度流，外部可订阅获取实时网络速度
   Stream<NetworkSpeed> get networkSpeedStream => _networkSpeedController.stream;
-  /// 获取当前网络速度
-  /// 返回上传和下载速度，单位为KB/s
+  // 获取当前网络速度
+  // 返回上传和下载速度，单位为KB/s
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
       final now = DateTime.now();
@@ -84,8 +84,8 @@ class NetworkMonitorService {
       );
     }
   }
-  /// 获取网络流量统计
-  /// 根据指定时间范围返回网络总流量
+  // 获取网络流量统计
+  // 根据指定时间范围返回网络总流量
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
       // 使用PowerShell获取网络适配器统计信息
@@ -127,8 +127,8 @@ class NetworkMonitorService {
       );
     }
   }
-  /// 获取网络连接列表
-  /// 返回当前系统所有网络连接信息
+  // 获取网络连接列表
+  // 返回当前系统所有网络连接信息
   Future<List<NetworkConnection>> getNetworkConnections() async {
     try {
       // 使用PowerShell获取网络连接信息
@@ -181,8 +181,8 @@ class NetworkMonitorService {
       return [];
     }
   }
-  /// 获取网络适配器列表
-  /// 返回当前系统所有网络适配器信息
+  // 获取网络适配器列表
+  // 返回当前系统所有网络适配器信息
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
       // 使用PowerShell获取网络适配器信息
@@ -268,8 +268,8 @@ class NetworkMonitorService {
       return [];
     }
   }
-  /// 关闭网络连接
-  /// 根据连接信息关闭指定的网络连接
+  // 关闭网络连接
+  // 根据连接信息关闭指定的网络连接
   Future<bool> closeConnection(NetworkConnection connection) async {
     try {
       // 后续将通过Windows API关闭真实网络连接
@@ -285,8 +285,8 @@ class NetworkMonitorService {
       return false;
     }
   }
-  /// 启用或禁用网络适配器
-  /// 根据适配器ID设置适配器的启用状态
+  // 启用或禁用网络适配器
+  // 根据适配器ID设置适配器的启用状态
   Future<bool> setAdapterEnabled(String adapterId, bool enabled) async {
     try {
       // 后续将通过Windows API启用或禁用真实网络适配器
@@ -302,8 +302,8 @@ class NetworkMonitorService {
       return false;
     }
   }
-  /// 开始网络监控
-  /// 启动定时器，定期更新网络速度并通过流广播
+  // 开始网络监控
+  // 启动定时器，定期更新网络速度并通过流广播
   void startMonitoring() {
     if (_speedUpdateTimer != null && _speedUpdateTimer!.isActive) {
       return;
@@ -314,13 +314,13 @@ class NetworkMonitorService {
       _networkSpeedController.add(speed);
     });
   }
-  /// 停止网络监控
-  /// 取消定时器，停止更新网络速度
+  // 停止网络监控
+  // 取消定时器，停止更新网络速度
   void stopMonitoring() {
     _speedUpdateTimer?.cancel();
   }
-  /// 释放资源
-  /// 关闭定时器和流控制器，防止内存泄漏
+  // 释放资源
+  // 关闭定时器和流控制器，防止内存泄漏
   void dispose() {
     stopMonitoring();
     _networkSpeedController.close();

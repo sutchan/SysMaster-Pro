@@ -1,7 +1,7 @@
-/// 文件名: main.dart
-/// 版本: 1.0.10
-/// 更新日期: 2025-12-05
-/// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
+// 文件名: main.dart
+// 版本: 1.0.10
+// 更新日期: 2025-12-05
+// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

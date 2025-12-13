@@ -1,9 +1,9 @@
-/// 文件名: network_info.dart
-/// 版本: 1.0.8
-/// 更新日期: 2025-12-03
-/// 作者: Sut
-/// 描述: Network information data models
-/// 网络速度信息
+// 文件名: network_info.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: Network information data models
+// 网络速度信息
 class NetworkSpeed {
   final int downloadSpeed;
   final int uploadSpeed;
@@ -14,7 +14,7 @@ class NetworkSpeed {
     required this.timestamp,
   });
 }
-///
+//
 class NetworkTraffic {
   final int totalDownload;
   final int totalUpload;
@@ -25,7 +25,7 @@ class NetworkTraffic {
     required this.timestamp,
   });
 }
-///
+//
 class NetworkConnection {
   final String id;
   final String localIp;
@@ -50,7 +50,7 @@ class NetworkConnection {
     required this.startTime,
   });
 }
-///
+//
 class NetworkAdapter {
   final String id;
   final String name;
@@ -77,7 +77,7 @@ class NetworkAdapter {
     required this.isWireless,
   });
 }
-///
+//
 enum TimeRange {
   lastMinute,
   last5Minutes,
@@ -85,14 +85,14 @@ enum TimeRange {
   lastHour,
   lastDay,
 }
-///
+//
 enum NetworkProtocol {
   tcp,
   udp,
   icmp,
   other,
 }
-///
+//
 enum ConnectionStatus {
   established,
   listening,
@@ -100,13 +100,13 @@ enum ConnectionStatus {
   closeWait,
   closed,
 }
-///
+//
 enum AdapterStatus {
   enabled,
   disabled,
   disconnected,
 }
-///
+//
 class PortInfo {
   final String ipAddress;
   final int port;
@@ -123,7 +123,7 @@ class PortInfo {
     required this.description,
   });
 }
-///
+//
 class PortRange {
   final int startPort;
   final int endPort;
@@ -132,13 +132,13 @@ class PortRange {
     required this.endPort,
   });
 }
-///
+//
 enum ScanType {
   fast,
   full,
   custom,
 }
-///
+//
 class PortOccupancy {
   final int port;
   final NetworkProtocol protocol;
@@ -155,7 +155,7 @@ class PortOccupancy {
     required this.startTime,
   });
 }
-///
+//
 class PortForwardingRule {
   final String id;
   final String name;
@@ -182,7 +182,7 @@ class PortForwardingRule {
     required this.updatedAt,
   });
 }
-/// Ping
+// Ping
 class PingResult {
   final String host;
   final int packetCount;
@@ -209,7 +209,7 @@ class PingResult {
     required this.endTime,
   });
 }
-///
+//
 class SpeedTestResult {
   final double downloadSpeed;
   final double uploadSpeed;
@@ -230,7 +230,7 @@ class SpeedTestResult {
     required this.endTime,
   });
 }
-///
+//
 class DiagnosticResult {
   final bool isHealthy;
   final List<String> issues;
@@ -245,7 +245,7 @@ class DiagnosticResult {
     required this.endTime,
   });
 }
-///
+//
 class ConfigCheckResult {
   final bool isIpConfigValid;
   final bool isDnsConfigValid;
@@ -260,7 +260,7 @@ class ConfigCheckResult {
     required this.recommendations,
   });
 }
-///
+//
 class DiagnosticReport {
   final String reportId;
   final DateTime createdAt;
