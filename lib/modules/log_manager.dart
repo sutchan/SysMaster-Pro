@@ -21,11 +21,11 @@ enum LogLevel {
 // 日志管理类
 class LogManager {
   // 单例模式实现
-  static LogManager _instance;
+  static LogManager? _instance;
   
   // 工厂构造函数
   factory LogManager({bool isTestMode = false}) {
-    _instance = LogManager._internal(isTestMode: isTestMode);
+    _instance ??= LogManager._internal(isTestMode: isTestMode);
     return _instance!;
   }
 
@@ -37,13 +37,13 @@ class LogManager {
   // 日志文件路径
   late String _logFilePath;
   // 日志文件对象
-  File _logFile;
+  File? _logFile;
   // 日志级别
   LogLevel _logLevel = LogLevel.info;
   // 日志缓冲区
   final List<String> _logBuffer = [];
   // 缓冲区定时器
-  Timer _bufferTimer;
+  Timer? _bufferTimer;
   // 缓冲区大小
   static const int _bufferSize = 10;
   // 缓冲区刷新间隔（毫秒）
@@ -154,7 +154,7 @@ class LogManager {
 
   // 释放资源
   void dispose() {
-    _bufferTimer.cancel();
+    _bufferTimer?.cancel();
     _bufferTimer = null;
   }
 
@@ -170,7 +170,7 @@ class LogManager {
   Future<void> close() async {
     await logInfo('关闭日志管理器', 'LogManager');
     // 取消定时器
-    _bufferTimer.cancel();
+    _bufferTimer?.cancel();
     _bufferTimer = null;
     // 刷新缓冲区
     await _flushBuffer();

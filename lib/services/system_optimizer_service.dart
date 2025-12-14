@@ -1,29 +1,29 @@
-// 文件名:system_optimizer_service.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-01
+// 文件名: system_optimizer_service.dart
+// 版本: 1.0.10
+// 更新日期: 2025-12-14
 // 作者: Sut
-// 描述: 系统优化服务锛岀敤浜庝紭鍖栧惎鍔銆佺郴缁熸湇鍔佺綉缁滆缃拰系统设置
+// 描述: 系统优化服务，用于优化启动项、系统服务、网络和系统设置
 import '../models/system_optimization.dart';
-// 系统优化服务锛岀敤浜庝紭鍖栫郴缁熷悇椤硅缃
-// 实现浜嗗崟渚嬫寮忥, 鎻愪緵系统优化鐩稿叧鍔熻兘
+// 系统优化服务，用于优化系统各项设置
+// 实现了单例模式，提供系统优化相关功能
 class SystemOptimizerService {
   static final SystemOptimizerService _instance =
       SystemOptimizerService._internal();
-  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实例
+  // 工厂构造函数，返回单例实例
   factory SystemOptimizerService() {
     return _instance;
   }
-  // 绉佹湁鏋勯犲嚱鏁
+  // 私有构造函数
   SystemOptimizerService._internal();
-  // 优化启动椤
-  // 绂佺敤涓嶅繀瑕佺殑启动椤癸, 鎻愰珮系统启动速度
+  // 优化启动项
+  // 禁用不必要的启动项，提高系统启动速度
   Future<OptimizationResult> optimizeStartupItems(
-      List<StartupItem> items) async {
-    // 妯嫙优化杩囩
+      List<StartupApp> items) async {
+    // 模拟优化过程
     await Future.delayed(const Duration(seconds: 2));
     return OptimizationResult(
       success: true,
-      message: '启动椤逛紭鍖栧畬鎴,
+      message: '启动项优化完成',
       optimizedCount: items.length,
       beforeScore: 65,
       afterScore: 85,
@@ -87,34 +87,34 @@ class SystemOptimizerService {
       timestamp: DateTime.now(),
     );
   }
-  // 鎭优化设置
-  // 浠庡浠戒腑鎭系统优化设置
+  // 恢复优化设置
+  // 从备份中恢复系统优化设置
   Future<bool> restoreOptimization(OptimizationBackup backup) async {
-    // 妯嫙鎭杩囩
+    // 模拟恢复过程
     await Future.delayed(const Duration(seconds: 2));
     return true;
   }
-  // 鑾峰彇启动椤瑰垪琛
-  // 返回系统涓墍鏈夊惎鍔锛岀敤浜庝紭鍖栭夋嫨
-  Future<List<StartupItem>> getStartupItems() async {
-    // 妯嫙鑾峰彇启动椤
+  // 获取启动项列表
+  // 返回系统所有启动项，用于优化选择
+  Future<List<StartupApp>> getStartupItems() async {
+    // 模拟获取启动项
     await Future.delayed(const Duration(seconds: 1));
     return [
-      StartupItem(
+      StartupApp(
         id: '1',
-        name: '寰俊',
+        name: '微信',
         path: r'C:\Program Files\WeChat\WeChat.exe',
         enabled: true,
         delay: 0,
       ),
-      StartupItem(
+      StartupApp(
         id: '2',
         name: 'QQ',
         path: r'C:\Program Files\Tencent\QQ\Bin\QQ.exe',
         enabled: true,
         delay: 0,
       ),
-      StartupItem(
+      StartupApp(
         id: '3',
         name: 'Chrome',
         path: r'C:\Program Files\Google\Chrome\Application\chrome.exe',
@@ -123,17 +123,17 @@ class SystemOptimizerService {
       ),
     ];
   }
-  // 鑾峰彇系统服务鍒楄
-  // 返回系统涓墍鏈夋湇鍔, 鐢簬优化閫夋嫨
+  // 获取系统服务列表
+  // 返回系统所有服务，用于优化选择
   Future<List<ServiceItem>> getServices() async {
-    // 妯嫙鑾峰彇系统服务
+    // 模拟获取系统服务
     await Future.delayed(const Duration(seconds: 1));
     return [
       ServiceItem(
         id: '1',
         name: 'wuauserv',
         displayName: 'Windows Update',
-        description: 'Windows Update 服务鎻愪緵鑷姩更新鍔熻兘',
+        description: 'Windows Update 服务提供自动更新功能',
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         score: 80,
@@ -144,7 +144,7 @@ class SystemOptimizerService {
         id: '2',
         name: 'BITS',
         displayName: 'Background Intelligent Transfer Service',
-        description: '鍚庡彴鏅鸿兘浼犺緭服务锛岀敤浜嶹indows Update鍜孲N Explorer',
+        description: '后台智能传输服务，用于Windows Update和IE',
         status: ServiceStatus.running,
         startupType: ServiceStartupType.automatic,
         score: 75,
@@ -155,7 +155,7 @@ class SystemOptimizerService {
         id: '3',
         name: 'PrintSpooler',
         displayName: 'Print Spooler',
-        description: '绠悊鎵鏈夋湰鍦板拰网络鎵撳嵃闃熷垪鍙婃墦鍗颁綔涓,
+        description: '管理所有本地和网络打印队列及打印作业',
         status: ServiceStatus.stopped,
         startupType: ServiceStartupType.manual,
         score: 40,
@@ -164,10 +164,10 @@ class SystemOptimizerService {
       ),
     ];
   }
-  // 鑾峰彇网络信息
-  // 返回褰撳墠网络鐘舵佸拰閰嶇疆信息锛岀敤浜庣綉缁滀紭鍖
+  // 获取网络信息
+  // 返回当前网络状态和配置信息，用于网络优化
   Future<NetworkInfo> getNetworkInfo() async {
-    // 妯嫙鑾峰彇网络信息
+    // 模拟获取网络信息
     await Future.delayed(const Duration(seconds: 1));
     return NetworkInfo(
       isConnected: true,
@@ -186,7 +186,7 @@ class SystemOptimizerService {
           speed: 867,
         ),
         NetworkAdapter(
-          name: '浠缃,
+          name: '以太网',
           description: 'Realtek PCIe GbE Family Controller',
           isEnabled: false,
           ipAddresses: [],
@@ -196,10 +196,10 @@ class SystemOptimizerService {
       ],
     );
   }
-  // 鑾峰彇系统设置
-  // 返回褰撳墠系统鍚勯设置锛岀敤浜庣郴缁熶紭鍖
+  // 获取系统设置
+  // 返回当前系统各项设置，用于系统优化
   Future<SystemSettings> getSystemSettings() async {
-    // 妯嫙鑾峰彇系统设置
+    // 模拟获取系统设置
     await Future.delayed(const Duration(seconds: 1));
     return SystemSettings(
       visualEffects: VisualEffectsSettings(
@@ -215,25 +215,25 @@ class SystemOptimizerService {
         plans: [
           PowerPlan(
             id: '1',
-            name: '骞宠　',
-            description: '骞宠　性能鍜岃兘婧愭秷鑰,
+            name: '平衡',
+            description: '平衡性能和能源消耗',
           ),
           PowerPlan(
             id: '2',
-            name: '楂樻兘',
-            description: '浼樺厛鑰冭檻性能锛屾秷鑰楁洿澶氳兘婧,
+            name: '高性能',
+            description: '优先考虑性能，消耗更多能源',
           ),
           PowerPlan(
             id: '3',
-            name: '鑺傝兘',
-            description: '浼樺厛鑰冭檻鑺傝兘锛岄檷浣庢兘',
+            name: '节能',
+            description: '优先考虑节能，降低性能',
           ),
         ],
       ),
       startupApps: [
         StartupApp(
           id: '1',
-          name: '寰俊',
+          name: '微信',
           path: r'C:\Program Files\WeChat\WeChat.exe',
           enabled: true,
           delay: 0,

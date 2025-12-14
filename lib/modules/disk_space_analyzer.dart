@@ -52,19 +52,19 @@ class DiskSpaceAnalyzer {
               driveData[parts[0].trim()] = parts[1].trim();
             }
           }
-          final deviceId = driveData['DeviceID']  '';
-          if (deviceId.isEmpty) continue;
-          final size = int.tryParse(driveData['Size']  '0')  0;
-          final freeSpace = int.tryParse(driveData['FreeSpace']  '0')  0;
-          final usedSpace = size - freeSpace;
-          disks.add(DiskInfo(
-            driveLetter: deviceId,
-            name: driveData['VolumeName']  '',
-            fileSystem: driveData['FileSystem']  '',
-            totalSize: size,
-            usedSize: usedSpace,
-            freeSize: freeSpace,
-          ));
+          final deviceId = driveData['DeviceID'] ?? '';
+        if (deviceId.isEmpty) continue;
+        final size = int.tryParse(driveData['Size'] ?? '0') ?? 0;
+        final freeSpace = int.tryParse(driveData['FreeSpace'] ?? '0') ?? 0;
+        final usedSpace = size - freeSpace;
+        disks.add(DiskInfo(
+          driveLetter: deviceId,
+          name: driveData['VolumeName'] ?? '',
+          fileSystem: driveData['FileSystem'] ?? '',
+          totalSize: size,
+          usedSize: usedSpace,
+          freeSize: freeSpace,
+        ));
         }
       }
       await _logManager.logInfo(
@@ -110,14 +110,14 @@ class DiskSpaceAnalyzer {
       // In a real application, you would recursively scan the drive for large files
       return [
         LargeFile(
-          path: r'$driveLetter\Windows\System32\ntoskrnl.exe',
+          path: r'${driveLetter}\Windows\System32\ntoskrnl.exe',
           name: 'ntoskrnl.exe',
           size: 10000000, // 10MB
           modifiedTime: DateTime.now().subtract(const Duration(days: 30)),
         ),
         LargeFile(
           path:
-              r'$driveLetter\Program Files\Microsoft Office\Office16\WINWORD.EXE',
+              r'${driveLetter}\Program Files\Microsoft Office\Office16\WINWORD.EXE',
           name: 'WINWORD.EXE',
           size: 20000000, // 20MB
           modifiedTime: DateTime.now().subtract(const Duration(days: 15)),

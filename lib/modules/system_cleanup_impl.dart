@@ -153,7 +153,7 @@ class SystemCleanup {
   // 清理垃圾文件
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
-        'Starting cleanup of ${junkFiles.length} junk files',
+        '开始清理 ${junkFiles.length} 个垃圾文件',
         'SystemCleanupImpl');
     final startTime = DateTime.now();
     int successCount = 0;
@@ -164,7 +164,7 @@ class SystemCleanup {
     try {
       for (int i = 0; i < junkFiles.length; i++) {
         final junkFile = junkFiles[i];
-        // 更新杩涘害
+        // 更新进度
         if (_cleanupProgressCallback != null) {
           _cleanupProgressCallback!(i / junkFiles.length);
         }
@@ -179,18 +179,18 @@ class SystemCleanup {
           }
         } catch (e) {
           failedCount++;
-          errors.add('Failed to delete ${junkFile.path}: $e');
+          errors.add('删除文件失败 ${junkFile.path}: $e');
           await _logManager.logError(
-              'Failed to delete ${junkFile.path}: $e', 'SystemCleanupImpl');
+              '删除文件失败 ${junkFile.path}: $e', 'SystemCleanupImpl');
         }
       }
-      // 瀹屾垚杩涘害
+      // 完成进度
       if (_cleanupProgressCallback != null) {
         _cleanupProgressCallback!(1.0);
       }
       final endTime = DateTime.now();
       await _logManager.logInfo(
-          'Cleanup completed. Success: $successCount, Failed: $failedCount, Freed: $freedSpace bytes',
+          '清理完成。成功: $successCount, 失败: $failedCount, 释放空间: $freedSpace 字节',
           'SystemCleanupImpl');
       return CleanupResult(
         fileCount: junkFiles.length,
@@ -205,7 +205,7 @@ class SystemCleanup {
     } catch (e) {
       final endTime = DateTime.now();
       await _logManager.logError(
-          'Failed to cleanup junk files: $e', 'SystemCleanupImpl');
+          '清理垃圾文件失败: $e', 'SystemCleanupImpl');
       return CleanupResult(
         fileCount: junkFiles.length,
         freedSpace: 0,
@@ -214,18 +214,18 @@ class SystemCleanup {
         cleanedTypes: [],
         startTime: startTime,
         endTime: endTime,
-        errors: ['清理鍨冨溇文件错误: $e'],
+        errors: ['清理垃圾文件错误: $e'],
       );
     }
   }
-  // 鑾峰彇清理历史记录
+  // 获取清理历史记录
   Future<List<CleanupHistory>> getCleanupHistory() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佷粠文件鎴栨暟鎹簱璇诲彇历史记录
+    // 简化实现, 实际项目中需要从文件或数据库读取历史记录
     return [];
   }
   // 保存清理历史记录
   Future<void> saveCleanupHistory(CleanupHistory history) async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佸皢历史记录保存鍒版枃浠舵垨数据搴
+    // 简化实现, 实际项目中需要将历史记录保存到文件或数据库
   }
   // 设置清理杩涘害鍥炶皟
   void setProgressCallback(void Function(double) callback) {

@@ -252,11 +252,11 @@ class SystemInfoMonitor {
       );
     }
   }
-  // 鑾峰彇磁盘信息鍒楄
+  // 获取磁盘信息列表
   Future<List<SystemDiskInfo>> getDisksInfo() async {
     try {
       final disks = <SystemDiskInfo>[];
-      // 鑾峰彇閫昏緫磁盘信息
+      // 获取逻辑磁盘信息
       final logicalDiskResult = await Process.run(
           'wmic',
           [
@@ -267,14 +267,14 @@ class SystemInfoMonitor {
           ],
           runInShell: true);
       final logicalDiskOutput = logicalDiskResult.stdout.toString();
-      // 瑙瀽閫昏緫磁盘信息
+      // 解析逻辑磁盘信息
       final diskLines = logicalDiskOutput.split('\n');
-      Map<String, String> currentDisk;
+      Map<String, String>? currentDisk;
       for (final line in diskLines) {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
           if (currentDisk != null && currentDisk.containsKey('DeviceID')) {
-            // 鑾峰彇鐗悊磁盘信息
+            // 获取物理磁盘信息
             final diskDriveResult = await Process.run(
                 'wmic',
                 [
@@ -292,15 +292,15 @@ class SystemInfoMonitor {
                 diskDriveInfo[driveParts[0].trim()] = driveParts[1].trim();
               }
             }
-            // 处理褰撳墠磁盘信息
+            // 处理当前磁盘信息
             final driveLetter = currentDisk['DeviceID']!;
-            final name = currentDisk['VolumeName']  '';
-            final fileSystem = currentDisk['FileSystem']  '';
-            // 瑙瀽磁盘瀹归噺信息
-            final totalSizeStr = currentDisk['Size']  '0';
-            final freeSpaceStr = currentDisk['FreeSpace']  '0';
-            final totalSize = int.tryParse(totalSizeStr)  0;
-            final freeSize = int.tryParse(freeSpaceStr)  0;
+            final name = currentDisk['VolumeName'] ?? '';
+            final fileSystem = currentDisk['FileSystem'] ?? '';
+            // 解析磁盘容量信息
+            final totalSizeStr = currentDisk['Size'] ?? '0';
+            final freeSpaceStr = currentDisk['FreeSpace'] ?? '0';
+            final totalSize = int.tryParse(totalSizeStr) ?? 0;
+            final freeSize = int.tryParse(freeSpaceStr) ?? 0;
             final usedSize = totalSize - freeSize;
             if (totalSize > 0) {
               disks.add(SystemDiskInfo(
@@ -310,9 +310,9 @@ class SystemInfoMonitor {
                 totalSize: totalSize,
                 usedSize: usedSize,
                 freeSize: freeSize,
-                model: diskDriveInfo['Model']  'Unknown',
-                manufacturer: diskDriveInfo['Manufacturer']  'Unknown',
-                interfaceType: diskDriveInfo['InterfaceType']  'Unknown',
+                model: diskDriveInfo['Model'] ?? 'Unknown',
+                manufacturer: diskDriveInfo['Manufacturer'] ?? 'Unknown',
+                interfaceType: diskDriveInfo['InterfaceType'] ?? 'Unknown',
               ));
             }
           }
@@ -328,7 +328,7 @@ class SystemInfoMonitor {
       return disks;
     } catch (e) {
       await _logManager.logError(
-          'Failed to get disks info: $e', 'SystemInfoMonitor');
+          '获取磁盘信息失败: $e', 'SystemInfoMonitor');
       return [];
     }
   }

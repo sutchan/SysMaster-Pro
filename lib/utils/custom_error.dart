@@ -21,22 +21,23 @@ enum ErrorType {
   unknown,
 }
 
-// Exception
+// 自定义异常类，用于统一处理应用中的各种错误情况
 class CustomError implements Exception {
-  // 
+  // 错误类型
   final ErrorType type;
-  // 
+  // 错误消息
   final String message;
-  // 
-  final String details;
-  // 
+  // 详细信息
+  final String? details;
+  // 原始错误对象
   final dynamic originalError;
-  // 
-  final String location;
-  // 
-  final String solution;
+  // 错误发生位置
+  final String? location;
+  // 解决方案建议
+  final String? solution;
 
-  //    const CustomError({
+  // 构造函数
+  const CustomError({
     required this.type,
     required this.message,
     this.details,
@@ -50,16 +51,16 @@ class CustomError implements Exception {
     final buffer = StringBuffer();
     buffer.writeln('$type: $message');
     if (details != null) {
-      buffer.writeln(': $details');
+      buffer.writeln('详细信息: $details');
     }
     if (location != null) {
-      buffer.writeln(': $location');
+      buffer.writeln('发生位置: $location');
     }
     if (originalError != null) {
-      buffer.writeln(': $originalError');
+      buffer.writeln('原始错误: $originalError');
     }
     if (solution != null) {
-      buffer.writeln(': $solution');
+      buffer.writeln('解决方案: $solution');
     }
     return buffer.toString();
   }

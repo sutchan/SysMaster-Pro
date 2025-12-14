@@ -79,8 +79,7 @@ class MaintenanceResultManager {
                       errorMessage: e['errorMessage'] as String,
                     ))
                 .toList(),
-            performanceMetrics:
-                Map<String, dynamic>.from(jsonMap['performanceMetrics']  {}),
+            performanceMetrics: Map<String, dynamic>.from(jsonMap['performanceMetrics'] ?? {}),
           );
           _results.add(result);
         }
@@ -103,9 +102,9 @@ class MaintenanceResultManager {
   Future<result_model.MaintenanceResult> getLatestResult() async {
     try {
       await _logManager.logInfo(
-          'Getting latest maintenance result', 'MaintenanceResultManager');
+          '获取最近的维护结果', 'MaintenanceResultManager');
       if (_results.isEmpty) {
-        // 返回绌虹粨鏋
+        // 返回空结果
         return result_model.MaintenanceResult(
           id: 'empty',
           timestamp: DateTime.now(),
@@ -114,11 +113,11 @@ class MaintenanceResultManager {
           performanceMetrics: {},
         );
       }
-      // 鎸夋椂闂村掑簭鎺掑簭锛岃繑鍥炵涓涓粨鏋
+      // 按时间倒序排序，返回第一个结果
       _results.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return _results.first;
     } catch (e) {
-      await _logManager.logError('Failed to get latest maintenance result: $e',
+      await _logManager.logError('获取最近的维护结果失败: $e',
           'MaintenanceResultManager');
       throw CustomError(
           type: ErrorType.systemApi,
@@ -135,20 +134,20 @@ class MaintenanceResultManager {
       {int limit = 10, int offset = 0}) async {
     try {
       await _logManager.logInfo(
-          'Getting maintenance result history, limit: $limit, offset: $offset',
+          '获取历史维护结果, limit: $limit, offset: $offset',
           'MaintenanceResultManager');
-      // 鎸夋椂闂村掑簭鎺掑簭
+      // 按时间倒序排序
       _results.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      // 应用鍒嗛板
+      // 应用分页
       final startIndex = offset;
       final endIndex = offset + limit;
       final slicedResults = startIndex < _results.length
-           _results.sublist(startIndex,
-              endIndex < _results.length  endIndex : _results.length)
+          ? _results.sublist(startIndex,
+              endIndex < _results.length ? endIndex : _results.length)
           : <result_model.MaintenanceResult>[];
       return slicedResults;
     } catch (e) {
-      await _logManager.logError('Failed to get maintenance result history: $e',
+      await _logManager.logError('获取历史维护结果失败: $e',
           'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
@@ -271,13 +270,12 @@ class MaintenanceResultManager {
       );
     }
   }
-  // 清理杩囨湡结果
+  // 清理过期结果
   Future<void> _cleanupExpiredResults() async {
     try {
-      await _logManager.logInfo('Cleaning up expired maintenance results',
+      await _logManager.logInfo('清理过期维护结果',
           'MaintenanceResultManager');
-      final cutoffDate =
-          DateTime.now().subtract(Duration(days: _resultRetentionDays));
+      final cutoffDate = DateTime.now().subtract(Duration(days: _resultRetentionDays));
       final expiredResults = _results
           .where((result) => result.timestamp.isBefore(cutoffDate))
           .toList();
@@ -285,11 +283,11 @@ class MaintenanceResultManager {
         await deleteResult(result.id);
       }
       await _logManager.logInfo(
-          'Cleaned up ${expiredResults.length} expired maintenance results',
+          '清理了 ${expiredResults.length} 个过期维护结果',
           'MaintenanceResultManager');
     } catch (e) {
       await _logManager.logError(
-          'Failed to cleanup expired maintenance results: $e',
+          '清理过期维护结果失败: $e',
           'MaintenanceResultManager');
     }
   }

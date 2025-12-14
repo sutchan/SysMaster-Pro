@@ -288,9 +288,9 @@ class SystemOptimizer {
     }
   }
   // Get startup items
-  Future<List<StartupItem>> getStartupItems() async {
+  Future<List<StartupApp>> getStartupItems() async {
     await _logManager.logInfo('Getting startup items...', 'SystemOptimizer');
-    final List<StartupItem> startupItems = [];
+    final List<StartupApp> startupItems = [];
     try {
       // Get startup items from multiple registry locations
       // 1. HKCU Run key
@@ -331,8 +331,8 @@ class SystemOptimizer {
     }
   }
   // Parse startup items from registry output
-  List<StartupItem> _parseStartupItems(String output, String registryHive) {
-    final List<StartupItem> items = [];
+  List<StartupApp> _parseStartupItems(String output, String registryHive) {
+    final List<StartupApp> items = [];
     final lines = output.split('\n');
     for (final line in lines) {
       if (line.contains('REG_SZ')) {
@@ -343,7 +343,7 @@ class SystemOptimizer {
           // Skip empty names or paths
           if (name.isEmpty || path.isEmpty) continue;
           // Create startup item with registry hive info
-          final item = StartupItem(
+          final item = StartupApp(
             id: '$registryHive\\$name',
             name: name,
             path: path,
@@ -419,10 +419,10 @@ class SystemOptimizer {
       return false;
     }
   }
-  // Get optimization suggestions
+  // 获取优化建议
   Future<List<OptimizationSuggestion>> getOptimizationSuggestions() async {
     await _logManager.logInfo(
-        'Getting optimization suggestions...', 'SystemOptimizer');
+        '获取优化建议...', 'SystemOptimizer');
     try {
       // This is a simplified implementation
       // In a real application, you would analyze system settings and provide actual suggestions
@@ -446,7 +446,7 @@ class SystemOptimizer {
       ];
     } catch (e) {
       await _logManager.logError(
-          'Failed to get optimization suggestions: $e', 'SystemOptimizer');
+          '获取优化建议失败: $e', 'SystemOptimizer');
       // Return empty list on error
       return [];
     }
