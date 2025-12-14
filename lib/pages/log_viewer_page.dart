@@ -1,12 +1,12 @@
-// 文件名: log_viewer_page.dart
+/ 文件鍚? log_viewer_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-10
-// 作者: Sut
-// 描述: 日志查看页面，用于显示系统日志内容
+// 作者? Sut
+// 描述: 鏃ュ織鏌ョ湅页面锛岀敤浜庢樉绀虹郴缁熸棩蹇楀唴瀹?
 import 'package:flutter/material.dart';
 import 'dart:io';
 import '../modules/log_manager.dart';
-// 日志查看页面
+// 鏃ュ織鏌ョ湅页面
 class LogViewerPage extends StatefulWidget {
   const LogViewerPage({Key? key}) : super(key: key);
   @override
@@ -22,7 +22,7 @@ class LogViewerPageState extends State<LogViewerPage> {
     super.initState();
     _loadLogContent();
   }
-  // 加载日志内容
+  // 加载鏃ュ織鍐呭
   Future<void> _loadLogContent() async {
     setState(() {
       _isLoading = true;
@@ -35,7 +35,7 @@ class LogViewerPageState extends State<LogViewerPage> {
         setState(() {
           _logContent = content;
         });
-        // 滚动到底部
+        // 婊氬姩鍒板簳閮?
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (_scrollController.hasClients) {
             _scrollController
@@ -45,7 +45,7 @@ class LogViewerPageState extends State<LogViewerPage> {
       }
     } catch (e) {
       setState(() {
-        _logContent = '加载日志文件失败: $e';
+        _logContent = '加载鏃ュ織文件错误: $e';
       });
     } finally {
       setState(() {
@@ -53,25 +53,25 @@ class LogViewerPageState extends State<LogViewerPage> {
       });
     }
   }
-  // 刷新日志内容
+  // 刷新鏃ュ織鍐呭
   Future<void> _refreshLogContent() async {
     await _loadLogContent();
   }
-  // 清空日志文件
+  // 清空鏃ュ織文件
   Future<void> _clearLogFile() async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('确认清空'),
-          content: const Text('确定要清空日志文件吗？此操作不可撤销。'),
+          title: const Text('纭清空'),
+          content: const Text('确认瑕佹竻绌烘棩蹇楁枃浠跺悧锛熸鎿嶄綔涓嶅彲鎾ら攢銆?),
           actions: <Widget>[
             TextButton(
               child: const Text('取消'),
               onPressed: () => Navigator.of(context).pop(false),
             ),
             TextButton(
-              child: const Text('确定'),
+              child: const Text('确认'),
               onPressed: () => Navigator.of(context).pop(true),
             ),
           ],
@@ -86,14 +86,14 @@ class LogViewerPageState extends State<LogViewerPage> {
           await _loadLogContent();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('日志文件已清空')),
+              const SnackBar(content: Text('鏃ュ織文件宸叉竻绌?)),
             );
           }
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('清空日志文件失败: $e')),
+            SnackBar(content: Text('清空鏃ュ織文件错误: $e')),
           );
         }
       }
@@ -103,7 +103,7 @@ class LogViewerPageState extends State<LogViewerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('日志查看器'),
+        title: const Text('鏃ュ織鏌ョ湅器),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -122,7 +122,7 @@ class LogViewerPageState extends State<LogViewerPage> {
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: SelectableText(
-                  _logContent.isEmpty ? '暂无日志内容' : _logContent,
+                  _logContent.isEmpty ? '鏆傛棤鏃ュ織鍐呭' : _logContent,
                   style: const TextStyle(fontFamily: 'monospace', fontSize: 12.0),
                 ),
               ),

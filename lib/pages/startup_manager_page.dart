@@ -1,13 +1,13 @@
-// 文件名: startup_manager_page.dart
+/ 文件鍚? startup_manager_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-04
-// 作者: Sut
+// 作者? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/startup_manager_provider.dart';
 import '../models/startup_app.dart';
-// 启动管理页面，用于管理系统启动项
+// 启动绠＄悊页面锛岀敤浜庣鐞嗙郴缁熷惎鍔ㄩ」
 class StartupManagerPage extends StatefulWidget {
   const StartupManagerPage({Key? key}) : super(key: key);
   @override
@@ -17,7 +17,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
   @override
   void initState() {
     super.initState();
-    // 加载启动项数据
+    // 加载启动椤规暟鎹?
     Provider.of<StartupManagerProvider>(context, listen: false)
         .loadStartupApps();
   }
@@ -28,7 +28,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
     final isLoading = startupProvider.isLoading;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('启动管理'),
+        title: const Text('启动绠＄悊'),
         backgroundColor: const Color(0xFF1E1E2E),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -40,7 +40,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
             : startupApps.isEmpty
                 ? const Center(
                     child: Text(
-                      '未检测到启动项',
+                      '鏈娴嬪埌启动椤?,
                       style: TextStyle(color: Colors.white54, fontSize: 16),
                     ),
                   )
@@ -54,7 +54,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
     );
   }
-  // 构建启动项列表项
+  // 构建启动椤瑰垪琛ㄩ」
   Widget _buildStartupAppItem(StartupApp app) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -66,7 +66,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
       child: Row(
         children: [
-          // 应用图标占位符
+          // 搴旂敤鍥炬爣鍗犱綅绗?
           Container(
             width: 48,
             height: 48,
@@ -77,7 +77,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
             child: const Icon(Icons.apps, color: Colors.white54),
           ),
           const SizedBox(width: 16),
-          // 应用信息
+          // 搴旂敤信息
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,10 +117,10 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
             ),
           ),
           const SizedBox(width: 16),
-          // 操作按钮
+          // 鎿嶄綔鎸夐挳
           Column(
             children: [
-              // 启用/禁用开关
+              // 鍚敤/绂佺敤寮€鍏?
               Switch(
                 value: app.isEnabled,
                 onChanged: (value) {
@@ -132,13 +132,13 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                 inactiveThumbColor: const Color(0xFFA0A0B0),
               ),
               const SizedBox(height: 8),
-              // 删除按钮
+              // 删除鎸夐挳
               IconButton(
                 icon: const Icon(Icons.delete, color: Colors.redAccent),
                 onPressed: () {
                   _showDeleteConfirmationDialog(app);
                 },
-                tooltip: '删除启动项',
+                tooltip: '删除启动椤?,
               ),
             ],
           ),
@@ -146,18 +146,18 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
     );
   }
-  // 显示删除确认对话框
+  // 鏄剧ず删除纭瀵硅瘽妗?
   void _showDeleteConfirmationDialog(StartupApp app) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2E),
         title: const Text(
-          '确认删除',
+          '纭删除',
           style: TextStyle(color: Colors.white),
         ),
         content: Text(
-          '确定要删除启动项 "${app.name.isNotEmpty ? app.name : app.executable.split('\\').last}" 吗？',
+          '确认瑕佸垹闄ゅ惎鍔ㄩ」 "${app.name.isNotEmpty ? app.name : app.executable.split('\\').last}" 鍚楋紵',
           style: const TextStyle(color: Colors.white54),
         ),
         actions: [

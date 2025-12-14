@@ -1,7 +1,7 @@
-// 文件名: memory_optimizer_page.dart
+/ 文件鍚? memory_optimizer_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-04
-// 作者: Sut
+// 作者? Sut
 // 描述: SysMaster-Pro 模块
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -16,15 +16,15 @@ class MemoryOptimizerPage extends StatefulWidget {
 class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
   final MemoryMonitorService _memoryMonitorService = MemoryMonitorService();
   final MemoryCleanupService _memoryCleanupService = MemoryCleanupService();
-  // 内存使用情况
+  // 内存浣跨敤鎯呭喌
   MemoryUsage? _memoryUsage;
-  // 内存详情
+  // 内存璇︽儏
   MemoryDetails? _memoryDetails;
-  // 进程内存占用列表
+  // 进程内存鍗犵敤鍒楄〃
   List<ProcessMemoryUsage> _processMemoryList = [];
   // 加载状态
   bool _isLoading = false;
-  // 更新定时器
+  // 更新瀹氭椂器
   Timer? _updateTimer;
   @override
   void initState() {
@@ -38,17 +38,17 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
     _memoryMonitorService.dispose();
     super.dispose();
   }
-  // 加载初始数据
+  // 加载鍒濆数据
   Future<void> _loadInitialData() async {
     try {
       setState(() {
         _isLoading = true;
       });
-      // 获取内存使用情况
+      // 鑾峰彇内存浣跨敤鎯呭喌
       final memoryUsage = await _memoryMonitorService.getMemoryUsage();
-      // 获取内存详情
+      // 鑾峰彇内存璇︽儏
       final memoryDetails = await _memoryMonitorService.getMemoryDetails();
-      // 获取进程内存占用
+      // 鑾峰彇进程内存鍗犵敤
       final processMemoryList =
           await _memoryMonitorService.getProcessMemoryUsage();
       setState(() {
@@ -61,20 +61,20 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       setState(() {
         _isLoading = false;
       });
-      _showErrorDialog('加载数据失败: $e');
+      _showErrorDialog('加载数据错误: $e');
     }
   }
-  // 开始监控
+  // 寮€濮嬬洃鎺?
   void _startMonitoring() {
     // 启动内存监控服务
     _memoryMonitorService.startMonitoring(interval: 1000);
-    // 监听内存使用情况变化
+    // 鐩戝惉内存浣跨敤鎯呭喌鍙樺寲
     _memoryMonitorService.memoryUsageStream.listen((memoryUsage) {
       setState(() {
         _memoryUsage = memoryUsage;
       });
     });
-    // 定期更新进程内存占用列表
+    // 瀹氭湡更新进程内存鍗犵敤鍒楄〃
     _updateTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
       _updateProcessMemoryList();
     });
@@ -84,7 +84,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
     _memoryMonitorService.stopMonitoring();
     _updateTimer?.cancel();
   }
-  // 更新进程内存占用列表
+  // 更新进程内存鍗犵敤鍒楄〃
   Future<void> _updateProcessMemoryList() async {
     try {
       final processMemoryList =
@@ -93,7 +93,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
         _processMemoryList = processMemoryList;
       });
     } catch (e) {
-      // 忽略更新失败
+      // 蹇界暐更新错误
     }
   }
   // 清理内存
@@ -106,16 +106,16 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       setState(() {
         _isLoading = false;
       });
-      // 显示清理结果
+      // 鏄剧ず清理结果
       _showCleanupResultDialog(result);
     } catch (e) {
       setState(() {
         _isLoading = false;
       });
-      _showErrorDialog('清理内存失败: $e');
+      _showErrorDialog('清理内存错误: $e');
     }
   }
-  // 优化内存分配
+  // 优化内存鍒嗛厤
   Future<void> _optimizeMemoryAllocation() async {
     try {
       setState(() {
@@ -125,16 +125,16 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       setState(() {
         _isLoading = false;
       });
-      // 显示优化结果
+      // 鏄剧ず优化结果
       _showOptimizationResultDialog(result);
     } catch (e) {
       setState(() {
         _isLoading = false;
       });
-      _showErrorDialog('优化内存分配失败: $e');
+      _showErrorDialog('优化内存鍒嗛厤错误: $e');
     }
   }
-  // 内存碎片整理
+  // 内存纰庣墖鏁寸悊
   Future<void> _defragMemory() async {
     try {
       setState(() {
@@ -144,16 +144,16 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       setState(() {
         _isLoading = false;
       });
-      // 显示碎片整理结果
+      // 鏄剧ず纰庣墖鏁寸悊结果
       _showDefragResultDialog(result);
     } catch (e) {
       setState(() {
         _isLoading = false;
       });
-      _showErrorDialog('内存碎片整理失败: $e');
+      _showErrorDialog('内存纰庣墖鏁寸悊错误: $e');
     }
   }
-  // 显示清理结果对话框
+  // 鏄剧ず清理结果瀵硅瘽妗?
   void _showCleanupResultDialog(MemoryCleanupResult result) {
     showDialog(
       context: context,
@@ -163,27 +163,27 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('清理状态: ${result.success ? '成功' : '失败'}'),
+            Text('清理状态 ${result.success ? '鎴愬姛' : '错误'}'),
             if (result.success) ...[
               Text('释放内存: ${MemoryUsage.formatSize(result.freedMemory)}'),
               Text(
-                  '清理前使用: ${MemoryUsage.formatSize(result.beforeUsage.usedPhysical)}'),
+                  '清理鍓嶄娇鐢? ${MemoryUsage.formatSize(result.beforeUsage.usedPhysical)}'),
               Text(
-                  '清理后使用: ${MemoryUsage.formatSize(result.afterUsage.usedPhysical)}'),
-              Text('清理耗时: ${result.duration.inSeconds}秒'),
+                  '清理鍚庝娇鐢? ${MemoryUsage.formatSize(result.afterUsage.usedPhysical)}'),
+              Text('清理鑰楁椂: ${result.duration.inSeconds}绉?),
             ],
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
+            child: const Text('确认'),
           ),
         ],
       ),
     );
   }
-  // 显示优化结果对话框
+  // 鏄剧ず优化结果瀵硅瘽妗?
   void _showOptimizationResultDialog(MemoryOptimizationResult result) {
     showDialog(
       context: context,
@@ -193,59 +193,59 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('优化状态: ${result.success ? '成功' : '失败'}'),
+            Text('优化状态 ${result.success ? '鎴愬姛' : '错误'}'),
             if (result.message.isNotEmpty) Text('结果信息: ${result.message}'),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
+            child: const Text('确认'),
           ),
         ],
       ),
     );
   }
-  // 显示碎片整理结果对话框
+  // 鏄剧ず纰庣墖鏁寸悊结果瀵硅瘽妗?
   void _showDefragResultDialog(MemoryDefragResult result) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('内存碎片整理结果'),
+        title: const Text('内存纰庣墖鏁寸悊结果'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('整理状态: ${result.success ? '成功' : '失败'}'),
+            Text('鏁寸悊状态 ${result.success ? '鎴愬姛' : '错误'}'),
             if (result.message.isNotEmpty) Text('结果信息: ${result.message}'),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
+            child: const Text('确认'),
           ),
         ],
       ),
     );
   }
-  // 显示错误对话框
+  // 鏄剧ず閿欒瀵硅瘽妗?
   void _showErrorDialog(String message) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('错误'),
+        title: const Text('閿欒'),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
+            child: const Text('确认'),
           ),
         ],
       ),
     );
   }
-  // 构建内存使用情况卡片
+  // 构建内存浣跨敤鎯呭喌卡片
   Widget _buildMemoryUsageCard() {
     if (_memoryUsage == null) {
       return const Center(child: CircularProgressIndicator());
@@ -261,46 +261,46 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '内存使用情况',
+              '内存浣跨敤鎯呭喌',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            // 物理内存
+            // 鐗╃悊内存
             _buildMemoryBar(
-              title: '物理内存',
+              title: '鐗╃悊内存',
               used: _memoryUsage!.usedPhysical,
               total: _memoryUsage!.totalPhysical,
               percent: usedPhysicalPercent,
               color: Colors.blue,
             ),
             const SizedBox(height: 16),
-            // 虚拟内存
+            // 铏氭嫙内存
             _buildMemoryBar(
-              title: '虚拟内存',
+              title: '铏氭嫙内存',
               used: _memoryUsage!.usedVirtual,
               total: _memoryUsage!.totalVirtual,
               percent: usedVirtualPercent,
               color: Colors.green,
             ),
             const SizedBox(height: 16),
-            // 内存详情
+            // 内存璇︽儏
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildMemoryDetailItem(
-                  title: '已用物理内存',
+                  title: '宸茬敤鐗╃悊内存',
                   value: MemoryUsage.formatSize(_memoryUsage!.usedPhysical),
                 ),
                 _buildMemoryDetailItem(
-                  title: '可用物理内存',
+                  title: '鍙敤鐗╃悊内存',
                   value: MemoryUsage.formatSize(_memoryUsage!.freePhysical),
                 ),
                 _buildMemoryDetailItem(
-                  title: '已用虚拟内存',
+                  title: '宸茬敤铏氭嫙内存',
                   value: MemoryUsage.formatSize(_memoryUsage!.usedVirtual),
                 ),
                 _buildMemoryDetailItem(
-                  title: '可用虚拟内存',
+                  title: '鍙敤铏氭嫙内存',
                   value: MemoryUsage.formatSize(_memoryUsage!.freeVirtual),
                 ),
               ],
@@ -310,7 +310,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  // 构建内存使用条
+  // 构建内存浣跨敤鏉?
   Widget _buildMemoryBar({
     required String title,
     required int used,
@@ -343,7 +343,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ],
     );
   }
-  // 构建内存详情项
+  // 构建内存璇︽儏椤?
   Widget _buildMemoryDetailItem({
     required String title,
     required String value,
@@ -362,7 +362,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ],
     );
   }
-  // 构建内存详情卡片
+  // 构建内存璇︽儏卡片
   Widget _buildMemoryDetailsCard() {
     if (_memoryDetails == null) {
       return const SizedBox();
@@ -376,17 +376,17 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '内存详情',
+              '内存璇︽儏',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Text(
-              '总物理内存: ${MemoryUsage.formatSize(_memoryDetails!.totalPhysicalMemory)}',
+              '鎬荤墿鐞嗗唴瀛? ${MemoryUsage.formatSize(_memoryDetails!.totalPhysicalMemory)}',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             if (_memoryDetails!.memoryModules.isEmpty) ...[
-              const Text('未检测到内存模块信息'),
+              const Text('鏈娴嬪埌内存模块信息'),
             ] else ...[
               const Text('内存模块:'),
               const SizedBox(height: 8),
@@ -401,7 +401,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  // 构建内存模块项
+  // 构建内存模块椤?
   Widget _buildMemoryModuleItem({
     required int index,
     required MemoryModule module,
@@ -420,7 +420,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
             Text('模块 $index'),
             Text(MemoryUsage.formatSize(module.capacity)),
             Text('${module.speed} MHz'),
-            Text(module.manufacturer.isNotEmpty ? module.manufacturer : '未知'),
+            Text(module.manufacturer.isNotEmpty ? module.manufacturer : '鏈煡'),
           ],
         ),
       ),
@@ -445,19 +445,19 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildCleanupButton(
-                  title: '快速清理',
+                  title: '蹇€熸竻鐞?,
                   level: CleanupLevel.light,
                   color: Colors.blue,
                   icon: Icons.cleaning_services,
                 ),
                 _buildCleanupButton(
-                  title: '标准清理',
+                  title: '鏍囧噯清理',
                   level: CleanupLevel.medium,
                   color: Colors.orange,
                   icon: Icons.cleaning_services_outlined,
                 ),
                 _buildCleanupButton(
-                  title: '深度清理',
+                  title: '娣卞害清理',
                   level: CleanupLevel.deep,
                   color: Colors.red,
                   icon: Icons.cleaning_services,
@@ -469,13 +469,13 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildActionButton(
-                  title: '优化内存分配',
+                  title: '优化内存鍒嗛厤',
                   onPressed: _optimizeMemoryAllocation,
                   color: Colors.green,
                   icon: Icons.speed,
                 ),
                 _buildActionButton(
-                  title: '内存碎片整理',
+                  title: '内存纰庣墖鏁寸悊',
                   onPressed: _defragMemory,
                   color: Colors.purple,
                   icon: Icons.merge,
@@ -487,7 +487,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  // 构建清理按钮
+  // 构建清理鎸夐挳
   Widget _buildCleanupButton({
     required String title,
     required CleanupLevel level,
@@ -505,7 +505,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  // 构建操作按钮
+  // 构建鎿嶄綔鎸夐挳
   Widget _buildActionButton({
     required String title,
     required VoidCallback onPressed,
@@ -523,7 +523,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  // 构建进程内存占用列表
+  // 构建进程内存鍗犵敤鍒楄〃
   Widget _buildProcessMemoryList() {
     return Card(
       elevation: 2,
@@ -534,12 +534,12 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '进程内存占用',
+              '进程内存鍗犵敤',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             if (_processMemoryList.isEmpty) ...[
-              const Center(child: Text('未检测到进程信息')),
+              const Center(child: Text('鏈娴嬪埌进程信息')),
             ] else ...[
               SizedBox(
                 height: 300,
@@ -557,7 +557,7 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
       ),
     );
   }
-  // 构建进程内存占用项
+  // 构建进程内存鍗犵敤椤?
   Widget _buildProcessMemoryItem({required ProcessMemoryUsage process}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -603,16 +603,16 @@ class _MemoryOptimizerPageState extends State<MemoryOptimizerPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 内存使用情况
+                  // 内存浣跨敤鎯呭喌
                   _buildMemoryUsageCard(),
                   const SizedBox(height: 16),
-                  // 内存详情
+                  // 内存璇︽儏
                   _buildMemoryDetailsCard(),
                   const SizedBox(height: 16),
                   // 内存清理
                   _buildMemoryCleanupCard(),
                   const SizedBox(height: 16),
-                  // 进程内存占用
+                  // 进程内存鍗犵敤
                   _buildProcessMemoryList(),
                 ],
               ),

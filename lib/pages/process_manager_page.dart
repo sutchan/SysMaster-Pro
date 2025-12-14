@@ -1,7 +1,7 @@
-// 文件名: process_manager_page.dart
+/ 文件鍚? process_manager_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者: Sut
+// 作者? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -80,7 +80,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
               ),
               ListTile(
                 leading: const Icon(Icons.speed),
-                title: const Text('设置优先级'),
+                title: const Text('设置浼樺厛绾?),
                 onTap: () {
                   Navigator.pop(context);
                   _showPriorityDialog(context, process);
@@ -126,12 +126,12 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                 _buildDetailRow('PID', process.pid.toString()),
                 _buildDetailRow('', process.name),
                 _buildDetailRow('', process.path),
-                _buildDetailRow('状态', _getStatusText(process.status)),
-                _buildDetailRow('优先级', _getPriorityText(process.priority)),
+                _buildDetailRow('状态, _getStatusText(process.status)),
+                _buildDetailRow('浼樺厛绾?, _getPriorityText(process.priority)),
                 _buildDetailRow(
-                    'CPU使用率', '${process.cpuUsage.toStringAsFixed(1)}%'),
+                    'CPU浣跨敤鐜?, '${process.cpuUsage.toStringAsFixed(1)}%'),
                 _buildDetailRow('', _formatBytes(process.memoryUsage, 2)),
-                _buildDetailRow('用户名', process.username),
+                _buildDetailRow('用户鍚?, process.username),
                 _buildDetailRow('', process.description),
                 _buildDetailRow('', process.startTime.toString()),
               ],
@@ -167,11 +167,11 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
   String _getStatusText(ProcessStatus status) {
     switch (status) {
       case ProcessStatus.running:
-        return '运行中';
+        return '杩愯涓?;
       case ProcessStatus.suspended:
-        return '已暂停';
+        return '宸叉殏鍋?;
       case ProcessStatus.stopped:
-        return '已停止';
+        return '宸插仠姝?;
       case ProcessStatus.zombie:
         return '';
       default:
@@ -191,7 +191,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       case ProcessPriority.belowNormal:
         return '';
       case ProcessPriority.low:
-        return '低';
+        return '浣?;
       case ProcessPriority.idle:
         return '';
     }
@@ -203,7 +203,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       builder: (context) {
         return AlertDialog(
           title: const Text(''),
-          content: Text('确定要终止进程 "${process.name}" (PID: ${process.pid}) 吗？'),
+          content: Text('确认瑕佺粓姝㈣繘绋?"${process.name}" (PID: ${process.pid}) 鍚楋紵'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -230,7 +230,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('设置进程优先级'),
+          title: const Text('设置进程浼樺厛绾?),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -303,7 +303,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       ),
     );
   }
-  // 选中的进程
+  // 閫変腑鐨勮繘绋?
   ProcessInfo? _selectedProcess;
   @override
   Widget build(BuildContext context) {
@@ -313,18 +313,18 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
         builder: (context, provider, child) {
           return Scaffold(
             appBar: AppBar(
-              title: const Text('进程管理'),
+              title: const Text('进程绠＄悊'),
               actions: [
                 IconButton(
                   icon: const Icon(Icons.refresh),
                   onPressed: () => provider.loadProcesses(),
-                  tooltip: '刷新进程列表',
+                  tooltip: '刷新进程鍒楄〃',
                 ),
               ],
             ),
             body: Row(
               children: [
-                // 左侧：进程列表
+                // 宸︿晶锛氳繘绋嬪垪琛?
                 Expanded(
                   flex: 2,
                   child: Column(
@@ -334,7 +334,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                         child: TextField(
                           controller: _searchController,
                           decoration: InputDecoration(
-                            hintText: '搜索进程...',
+                            hintText: '鎼滅储进程...',
                             prefixIcon: const Icon(Icons.search),
                             suffixIcon: _searchController.text.isNotEmpty
                                 ? IconButton(
@@ -353,13 +353,13 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                               provider.setSearchKeyword(value),
                         ),
                       ),
-                      // 排序按钮
+                      // 鎺掑簭鎸夐挳
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
                             _buildSortButton(
-                                context, ProcessSortType.name, '名称'),
+                                context, ProcessSortType.name, '鍚嶇О'),
                             _buildSortButton(
                                 context, ProcessSortType.cpuUsage, 'CPU'),
                             _buildSortButton(
@@ -371,7 +371,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                           ],
                         ),
                       ),
-                      // 资源统计
+                      // 璧勬簮缁熻
                       if (provider.resourceStats != null) ...[
                         Container(
                           padding: const EdgeInsets.all(8.0),
@@ -382,18 +382,18 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
                               Text(
-                                  '总进程: ${provider.resourceStats!.totalProcesses}'),
+                                  '鎬昏繘绋? ${provider.resourceStats!.totalProcesses}'),
                               Text(
-                                  '运行中: ${provider.resourceStats!.runningProcesses}'),
+                                  '杩愯涓? ${provider.resourceStats!.runningProcesses}'),
                               Text(
-                                  'CPU使用率: ${provider.resourceStats!.totalCpuUsage.toStringAsFixed(1)}%'),
+                                  'CPU浣跨敤鐜? ${provider.resourceStats!.totalCpuUsage.toStringAsFixed(1)}%'),
                               Text(
-                                  '内存使用: ${_formatBytes(provider.resourceStats!.totalMemoryUsage, 2)}'),
+                                  '内存浣跨敤: ${_formatBytes(provider.resourceStats!.totalMemoryUsage, 2)}'),
                             ],
                           ),
                         ),
                       ],
-                      // 进程列表
+                      // 进程鍒楄〃
                       Expanded(
                         child: provider.isLoading
                             ? const Center(child: CircularProgressIndicator())
@@ -407,7 +407,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                                         TextButton(
                                           onPressed: () =>
                                               provider.loadProcesses(),
-                                          child: const Text('重新加载'),
+                                          child: const Text('閲嶆柊加载'),
                                         ),
                                       ],
                                     ),
@@ -460,7 +460,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                     ],
                   ),
                 ),
-                // 右侧：进程详情
+                // 鍙充晶锛氳繘绋嬭鎯?
                 Expanded(
                   flex: 1,
                   child: Container(
@@ -473,7 +473,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
                         ? _buildProcessDetails(_selectedProcess!)
                         : const Center(
                             child: Text(
-                              '请选择一个进程查看详情',
+                              '璇烽€夋嫨涓€涓繘绋嬫煡鐪嬭鎯?,
                               style: TextStyle(color: Colors.grey),
                             ),
                           ),
@@ -486,14 +486,14 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       ),
     );
   }
-  // 构建进程详情面板
+  // 构建进程璇︽儏闈㈡澘
   Widget _buildProcessDetails(ProcessInfo process) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 进程基本信息
+          // 进程鍩烘湰信息
           Text(
             process.name,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -505,24 +505,24 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
           ),
           const SizedBox(height: 16),
           // 进程状态
-          _buildDetailSection('状态信息', [
-            _buildDetailRow('状态', _getStatusText(process.status)),
-            _buildDetailRow('优先级', _getPriorityText(process.priority)),
-            _buildDetailRow('用户名', process.username),
+          _buildDetailSection('鐘舵€佷俊鎭?, [
+            _buildDetailRow('状态, _getStatusText(process.status)),
+            _buildDetailRow('浼樺厛绾?, _getPriorityText(process.priority)),
+            _buildDetailRow('用户鍚?, process.username),
             _buildDetailRow('启动时间', process.startTime.toString()),
           ]),
-          // 资源使用
-          _buildDetailSection('资源使用', [
+          // 璧勬簮浣跨敤
+          _buildDetailSection('璧勬簮浣跨敤', [
             _buildDetailRow(
-                'CPU使用率', '${process.cpuUsage.toStringAsFixed(1)}%'),
-            _buildDetailRow('内存使用', _formatBytes(process.memoryUsage, 2)),
+                'CPU浣跨敤鐜?, '${process.cpuUsage.toStringAsFixed(1)}%'),
+            _buildDetailRow('内存浣跨敤', _formatBytes(process.memoryUsage, 2)),
           ]),
           // 文件信息
           _buildDetailSection('文件信息', [
-            _buildDetailRow('文件路径', process.path),
+            _buildDetailRow('文件璺緞', process.path),
             _buildDetailRow('描述', process.description),
           ]),
-          // 操作按钮
+          // 鎿嶄綔鎸夐挳
           const SizedBox(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -530,7 +530,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
               ElevatedButton.icon(
                 onPressed: () => _terminateProcess(context, process),
                 icon: const Icon(Icons.stop),
-                label: const Text('终止进程'),
+                label: const Text('缁堟进程'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red,
                   foregroundColor: Colors.white,
@@ -539,19 +539,19 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
               ElevatedButton.icon(
                 onPressed: () => _showPriorityDialog(context, process),
                 icon: const Icon(Icons.speed),
-                label: const Text('设置优先级'),
+                label: const Text('设置浼樺厛绾?),
               ),
               if (process.status == ProcessStatus.running) ...[
                 ElevatedButton.icon(
                   onPressed: () => _suspendProcess(context, process),
                   icon: const Icon(Icons.pause),
-                  label: const Text('暂停'),
+                  label: const Text('鏆傚仠'),
                 ),
               ] else ...[
                 ElevatedButton.icon(
                   onPressed: () => _resumeProcess(context, process),
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('恢复'),
+                  label: const Text('鎭㈠'),
                 ),
               ],
             ],
@@ -560,7 +560,7 @@ class _ProcessManagerPageState extends State<ProcessManagerPage> {
       ),
     );
   }
-  // 构建详情分组
+  // 构建璇︽儏鍒嗙粍
   Widget _buildDetailSection(String title, List<Widget> children) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

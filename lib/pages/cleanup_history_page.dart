@@ -1,11 +1,11 @@
-// 文件名: cleanup_history_page.dart
+/ 文件鍚? cleanup_history_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-10
-// 作者: Sut
-// 描述: 清理历史页面，用于显示系统清理操作的历史记录
+// 作者? Sut
+// 描述: 清理历史页面锛岀敤浜庢樉绀虹郴缁熸竻鐞嗘搷浣滅殑历史璁板綍
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../models/cleanup_history.dart'; // 使用 cleanup_history.dart 中的 CleanupHistory 类
+import '../models/cleanup_history.dart'; // 浣跨敤 cleanup_history.dart 涓殑 CleanupHistory 类
 import '../services/cleanup_history_service.dart';
 // 清理历史页面
 class CleanupHistoryPage extends StatefulWidget {
@@ -29,7 +29,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
       _isLoading = true;
     });
     try {
-      // 调用实际的加载方法
+      // 璋冪敤瀹為檯鐨勫姞杞芥柟娉?
       final history = await _historyService.getAllHistory();
       setState(() {
         _cleanupHistory = history;
@@ -37,7 +37,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
     } catch (e) {
       if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('加载清理历史失败: $e')),
+            SnackBar(content: Text('加载清理历史错误: $e')),
           );
         }
     } finally {
@@ -46,26 +46,26 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
       });
     }
   }
-  // 格式化字节大小显示
+  // 鏍煎紡鍖栧瓧鑺傚ぇ灏忔樉绀?
   String _formatBytes(int bytes) {
     if (bytes <= 0) return '0 B';
     return '${_sizeFormat.format(bytes)}B';
   }
-  // 删除历史记录
+  // 删除历史璁板綍
   Future<void> _deleteHistory(CleanupHistory history) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('确认删除'),
-          content: const Text('确定要删除这条历史记录吗？'),
+          title: const Text('纭删除'),
+          content: const Text('确认瑕佸垹闄よ繖鏉″巻鍙茶褰曞悧锛?),
           actions: <Widget>[
             TextButton(
               child: const Text('取消'),
               onPressed: () => Navigator.of(context).pop(false),
             ),
             TextButton(
-              child: const Text('确定'),
+              child: const Text('确认'),
               onPressed: () => Navigator.of(context).pop(true),
             ),
           ],
@@ -74,20 +74,20 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
     );
     if (confirm == true) {
       try {
-        // 调用实际的删除方法
+        // 璋冪敤瀹為檯鐨勫垹闄ゆ柟娉?
         await _historyService.deleteHistory(history.id);
         setState(() {
           _cleanupHistory.remove(history);
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('历史记录已删除')),
+            const SnackBar(content: Text('历史璁板綍宸插垹闄?)),
           );
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('删除历史记录失败: $e')),
+            SnackBar(content: Text('删除历史璁板綍错误: $e')),
           );
         }
       }
@@ -109,7 +109,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
           ? const Center(child: CircularProgressIndicator())
           : _cleanupHistory.isEmpty
               ? const Center(
-                  child: Text('暂无清理历史记录'),
+                  child: Text('鏆傛棤清理历史璁板綍'),
                 )
               : ListView.builder(
                   itemCount: _cleanupHistory.length,
@@ -120,7 +120,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
                           horizontal: 16.0, vertical: 8.0),
                       child: ListTile(
                         title: Text(
-                          '清理记录 - ${DateFormat('MM-dd HH:mm').format(history.timestamp)}',
+                          '清理璁板綍 - ${DateFormat('MM-dd HH:mm').format(history.timestamp)}',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                           ),
@@ -130,28 +130,28 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
                           children: [
                             const SizedBox(height: 4.0),
                             Text(
-                              '释放空间: ${_formatBytes(history.freedSpace)}',
+                              '释放绌洪棿: ${_formatBytes(history.freedSpace)}',
                               style: const TextStyle(
                                 fontSize: 14.0,
                               ),
                             ),
                             const SizedBox(height: 4.0),
                             Text(
-                              '类型: ${history.type.toString().split('.').last}',
+                              '绫诲瀷: ${history.type.toString().split('.').last}',
                               style: const TextStyle(
                                 fontSize: 14.0,
                               ),
                             ),
                             const SizedBox(height: 4.0),
                             Text(
-                              '级别: ${history.level.toString().split('.').last}',
+                              '绾у埆: ${history.level.toString().split('.').last}',
                               style: const TextStyle(
                                 fontSize: 14.0,
                               ),
                             ),
                             const SizedBox(height: 4.0),
                             Text(
-                              '耗时: ${history.duration.inSeconds}秒',
+                              '鑰楁椂: ${history.duration.inSeconds}绉?,
                               style: const TextStyle(
                                 fontSize: 14.0,
                               ),
@@ -166,7 +166,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
                             ),
                             const SizedBox(height: 4.0),
                             Text(
-                              '状态: ${history.success ? '成功' : '失败'}',
+                              '状态 ${history.success ? '鎴愬姛' : '错误'}',
                               style: TextStyle(
                                 fontSize: 12.0,
                                 color: history.success ? Colors.green : Colors.red,
@@ -175,7 +175,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
                             if (history.details.isNotEmpty) ...[
                               const SizedBox(height: 4.0),
                               Text(
-                                '详情: ${history.details}',
+                                '璇︽儏: ${history.details}',
                                 style: const TextStyle(
                                   fontSize: 12.0,
                                   color: Colors.grey,

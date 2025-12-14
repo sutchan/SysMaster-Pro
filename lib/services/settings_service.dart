@@ -1,38 +1,38 @@
-// 文件名: settings_service.dart
+/ 文件鍚? settings_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作者: Sut
-// 描述: 设置管理服务，用于加载、保存和重置应用设置
+// 作者? Sut
+// 描述: 设置绠＄悊服务锛岀敤浜庡姞杞姐€佷繚瀛樺拰閲嶇疆搴旂敤设置
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import '../models/settings.dart';
 import '../modules/log_manager.dart';
-// 设置管理服务，用于加载、保存和重置应用设置
-// 实现了单例模式，提供应用设置的管理功能
+// 设置绠＄悊服务锛岀敤浜庡姞杞姐€佷繚瀛樺拰閲嶇疆搴旂敤设置
+// 实现浜嗗崟渚嬫ā寮忥紝鎻愪緵搴旂敤设置鐨勭鐞嗗姛鑳?
 class SettingsService {
   static final SettingsService _instance = SettingsService._internal();
-  // 工厂构造函数，返回单例实例
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝返回鍗曚緥实例
   factory SettingsService() {
     return _instance;
   }
-  // 私有构造函数
+  // 绉佹湁鏋勯€犲嚱鏁?
   SettingsService._internal();
-  // 设置文件名
+  // 设置文件鍚?
   static const String _settingsFileName = 'app_settings.json';
   final LogManager _logManager = LogManager();
-  // 获取应用文档目录
+  // 鑾峰彇搴旂敤鏂囨。鐩綍
   Future<Directory> _getAppDirectory() async {
     final directory = await getApplicationDocumentsDirectory();
     return directory;
   }
-  // 获取设置文件路径
+  // 鑾峰彇设置文件璺緞
   Future<String> _getSettingsFilePath() async {
     final directory = await _getAppDirectory();
     return '${directory.path}/$_settingsFileName';
   }
-  // 加载应用设置
-  // 从文件中读取设置，如果文件不存在则返回默认设置
+  // 加载搴旂敤设置
+  // 浠庢枃浠朵腑璇诲彇设置锛屽鏋滄枃浠朵笉瀛樺湪鍒欒繑鍥為粯璁よ缃?
   Future<AppSettings> loadSettings() async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -41,20 +41,20 @@ class SettingsService {
         final content = await file.readAsString();
         final json = jsonDecode(content);
         final settings = AppSettings.fromJson(json);
-        await _logManager.logInfo('加载设置成功', 'SettingsService');
+        await _logManager.logInfo('加载设置鎴愬姛', 'SettingsService');
         return settings;
       } else {
-        await _logManager.logInfo('设置文件不存在，使用默认设置', 'SettingsService');
+        await _logManager.logInfo('设置文件涓嶅瓨鍦紝浣跨敤榛樿设置', 'SettingsService');
         return AppSettings.defaultSettings();
       }
     } catch (e) {
-      await _logManager.logError('加载设置失败: $e', 'SettingsService');
+      await _logManager.logError('加载设置错误: $e', 'SettingsService');
       return AppSettings.defaultSettings();
     }
   }
-  // 保存应用设置
-  // 将设置保存到文件中
-  // [settings] 要保存的应用设置
+  // 保存搴旂敤设置
+  // 灏嗚缃繚瀛樺埌文件涓?
+  // [settings] 瑕佷繚瀛樼殑搴旂敤设置
   Future<bool> saveSettings(AppSettings settings) async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -62,36 +62,36 @@ class SettingsService {
       final json = settings.toJson();
       final content = jsonEncode(json);
       await file.writeAsString(content);
-      await _logManager.logInfo('保存设置成功', 'SettingsService');
+      await _logManager.logInfo('保存设置鎴愬姛', 'SettingsService');
       return true;
     } catch (e) {
-      await _logManager.logError('保存设置失败: $e', 'SettingsService');
+      await _logManager.logError('保存设置错误: $e', 'SettingsService');
       return false;
     }
   }
-  // 重置应用设置
-  // 将设置重置为默认值
+  // 閲嶇疆搴旂敤设置
+  // 灏嗚缃噸缃负榛樿鍊?
   Future<bool> resetSettings() async {
     try {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
     } catch (e) {
-      await _logManager.logError('重置设置失败: $e', 'SettingsService');
+      await _logManager.logError('閲嶇疆设置错误: $e', 'SettingsService');
       return false;
     }
   }
-  // 检查设置文件是否存在
+  // 妫€鏌ヨ缃枃浠舵槸鍚﹀瓨鍦?
   Future<bool> settingsFileExists() async {
     try {
       final filePath = await _getSettingsFilePath();
       final file = File(filePath);
       return await file.exists();
     } catch (e) {
-      await _logManager.logError('检查设置文件存在性失败: $e', 'SettingsService');
+      await _logManager.logError('妫€鏌ヨ缃枃浠跺瓨鍦ㄦ€уけ璐? $e', 'SettingsService');
       return false;
     }
   }
-  // 获取设置文件大小
+  // 鑾峰彇设置文件澶у皬
   Future<int> getSettingsFileSize() async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -102,7 +102,7 @@ class SettingsService {
       }
       return 0;
     } catch (e) {
-      await _logManager.logError('获取设置文件大小失败: $e', 'SettingsService');
+      await _logManager.logError('鑾峰彇设置文件澶у皬错误: $e', 'SettingsService');
       return 0;
     }
   }

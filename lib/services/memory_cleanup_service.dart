@@ -1,8 +1,8 @@
-// 文件名: memory_cleanup_service.dart
+/ 文件鍚? memory_cleanup_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者: Sut
-// 描述: 内存清理和监控服务，用于监控内存使用情况和执行内存清理操作
+// 作者? Sut
+// 描述: 内存清理鍜岀洃鎺ф湇鍔★紝鐢ㄤ簬监控内存浣跨敤鎯呭喌鍜屾墽琛屽唴瀛樻竻鐞嗘搷浣?
 import 'dart:async';
 import 'dart:math';
 import '../modules/log_manager.dart';
@@ -10,7 +10,7 @@ import '../models/cleanup_history.dart'
     show CleanupLevel, CleanupType, CleanupHistory;
 import 'cleanup_history_service.dart';
 import 'package:process_run/process_run.dart';
-// 内存使用情况类
+// 内存浣跨敤鎯呭喌类
 class MemoryUsage {
   final int totalPhysical;
   final int freePhysical;
@@ -18,10 +18,10 @@ class MemoryUsage {
   final int totalVirtual;
   final int freeVirtual;
   final int usedVirtual;
-  // 物理内存使用率百分比
+  // 鐗╃悊内存浣跨敤鐜囩櫨鍒嗘瘮
   double get physicalUsagePercent =>
       totalPhysical > 0 ? (usedPhysical / totalPhysical) * 100 : 0.0;
-  // 虚拟内存使用率百分比
+  // 铏氭嫙内存浣跨敤鐜囩櫨鍒嗘瘮
   double get virtualUsagePercent =>
       totalVirtual > 0 ? (usedVirtual / totalVirtual) * 100 : 0.0;
   MemoryUsage({
@@ -32,7 +32,7 @@ class MemoryUsage {
     required this.freeVirtual,
     required this.usedVirtual,
   });
-  // 创建空的 MemoryUsage 对象
+  // 创建绌虹殑 MemoryUsage 瀵硅薄
   factory MemoryUsage.empty() {
     return MemoryUsage(
       totalPhysical: 0,
@@ -43,7 +43,7 @@ class MemoryUsage {
       usedVirtual: 0,
     );
   }
-  // 格式化字节大小
+  // 鏍煎紡鍖栧瓧鑺傚ぇ灏?
   static String formatSize(int bytes) {
     if (bytes == 0) return '0 B';
     final units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -60,11 +60,11 @@ class MemoryUsage {
     return 'MemoryUsage{totalPhysical: $totalPhysical, freePhysical: $freePhysical, usedPhysical: $usedPhysical, totalVirtual: $totalVirtual, freeVirtual: $freeVirtual, usedVirtual: $usedVirtual}';
   }
 }
-// 内存详情类
+// 内存璇︽儏类
 class MemoryDetails {
   final List<MemoryModule> memoryModules;
   MemoryDetails({required this.memoryModules});
-  // 总物理内存大小
+  // 鎬荤墿鐞嗗唴瀛樺ぇ灏?
   int get totalPhysicalMemory {
     return memoryModules.fold(0, (sum, module) => sum + module.capacity);
   }
@@ -82,7 +82,7 @@ class MemoryModule {
     required this.speed,
   });
 }
-// 进程内存占用类
+// 进程内存鍗犵敤类
 class ProcessMemoryUsage {
   final String name;
   final int pid;
@@ -119,7 +119,7 @@ class MemoryOptimizationResult {
     required this.message,
   });
 }
-// 内存碎片整理结果类
+// 内存纰庣墖鏁寸悊结果类
 class MemoryDefragResult {
   final bool success;
   final String message;
@@ -128,7 +128,7 @@ class MemoryDefragResult {
     required this.message,
   });
 }
-// 定时清理设置类
+// 瀹氭椂清理设置类
 class ScheduledCleanupSettings {
   final Duration interval;
   final CleanupLevel cleanupLevel;
@@ -147,19 +147,19 @@ class ScheduledCleanupSettings {
 class MemoryMonitorService {
   static final MemoryMonitorService _instance =
       MemoryMonitorService._internal();
-  // 工厂构造函数，返回单例实例
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝返回鍗曚緥实例
   factory MemoryMonitorService() {
     return _instance;
   }
-  // 私有构造函数
+  // 绉佹湁鏋勯€犲嚱鏁?
   MemoryMonitorService._internal();
   Timer? _monitorTimer;
   final StreamController<MemoryUsage> _memoryUsageStreamController =
       StreamController<MemoryUsage>.broadcast();
-  // 获取内存使用情况
+  // 鑾峰彇内存浣跨敤鎯呭喌
   Future<MemoryUsage> getMemoryUsage() async {
     try {
-      // 使用 wmic 命令获取内存信息
+      // 浣跨敤 wmic 鍛戒护鑾峰彇内存信息
       final result = await runExecutableArguments(
         'wmic',
         [
@@ -204,14 +204,14 @@ class MemoryMonitorService {
       }
       return MemoryUsage.empty();
     } catch (e) {
-      LogManager().logError('获取内存使用情况失败: $e', 'MemoryMonitorService');
+      LogManager().logError('鑾峰彇内存浣跨敤鎯呭喌错误: $e', 'MemoryMonitorService');
       return MemoryUsage.empty();
     }
   }
-  // 获取内存详情
+  // 鑾峰彇内存璇︽儏
   Future<MemoryDetails> getMemoryDetails() async {
     try {
-      // 使用 wmic 命令获取内存模块信息
+      // 浣跨敤 wmic 鍛戒护鑾峰彇内存模块信息
       final memoryInfoResult = await runExecutableArguments(
         'wmic',
         [
@@ -224,8 +224,10 @@ class MemoryMonitorService {
       );
       final memoryInfoOutput = memoryInfoResult.stdout.toString();
       final memoryModules = <MemoryModule>[];
-      // 解析内存模块信息
-      final memoryBlocks = memoryInfoOutput.split('\r\n\r\n');
+      // 瑙ｆ瀽内存模块信息
+      final memoryBlocks = memoryInfoOutput.split('
+
+');
       for (final block in memoryBlocks) {
         if (block.isEmpty) continue;
         final capacityMatch = RegExp(r'Capacity=(\d+)').firstMatch(block);
@@ -251,14 +253,14 @@ class MemoryMonitorService {
         memoryModules: memoryModules,
       );
     } catch (e) {
-      LogManager().logError('获取内存详情失败: $e', 'MemoryMonitorService');
+      LogManager().logError('鑾峰彇内存璇︽儏错误: $e', 'MemoryMonitorService');
       return MemoryDetails(memoryModules: []);
     }
   }
-  // 获取进程内存占用列表
+  // 鑾峰彇进程内存鍗犵敤鍒楄〃
   Future<List<ProcessMemoryUsage>> getProcessMemoryUsage() async {
     try {
-      // 使用 tasklist 命令获取进程信息
+      // 浣跨敤 tasklist 鍛戒护鑾峰彇进程信息
       final result = await runExecutableArguments(
         'tasklist',
         ['/fo', 'csv', '/nh', '/fi', 'STATUS eq RUNNING'],
@@ -269,7 +271,7 @@ class MemoryMonitorService {
       final processMemoryList = <ProcessMemoryUsage>[];
       for (final line in lines) {
         if (line.trim().isEmpty) continue;
-        // 解析 CSV 行
+        // 瑙ｆ瀽 CSV 琛?
         final parts = _parseCsvLine(line);
         if (parts.length >= 5) {
           final name = parts[0].trim();
@@ -283,15 +285,15 @@ class MemoryMonitorService {
           ));
         }
       }
-      // 按内存使用量降序排序
+      // 鎸夊唴瀛樹娇鐢ㄩ噺闄嶅簭鎺掑簭
       processMemoryList.sort((a, b) => b.memoryUsage.compareTo(a.memoryUsage));
       return processMemoryList;
     } catch (e) {
-      LogManager().logError('获取进程内存占用失败: $e', 'MemoryMonitorService');
+      LogManager().logError('鑾峰彇进程内存鍗犵敤错误: $e', 'MemoryMonitorService');
       return [];
     }
   }
-  // 解析 CSV 行
+  // 瑙ｆ瀽 CSV 琛?
   List<String> _parseCsvLine(String line) {
     final parts = <String>[];
     final buffer = StringBuffer();
@@ -310,7 +312,7 @@ class MemoryMonitorService {
     parts.add(buffer.toString());
     return parts;
   }
-  // 开始监控内存使用情况
+  // 寮€濮嬬洃鎺у唴瀛樹娇鐢ㄦ儏鍐?
   void startMonitoring({int interval = 1000}) {
     stopMonitoring();
     _monitorTimer =
@@ -319,16 +321,16 @@ class MemoryMonitorService {
       _memoryUsageStreamController.add(memoryUsage);
     });
   }
-  // 停止监控内存使用情况
+  // 停止监控内存浣跨敤鎯呭喌
   void stopMonitoring() {
     _monitorTimer?.cancel();
     _monitorTimer = null;
   }
-  // 获取内存使用情况流
+  // 鑾峰彇内存浣跨敤鎯呭喌娴?
   Stream<MemoryUsage> get memoryUsageStream {
     return _memoryUsageStreamController.stream;
   }
-  // 释放资源
+  // 释放璧勬簮
   void dispose() {
     stopMonitoring();
     _memoryUsageStreamController.close();
@@ -338,11 +340,11 @@ class MemoryMonitorService {
 class MemoryCleanupService {
   static final MemoryCleanupService _instance =
       MemoryCleanupService._internal();
-  // 工厂构造函数，返回单例实例
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝返回鍗曚緥实例
   factory MemoryCleanupService() {
     return _instance;
   }
-  // 私有构造函数
+  // 绉佹湁鏋勯€犲嚱鏁?
   MemoryCleanupService._internal();
   // 清理内存
   Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level) async {
@@ -350,18 +352,18 @@ class MemoryCleanupService {
       final startTime = DateTime.now();
       final monitorService = MemoryMonitorService();
       final beforeUsage = await monitorService.getMemoryUsage();
-      // 根据清理级别执行不同的清理操作
+      // 鏍规嵁清理绾у埆鎵ц涓嶅悓鐨勬竻鐞嗘搷浣?
       if (level == CleanupLevel.light) {
-        // 快速清理
+        // 蹇€熸竻鐞?
         await _quickCleanup();
       } else if (level == CleanupLevel.medium) {
-        // 标准清理
+        // 鏍囧噯清理
         await _mediumCleanup();
       } else {
-        // 深度清理
+        // 娣卞害清理
         await _deepCleanup();
       }
-      // 等待清理操作完成
+      // 绛夊緟清理鎿嶄綔瀹屾垚
       await Future.delayed(const Duration(seconds: 2));
       final afterUsage = await monitorService.getMemoryUsage();
       final endTime = DateTime.now();
@@ -374,7 +376,7 @@ class MemoryCleanupService {
         duration: endTime.difference(startTime),
         cleanupLevel: level,
       );
-      // 保存清理历史记录
+      // 保存清理历史璁板綍
       final history = CleanupHistory(
         id: _generateId(),
         timestamp: DateTime.now(),
@@ -384,13 +386,13 @@ class MemoryCleanupService {
         freedSpace: result.freedMemory,
         duration: result.duration,
         details:
-            '清理前: ${MemoryUsage.formatSize(beforeUsage.usedPhysical)}, 清理后: ${MemoryUsage.formatSize(afterUsage.usedPhysical)}',
+            '清理鍓? ${MemoryUsage.formatSize(beforeUsage.usedPhysical)}, 清理鍚? ${MemoryUsage.formatSize(afterUsage.usedPhysical)}',
       );
       await CleanupHistoryService().saveHistory(history);
       return result;
     } catch (e) {
-      LogManager().logError('清理内存失败: $e', 'MemoryCleanupService');
-      // 保存清理历史记录
+      LogManager().logError('清理内存错误: $e', 'MemoryCleanupService');
+      // 保存清理历史璁板綍
       final history = CleanupHistory(
         id: _generateId(),
         timestamp: DateTime.now(),
@@ -399,7 +401,7 @@ class MemoryCleanupService {
         success: false,
         freedSpace: 0,
         duration: Duration.zero,
-        details: '清理失败: $e',
+        details: '清理错误: $e',
       );
       await CleanupHistoryService().saveHistory(history);
       return MemoryCleanupResult(
@@ -412,75 +414,75 @@ class MemoryCleanupService {
       );
     }
   }
-  // 生成唯一ID
+  // 鐢熸垚鍞竴ID
   String _generateId() {
     final random = Random();
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final randomNumber = random.nextInt(10000);
     return '${timestamp}_$randomNumber';
   }
-  // 快速清理内存
+  // 蹇€熸竻鐞嗗唴瀛?
   Future<void> _quickCleanup() async {
     try {
-      // 刷新DNS缓存
+      // 刷新DNS缂撳瓨
       await runExecutableArguments(
         'cmd',
         ['/c', 'ipconfig', '/flushdns'],
         runInShell: true,
       );
-      // 执行空闲任务
+      // 鎵ц绌洪棽任务
       await runExecutableArguments(
         'cmd',
         ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
         runInShell: true,
       );
-      LogManager().logInfo('快速清理完成', 'MemoryCleanupService');
+      LogManager().logInfo('蹇€熸竻鐞嗗畬鎴?, 'MemoryCleanupService');
     } catch (e) {
-      LogManager().logError('快速清理失败: $e', 'MemoryCleanupService');
+      LogManager().logError('蹇€熸竻鐞嗗け璐? $e', 'MemoryCleanupService');
     }
   }
-  // 标准清理内存
+  // 鏍囧噯清理内存
   Future<void> _mediumCleanup() async {
     try {
-      // 先执行快速清理
+      // 鍏堟墽琛屽揩閫熸竻鐞?
       await _quickCleanup();
-      // 释放系统资源
+      // 释放系统璧勬簮
       await runExecutableArguments(
         'cmd',
         ['/c', 'wmic', 'OS', 'Call', 'FreeSpace', '/value'],
         runInShell: true,
       );
-      LogManager().logInfo('标准清理完成', 'MemoryCleanupService');
+      LogManager().logInfo('鏍囧噯清理瀹屾垚', 'MemoryCleanupService');
     } catch (e) {
-      LogManager().logError('标准清理失败: $e', 'MemoryCleanupService');
+      LogManager().logError('鏍囧噯清理错误: $e', 'MemoryCleanupService');
     }
   }
-  // 深度清理内存
+  // 娣卞害清理内存
   Future<void> _deepCleanup() async {
     try {
-      // 先执行快速清理
+      // 鍏堟墽琛屽揩閫熸竻鐞?
       await _quickCleanup();
-      // 释放系统资源
+      // 释放系统璧勬簮
       await runExecutableArguments(
         'wmic',
         ['OS', 'Call', 'FreeSpace', '/value'],
         runInShell: true,
       );
-      // 执行空闲任务
+      // 鎵ц绌洪棽任务
       await runExecutableArguments(
         'cmd',
         ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
         runInShell: true,
       );
-      LogManager().logInfo('深度清理完成', 'MemoryCleanupService');
+      LogManager().logInfo('娣卞害清理瀹屾垚', 'MemoryCleanupService');
     } catch (e) {
-      LogManager().logError('深度清理失败: $e', 'MemoryCleanupService');
+      LogManager().logError('娣卞害清理错误: $e', 'MemoryCleanupService');
     }
   }
-  // 优化内存分配
+  // 优化内存鍒嗛厤
   Future<MemoryOptimizationResult> optimizeMemoryAllocation() async {
     try {
-      // 启用自动页面文件管理
+      // 鍚敤鑷姩页面文件绠＄悊
       await runExecutableArguments(
         'cmd',
         [
@@ -492,56 +494,56 @@ class MemoryCleanupService {
         ],
         runInShell: true,
       );
-      LogManager().logInfo('内存分配优化完成', 'MemoryCleanupService');
+      LogManager().logInfo('内存鍒嗛厤优化瀹屾垚', 'MemoryCleanupService');
       return MemoryOptimizationResult(
         success: true,
-        message: '内存分配优化成功',
+        message: '内存鍒嗛厤优化鎴愬姛',
       );
     } catch (e) {
-      LogManager().logError('内存分配优化失败: $e', 'MemoryCleanupService');
+      LogManager().logError('内存鍒嗛厤优化错误: $e', 'MemoryCleanupService');
       return MemoryOptimizationResult(
         success: false,
-        message: '内存分配优化失败: $e',
+        message: '内存鍒嗛厤优化错误: $e',
       );
     }
   }
-  // 内存碎片整理
+  // 内存纰庣墖鏁寸悊
   Future<MemoryDefragResult> defragMemory() async {
     try {
-      // 运行磁盘碎片整理
+      // 杩愯磁盘纰庣墖鏁寸悊
       await runExecutableArguments(
         'cmd',
         ['/c', 'defrag', 'C:', '/O'],
         runInShell: true,
       );
-      // 释放系统资源
+      // 释放系统璧勬簮
       await runExecutableArguments(
         'cmd',
         ['/c', 'wmic', 'OS', 'Call', 'FreeSpace', '/value'],
         runInShell: true,
       );
-      // 执行空闲任务
+      // 鎵ц绌洪棽任务
       await runExecutableArguments(
         'cmd',
         ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
         runInShell: true,
       );
-      LogManager().logInfo('内存碎片整理完成', 'MemoryCleanupService');
+      LogManager().logInfo('内存纰庣墖鏁寸悊瀹屾垚', 'MemoryCleanupService');
       return MemoryDefragResult(
         success: true,
-        message: '内存碎片整理成功',
+        message: '内存纰庣墖鏁寸悊鎴愬姛',
       );
     } catch (e) {
-      LogManager().logError('内存碎片整理失败: $e', 'MemoryCleanupService');
+      LogManager().logError('内存纰庣墖鏁寸悊错误: $e', 'MemoryCleanupService');
       return MemoryDefragResult(
         success: false,
-        message: '内存碎片整理失败: $e',
+        message: '内存纰庣墖鏁寸悊错误: $e',
       );
     }
   }
-  // 设置定时清理
+  // 设置瀹氭椂清理
   void setScheduledCleanup(ScheduledCleanupSettings settings) {
-    // 定时清理设置实现
-    LogManager().logInfo('定时清理设置已更新: $settings', 'MemoryCleanupService');
+    // 瀹氭椂清理设置实现
+    LogManager().logInfo('瀹氭椂清理设置宸叉洿鏂? $settings', 'MemoryCleanupService');
   }
 }

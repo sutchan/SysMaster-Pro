@@ -1,7 +1,7 @@
-// 文件名: process_manager_provider.dart
+/ 文件鍚? process_manager_provider.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作者: Sut
+// 作者? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
@@ -149,7 +149,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       }
       return result;
     } catch (e) {
-      _errorMessage = '设置进程优先级失败: $e';
+      _errorMessage = '设置进程浼樺厛绾уけ璐? $e';
       notifyListeners();
       return false;
     }
@@ -190,8 +190,8 @@ class ProcessManagerProvider extends ChangeNotifier {
 //
 enum ProcessSortType {
   pid, // 进程ID
-  name, // 进程名称
-  cpuUsage, // CPU使用率
-  memoryUsage, // 内存使用率
+  name, // 进程鍚嶇О
+  cpuUsage, // CPU浣跨敤鐜?
+  memoryUsage, // 内存浣跨敤鐜?
   startTime, // 启动时间
 }

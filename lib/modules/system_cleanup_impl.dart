@@ -1,24 +1,24 @@
-// 文件名: system_cleanup_impl.dart
+/ 文件鍚? system_cleanup_impl.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者: Sut
-// 描述: 系统清理模块的非Web平台实现
+// 作者? Sut
+// 描述: 系统清理模块鐨勯潪Web骞冲彴实现
 import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
-// SystemCleanup的非Web平台实现
+// SystemCleanup鐨勯潪Web骞冲彴实现
 class SystemCleanup {
   final LogManager _logManager = LogManager();
-  // 清理进度回调
+  // 清理杩涘害鍥炶皟
   void Function(double)? _cleanupProgressCallback;
-  // 扫描垃圾文件
+  // 鎵弿鍨冨溇文件
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
     await _logManager.logInfo(
         'Starting junk file scan with types: $junkTypes', 'SystemCleanupImpl');
     final List<JunkFile> junkFiles = [];
     try {
-      // 根据垃圾类型扫描文件
+      // 鏍规嵁鍨冨溇绫诲瀷鎵弿文件
       for (final type in junkTypes) {
         final files = await _scanJunkFilesByType(type);
         junkFiles.addAll(files);
@@ -33,7 +33,7 @@ class SystemCleanup {
       return [];
     }
   }
-  // 按类型扫描垃圾文件
+  // 鎸夌被鍨嬫壂鎻忓瀮鍦炬枃浠?
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -66,7 +66,7 @@ class SystemCleanup {
           files.addAll(await _scanDownloadCache());
           break;
         case JunkType.recycleBin:
-          // 回收站清理需要特殊处理
+          // 鍥炴敹绔欐竻鐞嗛渶瑕佺壒娈婂鐞?
           break;
       }
       await _logManager.logInfo(
@@ -78,11 +78,11 @@ class SystemCleanup {
       return [];
     }
   }
-  // 扫描Windows临时文件夹
+  // 鎵弿Windows涓存椂文件澶?
   Future<List<JunkFile>> _scanWindowsTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      // 获取Windows临时目录
+      // 鑾峰彇Windows涓存椂鐩綍
       final tempDir = Directory(Platform.environment['TEMP'] ?? '');
       if (await tempDir.exists()) {
         await for (final entity
@@ -98,7 +98,7 @@ class SystemCleanup {
                 lastModified: stat.modified,
               ));
             } catch (e) {
-              // 忽略无法访问的文件
+              // 蹇界暐鏃犳硶璁块棶鐨勬枃浠?
             }
           }
         }
@@ -110,47 +110,47 @@ class SystemCleanup {
       return [];
     }
   }
-  // 扫描缓存文件
+  // 鎵弿缂撳瓨文件
   Future<List<JunkFile>> _scanCacheFiles() async {
-    // 简化实现，实际项目中需要更复杂的逻辑
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
     return [];
   }
-  // 扫描日志文件
+  // 鎵弿鏃ュ織文件
   Future<List<JunkFile>> _scanLogFiles() async {
-    // 简化实现，实际项目中需要更复杂的逻辑
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
     return [];
   }
-  // 扫描浏览器缓存
+  // 鎵弿娴忚鍣ㄧ紦瀛?
   Future<List<JunkFile>> _scanBrowserCache() async {
-    // 简化实现，实际项目中需要更复杂的逻辑
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
     return [];
   }
-  // 扫描Windows更新临时文件
+  // 鎵弿Windows更新涓存椂文件
   Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
-    // 简化实现，实际项目中需要更复杂的逻辑
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
     return [];
   }
-  // 扫描应用程序临时文件
+  // 鎵弿搴旂敤绋嬪簭涓存椂文件
   Future<List<JunkFile>> _scanAppTempFiles() async {
-    // 简化实现，实际项目中需要更复杂的逻辑
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
     return [];
   }
-  // 扫描诊断日志
+  // 鎵弿璇婃柇鏃ュ織
   Future<List<JunkFile>> _scanDiagnosticLogs() async {
-    // 简化实现，实际项目中需要更复杂的逻辑
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
     return [];
   }
-  // 扫描事件日志
+  // 鎵弿浜嬩欢鏃ュ織
   Future<List<JunkFile>> _scanEventLogs() async {
-    // 简化实现，实际项目中需要更复杂的逻辑
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
     return [];
   }
-  // 扫描下载缓存
+  // 鎵弿下载缂撳瓨
   Future<List<JunkFile>> _scanDownloadCache() async {
-    // 简化实现，实际项目中需要更复杂的逻辑
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
     return [];
   }
-  // 清理垃圾文件
+  // 清理鍨冨溇文件
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
         'Starting cleanup of ${junkFiles.length} junk files',
@@ -164,7 +164,7 @@ class SystemCleanup {
     try {
       for (int i = 0; i < junkFiles.length; i++) {
         final junkFile = junkFiles[i];
-        // 更新进度
+        // 更新杩涘害
         if (_cleanupProgressCallback != null) {
           _cleanupProgressCallback!(i / junkFiles.length);
         }
@@ -184,7 +184,7 @@ class SystemCleanup {
               'Failed to delete ${junkFile.path}: $e', 'SystemCleanupImpl');
         }
       }
-      // 完成进度
+      // 瀹屾垚杩涘害
       if (_cleanupProgressCallback != null) {
         _cleanupProgressCallback!(1.0);
       }
@@ -214,20 +214,20 @@ class SystemCleanup {
         cleanedTypes: [],
         startTime: startTime,
         endTime: endTime,
-        errors: ['清理垃圾文件失败: $e'],
+        errors: ['清理鍨冨溇文件错误: $e'],
       );
     }
   }
-  // 获取清理历史记录
+  // 鑾峰彇清理历史璁板綍
   Future<List<CleanupHistory>> getCleanupHistory() async {
-    // 简化实现，实际项目中需要从文件或数据库读取历史记录
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佷粠文件鎴栨暟鎹簱璇诲彇历史璁板綍
     return [];
   }
-  // 保存清理历史记录
+  // 保存清理历史璁板綍
   Future<void> saveCleanupHistory(CleanupHistory history) async {
-    // 简化实现，实际项目中需要将历史记录保存到文件或数据库
+    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佸皢历史璁板綍保存鍒版枃浠舵垨数据搴?
   }
-  // 设置清理进度回调
+  // 设置清理杩涘害鍥炶皟
   void setProgressCallback(void Function(double) callback) {
     _cleanupProgressCallback = callback;
   }

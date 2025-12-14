@@ -1,35 +1,35 @@
-// 文件名: disk_analyzer_service.dart
+/ 文件鍚? disk_analyzer_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-04
-// 作者: Sut
-// 描述: 磁盘分析服务，用于目录分析、大文件检测、重复文件查找和文件类型分析
+// 作者? Sut
+// 描述: 磁盘分析服务锛岀敤浜庣洰褰曞垎鏋愩€佸ぇ文件妫€娴嬨€侀噸澶嶆枃浠舵煡鎵惧拰文件绫诲瀷分析
 import 'dart:io';
 import 'package:path/path.dart' as path;
 import '../models/disk_info.dart';
-// 磁盘分析操作的进度回调
+// 磁盘分析鎿嶄綔鐨勮繘搴﹀洖璋?
 typedef ProgressCallback = void Function(int current, int total, String status);
-// 磁盘分析服务，用于分析磁盘使用情况
-// 实现了单例模式，提供目录分析、大文件检测、重复文件查找和文件类型分析功能
+// 磁盘分析服务锛岀敤浜庡垎鏋愮鐩樹娇鐢ㄦ儏鍐?
+// 实现浜嗗崟渚嬫ā寮忥紝鎻愪緵鐩綍分析銆佸ぇ文件妫€娴嬨€侀噸澶嶆枃浠舵煡鎵惧拰文件绫诲瀷分析鍔熻兘
 class DiskAnalyzerService {
   static final DiskAnalyzerService _instance = DiskAnalyzerService._internal();
-  // 工厂构造函数，返回单例实例
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝返回鍗曚緥实例
   factory DiskAnalyzerService() {
     return _instance;
   }
-  // 私有构造函数
+  // 绉佹湁鏋勯€犲嚱鏁?
   DiskAnalyzerService._internal();
-  // 分析目录大小和结构
-  // [directoryPath] 要分析的目录路径
-  // [progressCallback] 进度回调函数
+  // 分析鐩綍澶у皬鍜岀粨鏋?
+  // [directoryPath] 瑕佸垎鏋愮殑鐩綍璺緞
+  // [progressCallback] 杩涘害鍥炶皟函数
   Future<DirectorySizeInfo> analyzeDirectory(String directoryPath,
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception('目录不存在: $directoryPath');
+      throw Exception('鐩綍涓嶅瓨鍦? $directoryPath');
     }
     int totalFiles = 0;
     int processedFiles = 0;
-    // 统计总文件数
+    // 缁熻鎬绘枃浠舵暟
     void countFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
@@ -42,7 +42,7 @@ class DiskAnalyzerService {
       }
     }
     countFiles(directoryPath);
-    // 递归分析目录
+    // 閫掑綊分析鐩綍
     DirectorySizeInfo analyze(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
@@ -56,7 +56,7 @@ class DiskAnalyzerService {
           totalSize += size;
           fileCount++;
           processedFiles++;
-          // 调用进度回调
+          // 璋冪敤杩涘害鍥炶皟
           if (progressCallback != null) {
             progressCallback(
                 processedFiles, totalFiles, '分析文件: ${entity.path}');
@@ -68,12 +68,12 @@ class DiskAnalyzerService {
             subdirectoryCount++;
             children.add(subdirInfo);
           } catch (e) {
-            // 忽略无法访问的目录
+            // 蹇界暐鏃犳硶璁块棶鐨勭洰褰?
             continue;
           }
         }
       }
-      // 按大小排序子目录
+      // 鎸夊ぇ灏忔帓搴忓瓙鐩綍
       children.sort((a, b) => b.size.compareTo(a.size));
       return DirectorySizeInfo(
         path: dirPath,
@@ -86,20 +86,20 @@ class DiskAnalyzerService {
     }
     return analyze(directoryPath);
   }
-  // 查找大文件
-  // [directoryPath] 要搜索的目录路径
-  // [minSize] 大文件的最小大小（字节）
-  // [progressCallback] 进度回调函数
+  // 鏌ユ壘澶ф枃浠?
+  // [directoryPath] 瑕佹悳绱㈢殑鐩綍璺緞
+  // [minSize] 澶ф枃浠剁殑鏈€灏忓ぇ灏忥紙瀛楄妭锛?
+  // [progressCallback] 杩涘害鍥炶皟函数
   Future<List<LargeFile>> findLargeFiles(String directoryPath, int minSize,
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception('目录不存在: $directoryPath');
+      throw Exception('鐩綍涓嶅瓨鍦? $directoryPath');
     }
     List<LargeFile> largeFiles = [];
     int totalFiles = 0;
     int processedFiles = 0;
-    // 统计总文件数
+    // 缁熻鎬绘枃浠舵暟
     void countFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
@@ -112,7 +112,7 @@ class DiskAnalyzerService {
       }
     }
     countFiles(directoryPath);
-    // 递归搜索大文件
+    // 閫掑綊鎼滅储澶ф枃浠?
     void search(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
@@ -129,44 +129,44 @@ class DiskAnalyzerService {
               ));
             }
             processedFiles++;
-            // 调用进度回调
+            // 璋冪敤杩涘害鍥炶皟
             if (progressCallback != null) {
               progressCallback(
-                  processedFiles, totalFiles, '搜索文件: ${entity.path}');
+                  processedFiles, totalFiles, '鎼滅储文件: ${entity.path}');
             }
           } catch (e) {
-            // 忽略无法访问的文件
+            // 蹇界暐鏃犳硶璁块棶鐨勬枃浠?
             continue;
           }
         } else if (entity is Directory) {
           try {
             search(entity.path);
           } catch (e) {
-            // 忽略无法访问的目录
+            // 蹇界暐鏃犳硶璁块棶鐨勭洰褰?
             continue;
           }
         }
       }
     }
     search(directoryPath);
-    // 按大小排序大文件
+    // 鎸夊ぇ灏忔帓搴忓ぇ文件
     largeFiles.sort((a, b) => b.size.compareTo(a.size));
     return largeFiles;
   }
-  // 查找重复文件
-  // [directoryPath] 要搜索的目录路径
-  // [progressCallback] 进度回调函数
+  // 鏌ユ壘閲嶅文件
+  // [directoryPath] 瑕佹悳绱㈢殑鐩綍璺緞
+  // [progressCallback] 杩涘害鍥炶皟函数
   Future<List<DuplicateFileGroup>> findDuplicateFiles(String directoryPath,
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception('目录不存在: $directoryPath');
+      throw Exception('鐩綍涓嶅瓨鍦? $directoryPath');
     }
-    // 收集所有文件
+    // 鏀堕泦鎵€鏈夋枃浠?
     List<LargeFile> allFiles = [];
     int totalFiles = 0;
     int processedFiles = 0;
-    // 统计总文件数
+    // 缁熻鎬绘枃浠舵暟
     void collectFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
@@ -178,7 +178,7 @@ class DiskAnalyzerService {
         }
       }
     }
-    // 递归搜索文件
+    // 閫掑綊鎼滅储文件
     void searchFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
@@ -193,20 +193,20 @@ class DiskAnalyzerService {
               modifiedTime: entity.lastModifiedSync(),
             ));
             processedFiles++;
-            // 调用进度回调
+            // 璋冪敤杩涘害鍥炶皟
             if (progressCallback != null) {
               progressCallback(
-                  processedFiles, totalFiles, '收集文件: ${entity.path}');
+                  processedFiles, totalFiles, '鏀堕泦文件: ${entity.path}');
             }
           } catch (e) {
-            // 忽略无法访问的文件
+            // 蹇界暐鏃犳硶璁块棶鐨勬枃浠?
             continue;
           }
         } else if (entity is Directory) {
           try {
             searchFiles(entity.path);
           } catch (e) {
-            // 忽略无法访问的目录
+            // 蹇界暐鏃犳硶璁块棶鐨勭洰褰?
             continue;
           }
         }
@@ -214,11 +214,11 @@ class DiskAnalyzerService {
     }
     collectFiles(directoryPath);
     searchFiles(directoryPath);
-    // 按大小分组文件
+    // 鎸夊ぇ灏忓垎缁勬枃浠?
     Map<int, List<LargeFile>> filesBySize = {};
     for (var file in allFiles) {
       if (file.size < 1024 * 1024) {
-        // 忽略小于1MB的文件
+        // 蹇界暐灏忎簬1MB鐨勬枃浠?
         continue;
       }
       if (!filesBySize.containsKey(file.size)) {
@@ -226,31 +226,31 @@ class DiskAnalyzerService {
       }
       filesBySize[file.size]!.add(file);
     }
-    // 生成重复文件组
+    // 鐢熸垚閲嶅文件缁?
     List<DuplicateFileGroup> duplicateGroups = [];
     for (var entry in filesBySize.entries) {
       if (entry.value.length > 1) {
         duplicateGroups.add(DuplicateFileGroup(
           size: entry.key,
-          hash: 'dummy-hash', // 后续将实现真实文件哈希计算
+          hash: 'dummy-hash', // 鍚庣画灏嗗疄鐜扮湡瀹炴枃浠跺搱甯岃绠?
           files: entry.value,
         ));
       }
     }
     return duplicateGroups;
   }
-  // 分析文件类型分布
-  // [directoryPath] 要分析的目录路径
-  // [progressCallback] 进度回调函数
+  // 分析文件绫诲瀷鍒嗗竷
+  // [directoryPath] 瑕佸垎鏋愮殑鐩綍璺緞
+  // [progressCallback] 杩涘害鍥炶皟函数
   Future<List<FileTypeDistribution>> analyzeFileTypes(String directoryPath,
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception('目录不存在: $directoryPath');
+      throw Exception('鐩綍涓嶅瓨鍦? $directoryPath');
     }
-    // 文件扩展名到类型类别的映射
+    // 文件鎵╁睍鍚嶅埌绫诲瀷绫诲埆鐨勬槧灏?
     Map<String, FileTypeCategory> extensionCategoryMap = {
-      // 文档类型
+      // 鏂囨。绫诲瀷
       'txt': FileTypeCategory.document,
       'doc': FileTypeCategory.document,
       'docx': FileTypeCategory.document,
@@ -260,31 +260,31 @@ class DiskAnalyzerService {
       'ppt': FileTypeCategory.document,
       'pptx': FileTypeCategory.document,
       'md': FileTypeCategory.document,
-      // 图片类型
+      // 鍥剧墖绫诲瀷
       'jpg': FileTypeCategory.image,
       'jpeg': FileTypeCategory.image,
       'png': FileTypeCategory.image,
       'gif': FileTypeCategory.image,
       'bmp': FileTypeCategory.image,
       'svg': FileTypeCategory.image,
-      // 视频类型
+      // 瑙嗛绫诲瀷
       'mp4': FileTypeCategory.video,
       'avi': FileTypeCategory.video,
       'mov': FileTypeCategory.video,
       'wmv': FileTypeCategory.video,
       'flv': FileTypeCategory.video,
-      // 音频类型
+      // 闊抽绫诲瀷
       'mp3': FileTypeCategory.audio,
       'wav': FileTypeCategory.audio,
       'flac': FileTypeCategory.audio,
       'aac': FileTypeCategory.audio,
-      // 压缩包类型
+      // 鍘嬬缉鍖呯被鍨?
       'zip': FileTypeCategory.archive,
       'rar': FileTypeCategory.archive,
       '7z': FileTypeCategory.archive,
       'tar': FileTypeCategory.archive,
       'gz': FileTypeCategory.archive,
-      // 可执行文件类型
+      // 鍙墽琛屾枃浠剁被鍨?
       'exe': FileTypeCategory.executable,
       'dll': FileTypeCategory.executable,
       'sys': FileTypeCategory.system,
@@ -293,7 +293,7 @@ class DiskAnalyzerService {
     Map<String, int> extensionCountMap = {};
     int totalFiles = 0;
     int processedFiles = 0;
-    // 统计总文件数
+    // 缁熻鎬绘枃浠舵暟
     void countFiles(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
@@ -305,7 +305,7 @@ class DiskAnalyzerService {
         }
       }
     }
-    // 递归分析文件类型
+    // 閫掑綊分析文件绫诲瀷
     void analyze(String dirPath) {
       final dir = Directory(dirPath);
       final entities = dir.listSync(recursive: false, followLinks: false);
@@ -320,20 +320,20 @@ class DiskAnalyzerService {
             extensionCountMap[extension] =
                 (extensionCountMap[extension] ?? 0) + 1;
             processedFiles++;
-            // 调用进度回调
+            // 璋冪敤杩涘害鍥炶皟
             if (progressCallback != null) {
               progressCallback(
                   processedFiles, totalFiles, '分析文件: ${entity.path}');
             }
           } catch (e) {
-            // 忽略无法访问的文件
+            // 蹇界暐鏃犳硶璁块棶鐨勬枃浠?
             continue;
           }
         } else if (entity is Directory) {
           try {
             analyze(entity.path);
           } catch (e) {
-            // 忽略无法访问的目录
+            // 蹇界暐鏃犳硶璁块棶鐨勭洰褰?
             continue;
           }
         }
@@ -341,7 +341,7 @@ class DiskAnalyzerService {
     }
     countFiles(directoryPath);
     analyze(directoryPath);
-    // 生成文件类型分布列表
+    // 鐢熸垚文件绫诲瀷鍒嗗竷鍒楄〃
     List<FileTypeDistribution> distributions = [];
     for (var entry in extensionSizeMap.entries) {
       final extension = entry.key;
@@ -355,40 +355,40 @@ class DiskAnalyzerService {
         category: category,
       ));
     }
-    // 按大小排序文件类型分布
+    // 鎸夊ぇ灏忔帓搴忔枃浠剁被鍨嬪垎甯?
     distributions.sort((a, b) => b.totalSize.compareTo(a.totalSize));
     return distributions;
   }
-  // 获取文件扩展名的描述
-  // [extension] 文件扩展名
+  // 鑾峰彇文件鎵╁睍鍚嶇殑描述
+  // [extension] 文件鎵╁睍鍚?
   String _getExtensionDescription(String extension) {
     Map<String, String> descriptionMap = {
-      'txt': '文本文件',
-      'doc': 'Word文档',
-      'docx': 'Word文档',
-      'pdf': 'PDF文档',
-      'xls': 'Excel表格',
-      'xlsx': 'Excel表格',
-      'ppt': 'PowerPoint演示文稿',
-      'pptx': 'PowerPoint演示文稿',
+      'txt': '鏂囨湰文件',
+      'doc': 'Word鏂囨。',
+      'docx': 'Word鏂囨。',
+      'pdf': 'PDF鏂囨。',
+      'xls': 'Excel琛ㄦ牸',
+      'xlsx': 'Excel琛ㄦ牸',
+      'ppt': 'PowerPoint婕旂ず鏂囩',
+      'pptx': 'PowerPoint婕旂ず鏂囩',
       'md': 'Markdown文件',
-      'jpg': 'JPEG图片',
-      'jpeg': 'JPEG图片',
-      'png': 'PNG图片',
-      'gif': 'GIF图片',
-      'bmp': 'BMP图片',
-      'svg': 'SVG图片',
-      'mp4': 'MP4视频',
-      'avi': 'AVI视频',
-      'mov': 'MOV视频',
-      'mp3': 'MP3音频',
-      'wav': 'WAV音频',
-      'zip': 'ZIP压缩包',
-      'rar': 'RAR压缩包',
-      '7z': '7Z压缩包',
-      'exe': '可执行文件',
-      'dll': '动态链接库',
+      'jpg': 'JPEG鍥剧墖',
+      'jpeg': 'JPEG鍥剧墖',
+      'png': 'PNG鍥剧墖',
+      'gif': 'GIF鍥剧墖',
+      'bmp': 'BMP鍥剧墖',
+      'svg': 'SVG鍥剧墖',
+      'mp4': 'MP4瑙嗛',
+      'avi': 'AVI瑙嗛',
+      'mov': 'MOV瑙嗛',
+      'mp3': 'MP3闊抽',
+      'wav': 'WAV闊抽',
+      'zip': 'ZIP鍘嬬缉鍖?,
+      'rar': 'RAR鍘嬬缉鍖?,
+      '7z': '7Z鍘嬬缉鍖?,
+      'exe': '鍙墽琛屾枃浠?,
+      'dll': '鍔ㄦ€侀摼鎺ュ簱',
     };
-    return descriptionMap[extension] ?? '未知文件类型';
+    return descriptionMap[extension] ?? '鏈煡文件绫诲瀷';
   }
 }

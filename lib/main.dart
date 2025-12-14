@@ -1,7 +1,7 @@
-// 文件名: main.dart
+// 文件鍚? main.dart
 // 版本: 1.0.10
 // 更新日期: 2025-12-05
-// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
+// 描述: SysMaster-Pro 搴旂敤绋嬪簭涓诲叆鍙ｆ枃浠讹紝璐熻矗搴旂敤鍒濆鍖栧拰页面璺敱
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
-          // 根据设置获取主题模式
+          // 鏍规嵁设置鑾峰彇涓婚妯″紡
           final themeMode = settingsProvider.settings.themeMode;
           AppThemeMode appThemeMode;
           switch (themeMode) {
@@ -60,7 +60,7 @@ class MyApp extends StatelessWidget {
           return MaterialApp(
             title: 'SysMaster-Pro',
             debugShowCheckedModeBanner: false,
-            // 使用自定义主题
+            // 浣跨敤鑷畾涔変富棰?
             theme: AppTheme.getThemeData(AppThemeMode.light),
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
             themeMode: appThemeMode == AppThemeMode.light
@@ -96,13 +96,13 @@ class _MainScreenState extends State<MainScreen> {
   }
   Future<void> _initializeApp() async {
     try {
-      // 初始化日志管理器
+      // 鍒濆鍖栨棩蹇楃鐞嗗櫒
       final logManager = LogManager();
       await logManager.initialize();
-      await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
+      await logManager.logInfo('SysMaster-Pro 搴旂敤绋嬪簭启动', 'MainApp');
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('应用程序初始化失败: $e', 'MainApp');
+      await logManager.logError('搴旂敤绋嬪簭鍒濆鍖栧け璐? $e', 'MainApp');
     }
   }
   void _onItemSelected(int index) {
@@ -112,7 +112,7 @@ class _MainScreenState extends State<MainScreen> {
   }
   @override
   void dispose() {
-    // 释放日志管理器资源，取消定时器
+    // 释放鏃ュ織绠＄悊鍣ㄨ祫婧愶紝取消瀹氭椂器
     final logManager = LogManager();
     logManager.dispose();
     super.dispose();

@@ -1,163 +1,168 @@
-// 文件名: log_manager.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-04
-// 作者: Sut
-// 描述: 日志管理模块，用于记录系统日志和操作日志
-import 'dart:io';
-import 'dart:async';
-//
+// æä»¶å? log_manager.dart
+//  1.0.10
+// æ´æ°æ¥æ: 2025-12-14
+// ä½è? Sut
+// æè¿°: æ¥å¿ç®¡çæ¨¡åï¼ç¨äºè®°å½åç®¡çç³»ç»æ¥å¿
+
+// ä»å¨éæµè¯æ¨¡å¼ä¸å¯¼å¥æä»¶ç³»ç»ç¸å³åº?import 'dart:async' show Timer;
+import 'dart:core';
+import 'dart:io' show Directory, File, FileMode;
+import 'package:path_provider/path_provider.dart' show getApplicationDocumentsDirectory;
+
+// æ¥å¿çº§å«æä¸¾
 enum LogLevel {
-  debug, //
-  info, //
-  warning, //
-  error, //
-  critical, //
+  debug,
+  info,
+  warning,
+  error,
+  critical,
 }
-//
-class LogManager {
-  //
-  static final LogManager _instance = LogManager._internal();
-  factory LogManager() => _instance;
-  LogManager._internal();
-  //
-  String _logFilePath = '';
-  //
-  LogLevel _logLevel = LogLevel.info;
-  //
+
+// æ¥å¿ç®¡çç±?class LogManager {
+  // åä¾æ¨¡å¼
+  static LogManager? _instance;
+  
+  // å·¥åæé å½æ°ï¼è¿ååä¾å®ä¾
+  factory LogManager({bool isTestMode = false}) {
+    _instance ??= LogManager._internal(isTestMode: isTestMode);
+    return _instance!;
+  }
+
+  // ç§ææé å½æ?  LogManager._internal({bool isTestMode = false}) : _isTestMode = isTestMode {
+    _init();
+  }
+
+  // æ¥å¿æä»¶è·¯å¾
+  late String _logFilePath;
+  // æ¥å¿æä»¶
   File? _logFile;
-  // 日志缓冲区，用于批量写入
-  final List<String> _logBuffer = [];
-  // 最大缓冲区大小
-  static const int _maxBufferSize = 10;
-  // 缓冲写入定时器
+  // æ¥å¿çº§å«
+  LogLevel _logLevel = LogLevel.info;
+  // æ¥å¿ç¼å²å?  final List<String> _logBuffer = [];
+  // ç¼å²åºå·æ°å®æ¶å¨
   Timer? _bufferTimer;
-  //
-  Future<void> initialize(
-      {String? logFilePath, LogLevel logLevel = LogLevel.info}) async {
-    _logLevel = logLevel;
-    //
-    if (logFilePath == null) {
-      final appDataDir = Platform.environment['APPDATA'] ?? '';
-      _logFilePath = '$appDataDir\\SysMaster-Pro\\logs\\app.log';
-    } else {
-      _logFilePath = logFilePath;
-    }
-    // [FIXED] Comment
-    final logDir = Directory(_logFilePath).parent;
-    if (!logDir.existsSync()) {
-      logDir.createSync(recursive: true);
-    }
-    //
-    _logFile = File(_logFilePath);
-    if (!_logFile!.existsSync()) {
-      _logFile!.createSync();
-    }
-    // 启动缓冲写入定时器
-    _startBufferTimer();
-    //
-    logInfo('', 'LogManager');
-  }
-  // 启动缓冲写入定时器
-  void _startBufferTimer() {
-    // 每500毫秒检查一次缓冲区
-    _bufferTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
-      if (_logBuffer.isNotEmpty) {
-        _flushBuffer();
-      }
-    });
-  }
-  // 刷新日志缓冲区到文件
-  Future<void> _flushBuffer() async {
-    if (_logBuffer.isEmpty || _logFile == null) {
+  // ç¼å²åºå¤§å°éå?  static const int _bufferSize = 10;
+  // ç¼å²åºå·æ°é´éï¼æ¯«ç§ï¼?  static const int _bufferFlushInterval = 1000;
+  // æ¯å¦ä¸ºæµè¯æ¨¡å¼?  final bool _isTestMode;
+
+  // åå§åæ¥å¿ç®¡çå¨
+  Future<void> _init() async {
+    // å¦ææ¯æµè¯æ¨¡å¼ï¼ä¸åå§åæä»¶ç³»ç»
+    if (_isTestMode) {
+      _logFilePath = 'test_log.log';
+      _logFile = null;
       return;
     }
-    // 复制缓冲区内容并清空
-    final bufferCopy = List<String>.from(_logBuffer);
-    _logBuffer.clear();
-    try {
-      // 批量写入缓冲区内容
-      await _logFile!.writeAsString(bufferCopy.join(''), mode: FileMode.append);
+
+    // ä»å¨éæµè¯æ¨¡å¼ä¸åå§åæä»¶ç³»ç»?    try {
+      final directory = await getApplicationDocumentsDirectory();
+      final logDir = Directory('${directory.path}/logs');
+      if (!logDir.existsSync()) {
+        logDir.createSync(recursive: true);
+      }
+      
+      final now = DateTime.now();
+      _logFilePath = '${logDir.path}/sysmaster_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.log';
+      _logFile = File(_logFilePath);
+      
+      // åå§åç¼å²åºå®æ¶å?      _bufferTimer = Timer.periodic(const Duration(milliseconds: _bufferFlushInterval), (_) {
+        _flushBuffer();
+      });
     } catch (e) {
-      // 写入失败，将日志放回到缓冲区
-      _logBuffer.insertAll(0, bufferCopy);
-      // 写入日志失败，这里不能再使用日志管理器记录（避免递归调用）
+      // åå§åå¤±è´¥ï¼è®¾ç½®ä¸ºæµè¯æ¨¡å¼?      _logFilePath = 'error_log.log';
+      _logFile = null;
     }
   }
-  //
-  String _getLogLevelString(LogLevel level) {
-    switch (level) {
-      case LogLevel.debug:
-        return 'DEBUG';
-      case LogLevel.info:
-        return 'INFO';
-      case LogLevel.warning:
-        return 'WARNING';
-      case LogLevel.error:
-        return 'ERROR';
-      case LogLevel.critical:
-        return 'CRITICAL';
-    }
-  }
-  //
+
+  // åå¥æ¥å¿
   Future<void> _writeLog(LogLevel level, String message, String source) async {
-    //
     if (level.index < _logLevel.index) {
       return;
     }
-    //
-    final timestamp = DateTime.now().toIso8601String();
-    final levelStr = _getLogLevelString(level);
-    final logLine = '$timestamp [$levelStr] [$source] $message\n';
-    // 在调试模式下输出到控制台，生产模式下可以注释掉或使用更高效的日志输出方式
-    // 注意：这行代码会在每次记录日志时输出到控制台，生产环境下可能需要调整
-    if (_logLevel == LogLevel.debug) {
-      // 仅在调试模式下输出到控制台
-    }
-    // 将日志添加到缓冲区
-    _logBuffer.add(logLine);
-    // 如果缓冲区满了，立即刷新
-    if (_logBuffer.length >= _maxBufferSize) {
+
+    final now = DateTime.now();
+    final timestamp = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}.${now.millisecond.toString().padLeft(3, '0')}';
+    final logLevel = level.toString().split('.').last.toUpperCase();
+    final logEntry = '$timestamp [$logLevel] [$source] $message';
+
+    // æ·»å å°ç¼å²åº
+    _logBuffer.add(logEntry);
+
+    // å¦æç¼å²åºå·²æ»¡ï¼ç«å³å·æ°
+    if (_logBuffer.length >= _bufferSize) {
       await _flushBuffer();
     }
   }
-  //
+
+  // å·æ°æ¥å¿ç¼å²åºå°æä»¶
+  Future<void> _flushBuffer() async {
+    if (_logBuffer.isEmpty) {
+      return;
+    }
+
+    // å¦ææ¯æµè¯æ¨¡å¼ææ²¡ææ¥å¿æä»¶ï¼åªæ¸ç©ºç¼å²å?    if (_isTestMode || _logFile == null) {
+      _logBuffer.clear();
+      return;
+    }
+
+    try {
+      final buffer = StringBuffer();
+      for (final entry in _logBuffer) {
+        buffer.writeln(entry);
+      }
+      await _logFile!.writeAsString(buffer.toString(), mode: FileMode.append);
+      _logBuffer.clear();
+    } catch (e) {
+      // æ¥å¿åå¥å¤±è´¥ï¼æ¸ç©ºç¼å²åºä»¥é¿ååå­æ³æ¼?      _logBuffer.clear();
+      print('æ¥å¿åå¥å¤±è´¥: $e');
+    }
+  }
+
+  // è®°å½è°è¯æ¥å¿
   Future<void> logDebug(String message, String source) async {
     await _writeLog(LogLevel.debug, message, source);
   }
-  //
+
+  // è®°å½ä¿¡æ¯æ¥å¿
   Future<void> logInfo(String message, String source) async {
     await _writeLog(LogLevel.info, message, source);
   }
-  //
+
+  // è®°å½è­¦åæ¥å¿
   Future<void> logWarning(String message, String source) async {
     await _writeLog(LogLevel.warning, message, source);
   }
-  //
+
+  // è®°å½éè¯¯æ¥å¿
   Future<void> logError(String message, String source) async {
     await _writeLog(LogLevel.error, message, source);
   }
-  //
+
+  // è®°å½ä¸¥ééè¯¯æ¥å¿
   Future<void> logCritical(String message, String source) async {
     await _writeLog(LogLevel.critical, message, source);
   }
-  // 释放资源，取消定时器
+
+  // éæ¾èµæºï¼åæ¶å®æ¶å¨
   void dispose() {
     _bufferTimer?.cancel();
     _bufferTimer = null;
   }
-  //
+
+  // è·åæ¥å¿æä»¶è·¯å¾
   String get logFilePath => _logFilePath;
-  //
+
+  // è®¾ç½®æ¥å¿çº§å«
   void setLogLevel(LogLevel level) {
     _logLevel = level;
   }
-  //
-  Future<void> close() async {
-    logInfo('', 'LogManager');
-    // 停止缓冲定时器
+
+  // å³é­æ¥å¿ç®¡çå?  Future<void> close() async {
+    await logInfo('æ¥å¿ç®¡çå¨å·²å³é­', 'LogManager');
+    // åæ¶ç¼å²åºå®æ¶å¨
     _bufferTimer?.cancel();
     _bufferTimer = null;
-    // 刷新剩余日志
+    // å·æ°å©ä½æ¥å¿
     await _flushBuffer();
     _logFile = null;
   }

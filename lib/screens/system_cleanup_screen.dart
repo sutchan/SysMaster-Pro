@@ -1,15 +1,15 @@
-/// 文件名: system_cleanup_screen.dart
+// 文件鍚? system_cleanup_screen.dart
 /// 版本: 1.0.8
 /// 更新日期: 2025-12-13
-/// 作者: Sut
-/// 描述: 系统清理屏幕组件，用于清理系统垃圾文件、临时文件等
+/// 作者? Sut
+/// 描述: 系统清理灞忓箷组件锛岀敤浜庢竻鐞嗙郴缁熷瀮鍦炬枃浠躲€佷复鏃舵枃浠剁瓑
 import 'package:flutter/material.dart';
 import '../models/system_cleanup.dart';
 import '../modules/system_cleaner.dart';
 import '../modules/log_manager.dart';
 import '../widgets/card_widget.dart';
-/// 系统清理屏幕组件
-/// 用于清理系统垃圾文件、临时文件等
+/// 系统清理灞忓箷组件
+/// 鐢ㄤ簬清理系统鍨冨溇文件銆佷复鏃舵枃浠剁瓑
 class SystemCleanupScreen extends StatefulWidget {
   const SystemCleanupScreen({Key? key}) : super(key: key);
   @override
@@ -21,30 +21,30 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   List<JunkType> _selectedJunkTypes = [];
   bool _isScanning = false;
   bool _isCleaning = false;
-  String _statusMessage = '就绪';
+  String _statusMessage = '灏辩华';
   double _progress = 0.0;
   @override
   void initState() {
     super.initState();
-    LogManager().logInfo('系统清理屏幕初始化', 'SystemCleanupScreen');
-    // 默认选择所有垃圾类型
+    LogManager().logInfo('系统清理灞忓箷初始化, 'SystemCleanupScreen');
+    // 榛樿閫夋嫨鎵€鏈夊瀮鍦剧被鍨?
     _selectedJunkTypes = JunkType.values.toList();
   }
   @override
   void dispose() {
-    LogManager().logInfo('系统清理屏幕关闭', 'SystemCleanupScreen');
+    LogManager().logInfo('系统清理灞忓箷鍏抽棴', 'SystemCleanupScreen');
     super.dispose();
   }
-  /// 扫描垃圾文件
+  /// 鎵弿鍨冨溇文件
   Future<void> _scanJunkFiles() async {
     if (_isScanning || _isCleaning) return;
     setState(() {
       _isScanning = true;
-      _statusMessage = '正在扫描垃圾文件...';
+      _statusMessage = '姝ｅ湪鎵弿鍨冨溇文件...';
       _progress = 0.0;
     });
     try {
-      // 设置进度回调
+      // 设置杩涘害鍥炶皟
       _systemCleanup.setProgressCallback((progress) {
         setState(() {
           _progress = progress;
@@ -53,33 +53,33 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       final junkFiles = await _systemCleanup.scanJunkFiles(_selectedJunkTypes);
       setState(() {
         _junkFiles = junkFiles;
-        _statusMessage = '扫描完成，找到 ${junkFiles.length} 个垃圾文件';
+        _statusMessage = '鎵弿瀹屾垚锛屾壘鍒?${junkFiles.length} 涓瀮鍦炬枃浠?;
         _progress = 0.0;
       });
       LogManager().logInfo(
-          '系统清理扫描完成，找到 ${junkFiles.length} 个垃圾文件', 'SystemCleanupScreen');
+          '系统清理鎵弿瀹屾垚锛屾壘鍒?${junkFiles.length} 涓瀮鍦炬枃浠?, 'SystemCleanupScreen');
     } catch (error) {
       setState(() {
-        _statusMessage = '扫描出错: $error';
+        _statusMessage = '鎵弿鍑洪敊: $error';
         _progress = 0.0;
       });
-      LogManager().logError('系统清理扫描错误: $error', 'SystemCleanupScreen');
+      LogManager().logError('系统清理鎵弿閿欒: $error', 'SystemCleanupScreen');
     } finally {
       setState(() {
         _isScanning = false;
       });
     }
   }
-  /// 执行清理操作
+  /// 鎵ц清理鎿嶄綔
   Future<void> _performCleanup() async {
     if (_isCleaning || _isScanning) return;
     setState(() {
       _isCleaning = true;
-      _statusMessage = '正在执行清理操作...';
+      _statusMessage = '姝ｅ湪鎵ц清理鎿嶄綔...';
       _progress = 0.0;
     });
     try {
-      // 设置进度回调
+      // 设置杩涘害鍥炶皟
       _systemCleanup.setProgressCallback((progress) {
         setState(() {
           _progress = progress;
@@ -87,31 +87,31 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       });
       final result = await _systemCleanup.cleanupJunkFiles(_junkFiles);
       setState(() {
-        _statusMessage = '清理完成，释放空间: ${_formatBytes(result.freedSpace)}';
+        _statusMessage = '清理瀹屾垚锛岄噴鏀剧┖闂? ${_formatBytes(result.freedSpace)}';
         _progress = 0.0;
-        // 清空已清理的文件列表
+        // 清空宸叉竻鐞嗙殑文件鍒楄〃
         _junkFiles = [];
       });
-      LogManager().logInfo('系统清理执行完成，释放空间: ${_formatBytes(result.freedSpace)}',
+      LogManager().logInfo('系统清理鎵ц瀹屾垚锛岄噴鏀剧┖闂? ${_formatBytes(result.freedSpace)}',
           'SystemCleanupScreen');
-      // 显示清理成功的消息
+      // 鏄剧ず清理鎴愬姛鐨勬秷鎭?
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('清理成功！释放空间: ${_formatBytes(result.freedSpace)}')));
+            content: Text('清理鎴愬姛锛侀噴鏀剧┖闂? ${_formatBytes(result.freedSpace)}')));
       }
     } catch (error) {
       setState(() {
-        _statusMessage = '清理出错: $error';
+        _statusMessage = '清理鍑洪敊: $error';
         _progress = 0.0;
       });
-      LogManager().logError('系统清理执行错误: $error', 'SystemCleanupScreen');
+      LogManager().logError('系统清理鎵ц閿欒: $error', 'SystemCleanupScreen');
     } finally {
       setState(() {
         _isCleaning = false;
       });
     }
   }
-  /// 格式化字节数显示
+  /// 鏍煎紡鍖栧瓧鑺傛暟鏄剧ず
   String _formatBytes(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
@@ -123,7 +123,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
     }
   }
-  /// 切换垃圾类型选择
+  /// 鍒囨崲鍨冨溇绫诲瀷閫夋嫨
   void _toggleJunkType(JunkType type) {
     setState(() {
       if (_selectedJunkTypes.contains(type)) {
@@ -144,9 +144,9 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 清理选项
+            // 清理閫夐」
             CardWidget(
-              title: '清理选项',
+              title: '清理閫夐」',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -165,26 +165,26 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
               ),
             ),
             const SizedBox(height: 16.0),
-            // 统计信息
+            // 缁熻信息
             CardWidget(
-              title: '统计信息',
+              title: '缁熻信息',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('找到文件: ${_junkFiles.length}'),
-                  Text('选中类型: ${_selectedJunkTypes.length}'),
+                  Text('鎵惧埌文件: ${_junkFiles.length}'),
+                  Text('閫変腑绫诲瀷: ${_selectedJunkTypes.length}'),
                   Text(
-                      '总大小: ${_formatBytes(_junkFiles.fold(0, (sum, file) => sum + file.size))}'),
+                      '鎬诲ぇ灏? ${_formatBytes(_junkFiles.fold(0, (sum, file) => sum + file.size))}'),
                 ],
               ),
             ),
             const SizedBox(height: 16.0),
-            // 进度条
+            // 杩涘害鏉?
             if (_isScanning || _isCleaning) ...[
               LinearProgressIndicator(value: _progress),
               const SizedBox(height: 16.0),
             ],
-            // 操作按钮
+            // 鎿嶄綔鎸夐挳
             Row(
               children: [
                 Expanded(
@@ -204,10 +204,10 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                                             Colors.white)),
                                   ),
                                   SizedBox(width: 8),
-                                  Text('扫描中...'),
+                                  Text('鎵弿涓?..'),
                             ],
                           )
-                        : const Text('扫描文件'),
+                        : const Text('鎵弿文件'),
                   ),
                 ),
                 const SizedBox(width: 16.0),
@@ -230,16 +230,16 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                                             Colors.white)),
                                   ),
                                   SizedBox(width: 8),
-                                  Text('清理中...'),
+                                  Text('清理涓?..'),
                             ],
                           )
-                        : const Text('开始清理'),
+                        : const Text('寮€濮嬫竻鐞?),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16.0),
-            // 状态消息
+            // 鐘舵€佹秷鎭?
             Card(
               elevation: 1.0,
               child: Padding(
@@ -263,20 +263,20 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       ),
     );
   }
-  /// 获取垃圾类型标签
+  /// 鑾峰彇鍨冨溇绫诲瀷鏍囩
   String _getJunkTypeLabel(JunkType type) {
-    // 使用map替代switch，避免不可达代码
+    // 浣跨敤map鏇夸唬switch锛岄伩鍏嶄笉鍙揪浠ｇ爜
     const typeLabels = {
-      JunkType.temporaryFiles: '临时文件',
-      JunkType.cacheFiles: '缓存文件',
-      JunkType.logFiles: '日志文件',
-      JunkType.recycleBin: '回收站文件',
-      JunkType.browserCache: '浏览器缓存',
-      JunkType.windowsUpdateTemp: '系统更新临时文件',
-      JunkType.appTempFiles: '应用程序临时文件',
-      JunkType.diagnosticLogs: '诊断日志',
-      JunkType.eventLogs: '事件日志',
-      JunkType.downloadCache: '下载缓存',
+      JunkType.temporaryFiles: '涓存椂文件',
+      JunkType.cacheFiles: '缂撳瓨文件',
+      JunkType.logFiles: '鏃ュ織文件',
+      JunkType.recycleBin: '鍥炴敹绔欐枃浠?,
+      JunkType.browserCache: '娴忚鍣ㄧ紦瀛?,
+      JunkType.windowsUpdateTemp: '系统更新涓存椂文件',
+      JunkType.appTempFiles: '搴旂敤绋嬪簭涓存椂文件',
+      JunkType.diagnosticLogs: '璇婃柇鏃ュ織',
+      JunkType.eventLogs: '浜嬩欢鏃ュ織',
+      JunkType.downloadCache: '下载缂撳瓨',
     };
     return typeLabels[type] ?? type.toString().split('.').last;
   }

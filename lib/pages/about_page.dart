@@ -1,17 +1,17 @@
-// 文件名: about_page.dart
+/ 文件鍚? about_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作者: Sut
+// 作者? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
-// 关于页面
+// 鍏充簬页面
 class AboutPage extends StatelessWidget {
   const AboutPage({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('关于'),
+        title: const Text('鍏充簬'),
       ),
       body: Center(
         child: Padding(
@@ -19,7 +19,7 @@ class AboutPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // 应用图标
+              // 搴旂敤鍥炬爣
               const CircleAvatar(
                 radius: 60,
                 backgroundColor: Colors.blue,
@@ -30,7 +30,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // 应用名称和版本
+              // 搴旂敤鍚嶇О鍜岀増鏈?
               const Text(
                 'SysMaster-Pro',
                 style: TextStyle(
@@ -47,9 +47,9 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // 应用描述
+              // 搴旂敤描述
               Text(
-                'SysMaster-Pro 是一款专业的 Windows 系统优化工具，提供全面的系统管理和优化功能。',
+                'SysMaster-Pro 鏄竴娆句笓涓氱殑 Windows 系统优化宸ュ叿锛屾彁渚涘叏闈㈢殑系统绠＄悊鍜屼紭鍖栧姛鑳姐€?,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -57,9 +57,9 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // 作者信息
+              // 作者呬俊鎭?
               Text(
-                '作者: Sut',
+                '作者? Sut',
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
@@ -77,7 +77,7 @@ class AboutPage extends StatelessWidget {
               const SizedBox(height: 20),
               // 版权信息
               Text(
-                '© 2025 SysMaster-Pro. 保留所有权利.',
+                '漏 2025 SysMaster-Pro. 淇濈暀鎵€鏈夋潈鍒?',
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey[500],

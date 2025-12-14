@@ -1,8 +1,8 @@
-// 文件名: card_widget.dart
+/ 文件鍚? card_widget.dart
 // 版本: 1.0.0
 // 更新日期: 2025-12-05
-// 作者: Sut
-// 描述: SysMaster-Pro 卡片组件，用于展示各种信息和数据
+// 作者? Sut
+// 描述: SysMaster-Pro 卡片组件锛岀敤浜庡睍绀哄悇绉嶄俊鎭拰数据
 import 'package:flutter/material.dart';
 import '../utils/theme_utils.dart';
 // 卡片组件
@@ -28,34 +28,34 @@ class CardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Card(
-      // 卡片背景色
+      // 卡片鑳屾櫙鑹?
       color: isDark
           ? AppTheme.darkCardBackgroundColor
           : AppTheme.lightCardBackgroundColor,
-      // 圆角8px
+      // 鍦嗚8px
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
       ),
-      // 阴影
+      // 闃村奖
       elevation: elevation,
       child: Container(
-        // 内边距16px
+        // 鍐呰竟璺?6px
         padding: padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 卡片标题区
+            // 卡片鏍囬鍖?
             _buildCardHeader(context),
-            // 卡片内容区
+            // 卡片鍐呭鍖?
             child,
-            // 卡片操作区
+            // 卡片鎿嶄綔鍖?
             if (actions != null && actions!.isNotEmpty) _buildCardActions(),
           ],
         ),
       ),
     );
   }
-  // 构建卡片标题区
+  // 构建卡片鏍囬鍖?
   Widget _buildCardHeader(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
@@ -63,15 +63,15 @@ class CardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 标题和图标
+          // 鏍囬鍜屽浘鏍?
           Row(
             children: [
-              // 卡片图标
+              // 卡片鍥炬爣
               if (icon != null) ...[
                 icon!,
                 const SizedBox(width: 8),
               ],
-              // 卡片标题，字体大小20px，字重500
+              // 卡片鏍囬锛屽瓧浣撳ぇ灏?0px锛屽瓧閲?00
               Text(
                 title,
                 style: TextStyle(
@@ -83,7 +83,7 @@ class CardWidget extends StatelessWidget {
               ),
             ],
           ),
-          // 卡片操作按钮
+          // 卡片鎿嶄綔鎸夐挳
           if (actions != null && actions!.isNotEmpty) ...[
             Row(
               children: actions!,
@@ -93,7 +93,7 @@ class CardWidget extends StatelessWidget {
       ),
     );
   }
-  // 构建卡片操作区
+  // 构建卡片鎿嶄綔鍖?
   Widget _buildCardActions() {
     return Padding(
       padding: const EdgeInsets.only(top: 16),

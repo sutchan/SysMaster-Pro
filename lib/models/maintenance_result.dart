@@ -1,52 +1,52 @@
-// 文件名: maintenance_result.dart
+// 文件鍚? maintenance_result.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者: Sut
-// 描述: 维护结果相关数据模型
+// 作者? Sut
+// 描述: 维护结果鐩稿叧数据类型
 import 'dart:io';
 import 'dart:async';
-// 维护状态枚举
+// 维护鐘舵€佹灇涓?
 enum MaintenanceStatus {
-  // 成功
+  // 鎴愬姛
   success,
-  // 失败
+  // 错误
   failed,
-  // 部分成功
+  // 閮ㄥ垎鎴愬姛
   partialSuccess,
 }
-// 任务状态枚举
+// 任务鐘舵€佹灇涓?
 enum TaskStatus {
-  // 成功
+  // 鎴愬姛
   success,
-  // 失败
+  // 错误
   failed,
-  // 跳过
+  // 璺宠繃
   skipped,
-  // 警告
+  // 璀﹀憡
   warning,
 }
-// 报告格式枚举
+// 鎶ュ憡鏍煎紡鏋氫妇
 enum ReportFormat {
-  // CSV格式
+  // CSV鏍煎紡
   csv,
-  // JSON格式
+  // JSON鏍煎紡
   json,
-  // PDF格式
+  // PDF鏍煎紡
   pdf,
 }
-// 任务结果模型
+// 任务结果类型
 class TaskResult {
   // 任务ID
   final String taskId;
-  // 任务名称
+  // 任务鍚嶇О
   final String taskName;
   // 任务状态
   final TaskStatus status;
-  // 执行时长
+  // 鎵ц鏃堕暱
   final Duration duration;
   // 任务结果数据
   final Map<String, dynamic>? resultData;
-  // 错误信息（如果执行失败）
+  // 閿欒信息锛堝鏋滄墽琛屽け璐ワ級
   final String? errorMessage;
   TaskResult({
     required this.taskId,
@@ -56,7 +56,7 @@ class TaskResult {
     this.resultData,
     this.errorMessage,
   });
-  // 创建任务结果的副本
+  // 创建任务结果鐨勫壇鏈?
   TaskResult copyWith({
     String? taskId,
     String? taskName,
@@ -79,19 +79,19 @@ class TaskResult {
     return 'TaskResult(taskId: $taskId, taskName: $taskName, status: $status, duration: $duration)';
   }
 }
-// 维护结果模型
+// 维护结果类型
 class MaintenanceResult {
   // 结果ID
   final String id;
-  // 执行时间
+  // 鎵ц时间
   final DateTime timestamp;
   // 维护状态
   final MaintenanceStatus status;
-  // 任务结果列表
+  // 任务结果鍒楄〃
   final List<TaskResult> taskResults;
-  // 性能指标对比
+  // 性能鎸囨爣瀵规瘮
   final Map<String, dynamic> performanceMetrics;
-  // 报告路径
+  // 鎶ュ憡璺緞
   final String? reportPath;
   MaintenanceResult({
     required this.id,
@@ -101,7 +101,7 @@ class MaintenanceResult {
     required this.performanceMetrics,
     this.reportPath,
   });
-  // 创建维护结果的副本
+  // 创建维护结果鐨勫壇鏈?
   MaintenanceResult copyWith({
     String? id,
     DateTime? timestamp,
@@ -124,11 +124,11 @@ class MaintenanceResult {
     return 'MaintenanceResult(id: $id, timestamp: $timestamp, status: $status, taskResults: ${taskResults.length})';
   }
 }
-// 维护结果管理器
+// 维护结果绠＄悊器
 class MaintenanceResultManager {
-  // 获取最近的维护结果
+  // 鑾峰彇鏈€杩戠殑维护结果
   Future<MaintenanceResult> getLatestResult() async {
-    // TODO: 实现获取最近的维护结果
+    // TODO: 实现鑾峰彇鏈€杩戠殑维护结果
     await Future.delayed(const Duration(milliseconds: 100));
     return MaintenanceResult(
       id: '1',
@@ -138,10 +138,10 @@ class MaintenanceResultManager {
       performanceMetrics: {},
     );
   }
-  // 获取历史维护结果列表
+  // 鑾峰彇历史维护结果鍒楄〃
   Future<List<MaintenanceResult>> getHistoryResults(
       {int limit = 10, int offset = 0}) async {
-    // TODO: 实现获取历史维护结果列表
+    // TODO: 实现鑾峰彇历史维护结果鍒楄〃
     await Future.delayed(const Duration(milliseconds: 100));
     return [];
   }
@@ -150,12 +150,12 @@ class MaintenanceResultManager {
     // TODO: 实现保存维护结果
     await Future.delayed(const Duration(milliseconds: 100));
   }
-  // 导出维护报告
+  // 导出维护鎶ュ憡
   Future<File> exportReport(
     MaintenanceResult result,
     ReportFormat format,
   ) async {
-    // TODO: 实现导出维护报告
+    // TODO: 实现导出维护鎶ュ憡
     await Future.delayed(const Duration(milliseconds: 100));
     return File('report.${format.toString().split('.').last}');
   }

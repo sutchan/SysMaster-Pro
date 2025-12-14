@@ -1,21 +1,21 @@
-// 文件名: side_navigation.dart
+/ 文件鍚? side_navigation.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-12
-// 作者: Sut
-// 描述: 侧边导航组件，提供应用程序的主要导航功能
+// 作者? Sut
+// 描述: 渚ц竟瀵艰埅组件锛屾彁渚涘簲鐢ㄧ▼搴忕殑涓昏瀵艰埅鍔熻兘
 
 import 'package:flutter/material.dart';
 import '../utils/theme_utils.dart';
 
-// 侧边导航组件
+// 渚ц竟瀵艰埅组件
 class SideNavigation extends StatelessWidget {
-  // 当前选中的导航项索引
+  // 褰撳墠閫変腑鐨勫鑸」绱㈠紩
   final int selectedIndex;
-  // 导航项选中回调
+  // 瀵艰埅椤归€変腑鍥炶皟
   final Function(int) onItemSelected;
-  // 是否在移动设备上显示侧边导航
+  // 鏄惁鍦ㄧЩ鍔ㄨ澶囦笂鏄剧ず渚ц竟瀵艰埅
   final bool showSideNavOnMobile;
-  // 子组件
+  // 瀛愮粍浠?
   final Widget child;
 
   const SideNavigation({
@@ -30,11 +30,11 @@ class SideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      // 侧边导航栏宽度240px
+      // 渚ц竟瀵艰埅鏍忓搴?40px
       width: 240,
-      // 背景色
+      // 鑳屾櫙鑹?
       color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
-      // 添加右侧边框
+      // 娣诲姞鍙充晶杈规
       decoration: BoxDecoration(
         border: Border(
           right: BorderSide(
@@ -46,14 +46,14 @@ class SideNavigation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 导航项列表
+          // 瀵艰埅椤瑰垪琛?
           Expanded(
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                // 仪表盘
+                // 浠〃鐩?
                 _buildNavItem(
-                  context, 0, '仪表盘', Icons.dashboard, 'dashboard',
+                  context, 0, '浠〃鐩?, Icons.dashboard, 'dashboard',
                 ),
                 // 性能监控
                 _buildNavItem(
@@ -63,21 +63,21 @@ class SideNavigation extends StatelessWidget {
                 _buildNavItem(
                   context, 2, '内存优化', Icons.memory, 'memory',
                 ),
-                // 磁盘管理
+                // 磁盘绠＄悊
                 _buildNavItem(
-                  context, 3, '磁盘管理', Icons.storage, 'disk',
+                  context, 3, '磁盘绠＄悊', Icons.storage, 'disk',
                 ),
                 // 网络监控
                 _buildNavItem(
                   context, 4, '网络监控', Icons.network_check, 'network',
                 ),
-                // 进程管理
+                // 进程绠＄悊
                 _buildNavItem(
-                  context, 5, '进程管理', Icons.sync, 'process',
+                  context, 5, '进程绠＄悊', Icons.sync, 'process',
                 ),
-                // 启动项管理
+                // 启动椤圭鐞?
                 _buildNavItem(
-                  context, 6, '启动项管理', Icons.arrow_right_alt, 'startup',
+                  context, 6, '启动椤圭鐞?, Icons.arrow_right_alt, 'startup',
                 ),
                 // 系统优化
                 _buildNavItem(
@@ -87,29 +87,29 @@ class SideNavigation extends StatelessWidget {
                 _buildNavItem(
                   context, 8, '清理历史', Icons.history, 'history',
                 ),
-                // 日志查看器
+                // 鏃ュ織鏌ョ湅器
                 _buildNavItem(
-                  context, 9, '日志查看器', Icons.description, 'logs',
+                  context, 9, '鏃ュ織鏌ョ湅器, Icons.description, 'logs',
                 ),
                 // 设置
                 _buildNavItem(
                   context, 10, '设置', Icons.settings, 'settings',
                 ),
-                // 关于
+                // 鍏充簬
                 _buildNavItem(
-                  context, 11, '关于', Icons.info, 'about',
+                  context, 11, '鍏充簬', Icons.info, 'about',
                 ),
               ],
             ),
           ),
-          // 子组件
+          // 瀛愮粍浠?
           child,
         ],
       ),
     );
   }
 
-  // 构建导航项
+  // 构建瀵艰埅椤?
   Widget _buildNavItem(
     BuildContext context,
     int index,
@@ -122,19 +122,19 @@ class SideNavigation extends StatelessWidget {
     return GestureDetector(
       onTap: () => onItemSelected(index),
       child: Container(
-        // 导航项高度48px
+        // 瀵艰埅椤归珮搴?8px
         height: 48,
-        // 选中状态背景色
+        // 閫変腑鐘舵€佽儗鏅壊
         color: isSelected
             ? isDark
                 ? AppTheme.primaryColor.withAlpha(51)
                 : AppTheme.primaryColor.withAlpha(25)
             : Colors.transparent,
-        // 内边距
+        // 鍐呰竟璺?
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            // 图标
+            // 鍥炬爣
             Icon(
               icon,
               size: 20,
@@ -146,9 +146,9 @@ class SideNavigation extends StatelessWidget {
                       ? AppTheme.darkSecondaryTextColor
                       : AppTheme.lightSecondaryTextColor,
             ),
-            // 间距
+            // 闂磋窛
             const SizedBox(width: 12),
-            // 标题
+            // 鏍囬
             Text(
               title,
               style: TextStyle(

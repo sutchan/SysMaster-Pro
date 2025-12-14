@@ -1,55 +1,55 @@
-// 文件名: theme_utils.dart
+/ 文件鍚? theme_utils.dart
 // 版本: 1.0.0
 // 更新日期: 2025-12-05
-// 作者: Sut
-// 描述: SysMaster-Pro 主题工具类，定义应用的颜色、字体等样式
+// 作者? Sut
+// 描述: SysMaster-Pro 涓婚宸ュ叿绫伙紝瀹氫箟搴旂敤鐨勯鑹层€佸瓧浣撶瓑格式
 import 'package:flutter/material.dart';
-// 主题模式枚举
+// 涓婚妯″紡鏋氫妇
 enum AppThemeMode {
   light,
   dark,
 }
-// 应用主题配置类
+// 搴旂敤涓婚閰嶇疆类
 class AppTheme {
-  // 主色调
+  // 涓昏壊璋?
   static const Color primaryColor = Color(0xFF3B82F6);
   static const Color primaryColorVariant1 = Color(0xFF2563EB);
   static const Color primaryColorVariant2 = Color(0xFF1D4ED8);
-  // 辅助色
+  // 杈呭姪鑹?
   static const Color successColor = Color(0xFF10B981);
   static const Color warningColor = Color(0xFFF59E0B);
   static const Color errorColor = Color(0xFFEF4444);
   static const Color infoColor = Color(0xFF3B82F6);
-  // 浅色主题颜色
+  // 娴呰壊涓婚棰滆壊
   static const Color lightBackgroundColor = Color(0xFFF3F4F6);
   static const Color lightCardBackgroundColor = Color(0xFFFFFFFF);
   static const Color lightTextColor = Color(0xFF111827);
   static const Color lightSecondaryTextColor = Color(0xFF6B7280);
   static const Color lightBorderColor = Color(0xFFE5E7EB);
   static const Color lightDisabledColor = Color(0xFFD1D5DB);
-  // 深色主题颜色
+  // 娣辫壊涓婚棰滆壊
   static const Color darkBackgroundColor = Color(0xFF1F2937);
   static const Color darkCardBackgroundColor = Color(0xFF374151);
   static const Color darkTextColor = Color(0xFFF9FAFB);
   static const Color darkSecondaryTextColor = Color(0xFFD1D5DB);
   static const Color darkBorderColor = Color(0xFF4B5563);
-  // 字体族
+  // 瀛椾綋鏃?
   static const String fontFamily = 'Segoe UI, Arial, sans-serif';
-  // 根据主题模式获取对应的主题数据
+  // 鏍规嵁涓婚妯″紡鑾峰彇瀵瑰簲鐨勪富棰樻暟鎹?
   static ThemeData getThemeData(AppThemeMode themeMode) {
     final isDark = themeMode == AppThemeMode.dark;
     return ThemeData(
-      // 主题亮度
+      // 涓婚浜害
       brightness: isDark ? Brightness.dark : Brightness.light,
-      // 主色调
+      // 涓昏壊璋?
       primaryColor: primaryColor,
       primarySwatch: Colors.blue,
-      // 背景色
+      // 鑳屾櫙鑹?
       scaffoldBackgroundColor:
           isDark ? darkBackgroundColor : lightBackgroundColor,
-      // 卡片颜色
+      // 卡片棰滆壊
       cardColor: isDark ? darkCardBackgroundColor : lightCardBackgroundColor,
-      // 文本颜色
+      // 鏂囨湰棰滆壊
       textTheme: TextTheme(
         headlineLarge: TextStyle(
           fontSize: 24,
@@ -91,7 +91,7 @@ class AppTheme {
           height: 1.4,
         ),
       ),
-      // 按钮样式
+      // 鎸夐挳格式
       buttonTheme: ButtonThemeData(
         buttonColor: primaryColor,
         textTheme: ButtonTextTheme.primary,
@@ -99,7 +99,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(8),
         ),
       ),
-      // 输入框样式
+      // 杈撳叆妗嗘牱寮?
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
@@ -127,11 +127,11 @@ class AppTheme {
           color: isDark ? darkSecondaryTextColor : lightSecondaryTextColor,
         ),
       ),
-      // 分割线颜色
+      // 鍒嗗壊绾块鑹?
       dividerColor: isDark ? darkBorderColor : lightBorderColor,
-      // 应用字体族
+      // 搴旂敤瀛椾綋鏃?
       fontFamily: fontFamily,
-      // 视觉密度
+      // 瑙嗚瀵嗗害
       visualDensity: VisualDensity.adaptivePlatformDensity,
     );
   }

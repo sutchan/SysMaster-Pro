@@ -1,32 +1,32 @@
-// 文件名: performance_monitor_service.dart
+/ 文件鍚? performance_monitor_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-02
-// 作者: Sut
-// 描述: 性能监控服务，用于实时监控系统CPU、内存、磁盘和网络性能
+// 作者? Sut
+// 描述: 性能监控服务锛岀敤浜庡疄鏃剁洃鎺х郴缁烠PU銆佸唴瀛樸€佺鐩樺拰网络性能
 import 'dart:async';
 import 'dart:io';
 import 'network_monitor_service.dart';
-// 性能监控服务，用于实时监控系统性能指标
-// 实现了单例模式，提供性能数据的实时流
+// 性能监控服务锛岀敤浜庡疄鏃剁洃鎺х郴缁熸€ц兘鎸囨爣
+// 实现浜嗗崟渚嬫ā寮忥紝鎻愪緵性能数据鐨勫疄鏃舵祦
 class PerformanceMonitorService {
   static final PerformanceMonitorService _instance =
       PerformanceMonitorService._internal();
-  // 工厂构造函数，返回单例实例
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝返回鍗曚緥实例
   factory PerformanceMonitorService() {
     return _instance;
   }
-  // 私有构造函数
+  // 绉佹湁鏋勯€犲嚱鏁?
   PerformanceMonitorService._internal();
-  // 性能数据流控制器，用于广播性能数据
+  // 性能数据娴佹帶鍒跺櫒锛岀敤浜庡箍鎾€ц兘数据
   final StreamController<Map<String, dynamic>> _performanceController =
       StreamController<Map<String, dynamic>>.broadcast();
-  // 性能数据流，外部可订阅获取实时性能数据
+  // 性能数据娴侊紝澶栭儴鍙闃呰幏鍙栧疄鏃舵€ц兘数据
   Stream<Map<String, dynamic>> get performanceStream =>
       _performanceController.stream;
-  // 监控定时器，用于定期更新性能数据
+  // 监控瀹氭椂鍣紝鐢ㄤ簬瀹氭湡更新性能数据
   Timer? _monitoringTimer;
-  // 开始性能监控
-  // 每隔1秒更新一次性能数据
+  // 寮€濮嬫€ц兘监控
+  // 姣忛殧1绉掓洿鏂颁竴娆℃€ц兘数据
   void startMonitoring() {
     _monitoringTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _updatePerformanceData();
@@ -37,22 +37,22 @@ class PerformanceMonitorService {
     _monitoringTimer?.cancel();
   }
   // 更新性能数据
-  // 从系统获取最新性能数据并通过流广播
+  // 浠庣郴缁熻幏鍙栨渶鏂版€ц兘数据骞堕€氳繃娴佸箍鎾?
   Future<void> _updatePerformanceData() async {
     final performanceData = await _getRealPerformanceData();
     _performanceController.add(performanceData);
   }
-  // 获取性能数据
-  // 通过调用Windows系统命令获取CPU、内存、磁盘和网络性能数据
+  // 鑾峰彇性能数据
+  // 閫氳繃璋冪敤Windows系统鍛戒护鑾峰彇CPU銆佸唴瀛樸€佺鐩樺拰网络性能数据
   Future<Map<String, dynamic>> getPerformanceData() async {
     return _getRealPerformanceData();
   }
-  // 获取真实性能数据
-  // 通过调用Windows系统命令获取CPU、内存、磁盘和网络性能数据
+  // 鑾峰彇鐪熷疄性能数据
+  // 閫氳繃璋冪敤Windows系统鍛戒护鑾峰彇CPU銆佸唴瀛樸€佺鐩樺拰网络性能数据
   Future<Map<String, dynamic>> _getRealPerformanceData() async {
     final data = <String, dynamic>{};
     try {
-      // 获取CPU使用率
+      // 鑾峰彇CPU浣跨敤鐜?
       final cpuResult = await Process.run(
           'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list']);
       final cpuOutput = cpuResult.stdout.toString();
@@ -68,7 +68,7 @@ class PerformanceMonitorService {
       data['cpuUsage'] = 0.0;
     }
     try {
-      // 获取内存使用率
+      // 鑾峰彇内存浣跨敤鐜?
       final memResult = await Process.run('wmic', [
         'OS',
         'get',
@@ -97,7 +97,7 @@ class PerformanceMonitorService {
       data['memoryUsage'] = 0.0;
     }
     try {
-      // 获取磁盘使用率
+      // 鑾峰彇磁盘浣跨敤鐜?
       final diskResult = await Process.run('wmic', [
         'logicaldisk',
         'where',
@@ -127,7 +127,7 @@ class PerformanceMonitorService {
     } catch (e) {
       data['diskUsage'] = 0.0;
     }
-    // 获取网络速度
+    // 鑾峰彇网络速度
     try {
       final networkMonitor = NetworkMonitorService();
       final networkSpeed = await networkMonitor.getNetworkSpeed();
@@ -139,8 +139,8 @@ class PerformanceMonitorService {
     }
     return data;
   }
-  // 释放资源
-  // 关闭定时器和流控制器，防止内存泄漏
+  // 释放璧勬簮
+  // 鍏抽棴瀹氭椂鍣ㄥ拰娴佹帶鍒跺櫒锛岄槻姝㈠唴瀛樻硠婕?
   void dispose() {
     _monitoringTimer?.cancel();
     _performanceController.close();

@@ -1,12 +1,12 @@
-// 文件名: main_layout.dart
+/ 文件鍚? main_layout.dart
 // 版本: 1.0.0
 // 更新日期: 2025-12-05
-// 作者: Sut
-// 描述: SysMaster-Pro 主应用布局组件，包含顶部导航栏、侧边导航栏和主内容区
+// 作者? Sut
+// 描述: SysMaster-Pro 涓诲簲鐢ㄥ竷灞€组件锛屽寘鍚《閮ㄥ鑸爮銆佷晶杈瑰鑸爮鍜屼富鍐呭鍖?
 import 'package:flutter/material.dart';
 import 'side_navigation.dart';
 import '../utils/theme_utils.dart';
-// 主应用布局组件
+// 涓诲簲鐢ㄥ竷灞€组件
 class MainLayout extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
@@ -21,31 +21,31 @@ class MainLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      // 禁用默认的AppBar，使用自定义的顶部导航栏
+      // 绂佺敤榛樿鐨凙ppBar锛屼娇鐢ㄨ嚜瀹氫箟鐨勯《閮ㄥ鑸爮
       appBar: null,
       body: Column(
         children: [
-          // 顶部导航栏，高度60px
+          // 椤堕儴瀵艰埅鏍忥紝楂樺害60px
           _buildTopNav(context),
-          // 主体内容区，包含侧边导航和主内容
+          // 涓讳綋鍐呭鍖猴紝鍖呭惈渚ц竟瀵艰埅鍜屼富鍐呭
           Expanded(
             child: Row(
               children: [
-                // 侧边导航栏，宽度240px
+                // 渚ц竟瀵艰埅鏍忥紝瀹藉害240px
                 SideNavigation(
                   selectedIndex: selectedIndex,
                   onItemSelected: onItemSelected,
                   showSideNavOnMobile: true,
                   child: Container(),
                 ),
-                // 主内容区，自适应宽度
+                // 涓诲唴瀹瑰尯锛岃嚜閫傚簲瀹藉害
                 Expanded(
                   child: Container(
-                    // 主内容区背景色
+                    // 涓诲唴瀹瑰尯鑳屾櫙鑹?
                     color: isDark
                         ? AppTheme.darkBackgroundColor
                         : AppTheme.lightBackgroundColor,
-                    // 添加内边距16px
+                    // 娣诲姞鍐呰竟璺?6px
                     padding: const EdgeInsets.all(16),
                     child: child,
                   ),
@@ -53,21 +53,21 @@ class MainLayout extends StatelessWidget {
               ],
             ),
           ),
-          // 底部状态栏，高度30px
+          // 搴曢儴鐘舵€佹爮锛岄珮搴?0px
           _buildBottomStatusBar(context),
         ],
       ),
     );
   }
-  // 构建顶部导航栏
+  // 构建椤堕儴瀵艰埅鏍?
   Widget _buildTopNav(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      // 顶部导航栏高度60px
+      // 椤堕儴瀵艰埅鏍忛珮搴?0px
       height: 60,
-      // 背景色
+      // 鑳屾櫙鑹?
       color: isDark ? AppTheme.darkBackgroundColor : Colors.white,
-      // 添加底部边框
+      // 娣诲姞搴曢儴杈规
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -80,7 +80,7 @@ class MainLayout extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 左侧：应用名称
+          // 宸︿晶锛氬簲鐢ㄥ悕绉?
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
@@ -93,12 +93,12 @@ class MainLayout extends StatelessWidget {
               ),
             ),
           ),
-          // 右侧：设置按钮
+          // 鍙充晶锛氳缃寜閽?
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                // 这里可以添加其他顶部导航按钮
+                // 杩欓噷鍙互娣诲姞鍏朵粬椤堕儴瀵艰埅鎸夐挳
                 IconButton(
                   icon: Icon(
                     Icons.settings,
@@ -107,7 +107,7 @@ class MainLayout extends StatelessWidget {
                         : AppTheme.lightSecondaryTextColor,
                   ),
                   onPressed: () {
-                    // 切换到设置页面
+                    // 鍒囨崲鍒拌缃〉闈?
                     onItemSelected(10);
                   },
                 ),
@@ -118,15 +118,15 @@ class MainLayout extends StatelessWidget {
       ),
     );
   }
-  // 构建底部状态栏
+  // 构建搴曢儴鐘舵€佹爮
   Widget _buildBottomStatusBar(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      // 底部状态栏高度30px
+      // 搴曢儴鐘舵€佹爮楂樺害30px
       height: 30,
-      // 背景色
+      // 鑳屾櫙鑹?
       color: isDark ? AppTheme.darkBackgroundColor : Colors.white,
-      // 添加顶部边框
+      // 娣诲姞椤堕儴杈规
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
@@ -139,7 +139,7 @@ class MainLayout extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 左侧：版本信息
+          // 宸︿晶锛氱増鏈俊鎭?
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
@@ -152,12 +152,12 @@ class MainLayout extends StatelessWidget {
               ),
             ),
           ),
-          // 右侧：状态指示器
+          // 鍙充晶锛氱姸鎬佹寚绀哄櫒
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                // 状态指示器
+                // 鐘舵€佹寚绀哄櫒
                 Container(
                   width: 8,
                   height: 8,
@@ -168,7 +168,7 @@ class MainLayout extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  '运行中',
+                  '杩愯涓?,
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark

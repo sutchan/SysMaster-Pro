@@ -1,23 +1,23 @@
-// 文件名: chart_widget.dart
+/ 文件鍚? chart_widget.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-12
-// 作者: Sut
-// 描述: 图表组件，提供简单的折线图功能
+// 作者? Sut
+// 描述: 鍥捐〃组件锛屾彁渚涚畝鍗曠殑鎶樼嚎鍥惧姛鑳?
 
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
-// 简单折线图组件
+// 绠€鍗曟姌绾垮浘组件
 class SimpleLineChart extends StatelessWidget {
-  // 图表标题
+  // 鍥捐〃鏍囬
   final String title;
-  // 数据点列表
+  // 数据鐐瑰垪琛?
   final List<double> dataPoints;
-  // Y轴最大值
+  // Y杞存渶澶у€?
   final double maxY;
-  // 图表高度
+  // 鍥捐〃楂樺害
   final double height;
-  // 图表颜色
+  // 鍥捐〃棰滆壊
   final Color lineColor;
 
   const SimpleLineChart({

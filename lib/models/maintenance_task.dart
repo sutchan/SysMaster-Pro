@@ -1,40 +1,40 @@
-// 文件名: maintenance_task.dart
+/ 文件鍚? maintenance_task.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者: Sut
-// 描述: 维护任务相关数据模型
+// 作者? Sut
+// 描述: 维护任务鐩稿叧数据类型
 import 'dart:core';
-// 维护任务模型
+// 维护任务类型
 class MaintenanceTask {
   // 任务ID
   final String id;
-  // 任务名称
+  // 任务鍚嶇О
   final String name;
   // 任务描述
   final String description;
-  // 任务类型
+  // 任务绫诲瀷
   final TaskType type;
-  // 任务执行参数
+  // 任务鎵ц参数
   final Map<String, dynamic> parameters;
-  // 任务调度规则
+  // 任务璋冨害瑙勫垯
   final TaskSchedule schedule;
-  // 任务优先级
+  // 任务浼樺厛绾?
   final TaskPriority priority;
   // 任务状态
   final TaskStatus status;
-  // 依赖的任务ID列表
+  // 渚濊禆鐨勪换鍔D鍒楄〃
   final List<String> dependencies;
   // 创建时间
   final DateTime createdAt;
-  // 最后更新时间
+  // 鏈€鍚庢洿鏂版椂闂?
   final DateTime updatedAt;
-  // 最后执行时间
+  // 鏈€鍚庢墽琛屾椂闂?
   final DateTime? lastExecutedAt;
-  // 执行次数
+  // 鎵ц娆℃暟
   final int executionCount;
-  // 成功执行次数
+  // 鎴愬姛鎵ц娆℃暟
   final int successCount;
-  // 失败执行次数
+  // 错误鎵ц娆℃暟
   final int failureCount;
   MaintenanceTask({
     required this.id,
@@ -54,21 +54,21 @@ class MaintenanceTask {
     this.failureCount = 0,
   });
 }
-// 任务创建请求
+// 任务创建璇锋眰
 class TaskCreateRequest {
-  // 任务名称
+  // 任务鍚嶇О
   final String name;
   // 任务描述
   final String description;
-  // 任务类型
+  // 任务绫诲瀷
   final TaskType type;
-  // 任务执行参数
+  // 任务鎵ц参数
   final Map<String, dynamic> parameters;
-  // 任务调度规则
+  // 任务璋冨害瑙勫垯
   final TaskSchedule schedule;
-  // 任务优先级
+  // 任务浼樺厛绾?
   final TaskPriority priority;
-  // 依赖的任务ID列表
+  // 渚濊禆鐨勪换鍔D鍒楄〃
   final List<String> dependencies;
   TaskCreateRequest({
     required this.name,
@@ -80,21 +80,21 @@ class TaskCreateRequest {
     this.dependencies = const [],
   });
 }
-// 任务更新请求
+// 任务更新璇锋眰
 class TaskUpdateRequest {
-  // 任务名称
+  // 任务鍚嶇О
   final String? name;
   // 任务描述
   final String? description;
-  // 任务执行参数
+  // 任务鎵ц参数
   final Map<String, dynamic>? parameters;
-  // 任务调度规则
+  // 任务璋冨害瑙勫垯
   final TaskSchedule? schedule;
-  // 任务优先级
+  // 任务浼樺厛绾?
   final TaskPriority? priority;
   // 任务状态
   final TaskStatus? status;
-  // 依赖的任务ID列表
+  // 渚濊禆鐨勪换鍔D鍒楄〃
   final List<String>? dependencies;
   TaskUpdateRequest({
     this.name,
@@ -106,19 +106,19 @@ class TaskUpdateRequest {
     this.dependencies,
   });
 }
-// 任务筛选条件
+// 任务绛涢€夋潯浠?
 class TaskFilter {
-  // 任务类型
+  // 任务绫诲瀷
   final TaskType? type;
   // 任务状态
   final TaskStatus? status;
-  // 任务优先级
+  // 任务浼樺厛绾?
   final TaskPriority? priority;
-  // 关键词搜索
+  // 鍏抽敭璇嶆悳绱?
   final String? keyword;
-  // 开始创建时间
+  // 寮€濮嬪垱寤烘椂闂?
   final DateTime? createdAtFrom;
-  // 结束创建时间
+  // 缁撴潫创建时间
   final DateTime? createdAtTo;
   TaskFilter({
     this.type,
@@ -129,25 +129,25 @@ class TaskFilter {
     this.createdAtTo,
   });
 }
-// 任务执行结果
+// 任务鎵ц结果
 class TaskExecutionResult {
-  // 执行ID
+  // 鎵цID
   final String executionId;
   // 任务ID
   final String taskId;
-  // 执行状态
+  // 鎵ц状态
   final ExecutionStatus status;
-  // 执行开始时间
+  // 鎵ц寮€濮嬫椂闂?
   final DateTime startTime;
-  // 执行结束时间
+  // 鎵ц缁撴潫时间
   final DateTime endTime;
-  // 执行耗时
+  // 鎵ц鑰楁椂
   final Duration duration;
-  // 执行结果数据
+  // 鎵ц结果数据
   final Map<String, dynamic> resultData;
-  // 执行日志
+  // 鎵ц鏃ュ織
   final List<ExecutionLog> logs;
-  // 错误信息（如果执行失败）
+  // 閿欒信息锛堝鏋滄墽琛屽け璐ワ級
   final String? errorMessage;
   TaskExecutionResult({
     required this.executionId,
@@ -161,23 +161,23 @@ class TaskExecutionResult {
     this.errorMessage,
   });
 }
-// 任务执行历史
+// 任务鎵ц历史
 class TaskExecutionHistory {
-  // 执行ID
+  // 鎵цID
   final String executionId;
   // 任务ID
   final String taskId;
-  // 任务名称
+  // 任务鍚嶇О
   final String taskName;
-  // 执行状态
+  // 鎵ц状态
   final ExecutionStatus status;
-  // 执行开始时间
+  // 鎵ц寮€濮嬫椂闂?
   final DateTime startTime;
-  // 执行结束时间
+  // 鎵ц缁撴潫时间
   final DateTime endTime;
-  // 执行耗时
+  // 鎵ц鑰楁椂
   final Duration duration;
-  // 执行结果摘要
+  // 鎵ц结果鎽樿
   final String resultSummary;
   TaskExecutionHistory({
     required this.executionId,
@@ -190,15 +190,15 @@ class TaskExecutionHistory {
     required this.resultSummary,
   });
 }
-// 任务执行日志
+// 任务鎵ц鏃ュ織
 class ExecutionLog {
-  // 日志时间
+  // 鏃ュ織时间
   final DateTime timestamp;
-  // 日志级别
+  // 鏃ュ織绾у埆
   final LogLevel level;
-  // 日志消息
+  // 鏃ュ織娑堟伅
   final String message;
-  // 日志详情
+  // 鏃ュ織璇︽儏
   final String? details;
   ExecutionLog({
     required this.timestamp,
@@ -207,94 +207,94 @@ class ExecutionLog {
     this.details,
   });
 }
-// 任务类型枚举
+// 任务绫诲瀷鏋氫妇
 enum TaskType {
   // 系统清理任务
   systemCleanup,
   // 内存优化任务
   memoryOptimization,
-  // 磁盘碎片整理任务
+  // 磁盘纰庣墖鏁寸悊任务
   diskDefragmentation,
-  // 系统更新检查任务
+  // 系统更新妫€鏌ヤ换鍔?
   systemUpdateCheck,
-  // 自定义脚本执行任务
+  // 鑷畾涔夎剼鏈墽琛屼换鍔?
   customScript,
 }
-// 任务优先级枚举
+// 任务浼樺厛绾ф灇涓?
 enum TaskPriority {
-  // 低优先级
+  // 浣庝紭鍏堢骇
   low,
-  // 正常优先级
+  // 姝ｅ父浼樺厛绾?
   normal,
-  // 高优先级
+  // 楂樹紭鍏堢骇
   high,
-  // 实时优先级
+  // 瀹炴椂浼樺厛绾?
   realtime,
 }
-// 任务状态枚举
+// 任务鐘舵€佹灇涓?
 enum TaskStatus {
-  // 已禁用
+  // 宸茬鐢?
   disabled,
-  // 已启用
+  // 宸插惎鐢?
   enabled,
-  // 已删除
+  // 宸插垹闄?
   deleted,
 }
-// 执行状态枚举
+// 鎵ц鐘舵€佹灇涓?
 enum ExecutionStatus {
-  // 执行中
+  // 鎵ц涓?
   running,
-  // 执行成功
+  // 鎵ц鎴愬姛
   succeeded,
-  // 执行失败
+  // 鎵ц错误
   failed,
-  // 已取消
+  // 宸插彇娑?
   canceled,
-  // 已超时
+  // 宸茶秴鏃?
   timedOut,
 }
-// 日志级别枚举
+// 鏃ュ織绾у埆鏋氫妇
 enum LogLevel {
-  // 调试信息
+  // 璋冭瘯信息
   debug,
-  // 普通信息
+  // 鏅€氫俊鎭?
   info,
-  // 警告信息
+  // 璀﹀憡信息
   warning,
-  // 错误信息
+  // 閿欒信息
   error,
-  // 致命错误
+  // 鑷村懡閿欒
   critical,
 }
-// 任务调度规则抽象类
+// 任务璋冨害瑙勫垯鎶借薄类
 abstract class TaskSchedule {
-  // 调度类型
+  // 璋冨害绫诲瀷
   final ScheduleType type;
-  // 调度描述
+  // 璋冨害描述
   final String description;
   TaskSchedule({
     required this.type,
     required this.description,
   });
 }
-// 一次性执行调度
+// 涓€娆℃€ф墽琛岃皟搴?
 class OneTimeSchedule extends TaskSchedule {
-  // 执行时间
+  // 鎵ц时间
   final DateTime executeAt;
   OneTimeSchedule({
     required this.executeAt,
   }) : super(
           type: ScheduleType.oneTime,
-          description: '一次性执行: $executeAt',
+          description: '涓€娆℃€ф墽琛? $executeAt',
         );
 }
-// 每日执行调度
+// 姣忔棩鎵ц璋冨害
 class DailySchedule extends TaskSchedule {
-  // 执行时间（小时）
+  // 鎵ц时间锛堝皬鏃讹級
   final int hour;
-  // 执行时间（分钟）
+  // 鎵ц时间锛堝垎閽燂級
   final int minute;
-  // 执行时间（秒）
+  // 鎵ц时间锛堢锛?
   final int second;
   DailySchedule({
     required this.hour,
@@ -302,18 +302,18 @@ class DailySchedule extends TaskSchedule {
     this.second = 0,
   }) : super(
           type: ScheduleType.daily,
-          description: '每日执行: $hour:$minute:$second',
+          description: '姣忔棩鎵ц: $hour:$minute:$second',
         );
 }
-// 每周执行调度
+// 姣忓懆鎵ц璋冨害
 class WeeklySchedule extends TaskSchedule {
-  // 执行星期几（0-6，0表示星期日）
+  // 鎵ц鏄熸湡鍑狅紙0-6锛?琛ㄧず鏄熸湡鏃ワ級
   final List<int> weekdays;
-  // 执行时间（小时）
+  // 鎵ц时间锛堝皬鏃讹級
   final int hour;
-  // 执行时间（分钟）
+  // 鎵ц时间锛堝垎閽燂級
   final int minute;
-  // 执行时间（秒）
+  // 鎵ц时间锛堢锛?
   final int second;
   WeeklySchedule({
     required this.weekdays,
@@ -322,18 +322,18 @@ class WeeklySchedule extends TaskSchedule {
     this.second = 0,
   }) : super(
           type: ScheduleType.weekly,
-          description: '每周执行: ${weekdays.join(', ')} $hour:$minute:$second',
+          description: '姣忓懆鎵ц: ${weekdays.join(', ')} $hour:$minute:$second',
         );
 }
-// 每月执行调度
+// 姣忔湀鎵ц璋冨害
 class MonthlySchedule extends TaskSchedule {
-  // 执行日期（1-31）
+  // 鎵ц鏃ユ湡锛?-31锛?
   final List<int> days;
-  // 执行时间（小时）
+  // 鎵ц时间锛堝皬鏃讹級
   final int hour;
-  // 执行时间（分钟）
+  // 鎵ц时间锛堝垎閽燂級
   final int minute;
-  // 执行时间（秒）
+  // 鎵ц时间锛堢锛?
   final int second;
   MonthlySchedule({
     required this.days,
@@ -342,16 +342,16 @@ class MonthlySchedule extends TaskSchedule {
     this.second = 0,
   }) : super(
           type: ScheduleType.monthly,
-          description: '每月执行: ${days.join(', ')} $hour:$minute:$second',
+          description: '姣忔湀鎵ц: ${days.join(', ')} $hour:$minute:$second',
         );
 }
-// 自定义间隔执行调度
+// 鑷畾涔夐棿闅旀墽琛岃皟搴?
 class IntervalSchedule extends TaskSchedule {
-  // 执行间隔（毫秒）
+  // 鎵ц闂撮殧锛堟绉掞級
   final int intervalMs;
-  // 开始执行时间
+  // 寮€濮嬫墽琛屾椂闂?
   final DateTime? startTime;
-  // 结束执行时间
+  // 缁撴潫鎵ц时间
   final DateTime? endTime;
   IntervalSchedule({
     required this.intervalMs,
@@ -359,48 +359,48 @@ class IntervalSchedule extends TaskSchedule {
     this.endTime,
   }) : super(
           type: ScheduleType.interval,
-          description: '间隔执行: ${intervalMs}ms',
+          description: '闂撮殧鎵ц: ${intervalMs}ms',
         );
 }
-// 系统事件触发调度
+// 系统浜嬩欢瑙﹀彂璋冨害
 class SystemEventSchedule extends TaskSchedule {
-  // 触发事件类型
+  // 瑙﹀彂浜嬩欢绫诲瀷
   final SystemEventType eventType;
-  // 事件触发条件
+  // 浜嬩欢瑙﹀彂条件
   final Map<String, dynamic>? conditions;
   SystemEventSchedule({
     required this.eventType,
     this.conditions,
   }) : super(
           type: ScheduleType.systemEvent,
-          description: '系统事件触发: $eventType',
+          description: '系统浜嬩欢瑙﹀彂: $eventType',
         );
 }
-// 调度类型枚举
+// 璋冨害绫诲瀷鏋氫妇
 enum ScheduleType {
-  // 一次性执行
+  // 涓€娆℃€ф墽琛?
   oneTime,
-  // 每日执行
+  // 姣忔棩鎵ц
   daily,
-  // 每周执行
+  // 姣忓懆鎵ц
   weekly,
-  // 每月执行
+  // 姣忔湀鎵ц
   monthly,
-  // 自定义间隔执行
+  // 鑷畾涔夐棿闅旀墽琛?
   interval,
-  // 系统事件触发
+  // 系统浜嬩欢瑙﹀彂
   systemEvent,
 }
-// 系统事件类型枚举
+// 系统浜嬩欢绫诲瀷鏋氫妇
 enum SystemEventType {
-  // 系统启动时
+  // 系统启动鏃?
   systemStartup,
-  // 系统空闲时
+  // 系统绌洪棽鏃?
   systemIdle,
-  // 磁盘空间不足时
+  // 磁盘绌洪棿涓嶈冻鏃?
   lowDiskSpace,
-  // 内存使用率过高时
+  // 内存浣跨敤鐜囪繃楂樻椂
   highMemoryUsage,
-  // 系统更新完成时
+  // 系统更新瀹屾垚鏃?
   systemUpdateCompleted,
 }

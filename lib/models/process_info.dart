@@ -1,232 +1,113 @@
-// 文件名: process_info.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-01
-// 作者: Sut
-// 描述: SysMaster-Pro 模块
-//
-class ProcessInfo {
-  // ID
+// æä»¶å? process_info.dart
+//  1.0.10
+// æ´æ°æ¥æ: 2025-12-14
+// ä½è? Sut
+// æè¿°: è¿ç¨ä¿¡æ¯æ¨¡åï¼ç¨äºå­å¨åä¼ éè¿ç¨ç¸å³ä¿¡æ?
+// è¿ç¨ä¼åçº§æä¸?enum ProcessPriority {
+  idle,
+  belowNormal,
+  normal,
+  aboveNormal,
+  high,
+  realtime,
+}
+
+// è¿ç¨ç¶ææä¸?enum ProcessStatus {
+  running,
+  suspended,
+  notResponding,
+  terminated,
+}
+
+// è¿ç¨åºæ¬ä¿¡æ¯ç±?class ProcessInfo {
+  // è¿ç¨ID
   final int pid;
-  //
+  // è¿ç¨åç§°
   final String name;
-  //
+  // è¿ç¨è·¯å¾
   final String path;
-  // CPU使用率
+  // CPUä½¿ç¨çï¼ç¾åæ¯ï¼
   final double cpuUsage;
-  // 内存使用率
-  final int memoryUsage;
-  // 进程状态
-  final ProcessStatus status;
-  // 进程优先级
-  final ProcessPriority priority;
-  //
+  // åå­ä½¿ç¨çï¼å­èï¼?  final int memoryUsage;
+  // è¿ç¨ä¼åçº?  final ProcessPriority priority;
+  // è¿ç¨ç¶æ?  final ProcessStatus status;
+  // è¿ç¨å¯å¨æ¶é´
   final DateTime startTime;
-  //
+  // è¿ç¨æå±ç¨æ·å
   final String username;
-  //
+  // è¿ç¨æè¿°
   final String description;
-  ProcessInfo({
+
+  // æé å½æ?  const ProcessInfo({
     required this.pid,
     required this.name,
     required this.path,
     required this.cpuUsage,
     required this.memoryUsage,
-    required this.status,
     required this.priority,
+    required this.status,
     required this.startTime,
     required this.username,
     required this.description,
   });
+
+  // ä»JSONåå»ºProcessInfoå®ä¾
+  factory ProcessInfo.fromJson(Map<String, dynamic> json) {
+    return ProcessInfo(
+      pid: json['pid'] as int,
+      name: json['name'] as String,
+      path: json['path'] as String,
+      cpuUsage: json['cpuUsage'] as double,
+      memoryUsage: json['memoryUsage'] as int,
+      priority: ProcessPriority.values[json['priority'] as int],
+      status: ProcessStatus.values[json['status'] as int],
+      startTime: DateTime.parse(json['startTime'] as String),
+      username: json['username'] as String,
+      description: json['description'] as String,
+    );
+  }
+
+  // è½¬æ¢ä¸ºJSON
+  Map<String, dynamic> toJson() {
+    return {
+      'pid': pid,
+      'name': name,
+      'path': path,
+      'cpuUsage': cpuUsage,
+      'memoryUsage': memoryUsage,
+      'priority': priority.index,
+      'status': status.index,
+      'startTime': startTime.toIso8601String(),
+      'username': username,
+      'description': description,
+    };
+  }
 }
-//
-enum ProcessStatus {
-  running, // 运行中
-  suspended, // 已暂停
-  stopped, // 已停止
-  zombie, // 僵尸进程
-  unknown, // 未知
-}
-//
-enum ProcessPriority {
-  realtime, // 实时
-  high, // 高
-  aboveNormal, // 高于正常
-  normal, // 正常
-  belowNormal, // 低于正常
-  low, // 低
-  idle, // 空闲
-}
-//
-class ProcessGroup {
-  // 进程组名称
-  final String name;
-  // 进程数量
-  final int processCount;
-  // CPU使用率
-  final double cpuUsage;
-  // 内存使用率
-  final int memoryUsage;
-  // 进程列表
-  final List<ProcessInfo> processes;
-  ProcessGroup({
-    required this.name,
-    required this.processCount,
-    required this.cpuUsage,
-    required this.memoryUsage,
-    required this.processes,
-  });
-}
-//
-class ProcessResourceStats {
-  //
-  final int totalProcesses;
-  // 运行中的进程数量
-  final int runningProcesses;
-  // 总CPU使用率
-  final double totalCpuUsage;
-  // 总内存使用率
-  final int totalMemoryUsage;
-  // 可用内存
-  final int availableMemory;
-  // 总内存
-  final int totalMemory;
-  ProcessResourceStats({
-    required this.totalProcesses,
-    required this.runningProcesses,
-    required this.totalCpuUsage,
-    required this.totalMemoryUsage,
-    required this.availableMemory,
-    required this.totalMemory,
-  });
-}
-//
-class ProcessRiskAssessment {
-  //
-  final String riskLevel;
-  //
-  final int riskScore;
-  //
-  final String description;
-  //
-  final List<String> riskFactors;
-  //
-  final List<String> recommendations;
-  ProcessRiskAssessment({
-    required this.riskLevel,
-    required this.riskScore,
-    required this.description,
-    required this.riskFactors,
-    required this.recommendations,
-  });
-}
-//
-class ResourceUsageAnalysis {
-  // CPU
-  final List<double> cpuUsageTrend;
-  //
-  final List<int> memoryUsageTrend;
-  // IO
-  final List<int> diskIoTrend;
-  // IO
-  final List<int> networkIoTrend;
-  // CPU峰值使用率
-  final double peakCpuUsage;
-  // 内存峰值使用率
-  final int peakMemoryUsage;
-  // CPU平均使用率
-  final double averageCpuUsage;
-  // 内存平均使用率
-  final int averageMemoryUsage;
-  ResourceUsageAnalysis({
-    required this.cpuUsageTrend,
-    required this.memoryUsageTrend,
-    required this.diskIoTrend,
-    required this.networkIoTrend,
-    required this.peakCpuUsage,
-    required this.peakMemoryUsage,
-    required this.averageCpuUsage,
-    required this.averageMemoryUsage,
-  });
-}
-//
-class ProcessModule {
-  //
-  final String name;
-  //
-  final String path;
-  //
-  final int size;
-  //
-  final String version;
-  //
-  final String description;
-  ProcessModule({
-    required this.name,
-    required this.path,
-    required this.size,
-    required this.version,
-    required this.description,
-  });
-}
-//
-class DependencyTreeItem {
-  // 模块信息
-  final ProcessModule module;
-  // 子依赖项
-  final List<DependencyTreeItem> children;
-  DependencyTreeItem({
-    required this.module,
-    this.children = const [],
-  });
-}
-//
-class DependencyAnalysis {
-  // 正常依赖项
-  final List<ProcessModule> normalDependencies;
-  // 缺失依赖项
-  final List<ProcessModule> missingDependencies;
-  // 可疑依赖项
-  final List<ProcessModule> suspiciousDependencies;
-  // 依赖树
-  final List<DependencyTreeItem> dependencyTree;
-  DependencyAnalysis({
-    required this.normalDependencies,
-    required this.missingDependencies,
-    required this.suspiciousDependencies,
-    required this.dependencyTree,
-  });
-}
-//
-class ProcessDetail {
-  //
+
+// è¿ç¨è¯¦ç»ä¿¡æ¯ç±?class ProcessDetail {
+  // åºæ¬è¿ç¨ä¿¡æ¯
   final ProcessInfo basicInfo;
-  //
+  // è¯¦ç»ä¿¡æ¯æ å°
   final Map<String, dynamic> detailedInfo;
-  ProcessDetail({
+
+  // æé å½æ?  const ProcessDetail({
     required this.basicInfo,
-    this.detailedInfo = const {},
+    required this.detailedInfo,
   });
-}
-//
-class ProcessReport {
-  //
-  final DateTime generatedAt;
-  //
-  final ProcessInfo processInfo;
-  //
-  final ProcessDetail processDetail;
-  //
-  final ProcessRiskAssessment riskAssessment;
-  //
-  final ResourceUsageAnalysis resourceUsage;
-  //
-  final DependencyAnalysis dependencyAnalysis;
-  ProcessReport({
-    required this.generatedAt,
-    required this.processInfo,
-    required this.processDetail,
-    required this.riskAssessment,
-    required this.resourceUsage,
-    required this.dependencyAnalysis,
-  });
+
+  // ä»JSONåå»ºProcessDetailå®ä¾
+  factory ProcessDetail.fromJson(Map<String, dynamic> json) {
+    return ProcessDetail(
+      basicInfo: ProcessInfo.fromJson(json['basicInfo'] as Map<String, dynamic>),
+      detailedInfo: json['detailedInfo'] as Map<String, dynamic>,
+    );
+  }
+
+  // è½¬æ¢ä¸ºJSON
+  Map<String, dynamic> toJson() {
+    return {
+      'basicInfo': basicInfo.toJson(),
+      'detailedInfo': detailedInfo,
+    };
+  }
 }

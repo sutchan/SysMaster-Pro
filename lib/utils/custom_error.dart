@@ -1,41 +1,42 @@
-// 文件名: custom_error.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-01
-// 作者: Sut
-// 描述: SysMaster-Pro 模块
-// 错误类型枚举
+// æä»¶å? custom_error.dart
+//  1.0.10
+// æ´æ°æ¥æ: 2025-12-14
+// ä½è? Sut
+// æè¿°: èªå®ä¹éè¯¯ç±»ï¼ç¨äºç»ä¸å¤çç³»ç»éè¯¯
+
+// éè¯¯ç±»åæä¸¾
 enum ErrorType {
-  // 文件操作错误
+  // æä»¶æä½éè¯¯
   fileOperation,
-  // 网络请求错误
+  // ç½ç»è¯·æ±éè¯¯
   networkRequest,
-  // 系统API错误
+  // ç³»ç»APIéè¯¯
   systemApi,
-  // 数据解析错误
+  // æ°æ®è§£æéè¯¯
   dataParsing,
-  // 权限错误
+  // æééè¯¯
   permission,
-  // 资源未找到错误
-  resourceNotFound,
-  // 未知错误
+  // èµæºæªæ¾å°éè¯?  resourceNotFound,
+  // æªç¥éè¯¯
   unknown,
 }
-// 自定义错误类，实现Exception接口
+
+// èªå®ä¹éè¯¯ç±»ï¼å®ç°Exceptionæ¥å£
 class CustomError implements Exception {
-  // 错误类型
+  // éè¯¯ç±»å
   final ErrorType type;
-  // 错误消息
+  // éè¯¯æ¶æ¯
   final String message;
-  // 错误详情
+  // éè¯¯è¯¦æ
   final String? details;
-  // 原始错误
+  // åå§éè¯¯
   final dynamic originalError;
-  // 错误发生位置
+  // éè¯¯åçä½ç½®
   final String? location;
-  // 解决方案建议
+  // è§£å³æ¹æ¡å»ºè®®
   final String? solution;
-  // 构造函数
-  const CustomError({
+
+  // æé å½æ?  const CustomError({
     required this.type,
     required this.message,
     this.details,
@@ -43,21 +44,22 @@ class CustomError implements Exception {
     this.location,
     this.solution,
   });
+
   @override
   String toString() {
     final buffer = StringBuffer();
     buffer.writeln('$type: $message');
     if (details != null) {
-      buffer.writeln('详情: $details');
+      buffer.writeln('è¯¦æ: $details');
     }
     if (location != null) {
-      buffer.writeln('位置: $location');
+      buffer.writeln('ä½ç½®: $location');
     }
     if (originalError != null) {
-      buffer.writeln('原始错误: $originalError');
+      buffer.writeln('åå§éè¯¯: $originalError');
     }
     if (solution != null) {
-      buffer.writeln('建议解决方案: $solution');
+      buffer.writeln('å»ºè®®è§£å³æ¹æ¡: $solution');
     }
     return buffer.toString();
   }
