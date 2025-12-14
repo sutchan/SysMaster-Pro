@@ -1,24 +1,24 @@
 // 文件名:system_cleanup_impl.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-03
+// 更新日期: 2025-12-14
 // 作者: Sut
-// 描述: 系统清理模块鐨勯潪Web骞冲彴实现
+// 描述: 系统清理模块的非Web平台实现
 import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
-// SystemCleanup鐨勯潪Web骞冲彴实现
+// SystemCleanup的非Web平台实现
 class SystemCleanup {
   final LogManager _logManager = LogManager();
-  // 清理杩涘害鍥炶皟
+  // 清理进度回调
   void Function(double) _cleanupProgressCallback;
-  // 鎵弿鍨冨溇文件
+  // 扫描垃圾文件
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
     await _logManager.logInfo(
         'Starting junk file scan with types: $junkTypes', 'SystemCleanupImpl');
     final List<JunkFile> junkFiles = [];
     try {
-      // 鏍规嵁鍨冨溇类型鎵弿文件
+      // 根据垃圾类型扫描文件
       for (final type in junkTypes) {
         final files = await _scanJunkFilesByType(type);
         junkFiles.addAll(files);
@@ -33,7 +33,7 @@ class SystemCleanup {
       return [];
     }
   }
-  // 鎸夌被鍨嬫壂鎻忓瀮鍦炬枃浠
+  // 按类型扫描垃圾文件
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -66,7 +66,7 @@ class SystemCleanup {
           files.addAll(await _scanDownloadCache());
           break;
         case JunkType.recycleBin:
-          // 鍥炴敹绔欐竻鐞嗛渶瑕佺壒娈婂鐞
+          // 回收站清理需要特殊处理
           break;
       }
       await _logManager.logInfo(
@@ -78,11 +78,11 @@ class SystemCleanup {
       return [];
     }
   }
-  // 鎵弿Windows涓存椂文件澶
+  // 扫描Windows临时文件
   Future<List<JunkFile>> _scanWindowsTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      // 鑾峰彇Windows涓存椂鐩綍
+      // 获取Windows临时目录
       final tempDir = Directory(Platform.environment['TEMP']  '');
       if (await tempDir.exists()) {
         await for (final entity
@@ -98,7 +98,7 @@ class SystemCleanup {
                 lastModified: stat.modified,
               ));
             } catch (e) {
-              // 蹇界暐鏃犳硶璁块棶鐨勬枃浠
+              // 忽略无法访问的文件
             }
           }
         }
@@ -110,47 +110,47 @@ class SystemCleanup {
       return [];
     }
   }
-  // 鎵弿缂撳瓨文件
+  // 扫描缓存文件
   Future<List<JunkFile>> _scanCacheFiles() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
+    // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 鎵弿鏃織文件
+  // 扫描日志文件
   Future<List<JunkFile>> _scanLogFiles() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
+    // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 鎵弿娴忚鍣紦瀛
+  // 扫描浏览器缓存
   Future<List<JunkFile>> _scanBrowserCache() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
+    // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 鎵弿Windows更新涓存椂文件
+  // 扫描Windows更新临时文件
   Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
+    // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 鎵弿应用绋嬪簭涓存椂文件
+  // 扫描应用程序临时文件
   Future<List<JunkFile>> _scanAppTempFiles() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
+    // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 鎵弿璇婃柇鏃織
+  // 扫描诊断日志
   Future<List<JunkFile>> _scanDiagnosticLogs() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
+    // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 鎵弿事件鏃織
+  // 扫描事件日志
   Future<List<JunkFile>> _scanEventLogs() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
+    // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 鎵弿下载缂撳瓨
+  // 扫描下载缓存
   Future<List<JunkFile>> _scanDownloadCache() async {
-    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
+    // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 清理鍨冨溇文件
+  // 清理垃圾文件
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
         'Starting cleanup of ${junkFiles.length} junk files',

@@ -1,15 +1,15 @@
-//  log_manager.dart
-//  1.0.10
-// : 2025-12-14
-//  Sut
-// : 
+// 文件名:log_manager.dart
+// 版本: 1.0.10
+// 更新日期: 2025-12-14
+// 作者: Sut
+// 描述: 日志管理模块，用于记录系统操作日志
 
-// import 'dart:async' show Timer;
+import 'dart:async' show Timer;
 import 'dart:core';
 import 'dart:io' show Directory, File, FileMode;
 import 'package:path_provider/path_provider.dart' show getApplicationDocumentsDirectory;
 
-// 
+// 日志级别枚举
 enum LogLevel {
   debug,
   info,
@@ -18,43 +18,49 @@ enum LogLevel {
   critical,
 }
 
-// class LogManager {
-  // 
+// 日志管理类
+class LogManager {
+  // 单例模式实现
   static LogManager _instance;
   
-  //  
+  // 工厂构造函数
   factory LogManager({bool isTestMode = false}) {
     _instance = LogManager._internal(isTestMode: isTestMode);
     return _instance!;
   }
 
-  //    LogManager._internal({bool isTestMode = false}) : _isTestMode = isTestMode {
+  // 私有构造函数
+  LogManager._internal({bool isTestMode = false}) : _isTestMode = isTestMode {
     _init();
   }
 
-  // 
+  // 日志文件路径
   late String _logFilePath;
-  // 
+  // 日志文件对象
   File _logFile;
-  // 
+  // 日志级别
   LogLevel _logLevel = LogLevel.info;
-  //   final List<String> _logBuffer = [];
-  // 
+  // 日志缓冲区
+  final List<String> _logBuffer = [];
+  // 缓冲区定时器
   Timer _bufferTimer;
-  //   static const int _bufferSize = 10;
-  //   static const int _bufferFlushInterval = 1000;
-  //   final bool _isTestMode;
+  // 缓冲区大小
+  static const int _bufferSize = 10;
+  // 缓冲区刷新间隔（毫秒）
+  static const int _bufferFlushInterval = 1000;
+  // 测试模式标志
+  final bool _isTestMode;
 
-  // 
+  // 初始化日志管理器
   Future<void> _init() async {
-    // 
+    // 测试模式下使用测试日志文件
     if (_isTestMode) {
       _logFilePath = 'test_log.log';
       _logFile = null;
       return;
     }
 
-    //     try {
+    try {
       final directory = await getApplicationDocumentsDirectory();
       final logDir = Directory('${directory.path}/logs');
       if (!logDir.existsSync()) {
@@ -65,16 +71,17 @@ enum LogLevel {
       _logFilePath = '${logDir.path}/sysmaster_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.log';
       _logFile = File(_logFilePath);
       
-      //       _bufferTimer = Timer.periodic(const Duration(milliseconds: _bufferFlushInterval), (_) {
+      // 启动缓冲区刷新定时器
+      _bufferTimer = Timer.periodic(const Duration(milliseconds: _bufferFlushInterval), (_) {
         _flushBuffer();
       });
     } catch (e) {
-      //       _logFilePath = 'error_log.log';
+      _logFilePath = 'error_log.log';
       _logFile = null;
     }
   }
 
-  // 
+  // 写入日志
   Future<void> _writeLog(LogLevel level, String message, String source) async {
     if (level.index < _logLevel.index) {
       return;
@@ -85,22 +92,23 @@ enum LogLevel {
     final logLevel = level.toString().split('.').last.toUpperCase();
     final logEntry = '$timestamp [$logLevel] [$source] $message';
 
-    //  
+    // 添加到日志缓冲区
     _logBuffer.add(logEntry);
 
-    // 
+    // 缓冲区满时刷新
     if (_logBuffer.length >= _bufferSize) {
       await _flushBuffer();
     }
   }
 
-  // 
+  // 刷新日志缓冲区
   Future<void> _flushBuffer() async {
     if (_logBuffer.isEmpty) {
       return;
     }
 
-    //     if (_isTestMode || _logFile == null) {
+    // 测试模式或日志文件为空时，直接清空缓冲区
+    if (_isTestMode || _logFile == null) {
       _logBuffer.clear();
       return;
     }
@@ -113,56 +121,58 @@ enum LogLevel {
       await _logFile!.writeAsString(buffer.toString(), mode: FileMode.append);
       _logBuffer.clear();
     } catch (e) {
-      //       _logBuffer.clear();
-      print(': $e');
+      // 写入失败时清空缓冲区
+      _logBuffer.clear();
+      print('日志写入错误: $e');
     }
   }
 
-  // 
+  // 记录调试日志
   Future<void> logDebug(String message, String source) async {
     await _writeLog(LogLevel.debug, message, source);
   }
 
-  // 
+  // 记录信息日志
   Future<void> logInfo(String message, String source) async {
     await _writeLog(LogLevel.info, message, source);
   }
 
-  // 
+  // 记录警告日志
   Future<void> logWarning(String message, String source) async {
     await _writeLog(LogLevel.warning, message, source);
   }
 
-  // 
+  // 记录错误日志
   Future<void> logError(String message, String source) async {
     await _writeLog(LogLevel.error, message, source);
   }
 
-  // 
+  // 记录严重错误日志
   Future<void> logCritical(String message, String source) async {
     await _writeLog(LogLevel.critical, message, source);
   }
 
-  // 
+  // 释放资源
   void dispose() {
     _bufferTimer.cancel();
     _bufferTimer = null;
   }
 
-  // 
+  // 获取日志文件路径
   String get logFilePath => _logFilePath;
 
-  // 
+  // 设置日志级别
   void setLogLevel(LogLevel level) {
     _logLevel = level;
   }
 
-  //   Future<void> close() async {
-    await logInfo('', 'LogManager');
-    // 
+  // 关闭日志管理器
+  Future<void> close() async {
+    await logInfo('关闭日志管理器', 'LogManager');
+    // 取消定时器
     _bufferTimer.cancel();
     _bufferTimer = null;
-    // 
+    // 刷新缓冲区
     await _flushBuffer();
     _logFile = null;
   }

@@ -1,8 +1,8 @@
 // 文件名:performance_monitor.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-03
+// 更新日期: 2025-12-14
 // 作者: Sut
-// 描述: 性能监控模块锛岀敤浜庡疄鏃剁洃鎺郴缁熸兘数据
+// 描述: 性能监控模块，用于实时监控系统性能数据
 import 'dart:async';
 import 'dart:io';
 import '../models/performance_data.dart';

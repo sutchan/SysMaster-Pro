@@ -1,42 +1,42 @@
 // 文件名:system_info_monitor.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-02
+// 更新日期: 2025-12-14
 // 作者: Sut
-// 描述: 系统信息监控模块锛岀敤浜庡疄鏃剁洃鎺拰鏄剧Windows系统鐨勮缁嗕俊鎭
+// 描述: 系统信息监控模块，用于实时监控和展示Windows系统的详细信息
 import 'dart:async';
 import 'dart:io';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
 // 系统信息监控服务类
-// 实现浜嗗崟渚嬫寮忥, 鎻愪緵系统信息鐨勮幏鍙栧拰监控鍔熻兘
+// 实现了单例模式，提供系统信息的获取和监控功能
 class SystemInfoMonitor {
   static final SystemInfoMonitor _instance = SystemInfoMonitor._internal();
   final LogManager _logManager = LogManager();
-  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实例
+  // 工厂构造函数，返回单例实例
   factory SystemInfoMonitor() {
     return _instance;
   }
-  // 绉佹湁鏋勯犲嚱鏁
+  // 私有构造函数
   SystemInfoMonitor._internal();
-  // 监控瀹氭椂器
+  // 监控定时器
   Timer _monitorTimer;
   static const int _defaultMonitorInterval = 1000;
   int _monitorInterval = _defaultMonitorInterval;
-  // 监控数据娴
+  // 监控数据流
   final StreamController<SystemMonitorData> _monitorDataStream =
       StreamController<SystemMonitorData>.broadcast();
-  // 初始鍖栫郴缁熶俊鎭洃鎺
+  // 初始化系统信息监控
   Future<void> initialize(
       {int monitorInterval = _defaultMonitorInterval}) async {
     await _logManager.logInfo(
         'Initializing system info monitor...', 'SystemInfoMonitor');
     _monitorInterval = monitorInterval;
-    // 寮濮嬬洃鎺
+    // 开始监控
     _startMonitoring();
     await _logManager.logInfo(
         'System info monitor initialized successfully', 'SystemInfoMonitor');
   }
-  // 寮濮嬬洃鎺郴缁熶俊鎭
+  // 开始监控系统信息
   void _startMonitoring() {
     if (_monitorTimer != null) {
       _monitorTimer.cancel();
@@ -51,13 +51,13 @@ class SystemInfoMonitor {
   // 更新监控数据
   Future<void> _updateMonitorData() async {
     try {
-      // 鑾峰彇鍚勯监控数据
+      // 获取各项监控数据
       final cpuUsage = await getCpuUsage();
       final memoryUsage = await getMemoryUsage();
       final diskUsage = await getDiskUsage();
       final networkSpeed = await getNetworkSpeed();
       final cpuTemperature = await getCpuTemperature();
-      // 创建监控数据瀵硅薄
+      // 创建监控数据对象
       final monitorData = SystemMonitorData(
         cpuUsage: cpuUsage,
         memoryUsage: memoryUsage,
@@ -66,19 +66,19 @@ class SystemInfoMonitor {
         cpuTemperature: cpuTemperature,
         timestamp: DateTime.now(),
       );
-      // 鍙戦佺洃鎺暟鎹
+      // 发送监控数据
       _monitorDataStream.add(monitorData);
     } catch (e) {
       await _logManager.logError(
           'Failed to update monitor data: $e', 'SystemInfoMonitor');
     }
   }
-  // 鑾峰彇系统概览信息
+  // 获取系统概览信息
   Future<SystemOverview> getSystemOverview() async {
     try {
-      // 鑾峰彇操作系统信息
+      // 获取操作系统信息
       final osInfo = await getOsInfo();
-      // 鑾峰彇系统杩愯时间
+      // 获取系统运行时间
       final uptimeResult =
           await Process.run('systeminfo', [], runInShell: true);
       final uptimeOutput = uptimeResult.stdout.toString();
@@ -93,14 +93,14 @@ class SystemInfoMonitor {
         final totalHours = days * 24 + hours;
         uptime = '$totalHours h $minutes m';
       }
-      // 鑾峰彇璁畻鏈哄悕
+      // 获取计算机名
       final computerNameResult =
           await Process.run('hostname', [], runInShell: true);
       final computerName = computerNameResult.stdout.toString().trim();
-      // 鑾峰彇褰撳墠用户
+      // 获取当前用户
       final usernameResult = await Process.run('whoami', [], runInShell: true);
       final username = usernameResult.stdout.toString().trim().split('\\').last;
-      // 妫鏌槸鍚负绗旇鏈數鑴
+      // 检查是否为笔记本电脑
       final batteryResult = await Process.run(
           'wmic', ['path', 'Win32_Battery', 'get', 'DeviceID', '/format:list'],
           runInShell: true);
@@ -130,10 +130,10 @@ class SystemInfoMonitor {
       );
     }
   }
-  // 鑾峰彇CPU信息
+  // 获取CPU信息
   Future<CpuInfo> getCpuInfo() async {
     try {
-      // 鑾峰彇CPU鍩烘湰信息
+      // 获取CPU基本信息
       final cpuResult = await Process.run(
           'wmic',
           [
@@ -151,7 +151,7 @@ class SystemInfoMonitor {
           cpuInfo[parts[0].trim()] = parts[1].trim();
         }
       }
-      // 鑾峰彇CPU娓害
+      // 获取CPU温度
       final cpuTemperature = await getCpuTemperature();
       return CpuInfo(
         model: cpuInfo['Name']  'Unknown',

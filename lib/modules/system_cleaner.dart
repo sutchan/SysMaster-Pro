@@ -1,40 +1,40 @@
 // 文件名:system_cleaner.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-03
+// 更新日期: 2025-12-14
 // 作者: Sut
-// 描述: 系统清理模块锛岀敤浜庢竻鐞嗙郴缁熷瀮鍦炬枃浠跺拰优化磁盘绌洪棿
+// 描述: 系统清理模块，用于清理系统垃圾文件和优化磁盘空间
 import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
 // 系统清理服务类
 class SystemCleaner {
-  // 鍗曚緥妯紡实现
+  // 单例模式实现
   static final SystemCleaner _instance = SystemCleaner._internal();
   factory SystemCleaner() => _instance;
   SystemCleaner._internal();
-  // 鏃織绠悊鍣疄渚
+  // 日志管理器实例
   final LogManager _logManager = LogManager();
-  // 清理杩涘害鍥炶皟
+  // 清理进度回调
   void Function(double) _cleanupProgressCallback;
-  // 初始鍖栫郴缁熸竻鐞嗘鍧
+  // 初始化系统清理模块
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing system cleaner...', 'SystemCleaner');
     await _logManager.logInfo(
         'System cleaner initialized successfully', 'SystemCleaner');
   }
-  // 设置清理杩涘害鍥炶皟
+  // 设置清理进度回调
   void setProgressCallback(void Function(double) callback) {
     _cleanupProgressCallback = callback;
   }
-  // 鎵弿鍨冨溇文件
+  // 扫描垃圾文件
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
     await _logManager.logInfo(
         'Starting junk file scan with types: $junkTypes', 'SystemCleaner');
     final List<JunkFile> junkFiles = [];
     try {
-      // 鏍规嵁鍨冨溇类型鎵弿文件
+      // 根据垃圾类型扫描文件
       for (final type in junkTypes) {
         final files = await _scanJunkFilesByType(type);
         junkFiles.addAll(files);
@@ -49,7 +49,7 @@ class SystemCleaner {
       return [];
     }
   }
-  // 鎸夌被鍨嬫壂鎻忓瀮鍦炬枃浠
+  // 按类型扫描垃圾文件
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -82,7 +82,7 @@ class SystemCleaner {
           files.addAll(await _scanDownloadCache());
           break;
         case JunkType.recycleBin:
-          // 鍥炴敹绔欐竻鐞嗛渶瑕佺壒娈婂鐞
+          // 回收站清理需要特殊处理
           break;
       }
       await _logManager.logInfo(
@@ -128,11 +128,11 @@ class SystemCleaner {
       return [];
     }
   }
-  // 鎵弿缂撳瓨文件
+  // 扫描缓存文件
   Future<List<JunkFile>> _scanCacheFiles() async {
     final List<JunkFile> files = [];
     try {
-      // 鎵弿甯歌缂撳瓨鐩綍
+      // 扫描常用缓存目录
       final commonCachePaths = [
         '${Platform.environment['LOCALAPPDATA']}/Microsoft/Windows/INetCache',
         '${Platform.environment['LOCALAPPDATA']}/Microsoft/Windows/Explorer',
@@ -153,7 +153,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 璺宠繃鏃犳硶璁块棶鐨勬枃浠
+                // 跳过无法访问的文件
                 continue;
               }
             }
@@ -167,11 +167,11 @@ class SystemCleaner {
       return [];
     }
   }
-  // 鎵弿鏃織文件
+  // 扫描日志文件
   Future<List<JunkFile>> _scanLogFiles() async {
     final List<JunkFile> files = [];
     try {
-      // 鎵弿甯歌鏃織鐩綍
+      // 扫描常用日志目录
       final commonLogPaths = [
         '${Platform.environment['WINDIR']}/Logs',
         '${Platform.environment['PROGRAMDATA']}/Microsoft/Windows/WER/ReportArchive',
@@ -206,17 +206,17 @@ class SystemCleaner {
       return [];
     }
   }
-  // 鎵弿娴忚鍣紦瀛
+  // 扫描浏览器缓存
   Future<List<JunkFile>> _scanBrowserCache() async {
     final List<JunkFile> files = [];
     try {
-      // 鎵弿甯歌娴忚鍣紦瀛樼洰褰
+      // 扫描常用浏览器缓存目录
       final browserCachePaths = [
-        // Chrome缂撳瓨
+        // Chrome缓存
         '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache',
-        // Edge缂撳瓨
+        // Edge缓存
         '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Edge\\User Data\\Default\\Cache',
-        // Firefox缂撳瓨
+        // Firefox缓存
         '${Platform.environment['LOCALAPPDATA']}\\Mozilla\\Firefox\\Profiles',
       ];
       for (final path in browserCachePaths) {

@@ -1,6 +1,6 @@
 // 文件名:network_monitor.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-03
+// 更新日期: 2025-12-14
 // 作者: Sut
 // 描述: 网络监控模块服务类
 import 'dart:async';
@@ -14,15 +14,15 @@ class NetworkMonitorService {
       NetworkMonitorService._internal();
   factory NetworkMonitorService() => _instance;
   NetworkMonitorService._internal();
-  // 鏃織绠悊鍣疄渚
+  // 日志管理器实例
   final LogManager _logManager = LogManager();
-  // 绉佹湁鍙橀噺
+  // 私有变量
   final List<StreamController<NetworkSpeed>> _speedControllers = [];
   Timer _speedTimer;
-  // 鑾峰彇网络速度
+  // 获取网络速度
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
-      // 使用 PowerShell 鑾峰彇网络閫傞厤鍣俊鎭拰娴侀噺
+      // 使用 PowerShell 获取网络适配器信息和流量
       final result = await Process.run(
         'powershell',
         [
@@ -45,7 +45,7 @@ class NetworkMonitorService {
           interfaceName: adapter['Name'] as String,
         );
       }
-      // 返回榛樿鍊
+      // 返回默认值
       return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
@@ -63,10 +63,10 @@ class NetworkMonitorService {
       );
     }
   }
-  // 鑾峰彇网络娴侀噺
+  // 获取网络流量
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
-      // 鐩墠返回妯嫙数据锛屽悗缁渶瑕佸疄鐜扮湡瀹炴祦閲忕粺璁
+      // 目前返回模拟数据，后续需要实现真实流量统计
       final now = DateTime.now();
       DateTime startTime;
       switch (range) {
@@ -101,10 +101,10 @@ class NetworkMonitorService {
       );
     }
   }
-  // 鑾峰彇网络杩炴帴鍒楄
+  // 获取网络连接列表
   Future<List<NetworkConnection>> getNetworkConnections() async {
     try {
-      // 使用 netstat 鍛戒护鑾峰彇网络杩炴帴
+      // 使用 netstat 命令获取网络连接
       final result = await Process.run(
         'netstat',
         ['-ano'],
@@ -116,13 +116,13 @@ class NetworkMonitorService {
       }
       final lines = result.stdout.split('\n');
       final connections = <NetworkConnection>[];
-      // 璺宠繃鏍囬琛
+      // 跳过标题行
       for (int i = 4; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
         final parts = line.split(RegExp(r'\s+'));
         if (parts.length < 5) continue;
-        // 瑙瀽鍗忚銆佹湰鍦板湴鍧銆佹湰鍦扮鍙佽繙绋嬪湴鍧銆佽繙绋嬬鍙佺状态併丳ID
+        // 解析协议、本地地址、本地端口、远程地址、远程端口、状态、PID
         String protocol = parts[0];
         String localAddress = parts[1].split(':').first;
         int localPort = int.parse(parts[1].split(':').last);
@@ -130,7 +130,7 @@ class NetworkMonitorService {
         int remotePort = int.parse(parts[2].split(':').last);
         String state = parts[3];
         int processId = int.parse(parts[4]);
-        // 鑾峰彇进程鍚嶇
+        // 获取进程名称
         String processName = 'Unknown';
         try {
           final processResult = await Process.run(
@@ -145,7 +145,7 @@ class NetworkMonitorService {
             }
           }
         } catch (e) {
-          // 蹇界暐鑾峰彇进程鍚嶇鐨勯敊璇
+          // 忽略获取进程名称的错误
         }
         connections.add(NetworkConnection(
           id: '$protocol-$localAddress:$localPort-$remoteAddress:$remotePort',
@@ -169,10 +169,10 @@ class NetworkMonitorService {
       return [];
     }
   }
-  // 鍏抽棴网络杩炴帴
+  // 关闭网络连接
   Future<bool> closeConnection(NetworkConnection connection) async {
     try {
-      // 使用 PowerShell 鍏抽棴杩炴帴
+      // 使用 PowerShell 关闭连接
       final result = await Process.run(
         'powershell',
         [
@@ -189,10 +189,10 @@ class NetworkMonitorService {
       return false;
     }
   }
-  // 鑾峰彇网络閫傞厤鍣垪琛
+  // 获取网络适配器列表
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
-      // 使用 PowerShell 鑾峰彇网络閫傞厤鍣俊鎭
+      // 使用 PowerShell 获取网络适配器信息
       final result = await Process.run(
         'powershell',
         [
@@ -209,7 +209,7 @@ class NetworkMonitorService {
       final adapters = <NetworkAdapter>[];
       if (json is List) {
         for (final adapter in json) {
-          // 鑾峰彇IP鍦板潃鍜孌NS服务器
+          // 获取IP地址和DNS服务器
           final ipResult = await Process.run(
             'powershell',
             [
@@ -253,7 +253,7 @@ class NetworkMonitorService {
             macAddress: adapter['MacAddress'] as String,
             ipAddresses: ipAddresses,
             subnetMasks: subnetMasks,
-            gateways: [], // 鏆傛椂涓嶅疄鐜拌幏鍙栫綉鍏
+            gateways: [], // 暂时不实现获取网关
             dnsServers: dnsServers,
             isEnabled: adapter['Status'] == 'Up',
             connectionState: adapter['Status'] as String,
@@ -270,10 +270,10 @@ class NetworkMonitorService {
       return [];
     }
   }
-  // 鍚敤/绂佺敤网络閫傞厤器
+  // 启用/禁用网络适配器
   Future<bool> setAdapterEnabled(String adapterId, bool enabled) async {
     try {
-      // 使用 PowerShell 鍚敤/绂佺敤网络閫傞厤器
+      // 使用 PowerShell 启用/禁用网络适配器
       final result = await Process.run(
         'powershell',
         [
@@ -292,23 +292,23 @@ class NetworkMonitorService {
       return false;
     }
   }
-  // 鎵弿绔彛
+  // 扫描端口
   Future<List<PortInfo>> scanPorts(
       String ipAddress, int startPort, int endPort, ScanType type) async {
     final ports = <PortInfo>[];
-    // 鏍规嵁鎵弿类型璋冩暣绔彛鑼冨洿
+    // 根据扫描类型调整端口范围
     int scanStartPort = startPort;
     int scanEndPort = endPort;
     if (type == ScanType.fast) {
-      // 蹇熸壂鎻忓父鐢鍙
+      // 快速扫描常用端口
       scanStartPort = 1;
       scanEndPort = 1024;
     } else if (type == ScanType.full) {
-      // 鍏潰鎵弿鎵鏈夌鍙
+      // 全面扫描所有端口
       scanStartPort = 1;
       scanEndPort = 65535;
     }
-    // 绠鍗曠殑绔彛鎵弿实现
+    // 简单的端口扫描实现
     for (int port = scanStartPort; port <= scanEndPort; port++) {
       try {
         final socket = await Socket.connect(ipAddress, port,
@@ -323,19 +323,19 @@ class NetworkMonitorService {
           responseTime: 0,
         ));
       } catch (e) {
-        // 绔彛鍏抽棴锛屽拷鐣敊璇
+        // 端口关闭，忽略错误
       }
-      // 姣忔壂鎻00涓鍙殏鍋滀竴涓嬶, 閬垮厤鍗犵敤杩囧璧勬簮
+      // 每扫描100个端口暂停一下，避免占用过多资源
       if (port % 100 == 0) {
         await Future.delayed(const Duration(milliseconds: 100));
       }
     }
     return ports;
   }
-  // 鑾峰彇绔彛鍗犵敤鎯呭喌
+  // 获取端口占用情况
   Future<List<PortOccupancy>> getPortOccupancies() async {
     try {
-      // 使用 netstat 鍛戒护鑾峰彇绔彛鍗犵敤鎯呭喌
+      // 使用 netstat 命令获取端口占用情况
       final result = await Process.run(
         'netstat',
         ['-ano'],
@@ -347,18 +347,18 @@ class NetworkMonitorService {
       }
       final lines = result.stdout.split('\n');
       final occupancies = <PortOccupancy>[];
-      // 璺宠繃鏍囬琛
+      // 跳过标题行
       for (int i = 4; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
         final parts = line.split(RegExp(r'\s+'));
         if (parts.length < 5) continue;
-        // 瑙瀽鍗忚銆佹湰鍦板湴鍧銆佹湰鍦扮鍙丳ID
+        // 解析协议、本地地址、本地端口、PID
         String protocol = parts[0];
         String localAddress = parts[1].split(':').first;
         int port = int.parse(parts[1].split(':').last);
         int processId = int.parse(parts[4]);
-        // 鑾峰彇进程鍚嶇
+        // 获取进程名称
         String processName = 'Unknown';
         try {
           final processResult = await Process.run(
@@ -373,7 +373,7 @@ class NetworkMonitorService {
             }
           }
         } catch (e) {
-          // 蹇界暐鑾峰彇进程鍚嶇鐨勯敊璇
+          // 忽略获取进程名称的错误
         }
         occupancies.add(PortOccupancy(
           port: port,
@@ -391,10 +391,10 @@ class NetworkMonitorService {
       return [];
     }
   }
-  // 测试网络杩為氭
+  // 测试网络连通性
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
-      // 使用系统 ping 鍛戒护
+      // 使用系统 ping 命令
       final result = await Process.run(
         'ping',
         ['-n', '$count', host],
@@ -402,7 +402,7 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       if (result.exitCode != 0) {
-        // 瑙瀽 ping 结果
+        // 解析 ping 结果
         final output = result.stdout;
         final lines = output.split('\n');
         int received = 0;
@@ -434,7 +434,7 @@ class NetworkMonitorService {
           testTime: DateTime.now(),
         );
       }
-      // 瑙瀽鎴愬姛结果
+      // 解析成功结果
       final output = result.stdout;
       final lines = output.split('\n');
       int received = 0;
@@ -480,11 +480,11 @@ class NetworkMonitorService {
       );
     }
   }
-  // 寮濮嬪疄鏃剁綉缁滈熷害监控
+  // 开始实时网络速度监控
   Stream<NetworkSpeed> startSpeedMonitoring() {
     final controller = StreamController<NetworkSpeed>();
     _speedControllers.add(controller);
-    // 濡傛灉瀹氭椂鍣湭启动锛屽垯启动
+    // 如果定时器未启动，则启动
     _speedTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       final speed = await getNetworkSpeed();
       for (final controller in _speedControllers) {
@@ -493,16 +493,16 @@ class NetworkMonitorService {
     });
     return controller.stream;
   }
-  // 停止瀹炴椂网络速度监控
+  // 停止实时网络速度监控
   void stopSpeedMonitoring(Stream<NetworkSpeed> stream) {
     _speedControllers.removeWhere((controller) => controller.stream == stream);
-    // 濡傛灉娌湁鎺埗鍣簡锛屽仠姝畾鏃跺櫒
+    // 如果没有控制器了，则停止定时器
     if (_speedControllers.isEmpty) {
       _speedTimer.cancel();
       _speedTimer = null;
     }
   }
-  // 杈呭姪方法锛氭牴鎹墠缂闀垮害鑾峰彇瀛愮綉鎺爜
+  // 辅助方法：根据前缀长度获取子网掩码
   String _getSubnetMask(int prefixLength) {
     final mask = (0xFFFFFFFF << (32 - prefixLength)) & 0xFFFFFFFF;
     return [
@@ -512,7 +512,7 @@ class NetworkMonitorService {
       mask & 0xFF
     ].join('.');
   }
-  // 杈呭姪方法锛氭牴鎹帴鍙被鍨嬭幏鍙栨弿杩
+  // 辅助方法：根据接口类型获取描述
   String _getInterfaceType(int type) {
     switch (type) {
       case 6: // Ethernet
@@ -523,7 +523,7 @@ class NetworkMonitorService {
         return 'Other';
     }
   }
-  // 杈呭姪方法锛氭牴鎹鍙彿鑾峰彇服务鍚嶇
+  // 辅助方法：根据端口号获取服务名称
   String _getServiceName(int port) {
     final serviceMap = {
       21: 'FTP',
@@ -539,7 +539,7 @@ class NetworkMonitorService {
     };
     return serviceMap[port]  'Unknown';
   }
-  // 释放璧勬簮
+  // 释放资源
   void dispose() {
     _speedTimer.cancel();
     for (final controller in _speedControllers) {

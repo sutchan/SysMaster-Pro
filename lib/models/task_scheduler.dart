@@ -1,37 +1,43 @@
-// 文件名:1.0.8
-// 更新日期: 2025-12-02
+// 文件名: task_scheduler.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-14
 // 作者: Sut
-// 描述: Task scheduler models
+// 描述: 任务调度器模型
+import 'dart:convert';
 import 'package:flutter/material.dart'; // TimeOfDay
-// Task schedule type enumeration
+
+/// 任务调度类型枚举
 enum TaskScheduleType {
-  daily, // Daily
-  weekly, // Weekly
-  monthly, // Monthly
-  once, // Once
-  onLogon, // On logon
-  onStartup, // On startup
+  daily, // 每天
+  weekly, // 每周
+  monthly, // 每月
+  once, // 一次
+  onLogon, // 登录时
+  onStartup, // 启动时
 }
-// Task day enumeration
+
+/// 任务执行日枚举
 enum TaskDay {
-  monday, // Monday
-  tuesday, // Tuesday
-  wednesday, // Wednesday
-  thursday, // Thursday
-  friday, // Friday
-  saturday, // Saturday
-  sunday, // Sunday
+  monday, // 星期一
+  tuesday, // 星期二
+  wednesday, // 星期三
+  thursday, // 星期四
+  friday, // 星期五
+  saturday, // 星期六
+  sunday, // 星期日
 }
-// Task schedule model
+
+/// 任务调度模型
 class TaskSchedule {
-  final TaskScheduleType type; // Schedule type
-  final List<TaskDay> days; // Days for weekly schedule
-  final TimeOfDay time; // Execution time
-  final int monthDay; // Day of month for monthly schedule
-  final bool runAsAdministrator; // Run as administrator
-  final String executionWindow; // Execution window
-  final String repeatInterval; // Repeat interval
-  final String stopAfterDuration; // Stop after duration
+  final TaskScheduleType type; // 调度类型
+  final List<TaskDay> days; // 每周执行的日期
+  final TimeOfDay time; // 执行时间
+  final int monthDay; // 每月执行的日期
+  final bool runAsAdministrator; // 是否以管理员身份运行
+  final String? executionWindow; // 执行窗口
+  final String? repeatInterval; // 重复间隔
+  final String? stopAfterDuration; // 停止持续时间
+
   TaskSchedule({
     required this.type,
     this.days = const [],
@@ -42,27 +48,64 @@ class TaskSchedule {
     this.repeatInterval,
     this.stopAfterDuration,
   });
+
+  /// 从 JSON 构建 TaskSchedule 对象
+  factory TaskSchedule.fromJson(Map<String, dynamic> json) {
+    return TaskSchedule(
+      type: TaskScheduleType.values.byName(json['type']),
+      days: (json['days'] as List).map((day) => TaskDay.values.byName(day)).toList(),
+      time: TimeOfDay(
+        hour: json['time']['hour'],
+        minute: json['time']['minute'],
+      ),
+      monthDay: json['monthDay'] ?? 1,
+      runAsAdministrator: json['runAsAdministrator'] ?? false,
+      executionWindow: json['executionWindow'],
+      repeatInterval: json['repeatInterval'],
+      stopAfterDuration: json['stopAfterDuration'],
+    );
+  }
+
+  /// 转换为 JSON 格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type.name,
+      'days': days.map((day) => day.name).toList(),
+      'time': {
+        'hour': time.hour,
+        'minute': time.minute,
+      },
+      'monthDay': monthDay,
+      'runAsAdministrator': runAsAdministrator,
+      'executionWindow': executionWindow,
+      'repeatInterval': repeatInterval,
+      'stopAfterDuration': stopAfterDuration,
+    };
+  }
 }
-// Task execution status enumeration
+
+/// 任务执行状态枚举
 enum TaskExecutionStatus {
-  pending, // Pending
-  running, // Running
-  completed, // Completed
-  failed, // Failed
-  canceled, // Canceled
-  skipped, // Skipped
+  pending, // 待执行
+  running, // 运行中
+  completed, // 已完成
+  failed, // 失败
+  canceled, // 已取消
+  skipped, // 已跳过
 }
-// Task execution result model
+
+/// 任务执行结果模型
 class TaskExecutionResult {
-  final String id; // Result ID
-  final String taskId; // Task ID
-  final DateTime startTime; // Start time
-  final DateTime endTime; // End time
-  final TaskExecutionStatus status; // Execution status
-  final String resultMessage; // Result message
-  final int exitCode; // Exit code
-  final String logPath; // Log path
-  final Map<String, dynamic> metrics; // Metrics
+  final String id; // 结果 ID
+  final String taskId; // 任务 ID
+  final DateTime startTime; // 开始时间
+  final DateTime? endTime; // 结束时间
+  final TaskExecutionStatus status; // 执行状态
+  final String? resultMessage; // 结果消息
+  final int? exitCode; // 退出码
+  final String? logPath; // 日志路径
+  final Map<String, dynamic>? metrics; // 指标
+
   TaskExecutionResult({
     required this.id,
     required this.taskId,
@@ -74,45 +117,115 @@ class TaskExecutionResult {
     this.logPath,
     this.metrics,
   });
+
+  /// 从 JSON 构建 TaskExecutionResult 对象
+  factory TaskExecutionResult.fromJson(Map<String, dynamic> json) {
+    return TaskExecutionResult(
+      id: json['id'],
+      taskId: json['taskId'],
+      startTime: DateTime.parse(json['startTime']),
+      endTime: json['endTime'] != null ? DateTime.parse(json['endTime']) : null,
+      status: TaskExecutionStatus.values.byName(json['status']),
+      resultMessage: json['resultMessage'],
+      exitCode: json['exitCode'],
+      logPath: json['logPath'],
+      metrics: json['metrics'],
+    );
+  }
+
+  /// 转换为 JSON 格式
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'taskId': taskId,
+      'startTime': startTime.toIso8601String(),
+      'endTime': endTime?.toIso8601String(),
+      'status': status.name,
+      'resultMessage': resultMessage,
+      'exitCode': exitCode,
+      'logPath': logPath,
+      'metrics': metrics,
+    };
+  }
 }
-// Task dependency model
+
+/// 任务依赖模型
 class TaskDependency {
-  final String taskId; // Dependency task ID
-  final bool waitForCompletion; // Wait for completion
-  final bool continueOnFailure; // Continue on failure
+  final String taskId; // 依赖任务 ID
+  final bool waitForCompletion; // 是否等待完成
+  final bool continueOnFailure; // 失败时是否继续
+
   TaskDependency({
     required this.taskId,
     this.waitForCompletion = true,
     this.continueOnFailure = false,
   });
+
+  /// 从 JSON 构建 TaskDependency 对象
+  factory TaskDependency.fromJson(Map<String, dynamic> json) {
+    return TaskDependency(
+      taskId: json['taskId'],
+      waitForCompletion: json['waitForCompletion'] ?? true,
+      continueOnFailure: json['continueOnFailure'] ?? false,
+    );
+  }
+
+  /// 转换为 JSON 格式
+  Map<String, dynamic> toJson() {
+    return {
+      'taskId': taskId,
+      'waitForCompletion': waitForCompletion,
+      'continueOnFailure': continueOnFailure,
+    };
+  }
 }
-// Task trigger model
+
+/// 任务触发器模型
 class TaskTrigger {
-  final String type; // Trigger type
-  final Map<String, dynamic> parameters; // Trigger parameters
+  final String type; // 触发器类型
+  final Map<String, dynamic> parameters; // 触发器参数
+
   TaskTrigger({
     required this.type,
     required this.parameters,
   });
+
+  /// 从 JSON 构建 TaskTrigger 对象
+  factory TaskTrigger.fromJson(Map<String, dynamic> json) {
+    return TaskTrigger(
+      type: json['type'],
+      parameters: json['parameters'],
+    );
+  }
+
+  /// 转换为 JSON 格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type,
+      'parameters': parameters,
+    };
+  }
 }
-// Scheduled task model
+
+/// 计划任务模型
 class ScheduledTask {
-  final String id; // Task ID
-  final String name; // Task name
-  final String description; // Task description
-  final bool enabled; // Is enabled
-  final TaskSchedule schedule; // Task schedule
-  final List<TaskTrigger> triggers; // Task triggers
-  final List<TaskDependency> dependencies; // Task dependencies
-  final String action; // Action to execute
-  final String arguments; // Action arguments
-  final String workingDirectory; // Working directory
-  final String userAccount; // User account
-  final bool hidden; // Is hidden
-  final List<String> tags; // Task tags
-  final DateTime createdAt; // Created at
-  final DateTime updatedAt; // Updated at
-  final TaskExecutionResult lastExecutionResult; // Last execution result
+  final String id; // 任务 ID
+  final String name; // 任务名称
+  final String description; // 任务描述
+  final bool enabled; // 是否启用
+  final TaskSchedule schedule; // 任务调度
+  final List<TaskTrigger> triggers; // 任务触发器
+  final List<TaskDependency> dependencies; // 任务依赖
+  final String action; // 执行动作
+  final String? arguments; // 动作参数
+  final String? workingDirectory; // 工作目录
+  final String? userAccount; // 用户账户
+  final bool hidden; // 是否隐藏
+  final List<String> tags; // 任务标签
+  final DateTime createdAt; // 创建时间
+  final DateTime updatedAt; // 更新时间
+  final TaskExecutionResult? lastExecutionResult; // 上次执行结果
+
   ScheduledTask({
     required this.id,
     required this.name,
@@ -131,16 +244,62 @@ class ScheduledTask {
     required this.updatedAt,
     this.lastExecutionResult,
   });
+
+  /// 从 JSON 构建 ScheduledTask 对象
+  factory ScheduledTask.fromJson(Map<String, dynamic> json) {
+    return ScheduledTask(
+      id: json['id'],
+      name: json['name'],
+      description: json['description'],
+      enabled: json['enabled'],
+      schedule: TaskSchedule.fromJson(json['schedule']),
+      triggers: (json['triggers'] as List).map((trigger) => TaskTrigger.fromJson(trigger)).toList(),
+      dependencies: (json['dependencies'] as List).map((dep) => TaskDependency.fromJson(dep)).toList(),
+      action: json['action'],
+      arguments: json['arguments'],
+      workingDirectory: json['workingDirectory'],
+      userAccount: json['userAccount'],
+      hidden: json['hidden'] ?? false,
+      tags: List<String>.from(json['tags'] ?? []),
+      createdAt: DateTime.parse(json['createdAt']),
+      updatedAt: DateTime.parse(json['updatedAt']),
+      lastExecutionResult: json['lastExecutionResult'] != null ? TaskExecutionResult.fromJson(json['lastExecutionResult']) : null,
+    );
+  }
+
+  /// 转换为 JSON 格式
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'enabled': enabled,
+      'schedule': schedule.toJson(),
+      'triggers': triggers.map((trigger) => trigger.toJson()).toList(),
+      'dependencies': dependencies.map((dep) => dep.toJson()).toList(),
+      'action': action,
+      'arguments': arguments,
+      'workingDirectory': workingDirectory,
+      'userAccount': userAccount,
+      'hidden': hidden,
+      'tags': tags,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
+      'lastExecutionResult': lastExecutionResult?.toJson(),
+    };
+  }
 }
-// Task execution log model
+
+/// 任务执行日志模型
 class TaskExecutionLog {
-  final String id; // Log ID
-  final String taskId; // Task ID
-  final String executionId; // Execution ID
-  final DateTime timestamp; // Timestamp
-  final String level; // Log level
-  final String message; // Log message
-  final String details; // Log details
+  final String id; // 日志 ID
+  final String taskId; // 任务 ID
+  final String executionId; // 执行 ID
+  final DateTime timestamp; // 时间戳
+  final String level; // 日志级别
+  final String message; // 日志消息
+  final String? details; // 日志详情
+
   TaskExecutionLog({
     required this.id,
     required this.taskId,
@@ -150,14 +309,42 @@ class TaskExecutionLog {
     required this.message,
     this.details,
   });
+
+  /// 从 JSON 构建 TaskExecutionLog 对象
+  factory TaskExecutionLog.fromJson(Map<String, dynamic> json) {
+    return TaskExecutionLog(
+      id: json['id'],
+      taskId: json['taskId'],
+      executionId: json['executionId'],
+      timestamp: DateTime.parse(json['timestamp']),
+      level: json['level'],
+      message: json['message'],
+      details: json['details'],
+    );
+  }
+
+  /// 转换为 JSON 格式
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'taskId': taskId,
+      'executionId': executionId,
+      'timestamp': timestamp.toIso8601String(),
+      'level': level,
+      'message': message,
+      'details': details,
+    };
+  }
 }
-// Task category model
+
+/// 任务分类模型
 class TaskCategory {
-  final String id; // Category ID
-  final String name; // Category name
-  final String description; // Category description
-  final String icon; // Category icon
-  final int taskCount; // Task count
+  final String id; // 分类 ID
+  final String name; // 分类名称
+  final String description; // 分类描述
+  final String icon; // 分类图标
+  final int taskCount; // 任务数量
+
   TaskCategory({
     required this.id,
     required this.name,
@@ -165,22 +352,47 @@ class TaskCategory {
     required this.icon,
     this.taskCount = 0,
   });
+
+  /// 从 JSON 构建 TaskCategory 对象
+  factory TaskCategory.fromJson(Map<String, dynamic> json) {
+    return TaskCategory(
+      id: json['id'],
+      name: json['name'],
+      description: json['description'],
+      icon: json['icon'],
+      taskCount: json['taskCount'] ?? 0,
+    );
+  }
+
+  /// 转换为 JSON 格式
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'icon': icon,
+      'taskCount': taskCount,
+    };
+  }
 }
-// Task priority enumeration
+
+/// 任务优先级枚举
 enum TaskPriority {
-  low, // Low priority
-  normal, // Normal priority
-  high, // High priority
-  critical, // Critical priority
+  low, // 低优先级
+  normal, // 正常优先级
+  high, // 高优先级
+  critical, // 紧急优先级
 }
-// Task execution context model
+
+/// 任务执行上下文模型
 class TaskExecutionContext {
-  final String executionId; // Execution ID
-  final String taskId; // Task ID
-  final DateTime startTime; // Start time
-  final Map<String, dynamic> environment; // Environment variables
-  final Map<String, dynamic> parameters; // Execution parameters
-  final String workingDirectory; // Working directory
+  final String executionId; // 执行 ID
+  final String taskId; // 任务 ID
+  final DateTime startTime; // 开始时间
+  final Map<String, dynamic> environment; // 环境变量
+  final Map<String, dynamic> parameters; // 执行参数
+  final String workingDirectory; // 工作目录
+
   TaskExecutionContext({
     required this.executionId,
     required this.taskId,
@@ -189,4 +401,28 @@ class TaskExecutionContext {
     this.parameters = const {},
     required this.workingDirectory,
   });
+
+  /// 从 JSON 构建 TaskExecutionContext 对象
+  factory TaskExecutionContext.fromJson(Map<String, dynamic> json) {
+    return TaskExecutionContext(
+      executionId: json['executionId'],
+      taskId: json['taskId'],
+      startTime: DateTime.parse(json['startTime']),
+      environment: Map<String, dynamic>.from(json['environment'] ?? {}),
+      parameters: Map<String, dynamic>.from(json['parameters'] ?? {}),
+      workingDirectory: json['workingDirectory'],
+    );
+  }
+
+  /// 转换为 JSON 格式
+  Map<String, dynamic> toJson() {
+    return {
+      'executionId': executionId,
+      'taskId': taskId,
+      'startTime': startTime.toIso8601String(),
+      'environment': environment,
+      'parameters': parameters,
+      'workingDirectory': workingDirectory,
+    };
+  }
 }

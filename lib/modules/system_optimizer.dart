@@ -1,8 +1,8 @@
 // 文件名:system_optimizer.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-03
+// 更新日期: 2025-12-14
 // 作者: Sut
-// 描述: 系统优化模块锛岀敤浜庝紭鍖栫郴缁熻缃拰性能
+// 描述: 系统优化模块，用于优化系统配置和性能
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';
@@ -429,16 +429,16 @@ class SystemOptimizer {
       return [
         OptimizationSuggestion(
           id: '1',
-          title: '优化启动椤,
-          description: '绂佺敤涓嶅繀瑕佺殑启动椤瑰彲浠姞蹇郴缁熷惎鍔熷害',
+          title: '优化启动项',
+          description: '禁用不需要的启动项可以加速系统启动速度',
           impactLevel: 3,
           isApplied: false,
           category: 'startup',
         ),
         OptimizationSuggestion(
           id: '2',
-          title: '璋冩暣瑙嗚鏁堟灉',
-          description: '闄嶄綆瑙嗚鏁堟灉鍙互鎻愰珮系统性能',
+          title: '调整视觉效果',
+          description: '降低视觉效果可以提升系统性能',
           impactLevel: 2,
           isApplied: false,
           category: 'visual',
@@ -523,7 +523,7 @@ class SystemOptimizer {
       }
       return OptimizationResult(
         success: true,
-        message: '启动椤逛紭鍖栧畬鎴愶, 鍏变紭鍖$optimizedCount 涓惎鍔',
+        message: '启动项优化完成，共优化$optimizedCount 个启动项',
         optimizedCount: optimizedCount,
         beforeScore: 80,
         afterScore: 85,
@@ -534,7 +534,7 @@ class SystemOptimizer {
           'Failed to optimize startup items: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '启动椤逛紭鍖栧璐 $e',
+        message: '启动项优化失败: $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -550,7 +550,7 @@ class SystemOptimizer {
       final result = await _memoryCleaner.cleanupMemory(CleanupLevel.medium);
       return OptimizationResult(
         success: result.success,
-        message: '内存清理瀹屾垚锛岄噴鏀句簡 ${result.freedMemory ~/ (1024 * 1024)} MB 内存',
+        message: '内存清理完成，释放了 ${result.freedMemory ~/ (1024 * 1024)} MB 内存',
         optimizedCount: result.success  1 : 0,
         beforeScore: 80,
         afterScore: 85,
@@ -586,7 +586,7 @@ class SystemOptimizer {
       return OptimizationResult(
         success: true,
         message:
-            '系统清理瀹屾垚锛屽叡清理 ${result.successCount} 涓枃浠讹, 释放浜${result.freedSpace ~/ (1024 * 1024)} MB 绌洪棿',
+            '系统清理完成，共清理 ${result.successCount} 个文件，释放了${result.freedSpace ~/ (1024 * 1024)} MB 空间',
         optimizedCount: result.successCount,
         beforeScore: 80,
         afterScore: 85,
@@ -622,7 +622,7 @@ class SystemOptimizer {
       await setVisualEffectsSettings(minimalSettings);
       return OptimizationResult(
         success: true,
-        message: '瑙嗚鏁堟灉璋冩暣瀹屾垚锛屽凡设置涓烘渶浣虫兘妯紡',
+        message: '视觉效果调整完成，已设置为最佳性能模式',
         optimizedCount: 1,
         beforeScore: 80,
         afterScore: 85,
@@ -633,7 +633,7 @@ class SystemOptimizer {
           'Failed to adjust visual effects: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '瑙嗚鏁堟灉璋冩暣错误: $e',
+        message: '视觉效果调整错误: $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
