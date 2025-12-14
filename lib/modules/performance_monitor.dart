@@ -1,7 +1,7 @@
-// 文件名:performance_monitor.dart
+// 文件�?performance_monitor.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 性能监控模块，用于实时监控系统性能数据
 import 'dart:async';
 import 'dart:io';
@@ -232,7 +232,7 @@ class PerformanceMonitor {
         final usedVirtual = totalVirtual - availableVirtual;
         // Calculate usage percentage
         final usage =
-            totalPhysical > 0 ? (usedPhysical / totalPhysical) * 100 : 0.0;
+            totalPhysical > 0 ? (usedPhysical / totalPhysical) * 100 ? : 0.0;
         return MemoryPerformanceData(
           totalPhysical: totalPhysical,
           usedPhysical: usedPhysical,

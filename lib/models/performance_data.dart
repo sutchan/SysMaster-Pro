@@ -1,7 +1,7 @@
-// 文件名:performance_data.dart
+// 文件�?performance_data.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作者: Sut
+// 作�? Sut
 // 描述: 性能数据相关模型，包括CPU、内存、磁盘和网络性能数据
 
 // CPU性能数据模型
@@ -10,13 +10,13 @@ class CpuPerformanceData {
   final double usage;
   // 各个核心的使用率
   final List<double> coreUsages;
-  // CPU温度（摄氏度）
+  // CPU温度（摄氏度�?
   final double temperature;
-  // CPU频率（Hz）
+  // CPU频率（Hz�?
   final int frequency;
-  // 数据收集开始时间
+  // 数据收集开始时�?
   final DateTime startTime;
-  // 数据收集时间戳
+  // 数据收集时间�?
   final DateTime timestamp;
 
   CpuPerformanceData({
@@ -31,21 +31,21 @@ class CpuPerformanceData {
 
 // 内存性能数据模型
 class MemoryPerformanceData {
-  // 总物理内存（字节）
+  // 总物理内存（字节�?
   final int totalPhysical;
-  // 已使用物理内存（字节）
+  // 已使用物理内存（字节�?
   final int usedPhysical;
   // 可用物理内存（字节）
   final int availablePhysical;
-  // 总虚拟内存（字节）
+  // 总虚拟内存（字节�?
   final int totalVirtual;
-  // 已使用虚拟内存（字节）
+  // 已使用虚拟内存（字节�?
   final int usedVirtual;
   // 可用虚拟内存（字节）
   final int availableVirtual;
   // 内存使用率百分比
   final double usage;
-  // 数据收集时间戳
+  // 数据收集时间�?
   final DateTime timestamp;
 
   MemoryPerformanceData({
@@ -62,17 +62,17 @@ class MemoryPerformanceData {
 
 // 磁盘性能数据模型
 class DiskPerformanceData {
-  // 驱动器盘符（例如：C:）
+  // 驱动器盘符（例如：C:�?
   final String driveLetter;
   // 磁盘读取速度（MB/秒）
   final double readSpeed;
   // 磁盘写入速度（MB/秒）
   final double writeSpeed;
-  // 每秒输入输出操作数
+  // 每秒输入输出操作�?
   final int iops;
   // 磁盘使用率百分比
   final double utilization;
-  // 数据收集时间戳
+  // 数据收集时间�?
   final DateTime timestamp;
 
   DiskPerformanceData({
@@ -95,7 +95,7 @@ class NetworkPerformanceData {
   final double uploadSpeed;
   // 网络使用率百分比
   final double utilization;
-  // 数据收集时间戳
+  // 数据收集时间�?
   final DateTime timestamp;
 
   NetworkPerformanceData({
@@ -117,9 +117,9 @@ class SystemPerformanceOverview {
   final List<DiskPerformanceData> disks;
   // 网络性能数据列表
   final List<NetworkPerformanceData> networks;
-  // 数据收集开始时间
+  // 数据收集开始时�?
   final DateTime startTime;
-  // 数据收集时间戳
+  // 数据收集时间�?
   final DateTime timestamp;
 
   SystemPerformanceOverview({
@@ -136,11 +136,11 @@ class SystemPerformanceOverview {
 class PerformanceHistoryData {
   // 性能数据类型
   final PerformanceDataType type;
-  // 性能数据点列表
+  // 性能数据点列�?
   final List<PerformanceDataPoint> dataPoints;
-  // 数据收集间隔（秒）
+  // 数据收集间隔（秒�?
   final int interval;
-  // 历史数据的时间范围
+  // 历史数据的时间范�?
   final Duration timeRange;
 
   PerformanceHistoryData({
@@ -161,11 +161,11 @@ enum PerformanceDataType {
   networkUpload,   // 网络上传
 }
 
-// 性能数据点模型
+// 性能数据点模�?
 class PerformanceDataPoint {
-  // 数据值
+  // 数据�?
   final double value;
-  // 数据时间戳
+  // 数据时间�?
   final DateTime timestamp;
 
   PerformanceDataPoint({
@@ -182,7 +182,7 @@ class SystemLoad {
   final double load5m;
   // 15分钟系统平均负载
   final double load15m;
-  // 数据收集时间戳
+  // 数据收集时间�?
   final DateTime timestamp;
 
   SystemLoad({

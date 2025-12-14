@@ -1,30 +1,30 @@
-// 文件名:settings.dart
+// 文件�?settings.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作者: Sut
-// 描述: 应用设置相关数据模型，包括自动启动、实时监控、通知等设置
+// 作�? Sut
+// 描述: 应用设置相关数据模型，包括自动启动、实时监控、通知等设�?
 
 class AppSettings {
   // 自动启动
   bool autoStart;
   // 实时监控
   bool realTimeMonitoring;
-  // 通知启用状态
-  bool notificationsEnabled; // 通知开关
+  // 通知启用状�?
+  bool notificationsEnabled; // 通知开�?
   // 主题模式
-  String themeMode; // 可选值: light, dark, system
+  String themeMode; // 可选�? light, dark, system
   // 语言设置
-  String language; // 可选值: zh, en, etc.
-  // 日志启用状态
-  bool loggingEnabled; // 日志记录开关
+  String language; // 可选�? zh, en, etc.
+  // 日志启用状�?
+  bool loggingEnabled; // 日志记录开�?
   // 日志级别
-  String logLevel; // 可选值: debug, info, warning, error, critical
-  // 自动清理启用状态
-  bool autoCleanupEnabled; // 自动清理开关
-  // 自动清理间隔（天）
+  String logLevel; // 可选�? debug, info, warning, error, critical
+  // 自动清理启用状�?
+  bool autoCleanupEnabled; // 自动清理开�?
+  // 自动清理间隔（天�?
   int autoCleanupInterval; // 自动清理间隔天数
-  // 性能提示启用状态
-  bool performanceTipsEnabled; // 性能提示开关
+  // 性能提示启用状�?
+  bool performanceTipsEnabled; // 性能提示开�?
 
   AppSettings({
     required this.autoStart,

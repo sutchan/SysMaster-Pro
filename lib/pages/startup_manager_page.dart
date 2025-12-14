@@ -1,7 +1,7 @@
-// 文件名:startup_manager_page.dart
+// 文件�?startup_manager_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-04
-// 作者: Sut
+// 作�? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +9,7 @@ import '../providers/startup_manager_provider.dart';
 import '../models/startup_app.dart';
 // 启动绠悊页面锛岀敤浜庣鐞嗙郴缁熷惎鍔
 class StartupManagerPage extends StatefulWidget {
-  const StartupManagerPage({Key key}) : super(key: key);
+  const StartupManagerPage({Key? key}) : super(key: key);
   @override
   State<StartupManagerPage> createState() => _StartupManagerPageState();
 }
@@ -40,7 +40,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
             : startupApps.isEmpty
                  const Center(
                     child: Text(
-                      '鏈娴嬪埌启动椤,
+                      '鏈娴嬪埌启动�?
                       style: TextStyle(color: Colors.white54, fontSize: 16),
                     ),
                   )
@@ -66,7 +66,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
       child: Row(
         children: [
-          // 应用鍥炬爣鍗犱綅绗
+          // 应用鍥炬爣鍗犱綅�?
           Container(
             width: 48,
             height: 48,
@@ -101,7 +101,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (app.arguments != null && app.arguments!.isNotEmpty)
+                if (app.arguments.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
@@ -117,10 +117,10 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
             ),
           ),
           const SizedBox(width: 16),
-          // 操作鎸夐挳
+          // 操作鎸夐�?
           Column(
             children: [
-              // 鍚敤/绂佺敤寮鍏
+              // 鍚敤/绂佺敤寮�?
               Switch(
                 value: app.isEnabled,
                 onChanged: (value) {
@@ -132,13 +132,13 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                 inactiveThumbColor: const Color(0xFFA0A0B0),
               ),
               const SizedBox(height: 8),
-              // 删除鎸夐挳
+              // 删除鎸夐�?
               IconButton(
                 icon: const Icon(Icons.delete, color: Colors.redAccent),
                 onPressed: () {
                   _showDeleteConfirmationDialog(app);
                 },
-                tooltip: '删除启动椤,
+                tooltip: '删除启动�?
               ),
             ],
           ),
@@ -153,11 +153,11 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2E),
         title: const Text(
-          '纭删除',
+          '确认删除',
           style: TextStyle(color: Colors.white),
         ),
         content: Text(
-          '确认瑕佸垹闄惎鍔 "${app.name.isNotEmpty  app.name : app.executable.split('\\').last}" 鍚楋紵',
+          '确认要删除启动项 "${app.name.isNotEmpty ? app.name : app.executable.split('\').last}" �?',
           style: const TextStyle(color: Colors.white54),
         ),
         actions: [

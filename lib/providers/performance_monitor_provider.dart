@@ -1,8 +1,8 @@
-// 文件名:performance_monitor_provider.dart
+// 文件�?performance_monitor_provider.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-10
-// 作者: Sut
-// 描述: 性能监控鎻愪緵鑰咃, 鐢簬绠悊性能监控数据鐨勭状态
+// 作�? Sut
+// 描述: 性能监控鎻愪緵鑰�? 鐢簬绠悊性能监控数据鐨勭状�?
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../modules/log_manager.dart';
@@ -30,14 +30,14 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   bool get isMonitoring => _isMonitoring;
   // 鏄惁姝湪加载
   bool get isLoading => _isLoading;
-  // 性能数据娴佽闃
+  // 性能数据娴佽�?
   StreamSubscription<Map<String, dynamic>> _performanceStreamSubscription;
-  // 寮濮嬬洃鎺
+  // 寮濮嬬洃�?
   void startMonitoring() {
     if (_isMonitoring) return;
     _isMonitoring = true;
     _performanceService.startMonitoring();
-    // 璁槄性能数据娴
+    // 璁槄性能数据�?
     _performanceStreamSubscription =
         _performanceService.performanceStream.listen((data) {
       _performanceData = data;
@@ -55,7 +55,7 @@ class PerformanceMonitorProvider extends ChangeNotifier {
     _performanceStreamSubscription = null;
     notifyListeners();
   }
-  // 鍒囨崲监控状态
+  // 鍒囨崲监控状�?
   void toggleMonitoring() {
     if (_isMonitoring) {
       stopMonitoring();
@@ -68,17 +68,17 @@ class PerformanceMonitorProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      // 寮濮嬬洃鎺
+      // 寮濮嬬洃�?
       startMonitoring();
     } catch (e) {
       // 处理初始鍖栭敊璇
-      LogManager().logError('初始鍖栨兘监控错误: $e', 'PerformanceMonitorProvider');
+      LogManager().logError('初始鍖栨兘监控错�? $e', 'PerformanceMonitorProvider');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
-  // 释放璧勬簮
+  // 释放璧勬�?
   @override
   void dispose() {
     stopMonitoring();

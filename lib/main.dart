@@ -1,11 +1,10 @@
 // 文件 main.dart
 // 版本: 1.0.10
-// 更新日期: 2025-12-05
-// 描述: SysMaster-Pro 应用绋嬪簭涓诲叆鍙枃浠讹, 璐熻矗应用初始鍖栧拰页面璺敱
+// 更新日期: 2025-12-14
+// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'providers/startup_manager_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/performance_monitor_provider.dart';
@@ -28,7 +27,7 @@ void main() {
   runApp(const MyApp());
 }
 class MyApp extends StatelessWidget {
-  const MyApp({Key key}) : super(key: key);
+  const MyApp({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -53,7 +52,7 @@ class MyApp extends StatelessWidget {
             default:
               appThemeMode = PlatformDispatcher.instance.platformBrightness ==
                       Brightness.dark
-                   AppThemeMode.dark
+                  ? AppThemeMode.dark
                   : AppThemeMode.light;
               break;
           }
@@ -64,7 +63,7 @@ class MyApp extends StatelessWidget {
             theme: AppTheme.getThemeData(AppThemeMode.light),
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
             themeMode: appThemeMode == AppThemeMode.light
-                 ThemeMode.light
+                ? ThemeMode.light
                 : ThemeMode.dark,
             home: const MainScreen(),
             localizationsDelegates: const [
@@ -83,7 +82,7 @@ class MyApp extends StatelessWidget {
   }
 }
 class MainScreen extends StatefulWidget {
-  const MainScreen({Key key}) : super(key: key);
+  const MainScreen({Key? key}) : super(key: key);
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
@@ -96,13 +95,13 @@ class _MainScreenState extends State<MainScreen> {
   }
   Future<void> _initializeApp() async {
     try {
-      // 初始鍖栨棩蹇楃鐞嗗櫒
+      // 初始化日志管理器
       final logManager = LogManager();
       await logManager.initialize();
-      await logManager.logInfo('SysMaster-Pro 应用绋嬪簭启动', 'MainApp');
+      await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('应用绋嬪簭初始鍖栧璐 $e', 'MainApp');
+      await logManager.logError('应用程序初始化失�?$e', 'MainApp');
     }
   }
   void _onItemSelected(int index) {
@@ -112,7 +111,7 @@ class _MainScreenState extends State<MainScreen> {
   }
   @override
   void dispose() {
-    // 释放鏃織绠悊鍣祫婧愶, 取消瀹氭椂器
+    // 释放日志管理器资�? 取消定时�?
     final logManager = LogManager();
     logManager.dispose();
     super.dispose();

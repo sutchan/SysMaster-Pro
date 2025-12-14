@@ -1,7 +1,7 @@
-// 文件名: side_navigation.dart
+// 文件�? side_navigation.dart
 // 版本: 1.0.10
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 侧边导航组件，提供应用程序的主要导航功能
 
 import 'package:flutter/material.dart';
@@ -15,8 +15,7 @@ class SideNavigation extends StatelessWidget {
   final Function(int) onItemSelected;
   // 是否在手机上显示侧边导航
   final bool showSideNavOnMobile;
-  // 子组件
-  final Widget child;
+  // 子组�?  final Widget child;
 
   const SideNavigation({
     super.key,
@@ -30,10 +29,9 @@ class SideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      // 侧边导航栏宽度240px
+      // 侧边导航栏宽�?40px
       width: 240,
-      // 背景色
-      color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
+      // 背景�?      color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
       // 添加右侧边框
       decoration: BoxDecoration(
         border: Border(
@@ -51,9 +49,8 @@ class SideNavigation extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                // 仪表盘
-                _buildNavItem(
-                  context, 0, '仪表盘', Icons.dashboard, 'dashboard',
+                // 仪表�?                _buildNavItem(
+                  context, 0, '仪表�?, Icons.dashboard, 'dashboard',
                 ),
                 // 性能监控
                 _buildNavItem(
@@ -87,9 +84,8 @@ class SideNavigation extends StatelessWidget {
                 _buildNavItem(
                   context, 8, '清理历史', Icons.history, 'history',
                 ),
-                // 日志查看器
-                _buildNavItem(
-                  context, 9, '日志查看器', Icons.description, 'logs',
+                // 日志查看�?                _buildNavItem(
+                  context, 9, '日志查看�?, Icons.description, 'logs',
                 ),
                 // 设置
                 _buildNavItem(
@@ -122,7 +118,7 @@ class SideNavigation extends StatelessWidget {
     return GestureDetector(
       onTap: () => onItemSelected(index),
       child: Container(
-        // 瀵艰埅椤归珮搴8px
+        // 瀵艰埅椤归珮�?px
         height: 48,
         // 选中状态背景色
         color: isSelected
@@ -134,8 +130,7 @@ class SideNavigation extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            // 鍥炬爣
-            Icon(
+            // 鍥炬�?            Icon(
               icon,
               size: 20,
               color: isSelected
@@ -146,8 +141,7 @@ class SideNavigation extends StatelessWidget {
                       ? AppTheme.darkSecondaryTextColor
                       : AppTheme.lightSecondaryTextColor),
             ),
-            // 闂磋窛
-            const SizedBox(width: 12),
+            // 闂磋�?            const SizedBox(width: 12),
             // 鏍囬
             Text(
               title,

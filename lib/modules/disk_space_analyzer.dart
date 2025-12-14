@@ -1,7 +1,7 @@
-// 文件名:disk_space_analyzer.dart
+// 文件�?disk_space_analyzer.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 磁盘空间分析模块，用于分析和管理磁盘空间
 import 'dart:async';
 import 'dart:io';

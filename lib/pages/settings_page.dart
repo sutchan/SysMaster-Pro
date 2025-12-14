@@ -1,7 +1,7 @@
-// 文件名:settings_page.dart
+// 文件�?settings_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 设置页面，用于配置系统优化应用的各种设置
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -25,7 +25,7 @@ class SettingsPage extends StatelessWidget {
               // 系统设置
               _buildSectionTitle('系统设置'),
               _buildSwitchListTile(
-                title: '开机自启',
+                title: '开机自�?,
                 value: settings.autoStart,
                 onChanged: (value) => settingsProvider.updateAutoStart(value),
                 context: context,
@@ -115,7 +115,7 @@ class SettingsPage extends StatelessWidget {
               ),
               ListTile(
                 title: const Text('自动清理间隔'),
-                subtitle: Text('自动清理间隔: ${settings.autoCleanupInterval} 天'),
+                subtitle: Text('自动清理间隔: ${settings.autoCleanupInterval} �?),
                 trailing: SizedBox(
                   width: 150,
                   child: Slider(
@@ -123,7 +123,7 @@ class SettingsPage extends StatelessWidget {
                     min: 1,
                     max: 30,
                     divisions: 29,
-                    label: '${settings.autoCleanupInterval} 天',
+                    label: '${settings.autoCleanupInterval} �?,
                     onChanged: (value) => settingsProvider.updateAutoCleanupInterval(value.toInt()),
                   ),
                 ),
@@ -142,8 +142,8 @@ class SettingsPage extends StatelessWidget {
               
               const SizedBox(height: 20),
               
-              // 问题与诊断设置
-              _buildSectionTitle('问题与诊断'),
+              // 问题与诊断设�?
+              _buildSectionTitle('问题与诊�?),
               _buildSwitchListTile(
                 title: '启用问题报告',
                 value: settings.problemReportingEnabled,
@@ -163,7 +163,7 @@ class SettingsPage extends StatelessWidget {
                 context: context,
               ),
               _buildButtonListTile(
-                title: '检查更新',
+                title: '检查更�?,
                 onPressed: () => _checkForUpdates(context),
                 icon: Icons.system_update,
                 context: context,
@@ -221,7 +221,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
   
-  // 构建下拉选择列表项
+  // 构建下拉选择列表�?
   Widget _buildDropdownListTile({
     required String title,
     required String value,
@@ -244,7 +244,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
   
-  // 构建按钮列表项
+  // 构建按钮列表�?
   Widget _buildButtonListTile({
     required String title,
     required VoidCallback onPressed,
@@ -277,41 +277,41 @@ class SettingsPage extends StatelessWidget {
     Future.delayed(const Duration(seconds: 1), () {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('诊断报告已生成，可在应用目录下查看'),
+          content: Text('诊断报告已生成，可在应用目录下查�?),
           duration: Duration(seconds: 3),
         ),
       );
     });
   }
   
-  // 检查更新
+  // 检查更�?
   void _checkForUpdates(BuildContext context) {
     // 这里可以添加检查更新的逻辑
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('正在检查更新...'),
+        content: Text('正在检查更�?..'),
         duration: Duration(seconds: 2),
       ),
     );
-    // 模拟检查更新
+    // 模拟检查更�?
     Future.delayed(const Duration(seconds: 1), () {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('当前已是最新版本'),
+          content: Text('当前已是最新版�?),
           duration: Duration(seconds: 2),
         ),
       );
     });
   }
   
-  // 显示恢复默认设置确认对话框
+  // 显示恢复默认设置确认对话�?
   void _showResetConfirmationDialog(BuildContext context, SettingsProvider settingsProvider) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('确认恢复默认设置'),
-          content: const Text('确定要恢复所有设置为默认值吗？此操作不可撤销。'),
+          content: const Text('确定要恢复所有设置为默认值吗？此操作不可撤销�?),
           actions: [
             TextButton(
               onPressed: () {
@@ -326,7 +326,7 @@ class SettingsPage extends StatelessWidget {
                 // 显示恢复成功提示
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('设置已恢复为默认值'),
+                    content: Text('设置已恢复为默认�?),
                     duration: Duration(seconds: 2),
                   ),
                 );

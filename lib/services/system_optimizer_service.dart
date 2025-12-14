@@ -1,11 +1,10 @@
-// 文件名: system_optimizer_service.dart
+// 文件�? system_optimizer_service.dart
 // 版本: 1.0.10
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 系统优化服务，用于优化启动项、系统服务、网络和系统设置
 import '../models/system_optimization.dart';
-// 系统优化服务，用于优化系统各项设置
-// 实现了单例模式，提供系统优化相关功能
+// 系统优化服务，用于优化系统各项设�?// 实现了单例模式，提供系统优化相关功能
 class SystemOptimizerService {
   static final SystemOptimizerService _instance =
       SystemOptimizerService._internal();
@@ -13,17 +12,15 @@ class SystemOptimizerService {
   factory SystemOptimizerService() {
     return _instance;
   }
-  // 私有构造函数
-  SystemOptimizerService._internal();
-  // 优化启动项
-  // 禁用不必要的启动项，提高系统启动速度
+  // 私有构造函�?  SystemOptimizerService._internal();
+  // 优化启动�?  // 禁用不必要的启动项，提高系统启动速度
   Future<OptimizationResult> optimizeStartupItems(
       List<StartupApp> items) async {
     // 模拟优化过程
     await Future.delayed(const Duration(seconds: 2));
     return OptimizationResult(
       success: true,
-      message: '启动项优化完成',
+      message: '启动项优化完�?,
       optimizedCount: items.length,
       beforeScore: 65,
       afterScore: 85,
@@ -31,13 +28,13 @@ class SystemOptimizerService {
     );
   }
   // 优化系统服务
-  // 绂佺敤鎴栬皟鏁翠笉蹇呰鐨勭郴缁熸湇鍔, 释放系统璧勬簮
+  // 绂佺敤鎴栬皟鏁翠笉蹇呰鐨勭郴缁熸湇鍔, 释放系统璧勬�?
   Future<OptimizationResult> optimizeServices(List<ServiceItem> items) async {
     // 妯嫙优化杩囩
     await Future.delayed(const Duration(seconds: 3));
     return OptimizationResult(
       success: true,
-      message: '系统服务优化瀹屾垚',
+      message: '系统服务优化瀹屾�?,
       optimizedCount: items.length,
       beforeScore: 70,
       afterScore: 88,
@@ -51,7 +48,7 @@ class SystemOptimizerService {
     await Future.delayed(const Duration(seconds: 2));
     return OptimizationResult(
       success: true,
-      message: '网络设置优化瀹屾垚',
+      message: '网络设置优化瀹屾�?,
       optimizedCount: 5,
       beforeScore: 68,
       afterScore: 82,
@@ -59,13 +56,13 @@ class SystemOptimizerService {
     );
   }
   // 优化磁盘
-  // 清理磁盘纰庣墖锛屼紭鍖栫鐩樻兘
+  // 清理磁盘纰庣墖锛屼紭鍖栫鐩樻�?
   Future<OptimizationResult> optimizeDisk(String driveLetter) async {
     // 妯嫙优化杩囩
     await Future.delayed(const Duration(seconds: 4));
     return OptimizationResult(
       success: true,
-      message: '$driveLetter 磁盘优化瀹屾垚',
+      message: '$driveLetter 磁盘优化瀹屾�?,
       optimizedCount: 1,
       beforeScore: 72,
       afterScore: 90,
@@ -80,7 +77,7 @@ class SystemOptimizerService {
     await Future.delayed(const Duration(seconds: 3));
     return OptimizationResult(
       success: true,
-      message: '系统设置优化瀹屾垚',
+      message: '系统设置优化瀹屾�?,
       optimizedCount: categories.length,
       beforeScore: 75,
       afterScore: 87,
@@ -94,11 +91,9 @@ class SystemOptimizerService {
     await Future.delayed(const Duration(seconds: 2));
     return true;
   }
-  // 获取启动项列表
-  // 返回系统所有启动项，用于优化选择
+  // 获取启动项列�?  // 返回系统所有启动项，用于优化选择
   Future<List<StartupApp>> getStartupItems() async {
-    // 模拟获取启动项
-    await Future.delayed(const Duration(seconds: 1));
+    // 模拟获取启动�?    await Future.delayed(const Duration(seconds: 1));
     return [
       StartupApp(
         id: '1',
@@ -155,7 +150,7 @@ class SystemOptimizerService {
         id: '3',
         name: 'PrintSpooler',
         displayName: 'Print Spooler',
-        description: '管理所有本地和网络打印队列及打印作业',
+        description: '管理所有本地和网络打印队列及打印作�?,
         status: ServiceStatus.stopped,
         startupType: ServiceStartupType.manual,
         score: 40,
@@ -165,8 +160,7 @@ class SystemOptimizerService {
     ];
   }
   // 获取网络信息
-  // 返回当前网络状态和配置信息，用于网络优化
-  Future<NetworkInfo> getNetworkInfo() async {
+  // 返回当前网络状态和配置信息，用于网络优�?  Future<NetworkInfo> getNetworkInfo() async {
     // 模拟获取网络信息
     await Future.delayed(const Duration(seconds: 1));
     return NetworkInfo(
@@ -186,7 +180,7 @@ class SystemOptimizerService {
           speed: 867,
         ),
         NetworkAdapter(
-          name: '以太网',
+          name: '以太�?,
           description: 'Realtek PCIe GbE Family Controller',
           isEnabled: false,
           ipAddresses: [],
@@ -197,8 +191,7 @@ class SystemOptimizerService {
     );
   }
   // 获取系统设置
-  // 返回当前系统各项设置，用于系统优化
-  Future<SystemSettings> getSystemSettings() async {
+  // 返回当前系统各项设置，用于系统优�?  Future<SystemSettings> getSystemSettings() async {
     // 模拟获取系统设置
     await Future.delayed(const Duration(seconds: 1));
     return SystemSettings(
@@ -216,12 +209,12 @@ class SystemOptimizerService {
           PowerPlan(
             id: '1',
             name: '平衡',
-            description: '平衡性能和能源消耗',
+            description: '平衡性能和能源消�?,
           ),
           PowerPlan(
             id: '2',
             name: '高性能',
-            description: '优先考虑性能，消耗更多能源',
+            description: '优先考虑性能，消耗更多能�?,
           ),
           PowerPlan(
             id: '3',

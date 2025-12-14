@@ -1,13 +1,13 @@
-// 文件名:maintenance_result.dart
+// 文件�?maintenance_result.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者: Sut
+// 作�? Sut
 // 描述: 维护结果相关数据类型，包括维护状态、任务结果、报告格式等
 
 import 'dart:io';
 import 'dart:async';
 
-// 维护状态枚举
+// 维护状态枚�?
 enum MaintenanceStatus {
   // 成功
   success,
@@ -17,7 +17,7 @@ enum MaintenanceStatus {
   partialSuccess,
 }
 
-// 任务状态枚举
+// 任务状态枚�?
 enum TaskStatus {
   // 成功
   success,
@@ -45,7 +45,7 @@ class TaskResult {
   final String taskId;
   // 任务名称
   final String taskName;
-  // 任务状态
+  // 任务状�?
   final TaskStatus status;
   // 执行时长
   final Duration duration;
@@ -63,7 +63,7 @@ class TaskResult {
     this.errorMessage,
   });
 
-  // 创建任务结果的副本
+  // 创建任务结果的副�?
   TaskResult copyWith({
     String taskId,
     String taskName,
@@ -94,7 +94,7 @@ class MaintenanceResult {
   final String id;
   // 执行时间
   final DateTime timestamp;
-  // 维护状态
+  // 维护状�?
   final MaintenanceStatus status;
   // 任务结果列表
   final List<TaskResult> taskResults;
@@ -112,7 +112,7 @@ class MaintenanceResult {
     this.reportPath,
   });
 
-  // 创建维护结果的副本
+  // 创建维护结果的副�?
   MaintenanceResult copyWith({
     String id,
     DateTime timestamp,
@@ -137,7 +137,7 @@ class MaintenanceResult {
   }
 }
 
-// 维护结果管理器
+// 维护结果管理�?
 class MaintenanceResultManager {
   // 获取最近的维护结果
   Future<MaintenanceResult> getLatestResult() async {

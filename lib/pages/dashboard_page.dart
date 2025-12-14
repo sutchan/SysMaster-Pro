@@ -1,8 +1,8 @@
-// 文件名:dashboard_page.dart
+// 文件�?dashboard_page.dart
 // 版本: 1.0.9
 // 更新日期: 2025-12-05
-// 作者: Sut
-// 描述: SysMaster-Pro 仪表板板面, 展示系统概览性能指标和健康状态
+// 作�? Sut
+// 描述: SysMaster-Pro 仪表板板�? 展示系统概览性能指标和健康状�?
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -14,7 +14,7 @@ import '../widgets/card_widget.dart';
 import '../utils/theme_utils.dart';
 // 仪表鐩橀板闈
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({Key key}) : super(key: key);
+  const DashboardPage({Key? key}) : super(key: key);
   @override
   State<DashboardPage> createState() => _DashboardPageState();
 }
@@ -37,7 +37,7 @@ class _DashboardPageState extends State<DashboardPage> {
     'cpuModel': 'Intel Core i7-12700K',
     'uptime': '2h 30m',
   };
-  // 系统鍋悍状态
+  // 系统鍋悍状�?
   final Map<String, dynamic> _systemHealth = {
     'cpuTemperature': 45.5,
     'fanSpeed': 1500,
@@ -80,7 +80,7 @@ class _DashboardPageState extends State<DashboardPage> {
       final overview = await systemInfoService.getSystemOverview();
       final bootTime = await systemInfoService.getBootTime();
       final uptime = DateTime.now().difference(bootTime);
-      // 鑾峰彇CPU鍨嬪彿
+      // 鑾峰彇CPU鍨嬪�?
       final cpuResult =
           await Process.run('wmic', ['cpu', 'get', 'Name', '/format:list']);
       final cpuOutput = cpuResult.stdout.toString();
@@ -103,7 +103,7 @@ class _DashboardPageState extends State<DashboardPage> {
       await logManager.logError('更新系统概览数据错误: $e', 'DashboardPage');
     }
   }
-  // 更新系统鍋悍状态
+  // 更新系统鍋悍状�?
   Future<void> _updateSystemHealth() async {
     try {
       final systemInfoService = SystemInfoService();
@@ -171,7 +171,7 @@ class _DashboardPageState extends State<DashboardPage> {
             icon: Icons.info_outline,
           ),
           _buildOverviewItem(
-            title: 'CPU鍨嬪彿',
+            title: 'CPU鍨嬪�?,
             value: _systemOverview['cpuModel']  'Intel Core i7',
             icon: Icons.memory,
           ),
@@ -184,7 +184,7 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
     );
   }
-  // 构建概览椤
+  // 构建概览�?
   Widget _buildOverviewItem({
     required String title,
     required String value,
@@ -264,7 +264,7 @@ class _DashboardPageState extends State<DashboardPage> {
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Text(
-              '仪表鐩,
+              '仪表�?
               style: Theme.of(context).textTheme.headlineLarge,
             ),
           ),
@@ -283,25 +283,25 @@ class _DashboardPageState extends State<DashboardPage> {
               mainAxisSpacing: 16,
               childAspectRatio: 1.8,
               children: [
-                // CPU使用鐜
+                // CPU使用�?
                 _buildMetricCard(
-                  title: 'CPU使用鐜,
+                  title: 'CPU使用�?
                   value:
                       '${(_performanceData['cpuUsage']  0.0).toStringAsFixed(1)}%',
                   icon: Icons.memory,
                   color: AppTheme.primaryColor,
                   progress: (_performanceData['cpuUsage']  0.0) / 100,
                 ),
-                // 内存使用鐜
+                // 内存使用�?
                 _buildMetricCard(
-                  title: '内存使用鐜,
+                  title: '内存使用�?
                   value:
                       '${(_performanceData['memoryUsage']  0.0).toStringAsFixed(1)}%',
                   icon: Icons.sd_storage,
                   color: AppTheme.successColor,
                   progress: (_performanceData['memoryUsage']  0.0) / 100,
                 ),
-                // 磁盘使用鐜
+                // 磁盘使用�?
                 _buildMetricCard(
                   title: '磁盘使用鐜C:)',
                   value:
@@ -340,9 +340,9 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
           ),
           const SizedBox(height: 16),
-          // 系统鍋悍鐘舵佸崱鐗
+          // 系统鍋悍鐘舵佸崱�?
           CardWidget(
-            title: '系统鍋悍状态,
+            title: '系统鍋悍状�?
             icon: const Icon(Icons.health_and_safety, size: 24),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -358,7 +358,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   status: _systemHealth['fanSpeedStatus']  'normal',
                 ),
                 _buildHealthItem(
-                  title: '鐢垫睜状态,
+                  title: '鐢垫睜状�?
                   value: '${_systemHealth['batteryLevel']  85}%',
                   status: _systemHealth['batteryStatus']  'charging',
                 ),

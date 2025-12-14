@@ -1,7 +1,7 @@
-// 文件名:cleanup_history.dart
+// 文件�?cleanup_history.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-12
-// 作者: Sut
+// 作�? Sut
 // 描述: 清理历史记录类型定义，定义清理级别、类型和历史记录数据结构
 
 // 清理级别枚举
@@ -20,7 +20,7 @@ enum CleanupType {
   memory,
   // 系统垃圾清理
   systemJunk,
-  // 注册表清理
+  // 注册表清�?
   registry,
   // 磁盘碎片整理
   diskDefrag,
@@ -28,7 +28,7 @@ enum CleanupType {
   full,
 }
 
-// 清理历史记录类
+// 清理历史记录�?
 class CleanupHistory {
   // 历史记录ID
   final String id;
@@ -40,7 +40,7 @@ class CleanupHistory {
   final CleanupLevel level;
   // 是否成功
   final bool success;
-  // 释放的空间(字节)
+  // 释放的空�?字节)
   final int freedSpace;
   // 清理耗时
   final Duration duration;
@@ -96,17 +96,17 @@ class CleanupHistory {
   }
 }
 
-// 清理历史统计类
+// 清理历史统计�?
 class CleanupHistoryStats {
-  // 总清理次数
+  // 总清理次�?
   final int totalCleanups;
   // 成功清理次数
   final int successfulCleanups;
-  // 总释放空间(字节)
+  // 总释放空�?字节)
   final int totalFreedSpace;
   // 平均清理时间
   final Duration averageDuration;
-  // 按类型统计
+  // 按类型统�?
   final Map<CleanupType, int> countByType;
 
   CleanupHistoryStats({
@@ -117,7 +117,7 @@ class CleanupHistoryStats {
     required this.countByType,
   });
 
-  // 从历史列表创建统计信息
+  // 从历史列表创建统计信�?
   static CleanupHistoryStats fromList(List<CleanupHistory> historyList) {
     final totalCleanups = historyList.length;
     final successfulCleanups = historyList.where((h) => h.success).length;
@@ -132,7 +132,7 @@ class CleanupHistoryStats {
          Duration(microseconds: totalDuration.inMicroseconds ~/ totalCleanups)
         : Duration.zero;
     
-    // 按类型统计
+    // 按类型统�?
     final countByType = <CleanupType, int>{};
     for (final type in CleanupType.values) {
       countByType[type] = historyList.where((h) => h.type == type).length;
@@ -152,7 +152,7 @@ class CleanupHistoryStats {
     return 'CleanupHistoryStats{totalCleanups: $totalCleanups, successfulCleanups: $successfulCleanups, totalFreedSpace: $totalFreedSpace, averageDuration: $averageDuration}';
   }
 
-  // 从历史列表生成统计信息
+  // 从历史列表生成统计信�?
   factory CleanupHistoryStats.fromHistoryList(List<CleanupHistory> historyList) {
     final totalCleanups = historyList.length;
     final successfulCleanups = historyList.where((h) => h.success).length;
@@ -160,7 +160,7 @@ class CleanupHistoryStats {
     final totalDuration = historyList.fold(Duration.zero, (sum, h) => sum + h.duration);
     final averageDuration = totalCleanups > 0  Duration(milliseconds: totalDuration.inMilliseconds ~/ totalCleanups) : Duration.zero;
     
-    // 按类型统计
+    // 按类型统�?
     final countByType = <CleanupType, int>{};
     for (final type in CleanupType.values) {
       countByType[type] = historyList.where((h) => h.type == type).length;

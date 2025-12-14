@@ -1,10 +1,10 @@
-// 文件名:process_info.dart
+// 文件�?process_info.dart
 // 版本: 1.0.10
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 进程信息相关数据类型
 
-// 进程优先级枚举
+// 进程优先级枚�?
 enum ProcessPriority {
   idle,
   belowNormal,
@@ -14,7 +14,7 @@ enum ProcessPriority {
   realtime,
 }
 
-// 进程状态枚举
+// 进程状态枚�?
 enum ProcessStatus {
   running,
   suspended,
@@ -22,7 +22,7 @@ enum ProcessStatus {
   terminated,
 }
 
-// 进程基本信息类
+// 进程基本信息�?
 class ProcessInfo {
   // 进程ID
   final int pid;
@@ -30,22 +30,22 @@ class ProcessInfo {
   final String name;
   // 进程路径
   final String path;
-  // CPU使用率
+  // CPU使用�?
   final double cpuUsage;
-  // 内存使用率
+  // 内存使用�?
   final int memoryUsage;
-  // 进程优先级
+  // 进程优先�?
   final ProcessPriority priority;
-  // 进程状态
+  // 进程状�?
   final ProcessStatus status;
   // 启动时间
   final DateTime startTime;
-  // 用户名
+  // 用户�?
   final String username;
   // 进程描述
   final String description;
 
-  // 构造函数
+  // 构造函�?
   const ProcessInfo({
     required this.pid,
     required this.name,
@@ -92,14 +92,14 @@ class ProcessInfo {
   }
 }
 
-// 进程详细信息类
+// 进程详细信息�?
 class ProcessDetail {
   // 基本信息
   final ProcessInfo basicInfo;
   // 详细信息
   final Map<String, dynamic> detailedInfo;
 
-  // 构造函数
+  // 构造函�?
   const ProcessDetail({
     required this.basicInfo,
     required this.detailedInfo,

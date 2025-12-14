@@ -1,14 +1,14 @@
-// 文件名:log_viewer_page.dart
+// 文件�?log_viewer_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-10
-// 作者: Sut
-// 描述: 鏃織鏌湅页面锛岀敤浜庢樉绀虹郴缁熸棩蹇楀唴瀹
+// 作�? Sut
+// 描述: 鏃織鏌湅页面锛岀敤浜庢樉绀虹郴缁熸棩蹇楀唴�?
 import 'package:flutter/material.dart';
 import 'dart:io';
 import '../modules/log_manager.dart';
 // 鏃織鏌湅页面
 class LogViewerPage extends StatefulWidget {
-  const LogViewerPage({Key key}) : super(key: key);
+  const LogViewerPage({Key? key}) : super(key: key);
   @override
   LogViewerPageState createState() => LogViewerPageState();
 }
@@ -35,7 +35,7 @@ class LogViewerPageState extends State<LogViewerPage> {
         setState(() {
           _logContent = content;
         });
-        // 婊氬姩鍒板簳閮
+        // 婊氬姩鍒板簳�?
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (_scrollController.hasClients) {
             _scrollController
@@ -63,7 +63,7 @@ class LogViewerPageState extends State<LogViewerPage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('纭清空'),
+          title: const Text('纭清�?),
           content: const Text('确认瑕佹竻绌烘棩蹇楁枃浠跺悧锛熸操作涓嶅彲鎾攢銆),
           actions: <Widget>[
             TextButton(
@@ -103,15 +103,15 @@ class LogViewerPageState extends State<LogViewerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('鏃織鏌湅器),
+        title: const Text('鏃織鏌湅�?,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _isLoading  null : _refreshLogContent,
+            onPressed: _isLoading null ? : _refreshLogContent,
           ),
           IconButton(
             icon: const Icon(Icons.clear_all),
-            onPressed: _isLoading  null : _clearLogFile,
+            onPressed: _isLoading null ? : _clearLogFile,
           ),
         ],
       ),
@@ -122,7 +122,7 @@ class LogViewerPageState extends State<LogViewerPage> {
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: SelectableText(
-                  _logContent.isEmpty  '鏆傛棤鏃織鍐呭' : _logContent,
+                  _logContent.isEmpty  '鏆傛棤鏃織鍐�? : _logContent,
                   style: const TextStyle(fontFamily: 'monospace', fontSize: 12.0),
                 ),
               ),

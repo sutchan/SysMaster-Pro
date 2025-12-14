@@ -30,7 +30,7 @@ class ProcessManagerService {
         ProcessInfo(
           pid: 1,
           name: 'System',
-          path: 'C:\Windows\System32\ntoskrnl.exe',
+          path: 'C:\\Windows\\System32\\ntoskrnl.exe',
           cpuUsage: 0.5,
           memoryUsage: 1024 * 1024 * 100, // 100MB
           priority: ProcessPriority.realtime,
@@ -54,7 +54,7 @@ class ProcessManagerService {
         ProcessInfo(
           pid: 1234,
           name: 'explorer.exe',
-          path: 'C:\Windows\explorer.exe',
+          path: 'C:\\Windows\\explorer.exe',
           cpuUsage: 2.3,
           memoryUsage: 1024 * 1024 * 150, // 150MB
           priority: ProcessPriority.normal,
@@ -66,7 +66,7 @@ class ProcessManagerService {
         ProcessInfo(
           pid: 5678,
           name: 'chrome.exe',
-          path: 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+          path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
           cpuUsage: 8.7,
           memoryUsage: 1024 * 1024 * 500, // 500MB
           priority: ProcessPriority.normal,
@@ -131,7 +131,7 @@ class ProcessManagerService {
       await logManager.logError(' $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: ',
+        message: '',
         details: '  $pid ',
         originalError: e,
         location: 'ProcessManagerService.setProcessPriority',

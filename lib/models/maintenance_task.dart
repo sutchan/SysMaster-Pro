@@ -1,7 +1,7 @@
-// 文件名:maintenance_task.dart
+// 文件�?maintenance_task.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 维护任务相关数据类型，包括任务定义、调度规则、执行结果等
 
 import 'dart:core';
@@ -20,17 +20,17 @@ class MaintenanceTask {
   final Map<String, dynamic> parameters;
   // 任务调度规则
   final TaskSchedule schedule;
-  // 任务优先级
+  // 任务优先�?
   final TaskPriority priority;
-  // 任务状态
+  // 任务状�?
   final TaskStatus status;
   // 依赖的任务ID列表
   final List<String> dependencies;
   // 创建时间
   final DateTime createdAt;
-  // 最后更新时间
+  // 最后更新时�?
   final DateTime updatedAt;
-  // 最后执行时间
+  // 最后执行时�?
   final DateTime lastExecutedAt;
   // 执行次数
   final int executionCount;
@@ -92,7 +92,7 @@ class MaintenanceTask {
       'dependencies': dependencies,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
-      'lastExecutedAt': lastExecutedAt?.toIso8601String(),
+      'lastExecutedAt': lastExecutedAt.toIso8601String(),
       'executionCount': executionCount,
       'successCount': successCount,
       'failureCount': failureCount,
@@ -122,7 +122,7 @@ TaskSchedule _parseSchedule(Map<String, dynamic> json) {
   }
 }
 
-// 序列化调度规则
+// 序列化调度规�?
 Map<String, dynamic> _serializeSchedule(TaskSchedule schedule) {
   if (schedule is OneTimeSchedule) {
     return schedule.toJson();
@@ -153,7 +153,7 @@ class TaskCreateRequest {
   final Map<String, dynamic> parameters;
   // 任务调度规则
   final TaskSchedule schedule;
-  // 任务优先级
+  // 任务优先�?
   final TaskPriority priority;
   // 依赖的任务ID列表
   final List<String> dependencies;
@@ -205,9 +205,9 @@ class TaskUpdateRequest {
   final Map<String, dynamic> parameters;
   // 任务调度规则
   final TaskSchedule schedule;
-  // 任务优先级
+  // 任务优先�?
   final TaskPriority priority;
-  // 任务状态
+  // 任务状�?
   final TaskStatus status;
   // 依赖的任务ID列表
   final List<String> dependencies;
@@ -241,9 +241,9 @@ class TaskUpdateRequest {
       'name': name,
       'description': description,
       'parameters': parameters,
-      'schedule': schedule != null ? _serializeSchedule(schedule) : null,
-      'priority': priority?.name,
-      'status': status?.name,
+      'schedule': _serializeSchedule(schedule),
+      'priority': priority.name,
+      'status': status.name,
       'dependencies': dependencies,
     };
   }
@@ -253,13 +253,13 @@ class TaskUpdateRequest {
 class TaskFilter {
   // 任务类型
   final TaskType type;
-  // 任务状态
+  // 任务状�?
   final TaskStatus status;
-  // 任务优先级
+  // 任务优先�?
   final TaskPriority priority;
-  // 关键词搜索
+  // 关键词搜�?
   final String keyword;
-  // 开始创建时间
+  // 开始创建时�?
   final DateTime createdAtFrom;
   // 结束创建时间
   final DateTime createdAtTo;
@@ -288,12 +288,12 @@ class TaskFilter {
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
-      'type': type?.name,
-      'status': status?.name,
-      'priority': priority?.name,
+      'type': type.name,
+      'status': status.name,
+      'priority': priority.name,
       'keyword': keyword,
-      'createdAtFrom': createdAtFrom?.toIso8601String(),
-      'createdAtTo': createdAtTo?.toIso8601String(),
+      'createdAtFrom': createdAtFrom.toIso8601String(),
+      'createdAtTo': createdAtTo.toIso8601String(),
     };
   }
 }
@@ -304,9 +304,9 @@ class TaskExecutionResult {
   final String executionId;
   // 任务ID
   final String taskId;
-  // 执行状态
+  // 执行状�?
   final ExecutionStatus status;
-  // 执行开始时间
+  // 执行开始时�?
   final DateTime startTime;
   // 执行结束时间
   final DateTime endTime;
@@ -370,9 +370,9 @@ class TaskExecutionHistory {
   final String taskId;
   // 任务名称
   final String taskName;
-  // 执行状态
+  // 执行状�?
   final ExecutionStatus status;
-  // 执行开始时间
+  // 执行开始时�?
   final DateTime startTime;
   // 执行结束时间
   final DateTime endTime;
@@ -468,13 +468,13 @@ enum TaskType {
   memoryOptimization,
   // 磁盘碎片整理任务
   diskDefragmentation,
-  // 系统更新检查任务
+  // 系统更新检查任�?
   systemUpdateCheck,
-  // 自定义脚本执行任务
+  // 自定义脚本执行任�?
   customScript,
 }
 
-// 任务优先级枚举
+// 任务优先级枚�?
 enum TaskPriority {
   // 低优先级
   low,
@@ -482,31 +482,31 @@ enum TaskPriority {
   normal,
   // 高优先级
   high,
-  // 实时优先级
+  // 实时优先�?
   realtime,
 }
 
-// 任务状态枚举
+// 任务状态枚�?
 enum TaskStatus {
-  // 已禁用
+  // 已禁�?
   disabled,
-  // 已启用
+  // 已启�?
   enabled,
-  // 已删除
+  // 已删�?
   deleted,
 }
 
-// 执行状态枚举
+// 执行状态枚�?
 enum ExecutionStatus {
-  // 执行中
+  // 执行�?
   running,
   // 执行成功
   succeeded,
   // 执行失败
   failed,
-  // 已取消
+  // 已取�?
   canceled,
-  // 已超时
+  // 已超�?
   timedOut,
 }
 
@@ -524,7 +524,7 @@ enum LogLevel {
   critical,
 }
 
-// 任务调度规则抽象类
+// 任务调度规则抽象�?
 abstract class TaskSchedule {
   // 调度类型
   final ScheduleType type;
@@ -537,7 +537,7 @@ abstract class TaskSchedule {
   });
 }
 
-// 一次性执行调度
+// 一次性执行调�?
 class OneTimeSchedule extends TaskSchedule {
   // 执行时间
   final DateTime executeAt;
@@ -546,7 +546,7 @@ class OneTimeSchedule extends TaskSchedule {
     required this.executeAt,
   }) : super(
           type: ScheduleType.oneTime,
-          description: '一次性执行: $executeAt',
+          description: '一次性执�? $executeAt',
         );
   
   // 从JSON创建OneTimeSchedule实例
@@ -571,7 +571,7 @@ class DailySchedule extends TaskSchedule {
   final int hour;
   // 执行时间（分钟）
   final int minute;
-  // 执行时间（秒）
+  // 执行时间（秒�?
   final int second;
 
   DailySchedule({
@@ -605,13 +605,13 @@ class DailySchedule extends TaskSchedule {
 
 // 每周执行调度
 class WeeklySchedule extends TaskSchedule {
-  // 执行星期几（0-6，0表示星期日）
+  // 执行星期几（0-6�?表示星期日）
   final List<int> weekdays;
   // 执行时间（小时）
   final int hour;
   // 执行时间（分钟）
   final int minute;
-  // 执行时间（秒）
+  // 执行时间（秒�?
   final int second;
 
   WeeklySchedule({
@@ -648,13 +648,13 @@ class WeeklySchedule extends TaskSchedule {
 
 // 每月执行调度
 class MonthlySchedule extends TaskSchedule {
-  // 执行日期（1-31）
+  // 执行日期�?-31�?
   final List<int> days;
   // 执行时间（小时）
   final int hour;
   // 执行时间（分钟）
   final int minute;
-  // 执行时间（秒）
+  // 执行时间（秒�?
   final int second;
 
   MonthlySchedule({
@@ -689,11 +689,11 @@ class MonthlySchedule extends TaskSchedule {
   }
 }
 
-// 自定义间隔执行调度
+// 自定义间隔执行调�?
 class IntervalSchedule extends TaskSchedule {
   // 执行间隔（毫秒）
   final int intervalMs;
-  // 开始执行时间
+  // 开始执行时�?
   final DateTime startTime;
   // 结束执行时间
   final DateTime endTime;
@@ -721,8 +721,8 @@ class IntervalSchedule extends TaskSchedule {
     return {
       'type': type.name,
       'intervalMs': intervalMs,
-      'startTime': startTime?.toIso8601String(),
-      'endTime': endTime?.toIso8601String(),
+      'startTime': startTime.toIso8601String(),
+      'endTime': endTime.toIso8601String(),
     };
   }
 }
@@ -762,7 +762,7 @@ class SystemEventSchedule extends TaskSchedule {
 
 // 调度类型枚举
 enum ScheduleType {
-  // 一次性执行
+  // 一次性执�?
   oneTime,
   // 每日执行
   daily,
@@ -778,14 +778,14 @@ enum ScheduleType {
 
 // 系统事件类型枚举
 enum SystemEventType {
-  // 系统启动时
+  // 系统启动�?
   systemStartup,
-  // 系统空闲时
+  // 系统空闲�?
   systemIdle,
-  // 磁盘空间不足时
+  // 磁盘空间不足�?
   lowDiskSpace,
   // 内存使用率过高时
   highMemoryUsage,
-  // 系统更新完成时
+  // 系统更新完成�?
   systemUpdateCompleted,
 }

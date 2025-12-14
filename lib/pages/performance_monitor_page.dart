@@ -1,7 +1,7 @@
-// 文件名:performance_monitor_page.dart
+// 文件�?performance_monitor_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-02
-// 作者: Sut
+// 作�? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -9,16 +9,16 @@ import '../providers/performance_monitor_provider.dart';
 import '../widgets/chart_widget.dart';
 // 性能监控页面
 class PerformanceMonitorPage extends StatefulWidget {
-  const PerformanceMonitorPage({Key key}) : super(key: key);
+  const PerformanceMonitorPage({Key? key}) : super(key: key);
   @override
   State<PerformanceMonitorPage> createState() => _PerformanceMonitorPageState();
 }
 class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
-  // CPU使用鐜囧巻鍙叉暟鎹
+  // CPU使用鐜囧巻鍙叉暟�?
   final List<double> _cpuHistory = List.generate(60, (_) => 0.0);
-  // 内存使用鐜囧巻鍙叉暟鎹
+  // 内存使用鐜囧巻鍙叉暟�?
   final List<double> _memoryHistory = List.generate(60, (_) => 0.0);
-  // 磁盘使用鐜囧巻鍙叉暟鎹
+  // 磁盘使用鐜囧巻鍙叉暟�?
   final List<double> _diskHistory = List.generate(60, (_) => 0.0);
   // 网络下载速度历史数据
   final List<double> _networkDownloadHistory = List.generate(60, (_) => 0.0);
@@ -49,13 +49,13 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
     _networkUploadHistory.removeAt(0);
     _networkUploadHistory.add(data['uploadSpeed']  0.0);
   }
-  // 鏍煎紡鍖栧瓧鑺
-  // 鏍煎紡鍖栭熷害
+  // 鏍煎紡鍖栧瓧�?
+  // 鏍煎紡鍖栭熷�?
   String _formatSpeed(num bytesPerSecond) {
     final double bytesDouble = bytesPerSecond.toDouble();
     if (bytesDouble <= 0) return "0 B/s";
     const List<String> units = ["B/s", "KB/s", "MB/s", "GB/s"];
-    int i = (bytesDouble == 0  0 : (bytesDouble.abs() / 1024).floor());
+    int i = (bytesDouble == 0 0 ? : (bytesDouble.abs() / 1024).floor());
     return "${(bytesDouble / (1024 * i)).toStringAsFixed(2)} ${units[i]}";
   }
   @override
@@ -72,7 +72,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
                 icon: Icon(
                     provider.isMonitoring  Icons.pause : Icons.play_arrow),
                 onPressed: () => provider.toggleMonitoring(),
-                tooltip: provider.isMonitoring  '鏆傚仠监控' : '寮濮嬬洃鎺,
+                tooltip: provider.isMonitoring  '鏆傚仠监�? : '寮濮嬬洃�?
               ),
             ],
           ),
@@ -120,7 +120,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               height: 200.0,
               child: SimpleLineChart(
                 dataPoints: _cpuHistory,
-                title: 'CPU使用鐜,
+                title: 'CPU使用�?
                 lineColor: Colors.blue,
                 maxY: 100,
               ),
@@ -131,7 +131,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'CPU使用鐜 ${performanceData['cpuUsage'].toStringAsFixed(1)}%',
+                  'CPU使用�?${performanceData['cpuUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],
@@ -160,7 +160,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               height: 200.0,
               child: SimpleLineChart(
                 dataPoints: _memoryHistory,
-                title: '内存使用鐜,
+                title: '内存使用�?
                 lineColor: Colors.green,
                 maxY: 100,
               ),
@@ -171,7 +171,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '内存使用鐜 ${performanceData['memoryUsage'].toStringAsFixed(1)}%',
+                  '内存使用�?${performanceData['memoryUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],
@@ -200,7 +200,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               height: 200.0,
               child: SimpleLineChart(
                 dataPoints: _diskHistory,
-                title: '磁盘使用鐜,
+                title: '磁盘使用�?
                 lineColor: Colors.orange,
                 maxY: 100,
               ),
@@ -211,7 +211,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '磁盘使用鐜 ${performanceData['diskUsage'].toStringAsFixed(1)}%',
+                  '磁盘使用�?${performanceData['diskUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],

@@ -1,7 +1,7 @@
-// 文件名:system_cleanup_impl.dart
+// 文件�?system_cleanup_impl.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 系统清理模块的非Web平台实现
 import 'dart:async';
 import 'dart:io';
@@ -33,7 +33,7 @@ class SystemCleanup {
       return [];
     }
   }
-  // 按类型扫描垃圾文件
+  // 按类型扫描垃圾文�?
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -66,7 +66,7 @@ class SystemCleanup {
           files.addAll(await _scanDownloadCache());
           break;
         case JunkType.recycleBin:
-          // 回收站清理需要特殊处理
+          // 回收站清理需要特殊处�?
           break;
       }
       await _logManager.logInfo(
@@ -98,7 +98,7 @@ class SystemCleanup {
                 lastModified: stat.modified,
               ));
             } catch (e) {
-              // 忽略无法访问的文件
+              // 忽略无法访问的文�?
             }
           }
         }
@@ -120,7 +120,7 @@ class SystemCleanup {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
-  // 扫描浏览器缓存
+  // 扫描浏览器缓�?
   Future<List<JunkFile>> _scanBrowserCache() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
@@ -153,7 +153,7 @@ class SystemCleanup {
   // 清理垃圾文件
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
-        '开始清理 ${junkFiles.length} 个垃圾文件',
+        '开始清�?${junkFiles.length} 个垃圾文�?,
         'SystemCleanupImpl');
     final startTime = DateTime.now();
     int successCount = 0;
@@ -165,10 +165,8 @@ class SystemCleanup {
       for (int i = 0; i < junkFiles.length; i++) {
         final junkFile = junkFiles[i];
         // 更新进度
-        if (_cleanupProgressCallback != null) {
-          _cleanupProgressCallback!(i / junkFiles.length);
-        }
-        try {
+        _cleanupProgressCallback(i / junkFiles.length);
+              try {
           final file = File(junkFile.path);
           if (await file.exists()) {
             final stat = await file.stat();
@@ -185,12 +183,10 @@ class SystemCleanup {
         }
       }
       // 完成进度
-      if (_cleanupProgressCallback != null) {
-        _cleanupProgressCallback!(1.0);
-      }
-      final endTime = DateTime.now();
+      _cleanupProgressCallback(1.0);
+          final endTime = DateTime.now();
       await _logManager.logInfo(
-          '清理完成。成功: $successCount, 失败: $failedCount, 释放空间: $freedSpace 字节',
+          '清理完成。成�? $successCount, 失败: $failedCount, 释放空间: $freedSpace 字节',
           'SystemCleanupImpl');
       return CleanupResult(
         fileCount: junkFiles.length,
@@ -220,12 +216,12 @@ class SystemCleanup {
   }
   // 获取清理历史记录
   Future<List<CleanupHistory>> getCleanupHistory() async {
-    // 简化实现, 实际项目中需要从文件或数据库读取历史记录
+    // 简化实�? 实际项目中需要从文件或数据库读取历史记录
     return [];
   }
   // 保存清理历史记录
   Future<void> saveCleanupHistory(CleanupHistory history) async {
-    // 简化实现, 实际项目中需要将历史记录保存到文件或数据库
+    // 简化实�? 实际项目中需要将历史记录保存到文件或数据�?
   }
   // 设置清理杩涘害鍥炶皟
   void setProgressCallback(void Function(double) callback) {

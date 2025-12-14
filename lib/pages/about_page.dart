@@ -1,17 +1,17 @@
-// 文件名:about_page.dart
+// 文件�?about_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作者: Sut
+// 作�? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
-// 鍏充簬页面
+// 鍏充簬页�?
 class AboutPage extends StatelessWidget {
-  const AboutPage({Key key}) : super(key: key);
+  const AboutPage({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('鍏充簬'),
+        title: const Text('鍏充�?),
       ),
       body: Center(
         child: Padding(
@@ -19,7 +19,7 @@ class AboutPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // 应用鍥炬爣
+              // 应用鍥炬�?
               const CircleAvatar(
                 radius: 60,
                 backgroundColor: Colors.blue,
@@ -59,7 +59,7 @@ class AboutPage extends StatelessWidget {
               const SizedBox(height: 20),
               // 作者呬俊鎭
               Text(
-                '作者: Sut',
+                '作�? Sut',
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
@@ -77,7 +77,7 @@ class AboutPage extends StatelessWidget {
               const SizedBox(height: 20),
               // 版权信息
               Text(
-                '漏 2025 SysMaster-Pro. 淇濈暀鎵鏈夋潈鍒',
+                '�?2025 SysMaster-Pro. 淇濈暀鎵鏈夋潈�?,
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey[500],

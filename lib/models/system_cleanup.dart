@@ -1,7 +1,7 @@
-// 文件名:system_cleanup.dart
+// 文件�?system_cleanup.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-02
-// 作者: Sut
+// 作�? Sut
 // 描述: 系统清理模块相关数据模型，定义垃圾文件、清理结果等数据结构
 
 // 垃圾文件类型枚举
@@ -12,9 +12,9 @@ enum JunkType {
   cacheFiles,
   // 日志文件
   logFiles,
-  // 回收站文件
+  // 回收站文�?
   recycleBin,
-  // 浏览器缓存
+  // 浏览器缓�?
   browserCache,
   // 系统更新临时文件
   windowsUpdateTemp,
@@ -28,19 +28,19 @@ enum JunkType {
   downloadCache,
 }
 
-// 垃圾文件信息类
+// 垃圾文件信息�?
 class JunkFile {
   // 文件路径
   final String path;
-  // 文件名
+  // 文件�?
   final String name;
   // 文件大小
   final int size;
   // 垃圾类型
   final JunkType type;
-  // 最后修改时间
+  // 最后修改时�?
   final DateTime lastModified;
-  // 是否可删除
+  // 是否可删�?
   final bool isDeletable;
 
   JunkFile({
@@ -58,19 +58,19 @@ class JunkFile {
   }
 }
 
-// 清理结果类
+// 清理结果�?
 class CleanupResult {
-  // 清理的文件数量
+  // 清理的文件数�?
   final int fileCount;
-  // 释放的空间(字节)
+  // 释放的空�?字节)
   final int freedSpace;
-  // 成功清理的文件数量
+  // 成功清理的文件数�?
   final int successCount;
-  // 错误清理的文件数量
+  // 错误清理的文件数�?
   final int failedCount;
-  // 清理的垃圾类型
+  // 清理的垃圾类�?
   final List<JunkType> cleanedTypes;
-  // 清理开始时间
+  // 清理开始时�?
   final DateTime startTime;
   // 清理结束时间
   final DateTime endTime;
@@ -97,7 +97,7 @@ class CleanupResult {
   }
 }
 
-// 清理历史记录类
+// 清理历史记录�?
 class CleanupHistory {
   // 历史记录ID
   final String id;
@@ -124,21 +124,21 @@ class CleanupHistory {
   }
 }
 
-// 磁盘分析结果类
+// 磁盘分析结果�?
 class DiskAnalysisResult {
-  // 驱动器盘符
+  // 驱动器盘�?
   final String driveLetter;
-  // 总大小(字节)
+  // 总大�?字节)
   final int totalSize;
-  // 已使用空间(字节)
+  // 已使用空�?字节)
   final int usedSize;
   // 可用空间(字节)
   final int freeSize;
   // 文件类型分布
   final List<FileTypeDistribution> fileTypeDistribution;
-  // 大文件列表
+  // 大文件列�?
   final List<LargeFile> largeFiles;
-  // 重复文件组列表
+  // 重复文件组列�?
   final List<DuplicateFileGroup> duplicateFiles;
   // 目录大小信息
   final DirectorySizeInfo directoryInfo;
@@ -160,13 +160,13 @@ class DiskAnalysisResult {
   }
 }
 
-// 文件类型分布类
+// 文件类型分布�?
 class FileTypeDistribution {
-  // 文件扩展名
+  // 文件扩展�?
   final String extension;
   // 文件类型描述
   final String description;
-  // 总大小(字节)
+  // 总大�?字节)
   final int totalSize;
   // 文件数量
   final int count;
@@ -199,7 +199,7 @@ enum FileTypeCategory {
   audio,
   // 压缩文件
   archive,
-  // 可执行文件
+  // 可执行文�?
   executable,
   // 系统文件
   system,
@@ -211,11 +211,11 @@ enum FileTypeCategory {
 class LargeFile {
   // 文件路径
   final String path;
-  // 文件名
+  // 文件�?
   final String name;
   // 文件大小
   final int size;
-  // 最后修改时间
+  // 最后修改时�?
   final DateTime modifiedTime;
   // 文件类型
   final String fileType;
@@ -236,7 +236,7 @@ class LargeFile {
 
 // 重复文件组类
 class DuplicateFileGroup {
-  // 文件哈希值
+  // 文件哈希�?
   final String hash;
   // 文件大小
   final int size;
@@ -255,19 +255,19 @@ class DuplicateFileGroup {
   }
 }
 
-// 目录大小信息类
+// 目录大小信息�?
 class DirectorySizeInfo {
   // 目录路径
   final String path;
   // 目录名称
   final String name;
-  // 总大小(字节)
+  // 总大�?字节)
   final int size;
   // 文件数量
   final int fileCount;
-  // 子目录数量
+  // 子目录数�?
   final int subdirectoryCount;
-  // 子目录信息
+  // 子目录信�?
   final List<DirectorySizeInfo> children;
 
   DirectorySizeInfo({
@@ -287,13 +287,13 @@ class DirectorySizeInfo {
 
 // 注册表清理结果类
 class RegistryCleanupResult {
-  // 清理的项目数量
+  // 清理的项目数�?
   final int itemCount;
-  // 成功清理的数量
+  // 成功清理的数�?
   final int successCount;
-  // 错误清理的数量
+  // 错误清理的数�?
   final int failedCount;
-  // 清理开始时间
+  // 清理开始时�?
   final DateTime startTime;
   // 清理结束时间
   final DateTime endTime;
@@ -320,13 +320,13 @@ class RegistryCleanupResult {
 
 // 注册表问题类
 class RegistryIssue {
-  // 注册表路径
+  // 注册表路�?
   final String path;
   // 问题类型
   final RegistryIssueType type;
   // 问题描述
   final String description;
-  // 是否可修复
+  // 是否可修�?
   final bool isFixable;
   // 严重程度
   final RegistryIssueSeverity severity;
@@ -345,47 +345,47 @@ class RegistryIssue {
   }
 }
 
-// 注册表问题类型枚举
+// 注册表问题类型枚�?
 enum RegistryIssueType {
-  // 无效的文件关联
+  // 无效的文件关�?
   invalidFileAssociation,
-  // 无效的应用程序路径
+  // 无效的应用程序路�?
   invalidAppPath,
   // 无效的类注册
   invalidClassRegistration,
-  // 无效的卸载信息
+  // 无效的卸载信�?
   invalidUninstallInfo,
-  // 无效的快捷方式
+  // 无效的快捷方�?
   invalidShortcut,
-  // 残留的注册表项
+  // 残留的注册表�?
   leftoverRegistryKey,
-  // 重复的注册表项
+  // 重复的注册表�?
   duplicateRegistryKey,
   // 其他问题
   other,
 }
 
-// 注册表问题严重程度枚举
+// 注册表问题严重程度枚�?
 enum RegistryIssueSeverity {
-  // 低严重程度
+  // 低严重程�?
   low,
-  // 中严重程度
+  // 中严重程�?
   medium,
-  // 高严重程度
+  // 高严重程�?
   high,
 }
 
-// 磁盘使用情况类
+// 磁盘使用情况�?
 class DiskUsage {
-  // 驱动器盘符
+  // 驱动器盘�?
   final String driveLetter;
-  // 总大小(字节)
+  // 总大�?字节)
   final int totalSize;
-  // 已使用空间(字节)
+  // 已使用空�?字节)
   final int usedSize;
   // 可用空间(字节)
   final int freeSize;
-  // 使用率(百分比)
+  // 使用�?百分�?
   final double usagePercentage;
 
   DiskUsage({
@@ -393,7 +393,7 @@ class DiskUsage {
     required this.totalSize,
     required this.usedSize,
     required this.freeSize,
-  }) : usagePercentage = totalSize > 0 ? (usedSize / totalSize) * 100 : 0.0;
+  }) : usagePercentage = totalSize > 0 ? (usedSize / totalSize) * 100 ? : 0.0;
 
   @override
   String toString() {
@@ -401,7 +401,7 @@ class DiskUsage {
   }
 }
 
-// 磁盘分析报告类
+// 磁盘分析报告�?
 class DiskAnalysisReport {
   // 报告生成时间
   final DateTime generatedAt;
@@ -437,11 +437,11 @@ enum ReportFormat {
   txt,
 }
 
-// 磁盘使用趋势类
+// 磁盘使用趋势�?
 class DiskUsageTrend {
-  // 驱动器盘符
+  // 驱动器盘�?
   final String driveLetter;
-  // 趋势数据点
+  // 趋势数据�?
   final List<DiskUsageTrendPoint> points;
   // 趋势周期
   final TrendPeriod period;
@@ -460,13 +460,13 @@ class DiskUsageTrend {
 
 // 磁盘使用趋势数据点类
 class DiskUsageTrendPoint {
-  // 时间戳
+  // 时间�?
   final DateTime timestamp;
-  // 已使用空间(字节)
+  // 已使用空�?字节)
   final int usedSpace;
   // 可用空间(字节)
   final int freeSpace;
-  // 使用率(百分比)
+  // 使用�?百分�?
   final double usagePercentage;
 
   DiskUsageTrendPoint({
@@ -487,12 +487,12 @@ class DiskUsageTrendPoint {
 enum TrendPeriod {
   // 24小时
   last24Hours,
-  // 7天
+  // 7�?
   last7Days,
-  // 30天
+  // 30�?
   last30Days,
-  // 90天
+  // 90�?
   last90Days,
-  // 1年
+  // 1�?
   lastYear,
 }

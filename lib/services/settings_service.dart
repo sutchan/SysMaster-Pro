@@ -1,7 +1,7 @@
-// 文件名:settings_service.dart
+// 文件�?settings_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作者: Sut
+// 作�? Sut
 // 描述: 设置绠悊服务锛岀敤浜庡姞杞姐佷繚瀛樺拰閲嶇疆应用设置
 import 'dart:convert';
 import 'dart:io';
@@ -9,10 +9,10 @@ import 'package:path_provider/path_provider.dart';
 import '../models/settings.dart';
 import '../modules/log_manager.dart';
 // 设置绠悊服务锛岀敤浜庡姞杞姐佷繚瀛樺拰閲嶇疆应用设置
-// 实现浜嗗崟渚嬫寮忥, 鎻愪緵应用设置鐨勭鐞嗗姛鑳
+// 实现浜嗗崟渚嬫寮�? 鎻愪緵应用设置鐨勭鐞嗗姛�?
 class SettingsService {
   static final SettingsService _instance = SettingsService._internal();
-  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实例
+  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实�?
   factory SettingsService() {
     return _instance;
   }
@@ -21,18 +21,18 @@ class SettingsService {
   // 设置文件
   static const String _settingsFileName = 'app_settings.json';
   final LogManager _logManager = LogManager();
-  // 鑾峰彇应用鏂囨鐩綍
+  // 鑾峰彇应用鏂囨鐩�?
   Future<Directory> _getAppDirectory() async {
     final directory = await getApplicationDocumentsDirectory();
     return directory;
   }
-  // 鑾峰彇设置文件璺緞
+  // 鑾峰彇设置文件璺�?
   Future<String> _getSettingsFilePath() async {
     final directory = await _getAppDirectory();
     return '${directory.path}/$_settingsFileName';
   }
   // 加载应用设置
-  // 浠庢枃浠朵腑璇诲彇设置锛屽鏋滄枃浠朵笉瀛樺湪鍒欒繑鍥為粯璁缃
+  // 浠庢枃浠朵腑璇诲彇设置锛屽鏋滄枃浠朵笉瀛樺湪鍒欒繑鍥為粯璁�?
   Future<AppSettings> loadSettings() async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -41,7 +41,7 @@ class SettingsService {
         final content = await file.readAsString();
         final json = jsonDecode(content);
         final settings = AppSettings.fromJson(json);
-        await _logManager.logInfo('加载设置鎴愬姛', 'SettingsService');
+        await _logManager.logInfo('加载设置鎴愬�?, 'SettingsService');
         return settings;
       } else {
         await _logManager.logInfo('设置文件涓嶅瓨鍦, 使用榛樿设置', 'SettingsService');
@@ -54,7 +54,7 @@ class SettingsService {
   }
   // 保存应用设置
   // 灏嗚缃繚瀛樺埌文件涓
-  // [settings] 瑕佷繚瀛樼殑应用设置
+  // [settings] 瑕佷繚瀛樼殑应用设�?
   Future<bool> saveSettings(AppSettings settings) async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -62,21 +62,21 @@ class SettingsService {
       final json = settings.toJson();
       final content = jsonEncode(json);
       await file.writeAsString(content);
-      await _logManager.logInfo('保存设置鎴愬姛', 'SettingsService');
+      await _logManager.logInfo('保存设置鎴愬�?, 'SettingsService');
       return true;
     } catch (e) {
       await _logManager.logError('保存设置错误: $e', 'SettingsService');
       return false;
     }
   }
-  // 閲嶇疆应用设置
-  // 灏嗚缃噸缃负榛樿鍊
+  // 閲嶇疆应用设�?
+  // 灏嗚缃噸缃负榛樿�?
   Future<bool> resetSettings() async {
     try {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
     } catch (e) {
-      await _logManager.logError('閲嶇疆设置错误: $e', 'SettingsService');
+      await _logManager.logError('閲嶇疆设置错�? $e', 'SettingsService');
       return false;
     }
   }
@@ -87,11 +87,11 @@ class SettingsService {
       final file = File(filePath);
       return await file.exists();
     } catch (e) {
-      await _logManager.logError('妫鏌缃枃浠跺瓨鍦璐 $e', 'SettingsService');
+      await _logManager.logError('妫鏌缃枃浠跺瓨鍦�?$e', 'SettingsService');
       return false;
     }
   }
-  // 鑾峰彇设置文件澶皬
+  // 鑾峰彇设置文件澶�?
   Future<int> getSettingsFileSize() async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -102,7 +102,7 @@ class SettingsService {
       }
       return 0;
     } catch (e) {
-      await _logManager.logError('鑾峰彇设置文件澶皬错误: $e', 'SettingsService');
+      await _logManager.logError('鑾峰彇设置文件澶皬错�? $e', 'SettingsService');
       return 0;
     }
   }

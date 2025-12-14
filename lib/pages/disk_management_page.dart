@@ -1,7 +1,7 @@
-// 文件名:disk_management_page.dart
+// 文件�?disk_management_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-04
-// 作者: Sut
+// 作�? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
@@ -19,7 +19,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     with SingleTickerProviderStateMixin {
   final DiskAnalyzerService _diskAnalyzerService = DiskAnalyzerService();
   final SystemInfoService _systemInfoService = SystemInfoService();
-  // 鏍囩鎺埗器
+  // 鏍囩鎺埗�?
   late TabController _tabController;
   // 磁盘鍒楄
   List<DiskInfo> _disks = [];
@@ -31,15 +31,15 @@ class _DiskManagementPageState extends State<DiskManagementPage>
   List<LargeFile> _largeFiles = [];
   // 閲嶅文件缁勫垪琛
   List<DuplicateFileGroup> _duplicateFileGroups = [];
-  // 文件类型鍒嗗竷
+  // 文件类型鍒嗗�?
   List<FileTypeDistribution> _fileTypeDistributions = [];
-  // 分析状态
+  // 分析状�?
   bool _isAnalyzing = false;
-  // 分析杩涘害
+  // 分析杩涘�?
   int _analysisProgress = 0;
-  // 分析鐘舵佹秷鎭
+  // 分析鐘舵佹秷�?
   String _analysisStatus = '';
-  // 澶枃浠舵渶灏忓灏忥紙榛樿100MB锛
+  // 澶枃浠舵渶灏忓灏忥紙榛樿100MB�?
   final int _largeFileMinSize = 100 * 1024 * 1024;
   @override
   void initState() {
@@ -67,7 +67,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('加载磁盘鍒楄错误: $e', 'DiskManagementPage');
     }
   }
-  // 鏍煎紡鍖栨枃浠跺灏
+  // 鏍煎紡鍖栨枃浠跺�?
   String _formatFileSize(int size) {
     if (size < 1024) {
       return '$size B';
@@ -81,7 +81,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
   }
   // 寮濮嬬洰褰曞垎鏋
   Future<void> _startDirectoryAnalysis() async {
-    if (_selectedDisk == null || _isAnalyzing) {
+    if (_isAnalyzing) {
       return;
     }
     setState(() {
@@ -92,10 +92,10 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     });
     try {
       final result = await _diskAnalyzerService.analyzeDirectory(
-        _selectedDisk!.driveLetter,
+        _selectedDisk.driveLetter,
         progressCallback: (current, total, status) {
           setState(() {
-            _analysisProgress = total > 0  (current * 100) ~/ total : 0;
+            _analysisProgress = total > 0  (current * 100) ~/ total ? : 0;
             _analysisStatus = status;
           });
         },
@@ -103,7 +103,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       setState(() {
         _directoryAnalysisResult = result;
         _isAnalyzing = false;
-        _analysisStatus = '分析瀹屾垚';
+        _analysisStatus = '分析瀹屾�?;
       });
     } catch (e) {
       setState(() {
@@ -114,24 +114,24 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('鐩綍分析错误: $e', 'DiskManagementPage');
     }
   }
-  // 寮濮嬪文件鏌壘
+  // 寮濮嬪文件鏌�?
   Future<void> _startLargeFileSearch() async {
-    if (_selectedDisk == null || _isAnalyzing) {
+    if (_isAnalyzing) {
       return;
     }
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '姝湪鍑嗗鏌壘澶枃浠..';
+      _analysisStatus = '姝湪鍑嗗鏌壘澶枃�?.';
       _largeFiles = [];
     });
     try {
       final result = await _diskAnalyzerService.findLargeFiles(
-        _selectedDisk!.driveLetter,
+        _selectedDisk.driveLetter,
         _largeFileMinSize,
         progressCallback: (current, total, status) {
           setState(() {
-            _analysisProgress = total > 0  (current * 100) ~/ total : 0;
+            _analysisProgress = total > 0  (current * 100) ~/ total ? : 0;
             _analysisStatus = status;
           });
         },
@@ -139,7 +139,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       setState(() {
         _largeFiles = result;
         _isAnalyzing = false;
-        _analysisStatus = '鏌壘瀹屾垚';
+        _analysisStatus = '鏌壘瀹屾�?;
       });
     } catch (e) {
       setState(() {
@@ -150,9 +150,9 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('澶枃浠舵煡鎵惧璐 $e', 'DiskManagementPage');
     }
   }
-  // 寮濮嬮噸澶嶆枃浠舵煡鎵
+  // 寮濮嬮噸澶嶆枃浠舵煡�?
   Future<void> _startDuplicateFileSearch() async {
-    if (_selectedDisk == null || _isAnalyzing) {
+    if (_isAnalyzing) {
       return;
     }
     setState(() {
@@ -163,10 +163,10 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     });
     try {
       final result = await _diskAnalyzerService.findDuplicateFiles(
-        _selectedDisk!.driveLetter,
+        _selectedDisk.driveLetter,
         progressCallback: (current, total, status) {
           setState(() {
-            _analysisProgress = total > 0  (current * 100) ~/ total : 0;
+            _analysisProgress = total > 0  (current * 100) ~/ total ? : 0;
             _analysisStatus = status;
           });
         },
@@ -174,7 +174,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       setState(() {
         _duplicateFileGroups = result;
         _isAnalyzing = false;
-        _analysisStatus = '鏌壘瀹屾垚';
+        _analysisStatus = '鏌壘瀹屾�?;
       });
     } catch (e) {
       setState(() {
@@ -185,9 +185,9 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       await logManager.logError('閲嶅文件鏌壘错误: $e', 'DiskManagementPage');
     }
   }
-  // 寮濮嬫枃浠剁被鍨嬪垎鏋
+  // 寮濮嬫枃浠剁被鍨嬪垎�?
   Future<void> _startFileTypeAnalysis() async {
-    if (_selectedDisk == null || _isAnalyzing) {
+    if (_isAnalyzing) {
       return;
     }
     setState(() {
@@ -198,10 +198,10 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     });
     try {
       final result = await _diskAnalyzerService.analyzeFileTypes(
-        _selectedDisk!.driveLetter,
+        _selectedDisk.driveLetter,
         progressCallback: (current, total, status) {
           setState(() {
-            _analysisProgress = total > 0  (current * 100) ~/ total : 0;
+            _analysisProgress = total > 0  (current * 100) ~/ total ? : 0;
             _analysisStatus = status;
           });
         },
@@ -209,7 +209,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       setState(() {
         _fileTypeDistributions = result;
         _isAnalyzing = false;
-        _analysisStatus = '分析瀹屾垚';
+        _analysisStatus = '分析瀹屾�?;
       });
     } catch (e) {
       setState(() {
@@ -226,7 +226,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       case FileTypeCategory.document:
         return '鏂囨';
       case FileTypeCategory.image:
-        return '鍥剧墖';
+        return '鍥剧�?;
       case FileTypeCategory.video:
         return '瑙嗛';
       case FileTypeCategory.audio:
@@ -238,7 +238,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       case FileTypeCategory.system:
         return '系统文件';
       case FileTypeCategory.other:
-        return '鍏朵粬文件';
+        return '鍏朵粬文�?;
     }
   }
   @override
@@ -314,7 +314,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          '鎬诲閲 ${_formatFileSize(disk.totalSize)}',
+                                          '鎬诲�?${_formatFileSize(disk.totalSize)}',
                                           style: TextStyle(
                                               fontSize: 14,
                                               color: Colors.grey[700]),
@@ -391,7 +391,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                       child: DropdownButtonFormField<DiskInfo>(
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
-                          labelText: '閫夋嫨磁盘',
+                          labelText: '閫夋嫨磁�?,
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8)),
                         ),
@@ -418,7 +418,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('寮濮嬪垎鏋),
+                          : const Text('寮濮嬪垎�?,
                     ),
                   ],
                 ),
@@ -438,85 +438,85 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                   ),
                   const SizedBox(height: 16),
                 ],
-                if (_directoryAnalysisResult != null) ...[
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '鐩綍: ${_directoryAnalysisResult!.path}',
-                            style: const TextStyle(
+                ...[
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '鐩綍: ${_directoryAnalysisResult.path}',
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '鎬诲�?${_formatFileSize(_directoryAnalysisResult.size)}, 文件�?${_directoryAnalysisResult.fileCount}, 瀛愮洰褰曟暟: ${_directoryAnalysisResult.subdirectoryCount}',
+                          style: TextStyle(
+                              fontSize: 14, color: Colors.grey[700]),
+                        ),
+                        const SizedBox(height: 16),
+                        if (_directoryAnalysisResult
+                            .children.isNotEmpty) ...[
+                          const Text(
+                            '瀛愮洰褰曞灏忓垎�?,
+                            style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.bold),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '鎬诲灏 ${_formatFileSize(_directoryAnalysisResult!.size)}, 文件鏁 ${_directoryAnalysisResult!.fileCount}, 瀛愮洰褰曟暟: ${_directoryAnalysisResult!.subdirectoryCount}',
-                            style: TextStyle(
-                                fontSize: 14, color: Colors.grey[700]),
+                          const SizedBox(height: 12),
+                          ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount:
+                                _directoryAnalysisResult.children.length,
+                            itemBuilder: (context, index) {
+                              final child =
+                                  _directoryAnalysisResult.children[index];
+                              final percentage = (child.size /
+                                      _directoryAnalysisResult.size) *
+                                  100;
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          path.basename(child.path),
+                                          style:
+                                              const TextStyle(fontSize: 14),
+                                        ),
+                                        Text(
+                                          '${_formatFileSize(child.size)} (${percentage.toStringAsFixed(1)}%)',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              color: Colors.grey[700]),
+                                        ),
+                                      ],
+                                    ),
+                                    LinearProgressIndicator(
+                                      value: percentage / 100,
+                                      backgroundColor: Colors.grey[200],
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                              Colors.blue),
+                                      minHeight: 6,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
-                          const SizedBox(height: 16),
-                          if (_directoryAnalysisResult!
-                              .children.isNotEmpty) ...[
-                            const Text(
-                              '瀛愮洰褰曞灏忓垎甯',
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 12),
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount:
-                                  _directoryAnalysisResult!.children.length,
-                              itemBuilder: (context, index) {
-                                final child =
-                                    _directoryAnalysisResult!.children[index];
-                                final percentage = (child.size /
-                                        _directoryAnalysisResult!.size) *
-                                    100;
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            path.basename(child.path),
-                                            style:
-                                                const TextStyle(fontSize: 14),
-                                          ),
-                                          Text(
-                                            '${_formatFileSize(child.size)} (${percentage.toStringAsFixed(1)}%)',
-                                            style: TextStyle(
-                                                fontSize: 14,
-                                                color: Colors.grey[700]),
-                                          ),
-                                        ],
-                                      ),
-                                      LinearProgressIndicator(
-                                        value: percentage / 100,
-                                        backgroundColor: Colors.grey[200],
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                                Colors.blue),
-                                        minHeight: 6,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
                         ],
-                      ),
+                      ],
                     ),
                   ),
-                ],
+                ),
+              ],
               ],
             ),
           ),
@@ -537,7 +537,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                       child: DropdownButtonFormField<DiskInfo>(
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
-                          labelText: '閫夋嫨磁盘',
+                          labelText: '閫夋嫨磁�?,
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8)),
                         ),
@@ -658,7 +658,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                       child: DropdownButtonFormField<DiskInfo>(
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
-                          labelText: '閫夋嫨磁盘',
+                          labelText: '閫夋嫨磁�?,
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8)),
                         ),
@@ -722,7 +722,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '閲嶅文件缁(澶皬: ${_formatFileSize(group.size)}, 鏁伴噺: ${group.files.length})',
+                                  '閲嶅文件�?澶皬: ${_formatFileSize(group.size)}, 鏁伴�? ${group.files.length})',
                                   style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold),
@@ -791,7 +791,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                       child: DropdownButtonFormField<DiskInfo>(
                         initialValue: _selectedDisk,
                         decoration: InputDecoration(
-                          labelText: '閫夋嫨磁盘',
+                          labelText: '閫夋嫨磁�?,
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8)),
                         ),
@@ -866,13 +866,13 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      '文件鏁伴噺: ${distribution.count}',
+                                      '文件鏁伴�? ${distribution.count}',
                                       style: TextStyle(
                                           fontSize: 14,
                                           color: Colors.grey[700]),
                                     ),
                                     Text(
-                                      '鎬诲灏 ${_formatFileSize(distribution.totalSize)}',
+                                      '鎬诲�?${_formatFileSize(distribution.totalSize)}',
                                       style: TextStyle(
                                           fontSize: 14,
                                           color: Colors.grey[700]),

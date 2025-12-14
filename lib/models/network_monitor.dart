@@ -1,7 +1,7 @@
-// 文件名:network_monitor.dart
+// 文件�?network_monitor.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-02
-// 作者: Sut
+// 作�? Sut
 // 描述: 网络监控模块数据类型，包括网络速度、流量、连接、适配器等
 
 // 时间范围枚举
@@ -16,21 +16,21 @@ enum TimeRange {
 
 // 扫描类型枚举
 enum ScanType {
-  // 快速扫描
+  // 快速扫�?
   fast,
   // 全面扫描
   full,
-  // 自定义扫描
+  // 自定义扫�?
   custom,
 }
 
 // 网络速度类型
 class NetworkSpeed {
-  // 上传速度 (字节/秒)
+  // 上传速度 (字节/�?
   final double uploadSpeed;
-  // 下载速度 (字节/秒)
+  // 下载速度 (字节/�?
   final double downloadSpeed;
-  // 时间戳
+  // 时间�?
   final DateTime timestamp;
   // 网络接口名称
   final String interfaceName;
@@ -45,13 +45,13 @@ class NetworkSpeed {
 
 // 网络流量类型
 class NetworkTraffic {
-  // 总流量(字节)
+  // 总流�?字节)
   final int totalTraffic;
   // 上传流量 (字节)
   final int uploadTraffic;
   // 下载流量 (字节)
   final int downloadTraffic;
-  // 开始时间
+  // 开始时�?
   final DateTime startTime;
   // 结束时间
   final DateTime endTime;
@@ -82,7 +82,7 @@ class NetworkConnection {
   final String remoteAddress;
   // 远程端口
   final int remotePort;
-  // 状态
+  // 状�?
   final String state;
   // 进程ID
   final int processId;
@@ -90,7 +90,7 @@ class NetworkConnection {
   final String processName;
   // 连接时间
   final DateTime connectTime;
-  // 接收字节数
+  // 接收字节�?
   final int bytesReceived;
   // 发送字节数
   final int bytesSent;
@@ -111,11 +111,11 @@ class NetworkConnection {
   });
 }
 
-// 网络适配器信息
+// 网络适配器信�?
 class NetworkAdapter {
   // 适配器ID
   final String id;
-  // 适配器名称
+  // 适配器名�?
   final String name;
   // 描述
   final String description;
@@ -127,11 +127,11 @@ class NetworkAdapter {
   final List<String> subnetMasks;
   // 网关列表
   final List<String> gateways;
-  // DNS服务器
+  // DNS服务�?
   final List<String> dnsServers;
-  // 状态
+  // 状�?
   final bool isEnabled;
-  // 连接状态
+  // 连接状�?
   final String connectionState;
   // 速度 (Mbps)
   final int speed;
@@ -158,9 +158,9 @@ class NetworkAdapter {
 class PortInfo {
   // IP地址
   final String ipAddress;
-  // 端口号
+  // 端口�?
   final int port;
-  // 状态(开启/关闭)
+  // 状�?开�?关闭)
   final bool isOpen;
   // 服务名称
   final String serviceName;
@@ -181,7 +181,7 @@ class PortInfo {
 
 // 端口占用类型
 class PortOccupancy {
-  // 端口号
+  // 端口�?
   final int port;
   // 协议
   final String protocol;
@@ -242,15 +242,15 @@ class PortForwardingRule {
 class PingResult {
   // 目标主机
   final String host;
-  // 成功率(%)
+  // 成功�?%)
   final double successRate;
   // 平均延迟 (ms)
   final double avgLatency;
-  // 最大延迟(ms)
+  // 最大延�?ms)
   final double maxLatency;
-  // 最小延迟(ms)
+  // 最小延�?ms)
   final double minLatency;
-  // 丢包数
+  // 丢包�?
   final int packetLoss;
   // 总发包数
   final int totalPackets;
@@ -271,15 +271,15 @@ class PingResult {
 
 // 速度测试结果类型
 class SpeedTestResult {
-  // 下载速度 (字节/秒)
+  // 下载速度 (字节/�?
   final double downloadSpeed;
-  // 上传速度 (字节/秒)
+  // 上传速度 (字节/�?
   final double uploadSpeed;
   // 延迟 (ms)
   final double latency;
   // 抖动 (ms)
   final double jitter;
-  // 测试服务器
+  // 测试服务�?
   final String serverName;
   // 测试时间
   final DateTime testTime;
@@ -304,7 +304,7 @@ class NetworkDiagnosticResult {
   final List<DiagnosticIssue> issues;
   // 建议
   final List<String> suggestions;
-  // 整体状态
+  // 整体状�?
   final String overallStatus;
   // 诊断耗时 (ms)
   final int duration;
@@ -331,7 +331,7 @@ class DiagnosticIssue {
   final String impact;
   // 修复方法
   final String fixMethod;
-  // 是否可自动修复
+  // 是否可自动修�?
   final bool canAutoFix;
 
   DiagnosticIssue({
@@ -344,15 +344,15 @@ class DiagnosticIssue {
   });
 }
 
-// 配置检查结果类型
+// 配置检查结果类�?
 class ConfigCheckResult {
-  // 检查时间
+  // 检查时�?
   final DateTime checkTime;
-  // IP配置状态
+  // IP配置状�?
   final String ipConfigStatus;
-  // DNS配置状态
+  // DNS配置状�?
   final String dnsConfigStatus;
-  // 网关配置状态
+  // 网关配置状�?
   final String gatewayConfigStatus;
   // 问题列表
   final List<String> issues;
@@ -377,13 +377,13 @@ class NetworkDiagnosticReport {
   final DateTime generateTime;
   // 诊断结果
   final NetworkDiagnosticResult diagnosticResult;
-  // 配置检查结果
+  // 配置检查结�?
   final ConfigCheckResult configCheckResult;
   // 网络连接列表
   final List<NetworkConnection> connections;
-  // 网络适配器列表
+  // 网络适配器列�?
   final List<NetworkAdapter> adapters;
-  // 开放端口列表
+  // 开放端口列�?
   final List<PortInfo> openPorts;
   // 报告摘要
   final String summary;

@@ -1,16 +1,16 @@
-// 文件名:network_info.dart
+// 文件�?network_info.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者: Sut
+// 作�? Sut
 // 描述: 网络信息相关数据模型，包括网络速度、流量、连接、适配器等
 
 // 网络速度信息
 class NetworkSpeed {
-  // 下载速度（字节/秒）
+  // 下载速度（字�?秒）
   final int downloadSpeed;
-  // 上传速度（字节/秒）
+  // 上传速度（字�?秒）
   final int uploadSpeed;
-  // 时间戳
+  // 时间�?
   final DateTime timestamp;
 
   NetworkSpeed({
@@ -26,7 +26,7 @@ class NetworkTraffic {
   final int totalDownload;
   // 总上传量（字节）
   final int totalUpload;
-  // 时间戳
+  // 时间�?
   final DateTime timestamp;
 
   NetworkTraffic({
@@ -54,9 +54,9 @@ class NetworkConnection {
   final String processName;
   // 进程ID
   final int processId;
-  // 连接状态
+  // 连接状�?
   final ConnectionStatus status;
-  // 连接开始时间
+  // 连接开始时�?
   final DateTime startTime;
 
   NetworkConnection({
@@ -73,13 +73,13 @@ class NetworkConnection {
   });
 }
 
-// 网络适配器信息
+// 网络适配器信�?
 class NetworkAdapter {
   // 适配器ID
   final String id;
-  // 适配器名称
+  // 适配器名�?
   final String name;
-  // 适配器描述
+  // 适配器描�?
   final String description;
   // MAC地址
   final String macAddress;
@@ -89,13 +89,13 @@ class NetworkAdapter {
   final String subnetMask;
   // 默认网关
   final String defaultGateway;
-  // DNS服务器列表
+  // DNS服务器列�?
   final List<String> dnsServers;
-  // 适配器状态
+  // 适配器状�?
   final AdapterStatus status;
-  // 连接速度（Mbps）
+  // 连接速度（Mbps�?
   final int speed;
-  // 是否为无线连接
+  // 是否为无线连�?
   final bool isWireless;
 
   NetworkAdapter({
@@ -115,11 +115,11 @@ class NetworkAdapter {
 
 // 时间范围枚举
 enum TimeRange {
-  lastMinute,     // 最近1分钟
-  last5Minutes,   // 最近5分钟
-  last15Minutes,  // 最近15分钟
-  lastHour,       // 最近1小时
-  lastDay,        // 最近1天
+  lastMinute,     // 最�?分钟
+  last5Minutes,   // 最�?分钟
+  last15Minutes,  // 最�?5分钟
+  lastHour,       // 最�?小时
+  lastDay,        // 最�?�?
 }
 
 // 网络协议枚举
@@ -130,19 +130,19 @@ enum NetworkProtocol {
   other,  // 其他协议
 }
 
-// 连接状态枚举
+// 连接状态枚�?
 enum ConnectionStatus {
-  established,  // 已建立
-  listening,    // 监听中
+  established,  // 已建�?
+  listening,    // 监听�?
   timeWait,     // 等待超时
   closeWait,    // 关闭等待
-  closed,       // 已关闭
+  closed,       // 已关�?
 }
 
-// 适配器状态枚举
+// 适配器状态枚�?
 enum AdapterStatus {
-  enabled,       // 已启用
-  disabled,      // 已禁用
+  enabled,       // 已启�?
+  disabled,      // 已禁�?
   disconnected,  // 已断开
 }
 
@@ -150,11 +150,11 @@ enum AdapterStatus {
 class PortInfo {
   // IP地址
   final String ipAddress;
-  // 端口号
+  // 端口�?
   final int port;
   // 网络协议
   final NetworkProtocol protocol;
-  // 是否开放
+  // 是否开�?
   final bool isOpen;
   // 服务名称
   final String service;
@@ -186,14 +186,14 @@ class PortRange {
 
 // 扫描类型枚举
 enum ScanType {
-  fast,   // 快速扫描
+  fast,   // 快速扫�?
   full,   // 全面扫描
-  custom, // 自定义扫描
+  custom, // 自定义扫�?
 }
 
 // 端口占用信息
 class PortOccupancy {
-  // 端口号
+  // 端口�?
   final int port;
   // 网络协议
   final NetworkProtocol protocol;
@@ -203,7 +203,7 @@ class PortOccupancy {
   final String processName;
   // 本地地址
   final String localAddress;
-  // 占用开始时间
+  // 占用开始时�?
   final DateTime startTime;
 
   PortOccupancy({
@@ -262,21 +262,21 @@ class PingResult {
   final String host;
   // 发送数据包数量
   final int packetCount;
-  // 接收数据包数量
+  // 接收数据包数�?
   final int receivedCount;
-  // 丢失数据包数量
+  // 丢失数据包数�?
   final int lostCount;
   // 丢包率（百分比）
   final double lossRate;
-  // 最小延迟（毫秒）
+  // 最小延迟（毫秒�?
   final double minLatency;
-  // 最大延迟（毫秒）
+  // 最大延迟（毫秒�?
   final double maxLatency;
   // 平均延迟（毫秒）
   final double avgLatency;
   // 抖动（毫秒）
   final double jitter;
-  // 测试开始时间
+  // 测试开始时�?
   final DateTime startTime;
   // 测试结束时间
   final DateTime endTime;
@@ -298,19 +298,19 @@ class PingResult {
 
 // 速度测试结果
 class SpeedTestResult {
-  // 下载速度（Mbps）
+  // 下载速度（Mbps�?
   final double downloadSpeed;
-  // 上传速度（Mbps）
+  // 上传速度（Mbps�?
   final double uploadSpeed;
   // 延迟（毫秒）
   final double latency;
   // 抖动（毫秒）
   final double jitter;
-  // 服务器名称
+  // 服务器名�?
   final String serverName;
-  // 服务器位置
+  // 服务器位�?
   final String serverLocation;
-  // 测试开始时间
+  // 测试开始时�?
   final DateTime startTime;
   // 测试结束时间
   final DateTime endTime;
@@ -331,11 +331,11 @@ class SpeedTestResult {
 class DiagnosticResult {
   // 是否健康
   final bool isHealthy;
-  // 发现的问题列表
+  // 发现的问题列�?
   final List<String> issues;
   // 建议列表
   final List<String> recommendations;
-  // 诊断开始时间
+  // 诊断开始时�?
   final DateTime startTime;
   // 诊断结束时间
   final DateTime endTime;
@@ -349,7 +349,7 @@ class DiagnosticResult {
   });
 }
 
-// 配置检查结果
+// 配置检查结�?
 class ConfigCheckResult {
   // IP配置是否有效
   final bool isIpConfigValid;
@@ -357,7 +357,7 @@ class ConfigCheckResult {
   final bool isDnsConfigValid;
   // 网关配置是否有效
   final bool isGatewayValid;
-  // 发现的问题列表
+  // 发现的问题列�?
   final List<String> issues;
   // 建议列表
   final List<String> recommendations;
@@ -383,7 +383,7 @@ class DiagnosticReport {
   final SpeedTestResult speedTestResult;
   // 诊断结果
   final DiagnosticResult diagnosticResult;
-  // 配置检查结果
+  // 配置检查结�?
   final ConfigCheckResult configCheckResult;
   // 报告摘要
   final String summary;

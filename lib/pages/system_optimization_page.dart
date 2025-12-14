@@ -1,12 +1,12 @@
-// 文件名:system_optimization_page.dart
+// 文件�?system_optimization_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者: Sut
+// 作�? Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 // 系统优化页面锛岀敤浜庢彁渚涚郴缁熶紭鍖栧姛鑳
 class SystemOptimizationPage extends StatelessWidget {
-  const SystemOptimizationPage({Key key}) : super(key: key);
+  const SystemOptimizationPage({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -16,7 +16,7 @@ class SystemOptimizationPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 优化璇勫垎卡片
+            // 优化璇勫垎卡�?
             _buildOptimizationScoreCard(),
             const SizedBox(height: 24),
             // 优化閫夐鍒楄
@@ -31,7 +31,7 @@ class SystemOptimizationPage extends StatelessWidget {
             const SizedBox(height: 16),
             _buildOptimizationOptions(),
             const SizedBox(height: 24),
-            // 优化鎸夐挳
+            // 优化鎸夐�?
             Center(
               child: SizedBox(
                 width: 200,
@@ -48,7 +48,7 @@ class SystemOptimizationPage extends StatelessWidget {
                     ),
                   ),
                   child: const Text(
-                    '寮濮嬩紭鍖,
+                    '开始优�?,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -59,7 +59,7 @@ class SystemOptimizationPage extends StatelessWidget {
       ),
     );
   }
-  // 构建优化璇勫垎卡片
+  // 构建优化璇勫垎卡�?
   Widget _buildOptimizationScoreCard() {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -71,7 +71,7 @@ class SystemOptimizationPage extends StatelessWidget {
       child: const Column(
         children: [
           Text(
-            '系统优化璇勫垎',
+            '系统优化璇勫�?,
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -119,8 +119,8 @@ class SystemOptimizationPage extends StatelessWidget {
   Widget _buildOptimizationOptions() {
     final optimizationOptions = [
       {
-        'title': '启动椤逛紭鍖,
-        'description': '绂佺敤涓嶅繀瑕佺殑启动椤癸, 鍔犲揩系统启动速度',
+        'title': '启动椤逛紭�?
+        'description': '绂佺敤涓嶅繀瑕佺殑启动椤�? 鍔犲揩系统启动速度',
         'icon': Icons.timer,
         'enabled': true,
       },
@@ -132,7 +132,7 @@ class SystemOptimizationPage extends StatelessWidget {
       },
       {
         'title': '网络优化',
-        'description': '优化网络设置锛屾彁鍗囩綉缁滄兘',
+        'description': '优化网络设置锛屾彁鍗囩綉缁滄�?,
         'icon': Icons.network_check,
         'enabled': true,
       },
@@ -200,7 +200,7 @@ class SystemOptimizationPage extends StatelessWidget {
               Switch(
                 value: option['enabled'] as bool,
                 onChanged: (value) {
-                  // 杩欓噷鍙互娣诲姞鐘舵佺鐞嗛昏緫
+                  // 杩欓噷鍙互娣诲姞鐘舵佺鐞嗛昏�?
                 },
                 activeThumbColor: const Color(0xFF6C63FF),
                 inactiveTrackColor: const Color(0xFF2A2A3E),
@@ -219,7 +219,7 @@ class SystemOptimizationPage extends StatelessWidget {
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2E),
         title: const Text(
-          '寮濮嬩紭鍖,
+          '寮濮嬩紭�?
           style: TextStyle(color: Colors.white),
         ),
         content: const Text(
@@ -236,7 +236,7 @@ class SystemOptimizationPage extends StatelessWidget {
               Navigator.pop(context);
               _showOptimizationProgressDialog(context);
             },
-            child: const Text('开始, style: TextStyle(color: Color(0xFF6C63FF))),
+            child: const Text('开�? style: TextStyle(color: Color(0xFF6C63FF))),
           ),
         ],
       ),
@@ -250,7 +250,7 @@ class SystemOptimizationPage extends StatelessWidget {
       builder: (context) => const AlertDialog(
         backgroundColor: Color(0xFF1E1E2E),
         title: Text(
-          '优化涓..',
+          '优化�?.',
           style: TextStyle(color: Colors.white),
         ),
         content: Column(
@@ -274,7 +274,7 @@ class SystemOptimizationPage extends StatelessWidget {
     );
     // 妯嫙优化杩囩
     Future.delayed(const Duration(seconds: 3), () {
-      // 涓嶅啀鍦紓姝搷浣滀腑使用 BuildContext
+      // 涓嶅啀鍦紓姝搷浣滀腑使�?BuildContext
     });
   }
 }

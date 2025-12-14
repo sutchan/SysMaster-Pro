@@ -1,6 +1,6 @@
-// 文件名:1.0.8
+// 文件�?1.0.8
 // 更新日期: 2025-12-02
-// 作者: Sut
+// 作�? Sut
 // 描述: 系统信息类型绫伙, 瀹氫箟系统信息相关的数鎹粨鏋
 // 系统概览信息
 class SystemOverview {
@@ -102,7 +102,7 @@ class SystemDiskInfo {
     return 'SystemDiskInfo{driveLetter: $driveLetter, name: $name, totalSize: $totalSize, freeSize: $freeSize}';
   }
 }
-// 涓绘澘信息
+// 涓绘澘信�?
 class MotherboardInfo {
   final String model;
   final String manufacturer;
@@ -123,7 +123,7 @@ class MotherboardInfo {
     return 'MotherboardInfo{model: $model, manufacturer: $manufacturer, biosVersion: $biosVersion}';
   }
 }
-// 鏄惧崱信息
+// 鏄惧崱信�?
 class GpuInfo {
   final String model;
   final String manufacturer;
@@ -144,7 +144,7 @@ class GpuInfo {
     return 'GpuInfo{model: $model, manufacturer: $manufacturer, memorySize: $memorySize}';
   }
 }
-// 网络适配鍣俊鎭
+// 网络适配鍣俊�?
 class NetworkAdapter {
   final String name;
   final String manufacturer;
@@ -192,7 +192,7 @@ class OsInfo {
     return 'OsInfo{name: $name, version: $version, buildNumber: $buildNumber, architecture: $architecture}';
   }
 }
-// 宸插畨瑁呯搴忎俊鎭
+// 宸插畨瑁呯搴忎俊�?
 class InstalledProgram {
   final String name;
   final String version;
@@ -293,7 +293,7 @@ class TemperatureInfo {
     return 'TemperatureInfo{cpuTemperature: $cpuTemperature, gpuTemperature: $gpuTemperature, motherboardTemperature: $motherboardTemperature}';
   }
 }
-// 系统健康状态
+// 系统健康状�?
 class SystemHealthStatus {
   final String cpuStatus;
   final String memoryStatus;

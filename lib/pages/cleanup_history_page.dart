@@ -1,15 +1,15 @@
-// 文件名:cleanup_history_page.dart
+// 文件�?cleanup_history_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-10
-// 作者: Sut
-// 描述: 清理历史页面锛岀敤浜庢樉绀虹郴缁熸竻鐞嗘搷浣滅殑历史记录
+// 作�? Sut
+// 描述: 清理历史页面锛岀敤浜庢樉绀虹郴缁熸竻鐞嗘搷浣滅殑历史记�?
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../models/cleanup_history.dart'; // 使用 cleanup_history.dart 涓殑 CleanupHistory 类
+import '../models/cleanup_history.dart'; // 使用 cleanup_history.dart 涓殑 CleanupHistory �?
 import '../services/cleanup_history_service.dart';
 // 清理历史页面
 class CleanupHistoryPage extends StatefulWidget {
-  const CleanupHistoryPage({Key key}) : super(key: key);
+  const CleanupHistoryPage({Key? key}) : super(key: key);
   @override
   CleanupHistoryPageState createState() => CleanupHistoryPageState();
 }
@@ -57,8 +57,8 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('纭删除'),
-          content: const Text('确认瑕佸垹闄繖鏉巻鍙茶褰曞悧锛),
+          title: const Text('纭删�?),
+          content: const Text('确认瑕佸垹闄繖鏉巻鍙茶褰曞悧�?,
           actions: <Widget>[
             TextButton(
               child: const Text('取消'),
@@ -74,7 +74,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
     );
     if (confirm == true) {
       try {
-        // 璋冪敤实际鐨勫垹闄柟娉
+        // 璋冪敤实际鐨勫垹闄柟�?
         await _historyService.deleteHistory(history.id);
         setState(() {
           _cleanupHistory.remove(history);
@@ -101,7 +101,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _isLoading  null : _loadCleanupHistory,
+            onPressed: _isLoading null ? : _loadCleanupHistory,
           ),
         ],
       ),
@@ -109,7 +109,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
            const Center(child: CircularProgressIndicator())
           : _cleanupHistory.isEmpty
                const Center(
-                  child: Text('鏆傛棤清理历史记录'),
+                  child: Text('鏆傛棤清理历史记�?),
                 )
               : ListView.builder(
                   itemCount: _cleanupHistory.length,
@@ -130,7 +130,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
                           children: [
                             const SizedBox(height: 4.0),
                             Text(
-                              '释放绌洪棿: ${_formatBytes(history.freedSpace)}',
+                              '释放绌洪�? ${_formatBytes(history.freedSpace)}',
                               style: const TextStyle(
                                 fontSize: 14.0,
                               ),
@@ -151,7 +151,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
                             ),
                             const SizedBox(height: 4.0),
                             Text(
-                              '鑰楁椂: ${history.duration.inSeconds}绉,
+                              '鑰楁�? ${history.duration.inSeconds}�?
                               style: const TextStyle(
                                 fontSize: 14.0,
                               ),
@@ -166,7 +166,7 @@ class CleanupHistoryPageState extends State<CleanupHistoryPage> {
                             ),
                             const SizedBox(height: 4.0),
                             Text(
-                              '状态 ${history.success  '鎴愬姛' : '错误'}',
+                              '状�?${history.success  '鎴愬�? : '错误'}',
                               style: TextStyle(
                                 fontSize: 12.0,
                                 color: history.success  Colors.green : Colors.red,

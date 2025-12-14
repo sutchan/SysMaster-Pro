@@ -1,23 +1,23 @@
-// 文件名:system_cleaner.dart
+// 文件�?system_cleaner.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作者: Sut
+// 作�? Sut
 // 描述: 系统清理模块，用于清理系统垃圾文件和优化磁盘空间
 import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
-// 系统清理服务类
+// 系统清理服务�?
 class SystemCleaner {
   // 单例模式实现
   static final SystemCleaner _instance = SystemCleaner._internal();
   factory SystemCleaner() => _instance;
   SystemCleaner._internal();
-  // 日志管理器实例
+  // 日志管理器实�?
   final LogManager _logManager = LogManager();
   // 清理进度回调
   void Function(double) _cleanupProgressCallback;
-  // 初始化系统清理模块
+  // 初始化系统清理模�?
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing system cleaner...', 'SystemCleaner');
@@ -49,7 +49,7 @@ class SystemCleaner {
       return [];
     }
   }
-  // 按类型扫描垃圾文件
+  // 按类型扫描垃圾文�?
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -82,7 +82,7 @@ class SystemCleaner {
           files.addAll(await _scanDownloadCache());
           break;
         case JunkType.recycleBin:
-          // 回收站清理需要特殊处理
+          // 回收站清理需要特殊处�?
           break;
       }
       await _logManager.logInfo(
@@ -98,7 +98,7 @@ class SystemCleaner {
   Future<List<JunkFile>> _scanWindowsTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      // Windows涓存椂文件澶硅矾寰
+      // Windows涓存椂文件澶硅矾�?
       final tempPath = '${Platform.environment['WINDIR']}\\Temp';
       final tempDir = Directory(tempPath);
       if (tempDir.existsSync()) {
@@ -115,7 +115,7 @@ class SystemCleaner {
                 lastModified: fileStat.modified,
               ));
             } catch (e) {
-              // 璺宠繃鏃犳硶璁块棶鐨勬枃浠
+              // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
               continue;
             }
           }
@@ -153,7 +153,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 跳过无法访问的文件
+                // 跳过无法访问的文�?
                 continue;
               }
             }
@@ -192,7 +192,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 璺宠繃鏃犳硶璁块棶鐨勬枃浠
+                // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
                 continue;
               }
             }
@@ -206,11 +206,11 @@ class SystemCleaner {
       return [];
     }
   }
-  // 扫描浏览器缓存
+  // 扫描浏览器缓�?
   Future<List<JunkFile>> _scanBrowserCache() async {
     final List<JunkFile> files = [];
     try {
-      // 扫描常用浏览器缓存目录
+      // 扫描常用浏览器缓存目�?
       final browserCachePaths = [
         // Chrome缓存
         '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache',
@@ -235,7 +235,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 璺宠繃鏃犳硶璁块棶鐨勬枃浠
+                // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
                 continue;
               }
             }
@@ -249,7 +249,7 @@ class SystemCleaner {
       return [];
     }
   }
-  // 鎵弿系统更新涓存椂文件
+  // 鎵弿系统更新涓存椂文�?
   Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
     final List<JunkFile> files = [];
     try {
@@ -271,7 +271,7 @@ class SystemCleaner {
                 lastModified: fileStat.modified,
               ));
             } catch (e) {
-              // 璺宠繃鏃犳硶璁块棶鐨勬枃浠
+              // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
               continue;
             }
           }
@@ -288,7 +288,7 @@ class SystemCleaner {
   Future<List<JunkFile>> _scanAppTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      // 应用绋嬪簭涓存椂文件澶
+      // 应用绋嬪簭涓存椂文件�?
       final appTempPath = Platform.environment['TEMP'] ?? '';
       if (appTempPath.isNotEmpty) {
         final appTempDir = Directory(appTempPath);
@@ -306,7 +306,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 璺宠繃鏃犳硶璁块棶鐨勬枃浠
+                // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
                 continue;
               }
             }
@@ -320,11 +320,11 @@ class SystemCleaner {
       return [];
     }
   }
-  // 鎵弿璇婃柇鏃織
+  // 鎵弿璇婃柇鏃�?
   Future<List<JunkFile>> _scanDiagnosticLogs() async {
     final List<JunkFile> files = [];
     try {
-      // 璇婃柇鏃織鐩綍
+      // 璇婃柇鏃織鐩�?
       final diagLogPath = '${Platform.environment['WINDIR']}/System32/LogFiles';
       final diagLogDir = Directory(diagLogPath);
       if (diagLogDir.existsSync()) {
@@ -341,7 +341,7 @@ class SystemCleaner {
                 lastModified: fileStat.modified,
               ));
             } catch (e) {
-              // 璺宠繃鏃犳硶璁块棶鐨勬枃浠
+              // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
               continue;
             }
           }
@@ -356,14 +356,14 @@ class SystemCleaner {
   }
   // 鎵弿事件鏃織
   Future<List<JunkFile>> _scanEventLogs() async {
-    // 事件鏃織闇瑕侀氳繃Windows API璁块棶锛岃繖閲岃繑鍥炵鍒楄
+    // 事件鏃織闇瑕侀氳繃Windows API璁块棶锛岃繖閲岃繑鍥炵鍒�?
     return [];
   }
-  // 鎵弿下载缂撳瓨
+  // 鎵弿下载缂撳�?
   Future<List<JunkFile>> _scanDownloadCache() async {
     final List<JunkFile> files = [];
     try {
-      // 下载缂撳瓨鐩綍
+      // 下载缂撳瓨鐩�?
       final downloadCachePath =
           '${Platform.environment['LOCALAPPDATA']}/Microsoft/Windows/INetCache';
       final downloadCacheDir = Directory(downloadCachePath);
@@ -381,7 +381,7 @@ class SystemCleaner {
                 lastModified: fileStat.modified,
               ));
             } catch (e) {
-              // 璺宠繃鏃犳硶璁块棶鐨勬枃浠
+              // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
               continue;
             }
           }
@@ -394,7 +394,7 @@ class SystemCleaner {
       return [];
     }
   }
-  // 清理鍨冨溇文件
+  // 清理鍨冨溇文�?
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
         'Starting cleanup of ${junkFiles.length} junk files', 'SystemCleaner');
@@ -403,12 +403,12 @@ class SystemCleaner {
     int failedCount = 0;
     int freedSpace = 0;
     final errors = <String>[];
-    // 鑾峰彇清理鐨勫瀮鍦剧被鍨
+    // 鑾峰彇清理鐨勫瀮鍦剧被�?
     final cleanedTypes = junkFiles.map((file) => file.type).toSet().toList();
     try {
       for (var i = 0; i < junkFiles.length; i++) {
         final file = junkFiles[i];
-        // 更新杩涘害
+        // 更新杩涘�?
         final progress = (i + 1) / junkFiles.length;
         _cleanupProgressCallback.call(progress);
         try {
@@ -463,7 +463,7 @@ class SystemCleaner {
     await _logManager.logInfo('Emptying recycle bin...', 'SystemCleaner');
     final startTime = DateTime.now();
     try {
-      // 使用PowerShell鍛戒护清空鍥炴敹绔
+      // 使用PowerShell鍛戒护清空鍥炴敹�?
       final result = await Process.run(
         'powershell.exe',
         ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue'],
@@ -564,7 +564,7 @@ class SystemCleaner {
       );
     }
   }
-  // 鏌壘澶枃浠
+  // 鏌壘澶枃�?
   Future<List<LargeFile>> findLargeFiles(String driveLetter,
       {int minSizeBytes = 100000000}) async {
     await _logManager.logInfo(
@@ -604,8 +604,7 @@ class SystemCleaner {
             final size = int.tryParse(sizeStr) ?? 0;
             final lastWriteTime =
                 DateTime.tryParse(lastWriteTimeStr) ?? DateTime.now();
-            // 鑾峰彇文件类型
-            final extension = path.split('.').last.toLowerCase();
+            // 鑾峰彇文件类�?            final extension = path.split('.').last.toLowerCase();
             largeFiles.add(LargeFile(
               path: path,
               name: name,
@@ -626,7 +625,7 @@ class SystemCleaner {
       return [];
     }
   }
-  // 鍏抽棴系统清理模块
+  // 鍏抽棴系统清理模�?
   Future<void> close() async {
     await _logManager.logInfo('Closing system cleaner...', 'SystemCleaner');
     await _logManager.logInfo(

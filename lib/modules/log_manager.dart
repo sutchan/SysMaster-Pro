@@ -1,8 +1,8 @@
-// 文件名:log_manager.dart
+// 文件�?log_manager.dart
 // 版本: 1.0.10
 // 更新日期: 2025-12-14
-// 作者: Sut
-// 描述: 日志管理模块，用于记录系统操作日志
+// 作�? Sut
+// 描述: 日志管理模块，用于记录系统操作日�?
 
 import 'dart:async' show Timer;
 import 'dart:core';
@@ -18,18 +18,18 @@ enum LogLevel {
   critical,
 }
 
-// 日志管理类
+// 日志管理�?
 class LogManager {
   // 单例模式实现
   static LogManager? _instance;
   
-  // 工厂构造函数
+  // 工厂构造函�?
   factory LogManager({bool isTestMode = false}) {
     _instance ??= LogManager._internal(isTestMode: isTestMode);
     return _instance!;
   }
 
-  // 私有构造函数
+  // 私有构造函�?
   LogManager._internal({bool isTestMode = false}) : _isTestMode = isTestMode {
     _init();
   }
@@ -40,20 +40,20 @@ class LogManager {
   File? _logFile;
   // 日志级别
   LogLevel _logLevel = LogLevel.info;
-  // 日志缓冲区
+  // 日志缓冲�?
   final List<String> _logBuffer = [];
   // 缓冲区定时器
   Timer? _bufferTimer;
-  // 缓冲区大小
+  // 缓冲区大�?
   static const int _bufferSize = 10;
-  // 缓冲区刷新间隔（毫秒）
+  // 缓冲区刷新间隔（毫秒�?
   static const int _bufferFlushInterval = 1000;
   // 测试模式标志
   final bool _isTestMode;
 
   // 初始化日志管理器
   Future<void> _init() async {
-    // 测试模式下使用测试日志文件
+    // 测试模式下使用测试日志文�?
     if (_isTestMode) {
       _logFilePath = 'test_log.log';
       _logFile = null;
@@ -95,13 +95,13 @@ class LogManager {
     // 添加到日志缓冲区
     _logBuffer.add(logEntry);
 
-    // 缓冲区满时刷新
+    // 缓冲区满时刷�?
     if (_logBuffer.length >= _bufferSize) {
       await _flushBuffer();
     }
   }
 
-  // 刷新日志缓冲区
+  // 刷新日志缓冲�?
   Future<void> _flushBuffer() async {
     if (_logBuffer.isEmpty) {
       return;
@@ -166,13 +166,13 @@ class LogManager {
     _logLevel = level;
   }
 
-  // 关闭日志管理器
+  // 关闭日志管理�?
   Future<void> close() async {
-    await logInfo('关闭日志管理器', 'LogManager');
-    // 取消定时器
+    await logInfo('关闭日志管理�?, 'LogManager');
+    // 取消定时�?
     _bufferTimer?.cancel();
     _bufferTimer = null;
-    // 刷新缓冲区
+    // 刷新缓冲�?
     await _flushBuffer();
     _logFile = null;
   }
