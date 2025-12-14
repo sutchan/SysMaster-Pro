@@ -174,7 +174,7 @@ class NetworkDiagnosticService {
   // - ConfigCheckResult: 包含IP閰嶇疆銆丏NS閰嶇疆鍜岀綉鍏抽厤缃湁鏁堟殑妫鏌粨鏋
   Future<ConfigCheckResult> checkNetworkConfig() async {
     try {
-      await _logManager.logInfo('寮濮嬫墽琛岀綉缁滈厤缃鏌, 'NetworkDiagnosticService');
+      await _logManager.logInfo('寮濮嬫墽琛岀綉缁滈厤缃鏌', 'NetworkDiagnosticService');
       // 妯嫙网络閰嶇疆妫鏌粨鏋滐紙鍚庣画灏嗛氳繃Windows API实现鐪熷疄妫鏌級
       bool isIpConfigValid =
           DateTime.now().millisecondsSinceEpoch % 2 == 0; // 闅忔満IP閰嶇疆鏈夋晥鎬
@@ -190,7 +190,7 @@ class NetworkDiagnosticService {
       }
       if (!isDnsConfigValid) {
         issues.add('DNS 閰嶇疆寮傚父');
-        recommendations.add('妫鏌DNS 服务鍣缃);
+        recommendations.add('妫鏌DNS 服务鍣缃');
         recommendations.add('灏濊瘯使用鍏叡 DNS 濡8.8.8.8');
       }
       if (issues.isEmpty) {
@@ -204,7 +204,7 @@ class NetworkDiagnosticService {
         recommendations: recommendations,
       );
       await _logManager.logInfo(
-          '网络閰嶇疆妫鏌畬鎴 ${issues.isEmpty  '閰嶇疆姝父' : '鍙戠幇 ${issues.length} 涓棶棰}',
+          '网络閰嶇疆妫鏌畬鎴 ${issues.isEmpty ? '閰嶇疆姝父' : '鍙戠幇 ${issues.length} 涓棶棰}',
           'NetworkDiagnosticService');
       return result;
     } catch (e) {
@@ -213,7 +213,7 @@ class NetworkDiagnosticService {
         isIpConfigValid: false,
         isDnsConfigValid: false,
         isGatewayValid: false,
-        issues: ['网络閰嶇疆妫鏌璐],
+        issues: ['网络閰嶇疆妫鏌璐'],
         recommendations: ['妫鏌綉缁滆繛鎺苟閲嶈瘯'],
       );
     }
