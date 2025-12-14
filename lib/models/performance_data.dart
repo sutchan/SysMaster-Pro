@@ -1,21 +1,24 @@
-// 文件名:1.0.8
+// 文件名:performance_data.dart
+// 版本: 1.0.8
 // 更新日期: 2025-12-01
 // 作者: Sut
-// 描述: Performance data models
-// CPU performance data model
+// 描述: 性能数据相关模型，包括CPU、内存、磁盘和网络性能数据
+
+// CPU性能数据模型
 class CpuPerformanceData {
-  // CPU usage percentage
+  // CPU使用率百分比
   final double usage;
-  // Individual core usages
+  // 各个核心的使用率
   final List<double> coreUsages;
-  // CPU temperature in Celsius
+  // CPU温度（摄氏度）
   final double temperature;
-  // CPU frequency in Hz
+  // CPU频率（Hz）
   final int frequency;
-  // Data collection start time
+  // 数据收集开始时间
   final DateTime startTime;
-  // Data collection timestamp
+  // 数据收集时间戳
   final DateTime timestamp;
+
   CpuPerformanceData({
     required this.usage,
     required this.coreUsages,
@@ -25,24 +28,26 @@ class CpuPerformanceData {
     required this.timestamp,
   });
 }
-// Memory performance data model
+
+// 内存性能数据模型
 class MemoryPerformanceData {
-  // Total physical memory in bytes
+  // 总物理内存（字节）
   final int totalPhysical;
-  // Used physical memory in bytes
+  // 已使用物理内存（字节）
   final int usedPhysical;
-  // Available physical memory in bytes
+  // 可用物理内存（字节）
   final int availablePhysical;
-  // Total virtual memory in bytes
+  // 总虚拟内存（字节）
   final int totalVirtual;
-  // Used virtual memory in bytes
+  // 已使用虚拟内存（字节）
   final int usedVirtual;
-  // Available virtual memory in bytes
+  // 可用虚拟内存（字节）
   final int availableVirtual;
-  // Memory usage percentage
+  // 内存使用率百分比
   final double usage;
-  // Data collection timestamp
+  // 数据收集时间戳
   final DateTime timestamp;
+
   MemoryPerformanceData({
     required this.totalPhysical,
     required this.usedPhysical,
@@ -54,20 +59,22 @@ class MemoryPerformanceData {
     required this.timestamp,
   });
 }
-// Disk performance data model
+
+// 磁盘性能数据模型
 class DiskPerformanceData {
-  // Drive letter (e.g., C:)
+  // 驱动器盘符（例如：C:）
   final String driveLetter;
-  // Disk read speed in MB/s
+  // 磁盘读取速度（MB/秒）
   final double readSpeed;
-  // Disk write speed in MB/s
+  // 磁盘写入速度（MB/秒）
   final double writeSpeed;
-  // Input/Output Operations Per Second
+  // 每秒输入输出操作数
   final int iops;
-  // Disk utilization percentage
+  // 磁盘使用率百分比
   final double utilization;
-  // Data collection timestamp
+  // 数据收集时间戳
   final DateTime timestamp;
+
   DiskPerformanceData({
     required this.driveLetter,
     required this.readSpeed,
@@ -77,18 +84,20 @@ class DiskPerformanceData {
     required this.timestamp,
   });
 }
-// Network performance data model
+
+// 网络性能数据模型
 class NetworkPerformanceData {
-  // Network interface name
+  // 网络接口名称
   final String interfaceName;
-  // Network download speed in MB/s
+  // 网络下载速度（MB/秒）
   final double downloadSpeed;
-  // Network upload speed in MB/s
+  // 网络上传速度（MB/秒）
   final double uploadSpeed;
-  // Network utilization percentage
+  // 网络使用率百分比
   final double utilization;
-  // Data collection timestamp
+  // 数据收集时间戳
   final DateTime timestamp;
+
   NetworkPerformanceData({
     required this.interfaceName,
     required this.downloadSpeed,
@@ -97,20 +106,22 @@ class NetworkPerformanceData {
     required this.timestamp,
   });
 }
-// System performance overview model
+
+// 系统性能概览模型
 class SystemPerformanceOverview {
-  // CPU performance data
+  // CPU性能数据
   final CpuPerformanceData cpu;
-  // Memory performance data
+  // 内存性能数据
   final MemoryPerformanceData memory;
-  // List of disk performance data
+  // 磁盘性能数据列表
   final List<DiskPerformanceData> disks;
-  // List of network performance data
+  // 网络性能数据列表
   final List<NetworkPerformanceData> networks;
-  // Data collection start time
+  // 数据收集开始时间
   final DateTime startTime;
-  // Data collection timestamp
+  // 数据收集时间戳
   final DateTime timestamp;
+
   SystemPerformanceOverview({
     required this.cpu,
     required this.memory,
@@ -120,16 +131,18 @@ class SystemPerformanceOverview {
     required this.timestamp,
   });
 }
-// Performance history data model
+
+// 性能历史数据模型
 class PerformanceHistoryData {
-  // Type of performance data
+  // 性能数据类型
   final PerformanceDataType type;
-  // List of performance data points
+  // 性能数据点列表
   final List<PerformanceDataPoint> dataPoints;
-  // Data collection interval in seconds
+  // 数据收集间隔（秒）
   final int interval;
-  // Time range for the history data
+  // 历史数据的时间范围
   final Duration timeRange;
+
   PerformanceHistoryData({
     required this.type,
     required this.dataPoints,
@@ -137,36 +150,41 @@ class PerformanceHistoryData {
     required this.timeRange,
   });
 }
-// Performance data type enumeration
+
+// 性能数据类型枚举
 enum PerformanceDataType {
-  cpu,
-  memory,
-  diskRead,
-  diskWrite,
-  networkDownload,
-  networkUpload,
+  cpu,             // CPU性能
+  memory,          // 内存性能
+  diskRead,        // 磁盘读取
+  diskWrite,       // 磁盘写入
+  networkDownload, // 网络下载
+  networkUpload,   // 网络上传
 }
-// Performance data point model
+
+// 性能数据点模型
 class PerformanceDataPoint {
-  // Data value
+  // 数据值
   final double value;
-  // Data timestamp
+  // 数据时间戳
   final DateTime timestamp;
+
   PerformanceDataPoint({
     required this.value,
     required this.timestamp,
   });
 }
-// System load data model
+
+// 系统负载数据模型
 class SystemLoad {
-  // System load average over 1 minute
+  // 1分钟系统平均负载
   final double load1m;
-  // System load average over 5 minutes
+  // 5分钟系统平均负载
   final double load5m;
-  // System load average over 15 minutes
+  // 15分钟系统平均负载
   final double load15m;
-  // Data collection timestamp
+  // 数据收集时间戳
   final DateTime timestamp;
+
   SystemLoad({
     required this.load1m,
     required this.load5m,
