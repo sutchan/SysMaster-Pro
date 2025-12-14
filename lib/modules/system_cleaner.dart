@@ -289,7 +289,7 @@ class SystemCleaner {
     final List<JunkFile> files = [];
     try {
       // 应用绋嬪簭涓存椂文件澶
-      final appTempPath = Platform.environment['TEMP']  '';
+      final appTempPath = Platform.environment['TEMP'] ?? '';
       if (appTempPath.isNotEmpty) {
         final appTempDir = Directory(appTempPath);
         if (appTempDir.existsSync()) {
@@ -537,12 +537,12 @@ class SystemCleaner {
           final parts = line.split('=');
           if (parts.length == 2) {
             final key = parts[0].trim();
-            final value = int.tryParse(parts[1].trim())  0;
+            final value = int.tryParse(parts[1].trim()) ?? 0;
             data[key] = value;
           }
         }
-        final totalSize = data['Size']  0;
-        final freeSize = data['FreeSpace']  0;
+        final totalSize = data['Size'] ?? 0;
+        final freeSize = data['FreeSpace'] ?? 0;
         final usedSize = totalSize - freeSize;
         return DiskUsage(
           driveLetter: driveLetter,
@@ -596,14 +596,14 @@ class SystemCleaner {
               fileData[key] = value;
             }
           }
-          final path = fileData['FullName']  '';
-          final name = fileData['Name']  '';
-          final sizeStr = fileData['Length']  '0';
-          final lastWriteTimeStr = fileData['LastWriteTime']  '';
+          final path = fileData['FullName'] ?? '';
+          final name = fileData['Name'] ?? '';
+          final sizeStr = fileData['Length'] ?? '0';
+          final lastWriteTimeStr = fileData['LastWriteTime'] ?? '';
           if (path.isNotEmpty && name.isNotEmpty) {
-            final size = int.tryParse(sizeStr)  0;
+            final size = int.tryParse(sizeStr) ?? 0;
             final lastWriteTime =
-                DateTime.tryParse(lastWriteTimeStr)  DateTime.now();
+                DateTime.tryParse(lastWriteTimeStr) ?? DateTime.now();
             // 鑾峰彇文件类型
             final extension = path.split('.').last.toLowerCase();
             largeFiles.add(LargeFile(

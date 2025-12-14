@@ -18,7 +18,7 @@ class NetworkMonitorService {
   final LogManager _logManager = LogManager();
   // 私有变量
   final List<StreamController<NetworkSpeed>> _speedControllers = [];
-  Timer _speedTimer;
+  Timer? _speedTimer;
   // 获取网络速度
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
@@ -421,14 +421,14 @@ class NetworkMonitorService {
           host: host,
           successRate: (received / total) * 100,
           avgLatency: latencies.isNotEmpty
-               latencies.reduce((a, b) => a + b) / latencies.length
-              : 0,
+              ? latencies.reduce((a, b) => a + b) / latencies.length
+              : 0.0,
           maxLatency: latencies.isNotEmpty
-               latencies.reduce((a, b) => a > b  a : b)
-              : 0,
+              ? latencies.reduce((a, b) => a > b ? a : b)
+              : 0.0,
           minLatency: latencies.isNotEmpty
-               latencies.reduce((a, b) => a < b  a : b)
-              : 0,
+              ? latencies.reduce((a, b) => a < b ? a : b)
+              : 0.0,
           packetLoss: total - received,
           totalPackets: total,
           testTime: DateTime.now(),
@@ -453,14 +453,14 @@ class NetworkMonitorService {
         host: host,
         successRate: (received / total) * 100,
         avgLatency: latencies.isNotEmpty
-             latencies.reduce((a, b) => a + b) / latencies.length
-            : 0,
+            ? latencies.reduce((a, b) => a + b) / latencies.length
+            : 0.0,
         maxLatency: latencies.isNotEmpty
-             latencies.reduce((a, b) => a > b  a : b)
-            : 0,
+            ? latencies.reduce((a, b) => a > b ? a : b)
+            : 0.0,
         minLatency: latencies.isNotEmpty
-             latencies.reduce((a, b) => a < b  a : b)
-            : 0,
+            ? latencies.reduce((a, b) => a < b ? a : b)
+            : 0.0,
         packetLoss: total - received,
         totalPackets: total,
         testTime: DateTime.now(),
@@ -498,9 +498,9 @@ class NetworkMonitorService {
     _speedControllers.removeWhere((controller) => controller.stream == stream);
     // 如果没有控制器了，则停止定时器
     if (_speedControllers.isEmpty) {
-      _speedTimer.cancel();
-      _speedTimer = null;
-    }
+        _speedTimer?.cancel();
+        _speedTimer = null;
+      }
   }
   // 辅助方法：根据前缀长度获取子网掩码
   String _getSubnetMask(int prefixLength) {
@@ -537,11 +537,11 @@ class NetworkMonitorService {
       5432: 'PostgreSQL',
       8080: 'HTTP Alternate',
     };
-    return serviceMap[port]  'Unknown';
+    return serviceMap[port] ?? 'Unknown';
   }
   // 释放资源
   void dispose() {
-    _speedTimer.cancel();
+    _speedTimer?.cancel();
     for (final controller in _speedControllers) {
       controller.close();
     }

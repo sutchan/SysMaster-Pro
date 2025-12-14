@@ -5,7 +5,7 @@
 // 描述: 启动项管理模块，用于管理系统启动项
 import 'dart:async';
 import 'dart:io';
-import '../models/system_optimization.dart';
+import '../models/system_optimization.dart' show StartupItem;
 import '../modules/log_manager.dart';
 // Startup manager service class
 class StartupManager {
@@ -23,9 +23,9 @@ class StartupManager {
         'Startup manager initialized successfully', 'StartupManager');
   }
   // Get all startup items
-  Future<List<StartupItem>> getStartupItems() async {
+  Future<List<StartupApp>> getStartupItems() async {
     await _logManager.logInfo('Getting startup items...', 'StartupManager');
-    final List<StartupItem> startupItems = [];
+    final List<StartupApp> startupItems = [];
     try {
       // Get startup items from multiple registry locations
       // 1. HKCU Run key
@@ -68,8 +68,8 @@ class StartupManager {
     }
   }
   // Parse startup items from registry output
-  List<StartupItem> _parseStartupItems(String output, String registryHive) {
-    final List<StartupItem> items = [];
+  List<StartupApp> _parseStartupItems(String output, String registryHive) {
+    final List<StartupApp> items = [];
     final lines = output.split('\n');
     for (final line in lines) {
       if (line.contains('REG_SZ')) {
@@ -80,7 +80,7 @@ class StartupManager {
           // Skip empty names or paths
           if (name.isEmpty || path.isEmpty) continue;
           // Create startup item with registry hive info
-          final item = StartupItem(
+          final item = StartupApp(
             id: '$registryHive\\$name',
             name: name,
             path: path,

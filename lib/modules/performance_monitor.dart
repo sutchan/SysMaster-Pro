@@ -28,7 +28,7 @@ class PerformanceMonitor {
   static const int _defaultUpdateInterval = 1000;
   int _updateInterval = _defaultUpdateInterval;
   // Update timer
-  Timer _updateTimer;
+  Timer? _updateTimer;
   // Performance history
   final List<CpuPerformanceData> _cpuHistory = [];
   final List<MemoryPerformanceData> _memoryHistory = [];
@@ -49,7 +49,7 @@ class PerformanceMonitor {
   // Start monitoring performance
   void _startMonitoring() {
     if (_updateTimer != null) {
-      _updateTimer.cancel();
+      _updateTimer!.cancel();
     }
     _updateTimer =
         Timer.periodic(Duration(milliseconds: _updateInterval), (timer) {
@@ -113,7 +113,7 @@ class PerformanceMonitor {
           final parts = dataLine.split(',');
           if (parts.length > 1) {
             final usageStr = parts[1].replaceAll('"', '');
-            usage = double.tryParse(usageStr)  0.0;
+            usage = double.tryParse(usageStr) ?? 0.0;
           }
         }
       }
@@ -128,7 +128,7 @@ class PerformanceMonitor {
         final currentFreqMatch =
             RegExp(r'CurrentClockSpeed=([0-9]+)').firstMatch(output);
         if (currentFreqMatch != null) {
-          frequency = double.tryParse(currentFreqMatch.group(1)  '0')  0.0;
+          frequency = double.tryParse(currentFreqMatch.group(1) ?? '0') ?? 0.0;
         }
       }
       // Get CPU temperature using WMI (if available)
@@ -148,8 +148,7 @@ class PerformanceMonitor {
         final tempMatch = RegExp(r'CurrentReading=([0-9]+)').firstMatch(output);
         if (tempMatch != null) {
           // Convert from tenths of degrees Celsius to degrees Celsius
-          temperature =
-              (double.tryParse(tempMatch.group(1)  '0')  0.0) / 10.0;
+          temperature = (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
         }
       }
       return CpuPerformanceData(
@@ -172,8 +171,7 @@ class PerformanceMonitor {
         );
         if (result.exitCode == 0) {
           final output = result.stdout.toString();
-          final loadPercentage =
-              double.tryParse(output.split('=')[1].trim())  0.0;
+          final loadPercentage = double.tryParse(output.split('=')[1].trim()) ?? 0.0;
           return CpuPerformanceData(
             usage: loadPercentage,
             coreUsages: [],
@@ -223,18 +221,18 @@ class PerformanceMonitor {
         }
         // Convert to bytes (WMI returns KB)
         final totalPhysical =
-            int.parse(stats['TotalVisibleMemorySize']  '0') * 1024;
+            int.parse(stats['TotalVisibleMemorySize'] ?? '0') * 1024;
         final availablePhysical =
-            int.parse(stats['FreePhysicalMemory']  '0') * 1024;
+            int.parse(stats['FreePhysicalMemory'] ?? '0') * 1024;
         final usedPhysical = totalPhysical - availablePhysical;
         final totalVirtual =
-            int.parse(stats['TotalVirtualMemorySize']  '0') * 1024;
+            int.parse(stats['TotalVirtualMemorySize'] ?? '0') * 1024;
         final availableVirtual =
-            int.parse(stats['FreeVirtualMemory']  '0') * 1024;
+            int.parse(stats['FreeVirtualMemory'] ?? '0') * 1024;
         final usedVirtual = totalVirtual - availableVirtual;
         // Calculate usage percentage
         final usage =
-            totalPhysical > 0  (usedPhysical / totalPhysical) * 100 : 0.0;
+            totalPhysical > 0 ? (usedPhysical / totalPhysical) * 100 : 0.0;
         return MemoryPerformanceData(
           totalPhysical: totalPhysical,
           usedPhysical: usedPhysical,
@@ -289,12 +287,12 @@ class PerformanceMonitor {
           if (parts.length > 3) {
             // Parse disk time percentage
             final utilizationStr = parts[1].replaceAll('"', '');
-            utilization = double.tryParse(utilizationStr)  0.0;
+            utilization = double.tryParse(utilizationStr) ?? 0.0;
             // Parse reads/sec and writes/sec (convert to bytes/sec using typical sector size of 512 bytes)
             final readsPerSecStr = parts[2].replaceAll('"', '');
             final writesPerSecStr = parts[3].replaceAll('"', '');
-            final readsPerSec = double.tryParse(readsPerSecStr)  0.0;
-            final writesPerSec = double.tryParse(writesPerSecStr)  0.0;
+            final readsPerSec = double.tryParse(readsPerSecStr) ?? 0.0;
+            final writesPerSec = double.tryParse(writesPerSecStr) ?? 0.0;
             // Assuming typical sector size of 512 bytes
             readSpeed = readsPerSec * 512;
             writeSpeed = writesPerSec * 512;
@@ -352,10 +350,10 @@ class PerformanceMonitor {
               final interfaceName =
                   interfacePart.split('\\')[1].split('(*)')[0];
               // Parse received and sent bytes/sec
-              final receivedStr = parts[1].replaceAll('"', '');
-              final sentStr = parts[2].replaceAll('"', '');
-              final downloadSpeed = double.tryParse(receivedStr)  0.0;
-              final uploadSpeed = double.tryParse(sentStr)  0.0;
+            final receivedStr = parts[1].replaceAll('"', '');
+            final sentStr = parts[2].replaceAll('"', '');
+            final downloadSpeed = double.tryParse(receivedStr) ?? 0.0;
+            final uploadSpeed = double.tryParse(sentStr) ?? 0.0;
               // Calculate utilization (simplified)
               double utilization = 0.0;
               return NetworkPerformanceData(
@@ -426,7 +424,7 @@ class PerformanceMonitor {
   }
   // Stop monitoring
   Future<void> stopMonitoring() async {
-    _updateTimer.cancel();
+    _updateTimer?.cancel();
     _updateTimer = null;
     await _logManager.logInfo('Monitoring stopped', 'PerformanceMonitor');
   }
@@ -440,7 +438,7 @@ class PerformanceMonitor {
     await _logManager.logInfo(
         'Closing performance monitor...', 'PerformanceMonitor');
     // Stop monitoring
-    _updateTimer.cancel();
+    _updateTimer?.cancel();
     // Close streams
     await _cpuDataStream.close();
     await _memoryDataStream.close();

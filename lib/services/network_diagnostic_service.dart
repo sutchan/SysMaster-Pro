@@ -129,20 +129,20 @@ class NetworkDiagnosticService {
   // - DiagnosticResult: 包含网络鍋悍鐘舵併侀棶棰樺垪琛拰寤鸿鐨勮瘖鏂粨鏋
   Future<DiagnosticResult> diagnoseNetworkIssues() async {
     try {
-      await _logManager.logInfo('寮濮嬫墽琛岀綉缁滈棶棰樿瘖鏂, 'NetworkDiagnosticService');
+      await _logManager.logInfo('寮濮嬫墽琛岀綉缁滈棶棰樿瘖鏂', 'NetworkDiagnosticService');
       final startTime = DateTime.now();
       // 妯嫙网络璇婃柇结果锛堝悗缁皢閫氳繃Windows API实现鐪熷疄璇婃柇锛
       bool isHealthy = DateTime.now().millisecondsSinceEpoch % 2 == 0;
       List<String> issues = [];
       List<String> recommendations = [];
       if (!isHealthy) {
-        issues.add('网络杩炴帴涓嶇瀹);
+        issues.add('网络杩炴帴涓嶇瀹');
         issues.add('DNS 閰嶇疆寮傚父');
-        recommendations.add('妫鏌綉缁滅嚎缂嗚繛鎺);
+        recommendations.add('妫鏌綉缁滅嚎缂嗚繛鎺');
         recommendations.add('閲嶇疆 DNS 閰嶇疆');
         recommendations.add('閲嶅惎网络璁惧');
       } else {
-        recommendations.add('网络鐘舵佽壇濂);
+        recommendations.add('网络鐘舵佽壇濂');
       }
       final endTime = DateTime.now();
       // 妯嫙璇婃柇寤惰繜
@@ -155,7 +155,7 @@ class NetworkDiagnosticService {
         endTime: endTime,
       );
       await _logManager.logInfo(
-          '网络闂璇婃柇瀹屾垚: ${isHealthy  '网络鐘舵佽壇濂 : '鍙戠幇 ${issues.length} 涓棶棰}',
+          '网络闂璇婃柇瀹屾垚: ${isHealthy ? '网络鐘舵佽壇濂' : '鍙戠幇 ${issues.length} 涓棶棰}',
           'NetworkDiagnosticService');
       return result;
     } catch (e) {
