@@ -1,6 +1,6 @@
 // 文件名:maintenance_task.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-03
+// 更新日期: 2025-12-14
 // 作者: Sut
 // 描述: 维护任务相关数据类型，包括任务定义、调度规则、执行结果等
 
@@ -56,6 +56,89 @@ class MaintenanceTask {
     this.successCount = 0,
     this.failureCount = 0,
   });
+  
+  // 从JSON创建MaintenanceTask实例
+  factory MaintenanceTask.fromJson(Map<String, dynamic> json) {
+    return MaintenanceTask(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String,
+      type: TaskType.values.byName(json['type'] as String),
+      parameters: json['parameters'] as Map<String, dynamic>,
+      schedule: _parseSchedule(json['schedule'] as Map<String, dynamic>),
+      priority: TaskPriority.values.byName(json['priority'] as String),
+      status: TaskStatus.values.byName(json['status'] as String),
+      dependencies: List<String>.from(json['dependencies'] as List),
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
+      lastExecutedAt: json['lastExecutedAt'] != null ? DateTime.parse(json['lastExecutedAt'] as String) : null,
+      executionCount: json['executionCount'] as int? ?? 0,
+      successCount: json['successCount'] as int? ?? 0,
+      failureCount: json['failureCount'] as int? ?? 0,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'type': type.name,
+      'parameters': parameters,
+      'schedule': _serializeSchedule(schedule),
+      'priority': priority.name,
+      'status': status.name,
+      'dependencies': dependencies,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
+      'lastExecutedAt': lastExecutedAt?.toIso8601String(),
+      'executionCount': executionCount,
+      'successCount': successCount,
+      'failureCount': failureCount,
+    };
+  }
+}
+
+// 解析调度规则
+TaskSchedule _parseSchedule(Map<String, dynamic> json) {
+  final type = ScheduleType.values.byName(json['type'] as String);
+  
+  switch (type) {
+    case ScheduleType.oneTime:
+      return OneTimeSchedule.fromJson(json);
+    case ScheduleType.daily:
+      return DailySchedule.fromJson(json);
+    case ScheduleType.weekly:
+      return WeeklySchedule.fromJson(json);
+    case ScheduleType.monthly:
+      return MonthlySchedule.fromJson(json);
+    case ScheduleType.interval:
+      return IntervalSchedule.fromJson(json);
+    case ScheduleType.systemEvent:
+      return SystemEventSchedule.fromJson(json);
+    default:
+      throw UnsupportedError('Unsupported schedule type: $type');
+  }
+}
+
+// 序列化调度规则
+Map<String, dynamic> _serializeSchedule(TaskSchedule schedule) {
+  if (schedule is OneTimeSchedule) {
+    return schedule.toJson();
+  } else if (schedule is DailySchedule) {
+    return schedule.toJson();
+  } else if (schedule is WeeklySchedule) {
+    return schedule.toJson();
+  } else if (schedule is MonthlySchedule) {
+    return schedule.toJson();
+  } else if (schedule is IntervalSchedule) {
+    return schedule.toJson();
+  } else if (schedule is SystemEventSchedule) {
+    return schedule.toJson();
+  } else {
+    throw UnsupportedError('Unsupported schedule type: ${schedule.runtimeType}');
+  }
 }
 
 // 任务创建请求
@@ -84,6 +167,32 @@ class TaskCreateRequest {
     required this.priority,
     this.dependencies = const [],
   });
+  
+  // 从JSON创建TaskCreateRequest实例
+  factory TaskCreateRequest.fromJson(Map<String, dynamic> json) {
+    return TaskCreateRequest(
+      name: json['name'] as String,
+      description: json['description'] as String,
+      type: TaskType.values.byName(json['type'] as String),
+      parameters: json['parameters'] as Map<String, dynamic>,
+      schedule: _parseSchedule(json['schedule'] as Map<String, dynamic>),
+      priority: TaskPriority.values.byName(json['priority'] as String),
+      dependencies: List<String>.from(json['dependencies'] as List? ?? const []),
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'description': description,
+      'type': type.name,
+      'parameters': parameters,
+      'schedule': _serializeSchedule(schedule),
+      'priority': priority.name,
+      'dependencies': dependencies,
+    };
+  }
 }
 
 // 任务更新请求
@@ -112,6 +221,32 @@ class TaskUpdateRequest {
     this.status,
     this.dependencies,
   });
+  
+  // 从JSON创建TaskUpdateRequest实例
+  factory TaskUpdateRequest.fromJson(Map<String, dynamic> json) {
+    return TaskUpdateRequest(
+      name: json['name'] as String?,
+      description: json['description'] as String?,
+      parameters: json['parameters'] as Map<String, dynamic>?,
+      schedule: json['schedule'] != null ? _parseSchedule(json['schedule'] as Map<String, dynamic>) : null,
+      priority: json['priority'] != null ? TaskPriority.values.byName(json['priority'] as String) : null,
+      status: json['status'] != null ? TaskStatus.values.byName(json['status'] as String) : null,
+      dependencies: json['dependencies'] != null ? List<String>.from(json['dependencies'] as List) : null,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'description': description,
+      'parameters': parameters,
+      'schedule': schedule != null ? _serializeSchedule(schedule) : null,
+      'priority': priority?.name,
+      'status': status?.name,
+      'dependencies': dependencies,
+    };
+  }
 }
 
 // 任务过滤条件
@@ -137,6 +272,30 @@ class TaskFilter {
     this.createdAtFrom,
     this.createdAtTo,
   });
+  
+  // 从JSON创建TaskFilter实例
+  factory TaskFilter.fromJson(Map<String, dynamic> json) {
+    return TaskFilter(
+      type: json['type'] != null ? TaskType.values.byName(json['type'] as String) : null,
+      status: json['status'] != null ? TaskStatus.values.byName(json['status'] as String) : null,
+      priority: json['priority'] != null ? TaskPriority.values.byName(json['priority'] as String) : null,
+      keyword: json['keyword'] as String?,
+      createdAtFrom: json['createdAtFrom'] != null ? DateTime.parse(json['createdAtFrom'] as String) : null,
+      createdAtTo: json['createdAtTo'] != null ? DateTime.parse(json['createdAtTo'] as String) : null,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type?.name,
+      'status': status?.name,
+      'priority': priority?.name,
+      'keyword': keyword,
+      'createdAtFrom': createdAtFrom?.toIso8601String(),
+      'createdAtTo': createdAtTo?.toIso8601String(),
+    };
+  }
 }
 
 // 任务执行结果
@@ -171,6 +330,36 @@ class TaskExecutionResult {
     required this.logs,
     this.errorMessage,
   });
+  
+  // 从JSON创建TaskExecutionResult实例
+  factory TaskExecutionResult.fromJson(Map<String, dynamic> json) {
+    return TaskExecutionResult(
+      executionId: json['executionId'] as String,
+      taskId: json['taskId'] as String,
+      status: ExecutionStatus.values.byName(json['status'] as String),
+      startTime: DateTime.parse(json['startTime'] as String),
+      endTime: DateTime.parse(json['endTime'] as String),
+      duration: Duration(milliseconds: json['durationMs'] as int),
+      resultData: json['resultData'] as Map<String, dynamic>,
+      logs: (json['logs'] as List).map((log) => ExecutionLog.fromJson(log as Map<String, dynamic>)).toList(),
+      errorMessage: json['errorMessage'] as String?,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'executionId': executionId,
+      'taskId': taskId,
+      'status': status.name,
+      'startTime': startTime.toIso8601String(),
+      'endTime': endTime.toIso8601String(),
+      'durationMs': duration.inMilliseconds,
+      'resultData': resultData,
+      'logs': logs.map((log) => log.toJson()).toList(),
+      'errorMessage': errorMessage,
+    };
+  }
 }
 
 // 任务执行历史
@@ -202,6 +391,34 @@ class TaskExecutionHistory {
     required this.duration,
     required this.resultSummary,
   });
+  
+  // 从JSON创建TaskExecutionHistory实例
+  factory TaskExecutionHistory.fromJson(Map<String, dynamic> json) {
+    return TaskExecutionHistory(
+      executionId: json['executionId'] as String,
+      taskId: json['taskId'] as String,
+      taskName: json['taskName'] as String,
+      status: ExecutionStatus.values.byName(json['status'] as String),
+      startTime: DateTime.parse(json['startTime'] as String),
+      endTime: DateTime.parse(json['endTime'] as String),
+      duration: Duration(milliseconds: json['durationMs'] as int),
+      resultSummary: json['resultSummary'] as String,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'executionId': executionId,
+      'taskId': taskId,
+      'taskName': taskName,
+      'status': status.name,
+      'startTime': startTime.toIso8601String(),
+      'endTime': endTime.toIso8601String(),
+      'durationMs': duration.inMilliseconds,
+      'resultSummary': resultSummary,
+    };
+  }
 }
 
 // 任务执行日志
@@ -221,6 +438,26 @@ class ExecutionLog {
     required this.message,
     this.details,
   });
+  
+  // 从JSON创建ExecutionLog实例
+  factory ExecutionLog.fromJson(Map<String, dynamic> json) {
+    return ExecutionLog(
+      timestamp: DateTime.parse(json['timestamp'] as String),
+      level: LogLevel.values.byName(json['level'] as String),
+      message: json['message'] as String,
+      details: json['details'] as String?,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'timestamp': timestamp.toIso8601String(),
+      'level': level.name,
+      'message': message,
+      'details': details,
+    };
+  }
 }
 
 // 任务类型枚举
@@ -311,6 +548,21 @@ class OneTimeSchedule extends TaskSchedule {
           type: ScheduleType.oneTime,
           description: '一次性执行: $executeAt',
         );
+  
+  // 从JSON创建OneTimeSchedule实例
+  factory OneTimeSchedule.fromJson(Map<String, dynamic> json) {
+    return OneTimeSchedule(
+      executeAt: DateTime.parse(json['executeAt'] as String),
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type.name,
+      'executeAt': executeAt.toIso8601String(),
+    };
+  }
 }
 
 // 每日执行调度
@@ -330,6 +582,25 @@ class DailySchedule extends TaskSchedule {
           type: ScheduleType.daily,
           description: '每日执行: $hour:$minute:$second',
         );
+  
+  // 从JSON创建DailySchedule实例
+  factory DailySchedule.fromJson(Map<String, dynamic> json) {
+    return DailySchedule(
+      hour: json['hour'] as int,
+      minute: json['minute'] as int,
+      second: json['second'] as int? ?? 0,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type.name,
+      'hour': hour,
+      'minute': minute,
+      'second': second,
+    };
+  }
 }
 
 // 每周执行调度
@@ -352,6 +623,27 @@ class WeeklySchedule extends TaskSchedule {
           type: ScheduleType.weekly,
           description: '每周执行: ${weekdays.join(', ')} $hour:$minute:$second',
         );
+  
+  // 从JSON创建WeeklySchedule实例
+  factory WeeklySchedule.fromJson(Map<String, dynamic> json) {
+    return WeeklySchedule(
+      weekdays: List<int>.from(json['weekdays'] as List),
+      hour: json['hour'] as int,
+      minute: json['minute'] as int,
+      second: json['second'] as int? ?? 0,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type.name,
+      'weekdays': weekdays,
+      'hour': hour,
+      'minute': minute,
+      'second': second,
+    };
+  }
 }
 
 // 每月执行调度
@@ -374,6 +666,27 @@ class MonthlySchedule extends TaskSchedule {
           type: ScheduleType.monthly,
           description: '每月执行: ${days.join(', ')} $hour:$minute:$second',
         );
+  
+  // 从JSON创建MonthlySchedule实例
+  factory MonthlySchedule.fromJson(Map<String, dynamic> json) {
+    return MonthlySchedule(
+      days: List<int>.from(json['days'] as List),
+      hour: json['hour'] as int,
+      minute: json['minute'] as int,
+      second: json['second'] as int? ?? 0,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type.name,
+      'days': days,
+      'hour': hour,
+      'minute': minute,
+      'second': second,
+    };
+  }
 }
 
 // 自定义间隔执行调度
@@ -393,6 +706,25 @@ class IntervalSchedule extends TaskSchedule {
           type: ScheduleType.interval,
           description: '间隔执行: ${intervalMs}ms',
         );
+  
+  // 从JSON创建IntervalSchedule实例
+  factory IntervalSchedule.fromJson(Map<String, dynamic> json) {
+    return IntervalSchedule(
+      intervalMs: json['intervalMs'] as int,
+      startTime: json['startTime'] != null ? DateTime.parse(json['startTime'] as String) : null,
+      endTime: json['endTime'] != null ? DateTime.parse(json['endTime'] as String) : null,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type.name,
+      'intervalMs': intervalMs,
+      'startTime': startTime?.toIso8601String(),
+      'endTime': endTime?.toIso8601String(),
+    };
+  }
 }
 
 // 系统事件触发调度
@@ -409,6 +741,23 @@ class SystemEventSchedule extends TaskSchedule {
           type: ScheduleType.systemEvent,
           description: '系统事件触发: $eventType',
         );
+  
+  // 从JSON创建SystemEventSchedule实例
+  factory SystemEventSchedule.fromJson(Map<String, dynamic> json) {
+    return SystemEventSchedule(
+      eventType: SystemEventType.values.byName(json['eventType'] as String),
+      conditions: json['conditions'] as Map<String, dynamic>?,
+    );
+  }
+  
+  // 转换为JSON格式
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type.name,
+      'eventType': eventType.name,
+      'conditions': conditions,
+    };
+  }
 }
 
 // 调度类型枚举
