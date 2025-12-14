@@ -1,35 +1,35 @@
 / network_monitor.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-02
-// 作者? Sut
+// 作者: Sut
 // 描述: 网络监控模块数据类型
 // 时间鑼冨洿鏋氫妇
 enum TimeRange {
-  // 浠婂ぉ
+  // 浠婂
   today,
-  // 鏈懆
+  // 鏈懆
   thisWeek,
-  // 鏈湀
+  // 鏈湀
   thisMonth,
 }
-// 鎵弿绫诲瀷鏋氫妇
+// 鎵弿类型鏋氫妇
 enum ScanType {
-  // 蹇€熸壂鎻?
+  // 蹇熸壂鎻
   fast,
-  // 鍏ㄩ潰鎵弿
+  // 鍏潰鎵弿
   full,
-  // 鑷畾涔夋壂鎻?
+  // 鑷畾涔夋壂鎻
   custom,
 }
 // 网络速度类型
 class NetworkSpeed {
-  // 上传速度 (瀛楄妭/绉?
+  // 上传速度 (瀛楄妭/绉
   final double uploadSpeed;
-  // 下载速度 (瀛楄妭/绉?
+  // 下载速度 (瀛楄妭/绉
   final double downloadSpeed;
-  // 时间鎴?
+  // 时间鎴
   final DateTime timestamp;
-  // 网络鎺ュ彛鍚嶇О
+  // 网络鎺彛鍚嶇
   final String interfaceName;
   NetworkSpeed({
     required this.uploadSpeed,
@@ -40,17 +40,17 @@ class NetworkSpeed {
 }
 // 网络娴侀噺类型
 class NetworkTraffic {
-  // 鎬绘祦閲?(瀛楄妭)
+  // 鎬绘祦閲(瀛楄妭)
   final int totalTraffic;
   // 上传娴侀噺 (瀛楄妭)
   final int uploadTraffic;
   // 下载娴侀噺 (瀛楄妭)
   final int downloadTraffic;
-  // 寮€濮嬫椂闂?
+  // 寮濮嬫椂闂
   final DateTime startTime;
   // 缁撴潫时间
   final DateTime endTime;
-  // 网络鎺ュ彛鍚嶇О
+  // 网络鎺彛鍚嶇
   final String interfaceName;
   NetworkTraffic({
     required this.totalTraffic,
@@ -65,27 +65,27 @@ class NetworkTraffic {
 class NetworkConnection {
   // 杩炴帴ID
   final String id;
-  // 鍗忚绫诲瀷
+  // 鍗忚类型
   final String protocol;
-  // 鏈湴鍦板潃
+  // 鏈湴鍦板潃
   final String localAddress;
-  // 鏈湴绔彛
+  // 鏈湴绔彛
   final int localPort;
-  // 杩滅▼鍦板潃
+  // 杩滅鍦板潃
   final String remoteAddress;
-  // 杩滅▼绔彛
+  // 杩滅绔彛
   final int remotePort;
   // 状态
   final String state;
   // 进程ID
   final int processId;
-  // 进程鍚嶇О
+  // 进程鍚嶇
   final String processName;
   // 杩炴帴时间
   final DateTime connectTime;
-  // 鎺ユ敹瀛楄妭鏁?
+  // 鎺敹瀛楄妭鏁
   final int bytesReceived;
-  // 鍙戦€佸瓧鑺傛暟
+  // 鍙戦佸瓧鑺傛暟
   final int bytesSent;
   NetworkConnection({
     required this.id,
@@ -102,21 +102,21 @@ class NetworkConnection {
     required this.bytesSent,
   });
 }
-// 网络閫傞厤鍣ㄦā鍨?
+// 网络閫傞厤鍣鍨
 class NetworkAdapter {
-  // 閫傞厤鍣↖D
+  // 閫傞厤鍣D
   final String id;
-  // 閫傞厤鍣ㄥ悕绉?
+  // 閫傞厤鍣悕绉
   final String name;
   // 描述
   final String description;
   // MAC鍦板潃
   final String macAddress;
-  // IP鍦板潃鍒楄〃
+  // IP鍦板潃鍒楄
   final List<String> ipAddresses;
-  // 瀛愮綉鎺╃爜鍒楄〃
+  // 瀛愮綉鎺爜鍒楄
   final List<String> subnetMasks;
-  // 榛樿缃戝叧
+  // 榛樿缃戝叧
   final List<String> gateways;
   // DNS服务器
   final List<String> dnsServers;
@@ -126,7 +126,7 @@ class NetworkAdapter {
   final String connectionState;
   // 速度 (Mbps)
   final int speed;
-  // 绫诲瀷
+  // 类型
   final String type;
   NetworkAdapter({
     required this.id,
@@ -143,17 +143,17 @@ class NetworkAdapter {
     required this.type,
   });
 }
-// 绔彛信息类型
+// 绔彛信息类型
 class PortInfo {
   // IP鍦板潃
   final String ipAddress;
-  // 绔彛鍙?
+  // 绔彛鍙
   final int port;
-  // 状态(寮€鏀?鍏抽棴)
+  // 状态(寮鏀鍏抽棴)
   final bool isOpen;
-  // 服务鍚嶇О
+  // 服务鍚嶇
   final String serviceName;
-  // 鍗忚
+  // 鍗忚
   final String protocol;
   // 鍝嶅簲时间 (ms)
   final int responseTime;
@@ -166,17 +166,17 @@ class PortInfo {
     required this.responseTime,
   });
 }
-// 绔彛鍗犵敤类型
+// 绔彛鍗犵敤类型
 class PortOccupancy {
-  // 绔彛鍙?
+  // 绔彛鍙
   final int port;
-  // 鍗忚
+  // 鍗忚
   final String protocol;
-  // 鏈湴鍦板潃
+  // 鏈湴鍦板潃
   final String localAddress;
   // 进程ID
   final int processId;
-  // 进程鍚嶇О
+  // 进程鍚嶇
   final String processName;
   // 鍗犵敤时间
   final DateTime occupyTime;
@@ -189,21 +189,21 @@ class PortOccupancy {
     required this.occupyTime,
   });
 }
-// 绔彛杞彂瑙勫垯类型
+// 绔彛杞彂瑙勫垯类型
 class PortForwardingRule {
   // 瑙勫垯ID
   final String id;
-  // 鍚嶇О
+  // 鍚嶇
   final String name;
-  // 鍗忚
+  // 鍗忚
   final String protocol;
-  // 澶栭儴绔彛
+  // 澶栭儴绔彛
   final int externalPort;
   // 鍐呴儴IP
   final String internalIp;
-  // 鍐呴儴绔彛
+  // 鍐呴儴绔彛
   final int internalPort;
-  // 鏄惁鍚敤
+  // 鏄惁鍚敤
   final bool isEnabled;
   // 创建时间
   final DateTime createdAt;
@@ -223,19 +223,19 @@ class PortForwardingRule {
 }
 // Ping测试结果类型
 class PingResult {
-  // 鐩爣涓绘満
+  // 鐩爣涓绘満
   final String host;
-  // 鎴愬姛鐜?(%)
+  // 鎴愬姛鐜(%)
   final double successRate;
   // 骞冲潎寤惰繜 (ms)
   final double avgLatency;
-  // 鏈€澶у欢杩?(ms)
+  // 鏈澶欢杩(ms)
   final double maxLatency;
-  // 鏈€灏忓欢杩?(ms)
+  // 鏈灏忓欢杩(ms)
   final double minLatency;
-  // 涓㈠寘鏁?
+  // 涓寘鏁
   final int packetLoss;
-  // 鎬诲寘鏁?
+  // 鎬诲寘鏁
   final int totalPackets;
   // 测试时间
   final DateTime testTime;
@@ -252,9 +252,9 @@ class PingResult {
 }
 // 速度测试结果类型
 class SpeedTestResult {
-  // 下载速度 (瀛楄妭/绉?
+  // 下载速度 (瀛楄妭/绉
   final double downloadSpeed;
-  // 上传速度 (瀛楄妭/绉?
+  // 上传速度 (瀛楄妭/绉
   final double uploadSpeed;
   // 寤惰繜 (ms)
   final double latency;
@@ -279,9 +279,9 @@ class NetworkDiagnosticResult {
   final String id;
   // 璇婃柇时间
   final DateTime diagnoseTime;
-  // 闂鍒楄〃
+  // 闂鍒楄
   final List<DiagnosticIssue> issues;
-  // 淇寤鸿
+  // 淇寤鸿
   final List<String> suggestions;
   // 鏁翠綋状态
   final String overallStatus;
@@ -296,19 +296,19 @@ class NetworkDiagnosticResult {
     required this.duration,
   });
 }
-// 璇婃柇闂类型
+// 璇婃柇闂类型
 class DiagnosticIssue {
-  // 闂ID
+  // 闂ID
   final String id;
-  // 闂描述
+  // 闂描述
   final String description;
-  // 涓ラ噸绋嬪害
+  // 涓噸绋嬪害
   final String severity;
   // 褰卞搷鑼冨洿
   final String impact;
-  // 淇方法
+  // 淇方法
   final String fixMethod;
-  // 鏄惁鍙嚜鍔ㄤ慨澶?
+  // 鏄惁鍙嚜鍔慨澶
   final bool canAutoFix;
   DiagnosticIssue({
     required this.id,
@@ -319,9 +319,9 @@ class DiagnosticIssue {
     required this.canAutoFix,
   });
 }
-// 閰嶇疆妫€鏌ョ粨鏋滄ā鍨?
+// 閰嶇疆妫鏌粨鏋滄鍨
 class ConfigCheckResult {
-  // 妫€鏌ユ椂闂?
+  // 妫鏌椂闂
   final DateTime checkTime;
   // IP閰嶇疆状态
   final String ipConfigStatus;
@@ -329,9 +329,9 @@ class ConfigCheckResult {
   final String dnsConfigStatus;
   // 缃戝叧閰嶇疆状态
   final String gatewayConfigStatus;
-  // 闂鍒楄〃
+  // 闂鍒楄
   final List<String> issues;
-  // 寤鸿鍒楄〃
+  // 寤鸿鍒楄
   final List<String> suggestions;
   ConfigCheckResult({
     required this.checkTime,
@@ -342,25 +342,25 @@ class ConfigCheckResult {
     required this.suggestions,
   });
 }
-// 网络璇婃柇鎶ュ憡类型
+// 网络璇婃柇鎶憡类型
 class NetworkDiagnosticReport {
-  // 鎶ュ憡ID
+  // 鎶憡ID
   final String id;
-  // 鐢熸垚时间
+  // 生成时间
   final DateTime generateTime;
   // 璇婃柇结果
   final NetworkDiagnosticResult diagnosticResult;
-  // 閰嶇疆妫€鏌ョ粨鏋?
+  // 閰嶇疆妫鏌粨鏋
   final ConfigCheckResult configCheckResult;
-  // 网络杩炴帴鍒楄〃
+  // 网络杩炴帴鍒楄
   final List<NetworkConnection> connections;
-  // 网络閫傞厤鍣ㄥ垪琛?
+  // 网络閫傞厤鍣垪琛
   final List<NetworkAdapter> adapters;
-  // 寮€鏀剧鍙ｅ垪琛?
+  // 寮鏀剧鍙垪琛
   final List<PortInfo> openPorts;
-  // 鎶ュ憡鎽樿
+  // 鎶憡鎽樿
   final String summary;
-  // 寤鸿鍒楄〃
+  // 寤鸿鍒楄
   final List<String> recommendations;
   NetworkDiagnosticReport({
     required this.id,

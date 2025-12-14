@@ -1,4 +1,4 @@
-/ :? settings_page.dart
+/ : settings_page.dart
 // : 1.0.7
 // : 2025-11-30
 // : Sut
@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 // 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({Key? key}) : super(key: key);
+  const SettingsPage({Key key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -204,7 +204,7 @@ class SettingsPage extends StatelessWidget {
       trailing: DropdownButton<String>(
         value: value,
         items: items,
-        onChanged: (String? newValue) {
+        onChanged: (String newValue) {
           if (newValue != null) {
             onChanged(newValue);
           }
@@ -220,7 +220,7 @@ class SettingsPage extends StatelessWidget {
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text(''),
-          content: const Text('确定要恢复所有设置为默认值吗？'),
+          content: const Text('确定要恢复所有设置为默认值吗'),
           actions: [
             TextButton(
               onPressed: () {

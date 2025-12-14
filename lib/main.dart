@@ -1,7 +1,7 @@
-// 文件鍚? main.dart
+// 文件 main.dart
 // 版本: 1.0.10
 // 更新日期: 2025-12-05
-// 描述: SysMaster-Pro 搴旂敤绋嬪簭涓诲叆鍙ｆ枃浠讹紝璐熻矗搴旂敤鍒濆鍖栧拰页面璺敱
+// 描述: SysMaster-Pro 应用绋嬪簭涓诲叆鍙枃浠讹, 璐熻矗应用初始鍖栧拰页面璺敱
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -28,7 +28,7 @@ void main() {
   runApp(const MyApp());
 }
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({Key key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
-          // 鏍规嵁设置鑾峰彇涓婚妯″紡
+          // 鏍规嵁设置鑾峰彇涓婚妯紡
           final themeMode = settingsProvider.settings.themeMode;
           AppThemeMode appThemeMode;
           switch (themeMode) {
@@ -53,18 +53,18 @@ class MyApp extends StatelessWidget {
             default:
               appThemeMode = PlatformDispatcher.instance.platformBrightness ==
                       Brightness.dark
-                  ? AppThemeMode.dark
+                   AppThemeMode.dark
                   : AppThemeMode.light;
               break;
           }
           return MaterialApp(
             title: 'SysMaster-Pro',
             debugShowCheckedModeBanner: false,
-            // 浣跨敤鑷畾涔変富棰?
+            // 使用鑷畾涔変富棰
             theme: AppTheme.getThemeData(AppThemeMode.light),
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
             themeMode: appThemeMode == AppThemeMode.light
-                ? ThemeMode.light
+                 ThemeMode.light
                 : ThemeMode.dark,
             home: const MainScreen(),
             localizationsDelegates: const [
@@ -83,7 +83,7 @@ class MyApp extends StatelessWidget {
   }
 }
 class MainScreen extends StatefulWidget {
-  const MainScreen({Key? key}) : super(key: key);
+  const MainScreen({Key key}) : super(key: key);
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
@@ -96,13 +96,13 @@ class _MainScreenState extends State<MainScreen> {
   }
   Future<void> _initializeApp() async {
     try {
-      // 鍒濆鍖栨棩蹇楃鐞嗗櫒
+      // 初始鍖栨棩蹇楃鐞嗗櫒
       final logManager = LogManager();
       await logManager.initialize();
-      await logManager.logInfo('SysMaster-Pro 搴旂敤绋嬪簭启动', 'MainApp');
+      await logManager.logInfo('SysMaster-Pro 应用绋嬪簭启动', 'MainApp');
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('搴旂敤绋嬪簭鍒濆鍖栧け璐? $e', 'MainApp');
+      await logManager.logError('应用绋嬪簭初始鍖栧璐 $e', 'MainApp');
     }
   }
   void _onItemSelected(int index) {
@@ -112,7 +112,7 @@ class _MainScreenState extends State<MainScreen> {
   }
   @override
   void dispose() {
-    // 释放鏃ュ織绠＄悊鍣ㄨ祫婧愶紝取消瀹氭椂器
+    // 释放鏃織绠悊鍣祫婧愶, 取消瀹氭椂器
     final logManager = LogManager();
     logManager.dispose();
     super.dispose();

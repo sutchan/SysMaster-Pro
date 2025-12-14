@@ -1,20 +1,20 @@
-// 文件鍚? maintenance_result.dart
+// 文件 maintenance_result.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者? Sut
+// 作者: Sut
 // 描述: 维护结果鐩稿叧数据类型
 import 'dart:io';
 import 'dart:async';
-// 维护鐘舵€佹灇涓?
+// 维护鐘舵佹灇涓
 enum MaintenanceStatus {
   // 鎴愬姛
   success,
   // 错误
   failed,
-  // 閮ㄥ垎鎴愬姛
+  // 閮垎鎴愬姛
   partialSuccess,
 }
-// 任务鐘舵€佹灇涓?
+// 任务鐘舵佹灇涓
 enum TaskStatus {
   // 鎴愬姛
   success,
@@ -22,10 +22,10 @@ enum TaskStatus {
   failed,
   // 璺宠繃
   skipped,
-  // 璀﹀憡
+  // 璀憡
   warning,
 }
-// 鎶ュ憡鏍煎紡鏋氫妇
+// 鎶憡鏍煎紡鏋氫妇
 enum ReportFormat {
   // CSV鏍煎紡
   csv,
@@ -38,16 +38,16 @@ enum ReportFormat {
 class TaskResult {
   // 任务ID
   final String taskId;
-  // 任务鍚嶇О
+  // 任务鍚嶇
   final String taskName;
   // 任务状态
   final TaskStatus status;
-  // 鎵ц鏃堕暱
+  // 鎵鏃堕暱
   final Duration duration;
   // 任务结果数据
-  final Map<String, dynamic>? resultData;
-  // 閿欒信息锛堝鏋滄墽琛屽け璐ワ級
-  final String? errorMessage;
+  final Map<String, dynamic> resultData;
+  // 閿欒信息锛堝鏋滄墽琛屽璐級
+  final String errorMessage;
   TaskResult({
     required this.taskId,
     required this.taskName,
@@ -56,22 +56,22 @@ class TaskResult {
     this.resultData,
     this.errorMessage,
   });
-  // 创建任务结果鐨勫壇鏈?
+  // 创建任务结果鐨勫壇鏈
   TaskResult copyWith({
-    String? taskId,
-    String? taskName,
-    TaskStatus? status,
-    Duration? duration,
-    Map<String, dynamic>? resultData,
-    String? errorMessage,
+    String taskId,
+    String taskName,
+    TaskStatus status,
+    Duration duration,
+    Map<String, dynamic> resultData,
+    String errorMessage,
   }) {
     return TaskResult(
-      taskId: taskId ?? this.taskId,
-      taskName: taskName ?? this.taskName,
-      status: status ?? this.status,
-      duration: duration ?? this.duration,
-      resultData: resultData ?? this.resultData,
-      errorMessage: errorMessage ?? this.errorMessage,
+      taskId: taskId  this.taskId,
+      taskName: taskName  this.taskName,
+      status: status  this.status,
+      duration: duration  this.duration,
+      resultData: resultData  this.resultData,
+      errorMessage: errorMessage  this.errorMessage,
     );
   }
   @override
@@ -83,16 +83,16 @@ class TaskResult {
 class MaintenanceResult {
   // 结果ID
   final String id;
-  // 鎵ц时间
+  // 鎵时间
   final DateTime timestamp;
   // 维护状态
   final MaintenanceStatus status;
-  // 任务结果鍒楄〃
+  // 任务结果鍒楄
   final List<TaskResult> taskResults;
-  // 性能鎸囨爣瀵规瘮
+  // 性能指标瀵规瘮
   final Map<String, dynamic> performanceMetrics;
-  // 鎶ュ憡璺緞
-  final String? reportPath;
+  // 鎶憡璺緞
+  final String reportPath;
   MaintenanceResult({
     required this.id,
     required this.timestamp,
@@ -101,22 +101,22 @@ class MaintenanceResult {
     required this.performanceMetrics,
     this.reportPath,
   });
-  // 创建维护结果鐨勫壇鏈?
+  // 创建维护结果鐨勫壇鏈
   MaintenanceResult copyWith({
-    String? id,
-    DateTime? timestamp,
-    MaintenanceStatus? status,
-    List<TaskResult>? taskResults,
-    Map<String, dynamic>? performanceMetrics,
-    String? reportPath,
+    String id,
+    DateTime timestamp,
+    MaintenanceStatus status,
+    List<TaskResult> taskResults,
+    Map<String, dynamic> performanceMetrics,
+    String reportPath,
   }) {
     return MaintenanceResult(
-      id: id ?? this.id,
-      timestamp: timestamp ?? this.timestamp,
-      status: status ?? this.status,
-      taskResults: taskResults ?? this.taskResults,
-      performanceMetrics: performanceMetrics ?? this.performanceMetrics,
-      reportPath: reportPath ?? this.reportPath,
+      id: id  this.id,
+      timestamp: timestamp  this.timestamp,
+      status: status  this.status,
+      taskResults: taskResults  this.taskResults,
+      performanceMetrics: performanceMetrics  this.performanceMetrics,
+      reportPath: reportPath  this.reportPath,
     );
   }
   @override
@@ -124,11 +124,11 @@ class MaintenanceResult {
     return 'MaintenanceResult(id: $id, timestamp: $timestamp, status: $status, taskResults: ${taskResults.length})';
   }
 }
-// 维护结果绠＄悊器
+// 维护结果绠悊器
 class MaintenanceResultManager {
-  // 鑾峰彇鏈€杩戠殑维护结果
+  // 鑾峰彇鏈杩戠殑维护结果
   Future<MaintenanceResult> getLatestResult() async {
-    // TODO: 实现鑾峰彇鏈€杩戠殑维护结果
+    // TODO: 实现鑾峰彇鏈杩戠殑维护结果
     await Future.delayed(const Duration(milliseconds: 100));
     return MaintenanceResult(
       id: '1',
@@ -138,10 +138,10 @@ class MaintenanceResultManager {
       performanceMetrics: {},
     );
   }
-  // 鑾峰彇历史维护结果鍒楄〃
+  // 鑾峰彇历史维护结果鍒楄
   Future<List<MaintenanceResult>> getHistoryResults(
       {int limit = 10, int offset = 0}) async {
-    // TODO: 实现鑾峰彇历史维护结果鍒楄〃
+    // TODO: 实现鑾峰彇历史维护结果鍒楄
     await Future.delayed(const Duration(milliseconds: 100));
     return [];
   }
@@ -150,12 +150,12 @@ class MaintenanceResultManager {
     // TODO: 实现保存维护结果
     await Future.delayed(const Duration(milliseconds: 100));
   }
-  // 导出维护鎶ュ憡
+  // 导出维护鎶憡
   Future<File> exportReport(
     MaintenanceResult result,
     ReportFormat format,
   ) async {
-    // TODO: 实现导出维护鎶ュ憡
+    // TODO: 实现导出维护鎶憡
     await Future.delayed(const Duration(milliseconds: 100));
     return File('report.${format.toString().split('.').last}');
   }

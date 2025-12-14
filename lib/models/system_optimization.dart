@@ -1,1 +1,231 @@
-/ 文件鍚? system_optimization.dart\r\n// 版本: 1.0.8\r\n// 更新日期: 2025-12-02\r\n// 作者? Sut\r\n// 描述: System optimization models\r\n// Visual effects level enumeration\r\nenum VisualEffectsLevel {\r\n  full, // Full visual effects\r\n  basic, // Basic visual effects\r\n  minimal, // Minimal visual effects\r\n  off, // No visual effects\r\n}\r\n// Visual effects settings model\r\nclass VisualEffectsSettings {\r\n  final bool enabled;\r\n  final VisualEffectsLevel level;\r\n  final bool windowAnimations;\r\n  final bool desktopComposition;\r\n  final bool taskbarAnimations;\r\n  final bool smoothScrolling;\r\n  VisualEffectsSettings({\r\n    required this.enabled,\r\n    required this.level,\r\n    required this.windowAnimations,\r\n    required this.desktopComposition,\r\n    required this.taskbarAnimations,\r\n    required this.smoothScrolling,\r\n  });\r\n}\r\n// Power plan model\r\nclass PowerPlan {\r\n  final String id;\r\n  final String name;\r\n  final String description;\r\n  PowerPlan({\r\n    required this.id,\r\n    required this.name,\r\n    required this.description,\r\n  });\r\n}\r\n// Power settings model\r\nclass PowerSettings {\r\n  final String currentPlan;\r\n  final List<PowerPlan> plans;\r\n  PowerSettings({\r\n    required this.currentPlan,\r\n    required this.plans,\r\n  });\r\n}\r\n// Startup app model\r\nclass StartupApp {\r\n  final String id;\r\n  final String name;\r\n  final String path;\r\n  final bool enabled;\r\n  final int delay;\r\n  StartupApp({\r\n    required this.id,\r\n    required this.name,\r\n    required this.path,\r\n    required this.enabled,\r\n    required this.delay,\r\n  });\r\n}\r\n// System protection settings model\r\nclass SystemProtectionSettings {\r\n  final bool enabled;\r\n  final int diskSpaceUsage;\r\n  final List<Map<String, dynamic>> restorePoints;\r\n  SystemProtectionSettings({\r\n    required this.enabled,\r\n    required this.diskSpaceUsage,\r\n    required this.restorePoints,\r\n  });\r\n}\r\n// System settings model\r\nclass SystemSettings {\r\n  final VisualEffectsSettings visualEffects;\r\n  final PowerSettings powerSettings;\r\n  final List<StartupApp> startupApps;\r\n  final List<Map<String, dynamic>> scheduledTasks;\r\n  final SystemProtectionSettings systemProtection;\r\n  SystemSettings({\r\n    required this.visualEffects,\r\n    required this.powerSettings,\r\n    required this.startupApps,\r\n    required this.scheduledTasks,\r\n    required this.systemProtection,\r\n  });\r\n}\r\n//\r\nclass OptimizationSuggestion {\r\n  final String id;\r\n  final String title;\r\n  final String description;\r\n  final int impactLevel;\r\n  final bool isApplied;\r\n  final String category;\r\n  OptimizationSuggestion({\r\n    required this.id,\r\n    required this.title,\r\n    required this.description,\r\n    required this.impactLevel,\r\n    required this.isApplied,\r\n    required this.category,\r\n  });\r\n}\r\n//\r\nclass OptimizationResult {\r\n  final bool success;\r\n  final String message;\r\n  final int optimizedCount;\r\n  final int beforeScore;\r\n  final int afterScore;\r\n  final DateTime timestamp;\r\n  OptimizationResult({\r\n    required this.success,\r\n    required this.message,\r\n    required this.optimizedCount,\r\n    required this.beforeScore,\r\n    required this.afterScore,\r\n    required this.timestamp,\r\n  });\r\n}\r\n// 启动椤规ā鍨?\r\nclass StartupItem {\r\n  final String id;\r\n  final String name;\r\n  final String path;\r\n  final bool enabled;\r\n  final int delay;\r\n  StartupItem({\r\n    required this.id,\r\n    required this.name,\r\n    required this.path,\r\n    required this.enabled,\r\n    required this.delay,\r\n  });\r\n}\r\n// 服务鐘舵€佹灇涓?\r\nenum ServiceStatus {\r\n  running,\r\n  stopped,\r\n  paused,\r\n  starting,\r\n  stopping,\r\n}\r\n//\r\nenum ServiceStartupType {\r\n  automatic,\r\n  manual,\r\n  disabled,\r\n  delayedAutomatic,\r\n}\r\n// 服务椤规ā鍨?\r\nclass ServiceItem {\r\n  final String id;\r\n  final String name;\r\n  final String displayName;\r\n  final String description;\r\n  final ServiceStatus status;\r\n  final ServiceStartupType startupType;\r\n  final int score;\r\n  final String path;\r\n  final int? processId;\r\n  ServiceItem({\r\n    required this.id,\r\n    required this.name,\r\n    required this.displayName,\r\n    required this.description,\r\n    required this.status,\r\n    required this.startupType,\r\n    required this.score,\r\n    required this.path,\r\n    this.processId,\r\n  });\r\n}\r\n// 网络閫傞厤鍣ㄦā鍨?\r\nclass NetworkAdapter {\r\n  final String name;\r\n  final String description;\r\n  final bool isEnabled;\r\n  final List<String> ipAddresses;\r\n  final String macAddress;\r\n  final int speed;\r\n  NetworkAdapter({\r\n    required this.name,\r\n    required this.description,\r\n    required this.isEnabled,\r\n    required this.ipAddresses,\r\n    required this.macAddress,\r\n    required this.speed,\r\n  });\r\n}\r\n//\r\nclass NetworkInfo {\r\n  final bool isConnected;\r\n  final String networkType;\r\n  final double downloadSpeed;\r\n  final double uploadSpeed;\r\n  final int latency;\r\n  final int score;\r\n  final List<NetworkAdapter> adapters;\r\n  NetworkInfo({\r\n    required this.isConnected,\r\n    required this.networkType,\r\n    required this.downloadSpeed,\r\n    required this.uploadSpeed,\r\n    required this.latency,\r\n    required this.score,\r\n    required this.adapters,\r\n  });\r\n}\r\n//\r\nenum SettingCategory {\r\n  visualEffects,\r\n  powerSettings,\r\n  startupApps,\r\n  scheduledTasks,\r\n  systemProtection,\r\n}\r\n//\r\nclass OptimizationBackup {\r\n  final String id;\r\n  final DateTime timestamp;\r\n  final Map<String, dynamic> backupData;\r\n  OptimizationBackup({\r\n    required this.id,\r\n    required this.timestamp,\r\n    required this.backupData,\r\n  });\r\n}\r\n
+// 文件名:版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: System optimization models
+// Visual effects level enumeration
+enum VisualEffectsLevel {
+  full, // Full visual effects
+  basic, // Basic visual effects
+  minimal, // Minimal visual effects
+  off, // No visual effects
+}
+// Visual effects settings model
+class VisualEffectsSettings {
+  final bool enabled;
+  final VisualEffectsLevel level;
+  final bool windowAnimations;
+  final bool desktopComposition;
+  final bool taskbarAnimations;
+  final bool smoothScrolling;
+  VisualEffectsSettings({
+    required this.enabled,
+    required this.level,
+    required this.windowAnimations,
+    required this.desktopComposition,
+    required this.taskbarAnimations,
+    required this.smoothScrolling,
+  });
+}
+// Power plan model
+class PowerPlan {
+  final String id;
+  final String name;
+  final String description;
+  PowerPlan({
+    required this.id,
+    required this.name,
+    required this.description,
+  });
+}
+// Power settings model
+class PowerSettings {
+  final String currentPlan;
+  final List<PowerPlan> plans;
+  PowerSettings({
+    required this.currentPlan,
+    required this.plans,
+  });
+}
+// Startup app model
+class StartupApp {
+  final String id;
+  final String name;
+  final String path;
+  final bool enabled;
+  final int delay;
+  StartupApp({
+    required this.id,
+    required this.name,
+    required this.path,
+    required this.enabled,
+    required this.delay,
+  });
+}
+// System protection settings model
+class SystemProtectionSettings {
+  final bool enabled;
+  final int diskSpaceUsage;
+  final List<Map<String, dynamic>> restorePoints;
+  SystemProtectionSettings({
+    required this.enabled,
+    required this.diskSpaceUsage,
+    required this.restorePoints,
+  });
+}
+// System settings model
+class SystemSettings {
+  final VisualEffectsSettings visualEffects;
+  final PowerSettings powerSettings;
+  final List<StartupApp> startupApps;
+  final List<Map<String, dynamic>> scheduledTasks;
+  final SystemProtectionSettings systemProtection;
+  SystemSettings({
+    required this.visualEffects,
+    required this.powerSettings,
+    required this.startupApps,
+    required this.scheduledTasks,
+    required this.systemProtection,
+  });
+}
+//
+class OptimizationSuggestion {
+  final String id;
+  final String title;
+  final String description;
+  final int impactLevel;
+  final bool isApplied;
+  final String category;
+  OptimizationSuggestion({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.impactLevel,
+    required this.isApplied,
+    required this.category,
+  });
+}
+//
+class OptimizationResult {
+  final bool success;
+  final String message;
+  final int optimizedCount;
+  final int beforeScore;
+  final int afterScore;
+  final DateTime timestamp;
+  OptimizationResult({
+    required this.success,
+    required this.message,
+    required this.optimizedCount,
+    required this.beforeScore,
+    required this.afterScore,
+    required this.timestamp,
+  });
+}
+// 启动椤规鍨
+class StartupItem {
+  final String id;
+  final String name;
+  final String path;
+  final bool enabled;
+  final int delay;
+  StartupItem({
+    required this.id,
+    required this.name,
+    required this.path,
+    required this.enabled,
+    required this.delay,
+  });
+}
+// 服务鐘舵佹灇涓
+enum ServiceStatus {
+  running,
+  stopped,
+  paused,
+  starting,
+  stopping,
+}
+//
+enum ServiceStartupType {
+  automatic,
+  manual,
+  disabled,
+  delayedAutomatic,
+}
+// 服务椤规鍨
+class ServiceItem {
+  final String id;
+  final String name;
+  final String displayName;
+  final String description;
+  final ServiceStatus status;
+  final ServiceStartupType startupType;
+  final int score;
+  final String path;
+  final int processId;
+  ServiceItem({
+    required this.id,
+    required this.name,
+    required this.displayName,
+    required this.description,
+    required this.status,
+    required this.startupType,
+    required this.score,
+    required this.path,
+    this.processId,
+  });
+}
+// 网络閫傞厤鍣鍨
+class NetworkAdapter {
+  final String name;
+  final String description;
+  final bool isEnabled;
+  final List<String> ipAddresses;
+  final String macAddress;
+  final int speed;
+  NetworkAdapter({
+    required this.name,
+    required this.description,
+    required this.isEnabled,
+    required this.ipAddresses,
+    required this.macAddress,
+    required this.speed,
+  });
+}
+//
+class NetworkInfo {
+  final bool isConnected;
+  final String networkType;
+  final double downloadSpeed;
+  final double uploadSpeed;
+  final int latency;
+  final int score;
+  final List<NetworkAdapter> adapters;
+  NetworkInfo({
+    required this.isConnected,
+    required this.networkType,
+    required this.downloadSpeed,
+    required this.uploadSpeed,
+    required this.latency,
+    required this.score,
+    required this.adapters,
+  });
+}
+//
+enum SettingCategory {
+  visualEffects,
+  powerSettings,
+  startupApps,
+  scheduledTasks,
+  systemProtection,
+}
+//
+class OptimizationBackup {
+  final String id;
+  final DateTime timestamp;
+  final Map<String, dynamic> backupData;
+  OptimizationBackup({
+    required this.id,
+    required this.timestamp,
+    required this.backupData,
+  });
+}

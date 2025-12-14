@@ -1,1 +1,318 @@
-/ 文件鍚? system_info.dart\r\n// 版本: 1.0.8\r\n// 更新日期: 2025-12-02\r\n// 作者? Sut\r\n// 描述: 系统信息类型绫伙紝瀹氫箟系统信息鐩稿叧鐨勬暟鎹粨鏋?\r\n// 系统姒傝信息\r\nclass SystemOverview {\r\n  final String osName;\r\n  final String osVersion;\r\n  final String architecture;\r\n  final String uptime;\r\n  final String computerName;\r\n  final String currentUser;\r\n  final String buildNumber;\r\n  final bool isLaptop;\r\n  SystemOverview({\r\n    required this.osName,\r\n    required this.osVersion,\r\n    required this.architecture,\r\n    required this.uptime,\r\n    required this.computerName,\r\n    required this.currentUser,\r\n    required this.buildNumber,\r\n    required this.isLaptop,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'SystemOverview{osName: $osName, osVersion: $osVersion, architecture: $architecture, uptime: $uptime}';\r\n  }\r\n}\r\n// CPU信息\r\nclass CpuInfo {\r\n  final String model;\r\n  final String manufacturer;\r\n  final int cores;\r\n  final int threads;\r\n  final double baseFrequency;\r\n  final double maxFrequency;\r\n  final int cacheSize;\r\n  final double temperature;\r\n  CpuInfo({\r\n    required this.model,\r\n    required this.manufacturer,\r\n    required this.cores,\r\n    required this.threads,\r\n    required this.baseFrequency,\r\n    required this.maxFrequency,\r\n    required this.cacheSize,\r\n    required this.temperature,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'CpuInfo{model: $model, cores: $cores, threads: $threads, baseFrequency: $baseFrequency}';\r\n  }\r\n}\r\n// 内存信息\r\nclass MemoryInfo {\r\n  final int totalMemory;\r\n  final int availableMemory;\r\n  final String memoryType;\r\n  final int frequency;\r\n  final int modulesCount;\r\n  final int virtualMemoryTotal;\r\n  final int virtualMemoryAvailable;\r\n  MemoryInfo({\r\n    required this.totalMemory,\r\n    required this.availableMemory,\r\n    required this.memoryType,\r\n    required this.frequency,\r\n    required this.modulesCount,\r\n    required this.virtualMemoryTotal,\r\n    required this.virtualMemoryAvailable,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'MemoryInfo{totalMemory: $totalMemory, availableMemory: $availableMemory, frequency: $frequency}';\r\n  }\r\n}\r\n// 系统磁盘信息\r\nclass SystemDiskInfo {\r\n  final String driveLetter;\r\n  final String name;\r\n  final String fileSystem;\r\n  final int totalSize;\r\n  final int usedSize;\r\n  final int freeSize;\r\n  final String model;\r\n  final String manufacturer;\r\n  final String interfaceType;\r\n  SystemDiskInfo({\r\n    required this.driveLetter,\r\n    required this.name,\r\n    required this.fileSystem,\r\n    required this.totalSize,\r\n    required this.usedSize,\r\n    required this.freeSize,\r\n    required this.model,\r\n    required this.manufacturer,\r\n    required this.interfaceType,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'SystemDiskInfo{driveLetter: $driveLetter, name: $name, totalSize: $totalSize, freeSize: $freeSize}';\r\n  }\r\n}\r\n// 涓绘澘信息\r\nclass MotherboardInfo {\r\n  final String model;\r\n  final String manufacturer;\r\n  final String biosVersion;\r\n  final String biosDate;\r\n  final String chipset;\r\n  final double temperature;\r\n  MotherboardInfo({\r\n    required this.model,\r\n    required this.manufacturer,\r\n    required this.biosVersion,\r\n    required this.biosDate,\r\n    required this.chipset,\r\n    required this.temperature,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'MotherboardInfo{model: $model, manufacturer: $manufacturer, biosVersion: $biosVersion}';\r\n  }\r\n}\r\n// 鏄惧崱信息\r\nclass GpuInfo {\r\n  final String model;\r\n  final String manufacturer;\r\n  final int memorySize;\r\n  final String driverVersion;\r\n  final double temperature;\r\n  final double usage;\r\n  GpuInfo({\r\n    required this.model,\r\n    required this.manufacturer,\r\n    required this.memorySize,\r\n    required this.driverVersion,\r\n    required this.temperature,\r\n    required this.usage,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'GpuInfo{model: $model, manufacturer: $manufacturer, memorySize: $memorySize}';\r\n  }\r\n}\r\n// 网络閫傞厤鍣ㄤ俊鎭?\r\nclass NetworkAdapter {\r\n  final String name;\r\n  final String manufacturer;\r\n  final String interfaceType;\r\n  final String ipAddress;\r\n  final String macAddress;\r\n  final String status;\r\n  final int speed;\r\n  final String driverVersion;\r\n  NetworkAdapter({\r\n    required this.name,\r\n    required this.manufacturer,\r\n    required this.interfaceType,\r\n    required this.ipAddress,\r\n    required this.macAddress,\r\n    required this.status,\r\n    required this.speed,\r\n    required this.driverVersion,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'NetworkAdapter{name: $name, ipAddress: $ipAddress, macAddress: $macAddress, status: $status}';\r\n  }\r\n}\r\n// 鎿嶄綔系统信息\r\nclass OsInfo {\r\n  final String name;\r\n  final String version;\r\n  final String buildNumber;\r\n  final String architecture;\r\n  final String installDate;\r\n  final String productId;\r\n  final String serialNumber;\r\n  OsInfo({\r\n    required this.name,\r\n    required this.version,\r\n    required this.buildNumber,\r\n    required this.architecture,\r\n    required this.installDate,\r\n    required this.productId,\r\n    required this.serialNumber,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'OsInfo{name: $name, version: $version, buildNumber: $buildNumber, architecture: $architecture}';\r\n  }\r\n}\r\n// 宸插畨瑁呯▼搴忎俊鎭?\r\nclass InstalledProgram {\r\n  final String name;\r\n  final String version;\r\n  final String publisher;\r\n  final String installDate;\r\n  final String installLocation;\r\n  final int size;\r\n  final String uninstallString;\r\n  InstalledProgram({\r\n    required this.name,\r\n    required this.version,\r\n    required this.publisher,\r\n    required this.installDate,\r\n    required this.installLocation,\r\n    required this.size,\r\n    required this.uninstallString,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'InstalledProgram{name: $name, version: $version, publisher: $publisher}';\r\n  }\r\n}\r\n// 系统服务信息\r\nclass SystemService {\r\n  final String name;\r\n  final String displayName;\r\n  final String description;\r\n  final String status;\r\n  final String startType;\r\n  final String pathName;\r\n  final String serviceType;\r\n  SystemService({\r\n    required this.name,\r\n    required this.displayName,\r\n    required this.description,\r\n    required this.status,\r\n    required this.startType,\r\n    required this.pathName,\r\n    required this.serviceType,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'SystemService{name: $name, displayName: $displayName, status: $status, startType: $startType}';\r\n  }\r\n}\r\n// 系统监控数据\r\nclass SystemMonitorData {\r\n  final double cpuUsage;\r\n  final double memoryUsage;\r\n  final Map<String, double> diskUsage;\r\n  final NetworkSpeed networkSpeed;\r\n  final double cpuTemperature;\r\n  final DateTime timestamp;\r\n  SystemMonitorData({\r\n    required this.cpuUsage,\r\n    required this.memoryUsage,\r\n    required this.diskUsage,\r\n    required this.networkSpeed,\r\n    required this.cpuTemperature,\r\n    required this.timestamp,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'SystemMonitorData{cpuUsage: $cpuUsage, memoryUsage: $memoryUsage, networkSpeed: $networkSpeed, timestamp: $timestamp}';\r\n  }\r\n}\r\n// 网络速度信息\r\nclass NetworkSpeed {\r\n  final int uploadSpeed;\r\n  final int downloadSpeed;\r\n  final int uploadTotal;\r\n  final int downloadTotal;\r\n  NetworkSpeed({\r\n    required this.uploadSpeed,\r\n    required this.downloadSpeed,\r\n    required this.uploadTotal,\r\n    required this.downloadTotal,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'NetworkSpeed{uploadSpeed: $uploadSpeed, downloadSpeed: $downloadSpeed}';\r\n  }\r\n}\r\n// 娓╁害信息\r\nclass TemperatureInfo {\r\n  final double cpuTemperature;\r\n  final double gpuTemperature;\r\n  final double motherboardTemperature;\r\n  final double hddTemperature;\r\n  TemperatureInfo({\r\n    required this.cpuTemperature,\r\n    required this.gpuTemperature,\r\n    required this.motherboardTemperature,\r\n    required this.hddTemperature,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'TemperatureInfo{cpuTemperature: $cpuTemperature, gpuTemperature: $gpuTemperature, motherboardTemperature: $motherboardTemperature}';\r\n  }\r\n}\r\n// 系统鍋ュ悍状态\r\nclass SystemHealthStatus {\r\n  final String cpuStatus;\r\n  final String memoryStatus;\r\n  final String diskStatus;\r\n  final String networkStatus;\r\n  final String overallStatus;\r\n  final int performanceScore;\r\n  final List<String> healthSuggestions;\r\n  SystemHealthStatus({\r\n    required this.cpuStatus,\r\n    required this.memoryStatus,\r\n    required this.diskStatus,\r\n    required this.networkStatus,\r\n    required this.overallStatus,\r\n    required this.performanceScore,\r\n    required this.healthSuggestions,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'SystemHealthStatus{overallStatus: $overallStatus, performanceScore: $performanceScore}';\r\n  }\r\n}\r\n
+// 文件名:版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: 系统信息类型绫伙, 瀹氫箟系统信息鐩稿叧鐨勬暟鎹粨鏋
+// 系统概览信息
+class SystemOverview {
+  final String osName;
+  final String osVersion;
+  final String architecture;
+  final String uptime;
+  final String computerName;
+  final String currentUser;
+  final String buildNumber;
+  final bool isLaptop;
+  SystemOverview({
+    required this.osName,
+    required this.osVersion,
+    required this.architecture,
+    required this.uptime,
+    required this.computerName,
+    required this.currentUser,
+    required this.buildNumber,
+    required this.isLaptop,
+  });
+  @override
+  String toString() {
+    return 'SystemOverview{osName: $osName, osVersion: $osVersion, architecture: $architecture, uptime: $uptime}';
+  }
+}
+// CPU信息
+class CpuInfo {
+  final String model;
+  final String manufacturer;
+  final int cores;
+  final int threads;
+  final double baseFrequency;
+  final double maxFrequency;
+  final int cacheSize;
+  final double temperature;
+  CpuInfo({
+    required this.model,
+    required this.manufacturer,
+    required this.cores,
+    required this.threads,
+    required this.baseFrequency,
+    required this.maxFrequency,
+    required this.cacheSize,
+    required this.temperature,
+  });
+  @override
+  String toString() {
+    return 'CpuInfo{model: $model, cores: $cores, threads: $threads, baseFrequency: $baseFrequency}';
+  }
+}
+// 内存信息
+class MemoryInfo {
+  final int totalMemory;
+  final int availableMemory;
+  final String memoryType;
+  final int frequency;
+  final int modulesCount;
+  final int virtualMemoryTotal;
+  final int virtualMemoryAvailable;
+  MemoryInfo({
+    required this.totalMemory,
+    required this.availableMemory,
+    required this.memoryType,
+    required this.frequency,
+    required this.modulesCount,
+    required this.virtualMemoryTotal,
+    required this.virtualMemoryAvailable,
+  });
+  @override
+  String toString() {
+    return 'MemoryInfo{totalMemory: $totalMemory, availableMemory: $availableMemory, frequency: $frequency}';
+  }
+}
+// 系统磁盘信息
+class SystemDiskInfo {
+  final String driveLetter;
+  final String name;
+  final String fileSystem;
+  final int totalSize;
+  final int usedSize;
+  final int freeSize;
+  final String model;
+  final String manufacturer;
+  final String interfaceType;
+  SystemDiskInfo({
+    required this.driveLetter,
+    required this.name,
+    required this.fileSystem,
+    required this.totalSize,
+    required this.usedSize,
+    required this.freeSize,
+    required this.model,
+    required this.manufacturer,
+    required this.interfaceType,
+  });
+  @override
+  String toString() {
+    return 'SystemDiskInfo{driveLetter: $driveLetter, name: $name, totalSize: $totalSize, freeSize: $freeSize}';
+  }
+}
+// 涓绘澘信息
+class MotherboardInfo {
+  final String model;
+  final String manufacturer;
+  final String biosVersion;
+  final String biosDate;
+  final String chipset;
+  final double temperature;
+  MotherboardInfo({
+    required this.model,
+    required this.manufacturer,
+    required this.biosVersion,
+    required this.biosDate,
+    required this.chipset,
+    required this.temperature,
+  });
+  @override
+  String toString() {
+    return 'MotherboardInfo{model: $model, manufacturer: $manufacturer, biosVersion: $biosVersion}';
+  }
+}
+// 鏄惧崱信息
+class GpuInfo {
+  final String model;
+  final String manufacturer;
+  final int memorySize;
+  final String driverVersion;
+  final double temperature;
+  final double usage;
+  GpuInfo({
+    required this.model,
+    required this.manufacturer,
+    required this.memorySize,
+    required this.driverVersion,
+    required this.temperature,
+    required this.usage,
+  });
+  @override
+  String toString() {
+    return 'GpuInfo{model: $model, manufacturer: $manufacturer, memorySize: $memorySize}';
+  }
+}
+// 网络閫傞厤鍣俊鎭
+class NetworkAdapter {
+  final String name;
+  final String manufacturer;
+  final String interfaceType;
+  final String ipAddress;
+  final String macAddress;
+  final String status;
+  final int speed;
+  final String driverVersion;
+  NetworkAdapter({
+    required this.name,
+    required this.manufacturer,
+    required this.interfaceType,
+    required this.ipAddress,
+    required this.macAddress,
+    required this.status,
+    required this.speed,
+    required this.driverVersion,
+  });
+  @override
+  String toString() {
+    return 'NetworkAdapter{name: $name, ipAddress: $ipAddress, macAddress: $macAddress, status: $status}';
+  }
+}
+// 操作系统信息
+class OsInfo {
+  final String name;
+  final String version;
+  final String buildNumber;
+  final String architecture;
+  final String installDate;
+  final String productId;
+  final String serialNumber;
+  OsInfo({
+    required this.name,
+    required this.version,
+    required this.buildNumber,
+    required this.architecture,
+    required this.installDate,
+    required this.productId,
+    required this.serialNumber,
+  });
+  @override
+  String toString() {
+    return 'OsInfo{name: $name, version: $version, buildNumber: $buildNumber, architecture: $architecture}';
+  }
+}
+// 宸插畨瑁呯搴忎俊鎭
+class InstalledProgram {
+  final String name;
+  final String version;
+  final String publisher;
+  final String installDate;
+  final String installLocation;
+  final int size;
+  final String uninstallString;
+  InstalledProgram({
+    required this.name,
+    required this.version,
+    required this.publisher,
+    required this.installDate,
+    required this.installLocation,
+    required this.size,
+    required this.uninstallString,
+  });
+  @override
+  String toString() {
+    return 'InstalledProgram{name: $name, version: $version, publisher: $publisher}';
+  }
+}
+// 系统服务信息
+class SystemService {
+  final String name;
+  final String displayName;
+  final String description;
+  final String status;
+  final String startType;
+  final String pathName;
+  final String serviceType;
+  SystemService({
+    required this.name,
+    required this.displayName,
+    required this.description,
+    required this.status,
+    required this.startType,
+    required this.pathName,
+    required this.serviceType,
+  });
+  @override
+  String toString() {
+    return 'SystemService{name: $name, displayName: $displayName, status: $status, startType: $startType}';
+  }
+}
+// 系统监控数据
+class SystemMonitorData {
+  final double cpuUsage;
+  final double memoryUsage;
+  final Map<String, double> diskUsage;
+  final NetworkSpeed networkSpeed;
+  final double cpuTemperature;
+  final DateTime timestamp;
+  SystemMonitorData({
+    required this.cpuUsage,
+    required this.memoryUsage,
+    required this.diskUsage,
+    required this.networkSpeed,
+    required this.cpuTemperature,
+    required this.timestamp,
+  });
+  @override
+  String toString() {
+    return 'SystemMonitorData{cpuUsage: $cpuUsage, memoryUsage: $memoryUsage, networkSpeed: $networkSpeed, timestamp: $timestamp}';
+  }
+}
+// 网络速度信息
+class NetworkSpeed {
+  final int uploadSpeed;
+  final int downloadSpeed;
+  final int uploadTotal;
+  final int downloadTotal;
+  NetworkSpeed({
+    required this.uploadSpeed,
+    required this.downloadSpeed,
+    required this.uploadTotal,
+    required this.downloadTotal,
+  });
+  @override
+  String toString() {
+    return 'NetworkSpeed{uploadSpeed: $uploadSpeed, downloadSpeed: $downloadSpeed}';
+  }
+}
+// 娓害信息
+class TemperatureInfo {
+  final double cpuTemperature;
+  final double gpuTemperature;
+  final double motherboardTemperature;
+  final double hddTemperature;
+  TemperatureInfo({
+    required this.cpuTemperature,
+    required this.gpuTemperature,
+    required this.motherboardTemperature,
+    required this.hddTemperature,
+  });
+  @override
+  String toString() {
+    return 'TemperatureInfo{cpuTemperature: $cpuTemperature, gpuTemperature: $gpuTemperature, motherboardTemperature: $motherboardTemperature}';
+  }
+}
+// 系统鍋悍状态
+class SystemHealthStatus {
+  final String cpuStatus;
+  final String memoryStatus;
+  final String diskStatus;
+  final String networkStatus;
+  final String overallStatus;
+  final int performanceScore;
+  final List<String> healthSuggestions;
+  SystemHealthStatus({
+    required this.cpuStatus,
+    required this.memoryStatus,
+    required this.diskStatus,
+    required this.networkStatus,
+    required this.overallStatus,
+    required this.performanceScore,
+    required this.healthSuggestions,
+  });
+  @override
+  String toString() {
+    return 'SystemHealthStatus{overallStatus: $overallStatus, performanceScore: $performanceScore}';
+  }
+}

@@ -1,7 +1,7 @@
-/ 文件鍚? network_info.dart
+// 文件名:network_info.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者? Sut
+// 作者: Sut
 // 描述: Network information data models
 // 网络速度信息
 class NetworkSpeed {
@@ -264,8 +264,8 @@ class ConfigCheckResult {
 class DiagnosticReport {
   final String reportId;
   final DateTime createdAt;
-  final PingResult? pingResult;
-  final SpeedTestResult? speedTestResult;
+  final PingResult pingResult;
+  final SpeedTestResult speedTestResult;
   final DiagnosticResult diagnosticResult;
   final ConfigCheckResult configCheckResult;
   final String summary;

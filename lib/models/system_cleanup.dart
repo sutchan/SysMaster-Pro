@@ -1,1 +1,430 @@
-/ 文件鍚? system_cleanup.dart\r\n// 版本: 1.0.8\r\n// 更新日期: 2025-12-02\r\n// 作者? Sut\r\n// 描述: 系统清理模块类型绫伙紝瀹氫箟鍨冨溇文件銆佹竻鐞嗙粨鏋滅瓑数据缁撴瀯\r\n// 鍨冨溇文件绫诲瀷鏋氫妇\r\nenum JunkType {\r\n  // 涓存椂文件\r\n  temporaryFiles,\r\n  // 缂撳瓨文件\r\n  cacheFiles,\r\n  // 鏃ュ織文件\r\n  logFiles,\r\n  // 鍥炴敹绔欐枃浠?\r\n  recycleBin,\r\n  // 娴忚鍣ㄧ紦瀛?\r\n  browserCache,\r\n  // 系统更新涓存椂文件\r\n  windowsUpdateTemp,\r\n  // 搴旂敤绋嬪簭涓存椂文件\r\n  appTempFiles,\r\n  // 璇婃柇鏃ュ織\r\n  diagnosticLogs,\r\n  // 浜嬩欢鏃ュ織\r\n  eventLogs,\r\n  // 下载缂撳瓨\r\n  downloadCache,\r\n}\r\n// 鍨冨溇文件信息类\r\nclass JunkFile {\r\n  // 文件璺緞\r\n  final String path;\r\n  // 文件鍚?\r\n  final String name;\r\n  // 文件澶у皬锛堝瓧鑺傦級\r\n  final int size;\r\n  // 鍨冨溇绫诲瀷\r\n  final JunkType type;\r\n  // 鏈€鍚庝慨鏀规椂闂?\r\n  final DateTime lastModified;\r\n  // 鏄惁鍙垹闄?\r\n  final bool isDeletable;\r\n  JunkFile({\r\n    required this.path,\r\n    required this.name,\r\n    required this.size,\r\n    required this.type,\r\n    required this.lastModified,\r\n    this.isDeletable = true,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'JunkFile{name: $name, path: $path, size: $size, type: $type}';\r\n  }\r\n}\r\n// 清理结果类\r\nclass CleanupResult {\r\n  // 清理鐨勬枃浠舵暟閲?\r\n  final int fileCount;\r\n  // 释放鐨勭┖闂达紙瀛楄妭锛?\r\n  final int freedSpace;\r\n  // 鎴愬姛清理鐨勬枃浠舵暟閲?\r\n  final int successCount;\r\n  // 错误清理鐨勬枃浠舵暟閲?\r\n  final int failedCount;\r\n  // 清理鐨勫瀮鍦剧被鍨?\r\n  final List<JunkType> cleanedTypes;\r\n  // 清理寮€濮嬫椂闂?\r\n  final DateTime startTime;\r\n  // 清理缁撴潫时间\r\n  final DateTime endTime;\r\n  // 閿欒信息\r\n  final List<String> errors;\r\n  CleanupResult({\r\n    required this.fileCount,\r\n    required this.freedSpace,\r\n    required this.successCount,\r\n    required this.failedCount,\r\n    required this.cleanedTypes,\r\n    required this.startTime,\r\n    required this.endTime,\r\n    this.errors = const [],\r\n  });\r\n  // 鑾峰彇清理鑰楁椂\r\n  Duration get duration => endTime.difference(startTime);\r\n  @override\r\n  String toString() {\r\n    return 'CleanupResult{fileCount: $fileCount, freedSpace: $freedSpace, duration: $duration}';\r\n  }\r\n}\r\n// 清理历史璁板綍类\r\nclass CleanupHistory {\r\n  // 历史璁板綍ID\r\n  final String id;\r\n  // 清理时间\r\n  final DateTime timestamp;\r\n  // 清理结果\r\n  final CleanupResult result;\r\n  // 清理妯″紡\r\n  final String mode;\r\n  // 鏄惁鎵嬪姩瑙﹀彂\r\n  final bool isManual;\r\n  CleanupHistory({\r\n    required this.id,\r\n    required this.timestamp,\r\n    required this.result,\r\n    required this.mode,\r\n    required this.isManual,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'CleanupHistory{id: $id, timestamp: $timestamp, result: $result}';\r\n  }\r\n}\r\n// 磁盘分析结果类\r\nclass DiskAnalysisResult {\r\n  // 椹卞姩鍣ㄧ洏绗?\r\n  final String driveLetter;\r\n  // 鎬诲閲忥紙瀛楄妭锛?\r\n  final int totalSize;\r\n  // 宸茬敤绌洪棿锛堝瓧鑺傦級\r\n  final int usedSize;\r\n  // 鍙敤绌洪棿锛堝瓧鑺傦級\r\n  final int freeSize;\r\n  // 文件绫诲瀷鍒嗗竷\r\n  final List<FileTypeDistribution> fileTypeDistribution;\r\n  // 澶ф枃浠跺垪琛?\r\n  final List<LargeFile> largeFiles;\r\n  // 閲嶅文件缁勫垪琛?\r\n  final List<DuplicateFileGroup> duplicateFiles;\r\n  // 鐩綍澶у皬信息\r\n  final DirectorySizeInfo directoryInfo;\r\n  DiskAnalysisResult({\r\n    required this.driveLetter,\r\n    required this.totalSize,\r\n    required this.usedSize,\r\n    required this.freeSize,\r\n    required this.fileTypeDistribution,\r\n    required this.largeFiles,\r\n    required this.duplicateFiles,\r\n    required this.directoryInfo,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'DiskAnalysisResult{driveLetter: $driveLetter, totalSize: $totalSize, usedSize: $usedSize}';\r\n  }\r\n}\r\n// 文件绫诲瀷鍒嗗竷类\r\nclass FileTypeDistribution {\r\n  // 文件鎵╁睍鍚?\r\n  final String extension;\r\n  // 文件绫诲瀷描述\r\n  final String description;\r\n  // 鎬诲ぇ灏忥紙瀛楄妭锛?\r\n  final int totalSize;\r\n  // 文件鏁伴噺\r\n  final int count;\r\n  // 文件绫诲瀷鍒嗙被\r\n  final FileTypeCategory category;\r\n  FileTypeDistribution({\r\n    required this.extension,\r\n    required this.description,\r\n    required this.totalSize,\r\n    required this.count,\r\n    required this.category,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'FileTypeDistribution{extension: $extension, totalSize: $totalSize, count: $count}';\r\n  }\r\n}\r\n// 文件绫诲瀷鍒嗙被鏋氫妇\r\nenum FileTypeCategory {\r\n  // 鏂囨。文件\r\n  document,\r\n  // 鍥剧墖文件\r\n  image,\r\n  // 瑙嗛文件\r\n  video,\r\n  // 闊抽文件\r\n  audio,\r\n  // 鍘嬬缉文件\r\n  archive,\r\n  // 鍙墽琛屾枃浠?\r\n  executable,\r\n  // 系统文件\r\n  system,\r\n  // 鍏朵粬文件\r\n  other,\r\n}\r\n// 澶ф枃浠剁被\r\nclass LargeFile {\r\n  // 文件璺緞\r\n  final String path;\r\n  // 文件鍚?\r\n  final String name;\r\n  // 文件澶у皬锛堝瓧鑺傦級\r\n  final int size;\r\n  // 鏈€鍚庝慨鏀规椂闂?\r\n  final DateTime modifiedTime;\r\n  // 文件绫诲瀷\r\n  final String fileType;\r\n  LargeFile({\r\n    required this.path,\r\n    required this.name,\r\n    required this.size,\r\n    required this.modifiedTime,\r\n    required this.fileType,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'LargeFile{name: $name, path: $path, size: $size}';\r\n  }\r\n}\r\n// 閲嶅文件缁勭被\r\nclass DuplicateFileGroup {\r\n  // 文件鍝堝笇鍊?\r\n  final String hash;\r\n  // 文件澶у皬锛堝瓧鑺傦級\r\n  final int size;\r\n  // 閲嶅文件鍒楄〃\r\n  final List<LargeFile> files;\r\n  DuplicateFileGroup({\r\n    required this.hash,\r\n    required this.size,\r\n    required this.files,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'DuplicateFileGroup{hash: $hash, size: $size, fileCount: ${files.length}}';\r\n  }\r\n}\r\n// 鐩綍澶у皬信息类\r\nclass DirectorySizeInfo {\r\n  // 鐩綍璺緞\r\n  final String path;\r\n  // 鐩綍鍚嶇О\r\n  final String name;\r\n  // 鎬诲ぇ灏忥紙瀛楄妭锛?\r\n  final int size;\r\n  // 文件鏁伴噺\r\n  final int fileCount;\r\n  // 瀛愮洰褰曟暟閲?\r\n  final int subdirectoryCount;\r\n  // 瀛愮洰褰曚俊鎭?\r\n  final List<DirectorySizeInfo> children;\r\n  DirectorySizeInfo({\r\n    required this.path,\r\n    required this.name,\r\n    required this.size,\r\n    required this.fileCount,\r\n    required this.subdirectoryCount,\r\n    this.children = const [],\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'DirectorySizeInfo{name: $name, path: $path, size: $size}';\r\n  }\r\n}\r\n// 娉ㄥ唽琛ㄦ竻鐞嗙粨鏋滅被\r\nclass RegistryCleanupResult {\r\n  // 清理鐨勬敞鍐岃〃椤规暟閲?\r\n  final int itemCount;\r\n  // 鎴愬姛清理鐨勬暟閲?\r\n  final int successCount;\r\n  // 错误清理鐨勬暟閲?\r\n  final int failedCount;\r\n  // 清理寮€濮嬫椂闂?\r\n  final DateTime startTime;\r\n  // 清理缁撴潫时间\r\n  final DateTime endTime;\r\n  // 閿欒信息\r\n  final List<String> errors;\r\n  RegistryCleanupResult({\r\n    required this.itemCount,\r\n    required this.successCount,\r\n    required this.failedCount,\r\n    required this.startTime,\r\n    required this.endTime,\r\n    this.errors = const [],\r\n  });\r\n  // 鑾峰彇清理鑰楁椂\r\n  Duration get duration => endTime.difference(startTime);\r\n  @override\r\n  String toString() {\r\n    return 'RegistryCleanupResult{itemCount: $itemCount, successCount: $successCount, failedCount: $failedCount}';\r\n  }\r\n}\r\n// 娉ㄥ唽琛ㄩ棶棰樼被\r\nclass RegistryIssue {\r\n  // 娉ㄥ唽琛ㄨ矾寰?\r\n  final String path;\r\n  // 闂绫诲瀷\r\n  final RegistryIssueType type;\r\n  // 闂描述\r\n  final String description;\r\n  // 鏄惁鍙慨澶?\r\n  final bool isFixable;\r\n  // 涓ラ噸绋嬪害\r\n  final RegistryIssueSeverity severity;\r\n  RegistryIssue({\r\n    required this.path,\r\n    required this.type,\r\n    required this.description,\r\n    this.isFixable = true,\r\n    required this.severity,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'RegistryIssue{path: $path, type: $type, severity: $severity}';\r\n  }\r\n}\r\n// 娉ㄥ唽琛ㄩ棶棰樼被鍨嬫灇涓?\r\nenum RegistryIssueType {\r\n  // 鏃犳晥鐨勬枃浠跺叧鑱?\r\n  invalidFileAssociation,\r\n  // 鏃犳晥鐨勫簲鐢ㄧ▼搴忚矾寰?\r\n  invalidAppPath,\r\n  // 鏃犳晥鐨勭被娉ㄥ唽\r\n  invalidClassRegistration,\r\n  // 鏃犳晥鐨勫嵏杞戒俊鎭?\r\n  invalidUninstallInfo,\r\n  // 鏃犳晥鐨勫揩鎹锋柟寮?\r\n  invalidShortcut,\r\n  // 娈嬬暀鐨勬敞鍐岃〃椤?\r\n  leftoverRegistryKey,\r\n  // 閲嶅鐨勬敞鍐岃〃椤?\r\n  duplicateRegistryKey,\r\n  // 鍏朵粬闂\r\n  other,\r\n}\r\n// 娉ㄥ唽琛ㄩ棶棰樹弗閲嶇▼搴︽灇涓?\r\nenum RegistryIssueSeverity {\r\n  // 浣庝弗閲嶇▼搴?\r\n  low,\r\n  // 涓弗閲嶇▼搴?\r\n  medium,\r\n  // 楂樹弗閲嶇▼搴?\r\n  high,\r\n}\r\n// 磁盘浣跨敤鎯呭喌类\r\nclass DiskUsage {\r\n  // 椹卞姩鍣ㄧ洏绗?\r\n  final String driveLetter;\r\n  // 鎬诲閲忥紙瀛楄妭锛?\r\n  final int totalSize;\r\n  // 宸茬敤绌洪棿锛堝瓧鑺傦級\r\n  final int usedSize;\r\n  // 鍙敤绌洪棿锛堝瓧鑺傦級\r\n  final int freeSize;\r\n  // 浣跨敤鐜囷紙鐧惧垎姣旓級\r\n  final double usagePercentage;\r\n  DiskUsage({\r\n    required this.driveLetter,\r\n    required this.totalSize,\r\n    required this.usedSize,\r\n    required this.freeSize,\r\n  }) : usagePercentage = totalSize > 0 ? (usedSize / totalSize) * 100 : 0.0;\r\n  @override\r\n  String toString() {\r\n    return 'DiskUsage{driveLetter: $driveLetter, usagePercentage: $usagePercentage}';\r\n  }\r\n}\r\n// 磁盘分析鎶ュ憡类\r\nclass DiskAnalysisReport {\r\n  // 鎶ュ憡鐢熸垚时间\r\n  final DateTime generatedAt;\r\n  // 磁盘分析结果\r\n  final DiskAnalysisResult result;\r\n  // 鎶ュ憡ID\r\n  final String reportId;\r\n  // 鎶ュ憡鏍煎紡\r\n  final ReportFormat format;\r\n  DiskAnalysisReport({\r\n    required this.generatedAt,\r\n    required this.result,\r\n    required this.reportId,\r\n    required this.format,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'DiskAnalysisReport{reportId: $reportId, generatedAt: $generatedAt}';\r\n  }\r\n}\r\n// 鎶ュ憡鏍煎紡鏋氫妇\r\nenum ReportFormat {\r\n  // HTML鏍煎紡\r\n  html,\r\n  // PDF鏍煎紡\r\n  pdf,\r\n  // JSON鏍煎紡\r\n  json,\r\n  // TXT鏍煎紡\r\n  txt,\r\n}\r\n// 磁盘浣跨敤瓒嬪娍类\r\nclass DiskUsageTrend {\r\n  // 椹卞姩鍣ㄧ洏绗?\r\n  final String driveLetter;\r\n  // 瓒嬪娍数据鐐?\r\n  final List<DiskUsageTrendPoint> points;\r\n  // 瓒嬪娍鍛ㄦ湡\r\n  final TrendPeriod period;\r\n  DiskUsageTrend({\r\n    required this.driveLetter,\r\n    required this.points,\r\n    required this.period,\r\n  });\r\n  @override\r\n  String toString() {\r\n    return 'DiskUsageTrend{driveLetter: $driveLetter, period: $period, pointCount: ${points.length}}';\r\n  }\r\n}\r\n// 磁盘浣跨敤瓒嬪娍数据鐐圭被\r\nclass DiskUsageTrendPoint {\r\n  // 时间鎴?\r\n  final DateTime timestamp;\r\n  // 宸茬敤绌洪棿锛堝瓧鑺傦級\r\n  final int usedSpace;\r\n  // 鍙敤绌洪棿锛堝瓧鑺傦級\r\n  final int freeSpace;\r\n  // 浣跨敤鐜囷紙鐧惧垎姣旓級\r\n  final double usagePercentage;\r\n  DiskUsageTrendPoint({\r\n    required this.timestamp,\r\n    required this.usedSpace,\r\n    required this.freeSpace,\r\n  }) : usagePercentage = (usedSpace + freeSpace) > 0\r\n            ? (usedSpace / (usedSpace + freeSpace)) * 100\r\n            : 0.0;\r\n  @override\r\n  String toString() {\r\n    return 'DiskUsageTrendPoint{timestamp: $timestamp, usagePercentage: $usagePercentage}';\r\n  }\r\n}\r\n// 瓒嬪娍鍛ㄦ湡鏋氫妇\r\nenum TrendPeriod {\r\n  // 24灏忔椂\r\n  last24Hours,\r\n  // 7澶?\r\n  last7Days,\r\n  // 30澶?\r\n  last30Days,\r\n  // 90澶?\r\n  last90Days,\r\n  // 1骞?\r\n  lastYear,\r\n}\r\n
+// 文件名:版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: 系统清理模块类型绫伙, 瀹氫箟鍨冨溇文件銆佹竻鐞嗙粨鏋滅瓑数据结构
+// 鍨冨溇文件类型鏋氫妇
+enum JunkType {
+  // 涓存椂文件
+  temporaryFiles,
+  // 缂撳瓨文件
+  cacheFiles,
+  // 鏃織文件
+  logFiles,
+  // 鍥炴敹绔欐枃浠
+  recycleBin,
+  // 娴忚鍣紦瀛
+  browserCache,
+  // 系统更新涓存椂文件
+  windowsUpdateTemp,
+  // 应用绋嬪簭涓存椂文件
+  appTempFiles,
+  // 璇婃柇鏃織
+  diagnosticLogs,
+  // 事件鏃織
+  eventLogs,
+  // 下载缂撳瓨
+  downloadCache,
+}
+// 鍨冨溇文件信息类
+class JunkFile {
+  /// 文件名:final String path;
+  /// 文件名:final String name;
+  /// 文件名:final int size;
+  // 鍨冨溇类型
+  final JunkType type;
+  // 鏈鍚庝慨鏀规椂闂
+  final DateTime lastModified;
+  // 鏄惁鍙垹闄
+  final bool isDeletable;
+  JunkFile({
+    required this.path,
+    required this.name,
+    required this.size,
+    required this.type,
+    required this.lastModified,
+    this.isDeletable = true,
+  });
+  @override
+  String toString() {
+    return 'JunkFile{name: $name, path: $path, size: $size, type: $type}';
+  }
+}
+// 清理结果类
+class CleanupResult {
+  // 清理鐨勬枃浠舵暟閲
+  final int fileCount;
+  // 释放鐨勭闂达紙瀛楄妭锛
+  final int freedSpace;
+  // 鎴愬姛清理鐨勬枃浠舵暟閲
+  final int successCount;
+  // 错误清理鐨勬枃浠舵暟閲
+  final int failedCount;
+  // 清理鐨勫瀮鍦剧被鍨
+  final List<JunkType> cleanedTypes;
+  // 清理寮濮嬫椂闂
+  final DateTime startTime;
+  // 清理缁撴潫时间
+  final DateTime endTime;
+  // 閿欒信息
+  final List<String> errors;
+  CleanupResult({
+    required this.fileCount,
+    required this.freedSpace,
+    required this.successCount,
+    required this.failedCount,
+    required this.cleanedTypes,
+    required this.startTime,
+    required this.endTime,
+    this.errors = const [],
+  });
+  // 鑾峰彇清理鑰楁椂
+  Duration get duration => endTime.difference(startTime);
+  @override
+  String toString() {
+    return 'CleanupResult{fileCount: $fileCount, freedSpace: $freedSpace, duration: $duration}';
+  }
+}
+// 清理历史记录类
+class CleanupHistory {
+  // 历史记录ID
+  final String id;
+  // 清理时间
+  final DateTime timestamp;
+  // 清理结果
+  final CleanupResult result;
+  // 清理妯紡
+  final String mode;
+  // 鏄惁鎵嬪姩瑙彂
+  final bool isManual;
+  CleanupHistory({
+    required this.id,
+    required this.timestamp,
+    required this.result,
+    required this.mode,
+    required this.isManual,
+  });
+  @override
+  String toString() {
+    return 'CleanupHistory{id: $id, timestamp: $timestamp, result: $result}';
+  }
+}
+// 磁盘分析结果类
+class DiskAnalysisResult {
+  // 椹卞姩鍣洏绗
+  final String driveLetter;
+  // 鎬诲閲忥紙瀛楄妭锛
+  final int totalSize;
+  // 宸茬敤绌洪棿锛堝瓧鑺傦級
+  final int usedSize;
+  // 鍙敤绌洪棿锛堝瓧鑺傦級
+  final int freeSize;
+  /// 文件名:final List<FileTypeDistribution> fileTypeDistribution;
+  // 澶枃浠跺垪琛
+  final List<LargeFile> largeFiles;
+  // 閲嶅文件缁勫垪琛
+  final List<DuplicateFileGroup> duplicateFiles;
+  // 鐩綍澶皬信息
+  final DirectorySizeInfo directoryInfo;
+  DiskAnalysisResult({
+    required this.driveLetter,
+    required this.totalSize,
+    required this.usedSize,
+    required this.freeSize,
+    required this.fileTypeDistribution,
+    required this.largeFiles,
+    required this.duplicateFiles,
+    required this.directoryInfo,
+  });
+  @override
+  String toString() {
+    return 'DiskAnalysisResult{driveLetter: $driveLetter, totalSize: $totalSize, usedSize: $usedSize}';
+  }
+}
+/// 文件名:{
+  /// 文件名:final String extension;
+  /// 文件名:final String description;
+  // 鎬诲灏忥紙瀛楄妭锛
+  final int totalSize;
+  /// 文件名:final int count;
+  /// 文件名:final FileTypeCategory category;
+  FileTypeDistribution({
+    required this.extension,
+    required this.description,
+    required this.totalSize,
+    required this.count,
+    required this.category,
+  });
+  @override
+  String toString() {
+    return 'FileTypeDistribution{extension: $extension, totalSize: $totalSize, count: $count}';
+  }
+}
+/// 文件名:{
+  // 鏂囨文件
+  document,
+  // 鍥剧墖文件
+  image,
+  // 瑙嗛文件
+  video,
+  // 闊抽文件
+  audio,
+  // 鍘嬬缉文件
+  archive,
+  // 鍙墽琛屾枃浠
+  executable,
+  // 系统文件
+  system,
+  // 鍏朵粬文件
+  other,
+}
+// 澶枃浠剁被
+class LargeFile {
+  /// 文件名:final String path;
+  /// 文件名:final String name;
+  /// 文件名:final int size;
+  // 鏈鍚庝慨鏀规椂闂
+  final DateTime modifiedTime;
+  /// 文件名:final String fileType;
+  LargeFile({
+    required this.path,
+    required this.name,
+    required this.size,
+    required this.modifiedTime,
+    required this.fileType,
+  });
+  @override
+  String toString() {
+    return 'LargeFile{name: $name, path: $path, size: $size}';
+  }
+}
+// 閲嶅文件缁勭被
+class DuplicateFileGroup {
+  /// 文件名:final String hash;
+  /// 文件名:final int size;
+  // 閲嶅文件鍒楄
+  final List<LargeFile> files;
+  DuplicateFileGroup({
+    required this.hash,
+    required this.size,
+    required this.files,
+  });
+  @override
+  String toString() {
+    return 'DuplicateFileGroup{hash: $hash, size: $size, fileCount: ${files.length}}';
+  }
+}
+// 鐩綍澶皬信息类
+class DirectorySizeInfo {
+  // 鐩綍璺緞
+  final String path;
+  // 鐩綍鍚嶇
+  final String name;
+  // 鎬诲灏忥紙瀛楄妭锛
+  final int size;
+  /// 文件名:final int fileCount;
+  // 瀛愮洰褰曟暟閲
+  final int subdirectoryCount;
+  // 瀛愮洰褰曚俊鎭
+  final List<DirectorySizeInfo> children;
+  DirectorySizeInfo({
+    required this.path,
+    required this.name,
+    required this.size,
+    required this.fileCount,
+    required this.subdirectoryCount,
+    this.children = const [],
+  });
+  @override
+  String toString() {
+    return 'DirectorySizeInfo{name: $name, path: $path, size: $size}';
+  }
+}
+// 娉唽琛竻鐞嗙粨鏋滅被
+class RegistryCleanupResult {
+  // 清理鐨勬敞鍐岃椤规暟閲
+  final int itemCount;
+  // 鎴愬姛清理鐨勬暟閲
+  final int successCount;
+  // 错误清理鐨勬暟閲
+  final int failedCount;
+  // 清理寮濮嬫椂闂
+  final DateTime startTime;
+  // 清理缁撴潫时间
+  final DateTime endTime;
+  // 閿欒信息
+  final List<String> errors;
+  RegistryCleanupResult({
+    required this.itemCount,
+    required this.successCount,
+    required this.failedCount,
+    required this.startTime,
+    required this.endTime,
+    this.errors = const [],
+  });
+  // 鑾峰彇清理鑰楁椂
+  Duration get duration => endTime.difference(startTime);
+  @override
+  String toString() {
+    return 'RegistryCleanupResult{itemCount: $itemCount, successCount: $successCount, failedCount: $failedCount}';
+  }
+}
+// 娉唽琛棶棰樼被
+class RegistryIssue {
+  // 娉唽琛矾寰
+  final String path;
+  // 闂类型
+  final RegistryIssueType type;
+  // 闂描述
+  final String description;
+  // 鏄惁鍙慨澶
+  final bool isFixable;
+  // 涓噸绋嬪害
+  final RegistryIssueSeverity severity;
+  RegistryIssue({
+    required this.path,
+    required this.type,
+    required this.description,
+    this.isFixable = true,
+    required this.severity,
+  });
+  @override
+  String toString() {
+    return 'RegistryIssue{path: $path, type: $type, severity: $severity}';
+  }
+}
+// 娉唽琛棶棰樼被鍨嬫灇涓
+enum RegistryIssueType {
+  // 鏃犳晥鐨勬枃浠跺叧鑱
+  invalidFileAssociation,
+  // 鏃犳晥鐨勫簲鐢搴忚矾寰
+  invalidAppPath,
+  // 鏃犳晥鐨勭被娉唽
+  invalidClassRegistration,
+  // 鏃犳晥鐨勫嵏杞戒俊鎭
+  invalidUninstallInfo,
+  // 鏃犳晥鐨勫揩鎹锋柟寮
+  invalidShortcut,
+  // 娈嬬暀鐨勬敞鍐岃椤
+  leftoverRegistryKey,
+  // 閲嶅鐨勬敞鍐岃椤
+  duplicateRegistryKey,
+  // 鍏朵粬闂
+  other,
+}
+// 娉唽琛棶棰樹弗閲嶇搴灇涓
+enum RegistryIssueSeverity {
+  // 浣庝弗閲嶇搴
+  low,
+  // 涓弗閲嶇搴
+  medium,
+  // 楂樹弗閲嶇搴
+  high,
+}
+// 磁盘使用鎯呭喌类
+class DiskUsage {
+  // 椹卞姩鍣洏绗
+  final String driveLetter;
+  // 鎬诲閲忥紙瀛楄妭锛
+  final int totalSize;
+  // 宸茬敤绌洪棿锛堝瓧鑺傦級
+  final int usedSize;
+  // 鍙敤绌洪棿锛堝瓧鑺傦級
+  final int freeSize;
+  // 使用鐜囷紙鐧惧垎姣旓級
+  final double usagePercentage;
+  DiskUsage({
+    required this.driveLetter,
+    required this.totalSize,
+    required this.usedSize,
+    required this.freeSize,
+  }) : usagePercentage = totalSize > 0  (usedSize / totalSize) * 100 : 0.0;
+  @override
+  String toString() {
+    return 'DiskUsage{driveLetter: $driveLetter, usagePercentage: $usagePercentage}';
+  }
+}
+// 磁盘分析鎶憡类
+class DiskAnalysisReport {
+  // 鎶憡生成时间
+  final DateTime generatedAt;
+  // 磁盘分析结果
+  final DiskAnalysisResult result;
+  // 鎶憡ID
+  final String reportId;
+  // 鎶憡鏍煎紡
+  final ReportFormat format;
+  DiskAnalysisReport({
+    required this.generatedAt,
+    required this.result,
+    required this.reportId,
+    required this.format,
+  });
+  @override
+  String toString() {
+    return 'DiskAnalysisReport{reportId: $reportId, generatedAt: $generatedAt}';
+  }
+}
+// 鎶憡鏍煎紡鏋氫妇
+enum ReportFormat {
+  // HTML鏍煎紡
+  html,
+  // PDF鏍煎紡
+  pdf,
+  // JSON鏍煎紡
+  json,
+  // TXT鏍煎紡
+  txt,
+}
+// 磁盘使用瓒嬪娍类
+class DiskUsageTrend {
+  // 椹卞姩鍣洏绗
+  final String driveLetter;
+  // 瓒嬪娍数据鐐
+  final List<DiskUsageTrendPoint> points;
+  // 瓒嬪娍鍛湡
+  final TrendPeriod period;
+  DiskUsageTrend({
+    required this.driveLetter,
+    required this.points,
+    required this.period,
+  });
+  @override
+  String toString() {
+    return 'DiskUsageTrend{driveLetter: $driveLetter, period: $period, pointCount: ${points.length}}';
+  }
+}
+// 磁盘使用瓒嬪娍数据鐐圭被
+class DiskUsageTrendPoint {
+  // 时间鎴
+  final DateTime timestamp;
+  // 宸茬敤绌洪棿锛堝瓧鑺傦級
+  final int usedSpace;
+  // 鍙敤绌洪棿锛堝瓧鑺傦級
+  final int freeSpace;
+  // 使用鐜囷紙鐧惧垎姣旓級
+  final double usagePercentage;
+  DiskUsageTrendPoint({
+    required this.timestamp,
+    required this.usedSpace,
+    required this.freeSpace,
+  }) : usagePercentage = (usedSpace + freeSpace) > 0
+             (usedSpace / (usedSpace + freeSpace)) * 100
+            : 0.0;
+  @override
+  String toString() {
+    return 'DiskUsageTrendPoint{timestamp: $timestamp, usagePercentage: $usagePercentage}';
+  }
+}
+// 瓒嬪娍鍛湡鏋氫妇
+enum TrendPeriod {
+  // 24灏忔椂
+  last24Hours,
+  // 7澶
+  last7Days,
+  // 30澶
+  last30Days,
+  // 90澶
+  last90Days,
+  // 1骞
+  lastYear,
+}

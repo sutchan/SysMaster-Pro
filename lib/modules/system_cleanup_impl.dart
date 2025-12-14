@@ -1,7 +1,7 @@
-/ 文件鍚? system_cleanup_impl.dart
+// 文件名:system_cleanup_impl.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者? Sut
+// 作者: Sut
 // 描述: 系统清理模块鐨勯潪Web骞冲彴实现
 import 'dart:async';
 import 'dart:io';
@@ -11,14 +11,14 @@ import '../modules/log_manager.dart';
 class SystemCleanup {
   final LogManager _logManager = LogManager();
   // 清理杩涘害鍥炶皟
-  void Function(double)? _cleanupProgressCallback;
-  // 鎵弿鍨冨溇文件
+  void Function(double) _cleanupProgressCallback;
+  // 鎵弿鍨冨溇文件
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
     await _logManager.logInfo(
         'Starting junk file scan with types: $junkTypes', 'SystemCleanupImpl');
     final List<JunkFile> junkFiles = [];
     try {
-      // 鏍规嵁鍨冨溇绫诲瀷鎵弿文件
+      // 鏍规嵁鍨冨溇类型鎵弿文件
       for (final type in junkTypes) {
         final files = await _scanJunkFilesByType(type);
         junkFiles.addAll(files);
@@ -33,7 +33,7 @@ class SystemCleanup {
       return [];
     }
   }
-  // 鎸夌被鍨嬫壂鎻忓瀮鍦炬枃浠?
+  // 鎸夌被鍨嬫壂鎻忓瀮鍦炬枃浠
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -66,7 +66,7 @@ class SystemCleanup {
           files.addAll(await _scanDownloadCache());
           break;
         case JunkType.recycleBin:
-          // 鍥炴敹绔欐竻鐞嗛渶瑕佺壒娈婂鐞?
+          // 鍥炴敹绔欐竻鐞嗛渶瑕佺壒娈婂鐞
           break;
       }
       await _logManager.logInfo(
@@ -78,12 +78,12 @@ class SystemCleanup {
       return [];
     }
   }
-  // 鎵弿Windows涓存椂文件澶?
+  // 鎵弿Windows涓存椂文件澶
   Future<List<JunkFile>> _scanWindowsTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      // 鑾峰彇Windows涓存椂鐩綍
-      final tempDir = Directory(Platform.environment['TEMP'] ?? '');
+      // 鑾峰彇Windows涓存椂鐩綍
+      final tempDir = Directory(Platform.environment['TEMP']  '');
       if (await tempDir.exists()) {
         await for (final entity
             in tempDir.list(recursive: true, followLinks: false)) {
@@ -98,7 +98,7 @@ class SystemCleanup {
                 lastModified: stat.modified,
               ));
             } catch (e) {
-              // 蹇界暐鏃犳硶璁块棶鐨勬枃浠?
+              // 蹇界暐鏃犳硶璁块棶鐨勬枃浠
             }
           }
         }
@@ -110,44 +110,44 @@ class SystemCleanup {
       return [];
     }
   }
-  // 鎵弿缂撳瓨文件
+  // 鎵弿缂撳瓨文件
   Future<List<JunkFile>> _scanCacheFiles() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
     return [];
   }
-  // 鎵弿鏃ュ織文件
+  // 鎵弿鏃織文件
   Future<List<JunkFile>> _scanLogFiles() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
     return [];
   }
-  // 鎵弿娴忚鍣ㄧ紦瀛?
+  // 鎵弿娴忚鍣紦瀛
   Future<List<JunkFile>> _scanBrowserCache() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
     return [];
   }
-  // 鎵弿Windows更新涓存椂文件
+  // 鎵弿Windows更新涓存椂文件
   Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
     return [];
   }
-  // 鎵弿搴旂敤绋嬪簭涓存椂文件
+  // 鎵弿应用绋嬪簭涓存椂文件
   Future<List<JunkFile>> _scanAppTempFiles() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
     return [];
   }
-  // 鎵弿璇婃柇鏃ュ織
+  // 鎵弿璇婃柇鏃織
   Future<List<JunkFile>> _scanDiagnosticLogs() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
     return [];
   }
-  // 鎵弿浜嬩欢鏃ュ織
+  // 鎵弿事件鏃織
   Future<List<JunkFile>> _scanEventLogs() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
     return [];
   }
-  // 鎵弿下载缂撳瓨
+  // 鎵弿下载缂撳瓨
   Future<List<JunkFile>> _scanDownloadCache() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佹洿澶嶆潅鐨勯€昏緫
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佹洿澶嶆潅鐨勯昏緫
     return [];
   }
   // 清理鍨冨溇文件
@@ -218,14 +218,14 @@ class SystemCleanup {
       );
     }
   }
-  // 鑾峰彇清理历史璁板綍
+  // 鑾峰彇清理历史记录
   Future<List<CleanupHistory>> getCleanupHistory() async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佷粠文件鎴栨暟鎹簱璇诲彇历史璁板綍
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佷粠文件鎴栨暟鎹簱璇诲彇历史记录
     return [];
   }
-  // 保存清理历史璁板綍
+  // 保存清理历史记录
   Future<void> saveCleanupHistory(CleanupHistory history) async {
-    // 绠€鍖栧疄鐜帮紝瀹為檯椤圭洰涓渶瑕佸皢历史璁板綍保存鍒版枃浠舵垨数据搴?
+    // 绠鍖栧疄鐜帮, 实际椤圭洰涓渶瑕佸皢历史记录保存鍒版枃浠舵垨数据搴
   }
   // 设置清理杩涘害鍥炶皟
   void setProgressCallback(void Function(double) callback) {

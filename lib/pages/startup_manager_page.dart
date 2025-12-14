@@ -1,15 +1,15 @@
-/ 文件鍚? startup_manager_page.dart
+// 文件名:startup_manager_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-04
-// 作者? Sut
+// 作者: Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/startup_manager_provider.dart';
 import '../models/startup_app.dart';
-// 启动绠＄悊页面锛岀敤浜庣鐞嗙郴缁熷惎鍔ㄩ」
+// 启动绠悊页面锛岀敤浜庣鐞嗙郴缁熷惎鍔
 class StartupManagerPage extends StatefulWidget {
-  const StartupManagerPage({Key? key}) : super(key: key);
+  const StartupManagerPage({Key key}) : super(key: key);
   @override
   State<StartupManagerPage> createState() => _StartupManagerPageState();
 }
@@ -17,7 +17,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
   @override
   void initState() {
     super.initState();
-    // 加载启动椤规暟鎹?
+    // 加载启动椤规暟鎹
     Provider.of<StartupManagerProvider>(context, listen: false)
         .loadStartupApps();
   }
@@ -28,7 +28,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
     final isLoading = startupProvider.isLoading;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('启动绠＄悊'),
+        title: const Text('启动绠悊'),
         backgroundColor: const Color(0xFF1E1E2E),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -36,11 +36,11 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       body: Container(
         color: const Color(0xFF1A1A2E),
         child: isLoading
-            ? const Center(child: CircularProgressIndicator())
+             const Center(child: CircularProgressIndicator())
             : startupApps.isEmpty
-                ? const Center(
+                 const Center(
                     child: Text(
-                      '鏈娴嬪埌启动椤?,
+                      '鏈娴嬪埌启动椤,
                       style: TextStyle(color: Colors.white54, fontSize: 16),
                     ),
                   )
@@ -54,7 +54,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
     );
   }
-  // 构建启动椤瑰垪琛ㄩ」
+  // 构建启动椤瑰垪琛
   Widget _buildStartupAppItem(StartupApp app) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -66,7 +66,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
       child: Row(
         children: [
-          // 搴旂敤鍥炬爣鍗犱綅绗?
+          // 应用鍥炬爣鍗犱綅绗
           Container(
             width: 48,
             height: 48,
@@ -77,14 +77,14 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
             child: const Icon(Icons.apps, color: Colors.white54),
           ),
           const SizedBox(width: 16),
-          // 搴旂敤信息
+          // 应用信息
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   app.name.isNotEmpty
-                      ? app.name
+                       app.name
                       : app.executable.split('\\').last,
                   style: const TextStyle(
                     color: Colors.white,
@@ -117,10 +117,10 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
             ),
           ),
           const SizedBox(width: 16),
-          // 鎿嶄綔鎸夐挳
+          // 操作鎸夐挳
           Column(
             children: [
-              // 鍚敤/绂佺敤寮€鍏?
+              // 鍚敤/绂佺敤寮鍏
               Switch(
                 value: app.isEnabled,
                 onChanged: (value) {
@@ -138,7 +138,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                 onPressed: () {
                   _showDeleteConfirmationDialog(app);
                 },
-                tooltip: '删除启动椤?,
+                tooltip: '删除启动椤,
               ),
             ],
           ),
@@ -146,18 +146,18 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
       ),
     );
   }
-  // 鏄剧ず删除纭瀵硅瘽妗?
+  // 鏄剧删除纭瀵硅瘽妗
   void _showDeleteConfirmationDialog(StartupApp app) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2E),
         title: const Text(
-          '纭删除',
+          '纭删除',
           style: TextStyle(color: Colors.white),
         ),
         content: Text(
-          '确认瑕佸垹闄ゅ惎鍔ㄩ」 "${app.name.isNotEmpty ? app.name : app.executable.split('\\').last}" 鍚楋紵',
+          '确认瑕佸垹闄惎鍔 "${app.name.isNotEmpty  app.name : app.executable.split('\\').last}" 鍚楋紵',
           style: const TextStyle(color: Colors.white54),
         ),
         actions: [

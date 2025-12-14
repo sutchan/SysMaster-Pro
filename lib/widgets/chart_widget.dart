@@ -1,23 +1,23 @@
-/ 文件鍚? chart_widget.dart
+// 文件名:chart_widget.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-12
-// 作者? Sut
-// 描述: 鍥捐〃组件锛屾彁渚涚畝鍗曠殑鎶樼嚎鍥惧姛鑳?
+// 作者: Sut
+// 描述: 鍥捐组件锛屾彁渚涚畝鍗曠殑鎶樼嚎鍥惧姛鑳
 
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
-// 绠€鍗曟姌绾垮浘组件
+// 绠鍗曟姌绾垮浘组件
 class SimpleLineChart extends StatelessWidget {
-  // 鍥捐〃鏍囬
+  // 鍥捐鏍囬
   final String title;
-  // 数据鐐瑰垪琛?
+  // 数据鐐瑰垪琛
   final List<double> dataPoints;
-  // Y杞存渶澶у€?
+  // Y杞存渶澶
   final double maxY;
-  // 鍥捐〃楂樺害
+  // 鍥捐楂樺害
   final double height;
-  // 鍥捐〃棰滆壊
+  // 鍥捐棰滆壊
   final Color lineColor;
 
   const SimpleLineChart({

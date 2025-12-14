@@ -1,8 +1,8 @@
-/ 文件鍚? startup_manager.dart
+// 文件名:startup_manager.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者? Sut
-// 描述: 启动椤圭鐞嗘ā鍧楋紝鐢ㄤ簬绠＄悊系统启动椤?
+// 作者: Sut
+// 描述: 启动椤圭鐞嗘鍧楋, 鐢簬绠悊系统启动椤
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';

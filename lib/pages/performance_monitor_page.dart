@@ -1,7 +1,7 @@
-/ 文件鍚? performance_monitor_page.dart
+// 文件名:performance_monitor_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-02
-// 作者? Sut
+// 作者: Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -9,16 +9,16 @@ import '../providers/performance_monitor_provider.dart';
 import '../widgets/chart_widget.dart';
 // 性能监控页面
 class PerformanceMonitorPage extends StatefulWidget {
-  const PerformanceMonitorPage({Key? key}) : super(key: key);
+  const PerformanceMonitorPage({Key key}) : super(key: key);
   @override
   State<PerformanceMonitorPage> createState() => _PerformanceMonitorPageState();
 }
 class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
-  // CPU浣跨敤鐜囧巻鍙叉暟鎹?
+  // CPU使用鐜囧巻鍙叉暟鎹
   final List<double> _cpuHistory = List.generate(60, (_) => 0.0);
-  // 内存浣跨敤鐜囧巻鍙叉暟鎹?
+  // 内存使用鐜囧巻鍙叉暟鎹
   final List<double> _memoryHistory = List.generate(60, (_) => 0.0);
-  // 磁盘浣跨敤鐜囧巻鍙叉暟鎹?
+  // 磁盘使用鐜囧巻鍙叉暟鎹
   final List<double> _diskHistory = List.generate(60, (_) => 0.0);
   // 网络下载速度历史数据
   final List<double> _networkDownloadHistory = List.generate(60, (_) => 0.0);
@@ -35,27 +35,27 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
   void _updateHistoryData(Map<String, dynamic> data) {
     // CPU
     _cpuHistory.removeAt(0);
-    _cpuHistory.add(data['cpuUsage'] ?? 0.0);
+    _cpuHistory.add(data['cpuUsage']  0.0);
     // 内存
     _memoryHistory.removeAt(0);
-    _memoryHistory.add(data['memoryUsage'] ?? 0.0);
+    _memoryHistory.add(data['memoryUsage']  0.0);
     // 磁盘
     _diskHistory.removeAt(0);
-    _diskHistory.add(data['diskUsage'] ?? 0.0);
+    _diskHistory.add(data['diskUsage']  0.0);
     // 网络下载
     _networkDownloadHistory.removeAt(0);
-    _networkDownloadHistory.add(data['downloadSpeed'] ?? 0.0);
+    _networkDownloadHistory.add(data['downloadSpeed']  0.0);
     // 网络上传
     _networkUploadHistory.removeAt(0);
-    _networkUploadHistory.add(data['uploadSpeed'] ?? 0.0);
+    _networkUploadHistory.add(data['uploadSpeed']  0.0);
   }
-  // 鏍煎紡鍖栧瓧鑺?
-  // 鏍煎紡鍖栭€熷害
+  // 鏍煎紡鍖栧瓧鑺
+  // 鏍煎紡鍖栭熷害
   String _formatSpeed(num bytesPerSecond) {
     final double bytesDouble = bytesPerSecond.toDouble();
     if (bytesDouble <= 0) return "0 B/s";
     const List<String> units = ["B/s", "KB/s", "MB/s", "GB/s"];
-    int i = (bytesDouble == 0 ? 0 : (bytesDouble.abs() / 1024).floor());
+    int i = (bytesDouble == 0  0 : (bytesDouble.abs() / 1024).floor());
     return "${(bytesDouble / (1024 * i)).toStringAsFixed(2)} ${units[i]}";
   }
   @override
@@ -70,14 +70,14 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
             actions: [
               IconButton(
                 icon: Icon(
-                    provider.isMonitoring ? Icons.pause : Icons.play_arrow),
+                    provider.isMonitoring  Icons.pause : Icons.play_arrow),
                 onPressed: () => provider.toggleMonitoring(),
-                tooltip: provider.isMonitoring ? '鏆傚仠监控' : '寮€濮嬬洃鎺?,
+                tooltip: provider.isMonitoring  '鏆傚仠监控' : '寮濮嬬洃鎺,
               ),
             ],
           ),
           body: provider.isLoading
-              ? const Center(child: CircularProgressIndicator())
+               const Center(child: CircularProgressIndicator())
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -115,23 +115,23 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
-            // CPU浣跨敤鐜囧浘琛?
+            // CPU使用鐜囧浘琛
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
                 dataPoints: _cpuHistory,
-                title: 'CPU浣跨敤鐜?,
+                title: 'CPU使用鐜,
                 lineColor: Colors.blue,
                 maxY: 100,
               ),
             ),
             const SizedBox(height: 16.0),
-            // CPU浣跨敤鐜囦俊鎭?
+            // CPU使用鐜囦俊鎭
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'CPU浣跨敤鐜? ${performanceData['cpuUsage'].toStringAsFixed(1)}%',
+                  'CPU使用鐜 ${performanceData['cpuUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],
@@ -155,23 +155,23 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
-            // 内存浣跨敤鐜囧浘琛?
+            // 内存使用鐜囧浘琛
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
                 dataPoints: _memoryHistory,
-                title: '内存浣跨敤鐜?,
+                title: '内存使用鐜,
                 lineColor: Colors.green,
                 maxY: 100,
               ),
             ),
             const SizedBox(height: 16.0),
-            // 内存浣跨敤鐜囦俊鎭?
+            // 内存使用鐜囦俊鎭
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '内存浣跨敤鐜? ${performanceData['memoryUsage'].toStringAsFixed(1)}%',
+                  '内存使用鐜 ${performanceData['memoryUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],
@@ -195,23 +195,23 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
-            // 磁盘浣跨敤鐜囧浘琛?
+            // 磁盘使用鐜囧浘琛
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
                 dataPoints: _diskHistory,
-                title: '磁盘浣跨敤鐜?,
+                title: '磁盘使用鐜,
                 lineColor: Colors.orange,
                 maxY: 100,
               ),
             ),
             const SizedBox(height: 16.0),
-            // 磁盘浣跨敤鐜囦俊鎭?
+            // 磁盘使用鐜囦俊鎭
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '磁盘浣跨敤鐜? ${performanceData['diskUsage'].toStringAsFixed(1)}%',
+                  '磁盘使用鐜 ${performanceData['diskUsage'].toStringAsFixed(1)}%',
                   style: const TextStyle(fontSize: 16.0),
                 ),
               ],
@@ -235,7 +235,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16.0),
-            // 下载速度鍥捐〃
+            // 下载速度鍥捐
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(
@@ -246,7 +246,7 @@ class _PerformanceMonitorPageState extends State<PerformanceMonitorPage> {
               ),
             ),
             const SizedBox(height: 16.0),
-            // 上传速度鍥捐〃
+            // 上传速度鍥捐
             SizedBox(
               height: 200.0,
               child: SimpleLineChart(

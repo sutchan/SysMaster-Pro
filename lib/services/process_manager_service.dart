@@ -1,28 +1,28 @@
-// æä»¶å? process_manager_service.dart
+//  process_manager_service.dart
 //  1.0.10
-// æ´æ°æ¥æ: 2025-12-14
-// ä½è? Sut
-// æè¿°: è¿ç¨ç®¡çæå¡ï¼ç¨äºè·ååç®¡çç³»ç»è¿ç¨
+// : 2025-12-14
+//  Sut
+// : 
 import '../models/process_info.dart';
 import '../modules/log_manager.dart';
 import '../utils/custom_error.dart';
 
-// è¿ç¨ç®¡çæå¡ï¼ç¨äºè·ååç®¡çç³»ç»è¿ç¨
-// å®ç°äºåä¾æ¨¡å¼ï¼æä¾è¿ç¨åè¡¨è·åãç»æ­¢ãä¼åçº§è°æ´ç­åè?
+// 
+// 
 class ProcessManagerService {
   static final ProcessManagerService _instance =
       ProcessManagerService._internal();
 
-  // å·¥åæé å½æ°ï¼è¿ååä¾å®ä¾
+  //  
   factory ProcessManagerService() {
     return _instance;
   }
 
-  // ç§ææé å½æ?
+  //  
   ProcessManagerService._internal();
 
-  // è·åç³»ç»è¿ç¨åè¡¨
-  // è¿åå½åç³»ç»ææè¿ç¨çåºæ¬ä¿¡æ¯
+  // 
+  // 
   Future<List<ProcessInfo>> getProcesses() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
@@ -78,120 +78,120 @@ class ProcessManagerService {
       ];
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('è·åè¿ç¨åè¡¨å¤±è´¥: $e', 'ProcessManagerService');
+      await logManager.logError(': $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: 'è·åè¿ç¨åè¡¨å¤±è´¥',
-        details: 'æ æ³è·åç³»ç»è¿ç¨ä¿¡æ¯',
+        message: '',
+        details: ' ',
         originalError: e,
         location: 'ProcessManagerService.getProcesses',
-        solution: 'æ£æ¥ç³»ç»APIè°ç¨æé',
+        solution: 'API',
       );
     }
   }
 
-  // ç»æ­¢è¿ç¨
-  // [pid] è¦ç»æ­¢çè¿ç¨ID
-  // [force] æ¯å¦å¼ºå¶ç»æ­¢è¿ç¨
+  // 
+  // [pid] ID
+  // [force] 
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
-      // TODO: å®ç°Windows APIè°ç¨ä»¥ç»æ­¢è¿ç¨?
+      // TODO: Windows API
       await Future.delayed(const Duration(milliseconds: 200));
       final logManager = LogManager();
       await logManager.logInfo(
-          'ç»æ­¢è¿ç¨: $pid, å¼ºå¶: $force', 'ProcessManagerService');
+          ': $pid, : $force', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('ç»æ­¢è¿ç¨å¤±è´¥: $e', 'ProcessManagerService');
+      await logManager.logError(': $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: 'ç»æ­¢è¿ç¨å¤±è´¥',
-        details: 'æ æ³ç»æ­¢è¿ç¨ $pid',
+        message: '',
+        details: '  $pid',
         originalError: e,
         location: 'ProcessManagerService.terminateProcess',
-        solution: 'æ£æ¥è¿ç¨IDæ¯å¦æææå°è¯ä½¿ç¨ç®¡çåæé',
+        solution: 'ID',
       );
     }
   }
 
-  // è®¾ç½®è¿ç¨ä¼åçº?
-  // [pid] è¦è®¾ç½®ä¼åçº§çè¿ç¨ID
-  // [priority] æ°çä¼åçº?
+  // 
+  // [pid] ID
+  // [priority] 
   Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
-      // TODO: å®ç°Windows APIè°ç¨ä»¥è®¾ç½®è¿ç¨ä¼åçº§
+      // TODO: Windows API
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
       await logManager.logInfo(
-          'è®¾ç½®è¿ç¨ä¼åçº? $pid, ä¼åçº? $priority', 'ProcessManagerService');
+          ' $pid,  $priority', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('è®¾ç½®è¿ç¨ä¼åçº§å¤±è´? $e', 'ProcessManagerService');
+      await logManager.logError(' $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: 'è®¾ç½®è¿ç¨ä¼åçº§å¤±è´?,
-        details: 'æ æ³è®¾ç½®è¿ç¨ $pid çä¼åçº§',
+        message: ',
+        details: '  $pid ',
         originalError: e,
         location: 'ProcessManagerService.setProcessPriority',
-        solution: 'æ£æ¥è¿ç¨IDæ¯å¦æææå°è¯ä½¿ç¨ç®¡çåæé',
+        solution: 'ID',
       );
     }
   }
 
-  // æåè¿ç¨
-  // [pid] è¦æåçè¿ç¨ID
+  // 
+  // [pid] ID
   Future<bool> suspendProcess(int pid) async {
     try {
-      // TODO: å®ç°Windows APIè°ç¨ä»¥æåè¿ç¨?
+      // TODO: Windows API
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo('æåè¿ç¨: $pid', 'ProcessManagerService');
+      await logManager.logInfo(': $pid', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('æåè¿ç¨å¤±è´¥: $e', 'ProcessManagerService');
+      await logManager.logError(': $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: 'æåè¿ç¨å¤±è´¥',
-        details: 'æ æ³æåè¿ç¨ $pid',
+        message: '',
+        details: '  $pid',
         originalError: e,
         location: 'ProcessManagerService.suspendProcess',
-        solution: 'æ£æ¥è¿ç¨IDæ¯å¦æææå°è¯ä½¿ç¨ç®¡çåæé',
+        solution: 'ID',
       );
     }
   }
 
-  // æ¢å¤è¿ç¨
-  // [pid] è¦æ¢å¤çè¿ç¨ID
+  // 
+  // [pid] ID
   Future<bool> resumeProcess(int pid) async {
     try {
-      // TODO: å®ç°Windows APIè°ç¨ä»¥æ¢å¤è¿ç¨?
+      // TODO: Windows API
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo('æ¢å¤è¿ç¨: $pid', 'ProcessManagerService');
+      await logManager.logInfo(': $pid', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('æ¢å¤è¿ç¨å¤±è´¥: $e', 'ProcessManagerService');
+      await logManager.logError(': $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: 'æ¢å¤è¿ç¨å¤±è´¥',
-        details: 'æ æ³æ¢å¤è¿ç¨ $pid',
+        message: '',
+        details: '  $pid',
         originalError: e,
         location: 'ProcessManagerService.resumeProcess',
-        solution: 'æ£æ¥è¿ç¨IDæ¯å¦æææå°è¯ä½¿ç¨ç®¡çåæé',
+        solution: 'ID',
       );
     }
   }
 
-  // è·åè¿ç¨è¯¦ç»ä¿¡æ¯
-  // [pid] è¦è·åè¯¦ç»ä¿¡æ¯çè¿ç¨ID
+  // 
+  // [pid] ID
   Future<ProcessDetail> getProcessDetail(int pid) async {
-    // TODO: å®ç°Windows APIè°ç¨ä»¥è·åè¿ç¨è¯¦ç»ä¿¡æ?
+    // TODO: Windows API
     await Future.delayed(const Duration(milliseconds: 300));
-    // è¿åæ¨¡ææ°æ®
+    // 
     final processInfo = ProcessInfo(
       pid: pid,
       name: 'explorer.exe',

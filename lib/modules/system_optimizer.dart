@@ -1,8 +1,8 @@
-/ 文件鍚? system_optimizer.dart
+// 文件名:system_optimizer.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者? Sut
-// 描述: 系统优化模块锛岀敤浜庝紭鍖栫郴缁熻缃拰性能
+// 作者: Sut
+// 描述: 系统优化模块锛岀敤浜庝紭鍖栫郴缁熻缃拰性能
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';
@@ -169,7 +169,7 @@ class SystemOptimizer {
           }
         }
         return PowerSettings(
-          currentPlan: plans.isNotEmpty ? plans[0].id : '',
+          currentPlan: plans.isNotEmpty  plans[0].id : '',
           plans: plans,
         );
       }
@@ -234,7 +234,7 @@ class SystemOptimizer {
         final regex = RegExp(r'Used Space:\s+([\d.]+)%');
         final match = regex.firstMatch(output);
         if (match != null) {
-          diskSpaceUsage = int.tryParse(match.group(1) ?? '5') ?? 5;
+          diskSpaceUsage = int.tryParse(match.group(1)  '5')  5;
         }
       }
       return SystemProtectionSettings(
@@ -429,16 +429,16 @@ class SystemOptimizer {
       return [
         OptimizationSuggestion(
           id: '1',
-          title: '优化启动椤?,
-          description: '绂佺敤涓嶅繀瑕佺殑启动椤瑰彲浠ュ姞蹇郴缁熷惎鍔ㄩ€熷害',
+          title: '优化启动椤,
+          description: '绂佺敤涓嶅繀瑕佺殑启动椤瑰彲浠姞蹇郴缁熷惎鍔熷害',
           impactLevel: 3,
           isApplied: false,
           category: 'startup',
         ),
         OptimizationSuggestion(
           id: '2',
-          title: '璋冩暣瑙嗚鏁堟灉',
-          description: '闄嶄綆瑙嗚鏁堟灉鍙互鎻愰珮系统性能',
+          title: '璋冩暣瑙嗚鏁堟灉',
+          description: '闄嶄綆瑙嗚鏁堟灉鍙互鎻愰珮系统性能',
           impactLevel: 2,
           isApplied: false,
           category: 'visual',
@@ -484,7 +484,7 @@ class SystemOptimizer {
           'Failed to apply optimization suggestion: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '优化搴旂敤错误: ${e.toString()}',
+        message: '优化应用错误: ${e.toString()}',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -523,7 +523,7 @@ class SystemOptimizer {
       }
       return OptimizationResult(
         success: true,
-        message: '启动椤逛紭鍖栧畬鎴愶紝鍏变紭鍖?$optimizedCount 涓惎鍔ㄩ」',
+        message: '启动椤逛紭鍖栧畬鎴愶, 鍏变紭鍖$optimizedCount 涓惎鍔',
         optimizedCount: optimizedCount,
         beforeScore: 80,
         afterScore: 85,
@@ -534,7 +534,7 @@ class SystemOptimizer {
           'Failed to optimize startup items: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '启动椤逛紭鍖栧け璐? $e',
+        message: '启动椤逛紭鍖栧璐 $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -551,7 +551,7 @@ class SystemOptimizer {
       return OptimizationResult(
         success: result.success,
         message: '内存清理瀹屾垚锛岄噴鏀句簡 ${result.freedMemory ~/ (1024 * 1024)} MB 内存',
-        optimizedCount: result.success ? 1 : 0,
+        optimizedCount: result.success  1 : 0,
         beforeScore: 80,
         afterScore: 85,
         timestamp: DateTime.now(),
@@ -586,7 +586,7 @@ class SystemOptimizer {
       return OptimizationResult(
         success: true,
         message:
-            '系统清理瀹屾垚锛屽叡清理 ${result.successCount} 涓枃浠讹紝释放浜?${result.freedSpace ~/ (1024 * 1024)} MB 绌洪棿',
+            '系统清理瀹屾垚锛屽叡清理 ${result.successCount} 涓枃浠讹, 释放浜${result.freedSpace ~/ (1024 * 1024)} MB 绌洪棿',
         optimizedCount: result.successCount,
         beforeScore: 80,
         afterScore: 85,
@@ -622,7 +622,7 @@ class SystemOptimizer {
       await setVisualEffectsSettings(minimalSettings);
       return OptimizationResult(
         success: true,
-        message: '瑙嗚鏁堟灉璋冩暣瀹屾垚锛屽凡设置涓烘渶浣虫€ц兘妯″紡',
+        message: '瑙嗚鏁堟灉璋冩暣瀹屾垚锛屽凡设置涓烘渶浣虫兘妯紡',
         optimizedCount: 1,
         beforeScore: 80,
         afterScore: 85,
@@ -633,7 +633,7 @@ class SystemOptimizer {
           'Failed to adjust visual effects: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '瑙嗚鏁堟灉璋冩暣错误: $e',
+        message: '瑙嗚鏁堟灉璋冩暣错误: $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,

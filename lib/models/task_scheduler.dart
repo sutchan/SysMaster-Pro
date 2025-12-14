@@ -1,1 +1,192 @@
-/ 文件鍚? task_scheduler.dart\r\n// 版本: 1.0.8\r\n// 更新日期: 2025-12-02\r\n// 作者? Sut\r\n// 描述: Task scheduler models\r\nimport 'package:flutter/material.dart'; // TimeOfDay\r\n// Task schedule type enumeration\r\nenum TaskScheduleType {\r\n  daily, // Daily\r\n  weekly, // Weekly\r\n  monthly, // Monthly\r\n  once, // Once\r\n  onLogon, // On logon\r\n  onStartup, // On startup\r\n}\r\n// Task day enumeration\r\nenum TaskDay {\r\n  monday, // Monday\r\n  tuesday, // Tuesday\r\n  wednesday, // Wednesday\r\n  thursday, // Thursday\r\n  friday, // Friday\r\n  saturday, // Saturday\r\n  sunday, // Sunday\r\n}\r\n// Task schedule model\r\nclass TaskSchedule {\r\n  final TaskScheduleType type; // Schedule type\r\n  final List<TaskDay> days; // Days for weekly schedule\r\n  final TimeOfDay time; // Execution time\r\n  final int monthDay; // Day of month for monthly schedule\r\n  final bool runAsAdministrator; // Run as administrator\r\n  final String? executionWindow; // Execution window\r\n  final String? repeatInterval; // Repeat interval\r\n  final String? stopAfterDuration; // Stop after duration\r\n  TaskSchedule({\r\n    required this.type,\r\n    this.days = const [],\r\n    required this.time,\r\n    this.monthDay = 1,\r\n    this.runAsAdministrator = false,\r\n    this.executionWindow,\r\n    this.repeatInterval,\r\n    this.stopAfterDuration,\r\n  });\r\n}\r\n// Task execution status enumeration\r\nenum TaskExecutionStatus {\r\n  pending, // Pending\r\n  running, // Running\r\n  completed, // Completed\r\n  failed, // Failed\r\n  canceled, // Canceled\r\n  skipped, // Skipped\r\n}\r\n// Task execution result model\r\nclass TaskExecutionResult {\r\n  final String id; // Result ID\r\n  final String taskId; // Task ID\r\n  final DateTime startTime; // Start time\r\n  final DateTime? endTime; // End time\r\n  final TaskExecutionStatus status; // Execution status\r\n  final String? resultMessage; // Result message\r\n  final int? exitCode; // Exit code\r\n  final String? logPath; // Log path\r\n  final Map<String, dynamic>? metrics; // Metrics\r\n  TaskExecutionResult({\r\n    required this.id,\r\n    required this.taskId,\r\n    required this.startTime,\r\n    this.endTime,\r\n    required this.status,\r\n    this.resultMessage,\r\n    this.exitCode,\r\n    this.logPath,\r\n    this.metrics,\r\n  });\r\n}\r\n// Task dependency model\r\nclass TaskDependency {\r\n  final String taskId; // Dependency task ID\r\n  final bool waitForCompletion; // Wait for completion\r\n  final bool continueOnFailure; // Continue on failure\r\n  TaskDependency({\r\n    required this.taskId,\r\n    this.waitForCompletion = true,\r\n    this.continueOnFailure = false,\r\n  });\r\n}\r\n// Task trigger model\r\nclass TaskTrigger {\r\n  final String type; // Trigger type\r\n  final Map<String, dynamic> parameters; // Trigger parameters\r\n  TaskTrigger({\r\n    required this.type,\r\n    required this.parameters,\r\n  });\r\n}\r\n// Scheduled task model\r\nclass ScheduledTask {\r\n  final String id; // Task ID\r\n  final String name; // Task name\r\n  final String description; // Task description\r\n  final bool enabled; // Is enabled\r\n  final TaskSchedule schedule; // Task schedule\r\n  final List<TaskTrigger> triggers; // Task triggers\r\n  final List<TaskDependency> dependencies; // Task dependencies\r\n  final String action; // Action to execute\r\n  final String? arguments; // Action arguments\r\n  final String? workingDirectory; // Working directory\r\n  final String? userAccount; // User account\r\n  final bool hidden; // Is hidden\r\n  final List<String> tags; // Task tags\r\n  final DateTime createdAt; // Created at\r\n  final DateTime updatedAt; // Updated at\r\n  final TaskExecutionResult? lastExecutionResult; // Last execution result\r\n  ScheduledTask({\r\n    required this.id,\r\n    required this.name,\r\n    required this.description,\r\n    required this.enabled,\r\n    required this.schedule,\r\n    this.triggers = const [],\r\n    this.dependencies = const [],\r\n    required this.action,\r\n    this.arguments,\r\n    this.workingDirectory,\r\n    this.userAccount,\r\n    this.hidden = false,\r\n    this.tags = const [],\r\n    required this.createdAt,\r\n    required this.updatedAt,\r\n    this.lastExecutionResult,\r\n  });\r\n}\r\n// Task execution log model\r\nclass TaskExecutionLog {\r\n  final String id; // Log ID\r\n  final String taskId; // Task ID\r\n  final String executionId; // Execution ID\r\n  final DateTime timestamp; // Timestamp\r\n  final String level; // Log level\r\n  final String message; // Log message\r\n  final String? details; // Log details\r\n  TaskExecutionLog({\r\n    required this.id,\r\n    required this.taskId,\r\n    required this.executionId,\r\n    required this.timestamp,\r\n    required this.level,\r\n    required this.message,\r\n    this.details,\r\n  });\r\n}\r\n// Task category model\r\nclass TaskCategory {\r\n  final String id; // Category ID\r\n  final String name; // Category name\r\n  final String description; // Category description\r\n  final String icon; // Category icon\r\n  final int taskCount; // Task count\r\n  TaskCategory({\r\n    required this.id,\r\n    required this.name,\r\n    required this.description,\r\n    required this.icon,\r\n    this.taskCount = 0,\r\n  });\r\n}\r\n// Task priority enumeration\r\nenum TaskPriority {\r\n  low, // Low priority\r\n  normal, // Normal priority\r\n  high, // High priority\r\n  critical, // Critical priority\r\n}\r\n// Task execution context model\r\nclass TaskExecutionContext {\r\n  final String executionId; // Execution ID\r\n  final String taskId; // Task ID\r\n  final DateTime startTime; // Start time\r\n  final Map<String, dynamic> environment; // Environment variables\r\n  final Map<String, dynamic> parameters; // Execution parameters\r\n  final String workingDirectory; // Working directory\r\n  TaskExecutionContext({\r\n    required this.executionId,\r\n    required this.taskId,\r\n    required this.startTime,\r\n    this.environment = const {},\r\n    this.parameters = const {},\r\n    required this.workingDirectory,\r\n  });\r\n}\r\n
+// 文件名:版本: 1.0.8
+// 更新日期: 2025-12-02
+// 作者: Sut
+// 描述: Task scheduler models
+import 'package:flutter/material.dart'; // TimeOfDay
+// Task schedule type enumeration
+enum TaskScheduleType {
+  daily, // Daily
+  weekly, // Weekly
+  monthly, // Monthly
+  once, // Once
+  onLogon, // On logon
+  onStartup, // On startup
+}
+// Task day enumeration
+enum TaskDay {
+  monday, // Monday
+  tuesday, // Tuesday
+  wednesday, // Wednesday
+  thursday, // Thursday
+  friday, // Friday
+  saturday, // Saturday
+  sunday, // Sunday
+}
+// Task schedule model
+class TaskSchedule {
+  final TaskScheduleType type; // Schedule type
+  final List<TaskDay> days; // Days for weekly schedule
+  final TimeOfDay time; // Execution time
+  final int monthDay; // Day of month for monthly schedule
+  final bool runAsAdministrator; // Run as administrator
+  final String executionWindow; // Execution window
+  final String repeatInterval; // Repeat interval
+  final String stopAfterDuration; // Stop after duration
+  TaskSchedule({
+    required this.type,
+    this.days = const [],
+    required this.time,
+    this.monthDay = 1,
+    this.runAsAdministrator = false,
+    this.executionWindow,
+    this.repeatInterval,
+    this.stopAfterDuration,
+  });
+}
+// Task execution status enumeration
+enum TaskExecutionStatus {
+  pending, // Pending
+  running, // Running
+  completed, // Completed
+  failed, // Failed
+  canceled, // Canceled
+  skipped, // Skipped
+}
+// Task execution result model
+class TaskExecutionResult {
+  final String id; // Result ID
+  final String taskId; // Task ID
+  final DateTime startTime; // Start time
+  final DateTime endTime; // End time
+  final TaskExecutionStatus status; // Execution status
+  final String resultMessage; // Result message
+  final int exitCode; // Exit code
+  final String logPath; // Log path
+  final Map<String, dynamic> metrics; // Metrics
+  TaskExecutionResult({
+    required this.id,
+    required this.taskId,
+    required this.startTime,
+    this.endTime,
+    required this.status,
+    this.resultMessage,
+    this.exitCode,
+    this.logPath,
+    this.metrics,
+  });
+}
+// Task dependency model
+class TaskDependency {
+  final String taskId; // Dependency task ID
+  final bool waitForCompletion; // Wait for completion
+  final bool continueOnFailure; // Continue on failure
+  TaskDependency({
+    required this.taskId,
+    this.waitForCompletion = true,
+    this.continueOnFailure = false,
+  });
+}
+// Task trigger model
+class TaskTrigger {
+  final String type; // Trigger type
+  final Map<String, dynamic> parameters; // Trigger parameters
+  TaskTrigger({
+    required this.type,
+    required this.parameters,
+  });
+}
+// Scheduled task model
+class ScheduledTask {
+  final String id; // Task ID
+  final String name; // Task name
+  final String description; // Task description
+  final bool enabled; // Is enabled
+  final TaskSchedule schedule; // Task schedule
+  final List<TaskTrigger> triggers; // Task triggers
+  final List<TaskDependency> dependencies; // Task dependencies
+  final String action; // Action to execute
+  final String arguments; // Action arguments
+  final String workingDirectory; // Working directory
+  final String userAccount; // User account
+  final bool hidden; // Is hidden
+  final List<String> tags; // Task tags
+  final DateTime createdAt; // Created at
+  final DateTime updatedAt; // Updated at
+  final TaskExecutionResult lastExecutionResult; // Last execution result
+  ScheduledTask({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.enabled,
+    required this.schedule,
+    this.triggers = const [],
+    this.dependencies = const [],
+    required this.action,
+    this.arguments,
+    this.workingDirectory,
+    this.userAccount,
+    this.hidden = false,
+    this.tags = const [],
+    required this.createdAt,
+    required this.updatedAt,
+    this.lastExecutionResult,
+  });
+}
+// Task execution log model
+class TaskExecutionLog {
+  final String id; // Log ID
+  final String taskId; // Task ID
+  final String executionId; // Execution ID
+  final DateTime timestamp; // Timestamp
+  final String level; // Log level
+  final String message; // Log message
+  final String details; // Log details
+  TaskExecutionLog({
+    required this.id,
+    required this.taskId,
+    required this.executionId,
+    required this.timestamp,
+    required this.level,
+    required this.message,
+    this.details,
+  });
+}
+// Task category model
+class TaskCategory {
+  final String id; // Category ID
+  final String name; // Category name
+  final String description; // Category description
+  final String icon; // Category icon
+  final int taskCount; // Task count
+  TaskCategory({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.icon,
+    this.taskCount = 0,
+  });
+}
+// Task priority enumeration
+enum TaskPriority {
+  low, // Low priority
+  normal, // Normal priority
+  high, // High priority
+  critical, // Critical priority
+}
+// Task execution context model
+class TaskExecutionContext {
+  final String executionId; // Execution ID
+  final String taskId; // Task ID
+  final DateTime startTime; // Start time
+  final Map<String, dynamic> environment; // Environment variables
+  final Map<String, dynamic> parameters; // Execution parameters
+  final String workingDirectory; // Working directory
+  TaskExecutionContext({
+    required this.executionId,
+    required this.taskId,
+    required this.startTime,
+    this.environment = const {},
+    this.parameters = const {},
+    required this.workingDirectory,
+  });
+}

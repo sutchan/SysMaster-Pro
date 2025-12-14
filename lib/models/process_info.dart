@@ -1,9 +1,9 @@
-// æä»¶å? process_info.dart
+//  process_info.dart
 //  1.0.10
-// æ´æ°æ¥æ: 2025-12-14
-// ä½è? Sut
-// æè¿°: è¿ç¨ä¿¡æ¯æ¨¡åï¼ç¨äºå­å¨åä¼ éè¿ç¨ç¸å³ä¿¡æ?
-// è¿ç¨ä¼åçº§æä¸?enum ProcessPriority {
+// : 2025-12-14
+//  Sut
+// :  
+// enum ProcessPriority {
   idle,
   belowNormal,
   normal,
@@ -12,33 +12,33 @@
   realtime,
 }
 
-// è¿ç¨ç¶ææä¸?enum ProcessStatus {
+// enum ProcessStatus {
   running,
   suspended,
   notResponding,
   terminated,
 }
 
-// è¿ç¨åºæ¬ä¿¡æ¯ç±?class ProcessInfo {
-  // è¿ç¨ID
+// class ProcessInfo {
+  // ID
   final int pid;
-  // è¿ç¨åç§°
+  // 
   final String name;
-  // è¿ç¨è·¯å¾
+  // 
   final String path;
-  // CPUä½¿ç¨çï¼ç¾åæ¯ï¼
+  // CPU
   final double cpuUsage;
-  // åå­ä½¿ç¨çï¼å­èï¼?  final int memoryUsage;
-  // è¿ç¨ä¼åçº?  final ProcessPriority priority;
-  // è¿ç¨ç¶æ?  final ProcessStatus status;
-  // è¿ç¨å¯å¨æ¶é´
+  //   final int memoryUsage;
+  //   final ProcessPriority priority;
+  //   final ProcessStatus status;
+  // 
   final DateTime startTime;
-  // è¿ç¨æå±ç¨æ·å
+  // 
   final String username;
-  // è¿ç¨æè¿°
+  // 
   final String description;
 
-  // æé å½æ?  const ProcessInfo({
+  //    const ProcessInfo({
     required this.pid,
     required this.name,
     required this.path,
@@ -51,7 +51,7 @@
     required this.description,
   });
 
-  // ä»JSONåå»ºProcessInfoå®ä¾
+  // JSONProcessInfo
   factory ProcessInfo.fromJson(Map<String, dynamic> json) {
     return ProcessInfo(
       pid: json['pid'] as int,
@@ -67,7 +67,7 @@
     );
   }
 
-  // è½¬æ¢ä¸ºJSON
+  // JSON
   Map<String, dynamic> toJson() {
     return {
       'pid': pid,
@@ -84,18 +84,18 @@
   }
 }
 
-// è¿ç¨è¯¦ç»ä¿¡æ¯ç±?class ProcessDetail {
-  // åºæ¬è¿ç¨ä¿¡æ¯
+// class ProcessDetail {
+  // 
   final ProcessInfo basicInfo;
-  // è¯¦ç»ä¿¡æ¯æ å°
+  //  
   final Map<String, dynamic> detailedInfo;
 
-  // æé å½æ?  const ProcessDetail({
+  //    const ProcessDetail({
     required this.basicInfo,
     required this.detailedInfo,
   });
 
-  // ä»JSONåå»ºProcessDetailå®ä¾
+  // JSONProcessDetail
   factory ProcessDetail.fromJson(Map<String, dynamic> json) {
     return ProcessDetail(
       basicInfo: ProcessInfo.fromJson(json['basicInfo'] as Map<String, dynamic>),
@@ -103,7 +103,7 @@
     );
   }
 
-  // è½¬æ¢ä¸ºJSON
+  // JSON
   Map<String, dynamic> toJson() {
     return {
       'basicInfo': basicInfo.toJson(),

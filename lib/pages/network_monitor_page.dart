@@ -1,7 +1,7 @@
-/ 文件鍚? network_monitor_page.dart
+// 文件名:network_monitor_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-03
-// 作者? Sut
+// 作者: Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -21,9 +21,9 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
   final List<NetworkSpeed> _historicalSpeedData = [];
   // 网络监控服务
   late final NetworkMonitorService _networkMonitorService;
-  // 网络杩炴帴鍒楄〃
+  // 网络杩炴帴鍒楄
   List<NetworkConnection> _networkConnections = [];
-  // 网络閫傞厤鍣ㄥ垪琛?
+  // 网络閫傞厤鍣垪琛
   List<NetworkAdapter> _networkAdapters = [];
   @override
   void initState() {
@@ -36,7 +36,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
     _networkMonitorService.networkSpeedStream.listen((speed) {
       setState(() {
         _historicalSpeedData.add(speed);
-        // 鍙繚鐣欐渶杩?0涓暟鎹偣
+        // 鍙繚鐣欐渶杩0涓暟鎹偣
         if (_historicalSpeedData.length > 60) {
           _historicalSpeedData.removeAt(0);
         }
@@ -47,7 +47,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
   Future<void> _loadHistoricalData() async {
     try {
       await _networkMonitorService.getNetworkTraffic(_selectedTimeRange);
-      // 瀹為檯搴旂敤涓簲璇ヤ粠服务鑾峰彇历史数据
+      // 实际应用涓簲璇粠服务鑾峰彇历史数据
     } catch (e) {
       final logManager = LogManager();
       await logManager.logError('加载历史数据错误: $e', 'NetworkMonitorPage');
@@ -74,7 +74,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       });
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('加载网络閫傞厤鍣ㄥけ璐? $e', 'NetworkMonitorPage');
+      await logManager.logError('加载网络閫傞厤鍣璐 $e', 'NetworkMonitorPage');
     }
   }
   // 构建时间鑼冨洿閫夋嫨器
@@ -94,10 +94,10 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: _selectedTimeRange == range
-                    ? Theme.of(context).primaryColor
+                     Theme.of(context).primaryColor
                     : Colors.grey[200],
                 foregroundColor:
-                    _selectedTimeRange == range ? Colors.white : Colors.black,
+                    _selectedTimeRange == range  Colors.white : Colors.black,
               ),
               child: Text(_getTimeRangeText(range)),
             ),
@@ -118,20 +118,20 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       case TimeRange.lastHour:
         return '1灏忔椂';
       case TimeRange.lastDay:
-        return '1澶?;
+        return '1澶;
     }
   }
-  // 构建网络速度鍥捐〃
+  // 构建网络速度鍥捐
   Widget _buildNetworkSpeedChart() {
     if (_historicalSpeedData.isEmpty) {
       return const Center(child: Text('鏆傛棤数据'));
     }
-    // 鍑嗗鍥捐〃数据
+    // 鍑嗗鍥捐数据
     List<FlSpot> downloadSpots = [];
     List<FlSpot> uploadSpots = [];
     for (int i = 0; i < _historicalSpeedData.length; i++) {
       final speed = _historicalSpeedData[i];
-      // 杞崲涓篕B/s
+      // 杞崲涓篕B/s
       final downloadSpeed = speed.downloadSpeed / 1024;
       final uploadSpeed = speed.uploadSpeed / 1024;
       downloadSpots.add(FlSpot(i.toDouble(), downloadSpeed));
@@ -148,7 +148,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 30,
-                interval: _historicalSpeedData.length > 20 ? 5 : 1,
+                interval: _historicalSpeedData.length > 20  5 : 1,
                 getTitlesWidget: (value, meta) {
                   if (value.toInt() >= 0 &&
                       value.toInt() < _historicalSpeedData.length) {
@@ -206,7 +206,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       ),
     );
   }
-  // 构建网络杩炴帴鍒楄〃
+  // 构建网络杩炴帴鍒楄
   Widget _buildNetworkConnectionsList() {
     return Expanded(
       child: Card(
@@ -250,7 +250,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
       ),
     );
   }
-  // 构建网络閫傞厤鍣ㄥ垪琛?
+  // 构建网络閫傞厤鍣垪琛
   Widget _buildNetworkAdaptersList() {
     return Expanded(
       child: Card(
@@ -308,7 +308,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
           // 时间鑼冨洿閫夋嫨器
           _buildTimeRangeSelector(),
           const SizedBox(height: 12),
-          // 网络速度鍥捐〃
+          // 网络速度鍥捐
           Card(
             elevation: 2,
             shape:
@@ -329,7 +329,7 @@ class _NetworkMonitorPageState extends State<NetworkMonitorPage> {
             ),
           ),
           const SizedBox(height: 12),
-          // 网络杩炴帴鍜岄€傞厤鍣ㄥ垪琛?
+          // 网络杩炴帴鍜岄傞厤鍣垪琛
           Expanded(
             child: Row(
               children: [

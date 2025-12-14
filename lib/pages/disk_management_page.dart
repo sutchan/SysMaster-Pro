@@ -1,7 +1,7 @@
-/ 文件鍚? disk_management_page.dart
+// 文件名:disk_management_page.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-04
-// 作者? Sut
+// 作者: Sut
 // 描述: SysMaster-Pro 模块
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
@@ -9,7 +9,7 @@ import '../services/disk_analyzer_service.dart';
 import '../services/system_info_service.dart';
 import '../modules/log_manager.dart';
 import '../models/disk_info.dart';
-// 磁盘绠＄悊页面
+// 磁盘绠悊页面
 class DiskManagementPage extends StatefulWidget {
   const DiskManagementPage({super.key});
   @override
@@ -19,27 +19,27 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     with SingleTickerProviderStateMixin {
   final DiskAnalyzerService _diskAnalyzerService = DiskAnalyzerService();
   final SystemInfoService _systemInfoService = SystemInfoService();
-  // 鏍囩鎺у埗器
+  // 鏍囩鎺埗器
   late TabController _tabController;
-  // 磁盘鍒楄〃
+  // 磁盘鍒楄
   List<DiskInfo> _disks = [];
-  // 閫変腑鐨勭鐩?
-  DiskInfo? _selectedDisk;
-  // 鐩綍分析结果
-  DirectorySizeInfo? _directoryAnalysisResult;
-  // 澶ф枃浠跺垪琛?
+  // 閫変腑鐨勭鐩
+  DiskInfo _selectedDisk;
+  // 鐩綍分析结果
+  DirectorySizeInfo _directoryAnalysisResult;
+  // 澶枃浠跺垪琛
   List<LargeFile> _largeFiles = [];
-  // 閲嶅文件缁勫垪琛?
+  // 閲嶅文件缁勫垪琛
   List<DuplicateFileGroup> _duplicateFileGroups = [];
-  // 文件绫诲瀷鍒嗗竷
+  // 文件类型鍒嗗竷
   List<FileTypeDistribution> _fileTypeDistributions = [];
   // 分析状态
   bool _isAnalyzing = false;
   // 分析杩涘害
   int _analysisProgress = 0;
-  // 分析鐘舵€佹秷鎭?
+  // 分析鐘舵佹秷鎭
   String _analysisStatus = '';
-  // 澶ф枃浠舵渶灏忓ぇ灏忥紙榛樿100MB锛?
+  // 澶枃浠舵渶灏忓灏忥紙榛樿100MB锛
   final int _largeFileMinSize = 100 * 1024 * 1024;
   @override
   void initState() {
@@ -52,7 +52,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     _tabController.dispose();
     super.dispose();
   }
-  // 加载磁盘鍒楄〃
+  // 加载磁盘鍒楄
   Future<void> _loadDisks() async {
     try {
       final disks = await _systemInfoService.getDisks();
@@ -64,10 +64,10 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       });
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('加载磁盘鍒楄〃错误: $e', 'DiskManagementPage');
+      await logManager.logError('加载磁盘鍒楄错误: $e', 'DiskManagementPage');
     }
   }
-  // 鏍煎紡鍖栨枃浠跺ぇ灏?
+  // 鏍煎紡鍖栨枃浠跺灏
   String _formatFileSize(int size) {
     if (size < 1024) {
       return '$size B';
@@ -79,7 +79,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
     }
   }
-  // 寮€濮嬬洰褰曞垎鏋?
+  // 寮濮嬬洰褰曞垎鏋
   Future<void> _startDirectoryAnalysis() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -87,7 +87,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '姝ｅ湪鍑嗗分析...';
+      _analysisStatus = '姝湪鍑嗗分析...';
       _directoryAnalysisResult = null;
     });
     try {
@@ -95,7 +95,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
         _selectedDisk!.driveLetter,
         progressCallback: (current, total, status) {
           setState(() {
-            _analysisProgress = total > 0 ? (current * 100) ~/ total : 0;
+            _analysisProgress = total > 0  (current * 100) ~/ total : 0;
             _analysisStatus = status;
           });
         },
@@ -111,10 +111,10 @@ class _DiskManagementPageState extends State<DiskManagementPage>
         _analysisStatus = '分析错误: $e';
       });
       final logManager = LogManager();
-      await logManager.logError('鐩綍分析错误: $e', 'DiskManagementPage');
+      await logManager.logError('鐩綍分析错误: $e', 'DiskManagementPage');
     }
   }
-  // 寮€濮嬪ぇ文件鏌ユ壘
+  // 寮濮嬪文件鏌壘
   Future<void> _startLargeFileSearch() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -122,7 +122,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '姝ｅ湪鍑嗗鏌ユ壘澶ф枃浠?..';
+      _analysisStatus = '姝湪鍑嗗鏌壘澶枃浠..';
       _largeFiles = [];
     });
     try {
@@ -131,7 +131,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
         _largeFileMinSize,
         progressCallback: (current, total, status) {
           setState(() {
-            _analysisProgress = total > 0 ? (current * 100) ~/ total : 0;
+            _analysisProgress = total > 0  (current * 100) ~/ total : 0;
             _analysisStatus = status;
           });
         },
@@ -139,18 +139,18 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       setState(() {
         _largeFiles = result;
         _isAnalyzing = false;
-        _analysisStatus = '鏌ユ壘瀹屾垚';
+        _analysisStatus = '鏌壘瀹屾垚';
       });
     } catch (e) {
       setState(() {
         _isAnalyzing = false;
-        _analysisStatus = '鏌ユ壘错误: $e';
+        _analysisStatus = '鏌壘错误: $e';
       });
       final logManager = LogManager();
-      await logManager.logError('澶ф枃浠舵煡鎵惧け璐? $e', 'DiskManagementPage');
+      await logManager.logError('澶枃浠舵煡鎵惧璐 $e', 'DiskManagementPage');
     }
   }
-  // 寮€濮嬮噸澶嶆枃浠舵煡鎵?
+  // 寮濮嬮噸澶嶆枃浠舵煡鎵
   Future<void> _startDuplicateFileSearch() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -158,7 +158,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '姝ｅ湪鍑嗗鏌ユ壘閲嶅文件...';
+      _analysisStatus = '姝湪鍑嗗鏌壘閲嶅文件...';
       _duplicateFileGroups = [];
     });
     try {
@@ -166,7 +166,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
         _selectedDisk!.driveLetter,
         progressCallback: (current, total, status) {
           setState(() {
-            _analysisProgress = total > 0 ? (current * 100) ~/ total : 0;
+            _analysisProgress = total > 0  (current * 100) ~/ total : 0;
             _analysisStatus = status;
           });
         },
@@ -174,18 +174,18 @@ class _DiskManagementPageState extends State<DiskManagementPage>
       setState(() {
         _duplicateFileGroups = result;
         _isAnalyzing = false;
-        _analysisStatus = '鏌ユ壘瀹屾垚';
+        _analysisStatus = '鏌壘瀹屾垚';
       });
     } catch (e) {
       setState(() {
         _isAnalyzing = false;
-        _analysisStatus = '鏌ユ壘错误: $e';
+        _analysisStatus = '鏌壘错误: $e';
       });
       final logManager = LogManager();
-      await logManager.logError('閲嶅文件鏌ユ壘错误: $e', 'DiskManagementPage');
+      await logManager.logError('閲嶅文件鏌壘错误: $e', 'DiskManagementPage');
     }
   }
-  // 寮€濮嬫枃浠剁被鍨嬪垎鏋?
+  // 寮濮嬫枃浠剁被鍨嬪垎鏋
   Future<void> _startFileTypeAnalysis() async {
     if (_selectedDisk == null || _isAnalyzing) {
       return;
@@ -193,7 +193,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
     setState(() {
       _isAnalyzing = true;
       _analysisProgress = 0;
-      _analysisStatus = '姝ｅ湪鍑嗗分析文件绫诲瀷...';
+      _analysisStatus = '姝湪鍑嗗分析文件类型...';
       _fileTypeDistributions = [];
     });
     try {
@@ -201,7 +201,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
         _selectedDisk!.driveLetter,
         progressCallback: (current, total, status) {
           setState(() {
-            _analysisProgress = total > 0 ? (current * 100) ~/ total : 0;
+            _analysisProgress = total > 0  (current * 100) ~/ total : 0;
             _analysisStatus = status;
           });
         },
@@ -217,24 +217,24 @@ class _DiskManagementPageState extends State<DiskManagementPage>
         _analysisStatus = '分析错误: $e';
       });
       final logManager = LogManager();
-      await logManager.logError('文件绫诲瀷分析错误: $e', 'DiskManagementPage');
+      await logManager.logError('文件类型分析错误: $e', 'DiskManagementPage');
     }
   }
-  // 鑾峰彇文件鍒嗙被鍚嶇О
+  // 鑾峰彇文件鍒嗙被鍚嶇
   String _getFileCategoryName(FileTypeCategory category) {
     switch (category) {
       case FileTypeCategory.document:
-        return '鏂囨。';
+        return '鏂囨';
       case FileTypeCategory.image:
         return '鍥剧墖';
       case FileTypeCategory.video:
-        return '瑙嗛';
+        return '瑙嗛';
       case FileTypeCategory.audio:
-        return '闊抽';
+        return '闊抽';
       case FileTypeCategory.archive:
-        return '鍘嬬缉鍖?;
+        return '鍘嬬缉鍖;
       case FileTypeCategory.executable:
-        return '鍙墽琛屾枃浠?;
+        return '鍙墽琛屾枃浠;
       case FileTypeCategory.system:
         return '系统文件';
       case FileTypeCategory.other:
@@ -245,32 +245,32 @@ class _DiskManagementPageState extends State<DiskManagementPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('磁盘绠＄悊'),
+        title: const Text('磁盘绠悊'),
         elevation: 0,
         toolbarHeight: 48,
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
           tabs: const [
-            Tab(text: '磁盘姒傝', icon: Icon(Icons.storage)),
-            Tab(text: '鐩綍分析', icon: Icon(Icons.folder_open)),
-            Tab(text: '澶ф枃浠舵煡鎵?, icon: Icon(Icons.file_download)),
-            Tab(text: '閲嶅文件', icon: Icon(Icons.copy_all)),
-            Tab(text: '文件绫诲瀷', icon: Icon(Icons.insert_drive_file)),
+            Tab(text: '磁盘概览', icon: Icon(Icons.storage)),
+            Tab(text: '鐩綍分析', icon: Icon(Icons.folder_open)),
+            Tab(text: '澶枃浠舵煡鎵, icon: Icon(Icons.file_download)),
+            Tab(text: '閲嶅文件', icon: Icon(Icons.copy_all)),
+            Tab(text: '文件类型', icon: Icon(Icons.insert_drive_file)),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
         children: [
-          // 磁盘姒傝
+          // 磁盘概览
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '磁盘姒傝',
+                  '磁盘概览',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -314,19 +314,19 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          '鎬诲閲? ${_formatFileSize(disk.totalSize)}',
+                                          '鎬诲閲 ${_formatFileSize(disk.totalSize)}',
                                           style: TextStyle(
                                               fontSize: 14,
                                               color: Colors.grey[700]),
                                         ),
                                         Text(
-                                          '宸蹭娇鐢? ${_formatFileSize(disk.usedSize)} (${disk.usagePercent.toStringAsFixed(1)}%)',
+                                          '宸蹭娇鐢 ${_formatFileSize(disk.usedSize)} (${disk.usagePercent.toStringAsFixed(1)}%)',
                                           style: TextStyle(
                                               fontSize: 14,
                                               color: Colors.grey[700]),
                                         ),
                                         Text(
-                                          '鍙敤: ${_formatFileSize(disk.freeSize)}',
+                                          '鍙敤: ${_formatFileSize(disk.freeSize)}',
                                           style: TextStyle(
                                               fontSize: 14,
                                               color: Colors.grey[700]),
@@ -352,9 +352,9 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
                                             disk.usagePercent > 80
-                                                ? Colors.red
+                                                 Colors.red
                                                 : disk.usagePercent > 60
-                                                    ? Colors.orange
+                                                     Colors.orange
                                                     : Colors.green,
                                           ),
                                           minHeight: 10,
@@ -374,14 +374,14 @@ class _DiskManagementPageState extends State<DiskManagementPage>
               ],
             ),
           ),
-          // 鐩綍分析
+          // 鐩綍分析
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '鐩綍分析',
+                  '鐩綍分析',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -412,13 +412,13 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                     ElevatedButton(
                       onPressed: _startDirectoryAnalysis,
                       child: _isAnalyzing
-                          ? const SizedBox(
+                           const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('寮€濮嬪垎鏋?),
+                          : const Text('寮濮嬪垎鏋),
                     ),
                   ],
                 ),
@@ -445,13 +445,13 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '鐩綍: ${_directoryAnalysisResult!.path}',
+                            '鐩綍: ${_directoryAnalysisResult!.path}',
                             style: const TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '鎬诲ぇ灏? ${_formatFileSize(_directoryAnalysisResult!.size)}, 文件鏁? ${_directoryAnalysisResult!.fileCount}, 瀛愮洰褰曟暟: ${_directoryAnalysisResult!.subdirectoryCount}',
+                            '鎬诲灏 ${_formatFileSize(_directoryAnalysisResult!.size)}, 文件鏁 ${_directoryAnalysisResult!.fileCount}, 瀛愮洰褰曟暟: ${_directoryAnalysisResult!.subdirectoryCount}',
                             style: TextStyle(
                                 fontSize: 14, color: Colors.grey[700]),
                           ),
@@ -459,7 +459,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                           if (_directoryAnalysisResult!
                               .children.isNotEmpty) ...[
                             const Text(
-                              '瀛愮洰褰曞ぇ灏忓垎甯?',
+                              '瀛愮洰褰曞灏忓垎甯',
                               style: TextStyle(
                                   fontSize: 16, fontWeight: FontWeight.bold),
                             ),
@@ -520,14 +520,14 @@ class _DiskManagementPageState extends State<DiskManagementPage>
               ],
             ),
           ),
-          // 澶ф枃浠舵煡鎵?
+          // 澶枃浠舵煡鎵
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '澶ф枃浠舵煡鎵?,
+                  '澶枃浠舵煡鎵,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -558,13 +558,13 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                     ElevatedButton(
                       onPressed: _startLargeFileSearch,
                       child: _isAnalyzing
-                          ? const SizedBox(
+                           const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('鏌ユ壘'),
+                          : const Text('鏌壘'),
                     ),
                   ],
                 ),
@@ -617,13 +617,13 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      '澶у皬: ${_formatFileSize(file.size)}',
+                                      '澶皬: ${_formatFileSize(file.size)}',
                                       style: TextStyle(
                                           fontSize: 14,
                                           color: Colors.grey[700]),
                                     ),
                                     Text(
-                                      '淇敼时间: ${file.modifiedTime.toString().substring(0, 19)}',
+                                      '淇敼时间: ${file.modifiedTime.toString().substring(0, 19)}',
                                       style: TextStyle(
                                           fontSize: 14,
                                           color: Colors.grey[700]),
@@ -641,14 +641,14 @@ class _DiskManagementPageState extends State<DiskManagementPage>
               ],
             ),
           ),
-          // 閲嶅文件
+          // 閲嶅文件
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '閲嶅文件鏌ユ壘',
+                  '閲嶅文件鏌壘',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -679,13 +679,13 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                     ElevatedButton(
                       onPressed: _startDuplicateFileSearch,
                       child: _isAnalyzing
-                          ? const SizedBox(
+                           const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('鏌ユ壘'),
+                          : const Text('鏌壘'),
                     ),
                   ],
                 ),
@@ -722,7 +722,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '閲嶅文件缁?(澶у皬: ${_formatFileSize(group.size)}, 鏁伴噺: ${group.files.length})',
+                                  '閲嶅文件缁(澶皬: ${_formatFileSize(group.size)}, 鏁伴噺: ${group.files.length})',
                                   style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold),
@@ -753,7 +753,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                                                 color: Colors.grey[600]),
                                           ),
                                           Text(
-                                            '淇敼时间: ${file.modifiedTime.toString().substring(0, 19)}',
+                                            '淇敼时间: ${file.modifiedTime.toString().substring(0, 19)}',
                                             style: TextStyle(
                                                 fontSize: 13,
                                                 color: Colors.grey[600]),
@@ -774,14 +774,14 @@ class _DiskManagementPageState extends State<DiskManagementPage>
               ],
             ),
           ),
-          // 文件绫诲瀷分析
+          // 文件类型分析
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '文件绫诲瀷分析',
+                  '文件类型分析',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -812,7 +812,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                     ElevatedButton(
                       onPressed: _startFileTypeAnalysis,
                       child: _isAnalyzing
-                          ? const SizedBox(
+                           const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
@@ -872,7 +872,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                                           color: Colors.grey[700]),
                                     ),
                                     Text(
-                                      '鎬诲ぇ灏? ${_formatFileSize(distribution.totalSize)}',
+                                      '鎬诲灏 ${_formatFileSize(distribution.totalSize)}',
                                       style: TextStyle(
                                           fontSize: 14,
                                           color: Colors.grey[700]),
@@ -881,7 +881,7 @@ class _DiskManagementPageState extends State<DiskManagementPage>
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  '鎵╁睍鍚? ${distribution.extension}',
+                                  '鎵睍 ${distribution.extension}',
                                   style: TextStyle(
                                       fontSize: 14, color: Colors.grey[600]),
                                 ),

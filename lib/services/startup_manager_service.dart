@@ -1,23 +1,23 @@
-/ 文件鍚? startup_manager_service.dart
+// 文件名:startup_manager_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作者? Sut
-// 描述: 启动椤圭鐞嗘湇鍔★紝鐢ㄤ簬绠＄悊Windows系统启动椤?
+// 作者: Sut
+// 描述: 启动椤圭鐞嗘湇鍔, 鐢簬绠悊Windows系统启动椤
 import 'dart:async';
 import 'dart:io';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
 import 'package:process_run/process_run.dart';
-// 启动椤圭鐞嗘湇鍔★紝鐢ㄤ簬绠＄悊Windows系统启动椤?
-// 实现浜嗗崟渚嬫ā寮忥紝鎻愪緵启动椤圭殑鑾峰彇銆佸惎鐢ㄣ€佺鐢ㄣ€佹坊鍔犮€佸垹闄ょ瓑鍔熻兘
+// 启动椤圭鐞嗘湇鍔, 鐢簬绠悊Windows系统启动椤
+// 实现浜嗗崟渚嬫寮忥, 鎻愪緵启动椤圭殑鑾峰彇銆佸惎鐢佺鐢佹坊鍔犮佸垹闄瓑鍔熻兘
 class StartupManagerService {
   static final StartupManagerService _instance =
       StartupManagerService._internal();
-  // 宸ュ巶鏋勯€犲嚱鏁帮紝返回鍗曚緥实例
+  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实例
   factory StartupManagerService() {
     return _instance;
   }
-  // 绉佹湁鏋勯€犲嚱鏁?
+  // 绉佹湁鏋勯犲嚱鏁
   StartupManagerService._internal();
   final LogManager _logManager = LogManager();
   // Get startup applications from Windows registry
@@ -176,7 +176,7 @@ class StartupManagerService {
         final valueName = app.name;
         // Build full command string
         final fullCommand = app.arguments != null && app.arguments!.isNotEmpty
-            ? '"${app.executable}" ${app.arguments!}'
+             '"${app.executable}" ${app.arguments!}'
             : '"${app.executable}"';
         // Add registry entry
         final result = await runExecutableArguments(
@@ -293,7 +293,7 @@ class StartupManagerService {
         final valueName = app.name;
         // Build full command string
         final fullCommand = app.arguments != null && app.arguments!.isNotEmpty
-            ? '"${app.executable}" ${app.arguments!}'
+             '"${app.executable}" ${app.arguments!}'
             : '"${app.executable}"';
         // Add registry entry
         final result = await runExecutableArguments(
