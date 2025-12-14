@@ -1,4 +1,4 @@
-// 文件名:版本: 1.0.8
+// 文件名:1.0.8
 // 更新日期: 2025-12-02
 // 作者: Sut
 // 描述: System optimization models
@@ -174,7 +174,7 @@ class ServiceItem {
     this.processId,
   });
 }
-// 网络閫傞厤鍣鍨
+// 网络适配鍣鍨
 class NetworkAdapter {
   final String name;
   final String description;

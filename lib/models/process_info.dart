@@ -1,9 +1,11 @@
-//  process_info.dart
-//  1.0.10
-// : 2025-12-14
-//  Sut
-// :  
-// enum ProcessPriority {
+// 文件名:process_info.dart
+// 版本: 1.0.10
+// 更新日期: 2025-12-14
+// 作者: Sut
+// 描述: 进程信息相关数据类型
+
+// 进程优先级枚举
+enum ProcessPriority {
   idle,
   belowNormal,
   normal,
@@ -12,33 +14,39 @@
   realtime,
 }
 
-// enum ProcessStatus {
+// 进程状态枚举
+enum ProcessStatus {
   running,
   suspended,
   notResponding,
   terminated,
 }
 
-// class ProcessInfo {
-  // ID
+// 进程基本信息类
+class ProcessInfo {
+  // 进程ID
   final int pid;
-  // 
+  // 进程名称
   final String name;
-  // 
+  // 进程路径
   final String path;
-  // CPU
+  // CPU使用率
   final double cpuUsage;
-  //   final int memoryUsage;
-  //   final ProcessPriority priority;
-  //   final ProcessStatus status;
-  // 
+  // 内存使用率
+  final int memoryUsage;
+  // 进程优先级
+  final ProcessPriority priority;
+  // 进程状态
+  final ProcessStatus status;
+  // 启动时间
   final DateTime startTime;
-  // 
+  // 用户名
   final String username;
-  // 
+  // 进程描述
   final String description;
 
-  //    const ProcessInfo({
+  // 构造函数
+  const ProcessInfo({
     required this.pid,
     required this.name,
     required this.path,
@@ -51,7 +59,7 @@
     required this.description,
   });
 
-  // JSONProcessInfo
+  // 从JSON创建ProcessInfo实例
   factory ProcessInfo.fromJson(Map<String, dynamic> json) {
     return ProcessInfo(
       pid: json['pid'] as int,
@@ -67,7 +75,7 @@
     );
   }
 
-  // JSON
+  // 转换为JSON
   Map<String, dynamic> toJson() {
     return {
       'pid': pid,
@@ -84,18 +92,20 @@
   }
 }
 
-// class ProcessDetail {
-  // 
+// 进程详细信息类
+class ProcessDetail {
+  // 基本信息
   final ProcessInfo basicInfo;
-  //  
+  // 详细信息
   final Map<String, dynamic> detailedInfo;
 
-  //    const ProcessDetail({
+  // 构造函数
+  const ProcessDetail({
     required this.basicInfo,
     required this.detailedInfo,
   });
 
-  // JSONProcessDetail
+  // 从JSON创建ProcessDetail实例
   factory ProcessDetail.fromJson(Map<String, dynamic> json) {
     return ProcessDetail(
       basicInfo: ProcessInfo.fromJson(json['basicInfo'] as Map<String, dynamic>),
@@ -103,7 +113,7 @@
     );
   }
 
-  // JSON
+  // 转换为JSON
   Map<String, dynamic> toJson() {
     return {
       'basicInfo': basicInfo.toJson(),

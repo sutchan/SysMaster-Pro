@@ -1,7 +1,7 @@
-// 文件名:版本: 1.0.8
+// 文件名:1.0.8
 // 更新日期: 2025-12-02
 // 作者: Sut
-// 描述: 系统信息类型绫伙, 瀹氫箟系统信息鐩稿叧鐨勬暟鎹粨鏋
+// 描述: 系统信息类型绫伙, 瀹氫箟系统信息相关的数鎹粨鏋
 // 系统概览信息
 class SystemOverview {
   final String osName;
@@ -144,7 +144,7 @@ class GpuInfo {
     return 'GpuInfo{model: $model, manufacturer: $manufacturer, memorySize: $memorySize}';
   }
 }
-// 网络閫傞厤鍣俊鎭
+// 网络适配鍣俊鎭
 class NetworkAdapter {
   final String name;
   final String manufacturer;
@@ -276,7 +276,7 @@ class NetworkSpeed {
     return 'NetworkSpeed{uploadSpeed: $uploadSpeed, downloadSpeed: $downloadSpeed}';
   }
 }
-// 娓害信息
+// 温度信息
 class TemperatureInfo {
   final double cpuTemperature;
   final double gpuTemperature;
@@ -293,7 +293,7 @@ class TemperatureInfo {
     return 'TemperatureInfo{cpuTemperature: $cpuTemperature, gpuTemperature: $gpuTemperature, motherboardTemperature: $motherboardTemperature}';
   }
 }
-// 系统鍋悍状态
+// 系统健康状态
 class SystemHealthStatus {
   final String cpuStatus;
   final String memoryStatus;

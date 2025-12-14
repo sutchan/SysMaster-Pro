@@ -1,8 +1,8 @@
-// 文件名:版本: 1.0.8
+// 文件名:1.0.8
 // 更新日期: 2025-12-02
 // 作者: Sut
 // 描述: 系统清理模块类型绫伙, 瀹氫箟鍨冨溇文件銆佹竻鐞嗙粨鏋滅瓑数据结构
-// 鍨冨溇文件类型鏋氫妇
+// 鍨冨溇文件类型枚举
 enum JunkType {
   // 涓存椂文件
   temporaryFiles,
@@ -32,7 +32,7 @@ class JunkFile {
   /// 文件名:final int size;
   // 鍨冨溇类型
   final JunkType type;
-  // 鏈鍚庝慨鏀规椂闂
+  // 最鍚庝慨鏀规椂闂
   final DateTime lastModified;
   // 鏄惁鍙垹闄
   final bool isDeletable;
@@ -51,21 +51,21 @@ class JunkFile {
 }
 // 清理结果类
 class CleanupResult {
-  // 清理鐨勬枃浠舵暟閲
+  // 清理的枃浠舵暟閲
   final int fileCount;
-  // 释放鐨勭闂达紙瀛楄妭锛
+  // 释放的闂达紙瀛楄妭锛
   final int freedSpace;
-  // 鎴愬姛清理鐨勬枃浠舵暟閲
+  // 鎴愬姛清理的枃浠舵暟閲
   final int successCount;
-  // 错误清理鐨勬枃浠舵暟閲
+  // 错误清理的枃浠舵暟閲
   final int failedCount;
-  // 清理鐨勫瀮鍦剧被鍨
+  // 清理的瀮鍦剧被鍨
   final List<JunkType> cleanedTypes;
   // 清理寮濮嬫椂闂
   final DateTime startTime;
-  // 清理缁撴潫时间
+  // 清理结束时间
   final DateTime endTime;
-  // 閿欒信息
+  // 错误信息
   final List<String> errors;
   CleanupResult({
     required this.fileCount,
@@ -77,7 +77,7 @@ class CleanupResult {
     required this.endTime,
     this.errors = const [],
   });
-  // 鑾峰彇清理鑰楁椂
+  // 鑾峰彇清理耗时
   Duration get duration => endTime.difference(startTime);
   @override
   String toString() {
@@ -94,7 +94,7 @@ class CleanupHistory {
   final CleanupResult result;
   // 清理妯紡
   final String mode;
-  // 鏄惁鎵嬪姩瑙彂
+  // 鏄惁执行嬪姩瑙彂
   final bool isManual;
   CleanupHistory({
     required this.id,
@@ -174,7 +174,7 @@ class DiskAnalysisResult {
   executable,
   // 系统文件
   system,
-  // 鍏朵粬文件
+  // 全朵粬文件
   other,
 }
 // 澶枃浠剁被
@@ -182,7 +182,7 @@ class LargeFile {
   /// 文件名:final String path;
   /// 文件名:final String name;
   /// 文件名:final int size;
-  // 鏈鍚庝慨鏀规椂闂
+  // 最鍚庝慨鏀规椂闂
   final DateTime modifiedTime;
   /// 文件名:final String fileType;
   LargeFile({
@@ -217,7 +217,7 @@ class DuplicateFileGroup {
 class DirectorySizeInfo {
   // 鐩綍璺緞
   final String path;
-  // 鐩綍鍚嶇
+  // 鐩綍名称
   final String name;
   // 鎬诲灏忥紙瀛楄妭锛
   final int size;
@@ -241,17 +241,17 @@ class DirectorySizeInfo {
 }
 // 娉唽琛竻鐞嗙粨鏋滅被
 class RegistryCleanupResult {
-  // 清理鐨勬敞鍐岃椤规暟閲
+  // 清理的敞鍐岃椤规暟閲
   final int itemCount;
-  // 鎴愬姛清理鐨勬暟閲
+  // 鎴愬姛清理的数閲
   final int successCount;
-  // 错误清理鐨勬暟閲
+  // 错误清理的数閲
   final int failedCount;
   // 清理寮濮嬫椂闂
   final DateTime startTime;
-  // 清理缁撴潫时间
+  // 清理结束时间
   final DateTime endTime;
-  // 閿欒信息
+  // 错误信息
   final List<String> errors;
   RegistryCleanupResult({
     required this.itemCount,
@@ -261,7 +261,7 @@ class RegistryCleanupResult {
     required this.endTime,
     this.errors = const [],
   });
-  // 鑾峰彇清理鑰楁椂
+  // 鑾峰彇清理耗时
   Duration get duration => endTime.difference(startTime);
   @override
   String toString() {
@@ -294,21 +294,21 @@ class RegistryIssue {
 }
 // 娉唽琛棶棰樼被鍨嬫灇涓
 enum RegistryIssueType {
-  // 鏃犳晥鐨勬枃浠跺叧鑱
+  // 鏃犳晥的枃浠跺叧鑱
   invalidFileAssociation,
-  // 鏃犳晥鐨勫簲鐢搴忚矾寰
+  // 鏃犳晥的簲鐢搴忚矾寰
   invalidAppPath,
-  // 鏃犳晥鐨勭被娉唽
+  // 鏃犳晥的被娉唽
   invalidClassRegistration,
-  // 鏃犳晥鐨勫嵏杞戒俊鎭
+  // 鏃犳晥的嵏杞戒俊鎭
   invalidUninstallInfo,
-  // 鏃犳晥鐨勫揩鎹锋柟寮
+  // 鏃犳晥的揩鎹锋柟寮
   invalidShortcut,
-  // 娈嬬暀鐨勬敞鍐岃椤
+  // 娈嬬暀的敞鍐岃椤
   leftoverRegistryKey,
-  // 閲嶅鐨勬敞鍐岃椤
+  // 閲嶅的敞鍐岃椤
   duplicateRegistryKey,
-  // 鍏朵粬闂
+  // 全朵粬闂
   other,
 }
 // 娉唽琛棶棰樹弗閲嶇搴灇涓
@@ -364,7 +364,7 @@ class DiskAnalysisReport {
     return 'DiskAnalysisReport{reportId: $reportId, generatedAt: $generatedAt}';
   }
 }
-// 鎶憡鏍煎紡鏋氫妇
+// 鎶憡鏍煎紡枚举
 enum ReportFormat {
   // HTML鏍煎紡
   html,
@@ -415,7 +415,7 @@ class DiskUsageTrendPoint {
     return 'DiskUsageTrendPoint{timestamp: $timestamp, usagePercentage: $usagePercentage}';
   }
 }
-// 瓒嬪娍鍛湡鏋氫妇
+// 瓒嬪娍鍛湡枚举
 enum TrendPeriod {
   // 24灏忔椂
   last24Hours,
