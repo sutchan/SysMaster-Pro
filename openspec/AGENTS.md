@@ -1,1 +1,416 @@
- OpenSpec 浣跨敤璇存槑\r\nAI 缂栫爜鍔╂墜浣跨敤 OpenSpec 杩涜瑙勮寖椹卞姩寮€鍙戠殑鎸囧崡銆?\r\n## 蹇€熸鏌ユ竻鍗?\r\n- 鎼滅储鐜版湁宸ヤ綔锛歚openspec spec list --long`锛宍openspec list`锛堜粎浣跨敤 `rg` 杩涜鍏ㄦ枃鎼滅储锛?\r\n- 纭畾鑼冨洿锛氭柊鍔熻兘 vs 淇敼鐜版湁鍔熻兘\r\n- 閫夋嫨鍞竴鐨?`change-id`锛氱煭妯嚎鍒嗛殧鏍煎紡锛屽姩璇嶅紑澶达紙`add-`銆乣update-`銆乣remove-`銆乣refactor-`锛?\r\n- 鎼缓妗嗘灦锛歚proposal.md`銆乣tasks.md`銆乣design.md`锛堜粎鍦ㄩ渶瑕佹椂锛夛紝浠ュ強姣忎釜鍙楀奖鍝嶅姛鑳界殑澧為噺瑙勮寖\r\n- 缂栧啓澧為噺锛氫娇鐢?`## ADDED|MODIFIED|REMOVED|RENAMED Requirements`锛涙瘡涓渶姹傝嚦灏戝寘鍚竴涓?`#### Scenario:`\r\n- 楠岃瘉锛歚openspec validate [change-id] --strict` 骞朵慨澶嶉棶棰?\r\n- 璇锋眰鎵瑰噯锛氬湪鎻愭鑾峰緱鎵瑰噯涔嬪墠锛屼笉瑕佸紑濮嬪疄鏂?\r\n## 涓夐樁娈靛伐浣滄祦\r\n### 闃舵 1锛氬垱寤哄彉鏇?\r\n褰撴偍闇€瑕佷互涓嬫搷浣滄椂锛屽垱寤烘彁妗堬細\r\n- 娣诲姞鐗规€ф垨鍔熻兘\r\n- 杩涜鐮村潖鎬у彉鏇达紙API銆佹灦鏋勶級\r\n- 鏇存敼鏋舵瀯鎴栨ā寮? \r\n- 浼樺寲鎬ц兘锛堟洿鏀硅涓猴級\r\n- 鏇存柊瀹夊叏妯″紡\r\n瑙﹀彂璇嶇ず渚嬶細\r\n- "甯垜鍒涘缓涓€涓彉鏇存彁妗?\r\n- "甯垜瑙勫垝涓€涓彉鏇?\r\n- "甯垜鍒涘缓涓€涓彁妗?\r\n- "鎴戞兂鍒涘缓涓€涓鑼冩彁妗?\r\n- "鎴戞兂鍒涘缓涓€涓鑼?\r\n瀹芥澗鍖归厤鎸囧崡锛?\r\n- 鍖呭惈浠ヤ笅涔嬩竴锛歚proposal`銆乣change`銆乣spec`\r\n- 閰嶅悎浠ヤ笅涔嬩竴锛歚create`銆乣plan`銆乣make`銆乣start`銆乣help`\r\n璺宠繃鎻愭鐨勬儏鍐碉細\r\n- 閿欒淇锛堟仮澶嶉鏈熻涓猴級\r\n- 鎷煎啓閿欒銆佹牸寮忚皟鏁淬€佹敞閲婁慨鏀?\r\n- 渚濊禆鏇存柊锛堥潪鐮村潖鎬э級\r\n- 閰嶇疆鏇存敼\r\n- 鐜版湁琛屼负鐨勬祴璇?\r\n**宸ヤ綔娴?*\r\n1. 鏌ョ湅 `openspec/project.md`銆乣openspec list` 鍜?`openspec list --specs` 浠ヤ簡瑙ｅ綋鍓嶄笂涓嬫枃銆?\r\n2. 閫夋嫨鍞竴鐨勫姩璇嶅紑澶?`change-id`锛屽苟鍦?`openspec/changes/<id>/` 涓嬫惌寤?`proposal.md`銆乣tasks.md`銆佸彲閫夌殑 `design.md` 鍜岃鑼冨閲忋€?\r\n3. 浣跨敤 `## ADDED|MODIFIED|REMOVED|RENAMED Requirements` 璧疯崏瑙勮寖澧為噺锛屾瘡涓渶姹傝嚦灏戝寘鍚竴涓?`#### Scenario:`銆?\r\n4. 杩愯 `openspec validate <id> --strict` 骞跺湪鍒嗕韩鎻愭鍓嶈В鍐虫墍鏈夐棶棰樸€?\r\n### 闃舵 2锛氬疄鏂藉彉鏇?\r\n灏嗚繖浜涙楠や綔涓?TODO 璺熻釜骞堕€愪竴瀹屾垚銆?\r\n1. **闃呰 proposal.md** - 浜嗚В瑕佹瀯寤虹殑鍐呭\r\n2. **闃呰 design.md**锛堝鏋滃瓨鍦級- 瀹℃煡鎶€鏈喅绛?\r\n3. **闃呰 tasks.md** - 鑾峰彇瀹炴柦娓呭崟\r\n4. **鎸夐『搴忓疄鏂戒换鍔?* - 鎸夐『搴忓畬鎴?\r\n5. **纭瀹屾垚** - 鍦ㄦ洿鏂扮姸鎬佷箣鍓嶏紝纭繚 `tasks.md` 涓殑姣忎竴椤归兘宸插畬鎴?\r\n6. **鏇存柊娓呭崟** - 瀹屾垚鎵€鏈夊伐浣滃悗锛屽皢姣忛」浠诲姟璁剧疆涓?`- [x]`锛屼互渚挎竻鍗曞弽鏄犲疄闄呮儏鍐?\r\n7. **鎵瑰噯闂ㄦ帶** - 鍦ㄦ彁妗堢粡杩囧鏌ュ拰鎵瑰噯涔嬪墠锛屼笉瑕佸紑濮嬪疄鏂?\r\n### 闃舵 3锛氬綊妗ｅ彉鏇?\r\n閮ㄧ讲鍚庯紝鍒涘缓鍗曠嫭鐨?PR 鏉ワ細\r\n- 灏?`changes/[name]/` 绉诲姩鍒?`changes/archive/YYYY-MM-DD-[name]/`\r\n- 濡傛灉鍔熻兘鍙戠敓鍙樺寲锛屾洿鏂?`specs/`\r\n- 瀵逛簬浠呭伐鍏峰彉鏇达紝浣跨敤 `openspec archive <change-id> --skip-specs --yes`锛堝缁堟槑纭紶閫掑彉鏇?ID锛?\r\n- 杩愯 `openspec validate --strict` 浠ョ‘璁ゅ綊妗ｇ殑鍙樻洿閫氳繃妫€鏌?\r\n## 鎵ц浠讳綍浠诲姟涔嬪墠\r\n**涓婁笅鏂囨鏌ユ竻鍗曪細**\r\n- [ ] 闃呰 `specs/[capability]/spec.md` 涓殑鐩稿叧瑙勮寖\r\n- [ ] 妫€鏌?`changes/` 涓殑寰呭鐞嗗彉鏇存槸鍚﹀瓨鍦ㄥ啿绐?\r\n- [ ] 闃呰 `openspec/project.md` 浠ヤ簡瑙ｇ害瀹?\r\n- [ ] 杩愯 `openspec list` 鏌ョ湅娲昏穬鍙樻洿\r\n- [ ] 杩愯 `openspec list --specs` 鏌ョ湅鐜版湁鍔熻兘\r\n**鍒涘缓瑙勮寖涔嬪墠锛?*\r\n- 濮嬬粓妫€鏌ュ姛鑳芥槸鍚﹀凡瀛樺湪\r\n- 浼樺厛淇敼鐜版湁瑙勮寖锛岃€屼笉鏄垱寤洪噸澶嶉」\r\n- 浣跨敤 `openspec show [spec]` 鏌ョ湅褰撳墠鐘舵€?\r\n- 濡傛灉璇锋眰涓嶆槑纭紝鍦ㄦ惌寤烘鏋朵箣鍓嶆彁鍑?1-2 涓緞娓呴棶棰?\r\n### 鎼滅储鎸囧崡\r\n- 鏋氫妇瑙勮寖锛歚openspec spec list --long`锛堟垨鐢ㄤ簬鑴氭湰鐨?`--json`锛?\r\n- 鏋氫妇鍙樻洿锛歚openspec list`锛堟垨宸插純鐢ㄤ絾浠嶅彲鐢ㄧ殑 `openspec change list --json`锛?\r\n- 鏄剧ず璇︽儏锛?\r\n  - 瑙勮寖锛歚openspec show <spec-id> --type spec`锛堜娇鐢?`--json` 杩涜杩囨护锛?\r\n  - 鍙樻洿锛歚openspec show <change-id> --json --deltas-only`\r\n- 鍏ㄦ枃鎼滅储锛堜娇鐢?ripgrep锛夛細`rg -n "Requirement:|Scenario:" openspec/specs`\r\n## 蹇€熷紑濮?\r\n### CLI 鍛戒护\r\n```bash\r\n# 鍩烘湰鍛戒护\r\nopenspec list                  # 鍒楀嚭娲昏穬鍙樻洿\r\nopenspec list --specs          # 鍒楀嚭瑙勮寖\r\nopenspec show [item]           # 鏄剧ず鍙樻洿鎴栬鑼?\r\nopenspec validate [item]       # 楠岃瘉鍙樻洿鎴栬鑼?\r\nopenspec archive <change-id> [--yes|-y]   # 閮ㄧ讲鍚庡綊妗ｏ紙娣诲姞 --yes 鐢ㄤ簬闈炰氦浜掑紡杩愯锛?\r\n# 椤圭洰绠＄悊\r\nopenspec init [path]           # 鍒濆鍖?OpenSpec\r\nopenspec update [path]         # 鏇存柊璇存槑鏂囦欢\r\n# 浜や簰妯″紡\r\nopenspec show                  # 鎻愮ず閫夋嫨\r\nopenspec validate              # 鎵归噺楠岃瘉妯″紡\r\n# 璋冭瘯\r\nopenspec show [change] --json --deltas-only\r\nopenspec validate [change] --strict\r\n```\r\n### 鍛戒护鏍囧織\r\n- `--json` - 鏈哄櫒鍙杈撳嚭\r\n- `--type change|spec` - 娑堥櫎椤圭洰姝т箟\r\n- `--strict` - 鍏ㄩ潰楠岃瘉\r\n- `--no-interactive` - 绂佺敤鎻愮ず\r\n- `--skip-specs` - 褰掓。鏃朵笉鏇存柊瑙勮寖\r\n- `--yes`/`-y` - 璺宠繃纭鎻愮ず锛堥潪浜や簰寮忓綊妗ｏ級\r\n## 鐩綍缁撴瀯\r\n```\r\nopenspec/\r\n鈹溾攢鈹€ project.md              # 椤圭洰绾﹀畾\r\n鈹溾攢鈹€ specs/                  # 褰撳墠浜嬪疄 - 宸叉瀯寤虹殑鍐呭\r\n鈹?  鈹斺攢鈹€ [capability]/       # 鍗曚竴涓撴敞鍔熻兘\r\n鈹?      鈹溾攢鈹€ spec.md         # 闇€姹傚拰鍦烘櫙\r\n鈹?      鈹斺攢鈹€ design.md       # 鎶€鏈ā寮?\r\n鈹溾攢鈹€ changes/                # 鎻愭 - 搴旀瀯寤虹殑鍐呭\r\n鈹?  鈹溾攢鈹€ [change-name]/\r\n鈹?  鈹?  鈹溾攢鈹€ proposal.md     # 鍘熷洜銆佸唴瀹广€佸奖鍝?\r\n鈹?  鈹?  鈹溾攢鈹€ tasks.md        # 瀹炴柦娓呭崟\r\n鈹?  鈹?  鈹溾攢鈹€ design.md       # 鎶€鏈喅绛栵紙鍙€夛紱鍙傝鏍囧噯锛?\r\n鈹?  鈹?  鈹斺攢鈹€ specs/          # 澧為噺鍙樻洿\r\n鈹?  鈹?      鈹斺攢鈹€ [capability]/\r\n鈹?  鈹?          鈹斺攢鈹€ spec.md # ADDED/MODIFIED/REMOVED\r\n鈹?  鈹斺攢鈹€ archive/            # 宸插畬鎴愬彉鏇?\r\n```\r\n## 鍒涘缓鍙樻洿鎻愭\r\n### 鍐崇瓥鏍?\r\n```\r\n鏂拌姹傦紵\r\n鈹溾攢 淇鎭㈠瑙勮寖琛屼负鐨勯敊璇紵 鈫?鐩存帴淇\r\n鈹溾攢 鎷煎啓閿欒/鏍煎紡/娉ㄩ噴锛?鈫?鐩存帴淇  \r\n鈹溾攢 鏂板姛鑳?鑳藉姏锛?鈫?鍒涘缓鎻愭\r\n鈹溾攢 鐮村潖鎬у彉鏇达紵 鈫?鍒涘缓鎻愭\r\n鈹溾攢 鏋舵瀯鍙樻洿锛?鈫?鍒涘缓鎻愭\r\n鈹斺攢 涓嶆槑纭紵 鈫?鍒涘缓鎻愭锛堟洿瀹夊叏锛?\r\n```\r\n### 鎻愭缁撴瀯\r\n1. **鍒涘缓鐩綍锛?* `changes/[change-id]/`锛堢煭妯嚎鍒嗛殧鏍煎紡锛屽姩璇嶅紑澶达紝鍞竴锛?\r\n2. **缂栧啓 proposal.md锛?*\r\n```markdown\r\n# 鍙樻洿锛歔鍙樻洿鐨勭畝瑕佹弿杩癩\r\n## 鍘熷洜\r\n[1-2 鍙ヨ瘽鎻忚堪闂/鏈轰細]\r\n## 鍙樻洿鍐呭\r\n- [鍙樻洿瑕佺偣鍒楄〃]\r\n- [鐮村潖鎬у彉鏇存爣璁颁负 **BREAKING**]\r\n## 褰卞搷\r\n- 鍙楀奖鍝嶇殑瑙勮寖锛歔鍒楀嚭鍔熻兘]\r\n- 鍙楀奖鍝嶇殑浠ｇ爜锛歔鍏抽敭鏂囦欢/绯荤粺]\r\n```\r\n3. **鍒涘缓瑙勮寖澧為噺锛?* `specs/[capability]/spec.md`\r\n```markdown\r\n## ADDED Requirements\r\n### Requirement: 鏂板姛鑳?\r\n绯荤粺蹇呴』鎻愪緵...\r\n#### Scenario: 鎴愬姛妗堜緥\r\n- **WHEN** 鐢ㄦ埛鎵ц鎿嶄綔\r\n- **THEN** 棰勬湡缁撴灉\r\n## MODIFIED Requirements\r\n### Requirement: 鐜版湁鍔熻兘\r\n[瀹屾暣淇敼鍚庣殑闇€姹俔\r\n## REMOVED Requirements\r\n### Requirement: 鏃у姛鑳?\r\n**鍘熷洜**锛歔涓轰粈涔堢Щ闄\r\n**杩佺Щ**锛歔濡備綍澶勭悊]\r\n```\r\n濡傛灉澶氫釜鍔熻兘鍙楀埌褰卞搷锛岃鍦?`changes/[change-id]/specs/<capability>/spec.md` 涓嬪垱寤哄涓閲忔枃浠?- 姣忎釜鍔熻兘涓€涓€?\r\n4. **鍒涘缓 tasks.md锛?*\r\n```markdown\r\n## 1. 瀹炴柦\r\n- [ ] 1.1 鍒涘缓鏁版嵁搴撴灦鏋?\r\n- [ ] 1.2 瀹炵幇 API 绔偣\r\n- [ ] 1.3 娣诲姞鍓嶇缁勪欢\r\n- [ ] 1.4 缂栧啓娴嬭瘯\r\n```\r\n5. **鍦ㄩ渶瑕佹椂鍒涘缓 design.md锛?*\r\n濡傛灉婊¤冻浠ヤ笅浠讳綍鏉′欢锛屽垯鍒涘缓 `design.md`锛涘惁鍒欑渷鐣ワ細\r\n- 璺ㄩ鍩熷彉鏇达紙澶氫釜鏈嶅姟/妯″潡锛夋垨鏂版灦鏋勬ā寮?\r\n- 鏂扮殑澶栭儴渚濊禆鎴栭噸澶ф暟鎹ā鍨嬪彉鏇?\r\n- 瀹夊叏鎬с€佹€ц兘鎴栬縼绉诲鏉傛€?\r\n- 浠庢妧鏈喅绛栦腑鍙楃泭鐨勬ā绯婃€?\r\n鏈€灏忓寲 `design.md` 妗嗘灦锛?\r\n```markdown\r\n## 涓婁笅鏂?\r\n[鑳屾櫙銆佺害鏉熴€佸埄鐩婄浉鍏宠€匽\r\n## 鐩爣 / 闈炵洰鏍?\r\n- 鐩爣锛歔...]\r\n- 闈炵洰鏍囷細[...]\r\n## 鍐崇瓥\r\n- 鍐崇瓥锛歔鍐呭鍜屽師鍥燷\r\n- 鑰冭檻鐨勬浛浠ｆ柟妗堬細[閫夐」 + 鐞嗙敱]\r\n## 椋庨櫓 / 鏉冭　\r\n- [椋庨櫓] 鈫?缂撹В鎺柦\r\n## 杩佺Щ璁″垝\r\n[姝ラ銆佸洖婊歖\r\n## 鏈В鍐抽棶棰?\r\n- [...]\r\n```\r\n## 瑙勮寖鏂囦欢鏍煎紡\r\n### 鍏抽敭锛氬満鏅牸寮?\r\n**姝ｇ‘**锛堜娇鐢?#### 鏍囬锛夛細\r\n```markdown\r\n#### Scenario: 鐢ㄦ埛鐧诲綍鎴愬姛\r\n- **WHEN** 鎻愪緵鏈夋晥鍑瘉\r\n- **THEN** 杩斿洖 JWT 浠ょ墝\r\n```\r\n**閿欒**锛堜笉瑕佷娇鐢ㄩ」鐩鍙锋垨绮椾綋锛夛細\r\n```markdown\r\n- **Scenario: 鐢ㄦ埛鐧诲綍**  鉂?\r\n**Scenario**: 鐢ㄦ埛鐧诲綍     鉂?\r\n### Scenario: 鐢ㄦ埛鐧诲綍      鉂?\r\n```\r\n姣忎釜闇€姹傚繀椤昏嚦灏戞湁涓€涓満鏅€?\r\n### 闇€姹傛帾杈?\r\n- 浣跨敤 SHALL/MUST 琛ㄧず瑙勮寖鎬ц姹傦紙閬垮厤浣跨敤 should/may锛岄櫎闈炴湁鎰忛潪瑙勮寖鎬э級\r\n### 澧為噺鎿嶄綔\r\n- `## ADDED Requirements` - 鏂板姛鑳?\r\n- `## MODIFIED Requirements` - 鏇存敼鐨勮涓?\r\n- `## REMOVED Requirements` - 宸插純鐢ㄧ殑鍔熻兘\r\n- `## RENAMED Requirements` - 鍚嶇О鍙樻洿\r\n鏍囬鍖归厤浣跨敤 `trim(header)` - 蹇界暐绌虹櫧銆?\r\n#### 浣曟椂浣跨敤 ADDED 涓?MODIFIED\r\n- ADDED锛氬紩鍏ュ彲浠ヤ綔涓虹嫭绔嬮渶姹傜殑鏂板姛鑳芥垨瀛愬姛鑳姐€傚綋鍙樻洿姝ｄ氦鏃讹紙渚嬪锛屾坊鍔?鏂滄潬鍛戒护閰嶇疆"锛夛紝浼樺厛浣跨敤 ADDED锛岃€屼笉鏄敼鍙樼幇鏈夐渶姹傜殑璇箟銆?\r\n- MODIFIED锛氭洿鏀圭幇鏈夐渶姹傜殑琛屼负銆佽寖鍥存垨楠屾敹鏍囧噯銆傚缁堢矘璐村畬鏁寸殑鏇存柊闇€姹傚唴瀹癸紙鏍囬 + 鎵€鏈夊満鏅級銆傚綊妗ｅ櫒灏嗙敤鎮ㄦ彁渚涚殑鍐呭鏇挎崲鏁翠釜闇€姹傦紱閮ㄥ垎澧為噺浼氫涪澶变箣鍓嶇殑璇︾粏淇℃伅銆?\r\n- RENAMED锛氫粎褰撳悕绉版洿鏀规椂浣跨敤銆傚鏋滄偍杩樻洿鏀逛簡琛屼负锛岃浣跨敤 RENAMED锛堝悕绉帮級鍜?MODIFIED锛堝唴瀹癸級寮曠敤鏂板悕绉般€?\r\n甯歌闄烽槺锛氫娇鐢?MODIFIED 娣诲姞鏂板叧娉ㄧ偣鑰屼笉鍖呭惈涔嬪墠鐨勬枃鏈€傝繖浼氬鑷村綊妗ｆ椂涓㈠け缁嗚妭銆傚鏋滄偍娌℃湁鏄庣‘鏇存敼鐜版湁闇€姹傦紝璇峰湪 ADDED 涓嬫坊鍔犳柊闇€姹傘€?\r\n姝ｇ‘缂栧啓 MODIFIED 闇€姹傦細\r\n1) 鍦?`openspec/specs/<capability>/spec.md` 涓壘鍒扮幇鏈夐渶姹傘€?\r\n2) 澶嶅埗鏁翠釜闇€姹傚潡锛堜粠 `### Requirement: ...` 鍒板叾鍦烘櫙锛夈€?\r\n3) 灏嗗叾绮樿创鍒?`## MODIFIED Requirements` 涓嬶紝骞剁紪杈戜互鍙嶆槧鏂拌涓恒€?\r\n4) 纭繚鏍囬鏂囨湰瀹屽叏鍖归厤锛堝拷鐣ョ┖鐧斤級锛屽苟淇濈暀鑷冲皯涓€涓?`#### Scenario:`銆?\r\nRENAMED 绀轰緥锛?\r\n```markdown\r\n## RENAMED Requirements\r\n- FROM: `### Requirement: Login`\r\n- TO: `### Requirement: User Authentication`\r\n```\r\n## 鏁呴殰鎺掗櫎\r\n### 甯歌閿欒\r\n**"Change must have at least one delta"**\r\n- 妫€鏌?`changes/[name]/specs/` 瀛樺湪 .md 鏂囦欢\r\n- 楠岃瘉鏂囦欢鏈夋搷浣滃墠缂€锛?# ADDED Requirements锛?\r\n**"Requirement must have at least one scenario"**\r\n- 妫€鏌ュ満鏅娇鐢?`#### Scenario:` 鏍煎紡锛? 涓簳鍙凤級\r\n- 涓嶈浣跨敤椤圭洰绗﹀彿鎴栫矖浣撲綔涓哄満鏅爣棰?\r\n**闈欓粯鍦烘櫙瑙ｆ瀽澶辫触**\r\n- 绮剧‘鏍煎紡瑕佹眰锛歚#### Scenario: Name`\r\n- 璋冭瘯锛歚openspec show [change] --json --deltas-only`\r\n### 楠岃瘉鎻愮ず\r\n```bash\r\n# 濮嬬粓浣跨敤涓ユ牸妯″紡杩涜鍏ㄩ潰妫€鏌?\r\nopenspec validate [change] --strict\r\n# 璋冭瘯澧為噺瑙ｆ瀽\r\nopenspec show [change] --json | jq '.deltas'\r\n# 妫€鏌ョ壒瀹氶渶姹?\r\nopenspec show [spec] --json -r 1\r\n```\r\n## 蹇箰璺緞鑴氭湰\r\n```bash\r\n# 1) 鎺㈢储褰撳墠鐘舵€?\r\nopenspec spec list --long\r\nopenspec list\r\n# 鍙€夊叏鏂囨悳绱細\r\n# rg -n "Requirement:|Scenario:" openspec/specs\r\n# rg -n "^#|Requirement:" openspec/changes\r\n# 2) 閫夋嫨鍙樻洿 ID 骞舵惌寤烘鏋?\r\nCHANGE=add-two-factor-auth\r\nmkdir -p openspec/changes/$CHANGE/{specs/auth}\r\nprintf "## 鍘熷洜\n...\n\n## 鍙樻洿鍐呭\n- ...\n\n## 褰卞搷\n- ...\n" > openspec/changes/$CHANGE/proposal.md\r\nprintf "## 1. 瀹炴柦\n- [ ] 1.1 ...\n" > openspec/changes/$CHANGE/tasks.md\r\n# 3) 娣诲姞澧為噺锛堢ず渚嬶級\r\ncat > openspec/changes/$CHANGE/specs/auth/spec.md << 'EOF'\r\n## ADDED Requirements\r\n### Requirement: 鍙屽洜绱犺璇?\r\n鐢ㄦ埛蹇呴』鍦ㄧ櫥褰曡繃绋嬩腑鎻愪緵绗簩涓洜绱犮€?\r\n#### Scenario: 闇€瑕?OTP\r\n- **WHEN** 鎻愪緵鏈夋晥鍑瘉\r\n- **THEN** 闇€瑕?OTP 鎸戞垬\r\nEOF\r\n# 4) 楠岃瘉\r\nopenspec validate $CHANGE --strict\r\n```\r\n## 澶氬姛鑳界ず渚?\r\n```\r\nopenspec/changes/add-2fa-notify/\r\n鈹溾攢鈹€ proposal.md\r\n鈹溾攢鈹€ tasks.md\r\n鈹斺攢鈹€ specs/\r\n    鈹溾攢鈹€ auth/\r\n    鈹?  鈹斺攢鈹€ spec.md   # ADDED: 鍙屽洜绱犺璇?\r\n    鈹斺攢鈹€ notifications/\r\n        鈹斺攢鈹€ spec.md   # ADDED: OTP 閭欢閫氱煡\r\n```\r\nauth/spec.md\r\n```markdown\r\n## ADDED Requirements\r\n### Requirement: 鍙屽洜绱犺璇?\r\n...\r\n```\r\nnotifications/spec.md\r\n```markdown\r\n## ADDED Requirements\r\n### Requirement: OTP 閭欢閫氱煡\r\n...\r\n```\r\n## 鏈€浣冲疄璺?\r\n### 浼樺厛绠€鍖?\r\n- 榛樿灏戜簬 100 琛屾柊浠ｇ爜\r\n- 鍗曟枃浠跺疄鐜帮紝鐩村埌璇佹槑涓嶈冻\r\n- 鏃犳槑纭悊鐢遍伩鍏嶄娇鐢ㄦ鏋?\r\n- 閫夋嫨鍙潬銆佹垚鐔熺殑妯″紡\r\n### 澶嶆潅鎬цЕ鍙戝洜绱?\r\n浠呭湪浠ヤ笅鎯呭喌涓嬫坊鍔犲鏉傛€э細\r\n- 鎬ц兘鏁版嵁鏄剧ず褰撳墠瑙ｅ喅鏂规澶參\r\n- 鍏蜂綋瑙勬ā瑕佹眰锛?1000 鐢ㄦ埛锛?100MB 鏁版嵁锛?\r\n- 澶氫釜闇€瑕佹娊璞＄殑鎴愮啛鐢ㄤ緥\r\n### 娓呮櫚寮曠敤\r\n- 浣跨敤 `file.ts:42` 鏍煎紡琛ㄧず浠ｇ爜浣嶇疆\r\n- 灏嗚鑼冨紩鐢ㄤ负 `specs/auth/spec.md`\r\n- 閾炬帴鐩稿叧鍙樻洿鍜?PR\r\n### 鍔熻兘鍛藉悕\r\n- 浣跨敤鍔ㄨ瘝-鍚嶈瘝锛歚user-auth`銆乣payment-capture`\r\n- 姣忎釜鍔熻兘鍗曚竴鐢ㄩ€?\r\n- 10 鍒嗛挓鍙悊瑙ｈ鍒?\r\n- 濡傛灉鎻忚堪闇€瑕?"AND"锛屽垯鎷嗗垎\r\n### 鍙樻洿 ID 鍛藉悕\r\n- 浣跨敤鐭í绾垮垎闅旀牸寮忥紝绠€鐭笖鎻忚堪鎬э細`add-two-factor-auth`\r\n- 浼樺厛浣跨敤鍔ㄨ瘝寮€澶村墠缂€锛歚add-`銆乣update-`銆乣remove-`銆乣refactor-`\r\n- 纭繚鍞竴鎬э紱濡傛灉宸茶浣跨敤锛岄檮鍔?`-2`銆乣-3` 绛?\r\n## 宸ュ叿閫夋嫨鎸囧崡\r\n| 浠诲姟 | 宸ュ叿 | 鍘熷洜 |\r\n|------|------|-----|\r\n| 鎸夋ā寮忔煡鎵炬枃浠?| Glob | 蹇€熸ā寮忓尮閰?|\r\n| 鎼滅储浠ｇ爜鍐呭 | Grep | 浼樺寲鐨勬鍒欐悳绱?|\r\n| 璇诲彇鐗瑰畾鏂囦欢 | Read | 鐩存帴鏂囦欢璁块棶 |\r\n| 鎺㈢储鏈煡鑼冨洿 | Task | 澶氭楠よ皟鏌?|\r\n## 閿欒鎭㈠\r\n### 鍙樻洿鍐茬獊\r\n1. 杩愯 `openspec list` 鏌ョ湅娲昏穬鍙樻洿\r\n2. 妫€鏌ラ噸鍙犺鑼?\r\n3. 涓庡彉鏇存墍鏈夎€呭崗璋?\r\n4. 鑰冭檻鍚堝苟鎻愭\r\n### 楠岃瘉澶辫触\r\n1. 浣跨敤 `--strict` 鏍囧織杩愯\r\n2. 妫€鏌?JSON 杈撳嚭浠ヨ幏鍙栬缁嗕俊鎭?\r\n3. 楠岃瘉瑙勮寖鏂囦欢鏍煎紡\r\n4. 纭繚鍦烘櫙鏍煎紡姝ｇ‘\r\n### 缂哄皯涓婁笅鏂?\r\n1. 鍏堥槄璇?project.md\r\n2. 妫€鏌ョ浉鍏宠鑼?\r\n3. 鏌ョ湅鏈€杩戠殑褰掓。\r\n4. 璇锋眰婢勬竻\r\n## 蹇€熷弬鑰?\r\n### 闃舵鎸囩ず鍣?\r\n- `changes/` - 宸叉彁璁紝灏氭湭鏋勫缓\r\n- `specs/` - 宸叉瀯寤哄拰閮ㄧ讲\r\n- `archive/` - 宸插畬鎴愬彉鏇?\r\n### 鏂囦欢鐢ㄩ€?\r\n- `proposal.md` - 鍘熷洜鍜屽唴瀹?\r\n- `tasks.md` - 瀹炴柦姝ラ\r\n- `design.md` - 鎶€鏈喅绛?\r\n- `spec.md` - 闇€姹傚拰琛屼负\r\n### CLI 瑕佺偣\r\n```bash\r\nopenspec list              # 杩涘睍濡備綍锛?\r\nopenspec show [item]       # 鏌ョ湅璇︽儏\r\nopenspec validate --strict # 鏄惁姝ｇ‘锛?\r\nopenspec archive <change-id> [--yes|-y]  # 鏍囪瀹屾垚锛堟坊鍔?--yes 鐢ㄤ簬鑷姩鍖栵級\r\n```\r\n璁颁綇锛氳鑼冩槸浜嬪疄銆傚彉鏇存槸鎻愭銆備繚鎸佸畠浠悓姝ャ€?\r\n## 椤圭洰鐗瑰畾瑙勮寖\r\n### 浠ｇ爜瑙勮寖\r\n- **Dart 浠ｇ爜瑙勮寖**锛?\r\n  - 缂╄繘浣跨敤 2 涓┖鏍?\r\n  - 姣忚涓嶈秴杩?80 涓瓧绗?\r\n  - 鏂规硶鍙傛暟瓒呰繃 3 涓椂锛屾瘡琛屼竴涓弬鏁?\r\n  - 绫诲悕浣跨敤澶ч┘宄板懡鍚嶆硶锛圲pperCamelCase锛?\r\n  - 鏂规硶鍚?鍑芥暟鍚嶄娇鐢ㄥ皬椹煎嘲鍛藉悕娉曪紙lowerCamelCase锛?\r\n  - 绉佹湁鏂规硶/鍙橀噺浠ヤ笅鍒掔嚎寮€澶?\r\n  - 甯冨皵鍙橀噺浠?is/has 寮€澶?\r\n  - 甯搁噺浣跨敤鍏ㄥぇ鍐欏姞涓嬪垝绾?\r\n- **Flutter 浠ｇ爜瑙勮寖**锛?\r\n  - 鏃犵姸鎬佺粍浠朵娇鐢?`StatelessWidget` 鍚庣紑\r\n  - 鏈夌姸鎬佺粍浠朵娇鐢?`StatefulWidget` 鍚庣紑\r\n  - 缁勪欢鐘舵€佺被浣跨敤涓嬪垝绾垮紑澶达紝涓庣粍浠剁被鍚嶅搴?\r\n  - 浼樺厛浣跨敤 `Column` 鍜?`Row` 杩涜甯冨眬\r\n  - 閬垮厤宓屽杩囨繁锛堝缓璁笉瓒呰繃 5 灞傦級\r\n### 椤圭洰缁撴瀯\r\n```\r\nlib/\r\n鈹溾攢鈹€ config/            # 閰嶇疆鏂囦欢\r\n鈹溾攢鈹€ main.dart          # 搴旂敤鍏ュ彛\r\n鈹溾攢鈹€ models/            # 鏁版嵁妯″瀷\r\n鈹溾攢鈹€ modules/           # 鍔熻兘妯″潡\r\n鈹溾攢鈹€ pages/             # 椤甸潰缁勪欢\r\n鈹溾攢鈹€ providers/         # 鐘舵€佺鐞?\r\n鈹溾攢鈹€ screens/           # UI 灞忓箷\r\n鈹溾攢鈹€ services/          # 鏈嶅姟灞?\r\n鈹溾攢鈹€ utils/             # 宸ュ叿绫?\r\n鈹斺攢鈹€ widgets/           # UI 缁勪欢\r\n```\r\n### 鐘舵€佺鐞?\r\n- 绠€鍗曠姸鎬佷娇鐢?`setState`\r\n- 涓瀷鐘舵€佷娇鐢?`Provider`\r\n- 澶嶆潅鐘舵€佷娇鐢?`Riverpod`\r\n### 娴嬭瘯瑙勮寖\r\n- 娴嬭瘯绫诲瀷锛氬崟鍏冩祴璇曘€侀泦鎴愭祴璇曘€乄idget 娴嬭瘯\r\n- 娴嬭瘯鏂囦欢鍛藉悕锛?\r\n  - 鍗曞厓娴嬭瘯鏂囦欢锛歚妯″潡鍚峗test.dart`\r\n  - 闆嗘垚娴嬭瘯鏂囦欢锛歚妯″潡鍚峗integration_test.dart`\r\n  - Widget 娴嬭瘯鏂囦欢锛歚缁勪欢鍚峗widget_test.dart`\r\n- 鏍稿績妯″潡娴嬭瘯瑕嗙洊鐜?> 80%\r\n### Git 宸ヤ綔娴?\r\n- 涓诲垎鏀細main锛堢ǔ瀹氱増锛夛紝寮€鍙戝垎鏀細develop\r\n- 鍔熻兘鍒嗘敮锛歠eature/鍔熻兘鍚嶇О\r\n- Bug 淇鍒嗘敮锛歜ugfix/闂鎻忚堪\r\n- 鎻愪氦淇℃伅鏍煎紡锛歚[绫诲瀷] 绠€鐭弿杩癭\r\n- 绫诲瀷鍖呮嫭锛歠eat锛堟柊鍔熻兘锛夈€乫ix锛堜慨澶嶏級銆乨ocs锛堟枃妗ｏ級銆乻tyle锛堟牱寮忥級銆乺efactor锛堥噸鏋勶級銆乼est锛堟祴璇曪級銆乧hore锛堟瀯寤鸿繃绋嬫垨杈呭姪宸ュ叿鍙樺姩锛?\r\n### 鏂囨。瑙勮寖\r\n- 鎵€鏈夋ā鍧楀繀椤绘湁瀵瑰簲鐨勬枃妗ｆ枃浠讹紙浣嶄簬 docs/ 鐩綍涓嬶級\r\n- 鏂囨。蹇呴』鍖呭惈锛氭杩般€佸姛鑳界壒鐐广€丄PI 璇存槑銆佷娇鐢ㄧず渚?\r\n- 鏂囨。浣跨敤 Markdown 鏍煎紡缂栧啓\r\n- 浠ｇ爜淇敼鍚庡繀椤诲悓姝ユ洿鏂版枃妗?\r\n- 鏂囨。蹇呴』鍖呭惈鐗堟湰淇℃伅鍜屾洿鏂版棩鏈?\r\n- 閲嶈鍙樻洿蹇呴』璁板綍鍦?CHANGELOG.md 涓?\r\n
+OpenSpec 使用说明
+AI 编程助手使用 OpenSpec 进行规范驱动开发的指南。
+## 快速检查清单
+- 搜索现有工作：`openspec spec list --long`，`openspec list`（仅使用 `rg` 进行全文搜索）
+- 确定范围：新功能 vs 修改现有功能
+- 选择唯一的 `change-id`：短横线分隔格式，动词开头（`add-`、`update-`、`remove-`、`refactor-`）
+- 创建模板：`proposal.md`、`tasks.md`、`design.md`（仅在需要时），以及每个受影响功能的增量规范
+- 编写增量：使用 `## ADDED|MODIFIED|REMOVED|RENAMED Requirements`；每个要求至少包含一个 `#### Scenario:`
+- 验证：`openspec validate [change-id] --strict` 并修复问题
+- 请求批准：在提案获得批准之前，不要开始实现
+## 三个阶段工作流
+### 阶段 1：创建变更
+当您需要以下操作时，创建提案：
+- 添加功能或能力
+- 进行破坏性变更（API、架构）
+- 修改架构或样式
+- 优化性能（重构预期行为）
+- 更新安全样式
+触发词示例：
+- "请我创建一个变更提案"
+- "请我规划一个变更"
+- "请我创建一个提案"
+- "我想创建一个规范提案"
+- "我想创建一个规范"
+清晰匹配指南：
+- 包含以下之一：`proposal`、`change`、`spec`
+- 结合以下之一：`create`、`plan`、`make`、`start`、`help`
+跳过提案的情况：
+- 错误修复（恢复预期行为）
+- 编写错误、格式、注释修改
+- 依赖更新（非破坏性）
+- 配置修改
+- 现有行为的测试
+**工作流**
+1. 查看 `openspec/project.md`、`openspec list` 和 `openspec list --specs` 以了解当前上下文件。
+2. 选择唯一的动词开头 `change-id`，并在 `openspec/changes/<id>/` 下创建 `proposal.md`、`tasks.md`、可选的 `design.md` 和规范增量。
+3. 使用 `## ADDED|MODIFIED|REMOVED|RENAMED Requirements` 构建规范增量，每个要求至少包含一个 `#### Scenario:`。
+4. 执行 `openspec validate <id> --strict` 并在分享提案前解决所有问题。
+### 阶段 2：实现变更
+将这些步骤作为 TODO 跟踪并依次完成。
+1. **阅读 proposal.md** - 了解要构建的内容
+2. **阅读 design.md**（如果存在）- 了解技术解决方案
+3. **阅读 tasks.md** - 获取实现清单
+4. **按顺序实现任务** - 按顺序完成
+5. **确认完成** - 在更新状态之前，确保 `tasks.md` 中的每一项都已完成
+6. **更新清单** - 完成所有工作后，将每项任务设置为 `[x]`，以清晰反映实际情况
+7. **等待批准** - 在提案经过审核和批准之前，不要开始实现
+### 阶段 3：完成变更
+提交后，创建独特的 PR 来：
+- 将 `changes/[name]/` 移动到 `changes/archive/YYYY-MM-DD-[name]/`
+- 如果功能发生变化，更新 `specs/`
+- 对于仅工作变更，使用 `openspec archive <change-id> --skip-specs --yes`（始终明确传递变更 ID）
+- 执行 `openspec validate --strict` 以确保完成的变更通过验证
+## 执行任何任务之前
+**上下文件检查清单：**
+- [ ] 阅读 `specs/[capability]/spec.md` 中的相关规范
+- [ ] 检查 `changes/` 中的待处理变更是否存在冲突
+- [ ] 阅读 `openspec/project.md` 以了解范围
+- [ ] 执行 `openspec list` 查看活跃变更
+- [ ] 执行 `openspec list --specs` 查看现有功能
+**创建规范之前：**
+- 始终检查功能是否已存在
+- 优先修改现有规范，而不是创建重复项
+- 使用 `openspec show [spec]` 查看当前状态
+- 如果请求不明确，在创建框之前提出 1-2 个明确问题
+### 搜索指南
+- 查找规范：`openspec spec list --long`（或用于脚本的 `--json`）
+- 查找变更：`openspec list`（或已弃用但仍可用的 `openspec change list --json`）
+- 显示详情：
+  - 规范：`openspec show <spec-id> --type spec`（使用 `--json` 进行处理）
+  - 变更：`openspec show <change-id> --json --deltas-only`
+- 全文搜索（使用 ripgrep）：`rg -n "Requirement:|Scenario:" openspec/specs`
+## 快速开始
+### CLI 命令
+```bash
+# 基本命令
+openspec list                  # 列出活跃变更
+openspec list --specs          # 列出规范
+openspec show [item]           # 显示变更或规范
+openspec validate [item]       # 验证变更或规范
+openspec archive <change-id> [--yes|-y]   # 提交后归档（添加 --yes 用于非交互式执行）
+# 项目管理
+openspec init [path]           # 初始化 OpenSpec
+openspec update [path]         # 更新说明文件
+# 交互模式
+openspec show                  # 提示选择
+openspec validate              # 批量验证模式
+# 调试
+openspec show [change] --json --deltas-only
+openspec validate [change] --strict
+```
+### 命令标记
+- `--json` - 机器可读输出
+- `--type change|spec` - 消除项目歧义
+- `--strict` - 全面验证
+- `--no-interactive` - 禁用提示
+- `--skip-specs` - 归档时不更新规范
+- `--yes`/`-y` - 跳过确认提示（非交互式归档）
+## 目录结构
+```
+openspec/
+├── project.md              # 项目定义
+├── specs/                  # 当前事实 - 已构建的内容
+│   └── [capability]/       # 单个聚焦功能
+│       ├── spec.md         # 要求和上下文
+│       └── design.md       # 技术设计
+├── changes/                # 提案 - 应构建的内容
+│   ├── [change-name]/
+│   │   ├── proposal.md     # 原因、内容、影响
+│   │   ├── tasks.md        # 实现清单
+│   │   ├── design.md       # 技术解决方案（可选；参考规范）
+│   │   └── specs/          # 增量变更
+│   │       └── [capability]/
+│   │           └── spec.md # ADDED/MODIFIED/REMOVED
+│   └── archive/            # 已完成变更
+```
+## 创建变更提案
+### 决策树
+```
+新请求？
+├── 修复维护规范行为的错误？  → 直接修复
+├── 编写错误/格式/注释？  → 直接修复  
+├── 新功能/能力？  → 创建提案
+├── 破坏性变更？  → 创建提案
+├── 架构变更？  → 创建提案
+└── 不明确？  → 创建提案（更安全）
+```
+### 提案结构
+1. **创建目录：** `changes/[change-id]/`（短横线分隔格式，动词开头，唯一）
+2. **编写 proposal.md：**
+```markdown
+# 变更：<变更的简要描述>
+## 原因
+[1-2 句话描述问题/机会]
+## 变更内容
+- [变更要点列表]
+- [破坏性变更标记为 **BREAKING**]
+## 影响
+- 受影响的规范：<列出功能>
+- 受影响的代码：<关键文件/系统>
+```
+3. **创建规范增量：** `specs/[capability]/spec.md`
+```markdown
+## ADDED Requirements
+### Requirement: 新功能
+系统必须提供...
+#### Scenario: 成功案例
+- **WHEN** 用户执行操作
+- **THEN** 预期结果
+## MODIFIED Requirements
+### Requirement: 现有功能
+[完整修改后的要求]
+## REMOVED Requirements
+### Requirement: 旧功能
+**原因：**<为什么删除>
+**迁移：**<如何处理>
+```
+如果多个功能受到影响，请在 `changes/[change-id]/specs/<capability>/spec.md` 下创建多个增量文件 - 每个功能一个。
+4. **创建 tasks.md：**
+```markdown
+## 1. 实现
+- [ ] 1.1 创建数据库架构
+- [ ] 1.2 实现 API 端点
+- [ ] 1.3 添加前端组件
+- [ ] 1.4 编写测试
+```
+5. **在需要时创建 design.md：**
+如果满足以下任何条件，则创建 `design.md`；否则省略：
+- 跨域变更（多个服务/模块）或新架构样式
+- 新的外部依赖或重大数据类型变更
+- 安全性、性能或扩展性
+- 从技术解决方案中受益的样式
+最小化 `design.md` 模板：
+```markdown
+## 上下文件
+[背景、动机、利益相关]
+## 目标 / 非目标
+- 目标：[...]
+- 非目标：[...]
+## 决策
+- 决策：[内容和理由]
+- 考虑的替代方案：[选项 + 理由]
+## 风险 / 影响
+- [风险] → 缓解措施
+## 迁移计划
+[步骤、回滚]
+## 未解决问题
+- [...]
+```
+## 规范文件格式
+### 关键：场景样式
+**正确**（使用 `#### 标题`）：
+```markdown
+#### Scenario: 用户登录成功
+- **WHEN** 提供有效凭证
+- **THEN** 返回 JWT 令牌
+```
+**错误**（不要使用项目符号或斜体）：
+```markdown
+- **Scenario: 用户登录**  ✗
+**Scenario**: 用户登录     ✗
+### Scenario: 用户登录      ✗
+```
+每个要求必须至少有一个场景。
+### 要求格式
+- 使用 SHALL/MUST 表示规范性要求（避免使用 should/may，除非有意非规范性）
+### 增量操作
+- `## ADDED Requirements` - 新功能
+- `## MODIFIED Requirements` - 修改的行为
+- `## REMOVED Requirements` - 已弃用的功能
+- `## RENAMED Requirements` - 名称变更
+标题匹配使用 `trim(header)` - 避免空格。
+#### 何时使用 ADDED 与 MODIFIED
+- ADDED：引入可以作为独立要求的新功能或子功能。当变更首次出现时（例如，添加 "新的命令配置"），优先使用 ADDED，而不是修改现有要求的定义。
+- MODIFIED：修改现有要求的行为、假设或验收标准。始终完全更新要求内容（标题 + 所有场景）。归档器将用您提供的内容替换整个要求；部分增量会丢失之前的详细信息。
+- RENAMED：仅当名称修改时使用。如果您还修改了行为，请使用 RENAMED（名称）和 MODIFIED（内容）引入新名称。
+常见陷阱：使用 MODIFIED 添加新重点而不包含之前的完整更新要求内容（标题 + 所有场景）。这会导致归档时丢失细节。如果您没有明确修改现有要求，请在 ADDED 下添加新要求。
+正确编写 MODIFIED 要求：
+1) 在 `openspec/specs/<capability>/spec.md` 中找到现有要求。
+2) 复制整个要求块（从 `### Requirement: ...` 到其上下文）。
+3) 将其粘贴到 `## MODIFIED Requirements` 下，并编辑以反映新行为。
+4) 确保标题文本完全匹配（修剪空格），并保持至少一个 `#### Scenario:`。
+RENAMED 示例：
+```markdown
+## RENAMED Requirements
+- FROM: `### Requirement: Login`
+- TO: `### Requirement: User Authentication`
+```
+## 错误排除
+### 常见错误
+**"Change must have at least one delta"**
+- 检查 `changes/[name]/specs/` 存在 .md 文件
+- 验证文件有操作前缀：`# ADDED Requirements`
+**"Requirement must have at least one scenario"**
+- 检查场景使用 `#### Scenario:` 格式，1 个空格
+- 不要使用项目符号或斜体作为场景标题
+**意外上下文解析错误**
+- 明确格式要求：`#### Scenario: Name`
+- 调试：`openspec show [change] --json --deltas-only`
+### 验证提示
+```bash
+# 始终使用严格模式进行全面验证
+openspec validate [change] --strict
+# 测试增量解析
+openspec show [change] --json | jq '.deltas'
+# 检查特定要求
+openspec show [spec] --json -r 1
+```
+## 快速路径脚本
+```bash
+# 1) 探索当前状态
+openspec spec list --long
+openspec list
+# 可选全文搜索：
+# rg -n "Requirement:|Scenario:" openspec/specs
+# rg -n "^#|Requirement:" openspec/changes
+# 2) 选择变更 ID 并创建框
+CHANGE=add-two-factor-auth
+mkdir -p openspec/changes/$CHANGE/{specs/auth}
+printf "## 原因\n...\n\n## 变更内容\n- ...\n\n## 影响\n- ...\n" > openspec/changes/$CHANGE/proposal.md
+printf "## 1. 实现\n- [ ] 1.1 ...\n" > openspec/changes/$CHANGE/tasks.md
+# 3) 添加增量（示例）
+cats > openspec/changes/$CHANGE/specs/auth/spec.md << 'EOF'
+## ADDED Requirements
+### Requirement: 双因素验证
+用户必须在注册过程中提供第二个因素。
+#### Scenario: 需要 OTP
+- **WHEN** 提供有效凭证
+- **THEN** 需要 OTP 验证
+EOF
+# 4) 验证
+openspec validate $CHANGE --strict
+```
+## 多功能示例
+```
+openspec/changes/add-2fa-notify/
+├── proposal.md
+├── tasks.md
+└── specs/
+    ├── auth/
+    │   └── spec.md   # ADDED: 双因素验证
+    └── notifications/
+        └── spec.md   # ADDED: OTP 邮件通知
+```
+auth/spec.md
+```markdown
+## ADDED Requirements
+### Requirement: 双因素验证
+...
+```
+notifications/spec.md
+```markdown
+## ADDED Requirements
+### Requirement: OTP 邮件通知
+...
+```
+## 最佳实践
+### 优先简化
+- 默认少于 100 行新代码
+- 单文件实现，直到证明不足
+- 无明确理由避免使用框
+- 选择可靠、成功的样式
+### 复杂性触发因素
+仅在以下情况下添加复杂性：
+- 性能数据显示当前解决方案太差
+- 具体规范要求：>1000 用户，>100MB 数据，>
+- 多个需要协调的完成用例
+### 优雅引用
+- 使用 `file.ts:42` 格式表示代码位置
+- 将规范引用为 `specs/auth/spec.md`
+- 链接相关变更和 PR
+### 功能命名
+- 使用动词-名词：`user-auth`、`payment-capture`
+- 每个功能单一用途
+- 10 分钟可理解规范
+- 如果描述需要"AND"，则拆分
+### 变更 ID 命名
+- 使用短横线分隔格式，简短且描述性：`add-two-factor-auth`
+- 优先使用动词开头前缀：`add-`、`update-`、`remove-`、`refactor-`
+- 确保唯一性；如果已被使用，添加 `-2`、`-3` 等
+## 工具选择指南
+| 任务 | 工具 | 原因 |
+|------|------|-----|
+| 按样式搜索文件 | Glob | 快速样式匹配 |
+| 搜索代码内容 | Grep | 优化的正则搜索 |
+| 读取特定文件 | Read | 直接文件访问 |
+| 探索未知范围 | Task | 多步骤协调 |
+## 错误恢复
+### 变更冲突
+1. 执行 `openspec list` 查看活跃变更
+2. 检查重复规范
+3. 与变更所有者协调
+4. 考虑合并提案
+### 验证失败
+1. 使用 `--strict` 标记执行
+2. 检查 JSON 输出以获取完整信息
+3. 验证规范文件格式
+4. 确保上下文格式正确
+### 缺少上下文件
+1. 先阅读 project.md
+2. 检查相关规范
+3. 查看最近的完成
+4. 请求澄清
+## 快速参考
+### 区域指示器
+- `changes/` - 已提议，尚未构建
+- `specs/` - 已构建和提交
+- `archive/` - 已完成变更
+### 文件用途
+- `proposal.md` - 原因和内容
+- `tasks.md` - 实现步骤
+- `design.md` - 技术解决方案
+- `spec.md` - 要求和行为
+### CLI 要点
+```bash
+openspec list              # 进化如何？
+openspec show [item]       # 查看详情
+openspec validate --strict # 是否正确？
+openspec archive <change-id> [--yes|-y]  # 标记完成（添加 --yes 用于自动化）
+```
+记住：规范是事实。变更是提案。保持它们同步。
+## 项目特定规范
+### 代码规范
+- **Dart 代码规范**：
+  - 缩进使用 2 个空格
+  - 每行不超过 80 个字符
+  - 方法参数超过 3 个时，每行一个参数
+  - 类名使用大驼峰命名法（UpperCamelCase）
+  - 方法名、函数名使用小驼峰命名法（lowerCamelCase）
+  - 私有方法/变量以下划线开头
+  - 布尔变量以is/has开头
+  - 常量使用全大写加下划线
+- **Flutter 代码规范**：
+  - 无状态组件使用 `StatelessWidget` 后缀
+  - 有状态组件使用 `StatefulWidget` 后缀
+  - 组件状态类使用下划线开头，与组件类名对应
+  - 优先使用 `Column` 和 `Row` 进行布局
+  - 避免嵌套过深（建议不超过 5 层）
+### 项目结构
+```
+lib/
+├── config/            # 配置文件
+├── main.dart          # 应用入口
+├── models/            # 数据模型
+├── modules/           # 功能模块
+├── pages/             # 页面组件
+├── providers/         # 状态管理
+├── screens/           # UI 屏幕
+├── services/          # 服务层
+├── utils/             # 工具类
+└── widgets/           # UI 组件
+```
+### 状态管理
+- 简单状态使用 `setState`
+- 中型状态使用 `Provider`
+- 复杂状态使用 `Riverpod`
+### 测试规范
+- 测试类型：单元测试、集成测试、Widget 测试
+- 测试文件命名：
+  - 单元测试文件：`模块名_test.dart`
+  - 集成测试文件：`模块名_integration_test.dart`
+  - Widget 测试文件：`组件名_widget_test.dart`
+- 核心模块测试覆盖率 > 80%
+### Git 工作流
+- 主分支：main（稳定版），开发分支：develop
+- 功能分支：feature/功能名称
+- Bug 修复分支：bugfix/问题描述
+- 提交信息格式：`[类型] 简短描述`
+- 类型包括：feat（新功能）、fix（修复）、docs（文件）、style（样式）、refactor（重构）、test（测试）、chore（构建过程或辅助工具变动）
+### 文件规范
+- 所有模块必须有对应的文件文件（位于 docs/ 目录下）
+- 文件必须包含：如何、功能特点、API 说明、使用示例
+- 文件使用 Markdown 格式编写
+- 代码修改后必须同时更新文件
+- 文件必须包含版本信息和更新日期
+- 重要变更必须记录在 CHANGELOG.md 中

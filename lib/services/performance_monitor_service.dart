@@ -1,17 +1,17 @@
-// 文件�?performance_monitor_service.dart
+// 文件�?performance_monitor_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-02
-// 作�? Sut
+// 作�? Sut
 // 描述: 性能监控服务锛岀敤浜庡疄鏃剁洃鎺郴缁烠PU銆佸唴瀛樸佺鐩樺拰网络性能
 import 'dart:async';
 import 'dart:io';
 import 'network_monitor_service.dart';
 // 性能监控服务锛岀敤浜庡疄鏃剁洃鎺郴缁熸兘指标
-// 实现浜嗗崟渚嬫寮�? 鎻愪緵性能数据鐨勫疄鏃舵祦
+// 实现浜嗗崟渚嬫寮�? 鎻愪緵性能数据鐨勫疄鏃舵祦
 class PerformanceMonitorService {
   static final PerformanceMonitorService _instance =
       PerformanceMonitorService._internal();
-  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实�?
+  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实�?
   factory PerformanceMonitorService() {
     return _instance;
   }
@@ -20,13 +20,13 @@ class PerformanceMonitorService {
   // 性能数据娴佹帶鍒跺櫒锛岀敤浜庡箍鎾兘数据
   final StreamController<Map<String, dynamic>> _performanceController =
       StreamController<Map<String, dynamic>>.broadcast();
-  // 性能数据娴侊, 澶栭儴鍙闃呰幏鍙栧疄鏃舵兘数�?
+  // 性能数据娴侊, 澶栭儴鍙闃呰幏鍙栧疄鏃舵兘数�?
   Stream<Map<String, dynamic>> get performanceStream =>
       _performanceController.stream;
   // 监控瀹氭椂鍣, 鐢簬瀹氭湡更新性能数据
   Timer? _monitoringTimer;
   // 寮濮嬫兘监控
-  // 姣忛�?绉掓洿鏂颁竴娆兘数据
+  // 姣忛�?绉掓洿鏂颁竴娆兘数据
   void startMonitoring() {
     _monitoringTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _updatePerformanceData();
@@ -52,7 +52,7 @@ class PerformanceMonitorService {
   Future<Map<String, dynamic>> _getRealPerformanceData() async {
     final data = <String, dynamic>{};
     try {
-      // 鑾峰彇CPU使用�?      final cpuResult = await Process.run(
+      // 鑾峰彇CPU使用�?      final cpuResult = await Process.run(
           'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list']);
       final cpuOutput = cpuResult.stdout.toString();
       final cpuLines = cpuOutput.split('\n');
@@ -138,7 +138,7 @@ class PerformanceMonitorService {
     }
     return data;
   }
-  // 释放璧勬�?
+  // 释放璧勬�?
   // 鍏抽棴瀹氭椂鍣拰娴佹帶鍒跺櫒锛岄槻姝唴瀛樻硠婕
   void dispose() {
     _monitoringTimer.cancel();

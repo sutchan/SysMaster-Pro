@@ -1,8 +1,9 @@
-// 文件�? main_layout.dart
+// 文件名: main_layout.dart
 // 版本: 1.0.10
 // 更新日期: 2025-12-14
-// 作�? Sut
-// 描述: SysMaster-Pro 主应用布局组件，包含顶部导航栏、侧边导航栏和主内容�?import 'package:flutter/material.dart';
+// 作者: Sut
+// 描述: SysMaster-Pro 主应用布局组件，包含顶部导航栏、侧边导航栏和主内容区
+import 'package:flutter/material.dart';
 import 'side_navigation.dart';
 import '../utils/theme_utils.dart';
 
@@ -27,13 +28,13 @@ class MainLayout extends StatelessWidget {
       appBar: null,
       body: Column(
         children: [
-          // 顶部导航�? 高度60px
+          // 顶部导航�? 高度60px
           _buildTopNav(context),
-          // 主体内容�? 包含侧边导航和主内容
+          // 主体内容�? 包含侧边导航和主内容
           Expanded(
             child: Row(
               children: [
-                // 侧边导航�? 宽度240px
+                // 侧边导航�? 宽度240px
                 SideNavigation(
                   selectedIndex: selectedIndex,
                   onItemSelected: onItemSelected,
@@ -43,10 +44,10 @@ class MainLayout extends StatelessWidget {
                 // 主内容区, 自适应宽度
                 Expanded(
                   child: Container(
-                    // 主内容区背景�?                    color: isDark
+                    // 主内容区背景�?                    color: isDark
                         ? AppTheme.darkBackgroundColor
                         : AppTheme.lightBackgroundColor,
-                    // 添加内边�?6px
+                    // 添加内边�?6px
                     padding: const EdgeInsets.all(16),
                     child: child,
                   ),
@@ -61,12 +62,12 @@ class MainLayout extends StatelessWidget {
     );
   }
 
-  // 构建顶部导航�?  Widget _buildTopNav(BuildContext context) {
+  // 构建顶部导航�?  Widget _buildTopNav(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      // 顶部导航栏高�?0px
+      // 顶部导航栏高�?0px
       height: 60,
-      // 背景�?      color: isDark ? AppTheme.darkBackgroundColor : Colors.white,
+      // 背景�?      color: isDark ? AppTheme.darkBackgroundColor : Colors.white,
       // 添加底部边框
       decoration: BoxDecoration(
         border: Border(
@@ -80,7 +81,7 @@ class MainLayout extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 左侧：应用名�?          Padding(
+          // 左侧：应用名�?          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               'SysMaster-Pro',
@@ -92,7 +93,7 @@ class MainLayout extends StatelessWidget {
               ),
             ),
           ),
-          // 右侧：用户按�?          Padding(
+          // 右侧：用户按�?          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
@@ -116,12 +117,12 @@ class MainLayout extends StatelessWidget {
       ),
     );
   }
-  // 构建搴曢儴鐘舵佹�?  Widget _buildBottomStatusBar(BuildContext context) {
+  // 构建搴曢儴鐘舵佹�?  Widget _buildBottomStatusBar(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       // 搴曢儴鐘舵佹爮楂樺害30px
       height: 30,
-      // 背景�?      color: isDark ? AppTheme.darkBackgroundColor : Colors.white,
+      // 背景�?      color: isDark ? AppTheme.darkBackgroundColor : Colors.white,
       // 添加顶部边框
       decoration: BoxDecoration(
         border: Border(
@@ -164,7 +165,8 @@ class MainLayout extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  '杩愯涓嶈繍琛�?, // 运行�?                  style: TextStyle(
+                  '运行中', // 运行状态
+                  style: TextStyle(
                     fontSize: 12,
                     color: isDark
                         ? AppTheme.darkSecondaryTextColor
