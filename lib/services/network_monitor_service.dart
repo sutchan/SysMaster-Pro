@@ -249,10 +249,10 @@ class NetworkMonitorService {
                  AdapterStatus.enabled
                 : AdapterStatus.disabled,
             speed: int.tryParse((adapter['LinkSpeed'] as String)
-                    .replaceAll(RegExp(r'[^0-9]'), '')) 
+                    .replaceAll(RegExp(r'[^0-9]'), ''))
                 0,
             isWireless:
-                (adapter['MediaType'] as String).contains('Wireless') 
+                (adapter['MediaType'] as String).contains('Wireless')
                     false,
           ));
         }

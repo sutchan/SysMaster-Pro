@@ -2,12 +2,12 @@
 //  1.0.10
 // : 2025-12-14
 //  Sut
-// : 
+// :
 import '../models/process_info.dart';
 import '../modules/log_manager.dart';
 import '../utils/custom_error.dart';
 
-// 
+//
 // 
 class ProcessManagerService {
   static final ProcessManagerService _instance =
@@ -21,8 +21,8 @@ class ProcessManagerService {
   //  
   ProcessManagerService._internal();
 
-  // 
-  // 
+  //
+  //
   Future<List<ProcessInfo>> getProcesses() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
@@ -90,9 +90,9 @@ class ProcessManagerService {
     }
   }
 
-  // 
+  //
   // [pid] ID
-  // [force] 
+  // [force]
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
       // TODO: Windows API
@@ -140,7 +140,7 @@ class ProcessManagerService {
     }
   }
 
-  // 
+  //
   // [pid] ID
   Future<bool> suspendProcess(int pid) async {
     try {
@@ -163,7 +163,7 @@ class ProcessManagerService {
     }
   }
 
-  // 
+  //
   // [pid] ID
   Future<bool> resumeProcess(int pid) async {
     try {
@@ -186,12 +186,12 @@ class ProcessManagerService {
     }
   }
 
-  // 
+  //
   // [pid] ID
   Future<ProcessDetail> getProcessDetail(int pid) async {
     // TODO: Windows API
     await Future.delayed(const Duration(milliseconds: 300));
-    // 
+    //
     final processInfo = ProcessInfo(
       pid: pid,
       name: 'explorer.exe',
