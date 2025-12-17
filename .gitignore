@@ -112,3 +112,4 @@ build_log.txt
 修复报告.md
 *.zip
 /build
+/.trae
