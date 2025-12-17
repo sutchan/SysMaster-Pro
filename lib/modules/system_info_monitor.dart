@@ -1,13 +1,13 @@
-// 文件�?system_info_monitor.dart
+// 文件�?system_info_monitor.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作�? Sut
-// 描述: 系统信息监控模块，用于实时监控和展示Windows系统的详细信�?
+// 作�? Sut
+// 描述: 系统信息监控模块，用于实时监控和展示Windows系统的详细信�?
 import 'dart:async';
 import 'dart:io';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
-// 系统信息监控服务�?
+// 系统信息监控服务�?
 // 实现了单例模式，提供系统信息的获取和监控功能
 class SystemInfoMonitor {
   static final SystemInfoMonitor _instance = SystemInfoMonitor._internal();
@@ -16,27 +16,27 @@ class SystemInfoMonitor {
   factory SystemInfoMonitor() {
     return _instance;
   }
-  // 私有构造函�?
+  // 私有构造函�?
   SystemInfoMonitor._internal();
-  // 监控定时�?
+  // 监控定时�?
   Timer? _monitorTimer;
   static const int _defaultMonitorInterval = 1000;
   int _monitorInterval = _defaultMonitorInterval;
-  // 监控数据�?
+  // 监控数据�?
   final StreamController<SystemMonitorData> _monitorDataStream = 
       StreamController<SystemMonitorData>.broadcast();
-  // 初始化系统信息监�?
+  // 初始化系统信息监�?
   Future<void> initialize(
       {int monitorInterval = _defaultMonitorInterval}) async {
     await _logManager.logInfo(
         'Initializing system info monitor...', 'SystemInfoMonitor');
     _monitorInterval = monitorInterval;
-    // 开始监�?
+    // 开始监�?
     _startMonitoring();
     await _logManager.logInfo(
         'System info monitor initialized successfully', 'SystemInfoMonitor');
   }
-  // 开始监控系统信�?
+  // 开始监控系统信�?
   void _startMonitoring() {
     _monitorTimer?.cancel();
     _monitorTimer = 
@@ -64,7 +64,7 @@ class SystemInfoMonitor {
         cpuTemperature: cpuTemperature,
         timestamp: DateTime.now(),
       );
-      // 发送监控数�?
+      // 发送监控数�?
       _monitorDataStream.add(monitorData);
     } catch (e) {
       await _logManager.logError(
@@ -98,7 +98,7 @@ class SystemInfoMonitor {
       // 获取当前用户
       final usernameResult = await Process.run('whoami', [], runInShell: true);
       final username = usernameResult.stdout.toString().trim().split('\\').last;
-      // 检查是否为笔记本电�?
+      // 检查是否为笔记本电�?
       final batteryResult = await Process.run(
           'wmic', ['path', 'Win32_Battery', 'get', 'DeviceID', '/format:list'],
           runInShell: true);
@@ -178,10 +178,10 @@ class SystemInfoMonitor {
       );
     }
   }
-  // 鑾峰彇内存信�?
+  // 鑾峰彇内存信�?
   Future<MemoryInfo> getMemoryInfo() async {
     try {
-      // 鑾峰彇内存信�?
+      // 鑾峰彇内存信�?
       final memResult = await Process.run(
           'wmic',
           [
@@ -199,7 +199,7 @@ class SystemInfoMonitor {
           memInfo[parts[0].trim()] = parts[1].trim();
         }
       }
-      // 转换为字节单�?
+      // 转换为字节单�?
       final totalMemory = 
           int.tryParse(memInfo['TotalVisibleMemorySize'] ?? '0') ?? 0 * 1024;
       final availableMemory = 
@@ -208,7 +208,7 @@ class SystemInfoMonitor {
           int.tryParse(memInfo['TotalVirtualMemorySize'] ?? '0') ?? 0 * 1024;
       final virtualMemoryAvailable = 
           int.tryParse(memInfo['FreeVirtualMemory'] ?? '0') ?? 0 * 1024;
-      // 获取内存类型和频�?
+      // 获取内存类型和频�?
       final memDeviceResult = await Process.run(
           'wmic', ['memorychip', 'get', 'MemoryType,Speed', '/format:list'],
           runInShell: true);
@@ -363,7 +363,7 @@ class SystemInfoMonitor {
           biosInfo[parts[0].trim()] = parts[1].trim();
         }
       }
-      // 鑾峰彇涓绘澘娓害锛堝鏋滃彲鐢�?
+      // 鑾峰彇涓绘澘娓害锛堝鏋滃彲鐢�?
       final motherboardTemperature =
           await _getComponentTemperature('motherboard');
       return MotherboardInfo(
@@ -371,7 +371,7 @@ class SystemInfoMonitor {
         manufacturer: boardInfo['Manufacturer'] ?? 'Unknown',
         biosVersion: biosInfo['SMBIOSBIOSVersion'] ?? 'Unknown',
         biosDate: biosInfo['ReleaseDate'] ?? 'Unknown',
-        chipset: 'Unknown', // 需要外部命令获�?
+        chipset: 'Unknown', // 需要外部命令获�?
         temperature: motherboardTemperature,
       );
     } catch (e) {
@@ -430,7 +430,7 @@ class SystemInfoMonitor {
               memorySize: memorySize,
               driverVersion: driverVersion,
               temperature: temperature,
-              usage: 0.0, // 需要外部命令获�?
+              usage: 0.0, // 需要外部命令获�?
             ));
           }
           currentGpu = null;
@@ -451,11 +451,11 @@ class SystemInfoMonitor {
       return [];
     }
   }
-  // 获取网络适配器信息列�?
+  // 获取网络适配器信息列�?
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
       final adapters = <NetworkAdapter>[];
-      // 获取网络适配器信�?
+      // 获取网络适配器信�?
       final adapterResult = await Process.run(
           'wmic',
           [
@@ -471,7 +471,7 @@ class SystemInfoMonitor {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
           if (currentAdapter != null && currentAdapter.containsKey('Name')) {
-            // 跳过虚拟适配�?
+            // 跳过虚拟适配�?
             if (currentAdapter['Name']!.toLowerCase().contains('virtual') ||
                 currentAdapter['Name']!.toLowerCase().contains('microsoft')) {
               continue;
@@ -482,18 +482,18 @@ class SystemInfoMonitor {
             final ipOutput = ipResult.stdout.toString();
             final ipAddress = _getIpAddressForAdapter(
                 ipOutput, currentAdapter['NetConnectionID'] ?? '');
-            // 处理当前适配器信�?
+            // 处理当前适配器信�?
             adapters.add(NetworkAdapter(
               name: currentAdapter['Name'] ?? 'Unknown',
               manufacturer: currentAdapter['Manufacturer'] ?? 'Unknown',
-              interfaceType: 'Ethernet', // 需要外部命令获�?
+              interfaceType: 'Ethernet', // 需要外部命令获�?
               ipAddress: ipAddress,
               macAddress: currentAdapter['MACAddress'] ?? 'Unknown',
               status: currentAdapter['NetConnectionID'] != null
                   ? 'Connected'
                   : 'Disconnected',
               speed: int.tryParse(currentAdapter['Speed'] ?? '0') ?? 0,
-              driverVersion: 'Unknown', // 需要外部命令获�?
+              driverVersion: 'Unknown', // 需要外部命令获�?
             ));
           }
           currentAdapter = null;
@@ -514,10 +514,10 @@ class SystemInfoMonitor {
       return [];
     }
   }
-  // 鑾峰彇操作系统信�?
+  // 鑾峰彇操作系统信�?
   Future<OsInfo> getOsInfo() async {
     try {
-      // 鑾峰彇操作系统信�?
+      // 鑾峰彇操作系统信�?
       final osResult = await Process.run(
           'wmic',
           [
@@ -558,11 +558,11 @@ class SystemInfoMonitor {
       );
     }
   }
-  // 获取已安装程序列�?
+  // 获取已安装程序列�?
   Future<List<InstalledProgram>> getInstalledPrograms() async {
     try {
       final programs = <InstalledProgram>[];
-      // 获取已安装程序信�?
+      // 获取已安装程序信�?
       final programResult = await Process.run(
           'wmic',
           [
@@ -585,8 +585,8 @@ class SystemInfoMonitor {
               publisher: currentProgram['Vendor'] ?? 'Unknown',
               installDate: _formatWmiDate(currentProgram['InstallDate'] ?? ''),
               installLocation: currentProgram['InstallLocation'] ?? 'Unknown',
-              size: 0, // 需要外部命令获�?
-              uninstallString: 'Unknown', // 需要外部命令获�?
+              size: 0, // 需要外部命令获�?
+              uninstallString: 'Unknown', // 需要外部命令获�?
             ));
           }
           currentProgram = null;
@@ -635,7 +635,7 @@ class SystemInfoMonitor {
               status: currentService['State'] ?? 'Unknown',
               startType: currentService['StartMode'] ?? 'Unknown',
               pathName: currentService['PathName'] ?? 'Unknown',
-              serviceType: 'Unknown', // 需要外部命令获�?
+              serviceType: 'Unknown', // 需要外部命令获�?
             ));
           }
           currentService = null;
@@ -656,10 +656,10 @@ class SystemInfoMonitor {
       return [];
     }
   }
-  // 鑾峰彇CPU使用�?
+  // 鑾峰彇CPU使用�?
   Future<double> getCpuUsage() async {
     try {
-      // 使用wmic鑾峰彇CPU使用�?
+      // 使用wmic鑾峰彇CPU使用�?
       final result = await Process.run(
           'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list'],
           runInShell: true);
@@ -754,7 +754,7 @@ class SystemInfoMonitor {
   // 鑾峰彇网络速度
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
-      // 杩欓噷使用绠鍖栧疄鐜�? 实际应用涓渶瑕佹洿澶嶆潅鐨勯昏緫鏉绠楃綉缁滈熷害
+      // 杩欓噷使用绠鍖栧疄鐜�? 实际应用涓渶瑕佹洿澶嶆潅鐨勯昏緫鏉绠楃綉缁滈熷害
       return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
@@ -811,7 +811,7 @@ class SystemInfoMonitor {
         if (line.startsWith('CurrentTemperature')) {
           final tempStr = line.split('=')[1].trim();
           final temp = int.tryParse(tempStr)  0;
-          // MSAcpi_ThermalZoneTemperature返回鐨勬俯搴崟浣嶆槸0.1寮灏旀枃锛岄渶瑕佽浆鎹负鎽勬皬�?
+          // MSAcpi_ThermalZoneTemperature返回鐨勬俯搴崟浣嶆槸0.1寮灏旀枃锛岄渶瑕佽浆鎹负鎽勬皬�?
           return temp / 10.0 - 273.15;
         }
       }
@@ -822,15 +822,15 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
-  // 鑾峰彇系统鍋悍状�?
+  // 鑾峰彇系统鍋悍状�?
   Future<SystemHealthStatus> getSystemHealthStatus() async {
     try {
-      // 鑾峰彇鍚勯鍋悍指�?
+      // 鑾峰彇鍚勯鍋悍指�?
       final cpuUsage = await getCpuUsage();
       final memoryUsage = await getMemoryUsage();
       final diskUsage = await getDiskUsage();
       final cpuTemperature = await getCpuTemperature();
-      // 璇勪及鍚勯状�?
+      // 璇勪及鍚勯状�?
       final cpuStatus = _evaluateCpuStatus(cpuUsage, cpuTemperature);
       final memoryStatus = _evaluateMemoryStatus(memoryUsage);
       final diskStatus = _evaluateDiskStatus(diskUsage);
@@ -841,7 +841,7 @@ class SystemInfoMonitor {
       // 生成鍋悍寤鸿
       final healthSuggestions =
           _generateHealthSuggestions(cpuStatus, memoryStatus, diskStatus);
-      // 确认鎬讳綋状�?
+      // 确认鎬讳綋状�?
       final overallStatus = _determineOverallStatus(
           [cpuStatus, memoryStatus, diskStatus, networkStatus]);
       return SystemHealthStatus(
@@ -867,11 +867,11 @@ class SystemInfoMonitor {
       );
     }
   }
-  // 鑾峰彇组件娓�?
+  // 鑾峰彇组件娓�?
   Future<double> _getComponentTemperature(String component) async {
     try {
       // 实现组件娓害鑾峰彇閫昏緫
-      // 杩欓噷使用绠鍖栧疄鐜�? 实际应用涓渶瑕佹洿澶嶆潅鐨勯昏緫
+      // 杩欓噷使用绠鍖栧疄鐜�? 实际应用涓渶瑕佹洿澶嶆潅鐨勯昏緫
       return 0.0;
     } catch (e) {
       await _logManager.logError(
@@ -879,7 +879,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
-  // 根据内存类型代码获取内存类型字符�?
+  // 根据内存类型代码获取内存类型字符�?
   String _getMemoryTypeString(int memoryType) {
     final memoryTypeMap = {
       0: 'Unknown',
@@ -914,7 +914,7 @@ class SystemInfoMonitor {
     };
     return memoryTypeMap[memoryType] ?? 'Unknown';
   }
-  // 浠巌pconfig杈撳嚭涓幏鍙栭傞厤鍣殑IP鍦板�?
+  // 浠巌pconfig杈撳嚭涓幏鍙栭傞厤鍣殑IP鍦板�?
   String _getIpAddressForAdapter(String ipOutput, String adapterName) {
     if (adapterName.isEmpty) return 'Unknown';
     final lines = ipOutput.split('\n');
@@ -942,7 +942,7 @@ class SystemInfoMonitor {
     final day = wmiDate.substring(6, 8);
     return '$year-$month-$day';
   }
-  // 璇勪及CPU状�?
+  // 璇勪及CPU状�?
   String _evaluateCpuStatus(double usage, double temperature) {
     if (usage > 90 || temperature > 80) {
       return 'high';
@@ -952,7 +952,7 @@ class SystemInfoMonitor {
       return 'normal';
     }
   }
-  // 璇勪及内存状�?
+  // 璇勪及内存状�?
   String _evaluateMemoryStatus(double usage) {
     if (usage > 90) {
       return 'high';
@@ -962,7 +962,7 @@ class SystemInfoMonitor {
       return 'normal';
     }
   }
-  // 璇勪及磁盘状�?
+  // 璇勪及磁盘状�?
   String _evaluateDiskStatus(Map<String, double> diskUsage) {
     for (final usage in diskUsage.values) {
       if (usage > 90) {
@@ -973,13 +973,13 @@ class SystemInfoMonitor {
     }
     return 'normal';
   }
-  // 璁畻性能璇勫�?
+  // 璁畻性能璇勫�?
   int _calculatePerformanceScore(double cpuUsage, double memoryUsage,
       Map<String, double> diskUsage, double cpuTemperature) {
-    // 璁畻鍚勯璇勫�?
+    // 璁畻鍚勯璇勫�?
     final cpuScore = 100 - cpuUsage;
     final memoryScore = 100 - memoryUsage;
-    // 璁畻磁盘璇勫�?
+    // 璁畻磁盘璇勫�?
     double diskScore = 100.0;
     for (final usage in diskUsage.values) {
       final driveScore = 100 - usage;
@@ -987,7 +987,7 @@ class SystemInfoMonitor {
         diskScore = driveScore;
       }
     }
-    // 璁畻娓害璇勫�?
+    // 璁畻娓害璇勫�?
     double temperatureScore = 100.0;
     if (cpuTemperature > 80) {
       temperatureScore = 0.0;
@@ -1004,23 +1004,23 @@ class SystemInfoMonitor {
       String cpuStatus, String memoryStatus, String diskStatus) {
     final suggestions = <String>[];
     if (cpuStatus == 'high') {
-      suggestions.add('CPU使用率过高，建议关闭不需要的程序或考虑升级CPU�?);
+      suggestions.add('CPU使用率过高，建议关闭不需要的程序或考虑升级CPU�?);
     } else if (cpuStatus == 'warning') {
-      suggestions.add('CPU使用率较高，建议关闭不需要的程序�?);
+      suggestions.add('CPU使用率较高，建议关闭不需要的程序�?);
     }
     if (memoryStatus == 'high') {
-      suggestions.add('内存使用率过高，建议关闭不需要的程序或考虑增加内存�?);
+      suggestions.add('内存使用率过高，建议关闭不需要的程序或考虑增加内存�?);
     } else if (memoryStatus == 'warning') {
-      suggestions.add('内存使用率较高，建议关闭不需要的程序�?);
+      suggestions.add('内存使用率较高，建议关闭不需要的程序�?);
     }
     if (diskStatus == 'high') {
-      suggestions.add('磁盘空间不足，建议清理垃圾或考虑更换更大的磁盘�?);
+      suggestions.add('磁盘空间不足，建议清理垃圾或考虑更换更大的磁盘�?);
     } else if (diskStatus == 'warning') {
-      suggestions.add('磁盘空间不足，建议清理垃圾�?);
+      suggestions.add('磁盘空间不足，建议清理垃圾�?);
     }
     return suggestions;
   }
-  // 确认鎬讳綋状�?
+  // 确认鎬讳綋状�?
   String _determineOverallStatus(List<String> statuses) {
     if (statuses.contains('high')) {
       return 'high';
@@ -1032,7 +1032,7 @@ class SystemInfoMonitor {
   }
   // 鑾峰彇监控数据娴
   Stream<SystemMonitorData> get monitorDataStream => _monitorDataStream.stream;
-  // 设置监控闂撮�?
+  // 设置监控闂撮�?
   Future<void> setMonitorInterval(int milliseconds) async {
     _monitorInterval = milliseconds;
     _startMonitoring();
@@ -1052,7 +1052,7 @@ class SystemInfoMonitor {
         'Closing system info monitor...', 'SystemInfoMonitor');
     // 停止监控
     _monitorTimer?.cancel();
-    // 关闭数据�?
+    // 关闭数据�?
     await _monitorDataStream.close();
     await _logManager.logInfo(
         'System info monitor closed successfully', 'SystemInfoMonitor');

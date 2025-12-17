@@ -1,7 +1,7 @@
-// 文件�?system_optimizer.dart
+// 文件�?system_optimizer.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作�? Sut
+// 作�? Sut
 // 描述: 系统优化模块，用于优化系统配置和性能
 import 'dart:async';
 import 'dart:io';
@@ -429,7 +429,7 @@ class SystemOptimizer {
       return [
         OptimizationSuggestion(
           id: '1',
-          title: '优化启动�?,
+          title: '优化启动�?,
           description: '禁用不需要的启动项可以加速系统启动速度',
           impactLevel: 3,
           isApplied: false,
@@ -523,7 +523,7 @@ class SystemOptimizer {
       }
       return OptimizationResult(
         success: true,
-        message: '启动项优化完成，共优�?optimizedCount 个启动项',
+        message: '启动项优化完成，共优�?optimizedCount 个启动项',
         optimizedCount: optimizedCount,
         beforeScore: 80,
         afterScore: 85,
@@ -534,7 +534,7 @@ class SystemOptimizer {
           'Failed to optimize startup items: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '启动项优化失�? $e',
+        message: '启动项优化失�? $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -586,7 +586,7 @@ class SystemOptimizer {
       return OptimizationResult(
         success: true,
         message:
-            '系统清理完成，共清理 ${result.successCount} 个文件，释放�?{result.freedSpace ~/ (1024 * 1024)} MB 空间',
+            '系统清理完成，共清理 ${result.successCount} 个文件，释放�?{result.freedSpace ~/ (1024 * 1024)} MB 空间',
         optimizedCount: result.successCount,
         beforeScore: 80,
         afterScore: 85,

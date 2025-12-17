@@ -1,1 +1,13 @@
-!-- OPENSPEC:START -->\r\n\r\n# OpenSpec 浣跨敤璇存槑\r\n\r\n杩欎簺璇存槑閫傜敤浜庡湪鏈」鐩腑宸ヤ綔鐨?AI 鍔╂墜銆?\r\n\r\n褰撹姹傚寘鍚互涓嬪唴瀹规椂锛屽缁堟墦寮€ `@/openspec/AGENTS.md`锛?\r\n\r\n- 鎻愬強瑙勫垝鎴栨彁妗堬紙濡?proposal銆乻pec銆乧hange銆乸lan 绛夎瘝锛?\r\n\r\n- 寮曞叆鏂板姛鑳姐€佺牬鍧忔€у彉鏇淬€佹灦鏋勮浆鍙樻垨閲嶅ぇ鎬ц兘/瀹夊叏宸ヤ綔\r\n\r\n- 鍚捣鏉ユā妫变袱鍙紝鍦ㄧ紪鐮佸墠闇€瑕佹潈濞佽鑼?\r\n\r\n浣跨敤 `@/openspec/AGENTS.md` 瀛︿範锛?\r\n\r\n- 濡備綍鍒涘缓鍜屽簲鐢ㄥ彉鏇存彁妗?\r\n\r\n- 瑙勮寖鏍煎紡鍜岀害瀹?\r\n\r\n- 椤圭洰缁撴瀯鍜屾寚鍗?\r\n\r\n淇濈暀姝ょ鐞嗗潡锛屼互渚?'openspec update' 鍙互鍒锋柊璇存槑銆?\r\n\r\n<!-- OPENSPEC:END -->\r\n
+<!-- OPENSPEC:START -->
+# OpenSpec 使用说明
+这些说明适用于在本项目中工作的 AI 助手。
+当请求包含以下内容时，始终打开 `@/openspec/AGENTS.md`：
+- 提及规划或提案（如 proposal、spec、change、plan 等词）
+- 引入新功能、破坏性变更、架构转换或重大性能/安全工作
+- 引起来自两岸，在编程前需要权限审批
+使用 `@/openspec/AGENTS.md` 学习：
+- 如何创建和应用变更提案
+- 规范格式和程度
+- 项目结构和指导
+遵循本管理部分，以便 'openspec update' 可以更新说明。
+<!-- OPENSPEC:END -->
