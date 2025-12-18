@@ -1,7 +1,7 @@
-// 文件�? theme_utils.dart
+// 文件�? theme_utils.dart
 // 版本: 1.0.10
 // 更新日期: 2025-12-14
-// 作�? Sut
+// 作�? Sut
 // 描述: SysMaster-Pro 主题工具类，定义应用的配色、文字等格式
 import 'package:flutter/material.dart';
 
@@ -11,13 +11,13 @@ enum AppThemeMode {
   dark,
 }
 
-// 应用主题配置�?
+// 应用主题配置�?
 class AppTheme {
-  // 主色�?
+  // 主色�?
   static const Color primaryColor = Color(0xFF3B82F6);
   static const Color primaryColorVariant1 = Color(0xFF2563EB);
   static const Color primaryColorVariant2 = Color(0xFF1D4ED8);
-  // 辅助�?
+  // 辅助�?
   static const Color successColor = Color(0xFF10B981);
   static const Color warningColor = Color(0xFFF59E0B);
   static const Color errorColor = Color(0xFFEF4444);
@@ -35,61 +35,61 @@ class AppTheme {
   static const Color darkTextColor = Color(0xFFF9FAFB);
   static const Color darkSecondaryTextColor = Color(0xFFD1D5DB);
   static const Color darkBorderColor = Color(0xFF4B5563);
-  // 字体�?
+  // 字体�?
   static const String fontFamily = 'Segoe UI, Arial, sans-serif';
 
-  // 根据主题模式获取对应的主题数�?
+  // 根据主题模式获取对应的主题数�?
   static ThemeData getThemeData(AppThemeMode themeMode) {
     final isDark = themeMode == AppThemeMode.dark;
     return ThemeData(
       // 主题亮度
       brightness: isDark ? Brightness.dark : Brightness.light,
-      // 主色�?
+      // 主色�?
       primaryColor: primaryColor,
       primarySwatch: Colors.blue,
-      // 背景�?
+      // 背景色
       scaffoldBackgroundColor:
-          isDark ? darkBackgroundColor ? : lightBackgroundColor,
-      // 卡片背景�?
-      cardColor: isDark ? darkCardBackgroundColor ? : lightCardBackgroundColor,
+          isDark ? darkBackgroundColor : lightBackgroundColor,
+      // 卡片背景色
+      cardColor: isDark ? darkCardBackgroundColor : lightCardBackgroundColor,
       // 文本颜色
       textTheme: TextTheme(
         headlineLarge: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w600,
-          color: isDark ? darkTextColor ? : lightTextColor,
+          color: isDark ? darkTextColor : lightTextColor,
           fontFamily: fontFamily,
         ),
         headlineMedium: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w500,
-          color: isDark ? darkTextColor ? : lightTextColor,
+          color: isDark ? darkTextColor : lightTextColor,
           fontFamily: fontFamily,
         ),
         headlineSmall: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w500,
-          color: isDark ? darkTextColor ? : lightTextColor,
+          color: isDark ? darkTextColor : lightTextColor,
           fontFamily: fontFamily,
         ),
         bodyLarge: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: isDark ? darkTextColor ? : lightTextColor,
+          color: isDark ? darkTextColor : lightTextColor,
           fontFamily: fontFamily,
           height: 1.6,
         ),
         bodyMedium: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: isDark ? darkSecondaryTextColor ? : lightSecondaryTextColor,
+          color: isDark ? darkSecondaryTextColor : lightSecondaryTextColor,
           fontFamily: fontFamily,
           height: 1.6,
         ),
         bodySmall: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w400,
-          color: isDark ? darkSecondaryTextColor ? : lightSecondaryTextColor,
+          color: isDark ? darkSecondaryTextColor : lightSecondaryTextColor,
           fontFamily: fontFamily,
           height: 1.4,
         ),
@@ -102,12 +102,12 @@ class AppTheme {
           borderRadius: BorderRadius.circular(8),
         ),
       ),
-      // 输入框样�?
+      // 输入框样�?
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
           borderSide: BorderSide(
-            color: isDark ? darkBorderColor ? : lightBorderColor,
+            color: isDark ? darkBorderColor : lightBorderColor,
             width: 1,
           ),
         ),
@@ -121,18 +121,18 @@ class AppTheme {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
           borderSide: BorderSide(
-            color: isDark ? darkBorderColor ? : lightBorderColor,
+            color: isDark ? darkBorderColor : lightBorderColor,
             width: 1,
           ),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         hintStyle: TextStyle(
-          color: isDark ? darkSecondaryTextColor ? : lightSecondaryTextColor,
+          color: isDark ? darkSecondaryTextColor : lightSecondaryTextColor,
         ),
       ),
-      // 分割线颜�?
-      dividerColor: isDark ? darkBorderColor ? : lightBorderColor,
-      // 应用字体�?
+      // 分割线颜�?
+      dividerColor: isDark ? darkBorderColor : lightBorderColor,
+      // 应用字体�?
       fontFamily: fontFamily,
       // 视觉密度
       visualDensity: VisualDensity.adaptivePlatformDensity,

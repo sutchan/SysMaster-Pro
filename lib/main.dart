@@ -1,6 +1,6 @@
 // 文件 main.dart
 // 版本: 1.0.10
-// 更新日期: 2025-12-14
+// 更新日期: 2025-12-17
 // 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -38,7 +38,7 @@ class MyApp extends StatelessWidget {
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
-          // 鏍规嵁设置鑾峰彇涓婚妯紡
+          // 根据设置获取主题模式
           final themeMode = settingsProvider.settings.themeMode;
           AppThemeMode appThemeMode;
           switch (themeMode) {
@@ -59,7 +59,7 @@ class MyApp extends StatelessWidget {
           return MaterialApp(
             title: 'SysMaster-Pro',
             debugShowCheckedModeBanner: false,
-            // 使用鑷畾涔変富棰
+            // 使用自定义主题
             theme: AppTheme.getThemeData(AppThemeMode.light),
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
             themeMode: appThemeMode == AppThemeMode.light
@@ -101,7 +101,7 @@ class _MainScreenState extends State<MainScreen> {
       await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('应用程序初始化失�?$e', 'MainApp');
+      await logManager.logError('应用程序初始化失败: $e', 'MainApp');
     }
   }
   void _onItemSelected(int index) {
@@ -111,7 +111,7 @@ class _MainScreenState extends State<MainScreen> {
   }
   @override
   void dispose() {
-    // 释放日志管理器资�? 取消定时�?
+    // 释放日志管理器资源，取消定时器
     final logManager = LogManager();
     logManager.dispose();
     super.dispose();
@@ -143,9 +143,9 @@ class _MainScreenState extends State<MainScreen> {
       case 7:
         return const SystemOptimizationPage();
       case 8:
-        return const LogViewerPage();
-      case 9:
         return const CleanupHistoryPage();
+      case 9:
+        return const LogViewerPage();
       case 10:
         return const SettingsPage();
       case 11:
