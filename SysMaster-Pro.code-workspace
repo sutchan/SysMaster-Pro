@@ -14,13 +14,13 @@
     "editor.wordWrap": "on",
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
-      "source.fixAll": true
+      "source.fixAll": "explicit"
     },
     "files.encoding": "utf8",
     "files.eol": "\r\n",
     "files.trimTrailingWhitespace": true,
     "files.insertFinalNewline": true,
-    "dart.flutterSdkPath": "flutter",
+    "dart.flutterSdkPath": "E:\\Program Files\\Flutter",
     "dart.lineLength": 80,
     "dart.formatOnSave": true,
     "dart.analyzeOnSave": true,

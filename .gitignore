@@ -91,25 +91,26 @@ Thumbs.db
 *.resource
 
 # 不要忽略项目配置文件
-!.gitignore
 !.editorconfig
-!*.sln
-!*.csproj
+!.gitignore
 !*.code-workspace
+!*.csproj
+!*.sln
 !docs/
-/.vs
-/android
-/macos
-/web
-/windows
+
+# 常规忽略文件
+*.bak
 *.csproj
 *.lock
-/output
-*.bak
-/.trae
-/test
-build_log.txt
-修复报告.md
 *.zip
-/build
 /.trae
+/.vs
+/android
+/build
+/macos
+/output
+/test
+/web
+/windows
+修复报告*.md
+build_log.txt

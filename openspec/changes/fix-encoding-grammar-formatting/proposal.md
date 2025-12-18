@@ -162,19 +162,19 @@ def fix_encoding(file_path):
         raw_data = f.read()
         result = chardet.detect(raw_data)
         encoding = result['encoding']
-    
+
     # 如果编码不是UTF-8 without BOM，进行转换
     if encoding != 'utf-8' or raw_data.startswith(b'\xef\xbb\xbf'):
         # 读取文件内容
         with open(file_path, 'r', encoding=encoding) as f:
             content = f.read()
-        
+
         # 写入UTF-8 without BOM
         with open(file_path, 'w', encoding='utf-8') as f:
             f.write(content)
-        
+
         return True
-    
+
     return False
 ```
 

@@ -2,22 +2,22 @@
 //  1.0.10
 // : 2025-12-14
 //  Sut
-// : 
+// :
 
-// 
+//
 enum ErrorType {
-  // 
+  //
   fileOperation,
-  // 
+  //
   networkRequest,
   // API
   systemApi,
-  // 
+  //
   dataParsing,
-  // 
+  //
   permission,
   //   resourceNotFound,
-  // 
+  //
   unknown,
 }
 
@@ -36,7 +36,7 @@ class CustomError implements Exception {
   // 解决方案建议
   final String? solution;
 
-  // 构造函�?  const CustomError({
+  // 构造函�?  const CustomError({
     required this.type,
     required this.message,
     this.details,

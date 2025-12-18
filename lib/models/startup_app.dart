@@ -1,21 +1,21 @@
-// 文件�?startup_app.dart
+// 文件名: startup_app.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作�? Sut
-// 描述: 启动应用相关数据模型，包括应用ID、名称、可执行文件路径�?
+// 作者: Sut
+// 描述: 启动应用相关数据模型，包括应用ID、名称、可执行文件路径等
 
 class StartupApp {
   // 应用ID
   final String id;
   // 应用名称
   final String name;
-  // 可执行文件路�?
+  // 可执行文件路径
   final String executable;
   // 是否启用
   final bool isEnabled;
   // 启动参数
   final String arguments;
-  // 注册表路�?
+  // 注册表路径
   final String registryPath;
   // 启动位置
   final String startupLocation;

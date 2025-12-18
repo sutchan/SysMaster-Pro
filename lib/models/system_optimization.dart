@@ -1,7 +1,7 @@
-// 文件�?system_optimization.dart
+// 文件名: system_optimization.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作�? Sut
+// 作者: Sut
 // 描述: 系统优化相关数据模型
 
 // 视觉效果级别枚举
@@ -10,11 +10,12 @@ enum VisualEffectsLevel {
   full,
   // 基本视觉效果
   basic,
-  // 最小视觉效�?
+  // 最小视觉效果
   minimal,
   // 关闭视觉效果
   off,
 }
+
 // 视觉效果设置模型
 class VisualEffectsSettings {
   // 是否启用视觉效果
@@ -25,7 +26,7 @@ class VisualEffectsSettings {
   final bool windowAnimations;
   // 是否启用桌面组合
   final bool desktopComposition;
-  // 是否启用任务栏动�?
+  // 是否启用任务栏动画
   final bool taskbarAnimations;
   // 是否启用平滑滚动
   final bool smoothScrolling;
@@ -126,6 +127,7 @@ class PowerSettings {
     };
   }
 }
+
 // 启动应用模型
 class StartupApp {
   // 应用ID
@@ -136,7 +138,7 @@ class StartupApp {
   final String path;
   // 是否启用
   final bool enabled;
-  // 启动延迟（秒�?
+  // 启动延迟（秒）
   final int delay;
 
   StartupApp({
@@ -174,9 +176,9 @@ class StartupApp {
 class SystemProtectionSettings {
   // 是否启用系统保护
   final bool enabled;
-  // 磁盘空间使用百分�?
+  // 磁盘空间使用百分比
   final int diskSpaceUsage;
-  // 还原点列�?
+  // 还原点列表
   final List<Map<String, dynamic>> restorePoints;
 
   SystemProtectionSettings({
@@ -247,6 +249,7 @@ class SystemSettings {
     };
   }
 }
+
 // 优化建议模型
 class OptimizationSuggestion {
   // 建议ID
@@ -255,9 +258,9 @@ class OptimizationSuggestion {
   final String title;
   // 建议描述
   final String description;
-  // 影响级别�?-5�?
+  // 影响级别(1-5)
   final int impactLevel;
-  // 是否已应�?
+  // 是否已应用
   final bool isApplied;
   // 建议分类
   final String category;
@@ -304,9 +307,9 @@ class OptimizationResult {
   final String message;
   // 优化项目数量
   final int optimizedCount;
-  // 优化前分�?
+  // 优化前分数
   final int beforeScore;
-  // 优化后分�?
+  // 优化后分数
   final int afterScore;
   // 优化时间
   final DateTime timestamp;
@@ -345,19 +348,20 @@ class OptimizationResult {
   }
 }
 
-// 服务状态枚�?
+// 服务状态枚举
 enum ServiceStatus {
-  // 运行�?
+  // 运行中
   running,
-  // 已停�?
+  // 已停止
   stopped,
-  // 已暂�?
+  // 已暂停
   paused,
   // 正在启动
   starting,
   // 正在停止
   stopping,
 }
+
 // 服务启动类型枚举
 enum ServiceStartupType {
   // 自动
@@ -370,7 +374,7 @@ enum ServiceStartupType {
   delayedAutomatic,
 }
 
-// 服务项模�?
+// 服务项模型
 class ServiceItem {
   // 服务ID
   final String id;
@@ -380,7 +384,7 @@ class ServiceItem {
   final String displayName;
   // 服务描述
   final String description;
-  // 服务状�?
+  // 服务状态
   final ServiceStatus status;
   // 服务启动类型
   final ServiceStartupType startupType;
@@ -433,11 +437,12 @@ class ServiceItem {
     };
   }
 }
-// 网络适配器模�?
+
+// 网络适配器模型
 class NetworkAdapter {
-  // 适配器名�?
+  // 适配器名称
   final String name;
-  // 适配器描�?
+  // 适配器描述
   final String description;
   // 是否启用
   final bool isEnabled;
@@ -445,7 +450,7 @@ class NetworkAdapter {
   final List<String> ipAddresses;
   // MAC地址
   final String macAddress;
-  // 连接速度（Mbps�?
+  // 连接速度（Mbps）
   final int speed;
 
   NetworkAdapter({
@@ -481,21 +486,22 @@ class NetworkAdapter {
     };
   }
 }
+
 // 网络信息模型
 class NetworkInfo {
-  // 是否已连�?
+  // 是否已连接
   final bool isConnected;
   // 网络类型
   final String networkType;
-  // 下载速度（Mbps�?
+  // 下载速度（Mbps）
   final double downloadSpeed;
-  // 上传速度（Mbps�?
+  // 上传速度（Mbps）
   final double uploadSpeed;
-  // 延迟（ms�?
+  // 延迟（ms）
   final int latency;
   // 网络评分
   final int score;
-  // 网络适配器列�?
+  // 网络适配器列表
   final List<NetworkAdapter> adapters;
 
   NetworkInfo({

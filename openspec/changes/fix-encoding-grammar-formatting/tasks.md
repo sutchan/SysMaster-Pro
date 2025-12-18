@@ -96,7 +96,7 @@ flowchart TD
         A002 --> A004
         A003 --> A004
     end
-    
+
     subgraph 分析阶段
         A004 --> AN001
         AN001 --> AN002
@@ -110,7 +110,7 @@ flowchart TD
         AN005 --> AN007
         AN006 --> AN007
     end
-    
+
     subgraph 架构阶段
         AN007 --> AR001
         AN007 --> AR002
@@ -121,7 +121,7 @@ flowchart TD
         AR003 --> AR005
         AR004 --> AR005
     end
-    
+
     subgraph 实施阶段
         AR001 --> IM001
         AR001 --> IM002
@@ -136,7 +136,7 @@ flowchart TD
         IM005 --> IM007
         IM006 --> IM007
     end
-    
+
     subgraph 执行阶段
         IM007 --> EX001
         EX001 --> EX002
@@ -147,7 +147,7 @@ flowchart TD
         EX006 --> EX007
         EX007 --> EX008
     end
-    
+
     subgraph 验证阶段
         EX008 --> VA001
         EX008 --> VA002
@@ -164,7 +164,7 @@ flowchart TD
         VA006 --> VA008
         VA007 --> VA008
     end
-    
+
     subgraph 报告阶段
         VA008 --> RE001
         VA008 --> RE002
@@ -173,7 +173,7 @@ flowchart TD
         RE002 --> RE004
         RE003 --> RE004
     end
-    
+
     subgraph 完成阶段
         RE004 --> CO001
         RE004 --> CO002

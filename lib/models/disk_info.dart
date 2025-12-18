@@ -1,20 +1,20 @@
-// 文件�?disk_info.dart
+// 文件名: disk_info.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-04
-// 作�? Sut
+// 作者: Sut
 // 描述: 磁盘信息相关数据类型，包括磁盘基本信息、性能数据、分区信息等
 
-// 磁盘基本信息�?
+// 磁盘基本信息类
 class DiskInfo {
-  // 驱动器盘�?
+  // 驱动器盘符
   final String driveLetter;
   // 磁盘名称
   final String name;
   // 文件系统类型
   final String fileSystem;
-  // 总容�?字节)
+  // 总容量(字节)
   final int totalSize;
-  // 已使用容�?字节)
+  // 已使用容量(字节)
   final int usedSize;
   // 可用容量(字节)
   final int freeSize;
@@ -28,37 +28,37 @@ class DiskInfo {
     required this.totalSize,
     required this.usedSize,
     required this.freeSize,
-  }) : usagePercent = totalSize > 0 ? (usedSize / totalSize) * 100 ? : 0;
+  }) : usagePercent = totalSize > 0 ? (usedSize / totalSize) * 100 : 0;
 }
 
 // 磁盘类型枚举
 enum DiskType {
   hdd, // 机械硬盘
-  ssd, // 固态硬�?
+  ssd, // 固态硬盘
   hybrid, // 混合硬盘
   usb, // USB存储设备
-  network, // 网络驱动�?
+  network, // 网络驱动器
   virtual, // 虚拟磁盘
   unknown, // 未知类型
 }
 
-// 磁盘状态枚�?
+// 磁盘状态枚举
 enum DiskStatus {
   healthy, // 健康
   warning, // 警告
   error, // 错误
-  unknown, // 未知状�?
+  unknown, // 未知状态
 }
 
-// 磁盘性能信息�?
+// 磁盘性能信息类
 class DiskPerformanceInfo {
-  // 驱动器盘�?
+  // 驱动器盘符
   final String driveLetter;
-  // 读取速度(MB/�?
+  // 读取速度(MB/s)
   final double readSpeed;
-  // 写入速度(MB/�?
+  // 写入速度(MB/s)
   final double writeSpeed;
-  // IOPS(每秒输入输出操作�?
+  // IOPS(每秒输入输出操作数)
   final int iops;
   // 使用率百分比
   final double utilization;
@@ -78,17 +78,17 @@ class DiskPerformanceInfo {
   });
 }
 
-// 磁盘分区信息�?
+// 磁盘分区信息类
 class DiskPartition {
-  // 驱动器盘�?
+  // 驱动器盘符
   final String driveLetter;
   // 卷标名称
   final String volumeName;
   // 文件系统类型
   final String fileSystem;
-  // 总容�?字节)
+  // 总容量(字节)
   final int totalSize;
-  // 已使用容�?字节)
+  // 已使用容量(字节)
   final int usedSize;
   // 可用容量(字节)
   final int freeSize;
@@ -108,7 +108,7 @@ class DiskPartition {
 
 // 分区类型枚举
 enum PartitionType {
-  primary, // 主分�?
+  primary, // 主分区
   extended, // 扩展分区
   logical, // 逻辑分区
   recovery, // 恢复分区
@@ -120,7 +120,7 @@ enum PartitionType {
 class LargeFile {
   // 文件路径
   final String path;
-  // 文件�?
+  // 文件名
   final String name;
   // 文件大小(字节)
   final int size;
@@ -135,7 +135,7 @@ class LargeFile {
   });
 }
 
-// 目录大小信息�?
+// 目录大小信息类
 class DirectorySizeInfo {
   // 目录路径
   final String path;
@@ -143,11 +143,11 @@ class DirectorySizeInfo {
   final String name;
   // 目录大小(字节)
   final int size;
-  // 子目录数�?
+  // 子目录数量
   final int subdirectoryCount;
   // 文件数量
   final int fileCount;
-  // 子目录列�?
+  // 子目录列表
   final List<DirectorySizeInfo> children;
   
   DirectorySizeInfo({
@@ -164,7 +164,7 @@ class DirectorySizeInfo {
 class DuplicateFileGroup {
   // 文件大小(字节)
   final int size;
-  // 文件哈希�?
+  // 文件哈希值
   final String hash;
   // 重复文件列表
   final List<LargeFile> files;
@@ -176,13 +176,13 @@ class DuplicateFileGroup {
   });
 }
 
-// 文件类型分布�?
+// 文件类型分布类
 class FileTypeDistribution {
-  // 文件扩展�?
+  // 文件扩展名
   final String extension;
   // 文件类型描述
   final String description;
-  // 总大�?字节)
+  // 总大小(字节)
   final int totalSize;
   // 文件数量
   final int count;
@@ -204,8 +204,8 @@ enum FileTypeCategory {
   image, // 图片
   video, // 视频
   audio, // 音频
-  archive, // 压缩�?
-  executable, // 可执行文�?
+  archive, // 压缩文件
+  executable, // 可执行文件
   system, // 系统文件
   other, // 其他文件
 }

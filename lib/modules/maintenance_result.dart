@@ -21,7 +21,7 @@ class MaintenanceResultManager {
   // 配置选项
   int _resultRetentionDays = 30;
   bool _autoExportReports = false;
-  result_model.ReportFormat _defaultReportFormat = 
+  result_model.ReportFormat _defaultReportFormat =
       result_model.ReportFormat.pdf;
   bool _showOptimizationSuggestions = true;
   int _resultRefreshInterval = 5;
@@ -200,7 +200,7 @@ class MaintenanceResultManager {
       // 生成报告文件路径
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final formatStr = format.toString().split('.').last;
-      final reportPath = 
+      final reportPath =
           '${Directory.current.path}/reports/report_${result.id}_$timestamp.$formatStr';
       // 创建报告目录
       await Directory('${Directory.current.path}/reports')

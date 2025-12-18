@@ -1,8 +1,8 @@
-// 文件�? task_scheduler.dart
+// 文件名: task_scheduler.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-14
-// 作�? Sut
-// 描述: 任务调度器模�?
+// 作者: Sut
+// 描述: 任务调度器模型
 import 'package:flutter/material.dart'; // TimeOfDay
 
 /// 任务调度类型枚举
@@ -10,28 +10,28 @@ enum TaskScheduleType {
   daily, // 每天
   weekly, // 每周
   monthly, // 每月
-  once, // 一�?
-  onLogon, // 登录�?
-  onStartup, // 启动�?
+  once, // 一次
+  onLogon, // 登录时
+  onStartup, // 启动时
 }
 
-/// 任务执行日枚�?
+/// 任务执行日枚举
 enum TaskDay {
   monday, // 星期一
-  tuesday, // 星期�?
-  wednesday, // 星期�?
-  thursday, // 星期�?
-  friday, // 星期�?
-  saturday, // 星期�?
-  sunday, // 星期�?
+  tuesday, // 星期二
+  wednesday, // 星期三
+  thursday, // 星期四
+  friday, // 星期五
+  saturday, // 星期六
+  sunday, // 星期日
 }
 
 /// 任务调度模型
 class TaskSchedule {
   final TaskScheduleType type; // 调度类型
-  final List<TaskDay> days; // 每周执行的日�?
+  final List<TaskDay> days; // 每周执行的日期
   final TimeOfDay time; // 执行时间
-  final int monthDay; // 每月执行的日�?
+  final int monthDay; // 每月执行的日期
   final bool runAsAdministrator; // 是否以管理员身份运行
   final String? executionWindow; // 执行窗口
   final String? repeatInterval; // 重复间隔
@@ -48,7 +48,7 @@ class TaskSchedule {
     this.stopAfterDuration,
   });
 
-  /// �?JSON 构建 TaskSchedule 对象
+  /// 从JSON构建 TaskSchedule 对象
   factory TaskSchedule.fromJson(Map<String, dynamic> json) {
     return TaskSchedule(
       type: TaskScheduleType.values.byName(json['type']),
@@ -65,7 +65,7 @@ class TaskSchedule {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'type': type.name,
@@ -83,23 +83,23 @@ class TaskSchedule {
   }
 }
 
-/// 任务执行状态枚�?
+/// 任务执行状态枚举
 enum TaskExecutionStatus {
-  pending, // 待执�?
-  running, // 运行�?
-  completed, // 已完�?
+  pending, // 待执行
+  running, // 运行中
+  completed, // 已完成
   failed, // 失败
-  canceled, // 已取�?
-  skipped, // 已跳�?
+  canceled, // 已取消
+  skipped, // 已跳过
 }
 
 /// 任务执行结果模型
 class TaskExecutionResult {
   final String id; // 结果 ID
   final String taskId; // 任务 ID
-  final DateTime startTime; // 开始时�?
+  final DateTime startTime; // 开始时间
   final DateTime? endTime; // 结束时间
-  final TaskExecutionStatus status; // 执行状�?
+  final TaskExecutionStatus status; // 执行状态
   final String? resultMessage; // 结果消息
   final int? exitCode; // 退出码
   final String? logPath; // 日志路径
@@ -117,7 +117,7 @@ class TaskExecutionResult {
     this.metrics,
   });
 
-  /// �?JSON 构建 TaskExecutionResult 对象
+  /// 从JSON构建 TaskExecutionResult 对象
   factory TaskExecutionResult.fromJson(Map<String, dynamic> json) {
     return TaskExecutionResult(
       id: json['id'],
@@ -132,7 +132,7 @@ class TaskExecutionResult {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换�?JSON 格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -152,7 +152,7 @@ class TaskExecutionResult {
 class TaskDependency {
   final String taskId; // 依赖任务 ID
   final bool waitForCompletion; // 是否等待完成
-  final bool continueOnFailure; // 失败时是否继�?
+  final bool continueOnFailure; // 失败时是否继续
 
   TaskDependency({
     required this.taskId,
@@ -160,7 +160,7 @@ class TaskDependency {
     this.continueOnFailure = false,
   });
 
-  /// �?JSON 构建 TaskDependency 对象
+  /// 从JSON构建 TaskDependency 对象
   factory TaskDependency.fromJson(Map<String, dynamic> json) {
     return TaskDependency(
       taskId: json['taskId'],
@@ -169,7 +169,7 @@ class TaskDependency {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换�?JSON 格式
   Map<String, dynamic> toJson() {
     return {
       'taskId': taskId,
@@ -179,17 +179,17 @@ class TaskDependency {
   }
 }
 
-/// 任务触发器模�?
+/// 任务触发器模型
 class TaskTrigger {
-  final String type; // 触发器类�?
-  final Map<String, dynamic> parameters; // 触发器参�?
+  final String type; // 触发器类型
+  final Map<String, dynamic> parameters; // 触发器参数
 
   TaskTrigger({
     required this.type,
     required this.parameters,
   });
 
-  /// �?JSON 构建 TaskTrigger 对象
+  /// 从JSON构建 TaskTrigger 对象
   factory TaskTrigger.fromJson(Map<String, dynamic> json) {
     return TaskTrigger(
       type: json['type'],
@@ -197,7 +197,7 @@ class TaskTrigger {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换�?JSON 格式
   Map<String, dynamic> toJson() {
     return {
       'type': type,
@@ -213,7 +213,7 @@ class ScheduledTask {
   final String description; // 任务描述
   final bool enabled; // 是否启用
   final TaskSchedule schedule; // 任务调度
-  final List<TaskTrigger> triggers; // 任务触发�?
+  final List<TaskTrigger> triggers; // 任务触发器
   final List<TaskDependency> dependencies; // 任务依赖
   final String action; // 执行动作
   final String? arguments; // 动作参数
@@ -244,7 +244,7 @@ class ScheduledTask {
     this.lastExecutionResult,
   });
 
-  /// �?JSON 构建 ScheduledTask 对象
+  /// 从JSON构建 ScheduledTask 对象
   factory ScheduledTask.fromJson(Map<String, dynamic> json) {
     return ScheduledTask(
       id: json['id'],
@@ -266,7 +266,7 @@ class ScheduledTask {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换�?JSON 格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -294,7 +294,7 @@ class TaskExecutionLog {
   final String id; // 日志 ID
   final String taskId; // 任务 ID
   final String executionId; // 执行 ID
-  final DateTime timestamp; // 时间�?
+  final DateTime timestamp; // 时间戳
   final String level; // 日志级别
   final String message; // 日志消息
   final String? details; // 日志详情
@@ -309,7 +309,7 @@ class TaskExecutionLog {
     this.details,
   });
 
-  /// �?JSON 构建 TaskExecutionLog 对象
+  /// 从JSON构建 TaskExecutionLog 对象
   factory TaskExecutionLog.fromJson(Map<String, dynamic> json) {
     return TaskExecutionLog(
       id: json['id'],
@@ -322,7 +322,7 @@ class TaskExecutionLog {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换�?JSON 格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -352,7 +352,7 @@ class TaskCategory {
     this.taskCount = 0,
   });
 
-  /// �?JSON 构建 TaskCategory 对象
+  /// 从JSON构建 TaskCategory 对象
   factory TaskCategory.fromJson(Map<String, dynamic> json) {
     return TaskCategory(
       id: json['id'],
@@ -363,7 +363,7 @@ class TaskCategory {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换�?JSON 格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -375,19 +375,19 @@ class TaskCategory {
   }
 }
 
-/// 任务优先级枚�?
+/// 任务优先级枚举
 enum TaskPriority {
   low, // 低优先级
-  normal, // 正常优先�?
+  normal, // 正常优先级
   high, // 高优先级
   critical, // 紧急优先级
 }
 
-/// 任务执行上下文模�?
+/// 任务执行上下文模型
 class TaskExecutionContext {
   final String executionId; // 执行 ID
   final String taskId; // 任务 ID
-  final DateTime startTime; // 开始时�?
+  final DateTime startTime; // 开始时间
   final Map<String, dynamic> environment; // 环境变量
   final Map<String, dynamic> parameters; // 执行参数
   final String workingDirectory; // 工作目录
@@ -401,7 +401,7 @@ class TaskExecutionContext {
     required this.workingDirectory,
   });
 
-  /// �?JSON 构建 TaskExecutionContext 对象
+  /// 从JSON构建 TaskExecutionContext 对象
   factory TaskExecutionContext.fromJson(Map<String, dynamic> json) {
     return TaskExecutionContext(
       executionId: json['executionId'],
@@ -413,7 +413,7 @@ class TaskExecutionContext {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换�?JSON 格式
   Map<String, dynamic> toJson() {
     return {
       'executionId': executionId,
