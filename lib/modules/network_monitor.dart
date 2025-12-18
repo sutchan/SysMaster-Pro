@@ -1,8 +1,8 @@
-// 文件�?network_monitor.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-14
-// 作�? Sut
-// 描述: 网络监控模块服务�?
+// 网络监控模块
+// 文件版本: 1.0.13
+// 更新日期: 2025-12-18
+// 作者: Sut
+// 功能: 监控网络活动
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

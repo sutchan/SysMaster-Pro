@@ -1,10 +1,13 @@
 // 进程管理模块
-// 文件版本: 1.0.10
-// 更新日期: 2025-12-17
+// 文件版本: 1.0.13
+// 更新日期: 2025-12-18
 // 作者: Sut
 // 功能: 管理和监控 Windows 系统中的进程
 
 import 'dart:async';
+import 'dart:io';
+
+// 修复dart:io导入，添加Process类支持
 
 /// 进程优先级枚举
 enum ProcessPriority {
@@ -862,7 +865,7 @@ class ProcessManagerService {
         ],
         runInShell: true,
       );
-      
+
       return result.exitCode == 0;
     } catch (e) {
       print('暂停进程失败: $e');
@@ -882,7 +885,7 @@ class ProcessManagerService {
         ],
         runInShell: true,
       );
-      
+
       return result.exitCode == 0;
     } catch (e) {
       print('恢复进程失败: $e');

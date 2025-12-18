@@ -1,8 +1,8 @@
-// 文件�?system_optimizer.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-14
-// 作�? Sut
-// 描述: 系统优化模块，用于优化系统配置和性能
+// 系统优化模块
+// 文件版本: 1.0.13
+// 更新日期: 2025-12-18
+// 作者: Sut
+// 功能: 优化系统配置和性能
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';

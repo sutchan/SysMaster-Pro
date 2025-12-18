@@ -1,8 +1,8 @@
-// 文件�?system_cleaner.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-14
-// 作�? Sut
-// 描述: 系统清理模块，用于清理系统垃圾文件和优化磁盘空间
+// 系统清理模块
+// 文件版本: 1.0.13
+// 更新日期: 2025-12-18
+// 作者: Sut
+// 功能: 清理系统垃圾文件和优化磁盘空间
 import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';

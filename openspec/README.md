@@ -1,6 +1,6 @@
 SysMaster-Pro OpenSpec 指南
 
-*更新日期：2025-12-17*
+*更新日期：2025-12-18*
 
 ## 项目概述
 
@@ -37,9 +37,6 @@ SysMaster-Pro 是一个专注于 Windows 系统的专业性能及编码优化工
 - [archive-docs-to-openspec](changes/archive-docs-to-openspec/proposal.md) - 将docs嵌入到openspec并存档提案
 - [create-full-review-proposal](changes/create-full-review-proposal/proposal.md) - 创建完整项目审查提案
 - [embed-docs-in-openspec](changes/embed-docs-in-openspec/proposal.md) - 嵌入docs到openspec提案
-- [fix-file-encoding](changes/fix-file-encoding/proposal.md) - 修复文件编码提案
-- [fix-openspec-structure](changes/fix-openspec-structure/proposal.md) - 修复openspec结构提案
-- [remove-docs-directory](changes/remove-docs-directory/proposal.md) - 删除docs目录提案
 - [review-complete-project](changes/review-complete-project/proposal.md) - 审查完整项目提案
 - [review-docs-embedding](changes/review-docs-embedding/proposal.md) - 审查文件嵌入提案
 
