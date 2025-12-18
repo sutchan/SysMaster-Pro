@@ -1,46 +1,50 @@
-// 文件�?network_monitor_service.dart
+// 文件: network_monitor_service.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-02
-// 作�? Sut
-// 描述: 网络监控服务，用于监控网络速度、流量、连接和适配�?
+// 更新日期: 2025-12-18
+// 作者: Sut
+// 描述: 网络监控服务，用于监控网络速度、流量、连接和适配器
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import '../models/network_info.dart';
 import '../modules/log_manager.dart';
-// 网络监控服务锛岀敤浜庣洃鎺拰绠悊网络杩炴�?
-// 实现浜嗗崟渚嬫寮�? 鎻愪緵网络速度銆佹祦閲忋佽繛鎺拰閫傞厤鍣殑监控鍔熻�?
+
+// 网络监控服务，用于监控和管理网络连接
+// 实现了单例模式，提供网络速度、流量、连接和适配器的监控功能
 class NetworkMonitorService {
-  // 鍗曚緥实�?
+  // 单例实例
   static final NetworkMonitorService _instance =
       NetworkMonitorService._internal();
   factory NetworkMonitorService() => _instance;
   NetworkMonitorService._internal();
-  // 速度更新闂撮殧锛堟绉掞級
+  // 速度更新间隔（毫秒）
   static const int _speedUpdateInterval = 1000;
-  // 网络娴侀噺缁熻鍙橀�?
+  // 网络流量统计数据
   int _lastUploadBytes = 0;
   int _lastDownloadBytes = 0;
   DateTime _lastUpdateTime = DateTime.now();
-  // 网络速度娴佹帶鍒跺櫒
+  // 网络速度流控制器
   final StreamController<NetworkSpeed> _networkSpeedController =
       StreamController<NetworkSpeed>.broadcast();
-  // 速度更新瀹氭椂器
+  // 速度更新定时器
   Timer? _speedUpdateTimer;
-  // 网络速度娴侊, 澶栭儴鍙闃呰幏鍙栧疄鏃剁綉缁滈熷�?  Stream<NetworkSpeed> get networkSpeedStream => _networkSpeedController.stream;
-  // 鑾峰彇褰撳墠网络速度
-  // 返回上传鍜屼笅杞介熷害锛屽崟浣嶄负KB/s
+  // 网络速度流，外部可以获取实时网络速度
+  Stream<NetworkSpeed> get networkSpeedStream => _networkSpeedController.stream;
+  // 获取当前网络速度
+  // 返回上传和下载速度，单位为KB/s
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
       final now = DateTime.now();
       final elapsed = now.difference(_lastUpdateTime).inMilliseconds / 1000.0;
-      // 使用PowerShell鑾峰彇网络閫傞厤鍣粺璁俊�?      final result = await Process.run('powershell', [
+      // 使用PowerShell获取网络适配器统计信息
+      final result = await Process.run('powershell', [
         '-Command',
         'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
       ]);
       final output = result.stdout.toString().trim();
       if (output.isNotEmpty) {
-        // 瑙瀽JSON杈撳�?        final adapters = jsonDecode(output) as List;
+        // 解析JSON数据
+        final adapters = jsonDecode(output) as List;
         int totalUploadBytes = 0;
         int totalDownloadBytes = 0;
         for (final adapter in adapters) {
@@ -48,7 +52,7 @@ class NetworkMonitorService {
           totalUploadBytes += adapterMap['SentBytes'] as int;
           totalDownloadBytes += adapterMap['ReceivedBytes'] as int;
         }
-        // 璁畻速度
+        // 计算速度
         final uploadSpeed = (_lastUploadBytes == 0)
             ? 0.0
             : (totalUploadBytes - _lastUploadBytes) / elapsed / 1024.0;
@@ -64,7 +68,7 @@ class NetworkMonitorService {
           timestamp: now,
         );
       }
-      // 濡傛灉鑾峰彇错误锛岃繑鍥為粯�?
+      // 如果获取失败，返回默认值
       return NetworkSpeed(
         downloadSpeed: 0,
         uploadSpeed: 0,
@@ -72,8 +76,8 @@ class NetworkMonitorService {
       );
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('鑾峰彇网络速度错误: $e', 'NetworkMonitorService');
-      // 发生閿欒鏃惰繑鍥為粯�?
+      await logManager.logError('获取网络速度错误: $e', 'NetworkMonitorService');
+      // 发生错误时返回默认值
       return NetworkSpeed(
         downloadSpeed: 0,
         uploadSpeed: 0,
@@ -81,18 +85,19 @@ class NetworkMonitorService {
       );
     }
   }
-  // 鑾峰彇网络娴侀噺缁�?
-  // 鏍规嵁鎸囧畾时间鑼冨洿返回网络鎬绘祦�?
+
+  // 获取网络流量统计
+  // 根据指定时间范围返回网络总流量
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
-      // 使用PowerShell鑾峰彇网络閫傞厤鍣粺璁俊�?
+      // 使用PowerShell获取网络适配器统计信息
       final result = await Process.run('powershell', [
         '-Command',
         'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
       ]);
       final output = result.stdout.toString().trim();
       if (output.isNotEmpty) {
-        // 瑙瀽JSON杈撳�?
+        // 解析JSON数据
         final adapters = jsonDecode(output) as List;
         int totalUpload = 0;
         int totalDownload = 0;
@@ -107,7 +112,7 @@ class NetworkMonitorService {
           timestamp: DateTime.now(),
         );
       }
-      // 濡傛灉鑾峰彇错误锛岃繑鍥為粯�?
+      // 如果获取失败，返回默认值
       return NetworkTraffic(
         totalDownload: 0,
         totalUpload: 0,
@@ -115,8 +120,8 @@ class NetworkMonitorService {
       );
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('鑾峰彇网络娴侀噺错�? $e', 'NetworkMonitorService');
-      // 发生閿欒鏃惰繑鍥為粯�?
+      await logManager.logError('获取网络流量错误: $e', 'NetworkMonitorService');
+      // 发生错误时返回默认值
       return NetworkTraffic(
         totalDownload: 0,
         totalUpload: 0,
@@ -124,6 +129,7 @@ class NetworkMonitorService {
       );
     }
   }
+
   // 鑾峰彇网络杩炴帴鍒楄
   // 返回褰撳墠系统鎵鏈夌綉缁滆繛鎺俊�?
   Future<List<NetworkConnection>> getNetworkConnections() async {
@@ -165,8 +171,8 @@ class NetworkMonitorService {
             processName: processName,
             processId: connection['OwningProcess'] as int,
             status: ConnectionStatus.established,
-            startTime: DateTime.now().subtract(
-                const Duration(minutes: 5)), // 鏆傛椂使用褰撳墠时间鍑忓�?鍒嗛挓锛屽悗缁皢鑾峰彇鐪熷疄鐨勮繛鎺缓绔嬫椂�?
+            startTime: DateTime.now().subtract(const Duration(
+                minutes: 5)), // 鏆傛椂使用褰撳墠时间鍑忓�?鍒嗛挓锛屽悗缁皢鑾峰彇鐪熷疄鐨勮繛鎺缓绔嬫椂�?
           ));
         }
       }
@@ -178,11 +184,12 @@ class NetworkMonitorService {
       return [];
     }
   }
-  // 鑾峰彇网络閫傞厤鍣垪�?
-  // 返回褰撳墠系统鎵鏈夌綉缁滈傞厤鍣俊鎭
+
+  // 获取网络适配器列表
+  // 返回当前系统所有网络适配器信息
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
-      // 使用PowerShell鑾峰彇网络閫傞厤鍣俊�?
+      // 使用PowerShell获取网络适配器信息
       final result = await Process.run('powershell', [
         '-Command',
         'Get-NetAdapter | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, MediaType | ConvertTo-Json'
@@ -193,7 +200,7 @@ class NetworkMonitorService {
         final adapterList = jsonDecode(output) as List;
         for (int i = 0; i < adapterList.length; i++) {
           final adapter = adapterList[i] as Map<String, dynamic>;
-          // 鑾峰彇IP鍦板潃信�?
+          // 获取IP地址信息
           final ipResult = await Process.run('powershell', [
             '-Command',
             "Get-NetIPAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object IPAddress, PrefixLength | ConvertTo-Json"
@@ -204,7 +211,7 @@ class NetworkMonitorService {
           if (ipOutput.isNotEmpty) {
             final ipInfo = jsonDecode(ipOutput) as Map<String, dynamic>;
             ipAddresses.add(ipInfo['IPAddress'] as String);
-            // 璁畻瀛愮綉鎺�?
+            // 计算子网掩码
             final prefixLength = ipInfo['PrefixLength'] as int;
             final mask = List.filled(32, 0);
             for (int j = 0; j < prefixLength; j++) {
@@ -213,7 +220,7 @@ class NetworkMonitorService {
             subnetMask =
                 '${mask.sublist(0, 8).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(8, 16).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(16, 24).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(24, 32).fold(0, (a, b) => (a << 1) | b)}';
           }
-          // 鑾峰彇榛樿缃戝叧
+          // 获取默认网关
           final gatewayResult = await Process.run('powershell', [
             '-Command',
             "Get-NetRoute -InterfaceAlias '${adapter['Name']}' -DestinationPrefix '0.0.0.0/0' | Select-Object NextHop | ConvertTo-Json"
@@ -225,7 +232,7 @@ class NetworkMonitorService {
                 jsonDecode(gatewayOutput) as Map<String, dynamic>;
             defaultGateway = gatewayInfo['NextHop'] as String;
           }
-          // 鑾峰彇DNS服务�?
+          // 获取DNS服务器
           final dnsResult = await Process.run('powershell', [
             '-Command',
             "Get-DnsClientServerAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object ServerAddresses | ConvertTo-Json"
@@ -240,7 +247,7 @@ class NetworkMonitorService {
             id: (i + 1).toString(),
             name: adapter['Name'] as String,
             description: adapter['InterfaceDescription'] as String,
-            macAddress: adapter['MacAddress'] as String ?? ''
+            macAddress: adapter['MacAddress'] as String,
             ipAddresses: ipAddresses,
             subnetMask: subnetMask,
             defaultGateway: defaultGateway,
@@ -249,59 +256,61 @@ class NetworkMonitorService {
                 ? AdapterStatus.enabled
                 : AdapterStatus.disabled,
             speed: int.tryParse((adapter['LinkSpeed'] as String)
-                    .replaceAll(RegExp(r'[^0-9]'), ''))
-                ?? 0,
-            isWireless:
-                (adapter['MediaType'] as String).contains('Wireless')
-                    ? true
-                    : false,
+                    .replaceAll(RegExp(r'[^0-9]'), '')) ??
+                0,
+            isWireless: (adapter['MediaType'] as String).contains('Wireless')
+                ? true
+                : false,
           ));
         }
       }
       return adapters;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('鑾峰彇网络閫傞厤鍣璐 $e', 'NetworkMonitorService');
-      // 发生閿欒鏃惰繑鍥炵鍒�?
+      await logManager.logError('获取网络适配器错误: $e', 'NetworkMonitorService');
+      // 发生错误时返回空列表
       return [];
     }
   }
-  // 鍏抽棴网络杩炴帴
-  // 鏍规嵁杩炴帴信息鍏抽棴鎸囧畾鐨勭綉缁滆繛�?
+
+  // 关闭网络连接
+  // 根据连接信息关闭指定的网络连接
   Future<bool> closeConnection(NetworkConnection connection) async {
     try {
-      // 鍚庣画灏嗛氳繃Windows API鍏抽棴鐪熷疄网络杩炴�?
-      // 鐩墠使用妯嫙实现锛屽悗缁皢閫氳繃ffi璋冪敤Windows API
+      // 后续将通过Windows API关闭真实网络连接
+      // 目前使用模拟实现，后续将通过ffi调用Windows API
       final logManager = LogManager();
       await logManager.logInfo(
-          '鍏抽棴网络杩炴帴: ${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}',
+          '关闭网络连接: ${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}',
           'NetworkMonitorService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('鍏抽棴网络杩炴帴错误: $e', 'NetworkMonitorService');
+      await logManager.logError('关闭网络连接错误: $e', 'NetworkMonitorService');
       return false;
     }
   }
-  // 鍚敤鎴栫鐢綉缁滈傞厤�?
-  // 鏍规嵁閫傞厤鍣D设置閫傞厤鍣殑鍚敤状�?
+
+  // 启用或禁用网络适配器
+  // 根据适配器ID设置适配器的启用状态
   Future<bool> setAdapterEnabled(String adapterId, bool enabled) async {
     try {
-      // 鍚庣画灏嗛氳繃Windows API鍚敤鎴栫鐢湡瀹炵綉缁滈傞厤器
-      // 鐩墠使用妯嫙实现锛屽悗缁皢閫氳繃ffi璋冪敤Windows API
+      // 后续将通过Windows API启用或禁用真实网络适配器
+      // 目前使用模拟实现，后续将通过ffi调用Windows API
       final logManager = LogManager();
       await logManager.logInfo(
-          '${enabled  '鍚敤' : '绂佺�?}网络閫傞厤器 $adapterId', 'NetworkMonitorService');
+          '${enabled ? '启用' : '禁用'}网络适配器 $adapterId', 'NetworkMonitorService');
       return true;
     } catch (e) {
       final logManager = LogManager();
       await logManager.logError(
-          '${enabled  '鍚敤' : '绂佺�?}网络閫傞厤鍣�?$e', 'NetworkMonitorService');
+          '${enabled ? '启用' : '禁用'}网络适配器错误: $e', 'NetworkMonitorService');
       return false;
     }
   }
-  // 寮濮嬬綉缁滅洃鎺
-  // 启动瀹氭椂鍣, 瀹氭湡更新网络速度骞堕氳繃娴佸箍鎾
+
+  // 开始网络监控
+  // 启动定时器，定期更新网络速度并通过流推送
   void startMonitoring() {
     if (_speedUpdateTimer != null && _speedUpdateTimer!.isActive) {
       return;
@@ -312,13 +321,15 @@ class NetworkMonitorService {
       _networkSpeedController.add(speed);
     });
   }
+
   // 停止网络监控
-  // 取消瀹氭椂鍣, 停止更新网络速度
+  // 取消定时器，停止更新网络速度
   void stopMonitoring() {
-    _speedUpdateTimer.cancel();
+    _speedUpdateTimer?.cancel();
   }
-  // 释放璧勬�?
-  // 鍏抽棴瀹氭椂鍣拰娴佹帶鍒跺櫒锛岄槻姝唴瀛樻硠婕
+
+  // 释放资源
+  // 关闭定时器和流控制器，防止内存泄漏
   void dispose() {
     stopMonitoring();
     _networkSpeedController.close();
