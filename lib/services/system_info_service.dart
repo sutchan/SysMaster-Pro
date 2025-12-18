@@ -34,9 +34,9 @@ class SystemInfoService {
       final uptime = await getUptime();
       final uptimeStr = '${uptime.inHours}h ${uptime.inMinutes % 60}m';
       return {
-        'osName': osInfo['Caption']  'Windows',
-        'osVersion': osInfo['Version']  'Unknown',
-        'architecture': osInfo['OSArchitecture']  'x64',
+        'osName': osInfo['Caption'] ?? 'Windows',
+        'osVersion': osInfo['Version'] ?? 'Unknown',
+        'architecture': osInfo['OSArchitecture'] ?? 'x64',
         'uptime': uptimeStr,
       };
     } catch (e) {
@@ -68,9 +68,11 @@ class SystemInfoService {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
           if (currentDisk != null && currentDisk.containsKey('DeviceID')) {
-            // 处理褰撳墠磁盘信�?            final driveLetter = currentDisk['DeviceID']!;
+            // 处理当前磁盘信息
+            final driveLetter = currentDisk['DeviceID']!;
             final fileSystem = currentDisk['FileSystem'] ?? '';
-            // 瑙瀽磁盘瀹归噺信�?            final totalSizeStr = currentDisk['Size'] ?? '0';
+            // 解析磁盘大小信息
+            final totalSizeStr = currentDisk['Size'] ?? '0';
             final freeSpaceStr = currentDisk['FreeSpace'] ?? '0';
             final totalSize = int.tryParse(totalSizeStr) ?? 0;
             final freeSize = int.tryParse(freeSpaceStr) ?? 0;

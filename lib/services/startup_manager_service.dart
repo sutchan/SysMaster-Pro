@@ -175,8 +175,9 @@ class StartupManagerService {
       final valueName = app.name;
       // Build full command string
       final fullCommand = app.arguments.isNotEmpty
-           '"${app.executable}" ${app.arguments}'
+          ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
+      // Add registry entry
       // Add registry entry
       final result = await runExecutableArguments(
         'reg',
@@ -194,7 +195,6 @@ class StartupManagerService {
         runInShell: true,
       );
       return result.exitCode == 0;
-          return false;
     } catch (e) {
       await _logManager.logError('Failed to enable startup app ${app.name}: $e',
           'StartupManagerService');
@@ -250,7 +250,7 @@ class StartupManagerService {
       final valueName = app.name;
       // Build full command string
       final fullCommand = app.arguments.isNotEmpty
-           '"${app.executable}" ${app.arguments}'
+          ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
       // Add registry entry
       final result = await runExecutableArguments(

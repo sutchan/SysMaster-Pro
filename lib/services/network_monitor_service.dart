@@ -240,20 +240,21 @@ class NetworkMonitorService {
             id: (i + 1).toString(),
             name: adapter['Name'] as String,
             description: adapter['InterfaceDescription'] as String,
-            macAddress: adapter['MacAddress'] as String  '',
+            macAddress: adapter['MacAddress'] as String ?? ''
             ipAddresses: ipAddresses,
             subnetMask: subnetMask,
             defaultGateway: defaultGateway,
             dnsServers: dnsServers,
             status: adapter['Status'] == 'Up'
-                 AdapterStatus.enabled
+                ? AdapterStatus.enabled
                 : AdapterStatus.disabled,
             speed: int.tryParse((adapter['LinkSpeed'] as String)
                     .replaceAll(RegExp(r'[^0-9]'), ''))
-                0,
+                ?? 0,
             isWireless:
                 (adapter['MediaType'] as String).contains('Wireless')
-                    false,
+                    ? true
+                    : false,
           ));
         }
       }

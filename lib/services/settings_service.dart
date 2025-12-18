@@ -41,10 +41,10 @@ class SettingsService {
         final content = await file.readAsString();
         final json = jsonDecode(content);
         final settings = AppSettings.fromJson(json);
-        await _logManager.logInfo('加载设置鎴愬?, 'SettingsService');
+        await _logManager.logInfo('加载设置成功', 'SettingsService');
         return settings;
       } else {
-        await _logManager.logInfo('设置文件涓嶅瓨鍦, 使用榛樿设置', 'SettingsService');
+        await _logManager.logInfo('设置文件不存在，使用默认设置', 'SettingsService');
         return AppSettings.defaultSettings();
       }
     } catch (e) {
@@ -62,7 +62,7 @@ class SettingsService {
       final json = settings.toJson();
       final content = jsonEncode(json);
       await file.writeAsString(content);
-      await _logManager.logInfo('保存设置鎴愬?, 'SettingsService');
+      await _logManager.logInfo('保存设置成功', 'SettingsService');
       return true;
     } catch (e) {
       await _logManager.logError('保存设置错误: $e', 'SettingsService');
@@ -76,7 +76,7 @@ class SettingsService {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
     } catch (e) {
-      await _logManager.logError('閲嶇疆设置错? $e', 'SettingsService');
+      await _logManager.logError('重置设置错误: $e', 'SettingsService');
       return false;
     }
   }
@@ -87,7 +87,7 @@ class SettingsService {
       final file = File(filePath);
       return await file.exists();
     } catch (e) {
-      await _logManager.logError('妫鏌缃枃浠跺瓨鍦?$e', 'SettingsService');
+      await _logManager.logError('检查设置文件存在错误: $e', 'SettingsService');
       return false;
     }
   }
@@ -102,7 +102,7 @@ class SettingsService {
       }
       return 0;
     } catch (e) {
-      await _logManager.logError('鑾峰彇设置文件澶皬错? $e', 'SettingsService');
+      await _logManager.logError('获取设置文件大小错误: $e', 'SettingsService');
       return 0;
     }
   }

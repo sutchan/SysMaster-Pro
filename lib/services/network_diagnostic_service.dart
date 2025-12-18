@@ -1,48 +1,58 @@
-// 文件�?network_diagnostic_service.dart
+// 文件: network_diagnostic_service.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-03
-// 作�? Sut
-// 描述: 网络璇婃柇服务锛岀敤浜庢墽琛孭ing测试銆侀熷害测试鍜岀綉缁滈厤缃鏌
+// 更新日期: 2025-12-18
+// 作者: Sut
+// 描述: 网络诊断服务，用于执行Ping测试、速度测试和网络配置检查
 import 'dart:async';
 import '../models/network_info.dart';
 import '../modules/log_manager.dart';
-// 网络璇婃柇服务锛岀敤浜庢墽琛孭ing测试銆侀熷害测试鍜岀綉缁滈厤缃鏌
-// 实现浜嗗崟渚嬫寮�? 鎻愪緵鍏潰鐨勭綉缁滆瘖鏂姛鑳
+
+/// 网络诊断服务，用于执行Ping测试、速度测试和网络配置检查
+/// 实现了单例模式，提供全面的网络诊断功能
 class NetworkDiagnosticService {
-  // 鍗曚緥实�?
+  /// 单例实例
   static final NetworkDiagnosticService _instance =
       NetworkDiagnosticService._internal();
-  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实�?
+
+  /// 工厂构造函数, 返回单例实例
   factory NetworkDiagnosticService() => _instance;
-  // 绉佹湁鏋勯犲嚱鏁
+
+  /// 私有构造函数
   NetworkDiagnosticService._internal();
-  // 鏃織绠悊鍣疄�?
+
+  /// 日志管理器实例
   final LogManager _logManager = LogManager();
-  // �?Ping 测试锛屾鏌綉缁滆繛閫氭拰寤惰�?
-  // 参数:
-  // - host: 瑕佹祴璇曠殑涓绘満鍦板�?
-  // - count: 鍙戦佺殑数据鍖呮暟閲�? 榛樿涓涓
-  // 返回:
-  // - PingResult: 包含Ping测试结果鐨勫�?
+
+  /// Ping 测试，检测网络连通性和延迟
+  /// 参数:
+  /// - host: 要测试的目标主机地址
+  /// - count: 发送的数据包数量，默认4个
+  /// 返回:
+  /// - PingResult: 包含Ping测试结果的对象
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
       await _logManager.logInfo(
-          '寮濮嬫墽琛孭ing测试: $host, 数据鍖呮暟閲 $count', 'NetworkDiagnosticService');
+          '开始执行Ping测试: $host, 数据包数量 $count', 'NetworkDiagnosticService');
       final startTime = DateTime.now();
-      // 妯嫙Ping测试结果锛堝悗缁皢閫氳繃Windows API实现鐪熷疄Ping�?
+
+      // 模拟Ping测试结果（后续将通过Windows API实现真实Ping功能）
       int receivedCount =
-          count - (DateTime.now().millisecondsSinceEpoch % 2); // 妯嫙0鎴涓涪鍖
+          count - (DateTime.now().millisecondsSinceEpoch % 2); // 模拟0或1个丢包
       int lostCount = count - receivedCount;
       double lossRate = (lostCount / count) * 100;
-      // 生成妯嫙寤惰繜数�?
+
+      // 生成模拟延迟数据
       double minLatency = 10.0 + (DateTime.now().millisecondsSinceEpoch % 20);
       double maxLatency =
           minLatency + 30.0 + (DateTime.now().millisecondsSinceEpoch % 50);
       double avgLatency = (minLatency + maxLatency) / 2;
       double jitter = (maxLatency - minLatency) / 3;
+
       final endTime = DateTime.now();
-      // 妯嫙Ping测试寤惰�?
+
+      // 模拟Ping测试延迟
       await Future.delayed(Duration(milliseconds: count * 100));
+
       final result = PingResult(
         host: host,
         packetCount: count,
@@ -56,9 +66,11 @@ class NetworkDiagnosticService {
         startTime: startTime,
         endTime: endTime,
       );
+
       await _logManager.logInfo(
-          'Ping测试瀹屾�? $host, 骞冲潎寤惰繜: ${avgLatency.toStringAsFixed(1)}ms, 涓寘�?${lossRate.toStringAsFixed(1)}%',
+          'Ping测试完成 $host, 平均延迟: ${avgLatency.toStringAsFixed(1)}ms, 丢包率 ${lossRate.toStringAsFixed(1)}%',
           'NetworkDiagnosticService');
+
       return result;
     } catch (e) {
       await _logManager.logError('Ping测试错误: $e', 'NetworkDiagnosticService');
@@ -77,14 +89,16 @@ class NetworkDiagnosticService {
       );
     }
   }
-  // 测试网络下载鍜屼笂浼犻熷�?
-  // 返回:
-  // - SpeedTestResult: 包含下载速度銆佷笂浼犻熷害銆佸欢杩熷拰鎶栧姩鐨勬祴璇曠粨�?
+
+  /// 测试网络下载和上传速度
+  /// 返回:
+  /// - SpeedTestResult: 包含下载速度、上传速度、延迟和抖动的测试结果
   Future<SpeedTestResult> testSpeed() async {
     try {
-      await _logManager.logInfo('寮濮嬫墽琛岀綉缁滈熷害测�?, 'NetworkDiagnosticService');
+      await _logManager.logInfo('开始执行网络速度测试', 'NetworkDiagnosticService');
       final startTime = DateTime.now();
-      // 妯嫙网络速度测试结果锛堝悗缁皢閫氳繃HTTP下载/上传实现鐪熷疄速度测试�?
+
+      // 模拟网络速度测试结果（后续将通过HTTP下载/上传实现真实速度测试功能）
       double downloadSpeed =
           50.0 + (DateTime.now().millisecondsSinceEpoch % 100); // 50-150 Mbps
       double uploadSpeed =
@@ -93,9 +107,12 @@ class NetworkDiagnosticService {
           15.0 + (DateTime.now().millisecondsSinceEpoch % 30); // 15-45 ms
       double jitter =
           2.0 + (DateTime.now().millisecondsSinceEpoch % 10); // 2-12 ms
+
       final endTime = DateTime.now();
-      // 妯嫙速度测试寤惰�?
+
+      // 模拟速度测试延迟
       await Future.delayed(const Duration(seconds: 3));
+
       final result = SpeedTestResult(
         downloadSpeed: downloadSpeed,
         uploadSpeed: uploadSpeed,
@@ -106,9 +123,11 @@ class NetworkDiagnosticService {
         startTime: startTime,
         endTime: endTime,
       );
+
       await _logManager.logInfo(
-          '网络速度测试瀹屾�? 下载 ${downloadSpeed.toStringAsFixed(1)} Mbps, 上传 ${uploadSpeed.toStringAsFixed(1)} Mbps',
+          '网络速度测试完成 下载 ${downloadSpeed.toStringAsFixed(1)} Mbps, 上传 ${uploadSpeed.toStringAsFixed(1)} Mbps',
           'NetworkDiagnosticService');
+
       return result;
     } catch (e) {
       await _logManager.logError('网络速度测试错误: $e', 'NetworkDiagnosticService');
@@ -124,29 +143,35 @@ class NetworkDiagnosticService {
       );
     }
   }
-  // 璇婃柇网络闂锛岃瘑鍒綉缁滆繛鎺笉绋冲畾銆丏NS 閰嶇疆寮傚父绛夐棶棰
-  // 返回:
-  // - DiagnosticResult: 包含网络鍋悍鐘舵併侀棶棰樺垪琛拰寤鸿鐨勮瘖鏂粨鏋
+
+  /// 诊断网络问题，检测网络连接不稳定、DNS 配置异常等问题
+  /// 返回:
+  /// - DiagnosticResult: 包含网络健康状况、问题列表和建议的诊断结果
   Future<DiagnosticResult> diagnoseNetworkIssues() async {
     try {
-      await _logManager.logInfo('寮濮嬫墽琛岀綉缁滈棶棰樿瘖鏂', 'NetworkDiagnosticService');
+      await _logManager.logInfo('开始执行网络问题诊断', 'NetworkDiagnosticService');
       final startTime = DateTime.now();
-      // 妯嫙网络璇婃柇结果锛堝悗缁皢閫氳繃Windows API实现鐪熷疄璇婃柇�?
+
+      // 模拟网络诊断结果（后续将通过Windows API实现真实诊断功能）
       bool isHealthy = DateTime.now().millisecondsSinceEpoch % 2 == 0;
       List<String> issues = [];
       List<String> recommendations = [];
+
       if (!isHealthy) {
-        issues.add('网络杩炴帴涓嶇�?);
-        issues.add('DNS 閰嶇疆寮傚父');
-        recommendations.add('妫鏌綉缁滅嚎缂嗚繛鎺');
-        recommendations.add('閲嶇�?DNS 閰嶇�?);
-        recommendations.add('閲嶅惎网络璁�?);
+        issues.add('网络连接不稳定');
+        issues.add('DNS 配置异常');
+        recommendations.add('检查网络线缆连接');
+        recommendations.add('重新设置DNS 配置');
+        recommendations.add('重启网络设备');
       } else {
-        recommendations.add('网络鐘舵佽壇�?);
+        recommendations.add('网络状态良好');
       }
+
       final endTime = DateTime.now();
-      // 妯嫙璇婃柇寤惰繜
+
+      // 模拟诊断延迟
       await Future.delayed(const Duration(seconds: 2));
+
       final result = DiagnosticResult(
         isHealthy: isHealthy,
         issues: issues,
@@ -154,48 +179,57 @@ class NetworkDiagnosticService {
         startTime: startTime,
         endTime: endTime,
       );
+
       await _logManager.logInfo(
-          '网络闂璇婃柇瀹屾�? ${isHealthy ? '网络鐘舵佽壇�? : '鍙戠�?${issues.length} 涓棶棰}',
+          '网络问题诊断完成 ${isHealthy ? '网络状态良好' : '发现${issues.length} 个问题'}',
           'NetworkDiagnosticService');
+
       return result;
     } catch (e) {
-      await _logManager.logError('网络闂璇婃柇错误: $e', 'NetworkDiagnosticService');
+      await _logManager.logError('网络问题诊断错误: $e', 'NetworkDiagnosticService');
       return DiagnosticResult(
         isHealthy: false,
-        issues: ['网络璇婃柇错�?],
-        recommendations: ['妫鏌綉缁滆繛鎺苟閲嶈�?],
+        issues: ['网络诊断错误'],
+        recommendations: ['检查网络连接并重试'],
         startTime: DateTime.now(),
         endTime: DateTime.now(),
       );
     }
   }
-  // 妫鏌綉缁滈厤缃湁鏁堟
-  // 返回:
-  // - ConfigCheckResult: 包含IP閰嶇疆銆丏NS閰嶇疆鍜岀綉鍏抽厤缃湁鏁堟殑妫鏌粨�?
+
+  /// 检查网络配置有效性
+  /// 返回:
+  /// - ConfigCheckResult: 包含IP配置、DNS配置和网关配置有效性的检查结果
   Future<ConfigCheckResult> checkNetworkConfig() async {
     try {
-      await _logManager.logInfo('寮濮嬫墽琛岀綉缁滈厤缃鏌', 'NetworkDiagnosticService');
-      // 妯嫙网络閰嶇疆妫鏌粨鏋滐紙鍚庣画灏嗛氳繃Windows API实现鐪熷疄妫鏌級
+      await _logManager.logInfo('开始执行网络配置检查', 'NetworkDiagnosticService');
+
+      // 模拟网络配置检查结果（后续将通过Windows API实现真实检查功能）
       bool isIpConfigValid =
-          DateTime.now().millisecondsSinceEpoch % 2 == 0; // 闅忔満IP閰嶇疆鏈夋晥�?
+          DateTime.now().millisecondsSinceEpoch % 2 == 0; // 随机IP配置有效率
       bool isDnsConfigValid =
-          DateTime.now().millisecondsSinceEpoch % 3 != 0; // 闅忔満DNS閰嶇疆鏈夋晥�?
-      bool isGatewayValid = true; // 鍋囪缃戝叧鏈夋晥
+          DateTime.now().millisecondsSinceEpoch % 3 != 0; // 随机DNS配置有效率
+      bool isGatewayValid = true; // 网关配置有效
+
       List<String> issues = [];
       List<String> recommendations = [];
+
       if (!isIpConfigValid) {
-        issues.add('IP 閰嶇疆寮傚父');
-        recommendations.add('妫鏌IP 鍦板潃设�?);
-        recommendations.add('灏濊瘯閲嶆柊鑾峰�?IP 鍦板�?);
+        issues.add('IP 配置异常');
+        recommendations.add('检查IP 地址设置');
+        recommendations.add('尝试重新获取IP 地址');
       }
+
       if (!isDnsConfigValid) {
-        issues.add('DNS 閰嶇疆寮傚父');
-        recommendations.add('妫鏌DNS 服务鍣缃');
-        recommendations.add('灏濊瘯使用鍏�?DNS �?.8.8.8');
+        issues.add('DNS 配置异常');
+        recommendations.add('检查DNS 服务器配置');
+        recommendations.add('尝试使用公共DNS 8.8.8.8');
       }
+
       if (issues.isEmpty) {
-        recommendations.add('网络閰嶇疆姝�?);
+        recommendations.add('网络配置正常');
       }
+
       final result = ConfigCheckResult(
         isIpConfigValid: isIpConfigValid,
         isDnsConfigValid: isDnsConfigValid,
@@ -203,61 +237,70 @@ class NetworkDiagnosticService {
         issues: issues,
         recommendations: recommendations,
       );
+
       await _logManager.logInfo(
-          '网络閰嶇疆妫鏌畬�?${issues.isEmpty ? '閰嶇疆姝�? : '鍙戠�?${issues.length} 涓棶棰}',
+          '网络配置检查完成 ${issues.isEmpty ? '配置正常' : '发现${issues.length} 个问题'}',
           'NetworkDiagnosticService');
+
       return result;
     } catch (e) {
-      await _logManager.logError('网络閰嶇疆妫鏌璐 $e', 'NetworkDiagnosticService');
+      await _logManager.logError('网络配置检查错误: $e', 'NetworkDiagnosticService');
       return ConfigCheckResult(
         isIpConfigValid: false,
         isDnsConfigValid: false,
         isGatewayValid: false,
-        issues: ['网络閰嶇疆妫鏌璐'],
-        recommendations: ['妫鏌綉缁滆繛鎺苟閲嶈�?],
+        issues: ['网络配置检查错误'],
+        recommendations: ['检查网络连接并重试'],
       );
     }
   }
-  // 生成缁煎悎网络璇婃柇鎶憡
-  // 鎵Ping测试銆侀熷害测试銆佺綉缁滈棶棰樿瘖鏂拰网络閰嶇疆妫鏌, 生成瀹屾暣鐨勮瘖鏂姤�?
-  // 返回:
-  // - DiagnosticReport: 包含鎵鏈夋祴璇曠粨鏋滃拰缁煎悎分析鐨勮瘖鏂姤�?
+
+  /// 生成综合网络诊断报告
+  /// 执行Ping测试、速度测试、网络问题诊断和网络配置检查，生成完整的诊断报告
+  /// 返回:
+  /// - DiagnosticReport: 包含所有测试结果和综合分析的诊断报告
   Future<DiagnosticReport> generateDiagnosticReport() async {
     try {
-      await _logManager.logInfo('寮濮嬬敓鎴愮患鍚堢綉缁滆瘖鏂姤鍛', 'NetworkDiagnosticService');
-      // 生成鎶憡ID鍜屽垱寤烘椂�?
+      await _logManager.logInfo('开始生成综合网络诊断报告', 'NetworkDiagnosticService');
+
+      // 生成报告ID和创建时间
       final reportId = 'report_${DateTime.now().millisecondsSinceEpoch}';
       final createdAt = DateTime.now();
-      // 鎵鍚勯网络测�?
+
+      // 执行各项网络测试
       final pingResult = await ping('www.baidu.com');
       final speedTestResult = await testSpeed();
       final diagnosticResult = await diagnoseNetworkIssues();
       final configCheckResult = await checkNetworkConfig();
-      // 生成鎶憡鎽樿
+
+      // 生成报告摘要
       String summary = '\n';
       summary += '====================================\n';
-      summary += ' 鎶憡 ID: $reportId\n';
+      summary += ' 报告 ID: $reportId\n';
       summary += '生成时间: ${createdAt.toLocal().toString()}\n';
       summary += '====================================\n';
-      summary += 'Ping 状�?${pingResult.lossRate < 10 ? '姝父' : '寮傚�?}\n';
-      summary += '骞冲潎寤惰繜: ${pingResult.avgLatency.toStringAsFixed(1)} ms\n';
-      summary += '涓寘�?${pingResult.lossRate.toStringAsFixed(1)}%\n';
+      summary += 'Ping 状态: ${pingResult.lossRate < 10 ? '正常' : '异常'}\n';
+      summary += '平均延迟: ${pingResult.avgLatency.toStringAsFixed(1)} ms\n';
+      summary += '丢包率: ${pingResult.lossRate.toStringAsFixed(1)}%\n';
       summary += '====================================\n';
       summary +=
           '下载速度: ${speedTestResult.downloadSpeed.toStringAsFixed(1)} Mbps\n';
       summary +=
           '上传速度: ${speedTestResult.uploadSpeed.toStringAsFixed(1)} Mbps\n';
-      summary += '网络寤惰�? ${speedTestResult.latency.toStringAsFixed(1)} ms\n';
+      summary += '网络延迟: ${speedTestResult.latency.toStringAsFixed(1)} ms\n';
       summary += '====================================\n';
-      summary += '网络鍋悍: ${diagnosticResult.isHealthy ? '姝父' : '寮傚�?}\n';
+      summary += '网络健康: ${diagnosticResult.isHealthy ? '正常' : '异常'}\n';
+
       if (diagnosticResult.issues.isNotEmpty) {
-        summary += '�? ${diagnosticResult.issues.join(', ')}\n';
+        summary += '问题: ${diagnosticResult.issues.join(', ')}\n';
       }
+
       summary += '====================================\n';
-      summary += 'IP 閰嶇�? ${configCheckResult.isIpConfigValid ? '姝父' : '寮傚�?}\n';
+      summary += 'IP 配置: ${configCheckResult.isIpConfigValid ? '正常' : '异常'}\n';
       summary +=
-          'DNS 閰嶇�? ${configCheckResult.isDnsConfigValid ? '姝父' : '寮傚�?}\n';
-      summary += '缃戝叧閰嶇疆: ${configCheckResult.isGatewayValid ? '姝父' : '寮傚�?}\n';
+          'DNS 配置: ${configCheckResult.isDnsConfigValid ? '正常' : '异常'}\n';
+      summary += '网关配置: ${configCheckResult.isGatewayValid ? '正常' : '异常'}\n';
+
       final result = DiagnosticReport(
         reportId: reportId,
         createdAt: createdAt,
@@ -267,18 +310,21 @@ class NetworkDiagnosticService {
         configCheckResult: configCheckResult,
         summary: summary,
       );
-      await _logManager.logInfo('缁煎悎网络璇婃柇鎶憡生成瀹屾�?, 'NetworkDiagnosticService');
+
+      await _logManager.logInfo('综合网络诊断报告生成完成', 'NetworkDiagnosticService');
+
       return result;
     } catch (e) {
       await _logManager.logError(
-          '生成缁煎悎网络璇婃柇鎶憡错误: $e', 'NetworkDiagnosticService');
+          '生成综合网络诊断报告错误: $e', 'NetworkDiagnosticService');
+
       return DiagnosticReport(
         reportId: 'error_report',
         createdAt: DateTime.now(),
         diagnosticResult: DiagnosticResult(
           isHealthy: false,
-          issues: ['生成鎶憡错误'],
-          recommendations: ['妫鏌綉缁滆繛鎺苟閲嶈�?],
+          issues: ['生成报告错误'],
+          recommendations: ['检查网络连接并重试'],
           startTime: DateTime.now(),
           endTime: DateTime.now(),
         ),
@@ -289,7 +335,7 @@ class NetworkDiagnosticService {
           issues: [],
           recommendations: [],
         ),
-        summary: '生成鎶憡错误: $e',
+        summary: '生成报告错误: $e',
       );
     }
   }

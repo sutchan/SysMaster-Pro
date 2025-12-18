@@ -111,9 +111,9 @@ class PerformanceMonitorService {
       final diskLines = diskOutput.split('\n');
       for (final line in diskLines) {
         if (line.startsWith('Size')) {
-          totalDisk = int.tryParse(line.split('=')[1].trim())  0;
+          totalDisk = int.tryParse(line.split('=')[1].trim()) ?? 0;
         } else if (line.startsWith('FreeSpace')) {
-          freeDisk = int.tryParse(line.split('=')[1].trim())  0;
+          freeDisk = int.tryParse(line.split('=')[1].trim()) ?? 0;
         }
       }
       if (totalDisk > 0) {
