@@ -1,19 +1,19 @@
-// 文件�?startup_manager_service.dart
+// 文件?startup_manager_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作�? Sut
-// 描述: 启动椤圭鐞嗘湇鍔, 鐢簬绠悊Windows系统启动�?
+// 作? Sut
+// 描述: 启动椤圭鐞嗘湇鍔, 鐢簬绠悊Windows系统启动?
 import 'dart:async';
 import 'dart:io';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
 import 'package:process_run/process_run.dart';
-// 启动椤圭鐞嗘湇鍔, 鐢簬绠悊Windows系统启动�?
-// 实现浜嗗崟渚嬫寮�? 鎻愪緵启动椤圭殑鑾峰彇銆佸惎鐢佺鐢佹坊鍔犮佸垹闄瓑鍔熻兘
+// 启动椤圭鐞嗘湇鍔, 鐢簬绠悊Windows系统启动?
+// 实现浜嗗崟渚嬫寮? 鎻愪緵启动椤圭殑鑾峰彇銆佸惎鐢佺鐢佹坊鍔犮佸垹闄瓑鍔熻兘
 class StartupManagerService {
   static final StartupManagerService _instance =
       StartupManagerService._internal();
-  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实�?
+  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实?
   factory StartupManagerService() {
     return _instance;
   }
