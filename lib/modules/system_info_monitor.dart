@@ -23,7 +23,7 @@ class SystemInfoMonitor {
   static const int _defaultMonitorInterval = 1000;
   int _monitorInterval = _defaultMonitorInterval;
   // 监控数据�?
-  final StreamController<SystemMonitorData> _monitorDataStream = 
+  final StreamController<SystemMonitorData> _monitorDataStream =
       StreamController<SystemMonitorData>.broadcast();
   // 初始化系统信息监�?
   Future<void> initialize(
@@ -39,7 +39,7 @@ class SystemInfoMonitor {
   // 开始监控系统信�?
   void _startMonitoring() {
     _monitorTimer?.cancel();
-    _monitorTimer = 
+    _monitorTimer =
         Timer.periodic(Duration(milliseconds: _monitorInterval), (timer) {
       _updateMonitorData();
     });
@@ -156,9 +156,9 @@ class SystemInfoMonitor {
         manufacturer: cpuInfo['Manufacturer'] ?? 'Unknown',
         cores: int.tryParse(cpuInfo['NumberOfCores'] ?? '0') ?? 0,
         threads: int.tryParse(cpuInfo['NumberOfLogicalProcessors'] ?? '0') ?? 0,
-        baseFrequency: 
+        baseFrequency:
             (int.tryParse(cpuInfo['MaxClockSpeed'] ?? '0') ?? 0).toDouble(),
-        maxFrequency: 
+        maxFrequency:
             (int.tryParse(cpuInfo['MaxClockSpeed'] ?? '0') ?? 0).toDouble(),
         cacheSize: int.tryParse(cpuInfo['L2CacheSize'] ?? '0') ?? 0,
         temperature: cpuTemperature,
@@ -200,13 +200,13 @@ class SystemInfoMonitor {
         }
       }
       // 转换为字节单�?
-      final totalMemory = 
+      final totalMemory =
           int.tryParse(memInfo['TotalVisibleMemorySize'] ?? '0') ?? 0 * 1024;
-      final availableMemory = 
+      final availableMemory =
           int.tryParse(memInfo['FreePhysicalMemory'] ?? '0') ?? 0 * 1024;
-      final virtualMemoryTotal = 
+      final virtualMemoryTotal =
           int.tryParse(memInfo['TotalVirtualMemorySize'] ?? '0') ?? 0 * 1024;
-      final virtualMemoryAvailable = 
+      final virtualMemoryAvailable =
           int.tryParse(memInfo['FreeVirtualMemory'] ?? '0') ?? 0 * 1024;
       // 获取内存类型和频�?
       final memDeviceResult = await Process.run(
@@ -410,7 +410,7 @@ class SystemInfoMonitor {
           if (currentGpu != null && currentGpu.containsKey('Name')) {
             // 处理当前显卡信息
             final model = currentGpu['Name']!;
-            final memorySize = 
+            final memorySize =
                 int.tryParse(currentGpu['AdapterRAM'] ?? '0') ?? 0;
             final driverVersion = currentGpu['DriverVersion'] ?? 'Unknown';
             // 解析厂商
@@ -477,7 +477,7 @@ class SystemInfoMonitor {
               continue;
             }
             // 获取IP地址
-            final ipResult = 
+            final ipResult =
                 await Process.run('ipconfig', ['/all'], runInShell: true);
             final ipOutput = ipResult.stdout.toString();
             final ipAddress = _getIpAddressForAdapter(

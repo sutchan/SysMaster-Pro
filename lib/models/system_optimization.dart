@@ -39,7 +39,7 @@ class VisualEffectsSettings {
     required this.taskbarAnimations,
     required this.smoothScrolling,
   });
-  
+
   // 从JSON创建VisualEffectsSettings实例
   factory VisualEffectsSettings.fromJson(Map<String, dynamic> json) {
     return VisualEffectsSettings(
@@ -51,7 +51,7 @@ class VisualEffectsSettings {
       smoothScrolling: json['smoothScrolling'] as bool,
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -79,7 +79,7 @@ class PowerPlan {
     required this.name,
     required this.description,
   });
-  
+
   // 从JSON创建PowerPlan实例
   factory PowerPlan.fromJson(Map<String, dynamic> json) {
     return PowerPlan(
@@ -88,7 +88,7 @@ class PowerPlan {
       description: json['description'] as String,
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -110,7 +110,7 @@ class PowerSettings {
     required this.currentPlan,
     required this.plans,
   });
-  
+
   // 从JSON创建PowerSettings实例
   factory PowerSettings.fromJson(Map<String, dynamic> json) {
     return PowerSettings(
@@ -118,7 +118,7 @@ class PowerSettings {
       plans: (json['plans'] as List).map((plan) => PowerPlan.fromJson(plan as Map<String, dynamic>)).toList(),
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -148,7 +148,7 @@ class StartupApp {
     required this.enabled,
     required this.delay,
   });
-  
+
   // 从JSON创建StartupApp实例
   factory StartupApp.fromJson(Map<String, dynamic> json) {
     return StartupApp(
@@ -159,7 +159,7 @@ class StartupApp {
       delay: json['delay'] as int,
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -186,7 +186,7 @@ class SystemProtectionSettings {
     required this.diskSpaceUsage,
     required this.restorePoints,
   });
-  
+
   // 从JSON创建SystemProtectionSettings实例
   factory SystemProtectionSettings.fromJson(Map<String, dynamic> json) {
     return SystemProtectionSettings(
@@ -195,7 +195,7 @@ class SystemProtectionSettings {
       restorePoints: List<Map<String, dynamic>>.from(json['restorePoints'] as List),
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -226,7 +226,7 @@ class SystemSettings {
     required this.scheduledTasks,
     required this.systemProtection,
   });
-  
+
   // 从JSON创建SystemSettings实例
   factory SystemSettings.fromJson(Map<String, dynamic> json) {
     return SystemSettings(
@@ -237,7 +237,7 @@ class SystemSettings {
       systemProtection: SystemProtectionSettings.fromJson(json['systemProtection'] as Map<String, dynamic>),
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -273,7 +273,7 @@ class OptimizationSuggestion {
     required this.isApplied,
     required this.category,
   });
-  
+
   // 从JSON创建OptimizationSuggestion实例
   factory OptimizationSuggestion.fromJson(Map<String, dynamic> json) {
     return OptimizationSuggestion(
@@ -285,7 +285,7 @@ class OptimizationSuggestion {
       category: json['category'] as String,
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -322,7 +322,7 @@ class OptimizationResult {
     required this.afterScore,
     required this.timestamp,
   });
-  
+
   // 从JSON创建OptimizationResult实例
   factory OptimizationResult.fromJson(Map<String, dynamic> json) {
     return OptimizationResult(
@@ -334,7 +334,7 @@ class OptimizationResult {
       timestamp: DateTime.parse(json['timestamp'] as String),
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -406,7 +406,7 @@ class ServiceItem {
     required this.path,
     this.processId,
   });
-  
+
   // 从JSON创建ServiceItem实例
   factory ServiceItem.fromJson(Map<String, dynamic> json) {
     return ServiceItem(
@@ -421,7 +421,7 @@ class ServiceItem {
       processId: json['processId'] as int?,
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -461,7 +461,7 @@ class NetworkAdapter {
     required this.macAddress,
     required this.speed,
   });
-  
+
   // 从JSON创建NetworkAdapter实例
   factory NetworkAdapter.fromJson(Map<String, dynamic> json) {
     return NetworkAdapter(
@@ -473,7 +473,7 @@ class NetworkAdapter {
       speed: json['speed'] as int,
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -513,7 +513,7 @@ class NetworkInfo {
     required this.score,
     required this.adapters,
   });
-  
+
   // 从JSON创建NetworkInfo实例
   factory NetworkInfo.fromJson(Map<String, dynamic> json) {
     return NetworkInfo(
@@ -526,7 +526,7 @@ class NetworkInfo {
       adapters: (json['adapters'] as List).map((adapter) => NetworkAdapter.fromJson(adapter as Map<String, dynamic>)).toList(),
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
@@ -569,7 +569,7 @@ class OptimizationBackup {
     required this.timestamp,
     required this.backupData,
   });
-  
+
   // 从JSON创建OptimizationBackup实例
   factory OptimizationBackup.fromJson(Map<String, dynamic> json) {
     return OptimizationBackup(
@@ -578,7 +578,7 @@ class OptimizationBackup {
       backupData: json['backupData'] as Map<String, dynamic>,
     );
   }
-  
+
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {

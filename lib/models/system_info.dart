@@ -14,7 +14,7 @@ class SystemOverview {
   final String currentUser;
   final String buildNumber;
   final bool isLaptop;
-  
+
   SystemOverview({
     required this.osName,
     required this.osVersion,
@@ -25,7 +25,7 @@ class SystemOverview {
     required this.buildNumber,
     required this.isLaptop,
   });
-  
+
   @override
   String toString() {
     return 'SystemOverview{osName: $osName, osVersion: $osVersion, architecture: $architecture, uptime: $uptime}';
@@ -42,7 +42,7 @@ class CpuInfo {
   final double maxFrequency;
   final int cacheSize;
   final double temperature;
-  
+
   CpuInfo({
     required this.model,
     required this.manufacturer,
@@ -53,7 +53,7 @@ class CpuInfo {
     required this.cacheSize,
     required this.temperature,
   });
-  
+
   @override
   String toString() {
     return 'CpuInfo{model: $model, cores: $cores, threads: $threads, baseFrequency: $baseFrequency}';
@@ -69,7 +69,7 @@ class MemoryInfo {
   final int modulesCount;
   final int virtualMemoryTotal;
   final int virtualMemoryAvailable;
-  
+
   MemoryInfo({
     required this.totalMemory,
     required this.availableMemory,
@@ -79,7 +79,7 @@ class MemoryInfo {
     required this.virtualMemoryTotal,
     required this.virtualMemoryAvailable,
   });
-  
+
   @override
   String toString() {
     return 'MemoryInfo{totalMemory: $totalMemory, availableMemory: $availableMemory, frequency: $frequency}';
@@ -97,7 +97,7 @@ class SystemDiskInfo {
   final String model;
   final String manufacturer;
   final String interfaceType;
-  
+
   SystemDiskInfo({
     required this.driveLetter,
     required this.name,
@@ -109,7 +109,7 @@ class SystemDiskInfo {
     required this.manufacturer,
     required this.interfaceType,
   });
-  
+
   @override
   String toString() {
     return 'SystemDiskInfo{driveLetter: $driveLetter, name: $name, totalSize: $totalSize, freeSize: $freeSize}';
@@ -124,7 +124,7 @@ class MotherboardInfo {
   final String biosDate;
   final String chipset;
   final double temperature;
-  
+
   MotherboardInfo({
     required this.model,
     required this.manufacturer,
@@ -133,7 +133,7 @@ class MotherboardInfo {
     required this.chipset,
     required this.temperature,
   });
-  
+
   @override
   String toString() {
     return 'MotherboardInfo{model: $model, manufacturer: $manufacturer, biosVersion: $biosVersion}';
@@ -148,7 +148,7 @@ class GpuInfo {
   final String driverVersion;
   final double temperature;
   final double usage;
-  
+
   GpuInfo({
     required this.model,
     required this.manufacturer,
@@ -157,7 +157,7 @@ class GpuInfo {
     required this.temperature,
     required this.usage,
   });
-  
+
   @override
   String toString() {
     return 'GpuInfo{model: $model, manufacturer: $manufacturer, memorySize: $memorySize}';
@@ -174,7 +174,7 @@ class NetworkAdapter {
   final String status;
   final int speed;
   final String driverVersion;
-  
+
   NetworkAdapter({
     required this.name,
     required this.manufacturer,
@@ -185,7 +185,7 @@ class NetworkAdapter {
     required this.speed,
     required this.driverVersion,
   });
-  
+
   @override
   String toString() {
     return 'NetworkAdapter{name: $name, ipAddress: $ipAddress, macAddress: $macAddress, status: $status}';
@@ -201,7 +201,7 @@ class OsInfo {
   final String installDate;
   final String productId;
   final String serialNumber;
-  
+
   OsInfo({
     required this.name,
     required this.version,
@@ -211,7 +211,7 @@ class OsInfo {
     required this.productId,
     required this.serialNumber,
   });
-  
+
   @override
   String toString() {
     return 'OsInfo{name: $name, version: $version, buildNumber: $buildNumber, architecture: $architecture}';
@@ -227,7 +227,7 @@ class InstalledProgram {
   final String installLocation;
   final int size;
   final String uninstallString;
-  
+
   InstalledProgram({
     required this.name,
     required this.version,
@@ -237,7 +237,7 @@ class InstalledProgram {
     required this.size,
     required this.uninstallString,
   });
-  
+
   @override
   String toString() {
     return 'InstalledProgram{name: $name, version: $version, publisher: $publisher}';
@@ -253,7 +253,7 @@ class SystemService {
   final String startType;
   final String pathName;
   final String serviceType;
-  
+
   SystemService({
     required this.name,
     required this.displayName,
@@ -263,7 +263,7 @@ class SystemService {
     required this.pathName,
     required this.serviceType,
   });
-  
+
   @override
   String toString() {
     return 'SystemService{name: $name, displayName: $displayName, status: $status, startType: $startType}';
@@ -278,7 +278,7 @@ class SystemMonitorData {
   final NetworkSpeed networkSpeed;
   final double cpuTemperature;
   final DateTime timestamp;
-  
+
   SystemMonitorData({
     required this.cpuUsage,
     required this.memoryUsage,
@@ -287,7 +287,7 @@ class SystemMonitorData {
     required this.cpuTemperature,
     required this.timestamp,
   });
-  
+
   @override
   String toString() {
     return 'SystemMonitorData{cpuUsage: $cpuUsage, memoryUsage: $memoryUsage, networkSpeed: $networkSpeed, timestamp: $timestamp}';
@@ -300,14 +300,14 @@ class NetworkSpeed {
   final int downloadSpeed;
   final int uploadTotal;
   final int downloadTotal;
-  
+
   NetworkSpeed({
     required this.uploadSpeed,
     required this.downloadSpeed,
     required this.uploadTotal,
     required this.downloadTotal,
   });
-  
+
   @override
   String toString() {
     return 'NetworkSpeed{uploadSpeed: $uploadSpeed, downloadSpeed: $downloadSpeed}';
@@ -320,14 +320,14 @@ class TemperatureInfo {
   final double gpuTemperature;
   final double motherboardTemperature;
   final double hddTemperature;
-  
+
   TemperatureInfo({
     required this.cpuTemperature,
     required this.gpuTemperature,
     required this.motherboardTemperature,
     required this.hddTemperature,
   });
-  
+
   @override
   String toString() {
     return 'TemperatureInfo{cpuTemperature: $cpuTemperature, gpuTemperature: $gpuTemperature, motherboardTemperature: $motherboardTemperature}';
@@ -343,7 +343,7 @@ class SystemHealthStatus {
   final String overallStatus;
   final int performanceScore;
   final List<String> healthSuggestions;
-  
+
   SystemHealthStatus({
     required this.cpuStatus,
     required this.memoryStatus,
@@ -353,7 +353,7 @@ class SystemHealthStatus {
     required this.performanceScore,
     required this.healthSuggestions,
   });
-  
+
   @override
   String toString() {
     return 'SystemHealthStatus{overallStatus: $overallStatus, performanceScore: $performanceScore}';

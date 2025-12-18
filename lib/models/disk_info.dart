@@ -20,7 +20,7 @@ class DiskInfo {
   final int freeSize;
   // 使用率百分比
   final double usagePercent;
-  
+
   DiskInfo({
     required this.driveLetter,
     required this.name,
@@ -66,7 +66,7 @@ class DiskPerformanceInfo {
   final double avgReadLatency;
   // 平均写入延迟(毫秒)
   final double avgWriteLatency;
-  
+
   DiskPerformanceInfo({
     required this.driveLetter,
     required this.readSpeed,
@@ -94,7 +94,7 @@ class DiskPartition {
   final int freeSize;
   // 分区类型
   final PartitionType type;
-  
+
   DiskPartition({
     required this.driveLetter,
     required this.volumeName,
@@ -126,7 +126,7 @@ class LargeFile {
   final int size;
   // 修改时间
   final DateTime modifiedTime;
-  
+
   LargeFile({
     required this.path,
     required this.name,
@@ -149,7 +149,7 @@ class DirectorySizeInfo {
   final int fileCount;
   // 子目录列表
   final List<DirectorySizeInfo> children;
-  
+
   DirectorySizeInfo({
     required this.path,
     required this.name,
@@ -168,7 +168,7 @@ class DuplicateFileGroup {
   final String hash;
   // 重复文件列表
   final List<LargeFile> files;
-  
+
   DuplicateFileGroup({
     required this.size,
     required this.hash,
@@ -188,7 +188,7 @@ class FileTypeDistribution {
   final int count;
   // 文件类型分类
   final FileTypeCategory category;
-  
+
   FileTypeDistribution({
     required this.extension,
     required this.description,
