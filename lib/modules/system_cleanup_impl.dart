@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
+
 // SystemCleanup的非Web平台实现
 class SystemCleanup {
   final LogManager _logManager = LogManager();
@@ -33,6 +34,7 @@ class SystemCleanup {
       return [];
     }
   }
+
   // 按类型扫描垃圾文�?
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
@@ -66,7 +68,7 @@ class SystemCleanup {
           files.addAll(await _scanDownloadCache());
           break;
         case JunkType.recycleBin:
-          // 回收站清理需要特殊处�?
+          // 回收站清理需要特殊处理
           break;
       }
       await _logManager.logInfo(
@@ -78,12 +80,13 @@ class SystemCleanup {
       return [];
     }
   }
+
   // 扫描Windows临时文件
   Future<List<JunkFile>> _scanWindowsTempFiles() async {
     final List<JunkFile> files = [];
     try {
       // 获取Windows临时目录
-      final tempDir = Directory(Platform.environment['TEMP']  '');
+      final tempDir = Directory(Platform.environment['TEMP'] ?? '' + '\\');
       if (await tempDir.exists()) {
         await for (final entity
             in tempDir.list(recursive: true, followLinks: false)) {
@@ -110,51 +113,59 @@ class SystemCleanup {
       return [];
     }
   }
+
   // 扫描缓存文件
   Future<List<JunkFile>> _scanCacheFiles() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
+
   // 扫描日志文件
   Future<List<JunkFile>> _scanLogFiles() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
+
   // 扫描浏览器缓�?
   Future<List<JunkFile>> _scanBrowserCache() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
+
   // 扫描Windows更新临时文件
   Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
+
   // 扫描应用程序临时文件
   Future<List<JunkFile>> _scanAppTempFiles() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
+
   // 扫描诊断日志
   Future<List<JunkFile>> _scanDiagnosticLogs() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
+
   // 扫描事件日志
   Future<List<JunkFile>> _scanEventLogs() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
+
   // 扫描下载缓存
   Future<List<JunkFile>> _scanDownloadCache() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];
   }
+
   // 清理垃圾文件
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
-        '开始清�?${junkFiles.length} 个垃圾文�?,
-        'SystemCleanupImpl');
+        '开始清理 ${junkFiles.length} 个垃圾文件', 'SystemCleanupImpl');
     final startTime = DateTime.now();
     int successCount = 0;
     int failedCount = 0;
@@ -166,7 +177,7 @@ class SystemCleanup {
         final junkFile = junkFiles[i];
         // 更新进度
         _cleanupProgressCallback(i / junkFiles.length);
-              try {
+        try {
           final file = File(junkFile.path);
           if (await file.exists()) {
             final stat = await file.stat();
@@ -184,9 +195,9 @@ class SystemCleanup {
       }
       // 完成进度
       _cleanupProgressCallback(1.0);
-          final endTime = DateTime.now();
+      final endTime = DateTime.now();
       await _logManager.logInfo(
-          '清理完成。成�? $successCount, 失败: $failedCount, 释放空间: $freedSpace 字节',
+          '清理完成。成功: $successCount, 失败: $failedCount, 释放空间: $freedSpace 字节',
           'SystemCleanupImpl');
       return CleanupResult(
         fileCount: junkFiles.length,
@@ -200,8 +211,7 @@ class SystemCleanup {
       );
     } catch (e) {
       final endTime = DateTime.now();
-      await _logManager.logError(
-          '清理垃圾文件失败: $e', 'SystemCleanupImpl');
+      await _logManager.logError('清理垃圾文件失败: $e', 'SystemCleanupImpl');
       return CleanupResult(
         fileCount: junkFiles.length,
         freedSpace: 0,
@@ -214,16 +224,18 @@ class SystemCleanup {
       );
     }
   }
+
   // 获取清理历史记录
   Future<List<CleanupHistory>> getCleanupHistory() async {
-    // 简化实�? 实际项目中需要从文件或数据库读取历史记录
+    // 简化实现 实际项目中需要从文件或数据库读取历史记录
     return [];
   }
+
   // 保存清理历史记录
   Future<void> saveCleanupHistory(CleanupHistory history) async {
-    // 简化实�? 实际项目中需要将历史记录保存到文件或数据�?
+    // 简化实现 实际项目中需要将历史记录保存到文件或数据库
   }
-  // 设置清理杩涘害鍥炶皟
+  // 设置清理进度回调
   void setProgressCallback(void Function(double) callback) {
     _cleanupProgressCallback = callback;
   }

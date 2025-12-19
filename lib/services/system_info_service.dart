@@ -124,9 +124,9 @@ class SystemInfoService {
         }
       }
       final batteryLevel =
-          int.tryParse(batteryInfo['EstimatedChargeRemaining']  '0')  0;
+          int.tryParse(batteryInfo['EstimatedChargeRemaining'] ?? '0') ?? 0;
       final batteryStatus =
-          batteryInfo['BatteryStatus'] == '2'  'charging' : 'discharging';
+          batteryInfo['BatteryStatus'] == '2' ? 'charging' : 'discharging';
       // 鑾峰彇CPU娓害
       double cpuTemperature = 0.0;
       try {
@@ -142,7 +142,7 @@ class SystemInfoService {
         for (final line in tempOutput.split('\n')) {
           if (line.startsWith('CurrentReading')) {
             final tempStr = line.split('=')[1].trim();
-            final temp = int.tryParse(tempStr)  0;
+            final temp = int.tryParse(tempStr) ?? 0;
             // Win32_TemperatureProbe返回鐨勬俯搴崟浣嶆槸0.1鎽勬皬搴, 闇瑕佽浆鎹负鎽勬皬搴
             cpuTemperature = temp / 10.0;
             break;
@@ -161,7 +161,7 @@ class SystemInfoService {
           for (final line in acpiOutput.split('\n')) {
             if (line.startsWith('CurrentTemperature')) {
               final tempStr = line.split('=')[1].trim();
-              final temp = int.tryParse(tempStr)  0;
+              final temp = int.tryParse(tempStr) ?? 0;
               // MSAcpi_ThermalZoneTemperature返回鐨勬俯搴崟浣嶆槸0.1寮灏旀枃锛岄渶瑕佽浆鎹负鎽勬皬�?
               cpuTemperature = temp / 10.0 - 273.15;
               break;

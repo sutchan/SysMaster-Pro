@@ -256,7 +256,7 @@ class DiskSpaceAnalyzer {
             'File deleted successfully', 'DiskSpaceAnalyzer');
         return true;
       } else {
-        await _logManager.logWarning(
+        await _logManager.logInfo(
             'File not found: $filePath', 'DiskSpaceAnalyzer');
         return false;
       }
@@ -278,7 +278,7 @@ class DiskSpaceAnalyzer {
             'Directory deleted successfully', 'DiskSpaceAnalyzer');
         return true;
       } else {
-        await _logManager.logWarning(
+        await _logManager.logInfo(
             'Directory not found: $directoryPath', 'DiskSpaceAnalyzer');
         return false;
       }

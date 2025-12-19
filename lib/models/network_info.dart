@@ -391,8 +391,8 @@ class DiagnosticReport {
   DiagnosticReport({
     required this.reportId,
     required this.createdAt,
-    this.pingResult,
-    this.speedTestResult,
+    required this.pingResult,
+    required this.speedTestResult,
     required this.diagnosticResult,
     required this.configCheckResult,
     required this.summary,

@@ -141,7 +141,7 @@ class PerformanceMonitorService {
   // 释放璧勬�?
   // 鍏抽棴瀹氭椂鍣拰娴佹帶鍒跺櫒锛岄槻姝唴瀛樻硠婕
   void dispose() {
-    _monitoringTimer.cancel();
+    _monitoringTimer?.cancel();
     _performanceController.close();
   }
 }
