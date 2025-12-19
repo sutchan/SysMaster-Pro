@@ -4,6 +4,7 @@
 // 作者: Sut
 // 描述: 进程管理屏幕组件，用于显示和管理系统进程
 
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/process_manager.dart';
 
@@ -119,9 +120,9 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB'];
 
-    final i = (bytes.abs().toDouble().log() / k.log()).floor();
+    final i = (log(bytes.abs().toDouble()) / log(k)).floor();
 
-    return '${(bytes.abs() / k.pow(i).toDouble()).toStringAsFixed(2)} ${sizes[i]}';
+    return '${(bytes.abs() / pow(k, i).toDouble()).toStringAsFixed(2)} ${sizes[i]}';
   }
 
   @override

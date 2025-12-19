@@ -154,9 +154,9 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                       .map((type) => CheckboxListTile(
                             title: Text(_getJunkTypeLabel(type)),
                             value: _selectedJunkTypes.contains(type),
-                            onChanged: (bool value) {
+                            onChanged: (bool? value) {
                               _toggleJunkType(type);
-                                                        },
+                            },
                           ))
                       .toList(),
                 ],
@@ -231,7 +231,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                                   Text('清理涓..'),
                             ],
                           )
-                        : const Text('寮濮嬫竻鐞')},{
+                        : const Text('寮濮嬫竻鐞')},
                   ),
                 ),
               ],

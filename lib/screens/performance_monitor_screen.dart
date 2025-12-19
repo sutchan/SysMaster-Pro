@@ -4,6 +4,7 @@
 // 作者: Sut
 // 描述: 性能监控屏幕组件，用于显示实时系统性能数据
 
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/performance_monitor.dart';
 import 'package:sysmaster_pro/models/performance_data.dart';
@@ -90,9 +91,9 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
 
-    final i = (bytes.abs().toDouble().log() / k.log()).floor();
+    final i = (log(bytes.abs().toDouble()) / log(k)).floor();
 
-    return '${(bytes.abs() / k.pow(i).toDouble()).toStringAsFixed(decimals)} ${sizes[i]}';
+    return '${(bytes.abs() / pow(k, i).toDouble()).toStringAsFixed(decimals)} ${sizes[i]}';
   }
 
   /// 格式化速率
@@ -102,9 +103,9 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
     const k = 1024;
     const sizes = ['B/s', 'KB/s', 'MB/s', 'GB/s', 'TB/s'];
 
-    final i = (bytesPerSec.abs().log() / k.log()).floor();
+    final i = (log(bytesPerSec.abs()) / log(k)).floor();
 
-    return '${(bytesPerSec.abs() / k.pow(i).toDouble()).toStringAsFixed(2)} ${sizes[i]}';
+    return '${(bytesPerSec.abs() / pow(k, i).toDouble()).toStringAsFixed(2)} ${sizes[i]}';
   }
 
   /// 格式化频率

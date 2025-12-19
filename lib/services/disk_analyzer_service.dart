@@ -22,7 +22,7 @@ class DiskAnalyzerService {
   // [directoryPath] 瑕佸垎鏋愮殑鐩綍璺緞
   // [progressCallback] 杩涘害鍥炶皟函数
   Future<DirectorySizeInfo> analyzeDirectory(String directoryPath,
-      {ProgressCallback progressCallback}) async {
+      {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
       throw Exception('鐩綍涓嶅瓨鍦 $directoryPath');
@@ -89,7 +89,7 @@ class DiskAnalyzerService {
   // [minSize] 澶枃浠剁殑鏈灏忓灏忥紙瀛楄妭锛
   // [progressCallback] 杩涘害鍥炶皟函数
   Future<List<LargeFile>> findLargeFiles(String directoryPath, int minSize,
-      {ProgressCallback progressCallback}) async {
+      {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
       throw Exception('鐩綍涓嶅瓨鍦 $directoryPath');
@@ -153,7 +153,7 @@ class DiskAnalyzerService {
   // [directoryPath] 瑕佹悳绱殑鐩綍璺�?
   // [progressCallback] 杩涘害鍥炶皟函数
   Future<List<DuplicateFileGroup>> findDuplicateFiles(String directoryPath,
-      {ProgressCallback progressCallback}) async {
+      {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
       throw Exception('鐩綍涓嶅瓨鍦 $directoryPath');
@@ -237,7 +237,7 @@ class DiskAnalyzerService {
   // [directoryPath] 瑕佸垎鏋愮殑鐩綍璺緞
   // [progressCallback] 杩涘害鍥炶皟函数
   Future<List<FileTypeDistribution>> analyzeFileTypes(String directoryPath,
-      {ProgressCallback progressCallback}) async {
+      {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
       throw Exception('鐩綍涓嶅瓨鍦 $directoryPath');
@@ -335,12 +335,12 @@ class DiskAnalyzerService {
     for (var entry in extensionSizeMap.entries) {
       final extension = entry.key;
       final category =
-          extensionCategoryMap[extension]  FileTypeCategory.other;
+          extensionCategoryMap[extension] ?? FileTypeCategory.other;
       distributions.add(FileTypeDistribution(
         extension: extension,
         description: _getExtensionDescription(extension),
         totalSize: entry.value,
-        count: extensionCountMap[extension]  0,
+        count: extensionCountMap[extension] ?? 0,
         category: category,
       ));
     }
@@ -352,7 +352,7 @@ class DiskAnalyzerService {
   // [extension] 文件鎵睍
   String _getExtensionDescription(String extension) {
     Map<String, String> descriptionMap = {
-      'txt': '鏂囨湰文�?,
+      'txt': '鏂囨湰文件',
       'doc': 'Word鏂囨',
       'docx': 'Word鏂囨',
       'pdf': 'PDF鏂囨',
@@ -375,8 +375,8 @@ class DiskAnalyzerService {
       'zip': 'ZIP鍘嬬缉鍖',
       'rar': 'RAR鍘嬬缉鍖',
       '7z': '7Z鍘嬬缉鍖',
-      'exe': '鍙墽琛屾枃浠'
-      'dll': '鍔侀摼鎺�?,
+      'exe': '鍙墽琛屾枃浠',
+      'dll': '鍔侀摼鎺よ�?,
     };
     return descriptionMap[extension] ?? '鏈煡文件类型';
   }
