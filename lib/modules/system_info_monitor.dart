@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:io';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
+
 // 系统信息监控服务�?
 // 实现了单例模式，提供系统信息的获取和监控功能
 class SystemInfoMonitor {
@@ -36,6 +37,7 @@ class SystemInfoMonitor {
     await _logManager.logInfo(
         'System info monitor initialized successfully', 'SystemInfoMonitor');
   }
+
   // 开始监控系统信�?
   void _startMonitoring() {
     _monitorTimer?.cancel();
@@ -46,6 +48,7 @@ class SystemInfoMonitor {
     // 初始更新
     _updateMonitorData();
   }
+
   // 更新监控数据
   Future<void> _updateMonitorData() async {
     try {
@@ -71,6 +74,7 @@ class SystemInfoMonitor {
           'Failed to update monitor data: $e', 'SystemInfoMonitor');
     }
   }
+
   // 获取系统概览信息
   Future<SystemOverview> getSystemOverview() async {
     try {
@@ -128,6 +132,7 @@ class SystemInfoMonitor {
       );
     }
   }
+
   // 获取CPU信息
   Future<CpuInfo> getCpuInfo() async {
     try {
@@ -178,6 +183,7 @@ class SystemInfoMonitor {
       );
     }
   }
+
   // 鑾峰彇内存信�?
   Future<MemoryInfo> getMemoryInfo() async {
     try {
@@ -250,6 +256,7 @@ class SystemInfoMonitor {
       );
     }
   }
+
   // 获取磁盘信息列表
   Future<List<SystemDiskInfo>> getDisksInfo() async {
     try {
@@ -325,11 +332,11 @@ class SystemInfoMonitor {
       }
       return disks;
     } catch (e) {
-      await _logManager.logError(
-          '获取磁盘信息失败: $e', 'SystemInfoMonitor');
+      await _logManager.logError('获取磁盘信息失败: $e', 'SystemInfoMonitor');
       return [];
     }
   }
+
   // 鑾峰彇涓绘澘信息
   Future<MotherboardInfo> getMotherboardInfo() async {
     try {
@@ -387,6 +394,7 @@ class SystemInfoMonitor {
       );
     }
   }
+
   // 获取显卡信息列表
   Future<List<GpuInfo>> getGpusInfo() async {
     try {
@@ -451,6 +459,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
+
   // 获取网络适配器信息列�?
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
@@ -514,6 +523,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
+
   // 鑾峰彇操作系统信�?
   Future<OsInfo> getOsInfo() async {
     try {
@@ -558,6 +568,7 @@ class SystemInfoMonitor {
       );
     }
   }
+
   // 获取已安装程序列�?
   Future<List<InstalledProgram>> getInstalledPrograms() async {
     try {
@@ -607,6 +618,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
+
   // 获取系统服务列表
   Future<List<SystemService>> getSystemServices() async {
     try {
@@ -656,6 +668,7 @@ class SystemInfoMonitor {
       return [];
     }
   }
+
   // 鑾峰彇CPU使用�?
   Future<double> getCpuUsage() async {
     try {
@@ -679,6 +692,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
+
   // 鑾峰彇内存使用鐜
   Future<double> getMemoryUsage() async {
     try {
@@ -697,11 +711,11 @@ class SystemInfoMonitor {
       for (final line in output.split('\n')) {
         final parts = line.split('=');
         if (parts.length == 2) {
-          memInfo[parts[0].trim()] = int.tryParse(parts[1].trim())  0;
+          memInfo[parts[0].trim()] = (int.tryParse(parts[1].trim()) ?? 0);
         }
       }
-      final totalMemory = memInfo['TotalVisibleMemorySize']  0;
-      final freeMemory = memInfo['FreePhysicalMemory']  0;
+      final totalMemory = (memInfo['TotalVisibleMemorySize'] ?? 0);
+      final freeMemory = (memInfo['FreePhysicalMemory'] ?? 0);
       if (totalMemory > 0) {
         final usedMemory = totalMemory - freeMemory;
         return (usedMemory / totalMemory) * 100;
@@ -713,6 +727,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
+
   // 鑾峰彇磁盘使用鐜
   Future<Map<String, double>> getDiskUsage() async {
     try {
@@ -722,7 +737,7 @@ class SystemInfoMonitor {
           ['logicaldisk', 'get', 'DeviceID,Size,FreeSpace', '/format:list'],
           runInShell: true);
       final output = result.stdout.toString();
-      String currentDrive;
+      String currentDrive = '';
       int totalSize = 0;
       int freeSize = 0;
       for (final line in output.split('\n')) {
@@ -733,9 +748,9 @@ class SystemInfoMonitor {
           if (key == 'DeviceID') {
             currentDrive = value;
           } else if (key == 'Size') {
-            totalSize = int.tryParse(value)  0;
+            totalSize = (int.tryParse(value) ?? 0);
           } else if (key == 'FreeSpace') {
-            freeSize = int.tryParse(value)  0;
+            freeSize = (int.tryParse(value) ?? 0);
             if (totalSize > 0) {
               final usedSize = totalSize - freeSize;
               final usage = (usedSize / totalSize) * 100;
@@ -751,6 +766,7 @@ class SystemInfoMonitor {
       return {};
     }
   }
+
   // 鑾峰彇网络速度
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
@@ -772,6 +788,7 @@ class SystemInfoMonitor {
       );
     }
   }
+
   // 鑾峰彇CPU娓害
   Future<double> getCpuTemperature() async {
     try {
@@ -822,6 +839,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
+
   // 鑾峰彇系统鍋悍状�?
   Future<SystemHealthStatus> getSystemHealthStatus() async {
     try {
@@ -867,6 +885,7 @@ class SystemInfoMonitor {
       );
     }
   }
+
   // 鑾峰彇组件娓�?
   Future<double> _getComponentTemperature(String component) async {
     try {
@@ -879,6 +898,7 @@ class SystemInfoMonitor {
       return 0.0;
     }
   }
+
   // 根据内存类型代码获取内存类型字符�?
   String _getMemoryTypeString(int memoryType) {
     final memoryTypeMap = {
@@ -914,6 +934,7 @@ class SystemInfoMonitor {
     };
     return memoryTypeMap[memoryType] ?? 'Unknown';
   }
+
   // 浠巌pconfig杈撳嚭涓幏鍙栭傞厤鍣殑IP鍦板�?
   String _getIpAddressForAdapter(String ipOutput, String adapterName) {
     if (adapterName.isEmpty) return 'Unknown';
@@ -934,6 +955,7 @@ class SystemInfoMonitor {
     }
     return 'Unknown';
   }
+
   // 鏍煎紡鍖朩MI鏃湡
   String _formatWmiDate(String wmiDate) {
     if (wmiDate.isEmpty || wmiDate.length < 8) return 'Unknown';
@@ -942,6 +964,7 @@ class SystemInfoMonitor {
     final day = wmiDate.substring(6, 8);
     return '$year-$month-$day';
   }
+
   // 璇勪及CPU状�?
   String _evaluateCpuStatus(double usage, double temperature) {
     if (usage > 90 || temperature > 80) {
@@ -952,6 +975,7 @@ class SystemInfoMonitor {
       return 'normal';
     }
   }
+
   // 璇勪及内存状�?
   String _evaluateMemoryStatus(double usage) {
     if (usage > 90) {
@@ -962,6 +986,7 @@ class SystemInfoMonitor {
       return 'normal';
     }
   }
+
   // 璇勪及磁盘状�?
   String _evaluateDiskStatus(Map<String, double> diskUsage) {
     for (final usage in diskUsage.values) {
@@ -973,6 +998,7 @@ class SystemInfoMonitor {
     }
     return 'normal';
   }
+
   // 璁畻性能璇勫�?
   int _calculatePerformanceScore(double cpuUsage, double memoryUsage,
       Map<String, double> diskUsage, double cpuTemperature) {
@@ -999,6 +1025,7 @@ class SystemInfoMonitor {
         (cpuScore + memoryScore + diskScore + temperatureScore) / 4;
     return totalScore.round();
   }
+
   // 生成健康建议
   List<String> _generateHealthSuggestions(
       String cpuStatus, String memoryStatus, String diskStatus) {
@@ -1020,6 +1047,7 @@ class SystemInfoMonitor {
     }
     return suggestions;
   }
+
   // 确认鎬讳綋状�?
   String _determineOverallStatus(List<String> statuses) {
     if (statuses.contains('high')) {
@@ -1030,6 +1058,7 @@ class SystemInfoMonitor {
       return 'normal';
     }
   }
+
   // 鑾峰彇监控数据娴
   Stream<SystemMonitorData> get monitorDataStream => _monitorDataStream.stream;
   // 设置监控闂撮�?
@@ -1039,6 +1068,7 @@ class SystemInfoMonitor {
     await _logManager.logInfo(
         'Monitor interval set to $milliseconds ms', 'SystemInfoMonitor');
   }
+
   // 停止监控
   Future<void> stopMonitoring() async {
     _monitorTimer?.cancel();
@@ -1046,6 +1076,7 @@ class SystemInfoMonitor {
     await _logManager.logInfo(
         'System info monitoring stopped', 'SystemInfoMonitor');
   }
+
   // 关闭系统信息监控
   Future<void> close() async {
     await _logManager.logInfo(
