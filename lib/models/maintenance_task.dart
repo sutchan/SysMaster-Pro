@@ -31,7 +31,7 @@ class MaintenanceTask {
   // 最后更新时间
   final DateTime updatedAt;
   // 最后执行时间
-  final DateTime lastExecutedAt;
+  final DateTime? lastExecutedAt;
   // 执行次数
   final int executionCount;
   // 成功执行次数
@@ -71,7 +71,9 @@ class MaintenanceTask {
       dependencies: List<String>.from(json['dependencies'] as List),
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
-      lastExecutedAt: json['lastExecutedAt'] != null ? DateTime.parse(json['lastExecutedAt'] as String) : null,
+      lastExecutedAt: json['lastExecutedAt'] != null
+          ? DateTime.parse(json['lastExecutedAt'] as String)
+          : null,
       executionCount: json['executionCount'] as int? ?? 0,
       successCount: json['successCount'] as int? ?? 0,
       failureCount: json['failureCount'] as int? ?? 0,
@@ -92,7 +94,7 @@ class MaintenanceTask {
       'dependencies': dependencies,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
-      'lastExecutedAt': lastExecutedAt.toIso8601String(),
+      'lastExecutedAt': lastExecutedAt?.toIso8601String(),
       'executionCount': executionCount,
       'successCount': successCount,
       'failureCount': failureCount,
@@ -137,7 +139,8 @@ Map<String, dynamic> _serializeSchedule(TaskSchedule schedule) {
   } else if (schedule is SystemEventSchedule) {
     return schedule.toJson();
   } else {
-    throw UnsupportedError('Unsupported schedule type: ${schedule.runtimeType}');
+    throw UnsupportedError(
+        'Unsupported schedule type: ${schedule.runtimeType}');
   }
 }
 
@@ -177,7 +180,8 @@ class TaskCreateRequest {
       parameters: json['parameters'] as Map<String, dynamic>,
       schedule: _parseSchedule(json['schedule'] as Map<String, dynamic>),
       priority: TaskPriority.values.byName(json['priority'] as String),
-      dependencies: List<String>.from(json['dependencies'] as List? ?? const []),
+      dependencies:
+          List<String>.from(json['dependencies'] as List? ?? const []),
     );
   }
 
@@ -198,19 +202,19 @@ class TaskCreateRequest {
 // 任务更新请求
 class TaskUpdateRequest {
   // 任务名称
-  final String name;
+  final String? name;
   // 任务描述
-  final String description;
+  final String? description;
   // 任务执行参数
-  final Map<String, dynamic> parameters;
+  final Map<String, dynamic>? parameters;
   // 任务调度规则
-  final TaskSchedule schedule;
+  final TaskSchedule? schedule;
   // 任务优先级
-  final TaskPriority priority;
+  final TaskPriority? priority;
   // 任务状态
-  final TaskStatus status;
+  final TaskStatus? status;
   // 依赖的任务ID列表
-  final List<String> dependencies;
+  final List<String>? dependencies;
 
   TaskUpdateRequest({
     this.name,
@@ -228,10 +232,18 @@ class TaskUpdateRequest {
       name: json['name'] as String?,
       description: json['description'] as String?,
       parameters: json['parameters'] as Map<String, dynamic>?,
-      schedule: json['schedule'] != null ? _parseSchedule(json['schedule'] as Map<String, dynamic>) : null,
-      priority: json['priority'] != null ? TaskPriority.values.byName(json['priority'] as String) : null,
-      status: json['status'] != null ? TaskStatus.values.byName(json['status'] as String) : null,
-      dependencies: json['dependencies'] != null ? List<String>.from(json['dependencies'] as List) : null,
+      schedule: json['schedule'] != null
+          ? _parseSchedule(json['schedule'] as Map<String, dynamic>)
+          : null,
+      priority: json['priority'] != null
+          ? TaskPriority.values.byName(json['priority'] as String)
+          : null,
+      status: json['status'] != null
+          ? TaskStatus.values.byName(json['status'] as String)
+          : null,
+      dependencies: json['dependencies'] != null
+          ? List<String>.from(json['dependencies'] as List)
+          : null,
     );
   }
 
@@ -241,9 +253,9 @@ class TaskUpdateRequest {
       'name': name,
       'description': description,
       'parameters': parameters,
-      'schedule': _serializeSchedule(schedule),
-      'priority': priority.name,
-      'status': status.name,
+      'schedule': schedule != null ? _serializeSchedule(schedule!) : null,
+      'priority': priority?.name,
+      'status': status?.name,
       'dependencies': dependencies,
     };
   }
@@ -252,17 +264,17 @@ class TaskUpdateRequest {
 // 任务过滤条件
 class TaskFilter {
   // 任务类型
-  final TaskType type;
+  final TaskType? type;
   // 任务状态
-  final TaskStatus status;
+  final TaskStatus? status;
   // 任务优先级
-  final TaskPriority priority;
+  final TaskPriority? priority;
   // 关键词搜索
-  final String keyword;
+  final String? keyword;
   // 开始创建时间
-  final DateTime createdAtFrom;
+  final DateTime? createdAtFrom;
   // 结束创建时间
-  final DateTime createdAtTo;
+  final DateTime? createdAtTo;
 
   TaskFilter({
     this.type,
@@ -276,24 +288,34 @@ class TaskFilter {
   // 从JSON创建TaskFilter实例
   factory TaskFilter.fromJson(Map<String, dynamic> json) {
     return TaskFilter(
-      type: json['type'] != null ? TaskType.values.byName(json['type'] as String) : null,
-      status: json['status'] != null ? TaskStatus.values.byName(json['status'] as String) : null,
-      priority: json['priority'] != null ? TaskPriority.values.byName(json['priority'] as String) : null,
+      type: json['type'] != null
+          ? TaskType.values.byName(json['type'] as String)
+          : null,
+      status: json['status'] != null
+          ? TaskStatus.values.byName(json['status'] as String)
+          : null,
+      priority: json['priority'] != null
+          ? TaskPriority.values.byName(json['priority'] as String)
+          : null,
       keyword: json['keyword'] as String?,
-      createdAtFrom: json['createdAtFrom'] != null ? DateTime.parse(json['createdAtFrom'] as String) : null,
-      createdAtTo: json['createdAtTo'] != null ? DateTime.parse(json['createdAtTo'] as String) : null,
+      createdAtFrom: json['createdAtFrom'] != null
+          ? DateTime.parse(json['createdAtFrom'] as String)
+          : null,
+      createdAtTo: json['createdAtTo'] != null
+          ? DateTime.parse(json['createdAtTo'] as String)
+          : null,
     );
   }
 
   // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
-      'type': type.name,
-      'status': status.name,
-      'priority': priority.name,
+      'type': type?.name,
+      'status': status?.name,
+      'priority': priority?.name,
       'keyword': keyword,
-      'createdAtFrom': createdAtFrom.toIso8601String(),
-      'createdAtTo': createdAtTo.toIso8601String(),
+      'createdAtFrom': createdAtFrom?.toIso8601String(),
+      'createdAtTo': createdAtTo?.toIso8601String(),
     };
   }
 }
@@ -317,7 +339,7 @@ class TaskExecutionResult {
   // 执行日志
   final List<ExecutionLog> logs;
   // 错误信息（如果执行失败）
-  final String errorMessage;
+  final String? errorMessage;
 
   TaskExecutionResult({
     required this.executionId,
@@ -341,7 +363,9 @@ class TaskExecutionResult {
       endTime: DateTime.parse(json['endTime'] as String),
       duration: Duration(milliseconds: json['durationMs'] as int),
       resultData: json['resultData'] as Map<String, dynamic>,
-      logs: (json['logs'] as List).map((log) => ExecutionLog.fromJson(log as Map<String, dynamic>)).toList(),
+      logs: (json['logs'] as List)
+          .map((log) => ExecutionLog.fromJson(log as Map<String, dynamic>))
+          .toList(),
       errorMessage: json['errorMessage'] as String?,
     );
   }
@@ -430,7 +454,7 @@ class ExecutionLog {
   // 日志消息
   final String message;
   // 日志详情
-  final String details;
+  final String? details;
 
   ExecutionLog({
     required this.timestamp,
@@ -694,9 +718,9 @@ class IntervalSchedule extends TaskSchedule {
   // 执行间隔（毫秒）
   final int intervalMs;
   // 开始执行时间
-  final DateTime startTime;
+  final DateTime? startTime;
   // 结束执行时间
-  final DateTime endTime;
+  final DateTime? endTime;
 
   IntervalSchedule({
     required this.intervalMs,
@@ -711,8 +735,12 @@ class IntervalSchedule extends TaskSchedule {
   factory IntervalSchedule.fromJson(Map<String, dynamic> json) {
     return IntervalSchedule(
       intervalMs: json['intervalMs'] as int,
-      startTime: json['startTime'] != null ? DateTime.parse(json['startTime'] as String) : null,
-      endTime: json['endTime'] != null ? DateTime.parse(json['endTime'] as String) : null,
+      startTime: json['startTime'] != null
+          ? DateTime.parse(json['startTime'] as String)
+          : null,
+      endTime: json['endTime'] != null
+          ? DateTime.parse(json['endTime'] as String)
+          : null,
     );
   }
 
@@ -721,8 +749,8 @@ class IntervalSchedule extends TaskSchedule {
     return {
       'type': type.name,
       'intervalMs': intervalMs,
-      'startTime': startTime.toIso8601String(),
-      'endTime': endTime.toIso8601String(),
+      'startTime': startTime?.toIso8601String(),
+      'endTime': endTime?.toIso8601String(),
     };
   }
 }
@@ -732,7 +760,7 @@ class SystemEventSchedule extends TaskSchedule {
   // 触发事件类型
   final SystemEventType eventType;
   // 事件触发条件
-  final Map<String, dynamic> conditions;
+  final Map<String, dynamic>? conditions;
 
   SystemEventSchedule({
     required this.eventType,
