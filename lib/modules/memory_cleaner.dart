@@ -873,7 +873,7 @@ class MemoryMonitorService {
 /// 内存清理服务
 class MemoryCleanupService {
   /// 清理内存
-  Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level) async {
+  Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level, {bool simulate = false}) async {
     final startTime = DateTime.now();
     String message = '';
 
@@ -882,61 +882,94 @@ class MemoryCleanupService {
       final memoryMonitor = MemoryMonitorService();
       final beforeCleanup = await memoryMonitor.getMemoryUsage();
 
-      // 根据不同级别执行清理操作
-      switch (level) {
-        case CleanupLevel.light:
-          // 轻量级清理：释放工作集内存
-          await Process.run(
-            'rundll32.exe',
-            ['advapi32.dll,ProcessIdleTasks'],
-            runInShell: true,
-          );
-          message = '轻量级内存清理完成';
-          break;
+      if (simulate) {
+        // 模拟清理操作，不执行实际系统命令
+        switch (level) {
+          case CleanupLevel.light:
+            message = '轻量级内存清理完成（模拟）';
+            break;
+          case CleanupLevel.medium:
+            message = '中级内存清理完成（模拟）';
+            break;
+          case CleanupLevel.deep:
+            message = '深度内存清理完成（模拟）';
+            break;
+        }
+        // 模拟释放内存
+        await Future.delayed(const Duration(milliseconds: 100));
+      } else {
+        // 根据不同级别执行清理操作
+        switch (level) {
+          case CleanupLevel.light:
+            // 轻量级清理：释放工作集内存
+            await Process.run(
+              'rundll32.exe',
+              ['advapi32.dll,ProcessIdleTasks'],
+              runInShell: true,
+            );
+            message = '轻量级内存清理完成';
+            break;
 
-        case CleanupLevel.medium:
-          // 中级清理：释放工作集内存 + 清理系统缓存
-          await Process.run(
-            'rundll32.exe',
-            ['advapi32.dll,ProcessIdleTasks'],
-            runInShell: true,
-          );
-          // 使用 Disk Cleanup 清理系统缓存（简化处理）
-          await Process.run(
-            'cleanmgr.exe',
-            ['/sagerun:1'],
-            runInShell: true,
-          );
-          message = '中级内存清理完成';
-          break;
+          case CleanupLevel.medium:
+            // 中级清理：释放工作集内存 + 清理系统缓存
+            await Process.run(
+              'rundll32.exe',
+              ['advapi32.dll,ProcessIdleTasks'],
+              runInShell: true,
+            );
+            // 使用 Disk Cleanup 清理系统缓存（简化处理）
+            await Process.run(
+              'cleanmgr.exe',
+              ['/sagerun:1'],
+              runInShell: true,
+            );
+            message = '中级内存清理完成';
+            break;
 
-        case CleanupLevel.deep:
-          // 深度清理：释放工作集内存 + 清理系统缓存 + 优化虚拟内存
-          await Process.run(
-            'rundll32.exe',
-            ['advapi32.dll,ProcessIdleTasks'],
-            runInShell: true,
-          );
-          await Process.run(
-            'cleanmgr.exe',
-            ['/sagerun:1'],
-            runInShell: true,
-          );
-          // 重置虚拟内存（简化处理）
-          await Process.run(
-            'wmic',
-            ['pagefile', 'set', 'InitialSize=0,MaximumSize=0'],
-            runInShell: true,
-          );
-          message = '深度内存清理完成';
-          break;
+          case CleanupLevel.deep:
+            // 深度清理：释放工作集内存 + 清理系统缓存 + 优化虚拟内存
+            await Process.run(
+              'rundll32.exe',
+              ['advapi32.dll,ProcessIdleTasks'],
+              runInShell: true,
+            );
+            await Process.run(
+              'cleanmgr.exe',
+              ['/sagerun:1'],
+              runInShell: true,
+            );
+            // 重置虚拟内存（简化处理）
+            await Process.run(
+              'wmic',
+              ['pagefile', 'set', 'InitialSize=0,MaximumSize=0'],
+              runInShell: true,
+            );
+            message = '深度内存清理完成';
+            break;
+        }
+
+        // 等待清理完成
+        await Future.delayed(const Duration(seconds: 2));
       }
 
-      // 等待清理完成
-      await Future.delayed(const Duration(seconds: 2));
-
-      // 清理后获取内存状态
-      final afterCleanup = await memoryMonitor.getMemoryUsage();
+      // 清理后获取内存状态或使用模拟值
+      MemoryUsage afterCleanup;
+      if (simulate) {
+        // 模拟清理后的内存状态
+        afterCleanup = MemoryUsage(
+          totalMemory: beforeCleanup.totalMemory,
+          availableMemory: beforeCleanup.availableMemory + 500 * 1024 * 1024, // 模拟释放500MB内存
+          usedMemory: beforeCleanup.usedMemory - 500 * 1024 * 1024,
+          cachedMemory: beforeCleanup.cachedMemory,
+          bufferMemory: beforeCleanup.bufferMemory,
+          swapTotal: beforeCleanup.swapTotal,
+          swapUsed: beforeCleanup.swapUsed,
+          memoryUsagePercent: beforeCleanup.memoryUsagePercent - 10, // 模拟使用率下降10%
+          swapUsagePercent: beforeCleanup.swapUsagePercent,
+        );
+      } else {
+        afterCleanup = await memoryMonitor.getMemoryUsage();
+      }
       final endTime = DateTime.now();
 
       // 计算释放的内存
@@ -968,41 +1001,58 @@ class MemoryCleanupService {
   }
 
   /// 优化内存分配
-  Future<MemoryOptimizationResult> optimizeMemoryAllocation() async {
+  Future<MemoryOptimizationResult> optimizeMemoryAllocation({bool simulate = false}) async {
     final startTime = DateTime.now();
     try {
-      // 优化虚拟内存设置
-      await Process.run(
-        'wmic',
-        ['pagefile', 'set', 'InitialSize=1024,MaximumSize=4096'],
-        runInShell: true,
-      );
+      if (simulate) {
+        // 模拟优化操作，不执行实际系统命令
+        await Future.delayed(const Duration(milliseconds: 100));
+        return MemoryOptimizationResult(
+          success: true,
+          optimizationType: '内存分配优化',
+          message: '内存分配优化完成（模拟）',
+          changesMade: [
+            '设置虚拟内存初始大小为1024MB',
+            '设置虚拟内存最大大小为4096MB',
+            '启用了禁用分页到执行文件选项'
+          ],
+          startTime: startTime,
+          endTime: DateTime.now(),
+        );
+      } else {
+        // 优化虚拟内存设置
+        await Process.run(
+          'wmic',
+          ['pagefile', 'set', 'InitialSize=1024,MaximumSize=4096'],
+          runInShell: true,
+        );
 
-      // 优化系统内存管理
-      await Process.run(
-        'reg add',
-        [
-          'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management',
-          '/v', 'DisablePagingExecutive',
-          '/t', 'REG_DWORD',
-          '/d', '1',
-          '/f'
-        ],
-        runInShell: true,
-      );
+        // 优化系统内存管理
+        await Process.run(
+          'reg add',
+          [
+            'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management',
+            '/v', 'DisablePagingExecutive',
+            '/t', 'REG_DWORD',
+            '/d', '1',
+            '/f'
+          ],
+          runInShell: true,
+        );
 
-      return MemoryOptimizationResult(
-        success: true,
-        optimizationType: '内存分配优化',
-        message: '内存分配优化完成',
-        changesMade: [
-          '设置虚拟内存初始大小为1024MB',
-          '设置虚拟内存最大大小为4096MB',
-          '启用了禁用分页到执行文件选项'
-        ],
-        startTime: startTime,
-        endTime: DateTime.now(),
-      );
+        return MemoryOptimizationResult(
+          success: true,
+          optimizationType: '内存分配优化',
+          message: '内存分配优化完成',
+          changesMade: [
+            '设置虚拟内存初始大小为1024MB',
+            '设置虚拟内存最大大小为4096MB',
+            '启用了禁用分页到执行文件选项'
+          ],
+          startTime: startTime,
+          endTime: DateTime.now(),
+        );
+      }
     } catch (e) {
       return MemoryOptimizationResult(
         success: false,
@@ -1016,25 +1066,39 @@ class MemoryCleanupService {
   }
 
   /// 整理内存碎片
-  Future<MemoryDefragResult> defragMemory() async {
+  Future<MemoryDefragResult> defragMemory({bool simulate = false}) async {
     final startTime = DateTime.now();
     try {
-      // 使用 Windows 内置的碎片整理工具
-      await Process.run(
-        'defrag.exe',
-        ['C:', '/O', '/U'],
-        runInShell: true,
-      );
+      if (simulate) {
+        // 模拟碎片整理操作，不执行实际系统命令
+        await Future.delayed(const Duration(milliseconds: 100));
+        return MemoryDefragResult(
+          success: true,
+          fragmentedMemoryBefore: 300, // 模拟整理前碎片内存
+          fragmentedMemoryAfter: 50,   // 模拟整理后碎片内存
+          defragmentedMemory: 250,     // 模拟整理的碎片内存
+          message: '内存碎片整理完成（模拟）',
+          startTime: startTime,
+          endTime: DateTime.now(),
+        );
+      } else {
+        // 使用 Windows 内置的碎片整理工具
+        await Process.run(
+          'defrag.exe',
+          ['C:', '/O', '/U'],
+          runInShell: true,
+        );
 
-      return MemoryDefragResult(
-        success: true,
-        fragmentedMemoryBefore: 0, // 简化实现，实际应获取整理前碎片率
-        fragmentedMemoryAfter: 0,  // 简化实现，实际应获取整理后碎片率
-        defragmentedMemory: 0,     // 简化实现
-        message: '内存碎片整理完成',
-        startTime: startTime,
-        endTime: DateTime.now(),
-      );
+        return MemoryDefragResult(
+          success: true,
+          fragmentedMemoryBefore: 0, // 简化实现，实际应获取整理前碎片率
+          fragmentedMemoryAfter: 0,  // 简化实现，实际应获取整理后碎片率
+          defragmentedMemory: 0,     // 简化实现
+          message: '内存碎片整理完成',
+          startTime: startTime,
+          endTime: DateTime.now(),
+        );
+      }
     } catch (e) {
       return MemoryDefragResult(
         success: false,

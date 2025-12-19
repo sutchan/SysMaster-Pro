@@ -5,8 +5,10 @@
 // 功能: 管理系统启动项
 import 'dart:async';
 import 'dart:io';
-import '../models/system_optimization.dart' show StartupItem;
+import '../models/startup_app.dart' as startup_app;
+import '../models/system_optimization.dart' as sys_opt;
 import '../modules/log_manager.dart';
+
 // Startup manager service class
 class StartupManager {
   // Singleton pattern implementation
@@ -22,10 +24,11 @@ class StartupManager {
     await _logManager.logInfo(
         'Startup manager initialized successfully', 'StartupManager');
   }
+
   // Get all startup items
-  Future<List<StartupApp>> getStartupItems() async {
+  Future<List<sys_opt.StartupApp>> getStartupItems() async {
     await _logManager.logInfo('Getting startup items...', 'StartupManager');
-    final List<StartupApp> startupItems = [];
+    final List<sys_opt.StartupApp> startupItems = [];
     try {
       // Get startup items from multiple registry locations
       // 1. HKCU Run key
@@ -67,9 +70,11 @@ class StartupManager {
       return [];
     }
   }
+
   // Parse startup items from registry output
-  List<StartupApp> _parseStartupItems(String output, String registryHive) {
-    final List<StartupApp> items = [];
+  List<sys_opt.StartupApp> _parseStartupItems(
+      String output, String registryHive) {
+    final List<sys_opt.StartupApp> items = [];
     final lines = output.split('\n');
     for (final line in lines) {
       if (line.contains('REG_SZ')) {
@@ -80,7 +85,7 @@ class StartupManager {
           // Skip empty names or paths
           if (name.isEmpty || path.isEmpty) continue;
           // Create startup item with registry hive info
-          final item = StartupApp(
+          final item = sys_opt.StartupApp(
             id: '$registryHive\\$name',
             name: name,
             path: path,
@@ -93,6 +98,7 @@ class StartupManager {
     }
     return items;
   }
+
   // Enable a startup item
   Future<bool> enableStartupItem(String itemId) async {
     await _logManager.logInfo(
@@ -126,6 +132,7 @@ class StartupManager {
       return false;
     }
   }
+
   // Disable a startup item
   Future<bool> disableStartupItem(String itemId) async {
     await _logManager.logInfo(
@@ -140,6 +147,7 @@ class StartupManager {
       return false;
     }
   }
+
   // Delete a startup item
   Future<bool> deleteStartupItem(String itemId) async {
     await _logManager.logInfo(
@@ -179,7 +187,7 @@ class StartupManager {
             'Startup item deleted from HKLM: $itemId', 'StartupManager');
         return true;
       }
-      await _logManager.logWarning(
+      await _logManager.logInfo(
           'Startup item not found: $itemId', 'StartupManager');
       return false;
     } catch (e) {
@@ -188,6 +196,7 @@ class StartupManager {
       return false;
     }
   }
+
   // Add a new startup item
   Future<bool> addStartupItem(StartupItem item) async {
     await _logManager.logInfo(
@@ -223,6 +232,7 @@ class StartupManager {
       return false;
     }
   }
+
   // Get startup impact analysis
   Future<List<StartupImpactAnalysis>> getStartupImpactAnalysis() async {
     await _logManager.logInfo(
@@ -257,6 +267,7 @@ class StartupManager {
       return [];
     }
   }
+
   // Estimate startup delay for an item
   Future<int> _estimateStartupDelay(StartupItem item) async {
     try {
@@ -271,6 +282,7 @@ class StartupManager {
       return 0;
     }
   }
+
   // Get startup time statistics
   Future<StartupTimeStats> getStartupTimeStats() async {
     await _logManager.logInfo(
@@ -325,6 +337,7 @@ class StartupManager {
       );
     }
   }
+
   // Close the startup manager
   Future<void> close() async {
     await _logManager.logInfo('Closing startup manager...', 'StartupManager');
@@ -332,6 +345,7 @@ class StartupManager {
         'Startup manager closed successfully', 'StartupManager');
   }
 }
+
 // Startup impact analysis model
 class StartupImpactAnalysis {
   // Startup item ID
@@ -349,6 +363,7 @@ class StartupImpactAnalysis {
     required this.recommendation,
   });
 }
+
 // Startup time statistics model
 class StartupTimeStats {
   // Total startup time
@@ -363,6 +378,7 @@ class StartupTimeStats {
     required this.items,
   });
 }
+
 // Startup item timing model
 class StartupItemTiming {
   // Startup item ID

@@ -8,13 +8,13 @@ import 'dart:convert';
 import 'dart:io';
 import '../models/network_monitor.dart';
 import '../modules/log_manager.dart';
-// 网络监控服务�?
+// 网络监控服务类
 class NetworkMonitorService {
   static final NetworkMonitorService _instance =
       NetworkMonitorService._internal();
   factory NetworkMonitorService() => _instance;
   NetworkMonitorService._internal();
-  // 日志管理器实�?
+  // 日志管理器实例
   final LogManager _logManager = LogManager();
   // 私有变量
   final List<StreamController<NetworkSpeed>> _speedControllers = [];
@@ -66,7 +66,7 @@ class NetworkMonitorService {
   // 获取网络流量
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
-      // 目前返回模拟数据，后续需要实现真实流量统�?
+      // 目前返回模拟数据，后续需要实现真实流量统计
       final now = DateTime.now();
       DateTime startTime;
       switch (range) {
@@ -145,7 +145,7 @@ class NetworkMonitorService {
             }
           }
         } catch (e) {
-          // 忽略获取进程名称的错�?
+          // 忽略获取进程名称的错误
         }
         connections.add(NetworkConnection(
           id: '$protocol-$localAddress:$localPort-$remoteAddress:$remotePort',
@@ -189,10 +189,10 @@ class NetworkMonitorService {
       return false;
     }
   }
-  // 获取网络适配器列�?
+  // 获取网络适配器列表
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
-      // 使用 PowerShell 获取网络适配器信�?
+      // 使用 PowerShell 获取网络适配器信息
       final result = await Process.run(
         'powershell',
         [
@@ -253,7 +253,7 @@ class NetworkMonitorService {
             macAddress: adapter['MacAddress'] as String,
             ipAddresses: ipAddresses,
             subnetMasks: subnetMasks,
-            gateways: [], // 暂时不实现获取网�?
+            gateways: [], // 暂时不实现获取网关
             dnsServers: dnsServers,
             isEnabled: adapter['Status'] == 'Up',
             connectionState: adapter['Status'] as String,
@@ -270,16 +270,16 @@ class NetworkMonitorService {
       return [];
     }
   }
-  // 启用/禁用网络适配�?
+  // 启用/禁用网络适配器
   Future<bool> setAdapterEnabled(String adapterId, bool enabled) async {
     try {
-      // 使用 PowerShell 启用/禁用网络适配�?
+      // 使用 PowerShell 启用/禁用网络适配器
       final result = await Process.run(
         'powershell',
         [
           '-Command',
           enabled
-               r'Enable-NetAdapter -Name "$adapterId" -Confirm:$false'
+              ? r'Enable-NetAdapter -Name "$adapterId" -Confirm:$false'
               : r'Disable-NetAdapter -Name "$adapterId" -Confirm:$false'
         ],
         stdoutEncoding: utf8,
@@ -424,10 +424,10 @@ class NetworkMonitorService {
               ? latencies.reduce((a, b) => a + b) / latencies.length
               : 0.0,
           maxLatency: latencies.isNotEmpty
-              ? latencies.reduce((a, b) => a > b ? a ? : b)
+              ? latencies.reduce((a, b) => a > b ? a : b)
               : 0.0,
           minLatency: latencies.isNotEmpty
-              ? latencies.reduce((a, b) => a < b ? a ? : b)
+              ? latencies.reduce((a, b) => a < b ? a : b)
               : 0.0,
           packetLoss: total - received,
           totalPackets: total,
@@ -456,10 +456,10 @@ class NetworkMonitorService {
             ? latencies.reduce((a, b) => a + b) / latencies.length
             : 0.0,
         maxLatency: latencies.isNotEmpty
-            ? latencies.reduce((a, b) => a > b ? a ? : b)
+            ? latencies.reduce((a, b) => a > b ? a : b)
             : 0.0,
         minLatency: latencies.isNotEmpty
-            ? latencies.reduce((a, b) => a < b ? a ? : b)
+            ? latencies.reduce((a, b) => a < b ? a : b)
             : 0.0,
         packetLoss: total - received,
         totalPackets: total,
