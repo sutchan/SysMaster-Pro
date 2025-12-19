@@ -181,7 +181,7 @@ class SystemInfoService {
         for (final line in fanOutput.split('\n')) {
           if (line.startsWith('CurrentSpeed')) {
             final fanStr = line.split('=')[1].trim();
-            fanSpeed = int.tryParse(fanStr)  0;
+            fanSpeed = int.tryParse(fanStr) ?? 0;
             break;
           }
         }

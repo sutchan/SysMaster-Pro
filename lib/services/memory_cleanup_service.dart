@@ -153,7 +153,7 @@ class MemoryMonitorService {
   }
   // 绉佹湁鏋勯犲嚱鏁
   MemoryMonitorService._internal();
-  Timer _monitorTimer;
+  Timer? _monitorTimer;
   final StreamController<MemoryUsage> _memoryUsageStreamController =
       StreamController<MemoryUsage>.broadcast();
   // 鑾峰彇内存使用鎯呭喌
@@ -225,7 +225,7 @@ class MemoryMonitorService {
       final memoryInfoOutput = memoryInfoResult.stdout.toString();
       final memoryModules = <MemoryModule>[];
       // 瑙瀽内存模块信息
-      final memoryBlocks = memoryInfoOutput.split('
+      final memoryBlocks = memoryInfoOutput.split('\n\n');
 
 ');
       for (final block in memoryBlocks) {
@@ -237,10 +237,10 @@ class MemoryMonitorService {
         final speedMatch = RegExp(r'Speed=(\d+)').firstMatch(block);
         if (capacityMatch != null) {
           final capacity = int.parse(capacityMatch.group(1)!);
-          final manufacturer = manufacturerMatch.group(1).trim()  '';
-          final partNumber = partNumberMatch.group(1).trim()  '';
+          final manufacturer = manufacturerMatch?.group(1)?.trim() ?? '';
+          final partNumber = partNumberMatch?.group(1)?.trim() ?? '';
           final speed =
-              speedMatch != null  int.parse(speedMatch.group(1)!) : 0;
+              speedMatch != null ? int.parse(speedMatch.group(1)!) : 0;
           memoryModules.add(MemoryModule(
             capacity: capacity,
             manufacturer: manufacturer,
@@ -323,7 +323,7 @@ class MemoryMonitorService {
   }
   // 停止监控内存使用鎯呭喌
   void stopMonitoring() {
-    _monitorTimer.cancel();
+    _monitorTimer?.cancel();
     _monitorTimer = null;
   }
   // 鑾峰彇内存使用鎯呭喌娴
@@ -370,7 +370,7 @@ class MemoryCleanupService {
       final freedMemory = beforeUsage.usedPhysical - afterUsage.usedPhysical;
       final result = MemoryCleanupResult(
         success: true,
-        freedMemory: freedMemory > 0  freedMemory : 0,
+        freedMemory: freedMemory > 0 ? freedMemory : 0,
         beforeUsage: beforeUsage,
         afterUsage: afterUsage,
         duration: endTime.difference(startTime),
@@ -436,9 +436,9 @@ class MemoryCleanupService {
         ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
         runInShell: true,
       );
-      LogManager().logInfo('蹇熸竻鐞嗗畬鎴, 'MemoryCleanupService');
+      LogManager().logInfo('蹇熸竻鐞嗗畬鎴', 'MemoryCleanupService');
     } catch (e) {
-      LogManager().logError('蹇熸竻鐞嗗璐 $e', 'MemoryCleanupService');
+      LogManager().logError('蹇熸竻鐞嗗璐熻 $e', 'MemoryCleanupService');
     }
   }
   // 鏍囧噯清理内存

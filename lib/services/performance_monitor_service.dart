@@ -52,7 +52,8 @@ class PerformanceMonitorService {
   Future<Map<String, dynamic>> _getRealPerformanceData() async {
     final data = <String, dynamic>{};
     try {
-      // 鑾峰彇CPU使用�?      final cpuResult = await Process.run(
+      // 鑾峰彇CPU使用率
+      final cpuResult = await Process.run(
           'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list']);
       final cpuOutput = cpuResult.stdout.toString();
       final cpuLines = cpuOutput.split('\n');
