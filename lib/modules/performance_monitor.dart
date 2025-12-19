@@ -232,7 +232,7 @@ class PerformanceMonitor {
         final usedVirtual = totalVirtual - availableVirtual;
         // Calculate usage percentage
         final usage =
-            totalPhysical > 0 ? (usedPhysical / totalPhysical) * 100 ? : 0.0;
+            totalPhysical > 0 ? (usedPhysical / totalPhysical) * 100 : 0.0;
         return MemoryPerformanceData(
           totalPhysical: totalPhysical,
           usedPhysical: usedPhysical,

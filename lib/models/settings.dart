@@ -6,25 +6,25 @@
 
 class AppSettings {
   // 自动启动
-  bool autoStart;
+  final bool autoStart;
   // 实时监控
-  bool realTimeMonitoring;
+  final bool realTimeMonitoring;
   // 通知启用状态
-  bool notificationsEnabled; // 通知开关
+  final bool notificationsEnabled; // 通知开关
   // 主题模式
-  String themeMode; // 可选值: light, dark, system
+  final String themeMode; // 可选值: light, dark, system
   // 语言设置
-  String language; // 可选值: zh, en, etc.
+  final String language; // 可选值: zh, en, etc.
   // 日志启用状态
-  bool loggingEnabled; // 日志记录开关
+  final bool loggingEnabled; // 日志记录开关
   // 日志级别
-  String logLevel; // 可选值: debug, info, warning, error, critical
+  final String logLevel; // 可选值: debug, info, warning, error, critical
   // 自动清理启用状态
-  bool autoCleanupEnabled; // 自动清理开关
+  final bool autoCleanupEnabled; // 自动清理开关
   // 自动清理间隔（天数）
-  int autoCleanupInterval; // 自动清理间隔天数
+  final int autoCleanupInterval; // 自动清理间隔天数
   // 性能提示启用状态
-  bool performanceTipsEnabled; // 性能提示开关
+  final bool performanceTipsEnabled; // 性能提示开关
 
   AppSettings({
     required this.autoStart,
@@ -89,16 +89,16 @@ class AppSettings {
 
   // 创建副本
   AppSettings copyWith({
-    bool autoStart,
-    bool realTimeMonitoring,
-    bool notificationsEnabled,
-    String themeMode,
-    String language,
-    bool loggingEnabled,
-    String logLevel,
-    bool autoCleanupEnabled,
-    int autoCleanupInterval,
-    bool performanceTipsEnabled,
+    bool? autoStart,
+    bool? realTimeMonitoring,
+    bool? notificationsEnabled,
+    String? themeMode,
+    String? language,
+    bool? loggingEnabled,
+    String? logLevel,
+    bool? autoCleanupEnabled,
+    int? autoCleanupInterval,
+    bool? performanceTipsEnabled,
   }) {
     return AppSettings(
       autoStart: autoStart ?? this.autoStart,

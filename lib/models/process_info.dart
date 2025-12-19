@@ -121,3 +121,53 @@ class ProcessDetail {
     };
   }
 }
+
+// 进程资源统计类
+class ProcessResourceStats {
+  // 总进程数
+  final int totalProcesses;
+  // 运行中进程数
+  final int runningProcesses;
+  // 总CPU使用率
+  final double totalCpuUsage;
+  // 总内存使用量
+  final int totalMemoryUsage;
+  // 可用内存
+  final int availableMemory;
+  // 总内存
+  final int totalMemory;
+
+  // 构造函数
+  const ProcessResourceStats({
+    required this.totalProcesses,
+    required this.runningProcesses,
+    required this.totalCpuUsage,
+    required this.totalMemoryUsage,
+    required this.availableMemory,
+    required this.totalMemory,
+  });
+
+  // 从JSON创建ProcessResourceStats实例
+  factory ProcessResourceStats.fromJson(Map<String, dynamic> json) {
+    return ProcessResourceStats(
+      totalProcesses: json['totalProcesses'] as int,
+      runningProcesses: json['runningProcesses'] as int,
+      totalCpuUsage: json['totalCpuUsage'] as double,
+      totalMemoryUsage: json['totalMemoryUsage'] as int,
+      availableMemory: json['availableMemory'] as int,
+      totalMemory: json['totalMemory'] as int,
+    );
+  }
+
+  // 转换为JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'totalProcesses': totalProcesses,
+      'runningProcesses': runningProcesses,
+      'totalCpuUsage': totalCpuUsage,
+      'totalMemoryUsage': totalMemoryUsage,
+      'availableMemory': availableMemory,
+      'totalMemory': totalMemory,
+    };
+  }
+}

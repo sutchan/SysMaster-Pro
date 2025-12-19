@@ -1,6 +1,6 @@
 // 文件名: task_scheduler.dart
 // 版本: 1.0.8
-// 更新日期: 2025-12-14
+// 更新日期: 2025-12-19
 // 作者: Sut
 // 描述: 任务调度器模型
 import 'package:flutter/material.dart'; // TimeOfDay
@@ -51,12 +51,12 @@ class TaskSchedule {
   /// 从JSON构建 TaskSchedule 对象
   factory TaskSchedule.fromJson(Map<String, dynamic> json) {
     return TaskSchedule(
-      type: TaskScheduleType.values.byName(json['type']),
-      days: (json['days'] as List).map((day) => TaskDay.values.byName(day)).toList(),
-      time: TimeOfDay(
-        hour: json['time']['hour'],
-        minute: json['time']['minute'],
-      ),
+      type: json['type'] != null ? TaskScheduleType.values.byName(json['type']) : TaskScheduleType.daily,
+      days: json['days'] != null ? (json['days'] as List).map((day) => TaskDay.values.byName(day)).toList() : [],
+      time: json['time'] != null ? TimeOfDay(
+        hour: json['time']['hour'] ?? 0,
+        minute: json['time']['minute'] ?? 0,
+      ) : TimeOfDay(hour: 0, minute: 0),
       monthDay: json['monthDay'] ?? 1,
       runAsAdministrator: json['runAsAdministrator'] ?? false,
       executionWindow: json['executionWindow'],
@@ -120,11 +120,11 @@ class TaskExecutionResult {
   /// 从JSON构建 TaskExecutionResult 对象
   factory TaskExecutionResult.fromJson(Map<String, dynamic> json) {
     return TaskExecutionResult(
-      id: json['id'],
-      taskId: json['taskId'],
-      startTime: DateTime.parse(json['startTime']),
+      id: json['id'] ?? '',
+      taskId: json['taskId'] ?? '',
+      startTime: json['startTime'] != null ? DateTime.parse(json['startTime']) : DateTime.now(),
       endTime: json['endTime'] != null ? DateTime.parse(json['endTime']) : null,
-      status: TaskExecutionStatus.values.byName(json['status']),
+      status: json['status'] != null ? TaskExecutionStatus.values.byName(json['status']) : TaskExecutionStatus.pending,
       resultMessage: json['resultMessage'],
       exitCode: json['exitCode'],
       logPath: json['logPath'],
@@ -132,7 +132,7 @@ class TaskExecutionResult {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -163,13 +163,13 @@ class TaskDependency {
   /// 从JSON构建 TaskDependency 对象
   factory TaskDependency.fromJson(Map<String, dynamic> json) {
     return TaskDependency(
-      taskId: json['taskId'],
+      taskId: json['taskId'] ?? '',
       waitForCompletion: json['waitForCompletion'] ?? true,
       continueOnFailure: json['continueOnFailure'] ?? false,
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'taskId': taskId,
@@ -192,12 +192,12 @@ class TaskTrigger {
   /// 从JSON构建 TaskTrigger 对象
   factory TaskTrigger.fromJson(Map<String, dynamic> json) {
     return TaskTrigger(
-      type: json['type'],
-      parameters: json['parameters'],
+      type: json['type'] ?? '',
+      parameters: json['parameters'] ?? {},
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'type': type,
@@ -247,26 +247,26 @@ class ScheduledTask {
   /// 从JSON构建 ScheduledTask 对象
   factory ScheduledTask.fromJson(Map<String, dynamic> json) {
     return ScheduledTask(
-      id: json['id'],
-      name: json['name'],
-      description: json['description'],
-      enabled: json['enabled'],
-      schedule: TaskSchedule.fromJson(json['schedule']),
-      triggers: (json['triggers'] as List).map((trigger) => TaskTrigger.fromJson(trigger)).toList(),
-      dependencies: (json['dependencies'] as List).map((dep) => TaskDependency.fromJson(dep)).toList(),
-      action: json['action'],
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      description: json['description'] ?? '',
+      enabled: json['enabled'] ?? false,
+      schedule: json['schedule'] != null ? TaskSchedule.fromJson(json['schedule']) : TaskSchedule(type: TaskScheduleType.daily, time: TimeOfDay(hour: 0, minute: 0)),
+      triggers: json['triggers'] != null ? (json['triggers'] as List).map((trigger) => TaskTrigger.fromJson(trigger)).toList() : [],
+      dependencies: json['dependencies'] != null ? (json['dependencies'] as List).map((dep) => TaskDependency.fromJson(dep)).toList() : [],
+      action: json['action'] ?? '',
       arguments: json['arguments'],
       workingDirectory: json['workingDirectory'],
       userAccount: json['userAccount'],
       hidden: json['hidden'] ?? false,
       tags: List<String>.from(json['tags'] ?? []),
-      createdAt: DateTime.parse(json['createdAt']),
-      updatedAt: DateTime.parse(json['updatedAt']),
+      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
+      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : DateTime.now(),
       lastExecutionResult: json['lastExecutionResult'] != null ? TaskExecutionResult.fromJson(json['lastExecutionResult']) : null,
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -312,17 +312,17 @@ class TaskExecutionLog {
   /// 从JSON构建 TaskExecutionLog 对象
   factory TaskExecutionLog.fromJson(Map<String, dynamic> json) {
     return TaskExecutionLog(
-      id: json['id'],
-      taskId: json['taskId'],
-      executionId: json['executionId'],
-      timestamp: DateTime.parse(json['timestamp']),
-      level: json['level'],
-      message: json['message'],
+      id: json['id'] ?? '',
+      taskId: json['taskId'] ?? '',
+      executionId: json['executionId'] ?? '',
+      timestamp: json['timestamp'] != null ? DateTime.parse(json['timestamp']) : DateTime.now(),
+      level: json['level'] ?? 'info',
+      message: json['message'] ?? '',
       details: json['details'],
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -355,10 +355,10 @@ class TaskCategory {
   /// 从JSON构建 TaskCategory 对象
   factory TaskCategory.fromJson(Map<String, dynamic> json) {
     return TaskCategory(
-      id: json['id'],
-      name: json['name'],
-      description: json['description'],
-      icon: json['icon'],
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      description: json['description'] ?? '',
+      icon: json['icon'] ?? '',
       taskCount: json['taskCount'] ?? 0,
     );
   }
@@ -404,12 +404,12 @@ class TaskExecutionContext {
   /// 从JSON构建 TaskExecutionContext 对象
   factory TaskExecutionContext.fromJson(Map<String, dynamic> json) {
     return TaskExecutionContext(
-      executionId: json['executionId'],
-      taskId: json['taskId'],
-      startTime: DateTime.parse(json['startTime']),
+      executionId: json['executionId'] ?? '',
+      taskId: json['taskId'] ?? '',
+      startTime: json['startTime'] != null ? DateTime.parse(json['startTime']) : DateTime.now(),
       environment: Map<String, dynamic>.from(json['environment'] ?? {}),
       parameters: Map<String, dynamic>.from(json['parameters'] ?? {}),
-      workingDirectory: json['workingDirectory'],
+      workingDirectory: json['workingDirectory'] ?? '',
     );
   }
 

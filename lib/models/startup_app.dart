@@ -25,9 +25,9 @@ class StartupApp {
     required this.name,
     required this.executable,
     required this.isEnabled,
-    this.arguments,
-    this.registryPath,
-    this.startupLocation,
+    this.arguments = '',
+    this.registryPath = '',
+    this.startupLocation = '',
   });
 
   // 转换为JSON对象

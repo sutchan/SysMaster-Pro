@@ -59,18 +59,18 @@ class TaskResult {
     required this.taskName,
     required this.status,
     required this.duration,
-    this.resultData,
-    this.errorMessage,
+    this.resultData = const {},
+    this.errorMessage = '',
   });
 
   // 创建任务结果的副本
   TaskResult copyWith({
-    String taskId,
-    String taskName,
-    TaskStatus status,
-    Duration duration,
-    Map<String, dynamic> resultData,
-    String errorMessage,
+    String? taskId,
+    String? taskName,
+    TaskStatus? status,
+    Duration? duration,
+    Map<String, dynamic>? resultData,
+    String? errorMessage,
   }) {
     return TaskResult(
       taskId: taskId ?? this.taskId,
@@ -109,17 +109,17 @@ class MaintenanceResult {
     required this.status,
     required this.taskResults,
     required this.performanceMetrics,
-    this.reportPath,
+    this.reportPath = '',
   });
 
   // 创建维护结果的副本
   MaintenanceResult copyWith({
-    String id,
-    DateTime timestamp,
-    MaintenanceStatus status,
-    List<TaskResult> taskResults,
-    Map<String, dynamic> performanceMetrics,
-    String reportPath,
+    String? id,
+    DateTime? timestamp,
+    MaintenanceStatus? status,
+    List<TaskResult>? taskResults,
+    Map<String, dynamic>? performanceMetrics,
+    String? reportPath,
   }) {
     return MaintenanceResult(
       id: id ?? this.id,

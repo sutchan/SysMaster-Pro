@@ -12,6 +12,7 @@ import '../modules/log_manager.dart';
 import '../modules/startup_manager.dart';
 import '../services/memory_cleanup_service.dart';
 import '../modules/system_cleaner.dart';
+
 // System optimizer service class
 class SystemOptimizer {
   // Singleton pattern implementation
@@ -34,6 +35,7 @@ class SystemOptimizer {
     await _logManager.logInfo(
         'System optimizer initialized successfully', 'SystemOptimizer');
   }
+
   // Get current visual effects settings
   Future<VisualEffectsSettings> getVisualEffectsSettings() async {
     await _logManager.logInfo(
@@ -81,6 +83,7 @@ class SystemOptimizer {
       );
     }
   }
+
   // Set visual effects settings
   Future<bool> setVisualEffectsSettings(VisualEffectsSettings settings) async {
     await _logManager.logInfo(
@@ -138,6 +141,7 @@ class SystemOptimizer {
       return false;
     }
   }
+
   // Get power settings
   Future<PowerSettings> getPowerSettings() async {
     await _logManager.logInfo('Getting power settings...', 'SystemOptimizer');
@@ -169,7 +173,7 @@ class SystemOptimizer {
           }
         }
         return PowerSettings(
-          currentPlan: plans.isNotEmpty  plans[0].id : '',
+          currentPlan: plans.isNotEmpty ? plans[0].id : '',
           plans: plans,
         );
       }
@@ -183,6 +187,7 @@ class SystemOptimizer {
       plans: [],
     );
   }
+
   // Set power plan
   Future<bool> setPowerPlan(String planId) async {
     await _logManager.logInfo('Setting power plan: $planId', 'SystemOptimizer');
@@ -208,6 +213,7 @@ class SystemOptimizer {
       return false;
     }
   }
+
   // Get system protection settings
   Future<SystemProtectionSettings> getSystemProtectionSettings() async {
     await _logManager.logInfo(
@@ -234,7 +240,7 @@ class SystemOptimizer {
         final regex = RegExp(r'Used Space:\s+([\d.]+)%');
         final match = regex.firstMatch(output);
         if (match != null) {
-          diskSpaceUsage = int.tryParse(match.group(1)  '5')  5;
+          diskSpaceUsage = int.tryParse(match.group(1) ?? '5') ?? 5;
         }
       }
       return SystemProtectionSettings(
@@ -253,6 +259,7 @@ class SystemOptimizer {
       );
     }
   }
+
   // Set system protection settings
   Future<bool> setSystemProtectionSettings(
       SystemProtectionSettings settings) async {
@@ -287,6 +294,7 @@ class SystemOptimizer {
       return false;
     }
   }
+
   // Get startup items
   Future<List<StartupApp>> getStartupItems() async {
     await _logManager.logInfo('Getting startup items...', 'SystemOptimizer');
@@ -330,6 +338,7 @@ class SystemOptimizer {
       return [];
     }
   }
+
   // Parse startup items from registry output
   List<StartupApp> _parseStartupItems(String output, String registryHive) {
     final List<StartupApp> items = [];
@@ -356,6 +365,7 @@ class SystemOptimizer {
     }
     return items;
   }
+
   // Enable startup item
   Future<bool> enableStartupItem(String itemId) async {
     await _logManager.logInfo(
@@ -370,6 +380,7 @@ class SystemOptimizer {
       return false;
     }
   }
+
   // Disable startup item
   Future<bool> disableStartupItem(String itemId) async {
     await _logManager.logInfo(
@@ -410,7 +421,7 @@ class SystemOptimizer {
             'Startup item disabled from HKLM: $itemId', 'SystemOptimizer');
         return true;
       }
-      await _logManager.logWarning(
+      await _logManager.logInfo(
           'Startup item not found: $itemId', 'SystemOptimizer');
       return false;
     } catch (e) {
@@ -419,17 +430,17 @@ class SystemOptimizer {
       return false;
     }
   }
+
   // 获取优化建议
   Future<List<OptimizationSuggestion>> getOptimizationSuggestions() async {
-    await _logManager.logInfo(
-        '获取优化建议...', 'SystemOptimizer');
+    await _logManager.logInfo('获取优化建议...', 'SystemOptimizer');
     try {
       // This is a simplified implementation
       // In a real application, you would analyze system settings and provide actual suggestions
       return [
         OptimizationSuggestion(
           id: '1',
-          title: '优化启动�?,
+          title: '优化启动项',
           description: '禁用不需要的启动项可以加速系统启动速度',
           impactLevel: 3,
           isApplied: false,
@@ -445,12 +456,12 @@ class SystemOptimizer {
         ),
       ];
     } catch (e) {
-      await _logManager.logError(
-          '获取优化建议失败: $e', 'SystemOptimizer');
+      await _logManager.logError('获取优化建议失败: $e', 'SystemOptimizer');
       // Return empty list on error
       return [];
     }
   }
+
   // Apply optimization suggestion
   Future<OptimizationResult> applyOptimizationSuggestion(
       String suggestionId) async {
@@ -492,6 +503,7 @@ class SystemOptimizer {
       );
     }
   }
+
   // Apply all optimization suggestions
   Future<List<OptimizationResult>> applyAllOptimizationSuggestions() async {
     await _logManager.logInfo(
@@ -507,6 +519,7 @@ class SystemOptimizer {
         'SystemOptimizer');
     return results;
   }
+
   // Optimize startup items
   Future<OptimizationResult> _optimizeStartupItems() async {
     await _logManager.logInfo('Optimizing startup items...', 'SystemOptimizer');
@@ -523,7 +536,7 @@ class SystemOptimizer {
       }
       return OptimizationResult(
         success: true,
-        message: '启动项优化完成，共优�?optimizedCount 个启动项',
+        message: '启动项优化完成，共优化了 $optimizedCount 个启动项',
         optimizedCount: optimizedCount,
         beforeScore: 80,
         afterScore: 85,
@@ -534,7 +547,7 @@ class SystemOptimizer {
           'Failed to optimize startup items: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '启动项优化失�? $e',
+        message: '启动项优化失败: $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -542,6 +555,7 @@ class SystemOptimizer {
       );
     }
   }
+
   // Clean memory
   Future<OptimizationResult> _cleanMemory() async {
     await _logManager.logInfo('Cleaning memory...', 'SystemOptimizer');
@@ -551,7 +565,7 @@ class SystemOptimizer {
       return OptimizationResult(
         success: result.success,
         message: '内存清理完成，释放了 ${result.freedMemory ~/ (1024 * 1024)} MB 内存',
-        optimizedCount: result.success 1 ? : 0,
+        optimizedCount: result.success ? 1 : 0,
         beforeScore: 80,
         afterScore: 85,
         timestamp: DateTime.now(),
@@ -569,6 +583,7 @@ class SystemOptimizer {
       );
     }
   }
+
   // Clean system junk files
   Future<OptimizationResult> _cleanSystemJunk() async {
     await _logManager.logInfo('Cleaning system junk...', 'SystemOptimizer');
@@ -605,6 +620,7 @@ class SystemOptimizer {
       );
     }
   }
+
   // Adjust visual effects for better performance
   Future<OptimizationResult> _adjustVisualEffects() async {
     await _logManager.logInfo('Adjusting visual effects...', 'SystemOptimizer');
@@ -641,6 +657,7 @@ class SystemOptimizer {
       );
     }
   }
+
   // Close the system optimizer
   Future<void> close() async {
     await _logManager.logInfo('Closing system optimizer...', 'SystemOptimizer');

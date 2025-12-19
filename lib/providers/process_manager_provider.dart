@@ -1,11 +1,12 @@
-// 文件?process_manager_provider.dart
+// 文件名: process_manager_provider.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作? Sut
-// 描述: SysMaster-Pro 模块
+// 作者: Sut
+// 描述: 进程管理器状态管理
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
 import '../services/process_manager_service.dart';
+
 //
 class ProcessManagerProvider extends ChangeNotifier {
   final ProcessManagerService _service = ProcessManagerService();
@@ -15,26 +16,26 @@ class ProcessManagerProvider extends ChangeNotifier {
   List<ProcessInfo> _filteredProcesses = [];
   bool _isLoading = false;
   //
-  String _errorMessage;
+  String? _errorMessage;
   String _searchKeyword = '';
   //
   ProcessSortType _sortType = ProcessSortType.cpuUsage;
   //
   bool _isAscending = false;
   //
-  ProcessResourceStats _resourceStats;
+  ProcessResourceStats? _resourceStats;
   //
   List<ProcessInfo> get processes => _filteredProcesses;
   bool get isLoading => _isLoading;
   //
-  String get errorMessage => _errorMessage;
+  String get errorMessage => _errorMessage ?? '';
   String get searchKeyword => _searchKeyword;
   //
   ProcessSortType get sortType => _sortType;
   //
   bool get isAscending => _isAscending;
   //
-  ProcessResourceStats get resourceStats => _resourceStats;
+  ProcessResourceStats? get resourceStats => _resourceStats;
   //
   Future<void> loadProcesses() async {
     _isLoading = true;
@@ -53,11 +54,13 @@ class ProcessManagerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   void setSearchKeyword(String keyword) {
     _searchKeyword = keyword;
     _updateFilteredProcesses();
     notifyListeners();
   }
+
   //
   void setSortType(ProcessSortType sortType) {
     if (_sortType == sortType) {
@@ -69,6 +72,7 @@ class ProcessManagerProvider extends ChangeNotifier {
     _updateFilteredProcesses();
     notifyListeners();
   }
+
   //
   void _updateFilteredProcesses() {
     _filteredProcesses = _processes.where((process) {
@@ -84,6 +88,7 @@ class ProcessManagerProvider extends ChangeNotifier {
     }).toList();
     _sortProcesses();
   }
+
   //
   void _sortProcesses() {
     _filteredProcesses.sort((a, b) {
@@ -105,9 +110,10 @@ class ProcessManagerProvider extends ChangeNotifier {
           comparison = a.startTime.compareTo(b.startTime);
           break;
       }
-      return _isAscending comparison ? : -comparison;
+      return _isAscending ? comparison : -comparison;
     });
   }
+
   //
   void _calculateResourceStats() {
     final totalProcesses = _processes.length;
@@ -127,6 +133,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       totalMemory: totalMemory,
     );
   }
+
   //
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
@@ -141,6 +148,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       return false;
     }
   }
+
   Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
       final result = await _service.setProcessPriority(pid, priority);
@@ -149,11 +157,12 @@ class ProcessManagerProvider extends ChangeNotifier {
       }
       return result;
     } catch (e) {
-      _errorMessage = '设置进程浼樺厛绾?$e';
+      _errorMessage = '设置进程优先级失败: $e';
       notifyListeners();
       return false;
     }
   }
+
   //
   Future<bool> suspendProcess(int pid) async {
     try {
@@ -168,6 +177,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       return false;
     }
   }
+
   //
   Future<bool> resumeProcess(int pid) async {
     try {
@@ -182,16 +192,18 @@ class ProcessManagerProvider extends ChangeNotifier {
       return false;
     }
   }
+
   //
   Future<void> refreshProcesses() async {
     await loadProcesses();
   }
 }
+
 //
 enum ProcessSortType {
   pid, // 进程ID
-  name, // 进程鍚嶇
-  cpuUsage, // CPU使用?
-  memoryUsage, // 内存使用?
+  name, // 进程名称
+  cpuUsage, // CPU使用率
+  memoryUsage, // 内存使用率
   startTime, // 启动时间
 }

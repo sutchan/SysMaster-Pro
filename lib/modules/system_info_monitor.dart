@@ -668,7 +668,7 @@ class SystemInfoMonitor {
         if (line.startsWith('LoadPercentage')) {
           final parts = line.split('=');
           if (parts.length == 2) {
-            return double.tryParse(parts[1].trim())  0.0;
+            return double.tryParse(parts[1].trim()) ?? 0.0;
           }
         }
       }
@@ -790,7 +790,7 @@ class SystemInfoMonitor {
       for (final line in tempOutput.split('\n')) {
         if (line.startsWith('CurrentReading')) {
           final tempStr = line.split('=')[1].trim();
-          final temp = int.tryParse(tempStr)  0;
+          final temp = int.tryParse(tempStr) ?? 0;
           // Win32_TemperatureProbe返回鐨勬俯搴崟浣嶆槸0.1鎽勬皬搴, 闇瑕佽浆鎹负鎽勬皬搴
           return temp / 10.0;
         }
@@ -810,8 +810,8 @@ class SystemInfoMonitor {
       for (final line in acpiOutput.split('\n')) {
         if (line.startsWith('CurrentTemperature')) {
           final tempStr = line.split('=')[1].trim();
-          final temp = int.tryParse(tempStr)  0;
-          // MSAcpi_ThermalZoneTemperature返回鐨勬俯搴崟浣嶆槸0.1寮灏旀枃锛岄渶瑕佽浆鎹负鎽勬皬�?
+          final temp = int.tryParse(tempStr) ?? 0;
+          // MSAcpi_ThermalZoneTemperature返回的温度单位是0.1开尔文，需要转换为摄氏度
           return temp / 10.0 - 273.15;
         }
       }
@@ -1004,19 +1004,19 @@ class SystemInfoMonitor {
       String cpuStatus, String memoryStatus, String diskStatus) {
     final suggestions = <String>[];
     if (cpuStatus == 'high') {
-      suggestions.add('CPU使用率过高，建议关闭不需要的程序或考虑升级CPU�?);
+      suggestions.add('CPU使用率过高，建议关闭不需要的程序或考虑升级CPU');
     } else if (cpuStatus == 'warning') {
-      suggestions.add('CPU使用率较高，建议关闭不需要的程序�?);
+      suggestions.add('CPU使用率较高，建议关闭不需要的程序');
     }
     if (memoryStatus == 'high') {
-      suggestions.add('内存使用率过高，建议关闭不需要的程序或考虑增加内存�?);
+      suggestions.add('内存使用率过高，建议关闭不需要的程序或考虑增加内存');
     } else if (memoryStatus == 'warning') {
-      suggestions.add('内存使用率较高，建议关闭不需要的程序�?);
+      suggestions.add('内存使用率较高，建议关闭不需要的程序');
     }
     if (diskStatus == 'high') {
-      suggestions.add('磁盘空间不足，建议清理垃圾或考虑更换更大的磁盘�?);
+      suggestions.add('磁盘空间不足，建议清理垃圾或考虑更换更大的磁盘');
     } else if (diskStatus == 'warning') {
-      suggestions.add('磁盘空间不足，建议清理垃圾�?);
+      suggestions.add('磁盘空间不足，建议清理垃圾');
     }
     return suggestions;
   }

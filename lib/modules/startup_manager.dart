@@ -5,7 +5,6 @@
 // 功能: 管理系统启动项
 import 'dart:async';
 import 'dart:io';
-import '../models/startup_app.dart' as startup_app;
 import '../models/system_optimization.dart' as sys_opt;
 import '../modules/log_manager.dart';
 
@@ -198,7 +197,7 @@ class StartupManager {
   }
 
   // Add a new startup item
-  Future<bool> addStartupItem(StartupItem item) async {
+  Future<bool> addStartupItem(sys_opt.StartupApp item) async {
     await _logManager.logInfo(
         'Adding startup item: ${item.name}', 'StartupManager');
     try {
@@ -269,7 +268,7 @@ class StartupManager {
   }
 
   // Estimate startup delay for an item
-  Future<int> _estimateStartupDelay(StartupItem item) async {
+  Future<int> _estimateStartupDelay(sys_opt.StartupApp item) async {
     try {
       final file = File(item.path);
       if (file.existsSync()) {
