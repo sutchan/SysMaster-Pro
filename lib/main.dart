@@ -1,6 +1,6 @@
 // 文件 main.dart
 // 版本: 1.0.14
-// 更新日期: 2025-12-20
+// 更新日期: 2025-12-21
 // 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -9,7 +9,9 @@ import 'package:provider/provider.dart';
 import 'providers/startup_manager_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/performance_monitor_provider.dart';
+import 'providers/performance_optimizer_provider.dart';
 import 'modules/log_manager.dart';
+import 'services/performance_optimization_service.dart';
 import 'pages/about_page.dart';
 import 'pages/cleanup_history_page.dart';
 import 'pages/dashboard_page.dart';
@@ -24,9 +26,15 @@ import 'pages/startup_manager_page.dart';
 import 'pages/system_optimization_page.dart';
 import 'utils/theme_utils.dart';
 import 'widgets/main_layout.dart';
-void main() {
+
+void main() async {
+  // 初始化性能优化服务
+  final performanceOptimizationService = PerformanceOptimizationService();
+  await performanceOptimizationService.initialize();
+
   runApp(const MyApp());
 }
+
 class MyApp extends StatelessWidget {
   const MyApp({Key? key}) : super(key: key);
   @override
@@ -36,6 +44,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => StartupManagerProvider()),
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ChangeNotifierProvider(create: (_) => PerformanceMonitorProvider()),
+        ChangeNotifierProvider(create: (_) => PerformanceOptimizerProvider()),
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
@@ -82,11 +91,13 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
 class MainScreen extends StatefulWidget {
   const MainScreen({Key? key}) : super(key: key);
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
+
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   @override
@@ -94,6 +105,7 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _initializeApp();
   }
+
   Future<void> _initializeApp() async {
     try {
       // 初始化日志管理器
@@ -105,11 +117,13 @@ class _MainScreenState extends State<MainScreen> {
       await logManager.logError('应用程序初始化失败: $e', 'MainApp');
     }
   }
+
   void _onItemSelected(int index) {
     setState(() {
       _selectedIndex = index;
     });
   }
+
   @override
   void dispose() {
     // 释放日志管理器资源，取消定时器
@@ -117,6 +131,7 @@ class _MainScreenState extends State<MainScreen> {
     logManager.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return MainLayout(
@@ -125,6 +140,7 @@ class _MainScreenState extends State<MainScreen> {
       child: _getSelectedScreen(),
     );
   }
+
   Widget _getSelectedScreen() {
     switch (_selectedIndex) {
       case 0:
