@@ -365,7 +365,7 @@ class ScheduledTaskUpdateRequest {
     return {
       if (name != null) 'name': name,
       if (description != null) 'description': description,
-      if (triggers != null) 'triggers': triggers.map((e) => e.toMap()).toList(),
+      if (triggers != null) 'triggers': triggers!.map((e) => e.toMap()).toList(),
       if (actionParameters != null) 'actionParameters': actionParameters,
       if (priority != null) 'priority': priority,
       if (status != null) 'status': status!.index,

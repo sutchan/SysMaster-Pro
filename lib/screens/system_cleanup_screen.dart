@@ -8,6 +8,7 @@ import '../models/system_cleanup.dart';
 import '../modules/system_cleaner.dart';
 import '../modules/log_manager.dart';
 import '../widgets/card_widget.dart';
+
 /// 系统清理灞忓箷组件
 /// 鐢簬清理系统鍨冨溇文件銆佷复鏃舵枃浠剁瓑
 class SystemCleanupScreen extends StatefulWidget {
@@ -15,6 +16,7 @@ class SystemCleanupScreen extends StatefulWidget {
   @override
   SystemCleanupScreenState createState() => SystemCleanupScreenState();
 }
+
 class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   final SystemCleaner _systemCleanup = SystemCleaner();
   List<JunkFile> _junkFiles = [];
@@ -30,11 +32,13 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     // 榛樿閫夋嫨鎵鏈夊瀮鍦剧被鍨
     _selectedJunkTypes = JunkType.values.toList();
   }
+
   @override
   void dispose() {
     LogManager().logInfo('系统清理灞忓箷鍏抽棴', 'SystemCleanupScreen');
     super.dispose();
   }
+
   /// 鎵弿鍨冨溇文件
   Future<void> _scanJunkFiles() async {
     if (_isScanning || _isCleaning) return;
@@ -70,6 +74,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       });
     }
   }
+
   /// 鎵清理操作
   Future<void> _performCleanup() async {
     if (_isCleaning || _isScanning) return;
@@ -111,6 +116,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       });
     }
   }
+
   /// 鏍煎紡鍖栧瓧鑺傛暟鏄剧
   String _formatBytes(int bytes) {
     if (bytes < 1024) {
@@ -123,6 +129,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
     }
   }
+
   /// 鍒囨崲鍨冨溇类型閫夋嫨
   void _toggleJunkType(JunkType type) {
     setState(() {
@@ -133,6 +140,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       }
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -194,15 +202,15 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(
-                                            Colors.white)),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text('鎵弿涓..'),
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white)),
+                              ),
+                              SizedBox(width: 8),
+                              Text('鎵弿涓..'),
                             ],
                           )
                         : const Text('鎵弿文件'),
@@ -220,18 +228,18 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(
-                                            Colors.white)),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text('清理涓..'),
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white)),
+                              ),
+                              SizedBox(width: 8),
+                              Text('清理涓..'),
                             ],
                           )
-                        : const Text('寮濮嬫竻鐞')},
+                        : const Text('寮濮嬫竻鐞'),
                   ),
                 ),
               ],
@@ -261,6 +269,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       ),
     );
   }
+
   /// 鑾峰彇鍨冨溇类型鏍囩
   String _getJunkTypeLabel(JunkType type) {
     // 使用map鏇夸唬switch锛岄伩鍏嶄笉鍙揪浠爜

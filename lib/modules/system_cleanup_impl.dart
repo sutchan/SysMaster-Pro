@@ -12,7 +12,7 @@ import '../modules/log_manager.dart';
 class SystemCleanup {
   final LogManager _logManager = LogManager();
   // 清理进度回调
-  void Function(double) _cleanupProgressCallback;
+  void Function(double)? _cleanupProgressCallback;
   // 扫描垃圾文件
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
     await _logManager.logInfo(
@@ -176,7 +176,7 @@ class SystemCleanup {
       for (int i = 0; i < junkFiles.length; i++) {
         final junkFile = junkFiles[i];
         // 更新进度
-        _cleanupProgressCallback(i / junkFiles.length);
+        _cleanupProgressCallback?.call(i / junkFiles.length);
         try {
           final file = File(junkFile.path);
           if (await file.exists()) {
@@ -194,7 +194,7 @@ class SystemCleanup {
         }
       }
       // 完成进度
-      _cleanupProgressCallback(1.0);
+      _cleanupProgressCallback?.call(1.0);
       final endTime = DateTime.now();
       await _logManager.logInfo(
           '清理完成。成功: $successCount, 失败: $failedCount, 释放空间: $freedSpace 字节',

@@ -227,7 +227,6 @@ class MemoryMonitorService {
       // 瑙瀽内存模块信息
       final memoryBlocks = memoryInfoOutput.split('\n\n');
 
-');
       for (final block in memoryBlocks) {
         if (block.isEmpty) continue;
         final capacityMatch = RegExp(r'Capacity=(\d+)').firstMatch(block);

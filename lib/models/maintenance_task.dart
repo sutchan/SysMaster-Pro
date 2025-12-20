@@ -119,8 +119,6 @@ TaskSchedule _parseSchedule(Map<String, dynamic> json) {
       return IntervalSchedule.fromJson(json);
     case ScheduleType.systemEvent:
       return SystemEventSchedule.fromJson(json);
-    default:
-      throw UnsupportedError('Unsupported schedule type: $type');
   }
 }
 

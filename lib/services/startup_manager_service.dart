@@ -214,7 +214,6 @@ class StartupManagerService {
         runInShell: true,
       );
       return result.exitCode == 0;
-          return false;
     } catch (e) {
       await _logManager.logError(
           'Failed to disable startup app ${app.name}: $e',
@@ -235,7 +234,6 @@ class StartupManagerService {
         runInShell: true,
       );
       return result.exitCode == 0;
-          return false;
     } catch (e) {
       await _logManager.logError('Failed to delete startup app ${app.name}: $e',
           'StartupManagerService');
@@ -269,7 +267,6 @@ class StartupManagerService {
         runInShell: true,
       );
       return result.exitCode == 0;
-          return false;
     } catch (e) {
       await _logManager.logError(
           'Failed to add startup app ${app.name}: $e', 'StartupManagerService');

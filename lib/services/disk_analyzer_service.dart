@@ -6,8 +6,10 @@
 import 'dart:io';
 import 'package:path/path.dart' as path;
 import '../models/disk_info.dart';
+
 // 磁盘分析操作鐨勮繘搴洖璋
 typedef ProgressCallback = void Function(int current, int total, String status);
+
 // 磁盘分析服务锛岀敤浜庡垎鏋愮鐩樹娇鐢儏鍐
 // 实现浜嗗崟渚嬫寮�? 鎻愪緵鐩綍分析銆佸文件妫娴嬨侀噸澶嶆枃浠舵煡鎵惧拰文件类型分析鍔熻�?
 class DiskAnalyzerService {
@@ -41,6 +43,7 @@ class DiskAnalyzerService {
         }
       }
     }
+
     countFiles(directoryPath);
     // 閫掑綊分析鐩�?
     DirectorySizeInfo analyze(String dirPath) {
@@ -57,9 +60,9 @@ class DiskAnalyzerService {
           fileCount++;
           processedFiles++;
           // 璋冪敤杩涘害鍥炶�?
-          progressCallback(
+          progressCallback?.call(
               processedFiles, totalFiles, '分析文件: ${entity.path}');
-                } else if (entity is Directory) {
+        } else if (entity is Directory) {
           try {
             final subdirInfo = analyze(entity.path);
             totalSize += subdirInfo.size;
@@ -82,8 +85,10 @@ class DiskAnalyzerService {
         children: children,
       );
     }
+
     return analyze(directoryPath);
   }
+
   // 鏌壘澶枃�?
   // [directoryPath] 瑕佹悳绱殑鐩綍璺�?
   // [minSize] 澶枃浠剁殑鏈灏忓灏忥紙瀛楄妭锛
@@ -109,6 +114,7 @@ class DiskAnalyzerService {
         }
       }
     }
+
     countFiles(directoryPath);
     // 閫掑綊鎼滅储澶枃�?
     void search(String dirPath) {
@@ -128,9 +134,9 @@ class DiskAnalyzerService {
             }
             processedFiles++;
             // 璋冪敤杩涘害鍥炶�?
-            progressCallback(
+            progressCallback?.call(
                 processedFiles, totalFiles, '鎼滅储文�? ${entity.path}');
-                    } catch (e) {
+          } catch (e) {
             // 蹇界暐鏃犳硶璁块棶鐨勬枃�?
             continue;
           }
@@ -144,11 +150,13 @@ class DiskAnalyzerService {
         }
       }
     }
+
     search(directoryPath);
     // 鎸夊灏忔帓搴忓文�?
     largeFiles.sort((a, b) => b.size.compareTo(a.size));
     return largeFiles;
   }
+
   // 鏌壘閲嶅文件
   // [directoryPath] 瑕佹悳绱殑鐩綍璺�?
   // [progressCallback] 杩涘害鍥炶皟函数
@@ -174,6 +182,7 @@ class DiskAnalyzerService {
         }
       }
     }
+
     // 閫掑綊鎼滅储文件
     void searchFiles(String dirPath) {
       final dir = Directory(dirPath);
@@ -190,9 +199,9 @@ class DiskAnalyzerService {
             ));
             processedFiles++;
             // 璋冪敤杩涘害鍥炶�?
-            progressCallback(
+            progressCallback?.call(
                 processedFiles, totalFiles, '鏀堕泦文件: ${entity.path}');
-                    } catch (e) {
+          } catch (e) {
             // 蹇界暐鏃犳硶璁块棶鐨勬枃�?
             continue;
           }
@@ -206,6 +215,7 @@ class DiskAnalyzerService {
         }
       }
     }
+
     collectFiles(directoryPath);
     searchFiles(directoryPath);
     // 鎸夊灏忓垎缁勬枃�?
@@ -233,6 +243,7 @@ class DiskAnalyzerService {
     }
     return duplicateGroups;
   }
+
   // 分析文件类型鍒嗗�?
   // [directoryPath] 瑕佸垎鏋愮殑鐩綍璺緞
   // [progressCallback] 杩涘害鍥炶皟函数
@@ -299,6 +310,7 @@ class DiskAnalyzerService {
         }
       }
     }
+
     // 閫掑綊分析文件类�?
     void analyze(String dirPath) {
       final dir = Directory(dirPath);
@@ -307,14 +319,17 @@ class DiskAnalyzerService {
         if (entity is File) {
           try {
             final size = entity.lengthSync();
-            final extension = path.extension(entity.path).toLowerCase().replaceFirst('.', '');
-            extensionSizeMap[extension] = (extensionSizeMap[extension] ?? 0) + size;
-            extensionCountMap[extension] = (extensionCountMap[extension] ?? 0) + 1;
+            final extension =
+                path.extension(entity.path).toLowerCase().replaceFirst('.', '');
+            extensionSizeMap[extension] =
+                (extensionSizeMap[extension] ?? 0) + size;
+            extensionCountMap[extension] =
+                (extensionCountMap[extension] ?? 0) + 1;
             processedFiles++;
             // 璋冪敤杩涘害鍥炶�?
-            progressCallback(
+            progressCallback?.call(
                 processedFiles, totalFiles, '分析文件: ${entity.path}');
-                    } catch (e) {
+          } catch (e) {
             // 蹇界暐鏃犳硶璁块棶鐨勬枃�?
             continue;
           }
@@ -328,6 +343,7 @@ class DiskAnalyzerService {
         }
       }
     }
+
     countFiles(directoryPath);
     analyze(directoryPath);
     // 生成文件类型鍒嗗竷鍒�?
@@ -348,6 +364,7 @@ class DiskAnalyzerService {
     distributions.sort((a, b) => b.totalSize.compareTo(a.totalSize));
     return distributions;
   }
+
   // 鑾峰彇文件鎵睍鍚嶇殑描述
   // [extension] 文件鎵睍
   String _getExtensionDescription(String extension) {
@@ -361,22 +378,22 @@ class DiskAnalyzerService {
       'ppt': 'PowerPoint婕旂鏂囩',
       'pptx': 'PowerPoint婕旂鏂囩',
       'md': 'Markdown文件',
-      'jpg': 'JPEG鍥剧�?,
-      'jpeg': 'JPEG鍥剧�?,
-      'png': 'PNG鍥剧�?,
-      'gif': 'GIF鍥剧�?,
-      'bmp': 'BMP鍥剧�?,
-      'svg': 'SVG鍥剧�?,
-      'mp4': 'MP4瑙嗛',
-      'avi': 'AVI瑙嗛',
-      'mov': 'MOV瑙嗛',
-      'mp3': 'MP3闊抽',
-      'wav': 'WAV闊抽',
-      'zip': 'ZIP鍘嬬缉鍖',
-      'rar': 'RAR鍘嬬缉鍖',
-      '7z': '7Z鍘嬬缉鍖',
-      'exe': '鍙墽琛屾枃浠',
-      'dll': '鍔侀摼鎺よ�?,
+      'jpg': 'JPEG鍥剧墖',
+      'jpeg': 'JPEG鍥剧墖',
+      'png': 'PNG鍥剧墖',
+      'gif': 'GIF鍥剧墖',
+      'bmp': 'BMP鍥剧墖',
+      'svg': 'SVG鍥剧墖',
+      'mp4': 'MP4瑙嗛挜',
+      'avi': 'AVI瑙嗛挜',
+      'mov': 'MOV瑙嗛挜',
+      'mp3': 'MP3闊抽挜',
+      'wav': 'WAV闊抽挜',
+      'zip': 'ZIP鍘嬬缉鍖洪厤',
+      'rar': 'RAR鍘嬬缉鍖洪厤',
+      '7z': '7Z鍘嬬缉鍖洪厤',
+      'exe': '鍙屽墽琛屾枃浠',
+      'dll': '鍔侀摼鎺よ瘑鍣ㄦ枃浠',
     };
     return descriptionMap[extension] ?? '鏈煡文件类型';
   }
