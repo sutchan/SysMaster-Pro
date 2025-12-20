@@ -29,9 +29,6 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
   /// 加载状态
   bool _isLoading = true;
 
-  /// 搜索关键词
-  String _searchKeyword = '';
-
   /// 排序方式
   String _sortBy = 'name';
 
@@ -68,7 +65,6 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
   /// 搜索进程
   void _searchProcesses(String keyword) {
     setState(() {
-      _searchKeyword = keyword;
       _filteredProcessList = _processList.where((process) {
         return process.name.toLowerCase().contains(keyword.toLowerCase()) ||
                process.path.toLowerCase().contains(keyword.toLowerCase()) ||
@@ -456,4 +452,3 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
     );
   }
 }
- = =
