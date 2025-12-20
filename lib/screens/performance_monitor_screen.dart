@@ -9,13 +9,15 @@ import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/performance_monitor.dart';
 import 'package:sysmaster_pro/models/performance_data.dart';
 import 'package:sysmaster_pro/widgets/card_widget.dart';
+import 'package:fl_chart/fl_chart.dart';
 
 /// 性能监控屏幕
 class PerformanceMonitorScreen extends StatefulWidget {
   const PerformanceMonitorScreen({Key? key}) : super(key: key);
 
   @override
-  PerformanceMonitorScreenState createState() => PerformanceMonitorScreenState();
+  PerformanceMonitorScreenState createState() =>
+      PerformanceMonitorScreenState();
 }
 
 class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
@@ -27,6 +29,15 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
   MemoryPerformanceData? _currentMemoryData;
   DiskPerformanceData? _currentDiskData;
   NetworkPerformanceData? _currentNetworkData;
+
+  /// 历史数据点，用于绘制图表
+  List<double> _cpuHistory = [];
+  List<double> _memoryHistory = [];
+  List<double> _diskHistory = [];
+  List<double> _networkHistory = [];
+
+  /// 最大历史数据点数
+  static const int _maxHistoryPoints = 50;
 
   @override
   void initState() {
@@ -50,6 +61,10 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
       _performanceMonitor.cpuDataStream.listen((data) {
         setState(() {
           _currentCpuData = data;
+          _cpuHistory.add(data.usage);
+          if (_cpuHistory.length > _maxHistoryPoints) {
+            _cpuHistory.removeAt(0);
+          }
         });
       });
 
@@ -57,6 +72,10 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
       _performanceMonitor.memoryDataStream.listen((data) {
         setState(() {
           _currentMemoryData = data;
+          _memoryHistory.add(data.usage);
+          if (_memoryHistory.length > _maxHistoryPoints) {
+            _memoryHistory.removeAt(0);
+          }
         });
       });
 
@@ -64,6 +83,10 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
       _performanceMonitor.diskDataStream.listen((data) {
         setState(() {
           _currentDiskData = data;
+          _diskHistory.add(data.utilization);
+          if (_diskHistory.length > _maxHistoryPoints) {
+            _diskHistory.removeAt(0);
+          }
         });
       });
 
@@ -71,6 +94,10 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
       _performanceMonitor.networkDataStream.listen((data) {
         setState(() {
           _currentNetworkData = data;
+          _networkHistory.add(data.utilization);
+          if (_networkHistory.length > _maxHistoryPoints) {
+            _networkHistory.removeAt(0);
+          }
         });
       });
     } catch (e) {
@@ -145,7 +172,8 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                   // CPU 使用率卡片
                   _buildMetricCard(
                     title: 'CPU 使用率',
-                    value: '${_currentCpuData?.usage.toStringAsFixed(1) ?? 0.0}%',
+                    value:
+                        '${_currentCpuData?.usage.toStringAsFixed(1) ?? 0.0}%',
                     icon: Icons.memory,
                     color: Colors.blue,
                     progress: (_currentCpuData?.usage ?? 0) / 100,
@@ -157,7 +185,8 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                   // 内存使用率卡片
                   _buildMetricCard(
                     title: '内存使用率',
-                    value: '${_currentMemoryData?.usage.toStringAsFixed(1) ?? 0.0}%',
+                    value:
+                        '${_currentMemoryData?.usage.toStringAsFixed(1) ?? 0.0}%',
                     icon: Icons.sd_storage,
                     color: Colors.green,
                     progress: (_currentMemoryData?.usage ?? 0) / 100,
@@ -169,7 +198,8 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                   // 磁盘使用率卡片
                   _buildMetricCard(
                     title: '磁盘使用率',
-                    value: '${_currentDiskData?.utilization.toStringAsFixed(1) ?? 0.0}%',
+                    value:
+                        '${_currentDiskData?.utilization.toStringAsFixed(1) ?? 0.0}%',
                     icon: Icons.drive_eta,
                     color: Colors.orange,
                     progress: (_currentDiskData?.utilization ?? 0) / 100,
@@ -181,7 +211,8 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                   // 网络使用率卡片
                   _buildMetricCard(
                     title: '网络使用率',
-                    value: '${_currentNetworkData?.utilization.toStringAsFixed(1) ?? 0.0}%',
+                    value:
+                        '${_currentNetworkData?.utilization.toStringAsFixed(1) ?? 0.0}%',
                     icon: Icons.network_check,
                     color: Colors.purple,
                     progress: (_currentNetworkData?.utilization ?? 0) / 100,
@@ -236,6 +267,16 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16.0),
+                  // CPU 使用率历史图表
+                  SizedBox(
+                    height: 200,
+                    child: _buildLineChart(
+                      data: _cpuHistory,
+                      color: Colors.blue,
+                      title: 'CPU 使用率历史',
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -261,7 +302,8 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                         child: Column(
                           children: [
                             Text(
-                              _formatBytes(_currentMemoryData?.usedPhysical ?? 0),
+                              _formatBytes(
+                                  _currentMemoryData?.usedPhysical ?? 0),
                               style: const TextStyle(
                                 fontSize: 20.0,
                                 fontWeight: FontWeight.bold,
@@ -270,7 +312,8 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                             const Text('已用内存'),
                             const SizedBox(height: 16.0),
                             Text(
-                              _formatBytes(_currentMemoryData?.availablePhysical ?? 0),
+                              _formatBytes(
+                                  _currentMemoryData?.availablePhysical ?? 0),
                               style: const TextStyle(
                                 fontSize: 20.0,
                                 fontWeight: FontWeight.bold,
@@ -279,7 +322,8 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                             const Text('可用内存'),
                             const SizedBox(height: 16.0),
                             Text(
-                              _formatBytes(_currentMemoryData?.totalPhysical ?? 0),
+                              _formatBytes(
+                                  _currentMemoryData?.totalPhysical ?? 0),
                               style: const TextStyle(
                                 fontSize: 20.0,
                                 fontWeight: FontWeight.bold,
@@ -290,6 +334,16 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 16.0),
+                  // 内存使用率历史图表
+                  SizedBox(
+                    height: 200,
+                    child: _buildLineChart(
+                      data: _memoryHistory,
+                      color: Colors.green,
+                      title: '内存使用率历史',
+                    ),
                   ),
                 ],
               ),
@@ -322,6 +376,16 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                           '写入速度: ${_formatRate(_currentDiskData?.writeSpeed ?? 0)}',
                           style: const TextStyle(fontSize: 16.0),
                         ),
+                        const SizedBox(height: 16.0),
+                        // 磁盘使用率历史图表
+                        SizedBox(
+                          height: 150,
+                          child: _buildLineChart(
+                            data: _diskHistory,
+                            color: Colors.orange,
+                            title: '磁盘使用率历史',
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -353,6 +417,16 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                         Text(
                           '上传速度: ${_formatRate(_currentNetworkData?.uploadSpeed ?? 0)}',
                           style: const TextStyle(fontSize: 16.0),
+                        ),
+                        const SizedBox(height: 16.0),
+                        // 网络使用率历史图表
+                        SizedBox(
+                          height: 150,
+                          child: _buildLineChart(
+                            data: _networkHistory,
+                            color: Colors.purple,
+                            title: '网络使用率历史',
+                          ),
                         ),
                       ],
                     ),
@@ -411,15 +485,15 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
             ),
             const SizedBox(height: 12.0),
             ...details.map((detail) => Padding(
-              padding: const EdgeInsets.only(bottom: 4.0),
-              child: Text(
-                detail,
-                style: TextStyle(
-                  fontSize: 14.0,
-                  color: Colors.grey[600],
-                ),
-              ),
-            )),
+                  padding: const EdgeInsets.only(bottom: 4.0),
+                  child: Text(
+                    detail,
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                )),
           ],
         ),
       ),
@@ -469,6 +543,96 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 构建折线图
+  Widget _buildLineChart({
+    required List<double> data,
+    required Color color,
+    required String title,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16.0,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8.0),
+        Expanded(
+          child: LineChart(
+            LineChartData(
+              gridData: FlGridData(
+                show: true,
+                drawVerticalLine: true,
+                drawHorizontalLine: true,
+                getDrawingHorizontalLine: (value) {
+                  return FlLine(
+                    color: Colors.grey[300] ?? Colors.grey,
+                    strokeWidth: 1,
+                  );
+                },
+                getDrawingVerticalLine: (value) {
+                  return FlLine(
+                    color: Colors.grey[300] ?? Colors.grey,
+                    strokeWidth: 1,
+                  );
+                },
+              ),
+              titlesData: FlTitlesData(
+                show: true,
+                rightTitles:
+                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                topTitles:
+                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                bottomTitles:
+                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 40,
+                    interval: 20,
+                    getTitlesWidget: (value, meta) {
+                      return Text(
+                        '${value.toInt()}%',
+                        style: TextStyle(fontSize: 12),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              borderData: FlBorderData(
+                show: true,
+                border: Border.all(color: Colors.grey[300] ?? Colors.grey),
+              ),
+              minX: 0,
+              maxX: (data.length - 1).toDouble(),
+              minY: 0,
+              maxY: 100,
+              lineBarsData: [
+                LineChartBarData(
+                  spots: data.asMap().entries.map((entry) {
+                    return FlSpot(entry.key.toDouble(), entry.value);
+                  }).toList(),
+                  isCurved: true,
+                  color: color,
+                  barWidth: 2,
+                  isStrokeCapRound: true,
+                  dotData: const FlDotData(show: false),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: color.withAlpha(76), // 0.3 opacity in alpha value (0-255)
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],

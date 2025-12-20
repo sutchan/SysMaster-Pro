@@ -550,8 +550,38 @@ class ProcessReport {
 /// 进程管理服务
 class ProcessManagerService {
   /// 获取进程列表
-  Future<List<ProcessInfo>> getProcessList() async {
+  Future<List<ProcessInfo>> getProcessList({bool simulate = false}) async {
     final processList = <ProcessInfo>[];
+
+    if (simulate) {
+      // 模拟返回进程列表
+      return [
+        ProcessInfo(
+          pid: 1234,
+          name: 'test.exe',
+          path: 'C:\\Test\\test.exe',
+          parentPid: 5678,
+          priority: ProcessPriority.normal,
+          cpuUsage: 5.5,
+          memoryUsage: 1024 * 1024,
+          threadCount: 4,
+          startTime: DateTime.now(),
+          status: 'Running',
+        ),
+        ProcessInfo(
+          pid: 5678,
+          name: 'explorer.exe',
+          path: 'C:\\Windows\\explorer.exe',
+          parentPid: 0,
+          priority: ProcessPriority.normal,
+          cpuUsage: 3.2,
+          memoryUsage: 2048 * 1024,
+          threadCount: 8,
+          startTime: DateTime.now().subtract(const Duration(hours: 1)),
+          status: 'Running',
+        ),
+      ];
+    }
 
     try {
       // 使用 WMI 查询获取进程列表
@@ -665,10 +695,67 @@ class ProcessManagerService {
   }
 
   /// 获取进程详细信息
-  Future<ProcessDetail> getProcessDetail(int pid) async {
+  Future<ProcessDetail> getProcessDetail(int pid, {bool simulate = false}) async {
+    if (simulate) {
+      // 模拟返回进程详细信息
+      return ProcessDetail(
+        pid: pid,
+        name: 'test.exe',
+        path: 'C:\\Test\\test.exe',
+        parentPid: 5678,
+        priority: ProcessPriority.normal,
+        cpuUsage: 5.5,
+        memoryUsage: 1024 * 1024,
+        threadCount: 4,
+        startTime: DateTime.now(),
+        status: 'Running',
+        modules: ['kernel32.dll', 'user32.dll', 'gdi32.dll'],
+        networkConnections: [
+          NetworkConnection(
+            localAddress: '127.0.0.1',
+            localPort: 12345,
+            remoteAddress: '192.168.1.1',
+            remotePort: 80,
+            protocol: 'TCP',
+            status: 'ESTABLISHED',
+          ),
+        ],
+        environmentVariables: {'PATH': 'C:\\Windows\\System32', 'TEMP': 'C:\\Temp'},
+        memoryMap: MemoryMap(
+          totalSize: 4096 * 1024 * 1024,
+          allocatedSize: 2048 * 1024 * 1024,
+          freeSize: 2048 * 1024 * 1024,
+          regions: [
+            MemoryRegion(
+              addressRange: '0x0000000000010000-0x0000000000020000',
+              size: 65536,
+              state: 'COMMIT',
+              protection: 'PAGE_READWRITE',
+              type: 'PRIVATE',
+              moduleName: 'test.exe',
+            ),
+          ],
+        ),
+        threads: [
+          ProcessThread(
+            threadId: 12345,
+            status: 'Running',
+            cpuUsage: 2.5,
+            startTime: DateTime.now().millisecondsSinceEpoch,
+          ),
+          ProcessThread(
+            threadId: 12346,
+            status: 'Running',
+            cpuUsage: 3.0,
+            startTime: DateTime.now().millisecondsSinceEpoch,
+          ),
+        ],
+      );
+    }
+
     try {
       // 首先获取进程基本信息
-      final processList = await getProcessList();
+      final processList = await getProcessList(simulate: simulate);
       final baseProcess = processList.firstWhere(
         (process) => process.pid == pid,
         orElse: () => ProcessInfo(
