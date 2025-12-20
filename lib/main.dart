@@ -9,7 +9,6 @@ import 'package:provider/provider.dart';
 import 'providers/startup_manager_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/performance_monitor_provider.dart';
-import 'providers/performance_optimizer_provider.dart';
 import 'modules/log_manager.dart';
 import 'services/performance_optimization_service.dart';
 import 'pages/about_page.dart';
