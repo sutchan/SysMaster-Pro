@@ -1,6 +1,6 @@
 // 文件 performance_monitor_screen.dart
-// 版本: 1.0.0
-// 更新日期: 2025-12-18
+// 版本: 1.0.14
+// 更新日期: 2025-12-20
 // 作者: Sut
 // 描述: 性能监控屏幕组件，用于显示实时系统性能数据
 
@@ -127,62 +127,113 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
       appBar: AppBar(
         title: const Text('性能监控'),
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // CPU 监控卡片
+            // 顶部概览卡片
             CardWidget(
-              title: 'CPU 监控',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              title: '系统概览',
+              child: GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 16.0,
+                crossAxisSpacing: 16.0,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('使用率: ${_currentCpuData?.usage.toStringAsFixed(1) ?? 0.0}%'),
-                      Text('频率: ${_formatFrequency(_currentCpuData?.frequency ?? 0)}'),
-                      Text('温度: ${_currentCpuData?.temperature.toStringAsFixed(1) ?? 0.0}°C'),
+                  // CPU 使用率卡片
+                  _buildMetricCard(
+                    title: 'CPU 使用率',
+                    value: '${_currentCpuData?.usage.toStringAsFixed(1) ?? 0.0}%',
+                    icon: Icons.memory,
+                    color: Colors.blue,
+                    progress: (_currentCpuData?.usage ?? 0) / 100,
+                    details: [
+                      '频率: ${_formatFrequency(_currentCpuData?.frequency ?? 0)}',
+                      '温度: ${_currentCpuData?.temperature.toStringAsFixed(1) ?? 0.0}°C',
                     ],
                   ),
-                  const SizedBox(height: 8.0),
-                  LinearProgressIndicator(
-                    value: (_currentCpuData?.usage ?? 0) / 100,
-                    backgroundColor: Colors.grey[300],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                  // 内存使用率卡片
+                  _buildMetricCard(
+                    title: '内存使用率',
+                    value: '${_currentMemoryData?.usage.toStringAsFixed(1) ?? 0.0}%',
+                    icon: Icons.sd_storage,
+                    color: Colors.green,
+                    progress: (_currentMemoryData?.usage ?? 0) / 100,
+                    details: [
+                      '已用: ${_formatBytes(_currentMemoryData?.usedPhysical ?? 0)}',
+                      '可用: ${_formatBytes(_currentMemoryData?.availablePhysical ?? 0)}',
+                    ],
+                  ),
+                  // 磁盘使用率卡片
+                  _buildMetricCard(
+                    title: '磁盘使用率',
+                    value: '${_currentDiskData?.utilization.toStringAsFixed(1) ?? 0.0}%',
+                    icon: Icons.drive_eta,
+                    color: Colors.orange,
+                    progress: (_currentDiskData?.utilization ?? 0) / 100,
+                    details: [
+                      '读取: ${_formatRate(_currentDiskData?.readSpeed ?? 0)}',
+                      '写入: ${_formatRate(_currentDiskData?.writeSpeed ?? 0)}',
+                    ],
+                  ),
+                  // 网络使用率卡片
+                  _buildMetricCard(
+                    title: '网络使用率',
+                    value: '${_currentNetworkData?.utilization.toStringAsFixed(1) ?? 0.0}%',
+                    icon: Icons.network_check,
+                    color: Colors.purple,
+                    progress: (_currentNetworkData?.utilization ?? 0) / 100,
+                    details: [
+                      '下载: ${_formatRate(_currentNetworkData?.downloadSpeed ?? 0)}',
+                      '上传: ${_formatRate(_currentNetworkData?.uploadSpeed ?? 0)}',
+                    ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16.0),
 
-            // 内存监控卡片
+            // CPU 详细监控卡片
             CardWidget(
-              title: '内存监控',
+              title: 'CPU 详情',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      Text('使用率: ${_currentMemoryData?.usage.toStringAsFixed(1) ?? 0.0}%'),
-                      Text('已用: ${_formatBytes(_currentMemoryData?.usedPhysical ?? 0)}'),
-                      Text('可用: ${_formatBytes(_currentMemoryData?.availablePhysical ?? 0)}'),
-                    ],
-                  ),
-                  const SizedBox(height: 8.0),
-                  LinearProgressIndicator(
-                    value: (_currentMemoryData?.usage ?? 0) / 100,
-                    backgroundColor: Colors.grey[300],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.green),
-                  ),
-                  const SizedBox(height: 8.0),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('物理内存总量: ${_formatBytes(_currentMemoryData?.totalPhysical ?? 0)}'),
-                      Text('虚拟内存总量: ${_formatBytes(_currentMemoryData?.totalVirtual ?? 0)}'),
+                      Expanded(
+                        child: _buildCircularProgress(
+                          value: (_currentCpuData?.usage ?? 0) / 100,
+                          label: '使用率',
+                          color: Colors.blue,
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              '${_formatFrequency(_currentCpuData?.frequency ?? 0)}',
+                              style: const TextStyle(
+                                fontSize: 24.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Text('当前频率'),
+                            const SizedBox(height: 16.0),
+                            Text(
+                              '${_currentCpuData?.temperature.toStringAsFixed(1) ?? 0.0}°C',
+                              style: const TextStyle(
+                                fontSize: 24.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Text('当前温度'),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -190,57 +241,237 @@ class PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
             ),
             const SizedBox(height: 16.0),
 
-            // 磁盘监控卡片
+            // 内存详细监控卡片
             CardWidget(
-              title: '磁盘监控',
+              title: '内存详情',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      Text('使用率: ${_currentDiskData?.utilization.toStringAsFixed(1) ?? 0.0}%'),
-                      Text('读取: ${_formatRate(_currentDiskData?.readSpeed ?? 0)}'),
-                      Text('写入: ${_formatRate(_currentDiskData?.writeSpeed ?? 0)}'),
+                      Expanded(
+                        child: _buildCircularProgress(
+                          value: (_currentMemoryData?.usage ?? 0) / 100,
+                          label: '使用率',
+                          color: Colors.green,
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              _formatBytes(_currentMemoryData?.usedPhysical ?? 0),
+                              style: const TextStyle(
+                                fontSize: 20.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Text('已用内存'),
+                            const SizedBox(height: 16.0),
+                            Text(
+                              _formatBytes(_currentMemoryData?.availablePhysical ?? 0),
+                              style: const TextStyle(
+                                fontSize: 20.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Text('可用内存'),
+                            const SizedBox(height: 16.0),
+                            Text(
+                              _formatBytes(_currentMemoryData?.totalPhysical ?? 0),
+                              style: const TextStyle(
+                                fontSize: 20.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Text('总内存'),
+                          ],
+                        ),
+                      ),
                     ],
-                  ),
-                  const SizedBox(height: 8.0),
-                  LinearProgressIndicator(
-                    value: (_currentDiskData?.utilization ?? 0) / 100,
-                    backgroundColor: Colors.grey[300],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.orange),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16.0),
 
-            // 网络监控卡片
-            CardWidget(
-              title: '网络监控',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('接口: ${_currentNetworkData?.interfaceName ?? '未知'}'),
-                      Text('下载: ${_formatRate(_currentNetworkData?.downloadSpeed ?? 0)}'),
-                      Text('上传: ${_formatRate(_currentNetworkData?.uploadSpeed ?? 0)}'),
-                    ],
+            // 磁盘和网络监控卡片
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: CardWidget(
+                    title: '磁盘详情',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildCircularProgress(
+                          value: (_currentDiskData?.utilization ?? 0) / 100,
+                          label: '使用率',
+                          color: Colors.orange,
+                          size: 120,
+                        ),
+                        const SizedBox(height: 16.0),
+                        Text(
+                          '读取速度: ${_formatRate(_currentDiskData?.readSpeed ?? 0)}',
+                          style: const TextStyle(fontSize: 16.0),
+                        ),
+                        const SizedBox(height: 8.0),
+                        Text(
+                          '写入速度: ${_formatRate(_currentDiskData?.writeSpeed ?? 0)}',
+                          style: const TextStyle(fontSize: 16.0),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 8.0),
-                  LinearProgressIndicator(
-                    value: (_currentNetworkData?.utilization ?? 0) / 100,
-                    backgroundColor: Colors.grey[300],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.purple),
+                ),
+                const SizedBox(width: 16.0),
+                Expanded(
+                  child: CardWidget(
+                    title: '网络详情',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildCircularProgress(
+                          value: (_currentNetworkData?.utilization ?? 0) / 100,
+                          label: '使用率',
+                          color: Colors.purple,
+                          size: 120,
+                        ),
+                        const SizedBox(height: 16.0),
+                        Text(
+                          '接口: ${_currentNetworkData?.interfaceName ?? '未知'}',
+                          style: const TextStyle(fontSize: 16.0),
+                        ),
+                        const SizedBox(height: 8.0),
+                        Text(
+                          '下载速度: ${_formatRate(_currentNetworkData?.downloadSpeed ?? 0)}',
+                          style: const TextStyle(fontSize: 16.0),
+                        ),
+                        const SizedBox(height: 8.0),
+                        Text(
+                          '上传速度: ${_formatRate(_currentNetworkData?.uploadSpeed ?? 0)}',
+                          style: const TextStyle(fontSize: 16.0),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// 构建指标卡片
+  Widget _buildMetricCard({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+    required double progress,
+    required List<String> details,
+  }) {
+    return Card(
+      elevation: 2.0,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: color),
+                const SizedBox(width: 8.0),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16.0,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12.0),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 28.0,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8.0),
+            LinearProgressIndicator(
+              value: progress,
+              backgroundColor: Colors.grey[300],
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+            ),
+            const SizedBox(height: 12.0),
+            ...details.map((detail) => Padding(
+              padding: const EdgeInsets.only(bottom: 4.0),
+              child: Text(
+                detail,
+                style: TextStyle(
+                  fontSize: 14.0,
+                  color: Colors.grey[600],
+                ),
+              ),
+            )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建圆形进度指示器
+  Widget _buildCircularProgress({
+    required double value,
+    required String label,
+    required Color color,
+    double size = 150,
+  }) {
+    return Column(
+      children: [
+        SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CircularProgressIndicator(
+                value: value,
+                strokeWidth: 12.0,
+                backgroundColor: Colors.grey[300],
+                valueColor: AlwaysStoppedAnimation<Color>(color),
+              ),
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '${(value * 100).toStringAsFixed(1)}%',
+                      style: TextStyle(
+                        fontSize: size * 0.25,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: size * 0.15,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
