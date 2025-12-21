@@ -195,7 +195,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: 
+                    onPressed:
                         (_isScanning || _isCleaning) ? null : _scanJunkFiles,
                     child: _isScanning
                         ? const Row(
@@ -219,7 +219,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                 const SizedBox(width: 16.0),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: 
+                    onPressed:
                         (_isScanning || _isCleaning || _junkFiles.isEmpty)
                             ? null
                             : _performCleanup,

@@ -5,7 +5,6 @@
 // 描述: 性能优化服务，用于优化应用性能，包括启动速度、内存使用等
 
 import 'dart:async';
-import 'dart:developer' as developer;
 import 'dart:io';
 import '../modules/log_manager.dart';
 
