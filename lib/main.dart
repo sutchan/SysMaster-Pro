@@ -19,6 +19,7 @@ import 'pages/log_viewer_page.dart';
 import 'pages/memory_optimizer_page.dart';
 import 'pages/network_monitor_page.dart';
 import 'pages/performance_monitor_page.dart';
+import 'pages/performance_optimizer_page.dart';
 import 'pages/process_manager_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/startup_manager_page.dart';
