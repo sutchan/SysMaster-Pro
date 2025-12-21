@@ -53,7 +53,7 @@ class SystemCleaner {
     }
   }
 
-  // 按类型扫描垃圾文�?
+  // 按类型扫描垃圾文件
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -86,7 +86,7 @@ class SystemCleaner {
           files.addAll(await _scanDownloadCache());
           break;
         case JunkType.recycleBin:
-          // 回收站清理需要特殊处�?
+          // 回收站清理需要特殊处理
           break;
       }
       await _logManager.logInfo(
@@ -103,7 +103,7 @@ class SystemCleaner {
   Future<List<JunkFile>> _scanWindowsTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      // Windows涓存椂文件澶硅矾�?
+      // Windows临时文件路径
       final tempPath = '${Platform.environment['WINDIR']}\\Temp';
       final tempDir = Directory(tempPath);
       if (tempDir.existsSync()) {
@@ -120,7 +120,7 @@ class SystemCleaner {
                 lastModified: fileStat.modified,
               ));
             } catch (e) {
-              // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
+              // 跳过无法访问的文件
               continue;
             }
           }
@@ -159,7 +159,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 跳过无法访问的文�?
+                // 跳过无法访问的文件
                 continue;
               }
             }
@@ -199,7 +199,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
+                // 跳过无法访问的文件
                 continue;
               }
             }
@@ -214,11 +214,11 @@ class SystemCleaner {
     }
   }
 
-  // 扫描浏览器缓�?
+  // 扫描浏览器缓存
   Future<List<JunkFile>> _scanBrowserCache() async {
     final List<JunkFile> files = [];
     try {
-      // 扫描常用浏览器缓存目�?
+      // 扫描常用浏览器缓存目录
       final browserCachePaths = [
         // Chrome缓存
         '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache',
@@ -243,7 +243,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
+                // 跳过无法访问的文件
                 continue;
               }
             }
@@ -258,7 +258,7 @@ class SystemCleaner {
     }
   }
 
-  // 鎵弿系统更新涓存椂文�?
+  // 扫描系统更新临时文件
   Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
     final List<JunkFile> files = [];
     try {
@@ -280,7 +280,7 @@ class SystemCleaner {
                 lastModified: fileStat.modified,
               ));
             } catch (e) {
-              // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
+              // 跳过无法访问的文件
               continue;
             }
           }
@@ -298,7 +298,7 @@ class SystemCleaner {
   Future<List<JunkFile>> _scanAppTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      // 应用绋嬪簭涓存椂文件�?
+      // 应用程序临时文件路径
       final appTempPath = Platform.environment['TEMP'] ?? '';
       if (appTempPath.isNotEmpty) {
         final appTempDir = Directory(appTempPath);
@@ -316,7 +316,7 @@ class SystemCleaner {
                   lastModified: fileStat.modified,
                 ));
               } catch (e) {
-                // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
+                // 跳过无法访问的文件
                 continue;
               }
             }
@@ -331,11 +331,11 @@ class SystemCleaner {
     }
   }
 
-  // 鎵弿璇婃柇鏃�?
+  // 扫描诊断日志
   Future<List<JunkFile>> _scanDiagnosticLogs() async {
     final List<JunkFile> files = [];
     try {
-      // 璇婃柇鏃織鐩�?
+      // 诊断日志路径
       final diagLogPath = '${Platform.environment['WINDIR']}/System32/LogFiles';
       final diagLogDir = Directory(diagLogPath);
       if (diagLogDir.existsSync()) {
@@ -352,7 +352,7 @@ class SystemCleaner {
                 lastModified: fileStat.modified,
               ));
             } catch (e) {
-              // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
+              // 跳过无法访问的文件
               continue;
             }
           }
@@ -368,15 +368,15 @@ class SystemCleaner {
 
   // 鎵弿事件鏃織
   Future<List<JunkFile>> _scanEventLogs() async {
-    // 事件鏃織闇瑕侀氳繃Windows API璁块棶锛岃繖閲岃繑鍥炵鍒�?
+    // 事件日志需要通过Windows API访问，这里返回空列表
     return [];
   }
 
-  // 鎵弿下载缂撳�?
+  // 扫描下载缓存
   Future<List<JunkFile>> _scanDownloadCache() async {
     final List<JunkFile> files = [];
     try {
-      // 下载缂撳瓨鐩�?
+      // 下载缓存路径
       final downloadCachePath =
           '${Platform.environment['LOCALAPPDATA']}/Microsoft/Windows/INetCache';
       final downloadCacheDir = Directory(downloadCachePath);
@@ -394,7 +394,7 @@ class SystemCleaner {
                 lastModified: fileStat.modified,
               ));
             } catch (e) {
-              // 璺宠繃鏃犳硶璁块棶鐨勬枃�?
+              // 跳过无法访问的文件
               continue;
             }
           }
@@ -408,7 +408,7 @@ class SystemCleaner {
     }
   }
 
-  // 清理鍨冨溇文�?
+  // 清理垃圾文件
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
         'Starting cleanup of ${junkFiles.length} junk files', 'SystemCleaner');
@@ -417,7 +417,7 @@ class SystemCleaner {
     int failedCount = 0;
     int freedSpace = 0;
     final errors = <String>[];
-    // 鑾峰彇清理鐨勫瀮鍦剧被�?
+    // 获取清理的文件类型
     final cleanedTypes = junkFiles.map((file) => file.type).toSet().toList();
     try {
       for (var i = 0; i < junkFiles.length; i++) {
@@ -478,7 +478,7 @@ class SystemCleaner {
     await _logManager.logInfo('Emptying recycle bin...', 'SystemCleaner');
     final startTime = DateTime.now();
     try {
-      // 使用PowerShell鍛戒护清空鍥炴敹�?
+      // 使用PowerShell命令清空回收站
       final result = await Process.run(
         'powershell.exe',
         ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue'],
@@ -581,7 +581,7 @@ class SystemCleaner {
     }
   }
 
-  // 鏌壘澶枃�?
+  // 查找大文件
   Future<List<LargeFile>> findLargeFiles(String driveLetter,
       {int minSizeBytes = 100000000}) async {
     await _logManager.logInfo(
@@ -644,7 +644,7 @@ class SystemCleaner {
     }
   }
 
-  // 鍏抽棴系统清理模�?
+  // 关闭系统清理模块
   Future<void> close() async {
     await _logManager.logInfo('Closing system cleaner...', 'SystemCleaner');
     await _logManager.logInfo(

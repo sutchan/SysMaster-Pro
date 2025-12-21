@@ -38,7 +38,8 @@ class SideNavigation extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           right: BorderSide(
-            color: isDark ? AppTheme.darkBorderColor : AppTheme.lightBorderColor,
+            color:
+                isDark ? AppTheme.darkBorderColor : AppTheme.lightBorderColor,
             width: 1,
           ),
         ),
@@ -53,51 +54,107 @@ class SideNavigation extends StatelessWidget {
               children: [
                 // 仪表盘
                 _buildNavItem(
-                  context, 0, '仪表盘', Icons.dashboard, 'dashboard',
+                  context,
+                  0,
+                  '仪表盘',
+                  Icons.dashboard,
+                  'dashboard',
                 ),
                 // 性能监控
                 _buildNavItem(
-                  context, 1, '性能监控', Icons.bar_chart, 'performance',
+                  context,
+                  1,
+                  '性能监控',
+                  Icons.bar_chart,
+                  'performance',
                 ),
                 // 内存优化
                 _buildNavItem(
-                  context, 2, '内存优化', Icons.memory, 'memory',
+                  context,
+                  2,
+                  '内存优化',
+                  Icons.memory,
+                  'memory',
                 ),
                 // 磁盘管理
                 _buildNavItem(
-                  context, 3, '磁盘管理', Icons.storage, 'disk',
+                  context,
+                  3,
+                  '磁盘管理',
+                  Icons.storage,
+                  'disk',
                 ),
                 // 网络监控
                 _buildNavItem(
-                  context, 4, '网络监控', Icons.network_check, 'network',
+                  context,
+                  4,
+                  '网络监控',
+                  Icons.network_check,
+                  'network',
                 ),
                 // 进程管理
                 _buildNavItem(
-                  context, 5, '进程管理', Icons.sync, 'process',
+                  context,
+                  5,
+                  '进程管理',
+                  Icons.sync,
+                  'process',
                 ),
                 // 启动管理
                 _buildNavItem(
-                  context, 6, '启动管理', Icons.arrow_right_alt, 'startup',
+                  context,
+                  6,
+                  '启动管理',
+                  Icons.arrow_right_alt,
+                  'startup',
                 ),
                 // 系统优化
                 _buildNavItem(
-                  context, 7, '系统优化', Icons.auto_fix_high, 'optimization',
+                  context,
+                  7,
+                  '系统优化',
+                  Icons.auto_fix_high,
+                  'optimization',
+                ),
+                // 性能优化
+                _buildNavItem(
+                  context,
+                  8,
+                  '性能优化',
+                  Icons.build,
+                  'performance_optimizer',
                 ),
                 // 清理历史
                 _buildNavItem(
-                  context, 8, '清理历史', Icons.history, 'history',
+                  context,
+                  9,
+                  '清理历史',
+                  Icons.history,
+                  'history',
                 ),
                 // 日志查看
                 _buildNavItem(
-                  context, 9, '日志查看', Icons.description, 'logs',
+                  context,
+                  10,
+                  '日志查看',
+                  Icons.description,
+                  'logs',
                 ),
                 // 设置
                 _buildNavItem(
-                  context, 10, '设置', Icons.settings, 'settings',
+                  context,
+                  11,
+                  '设置',
+                  Icons.settings,
+                  'settings',
                 ),
                 // 关于
                 _buildNavItem(
-                  context, 11, '关于', Icons.info, 'about',
+                  context,
+                  12,
+                  '关于',
+                  Icons.info,
+                  'about',
                 ),
               ],
             ),
@@ -139,9 +196,7 @@ class SideNavigation extends StatelessWidget {
               icon,
               size: 20,
               color: isSelected
-                  ? (isDark
-                      ? AppTheme.darkTextColor
-                      : AppTheme.primaryColor)
+                  ? (isDark ? AppTheme.darkTextColor : AppTheme.primaryColor)
                   : (isDark
                       ? AppTheme.darkSecondaryTextColor
                       : AppTheme.lightSecondaryTextColor),
@@ -155,9 +210,7 @@ class SideNavigation extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 color: isSelected
-                    ? (isDark
-                        ? AppTheme.darkTextColor
-                        : AppTheme.primaryColor)
+                    ? (isDark ? AppTheme.darkTextColor : AppTheme.primaryColor)
                     : (isDark
                         ? AppTheme.darkSecondaryTextColor
                         : AppTheme.lightSecondaryTextColor),

@@ -363,7 +363,7 @@ class TaskCategory {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -413,7 +413,7 @@ class TaskExecutionContext {
     );
   }
 
-  /// 转换�?JSON 格式
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'executionId': executionId,

@@ -24,7 +24,7 @@ class MainLayout extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
-              onItemSelected(10);
+              onItemSelected(11);
             },
           ),
         ],

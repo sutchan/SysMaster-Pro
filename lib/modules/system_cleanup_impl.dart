@@ -35,7 +35,7 @@ class SystemCleanup {
     }
   }
 
-  // 按类型扫描垃圾文�?
+  // 按类型扫描垃圾文件
   Future<List<JunkFile>> _scanJunkFilesByType(JunkType type) async {
     final List<JunkFile> files = [];
     try {
@@ -101,7 +101,7 @@ class SystemCleanup {
                 lastModified: stat.modified,
               ));
             } catch (e) {
-              // 忽略无法访问的文�?
+              // 忽略无法访问的文件
             }
           }
         }
@@ -126,7 +126,7 @@ class SystemCleanup {
     return [];
   }
 
-  // 扫描浏览器缓�?
+  // 扫描浏览器缓存
   Future<List<JunkFile>> _scanBrowserCache() async {
     // 简化实现，实际项目中需要更复杂的逻辑
     return [];

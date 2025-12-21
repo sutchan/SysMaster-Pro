@@ -6,7 +6,9 @@
 
 import 'dart:async';
 import 'dart:io';
+import '../models/system_optimization.dart';
 import '../modules/log_manager.dart';
+import '../modules/system_optimizer.dart';
 
 // 性能优化服务类
 class PerformanceOptimizationService {
@@ -23,11 +25,17 @@ class PerformanceOptimizationService {
   // 日志管理器实例
   final LogManager _logManager = LogManager();
 
+  // 系统优化器实例
+  final SystemOptimizer _systemOptimizer = SystemOptimizer();
+
   // 初始化性能优化服务
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing performance optimization service...',
         'PerformanceOptimizationService');
+
+    // 初始化系统优化器
+    await _systemOptimizer.initialize();
 
     // 执行初始性能优化
     await _performInitialOptimizations();
@@ -425,9 +433,18 @@ class PerformanceOptimizationService {
         'Optimizing startup items...', 'PerformanceOptimizationService');
 
     try {
-      // 这个方法需要与startup_manager模块集成
-      // 这里简化实现
-      return 0;
+      // 使用系统优化器的公共方法获取启动项
+      final startupItems = await _systemOptimizer.getStartupItems();
+      int optimizedCount = 0;
+
+      // 对于高影响的启动项，我们可以建议用户禁用，但在这里我们只返回检测到的启动项数量
+      optimizedCount = startupItems.length;
+
+      await _logManager.logInfo(
+          'Found $optimizedCount startup items for optimization',
+          'PerformanceOptimizationService');
+
+      return optimizedCount;
     } catch (e) {
       await _logManager.logError('Failed to optimize startup items: $e',
           'PerformanceOptimizationService');
@@ -442,9 +459,26 @@ class PerformanceOptimizationService {
         'Optimizing visual effects...', 'PerformanceOptimizationService');
 
     try {
-      // 这个方法需要与system_optimizer模块集成
-      // 这里简化实现
-      return false;
+      // 使用系统优化器的公共方法调整视觉效果
+      // 获取当前视觉效果设置
+      final currentSettings = await _systemOptimizer.getVisualEffectsSettings();
+
+      // 如果当前不是最佳性能模式，调整为最佳性能
+      if (currentSettings.level != VisualEffectsLevel.minimal) {
+        // 创建最佳性能的视觉效果设置
+        final minimalSettings = VisualEffectsSettings(
+          enabled: true,
+          level: VisualEffectsLevel.minimal,
+          windowAnimations: false,
+          desktopComposition: false,
+          taskbarAnimations: false,
+          smoothScrolling: false,
+        );
+
+        return await _systemOptimizer.setVisualEffectsSettings(minimalSettings);
+      }
+
+      return true;
     } catch (e) {
       await _logManager.logError('Failed to optimize visual effects: $e',
           'PerformanceOptimizationService');
@@ -459,8 +493,22 @@ class PerformanceOptimizationService {
         'Optimizing power settings...', 'PerformanceOptimizationService');
 
     try {
-      // 这个方法需要与system_optimizer模块集成
-      // 这里简化实现
+      // 获取当前电源设置
+      final powerSettings = await _systemOptimizer.getPowerSettings();
+
+      // 如果有可用的电源计划，设置为高性能计划
+      if (powerSettings.plans.isNotEmpty) {
+        // 查找高性能计划
+        final highPerfPlan = powerSettings.plans.firstWhere(
+          (plan) =>
+              plan.name.toLowerCase().contains('high performance') ||
+              plan.name.toLowerCase().contains('高性能'),
+          orElse: () => powerSettings.plans.first,
+        );
+
+        return await _systemOptimizer.setPowerPlan(highPerfPlan.id);
+      }
+
       return false;
     } catch (e) {
       await _logManager.logError('Failed to optimize power settings: $e',
@@ -475,7 +523,8 @@ class PerformanceOptimizationService {
     await _logManager.logInfo('Closing performance optimization service...',
         'PerformanceOptimizationService');
 
-    // 释放资源
+    // 关闭系统优化器
+    await _systemOptimizer.close();
 
     await _logManager.logInfo(
         'Performance optimization service closed successfully',

@@ -45,7 +45,7 @@ class NetworkMonitorService {
           interfaceName: adapter['Name'] as String,
         );
       }
-      // 返回默认�?
+      // 返回默认值
       return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
@@ -116,7 +116,7 @@ class NetworkMonitorService {
       }
       final lines = result.stdout.split('\n');
       final connections = <NetworkConnection>[];
-      // 跳过标题�?
+      // 跳过标题行
       for (int i = 4; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
@@ -209,7 +209,7 @@ class NetworkMonitorService {
       final adapters = <NetworkAdapter>[];
       if (json is List) {
         for (final adapter in json) {
-          // 获取IP地址和DNS服务�?
+          // 获取IP地址和DNS服务器
           final ipResult = await Process.run(
             'powershell',
             [
@@ -300,11 +300,11 @@ class NetworkMonitorService {
     int scanStartPort = startPort;
     int scanEndPort = endPort;
     if (type == ScanType.fast) {
-      // 快速扫描常用端�?
+      // 快速扫描常用端口
       scanStartPort = 1;
       scanEndPort = 1024;
     } else if (type == ScanType.full) {
-      // 全面扫描所有端�?
+      // 全面扫描所有端口
       scanStartPort = 1;
       scanEndPort = 65535;
     }
@@ -323,9 +323,9 @@ class NetworkMonitorService {
           responseTime: 0,
         ));
       } catch (e) {
-        // 端口关闭，忽略错�?
+        // 端口关闭，忽略错误
       }
-      // 每扫�?00个端口暂停一下，避免占用过多资源
+      // 每扫描100个端口暂停一下，避免占用过多资源
       if (port % 100 == 0) {
         await Future.delayed(const Duration(milliseconds: 100));
       }
@@ -347,7 +347,7 @@ class NetworkMonitorService {
       }
       final lines = result.stdout.split('\n');
       final occupancies = <PortOccupancy>[];
-      // 跳过标题�?
+      // 跳过标题行
       for (int i = 4; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
@@ -373,7 +373,7 @@ class NetworkMonitorService {
             }
           }
         } catch (e) {
-          // 忽略获取进程名称的错�?
+          // 忽略获取进程名称的错误
         }
         occupancies.add(PortOccupancy(
           port: port,
@@ -391,7 +391,7 @@ class NetworkMonitorService {
       return [];
     }
   }
-  // 测试网络连通�?
+  // 测试网络连通性
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
       // 使用系统 ping 命令
@@ -496,7 +496,7 @@ class NetworkMonitorService {
   // 停止实时网络速度监控
   void stopSpeedMonitoring(Stream<NetworkSpeed> stream) {
     _speedControllers.removeWhere((controller) => controller.stream == stream);
-    // 如果没有控制器了，则停止定时�?
+    // 如果没有控制器了，则停止定时器
     if (_speedControllers.isEmpty) {
         _speedTimer?.cancel();
         _speedTimer = null;
@@ -512,7 +512,7 @@ class NetworkMonitorService {
       mask & 0xFF
     ].join('.');
   }
-  // 辅助方法：根据接口类型获取描�?
+  // 辅助方法：根据接口类型获取描述
   String _getInterfaceType(int type) {
     switch (type) {
       case 6: // Ethernet

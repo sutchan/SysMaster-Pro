@@ -20,6 +20,7 @@ import 'pages/log_viewer_page.dart';
 import 'pages/memory_optimizer_page.dart';
 import 'pages/network_monitor_page.dart';
 import 'pages/performance_monitor_page.dart';
+import 'pages/performance_optimizer_page.dart';
 
 import 'pages/process_manager_page.dart';
 import 'pages/settings_page.dart';
@@ -161,12 +162,14 @@ class _MainScreenState extends State<MainScreen> {
       case 7:
         return const SystemOptimizationPage();
       case 8:
-        return const CleanupHistoryPage();
+        return const PerformanceOptimizerPage();
       case 9:
-        return const LogViewerPage();
+        return const CleanupHistoryPage();
       case 10:
-        return const SettingsPage();
+        return const LogViewerPage();
       case 11:
+        return const SettingsPage();
+      case 12:
         return const AboutPage();
       default:
         return const DashboardPage();

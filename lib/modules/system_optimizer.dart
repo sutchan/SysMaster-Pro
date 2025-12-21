@@ -601,7 +601,7 @@ class SystemOptimizer {
       return OptimizationResult(
         success: true,
         message:
-            '系统清理完成，共清理 ${result.successCount} 个文件，释放�?{result.freedSpace ~/ (1024 * 1024)} MB 空间',
+            '系统清理完成，共清理 ${result.successCount} 个文件，释放 ${result.freedSpace ~/ (1024 * 1024)} MB 空间',
         optimizedCount: result.successCount,
         beforeScore: 80,
         afterScore: 85,

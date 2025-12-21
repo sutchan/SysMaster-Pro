@@ -130,8 +130,8 @@ class NetworkMonitorService {
     }
   }
 
-  // 鑾峰彇网络杩炴帴鍒楄
-  // 返回褰撳墠系统鎵鏈夌綉缁滆繛鎺俊�?
+  // 获取网络连接列表
+  // 返回当前系统所有网络连接信息
   Future<List<NetworkConnection>> getNetworkConnections() async {
     try {
       // 使用PowerShell鑾峰彇网络杩炴帴信息
@@ -145,7 +145,7 @@ class NetworkMonitorService {
         final connectionList = jsonDecode(output) as List;
         for (int i = 0; i < connectionList.length; i++) {
           final connection = connectionList[i] as Map<String, dynamic>;
-          // 鑾峰彇进程鍚�?
+          // 获取进程名
           String processName = '';
           try {
             final processResult = await Process.run('powershell', [
@@ -172,15 +172,15 @@ class NetworkMonitorService {
             processId: connection['OwningProcess'] as int,
             status: ConnectionStatus.established,
             startTime: DateTime.now().subtract(const Duration(
-                minutes: 5)), // 鏆傛椂使用褰撳墠时间鍑忓�?鍒嗛挓锛屽悗缁皢鑾峰彇鐪熷疄鐨勮繛鎺缓绔嬫椂�?
+                minutes: 5)), // 暂时使用当前时间减去5分钟，后续将获取真实的连接建立时间
           ));
         }
       }
       return connections;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('鑾峰彇网络杩炴帴错误: $e', 'NetworkMonitorService');
-      // 发生閿欒鏃惰繑鍥炵鍒�?
+      await logManager.logError('获取网络连接错误: $e', 'NetworkMonitorService');
+      // 发生错误时返回空列表
       return [];
     }
   }

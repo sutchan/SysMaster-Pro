@@ -1,25 +1,27 @@
-// 文件�?system_info_service.dart
+// 文件名: system_info_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-02
-// 作�? Sut
-// 描述: 系统信息服务锛岀敤浜庤幏鍙栫郴缁熷熀鏈俊鎭佺鐩樹俊鎭拰系统鍋悍状�?
+// 作者: Sut
+// 描述: 系统信息服务，用于获取系统基础信息、配置信息和系统健康状态
 import 'dart:io';
 import '../models/disk_info.dart';
-// 系统信息服务锛岀敤浜庤幏鍙栫郴缁熺浉鍏充俊鎭
-// 实现浜嗗崟渚嬫寮�? 鎻愪緵系统信息鐨勮幏鍙栨柟娉
+
+// 系统信息服务，用于获取系统相关信息
+// 实现了单例模式，提供系统信息的获取方法
 class SystemInfoService {
   static final SystemInfoService _instance = SystemInfoService._internal();
-  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实�?
+  // 工厂构造函数，返回单例实例
   factory SystemInfoService() {
     return _instance;
   }
-  // 绉佹湁鏋勯犲嚱鏁
+  // 私有构造函数
   SystemInfoService._internal();
-  // 鑾峰彇系统概览信�?
-  // 鍖呮嫭操作系统鍚嶇銆佺増鏈佹灦鏋勫拰杩愯时间
+  
+  // 获取系统概览信息
+  // 包括操作系统名称、版本信息和运行时间
   Future<Map<String, dynamic>> getSystemOverview() async {
     try {
-      // 鑾峰彇操作系统鍩烘湰信息
+      // 获取操作系统基本信息
       final result = await Process.run('wmic',
           ['os', 'get', 'Caption,Version,OSArchitecture', '/format:list']);
       final output = result.stdout.toString();
@@ -30,7 +32,7 @@ class SystemInfoService {
           osInfo[parts[0].trim()] = parts[1].trim();
         }
       }
-      // 鑾峰彇系统杩愯时�?
+      // 获取系统运行时间
       final uptime = await getUptime();
       final uptimeStr = '${uptime.inHours}h ${uptime.inMinutes % 60}m';
       return {
@@ -40,7 +42,7 @@ class SystemInfoService {
         'uptime': uptimeStr,
       };
     } catch (e) {
-      // 发生閿欒鏃惰繑鍥為粯�?
+      // 发生错误时返回默认值
       return {
         'osName': 'Windows',
         'osVersion': 'Unknown',
@@ -49,12 +51,13 @@ class SystemInfoService {
       };
     }
   }
-  // 鑾峰彇磁盘信息鍒�?
-  // 返回鎵鏈夐昏緫磁盘鐨勮缁嗕俊�? 鍖呮嫭瀹归噺銆佷娇鐢儏鍐电�?
+  
+  // 获取磁盘信息列表
+  // 返回所有逻辑磁盘的详细信息，包括容量、使用情况
   Future<List<DiskInfo>> getDisks() async {
     try {
       final disks = <DiskInfo>[];
-      // 鑾峰彇閫昏緫磁盘信息
+      // 获取逻辑磁盘信息
       final result = await Process.run('wmic', [
         'logicaldisk',
         'get',
@@ -99,15 +102,16 @@ class SystemInfoService {
       }
       return disks;
     } catch (e) {
-      // 发生閿欒鏃惰繑鍥炵鍒�?
+      // 发生错误时返回空列表
       return [];
     }
   }
-  // 鑾峰彇系统鍋悍状�?
-  // 鍖呮嫭CPU娓害銆侀鎵囬熷害鍜岀數姹犵状�?
+  
+  // 获取系统健康状态
+  // 包括CPU温度、风扇速度和电池状态
   Future<Map<String, dynamic>> getSystemHealth() async {
     try {
-      // 鑾峰彇鐢垫睜信息
+      // 获取电池信息
       final batteryResult = await Process.run('wmic', [
         'path',
         'Win32_Battery',
@@ -127,10 +131,11 @@ class SystemInfoService {
           int.tryParse(batteryInfo['EstimatedChargeRemaining'] ?? '0') ?? 0;
       final batteryStatus =
           batteryInfo['BatteryStatus'] == '2' ? 'charging' : 'discharging';
-      // 鑾峰彇CPU娓害
+      
+      // 获取CPU温度
       double cpuTemperature = 0.0;
       try {
-        // 灏濊瘯使用Win32_TemperatureProbe鑾峰彇CPU娓害
+        // 尝试使用Win32_TemperatureProbe获取CPU温度
         final tempResult = await Process.run('wmic', [
           'path',
           'Win32_TemperatureProbe',
@@ -143,12 +148,13 @@ class SystemInfoService {
           if (line.startsWith('CurrentReading')) {
             final tempStr = line.split('=')[1].trim();
             final temp = int.tryParse(tempStr) ?? 0;
-            // Win32_TemperatureProbe返回鐨勬俯搴崟浣嶆槸0.1鎽勬皬搴, 闇瑕佽浆鎹负鎽勬皬搴
+            // Win32_TemperatureProbe返回的温度单位是0.1摄氏度，需要转换为摄氏度
             cpuTemperature = temp / 10.0;
             break;
           }
         }
-        // 濡傛灉使用Win32_TemperatureProbe鑾峰彇错误锛屽皾璇曚娇鐢SAcpi_ThermalZoneTemperature
+        
+        // 如果使用Win32_TemperatureProbe获取失败，尝试使用MSAcpi_ThermalZoneTemperature
         if (cpuTemperature == 0.0) {
           final acpiResult = await Process.run('wmic', [
             'path',
@@ -162,17 +168,18 @@ class SystemInfoService {
             if (line.startsWith('CurrentTemperature')) {
               final tempStr = line.split('=')[1].trim();
               final temp = int.tryParse(tempStr) ?? 0;
-              // MSAcpi_ThermalZoneTemperature返回鐨勬俯搴崟浣嶆槸0.1寮灏旀枃锛岄渶瑕佽浆鎹负鎽勬皬�?
+              // MSAcpi_ThermalZoneTemperature返回的温度单位是0.1开尔文，需要转换为摄氏度
               cpuTemperature = temp / 10.0 - 273.15;
               break;
             }
           }
         }
       } catch (e) {
-        // 濡傛灉鑾峰彇娓害错误锛屼娇鐢粯璁
+        // 如果获取温度错误，使用默认值
         cpuTemperature = 0.0;
       }
-      // 鑾峰彇椋庢墖速度
+      
+      // 获取风扇速度
       int fanSpeed = 0;
       try {
         final fanResult = await Process.run('wmic',
@@ -186,23 +193,26 @@ class SystemInfoService {
           }
         }
       } catch (e) {
-        // 濡傛灉鑾峰彇椋庢墖速度错误锛屼娇鐢粯璁
+        // 如果获取风扇速度错误，使用默认值
         fanSpeed = 0;
       }
-      // 鍒柇CPU娓害状�?
+      
+      // 判断CPU温度状态
       String cpuTemperatureStatus = 'normal';
       if (cpuTemperature > 70) {
         cpuTemperatureStatus = 'high';
       } else if (cpuTemperature > 50) {
         cpuTemperatureStatus = 'warning';
       }
-      // 鍒柇椋庢墖速度状�?
+      
+      // 判断风扇速度状态
       String fanSpeedStatus = 'normal';
       if (fanSpeed > 3000) {
         fanSpeedStatus = 'high';
       } else if (fanSpeed > 1500) {
         fanSpeedStatus = 'warning';
       }
+      
       return {
         'cpuTemperature': cpuTemperature,
         'cpuTemperatureStatus': cpuTemperatureStatus,
@@ -212,7 +222,7 @@ class SystemInfoService {
         'batteryLevel': batteryLevel,
       };
     } catch (e) {
-      // 发生閿欒鏃惰繑鍥為粯�?
+      // 发生错误时返回默认值
       return {
         'cpuTemperature': 0.0,
         'cpuTemperatureStatus': 'normal',
@@ -223,8 +233,9 @@ class SystemInfoService {
       };
     }
   }
-  // 鑾峰彇系统启动时�?
-  // 返回系统鏈鍚庝竴娆惎鍔殑时间
+  
+  // 获取系统启动时间
+  // 返回系统最后一次启动的时间
   Future<DateTime> getBootTime() async {
     try {
       final result = await Process.run(
@@ -235,18 +246,19 @@ class SystemInfoService {
           '${bootTimeStr.substring(0, 4)}-${bootTimeStr.substring(4, 6)}-${bootTimeStr.substring(6, 8)} ${bootTimeStr.substring(8, 10)}:${bootTimeStr.substring(10, 12)}:${bootTimeStr.substring(12, 14)}');
       return bootTime;
     } catch (e) {
-      // 发生閿欒鏃惰繑鍥炲綋鍓嶆椂闂
+      // 发生错误时返回当前时间
       return DateTime.now();
     }
   }
-  // 鑾峰彇系统杩愯时�?
-  // 返回系统浠庡惎鍔埌鐜板湪鐨勮繍琛屾椂闀
+  
+  // 获取系统运行时间
+  // 返回系统从启动到现在的运行时长
   Future<Duration> getUptime() async {
     try {
       final bootTime = await getBootTime();
       return DateTime.now().difference(bootTime);
     } catch (e) {
-      // 发生閿欒鏃惰繑鍥鏃堕�?
+      // 发生错误时返回零时长
       return Duration.zero;
     }
   }
