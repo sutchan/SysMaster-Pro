@@ -16,7 +16,7 @@ class SystemInfoService {
   }
   // 私有构造函数
   SystemInfoService._internal();
-  
+
   // 获取系统概览信息
   // 包括操作系统名称、版本信息和运行时间
   Future<Map<String, dynamic>> getSystemOverview() async {
@@ -51,7 +51,7 @@ class SystemInfoService {
       };
     }
   }
-  
+
   // 获取磁盘信息列表
   // 返回所有逻辑磁盘的详细信息，包括容量、使用情况
   Future<List<DiskInfo>> getDisks() async {
@@ -106,7 +106,7 @@ class SystemInfoService {
       return [];
     }
   }
-  
+
   // 获取系统健康状态
   // 包括CPU温度、风扇速度和电池状态
   Future<Map<String, dynamic>> getSystemHealth() async {
@@ -131,7 +131,7 @@ class SystemInfoService {
           int.tryParse(batteryInfo['EstimatedChargeRemaining'] ?? '0') ?? 0;
       final batteryStatus =
           batteryInfo['BatteryStatus'] == '2' ? 'charging' : 'discharging';
-      
+
       // 获取CPU温度
       double cpuTemperature = 0.0;
       try {
@@ -153,7 +153,7 @@ class SystemInfoService {
             break;
           }
         }
-        
+
         // 如果使用Win32_TemperatureProbe获取失败，尝试使用MSAcpi_ThermalZoneTemperature
         if (cpuTemperature == 0.0) {
           final acpiResult = await Process.run('wmic', [
@@ -178,7 +178,7 @@ class SystemInfoService {
         // 如果获取温度错误，使用默认值
         cpuTemperature = 0.0;
       }
-      
+
       // 获取风扇速度
       int fanSpeed = 0;
       try {
@@ -196,7 +196,7 @@ class SystemInfoService {
         // 如果获取风扇速度错误，使用默认值
         fanSpeed = 0;
       }
-      
+
       // 判断CPU温度状态
       String cpuTemperatureStatus = 'normal';
       if (cpuTemperature > 70) {
@@ -204,7 +204,7 @@ class SystemInfoService {
       } else if (cpuTemperature > 50) {
         cpuTemperatureStatus = 'warning';
       }
-      
+
       // 判断风扇速度状态
       String fanSpeedStatus = 'normal';
       if (fanSpeed > 3000) {
@@ -212,7 +212,7 @@ class SystemInfoService {
       } else if (fanSpeed > 1500) {
         fanSpeedStatus = 'warning';
       }
-      
+
       return {
         'cpuTemperature': cpuTemperature,
         'cpuTemperatureStatus': cpuTemperatureStatus,
@@ -233,7 +233,7 @@ class SystemInfoService {
       };
     }
   }
-  
+
   // 获取系统启动时间
   // 返回系统最后一次启动的时间
   Future<DateTime> getBootTime() async {
@@ -250,7 +250,7 @@ class SystemInfoService {
       return DateTime.now();
     }
   }
-  
+
   // 获取系统运行时间
   // 返回系统从启动到现在的运行时长
   Future<Duration> getUptime() async {
