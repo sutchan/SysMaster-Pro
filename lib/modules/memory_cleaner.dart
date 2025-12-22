@@ -88,8 +88,10 @@ class MemoryDetails {
       modules: (map['modules'] as List)
           .map((e) => MemoryModule.fromMap(e as Map<String, dynamic>))
           .toList(),
-      pageFileSettings: PageFileSettings.fromMap(map['pageFileSettings'] as Map<String, dynamic>),
-      performanceCounters: MemoryPerformanceCounters.fromMap(map['performanceCounters'] as Map<String, dynamic>),
+      pageFileSettings: PageFileSettings.fromMap(
+          map['pageFileSettings'] as Map<String, dynamic>),
+      performanceCounters: MemoryPerformanceCounters.fromMap(
+          map['performanceCounters'] as Map<String, dynamic>),
       physicalMemory: map['physicalMemory'] as int,
       virtualMemory: map['virtualMemory'] as int,
     );
@@ -467,7 +469,8 @@ class MemoryUsageHistory {
   factory MemoryUsageHistory.fromMap(Map<String, dynamic> map) {
     return MemoryUsageHistory(
       timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp'] as int),
-      memoryUsage: MemoryUsage.fromMap(map['memoryUsage'] as Map<String, dynamic>),
+      memoryUsage:
+          MemoryUsage.fromMap(map['memoryUsage'] as Map<String, dynamic>),
     );
   }
 
@@ -526,11 +529,26 @@ class MemoryAlertSettings {
 
 /// 内存监控服务
 class MemoryMonitorService {
-  final StreamController<MemoryUsage> _memoryUsageStreamController = StreamController<MemoryUsage>.broadcast();
+  final StreamController<MemoryUsage> _memoryUsageStreamController =
+      StreamController<MemoryUsage>.broadcast();
   Timer? _monitorTimer;
 
   /// 获取内存使用状态
-  Future<MemoryUsage> getMemoryUsage() async {
+  Future<MemoryUsage> getMemoryUsage({bool simulate = false}) async {
+    if (simulate) {
+      // 模拟返回内存使用状态
+      return MemoryUsage(
+        totalMemory: 16 * 1024 * 1024 * 1024, // 16GB
+        availableMemory: 8 * 1024 * 1024 * 1024, // 8GB
+        usedMemory: 8 * 1024 * 1024 * 1024, // 8GB
+        cachedMemory: 2 * 1024 * 1024 * 1024, // 2GB
+        bufferMemory: 512 * 1024 * 1024, // 512MB
+        swapTotal: 4 * 1024 * 1024 * 1024, // 4GB
+        swapUsed: 1 * 1024 * 1024 * 1024, // 1GB
+        memoryUsagePercent: 50.0,
+        swapUsagePercent: 25.0,
+      );
+    }
     try {
       // 使用 WMI 查询获取内存使用状态
       final result = await Process.run(
@@ -557,16 +575,21 @@ class MemoryMonitorService {
         }
 
         // 转换为字节单位
-        final totalPhysical = int.parse(stats['TotalVisibleMemorySize'] ?? '0') * 1024;
-        final availablePhysical = int.parse(stats['FreePhysicalMemory'] ?? '0') * 1024;
+        final totalPhysical =
+            int.parse(stats['TotalVisibleMemorySize'] ?? '0') * 1024;
+        final availablePhysical =
+            int.parse(stats['FreePhysicalMemory'] ?? '0') * 1024;
         final usedMemory = totalPhysical - availablePhysical;
-        final totalVirtual = int.parse(stats['TotalVirtualMemorySize'] ?? '0') * 1024;
+        final totalVirtual =
+            int.parse(stats['TotalVirtualMemorySize'] ?? '0') * 1024;
         final freeVirtual = int.parse(stats['FreeVirtualMemory'] ?? '0') * 1024;
         final usedVirtual = totalVirtual - freeVirtual;
 
         // 计算使用率
-        final memoryUsagePercent = totalPhysical > 0 ? (usedMemory / totalPhysical) * 100 : 0.0;
-        final swapUsagePercent = totalVirtual > 0 ? (usedVirtual / totalVirtual) * 100 : 0.0;
+        final memoryUsagePercent =
+            totalPhysical > 0 ? (usedMemory / totalPhysical) * 100 : 0.0;
+        final swapUsagePercent =
+            totalVirtual > 0 ? (usedVirtual / totalVirtual) * 100 : 0.0;
 
         // 获取缓存和缓冲区内存（使用systeminfo命令）
         final systemInfoResult = await Process.run(
@@ -581,7 +604,8 @@ class MemoryMonitorService {
         if (systemInfoResult.exitCode == 0) {
           final systemInfoOutput = systemInfoResult.stdout.toString();
           // 提取缓存内存信息
-          final cachedMatch = RegExp(r'Cached Memory:\s+(\d+) MB').firstMatch(systemInfoOutput);
+          final cachedMatch =
+              RegExp(r'Cached Memory:\s+(\d+) MB').firstMatch(systemInfoOutput);
           if (cachedMatch != null) {
             cachedMemory = int.parse(cachedMatch.group(1) ?? '0') * 1024 * 1024;
           }
@@ -622,7 +646,50 @@ class MemoryMonitorService {
   }
 
   /// 获取内存详细信息
-  Future<MemoryDetails> getMemoryDetails() async {
+  Future<MemoryDetails> getMemoryDetails({bool simulate = false}) async {
+    if (simulate) {
+      // 模拟返回内存详细信息
+      return MemoryDetails(
+        modules: [
+          MemoryModule(
+            manufacturer: 'Kingston',
+            partNumber: 'KVR2666D4/8G',
+            serialNumber: '123456789',
+            capacity: 8 * 1024 * 1024 * 1024, // 8GB
+            speed: 2666,
+            type: 'DDR4',
+            formFactor: 'DIMM',
+          ),
+          MemoryModule(
+            manufacturer: 'Kingston',
+            partNumber: 'KVR2666D4/8G',
+            serialNumber: '987654321',
+            capacity: 8 * 1024 * 1024 * 1024, // 8GB
+            speed: 2666,
+            type: 'DDR4',
+            formFactor: 'DIMM',
+          ),
+        ],
+        pageFileSettings: PageFileSettings(
+          driveLetter: 'C:',
+          initialSize: 2048,
+          maximumSize: 4096,
+          isSystemManaged: false,
+          isAutomatic: true,
+        ),
+        performanceCounters: MemoryPerformanceCounters(
+          pageFaultsPerSec: 0.5,
+          availableBytes: 8 * 1024 * 1024 * 1024.0, // 8GB
+          committedBytes: 8 * 1024 * 1024 * 1024.0, // 8GB
+          committedBytesInUse: 50.0,
+          cacheBytes: 2 * 1024 * 1024 * 1024.0, // 2GB
+          poolNonpagedBytes: 256 * 1024 * 1024.0, // 256MB
+          poolPagedBytes: 512 * 1024 * 1024.0, // 512MB
+        ),
+        physicalMemory: 16 * 1024 * 1024 * 1024, // 16GB
+        virtualMemory: 4 * 1024 * 1024 * 1024, // 4GB
+      );
+    }
     try {
       // 获取内存模块信息
       final modules = <MemoryModule>[];
@@ -729,7 +796,7 @@ class MemoryMonitorService {
             );
 
       // 获取物理内存和虚拟内存总量
-      final memoryUsage = await getMemoryUsage();
+      final memoryUsage = await getMemoryUsage(simulate: simulate);
 
       // 使用默认性能计数器值（简化实现）
       final perfCounters = MemoryPerformanceCounters(
@@ -779,7 +846,31 @@ class MemoryMonitorService {
   }
 
   /// 获取进程内存使用列表
-  Future<List<ProcessMemoryUsage>> getProcessMemoryUsage() async {
+  Future<List<ProcessMemoryUsage>> getProcessMemoryUsage(
+      {bool simulate = false}) async {
+    if (simulate) {
+      // 模拟返回进程内存使用列表
+      return [
+        ProcessMemoryUsage(
+          pid: 1234,
+          processName: 'test.exe',
+          privateMemorySize: 1024 * 1024 * 1024, // 1GB
+          workingSetSize: 512 * 1024 * 1024, // 512MB
+          peakWorkingSetSize: 768 * 1024 * 1024, // 768MB
+          pageFileSize: 256 * 1024 * 1024, // 256MB
+          peakPageFileSize: 512 * 1024 * 1024, // 512MB
+        ),
+        ProcessMemoryUsage(
+          pid: 5678,
+          processName: 'explorer.exe',
+          privateMemorySize: 256 * 1024 * 1024, // 256MB
+          workingSetSize: 128 * 1024 * 1024, // 128MB
+          peakWorkingSetSize: 192 * 1024 * 1024, // 192MB
+          pageFileSize: 64 * 1024 * 1024, // 64MB
+          peakPageFileSize: 128 * 1024 * 1024, // 128MB
+        ),
+      ];
+    }
     try {
       // 使用 WMI 查询获取进程内存使用列表
       final result = await Process.run(
@@ -841,7 +932,8 @@ class MemoryMonitorService {
   /// 开始内存监控
   void startMonitoring({int interval = 1000}) {
     stopMonitoring();
-    _monitorTimer = Timer.periodic(Duration(milliseconds: interval), (timer) async {
+    _monitorTimer =
+        Timer.periodic(Duration(milliseconds: interval), (timer) async {
       try {
         final usage = await getMemoryUsage();
         _memoryUsageStreamController.add(usage);
@@ -873,14 +965,16 @@ class MemoryMonitorService {
 /// 内存清理服务
 class MemoryCleanupService {
   /// 清理内存
-  Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level, {bool simulate = false}) async {
+  Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level,
+      {bool simulate = false}) async {
     final startTime = DateTime.now();
     String message = '';
 
     try {
       // 清理前获取内存状态
       final memoryMonitor = MemoryMonitorService();
-      final beforeCleanup = await memoryMonitor.getMemoryUsage();
+      final beforeCleanup =
+          await memoryMonitor.getMemoryUsage(simulate: simulate);
 
       if (simulate) {
         // 模拟清理操作，不执行实际系统命令
@@ -958,22 +1052,25 @@ class MemoryCleanupService {
         // 模拟清理后的内存状态
         afterCleanup = MemoryUsage(
           totalMemory: beforeCleanup.totalMemory,
-          availableMemory: beforeCleanup.availableMemory + 500 * 1024 * 1024, // 模拟释放500MB内存
+          availableMemory:
+              beforeCleanup.availableMemory + 500 * 1024 * 1024, // 模拟释放500MB内存
           usedMemory: beforeCleanup.usedMemory - 500 * 1024 * 1024,
           cachedMemory: beforeCleanup.cachedMemory,
           bufferMemory: beforeCleanup.bufferMemory,
           swapTotal: beforeCleanup.swapTotal,
           swapUsed: beforeCleanup.swapUsed,
-          memoryUsagePercent: beforeCleanup.memoryUsagePercent - 10, // 模拟使用率下降10%
+          memoryUsagePercent:
+              beforeCleanup.memoryUsagePercent - 10, // 模拟使用率下降10%
           swapUsagePercent: beforeCleanup.swapUsagePercent,
         );
       } else {
-        afterCleanup = await memoryMonitor.getMemoryUsage();
+        afterCleanup = await memoryMonitor.getMemoryUsage(simulate: simulate);
       }
       final endTime = DateTime.now();
 
       // 计算释放的内存
-      final freedMemory = afterCleanup.availableMemory - beforeCleanup.availableMemory;
+      final freedMemory =
+          afterCleanup.availableMemory - beforeCleanup.availableMemory;
 
       return MemoryCleanupResult(
         success: true,
@@ -1001,7 +1098,8 @@ class MemoryCleanupService {
   }
 
   /// 优化内存分配
-  Future<MemoryOptimizationResult> optimizeMemoryAllocation({bool simulate = false}) async {
+  Future<MemoryOptimizationResult> optimizeMemoryAllocation(
+      {bool simulate = false}) async {
     final startTime = DateTime.now();
     try {
       if (simulate) {
@@ -1032,9 +1130,12 @@ class MemoryCleanupService {
           'reg add',
           [
             'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management',
-            '/v', 'DisablePagingExecutive',
-            '/t', 'REG_DWORD',
-            '/d', '1',
+            '/v',
+            'DisablePagingExecutive',
+            '/t',
+            'REG_DWORD',
+            '/d',
+            '1',
             '/f'
           ],
           runInShell: true,
@@ -1075,8 +1176,8 @@ class MemoryCleanupService {
         return MemoryDefragResult(
           success: true,
           fragmentedMemoryBefore: 300, // 模拟整理前碎片内存
-          fragmentedMemoryAfter: 50,   // 模拟整理后碎片内存
-          defragmentedMemory: 250,     // 模拟整理的碎片内存
+          fragmentedMemoryAfter: 50, // 模拟整理后碎片内存
+          defragmentedMemory: 250, // 模拟整理的碎片内存
           message: '内存碎片整理完成（模拟）',
           startTime: startTime,
           endTime: DateTime.now(),
@@ -1092,8 +1193,8 @@ class MemoryCleanupService {
         return MemoryDefragResult(
           success: true,
           fragmentedMemoryBefore: 0, // 简化实现，实际应获取整理前碎片率
-          fragmentedMemoryAfter: 0,  // 简化实现，实际应获取整理后碎片率
-          defragmentedMemory: 0,     // 简化实现
+          fragmentedMemoryAfter: 0, // 简化实现，实际应获取整理后碎片率
+          defragmentedMemory: 0, // 简化实现
           message: '内存碎片整理完成',
           startTime: startTime,
           endTime: DateTime.now(),
@@ -1152,9 +1253,7 @@ class MemoryOptimizerService {
         success: true,
         optimizationType: '启动项优化',
         message: '启动项优化完成',
-        changesMade: [
-          '禁用了不必要的启动程序'
-        ],
+        changesMade: ['禁用了不必要的启动程序'],
         startTime: startTime,
         endTime: DateTime.now(),
       );
@@ -1181,9 +1280,7 @@ class MemoryOptimizerService {
         success: true,
         optimizationType: '系统服务优化',
         message: '系统服务优化完成',
-        changesMade: [
-          '禁用了不必要的系统服务'
-        ],
+        changesMade: ['禁用了不必要的系统服务'],
         startTime: startTime,
         endTime: DateTime.now(),
       );
@@ -1202,11 +1299,6 @@ class MemoryOptimizerService {
   /// 获取优化建议
   Future<List<String>> getOptimizationRecommendations() async {
     // 返回默认优化建议（简化实现）
-    return [
-      '建议增加物理内存容量',
-      '建议禁用不必要的启动程序',
-      '建议定期清理系统缓存',
-      '建议调整虚拟内存设置'
-    ];
+    return ['建议增加物理内存容量', '建议禁用不必要的启动程序', '建议定期清理系统缓存', '建议调整虚拟内存设置'];
   }
 }
