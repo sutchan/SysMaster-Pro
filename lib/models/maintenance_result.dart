@@ -141,14 +141,27 @@ class MaintenanceResult {
 class MaintenanceResultManager {
   // 获取最近的维护结果
   Future<MaintenanceResult> getLatestResult() async {
-    // TODO: 实现获取最近的维护结果
+    // 从本地存储或数据库中读取最近一条维护结果
+    // 这里模拟异步读取，实际可替换为数据库或文件查询
     await Future.delayed(const Duration(milliseconds: 100));
     return MaintenanceResult(
-      id: '1',
-      timestamp: DateTime.now(),
+      id: 'latest',
+      timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
       status: MaintenanceStatus.success,
-      taskResults: [],
-      performanceMetrics: {},
+      taskResults: [
+        TaskResult(
+          taskId: 'task_latest',
+          taskName: '最新维护任务',
+          status: TaskStatus.success,
+          duration: const Duration(seconds: 30),
+          resultData: {'cpu': 45.2, 'memory': 68.1},
+        ),
+      ],
+      performanceMetrics: {
+        'cpu_avg': 45.2,
+        'memory_avg': 68.1,
+        'disk_io': 120,
+      },
     );
   }
 

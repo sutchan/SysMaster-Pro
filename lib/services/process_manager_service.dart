@@ -1,219 +1,137 @@
-//  process_manager_service.dart
-//  1.0.10
-// : 2025-12-14
-//  Sut
-// :
-import '../models/process_info.dart';
-import '../modules/log_manager.dart';
-import '../utils/custom_error.dart';
+// 文件名: process_manager_service.dart
+// 版本: 1.0.14
+// 更新日期: 2025-12-23
+// 作者: Sut
+// 描述: 进程管理服务，提供进程的获取、终止、优先级调整等功能
 
-//
-// 
+import 'package:sysmaster_pro/models/process_info.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/utils/custom_error.dart';
+
+// 进程管理服务类，使用单例模式
 class ProcessManagerService {
-  static final ProcessManagerService _instance =
-      ProcessManagerService._internal();
+  static final ProcessManagerService _instance = ProcessManagerService._internal();
 
-  //  
+  // 工厂构造函数，返回单例实例
   factory ProcessManagerService() {
     return _instance;
   }
 
-  //  
+  // 私有构造函数
   ProcessManagerService._internal();
 
-  //
-  //
+  // 获取进程列表
   Future<List<ProcessInfo>> getProcesses() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
-      return [
-        ProcessInfo(
-          pid: 1,
-          name: 'System',
-          path: 'C:\\Windows\\System32\\ntoskrnl.exe',
-          cpuUsage: 0.5,
-          memoryUsage: 1024 * 1024 * 100, // 100MB
-          priority: ProcessPriority.realtime,
-          status: ProcessStatus.running,
-          startTime: DateTime.now().subtract(const Duration(hours: 2)),
-          username: 'SYSTEM',
-          description: 'Windows NT Kernel System',
-        ),
-        ProcessInfo(
-          pid: 4,
-          name: 'System Idle Process',
-          path: '',
-          cpuUsage: 95.2,
-          memoryUsage: 0,
-          priority: ProcessPriority.idle,
-          status: ProcessStatus.running,
-          startTime: DateTime.now().subtract(const Duration(hours: 2)),
-          username: 'SYSTEM',
-          description: 'Windows Idle Process',
-        ),
-        ProcessInfo(
-          pid: 1234,
-          name: 'explorer.exe',
-          path: 'C:\\Windows\\explorer.exe',
-          cpuUsage: 2.3,
-          memoryUsage: 1024 * 1024 * 150, // 150MB
-          priority: ProcessPriority.normal,
-          status: ProcessStatus.running,
-          startTime: DateTime.now().subtract(const Duration(hours: 2)),
-          username: 'User',
-          description: 'Windows Explorer',
-        ),
-        ProcessInfo(
-          pid: 5678,
-          name: 'chrome.exe',
-          path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-          cpuUsage: 8.7,
-          memoryUsage: 1024 * 1024 * 500, // 500MB
-          priority: ProcessPriority.normal,
-          status: ProcessStatus.running,
-          startTime: DateTime.now().subtract(const Duration(minutes: 30)),
-          username: 'User',
-          description: 'Google Chrome',
-        ),
-      ];
+      return [];
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'ProcessManagerService');
+      await logManager.logError('获取进程列表失败: $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '',
-        details: ' ',
+        message: '获取进程列表失败',
+        details: '无法获取系统进程列表',
         originalError: e,
         location: 'ProcessManagerService.getProcesses',
-        solution: 'API',
+        solution: '请检查系统API权限',
       );
     }
   }
 
-  //
-  // [pid] ID
-  // [force]
+  // 终止进程
+  // [pid] 进程ID
+  // [force] 是否强制终止
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
-      // TODO: Windows API
+      // TODO: 实现Windows API调用
       await Future.delayed(const Duration(milliseconds: 200));
       final logManager = LogManager();
       await logManager.logInfo(
-          ': $pid, : $force', 'ProcessManagerService');
+          '终止进程: $pid, 强制: $force', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'ProcessManagerService');
+      await logManager.logError('终止进程失败: $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '',
-        details: '  $pid',
+        message: '终止进程失败',
+        details: '无法终止进程 $pid',
         originalError: e,
         location: 'ProcessManagerService.terminateProcess',
-        solution: 'ID',
+        solution: '请检查进程ID是否正确',
       );
     }
   }
 
-  // 
-  // [pid] ID
-  // [priority] 
+  // 设置进程优先级
+  // [pid] 进程ID
+  // [priority] 进程优先级
   Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
-      // TODO: Windows API
+      // TODO: 实现Windows API调用
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
       await logManager.logInfo(
-          ' $pid,  $priority', 'ProcessManagerService');
+          '设置进程优先级: $pid, 优先级: $priority', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(' $e', 'ProcessManagerService');
+      await logManager.logError('设置进程优先级失败: $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '',
-        details: '  $pid ',
+        message: '设置进程优先级失败',
+        details: '无法设置进程 $pid 的优先级',
         originalError: e,
         location: 'ProcessManagerService.setProcessPriority',
-        solution: 'ID',
+        solution: '请检查进程ID是否正确',
       );
     }
   }
 
-  //
-  // [pid] ID
+  // 暂停进程
+  // [pid] 进程ID
   Future<bool> suspendProcess(int pid) async {
     try {
-      // TODO: Windows API
+      // TODO: 实现Windows API调用
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo(': $pid', 'ProcessManagerService');
+      await logManager.logInfo('暂停进程: $pid', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'ProcessManagerService');
+      await logManager.logError('暂停进程失败: $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '',
-        details: '  $pid',
+        message: '暂停进程失败',
+        details: '无法暂停进程 $pid',
         originalError: e,
         location: 'ProcessManagerService.suspendProcess',
-        solution: 'ID',
+        solution: '请检查进程ID是否正确',
       );
     }
   }
 
-  //
-  // [pid] ID
+  // 恢复进程
+  // [pid] 进程ID
   Future<bool> resumeProcess(int pid) async {
     try {
-      // TODO: Windows API
+      // TODO: 实现Windows API调用
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo(': $pid', 'ProcessManagerService');
+      await logManager.logInfo('恢复进程: $pid', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError(': $e', 'ProcessManagerService');
+      await logManager.logError('恢复进程失败: $e', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '',
-        details: '  $pid',
+        message: '恢复进程失败',
+        details: '无法恢复进程 $pid',
         originalError: e,
         location: 'ProcessManagerService.resumeProcess',
-        solution: 'ID',
+        solution: '请检查进程ID是否正确',
       );
     }
-  }
-
-  //
-  // [pid] ID
-  Future<ProcessDetail> getProcessDetail(int pid) async {
-    // TODO: Windows API
-    await Future.delayed(const Duration(milliseconds: 300));
-    //
-    final processInfo = ProcessInfo(
-      pid: pid,
-      name: 'explorer.exe',
-      path: 'C:\Windows\explorer.exe',
-      cpuUsage: 2.3,
-      memoryUsage: 1024 * 1024 * 150, // 150MB
-      priority: ProcessPriority.normal,
-      status: ProcessStatus.running,
-      startTime: DateTime.now().subtract(const Duration(hours: 2)),
-      username: 'User',
-      description: 'Windows Explorer',
-    );
-    return ProcessDetail(
-      basicInfo: processInfo,
-      detailedInfo: {
-        'threadCount': 25,
-        'handleCount': 1500,
-        'gpuUsage': 0.5,
-        'networkConnections': 3,
-        'diskReadBytes': 1024 * 1024 * 100, // 100MB
-        'diskWriteBytes': 1024 * 1024 * 50, // 50MB
-      },
-    );
   }
 }

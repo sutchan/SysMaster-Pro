@@ -1214,10 +1214,63 @@ class MemoryCleanupService {
   }
 
   /// 设置定时清理
-  void setScheduledCleanup(ScheduledCleanupSettings settings) {
-    // TODO: 实现设置定时清理的逻辑
-    // 配置 Windows 任务计划程序或应用内定时任务
-    print('设置定时清理: $settings');
+  Future<void> setScheduledCleanup(ScheduledCleanupSettings settings) async {
+    // 使用 Windows 任务计划程序创建定时任务
+    try {
+      final taskName = 'MemoryCleanupScheduledTask';
+      final interval = settings.intervalMinutes;
+      final levelArg = settings.level.toString().split('.').last;
+      final excluded = settings.excludedProcesses.join(';');
+
+      // 删除同名任务（若存在）
+      await Process.run('schtasks', ['/Delete', '/TN', taskName, '/F'],
+          runInShell: true);
+
+      // 创建新任务
+      final args = [
+        '/Create',
+        '/TN',
+        taskName,
+        '/TR',
+        '"${Platform.resolvedExecutable}" cleanup --level $levelArg --excluded "$excluded"',
+        if (!settings.runAtStartup) ...[
+          '/SC',
+          'MINUTE',
+          '/MO',
+          interval.toString()
+        ],
+        if (settings.runAtStartup) ...['/SC', 'ONSTART'],
+        if (settings.onlyWhenIdle) '/IT',
+        '/F'
+      ];
+
+      final result = await Process.run('schtasks', args, runInShell: true);
+      if (result.exitCode != 0) throw Exception(result.stderr);
+
+      // 若启用且非开机启动，再创建开机触发器
+      if (settings.enabled && !settings.runAtStartup) {
+        await Process.run(
+          'schtasks',
+          [
+            '/Create',
+            '/TN',
+            '${taskName}_OnStart',
+            '/TR',
+            '"${Platform.resolvedExecutable}" cleanup --level $levelArg --excluded "$excluded"',
+            '/SC',
+            'ONSTART',
+            '/RU',
+            'SYSTEM',
+            '/F'
+          ],
+          runInShell: true,
+        );
+      }
+
+      print('定时清理任务已设置: ${settings.toString()}');
+    } catch (e) {
+      print('设置定时清理失败: $e');
+    }
   }
 
   /// 获取定时清理设置

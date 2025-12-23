@@ -9,7 +9,7 @@ import 'dart:io';
 
 // 修复dart:io导入，添加Process类支持
 
-/// 进程优先级枚举
+// 进程优先级枚举
 enum ProcessPriority {
   idle,
   belowNormal,
@@ -19,7 +19,7 @@ enum ProcessPriority {
   realTime,
 }
 
-/// 进程信息模型
+// 进程信息模型
 class ProcessInfo {
   final int pid;
   final String name;
@@ -76,7 +76,7 @@ class ProcessInfo {
   }
 }
 
-/// 进程详细信息模型
+// 进程详细信息模型
 class ProcessDetail extends ProcessInfo {
   final List<String> modules;
   final List<NetworkConnection> networkConnections;
@@ -139,7 +139,7 @@ class ProcessDetail extends ProcessInfo {
   }
 }
 
-/// 进程线程模型
+// 进程线程模型
 class ProcessThread {
   final int threadId;
   final String status;
@@ -172,7 +172,7 @@ class ProcessThread {
   }
 }
 
-/// 网络连接模型
+// 网络连接模型
 class NetworkConnection {
   final String localAddress;
   final int localPort;
@@ -213,7 +213,7 @@ class NetworkConnection {
   }
 }
 
-/// 内存映射模型
+// 内存映射模型
 class MemoryMap {
   final int totalSize;
   final int allocatedSize;
@@ -248,7 +248,7 @@ class MemoryMap {
   }
 }
 
-/// 内存区域模型
+// 内存区域模型
 class MemoryRegion {
   final String addressRange;
   final int size;
@@ -289,7 +289,7 @@ class MemoryRegion {
   }
 }
 
-/// 进程树项模型
+// 进程树项模型
 class ProcessTreeItem {
   final ProcessInfo process;
   final List<ProcessTreeItem> children;
@@ -316,7 +316,7 @@ class ProcessTreeItem {
   }
 }
 
-/// 进程风险评估结果
+// 进程风险评估结果
 class ProcessRiskAssessment {
   final int pid;
   final String processName;
@@ -357,7 +357,7 @@ class ProcessRiskAssessment {
   }
 }
 
-/// 资源使用分析结果
+// 资源使用分析结果
 class ResourceUsageAnalysis {
   final int pid;
   final String processName;
@@ -410,7 +410,7 @@ class ResourceUsageAnalysis {
   }
 }
 
-/// 依赖分析结果
+// 依赖分析结果
 class DependencyAnalysis {
   final int pid;
   final String processName;
@@ -453,7 +453,7 @@ class DependencyAnalysis {
   }
 }
 
-/// 依赖模块模型
+// 依赖模块模型
 class DependencyModule {
   final String name;
   final String path;
@@ -498,7 +498,7 @@ class DependencyModule {
   }
 }
 
-/// 进程报告模型
+// 进程报告模型
 class ProcessReport {
   final int pid;
   final String processName;
@@ -547,9 +547,9 @@ class ProcessReport {
   }
 }
 
-/// 进程管理服务
+// 进程管理服务
 class ProcessManagerService {
-  /// 获取进程列表
+  // 获取进程列表
   Future<List<ProcessInfo>> getProcessList({bool simulate = false}) async {
     final processList = <ProcessInfo>[];
 
@@ -694,7 +694,7 @@ class ProcessManagerService {
     return processList;
   }
 
-  /// 获取进程详细信息
+  // 获取进程详细信息
   Future<ProcessDetail> getProcessDetail(int pid, {bool simulate = false}) async {
     if (simulate) {
       // 模拟返回进程详细信息
@@ -863,7 +863,7 @@ class ProcessManagerService {
     }
   }
 
-  /// 结束进程
+  // 结束进程
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
       // 使用 taskkill 命令结束进程
@@ -890,7 +890,7 @@ class ProcessManagerService {
     }
   }
 
-  /// 调整进程优先级
+  // 调整进程优先级
   Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
       // 映射优先级枚举到 wmic 优先级值
@@ -940,7 +940,7 @@ class ProcessManagerService {
     }
   }
 
-  /// 暂停进程
+  // 暂停进程
   Future<bool> suspendProcess(int pid) async {
     try {
       // 使用 PowerShell 命令暂停进程
@@ -960,7 +960,7 @@ class ProcessManagerService {
     }
   }
 
-  /// 恢复进程
+  // 恢复进程
   Future<bool> resumeProcess(int pid) async {
     try {
       // 使用 PowerShell 命令恢复进程
@@ -980,7 +980,7 @@ class ProcessManagerService {
     }
   }
 
-  /// 获取进程树
+  // 获取进程树
   Future<List<ProcessTreeItem>> getProcessTree() async {
     // TODO: 实现获取进程树的逻辑
     // 使用 Windows API 或 WMI 查询获取进程树
@@ -988,30 +988,30 @@ class ProcessManagerService {
   }
 }
 
-/// 进程分析服务
+// 进程分析服务
 class ProcessAnalyzerService {
-  /// 评估进程风险
+  // 评估进程风险
   Future<ProcessRiskAssessment> assessProcessRisk(int pid) async {
     // TODO: 实现评估进程风险的逻辑
     // 分析进程的风险等级
     throw UnimplementedError();
   }
 
-  /// 分析资源占用
+  // 分析资源占用
   Future<ResourceUsageAnalysis> analyzeResourceUsage(int pid) async {
     // TODO: 实现分析资源占用的逻辑
     // 分析进程的资源使用情况
     throw UnimplementedError();
   }
 
-  /// 分析进程依赖
+  // 分析进程依赖
   Future<DependencyAnalysis> analyzeDependencies(int pid) async {
     // TODO: 实现分析进程依赖的逻辑
     // 分析进程的依赖关系
     throw UnimplementedError();
   }
 
-  /// 生成进程报告
+  // 生成进程报告
   Future<ProcessReport> generateProcessReport(int pid) async {
     // TODO: 实现生成进程报告的逻辑
     // 生成完整的进程报告

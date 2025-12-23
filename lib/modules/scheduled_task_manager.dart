@@ -6,7 +6,7 @@
 
 import 'dart:async';
 
-/// 任务状态枚举
+// 任务状态枚举
 enum TaskStatus {
   enabled,
   disabled,
@@ -16,7 +16,7 @@ enum TaskStatus {
   paused,
 }
 
-/// 任务类型枚举
+// 任务类型枚举
 enum TaskType {
   systemMaintenance,
   applicationLaunch,
@@ -25,7 +25,7 @@ enum TaskType {
   networkOperation,
 }
 
-/// 触发类型枚举
+// 触发类型枚举
 enum TriggerType {
   oneTime,
   daily,
@@ -40,7 +40,7 @@ enum TriggerType {
   diskSpace,
 }
 
-/// 触发配置模型
+// 触发配置模型
 class TriggerConfig {
   final TriggerType type;
   final Map<String, dynamic> parameters;
@@ -65,7 +65,7 @@ class TriggerConfig {
   }
 }
 
-/// 任务执行结果模型
+// 任务执行结果模型
 class TaskExecutionResult {
   final bool success;
   final String message;
@@ -106,7 +106,7 @@ class TaskExecutionResult {
   }
 }
 
-/// 任务执行历史模型
+// 任务执行历史模型
 class TaskExecutionHistory {
   final String executionId;
   final String taskId;
@@ -139,7 +139,7 @@ class TaskExecutionHistory {
   }
 }
 
-/// 定时任务模型
+// 定时任务模型
 class ScheduledTask {
   final String id;
   final String name;
@@ -208,7 +208,7 @@ class ScheduledTask {
   }
 }
 
-/// 定时任务详细信息模型
+// 定时任务详细信息模型
 class ScheduledTaskDetail extends ScheduledTask {
   final List<TaskExecutionHistory> recentHistory;
   final int totalRuns;
@@ -281,7 +281,7 @@ class ScheduledTaskDetail extends ScheduledTask {
   }
 }
 
-/// 任务创建请求模型
+// 任务创建请求模型
 class ScheduledTaskCreateRequest {
   final String name;
   final String description;
@@ -324,7 +324,7 @@ class ScheduledTaskCreateRequest {
   }
 }
 
-/// 任务更新请求模型
+// 任务更新请求模型
 class ScheduledTaskUpdateRequest {
   final String? name;
   final String? description;
@@ -373,65 +373,65 @@ class ScheduledTaskUpdateRequest {
   }
 }
 
-/// 定时任务管理服务
+// 定时任务管理服务
 class ScheduledTaskService {
-  /// 获取任务列表
+  // 获取任务列表
   Future<List<ScheduledTask>> getTasks() async {
     // TODO: 实现获取任务列表的逻辑
     // 从 Windows 任务计划程序或应用内存储获取任务列表
     return [];
   }
 
-  /// 获取任务详情
+  // 获取任务详情
   Future<ScheduledTaskDetail> getTaskDetail(String taskId) async {
     // TODO: 实现获取任务详情的逻辑
     // 从 Windows 任务计划程序或应用内存储获取任务详情
     throw UnimplementedError();
   }
 
-  /// 创建任务
+  // 创建任务
   Future<bool> createTask(ScheduledTaskCreateRequest request) async {
     // TODO: 实现创建任务的逻辑
     // 使用 Windows 任务计划程序 API 创建任务
     return false;
   }
 
-  /// 编辑任务
+  // 编辑任务
   Future<bool> updateTask(String taskId, ScheduledTaskUpdateRequest request) async {
     // TODO: 实现编辑任务的逻辑
     // 使用 Windows 任务计划程序 API 更新任务
     return false;
   }
 
-  /// 删除任务
+  // 删除任务
   Future<bool> deleteTask(String taskId) async {
     // TODO: 实现删除任务的逻辑
     // 使用 Windows 任务计划程序 API 删除任务
     return false;
   }
 
-  /// 执行任务
+  // 执行任务
   Future<bool> executeTask(String taskId) async {
     // TODO: 实现执行任务的逻辑
     // 使用 Windows 任务计划程序 API 执行任务
     return false;
   }
 
-  /// 暂停任务
+  // 暂停任务
   Future<bool> pauseTask(String taskId) async {
     // TODO: 实现暂停任务的逻辑
     // 使用 Windows 任务计划程序 API 暂停任务
     return false;
   }
 
-  /// 恢复任务
+  // 恢复任务
   Future<bool> resumeTask(String taskId) async {
     // TODO: 实现恢复任务的逻辑
     // 使用 Windows 任务计划程序 API 恢复任务
     return false;
   }
 
-  /// 获取任务执行历史
+  // 获取任务执行历史
   Future<List<TaskExecutionHistory>> getTaskExecutionHistory(String taskId, {int limit = 10}) async {
     // TODO: 实现获取任务执行历史的逻辑
     // 从日志或数据库中读取任务执行历史
@@ -439,37 +439,37 @@ class ScheduledTaskService {
   }
 }
 
-/// 任务调度服务
+// 任务调度服务
 class TaskSchedulerService {
-  /// 获取触发条件类型
+  // 获取触发条件类型
   Future<List<TriggerType>> getTriggerTypes() async {
     // TODO: 实现获取触发条件类型的逻辑
     // 返回支持的触发类型列表
     return TriggerType.values;
   }
 
-  /// 验证触发条件
+  // 验证触发条件
   Future<bool> validateTrigger(TriggerConfig config) async {
     // TODO: 实现验证触发条件的逻辑
     // 验证触发条件配置的合法性
     return true;
   }
 
-  /// 计算下次执行时间
+  // 计算下次执行时间
   Future<DateTime?> calculateNextRunTime(TriggerConfig config) async {
     // TODO: 实现计算下次执行时间的逻辑
     // 根据触发条件计算下次执行时间
     return null;
   }
 
-  /// 启动任务调度
+  // 启动任务调度
   Future<bool> startScheduler() async {
     // TODO: 实现启动任务调度的逻辑
     // 启动调度引擎
     return true;
   }
 
-  /// 停止任务调度
+  // 停止任务调度
   Future<bool> stopScheduler() async {
     // TODO: 实现停止任务调度的逻辑
     // 停止调度引擎
@@ -477,30 +477,30 @@ class TaskSchedulerService {
   }
 }
 
-/// 任务模板服务
+// 任务模板服务
 class TaskTemplateService {
-  /// 获取内置任务模板
+  // 获取内置任务模板
   Future<List<ScheduledTaskCreateRequest>> getBuiltinTemplates() async {
     // TODO: 实现获取内置任务模板的逻辑
     // 返回内置的任务模板列表
     return [];
   }
 
-  /// 获取自定义任务模板
+  // 获取自定义任务模板
   Future<List<ScheduledTaskCreateRequest>> getCustomTemplates() async {
     // TODO: 实现获取自定义任务模板的逻辑
     // 返回用户自定义的任务模板列表
     return [];
   }
 
-  /// 创建自定义任务模板
+  // 创建自定义任务模板
   Future<bool> createTemplate(String name, ScheduledTaskCreateRequest template) async {
     // TODO: 实现创建自定义任务模板的逻辑
     // 保存自定义任务模板
     return true;
   }
 
-  /// 删除自定义任务模板
+  // 删除自定义任务模板
   Future<bool> deleteTemplate(String templateId) async {
     // TODO: 实现删除自定义任务模板的逻辑
     // 删除指定的自定义任务模板
