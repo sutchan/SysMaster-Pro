@@ -1,6 +1,6 @@
 // 文件: side_navigation.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-18
+// 版本: 1.0.11
+// 更新日期: 2025-12-22
 // 作者: Sut
 // 描述: 侧边导航组件，提供应用程序的主要导航功能
 
@@ -15,15 +15,12 @@ class SideNavigation extends StatelessWidget {
   final Function(int) onItemSelected;
   // 是否在手机上显示侧边导航
   final bool showSideNavOnMobile;
-  // 子组件
-  final Widget child;
 
   const SideNavigation({
     super.key,
     required this.selectedIndex,
     required this.onItemSelected,
     required this.showSideNavOnMobile,
-    required this.child,
   });
 
   @override
@@ -32,10 +29,9 @@ class SideNavigation extends StatelessWidget {
     return Container(
       // 侧边导航栏宽度240px
       width: 240,
-      // 背景色
-      color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
-      // 添加右侧边框
+      // 背景色和边框合并到decoration中
       decoration: BoxDecoration(
+        color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
         border: Border(
           right: BorderSide(
             color:
@@ -159,8 +155,6 @@ class SideNavigation extends StatelessWidget {
               ],
             ),
           ),
-          // 子组件
-          child,
         ],
       ),
     );

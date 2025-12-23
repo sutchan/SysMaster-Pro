@@ -195,7 +195,7 @@ SysMaster-Pro 是一个专注于 Windows 系统的专业性能及系统优化工
    ```bash
    # 安装项目依赖
    flutter pub get
-   
+
    # 安装开发依赖（可选）
    flutter pub get --dev
    ```
@@ -248,7 +248,7 @@ flutter build windows --profile
    # 克隆 Fork 仓库
    git clone https://github.com/your-username/SysMaster-Pro.git
    cd SysMaster-Pro
-   
+
    # 创建功能分支
    git checkout -b feature/your-feature-name
    ```

@@ -1,10 +1,11 @@
 // 文件名: main_layout.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-17
+// 版本: 1.0.15
+// 更新日期: 2025-12-22
 // 作者: Sut
-// 描述: SysMaster-Pro 简化的主应用布局组件
+// 描述: SysMaster-Pro 主应用布局组件，包含侧边导航和主内容区域
 import 'package:flutter/material.dart';
-// 简化的主应用布局组件
+import 'side_navigation.dart';
+
 class MainLayout extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
@@ -29,7 +30,20 @@ class MainLayout extends StatelessWidget {
           ),
         ],
       ),
-      body: child,
+      body: Row(
+        children: [
+          // 侧边导航栏
+          SideNavigation(
+            selectedIndex: selectedIndex,
+            onItemSelected: onItemSelected,
+            showSideNavOnMobile: false,
+          ),
+          // 主内容区域
+          Expanded(
+            child: child,
+          ),
+        ],
+      ),
     );
   }
 }
