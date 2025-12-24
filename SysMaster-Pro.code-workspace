@@ -1,122 +1,62 @@
-{
-
-  "folders": [
-
-    {
-
-      "path": "."
-
-    }
-
-  ],
-
-  "settings": {
-
-    "editor.tabSize": 2,
-
-    "editor.insertSpaces": true,
-
-    "editor.detectIndentation": false,
-
-    "editor.rulers": [
-
-      80
-
-    ],
-
-    "editor.wordWrap": "on",
-
-    "editor.formatOnSave": true,
-
-    "editor.codeActionsOnSave": {
-
-      "source.fixAll": "explicit"
-
-    },
-
-    "files.encoding": "utf8",
-
-    "files.eol": "\r\n",
-
-    "files.trimTrailingWhitespace": true,
-
-    "files.insertFinalNewline": true,
-
-    "dart.flutterSdkPath": "E:\\Program Files\\Flutter",
-
-    "dart.lineLength": 80,
-
-    "dart.formatOnSave": true,
-
-    "dart.analyzeOnSave": true,
-
-    "dart.enableCompletionSnippets": true,
-
-    "dart.enableSdkFormatter": true,
-
-    "markdown.validate.enabled": true,
-
-    "markdownlint.config": {
-
-      "MD007": {
-
-        "indent": 2
-
-      },
-
-      "MD013": false,
-
-      "MD033": false
-
-    },
-
-    "search.exclude": {
-
-      "**/node_modules": true,
-
-      "**/build": true,
-
-      "**/dist": true,
-
-      "**/.dart_tool": true,
-
-      "**/.flutter-plugins": true,
-
-      "**/.flutter-plugins-dependencies": true,
-
-      "**/.git": true,
-
-      "**/.gitignore": true,
-
-      "**/.idea": true,
-
-      "**/.vscode": true,
-
-      "**/test/**/*.bak": true,
-
-      "**/test/**/*.pyc": true
-
-    },
-
-    "files.associations": {
-
-      "*.dart": "dart",
-
-      "*.md": "markdown",
-
-      "*.yaml": "yaml",
-
-      "*.yml": "yaml"
-
-    },
-
-    "debug.openDebug": "neverOpen",
-
-    "debug.internalConsoleOptions": "neverOpen",
-
-    "extensions.ignoreRecommendations": false
-
-  }
-
-}
-
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "editor.rulers": [
+      80
+    ],
+    "editor.wordWrap": "on",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "explicit"
+    },
+    "files.encoding": "utf8",
+    "files.eol": "\r\n",
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "dart.flutterSdkPath": "E:\\Program Files\\Flutter",
+    "dart.lineLength": 80,
+    "dart.formatOnSave": true,
+    "dart.analyzeOnSave": true,
+    "dart.enableCompletionSnippets": true,
+    "dart.enableSdkFormatter": true,
+    "markdown.validate.enabled": true,
+    "markdownlint.config": {
+      "MD007": {
+        "indent": 2
+      },
+      "MD013": false,
+      "MD033": false
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/build": true,
+      "**/dist": true,
+      "**/.dart_tool": true,
+      "**/.flutter-plugins": true,
+      "**/.flutter-plugins-dependencies": true,
+      "**/.git": true,
+      "**/.gitignore": true,
+      "**/.idea": true,
+      "**/.vscode": true,
+      "**/test/**/*.bak": true,
+      "**/test/**/*.pyc": true
+    },
+    "files.associations": {
+      "*.dart": "dart",
+      "*.md": "markdown",
+      "*.yaml": "yaml",
+      "*.yml": "yaml"
+    },
+    "debug.openDebug": "neverOpen",
+    "debug.internalConsoleOptions": "neverOpen",
+    "extensions.ignoreRecommendations": false,
+    "liveServer.settings.port": 5502
+  }
+}
