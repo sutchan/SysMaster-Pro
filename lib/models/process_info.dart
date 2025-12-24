@@ -1,6 +1,6 @@
 // 文件名: process_info.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-14
+// 版本: 1.0.11
+// 更新日期: 2025-12-23
 // 作者: Sut
 // 描述: 进程信息相关数据类型
 
@@ -11,7 +11,7 @@ enum ProcessPriority {
   normal,
   aboveNormal,
   high,
-  realtime,
+  realTime,
 }
 
 // 进程状态枚举
@@ -108,7 +108,8 @@ class ProcessDetail {
   // 从JSON创建ProcessDetail实例
   factory ProcessDetail.fromJson(Map<String, dynamic> json) {
     return ProcessDetail(
-      basicInfo: ProcessInfo.fromJson(json['basicInfo'] as Map<String, dynamic>),
+      basicInfo:
+          ProcessInfo.fromJson(json['basicInfo'] as Map<String, dynamic>),
       detailedInfo: json['detailedInfo'] as Map<String, dynamic>,
     );
   }
