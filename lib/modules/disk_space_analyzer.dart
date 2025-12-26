@@ -1,298 +1,308 @@
-// 磁盘空间分析模块
-// 文件版本: 1.0.13
-// 更新日期: 2025-12-18
-// 作者: Sut
-// 功能: 分析和管理磁盘空间
-import 'dart:async';
-import 'dart:io';
-import '../models/disk_info.dart';
-import '../modules/log_manager.dart';
-// Disk space analyzer service class
-class DiskSpaceAnalyzer {
-  // Singleton pattern implementation
-  static final DiskSpaceAnalyzer _instance = DiskSpaceAnalyzer._internal();
-  factory DiskSpaceAnalyzer() => _instance;
-  DiskSpaceAnalyzer._internal();
-  // Log manager instance
-  final LogManager _logManager = LogManager();
-  // Initialize the disk space analyzer
-  Future<void> initialize() async {
-    await _logManager.logInfo(
-        'Initializing disk space analyzer...', 'DiskSpaceAnalyzer');
-    await _logManager.logInfo(
-        'Disk space analyzer initialized successfully', 'DiskSpaceAnalyzer');
-  }
-  // Get disk information for all drives
-  Future<List<DiskInfo>> getDiskInfo() async {
-    await _logManager.logInfo(
-        'Getting disk information...', 'DiskSpaceAnalyzer');
-    final List<DiskInfo> disks = [];
-    try {
-      // Get all logical drives
-      final result = await Process.run(
-        'wmic',
-        [
-          'logicaldisk',
-          'get',
-          'DeviceID,Size,FreeSpace,FileSystem,VolumeName',
-          '/format:list'
-        ],
-        runInShell: true,
-      );
-      if (result.exitCode == 0) {
-        final output = result.stdout.toString();
-        final driveInfos = output.split('\n\n');
-        for (final driveInfo in driveInfos) {
-          if (driveInfo.trim().isEmpty) continue;
-          final lines = driveInfo.split('\n');
-          final driveData = <String, String>{};
-          for (final line in lines) {
-            if (line.contains('=')) {
-              final parts = line.split('=');
-              driveData[parts[0].trim()] = parts[1].trim();
-            }
-          }
-          final deviceId = driveData['DeviceID'] ?? '';
-        if (deviceId.isEmpty) continue;
-        final size = int.tryParse(driveData['Size'] ?? '0') ?? 0;
-        final freeSpace = int.tryParse(driveData['FreeSpace'] ?? '0') ?? 0;
-        final usedSpace = size - freeSpace;
-        disks.add(DiskInfo(
-          driveLetter: deviceId,
-          name: driveData['VolumeName'] ?? '',
-          fileSystem: driveData['FileSystem'] ?? '',
-          totalSize: size,
-          usedSize: usedSpace,
-          freeSize: freeSpace,
-        ));
-        }
-      }
-      await _logManager.logInfo(
-          'Found ${disks.length} disks', 'DiskSpaceAnalyzer');
-      return disks;
-    } catch (e) {
-      await _logManager.logError(
-          'Failed to get disk information: $e', 'DiskSpaceAnalyzer');
-      return [];
-    }
-  }
-  // Get disk partitions for a specific drive
-  Future<List<DiskPartition>> getDiskPartitions(String driveLetter) async {
-    await _logManager.logInfo(
-        'Getting disk partitions for $driveLetter...', 'DiskSpaceAnalyzer');
-    try {
-      // This is a simplified implementation
-      // In a real application, you would use Windows API calls to get actual partitions
-      return [
-        DiskPartition(
-          driveLetter: driveLetter,
-          volumeName: 'System',
-          fileSystem: 'NTFS',
-          totalSize: 1000000000000, // 1TB
-          usedSize: 500000000000, // 500GB
-          freeSize: 500000000000, // 500GB
-          type: PartitionType.primary,
-        ),
-      ];
-    } catch (e) {
-      await _logManager.logError(
-          'Failed to get disk partitions: $e', 'DiskSpaceAnalyzer');
-      return [];
-    }
-  }
-  // Get large files on a specific drive
-  Future<List<LargeFile>> getLargeFiles(String driveLetter,
-      {int minSizeBytes = 100000000}) async {
-    await _logManager.logInfo(
-        'Getting large files on $driveLetter...', 'DiskSpaceAnalyzer');
-    try {
-      // This is a simplified implementation
-      // In a real application, you would recursively scan the drive for large files
-      return [
-        LargeFile(
-          path: r'${driveLetter}\Windows\System32\ntoskrnl.exe',
-          name: 'ntoskrnl.exe',
-          size: 10000000, // 10MB
-          modifiedTime: DateTime.now().subtract(const Duration(days: 30)),
-        ),
-        LargeFile(
-          path:
-              r'${driveLetter}\Program Files\Microsoft Office\Office16\WINWORD.EXE',
-          name: 'WINWORD.EXE',
-          size: 20000000, // 20MB
-          modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
-        ),
-      ];
-    } catch (e) {
-      await _logManager.logError(
-          'Failed to get large files: $e', 'DiskSpaceAnalyzer');
-      return [];
-    }
-  }
-  // Get directory size information
-  Future<DirectorySizeInfo> getDirectorySize(String path) async {
-    await _logManager.logInfo(
-        'Getting directory size for $path...', 'DiskSpaceAnalyzer');
-    try {
-      // This is a simplified implementation
-      // In a real application, you would recursively calculate directory size
-      return DirectorySizeInfo(
-        path: path,
-        name: path.split('\\').last,
-        size: 50000000000, // 50GB
-        fileCount: 10000,
-        subdirectoryCount: 500,
-        children: [
-          DirectorySizeInfo(
-            path: '$path\\Windows',
-            name: 'Windows',
-            size: 30000000000, // 30GB
-            fileCount: 5000,
-            subdirectoryCount: 200,
-            children: [],
-          ),
-          DirectorySizeInfo(
-            path: '$path\\Program Files',
-            name: 'Program Files',
-            size: 20000000000, // 20GB
-            fileCount: 5000,
-            subdirectoryCount: 300,
-            children: [],
-          ),
-        ],
-      );
-    } catch (e) {
-      await _logManager.logError(
-          'Failed to get directory size: $e', 'DiskSpaceAnalyzer');
-      return DirectorySizeInfo(
-        path: path,
-        name: path.split('\\').last,
-        size: 0,
-        fileCount: 0,
-        subdirectoryCount: 0,
-        children: [],
-      );
-    }
-  }
-  // Get duplicate files
-  Future<List<DuplicateFileGroup>> getDuplicateFiles(String driveLetter) async {
-    await _logManager.logInfo(
-        'Getting duplicate files on $driveLetter...', 'DiskSpaceAnalyzer');
-    try {
-      // This is a simplified implementation
-      // In a real application, you would scan for duplicate files based on content hash
-      return [
-        DuplicateFileGroup(
-          hash: 'abc123',
-          size: 1000000, // 1MB
-          files: [
-            LargeFile(
-              path: '$driveLetter\\Documents\\file1.txt',
-              name: 'file1.txt',
-              size: 1000000,
-              modifiedTime: DateTime.now(),
-            ),
-            LargeFile(
-              path: '$driveLetter\\Backup\\file1.txt',
-              name: 'file1.txt',
-              size: 1000000,
-              modifiedTime: DateTime.now(),
-            ),
-          ],
-        ),
-      ];
-    } catch (e) {
-      await _logManager.logError(
-          'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer');
-      return [];
-    }
-  }
-  // Get file type distribution
-  Future<List<FileTypeDistribution>> getFileTypeDistribution(
-      String driveLetter) async {
-    await _logManager.logInfo(
-        'Getting file type distribution on $driveLetter...',
-        'DiskSpaceAnalyzer');
-    try {
-      // This is a simplified implementation
-      // In a real application, you would scan files and categorize by type
-      return [
-        FileTypeDistribution(
-          extension: '.docx',
-          description: 'Word Documents',
-          totalSize: 50000000, // 50MB
-          count: 100,
-          category: FileTypeCategory.document,
-        ),
-        FileTypeDistribution(
-          extension: '.jpg',
-          description: 'JPEG Images',
-          totalSize: 100000000, // 100MB
-          count: 200,
-          category: FileTypeCategory.image,
-        ),
-        FileTypeDistribution(
-          extension: '.mp4',
-          description: 'MP4 Videos',
-          totalSize: 250000000, // 250MB
-          count: 50,
-          category: FileTypeCategory.video,
-        ),
-      ];
-    } catch (e) {
-      await _logManager.logError(
-          'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer');
-      return [];
-    }
-  }
-  // Delete file
-  Future<bool> deleteFile(String filePath) async {
-    await _logManager.logInfo('Deleting file: $filePath', 'DiskSpaceAnalyzer');
-    try {
-      final file = File(filePath);
-      if (file.existsSync()) {
-        await file.delete();
-        await _logManager.logInfo(
-            'File deleted successfully', 'DiskSpaceAnalyzer');
-        return true;
-      } else {
-        await _logManager.logInfo(
-            'File not found: $filePath', 'DiskSpaceAnalyzer');
-        return false;
-      }
-    } catch (e) {
-      await _logManager.logError(
-          'Failed to delete file: $e', 'DiskSpaceAnalyzer');
-      return false;
-    }
-  }
-  // Delete directory
-  Future<bool> deleteDirectory(String directoryPath) async {
-    await _logManager.logInfo(
-        'Deleting directory: $directoryPath', 'DiskSpaceAnalyzer');
-    try {
-      final directory = Directory(directoryPath);
-      if (directory.existsSync()) {
-        await directory.delete(recursive: true);
-        await _logManager.logInfo(
-            'Directory deleted successfully', 'DiskSpaceAnalyzer');
-        return true;
-      } else {
-        await _logManager.logInfo(
-            'Directory not found: $directoryPath', 'DiskSpaceAnalyzer');
-        return false;
-      }
-    } catch (e) {
-      await _logManager.logError(
-          'Failed to delete directory: $e', 'DiskSpaceAnalyzer');
-      return false;
-    }
-  }
-  // Close the disk space analyzer
-  Future<void> close() async {
-    await _logManager.logInfo(
-        'Closing disk space analyzer...', 'DiskSpaceAnalyzer');
-    await _logManager.logInfo(
-        'Disk space analyzer closed successfully', 'DiskSpaceAnalyzer');
-  }
-}
+// 磁盘空间分析模块
+// 文件版本: 1.0.13
+// 更新日期: 2025-12-18
+// 作者: Sut
+// 功能: 分析和管理磁盘空间
+import 'dart:async';
+import 'dart:io';
+import '../models/disk_info.dart';
+import '../modules/log_manager.dart';
+
+// Disk space analyzer service class
+class DiskSpaceAnalyzer {
+  // Singleton pattern implementation
+  static final DiskSpaceAnalyzer _instance = DiskSpaceAnalyzer._internal();
+  factory DiskSpaceAnalyzer() => _instance;
+  DiskSpaceAnalyzer._internal();
+  // Log manager instance
+  final LogManager _logManager = LogManager();
+  // Initialize the disk space analyzer
+  Future<void> initialize() async {
+    await _logManager.logInfo(
+        'Initializing disk space analyzer...', 'DiskSpaceAnalyzer');
+    await _logManager.logInfo(
+        'Disk space analyzer initialized successfully', 'DiskSpaceAnalyzer');
+  }
+
+  // Get disk information for all drives
+  Future<List<DiskInfo>> getDiskInfo() async {
+    await _logManager.logInfo(
+        'Getting disk information...', 'DiskSpaceAnalyzer');
+    final List<DiskInfo> disks = [];
+    try {
+      // Get all logical drives
+      final result = await Process.run(
+        'wmic',
+        [
+          'logicaldisk',
+          'get',
+          'DeviceID,Size,FreeSpace,FileSystem,VolumeName',
+          '/format:list'
+        ],
+        runInShell: true,
+      );
+      if (result.exitCode == 0) {
+        final output = result.stdout.toString();
+        final driveInfos = output.split('\n\n');
+        for (final driveInfo in driveInfos) {
+          if (driveInfo.trim().isEmpty) continue;
+          final lines = driveInfo.split('\n');
+          final driveData = <String, String>{};
+          for (final line in lines) {
+            if (line.contains('=')) {
+              final parts = line.split('=');
+              driveData[parts[0].trim()] = parts[1].trim();
+            }
+          }
+          final deviceId = driveData['DeviceID'] ?? '';
+          if (deviceId.isEmpty) continue;
+          final size = int.tryParse(driveData['Size'] ?? '0') ?? 0;
+          final freeSpace = int.tryParse(driveData['FreeSpace'] ?? '0') ?? 0;
+          final usedSpace = size - freeSpace;
+          disks.add(DiskInfo(
+            driveLetter: deviceId,
+            name: driveData['VolumeName'] ?? '',
+            fileSystem: driveData['FileSystem'] ?? '',
+            totalSize: size,
+            usedSize: usedSpace,
+            freeSize: freeSpace,
+          ));
+        }
+      }
+      await _logManager.logInfo(
+          'Found ${disks.length} disks', 'DiskSpaceAnalyzer');
+      return disks;
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get disk information: $e', 'DiskSpaceAnalyzer');
+      return [];
+    }
+  }
+
+  // Get disk partitions for a specific drive
+  Future<List<DiskPartition>> getDiskPartitions(String driveLetter) async {
+    await _logManager.logInfo(
+        'Getting disk partitions for $driveLetter...', 'DiskSpaceAnalyzer');
+    try {
+      // This is a simplified implementation
+      // In a real application, you would use Windows API calls to get actual partitions
+      return [
+        DiskPartition(
+          driveLetter: driveLetter,
+          volumeName: 'System',
+          fileSystem: 'NTFS',
+          totalSize: 1000000000000, // 1TB
+          usedSize: 500000000000, // 500GB
+          freeSize: 500000000000, // 500GB
+          type: PartitionType.primary,
+        ),
+      ];
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get disk partitions: $e', 'DiskSpaceAnalyzer');
+      return [];
+    }
+  }
+
+  // Get large files on a specific drive
+  Future<List<LargeFile>> getLargeFiles(String driveLetter,
+      {int minSizeBytes = 100000000}) async {
+    await _logManager.logInfo(
+        'Getting large files on $driveLetter...', 'DiskSpaceAnalyzer');
+    try {
+      // This is a simplified implementation
+      // In a real application, you would recursively scan the drive for large files
+      return [
+        LargeFile(
+          path: r'${driveLetter}\Windows\System32\ntoskrnl.exe',
+          name: 'ntoskrnl.exe',
+          size: 10000000, // 10MB
+          modifiedTime: DateTime.now().subtract(const Duration(days: 30)),
+        ),
+        LargeFile(
+          path:
+              r'${driveLetter}\Program Files\Microsoft Office\Office16\WINWORD.EXE',
+          name: 'WINWORD.EXE',
+          size: 20000000, // 20MB
+          modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
+        ),
+      ];
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get large files: $e', 'DiskSpaceAnalyzer');
+      return [];
+    }
+  }
+
+  // Get directory size information
+  Future<DirectorySizeInfo> getDirectorySize(String path) async {
+    await _logManager.logInfo(
+        'Getting directory size for $path...', 'DiskSpaceAnalyzer');
+    try {
+      // This is a simplified implementation
+      // In a real application, you would recursively calculate directory size
+      return DirectorySizeInfo(
+        path: path,
+        name: path.split('\\').last,
+        size: 50000000000, // 50GB
+        fileCount: 10000,
+        subdirectoryCount: 500,
+        children: [
+          DirectorySizeInfo(
+            path: '$path\\Windows',
+            name: 'Windows',
+            size: 30000000000, // 30GB
+            fileCount: 5000,
+            subdirectoryCount: 200,
+            children: [],
+          ),
+          DirectorySizeInfo(
+            path: '$path\\Program Files',
+            name: 'Program Files',
+            size: 20000000000, // 20GB
+            fileCount: 5000,
+            subdirectoryCount: 300,
+            children: [],
+          ),
+        ],
+      );
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get directory size: $e', 'DiskSpaceAnalyzer');
+      return DirectorySizeInfo(
+        path: path,
+        name: path.split('\\').last,
+        size: 0,
+        fileCount: 0,
+        subdirectoryCount: 0,
+        children: [],
+      );
+    }
+  }
+
+  // Get duplicate files
+  Future<List<DuplicateFileGroup>> getDuplicateFiles(String driveLetter) async {
+    await _logManager.logInfo(
+        'Getting duplicate files on $driveLetter...', 'DiskSpaceAnalyzer');
+    try {
+      // This is a simplified implementation
+      // In a real application, you would scan for duplicate files based on content hash
+      return [
+        DuplicateFileGroup(
+          hash: 'abc123',
+          size: 1000000, // 1MB
+          files: [
+            LargeFile(
+              path: '$driveLetter\\Documents\\file1.txt',
+              name: 'file1.txt',
+              size: 1000000,
+              modifiedTime: DateTime.now(),
+            ),
+            LargeFile(
+              path: '$driveLetter\\Backup\\file1.txt',
+              name: 'file1.txt',
+              size: 1000000,
+              modifiedTime: DateTime.now(),
+            ),
+          ],
+        ),
+      ];
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer');
+      return [];
+    }
+  }
+
+  // Get file type distribution
+  Future<List<FileTypeDistribution>> getFileTypeDistribution(
+      String driveLetter) async {
+    await _logManager.logInfo(
+        'Getting file type distribution on $driveLetter...',
+        'DiskSpaceAnalyzer');
+    try {
+      // This is a simplified implementation
+      // In a real application, you would scan files and categorize by type
+      return [
+        FileTypeDistribution(
+          extension: '.docx',
+          description: 'Word Documents',
+          totalSize: 50000000, // 50MB
+          count: 100,
+          category: FileTypeCategory.document,
+        ),
+        FileTypeDistribution(
+          extension: '.jpg',
+          description: 'JPEG Images',
+          totalSize: 100000000, // 100MB
+          count: 200,
+          category: FileTypeCategory.image,
+        ),
+        FileTypeDistribution(
+          extension: '.mp4',
+          description: 'MP4 Videos',
+          totalSize: 250000000, // 250MB
+          count: 50,
+          category: FileTypeCategory.video,
+        ),
+      ];
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer');
+      return [];
+    }
+  }
+
+  // Delete file
+  Future<bool> deleteFile(String filePath) async {
+    await _logManager.logInfo('Deleting file: $filePath', 'DiskSpaceAnalyzer');
+    try {
+      final file = File(filePath);
+      if (file.existsSync()) {
+        await file.delete();
+        await _logManager.logInfo(
+            'File deleted successfully', 'DiskSpaceAnalyzer');
+        return true;
+      } else {
+        await _logManager.logInfo(
+            'File not found: $filePath', 'DiskSpaceAnalyzer');
+        return false;
+      }
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to delete file: $e', 'DiskSpaceAnalyzer');
+      return false;
+    }
+  }
+
+  // Delete directory
+  Future<bool> deleteDirectory(String directoryPath) async {
+    await _logManager.logInfo(
+        'Deleting directory: $directoryPath', 'DiskSpaceAnalyzer');
+    try {
+      final directory = Directory(directoryPath);
+      if (directory.existsSync()) {
+        await directory.delete(recursive: true);
+        await _logManager.logInfo(
+            'Directory deleted successfully', 'DiskSpaceAnalyzer');
+        return true;
+      } else {
+        await _logManager.logInfo(
+            'Directory not found: $directoryPath', 'DiskSpaceAnalyzer');
+        return false;
+      }
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to delete directory: $e', 'DiskSpaceAnalyzer');
+      return false;
+    }
+  }
+
+  // Close the disk space analyzer
+  Future<void> close() async {
+    await _logManager.logInfo(
+        'Closing disk space analyzer...', 'DiskSpaceAnalyzer');
+    await _logManager.logInfo(
+        'Disk space analyzer closed successfully', 'DiskSpaceAnalyzer');
+  }
+}
