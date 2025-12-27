@@ -6,8 +6,9 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:sysmaster_pro/modules/network_monitor.dart';
-import 'package:sysmaster_pro/services/log_manager.dart';
+import '../modules/network_monitor.dart';
+import '../modules/log_manager.dart';
+import '../models/network_monitor.dart';
 import 'dart:math' as math;
 
 class NetworkMonitorScreen extends StatefulWidget {
@@ -21,11 +22,11 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   final NetworkMonitorService _networkMonitor = NetworkMonitorService();
   final LogManager _logManager = LogManager();
 
-  NetworkSpeed _currentSpeed = const NetworkSpeed(
+  NetworkSpeed _currentSpeed = NetworkSpeed(
     uploadSpeed: 0,
     downloadSpeed: 0,
-    uploadTotal: 0,
-    downloadTotal: 0,
+    timestamp: DateTime.now(),
+    interfaceName: '',
   );
 
   List<NetworkConnection> _connections = [];
@@ -60,7 +61,6 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
     });
 
     try {
-      await _networkMonitor.initialize();
       await _loadNetworkData();
       setState(() {
         _isLoading = false;
@@ -239,16 +239,16 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
           children: [
             Expanded(
               child: _buildSpeedCard(
-                title: '今日下载',
-                value: _formatBytes(_currentSpeed.downloadTotal.toInt()),
+                title: '下载总量',
+                value: _formatBytes(_currentSpeed.downloadSpeed.toInt()),
                 icon: Icons.cloud_download,
                 color: Colors.teal,
               ),
             ),
             Expanded(
               child: _buildSpeedCard(
-                title: '今日上传',
-                value: _formatBytes(_currentSpeed.uploadTotal.toInt()),
+                title: '上传总量',
+                value: _formatBytes(_currentSpeed.uploadSpeed.toInt()),
                 icon: Icons.cloud_upload,
                 color: Colors.purple,
               ),
@@ -456,21 +456,21 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                       child: ExpansionTile(
                         leading: Icon(
-                          adapter.status == 'Up' ? Icons.wifi : Icons.wifi_off,
-                          color: adapter.status == 'Up' ? Colors.green : Colors.red,
+                          adapter.connectionState == 'Up' ? Icons.wifi : Icons.wifi_off,
+                          color: adapter.connectionState == 'Up' ? Colors.green : Colors.red,
                         ),
                         title: Text(adapter.name),
-                        subtitle: Text(adapter.ipAddress),
+                        subtitle: Text(adapter.ipAddresses.isNotEmpty ? adapter.ipAddresses[0] : '无IP地址'),
                         children: [
                           Padding(
                             padding: const EdgeInsets.all(12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('制造商: ${adapter.manufacturer}'),
+                                Text('制造商: ${adapter.description}'),
                                 Text('MAC地址: ${adapter.macAddress}'),
                                 Text('速度: ${adapter.speed > 0 ? _formatBytes(adapter.speed) : '未知'}'),
-                                Text('状态: ${adapter.status}'),
+                                Text('状态: ${adapter.connectionState}'),
                                 if (adapter.ipAddresses.isNotEmpty)
                                   Text('IP地址: ${adapter.ipAddresses.join(', ')}'),
                               ],

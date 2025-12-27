@@ -8,7 +8,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
 import '../modules/performance_monitor.dart';
-import '../modules/memory_cleaner.dart';
+import '../services/memory_cleanup_service.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../widgets/card_widget.dart';
 import '../models/system_info.dart';
@@ -29,13 +29,13 @@ class DashboardScreenState extends State<DashboardScreen> {
   final PerformanceMonitor _performanceMonitor = PerformanceMonitor();
 
   /// 内存清理器实例
-  final MemoryCleaner _memoryCleaner = MemoryCleaner();
+  final MemoryCleanupService _memoryCleanupService = MemoryCleanupService();
 
   /// 磁盘空间分析器实例
   final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
 
   /// 系统信息
-  SystemInfo? _systemInfo;
+  SystemOverview? _systemInfo;
 
   /// CPU 使用率
   double _cpuUsage = 0.0;
@@ -70,16 +70,23 @@ class DashboardScreenState extends State<DashboardScreen> {
 
     try {
       // 并行加载各种系统信息
-      final systemInfoFuture = _systemInfoMonitor.getSystemInfo();
+      final systemOverviewFuture = _systemInfoMonitor.getSystemOverview();
+      final cpuInfoFuture = _systemInfoMonitor.getCpuInfo();
+      final memoryInfoFuture = _systemInfoMonitor.getMemoryInfo();
       final diskInfoFuture = _diskSpaceAnalyzer.getDiskInfo();
 
-      final results = await Future.wait([systemInfoFuture, diskInfoFuture]);
+      final results = await Future.wait([
+        systemOverviewFuture,
+        cpuInfoFuture,
+        memoryInfoFuture,
+        diskInfoFuture
+      ]);
 
       setState(() {
-        _systemInfo = results[0] as SystemInfo;
-        final disks = results[1] as List;
+        _systemInfo = results[0] as SystemOverview;
+        final List<dynamic> disks = results[3] as List;
         if (disks.isNotEmpty) {
-          final disk = disks[0] as dynamic;
+          final SystemDiskInfo disk = disks[0] as SystemDiskInfo;
           if (disk.totalSize > 0) {
             _diskUsage = (disk.usedSize / disk.totalSize) * 100;
           }
@@ -187,25 +194,25 @@ class DashboardScreenState extends State<DashboardScreen> {
       children: [
         _buildInfoCard(
           title: '系统名称',
-          value: _systemInfo!.osName,
+          value: 'Windows',
           icon: Icons.computer,
           color: Colors.blue,
         ),
         _buildInfoCard(
           title: '版本',
-          value: _systemInfo!.osVersion,
+          value: 'Unknown',
           icon: Icons.info,
           color: Colors.green,
         ),
         _buildInfoCard(
           title: 'CPU 型号',
-          value: _systemInfo!.cpuInfo.name,
+          value: 'Unknown',
           icon: Icons.memory,
           color: Colors.orange,
         ),
         _buildInfoCard(
           title: '内存容量',
-          value: _formatBytes(_systemInfo!.memoryInfo.totalPhysical),
+          value: 'Unknown',
           icon: Icons.sd_storage,
           color: Colors.purple,
         ),

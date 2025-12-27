@@ -23,25 +23,25 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
 
   /// 优化建议列表
   List<OptimizationSuggestion>? _optimizationSuggestions;
-  
+
   /// 视觉效果设置
   VisualEffectsSettings? _visualEffectsSettings;
-  
+
   /// 电源设置
   PowerSettings? _powerSettings;
-  
+
   /// 系统保护设置
   SystemProtectionSettings? _systemProtectionSettings;
-  
+
   /// 启动项列表
   List<StartupApp>? _startupItems;
-  
+
   /// 是否正在加载数据
   bool _isLoading = false;
-  
+
   /// 是否正在优化
   bool _isOptimizing = false;
-  
+
   /// 优化结果
   List<OptimizationResult>? _optimizationResults;
 
@@ -64,7 +64,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       final powerSettingsFuture = _systemOptimizer.getPowerSettings();
       final systemProtectionFuture = _systemOptimizer.getSystemProtectionSettings();
       final startupItemsFuture = _systemOptimizer.getStartupItems();
-      
+
       final results = await Future.wait([
         suggestionsFuture,
         visualEffectsFuture,
@@ -72,7 +72,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
         systemProtectionFuture,
         startupItemsFuture
       ]);
-      
+
       setState(() {
         _optimizationSuggestions = results[0] as List<OptimizationSuggestion>;
         _visualEffectsSettings = results[1] as VisualEffectsSettings;
@@ -289,7 +289,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
                     ),
                     ElevatedButton.icon(
                       onPressed: _isOptimizing ? null : () => _applyOptimizationSuggestion(suggestion.id),
-                      icon: const Icon(Icons.apply),
+                      icon: const Icon(Icons.check),
                       label: const Text('应用'),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -368,10 +368,10 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
         // 系统保护状态
         ListTile(
           title: const Text('系统保护'),
-          subtitle: Text('当前状态: ${_systemProtectionSettings?.enabled ? '已启用' : '已禁用'}'),
+          subtitle: Text('当前状态: ${(_systemProtectionSettings?.enabled ?? false) ? '已启用' : '已禁用'}'),
           trailing: Chip(
-            label: Text(_systemProtectionSettings?.enabled ? '已启用' : '已禁用'),
-            backgroundColor: _systemProtectionSettings?.enabled ? Colors.green : Colors.red,
+            label: Text((_systemProtectionSettings?.enabled ?? false) ? '已启用' : '已禁用'),
+            backgroundColor: (_systemProtectionSettings?.enabled ?? false) ? Colors.green : Colors.red,
             labelStyle: const TextStyle(color: Colors.white),
           ),
         ),
