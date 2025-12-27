@@ -143,36 +143,36 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  Widget _getSelectedScreen() {
-    switch (_selectedIndex) {
-      case 0:
-        return const DashboardPage();
-      case 1:
-        return const PerformanceMonitorPage();
-      case 2:
-        return const ProcessManagerPage();
-      case 3:
-        return const MemoryOptimizerPage();
-      case 4:
-        return const DiskManagementPage();
-      case 5:
-        return const NetworkMonitorPage();
-      case 6:
-        return const StartupManagerPage();
-      case 7:
-        return const SystemOptimizationPage();
-      case 8:
-        return const PerformanceOptimizerPage();
-      case 9:
-        return const CleanupHistoryPage();
-      case 10:
-        return const LogViewerPage();
-      case 11:
-        return const SettingsPage();
-      case 12:
-        return const AboutPage();
-      default:
-        return const DashboardPage();
-    }
+  Widget _getSelectedScreen() {
+    switch (_selectedIndex) {
+      case 0:
+        return const DashboardPage();
+      case 1:
+        return const PerformanceMonitorPage();
+      case 2:
+        return const MemoryOptimizerPage();
+      case 3:
+        return const DiskManagementPage();
+      case 4:
+        return const NetworkMonitorPage();
+      case 5:
+        return const ProcessManagerPage();
+      case 6:
+        return const StartupManagerPage();
+      case 7:
+        return const SystemOptimizationPage();
+      case 8:
+        return const PerformanceOptimizerPage();
+      case 9:
+        return const CleanupHistoryPage();
+      case 10:
+        return const LogViewerPage();
+      case 11:
+        return const SettingsPage();
+      case 12:
+        return const AboutPage();
+      default:
+        return const DashboardPage();
+    }
   }
 }

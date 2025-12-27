@@ -1,25 +1,58 @@
 // 文件名: settings_provider.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-17
+// 版本: 1.0.11
+// 更新日期: 2025-12-27
 // 作者: Sut
-// 描述: 简化的设置提供者
+// 描述: 设置提供者，管理应用设置的状态
 import 'package:flutter/foundation.dart';
+import '../models/settings.dart';
+import '../services/settings_service.dart';
 
-// 设置数据模型
-class Settings {
-  String themeMode = 'system';
-  Settings();
-}
-
-// 简化的设置提供者
+// 设置提供者，管理应用设置的状态
 class SettingsProvider extends ChangeNotifier {
-  final Settings settings = Settings();
+  // 使用AppSettings模型
+  late AppSettings _settings;
+  // 设置服务
+  final SettingsService _settingsService = SettingsService();
+  
+  // 获取当前设置
+  AppSettings get settings => _settings;
+  
+  // 构造函数
+  SettingsProvider() {
+    // 初始化设置
+    _settings = AppSettings.defaultSettings();
+    // 加载设置
+    loadSettings();
+  }
+  
+  // 加载设置
   Future<void> loadSettings() async {
-    // 简化实现，不实际加载设置
-    notifyListeners();
+    try {
+      _settings = await _settingsService.loadSettings();
+      notifyListeners();
+    } catch (e) {
+      // 加载失败，使用默认设置
+      _settings = AppSettings.defaultSettings();
+      notifyListeners();
+    }
   }
 
+  // 保存设置
   Future<void> saveSettings() async {
-    // 简化实现，不实际保存设置
+    await _settingsService.saveSettings(_settings);
+  }
+  
+  // 更新设置
+  Future<void> updateSettings(AppSettings newSettings) async {
+    _settings = newSettings;
+    notifyListeners();
+    await saveSettings();
+  }
+  
+  // 重置设置
+  Future<void> resetSettings() async {
+    _settings = AppSettings.defaultSettings();
+    notifyListeners();
+    await saveSettings();
   }
 }

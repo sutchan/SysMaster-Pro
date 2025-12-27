@@ -1,16 +1,15 @@
 // 文件名: network_monitor_page.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-17
+// 版本: 1.0.11
+// 更新日期: 2025-12-27
 // 作者: Sut
 // 描述: SysMaster-Pro 网络监控页面
 import 'package:flutter/material.dart';
+import '../screens/network_monitor_screen.dart';
 
 class NetworkMonitorPage extends StatelessWidget {
   const NetworkMonitorPage({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('网络监控页面'),
-    );
+    return const NetworkMonitorScreen();
   }
 }
