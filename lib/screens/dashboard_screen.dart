@@ -4,6 +4,7 @@
 // 作者: Sut
 // 描述: 仪表盘屏幕组件，用于显示系统概览信息
 
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
 import '../modules/performance_monitor.dart';
@@ -23,28 +24,28 @@ class DashboardScreen extends StatefulWidget {
 class DashboardScreenState extends State<DashboardScreen> {
   /// 系统信息监控器实例
   final SystemInfoMonitor _systemInfoMonitor = SystemInfoMonitor();
-  
+
   /// 性能监控器实例
   final PerformanceMonitor _performanceMonitor = PerformanceMonitor();
-  
+
   /// 内存清理器实例
   final MemoryCleaner _memoryCleaner = MemoryCleaner();
-  
+
   /// 磁盘空间分析器实例
   final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
 
   /// 系统信息
   SystemInfo? _systemInfo;
-  
+
   /// CPU 使用率
   double _cpuUsage = 0.0;
-  
+
   /// 内存使用率
   double _memoryUsage = 0.0;
-  
+
   /// 磁盘使用率
   double _diskUsage = 0.0;
-  
+
   /// 是否正在加载数据
   bool _isLoading = false;
 
@@ -71,13 +72,13 @@ class DashboardScreenState extends State<DashboardScreen> {
       // 并行加载各种系统信息
       final systemInfoFuture = _systemInfoMonitor.getSystemInfo();
       final diskInfoFuture = _diskSpaceAnalyzer.getDiskInfo();
-      
+
       final results = await Future.wait([systemInfoFuture, diskInfoFuture]);
-      
+
       setState(() {
         _systemInfo = results[0] as SystemInfo;
         final disks = results[1] as List;
-        if (disks.isNotEmpty && disks[0] is dynamic) {
+        if (disks.isNotEmpty) {
           final disk = disks[0] as dynamic;
           if (disk.totalSize > 0) {
             _diskUsage = (disk.usedSize / disk.totalSize) * 100;
@@ -381,7 +382,11 @@ class DashboardScreenState extends State<DashboardScreen> {
   }) {
     final isHighUsage = progress > 0.8;
     final isMediumUsage = progress > 0.5 && progress <= 0.8;
-    final progressColor = isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : color;
+    final progressColor = isHighUsage
+        ? Colors.red
+        : isMediumUsage
+            ? Colors.orange
+            : color;
 
     return Card(
       elevation: 4,

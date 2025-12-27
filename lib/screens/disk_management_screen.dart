@@ -1,8 +1,10 @@
-// 文件 disk_management_screen.darttodo:// 版本: 1.0.11
+// 文件 disk_management_screen.dart
+// 版本: 1.0.11
 // 更新日期: 2025-12-27
 // 作者: Sut
 // 描述: 磁盘管理屏幕组件，用于显示磁盘使用状态和提供磁盘管理功能
 
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../models/disk_info.dart';
