@@ -1,6 +1,6 @@
 // 网络监控模块
-// 文件版本: 1.0.13
-// 更新日期: 2025-12-18
+// 文件版本: 1.0.14
+// 更新日期: 2025-12-27 14:45
 // 作者: Sut
 // 功能: 监控网络活动
 import 'dart:async';
@@ -139,10 +139,9 @@ class NetworkMonitorService {
           final processResult = await Process.run(
             'tasklist',
             ['/FI', 'PID eq $processId', '/FO', 'CSV', '/NH'],
-            stdoutEncoding: utf8,
           );
-          if (processResult.exitCode == 0 && processResult.stdout.isNotEmpty) {
-            final processLine = processResult.stdout.trim().split(',');
+          if (processResult.exitCode == 0 && processResult.stdout.toString().isNotEmpty) {
+            final processLine = processResult.stdout.toString().trim().split(',');
             if (processLine.isNotEmpty) {
               processName = processLine[0].replaceAll('"', '');
             }
@@ -343,17 +342,15 @@ class NetworkMonitorService {
   // 获取端口占用情况
   Future<List<PortOccupancy>> getPortOccupancies() async {
     try {
-      // 使用 netstat 命令获取端口占用情况
       final result = await Process.run(
         'netstat',
         ['-ano'],
-        stdoutEncoding: utf8,
-        stderrEncoding: utf8,
       );
       if (result.exitCode != 0) {
         throw Exception('Failed to get port occupancies: ${result.stderr}');
       }
-      final lines = result.stdout.split('\n');
+      final output = result.stdout.toString();
+      final lines = output.split('\n');
       final occupancies = <PortOccupancy>[];
       // 跳过标题行
       for (int i = 4; i < lines.length; i++) {
@@ -403,16 +400,12 @@ class NetworkMonitorService {
   // 测试网络连通性
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
-      // 使用系统 ping 命令
       final result = await Process.run(
         'ping',
         ['-n', '$count', host],
-        stdoutEncoding: utf8,
-        stderrEncoding: utf8,
       );
       if (result.exitCode != 0) {
-        // 解析 ping 结果
-        final output = result.stdout;
+        final output = result.stdout.toString();
         final lines = output.split('\n');
         int received = 0;
         int total = count;

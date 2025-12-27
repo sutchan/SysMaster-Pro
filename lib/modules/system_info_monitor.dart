@@ -1,6 +1,6 @@
 // 系统信息监控模块
-// 文件版本: 1.0.13
-// 更新日期: 2025-12-18
+// 文件版本: 1.0.14
+// 更新日期: 2025-12-27 14:30
 // 作者: Sut
 // 功能: 实时监控和展示Windows系统的详细信息
 import 'dart:async';
@@ -730,30 +730,26 @@ class SystemInfoMonitor {
   Future<Map<String, double>> getDiskUsage() async {
     try {
       final diskUsage = <String, double>{};
-      // 获取逻辑磁盘列表
       final result = await Process.run('wmic',
-          ['logicaldisk', 'get', 'DeviceID,Size,FreeSpace', '/format:list'],
+          ['logicaldisk', 'get', 'DeviceID,Size,FreeSpace', '/format:csv'],
           runInShell: true);
       final output = result.stdout.toString();
-      String currentDrive = '';
-      int totalSize = 0;
-      int freeSize = 0;
-      for (final line in output.split('\n')) {
-        final parts = line.split('=');
-        if (parts.length == 2) {
-          final key = parts[0].trim();
-          final value = parts[1].trim();
-          if (key == 'DeviceID') {
-            currentDrive = value;
-          } else if (key == 'Size') {
-            totalSize = (int.tryParse(value) ?? 0);
-          } else if (key == 'FreeSpace') {
-            freeSize = (int.tryParse(value) ?? 0);
-            if (totalSize > 0) {
-              final usedSize = totalSize - freeSize;
-              final usage = (usedSize / totalSize) * 100;
-              diskUsage[currentDrive] = usage;
-            }
+      final lines = output.split('\n');
+      for (int i = 1; i < lines.length; i++) {
+        final line = lines[i].trim();
+        if (line.isEmpty) continue;
+        final parts = line.split(',');
+        if (parts.length >= 4) {
+          final deviceId = parts[1].trim();
+          final totalSizeStr = parts[2].trim();
+          final freeSizeStr = parts[3].trim();
+          if (deviceId.isEmpty || deviceId == 'DeviceID') continue;
+          final totalSize = int.tryParse(totalSizeStr) ?? 0;
+          final freeSize = int.tryParse(freeSizeStr) ?? 0;
+          if (totalSize > 0) {
+            final usedSize = totalSize - freeSize;
+            final usage = (usedSize / totalSize) * 100;
+            diskUsage[deviceId] = usage.clamp(0, 100).toDouble();
           }
         }
       }
