@@ -75,8 +75,8 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message), backgroundColor: Colors.green));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.green));
   }
 
   Future<void> _findLargeFiles() async {
@@ -133,7 +133,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               _analyzeTotal = total;
               _analyzeStatus = status;
             });
-          },
+          }
         },
       );
 
@@ -169,7 +169,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               _analyzeTotal = total;
               _analyzeStatus = status;
             });
-          },
+          }
         },
       );
 
@@ -205,7 +205,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               _analyzeTotal = total;
               _analyzeStatus = status;
             });
-          },
+          }
         },
       );
 
@@ -227,7 +227,8 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   String _formatSize(int bytes) {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (bytes < 1024 * 1024 * 1024)
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
     if (bytes < 1024 * 1024 * 1024 * 1024) {
       return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
     }
@@ -300,7 +301,9 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           ),
         ),
         if (_isAnalyzing) ...[
-          LinearProgressIndicator(value: _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
+          LinearProgressIndicator(
+              value:
+                  _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Text(_analyzeStatus),
@@ -316,7 +319,8 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                     final isSelected = disk.driveLetter == _selectedDrive;
                     return Card(
                       color: isSelected ? Colors.blue.shade50 : null,
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 4),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -334,16 +338,19 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         '${disk.driveLetter} (${disk.name.isEmpty ? '本地磁盘' : disk.name})',
                                         style: const TextStyle(
-                                            fontSize: 18, fontWeight: FontWeight.bold),
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold),
                                       ),
                                       Text(
                                         '文件系统: ${disk.fileSystem}',
-                                        style: const TextStyle(color: Colors.grey),
+                                        style:
+                                            const TextStyle(color: Colors.grey),
                                       ),
                                     ],
                                   ),
@@ -354,37 +361,45 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                             Row(
                               children: [
                                 Expanded(
-                                  flex: disk.usedSize > 0 ? disk.usedSize.toInt() : 1,
+                                  flex: disk.usedSize > 0
+                                      ? disk.usedSize.toInt()
+                                      : 1,
                                   child: Container(
                                     height: 24,
                                     decoration: BoxDecoration(
                                       color: Colors.blue.shade100,
-                                      borderRadius: const BorderRadius.horizontal(
-                                          left: Radius.circular(4)),
+                                      borderRadius:
+                                          const BorderRadius.horizontal(
+                                              left: Radius.circular(4)),
                                     ),
                                     child: Center(
                                       child: Text(
                                         '已用 ${disk.usagePercent.toStringAsFixed(1)}%',
                                         style: TextStyle(
-                                            fontSize: 12, color: Colors.blue.shade900),
+                                            fontSize: 12,
+                                            color: Colors.blue.shade900),
                                       ),
                                     ),
                                   ),
                                 ),
                                 Expanded(
-                                  flex: disk.freeSize > 0 ? disk.freeSize.toInt() : 1,
+                                  flex: disk.freeSize > 0
+                                      ? disk.freeSize.toInt()
+                                      : 1,
                                   child: Container(
                                     height: 24,
                                     decoration: BoxDecoration(
                                       color: Colors.green.shade100,
-                                      borderRadius: const BorderRadius.horizontal(
-                                          right: Radius.circular(4)),
+                                      borderRadius:
+                                          const BorderRadius.horizontal(
+                                              right: Radius.circular(4)),
                                     ),
                                     child: Center(
                                       child: Text(
                                         '可用 ${_formatSize(disk.freeSize)}',
                                         style: TextStyle(
-                                            fontSize: 12, color: Colors.green.shade900),
+                                            fontSize: 12,
+                                            color: Colors.green.shade900),
                                       ),
                                     ),
                                   ),
@@ -430,7 +445,9 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           ),
         ),
         if (_isAnalyzing) ...[
-          LinearProgressIndicator(value: _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
+          LinearProgressIndicator(
+              value:
+                  _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Text(_analyzeStatus),
@@ -455,19 +472,23 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                     final file = _largeFiles[index];
                     return Card(
                       child: ListTile(
-                        leading: const Icon(Icons.insert_drive_file, color: Colors.orange),
-                        title: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        leading: const Icon(Icons.insert_drive_file,
+                            color: Colors.orange),
+                        title: Text(file.name,
+                            maxLines: 1, overflow: TextOverflow.ellipsis),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(file.path, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            Text(file.path,
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
                             Text('大小: ${_formatSize(file.size)}',
                                 style: const TextStyle(fontSize: 12)),
                           ],
                         ),
                         trailing: Text(
                           '${file.modifiedTime.year}-${file.modifiedTime.month.toString().padLeft(2, '0')}',
-                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                          style:
+                              const TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                       ),
                     );
@@ -497,7 +518,9 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           ),
         ),
         if (_isAnalyzing) ...[
-          LinearProgressIndicator(value: _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
+          LinearProgressIndicator(
+              value:
+                  _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Text(_analyzeStatus),
@@ -560,7 +583,9 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           ),
         ),
         if (_isAnalyzing) ...[
-          LinearProgressIndicator(value: _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
+          LinearProgressIndicator(
+              value:
+                  _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Text(_analyzeStatus),
@@ -572,7 +597,8 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: const [
-                      Icon(Icons.insert_drive_file, size: 64, color: Colors.grey),
+                      Icon(Icons.insert_drive_file,
+                          size: 64, color: Colors.grey),
                       SizedBox(height: 16),
                       Text('点击分析按钮查看文件类型分布',
                           style: TextStyle(color: Colors.grey)),
@@ -584,8 +610,9 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                   itemBuilder: (context, index) {
                     final distribution = _fileTypeDistributions[index];
                     final percentage = distribution.totalSize > 0
-                        ? (distribution.totalSize / _fileTypeDistributions.fold(
-                            0, (sum, d) => sum + d.totalSize)) *
+                        ? (distribution.totalSize /
+                                _fileTypeDistributions.fold(
+                                    0, (sum, d) => sum + d.totalSize)) *
                             100
                         : 0.0;
                     return Card(

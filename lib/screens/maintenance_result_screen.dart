@@ -4,7 +4,7 @@
 // 作者: Sut
 // 功能: 展示维护任务执行结果，支持结果查看和报告导出
 import 'package:flutter/material.dart';
-import 'dart:math';
+import 'dart:math' as math;
 import '../models/maintenance_result.dart';
 import '../modules/log_manager.dart';
 
@@ -106,8 +106,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   String _formatBytes(int bytes) {
     if (bytes <= 0) return '0 B';
     final units = ['B', 'KB', 'MB', 'GB'];
-    final digitGroups = (bytes.toDouble().log10() / 1024.log10()).floor();
-    return '${(bytes / pow(1024, digitGroups)).toStringAsFixed(2)} ${units[digitGroups]}';
+    final digitGroups = (math.log(bytes.toDouble()) / math.log(1024)).floor();
+    return '${(bytes / math.pow(1024, digitGroups)).toStringAsFixed(2)} ${units[digitGroups]}';
   }
 
   Color _getStatusColor(MaintenanceStatus status) {

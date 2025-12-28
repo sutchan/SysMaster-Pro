@@ -4,7 +4,7 @@
 // 作者: Sut
 // 功能: 展示系统详细信息，包括CPU、内存、磁盘、主板、显卡、网络适配器等
 import 'package:flutter/material.dart';
-import 'dart:math';
+import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
@@ -96,8 +96,8 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   String _formatBytes(int bytes) {
     if (bytes <= 0) return '0 B';
     final units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    final digitGroups = (bytes.toDouble().log10() / 1024.log10()).floor();
-    return '${(bytes / pow(1024, digitGroups)).toStringAsFixed(2)} ${units[digitGroups]}';
+    final digitGroups = (math.log(bytes.toDouble()) / math.log(1024)).floor();
+    return '${(bytes / math.pow(1024, digitGroups)).toStringAsFixed(2)} ${units[digitGroups]}';
   }
 
   String _getStatusColor(String status) {

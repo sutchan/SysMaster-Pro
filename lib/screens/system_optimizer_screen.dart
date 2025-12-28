@@ -94,7 +94,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
             content: Text(success
                 ? (enabled ? '启动项已启用' : '启动项已禁用')
                 : '操作失败')),
-      ),
+      );
       if (success) _loadAllData();
     }
   }

@@ -1,62 +1,38 @@
 // 文件: system_cleanup_screen.dart
-// 版本: 1.0.0
-// 更新日期: 2025-12-27 16:00
+// 版本: 1.0.1
+// 更新日期: 2025-12-28 10:30
 // 作者: Sut
 // 描述: 系统清理屏幕组件，提供系统垃圾文件扫描和清理功能
-
 import 'dart:async';
-import 'dart:math';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:sysmaster_pro/modules/system_cleanup.dart';
+import 'package:sysmaster_pro/models/system_cleanup.dart';
+import 'package:sysmaster_pro/modules/system_cleanup_impl.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 
-/// 系统清理屏幕组件
+typedef ProgressCallback = void Function(int current, int total, String status);
+
 class SystemCleanupScreen extends StatefulWidget {
-  const SystemCleanupScreen({Key? key}) : super(key: key);
+  const SystemCleanupScreen({super.key});
 
   @override
   SystemCleanupScreenState createState() => SystemCleanupScreenState();
 }
 
-/// 系统清理屏幕状态类
 class SystemCleanupScreenState extends State<SystemCleanupScreen> {
-  /// 系统清理服务实例
-  final SystemCleanupService _cleanupService = SystemCleanupService();
-
-  /// 日志管理器实例
+  final SystemCleanupImpl _cleanupService = SystemCleanupImpl();
   final LogManager _logManager = LogManager();
 
-  /// 扫描进度值 (0-100)
   int _scanProgress = 0;
-
-  /// 清理进度值 (0-100)
   int _cleanupProgress = 0;
-
-  /// 是否正在扫描
   bool _isScanning = false;
-
-  /// 是否正在清理
   bool _isCleaning = false;
-
-  /// 扫描进度消息
   String _progressMessage = '';
-
-  /// 扫描到的垃圾文件列表
   List<JunkFile> _junkFiles = [];
-
-  /// 清理结果
   CleanupResult? _cleanupResult;
-
-  /// 是否已扫描完成
   bool _scanCompleted = false;
-
-  /// 选中的垃圾类型
   Set<JunkType> _selectedTypes = {};
-
-  /// 加载状态
   bool _isLoading = true;
-
-  /// 错误消息
   String? _errorMessage;
 
   @override
@@ -65,7 +41,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     _initializeService();
   }
 
-  /// 初始化服务
   Future<void> _initializeService() async {
     setState(() {
       _isLoading = true;
@@ -73,7 +48,13 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     });
 
     try {
-      await _cleanupService.initialize();
+      _cleanupService.setProgressCallback((progress) {
+        if (mounted) {
+          setState(() {
+            _cleanupProgress = (progress * 100).toInt();
+          });
+        }
+      });
       setState(() {
         _isLoading = false;
       });
@@ -86,12 +67,11 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     }
   }
 
-  /// 开始扫描垃圾文件
   Future<void> _startScan() async {
     setState(() {
       _isScanning = true;
       _scanProgress = 0;
-      _progressMessage = '正在初始化扫描...';
+      _progressMessage = '正在扫描垃圾文件...';
       _junkFiles = [];
       _scanCompleted = false;
       _cleanupResult = null;
@@ -100,22 +80,14 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     });
 
     try {
-      await _cleanupService.scanJunkFiles(
-        onProgress: (progress, message) {
-          setState(() {
-            _scanProgress = progress;
-            _progressMessage = message;
-          });
-        },
-      );
-
-      final junkFiles = await _cleanupService.getJunkFiles();
+      final junkTypes = JunkType.values.where((type) => type != JunkType.recycleBin).toList();
+      final junkFiles = await _cleanupService.scanJunkFiles(junkTypes);
       setState(() {
         _junkFiles = junkFiles;
         _isScanning = false;
         _scanCompleted = true;
         _progressMessage = '扫描完成，发现 ${junkFiles.length} 个垃圾文件';
-        _selectedTypes = Set.from(JunkType.values);
+        _selectedTypes = Set.from(JunkType.values.where((t) => t != JunkType.recycleBin));
       });
 
       await _logManager.logInfo('Scan completed, found ${junkFiles.length} junk files', 'SystemCleanupScreen');
@@ -128,7 +100,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     }
   }
 
-  /// 开始清理选中的垃圾文件
   Future<void> _startCleanup() async {
     if (_selectedTypes.isEmpty) {
       setState(() {
@@ -146,15 +117,8 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     });
 
     try {
-      final result = await _cleanupService.cleanupJunkFiles(
-        types: _selectedTypes.toList(),
-        onProgress: (progress, message) {
-          setState(() {
-            _cleanupProgress = progress;
-            _progressMessage = message;
-          });
-        },
-      );
+      final filesToClean = _junkFiles.where((f) => _selectedTypes.contains(f.type)).toList();
+      final result = await _cleanupService.cleanupJunkFiles(filesToClean);
 
       setState(() {
         _cleanupResult = result;
@@ -176,7 +140,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     }
   }
 
-  /// 显示清理结果对话框
   void _showCleanupResultDialog(CleanupResult result) {
     showDialog<void>(
       context: context,
@@ -216,18 +179,16 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     );
   }
 
-  /// 格式化字节大小
   String _formatBytes(int bytes) {
     if (bytes <= 0) return '0 B';
 
     const k = 1024;
     final units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    final i = (log(bytes.abs().toDouble()) / log(k)).floor();
+    final i = (math.log(bytes.abs().toDouble()) / math.log(k)).floor();
 
-    return '${(bytes.abs() / pow(k, i)).toStringAsFixed(2)} ${units[i]}';
+    return '${(bytes.abs() / math.pow(k, i)).toStringAsFixed(2)} ${units[i]}';
   }
 
-  /// 获取垃圾类型的中文名称
   String _getJunkTypeName(JunkType type) {
     switch (type) {
       case JunkType.temporaryFiles:
@@ -253,11 +214,10 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     }
   }
 
-  /// 获取垃圾类型的图标
   IconData _getJunkTypeIcon(JunkType type) {
     switch (type) {
       case JunkType.temporaryFiles:
-        return Icons.temporary_avail;
+        return Icons.archive;
       case JunkType.cacheFiles:
         return Icons.storage;
       case JunkType.logFiles:
@@ -279,7 +239,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     }
   }
 
-  /// 获取选中类型的总文件数和大小
   ({int count, int size}) _getSelectedStats() {
     int count = 0;
     int size = 0;
@@ -294,7 +253,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     return (count: count, size: size);
   }
 
-  /// 获取文件类型的颜色
   Color _getJunkTypeColor(JunkType type) {
     final colors = {
       JunkType.temporaryFiles: Colors.blue,
@@ -311,7 +269,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     return colors[type] ?? Colors.grey;
   }
 
-  /// 切换选择垃圾类型
   void _toggleTypeSelection(JunkType type) {
     setState(() {
       if (_selectedTypes.contains(type)) {
@@ -322,21 +279,18 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     });
   }
 
-  /// 选择所有类型
   void _selectAllTypes() {
     setState(() {
-      _selectedTypes = Set.from(JunkType.values);
+      _selectedTypes = Set.from(JunkType.values.where((t) => t != JunkType.recycleBin));
     });
   }
 
-  /// 取消选择所有类型
   void _deselectAllTypes() {
     setState(() {
       _selectedTypes.clear();
     });
   }
 
-  /// 构建扫描进度指示器
   Widget _buildProgressIndicator() {
     return Column(
       children: [
@@ -367,7 +321,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     );
   }
 
-  /// 构建操作按钮
   Widget _buildActionButtons() {
     return Row(
       children: [
@@ -399,7 +352,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     );
   }
 
-  /// 构建扫描结果摘要
   Widget _buildScanSummary() {
     final stats = _getSelectedStats();
     final totalBytes = _junkFiles.fold<int>(0, (sum, f) => sum + f.size);
@@ -502,7 +454,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     );
   }
 
-  /// 构建类型选择列表
   Widget _buildTypeSelectionList() {
     final typeGroups = <JunkType, List<JunkFile>>{};
     for (final file in _junkFiles) {
@@ -551,7 +502,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             elevation: isSelected ? 2 : 0,
-            color: isSelected ? typeColor.withOpacity(0.1) : Colors.white,
+            color: isSelected ? typeColor.withValues(alpha: 0.1) : Colors.white,
             child: InkWell(
               onTap: () => _toggleTypeSelection(type),
               child: Padding(
@@ -604,7 +555,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     );
   }
 
-  /// 构建错误消息
   Widget _buildErrorMessage() {
     if (_errorMessage == null) return const SizedBox.shrink();
 
@@ -675,7 +625,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                       color: Colors.white,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withOpacity(0.2),
+                          color: Colors.grey.withValues(alpha: 0.2),
                           blurRadius: 4,
                           offset: const Offset(0, -2),
                         ),
