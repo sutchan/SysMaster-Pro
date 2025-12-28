@@ -8,7 +8,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/system_cleanup.dart';
-import 'package:sysmaster_pro/services/log_manager.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
 
 /// 系统清理屏幕组件
 class SystemCleanupScreen extends StatefulWidget {

@@ -4,6 +4,7 @@
 // 作者: Sut
 // 功能: 展示维护任务执行结果，支持结果查看和报告导出
 import 'package:flutter/material.dart';
+import 'dart:math';
 import '../models/maintenance_result.dart';
 import '../modules/log_manager.dart';
 

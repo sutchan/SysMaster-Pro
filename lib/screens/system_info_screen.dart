@@ -4,6 +4,7 @@
 // 作者: Sut
 // 功能: 展示系统详细信息，包括CPU、内存、磁盘、主板、显卡、网络适配器等
 import 'package:flutter/material.dart';
+import 'dart:math';
 import '../modules/system_info_monitor.dart';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
