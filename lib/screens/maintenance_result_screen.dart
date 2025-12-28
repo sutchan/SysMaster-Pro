@@ -334,7 +334,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(_result!.status).withOpacity(0.2),
+                    color: _getStatusColor(_result!.status).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: _getStatusColor(_result!.status)),
                   ),

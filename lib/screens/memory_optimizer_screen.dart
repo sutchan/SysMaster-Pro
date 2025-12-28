@@ -320,7 +320,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         borderRadius: BorderRadius.circular(12.0),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 4.0,
             offset: const Offset(0, 2),
           ),
@@ -384,8 +384,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: _cleanupResult!.success
-            ? Colors.green.withOpacity(0.1)
-            : Colors.red.withOpacity(0.1),
+            ? Colors.green.withValues(alpha: 0.1)
+            : Colors.red.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8.0),
         border: Border.all(
           color: _cleanupResult!.success ? Colors.green : Colors.red,
