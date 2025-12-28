@@ -385,7 +385,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       margin: const EdgeInsets.only(top: 16.0),
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Colors.green.withOpacity(0.1),
+        color: Colors.green.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(color: Colors.green, width: 1),
       ),

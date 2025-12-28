@@ -1,4 +1,3 @@
-
 // 文件 memory_optimizer_screen.dart
 // 版本: 1.0.11
 // 更新日期: 2025-12-27
@@ -180,8 +179,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                   ),
                   const SizedBox(height: 16.0),
                   // 清理结果
-                  if (_cleanupResult != null)
-                    _buildCleanupResult(),
+                  if (_cleanupResult != null) _buildCleanupResult(),
                 ],
               ),
             ),
@@ -198,14 +196,14 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                     icon: const Icon(Icons.memory),
                     label: const Text('优化内存分配'),
                     style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 32, vertical: 16),
                       textStyle: const TextStyle(fontSize: 16),
                     ),
                   ),
                   const SizedBox(height: 16.0),
                   // 优化结果
-                  if (_optimizationResult != null)
-                    _buildOptimizationResult(),
+                  if (_optimizationResult != null) _buildOptimizationResult(),
                 ],
               ),
             ),
@@ -242,7 +240,11 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           value: usagePercent / 100,
           backgroundColor: Colors.grey[300],
           valueColor: AlwaysStoppedAnimation<Color>(
-            isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : Colors.green,
+            isHighUsage
+                ? Colors.red
+                : isMediumUsage
+                    ? Colors.orange
+                    : Colors.green,
           ),
           minHeight: 12.0,
           borderRadius: BorderRadius.circular(6.0),
@@ -381,7 +383,9 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: _cleanupResult!.success ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
+        color: _cleanupResult!.success
+            ? Colors.green.withOpacity(0.1)
+            : Colors.red.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8.0),
         border: Border.all(
           color: _cleanupResult!.success ? Colors.green : Colors.red,
@@ -426,7 +430,9 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: _optimizationResult!.success ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
+        color: _optimizationResult!.success
+            ? Colors.green.withValues(alpha: 0.1)
+            : Colors.red.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8.0),
         border: Border.all(
           color: _optimizationResult!.success ? Colors.green : Colors.red,

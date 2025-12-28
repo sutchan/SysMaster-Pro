@@ -404,7 +404,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                                       horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: _getStatusColor(task.status)
-                                        .withOpacity(0.2),
+                                        .withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(

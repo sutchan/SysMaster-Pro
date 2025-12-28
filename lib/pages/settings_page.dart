@@ -73,7 +73,7 @@ class _SettingsPageState extends State<SettingsPage> {
       title: Text(title),
       selected: isActive,
       selectedColor: Theme.of(context).colorScheme.primary,
-      selectedTileColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+      selectedTileColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
       onTap: () {
         setState(() {
           _activeCategory = id;

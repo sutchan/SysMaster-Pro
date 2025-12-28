@@ -428,7 +428,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                                 horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
                               color: _getTaskStatusColor(taskResult.status)
-                                  .withOpacity(0.2),
+                                  .withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
