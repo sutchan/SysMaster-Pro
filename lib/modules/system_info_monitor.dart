@@ -1,6 +1,6 @@
 // 系统信息监控模块
-// 文件版本: 1.0.14
-// 更新日期: 2025-12-27 14:30
+// 文件版本: 1.0.15
+// 更新日期: 2025-12-28 18:45
 // 作者: Sut
 // 功能: 实时监控和展示Windows系统的详细信息
 import 'dart:async';
@@ -26,6 +26,8 @@ class SystemInfoMonitor {
   // 监控数据流
   final StreamController<SystemMonitorData> _monitorDataStream =
       StreamController<SystemMonitorData>.broadcast();
+  // 关闭状态标志
+  bool _isClosed = false;
   // 初始化系统信息监控
   Future<void> initialize(
       {int monitorInterval = _defaultMonitorInterval}) async {
@@ -51,6 +53,7 @@ class SystemInfoMonitor {
 
   // 更新监控数据
   Future<void> _updateMonitorData() async {
+    if (_isClosed) return;
     try {
       // 获取各项监控数据
       final cpuUsage = await getCpuUsage();
@@ -1139,6 +1142,7 @@ class SystemInfoMonitor {
 
   // 关闭系统信息监控
   Future<void> close() async {
+    _isClosed = true;
     await _logManager.logInfo(
         'Closing system info monitor...', 'SystemInfoMonitor');
     // 停止监控

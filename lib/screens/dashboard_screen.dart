@@ -131,17 +131,6 @@ class DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SysMaster-Pro'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadDashboardInfo,
-            tooltip: '刷新仪表盘信息',
-          ),
-        ],
-      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -449,14 +438,15 @@ class DashboardScreenState extends State<DashboardScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 48.0, color: color),
-              const SizedBox(height: 8.0),
+              Icon(icon, size: 32.0, color: color),
+              const SizedBox(height: 4.0),
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 14.0,
+                  fontSize: 12.0,
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
