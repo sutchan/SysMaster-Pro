@@ -1,6 +1,6 @@
 // 文件: network_monitor_screen.dart
-// 版本: 1.0.0
-// 更新日期: 2025-12-27 16:30
+// 版本: 1.0.1
+// 更新日期: 2025-12-29
 // 作者: Sut
 // 描述: 网络监控屏幕组件，实时监控网络速度和流量
 
@@ -565,43 +565,62 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('网络监控'),
-        actions: [
-          if (!_isMonitoring)
-            IconButton(
-              onPressed: _startMonitoring,
-              icon: const Icon(Icons.play_arrow),
-              tooltip: '开始监控',
-            ),
-          if (_isMonitoring)
-            IconButton(
-              onPressed: _stopMonitoring,
-              icon: const Icon(Icons.pause),
-              tooltip: '停止监控',
-            ),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                _buildErrorMessage(),
-                _buildTabBar(),
-                Expanded(
-                  child: IndexedStack(
-                    index: _selectedTab,
-                    children: [
-                      _buildSpeedMonitor(),
-                      _buildConnectionsList(),
-                      _buildPortOccupanciesList(),
-                      _buildAdaptersList(),
-                    ],
-                  ),
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                '网络监控',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
                 ),
+              ),
+              Row(
+                children: [
+                  if (!_isMonitoring)
+                    IconButton(
+                      onPressed: _startMonitoring,
+                      icon: const Icon(Icons.play_arrow),
+                      tooltip: '开始监控',
+                    ),
+                  if (_isMonitoring)
+                    IconButton(
+                      onPressed: _stopMonitoring,
+                      icon: const Icon(Icons.pause),
+                      tooltip: '停止监控',
+                    ),
+                  IconButton(
+                    onPressed: () async {
+                      await _loadNetworkData();
+                    },
+                    icon: const Icon(Icons.refresh),
+                    tooltip: '刷新',
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildErrorMessage(),
+          _buildTabBar(),
+          Expanded(
+            child: IndexedStack(
+              index: _selectedTab,
+              children: [
+                _buildSpeedMonitor(),
+                _buildConnectionsList(),
+                _buildPortOccupanciesList(),
+                _buildAdaptersList(),
               ],
             ),
+          ),
+        ],
+      ),
     );
   }
 }

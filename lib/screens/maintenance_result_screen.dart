@@ -4,9 +4,7 @@
 // 作者: Sut
 // 功能: 展示维护任务执行结果，支持结果查看和报告导出
 import 'package:flutter/material.dart';
-import 'dart:math' as math;
 import '../models/maintenance_result.dart';
-import '../modules/log_manager.dart';
 
 class MaintenanceResultScreen extends StatefulWidget {
   final String? resultId;
@@ -19,14 +17,11 @@ class MaintenanceResultScreen extends StatefulWidget {
 class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
     with SingleTickerProviderStateMixin {
   final MaintenanceResultManager _resultManager = MaintenanceResultManager();
-  final LogManager _logManager = LogManager();
 
   TabController? _tabController;
   MaintenanceResult? _result;
   List<MaintenanceResult> _historyResults = [];
   bool _isLoading = false;
-  bool _isExporting = false;
-  String _exportStatus = '';
 
   @override
   void initState() {
@@ -103,13 +98,6 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
     return '${dateTime.year}-${dateTime.month.toString().padLeft(2, '0')}-${dateTime.day.toString().padLeft(2, '0')} ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 
-  String _formatBytes(int bytes) {
-    if (bytes <= 0) return '0 B';
-    final units = ['B', 'KB', 'MB', 'GB'];
-    final digitGroups = (math.log(bytes.toDouble()) / math.log(1024)).floor();
-    return '${(bytes / math.pow(1024, digitGroups)).toStringAsFixed(2)} ${units[digitGroups]}';
-  }
-
   Color _getStatusColor(MaintenanceStatus status) {
     switch (status) {
       case MaintenanceStatus.success:
@@ -161,37 +149,15 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   Future<void> _exportReport(ReportFormat format) async {
     if (_result == null) return;
 
-    setState(() {
-      _isExporting = true;
-      _exportStatus = '正在导出${_getFormatName(format)}格式报告...';
-    });
-
     try {
       final file = await _resultManager.exportReport(_result!, format);
-      setState(() {
-        _isExporting = false;
-        _exportStatus = '';
-      });
       _showSuccess('报告已导出至: ${file.path}');
     } catch (e) {
-      setState(() {
-        _isExporting = false;
-        _exportStatus = '';
-      });
       _showError('导出失败: $e');
     }
   }
 
-  String _getFormatName(ReportFormat format) {
-    switch (format) {
-      case ReportFormat.json:
-        return 'JSON';
-      case ReportFormat.csv:
-        return 'CSV';
-      case ReportFormat.pdf:
-        return 'PDF';
-    }
-  }
+
 
   Future<void> _deleteResult(String resultId) async {
     final confirmed = await _showConfirmDialog('确认删除', '确定要删除此结果吗？');

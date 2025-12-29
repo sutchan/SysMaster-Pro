@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';
 import '../models/system_info.dart';
-import '../modules/log_manager.dart';
 
 class SystemInfoScreen extends StatefulWidget {
   const SystemInfoScreen({super.key});
@@ -19,7 +18,6 @@ class SystemInfoScreen extends StatefulWidget {
 class _SystemInfoScreenState extends State<SystemInfoScreen>
     with SingleTickerProviderStateMixin {
   final SystemInfoMonitor _monitor = SystemInfoMonitor();
-  final LogManager _logManager = LogManager();
 
   TabController? _tabController;
   SystemOverview? _overview;
@@ -29,7 +27,6 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   MotherboardInfo? _motherboardInfo;
   List<GpuInfo> _gpus = [];
   List<NetworkAdapter> _networkAdapters = [];
-  OsInfo? _osInfo;
   List<InstalledProgram> _programs = [];
   List<SystemService> _services = [];
   SystemHealthStatus? _healthStatus;
@@ -59,7 +56,6 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
       final motherboardInfo = await _monitor.getMotherboardInfo();
       final gpus = await _monitor.getGpusInfo();
       final networkAdapters = await _monitor.getNetworkAdapters();
-      final osInfo = await _monitor.getOsInfo();
       final programs = await _monitor.getInstalledPrograms();
       final services = await _monitor.getSystemServices();
       final healthStatus = await _monitor.getSystemHealthStatus();
@@ -73,7 +69,6 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           _motherboardInfo = motherboardInfo;
           _gpus = gpus;
           _networkAdapters = networkAdapters;
-          _osInfo = osInfo;
           _programs = programs;
           _services = services;
           _healthStatus = healthStatus;

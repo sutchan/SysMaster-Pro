@@ -5,7 +5,6 @@
 // 功能: 管理和执行系统维护任务，包括任务列表、调度计划和任务模板
 import 'package:flutter/material.dart';
 import '../modules/maintenance_task_manager.dart';
-import '../modules/log_manager.dart';
 import 'maintenance_result_screen.dart';
 
 class MaintenanceTaskScreen extends StatefulWidget {
@@ -21,7 +20,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   final TaskSchedulerService _schedulerService = TaskSchedulerService();
   final MaintenanceTaskTemplateService _templateService =
       MaintenanceTaskTemplateService();
-  final LogManager _logManager = LogManager();
+// 日志管理器实例已移除，未使用
 
   TabController? _tabController;
   List<MaintenanceTask> _tasks = [];
@@ -652,8 +651,6 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                   itemCount: _templates.length,
                   itemBuilder: (context, index) {
                     final template = _templates[index];
-                    final isBuiltin =
-                        template.id.startsWith('template_');
                     return Card(
                       child: ListTile(
                         leading: CircleAvatar(

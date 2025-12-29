@@ -29,7 +29,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   bool _isCleaning = false;
   String _progressMessage = '';
   List<JunkFile> _junkFiles = [];
-  CleanupResult? _cleanupResult;
   bool _scanCompleted = false;
   Set<JunkType> _selectedTypes = {};
   bool _isLoading = true;
@@ -74,7 +73,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       _progressMessage = '正在扫描垃圾文件...';
       _junkFiles = [];
       _scanCompleted = false;
-      _cleanupResult = null;
       _errorMessage = null;
       _selectedTypes = {};
     });
@@ -112,7 +110,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       _isCleaning = true;
       _cleanupProgress = 0;
       _progressMessage = '正在清理...';
-      _cleanupResult = null;
       _errorMessage = null;
     });
 
@@ -121,7 +118,6 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       final result = await _cleanupService.cleanupJunkFiles(filesToClean);
 
       setState(() {
-        _cleanupResult = result;
         _isCleaning = false;
         _progressMessage = '清理完成';
       });

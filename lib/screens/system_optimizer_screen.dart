@@ -5,7 +5,6 @@
 // 功能: 提供系统优化功能，包括视觉效果、电源计划、启动项和系统保护设置
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
-import '../modules/log_manager.dart';
 import '../models/system_optimization.dart';
 
 class SystemOptimizerScreen extends StatefulWidget {
@@ -18,12 +17,10 @@ class SystemOptimizerScreen extends StatefulWidget {
 class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
     with SingleTickerProviderStateMixin {
   final SystemOptimizer _optimizer = SystemOptimizer();
-  final LogManager _logManager = LogManager();
 
   TabController? _tabController;
   Future<VisualEffectsSettings>? _visualEffectsSettings;
   Future<PowerSettings>? _powerSettings;
-  Future<SystemProtectionSettings>? _protectionSettings;
   Future<List<StartupApp>>? _startupItems;
   Future<List<OptimizationSuggestion>>? _suggestions;
 
@@ -48,7 +45,6 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
     setState(() {
       _visualEffectsSettings = _optimizer.getVisualEffectsSettings();
       _powerSettings = _optimizer.getPowerSettings();
-      _protectionSettings = _optimizer.getSystemProtectionSettings();
       _startupItems = _optimizer.getStartupItems();
       _suggestions = _optimizer.getOptimizationSuggestions();
     });

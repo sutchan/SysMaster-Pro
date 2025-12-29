@@ -4,11 +4,9 @@
 // 作者: Sut
 // 描述: 仪表盘屏幕组件，用于显示系统概览信息
 
-import 'dart:math';
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
 import '../modules/performance_monitor.dart';
-import '../services/memory_cleanup_service.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../widgets/card_widget.dart';
 import '../models/system_info.dart';
@@ -27,9 +25,6 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   /// 性能监控器实例
   final PerformanceMonitor _performanceMonitor = PerformanceMonitor();
-
-  /// 内存清理器实例
-  final MemoryCleanupService _memoryCleanupService = MemoryCleanupService();
 
   /// 磁盘空间分析器实例
   final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
@@ -119,14 +114,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     _performanceMonitor.close();
   }
 
-  /// 格式化字节大小
-  String _formatBytes(int bytes, {int decimals = 2}) {
-    if (bytes == 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
-    final i = (log(bytes.abs().toDouble()) / log(k)).floor();
-    return '${(bytes.abs() / pow(k, i).toDouble()).toStringAsFixed(decimals)} ${sizes[i]}';
-  }
+
 
   @override
   Widget build(BuildContext context) {

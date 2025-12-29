@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../services/disk_analyzer_service.dart';
 import '../models/disk_info.dart';
-import '../modules/log_manager.dart';
 
 class DiskAnalyzerScreen extends StatefulWidget {
   const DiskAnalyzerScreen({super.key});
@@ -20,14 +19,12 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
     with SingleTickerProviderStateMixin {
   final DiskSpaceAnalyzer _diskAnalyzer = DiskSpaceAnalyzer();
   final DiskAnalyzerService _diskAnalyzerService = DiskAnalyzerService();
-  final LogManager _logManager = LogManager();
 
   TabController? _tabController;
   List<DiskInfo> _disks = [];
   List<LargeFile> _largeFiles = [];
   List<DuplicateFileGroup> _duplicateGroups = [];
   List<FileTypeDistribution> _fileTypeDistributions = [];
-  DirectorySizeInfo? _directoryInfo;
   String _selectedDrive = 'C:';
   bool _isLoading = false;
   bool _isAnalyzing = false;
@@ -196,7 +193,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
     });
 
     try {
-      final info = await _diskAnalyzerService.analyzeDirectory(
+      final _ = await _diskAnalyzerService.analyzeDirectory(
         path,
         progressCallback: (current, total, status) {
           if (mounted) {
@@ -211,7 +208,6 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
 
       if (mounted) {
         setState(() {
-          _directoryInfo = info;
           _isAnalyzing = false;
         });
         _showSuccess('目录分析完成');

@@ -27,9 +27,6 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
   /// 视觉效果设置
   VisualEffectsSettings? _visualEffectsSettings;
 
-  /// 电源设置
-  PowerSettings? _powerSettings;
-
   /// 系统保护设置
   SystemProtectionSettings? _systemProtectionSettings;
 
@@ -61,14 +58,12 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       // 并行加载各种系统优化信息
       final suggestionsFuture = _systemOptimizer.getOptimizationSuggestions();
       final visualEffectsFuture = _systemOptimizer.getVisualEffectsSettings();
-      final powerSettingsFuture = _systemOptimizer.getPowerSettings();
       final systemProtectionFuture = _systemOptimizer.getSystemProtectionSettings();
       final startupItemsFuture = _systemOptimizer.getStartupItems();
 
       final results = await Future.wait([
         suggestionsFuture,
         visualEffectsFuture,
-        powerSettingsFuture,
         systemProtectionFuture,
         startupItemsFuture
       ]);
@@ -76,9 +71,8 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       setState(() {
         _optimizationSuggestions = results[0] as List<OptimizationSuggestion>;
         _visualEffectsSettings = results[1] as VisualEffectsSettings;
-        _powerSettings = results[2] as PowerSettings;
-        _systemProtectionSettings = results[3] as SystemProtectionSettings;
-        _startupItems = results[4] as List<StartupApp>;
+        _systemProtectionSettings = results[2] as SystemProtectionSettings;
+        _startupItems = results[3] as List<StartupApp>;
       });
     } catch (e) {
       print('加载系统优化信息失败: $e');

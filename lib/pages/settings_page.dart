@@ -1,8 +1,8 @@
 // 文件名: settings_page.dart
-// 版本: 1.0.11
-// 更新日期: 2025-12-27
+// 版本: 1.0.12
+// 更新日期: 2025-12-29
 // 作者: Sut
-// 描述: SysMaster-Pro 设置页面，包含左侧工具菜单定制功能
+// 描述: SysMaster-Pro 设置页面，包含左侧工具菜单定制和外观设置功能
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
@@ -200,8 +200,187 @@ class _SettingsPageState extends State<SettingsPage> {
 
   // 外观设置
   Widget _buildAppearanceSettings() {
-    return const Center(
-      child: Text('外观设置（开发中）'),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '外观设置',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 24),
+        
+        // 主题模式设置
+        Card(
+          elevation: 2,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '主题模式',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 16),
+                _buildThemeModeOptions(),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        
+        // 语言设置
+        Card(
+          elevation: 2,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '语言设置',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 16),
+                _buildLanguageOptions(),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        
+        // 操作按钮
+        _buildAppearanceActions(),
+      ],
+    );
+  }
+
+  // 构建主题模式选项
+  Widget _buildThemeModeOptions() {
+    final themeOptions = [
+      {'value': 'light', 'label': '浅色模式', 'icon': Icons.wb_sunny_outlined},
+      {'value': 'dark', 'label': '深色模式', 'icon': Icons.nightlight_round_outlined},
+      {'value': 'system', 'label': '跟随系统', 'icon': Icons.settings_system_daydream_outlined},
+    ];
+
+    return Column(
+      children: themeOptions.map((option) {
+        final isSelected = _currentSettings.themeMode == option['value'];
+        return RadioListTile<String>(
+          title: Row(
+            children: [
+              Icon(option['icon'] as IconData),
+              const SizedBox(width: 12),
+              Text(option['label'] as String),
+            ],
+          ),
+          value: option['value'] as String,
+          groupValue: _currentSettings.themeMode,
+          onChanged: (value) {
+            setState(() {
+              _currentSettings = _currentSettings.copyWith(themeMode: value ?? 'system');
+            });
+          },
+          selected: isSelected,
+          activeColor: Theme.of(context).colorScheme.primary,
+        );
+      }).toList(),
+    );
+  }
+
+  // 构建语言选项
+  Widget _buildLanguageOptions() {
+    final languageOptions = [
+      {'value': 'zh', 'label': '中文', 'icon': Icons.language},
+      {'value': 'en', 'label': 'English', 'icon': Icons.language},
+    ];
+
+    return Column(
+      children: languageOptions.map((option) {
+        final isSelected = _currentSettings.language == option['value'];
+        return RadioListTile<String>(
+          title: Row(
+            children: [
+              Icon(option['icon'] as IconData),
+              const SizedBox(width: 12),
+              Text(option['label'] as String),
+            ],
+          ),
+          value: option['value'] as String,
+          groupValue: _currentSettings.language,
+          onChanged: (value) {
+            setState(() {
+              _currentSettings = _currentSettings.copyWith(language: value ?? 'zh');
+            });
+          },
+          selected: isSelected,
+          activeColor: Theme.of(context).colorScheme.primary,
+        );
+      }).toList(),
+    );
+  }
+
+  // 构建外观设置操作按钮
+  Widget _buildAppearanceActions() {
+    return Row(
+      children: [
+        ElevatedButton(
+          onPressed: () {
+            _resetAppearance();
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+            foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          child: const Text('重置默认'),
+        ),
+        const SizedBox(width: 16),
+        ElevatedButton(
+          onPressed: () {
+            _saveAppearance();
+          },
+          child: const Text('保存设置'),
+        ),
+      ],
+    );
+  }
+
+  // 重置外观设置
+  void _resetAppearance() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('重置外观设置'),
+        content: const Text('确定要将外观设置恢复为默认值吗？'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                _currentSettings = _currentSettings.copyWith(
+                  themeMode: 'system',
+                  language: 'zh',
+                );
+              });
+              Navigator.of(context).pop();
+            },
+            child: const Text('确定'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 保存外观设置
+  void _saveAppearance() {
+    _settingsProvider.updateSettings(_currentSettings);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('外观设置已保存')),
     );
   }
 
