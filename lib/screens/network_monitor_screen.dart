@@ -34,7 +34,6 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   List<PortOccupancy> _portOccupancies = [];
 
   bool _isMonitoring = false;
-  bool _isLoading = true;
   String? _errorMessage;
 
   int _selectedTab = 0;
@@ -56,18 +55,13 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
   Future<void> _initializeService() async {
     setState(() {
-      _isLoading = true;
       _errorMessage = null;
     });
 
     try {
       await _loadNetworkData();
-      setState(() {
-        _isLoading = false;
-      });
     } catch (e) {
       setState(() {
-        _isLoading = false;
         _errorMessage = '初始化网络监控服务失败: $e';
       });
       await _logManager.logError('Failed to initialize network monitor: $e', 'NetworkMonitorScreen');
