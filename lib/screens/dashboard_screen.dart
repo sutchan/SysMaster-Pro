@@ -118,8 +118,6 @@ class DashboardScreenState extends State<DashboardScreen> {
     _performanceMonitor.close();
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -247,7 +245,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           color: Colors.green,
           onTap: () {
             // 跳转到内存优化页面
-            await _logManager.logInfo('跳转到内存优化页面', 'DashboardScreen');
+            print('跳转到内存优化页面');
           },
         ),
         _buildActionCard(
@@ -256,7 +254,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           color: Colors.blue,
           onTap: () {
             // 跳转到系统优化页面
-            await _logManager.logInfo('跳转到系统优化页面', 'DashboardScreen');
+            print('跳转到系统优化页面');
           },
         ),
         _buildActionCard(
@@ -265,7 +263,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           color: Colors.orange,
           onTap: () {
             // 跳转到性能监控页面
-            await _logManager.logInfo('跳转到性能监控页面', 'DashboardScreen');
+            print('跳转到性能监控页面');
           },
         ),
         _buildActionCard(
@@ -274,7 +272,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           color: Colors.purple,
           onTap: () {
             // 跳转到磁盘管理页面
-            await _logManager.logInfo('跳转到磁盘管理页面', 'DashboardScreen');
+            print('跳转到磁盘管理页面');
           },
         ),
       ],
