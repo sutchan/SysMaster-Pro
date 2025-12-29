@@ -226,7 +226,7 @@ class AppSettings {
         title: '关于',
         icon: 'about',
         route: '/about',
-        visible: true,
+        visible: false,
         order: 12,
         group: 'tools',
       ),

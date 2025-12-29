@@ -33,13 +33,13 @@ class SystemOptimizerService {
   }
 
   // 优化系统服务
-  // 绂佺敤鎴栬皟鏁翠笉蹇呰鐨勭郴缁熸湇鍔, 释放系统璧勬簮
+  // 禁用或调整不必要的系统服务, 释放系统资源
   Future<OptimizationResult> optimizeServices(List<ServiceItem> items) async {
-    // 妯嫙优化杩囩
+    // 模拟优化过程
     await Future.delayed(const Duration(seconds: 3));
     return OptimizationResult(
       success: true,
-      message: '系统服务优化瀹屾垚',
+      message: '系统服务优化完成',
       optimizedCount: items.length,
       beforeScore: 70,
       afterScore: 88,
@@ -48,13 +48,13 @@ class SystemOptimizerService {
   }
 
   // 优化网络设置
-  // 璋冩暣网络参数锛屾彁楂樼綉缁滄兘
+  // 调整网络参数, 提升网络性能
   Future<OptimizationResult> optimizeNetworkSettings() async {
-    // 妯嫙优化杩囩
+    // 模拟优化过程
     await Future.delayed(const Duration(seconds: 2));
     return OptimizationResult(
       success: true,
-      message: '网络设置优化瀹屾垚',
+      message: '网络设置优化完成',
       optimizedCount: 5,
       beforeScore: 68,
       afterScore: 82,
@@ -65,11 +65,11 @@ class SystemOptimizerService {
   // 优化磁盘
   // 清理磁盘纰庣墖锛屼紭鍖栫鐩樻兘
   Future<OptimizationResult> optimizeDisk(String driveLetter) async {
-    // 妯嫙优化杩囩
+    // 模拟优化过程
     await Future.delayed(const Duration(seconds: 4));
     return OptimizationResult(
       success: true,
-      message: '$driveLetter 磁盘优化瀹屾垚',
+      message: '$driveLetter 磁盘优化完成',
       optimizedCount: 1,
       beforeScore: 72,
       afterScore: 90,
@@ -78,14 +78,14 @@ class SystemOptimizerService {
   }
 
   // 优化系统设置
-  // 璋冩暣系统鍚勯设置锛屾彁楂樼郴缁熸兘鍜岀瀹氭
+  // 调整系统各项设置, 提升系统性能和稳定性
   Future<OptimizationResult> optimizeSystemSettings(
       List<SettingCategory> categories) async {
-    // 妯嫙优化杩囩
+    // 模拟优化过程
     await Future.delayed(const Duration(seconds: 3));
     return OptimizationResult(
       success: true,
-      message: '系统设置优化瀹屾垚',
+      message: '系统设置优化完成',
       optimizedCount: categories.length,
       beforeScore: 75,
       afterScore: 87,

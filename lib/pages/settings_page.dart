@@ -1579,4 +1579,4 @@ class _SettingsPageState extends State<SettingsPage> {
       const SnackBar(content: Text('导航设置已保存')),
     );
   }
-} = = = = = =activeThumbColor =
+}

@@ -1,1 +1,36 @@
-# ADDED Requirements\r\n\r\n### Requirement: 鏂囨。缁熶竴绠＄悊瑙勮寖\r\n\r\n椤圭洰瑙勫垯蹇呴』鏄庣‘鎸囧畾鏂囨。缁熶竴瀛樺偍鍦?`openspec` 鐩綍涓紝纭繚瑙勮寖涓庢枃妗ｇ殑涓€鑷存€с€?\r\n\r\n#### Scenario: 寮€鍙戜汉鍛樻煡鎵炬枃妗ｄ綅缃鍒?\r\n\r\n- **WHEN** 寮€鍙戜汉鍛橀渶瑕佷簡瑙ｆ枃妗ｅ瓨鍌ㄤ綅缃?\r\n\r\n- **THEN** 浠栦滑鍙互鍦ㄩ」鐩鍒欎腑鎵惧埌鏄庣‘璇存槑\r\n\r\n- **AND** 瑙勫垯鎸囧畾鏂囨。缁熶竴瀛樺偍鍦?`openspec` 鐩綍\r\n\r\n### Requirement: 鏂囨。浣嶇疆鏇存柊\r\n\r\n鐩稿叧鏂囨。蹇呴』鏇存柊锛屾寚鏄庢枃妗ｇ殑鏂颁綅缃€?\r\n\r\n#### Scenario: 璁块棶 README 涓殑鏂囨。閾炬帴\r\n\r\n- **WHEN** 鏌ョ湅椤圭洰 README.md 鏂囦欢\r\n\r\n- **THEN** 鏂囨。閾炬帴鎸囧悜 `openspec/specs` 鐩綍\r\n\r\n- **AND** 鏄庣‘璇存槑鏂囨。宸茶縼绉诲埌 `openspec` 鐩綍\r\n\r\n### Requirement: 鏂囨。鐩綍澶勭悊\r\n\r\n蹇呴』鍐冲畾鍘?`docs` 鐩綍鐨勫鐞嗘柟寮忥紝纭繚涓嶄細閫犳垚娣锋穯銆?\r\n\r\n#### Scenario: 澶勭悊鍘?docs 鐩綍\r\n\r\n- **WHEN** 鑰冭檻鍘?`docs` 鐩綍鐨勫鐞嗘柟寮?\r\n\r\n- **THEN** 閫夋嫨淇濈暀鍘熺洰褰曞苟娣诲姞閲嶅畾鍚戯紝鎴栧垹闄ゅ師鐩綍\r\n\r\n- **AND** 鏄庣‘閫氱煡寮€鍙戜汉鍛樻枃妗ｄ綅缃彉鏇?\r\n\r\n## MODIFIED Requirements\r\n\r\n### Requirement: 鏂囨。鏍煎紡瑙勮寖\r\n\r\n鏂囨。鏍煎紡瑙勮寖蹇呴』鏄庣‘鎸囧畾鏂囨。瀛樺偍浣嶇疆涓?`openspec` 鐩綍銆?\r\n\r\n#### Scenario: 鏌ョ湅鏂囨。鏍煎紡瑙勮寖\r\n\r\n- **WHEN** 鏌ョ湅鏂囨。鏍煎紡瑙勮寖\r\n\r\n- **THEN** 瑙勮寖涓槑纭寚瀹氭枃妗ｅ瓨鍌ㄥ湪 `openspec` 鐩綍\r\n\r\n- **AND** 璇存槑鏂囨。鐨勭粍缁囨柟寮?\r\n\r\n### Requirement: 鏂囨。鏇存柊娴佺▼\r\n\r\n鏂囨。鏇存柊娴佺▼蹇呴』鏄庣‘瑕佹眰鍦?`openspec` 鐩綍涓淮鎶ゆ枃妗ｃ€?\r\n\r\n#### Scenario: 寮€鍙戜汉鍛樻洿鏂版枃妗?\r\n\r\n- **WHEN** 寮€鍙戜汉鍛橀渶瑕佹洿鏂版枃妗?\r\n\r\n- **THEN** 浠栦滑鎸夌収娴佺▼鍦?`openspec/specs` 鐩綍涓洿鏂版枃妗?\r\n\r\n- **AND** 涓嶄細鍦ㄥ師 `docs` 鐩綍涓繘琛屼慨鏀?\r\n
+# ADDED Requirements
+### Requirement: 文档统一管理规范
+项目规则必须明确指定文档统一存储在 `openspec` 目录中，确保规范与文档的一致性。
+#### Scenario: 开发人员了解文档存储位置
+- **WHEN** 开发人员需要了解文档存储位置
+- **THEN** 他们可以在项目规则中找到明确说明
+- **AND** 规则指定文档统一存储在 `openspec` 目录
+
+### Requirement: 文档位置更新
+相关文档必须更新，指明文档的新位置。
+#### Scenario: 访问 README 中的文档链接
+- **WHEN** 查看项目 README.md 文件
+- **THEN** 文档链接指向 `openspec/specs` 目录
+- **AND** 明确说明文档已迁移到 `openspec` 目录
+
+### Requirement: 文档目录处理
+必须确定对 `docs` 目录的处理方式，确保不会造成混乱。
+#### Scenario: 处理 docs 目录
+- **WHEN** 考虑对 `docs` 目录的处理方式
+- **THEN** 选择保留原目录并添加重定向，或删除原目录
+- **AND** 明确通知开发人员文档位置变更
+
+## MODIFIED Requirements
+### Requirement: 文档格式规范
+文档格式规范必须明确指定文档存储位置为 `openspec` 目录。
+#### Scenario: 查看文档格式规范
+- **WHEN** 查看文档格式规范
+- **THEN** 规范中明确指定文档存储在 `openspec` 目录
+- **AND** 说明文档的组织方式
+
+### Requirement: 文档更新流程
+文档更新流程必须明确要求在 `openspec` 目录中维护文档。
+#### Scenario: 开发人员更新文档
+- **WHEN** 开发人员需要更新文档
+- **THEN** 他们按照流程在 `openspec/specs` 目录中更新文档
+- **AND** 不会在原 `docs` 目录中进行修改

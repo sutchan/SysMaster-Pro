@@ -137,7 +137,7 @@ class MemoryDefragResult {
   });
 }
 
-// 瀹氭椂清理设置类
+// 定时清理设置类
 class ScheduledCleanupSettings {
   final Duration interval;
   final CleanupLevel cleanupLevel;
@@ -161,7 +161,7 @@ class MemoryMonitorService {
   factory MemoryMonitorService() {
     return _instance;
   }
-  // 绉佹湁鏋勯犲嚱鏁
+  // 私有构造函数
   MemoryMonitorService._internal();
   Timer? _monitorTimer;
   final StreamController<MemoryUsage> _memoryUsageStreamController =
@@ -346,7 +346,7 @@ class MemoryMonitorService {
     return _memoryUsageStreamController.stream;
   }
 
-  // 释放璧勬簮
+  // 释放壁勬簮
   void dispose() {
     stopMonitoring();
     _memoryUsageStreamController.close();
@@ -361,7 +361,7 @@ class MemoryCleanupService {
   factory MemoryCleanupService() {
     return _instance;
   }
-  // 绉佹湁鏋勯犲嚱鏁
+  // 私有构造函数
   MemoryCleanupService._internal();
   // 清理内存
   Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level) async {
@@ -369,7 +369,7 @@ class MemoryCleanupService {
       final startTime = DateTime.now();
       final monitorService = MemoryMonitorService();
       final beforeUsage = await monitorService.getMemoryUsage();
-      // 鏍规嵁清理级别鎵涓嶅悓鐨勬竻鐞嗘搷浣
+      // 根据清理级别鎵涓嶅悓鐨勬竻鐞嗘搷浣
       if (level == CleanupLevel.light) {
         // 蹇熸竻鐞
         await _quickCleanup();
@@ -380,7 +380,7 @@ class MemoryCleanupService {
         // 深度清理
         await _deepCleanup();
       }
-      // 绛夊緟清理操作瀹屾垚
+      // 绛夊緟清理操作完成
       await Future.delayed(const Duration(seconds: 2));
       final afterUsage = await monitorService.getMemoryUsage();
       final endTime = DateTime.now();
@@ -466,13 +466,13 @@ class MemoryCleanupService {
     try {
       // 鍏堟墽琛屽揩閫熸竻鐞
       await _quickCleanup();
-      // 释放系统璧勬簮
+      // 释放系统壁勬簮
       await runExecutableArguments(
         'cmd',
         ['/c', 'wmic', 'OS', 'Call', 'FreeSpace', '/value'],
         runInShell: true,
       );
-      LogManager().logInfo('鏍囧噯清理瀹屾垚', 'MemoryCleanupService');
+      LogManager().logInfo('鏍囧噯清理完成', 'MemoryCleanupService');
     } catch (e) {
       LogManager().logError('鏍囧噯清理错误: $e', 'MemoryCleanupService');
     }
@@ -483,7 +483,7 @@ class MemoryCleanupService {
     try {
       // 鍏堟墽琛屽揩閫熸竻鐞
       await _quickCleanup();
-      // 释放系统璧勬簮
+      // 释放系统壁勬簮
       await runExecutableArguments(
         'wmic',
         ['OS', 'Call', 'FreeSpace', '/value'],
@@ -495,7 +495,7 @@ class MemoryCleanupService {
         ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
         runInShell: true,
       );
-      LogManager().logInfo('深度清理瀹屾垚', 'MemoryCleanupService');
+      LogManager().logInfo('深度清理完成', 'MemoryCleanupService');
     } catch (e) {
       LogManager().logError('深度清理错误: $e', 'MemoryCleanupService');
     }
@@ -516,7 +516,7 @@ class MemoryCleanupService {
         ],
         runInShell: true,
       );
-      LogManager().logInfo('内存鍒嗛厤优化瀹屾垚', 'MemoryCleanupService');
+      LogManager().logInfo('内存鍒嗛厤优化完成', 'MemoryCleanupService');
       return MemoryOptimizationResult(
         success: true,
         message: '内存鍒嗛厤优化鎴愬姛',
@@ -539,7 +539,7 @@ class MemoryCleanupService {
         ['/c', 'defrag', 'C:', '/O'],
         runInShell: true,
       );
-      // 释放系统璧勬簮
+      // 释放系统壁勬簮
       await runExecutableArguments(
         'cmd',
         ['/c', 'wmic', 'OS', 'Call', 'FreeSpace', '/value'],
@@ -551,7 +551,7 @@ class MemoryCleanupService {
         ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
         runInShell: true,
       );
-      LogManager().logInfo('内存纰庣墖鏁寸悊瀹屾垚', 'MemoryCleanupService');
+      LogManager().logInfo('内存纰庣墖鏁寸悊完成', 'MemoryCleanupService');
       return MemoryDefragResult(
         success: true,
         message: '内存纰庣墖鏁寸悊鎴愬姛',
@@ -565,9 +565,9 @@ class MemoryCleanupService {
     }
   }
 
-  // 设置瀹氭椂清理
+  // 设置定时清理
   void setScheduledCleanup(ScheduledCleanupSettings settings) {
-    // 瀹氭椂清理设置实现
-    LogManager().logInfo('瀹氭椂清理设置宸叉洿鏂 $settings', 'MemoryCleanupService');
+    // 定时清理设置实现
+    LogManager().logInfo('定时清理设置宸叉洿鏂 $settings', 'MemoryCleanupService');
   }
 }

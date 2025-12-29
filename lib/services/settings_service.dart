@@ -1,23 +1,23 @@
-// 文件?settings_service.dart
+// 文件名:settings_service.dart
 // 版本: 1.0.8
 // 更新日期: 2025-12-01
-// 作? Sut
-// 描述: 设置绠悊服务锛岀敤浜庡姞杞姐佷繚瀛樺拰閲嶇疆应用设置
+// 作者: Sut
+// 描述: 设置管理服务, 用于加载、保存和重置应用设置
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import '../models/settings.dart';
 import '../modules/log_manager.dart';
 
-// 设置绠悊服务锛岀敤浜庡姞杞姐佷繚瀛樺拰閲嶇疆应用设置
-// 实现浜嗗崟渚嬫寮? 鎻愪緵应用设置鐨勭鐞嗗姛?
+// 设置管理服务, 用于加载、保存和重置应用设置
+// 实现浜嗗崟渚嬫寮? 提供应用设置鐨勭鐞嗗姛?
 class SettingsService {
   static final SettingsService _instance = SettingsService._internal();
-  // 宸巶鏋勯犲嚱鏁帮, 返回鍗曚緥实?
+  // 工厂构造函数, 返回单例实例
   factory SettingsService() {
     return _instance;
   }
-  // 绉佹湁鏋勯犲嚱鏁
+  // 私有构造函数
   SettingsService._internal();
   // 设置文件
   static const String _settingsFileName = 'app_settings.json';
@@ -98,7 +98,7 @@ class SettingsService {
     }
   }
 
-  // 鑾峰彇设置文件澶?
+  // 鑾峰彇设置文件大
   Future<int> getSettingsFileSize() async {
     try {
       final filePath = await _getSettingsFilePath();
