@@ -113,12 +113,12 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
           borderRadius: BorderRadius.circular(32),
           boxShadow: [
             BoxShadow(
-              color: Colors.blue.withOpacity(0.3),
+              color: Colors.blue.withValues(alpha: 0.3),
               blurRadius: 25,
               offset: const Offset(0, 15),
             ),
             BoxShadow(
-              color: Colors.purple.withOpacity(0.2),
+              color: Colors.purple.withValues(alpha: 0.2),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -269,7 +269,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: (feature['color'] as Color).withOpacity(0.1),
+                  color: (feature['color'] as Color).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
@@ -492,7 +492,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor.withOpacity(0.1),
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: Theme.of(context).primaryColor),

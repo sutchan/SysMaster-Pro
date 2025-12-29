@@ -92,10 +92,9 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                                 child: Text(item.name[0].toUpperCase()),
                               ),
                               title: Text(item.name),
-                              subtitle: Text(item.executable),
+                              subtitle: Text(item.path),
                               trailing: Switch(
-                                value: _startupItemStates[item.id] ??
-                                    item.isEnabled,
+                                value: _startupItemStates[item.id] ?? item.enabled,
                                 onChanged: (value) {
                                   setState(() {
                                     _startupItemStates[item.id] = value;
