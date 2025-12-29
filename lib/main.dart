@@ -299,9 +299,9 @@ class _MainScreenState extends State<MainScreen> {
       case 3:
         return const DiskManagementPage();
       case 4:
-        return const NetworkMonitorPage();
-      case 5:
         return const ProcessManagerPage();
+      case 5:
+        return const NetworkMonitorPage();
       case 6:
         return const StartupManagerPage();
       case 7:

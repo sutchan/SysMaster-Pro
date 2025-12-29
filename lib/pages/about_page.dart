@@ -1,6 +1,6 @@
 // 文件名: about_page.dart
-// 版本: 1.0.12
-// 更新日期: 2025-12-29 10:00
+// 版本: 1.0.13
+// 更新日期: 2025-12-29 10:30
 // 作者: Trae AI Assistant
 // 描述: SysMaster-Pro 关于页面
 import 'package:flutter/material.dart';
@@ -78,8 +78,6 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
                     _buildAppName(isDark),
                     const SizedBox(height: 12),
                     _buildVersionInfo(isDark),
-                    const SizedBox(height: 40),
-                    _buildFeatureCards(isDark),
                     const SizedBox(height: 40),
                     _buildCopyright(isDark),
                     const SizedBox(height: 24),
@@ -206,100 +204,6 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildFeatureCards(bool isDark) {
-    final features = [
-      {'icon': Icons.speed, 'title': '性能监控', 'desc': '实时监控系统资源', 'color': Colors.blue[500]!},
-      {'icon': Icons.memory, 'title': '内存优化', 'desc': '清理内存提升速度', 'color': Colors.green[500]!},
-      {'icon': Icons.storage, 'title': '磁盘管理', 'desc': '管理磁盘空间', 'color': Colors.orange[500]!},
-      {'icon': Icons.auto_fix_high, 'title': '系统优化', 'desc': '优化系统设置', 'color': Colors.purple[500]!},
-      {'icon': Icons.network_check, 'title': '网络监控', 'desc': '监控网络状态', 'color': Colors.teal[500]!},
-      {'icon': Icons.security, 'title': '安全防护', 'desc': '保护系统安全', 'color': Colors.red[500]!},
-    ];
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 1.1,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-      ),
-      itemCount: features.length,
-      itemBuilder: (context, index) {
-        final feature = features[index];
-        return _buildFeatureCard(feature, isDark);
-      },
-    );
-  }
-
-  Widget _buildFeatureCard(Map<String, dynamic> feature, bool isDark) {
-    return InkWell(
-      onTap: () {
-        // 添加点击效果
-        final color = feature['color'] as Color;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${feature['title']} 功能开发中...'),
-            backgroundColor: color,
-            duration: const Duration(seconds: 1),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Card(
-        elevation: isDark ? 2 : 4,
-        color: isDark ? Colors.grey[800] : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: isDark ? Colors.grey[700]! : Colors.grey[200]!,
-            width: 1,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: (feature['color'] as Color).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(
-                  feature['icon'] as IconData,
-                  size: 32,
-                  color: feature['color'] as Color,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                feature['title'] as String,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                feature['desc'] as String,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isDark ? Colors.grey[400] : Colors.grey[500],
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
