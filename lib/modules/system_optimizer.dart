@@ -8,6 +8,7 @@ import 'dart:io';
 import '../models/system_optimization.dart';
 import '../models/system_cleanup.dart';
 import '../models/cleanup_history.dart' show CleanupLevel;
+import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
 import '../modules/startup_manager.dart';
 import '../services/memory_cleanup_service.dart';
@@ -471,7 +472,12 @@ class SystemOptimizer {
       // Get all suggestions first
       final suggestions = await getOptimizationSuggestions();
       final suggestion = suggestions.firstWhere((s) => s.id == suggestionId,
-          orElse: () => throw Exception('Suggestion not found'));
+          orElse: () => throw CustomError(
+                type: ErrorType.dataParsing,
+                message: '优化建议未找到',
+                location: 'SystemOptimizer.getOptimizationSuggestion',
+                solution: '请检查建议ID是否正确',
+              ));
       // Apply specific optimization based on suggestion category
       switch (suggestion.category) {
         case 'startup':

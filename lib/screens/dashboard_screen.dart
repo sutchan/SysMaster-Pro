@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
 import '../modules/performance_monitor.dart';
 import '../modules/disk_space_analyzer.dart';
+import '../modules/log_manager.dart';
 import '../widgets/card_widget.dart';
 import '../models/system_info.dart';
 
@@ -28,6 +29,9 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   /// 磁盘空间分析器实例
   final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
+
+  /// 日志管理器实例
+  final LogManager _logManager = LogManager();
 
   /// 系统信息
   SystemOverview? _systemInfo;
@@ -88,7 +92,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         }
       });
     } catch (e) {
-      print('加载仪表盘信息失败: $e');
+      await _logManager.logError('加载仪表盘信息失败: $e', 'DashboardScreen');
     } finally {
       setState(() {
         _isLoading = false;
@@ -243,7 +247,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           color: Colors.green,
           onTap: () {
             // 跳转到内存优化页面
-            print('跳转到内存优化页面');
+            await _logManager.logInfo('跳转到内存优化页面', 'DashboardScreen');
           },
         ),
         _buildActionCard(
@@ -252,7 +256,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           color: Colors.blue,
           onTap: () {
             // 跳转到系统优化页面
-            print('跳转到系统优化页面');
+            await _logManager.logInfo('跳转到系统优化页面', 'DashboardScreen');
           },
         ),
         _buildActionCard(
@@ -261,7 +265,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           color: Colors.orange,
           onTap: () {
             // 跳转到性能监控页面
-            print('跳转到性能监控页面');
+            await _logManager.logInfo('跳转到性能监控页面', 'DashboardScreen');
           },
         ),
         _buildActionCard(
@@ -270,7 +274,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           color: Colors.purple,
           onTap: () {
             // 跳转到磁盘管理页面
-            print('跳转到磁盘管理页面');
+            await _logManager.logInfo('跳转到磁盘管理页面', 'DashboardScreen');
           },
         ),
       ],

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import '../models/network_monitor.dart';
+import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
 
 // 网络监控服务类
@@ -34,7 +35,13 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       if (result.exitCode != 0) {
-        throw Exception('Failed to get network speed: ${result.stderr}');
+        throw CustomError(
+          type: ErrorType.systemApi,
+          message: '获取网络速度失败',
+          details: result.stderr,
+          location: 'NetworkMonitorService.getNetworkSpeed',
+          solution: '请检查网络连接或系统API权限',
+        );
       }
       final json = jsonDecode(result.stdout);
       if (json is List && json.isNotEmpty) {
@@ -115,7 +122,13 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       if (result.exitCode != 0) {
-        throw Exception('Failed to get network connections: ${result.stderr}');
+        throw CustomError(
+          type: ErrorType.systemApi,
+          message: '获取网络连接失败',
+          details: result.stderr,
+          location: 'NetworkMonitorService.getNetworkConnections',
+          solution: '请检查网络连接或系统API权限',
+        );
       }
       final lines = result.stdout.split('\n');
       final connections = <NetworkConnection>[];
@@ -140,8 +153,10 @@ class NetworkMonitorService {
             'tasklist',
             ['/FI', 'PID eq $processId', '/FO', 'CSV', '/NH'],
           );
-          if (processResult.exitCode == 0 && processResult.stdout.toString().isNotEmpty) {
-            final processLine = processResult.stdout.toString().trim().split(',');
+          if (processResult.exitCode == 0 &&
+              processResult.stdout.toString().isNotEmpty) {
+            final processLine =
+                processResult.stdout.toString().trim().split(',');
             if (processLine.isNotEmpty) {
               processName = processLine[0].replaceAll('"', '');
             }
@@ -207,7 +222,13 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       if (result.exitCode != 0) {
-        throw Exception('Failed to get network adapters: ${result.stderr}');
+        throw CustomError(
+          type: ErrorType.systemApi,
+          message: '获取网络适配器失败',
+          details: result.stderr,
+          location: 'NetworkMonitorService.getNetworkAdapters',
+          solution: '请检查网络连接或系统API权限',
+        );
       }
       final json = jsonDecode(result.stdout);
       final adapters = <NetworkAdapter>[];
@@ -347,7 +368,13 @@ class NetworkMonitorService {
         ['-ano'],
       );
       if (result.exitCode != 0) {
-        throw Exception('Failed to get port occupancies: ${result.stderr}');
+        throw CustomError(
+          type: ErrorType.systemApi,
+          message: '获取端口占用情况失败',
+          details: result.stderr,
+          location: 'NetworkMonitorService.getPortOccupancies',
+          solution: '请检查系统API权限或防火墙设置',
+        );
       }
       final output = result.stdout.toString();
       final lines = output.split('\n');

@@ -6,6 +6,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import '../utils/custom_error.dart';
 
 /// 清理级别枚举
 enum CleanupLevel {
@@ -1245,7 +1246,14 @@ class MemoryCleanupService {
       ];
 
       final result = await Process.run('schtasks', args, runInShell: true);
-      if (result.exitCode != 0) throw Exception(result.stderr);
+      if (result.exitCode != 0)
+        throw CustomError(
+          type: ErrorType.systemApi,
+          message: '执行内存清理失败',
+          details: result.stderr,
+          location: 'MemoryCleaner.cleanupMemory',
+          solution: '请检查系统权限或关闭占用内存的进程',
+        );
 
       // 若启用且非开机启动，再创建开机触发器
       if (settings.enabled && !settings.runAtStartup) {

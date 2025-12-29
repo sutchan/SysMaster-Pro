@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import '../utils/custom_error.dart';
 
 // 任务状态枚举
 enum TaskStatus {
@@ -375,7 +376,12 @@ class ScheduledTaskService {
   Future<ScheduledTaskDetail> getTaskDetail(String taskId) async {
     final tasks = await getTasks();
     final task = tasks.firstWhere((t) => t.id == taskId,
-        orElse: () => throw Exception('Task not found'));
+        orElse: () => throw CustomError(
+              type: ErrorType.dataParsing,
+              message: '任务未找到',
+              location: 'ScheduledTaskManager.getTaskById',
+              solution: '请检查任务ID是否正确',
+            ));
 
     await _loadExecutionHistory(taskId);
     final history = _executionHistory[taskId] ?? [];
@@ -658,7 +664,7 @@ class TaskSchedulerService {
       case TriggerType.oneTime:
         return config.parameters.containsKey('date') &&
             (config.parameters.containsKey('hour') &&
-                config.parameters.containsKey('minute') ||
+                    config.parameters.containsKey('minute') ||
                 config.parameters.containsKey('timeOfDay'));
       case TriggerType.daily:
         return config.parameters.containsKey('hour') &&
@@ -666,13 +672,13 @@ class TaskSchedulerService {
             config.parameters.containsKey('timeOfDay');
       case TriggerType.weekly:
         return (config.parameters.containsKey('hour') &&
-                config.parameters.containsKey('minute') ||
+                    config.parameters.containsKey('minute') ||
                 config.parameters.containsKey('timeOfWeek')) &&
             config.parameters.containsKey('dayOfWeek');
       case TriggerType.monthly:
         return config.parameters.containsKey('dayOfMonth') &&
             (config.parameters.containsKey('hour') &&
-                config.parameters.containsKey('minute') ||
+                    config.parameters.containsKey('minute') ||
                 config.parameters.containsKey('timeOfDay'));
       case TriggerType.interval:
         return config.parameters.containsKey('intervalMinutes') &&
@@ -770,6 +776,11 @@ class TaskSchedulerService {
     _schedulerTimer?.cancel();
     _schedulerTimer = null;
     return true;
+  }
+
+  // 专用的资源释放方法
+  Future<void> dispose() async {
+    await stopScheduler();
   }
 
   void _checkScheduledTasks() {

@@ -6,6 +6,7 @@
 import 'dart:io';
 import 'package:path/path.dart' as path;
 import '../models/disk_info.dart';
+import '../utils/custom_error.dart';
 
 // 磁盘分析操作的进度回调
 typedef ProgressCallback = void Function(int current, int total, String status);
@@ -27,7 +28,13 @@ class DiskAnalyzerService {
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception('目录不存在 $directoryPath');
+      throw CustomError(
+        type: ErrorType.fileOperation,
+        message: '目录不存在',
+        details: directoryPath,
+        location: 'DiskAnalyzerService.analyzeDirectory',
+        solution: '请检查目录路径是否正确或文件系统权限',
+      );
     }
     int totalFiles = 0;
     int processedFiles = 0;
@@ -97,7 +104,13 @@ class DiskAnalyzerService {
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception('目录不存在 $directoryPath');
+      throw CustomError(
+        type: ErrorType.fileOperation,
+        message: '目录不存在',
+        details: directoryPath,
+        location: 'DiskAnalyzerService.findLargeFiles',
+        solution: '请检查目录路径是否正确或文件系统权限',
+      );
     }
     List<LargeFile> largeFiles = [];
     int totalFiles = 0;
@@ -164,7 +177,13 @@ class DiskAnalyzerService {
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception('目录不存在 $directoryPath');
+      throw CustomError(
+        type: ErrorType.fileOperation,
+        message: '目录不存在',
+        details: directoryPath,
+        location: 'DiskAnalyzerService.findDuplicateFiles',
+        solution: '请检查目录路径是否正确或文件系统权限',
+      );
     }
     // 收集所有文件
     List<LargeFile> allFiles = [];
@@ -251,7 +270,13 @@ class DiskAnalyzerService {
       {ProgressCallback? progressCallback}) async {
     final directory = Directory(directoryPath);
     if (!directory.existsSync()) {
-      throw Exception('目录不存在 $directoryPath');
+      throw CustomError(
+        type: ErrorType.fileOperation,
+        message: '目录不存在',
+        details: directoryPath,
+        location: 'DiskAnalyzerService.analyzeFileTypes',
+        solution: '请检查目录路径是否正确或文件系统权限',
+      );
     }
     // 文件扩展名到类型分类的映射
     Map<String, FileTypeCategory> extensionCategoryMap = {

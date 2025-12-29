@@ -25,9 +25,32 @@ class DiskSpaceAnalyzer {
   }
 
   // Get disk information for all drives
-  Future<List<DiskInfo>> getDiskInfo() async {
+  Future<List<DiskInfo>> getDiskInfo({bool simulate = false}) async {
     await _logManager.logInfo(
         'Getting disk information...', 'DiskSpaceAnalyzer');
+    
+    if (simulate) {
+      // 模拟返回磁盘列表
+      return [
+        DiskInfo(
+          driveLetter: 'C:',
+          name: '系统盘',
+          fileSystem: 'NTFS',
+          totalSize: 1000000000000, // 1TB
+          usedSize: 500000000000,   // 500GB
+          freeSize: 500000000000,   // 500GB
+        ),
+        DiskInfo(
+          driveLetter: 'D:',
+          name: '数据盘',
+          fileSystem: 'NTFS',
+          totalSize: 2000000000000, // 2TB
+          usedSize: 1000000000000,  // 1TB
+          freeSize: 1000000000000,  // 1TB
+        ),
+      ];
+    }
+    
     final List<DiskInfo> disks = [];
     try {
       // Get all logical drives

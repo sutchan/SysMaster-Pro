@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
+import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
 
 // 系统清理服务类
@@ -567,7 +568,13 @@ class SystemCleaner {
           freeSize: freeSize,
         );
       } else {
-        throw Exception('Failed to get disk usage: ${result.stderr}');
+        throw CustomError(
+          type: ErrorType.systemApi,
+          message: '获取磁盘使用情况失败',
+          details: result.stderr,
+          location: 'SystemCleaner.getDiskUsage',
+          solution: '请检查系统API权限或磁盘连接',
+        );
       }
     } catch (e) {
       await _logManager.logError(
