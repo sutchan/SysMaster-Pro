@@ -137,14 +137,14 @@ class DiskSpaceAnalyzer {
       // In a real application, you would recursively scan the drive for large files
       return [
         LargeFile(
-          path: r'${driveLetter}\Windows\System32\ntoskrnl.exe',
+          path: '${driveLetter}\Windows\System32\ntoskrnl.exe',
           name: 'ntoskrnl.exe',
           size: 10000000, // 10MB
           modifiedTime: DateTime.now().subtract(const Duration(days: 30)),
         ),
         LargeFile(
           path:
-              r'${driveLetter}\Program Files\Microsoft Office\Office16\WINWORD.EXE',
+              '${driveLetter}\Program Files\Microsoft Office\Office16\WINWORD.EXE',
           name: 'WINWORD.EXE',
           size: 20000000, // 20MB
           modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
