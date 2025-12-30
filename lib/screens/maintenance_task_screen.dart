@@ -159,7 +159,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<MaintenanceTaskType>(
-                value: selectedType,
+                initialValue: selectedType,
                 decoration: const InputDecoration(
                   labelText: '任务类型',
                   border: OutlineInputBorder(),
@@ -176,7 +176,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<int>(
-                value: selectedPriority,
+                initialValue: selectedPriority,
                 decoration: const InputDecoration(
                   labelText: '优先级',
                   border: OutlineInputBorder(),

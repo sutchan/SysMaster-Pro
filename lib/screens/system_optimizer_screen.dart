@@ -203,13 +203,16 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
     final level = VisualEffectsLevel.values.firstWhere(
         (e) => e.toString().split('.').last == title.replaceAll(' ', '').toLowerCase(),
         orElse: () => VisualEffectsLevel.full);
+    final isSelected = current == level;
     return RadioListTile<VisualEffectsLevel>(
       title: Text(title),
       subtitle: Text(subtitle),
       value: level,
-      groupValue: current,
+      selected: isSelected,
       onChanged: (value) {
-        if (value != null) _applyVisualEffects(value);
+        if (value != null) {
+          _applyVisualEffects(value);
+        }
       },
     );
   }

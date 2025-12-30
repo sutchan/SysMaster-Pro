@@ -288,15 +288,15 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
           value: option['value'] as String,
-          groupValue: _currentSettings.themeMode,
-          onChanged: (value) {
-            setState(() {
-              _currentSettings =
-                  _currentSettings.copyWith(themeMode: value ?? 'system');
-            });
-          },
           selected: isSelected,
           activeColor: Theme.of(context).colorScheme.primary,
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                _currentSettings = _currentSettings.copyWith(themeMode: value);
+              });
+            }
+          },
         );
       }).toList(),
     );
@@ -321,15 +321,15 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
           value: option['value'] as String,
-          groupValue: _currentSettings.language,
-          onChanged: (value) {
-            setState(() {
-              _currentSettings =
-                  _currentSettings.copyWith(language: value ?? 'zh');
-            });
-          },
           selected: isSelected,
           activeColor: Theme.of(context).colorScheme.primary,
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                _currentSettings = _currentSettings.copyWith(language: value);
+              });
+            }
+          },
         );
       }).toList(),
     );
@@ -432,7 +432,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: _currentSettings.autoStart,
                   onChanged: (value) {
                     setState(() {
-                      _currentSettings = _currentSettings.copyWith(autoStart: value);
+                      _currentSettings =
+                          _currentSettings.copyWith(autoStart: value);
                     });
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
@@ -445,7 +446,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: _currentSettings.realTimeMonitoring,
                   onChanged: (value) {
                     setState(() {
-                      _currentSettings = _currentSettings.copyWith(realTimeMonitoring: value);
+                      _currentSettings =
+                          _currentSettings.copyWith(realTimeMonitoring: value);
                     });
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
@@ -458,7 +460,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: _currentSettings.performanceTipsEnabled,
                   onChanged: (value) {
                     setState(() {
-                      _currentSettings = _currentSettings.copyWith(performanceTipsEnabled: value);
+                      _currentSettings = _currentSettings.copyWith(
+                          performanceTipsEnabled: value);
                     });
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
@@ -490,7 +493,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: _currentSettings.autoCleanupEnabled,
                   onChanged: (value) {
                     setState(() {
-                      _currentSettings = _currentSettings.copyWith(autoCleanupEnabled: value);
+                      _currentSettings =
+                          _currentSettings.copyWith(autoCleanupEnabled: value);
                     });
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
@@ -513,8 +517,9 @@ class _SettingsPageState extends State<SettingsPage> {
                               if (_currentSettings.autoCleanupInterval > 1) {
                                 setState(() {
                                   _currentSettings = _currentSettings.copyWith(
-                                    autoCleanupInterval: _currentSettings.autoCleanupInterval - 1
-                                  );
+                                      autoCleanupInterval:
+                                          _currentSettings.autoCleanupInterval -
+                                              1);
                                 });
                               }
                             },
@@ -529,8 +534,9 @@ class _SettingsPageState extends State<SettingsPage> {
                               if (_currentSettings.autoCleanupInterval < 30) {
                                 setState(() {
                                   _currentSettings = _currentSettings.copyWith(
-                                    autoCleanupInterval: _currentSettings.autoCleanupInterval + 1
-                                  );
+                                      autoCleanupInterval:
+                                          _currentSettings.autoCleanupInterval +
+                                              1);
                                 });
                               }
                             },
@@ -561,7 +567,8 @@ class _SettingsPageState extends State<SettingsPage> {
             _resetBehavior();
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const Text('重置默认'),
@@ -812,7 +819,8 @@ class _SettingsPageState extends State<SettingsPage> {
             _resetPerformance();
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const Text('重置默认'),
@@ -894,7 +902,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: _currentSettings.notificationsEnabled,
                   onChanged: (value) {
                     setState(() {
-                      _currentSettings = _currentSettings.copyWith(notificationsEnabled: value);
+                      _currentSettings = _currentSettings.copyWith(
+                          notificationsEnabled: value);
                     });
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
@@ -985,7 +994,8 @@ class _SettingsPageState extends State<SettingsPage> {
             _resetNotification();
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const Text('重置默认'),
@@ -1071,7 +1081,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: _currentSettings.loggingEnabled,
                   onChanged: (value) {
                     setState(() {
-                      _currentSettings = _currentSettings.copyWith(loggingEnabled: value);
+                      _currentSettings =
+                          _currentSettings.copyWith(loggingEnabled: value);
                     });
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
@@ -1109,7 +1120,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       ],
                       onChanged: (value) {
                         setState(() {
-                          _currentSettings = _currentSettings.copyWith(logLevel: value ?? 'info');
+                          _currentSettings = _currentSettings.copyWith(
+                              logLevel: value ?? 'info');
                         });
                       },
                     ),
@@ -1218,7 +1230,8 @@ class _SettingsPageState extends State<SettingsPage> {
             _resetLogging();
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const Text('重置默认'),
@@ -1477,7 +1490,8 @@ class _SettingsPageState extends State<SettingsPage> {
             _resetAdvanced();
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const Text('重置默认'),
