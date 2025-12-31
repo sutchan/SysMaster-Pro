@@ -36,31 +36,53 @@ class NetworkMonitorService {
     try {
       final now = DateTime.now();
       final elapsed = now.difference(_lastUpdateTime).inMilliseconds / 1000.0;
-      // 使用PowerShell获取网络适配器统计信息
-      final result = await Process.run('powershell', [
-        '-Command',
-        'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
-      ]);
-      final output = result.stdout.toString().trim();
-      if (output.isNotEmpty) {
-        // 解析JSON数据
-        final adapters = jsonDecode(output) as List;
-        int totalUploadBytes = 0;
-        int totalDownloadBytes = 0;
-        for (final adapter in adapters) {
-          final adapterMap = adapter as Map<String, dynamic>;
-          totalUploadBytes += adapterMap['SentBytes'] as int;
-          totalDownloadBytes += adapterMap['ReceivedBytes'] as int;
+
+      // 平台特定实现
+      if (Platform.isWindows) {
+        // 使用PowerShell获取网络适配器统计信息
+        final result = await Process.run('powershell', [
+          '-Command',
+          'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
+        ]);
+        final output = result.stdout.toString().trim();
+        if (output.isNotEmpty) {
+          // 解析JSON数据
+          final adapters = jsonDecode(output) as List;
+          int totalUploadBytes = 0;
+          int totalDownloadBytes = 0;
+          for (final adapter in adapters) {
+            final adapterMap = adapter as Map<String, dynamic>;
+            totalUploadBytes += adapterMap['SentBytes'] as int;
+            totalDownloadBytes += adapterMap['ReceivedBytes'] as int;
+          }
+          // 计算速度
+          final uploadSpeed = (_lastUploadBytes == 0)
+              ? 0.0
+              : (totalUploadBytes - _lastUploadBytes) / elapsed / 1024.0;
+          final downloadSpeed = (_lastDownloadBytes == 0)
+              ? 0.0
+              : (totalDownloadBytes - _lastDownloadBytes) / elapsed / 1024.0;
+          _lastUploadBytes = totalUploadBytes;
+          _lastDownloadBytes = totalDownloadBytes;
+          _lastUpdateTime = now;
+          return NetworkSpeed(
+            downloadSpeed: downloadSpeed.toInt(),
+            uploadSpeed: uploadSpeed.toInt(),
+            timestamp: now,
+          );
         }
-        // 计算速度
+      } else {
+        // 非Windows平台默认实现
+        // 这里可以根据不同平台添加相应的实现
+        // 目前返回默认值，模拟速度增长
         final uploadSpeed = (_lastUploadBytes == 0)
             ? 0.0
-            : (totalUploadBytes - _lastUploadBytes) / elapsed / 1024.0;
+            : (1024 * 10) / elapsed / 1024.0; // 模拟10KB/s上传速度
         final downloadSpeed = (_lastDownloadBytes == 0)
             ? 0.0
-            : (totalDownloadBytes - _lastDownloadBytes) / elapsed / 1024.0;
-        _lastUploadBytes = totalUploadBytes;
-        _lastDownloadBytes = totalDownloadBytes;
+            : (1024 * 50) / elapsed / 1024.0; // 模拟50KB/s下载速度
+        _lastUploadBytes += 1024 * 10; // 增加10KB
+        _lastDownloadBytes += 1024 * 50; // 增加50KB
         _lastUpdateTime = now;
         return NetworkSpeed(
           downloadSpeed: downloadSpeed.toInt(),
@@ -68,6 +90,7 @@ class NetworkMonitorService {
           timestamp: now,
         );
       }
+
       // 如果获取失败，返回默认值
       return NetworkSpeed(
         downloadSpeed: 0,
@@ -90,28 +113,39 @@ class NetworkMonitorService {
   // 根据指定时间范围返回网络总流量
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
-      // 使用PowerShell获取网络适配器统计信息
-      final result = await Process.run('powershell', [
-        '-Command',
-        'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
-      ]);
-      final output = result.stdout.toString().trim();
-      if (output.isNotEmpty) {
-        // 解析JSON数据
-        final adapters = jsonDecode(output) as List;
-        int totalUpload = 0;
-        int totalDownload = 0;
-        for (final adapter in adapters) {
-          final adapterMap = adapter as Map<String, dynamic>;
-          totalUpload += adapterMap['SentBytes'] as int;
-          totalDownload += adapterMap['ReceivedBytes'] as int;
+      if (Platform.isWindows) {
+        // 使用PowerShell获取网络适配器统计信息
+        final result = await Process.run('powershell', [
+          '-Command',
+          'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
+        ]);
+        final output = result.stdout.toString().trim();
+        if (output.isNotEmpty) {
+          // 解析JSON数据
+          final adapters = jsonDecode(output) as List;
+          int totalUpload = 0;
+          int totalDownload = 0;
+          for (final adapter in adapters) {
+            final adapterMap = adapter as Map<String, dynamic>;
+            totalUpload += adapterMap['SentBytes'] as int;
+            totalDownload += adapterMap['ReceivedBytes'] as int;
+          }
+          return NetworkTraffic(
+            totalDownload: totalDownload,
+            totalUpload: totalUpload,
+            timestamp: DateTime.now(),
+          );
         }
+      } else {
+        // 非Windows平台默认实现
+        // 模拟返回一些流量数据
         return NetworkTraffic(
-          totalDownload: totalDownload,
-          totalUpload: totalUpload,
+          totalDownload: 1024 * 1024 * 100, // 100MB
+          totalUpload: 1024 * 1024 * 20, // 20MB
           timestamp: DateTime.now(),
         );
       }
+
       // 如果获取失败，返回默认值
       return NetworkTraffic(
         totalDownload: 0,
@@ -134,49 +168,80 @@ class NetworkMonitorService {
   // 返回当前系统所有网络连接信息
   Future<List<NetworkConnection>> getNetworkConnections() async {
     try {
-      // 使用PowerShell鑾峰彇网络杩炴帴信息
-      final result = await Process.run('powershell', [
-        '-Command',
-        'Get-NetTCPConnection | Where-Object { \$_.State -eq "Established" } | Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess | ConvertTo-Json'
-      ]);
-      final output = result.stdout.toString().trim();
-      List<NetworkConnection> connections = [];
-      if (output.isNotEmpty) {
-        final connectionList = jsonDecode(output) as List;
-        for (int i = 0; i < connectionList.length; i++) {
-          final connection = connectionList[i] as Map<String, dynamic>;
-          // 获取进程名
-          String processName = '';
-          try {
-            final processResult = await Process.run('powershell', [
-              '-Command',
-              "Get-Process -Id ${connection['OwningProcess']} | Select-Object Name | ConvertTo-Json"
-            ]);
-            final processOutput = processResult.stdout.toString().trim();
-            if (processOutput.isNotEmpty) {
-              final processInfo =
-                  jsonDecode(processOutput) as Map<String, dynamic>;
-              processName = processInfo['Name'] as String;
+      if (Platform.isWindows) {
+        // 使用PowerShell获取网络连接信息
+        final result = await Process.run('powershell', [
+          '-Command',
+          'Get-NetTCPConnection | Where-Object { \$_.State -eq "Established" } | Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess | ConvertTo-Json'
+        ]);
+        final output = result.stdout.toString().trim();
+        List<NetworkConnection> connections = [];
+        if (output.isNotEmpty) {
+          final connectionList = jsonDecode(output) as List;
+          for (int i = 0; i < connectionList.length; i++) {
+            final connection = connectionList[i] as Map<String, dynamic>;
+            // 获取进程名
+            String processName = '';
+            try {
+              final processResult = await Process.run('powershell', [
+                '-Command',
+                "Get-Process -Id ${connection['OwningProcess']} | Select-Object Name | ConvertTo-Json"
+              ]);
+              final processOutput = processResult.stdout.toString().trim();
+              if (processOutput.isNotEmpty) {
+                final processInfo =
+                    jsonDecode(processOutput) as Map<String, dynamic>;
+                processName = processInfo['Name'] as String;
+              }
+            } catch (e) {
+              processName = 'Unknown';
             }
-          } catch (e) {
-            processName = 'Unknown';
+            connections.add(NetworkConnection(
+              id: (i + 1).toString(),
+              localIp: connection['LocalAddress'] as String,
+              remoteIp: connection['RemoteAddress'] as String,
+              localPort: connection['LocalPort'] as int,
+              remotePort: connection['RemotePort'] as int,
+              protocol: NetworkProtocol.tcp,
+              processName: processName,
+              processId: connection['OwningProcess'] as int,
+              status: ConnectionStatus.established,
+              startTime: DateTime.now().subtract(
+                  const Duration(minutes: 5)), // 暂时使用当前时间减去5分钟，后续将获取真实的连接建立时间
+            ));
           }
-          connections.add(NetworkConnection(
-            id: (i + 1).toString(),
-            localIp: connection['LocalAddress'] as String,
-            remoteIp: connection['RemoteAddress'] as String,
-            localPort: connection['LocalPort'] as int,
-            remotePort: connection['RemotePort'] as int,
-            protocol: NetworkProtocol.tcp,
-            processName: processName,
-            processId: connection['OwningProcess'] as int,
-            status: ConnectionStatus.established,
-            startTime: DateTime.now().subtract(
-                const Duration(minutes: 5)), // 暂时使用当前时间减去5分钟，后续将获取真实的连接建立时间
-          ));
         }
+        return connections;
+      } else {
+        // 非Windows平台默认实现
+        // 返回模拟的连接列表
+        return [
+          NetworkConnection(
+            id: '1',
+            localIp: '127.0.0.1',
+            remoteIp: '127.0.0.1',
+            localPort: 12345,
+            remotePort: 8080,
+            protocol: NetworkProtocol.tcp,
+            processName: 'SimulatedProcess',
+            processId: 1234,
+            status: ConnectionStatus.established,
+            startTime: DateTime.now().subtract(const Duration(minutes: 1)),
+          ),
+          NetworkConnection(
+            id: '2',
+            localIp: '192.168.1.100',
+            remoteIp: '8.8.8.8',
+            localPort: 54321,
+            remotePort: 53,
+            protocol: NetworkProtocol.udp,
+            processName: 'SimulatedDNS',
+            processId: 5678,
+            status: ConnectionStatus.established,
+            startTime: DateTime.now().subtract(const Duration(minutes: 3)),
+          ),
+        ];
       }
-      return connections;
     } catch (e) {
       final logManager = LogManager();
       await logManager.logError('获取网络连接错误: $e', 'NetworkMonitorService');
@@ -189,82 +254,116 @@ class NetworkMonitorService {
   // 返回当前系统所有网络适配器信息
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
-      // 使用PowerShell获取网络适配器信息
-      final result = await Process.run('powershell', [
-        '-Command',
-        'Get-NetAdapter | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, MediaType | ConvertTo-Json'
-      ]);
-      final output = result.stdout.toString().trim();
-      List<NetworkAdapter> adapters = [];
-      if (output.isNotEmpty) {
-        final adapterList = jsonDecode(output) as List;
-        for (int i = 0; i < adapterList.length; i++) {
-          final adapter = adapterList[i] as Map<String, dynamic>;
-          // 获取IP地址信息
-          final ipResult = await Process.run('powershell', [
-            '-Command',
-            "Get-NetIPAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object IPAddress, PrefixLength | ConvertTo-Json"
-          ]);
-          final ipOutput = ipResult.stdout.toString().trim();
-          List<String> ipAddresses = [];
-          String subnetMask = '';
-          if (ipOutput.isNotEmpty) {
-            final ipInfo = jsonDecode(ipOutput) as Map<String, dynamic>;
-            ipAddresses.add(ipInfo['IPAddress'] as String);
-            // 计算子网掩码
-            final prefixLength = ipInfo['PrefixLength'] as int;
-            final mask = List.filled(32, 0);
-            for (int j = 0; j < prefixLength; j++) {
-              mask[j] = 1;
+      if (Platform.isWindows) {
+        // 使用PowerShell获取网络适配器信息
+        final result = await Process.run('powershell', [
+          '-Command',
+          'Get-NetAdapter | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, MediaType | ConvertTo-Json'
+        ]);
+        final output = result.stdout.toString().trim();
+        List<NetworkAdapter> adapters = [];
+        if (output.isNotEmpty) {
+          final adapterList = jsonDecode(output) as List;
+          for (int i = 0; i < adapterList.length; i++) {
+            final adapter = adapterList[i] as Map<String, dynamic>;
+            // 获取IP地址信息
+            final ipResult = await Process.run('powershell', [
+              '-Command',
+              "Get-NetIPAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object IPAddress, PrefixLength | ConvertTo-Json"
+            ]);
+            final ipOutput = ipResult.stdout.toString().trim();
+            List<String> ipAddresses = [];
+            String subnetMask = '';
+            if (ipOutput.isNotEmpty) {
+              final ipInfo = jsonDecode(ipOutput) as Map<String, dynamic>;
+              ipAddresses.add(ipInfo['IPAddress'] as String);
+              // 计算子网掩码
+              final prefixLength = ipInfo['PrefixLength'] as int;
+              final mask = List.filled(32, 0);
+              for (int j = 0; j < prefixLength; j++) {
+                mask[j] = 1;
+              }
+              subnetMask =
+                  '${mask.sublist(0, 8).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(8, 16).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(16, 24).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(24, 32).fold(0, (a, b) => (a << 1) | b)}';
             }
-            subnetMask =
-                '${mask.sublist(0, 8).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(8, 16).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(16, 24).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(24, 32).fold(0, (a, b) => (a << 1) | b)}';
+            // 获取默认网关
+            final gatewayResult = await Process.run('powershell', [
+              '-Command',
+              "Get-NetRoute -InterfaceAlias '${adapter['Name']}' -DestinationPrefix '0.0.0.0/0' | Select-Object NextHop | ConvertTo-Json"
+            ]);
+            final gatewayOutput = gatewayResult.stdout.toString().trim();
+            String defaultGateway = '';
+            if (gatewayOutput.isNotEmpty) {
+              final gatewayInfo =
+                  jsonDecode(gatewayOutput) as Map<String, dynamic>;
+              defaultGateway = gatewayInfo['NextHop'] as String;
+            }
+            // 获取DNS服务器
+            final dnsResult = await Process.run('powershell', [
+              '-Command',
+              "Get-DnsClientServerAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object ServerAddresses | ConvertTo-Json"
+            ]);
+            final dnsOutput = dnsResult.stdout.toString().trim();
+            List<String> dnsServers = [];
+            if (dnsOutput.isNotEmpty) {
+              final dnsInfo = jsonDecode(dnsOutput) as Map<String, dynamic>;
+              dnsServers =
+                  List<String>.from(dnsInfo['ServerAddresses'] as List);
+            }
+            adapters.add(NetworkAdapter(
+              id: (i + 1).toString(),
+              name: adapter['Name'] as String,
+              description: adapter['InterfaceDescription'] as String,
+              macAddress: adapter['MacAddress'] as String,
+              ipAddresses: ipAddresses,
+              subnetMask: subnetMask,
+              defaultGateway: defaultGateway,
+              dnsServers: dnsServers,
+              status: adapter['Status'] == 'Up'
+                  ? AdapterStatus.enabled
+                  : AdapterStatus.disabled,
+              speed: int.tryParse((adapter['LinkSpeed'] as String)
+                      .replaceAll(RegExp(r'[^0-9]'), '')) ??
+                  0,
+              isWireless: (adapter['MediaType'] as String).contains('Wireless')
+                  ? true
+                  : false,
+            ));
           }
-          // 获取默认网关
-          final gatewayResult = await Process.run('powershell', [
-            '-Command',
-            "Get-NetRoute -InterfaceAlias '${adapter['Name']}' -DestinationPrefix '0.0.0.0/0' | Select-Object NextHop | ConvertTo-Json"
-          ]);
-          final gatewayOutput = gatewayResult.stdout.toString().trim();
-          String defaultGateway = '';
-          if (gatewayOutput.isNotEmpty) {
-            final gatewayInfo =
-                jsonDecode(gatewayOutput) as Map<String, dynamic>;
-            defaultGateway = gatewayInfo['NextHop'] as String;
-          }
-          // 获取DNS服务器
-          final dnsResult = await Process.run('powershell', [
-            '-Command',
-            "Get-DnsClientServerAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object ServerAddresses | ConvertTo-Json"
-          ]);
-          final dnsOutput = dnsResult.stdout.toString().trim();
-          List<String> dnsServers = [];
-          if (dnsOutput.isNotEmpty) {
-            final dnsInfo = jsonDecode(dnsOutput) as Map<String, dynamic>;
-            dnsServers = List<String>.from(dnsInfo['ServerAddresses'] as List);
-          }
-          adapters.add(NetworkAdapter(
-            id: (i + 1).toString(),
-            name: adapter['Name'] as String,
-            description: adapter['InterfaceDescription'] as String,
-            macAddress: adapter['MacAddress'] as String,
-            ipAddresses: ipAddresses,
-            subnetMask: subnetMask,
-            defaultGateway: defaultGateway,
-            dnsServers: dnsServers,
-            status: adapter['Status'] == 'Up'
-                ? AdapterStatus.enabled
-                : AdapterStatus.disabled,
-            speed: int.tryParse((adapter['LinkSpeed'] as String)
-                    .replaceAll(RegExp(r'[^0-9]'), '')) ??
-                0,
-            isWireless: (adapter['MediaType'] as String).contains('Wireless')
-                ? true
-                : false,
-          ));
         }
+        return adapters;
+      } else {
+        // 非Windows平台默认实现
+        // 返回模拟的适配器列表
+        return [
+          NetworkAdapter(
+            id: '1',
+            name: 'Ethernet',
+            description: 'Simulated Ethernet Adapter',
+            macAddress: '00:11:22:33:44:55',
+            ipAddresses: ['192.168.1.100'],
+            subnetMask: '255.255.255.0',
+            defaultGateway: '192.168.1.1',
+            dnsServers: ['8.8.8.8', '8.8.4.4'],
+            status: AdapterStatus.enabled,
+            speed: 1000000000, // 1Gbps
+            isWireless: false,
+          ),
+          NetworkAdapter(
+            id: '2',
+            name: 'Wi-Fi',
+            description: 'Simulated Wireless Adapter',
+            macAddress: 'AA:BB:CC:DD:EE:FF',
+            ipAddresses: ['192.168.1.101'],
+            subnetMask: '255.255.255.0',
+            defaultGateway: '192.168.1.1',
+            dnsServers: ['8.8.8.8', '8.8.4.4'],
+            status: AdapterStatus.disabled,
+            speed: 54000000, // 54Mbps
+            isWireless: true,
+          ),
+        ];
       }
-      return adapters;
     } catch (e) {
       final logManager = LogManager();
       await logManager.logError('获取网络适配器错误: $e', 'NetworkMonitorService');
