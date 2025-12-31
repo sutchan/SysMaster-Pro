@@ -397,4 +397,40 @@ if (Platform.isWindows) {
 
 ## 9. 错误处理
 
-所有服务方法都包含错误处理，确保在发生异常时
+所有服务方法都包含错误处理，确保在发生异常时返回合理的默认值，不会导致应用崩溃：
+
+```dart
+try {
+  // 实现逻辑
+} catch (e) {
+  // 错误处理
+  return defaultValue;
+}
+```
+
+## 10. 版本兼容性
+
+| API 版本 | 支持的 SysMaster-Pro 版本 |
+|---------|--------------------------|
+| 1.0.0 | 1.1.0+1 及以上 |
+
+## 11. 变更记录
+
+| 版本 | 日期 | 变更内容 |
+|------|------|---------|
+| 1.0.0 | 2025-12-31 | 初始版本，包含核心服务 API 文档 |
+
+## 12. 联系方式
+
+如有 API 相关问题或建议，请通过以下方式反馈：
+
+- **GitHub Issues**: [https://github.com/sutchan/SysMaster-Pro/issues](https://github.com/sutchan/SysMaster-Pro/issues)
+- **电子邮件**: dev@sysmaster.pro
+
+## 13. 许可证
+
+本 API 文档采用 [MIT 许可证](https://opensource.org/licenses/MIT) 发布。
+
+---
+
+**SysMaster-Pro API 文档** - 让开发更简单、更高效！
