@@ -649,14 +649,14 @@ class MemoryMonitorService {
   /// 获取内存详细信息
   Future<MemoryDetails> getMemoryDetails({bool simulate = false}) async {
     if (simulate) {
-      // 模拟返回内存详细信息
+      // 模拟返回内存详细信息，使用常量值减少对象创建
       return MemoryDetails(
         modules: [
           MemoryModule(
             manufacturer: 'Kingston',
             partNumber: 'KVR2666D4/8G',
             serialNumber: '123456789',
-            capacity: 8 * 1024 * 1024 * 1024, // 8GB
+            capacity: 8589934592, // 8GB（直接使用常量值，避免重复计算）
             speed: 2666,
             type: 'DDR4',
             formFactor: 'DIMM',
@@ -665,7 +665,7 @@ class MemoryMonitorService {
             manufacturer: 'Kingston',
             partNumber: 'KVR2666D4/8G',
             serialNumber: '987654321',
-            capacity: 8 * 1024 * 1024 * 1024, // 8GB
+            capacity: 8589934592, // 8GB
             speed: 2666,
             type: 'DDR4',
             formFactor: 'DIMM',
@@ -680,17 +680,36 @@ class MemoryMonitorService {
         ),
         performanceCounters: MemoryPerformanceCounters(
           pageFaultsPerSec: 0.5,
-          availableBytes: 8 * 1024 * 1024 * 1024.0, // 8GB
-          committedBytes: 8 * 1024 * 1024 * 1024.0, // 8GB
+          availableBytes: 8589934592.0, // 8GB
+          committedBytes: 8589934592.0, // 8GB
           committedBytesInUse: 50.0,
-          cacheBytes: 2 * 1024 * 1024 * 1024.0, // 2GB
-          poolNonpagedBytes: 256 * 1024 * 1024.0, // 256MB
-          poolPagedBytes: 512 * 1024 * 1024.0, // 512MB
+          cacheBytes: 2147483648.0, // 2GB
+          poolNonpagedBytes: 268435456.0, // 256MB
+          poolPagedBytes: 536870912.0, // 512MB
         ),
-        physicalMemory: 16 * 1024 * 1024 * 1024, // 16GB
-        virtualMemory: 4 * 1024 * 1024 * 1024, // 4GB
+        physicalMemory: 17179869184, // 16GB
+        virtualMemory: 4294967296, // 4GB
       );
     }
+    // 预创建默认值，避免重复创建对象
+    final defaultPageFileSettings = PageFileSettings(
+      driveLetter: 'C:',
+      initialSize: 0,
+      maximumSize: 0,
+      isSystemManaged: true,
+      isAutomatic: true,
+    );
+
+    final defaultPerfCounters = MemoryPerformanceCounters(
+      pageFaultsPerSec: 0.0,
+      availableBytes: 0.0,
+      committedBytes: 0.0,
+      committedBytesInUse: 0.0,
+      cacheBytes: 0.0,
+      poolNonpagedBytes: 0.0,
+      poolPagedBytes: 0.0,
+    );
+
     try {
       // 获取内存模块信息
       final modules = <MemoryModule>[];
@@ -743,6 +762,7 @@ class MemoryMonitorService {
       }
 
       // 获取分页文件设置
+      PageFileSettings pageFileSettings = defaultPageFileSettings;
       final pageFileResult = await Process.run(
         'wmic',
         [
@@ -754,7 +774,6 @@ class MemoryMonitorService {
         runInShell: true,
       );
 
-      final pageFileSettingsList = <PageFileSettings>[];
       if (pageFileResult.exitCode == 0) {
         final pageFileOutput = pageFileResult.stdout.toString();
         final pageFileLines = pageFileOutput.split('\n');
@@ -770,13 +789,15 @@ class MemoryMonitorService {
               final initialSize = int.tryParse(parts[2]) ?? 0;
               final maximumSize = int.tryParse(parts[3]) ?? 0;
 
-              pageFileSettingsList.add(PageFileSettings(
+              pageFileSettings = PageFileSettings(
                 driveLetter: driveLetter,
                 initialSize: initialSize,
                 maximumSize: maximumSize,
                 isSystemManaged: initialSize == 0 && maximumSize == 0,
                 isAutomatic: true, // 简化处理
-              ));
+              );
+              // 只取第一个分页文件设置
+              break;
             } catch (e) {
               // 跳过解析失败的分页文件
               continue;
@@ -784,17 +805,6 @@ class MemoryMonitorService {
           }
         }
       }
-
-      // 使用第一个分页文件设置或默认值
-      final pageFileSettings = pageFileSettingsList.isNotEmpty
-          ? pageFileSettingsList[0]
-          : PageFileSettings(
-              driveLetter: 'C:',
-              initialSize: 0,
-              maximumSize: 0,
-              isSystemManaged: true,
-              isAutomatic: true,
-            );
 
       // 获取物理内存和虚拟内存总量
       final memoryUsage = await getMemoryUsage(simulate: simulate);
@@ -821,25 +831,11 @@ class MemoryMonitorService {
       // 处理异常
       print('获取内存详细信息失败: $e');
 
-      // 返回默认值
+      // 返回默认值，使用预创建的对象
       return MemoryDetails(
         modules: [],
-        pageFileSettings: PageFileSettings(
-          driveLetter: 'C:',
-          initialSize: 0,
-          maximumSize: 0,
-          isSystemManaged: true,
-          isAutomatic: true,
-        ),
-        performanceCounters: MemoryPerformanceCounters(
-          pageFaultsPerSec: 0.0,
-          availableBytes: 0.0,
-          committedBytes: 0.0,
-          committedBytesInUse: 0.0,
-          cacheBytes: 0.0,
-          poolNonpagedBytes: 0.0,
-          poolPagedBytes: 0.0,
-        ),
+        pageFileSettings: defaultPageFileSettings,
+        performanceCounters: defaultPerfCounters,
         physicalMemory: 0,
         virtualMemory: 0,
       );
@@ -850,28 +846,29 @@ class MemoryMonitorService {
   Future<List<ProcessMemoryUsage>> getProcessMemoryUsage(
       {bool simulate = false}) async {
     if (simulate) {
-      // 模拟返回进程内存使用列表
+      // 模拟返回进程内存使用列表，使用常量值减少对象创建
       return [
         ProcessMemoryUsage(
           pid: 1234,
           processName: 'test.exe',
-          privateMemorySize: 1024 * 1024 * 1024, // 1GB
-          workingSetSize: 512 * 1024 * 1024, // 512MB
-          peakWorkingSetSize: 768 * 1024 * 1024, // 768MB
-          pageFileSize: 256 * 1024 * 1024, // 256MB
-          peakPageFileSize: 512 * 1024 * 1024, // 512MB
+          privateMemorySize: 1073741824, // 1GB（直接使用常量值，避免重复计算）
+          workingSetSize: 536870912, // 512MB
+          peakWorkingSetSize: 805306368, // 768MB
+          pageFileSize: 268435456, // 256MB
+          peakPageFileSize: 536870912, // 512MB
         ),
         ProcessMemoryUsage(
           pid: 5678,
           processName: 'explorer.exe',
-          privateMemorySize: 256 * 1024 * 1024, // 256MB
-          workingSetSize: 128 * 1024 * 1024, // 128MB
-          peakWorkingSetSize: 192 * 1024 * 1024, // 192MB
-          pageFileSize: 64 * 1024 * 1024, // 64MB
-          peakPageFileSize: 128 * 1024 * 1024, // 128MB
+          privateMemorySize: 268435456, // 256MB
+          workingSetSize: 134217728, // 128MB
+          peakWorkingSetSize: 201326592, // 192MB
+          pageFileSize: 67108864, // 64MB
+          peakPageFileSize: 134217728, // 128MB
         ),
       ];
     }
+
     try {
       // 使用 WMI 查询获取进程内存使用列表
       final result = await Process.run(
@@ -899,7 +896,13 @@ class MemoryMonitorService {
           if (parts.length >= 7) {
             try {
               final pid = int.tryParse(parts[1]) ?? 0;
+              // 跳过无效进程 ID
+              if (pid <= 0) continue;
+
               final processName = parts[2];
+              // 跳过空进程名
+              if (processName.isEmpty) continue;
+
               final workingSetSize = int.tryParse(parts[3]) ?? 0;
               final peakWorkingSetSize = int.tryParse(parts[4]) ?? 0;
               final pageFileSize = int.tryParse(parts[5]) ?? 0;
@@ -971,9 +974,10 @@ class MemoryCleanupService {
     final startTime = DateTime.now();
     String message = '';
 
+    // 创建 MemoryMonitorService 实例
+    final memoryMonitor = MemoryMonitorService();
     try {
       // 清理前获取内存状态
-      final memoryMonitor = MemoryMonitorService();
       final beforeCleanup =
           await memoryMonitor.getMemoryUsage(simulate: simulate);
 
@@ -1095,6 +1099,9 @@ class MemoryCleanupService {
         endTime: endTime,
         level: level,
       );
+    } finally {
+      // 释放资源
+      memoryMonitor.dispose();
     }
   }
 
