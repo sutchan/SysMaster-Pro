@@ -4,6 +4,7 @@
 // 作者: Sut
 // 功能: 展示维护任务执行结果，支持结果查看和报告导出
 import 'package:flutter/material.dart';
+import '../modules/maintenance_result.dart';
 import '../models/maintenance_result.dart';
 
 class MaintenanceResultScreen extends StatefulWidget {
@@ -11,7 +12,8 @@ class MaintenanceResultScreen extends StatefulWidget {
   const MaintenanceResultScreen({super.key, this.resultId});
 
   @override
-  State<MaintenanceResultScreen> createState() => _MaintenanceResultScreenState();
+  State<MaintenanceResultScreen> createState() =>
+      _MaintenanceResultScreenState();
 }
 
 class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
@@ -77,8 +79,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message), backgroundColor: Colors.green));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.green));
   }
 
   String _formatDuration(Duration duration) {
@@ -156,8 +158,6 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
       _showError('导出失败: $e');
     }
   }
-
-
 
   Future<void> _deleteResult(String resultId) async {
     final confirmed = await _showConfirmDialog('确认删除', '确定要删除此结果吗？');
@@ -300,7 +300,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(_result!.status).withValues(alpha: 0.2),
+                    color:
+                        _getStatusColor(_result!.status).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: _getStatusColor(_result!.status)),
                   ),
@@ -339,8 +340,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
         Icon(icon, color: Colors.blue),
         const SizedBox(height: 4),
         Text(value,
-            style:
-                const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
         Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
       ],
     );
@@ -420,7 +420,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.error, size: 14, color: Colors.red),
+                            const Icon(Icons.error,
+                                size: 14, color: Colors.red),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(taskResult.errorMessage,
@@ -457,7 +458,9 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                 width: 100,
                 child: Text('$key:',
                     style: const TextStyle(
-                        fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold)),
+                        fontSize: 12,
+                        color: Colors.grey,
+                        fontWeight: FontWeight.bold)),
               ),
               Expanded(
                 child: Text(
@@ -525,7 +528,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
               children: const [
                 Icon(Icons.history, size: 64, color: Colors.grey),
                 SizedBox(height: 16),
-                Text('暂无历史记录', style: TextStyle(color: Colors.grey, fontSize: 16)),
+                Text('暂无历史记录',
+                    style: TextStyle(color: Colors.grey, fontSize: 16)),
               ],
             ),
           )
