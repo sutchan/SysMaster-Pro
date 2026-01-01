@@ -6,7 +6,6 @@
 
 import 'package:flutter/material.dart';
 import '../modules/memory_cleaner.dart';
-import '../widgets/card_widget.dart';
 
 /// 内存优化屏幕
 class MemoryOptimizerScreen extends StatefulWidget {
@@ -518,7 +517,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       ),
     );
   }
-  
+
   /// 构建详细信息卡片
   Widget _buildDetailCard({
     required String title,

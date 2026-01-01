@@ -29,4 +29,405 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
   bool _isLoading = false;
 
   @override
-  void init
+  void initState() {
+    super.initState();
+    _loadDiskInfo();
+  }
+
+  /// 加载磁盘信息
+  Future<void> _loadDiskInfo() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final disks = await _diskSpaceAnalyzer.getDiskInfo();
+      setState(() {
+        _disks = disks;
+      });
+    } catch (e) {
+      print('加载磁盘信息失败: $e');
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  /// 格式化字节大小
+  String _formatBytes(int bytes, {int decimals = 2}) {
+    if (bytes == 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+    final i = (log(bytes.abs().toDouble()) / log(k)).floor();
+    return '${(bytes.abs() / pow(k, i).toDouble()).toStringAsFixed(decimals)} ${sizes[i]}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFF1E1E1E),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 标题
+            const Text(
+              '磁盘管理',
+              style: TextStyle(
+                fontSize: 20.0,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16.0),
+
+            // 磁盘使用概览
+            _buildDetailCard(
+              title: '磁盘使用概览',
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _disks != null && _disks!.isNotEmpty
+                      ? Column(
+                          children: [
+                            // 磁盘使用图表
+                            _buildDiskUsageCharts(),
+                            const SizedBox(height: 16.0),
+                            // 磁盘列表
+                            _buildDiskList(),
+                          ],
+                        )
+                      : const Center(child: Text(
+                          '未检测到磁盘',
+                          style: TextStyle(color: Color(0xFFB0B0B0)),
+                        )),
+            ),
+            const SizedBox(height: 16.0),
+
+            // 磁盘管理功能
+            _buildDetailCard(
+              title: '磁盘管理工具',
+              child: GridView.count(
+                shrinkWrap: true,
+                crossAxisCount: 2,
+                crossAxisSpacing: 16.0,
+                mainAxisSpacing: 16.0,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  _buildToolCard(
+                    title: '大文件查找',
+                    icon: Icons.file_download,
+                    color: Colors.blue,
+                    onTap: () {
+                      // 大文件查找功能
+                      print('大文件查找');
+                    },
+                  ),
+                  _buildToolCard(
+                    title: '重复文件检测',
+                    icon: Icons.content_copy,
+                    color: Colors.green,
+                    onTap: () {
+                      // 重复文件检测功能
+                      print('重复文件检测');
+                    },
+                  ),
+                  _buildToolCard(
+                    title: '文件类型分析',
+                    icon: Icons.category,
+                    color: Colors.orange,
+                    onTap: () {
+                      // 文件类型分析功能
+                      print('文件类型分析');
+                    },
+                  ),
+                  _buildToolCard(
+                    title: '磁盘清理',
+                    icon: Icons.cleaning_services,
+                    color: Colors.purple,
+                    onTap: () {
+                      // 磁盘清理功能
+                      print('磁盘清理');
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建磁盘使用图表
+  Widget _buildDiskUsageCharts() {
+    if (_disks == null || _disks!.isEmpty) {
+      return const SizedBox();
+    }
+
+    return SizedBox(
+      height: 300,
+      child: GridView.count(
+        crossAxisCount: 2,
+        crossAxisSpacing: 16.0,
+        mainAxisSpacing: 16.0,
+        physics: const NeverScrollableScrollPhysics(),
+        children: _disks!.take(4).map((disk) {
+          return _buildDiskUsageChart(disk);
+        }).toList(),
+      ),
+    );
+  }
+
+  /// 构建单个磁盘使用图表
+  Widget _buildDiskUsageChart(DiskInfo disk) {
+    final usedPercent = disk.usagePercent;
+    final isHighUsage = usedPercent > 80;
+    final isMediumUsage = usedPercent > 50 && usedPercent <= 80;
+
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2D2D2D),
+        borderRadius: BorderRadius.circular(8.0),
+        border: Border.all(color: const Color(0xFF444444)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            disk.driveLetter,
+            style: const TextStyle(
+              fontSize: 20.0,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 16.0),
+          SizedBox(
+            height: 120,
+            width: 120,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                PieChart(
+                  PieChartData(
+                    sectionsSpace: 0,
+                    centerSpaceRadius: 40,
+                    sections: [
+                      PieChartSectionData(
+                        value: usedPercent,
+                        color: isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : Colors.green,
+                        radius: 40,
+                        showTitle: false,
+                      ),
+                      PieChartSectionData(
+                        value: 100 - usedPercent,
+                        color: const Color(0xFF333333),
+                        radius: 40,
+                        showTitle: false,
+                      ),
+                    ],
+                  ),
+                ),
+                Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '${usedPercent.toStringAsFixed(1)}%',
+                        style: const TextStyle(
+                          fontSize: 24.0,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        '已使用',
+                        style: const TextStyle(
+                          fontSize: 12.0,
+                          color: Color(0xFFB0B0B0),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16.0),
+          Text(
+            '${_formatBytes(disk.usedSize)} / ${_formatBytes(disk.totalSize)}',
+            style: const TextStyle(
+              fontSize: 14.0,
+              color: Color(0xFFB0B0B0),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 构建磁盘列表
+  Widget _buildDiskList() {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _disks!.length,
+      itemBuilder: (context, index) {
+        final disk = _disks![index];
+        final usedPercent = disk.usagePercent;
+        final isHighUsage = usedPercent > 80;
+        final isMediumUsage = usedPercent > 50 && usedPercent <= 80;
+
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12.0),
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: const Color(0xFF2D2D2D),
+            borderRadius: BorderRadius.circular(8.0),
+            border: Border.all(color: const Color(0xFF444444)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${disk.driveLetter} ${disk.name}',
+                    style: const TextStyle(
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    disk.fileSystem,
+                    style: const TextStyle(
+                      fontSize: 14.0,
+                      color: Color(0xFFB0B0B0),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8.0),
+              Text(
+                '${_formatBytes(disk.usedSize)} 已用 / ${_formatBytes(disk.freeSize)} 可用 / ${_formatBytes(disk.totalSize)} 总计',
+                style: const TextStyle(
+                  fontSize: 14.0,
+                  color: Color(0xFFB0B0B0),
+                ),
+              ),
+              const SizedBox(height: 12.0),
+              LinearProgressIndicator(
+                value: usedPercent / 100,
+                backgroundColor: const Color(0xFF333333),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : Colors.green,
+                ),
+                minHeight: 8.0,
+                borderRadius: BorderRadius.circular(4.0),
+              ),
+              const SizedBox(height: 8.0),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '使用率: ${usedPercent.toStringAsFixed(1)}%',
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      color: isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : Colors.green,
+                    ),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      // 查看磁盘详情
+                      print('查看磁盘详情: ${disk.driveLetter}');
+                    },
+                    icon: const Icon(Icons.info, size: 16),
+                    label: const Text('详情'),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      textStyle: const TextStyle(fontSize: 12),
+                      backgroundColor: const Color(0xFF4A90E2),
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// 构建工具卡片
+  Widget _buildToolCard({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8.0),
+      child: Container(
+        padding: const EdgeInsets.all(16.0),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2D2D2D),
+          borderRadius: BorderRadius.circular(8.0),
+          border: Border.all(color: const Color(0xFF444444)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 48.0, color: color),
+            const SizedBox(height: 12.0),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16.0,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  /// 构建详细信息卡片
+  Widget _buildDetailCard({
+    required String title,
+    required Widget child,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2D2D2D),
+        borderRadius: BorderRadius.circular(8.0),
+        border: Border.all(color: const Color(0xFF444444)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16.0,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 16.0),
+          child,
+        ],
+      ),
+    );
+  }
+}
