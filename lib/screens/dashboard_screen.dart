@@ -35,8 +35,6 @@ class DashboardScreenState extends State<DashboardScreen> {
   final LogManager _logManager = LogManager();
 
   /// 系统信息
-  SystemOverview? _systemInfo;
-
   /// CPU 使用率
   double _cpuUsage = 0.0;
 
@@ -45,9 +43,6 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   /// 磁盘使用率
   double _diskUsage = 0.0;
-
-  /// 是否正在加载数据
-  bool _isLoading = false;
 
   @override
   void initState() {

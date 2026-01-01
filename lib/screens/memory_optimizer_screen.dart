@@ -1,6 +1,6 @@
 // 文件 memory_optimizer_screen.dart
-// 版本: 1.0.11
-// 更新日期: 2025-12-27
+// 版本: 1.0.12
+// 更新日期: 2026-01-01 12:30
 // 作者: Sut
 // 描述: 内存优化屏幕组件，用于显示内存使用状态和提供优化功能
 
@@ -112,25 +112,26 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('内存优化'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadMemoryUsage,
-            tooltip: '刷新内存信息',
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
+    return Container(
+      color: const Color(0xFF1E1E1E),
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // 标题
+            const Text(
+              '内存优化',
+              style: TextStyle(
+                fontSize: 20.0,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16.0),
+
             // 内存使用状态卡片
-            CardWidget(
+            _buildDetailCard(
               title: '内存使用状态',
               child: _currentMemoryUsage != null
                   ? Column(
@@ -149,7 +150,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
             const SizedBox(height: 16.0),
 
             // 内存清理卡片
-            CardWidget(
+            _buildDetailCard(
               title: '内存清理',
               child: Column(
                 children: [
@@ -163,12 +164,14 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                         icon: Icons.cleaning_services,
                         color: Colors.blue,
                       ),
+                      const SizedBox(width: 16.0),
                       _buildCleanupButton(
                         level: CleanupLevel.medium,
                         title: '标准清理',
                         icon: Icons.cleaning_services,
                         color: Colors.green,
                       ),
+                      const SizedBox(width: 16.0),
                       _buildCleanupButton(
                         level: CleanupLevel.deep,
                         title: '深度清理',
@@ -186,7 +189,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
             const SizedBox(height: 16.0),
 
             // 内存优化卡片
-            CardWidget(
+            _buildDetailCard(
               title: '内存优化',
               child: Column(
                 children: [
@@ -199,6 +202,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 32, vertical: 16),
                       textStyle: const TextStyle(fontSize: 16),
+                      backgroundColor: const Color(0xFF4A90E2),
+                      foregroundColor: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 16.0),
@@ -210,7 +215,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
             const SizedBox(height: 16.0),
 
             // 优化建议卡片
-            CardWidget(
+            _buildDetailCard(
               title: '优化建议',
               child: _buildOptimizationSuggestions(),
             ),
@@ -233,12 +238,13 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           style: const TextStyle(
             fontSize: 18.0,
             fontWeight: FontWeight.bold,
+            color: Colors.white,
           ),
         ),
         const SizedBox(height: 12.0),
         LinearProgressIndicator(
           value: usagePercent / 100,
-          backgroundColor: Colors.grey[300],
+          backgroundColor: const Color(0xFF333333),
           valueColor: AlwaysStoppedAnimation<Color>(
             isHighUsage
                 ? Colors.red
@@ -254,7 +260,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           '虚拟内存使用率: ${_currentMemoryUsage!.swapUsagePercent.toStringAsFixed(1)}%',
           style: const TextStyle(
             fontSize: 14.0,
-            color: Colors.grey,
+            color: Color(0xFFB0B0B0),
           ),
         ),
       ],
@@ -316,15 +322,9 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 4.0,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: const Color(0xFF2D2D2D),
+        borderRadius: BorderRadius.circular(8.0),
+        border: Border.all(color: const Color(0xFF444444)),
       ),
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -338,7 +338,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                 title,
                 style: const TextStyle(
                   fontSize: 14.0,
-                  color: Colors.grey,
+                  color: Color(0xFFB0B0B0),
                 ),
               ),
             ],
@@ -367,8 +367,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     return Expanded(
       child: ElevatedButton.icon(
         onPressed: _isCleaning ? null : () => _cleanupMemory(level),
-        icon: Icon(icon),
-        label: Text(title),
+        icon: Icon(icon, color: Colors.white),
+        label: Text(title, style: const TextStyle(color: Colors.white)),
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -384,8 +384,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: _cleanupResult!.success
-            ? Colors.green.withValues(alpha: 0.1)
-            : Colors.red.withValues(alpha: 0.1),
+            ? Colors.green.withValues(alpha: 51)
+            : Colors.red.withValues(alpha: 51),
         borderRadius: BorderRadius.circular(8.0),
         border: Border.all(
           color: _cleanupResult!.success ? Colors.green : Colors.red,
@@ -406,19 +406,19 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           const SizedBox(height: 8.0),
           Text(
             '释放内存: ${_formatSize(_cleanupResult!.freedMemory)}',
-            style: const TextStyle(fontSize: 14.0),
+            style: const TextStyle(fontSize: 14.0, color: Colors.white),
           ),
           Text(
             '清理前可用: ${_formatSize(_cleanupResult!.beforeCleanupAvailable)}',
-            style: const TextStyle(fontSize: 14.0),
+            style: const TextStyle(fontSize: 14.0, color: Color(0xFFB0B0B0)),
           ),
           Text(
             '清理后可用: ${_formatSize(_cleanupResult!.afterCleanupAvailable)}',
-            style: const TextStyle(fontSize: 14.0),
+            style: const TextStyle(fontSize: 14.0, color: Color(0xFFB0B0B0)),
           ),
           Text(
             '耗时: ${_cleanupResult!.endTime.difference(_cleanupResult!.startTime).inSeconds} 秒',
-            style: const TextStyle(fontSize: 14.0),
+            style: const TextStyle(fontSize: 14.0, color: Color(0xFFB0B0B0)),
           ),
         ],
       ),
@@ -431,8 +431,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: _optimizationResult!.success
-            ? Colors.green.withValues(alpha: 0.1)
-            : Colors.red.withValues(alpha: 0.1),
+            ? Colors.green.withValues(alpha: 51)
+            : Colors.red.withValues(alpha: 51),
         borderRadius: BorderRadius.circular(8.0),
         border: Border.all(
           color: _optimizationResult!.success ? Colors.green : Colors.red,
@@ -489,7 +489,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.blue),
+          Icon(icon, color: const Color(0xFF4A90E2)),
           const SizedBox(width: 12.0),
           Expanded(
             child: Column(
@@ -500,6 +500,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                   style: const TextStyle(
                     fontSize: 14.0,
                     fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
                 const SizedBox(height: 4.0),
@@ -507,12 +508,42 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                   description,
                   style: const TextStyle(
                     fontSize: 13.0,
-                    color: Colors.grey,
+                    color: Color(0xFFB0B0B0),
                   ),
                 ),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+  
+  /// 构建详细信息卡片
+  Widget _buildDetailCard({
+    required String title,
+    required Widget child,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2D2D2D),
+        borderRadius: BorderRadius.circular(8.0),
+        border: Border.all(color: const Color(0xFF444444)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16.0,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 16.0),
+          child,
         ],
       ),
     );
