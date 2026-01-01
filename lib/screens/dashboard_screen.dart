@@ -64,27 +64,18 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   /// 加载仪表盘信息
   Future<void> _loadDashboardInfo() async {
-    setState(() {
-      _isLoading = true;
-    });
-
     try {
       // 并行加载各种系统信息
       final systemOverviewFuture = _systemInfoMonitor.getSystemOverview();
-      final cpuInfoFuture = _systemInfoMonitor.getCpuInfo();
-      final memoryInfoFuture = _systemInfoMonitor.getMemoryInfo();
       final diskInfoFuture = _diskSpaceAnalyzer.getDiskInfo();
 
       final results = await Future.wait([
         systemOverviewFuture,
-        cpuInfoFuture,
-        memoryInfoFuture,
         diskInfoFuture
       ]);
 
       setState(() {
-        _systemInfo = results[0] as SystemOverview;
-        final List<dynamic> disks = results[3] as List;
+        final List<dynamic> disks = results[1] as List;
         if (disks.isNotEmpty) {
           final SystemDiskInfo disk = disks[0] as SystemDiskInfo;
           if (disk.totalSize > 0) {
@@ -94,10 +85,6 @@ class DashboardScreenState extends State<DashboardScreen> {
       });
     } catch (e) {
       await _logManager.logError('加载仪表盘信息失败: $e', 'DashboardScreen');
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
     }
   }
 
@@ -331,7 +318,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               LineChartData(
                 gridData: const FlGridData(show: false),
                 titlesData: const FlTitlesData(show: false),
-                borderData: const FlBorderData(show: false),
+                borderData: FlBorderData(show: false),
                 minX: 0,
                 maxX: chartData.length.toDouble() - 1,
                 minY: 0,
@@ -345,12 +332,11 @@ class DashboardScreenState extends State<DashboardScreen> {
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: color.withOpacity(0.2),
+                      color: color.withValues(alpha: 0.2),
                     ),
                   ),
                 ],
               ),
-              swapAnimationDuration: const Duration(milliseconds: 250),
             ),
           ),
         ],
@@ -370,18 +356,18 @@ class DashboardScreenState extends State<DashboardScreen> {
           verticalInterval: 20,
           getDrawingHorizontalLine: (value) {
             return FlLine(
-              color: const Color(0xFF333333),
+              color: Color(0xFF333333),
               strokeWidth: 1,
             );
           },
           getDrawingVerticalLine: (value) {
             return FlLine(
-              color: const Color(0xFF333333),
+              color: Color(0xFF333333),
               strokeWidth: 1,
             );
           },
         ),
-        titlesData: const FlTitlesData(
+        titlesData: FlTitlesData(
           show: true,
           bottomTitles: AxisTitles(
             axisNameWidget: Text(
@@ -402,7 +388,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               getTitlesWidget: (value, meta) {
                 return Text(
                   '${value.toInt()}%',
-                  style: const TextStyle(color: Colors.grey),
+                  style: TextStyle(color: Colors.grey),
                 );
               },
             ),
@@ -412,7 +398,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         ),
         borderData: FlBorderData(
           show: true,
-          border: Border.all(color: const Color(0xFF444444)),
+          border: Border.all(color: Color(0xFF444444)),
         ),
         minX: 0,
         maxX: 119,
@@ -423,16 +409,15 @@ class DashboardScreenState extends State<DashboardScreen> {
             spots: _generateMockChartData(120),
             isCurved: true,
             barWidth: 2,
-            color: const Color(0xFF4A90E2),
-            dotData: const FlDotData(show: false),
+            color: Color(0xFF4A90E2),
+            dotData: FlDotData(show: false),
             belowBarData: BarAreaData(
               show: true,
-              color: const Color(0xFF4A90E233),
+              color: Color(0xFF4A90E233),
             ),
           ),
         ],
       ),
-      swapAnimationDuration: const Duration(milliseconds: 250),
     );
   }
 
@@ -450,14 +435,5 @@ class DashboardScreenState extends State<DashboardScreen> {
     }
 
     return spots;
-  }
-
-  /// 格式化字节大小
-  String _formatBytes(int bytes, {int decimals = 2}) {
-    if (bytes == 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
-    final i = (log(bytes.abs().toDouble()) / log(k)).floor();
-    return '${(bytes.abs() / pow(k, i).toDouble()).toStringAsFixed(decimals)} ${sizes[i]}';
   }
 }
