@@ -279,7 +279,19 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       children: themeOptions.map((option) {
         final isSelected = _currentSettings.themeMode == option['value'];
-        return RadioListTile<String>(
+        return ListTile(
+          leading: Radio<String>(
+            value: option['value'] as String,
+            groupValue: _currentSettings.themeMode,
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  _currentSettings = _currentSettings.copyWith(themeMode: value);
+                });
+              }
+            },
+            activeColor: Theme.of(context).colorScheme.primary,
+          ),
           title: Row(
             children: [
               Icon(option['icon'] as IconData),
@@ -287,15 +299,11 @@ class _SettingsPageState extends State<SettingsPage> {
               Text(option['label'] as String),
             ],
           ),
-          value: option['value'] as String,
           selected: isSelected,
-          activeColor: Theme.of(context).colorScheme.primary,
-          onChanged: (value) {
-            if (value != null) {
-              setState(() {
-                _currentSettings = _currentSettings.copyWith(themeMode: value);
-              });
-            }
+          onTap: () {
+            setState(() {
+              _currentSettings = _currentSettings.copyWith(themeMode: option['value'] as String);
+            });
           },
         );
       }).toList(),
@@ -312,7 +320,19 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       children: languageOptions.map((option) {
         final isSelected = _currentSettings.language == option['value'];
-        return RadioListTile<String>(
+        return ListTile(
+          leading: Radio<String>(
+            value: option['value'] as String,
+            groupValue: _currentSettings.language,
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  _currentSettings = _currentSettings.copyWith(language: value);
+                });
+              }
+            },
+            activeColor: Theme.of(context).colorScheme.primary,
+          ),
           title: Row(
             children: [
               Icon(option['icon'] as IconData),
@@ -320,15 +340,11 @@ class _SettingsPageState extends State<SettingsPage> {
               Text(option['label'] as String),
             ],
           ),
-          value: option['value'] as String,
           selected: isSelected,
-          activeColor: Theme.of(context).colorScheme.primary,
-          onChanged: (value) {
-            if (value != null) {
-              setState(() {
-                _currentSettings = _currentSettings.copyWith(language: value);
-              });
-            }
+          onTap: () {
+            setState(() {
+              _currentSettings = _currentSettings.copyWith(language: option['value'] as String);
+            });
           },
         );
       }).toList(),
