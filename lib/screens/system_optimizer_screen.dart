@@ -204,22 +204,39 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
         (e) => e.toString().split('.').last == title.replaceAll(' ', '').toLowerCase(),
         orElse: () => VisualEffectsLevel.full);
     final isSelected = current == level;
-    return ListTile(
-      leading: Radio<VisualEffectsLevel>(
-        value: level,
-        groupValue: current,
-        onChanged: (value) {
-          if (value != null) {
-            _applyVisualEffects(value);
-          }
-        },
-      ),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      selected: isSelected,
+    return InkWell(
       onTap: () {
         _applyVisualEffects(level);
       },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        child: Row(
+          children: [
+            // 自定义单选按钮
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected ? Colors.blue : Colors.grey,
+                  width: isSelected ? 6 : 2,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title),
+                  Text(subtitle, style: TextStyle(fontSize: 12, color: Colors.grey)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
