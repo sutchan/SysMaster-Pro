@@ -279,32 +279,39 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       children: themeOptions.map((option) {
         final isSelected = _currentSettings.themeMode == option['value'];
-        return ListTile(
-          leading: Radio<String>(
-            value: option['value'] as String,
-            groupValue: _currentSettings.themeMode,
-            onChanged: (value) {
-              if (value != null) {
-                setState(() {
-                  _currentSettings = _currentSettings.copyWith(themeMode: value);
-                });
-              }
-            },
-            activeColor: Theme.of(context).colorScheme.primary,
-          ),
-          title: Row(
-            children: [
-              Icon(option['icon'] as IconData),
-              const SizedBox(width: 12),
-              Text(option['label'] as String),
-            ],
-          ),
-          selected: isSelected,
+        return InkWell(
           onTap: () {
             setState(() {
-              _currentSettings = _currentSettings.copyWith(themeMode: option['value'] as String);
+              _currentSettings = _currentSettings.copyWith(
+                  themeMode: option['value'] as String);
             });
           },
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            child: Row(
+              children: [
+                // 自定义单选按钮
+                Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.outline,
+                      width: isSelected ? 6 : 2,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(option['icon'] as IconData),
+                const SizedBox(width: 12),
+                Text(option['label'] as String),
+              ],
+            ),
+          ),
         );
       }).toList(),
     );
@@ -320,32 +327,39 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       children: languageOptions.map((option) {
         final isSelected = _currentSettings.language == option['value'];
-        return ListTile(
-          leading: Radio<String>(
-            value: option['value'] as String,
-            groupValue: _currentSettings.language,
-            onChanged: (value) {
-              if (value != null) {
-                setState(() {
-                  _currentSettings = _currentSettings.copyWith(language: value);
-                });
-              }
-            },
-            activeColor: Theme.of(context).colorScheme.primary,
-          ),
-          title: Row(
-            children: [
-              Icon(option['icon'] as IconData),
-              const SizedBox(width: 12),
-              Text(option['label'] as String),
-            ],
-          ),
-          selected: isSelected,
+        return InkWell(
           onTap: () {
             setState(() {
-              _currentSettings = _currentSettings.copyWith(language: option['value'] as String);
+              _currentSettings = _currentSettings.copyWith(
+                  language: option['value'] as String);
             });
           },
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            child: Row(
+              children: [
+                // 自定义单选按钮
+                Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.outline,
+                      width: isSelected ? 6 : 2,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(option['icon'] as IconData),
+                const SizedBox(width: 12),
+                Text(option['label'] as String),
+              ],
+            ),
+          ),
         );
       }).toList(),
     );
