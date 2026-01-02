@@ -44,6 +44,22 @@ class DashboardScreenState extends State<DashboardScreen> {
   /// 磁盘使用率
   double _diskUsage = 0.0;
 
+  /// 网络使用率
+  double _networkUsage = 0.0;
+
+  /// GPU 使用率
+  double _gpuUsage = 0.0;
+
+  /// 历史数据列表，用于绘制图表
+  List<double> _cpuHistory = [];
+  List<double> _memoryHistory = [];
+  List<double> _diskHistory = [];
+  List<double> _networkHistory = [];
+  List<double> _gpuHistory = [];
+
+  /// 最大历史数据点数量
+  static const int _maxDataPoints = 120;
+
   @override
   void initState() {
     super.initState();
@@ -64,10 +80,7 @@ class DashboardScreenState extends State<DashboardScreen> {
       final systemOverviewFuture = _systemInfoMonitor.getSystemOverview();
       final diskInfoFuture = _diskSpaceAnalyzer.getDiskInfo();
 
-      final results = await Future.wait([
-        systemOverviewFuture,
-        diskInfoFuture
-      ]);
+      final results = await Future.wait([systemOverviewFuture, diskInfoFuture]);
 
       setState(() {
         final List<dynamic> disks = results[1] as List;
@@ -91,6 +104,34 @@ class DashboardScreenState extends State<DashboardScreen> {
       _performanceMonitor.cpuDataStream.listen((data) {
         setState(() {
           _cpuUsage = data.usage;
+          _addDataPoint(_cpuHistory, _cpuUsage);
+        });
+      });
+
+      // 监听内存使用率变化
+      _performanceMonitor.memoryDataStream.listen((data) {
+        setState(() {
+          _memoryUsage = data.usage;
+          _addDataPoint(_memoryHistory, _memoryUsage);
+        });
+      });
+
+      // 监听磁盘使用率变化
+      _performanceMonitor.diskDataStream.listen((data) {
+        setState(() {
+          _diskUsage = data.utilization;
+          _addDataPoint(_diskHistory, _diskUsage);
+        });
+      });
+
+      // 监听网络使用率变化
+      _performanceMonitor.networkDataStream.listen((data) {
+        setState(() {
+          // 简化处理，使用下载速度和上传速度的总和作为网络使用率
+          _networkUsage =
+              (data.downloadSpeed + data.uploadSpeed) / 100000; // 转换为百分比
+          _networkUsage = _networkUsage.clamp(0.0, 100.0);
+          _addDataPoint(_networkHistory, _networkUsage);
         });
       });
     });
@@ -99,6 +140,14 @@ class DashboardScreenState extends State<DashboardScreen> {
   /// 停止监控系统性能
   void _stopMonitoring() {
     _performanceMonitor.close();
+  }
+
+  /// 添加数据点到历史数据列表，并限制列表大小
+  void _addDataPoint(List<double> dataList, double value) {
+    dataList.add(value);
+    if (dataList.length > _maxDataPoints) {
+      dataList.removeAt(0);
+    }
   }
 
   @override
@@ -148,7 +197,6 @@ class DashboardScreenState extends State<DashboardScreen> {
             title: 'CPU',
             usage: _cpuUsage,
             value: '${_cpuUsage.toStringAsFixed(1)}%',
-            chartData: _generateMockChartData(120),
             color: Colors.lightBlue,
           ),
           const SizedBox(height: 16.0),
@@ -158,7 +206,6 @@ class DashboardScreenState extends State<DashboardScreen> {
             title: '内存',
             usage: _memoryUsage,
             value: '${_memoryUsage.toStringAsFixed(1)}%',
-            chartData: _generateMockChartData(120, minValue: 20, maxValue: 80),
             color: Colors.lightGreen,
           ),
           const SizedBox(height: 16.0),
@@ -168,7 +215,6 @@ class DashboardScreenState extends State<DashboardScreen> {
             title: '磁盘',
             usage: _diskUsage,
             value: '${_diskUsage.toStringAsFixed(1)}%',
-            chartData: _generateMockChartData(120, minValue: 10, maxValue: 50),
             color: Colors.orange,
           ),
           const SizedBox(height: 16.0),
@@ -176,9 +222,8 @@ class DashboardScreenState extends State<DashboardScreen> {
           // 网络使用率卡片
           _buildPerformanceTile(
             title: '网络',
-            usage: 0.0,
-            value: '0.0%',
-            chartData: _generateMockChartData(120, minValue: 0, maxValue: 30),
+            usage: _networkUsage,
+            value: '${_networkUsage.toStringAsFixed(1)}%',
             color: Colors.purple,
           ),
           const SizedBox(height: 16.0),
@@ -186,9 +231,8 @@ class DashboardScreenState extends State<DashboardScreen> {
           // GPU 使用率卡片
           _buildPerformanceTile(
             title: 'GPU',
-            usage: 0.0,
-            value: '0.0%',
-            chartData: _generateMockChartData(120, minValue: 0, maxValue: 20),
+            usage: _gpuUsage,
+            value: '${_gpuUsage.toStringAsFixed(1)}%',
             color: Colors.pink,
           ),
         ],
@@ -272,9 +316,39 @@ class DashboardScreenState extends State<DashboardScreen> {
     required String title,
     required double usage,
     required String value,
-    required List<FlSpot> chartData,
     required Color color,
   }) {
+    // 根据标题选择对应的历史数据列表
+    List<double> dataList;
+    switch (title) {
+      case 'CPU':
+        dataList = _cpuHistory;
+        break;
+      case '内存':
+        dataList = _memoryHistory;
+        break;
+      case '磁盘':
+        dataList = _diskHistory;
+        break;
+      case '网络':
+        dataList = _networkHistory;
+        break;
+      case 'GPU':
+        dataList = _gpuHistory;
+        break;
+      default:
+        dataList = [];
+    }
+
+    // 将历史数据转换为FlSpot列表，用于绘制图表
+    List<FlSpot> chartData;
+    if (dataList.isNotEmpty) {
+      chartData = _convertToFlSpots(dataList);
+    } else {
+      // 如果还没有真实数据，使用模拟数据
+      chartData = _generateMockChartData(30, maxValue: 100);
+    }
+
     return Container(
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
@@ -341,6 +415,14 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   /// 构建CPU详细图表
   Widget _buildCPUGraph() {
+    // 使用真实的CPU历史数据，如果没有则使用模拟数据
+    List<FlSpot> chartData;
+    if (_cpuHistory.isNotEmpty) {
+      chartData = _convertToFlSpots(_cpuHistory);
+    } else {
+      chartData = _generateMockChartData(120);
+    }
+
     return LineChart(
       LineChartData(
         gridData: FlGridData(
@@ -396,12 +478,12 @@ class DashboardScreenState extends State<DashboardScreen> {
           border: Border.all(color: Color(0xFF444444)),
         ),
         minX: 0,
-        maxX: 119,
+        maxX: chartData.length > 119 ? 119 : chartData.length.toDouble() - 1,
         minY: 0,
         maxY: 100,
         lineBarsData: [
           LineChartBarData(
-            spots: _generateMockChartData(120),
+            spots: chartData,
             isCurved: true,
             barWidth: 2,
             color: Color(0xFF4A90E2),
@@ -416,7 +498,16 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 生成模拟图表数据
+  /// 将数值列表转换为FlSpot列表，用于绘制图表
+  List<FlSpot> _convertToFlSpots(List<double> dataList) {
+    final List<FlSpot> spots = [];
+    for (int i = 0; i < dataList.length; i++) {
+      spots.add(FlSpot(i.toDouble(), dataList[i]));
+    }
+    return spots;
+  }
+
+  /// 生成模拟图表数据（用于初始显示，直到有真实数据）
   List<FlSpot> _generateMockChartData(int count,
       {double minValue = 0, double maxValue = 100}) {
     final List<FlSpot> spots = [];
