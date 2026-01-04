@@ -144,32 +144,46 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _getSelectedScreen() {
-    switch (_selectedIndex) {
-      case 0:
+    // 获取当前选中的导航项路由
+    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    final navigationItems = settingsProvider.settings.navigationItems
+        .where((item) => item.visible)
+        .toList()
+      ..sort((a, b) => a.order.compareTo(b.order));
+    
+    // 确保索引在有效范围内
+    if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
+      return const DashboardPage();
+    }
+    
+    // 根据路由返回对应的页面
+    final route = navigationItems[_selectedIndex].route;
+    switch (route) {
+      case '/dashboard':
         return const DashboardPage();
-      case 1:
+      case '/performance-monitor':
         return const PerformanceMonitorPage();
-      case 2:
+      case '/memory-optimizer':
         return const MemoryOptimizerPage();
-      case 3:
+      case '/disk-management':
         return const DiskManagementPage();
-      case 4:
+      case '/process-manager':
         return const ProcessManagerPage();
-      case 5:
+      case '/network-monitor':
         return const NetworkMonitorPage();
-      case 6:
+      case '/startup-manager':
         return const StartupManagerPage();
-      case 7:
+      case '/system-optimization':
         return const SystemOptimizationPage();
-      case 8:
+      case '/performance-optimizer':
         return const PerformanceOptimizerPage();
-      case 9:
+      case '/cleanup-history':
         return const CleanupHistoryPage();
-      case 10:
+      case '/log-viewer':
         return const LogViewerPage();
-      case 11:
+      case '/settings':
         return const SettingsPage();
-      case 12:
+      case '/about':
         return const AboutPage();
       default:
         return const DashboardPage();

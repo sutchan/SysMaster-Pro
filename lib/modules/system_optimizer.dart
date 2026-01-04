@@ -372,9 +372,8 @@ class SystemOptimizer {
     await _logManager.logInfo(
         'Enabling startup item: $itemId', 'SystemOptimizer');
     try {
-      // For simplicity, we'll just re-add the item if it was previously removed
-      // This is a simplified implementation
-      return true;
+      // Call the StartupManager's enableStartupItem method
+      return await _startupManager.enableStartupItem(itemId);
     } catch (e) {
       await _logManager.logError(
           'Failed to enable startup item: $e', 'SystemOptimizer');
@@ -387,44 +386,8 @@ class SystemOptimizer {
     await _logManager.logInfo(
         'Disabling startup item: $itemId', 'SystemOptimizer');
     try {
-      // Disable startup item by removing it from registry
-      // Try HKCU first
-      final result1 = await Process.run(
-        'reg',
-        [
-          'delete',
-          'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
-          '/v',
-          itemId,
-          '/f'
-        ],
-        runInShell: true,
-      );
-      if (result1.exitCode == 0) {
-        await _logManager.logInfo(
-            'Startup item disabled from HKCU: $itemId', 'SystemOptimizer');
-        return true;
-      }
-      // Try HKLM if HKCU failed
-      final result2 = await Process.run(
-        'reg',
-        [
-          'delete',
-          'HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
-          '/v',
-          itemId,
-          '/f'
-        ],
-        runInShell: true,
-      );
-      if (result2.exitCode == 0) {
-        await _logManager.logInfo(
-            'Startup item disabled from HKLM: $itemId', 'SystemOptimizer');
-        return true;
-      }
-      await _logManager.logInfo(
-          'Startup item not found: $itemId', 'SystemOptimizer');
-      return false;
+      // Call the StartupManager's disableStartupItem method
+      return await _startupManager.disableStartupItem(itemId);
     } catch (e) {
       await _logManager.logError(
           'Failed to disable startup item: $e', 'SystemOptimizer');

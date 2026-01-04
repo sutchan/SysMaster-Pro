@@ -22,15 +22,15 @@ class MainLayout extends StatelessWidget {
         title: const Text('SysMaster-Pro'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.info_outline),
-            onPressed: () {
-              onItemSelected(12);
-            },
-          ),
-          IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
               onItemSelected(11);
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            onPressed: () {
+              onItemSelected(12);
             },
           ),
         ],

@@ -1,9 +1,10 @@
 // 性能监控模块
-// 文件版本: 1.0.13
-// 更新日期: 2025-12-18
+// 文件版本: 1.0.14
+// 更新日期: 2026-01-04
 // 作者: Sut
-// 功能: 实时监控系统性能数据
+// 功能: 实时监控系统性能数据，修复了CPU使用率监控不准确的问题
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import '../models/performance_data.dart';
 import '../modules/log_manager.dart';
@@ -99,44 +100,112 @@ class PerformanceMonitor {
 
   // Get CPU performance data
   Future<CpuPerformanceData> _getCpuData() async {
+    double usage = 0.0;
+    List<double> coreUsages = [];
+    double frequency = 0.0;
+    double temperature = 0.0;
+
+    // 方法1：使用PowerShell获取CPU使用率（更可靠，不需要管理员权限）
     try {
-      // Get overall CPU usage using typeperf
       final result = await Process.run(
-        'typeperf',
-        ['-sc', '1', r'"\Processor(_Total)\% Processor Time"'],
+        'powershell',
+        [
+          '-Command',
+          'Get-Counter -Counter "\Processor(_Total)\% Processor Time" -SampleInterval 1 -MaxSamples 1 | Select-Object -ExpandProperty CounterSamples | Select-Object -ExpandProperty CookedValue'
+        ],
         runInShell: true,
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
       );
-      double usage = 0.0;
-      List<double> coreUsages = [];
-      double frequency = 0.0;
-      double temperature = 0.0;
+
       if (result.exitCode == 0) {
-        final output = result.stdout.toString();
-        final lines = output.split('\n');
-        if (lines.length > 2) {
-          final dataLine = lines[2].trim();
-          final parts = dataLine.split(',');
-          if (parts.length > 1) {
-            final usageStr = parts[1].replaceAll('"', '');
-            usage = double.tryParse(usageStr) ?? 0.0;
-          }
+        final output = result.stdout.toString().trim();
+        final usageValue = double.tryParse(output);
+        if (usageValue != null) {
+          usage = usageValue;
         }
       }
-      // Get CPU frequency
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get CPU data using PowerShell: $e', 'PerformanceMonitor');
+
+      // 方法2：使用wmic获取CPU使用率（备选方案）
+      try {
+        final result = await Process.run(
+          'wmic',
+          ['cpu', 'get', 'LoadPercentage', '/Format:Value'],
+          runInShell: true,
+          stdoutEncoding: utf8,
+          stderrEncoding: utf8,
+        );
+
+        if (result.exitCode == 0) {
+          final output = result.stdout.toString().trim();
+          final match = RegExp(r'LoadPercentage=(\d+)').firstMatch(output);
+          if (match != null) {
+            usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
+          }
+        }
+      } catch (wmicError) {
+        await _logManager.logError(
+            'Failed to get CPU data using WMI: $wmicError', 'PerformanceMonitor');
+
+        // 方法3：使用typeperf获取CPU使用率（最后备选）
+        try {
+          final result = await Process.run(
+            'typeperf',
+            ['-sc', '1', r'"\Processor(_Total)\% Processor Time"', '-f', 'CSV'],
+            runInShell: true,
+            stdoutEncoding: utf8,
+            stderrEncoding: utf8,
+          );
+
+          if (result.exitCode == 0) {
+            final output = result.stdout.toString();
+            final lines = output.split('\n');
+            if (lines.length > 2) {
+              final dataLine = lines[2].trim();
+              if (dataLine.isNotEmpty) {
+                final parts = dataLine.split(',');
+                if (parts.length > 1) {
+                  final usageStr = parts[1].replaceAll('"', '');
+                  usage = double.tryParse(usageStr) ?? 0.0;
+                }
+              }
+            }
+          }
+        } catch (typeperfError) {
+          await _logManager.logError(
+              'Failed to get CPU data using typeperf: $typeperfError', 'PerformanceMonitor');
+        }
+      }
+    }
+
+    // 获取CPU频率
+    try {
       final freqResult = await Process.run(
         'wmic',
         ['cpu', 'get', 'CurrentClockSpeed,MaxClockSpeed', '/format:list'],
         runInShell: true,
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
       );
+
       if (freqResult.exitCode == 0) {
         final output = freqResult.stdout.toString();
         final currentFreqMatch =
-            RegExp(r'CurrentClockSpeed=([0-9]+)').firstMatch(output);
+            RegExp(r'CurrentClockSpeed=(\d+)').firstMatch(output);
         if (currentFreqMatch != null) {
           frequency = double.tryParse(currentFreqMatch.group(1) ?? '0') ?? 0.0;
         }
       }
-      // Get CPU temperature using WMI (if available)
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get CPU frequency: $e', 'PerformanceMonitor');
+    }
+
+    // 获取CPU温度（如果可用）
+    try {
       final tempResult = await Process.run(
         'wmic',
         [
@@ -147,57 +216,31 @@ class PerformanceMonitor {
           '/format:list'
         ],
         runInShell: true,
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
       );
+
       if (tempResult.exitCode == 0) {
         final output = tempResult.stdout.toString();
-        final tempMatch = RegExp(r'CurrentReading=([0-9]+)').firstMatch(output);
+        final tempMatch = RegExp(r'CurrentReading=(\d+)').firstMatch(output);
         if (tempMatch != null) {
           // Convert from tenths of degrees Celsius to degrees Celsius
           temperature =
               (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
         }
       }
-      return CpuPerformanceData(
-        usage: usage,
-        coreUsages: coreUsages,
-        frequency: frequency.toInt(),
-        temperature: temperature,
-        startTime: DateTime.now(),
-        timestamp: DateTime.now(),
-      );
     } catch (e) {
-      await _logManager.logError(
-          'Failed to get CPU data: $e', 'PerformanceMonitor');
-      // Fallback to simple WMI method
-      try {
-        final result = await Process.run(
-          'wmic',
-          ['cpu', 'get', 'LoadPercentage', '/format:list'],
-          runInShell: true,
-        );
-        if (result.exitCode == 0) {
-          final output = result.stdout.toString();
-          final loadPercentage =
-              double.tryParse(output.split('=')[1].trim()) ?? 0.0;
-          return CpuPerformanceData(
-            usage: loadPercentage,
-            coreUsages: [],
-            frequency: 0,
-            temperature: 0,
-            startTime: DateTime.now(),
-            timestamp: DateTime.now(),
-          );
-        }
-      } catch (fallbackError) {
-        // Ignore fallback error
-      }
+      // 忽略温度获取错误，因为不是所有系统都支持
     }
-    // Return default values on error
+
+    // 确保使用率在合理范围内（0-100%）
+    usage = usage.clamp(0.0, 100.0);
+
     return CpuPerformanceData(
-      usage: 0,
-      coreUsages: [],
-      frequency: 0,
-      temperature: 0,
+      usage: usage,
+      coreUsages: coreUsages,
+      frequency: frequency.toInt(),
+      temperature: temperature,
       startTime: DateTime.now(),
       timestamp: DateTime.now(),
     );

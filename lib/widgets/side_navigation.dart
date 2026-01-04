@@ -8,8 +8,9 @@ import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 import '../utils/theme_utils.dart';
 import '../models/settings.dart';
+
 // 侧边导航组件
-class SideNavigation extends StatelessWidget {
+class SideNavigation extends StatefulWidget {
   // 当前选中的导航项索引
   final int selectedIndex;
   // 导航项选中回调
@@ -22,6 +23,15 @@ class SideNavigation extends StatelessWidget {
     required this.onItemSelected,
     required this.showSideNavOnMobile,
   });
+
+  @override
+  State<SideNavigation> createState() => _SideNavigationState();
+}
+
+class _SideNavigationState extends State<SideNavigation> {
+  // 折叠状态
+  bool _isCollapsed = false;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -32,9 +42,13 @@ class SideNavigation extends StatelessWidget {
         .where((item) => item.visible)
         .toList()
       ..sort((a, b) => a.order.compareTo(b.order));
+
+    // 侧边导航栏宽度，折叠时60px，展开时240px
+    final navWidth = _isCollapsed ? 60.0 : 240.0;
+
     return Container(
-      // 侧边导航栏宽度240px
-      width: 240,
+      // 侧边导航栏宽度
+      width: navWidth,
       // 背景色和边框合并到decoration中
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
@@ -49,6 +63,20 @@ class SideNavigation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 折叠按钮
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              icon:
+                  Icon(_isCollapsed ? Icons.chevron_right : Icons.chevron_left),
+              onPressed: () {
+                setState(() {
+                  _isCollapsed = !_isCollapsed;
+                });
+              },
+              tooltip: _isCollapsed ? '展开菜单' : '折叠菜单',
+            ),
+          ),
           // 导航菜单列表
           Expanded(
             child: ListView(
@@ -70,6 +98,7 @@ class SideNavigation extends StatelessWidget {
       ),
     );
   }
+
   // 根据路由获取图标
   IconData _getIconForRoute(String route) {
     switch (route) {
@@ -103,6 +132,7 @@ class SideNavigation extends StatelessWidget {
         return Icons.help_outline;
     }
   }
+
   // 构建导航项
   Widget _buildNavItem(
     BuildContext context,
@@ -112,9 +142,9 @@ class SideNavigation extends StatelessWidget {
     String route,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSelected = selectedIndex == index;
+    final isSelected = widget.selectedIndex == index;
     return GestureDetector(
-      onTap: () => onItemSelected(index),
+      onTap: () => widget.onItemSelected(index),
       child: Container(
         // 导航项高度48px
         height: 48,
@@ -139,20 +169,23 @@ class SideNavigation extends StatelessWidget {
                       : AppTheme.lightSecondaryTextColor),
             ),
             // 间隙
-            const SizedBox(width: 12),
+            if (!_isCollapsed) const SizedBox(width: 12),
             // 标题
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected
-                    ? (isDark ? AppTheme.darkTextColor : AppTheme.primaryColor)
-                    : (isDark
-                        ? AppTheme.darkSecondaryTextColor
-                        : AppTheme.lightSecondaryTextColor),
+            if (!_isCollapsed)
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  color: isSelected
+                      ? (isDark
+                          ? AppTheme.darkTextColor
+                          : AppTheme.primaryColor)
+                      : (isDark
+                          ? AppTheme.darkSecondaryTextColor
+                          : AppTheme.lightSecondaryTextColor),
+                ),
               ),
-            ),
           ],
         ),
       ),

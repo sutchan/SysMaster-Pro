@@ -1,8 +1,8 @@
 // 文件 dashboard_screen.dart
-// 版本: 1.0.11
-// 更新日期: 2025-12-27
+// 版本: 1.0.12
+// 更新日期: 2026-01-02
 // 作者: Sut
-// 描述: 仪表盘屏幕组件，用于显示系统概览信息
+// 描述: 仪表盘屏幕组件，用于显示系统概览信息，包含实时性能曲线图
 
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -85,9 +85,22 @@ class DashboardScreenState extends State<DashboardScreen> {
       setState(() {
         final List<dynamic> disks = results[1] as List;
         if (disks.isNotEmpty) {
-          final SystemDiskInfo disk = disks[0] as SystemDiskInfo;
-          if (disk.totalSize > 0) {
-            _diskUsage = (disk.usedSize / disk.totalSize) * 100;
+          // 使用正确的类型转换，diskInfo返回的是DiskInfo类型
+          final disk = disks[0];
+          // 检查disk是否有totalSize和usedSize属性
+          if (disk is Map && disk.containsKey('totalSize') && disk.containsKey('usedSize')) {
+            final totalSize = disk['totalSize'] as double;
+            final usedSize = disk['usedSize'] as double;
+            if (totalSize > 0) {
+              _diskUsage = (usedSize / totalSize) * 100;
+            }
+          } else {
+            // 直接访问属性，适用于DiskInfo类
+            final totalSize = double.tryParse(disk.totalSize.toString()) ?? 0.0;
+            final usedSize = double.tryParse(disk.usedSize.toString()) ?? 0.0;
+            if (totalSize > 0) {
+              _diskUsage = (usedSize / totalSize) * 100;
+            }
           }
         }
       });
