@@ -10,7 +10,7 @@ import '../modules/system_info_monitor.dart';
 import '../modules/performance_monitor.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../modules/log_manager.dart';
-import '../models/system_info.dart';
+
 import 'package:fl_chart/fl_chart.dart';
 
 /// 仪表盘屏幕
@@ -60,6 +60,42 @@ class DashboardScreenState extends State<DashboardScreen> {
   /// 最大历史数据点数量
   static const int _maxDataPoints = 120;
 
+  /// 是否显示网格线
+  bool _showGridLines = true;
+
+  /// 是否显示数据点
+  bool _showDataPoints = false;
+
+  /// 图表曲线平滑度
+  bool _isCurved = true;
+
+  /// 图表颜色配置
+  Map<String, Color> _chartColors = {
+    'cpu': Colors.lightBlue,
+    'memory': Colors.lightGreen,
+    'disk': Colors.orange,
+    'network': Colors.purple,
+    'gpu': Colors.pink,
+  };
+
+  /// 更新间隔（毫秒）
+  int _updateInterval = 1000;
+
+  /// 时间范围选项（秒）
+  List<int> _timeRangeOptions = [30, 60, 120, 300, 600];
+
+  /// 选中的时间范围
+  int _selectedTimeRange = 120;
+
+  /// 右键菜单显示位置
+  Offset? _contextMenuPosition;
+
+  /// 显示右键菜单
+  bool _showContextMenu = false;
+
+  /// 选中的图表类型
+  String _selectedChartType = 'cpu';
+
   @override
   void initState() {
     super.initState();
@@ -88,7 +124,9 @@ class DashboardScreenState extends State<DashboardScreen> {
           // 使用正确的类型转换，diskInfo返回的是DiskInfo类型
           final disk = disks[0];
           // 检查disk是否有totalSize和usedSize属性
-          if (disk is Map && disk.containsKey('totalSize') && disk.containsKey('usedSize')) {
+          if (disk is Map &&
+              disk.containsKey('totalSize') &&
+              disk.containsKey('usedSize')) {
             final totalSize = disk['totalSize'] as double;
             final usedSize = disk['usedSize'] as double;
             if (totalSize > 0) {
@@ -167,26 +205,391 @@ class DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF1E1E1E),
-      body: Row(
+      body: Stack(
         children: [
-          // 左侧系统概览面板
-          Container(
-            width: 280,
-            padding: const EdgeInsets.all(16.0),
-            color: const Color(0xFF1E1E1E),
-            child: _buildLeftPanel(),
+          Row(
+            children: [
+              // 左侧系统概览面板
+              Container(
+                width: 280,
+                padding: const EdgeInsets.all(16.0),
+                color: const Color(0xFF1E1E1E),
+                child: _buildLeftPanel(),
+              ),
+              // 右侧详细图表面板
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(16.0),
+                  color: const Color(0xFF121212),
+                  child: _buildRightPanel(),
+                ),
+              ),
+            ],
           ),
-          // 右侧详细图表面板
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(16.0),
-              color: const Color(0xFF121212),
-              child: _buildRightPanel(),
+          // 右键菜单
+          if (_showContextMenu && _contextMenuPosition != null)
+            Positioned(
+              left: _contextMenuPosition!.dx,
+              top: _contextMenuPosition!.dy,
+              child: _buildContextMenu(),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// 构建右键菜单
+  Widget _buildContextMenu() {
+    return Container(
+      width: 200,
+      decoration: BoxDecoration(
+        color: const Color(0xFF333333),
+        borderRadius: BorderRadius.circular(8.0),
+        border: Border.all(color: const Color(0xFF555555)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 颜色设置
+          _buildContextMenuItem(
+            title: '颜色设置',
+            onTap: () {
+              // 打开颜色选择对话框
+              _showColorSelectionDialog();
+            },
+            icon: Icons.color_lens,
+          ),
+          // 速度设置
+          _buildContextMenuItem(
+            title: '更新速度',
+            onTap: () {
+              // 打开速度选择对话框
+              _showSpeedSelectionDialog();
+            },
+            icon: Icons.speed,
+          ),
+          // 时间范围
+          _buildContextMenuItem(
+            title: '时间范围',
+            onTap: () {
+              // 打开时间范围选择对话框
+              _showTimeRangeSelectionDialog();
+            },
+            icon: Icons.timer,
+          ),
+          // 显示网格线
+          _buildContextMenuItem(
+            title: _showGridLines ? '隐藏网格线' : '显示网格线',
+            onTap: () {
+              setState(() {
+                _showGridLines = !_showGridLines;
+              });
+              _hideContextMenu();
+            },
+            icon: _showGridLines ? Icons.grid_on : Icons.grid_off,
+          ),
+          // 显示数据点
+          _buildContextMenuItem(
+            title: _showDataPoints ? '隐藏数据点' : '显示数据点',
+            onTap: () {
+              setState(() {
+                _showDataPoints = !_showDataPoints;
+              });
+              _hideContextMenu();
+            },
+            icon: _showDataPoints
+                ? Icons.remove_red_eye
+                : Icons.remove_red_eye_outlined,
+          ),
+          // 曲线平滑度
+          _buildContextMenuItem(
+            title: _isCurved ? '线性曲线' : '平滑曲线',
+            onTap: () {
+              setState(() {
+                _isCurved = !_isCurved;
+              });
+              _hideContextMenu();
+            },
+            icon: Icons.show_chart,
           ),
         ],
       ),
     );
+  }
+
+  /// 构建右键菜单项
+  Widget _buildContextMenuItem({
+    required String title,
+    required VoidCallback onTap,
+    required IconData icon,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        child: Row(
+          children: [
+            Icon(icon, size: 16, color: Colors.white),
+            const SizedBox(width: 8.0),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14.0,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      onHover: (hovered) {
+        setState(() {
+          // 可以添加悬停效果
+        });
+      },
+    );
+  }
+
+  /// 显示颜色选择对话框
+  void _showColorSelectionDialog() {
+    _hideContextMenu();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('选择图表颜色', style: TextStyle(color: Colors.white)),
+          backgroundColor: const Color(0xFF333333),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 颜色选择选项
+              _buildColorOption('CPU', _chartColors['cpu'] ?? Colors.lightBlue),
+              _buildColorOption(
+                  '内存', _chartColors['memory'] ?? Colors.lightGreen),
+              _buildColorOption('磁盘', _chartColors['disk'] ?? Colors.orange),
+              _buildColorOption('网络', _chartColors['network'] ?? Colors.purple),
+              _buildColorOption('GPU', _chartColors['gpu'] ?? Colors.pink),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('关闭', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// 构建颜色选择选项
+  Widget _buildColorOption(String title, Color currentColor) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(title, style: const TextStyle(color: Colors.white)),
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                color: currentColor,
+                margin: const EdgeInsets.only(right: 12.0),
+              ),
+              DropdownButton<Color>(
+                value: currentColor,
+                onChanged: (Color? newValue) {
+                  if (newValue != null) {
+                    setState(() {
+                      _chartColors[title.toLowerCase()] = newValue;
+                    });
+                  }
+                },
+                dropdownColor: const Color(0xFF444444),
+                style: const TextStyle(color: Colors.white),
+                items: [
+                  DropdownMenuItem(
+                    value: Colors.lightBlue,
+                    child: Text('浅蓝色',
+                        style: const TextStyle(color: Colors.white)),
+                  ),
+                  DropdownMenuItem(
+                    value: Colors.lightGreen,
+                    child: Text('浅绿色',
+                        style: const TextStyle(color: Colors.white)),
+                  ),
+                  DropdownMenuItem(
+                    value: Colors.orange,
+                    child:
+                        Text('橙色', style: const TextStyle(color: Colors.white)),
+                  ),
+                  DropdownMenuItem(
+                    value: Colors.purple,
+                    child:
+                        Text('紫色', style: const TextStyle(color: Colors.white)),
+                  ),
+                  DropdownMenuItem(
+                    value: Colors.pink,
+                    child:
+                        Text('粉色', style: const TextStyle(color: Colors.white)),
+                  ),
+                  DropdownMenuItem(
+                    value: Colors.red,
+                    child:
+                        Text('红色', style: const TextStyle(color: Colors.white)),
+                  ),
+                  DropdownMenuItem(
+                    value: Colors.yellow,
+                    child:
+                        Text('黄色', style: const TextStyle(color: Colors.white)),
+                  ),
+                  DropdownMenuItem(
+                    value: Colors.cyan,
+                    child:
+                        Text('青色', style: const TextStyle(color: Colors.white)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 显示速度选择对话框
+  void _showSpeedSelectionDialog() {
+    _hideContextMenu();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('选择更新速度', style: TextStyle(color: Colors.white)),
+          backgroundColor: const Color(0xFF333333),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 速度选择选项
+              _buildSpeedOption('1秒', 1000),
+              _buildSpeedOption('500毫秒', 500),
+              _buildSpeedOption('200毫秒', 200),
+              _buildSpeedOption('100毫秒', 100),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('关闭', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// 构建速度选择选项
+  Widget _buildSpeedOption(String title, int speed) {
+    return RadioListTile<int>(
+      title: Text(title, style: const TextStyle(color: Colors.white)),
+      value: speed,
+      groupValue: _updateInterval,
+      onChanged: (value) {
+        if (value != null) {
+          setState(() {
+            _updateInterval = value;
+          });
+          // 重启监控以应用新的更新间隔
+          _stopMonitoring();
+          _startMonitoring();
+        }
+      },
+      activeColor: Colors.white,
+      tileColor: const Color(0xFF333333),
+    );
+  }
+
+  /// 显示时间范围选择对话框
+  void _showTimeRangeSelectionDialog() {
+    _hideContextMenu();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('选择时间范围', style: TextStyle(color: Colors.white)),
+          backgroundColor: const Color(0xFF333333),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 时间范围选择选项
+              for (final timeRange in _timeRangeOptions)
+                _buildTimeRangeOption(timeRange),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('关闭', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// 构建时间范围选择选项
+  Widget _buildTimeRangeOption(int timeRange) {
+    return RadioListTile<int>(
+      title: Text('${timeRange}秒', style: const TextStyle(color: Colors.white)),
+      value: timeRange,
+      groupValue: _selectedTimeRange,
+      onChanged: (value) {
+        if (value != null) {
+          setState(() {
+            _selectedTimeRange = value;
+            // 更新最大数据点数量
+            _maxDataPoints = value;
+          });
+        }
+      },
+      activeColor: Colors.white,
+      tileColor: const Color(0xFF333333),
+    );
+  }
+
+  /// 显示右键菜单
+  void _showContextMenu(PointerDownEvent event, String chartType) {
+    setState(() {
+      _contextMenuPosition = Offset(event.position.dx, event.position.dy);
+      _selectedChartType = chartType;
+      _showContextMenu = true;
+    });
+  }
+
+  /// 隐藏右键菜单
+  void _hideContextMenu() {
+    setState(() {
+      _showContextMenu = false;
+      _contextMenuPosition = null;
+    });
   }
 
   /// 构建左侧面板（系统概览）
@@ -396,28 +799,37 @@ class DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 8.0),
           SizedBox(
             height: 40,
-            child: LineChart(
-              LineChartData(
-                gridData: const FlGridData(show: false),
-                titlesData: const FlTitlesData(show: false),
-                borderData: FlBorderData(show: false),
-                minX: 0,
-                maxX: chartData.length.toDouble() - 1,
-                minY: 0,
-                maxY: 100,
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: chartData,
-                    isCurved: true,
-                    barWidth: 2,
-                    color: color,
-                    dotData: const FlDotData(show: false),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      color: color.withValues(alpha: 0.2),
+            child: GestureDetector(
+              onPointerDown: (event) {
+                if (event.kind == PointerDeviceKind.mouse &&
+                    event.buttons == kSecondaryMouseButton) {
+                  // 右键点击，显示菜单
+                  _showContextMenu(event, title.toLowerCase());
+                }
+              },
+              child: LineChart(
+                LineChartData(
+                  gridData: const FlGridData(show: false),
+                  titlesData: const FlTitlesData(show: false),
+                  borderData: FlBorderData(show: false),
+                  minX: 0,
+                  maxX: chartData.length.toDouble() - 1,
+                  minY: 0,
+                  maxY: 100,
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: chartData,
+                      isCurved: _isCurved,
+                      barWidth: 2,
+                      color: color,
+                      dotData: FlDotData(show: _showDataPoints),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        color: color.withValues(alpha: 0.2),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -436,77 +848,87 @@ class DashboardScreenState extends State<DashboardScreen> {
       chartData = _generateMockChartData(120);
     }
 
-    return LineChart(
-      LineChartData(
-        gridData: FlGridData(
-          show: true,
-          drawHorizontalLine: true,
-          drawVerticalLine: true,
-          horizontalInterval: 20,
-          verticalInterval: 20,
-          getDrawingHorizontalLine: (value) {
-            return FlLine(
-              color: Color(0xFF333333),
-              strokeWidth: 1,
-            );
-          },
-          getDrawingVerticalLine: (value) {
-            return FlLine(
-              color: Color(0xFF333333),
-              strokeWidth: 1,
-            );
-          },
-        ),
-        titlesData: FlTitlesData(
-          show: true,
-          bottomTitles: AxisTitles(
-            axisNameWidget: Text(
-              '30秒',
-              style: TextStyle(color: Colors.grey),
-            ),
-            sideTitles: SideTitles(showTitles: false),
+    return GestureDetector(
+      onPointerDown: (event) {
+        if (event.kind == PointerDeviceKind.mouse &&
+            event.buttons == kSecondaryMouseButton) {
+          // 右键点击，显示菜单
+          _showContextMenu(event, 'cpu');
+        }
+      },
+      child: LineChart(
+        LineChartData(
+          gridData: FlGridData(
+            show: _showGridLines,
+            drawHorizontalLine: true,
+            drawVerticalLine: true,
+            horizontalInterval: 20,
+            verticalInterval: 20,
+            getDrawingHorizontalLine: (value) {
+              return FlLine(
+                color: Color(0xFF333333),
+                strokeWidth: 1,
+              );
+            },
+            getDrawingVerticalLine: (value) {
+              return FlLine(
+                color: Color(0xFF333333),
+                strokeWidth: 1,
+              );
+            },
           ),
-          leftTitles: AxisTitles(
-            axisNameWidget: Text(
-              '使用率 (%)',
-              style: TextStyle(color: Colors.grey),
+          titlesData: FlTitlesData(
+            show: true,
+            bottomTitles: AxisTitles(
+              axisNameWidget: Text(
+                '${_selectedTimeRange}秒',
+                style: TextStyle(color: Colors.grey),
+              ),
+              sideTitles: SideTitles(showTitles: false),
             ),
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 40,
-              interval: 20,
-              getTitlesWidget: (value, meta) {
-                return Text(
-                  '${value.toInt()}%',
-                  style: TextStyle(color: Colors.grey),
-                );
-              },
+            leftTitles: AxisTitles(
+              axisNameWidget: Text(
+                '使用率 (%)',
+                style: TextStyle(color: Colors.grey),
+              ),
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 40,
+                interval: 20,
+                getTitlesWidget: (value, meta) {
+                  return Text(
+                    '${value.toInt()}%',
+                    style: TextStyle(color: Colors.grey),
+                  );
+                },
+              ),
             ),
+            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
           ),
-          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        ),
-        borderData: FlBorderData(
-          show: true,
-          border: Border.all(color: Color(0xFF444444)),
-        ),
-        minX: 0,
-        maxX: chartData.length > 119 ? 119 : chartData.length.toDouble() - 1,
-        minY: 0,
-        maxY: 100,
-        lineBarsData: [
-          LineChartBarData(
-            spots: chartData,
-            isCurved: true,
-            barWidth: 2,
-            color: Color(0xFF4A90E2),
-            dotData: FlDotData(show: false),
-            belowBarData: BarAreaData(
-              show: true,
-              color: Color(0xFF4A90E233),
-            ),
+          borderData: FlBorderData(
+            show: true,
+            border: Border.all(color: Color(0xFF444444)),
           ),
-        ],
+          minX: 0,
+          maxX: chartData.length > 119 ? 119 : chartData.length.toDouble() - 1,
+          minY: 0,
+          maxY: 100,
+          lineBarsData: [
+            LineChartBarData(
+              spots: chartData,
+              isCurved: _isCurved,
+              barWidth: 2,
+              color: _chartColors['cpu'] ?? Color(0xFF4A90E2),
+              dotData: FlDotData(show: _showDataPoints),
+              belowBarData: BarAreaData(
+                show: true,
+                color: (_chartColors['cpu'] ?? Color(0xFF4A90E2))
+                    .withValues(alpha: 0.2),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
