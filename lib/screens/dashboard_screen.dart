@@ -1,11 +1,12 @@
 // 文件 dashboard_screen.dart
-// 版本: 1.0.12
-// 更新日期: 2026-01-02
+// 版本: 1.0.13
+// 更新日期: 2026-01-04
 // 作者: Sut
-// 描述: 仪表盘屏幕组件，用于显示系统概览信息，包含实时性能曲线图
+// 描述: 仪表盘屏幕组件，用于显示系统概览信息，包含实时性能曲线图，支持右键菜单设置
 
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import '../modules/system_info_monitor.dart';
 import '../modules/performance_monitor.dart';
 import '../modules/disk_space_analyzer.dart';
@@ -58,7 +59,7 @@ class DashboardScreenState extends State<DashboardScreen> {
   List<double> _gpuHistory = [];
 
   /// 最大历史数据点数量
-  static const int _maxDataPoints = 120;
+  int _maxDataPoints = 120;
 
   /// 是否显示网格线
   bool _showGridLines = true;
@@ -93,8 +94,21 @@ class DashboardScreenState extends State<DashboardScreen> {
   /// 显示右键菜单
   bool _showContextMenu = false;
 
-  /// 选中的图表类型
-  String _selectedChartType = 'cpu';
+  /// 显示右键菜单
+  void _openContextMenu(dynamic event, String chartType) {
+    Offset position;
+    if (event is TapDownDetails) {
+      position = event.globalPosition;
+    } else if (event is PointerDownEvent) {
+      position = Offset(event.position.dx, event.position.dy);
+    } else {
+      return;
+    }
+    setState(() {
+      _contextMenuPosition = position;
+      _showContextMenu = true;
+    });
+  }
 
   @override
   void initState() {
@@ -205,35 +219,41 @@ class DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF1E1E1E),
-      body: Stack(
-        children: [
-          Row(
-            children: [
-              // 左侧系统概览面板
-              Container(
-                width: 280,
-                padding: const EdgeInsets.all(16.0),
-                color: const Color(0xFF1E1E1E),
-                child: _buildLeftPanel(),
-              ),
-              // 右侧详细图表面板
-              Expanded(
-                child: Container(
+      body: GestureDetector(
+        onTap: () {
+          // 点击外部区域，关闭右键菜单
+          _hideContextMenu();
+        },
+        child: Stack(
+          children: [
+            Row(
+              children: [
+                // 左侧系统概览面板
+                Container(
+                  width: 280,
                   padding: const EdgeInsets.all(16.0),
-                  color: const Color(0xFF121212),
-                  child: _buildRightPanel(),
+                  color: const Color(0xFF1E1E1E),
+                  child: _buildLeftPanel(),
                 ),
-              ),
-            ],
-          ),
-          // 右键菜单
-          if (_showContextMenu && _contextMenuPosition != null)
-            Positioned(
-              left: _contextMenuPosition!.dx,
-              top: _contextMenuPosition!.dy,
-              child: _buildContextMenu(),
+                // 右侧详细图表面板
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(16.0),
+                    color: const Color(0xFF121212),
+                    child: _buildRightPanel(),
+                  ),
+                ),
+              ],
             ),
-        ],
+            // 右键菜单
+            if (_showContextMenu && _contextMenuPosition != null)
+              Positioned(
+                left: _contextMenuPosition!.dx,
+                top: _contextMenuPosition!.dy,
+                child: _buildContextMenu(),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -575,15 +595,6 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 显示右键菜单
-  void _showContextMenu(PointerDownEvent event, String chartType) {
-    setState(() {
-      _contextMenuPosition = Offset(event.position.dx, event.position.dy);
-      _selectedChartType = chartType;
-      _showContextMenu = true;
-    });
-  }
-
   /// 隐藏右键菜单
   void _hideContextMenu() {
     setState(() {
@@ -800,12 +811,9 @@ class DashboardScreenState extends State<DashboardScreen> {
           SizedBox(
             height: 40,
             child: GestureDetector(
-              onPointerDown: (event) {
-                if (event.kind == PointerDeviceKind.mouse &&
-                    event.buttons == kSecondaryMouseButton) {
-                  // 右键点击，显示菜单
-                  _showContextMenu(event, title.toLowerCase());
-                }
+              onSecondaryTapDown: (details) {
+                // 右键点击，显示菜单
+                _openContextMenu(details, title.toLowerCase());
               },
               child: LineChart(
                 LineChartData(
@@ -848,12 +856,12 @@ class DashboardScreenState extends State<DashboardScreen> {
       chartData = _generateMockChartData(120);
     }
 
-    return GestureDetector(
+    return Listener(
       onPointerDown: (event) {
         if (event.kind == PointerDeviceKind.mouse &&
             event.buttons == kSecondaryMouseButton) {
           // 右键点击，显示菜单
-          _showContextMenu(event, 'cpu');
+          _openContextMenu(event, 'cpu');
         }
       },
       child: LineChart(
