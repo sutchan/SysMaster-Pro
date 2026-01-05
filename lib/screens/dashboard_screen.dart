@@ -94,6 +94,9 @@ class DashboardScreenState extends State<DashboardScreen> {
   /// 显示右键菜单
   bool _showContextMenu = false;
 
+  /// 当前选中的性能指标类型
+  String _selectedMetric = 'cpu';
+
   /// 显示右键菜单
   void _openContextMenu(dynamic event, String chartType) {
     Offset position;
@@ -120,6 +123,8 @@ class DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _stopMonitoring();
+    // 调用close方法确保性能监控服务完全关闭
+    _performanceMonitor.close();
     super.dispose();
   }
 
@@ -197,6 +202,14 @@ class DashboardScreenState extends State<DashboardScreen> {
               (data.downloadSpeed + data.uploadSpeed) / 100000; // 转换为百分比
           _networkUsage = _networkUsage.clamp(0.0, 100.0);
           _addDataPoint(_networkHistory, _networkUsage);
+        });
+      });
+
+      // 监听GPU使用率变化
+      _performanceMonitor.gpuDataStream.listen((data) {
+        setState(() {
+          _gpuUsage = data.usage;
+          _addDataPoint(_gpuHistory, _gpuUsage);
         });
       });
     });
@@ -361,10 +374,7 @@ class DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.0,
-                ),
+                style: const TextStyle(color: Colors.white, fontSize: 14.0),
               ),
             ),
           ],
@@ -394,7 +404,9 @@ class DashboardScreenState extends State<DashboardScreen> {
               // 颜色选择选项
               _buildColorOption('CPU', _chartColors['cpu'] ?? Colors.lightBlue),
               _buildColorOption(
-                  '内存', _chartColors['memory'] ?? Colors.lightGreen),
+                '内存',
+                _chartColors['memory'] ?? Colors.lightGreen,
+              ),
               _buildColorOption('磁盘', _chartColors['disk'] ?? Colors.orange),
               _buildColorOption('网络', _chartColors['network'] ?? Colors.purple),
               _buildColorOption('GPU', _chartColors['gpu'] ?? Colors.pink),
@@ -443,43 +455,59 @@ class DashboardScreenState extends State<DashboardScreen> {
                 items: [
                   DropdownMenuItem(
                     value: Colors.lightBlue,
-                    child: Text('浅蓝色',
-                        style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      '浅蓝色',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: Colors.lightGreen,
-                    child: Text('浅绿色',
-                        style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      '浅绿色',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: Colors.orange,
-                    child:
-                        Text('橙色', style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      '橙色',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: Colors.purple,
-                    child:
-                        Text('紫色', style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      '紫色',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: Colors.pink,
-                    child:
-                        Text('粉色', style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      '粉色',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: Colors.red,
-                    child:
-                        Text('红色', style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      '红色',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: Colors.yellow,
-                    child:
-                        Text('黄色', style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      '黄色',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: Colors.cyan,
-                    child:
-                        Text('青色', style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      '青色',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                 ],
               ),
@@ -525,22 +553,38 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   /// 构建速度选择选项
   Widget _buildSpeedOption(String title, int speed) {
-    return RadioListTile<int>(
-      title: Text(title, style: const TextStyle(color: Colors.white)),
-      value: speed,
-      groupValue: _updateInterval,
-      onChanged: (value) {
-        if (value != null) {
-          setState(() {
-            _updateInterval = value;
-          });
-          // 重启监控以应用新的更新间隔
-          _stopMonitoring();
-          _startMonitoring();
-        }
+    final bool isSelected = _updateInterval == speed;
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _updateInterval = speed;
+        });
+        // 重启监控以应用新的更新间隔
+        _stopMonitoring();
+        _startMonitoring();
       },
-      activeColor: Colors.white,
-      tileColor: const Color(0xFF333333),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        decoration: BoxDecoration(color: const Color(0xFF333333)),
+        child: Row(
+          children: [
+            // 自定义单选按钮
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected ? Colors.white : Colors.grey,
+                  width: isSelected ? 6 : 2,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8.0),
+            Text(title, style: const TextStyle(color: Colors.white)),
+          ],
+        ),
+      ),
     );
   }
 
@@ -577,21 +621,39 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   /// 构建时间范围选择选项
   Widget _buildTimeRangeOption(int timeRange) {
-    return RadioListTile<int>(
-      title: Text('${timeRange}秒', style: const TextStyle(color: Colors.white)),
-      value: timeRange,
-      groupValue: _selectedTimeRange,
-      onChanged: (value) {
-        if (value != null) {
-          setState(() {
-            _selectedTimeRange = value;
-            // 更新最大数据点数量
-            _maxDataPoints = value;
-          });
-        }
+    final bool isSelected = _selectedTimeRange == timeRange;
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedTimeRange = timeRange;
+          // 更新最大数据点数量
+          _maxDataPoints = timeRange;
+        });
       },
-      activeColor: Colors.white,
-      tileColor: const Color(0xFF333333),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        decoration: BoxDecoration(
+          color: const Color(0xFF333333),
+        ),
+        child: Row(
+          children: [
+            // 自定义单选按钮
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected ? Colors.white : Colors.grey,
+                  width: isSelected ? 6 : 2,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8.0),
+            Text('${timeRange}秒', style: const TextStyle(color: Colors.white)),
+          ],
+        ),
+      ),
     );
   }
 
@@ -669,15 +731,51 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   /// 构建右侧面板（详细图表）
   Widget _buildRightPanel() {
+    // 根据选中的指标获取标题
+    String getMetricTitle(String metric) {
+      switch (metric) {
+        case 'cpu':
+          return 'CPU';
+        case 'memory':
+          return '内存';
+        case 'disk':
+          return '磁盘';
+        case 'network':
+          return '网络';
+        case 'gpu':
+          return 'GPU';
+        default:
+          return 'CPU';
+      }
+    }
+
+    // 获取当前使用率
+    double getCurrentUsage(String metric) {
+      switch (metric) {
+        case 'cpu':
+          return _cpuUsage;
+        case 'memory':
+          return _memoryUsage;
+        case 'disk':
+          return _diskUsage;
+        case 'network':
+          return _networkUsage;
+        case 'gpu':
+          return _gpuUsage;
+        default:
+          return 0.0;
+      }
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'CPU',
-              style: TextStyle(
+            Text(
+              getMetricTitle(_selectedMetric),
+              style: const TextStyle(
                 fontSize: 18.0,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -685,10 +783,7 @@ class DashboardScreenState extends State<DashboardScreen> {
             ),
             const Text(
               '100%',
-              style: TextStyle(
-                fontSize: 16.0,
-                color: Colors.white,
-              ),
+              style: TextStyle(fontSize: 16.0, color: Colors.white),
             ),
           ],
         ),
@@ -697,42 +792,29 @@ class DashboardScreenState extends State<DashboardScreen> {
           child: Card(
             color: const Color(0xFF1A1A1A),
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8.0)),
+              borderRadius: BorderRadius.circular(8.0),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
-              child: _buildCPUGraph(),
+              child: _buildMetricGraph(_selectedMetric),
             ),
           ),
         ),
         const SizedBox(height: 16.0),
 
-        // CPU 详细信息
+        // 当前指标详细信息
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '${_cpuUsage.toStringAsFixed(1)}% 使用率',
-              style: const TextStyle(
-                fontSize: 14.0,
-                color: Colors.white,
-              ),
+              '${getCurrentUsage(_selectedMetric).toStringAsFixed(1)}% 使用率',
+              style: const TextStyle(fontSize: 14.0, color: Colors.white),
             ),
             Text(
               '${DateTime.now().hour}:${DateTime.now().minute}:${DateTime.now().second}',
-              style: const TextStyle(
-                fontSize: 14.0,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 14.0, color: Colors.grey),
             ),
           ],
-        ),
-        const SizedBox(height: 8.0),
-        const Text(
-          '3.70 GHz 基准速度',
-          style: TextStyle(
-            fontSize: 14.0,
-            color: Colors.grey,
-          ),
         ),
       ],
     );
@@ -781,7 +863,12 @@ class DashboardScreenState extends State<DashboardScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF2D2D2D),
         borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(color: const Color(0xFF444444)),
+        border: Border.all(
+          color: _selectedMetric == title.toLowerCase()
+              ? Colors.white
+              : const Color(0xFF444444),
+          width: _selectedMetric == title.toLowerCase() ? 2.0 : 1.0,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -811,6 +898,12 @@ class DashboardScreenState extends State<DashboardScreen> {
           SizedBox(
             height: 40,
             child: GestureDetector(
+              onTap: () {
+                // 点击小图表，切换右侧大图表
+                setState(() {
+                  _selectedMetric = title.toLowerCase();
+                });
+              },
               onSecondaryTapDown: (details) {
                 // 右键点击，显示菜单
                 _openContextMenu(details, title.toLowerCase());
@@ -846,12 +939,34 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建CPU详细图表
-  Widget _buildCPUGraph() {
-    // 使用真实的CPU历史数据，如果没有则使用模拟数据
+  /// 构建指定指标的详细图表
+  Widget _buildMetricGraph(String metric) {
+    // 根据指标类型获取对应的历史数据
+    List<double> historyData;
+    switch (metric) {
+      case 'cpu':
+        historyData = _cpuHistory;
+        break;
+      case 'memory':
+        historyData = _memoryHistory;
+        break;
+      case 'disk':
+        historyData = _diskHistory;
+        break;
+      case 'network':
+        historyData = _networkHistory;
+        break;
+      case 'gpu':
+        historyData = _gpuHistory;
+        break;
+      default:
+        historyData = _cpuHistory;
+    }
+
+    // 使用真实数据，如果没有则使用模拟数据
     List<FlSpot> chartData;
-    if (_cpuHistory.isNotEmpty) {
-      chartData = _convertToFlSpots(_cpuHistory);
+    if (historyData.isNotEmpty) {
+      chartData = _convertToFlSpots(historyData);
     } else {
       chartData = _generateMockChartData(120);
     }
@@ -861,7 +976,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         if (event.kind == PointerDeviceKind.mouse &&
             event.buttons == kSecondaryMouseButton) {
           // 右键点击，显示菜单
-          _openContextMenu(event, 'cpu');
+          _openContextMenu(event, metric);
         }
       },
       child: LineChart(
@@ -873,16 +988,10 @@ class DashboardScreenState extends State<DashboardScreen> {
             horizontalInterval: 20,
             verticalInterval: 20,
             getDrawingHorizontalLine: (value) {
-              return FlLine(
-                color: Color(0xFF333333),
-                strokeWidth: 1,
-              );
+              return FlLine(color: Color(0xFF333333), strokeWidth: 1);
             },
             getDrawingVerticalLine: (value) {
-              return FlLine(
-                color: Color(0xFF333333),
-                strokeWidth: 1,
-              );
+              return FlLine(color: Color(0xFF333333), strokeWidth: 1);
             },
           ),
           titlesData: FlTitlesData(
@@ -927,11 +1036,11 @@ class DashboardScreenState extends State<DashboardScreen> {
               spots: chartData,
               isCurved: _isCurved,
               barWidth: 2,
-              color: _chartColors['cpu'] ?? Color(0xFF4A90E2),
+              color: _chartColors[metric] ?? Color(0xFF4A90E2),
               dotData: FlDotData(show: _showDataPoints),
               belowBarData: BarAreaData(
                 show: true,
-                color: (_chartColors['cpu'] ?? Color(0xFF4A90E2))
+                color: (_chartColors[metric] ?? Color(0xFF4A90E2))
                     .withValues(alpha: 0.2),
               ),
             ),
@@ -951,8 +1060,11 @@ class DashboardScreenState extends State<DashboardScreen> {
   }
 
   /// 生成模拟图表数据（用于初始显示，直到有真实数据）
-  List<FlSpot> _generateMockChartData(int count,
-      {double minValue = 0, double maxValue = 100}) {
+  List<FlSpot> _generateMockChartData(
+    int count, {
+    double minValue = 0,
+    double maxValue = 100,
+  }) {
     final List<FlSpot> spots = [];
     final Random random = Random();
     double currentValue = (minValue + maxValue) / 2;

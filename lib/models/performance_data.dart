@@ -159,6 +159,35 @@ enum PerformanceDataType {
   diskWrite, // 磁盘写入
   networkDownload, // 网络下载
   networkUpload, // 网络上传
+  gpu, // GPU性能
+}
+
+// GPU性能数据模型
+class GpuPerformanceData {
+  // GPU使用率百分比
+  final double usage;
+  // GPU温度（摄氏度）
+  final double temperature;
+  // GPU频率（Hz）
+  final int frequency;
+  // 显存总容量（字节）
+  final int totalMemory;
+  // 已使用显存（字节）
+  final int usedMemory;
+  // 可用显存（字节）
+  final int availableMemory;
+  // 数据收集时间戳
+  final DateTime timestamp;
+
+  GpuPerformanceData({
+    required this.usage,
+    required this.temperature,
+    required this.frequency,
+    required this.totalMemory,
+    required this.usedMemory,
+    required this.availableMemory,
+    required this.timestamp,
+  });
 }
 
 // 性能数据点模型

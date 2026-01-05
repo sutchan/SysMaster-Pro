@@ -77,19 +77,18 @@ class PerformanceMonitorService {
     final metricsToCheck = ['cpuUsage', 'memoryUsage', 'diskUsage'];
     for (final metric in metricsToCheck) {
       // 确保指标存在且为数字
-      if (!_lastPerformanceData!.containsKey(metric) ||
-          !newData.containsKey(metric)) {
+      if (!_lastPerformanceData!.containsKey(metric) || !newData.containsKey(metric)) {
         return true; // 指标不存在，发送数据
       }
-
+      
       final oldValue = _lastPerformanceData![metric] as double;
       final newValue = newData[metric] as double;
-
+      
       // 处理旧值为0的情况，避免除以零
       if (oldValue == 0) {
         return newValue > 0; // 旧值为0，新值大于0则发送数据
       }
-
+      
       final change = ((newValue - oldValue).abs() / oldValue) * 100;
       if (change >= _dataChangeThreshold) {
         return true; // 变化超过阈值，发送数据

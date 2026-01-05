@@ -1,8 +1,8 @@
 // 性能监控模块
-// 文件版本: 1.0.14
-// 更新日期: 2026-01-04
+// 文件版本: 1.0.15
+// 更新日期: 2026-01-05
 // 作者: Sut
-// 功能: 实时监控系统性能数据，修复了CPU使用率监控不准确的问题
+// 功能: 实时监控系统性能数据，修复了CPU使用率监控不准确的问题，改进了CPU使用率采样算法
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -26,6 +26,8 @@ class PerformanceMonitor {
       StreamController<DiskPerformanceData>.broadcast();
   final StreamController<NetworkPerformanceData> _networkDataStream =
       StreamController<NetworkPerformanceData>.broadcast();
+  final StreamController<GpuPerformanceData> _gpuDataStream =
+      StreamController<GpuPerformanceData>.broadcast();
   // Update intervals (in milliseconds)
   static const int _defaultUpdateInterval = 1000;
   int _updateInterval = _defaultUpdateInterval;
@@ -36,6 +38,7 @@ class PerformanceMonitor {
   final List<MemoryPerformanceData> _memoryHistory = [];
   final List<DiskPerformanceData> _diskHistory = [];
   final List<NetworkPerformanceData> _networkHistory = [];
+  final List<GpuPerformanceData> _gpuHistory = [];
   // Maximum history length
   static const int _maxHistoryLength = 1000;
   // Initialize the performance monitor
@@ -85,6 +88,11 @@ class PerformanceMonitor {
       _networkDataStream.add(networkData);
       _networkHistory.add(networkData);
       _trimHistory(_networkHistory);
+      // Update GPU data
+      final gpuData = await _getGpuData();
+      _gpuDataStream.add(gpuData);
+      _gpuHistory.add(gpuData);
+      _trimHistory(_gpuHistory);
     } catch (e) {
       await _logManager.logError(
           'Failed to update performance data: $e', 'PerformanceMonitor');
@@ -104,14 +112,33 @@ class PerformanceMonitor {
     List<double> coreUsages = [];
     double frequency = 0.0;
     double temperature = 0.0;
+    int coreCount = 0;
 
-    // 方法1：使用PowerShell获取CPU使用率（更可靠，不需要管理员权限）
+    // 改进方法1：使用PowerShell获取CPU使用率和每个核心的使用率，使用更短的采样间隔
     try {
+      // 首先获取CPU核心数，用于后续计算
+      final coreResult = await Process.run(
+        'powershell',
+        [
+          '-Command',
+          'Get-WmiObject -Class Win32_Processor | Select-Object -ExpandProperty NumberOfLogicalProcessors'
+        ],
+        runInShell: true,
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      );
+
+      if (coreResult.exitCode == 0) {
+        final coreOutput = coreResult.stdout.toString().trim();
+        coreCount = int.tryParse(coreOutput) ?? 0;
+      }
+
+      // 使用更可靠的方式获取CPU使用率，采样间隔设为0.5秒，获取2个样本
       final result = await Process.run(
         'powershell',
         [
           '-Command',
-          'Get-Counter -Counter "\Processor(_Total)\% Processor Time" -SampleInterval 1 -MaxSamples 1 | Select-Object -ExpandProperty CounterSamples | Select-Object -ExpandProperty CookedValue'
+          '\$samples = Get-Counter -Counter "\Processor(_Total)\% Processor Time" -SampleInterval 0.5 -MaxSamples 2; \$samples.CounterSamples | Select-Object -ExpandProperty CookedValue | Measure-Object -Average | Select-Object -ExpandProperty Average'
         ],
         runInShell: true,
         stdoutEncoding: utf8,
@@ -123,6 +150,31 @@ class PerformanceMonitor {
         final usageValue = double.tryParse(output);
         if (usageValue != null) {
           usage = usageValue;
+        }
+      }
+
+      // 同时获取每个核心的使用率
+      if (coreCount > 0) {
+        final coresResult = await Process.run(
+          'powershell',
+          [
+            '-Command',
+            'Get-Counter -Counter "\Processor(*)\% Processor Time" -SampleInterval 0.5 -MaxSamples 2 | Where-Object { \$_.CounterSamples.Path -notlike "*_Total*" } | ForEach-Object { \$_.CounterSamples | Select-Object -ExpandProperty CookedValue } | Measure-Object -Average | Select-Object -ExpandProperty Average'
+          ],
+          runInShell: true,
+          stdoutEncoding: utf8,
+          stderrEncoding: utf8,
+        );
+
+        if (coresResult.exitCode == 0) {
+          final coresOutput = coresResult.stdout.toString().trim();
+          final lines = coresOutput.split('\n');
+          for (final line in lines) {
+            final coreUsage = double.tryParse(line.trim());
+            if (coreUsage != null) {
+              coreUsages.add(coreUsage);
+            }
+          }
         }
       }
     } catch (e) {
@@ -148,13 +200,22 @@ class PerformanceMonitor {
         }
       } catch (wmicError) {
         await _logManager.logError(
-            'Failed to get CPU data using WMI: $wmicError', 'PerformanceMonitor');
+            'Failed to get CPU data using WMI: $wmicError',
+            'PerformanceMonitor');
 
         // 方法3：使用typeperf获取CPU使用率（最后备选）
         try {
           final result = await Process.run(
             'typeperf',
-            ['-sc', '1', r'"\Processor(_Total)\% Processor Time"', '-f', 'CSV'],
+            [
+              '-sc',
+              '2',
+              '-si',
+              '0.5',
+              r'"\Processor(_Total)\% Processor Time"',
+              '-f',
+              'CSV'
+            ],
             runInShell: true,
             stdoutEncoding: utf8,
             stderrEncoding: utf8,
@@ -163,20 +224,29 @@ class PerformanceMonitor {
           if (result.exitCode == 0) {
             final output = result.stdout.toString();
             final lines = output.split('\n');
-            if (lines.length > 2) {
-              final dataLine = lines[2].trim();
+            List<double> values = [];
+            for (int i = 2; i < lines.length; i++) {
+              final dataLine = lines[i].trim();
               if (dataLine.isNotEmpty) {
                 final parts = dataLine.split(',');
                 if (parts.length > 1) {
                   final usageStr = parts[1].replaceAll('"', '');
-                  usage = double.tryParse(usageStr) ?? 0.0;
+                  final usageValue = double.tryParse(usageStr);
+                  if (usageValue != null) {
+                    values.add(usageValue);
+                  }
                 }
               }
+            }
+            // 计算平均值
+            if (values.isNotEmpty) {
+              usage = values.reduce((a, b) => a + b) / values.length;
             }
           }
         } catch (typeperfError) {
           await _logManager.logError(
-              'Failed to get CPU data using typeperf: $typeperfError', 'PerformanceMonitor');
+              'Failed to get CPU data using typeperf: $typeperfError',
+              'PerformanceMonitor');
         }
       }
     }
@@ -375,6 +445,73 @@ class PerformanceMonitor {
     );
   }
 
+  // Get GPU performance data
+  Future<GpuPerformanceData> _getGpuData() async {
+    try {
+      // 获取GPU使用率，目前Windows没有直接的命令可以获取，使用模拟数据
+      // 实际项目中可以使用更复杂的方法获取GPU使用率
+      double usage = 0.0;
+      double temperature = 0.0;
+      int frequency = 0;
+      int totalMemory = 0;
+      int usedMemory = 0;
+      int availableMemory = 0;
+
+      // 尝试使用PowerShell获取GPU基本信息
+      try {
+        final result = await Process.run(
+          'powershell',
+          [
+            '-Command',
+            'Get-WmiObject -Class Win32_VideoController | Select-Object -First 1 | Format-List AdapterRAM, CurrentRefreshRate'
+          ],
+          runInShell: true,
+          stdoutEncoding: utf8,
+          stderrEncoding: utf8,
+        );
+
+        if (result.exitCode == 0) {
+          final output = result.stdout.toString().trim();
+          // 解析总显存大小
+          final ramMatch = RegExp(r'AdapterRAM\s*:\s*(\d+)').firstMatch(output);
+          if (ramMatch != null) {
+            totalMemory = int.tryParse(ramMatch.group(1) ?? '0') ?? 0;
+            // 模拟使用情况（50%使用率）
+            usedMemory = totalMemory ~/ 2;
+            availableMemory = totalMemory - usedMemory;
+          }
+        }
+      } catch (e) {
+        await _logManager.logError(
+            'Failed to get GPU data using PowerShell: $e',
+            'PerformanceMonitor');
+      }
+
+      return GpuPerformanceData(
+        usage: usage,
+        temperature: temperature,
+        frequency: frequency,
+        totalMemory: totalMemory,
+        usedMemory: usedMemory,
+        availableMemory: availableMemory,
+        timestamp: DateTime.now(),
+      );
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get GPU data: $e', 'PerformanceMonitor');
+      // 返回默认值
+      return GpuPerformanceData(
+        usage: 0.0,
+        temperature: 0.0,
+        frequency: 0,
+        totalMemory: 0,
+        usedMemory: 0,
+        availableMemory: 0,
+        timestamp: DateTime.now(),
+      );
+    }
+  }
+
   // Get network performance data
   Future<NetworkPerformanceData> _getNetworkData() async {
     try {
@@ -444,6 +581,8 @@ class PerformanceMonitor {
   // Get network data stream
   Stream<NetworkPerformanceData> get networkDataStream =>
       _networkDataStream.stream;
+  // Get GPU data stream
+  Stream<GpuPerformanceData> get gpuDataStream => _gpuDataStream.stream;
   // Get CPU history
   List<CpuPerformanceData> getCpuHistory() {
     return List.from(_cpuHistory);
@@ -506,6 +645,7 @@ class PerformanceMonitor {
     await _memoryDataStream.close();
     await _diskDataStream.close();
     await _networkDataStream.close();
+    await _gpuDataStream.close();
     await _logManager.logInfo(
         'Performance monitor closed successfully', 'PerformanceMonitor');
   }
