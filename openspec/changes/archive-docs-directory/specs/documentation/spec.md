@@ -1,119 +1,119 @@
 # ADDED Requirements
 
-### Requirement: 鏂囨。瀛樻。瑙勮寖
+### Requirement: 文档存档规范
 
-褰?`docs` 鐩  綍鐨勬枃妗ｅ凡缁忓畬鍏ㄥ祵鍏ュ埌 `openspec/specs` 鐩  綍鏃讹紝蹇呴』灏?`docs` 鐩  綍瀛樻。锛屼互纭  繚鏂囨。鐨勭粺涓 € 绠＄悊銆?
+当 `docs` 目录的文档已经完全迁移到 `openspec/specs` 目录时，必须将 `docs` 目录存档，以确保文档的统一管理。
 
-#### Scenario: 瀛樻。 docs 鐩  綍
+#### Scenario: 存档 docs 目录
 
-- **WHEN** 鎵 € 鏈?`docs` 鐩  綍鐨勬枃妗ｅ凡缁忔垚鍔熷祵鍏ュ埌 `openspec/specs` 鐩  綍
+- **WHEN** 所有 `docs` 目录的文档已经成功迁移到 `openspec/specs` 目录
 
-- **THEN** 灏?`docs` 鐩  綍瀛樻。
+- **THEN** 将 `docs` 目录存档
 
-- **AND** 鏇存柊鎵 € 鏈夊紩鐢?`docs` 鐩  綍鐨勫湴鏂癸紝鎸囧悜 `openspec/specs` 鐩  綍
+- **AND** 更新所有引用 `docs` 目录的地方，指向 `openspec/specs` 目录
 
-- **AND** 鍦ㄥ師 `docs` 鐩  綍浣嶇疆娣诲姞璇存槑鏂囦欢
+- **AND** 在原 `docs` 目录位置添加说明文件
 
-### Requirement: 瀛樻。浣嶇疆閫夋嫨
+### Requirement: 存档位置选择
 
-`docs` 鐩  綍鐨勫瓨妗ｅ繀椤诲瓨鍌ㄥ湪閫傚綋鐨勪綅缃  紝渚夸簬鍚庣画璁块棶鍜岀  鐞嗐 €?
+`docs` 目录的存档必须存储在适当的位置，便于后续访问和管理。
 
-#### Scenario: 閫夋嫨瀛樻。浣嶇疆
+#### Scenario: 选择存档位置
 
-- **WHEN** 鍒涘缓 `docs` 鐩  綍鐨勫瓨妗?
+- **WHEN** 创建 `docs` 目录的存档
 
-- **THEN** 閫夋嫨鍦ㄩ」鐩  牴鐩  綍鎴?`openspec` 鐩  綍涓嬪垱寤?`archive` 瀛愮洰褰曚綔涓哄瓨妗ｄ綅缃?
+- **THEN** 选择在项目根目录或 `openspec` 目录下创建 `archive` 子目录作为存档位置
 
-- **AND** 灏嗗瓨妗ｅ懡鍚嶄负 `docs-YYYY-MM-DD`锛堜娇鐢ㄥ綋鍓嶆棩鏈燂級
+- **AND** 将存档命名为 `docs-YYYY-MM-DD`（使用当前日期）
 
-- **AND** 纭  繚瀛樻。鍖呭惈鎵 € 鏈?`docs` 鐩  綍鐨勫唴瀹?
+- **AND** 确保存档包含所有 `docs` 目录的内容
 
-### Requirement: 瀛樻。璇存槑鏂囦欢
+### Requirement: 存档说明文件
 
-鍦ㄥ師 `docs` 鐩  綍浣嶇疆蹇呴』鍒涘缓 README.md 鏂囦欢锛岃  鏄庢枃妗ｅ凡杩佺 Щ 鍒?`openspec/specs` 鐩  綍銆?
+在原 `docs` 目录位置必须创建 README.md 文件，说明文档已迁移到 `openspec/specs` 目录。
 
-#### Scenario: 鏌ョ湅鍘?docs 鐩  綍
+#### Scenario: 查看原 docs 目录
 
-- **WHEN** 鐢ㄦ埛璁块棶鍘?`docs` 鐩  綍
+- **WHEN** 用户访问原 `docs` 目录
 
-- **THEN** 浠栦滑鐪嬪埌 README.md 鏂囦欢
+- **THEN** 他们看到 README.md 文件
 
-- **AND** 鏂囦欢涓  鏄庢枃妗ｅ凡杩佺 Щ 鍒?`openspec/specs` 鐩  綍
+- **AND** 文件中说明文档已迁移到 `openspec/specs` 目录
 
-- **AND** 鎻愪緵鎸囧悜 `openspec/specs` 鐩  綍鐨勯摼鎺?
+- **AND** 提供指向 `openspec/specs` 目录的链接
 
-- **AND** 璇存槑瀛樻。鐨勪綅缃  拰璁块棶鏂瑰紡
+- **AND** 说明存档的位置和访问方式
 
-### Requirement: 瀛樻。閫氱煡
+### Requirement: 存档通知
 
-`docs` 鐩  綍瀛樻。鍚庯紝蹇呴』閫氱煡鍥 ㈤ 槦鎴愬憳锛岀‘淇濅粬浠  簡瑙ｆ枃妗ｄ綅缃  殑鍙樻洿銆?
+`docs` 目录存档后，必须通知团队成员，确保他们了解文档位置的变更。
 
-#### Scenario: 閫氱煡鍥 ㈤ 槦鎴愬憳
+#### Scenario: 通知团队成员
 
-- **WHEN** `docs` 鐩  綍琚  瓨妗?
+- **WHEN** `docs` 目录被存档
 
-- **THEN** 鍙戦 € 侀 € 氱煡缁欏洟闃熸垚鍛?
+- **THEN** 发送通知给团队成员
 
-- **AND** 璇存槑鏂囨。浣嶇疆鍙樻洿
+- **AND** 说明文档位置变更
 
-- **AND** 鎻愪緵鏂扮殑鏂囨。璁块棶鏂瑰紡
+- **AND** 提供新的文档访问方式
 
-- **AND** 瑙ｉ噴瀛樻。鐨勫師鍥犲拰鎰忎箟
+- **AND** 说明存档的原因和意义
 
-### Requirement: 瀛樻。璁板綍
+### Requirement: 存档记录
 
-`docs` 鐩  綍鐨勫瓨妗ｅ喅绛栧拰杩囩 ▼ 蹇呴』璁板綍鍦ㄦ枃妗ｆ洿鏂版棩蹇椾腑锛屼究浜庡悗缁  拷婧 €?
+`docs` 目录的存档决定和过程必须记录在文档变更日志中，以便后续查阅。
 
-#### Scenario: 璁板綍瀛樻。鍐崇瓥
+#### Scenario: 记录存档决策
 
-- **WHEN** 鍋氬嚭瀛樻。 `docs` 鐩  綍鐨勫喅绛?
+- **WHEN** 做出存档 `docs` 目录的决定
 
-- **THEN** 鍦ㄦ枃妗ｆ洿鏂版棩蹇椾腑璁板綍鍐崇瓥杩囩 ▼
+- **THEN** 在文档变更日志中记录决策过程
 
-- **AND** 璁板綍瀛樻。鐨勫師鍥犲拰褰卞搷
+- **AND** 记录存档的原因和影响
 
-- **AND** 璁板綍瀛樻。鐨勪綅缃  拰璁块棶鏂瑰紡
+- **AND** 记录存档的位置和访问方式
 
 ## MODIFIED Requirements
 
-### Requirement: 鏂囨。绠＄悊瑙勮寖
+### Requirement: 文档管理规范
 
-鏂囨。绠＄悊瑙勮寖蹇呴』鏄庣‘璇存槑 `docs` 鐩  綍宸茶  瀛樻。锛屾墍鏈夋枃妗ｇ粺涓 € 瀛樺偍鍦?`openspec/specs` 鐩  綍涓 €?
+文档管理规范必须明确说明 `docs` 目录已被存档，所有文档统一存储在 `openspec/specs` 目录中。
 
-#### Scenario: 鏌ョ湅鏂囨。绠＄悊瑙勮寖
+#### Scenario: 查看文档管理规范
 
-- **WHEN** 鏌ョ湅鏂囨。绠＄悊瑙勮寖
+- **WHEN** 查看文档管理规范
 
-- **THEN** 瑙勮寖涓  槑纭  鏄?`docs` 鐩  綍宸茶  瀛樻。
+- **THEN** 规范中明确说明 `docs` 目录已被存档
 
-- **AND** 鎸囨槑鏂囨。缁熶竴瀛樺偍鍦?`openspec/specs` 鐩  綍
+- **AND** 指明文档统一存储在 `openspec/specs` 目录
 
-- **AND** 璇存槑鏂囨。缁存姢娴佺 ▼
+- **AND** 说明文档维护流程
 
-### Requirement: 鏂囨。鏇存柊娴佺 ▼
+### Requirement: 文档更新流程
 
-鏂囨。鏇存柊娴佺 ▼ 蹇呴』鏄庣‘瑕佹眰鍦?`openspec/specs` 鐩  綍涓  淮鎶ゆ枃妗ｏ紝涓嶅啀鎻愬強 `docs` 鐩  綍銆?
+文档更新流程必须明确要求在 `openspec/specs` 目录中维护文档，不再提及 `docs` 目录。
 
-#### Scenario: 寮 € 鍙戜汉鍛樻洿鏂版枃妗?
+#### Scenario: 开发人员更新文档
 
-- **WHEN** 寮 € 鍙戜汉鍛橀渶瑕佹洿鏂版枃妗?
+- **WHEN** 开发人员需要更新文档
 
-- **THEN** 浠栦滑鎸夌収娴佺 ▼ 鍦?`openspec/specs` 鐩  綍涓  洿鏂版枃妗?
+- **THEN** 他们按照流程在 `openspec/specs` 目录中更新文档
 
-- **AND** 涓嶅啀鍦?`docs` 鐩  綍涓  繘琛屼慨鏀?
+- **AND** 不再在 `docs` 目录中进行修改
 
-- **AND** 閬靛惊鏂囨。绠＄悊瑙勮寖
+- **AND** 遵守文档管理规范
 
-### Requirement: 鏂囨。瀛樺偍浣嶇疆
+### Requirement: 文档存储位置
 
-鏂囨。瀛樺偍浣嶇疆瑙勮寖蹇呴』鏄庣‘鎸囧畾鎵 € 鏈夋枃妗ｇ粺涓 € 瀛樺偍鍦?`openspec/specs` 鐩  綍涓  紝`docs` 鐩  綍宸蹭笉鍐嶄綔涓烘椿璺冪殑鏂囨。鐩  綍銆?
+文档存储位置规范必须明确规定所有文档统一存储在 `openspec/specs` 目录中，`docs` 目录不再作为活动的文档目录。
 
-#### Scenario: 鏌ユ壘鏂囨。瀛樺偍浣嶇疆
+#### Scenario: 查找文档存储位置
 
-- **WHEN** 寮 € 鍙戜汉鍛橀渶瑕佷簡瑙ｆ枃妗ｅ瓨鍌ㄤ綅缃?
+- **WHEN** 开发人员需要了解文档存储位置
 
-- **THEN** 浠栦滑鍦ㄨ  鑼冧腑鎵惧埌鏄庣‘璇存槑
+- **THEN** 他们在规范中找到明确说明
 
-- **AND** 瑙勮寖鎸囧畾鏂囨。缁熶竴瀛樺偍鍦?`openspec/specs` 鐩  綍
+- **AND** 规范规定文档统一存储在 `openspec/specs` 目录
 
-- **AND** 璇存槑 `docs` 鐩  綍宸茶  瀛樻。
+- **AND** 说明 `docs` 目录已被存档

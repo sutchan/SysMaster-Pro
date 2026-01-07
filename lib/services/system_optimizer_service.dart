@@ -1,6 +1,6 @@
 // 文件名: system_optimizer_service.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-14
+// 版本: 1.1.0
+// 更新日期: 2026-01-07 18:37
 // 作者: Sut
 // 描述: 系统优化服务，用于优化启动项、系统服务、网络和系统设置
 import '../models/system_optimization.dart';

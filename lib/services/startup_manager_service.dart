@@ -1,6 +1,6 @@
 // 文件名:startup_manager_service.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-01
+// 版本: 1.1.0
+// 更新日期: 2026-01-07 18:37
 // 作者: Sut
 // 描述: 启动项管理服务, 用于管理Windows系统启动项
 import 'dart:async';
