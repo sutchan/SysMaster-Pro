@@ -1,6 +1,6 @@
 // 文件 main.dart
-// 版本: 1.0.14
-// 更新日期: 2025-12-21
+// 版本: 1.1.0
+// 更新日期: 2026-01-07 15:00
 // 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -150,12 +150,12 @@ class _MainScreenState extends State<MainScreen> {
         .where((item) => item.visible)
         .toList()
       ..sort((a, b) => a.order.compareTo(b.order));
-    
+
     // 确保索引在有效范围内
     if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
       return const DashboardPage();
     }
-    
+
     // 根据路由返回对应的页面
     final route = navigationItems[_selectedIndex].route;
     switch (route) {
