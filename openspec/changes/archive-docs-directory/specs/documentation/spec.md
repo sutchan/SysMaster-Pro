@@ -1,1 +1,119 @@
-# ADDED Requirements\r\n\r\n### Requirement: 鏂囨。瀛樻。瑙勮寖\r\n\r\n褰?`docs` 鐩綍鐨勬枃妗ｅ凡缁忓畬鍏ㄥ祵鍏ュ埌 `openspec/specs` 鐩綍鏃讹紝蹇呴』灏?`docs` 鐩綍瀛樻。锛屼互纭繚鏂囨。鐨勭粺涓€绠＄悊銆?\r\n\r\n#### Scenario: 瀛樻。 docs 鐩綍\r\n\r\n- **WHEN** 鎵€鏈?`docs` 鐩綍鐨勬枃妗ｅ凡缁忔垚鍔熷祵鍏ュ埌 `openspec/specs` 鐩綍\r\n\r\n- **THEN** 灏?`docs` 鐩綍瀛樻。\r\n\r\n- **AND** 鏇存柊鎵€鏈夊紩鐢?`docs` 鐩綍鐨勫湴鏂癸紝鎸囧悜 `openspec/specs` 鐩綍\r\n\r\n- **AND** 鍦ㄥ師 `docs` 鐩綍浣嶇疆娣诲姞璇存槑鏂囦欢\r\n\r\n### Requirement: 瀛樻。浣嶇疆閫夋嫨\r\n\r\n`docs` 鐩綍鐨勫瓨妗ｅ繀椤诲瓨鍌ㄥ湪閫傚綋鐨勪綅缃紝渚夸簬鍚庣画璁块棶鍜岀鐞嗐€?\r\n\r\n#### Scenario: 閫夋嫨瀛樻。浣嶇疆\r\n\r\n- **WHEN** 鍒涘缓 `docs` 鐩綍鐨勫瓨妗?\r\n\r\n- **THEN** 閫夋嫨鍦ㄩ」鐩牴鐩綍鎴?`openspec` 鐩綍涓嬪垱寤?`archive` 瀛愮洰褰曚綔涓哄瓨妗ｄ綅缃?\r\n\r\n- **AND** 灏嗗瓨妗ｅ懡鍚嶄负 `docs-YYYY-MM-DD`锛堜娇鐢ㄥ綋鍓嶆棩鏈燂級\r\n\r\n- **AND** 纭繚瀛樻。鍖呭惈鎵€鏈?`docs` 鐩綍鐨勫唴瀹?\r\n\r\n### Requirement: 瀛樻。璇存槑鏂囦欢\r\n\r\n鍦ㄥ師 `docs` 鐩綍浣嶇疆蹇呴』鍒涘缓 README.md 鏂囦欢锛岃鏄庢枃妗ｅ凡杩佺Щ鍒?`openspec/specs` 鐩綍銆?\r\n\r\n#### Scenario: 鏌ョ湅鍘?docs 鐩綍\r\n\r\n- **WHEN** 鐢ㄦ埛璁块棶鍘?`docs` 鐩綍\r\n\r\n- **THEN** 浠栦滑鐪嬪埌 README.md 鏂囦欢\r\n\r\n- **AND** 鏂囦欢涓鏄庢枃妗ｅ凡杩佺Щ鍒?`openspec/specs` 鐩綍\r\n\r\n- **AND** 鎻愪緵鎸囧悜 `openspec/specs` 鐩綍鐨勯摼鎺?\r\n\r\n- **AND** 璇存槑瀛樻。鐨勪綅缃拰璁块棶鏂瑰紡\r\n\r\n### Requirement: 瀛樻。閫氱煡\r\n\r\n`docs` 鐩綍瀛樻。鍚庯紝蹇呴』閫氱煡鍥㈤槦鎴愬憳锛岀‘淇濅粬浠簡瑙ｆ枃妗ｄ綅缃殑鍙樻洿銆?\r\n\r\n#### Scenario: 閫氱煡鍥㈤槦鎴愬憳\r\n\r\n- **WHEN** `docs` 鐩綍琚瓨妗?\r\n\r\n- **THEN** 鍙戦€侀€氱煡缁欏洟闃熸垚鍛?\r\n\r\n- **AND** 璇存槑鏂囨。浣嶇疆鍙樻洿\r\n\r\n- **AND** 鎻愪緵鏂扮殑鏂囨。璁块棶鏂瑰紡\r\n\r\n- **AND** 瑙ｉ噴瀛樻。鐨勫師鍥犲拰鎰忎箟\r\n\r\n### Requirement: 瀛樻。璁板綍\r\n\r\n`docs` 鐩綍鐨勫瓨妗ｅ喅绛栧拰杩囩▼蹇呴』璁板綍鍦ㄦ枃妗ｆ洿鏂版棩蹇椾腑锛屼究浜庡悗缁拷婧€?\r\n\r\n#### Scenario: 璁板綍瀛樻。鍐崇瓥\r\n\r\n- **WHEN** 鍋氬嚭瀛樻。 `docs` 鐩綍鐨勫喅绛?\r\n\r\n- **THEN** 鍦ㄦ枃妗ｆ洿鏂版棩蹇椾腑璁板綍鍐崇瓥杩囩▼\r\n\r\n- **AND** 璁板綍瀛樻。鐨勫師鍥犲拰褰卞搷\r\n\r\n- **AND** 璁板綍瀛樻。鐨勪綅缃拰璁块棶鏂瑰紡\r\n\r\n## MODIFIED Requirements\r\n\r\n### Requirement: 鏂囨。绠＄悊瑙勮寖\r\n\r\n鏂囨。绠＄悊瑙勮寖蹇呴』鏄庣‘璇存槑 `docs` 鐩綍宸茶瀛樻。锛屾墍鏈夋枃妗ｇ粺涓€瀛樺偍鍦?`openspec/specs` 鐩綍涓€?\r\n\r\n#### Scenario: 鏌ョ湅鏂囨。绠＄悊瑙勮寖\r\n\r\n- **WHEN** 鏌ョ湅鏂囨。绠＄悊瑙勮寖\r\n\r\n- **THEN** 瑙勮寖涓槑纭鏄?`docs` 鐩綍宸茶瀛樻。\r\n\r\n- **AND** 鎸囨槑鏂囨。缁熶竴瀛樺偍鍦?`openspec/specs` 鐩綍\r\n\r\n- **AND** 璇存槑鏂囨。缁存姢娴佺▼\r\n\r\n### Requirement: 鏂囨。鏇存柊娴佺▼\r\n\r\n鏂囨。鏇存柊娴佺▼蹇呴』鏄庣‘瑕佹眰鍦?`openspec/specs` 鐩綍涓淮鎶ゆ枃妗ｏ紝涓嶅啀鎻愬強 `docs` 鐩綍銆?\r\n\r\n#### Scenario: 寮€鍙戜汉鍛樻洿鏂版枃妗?\r\n\r\n- **WHEN** 寮€鍙戜汉鍛橀渶瑕佹洿鏂版枃妗?\r\n\r\n- **THEN** 浠栦滑鎸夌収娴佺▼鍦?`openspec/specs` 鐩綍涓洿鏂版枃妗?\r\n\r\n- **AND** 涓嶅啀鍦?`docs` 鐩綍涓繘琛屼慨鏀?\r\n\r\n- **AND** 閬靛惊鏂囨。绠＄悊瑙勮寖\r\n\r\n### Requirement: 鏂囨。瀛樺偍浣嶇疆\r\n\r\n鏂囨。瀛樺偍浣嶇疆瑙勮寖蹇呴』鏄庣‘鎸囧畾鎵€鏈夋枃妗ｇ粺涓€瀛樺偍鍦?`openspec/specs` 鐩綍涓紝`docs` 鐩綍宸蹭笉鍐嶄綔涓烘椿璺冪殑鏂囨。鐩綍銆?\r\n\r\n#### Scenario: 鏌ユ壘鏂囨。瀛樺偍浣嶇疆\r\n\r\n- **WHEN** 寮€鍙戜汉鍛橀渶瑕佷簡瑙ｆ枃妗ｅ瓨鍌ㄤ綅缃?\r\n\r\n- **THEN** 浠栦滑鍦ㄨ鑼冧腑鎵惧埌鏄庣‘璇存槑\r\n\r\n- **AND** 瑙勮寖鎸囧畾鏂囨。缁熶竴瀛樺偍鍦?`openspec/specs` 鐩綍\r\n\r\n- **AND** 璇存槑 `docs` 鐩綍宸茶瀛樻。\r\n
+# ADDED Requirements
+
+### Requirement: 鏂囨。瀛樻。瑙勮寖
+
+褰?`docs` 鐩  綍鐨勬枃妗ｅ凡缁忓畬鍏ㄥ祵鍏ュ埌 `openspec/specs` 鐩  綍鏃讹紝蹇呴』灏?`docs` 鐩  綍瀛樻。锛屼互纭  繚鏂囨。鐨勭粺涓 € 绠＄悊銆?
+
+#### Scenario: 瀛樻。 docs 鐩  綍
+
+- **WHEN** 鎵 € 鏈?`docs` 鐩  綍鐨勬枃妗ｅ凡缁忔垚鍔熷祵鍏ュ埌 `openspec/specs` 鐩  綍
+
+- **THEN** 灏?`docs` 鐩  綍瀛樻。
+
+- **AND** 鏇存柊鎵 € 鏈夊紩鐢?`docs` 鐩  綍鐨勫湴鏂癸紝鎸囧悜 `openspec/specs` 鐩  綍
+
+- **AND** 鍦ㄥ師 `docs` 鐩  綍浣嶇疆娣诲姞璇存槑鏂囦欢
+
+### Requirement: 瀛樻。浣嶇疆閫夋嫨
+
+`docs` 鐩  綍鐨勫瓨妗ｅ繀椤诲瓨鍌ㄥ湪閫傚綋鐨勪綅缃  紝渚夸簬鍚庣画璁块棶鍜岀  鐞嗐 €?
+
+#### Scenario: 閫夋嫨瀛樻。浣嶇疆
+
+- **WHEN** 鍒涘缓 `docs` 鐩  綍鐨勫瓨妗?
+
+- **THEN** 閫夋嫨鍦ㄩ」鐩  牴鐩  綍鎴?`openspec` 鐩  綍涓嬪垱寤?`archive` 瀛愮洰褰曚綔涓哄瓨妗ｄ綅缃?
+
+- **AND** 灏嗗瓨妗ｅ懡鍚嶄负 `docs-YYYY-MM-DD`锛堜娇鐢ㄥ綋鍓嶆棩鏈燂級
+
+- **AND** 纭  繚瀛樻。鍖呭惈鎵 € 鏈?`docs` 鐩  綍鐨勫唴瀹?
+
+### Requirement: 瀛樻。璇存槑鏂囦欢
+
+鍦ㄥ師 `docs` 鐩  綍浣嶇疆蹇呴』鍒涘缓 README.md 鏂囦欢锛岃  鏄庢枃妗ｅ凡杩佺 Щ 鍒?`openspec/specs` 鐩  綍銆?
+
+#### Scenario: 鏌ョ湅鍘?docs 鐩  綍
+
+- **WHEN** 鐢ㄦ埛璁块棶鍘?`docs` 鐩  綍
+
+- **THEN** 浠栦滑鐪嬪埌 README.md 鏂囦欢
+
+- **AND** 鏂囦欢涓  鏄庢枃妗ｅ凡杩佺 Щ 鍒?`openspec/specs` 鐩  綍
+
+- **AND** 鎻愪緵鎸囧悜 `openspec/specs` 鐩  綍鐨勯摼鎺?
+
+- **AND** 璇存槑瀛樻。鐨勪綅缃  拰璁块棶鏂瑰紡
+
+### Requirement: 瀛樻。閫氱煡
+
+`docs` 鐩  綍瀛樻。鍚庯紝蹇呴』閫氱煡鍥 ㈤ 槦鎴愬憳锛岀‘淇濅粬浠  簡瑙ｆ枃妗ｄ綅缃  殑鍙樻洿銆?
+
+#### Scenario: 閫氱煡鍥 ㈤ 槦鎴愬憳
+
+- **WHEN** `docs` 鐩  綍琚  瓨妗?
+
+- **THEN** 鍙戦 € 侀 € 氱煡缁欏洟闃熸垚鍛?
+
+- **AND** 璇存槑鏂囨。浣嶇疆鍙樻洿
+
+- **AND** 鎻愪緵鏂扮殑鏂囨。璁块棶鏂瑰紡
+
+- **AND** 瑙ｉ噴瀛樻。鐨勫師鍥犲拰鎰忎箟
+
+### Requirement: 瀛樻。璁板綍
+
+`docs` 鐩  綍鐨勫瓨妗ｅ喅绛栧拰杩囩 ▼ 蹇呴』璁板綍鍦ㄦ枃妗ｆ洿鏂版棩蹇椾腑锛屼究浜庡悗缁  拷婧 €?
+
+#### Scenario: 璁板綍瀛樻。鍐崇瓥
+
+- **WHEN** 鍋氬嚭瀛樻。 `docs` 鐩  綍鐨勫喅绛?
+
+- **THEN** 鍦ㄦ枃妗ｆ洿鏂版棩蹇椾腑璁板綍鍐崇瓥杩囩 ▼
+
+- **AND** 璁板綍瀛樻。鐨勫師鍥犲拰褰卞搷
+
+- **AND** 璁板綍瀛樻。鐨勪綅缃  拰璁块棶鏂瑰紡
+
+## MODIFIED Requirements
+
+### Requirement: 鏂囨。绠＄悊瑙勮寖
+
+鏂囨。绠＄悊瑙勮寖蹇呴』鏄庣‘璇存槑 `docs` 鐩  綍宸茶  瀛樻。锛屾墍鏈夋枃妗ｇ粺涓 € 瀛樺偍鍦?`openspec/specs` 鐩  綍涓 €?
+
+#### Scenario: 鏌ョ湅鏂囨。绠＄悊瑙勮寖
+
+- **WHEN** 鏌ョ湅鏂囨。绠＄悊瑙勮寖
+
+- **THEN** 瑙勮寖涓  槑纭  鏄?`docs` 鐩  綍宸茶  瀛樻。
+
+- **AND** 鎸囨槑鏂囨。缁熶竴瀛樺偍鍦?`openspec/specs` 鐩  綍
+
+- **AND** 璇存槑鏂囨。缁存姢娴佺 ▼
+
+### Requirement: 鏂囨。鏇存柊娴佺 ▼
+
+鏂囨。鏇存柊娴佺 ▼ 蹇呴』鏄庣‘瑕佹眰鍦?`openspec/specs` 鐩  綍涓  淮鎶ゆ枃妗ｏ紝涓嶅啀鎻愬強 `docs` 鐩  綍銆?
+
+#### Scenario: 寮 € 鍙戜汉鍛樻洿鏂版枃妗?
+
+- **WHEN** 寮 € 鍙戜汉鍛橀渶瑕佹洿鏂版枃妗?
+
+- **THEN** 浠栦滑鎸夌収娴佺 ▼ 鍦?`openspec/specs` 鐩  綍涓  洿鏂版枃妗?
+
+- **AND** 涓嶅啀鍦?`docs` 鐩  綍涓  繘琛屼慨鏀?
+
+- **AND** 閬靛惊鏂囨。绠＄悊瑙勮寖
+
+### Requirement: 鏂囨。瀛樺偍浣嶇疆
+
+鏂囨。瀛樺偍浣嶇疆瑙勮寖蹇呴』鏄庣‘鎸囧畾鎵 € 鏈夋枃妗ｇ粺涓 € 瀛樺偍鍦?`openspec/specs` 鐩  綍涓  紝`docs` 鐩  綍宸蹭笉鍐嶄綔涓烘椿璺冪殑鏂囨。鐩  綍銆?
+
+#### Scenario: 鏌ユ壘鏂囨。瀛樺偍浣嶇疆
+
+- **WHEN** 寮 € 鍙戜汉鍛橀渶瑕佷簡瑙ｆ枃妗ｅ瓨鍌ㄤ綅缃?
+
+- **THEN** 浠栦滑鍦ㄨ  鑼冧腑鎵惧埌鏄庣‘璇存槑
+
+- **AND** 瑙勮寖鎸囧畾鏂囨。缁熶竴瀛樺偍鍦?`openspec/specs` 鐩  綍
+
+- **AND** 璇存槑 `docs` 鐩  綍宸茶  瀛樻。
