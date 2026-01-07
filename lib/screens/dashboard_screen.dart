@@ -4,6 +4,7 @@
 // 作者: Sut
 // 描述: 仪表盘屏幕组件，用于显示系统概览信息，包含实时性能曲线图，支持右键菜单设置
 
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -123,8 +124,8 @@ class DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _stopMonitoring();
-    // 调用close方法确保性能监控服务完全关闭
-    _performanceMonitor.close();
+    // 清空缓存，避免内存泄漏
+    _chartDataCache.clear();
     super.dispose();
   }
 
@@ -170,53 +171,55 @@ class DashboardScreenState extends State<DashboardScreen> {
   void _startMonitoring() {
     // 初始化性能监控器
     _performanceMonitor.initialize().then((_) {
+      // 合并多个Stream的更新，减少setState调用次数
+      _periodicSubscription =
+          Stream<void>.periodic(Duration(milliseconds: 100)).listen((_) {
+        setState(() {
+          // 这里不需要做任何事情，只是为了定期刷新UI
+        });
+      });
+
       // 监听 CPU 使用率变化
       _performanceMonitor.cpuDataStream.listen((data) {
-        setState(() {
-          _cpuUsage = data.usage;
-          _addDataPoint(_cpuHistory, _cpuUsage);
-        });
+        _cpuUsage = data.usage;
+        _addDataPoint(_cpuHistory, _cpuUsage);
       });
 
       // 监听内存使用率变化
       _performanceMonitor.memoryDataStream.listen((data) {
-        setState(() {
-          _memoryUsage = data.usage;
-          _addDataPoint(_memoryHistory, _memoryUsage);
-        });
+        _memoryUsage = data.usage;
+        _addDataPoint(_memoryHistory, _memoryUsage);
       });
 
       // 监听磁盘使用率变化
       _performanceMonitor.diskDataStream.listen((data) {
-        setState(() {
-          _diskUsage = data.utilization;
-          _addDataPoint(_diskHistory, _diskUsage);
-        });
+        _diskUsage = data.utilization;
+        _addDataPoint(_diskHistory, _diskUsage);
       });
 
       // 监听网络使用率变化
       _performanceMonitor.networkDataStream.listen((data) {
-        setState(() {
-          // 简化处理，使用下载速度和上传速度的总和作为网络使用率
-          _networkUsage =
-              (data.downloadSpeed + data.uploadSpeed) / 100000; // 转换为百分比
-          _networkUsage = _networkUsage.clamp(0.0, 100.0);
-          _addDataPoint(_networkHistory, _networkUsage);
-        });
+        // 简化处理，使用下载速度和上传速度的总和作为网络使用率
+        _networkUsage =
+            (data.downloadSpeed + data.uploadSpeed) / 100000; // 转换为百分比
+        _networkUsage = _networkUsage.clamp(0.0, 100.0);
+        _addDataPoint(_networkHistory, _networkUsage);
       });
 
       // 监听GPU使用率变化
       _performanceMonitor.gpuDataStream.listen((data) {
-        setState(() {
-          _gpuUsage = data.usage;
-          _addDataPoint(_gpuHistory, _gpuUsage);
-        });
+        _gpuUsage = data.usage;
+        _addDataPoint(_gpuHistory, _gpuUsage);
       });
     });
   }
 
+  /// 存储Stream订阅
+  StreamSubscription? _periodicSubscription;
+
   /// 停止监控系统性能
   void _stopMonitoring() {
+    _periodicSubscription?.cancel();
     _performanceMonitor.close();
   }
 
@@ -852,7 +855,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     // 将历史数据转换为FlSpot列表，用于绘制图表
     List<FlSpot> chartData;
     if (dataList.isNotEmpty) {
-      chartData = _convertToFlSpots(dataList);
+      chartData = _convertToFlSpots(dataList, title.toLowerCase());
     } else {
       // 如果还没有真实数据，使用模拟数据
       chartData = _generateMockChartData(30, maxValue: 100);
@@ -966,7 +969,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     // 使用真实数据，如果没有则使用模拟数据
     List<FlSpot> chartData;
     if (historyData.isNotEmpty) {
-      chartData = _convertToFlSpots(historyData);
+      chartData = _convertToFlSpots(historyData, metric);
     } else {
       chartData = _generateMockChartData(120);
     }
@@ -1050,12 +1053,24 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  /// 缓存转换后的FlSpot列表，避免重复计算
+  Map<String, List<FlSpot>> _chartDataCache = {};
+
   /// 将数值列表转换为FlSpot列表，用于绘制图表
-  List<FlSpot> _convertToFlSpots(List<double> dataList) {
+  List<FlSpot> _convertToFlSpots(List<double> dataList, String key) {
+    // 检查缓存中是否已有结果
+    if (_chartDataCache.containsKey(key) &&
+        _chartDataCache[key]!.length == dataList.length) {
+      return _chartDataCache[key]!;
+    }
+
     final List<FlSpot> spots = [];
     for (int i = 0; i < dataList.length; i++) {
       spots.add(FlSpot(i.toDouble(), dataList[i]));
     }
+
+    // 缓存结果
+    _chartDataCache[key] = spots;
     return spots;
   }
 
