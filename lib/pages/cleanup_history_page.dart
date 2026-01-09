@@ -1,8 +1,8 @@
-// 文件名: cleanup_history_page.dart
-// 版本: 1.0.11
-// 更新日期: 2025-12-29
-// 作者: Trae AI Assistant
-// 描述: SysMaster-Pro 清理历史页面
+﻿// 鏂囦欢鍚? cleanup_history_page.dart
+// 鐗堟湰: 1.0.11
+// 鏇存柊鏃ユ湡: 2025-12-29
+// 浣滆€? Trae AI Assistant
+// 鎻忚堪: SysMaster-Pro 娓呯悊鍘嗗彶椤甸潰
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
@@ -41,7 +41,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       });
     } catch (e) {
       setState(() {
-        _errorMessage = '加载清理历史失败: $e';
+        _errorMessage = '鍔犺浇娓呯悊鍘嗗彶澶辫触: $e';
         _isLoading = false;
       });
     }
@@ -53,8 +53,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '1',
         type: CleanupType.memory,
-        title: '内存清理',
-        description: '释放系统内存资源',
+        title: '鍐呭瓨娓呯悊',
+        description: '閲婃斁绯荤粺鍐呭瓨璧勬簮',
         freedSpace: 512 * 1024 * 1024,
         duration: const Duration(seconds: 5),
         timestamp: now.subtract(const Duration(hours: 1)),
@@ -63,8 +63,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '2',
         type: CleanupType.system,
-        title: '系统垃圾清理',
-        description: '清理临时文件和缓存',
+        title: '绯荤粺鍨冨溇娓呯悊',
+        description: '娓呯悊涓存椂鏂囦欢鍜岀紦瀛?,
         freedSpace: 2 * 1024 * 1024 * 1024,
         duration: const Duration(seconds: 15),
         timestamp: now.subtract(const Duration(hours: 3)),
@@ -73,8 +73,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '3',
         type: CleanupType.registry,
-        title: '注册表清理',
-        description: '修复注册表错误',
+        title: '娉ㄥ唽琛ㄦ竻鐞?,
+        description: '淇娉ㄥ唽琛ㄩ敊璇?,
         freedSpace: 128 * 1024 * 1024,
         duration: const Duration(seconds: 30),
         timestamp: now.subtract(const Duration(days: 1)),
@@ -83,8 +83,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '4',
         type: CleanupType.browser,
-        title: '浏览器缓存清理',
-        description: '清理浏览器缓存和Cookie',
+        title: '娴忚鍣ㄧ紦瀛樻竻鐞?,
+        description: '娓呯悊娴忚鍣ㄧ紦瀛樺拰Cookie',
         freedSpace: 256 * 1024 * 1024,
         duration: const Duration(seconds: 8),
         timestamp: now.subtract(const Duration(days: 1)),
@@ -93,8 +93,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '5',
         type: CleanupType.startup,
-        title: '启动项优化',
-        description: '优化系统启动项',
+        title: '鍚姩椤逛紭鍖?,
+        description: '浼樺寲绯荤粺鍚姩椤?,
         freedSpace: 0,
         duration: const Duration(seconds: 12),
         timestamp: now.subtract(const Duration(days: 2)),
@@ -120,9 +120,9 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds % 60;
     if (minutes > 0) {
-      return '${minutes}分${seconds}秒';
+      return '${minutes}鍒?{seconds}绉?;
     }
-    return '${seconds}秒';
+    return '${seconds}绉?;
   }
 
   Color _getCleanupTypeColor(CleanupType type) {
@@ -170,12 +170,12 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('清理历史'),
+        title: const Text('娓呯悊鍘嗗彶'),
         actions: [
           IconButton(
             onPressed: _loadCleanupHistory,
             icon: const Icon(Icons.refresh),
-            tooltip: '刷新',
+            tooltip: '鍒锋柊',
           ),
         ],
       ),
@@ -209,7 +209,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
             ElevatedButton.icon(
               onPressed: _loadCleanupHistory,
               icon: const Icon(Icons.refresh),
-              label: const Text('重试'),
+              label: const Text('閲嶈瘯'),
             ),
           ],
         ),
@@ -228,7 +228,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              '暂无清理历史记录',
+              '鏆傛棤娓呯悊鍘嗗彶璁板綍',
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.grey[600],
@@ -247,14 +247,14 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '共 ${_cleanupRecords.length} 条记录',
+                '鍏?${_cleanupRecords.length} 鏉¤褰?,
                 style: TextStyle(
                   color: Colors.grey[600],
                   fontSize: 14,
                 ),
               ),
               Text(
-                '共释放空间: ${_formatBytes(_cleanupRecords.fold(0, (sum, r) => sum + r.freedSpace))}',
+                '鍏遍噴鏀剧┖闂? ${_formatBytes(_cleanupRecords.fold(0, (sum, r) => sum + r.freedSpace))}',
                 style: TextStyle(
                   color: Colors.green[600],
                   fontSize: 14,
@@ -324,7 +324,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                 ),
                 Chip(
                   label: Text(
-                    record.status == CleanupStatus.success ? '成功' : '失败',
+                    record.status == CleanupStatus.success ? '鎴愬姛' : '澶辫触',
                   ),
                   backgroundColor: record.status == CleanupStatus.success
                       ? Colors.green[100]
@@ -371,7 +371,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        '释放 ${_formatBytes(record.freedSpace)}',
+                        '閲婃斁 ${_formatBytes(record.freedSpace)}',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.green[600],
@@ -411,13 +411,13 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     final diff = now.difference(timestamp);
 
     if (diff.inMinutes < 1) {
-      return '刚刚';
+      return '鍒氬垰';
     } else if (diff.inMinutes < 60) {
-      return '${diff.inMinutes}分钟前';
+      return '${diff.inMinutes}鍒嗛挓鍓?;
     } else if (diff.inHours < 24) {
-      return '${diff.inHours}小时前';
+      return '${diff.inHours}灏忔椂鍓?;
     } else if (diff.inDays < 7) {
-      return '${diff.inDays}天前';
+      return '${diff.inDays}澶╁墠';
     } else {
       return '${timestamp.year}-${timestamp.month.toString().padLeft(2, '0')}-${timestamp.day.toString().padLeft(2, '0')}';
     }
@@ -461,3 +461,4 @@ class CleanupRecord {
     required this.status,
   });
 }
+

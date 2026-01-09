@@ -1,58 +1,54 @@
-// 文件名: settings_provider.dart
-// 版本: 1.0.11
-// 更新日期: 2025-12-27
-// 作者: Sut
-// 描述: 设置提供者，管理应用设置的状态
-import 'package:flutter/foundation.dart';
+﻿// 鏂囦欢鍚? settings_provider.dart
+// 鐗堟湰: 1.0.11
+// 鏇存柊鏃ユ湡: 2025-12-27
+// 浣滆€? Sut
+// 鎻忚堪: 璁剧疆鎻愪緵鑰咃紝绠＄悊搴旂敤璁剧疆鐨勭姸鎬?import 'package:flutter/foundation.dart';
 import '../models/settings.dart';
 import '../services/settings_service.dart';
 
-// 设置提供者，管理应用设置的状态
-class SettingsProvider extends ChangeNotifier {
-  // 使用AppSettings模型
+// 璁剧疆鎻愪緵鑰咃紝绠＄悊搴旂敤璁剧疆鐨勭姸鎬?class SettingsProvider extends ChangeNotifier {
+  // 浣跨敤AppSettings妯″瀷
   late AppSettings _settings;
-  // 设置服务
+  // 璁剧疆鏈嶅姟
   final SettingsService _settingsService = SettingsService();
   
-  // 获取当前设置
+  // 鑾峰彇褰撳墠璁剧疆
   AppSettings get settings => _settings;
   
-  // 构造函数
-  SettingsProvider() {
-    // 初始化设置
-    _settings = AppSettings.defaultSettings();
-    // 加载设置
+  // 鏋勯€犲嚱鏁?  SettingsProvider() {
+    // 鍒濆鍖栬缃?    _settings = AppSettings.defaultSettings();
+    // 鍔犺浇璁剧疆
     loadSettings();
   }
   
-  // 加载设置
+  // 鍔犺浇璁剧疆
   Future<void> loadSettings() async {
     try {
       _settings = await _settingsService.loadSettings();
       notifyListeners();
     } catch (e) {
-      // 加载失败，使用默认设置
-      _settings = AppSettings.defaultSettings();
+      // 鍔犺浇澶辫触锛屼娇鐢ㄩ粯璁よ缃?      _settings = AppSettings.defaultSettings();
       notifyListeners();
     }
   }
 
-  // 保存设置
+  // 淇濆瓨璁剧疆
   Future<void> saveSettings() async {
     await _settingsService.saveSettings(_settings);
   }
   
-  // 更新设置
+  // 鏇存柊璁剧疆
   Future<void> updateSettings(AppSettings newSettings) async {
     _settings = newSettings;
     notifyListeners();
     await saveSettings();
   }
   
-  // 重置设置
+  // 閲嶇疆璁剧疆
   Future<void> resetSettings() async {
     _settings = AppSettings.defaultSettings();
     notifyListeners();
     await saveSettings();
   }
 }
+

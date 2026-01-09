@@ -1,27 +1,28 @@
-// 日志管理模块
-// 文件版本: 1.0.13
-// 更新日期: 2025-12-18
-// 作者: Sut
-// 功能: 管理系统日志
-// 简化的日志管理器
+﻿// 鏃ュ織绠＄悊妯″潡
+// 鏂囦欢鐗堟湰: 1.0.13
+// 鏇存柊鏃ユ湡: 2025-12-18
+// 浣滆€? Sut
+// 鍔熻兘: 绠＄悊绯荤粺鏃ュ織
+// 绠€鍖栫殑鏃ュ織绠＄悊鍣?
 class LogManager {
-  // 简化实现，仅提供基本功能
+  // 绠€鍖栧疄鐜帮紝浠呮彁渚涘熀鏈姛鑳?
   bool isInitialized = false;
   Future<void> initialize() async {
     isInitialized = true;
   }
 
   Future<void> logInfo(String message, String tag) async {
-    // 简化实现，仅打印日志
+    // 绠€鍖栧疄鐜帮紝浠呮墦鍗版棩蹇?
     print('[INFO] [$tag] $message');
   }
 
   Future<void> logError(String message, String tag) async {
-    // 简化实现，仅打印日志
+    // 绠€鍖栧疄鐜帮紝浠呮墦鍗版棩蹇?
     print('[ERROR] [$tag] $message');
   }
 
   void dispose() {
-    // 简化实现，不实际释放资源
+    // 绠€鍖栧疄鐜帮紝涓嶅疄闄呴噴鏀捐祫婧?
   }
 }
+

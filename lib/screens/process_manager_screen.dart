@@ -1,14 +1,14 @@
-// 文件 process_manager_screen.dart
-// 版本: 1.0.14
-// 更新日期: 2025-12-20
-// 作者: Sut
-// 描述: 进程管理屏幕组件，用于显示和管理系统进程
+﻿// 鏂囦欢 process_manager_screen.dart
+// 鐗堟湰: 1.0.14
+// 鏇存柊鏃ユ湡: 2025-12-20
+// 浣滆€? Sut
+// 鎻忚堪: 杩涚▼绠＄悊灞忓箷缁勪欢锛岀敤浜庢樉绀哄拰绠＄悊绯荤粺杩涚▼
 
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/process_manager.dart';
 
-/// 进程管理屏幕
+/// 杩涚▼绠＄悊灞忓箷
 class ProcessManagerScreen extends StatefulWidget {
   const ProcessManagerScreen({Key? key}) : super(key: key);
 
@@ -17,22 +17,22 @@ class ProcessManagerScreen extends StatefulWidget {
 }
 
 class ProcessManagerScreenState extends State<ProcessManagerScreen> {
-  /// 进程管理服务实例
+  /// 杩涚▼绠＄悊鏈嶅姟瀹炰緥
   final ProcessManagerService _processManager = ProcessManagerService();
 
-  /// 进程列表
+  /// 杩涚▼鍒楄〃
   List<ProcessInfo> _processList = [];
 
-  /// 过滤后的进程列表
+  /// 杩囨护鍚庣殑杩涚▼鍒楄〃
   List<ProcessInfo> _filteredProcessList = [];
 
-  /// 加载状态
+  /// 鍔犺浇鐘舵€?
   bool _isLoading = true;
 
-  /// 排序方式
+  /// 鎺掑簭鏂瑰紡
   String _sortBy = 'name';
 
-  /// 排序顺序
+  /// 鎺掑簭椤哄簭
   bool _sortAscending = true;
 
   @override
@@ -41,7 +41,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
     _loadProcessList();
   }
 
-  /// 加载进程列表
+  /// 鍔犺浇杩涚▼鍒楄〃
   Future<void> _loadProcessList() async {
     setState(() {
       _isLoading = true;
@@ -55,14 +55,14 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      print('加载进程列表失败: $e');
+      print('鍔犺浇杩涚▼鍒楄〃澶辫触: $e');
       setState(() {
         _isLoading = false;
       });
     }
   }
 
-  /// 搜索进程
+  /// 鎼滅储杩涚▼
   void _searchProcesses(String keyword) {
     setState(() {
       _filteredProcessList = _processList.where((process) {
@@ -74,7 +74,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
     });
   }
 
-  /// 排序进程
+  /// 鎺掑簭杩涚▼
   void _sortProcesses() {
     setState(() {
       _filteredProcessList.sort((a, b) {
@@ -100,7 +100,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
     });
   }
 
-  /// 切换排序方式
+  /// 鍒囨崲鎺掑簭鏂瑰紡
   void _toggleSort(String sortBy) {
     setState(() {
       if (_sortBy == sortBy) {
@@ -113,22 +113,22 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
     });
   }
 
-  /// 结束进程
+  /// 缁撴潫杩涚▼
   Future<void> _terminateProcess(int pid, String processName) async {
-    // 显示确认对话框
+    // 鏄剧ず纭瀵硅瘽妗?
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('确认结束进程'),
-        content: Text('确定要结束进程 $processName (PID: $pid) 吗？'),
+        title: const Text('纭缁撴潫杩涚▼'),
+        content: Text('纭畾瑕佺粨鏉熻繘绋?$processName (PID: $pid) 鍚楋紵'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('鍙栨秷'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('确定'),
+            child: const Text('纭畾'),
             style: TextButton.styleFrom(
               foregroundColor: Colors.red,
             ),
@@ -141,31 +141,31 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
       try {
         final success = await _processManager.terminateProcess(pid, true);
         if (success) {
-          // 重新加载进程列表
+          // 閲嶆柊鍔犺浇杩涚▼鍒楄〃
           await _loadProcessList();
-          // 显示成功消息
+          // 鏄剧ず鎴愬姛娑堟伅
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('进程 $processName 已成功结束'),
+              content: Text('杩涚▼ $processName 宸叉垚鍔熺粨鏉?),
               duration: const Duration(seconds: 2),
             ),
           );
         } else {
-          // 显示失败消息
+          // 鏄剧ず澶辫触娑堟伅
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('结束进程 $processName 失败'),
+              content: Text('缁撴潫杩涚▼ $processName 澶辫触'),
               duration: const Duration(seconds: 2),
               backgroundColor: Colors.red,
             ),
           );
         }
       } catch (e) {
-        print('结束进程失败: $e');
-        // 显示错误消息
+        print('缁撴潫杩涚▼澶辫触: $e');
+        // 鏄剧ず閿欒娑堟伅
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('结束进程 $processName 时发生错误'),
+            content: Text('缁撴潫杩涚▼ $processName 鏃跺彂鐢熼敊璇?),
             duration: const Duration(seconds: 2),
             backgroundColor: Colors.red,
           ),
@@ -174,7 +174,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
     }
   }
 
-  /// 格式化内存大小
+  /// 鏍煎紡鍖栧唴瀛樺ぇ灏?
   String _formatMemory(int bytes) {
     if (bytes == 0) return '0 B';
 
@@ -190,12 +190,12 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('进程管理'),
+        title: const Text('杩涚▼绠＄悊'),
         actions: [
           IconButton(
             onPressed: _loadProcessList,
             icon: const Icon(Icons.refresh),
-            tooltip: '刷新进程列表',
+            tooltip: '鍒锋柊杩涚▼鍒楄〃',
           ),
           PopupMenuButton<String>(
             onSelected: _toggleSort,
@@ -204,7 +204,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 value: 'name',
                 child: Row(
                   children: [
-                    const Text('按名称排序'),
+                    const Text('鎸夊悕绉版帓搴?),
                     if (_sortBy == 'name')
                       Icon(
                         _sortAscending
@@ -219,7 +219,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 value: 'pid',
                 child: Row(
                   children: [
-                    const Text('按PID排序'),
+                    const Text('鎸塒ID鎺掑簭'),
                     if (_sortBy == 'pid')
                       Icon(
                         _sortAscending
@@ -234,7 +234,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 value: 'memory',
                 child: Row(
                   children: [
-                    const Text('按内存使用排序'),
+                    const Text('鎸夊唴瀛樹娇鐢ㄦ帓搴?),
                     if (_sortBy == 'memory')
                       Icon(
                         _sortAscending
@@ -249,7 +249,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 value: 'thread',
                 child: Row(
                   children: [
-                    const Text('按线程数排序'),
+                    const Text('鎸夌嚎绋嬫暟鎺掑簭'),
                     if (_sortBy == 'thread')
                       Icon(
                         _sortAscending
@@ -266,13 +266,13 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
       ),
       body: Column(
         children: [
-          // 搜索栏
+          // 鎼滅储鏍?
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: TextField(
               decoration: InputDecoration(
-                labelText: '搜索进程',
-                hintText: '输入进程名称、路径或PID',
+                labelText: '鎼滅储杩涚▼',
+                hintText: '杈撳叆杩涚▼鍚嶇О銆佽矾寰勬垨PID',
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8.0),
@@ -282,12 +282,12 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
             ),
           ),
 
-          // 进程统计
+          // 杩涚▼缁熻
           Padding(
             padding:
                 const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Text(
-              '共 ${_filteredProcessList.length} 个进程',
+              '鍏?${_filteredProcessList.length} 涓繘绋?,
               style: TextStyle(
                 color: Colors.grey[600],
                 fontSize: 14.0,
@@ -295,7 +295,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
             ),
           ),
 
-          // 进程列表
+          // 杩涚▼鍒楄〃
           Expanded(
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -314,7 +314,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // 进程基本信息
+                                // 杩涚▼鍩烘湰淇℃伅
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -350,7 +350,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
 
                                 const SizedBox(height: 8),
 
-                                // 进程路径
+                                // 杩涚▼璺緞
                                 if (process.path.isNotEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(left: 16.0),
@@ -366,19 +366,19 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
 
                                 const SizedBox(height: 12),
 
-                                // 进程资源使用
+                                // 杩涚▼璧勬簮浣跨敤
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    // 内存使用
+                                    // 鍐呭瓨浣跨敤
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '内存',
+                                            '鍐呭瓨',
                                             style: TextStyle(
                                               color: Colors.grey[600],
                                               fontSize: 12,
@@ -396,14 +396,14 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                                       ),
                                     ),
 
-                                    // 线程数
+                                    // 绾跨▼鏁?
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '线程',
+                                            '绾跨▼',
                                             style: TextStyle(
                                               color: Colors.grey[600],
                                               fontSize: 12,
@@ -421,14 +421,14 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                                       ),
                                     ),
 
-                                    // 优先级
+                                    // 浼樺厛绾?
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '优先级',
+                                            '浼樺厛绾?,
                                             style: TextStyle(
                                               color: Colors.grey[600],
                                               fontSize: 12,
@@ -446,13 +446,13 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                                       ),
                                     ),
 
-                                    // 结束进程按钮
+                                    // 缁撴潫杩涚▼鎸夐挳
                                     IconButton(
                                       onPressed: () => _terminateProcess(
                                           process.pid, process.name),
                                       icon: const Icon(Icons.close,
                                           color: Colors.red),
-                                      tooltip: '结束进程',
+                                      tooltip: '缁撴潫杩涚▼',
                                       padding: EdgeInsets.zero,
                                     ),
                                   ],
@@ -470,3 +470,4 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
     );
   }
 }
+

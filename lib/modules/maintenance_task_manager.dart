@@ -1,14 +1,14 @@
-// 维护任务模块
-// 文件版本: 1.0.14
-// 更新日期: 2025-12-26
-// 作者: Sut
-// 功能: 管理和执行系统维护任务
+﻿// 缁存姢浠诲姟妯″潡
+// 鏂囦欢鐗堟湰: 1.0.14
+// 鏇存柊鏃ユ湡: 2025-12-26
+// 浣滆€? Sut
+// 鍔熻兘: 绠＄悊鍜屾墽琛岀郴缁熺淮鎶や换鍔?
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-// 维护任务类型枚举
+// 缁存姢浠诲姟绫诲瀷鏋氫妇
 enum MaintenanceTaskType {
   systemOptimization,
   systemCleanup,
@@ -18,7 +18,7 @@ enum MaintenanceTaskType {
   serviceOptimization,
 }
 
-// 维护任务状态枚举
+// 缁存姢浠诲姟鐘舵€佹灇涓?
 enum MaintenanceTaskStatus {
   pending,
   running,
@@ -28,14 +28,14 @@ enum MaintenanceTaskStatus {
   cancelled,
 }
 
-// 维护结果状态枚举
+// 缁存姢缁撴灉鐘舵€佹灇涓?
 enum MaintenanceResultStatus {
   success,
   partialSuccess,
   failure,
 }
 
-// 维护任务模型
+// 缁存姢浠诲姟妯″瀷
 class MaintenanceTask {
   final String id;
   final String name;
@@ -100,7 +100,7 @@ class MaintenanceTask {
   }
 }
 
-// 维护计划模型
+// 缁存姢璁″垝妯″瀷
 class ScheduledMaintenance {
   final String id;
   final String name;
@@ -161,7 +161,7 @@ class ScheduledMaintenance {
   }
 }
 
-// 维护执行结果模型
+// 缁存姢鎵ц缁撴灉妯″瀷
 class MaintenanceResult {
   final String id;
   final String taskId;
@@ -214,7 +214,7 @@ class MaintenanceResult {
   }
 }
 
-// 维护任务管理服务
+// 缁存姢浠诲姟绠＄悊鏈嶅姟
 class MaintenanceTaskService {
   static final MaintenanceTaskService _instance =
       MaintenanceTaskService._internal();
@@ -311,7 +311,7 @@ class MaintenanceTaskService {
       id: 'result_${DateTime.now().millisecondsSinceEpoch}',
       taskId: taskId,
       status: MaintenanceResultStatus.success,
-      message: '任务执行完成',
+      message: '浠诲姟鎵ц瀹屾垚',
       startTime: startTime,
       endTime: DateTime.now(),
       metrics: {},
@@ -406,7 +406,7 @@ class MaintenanceTaskService {
   }
 }
 
-// 任务调度服务
+// 浠诲姟璋冨害鏈嶅姟
 class TaskSchedulerService {
   static final TaskSchedulerService _instance =
       TaskSchedulerService._internal();
@@ -557,7 +557,7 @@ class TaskSchedulerService {
   }
 }
 
-// 智能维护策略服务
+// 鏅鸿兘缁存姢绛栫暐鏈嶅姟
 class SmartMaintenanceService {
   static final SmartMaintenanceService _instance =
       SmartMaintenanceService._internal();
@@ -572,9 +572,9 @@ class SmartMaintenanceService {
     await Future.delayed(const Duration(milliseconds: 100));
     final recommendations = <String>[];
 
-    recommendations.add('建议在系统空闲时执行全面系统优化');
-    recommendations.add('定期清理内存可以提高系统运行速度');
-    recommendations.add('建议每周检查一次启动项管理');
+    recommendations.add('寤鸿鍦ㄧ郴缁熺┖闂叉椂鎵ц鍏ㄩ潰绯荤粺浼樺寲');
+    recommendations.add('瀹氭湡娓呯悊鍐呭瓨鍙互鎻愰珮绯荤粺杩愯閫熷害');
+    recommendations.add('寤鸿姣忓懆妫€鏌ヤ竴娆″惎鍔ㄩ」绠＄悊');
 
     return recommendations;
   }
@@ -597,7 +597,7 @@ class SmartMaintenanceService {
   }
 }
 
-// 维护任务模板服务
+// 缁存姢浠诲姟妯℃澘鏈嶅姟
 class MaintenanceTaskTemplateService {
   static final MaintenanceTaskTemplateService _instance =
       MaintenanceTaskTemplateService._internal();
@@ -649,8 +649,8 @@ class MaintenanceTaskTemplateService {
     return [
       MaintenanceTask(
         id: 'template_system_optimization',
-        name: '系统优化',
-        description: '执行全面的系统优化操作',
+        name: '绯荤粺浼樺寲',
+        description: '鎵ц鍏ㄩ潰鐨勭郴缁熶紭鍖栨搷浣?,
         type: MaintenanceTaskType.systemOptimization,
         status: MaintenanceTaskStatus.pending,
         createdAt: DateTime.now(),
@@ -660,8 +660,8 @@ class MaintenanceTaskTemplateService {
       ),
       MaintenanceTask(
         id: 'template_memory_cleanup',
-        name: '内存清理',
-        description: '清理系统内存，释放资源',
+        name: '鍐呭瓨娓呯悊',
+        description: '娓呯悊绯荤粺鍐呭瓨锛岄噴鏀捐祫婧?,
         type: MaintenanceTaskType.memoryCleanup,
         status: MaintenanceTaskStatus.pending,
         createdAt: DateTime.now(),
@@ -671,8 +671,8 @@ class MaintenanceTaskTemplateService {
       ),
       MaintenanceTask(
         id: 'template_disk_cleanup',
-        name: '磁盘清理',
-        description: '清理磁盘临时文件和缓存',
+        name: '纾佺洏娓呯悊',
+        description: '娓呯悊纾佺洏涓存椂鏂囦欢鍜岀紦瀛?,
         type: MaintenanceTaskType.systemCleanup,
         status: MaintenanceTaskStatus.pending,
         createdAt: DateTime.now(),
@@ -708,3 +708,4 @@ class MaintenanceTaskTemplateService {
     }
   }
 }
+

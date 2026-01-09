@@ -1,8 +1,8 @@
-// 文件: performance_optimization_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-07 18:37
-// 作者: Sut
-// 描述: 性能优化服务，用于优化应用性能，包括启动速度、内存使用等
+﻿// 鏂囦欢: performance_optimization_service.dart
+// 鐗堟湰: 1.1.0
+// 鏇存柊鏃ユ湡: 2026-01-07 18:37
+// 浣滆€? Sut
+// 鎻忚堪: 鎬ц兘浼樺寲鏈嶅姟锛岀敤浜庝紭鍖栧簲鐢ㄦ€ц兘锛屽寘鎷惎鍔ㄩ€熷害銆佸唴瀛樹娇鐢ㄧ瓑
 
 import 'dart:async';
 import 'dart:io';
@@ -10,9 +10,9 @@ import '../models/system_optimization.dart';
 import '../modules/log_manager.dart';
 import '../modules/system_optimizer.dart';
 
-// 性能优化服务类
+// 鎬ц兘浼樺寲鏈嶅姟绫?
 class PerformanceOptimizationService {
-  // 单例模式实现
+  // 鍗曚緥妯″紡瀹炵幇
   static final PerformanceOptimizationService _instance =
       PerformanceOptimizationService._internal();
 
@@ -22,22 +22,22 @@ class PerformanceOptimizationService {
 
   PerformanceOptimizationService._internal();
 
-  // 日志管理器实例
+  // 鏃ュ織绠＄悊鍣ㄥ疄渚?
   final LogManager _logManager = LogManager();
 
-  // 系统优化器实例
+  // 绯荤粺浼樺寲鍣ㄥ疄渚?
   final SystemOptimizer _systemOptimizer = SystemOptimizer();
 
-  // 初始化性能优化服务
+  // 鍒濆鍖栨€ц兘浼樺寲鏈嶅姟
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing performance optimization service...',
         'PerformanceOptimizationService');
 
-    // 初始化系统优化器
+    // 鍒濆鍖栫郴缁熶紭鍖栧櫒
     await _systemOptimizer.initialize();
 
-    // 执行初始性能优化
+    // 鎵ц鍒濆鎬ц兘浼樺寲
     await _performInitialOptimizations();
 
     await _logManager.logInfo(
@@ -45,42 +45,42 @@ class PerformanceOptimizationService {
         'PerformanceOptimizationService');
   }
 
-  // 执行初始性能优化
+  // 鎵ц鍒濆鎬ц兘浼樺寲
   Future<void> _performInitialOptimizations() async {
     await _logManager.logInfo('Performing initial optimizations...',
         'PerformanceOptimizationService');
 
-    // 1. 优化内存使用
+    // 1. 浼樺寲鍐呭瓨浣跨敤
     await _optimizeMemoryUsage();
 
-    // 2. 优化启动性能
+    // 2. 浼樺寲鍚姩鎬ц兘
     await _optimizeStartupPerformance();
 
-    // 3. 优化系统命令执行效率
+    // 3. 浼樺寲绯荤粺鍛戒护鎵ц鏁堢巼
     await _optimizeCommandExecution();
 
     await _logManager.logInfo(
         'Initial optimizations completed', 'PerformanceOptimizationService');
   }
 
-  // 优化内存使用
+  // 浼樺寲鍐呭瓨浣跨敤
   Future<void> _optimizeMemoryUsage() async {
     await _logManager.logInfo(
         'Optimizing memory usage...', 'PerformanceOptimizationService');
 
     try {
-      // 1. 释放不必要的内存
-      // 在Dart中，内存管理主要由垃圾回收器处理，但我们可以通过以下方式优化：
+      // 1. 閲婃斁涓嶅繀瑕佺殑鍐呭瓨
+      // 鍦―art涓紝鍐呭瓨绠＄悊涓昏鐢卞瀮鍦惧洖鏀跺櫒澶勭悊锛屼絾鎴戜滑鍙互閫氳繃浠ヤ笅鏂瑰紡浼樺寲锛?
 
-      // 2. 减少内存泄漏风险
-      // - 确保Stream和Timer在不再需要时被正确关闭
-      // - 避免循环引用
-      // - 及时释放资源
+      // 2. 鍑忓皯鍐呭瓨娉勬紡椋庨櫓
+      // - 纭繚Stream鍜孴imer鍦ㄤ笉鍐嶉渶瑕佹椂琚纭叧闂?
+      // - 閬垮厤寰幆寮曠敤
+      // - 鍙婃椂閲婃斁璧勬簮
 
-      // 3. 优化对象创建
-      // - 尽量使用const构造函数
-      // - 复用对象而不是频繁创建新对象
-      // - 避免创建过大的对象
+      // 3. 浼樺寲瀵硅薄鍒涘缓
+      // - 灏介噺浣跨敤const鏋勯€犲嚱鏁?
+      // - 澶嶇敤瀵硅薄鑰屼笉鏄绻佸垱寤烘柊瀵硅薄
+      // - 閬垮厤鍒涘缓杩囧ぇ鐨勫璞?
 
       await _logManager.logInfo(
           'Memory optimization completed', 'PerformanceOptimizationService');
@@ -90,26 +90,26 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 优化启动性能
+  // 浼樺寲鍚姩鎬ц兘
   Future<void> _optimizeStartupPerformance() async {
     await _logManager.logInfo(
         'Optimizing startup performance...', 'PerformanceOptimizationService');
 
     try {
-      // 1. 延迟加载非必要模块
-      // - 使用懒加载技术加载非核心功能
-      // - 按需初始化模块
-      // - 避免在应用启动时加载所有资源
+      // 1. 寤惰繜鍔犺浇闈炲繀瑕佹ā鍧?
+      // - 浣跨敤鎳掑姞杞芥妧鏈姞杞介潪鏍稿績鍔熻兘
+      // - 鎸夐渶鍒濆鍖栨ā鍧?
+      // - 閬垮厤鍦ㄥ簲鐢ㄥ惎鍔ㄦ椂鍔犺浇鎵€鏈夎祫婧?
 
-      // 2. 优化资源加载
-      // - 压缩图片和资源
-      // - 使用适当的资源格式
-      // - 避免加载不必要的资源
+      // 2. 浼樺寲璧勬簮鍔犺浇
+      // - 鍘嬬缉鍥剧墖鍜岃祫婧?
+      // - 浣跨敤閫傚綋鐨勮祫婧愭牸寮?
+      // - 閬垮厤鍔犺浇涓嶅繀瑕佺殑璧勬簮
 
-      // 3. 优化初始化顺序
-      // - 优先初始化核心功能
-      // - 异步初始化非核心功能
-      // - 避免阻塞主线程
+      // 3. 浼樺寲鍒濆鍖栭『搴?
+      // - 浼樺厛鍒濆鍖栨牳蹇冨姛鑳?
+      // - 寮傛鍒濆鍖栭潪鏍稿績鍔熻兘
+      // - 閬垮厤闃诲涓荤嚎绋?
 
       await _logManager.logInfo('Startup performance optimization completed',
           'PerformanceOptimizationService');
@@ -119,29 +119,29 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 优化系统命令执行效率
+  // 浼樺寲绯荤粺鍛戒护鎵ц鏁堢巼
   Future<void> _optimizeCommandExecution() async {
     await _logManager.logInfo(
         'Optimizing command execution...', 'PerformanceOptimizationService');
 
     try {
-      // 1. 缓存命令执行结果
-      // - 对于频繁执行的命令，缓存结果
-      // - 设置适当的缓存过期时间
+      // 1. 缂撳瓨鍛戒护鎵ц缁撴灉
+      // - 瀵逛簬棰戠箒鎵ц鐨勫懡浠わ紝缂撳瓨缁撴灉
+      // - 璁剧疆閫傚綋鐨勭紦瀛樿繃鏈熸椂闂?
 
-      // 2. 异步执行命令
-      // - 使用异步方式执行系统命令
-      // - 避免阻塞主线程
-      // - 合理处理命令执行结果
+      // 2. 寮傛鎵ц鍛戒护
+      // - 浣跨敤寮傛鏂瑰紡鎵ц绯荤粺鍛戒护
+      // - 閬垮厤闃诲涓荤嚎绋?
+      // - 鍚堢悊澶勭悊鍛戒护鎵ц缁撴灉
 
-      // 3. 优化命令参数
-      // - 使用更高效的命令参数
-      // - 避免执行不必要的命令
-      // - 合并相关命令
+      // 3. 浼樺寲鍛戒护鍙傛暟
+      // - 浣跨敤鏇撮珮鏁堢殑鍛戒护鍙傛暟
+      // - 閬垮厤鎵ц涓嶅繀瑕佺殑鍛戒护
+      // - 鍚堝苟鐩稿叧鍛戒护
 
-      // 4. 批量执行命令
-      // - 将多个相关命令合并为一个命令
-      // - 减少命令执行的开销
+      // 4. 鎵归噺鎵ц鍛戒护
+      // - 灏嗗涓浉鍏冲懡浠ゅ悎骞朵负涓€涓懡浠?
+      // - 鍑忓皯鍛戒护鎵ц鐨勫紑閿€
 
       await _logManager.logInfo('Command execution optimization completed',
           'PerformanceOptimizationService');
@@ -151,22 +151,22 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 获取当前性能统计
+  // 鑾峰彇褰撳墠鎬ц兘缁熻
   Future<PerformanceStatistics> getPerformanceStatistics() async {
     await _logManager.logInfo(
         'Getting performance statistics...', 'PerformanceOptimizationService');
 
     try {
-      // 1. 获取CPU使用情况
+      // 1. 鑾峰彇CPU浣跨敤鎯呭喌
       double cpuUsage = await _getCpuUsage();
 
-      // 2. 获取内存使用情况
+      // 2. 鑾峰彇鍐呭瓨浣跨敤鎯呭喌
       MemoryUsage memoryUsage = await _getMemoryUsage();
 
-      // 3. 获取磁盘使用情况
+      // 3. 鑾峰彇纾佺洏浣跨敤鎯呭喌
       double diskUsage = await _getDiskUsage();
 
-      // 4. 获取网络速度
+      // 4. 鑾峰彇缃戠粶閫熷害
       NetworkSpeed networkSpeed = await _getNetworkSpeed();
 
       return PerformanceStatistics(
@@ -180,7 +180,7 @@ class PerformanceOptimizationService {
       await _logManager.logError('Failed to get performance statistics: $e',
           'PerformanceOptimizationService');
 
-      // 返回默认值
+      // 杩斿洖榛樿鍊?
       return PerformanceStatistics(
         cpuUsage: 0.0,
         memoryUsage: MemoryUsage(total: 0, used: 0, available: 0),
@@ -191,7 +191,7 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 获取CPU使用率
+  // 鑾峰彇CPU浣跨敤鐜?
   Future<double> _getCpuUsage() async {
     try {
       final result = await Process.run(
@@ -219,7 +219,7 @@ class PerformanceOptimizationService {
     return 0.0;
   }
 
-  // 获取内存使用情况
+  // 鑾峰彇鍐呭瓨浣跨敤鎯呭喌
   Future<MemoryUsage> _getMemoryUsage() async {
     try {
       final result = await Process.run(
@@ -254,7 +254,7 @@ class PerformanceOptimizationService {
           }
         }
 
-        // 转换为字节
+        // 杞崲涓哄瓧鑺?
         totalMemory *= 1024;
         freeMemory *= 1024;
 
@@ -272,7 +272,7 @@ class PerformanceOptimizationService {
     return MemoryUsage(total: 0, used: 0, available: 0);
   }
 
-  // 获取磁盘使用情况
+  // 鑾峰彇纾佺洏浣跨敤鎯呭喌
   Future<double> _getDiskUsage() async {
     try {
       final result = await Process.run(
@@ -321,10 +321,10 @@ class PerformanceOptimizationService {
     return 0.0;
   }
 
-  // 获取网络速度
+  // 鑾峰彇缃戠粶閫熷害
   Future<NetworkSpeed> _getNetworkSpeed() async {
     try {
-      // 简化实现，实际应用中需要更复杂的网络速度测试
+      // 绠€鍖栧疄鐜帮紝瀹為檯搴旂敤涓渶瑕佹洿澶嶆潅鐨勭綉缁滈€熷害娴嬭瘯
       return NetworkSpeed(upload: 0, download: 0);
     } catch (e) {
       await _logManager.logError(
@@ -334,25 +334,25 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 执行内存清理
+  // 鎵ц鍐呭瓨娓呯悊
   Future<MemoryCleanupResult> cleanupMemory() async {
     await _logManager.logInfo(
         'Cleaning up memory...', 'PerformanceOptimizationService');
 
     try {
-      // 获取内存使用情况
+      // 鑾峰彇鍐呭瓨浣跨敤鎯呭喌
       MemoryUsage beforeUsage = await _getMemoryUsage();
 
-      // 在Dart中，内存清理主要由垃圾回收器自动处理
-      // 我们通过测量清理前后的内存使用情况来评估清理效果
+      // 鍦―art涓紝鍐呭瓨娓呯悊涓昏鐢卞瀮鍦惧洖鏀跺櫒鑷姩澶勭悊
+      // 鎴戜滑閫氳繃娴嬮噺娓呯悊鍓嶅悗鐨勫唴瀛樹娇鐢ㄦ儏鍐垫潵璇勪及娓呯悊鏁堟灉
 
-      // 短暂延迟，让垃圾回收器有时间工作
+      // 鐭殏寤惰繜锛岃鍨冨溇鍥炴敹鍣ㄦ湁鏃堕棿宸ヤ綔
       await Future.delayed(const Duration(milliseconds: 500));
 
-      // 获取清理后的内存使用情况
+      // 鑾峰彇娓呯悊鍚庣殑鍐呭瓨浣跨敤鎯呭喌
       MemoryUsage afterUsage = await _getMemoryUsage();
 
-      // 计算释放的内存
+      // 璁＄畻閲婃斁鐨勫唴瀛?
       int freedMemory = beforeUsage.used - afterUsage.used;
 
       await _logManager.logInfo(
@@ -380,22 +380,22 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 执行系统优化
+  // 鎵ц绯荤粺浼樺寲
   Future<SystemOptimizationResult> optimizeSystem() async {
     await _logManager.logInfo(
         'Optimizing system...', 'PerformanceOptimizationService');
 
     try {
-      // 1. 执行内存清理
+      // 1. 鎵ц鍐呭瓨娓呯悊
       MemoryCleanupResult memoryResult = await cleanupMemory();
 
-      // 2. 优化启动项
+      // 2. 浼樺寲鍚姩椤?
       int startupItemsOptimized = await _optimizeStartupItems();
 
-      // 3. 优化视觉效果
+      // 3. 浼樺寲瑙嗚鏁堟灉
       bool visualEffectsOptimized = await _optimizeVisualEffects();
 
-      // 4. 优化电源设置
+      // 4. 浼樺寲鐢垫簮璁剧疆
       bool powerSettingsOptimized = await _optimizePowerSettings();
 
       return SystemOptimizationResult(
@@ -427,17 +427,17 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 优化启动项
+  // 浼樺寲鍚姩椤?
   Future<int> _optimizeStartupItems() async {
     await _logManager.logInfo(
         'Optimizing startup items...', 'PerformanceOptimizationService');
 
     try {
-      // 使用系统优化器的公共方法获取启动项
+      // 浣跨敤绯荤粺浼樺寲鍣ㄧ殑鍏叡鏂规硶鑾峰彇鍚姩椤?
       final startupItems = await _systemOptimizer.getStartupItems();
       int optimizedCount = 0;
 
-      // 对于高影响的启动项，我们可以建议用户禁用，但在这里我们只返回检测到的启动项数量
+      // 瀵逛簬楂樺奖鍝嶇殑鍚姩椤癸紝鎴戜滑鍙互寤鸿鐢ㄦ埛绂佺敤锛屼絾鍦ㄨ繖閲屾垜浠彧杩斿洖妫€娴嬪埌鐨勫惎鍔ㄩ」鏁伴噺
       optimizedCount = startupItems.length;
 
       await _logManager.logInfo(
@@ -453,19 +453,19 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 优化视觉效果
+  // 浼樺寲瑙嗚鏁堟灉
   Future<bool> _optimizeVisualEffects() async {
     await _logManager.logInfo(
         'Optimizing visual effects...', 'PerformanceOptimizationService');
 
     try {
-      // 使用系统优化器的公共方法调整视觉效果
-      // 获取当前视觉效果设置
+      // 浣跨敤绯荤粺浼樺寲鍣ㄧ殑鍏叡鏂规硶璋冩暣瑙嗚鏁堟灉
+      // 鑾峰彇褰撳墠瑙嗚鏁堟灉璁剧疆
       final currentSettings = await _systemOptimizer.getVisualEffectsSettings();
 
-      // 如果当前不是最佳性能模式，调整为最佳性能
+      // 濡傛灉褰撳墠涓嶆槸鏈€浣虫€ц兘妯″紡锛岃皟鏁翠负鏈€浣虫€ц兘
       if (currentSettings.level != VisualEffectsLevel.minimal) {
-        // 创建最佳性能的视觉效果设置
+        // 鍒涘缓鏈€浣虫€ц兘鐨勮瑙夋晥鏋滆缃?
         final minimalSettings = VisualEffectsSettings(
           enabled: true,
           level: VisualEffectsLevel.minimal,
@@ -487,22 +487,22 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 优化电源设置
+  // 浼樺寲鐢垫簮璁剧疆
   Future<bool> _optimizePowerSettings() async {
     await _logManager.logInfo(
         'Optimizing power settings...', 'PerformanceOptimizationService');
 
     try {
-      // 获取当前电源设置
+      // 鑾峰彇褰撳墠鐢垫簮璁剧疆
       final powerSettings = await _systemOptimizer.getPowerSettings();
 
-      // 如果有可用的电源计划，设置为高性能计划
+      // 濡傛灉鏈夊彲鐢ㄧ殑鐢垫簮璁″垝锛岃缃负楂樻€ц兘璁″垝
       if (powerSettings.plans.isNotEmpty) {
-        // 查找高性能计划
+        // 鏌ユ壘楂樻€ц兘璁″垝
         final highPerfPlan = powerSettings.plans.firstWhere(
           (plan) =>
               plan.name.toLowerCase().contains('high performance') ||
-              plan.name.toLowerCase().contains('高性能'),
+              plan.name.toLowerCase().contains('楂樻€ц兘'),
           orElse: () => powerSettings.plans.first,
         );
 
@@ -518,12 +518,12 @@ class PerformanceOptimizationService {
     }
   }
 
-  // 关闭性能优化服务
+  // 鍏抽棴鎬ц兘浼樺寲鏈嶅姟
   Future<void> close() async {
     await _logManager.logInfo('Closing performance optimization service...',
         'PerformanceOptimizationService');
 
-    // 关闭系统优化器
+    // 鍏抽棴绯荤粺浼樺寲鍣?
     await _systemOptimizer.close();
 
     await _logManager.logInfo(
@@ -532,13 +532,13 @@ class PerformanceOptimizationService {
   }
 }
 
-// 性能统计数据类
+// 鎬ц兘缁熻鏁版嵁绫?
 class PerformanceStatistics {
-  final double cpuUsage; // CPU使用率百分比
-  final MemoryUsage memoryUsage; // 内存使用情况
-  final double diskUsage; // 磁盘使用率百分比
-  final NetworkSpeed networkSpeed; // 网络速度
-  final DateTime timestamp; // 统计时间
+  final double cpuUsage; // CPU浣跨敤鐜囩櫨鍒嗘瘮
+  final MemoryUsage memoryUsage; // 鍐呭瓨浣跨敤鎯呭喌
+  final double diskUsage; // 纾佺洏浣跨敤鐜囩櫨鍒嗘瘮
+  final NetworkSpeed networkSpeed; // 缃戠粶閫熷害
+  final DateTime timestamp; // 缁熻鏃堕棿
 
   PerformanceStatistics({
     required this.cpuUsage,
@@ -554,11 +554,11 @@ class PerformanceStatistics {
   }
 }
 
-// 内存使用情况类
+// 鍐呭瓨浣跨敤鎯呭喌绫?
 class MemoryUsage {
-  final int total; // 总内存（字节）
-  final int used; // 已使用内存（字节）
-  final int available; // 可用内存（字节）
+  final int total; // 鎬诲唴瀛橈紙瀛楄妭锛?
+  final int used; // 宸蹭娇鐢ㄥ唴瀛橈紙瀛楄妭锛?
+  final int available; // 鍙敤鍐呭瓨锛堝瓧鑺傦級
 
   MemoryUsage({
     required this.total,
@@ -566,7 +566,7 @@ class MemoryUsage {
     required this.available,
   });
 
-  // 获取使用率百分比
+  // 鑾峰彇浣跨敤鐜囩櫨鍒嗘瘮
   double get usagePercentage => total > 0 ? (used / total) * 100 : 0.0;
 
   @override
@@ -575,10 +575,10 @@ class MemoryUsage {
   }
 }
 
-// 网络速度类
+// 缃戠粶閫熷害绫?
 class NetworkSpeed {
-  final int upload; // 上传速度（字节/秒）
-  final int download; // 下载速度（字节/秒）
+  final int upload; // 涓婁紶閫熷害锛堝瓧鑺?绉掞級
+  final int download; // 涓嬭浇閫熷害锛堝瓧鑺?绉掞級
 
   NetworkSpeed({
     required this.upload,
@@ -591,13 +591,13 @@ class NetworkSpeed {
   }
 }
 
-// 内存清理结果类
+// 鍐呭瓨娓呯悊缁撴灉绫?
 class MemoryCleanupResult {
-  final bool success; // 是否清理成功
-  final int freedMemory; // 释放的内存（字节）
-  final MemoryUsage beforeUsage; // 清理前内存使用情况
-  final MemoryUsage afterUsage; // 清理后内存使用情况
-  final DateTime timestamp; // 清理时间
+  final bool success; // 鏄惁娓呯悊鎴愬姛
+  final int freedMemory; // 閲婃斁鐨勫唴瀛橈紙瀛楄妭锛?
+  final MemoryUsage beforeUsage; // 娓呯悊鍓嶅唴瀛樹娇鐢ㄦ儏鍐?
+  final MemoryUsage afterUsage; // 娓呯悊鍚庡唴瀛樹娇鐢ㄦ儏鍐?
+  final DateTime timestamp; // 娓呯悊鏃堕棿
 
   MemoryCleanupResult({
     required this.success,
@@ -613,14 +613,14 @@ class MemoryCleanupResult {
   }
 }
 
-// 系统优化结果类
+// 绯荤粺浼樺寲缁撴灉绫?
 class SystemOptimizationResult {
-  final bool success; // 是否优化成功
-  final MemoryCleanupResult memoryCleanupResult; // 内存清理结果
-  final int startupItemsOptimized; // 优化的启动项数量
-  final bool visualEffectsOptimized; // 是否优化了视觉效果
-  final bool powerSettingsOptimized; // 是否优化了电源设置
-  final DateTime timestamp; // 优化时间
+  final bool success; // 鏄惁浼樺寲鎴愬姛
+  final MemoryCleanupResult memoryCleanupResult; // 鍐呭瓨娓呯悊缁撴灉
+  final int startupItemsOptimized; // 浼樺寲鐨勫惎鍔ㄩ」鏁伴噺
+  final bool visualEffectsOptimized; // 鏄惁浼樺寲浜嗚瑙夋晥鏋?
+  final bool powerSettingsOptimized; // 鏄惁浼樺寲浜嗙數婧愯缃?
+  final DateTime timestamp; // 浼樺寲鏃堕棿
 
   SystemOptimizationResult({
     required this.success,
@@ -636,3 +636,4 @@ class SystemOptimizationResult {
     return 'SystemOptimizationResult{success: $success, memoryCleanupResult: $memoryCleanupResult, startupItemsOptimized: $startupItemsOptimized, visualEffectsOptimized: $visualEffectsOptimized, powerSettingsOptimized: $powerSettingsOptimized, timestamp: $timestamp}';
   }
 }
+

@@ -1,8 +1,8 @@
-// 维护结果模块
-// 文件版本: 1.0.14
-// 更新日期: 2025-12-26
-// 作者: Sut
-// 功能: 处理系统维护任务的执行结果和报告生成
+﻿// 缁存姢缁撴灉妯″潡
+// 鏂囦欢鐗堟湰: 1.0.14
+// 鏇存柊鏃ユ湡: 2025-12-26
+// 浣滆€? Sut
+// 鍔熻兘: 澶勭悊绯荤粺缁存姢浠诲姟鐨勬墽琛岀粨鏋滃拰鎶ュ憡鐢熸垚
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -11,28 +11,28 @@ import '../models/maintenance_task.dart' as task_model;
 import '../modules/log_manager.dart';
 import '../utils/custom_error.dart';
 
-// 维护结果模块负责处理系统维护任务的执行结果和报告生成
-// 实现了单例模式提供结果管理报告生成和导出功能
+// 缁存姢缁撴灉妯″潡璐熻矗澶勭悊绯荤粺缁存姢浠诲姟鐨勬墽琛岀粨鏋滃拰鎶ュ憡鐢熸垚
+// 瀹炵幇浜嗗崟渚嬫ā寮忔彁渚涚粨鏋滅鐞嗘姤鍛婄敓鎴愬拰瀵煎嚭鍔熻兘
 class MaintenanceResultManager {
   static final MaintenanceResultManager _instance =
       MaintenanceResultManager._internal();
   final LogManager _logManager = LogManager();
-  // 维护结果列表
+  // 缁存姢缁撴灉鍒楄〃
   final List<result_model.MaintenanceResult> _results = [];
-  // 配置选项
+  // 閰嶇疆閫夐」
   int _resultRetentionDays = 30;
   bool _autoExportReports = false;
   result_model.ReportFormat _defaultReportFormat =
       result_model.ReportFormat.pdf;
   bool _showOptimizationSuggestions = true;
   int _resultRefreshInterval = 5;
-  // 工厂构造函数返回单例实例
+  // 宸ュ巶鏋勯€犲嚱鏁拌繑鍥炲崟渚嬪疄渚?
   factory MaintenanceResultManager() {
     return _instance;
   }
-  // 私有构造函数
+  // 绉佹湁鏋勯€犲嚱鏁?
   MaintenanceResultManager._internal();
-  // 初始化维护结果模块
+  // 鍒濆鍖栫淮鎶ょ粨鏋滄ā鍧?
   Future<void> initialize({
     int resultRetentionDays = 30,
     bool autoExportReports = false,
@@ -43,13 +43,13 @@ class MaintenanceResultManager {
   }) async {
     await _logManager.logInfo('Initializing maintenance result manager...',
         'MaintenanceResultManager');
-    // 配置选项
+    // 閰嶇疆閫夐」
     _resultRetentionDays = resultRetentionDays;
     _autoExportReports = autoExportReports;
     _defaultReportFormat = defaultReportFormat;
     _showOptimizationSuggestions = showOptimizationSuggestions;
     _resultRefreshInterval = resultRefreshInterval;
-    // 加载已保存的维护结果
+    // 鍔犺浇宸蹭繚瀛樼殑缁存姢缁撴灉
     try {
       final reportsDir = Directory('${Directory.current.path}/reports');
       if (reportsDir.existsSync()) {
@@ -93,19 +93,19 @@ class MaintenanceResultManager {
       await _logManager.logInfo('Failed to load saved maintenance results: $e',
           'MaintenanceResultManager');
     }
-    // 处理过期结果
+    // 澶勭悊杩囨湡缁撴灉
     await _cleanupExpiredResults();
     await _logManager.logInfo(
         'Maintenance result manager initialized successfully',
         'MaintenanceResultManager');
   }
 
-  // 获取最近的维护结果
+  // 鑾峰彇鏈€杩戠殑缁存姢缁撴灉
   Future<result_model.MaintenanceResult> getLatestResult() async {
     try {
-      await _logManager.logInfo('获取最近的维护结果', 'MaintenanceResultManager');
+      await _logManager.logInfo('鑾峰彇鏈€杩戠殑缁存姢缁撴灉', 'MaintenanceResultManager');
       if (_results.isEmpty) {
-        // 返回空结果
+        // 杩斿洖绌虹粨鏋?
         return result_model.MaintenanceResult(
           id: 'empty',
           timestamp: DateTime.now(),
@@ -114,31 +114,31 @@ class MaintenanceResultManager {
           performanceMetrics: {},
         );
       }
-      // 按时间倒序排序，返回第一个结果
+      // 鎸夋椂闂村€掑簭鎺掑簭锛岃繑鍥炵涓€涓粨鏋?
       _results.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return _results.first;
     } catch (e) {
-      await _logManager.logError('获取最近的维护结果失败: $e', 'MaintenanceResultManager');
+      await _logManager.logError('鑾峰彇鏈€杩戠殑缁存姢缁撴灉澶辫触: $e', 'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '获取最近的维护结果失败',
-        details: '无法获取最近的维护结果',
+        message: '鑾峰彇鏈€杩戠殑缁存姢缁撴灉澶辫触',
+        details: '鏃犳硶鑾峰彇鏈€杩戠殑缁存姢缁撴灉',
         originalError: e,
         location: 'MaintenanceResultManager.getLatestResult',
-        solution: '请检查系统状态并重试',
+        solution: '璇锋鏌ョ郴缁熺姸鎬佸苟閲嶈瘯',
       );
     }
   }
 
-  // 获取历史维护结果列表
+  // 鑾峰彇鍘嗗彶缁存姢缁撴灉鍒楄〃
   Future<List<result_model.MaintenanceResult>> getHistoryResults(
       {int limit = 10, int offset = 0}) async {
     try {
-      await _logManager.logInfo('获取历史维护结果, limit: $limit, offset: $offset',
+      await _logManager.logInfo('鑾峰彇鍘嗗彶缁存姢缁撴灉, limit: $limit, offset: $offset',
           'MaintenanceResultManager');
-      // 按时间倒序排序
+      // 鎸夋椂闂村€掑簭鎺掑簭
       _results.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      // 应用分页
+      // 搴旂敤鍒嗛〉
       final startIndex = offset;
       final endIndex = offset + limit;
       final slicedResults = startIndex < _results.length
@@ -147,32 +147,32 @@ class MaintenanceResultManager {
           : <result_model.MaintenanceResult>[];
       return slicedResults;
     } catch (e) {
-      await _logManager.logError('获取历史维护结果失败: $e', 'MaintenanceResultManager');
+      await _logManager.logError('鑾峰彇鍘嗗彶缁存姢缁撴灉澶辫触: $e', 'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '获取历史维护结果失败',
-        details: '无法获取历史维护结果列表',
+        message: '鑾峰彇鍘嗗彶缁存姢缁撴灉澶辫触',
+        details: '鏃犳硶鑾峰彇鍘嗗彶缁存姢缁撴灉鍒楄〃',
         originalError: e,
         location: 'MaintenanceResultManager.getHistoryResults',
-        solution: '请检查系统状态并重试',
+        solution: '璇锋鏌ョ郴缁熺姸鎬佸苟閲嶈瘯',
       );
     }
   }
 
-  // 保存维护结果
+  // 淇濆瓨缁存姢缁撴灉
   Future<void> saveResult(result_model.MaintenanceResult result) async {
     try {
       await _logManager.logInfo('Saving maintenance result: ${result.id}',
           'MaintenanceResultManager');
-      // 添加到结果列表
+      // 娣诲姞鍒扮粨鏋滃垪琛?
       _results.add(result);
-      // 处理过期结果
+      // 澶勭悊杩囨湡缁撴灉
       await _cleanupExpiredResults();
-      // 自动导出报告
+      // 鑷姩瀵煎嚭鎶ュ憡
       if (_autoExportReports) {
         await exportReport(result, _defaultReportFormat);
       }
-      // 保存结果到持久化存储
+      // 淇濆瓨缁撴灉鍒版寔涔呭寲瀛樺偍
       final resultsFile =
           File('${Directory.current.path}/reports/results.json');
       await resultsFile.create(recursive: true);
@@ -202,16 +202,16 @@ class MaintenanceResultManager {
           'Failed to save maintenance result: $e', 'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '保存维护结果失败',
-        details: '无法保存维护结果',
+        message: '淇濆瓨缁存姢缁撴灉澶辫触',
+        details: '鏃犳硶淇濆瓨缁存姢缁撴灉',
         originalError: e,
         location: 'MaintenanceResultManager.saveResult',
-        solution: '请检查系统状态并重试',
+        solution: '璇锋鏌ョ郴缁熺姸鎬佸苟閲嶈瘯',
       );
     }
   }
 
-  // 导出维护报告
+  // 瀵煎嚭缁存姢鎶ュ憡
   Future<File> exportReport(
     result_model.MaintenanceResult result,
     result_model.ReportFormat format,
@@ -220,15 +220,15 @@ class MaintenanceResultManager {
       await _logManager.logInfo(
           'Exporting maintenance report: ${result.id}, format: $format',
           'MaintenanceResultManager');
-      // 生成报告文件路径
+      // 鐢熸垚鎶ュ憡鏂囦欢璺緞
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final formatStr = format.toString().split('.').last;
       final reportPath =
           '${Directory.current.path}/reports/report_${result.id}_$timestamp.$formatStr';
-      // 创建报告目录
+      // 鍒涘缓鎶ュ憡鐩綍
       await Directory('${Directory.current.path}/reports')
           .create(recursive: true);
-      // 根据不同格式生成报告
+      // 鏍规嵁涓嶅悓鏍煎紡鐢熸垚鎶ュ憡
       File reportFile;
       switch (format) {
         case result_model.ReportFormat.pdf:
@@ -250,23 +250,23 @@ class MaintenanceResultManager {
           'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '导出维护报告失败',
-        details: '无法导出维护报告',
+        message: '瀵煎嚭缁存姢鎶ュ憡澶辫触',
+        details: '鏃犳硶瀵煎嚭缁存姢鎶ュ憡',
         originalError: e,
         location: 'MaintenanceResultManager.exportReport',
-        solution: '请检查系统状态和文件权限并重试',
+        solution: '璇锋鏌ョ郴缁熺姸鎬佸拰鏂囦欢鏉冮檺骞堕噸璇?,
       );
     }
   }
 
-  // 删除维护结果
+  // 鍒犻櫎缁存姢缁撴灉
   Future<void> deleteResult(String resultId) async {
     try {
       await _logManager.logInfo(
           'Deleting maintenance result: $resultId', 'MaintenanceResultManager');
-      // 从列表中删除结果
+      // 浠庡垪琛ㄤ腑鍒犻櫎缁撴灉
       _results.removeWhere((result) => result.id == resultId);
-      // 从持久化存储中删除结果
+      // 浠庢寔涔呭寲瀛樺偍涓垹闄ょ粨鏋?
       final resultsFile =
           File('${Directory.current.path}/reports/results.json');
       if (resultsFile.existsSync()) {
@@ -299,19 +299,19 @@ class MaintenanceResultManager {
           'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '删除维护结果失败',
-        details: '无法删除ID为$resultId 的维护结果',
+        message: '鍒犻櫎缁存姢缁撴灉澶辫触',
+        details: '鏃犳硶鍒犻櫎ID涓?resultId 鐨勭淮鎶ょ粨鏋?,
         originalError: e,
         location: 'MaintenanceResultManager.deleteResult',
-        solution: '请检查结果ID是否正确',
+        solution: '璇锋鏌ョ粨鏋淚D鏄惁姝ｇ‘',
       );
     }
   }
 
-  // 清理过期结果
+  // 娓呯悊杩囨湡缁撴灉
   Future<void> _cleanupExpiredResults() async {
     try {
-      await _logManager.logInfo('清理过期维护结果', 'MaintenanceResultManager');
+      await _logManager.logInfo('娓呯悊杩囨湡缁存姢缁撴灉', 'MaintenanceResultManager');
       final cutoffDate =
           DateTime.now().subtract(Duration(days: _resultRetentionDays));
       final expiredResults = _results
@@ -321,57 +321,57 @@ class MaintenanceResultManager {
         await deleteResult(result.id);
       }
       await _logManager.logInfo(
-          '清理了 ${expiredResults.length} 个过期维护结果', 'MaintenanceResultManager');
+          '娓呯悊浜?${expiredResults.length} 涓繃鏈熺淮鎶ょ粨鏋?, 'MaintenanceResultManager');
     } catch (e) {
-      await _logManager.logError('清理过期维护结果失败: $e', 'MaintenanceResultManager');
+      await _logManager.logError('娓呯悊杩囨湡缁存姢缁撴灉澶辫触: $e', 'MaintenanceResultManager');
     }
   }
 
-  // 生成PDF报告
+  // 鐢熸垚PDF鎶ュ憡
   Future<File> _generatePdfReport(
       result_model.MaintenanceResult result, String path) async {
     await _logManager.logInfo(
         'Generating PDF report: $path', 'MaintenanceResultManager');
     final buffer = StringBuffer();
     buffer
-        .writeln('═══════════════════════════════════════════════════════════');
-    buffer.writeln('                    SysMaster-Pro 系统维护报告');
+        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?);
+    buffer.writeln('                    SysMaster-Pro 绯荤粺缁存姢鎶ュ憡');
     buffer
-        .writeln('═══════════════════════════════════════════════════════════');
+        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?);
     buffer.writeln('');
-    buffer.writeln('报告信息');
+    buffer.writeln('鎶ュ憡淇℃伅');
     buffer
-        .writeln('───────────────────────────────────────────────────────────');
-    buffer.writeln('  报告编号: ${result.id}');
-    buffer.writeln('  生成时间: ${result.timestamp.toIso8601String()}');
-    buffer.writeln('  执行状态: ${_getStatusText(result.status)}');
+        .writeln('鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€');
+    buffer.writeln('  鎶ュ憡缂栧彿: ${result.id}');
+    buffer.writeln('  鐢熸垚鏃堕棿: ${result.timestamp.toIso8601String()}');
+    buffer.writeln('  鎵ц鐘舵€? ${_getStatusText(result.status)}');
     buffer.writeln('');
-    buffer.writeln('任务执行详情');
+    buffer.writeln('浠诲姟鎵ц璇︽儏');
     buffer
-        .writeln('───────────────────────────────────────────────────────────');
+        .writeln('鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€');
     for (final task in result.taskResults) {
-      buffer.writeln('  • ${task.taskName}');
-      buffer.writeln('    状态: ${_getTaskStatusText(task.status)}');
-      buffer.writeln('    耗时: ${task.duration.inMilliseconds}ms');
+      buffer.writeln('  鈥?${task.taskName}');
+      buffer.writeln('    鐘舵€? ${_getTaskStatusText(task.status)}');
+      buffer.writeln('    鑰楁椂: ${task.duration.inMilliseconds}ms');
       if (task.errorMessage.isNotEmpty) {
-        buffer.writeln('    错误: ${task.errorMessage}');
+        buffer.writeln('    閿欒: ${task.errorMessage}');
       }
       buffer.writeln('');
     }
-    buffer.writeln('性能指标');
+    buffer.writeln('鎬ц兘鎸囨爣');
     buffer
-        .writeln('───────────────────────────────────────────────────────────');
+        .writeln('鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€');
     for (final entry in result.performanceMetrics.entries) {
       buffer.writeln('  ${entry.key}: ${entry.value}');
     }
     buffer.writeln('');
     buffer
-        .writeln('═══════════════════════════════════════════════════════════');
+        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?);
     buffer.writeln(
-        '                    报告生成时间: ${DateTime.now().toIso8601String()}');
-    buffer.writeln('                    SysMaster-Pro 系统维护工具');
+        '                    鎶ュ憡鐢熸垚鏃堕棿: ${DateTime.now().toIso8601String()}');
+    buffer.writeln('                    SysMaster-Pro 绯荤粺缁存姢宸ュ叿');
     buffer
-        .writeln('═══════════════════════════════════════════════════════════');
+        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?);
 
     final file = File(path);
     await file.writeAsString(buffer.toString());
@@ -383,33 +383,33 @@ class MaintenanceResultManager {
   String _getStatusText(result_model.MaintenanceStatus status) {
     switch (status) {
       case result_model.MaintenanceStatus.success:
-        return '全部成功';
+        return '鍏ㄩ儴鎴愬姛';
       case result_model.MaintenanceStatus.failed:
-        return '全部失败';
+        return '鍏ㄩ儴澶辫触';
       case result_model.MaintenanceStatus.partialSuccess:
-        return '部分成功';
+        return '閮ㄥ垎鎴愬姛';
     }
   }
 
   String _getTaskStatusText(result_model.TaskStatus status) {
     switch (status) {
       case result_model.TaskStatus.success:
-        return '成功';
+        return '鎴愬姛';
       case result_model.TaskStatus.failed:
-        return '失败';
+        return '澶辫触';
       case result_model.TaskStatus.skipped:
-        return '跳过';
+        return '璺宠繃';
       case result_model.TaskStatus.warning:
-        return '警告';
+        return '璀﹀憡';
     }
   }
 
-  // 生成CSV报告
+  // 鐢熸垚CSV鎶ュ憡
   Future<File> _generateCsvReport(
       result_model.MaintenanceResult result, String path) async {
-    // 生成CSV报告
+    // 鐢熸垚CSV鎶ュ憡
     final buffer = StringBuffer();
-    // 写入CSV头部
+    // 鍐欏叆CSV澶撮儴
     buffer.writeln('Report ID,Generated At,Status');
     buffer.writeln(
         '${result.id},${result.timestamp.toIso8601String()},${result.status.toString().split('.').last}');
@@ -424,13 +424,13 @@ class MaintenanceResultManager {
     for (final entry in result.performanceMetrics.entries) {
       buffer.writeln('${entry.key},${entry.value}');
     }
-    // 写入文件
+    // 鍐欏叆鏂囦欢
     final file = File(path);
     await file.writeAsString(buffer.toString());
     return file;
   }
 
-  // 生成JSON报告
+  // 鐢熸垚JSON鎶ュ憡
   Future<File> _generateJsonReport(
       result_model.MaintenanceResult result, String path) async {
     await _logManager.logInfo(
@@ -472,7 +472,7 @@ class MaintenanceResultManager {
     return file;
   }
 
-  // 根据任务执行结果创建维护结果
+  // 鏍规嵁浠诲姟鎵ц缁撴灉鍒涘缓缁存姢缁撴灉
   Future<result_model.MaintenanceResult> createResultFromExecution(
       String taskId,
       task_model.TaskExecutionResult executionResult,
@@ -481,18 +481,18 @@ class MaintenanceResultManager {
       await _logManager.logInfo(
           'Creating maintenance result from execution: $taskId',
           'MaintenanceResultManager');
-      // 生成结果ID
+      // 鐢熸垚缁撴灉ID
       final resultId = 'result_${DateTime.now().millisecondsSinceEpoch}';
-      // 创建任务结果
+      // 鍒涘缓浠诲姟缁撴灉
       final taskResult = result_model.TaskResult(
         taskId: taskId,
-        taskName: '', // 需要从任务对象中获取
+        taskName: '', // 闇€瑕佷粠浠诲姟瀵硅薄涓幏鍙?
         status: _mapExecutionStatus(executionResult.status),
         duration: executionResult.duration,
         resultData: executionResult.resultData,
         errorMessage: executionResult.errorMessage ?? '',
       );
-      // 创建维护结果
+      // 鍒涘缓缁存姢缁撴灉
       final result = result_model.MaintenanceResult(
         id: resultId,
         timestamp: DateTime.now(),
@@ -500,7 +500,7 @@ class MaintenanceResultManager {
         taskResults: [taskResult],
         performanceMetrics: performanceMetrics,
       );
-      // 保存结果
+      // 淇濆瓨缁撴灉
       await saveResult(result);
       return result;
     } catch (e) {
@@ -509,16 +509,16 @@ class MaintenanceResultManager {
           'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '创建维护结果失败',
-        details: '无法根据任务执行结果创建维护结果',
+        message: '鍒涘缓缁存姢缁撴灉澶辫触',
+        details: '鏃犳硶鏍规嵁浠诲姟鎵ц缁撴灉鍒涘缓缁存姢缁撴灉',
         originalError: e,
         location: 'MaintenanceResultManager.createResultFromExecution',
-        solution: '请检查系统状态并重试',
+        solution: '璇锋鏌ョ郴缁熺姸鎬佸苟閲嶈瘯',
       );
     }
   }
 
-  // 将执行状态映射为任务状态
+  // 灏嗘墽琛岀姸鎬佹槧灏勪负浠诲姟鐘舵€?
   result_model.TaskStatus _mapExecutionStatus(
       task_model.ExecutionStatus executionStatus) {
     switch (executionStatus) {
@@ -530,11 +530,11 @@ class MaintenanceResultManager {
       case task_model.ExecutionStatus.timedOut:
         return result_model.TaskStatus.failed;
       case task_model.ExecutionStatus.running:
-        return result_model.TaskStatus.success; // 运行中的任务不会被保存到结果中
+        return result_model.TaskStatus.success; // 杩愯涓殑浠诲姟涓嶄細琚繚瀛樺埌缁撴灉涓?
     }
   }
 
-  // 确定维护结果状态
+  // 纭畾缁存姢缁撴灉鐘舵€?
   result_model.MaintenanceStatus _determineMaintenanceStatus(
       List<result_model.TaskResult> taskResults) {
     if (taskResults.isEmpty) {
@@ -552,7 +552,7 @@ class MaintenanceResultManager {
     }
   }
 
-  // 获取优化建议
+  // 鑾峰彇浼樺寲寤鸿
   List<String> getOptimizationSuggestions(
       result_model.MaintenanceResult result) {
     final suggestions = <String>[];
@@ -569,26 +569,26 @@ class MaintenanceResultManager {
 
     if (failedTasks.isNotEmpty) {
       suggestions
-          .add('建议检查失败的任务：${failedTasks.map((t) => t.taskName).join('、')}');
+          .add('寤鸿妫€鏌ュけ璐ョ殑浠诲姟锛?{failedTasks.map((t) => t.taskName).join('銆?)}');
     }
 
     if (result.status == result_model.MaintenanceStatus.failed) {
-      suggestions.add('系统维护任务全部失败，建议检查系统权限和资源状态');
-      suggestions.add('尝试重新执行维护任务前，请确保系统资源充足');
+      suggestions.add('绯荤粺缁存姢浠诲姟鍏ㄩ儴澶辫触锛屽缓璁鏌ョ郴缁熸潈闄愬拰璧勬簮鐘舵€?);
+      suggestions.add('灏濊瘯閲嶆柊鎵ц缁存姢浠诲姟鍓嶏紝璇风‘淇濈郴缁熻祫婧愬厖瓒?);
     }
 
     if (result.performanceMetrics.isNotEmpty) {
       if (result.performanceMetrics.containsKey('cpu_usage_avg') &&
           result.performanceMetrics['cpu_usage_avg'] > 80) {
-        suggestions.add('CPU使用率较高，建议优化后台进程或减少同时运行的任务数量');
+        suggestions.add('CPU浣跨敤鐜囪緝楂橈紝寤鸿浼樺寲鍚庡彴杩涚▼鎴栧噺灏戝悓鏃惰繍琛岀殑浠诲姟鏁伴噺');
       }
       if (result.performanceMetrics.containsKey('memory_usage_avg') &&
           result.performanceMetrics['memory_usage_avg'] > 85) {
-        suggestions.add('内存使用率偏高，建议执行内存清理或重启占用内存较大的程序');
+        suggestions.add('鍐呭瓨浣跨敤鐜囧亸楂橈紝寤鸿鎵ц鍐呭瓨娓呯悊鎴栭噸鍚崰鐢ㄥ唴瀛樿緝澶х殑绋嬪簭');
       }
       if (result.performanceMetrics.containsKey('disk_usage_percent') &&
           result.performanceMetrics['disk_usage_percent'] > 90) {
-        suggestions.add('磁盘空间不足，建议清理临时文件或卸载不常用的程序');
+        suggestions.add('纾佺洏绌洪棿涓嶈冻锛屽缓璁竻鐞嗕复鏃舵枃浠舵垨鍗歌浇涓嶅父鐢ㄧ殑绋嬪簭');
       }
     }
 
@@ -596,20 +596,20 @@ class MaintenanceResultManager {
       final totalDuration = successfulTasks.fold<int>(
           0, (sum, t) => sum + t.duration.inMilliseconds);
       if (totalDuration > 60000) {
-        suggestions.add('维护任务执行时间较长，建议优化任务执行顺序或减少任务频率');
+        suggestions.add('缁存姢浠诲姟鎵ц鏃堕棿杈冮暱锛屽缓璁紭鍖栦换鍔℃墽琛岄『搴忔垨鍑忓皯浠诲姟棰戠巼');
       }
     }
 
     if (suggestions.isEmpty) {
-      suggestions.add('定期执行系统清理任务可以提高系统性能');
-      suggestions.add('优化启动项可以加速系统启动速度');
-      suggestions.add('定期检查系统更新可以提升系统安全性');
+      suggestions.add('瀹氭湡鎵ц绯荤粺娓呯悊浠诲姟鍙互鎻愰珮绯荤粺鎬ц兘');
+      suggestions.add('浼樺寲鍚姩椤瑰彲浠ュ姞閫熺郴缁熷惎鍔ㄩ€熷害');
+      suggestions.add('瀹氭湡妫€鏌ョ郴缁熸洿鏂板彲浠ユ彁鍗囩郴缁熷畨鍏ㄦ€?);
     }
 
     return suggestions;
   }
 
-  // 获取配置选项
+  // 鑾峰彇閰嶇疆閫夐」
   Map<String, dynamic> getConfig() {
     return {
       'resultRetentionDays': _resultRetentionDays,
@@ -620,7 +620,7 @@ class MaintenanceResultManager {
     };
   }
 
-  // 更新配置选项
+  // 鏇存柊閰嶇疆閫夐」
   Future<void> updateConfig({
     int? resultRetentionDays,
     bool? autoExportReports,
@@ -645,7 +645,7 @@ class MaintenanceResultManager {
     if (resultRefreshInterval != null) {
       _resultRefreshInterval = resultRefreshInterval;
     }
-    // 保存配置到持久化存储
+    // 淇濆瓨閰嶇疆鍒版寔涔呭寲瀛樺偍
     final configFile = File('${Directory.current.path}/reports/config.json');
     await configFile.create(recursive: true);
     final configJson = {
@@ -662,13 +662,13 @@ class MaintenanceResultManager {
         'MaintenanceResultManager');
   }
 
-  // 关闭维护结果模块
+  // 鍏抽棴缁存姢缁撴灉妯″潡
   Future<void> close() async {
     await _logManager.logInfo(
         'Closing maintenance result manager...', 'MaintenanceResultManager');
-    // 保存结果和配置
+    // 淇濆瓨缁撴灉鍜岄厤缃?
     try {
-      // 保存结果列表到JSON文件
+      // 淇濆瓨缁撴灉鍒楄〃鍒癑SON鏂囦欢
       final resultsFile =
           File('${Directory.current.path}/reports/results.json');
       await resultsFile.create(recursive: true);
@@ -692,7 +692,7 @@ class MaintenanceResultManager {
           .toList();
       await resultsFile.writeAsString(json.encode(resultsJson));
 
-      // 保存配置到JSON文件
+      // 淇濆瓨閰嶇疆鍒癑SON鏂囦欢
       final configFile = File('${Directory.current.path}/reports/config.json');
       await configFile.create(recursive: true);
       final configJson = {
@@ -714,3 +714,4 @@ class MaintenanceResultManager {
         'MaintenanceResultManager');
   }
 }
+

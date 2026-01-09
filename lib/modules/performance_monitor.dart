@@ -1,8 +1,8 @@
-// 性能监控模块
-// 文件版本: 1.0.15
-// 更新日期: 2026-01-05
-// 作者: Sut
-// 功能: 实时监控系统性能数据，修复了CPU使用率监控不准确的问题，改进了CPU使用率采样算法
+﻿// 鎬ц兘鐩戞帶妯″潡
+// 鏂囦欢鐗堟湰: 1.0.15
+// 鏇存柊鏃ユ湡: 2026-01-05
+// 浣滆€? Sut
+// 鍔熻兘: 瀹炴椂鐩戞帶绯荤粺鎬ц兘鏁版嵁锛屼慨澶嶄簡CPU浣跨敤鐜囩洃鎺т笉鍑嗙‘鐨勯棶棰橈紝鏀硅繘浜咰PU浣跨敤鐜囬噰鏍风畻娉?
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -114,9 +114,9 @@ class PerformanceMonitor {
     double temperature = 0.0;
     int coreCount = 0;
 
-    // 改进方法1：使用PowerShell获取CPU使用率和每个核心的使用率，使用更短的采样间隔
+    // 鏀硅繘鏂规硶1锛氫娇鐢≒owerShell鑾峰彇CPU浣跨敤鐜囧拰姣忎釜鏍稿績鐨勪娇鐢ㄧ巼锛屼娇鐢ㄦ洿鐭殑閲囨牱闂撮殧
     try {
-      // 首先获取CPU核心数，用于后续计算
+      // 棣栧厛鑾峰彇CPU鏍稿績鏁帮紝鐢ㄤ簬鍚庣画璁＄畻
       final coreResult = await Process.run(
         'powershell',
         [
@@ -133,7 +133,7 @@ class PerformanceMonitor {
         coreCount = int.tryParse(coreOutput) ?? 0;
       }
 
-      // 使用更可靠的方式获取CPU使用率，采样间隔设为0.5秒，获取2个样本
+      // 浣跨敤鏇村彲闈犵殑鏂瑰紡鑾峰彇CPU浣跨敤鐜囷紝閲囨牱闂撮殧璁句负0.5绉掞紝鑾峰彇2涓牱鏈?
       final result = await Process.run(
         'powershell',
         [
@@ -153,7 +153,7 @@ class PerformanceMonitor {
         }
       }
 
-      // 同时获取每个核心的使用率
+      // 鍚屾椂鑾峰彇姣忎釜鏍稿績鐨勪娇鐢ㄧ巼
       if (coreCount > 0) {
         final coresResult = await Process.run(
           'powershell',
@@ -181,7 +181,7 @@ class PerformanceMonitor {
       await _logManager.logError(
           'Failed to get CPU data using PowerShell: $e', 'PerformanceMonitor');
 
-      // 方法2：使用wmic获取CPU使用率（备选方案）
+      // 鏂规硶2锛氫娇鐢╳mic鑾峰彇CPU浣跨敤鐜囷紙澶囬€夋柟妗堬級
       try {
         final result = await Process.run(
           'wmic',
@@ -203,7 +203,7 @@ class PerformanceMonitor {
             'Failed to get CPU data using WMI: $wmicError',
             'PerformanceMonitor');
 
-        // 方法3：使用typeperf获取CPU使用率（最后备选）
+        // 鏂规硶3锛氫娇鐢╰ypeperf鑾峰彇CPU浣跨敤鐜囷紙鏈€鍚庡閫夛級
         try {
           final result = await Process.run(
             'typeperf',
@@ -238,7 +238,7 @@ class PerformanceMonitor {
                 }
               }
             }
-            // 计算平均值
+            // 璁＄畻骞冲潎鍊?
             if (values.isNotEmpty) {
               usage = values.reduce((a, b) => a + b) / values.length;
             }
@@ -251,7 +251,7 @@ class PerformanceMonitor {
       }
     }
 
-    // 获取CPU频率
+    // 鑾峰彇CPU棰戠巼
     try {
       final freqResult = await Process.run(
         'wmic',
@@ -274,7 +274,7 @@ class PerformanceMonitor {
           'Failed to get CPU frequency: $e', 'PerformanceMonitor');
     }
 
-    // 获取CPU温度（如果可用）
+    // 鑾峰彇CPU娓╁害锛堝鏋滃彲鐢級
     try {
       final tempResult = await Process.run(
         'wmic',
@@ -300,10 +300,10 @@ class PerformanceMonitor {
         }
       }
     } catch (e) {
-      // 忽略温度获取错误，因为不是所有系统都支持
+      // 蹇界暐娓╁害鑾峰彇閿欒锛屽洜涓轰笉鏄墍鏈夌郴缁熼兘鏀寔
     }
 
-    // 确保使用率在合理范围内（0-100%）
+    // 纭繚浣跨敤鐜囧湪鍚堢悊鑼冨洿鍐咃紙0-100%锛?
     usage = usage.clamp(0.0, 100.0);
 
     return CpuPerformanceData(
@@ -448,8 +448,8 @@ class PerformanceMonitor {
   // Get GPU performance data
   Future<GpuPerformanceData> _getGpuData() async {
     try {
-      // 获取GPU使用率，目前Windows没有直接的命令可以获取，使用模拟数据
-      // 实际项目中可以使用更复杂的方法获取GPU使用率
+      // 鑾峰彇GPU浣跨敤鐜囷紝鐩墠Windows娌℃湁鐩存帴鐨勫懡浠ゅ彲浠ヨ幏鍙栵紝浣跨敤妯℃嫙鏁版嵁
+      // 瀹為檯椤圭洰涓彲浠ヤ娇鐢ㄦ洿澶嶆潅鐨勬柟娉曡幏鍙朑PU浣跨敤鐜?
       double usage = 0.0;
       double temperature = 0.0;
       int frequency = 0;
@@ -457,7 +457,7 @@ class PerformanceMonitor {
       int usedMemory = 0;
       int availableMemory = 0;
 
-      // 尝试使用PowerShell获取GPU基本信息
+      // 灏濊瘯浣跨敤PowerShell鑾峰彇GPU鍩烘湰淇℃伅
       try {
         final result = await Process.run(
           'powershell',
@@ -472,11 +472,11 @@ class PerformanceMonitor {
 
         if (result.exitCode == 0) {
           final output = result.stdout.toString().trim();
-          // 解析总显存大小
+          // 瑙ｆ瀽鎬绘樉瀛樺ぇ灏?
           final ramMatch = RegExp(r'AdapterRAM\s*:\s*(\d+)').firstMatch(output);
           if (ramMatch != null) {
             totalMemory = int.tryParse(ramMatch.group(1) ?? '0') ?? 0;
-            // 模拟使用情况（50%使用率）
+            // 妯℃嫙浣跨敤鎯呭喌锛?0%浣跨敤鐜囷級
             usedMemory = totalMemory ~/ 2;
             availableMemory = totalMemory - usedMemory;
           }
@@ -499,7 +499,7 @@ class PerformanceMonitor {
     } catch (e) {
       await _logManager.logError(
           'Failed to get GPU data: $e', 'PerformanceMonitor');
-      // 返回默认值
+      // 杩斿洖榛樿鍊?
       return GpuPerformanceData(
         usage: 0.0,
         temperature: 0.0,
@@ -650,3 +650,4 @@ class PerformanceMonitor {
         'Performance monitor closed successfully', 'PerformanceMonitor');
   }
 }
+

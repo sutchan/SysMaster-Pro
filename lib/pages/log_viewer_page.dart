@@ -1,9 +1,8 @@
-// 文件名: log_viewer_page.dart
-// 版本: 1.0.11
-// 更新日期: 2025-12-29
-// 作者: Trae AI Assistant
-// 描述: SysMaster-Pro 日志查看器页面
-import 'package:flutter/material.dart';
+﻿// 鏂囦欢鍚? log_viewer_page.dart
+// 鐗堟湰: 1.0.11
+// 鏇存柊鏃ユ湡: 2025-12-29
+// 浣滆€? Trae AI Assistant
+// 鎻忚堪: SysMaster-Pro 鏃ュ織鏌ョ湅鍣ㄩ〉闈?import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
 
@@ -51,7 +50,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
       });
     } catch (e) {
       setState(() {
-        _errorMessage = '加载日志失败: $e';
+        _errorMessage = '鍔犺浇鏃ュ織澶辫触: $e';
         _isLoading = false;
       });
     }
@@ -65,56 +64,56 @@ class _LogViewerPageState extends State<LogViewerPage> {
         timestamp: now.subtract(const Duration(minutes: 5)),
         level: LogLevel.info,
         source: 'MainApp',
-        message: 'SysMaster-Pro 应用程序启动',
+        message: 'SysMaster-Pro 搴旂敤绋嬪簭鍚姩',
       ),
       LogEntry(
         id: '2',
         timestamp: now.subtract(const Duration(minutes: 4)),
         level: LogLevel.info,
         source: 'PerformanceMonitor',
-        message: '性能监控服务已初始化',
+        message: '鎬ц兘鐩戞帶鏈嶅姟宸插垵濮嬪寲',
       ),
       LogEntry(
         id: '3',
         timestamp: now.subtract(const Duration(minutes: 3)),
         level: LogLevel.info,
         source: 'MemoryCleaner',
-        message: '内存清理服务已启动',
+        message: '鍐呭瓨娓呯悊鏈嶅姟宸插惎鍔?,
       ),
       LogEntry(
         id: '4',
         timestamp: now.subtract(const Duration(minutes: 2)),
         level: LogLevel.warning,
         source: 'NetworkMonitor',
-        message: '网络速度检测超时，使用默认数值',
+        message: '缃戠粶閫熷害妫€娴嬭秴鏃讹紝浣跨敤榛樿鏁板€?,
       ),
       LogEntry(
         id: '5',
         timestamp: now.subtract(const Duration(minutes: 1)),
         level: LogLevel.info,
         source: 'SystemOptimizer',
-        message: '系统优化检查完成，发现 3 个可优化项',
+        message: '绯荤粺浼樺寲妫€鏌ュ畬鎴愶紝鍙戠幇 3 涓彲浼樺寲椤?,
       ),
       LogEntry(
         id: '6',
         timestamp: now.subtract(const Duration(seconds: 30)),
         level: LogLevel.error,
         source: 'DiskAnalyzer',
-        message: '无法访问磁盘 D: 的某些目录，权限被拒绝',
+        message: '鏃犳硶璁块棶纾佺洏 D: 鐨勬煇浜涚洰褰曪紝鏉冮檺琚嫆缁?,
       ),
       LogEntry(
         id: '7',
         timestamp: now.subtract(const Duration(seconds: 20)),
         level: LogLevel.info,
         source: 'MaintenanceManager',
-        message: '计划任务执行完成',
+        message: '璁″垝浠诲姟鎵ц瀹屾垚',
       ),
       LogEntry(
         id: '8',
         timestamp: now.subtract(const Duration(seconds: 10)),
         level: LogLevel.info,
         source: 'StartupManager',
-        message: '启动项分析完成，发现 12 个启动项',
+        message: '鍚姩椤瑰垎鏋愬畬鎴愶紝鍙戠幇 12 涓惎鍔ㄩ」',
       ),
     ];
   }
@@ -168,11 +167,11 @@ class _LogViewerPageState extends State<LogViewerPage> {
     final diff = now.difference(timestamp);
 
     if (diff.inSeconds < 60) {
-      return '刚刚';
+      return '鍒氬垰';
     } else if (diff.inMinutes < 60) {
-      return '${diff.inMinutes}分钟前';
+      return '${diff.inMinutes}鍒嗛挓鍓?;
     } else if (diff.inHours < 24) {
-      return '${diff.inHours}小时前';
+      return '${diff.inHours}灏忔椂鍓?;
     } else {
       return '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
     }
@@ -185,17 +184,17 @@ class _LogViewerPageState extends State<LogViewerPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('日志查看器'),
+        title: const Text('鏃ュ織鏌ョ湅鍣?),
         actions: [
           IconButton(
             onPressed: _loadLogs,
             icon: const Icon(Icons.refresh),
-            tooltip: '刷新',
+            tooltip: '鍒锋柊',
           ),
           IconButton(
             onPressed: _showClearDialog,
             icon: const Icon(Icons.delete_sweep),
-            tooltip: '清除日志',
+            tooltip: '娓呴櫎鏃ュ織',
           ),
         ],
       ),
@@ -233,7 +232,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
                     });
                   },
                   decoration: InputDecoration(
-                    hintText: '搜索日志...',
+                    hintText: '鎼滅储鏃ュ織...',
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -253,19 +252,19 @@ class _LogViewerPageState extends State<LogViewerPage> {
                 items: [
                   DropdownMenuItem(
                     value: LogLevel.all,
-                    child: const Text('全部'),
+                    child: const Text('鍏ㄩ儴'),
                   ),
                   DropdownMenuItem(
                     value: LogLevel.info,
-                    child: const Text('信息'),
+                    child: const Text('淇℃伅'),
                   ),
                   DropdownMenuItem(
                     value: LogLevel.warning,
-                    child: const Text('警告'),
+                    child: const Text('璀﹀憡'),
                   ),
                   DropdownMenuItem(
                     value: LogLevel.error,
-                    child: const Text('错误'),
+                    child: const Text('閿欒'),
                   ),
                 ],
               ),
@@ -273,7 +272,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '共 ${_getFilteredLogs().length} 条日志',
+            '鍏?${_getFilteredLogs().length} 鏉℃棩蹇?,
             style: TextStyle(
               fontSize: 12,
               color: Colors.grey[600],
@@ -310,7 +309,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
             ElevatedButton.icon(
               onPressed: _loadLogs,
               icon: const Icon(Icons.refresh),
-              label: const Text('重试'),
+              label: const Text('閲嶈瘯'),
             ),
           ],
         ),
@@ -331,7 +330,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              '暂无日志记录',
+              '鏆傛棤鏃ュ織璁板綍',
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.grey[600],
@@ -418,12 +417,12 @@ class _LogViewerPageState extends State<LogViewerPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('清除日志'),
-        content: const Text('确定要清除所有日志吗？此操作不可恢复。'),
+        title: const Text('娓呴櫎鏃ュ織'),
+        content: const Text('纭畾瑕佹竻闄ゆ墍鏈夋棩蹇楀悧锛熸鎿嶄綔涓嶅彲鎭㈠銆?),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
+            child: const Text('鍙栨秷'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -433,7 +432,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
               });
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('确定'),
+            child: const Text('纭畾'),
           ),
         ],
       ),
@@ -464,3 +463,4 @@ class LogEntry {
     required this.message,
   });
 }
+

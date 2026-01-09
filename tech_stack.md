@@ -1,174 +1,175 @@
-# SysMaster-Pro 技术栈文档
-## 1. 项目概述
-SysMaster-Pro 是基于 Flutter 开发的 Windows 系统性能优化工具，提供性能监控、内存清理、系统优化等功能。
-## 2. 核心技术栈
-### 2.1 基础框架
-| 技术               | 版本 | 用途                           |                               | 源                                       | 版本         | 用途                                     | 来源 |
+﻿# SysMaster-Pro 鎶€鏈爤鏂囨。
+## 1. 椤圭洰姒傝堪
+SysMaster-Pro 鏄熀浜?Flutter 寮€鍙戠殑 Windows 绯荤粺鎬ц兘浼樺寲宸ュ叿锛屾彁渚涙€ц兘鐩戞帶銆佸唴瀛樻竻鐞嗐€佺郴缁熶紭鍖栫瓑鍔熻兘銆?
+## 2. 鏍稿績鎶€鏈爤
+### 2.1 鍩虹妗嗘灦
+| 鎶€鏈?              | 鐗堟湰 | 鐢ㄩ€?                          |                               | 婧?                                      | 鐗堟湰         | 鐢ㄩ€?                                    | 鏉ユ簮 |
 | ------------------ | ---- | ------------------------------ | ----------------------------- | ---------------------------------------- | ------------ |
-| **Drtt* > =.33.0   |      | 开发语言 开发[p u pubspec.yaml | bspec.yaml:7](pubspec.yaml:7) |
-| **Ftl              | 3.*. | >=3                            | pubspec.yaml                  | .0.0                                     | 跨平台UI框架 | [pubspec.yaml:10-11](pubspec.yaml:10-11) |
-| **terFalu Loianlza | to   | *   内置    本a地化.支a持      |                               | [pubspec.yaml:12-13](pubspec.yaml:12-13) |
-### 2.2 状态管理
-| 技术              | 版本   |     | 版本溯源    | 用途                               | 来源 |
+| **Drtt* > =.33.0   |      | 寮€鍙戣瑷€ 寮€鍙慬p u pubspec.yaml | bspec.yaml:7](pubspec.yaml:7) |
+| **Ftl              | 3.*. | >=3                            | pubspec.yaml                  | .0.0                                     | 璺ㄥ钩鍙癠I妗嗘灦 | [pubspec.yaml:10-11](pubspec.yaml:10-11) |
+| **terFalu Loianlza | to   | *   鍐呯疆    鏈琣鍦板寲.鏀痑鎸?     |                               | [pubspec.yaml:12-13](pubspec.yaml:12-13) |
+### 2.2 鐘舵€佺鐞?
+| 鎶€鏈?             | 鐗堟湰   |     | 鐗堟湰婧簮    | 鐢ㄩ€?                              | 鏉ユ簮 |
 | ----------------- | ------ | --- | ----------- | ---------------------------------- |
-| Pr**Provid 6er*0* | ^6.1.0 | 理  | ubspec.yaml | [pubspec.yaml:14](pubspec.yaml:14) |
-### 2.3 系统交互
-| 技术                       | 版本                | 用途         | 源                                 |                                    | 版本                  | 用途                    | 来源 |
+| Pr**Provid 6er*0* | ^6.1.0 | 鐞? | ubspec.yaml | [pubspec.yaml:14](pubspec.yaml:14) |
+### 2.3 绯荤粺浜や簰
+| 鎶€鏈?                      | 鐗堟湰                | 鐢ㄩ€?        | 婧?                                |                                    | 鐗堟湰                  | 鐢ㄩ€?                   | 鏉ユ簮 |
 | -------------------------- | ------------------- | ------------ | ---------------------------------- | ---------------------------------- | --------------------- |
-| *rMaersialn                | ign 3 *             | 内置         |                                    | 设计规范                           | [mama.dart7r5i-7.dart | 9](lib/main.dart:75-79) |
-| **Ft Chart**               | ^.... 1  图表可视化 | pubspe       | aml                                | [pubspec.yaml:21](pubspec.yaml:21) |
-| *in*Wiowan Manag 0.4.er* * | ^0.4.2              | ec 窗口m管理 | [pubspec.yaml:22](pubspec.yaml:22) |
-### 2.4 数据处理与存储
-| 技术                         | 版本   | 用途            |        | 源                                 | 版本 | 用途 | 来源 |
+| *rMaersialn                | ign 3 *             | 鍐呯疆         |                                    | 璁捐瑙勮寖                           | [mama.dart7r5i-7.dart | 9](lib/main.dart:75-79) |
+| **Ft Chart**               | ^.... 1  鍥捐〃鍙鍖?| pubspe       | aml                                | [pubspec.yaml:21](pubspec.yaml:21) |
+| *in*Wiowan Manag 0.4.er* * | ^0.4.2              | ec 绐楀彛m绠＄悊 | [pubspec.yaml:22](pubspec.yaml:22) |
+### 2.4 鏁版嵁澶勭悊涓庡瓨鍌?
+| 鎶€鏈?                        | 鐗堟湰   | 鐢ㄩ€?           |        | 婧?                                | 鐗堟湰 | 鐢ㄩ€?| 鏉ユ簮 |
 | ---------------------------- | ------ | --------------- | ------ | ---------------------------------- | ---- |
-| *ha*Shedre Preferenc 2es*2*  | ^2.2储 | pub置数据c.yaml | 持久化 | [pubspec.yaml:17](pubspec.yaml:17) |
-| *at*thro Provid 2.1.3 er*件* | ^2.1.3 | 文.y件路径      | 管理   | [pubspec.yaml:16](pubspec.yaml:16) |
-### 2.5 网络与通信
-| 技术                  | 版本     | 用途      |                                    | 版本       | 用途                               | 来源 |
+| *ha*Shedre Preferenc 2es*2*  | ^2.2鍌?| pub缃暟鎹甤.yaml | 鎸佷箙鍖?| [pubspec.yaml:17](pubspec.yaml:17) |
+| *at*thro Provid 2.1.3 er*浠? | ^2.1.3 | 鏂?y浠惰矾寰?     | 绠＄悊   | [pubspec.yaml:16](pubspec.yaml:16) |
+### 2.5 缃戠粶涓庨€氫俊
+| 鎶€鏈?                 | 鐗堟湰     | 鐢ㄩ€?     |                                    | 鐗堟湰       | 鐢ㄩ€?                              | 鏉ユ簮 |
 | --------------------- | -------- | --------- | ---------------------------------- | ---------- |
-| *io*D 5.4i3           | 网络请o* | *         | ^5.4.yaml                          | HTTP客户端 | [pubspec.yaml:20](pubspec.yaml:20) |
-| **URLau Launch 6er*5* | ^6. 链   | p接b打开e | [pubspec.yaml:23](pubspec.yaml:23) |
-### 2.6 数据可视化
-| 技术 | 版本 | 用途 | 溯 | 版 | 用途 | 来源 |
+| *io*D 5.4i3           | 缃戠粶璇穙* | *         | ^5.4.yaml                          | HTTP瀹㈡埛绔?| [pubspec.yaml:20](pubspec.yaml:20) |
+| **URLau Launch 6er*5* | ^6. 閾?  | p鎺鎵撳紑e | [pubspec.yaml:23](pubspec.yaml:23) |
+### 2.6 鏁版嵁鍙鍖?
+| 鎶€鏈?| 鐗堟湰 | 鐢ㄩ€?| 婧?| 鐗?| 鐢ㄩ€?| 鏉ユ簮 |
 | ---- | ---- ||------|
-| fl_chart | 1.1.1 | 图表绘制 | pubspec.yaml |
-### 2.7 工具库
-| 技术 | 版本 | 用途 | 溯源 |
+| fl_chart | 1.1.1 | 鍥捐〃缁樺埗 | pubspec.yaml |
+### 2.7 宸ュ叿搴?
+| 鎶€鏈?| 鐗堟湰 | 鐢ㄩ€?| 婧簮 |
 |------|------|------|------|
-| intl | 0.20.2 | 国际化支持 | pubspec.yaml |
-| flutter_localizations | - | 本地化支持 | main.dart |
-## 3. 架构设计
-### 3.1 分层架构
+| intl | 0.20.2 | 鍥介檯鍖栨敮鎸?| pubspec.yaml |
+| flutter_localizations | - | 鏈湴鍖栨敮鎸?| main.dart |
+## 3. 鏋舵瀯璁捐
+### 3.1 鍒嗗眰鏋舵瀯
 ```
-┌─────────────────────────────────────────────────┐
-│                   Presentation                  │
-│  (UI组件、页面、布局)                            │
-├─────────────────────────────────────────────────┤
-│                     State                       │
-│  (Provider 状态管理)                              │
-├─────────────────────────────────────────────────┤
-│                Business Logic                   │
-│  (Services 业务逻辑层)                            │
-├─────────────────────────────────────────────────┤
-│                     Data                        │
-│  (Models 数据模型)                                │
-├─────────────────────────────────────────────────┤
-│               System Interaction                │
-│  (系统命令调用、Windows API交互)                   │
-└─────────────────────────────────────────────────┘
+鈹屸攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹?                  Presentation                  鈹?
+鈹? (UI缁勪欢銆侀〉闈€佸竷灞€)                            鈹?
+鈹溾攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹?                    State                       鈹?
+鈹? (Provider 鐘舵€佺鐞?                              鈹?
+鈹溾攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹?               Business Logic                   鈹?
+鈹? (Services 涓氬姟閫昏緫灞?                            鈹?
+鈹溾攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹?                    Data                        鈹?
+鈹? (Models 鏁版嵁妯″瀷)                                鈹?
+鈹溾攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹?              System Interaction                鈹?
+鈹? (绯荤粺鍛戒护璋冪敤銆乄indows API浜や簰)                   鈹?
+鈹斺攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
 ```
-### 3.2 核心模块架构
-#### 3.2.1 性能监控模块
+### 3.2 鏍稿績妯″潡鏋舵瀯
+#### 3.2.1 鎬ц兘鐩戞帶妯″潡
 ```
 PerformanceMonitorPage (UI)
-       ↓
+       鈫?
 PerformanceMonitorProvider (State)
-       ↓
+       鈫?
 PerformanceMonitorService (Business Logic)
-       ↓
+       鈫?
 System Commands (wmic, etc.) (System Interaction)
 ```
-#### 3.2.2 启动项管理模块
+#### 3.2.2 鍚姩椤圭鐞嗘ā鍧?
 ```
 StartupManagerPage (UI)
-       ↓
+       鈫?
 StartupManagerProvider (State)
-       ↓
+       鈫?
 StartupManagerService (Business Logic)
-       ↓
+       鈫?
 Windows Registry + Startup Folders (System Interaction)
 ```
-### 3.3 设计模式
-1. **单例模式**：服务层（Services）采用单例模式，确保全局只有一个实例
-   - 示例：`PerformanceMonitorService`、`StartupManagerService`
-2. **工厂模式**：用于创建对象实例
-   - 示例：`StartupApp.fromJson()`
-3. **观察者模式**：使用 Stream 进行实时数据更新
-   - 示例：`PerformanceMonitorService.performanceStream`
-4. **依赖注入**：使用 Provider 进行依赖注入
-   - 示例：`MultiProvider` 在 `main.dart` 中配置
-## 4. 核心功能实现
-### 4.1 性能监控
-- **实现方式**：通过定期调用 Windows 系统命令（wmic）获取 CPU、内存、磁盘、网络等性能数据
-- **更新频率**：每秒更新一次
-- **数据流转**：系统命令 → Service → Stream → Provider → UI
-### 4.2 启动项管理
-- **实现方式**：
-  - 从 Windows 注册表读取启动项
-  - 从启动文件夹读取快捷方式
-  - 使用 `reg` 命令修改注册表
-- **支持操作**：查看、启用、禁用、添加、删除启动项
-### 4.3 日志管理
-- **实现方式**：自定义日志管理器，支持不同日志级别
-- **日志存储**：本地文件存储
-- **日志级别**：Info、Warning、Error
-## 5. 开发工具链
-| 工具 | 用途 | 溯源 |
+### 3.3 璁捐妯″紡
+1. **鍗曚緥妯″紡**锛氭湇鍔″眰锛圫ervices锛夐噰鐢ㄥ崟渚嬫ā寮忥紝纭繚鍏ㄥ眬鍙湁涓€涓疄渚?
+   - 绀轰緥锛歚PerformanceMonitorService`銆乣StartupManagerService`
+2. **宸ュ巶妯″紡**锛氱敤浜庡垱寤哄璞″疄渚?
+   - 绀轰緥锛歚StartupApp.fromJson()`
+3. **瑙傚療鑰呮ā寮?*锛氫娇鐢?Stream 杩涜瀹炴椂鏁版嵁鏇存柊
+   - 绀轰緥锛歚PerformanceMonitorService.performanceStream`
+4. **渚濊禆娉ㄥ叆**锛氫娇鐢?Provider 杩涜渚濊禆娉ㄥ叆
+   - 绀轰緥锛歚MultiProvider` 鍦?`main.dart` 涓厤缃?
+## 4. 鏍稿績鍔熻兘瀹炵幇
+### 4.1 鎬ц兘鐩戞帶
+- **瀹炵幇鏂瑰紡**锛氶€氳繃瀹氭湡璋冪敤 Windows 绯荤粺鍛戒护锛坵mic锛夎幏鍙?CPU銆佸唴瀛樸€佺鐩樸€佺綉缁滅瓑鎬ц兘鏁版嵁
+- **鏇存柊棰戠巼**锛氭瘡绉掓洿鏂颁竴娆?
+- **鏁版嵁娴佽浆**锛氱郴缁熷懡浠?鈫?Service 鈫?Stream 鈫?Provider 鈫?UI
+### 4.2 鍚姩椤圭鐞?
+- **瀹炵幇鏂瑰紡**锛?
+  - 浠?Windows 娉ㄥ唽琛ㄨ鍙栧惎鍔ㄩ」
+  - 浠庡惎鍔ㄦ枃浠跺す璇诲彇蹇嵎鏂瑰紡
+  - 浣跨敤 `reg` 鍛戒护淇敼娉ㄥ唽琛?
+- **鏀寔鎿嶄綔**锛氭煡鐪嬨€佸惎鐢ㄣ€佺鐢ㄣ€佹坊鍔犮€佸垹闄ゅ惎鍔ㄩ」
+### 4.3 鏃ュ織绠＄悊
+- **瀹炵幇鏂瑰紡**锛氳嚜瀹氫箟鏃ュ織绠＄悊鍣紝鏀寔涓嶅悓鏃ュ織绾у埆
+- **鏃ュ織瀛樺偍**锛氭湰鍦版枃浠跺瓨鍌?
+- **鏃ュ織绾у埆**锛欼nfo銆乄arning銆丒rror
+## 5. 寮€鍙戝伐鍏烽摼
+| 宸ュ叿 | 鐢ㄩ€?| 婧簮 |
 |------|------|------|
-| Visual Studio Code | 主要开发工具 | - |
-| Flutter SDK | 开发框架 | - |
-| Dart SDK | 开发语言 | - |
-| Git | 版本控制 | - |
-| flutter_test | 测试框架 | pubspec.yaml |
-| flutter_lints | 代码检查 | pubspec.yaml |
-## 6. 构建与部署
-### 6.1 构建命令
-- 开发运行：`flutter run`
-- 发布构建：`flutter build windows --release`
-### 6.2 部署方式
-- 构建产物：`build/windows/runner/Release/`
-- 发布目录：`dist/`
-## 7. 代码质量与测试
-### 7.1 代码规范
-- 遵循 Dart 官方代码规范
-- 使用 `flutter_lints` 进行代码检查
-- 函数和类都有详细的注释
-### 7.2 测试策略
-- 单元测试：测试核心功能模块
-- 集成测试：测试模块间的交互
-- UI 测试：测试用户界面
-## 8. 未来技术规划
-1. **性能优化**：
-   - 优化系统命令调用频率
-   - 实现更高效的数据处理算法
-2. **功能扩展**：
-   - 添加更多系统优化功能
-   - 支持更多系统信息监控
-   - 实现远程监控功能
-3. **技术升级**：
-   - 升级到 Flutter 4.x
-   - 考虑使用 Riverpod 替代 Provider
-   - 实现 CI/CD 流水线
-4. **用户体验**：
-   - 优化界面设计
-   - 提高响应速度
-   - 支持更多主题定制
-## 9. 依赖关系图
+| Visual Studio Code | 涓昏寮€鍙戝伐鍏?| - |
+| Flutter SDK | 寮€鍙戞鏋?| - |
+| Dart SDK | 寮€鍙戣瑷€ | - |
+| Git | 鐗堟湰鎺у埗 | - |
+| flutter_test | 娴嬭瘯妗嗘灦 | pubspec.yaml |
+| flutter_lints | 浠ｇ爜妫€鏌?| pubspec.yaml |
+## 6. 鏋勫缓涓庨儴缃?
+### 6.1 鏋勫缓鍛戒护
+- 寮€鍙戣繍琛岋細`flutter run`
+- 鍙戝竷鏋勫缓锛歚flutter build windows --release`
+### 6.2 閮ㄧ讲鏂瑰紡
+- 鏋勫缓浜х墿锛歚build/windows/runner/Release/`
+- 鍙戝竷鐩綍锛歚dist/`
+## 7. 浠ｇ爜璐ㄩ噺涓庢祴璇?
+### 7.1 浠ｇ爜瑙勮寖
+- 閬靛惊 Dart 瀹樻柟浠ｇ爜瑙勮寖
+- 浣跨敤 `flutter_lints` 杩涜浠ｇ爜妫€鏌?
+- 鍑芥暟鍜岀被閮芥湁璇︾粏鐨勬敞閲?
+### 7.2 娴嬭瘯绛栫暐
+- 鍗曞厓娴嬭瘯锛氭祴璇曟牳蹇冨姛鑳芥ā鍧?
+- 闆嗘垚娴嬭瘯锛氭祴璇曟ā鍧楅棿鐨勪氦浜?
+- UI 娴嬭瘯锛氭祴璇曠敤鎴风晫闈?
+## 8. 鏈潵鎶€鏈鍒?
+1. **鎬ц兘浼樺寲**锛?
+   - 浼樺寲绯荤粺鍛戒护璋冪敤棰戠巼
+   - 瀹炵幇鏇撮珮鏁堢殑鏁版嵁澶勭悊绠楁硶
+2. **鍔熻兘鎵╁睍**锛?
+   - 娣诲姞鏇村绯荤粺浼樺寲鍔熻兘
+   - 鏀寔鏇村绯荤粺淇℃伅鐩戞帶
+   - 瀹炵幇杩滅▼鐩戞帶鍔熻兘
+3. **鎶€鏈崌绾?*锛?
+   - 鍗囩骇鍒?Flutter 4.x
+   - 鑰冭檻浣跨敤 Riverpod 鏇夸唬 Provider
+   - 瀹炵幇 CI/CD 娴佹按绾?
+4. **鐢ㄦ埛浣撻獙**锛?
+   - 浼樺寲鐣岄潰璁捐
+   - 鎻愰珮鍝嶅簲閫熷害
+   - 鏀寔鏇村涓婚瀹氬埗
+## 9. 渚濊禆鍏崇郴鍥?
 ```
-Flutter SDK ──┬── flutter_localizations
-              ├── provider
-              ├── intl
-              ├── path_provider
-              ├── shared_preferences
-              ├── process_run
-              ├── system_info2
-              ├── dio
-              ├── fl_chart
-              ├── window_manager
-              └── url_launcher
+Flutter SDK 鈹€鈹€鈹攢鈹€ flutter_localizations
+              鈹溾攢鈹€ provider
+              鈹溾攢鈹€ intl
+              鈹溾攢鈹€ path_provider
+              鈹溾攢鈹€ shared_preferences
+              鈹溾攢鈹€ process_run
+              鈹溾攢鈹€ system_info2
+              鈹溾攢鈹€ dio
+              鈹溾攢鈹€ fl_chart
+              鈹溾攢鈹€ window_manager
+              鈹斺攢鈹€ url_launcher
 ```
-## 10. 关键文件清单
-| 文件路径 | 用途 |
+## 10. 鍏抽敭鏂囦欢娓呭崟
+| 鏂囦欢璺緞 | 鐢ㄩ€?|
 |----------|------|
-| lib/main.dart | 应用入口文件 |
-| lib/models/startup_app.dart | 启动项数据模型 |
-| lib/services/performance_monitor_service.dart | 性能监控服务 |
-| lib/services/startup_manager_service.dart | 启动项管理服务 |
-| lib/providers/ | 状态管理 providers |
-| lib/pages/ | 页面组件 |
-| pubspec.yaml | 项目依赖配置 |
-| openspec/ | 项目规范文档 |
+| lib/main.dart | 搴旂敤鍏ュ彛鏂囦欢 |
+| lib/models/startup_app.dart | 鍚姩椤规暟鎹ā鍨?|
+| lib/services/performance_monitor_service.dart | 鎬ц兘鐩戞帶鏈嶅姟 |
+| lib/services/startup_manager_service.dart | 鍚姩椤圭鐞嗘湇鍔?|
+| lib/providers/ | 鐘舵€佺鐞?providers |
+| lib/pages/ | 椤甸潰缁勪欢 |
+| pubspec.yaml | 椤圭洰渚濊禆閰嶇疆 |
+| openspec/ | 椤圭洰瑙勮寖鏂囨。 |
 ---
-**文档版本**：1.0.0
-**更新日期**：2025-12-23
-**作者**：Sut
+**鏂囨。鐗堟湰**锛?.0.0
+**鏇存柊鏃ユ湡**锛?025-12-23
+**浣滆€?*锛歋ut
+

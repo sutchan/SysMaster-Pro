@@ -1,138 +1,164 @@
-# SysMaster-Pro API 文档 - 服务层
+﻿# SysMaster-Pro API 鏂囨。 - 鏈嶅姟灞?
+**鏇存柊鏃ユ湡**: 2026-01-07 16:33
+**鐗堟湰**: 1.1.0
+**閫傜敤鑼冨洿**: SysMaster-Pro 椤圭洰鏈嶅姟灞?API
 
-**更新日期**: 2026-01-07 16:33
-**版本**: 1.1.0
-**适用范围**: SysMaster-Pro 项目服务层 API
+## 姒傝堪
 
-## 概述
+SysMaster-Pro 鏈嶅姟灞傛彁渚涗簡绯荤粺鎬ц兘鐩戞帶銆佺綉缁滅洃鎺с€佺鐩樼┖闂村垎鏋愮瓑鏍稿績鍔熻兘鐨?API 鎺ュ彛銆傛湰鏂囨。璇︾粏鎻忚堪浜嗗悇涓湇鍔＄被鐨勬帴鍙ｅ畾涔夈€佷娇鐢ㄦ柟娉曞拰鍙傛暟璇存槑锛屾棬鍦ㄥ府鍔╁紑鍙戜汉鍛樼悊瑙ｅ拰浣跨敤杩欎簺鏈嶅姟銆?
+## 鏈嶅姟鍒楄〃
 
-SysMaster-Pro 服务层提供了系统性能监控、网络监控、磁盘空间分析等核心功能的 API 接口。本文档详细描述了各个服务类的接口定义、使用方法和参数说明，旨在帮助开发人员理解和使用这些服务。
-
-## 服务列表
-
-| 服务名称                      | 描述             | 主要功能                               |
+| 鏈嶅姟鍚嶇О                      | 鎻忚堪             | 涓昏鍔熻兘                               |
 | ----------------------------- | ---------------- | -------------------------------------- |
-| **PerformanceMonitorService** | 性能监控服务     | 实时监控系统 CPU、内存、磁盘和网络性能 |
-| **NetworkMonitorService**     | 网络监控服务     | 监控网络速度、流量、连接和适配器       |
-| **DiskSpaceAnalyzerService**  | 磁盘空间分析服务 | 分析磁盘空间使用情况，定位大文件       |
-| **ProcessManagerService**     | 进程管理服务     | 管理系统进程，查看和结束进程           |
-| **SystemInfoService**         | 系统信息服务     | 获取系统硬件和软件信息                 |
-| **LogManager**                | 日志管理服务     | 统一管理系统日志记录                   |
+| **PerformanceMonitor**        | 鎬ц兘鐩戞帶鏈嶅姟     | 瀹炴椂鐩戞帶绯荤粺 CPU銆佸唴瀛樸€佺鐩樸€佺綉缁滃拰 GPU 鎬ц兘 |
+| **NetworkMonitorService**     | 缃戠粶鐩戞帶鏈嶅姟     | 鐩戞帶缃戠粶閫熷害銆佹祦閲忋€佽繛鎺ュ拰閫傞厤鍣?      |
+| **DiskAnalyzerService**       | 纾佺洏绌洪棿鍒嗘瀽鏈嶅姟 | 鍒嗘瀽纾佺洏绌洪棿浣跨敤鎯呭喌锛屽畾浣嶅ぇ鏂囦欢       |
+| **ProcessManagerService**     | 杩涚▼绠＄悊鏈嶅姟     | 绠＄悊绯荤粺杩涚▼锛屾煡鐪嬪拰缁撴潫杩涚▼           |
+| **SystemInfoService**         | 绯荤粺淇℃伅鏈嶅姟     | 鑾峰彇绯荤粺纭欢鍜岃蒋浠朵俊鎭?                |
+| **SettingsService**           | 璁剧疆绠＄悊鏈嶅姟     | 绠＄悊搴旂敤璁剧疆锛屾敮鎸佽缃殑鍔犺浇銆佷繚瀛樺拰閲嶇疆 |
+| **LogManager**                | 鏃ュ織绠＄悊鏈嶅姟     | 缁熶竴绠＄悊绯荤粺鏃ュ織璁板綍                   |
 
-## 1. PerformanceMonitorService
+## 1. PerformanceMonitor
 
-### 1.1 概述
+### 1.1 姒傝堪
 
-性能监控服务，用于实时监控系统 CPU、内存、磁盘和网络性能。
-
-### 1.2 类定义
-
+鎬ц兘鐩戞帶鏈嶅姟锛岀敤浜庡疄鏃剁洃鎺х郴缁?CPU銆佸唴瀛樸€佺鐩樸€佺綉缁滃拰 GPU 鎬ц兘銆?
+### 1.2 绫诲畾涔?
 ```dart
-class PerformanceMonitorService {
-  // 工厂构造函数，实现单例模式
-  factory PerformanceMonitorService()
+class PerformanceMonitor {
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝瀹炵幇鍗曚緥妯″紡
+  factory PerformanceMonitor()
 
-  // 性能数据流，用于广播性能数据
-  Stream<Map<String, dynamic>> get performanceStream
+  // 鎬ц兘鏁版嵁娴侊紝鐢ㄤ簬骞挎挱鎬ц兘鏁版嵁
+  Stream<CpuPerformanceData> get cpuDataStream
+  Stream<MemoryPerformanceData> get memoryDataStream
+  Stream<DiskPerformanceData> get diskDataStream
+  Stream<NetworkPerformanceData> get networkDataStream
+  Stream<GpuPerformanceData> get gpuDataStream
 
-  // 方法
-  void startMonitoring({Duration interval = const Duration(seconds: 1)})
-  void stopMonitoring()
-  Future<Map<String, dynamic>> getPerformanceData()
-  void dispose()
+  // 鏂规硶
+  Future<void> initialize({int updateInterval = 1000})
+  Future<void> startMonitoring()
+  Future<void> stopMonitoring()
+  Future<void> setUpdateInterval(int milliseconds)
+  Future<void> clearHistory()
+  List<CpuPerformanceData> getCpuHistory()
+  List<MemoryPerformanceData> getMemoryHistory()
+  List<DiskPerformanceData> getDiskHistory()
+  List<NetworkPerformanceData> getNetworkHistory()
+  Future<void> close()
 }
 ```
 
-### 1.3 方法说明
+### 1.3 鏂规硶璇存槑
 
-#### startMonitoring({Duration interval = const Duration(seconds: 1)})
+#### initialize({int updateInterval = 1000})
 
-**功能**: 开始性能监控，根据指定间隔更新性能数据。
+**鍔熻兘**: 鍒濆鍖栨€ц兘鐩戞帶鍣紝璁剧疆鏇存柊闂撮殧銆?
+**鍙傛暟**:
 
-**参数**:
+- `updateInterval`: `int` - 鎬ц兘鏁版嵁鏇存柊闂撮殧锛堟绉掞紝榛樿锛?000ms锛?
+**杩斿洖鍊?*: `Future<void>`
 
-- `interval`: `Duration` - 性能数据更新间隔（默认：每秒更新一次）
-
-**返回值**: 无
-
-**示例**:
+**绀轰緥**:
 
 ```dart
-final performanceMonitor = PerformanceMonitorService();
-// 默认每秒更新一次
-performanceMonitor.startMonitoring();
+final performanceMonitor = PerformanceMonitor();
+// 榛樿姣忕鏇存柊涓€娆?await performanceMonitor.initialize();
 
-// 自定义更新间隔为 500ms
-performanceMonitor.startMonitoring(interval: Duration(milliseconds: 500));
+// 鑷畾涔夋洿鏂伴棿闅斾负 500ms
+await performanceMonitor.initialize(updateInterval: 500);
+```
+
+#### startMonitoring()
+
+**鍔熻兘**: 寮€濮嬫€ц兘鐩戞帶銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<void>`
+
+**绀轰緥**:
+
+```dart
+await performanceMonitor.startMonitoring();
 ```
 
 #### stopMonitoring()
 
-**功能**: 停止性能监控。
+**鍔熻兘**: 鍋滄鎬ц兘鐩戞帶銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<void>`
 
-**参数**: 无
-
-**返回值**: 无
-
-**示例**:
+**绀轰緥**:
 
 ```dart
-performanceMonitor.stopMonitoring();
+await performanceMonitor.stopMonitoring();
 ```
 
-#### getPerformanceData()
+#### setUpdateInterval(int milliseconds)
 
-**功能**: 获取当前性能数据。
+**鍔熻兘**: 璁剧疆鎬ц兘鏁版嵁鏇存柊闂撮殧銆?
+**鍙傛暟**:
 
-**参数**: 无
+- `milliseconds`: `int` - 鏇存柊闂撮殧锛堟绉掞級
 
-**返回值**: `Future<Map<String, dynamic>>` - 包含性能数据的映射，键包括：
+**杩斿洖鍊?*: `Future<void>`
 
-- `cpuUsage`: double - CPU 使用率
-- `memoryUsage`: double - 内存使用率
-- `diskUsage`: double - 磁盘使用率
-- `uploadSpeed`: double - 上传速度（KB/s）
-- `downloadSpeed`: double - 下载速度（KB/s）
-
-**示例**:
+**绀轰緥**:
 
 ```dart
-final performanceData = await performanceMonitor.getPerformanceData();
-print('CPU 使用率: ${performanceData['cpuUsage']}%');
-print('内存使用率: ${performanceData['memoryUsage']}%');
+await performanceMonitor.setUpdateInterval(2000);
 ```
 
-#### dispose()
+#### clearHistory()
 
-**功能**: 释放资源，关闭定时器和流控制器。
+**鍔熻兘**: 娓呴櫎鎬ц兘鍘嗗彶鏁版嵁銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<void>`
 
-**参数**: 无
-
-**返回值**: 无
-
-**示例**:
+**绀轰緥**:
 
 ```dart
-performanceMonitor.dispose();
+await performanceMonitor.clearHistory();
+```
+
+#### getCpuHistory()
+
+**鍔熻兘**: 鑾峰彇 CPU 鎬ц兘鍘嗗彶鏁版嵁銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `List<CpuPerformanceData>` - CPU 鎬ц兘鍘嗗彶鏁版嵁鍒楄〃
+
+**绀轰緥**:
+
+```dart
+final cpuHistory = performanceMonitor.getCpuHistory();
+print('CPU 鍘嗗彶鏁版嵁鏉℃暟: ${cpuHistory.length}');
+```
+
+#### close()
+
+**鍔熻兘**: 鍏抽棴鎬ц兘鐩戞帶鍣紝閲婃斁璧勬簮銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<void>`
+
+**绀轰緥**:
+
+```dart
+await performanceMonitor.close();
 ```
 
 ## 2. NetworkMonitorService
 
-### 2.1 概述
+### 2.1 姒傝堪
 
-网络监控服务，用于监控网络速度、流量、连接和适配器。
-
-### 2.2 类定义
-
+缃戠粶鐩戞帶鏈嶅姟锛岀敤浜庣洃鎺х綉缁滈€熷害銆佹祦閲忋€佽繛鎺ュ拰閫傞厤鍣ㄣ€?
+### 2.2 绫诲畾涔?
 ```dart
 class NetworkMonitorService {
-  // 工厂构造函数
-  factory NetworkMonitorService()
+  // 宸ュ巶鏋勯€犲嚱鏁?  factory NetworkMonitorService()
 
-  // 网络速度流
-  Stream<NetworkSpeed> get networkSpeedStream
+  // 缃戠粶閫熷害娴?  Stream<NetworkSpeed> get networkSpeedStream
 
-  // 方法
+  // 鏂规硶
   Future<NetworkSpeed> getNetworkSpeed()
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range)
   Future<List<NetworkConnection>> getNetworkConnections()
@@ -145,102 +171,84 @@ class NetworkMonitorService {
 }
 ```
 
-### 2.3 方法说明
+### 2.3 鏂规硶璇存槑
 
 #### getNetworkSpeed()
 
-**功能**: 获取当前网络速度。
+**鍔熻兘**: 鑾峰彇褰撳墠缃戠粶閫熷害銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<NetworkSpeed>` - 缃戠粶閫熷害瀵硅薄锛屽寘鍚細
 
-**参数**: 无
-
-**返回值**: `Future<NetworkSpeed>` - 网络速度对象，包含：
-
-- `downloadSpeed`: int - 下载速度（KB/s）
-- `uploadSpeed`: int - 上传速度（KB/s）
-- `timestamp`: DateTime - 时间戳
-
-**示例**:
+- `downloadSpeed`: int - 涓嬭浇閫熷害锛圞B/s锛?- `uploadSpeed`: int - 涓婁紶閫熷害锛圞B/s锛?- `timestamp`: DateTime - 鏃堕棿鎴?
+**绀轰緥**:
 
 ```dart
 final networkMonitor = NetworkMonitorService();
 final speed = await networkMonitor.getNetworkSpeed();
-print('下载速度: ${speed.downloadSpeed} KB/s');
-print('上传速度: ${speed.uploadSpeed} KB/s');
+print('涓嬭浇閫熷害: ${speed.downloadSpeed} KB/s');
+print('涓婁紶閫熷害: ${speed.uploadSpeed} KB/s');
 ```
 
 #### getNetworkTraffic(TimeRange range)
 
-**功能**: 获取指定时间范围的网络流量统计。
+**鍔熻兘**: 鑾峰彇鎸囧畾鏃堕棿鑼冨洿鐨勭綉缁滄祦閲忕粺璁°€?
+**鍙傛暟**:
 
-**参数**:
+- `range`: `TimeRange` - 鏃堕棿鑼冨洿鏋氫妇鍊?
+**杩斿洖鍊?*: `Future<NetworkTraffic>` - 缃戠粶娴侀噺瀵硅薄锛屽寘鍚細
 
-- `range`: `TimeRange` - 时间范围枚举值
-
-**返回值**: `Future<NetworkTraffic>` - 网络流量对象，包含：
-
-- `totalDownload`: int - 总下载流量（字节）
-- `totalUpload`: int - 总上传流量（字节）
-- `timestamp`: DateTime - 时间戳
-
-**示例**:
+- `totalDownload`: int - 鎬讳笅杞芥祦閲忥紙瀛楄妭锛?- `totalUpload`: int - 鎬讳笂浼犳祦閲忥紙瀛楄妭锛?- `timestamp`: DateTime - 鏃堕棿鎴?
+**绀轰緥**:
 
 ```dart
 final traffic = await networkMonitor.getNetworkTraffic(TimeRange.lastHour);
-print('总下载流量: ${traffic.totalDownload} 字节');
-print('总上传流量: ${traffic.totalUpload} 字节');
+print('鎬讳笅杞芥祦閲? ${traffic.totalDownload} 瀛楄妭');
+print('鎬讳笂浼犳祦閲? ${traffic.totalUpload} 瀛楄妭');
 ```
 
 #### getNetworkConnections()
 
-**功能**: 获取当前系统网络连接列表。
+**鍔熻兘**: 鑾峰彇褰撳墠绯荤粺缃戠粶杩炴帴鍒楄〃銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<List<NetworkConnection>>` - 缃戠粶杩炴帴鍒楄〃
 
-**参数**: 无
-
-**返回值**: `Future<List<NetworkConnection>>` - 网络连接列表
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final connections = await networkMonitor.getNetworkConnections();
 for (final connection in connections) {
-  print('连接: ${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}');
+  print('杩炴帴: ${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}');
 }
 ```
 
 #### getNetworkAdapters()
 
-**功能**: 获取当前系统网络适配器列表。
-
-**参数**: 无
-
-**返回值**: `Future<List<NetworkAdapter>>` - 网络适配器列表
-
-**示例**:
+**鍔熻兘**: 鑾峰彇褰撳墠绯荤粺缃戠粶閫傞厤鍣ㄥ垪琛ㄣ€?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<List<NetworkAdapter>>` - 缃戠粶閫傞厤鍣ㄥ垪琛?
+**绀轰緥**:
 
 ```dart
 final adapters = await networkMonitor.getNetworkAdapters();
 for (final adapter in adapters) {
-  print('适配器: ${adapter.name} - ${adapter.description}');
+  print('閫傞厤鍣? ${adapter.name} - ${adapter.description}');
 }
 ```
 
 ## 3. DiskAnalyzerService
 
-### 3.1 概述
+### 3.1 姒傝堪
 
-磁盘分析服务，用于目录分析、文件扫描、重复文件查找和文件类型分析。
-
-### 3.2 类定义
-
+纾佺洏鍒嗘瀽鏈嶅姟锛岀敤浜庣洰褰曞垎鏋愩€佹枃浠舵壂鎻忋€侀噸澶嶆枃浠舵煡鎵惧拰鏂囦欢绫诲瀷鍒嗘瀽銆?
+### 3.2 绫诲畾涔?
 ```dart
-// 磁盘分析操作的进度回调
-typedef ProgressCallback = void Function(int current, int total, String status);
+// 纾佺洏鍒嗘瀽鎿嶄綔鐨勮繘搴﹀洖璋?typedef ProgressCallback = void Function(int current, int total, String status);
 
 class DiskAnalyzerService {
-  // 工厂构造函数，实现单例模式
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝瀹炵幇鍗曚緥妯″紡
   factory DiskAnalyzerService()
 
-  // 方法
+  // 鏂规硶
   Future<DirectorySizeInfo> analyzeDirectory(String directoryPath, {ProgressCallback? progressCallback})
   Future<List<LargeFile>> findLargeFiles(String directoryPath, int minSize, {ProgressCallback? progressCallback})
   Future<List<DuplicateFileGroup>> findDuplicateFiles(String directoryPath, {ProgressCallback? progressCallback})
@@ -248,72 +256,64 @@ class DiskAnalyzerService {
 }
 ```
 
-### 3.3 方法说明
+### 3.3 鏂规硶璇存槑
 
 #### analyzeDirectory(String directoryPath, {ProgressCallback? progressCallback})
 
-**功能**: 分析目录大小和结构。
+**鍔熻兘**: 鍒嗘瀽鐩綍澶у皬鍜岀粨鏋勩€?
+**鍙傛暟**:
 
-**参数**:
+- `directoryPath`: `String` - 瑕佸垎鏋愮殑鐩綍璺緞
+- `progressCallback`: `ProgressCallback?` - 杩涘害鍥炶皟鍑芥暟锛堝彲閫夛級
 
-- `directoryPath`: `String` - 要分析的目录路径
-- `progressCallback`: `ProgressCallback?` - 进度回调函数（可选）
-
-**返回值**: `Future<DirectorySizeInfo>` - 目录大小和结构信息
-
-**示例**:
+**杩斿洖鍊?*: `Future<DirectorySizeInfo>` - 鐩綍澶у皬鍜岀粨鏋勪俊鎭?
+**绀轰緥**:
 
 ```dart
 final diskAnalyzer = DiskAnalyzerService();
 final directoryInfo = await diskAnalyzer.analyzeDirectory('C:\\Program Files',
   progressCallback: (current, total, status) {
-    print('分析进度: $current/$total - $status');
+    print('鍒嗘瀽杩涘害: $current/$total - $status');
   }
 );
-print('目录大小: ${directoryInfo.size} 字节');
+print('鐩綍澶у皬: ${directoryInfo.size} 瀛楄妭');
 ```
 
 #### findLargeFiles(String directoryPath, int minSize, {ProgressCallback? progressCallback})
 
-**功能**: 查找大文件。
+**鍔熻兘**: 鏌ユ壘澶ф枃浠躲€?
+**鍙傛暟**:
 
-**参数**:
+- `directoryPath`: `String` - 瑕佹壂鎻忕殑鐩綍璺緞
+- `minSize`: `int` - 澶ф枃浠剁殑鏈€灏忓ぇ灏忥紙瀛楄妭锛?- `progressCallback`: `ProgressCallback?` - 杩涘害鍥炶皟鍑芥暟锛堝彲閫夛級
 
-- `directoryPath`: `String` - 要扫描的目录路径
-- `minSize`: `int` - 大文件的最小大小（字节）
-- `progressCallback`: `ProgressCallback?` - 进度回调函数（可选）
-
-**返回值**: `Future<List<LargeFile>>` - 大文件列表
-
-**示例**:
+**杩斿洖鍊?*: `Future<List<LargeFile>>` - 澶ф枃浠跺垪琛?
+**绀轰緥**:
 
 ```dart
 final diskAnalyzer = DiskAnalyzerService();
-// 查找大于100MB的文件
-final largeFiles = await diskAnalyzer.findLargeFiles('C:\\', 100 * 1024 * 1024);
+// 鏌ユ壘澶т簬100MB鐨勬枃浠?final largeFiles = await diskAnalyzer.findLargeFiles('C:\\', 100 * 1024 * 1024);
 for (final file in largeFiles) {
-  print('大文件: ${file.name} - ${file.size} 字节');
+  print('澶ф枃浠? ${file.name} - ${file.size} 瀛楄妭');
 }
 ```
 
 #### findDuplicateFiles(String directoryPath, {ProgressCallback? progressCallback})
 
-**功能**: 查找重复文件。
+**鍔熻兘**: 鏌ユ壘閲嶅鏂囦欢銆?
+**鍙傛暟**:
 
-**参数**:
+- `directoryPath`: `String` - 瑕佹壂鎻忕殑鐩綍璺緞
+- `progressCallback`: `ProgressCallback?` - 杩涘害鍥炶皟鍑芥暟锛堝彲閫夛級
 
-- `directoryPath`: `String` - 要扫描的目录路径
-- `progressCallback`: `ProgressCallback?` - 进度回调函数（可选）
-
-**返回值**: `Future<List<DuplicateFileGroup>>` - 重复文件组列表
-
-**示例**:
+**杩斿洖鍊?*: `Future<List<DuplicateFileGroup>>` - 閲嶅鏂囦欢缁勫垪琛?
+**绀轰緥**:
 
 ```dart
 final diskAnalyzer = DiskAnalyzerService();
 final duplicateFiles = await diskAnalyzer.findDuplicateFiles('D:\\Pictures');
 for (final group in duplicateFiles) {
-  print('重复文件组 (${group.size} 字节):');
+  print('閲嶅鏂囦欢缁?(${group.size} 瀛楄妭):');
   for (final file in group.files) {
     print('  - ${file.path}');
   }
@@ -322,39 +322,36 @@ for (final group in duplicateFiles) {
 
 #### analyzeFileTypes(String directoryPath, {ProgressCallback? progressCallback})
 
-**功能**: 分析文件类型分布。
+**鍔熻兘**: 鍒嗘瀽鏂囦欢绫诲瀷鍒嗗竷銆?
+**鍙傛暟**:
 
-**参数**:
+- `directoryPath`: `String` - 瑕佸垎鏋愮殑鐩綍璺緞
+- `progressCallback`: `ProgressCallback?` - 杩涘害鍥炶皟鍑芥暟锛堝彲閫夛級
 
-- `directoryPath`: `String` - 要分析的目录路径
-- `progressCallback`: `ProgressCallback?` - 进度回调函数（可选）
+**杩斿洖鍊?*: `Future<List<FileTypeDistribution>>` - 鏂囦欢绫诲瀷鍒嗗竷鍒楄〃
 
-**返回值**: `Future<List<FileTypeDistribution>>` - 文件类型分布列表
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final diskAnalyzer = DiskAnalyzerService();
 final fileTypes = await diskAnalyzer.analyzeFileTypes('C:\\Users\\User');
 for (final type in fileTypes) {
-  print('文件类型: ${type.extension} - ${type.totalSize} 字节 (${type.count} 个文件)');
+  print('鏂囦欢绫诲瀷: ${type.extension} - ${type.totalSize} 瀛楄妭 (${type.count} 涓枃浠?');
 }
 ```
 
 ## 4. ProcessManagerService
 
-### 4.1 概述
+### 4.1 姒傝堪
 
-进程管理服务，用于管理系统进程，查看、结束、暂停和恢复进程，以及调整进程优先级。
-
-### 4.2 类定义
-
+杩涚▼绠＄悊鏈嶅姟锛岀敤浜庣鐞嗙郴缁熻繘绋嬶紝鏌ョ湅銆佺粨鏉熴€佹殏鍋滃拰鎭㈠杩涚▼锛屼互鍙婅皟鏁磋繘绋嬩紭鍏堢骇銆?
+### 4.2 绫诲畾涔?
 ```dart
 class ProcessManagerService {
-  // 工厂构造函数，实现单例模式
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝瀹炵幇鍗曚緥妯″紡
   factory ProcessManagerService()
 
-  // 方法
+  // 鏂规硶
   Future<List<ProcessInfo>> getProcesses()
   Future<bool> terminateProcess(int pid, bool force)
   Future<bool> setProcessPriority(int pid, ProcessPriority priority)
@@ -363,116 +360,106 @@ class ProcessManagerService {
 }
 ```
 
-### 4.3 方法说明
+### 4.3 鏂规硶璇存槑
 
 #### getProcesses()
 
-**功能**: 获取当前系统进程列表。
+**鍔熻兘**: 鑾峰彇褰撳墠绯荤粺杩涚▼鍒楄〃銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<List<ProcessInfo>>` - 杩涚▼淇℃伅鍒楄〃
 
-**参数**: 无
-
-**返回值**: `Future<List<ProcessInfo>>` - 进程信息列表
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final processManager = ProcessManagerService();
 final processes = await processManager.getProcesses();
 for (final process in processes) {
-  print('进程: ${process.name} - PID: ${process.pid} - CPU: ${process.cpuUsage}%');
+  print('杩涚▼: ${process.name} - PID: ${process.pid} - CPU: ${process.cpuUsage}%');
 }
 ```
 
 #### terminateProcess(int pid, bool force)
 
-**功能**: 结束指定 PID 的进程。
+**鍔熻兘**: 缁撴潫鎸囧畾 PID 鐨勮繘绋嬨€?
+**鍙傛暟**:
 
-**参数**:
+- `pid`: `int` - 杩涚▼ ID
+- `force`: `bool` - 鏄惁寮哄埗缁堟
 
-- `pid`: `int` - 进程 ID
-- `force`: `bool` - 是否强制终止
+**杩斿洖鍊?*: `Future<bool>` - 缁撴潫杩涚▼鏄惁鎴愬姛
 
-**返回值**: `Future<bool>` - 结束进程是否成功
-
-**示例**:
+**绀轰緥**:
 
 ```dart
-// 正常终止进程
+// 姝ｅ父缁堟杩涚▼
 final success = await processManager.terminateProcess(1234, false);
-print('结束进程: ${success ? '成功' : '失败'}');
+print('缁撴潫杩涚▼: ${success ? '鎴愬姛' : '澶辫触'}');
 
-// 强制终止进程
+// 寮哄埗缁堟杩涚▼
 final forceSuccess = await processManager.terminateProcess(5678, true);
-print('强制结束进程: ${forceSuccess ? '成功' : '失败'}');
+print('寮哄埗缁撴潫杩涚▼: ${forceSuccess ? '鎴愬姛' : '澶辫触'}');
 ```
 
 #### setProcessPriority(int pid, ProcessPriority priority)
 
-**功能**: 设置指定 PID 进程的优先级。
+**鍔熻兘**: 璁剧疆鎸囧畾 PID 杩涚▼鐨勪紭鍏堢骇銆?
+**鍙傛暟**:
 
-**参数**:
+- `pid`: `int` - 杩涚▼ ID
+- `priority`: `ProcessPriority` - 杩涚▼浼樺厛绾э紙鏋氫妇鍊硷級
 
-- `pid`: `int` - 进程 ID
-- `priority`: `ProcessPriority` - 进程优先级（枚举值）
-
-**返回值**: `Future<bool>` - 设置优先级是否成功
-
-**示例**:
+**杩斿洖鍊?*: `Future<bool>` - 璁剧疆浼樺厛绾ф槸鍚︽垚鍔?
+**绀轰緥**:
 
 ```dart
-// 设置进程优先级为高
-final prioritySuccess = await processManager.setProcessPriority(1234, ProcessPriority.high);
-print('设置进程优先级: ${prioritySuccess ? '成功' : '失败'}');
+// 璁剧疆杩涚▼浼樺厛绾т负楂?final prioritySuccess = await processManager.setProcessPriority(1234, ProcessPriority.high);
+print('璁剧疆杩涚▼浼樺厛绾? ${prioritySuccess ? '鎴愬姛' : '澶辫触'}');
 ```
 
 #### suspendProcess(int pid)
 
-**功能**: 暂停指定 PID 的进程。
+**鍔熻兘**: 鏆傚仠鎸囧畾 PID 鐨勮繘绋嬨€?
+**鍙傛暟**:
 
-**参数**:
+- `pid`: `int` - 杩涚▼ ID
 
-- `pid`: `int` - 进程 ID
+**杩斿洖鍊?*: `Future<bool>` - 鏆傚仠杩涚▼鏄惁鎴愬姛
 
-**返回值**: `Future<bool>` - 暂停进程是否成功
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final suspendSuccess = await processManager.suspendProcess(1234);
-print('暂停进程: ${suspendSuccess ? '成功' : '失败'}');
+print('鏆傚仠杩涚▼: ${suspendSuccess ? '鎴愬姛' : '澶辫触'}');
 ```
 
 #### resumeProcess(int pid)
 
-**功能**: 恢复指定 PID 的进程。
+**鍔熻兘**: 鎭㈠鎸囧畾 PID 鐨勮繘绋嬨€?
+**鍙傛暟**:
 
-**参数**:
+- `pid`: `int` - 杩涚▼ ID
 
-- `pid`: `int` - 进程 ID
+**杩斿洖鍊?*: `Future<bool>` - 鎭㈠杩涚▼鏄惁鎴愬姛
 
-**返回值**: `Future<bool>` - 恢复进程是否成功
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final resumeSuccess = await processManager.resumeProcess(1234);
-print('恢复进程: ${resumeSuccess ? '成功' : '失败'}');
+print('鎭㈠杩涚▼: ${resumeSuccess ? '鎴愬姛' : '澶辫触'}');
 ```
 
 ## 5. SystemInfoService
 
-### 5.1 概述
+### 5.1 姒傝堪
 
-系统信息服务，用于获取系统基础信息、配置信息和系统健康状态。
-
-### 5.2 类定义
-
+绯荤粺淇℃伅鏈嶅姟锛岀敤浜庤幏鍙栫郴缁熷熀纭€淇℃伅銆侀厤缃俊鎭拰绯荤粺鍋ュ悍鐘舵€併€?
+### 5.2 绫诲畾涔?
 ```dart
 class SystemInfoService {
-  // 工厂构造函数，实现单例模式
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝瀹炵幇鍗曚緥妯″紡
   factory SystemInfoService()
 
-  // 方法
+  // 鏂规硶
   Future<Map<String, dynamic>> getSystemOverview()
   Future<List<DiskInfo>> getDisks()
   Future<Map<String, dynamic>> getSystemHealth()
@@ -481,273 +468,314 @@ class SystemInfoService {
 }
 ```
 
-### 5.3 方法说明
+### 5.3 鏂规硶璇存槑
 
 #### getSystemOverview()
 
-**功能**: 获取系统概览信息，包括操作系统名称、版本信息和运行时间。
+**鍔熻兘**: 鑾峰彇绯荤粺姒傝淇℃伅锛屽寘鎷搷浣滅郴缁熷悕绉般€佺増鏈俊鎭拰杩愯鏃堕棿銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<Map<String, dynamic>>` - 绯荤粺姒傝淇℃伅
 
-**参数**: 无
-
-**返回值**: `Future<Map<String, dynamic>>` - 系统概览信息
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final systemInfoService = SystemInfoService();
 final systemOverview = await systemInfoService.getSystemOverview();
-print('操作系统: ${systemOverview['osName']} ${systemOverview['osVersion']}');
-print('架构: ${systemOverview['architecture']}');
-print('运行时间: ${systemOverview['uptime']}');
+print('鎿嶄綔绯荤粺: ${systemOverview['osName']} ${systemOverview['osVersion']}');
+print('鏋舵瀯: ${systemOverview['architecture']}');
+print('杩愯鏃堕棿: ${systemOverview['uptime']}');
 ```
 
 #### getDisks()
 
-**功能**: 获取磁盘信息列表，包括所有逻辑磁盘的详细信息，如容量、使用情况等。
+**鍔熻兘**: 鑾峰彇纾佺洏淇℃伅鍒楄〃锛屽寘鎷墍鏈夐€昏緫纾佺洏鐨勮缁嗕俊鎭紝濡傚閲忋€佷娇鐢ㄦ儏鍐电瓑銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<List<DiskInfo>>` - 纾佺洏淇℃伅鍒楄〃
 
-**参数**: 无
-
-**返回值**: `Future<List<DiskInfo>>` - 磁盘信息列表
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final systemInfoService = SystemInfoService();
 final disks = await systemInfoService.getDisks();
 for (final disk in disks) {
-  print('磁盘: ${disk.driveLetter} - 已用: ${disk.usedSize} / 总容量: ${disk.totalSize}');
+  print('纾佺洏: ${disk.driveLetter} - 宸茬敤: ${disk.usedSize} / 鎬诲閲? ${disk.totalSize}');
 }
 ```
 
 #### getSystemHealth()
 
-**功能**: 获取系统健康状态，包括 CPU 温度、风扇速度和电池状态。
-
-**参数**: 无
-
-**返回值**: `Future<Map<String, dynamic>>` - 系统健康状态信息
-
-**示例**:
+**鍔熻兘**: 鑾峰彇绯荤粺鍋ュ悍鐘舵€侊紝鍖呮嫭 CPU 娓╁害銆侀鎵囬€熷害鍜岀數姹犵姸鎬併€?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<Map<String, dynamic>>` - 绯荤粺鍋ュ悍鐘舵€佷俊鎭?
+**绀轰緥**:
 
 ```dart
 final systemInfoService = SystemInfoService();
 final health = await systemInfoService.getSystemHealth();
-print('CPU温度: ${health['cpuTemperature']}°C (${health['cpuTemperatureStatus']})');
-print('风扇速度: ${health['fanSpeed']} RPM (${health['fanSpeedStatus']})');
-print('电池: ${health['batteryLevel']}% (${health['batteryStatus']})');
+print('CPU娓╁害: ${health['cpuTemperature']}掳C (${health['cpuTemperatureStatus']})');
+print('椋庢墖閫熷害: ${health['fanSpeed']} RPM (${health['fanSpeedStatus']})');
+print('鐢垫睜: ${health['batteryLevel']}% (${health['batteryStatus']})');
 ```
 
 #### getBootTime()
 
-**功能**: 获取系统启动时间，返回系统最后一次启动的时间。
+**鍔熻兘**: 鑾峰彇绯荤粺鍚姩鏃堕棿锛岃繑鍥炵郴缁熸渶鍚庝竴娆″惎鍔ㄧ殑鏃堕棿銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<DateTime>` - 绯荤粺鍚姩鏃堕棿
 
-**参数**: 无
-
-**返回值**: `Future<DateTime>` - 系统启动时间
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final systemInfoService = SystemInfoService();
 final bootTime = await systemInfoService.getBootTime();
-print('系统启动时间: $bootTime');
+print('绯荤粺鍚姩鏃堕棿: $bootTime');
 ```
 
 #### getUptime()
 
-**功能**: 获取系统运行时间，返回系统从启动到现在的运行时长。
+**鍔熻兘**: 鑾峰彇绯荤粺杩愯鏃堕棿锛岃繑鍥炵郴缁熶粠鍚姩鍒扮幇鍦ㄧ殑杩愯鏃堕暱銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<Duration>` - 绯荤粺杩愯鏃堕暱
 
-**参数**: 无
-
-**返回值**: `Future<Duration>` - 系统运行时长
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final systemInfoService = SystemInfoService();
 final uptime = await systemInfoService.getUptime();
-print('系统运行时间: ${uptime.inHours}小时 ${uptime.inMinutes % 60}分钟');
+print('绯荤粺杩愯鏃堕棿: ${uptime.inHours}灏忔椂 ${uptime.inMinutes % 60}鍒嗛挓');
 ```
 
 ## 6. LogManager
 
-### 6.1 概述
+### 6.1 姒傝堪
 
-日志管理服务，用于统一管理系统日志记录。
-
-### 6.2 类定义
-
+鏃ュ織绠＄悊鏈嶅姟锛岀敤浜庣粺涓€绠＄悊绯荤粺鏃ュ織璁板綍銆?
+### 6.2 绫诲畾涔?
 ```dart
 class LogManager {
-  // 构造函数
-  LogManager()
+  // 鏋勯€犲嚱鏁?  LogManager()
 
-  // 方法
-  Future<void> initialize()
+  // 鏂规硶
   Future<void> logInfo(String message, String tag)
   Future<void> logError(String message, String tag)
-  void dispose()
 }
 ```
 
-### 6.3 方法说明
-
-#### initialize()
-
-**功能**: 初始化日志管理器。
-
-**参数**: 无
-
-**返回值**: `Future<void>`
-
-**示例**:
-
-```dart
-final logManager = LogManager();
-await logManager.initialize();
-```
+### 6.3 鏂规硶璇存槑
 
 #### logInfo(String message, String tag)
 
-**功能**: 记录信息级别的日志。
+**鍔熻兘**: 璁板綍淇℃伅绾у埆鐨勬棩蹇椼€?
+**鍙傛暟**:
 
-**参数**:
+- `message`: `String` - 鏃ュ織娑堟伅
+- `tag`: `String` - 鏃ュ織鏍囩
 
-- `message`: `String` - 日志消息
-- `tag`: `String` - 日志标签
+**杩斿洖鍊?*: `Future<void>`
 
-**返回值**: `Future<void>`
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final logManager = LogManager();
-await logManager.logInfo('应用启动', 'main.dart');
+await logManager.logInfo('搴旂敤鍚姩', 'main.dart');
 ```
 
 #### logError(String message, String tag)
 
-**功能**: 记录错误级别的日志。
+**鍔熻兘**: 璁板綍閿欒绾у埆鐨勬棩蹇椼€?
+**鍙傛暟**:
 
-**参数**:
+- `message`: `String` - 鏃ュ織娑堟伅
+- `tag`: `String` - 鏃ュ織鏍囩
 
-- `message`: `String` - 日志消息
-- `tag`: `String` - 日志标签
+**杩斿洖鍊?*: `Future<void>`
 
-**返回值**: `Future<void>`
-
-**示例**:
-
-```dart
-final logManager = LogManager();
-await logManager.logError('应用初始化失败', 'main.dart');
-```
-
-#### dispose()
-
-**功能**: 释放日志管理器资源。
-
-**参数**: 无
-
-**返回值**: `void`
-
-**示例**:
+**绀轰緥**:
 
 ```dart
 final logManager = LogManager();
-logManager.dispose();
+await logManager.logError('搴旂敤鍒濆鍖栧け璐?, 'main.dart');
 ```
 
-## 7. 服务使用最佳实践
+## 7. SettingsService
 
-### 7.1 单例模式
+### 7.1 姒傝堪
 
-所有服务类都实现了单例模式，使用工厂构造函数获取实例：
+璁剧疆绠＄悊鏈嶅姟锛岀敤浜庣鐞嗗簲鐢ㄨ缃殑鍔犺浇銆佷繚瀛樺拰閲嶇疆銆?
+### 7.2 绫诲畾涔?
+```dart
+class SettingsService {
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝瀹炵幇鍗曚緥妯″紡
+  factory SettingsService()
+
+  // 鏂规硶
+  Future<AppSettings> loadSettings()
+  Future<bool> saveSettings(AppSettings settings)
+  Future<bool> resetSettings()
+  Future<bool> settingsFileExists()
+  Future<int> getSettingsFileSize()
+}
+```
+
+### 7.3 鏂规硶璇存槑
+
+#### loadSettings()
+
+**鍔熻兘**: 鍔犺浇搴旂敤璁剧疆锛屼粠鏂囦欢涓鍙栬缃暟鎹€?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<AppSettings>` - 搴旂敤璁剧疆瀵硅薄
+
+**绀轰緥**:
 
 ```dart
-// 正确使用方式
-final performanceMonitor = PerformanceMonitorService();
+final settingsService = SettingsService();
+final settings = await settingsService.loadSettings();
+print('鑷姩鍚姩: ${settings.autoStart}');
+```
+
+#### saveSettings(AppSettings settings)
+
+**鍔熻兘**: 淇濆瓨搴旂敤璁剧疆鍒版枃浠躲€?
+**鍙傛暟**:
+
+- `settings`: `AppSettings` - 瑕佷繚瀛樼殑搴旂敤璁剧疆瀵硅薄
+
+**杩斿洖鍊?*: `Future<bool>` - 淇濆瓨鏄惁鎴愬姛
+
+**绀轰緥**:
+
+```dart
+final settingsService = SettingsService();
+final newSettings = AppSettings.defaultSettings().copyWith(autoStart: true);
+final success = await settingsService.saveSettings(newSettings);
+print('淇濆瓨璁剧疆: ${success ? '鎴愬姛' : '澶辫触'}');
+```
+
+#### resetSettings()
+
+**鍔熻兘**: 閲嶇疆搴旂敤璁剧疆涓洪粯璁ゅ€笺€?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<bool>` - 閲嶇疆鏄惁鎴愬姛
+
+**绀轰緥**:
+
+```dart
+final settingsService = SettingsService();
+final success = await settingsService.resetSettings();
+print('閲嶇疆璁剧疆: ${success ? '鎴愬姛' : '澶辫触'}');
+```
+
+#### settingsFileExists()
+
+**鍔熻兘**: 妫€鏌ヨ缃枃浠舵槸鍚﹀瓨鍦ㄣ€?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<bool>` - 璁剧疆鏂囦欢鏄惁瀛樺湪
+
+**绀轰緥**:
+
+```dart
+final settingsService = SettingsService();
+final exists = await settingsService.settingsFileExists();
+print('璁剧疆鏂囦欢瀛樺湪: $exists');
+```
+
+#### getSettingsFileSize()
+
+**鍔熻兘**: 鑾峰彇璁剧疆鏂囦欢澶у皬銆?
+**鍙傛暟**: 鏃?
+**杩斿洖鍊?*: `Future<int>` - 璁剧疆鏂囦欢澶у皬锛堝瓧鑺傦級
+
+**绀轰緥**:
+
+```dart
+final settingsService = SettingsService();
+final size = await settingsService.getSettingsFileSize();
+print('璁剧疆鏂囦欢澶у皬: $size 瀛楄妭');
+```
+
+## 8. 鏈嶅姟浣跨敤鏈€浣冲疄璺?
+### 8.1 鍗曚緥妯″紡
+
+鎵€鏈夋湇鍔＄被閮藉疄鐜颁簡鍗曚緥妯″紡锛屼娇鐢ㄥ伐鍘傛瀯閫犲嚱鏁拌幏鍙栧疄渚嬶細
+
+```dart
+// 姝ｇ‘浣跨敤鏂瑰紡
+final performanceMonitor = PerformanceMonitor();
 final networkMonitor = NetworkMonitorService();
+final settingsService = SettingsService();
 ```
 
-### 7.2 资源管理
+### 8.2 璧勬簮绠＄悊
 
-服务类提供了 `dispose()` 方法，用于释放资源，避免内存泄漏：
-
+鏈嶅姟绫绘彁渚涗簡璧勬簮閲婃斁鏂规硶锛岀敤浜庨噴鏀捐祫婧愶紝閬垮厤鍐呭瓨娉勬紡锛?
 ```dart
-// 在组件销毁时调用
+// 鍦ㄧ粍浠堕攢姣佹椂璋冪敤
 @override
 void dispose() {
-  performanceMonitor.dispose();
+  performanceMonitor.close();
   networkMonitor.dispose();
   super.dispose();
 }
 ```
 
-### 7.3 流订阅管理
-
-对于返回 Stream 的方法，应正确管理订阅：
+### 8.3 娴佽闃呯鐞?
+瀵逛簬杩斿洖 Stream 鐨勬柟娉曪紝搴旀纭鐞嗚闃咃細
 
 ```dart
-StreamSubscription? _performanceSubscription;
+StreamSubscription? _cpuSubscription;
 
-// 订阅流
-_performanceSubscription = performanceMonitor.performanceStream.listen((data) {
-  // 处理性能数据
+// 璁㈤槄娴?_cpuSubscription = performanceMonitor.cpuDataStream.listen((data) {
+  // 澶勭悊CPU鎬ц兘鏁版嵁
 });
 
-// 取消订阅
-_performanceSubscription?.cancel();
+// 鍙栨秷璁㈤槄
+_cpuSubscription?.cancel();
 ```
 
-## 8. 跨平台兼容性
-
-所有服务都实现了跨平台兼容性，使用条件编译处理不同平台的实现：
+## 9. 璺ㄥ钩鍙板吋瀹规€?
+鎵€鏈夋湇鍔￠兘瀹炵幇浜嗚法骞冲彴鍏煎鎬э紝浣跨敤鏉′欢缂栬瘧澶勭悊涓嶅悓骞冲彴鐨勫疄鐜帮細
 
 ```dart
 if (Platform.isWindows) {
-  // Windows 特定实现
+  // Windows 鐗瑰畾瀹炵幇
 } else {
-  // 非 Windows 平台默认实现
+  // 闈?Windows 骞冲彴榛樿瀹炵幇
 }
 ```
 
-## 9. 错误处理
+## 10. 閿欒澶勭悊
 
-所有服务方法都包含错误处理，确保在发生异常时返回合理的默认值，不会导致应用崩溃：
-
+鎵€鏈夋湇鍔℃柟娉曢兘鍖呭惈閿欒澶勭悊锛岀‘淇濆湪鍙戠敓寮傚父鏃惰繑鍥炲悎鐞嗙殑榛樿鍊硷紝涓嶄細瀵艰嚧搴旂敤宕╂簝锛?
 ```dart
 try {
-  // 实现逻辑
+  // 瀹炵幇閫昏緫
 } catch (e) {
-  // 错误处理
+  // 閿欒澶勭悊
   return defaultValue;
 }
 ```
 
-## 10. 版本兼容性
-
-| API 版本 | 支持的 SysMaster-Pro 版本 |
+## 11. 鐗堟湰鍏煎鎬?
+| API 鐗堟湰 | 鏀寔鐨?SysMaster-Pro 鐗堟湰 |
 | -------- | ------------------------- |
-| 1.0.0    | 1.1.0+1 及以上            |
+| 1.1.0    | 1.0.17 鍙婁互涓?           |
+| 1.0.0    | 1.1.0+1 鍙婁互涓?           |
 
-## 11. 变更记录
+## 12. 鍙樻洿璁板綍
 
-| 版本  | 日期       | 变更内容                        |
+| 鐗堟湰  | 鏃ユ湡       | 鍙樻洿鍐呭                        |
 | ----- | ---------- | ------------------------------- |
-| 1.0.0 | 2025-12-31 | 初始版本，包含核心服务 API 文档 |
+| 1.1.0 | 2026-01-09 | 鏇存柊API鏂囨。锛屾坊鍔燬ettingsService锛屼慨姝erformanceMonitor瀹氫箟 |
+| 1.0.0 | 2025-12-31 | 鍒濆鐗堟湰锛屽寘鍚牳蹇冩湇鍔?API 鏂囨。 |
 
-## 12. 联系方式
+## 13. 鑱旂郴鏂瑰紡
 
-如有 API 相关问题或建议，请通过以下方式反馈：
-
+濡傛湁 API 鐩稿叧闂鎴栧缓璁紝璇烽€氳繃浠ヤ笅鏂瑰紡鍙嶉锛?
 - **GitHub Issues**: [https://github.com/sutchan/SysMaster-Pro/issues](https://github.com/sutchan/SysMaster-Pro/issues)
-- **电子邮件**: dev@sysmaster.pro
+- **鐢靛瓙閭欢**: dev@sysmaster.pro
 
-## 13. 许可证
-
-本 API 文档采用 [MIT 许可证](https://opensource.org/licenses/MIT) 发布。
-
+## 14. 璁稿彲璇?
+鏈?API 鏂囨。閲囩敤 [MIT 璁稿彲璇乚(https://opensource.org/licenses/MIT) 鍙戝竷銆?
 ---
 
-**SysMaster-Pro API 文档** - 让开发更简单、更高效！
+**SysMaster-Pro API 鏂囨。** - 璁╁紑鍙戞洿绠€鍗曘€佹洿楂樻晥锛?

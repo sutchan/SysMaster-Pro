@@ -1,6 +1,6 @@
-name: sysmaster_pro
-version: 1.1.0+1
-description: 专注于 Windows 系统的专业性能及代码优化工具
+﻿name: sysmaster_pro
+version: 1.2.0+1
+description: 涓撴敞浜?Windows 绯荤粺鐨勪笓涓氭€ц兘鍙婁唬鐮佷紭鍖栧伐鍏?
 publish_to: 'none'
 
 environment:
@@ -38,3 +38,4 @@ flutter_launcher_icons:
   windows:
     image_path: "assets/icons/app_icon.ico"
     icon_size: 256
+

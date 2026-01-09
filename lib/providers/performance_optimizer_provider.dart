@@ -1,15 +1,15 @@
-// 文件: performance_optimizer_provider.dart
-// 版本: 1.0.14
-// 更新日期: 2025-12-21
-// 作者: Sut
-// 描述: 性能优化状态管理Provider
+﻿// 鏂囦欢: performance_optimizer_provider.dart
+// 鐗堟湰: 1.0.14
+// 鏇存柊鏃ユ湡: 2025-12-21
+// 浣滆€? Sut
+// 鎻忚堪: 鎬ц兘浼樺寲鐘舵€佺鐞哖rovider
 
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/performance_optimization_service.dart';
 import '../modules/log_manager.dart';
 
-// 性能优化状态类
+// 鎬ц兘浼樺寲鐘舵€佺被
 class PerformanceOptimizerState {
   final bool isOptimizing;
   final bool optimizationComplete;
@@ -62,7 +62,7 @@ class PerformanceOptimizerState {
   }
 }
 
-// 优化建议类
+// 浼樺寲寤鸿绫?
 class OptimizationSuggestion {
   final String title;
   final String description;
@@ -84,45 +84,45 @@ class OptimizationSuggestion {
   }
 }
 
-// 性能优化状态管理Provider
+// 鎬ц兘浼樺寲鐘舵€佺鐞哖rovider
 class PerformanceOptimizerProvider extends ChangeNotifier {
-  // 性能优化状态
+  // 鎬ц兘浼樺寲鐘舵€?
   PerformanceOptimizerState _state = PerformanceOptimizerState();
 
-  // 性能优化服务实例
+  // 鎬ц兘浼樺寲鏈嶅姟瀹炰緥
   final PerformanceOptimizationService _optimizationService =
       PerformanceOptimizationService();
 
-  // 日志管理器实例
+  // 鏃ュ織绠＄悊鍣ㄥ疄渚?
   final LogManager _logManager = LogManager();
 
-  // 定时更新计时器
+  // 瀹氭椂鏇存柊璁℃椂鍣?
   Timer? _updateTimer;
 
-  // 更新间隔（秒）
+  // 鏇存柊闂撮殧锛堢锛?
   static const int _updateIntervalSeconds = 5;
 
-  // 历史数据最大记录数
+  // 鍘嗗彶鏁版嵁鏈€澶ц褰曟暟
   static const int _maxHistoryRecords = 50;
 
-  // 获取当前状态
+  // 鑾峰彇褰撳墠鐘舵€?
   PerformanceOptimizerState get state => _state;
 
-  // 初始化性能优化Provider
+  // 鍒濆鍖栨€ц兘浼樺寲Provider
   Future<void> initialize() async {
     await _logManager.logInfo('Initializing PerformanceOptimizerProvider...',
         'PerformanceOptimizerProvider');
 
-    // 初始化性能优化服务
+    // 鍒濆鍖栨€ц兘浼樺寲鏈嶅姟
     await _optimizationService.initialize();
 
-    // 生成初始优化建议
+    // 鐢熸垚鍒濆浼樺寲寤鸿
     _generateOptimizationSuggestions();
 
-    // 获取初始性能统计
+    // 鑾峰彇鍒濆鎬ц兘缁熻
     await updatePerformanceStatistics();
 
-    // 启动定时更新
+    // 鍚姩瀹氭椂鏇存柊
     _startPeriodicUpdates();
 
     await _logManager.logInfo(
@@ -130,7 +130,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
         'PerformanceOptimizerProvider');
   }
 
-  // 启动定时更新
+  // 鍚姩瀹氭椂鏇存柊
   void _startPeriodicUpdates() {
     _updateTimer = Timer.periodic(
       Duration(seconds: _updateIntervalSeconds),
@@ -140,13 +140,13 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     );
   }
 
-  // 停止定时更新
+  // 鍋滄瀹氭椂鏇存柊
   void _stopPeriodicUpdates() {
     _updateTimer?.cancel();
     _updateTimer = null;
   }
 
-  // 更新性能统计信息
+  // 鏇存柊鎬ц兘缁熻淇℃伅
   Future<void> updatePerformanceStatistics() async {
     await _logManager.logInfo(
         'Updating performance statistics...', 'PerformanceOptimizerProvider');
@@ -154,12 +154,12 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     try {
       final statistics = await _optimizationService.getPerformanceStatistics();
 
-      // 更新历史数据
+      // 鏇存柊鍘嗗彶鏁版嵁
       final updatedHistory =
           List<PerformanceStatistics>.from(_state.statisticsHistory);
       updatedHistory.add(statistics);
 
-      // 限制历史记录数量
+      // 闄愬埗鍘嗗彶璁板綍鏁伴噺
       if (updatedHistory.length > _maxHistoryRecords) {
         updatedHistory.removeAt(0);
       }
@@ -179,62 +179,62 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     }
   }
 
-  // 生成优化建议
+  // 鐢熸垚浼樺寲寤鸿
   void _generateOptimizationSuggestions() {
     final suggestions = <OptimizationSuggestion>[];
 
-    // 根据当前性能状态生成建议
+    // 鏍规嵁褰撳墠鎬ц兘鐘舵€佺敓鎴愬缓璁?
     if (_state.latestStatistics != null) {
       final stats = _state.latestStatistics!;
 
-      // CPU使用率高的建议
+      // CPU浣跨敤鐜囬珮鐨勫缓璁?
       if (stats.cpuUsage > 80) {
         suggestions.add(OptimizationSuggestion(
-          title: 'CPU使用率过高',
-          description: '当前CPU使用率超过80%，建议关闭不必要的程序或进程。',
+          title: 'CPU浣跨敤鐜囪繃楂?,
+          description: '褰撳墠CPU浣跨敤鐜囪秴杩?0%锛屽缓璁叧闂笉蹇呰鐨勭▼搴忔垨杩涚▼銆?,
           action: 'cleanup_processes',
           priority: 1,
         ));
       }
 
-      // 内存使用率高的建议
+      // 鍐呭瓨浣跨敤鐜囬珮鐨勫缓璁?
       if (stats.memoryUsage.usagePercentage > 70) {
         suggestions.add(OptimizationSuggestion(
-          title: '内存使用率过高',
-          description: '当前内存使用率超过70%，建议执行内存清理或关闭不必要的程序。',
+          title: '鍐呭瓨浣跨敤鐜囪繃楂?,
+          description: '褰撳墠鍐呭瓨浣跨敤鐜囪秴杩?0%锛屽缓璁墽琛屽唴瀛樻竻鐞嗘垨鍏抽棴涓嶅繀瑕佺殑绋嬪簭銆?,
           action: 'cleanup_memory',
           priority: 1,
         ));
       }
 
-      // 磁盘使用率高的建议
+      // 纾佺洏浣跨敤鐜囬珮鐨勫缓璁?
       if (stats.diskUsage > 85) {
         suggestions.add(OptimizationSuggestion(
-          title: '磁盘使用率过高',
-          description: '当前磁盘使用率超过85%，建议清理磁盘空间或扩展存储。',
+          title: '纾佺洏浣跨敤鐜囪繃楂?,
+          description: '褰撳墠纾佺洏浣跨敤鐜囪秴杩?5%锛屽缓璁竻鐞嗙鐩樼┖闂存垨鎵╁睍瀛樺偍銆?,
           action: 'cleanup_disk',
           priority: 1,
         ));
       }
     }
 
-    // 添加常规建议
+    // 娣诲姞甯歌寤鸿
     suggestions.addAll([
       OptimizationSuggestion(
-        title: '执行系统优化',
-        description: '定期执行系统优化可以提高系统性能和稳定性。',
+        title: '鎵ц绯荤粺浼樺寲',
+        description: '瀹氭湡鎵ц绯荤粺浼樺寲鍙互鎻愰珮绯荤粺鎬ц兘鍜岀ǔ瀹氭€с€?,
         action: 'optimize_system',
         priority: 2,
       ),
       OptimizationSuggestion(
-        title: '更新系统驱动',
-        description: '保持系统驱动程序更新可以提高硬件性能和兼容性。',
+        title: '鏇存柊绯荤粺椹卞姩',
+        description: '淇濇寔绯荤粺椹卞姩绋嬪簭鏇存柊鍙互鎻愰珮纭欢鎬ц兘鍜屽吋瀹规€с€?,
         action: 'update_drivers',
         priority: 3,
       ),
       OptimizationSuggestion(
-        title: '检查系统安全',
-        description: '定期扫描系统可以防止恶意软件影响性能。',
+        title: '妫€鏌ョ郴缁熷畨鍏?,
+        description: '瀹氭湡鎵弿绯荤粺鍙互闃叉鎭舵剰杞欢褰卞搷鎬ц兘銆?,
         action: 'scan_security',
         priority: 3,
       ),
@@ -244,7 +244,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 执行建议操作
+  // 鎵ц寤鸿鎿嶄綔
   Future<void> executeSuggestionAction(String action) async {
     await _logManager.logInfo(
         'Executing suggestion action: $action', 'PerformanceOptimizerProvider');
@@ -258,28 +258,28 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
           await optimizeSystem();
           break;
         case 'cleanup_processes':
-          // 这里可以添加进程清理逻辑
+          // 杩欓噷鍙互娣诲姞杩涚▼娓呯悊閫昏緫
           await _logManager.logInfo('Process cleanup action executed',
               'PerformanceOptimizerProvider');
           break;
         case 'cleanup_disk':
-          // 这里可以添加磁盘清理逻辑
+          // 杩欓噷鍙互娣诲姞纾佺洏娓呯悊閫昏緫
           await _logManager.logInfo(
               'Disk cleanup action executed', 'PerformanceOptimizerProvider');
           break;
         case 'update_drivers':
-          // 这里可以添加驱动更新提示
+          // 杩欓噷鍙互娣诲姞椹卞姩鏇存柊鎻愮ず
           await _logManager.logInfo(
               'Driver update action executed', 'PerformanceOptimizerProvider');
           break;
         case 'scan_security':
-          // 这里可以添加安全扫描提示
+          // 杩欓噷鍙互娣诲姞瀹夊叏鎵弿鎻愮ず
           await _logManager.logInfo(
               'Security scan action executed', 'PerformanceOptimizerProvider');
           break;
       }
 
-      // 重新生成优化建议
+      // 閲嶆柊鐢熸垚浼樺寲寤鸿
       _generateOptimizationSuggestions();
     } catch (e) {
       await _logManager.logError(
@@ -288,25 +288,25 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     }
   }
 
-  // 执行内存清理
+  // 鎵ц鍐呭瓨娓呯悊
   Future<void> cleanupMemory() async {
     await _logManager.logInfo(
         'Starting memory cleanup...', 'PerformanceOptimizerProvider');
 
     try {
-      // 更新状态为正在优化
+      // 鏇存柊鐘舵€佷负姝ｅ湪浼樺寲
       _state = _state.copyWith(
         isOptimizing: true,
-        currentOptimizationStep: '清理内存',
+        currentOptimizationStep: '娓呯悊鍐呭瓨',
         optimizationProgress: 0.3,
         optimizationComplete: false,
       );
       notifyListeners();
 
-      // 执行内存清理
+      // 鎵ц鍐呭瓨娓呯悊
       final result = await _optimizationService.cleanupMemory();
 
-      // 更新状态
+      // 鏇存柊鐘舵€?
       _state = _state.copyWith(
         isOptimizing: false,
         currentOptimizationStep: '',
@@ -315,7 +315,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
         lastMemoryCleanupResult: result,
       );
 
-      // 更新性能统计
+      // 鏇存柊鎬ц兘缁熻
       await updatePerformanceStatistics();
 
       notifyListeners();
@@ -326,7 +326,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
       await _logManager.logError(
           'Failed to cleanup memory: $e', 'PerformanceOptimizerProvider');
 
-      // 更新状态为优化失败
+      // 鏇存柊鐘舵€佷负浼樺寲澶辫触
       _state = _state.copyWith(
         isOptimizing: false,
         currentOptimizationStep: '',
@@ -338,25 +338,25 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     }
   }
 
-  // 执行系统优化
+  // 鎵ц绯荤粺浼樺寲
   Future<void> optimizeSystem() async {
     await _logManager.logInfo(
         'Starting system optimization...', 'PerformanceOptimizerProvider');
 
     try {
-      // 更新状态为正在优化
+      // 鏇存柊鐘舵€佷负姝ｅ湪浼樺寲
       _state = _state.copyWith(
         isOptimizing: true,
-        currentOptimizationStep: '开始系统优化',
+        currentOptimizationStep: '寮€濮嬬郴缁熶紭鍖?,
         optimizationProgress: 0.1,
         optimizationComplete: false,
       );
       notifyListeners();
 
-      // 执行系统优化
+      // 鎵ц绯荤粺浼樺寲
       final result = await _optimizationService.optimizeSystem();
 
-      // 更新状态
+      // 鏇存柊鐘舵€?
       _state = _state.copyWith(
         isOptimizing: false,
         currentOptimizationStep: '',
@@ -365,7 +365,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
         lastSystemOptimizationResult: result,
       );
 
-      // 更新性能统计
+      // 鏇存柊鎬ц兘缁熻
       await updatePerformanceStatistics();
 
       notifyListeners();
@@ -376,7 +376,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
       await _logManager.logError(
           'Failed to optimize system: $e', 'PerformanceOptimizerProvider');
 
-      // 更新状态为优化失败
+      // 鏇存柊鐘舵€佷负浼樺寲澶辫触
       _state = _state.copyWith(
         isOptimizing: false,
         currentOptimizationStep: '',
@@ -388,7 +388,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     }
   }
 
-  // 重置优化状态
+  // 閲嶇疆浼樺寲鐘舵€?
   void resetOptimizationState() {
     _state = _state.copyWith(
       isOptimizing: false,
@@ -399,15 +399,15 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 关闭性能优化服务
+  // 鍏抽棴鎬ц兘浼樺寲鏈嶅姟
   Future<void> dispose() async {
     await _logManager.logInfo('Disposing PerformanceOptimizerProvider...',
         'PerformanceOptimizerProvider');
 
-    // 停止定时更新
+    // 鍋滄瀹氭椂鏇存柊
     _stopPeriodicUpdates();
 
-    // 关闭性能优化服务
+    // 鍏抽棴鎬ц兘浼樺寲鏈嶅姟
     await _optimizationService.close();
 
     await _logManager.logInfo(
@@ -417,3 +417,4 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     super.dispose();
   }
 }
+

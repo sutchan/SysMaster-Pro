@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -75,3 +75,4 @@ jobs:
         name: sysmaster-pro-windows
         path: build/windows/runner/Release/
         retention-days: 7
+

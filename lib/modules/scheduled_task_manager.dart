@@ -1,15 +1,15 @@
-// 定时任务模块
-// 文件版本: 1.0.14
-// 更新日期: 2025-12-26
-// 作者: Sut
-// 功能: 管理和执行系统定时任务
+﻿// 瀹氭椂浠诲姟妯″潡
+// 鏂囦欢鐗堟湰: 1.0.14
+// 鏇存柊鏃ユ湡: 2025-12-26
+// 浣滆€? Sut
+// 鍔熻兘: 绠＄悊鍜屾墽琛岀郴缁熷畾鏃朵换鍔?
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import '../utils/custom_error.dart';
 
-// 任务状态枚举
+// 浠诲姟鐘舵€佹灇涓?
 enum TaskStatus {
   enabled,
   disabled,
@@ -19,7 +19,7 @@ enum TaskStatus {
   paused,
 }
 
-// 任务类型枚举
+// 浠诲姟绫诲瀷鏋氫妇
 enum TaskType {
   systemMaintenance,
   applicationLaunch,
@@ -28,7 +28,7 @@ enum TaskType {
   networkOperation,
 }
 
-// 触发类型枚举
+// 瑙﹀彂绫诲瀷鏋氫妇
 enum TriggerType {
   oneTime,
   daily,
@@ -43,7 +43,7 @@ enum TriggerType {
   diskSpace,
 }
 
-// 触发配置模型
+// 瑙﹀彂閰嶇疆妯″瀷
 class TriggerConfig {
   final TriggerType type;
   final Map<String, dynamic> parameters;
@@ -65,7 +65,7 @@ class TriggerConfig {
   }
 }
 
-// 任务执行结果模型
+// 浠诲姟鎵ц缁撴灉妯″瀷
 class TaskExecutionResult {
   final bool success;
   final String message;
@@ -103,7 +103,7 @@ class TaskExecutionResult {
   }
 }
 
-// 任务执行历史模型
+// 浠诲姟鎵ц鍘嗗彶妯″瀷
 class TaskExecutionHistory {
   final String executionId;
   final String taskId;
@@ -134,7 +134,7 @@ class TaskExecutionHistory {
   }
 }
 
-// 定时任务模型
+// 瀹氭椂浠诲姟妯″瀷
 class ScheduledTask {
   final String id;
   final String name;
@@ -201,7 +201,7 @@ class ScheduledTask {
   }
 }
 
-// 定时任务详细信息模型
+// 瀹氭椂浠诲姟璇︾粏淇℃伅妯″瀷
 class ScheduledTaskDetail extends ScheduledTask {
   final List<TaskExecutionHistory> recentHistory;
   final int totalRuns;
@@ -273,7 +273,7 @@ class ScheduledTaskDetail extends ScheduledTask {
   }
 }
 
-// 任务创建请求模型
+// 浠诲姟鍒涘缓璇锋眰妯″瀷
 class ScheduledTaskCreateRequest {
   final String name;
   final String description;
@@ -314,7 +314,7 @@ class ScheduledTaskCreateRequest {
   }
 }
 
-// 任务更新请求模型
+// 浠诲姟鏇存柊璇锋眰妯″瀷
 class ScheduledTaskUpdateRequest {
   final String? name;
   final String? description;
@@ -361,7 +361,7 @@ class ScheduledTaskUpdateRequest {
   }
 }
 
-// 定时任务管理服务
+// 瀹氭椂浠诲姟绠＄悊鏈嶅姟
 class ScheduledTaskService {
   final List<ScheduledTask> _tasks = [];
   final Map<String, List<TaskExecutionHistory>> _executionHistory = {};
@@ -378,9 +378,9 @@ class ScheduledTaskService {
     final task = tasks.firstWhere((t) => t.id == taskId,
         orElse: () => throw CustomError(
               type: ErrorType.dataParsing,
-              message: '任务未找到',
+              message: '浠诲姟鏈壘鍒?,
               location: 'ScheduledTaskManager.getTaskById',
-              solution: '请检查任务ID是否正确',
+              solution: '璇锋鏌ヤ换鍔D鏄惁姝ｇ‘',
             ));
 
     await _loadExecutionHistory(taskId);
@@ -433,7 +433,7 @@ class ScheduledTaskService {
       await _saveTasksToStorage();
       return true;
     } catch (e) {
-      print('创建任务失败: $e');
+      print('鍒涘缓浠诲姟澶辫触: $e');
       return false;
     }
   }
@@ -465,7 +465,7 @@ class ScheduledTaskService {
       await _saveTasksToStorage();
       return true;
     } catch (e) {
-      print('更新任务失败: $e');
+      print('鏇存柊浠诲姟澶辫触: $e');
       return false;
     }
   }
@@ -479,7 +479,7 @@ class ScheduledTaskService {
       await _saveExecutionHistory();
       return true;
     } catch (e) {
-      print('删除任务失败: $e');
+      print('鍒犻櫎浠诲姟澶辫触: $e');
       return false;
     }
   }
@@ -497,9 +497,9 @@ class ScheduledTaskService {
       final success = math.Random().nextBool();
       final result = TaskExecutionResult(
         success: success,
-        message: success ? '任务执行成功' : '任务执行失败',
+        message: success ? '浠诲姟鎵ц鎴愬姛' : '浠诲姟鎵ц澶辫触',
         exitCode: success ? 0 : 1,
-        output: success ? '任务已完成' : '执行过程中发生错误',
+        output: success ? '浠诲姟宸插畬鎴? : '鎵ц杩囩▼涓彂鐢熼敊璇?,
         startTime: startTime,
         endTime: DateTime.now(),
       );
@@ -522,7 +522,7 @@ class ScheduledTaskService {
 
       return success;
     } catch (e) {
-      print('执行任务失败: $e');
+      print('鎵ц浠诲姟澶辫触: $e');
       return false;
     }
   }
@@ -551,7 +551,7 @@ class ScheduledTaskService {
       await _saveTasksToStorage();
       return true;
     } catch (e) {
-      print('暂停任务失败: $e');
+      print('鏆傚仠浠诲姟澶辫触: $e');
       return false;
     }
   }
@@ -582,7 +582,7 @@ class ScheduledTaskService {
       await _saveTasksToStorage();
       return true;
     } catch (e) {
-      print('恢复任务失败: $e');
+      print('鎭㈠浠诲姟澶辫触: $e');
       return false;
     }
   }
@@ -605,7 +605,7 @@ class ScheduledTaskService {
         }
       }
     } catch (e) {
-      print('加载任务失败: $e');
+      print('鍔犺浇浠诲姟澶辫触: $e');
     }
   }
 
@@ -616,7 +616,7 @@ class ScheduledTaskService {
       final jsonList = _tasks.map((task) => task.toMap()).toList();
       await file.writeAsString(json.encode(jsonList));
     } catch (e) {
-      print('保存任务失败: $e');
+      print('淇濆瓨浠诲姟澶辫触: $e');
     }
   }
 
@@ -635,7 +635,7 @@ class ScheduledTaskService {
         }
       }
     } catch (e) {
-      print('加载执行历史失败: $e');
+      print('鍔犺浇鎵ц鍘嗗彶澶辫触: $e');
     }
   }
 
@@ -645,12 +645,12 @@ class ScheduledTaskService {
       await file.create(recursive: true);
       await file.writeAsString(json.encode(_executionHistory));
     } catch (e) {
-      print('保存执行历史失败: $e');
+      print('淇濆瓨鎵ц鍘嗗彶澶辫触: $e');
     }
   }
 }
 
-// 任务调度服务
+// 浠诲姟璋冨害鏈嶅姟
 class TaskSchedulerService {
   bool _isRunning = false;
   Timer? _schedulerTimer;
@@ -778,7 +778,7 @@ class TaskSchedulerService {
     return true;
   }
 
-  // 专用的资源释放方法
+  // 涓撶敤鐨勮祫婧愰噴鏀炬柟娉?
   Future<void> dispose() async {
     await stopScheduler();
   }
@@ -788,7 +788,7 @@ class TaskSchedulerService {
   }
 }
 
-// 任务模板服务
+// 浠诲姟妯℃澘鏈嶅姟
 class TaskTemplateService {
   static final TaskTemplateService _instance = TaskTemplateService._internal();
   final List<ScheduledTaskCreateRequest> _customTemplates = [];
@@ -837,8 +837,8 @@ class TaskTemplateService {
     await Future.delayed(const Duration(milliseconds: 50));
     return [
       ScheduledTaskCreateRequest(
-        name: '每日系统清理',
-        description: '每天凌晨2点自动执行系统清理任务',
+        name: '姣忔棩绯荤粺娓呯悊',
+        description: '姣忓ぉ鍑屾櫒2鐐硅嚜鍔ㄦ墽琛岀郴缁熸竻鐞嗕换鍔?,
         type: TaskType.systemMaintenance,
         triggers: [
           TriggerConfig(
@@ -850,8 +850,8 @@ class TaskTemplateService {
         priority: 4,
       ),
       ScheduledTaskCreateRequest(
-        name: '每周性能优化',
-        description: '每周日凌晨3点执行系统性能优化',
+        name: '姣忓懆鎬ц兘浼樺寲',
+        description: '姣忓懆鏃ュ噷鏅?鐐规墽琛岀郴缁熸€ц兘浼樺寲',
         type: TaskType.systemMaintenance,
         triggers: [
           TriggerConfig(
@@ -863,8 +863,8 @@ class TaskTemplateService {
         priority: 3,
       ),
       ScheduledTaskCreateRequest(
-        name: '每日健康检查',
-        description: '每天早上8点执行系统健康检查',
+        name: '姣忔棩鍋ュ悍妫€鏌?,
+        description: '姣忓ぉ鏃╀笂8鐐规墽琛岀郴缁熷仴搴锋鏌?,
         type: TaskType.systemMaintenance,
         triggers: [
           TriggerConfig(
@@ -904,3 +904,4 @@ class TaskTemplateService {
     }
   }
 }
+

@@ -1,8 +1,8 @@
-// 启动项管理模块
-// 文件版本: 1.0.13
-// 更新日期: 2025-12-18
-// 作者: Sut
-// 功能: 管理系统启动项
+﻿// 鍚姩椤圭鐞嗘ā鍧?
+// 鏂囦欢鐗堟湰: 1.0.13
+// 鏇存柊鏃ユ湡: 2025-12-18
+// 浣滆€? Sut
+// 鍔熻兘: 绠＄悊绯荤粺鍚姩椤?
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart' as sys_opt;
@@ -373,3 +373,4 @@ class StartupItemTiming {
     required this.duration,
   });
 }
+

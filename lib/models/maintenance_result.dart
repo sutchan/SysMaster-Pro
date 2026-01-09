@@ -1,56 +1,56 @@
-// 文件名: maintenance_result.dart
-// 版本: 1.0.9
-// 更新日期: 2025-12-26
-// 作者: Sut
-// 描述: 维护结果相关数据类型，包括维护状态、任务结果、报告格式等
+﻿// 鏂囦欢鍚? maintenance_result.dart
+// 鐗堟湰: 1.0.9
+// 鏇存柊鏃ユ湡: 2025-12-26
+// 浣滆€? Sut
+// 鎻忚堪: 缁存姢缁撴灉鐩稿叧鏁版嵁绫诲瀷锛屽寘鎷淮鎶ょ姸鎬併€佷换鍔＄粨鏋溿€佹姤鍛婃牸寮忕瓑
 
 
 
-// 维护状态枚举
+// 缁存姢鐘舵€佹灇涓?
 enum MaintenanceStatus {
-  // 成功
+  // 鎴愬姛
   success,
-  // 失败
+  // 澶辫触
   failed,
-  // 部分成功
+  // 閮ㄥ垎鎴愬姛
   partialSuccess,
 }
 
-// 任务状态枚举
+// 浠诲姟鐘舵€佹灇涓?
 enum TaskStatus {
-  // 成功
+  // 鎴愬姛
   success,
-  // 失败
+  // 澶辫触
   failed,
-  // 跳过
+  // 璺宠繃
   skipped,
-  // 警告
+  // 璀﹀憡
   warning,
 }
 
-// 报告格式枚举
+// 鎶ュ憡鏍煎紡鏋氫妇
 enum ReportFormat {
-  // CSV格式
+  // CSV鏍煎紡
   csv,
-  // JSON格式
+  // JSON鏍煎紡
   json,
-  // PDF格式
+  // PDF鏍煎紡
   pdf,
 }
 
-// 任务结果类型
+// 浠诲姟缁撴灉绫诲瀷
 class TaskResult {
-  // 任务ID
+  // 浠诲姟ID
   final String taskId;
-  // 任务名称
+  // 浠诲姟鍚嶇О
   final String taskName;
-  // 任务状态
+  // 浠诲姟鐘舵€?
   final TaskStatus status;
-  // 执行时长
+  // 鎵ц鏃堕暱
   final Duration duration;
-  // 任务结果数据
+  // 浠诲姟缁撴灉鏁版嵁
   final Map<String, dynamic> resultData;
-  // 错误信息（如果执行失败）
+  // 閿欒淇℃伅锛堝鏋滄墽琛屽け璐ワ級
   final String errorMessage;
 
   TaskResult({
@@ -62,7 +62,7 @@ class TaskResult {
     this.errorMessage = '',
   });
 
-  // 创建任务结果的副本
+  // 鍒涘缓浠诲姟缁撴灉鐨勫壇鏈?
   TaskResult copyWith({
     String? taskId,
     String? taskName,
@@ -87,19 +87,19 @@ class TaskResult {
   }
 }
 
-// 维护结果类型
+// 缁存姢缁撴灉绫诲瀷
 class MaintenanceResult {
-  // 结果ID
+  // 缁撴灉ID
   final String id;
-  // 执行时间
+  // 鎵ц鏃堕棿
   final DateTime timestamp;
-  // 维护状态
+  // 缁存姢鐘舵€?
   final MaintenanceStatus status;
-  // 任务结果列表
+  // 浠诲姟缁撴灉鍒楄〃
   final List<TaskResult> taskResults;
-  // 性能指标对比
+  // 鎬ц兘鎸囨爣瀵规瘮
   final Map<String, dynamic> performanceMetrics;
-  // 报告路径
+  // 鎶ュ憡璺緞
   final String reportPath;
 
   MaintenanceResult({
@@ -111,7 +111,7 @@ class MaintenanceResult {
     this.reportPath = '',
   });
 
-  // 创建维护结果的副本
+  // 鍒涘缓缁存姢缁撴灉鐨勫壇鏈?
   MaintenanceResult copyWith({
     String? id,
     DateTime? timestamp,
@@ -135,5 +135,6 @@ class MaintenanceResult {
     return 'MaintenanceResult(id: $id, timestamp: $timestamp, status: $status, taskResults: ${taskResults.length})';
   }
 }
+
 
 

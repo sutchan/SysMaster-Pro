@@ -1,8 +1,8 @@
-// 系统清理模块实现
-// 文件版本: 1.0.15
-// 更新日期: 2025-12-26
-// 作者: Sut
-// 功能: 系统清理模块的非Web平台实现
+﻿// 绯荤粺娓呯悊妯″潡瀹炵幇
+// 鏂囦欢鐗堟湰: 1.0.15
+// 鏇存柊鏃ユ湡: 2025-12-26
+// 浣滆€? Sut
+// 鍔熻兘: 绯荤粺娓呯悊妯″潡鐨勯潪Web骞冲彴瀹炵幇
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -103,7 +103,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   @override
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
     await _logManager.logInfo(
-        '开始扫描垃圾文件，类型: $junkTypes', 'SystemCleanupImpl');
+        '寮€濮嬫壂鎻忓瀮鍦炬枃浠讹紝绫诲瀷: $junkTypes', 'SystemCleanupImpl');
     final List<JunkFile> junkFiles = [];
     try {
       for (final type in junkTypes) {
@@ -111,11 +111,11 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
         junkFiles.addAll(files);
       }
       await _logManager.logInfo(
-          '扫描完成，发现 ${junkFiles.length} 个垃圾文件', 'SystemCleanupImpl');
+          '鎵弿瀹屾垚锛屽彂鐜?${junkFiles.length} 涓瀮鍦炬枃浠?, 'SystemCleanupImpl');
       return junkFiles;
     } catch (e) {
       await _logManager.logError(
-          '扫描垃圾文件失败: $e', 'SystemCleanupImpl');
+          '鎵弿鍨冨溇鏂囦欢澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -157,12 +157,12 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
           break;
       }
       await _logManager.logInfo(
-          '扫描 ${type.toString().split('.').last}: ${files.length} 个文件',
+          '鎵弿 ${type.toString().split('.').last}: ${files.length} 涓枃浠?,
           'SystemCleanupImpl');
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描 $type 类型文件失败: $e', 'SystemCleanupImpl');
+          '鎵弿 $type 绫诲瀷鏂囦欢澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -200,7 +200,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描Windows临时文件失败: $e', 'SystemCleanupImpl');
+          '鎵弿Windows涓存椂鏂囦欢澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -236,7 +236,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描缓存文件失败: $e', 'SystemCleanupImpl');
+          '鎵弿缂撳瓨鏂囦欢澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -272,7 +272,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描日志文件失败: $e', 'SystemCleanupImpl');
+          '鎵弿鏃ュ織鏂囦欢澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -309,7 +309,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描浏览器缓存失败: $e', 'SystemCleanupImpl');
+          '鎵弿娴忚鍣ㄧ紦瀛樺け璐? $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -343,7 +343,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描Windows更新临时文件失败: $e', 'SystemCleanupImpl');
+          '鎵弿Windows鏇存柊涓存椂鏂囦欢澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -380,7 +380,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描应用程序临时文件失败: $e', 'SystemCleanupImpl');
+          '鎵弿搴旂敤绋嬪簭涓存椂鏂囦欢澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -417,7 +417,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描诊断日志失败: $e', 'SystemCleanupImpl');
+          '鎵弿璇婃柇鏃ュ織澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -467,7 +467,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描事件日志失败: $e', 'SystemCleanupImpl');
+          '鎵弿浜嬩欢鏃ュ織澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -505,7 +505,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return files;
     } catch (e) {
       await _logManager.logError(
-          '扫描下载缓存失败: $e', 'SystemCleanupImpl');
+          '鎵弿涓嬭浇缂撳瓨澶辫触: $e', 'SystemCleanupImpl');
       return [];
     }
   }
@@ -513,7 +513,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   @override
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
     await _logManager.logInfo(
-        '开始清理 ${junkFiles.length} 个垃圾文件', 'SystemCleanupImpl');
+        '寮€濮嬫竻鐞?${junkFiles.length} 涓瀮鍦炬枃浠?, 'SystemCleanupImpl');
     final startTime = DateTime.now();
     int successCount = 0;
     int failedCount = 0;
@@ -535,9 +535,9 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
           }
         } catch (e) {
           failedCount++;
-          errors.add('删除文件失败 ${junkFile.path}: $e');
+          errors.add('鍒犻櫎鏂囦欢澶辫触 ${junkFile.path}: $e');
           await _logManager.logError(
-              '删除文件失败 ${junkFile.path}: $e', 'SystemCleanupImpl');
+              '鍒犻櫎鏂囦欢澶辫触 ${junkFile.path}: $e', 'SystemCleanupImpl');
         }
       }
       _cleanupProgressCallback?.call(1.0);
@@ -553,7 +553,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
         errors: errors,
       );
       await _logManager.logInfo(
-          '清理完成。成功: $successCount, 失败: $failedCount, 释放空间: $freedSpace 字节',
+          '娓呯悊瀹屾垚銆傛垚鍔? $successCount, 澶辫触: $failedCount, 閲婃斁绌洪棿: $freedSpace 瀛楄妭',
           'SystemCleanupImpl');
       final history = CleanupHistory(
         id: 'history_${DateTime.now().millisecondsSinceEpoch}',
@@ -566,7 +566,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       return result;
     } catch (e) {
       final endTime = DateTime.now();
-      await _logManager.logError('清理垃圾文件失败: $e', 'SystemCleanupImpl');
+      await _logManager.logError('娓呯悊鍨冨溇鏂囦欢澶辫触: $e', 'SystemCleanupImpl');
       return CleanupResult(
         fileCount: junkFiles.length,
         freedSpace: 0,
@@ -575,7 +575,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
         cleanedTypes: [],
         startTime: startTime,
         endTime: endTime,
-        errors: ['清理垃圾文件错误: $e'],
+        errors: ['娓呯悊鍨冨溇鏂囦欢閿欒: $e'],
       );
     }
   }
@@ -594,7 +594,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
     }
     await _saveHistoryToStorage();
     await _logManager.logInfo(
-        '保存清理历史记录: ${history.id}', 'SystemCleanupImpl');
+        '淇濆瓨娓呯悊鍘嗗彶璁板綍: ${history.id}', 'SystemCleanupImpl');
   }
 
   @override
@@ -607,3 +607,4 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
     _logManager.logInfo('SystemCleanupImpl disposed', 'SystemCleanupImpl');
   }
 }
+

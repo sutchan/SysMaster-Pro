@@ -1,4 +1,4 @@
-# SysMaster-Pro User Guide
+﻿# SysMaster-Pro User Guide
 
 **Document Version**: 1.0.16
 **Update Date**: 2025-12-26
@@ -183,6 +183,7 @@ If you have any questions or suggestions about this user guide, please contact u
 
 ---
 
-© 2025 Sut. All rights reserved.
+漏 2025 Sut. All rights reserved.
 SysMaster-Pro - Professional Windows System Optimization Tool
+
 

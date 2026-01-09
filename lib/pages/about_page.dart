@@ -1,8 +1,8 @@
-// 文件名: about_page.dart
-// 版本: 1.0.13
-// 更新日期: 2025-12-29 10:30
-// 作者: Trae AI Assistant
-// 描述: SysMaster-Pro 关于页面
+﻿// 鏂囦欢鍚? about_page.dart
+// 鐗堟湰: 1.0.13
+// 鏇存柊鏃ユ湡: 2025-12-29 10:30
+// 浣滆€? Trae AI Assistant
+// 鎻忚堪: SysMaster-Pro 鍏充簬椤甸潰
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
@@ -55,7 +55,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('关于'),
+        title: const Text('鍏充簬'),
         centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -187,7 +187,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
             ),
           ),
           child: Text(
-            '版本 $_appVersion',
+            '鐗堟湰 $_appVersion',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -197,7 +197,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
         ),
         const SizedBox(height: 8),
         Text(
-          '构建日期: $_buildDate',
+          '鏋勫缓鏃ユ湡: $_buildDate',
           style: TextStyle(
             fontSize: 13,
             color: isDark ? Colors.grey[400] : Colors.grey[500],
@@ -211,7 +211,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
     return Column(
       children: [
         Text(
-          '© 2025 SysMaster-Pro',
+          '漏 2025 SysMaster-Pro',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
@@ -220,7 +220,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
         ),
         const SizedBox(height: 6),
         Text(
-          '基于 Flutter 技术构建',
+          '鍩轰簬 Flutter 鎶€鏈瀯寤?,
           style: TextStyle(
             fontSize: 13,
             color: isDark ? Colors.grey[400] : Colors.grey[500],
@@ -228,7 +228,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
         ),
         const SizedBox(height: 4),
         Text(
-          '提升系统性能，保护系统安全',
+          '鎻愬崌绯荤粺鎬ц兘锛屼繚鎶ょ郴缁熷畨鍏?,
           style: TextStyle(
             fontSize: 14,
             fontStyle: FontStyle.italic,
@@ -245,11 +245,11 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildLinkButton('隐私政策', isDark, _showPrivacyPolicy),
+            _buildLinkButton('闅愮鏀跨瓥', isDark, _showPrivacyPolicy),
             const SizedBox(width: 24),
-            _buildLinkButton('服务条款', isDark, _showTermsOfService),
+            _buildLinkButton('鏈嶅姟鏉℃', isDark, _showTermsOfService),
             const SizedBox(width: 24),
-            _buildLinkButton('反馈', isDark, _showFeedback),
+            _buildLinkButton('鍙嶉', isDark, _showFeedback),
           ],
         ),
       ],
@@ -277,51 +277,51 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
   }
 
   void _showPrivacyPolicy() {
-    _showCustomDialog('隐私政策', [
-      _buildDialogSection('SysMaster-Pro 重视您的隐私保护', fontWeight: FontWeight.bold),
+    _showCustomDialog('闅愮鏀跨瓥', [
+      _buildDialogSection('SysMaster-Pro 閲嶈鎮ㄧ殑闅愮淇濇姢', fontWeight: FontWeight.bold),
       const SizedBox(height: 20),
-      _buildDialogSection('1. 我们收集的信息'),
+      _buildDialogSection('1. 鎴戜滑鏀堕泦鐨勪俊鎭?),
       const SizedBox(height: 12),
-      _buildDialogBullet('应用使用统计数据（匿名）'),
-      _buildDialogBullet('性能监控数据（本地存储）'),
+      _buildDialogBullet('搴旂敤浣跨敤缁熻鏁版嵁锛堝尶鍚嶏級'),
+      _buildDialogBullet('鎬ц兘鐩戞帶鏁版嵁锛堟湰鍦板瓨鍌級'),
       const SizedBox(height: 20),
-      _buildDialogSection('2. 数据保护'),
+      _buildDialogSection('2. 鏁版嵁淇濇姢'),
       const SizedBox(height: 12),
-      _buildDialogBullet('所有数据仅在本地处理'),
-      _buildDialogBullet('不会上传您的个人信息'),
-      _buildDialogBullet('不会收集敏感数据'),
+      _buildDialogBullet('鎵€鏈夋暟鎹粎鍦ㄦ湰鍦板鐞?),
+      _buildDialogBullet('涓嶄細涓婁紶鎮ㄧ殑涓汉淇℃伅'),
+      _buildDialogBullet('涓嶄細鏀堕泦鏁忔劅鏁版嵁'),
     ]);
   }
 
   void _showTermsOfService() {
-    _showCustomDialog('服务条款', [
-      _buildDialogSection('使用服务条款', fontWeight: FontWeight.bold),
+    _showCustomDialog('鏈嶅姟鏉℃', [
+      _buildDialogSection('浣跨敤鏈嶅姟鏉℃', fontWeight: FontWeight.bold),
       const SizedBox(height: 20),
-      _buildDialogSection('1. 使用许可'),
+      _buildDialogSection('1. 浣跨敤璁稿彲'),
       const SizedBox(height: 12),
-      _buildDialogBullet('本应用仅限个人非商业使用'),
-      _buildDialogBullet('禁止反向工程或修改'),
+      _buildDialogBullet('鏈簲鐢ㄤ粎闄愪釜浜洪潪鍟嗕笟浣跨敤'),
+      _buildDialogBullet('绂佹鍙嶅悜宸ョ▼鎴栦慨鏀?),
       const SizedBox(height: 20),
-      _buildDialogSection('2. 免责声明'),
+      _buildDialogSection('2. 鍏嶈矗澹版槑'),
       const SizedBox(height: 12),
-      _buildDialogBullet('本应用按"现状"提供'),
-      _buildDialogBullet('使用风险由用户自行承担'),
+      _buildDialogBullet('鏈簲鐢ㄦ寜"鐜扮姸"鎻愪緵'),
+      _buildDialogBullet('浣跨敤椋庨櫓鐢辩敤鎴疯嚜琛屾壙鎷?),
     ]);
   }
 
   void _showFeedback() {
-    _showCustomDialog('反馈', [
-      const Text('感谢您的反馈！您可以通过以下方式联系我们：',
+    _showCustomDialog('鍙嶉', [
+      const Text('鎰熻阿鎮ㄧ殑鍙嶉锛佹偍鍙互閫氳繃浠ヤ笅鏂瑰紡鑱旂郴鎴戜滑锛?,
           style: TextStyle(fontSize: 15)),
       const SizedBox(height: 20),
       _buildFeedbackListTile(
         Icons.email,
-        '电子邮件',
+        '鐢靛瓙閭欢',
         'support@sysmaster-pro.com',
       ),
       _buildFeedbackListTile(
         Icons.language,
-        '官方网站',
+        '瀹樻柟缃戠珯',
         'www.sysmaster-pro.com',
       ),
       _buildFeedbackListTile(
@@ -360,7 +360,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
-              child: const Text('关闭'),
+              child: const Text('鍏抽棴'),
             ),
           ],
         );
@@ -381,7 +381,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('• ', style: TextStyle(fontSize: 15)),
+          const Text('鈥?', style: TextStyle(fontSize: 15)),
           Expanded(
             child: Text(text, style: const TextStyle(fontSize: 14)),
           ),
@@ -404,10 +404,10 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       onTap: () {
-        // 这里可以添加链接跳转逻辑
+        // 杩欓噷鍙互娣诲姞閾炬帴璺宠浆閫昏緫
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${title} 功能开发中...'),
+            content: Text('${title} 鍔熻兘寮€鍙戜腑...'),
             duration: const Duration(seconds: 1),
           ),
         );
@@ -415,3 +415,4 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
     );
   }
 }
+

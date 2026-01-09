@@ -1,8 +1,8 @@
-// 系统优化模块
-// 文件版本: 1.0.13
-// 更新日期: 2025-12-18
-// 作者: Sut
-// 功能: 优化系统配置和性能
+﻿// 绯荤粺浼樺寲妯″潡
+// 鏂囦欢鐗堟湰: 1.0.13
+// 鏇存柊鏃ユ湡: 2025-12-18
+// 浣滆€? Sut
+// 鍔熻兘: 浼樺寲绯荤粺閰嶇疆鍜屾€ц兘
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';
@@ -395,32 +395,32 @@ class SystemOptimizer {
     }
   }
 
-  // 获取优化建议
+  // 鑾峰彇浼樺寲寤鸿
   Future<List<OptimizationSuggestion>> getOptimizationSuggestions() async {
-    await _logManager.logInfo('获取优化建议...', 'SystemOptimizer');
+    await _logManager.logInfo('鑾峰彇浼樺寲寤鸿...', 'SystemOptimizer');
     try {
       // This is a simplified implementation
       // In a real application, you would analyze system settings and provide actual suggestions
       return [
         OptimizationSuggestion(
           id: '1',
-          title: '优化启动项',
-          description: '禁用不需要的启动项可以加速系统启动速度',
+          title: '浼樺寲鍚姩椤?,
+          description: '绂佺敤涓嶉渶瑕佺殑鍚姩椤瑰彲浠ュ姞閫熺郴缁熷惎鍔ㄩ€熷害',
           impactLevel: 3,
           isApplied: false,
           category: 'startup',
         ),
         OptimizationSuggestion(
           id: '2',
-          title: '调整视觉效果',
-          description: '降低视觉效果可以提升系统性能',
+          title: '璋冩暣瑙嗚鏁堟灉',
+          description: '闄嶄綆瑙嗚鏁堟灉鍙互鎻愬崌绯荤粺鎬ц兘',
           impactLevel: 2,
           isApplied: false,
           category: 'visual',
         ),
       ];
     } catch (e) {
-      await _logManager.logError('获取优化建议失败: $e', 'SystemOptimizer');
+      await _logManager.logError('鑾峰彇浼樺寲寤鸿澶辫触: $e', 'SystemOptimizer');
       // Return empty list on error
       return [];
     }
@@ -437,9 +437,9 @@ class SystemOptimizer {
       final suggestion = suggestions.firstWhere((s) => s.id == suggestionId,
           orElse: () => throw CustomError(
                 type: ErrorType.dataParsing,
-                message: '优化建议未找到',
+                message: '浼樺寲寤鸿鏈壘鍒?,
                 location: 'SystemOptimizer.getOptimizationSuggestion',
-                solution: '请检查建议ID是否正确',
+                solution: '璇锋鏌ュ缓璁甀D鏄惁姝ｇ‘',
               ));
       // Apply specific optimization based on suggestion category
       switch (suggestion.category) {
@@ -464,7 +464,7 @@ class SystemOptimizer {
           'Failed to apply optimization suggestion: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '优化应用错误: ${e.toString()}',
+        message: '浼樺寲搴旂敤閿欒: ${e.toString()}',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -505,7 +505,7 @@ class SystemOptimizer {
       }
       return OptimizationResult(
         success: true,
-        message: '启动项优化完成，共优化了 $optimizedCount 个启动项',
+        message: '鍚姩椤逛紭鍖栧畬鎴愶紝鍏变紭鍖栦簡 $optimizedCount 涓惎鍔ㄩ」',
         optimizedCount: optimizedCount,
         beforeScore: 80,
         afterScore: 85,
@@ -516,7 +516,7 @@ class SystemOptimizer {
           'Failed to optimize startup items: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '启动项优化失败: $e',
+        message: '鍚姩椤逛紭鍖栧け璐? $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -533,7 +533,7 @@ class SystemOptimizer {
       final result = await _memoryCleaner.cleanupMemory(CleanupLevel.medium);
       return OptimizationResult(
         success: result.success,
-        message: '内存清理完成，释放了 ${result.freedMemory ~/ (1024 * 1024)} MB 内存',
+        message: '鍐呭瓨娓呯悊瀹屾垚锛岄噴鏀句簡 ${result.freedMemory ~/ (1024 * 1024)} MB 鍐呭瓨',
         optimizedCount: result.success ? 1 : 0,
         beforeScore: 80,
         afterScore: 85,
@@ -544,7 +544,7 @@ class SystemOptimizer {
           'Failed to clean memory: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '内存清理错误: $e',
+        message: '鍐呭瓨娓呯悊閿欒: $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -570,7 +570,7 @@ class SystemOptimizer {
       return OptimizationResult(
         success: true,
         message:
-            '系统清理完成，共清理 ${result.successCount} 个文件，释放 ${result.freedSpace ~/ (1024 * 1024)} MB 空间',
+            '绯荤粺娓呯悊瀹屾垚锛屽叡娓呯悊 ${result.successCount} 涓枃浠讹紝閲婃斁 ${result.freedSpace ~/ (1024 * 1024)} MB 绌洪棿',
         optimizedCount: result.successCount,
         beforeScore: 80,
         afterScore: 85,
@@ -581,7 +581,7 @@ class SystemOptimizer {
           'Failed to clean system junk: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '系统清理错误: $e',
+        message: '绯荤粺娓呯悊閿欒: $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -607,7 +607,7 @@ class SystemOptimizer {
       await setVisualEffectsSettings(minimalSettings);
       return OptimizationResult(
         success: true,
-        message: '视觉效果调整完成，已设置为最佳性能模式',
+        message: '瑙嗚鏁堟灉璋冩暣瀹屾垚锛屽凡璁剧疆涓烘渶浣虫€ц兘妯″紡',
         optimizedCount: 1,
         beforeScore: 80,
         afterScore: 85,
@@ -618,7 +618,7 @@ class SystemOptimizer {
           'Failed to adjust visual effects: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '视觉效果调整错误: $e',
+        message: '瑙嗚鏁堟灉璋冩暣閿欒: $e',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -637,3 +637,4 @@ class SystemOptimizer {
         'System optimizer closed successfully', 'SystemOptimizer');
   }
 }
+

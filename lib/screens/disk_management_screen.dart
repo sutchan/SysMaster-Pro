@@ -1,8 +1,8 @@
-// 文件 disk_management_screen.dart
-// 版本: 1.0.12
-// 更新日期: 2026-01-01 13:00
-// 作者: Sut
-// 描述: 磁盘管理屏幕组件，用于显示磁盘使用状态和提供磁盘管理功能
+﻿// 鏂囦欢 disk_management_screen.dart
+// 鐗堟湰: 1.0.12
+// 鏇存柊鏃ユ湡: 2026-01-01 13:00
+// 浣滆€? Sut
+// 鎻忚堪: 纾佺洏绠＄悊灞忓箷缁勪欢锛岀敤浜庢樉绀虹鐩樹娇鐢ㄧ姸鎬佸拰鎻愪緵纾佺洏绠＄悊鍔熻兘
 
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -10,7 +10,7 @@ import '../modules/disk_space_analyzer.dart';
 import '../models/disk_info.dart';
 import 'package:fl_chart/fl_chart.dart';
 
-/// 磁盘管理屏幕
+/// 纾佺洏绠＄悊灞忓箷
 class DiskManagementScreen extends StatefulWidget {
   const DiskManagementScreen({Key? key}) : super(key: key);
 
@@ -19,13 +19,12 @@ class DiskManagementScreen extends StatefulWidget {
 }
 
 class DiskManagementScreenState extends State<DiskManagementScreen> {
-  /// 磁盘空间分析器实例
-  final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
+  /// 纾佺洏绌洪棿鍒嗘瀽鍣ㄥ疄渚?  final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
 
-  /// 磁盘列表
+  /// 纾佺洏鍒楄〃
   List<DiskInfo>? _disks;
 
-  /// 是否正在加载磁盘信息
+  /// 鏄惁姝ｅ湪鍔犺浇纾佺洏淇℃伅
   bool _isLoading = false;
 
   @override
@@ -34,7 +33,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
     _loadDiskInfo();
   }
 
-  /// 加载磁盘信息
+  /// 鍔犺浇纾佺洏淇℃伅
   Future<void> _loadDiskInfo() async {
     setState(() {
       _isLoading = true;
@@ -46,7 +45,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
         _disks = disks;
       });
     } catch (e) {
-      print('加载磁盘信息失败: $e');
+      print('鍔犺浇纾佺洏淇℃伅澶辫触: $e');
     } finally {
       setState(() {
         _isLoading = false;
@@ -54,8 +53,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
     }
   }
 
-  /// 格式化字节大小
-  String _formatBytes(int bytes, {int decimals = 2}) {
+  /// 鏍煎紡鍖栧瓧鑺傚ぇ灏?  String _formatBytes(int bytes, {int decimals = 2}) {
     if (bytes == 0) return '0 B';
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
@@ -72,9 +70,9 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 标题
+            // 鏍囬
             const Text(
-              '磁盘管理',
+              '纾佺洏绠＄悊',
               style: TextStyle(
                 fontSize: 20.0,
                 fontWeight: FontWeight.bold,
@@ -83,31 +81,31 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
             ),
             const SizedBox(height: 16.0),
 
-            // 磁盘使用概览
+            // 纾佺洏浣跨敤姒傝
             _buildDetailCard(
-              title: '磁盘使用概览',
+              title: '纾佺洏浣跨敤姒傝',
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _disks != null && _disks!.isNotEmpty
                       ? Column(
                           children: [
-                            // 磁盘使用图表
+                            // 纾佺洏浣跨敤鍥捐〃
                             _buildDiskUsageCharts(),
                             const SizedBox(height: 16.0),
-                            // 磁盘列表
+                            // 纾佺洏鍒楄〃
                             _buildDiskList(),
                           ],
                         )
                       : const Center(child: Text(
-                          '未检测到磁盘',
+                          '鏈娴嬪埌纾佺洏',
                           style: TextStyle(color: Color(0xFFB0B0B0)),
                         )),
             ),
             const SizedBox(height: 16.0),
 
-            // 磁盘管理功能
+            // 纾佺洏绠＄悊鍔熻兘
             _buildDetailCard(
-              title: '磁盘管理工具',
+              title: '纾佺洏绠＄悊宸ュ叿',
               child: GridView.count(
                 shrinkWrap: true,
                 crossAxisCount: 2,
@@ -116,39 +114,37 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   _buildToolCard(
-                    title: '大文件查找',
+                    title: '澶ф枃浠舵煡鎵?,
                     icon: Icons.file_download,
                     color: Colors.blue,
                     onTap: () {
-                      // 大文件查找功能
-                      print('大文件查找');
+                      // 澶ф枃浠舵煡鎵惧姛鑳?                      print('澶ф枃浠舵煡鎵?);
                     },
                   ),
                   _buildToolCard(
-                    title: '重复文件检测',
+                    title: '閲嶅鏂囦欢妫€娴?,
                     icon: Icons.content_copy,
                     color: Colors.green,
                     onTap: () {
-                      // 重复文件检测功能
-                      print('重复文件检测');
+                      // 閲嶅鏂囦欢妫€娴嬪姛鑳?                      print('閲嶅鏂囦欢妫€娴?);
                     },
                   ),
                   _buildToolCard(
-                    title: '文件类型分析',
+                    title: '鏂囦欢绫诲瀷鍒嗘瀽',
                     icon: Icons.category,
                     color: Colors.orange,
                     onTap: () {
-                      // 文件类型分析功能
-                      print('文件类型分析');
+                      // 鏂囦欢绫诲瀷鍒嗘瀽鍔熻兘
+                      print('鏂囦欢绫诲瀷鍒嗘瀽');
                     },
                   ),
                   _buildToolCard(
-                    title: '磁盘清理',
+                    title: '纾佺洏娓呯悊',
                     icon: Icons.cleaning_services,
                     color: Colors.purple,
                     onTap: () {
-                      // 磁盘清理功能
-                      print('磁盘清理');
+                      // 纾佺洏娓呯悊鍔熻兘
+                      print('纾佺洏娓呯悊');
                     },
                   ),
                 ],
@@ -160,7 +156,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
     );
   }
 
-  /// 构建磁盘使用图表
+  /// 鏋勫缓纾佺洏浣跨敤鍥捐〃
   Widget _buildDiskUsageCharts() {
     if (_disks == null || _disks!.isEmpty) {
       return const SizedBox();
@@ -180,7 +176,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
     );
   }
 
-  /// 构建单个磁盘使用图表
+  /// 鏋勫缓鍗曚釜纾佺洏浣跨敤鍥捐〃
   Widget _buildDiskUsageChart(DiskInfo disk) {
     final usedPercent = disk.usagePercent;
     final isHighUsage = usedPercent > 80;
@@ -244,7 +240,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                         ),
                       ),
                       Text(
-                        '已使用',
+                        '宸蹭娇鐢?,
                         style: const TextStyle(
                           fontSize: 12.0,
                           color: Color(0xFFB0B0B0),
@@ -269,7 +265,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
     );
   }
 
-  /// 构建磁盘列表
+  /// 鏋勫缓纾佺洏鍒楄〃
   Widget _buildDiskList() {
     return ListView.builder(
       shrinkWrap: true,
@@ -314,7 +310,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
               ),
               const SizedBox(height: 8.0),
               Text(
-                '${_formatBytes(disk.usedSize)} 已用 / ${_formatBytes(disk.freeSize)} 可用 / ${_formatBytes(disk.totalSize)} 总计',
+                '${_formatBytes(disk.usedSize)} 宸茬敤 / ${_formatBytes(disk.freeSize)} 鍙敤 / ${_formatBytes(disk.totalSize)} 鎬昏',
                 style: const TextStyle(
                   fontSize: 14.0,
                   color: Color(0xFFB0B0B0),
@@ -335,7 +331,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '使用率: ${usedPercent.toStringAsFixed(1)}%',
+                    '浣跨敤鐜? ${usedPercent.toStringAsFixed(1)}%',
                     style: TextStyle(
                       fontSize: 14.0,
                       color: isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : Colors.green,
@@ -343,11 +339,11 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                   ),
                   ElevatedButton.icon(
                     onPressed: () {
-                      // 查看磁盘详情
-                      print('查看磁盘详情: ${disk.driveLetter}');
+                      // 鏌ョ湅纾佺洏璇︽儏
+                      print('鏌ョ湅纾佺洏璇︽儏: ${disk.driveLetter}');
                     },
                     icon: const Icon(Icons.info, size: 16),
-                    label: const Text('详情'),
+                    label: const Text('璇︽儏'),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       textStyle: const TextStyle(fontSize: 12),
@@ -364,7 +360,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
     );
   }
 
-  /// 构建工具卡片
+  /// 鏋勫缓宸ュ叿鍗＄墖
   Widget _buildToolCard({
     required String title,
     required IconData icon,
@@ -401,7 +397,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
     );
   }
   
-  /// 构建详细信息卡片
+  /// 鏋勫缓璇︾粏淇℃伅鍗＄墖
   Widget _buildDetailCard({
     required String title,
     required Widget child,

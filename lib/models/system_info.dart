@@ -1,10 +1,10 @@
-// 文件名: system_info.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-02
-// 作者: Sut
-// 描述: 系统信息相关的数据模型，定义系统信息相关的数据结构
+﻿// 鏂囦欢鍚? system_info.dart
+// 鐗堟湰: 1.0.8
+// 鏇存柊鏃ユ湡: 2025-12-02
+// 浣滆€? Sut
+// 鎻忚堪: 绯荤粺淇℃伅鐩稿叧鐨勬暟鎹ā鍨嬶紝瀹氫箟绯荤粺淇℃伅鐩稿叧鐨勬暟鎹粨鏋?
 
-// 系统概览信息
+// 绯荤粺姒傝淇℃伅
 class SystemOverview {
   final String osName;
   final String osVersion;
@@ -32,7 +32,7 @@ class SystemOverview {
   }
 }
 
-// CPU信息
+// CPU淇℃伅
 class CpuInfo {
   final String model;
   final String manufacturer;
@@ -60,7 +60,7 @@ class CpuInfo {
   }
 }
 
-// 内存信息
+// 鍐呭瓨淇℃伅
 class MemoryInfo {
   final int totalMemory;
   final int availableMemory;
@@ -86,7 +86,7 @@ class MemoryInfo {
   }
 }
 
-// 系统磁盘信息
+// 绯荤粺纾佺洏淇℃伅
 class SystemDiskInfo {
   final String driveLetter;
   final String name;
@@ -116,7 +116,7 @@ class SystemDiskInfo {
   }
 }
 
-// 主板信息
+// 涓绘澘淇℃伅
 class MotherboardInfo {
   final String model;
   final String manufacturer;
@@ -140,7 +140,7 @@ class MotherboardInfo {
   }
 }
 
-// 显卡信息
+// 鏄惧崱淇℃伅
 class GpuInfo {
   final String model;
   final String manufacturer;
@@ -164,7 +164,7 @@ class GpuInfo {
   }
 }
 
-// 网络适配器信息
+// 缃戠粶閫傞厤鍣ㄤ俊鎭?
 class NetworkAdapter {
   final String name;
   final String manufacturer;
@@ -192,7 +192,7 @@ class NetworkAdapter {
   }
 }
 
-// 操作系统信息
+// 鎿嶄綔绯荤粺淇℃伅
 class OsInfo {
   final String name;
   final String version;
@@ -218,7 +218,7 @@ class OsInfo {
   }
 }
 
-// 已安装程序信息
+// 宸插畨瑁呯▼搴忎俊鎭?
 class InstalledProgram {
   final String name;
   final String version;
@@ -244,7 +244,7 @@ class InstalledProgram {
   }
 }
 
-// 系统服务信息
+// 绯荤粺鏈嶅姟淇℃伅
 class SystemService {
   final String name;
   final String displayName;
@@ -270,7 +270,7 @@ class SystemService {
   }
 }
 
-// 系统监控数据
+// 绯荤粺鐩戞帶鏁版嵁
 class SystemMonitorData {
   final double cpuUsage;
   final double memoryUsage;
@@ -294,7 +294,7 @@ class SystemMonitorData {
   }
 }
 
-// 网络速度信息
+// 缃戠粶閫熷害淇℃伅
 class NetworkSpeed {
   final int uploadSpeed;
   final int downloadSpeed;
@@ -314,7 +314,7 @@ class NetworkSpeed {
   }
 }
 
-// 温度信息
+// 娓╁害淇℃伅
 class TemperatureInfo {
   final double cpuTemperature;
   final double gpuTemperature;
@@ -334,7 +334,7 @@ class TemperatureInfo {
   }
 }
 
-// 系统健康状态
+// 绯荤粺鍋ュ悍鐘舵€?
 class SystemHealthStatus {
   final String cpuStatus;
   final String memoryStatus;
@@ -359,3 +359,4 @@ class SystemHealthStatus {
     return 'SystemHealthStatus{overallStatus: $overallStatus, performanceScore: $performanceScore}';
   }
 }
+

@@ -1,10 +1,10 @@
-// 文件名: settings.dart
-// 版本: 1.0.9
-// 更新日期: 2025-12-27
-// 作者: Sut
-// 描述: 应用设置相关数据模型，包括自动启动、实时监控、通知等设置
+﻿// 鏂囦欢鍚? settings.dart
+// 鐗堟湰: 1.0.9
+// 鏇存柊鏃ユ湡: 2025-12-27
+// 浣滆€? Sut
+// 鎻忚堪: 搴旂敤璁剧疆鐩稿叧鏁版嵁妯″瀷锛屽寘鎷嚜鍔ㄥ惎鍔ㄣ€佸疄鏃剁洃鎺с€侀€氱煡绛夎缃?
 
-/// 导航项数据模型
+/// 瀵艰埅椤规暟鎹ā鍨?
 class NavigationItem {
   final String id;
   final String title;
@@ -24,7 +24,7 @@ class NavigationItem {
     this.group,
   });
 
-  // 从JSON创建NavigationItem实例
+  // 浠嶫SON鍒涘缓NavigationItem瀹炰緥
   factory NavigationItem.fromJson(Map<String, dynamic> json) {
     return NavigationItem(
       id: json['id'] ?? '',
@@ -37,7 +37,7 @@ class NavigationItem {
     );
   }
 
-  // 转换为JSON
+  // 杞崲涓篔SON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -50,7 +50,7 @@ class NavigationItem {
     };
   }
 
-  // 创建副本
+  // 鍒涘缓鍓湰
   NavigationItem copyWith({
     String? id,
     String? title,
@@ -73,28 +73,28 @@ class NavigationItem {
 }
 
 class AppSettings {
-  // 自动启动
+  // 鑷姩鍚姩
   final bool autoStart;
-  // 实时监控
+  // 瀹炴椂鐩戞帶
   final bool realTimeMonitoring;
-  // 通知启用状态
-  final bool notificationsEnabled; // 通知开关
-  // 主题模式
-  final String themeMode; // 可选值: light, dark, system
-  // 语言设置
-  final String language; // 可选值: zh, en, etc.
-  // 日志启用状态
-  final bool loggingEnabled; // 日志记录开关
-  // 日志级别
-  final String logLevel; // 可选值: debug, info, warning, error, critical
-  // 自动清理启用状态
-  final bool autoCleanupEnabled; // 自动清理开关
-  // 自动清理间隔（天数）
-  final int autoCleanupInterval; // 自动清理间隔天数
-  // 性能提示启用状态
-  final bool performanceTipsEnabled; // 性能提示开关
-  // 导航项配置
-  final List<NavigationItem> navigationItems; // 左侧工具菜单配置
+  // 閫氱煡鍚敤鐘舵€?
+  final bool notificationsEnabled; // 閫氱煡寮€鍏?
+  // 涓婚妯″紡
+  final String themeMode; // 鍙€夊€? light, dark, system
+  // 璇█璁剧疆
+  final String language; // 鍙€夊€? zh, en, etc.
+  // 鏃ュ織鍚敤鐘舵€?
+  final bool loggingEnabled; // 鏃ュ織璁板綍寮€鍏?
+  // 鏃ュ織绾у埆
+  final String logLevel; // 鍙€夊€? debug, info, warning, error, critical
+  // 鑷姩娓呯悊鍚敤鐘舵€?
+  final bool autoCleanupEnabled; // 鑷姩娓呯悊寮€鍏?
+  // 鑷姩娓呯悊闂撮殧锛堝ぉ鏁帮級
+  final int autoCleanupInterval; // 鑷姩娓呯悊闂撮殧澶╂暟
+  // 鎬ц兘鎻愮ず鍚敤鐘舵€?
+  final bool performanceTipsEnabled; // 鎬ц兘鎻愮ず寮€鍏?
+  // 瀵艰埅椤归厤缃?
+  final List<NavigationItem> navigationItems; // 宸︿晶宸ュ叿鑿滃崟閰嶇疆
 
   AppSettings({
     required this.autoStart,
@@ -110,12 +110,12 @@ class AppSettings {
     required this.navigationItems,
   });
 
-  // 创建默认导航项
+  // 鍒涘缓榛樿瀵艰埅椤?
   static List<NavigationItem> createDefaultNavigationItems() {
     return [
       NavigationItem(
         id: 'dashboard',
-        title: '仪表盘',
+        title: '浠〃鐩?,
         icon: 'dashboard',
         route: '/dashboard',
         visible: true,
@@ -124,7 +124,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'performance_monitor',
-        title: '性能监控',
+        title: '鎬ц兘鐩戞帶',
         icon: 'monitoring',
         route: '/performance-monitor',
         visible: true,
@@ -133,7 +133,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'process_manager',
-        title: '进程管理',
+        title: '杩涚▼绠＄悊',
         icon: 'process',
         route: '/process-manager',
         visible: true,
@@ -142,7 +142,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'memory_optimizer',
-        title: '内存优化',
+        title: '鍐呭瓨浼樺寲',
         icon: 'memory',
         route: '/memory-optimizer',
         visible: true,
@@ -151,7 +151,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'disk_management',
-        title: '磁盘管理',
+        title: '纾佺洏绠＄悊',
         icon: 'disk',
         route: '/disk-management',
         visible: true,
@@ -160,7 +160,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'network_monitor',
-        title: '网络监控',
+        title: '缃戠粶鐩戞帶',
         icon: 'network',
         route: '/network-monitor',
         visible: true,
@@ -169,7 +169,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'startup_manager',
-        title: '启动管理',
+        title: '鍚姩绠＄悊',
         icon: 'startup',
         route: '/startup-manager',
         visible: true,
@@ -178,7 +178,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'system_optimization',
-        title: '系统优化',
+        title: '绯荤粺浼樺寲',
         icon: 'system',
         route: '/system-optimization',
         visible: true,
@@ -187,7 +187,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'performance_optimizer',
-        title: '性能优化',
+        title: '鎬ц兘浼樺寲',
         icon: 'performance',
         route: '/performance-optimizer',
         visible: true,
@@ -196,7 +196,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'cleanup_history',
-        title: '清理历史',
+        title: '娓呯悊鍘嗗彶',
         icon: 'history',
         route: '/cleanup-history',
         visible: true,
@@ -205,7 +205,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'log_viewer',
-        title: '日志查看',
+        title: '鏃ュ織鏌ョ湅',
         icon: 'log',
         route: '/log-viewer',
         visible: true,
@@ -214,7 +214,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'settings',
-        title: '设置',
+        title: '璁剧疆',
         icon: 'settings',
         route: '/settings',
         visible: true,
@@ -223,7 +223,7 @@ class AppSettings {
       ),
       NavigationItem(
         id: 'about',
-        title: '关于',
+        title: '鍏充簬',
         icon: 'about',
         route: '/about',
         visible: false,
@@ -233,7 +233,7 @@ class AppSettings {
     ];
   }
 
-  // 创建默认设置
+  // 鍒涘缓榛樿璁剧疆
   factory AppSettings.defaultSettings() {
     return AppSettings(
       autoStart: false,
@@ -250,14 +250,14 @@ class AppSettings {
     );
   }
 
-  // 从JSON创建AppSettings实例
+  // 浠嶫SON鍒涘缓AppSettings瀹炰緥
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     final navigationItemsJson = json['navigationItems'] as List<dynamic>? ?? [];
     final navigationItems = navigationItemsJson
         .map((item) => NavigationItem.fromJson(item as Map<String, dynamic>))
         .toList();
 
-    // 如果导航项为空，使用默认导航项
+    // 濡傛灉瀵艰埅椤逛负绌猴紝浣跨敤榛樿瀵艰埅椤?
     final finalNavigationItems = navigationItems.isEmpty
         ? createDefaultNavigationItems()
         : navigationItems;
@@ -277,7 +277,7 @@ class AppSettings {
     );
   }
 
-  // 转换为JSON
+  // 杞崲涓篔SON
   Map<String, dynamic> toJson() {
     return {
       'autoStart': autoStart,
@@ -294,7 +294,7 @@ class AppSettings {
     };
   }
 
-  // 创建副本
+  // 鍒涘缓鍓湰
   AppSettings copyWith({
     bool? autoStart,
     bool? realTimeMonitoring,
@@ -324,3 +324,4 @@ class AppSettings {
     );
   }
 }
+

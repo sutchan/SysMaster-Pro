@@ -1,9 +1,8 @@
-// 文件名: dashboard_page.dart
-// 版本: 1.0.11
-// 更新日期: 2025-12-27
-// 作者: Sut
-// 描述: SysMaster-Pro 仪表板页面
-import 'package:flutter/material.dart';
+﻿// 鏂囦欢鍚? dashboard_page.dart
+// 鐗堟湰: 1.0.11
+// 鏇存柊鏃ユ湡: 2025-12-27
+// 浣滆€? Sut
+// 鎻忚堪: SysMaster-Pro 浠〃鏉块〉闈?import 'package:flutter/material.dart';
 import '../screens/dashboard_screen.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -13,3 +12,4 @@ class DashboardPage extends StatelessWidget {
     return const DashboardScreen();
   }
 }
+

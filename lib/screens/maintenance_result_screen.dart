@@ -1,8 +1,8 @@
-// 维护结果屏幕
-// 文件版本: 1.0.0
-// 更新日期: 2025-12-27 17:45
-// 作者: Sut
-// 功能: 展示维护任务执行结果，支持结果查看和报告导出
+﻿// 缁存姢缁撴灉灞忓箷
+// 鏂囦欢鐗堟湰: 1.0.0
+// 鏇存柊鏃ユ湡: 2025-12-27 17:45
+// 浣滆€? Sut
+// 鍔熻兘: 灞曠ず缁存姢浠诲姟鎵ц缁撴灉锛屾敮鎸佺粨鏋滄煡鐪嬪拰鎶ュ憡瀵煎嚭
 import 'package:flutter/material.dart';
 import '../modules/maintenance_result.dart';
 import '../models/maintenance_result.dart';
@@ -68,7 +68,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        _showError('加载结果失败: $e');
+        _showError('鍔犺浇缁撴灉澶辫触: $e');
       }
     }
   }
@@ -127,24 +127,24 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   String _getStatusName(MaintenanceStatus status) {
     switch (status) {
       case MaintenanceStatus.success:
-        return '成功';
+        return '鎴愬姛';
       case MaintenanceStatus.partialSuccess:
-        return '部分成功';
+        return '閮ㄥ垎鎴愬姛';
       case MaintenanceStatus.failed:
-        return '失败';
+        return '澶辫触';
     }
   }
 
   String _getTaskStatusName(TaskStatus status) {
     switch (status) {
       case TaskStatus.success:
-        return '成功';
+        return '鎴愬姛';
       case TaskStatus.warning:
-        return '警告';
+        return '璀﹀憡';
       case TaskStatus.skipped:
-        return '跳过';
+        return '璺宠繃';
       case TaskStatus.failed:
-        return '失败';
+        return '澶辫触';
     }
   }
 
@@ -153,22 +153,22 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
 
     try {
       final file = await _resultManager.exportReport(_result!, format);
-      _showSuccess('报告已导出至: ${file.path}');
+      _showSuccess('鎶ュ憡宸插鍑鸿嚦: ${file.path}');
     } catch (e) {
-      _showError('导出失败: $e');
+      _showError('瀵煎嚭澶辫触: $e');
     }
   }
 
   Future<void> _deleteResult(String resultId) async {
-    final confirmed = await _showConfirmDialog('确认删除', '确定要删除此结果吗？');
+    final confirmed = await _showConfirmDialog('纭鍒犻櫎', '纭畾瑕佸垹闄ゆ缁撴灉鍚楋紵');
     if (confirmed != true) return;
 
     try {
       await _resultManager.deleteResult(resultId);
-      _showSuccess('结果已删除');
+      _showSuccess('缁撴灉宸插垹闄?);
       _loadResults();
     } catch (e) {
-      _showError('删除失败: $e');
+      _showError('鍒犻櫎澶辫触: $e');
     }
   }
 
@@ -181,11 +181,11 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('鍙栨秷'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('确认'),
+            child: const Text('纭'),
           ),
         ],
       ),
@@ -196,11 +196,11 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('维护结果'),
+        title: const Text('缁存姢缁撴灉'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: '刷新',
+            tooltip: '鍒锋柊',
             onPressed: _isLoading ? null : _loadResults,
           ),
           if (_result != null)
@@ -208,21 +208,21 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
               onSelected: _exportReport,
               itemBuilder: (context) => [
                 const PopupMenuItem(
-                    value: ReportFormat.json, child: Text('导出为 JSON')),
+                    value: ReportFormat.json, child: Text('瀵煎嚭涓?JSON')),
                 const PopupMenuItem(
-                    value: ReportFormat.csv, child: Text('导出为 CSV')),
+                    value: ReportFormat.csv, child: Text('瀵煎嚭涓?CSV')),
                 const PopupMenuItem(
-                    value: ReportFormat.pdf, child: Text('导出为 PDF')),
+                    value: ReportFormat.pdf, child: Text('瀵煎嚭涓?PDF')),
               ],
               icon: const Icon(Icons.save_alt),
-              tooltip: '导出报告',
+              tooltip: '瀵煎嚭鎶ュ憡',
             ),
         ],
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(text: '当前结果'),
-            Tab(text: '历史记录'),
+            Tab(text: '褰撳墠缁撴灉'),
+            Tab(text: '鍘嗗彶璁板綍'),
           ],
         ),
       ),
@@ -246,8 +246,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
           children: const [
             Icon(Icons.assignment, size: 64, color: Colors.grey),
             SizedBox(height: 16),
-            Text('暂无维护结果', style: TextStyle(color: Colors.grey, fontSize: 16)),
-            Text('请先执行维护任务', style: TextStyle(color: Colors.grey)),
+            Text('鏆傛棤缁存姢缁撴灉', style: TextStyle(color: Colors.grey, fontSize: 16)),
+            Text('璇峰厛鎵ц缁存姢浠诲姟', style: TextStyle(color: Colors.grey)),
           ],
         ),
       );
@@ -289,10 +289,10 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('维护结果摘要',
+                      const Text('缁存姢缁撴灉鎽樿',
                           style: TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold)),
-                      Text('执行时间: ${_formatDateTime(_result!.timestamp)}'),
+                      Text('鎵ц鏃堕棿: ${_formatDateTime(_result!.timestamp)}'),
                     ],
                   ),
                 ),
@@ -319,12 +319,12 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildSummaryItem(
-                    Icons.task_alt, '总任务', '${_result!.taskResults.length}'),
-                _buildSummaryItem(Icons.check_circle, '成功',
+                    Icons.task_alt, '鎬讳换鍔?, '${_result!.taskResults.length}'),
+                _buildSummaryItem(Icons.check_circle, '鎴愬姛',
                     '${_result!.taskResults.where((t) => t.status == TaskStatus.success).length}'),
-                _buildSummaryItem(Icons.warning, '警告',
+                _buildSummaryItem(Icons.warning, '璀﹀憡',
                     '${_result!.taskResults.where((t) => t.status == TaskStatus.warning).length}'),
-                _buildSummaryItem(Icons.error, '失败',
+                _buildSummaryItem(Icons.error, '澶辫触',
                     '${_result!.taskResults.where((t) => t.status == TaskStatus.failed).length}'),
               ],
             ),
@@ -357,7 +357,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
               children: [
                 Icon(Icons.list_alt, color: Colors.blue),
                 SizedBox(width: 12),
-                Text('任务执行详情',
+                Text('浠诲姟鎵ц璇︽儏',
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               ],
@@ -411,7 +411,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                         children: [
                           const Icon(Icons.timer, size: 14, color: Colors.grey),
                           const SizedBox(width: 4),
-                          Text('执行时长: ${_formatDuration(taskResult.duration)}',
+                          Text('鎵ц鏃堕暱: ${_formatDuration(taskResult.duration)}',
                               style: const TextStyle(fontSize: 12)),
                         ],
                       ),
@@ -490,7 +490,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
               children: [
                 Icon(Icons.analytics, color: Colors.blue),
                 SizedBox(width: 12),
-                Text('性能指标对比',
+                Text('鎬ц兘鎸囨爣瀵规瘮',
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               ],
@@ -528,7 +528,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
               children: const [
                 Icon(Icons.history, size: 64, color: Colors.grey),
                 SizedBox(height: 16),
-                Text('暂无历史记录',
+                Text('鏆傛棤鍘嗗彶璁板綍',
                     style: TextStyle(color: Colors.grey, fontSize: 16)),
               ],
             ),
@@ -551,15 +551,15 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                       color: Colors.white,
                     ),
                   ),
-                  title: Text('维护结果 - ${_formatDateTime(result.timestamp)}'),
+                  title: Text('缁存姢缁撴灉 - ${_formatDateTime(result.timestamp)}'),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                          '状态: ${_getStatusName(result.status)} | 任务数: ${result.taskResults.length}'),
+                          '鐘舵€? ${_getStatusName(result.status)} | 浠诲姟鏁? ${result.taskResults.length}'),
                       if (result.performanceMetrics.isNotEmpty)
                         Text(
-                            '性能评分: ${result.performanceMetrics['performanceScore'] ?? 'N/A'}'),
+                            '鎬ц兘璇勫垎: ${result.performanceMetrics['performanceScore'] ?? 'N/A'}'),
                     ],
                   ),
                   trailing: PopupMenuButton<String>(
@@ -575,8 +575,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                       }
                     },
                     itemBuilder: (context) => [
-                      const PopupMenuItem(value: 'view', child: Text('查看详情')),
-                      const PopupMenuItem(value: 'delete', child: Text('删除')),
+                      const PopupMenuItem(value: 'view', child: Text('鏌ョ湅璇︽儏')),
+                      const PopupMenuItem(value: 'delete', child: Text('鍒犻櫎')),
                     ],
                   ),
                   onTap: () {
@@ -589,3 +589,4 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
           );
   }
 }
+

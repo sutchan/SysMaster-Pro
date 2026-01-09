@@ -1,22 +1,22 @@
-// 文件名: performance_data.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-01
-// 作者: Sut
-// 描述: 性能数据相关模型，包括CPU、内存、磁盘和网络性能数据
+﻿// 鏂囦欢鍚? performance_data.dart
+// 鐗堟湰: 1.0.8
+// 鏇存柊鏃ユ湡: 2025-12-01
+// 浣滆€? Sut
+// 鎻忚堪: 鎬ц兘鏁版嵁鐩稿叧妯″瀷锛屽寘鎷珻PU銆佸唴瀛樸€佺鐩樺拰缃戠粶鎬ц兘鏁版嵁
 
-// CPU性能数据模型
+// CPU鎬ц兘鏁版嵁妯″瀷
 class CpuPerformanceData {
-  // CPU使用率百分比
+  // CPU浣跨敤鐜囩櫨鍒嗘瘮
   final double usage;
-  // 各个核心的使用率
+  // 鍚勪釜鏍稿績鐨勪娇鐢ㄧ巼
   final List<double> coreUsages;
-  // CPU温度（摄氏度）
+  // CPU娓╁害锛堟憚姘忓害锛?
   final double temperature;
-  // CPU频率（Hz）
+  // CPU棰戠巼锛圚z锛?
   final int frequency;
-  // 数据收集开始时间
+  // 鏁版嵁鏀堕泦寮€濮嬫椂闂?
   final DateTime startTime;
-  // 数据收集时间戳
+  // 鏁版嵁鏀堕泦鏃堕棿鎴?
   final DateTime timestamp;
 
   CpuPerformanceData({
@@ -29,23 +29,23 @@ class CpuPerformanceData {
   });
 }
 
-// 内存性能数据模型
+// 鍐呭瓨鎬ц兘鏁版嵁妯″瀷
 class MemoryPerformanceData {
-  // 总物理内存（字节）
+  // 鎬荤墿鐞嗗唴瀛橈紙瀛楄妭锛?
   final int totalPhysical;
-  // 已使用物理内存（字节）
+  // 宸蹭娇鐢ㄧ墿鐞嗗唴瀛橈紙瀛楄妭锛?
   final int usedPhysical;
-  // 可用物理内存（字节）
+  // 鍙敤鐗╃悊鍐呭瓨锛堝瓧鑺傦級
   final int availablePhysical;
-  // 总虚拟内存（字节）
+  // 鎬昏櫄鎷熷唴瀛橈紙瀛楄妭锛?
   final int totalVirtual;
-  // 已使用虚拟内存（字节）
+  // 宸蹭娇鐢ㄨ櫄鎷熷唴瀛橈紙瀛楄妭锛?
   final int usedVirtual;
-  // 可用虚拟内存（字节）
+  // 鍙敤铏氭嫙鍐呭瓨锛堝瓧鑺傦級
   final int availableVirtual;
-  // 内存使用率百分比
+  // 鍐呭瓨浣跨敤鐜囩櫨鍒嗘瘮
   final double usage;
-  // 数据收集时间戳
+  // 鏁版嵁鏀堕泦鏃堕棿鎴?
   final DateTime timestamp;
 
   MemoryPerformanceData({
@@ -60,19 +60,19 @@ class MemoryPerformanceData {
   });
 }
 
-// 磁盘性能数据模型
+// 纾佺洏鎬ц兘鏁版嵁妯″瀷
 class DiskPerformanceData {
-  // 驱动器盘符（例如：C:）
+  // 椹卞姩鍣ㄧ洏绗︼紙渚嬪锛欳:锛?
   final String driveLetter;
-  // 磁盘读取速度（MB/秒）
+  // 纾佺洏璇诲彇閫熷害锛圡B/绉掞級
   final double readSpeed;
-  // 磁盘写入速度（MB/秒）
+  // 纾佺洏鍐欏叆閫熷害锛圡B/绉掞級
   final double writeSpeed;
-  // 每秒输入输出操作数
+  // 姣忕杈撳叆杈撳嚭鎿嶄綔鏁?
   final int iops;
-  // 磁盘使用率百分比
+  // 纾佺洏浣跨敤鐜囩櫨鍒嗘瘮
   final double utilization;
-  // 数据收集时间戳
+  // 鏁版嵁鏀堕泦鏃堕棿鎴?
   final DateTime timestamp;
 
   DiskPerformanceData({
@@ -85,17 +85,17 @@ class DiskPerformanceData {
   });
 }
 
-// 网络性能数据模型
+// 缃戠粶鎬ц兘鏁版嵁妯″瀷
 class NetworkPerformanceData {
-  // 网络接口名称
+  // 缃戠粶鎺ュ彛鍚嶇О
   final String interfaceName;
-  // 网络下载速度（MB/秒）
+  // 缃戠粶涓嬭浇閫熷害锛圡B/绉掞級
   final double downloadSpeed;
-  // 网络上传速度（MB/秒）
+  // 缃戠粶涓婁紶閫熷害锛圡B/绉掞級
   final double uploadSpeed;
-  // 网络使用率百分比
+  // 缃戠粶浣跨敤鐜囩櫨鍒嗘瘮
   final double utilization;
-  // 数据收集时间戳
+  // 鏁版嵁鏀堕泦鏃堕棿鎴?
   final DateTime timestamp;
 
   NetworkPerformanceData({
@@ -107,19 +107,19 @@ class NetworkPerformanceData {
   });
 }
 
-// 系统性能概览模型
+// 绯荤粺鎬ц兘姒傝妯″瀷
 class SystemPerformanceOverview {
-  // CPU性能数据
+  // CPU鎬ц兘鏁版嵁
   final CpuPerformanceData cpu;
-  // 内存性能数据
+  // 鍐呭瓨鎬ц兘鏁版嵁
   final MemoryPerformanceData memory;
-  // 磁盘性能数据列表
+  // 纾佺洏鎬ц兘鏁版嵁鍒楄〃
   final List<DiskPerformanceData> disks;
-  // 网络性能数据列表
+  // 缃戠粶鎬ц兘鏁版嵁鍒楄〃
   final List<NetworkPerformanceData> networks;
-  // 数据收集开始时间
+  // 鏁版嵁鏀堕泦寮€濮嬫椂闂?
   final DateTime startTime;
-  // 数据收集时间戳
+  // 鏁版嵁鏀堕泦鏃堕棿鎴?
   final DateTime timestamp;
 
   SystemPerformanceOverview({
@@ -132,15 +132,15 @@ class SystemPerformanceOverview {
   });
 }
 
-// 性能历史数据模型
+// 鎬ц兘鍘嗗彶鏁版嵁妯″瀷
 class PerformanceHistoryData {
-  // 性能数据类型
+  // 鎬ц兘鏁版嵁绫诲瀷
   final PerformanceDataType type;
-  // 性能数据点列表
+  // 鎬ц兘鏁版嵁鐐瑰垪琛?
   final List<PerformanceDataPoint> dataPoints;
-  // 数据收集间隔（秒）
+  // 鏁版嵁鏀堕泦闂撮殧锛堢锛?
   final int interval;
-  // 历史数据的时间范围
+  // 鍘嗗彶鏁版嵁鐨勬椂闂磋寖鍥?
   final Duration timeRange;
 
   PerformanceHistoryData({
@@ -151,33 +151,28 @@ class PerformanceHistoryData {
   });
 }
 
-// 性能数据类型枚举
+// 鎬ц兘鏁版嵁绫诲瀷鏋氫妇
 enum PerformanceDataType {
-  cpu, // CPU性能
-  memory, // 内存性能
-  diskRead, // 磁盘读取
-  diskWrite, // 磁盘写入
-  networkDownload, // 网络下载
-  networkUpload, // 网络上传
-  gpu, // GPU性能
+  cpu, // CPU鎬ц兘
+  memory, // 鍐呭瓨鎬ц兘
+  diskRead, // 纾佺洏璇诲彇
+  diskWrite, // 纾佺洏鍐欏叆
+  networkDownload, // 缃戠粶涓嬭浇
+  networkUpload, // 缃戠粶涓婁紶
+  gpu, // GPU鎬ц兘
 }
 
-// GPU性能数据模型
+// GPU鎬ц兘鏁版嵁妯″瀷
 class GpuPerformanceData {
-  // GPU使用率百分比
+  // GPU浣跨敤鐜囩櫨鍒嗘瘮
   final double usage;
-  // GPU温度（摄氏度）
-  final double temperature;
-  // GPU频率（Hz）
-  final int frequency;
-  // 显存总容量（字节）
-  final int totalMemory;
-  // 已使用显存（字节）
-  final int usedMemory;
-  // 可用显存（字节）
+  // GPU娓╁害锛堟憚姘忓害锛?  final double temperature;
+  // GPU棰戠巼锛圚z锛?  final int frequency;
+  // 鏄惧瓨鎬诲閲忥紙瀛楄妭锛?  final int totalMemory;
+  // 宸蹭娇鐢ㄦ樉瀛橈紙瀛楄妭锛?  final int usedMemory;
+  // 鍙敤鏄惧瓨锛堝瓧鑺傦級
   final int availableMemory;
-  // 数据收集时间戳
-  final DateTime timestamp;
+  // 鏁版嵁鏀堕泦鏃堕棿鎴?  final DateTime timestamp;
 
   GpuPerformanceData({
     required this.usage,
@@ -190,11 +185,11 @@ class GpuPerformanceData {
   });
 }
 
-// 性能数据点模型
+// 鎬ц兘鏁版嵁鐐规ā鍨?
 class PerformanceDataPoint {
-  // 数据值
+  // 鏁版嵁鍊?
   final double value;
-  // 数据时间戳
+  // 鏁版嵁鏃堕棿鎴?
   final DateTime timestamp;
 
   PerformanceDataPoint({
@@ -203,15 +198,15 @@ class PerformanceDataPoint {
   });
 }
 
-// 系统负载数据模型
+// 绯荤粺璐熻浇鏁版嵁妯″瀷
 class SystemLoad {
-  // 1分钟系统平均负载
+  // 1鍒嗛挓绯荤粺骞冲潎璐熻浇
   final double load1m;
-  // 5分钟系统平均负载
+  // 5鍒嗛挓绯荤粺骞冲潎璐熻浇
   final double load5m;
-  // 15分钟系统平均负载
+  // 15鍒嗛挓绯荤粺骞冲潎璐熻浇
   final double load15m;
-  // 数据收集时间戳
+  // 鏁版嵁鏀堕泦鏃堕棿鎴?
   final DateTime timestamp;
 
   SystemLoad({
@@ -221,3 +216,4 @@ class SystemLoad {
     required this.timestamp,
   });
 }
+

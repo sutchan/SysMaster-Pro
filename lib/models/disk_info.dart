@@ -1,24 +1,24 @@
-// 文件名: disk_info.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-04
-// 作者: Sut
-// 描述: 磁盘信息相关数据类型，包括磁盘基本信息、性能数据、分区信息等
+﻿// 鏂囦欢鍚? disk_info.dart
+// 鐗堟湰: 1.0.8
+// 鏇存柊鏃ユ湡: 2025-12-04
+// 浣滆€? Sut
+// 鎻忚堪: 纾佺洏淇℃伅鐩稿叧鏁版嵁绫诲瀷锛屽寘鎷鐩樺熀鏈俊鎭€佹€ц兘鏁版嵁銆佸垎鍖轰俊鎭瓑
 
-// 磁盘基本信息类
+// 纾佺洏鍩烘湰淇℃伅绫?
 class DiskInfo {
-  // 驱动器盘符
+  // 椹卞姩鍣ㄧ洏绗?
   final String driveLetter;
-  // 磁盘名称
+  // 纾佺洏鍚嶇О
   final String name;
-  // 文件系统类型
+  // 鏂囦欢绯荤粺绫诲瀷
   final String fileSystem;
-  // 总容量(字节)
+  // 鎬诲閲?瀛楄妭)
   final int totalSize;
-  // 已使用容量(字节)
+  // 宸蹭娇鐢ㄥ閲?瀛楄妭)
   final int usedSize;
-  // 可用容量(字节)
+  // 鍙敤瀹归噺(瀛楄妭)
   final int freeSize;
-  // 使用率百分比
+  // 浣跨敤鐜囩櫨鍒嗘瘮
   final double usagePercent;
 
   DiskInfo({
@@ -31,40 +31,40 @@ class DiskInfo {
   }) : usagePercent = totalSize > 0 ? (usedSize / totalSize) * 100 : 0;
 }
 
-// 磁盘类型枚举
+// 纾佺洏绫诲瀷鏋氫妇
 enum DiskType {
-  hdd, // 机械硬盘
-  ssd, // 固态硬盘
-  hybrid, // 混合硬盘
-  usb, // USB存储设备
-  network, // 网络驱动器
-  virtual, // 虚拟磁盘
-  unknown, // 未知类型
+  hdd, // 鏈烘纭洏
+  ssd, // 鍥烘€佺‖鐩?
+  hybrid, // 娣峰悎纭洏
+  usb, // USB瀛樺偍璁惧
+  network, // 缃戠粶椹卞姩鍣?
+  virtual, // 铏氭嫙纾佺洏
+  unknown, // 鏈煡绫诲瀷
 }
 
-// 磁盘状态枚举
+// 纾佺洏鐘舵€佹灇涓?
 enum DiskStatus {
-  healthy, // 健康
-  warning, // 警告
-  error, // 错误
-  unknown, // 未知状态
+  healthy, // 鍋ュ悍
+  warning, // 璀﹀憡
+  error, // 閿欒
+  unknown, // 鏈煡鐘舵€?
 }
 
-// 磁盘性能信息类
+// 纾佺洏鎬ц兘淇℃伅绫?
 class DiskPerformanceInfo {
-  // 驱动器盘符
+  // 椹卞姩鍣ㄧ洏绗?
   final String driveLetter;
-  // 读取速度(MB/s)
+  // 璇诲彇閫熷害(MB/s)
   final double readSpeed;
-  // 写入速度(MB/s)
+  // 鍐欏叆閫熷害(MB/s)
   final double writeSpeed;
-  // IOPS(每秒输入输出操作数)
+  // IOPS(姣忕杈撳叆杈撳嚭鎿嶄綔鏁?
   final int iops;
-  // 使用率百分比
+  // 浣跨敤鐜囩櫨鍒嗘瘮
   final double utilization;
-  // 平均读取延迟(毫秒)
+  // 骞冲潎璇诲彇寤惰繜(姣)
   final double avgReadLatency;
-  // 平均写入延迟(毫秒)
+  // 骞冲潎鍐欏叆寤惰繜(姣)
   final double avgWriteLatency;
 
   DiskPerformanceInfo({
@@ -78,21 +78,21 @@ class DiskPerformanceInfo {
   });
 }
 
-// 磁盘分区信息类
+// 纾佺洏鍒嗗尯淇℃伅绫?
 class DiskPartition {
-  // 驱动器盘符
+  // 椹卞姩鍣ㄧ洏绗?
   final String driveLetter;
-  // 卷标名称
+  // 鍗锋爣鍚嶇О
   final String volumeName;
-  // 文件系统类型
+  // 鏂囦欢绯荤粺绫诲瀷
   final String fileSystem;
-  // 总容量(字节)
+  // 鎬诲閲?瀛楄妭)
   final int totalSize;
-  // 已使用容量(字节)
+  // 宸蹭娇鐢ㄥ閲?瀛楄妭)
   final int usedSize;
-  // 可用容量(字节)
+  // 鍙敤瀹归噺(瀛楄妭)
   final int freeSize;
-  // 分区类型
+  // 鍒嗗尯绫诲瀷
   final PartitionType type;
 
   DiskPartition({
@@ -106,25 +106,25 @@ class DiskPartition {
   });
 }
 
-// 分区类型枚举
+// 鍒嗗尯绫诲瀷鏋氫妇
 enum PartitionType {
-  primary, // 主分区
-  extended, // 扩展分区
-  logical, // 逻辑分区
-  recovery, // 恢复分区
-  system, // 系统分区
-  unknown, // 未知类型
+  primary, // 涓诲垎鍖?
+  extended, // 鎵╁睍鍒嗗尯
+  logical, // 閫昏緫鍒嗗尯
+  recovery, // 鎭㈠鍒嗗尯
+  system, // 绯荤粺鍒嗗尯
+  unknown, // 鏈煡绫诲瀷
 }
 
-// 大文件信息类
+// 澶ф枃浠朵俊鎭被
 class LargeFile {
-  // 文件路径
+  // 鏂囦欢璺緞
   final String path;
-  // 文件名
+  // 鏂囦欢鍚?
   final String name;
-  // 文件大小(字节)
+  // 鏂囦欢澶у皬(瀛楄妭)
   final int size;
-  // 修改时间
+  // 淇敼鏃堕棿
   final DateTime modifiedTime;
 
   LargeFile({
@@ -135,19 +135,19 @@ class LargeFile {
   });
 }
 
-// 目录大小信息类
+// 鐩綍澶у皬淇℃伅绫?
 class DirectorySizeInfo {
-  // 目录路径
+  // 鐩綍璺緞
   final String path;
-  // 目录名称
+  // 鐩綍鍚嶇О
   final String name;
-  // 目录大小(字节)
+  // 鐩綍澶у皬(瀛楄妭)
   final int size;
-  // 子目录数量
+  // 瀛愮洰褰曟暟閲?
   final int subdirectoryCount;
-  // 文件数量
+  // 鏂囦欢鏁伴噺
   final int fileCount;
-  // 子目录列表
+  // 瀛愮洰褰曞垪琛?
   final List<DirectorySizeInfo> children;
 
   DirectorySizeInfo({
@@ -160,13 +160,13 @@ class DirectorySizeInfo {
   });
 }
 
-// 重复文件组类
+// 閲嶅鏂囦欢缁勭被
 class DuplicateFileGroup {
-  // 文件大小(字节)
+  // 鏂囦欢澶у皬(瀛楄妭)
   final int size;
-  // 文件哈希值
+  // 鏂囦欢鍝堝笇鍊?
   final String hash;
-  // 重复文件列表
+  // 閲嶅鏂囦欢鍒楄〃
   final List<LargeFile> files;
 
   DuplicateFileGroup({
@@ -176,17 +176,17 @@ class DuplicateFileGroup {
   });
 }
 
-// 文件类型分布类
+// 鏂囦欢绫诲瀷鍒嗗竷绫?
 class FileTypeDistribution {
-  // 文件扩展名
+  // 鏂囦欢鎵╁睍鍚?
   final String extension;
-  // 文件类型描述
+  // 鏂囦欢绫诲瀷鎻忚堪
   final String description;
-  // 总大小(字节)
+  // 鎬诲ぇ灏?瀛楄妭)
   final int totalSize;
-  // 文件数量
+  // 鏂囦欢鏁伴噺
   final int count;
-  // 文件类型分类
+  // 鏂囦欢绫诲瀷鍒嗙被
   final FileTypeCategory category;
 
   FileTypeDistribution({
@@ -198,14 +198,15 @@ class FileTypeDistribution {
   });
 }
 
-// 文件类型分类枚举
+// 鏂囦欢绫诲瀷鍒嗙被鏋氫妇
 enum FileTypeCategory {
-  document, // 文档
-  image, // 图片
-  video, // 视频
-  audio, // 音频
-  archive, // 压缩文件
-  executable, // 可执行文件
-  system, // 系统文件
-  other, // 其他文件
+  document, // 鏂囨。
+  image, // 鍥剧墖
+  video, // 瑙嗛
+  audio, // 闊抽
+  archive, // 鍘嬬缉鏂囦欢
+  executable, // 鍙墽琛屾枃浠?
+  system, // 绯荤粺鏂囦欢
+  other, // 鍏朵粬鏂囦欢
 }
+

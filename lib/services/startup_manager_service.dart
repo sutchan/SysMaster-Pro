@@ -1,24 +1,24 @@
-// 文件名:startup_manager_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-07 18:37
-// 作者: Sut
-// 描述: 启动项管理服务, 用于管理Windows系统启动项
+﻿// 鏂囦欢鍚?startup_manager_service.dart
+// 鐗堟湰: 1.1.0
+// 鏇存柊鏃ユ湡: 2026-01-07 18:37
+// 浣滆€? Sut
+// 鎻忚堪: 鍚姩椤圭鐞嗘湇鍔? 鐢ㄤ簬绠＄悊Windows绯荤粺鍚姩椤?
 import 'dart:async';
 import 'dart:io';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
 import 'package:process_run/process_run.dart';
 
-// 启动项管理服务, 用于管理Windows系统启动项
-// 实现浜嗗崟渚嬫寮? 提供启动椤圭殑鑾峰彇銆佸惎鐢佺鐢佹坊鍔犮佸垹闄瓑鍔熻兘
+// 鍚姩椤圭鐞嗘湇鍔? 鐢ㄤ簬绠＄悊Windows绯荤粺鍚姩椤?
+// 瀹炵幇娴滃棗宕熸笟瀣? 鎻愪緵鍚姩妞ゅ湱娈戦懢宄板絿閵嗕礁鎯庨悽浣洪悽浣瑰潑閸旂姰浣稿灩闂勭搼閸旂喕鍏?
 class StartupManagerService {
   static final StartupManagerService _instance =
       StartupManagerService._internal();
-  // 工厂构造函数, 返回单例实例
+  // 宸ュ巶鏋勯€犲嚱鏁? 杩斿洖鍗曚緥瀹炰緥
   factory StartupManagerService() {
     return _instance;
   }
-  // 私有构造函数
+  // 绉佹湁鏋勯€犲嚱鏁?
   StartupManagerService._internal();
   final LogManager _logManager = LogManager();
   // Get startup applications from Windows registry
@@ -352,3 +352,4 @@ class StartupManagerService {
     return [commandLine, ''];
   }
 }
+

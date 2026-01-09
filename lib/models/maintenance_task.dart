@@ -1,42 +1,42 @@
-// 文件名: maintenance_task.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-14
-// 作者: Sut
-// 描述: 维护任务相关数据类型，包括任务定义、调度规则、执行结果等
+﻿// 鏂囦欢鍚? maintenance_task.dart
+// 鐗堟湰: 1.0.8
+// 鏇存柊鏃ユ湡: 2025-12-14
+// 浣滆€? Sut
+// 鎻忚堪: 缁存姢浠诲姟鐩稿叧鏁版嵁绫诲瀷锛屽寘鎷换鍔″畾涔夈€佽皟搴﹁鍒欍€佹墽琛岀粨鏋滅瓑
 
 import 'dart:core';
 
-// 维护任务类型
+// 缁存姢浠诲姟绫诲瀷
 class MaintenanceTask {
-  // 任务ID
+  // 浠诲姟ID
   final String id;
-  // 任务名称
+  // 浠诲姟鍚嶇О
   final String name;
-  // 任务描述
+  // 浠诲姟鎻忚堪
   final String description;
-  // 任务类型
+  // 浠诲姟绫诲瀷
   final TaskType type;
-  // 任务执行参数
+  // 浠诲姟鎵ц鍙傛暟
   final Map<String, dynamic> parameters;
-  // 任务调度规则
+  // 浠诲姟璋冨害瑙勫垯
   final TaskSchedule schedule;
-  // 任务优先级
+  // 浠诲姟浼樺厛绾?
   final TaskPriority priority;
-  // 任务状态
+  // 浠诲姟鐘舵€?
   final TaskStatus status;
-  // 依赖的任务ID列表
+  // 渚濊禆鐨勪换鍔D鍒楄〃
   final List<String> dependencies;
-  // 创建时间
+  // 鍒涘缓鏃堕棿
   final DateTime createdAt;
-  // 最后更新时间
+  // 鏈€鍚庢洿鏂版椂闂?
   final DateTime updatedAt;
-  // 最后执行时间
+  // 鏈€鍚庢墽琛屾椂闂?
   final DateTime? lastExecutedAt;
-  // 执行次数
+  // 鎵ц娆℃暟
   final int executionCount;
-  // 成功执行次数
+  // 鎴愬姛鎵ц娆℃暟
   final int successCount;
-  // 错误执行次数
+  // 閿欒鎵ц娆℃暟
   final int failureCount;
 
   MaintenanceTask({
@@ -57,7 +57,7 @@ class MaintenanceTask {
     this.failureCount = 0,
   });
 
-  // 从JSON创建MaintenanceTask实例
+  // 浠嶫SON鍒涘缓MaintenanceTask瀹炰緥
   factory MaintenanceTask.fromJson(Map<String, dynamic> json) {
     return MaintenanceTask(
       id: json['id'] as String,
@@ -80,7 +80,7 @@ class MaintenanceTask {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -102,7 +102,7 @@ class MaintenanceTask {
   }
 }
 
-// 解析调度规则
+// 瑙ｆ瀽璋冨害瑙勫垯
 TaskSchedule _parseSchedule(Map<String, dynamic> json) {
   final type = ScheduleType.values.byName(json['type'] as String);
 
@@ -122,7 +122,7 @@ TaskSchedule _parseSchedule(Map<String, dynamic> json) {
   }
 }
 
-// 序列化调度规则
+// 搴忓垪鍖栬皟搴﹁鍒?
 Map<String, dynamic> _serializeSchedule(TaskSchedule schedule) {
   if (schedule is OneTimeSchedule) {
     return schedule.toJson();
@@ -142,21 +142,21 @@ Map<String, dynamic> _serializeSchedule(TaskSchedule schedule) {
   }
 }
 
-// 任务创建请求
+// 浠诲姟鍒涘缓璇锋眰
 class TaskCreateRequest {
-  // 任务名称
+  // 浠诲姟鍚嶇О
   final String name;
-  // 任务描述
+  // 浠诲姟鎻忚堪
   final String description;
-  // 任务类型
+  // 浠诲姟绫诲瀷
   final TaskType type;
-  // 任务执行参数
+  // 浠诲姟鎵ц鍙傛暟
   final Map<String, dynamic> parameters;
-  // 任务调度规则
+  // 浠诲姟璋冨害瑙勫垯
   final TaskSchedule schedule;
-  // 任务优先级
+  // 浠诲姟浼樺厛绾?
   final TaskPriority priority;
-  // 依赖的任务ID列表
+  // 渚濊禆鐨勪换鍔D鍒楄〃
   final List<String> dependencies;
 
   TaskCreateRequest({
@@ -169,7 +169,7 @@ class TaskCreateRequest {
     this.dependencies = const [],
   });
 
-  // 从JSON创建TaskCreateRequest实例
+  // 浠嶫SON鍒涘缓TaskCreateRequest瀹炰緥
   factory TaskCreateRequest.fromJson(Map<String, dynamic> json) {
     return TaskCreateRequest(
       name: json['name'] as String,
@@ -183,7 +183,7 @@ class TaskCreateRequest {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'name': name,
@@ -197,21 +197,21 @@ class TaskCreateRequest {
   }
 }
 
-// 任务更新请求
+// 浠诲姟鏇存柊璇锋眰
 class TaskUpdateRequest {
-  // 任务名称
+  // 浠诲姟鍚嶇О
   final String? name;
-  // 任务描述
+  // 浠诲姟鎻忚堪
   final String? description;
-  // 任务执行参数
+  // 浠诲姟鎵ц鍙傛暟
   final Map<String, dynamic>? parameters;
-  // 任务调度规则
+  // 浠诲姟璋冨害瑙勫垯
   final TaskSchedule? schedule;
-  // 任务优先级
+  // 浠诲姟浼樺厛绾?
   final TaskPriority? priority;
-  // 任务状态
+  // 浠诲姟鐘舵€?
   final TaskStatus? status;
-  // 依赖的任务ID列表
+  // 渚濊禆鐨勪换鍔D鍒楄〃
   final List<String>? dependencies;
 
   TaskUpdateRequest({
@@ -224,7 +224,7 @@ class TaskUpdateRequest {
     this.dependencies,
   });
 
-  // 从JSON创建TaskUpdateRequest实例
+  // 浠嶫SON鍒涘缓TaskUpdateRequest瀹炰緥
   factory TaskUpdateRequest.fromJson(Map<String, dynamic> json) {
     return TaskUpdateRequest(
       name: json['name'] as String?,
@@ -245,7 +245,7 @@ class TaskUpdateRequest {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'name': name,
@@ -259,19 +259,19 @@ class TaskUpdateRequest {
   }
 }
 
-// 任务过滤条件
+// 浠诲姟杩囨护鏉′欢
 class TaskFilter {
-  // 任务类型
+  // 浠诲姟绫诲瀷
   final TaskType? type;
-  // 任务状态
+  // 浠诲姟鐘舵€?
   final TaskStatus? status;
-  // 任务优先级
+  // 浠诲姟浼樺厛绾?
   final TaskPriority? priority;
-  // 关键词搜索
+  // 鍏抽敭璇嶆悳绱?
   final String? keyword;
-  // 开始创建时间
+  // 寮€濮嬪垱寤烘椂闂?
   final DateTime? createdAtFrom;
-  // 结束创建时间
+  // 缁撴潫鍒涘缓鏃堕棿
   final DateTime? createdAtTo;
 
   TaskFilter({
@@ -283,7 +283,7 @@ class TaskFilter {
     this.createdAtTo,
   });
 
-  // 从JSON创建TaskFilter实例
+  // 浠嶫SON鍒涘缓TaskFilter瀹炰緥
   factory TaskFilter.fromJson(Map<String, dynamic> json) {
     return TaskFilter(
       type: json['type'] != null
@@ -305,7 +305,7 @@ class TaskFilter {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'type': type?.name,
@@ -318,25 +318,25 @@ class TaskFilter {
   }
 }
 
-// 任务执行结果
+// 浠诲姟鎵ц缁撴灉
 class TaskExecutionResult {
-  // 执行ID
+  // 鎵цID
   final String executionId;
-  // 任务ID
+  // 浠诲姟ID
   final String taskId;
-  // 执行状态
+  // 鎵ц鐘舵€?
   final ExecutionStatus status;
-  // 执行开始时间
+  // 鎵ц寮€濮嬫椂闂?
   final DateTime startTime;
-  // 执行结束时间
+  // 鎵ц缁撴潫鏃堕棿
   final DateTime endTime;
-  // 执行耗时
+  // 鎵ц鑰楁椂
   final Duration duration;
-  // 执行结果数据
+  // 鎵ц缁撴灉鏁版嵁
   final Map<String, dynamic> resultData;
-  // 执行日志
+  // 鎵ц鏃ュ織
   final List<ExecutionLog> logs;
-  // 错误信息（如果执行失败）
+  // 閿欒淇℃伅锛堝鏋滄墽琛屽け璐ワ級
   final String? errorMessage;
 
   TaskExecutionResult({
@@ -351,7 +351,7 @@ class TaskExecutionResult {
     this.errorMessage,
   });
 
-  // 从JSON创建TaskExecutionResult实例
+  // 浠嶫SON鍒涘缓TaskExecutionResult瀹炰緥
   factory TaskExecutionResult.fromJson(Map<String, dynamic> json) {
     return TaskExecutionResult(
       executionId: json['executionId'] as String,
@@ -368,7 +368,7 @@ class TaskExecutionResult {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'executionId': executionId,
@@ -384,23 +384,23 @@ class TaskExecutionResult {
   }
 }
 
-// 任务执行历史
+// 浠诲姟鎵ц鍘嗗彶
 class TaskExecutionHistory {
-  // 执行ID
+  // 鎵цID
   final String executionId;
-  // 任务ID
+  // 浠诲姟ID
   final String taskId;
-  // 任务名称
+  // 浠诲姟鍚嶇О
   final String taskName;
-  // 执行状态
+  // 鎵ц鐘舵€?
   final ExecutionStatus status;
-  // 执行开始时间
+  // 鎵ц寮€濮嬫椂闂?
   final DateTime startTime;
-  // 执行结束时间
+  // 鎵ц缁撴潫鏃堕棿
   final DateTime endTime;
-  // 执行耗时
+  // 鎵ц鑰楁椂
   final Duration duration;
-  // 执行结果摘要
+  // 鎵ц缁撴灉鎽樿
   final String resultSummary;
 
   TaskExecutionHistory({
@@ -414,7 +414,7 @@ class TaskExecutionHistory {
     required this.resultSummary,
   });
 
-  // 从JSON创建TaskExecutionHistory实例
+  // 浠嶫SON鍒涘缓TaskExecutionHistory瀹炰緥
   factory TaskExecutionHistory.fromJson(Map<String, dynamic> json) {
     return TaskExecutionHistory(
       executionId: json['executionId'] as String,
@@ -428,7 +428,7 @@ class TaskExecutionHistory {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'executionId': executionId,
@@ -443,15 +443,15 @@ class TaskExecutionHistory {
   }
 }
 
-// 任务执行日志
+// 浠诲姟鎵ц鏃ュ織
 class ExecutionLog {
-  // 日志时间
+  // 鏃ュ織鏃堕棿
   final DateTime timestamp;
-  // 日志级别
+  // 鏃ュ織绾у埆
   final LogLevel level;
-  // 日志消息
+  // 鏃ュ織娑堟伅
   final String message;
-  // 日志详情
+  // 鏃ュ織璇︽儏
   final String? details;
 
   ExecutionLog({
@@ -461,7 +461,7 @@ class ExecutionLog {
     this.details,
   });
 
-  // 从JSON创建ExecutionLog实例
+  // 浠嶫SON鍒涘缓ExecutionLog瀹炰緥
   factory ExecutionLog.fromJson(Map<String, dynamic> json) {
     return ExecutionLog(
       timestamp: DateTime.parse(json['timestamp'] as String),
@@ -471,7 +471,7 @@ class ExecutionLog {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'timestamp': timestamp.toIso8601String(),
@@ -482,75 +482,75 @@ class ExecutionLog {
   }
 }
 
-// 任务类型枚举
+// 浠诲姟绫诲瀷鏋氫妇
 enum TaskType {
-  // 系统清理任务
+  // 绯荤粺娓呯悊浠诲姟
   systemCleanup,
-  // 内存优化任务
+  // 鍐呭瓨浼樺寲浠诲姟
   memoryOptimization,
-  // 磁盘碎片整理任务
+  // 纾佺洏纰庣墖鏁寸悊浠诲姟
   diskDefragmentation,
-  // 系统更新检查任务
+  // 绯荤粺鏇存柊妫€鏌ヤ换鍔?
   systemUpdateCheck,
-  // 自定义脚本执行任务
+  // 鑷畾涔夎剼鏈墽琛屼换鍔?
   customScript,
 }
 
-// 任务优先级枚举
+// 浠诲姟浼樺厛绾ф灇涓?
 enum TaskPriority {
-  // 低优先级
+  // 浣庝紭鍏堢骇
   low,
-  // 普通优先级
+  // 鏅€氫紭鍏堢骇
   normal,
-  // 高优先级
+  // 楂樹紭鍏堢骇
   high,
-  // 实时优先级
+  // 瀹炴椂浼樺厛绾?
   realtime,
 }
 
-// 任务状态枚举
+// 浠诲姟鐘舵€佹灇涓?
 enum TaskStatus {
-  // 已禁用
+  // 宸茬鐢?
   disabled,
-  // 已启用
+  // 宸插惎鐢?
   enabled,
-  // 已删除
+  // 宸插垹闄?
   deleted,
 }
 
-// 执行状态枚举
+// 鎵ц鐘舵€佹灇涓?
 enum ExecutionStatus {
-  // 执行中
+  // 鎵ц涓?
   running,
-  // 执行成功
+  // 鎵ц鎴愬姛
   succeeded,
-  // 执行失败
+  // 鎵ц澶辫触
   failed,
-  // 已取消
+  // 宸插彇娑?
   canceled,
-  // 已超时
+  // 宸茶秴鏃?
   timedOut,
 }
 
-// 日志级别枚举
+// 鏃ュ織绾у埆鏋氫妇
 enum LogLevel {
-  // 调试信息
+  // 璋冭瘯淇℃伅
   debug,
-  // 日志信息
+  // 鏃ュ織淇℃伅
   info,
-  // 警告信息
+  // 璀﹀憡淇℃伅
   warning,
-  // 错误信息
+  // 閿欒淇℃伅
   error,
-  // 致命错误
+  // 鑷村懡閿欒
   critical,
 }
 
-// 任务调度规则抽象类
+// 浠诲姟璋冨害瑙勫垯鎶借薄绫?
 abstract class TaskSchedule {
-  // 调度类型
+  // 璋冨害绫诲瀷
   final ScheduleType type;
-  // 调度描述
+  // 璋冨害鎻忚堪
   final String description;
 
   TaskSchedule({
@@ -559,26 +559,26 @@ abstract class TaskSchedule {
   });
 }
 
-// 一次性执行调度
+// 涓€娆℃€ф墽琛岃皟搴?
 class OneTimeSchedule extends TaskSchedule {
-  // 执行时间
+  // 鎵ц鏃堕棿
   final DateTime executeAt;
 
   OneTimeSchedule({
     required this.executeAt,
   }) : super(
           type: ScheduleType.oneTime,
-          description: '一次性执行: $executeAt',
+          description: '涓€娆℃€ф墽琛? $executeAt',
         );
 
-  // 从JSON创建OneTimeSchedule实例
+  // 浠嶫SON鍒涘缓OneTimeSchedule瀹炰緥
   factory OneTimeSchedule.fromJson(Map<String, dynamic> json) {
     return OneTimeSchedule(
       executeAt: DateTime.parse(json['executeAt'] as String),
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'type': type.name,
@@ -587,13 +587,13 @@ class OneTimeSchedule extends TaskSchedule {
   }
 }
 
-// 每日执行调度
+// 姣忔棩鎵ц璋冨害
 class DailySchedule extends TaskSchedule {
-  // 执行时间（小时）
+  // 鎵ц鏃堕棿锛堝皬鏃讹級
   final int hour;
-  // 执行时间（分钟）
+  // 鎵ц鏃堕棿锛堝垎閽燂級
   final int minute;
-  // 执行时间（秒）
+  // 鎵ц鏃堕棿锛堢锛?
   final int second;
 
   DailySchedule({
@@ -602,10 +602,10 @@ class DailySchedule extends TaskSchedule {
     this.second = 0,
   }) : super(
           type: ScheduleType.daily,
-          description: '每日执行: $hour:$minute:$second',
+          description: '姣忔棩鎵ц: $hour:$minute:$second',
         );
 
-  // 从JSON创建DailySchedule实例
+  // 浠嶫SON鍒涘缓DailySchedule瀹炰緥
   factory DailySchedule.fromJson(Map<String, dynamic> json) {
     return DailySchedule(
       hour: json['hour'] as int,
@@ -614,7 +614,7 @@ class DailySchedule extends TaskSchedule {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'type': type.name,
@@ -625,15 +625,15 @@ class DailySchedule extends TaskSchedule {
   }
 }
 
-// 每周执行调度
+// 姣忓懆鎵ц璋冨害
 class WeeklySchedule extends TaskSchedule {
-  // 执行星期几（0-6，表示星期日）
+  // 鎵ц鏄熸湡鍑狅紙0-6锛岃〃绀烘槦鏈熸棩锛?
   final List<int> weekdays;
-  // 执行时间（小时）
+  // 鎵ц鏃堕棿锛堝皬鏃讹級
   final int hour;
-  // 执行时间（分钟）
+  // 鎵ц鏃堕棿锛堝垎閽燂級
   final int minute;
-  // 执行时间（秒）
+  // 鎵ц鏃堕棿锛堢锛?
   final int second;
 
   WeeklySchedule({
@@ -643,10 +643,10 @@ class WeeklySchedule extends TaskSchedule {
     this.second = 0,
   }) : super(
           type: ScheduleType.weekly,
-          description: '每周执行: ${weekdays.join(', ')} $hour:$minute:$second',
+          description: '姣忓懆鎵ц: ${weekdays.join(', ')} $hour:$minute:$second',
         );
 
-  // 从JSON创建WeeklySchedule实例
+  // 浠嶫SON鍒涘缓WeeklySchedule瀹炰緥
   factory WeeklySchedule.fromJson(Map<String, dynamic> json) {
     return WeeklySchedule(
       weekdays: List<int>.from(json['weekdays'] as List),
@@ -656,7 +656,7 @@ class WeeklySchedule extends TaskSchedule {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'type': type.name,
@@ -668,15 +668,15 @@ class WeeklySchedule extends TaskSchedule {
   }
 }
 
-// 每月执行调度
+// 姣忔湀鎵ц璋冨害
 class MonthlySchedule extends TaskSchedule {
-  // 执行日期（1-31）
+  // 鎵ц鏃ユ湡锛?-31锛?
   final List<int> days;
-  // 执行时间（小时）
+  // 鎵ц鏃堕棿锛堝皬鏃讹級
   final int hour;
-  // 执行时间（分钟）
+  // 鎵ц鏃堕棿锛堝垎閽燂級
   final int minute;
-  // 执行时间（秒）
+  // 鎵ц鏃堕棿锛堢锛?
   final int second;
 
   MonthlySchedule({
@@ -686,10 +686,10 @@ class MonthlySchedule extends TaskSchedule {
     this.second = 0,
   }) : super(
           type: ScheduleType.monthly,
-          description: '每月执行: ${days.join(', ')} $hour:$minute:$second',
+          description: '姣忔湀鎵ц: ${days.join(', ')} $hour:$minute:$second',
         );
 
-  // 从JSON创建MonthlySchedule实例
+  // 浠嶫SON鍒涘缓MonthlySchedule瀹炰緥
   factory MonthlySchedule.fromJson(Map<String, dynamic> json) {
     return MonthlySchedule(
       days: List<int>.from(json['days'] as List),
@@ -699,7 +699,7 @@ class MonthlySchedule extends TaskSchedule {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'type': type.name,
@@ -711,13 +711,13 @@ class MonthlySchedule extends TaskSchedule {
   }
 }
 
-// 自定义间隔执行调度
+// 鑷畾涔夐棿闅旀墽琛岃皟搴?
 class IntervalSchedule extends TaskSchedule {
-  // 执行间隔（毫秒）
+  // 鎵ц闂撮殧锛堟绉掞級
   final int intervalMs;
-  // 开始执行时间
+  // 寮€濮嬫墽琛屾椂闂?
   final DateTime? startTime;
-  // 结束执行时间
+  // 缁撴潫鎵ц鏃堕棿
   final DateTime? endTime;
 
   IntervalSchedule({
@@ -726,10 +726,10 @@ class IntervalSchedule extends TaskSchedule {
     this.endTime,
   }) : super(
           type: ScheduleType.interval,
-          description: '间隔执行: ${intervalMs}ms',
+          description: '闂撮殧鎵ц: ${intervalMs}ms',
         );
 
-  // 从JSON创建IntervalSchedule实例
+  // 浠嶫SON鍒涘缓IntervalSchedule瀹炰緥
   factory IntervalSchedule.fromJson(Map<String, dynamic> json) {
     return IntervalSchedule(
       intervalMs: json['intervalMs'] as int,
@@ -742,7 +742,7 @@ class IntervalSchedule extends TaskSchedule {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'type': type.name,
@@ -753,11 +753,11 @@ class IntervalSchedule extends TaskSchedule {
   }
 }
 
-// 系统事件触发调度
+// 绯荤粺浜嬩欢瑙﹀彂璋冨害
 class SystemEventSchedule extends TaskSchedule {
-  // 触发事件类型
+  // 瑙﹀彂浜嬩欢绫诲瀷
   final SystemEventType eventType;
-  // 事件触发条件
+  // 浜嬩欢瑙﹀彂鏉′欢
   final Map<String, dynamic>? conditions;
 
   SystemEventSchedule({
@@ -765,10 +765,10 @@ class SystemEventSchedule extends TaskSchedule {
     this.conditions,
   }) : super(
           type: ScheduleType.systemEvent,
-          description: '系统事件触发: $eventType',
+          description: '绯荤粺浜嬩欢瑙﹀彂: $eventType',
         );
 
-  // 从JSON创建SystemEventSchedule实例
+  // 浠嶫SON鍒涘缓SystemEventSchedule瀹炰緥
   factory SystemEventSchedule.fromJson(Map<String, dynamic> json) {
     return SystemEventSchedule(
       eventType: SystemEventType.values.byName(json['eventType'] as String),
@@ -776,7 +776,7 @@ class SystemEventSchedule extends TaskSchedule {
     );
   }
 
-  // 转换为JSON格式
+  // 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
     return {
       'type': type.name,
@@ -786,32 +786,33 @@ class SystemEventSchedule extends TaskSchedule {
   }
 }
 
-// 调度类型枚举
+// 璋冨害绫诲瀷鏋氫妇
 enum ScheduleType {
-  // 一次性执行
+  // 涓€娆℃€ф墽琛?
   oneTime,
-  // 每日执行
+  // 姣忔棩鎵ц
   daily,
-  // 每周执行
+  // 姣忓懆鎵ц
   weekly,
-  // 每月执行
+  // 姣忔湀鎵ц
   monthly,
-  // 间隔执行
+  // 闂撮殧鎵ц
   interval,
-  // 系统事件触发
+  // 绯荤粺浜嬩欢瑙﹀彂
   systemEvent,
 }
 
-// 系统事件类型枚举
+// 绯荤粺浜嬩欢绫诲瀷鏋氫妇
 enum SystemEventType {
-  // 系统启动时
+  // 绯荤粺鍚姩鏃?
   systemStartup,
-  // 系统空闲时
+  // 绯荤粺绌洪棽鏃?
   systemIdle,
-  // 磁盘空间不足时
+  // 纾佺洏绌洪棿涓嶈冻鏃?
   lowDiskSpace,
-  // 内存使用率过高时
+  // 鍐呭瓨浣跨敤鐜囪繃楂樻椂
   highMemoryUsage,
-  // 系统更新完成时
+  // 绯荤粺鏇存柊瀹屾垚鏃?
   systemUpdateCompleted,
 }
+

@@ -1,46 +1,46 @@
-// 文件名: system_cleanup.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-02
-// 作者: Sut
-// 描述: 系统清理模块相关数据模型，定义垃圾文件、清理结果等数据结构
+﻿// 鏂囦欢鍚? system_cleanup.dart
+// 鐗堟湰: 1.0.8
+// 鏇存柊鏃ユ湡: 2025-12-02
+// 浣滆€? Sut
+// 鎻忚堪: 绯荤粺娓呯悊妯″潡鐩稿叧鏁版嵁妯″瀷锛屽畾涔夊瀮鍦炬枃浠躲€佹竻鐞嗙粨鏋滅瓑鏁版嵁缁撴瀯
 
-// 垃圾文件类型枚举
+// 鍨冨溇鏂囦欢绫诲瀷鏋氫妇
 enum JunkType {
-  // 临时文件
+  // 涓存椂鏂囦欢
   temporaryFiles,
-  // 缓存文件
+  // 缂撳瓨鏂囦欢
   cacheFiles,
-  // 日志文件
+  // 鏃ュ織鏂囦欢
   logFiles,
-  // 回收站文件
+  // 鍥炴敹绔欐枃浠?
   recycleBin,
-  // 浏览器缓存
+  // 娴忚鍣ㄧ紦瀛?
   browserCache,
-  // 系统更新临时文件
+  // 绯荤粺鏇存柊涓存椂鏂囦欢
   windowsUpdateTemp,
-  // 应用程序临时文件
+  // 搴旂敤绋嬪簭涓存椂鏂囦欢
   appTempFiles,
-  // 诊断日志
+  // 璇婃柇鏃ュ織
   diagnosticLogs,
-  // 事件日志
+  // 浜嬩欢鏃ュ織
   eventLogs,
-  // 下载缓存
+  // 涓嬭浇缂撳瓨
   downloadCache,
 }
 
-// 垃圾文件信息类
+// 鍨冨溇鏂囦欢淇℃伅绫?
 class JunkFile {
-  // 文件路径
+  // 鏂囦欢璺緞
   final String path;
-  // 文件名
+  // 鏂囦欢鍚?
   final String name;
-  // 文件大小
+  // 鏂囦欢澶у皬
   final int size;
-  // 垃圾类型
+  // 鍨冨溇绫诲瀷
   final JunkType type;
-  // 最后修改时间
+  // 鏈€鍚庝慨鏀规椂闂?
   final DateTime lastModified;
-  // 是否可删除
+  // 鏄惁鍙垹闄?
   final bool isDeletable;
 
   JunkFile({
@@ -58,23 +58,23 @@ class JunkFile {
   }
 }
 
-// 清理结果类
+// 娓呯悊缁撴灉绫?
 class CleanupResult {
-  // 清理的文件数量
+  // 娓呯悊鐨勬枃浠舵暟閲?
   final int fileCount;
-  // 释放的空间(字节)
+  // 閲婃斁鐨勭┖闂?瀛楄妭)
   final int freedSpace;
-  // 成功清理的文件数量
+  // 鎴愬姛娓呯悊鐨勬枃浠舵暟閲?
   final int successCount;
-  // 错误清理的文件数量
+  // 閿欒娓呯悊鐨勬枃浠舵暟閲?
   final int failedCount;
-  // 清理的垃圾类型
+  // 娓呯悊鐨勫瀮鍦剧被鍨?
   final List<JunkType> cleanedTypes;
-  // 清理开始时间
+  // 娓呯悊寮€濮嬫椂闂?
   final DateTime startTime;
-  // 清理结束时间
+  // 娓呯悊缁撴潫鏃堕棿
   final DateTime endTime;
-  // 错误信息
+  // 閿欒淇℃伅
   final List<String> errors;
 
   CleanupResult({
@@ -88,7 +88,7 @@ class CleanupResult {
     this.errors = const [],
   });
 
-  // 获取清理耗时
+  // 鑾峰彇娓呯悊鑰楁椂
   Duration get duration => endTime.difference(startTime);
 
   @override
@@ -97,17 +97,17 @@ class CleanupResult {
   }
 }
 
-// 清理历史记录类
+// 娓呯悊鍘嗗彶璁板綍绫?
 class CleanupHistory {
-  // 历史记录ID
+  // 鍘嗗彶璁板綍ID
   final String id;
-  // 清理时间
+  // 娓呯悊鏃堕棿
   final DateTime timestamp;
-  // 清理结果
+  // 娓呯悊缁撴灉
   final CleanupResult result;
-  // 清理模式
+  // 娓呯悊妯″紡
   final String mode;
-  // 是否手动执行
+  // 鏄惁鎵嬪姩鎵ц
   final bool isManual;
 
   CleanupHistory({
@@ -124,23 +124,23 @@ class CleanupHistory {
   }
 }
 
-// 磁盘分析结果类
+// 纾佺洏鍒嗘瀽缁撴灉绫?
 class DiskAnalysisResult {
-  // 驱动器盘符
+  // 椹卞姩鍣ㄧ洏绗?
   final String driveLetter;
-  // 总大小(字节)
+  // 鎬诲ぇ灏?瀛楄妭)
   final int totalSize;
-  // 已使用空间(字节)
+  // 宸蹭娇鐢ㄧ┖闂?瀛楄妭)
   final int usedSize;
-  // 可用空间(字节)
+  // 鍙敤绌洪棿(瀛楄妭)
   final int freeSize;
-  // 文件类型分布
+  // 鏂囦欢绫诲瀷鍒嗗竷
   final List<FileTypeDistribution> fileTypeDistribution;
-  // 大文件列表
+  // 澶ф枃浠跺垪琛?
   final List<LargeFile> largeFiles;
-  // 重复文件组列表
+  // 閲嶅鏂囦欢缁勫垪琛?
   final List<DuplicateFileGroup> duplicateFiles;
-  // 目录大小信息
+  // 鐩綍澶у皬淇℃伅
   final DirectorySizeInfo directoryInfo;
 
   DiskAnalysisResult({
@@ -160,17 +160,17 @@ class DiskAnalysisResult {
   }
 }
 
-// 文件类型分布类
+// 鏂囦欢绫诲瀷鍒嗗竷绫?
 class FileTypeDistribution {
-  // 文件扩展名
+  // 鏂囦欢鎵╁睍鍚?
   final String extension;
-  // 文件类型描述
+  // 鏂囦欢绫诲瀷鎻忚堪
   final String description;
-  // 总大小(字节)
+  // 鎬诲ぇ灏?瀛楄妭)
   final int totalSize;
-  // 文件数量
+  // 鏂囦欢鏁伴噺
   final int count;
-  // 文件类型分类
+  // 鏂囦欢绫诲瀷鍒嗙被
   final FileTypeCategory category;
 
   FileTypeDistribution({
@@ -187,37 +187,37 @@ class FileTypeDistribution {
   }
 }
 
-// 文件类型分类枚举
+// 鏂囦欢绫诲瀷鍒嗙被鏋氫妇
 enum FileTypeCategory {
-  // 文档文件
+  // 鏂囨。鏂囦欢
   document,
-  // 图片文件
+  // 鍥剧墖鏂囦欢
   image,
-  // 视频文件
+  // 瑙嗛鏂囦欢
   video,
-  // 音频文件
+  // 闊抽鏂囦欢
   audio,
-  // 压缩文件
+  // 鍘嬬缉鏂囦欢
   archive,
-  // 可执行文件
+  // 鍙墽琛屾枃浠?
   executable,
-  // 系统文件
+  // 绯荤粺鏂囦欢
   system,
-  // 其他文件
+  // 鍏朵粬鏂囦欢
   other,
 }
 
-// 大文件类
+// 澶ф枃浠剁被
 class LargeFile {
-  // 文件路径
+  // 鏂囦欢璺緞
   final String path;
-  // 文件名
+  // 鏂囦欢鍚?
   final String name;
-  // 文件大小
+  // 鏂囦欢澶у皬
   final int size;
-  // 最后修改时间
+  // 鏈€鍚庝慨鏀规椂闂?
   final DateTime modifiedTime;
-  // 文件类型
+  // 鏂囦欢绫诲瀷
   final String fileType;
 
   LargeFile({
@@ -234,13 +234,13 @@ class LargeFile {
   }
 }
 
-// 重复文件组类
+// 閲嶅鏂囦欢缁勭被
 class DuplicateFileGroup {
-  // 文件哈希值
+  // 鏂囦欢鍝堝笇鍊?
   final String hash;
-  // 文件大小
+  // 鏂囦欢澶у皬
   final int size;
-  // 重复文件列表
+  // 閲嶅鏂囦欢鍒楄〃
   final List<LargeFile> files;
 
   DuplicateFileGroup({
@@ -255,19 +255,19 @@ class DuplicateFileGroup {
   }
 }
 
-// 目录大小信息类
+// 鐩綍澶у皬淇℃伅绫?
 class DirectorySizeInfo {
-  // 目录路径
+  // 鐩綍璺緞
   final String path;
-  // 目录名称
+  // 鐩綍鍚嶇О
   final String name;
-  // 总大小(字节)
+  // 鎬诲ぇ灏?瀛楄妭)
   final int size;
-  // 文件数量
+  // 鏂囦欢鏁伴噺
   final int fileCount;
-  // 子目录数量
+  // 瀛愮洰褰曟暟閲?
   final int subdirectoryCount;
-  // 子目录信息
+  // 瀛愮洰褰曚俊鎭?
   final List<DirectorySizeInfo> children;
 
   DirectorySizeInfo({
@@ -285,19 +285,19 @@ class DirectorySizeInfo {
   }
 }
 
-// 注册表清理结果类
+// 娉ㄥ唽琛ㄦ竻鐞嗙粨鏋滅被
 class RegistryCleanupResult {
-  // 清理的项目数量
+  // 娓呯悊鐨勯」鐩暟閲?
   final int itemCount;
-  // 成功清理的数量
+  // 鎴愬姛娓呯悊鐨勬暟閲?
   final int successCount;
-  // 错误清理的数量
+  // 閿欒娓呯悊鐨勬暟閲?
   final int failedCount;
-  // 清理开始时间
+  // 娓呯悊寮€濮嬫椂闂?
   final DateTime startTime;
-  // 清理结束时间
+  // 娓呯悊缁撴潫鏃堕棿
   final DateTime endTime;
-  // 错误信息
+  // 閿欒淇℃伅
   final List<String> errors;
 
   RegistryCleanupResult({
@@ -309,7 +309,7 @@ class RegistryCleanupResult {
     this.errors = const [],
   });
 
-  // 获取清理耗时
+  // 鑾峰彇娓呯悊鑰楁椂
   Duration get duration => endTime.difference(startTime);
 
   @override
@@ -318,17 +318,17 @@ class RegistryCleanupResult {
   }
 }
 
-// 注册表问题类
+// 娉ㄥ唽琛ㄩ棶棰樼被
 class RegistryIssue {
-  // 注册表路径
+  // 娉ㄥ唽琛ㄨ矾寰?
   final String path;
-  // 问题类型
+  // 闂绫诲瀷
   final RegistryIssueType type;
-  // 问题描述
+  // 闂鎻忚堪
   final String description;
-  // 是否可修复
+  // 鏄惁鍙慨澶?
   final bool isFixable;
-  // 严重程度
+  // 涓ラ噸绋嬪害
   final RegistryIssueSeverity severity;
 
   RegistryIssue({
@@ -345,47 +345,47 @@ class RegistryIssue {
   }
 }
 
-// 注册表问题类型枚举
+// 娉ㄥ唽琛ㄩ棶棰樼被鍨嬫灇涓?
 enum RegistryIssueType {
-  // 无效的文件关联
+  // 鏃犳晥鐨勬枃浠跺叧鑱?
   invalidFileAssociation,
-  // 无效的应用程序路径
+  // 鏃犳晥鐨勫簲鐢ㄧ▼搴忚矾寰?
   invalidAppPath,
-  // 无效的类注册
+  // 鏃犳晥鐨勭被娉ㄥ唽
   invalidClassRegistration,
-  // 无效的卸载信息
+  // 鏃犳晥鐨勫嵏杞戒俊鎭?
   invalidUninstallInfo,
-  // 无效的快捷方式
+  // 鏃犳晥鐨勫揩鎹锋柟寮?
   invalidShortcut,
-  // 残留的注册表项
+  // 娈嬬暀鐨勬敞鍐岃〃椤?
   leftoverRegistryKey,
-  // 重复的注册表项
+  // 閲嶅鐨勬敞鍐岃〃椤?
   duplicateRegistryKey,
-  // 其他问题
+  // 鍏朵粬闂
   other,
 }
 
-// 注册表问题严重程度枚举
+// 娉ㄥ唽琛ㄩ棶棰樹弗閲嶇▼搴︽灇涓?
 enum RegistryIssueSeverity {
-  // 低严重程度
+  // 浣庝弗閲嶇▼搴?
   low,
-  // 中严重程度
+  // 涓弗閲嶇▼搴?
   medium,
-  // 高严重程度
+  // 楂樹弗閲嶇▼搴?
   high,
 }
 
-// 磁盘使用情况类
+// 纾佺洏浣跨敤鎯呭喌绫?
 class DiskUsage {
-  // 驱动器盘符
+  // 椹卞姩鍣ㄧ洏绗?
   final String driveLetter;
-  // 总大小(字节)
+  // 鎬诲ぇ灏?瀛楄妭)
   final int totalSize;
-  // 已使用空间(字节)
+  // 宸蹭娇鐢ㄧ┖闂?瀛楄妭)
   final int usedSize;
-  // 可用空间(字节)
+  // 鍙敤绌洪棿(瀛楄妭)
   final int freeSize;
-  // 使用率(百分比)
+  // 浣跨敤鐜?鐧惧垎姣?
   final double usagePercentage;
 
   DiskUsage({
@@ -401,15 +401,15 @@ class DiskUsage {
   }
 }
 
-// 磁盘分析报告类
+// 纾佺洏鍒嗘瀽鎶ュ憡绫?
 class DiskAnalysisReport {
-  // 报告生成时间
+  // 鎶ュ憡鐢熸垚鏃堕棿
   final DateTime generatedAt;
-  // 磁盘分析结果
+  // 纾佺洏鍒嗘瀽缁撴灉
   final DiskAnalysisResult result;
-  // 报告ID
+  // 鎶ュ憡ID
   final String reportId;
-  // 报告格式
+  // 鎶ュ憡鏍煎紡
   final ReportFormat format;
 
   DiskAnalysisReport({
@@ -425,25 +425,25 @@ class DiskAnalysisReport {
   }
 }
 
-// 报告格式枚举
+// 鎶ュ憡鏍煎紡鏋氫妇
 enum ReportFormat {
-  // HTML格式
+  // HTML鏍煎紡
   html,
-  // PDF格式
+  // PDF鏍煎紡
   pdf,
-  // JSON格式
+  // JSON鏍煎紡
   json,
-  // TXT格式
+  // TXT鏍煎紡
   txt,
 }
 
-// 磁盘使用趋势类
+// 纾佺洏浣跨敤瓒嬪娍绫?
 class DiskUsageTrend {
-  // 驱动器盘符
+  // 椹卞姩鍣ㄧ洏绗?
   final String driveLetter;
-  // 趋势数据点
+  // 瓒嬪娍鏁版嵁鐐?
   final List<DiskUsageTrendPoint> points;
-  // 趋势周期
+  // 瓒嬪娍鍛ㄦ湡
   final TrendPeriod period;
 
   DiskUsageTrend({
@@ -458,15 +458,15 @@ class DiskUsageTrend {
   }
 }
 
-// 磁盘使用趋势数据点类
+// 纾佺洏浣跨敤瓒嬪娍鏁版嵁鐐圭被
 class DiskUsageTrendPoint {
-  // 时间戳
+  // 鏃堕棿鎴?
   final DateTime timestamp;
-  // 已使用空间(字节)
+  // 宸蹭娇鐢ㄧ┖闂?瀛楄妭)
   final int usedSpace;
-  // 可用空间(字节)
+  // 鍙敤绌洪棿(瀛楄妭)
   final int freeSpace;
-  // 使用率(百分比)
+  // 浣跨敤鐜?鐧惧垎姣?
   final double usagePercentage;
 
   DiskUsageTrendPoint({
@@ -483,16 +483,17 @@ class DiskUsageTrendPoint {
   }
 }
 
-// 趋势周期枚举
+// 瓒嬪娍鍛ㄦ湡鏋氫妇
 enum TrendPeriod {
-  // 24小时
+  // 24灏忔椂
   last24Hours,
-  // 7天
+  // 7澶?
   last7Days,
-  // 30天
+  // 30澶?
   last30Days,
-  // 90天
+  // 90澶?
   last90Days,
-  // 1年
+  // 1骞?
   lastYear,
 }
+

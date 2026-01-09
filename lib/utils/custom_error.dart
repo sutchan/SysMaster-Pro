@@ -1,4 +1,4 @@
-//  custom_error.dart
+﻿//  custom_error.dart
 //  1.0.10
 // : 2025-12-14
 //  Sut
@@ -19,21 +19,21 @@ enum ErrorType {
   //
   unknown,
 }
-// 自定义异常类，用于统一处理应用中的各种错误情况
+// 鑷畾涔夊紓甯哥被锛岀敤浜庣粺涓€澶勭悊搴旂敤涓殑鍚勭閿欒鎯呭喌
 class CustomError implements Exception {
-  // 错误类型
+  // 閿欒绫诲瀷
   final ErrorType type;
-  // 错误消息
+  // 閿欒娑堟伅
   final String message;
-  // 详细信息
+  // 璇︾粏淇℃伅
   final String? details;
-  // 原始错误对象
+  // 鍘熷閿欒瀵硅薄
   final dynamic originalError;
-  // 错误发生位置
+  // 閿欒鍙戠敓浣嶇疆
   final String? location;
-  // 解决方案建议
+  // 瑙ｅ喅鏂规寤鸿
   final String? solution;
-  // 构造函数
+  // 鏋勯€犲嚱鏁?
   const CustomError({
     required this.type,
     required this.message,
@@ -47,17 +47,18 @@ class CustomError implements Exception {
     final buffer = StringBuffer();
     buffer.writeln('$type: $message');
     if (details != null) {
-      buffer.writeln('详细信息: $details');
+      buffer.writeln('璇︾粏淇℃伅: $details');
     }
     if (location != null) {
-      buffer.writeln('发生位置: $location');
+      buffer.writeln('鍙戠敓浣嶇疆: $location');
     }
     if (originalError != null) {
-      buffer.writeln('原始错误: $originalError');
+      buffer.writeln('鍘熷閿欒: $originalError');
     }
     if (solution != null) {
-      buffer.writeln('解决方案: $solution');
+      buffer.writeln('瑙ｅ喅鏂规: $solution');
     }
     return buffer.toString();
   }
 }
+

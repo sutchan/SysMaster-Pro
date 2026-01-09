@@ -1,8 +1,8 @@
-// 文件名: startup_manager_page.dart
-// 版本: 1.0.11
-// 更新日期: 2025-12-29
-// 作者: Sut
-// 描述: SysMaster-Pro 启动管理页面
+﻿// 鏂囦欢鍚? startup_manager_page.dart
+// 鐗堟湰: 1.0.11
+// 鏇存柊鏃ユ湡: 2025-12-29
+// 浣滆€? Sut
+// 鎻忚堪: SysMaster-Pro 鍚姩绠＄悊椤甸潰
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';
@@ -38,7 +38,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(success ? (enabled ? '启动项已启用' : '启动项已禁用') : '操作失败')),
+            content: Text(success ? (enabled ? '鍚姩椤瑰凡鍚敤' : '鍚姩椤瑰凡绂佺敤') : '鎿嶄綔澶辫触')),
       );
       if (success) _loadStartupItems();
     }
@@ -48,11 +48,11 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('启动管理'),
+        title: const Text('鍚姩绠＄悊'),
         actions: [
           TextButton(
             onPressed: _loadStartupItems,
-            child: const Text('刷新'),
+            child: const Text('鍒锋柊'),
           ),
         ],
       ),
@@ -63,7 +63,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('加载失败: ${snapshot.error}'));
+            return Center(child: Text('鍔犺浇澶辫触: ${snapshot.error}'));
           }
           final items = snapshot.data!;
           return Column(
@@ -73,7 +73,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('启动项 (${items.length}个)',
+                    Text('鍚姩椤?(${items.length}涓?',
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold)),
                   ],
@@ -81,7 +81,7 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
               ),
               Expanded(
                 child: items.isEmpty
-                    ? const Center(child: Text('未找到启动项'))
+                    ? const Center(child: Text('鏈壘鍒板惎鍔ㄩ」'))
                     : ListView.builder(
                         itemCount: items.length,
                         itemBuilder: (context, index) {
@@ -114,3 +114,4 @@ class _StartupManagerPageState extends State<StartupManagerPage> {
     );
   }
 }
+

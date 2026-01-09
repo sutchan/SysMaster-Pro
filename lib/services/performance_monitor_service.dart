@@ -1,36 +1,35 @@
-// 文件: performance_monitor_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-07 18:37
-// 作者: Sut
-// 描述: 性能监控服务，用于实时监控系统CPU、内存、磁盘和网络性能
+﻿// 鏂囦欢: performance_monitor_service.dart
+// 鐗堟湰: 1.1.0
+// 鏇存柊鏃ユ湡: 2026-01-07 18:37
+// 浣滆€? Sut
+// 鎻忚堪: 鎬ц兘鐩戞帶鏈嶅姟锛岀敤浜庡疄鏃剁洃鎺х郴缁烠PU銆佸唴瀛樸€佺鐩樺拰缃戠粶鎬ц兘
 import 'dart:async';
 import 'dart:io';
 import 'network_monitor_service.dart';
 
-// 性能监控服务，用于实时监控系统性能指标
-// 实现了单例模式，提供性能数据的实时流
+// 鎬ц兘鐩戞帶鏈嶅姟锛岀敤浜庡疄鏃剁洃鎺х郴缁熸€ц兘鎸囨爣
+// 瀹炵幇浜嗗崟渚嬫ā寮忥紝鎻愪緵鎬ц兘鏁版嵁鐨勫疄鏃舵祦
 class PerformanceMonitorService {
   static final PerformanceMonitorService _instance =
       PerformanceMonitorService._internal();
-  // 工厂构造函数，返回单例实例
+  // 宸ュ巶鏋勯€犲嚱鏁帮紝杩斿洖鍗曚緥瀹炰緥
   factory PerformanceMonitorService() {
     return _instance;
   }
-  // 私有构造函数
-  PerformanceMonitorService._internal();
-  // 性能数据流控制器，用于广播性能数据
+  // 绉佹湁鏋勯€犲嚱鏁?  PerformanceMonitorService._internal();
+  // 鎬ц兘鏁版嵁娴佹帶鍒跺櫒锛岀敤浜庡箍鎾€ц兘鏁版嵁
   final StreamController<Map<String, dynamic>> _performanceController =
       StreamController<Map<String, dynamic>>.broadcast();
-  // 性能数据流，外部可以获取实时性能数据
+  // 鎬ц兘鏁版嵁娴侊紝澶栭儴鍙互鑾峰彇瀹炴椂鎬ц兘鏁版嵁
   Stream<Map<String, dynamic>> get performanceStream =>
       _performanceController.stream;
-  // 监控定时器，用于定期更新性能数据
+  // 鐩戞帶瀹氭椂鍣紝鐢ㄤ簬瀹氭湡鏇存柊鎬ц兘鏁版嵁
   Timer? _monitoringTimer;
-  // 开始性能监控
-  // 根据不同场景调整更新频率
-  // 默认为每秒更新一次，可通过参数调整
+  // 寮€濮嬫€ц兘鐩戞帶
+  // 鏍规嵁涓嶅悓鍦烘櫙璋冩暣鏇存柊棰戠巼
+  // 榛樿涓烘瘡绉掓洿鏂颁竴娆★紝鍙€氳繃鍙傛暟璋冩暣
   void startMonitoring({Duration interval = const Duration(seconds: 1)}) {
-    // 确保只创建一个定时器
+    // 纭繚鍙垱寤轰竴涓畾鏃跺櫒
     if (_monitoringTimer?.isActive ?? false) {
       return;
     }
@@ -39,83 +38,71 @@ class PerformanceMonitorService {
     });
   }
 
-  // 停止性能监控
+  // 鍋滄鎬ц兘鐩戞帶
   void stopMonitoring() {
     _monitoringTimer?.cancel();
   }
 
-  // 上一次性能数据，用于避免冗余更新
-  Map<String, dynamic>? _lastPerformanceData;
-  // 数据变化阈值，超过该阈值才更新（百分比）
-  static const double _dataChangeThreshold = 0.5;
+  // 涓婁竴娆℃€ц兘鏁版嵁锛岀敤浜庨伩鍏嶅啑浣欐洿鏂?  Map<String, dynamic>? _lastPerformanceData;
+  // 鏁版嵁鍙樺寲闃堝€硷紝瓒呰繃璇ラ槇鍊兼墠鏇存柊锛堢櫨鍒嗘瘮锛?  static const double _dataChangeThreshold = 0.5;
 
-  // 更新性能数据
-  // 从系统获取最新性能数据并通过流广播
-  Future<void> _updatePerformanceData() async {
+  // 鏇存柊鎬ц兘鏁版嵁
+  // 浠庣郴缁熻幏鍙栨渶鏂版€ц兘鏁版嵁骞堕€氳繃娴佸箍鎾?  Future<void> _updatePerformanceData() async {
     final performanceData = await _getRealPerformanceData();
 
-    // 检查流是否已关闭，避免在关闭后添加数据
+    // 妫€鏌ユ祦鏄惁宸插叧闂紝閬垮厤鍦ㄥ叧闂悗娣诲姞鏁版嵁
     if (_performanceController.isClosed) {
       return;
     }
 
-    // 检查数据是否有显著变化，避免冗余更新
-    if (_shouldUpdateData(performanceData)) {
+    // 妫€鏌ユ暟鎹槸鍚︽湁鏄捐憲鍙樺寲锛岄伩鍏嶅啑浣欐洿鏂?    if (_shouldUpdateData(performanceData)) {
       _performanceController.add(performanceData);
       _lastPerformanceData = performanceData;
     }
   }
 
-  // 判断是否应该更新数据
-  // 只有当数据变化超过阈值时才更新
-  bool _shouldUpdateData(Map<String, dynamic> newData) {
+  // 鍒ゆ柇鏄惁搴旇鏇存柊鏁版嵁
+  // 鍙湁褰撴暟鎹彉鍖栬秴杩囬槇鍊兼椂鎵嶆洿鏂?  bool _shouldUpdateData(Map<String, dynamic> newData) {
     if (_lastPerformanceData == null) {
-      return true; // 首次更新，总是发送数据
-    }
+      return true; // 棣栨鏇存柊锛屾€绘槸鍙戦€佹暟鎹?    }
 
-    // 检查主要性能指标是否有显著变化
-    final metricsToCheck = ['cpuUsage', 'memoryUsage', 'diskUsage'];
+    // 妫€鏌ヤ富瑕佹€ц兘鎸囨爣鏄惁鏈夋樉钁楀彉鍖?    final metricsToCheck = ['cpuUsage', 'memoryUsage', 'diskUsage'];
     for (final metric in metricsToCheck) {
-      // 确保指标存在且为数字
+      // 纭繚鎸囨爣瀛樺湪涓斾负鏁板瓧
       if (!_lastPerformanceData!.containsKey(metric) || !newData.containsKey(metric)) {
-        return true; // 指标不存在，发送数据
-      }
+        return true; // 鎸囨爣涓嶅瓨鍦紝鍙戦€佹暟鎹?      }
       
       final oldValue = _lastPerformanceData![metric] as double;
       final newValue = newData[metric] as double;
       
-      // 处理旧值为0的情况，避免除以零
-      if (oldValue == 0) {
-        return newValue > 0; // 旧值为0，新值大于0则发送数据
-      }
+      // 澶勭悊鏃у€间负0鐨勬儏鍐碉紝閬垮厤闄や互闆?      if (oldValue == 0) {
+        return newValue > 0; // 鏃у€间负0锛屾柊鍊煎ぇ浜?鍒欏彂閫佹暟鎹?      }
       
       final change = ((newValue - oldValue).abs() / oldValue) * 100;
       if (change >= _dataChangeThreshold) {
-        return true; // 变化超过阈值，发送数据
-      }
+        return true; // 鍙樺寲瓒呰繃闃堝€硷紝鍙戦€佹暟鎹?      }
     }
 
     return false;
   }
 
-  // 获取性能数据
-  // 通过调用Windows系统命令获取CPU、内存、磁盘和网络性能数据
+  // 鑾峰彇鎬ц兘鏁版嵁
+  // 閫氳繃璋冪敤Windows绯荤粺鍛戒护鑾峰彇CPU銆佸唴瀛樸€佺鐩樺拰缃戠粶鎬ц兘鏁版嵁
   Future<Map<String, dynamic>> getPerformanceData() async {
     return _getRealPerformanceData();
   }
 
-  // 获取真实性能数据
-  // 通过调用平台特定命令获取CPU、内存、磁盘和网络性能数据
+  // 鑾峰彇鐪熷疄鎬ц兘鏁版嵁
+  // 閫氳繃璋冪敤骞冲彴鐗瑰畾鍛戒护鑾峰彇CPU銆佸唴瀛樸€佺鐩樺拰缃戠粶鎬ц兘鏁版嵁
   Future<Map<String, dynamic>> _getRealPerformanceData() async {
     final data = <String, dynamic>{};
 
-    // 使用并行处理提高数据采集效率
+    // 浣跨敤骞惰澶勭悊鎻愰珮鏁版嵁閲囬泦鏁堢巼
     List<Future<void>> futures = [];
 
-    // 平台特定实现
+    // 骞冲彴鐗瑰畾瀹炵幇
     if (Platform.isWindows) {
-      // 并行获取CPU使用率
-      futures.add(() async {
+      // 骞惰鑾峰彇CPU浣跨敤鐜?      futures.add(() async {
         try {
           final cpuResult = await Process.run(
               'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list']);
@@ -133,7 +120,7 @@ class PerformanceMonitorService {
         }
       }());
 
-      // 并行获取内存使用情况
+      // 骞惰鑾峰彇鍐呭瓨浣跨敤鎯呭喌
       futures.add(() async {
         try {
           final memResult = await Process.run('wmic', [
@@ -165,7 +152,7 @@ class PerformanceMonitorService {
         }
       }());
 
-      // 并行获取磁盘使用情况
+      // 骞惰鑾峰彇纾佺洏浣跨敤鎯呭喌
       futures.add(() async {
         try {
           final diskResult = await Process.run('wmic', [
@@ -199,13 +186,13 @@ class PerformanceMonitorService {
         }
       }());
     } else {
-      // 非Windows平台默认实现
+      // 闈濿indows骞冲彴榛樿瀹炵幇
       data['cpuUsage'] = 0.0;
       data['memoryUsage'] = 0.0;
       data['diskUsage'] = 0.0;
     }
 
-    // 并行获取网络速度
+    // 骞惰鑾峰彇缃戠粶閫熷害
     futures.add(() async {
       try {
         final networkMonitor = NetworkMonitorService();
@@ -218,16 +205,15 @@ class PerformanceMonitorService {
       }
     }());
 
-    // 等待所有并行任务完成
-    await Future.wait(futures);
+    // 绛夊緟鎵€鏈夊苟琛屼换鍔″畬鎴?    await Future.wait(futures);
 
     return data;
   }
 
-  // 释放资源
-  // 关闭定时器和流控制器，防止内存泄漏
-  void dispose() {
+  // 閲婃斁璧勬簮
+  // 鍏抽棴瀹氭椂鍣ㄥ拰娴佹帶鍒跺櫒锛岄槻姝㈠唴瀛樻硠婕?  void dispose() {
     _monitoringTimer?.cancel();
     _performanceController.close();
   }
 }
+

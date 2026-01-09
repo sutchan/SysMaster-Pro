@@ -1,8 +1,8 @@
-// 文件 dashboard_screen.dart
-// 版本: 1.0.13
-// 更新日期: 2026-01-04
-// 作者: Sut
-// 描述: 仪表盘屏幕组件，用于显示系统概览信息，包含实时性能曲线图，支持右键菜单设置
+﻿// 鏂囦欢 dashboard_screen.dart
+// 鐗堟湰: 1.0.13
+// 鏇存柊鏃ユ湡: 2026-01-04
+// 浣滆€? Sut
+// 鎻忚堪: 浠〃鐩樺睆骞曠粍浠讹紝鐢ㄤ簬鏄剧ず绯荤粺姒傝淇℃伅锛屽寘鍚疄鏃舵€ц兘鏇茬嚎鍥撅紝鏀寔鍙抽敭鑿滃崟璁剧疆
 
 import 'dart:async';
 import 'dart:math';
@@ -15,8 +15,7 @@ import '../modules/log_manager.dart';
 
 import 'package:fl_chart/fl_chart.dart';
 
-/// 仪表盘屏幕
-class DashboardScreen extends StatefulWidget {
+/// 浠〃鐩樺睆骞?class DashboardScreen extends StatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
 
   @override
@@ -24,54 +23,41 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class DashboardScreenState extends State<DashboardScreen> {
-  /// 系统信息监控器实例
-  final SystemInfoMonitor _systemInfoMonitor = SystemInfoMonitor();
+  /// 绯荤粺淇℃伅鐩戞帶鍣ㄥ疄渚?  final SystemInfoMonitor _systemInfoMonitor = SystemInfoMonitor();
 
-  /// 性能监控器实例
-  final PerformanceMonitor _performanceMonitor = PerformanceMonitor();
+  /// 鎬ц兘鐩戞帶鍣ㄥ疄渚?  final PerformanceMonitor _performanceMonitor = PerformanceMonitor();
 
-  /// 磁盘空间分析器实例
-  final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
+  /// 纾佺洏绌洪棿鍒嗘瀽鍣ㄥ疄渚?  final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
 
-  /// 日志管理器实例
-  final LogManager _logManager = LogManager();
+  /// 鏃ュ織绠＄悊鍣ㄥ疄渚?  final LogManager _logManager = LogManager();
 
-  /// 系统信息
-  /// CPU 使用率
-  double _cpuUsage = 0.0;
+  /// 绯荤粺淇℃伅
+  /// CPU 浣跨敤鐜?  double _cpuUsage = 0.0;
 
-  /// 内存使用率
-  double _memoryUsage = 0.0;
+  /// 鍐呭瓨浣跨敤鐜?  double _memoryUsage = 0.0;
 
-  /// 磁盘使用率
-  double _diskUsage = 0.0;
+  /// 纾佺洏浣跨敤鐜?  double _diskUsage = 0.0;
 
-  /// 网络使用率
-  double _networkUsage = 0.0;
+  /// 缃戠粶浣跨敤鐜?  double _networkUsage = 0.0;
 
-  /// GPU 使用率
-  double _gpuUsage = 0.0;
+  /// GPU 浣跨敤鐜?  double _gpuUsage = 0.0;
 
-  /// 历史数据列表，用于绘制图表
-  List<double> _cpuHistory = [];
+  /// 鍘嗗彶鏁版嵁鍒楄〃锛岀敤浜庣粯鍒跺浘琛?  List<double> _cpuHistory = [];
   List<double> _memoryHistory = [];
   List<double> _diskHistory = [];
   List<double> _networkHistory = [];
   List<double> _gpuHistory = [];
 
-  /// 最大历史数据点数量
+  /// 鏈€澶у巻鍙叉暟鎹偣鏁伴噺
   int _maxDataPoints = 120;
 
-  /// 是否显示网格线
-  bool _showGridLines = true;
+  /// 鏄惁鏄剧ず缃戞牸绾?  bool _showGridLines = true;
 
-  /// 是否显示数据点
-  bool _showDataPoints = false;
+  /// 鏄惁鏄剧ず鏁版嵁鐐?  bool _showDataPoints = false;
 
-  /// 图表曲线平滑度
-  bool _isCurved = true;
+  /// 鍥捐〃鏇茬嚎骞虫粦搴?  bool _isCurved = true;
 
-  /// 图表颜色配置
+  /// 鍥捐〃棰滆壊閰嶇疆
   Map<String, Color> _chartColors = {
     'cpu': Colors.lightBlue,
     'memory': Colors.lightGreen,
@@ -80,25 +66,23 @@ class DashboardScreenState extends State<DashboardScreen> {
     'gpu': Colors.pink,
   };
 
-  /// 更新间隔（毫秒）
+  /// 鏇存柊闂撮殧锛堟绉掞級
   int _updateInterval = 1000;
 
-  /// 时间范围选项（秒）
-  List<int> _timeRangeOptions = [30, 60, 120, 300, 600];
+  /// 鏃堕棿鑼冨洿閫夐」锛堢锛?  List<int> _timeRangeOptions = [30, 60, 120, 300, 600];
 
-  /// 选中的时间范围
-  int _selectedTimeRange = 120;
+  /// 閫変腑鐨勬椂闂磋寖鍥?  int _selectedTimeRange = 120;
 
-  /// 右键菜单显示位置
+  /// 鍙抽敭鑿滃崟鏄剧ず浣嶇疆
   Offset? _contextMenuPosition;
 
-  /// 显示右键菜单
+  /// 鏄剧ず鍙抽敭鑿滃崟
   bool _showContextMenu = false;
 
-  /// 当前选中的性能指标类型
+  /// 褰撳墠閫変腑鐨勬€ц兘鎸囨爣绫诲瀷
   String _selectedMetric = 'cpu';
 
-  /// 显示右键菜单
+  /// 鏄剧ず鍙抽敭鑿滃崟
   void _openContextMenu(dynamic event, String chartType) {
     Offset position;
     if (event is TapDownDetails) {
@@ -124,15 +108,13 @@ class DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _stopMonitoring();
-    // 清空缓存，避免内存泄漏
-    _chartDataCache.clear();
+    // 娓呯┖缂撳瓨锛岄伩鍏嶅唴瀛樻硠婕?    _chartDataCache.clear();
     super.dispose();
   }
 
-  /// 加载仪表盘信息
-  Future<void> _loadDashboardInfo() async {
+  /// 鍔犺浇浠〃鐩樹俊鎭?  Future<void> _loadDashboardInfo() async {
     try {
-      // 并行加载各种系统信息
+      // 骞惰鍔犺浇鍚勭绯荤粺淇℃伅
       final systemOverviewFuture = _systemInfoMonitor.getSystemOverview();
       final diskInfoFuture = _diskSpaceAnalyzer.getDiskInfo();
 
@@ -141,10 +123,9 @@ class DashboardScreenState extends State<DashboardScreen> {
       setState(() {
         final List<dynamic> disks = results[1] as List;
         if (disks.isNotEmpty) {
-          // 使用正确的类型转换，diskInfo返回的是DiskInfo类型
+          // 浣跨敤姝ｇ‘鐨勭被鍨嬭浆鎹紝diskInfo杩斿洖鐨勬槸DiskInfo绫诲瀷
           final disk = disks[0];
-          // 检查disk是否有totalSize和usedSize属性
-          if (disk is Map &&
+          // 妫€鏌isk鏄惁鏈塼otalSize鍜寀sedSize灞炴€?          if (disk is Map &&
               disk.containsKey('totalSize') &&
               disk.containsKey('usedSize')) {
             final totalSize = disk['totalSize'] as double;
@@ -153,8 +134,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               _diskUsage = (usedSize / totalSize) * 100;
             }
           } else {
-            // 直接访问属性，适用于DiskInfo类
-            final totalSize = double.tryParse(disk.totalSize.toString()) ?? 0.0;
+            // 鐩存帴璁块棶灞炴€э紝閫傜敤浜嶥iskInfo绫?            final totalSize = double.tryParse(disk.totalSize.toString()) ?? 0.0;
             final usedSize = double.tryParse(disk.usedSize.toString()) ?? 0.0;
             if (totalSize > 0) {
               _diskUsage = (usedSize / totalSize) * 100;
@@ -163,67 +143,60 @@ class DashboardScreenState extends State<DashboardScreen> {
         }
       });
     } catch (e) {
-      await _logManager.logError('加载仪表盘信息失败: $e', 'DashboardScreen');
+      await _logManager.logError('鍔犺浇浠〃鐩樹俊鎭け璐? $e', 'DashboardScreen');
     }
   }
 
-  /// 开始监控系统性能
+  /// 寮€濮嬬洃鎺х郴缁熸€ц兘
   void _startMonitoring() {
-    // 初始化性能监控器
-    _performanceMonitor.initialize().then((_) {
-      // 合并多个Stream的更新，减少setState调用次数
+    // 鍒濆鍖栨€ц兘鐩戞帶鍣?    _performanceMonitor.initialize().then((_) {
+      // 鍚堝苟澶氫釜Stream鐨勬洿鏂帮紝鍑忓皯setState璋冪敤娆℃暟
       _periodicSubscription =
           Stream<void>.periodic(Duration(milliseconds: 100)).listen((_) {
         setState(() {
-          // 这里不需要做任何事情，只是为了定期刷新UI
+          // 杩欓噷涓嶉渶瑕佸仛浠讳綍浜嬫儏锛屽彧鏄负浜嗗畾鏈熷埛鏂癠I
         });
       });
 
-      // 监听 CPU 使用率变化
-      _performanceMonitor.cpuDataStream.listen((data) {
+      // 鐩戝惉 CPU 浣跨敤鐜囧彉鍖?      _performanceMonitor.cpuDataStream.listen((data) {
         _cpuUsage = data.usage;
         _addDataPoint(_cpuHistory, _cpuUsage);
       });
 
-      // 监听内存使用率变化
-      _performanceMonitor.memoryDataStream.listen((data) {
+      // 鐩戝惉鍐呭瓨浣跨敤鐜囧彉鍖?      _performanceMonitor.memoryDataStream.listen((data) {
         _memoryUsage = data.usage;
         _addDataPoint(_memoryHistory, _memoryUsage);
       });
 
-      // 监听磁盘使用率变化
-      _performanceMonitor.diskDataStream.listen((data) {
+      // 鐩戝惉纾佺洏浣跨敤鐜囧彉鍖?      _performanceMonitor.diskDataStream.listen((data) {
         _diskUsage = data.utilization;
         _addDataPoint(_diskHistory, _diskUsage);
       });
 
-      // 监听网络使用率变化
-      _performanceMonitor.networkDataStream.listen((data) {
-        // 简化处理，使用下载速度和上传速度的总和作为网络使用率
-        _networkUsage =
-            (data.downloadSpeed + data.uploadSpeed) / 100000; // 转换为百分比
+      // 鐩戝惉缃戠粶浣跨敤鐜囧彉鍖?      _performanceMonitor.networkDataStream.listen((data) {
+        // 绠€鍖栧鐞嗭紝浣跨敤涓嬭浇閫熷害鍜屼笂浼犻€熷害鐨勬€诲拰浣滀负缃戠粶浣跨敤鐜?        _networkUsage =
+            (data.downloadSpeed + data.uploadSpeed) / 100000; // 杞崲涓虹櫨鍒嗘瘮
         _networkUsage = _networkUsage.clamp(0.0, 100.0);
         _addDataPoint(_networkHistory, _networkUsage);
       });
 
-      // 监听GPU使用率变化
-      _performanceMonitor.gpuDataStream.listen((data) {
+      // 鐩戝惉GPU浣跨敤鐜囧彉鍖?      _performanceMonitor.gpuDataStream.listen((data) {
         _gpuUsage = data.usage;
         _addDataPoint(_gpuHistory, _gpuUsage);
       });
     });
   }
 
-  /// 存储Stream订阅
+  /// 瀛樺偍Stream璁㈤槄
   StreamSubscription? _periodicSubscription;
 
-  /// 停止监控系统性能
+  /// 鍋滄鐩戞帶绯荤粺鎬ц兘
   void _stopMonitoring() {
     _periodicSubscription?.cancel();
     _performanceMonitor.close();
   }
 
-  /// 添加数据点到历史数据列表，并限制列表大小
+  /// 娣诲姞鏁版嵁鐐瑰埌鍘嗗彶鏁版嵁鍒楄〃锛屽苟闄愬埗鍒楄〃澶у皬
   void _addDataPoint(List<double> dataList, double value) {
     dataList.add(value);
     if (dataList.length > _maxDataPoints) {
@@ -237,21 +210,20 @@ class DashboardScreenState extends State<DashboardScreen> {
       backgroundColor: const Color(0xFF1E1E1E),
       body: GestureDetector(
         onTap: () {
-          // 点击外部区域，关闭右键菜单
-          _hideContextMenu();
+          // 鐐瑰嚮澶栭儴鍖哄煙锛屽叧闂彸閿彍鍗?          _hideContextMenu();
         },
         child: Stack(
           children: [
             Row(
               children: [
-                // 左侧系统概览面板
+                // 宸︿晶绯荤粺姒傝闈㈡澘
                 Container(
                   width: 280,
                   padding: const EdgeInsets.all(16.0),
                   color: const Color(0xFF1E1E1E),
                   child: _buildLeftPanel(),
                 ),
-                // 右侧详细图表面板
+                // 鍙充晶璇︾粏鍥捐〃闈㈡澘
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.all(16.0),
@@ -261,7 +233,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-            // 右键菜单
+            // 鍙抽敭鑿滃崟
             if (_showContextMenu && _contextMenuPosition != null)
               Positioned(
                 left: _contextMenuPosition!.dx,
@@ -274,7 +246,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建右键菜单
+  /// 鏋勫缓鍙抽敭鑿滃崟
   Widget _buildContextMenu() {
     return Container(
       width: 200,
@@ -293,36 +265,32 @@ class DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 颜色设置
+          // 棰滆壊璁剧疆
           _buildContextMenuItem(
-            title: '颜色设置',
+            title: '棰滆壊璁剧疆',
             onTap: () {
-              // 打开颜色选择对话框
-              _showColorSelectionDialog();
+              // 鎵撳紑棰滆壊閫夋嫨瀵硅瘽妗?              _showColorSelectionDialog();
             },
             icon: Icons.color_lens,
           ),
-          // 速度设置
+          // 閫熷害璁剧疆
           _buildContextMenuItem(
-            title: '更新速度',
+            title: '鏇存柊閫熷害',
             onTap: () {
-              // 打开速度选择对话框
-              _showSpeedSelectionDialog();
+              // 鎵撳紑閫熷害閫夋嫨瀵硅瘽妗?              _showSpeedSelectionDialog();
             },
             icon: Icons.speed,
           ),
-          // 时间范围
+          // 鏃堕棿鑼冨洿
           _buildContextMenuItem(
-            title: '时间范围',
+            title: '鏃堕棿鑼冨洿',
             onTap: () {
-              // 打开时间范围选择对话框
-              _showTimeRangeSelectionDialog();
+              // 鎵撳紑鏃堕棿鑼冨洿閫夋嫨瀵硅瘽妗?              _showTimeRangeSelectionDialog();
             },
             icon: Icons.timer,
           ),
-          // 显示网格线
-          _buildContextMenuItem(
-            title: _showGridLines ? '隐藏网格线' : '显示网格线',
+          // 鏄剧ず缃戞牸绾?          _buildContextMenuItem(
+            title: _showGridLines ? '闅愯棌缃戞牸绾? : '鏄剧ず缃戞牸绾?,
             onTap: () {
               setState(() {
                 _showGridLines = !_showGridLines;
@@ -331,9 +299,8 @@ class DashboardScreenState extends State<DashboardScreen> {
             },
             icon: _showGridLines ? Icons.grid_on : Icons.grid_off,
           ),
-          // 显示数据点
-          _buildContextMenuItem(
-            title: _showDataPoints ? '隐藏数据点' : '显示数据点',
+          // 鏄剧ず鏁版嵁鐐?          _buildContextMenuItem(
+            title: _showDataPoints ? '闅愯棌鏁版嵁鐐? : '鏄剧ず鏁版嵁鐐?,
             onTap: () {
               setState(() {
                 _showDataPoints = !_showDataPoints;
@@ -344,9 +311,8 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ? Icons.remove_red_eye
                 : Icons.remove_red_eye_outlined,
           ),
-          // 曲线平滑度
-          _buildContextMenuItem(
-            title: _isCurved ? '线性曲线' : '平滑曲线',
+          // 鏇茬嚎骞虫粦搴?          _buildContextMenuItem(
+            title: _isCurved ? '绾挎€ф洸绾? : '骞虫粦鏇茬嚎',
             onTap: () {
               setState(() {
                 _isCurved = !_isCurved;
@@ -360,8 +326,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建右键菜单项
-  Widget _buildContextMenuItem({
+  /// 鏋勫缓鍙抽敭鑿滃崟椤?  Widget _buildContextMenuItem({
     required String title,
     required VoidCallback onTap,
     required IconData icon,
@@ -385,33 +350,32 @@ class DashboardScreenState extends State<DashboardScreen> {
       ),
       onHover: (hovered) {
         setState(() {
-          // 可以添加悬停效果
+          // 鍙互娣诲姞鎮仠鏁堟灉
         });
       },
     );
   }
 
-  /// 显示颜色选择对话框
-  void _showColorSelectionDialog() {
+  /// 鏄剧ず棰滆壊閫夋嫨瀵硅瘽妗?  void _showColorSelectionDialog() {
     _hideContextMenu();
 
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('选择图表颜色', style: TextStyle(color: Colors.white)),
+          title: const Text('閫夋嫨鍥捐〃棰滆壊', style: TextStyle(color: Colors.white)),
           backgroundColor: const Color(0xFF333333),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 颜色选择选项
+              // 棰滆壊閫夋嫨閫夐」
               _buildColorOption('CPU', _chartColors['cpu'] ?? Colors.lightBlue),
               _buildColorOption(
-                '内存',
+                '鍐呭瓨',
                 _chartColors['memory'] ?? Colors.lightGreen,
               ),
-              _buildColorOption('磁盘', _chartColors['disk'] ?? Colors.orange),
-              _buildColorOption('网络', _chartColors['network'] ?? Colors.purple),
+              _buildColorOption('纾佺洏', _chartColors['disk'] ?? Colors.orange),
+              _buildColorOption('缃戠粶', _chartColors['network'] ?? Colors.purple),
               _buildColorOption('GPU', _chartColors['gpu'] ?? Colors.pink),
             ],
           ),
@@ -420,7 +384,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('关闭', style: TextStyle(color: Colors.white)),
+              child: const Text('鍏抽棴', style: TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -428,7 +392,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建颜色选择选项
+  /// 鏋勫缓棰滆壊閫夋嫨閫夐」
   Widget _buildColorOption(String title, Color currentColor) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -459,56 +423,56 @@ class DashboardScreenState extends State<DashboardScreen> {
                   DropdownMenuItem(
                     value: Colors.lightBlue,
                     child: Text(
-                      '浅蓝色',
+                      '娴呰摑鑹?,
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DropdownMenuItem(
                     value: Colors.lightGreen,
                     child: Text(
-                      '浅绿色',
+                      '娴呯豢鑹?,
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DropdownMenuItem(
                     value: Colors.orange,
                     child: Text(
-                      '橙色',
+                      '姗欒壊',
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DropdownMenuItem(
                     value: Colors.purple,
                     child: Text(
-                      '紫色',
+                      '绱壊',
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DropdownMenuItem(
                     value: Colors.pink,
                     child: Text(
-                      '粉色',
+                      '绮夎壊',
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DropdownMenuItem(
                     value: Colors.red,
                     child: Text(
-                      '红色',
+                      '绾㈣壊',
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DropdownMenuItem(
                     value: Colors.yellow,
                     child: Text(
-                      '黄色',
+                      '榛勮壊',
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DropdownMenuItem(
                     value: Colors.cyan,
                     child: Text(
-                      '青色',
+                      '闈掕壊',
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
@@ -521,24 +485,23 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 显示速度选择对话框
-  void _showSpeedSelectionDialog() {
+  /// 鏄剧ず閫熷害閫夋嫨瀵硅瘽妗?  void _showSpeedSelectionDialog() {
     _hideContextMenu();
 
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('选择更新速度', style: TextStyle(color: Colors.white)),
+          title: const Text('閫夋嫨鏇存柊閫熷害', style: TextStyle(color: Colors.white)),
           backgroundColor: const Color(0xFF333333),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 速度选择选项
-              _buildSpeedOption('1秒', 1000),
-              _buildSpeedOption('500毫秒', 500),
-              _buildSpeedOption('200毫秒', 200),
-              _buildSpeedOption('100毫秒', 100),
+              // 閫熷害閫夋嫨閫夐」
+              _buildSpeedOption('1绉?, 1000),
+              _buildSpeedOption('500姣', 500),
+              _buildSpeedOption('200姣', 200),
+              _buildSpeedOption('100姣', 100),
             ],
           ),
           actions: [
@@ -546,7 +509,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('关闭', style: TextStyle(color: Colors.white)),
+              child: const Text('鍏抽棴', style: TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -554,7 +517,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建速度选择选项
+  /// 鏋勫缓閫熷害閫夋嫨閫夐」
   Widget _buildSpeedOption(String title, int speed) {
     final bool isSelected = _updateInterval == speed;
     return InkWell(
@@ -562,8 +525,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         setState(() {
           _updateInterval = speed;
         });
-        // 重启监控以应用新的更新间隔
-        _stopMonitoring();
+        // 閲嶅惎鐩戞帶浠ュ簲鐢ㄦ柊鐨勬洿鏂伴棿闅?        _stopMonitoring();
         _startMonitoring();
       },
       child: Container(
@@ -571,8 +533,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         decoration: BoxDecoration(color: const Color(0xFF333333)),
         child: Row(
           children: [
-            // 自定义单选按钮
-            Container(
+            // 鑷畾涔夊崟閫夋寜閽?            Container(
               width: 20,
               height: 20,
               decoration: BoxDecoration(
@@ -591,20 +552,19 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 显示时间范围选择对话框
-  void _showTimeRangeSelectionDialog() {
+  /// 鏄剧ず鏃堕棿鑼冨洿閫夋嫨瀵硅瘽妗?  void _showTimeRangeSelectionDialog() {
     _hideContextMenu();
 
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('选择时间范围', style: TextStyle(color: Colors.white)),
+          title: const Text('閫夋嫨鏃堕棿鑼冨洿', style: TextStyle(color: Colors.white)),
           backgroundColor: const Color(0xFF333333),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 时间范围选择选项
+              // 鏃堕棿鑼冨洿閫夋嫨閫夐」
               for (final timeRange in _timeRangeOptions)
                 _buildTimeRangeOption(timeRange),
             ],
@@ -614,7 +574,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('关闭', style: TextStyle(color: Colors.white)),
+              child: const Text('鍏抽棴', style: TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -622,14 +582,14 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建时间范围选择选项
+  /// 鏋勫缓鏃堕棿鑼冨洿閫夋嫨閫夐」
   Widget _buildTimeRangeOption(int timeRange) {
     final bool isSelected = _selectedTimeRange == timeRange;
     return InkWell(
       onTap: () {
         setState(() {
           _selectedTimeRange = timeRange;
-          // 更新最大数据点数量
+          // 鏇存柊鏈€澶ф暟鎹偣鏁伴噺
           _maxDataPoints = timeRange;
         });
       },
@@ -640,8 +600,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         ),
         child: Row(
           children: [
-            // 自定义单选按钮
-            Container(
+            // 鑷畾涔夊崟閫夋寜閽?            Container(
               width: 20,
               height: 20,
               decoration: BoxDecoration(
@@ -653,14 +612,14 @@ class DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             const SizedBox(width: 8.0),
-            Text('${timeRange}秒', style: const TextStyle(color: Colors.white)),
+            Text('${timeRange}绉?, style: const TextStyle(color: Colors.white)),
           ],
         ),
       ),
     );
   }
 
-  /// 隐藏右键菜单
+  /// 闅愯棌鍙抽敭鑿滃崟
   void _hideContextMenu() {
     setState(() {
       _showContextMenu = false;
@@ -668,14 +627,14 @@ class DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
-  /// 构建左侧面板（系统概览）
+  /// 鏋勫缓宸︿晶闈㈡澘锛堢郴缁熸瑙堬級
   Widget _buildLeftPanel() {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '性能',
+            '鎬ц兘',
             style: TextStyle(
               fontSize: 18.0,
               fontWeight: FontWeight.bold,
@@ -684,8 +643,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 16.0),
 
-          // CPU 使用率卡片
-          _buildPerformanceTile(
+          // CPU 浣跨敤鐜囧崱鐗?          _buildPerformanceTile(
             title: 'CPU',
             usage: _cpuUsage,
             value: '${_cpuUsage.toStringAsFixed(1)}%',
@@ -693,35 +651,31 @@ class DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 16.0),
 
-          // 内存使用率卡片
-          _buildPerformanceTile(
-            title: '内存',
+          // 鍐呭瓨浣跨敤鐜囧崱鐗?          _buildPerformanceTile(
+            title: '鍐呭瓨',
             usage: _memoryUsage,
             value: '${_memoryUsage.toStringAsFixed(1)}%',
             color: Colors.lightGreen,
           ),
           const SizedBox(height: 16.0),
 
-          // 磁盘使用率卡片
-          _buildPerformanceTile(
-            title: '磁盘',
+          // 纾佺洏浣跨敤鐜囧崱鐗?          _buildPerformanceTile(
+            title: '纾佺洏',
             usage: _diskUsage,
             value: '${_diskUsage.toStringAsFixed(1)}%',
             color: Colors.orange,
           ),
           const SizedBox(height: 16.0),
 
-          // 网络使用率卡片
-          _buildPerformanceTile(
-            title: '网络',
+          // 缃戠粶浣跨敤鐜囧崱鐗?          _buildPerformanceTile(
+            title: '缃戠粶',
             usage: _networkUsage,
             value: '${_networkUsage.toStringAsFixed(1)}%',
             color: Colors.purple,
           ),
           const SizedBox(height: 16.0),
 
-          // GPU 使用率卡片
-          _buildPerformanceTile(
+          // GPU 浣跨敤鐜囧崱鐗?          _buildPerformanceTile(
             title: 'GPU',
             usage: _gpuUsage,
             value: '${_gpuUsage.toStringAsFixed(1)}%',
@@ -732,19 +686,18 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建右侧面板（详细图表）
+  /// 鏋勫缓鍙充晶闈㈡澘锛堣缁嗗浘琛級
   Widget _buildRightPanel() {
-    // 根据选中的指标获取标题
-    String getMetricTitle(String metric) {
+    // 鏍规嵁閫変腑鐨勬寚鏍囪幏鍙栨爣棰?    String getMetricTitle(String metric) {
       switch (metric) {
         case 'cpu':
           return 'CPU';
         case 'memory':
-          return '内存';
+          return '鍐呭瓨';
         case 'disk':
-          return '磁盘';
+          return '纾佺洏';
         case 'network':
-          return '网络';
+          return '缃戠粶';
         case 'gpu':
           return 'GPU';
         default:
@@ -752,8 +705,7 @@ class DashboardScreenState extends State<DashboardScreen> {
       }
     }
 
-    // 获取当前使用率
-    double getCurrentUsage(String metric) {
+    // 鑾峰彇褰撳墠浣跨敤鐜?    double getCurrentUsage(String metric) {
       switch (metric) {
         case 'cpu':
           return _cpuUsage;
@@ -805,12 +757,12 @@ class DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(height: 16.0),
 
-        // 当前指标详细信息
+        // 褰撳墠鎸囨爣璇︾粏淇℃伅
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '${getCurrentUsage(_selectedMetric).toStringAsFixed(1)}% 使用率',
+              '${getCurrentUsage(_selectedMetric).toStringAsFixed(1)}% 浣跨敤鐜?,
               style: const TextStyle(fontSize: 14.0, color: Colors.white),
             ),
             Text(
@@ -823,26 +775,25 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建性能指标卡片
+  /// 鏋勫缓鎬ц兘鎸囨爣鍗＄墖
   Widget _buildPerformanceTile({
     required String title,
     required double usage,
     required String value,
     required Color color,
   }) {
-    // 根据标题选择对应的历史数据列表
-    List<double> dataList;
+    // 鏍规嵁鏍囬閫夋嫨瀵瑰簲鐨勫巻鍙叉暟鎹垪琛?    List<double> dataList;
     switch (title) {
       case 'CPU':
         dataList = _cpuHistory;
         break;
-      case '内存':
+      case '鍐呭瓨':
         dataList = _memoryHistory;
         break;
-      case '磁盘':
+      case '纾佺洏':
         dataList = _diskHistory;
         break;
-      case '网络':
+      case '缃戠粶':
         dataList = _networkHistory;
         break;
       case 'GPU':
@@ -852,12 +803,11 @@ class DashboardScreenState extends State<DashboardScreen> {
         dataList = [];
     }
 
-    // 将历史数据转换为FlSpot列表，用于绘制图表
-    List<FlSpot> chartData;
+    // 灏嗗巻鍙叉暟鎹浆鎹负FlSpot鍒楄〃锛岀敤浜庣粯鍒跺浘琛?    List<FlSpot> chartData;
     if (dataList.isNotEmpty) {
       chartData = _convertToFlSpots(dataList, title.toLowerCase());
     } else {
-      // 如果还没有真实数据，使用模拟数据
+      // 濡傛灉杩樻病鏈夌湡瀹炴暟鎹紝浣跨敤妯℃嫙鏁版嵁
       chartData = _generateMockChartData(30, maxValue: 100);
     }
 
@@ -902,14 +852,12 @@ class DashboardScreenState extends State<DashboardScreen> {
             height: 40,
             child: GestureDetector(
               onTap: () {
-                // 点击小图表，切换右侧大图表
-                setState(() {
+                // 鐐瑰嚮灏忓浘琛紝鍒囨崲鍙充晶澶у浘琛?                setState(() {
                   _selectedMetric = title.toLowerCase();
                 });
               },
               onSecondaryTapDown: (details) {
-                // 右键点击，显示菜单
-                _openContextMenu(details, title.toLowerCase());
+                // 鍙抽敭鐐瑰嚮锛屾樉绀鸿彍鍗?                _openContextMenu(details, title.toLowerCase());
               },
               child: LineChart(
                 LineChartData(
@@ -942,10 +890,8 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 构建指定指标的详细图表
-  Widget _buildMetricGraph(String metric) {
-    // 根据指标类型获取对应的历史数据
-    List<double> historyData;
+  /// 鏋勫缓鎸囧畾鎸囨爣鐨勮缁嗗浘琛?  Widget _buildMetricGraph(String metric) {
+    // 鏍规嵁鎸囨爣绫诲瀷鑾峰彇瀵瑰簲鐨勫巻鍙叉暟鎹?    List<double> historyData;
     switch (metric) {
       case 'cpu':
         historyData = _cpuHistory;
@@ -966,7 +912,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         historyData = _cpuHistory;
     }
 
-    // 使用真实数据，如果没有则使用模拟数据
+    // 浣跨敤鐪熷疄鏁版嵁锛屽鏋滄病鏈夊垯浣跨敤妯℃嫙鏁版嵁
     List<FlSpot> chartData;
     if (historyData.isNotEmpty) {
       chartData = _convertToFlSpots(historyData, metric);
@@ -978,8 +924,7 @@ class DashboardScreenState extends State<DashboardScreen> {
       onPointerDown: (event) {
         if (event.kind == PointerDeviceKind.mouse &&
             event.buttons == kSecondaryMouseButton) {
-          // 右键点击，显示菜单
-          _openContextMenu(event, metric);
+          // 鍙抽敭鐐瑰嚮锛屾樉绀鸿彍鍗?          _openContextMenu(event, metric);
         }
       },
       child: LineChart(
@@ -1001,14 +946,14 @@ class DashboardScreenState extends State<DashboardScreen> {
             show: true,
             bottomTitles: AxisTitles(
               axisNameWidget: Text(
-                '${_selectedTimeRange}秒',
+                '${_selectedTimeRange}绉?,
                 style: TextStyle(color: Colors.grey),
               ),
               sideTitles: SideTitles(showTitles: false),
             ),
             leftTitles: AxisTitles(
               axisNameWidget: Text(
-                '使用率 (%)',
+                '浣跨敤鐜?(%)',
                 style: TextStyle(color: Colors.grey),
               ),
               sideTitles: SideTitles(
@@ -1053,12 +998,10 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// 缓存转换后的FlSpot列表，避免重复计算
-  Map<String, List<FlSpot>> _chartDataCache = {};
+  /// 缂撳瓨杞崲鍚庣殑FlSpot鍒楄〃锛岄伩鍏嶉噸澶嶈绠?  Map<String, List<FlSpot>> _chartDataCache = {};
 
-  /// 将数值列表转换为FlSpot列表，用于绘制图表
-  List<FlSpot> _convertToFlSpots(List<double> dataList, String key) {
-    // 检查缓存中是否已有结果
+  /// 灏嗘暟鍊煎垪琛ㄨ浆鎹负FlSpot鍒楄〃锛岀敤浜庣粯鍒跺浘琛?  List<FlSpot> _convertToFlSpots(List<double> dataList, String key) {
+    // 妫€鏌ョ紦瀛樹腑鏄惁宸叉湁缁撴灉
     if (_chartDataCache.containsKey(key) &&
         _chartDataCache[key]!.length == dataList.length) {
       return _chartDataCache[key]!;
@@ -1069,12 +1012,12 @@ class DashboardScreenState extends State<DashboardScreen> {
       spots.add(FlSpot(i.toDouble(), dataList[i]));
     }
 
-    // 缓存结果
+    // 缂撳瓨缁撴灉
     _chartDataCache[key] = spots;
     return spots;
   }
 
-  /// 生成模拟图表数据（用于初始显示，直到有真实数据）
+  /// 鐢熸垚妯℃嫙鍥捐〃鏁版嵁锛堢敤浜庡垵濮嬫樉绀猴紝鐩村埌鏈夌湡瀹炴暟鎹級
   List<FlSpot> _generateMockChartData(
     int count, {
     double minValue = 0,
@@ -1093,3 +1036,4 @@ class DashboardScreenState extends State<DashboardScreen> {
     return spots;
   }
 }
+
