@@ -1,4 +1,4 @@
-﻿// 鏂囦欢鍚? performance_optimizer_page.dart
+// 鏂囦欢鍚? performance_optimizer_page.dart
 // 鐗堟湰: 1.0.14
 // 鏇存柊鏃ユ湡: 2025-12-21
 // 浣滆€? Sut
@@ -439,7 +439,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
             TextButton.icon(
               onPressed: () => provider.resetOptimizationState(),
               icon: const Icon(Icons.refresh),
-              label: const Text('閲嶇疆鐘舵€?),
+              label: const Text('閲嶇疆鐘舵€?'),
             ),
           ],
         ),

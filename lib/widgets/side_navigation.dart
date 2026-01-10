@@ -35,14 +35,14 @@ class _SideNavigationState extends State<SideNavigation> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // 默认导航项列表
     List<NavigationItem> navigationItems = [
-      NavigationItem(id: 'dashboard', title: '仪表盘', icon: Icons.dashboard, route: '/dashboard', order: 1, visible: true),
-      NavigationItem(id: 'system-info', title: '系统信息', icon: Icons.computer, route: '/system-info', order: 2, visible: true),
-      NavigationItem(id: 'memory-optimizer', title: '内存优化', icon: Icons.memory, route: '/memory-optimizer', order: 3, visible: true),
-      NavigationItem(id: 'disk-analyzer', title: '磁盘分析', icon: Icons.storage, route: '/disk-analyzer', order: 4, visible: true),
-      NavigationItem(id: 'process-manager', title: '进程管理', icon: Icons.settings_suggest, route: '/process-manager', order: 5, visible: true),
-      NavigationItem(id: 'system-cleanup', title: '系统清理', icon: Icons.cleaning_services, route: '/system-cleanup', order: 6, visible: true),
-      NavigationItem(id: 'network-monitor', title: '网络监控', icon: Icons.network_check, route: '/network-monitor', order: 7, visible: true),
-      NavigationItem(id: 'system-optimization', title: '系统优化', icon: Icons.tune, route: '/system-optimization', order: 8, visible: true),
+      NavigationItem(id: 'dashboard', title: '仪表盘', icon: 'dashboard', route: '/dashboard', order: 1, visible: true),
+      NavigationItem(id: 'system-info', title: '系统信息', icon: 'computer', route: '/system-info', order: 2, visible: true),
+      NavigationItem(id: 'memory-optimizer', title: '内存优化', icon: 'memory', route: '/memory-optimizer', order: 3, visible: true),
+      NavigationItem(id: 'disk-analyzer', title: '磁盘分析', icon: 'storage', route: '/disk-analyzer', order: 4, visible: true),
+      NavigationItem(id: 'process-manager', title: '进程管理', icon: 'process', route: '/process-manager', order: 5, visible: true),
+      NavigationItem(id: 'system-cleanup', title: '系统清理', icon: 'cleaning_services', route: '/system-cleanup', order: 6, visible: true),
+      NavigationItem(id: 'network-monitor', title: '网络监控', icon: 'network', route: '/network-monitor', order: 7, visible: true),
+      NavigationItem(id: 'system-optimization', title: '系统优化', icon: 'tune', route: '/system-optimization', order: 8, visible: true),
     ];
 
     // 侧边导航栏宽度，折叠时60px，展开时240px

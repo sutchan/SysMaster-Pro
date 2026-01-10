@@ -1099,4 +1099,57 @@ class SystemInfoMonitor {
       suggestions.add('CPU使用率较高，建议关闭不需要的程序');
     }
     if (memoryStatus == 'high') {
-      suggestions.add('内存使用率
+      suggestions.add('内存使用率过高，建议关闭不需要的程序或考虑增加内存');
+    } else if (memoryStatus == 'warning') {
+      suggestions.add('内存使用率较高，建议关闭不需要的程序');
+    }
+    if (diskStatus == 'high') {
+      suggestions.add('磁盘空间不足，建议清理垃圾或考虑更换更大的硬盘');
+    } else if (diskStatus == 'warning') {
+      suggestions.add('磁盘空间不足，建议清理垃圾');
+    }
+    return suggestions;
+  }
+
+  // 确定总体状态
+  String _determineOverallStatus(List<String> statuses) {
+    if (statuses.contains('high')) {
+      return 'high';
+    } else if (statuses.contains('warning')) {
+      return 'warning';
+    } else {
+      return 'normal';
+    }
+  }
+
+  // 获取监控数据流
+  Stream<SystemMonitorData> get monitorDataStream => _monitorDataStream.stream;
+  // 设置监控间隔
+  Future<void> setMonitorInterval(int milliseconds) async {
+    _monitorInterval = milliseconds;
+    _startMonitoring();
+    await _logManager.logInfo(
+        'Monitor interval set to $milliseconds ms', 'SystemInfoMonitor');
+  }
+
+  // 停止监控
+  Future<void> stopMonitoring() async {
+    _monitorTimer?.cancel();
+    _monitorTimer = null;
+    await _logManager.logInfo(
+        'System info monitoring stopped', 'SystemInfoMonitor');
+  }
+
+  // 关闭系统信息监控
+  Future<void> close() async {
+    _isClosed = true;
+    await _logManager.logInfo(
+        'Closing system info monitor...', 'SystemInfoMonitor');
+    // 停止监控
+    _monitorTimer?.cancel();
+    // 关闭数据流
+    await _monitorDataStream.close();
+    await _logManager.logInfo(
+        'System info monitor closed successfully', 'SystemInfoMonitor');
+  }
+}

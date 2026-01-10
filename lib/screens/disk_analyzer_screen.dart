@@ -144,7 +144,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
     } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
-        _showError('鏌ユ壘閲嶅鏂囦欢澶辫触: $e');
+        _showError('查找重复文件失败: $e');
       }
     }
   }

@@ -1,24 +1,24 @@
-﻿// 绯荤粺娓呯悊Web瀹炵幇
-// 鏂囦欢鐗堟湰: 1.0.13
-// 鏇存柊鏃ユ湡: 2025-12-18
-// 浣滆€? Sut
-// 鍔熻兘: 绯荤粺娓呯悊妯″潡鐨刉eb骞冲彴瀹炵幇
+// 系统清理Web实现
+// 文件版本: 1.0.13
+// 更新日期: 2026-01-10 00:00
+// 作者: Sut
+// 功能: 系统清理模块的Web平台实现
 import 'dart:async';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
 
-// SystemCleanup鐨刉eb鐗堟湰瀹炵幇
+// SystemCleanup的Web版本实现
 class SystemCleanupWeb {
   final LogManager _logManager = LogManager();
-  // 鎵弿鍨冨溇鏂囦欢鐨刉eb鐗堟湰瀹炵幇
+  // 扫描垃圾文件的Web版本实现
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
-    await _logManager.logInfo('Web骞冲彴涓嶆敮鎸佹壂鎻忓瀮鍦炬枃浠?, 'SystemCleanupWeb');
+    await _logManager.logInfo('Web平台不支持扫描垃圾文件', 'SystemCleanupWeb');
     return [];
   }
 
-  // 娓呯悊鍨冨溇鏂囦欢鐨刉eb鐗堟湰瀹炵幇
+  // 清理垃圾文件的Web版本实现
   Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
-    await _logManager.logInfo('Web骞冲彴涓嶆敮鎸佹竻鐞嗗瀮鍦炬枃浠?, 'SystemCleanupWeb');
+    await _logManager.logInfo('Web平台不支持清理垃圾文件', 'SystemCleanupWeb');
     return CleanupResult(
       fileCount: 0,
       freedSpace: 0,
@@ -30,20 +30,19 @@ class SystemCleanupWeb {
     );
   }
 
-  // 鑾峰彇娓呯悊鍘嗗彶璁板綍鐨刉eb鐗堟湰瀹炵幇
+  // 获取清理历史记录的Web版本实现
   Future<List<CleanupHistory>> getCleanupHistory() async {
-    await _logManager.logInfo('Web骞冲彴涓嶆敮鎸佽幏鍙栨竻鐞嗗巻鍙茶褰?, 'SystemCleanupWeb');
+    await _logManager.logInfo('Web平台不支持获取清理历史记录', 'SystemCleanupWeb');
     return [];
   }
 
-  // 淇濆瓨娓呯悊鍘嗗彶璁板綍鐨刉eb鐗堟湰瀹炵幇
+  // 保存清理历史记录的Web版本实现
   Future<void> saveCleanupHistory(CleanupHistory history) async {
-    await _logManager.logInfo('Web骞冲彴涓嶆敮鎸佷繚瀛樻竻鐞嗗巻鍙茶褰?, 'SystemCleanupWeb');
+    await _logManager.logInfo('Web平台不支持保存清理历史记录', 'SystemCleanupWeb');
   }
 
-  // 璁剧疆娓呯悊杩涘害鍥炶皟鐨刉eb鐗堟湰瀹炵幇
+  // 设置清理进度回调的Web版本实现
   void setProgressCallback(void Function(double) callback) {
-    // Web骞冲彴涓嶆敮鎸佽繘搴﹀洖璋?
+    // Web平台不支持进度回调
   }
 }
-
