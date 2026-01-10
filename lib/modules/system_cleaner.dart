@@ -490,4 +490,171 @@ class SystemCleaner {
         await _logManager.logInfo(
             'Recycle bin emptied successfully', 'SystemCleaner');
         return CleanupResult(
-          file
+          fileCount: 0, // 无法准确获取回收站文件数
+          freedSpace: 0, // 无法准确获取释放空间
+          successCount: 1,
+          failedCount: 0,
+          cleanedTypes: [JunkType.recycleBin],
+          startTime: startTime,
+          endTime: endTime,
+          errors: [],
+        );
+      } else {
+        await _logManager.logError(
+            'Failed to empty recycle bin: ${result.stderr}', 'SystemCleaner');
+        return CleanupResult(
+          fileCount: 0,
+          freedSpace: 0,
+          successCount: 0,
+          failedCount: 1,
+          cleanedTypes: [JunkType.recycleBin],
+          startTime: startTime,
+          endTime: endTime,
+          errors: ['Failed to empty recycle bin: ${result.stderr}'],
+        );
+      }
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to empty recycle bin: $e', 'SystemCleaner');
+      return CleanupResult(
+        fileCount: 0,
+        freedSpace: 0,
+        successCount: 0,
+        failedCount: 1,
+        cleanedTypes: [JunkType.recycleBin],
+        startTime: startTime,
+        endTime: DateTime.now(),
+        errors: ['Failed to empty recycle bin: $e'],
+      );
+    }
+  }
+
+  // 获取磁盘使用情况
+  Future<DiskUsage> getDiskUsage(String driveLetter) async {
+    await _logManager.logInfo(
+        'Getting disk usage for $driveLetter', 'SystemCleaner');
+    try {
+      final result = await Process.run(
+        'wmic',
+        [
+          'logicaldisk',
+          'where',
+          'DeviceID="$driveLetter"',
+          'get',
+          'Size,FreeSpace',
+          '/format:list'
+        ],
+        runInShell: true,
+      );
+      if (result.exitCode == 0) {
+        final output = result.stdout.toString();
+        final lines = output.split('\n');
+        final data = <String, int>{};
+        for (final line in lines) {
+          final parts = line.split('=');
+          if (parts.length == 2) {
+            final key = parts[0].trim();
+            final value = int.tryParse(parts[1].trim()) ?? 0;
+            data[key] = value;
+          }
+        }
+        final totalSize = data['Size'] ?? 0;
+        final freeSize = data['FreeSpace'] ?? 0;
+        final usedSize = totalSize - freeSize;
+        return DiskUsage(
+          driveLetter: driveLetter,
+          totalSize: totalSize,
+          usedSize: usedSize,
+          freeSize: freeSize,
+        );
+      } else {
+        throw CustomError(
+          type: ErrorType.systemApi,
+          message: '获取磁盘使用情况失败',
+          details: result.stderr,
+          location: 'SystemCleaner.getDiskUsage',
+          solution: '请检查系统API权限或磁盘连接',
+        );
+      }
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to get disk usage for $driveLetter: $e', 'SystemCleaner');
+      return DiskUsage(
+        driveLetter: driveLetter,
+        totalSize: 0,
+        usedSize: 0,
+        freeSize: 0,
+      );
+    }
+  }
+
+  // 查找大文件
+  Future<List<LargeFile>> findLargeFiles(String driveLetter,
+      {int minSizeBytes = 100000000}) async {
+    await _logManager.logInfo(
+        'Finding large files on $driveLetter with min size: $minSizeBytes',
+        'SystemCleaner');
+    final List<LargeFile> largeFiles = [];
+    try {
+      // 使用PowerShell查找大文件
+      final result = await Process.run(
+        'powershell.exe',
+        [
+          '-Command',
+          'Get-ChildItem -Path "$driveLetter" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { \$_.Length -gt $minSizeBytes } | Select-Object FullName,Name,Length,LastWriteTime | Format-List'
+        ],
+        runInShell: true,
+      );
+      if (result.exitCode == 0) {
+        final output = result.stdout.toString();
+        final fileBlocks = output.split('\n\n');
+        for (final block in fileBlocks) {
+          if (block.trim().isEmpty) continue;
+          final lines = block.split('\n');
+          final fileData = <String, String>{};
+          for (final line in lines) {
+            final parts = line.split(':');
+            if (parts.length > 1) {
+              final key = parts[0].trim();
+              final value = parts.sublist(1).join(':').trim();
+              fileData[key] = value;
+            }
+          }
+          final path = fileData['FullName'] ?? '';
+          final name = fileData['Name'] ?? '';
+          final sizeStr = fileData['Length'] ?? '0';
+          final lastWriteTimeStr = fileData['LastWriteTime'] ?? '';
+          if (path.isNotEmpty && name.isNotEmpty) {
+            final size = int.tryParse(sizeStr) ?? 0;
+            final lastWriteTime =
+                DateTime.tryParse(lastWriteTimeStr) ?? DateTime.now();
+            // 获取文件类型
+            final fileExtension = path.split('.').last.toLowerCase();
+            largeFiles.add(LargeFile(
+              path: path,
+              name: name,
+              size: size,
+              modifiedTime: lastWriteTime,
+              fileType: fileExtension,
+            ));
+          }
+        }
+      }
+      await _logManager.logInfo(
+          'Found ${largeFiles.length} large files on $driveLetter',
+          'SystemCleaner');
+      return largeFiles;
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to find large files on $driveLetter: $e', 'SystemCleaner');
+      return [];
+    }
+  }
+
+  // 关闭系统清理模块
+  Future<void> close() async {
+    await _logManager.logInfo('Closing system cleaner...', 'SystemCleaner');
+    await _logManager.logInfo(
+        'System cleaner closed successfully', 'SystemCleaner');
+  }
+}

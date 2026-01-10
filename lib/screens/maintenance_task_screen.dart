@@ -259,17 +259,17 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   String _getStatusName(MaintenanceTaskStatus status) {
     switch (status) {
       case MaintenanceTaskStatus.pending:
-        return '绛夊緟涓?';
+        return '等待中';
       case MaintenanceTaskStatus.running:
-        return '杩愯涓?';
+        return '执行中';
       case MaintenanceTaskStatus.completed:
-        return '宸插畬鎴?';
+        return '已完成';
       case MaintenanceTaskStatus.failed:
-        return '澶辫触';
+        return '失败';
       case MaintenanceTaskStatus.paused:
-        return '宸叉殏鍋?';
+        return '已暂停';
       case MaintenanceTaskStatus.cancelled:
-        return '宸插彇娑?';
+        return '已取消';
     }
   }
 
@@ -294,13 +294,13 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('缁存姢浠诲姟'),
+        title: const Text('维护任务'),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(text: '浠诲姟鍒楄〃'),
-            Tab(text: '璋冨害璁″垝'),
-            Tab(text: '浠诲姟妯℃澘'),
+            Tab(text: '任务列表'),
+            Tab(text: '调度计划'),
+            Tab(text: '任务模板'),
           ],
         ),
       ),
@@ -314,7 +314,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreateTaskDialog,
-        label: const Text('鍒涘缓浠诲姟'),
+        label: const Text('创建任务'),
         icon: const Icon(Icons.add),
       ),
     );
@@ -332,14 +332,14 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('缁存姢浠诲姟 (${_tasks.length}涓?',
+              Text('维护任务 (${_tasks.length}个',
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold)),
               Row(
                 children: [
                   IconButton(
                     icon: const Icon(Icons.play_circle),
-                    tooltip: '鎵ц閫変腑浠诲姟',
+                    tooltip: '执行选中任务',
                     onPressed: _selectedTaskIndex >= 0 &&
                             _selectedTaskIndex < _tasks.length
                         ? () => _executeTask(_tasks[_selectedTaskIndex].id)
@@ -347,7 +347,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                   ),
                   IconButton(
                     icon: const Icon(Icons.refresh),
-                    tooltip: '鍒锋柊',
+                    tooltip: '刷新',
                     onPressed: _loadAllData,
                   ),
                 ],
@@ -363,9 +363,9 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                     children: const [
                       Icon(Icons.task_alt, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('鏆傛棤浠诲姟',
+                      Text('无任务',
                           style: TextStyle(color: Colors.grey, fontSize: 16)),
-                      Text('鐐瑰嚮鍙充笅瑙掓寜閽垱寤烘柊浠诲姟',
+                      Text('点击右下角按钮创建新任务',
                           style: TextStyle(color: Colors.grey)),
                     ],
                   ),
@@ -415,7 +415,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Text('浼樺厛绾? ${task.priority}',
+                                Text('优先级 ${task.priority}',
                                     style: const TextStyle(fontSize: 12)),
                                 const SizedBox(width: 8),
                                 Text(
