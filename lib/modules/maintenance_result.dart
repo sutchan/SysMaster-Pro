@@ -1,4 +1,4 @@
-﻿// 缁存姢缁撴灉妯″潡
+// 缁存姢缁撴灉妯″潡
 // 鏂囦欢鐗堟湰: 1.0.14
 // 鏇存柊鏃ユ湡: 2025-12-26
 // 浣滆€? Sut
@@ -334,10 +334,10 @@ class MaintenanceResultManager {
         'Generating PDF report: $path', 'MaintenanceResultManager');
     final buffer = StringBuffer();
     buffer
-        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?);
+        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?');
     buffer.writeln('                    SysMaster-Pro 绯荤粺缁存姢鎶ュ憡');
     buffer
-        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?);
+        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?');
     buffer.writeln('');
     buffer.writeln('鎶ュ憡淇℃伅');
     buffer
@@ -366,12 +366,12 @@ class MaintenanceResultManager {
     }
     buffer.writeln('');
     buffer
-        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?);
+        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?');
     buffer.writeln(
         '                    鎶ュ憡鐢熸垚鏃堕棿: ${DateTime.now().toIso8601String()}');
     buffer.writeln('                    SysMaster-Pro 绯荤粺缁存姢宸ュ叿');
     buffer
-        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?);
+        .writeln('鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?');
 
     final file = File(path);
     await file.writeAsString(buffer.toString());
@@ -569,12 +569,12 @@ class MaintenanceResultManager {
 
     if (failedTasks.isNotEmpty) {
       suggestions
-          .add('寤鸿妫€鏌ュけ璐ョ殑浠诲姟锛?{failedTasks.map((t) => t.taskName).join('銆?)}');
+          .add('寤鸿妫€鏌ュけ璐ョ殑浠诲姟锛?{failedTasks.map((t) => t.taskName).join(',')}');
     }
 
     if (result.status == result_model.MaintenanceStatus.failed) {
-      suggestions.add('绯荤粺缁存姢浠诲姟鍏ㄩ儴澶辫触锛屽缓璁鏌ョ郴缁熸潈闄愬拰璧勬簮鐘舵€?);
-      suggestions.add('灏濊瘯閲嶆柊鎵ц缁存姢浠诲姟鍓嶏紝璇风‘淇濈郴缁熻祫婧愬厖瓒?);
+      suggestions.add('绯荤粺缁存姢浠诲姟鍏ㄩ儴澶辫触锛屽缓璁鏌ョ郴缁熸潈闄愬拰璧勬簮鐘舵€?');
+      suggestions.add('灏濊瘯閲嶆柊鎵ц缁存姢浠诲姟鍓嶏紝璇风‘淇濈郴缁熻祫婧愬厖瓒?');
     }
 
     if (result.performanceMetrics.isNotEmpty) {
@@ -603,7 +603,7 @@ class MaintenanceResultManager {
     if (suggestions.isEmpty) {
       suggestions.add('瀹氭湡鎵ц绯荤粺娓呯悊浠诲姟鍙互鎻愰珮绯荤粺鎬ц兘');
       suggestions.add('浼樺寲鍚姩椤瑰彲浠ュ姞閫熺郴缁熷惎鍔ㄩ€熷害');
-      suggestions.add('瀹氭湡妫€鏌ョ郴缁熸洿鏂板彲浠ユ彁鍗囩郴缁熷畨鍏ㄦ€?);
+      suggestions.add('瀹氭湡妫€鏌ョ郴缁熸洿鏂板彲浠ユ彁鍗囩郴缁熷畨鍏ㄦ€?');
     }
 
     return suggestions;

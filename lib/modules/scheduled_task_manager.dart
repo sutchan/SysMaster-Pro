@@ -864,7 +864,7 @@ class TaskTemplateService {
       ),
       ScheduledTaskCreateRequest(
         name: '姣忔棩鍋ュ悍妫€鏌?,',
-        description: '姣忓ぉ鏃╀笂8鐐规墽琛岀郴缁熷仴搴锋鏌?,
+        description: '姣忓ぉ鏃╀笂8鐐规墽琛岀郴缁熷仴搴锋鏌?,',
         type: TaskType.systemMaintenance,
         triggers: [
           TriggerConfig(

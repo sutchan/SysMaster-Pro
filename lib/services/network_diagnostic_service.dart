@@ -1,4 +1,4 @@
-﻿// 鏂囦欢: network_diagnostic_service.dart
+// 鏂囦欢: network_diagnostic_service.dart
 // 鐗堟湰: 1.1.0
 // 鏇存柊鏃ユ湡: 2026-01-07 18:37
 // 浣滆€? Sut
@@ -158,13 +158,13 @@ class NetworkDiagnosticService {
       List<String> recommendations = [];
 
       if (!isHealthy) {
-        issues.add('缃戠粶杩炴帴涓嶇ǔ瀹?);
+        issues.add('缃戠粶杩炴帴涓嶇ǔ瀹?');
         issues.add('DNS 閰嶇疆寮傚父');
-        recommendations.add('妫€鏌ョ綉缁滅嚎缂嗚繛鎺?);
+        recommendations.add('妫€鏌ョ綉缁滅嚎缂嗚繛鎺?');
         recommendations.add('閲嶆柊璁剧疆DNS 閰嶇疆');
         recommendations.add('閲嶅惎缃戠粶璁惧');
       } else {
-        recommendations.add('缃戠粶鐘舵€佽壇濂?);
+        recommendations.add('缃戠粶鐘舵€佽壇濂?');
       }
 
       final endTime = DateTime.now();
@@ -181,7 +181,7 @@ class NetworkDiagnosticService {
       );
 
       await _logManager.logInfo(
-          '缃戠粶闂璇婃柇瀹屾垚 ${isHealthy ? '缃戠粶鐘舵€佽壇濂? : '鍙戠幇${issues.length} 涓棶棰?}',
+          '缃戠粶闂璇婃柇瀹屾垚 ${isHealthy ? '缃戠粶鐘舵€佽壇濂?' : '鍙戠幇${issues.length} 涓棶棰?}',
           'NetworkDiagnosticService');
 
       return result;
@@ -222,7 +222,7 @@ class NetworkDiagnosticService {
 
       if (!isDnsConfigValid) {
         issues.add('DNS 閰嶇疆寮傚父');
-        recommendations.add('妫€鏌NS 鏈嶅姟鍣ㄩ厤缃?);
+        recommendations.add('妫€鏌NS 鏈嶅姟鍣ㄩ厤缃?');
         recommendations.add('灏濊瘯浣跨敤鍏叡DNS 8.8.8.8');
       }
 

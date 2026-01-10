@@ -803,4 +803,293 @@ class DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 16.0
+        const SizedBox(height: 16.0),
+
+        // 当前指标详细信息
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '${getCurrentUsage(_selectedMetric).toStringAsFixed(1)}% 使用度',
+              style: const TextStyle(fontSize: 14.0, color: Colors.white),
+            ),
+            Text(
+              '${DateTime.now().hour}:${DateTime.now().minute}:${DateTime.now().second}',
+              style: const TextStyle(fontSize: 14.0, color: Colors.grey),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// 构建性能指标卡片
+  Widget _buildPerformanceTile({
+    required String title,
+    required double usage,
+    required String value,
+    required Color color,
+  }) {
+    // 根据标题选择对应的历史数据列表
+    List<double> dataList;
+    switch (title) {
+      case 'CPU':
+        dataList = _cpuHistory;
+        break;
+      case '内存':
+        dataList = _memoryHistory;
+        break;
+      case '磁盘':
+        dataList = _diskHistory;
+        break;
+      case '网络':
+        dataList = _networkHistory;
+        break;
+      case 'GPU':
+        dataList = _gpuHistory;
+        break;
+      default:
+        dataList = [];
+    }
+
+    // 将历史数据转换为FlSpot列表，用于折线图表
+    List<FlSpot> chartData;
+    if (dataList.isNotEmpty) {
+      chartData = _convertToFlSpots(dataList, title.toLowerCase());
+    } else {
+      // 如果还没有实际数据，使用模拟数据
+      chartData = _generateMockChartData(30, maxValue: 100);
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2D2D2D),
+        borderRadius: BorderRadius.circular(8.0),
+        border: Border.all(
+          color: _selectedMetric == title.toLowerCase()
+              ? Colors.white
+              : const Color(0xFF444444),
+          width: _selectedMetric == title.toLowerCase() ? 2.0 : 1.0,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14.0,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 14.0,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8.0),
+          SizedBox(
+            height: 40,
+            child: GestureDetector(
+              onTap: () {
+                // 点击小图表，切换右侧大图表
+                setState(() {
+                  _selectedMetric = title.toLowerCase();
+                });
+              },
+              onSecondaryTapDown: (details) {
+                // 右键点击，显示菜单
+                _openContextMenu(details, title.toLowerCase());
+              },
+              child: LineChart(
+                LineChartData(
+                  gridData: const FlGridData(show: false),
+                  titlesData: const FlTitlesData(show: false),
+                  borderData: FlBorderData(show: false),
+                  minX: 0,
+                  maxX: chartData.length.toDouble() - 1,
+                  minY: 0,
+                  maxY: 100,
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: chartData,
+                      isCurved: _isCurved,
+                      barWidth: 2,
+                      color: color,
+                      dotData: FlDotData(show: _showDataPoints),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        color: color.withAlpha(0x33),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 构建指标图表
+  Widget _buildMetricGraph(String metric) {
+    // 根据指标类型获取对应的历史数据
+    List<double> historyData;
+    switch (metric) {
+      case 'cpu':
+        historyData = _cpuHistory;
+        break;
+      case 'memory':
+        historyData = _memoryHistory;
+        break;
+      case 'disk':
+        historyData = _diskHistory;
+        break;
+      case 'network':
+        historyData = _networkHistory;
+        break;
+      case 'gpu':
+        historyData = _gpuHistory;
+        break;
+      default:
+        historyData = _cpuHistory;
+    }
+
+    // 使用实际数据，如果没有则使用模拟数据
+    List<FlSpot> chartData;
+    if (historyData.isNotEmpty) {
+      chartData = _convertToFlSpots(historyData, metric);
+    } else {
+      chartData = _generateMockChartData(120);
+    }
+
+    return Listener(
+      onPointerDown: (event) {
+        if (event.kind == PointerDeviceKind.mouse &&
+            event.buttons == kSecondaryMouseButton) {
+          // 右键点击，显示菜单
+          _openContextMenu(event, metric);
+        }
+      },
+      child: LineChart(
+        LineChartData(
+          gridData: FlGridData(
+            show: _showGridLines,
+            drawHorizontalLine: true,
+            drawVerticalLine: true,
+            horizontalInterval: 20,
+            verticalInterval: 20,
+            getDrawingHorizontalLine: (value) {
+              return FlLine(color: Color(0xFF333333), strokeWidth: 1);
+            },
+            getDrawingVerticalLine: (value) {
+              return FlLine(color: Color(0xFF333333), strokeWidth: 1);
+            },
+          ),
+          titlesData: FlTitlesData(
+            show: true,
+            bottomTitles: AxisTitles(
+              axisNameWidget: Text(
+                '${_selectedTimeRange}秒',
+                style: TextStyle(color: Colors.grey),
+              ),
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            leftTitles: AxisTitles(
+              axisNameWidget: Text(
+                '使用度(%)',
+                style: TextStyle(color: Colors.grey),
+              ),
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 40,
+                interval: 20,
+                getTitlesWidget: (value, meta) {
+                  return Text(
+                    '${value.toInt()}%',
+                    style: TextStyle(color: Colors.grey),
+                  );
+                },
+              ),
+            ),
+            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          ),
+          borderData: FlBorderData(
+            show: true,
+            border: Border.all(color: Color(0xFF444444)),
+          ),
+          minX: 0,
+          maxX: chartData.length > 119 ? 119 : chartData.length.toDouble() - 1,
+          minY: 0,
+          maxY: 100,
+          lineBarsData: [
+            LineChartBarData(
+              spots: chartData,
+              isCurved: _isCurved,
+              barWidth: 2,
+              color: _chartColors[metric] ?? Color(0xFF4A90E2),
+              dotData: FlDotData(show: _showDataPoints),
+              belowBarData: BarAreaData(
+                show: true,
+                color: (_chartColors[metric] ?? Color(0xFF4A90E2))
+                    .withAlpha(0x33),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 缓存转换后的FlSpot列表，避免重复计算
+  Map<String, List<FlSpot>> _chartDataCache = {};
+
+  /// 将数据列表转换为FlSpot列表，用于折线图表
+  List<FlSpot> _convertToFlSpots(List<double> dataList, String key) {
+    // 检查缓存中是否已有结果
+    if (_chartDataCache.containsKey(key) &&
+        _chartDataCache[key]!.length == dataList.length) {
+      return _chartDataCache[key]!;
+    }
+
+    final List<FlSpot> spots = [];
+    for (int i = 0; i < dataList.length; i++) {
+      spots.add(FlSpot(i.toDouble(), dataList[i]));
+    }
+
+    // 缓存结果
+    _chartDataCache[key] = spots;
+    return spots;
+  }
+
+  /// 生成模拟图表数据（用于初始显示，直到有实际数据）
+  List<FlSpot> _generateMockChartData(
+    int count, {
+    double minValue = 0,
+    double maxValue = 100,
+  }) {
+    final List<FlSpot> spots = [];
+    final Random random = Random();
+    double currentValue = (minValue + maxValue) / 2;
+
+    for (int i = 0; i < count; i++) {
+      currentValue += (random.nextDouble() - 0.5) * 10;
+      currentValue = currentValue.clamp(minValue, maxValue);
+      spots.add(FlSpot(i.toDouble(), currentValue));
+    }
+
+    return spots;
+  }
+}

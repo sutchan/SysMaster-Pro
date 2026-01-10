@@ -1,9 +1,8 @@
-﻿// 鏂囦欢鍚? task_scheduler.dart
+// 鏂囦欢鍚? task_scheduler.dart
 // 鐗堟湰: 1.0.8
 // 鏇存柊鏃ユ湡: 2025-12-19
 // 浣滆€? Sut
 // 鎻忚堪: 浠诲姟璋冨害鍣ㄦā鍨?
-import 'package:flutter/material.dart'; // TimeOfDay
 
 /// 浠诲姟璋冨害绫诲瀷鏋氫妇
 enum TaskScheduleType {
@@ -30,7 +29,7 @@ enum TaskDay {
 class TaskSchedule {
   final TaskScheduleType type; // 璋冨害绫诲瀷
   final List<TaskDay> days; // 姣忓懆鎵ц鐨勬棩鏈?
-  final TimeOfDay time; // 鎵ц鏃堕棿
+  final DateTime time; // 鎵ц鏃堕棿
   final int monthDay; // 姣忔湀鎵ц鐨勬棩鏈?
   final bool runAsAdministrator; // 鏄惁浠ョ鐞嗗憳韬唤杩愯
   final String? executionWindow; // 鎵ц绐楀彛
@@ -56,15 +55,18 @@ class TaskSchedule {
           : TaskScheduleType.daily,
       days: json['days'] != null
           ? (json['days'] as List)
-              .map((day) => TaskDay.values.byName(day))
-              .toList()
+                .map((day) => TaskDay.values.byName(day))
+                .toList()
           : [],
       time: json['time'] != null
-          ? TimeOfDay(
-              hour: json['time']['hour'] ?? 0,
-              minute: json['time']['minute'] ?? 0,
+          ? DateTime(
+              2000,
+              1,
+              1, // 使用固定日期，只关注时间部分
+              json['time']['hour'] ?? 0,
+              json['time']['minute'] ?? 0,
             )
-          : TimeOfDay(hour: 0, minute: 0),
+          : DateTime(2000, 1, 1, 0, 0), // 默认时间：00:00
       monthDay: json['monthDay'] ?? 1,
       runAsAdministrator: json['runAsAdministrator'] ?? false,
       executionWindow: json['executionWindow'],
@@ -78,10 +80,7 @@ class TaskSchedule {
     return {
       'type': type.name,
       'days': days.map((day) => day.name).toList(),
-      'time': {
-        'hour': time.hour,
-        'minute': time.minute,
-      },
+      'time': {'hour': time.hour, 'minute': time.minute},
       'monthDay': monthDay,
       'runAsAdministrator': runAsAdministrator,
       'executionWindow': executionWindow,
@@ -196,10 +195,7 @@ class TaskTrigger {
   final String type; // 瑙﹀彂鍣ㄧ被鍨?
   final Map<String, dynamic> parameters; // 瑙﹀彂鍣ㄥ弬鏁?
 
-  TaskTrigger({
-    required this.type,
-    required this.parameters,
-  });
+  TaskTrigger({required this.type, required this.parameters});
 
   /// 浠嶫SON鏋勫缓 TaskTrigger 瀵硅薄
   factory TaskTrigger.fromJson(Map<String, dynamic> json) {
@@ -211,10 +207,7 @@ class TaskTrigger {
 
   /// 杞崲涓篔SON鏍煎紡
   Map<String, dynamic> toJson() {
-    return {
-      'type': type,
-      'parameters': parameters,
-    };
+    return {'type': type, 'parameters': parameters};
   }
 }
 
@@ -267,16 +260,17 @@ class ScheduledTask {
           ? TaskSchedule.fromJson(json['schedule'])
           : TaskSchedule(
               type: TaskScheduleType.daily,
-              time: TimeOfDay(hour: 0, minute: 0)),
+              time: DateTime(2000, 1, 1, 0, 0),
+            ),
       triggers: json['triggers'] != null
           ? (json['triggers'] as List)
-              .map((trigger) => TaskTrigger.fromJson(trigger))
-              .toList()
+                .map((trigger) => TaskTrigger.fromJson(trigger))
+                .toList()
           : [],
       dependencies: json['dependencies'] != null
           ? (json['dependencies'] as List)
-              .map((dep) => TaskDependency.fromJson(dep))
-              .toList()
+                .map((dep) => TaskDependency.fromJson(dep))
+                .toList()
           : [],
       action: json['action'] ?? '',
       arguments: json['arguments'],
@@ -459,4 +453,3 @@ class TaskExecutionContext {
     };
   }
 }
-
