@@ -1,16 +1,16 @@
-﻿// 鏂囦欢鍚? network_info.dart
-// 鐗堟湰: 1.0.8
-// 鏇存柊鏃ユ湡: 2025-12-03
-// 浣滆€? Sut
-// 鎻忚堪: 缃戠粶淇℃伅鐩稿叧鏁版嵁妯″瀷锛屽寘鎷綉缁滈€熷害銆佹祦閲忋€佽繛鎺ャ€侀€傞厤鍣ㄧ瓑
+// 文件: network_info.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-03
+// 作者: Sut
+// 描述: 网络信息相关数据模型，包含网络速度、流量、连接和适配器等
 
-// 缃戠粶閫熷害淇℃伅
+// 网络速度信息
 class NetworkSpeed {
-  // 涓嬭浇閫熷害锛堝瓧鑺?绉掞級
+  // 下载速度(字节/秒)
   final int downloadSpeed;
-  // 涓婁紶閫熷害锛堝瓧鑺?绉掞級
+  // 上传速度(字节/秒)
   final int uploadSpeed;
-  // 鏃堕棿鎴?
+  // 时间戳
   final DateTime timestamp;
 
   NetworkSpeed({
@@ -20,13 +20,13 @@ class NetworkSpeed {
   });
 }
 
-// 缃戠粶娴侀噺淇℃伅
+// 网络流量信息
 class NetworkTraffic {
-  // 鎬讳笅杞介噺锛堝瓧鑺傦級
+  // 总下载量(字节)
   final int totalDownload;
-  // 鎬讳笂浼犻噺锛堝瓧鑺傦級
+  // 总上传量(字节)
   final int totalUpload;
-  // 鏃堕棿鎴?
+  // 时间戳
   final DateTime timestamp;
 
   NetworkTraffic({
@@ -36,27 +36,27 @@ class NetworkTraffic {
   });
 }
 
-// 缃戠粶杩炴帴淇℃伅
+// 网络连接信息
 class NetworkConnection {
-  // 杩炴帴ID
+  // 连接ID
   final String id;
-  // 鏈湴IP鍦板潃
+  // 本地IP地址
   final String localIp;
-  // 杩滅▼IP鍦板潃
+  // 远程IP地址
   final String remoteIp;
-  // 鏈湴绔彛
+  // 本地端口
   final int localPort;
-  // 杩滅▼绔彛
+  // 远程端口
   final int remotePort;
-  // 缃戠粶鍗忚
+  // 网络协议
   final NetworkProtocol protocol;
-  // 杩涚▼鍚嶇О
+  // 进程名称
   final String processName;
-  // 杩涚▼ID
+  // 进程ID
   final int processId;
-  // 杩炴帴鐘舵€?
+  // 连接状态
   final ConnectionStatus status;
-  // 杩炴帴寮€濮嬫椂闂?
+  // 连接开始时间
   final DateTime startTime;
 
   NetworkConnection({
@@ -73,29 +73,29 @@ class NetworkConnection {
   });
 }
 
-// 缃戠粶閫傞厤鍣ㄤ俊鎭?
+// 网络适配器信息
 class NetworkAdapter {
-  // 閫傞厤鍣↖D
+  // 适配器ID
   final String id;
-  // 閫傞厤鍣ㄥ悕绉?
+  // 适配器名称
   final String name;
-  // 閫傞厤鍣ㄦ弿杩?
+  // 适配器描述
   final String description;
-  // MAC鍦板潃
+  // MAC地址
   final String macAddress;
-  // IP鍦板潃鍒楄〃
+  // IP地址列表
   final List<String> ipAddresses;
-  // 瀛愮綉鎺╃爜
+  // 子网掩码
   final String subnetMask;
-  // 榛樿缃戝叧
+  // 默认网关
   final String defaultGateway;
-  // DNS鏈嶅姟鍣ㄥ垪琛?
+  // DNS服务器列表
   final List<String> dnsServers;
-  // 閫傞厤鍣ㄧ姸鎬?
+  // 适配器状态
   final AdapterStatus status;
-  // 杩炴帴閫熷害锛圡bps锛?
+  // 连接速度(Mbps)
   final int speed;
-  // 鏄惁涓烘棤绾胯繛鎺?
+  // 是否为无线连接
   final bool isWireless;
 
   NetworkAdapter({
@@ -113,52 +113,52 @@ class NetworkAdapter {
   });
 }
 
-// 鏃堕棿鑼冨洿鏋氫妇
+// 时间范围枚举
 enum TimeRange {
-  lastMinute, // 鏈€杩?鍒嗛挓
-  last5Minutes, // 鏈€杩?鍒嗛挓
-  last15Minutes, // 鏈€杩?5鍒嗛挓
-  lastHour, // 鏈€杩?灏忔椂
-  lastDay, // 鏈€杩?澶?
+  lastMinute, // 最近1分钟
+  last5Minutes, // 最近5分钟
+  last15Minutes, // 最近15分钟
+  lastHour, // 最近1小时
+  lastDay, // 最近1天
 }
 
-// 缃戠粶鍗忚鏋氫妇
+// 网络协议枚举
 enum NetworkProtocol {
-  tcp, // TCP鍗忚
-  udp, // UDP鍗忚
-  icmp, // ICMP鍗忚
-  other, // 鍏朵粬鍗忚
+  tcp, // TCP协议
+  udp, // UDP协议
+  icmp, // ICMP协议
+  other, // 其他协议
 }
 
-// 杩炴帴鐘舵€佹灇涓?
+// 连接状态枚举
 enum ConnectionStatus {
-  established, // 宸插缓绔?
-  listening, // 鐩戝惉涓?
-  timeWait, // 绛夊緟瓒呮椂
-  closeWait, // 鍏抽棴绛夊緟
-  closed, // 宸插叧闂?
+  established, // 已建立
+  listening, // 监听中
+  timeWait, // 等待超时
+  closeWait, // 关闭等待
+  closed, // 已关闭
 }
 
-// 閫傞厤鍣ㄧ姸鎬佹灇涓?
+// 适配器状态枚举
 enum AdapterStatus {
-  enabled, // 宸插惎鐢?
-  disabled, // 宸茬鐢?
-  disconnected, // 宸叉柇寮€
+  enabled, // 已启用
+  disabled, // 已禁用
+  disconnected, // 已断开
 }
 
-// 绔彛淇℃伅
+// 端口信息
 class PortInfo {
-  // IP鍦板潃
+  // IP地址
   final String ipAddress;
-  // 绔彛鍙?
+  // 端口号
   final int port;
-  // 缃戠粶鍗忚
+  // 网络协议
   final NetworkProtocol protocol;
-  // 鏄惁寮€鏀?
+  // 是否开放
   final bool isOpen;
-  // 鏈嶅姟鍚嶇О
+  // 服务名称
   final String service;
-  // 绔彛鎻忚堪
+  // 端口描述
   final String description;
 
   PortInfo({
@@ -171,11 +171,11 @@ class PortInfo {
   });
 }
 
-// 绔彛鑼冨洿
+// 端口范围
 class PortRange {
-  // 璧峰绔彛
+  // 起始端口
   final int startPort;
-  // 缁撴潫绔彛
+  // 结束端口
   final int endPort;
 
   PortRange({
@@ -184,26 +184,26 @@ class PortRange {
   });
 }
 
-// 鎵弿绫诲瀷鏋氫妇
+// 扫描类型枚举
 enum ScanType {
-  fast, // 蹇€熸壂鎻?
-  full, // 鍏ㄩ潰鎵弿
-  custom, // 鑷畾涔夋壂鎻?
+  fast, // 快速扫描
+  full, // 全面扫描
+  custom, // 自定义扫描
 }
 
-// 绔彛鍗犵敤淇℃伅
+// 端口占用信息
 class PortOccupancy {
-  // 绔彛鍙?
+  // 端口号
   final int port;
-  // 缃戠粶鍗忚
+  // 网络协议
   final NetworkProtocol protocol;
-  // 杩涚▼ID
+  // 进程ID
   final int pid;
-  // 杩涚▼鍚嶇О
+  // 进程名称
   final String processName;
-  // 鏈湴鍦板潃
+  // 本地地址
   final String localAddress;
-  // 鍗犵敤寮€濮嬫椂闂?
+  // 占用开始时间
   final DateTime startTime;
 
   PortOccupancy({
@@ -216,29 +216,29 @@ class PortOccupancy {
   });
 }
 
-// 绔彛杞彂瑙勫垯
+// 端口转发规则
 class PortForwardingRule {
-  // 瑙勫垯ID
+  // 规则ID
   final String id;
-  // 瑙勫垯鍚嶇О
+  // 规则名称
   final String name;
-  // 瑙勫垯鎻忚堪
+  // 规则描述
   final String description;
-  // 澶栭儴IP鍦板潃
+  // 外部IP地址
   final String externalIp;
-  // 澶栭儴绔彛
+  // 外部端口
   final int externalPort;
-  // 鍐呴儴IP鍦板潃
+  // 内部IP地址
   final String internalIp;
-  // 鍐呴儴绔彛
+  // 内部端口
   final int internalPort;
-  // 缃戠粶鍗忚
+  // 网络协议
   final NetworkProtocol protocol;
-  // 鏄惁鍚敤
+  // 是否启用
   final bool enabled;
-  // 鍒涘缓鏃堕棿
+  // 创建时间
   final DateTime createdAt;
-  // 鏇存柊鏃堕棿
+  // 更新时间
   final DateTime updatedAt;
 
   PortForwardingRule({
@@ -256,29 +256,29 @@ class PortForwardingRule {
   });
 }
 
-// Ping娴嬭瘯缁撴灉
+// Ping测试结果
 class PingResult {
-  // 鐩爣涓绘満
+  // 目标主机
   final String host;
-  // 鍙戦€佹暟鎹寘鏁伴噺
+  // 发送数据包数量
   final int packetCount;
-  // 鎺ユ敹鏁版嵁鍖呮暟閲?
+  // 接收数据包数量
   final int receivedCount;
-  // 涓㈠け鏁版嵁鍖呮暟閲?
+  // 丢失数据包数量
   final int lostCount;
-  // 涓㈠寘鐜囷紙鐧惧垎姣旓級
+  // 丢包率(百分比)
   final double lossRate;
-  // 鏈€灏忓欢杩燂紙姣锛?
+  // 最小延迟(毫秒)
   final double minLatency;
-  // 鏈€澶у欢杩燂紙姣锛?
+  // 最大延迟(毫秒)
   final double maxLatency;
-  // 骞冲潎寤惰繜锛堟绉掞級
+  // 平均延迟(毫秒)
   final double avgLatency;
-  // 鎶栧姩锛堟绉掞級
+  // 抖动(毫秒)
   final double jitter;
-  // 娴嬭瘯寮€濮嬫椂闂?
+  // 测试开始时间
   final DateTime startTime;
-  // 娴嬭瘯缁撴潫鏃堕棿
+  // 测试结束时间
   final DateTime endTime;
 
   PingResult({
@@ -296,23 +296,23 @@ class PingResult {
   });
 }
 
-// 閫熷害娴嬭瘯缁撴灉
+// 速度测试结果
 class SpeedTestResult {
-  // 涓嬭浇閫熷害锛圡bps锛?
+  // 下载速度(Mbps)
   final double downloadSpeed;
-  // 涓婁紶閫熷害锛圡bps锛?
+  // 上传速度(Mbps)
   final double uploadSpeed;
-  // 寤惰繜锛堟绉掞級
+  // 延迟(毫秒)
   final double latency;
-  // 鎶栧姩锛堟绉掞級
+  // 抖动(毫秒)
   final double jitter;
-  // 鏈嶅姟鍣ㄥ悕绉?
+  // 服务器名称
   final String serverName;
-  // 鏈嶅姟鍣ㄤ綅缃?
+  // 服务器位置
   final String serverLocation;
-  // 娴嬭瘯寮€濮嬫椂闂?
+  // 测试开始时间
   final DateTime startTime;
-  // 娴嬭瘯缁撴潫鏃堕棿
+  // 测试结束时间
   final DateTime endTime;
 
   SpeedTestResult({
@@ -327,17 +327,17 @@ class SpeedTestResult {
   });
 }
 
-// 璇婃柇缁撴灉
+// 诊断结果
 class DiagnosticResult {
-  // 鏄惁鍋ュ悍
+  // 是否健康
   final bool isHealthy;
-  // 鍙戠幇鐨勯棶棰樺垪琛?
+  // 发现的问题列表
   final List<String> issues;
-  // 寤鸿鍒楄〃
+  // 建议列表
   final List<String> recommendations;
-  // 璇婃柇寮€濮嬫椂闂?
+  // 诊断开始时间
   final DateTime startTime;
-  // 璇婃柇缁撴潫鏃堕棿
+  // 诊断结束时间
   final DateTime endTime;
 
   DiagnosticResult({
@@ -349,17 +349,17 @@ class DiagnosticResult {
   });
 }
 
-// 閰嶇疆妫€鏌ョ粨鏋?
+// 配置检查结果
 class ConfigCheckResult {
-  // IP閰嶇疆鏄惁鏈夋晥
+  // IP配置是否有效
   final bool isIpConfigValid;
-  // DNS閰嶇疆鏄惁鏈夋晥
+  // DNS配置是否有效
   final bool isDnsConfigValid;
-  // 缃戝叧閰嶇疆鏄惁鏈夋晥
+  // 网关配置是否有效
   final bool isGatewayValid;
-  // 鍙戠幇鐨勯棶棰樺垪琛?
+  // 发现的问题列表
   final List<String> issues;
-  // 寤鸿鍒楄〃
+  // 建议列表
   final List<String> recommendations;
 
   ConfigCheckResult({
@@ -371,21 +371,21 @@ class ConfigCheckResult {
   });
 }
 
-// 璇婃柇鎶ュ憡
+// 诊断报告
 class DiagnosticReport {
-  // 鎶ュ憡ID
+  // 报告ID
   final String reportId;
-  // 鎶ュ憡鐢熸垚鏃堕棿
+  // 报告生成时间
   final DateTime createdAt;
-  // Ping娴嬭瘯缁撴灉
+  // Ping测试结果
   final PingResult pingResult;
-  // 閫熷害娴嬭瘯缁撴灉
+  // 速度测试结果
   final SpeedTestResult speedTestResult;
-  // 璇婃柇缁撴灉
+  // 诊断结果
   final DiagnosticResult diagnosticResult;
-  // 閰嶇疆妫€鏌ョ粨鏋?
+  // 配置检查结果
   final ConfigCheckResult configCheckResult;
-  // 鎶ュ憡鎽樿
+  // 报告摘要
   final String summary;
 
   DiagnosticReport({
@@ -398,4 +398,3 @@ class DiagnosticReport {
     required this.summary,
   });
 }
-

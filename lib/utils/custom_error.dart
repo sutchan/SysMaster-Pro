@@ -1,39 +1,41 @@
-﻿//  custom_error.dart
-//  1.0.10
-// : 2025-12-14
-//  Sut
-// :
-//
+// 文件: custom_error.dart
+// 版本: 1.0.10
+// 更新日期: 2025-12-14
+// 作者: Sut
+// 描述: 自定义错误类，用于统一处理应用中的各种错误情况和异常
 enum ErrorType {
-  //
+  // 文件操作错误
   fileOperation,
-  //
+  // 网络请求错误
   networkRequest,
-  // API
+  // 系统API错误
   systemApi,
-  //
+  // 数据解析错误
   dataParsing,
-  //
+  // 权限错误
   permission,
-  //   resourceNotFound,
-  //
+  // 资源未找到错误
+  resourceNotFound,
+  // 未知错误
   unknown,
 }
-// 鑷畾涔夊紓甯哥被锛岀敤浜庣粺涓€澶勭悊搴旂敤涓殑鍚勭閿欒鎯呭喌
+
+// 自定义错误类，用于统一处理应用中的各种错误情况和异常
 class CustomError implements Exception {
-  // 閿欒绫诲瀷
+  // 错误类型
   final ErrorType type;
-  // 閿欒娑堟伅
+  // 错误消息
   final String message;
-  // 璇︾粏淇℃伅
+  // 详细信息
   final String? details;
-  // 鍘熷閿欒瀵硅薄
+  // 原始错误对象
   final dynamic originalError;
-  // 閿欒鍙戠敓浣嶇疆
+  // 错误发生位置
   final String? location;
-  // 瑙ｅ喅鏂规寤鸿
+  // 解决方案建议
   final String? solution;
-  // 鏋勯€犲嚱鏁?
+
+  // 构造函数
   const CustomError({
     required this.type,
     required this.message,
@@ -42,23 +44,23 @@ class CustomError implements Exception {
     this.location,
     this.solution,
   });
+
   @override
   String toString() {
     final buffer = StringBuffer();
     buffer.writeln('$type: $message');
     if (details != null) {
-      buffer.writeln('璇︾粏淇℃伅: $details');
+      buffer.writeln('详细信息: $details');
     }
     if (location != null) {
-      buffer.writeln('鍙戠敓浣嶇疆: $location');
+      buffer.writeln('发生位置: $location');
     }
     if (originalError != null) {
-      buffer.writeln('鍘熷閿欒: $originalError');
+      buffer.writeln('原始错误: $originalError');
     }
     if (solution != null) {
-      buffer.writeln('瑙ｅ喅鏂规: $solution');
+      buffer.writeln('解决方案: $solution');
     }
     return buffer.toString();
   }
 }
-

@@ -1,4 +1,4 @@
-﻿// 鏂囦欢 process_manager_screen.dart
+// 鏂囦欢 process_manager_screen.dart
 // 鐗堟湰: 1.0.14
 // 鏇存柊鏃ユ湡: 2025-12-20
 // 浣滆€? Sut
@@ -146,7 +146,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
           // 鏄剧ず鎴愬姛娑堟伅
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('杩涚▼ $processName 宸叉垚鍔熺粨鏉?),
+              content: Text('进程 $processName 已成功终止'),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -154,7 +154,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
           // 鏄剧ず澶辫触娑堟伅
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('缁撴潫杩涚▼ $processName 澶辫触'),
+              content: Text('终止进程 $processName 失败'),
               duration: const Duration(seconds: 2),
               backgroundColor: Colors.red,
             ),
@@ -165,7 +165,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
         // 鏄剧ず閿欒娑堟伅
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('缁撴潫杩涚▼ $processName 鏃跺彂鐢熼敊璇?),
+            content: Text('终止进程 $processName 时发生错误'),
             duration: const Duration(seconds: 2),
             backgroundColor: Colors.red,
           ),
@@ -204,7 +204,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 value: 'name',
                 child: Row(
                   children: [
-                    const Text('鎸夊悕绉版帓搴?),
+                    const Text('按名称排序'),
                     if (_sortBy == 'name')
                       Icon(
                         _sortAscending
@@ -234,7 +234,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 value: 'memory',
                 child: Row(
                   children: [
-                    const Text('鎸夊唴瀛樹娇鐢ㄦ帓搴?),
+                    const Text('按内存使用排序'),
                     if (_sortBy == 'memory')
                       Icon(
                         _sortAscending
@@ -287,7 +287,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
             padding:
                 const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Text(
-              '鍏?${_filteredProcessList.length} 涓繘绋?,
+              '共 ${_filteredProcessList.length} 个进程',
               style: TextStyle(
                 color: Colors.grey[600],
                 fontSize: 14.0,
@@ -428,7 +428,7 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '浼樺厛绾?,
+                                            '优先级',
                                             style: TextStyle(
                                               color: Colors.grey[600],
                                               fontSize: 12,

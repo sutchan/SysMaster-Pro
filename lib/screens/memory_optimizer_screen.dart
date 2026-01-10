@@ -1,4 +1,4 @@
-﻿// 鏂囦欢 memory_optimizer_screen.dart
+// 鏂囦欢 memory_optimizer_screen.dart
 // 鐗堟湰: 1.0.12
 // 鏇存柊鏃ユ湡: 2026-01-01 12:30
 // 浣滆€? Sut
@@ -22,7 +22,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   /// 鍐呭瓨鐩戞帶鏈嶅姟瀹炰緥
   final MemoryMonitorService _memoryMonitorService = MemoryMonitorService();
 
-  /// 褰撳墠鍐呭瓨浣跨敤鐘舵€?  MemoryUsage? _currentMemoryUsage;
+  /// 褰撳墠鍐呭瓨浣跨敤鐘舵€?
+  MemoryUsage? _currentMemoryUsage;
 
   /// 鏄惁姝ｅ湪娓呯悊鍐呭瓨
   bool _isCleaning = false;
@@ -225,7 +226,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     final isMediumUsage = usagePercent > 50 && usagePercent <= 80;
 
     return Column(
-      children: [
+      children = [
         Text(
           '鐗╃悊鍐呭瓨浣跨敤鐜? ${usagePercent.toStringAsFixed(1)}%',
           style: const TextStyle(
@@ -376,8 +377,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: _cleanupResult!.success
-            ? Colors.green.withValues(alpha: 51)
-            : Colors.red.withValues(alpha: 51),
+            ? Colors.green.withAlpha(51)
+            : Colors.red.withAlpha(51),
         borderRadius: BorderRadius.circular(8.0),
         border: Border.all(
           color: _cleanupResult!.success ? Colors.green : Colors.red,
@@ -423,8 +424,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: _optimizationResult!.success
-            ? Colors.green.withValues(alpha: 51)
-            : Colors.red.withValues(alpha: 51),
+            ? Colors.green.withAlpha(51)
+            : Colors.red.withAlpha(51),
         borderRadius: BorderRadius.circular(8.0),
         border: Border.all(
           color: _optimizationResult!.success ? Colors.green : Colors.red,

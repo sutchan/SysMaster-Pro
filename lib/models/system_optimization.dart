@@ -1,34 +1,34 @@
-﻿// 鏂囦欢鍚? system_optimization.dart
-// 鐗堟湰: 1.0.8
-// 鏇存柊鏃ユ湡: 2025-12-14
-// 浣滆€? Sut
-// 鎻忚堪: 绯荤粺浼樺寲鐩稿叧鏁版嵁妯″瀷
+// 文件名: system_optimization.dart
+// 版本: 1.0.8
+// 更新日期: 2025-12-14
+// 作者: Sut
+// 描述: 系统优化模型数据
 
-// 瑙嗚鏁堟灉绾у埆鏋氫妇
+// 视觉效果级别枚举
 enum VisualEffectsLevel {
-  // 瀹屾暣瑙嗚鏁堟灉
+  // 完整视觉效果
   full,
-  // 鍩烘湰瑙嗚鏁堟灉
+  // 基本视觉效果
   basic,
-  // 鏈€灏忚瑙夋晥鏋?
+  // 最佳性能设置
   minimal,
-  // 鍏抽棴瑙嗚鏁堟灉
+  // 禁用视觉效果
   off,
 }
 
-// 瑙嗚鏁堟灉璁剧疆妯″瀷
+// 视觉效果设置模型
 class VisualEffectsSettings {
-  // 鏄惁鍚敤瑙嗚鏁堟灉
+  // 是否启用视觉效果
   final bool enabled;
-  // 瑙嗚鏁堟灉绾у埆
+  // 视觉效果级别
   final VisualEffectsLevel level;
-  // 鏄惁鍚敤绐楀彛鍔ㄧ敾
+  // 是否启用窗口动画
   final bool windowAnimations;
-  // 鏄惁鍚敤妗岄潰缁勫悎
+  // 是否启用桌面合成
   final bool desktopComposition;
-  // 鏄惁鍚敤浠诲姟鏍忓姩鐢?
+  // 是否启用任务栏动画
   final bool taskbarAnimations;
-  // 鏄惁鍚敤骞虫粦婊氬姩
+  // 是否启用平滑滚动
   final bool smoothScrolling;
 
   VisualEffectsSettings({
@@ -40,7 +40,7 @@ class VisualEffectsSettings {
     required this.smoothScrolling,
   });
 
-  // 浠嶫SON鍒涘缓VisualEffectsSettings瀹炰緥
+  // 从JSON构建VisualEffectsSettings实例
   factory VisualEffectsSettings.fromJson(Map<String, dynamic> json) {
     return VisualEffectsSettings(
       enabled: json['enabled'] as bool,
@@ -52,7 +52,7 @@ class VisualEffectsSettings {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'enabled': enabled,
@@ -65,13 +65,13 @@ class VisualEffectsSettings {
   }
 }
 
-// 鐢垫簮璁″垝妯″瀷
+// 电源计划模型
 class PowerPlan {
-  // 鐢垫簮璁″垝ID
+  // 电源计划ID
   final String id;
-  // 鐢垫簮璁″垝鍚嶇О
+  // 电源计划名称
   final String name;
-  // 鐢垫簮璁″垝鎻忚堪
+  // 电源计划描述
   final String description;
 
   PowerPlan({
@@ -80,7 +80,7 @@ class PowerPlan {
     required this.description,
   });
 
-  // 浠嶫SON鍒涘缓PowerPlan瀹炰緥
+  // 从JSON构建PowerPlan实例
   factory PowerPlan.fromJson(Map<String, dynamic> json) {
     return PowerPlan(
       id: json['id'] as String,
@@ -89,7 +89,7 @@ class PowerPlan {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -99,11 +99,11 @@ class PowerPlan {
   }
 }
 
-// 鐢垫簮璁剧疆妯″瀷
+// 电源设置模型
 class PowerSettings {
-  // 褰撳墠鐢垫簮璁″垝ID
+  // 当前电源计划ID
   final String currentPlan;
-  // 鍙敤鐢垫簮璁″垝鍒楄〃
+  // 可用电源计划列表
   final List<PowerPlan> plans;
 
   PowerSettings({
@@ -111,7 +111,7 @@ class PowerSettings {
     required this.plans,
   });
 
-  // 浠嶫SON鍒涘缓PowerSettings瀹炰緥
+  // 从JSON构建PowerSettings实例
   factory PowerSettings.fromJson(Map<String, dynamic> json) {
     return PowerSettings(
       currentPlan: json['currentPlan'] as String,
@@ -121,7 +121,7 @@ class PowerSettings {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'currentPlan': currentPlan,
@@ -130,17 +130,17 @@ class PowerSettings {
   }
 }
 
-// 鍚姩搴旂敤妯″瀷
+// 启动项应用模型
 class StartupApp {
-  // 搴旂敤ID
+  // 启动项ID
   final String id;
-  // 搴旂敤鍚嶇О
+  // 启动项名称
   final String name;
-  // 搴旂敤璺緞
+  // 启动项路径
   final String path;
-  // 鏄惁鍚敤
+  // 是否启用
   final bool enabled;
-  // 鍚姩寤惰繜锛堢锛?
+  // 启动延迟（秒）
   final int delay;
 
   StartupApp({
@@ -151,7 +151,7 @@ class StartupApp {
     required this.delay,
   });
 
-  // 浠嶫SON鍒涘缓StartupApp瀹炰緥
+  // 从JSON构建StartupApp实例
   factory StartupApp.fromJson(Map<String, dynamic> json) {
     return StartupApp(
       id: json['id'] as String,
@@ -162,7 +162,7 @@ class StartupApp {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -174,13 +174,13 @@ class StartupApp {
   }
 }
 
-// 绯荤粺淇濇姢璁剧疆妯″瀷
+// 系统保护设置模型
 class SystemProtectionSettings {
-  // 鏄惁鍚敤绯荤粺淇濇姢
+  // 是否启用系统保护
   final bool enabled;
-  // 纾佺洏绌洪棿浣跨敤鐧惧垎姣?
+  // 磁盘空间使用量
   final int diskSpaceUsage;
-  // 杩樺師鐐瑰垪琛?
+  // 系统还原点列表
   final List<Map<String, dynamic>> restorePoints;
 
   SystemProtectionSettings({
@@ -189,7 +189,7 @@ class SystemProtectionSettings {
     required this.restorePoints,
   });
 
-  // 浠嶫SON鍒涘缓SystemProtectionSettings瀹炰緥
+  // 从JSON构建SystemProtectionSettings实例
   factory SystemProtectionSettings.fromJson(Map<String, dynamic> json) {
     return SystemProtectionSettings(
       enabled: json['enabled'] as bool,
@@ -199,7 +199,7 @@ class SystemProtectionSettings {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'enabled': enabled,
@@ -209,17 +209,17 @@ class SystemProtectionSettings {
   }
 }
 
-// 绯荤粺璁剧疆妯″瀷
+// 系统设置模型
 class SystemSettings {
-  // 瑙嗚鏁堟灉璁剧疆
+  // 视觉效果设置
   final VisualEffectsSettings visualEffects;
-  // 鐢垫簮璁剧疆
+  // 电源设置
   final PowerSettings powerSettings;
-  // 鍚姩搴旂敤鍒楄〃
+  // 启动项应用列表
   final List<StartupApp> startupApps;
-  // 璁″垝浠诲姟鍒楄〃
+  // 计划任务列表
   final List<Map<String, dynamic>> scheduledTasks;
-  // 绯荤粺淇濇姢璁剧疆
+  // 系统保护设置
   final SystemProtectionSettings systemProtection;
 
   SystemSettings({
@@ -230,7 +230,7 @@ class SystemSettings {
     required this.systemProtection,
   });
 
-  // 浠嶫SON鍒涘缓SystemSettings瀹炰緥
+  // 从JSON构建SystemSettings实例
   factory SystemSettings.fromJson(Map<String, dynamic> json) {
     return SystemSettings(
       visualEffects: VisualEffectsSettings.fromJson(
@@ -247,7 +247,7 @@ class SystemSettings {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'visualEffects': visualEffects.toJson(),
@@ -259,19 +259,19 @@ class SystemSettings {
   }
 }
 
-// 浼樺寲寤鸿妯″瀷
+// 优化建议模型
 class OptimizationSuggestion {
-  // 寤鸿ID
+  // 建议ID
   final String id;
-  // 寤鸿鏍囬
+  // 建议标题
   final String title;
-  // 寤鸿鎻忚堪
+  // 建议描述
   final String description;
-  // 褰卞搷绾у埆(1-5)
+  // 影响级别(1-5)
   final int impactLevel;
-  // 鏄惁宸插簲鐢?
+  // 是否已应用
   final bool isApplied;
-  // 寤鸿鍒嗙被
+  // 建议类别
   final String category;
 
   OptimizationSuggestion({
@@ -283,7 +283,7 @@ class OptimizationSuggestion {
     required this.category,
   });
 
-  // 浠嶫SON鍒涘缓OptimizationSuggestion瀹炰緥
+  // 从JSON构建OptimizationSuggestion实例
   factory OptimizationSuggestion.fromJson(Map<String, dynamic> json) {
     return OptimizationSuggestion(
       id: json['id'] as String,
@@ -295,7 +295,7 @@ class OptimizationSuggestion {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -308,19 +308,19 @@ class OptimizationSuggestion {
   }
 }
 
-// 浼樺寲缁撴灉妯″瀷
+// 优化结果模型
 class OptimizationResult {
-  // 鏄惁鎴愬姛
+  // 是否成功
   final bool success;
-  // 缁撴灉娑堟伅
+  // 结果消息
   final String message;
-  // 浼樺寲椤圭洰鏁伴噺
+  // 优化项目数量
   final int optimizedCount;
-  // 浼樺寲鍓嶅垎鏁?
+  // 优化前评分
   final int beforeScore;
-  // 浼樺寲鍚庡垎鏁?
+  // 优化后评分
   final int afterScore;
-  // 浼樺寲鏃堕棿
+  // 优化时间
   final DateTime timestamp;
 
   OptimizationResult({
@@ -332,7 +332,7 @@ class OptimizationResult {
     required this.timestamp,
   });
 
-  // 浠嶫SON鍒涘缓OptimizationResult瀹炰緥
+  // 从JSON构建OptimizationResult实例
   factory OptimizationResult.fromJson(Map<String, dynamic> json) {
     return OptimizationResult(
       success: json['success'] as bool,
@@ -344,7 +344,7 @@ class OptimizationResult {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'success': success,
@@ -357,51 +357,51 @@ class OptimizationResult {
   }
 }
 
-// 鏈嶅姟鐘舵€佹灇涓?
+// 服务状态枚举
 enum ServiceStatus {
-  // 杩愯涓?
+  // 运行中
   running,
-  // 宸插仠姝?
+  // 已停止
   stopped,
-  // 宸叉殏鍋?
+  // 已暂停
   paused,
-  // 姝ｅ湪鍚姩
+  // 正在启动
   starting,
-  // 姝ｅ湪鍋滄
+  // 正在停止
   stopping,
 }
 
-// 鏈嶅姟鍚姩绫诲瀷鏋氫妇
+// 服务启动类型枚举
 enum ServiceStartupType {
-  // 鑷姩
+  // 自动
   automatic,
-  // 鎵嬪姩
+  // 手动
   manual,
-  // 绂佺敤
+  // 禁用
   disabled,
-  // 寤惰繜鑷姩
+  // 延迟自动
   delayedAutomatic,
 }
 
-// 鏈嶅姟椤规ā鍨?
+// 服务项模型
 class ServiceItem {
-  // 鏈嶅姟ID
+  // 服务ID
   final String id;
-  // 鏈嶅姟鍚嶇О
+  // 服务名称
   final String name;
-  // 鏈嶅姟鏄剧ず鍚嶇О
+  // 服务显示名称
   final String displayName;
-  // 鏈嶅姟鎻忚堪
+  // 服务描述
   final String description;
-  // 鏈嶅姟鐘舵€?
+  // 服务状态
   final ServiceStatus status;
-  // 鏈嶅姟鍚姩绫诲瀷
+  // 服务启动类型
   final ServiceStartupType startupType;
-  // 鏈嶅姟璇勫垎
+  // 服务评分
   final int score;
-  // 鏈嶅姟璺緞
+  // 服务路径
   final String path;
-  // 杩涚▼ID
+  // 进程ID
   final int? processId;
 
   ServiceItem({
@@ -416,7 +416,7 @@ class ServiceItem {
     this.processId,
   });
 
-  // 浠嶫SON鍒涘缓ServiceItem瀹炰緥
+  // 从JSON构建ServiceItem实例
   factory ServiceItem.fromJson(Map<String, dynamic> json) {
     return ServiceItem(
       id: json['id'] as String,
@@ -432,7 +432,7 @@ class ServiceItem {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -448,19 +448,19 @@ class ServiceItem {
   }
 }
 
-// 缃戠粶閫傞厤鍣ㄦā鍨?
+// 网络适配器模型
 class NetworkAdapter {
-  // 閫傞厤鍣ㄥ悕绉?
+  // 适配器名称
   final String name;
-  // 閫傞厤鍣ㄦ弿杩?
+  // 适配器描述
   final String description;
-  // 鏄惁鍚敤
+  // 是否启用
   final bool isEnabled;
-  // IP鍦板潃鍒楄〃
+  // IP地址列表
   final List<String> ipAddresses;
-  // MAC鍦板潃
+  // MAC地址
   final String macAddress;
-  // 杩炴帴閫熷害锛圡bps锛?
+  // 链接速度（bps）
   final int speed;
 
   NetworkAdapter({
@@ -472,7 +472,7 @@ class NetworkAdapter {
     required this.speed,
   });
 
-  // 浠嶫SON鍒涘缓NetworkAdapter瀹炰緥
+  // 从JSON构建NetworkAdapter实例
   factory NetworkAdapter.fromJson(Map<String, dynamic> json) {
     return NetworkAdapter(
       name: json['name'] as String,
@@ -484,7 +484,7 @@ class NetworkAdapter {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'name': name,
@@ -497,21 +497,21 @@ class NetworkAdapter {
   }
 }
 
-// 缃戠粶淇℃伅妯″瀷
+// 网络信息模型
 class NetworkInfo {
-  // 鏄惁宸茶繛鎺?
+  // 是否已连接
   final bool isConnected;
-  // 缃戠粶绫诲瀷
+  // 网络类型
   final String networkType;
-  // 涓嬭浇閫熷害锛圡bps锛?
+  // 下载速度（bps）
   final double downloadSpeed;
-  // 涓婁紶閫熷害锛圡bps锛?
+  // 上传速度（bps）
   final double uploadSpeed;
-  // 寤惰繜锛坢s锛?
+  // 延迟（ms）
   final int latency;
-  // 缃戠粶璇勫垎
+  // 网络评分
   final int score;
-  // 缃戠粶閫傞厤鍣ㄥ垪琛?
+  // 网络适配器列表
   final List<NetworkAdapter> adapters;
 
   NetworkInfo({
@@ -524,7 +524,7 @@ class NetworkInfo {
     required this.adapters,
   });
 
-  // 浠嶫SON鍒涘缓NetworkInfo瀹炰緥
+  // 从JSON构建NetworkInfo实例
   factory NetworkInfo.fromJson(Map<String, dynamic> json) {
     return NetworkInfo(
       isConnected: json['isConnected'] as bool,
@@ -540,7 +540,7 @@ class NetworkInfo {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'isConnected': isConnected,
@@ -554,27 +554,27 @@ class NetworkInfo {
   }
 }
 
-// 璁剧疆鍒嗙被鏋氫妇
+// 设置类别枚举
 enum SettingCategory {
-  // 瑙嗚鏁堟灉璁剧疆
+  // 视觉效果设置
   visualEffects,
-  // 鐢垫簮璁剧疆
+  // 电源设置
   powerSettings,
-  // 鍚姩搴旂敤璁剧疆
+  // 启动项应用设置
   startupApps,
-  // 璁″垝浠诲姟璁剧疆
+  // 计划任务设置
   scheduledTasks,
-  // 绯荤粺淇濇姢璁剧疆
+  // 系统保护设置
   systemProtection,
 }
 
-// 浼樺寲澶囦唤妯″瀷
+// 优化备份模型
 class OptimizationBackup {
-  // 澶囦唤ID
+  // 备份ID
   final String id;
-  // 澶囦唤鏃堕棿
+  // 备份时间
   final DateTime timestamp;
-  // 澶囦唤鏁版嵁
+  // 备份数据
   final Map<String, dynamic> backupData;
 
   OptimizationBackup({
@@ -583,7 +583,7 @@ class OptimizationBackup {
     required this.backupData,
   });
 
-  // 浠嶫SON鍒涘缓OptimizationBackup瀹炰緥
+  // 从JSON构建OptimizationBackup实例
   factory OptimizationBackup.fromJson(Map<String, dynamic> json) {
     return OptimizationBackup(
       id: json['id'] as String,
@@ -592,7 +592,7 @@ class OptimizationBackup {
     );
   }
 
-  // 杞崲涓篔SON鏍煎紡
+  // 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -601,4 +601,3 @@ class OptimizationBackup {
     };
   }
 }
-

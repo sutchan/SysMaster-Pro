@@ -1,8 +1,9 @@
-﻿// 鏂囦欢: network_monitor_screen.dart
-// 鐗堟湰: 1.0.6
-// 鏇存柊鏃ユ湡: 2026-01-01 17:00
-// 浣滆€? Sut
-// 鎻忚堪: 缃戠粶鐩戞帶灞忓箷缁勪欢锛屽疄鏃剁洃鎺х綉缁滈€熷害鍜屾祦閲?
+// 文件: network_monitor_screen.dart
+// 版本: 1.0.7
+// 更新日期: 2026-01-10 12:00
+// 作者: Sut
+// 描述: 网络监控屏幕组件，实时监控网络速度和流量
+
 import 'package:flutter/material.dart';
 
 class NetworkMonitorScreen extends StatefulWidget {
@@ -27,14 +28,17 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
     super.dispose();
   }
 
-  /// 鍒濆鍖栫綉缁滅洃鎺ф湇鍔?  Future<void> _initializeService() async {
+  /// 初始化网络监控服务
+  Future<void> _initializeService() async {
     try {
       _startMonitoring();
     } catch (e) {
-      // 蹇界暐鍒濆鍖栭敊璇?    }
+      // 忽略初始化错误
+    }
   }
 
-  /// 寮€濮嬬洃鎺х綉缁?  void _startMonitoring() {
+  /// 开始监控网络
+  void _startMonitoring() {
     if (!_isMonitoring) {
       setState(() {
         _isMonitoring = true;
@@ -42,7 +46,7 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
     }
   }
 
-  /// 鍋滄鐩戞帶缃戠粶
+  /// 停止监控网络
   void _stopMonitoring() {
     if (_isMonitoring) {
       setState(() {
@@ -57,13 +61,12 @@ class NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
       backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
         backgroundColor: const Color(0xFF333333),
-        title: const Text('缃戠粶鐩戞帶'),
+        title: const Text('网络监控'),
         foregroundColor: Colors.white,
       ),
       body: const Center(
-        child: Text('缃戠粶鐩戞帶鍔熻兘寮€鍙戜腑...', style: TextStyle(color: Colors.white)),
+        child: Text('网络监控功能开发中...', style: TextStyle(color: Colors.white)),
       ),
     );
   }
 }
-

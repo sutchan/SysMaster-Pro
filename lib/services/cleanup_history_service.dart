@@ -1,15 +1,15 @@
-﻿// 鏂囦欢鍚?cleanup_history_service.dart
-// 鐗堟湰: 1.1.0
-// 鏇存柊鏃ユ湡: 2026-01-07 18:37
-// 浣滆€? Sut
-// 鎻忚堪: 娓呯悊鍘嗗彶绠＄悊鏈嶅姟, 鐢ㄤ簬绠＄悊绯荤粺娓呯悊鎿嶄綔鐨勫巻鍙茶褰?
+// 文件名: cleanup_history_service.dart
+// 版本: 1.1.0
+// 更新日期: 2026-01-07 18:37
+// 作者: Sut
+// 描述: 清理历史管理服务, 用于管理系统清理操作的历史记录
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import '../models/cleanup_history.dart';
 import '../modules/log_manager.dart';
 
-// 娓呯悊鍘嗗彶绠＄悊鏈嶅姟, 鐢ㄤ簬绠＄悊绯荤粺娓呯悊鎿嶄綔鐨勫巻鍙茶褰?
+// 清理历史管理服务, 用于管理系统清理操作的历史记录
 class CleanupHistoryService {
   static final CleanupHistoryService _instance =
       CleanupHistoryService._internal();
@@ -122,4 +122,3 @@ class CleanupHistoryService {
     return CleanupHistoryStats.fromList(allHistory);
   }
 }
-
