@@ -557,7 +557,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
               Text(
                   '閲婃斁鍐呭瓨: ${(result.memoryCleanupResult.freedMemory / 1024 / 1024).toStringAsFixed(1)} MB'),
             ],
-            Text('浼樺寲鍚姩椤? ${result.startupItemsOptimized} 涓?),
+            Text('浼樺寲鍚姩椤? ${result.startupItemsOptimized} 涓?'),
             Text('浼樺寲瑙嗚鏁堟灉: ${result.visualEffectsOptimized ? '鏄? : '鍚?}'),
             Text('浼樺寲鐢垫簮璁剧疆: ${result.powerSettingsOptimized ? '鏄? : '鍚?}'),
           ],

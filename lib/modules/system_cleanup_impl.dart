@@ -172,7 +172,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
     try {
       final tempPaths = [
         '${Platform.environment['WINDIR']}\Temp',
-        '${Platform.environment['TEMP']}\',
+        '${Platform.environment['TEMP']}',
       ];
       for (final tempPath in tempPaths) {
         final tempDir = Directory(tempPath);
@@ -294,4 +294,272 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
               try {
                 final stat = await entity.stat();
                 files.add(JunkFile(
-                  path: entity.path
+                  path: entity.path,
+                  name: entity.uri.pathSegments.last,
+                  size: stat.size,
+                  type: JunkType.browserCache,
+                  lastModified: stat.modified,
+                ));
+              } catch (e) {
+              }
+            }
+          }
+        }
+      }
+      return files;
+    } catch (e) {
+      await _logManager.logError(
+          '扫描浏览器缓存失败: $e', 'SystemCleanupImpl');
+      return [];
+    }
+  }
+
+  Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
+    final List<JunkFile> files = [];
+    try {
+      final updatePaths = [
+        '${Platform.environment['WINDIR']}\SoftwareDistribution\Download',
+      ];
+      for (final path in updatePaths) {
+        final dir = Directory(path);
+        if (dir.existsSync()) {
+          await for (final entity in dir.list(recursive: true, followLinks: false)) {
+            if (entity is File) {
+              try {
+                final stat = await entity.stat();
+                files.add(JunkFile(
+                  path: entity.path,
+                  name: entity.uri.pathSegments.last,
+                  size: stat.size,
+                  type: JunkType.windowsUpdateTemp,
+                  lastModified: stat.modified,
+                ));
+              } catch (e) {
+              }
+            }
+          }
+        }
+      }
+      return files;
+    } catch (e) {
+      await _logManager.logError(
+          '扫描Windows更新临时文件失败: $e', 'SystemCleanupImpl');
+      return [];
+    }
+  }
+
+  Future<List<JunkFile>> _scanAppTempFiles() async {
+    final List<JunkFile> files = [];
+    try {
+      final appTempPaths = [
+        Platform.environment['TEMP'] ?? '',
+        '${Platform.environment['LOCALAPPDATA']}\Temp',
+      ];
+      for (final path in appTempPaths) {
+        if (path.isNotEmpty) {
+          final dir = Directory(path);
+          if (dir.existsSync()) {
+            await for (final entity in dir.list(recursive: true, followLinks: false)) {
+              if (entity is File) {
+                try {
+                  final stat = await entity.stat();
+                  files.add(JunkFile(
+                    path: entity.path,
+                    name: entity.uri.pathSegments.last,
+                    size: stat.size,
+                    type: JunkType.appTempFiles,
+                    lastModified: stat.modified,
+                  ));
+                } catch (e) {
+                }
+              }
+            }
+          }
+        }
+      }
+      return files;
+    } catch (e) {
+      await _logManager.logError(
+          '扫描应用程序临时文件失败: $e', 'SystemCleanupImpl');
+      return [];
+    }
+  }
+
+  Future<List<JunkFile>> _scanDiagnosticLogs() async {
+    final List<JunkFile> files = [];
+    try {
+      final diagPaths = [
+        '${Platform.environment['WINDIR']}\System32\LogFiles',
+        '${Platform.environment['PROGRAMDATA']}\Microsoft\Windows\Diagnostics',
+      ];
+      for (final path in diagPaths) {
+        final dir = Directory(path);
+        if (dir.existsSync()) {
+          await for (final entity in dir.list(recursive: true, followLinks: false)) {
+            if (entity is File &&
+                (entity.path.toLowerCase().endsWith('.log') ||
+                 entity.path.toLowerCase().endsWith('.dmp'))) {
+              try {
+                final stat = await entity.stat();
+                files.add(JunkFile(
+                  path: entity.path,
+                  name: entity.uri.pathSegments.last,
+                  size: stat.size,
+                  type: JunkType.diagnosticLogs,
+                  lastModified: stat.modified,
+                ));
+              } catch (e) {
+              }
+            }
+          }
+        }
+      }
+      return files;
+    } catch (e) {
+      await _logManager.logError(
+          '扫描诊断日志失败: $e', 'SystemCleanupImpl');
+      return [];
+    }
+  }
+
+  Future<List<JunkFile>> _scanEventLogs() async {
+    final List<JunkFile> files = [];
+    try {
+      final result = await Process.run(
+        'wevtutil',
+        ['el'],
+        runInShell: true,
+      );
+      if (result.exitCode == 0) {
+        final logNames = (result.stdout as String).split('\n')
+            .where((line) => line.trim().isNotEmpty)
+            .toList();
+        for (final logName in logNames) {
+          try {
+            final logInfo = await Process.run(
+              'wevtutil',
+              ['gl', logName.trim()],
+              runInShell: true,
+            );
+            if (logInfo.exitCode == 0) {
+              final output = logInfo.stdout as String;
+              for (final line in output.split('\n')) {
+                if (line.trim().startsWith('File')) {
+                  final path = line.split(':')[1].trim();
+                  if (path.isNotEmpty && File(path).existsSync()) {
+                    final stat = File(path).statSync();
+                    files.add(JunkFile(
+                      path: path,
+                      name: logName.trim(),
+                      size: stat.size,
+                      type: JunkType.eventLogs,
+                      lastModified: stat.modified,
+                    ));
+                  }
+                  break;
+                }
+              }
+            }
+          } catch (e) {
+          }
+        }
+      }
+      return files;
+    } catch (e) {
+      await _logManager.logError(
+          '扫描事件日志失败: $e', 'SystemCleanupImpl');
+      return [];
+    }
+  }
+
+  Future<List<JunkFile>> _scanDownloadCache() async {
+    final List<JunkFile> files = [];
+    try {
+      final downloadPaths = [
+        '${Platform.environment['USERPROFILE']}\Downloads',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\INetCache\Content.Outlook',
+      ];
+      for (final path in downloadPaths) {
+        final dir = Directory(path);
+        if (dir.existsSync()) {
+          await for (final entity in dir.list(recursive: true, followLinks: false)) {
+            if (entity is File) {
+              try {
+                final stat = await entity.stat();
+                final oldThreshold = DateTime.now().subtract(const Duration(days: 7));
+                if (stat.modified.isBefore(oldThreshold)) {
+                  files.add(JunkFile(
+                    path: entity.path,
+                    name: entity.uri.pathSegments.last,
+                    size: stat.size,
+                    type: JunkType.downloadCache,
+                    lastModified: stat.modified,
+                  ));
+                }
+              } catch (e) {
+              }
+            }
+          }
+        }
+      }
+      return files;
+    } catch (e) {
+      await _logManager.logError(
+          '扫描下载缓存失败: $e', 'SystemCleanupImpl');
+      return [];
+    }
+  }
+
+  @override
+  Future<CleanupResult> cleanupJunkFiles(List<JunkFile> junkFiles) async {
+    await _logManager.logInfo(
+        '开始清理 ${junkFiles.length} 个垃圾文件', 'SystemCleanupImpl');
+    final startTime = DateTime.now();
+    int successCount = 0;
+    int failedCount = 0;
+    int freedSpace = 0;
+    final cleanedTypes = <JunkType>{};
+    final errors = <String>[];
+    try {
+      for (int i = 0; i < junkFiles.length; i++) {
+        final junkFile = junkFiles[i];
+        _cleanupProgressCallback?.call(i / junkFiles.length);
+        try {
+          final file = File(junkFile.path);
+          if (await file.exists()) {
+            final stat = await file.stat();
+            await file.delete();
+            successCount++;
+            freedSpace += stat.size;
+            cleanedTypes.add(junkFile.type);
+          }
+        } catch (e) {
+          failedCount++;
+          errors.add('删除文件失败 ${junkFile.path}: $e');
+          await _logManager.logError(
+              '删除文件失败 ${junkFile.path}: $e', 'SystemCleanupImpl');
+        }
+      }
+      _cleanupProgressCallback?.call(1.0);
+      final endTime = DateTime.now();
+      final result = CleanupResult(
+        fileCount: junkFiles.length,
+        freedSpace: freedSpace,
+        successCount: successCount,
+        failedCount: failedCount,
+        cleanedTypes: cleanedTypes.toList(),
+        startTime: startTime,
+        endTime: endTime,
+        errors: errors,
+      );
+      await _logManager.logInfo(
+          '清理完成。成功: $successCount, 失败: $failedCount, 释放空间: $freedSpace 字节',
+          'SystemCleanupImpl');
+      final history = CleanupHistory(
+        id: 'history_${DateTime.now().millisecondsSinceEpoch}',
+        timestamp: DateTime.now(),
+        result: result,
+        mode: 'manual',
+        isManual: true,
+      );
+      await saveCleanup

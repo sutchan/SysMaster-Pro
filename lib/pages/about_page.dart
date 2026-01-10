@@ -1,8 +1,8 @@
-﻿// 鏂囦欢鍚? about_page.dart
-// 鐗堟湰: 1.0.13
-// 鏇存柊鏃ユ湡: 2025-12-29 10:30
-// 浣滆€? Trae AI Assistant
-// 鎻忚堪: SysMaster-Pro 鍏充簬椤甸潰
+﻿// 文件名: about_page.dart
+// 版本: 1.0.13
+// 更新日期: 2026-01-10 12:00
+// 作者: Sut
+// 描述: SysMaster-Pro 关于页面
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
@@ -55,7 +55,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('鍏充簬'),
+        title: const Text('关于'),
         centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -187,13 +187,13 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
             ),
           ),
           child: Text(
-            '鐗堟湰 $_appVersion',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.blue[400] : Colors.blue[600],
+              '版本 $_appVersion',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.blue[400] : Colors.blue[600],
+              ),
             ),
-          ),
         ),
         const SizedBox(height: 8),
         Text(

@@ -152,7 +152,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   Future<void> _analyzeFileTypes() async {
     setState(() {
       _isAnalyzing = true;
-      _analyzeStatus = '姝ｅ湪鍒嗘瀽鏂囦欢绫诲瀷...';
+      _analyzeStatus = '正在分析文件类型...';
       _analyzeProgress = 0;
     });
 
@@ -175,12 +175,12 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _fileTypeDistributions = distributions;
           _isAnalyzing = false;
         });
-        _showSuccess('鍒嗘瀽瀹屾垚锛屾壘鍒?${distributions.length} 绉嶆枃浠剁被鍨?');
+        _showSuccess('分析完成，找到 ${distributions.length} 种文件类型');
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
-        _showError('鍒嗘瀽鏂囦欢绫诲瀷澶辫触: $e');
+        _showError('分析文件类型失败: $e');
       }
     }
   }
@@ -188,7 +188,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   Future<void> _analyzeDirectory(String path) async {
     setState(() {
       _isAnalyzing = true;
-      _analyzeStatus = '姝ｅ湪鍒嗘瀽鐩綍...';
+      _analyzeStatus = '正在分析目录...';
       _analyzeProgress = 0;
     });
 
@@ -215,7 +215,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
     } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
-        _showError('鐩綍鍒嗘瀽澶辫触: $e');
+        _showError('目录分析失败: $e');
       }
     }
   }
@@ -235,14 +235,14 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('纾佺洏鍒嗘瀽'),
+        title: const Text('磁盘分析'),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(text: '纾佺洏姒傝'),
-            Tab(text: '澶ф枃浠?'),
-            Tab(text: '閲嶅鏂囦欢'),
-            Tab(text: '鏂囦欢绫诲瀷'),
+            Tab(text: '磁盘概览'),
+            Tab(text: '大文件'),
+            Tab(text: '重复文件'),
+            Tab(text: '文件类型'),
           ],
         ),
       ),
@@ -269,7 +269,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              const Text('閫夋嫨纾佺洏: ',
+              const Text('选择磁盘: ',
                   style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(width: 8),
               DropdownButton<String>(
@@ -278,7 +278,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                   return DropdownMenuItem(
                     value: disk.driveLetter,
                     child: Text(
-                        '${disk.driveLetter} (${disk.name.isEmpty ? '鏈湴纾佺洏' : disk.name})'),
+                        '${disk.driveLetter} (${disk.name.isEmpty ? '本地磁盘' : disk.name})'),
                   );
                 }).toList(),
                 onChanged: (value) {
