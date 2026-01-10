@@ -287,7 +287,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
               children: [
                 const Text('系统还原: '),
                 Text(
-                  _systemProtectionSettings!.isSystemRestoreEnabled ? '开启' : '关闭',
+                  _systemProtectionSettings!.enabled ? '开启' : '关闭',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                   ),

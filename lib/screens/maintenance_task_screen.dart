@@ -42,579 +42,488 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     setState(() => _isLoading = true);
     try {
       final builtinTemplates = await _taskManager.getBuiltinTemplates();
-      final customTemplates = await _templateService.getCustomTemplates();
+      final customTemplates = await _taskManager.getCustomTemplates();
       final templates = [...builtinTemplates, ...customTemplates];
 
       if (mounted) {
         setState(() {
-          _tasks = tasks;
-          _schedules = schedules;
           _templates = templates;
-          _isLoading = false;
         });
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isLoading = false);
         _showError('加载数据失败: $e');
       }
-    }
-  }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _showSuccess(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: Colors.green));
-  }
-
-  Future<void> _executeTask(String taskId) async {
-    try {
-      final result = await _taskService.executeTask(taskId);
+    } finally {
       if (mounted) {
-        _showSuccess('任务执行完成: ${result.message}');
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => MaintenanceResultScreen(resultId: result.id),
-          ),
-        );
+        setState(() => _isLoading = false);
       }
-    } catch (e) {
-      _showError('任务执行失败: $e');
     }
-  }
 
-  Future<void> _deleteTask(String taskId) async {
-    final confirmed = await _showConfirmDialog('确认删除', '确定要删除此任务吗？');
-    if (confirmed != true) return;
-
-    final success = await _taskService.deleteTask(taskId);
-    if (success) {
-      _showSuccess('任务已删除');
-
-      _loadAllData();
-    } else {
-      _showError('删除任务失败');
+    void _showError(String message) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
-  }
 
-  Future<bool?> _showConfirmDialog(String title, String content) async {
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(content),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('确认'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showCreateTaskDialog() {
-    final nameController = TextEditingController();
-    final descriptionController = TextEditingController();
-    MaintenanceTaskType selectedType = MaintenanceTaskType.systemOptimization;
-    int selectedPriority = 3;
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('创建新任务'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: '任务名称',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: descriptionController,
-                decoration: const InputDecoration(
-                  labelText: '任务描述',
-                  border: OutlineInputBorder(),
-                ),
-                maxLines: 3,
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<MaintenanceTaskType>(
-                initialValue: selectedType,
-                decoration: const InputDecoration(
-                  labelText: '任务类型',
-                  border: OutlineInputBorder(),
-                ),
-                items: MaintenanceTaskType.values.map((type) {
-                  return DropdownMenuItem(
-                    value: type,
-                    child: Text(_getTaskTypeName(type)),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  if (value != null) selectedType = value;
-                },
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
-                initialValue: selectedPriority,
-                decoration: const InputDecoration(
-                  labelText: '优先级',
-                  border: OutlineInputBorder(),
-                ),
-                items: List.generate(5, (index) {
-                  final priority = index + 1;
-                  return DropdownMenuItem(
-                    value: priority,
-                    child: Text(priority.toString()),
-                  );
-                }),
-                onChanged: (value) {
-                  if (value != null) selectedPriority = value;
-                },
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (nameController.text.isEmpty) {
-                _showError('请输入任务名称');
-
-                return;
-              }
-
-              final task = MaintenanceTask(
-                id: 'task_${DateTime.now().millisecondsSinceEpoch}',
-                name: nameController.text,
-                description: descriptionController.text,
-                type: selectedType,
-                status: MaintenanceTaskStatus.pending,
-                createdAt: DateTime.now(),
-                priority: selectedPriority,
-                parameters: {},
-                dependencies: [],
-              );
-
-              final success = await _taskService.createTask(task);
-              if (mounted) {
-                Navigator.pop(context);
-                if (success) {
-                  _showSuccess('任务创建成功');
-                  _loadAllData();
-                } else {
-                  _showError('创建任务失败');
-                }
-              }
-            },
-            child: const Text('创建'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _getTaskTypeName(MaintenanceTaskType type) {
-    switch (type) {
-      case MaintenanceTaskType.systemOptimization:
-        return '系统优化';
-      case MaintenanceTaskType.systemCleanup:
-        return '系统清理';
-      case MaintenanceTaskType.memoryCleanup:
-        return '内存清理';
-      case MaintenanceTaskType.diskManagement:
-        return '磁盘管理';
-      case MaintenanceTaskType.startupOptimization:
-        return '启动优化';
-      case MaintenanceTaskType.serviceOptimization:
-        return '服务优化';
+    void _showSuccess(String message) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: Colors.green));
     }
-  }
 
-  String _getStatusName(MaintenanceTaskStatus status) {
-    switch (status) {
-      case MaintenanceTaskStatus.pending:
-        return '等待中';
-      case MaintenanceTaskStatus.running:
-        return '执行中';
-      case MaintenanceTaskStatus.completed:
-        return '已完成';
-      case MaintenanceTaskStatus.failed:
-        return '失败';
-      case MaintenanceTaskStatus.paused:
-        return '已暂停';
-      case MaintenanceTaskStatus.cancelled:
-        return '已取消';
+    Future<void> _executeTask(String taskId) async {
+      try {
+        final result = await _taskService.executeTask(taskId);
+        if (mounted) {
+          _showSuccess('任务执行完成: ${result.message}');
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) =>
+                  MaintenanceResultScreen(resultId: result.id),
+            ),
+          );
+        }
+      } catch (e) {
+        _showError('任务执行失败: $e');
+      }
     }
-  }
 
-  Color _getStatusColor(MaintenanceTaskStatus status) {
-    switch (status) {
-      case MaintenanceTaskStatus.pending:
-        return Colors.grey;
-      case MaintenanceTaskStatus.running:
-        return Colors.blue;
-      case MaintenanceTaskStatus.completed:
-        return Colors.green;
-      case MaintenanceTaskStatus.failed:
-        return Colors.red;
-      case MaintenanceTaskStatus.paused:
-        return Colors.orange;
-      case MaintenanceTaskStatus.cancelled:
-        return Colors.grey;
+    Future<void> _deleteTask(String taskId) async {
+      final confirmed = await _showConfirmDialog('确认删除', '确定要删除此任务吗？');
+      if (confirmed != true) return;
+
+      final success = await _taskService.deleteTask(taskId);
+      if (success) {
+        _showSuccess('任务已删除');
+
+        _loadAllData();
+      } else {
+        _showError('删除任务失败');
+      }
     }
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('维护任务'),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(text: '任务列表'),
-            Tab(text: '调度计划'),
-            Tab(text: '任务模板'),
+    Future<bool?> _showConfirmDialog(String title, String content) async {
+      return showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(content),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('取消'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('确认'),
+            ),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildTaskListTab(),
-          _buildScheduleTab(),
-          _buildTemplateTab(),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showCreateTaskDialog,
-        label: const Text('创建任务'),
-        icon: const Icon(Icons.add),
-      ),
-    );
-  }
-
-  Widget _buildTaskListTab() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      );
     }
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('维护任务 (${_tasks.length}个',
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.play_circle),
-                    tooltip: '执行选中任务',
-                    onPressed: _selectedTaskIndex >= 0 &&
-                            _selectedTaskIndex < _tasks.length
-                        ? () => _executeTask(_tasks[_selectedTaskIndex].id)
-                        : null,
+    void _showCreateTaskDialog() {
+      final nameController = TextEditingController();
+      final descriptionController = TextEditingController();
+      MaintenanceTaskType selectedType = MaintenanceTaskType.systemOptimization;
+      int selectedPriority = 3;
+
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('创建新任务'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    labelText: '任务名称',
+                    border: OutlineInputBorder(),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.refresh),
-                    tooltip: '刷新',
-                    onPressed: _loadAllData,
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: descriptionController,
+                  decoration: const InputDecoration(
+                    labelText: '任务描述',
+                    border: OutlineInputBorder(),
                   ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: _tasks.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.task_alt, size: 64, color: Colors.grey),
-                      SizedBox(height: 16),
-                      Text('无任务',
-                          style: TextStyle(color: Colors.grey, fontSize: 16)),
-                      Text('点击右下角按钮创建新任务',
-                          style: TextStyle(color: Colors.grey)),
-                    ],
+                  maxLines: 3,
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<MaintenanceTaskType>(
+                  initialValue: selectedType,
+                  decoration: const InputDecoration(
+                    labelText: '任务类型',
+                    border: OutlineInputBorder(),
                   ),
-                )
-              : ListView.builder(
-                  itemCount: _tasks.length,
-                  itemBuilder: (context, index) {
-                    final task = _tasks[index];
-                    final isSelected = index == _selectedTaskIndex;
-                    return Card(
-                      color: isSelected ? Colors.blue.shade50 : null,
-                      child: ListTile(
-                        selected: isSelected,
-                        selectedTileColor: Colors.blue.shade100,
-                        leading: CircleAvatar(
-                          backgroundColor: _getStatusColor(task.status),
-                          child: Icon(
-                            _getTaskTypeIcon(task.type),
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                        title: Text(
-                          task.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(task.description),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: _getStatusColor(task.status)
-                                        .withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    _getStatusName(task.status),
-                                    style: TextStyle(
-                                        color: _getStatusColor(task.status),
-                                        fontSize: 12),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text('优先级 ${task.priority}',
-                                    style: const TextStyle(fontSize: 12)),
-                                const SizedBox(width: 8),
-                                Text(
-                                    '创建时间: ${task.createdAt.toString().substring(0, 10)}',
-                                    style: const TextStyle(fontSize: 12)),
-                              ],
-                            ),
-                          ],
-                        ),
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (value) async {
-                            switch (value) {
-                              case 'execute':
-                                _executeTask(task.id);
-                                break;
-                              case 'pause':
-                                await _taskService.pauseTask(task.id);
-                                _loadAllData();
-                                break;
-                              case 'resume':
-                                await _taskService.resumeTask(task.id);
-                                _loadAllData();
-                                break;
-                              case 'delete':
-                                _deleteTask(task.id);
-                                break;
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem(
-                                value: 'execute', child: Text('执行')),
-                            if (task.status == MaintenanceTaskStatus.running ||
-                                task.status == MaintenanceTaskStatus.pending)
-                              const PopupMenuItem(
-                                  value: 'pause', child: Text('暂停')),
-                            if (task.status == MaintenanceTaskStatus.paused)
-                              const PopupMenuItem(
-                                  value: 'resume', child: Text('继续')),
-                            const PopupMenuItem(
-                                value: 'delete', child: Text('删除')),
-                          ],
-                        ),
-                        onTap: () {
-                          setState(() {
-                            _selectedTaskIndex =
-                                _selectedTaskIndex == index ? -1 : index;
-                          });
-                        },
-                      ),
+                  items: MaintenanceTaskType.values.map((type) {
+                    return DropdownMenuItem(
+                      value: type,
+                      child: Text(_getTaskTypeName(type)),
                     );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) selectedType = value;
                   },
                 ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<int>(
+                  initialValue: selectedPriority,
+                  decoration: const InputDecoration(
+                    labelText: '优先级',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: List.generate(5, (index) {
+                    final priority = index + 1;
+                    return DropdownMenuItem(
+                      value: priority,
+                      child: Text(priority.toString()),
+                    );
+                  }),
+                  onChanged: (value) {
+                    if (value != null) selectedPriority = value;
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('取消'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (nameController.text.isEmpty) {
+                  _showError('请输入任务名称');
+
+                  return;
+                }
+
+                final task = MaintenanceTask(
+                  id: 'task_${DateTime.now().millisecondsSinceEpoch}',
+                  name: nameController.text,
+                  description: descriptionController.text,
+                  type: selectedType,
+                  status: MaintenanceTaskStatus.pending,
+                  priority: TaskPriority.medium,
+                  createdAt: DateTime.now(),
+                  parameters: {},
+                  dependencies: [],
+                  lastModified: DateTime.now(),
+                );
+
+                final success = await _taskManager.createTask(task);
+                if (mounted) {
+                  Navigator.pop(context);
+                  if (success) {
+                    _showSuccess('任务创建成功');
+                    _loadAllData();
+                  } else {
+                    _showError('创建任务失败');
+                  }
+                }
+              },
+              child: const Text('创建'),
+            ),
+          ],
         ),
-      ],
-    );
-  }
-
-  IconData _getTaskTypeIcon(MaintenanceTaskType type) {
-    switch (type) {
-      case MaintenanceTaskType.systemOptimization:
-        return Icons.speed;
-      case MaintenanceTaskType.systemCleanup:
-        return Icons.cleaning_services;
-      case MaintenanceTaskType.memoryCleanup:
-        return Icons.memory;
-      case MaintenanceTaskType.diskManagement:
-        return Icons.storage;
-      case MaintenanceTaskType.startupOptimization:
-        return Icons.launch;
-      case MaintenanceTaskType.serviceOptimization:
-        return Icons.settings;
-    }
-  }
-
-  Widget _buildScheduleTab() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      );
     }
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('调度计划 (${_schedules.length}个',
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
-              TextButton.icon(
-                onPressed: _loadAllData,
-                icon: const Icon(Icons.refresh),
-                label: const Text('刷新'),
-              ),
+    String _getTaskTypeName(MaintenanceTaskType type) {
+      switch (type) {
+        case MaintenanceTaskType.systemOptimization:
+          return '系统优化';
+        case MaintenanceTaskType.memoryCleanup:
+          return '内存清理';
+        case MaintenanceTaskType.diskCleanup:
+          return '磁盘清理';
+        case MaintenanceTaskType.registryCleanup:
+          return '注册表清理';
+        case MaintenanceTaskType.diskDefragmentation:
+          return '磁盘碎片整理';
+        case MaintenanceTaskType.systemUpdate:
+          return '系统更新';
+        case MaintenanceTaskType.securityScan:
+          return '安全扫描';
+        case MaintenanceTaskType.backupCreation:
+          return '备份创建';
+        case MaintenanceTaskType.systemRestore:
+          return '系统恢复';
+        default:
+          return '未知任务类型';
+      }
+    }
+
+    String _getStatusName(MaintenanceTaskStatus status) {
+      switch (status) {
+        case MaintenanceTaskStatus.pending:
+          return '待执行';
+        case MaintenanceTaskStatus.running:
+          return '执行中';
+        case MaintenanceTaskStatus.completed:
+          return '已完成';
+        case MaintenanceTaskStatus.cancelled:
+          return '已取消';
+        case MaintenanceTaskStatus.failed:
+          return '失败';
+        default:
+          return '未知状态';
+      }
+    }
+
+    Color _getStatusColor(MaintenanceTaskStatus status) {
+      switch (status) {
+        case MaintenanceTaskStatus.pending:
+          return Colors.grey;
+        case MaintenanceTaskStatus.running:
+          return Colors.blue;
+        case MaintenanceTaskStatus.completed:
+          return Colors.green;
+        case MaintenanceTaskStatus.cancelled:
+          return Colors.purple;
+        case MaintenanceTaskStatus.failed:
+          return Colors.red;
+        default:
+          return Colors.grey;
+      }
+    }
+
+    @override
+    Widget build(BuildContext context) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('维护任务'),
+          bottom: TabBar(
+            controller: _tabController,
+            tabs: const [
+              Tab(text: '任务列表'),
+              Tab(text: '调度计划'),
+              Tab(text: '任务模板'),
             ],
           ),
         ),
-        Expanded(
-          child: _schedules.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.schedule, size: 64, color: Colors.grey),
-                      SizedBox(height: 16),
-                      Text('无调度计划',
-                          style: TextStyle(color: Colors.grey, fontSize: 16)),
-                    ],
-                  ),
-                )
-              : ListView.builder(
-                  itemCount: _schedules.length,
-                  itemBuilder: (context, index) {
-                    final schedule = _schedules[index];
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    schedule.name,
-                                    style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                Switch(
-                                  value: schedule.enabled,
-                                  onChanged: (value) async {
-                                    await _schedulerService.toggleSchedule(
-                                        schedule.id, value);
-                                    _loadAllData();
-                                  },
-                                ),
-                              ],
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            _buildTaskListTab(),
+            _buildScheduleTab(),
+            _buildTemplateTab(),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _showCreateTaskDialog,
+          label: const Text('创建任务'),
+          icon: const Icon(Icons.add),
+        ),
+      );
+    }
+
+    Widget _buildTaskListTab() {
+      if (_isLoading) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('维护任务 (${_tasks.length}个',
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.play_circle),
+                      tooltip: '执行选中任务',
+                      onPressed: _selectedTaskIndex >= 0 &&
+                              _selectedTaskIndex < _tasks.length
+                          ? () => _executeTask(_tasks[_selectedTaskIndex].id)
+                          : null,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.refresh),
+                      tooltip: '刷新',
+                      onPressed: _loadAllData,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _tasks.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Icon(Icons.task_alt, size: 64, color: Colors.grey),
+                        SizedBox(height: 16),
+                        Text('无任务',
+                            style: TextStyle(color: Colors.grey, fontSize: 16)),
+                        Text('点击右下角按钮创建新任务',
+                            style: TextStyle(color: Colors.grey)),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: _tasks.length,
+                    itemBuilder: (context, index) {
+                      final task = _tasks[index];
+                      final isSelected = index == _selectedTaskIndex;
+                      return Card(
+                        color: isSelected ? Colors.blue.shade50 : null,
+                        child: ListTile(
+                          selected: isSelected,
+                          selectedTileColor: Colors.blue.shade100,
+                          leading: CircleAvatar(
+                            backgroundColor: _getStatusColor(task.status),
+                            child: Icon(
+                              _getTaskTypeIcon(task.type),
+                              color: Colors.white,
+                              size: 20,
                             ),
-                            const SizedBox(height: 8),
-                            Text(schedule.description,
-                                style: const TextStyle(color: Colors.grey)),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.calendar_today,
-                                    size: 16, color: Colors.blue),
-                                const SizedBox(width: 4),
-                                Text(_getScheduleDescription(schedule)),
-                              ],
-                            ),
-                            if (schedule.nextRunAt != null) ...[
+                          ),
+                          title: Text(
+                            task.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(task.description),
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  const Icon(Icons.timer,
-                                      size: 16, color: Colors.orange),
-                                  const SizedBox(width: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: _getStatusColor(task.status)
+                                          .withValues(alpha: 0.2),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      _getStatusName(task.status),
+                                      style: TextStyle(
+                                          color: _getStatusColor(task.status),
+                                          fontSize: 12),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text('优先级 ${task.priority}',
+                                      style: const TextStyle(fontSize: 12)),
+                                  const SizedBox(width: 8),
                                   Text(
-                                      '下次运行: ${schedule.nextRunAt.toString().substring(0, 16)}'),
+                                      '创建时间: ${task.createdAt.toString().substring(0, 10)}',
+                                      style: const TextStyle(fontSize: 12)),
                                 ],
                               ),
                             ],
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              children: schedule.taskIds.map((taskId) {
-                                return Chip(
-                                  label: Text(taskId),
-                                  visualDensity: VisualDensity.compact,
-                                );
-                              }).toList(),
-                            ),
-                          ],
+                          ),
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (value) async {
+                              switch (value) {
+                                case 'execute':
+                                  _executeTask(task.id);
+                                  break;
+                                case 'delete':
+                                  _deleteTask(task.id);
+                                  break;
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                  value: 'execute', child: Text('执行')),
+                              const PopupMenuItem(
+                                  value: 'delete', child: Text('删除')),
+                            ],
+                          ),
+                          onTap: () {
+                            setState(() {
+                              _selectedTaskIndex =
+                                  _selectedTaskIndex == index ? -1 : index;
+                            });
+                          },
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
+          ),
+        ],
+      );
+    }
+
+    IconData _getTaskTypeIcon(MaintenanceTaskType type) {
+      switch (type) {
+        case MaintenanceTaskType.systemOptimization:
+          return Icons.optimize;
+        case MaintenanceTaskType.memoryCleanup:
+          return Icons.memory;
+        case MaintenanceTaskType.diskCleanup:
+          return Icons.storage;
+        case MaintenanceTaskType.registryCleanup:
+          return Icons.code;
+        case MaintenanceTaskType.diskDefragmentation:
+          return Icons.donut_large;
+        case MaintenanceTaskType.systemUpdate:
+          return Icons.system_update;
+        case MaintenanceTaskType.securityScan:
+          return Icons.security;
+        case MaintenanceTaskType.backupCreation:
+          return Icons.backup;
+        case MaintenanceTaskType.systemRestore:
+          return Icons.restore;
+        default:
+          return Icons.task;
+      }
+    }
+
+    Widget _buildScheduleTab() {
+      if (_isLoading) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('调度计划',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                TextButton.icon(
+                  onPressed: _loadAllData,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('刷新'),
                 ),
-        ),
-      ],
-    );
-  }
-
-  String _getScheduleDescription(ScheduledMaintenance schedule) {
-    final type = schedule.schedule['type'] as String? ?? 'daily';
-    switch (type) {
-      case 'hourly':
-        return '每小时执行一次';
-
-      case 'daily':
-        final hour = schedule.schedule['hour'] as int? ?? 2;
-        final minute = schedule.schedule['minute'] as int? ?? 0;
-        return '每天 $hour:${minute.toString().padLeft(2, '0')} 执行';
-      case 'weekly':
-        final dayOfWeek = schedule.schedule['dayOfWeek'] as int? ?? 1;
-        final days = ['日', '一', '二', '三', '四', '五', '六'];
-        return '每周${days[dayOfWeek]}执行';
-      case 'monthly':
-        final dayOfMonth = schedule.schedule['dayOfMonth'] as int? ?? 1;
-        return '每月$dayOfMonth日执行';
-
-      default:
-        return '每天执行';
+              ],
+            ),
+          ),
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.schedule, size: 64, color: Colors.grey),
+                  SizedBox(height: 16),
+                  Text('调度计划功能开发中',
+                      style: TextStyle(color: Colors.grey, fontSize: 16)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
     }
   }
 
@@ -667,17 +576,18 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                           onPressed: () async {
                             final task = MaintenanceTask(
                               id: 'task_${DateTime.now().millisecondsSinceEpoch}',
-                              name: template.name,
+                              name: '基于模板: ${template.name}',
                               description: template.description,
                               type: template.type,
                               status: MaintenanceTaskStatus.pending,
-                              createdAt: DateTime.now(),
                               priority: template.priority,
+                              createdAt: DateTime.now(),
                               parameters: template.parameters,
                               dependencies: template.dependencies,
+                              lastModified: DateTime.now(),
                             );
 
-                            final success = await _taskService.createTask(task);
+                            final success = await _taskManager.createTask(task);
                             if (success) {
                               _showSuccess('已从模板创建任务');
                               _loadAllData();

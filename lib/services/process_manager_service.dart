@@ -148,8 +148,8 @@ class ProcessManagerService {
         [
           '-Command',
           '''
-          $process = Get-Process -Id $pid -ErrorAction SilentlyContinue
-          if ($process) {
+          $p = Get-Process -Id $pid -ErrorAction SilentlyContinue
+          if ($p) {
             Add-Type -TypeDefinition @"
             using System;
             using System.Runtime.InteropServices;
@@ -160,7 +160,7 @@ class ProcessManagerService {
                 public static extern int NtResumeProcess(IntPtr handle);
             }
 "@ -Namespace ProcessSuspender -UsingName System
-            [ProcessSuspender.ProcessSuspender]::NtSuspendProcess($process.Handle)
+            [ProcessSuspender.ProcessSuspender]::NtSuspendProcess($p.Handle)
             exit 0
           } else {
             exit 1
@@ -203,8 +203,8 @@ class ProcessManagerService {
         [
           '-Command',
           '''
-          $process = Get-Process -Id $pid -ErrorAction SilentlyContinue
-          if ($process) {
+          $$process = Get-Process -Id $pid -ErrorAction SilentlyContinue
+          if ($$process) {
             Add-Type -TypeDefinition @"
             using System;
             using System.Runtime.InteropServices;
@@ -215,7 +215,7 @@ class ProcessManagerService {
                 public static extern int NtResumeProcess(IntPtr handle);
             }
 "@ -Namespace ProcessSuspender -UsingName System
-            [ProcessSuspender.ProcessSuspender]::NtResumeProcess($process.Handle)
+            [ProcessSuspender.ProcessSuspender]::NtResumeProcess($$process.Handle)
             exit 0
           } else {
             exit 1

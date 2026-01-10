@@ -1,6 +1,6 @@
 // 文件名: settings_page.dart
 // 版本: 1.0.13
-// 更新日期: 2026-01-10
+// 更新日期: 2026-01-10 12:30
 // 作者: Sut
 // 描述: SysMaster-Pro 设置页面，包含完整的系统设置功能
 import 'package:flutter/material.dart';
@@ -36,7 +36,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
       body: Row(
         children: [
-          // 宸︿晶鍒嗙被鑿滃崟
+          // 左侧分类菜单
           SizedBox(
             width: 240,
             child: Container(
@@ -56,7 +56,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
           ),
-          // 鍙充晶璁剧疆鍐呭
+          // 右侧设置内容
           Expanded(
             child: Container(
               padding: const EdgeInsets.all(24),
@@ -106,7 +106,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  // 瀵艰埅瀹氬埗璁剧疆
+  // 导航定制设置
   Widget _buildNavigationSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +203,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  // 澶栬璁剧疆
+  // 外观设置
   Widget _buildAppearanceSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +214,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 涓婚妯″紡璁剧疆
+        // 主题模式设置
         Card(
           elevation: 2,
           child: Padding(
@@ -234,7 +234,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 璇█璁剧疆
+        // 语言设置
         Card(
           elevation: 2,
           child: Padding(
@@ -254,13 +254,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 鎿嶄綔鎸夐挳
+        // 操作按钮
         _buildAppearanceActions(),
       ],
     );
   }
 
-  // 鏋勫缓涓婚妯″紡閫夐」
+  // 构建主题模式选项
   Widget _buildThemeModeOptions() {
     final themeOptions = [
       {'value': 'light', 'label': '浅色模式', 'icon': Icons.wb_sunny_outlined},
@@ -291,7 +291,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             child: Row(
               children: [
-                // 鑷畾涔夊崟閫夋寜閽?                Container(
+                // 自定义单选按钮
+                Container(
                   width: 20,
                   height: 20,
                   decoration: BoxDecoration(
@@ -316,7 +317,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  // 鏋勫缓璇█閫夐」
+  // 构建语言选项
   Widget _buildLanguageOptions() {
     final languageOptions = [
       {'value': 'zh', 'label': '中文', 'icon': Icons.language},
@@ -338,7 +339,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             child: Row(
               children: [
-                // 鑷畾涔夊崟閫夋寜閽?                Container(
+                // 自定义单选按钮
+                Container(
                   width: 20,
                   height: 20,
                   decoration: BoxDecoration(
@@ -363,7 +365,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  // 鏋勫缓澶栬璁剧疆鎿嶄綔鎸夐挳
+  // 构建外观设置操作按钮
   Widget _buildAppearanceActions() {
     return Row(
       children: [
@@ -376,32 +378,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('閲嶇疆榛樿'),
+          child: const Text('重置默认'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveAppearance();
           },
-          child: const Text('淇濆瓨璁剧疆'),
+          child: const Text('保存设置'),
         ),
       ],
     );
   }
 
-  // 閲嶇疆澶栬璁剧疆
+  // 重置外观设置
   void _resetAppearance() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('閲嶇疆澶栬璁剧疆'),
-        content: const Text('纭畾瑕佸皢澶栬璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
+        title: const Text('重置外观设置'),
+        content: const Text('确定要将外观设置恢复为默认值吗？'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () {
@@ -413,22 +415,22 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               Navigator.of(context).pop();
             },
-            child: const Text('纭畾'),
+            child: const Text('确定'),
           ),
         ],
       ),
     );
   }
 
-  // 淇濆瓨澶栬璁剧疆
+  // 保存外观设置
   void _saveAppearance() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('澶栬璁剧疆宸蹭繚瀛楀畬鎴愬姛')),
+      const SnackBar(content: Text('外观设置已保存完成')),
     );
   }
 
-  // 琛屼负璁剧疆
+  // 行为设置
   Widget _buildBehaviorSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,7 +441,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 鍩虹琛屼负璁剧疆
+        // 核心行为设置
         Card(
           elevation: 2,
           child: Padding(
@@ -500,7 +502,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 鑷姩娓呯悊璁剧疆
+        // 自动清理设置
         Card(
           elevation: 2,
           child: Padding(
@@ -580,13 +582,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 鎿嶄綔鎸夐挳
+        // 操作按钮
         _buildBehaviorActions(),
       ],
     );
   }
 
-  // 鏋勫缓琛屼负璁剧疆鎿嶄綔鎸夐挳
+  // 构建行为设置操作按钮
   Widget _buildBehaviorActions() {
     return Row(
       children: [
@@ -599,32 +601,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('閲嶇疆榛樿'),
+          child: const Text('重置默认'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveBehavior();
           },
-          child: const Text('淇濆瓨璁剧疆'),
+          child: const Text('保存设置'),
         ),
       ],
     );
   }
 
-  // 閲嶇疆琛屼负璁剧疆
+  // 重置行为设置
   void _resetBehavior() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('閲嶇疆琛屼负璁剧疆'),
-        content: const Text('纭畾瑕佸皢琛屼负璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
+        title: const Text('重置行为设置'),
+        content: const Text('确定要将行为设置恢复为默认值吗？'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () {
@@ -639,22 +641,22 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               Navigator.of(context).pop();
             },
-            child: const Text('纭畾'),
+            child: const Text('确定'),
           ),
         ],
       ),
     );
   }
 
-  // 淇濆瓨琛屼负璁剧疆
+  // 保存行为设置
   void _saveBehavior() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('琛屼负璁剧疆宸蹭繚瀛?)),
+      const SnackBar(content: Text('行为设置已保存')),
     );
   }
 
-  // 鎬ц兘璁剧疆
+  // 性能设置
   Widget _buildPerformanceSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -665,7 +667,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 鐩戞帶棰戠巼璁剧疆
+        // 监控频率设置
         Card(
           elevation: 2,
           child: Padding(
@@ -684,7 +686,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: const Text('监控更新频率'),
                   subtitle: const Text('设置系统性能数据的刷新频率'),
                   trailing: DropdownButton<String>(
-                    value: '1', // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                    value: '1', // 默认值，后续可扩展为可选项
                     items: [
                       DropdownMenuItem(
                         value: '0.5',
@@ -704,7 +706,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ],
                     onChanged: (value) {
-                      // 杩欓噷鍙互娣诲姞棰戠巼淇敼閫昏緫
+                      // 这里可以添加频率修改逻辑
                     },
                   ),
                 ),
@@ -729,14 +731,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         IconButton(
                           icon: const Icon(Icons.remove),
                           onPressed: () {
-                            // 杩欓噷鍙互娣诲姞闃堝€间慨鏀归€昏緫
+                            // 这里可以添加阈值修改逻辑
                           },
                         ),
                         const Text('85%'),
                         IconButton(
                           icon: const Icon(Icons.add),
                           onPressed: () {
-                            // 杩欓噷鍙互娣诲姞闃堝€间慨鏀归€昏緫
+                            // 这里可以添加阈值修改逻辑
                           },
                         ),
                       ],
@@ -756,14 +758,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         IconButton(
                           icon: const Icon(Icons.remove),
                           onPressed: () {
-                            // 杩欓噷鍙互娣诲姞闃堝€间慨鏀归€昏緫
+                            // 这里可以添加阈值修改逻辑
                           },
                         ),
                         const Text('90%'),
                         IconButton(
                           icon: const Icon(Icons.add),
                           onPressed: () {
-                            // 杩欓噷鍙互娣诲姞闃堝€间慨鏀归€昏緫
+                            // 这里可以添加阈值修改逻辑
                           },
                         ),
                       ],
@@ -776,7 +778,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 浼樺寲鍋忓ソ璁剧疆
+        // 优化建议设置
         Card(
           elevation: 2,
           child: Padding(
@@ -794,9 +796,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 SwitchListTile(
                   title: const Text('启用智能优化建议'),
                   subtitle: const Text('根据系统状态自动提供优化建议'),
-                  value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                  value: true, // 默认值，后续可扩展为可选项
                   onChanged: (value) {
-                    // 杩欓噷鍙互娣诲姞鑷姩浼樺寲寮€鍏抽€昏緫
+                    // 这里可以添加自动优化开启逻辑
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
@@ -806,7 +808,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: const Text('优化模式'),
                   subtitle: const Text('选择优化策略'),
                   trailing: DropdownButton<String>(
-                    value: 'balanced', // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                    value: 'balanced', // 默认值，后续可扩展为可选项
                     items: [
                       DropdownMenuItem(
                         value: 'performance',
@@ -822,7 +824,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ],
                     onChanged: (value) {
-                      // 杩欓噷鍙互娣诲姞浼樺寲妯″紡淇敼閫昏緫
+                      // 这里可以添加优化模式修改逻辑
                     },
                   ),
                 ),
@@ -832,13 +834,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 鎿嶄綔鎸夐挳
+        // 操作按钮
         _buildPerformanceActions(),
       ],
     );
   }
 
-  // 鏋勫缓鎬ц兘璁剧疆鎿嶄綔鎸夐挳
+  // 构建性能设置操作按钮
   Widget _buildPerformanceActions() {
     return Row(
       children: [
@@ -851,54 +853,54 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('閲嶇疆榛樿'),
+          child: const Text('重置默认'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _savePerformance();
           },
-          child: const Text('淇濆瓨璁剧疆'),
+          child: const Text('保存设置'),
         ),
       ],
     );
   }
 
-  // 閲嶇疆鎬ц兘璁剧疆
+  // 重置性能设置
   void _resetPerformance() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('閲嶇疆鎬ц兘璁剧疆'),
-        content: const Text('纭畾瑕佸皢鎬ц兘璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
+        title: const Text('重置性能设置'),
+        content: const Text('确定要将性能设置恢复为默认值吗？'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () {
-              // 杩欓噷鍙互娣诲姞閲嶇疆閫昏緫
+              // 这里可以添加重置逻辑
               Navigator.of(context).pop();
             },
-            child: const Text('纭畾'),
+            child: const Text('确定'),
           ),
         ],
       ),
     );
   }
 
-  // 淇濆瓨鎬ц兘璁剧疆
+  // 保存性能设置
   void _savePerformance() {
-    // 杩欓噷鍙互娣诲姞淇濆瓨閫昏緫
+    // 这里可以添加保存逻辑
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('鎬ц兘璁剧疆宸蹭繚瀛楀畬鎴愬姛')),
+      const SnackBar(content: Text('性能设置已保存完成')),
     );
   }
 
-  // 閫氱煡璁剧疆
+  // 通知设置
   Widget _buildNotificationSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -909,7 +911,8 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 閫氱煡鎬诲紑鍏?        Card(
+        // 通知总开关
+        Card(
           elevation: 2,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -941,7 +944,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 閫氱煡绫诲瀷璁剧疆
+        // 通知类型设置
         if (_currentSettings.notificationsEnabled) ...[
           Card(
             elevation: 2,
@@ -960,9 +963,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   SwitchListTile(
                     title: const Text('系统警告'),
                     subtitle: const Text('系统资源使用异常时发送通知'),
-                    value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                    value: true, // 默认值，后续可扩展为可选项
                     onChanged: (value) {
-                      // 杩欓噷鍙互娣诲姞绯荤粺璀︽姤寮€鍏抽€昏緫
+                      // 这里可以添加系统警告开启逻辑
                     },
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
@@ -971,9 +974,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   SwitchListTile(
                     title: const Text('优化建议'),
                     subtitle: const Text('提供系统优化建议'),
-                    value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                    value: true, // 默认值，后续可扩展为可选项
                     onChanged: (value) {
-                      // 杩欓噷鍙互娣诲姞浼樺寲寤鸿寮€鍏抽€昏緫
+                      // 这里可以添加优化建议开启逻辑
                     },
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
@@ -982,9 +985,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   SwitchListTile(
                     title: const Text('更新通知'),
                     subtitle: const Text('有新版本可用时通知'),
-                    value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                    value: true, // 默认值，后续可扩展为可选项
                     onChanged: (value) {
-                      // 杩欓噷鍙互娣诲姞鏇存柊閫氱煡寮€鍏抽€昏緫
+                      // 这里可以添加更新通知开启逻辑
                     },
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
@@ -993,9 +996,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   SwitchListTile(
                     title: const Text('清理完成通知'),
                     subtitle: const Text('自动清理完成后发送通知'),
-                    value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                    value: true, // 默认值，后续可扩展为可选项
                     onChanged: (value) {
-                      // 杩欓噷鍙互娣诲姞娓呯悊瀹屾垚閫氱煡寮€鍏抽€昏緫
+                      // 这里可以添加清理完成通知开启逻辑
                     },
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
@@ -1006,13 +1009,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
         const SizedBox(height: 24),
 
-        // 鎿嶄綔鎸夐挳
+        // 操作按钮
         _buildNotificationActions(),
       ],
     );
   }
 
-  // 鏋勫缓閫氱煡璁剧疆鎿嶄綔鎸夐挳
+  // 构建通知设置操作按钮
   Widget _buildNotificationActions() {
     return Row(
       children: [
@@ -1025,32 +1028,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('閲嶇疆榛樿'),
+          child: const Text('重置默认'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveNotification();
           },
-          child: const Text('淇濆瓨璁剧疆'),
+          child: const Text('保存设置'),
         ),
       ],
     );
   }
 
-  // 閲嶇疆閫氱煡璁剧疆
+  // 重置通知设置
   void _resetNotification() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('閲嶇疆閫氱煡璁剧疆'),
-        content: const Text('纭畾瑕佸皢閫氱煡璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
+        title: const Text('重置通知设置'),
+        content: const Text('确定要将通知设置恢复为默认值吗？'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () {
@@ -1061,22 +1064,22 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               Navigator.of(context).pop();
             },
-            child: const Text('纭畾'),
+            child: const Text('确定'),
           ),
         ],
       ),
     );
   }
 
-  // 淇濆瓨閫氱煡璁剧疆
+  // 保存通知设置
   void _saveNotification() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('閫氱煡璁剧疆宸蹭繚瀛楀畬鎴愬姛')),
+      const SnackBar(content: Text('通知设置已保存完成')),
     );
   }
 
-  // 鏃ュ織璁剧疆
+  // 日志设置
   Widget _buildLoggingSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1087,7 +1090,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 鏃ュ織鍩烘湰璁剧疆
+        // 日志基本设置
         Card(
           elevation: 2,
           child: Padding(
@@ -1126,23 +1129,23 @@ class _SettingsPageState extends State<SettingsPage> {
                       items: [
                         DropdownMenuItem(
                           value: 'debug',
-                          child: Text('璋冭瘯 (Debug)'),
+                          child: Text('调试 (Debug)'),
                         ),
                         DropdownMenuItem(
                           value: 'info',
-                          child: Text('淇℃伅 (Info)'),
+                          child: Text('信息 (Info)'),
                         ),
                         DropdownMenuItem(
                           value: 'warning',
-                          child: Text('璀﹀憡 (Warning)'),
+                          child: Text('警告 (Warning)'),
                         ),
                         DropdownMenuItem(
                           value: 'error',
-                          child: Text('閿欒 (Error)'),
+                          child: Text('错误 (Error)'),
                         ),
                         DropdownMenuItem(
                           value: 'critical',
-                          child: Text('涓ラ噸 (Critical)'),
+                          child: Text('严重 (Critical)'),
                         ),
                       ],
                       onChanged: (value) {
@@ -1160,7 +1163,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 鏃ュ織瀛樺偍璁剧疆
+        // 日志保存设置
         if (_currentSettings.loggingEnabled) ...[
           Card(
             elevation: 2,
@@ -1187,14 +1190,14 @@ class _SettingsPageState extends State<SettingsPage> {
                           IconButton(
                             icon: const Icon(Icons.remove),
                             onPressed: () {
-                              // 杩欓噷鍙互娣诲姞淇濆瓨澶╂暟淇敼閫昏緫
+                              // 这里可以添加保存天数修改逻辑
                             },
                           ),
                           const Text('7 天'),
                           IconButton(
                             icon: const Icon(Icons.add),
                             onPressed: () {
-                              // 杩欓噷鍙互娣诲姞淇濆瓨澶╂暟淇敼閫昏緫
+                              // 这里可以添加保存天数修改逻辑
                             },
                           ),
                         ],
@@ -1207,7 +1210,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     title: const Text('单个日志大小限制'),
                     subtitle: const Text('设置单个日志文件的最大大小'),
                     trailing: DropdownButton<String>(
-                      value: '10MB', // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                      value: '10MB', // 默认值，后续可扩展为可选项
                       items: [
                         DropdownMenuItem(
                           value: '1MB',
@@ -1231,7 +1234,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ],
                       onChanged: (value) {
-                        // 杩欓噷鍙互娣诲姞鏃ュ織澶у皬闄愬埗淇敼閫昏緫
+                        // 这里可以添加日志大小限制修改逻辑
                       },
                     ),
                   ),
@@ -1242,13 +1245,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
         const SizedBox(height: 24),
 
-        // 鎿嶄綔鎸夐挳
+        // 操作按钮
         _buildLoggingActions(),
       ],
     );
   }
 
-  // 鏋勫缓鏃ュ織璁剧疆鎿嶄綔鎸夐挳
+  // 构建日志设置操作按钮
   Widget _buildLoggingActions() {
     return Row(
       children: [
@@ -1261,44 +1264,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('閲嶇疆榛樿'),
+          child: const Text('重置默认'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveLogging();
           },
-          child: const Text('淇濆瓨璁剧疆'),
+          child: const Text('保存设置'),
         ),
-        const SizedBox(width: 16),
-        if (_currentSettings.loggingEnabled) ...[
-          TextButton(
-            onPressed: () {
-              // 杩欓噷鍙互娣诲姞娓呴櫎鏃ュ織閫昏緫
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('鏃ュ織宸叉竻闄ゅ畬鎴愬姛')),
-              );
-            },
-            child: const Text('娓呴櫎鏃ュ織'),
-          ),
-        ],
       ],
     );
   }
 
-  // 閲嶇疆鏃ュ織璁剧疆
+  // 重置日志设置
   void _resetLogging() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('閲嶇疆鏃ュ織璁剧疆'),
-        content: const Text('纭畾瑕佸皢鏃ュ織璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
+        title: const Text('重置日志设置'),
+        content: const Text('确定要将日志设置恢复为默认值吗？'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () {
@@ -1310,22 +1301,22 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               Navigator.of(context).pop();
             },
-            child: const Text('纭畾'),
+            child: const Text('确定'),
           ),
         ],
       ),
     );
   }
 
-  // 淇濆瓨鏃ュ織璁剧疆
+  // 保存日志设置
   void _saveLogging() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('鏃ュ織璁剧疆宸蹭繚瀛楀畬鎴愬姛')),
+      const SnackBar(content: Text('日志设置已保存完成')),
     );
   }
 
-  // 楂樼骇璁剧疆
+  // 高级设置
   Widget _buildAdvancedSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1336,7 +1327,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 寮€鍙戣€呴€夐」
+        // 高级选项
         Card(
           elevation: 2,
           child: Padding(
@@ -1345,155 +1336,39 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '开发者选项',
+                  '高级选项',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 开发者模式启用
+                // 开发者模式
                 SwitchListTile(
-                  title: const Text('启用开发者模式'),
-                  subtitle: const Text('显示高级调试选项'),
-                  value: false, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
+                  title: const Text('开发者模式'),
+                  subtitle: const Text('启用高级开发功能'),
+                  value: false, // 默认值，后续可扩展为可选项
                   onChanged: (value) {
-                    // 杩欓噷鍙互娣诲姞寮€鍙戣€呮ā寮忓紑鍏抽€昏緫
+                    // 这里可以添加开发者模式开启逻辑
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
 
-        // 鏁版嵁绠＄悊
-        Card(
-          elevation: 2,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '数据管理',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 16),
-
-                // 导出数据
+                // 数据导出
                 ListTile(
-                  title: const Text('导出设置数据'),
-                  subtitle: const Text('将当前设置保存到文件'),
-                  trailing: const Icon(Icons.arrow_forward_ios),
+                  title: const Text('导出设置'),
+                  subtitle: const Text('导出当前设置为配置文件'),
+                  trailing: const Icon(Icons.arrow_forward),
                   onTap: () {
-                    // 杩欓噷鍙互娣诲姞澶囦唤鏁版嵁閫昏緫
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('璁剧疆澶囦唤鍔熻兘寮€鍙戜腑')),
-                    );
+                    // 这里可以添加导出设置逻辑
                   },
                 ),
 
-                // 恢复数据
+                // 数据导入
                 ListTile(
-                  title: const Text('恢复设置数据'),
-                  subtitle: const Text('从文件恢复设置'),
-                  trailing: const Icon(Icons.arrow_forward_ios),
+                  title: const Text('导入设置'),
+                  subtitle: const Text('从配置文件导入设置'),
+                  trailing: const Icon(Icons.arrow_forward),
                   onTap: () {
-                    // 杩欓噷鍙互娣诲姞鎭㈠鏁版嵁閫昏緫
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('璁剧疆鎭㈠鍔熻兘寮€鍙戜腑')),
-                    );
-                  },
-                ),
-
-                // 删除所有数据
-                ListTile(
-                  title: const Text('删除所有数据'),
-                  subtitle: const Text('删除所有应用数据，恢复到初始状态'),
-                  trailing: const Icon(Icons.delete_outline),
-                  textColor: Colors.red,
-                  onTap: () {
-                    // 杩欓噷鍙互娣诲姞娓呴櫎鎵€鏈夋暟鎹€昏緫
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: const Text('娓呴櫎鎵€鏈夋暟鎹?'),
-                        content: const Text('纭畾瑕佸垹闄ゆ墍鏈夊簲鐢ㄦ暟鎹悧锛熸鎿嶄綔涓嶅彲鎭㈠銆?'),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            child: const Text('鍙栨秷'),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              _settingsProvider.resetSettings();
-                              Navigator.of(context).pop();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('鎵€鏈夋暟鎹凡娓呴櫎')),
-                              );
-                            },
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.red,
-                            ),
-                            child: const Text('纭畾'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // 搴旂敤淇℃伅
-        Card(
-          elevation: 2,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                    '应用信息',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                const SizedBox(height: 16),
-
-                // 版本信息
-                ListTile(
-                  title: const Text('版本号'),
-                  subtitle: const Text('1.0.0'), // 后续可从配置中获取
-                  trailing: const Icon(Icons.info_outline),
-                ),
-
-                // 检查更新
-                ListTile(
-                  title: const Text('检查更新'),
-                  subtitle: const Text('检查是否有新版本可用'),
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () {
-                    // 杩欓噷鍙互娣诲姞妫€鏌ユ洿鏂伴€昏緫
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('褰撳墠宸叉槸鏈€鏂扮増鏈?')),
-                    );
-                  },
-                ),
-
-                // 鍏充簬搴旂敤
-                ListTile(
-                  title: const Text('鍏充簬搴旂敤'),
-                  subtitle: const Text('鏌ョ湅搴旂敤璇︽儏鍜岃鍙瘉'),
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () {
-                    // 杩欓噷鍙互娣诲姞鍏充簬搴旂敤閫昏緫
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('鍏充簬搴旂敤鍔熻兘寮€鍙戜腑')),
-                    );
+                    // 这里可以添加导入设置逻辑
                   },
                 ),
               ],
@@ -1502,13 +1377,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 鎿嶄綔鎸夐挳
+        // 操作按钮
         _buildAdvancedActions(),
       ],
     );
   }
 
-  // 鏋勫缓楂樼骇璁剧疆鎿嶄綔鎸夐挳
+  // 构建高级设置操作按钮
   Widget _buildAdvancedActions() {
     return Row(
       children: [
@@ -1521,104 +1396,99 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('閲嶇疆榛樿'),
+          child: const Text('重置默认'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveAdvanced();
           },
-          child: const Text('淇濆瓨璁剧疆'),
+          child: const Text('保存设置'),
         ),
       ],
     );
   }
 
-  // 閲嶇疆楂樼骇璁剧疆
+  // 重置高级设置
   void _resetAdvanced() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('閲嶇疆楂樼骇璁剧疆'),
-        content: const Text('纭畾瑕佸皢楂樼骇璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
+        title: const Text('重置高级设置'),
+        content: const Text('确定要将高级设置恢复为默认值吗？'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () {
-              // 杩欓噷鍙互娣诲姞閲嶇疆閫昏緫
+              // 这里可以添加重置逻辑
               Navigator.of(context).pop();
             },
-            child: const Text('纭畾'),
+            child: const Text('确定'),
           ),
         ],
       ),
     );
   }
 
-  // 淇濆瓨楂樼骇璁剧疆
+  // 保存高级设置
   void _saveAdvanced() {
-    // 杩欓噷鍙互娣诲姞淇濆瓨閫昏緫
+    // 这里可以添加保存逻辑
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('楂樼骇璁剧疆宸蹭繚瀛?')),
+      const SnackBar(content: Text('高级设置已保存完成')),
     );
   }
 
-  // 鏇存柊瀵艰埅椤电爜
-  void _updateNavigationItem(NavigationItem updatedItem) {
-    final updatedItems = _currentSettings.navigationItems.map((item) {
-      if (item.id == updatedItem.id) {
-        return updatedItem;
+  // 更新导航项
+  void _updateNavigationItem(NavigationItem item) {
+    final updatedItems = _currentSettings.navigationItems.map((existingItem) {
+      if (existingItem.id == item.id) {
+        return item;
       }
-      return item;
+      return existingItem;
     }).toList();
 
     setState(() {
-      _currentSettings =
-          _currentSettings.copyWith(navigationItems: updatedItems);
+      _currentSettings = _currentSettings.copyWith(
+          navigationItems: updatedItems);
     });
   }
 
-  // 閲嶇疆瀵艰埅
+  // 重置导航设置
   void _resetNavigation() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('閲嶇疆瀵艰埅鑿滃崟'),
-        content: const Text('纭畾瑕佸皢瀵艰埅鑿滃崟鎭㈠涓洪粯璁よ缃悧锛?'),
+        title: const Text('重置导航设置'),
+        content: const Text('确定要将导航设置恢复为默认值吗？'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () {
-              setState(() {
-                _currentSettings = _currentSettings.copyWith(
-                  navigationItems: AppSettings.createDefaultNavigationItems(),
-                );
-              });
+              // 这里可以添加重置导航逻辑
               Navigator.of(context).pop();
             },
-            child: const Text('纭畾'),
+            child: const Text('确定'),
           ),
         ],
       ),
     );
   }
 
-  // 淇濆瓨瀵艰埅璁剧疆
+  // 保存导航设置
   void _saveNavigation() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('瀵艰埅璁剧疆宸蹭繚瀛?')),
+      const SnackBar(content: Text('导航设置已保存完成')),
     );
   }
 }
-
