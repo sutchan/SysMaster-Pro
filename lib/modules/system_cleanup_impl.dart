@@ -171,27 +171,29 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
     final List<JunkFile> files = [];
     try {
       final tempPaths = [
-        '${Platform.environment['WINDIR']}\Temp',
-        '${Platform.environment['TEMP']}',
+        Platform.environment['WINDIR'] != null ? '${Platform.environment['WINDIR']}\Temp' : '',
+        Platform.environment['TEMP'] ?? '',
       ];
       for (final tempPath in tempPaths) {
-        final tempDir = Directory(tempPath);
-        if (tempDir.existsSync()) {
-          await for (final entity
-              in tempDir.list(recursive: true, followLinks: false)) {
-            if (entity is File) {
-              try {
-                final stat = await entity.stat();
-                if (stat.modified.isBefore(DateTime.now().subtract(const Duration(days: 1)))) {
-                  files.add(JunkFile(
-                    path: entity.path,
-                    name: entity.uri.pathSegments.last,
-                    size: stat.size,
-                    type: JunkType.temporaryFiles,
-                    lastModified: stat.modified,
-                  ));
+        if (tempPath.isNotEmpty) {
+          final tempDir = Directory(tempPath);
+          if (tempDir.existsSync()) {
+            await for (final entity
+                in tempDir.list(recursive: true, followLinks: false)) {
+              if (entity is File) {
+                try {
+                  final stat = await entity.stat();
+                  if (stat.modified.isBefore(DateTime.now().subtract(const Duration(days: 1)))) {
+                    files.add(JunkFile(
+                      path: entity.path,
+                      name: entity.uri.pathSegments.last,
+                      size: stat.size,
+                      type: JunkType.temporaryFiles,
+                      lastModified: stat.modified,
+                    ));
+                  }
+                } catch (e) {
                 }
-              } catch (e) {
               }
             }
           }
@@ -208,26 +210,29 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   Future<List<JunkFile>> _scanCacheFiles() async {
     final List<JunkFile> files = [];
     try {
-      final cachePaths = [
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\INetCache',
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\Explorer',
-        '${Platform.environment['LOCALAPPDATA']}\Temp\Microsoft\Diagnostics',
-      ];
-      for (final path in cachePaths) {
-        final dir = Directory(path);
-        if (dir.existsSync()) {
-          await for (final entity in dir.list(recursive: true, followLinks: false)) {
-            if (entity is File) {
-              try {
-                final stat = await entity.stat();
-                files.add(JunkFile(
-                  path: entity.path,
-                  name: entity.uri.pathSegments.last,
-                  size: stat.size,
-                  type: JunkType.cacheFiles,
-                  lastModified: stat.modified,
-                ));
-              } catch (e) {
+      final localAppData = Platform.environment['LOCALAPPDATA'];
+      if (localAppData != null) {
+        final cachePaths = [
+          '$localAppData\Microsoft\Windows\INetCache',
+          '$localAppData\Microsoft\Windows\Explorer',
+          '$localAppData\Temp\Microsoft\Diagnostics',
+        ];
+        for (final path in cachePaths) {
+          final dir = Directory(path);
+          if (dir.existsSync()) {
+            await for (final entity in dir.list(recursive: true, followLinks: false)) {
+              if (entity is File) {
+                try {
+                  final stat = await entity.stat();
+                  files.add(JunkFile(
+                    path: entity.path,
+                    name: entity.uri.pathSegments.last,
+                    size: stat.size,
+                    type: JunkType.cacheFiles,
+                    lastModified: stat.modified,
+                  ));
+                } catch (e) {
+                }
               }
             }
           }
@@ -244,26 +249,30 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   Future<List<JunkFile>> _scanLogFiles() async {
     final List<JunkFile> files = [];
     try {
-      final logPaths = [
-        '${Platform.environment['WINDIR']}\Logs',
-        '${Platform.environment['PROGRAMDATA']}\Microsoft\Windows\WER\ReportArchive',
-        '${Platform.environment['PROGRAMDATA']}\Microsoft\Windows\WER\ReportQueue',
-      ];
-      for (final path in logPaths) {
-        final dir = Directory(path);
-        if (dir.existsSync()) {
-          await for (final entity in dir.list(recursive: true, followLinks: false)) {
-            if (entity is File && entity.path.toLowerCase().endsWith('.log')) {
-              try {
-                final stat = await entity.stat();
-                files.add(JunkFile(
-                  path: entity.path,
-                  name: entity.uri.pathSegments.last,
-                  size: stat.size,
-                  type: JunkType.logFiles,
-                  lastModified: stat.modified,
-                ));
-              } catch (e) {
+      final windir = Platform.environment['WINDIR'];
+      final programData = Platform.environment['PROGRAMDATA'];
+      if (windir != null && programData != null) {
+        final logPaths = [
+          '$windir\Logs',
+          '$programData\Microsoft\Windows\WER\ReportArchive',
+          '$programData\Microsoft\Windows\WER\ReportQueue',
+        ];
+        for (final path in logPaths) {
+          final dir = Directory(path);
+          if (dir.existsSync()) {
+            await for (final entity in dir.list(recursive: true, followLinks: false)) {
+              if (entity is File && entity.path.toLowerCase().endsWith('.log')) {
+                try {
+                  final stat = await entity.stat();
+                  files.add(JunkFile(
+                    path: entity.path,
+                    name: entity.uri.pathSegments.last,
+                    size: stat.size,
+                    type: JunkType.logFiles,
+                    lastModified: stat.modified,
+                  ));
+                } catch (e) {
+                }
               }
             }
           }
@@ -280,27 +289,30 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   Future<List<JunkFile>> _scanBrowserCache() async {
     final List<JunkFile> files = [];
     try {
-      final browserPaths = [
-        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Cache',
-        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Media Cache',
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Cache',
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Media Cache',
-      ];
-      for (final path in browserPaths) {
-        final dir = Directory(path);
-        if (dir.existsSync()) {
-          await for (final entity in dir.list(recursive: true, followLinks: false)) {
-            if (entity is File) {
-              try {
-                final stat = await entity.stat();
-                files.add(JunkFile(
-                  path: entity.path,
-                  name: entity.uri.pathSegments.last,
-                  size: stat.size,
-                  type: JunkType.browserCache,
-                  lastModified: stat.modified,
-                ));
-              } catch (e) {
+      final localAppData = Platform.environment['LOCALAPPDATA'];
+      if (localAppData != null) {
+        final browserPaths = [
+          '$localAppData\Google\Chrome\User Data\Default\Cache',
+          '$localAppData\Google\Chrome\User Data\Default\Media Cache',
+          '$localAppData\Microsoft\Edge\User Data\Default\Cache',
+          '$localAppData\Microsoft\Edge\User Data\Default\Media Cache',
+        ];
+        for (final path in browserPaths) {
+          final dir = Directory(path);
+          if (dir.existsSync()) {
+            await for (final entity in dir.list(recursive: true, followLinks: false)) {
+              if (entity is File) {
+                try {
+                  final stat = await entity.stat();
+                  files.add(JunkFile(
+                    path: entity.path,
+                    name: entity.uri.pathSegments.last,
+                    size: stat.size,
+                    type: JunkType.browserCache,
+                    lastModified: stat.modified,
+                  ));
+                } catch (e) {
+                }
               }
             }
           }
@@ -317,24 +329,27 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   Future<List<JunkFile>> _scanWindowsUpdateTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      final updatePaths = [
-        '${Platform.environment['WINDIR']}\SoftwareDistribution\Download',
-      ];
-      for (final path in updatePaths) {
-        final dir = Directory(path);
-        if (dir.existsSync()) {
-          await for (final entity in dir.list(recursive: true, followLinks: false)) {
-            if (entity is File) {
-              try {
-                final stat = await entity.stat();
-                files.add(JunkFile(
-                  path: entity.path,
-                  name: entity.uri.pathSegments.last,
-                  size: stat.size,
-                  type: JunkType.windowsUpdateTemp,
-                  lastModified: stat.modified,
-                ));
-              } catch (e) {
+      final windir = Platform.environment['WINDIR'];
+      if (windir != null) {
+        final updatePaths = [
+          '$windir\SoftwareDistribution\Download',
+        ];
+        for (final path in updatePaths) {
+          final dir = Directory(path);
+          if (dir.existsSync()) {
+            await for (final entity in dir.list(recursive: true, followLinks: false)) {
+              if (entity is File) {
+                try {
+                  final stat = await entity.stat();
+                  files.add(JunkFile(
+                    path: entity.path,
+                    name: entity.uri.pathSegments.last,
+                    size: stat.size,
+                    type: JunkType.windowsUpdateTemp,
+                    lastModified: stat.modified,
+                  ));
+                } catch (e) {
+                }
               }
             }
           }
@@ -351,27 +366,27 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   Future<List<JunkFile>> _scanAppTempFiles() async {
     final List<JunkFile> files = [];
     try {
-      final appTempPaths = [
-        Platform.environment['TEMP'] ?? '',
-        '${Platform.environment['LOCALAPPDATA']}\Temp',
-      ];
+      final temp = Platform.environment['TEMP'];
+      final localAppData = Platform.environment['LOCALAPPDATA'];
+      final appTempPaths = <String>[];
+      if (temp != null) appTempPaths.add(temp);
+      if (localAppData != null) appTempPaths.add('$localAppData\Temp');
+
       for (final path in appTempPaths) {
-        if (path.isNotEmpty) {
-          final dir = Directory(path);
-          if (dir.existsSync()) {
-            await for (final entity in dir.list(recursive: true, followLinks: false)) {
-              if (entity is File) {
-                try {
-                  final stat = await entity.stat();
-                  files.add(JunkFile(
-                    path: entity.path,
-                    name: entity.uri.pathSegments.last,
-                    size: stat.size,
-                    type: JunkType.appTempFiles,
-                    lastModified: stat.modified,
-                  ));
-                } catch (e) {
-                }
+        final dir = Directory(path);
+        if (dir.existsSync()) {
+          await for (final entity in dir.list(recursive: true, followLinks: false)) {
+            if (entity is File) {
+              try {
+                final stat = await entity.stat();
+                files.add(JunkFile(
+                  path: entity.path,
+                  name: entity.uri.pathSegments.last,
+                  size: stat.size,
+                  type: JunkType.appTempFiles,
+                  lastModified: stat.modified,
+                ));
+              } catch (e) {
               }
             }
           }
@@ -388,27 +403,31 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   Future<List<JunkFile>> _scanDiagnosticLogs() async {
     final List<JunkFile> files = [];
     try {
-      final diagPaths = [
-        '${Platform.environment['WINDIR']}\System32\LogFiles',
-        '${Platform.environment['PROGRAMDATA']}\Microsoft\Windows\Diagnostics',
-      ];
-      for (final path in diagPaths) {
-        final dir = Directory(path);
-        if (dir.existsSync()) {
-          await for (final entity in dir.list(recursive: true, followLinks: false)) {
-            if (entity is File &&
-                (entity.path.toLowerCase().endsWith('.log') ||
-                 entity.path.toLowerCase().endsWith('.dmp'))) {
-              try {
-                final stat = await entity.stat();
-                files.add(JunkFile(
-                  path: entity.path,
-                  name: entity.uri.pathSegments.last,
-                  size: stat.size,
-                  type: JunkType.diagnosticLogs,
-                  lastModified: stat.modified,
-                ));
-              } catch (e) {
+      final windir = Platform.environment['WINDIR'];
+      final programData = Platform.environment['PROGRAMDATA'];
+      if (windir != null && programData != null) {
+        final diagPaths = [
+          '$windir\System32\LogFiles',
+          '$programData\Microsoft\Windows\Diagnostics',
+        ];
+        for (final path in diagPaths) {
+          final dir = Directory(path);
+          if (dir.existsSync()) {
+            await for (final entity in dir.list(recursive: true, followLinks: false)) {
+              if (entity is File &&
+                  (entity.path.toLowerCase().endsWith('.log') ||
+                   entity.path.toLowerCase().endsWith('.dmp'))) {
+                try {
+                  final stat = await entity.stat();
+                  files.add(JunkFile(
+                    path: entity.path,
+                    name: entity.uri.pathSegments.last,
+                    size: stat.size,
+                    type: JunkType.diagnosticLogs,
+                    lastModified: stat.modified,
+                  ));
+                } catch (e) {
+                }
               }
             }
           }
@@ -475,10 +494,12 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   Future<List<JunkFile>> _scanDownloadCache() async {
     final List<JunkFile> files = [];
     try {
-      final downloadPaths = [
-        '${Platform.environment['USERPROFILE']}\Downloads',
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\INetCache\Content.Outlook',
-      ];
+      final userProfile = Platform.environment['USERPROFILE'];
+      final localAppData = Platform.environment['LOCALAPPDATA'];
+      final downloadPaths = <String>[];
+      if (userProfile != null) downloadPaths.add('$userProfile\Downloads');
+      if (localAppData != null) downloadPaths.add('$localAppData\Microsoft\Windows\INetCache\Content.Outlook');
+
       for (final path in downloadPaths) {
         final dir = Directory(path);
         if (dir.existsSync()) {
@@ -562,4 +583,48 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
         mode: 'manual',
         isManual: true,
       );
-      await saveCleanup
+      await saveCleanupHistory(history);
+      return result;
+    } catch (e) {
+      final endTime = DateTime.now();
+      await _logManager.logError('清理垃圾文件失败: $e', 'SystemCleanupImpl');
+      return CleanupResult(
+        fileCount: junkFiles.length,
+        freedSpace: 0,
+        successCount: 0,
+        failedCount: junkFiles.length,
+        cleanedTypes: [],
+        startTime: startTime,
+        endTime: endTime,
+        errors: ['清理垃圾文件错误: $e'],
+      );
+    }
+  }
+
+  @override
+  Future<List<CleanupHistory>> getCleanupHistory() async {
+    await Future.delayed(const Duration(milliseconds: 50));
+    return List<CleanupHistory>.from(_cleanupHistory);
+  }
+
+  @override
+  Future<void> saveCleanupHistory(CleanupHistory history) async {
+    _cleanupHistory.insert(0, history);
+    if (_cleanupHistory.length > 100) {
+      _cleanupHistory.removeRange(100, _cleanupHistory.length);
+    }
+    await _saveHistoryToStorage();
+    await _logManager.logInfo(
+        '保存清理历史记录: ${history.id}', 'SystemCleanupImpl');
+  }
+
+  @override
+  void setProgressCallback(void Function(double) callback) {
+    _cleanupProgressCallback = callback;
+  }
+
+  @override
+  void dispose() {
+    _logManager.logInfo('SystemCleanupImpl disposed', 'SystemCleanupImpl');
+  }
+}

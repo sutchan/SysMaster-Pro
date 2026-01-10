@@ -1,8 +1,8 @@
-// 缁存姢浠诲姟灞忓箷
-// 鏂囦欢鐗堟湰: 1.0.0
-// 鏇存柊鏃ユ湡: 2025-12-27 17:00
-// 浣滆€? Sut
-// 鍔熻兘: 绠＄悊鍜屾墽琛岀郴缁熺淮鎶や换鍔★紝鍖呮嫭浠诲姟鍒楄〃銆佽皟搴﹁鍒掑拰浠诲姟妯℃澘
+// 维护任务页面
+// 文件版本: 1.0.0
+// 更新日期: 2026-01-10 00:00
+// 作者: Sut
+// 功能: 管理和执行系统维护任务，包括任务列表、调度计划和任务模板
 import 'package:flutter/material.dart';
 import '../modules/maintenance_task_manager.dart';
 import 'maintenance_result_screen.dart';

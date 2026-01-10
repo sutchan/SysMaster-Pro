@@ -291,7 +291,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               ElevatedButton.icon(
                 onPressed: () => _analyzeDirectory('$_selectedDrive\\'),
                 icon: const Icon(Icons.folder_special),
-                label: const Text('鍒嗘瀽鐩綍'),
+                label: const Text('分析目录'),
               ),
             ],
           ),
@@ -307,7 +307,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         ],
         Expanded(
           child: _disks.isEmpty
-              ? const Center(child: Text('鏈壘鍒扮鐩樹俊鎭?'))
+              ? const Center(child: Text('找不到磁盘信息'))
               : ListView.builder(
                   itemCount: _disks.length,
                   itemBuilder: (context, index) {
@@ -338,13 +338,13 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '${disk.driveLetter} (${disk.name.isEmpty ? '鏈湴纾佺洏' : disk.name})',
+                                        '${disk.driveLetter} (${disk.name.isEmpty ? '本地磁盘' : disk.name})',
                                         style: const TextStyle(
                                             fontSize: 18,
                                             fontWeight: FontWeight.bold),
                                       ),
                                       Text(
-                                        '鏂囦欢绯荤粺: ${disk.fileSystem}',
+                                        '文件系统: ${disk.fileSystem}',
                                         style:
                                             const TextStyle(color: Colors.grey),
                                       ),
@@ -370,7 +370,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                     ),
                                     child: Center(
                                       child: Text(
-                                        '宸茬敤 ${disk.usagePercent.toStringAsFixed(1)}%',
+                                        '已用 ${disk.usagePercent.toStringAsFixed(1)}%',
                                         style: TextStyle(
                                             fontSize: 12,
                                             color: Colors.blue.shade900),
@@ -392,7 +392,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                     ),
                                     child: Center(
                                       child: Text(
-                                        '鍙敤 ${_formatSize(disk.freeSize)}',
+                                        '可用 ${_formatSize(disk.freeSize)}',
                                         style: TextStyle(
                                             fontSize: 12,
                                             color: Colors.green.shade900),
@@ -406,9 +406,9 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('鎬诲閲? ${_formatSize(disk.totalSize)}'),
-                                Text('宸茬敤: ${_formatSize(disk.usedSize)}'),
-                                Text('鍙敤: ${_formatSize(disk.freeSize)}'),
+                                Text('总容量: ${_formatSize(disk.totalSize)}'),
+                                Text('已用: ${_formatSize(disk.usedSize)}'),
+                                Text('可用: ${_formatSize(disk.freeSize)}'),
                               ],
                             ),
                           ],
@@ -435,7 +435,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               ElevatedButton.icon(
                 onPressed: _isAnalyzing ? null : _findLargeFiles,
                 icon: const Icon(Icons.search),
-                label: const Text('鎵弿澶ф枃浠?'),
+                label: const Text('搜索大文件'),
               ),
             ],
           ),
@@ -457,7 +457,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                     children: const [
                       Icon(Icons.file_copy, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('鐐瑰嚮鎵弿鎸夐挳鏌ユ壘澶т簬10MB鐨勬枃浠?',
+                      Text('点击搜索按钮查找大于10MB的文件',
                           style: TextStyle(color: Colors.grey)),
                     ],
                   ),
@@ -477,7 +477,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                           children: [
                             Text(file.path,
                                 maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text('澶у皬: ${_formatSize(file.size)}',
+                            Text('大小: ${_formatSize(file.size)}',
                                 style: const TextStyle(fontSize: 12)),
                           ],
                         ),
@@ -530,7 +530,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                     children: const [
                       Icon(Icons.content_copy, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('鐐瑰嚮鏌ユ壘鎸夐挳鎵弿閲嶅鏂囦欢',
+                      Text('点击查找按钮搜索重复文件',
                           style: TextStyle(color: Colors.grey)),
                     ],
                   ),
@@ -542,8 +542,8 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                     return Card(
                       child: ExpansionTile(
                         leading: const Icon(Icons.group, color: Colors.red),
-                        title: Text('閲嶅鏂囦欢缁?(${group.files.length}涓枃浠?'),
-                        subtitle: Text('姣忔枃浠跺ぇ灏? ${_formatSize(group.size)}'),
+                        title: Text('重复文件组(${group.files.length}个文件)'),
+                        subtitle: Text('每个文件大小: ${_formatSize(group.size)}'),
                         children: group.files.map((file) {
                           return ListTile(
                             leading: const Icon(Icons.insert_drive_file),
@@ -573,7 +573,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               ElevatedButton.icon(
                 onPressed: _isAnalyzing ? null : _analyzeFileTypes,
                 icon: const Icon(Icons.pie_chart),
-                label: const Text('鍒嗘瀽绫诲瀷'),
+                label: const Text('分析类型'),
               ),
             ],
           ),
@@ -596,7 +596,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                       Icon(Icons.insert_drive_file,
                           size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('鐐瑰嚮鍒嗘瀽鎸夐挳鏌ョ湅鏂囦欢绫诲瀷鍒嗗竷',
+                      Text('点击分析按钮查看文件类型分布',
                           style: TextStyle(color: Colors.grey)),
                     ],
                   ),
@@ -628,7 +628,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                         fontWeight: FontWeight.bold),
                                   ),
                                   Text(
-                                    '${distribution.count} 涓枃浠?',
+                                    '${distribution.count} 个文件',
                                     style: const TextStyle(
                                         fontSize: 12, color: Colors.grey),
                                   ),

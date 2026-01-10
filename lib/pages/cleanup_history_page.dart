@@ -1,8 +1,8 @@
-﻿// 鏂囦欢鍚? cleanup_history_page.dart
-// 鐗堟湰: 1.0.11
-// 鏇存柊鏃ユ湡: 2025-12-29
-// 浣滆€? Trae AI Assistant
-// 鎻忚堪: SysMaster-Pro 娓呯悊鍘嗗彶椤甸潰
+// 文件名: cleanup_history_page.dart
+// 版本: 1.0.11
+// 更新日期: 2026-01-10 12:00
+// 作者: Sut
+// 描述: SysMaster-Pro 清理历史页面
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
@@ -41,7 +41,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       });
     } catch (e) {
       setState(() {
-        _errorMessage = '鍔犺浇娓呯悊鍘嗗彶澶辫触: $e';
+        _errorMessage = '加载清理历史失败: $e';
         _isLoading = false;
       });
     }
@@ -53,8 +53,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '1',
         type: CleanupType.memory,
-        title: '鍐呭瓨娓呯悊',
-        description: '閲婃斁绯荤粺鍐呭瓨璧勬簮',
+        title: '内存清理',
+        description: '释放系统内存资源',
         freedSpace: 512 * 1024 * 1024,
         duration: const Duration(seconds: 5),
         timestamp: now.subtract(const Duration(hours: 1)),
@@ -63,8 +63,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '2',
         type: CleanupType.system,
-        title: '绯荤粺鍨冨溇娓呯悊',
-        description: '娓呯悊涓存椂鏂囦欢鍜岀紦瀛?,
+        title: '系统垃圾清理',
+        description: '清理临时文件和缓存',
         freedSpace: 2 * 1024 * 1024 * 1024,
         duration: const Duration(seconds: 15),
         timestamp: now.subtract(const Duration(hours: 3)),
@@ -73,8 +73,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '3',
         type: CleanupType.registry,
-        title: '娉ㄥ唽琛ㄦ竻鐞?,
-        description: '淇娉ㄥ唽琛ㄩ敊璇?,
+        title: '注册表清理',
+        description: '修复注册表错误',
         freedSpace: 128 * 1024 * 1024,
         duration: const Duration(seconds: 30),
         timestamp: now.subtract(const Duration(days: 1)),
@@ -83,8 +83,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '4',
         type: CleanupType.browser,
-        title: '娴忚鍣ㄧ紦瀛樻竻鐞?,
-        description: '娓呯悊娴忚鍣ㄧ紦瀛樺拰Cookie',
+        title: '浏览器缓存清理',
+        description: '清理浏览器缓存和Cookie',
         freedSpace: 256 * 1024 * 1024,
         duration: const Duration(seconds: 8),
         timestamp: now.subtract(const Duration(days: 1)),
@@ -93,8 +93,8 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       CleanupRecord(
         id: '5',
         type: CleanupType.startup,
-        title: '鍚姩椤逛紭鍖?,
-        description: '浼樺寲绯荤粺鍚姩椤?,
+        title: '启动项优化',
+        description: '优化系统启动项',
         freedSpace: 0,
         duration: const Duration(seconds: 12),
         timestamp: now.subtract(const Duration(days: 2)),
@@ -120,9 +120,9 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds % 60;
     if (minutes > 0) {
-      return '${minutes}鍒?{seconds}绉?;
+      return '${minutes}分${seconds}秒';
     }
-    return '${seconds}绉?;
+    return '${seconds}秒';
   }
 
   Color _getCleanupTypeColor(CleanupType type) {
@@ -170,12 +170,12 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('娓呯悊鍘嗗彶'),
+        title: const Text('清理历史'),
         actions: [
           IconButton(
             onPressed: _loadCleanupHistory,
             icon: const Icon(Icons.refresh),
-            tooltip: '鍒锋柊',
+            tooltip: '刷新',
           ),
         ],
       ),
@@ -209,7 +209,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
             ElevatedButton.icon(
               onPressed: _loadCleanupHistory,
               icon: const Icon(Icons.refresh),
-              label: const Text('閲嶈瘯'),
+              label: const Text('重试'),
             ),
           ],
         ),
@@ -228,7 +228,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              '鏆傛棤娓呯悊鍘嗗彶璁板綍',
+              '暂无清理历史记录',
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.grey[600],

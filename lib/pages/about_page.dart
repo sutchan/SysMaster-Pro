@@ -15,7 +15,8 @@ class AboutPage extends StatefulWidget {
   State<AboutPage> createState() => _AboutPageState();
 }
 
-class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMixin {
+class _AboutPageState extends State<AboutPage>
+    with SingleTickerProviderStateMixin {
   final String _appVersion = '1.0.0';
   final String _buildDate = '2025-12-29';
   late AnimationController _controller;
@@ -187,17 +188,17 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
             ),
           ),
           child: Text(
-              '版本 $_appVersion',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: isDark ? Colors.blue[400] : Colors.blue[600],
-              ),
+            '版本 $_appVersion',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.blue[400] : Colors.blue[600],
             ),
+          ),
         ),
         const SizedBox(height: 8),
         Text(
-          '鏋勫缓鏃ユ湡: $_buildDate',
+          '构建日期: $_buildDate',
           style: TextStyle(
             fontSize: 13,
             color: isDark ? Colors.grey[400] : Colors.grey[500],
@@ -220,7 +221,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
         ),
         const SizedBox(height: 6),
         Text(
-          '鍩轰簬 Flutter 鎶€鏈瀯寤?,
+          '基于 Flutter 技术构建',
           style: TextStyle(
             fontSize: 13,
             color: isDark ? Colors.grey[400] : Colors.grey[500],
@@ -228,7 +229,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
         ),
         const SizedBox(height: 4),
         Text(
-          '鎻愬崌绯荤粺鎬ц兘锛屼繚鎶ょ郴缁熷畨鍏?,
+          '提升系统性能，保障系统安全',
           style: TextStyle(
             fontSize: 14,
             fontStyle: FontStyle.italic,
@@ -245,11 +246,11 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildLinkButton('闅愮鏀跨瓥', isDark, _showPrivacyPolicy),
+            _buildLinkButton('隐私政策', isDark, _showPrivacyPolicy),
             const SizedBox(width: 24),
-            _buildLinkButton('鏈嶅姟鏉℃', isDark, _showTermsOfService),
+            _buildLinkButton('服务条款', isDark, _showTermsOfService),
             const SizedBox(width: 24),
-            _buildLinkButton('鍙嶉', isDark, _showFeedback),
+            _buildLinkButton('反馈', isDark, _showFeedback),
           ],
         ),
       ],
@@ -277,51 +278,51 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
   }
 
   void _showPrivacyPolicy() {
-    _showCustomDialog('闅愮鏀跨瓥', [
-      _buildDialogSection('SysMaster-Pro 閲嶈鎮ㄧ殑闅愮淇濇姢', fontWeight: FontWeight.bold),
+    _showCustomDialog('隐私政策', [
+      _buildDialogSection('SysMaster-Pro 重视您的隐私保护',
+          fontWeight: FontWeight.bold),
       const SizedBox(height: 20),
-      _buildDialogSection('1. 鎴戜滑鏀堕泦鐨勪俊鎭?),
+      _buildDialogSection('1. 我们收集的数据'),
       const SizedBox(height: 12),
-      _buildDialogBullet('搴旂敤浣跨敤缁熻鏁版嵁锛堝尶鍚嶏級'),
-      _buildDialogBullet('鎬ц兘鐩戞帶鏁版嵁锛堟湰鍦板瓨鍌級'),
+      _buildDialogBullet('应用使用系统数据（如用户名）'),
+      _buildDialogBullet('性能监控数据（本地存储）'),
       const SizedBox(height: 20),
-      _buildDialogSection('2. 鏁版嵁淇濇姢'),
+      _buildDialogSection('2. 数据保护'),
       const SizedBox(height: 12),
-      _buildDialogBullet('鎵€鏈夋暟鎹粎鍦ㄦ湰鍦板鐞?),
-      _buildDialogBullet('涓嶄細涓婁紶鎮ㄧ殑涓汉淇℃伅'),
-      _buildDialogBullet('涓嶄細鏀堕泦鏁忔劅鏁版嵁'),
+      _buildDialogBullet('所有数据仅在本地处理'),
+      _buildDialogBullet('不会上传您的个人信息'),
+      _buildDialogBullet('不会收集敏感数据'),
     ]);
   }
 
   void _showTermsOfService() {
-    _showCustomDialog('鏈嶅姟鏉℃', [
-      _buildDialogSection('浣跨敤鏈嶅姟鏉℃', fontWeight: FontWeight.bold),
+    _showCustomDialog('服务条款', [
+      _buildDialogSection('使用服务条款', fontWeight: FontWeight.bold),
       const SizedBox(height: 20),
-      _buildDialogSection('1. 浣跨敤璁稿彲'),
+      _buildDialogSection('1. 使用许可'),
       const SizedBox(height: 12),
-      _buildDialogBullet('鏈簲鐢ㄤ粎闄愪釜浜洪潪鍟嗕笟浣跨敤'),
-      _buildDialogBullet('绂佹鍙嶅悜宸ョ▼鎴栦慨鏀?),
+      _buildDialogBullet('本应用仅限个人非商业使用'),
+      _buildDialogBullet('禁止反向工程或修改'),
       const SizedBox(height: 20),
-      _buildDialogSection('2. 鍏嶈矗澹版槑'),
+      _buildDialogSection('2. 免责声明'),
       const SizedBox(height: 12),
-      _buildDialogBullet('鏈簲鐢ㄦ寜"鐜扮姸"鎻愪緵'),
-      _buildDialogBullet('浣跨敤椋庨櫓鐢辩敤鎴疯嚜琛屾壙鎷?),
+      _buildDialogBullet('本应用按"现状"提供'),
+      _buildDialogBullet('使用风险由用户自行承担'),
     ]);
   }
 
   void _showFeedback() {
-    _showCustomDialog('鍙嶉', [
-      const Text('鎰熻阿鎮ㄧ殑鍙嶉锛佹偍鍙互閫氳繃浠ヤ笅鏂瑰紡鑱旂郴鎴戜滑锛?,
-          style: TextStyle(fontSize: 15)),
+    _showCustomDialog('反馈', [
+      const Text('感谢您的反馈，您可以通过以下方式联系我们：', style: TextStyle(fontSize: 15)),
       const SizedBox(height: 20),
       _buildFeedbackListTile(
         Icons.email,
-        '鐢靛瓙閭欢',
+        '电子邮件',
         'support@sysmaster-pro.com',
       ),
       _buildFeedbackListTile(
         Icons.language,
-        '瀹樻柟缃戠珯',
+        '官方网站',
         'www.sysmaster-pro.com',
       ),
       _buildFeedbackListTile(
@@ -360,7 +361,7 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
-              child: const Text('鍏抽棴'),
+              child: const Text('关闭'),
             ),
           ],
         );
@@ -368,7 +369,8 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
     );
   }
 
-  Widget _buildDialogSection(String text, {FontWeight fontWeight = FontWeight.normal}) {
+  Widget _buildDialogSection(String text,
+      {FontWeight fontWeight = FontWeight.normal}) {
     return Text(
       text,
       style: TextStyle(fontWeight: fontWeight, fontSize: 15),
@@ -404,10 +406,10 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       onTap: () {
-        // 杩欓噷鍙互娣诲姞閾炬帴璺宠浆閫昏緫
+        // 这里可以添加链接跳转逻辑
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${title} 鍔熻兘寮€鍙戜腑...'),
+            content: Text('${title} 功能开发中...'),
             duration: const Duration(seconds: 1),
           ),
         );
@@ -415,4 +417,3 @@ class _AboutPageState extends State<AboutPage> with SingleTickerProviderStateMix
     );
   }
 }
-
