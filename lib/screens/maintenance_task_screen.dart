@@ -20,7 +20,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   final TaskSchedulerService _schedulerService = TaskSchedulerService();
   final MaintenanceTaskTemplateService _templateService =
       MaintenanceTaskTemplateService();
-// 鏃ュ織绠＄悊鍣ㄥ疄渚嬪凡绉婚櫎锛屾湭浣跨敤
+// 时间管理器实例已移除，未使用
 
   TabController? _tabController;
   List<MaintenanceTask> _tasks = [];
@@ -62,7 +62,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        _showError('鍔犺浇鏁版嵁澶辫触: $e');
+        _showError('加载数据失败: $e');
       }
     }
   }
@@ -81,7 +81,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     try {
       final result = await _taskService.executeTask(taskId);
       if (mounted) {
-        _showSuccess('浠诲姟鎵ц瀹屾垚: ${result.message}');
+        _showSuccess('任务执行完成: ${result.message}');
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -90,21 +90,21 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
         );
       }
     } catch (e) {
-      _showError('浠诲姟鎵ц澶辫触: $e');
+      _showError('任务执行失败: $e');
     }
   }
 
   Future<void> _deleteTask(String taskId) async {
-    final confirmed = await _showConfirmDialog('纭鍒犻櫎', '纭畾瑕佸垹闄ゆ浠诲姟鍚楋紵');
+    final confirmed = await _showConfirmDialog('确认删除', '确定要删除此任务吗？');
     if (confirmed != true) return;
 
     final success = await _taskService.deleteTask(taskId);
     if (success) {
-      _showSuccess('浠诲姟宸插垹闄?');
+      _showSuccess('任务已删除');
 
       _loadAllData();
     } else {
-      _showError('鍒犻櫎浠诲姟澶辫触');
+      _showError('删除任务失败');
     }
   }
 
@@ -117,11 +117,11 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('纭'),
+            child: const Text('确认'),
           ),
         ],
       ),
@@ -137,7 +137,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('鍒涘缓鏂颁换鍔?'),
+        title: const Text('创建新任务'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -145,7 +145,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
               TextField(
                 controller: nameController,
                 decoration: const InputDecoration(
-                  labelText: '浠诲姟鍚嶇О',
+                  labelText: '任务名称',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -153,7 +153,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
               TextField(
                 controller: descriptionController,
                 decoration: const InputDecoration(
-                  labelText: '浠诲姟鎻忚堪',
+                  labelText: '任务描述',
                   border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
@@ -162,7 +162,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
               DropdownButtonFormField<MaintenanceTaskType>(
                 initialValue: selectedType,
                 decoration: const InputDecoration(
-                  labelText: '浠诲姟绫诲瀷',
+                  labelText: '任务类型',
                   border: OutlineInputBorder(),
                 ),
                 items: MaintenanceTaskType.values.map((type) {
@@ -179,7 +179,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
               DropdownButtonFormField<int>(
                 initialValue: selectedPriority,
                 decoration: const InputDecoration(
-                  labelText: '浼樺厛绾?',
+                  labelText: '优先级',
                   border: OutlineInputBorder(),
                 ),
                 items: List.generate(5, (index) {
@@ -199,12 +199,12 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('鍙栨秷'),
+            child: const Text('取消'),
           ),
           ElevatedButton(
             onPressed: () async {
               if (nameController.text.isEmpty) {
-                _showError('璇疯緭鍏ヤ换鍔″悕绉?');
+                _showError('请输入任务名称');
 
                 return;
               }
@@ -225,14 +225,14 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
               if (mounted) {
                 Navigator.pop(context);
                 if (success) {
-                  _showSuccess('浠诲姟鍒涘缓鎴愬姛');
+                  _showSuccess('任务创建成功');
                   _loadAllData();
                 } else {
-                  _showError('鍒涘缓浠诲姟澶辫触');
+                  _showError('创建任务失败');
                 }
               }
             },
-            child: const Text('鍒涘缓'),
+            child: const Text('创建'),
           ),
         ],
       ),
@@ -242,17 +242,17 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   String _getTaskTypeName(MaintenanceTaskType type) {
     switch (type) {
       case MaintenanceTaskType.systemOptimization:
-        return '绯荤粺浼樺寲';
+        return '系统优化';
       case MaintenanceTaskType.systemCleanup:
-        return '绯荤粺娓呯悊';
+        return '系统清理';
       case MaintenanceTaskType.memoryCleanup:
-        return '鍐呭瓨娓呯悊';
+        return '内存清理';
       case MaintenanceTaskType.diskManagement:
-        return '纾佺洏绠＄悊';
+        return '磁盘管理';
       case MaintenanceTaskType.startupOptimization:
-        return '鍚姩浼樺寲';
+        return '启动优化';
       case MaintenanceTaskType.serviceOptimization:
-        return '鏈嶅姟浼樺寲';
+        return '服务优化';
     }
   }
 

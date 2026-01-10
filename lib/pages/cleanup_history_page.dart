@@ -247,14 +247,14 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '鍏?${_cleanupRecords.length} 鏉¤褰?,
+                '共 ${_cleanupRecords.length} 条记录',
                 style: TextStyle(
                   color: Colors.grey[600],
                   fontSize: 14,
                 ),
               ),
               Text(
-                '鍏遍噴鏀剧┖闂? ${_formatBytes(_cleanupRecords.fold(0, (sum, r) => sum + r.freedSpace))}',
+                '共释放空间 ${_formatBytes(_cleanupRecords.fold(0, (sum, r) => sum + r.freedSpace))}',
                 style: TextStyle(
                   color: Colors.green[600],
                   fontSize: 14,
@@ -324,7 +324,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                 ),
                 Chip(
                   label: Text(
-                    record.status == CleanupStatus.success ? '鎴愬姛' : '澶辫触',
+                    record.status == CleanupStatus.success ? '成功' : '失败',
                   ),
                   backgroundColor: record.status == CleanupStatus.success
                       ? Colors.green[100]
@@ -371,7 +371,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        '閲婃斁 ${_formatBytes(record.freedSpace)}',
+                        '释放 ${_formatBytes(record.freedSpace)}',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.green[600],
@@ -411,13 +411,13 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     final diff = now.difference(timestamp);
 
     if (diff.inMinutes < 1) {
-      return '鍒氬垰';
+      return '刚刚';
     } else if (diff.inMinutes < 60) {
-      return '${diff.inMinutes}鍒嗛挓鍓?;
+      return '${diff.inMinutes}分钟前';
     } else if (diff.inHours < 24) {
-      return '${diff.inHours}灏忔椂鍓?;
+      return '${diff.inHours}小时前';
     } else if (diff.inDays < 7) {
-      return '${diff.inDays}澶╁墠';
+      return '${diff.inDays}天前';
     } else {
       return '${timestamp.year}-${timestamp.month.toString().padLeft(2, '0')}-${timestamp.day.toString().padLeft(2, '0')}';
     }
