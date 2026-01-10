@@ -1,8 +1,8 @@
-// 鏂囦欢鍚? performance_optimizer_page.dart
-// 鐗堟湰: 1.0.14
-// 鏇存柊鏃ユ湡: 2025-12-21
-// 浣滆€? Sut
-// 鎻忚堪: SysMaster-Pro 鎬ц兘浼樺寲椤甸潰
+// 文件名: performance_optimizer_page.dart
+// 版本: 1.0.14
+// 更新日期: 2026-01-10 00:00
+// 作者: Sut
+// 描述: SysMaster-Pro 性能优化页面
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -18,11 +18,11 @@ class PerformanceOptimizerPage extends StatefulWidget {
 }
 
 class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
-  // 鍒濆鍖栨€ц兘浼樺寲Provider
+  // 初始化性能优化Provider
   @override
   void initState() {
     super.initState();
-    // 鍒濆鍖栨€ц兘浼樺寲鏈嶅姟
+    // 初始化性能优化服务
     final optimizerProvider =
         Provider.of<PerformanceOptimizerProvider>(context, listen: false);
     optimizerProvider.initialize();
@@ -32,10 +32,10 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('鎬ц兘浼樺寲'),
+        title: const Text('性能优化'),
         centerTitle: true,
         actions: [
-          // 鍒锋柊鎸夐挳
+          // 刷新按钮
           Consumer<PerformanceOptimizerProvider>(
             builder: (context, provider, child) {
               return IconButton(
@@ -43,7 +43,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
                 onPressed: () async {
                   await provider.updatePerformanceStatistics();
                 },
-                tooltip: '鍒锋柊鎬ц兘鏁版嵁',
+                tooltip: '刷新性能数据',
               );
             },
           ),
@@ -58,44 +58,44 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 浼樺寲鐘舵€佸崱鐗?
+                // 优化状态卡片
                 _buildOptimizationStatusCard(state),
                 const SizedBox(height: 20),
 
-                // 瀹炴椂鎬ц兘缁熻
+                // 实时性能统计
                 const Text(
-                  '瀹炴椂鎬ц兘缁熻',
+                  '实时性能统计',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 _buildPerformanceStats(state),
                 const SizedBox(height: 20),
 
-                // 鎬ц兘鍥捐〃
+                // 性能图表
                 const Text(
-                  '鎬ц兘鐩戞帶鍥捐〃',
+                  '性能监控图表',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 _buildPerformanceCharts(state),
                 const SizedBox(height: 20),
 
-                // 浼樺寲鎿嶄綔鎸夐挳
+                // 优化操作按钮
                 _buildOptimizationActions(provider),
                 const SizedBox(height: 20),
 
-                // 浼樺寲寤鸿
+                // 优化建议
                 const Text(
-                  '浼樺寲寤鸿',
+                  '优化建议',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 _buildOptimizationSuggestions(state, provider),
                 const SizedBox(height: 20),
 
-                // 鏈€杩戜紭鍖栫粨鏋?
+                // 最近优化结果
                 const Text(
-                  '鏈€杩戜紭鍖栫粨鏋?,
+                  '最近优化结果',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
@@ -108,7 +108,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
     );
   }
 
-  // 鏋勫缓浼樺寲鐘舵€佸崱鐗?
+  // 构建优化状态卡片
   Widget _buildOptimizationStatusCard(PerformanceOptimizerState state) {
     return Card(
       elevation: 4,
@@ -122,7 +122,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  '浼樺寲鐘舵€?,
+                  '优化状态',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 if (state.isOptimizing) ...[
@@ -143,10 +143,10 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
             const SizedBox(height: 10),
             Text(
               state.isOptimizing
-                  ? '姝ｅ湪浼樺寲: ${state.currentOptimizationStep}'
+                  ? '正在优化: ${state.currentOptimizationStep}'
                   : state.optimizationComplete
-                      ? '浼樺寲瀹屾垚锛?
-                      : '鍑嗗灏辩华',
+                      ? '优化完成'
+                      : '准备就绪',
               style: TextStyle(
                 color: state.isOptimizing
                     ? Colors.blue
@@ -161,7 +161,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
     );
   }
 
-  // 鏋勫缓鎬ц兘缁熻
+  // 构建性能统计
   Widget _buildPerformanceStats(PerformanceOptimizerState state) {
     if (state.latestStatistics == null) {
       return const Center(child: CircularProgressIndicator());
@@ -177,25 +177,25 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         _buildStatCard(
-          title: 'CPU浣跨敤鐜?,
+          title: 'CPU使用率',
           value: '${stats.cpuUsage.toStringAsFixed(1)}%',
           icon: Icons.memory,
           color: Colors.blue,
         ),
         _buildStatCard(
-          title: '鍐呭瓨浣跨敤鐜?,
+          title: '内存使用率',
           value: '${stats.memoryUsage.usagePercentage.toStringAsFixed(1)}%',
           icon: Icons.memory,
           color: Colors.green,
         ),
         _buildStatCard(
-          title: '纾佺洏浣跨敤鐜?,
+          title: '磁盘使用率',
           value: '${stats.diskUsage.toStringAsFixed(1)}%',
           icon: Icons.storage,
           color: Colors.orange,
         ),
         _buildStatCard(
-          title: '缃戠粶閫熷害',
+          title: '网络速度',
           value:
               '${(stats.networkSpeed.download / 1024 / 1024).toStringAsFixed(1)} MB/s',
           icon: Icons.network_check,
@@ -205,7 +205,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
     );
   }
 
-  // 鏋勫缓缁熻鍗＄墖
+  // 构建统计卡片
   Widget _buildStatCard({
     required String title,
     required String value,
@@ -267,7 +267,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
     );
   }
 
-  // 鏋勫缓鎬ц兘鍥捐〃
+  // 构建性能图表
   Widget _buildPerformanceCharts(PerformanceOptimizerState state) {
     return Card(
       elevation: 4,
@@ -276,9 +276,9 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // CPU浣跨敤鐜囧浘琛?
+            // CPU使用率图表
             _buildLineChart(
-              title: 'CPU浣跨敤鐜囪秼鍔垮浘',
+              title: 'CPU使用率趋势图',
               data: state.statisticsHistory.map((s) => s.cpuUsage).toList(),
               color: Colors.blue,
               maxY: 100,
@@ -286,9 +286,9 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
             ),
             const SizedBox(height: 24),
 
-            // 鍐呭瓨浣跨敤鐜囧浘琛?
+            // 内存使用率图表
             _buildLineChart(
-              title: '鍐呭瓨浣跨敤鐜囪秼鍔垮浘',
+              title: '内存使用率趋势图',
               data: state.statisticsHistory
                   .map((s) => s.memoryUsage.usagePercentage)
                   .toList(),
@@ -298,9 +298,9 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
             ),
             const SizedBox(height: 24),
 
-            // 纾佺洏浣跨敤鐜囧浘琛?
+            // 磁盘使用率图表
             _buildLineChart(
-              title: '纾佺洏浣跨敤鐜囪秼鍔垮浘',
+              title: '磁盘使用率趋势图',
               data: state.statisticsHistory.map((s) => s.diskUsage).toList(),
               color: Colors.orange,
               maxY: 100,
@@ -312,7 +312,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
     );
   }
 
-  // 鏋勫缓鎶樼嚎鍥?
+  // 构建折线图
   Widget _buildLineChart({
     required String title,
     required List<double> data,
@@ -400,7 +400,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
     );
   }
 
-  // 鏋勫缓浼樺寲鎿嶄綔鎸夐挳
+  // 构建优化操作按钮
   Widget _buildOptimizationActions(PerformanceOptimizerProvider provider) {
     return Card(
       elevation: 4,
@@ -414,7 +414,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
                   ? null
                   : () => provider.optimizeSystem(),
               icon: const Icon(Icons.build),
-              label: const Text('鍏ㄩ潰绯荤粺浼樺寲'),
+              label: const Text('全面系统优化'),
               style: ElevatedButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -427,7 +427,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
                   ? null
                   : () => provider.cleanupMemory(),
               icon: const Icon(Icons.cleaning_services),
-              label: const Text('鍐呭瓨娓呯悊'),
+              label: const Text('内存清理'),
               style: ElevatedButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -439,131 +439,11 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
             TextButton.icon(
               onPressed: () => provider.resetOptimizationState(),
               icon: const Icon(Icons.refresh),
-              label: const Text('閲嶇疆鐘舵€?'),
+              label: const Text('重置状态'),
             ),
           ],
         ),
       ),
     );
   }
-
-  // 鏋勫缓浼樺寲寤鸿鍒楄〃
-  Widget _buildOptimizationSuggestions(
-      PerformanceOptimizerState state, PerformanceOptimizerProvider provider) {
-    if (state.optimizationSuggestions.isEmpty) {
-      return const Center(child: Text('鏆傛棤浼樺寲寤鸿'));
-    }
-
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: state.optimizationSuggestions.map((suggestion) {
-            return Column(
-              children: [
-                ListTile(
-                  leading: Icon(
-                    _getPriorityIcon(suggestion.priority),
-                    color: _getPriorityColor(suggestion.priority),
-                  ),
-                  title: Text(
-                    suggestion.title,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(suggestion.description),
-                  trailing: ElevatedButton(
-                    onPressed: () async {
-                      await provider.executeSuggestionAction(suggestion.action);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12),
-                    ),
-                    child: const Text('鎵ц'),
-                  ),
-                ),
-                const Divider(height: 1),
-              ],
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-
-  // 鑾峰彇浼樺厛绾у浘鏍?
-  IconData _getPriorityIcon(int priority) {
-    switch (priority) {
-      case 1:
-        return Icons.error_outline;
-      case 2:
-        return Icons.warning_outlined;
-      case 3:
-        return Icons.info_outline;
-      default:
-        return Icons.info_outline;
-    }
-  }
-
-  // 鑾峰彇浼樺厛绾ч鑹?
-  Color _getPriorityColor(int priority) {
-    switch (priority) {
-      case 1:
-        return Colors.red;
-      case 2:
-        return Colors.orange;
-      case 3:
-        return Colors.blue;
-      default:
-        return Colors.grey;
-    }
-  }
-
-  // 鏋勫缓浼樺寲缁撴灉
-  Widget _buildOptimizationResults(PerformanceOptimizerState state) {
-    if (state.lastSystemOptimizationResult == null) {
-      return const Center(child: Text('鏆傛棤浼樺寲缁撴灉'));
-    }
-
-    final result = state.lastSystemOptimizationResult!;
-
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  '涓婃绯荤粺浼樺寲',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  '${result.timestamp.toString().substring(0, 19)}',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text('鐘舵€? ${result.success ? '鎴愬姛' : '澶辫触'}'),
-            ...[
-              Text(
-                  '閲婃斁鍐呭瓨: ${(result.memoryCleanupResult.freedMemory / 1024 / 1024).toStringAsFixed(1)} MB'),
-            ],
-            Text('浼樺寲鍚姩椤? ${result.startupItemsOptimized} 涓?'),
-            Text('浼樺寲瑙嗚鏁堟灉: ${result.visualEffectsOptimized ? '鏄? : '鍚?}'),
-            Text('浼樺寲鐢垫簮璁剧疆: ${result.powerSettingsOptimized ? '鏄? : '鍚?}'),
-          ],
-        ),
-      ),
-    );
-  }
-}
 

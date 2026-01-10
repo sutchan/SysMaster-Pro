@@ -455,7 +455,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                               const PopupMenuItem(
                                   value: 'resume', child: Text('继续')),
                             const PopupMenuItem(
-                                value: 'delete', child: Text('鍒犻櫎')),
+                                value: 'delete', child: Text('删除')),
                           ],
                         ),
                         onTap: () {
@@ -502,13 +502,13 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('璋冨害璁″垝 (${_schedules.length}涓?',
+              Text('调度计划 (${_schedules.length}个',
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold)),
               TextButton.icon(
                 onPressed: _loadAllData,
                 icon: const Icon(Icons.refresh),
-                label: const Text('鍒锋柊'),
+                label: const Text('刷新'),
               ),
             ],
           ),
@@ -521,7 +521,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                     children: const [
                       Icon(Icons.schedule, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('鏆傛棤璋冨害璁″垝',
+                      Text('无调度计划',
                           style: TextStyle(color: Colors.grey, fontSize: 16)),
                     ],
                   ),
@@ -576,7 +576,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                                       size: 16, color: Colors.orange),
                                   const SizedBox(width: 4),
                                   Text(
-                                      '涓嬫杩愯: ${schedule.nextRunAt.toString().substring(0, 16)}'),
+                                      '下次运行: ${schedule.nextRunAt.toString().substring(0, 16)}'),
                                 ],
                               ),
                             ],
@@ -605,23 +605,22 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     final type = schedule.schedule['type'] as String? ?? 'daily';
     switch (type) {
       case 'hourly':
-        return '姣忓皬鏃舵墽琛屼竴娆?';
+        return '每小时执行一次';
 
       case 'daily':
         final hour = schedule.schedule['hour'] as int? ?? 2;
         final minute = schedule.schedule['minute'] as int? ?? 0;
-        return '姣忓ぉ $hour:${minute.toString().padLeft(2, '0')} 鎵ц';
+        return '每天 $hour:${minute.toString().padLeft(2, '0')} 执行';
       case 'weekly':
         final dayOfWeek = schedule.schedule['dayOfWeek'] as int? ?? 1;
-        final days = ['鏃?', '涓€', '浜?', '涓?', '鍥?', '浜?', '鍏?'];
-
-        return '姣忓懆${days[dayOfWeek]}鎵ц';
+        final days = ['日', '一', '二', '三', '四', '五', '六'];
+        return '每周${days[dayOfWeek]}执行';
       case 'monthly':
         final dayOfMonth = schedule.schedule['dayOfMonth'] as int? ?? 1;
-        return '姣忔湀$dayOfMonth鏃ユ墽琛?';
+        return '每月$dayOfMonth日执行';
 
       default:
-        return '姣忓ぉ鎵ц';
+        return '每天执行';
     }
   }
 
@@ -637,20 +636,20 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('浠诲姟妯℃澘 (${_templates.length}涓?',
+              Text('任务模板 (${_templates.length}个',
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold)),
               TextButton.icon(
                 onPressed: _loadAllData,
                 icon: const Icon(Icons.refresh),
-                label: const Text('鍒锋柊'),
+                label: const Text('刷新'),
               ),
             ],
           ),
         ),
         Expanded(
           child: _templates.isEmpty
-              ? const Center(child: Text('鏆傛棤妯℃澘'))
+              ? const Center(child: Text('无模板'))
               : ListView.builder(
                   itemCount: _templates.length,
                   itemBuilder: (context, index) {
@@ -686,13 +685,13 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
 
                             final success = await _taskService.createTask(task);
                             if (success) {
-                              _showSuccess('宸蹭粠妯℃澘鍒涘缓浠诲姟');
+                              _showSuccess('已从模板创建任务');
                               _loadAllData();
                               _tabController?.animateTo(0);
                             }
                           },
                           icon: const Icon(Icons.add, size: 18),
-                          label: const Text('浣跨敤'),
+                          label: const Text('使用'),
                           style: ElevatedButton.styleFrom(
                               visualDensity: VisualDensity.compact),
                         ),
