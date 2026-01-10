@@ -1259,7 +1259,7 @@ class MemoryCleanupService {
           message: '鎵ц鍐呭瓨娓呯悊澶辫触',
           details: result.stderr,
           location: 'MemoryCleaner.cleanupMemory',
-          solution: '璇锋鏌ョ郴缁熸潈闄愭垨鍏抽棴鍗犵敤鍐呭瓨鐨勮繘绋?,","}}}
+          solution: '璇锋鏌ョ郴缁熸潈闄愭垨鍏抽棴鍗犵敤鍐呭瓨鐨勮繘绋?',
         );
 
       // 鑻ュ惎鐢ㄤ笖闈炲紑鏈哄惎鍔紝鍐嶅垱寤哄紑鏈鸿Е鍙戝櫒
@@ -1348,7 +1348,7 @@ class MemoryOptimizerService {
         success: true,
         optimizationType: '绯荤粺鏈嶅姟浼樺寲',
         message: '绯荤粺鏈嶅姟浼樺寲瀹屾垚',
-        changesMade: ['绂佺敤浜嗕笉蹇呰鐨勭郴缁熸湇鍔?],
+        changesMade: ['绂佺敤浜嗕笉蹇呰鐨勭郴缁熸湇鍔?'],
         startTime: startTime,
         endTime: DateTime.now(),
       );

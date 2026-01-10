@@ -1,31 +1,31 @@
-﻿// 鏂囦欢鍚?startup_manager_service.dart
-// 鐗堟湰: 1.1.0
-// 鏇存柊鏃ユ湡: 2026-01-07 18:37
-// 浣滆€? Sut
-// 鎻忚堪: 鍚姩椤圭鐞嗘湇鍔? 鐢ㄤ簬绠＄悊Windows绯荤粺鍚姩椤?
+// 文件名: startup_manager_service.dart
+// 版本: 1.1.0
+// 更新日期: 2026-01-10
+// 作者: Sut
+// 描述: 启动项管理服务，用于管理Windows系统启动项
 import 'dart:async';
 import 'dart:io';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
 import 'package:process_run/process_run.dart';
 
-// 鍚姩椤圭鐞嗘湇鍔? 鐢ㄤ簬绠＄悊Windows绯荤粺鍚姩椤?
-// 瀹炵幇娴滃棗宕熸笟瀣? 鎻愪緵鍚姩妞ゅ湱娈戦懢宄板絿閵嗕礁鎯庨悽浣洪悽浣瑰潑閸旂姰浣稿灩闂勭搼閸旂喕鍏?
+// 启动项管理服务，用于管理Windows系统启动项
+// 实现了单例模式，提供启动项的获取、启用、禁用、添加、删除和编辑功能
 class StartupManagerService {
   static final StartupManagerService _instance =
       StartupManagerService._internal();
-  // 宸ュ巶鏋勯€犲嚱鏁? 杩斿洖鍗曚緥瀹炰緥
+  // 工厂构造函数，返回单例实例
   factory StartupManagerService() {
     return _instance;
   }
-  // 绉佹湁鏋勯€犲嚱鏁?
+  // 私有构造函数
   StartupManagerService._internal();
   final LogManager _logManager = LogManager();
-  // Get startup applications from Windows registry
+  // 从Windows注册表获取启动应用
   Future<List<StartupApp>> getRegistryStartupApps() async {
     final List<StartupApp> apps = [];
     try {
-      // Registry paths for startup items
+      // 启动项的注册表路径
       final registryPaths = [
         r'HKLM\Software\Microsoft\Windows\CurrentVersion\Run',
         r'HKLM\Software\Microsoft\Windows\CurrentVersion\RunOnce',
@@ -45,12 +45,12 @@ class StartupManagerService {
     return apps;
   }
 
-  // Get startup applications from a specific registry path
+  // 从特定注册表路径获取启动应用
   Future<List<StartupApp>> _getStartupAppsFromRegistryPath(
       String registryPath) async {
     final List<StartupApp> apps = [];
     try {
-      // Query registry for startup items
+      // 查询注册表中的启动项
       final result = await runExecutableArguments(
         'reg',
         ['query', registryPath, '/v', '*'],
@@ -58,7 +58,7 @@ class StartupManagerService {
       );
       final output = result.stdout.toString();
       final lines = output.split('\n');
-      // Parse registry output
+      // 解析注册表输出
       for (int i = 0; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty ||
@@ -66,7 +66,7 @@ class StartupManagerService {
             line.startsWith('---')) {
           continue;
         }
-        // Split line into parts: name, type, data
+        // 将行拆分为部分：名称、类型、数据
         final parts = line.split(RegExp(r'\s+'));
         if (parts.length < 3) {
           continue;
@@ -75,11 +75,11 @@ class StartupManagerService {
         final type = parts[1];
         final data = parts.sublist(2).join(' ');
         if (type == 'REG_SZ' || type == 'REG_EXPAND_SZ') {
-          // Parse executable path and arguments
+          // 解析可执行文件路径和参数
           final executableAndArgs = _parseExecutableAndArgs(data);
           final executable = executableAndArgs[0];
           final arguments = executableAndArgs[1];
-          // Create StartupApp instance
+          // 创建StartupApp实例
           final app = StartupApp(
             id: 'registry_${registryPath}_$name',
             name: name,
@@ -100,11 +100,11 @@ class StartupManagerService {
     return apps;
   }
 
-  // Get startup applications from Windows startup folders
+  // 从Windows启动文件夹获取启动应用
   Future<List<StartupApp>> getStartupFolderApps() async {
     final List<StartupApp> apps = [];
     try {
-      // Get all startup folder paths
+      // 获取所有启动文件夹路径
       final startupFolders = await _getStartupFolders();
       for (final folderPath in startupFolders) {
         final directory = Directory(folderPath);
@@ -131,18 +131,18 @@ class StartupManagerService {
     return apps;
   }
 
-  // Get all Windows startup folder paths
+  // 获取所有Windows启动文件夹路径
   Future<List<String>> _getStartupFolders() async {
     final List<String> folders = [];
     try {
-      // Get user startup folder
+      // 获取用户启动文件夹
       final userStartup = await runExecutableArguments(
         'echo',
         ['%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'],
         runInShell: true,
       );
       folders.add(userStartup.stdout.toString().trim());
-      // Get public startup folder
+      // 获取公共启动文件夹
       final publicStartup = await runExecutableArguments(
         'echo',
         ['%PUBLIC%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'],
@@ -156,14 +156,14 @@ class StartupManagerService {
     return folders;
   }
 
-  // Get all startup applications from registry and startup folders
+  // 从注册表和启动文件夹获取所有启动应用
   Future<List<StartupApp>> getAllStartupApps() async {
     final List<StartupApp> allApps = [];
     try {
-      // Get registry startup apps
+      // 获取注册表启动应用
       final registryApps = await getRegistryStartupApps();
       allApps.addAll(registryApps);
-      // Get startup folder apps
+      // 获取启动文件夹应用
       final folderApps = await getStartupFolderApps();
       allApps.addAll(folderApps);
     } catch (e) {
@@ -173,18 +173,17 @@ class StartupManagerService {
     return allApps;
   }
 
-  // Enable a startup application
+  // 启用启动应用
   Future<bool> enableStartupApp(StartupApp app) async {
     try {
-      // Enable registry startup item
+      // 启用注册表启动项
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // Build full command string
+      // 构建完整命令字符串
       final fullCommand = app.arguments.isNotEmpty
           ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
-      // Add registry entry
-      // Add registry entry
+      // 添加注册表项
       final result = await runExecutableArguments(
         'reg',
         [
@@ -208,13 +207,13 @@ class StartupManagerService {
     }
   }
 
-  // Disable a startup application
+  // 禁用启动应用
   Future<bool> disableStartupApp(StartupApp app) async {
     try {
-      // Disable registry startup item by deleting registry entry
+      // 通过删除注册表项来禁用注册表启动项
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // Delete registry entry
+      // 删除注册表项
       final result = await runExecutableArguments(
         'reg',
         ['delete', registryKey, '/v', valueName, '/f'],
@@ -229,13 +228,13 @@ class StartupManagerService {
     }
   }
 
-  // Delete a startup application
+  // 删除启动应用
   Future<bool> deleteStartupApp(StartupApp app) async {
     try {
-      // Delete registry startup item
+      // 删除注册表启动项
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // Delete registry entry
+      // 删除注册表项
       final result = await runExecutableArguments(
         'reg',
         ['delete', registryKey, '/v', valueName, '/f'],
@@ -249,17 +248,17 @@ class StartupManagerService {
     }
   }
 
-  // Add a new startup application
+  // 添加新的启动应用
   Future<bool> addStartupApp(StartupApp app) async {
     try {
-      // Add registry startup item
+      // 添加注册表启动项
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // Build full command string
+      // 构建完整命令字符串
       final fullCommand = app.arguments.isNotEmpty
           ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
-      // Add registry entry
+      // 添加注册表项
       final result = await runExecutableArguments(
         'reg',
         [
@@ -283,10 +282,10 @@ class StartupManagerService {
     }
   }
 
-  // Edit an existing startup application
+  // 编辑现有的启动应用
   Future<bool> editStartupApp(StartupApp app) async {
     try {
-      // Edit by deleting and re-adding the app
+      // 通过删除并重新添加应用来编辑
       await deleteStartupApp(app);
       return await addStartupApp(app);
     } catch (e) {
@@ -296,11 +295,11 @@ class StartupManagerService {
     }
   }
 
-  // Backup startup items to JSON format
+  // 将启动项备份为JSON格式
   Future<Map<String, dynamic>> backupStartupItems(
       List<StartupApp> items) async {
     try {
-      // Create backup data structure
+      // 创建备份数据结构
       final backupData = {
         'version': '1.0',
         'backupDate': DateTime.now().toIso8601String(),
@@ -314,7 +313,7 @@ class StartupManagerService {
     }
   }
 
-  // Restore startup items from JSON backup data
+  // 从JSON备份数据恢复启动项
   Future<bool> restoreStartupItems(Map<String, dynamic> backupData) async {
     try {
       final List<dynamic> itemsJson = backupData['startupItems'];
@@ -330,9 +329,9 @@ class StartupManagerService {
     }
   }
 
-  // Parse command line into executable path and arguments
+  // 解析命令行成可执行文件路径和参数
   List<String> _parseExecutableAndArgs(String commandLine) {
-    // Handle quoted executable paths
+    // 处理带引号的可执行文件路径
     if (commandLine.startsWith('"')) {
       final endQuoteIndex = commandLine.indexOf('"', 1);
       if (endQuoteIndex != -1) {
@@ -341,15 +340,14 @@ class StartupManagerService {
         return [executable, arguments];
       }
     }
-    // Handle unquoted executable paths
+    // 处理不带引号的可执行文件路径
     final spaceIndex = commandLine.indexOf(' ');
     if (spaceIndex != -1) {
       final executable = commandLine.substring(0, spaceIndex);
       final arguments = commandLine.substring(spaceIndex + 1).trim();
       return [executable, arguments];
     }
-    // No arguments case
+    // 无参数情况
     return [commandLine, ''];
   }
 }
-

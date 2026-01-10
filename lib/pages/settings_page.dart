@@ -395,7 +395,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('閲嶇疆澶栬璁剧疆'),
-        content: const Text('纭畾瑕佸皢澶栬璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?),
+        content: const Text('纭畾瑕佸皢澶栬璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
         actions: [
           TextButton(
             onPressed: () {
@@ -424,7 +424,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void _saveAppearance() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('澶栬璁剧疆宸蹭繚瀛?)),
+      const SnackBar(content: Text('澶栬璁剧疆宸蹭繚瀛楀畬鎴愬姛')),
     );
   }
 
@@ -618,7 +618,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('閲嶇疆琛屼负璁剧疆'),
-        content: const Text('纭畾瑕佸皢琛屼负璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?),
+        content: const Text('纭畾瑕佸皢琛屼负璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
         actions: [
           TextButton(
             onPressed: () {
@@ -870,7 +870,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('閲嶇疆鎬ц兘璁剧疆'),
-        content: const Text('纭畾瑕佸皢鎬ц兘璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?),
+        content: const Text('纭畾瑕佸皢鎬ц兘璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
         actions: [
           TextButton(
             onPressed: () {
@@ -894,7 +894,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void _savePerformance() {
     // 杩欓噷鍙互娣诲姞淇濆瓨閫昏緫
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('鎬ц兘璁剧疆宸蹭繚瀛?)),
+      const SnackBar(content: Text('鎬ц兘璁剧疆宸蹭繚瀛楀畬鎴愬姛')),
     );
   }
 
@@ -1044,7 +1044,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('閲嶇疆閫氱煡璁剧疆'),
-        content: const Text('纭畾瑕佸皢閫氱煡璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?),
+        content: const Text('纭畾瑕佸皢閫氱煡璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
         actions: [
           TextButton(
             onPressed: () {
@@ -1276,7 +1276,7 @@ class _SettingsPageState extends State<SettingsPage> {
             onPressed: () {
               // 杩欓噷鍙互娣诲姞娓呴櫎鏃ュ織閫昏緫
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('鏃ュ織宸叉竻闄?)),
+                const SnackBar(content: Text('鏃ュ織宸叉竻闄ゅ畬鎴愬姛')),
               );
             },
             child: const Text('娓呴櫎鏃ュ織'),
@@ -1292,7 +1292,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('閲嶇疆鏃ュ織璁剧疆'),
-        content: const Text('纭畾瑕佸皢鏃ュ織璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?),
+        content: const Text('纭畾瑕佸皢鏃ュ織璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
         actions: [
           TextButton(
             onPressed: () {
