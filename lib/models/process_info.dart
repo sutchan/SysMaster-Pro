@@ -1,10 +1,10 @@
-﻿// 鏂囦欢鍚? process_info.dart
-// 鐗堟湰: 1.0.11
-// 鏇存柊鏃ユ湡: 2025-12-23
-// 浣滆€? Sut
-// 鎻忚堪: 杩涚▼淇℃伅鐩稿叧鏁版嵁绫诲瀷
+// 文件名: process_info.dart
+// 版本: 1.0.11
+// 更新日期: 2026-01-10 10:40
+// 作者: Sut
+// 描述: 进程信息相关数据类型
 
-// 杩涚▼浼樺厛绾ф灇涓?
+// 进程优先级枚举
 enum ProcessPriority {
   idle,
   belowNormal,
@@ -14,7 +14,7 @@ enum ProcessPriority {
   realTime,
 }
 
-// 杩涚▼鐘舵€佹灇涓?
+// 进程状态枚举
 enum ProcessStatus {
   running,
   suspended,
@@ -22,30 +22,30 @@ enum ProcessStatus {
   terminated,
 }
 
-// 杩涚▼鍩烘湰淇℃伅绫?
+// 进程基本信息类
 class ProcessInfo {
-  // 杩涚▼ID
+  // 进程ID
   final int pid;
-  // 杩涚▼鍚嶇О
+  // 进程名称
   final String name;
-  // 杩涚▼璺緞
+  // 进程路径
   final String path;
-  // CPU浣跨敤鐜?
+  // CPU使用率
   final double cpuUsage;
-  // 鍐呭瓨浣跨敤鐜?
+  // 内存使用率
   final int memoryUsage;
-  // 杩涚▼浼樺厛绾?
+  // 进程优先级
   final ProcessPriority priority;
-  // 杩涚▼鐘舵€?
+  // 进程状态
   final ProcessStatus status;
-  // 鍚姩鏃堕棿
+  // 启动时间
   final DateTime startTime;
-  // 鐢ㄦ埛鍚?
+  // 用户名
   final String username;
-  // 杩涚▼鎻忚堪
+  // 进程描述
   final String description;
 
-  // 鏋勯€犲嚱鏁?
+  // 构造函数
   const ProcessInfo({
     required this.pid,
     required this.name,
@@ -59,7 +59,7 @@ class ProcessInfo {
     required this.description,
   });
 
-  // 浠嶫SON鍒涘缓ProcessInfo瀹炰緥
+  // 从JSON创建ProcessInfo实例
   factory ProcessInfo.fromJson(Map<String, dynamic> json) {
     return ProcessInfo(
       pid: json['pid'] as int,
@@ -75,7 +75,7 @@ class ProcessInfo {
     );
   }
 
-  // 杞崲涓篔SON
+  // 转换为JSON
   Map<String, dynamic> toJson() {
     return {
       'pid': pid,
@@ -92,20 +92,20 @@ class ProcessInfo {
   }
 }
 
-// 杩涚▼璇︾粏淇℃伅绫?
+// 进程详细信息类
 class ProcessDetail {
-  // 鍩烘湰淇℃伅
+  // 基本信息
   final ProcessInfo basicInfo;
-  // 璇︾粏淇℃伅
+  // 详细信息
   final Map<String, dynamic> detailedInfo;
 
-  // 鏋勯€犲嚱鏁?
+  // 构造函数
   const ProcessDetail({
     required this.basicInfo,
     required this.detailedInfo,
   });
 
-  // 浠嶫SON鍒涘缓ProcessDetail瀹炰緥
+  // 从JSON创建ProcessDetail实例
   factory ProcessDetail.fromJson(Map<String, dynamic> json) {
     return ProcessDetail(
       basicInfo:
@@ -114,7 +114,7 @@ class ProcessDetail {
     );
   }
 
-  // 杞崲涓篔SON
+  // 转换为JSON
   Map<String, dynamic> toJson() {
     return {
       'basicInfo': basicInfo.toJson(),
@@ -123,22 +123,22 @@ class ProcessDetail {
   }
 }
 
-// 杩涚▼璧勬簮缁熻绫?
+// 进程资源统计类
 class ProcessResourceStats {
-  // 鎬昏繘绋嬫暟
+  // 总进程数
   final int totalProcesses;
-  // 杩愯涓繘绋嬫暟
+  // 运行中进程数
   final int runningProcesses;
-  // 鎬籆PU浣跨敤鐜?
+  // 总CPU使用率
   final double totalCpuUsage;
-  // 鎬诲唴瀛樹娇鐢ㄩ噺
+  // 总内存使用量
   final int totalMemoryUsage;
-  // 鍙敤鍐呭瓨
+  // 可用内存
   final int availableMemory;
-  // 鎬诲唴瀛?
+  // 总内存
   final int totalMemory;
 
-  // 鏋勯€犲嚱鏁?
+  // 构造函数
   const ProcessResourceStats({
     required this.totalProcesses,
     required this.runningProcesses,
@@ -148,7 +148,7 @@ class ProcessResourceStats {
     required this.totalMemory,
   });
 
-  // 浠嶫SON鍒涘缓ProcessResourceStats瀹炰緥
+  // 从JSON创建ProcessResourceStats实例
   factory ProcessResourceStats.fromJson(Map<String, dynamic> json) {
     return ProcessResourceStats(
       totalProcesses: json['totalProcesses'] as int,
@@ -160,7 +160,7 @@ class ProcessResourceStats {
     );
   }
 
-  // 杞崲涓篔SON
+  // 转换为JSON
   Map<String, dynamic> toJson() {
     return {
       'totalProcesses': totalProcesses,
@@ -172,4 +172,3 @@ class ProcessResourceStats {
     };
   }
 }
-

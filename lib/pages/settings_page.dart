@@ -1072,7 +1072,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void _saveNotification() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('閫氱煡璁剧疆宸蹭繚瀛?)),
+      const SnackBar(content: Text('閫氱煡璁剧疆宸蹭繚瀛楀畬鎴愬姛')),
     );
   }
 
@@ -1321,7 +1321,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void _saveLogging() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('鏃ュ織璁剧疆宸蹭繚瀛?)),
+      const SnackBar(content: Text('鏃ュ織璁剧疆宸蹭繚瀛楀畬鎴愬姛')),
     );
   }
 
@@ -1417,8 +1417,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('娓呴櫎鎵€鏈夋暟鎹?),
-                        content: const Text('纭畾瑕佸垹闄ゆ墍鏈夊簲鐢ㄦ暟鎹悧锛熸鎿嶄綔涓嶅彲鎭㈠銆?),
+                        title: const Text('娓呴櫎鎵€鏈夋暟鎹?'),
+                        content: const Text('纭畾瑕佸垹闄ゆ墍鏈夊簲鐢ㄦ暟鎹悧锛熸鎿嶄綔涓嶅彲鎭㈠銆?'),
                         actions: [
                           TextButton(
                             onPressed: () {
@@ -1479,7 +1479,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   onTap: () {
                     // 杩欓噷鍙互娣诲姞妫€鏌ユ洿鏂伴€昏緫
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('褰撳墠宸叉槸鏈€鏂扮増鏈?)),
+                      const SnackBar(content: Text('褰撳墠宸叉槸鏈€鏂扮増鏈?')),
                     );
                   },
                 ),
@@ -1540,7 +1540,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('閲嶇疆楂樼骇璁剧疆'),
-        content: const Text('纭畾瑕佸皢楂樼骇璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?),
+        content: const Text('纭畾瑕佸皢楂樼骇璁剧疆鎭㈠涓洪粯璁ゅ€煎悧锛?'),
         actions: [
           TextButton(
             onPressed: () {

@@ -5,6 +5,7 @@
 // 功能: 管理和执行系统维护任务，包括任务列表、调度计划和任务模板
 import 'package:flutter/material.dart';
 import '../modules/maintenance_task_manager.dart';
+import '../models/maintenance_task.dart';
 import 'maintenance_result_screen.dart';
 
 class MaintenanceTaskScreen extends StatefulWidget {
@@ -16,15 +17,10 @@ class MaintenanceTaskScreen extends StatefulWidget {
 
 class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     with SingleTickerProviderStateMixin {
-  final MaintenanceTaskService _taskService = MaintenanceTaskService();
-  final TaskSchedulerService _schedulerService = TaskSchedulerService();
-  final MaintenanceTaskTemplateService _templateService =
-      MaintenanceTaskTemplateService();
-// 时间管理器实例已移除，未使用
+  final MaintenanceTaskManager _taskManager = MaintenanceTaskManager();
 
   TabController? _tabController;
   List<MaintenanceTask> _tasks = [];
-  List<ScheduledMaintenance> _schedules = [];
   List<MaintenanceTask> _templates = [];
   bool _isLoading = false;
   int _selectedTaskIndex = -1;
@@ -45,9 +41,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   Future<void> _loadAllData() async {
     setState(() => _isLoading = true);
     try {
-      final tasks = await _taskService.getTasks();
-      final schedules = await _schedulerService.getSchedules();
-      final builtinTemplates = await _templateService.getBuiltinTemplates();
+      final builtinTemplates = await _taskManager.getBuiltinTemplates();
       final customTemplates = await _templateService.getCustomTemplates();
       final templates = [...builtinTemplates, ...customTemplates];
 

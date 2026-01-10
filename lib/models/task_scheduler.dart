@@ -1,40 +1,40 @@
-// 鏂囦欢鍚? task_scheduler.dart
-// 鐗堟湰: 1.0.8
-// 鏇存柊鏃ユ湡: 2025-12-19
-// 浣滆€? Sut
-// 鎻忚堪: 浠诲姟璋冨害鍣ㄦā鍨?
+// 文件名: task_scheduler.dart
+// 版本: 1.0.8
+// 更新日期: 2026-01-10 10:55
+// 作者: Sut
+// 描述: 任务计划器类型
 
-/// 浠诲姟璋冨害绫诲瀷鏋氫妇
+/// 任务计划类型枚举
 enum TaskScheduleType {
-  daily, // 姣忓ぉ
-  weekly, // 姣忓懆
-  monthly, // 姣忔湀
-  once, // 涓€娆?
-  onLogon, // 鐧诲綍鏃?
-  onStartup, // 鍚姩鏃?
+  daily, // 每天
+  weekly, // 每周
+  monthly, // 每月
+  once, // 一次
+  onLogon, // 登录时
+  onStartup, // 启动时
 }
 
-/// 浠诲姟鎵ц鏃ユ灇涓?
+/// 任务执行日期枚举
 enum TaskDay {
-  monday, // 鏄熸湡涓€
-  tuesday, // 鏄熸湡浜?
-  wednesday, // 鏄熸湡涓?
-  thursday, // 鏄熸湡鍥?
-  friday, // 鏄熸湡浜?
-  saturday, // 鏄熸湡鍏?
-  sunday, // 鏄熸湡鏃?
+  monday, // 星期一
+  tuesday, // 星期二
+  wednesday, // 星期三
+  thursday, // 星期四
+  friday, // 星期五
+  saturday, // 星期六
+  sunday, // 星期日
 }
 
-/// 浠诲姟璋冨害妯″瀷
+/// 任务计划类型
 class TaskSchedule {
-  final TaskScheduleType type; // 璋冨害绫诲瀷
-  final List<TaskDay> days; // 姣忓懆鎵ц鐨勬棩鏈?
-  final DateTime time; // 鎵ц鏃堕棿
-  final int monthDay; // 姣忔湀鎵ц鐨勬棩鏈?
-  final bool runAsAdministrator; // 鏄惁浠ョ鐞嗗憳韬唤杩愯
-  final String? executionWindow; // 鎵ц绐楀彛
-  final String? repeatInterval; // 閲嶅闂撮殧
-  final String? stopAfterDuration; // 鍋滄鎸佺画鏃堕棿
+  final TaskScheduleType type; // 计划类型
+  final List<TaskDay> days; // 每周执行的日期
+  final DateTime time; // 执行时间
+  final int monthDay; // 每月执行的日期
+  final bool runAsAdministrator; // 是否以管理员身份运行
+  final String? executionWindow; // 执行窗口
+  final String? repeatInterval; // 重复间隔
+  final String? stopAfterDuration; // 停止持续时间
 
   TaskSchedule({
     required this.type,
@@ -47,7 +47,7 @@ class TaskSchedule {
     this.stopAfterDuration,
   });
 
-  /// 浠嶫SON鏋勫缓 TaskSchedule 瀵硅薄
+  /// 从JSON构建 TaskSchedule 对象
   factory TaskSchedule.fromJson(Map<String, dynamic> json) {
     return TaskSchedule(
       type: json['type'] != null
@@ -75,7 +75,7 @@ class TaskSchedule {
     );
   }
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'type': type.name,
@@ -90,27 +90,27 @@ class TaskSchedule {
   }
 }
 
-/// 浠诲姟鎵ц鐘舵€佹灇涓?
+/// 任务执行状态枚举
 enum TaskExecutionStatus {
-  pending, // 寰呮墽琛?
-  running, // 杩愯涓?
-  completed, // 宸插畬鎴?
-  failed, // 澶辫触
-  canceled, // 宸插彇娑?
-  skipped, // 宸茶烦杩?
+  pending, // 待执行
+  running, // 执行中
+  completed, // 已完成
+  failed, // 失败
+  canceled, // 已取消
+  skipped, // 已跳过
 }
 
-/// 浠诲姟鎵ц缁撴灉妯″瀷
+/// 任务执行结果类型
 class TaskExecutionResult {
-  final String id; // 缁撴灉 ID
-  final String taskId; // 浠诲姟 ID
-  final DateTime startTime; // 寮€濮嬫椂闂?
-  final DateTime? endTime; // 缁撴潫鏃堕棿
-  final TaskExecutionStatus status; // 鎵ц鐘舵€?
-  final String? resultMessage; // 缁撴灉娑堟伅
-  final int? exitCode; // 閫€鍑虹爜
-  final String? logPath; // 鏃ュ織璺緞
-  final Map<String, dynamic>? metrics; // 鎸囨爣
+  final String id; // 结果 ID
+  final String taskId; // 任务 ID
+  final DateTime startTime; // 开始时间
+  final DateTime? endTime; // 结束时间
+  final TaskExecutionStatus status; // 执行状态
+  final String? resultMessage; // 结果消息
+  final int? exitCode; // 退出码
+  final String? logPath; // 日志路径
+  final Map<String, dynamic>? metrics; // 指标
 
   TaskExecutionResult({
     required this.id,
@@ -124,7 +124,7 @@ class TaskExecutionResult {
     this.metrics,
   });
 
-  /// 浠嶫SON鏋勫缓 TaskExecutionResult 瀵硅薄
+  /// 从JSON构建 TaskExecutionResult 对象
   factory TaskExecutionResult.fromJson(Map<String, dynamic> json) {
     return TaskExecutionResult(
       id: json['id'] ?? '',
@@ -143,7 +143,7 @@ class TaskExecutionResult {
     );
   }
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -159,11 +159,11 @@ class TaskExecutionResult {
   }
 }
 
-/// 浠诲姟渚濊禆妯″瀷
+/// 任务依赖类型
 class TaskDependency {
-  final String taskId; // 渚濊禆浠诲姟 ID
-  final bool waitForCompletion; // 鏄惁绛夊緟瀹屾垚
-  final bool continueOnFailure; // 澶辫触鏃舵槸鍚︾户缁?
+  final String taskId; // 依赖任务 ID
+  final bool waitForCompletion; // 是否等待完成
+  final bool continueOnFailure; // 失败时是否继续
 
   TaskDependency({
     required this.taskId,
@@ -171,7 +171,7 @@ class TaskDependency {
     this.continueOnFailure = false,
   });
 
-  /// 浠嶫SON鏋勫缓 TaskDependency 瀵硅薄
+  /// 从JSON构建 TaskDependency 对象
   factory TaskDependency.fromJson(Map<String, dynamic> json) {
     return TaskDependency(
       taskId: json['taskId'] ?? '',
@@ -180,7 +180,7 @@ class TaskDependency {
     );
   }
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'taskId': taskId,
@@ -190,14 +190,14 @@ class TaskDependency {
   }
 }
 
-/// 浠诲姟瑙﹀彂鍣ㄦā鍨?
+/// 任务触发器类型
 class TaskTrigger {
-  final String type; // 瑙﹀彂鍣ㄧ被鍨?
-  final Map<String, dynamic> parameters; // 瑙﹀彂鍣ㄥ弬鏁?
+  final String type; // 触发器类型
+  final Map<String, dynamic> parameters; // 触发器参数
 
   TaskTrigger({required this.type, required this.parameters});
 
-  /// 浠嶫SON鏋勫缓 TaskTrigger 瀵硅薄
+  /// 从JSON构建 TaskTrigger 对象
   factory TaskTrigger.fromJson(Map<String, dynamic> json) {
     return TaskTrigger(
       type: json['type'] ?? '',
@@ -205,30 +205,30 @@ class TaskTrigger {
     );
   }
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {'type': type, 'parameters': parameters};
   }
 }
 
-/// 璁″垝浠诲姟妯″瀷
+/// 计划任务类型
 class ScheduledTask {
-  final String id; // 浠诲姟 ID
-  final String name; // 浠诲姟鍚嶇О
-  final String description; // 浠诲姟鎻忚堪
-  final bool enabled; // 鏄惁鍚敤
-  final TaskSchedule schedule; // 浠诲姟璋冨害
-  final List<TaskTrigger> triggers; // 浠诲姟瑙﹀彂鍣?
-  final List<TaskDependency> dependencies; // 浠诲姟渚濊禆
-  final String action; // 鎵ц鍔ㄤ綔
-  final String? arguments; // 鍔ㄤ綔鍙傛暟
-  final String? workingDirectory; // 宸ヤ綔鐩綍
-  final String? userAccount; // 鐢ㄦ埛璐︽埛
-  final bool hidden; // 鏄惁闅愯棌
-  final List<String> tags; // 浠诲姟鏍囩
-  final DateTime createdAt; // 鍒涘缓鏃堕棿
-  final DateTime updatedAt; // 鏇存柊鏃堕棿
-  final TaskExecutionResult? lastExecutionResult; // 涓婃鎵ц缁撴灉
+  final String id; // 任务 ID
+  final String name; // 任务名称
+  final String description; // 任务描述
+  final bool enabled; // 是否启用
+  final TaskSchedule schedule; // 任务计划
+  final List<TaskTrigger> triggers; // 任务触发器
+  final List<TaskDependency> dependencies; // 任务依赖
+  final String action; // 执行操作
+  final String? arguments; // 操作参数
+  final String? workingDirectory; // 工作目录
+  final String? userAccount; // 用户账户
+  final bool hidden; // 是否隐藏
+  final List<String> tags; // 任务标签
+  final DateTime createdAt; // 创建时间
+  final DateTime updatedAt; // 更新时间
+  final TaskExecutionResult? lastExecutionResult; // 上次执行结果
 
   ScheduledTask({
     required this.id,
@@ -249,7 +249,7 @@ class ScheduledTask {
     this.lastExecutionResult,
   });
 
-  /// 浠嶫SON鏋勫缓 ScheduledTask 瀵硅薄
+  /// 从JSON构建 ScheduledTask 对象
   factory ScheduledTask.fromJson(Map<String, dynamic> json) {
     return ScheduledTask(
       id: json['id'] ?? '',
@@ -290,7 +290,7 @@ class ScheduledTask {
     );
   }
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -313,15 +313,15 @@ class ScheduledTask {
   }
 }
 
-/// 浠诲姟鎵ц鏃ュ織妯″瀷
+/// 任务执行日志类型
 class TaskExecutionLog {
-  final String id; // 鏃ュ織 ID
-  final String taskId; // 浠诲姟 ID
-  final String executionId; // 鎵ц ID
-  final DateTime timestamp; // 鏃堕棿鎴?
-  final String level; // 鏃ュ織绾у埆
-  final String message; // 鏃ュ織娑堟伅
-  final String? details; // 鏃ュ織璇︽儏
+  final String id; // 日志 ID
+  final String taskId; // 任务 ID
+  final String executionId; // 执行 ID
+  final DateTime timestamp; // 时间戳
+  final String level; // 日志级别
+  final String message; // 日志消息
+  final String? details; // 日志详情
 
   TaskExecutionLog({
     required this.id,
@@ -333,7 +333,7 @@ class TaskExecutionLog {
     this.details,
   });
 
-  /// 浠嶫SON鏋勫缓 TaskExecutionLog 瀵硅薄
+  /// 从JSON构建 TaskExecutionLog 对象
   factory TaskExecutionLog.fromJson(Map<String, dynamic> json) {
     return TaskExecutionLog(
       id: json['id'] ?? '',
@@ -348,7 +348,7 @@ class TaskExecutionLog {
     );
   }
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -362,13 +362,13 @@ class TaskExecutionLog {
   }
 }
 
-/// 浠诲姟鍒嗙被妯″瀷
+/// 任务分类类型
 class TaskCategory {
-  final String id; // 鍒嗙被 ID
-  final String name; // 鍒嗙被鍚嶇О
-  final String description; // 鍒嗙被鎻忚堪
-  final String icon; // 鍒嗙被鍥炬爣
-  final int taskCount; // 浠诲姟鏁伴噺
+  final String id; // 分类 ID
+  final String name; // 分类名称
+  final String description; // 分类描述
+  final String icon; // 分类图标
+  final int taskCount; // 任务数量
 
   TaskCategory({
     required this.id,
@@ -378,7 +378,7 @@ class TaskCategory {
     this.taskCount = 0,
   });
 
-  /// 浠嶫SON鏋勫缓 TaskCategory 瀵硅薄
+  /// 从JSON构建 TaskCategory 对象
   factory TaskCategory.fromJson(Map<String, dynamic> json) {
     return TaskCategory(
       id: json['id'] ?? '',
@@ -389,7 +389,7 @@ class TaskCategory {
     );
   }
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -401,22 +401,22 @@ class TaskCategory {
   }
 }
 
-/// 浠诲姟浼樺厛绾ф灇涓?
+/// 任务优先级枚举
 enum TaskPriority {
-  low, // 浣庝紭鍏堢骇
-  normal, // 姝ｅ父浼樺厛绾?
-  high, // 楂樹紭鍏堢骇
-  critical, // 绱ф€ヤ紭鍏堢骇
+  low, // 低优先级
+  normal, // 正常优先级
+  high, // 高优先级
+  critical, // 紧急优先级
 }
 
-/// 浠诲姟鎵ц涓婁笅鏂囨ā鍨?
+/// 任务执行上下文类型
 class TaskExecutionContext {
-  final String executionId; // 鎵ц ID
-  final String taskId; // 浠诲姟 ID
-  final DateTime startTime; // 寮€濮嬫椂闂?
-  final Map<String, dynamic> environment; // 鐜鍙橀噺
-  final Map<String, dynamic> parameters; // 鎵ц鍙傛暟
-  final String workingDirectory; // 宸ヤ綔鐩綍
+  final String executionId; // 执行 ID
+  final String taskId; // 任务 ID
+  final DateTime startTime; // 开始时间
+  final Map<String, dynamic> environment; // 环境变量
+  final Map<String, dynamic> parameters; // 执行参数
+  final String workingDirectory; // 工作目录
 
   TaskExecutionContext({
     required this.executionId,
@@ -427,7 +427,7 @@ class TaskExecutionContext {
     required this.workingDirectory,
   });
 
-  /// 浠嶫SON鏋勫缓 TaskExecutionContext 瀵硅薄
+  /// 从JSON构建 TaskExecutionContext 对象
   factory TaskExecutionContext.fromJson(Map<String, dynamic> json) {
     return TaskExecutionContext(
       executionId: json['executionId'] ?? '',
@@ -441,7 +441,7 @@ class TaskExecutionContext {
     );
   }
 
-  /// 杞崲涓篔SON鏍煎紡
+  /// 转换为JSON格式
   Map<String, dynamic> toJson() {
     return {
       'executionId': executionId,

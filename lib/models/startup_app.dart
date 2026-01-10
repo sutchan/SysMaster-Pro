@@ -1,23 +1,23 @@
-﻿// 鏂囦欢鍚? startup_app.dart
-// 鐗堟湰: 1.0.8
-// 鏇存柊鏃ユ湡: 2025-12-01
-// 浣滆€? Sut
-// 鎻忚堪: 鍚姩搴旂敤鐩稿叧鏁版嵁妯″瀷锛屽寘鎷簲鐢↖D銆佸悕绉般€佸彲鎵ц鏂囦欢璺緞绛?
+// 文件名: startup_app.dart
+// 版本: 1.0.8
+// 更新日期: 2026-01-10 10:45
+// 作者: Sut
+// 描述: 启动应用相关数据类型，包含应用ID、名称、可执行文件路径等
 
 class StartupApp {
-  // 搴旂敤ID
+  // 应用ID
   final String id;
-  // 搴旂敤鍚嶇О
+  // 应用名称
   final String name;
-  // 鍙墽琛屾枃浠惰矾寰?
+  // 可执行文件路径
   final String executable;
-  // 鏄惁鍚敤
+  // 是否启用
   final bool isEnabled;
-  // 鍚姩鍙傛暟
+  // 启动参数
   final String arguments;
-  // 娉ㄥ唽琛ㄨ矾寰?
+  // 注册表路径
   final String registryPath;
-  // 鍚姩浣嶇疆
+  // 启动位置
   final String startupLocation;
 
   StartupApp({
@@ -30,7 +30,7 @@ class StartupApp {
     this.startupLocation = '',
   });
 
-  // 杞崲涓篔SON瀵硅薄
+  // 转换为JSON对象
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -43,7 +43,7 @@ class StartupApp {
     };
   }
 
-  // 浠嶫SON瀵硅薄鍒涘缓StartupApp瀹炰緥
+  // 从JSON对象创建StartupApp实例
   factory StartupApp.fromJson(Map<String, dynamic> json) {
     return StartupApp(
       id: json['id'] as String,
@@ -56,4 +56,3 @@ class StartupApp {
     );
   }
 }
-
