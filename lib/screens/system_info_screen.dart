@@ -1,4 +1,4 @@
-﻿// 绯荤粺淇℃伅灞忓箷
+// 绯荤粺淇℃伅灞忓箷
 // 鏂囦欢鐗堟湰: 1.0.0
 // 鏇存柊鏃ユ湡: 2025-12-27 17:30
 // 浣滆€? Sut
@@ -191,11 +191,11 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
             _buildInfoRow('鎿嶄綔绯荤粺', _overview!.osName),
             _buildInfoRow('鐗堟湰', _overview!.osVersion),
             _buildInfoRow('鏋舵瀯', _overview!.architecture),
-            _buildInfoRow('鏋勫缓鍙?, _overview!.buildNumber),
+            _buildInfoRow('鏋勫缓鍙帮紝', _overview!.buildNumber),
             _buildInfoRow('璁＄畻鏈哄悕', _overview!.computerName),
             _buildInfoRow('褰撳墠鐢ㄦ埛', _overview!.currentUser),
             _buildInfoRow('杩愯鏃堕棿', _overview!.uptime),
-            _buildInfoRow('璁惧绫诲瀷', _overview!.isLaptop ? '绗旇鏈數鑴? : '鍙板紡鏈?),
+            _buildInfoRow('璁惧绫诲瀷', _overview!.isLaptop ? '绗旇鏈數鑴帮紝' : '鍙板紡鏈帮紝'),
           ],
         ),
       ],
@@ -497,7 +497,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           [
             _buildInfoRow('鍨嬪彿', _motherboardInfo!.model),
             _buildInfoRow('鍒堕€犲晢', _motherboardInfo!.manufacturer),
-            _buildInfoRow('鑺墖缁?, _motherboardInfo!.chipset),
+            _buildInfoRow('鑺墖缁帮紝', _motherboardInfo!.chipset),
           ],
         ),
         const SizedBox(height: 16),
@@ -542,8 +542,8 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                 _buildInfoRow('鏄惧瓨', _formatBytes(gpu.memorySize)),
                 _buildInfoRow('椹卞姩鐗堟湰', gpu.driverVersion),
                 _buildInfoRow('褰撳墠娓╁害',
-                    gpu.temperature > 0 ? '${gpu.temperature.toStringAsFixed(1)}掳C' : '涓嶆敮鎸?),
-                _buildInfoRow('浣跨敤鐜?, '${gpu.usage.toStringAsFixed(1)}%'),
+                    gpu.temperature > 0 ? '${gpu.temperature.toStringAsFixed(1)}掳C' : '涓嶆敮鎸帮紝'),
+                _buildInfoRow('浣跨敤鐜帮紝', '${gpu.usage.toStringAsFixed(1)}%'),
               ],
             ),
           ),
@@ -554,7 +554,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildNetworkTab() {
     if (_networkAdapters.isEmpty) {
-      return const Center(child: Text('鏈娴嬪埌缃戠粶閫傞厤鍣?));
+      return const Center(child: Text('鏈娴嬪埌缃戠粶閫傞厤鍣帮紝'));
     }
 
     return ListView(
@@ -583,7 +583,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                 _buildInfoRow('鎺ュ彛绫诲瀷', adapter.interfaceType),
                 _buildInfoRow('IP鍦板潃', adapter.ipAddress),
                 _buildInfoRow('MAC鍦板潃', adapter.macAddress),
-                _buildInfoRow('鐘舵€?, adapter.status),
+                _buildInfoRow('鐘舵€帮紝', adapter.status),
                 _buildInfoRow('閫熷害',
                     adapter.speed > 0 ? '${(adapter.speed / 1000000).toStringAsFixed(0)} Mbps' : '鏈煡'),
                 _buildInfoRow('椹卞姩鐗堟湰', adapter.driverVersion),

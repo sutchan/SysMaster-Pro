@@ -1,4 +1,4 @@
-﻿// 鏂囦欢鍚?memory_cleanup_service.dart
+// 鏂囦欢鍚?memory_cleanup_service.dart
 // 鐗堟湰: 1.1.0
 // 鏇存柊鏃ユ湡: 2026-01-07 18:37
 // 浣滆€? Sut
@@ -455,7 +455,7 @@ class MemoryCleanupService {
         ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
         runInShell: true,
       );
-      LogManager().logInfo('韫囩喐绔婚悶鍡楃暚閹?, 'MemoryCleanupService');
+      LogManager().logInfo('韫囩喐绔婚悶鍡楃暚閹?,', 'MemoryCleanupService');
     } catch (e) {
       LogManager().logError('韫囩喐绔婚悶鍡楃拹鐔?$e', 'MemoryCleanupService');
     }
@@ -472,7 +472,7 @@ class MemoryCleanupService {
         ['/c', 'wmic', 'OS', 'Call', 'FreeSpace', '/value'],
         runInShell: true,
       );
-      LogManager().logInfo('閺嶅洤鍣竻鐞嗗畬鎴?, 'MemoryCleanupService');
+      LogManager().logInfo('閺嶅洤鍣竻鐞嗗畬鎴?,', 'MemoryCleanupService');
     } catch (e) {
       LogManager().logError('閺嶅洤鍣竻鐞嗛敊璇? $e', 'MemoryCleanupService');
     }
@@ -516,7 +516,7 @@ class MemoryCleanupService {
         ],
         runInShell: true,
       );
-      LogManager().logInfo('鍐呭瓨閸掑棝鍘や紭鍖栧畬鎴?, 'MemoryCleanupService');
+      LogManager().logInfo('鍐呭瓨閸掑棝鍘や紭鍖栧畬鎴?,', 'MemoryCleanupService');
       return MemoryOptimizationResult(
         success: true,
         message: '鍐呭瓨閸掑棝鍘や紭鍖栭幋鎰',
@@ -554,7 +554,7 @@ class MemoryCleanupService {
       LogManager().logInfo('鍐呭瓨绾板海澧栭弫瀵告倞瀹屾垚', 'MemoryCleanupService');
       return MemoryDefragResult(
         success: true,
-        message: '鍐呭瓨绾板海澧栭弫瀵告倞閹存劕濮?,
+        message: '鍐呭瓨绾板海澧栭弫瀵告倞閹存劕濮?,',
       );
     } catch (e) {
       LogManager().logError('鍐呭瓨绾板海澧栭弫瀵告倞閿欒: $e', 'MemoryCleanupService');
@@ -571,4 +571,3 @@ class MemoryCleanupService {
     LogManager().logInfo('瀹氭椂娓呯悊璁剧疆瀹稿弶娲块弬 $settings', 'MemoryCleanupService');
   }
 }
-

@@ -1,4 +1,4 @@
-﻿// 鏂囦欢 system_optimization_screen.dart
+// 鏂囦欢 system_optimization_screen.dart
 // 鐗堟湰: 1.0.11
 // 鏇存柊鏃ユ湡: 2025-12-27
 // 浣滆€? Sut
@@ -179,18 +179,18 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 涓€閿紭鍖?            CardWidget(
-              title: '涓€閿紭鍖?,
+              title: '涓€閿紭鍖?',
               child: Column(
                 children: [
                   const Text(
-                    '鐐瑰嚮涓嬫柟鎸夐挳鎵ц绯荤粺涓€閿紭鍖栵紝绯荤粺灏嗚嚜鍔ㄦ墽琛屽悇椤逛紭鍖栨搷浣滐紝鍖呮嫭鍚姩椤逛紭鍖栥€佸唴瀛樻竻鐞嗐€佺郴缁熸竻鐞嗗拰瑙嗚鏁堟灉璋冩暣銆?,
+                    '鐐瑰嚮涓嬫柟鎸夐挳鎵ц绯荤粺涓€閿紭鍖栵紝绯荤粺灏嗚嚜鍔ㄦ墽琛屽悇椤逛紭鍖栨搷浣滐紝鍖呮嫭鍚姩椤逛紭鍖栥€佸唴瀛樻竻鐞嗐€佺郴缁熸竻鐞嗗拰瑙嗚鏁堟灉璋冩暣銆?',
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16.0),
                   ElevatedButton.icon(
                     onPressed: _isOptimizing ? null : _applyAllOptimizationSuggestions,
                     icon: const Icon(Icons.auto_fix_high),
-                    label: const Text('鎵ц涓€閿紭鍖?),
+                    label: const Text('鎵ц涓€閿紭鍖?'),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                       textStyle: const TextStyle(fontSize: 16),
@@ -337,26 +337,29 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
             ),
           ],
         ),
-        // 鍚姩椤规暟閲?        ListTile(
-          title: const Text('鍚姩椤规暟閲?),
-          subtitle: Text('褰撳墠绯荤粺鍚姩椤? ${_startupItems?.length ?? 0} 涓?),
+        // 鍚姩椤规暟閲?
+        ListTile(
+          title: const Text('鍚姩椤规暟閲?'),
+          subtitle: Text('褰撳墠绯荤粺鍚姩椤? ${_startupItems?.length ?? 0} 涓?'),
           trailing: ElevatedButton.icon(
             onPressed: () {
-              // 璺宠浆鍒板惎鍔ㄧ鐞嗛〉闈?              print('璺宠浆鍒板惎鍔ㄧ鐞嗛〉闈?);
+              // 璺宠浆鍒板惎鍔ㄧ鐞嗛〉闈?
+              print('璺宠浆鍒板惎鍔ㄧ鐞嗛〉闈?');
             },
             icon: const Icon(Icons.launch),
-            label: const Text('绠＄悊鍚姩椤?),
+            label: const Text('绠＄悊鍚姩椤?'),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               textStyle: const TextStyle(fontSize: 12),
             ),
           ),
         ),
-        // 绯荤粺淇濇姢鐘舵€?        ListTile(
+        // 绯荤粺淇濇姢鐘舵€?
+        ListTile(
           title: const Text('绯荤粺淇濇姢'),
           subtitle: Text('褰撳墠鐘舵€? ${(_systemProtectionSettings?.enabled ?? false) ? '宸插惎鐢? : '宸茬鐢?}'),
           trailing: Chip(
-            label: Text((_systemProtectionSettings?.enabled ?? false) ? '宸插惎鐢? : '宸茬鐢?),
+            label: Text((_systemProtectionSettings?.enabled ?? false) ? '宸插惎鐢? : '宸茬鐢?'),
             backgroundColor: (_systemProtectionSettings?.enabled ?? false) ? Colors.green : Colors.red,
             labelStyle: const TextStyle(color: Colors.white),
           ),
@@ -371,7 +374,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       margin: const EdgeInsets.only(top: 16.0),
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.1),
+        color: Colors.green.withAlpha(25), // 0.1 alpha
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(color: Colors.green, width: 1),
       ),

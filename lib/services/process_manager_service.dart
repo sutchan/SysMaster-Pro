@@ -1,4 +1,4 @@
-﻿// 鏂囦欢鍚? process_manager_service.dart
+// 鏂囦欢鍚? process_manager_service.dart
 // 鐗堟湰: 1.1.0
 // 鏇存柊鏃ユ湡: 2026-01-07 18:37
 // 浣滆€? Sut
@@ -128,7 +128,7 @@ class ProcessManagerService {
 
       throw CustomError(
         type: ErrorType.systemApi,
-        message: '璁剧疆杩涚▼浼樺厛绾уけ璐?,
+        message: '璁剧疆杩涚▼浼樺厛绾уけ璐?,',
         details: '鏃犳硶璁剧疆杩涚▼ $pid 鐨勪紭鍏堢骇',
         originalError: e,
         location: 'ProcessManagerService.setProcessPriority',

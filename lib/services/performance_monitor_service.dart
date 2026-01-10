@@ -1,11 +1,11 @@
-﻿// 鏂囦欢: performance_monitor_service.dart
+// 鏂囦欢: performance_monitor_service.dart
 // 鐗堟湰: 1.1.0
 // 鏇存柊鏃ユ湡: 2026-01-07 18:37
 // 浣滆€? Sut
 // 鎻忚堪: 鎬ц兘鐩戞帶鏈嶅姟锛岀敤浜庡疄鏃剁洃鎺х郴缁烠PU銆佸唴瀛樸€佺鐩樺拰缃戠粶鎬ц兘
 import 'dart:async';
 import 'dart:io';
-import 'network_monitor_service.dart';
+import './network_monitor_service.dart';
 
 // 鎬ц兘鐩戞帶鏈嶅姟锛岀敤浜庡疄鏃剁洃鎺х郴缁熸€ц兘鎸囨爣
 // 瀹炵幇浜嗗崟渚嬫ā寮忥紝鎻愪緵鎬ц兘鏁版嵁鐨勫疄鏃舵祦
@@ -16,7 +16,8 @@ class PerformanceMonitorService {
   factory PerformanceMonitorService() {
     return _instance;
   }
-  // 绉佹湁鏋勯€犲嚱鏁?  PerformanceMonitorService._internal();
+  // 绉佹湁鏋勯€犲嚱鏁?
+  PerformanceMonitorService._internal();
   // 鎬ц兘鏁版嵁娴佹帶鍒跺櫒锛岀敤浜庡箍鎾€ц兘鏁版嵁
   final StreamController<Map<String, dynamic>> _performanceController =
       StreamController<Map<String, dynamic>>.broadcast();
@@ -43,11 +44,14 @@ class PerformanceMonitorService {
     _monitoringTimer?.cancel();
   }
 
-  // 涓婁竴娆℃€ц兘鏁版嵁锛岀敤浜庨伩鍏嶅啑浣欐洿鏂?  Map<String, dynamic>? _lastPerformanceData;
-  // 鏁版嵁鍙樺寲闃堝€硷紝瓒呰繃璇ラ槇鍊兼墠鏇存柊锛堢櫨鍒嗘瘮锛?  static const double _dataChangeThreshold = 0.5;
+  // 涓婁竴娆℃€ц兘鏁版嵁锛岀敤浜庨伩鍏嶅啑浣欐洿鏂?
+  Map<String, dynamic>? _lastPerformanceData;
+  // 鏁版嵁鍙樺寲闃堝€硷紝瓒呰繃璇ラ槇鍊兼墠鏇存柊锛堢櫨鍒嗘瘮锛?
+  static const double _dataChangeThreshold = 0.5;
 
   // 鏇存柊鎬ц兘鏁版嵁
-  // 浠庣郴缁熻幏鍙栨渶鏂版€ц兘鏁版嵁骞堕€氳繃娴佸箍鎾?  Future<void> _updatePerformanceData() async {
+  // 浠庣郴缁熻幏鍙栨渶鏂版€ц兘鏁版嵁骞堕€氳繃娴佸箍鎾?
+  Future<void> _updatePerformanceData() async {
     final performanceData = await _getRealPerformanceData();
 
     // 妫€鏌ユ祦鏄惁宸插叧闂紝閬垮厤鍦ㄥ叧闂悗娣诲姞鏁版嵁
@@ -55,32 +59,40 @@ class PerformanceMonitorService {
       return;
     }
 
-    // 妫€鏌ユ暟鎹槸鍚︽湁鏄捐憲鍙樺寲锛岄伩鍏嶅啑浣欐洿鏂?    if (_shouldUpdateData(performanceData)) {
+    // 妫€鏌ユ暟鎹槸鍚︽湁鏄捐憲鍙樺寲锛岄伩鍏嶅啑浣欐洿鏂?
+    if (_shouldUpdateData(performanceData)) {
       _performanceController.add(performanceData);
       _lastPerformanceData = performanceData;
     }
   }
 
   // 鍒ゆ柇鏄惁搴旇鏇存柊鏁版嵁
-  // 鍙湁褰撴暟鎹彉鍖栬秴杩囬槇鍊兼椂鎵嶆洿鏂?  bool _shouldUpdateData(Map<String, dynamic> newData) {
+  // 鍙湁褰撴暟鎹彉鍖栬秴杩囬槇鍊兼椂鎵嶆洿鏂?
+  bool _shouldUpdateData(Map<String, dynamic> newData) {
     if (_lastPerformanceData == null) {
-      return true; // 棣栨鏇存柊锛屾€绘槸鍙戦€佹暟鎹?    }
+      return true; // 棣栨鏇存柊锛屾€绘槸鍙戦€佹暟鎹?
+    }
 
-    // 妫€鏌ヤ富瑕佹€ц兘鎸囨爣鏄惁鏈夋樉钁楀彉鍖?    final metricsToCheck = ['cpuUsage', 'memoryUsage', 'diskUsage'];
+    // 妫€鏌ヤ富瑕佹€ц兘鎸囨爣鏄惁鏈夋樉钁楀彉鍖?
+    final metricsToCheck = ['cpuUsage', 'memoryUsage', 'diskUsage'];
     for (final metric in metricsToCheck) {
       // 纭繚鎸囨爣瀛樺湪涓斾负鏁板瓧
       if (!_lastPerformanceData!.containsKey(metric) || !newData.containsKey(metric)) {
-        return true; // 鎸囨爣涓嶅瓨鍦紝鍙戦€佹暟鎹?      }
-      
+        return true; // 鎸囨爣涓嶅瓨鍦紝鍙戦€佹暟鎹?
+      }
+
       final oldValue = _lastPerformanceData![metric] as double;
       final newValue = newData[metric] as double;
-      
-      // 澶勭悊鏃у€间负0鐨勬儏鍐碉紝閬垮厤闄や互闆?      if (oldValue == 0) {
-        return newValue > 0; // 鏃у€间负0锛屾柊鍊煎ぇ浜?鍒欏彂閫佹暟鎹?      }
-      
+
+      // 澶勭悊鏃у€间负0鐨勬儏鍐碉紝閬垮厤闄や互闆?
+      if (oldValue == 0) {
+        return newValue > 0; // 鏃у€间负0锛屾柊鍊煎ぇ浜?鍒欏彂閫佹暟鎹?
+      }
+
       final change = ((newValue - oldValue).abs() / oldValue) * 100;
       if (change >= _dataChangeThreshold) {
-        return true; // 鍙樺寲瓒呰繃闃堝€硷紝鍙戦€佹暟鎹?      }
+        return true; // 鍙樺寲瓒呰繃闃堝€硷紝鍙戦€佹暟鎹?
+      }
     }
 
     return false;
@@ -211,7 +223,8 @@ class PerformanceMonitorService {
   }
 
   // 閲婃斁璧勬簮
-  // 鍏抽棴瀹氭椂鍣ㄥ拰娴佹帶鍒跺櫒锛岄槻姝㈠唴瀛樻硠婕?  void dispose() {
+  // 鍏抽棴瀹氭椂鍣ㄥ拰娴佹帶鍒跺櫒锛岄槻姝㈠唴瀛樻硠婕?
+  void dispose() {
     _monitoringTimer?.cancel();
     _performanceController.close();
   }

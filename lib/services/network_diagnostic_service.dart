@@ -149,7 +149,7 @@ class NetworkDiagnosticService {
   /// - DiagnosticResult: 鍖呭惈缃戠粶鍋ュ悍鐘跺喌銆侀棶棰樺垪琛ㄥ拰寤鸿鐨勮瘖鏂粨鏋?
   Future<DiagnosticResult> diagnoseNetworkIssues() async {
     try {
-      await _logManager.logInfo('寮€濮嬫墽琛岀綉缁滈棶棰樿瘖鏂?, 'NetworkDiagnosticService');
+      await _logManager.logInfo('寮€濮嬫墽琛岀綉缁滈棶棰樿瘖鏂?,', 'NetworkDiagnosticService');
       final startTime = DateTime.now();
 
       // 妯℃嫙缃戠粶璇婃柇缁撴灉锛堝悗缁皢閫氳繃Windows API瀹炵幇鐪熷疄璇婃柇鍔熻兘锛?
@@ -181,7 +181,7 @@ class NetworkDiagnosticService {
       );
 
       await _logManager.logInfo(
-          '缃戠粶闂璇婃柇瀹屾垚 ${isHealthy ? '缃戠粶鐘舵€佽壇濂?' : '鍙戠幇${issues.length} 涓棶棰?}',
+          'Network diagnostics completed: ${isHealthy ? 'Network is healthy' : 'Found ${issues.length} issues'}',
           'NetworkDiagnosticService');
 
       return result;
@@ -202,7 +202,7 @@ class NetworkDiagnosticService {
   /// - ConfigCheckResult: 鍖呭惈IP閰嶇疆銆丏NS閰嶇疆鍜岀綉鍏抽厤缃湁鏁堟€х殑妫€鏌ョ粨鏋?
   Future<ConfigCheckResult> checkNetworkConfig() async {
     try {
-      await _logManager.logInfo('寮€濮嬫墽琛岀綉缁滈厤缃鏌?, 'NetworkDiagnosticService');
+      await _logManager.logInfo('寮€濮嬫墽琛岀綉缁滈厤缃鏌?,', 'NetworkDiagnosticService');
 
       // 妯℃嫙缃戠粶閰嶇疆妫€鏌ョ粨鏋滐紙鍚庣画灏嗛€氳繃Windows API瀹炵幇鐪熷疄妫€鏌ュ姛鑳斤級
       bool isIpConfigValid =
@@ -239,7 +239,7 @@ class NetworkDiagnosticService {
       );
 
       await _logManager.logInfo(
-          '缃戠粶閰嶇疆妫€鏌ュ畬鎴?${issues.isEmpty ? '閰嶇疆姝ｅ父' : '鍙戠幇${issues.length} 涓棶棰?}',
+          'Network config check completed: ${issues.isEmpty ? 'Config is valid' : 'Found ${issues.length} issues'}',
           'NetworkDiagnosticService');
 
       return result;
@@ -249,7 +249,7 @@ class NetworkDiagnosticService {
         isIpConfigValid: false,
         isDnsConfigValid: false,
         isGatewayValid: false,
-        issues: ['缃戠粶閰嶇疆妫€鏌ラ敊璇?],
+        issues: ['缃戠粶閰嶇疆妫€鏌ラ敊璇?,'],
         recommendations: ['妫€鏌ョ綉缁滆繛鎺ュ苟閲嶈瘯'],
       );
     }
@@ -261,7 +261,7 @@ class NetworkDiagnosticService {
   /// - DiagnosticReport: 鍖呭惈鎵€鏈夋祴璇曠粨鏋滃拰缁煎悎鍒嗘瀽鐨勮瘖鏂姤鍛?
   Future<DiagnosticReport> generateDiagnosticReport() async {
     try {
-      await _logManager.logInfo('寮€濮嬬敓鎴愮患鍚堢綉缁滆瘖鏂姤鍛?, 'NetworkDiagnosticService');
+      await _logManager.logInfo('寮€濮嬬敓鎴愮患鍚堢綉缁滆瘖鏂姤鍛?,', 'NetworkDiagnosticService');
 
       // 鐢熸垚鎶ュ憡ID鍜屽垱寤烘椂闂?
       final reportId = 'report_${DateTime.now().millisecondsSinceEpoch}';

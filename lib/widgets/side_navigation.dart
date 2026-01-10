@@ -1,21 +1,21 @@
-﻿// 鏂囦欢: side_navigation.dart
-// 鐗堟湰: 1.0.12
-// 鏇存柊鏃ユ湡: 2025-12-27
-// 浣滆€? Sut
-// 鎻忚堪: 渚ц竟瀵艰埅缁勪欢锛屾彁渚涘簲鐢ㄧ▼搴忕殑涓昏瀵艰埅鍔熻兘
+// 文件: side_navigation.dart
+// 版本: 1.0.12
+// 更新日期: 2026-01-10 12:00
+// 作者: Sut
+// 描述: 侧边导航组件，提供应用程序的主要导航功能
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 import '../utils/theme_utils.dart';
 import '../models/settings.dart';
 
-// 渚ц竟瀵艰埅缁勪欢
+// 侧边导航组件
 class SideNavigation extends StatefulWidget {
-  // 褰撳墠閫変腑鐨勫鑸」绱㈠紩
+  // 当前选中的导航项索引
   final int selectedIndex;
-  // 瀵艰埅椤归€変腑鍥炶皟
+  // 导航项选中回调
   final Function(int) onItemSelected;
-  // 鏄惁鍦ㄦ墜鏈轰笂鏄剧ず渚ц竟瀵艰埅
+  // 是否在手机上显示侧边导航
   final bool showSideNavOnMobile;
   const SideNavigation({
     super.key,
@@ -29,25 +29,28 @@ class SideNavigation extends StatefulWidget {
 }
 
 class _SideNavigationState extends State<SideNavigation> {
-  // 鎶樺彔鐘舵€?  bool _isCollapsed = false;
+  // 折叠状态
+  bool _isCollapsed = false;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final settingsProvider = Provider.of<SettingsProvider>(context);
     final appSettings = settingsProvider.settings;
-    // 杩囨护鍙鐨勫鑸」骞舵寜椤哄簭鎺掑簭
+    // 过滤可见的导航项并按页码排序
     List<NavigationItem> navigationItems = appSettings.navigationItems
         .where((item) => item.visible)
         .toList()
       ..sort((a, b) => a.order.compareTo(b.order));
 
-    // 渚ц竟瀵艰埅鏍忓搴︼紝鎶樺彔鏃?0px锛屽睍寮€鏃?40px
+    // 侧边导航栏宽度，折叠时60px，展开时240px
     final navWidth = _isCollapsed ? 60.0 : 240.0;
 
     return Container(
-      // 渚ц竟瀵艰埅鏍忓搴?      width: navWidth,
-      // 鑳屾櫙鑹插拰杈规鍚堝苟鍒癲ecoration涓?      decoration: BoxDecoration(
+      // 侧边导航栏宽度
+      width: navWidth,
+      // 背景色和边框合并到decoration中
+      decoration: BoxDecoration(
         color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
         border: Border(
           right: BorderSide(
@@ -60,7 +63,7 @@ class _SideNavigationState extends State<SideNavigation> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 鎶樺彔鎸夐挳
+          // 折叠按钮
           Align(
             alignment: Alignment.centerRight,
             child: IconButton(
@@ -71,15 +74,15 @@ class _SideNavigationState extends State<SideNavigation> {
                   _isCollapsed = !_isCollapsed;
                 });
               },
-              tooltip: _isCollapsed ? '灞曞紑鑿滃崟' : '鎶樺彔鑿滃崟',
+              tooltip: _isCollapsed ? '展开菜单' : '折叠菜单',
             ),
           ),
-          // 瀵艰埅鑿滃崟鍒楄〃
+          // 导航菜单列表
           Expanded(
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                // 鍔ㄦ€佺敓鎴愬鑸」
+                // 动态生成导航项
                 for (int i = 0; i < navigationItems.length; i++)
                   _buildNavItem(
                     context,
@@ -96,7 +99,7 @@ class _SideNavigationState extends State<SideNavigation> {
     );
   }
 
-  // 鏍规嵁璺敱鑾峰彇鍥炬爣
+  // 根据路由获取图标
   IconData _getIconForRoute(String route) {
     switch (route) {
       case '/dashboard':
@@ -130,7 +133,8 @@ class _SideNavigationState extends State<SideNavigation> {
     }
   }
 
-  // 鏋勫缓瀵艰埅椤?  Widget _buildNavItem(
+  // 构建导航项
+  Widget _buildNavItem(
     BuildContext context,
     int index,
     String title,
@@ -142,18 +146,19 @@ class _SideNavigationState extends State<SideNavigation> {
     return GestureDetector(
       onTap: () => widget.onItemSelected(index),
       child: Container(
-        // 瀵艰埅椤归珮搴?8px
+        // 导航项高度48px
         height: 48,
-        // 閫変腑鐘舵€佽儗鏅壊
+        // 选中状态背景色
         color: isSelected
             ? (isDark
                 ? AppTheme.primaryColor.withAlpha(51)
                 : AppTheme.primaryColor.withAlpha(25))
             : Colors.transparent,
-        // 鍐呰竟璺?        padding: const EdgeInsets.symmetric(horizontal: 16),
+        // 内边距
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            // 鍥炬爣
+            // 图标
             Icon(
               icon,
               size: 20,
@@ -163,9 +168,9 @@ class _SideNavigationState extends State<SideNavigation> {
                       ? AppTheme.darkSecondaryTextColor
                       : AppTheme.lightSecondaryTextColor),
             ),
-            // 闂撮殭
+            // 间距
             if (!_isCollapsed) const SizedBox(width: 12),
-            // 鏍囬
+            // 标题
             if (!_isCollapsed)
               Text(
                 title,
@@ -187,4 +192,3 @@ class _SideNavigationState extends State<SideNavigation> {
     );
   }
 }
-

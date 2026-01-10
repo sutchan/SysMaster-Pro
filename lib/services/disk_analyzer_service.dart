@@ -1,4 +1,4 @@
-﻿// 鏂囦欢鍚? disk_analyzer_service.dart
+// 鏂囦欢鍚? disk_analyzer_service.dart
 // 鐗堟湰: 1.1.0
 // 鏇存柊鏃ユ湡: 2026-01-07 18:37
 // 浣滆€? Sut
@@ -30,7 +30,7 @@ class DiskAnalyzerService {
     if (!directory.existsSync()) {
       throw CustomError(
         type: ErrorType.fileOperation,
-        message: '鐩綍涓嶅瓨鍦?,
+        message: '鐩綍涓嶅瓨鍦?,',
         details: directoryPath,
         location: 'DiskAnalyzerService.analyzeDirectory',
         solution: '璇锋鏌ョ洰褰曡矾寰勬槸鍚︽纭垨鏂囦欢绯荤粺鏉冮檺',
@@ -106,7 +106,7 @@ class DiskAnalyzerService {
     if (!directory.existsSync()) {
       throw CustomError(
         type: ErrorType.fileOperation,
-        message: '鐩綍涓嶅瓨鍦?,
+        message: '鐩綍涓嶅瓨鍦?,',
         details: directoryPath,
         location: 'DiskAnalyzerService.findLargeFiles',
         solution: '璇锋鏌ョ洰褰曡矾寰勬槸鍚︽纭垨鏂囦欢绯荤粺鏉冮檺',
@@ -179,7 +179,7 @@ class DiskAnalyzerService {
     if (!directory.existsSync()) {
       throw CustomError(
         type: ErrorType.fileOperation,
-        message: '鐩綍涓嶅瓨鍦?,
+        message: '鐩綍涓嶅瓨鍦?,',
         details: directoryPath,
         location: 'DiskAnalyzerService.findDuplicateFiles',
         solution: '璇锋鏌ョ洰褰曡矾寰勬槸鍚︽纭垨鏂囦欢绯荤粺鏉冮檺',
@@ -272,7 +272,7 @@ class DiskAnalyzerService {
     if (!directory.existsSync()) {
       throw CustomError(
         type: ErrorType.fileOperation,
-        message: '鐩綍涓嶅瓨鍦?,
+        message: '鐩綍涓嶅瓨鍦?,',
         details: directoryPath,
         location: 'DiskAnalyzerService.analyzeFileTypes',
         solution: '璇锋鏌ョ洰褰曡矾寰勬槸鍚︽纭垨鏂囦欢绯荤粺鏉冮檺',
@@ -414,10 +414,10 @@ class DiskAnalyzerService {
       'mov': 'MOV瑙嗛',
       'mp3': 'MP3闊抽',
       'wav': 'WAV闊抽',
-      'zip': 'ZIP鍘嬬缉鍖?,
-      'rar': 'RAR鍘嬬缉鍖?,
-      '7z': '7Z鍘嬬缉鍖?,
-      'exe': '鍙墽琛屾枃浠?,
+      'zip': 'ZIP鍘嬬缉鍖?,',
+      'rar': 'RAR鍘嬬缉鍖?,',
+      '7z': '7Z鍘嬬缉鍖?,',
+      'exe': '鍙墽琛屾枃浠?,',
       'dll': '鍔ㄦ€侀摼鎺ュ簱鏂囦欢',
     };
     return descriptionMap[extension] ?? '鏈煡鏂囦欢绫诲瀷';

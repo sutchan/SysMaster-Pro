@@ -1,4 +1,4 @@
-﻿// 鏂囦欢鍚? system_optimizer_service.dart
+// 鏂囦欢鍚? system_optimizer_service.dart
 // 鐗堟湰: 1.1.0
 // 鏇存柊鏃ユ湡: 2026-01-07 18:37
 // 浣滆€? Sut
@@ -24,7 +24,7 @@ class SystemOptimizerService {
     await Future.delayed(const Duration(seconds: 2));
     return OptimizationResult(
       success: true,
-      message: '鍚姩椤逛紭鍖栧畬鎴?,
+      message: '鍚姩椤逛紭鍖栧畬鎴?,',
       optimizedCount: items.length,
       beforeScore: 65,
       afterScore: 85,
@@ -163,7 +163,7 @@ class SystemOptimizerService {
         id: '3',
         name: 'PrintSpooler',
         displayName: 'Print Spooler',
-        description: '绠＄悊鎵€鏈夋湰鍦板拰缃戠粶鎵撳嵃闃熷垪鍙婃墦鍗颁綔涓?,
+        description: '绠＄悊鎵€鏈夋湰鍦板拰缃戠粶鎵撳嵃闃熷垪鍙婃墦鍗颁綔涓?,',
         status: ServiceStatus.stopped,
         startupType: ServiceStartupType.manual,
         score: 40,
@@ -195,7 +195,7 @@ class SystemOptimizerService {
           speed: 867,
         ),
         NetworkAdapter(
-          name: '浠ュお缃?,
+          name: '浠ュお缃?,',
           description: 'Realtek PCIe GbE Family Controller',
           isEnabled: false,
           ipAddresses: [],
@@ -226,12 +226,12 @@ class SystemOptimizerService {
           PowerPlan(
             id: '1',
             name: '骞宠　',
-            description: '骞宠　鎬ц兘鍜岃兘婧愭秷鑰?,
+            description: '骞宠　鎬ц兘鍜岃兘婧愭秷鑰?,',
           ),
           PowerPlan(
             id: '2',
             name: '楂樻€ц兘',
-            description: '浼樺厛鑰冭檻鎬ц兘锛屾秷鑰楁洿澶氳兘婧?,
+            description: '浼樺厛鑰冭檻鎬ц兘锛屾秷鑰楁洿澶氳兘婧?,',
           ),
           PowerPlan(
             id: '3',

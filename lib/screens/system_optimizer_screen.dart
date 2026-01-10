@@ -1,8 +1,9 @@
-﻿// 绯荤粺浼樺寲灞忓箷
-// 鏂囦欢鐗堟湰: 1.0.0
-// 鏇存柊鏃ユ湡: 2025-12-27 16:45
-// 浣滆€? Sut
-// 鍔熻兘: 鎻愪緵绯荤粺浼樺寲鍔熻兘锛屽寘鎷瑙夋晥鏋溿€佺數婧愯鍒掋€佸惎鍔ㄩ」鍜岀郴缁熶繚鎶よ缃?import 'package:flutter/material.dart';
+// 系统优化屏幕
+// 文件版本: 1.0.0
+// 更新日期: 2026-01-10 12:00
+// 作者: Sut
+// 功能: 提供系统优化功能，包括视觉效果、电源计划、启动项和系统维护设置
+import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';
 
@@ -62,7 +63,8 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(success ? '瑙嗚鏁堟灉璁剧疆宸叉洿鏂? : '瑙嗚鏁堟灉璁剧疆鏇存柊澶辫触')),
+            content: Text(success ? '视觉效果设置已更新' : '视觉效果设置更新失败'),
+        )
       );
       if (success) _loadAllData();
     }
@@ -73,7 +75,8 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(success ? '鐢垫簮璁″垝宸插垏鎹? : '鐢垫簮璁″垝鍒囨崲澶辫触')),
+            content: Text(success ? '电源计划已切换' : '电源计划切换失败'),
+        )
       );
       if (success) _loadAllData();
     }
@@ -87,8 +90,8 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(success
-                ? (enabled ? '鍚姩椤瑰凡鍚敤' : '鍚姩椤瑰凡绂佺敤')
-                : '鎿嶄綔澶辫触')),
+                ? (enabled ? '启动项已启用' : '启动项已禁用')
+                : '操作失败')),
       );
       if (success) _loadAllData();
     }
@@ -97,23 +100,23 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
   Future<void> _applyAllOptimizations() async {
     setState(() {
       _isApplyingOptimization = true;
-      _optimizationStatus = '姝ｅ湪搴旂敤浼樺寲...';
+      _optimizationStatus = '正在应用优化...';
     });
 
     try {
       final results = await _optimizer.applyAllOptimizationSuggestions();
       setState(() {
-        _optimizationStatus = '浼樺寲瀹屾垚锛屽簲鐢ㄤ簡 ${results.length} 椤逛紭鍖?;
+        _optimizationStatus = '优化完成，应用了 ${results.length} 项建议';
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('绯荤粺浼樺寲瀹屾垚锛屽叡搴旂敤 ${results.length} 椤逛紭鍖?)),
+          SnackBar(content: Text('系统优化完成，共应用 ${results.length} 项建议')),
         );
         _loadAllData();
       }
     } catch (e) {
       setState(() {
-        _optimizationStatus = '浼樺寲澶辫触: $e';
+        _optimizationStatus = '优化失败: $e';
       });
     } finally {
       setState(() {
@@ -126,15 +129,15 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('绯荤粺浼樺寲'),
+        title: const Text('系统优化'),
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
           tabs: const [
-            Tab(text: '瑙嗚鏁堟灉'),
-            Tab(text: '鐢垫簮璁″垝'),
-            Tab(text: '鍚姩椤?),
-            Tab(text: '浼樺寲寤鸿'),
+            Tab(text: '视觉效果'),
+            Tab(text: '电源计划'),
+            Tab(text: '启动项'),
+            Tab(text: '优化建议'),
           ],
         ),
       ),
@@ -149,7 +152,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _isApplyingOptimization ? null : _applyAllOptimizations,
-        label: const Text('涓€閿紭鍖?),
+        label: const Text('一键优化'),
         icon: const Icon(Icons.auto_fix_high),
         backgroundColor: _isApplyingOptimization ? Colors.grey : Colors.blue,
       ),
@@ -164,7 +167,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('鍔犺浇澶辫触: ${snapshot.error}'));
+          return Center(child: Text('加载失败: ${snapshot.error}'));
         }
         final settings = snapshot.data!;
         return ListView(
@@ -176,18 +179,18 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('瑙嗚鏁堟灉璁剧疆',
+                    const Text('视觉效果设置',
                         style:
                             TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
                     _buildEffectOption(
-                        '鏈€浣冲瑙?, '鍔ㄧ敾銆侀槾褰辩瓑瑙嗚鏁堟灉鏈€澶у寲', settings.level),
+                        '最佳外观', '动画、透明等视觉效果最大化', settings.level),
                     _buildEffectOption(
-                        '鏈€浣虫€ц兘', '鍏抽棴瑙嗚鏁堟灉浠ヨ幏寰楁渶浣虫€ц兘', settings.level),
+                        '最佳性能', '关闭视觉效果以获得最佳性能', settings.level),
                     _buildEffectOption(
-                        '鍩烘湰澶栬', '淇濈暀鍩烘湰瑙嗚鏁堟灉', settings.level),
+                        '基本外观', '保留基本视觉效果', settings.level),
                     _buildEffectOption(
-                        '鑷畾涔?, '鎵嬪姩閰嶇疆鍚勯」鏁堟灉', settings.level),
+                        '自定义', '手动设置各项效果', settings.level),
                   ],
                 ),
               ),
@@ -211,7 +214,8 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         child: Row(
           children: [
-            // 鑷畾涔夊崟閫夋寜閽?            Container(
+            // 自定义单选按钮
+            Container(
               width: 20,
               height: 20,
               decoration: BoxDecoration(
@@ -246,7 +250,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('鍔犺浇澶辫触: ${snapshot.error}'));
+          return Center(child: Text('加载失败: ${snapshot.error}'));
         }
         final settings = snapshot.data!;
         return ListView(
@@ -258,11 +262,11 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('鐢垫簮璁″垝',
+                    const Text('电源计划',
                         style:
                             TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
-                    const Text('閫夋嫨閫傚悎鎮ㄤ娇鐢ㄥ満鏅殑鐢垫簮璁″垝',
+                    const Text('选择适合您使用场景的电源计划',
                         style: TextStyle(color: Colors.grey)),
                     const SizedBox(height: 16),
                     ...settings.plans.map((plan) => Card(
@@ -295,7 +299,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('鍔犺浇澶辫触: ${snapshot.error}'));
+          return Center(child: Text('加载失败: ${snapshot.error}'));
         }
         final items = snapshot.data!;
         return Column(
@@ -305,19 +309,19 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('鍚姩椤?(${items.length}涓?',
+                  Text('启动项(${items.length}个)',
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.bold)),
                   TextButton(
                     onPressed: _loadAllData,
-                    child: const Text('鍒锋柊'),
+                    child: const Text('刷新'),
                   ),
                 ],
               ),
             ),
             Expanded(
               child: items.isEmpty
-                  ? const Center(child: Text('鏈壘鍒板惎鍔ㄩ」'))
+                  ? const Center(child: Text('未找到启动项'))
                   : ListView.builder(
                       itemCount: items.length,
                       itemBuilder: (context, index) {
@@ -357,7 +361,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('鍔犺浇澶辫触: ${snapshot.error}'));
+          return Center(child: Text('加载失败: ${snapshot.error}'));
         }
         final suggestions = snapshot.data!;
         return Column(
@@ -375,7 +379,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
               ),
             Expanded(
               child: suggestions.isEmpty
-                  ? const Center(child: Text('鏆傛棤浼樺寲寤鸿'))
+                  ? const Center(child: Text('无优化建议'))
                   : ListView.builder(
                       itemCount: suggestions.length,
                       itemBuilder: (context, index) {
@@ -419,7 +423,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
                                       }
                                     },
                                     icon: const Icon(Icons.play_arrow),
-                                    label: const Text('搴旂敤'),
+                                    label: const Text('应用'),
                                   ),
                                 ),
                               ],
@@ -437,21 +441,20 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
 
   Widget _buildImpactIndicator(int level) {
     final colors = [Colors.green, Colors.yellow, Colors.orange, Colors.red];
-    final labels = ['浣?, '涓?, '楂?, '鏋侀珮'];
+    final labels = ['低', '中', '高', '极高'];
     final color = colors[(level - 1).clamp(0, 3)];
     final label = labels[(level - 1).clamp(0, 3)];
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.2),
+        color: color.withAlpha(51), // 0.2 alpha
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color),
       ),
       child: Text(
-        '褰卞搷: $label',
+        '影响: $label',
         style: TextStyle(color: color, fontSize: 12),
       ),
     );
   }
 }
-
