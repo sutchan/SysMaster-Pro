@@ -1,6 +1,6 @@
 ﻿// 鏂囦欢 disk_management_screen.dart
 // 鐗堟湰: 1.0.12
-// 鏇存柊鏃ユ湡: 2026-01-01 13:00
+// 鏇存柊鏃ユ湡: 2026-01-10 13:00
 // 浣滆€? Sut
 // 鎻忚堪: 纾佺洏绠＄悊灞忓箷缁勪欢锛岀敤浜庢樉绀虹鐩樹娇鐢ㄧ姸鎬佸拰鎻愪緵纾佺洏绠＄悊鍔熻兘
 
@@ -19,7 +19,8 @@ class DiskManagementScreen extends StatefulWidget {
 }
 
 class DiskManagementScreenState extends State<DiskManagementScreen> {
-  /// 纾佺洏绌洪棿鍒嗘瀽鍣ㄥ疄渚?  final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
+  /// 纾佺洏绌洪棿鍒嗘瀽鍣ㄥ疄渚?
+  final DiskSpaceAnalyzer _diskSpaceAnalyzer = DiskSpaceAnalyzer();
 
   /// 纾佺洏鍒楄〃
   List<DiskInfo>? _disks;
@@ -53,7 +54,8 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
     }
   }
 
-  /// 鏍煎紡鍖栧瓧鑺傚ぇ灏?  String _formatBytes(int bytes, {int decimals = 2}) {
+  /// 鏍煎紡鍖栧瓧鑺傚ぇ灏忎负浜虹敓鍙堝悜璇█鏍煎紡
+  String _formatBytes(int bytes, {int decimals = 2}) {
     if (bytes == 0) return '0 B';
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
@@ -96,7 +98,8 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                             _buildDiskList(),
                           ],
                         )
-                      : const Center(child: Text(
+                      : const Center(
+                          child: Text(
                           '鏈娴嬪埌纾佺洏',
                           style: TextStyle(color: Color(0xFFB0B0B0)),
                         )),
@@ -114,19 +117,19 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   _buildToolCard(
-                    title: '澶ф枃浠舵煡鎵?,
+                    title: '澶ф枃浠舵煡鎵?',
                     icon: Icons.file_download,
                     color: Colors.blue,
                     onTap: () {
-                      // 澶ф枃浠舵煡鎵惧姛鑳?                      print('澶ф枃浠舵煡鎵?);
+                      // 澶ф枃浠舵煡鎵惧姛鑳?                      print('澶ф枃浠舵煡鎵?');
                     },
                   ),
                   _buildToolCard(
-                    title: '閲嶅鏂囦欢妫€娴?,
+                    title: '閲嶅鏂囦欢妫€娴?',
                     icon: Icons.content_copy,
                     color: Colors.green,
                     onTap: () {
-                      // 閲嶅鏂囦欢妫€娴嬪姛鑳?                      print('閲嶅鏂囦欢妫€娴?);
+                      // 閲嶅鏂囦欢妫€娴嬪姛鑳?                      print('閲嶅鏂囦欢妫€娴?');
                     },
                   ),
                   _buildToolCard(
@@ -214,7 +217,11 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                     sections: [
                       PieChartSectionData(
                         value: usedPercent,
-                        color: isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : Colors.green,
+                        color: isHighUsage
+                            ? Colors.red
+                            : isMediumUsage
+                                ? Colors.orange
+                                : Colors.green,
                         radius: 40,
                         showTitle: false,
                       ),
@@ -240,7 +247,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                         ),
                       ),
                       Text(
-                        '宸蹭娇鐢?,
+                        '宸蹭娇鐢?',
                         style: const TextStyle(
                           fontSize: 12.0,
                           color: Color(0xFFB0B0B0),
@@ -321,7 +328,11 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                 value: usedPercent / 100,
                 backgroundColor: const Color(0xFF333333),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : Colors.green,
+                  isHighUsage
+                      ? Colors.red
+                      : isMediumUsage
+                          ? Colors.orange
+                          : Colors.green,
                 ),
                 minHeight: 8.0,
                 borderRadius: BorderRadius.circular(4.0),
@@ -334,7 +345,11 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                     '浣跨敤鐜? ${usedPercent.toStringAsFixed(1)}%',
                     style: TextStyle(
                       fontSize: 14.0,
-                      color: isHighUsage ? Colors.red : isMediumUsage ? Colors.orange : Colors.green,
+                      color: isHighUsage
+                          ? Colors.red
+                          : isMediumUsage
+                              ? Colors.orange
+                              : Colors.green,
                     ),
                   ),
                   ElevatedButton.icon(
@@ -345,7 +360,8 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
                     icon: const Icon(Icons.info, size: 16),
                     label: const Text('璇︽儏'),
                     style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
                       textStyle: const TextStyle(fontSize: 12),
                       backgroundColor: const Color(0xFF4A90E2),
                       foregroundColor: Colors.white,
@@ -396,7 +412,7 @@ class DiskManagementScreenState extends State<DiskManagementScreen> {
       ),
     );
   }
-  
+
   /// 鏋勫缓璇︾粏淇℃伅鍗＄墖
   Widget _buildDetailCard({
     required String title,

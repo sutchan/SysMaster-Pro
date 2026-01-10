@@ -1,8 +1,8 @@
-// 鏂囦欢: system_cleanup_screen.dart
-// 鐗堟湰: 1.0.1
-// 鏇存柊鏃ユ湡: 2025-12-28 10:30
-// 浣滆€? Sut
-// 鎻忚堪: 绯荤粺娓呯悊灞忓箷缁勪欢锛屾彁渚涚郴缁熷瀮鍦炬枃浠舵壂鎻忓拰娓呯悊鍔熻兘
+// 文件: system_cleanup_screen.dart
+// 版本: 1.0.1
+// 更新日期: 2026-01-10 00:00
+// 作者: Sut
+// 描述: 系统清理页面组件，提供系统垃圾文件检测和清理功能
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -60,7 +60,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = '鍒濆鍖栨竻鐞嗘湇鍔″け璐? $e';
+        _errorMessage = '初始化清理服务失败: $e';
       });
       await _logManager.logError(
           'Failed to initialize cleanup service: $e', 'SystemCleanupScreen');
@@ -71,7 +71,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     setState(() {
       _isScanning = true;
       _scanProgress = 0;
-      _progressMessage = '姝ｅ湪鎵弿鍨冨溇鏂囦欢...';
+      _progressMessage = '正在扫描垃圾文件...';
       _junkFiles = [];
       _scanCompleted = false;
       _errorMessage = null;
@@ -79,8 +79,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     });
 
     try {
-      final junkTypes =
-          JunkType.values.where((type) => type != JunkType.recycleBin).toList();
+      final junkTypes = JunkType.values.where((type) => type != JunkType.recycleBin).toList();
       final junkFiles = await _cleanupService.scanJunkFiles(junkTypes);
       setState(() {
         _junkFiles = junkFiles;
@@ -88,8 +87,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
         _scanCompleted = true;
         _progressMessage = '扫描完成，发现 ${junkFiles.length} 个垃圾文件';
 
-        _selectedTypes =
-            Set.from(JunkType.values.where((t) => t != JunkType.recycleBin));
+        _selectedTypes = Set.from(JunkType.values.where((t) => t != JunkType.recycleBin));
       });
 
       await _logManager.logInfo(
@@ -98,7 +96,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     } catch (e) {
       setState(() {
         _isScanning = false;
-        _errorMessage = '鎵弿澶辫触: $e';
+        _errorMessage = '扫描失败: $e';
       });
       await _logManager.logError(
           'Failed to scan junk files: $e', 'SystemCleanupScreen');
@@ -108,7 +106,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   Future<void> _startCleanup() async {
     if (_selectedTypes.isEmpty) {
       setState(() {
-        _errorMessage = '璇烽€夋嫨瑕佹竻鐞嗙殑鍨冨溇绫诲瀷';
+        _errorMessage = '请选择要清理的垃圾类型';
       });
       return;
     }
@@ -116,18 +114,17 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     setState(() {
       _isCleaning = true;
       _cleanupProgress = 0;
-      _progressMessage = '姝ｅ湪娓呯悊...';
+      _progressMessage = '正在清理...';
       _errorMessage = null;
     });
 
     try {
-      final filesToClean =
-          _junkFiles.where((f) => _selectedTypes.contains(f.type)).toList();
+      final filesToClean = _junkFiles.where((f) => _selectedTypes.contains(f.type)).toList();
       final result = await _cleanupService.cleanupJunkFiles(filesToClean);
 
       setState(() {
         _isCleaning = false;
-        _progressMessage = '娓呯悊瀹屾垚';
+        _progressMessage = '清理完成';
       });
 
       await _logManager.logInfo(
@@ -140,7 +137,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     } catch (e) {
       setState(() {
         _isCleaning = false;
-        _errorMessage = '娓呯悊澶辫触: $e';
+        _errorMessage = '清理失败: $e';
       });
       await _logManager.logError(
           'Failed to cleanup junk files: $e', 'SystemCleanupScreen');
@@ -167,7 +164,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
               ],
               if (result.errors.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                const Text('閿欒淇℃伅:'),
+                const Text('错误信息:'),
                 ...result.errors.take(5).map((e) => Text('- $e',
                     style: TextStyle(color: Colors.red[600], fontSize: 12))),
                 if (result.errors.length > 5) ...[
@@ -181,7 +178,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('纭畾'),
+            child: const Text('确定'),
           ),
         ],
       ),
@@ -205,21 +202,21 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       case JunkType.cacheFiles:
         return '缓存文件';
       case JunkType.logFiles:
-        return '鏃ュ織鏂囦欢';
+        return '日志文件';
       case JunkType.recycleBin:
         return '回收站';
       case JunkType.browserCache:
         return '浏览器缓存';
       case JunkType.windowsUpdateTemp:
-        return '绯荤粺鏇存柊涓存椂鏂囦欢';
+        return '系统更新临时文件';
       case JunkType.appTempFiles:
-        return '搴旂敤绋嬪簭涓存椂鏂囦欢';
+        return '应用程序临时文件';
       case JunkType.diagnosticLogs:
-        return '璇婃柇鏃ュ織';
+        return '诊断日志';
       case JunkType.eventLogs:
-        return '浜嬩欢鏃ュ織';
+        return '事件日志';
       case JunkType.downloadCache:
-        return '涓嬭浇缂撳瓨';
+        return '下载缓存';
     }
   }
 
@@ -290,8 +287,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
 
   void _selectAllTypes() {
     setState(() {
-      _selectedTypes =
-          Set.from(JunkType.values.where((t) => t != JunkType.recycleBin));
+      _selectedTypes = Set.from(JunkType.values.where((t) => t != JunkType.recycleBin));
     });
   }
 
@@ -512,7 +508,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             elevation: isSelected ? 2 : 0,
-            color: isSelected ? typeColor.withValues(alpha: 0.1) : Colors.white,
+            color: isSelected ? typeColor.withAlpha(26) : Colors.white,
             child: InkWell(
               onTap: () => _toggleTypeSelection(type),
               child: Padding(
@@ -540,7 +536,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                             ),
                           ),
                           Text(
-                            '${files.length} 涓枃浠?(${_formatBytes(totalSize)})',
+                            '${files.length} 个文件 (${_formatBytes(totalSize)})',
                             style: TextStyle(
                               color: Colors.grey[600],
                               fontSize: 12,
@@ -550,9 +546,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                       ),
                     ),
                     Icon(
-                      isSelected
-                          ? Icons.check_circle
-                          : Icons.radio_button_unchecked,
+                      isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
                       color: isSelected ? typeColor : Colors.grey[400],
                     ),
                   ],
@@ -599,12 +593,12 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('绯荤粺娓呯悊'),
+        title: const Text('系统清理'),
         actions: [
           IconButton(
             onPressed: _isScanning || _isCleaning ? null : _startScan,
             icon: const Icon(Icons.refresh),
-            tooltip: '閲嶆柊鎵弿',
+            tooltip: '重新扫描',
           ),
         ],
       ),
@@ -635,7 +629,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                       color: Colors.white,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withValues(alpha: 0.2),
+                          color: Colors.grey.withAlpha(32),
                           blurRadius: 4,
                           offset: const Offset(0, -2),
                         ),

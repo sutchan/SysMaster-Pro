@@ -1,8 +1,9 @@
-﻿// 纾佺洏鍒嗘瀽灞忓箷
-// 鏂囦欢鐗堟湰: 1.0.0
-// 鏇存柊鏃ユ湡: 2025-12-27 17:15
-// 浣滆€? Sut
-// 鍔熻兘: 鎻愪緵纾佺洏绌洪棿鍒嗘瀽鍔熻兘锛屽寘鎷鐩樻瑙堛€佺洰褰曞垎鏋愩€佸ぇ鏂囦欢鏌ユ壘鍜岄噸澶嶆枃浠舵娴?import 'package:flutter/material.dart';
+// 磁盘分析页面
+// 文件版本: 1.0.0
+// 更新日期: 2026-01-10 17:15
+// 作者: Sut
+// 功能: 提供磁盘空间分析功能，包括磁盘概览、目录分析、大文件查找和重复文件检测
+import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../services/disk_analyzer_service.dart';
 import '../models/disk_info.dart';
@@ -60,7 +61,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        _showError('鍔犺浇纾佺洏淇℃伅澶辫触: $e');
+        _showError('加载磁盘信息失败: $e');
       }
     }
   }
@@ -78,7 +79,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   Future<void> _findLargeFiles() async {
     setState(() {
       _isAnalyzing = true;
-      _analyzeStatus = '姝ｅ湪鎵弿澶ф枃浠?..';
+      _analyzeStatus = '正在搜索大文件..';
       _analyzeProgress = 0;
     });
 
@@ -102,12 +103,12 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _largeFiles = files;
           _isAnalyzing = false;
         });
-        _showSuccess('鎵惧埌 ${files.length} 涓ぇ鏂囦欢');
+        _showSuccess('找到 ${files.length} 个大文件');
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
-        _showError('鎵弿澶ф枃浠跺け璐? $e');
+        _showError('搜索大文件失败: $e');
       }
     }
   }
@@ -115,7 +116,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   Future<void> _findDuplicateFiles() async {
     setState(() {
       _isAnalyzing = true;
-      _analyzeStatus = '姝ｅ湪鏌ユ壘閲嶅鏂囦欢...';
+      _analyzeStatus = '正在查找重复文件...';
       _analyzeProgress = 0;
     });
 
@@ -138,7 +139,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _duplicateGroups = duplicates;
           _isAnalyzing = false;
         });
-        _showSuccess('鎵惧埌 ${duplicates.length} 缁勯噸澶嶆枃浠?);
+        _showSuccess('找到 ${duplicates.length} 组重复文件');
       }
     } catch (e) {
       if (mounted) {
@@ -174,7 +175,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _fileTypeDistributions = distributions;
           _isAnalyzing = false;
         });
-        _showSuccess('鍒嗘瀽瀹屾垚锛屾壘鍒?${distributions.length} 绉嶆枃浠剁被鍨?);
+        _showSuccess('鍒嗘瀽瀹屾垚锛屾壘鍒?${distributions.length} 绉嶆枃浠剁被鍨?');
       }
     } catch (e) {
       if (mounted) {
@@ -239,7 +240,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           controller: _tabController,
           tabs: const [
             Tab(text: '纾佺洏姒傝'),
-            Tab(text: '澶ф枃浠?),
+            Tab(text: '澶ф枃浠?'),
             Tab(text: '閲嶅鏂囦欢'),
             Tab(text: '鏂囦欢绫诲瀷'),
           ],
@@ -306,7 +307,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         ],
         Expanded(
           child: _disks.isEmpty
-              ? const Center(child: Text('鏈壘鍒扮鐩樹俊鎭?))
+              ? const Center(child: Text('鏈壘鍒扮鐩樹俊鎭?'))
               : ListView.builder(
                   itemCount: _disks.length,
                   itemBuilder: (context, index) {
@@ -434,7 +435,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               ElevatedButton.icon(
                 onPressed: _isAnalyzing ? null : _findLargeFiles,
                 icon: const Icon(Icons.search),
-                label: const Text('鎵弿澶ф枃浠?),
+                label: const Text('鎵弿澶ф枃浠?'),
               ),
             ],
           ),
@@ -456,7 +457,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                     children: const [
                       Icon(Icons.file_copy, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('鐐瑰嚮鎵弿鎸夐挳鏌ユ壘澶т簬10MB鐨勬枃浠?,
+                      Text('鐐瑰嚮鎵弿鎸夐挳鏌ユ壘澶т簬10MB鐨勬枃浠?',
                           style: TextStyle(color: Colors.grey)),
                     ],
                   ),
@@ -627,7 +628,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                         fontWeight: FontWeight.bold),
                                   ),
                                   Text(
-                                    '${distribution.count} 涓枃浠?,
+                                    '${distribution.count} 涓枃浠?',
                                     style: const TextStyle(
                                         fontSize: 12, color: Colors.grey),
                                   ),
@@ -681,4 +682,3 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
     }
   }
 }
-

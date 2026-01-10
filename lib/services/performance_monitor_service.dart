@@ -77,7 +77,8 @@ class PerformanceMonitorService {
     final metricsToCheck = ['cpuUsage', 'memoryUsage', 'diskUsage'];
     for (final metric in metricsToCheck) {
       // 纭繚鎸囨爣瀛樺湪涓斾负鏁板瓧
-      if (!_lastPerformanceData!.containsKey(metric) || !newData.containsKey(metric)) {
+      if (!_lastPerformanceData!.containsKey(metric) ||
+          !newData.containsKey(metric)) {
         return true; // 鎸囨爣涓嶅瓨鍦紝鍙戦€佹暟鎹?
       }
 
@@ -114,7 +115,8 @@ class PerformanceMonitorService {
 
     // 骞冲彴鐗瑰畾瀹炵幇
     if (Platform.isWindows) {
-      // 骞惰鑾峰彇CPU浣跨敤鐜?      futures.add(() async {
+      // 并发获取CPU使用率
+      futures.add(Future<void>(() async {
         try {
           final cpuResult = await Process.run(
               'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list']);
@@ -130,10 +132,10 @@ class PerformanceMonitorService {
         } catch (e) {
           data['cpuUsage'] = 0.0;
         }
-      }());
+      }));
 
-      // 骞惰鑾峰彇鍐呭瓨浣跨敤鎯呭喌
-      futures.add(() async {
+      // 并发获取内存使用情况
+      futures.add(Future<void>(() async {
         try {
           final memResult = await Process.run('wmic', [
             'OS',
@@ -162,10 +164,10 @@ class PerformanceMonitorService {
         } catch (e) {
           data['memoryUsage'] = 0.0;
         }
-      }());
+      }));
 
-      // 骞惰鑾峰彇纾佺洏浣跨敤鎯呭喌
-      futures.add(() async {
+      // 并发获取磁盘使用情况
+      futures.add(Future<void>(() async {
         try {
           final diskResult = await Process.run('wmic', [
             'logicaldisk',
@@ -196,7 +198,7 @@ class PerformanceMonitorService {
         } catch (e) {
           data['diskUsage'] = 0.0;
         }
-      }());
+      }));
     } else {
       // 闈濿indows骞冲彴榛樿瀹炵幇
       data['cpuUsage'] = 0.0;
@@ -204,8 +206,8 @@ class PerformanceMonitorService {
       data['diskUsage'] = 0.0;
     }
 
-    // 骞惰鑾峰彇缃戠粶閫熷害
-    futures.add(() async {
+    // 并发获取网络速度
+    futures.add(Future<void>(() async {
       try {
         final networkMonitor = NetworkMonitorService();
         final networkSpeed = await networkMonitor.getNetworkSpeed();
@@ -215,7 +217,7 @@ class PerformanceMonitorService {
         data['uploadSpeed'] = 0.0;
         data['downloadSpeed'] = 0.0;
       }
-    }());
+    }));
 
     // 绛夊緟鎵€鏈夊苟琛屼换鍔″畬鎴?    await Future.wait(futures);
 
@@ -229,4 +231,3 @@ class PerformanceMonitorService {
     _performanceController.close();
   }
 }
-

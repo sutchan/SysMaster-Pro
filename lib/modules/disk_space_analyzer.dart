@@ -1,8 +1,8 @@
-// 纾佺洏绌洪棿鍒嗘瀽妯″潡
-// 鏂囦欢鐗堟湰: 1.0.13
-// 鏇存柊鏃ユ湡: 2025-12-18
-// 浣滆€? Sut
-// 鍔熻兘: 鍒嗘瀽鍜岀鐞嗙鐩樼┖闂?
+// 磁盘空间分析模块
+// 文件版本: 1.0.13
+// 更新日期: 2026-01-10 10:00
+// 作者: Sut
+// 功能: 分析和管理磁盘空间
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
@@ -30,11 +30,11 @@ class DiskSpaceAnalyzer {
         'Getting disk information...', 'DiskSpaceAnalyzer');
 
     if (simulate) {
-      // 妯℃嫙杩斿洖纾佺洏鍒楄〃
+      // 模拟返回磁盘列表
       return [
         DiskInfo(
           driveLetter: 'C:',
-          name: '绯荤粺鐩?',
+          name: '系统盘',
           fileSystem: 'NTFS',
           totalSize: 1000000000000, // 1TB
           usedSize: 500000000000,   // 500GB
@@ -42,7 +42,7 @@ class DiskSpaceAnalyzer {
         ),
         DiskInfo(
           driveLetter: 'D:',
-          name: '鏁版嵁鐩?',
+          name: '数据盘',
           fileSystem: 'NTFS',
           totalSize: 2000000000000, // 2TB
           usedSize: 1000000000000,  // 1TB
@@ -329,4 +329,3 @@ class DiskSpaceAnalyzer {
         'Disk space analyzer closed successfully', 'DiskSpaceAnalyzer');
   }
 }
-

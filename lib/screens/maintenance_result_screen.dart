@@ -1,4 +1,4 @@
-﻿// 缁存姢缁撴灉灞忓箷
+// 缁存姢缁撴灉灞忓箷
 // 鏂囦欢鐗堟湰: 1.0.0
 // 鏇存柊鏃ユ湡: 2025-12-27 17:45
 // 浣滆€? Sut
@@ -165,7 +165,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
 
     try {
       await _resultManager.deleteResult(resultId);
-      _showSuccess('缁撴灉宸插垹闄?);
+      _showSuccess('缁撴灉宸插垹闄?');
+
       _loadResults();
     } catch (e) {
       _showError('鍒犻櫎澶辫触: $e');
@@ -319,7 +320,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildSummaryItem(
-                    Icons.task_alt, '鎬讳换鍔?, '${_result!.taskResults.length}'),
+                    Icons.task_alt, '鎬讳换鍔?', '${_result!.taskResults.length}'),
                 _buildSummaryItem(Icons.check_circle, '鎴愬姛',
                     '${_result!.taskResults.where((t) => t.status == TaskStatus.success).length}'),
                 _buildSummaryItem(Icons.warning, '璀﹀憡',

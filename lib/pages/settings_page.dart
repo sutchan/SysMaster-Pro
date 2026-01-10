@@ -1,8 +1,8 @@
-﻿// 鏂囦欢鍚? settings_page.dart
-// 鐗堟湰: 1.0.13
-// 鏇存柊鏃ユ湡: 2025-12-29
-// 浣滆€? Sut
-// 鎻忚堪: SysMaster-Pro 璁剧疆椤甸潰锛屽寘鍚畬鏁寸殑绯荤粺璁剧疆鍔熻兘
+// 文件名: settings_page.dart
+// 版本: 1.0.13
+// 更新日期: 2026-01-10
+// 作者: Sut
+// 描述: SysMaster-Pro 设置页面，包含完整的系统设置功能
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
@@ -31,7 +31,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('璁剧疆'),
+        title: const Text('设置'),
         elevation: 0,
       ),
       body: Row(
@@ -43,15 +43,15 @@ class _SettingsPageState extends State<SettingsPage> {
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
               child: ListView(
                 children: [
-                  _buildCategoryItem('navigation', '瀵艰埅瀹氬埗', Icons.menu),
-                  _buildCategoryItem('appearance', '澶栬璁剧疆', Icons.color_lens),
+                  _buildCategoryItem('navigation', '导航定制', Icons.menu),
+                  _buildCategoryItem('appearance', '外观设置', Icons.color_lens),
                   _buildCategoryItem(
-                      'behavior', '琛屼负璁剧疆', Icons.settings_applications),
-                  _buildCategoryItem('performance', '鎬ц兘璁剧疆', Icons.speed),
+                      'behavior', '行为设置', Icons.settings_applications),
+                  _buildCategoryItem('performance', '性能设置', Icons.speed),
                   _buildCategoryItem(
-                      'notifications', '閫氱煡璁剧疆', Icons.notifications),
-                  _buildCategoryItem('logging', '鏃ュ織璁剧疆', Icons.list_alt),
-                  _buildCategoryItem('advanced', '楂樼骇璁剧疆', Icons.tune),
+                      'notifications', '通知设置', Icons.notifications),
+                  _buildCategoryItem('logging', '日志设置', Icons.list_alt),
+                  _buildCategoryItem('advanced', '高级设置', Icons.tune),
                 ],
               ),
             ),
@@ -112,7 +112,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '宸︿晶宸ュ叿鑿滃崟瀹氬埗',
+          '左侧工具栏定制',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
@@ -124,11 +124,11 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '瀵艰埅椤圭鐞?,
+                  '导航菜单配置',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
-                const Text('鍕鹃€夎鏄剧ず鐨勫鑸」锛屾嫋鍔ㄨ皟鏁撮『搴?),
+                const Text('选择要显示的菜单项，拖拽调整排序'),
                 const SizedBox(height: 16),
                 _buildNavigationItemsList(),
                 const SizedBox(height: 24),
@@ -190,14 +190,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('閲嶇疆榛樿'),
+          child: const Text('重置默认'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveNavigation();
           },
-          child: const Text('淇濆瓨璁剧疆'),
+          child: const Text('保存设置'),
         ),
       ],
     );
@@ -209,7 +209,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '澶栬璁剧疆',
+          '外观设置',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
@@ -223,7 +223,7 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '涓婚妯″紡',
+                  '主题模式',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
@@ -243,7 +243,7 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '璇█璁剧疆',
+                  '语言设置',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
@@ -263,15 +263,15 @@ class _SettingsPageState extends State<SettingsPage> {
   // 鏋勫缓涓婚妯″紡閫夐」
   Widget _buildThemeModeOptions() {
     final themeOptions = [
-      {'value': 'light', 'label': '娴呰壊妯″紡', 'icon': Icons.wb_sunny_outlined},
+      {'value': 'light', 'label': '浅色模式', 'icon': Icons.wb_sunny_outlined},
       {
         'value': 'dark',
-        'label': '娣辫壊妯″紡',
+        'label': '深色模式',
         'icon': Icons.nightlight_round_outlined
       },
       {
         'value': 'system',
-        'label': '璺熼殢绯荤粺',
+        'label': '跟随系统',
         'icon': Icons.settings_system_daydream_outlined
       },
     ];
@@ -319,7 +319,7 @@ class _SettingsPageState extends State<SettingsPage> {
   // 鏋勫缓璇█閫夐」
   Widget _buildLanguageOptions() {
     final languageOptions = [
-      {'value': 'zh', 'label': '涓枃', 'icon': Icons.language},
+      {'value': 'zh', 'label': '中文', 'icon': Icons.language},
       {'value': 'en', 'label': 'English', 'icon': Icons.language},
     ];
 
@@ -434,7 +434,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '琛屼负璁剧疆',
+          '行为设置',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
@@ -448,14 +448,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '鍩虹琛屼负',
+                  '核心行为',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 鑷姩鍚姩寮€鍏?                SwitchListTile(
-                  title: const Text('寮€鏈鸿嚜鍔ㄥ惎鍔?),
-                  subtitle: const Text('璁剧疆搴旂敤鏄惁鍦ㄧ郴缁熷惎鍔ㄦ椂鑷姩杩愯'),
+                // 自动启动设置
+                SwitchListTile(
+                  title: const Text('开机自动启动'),
+                  subtitle: const Text('设置应用是否在系统启动时自动运行'),
                   value: _currentSettings.autoStart,
                   onChanged: (value) {
                     setState(() {
@@ -466,9 +467,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 瀹炴椂鐩戞帶寮€鍏?                SwitchListTile(
-                  title: const Text('瀹炴椂鐩戞帶绯荤粺鐘舵€?),
-                  subtitle: const Text('鎸佺画鐩戞帶绯荤粺鎬ц兘鎸囨爣'),
+                // 实时监控设置
+                SwitchListTile(
+                  title: const Text('实时监控系统状态'),
+                  subtitle: const Text('持续监控系统性能指标'),
                   value: _currentSettings.realTimeMonitoring,
                   onChanged: (value) {
                     setState(() {
@@ -479,9 +481,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 鎬ц兘鎻愮ず寮€鍏?                SwitchListTile(
-                  title: const Text('鏄剧ず鎬ц兘浼樺寲鎻愮ず'),
-                  subtitle: const Text('褰撶郴缁熸€ц兘涓嬮檷鏃舵樉绀轰紭鍖栧缓璁?),
+                // 性能提示设置
+                SwitchListTile(
+                  title: const Text('显示性能优化提示'),
+                  subtitle: const Text('当系统性能下降时显示优化建议'),
                   value: _currentSettings.performanceTipsEnabled,
                   onChanged: (value) {
                     setState(() {
@@ -506,14 +509,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '鑷姩娓呯悊璁剧疆',
+                  '自动清理设置',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 鑷姩娓呯悊寮€鍏?                SwitchListTile(
-                  title: const Text('鍚敤鑷姩娓呯悊'),
-                  subtitle: const Text('瀹氭湡娓呯悊绯荤粺鍨冨溇鏂囦欢'),
+                // 自动清理启用设置
+                SwitchListTile(
+                  title: const Text('启用自动清理'),
+                  subtitle: const Text('定期清理系统临时文件'),
                   value: _currentSettings.autoCleanupEnabled,
                   onChanged: (value) {
                     setState(() {
@@ -524,12 +528,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 娓呯悊闂撮殧璁剧疆
+                // 清理间隔设置
                 if (_currentSettings.autoCleanupEnabled) ...[
                   const SizedBox(height: 8),
                   ListTile(
-                    title: const Text('娓呯悊闂撮殧'),
-                    subtitle: const Text('璁剧疆鑷姩娓呯悊鐨勬椂闂撮棿闅旓紙澶╋級'),
+                    title: const Text('清理间隔'),
+                    subtitle: const Text('设置自动清理的时间间隔(天)'),
                     trailing: SizedBox(
                       width: 150,
                       child: Row(
@@ -549,9 +553,9 @@ class _SettingsPageState extends State<SettingsPage> {
                             },
                           ),
                           Text(
-                            '${_currentSettings.autoCleanupInterval} 澶?,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
+                              '${_currentSettings.autoCleanupInterval} 天',
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
                           IconButton(
                             icon: const Icon(Icons.add),
                             onPressed: () {
@@ -656,7 +660,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '鎬ц兘璁剧疆',
+          '性能设置',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
@@ -670,33 +674,33 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '鐩戞帶璁剧疆',
+                  '监控设置',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 鐩戞帶鏇存柊棰戠巼
+                // 监控更新频率
                 ListTile(
-                  title: const Text('鐩戞帶鏇存柊棰戠巼'),
-                  subtitle: const Text('璁剧疆绯荤粺鎬ц兘鏁版嵁鐨勫埛鏂伴鐜?),
+                  title: const Text('监控更新频率'),
+                  subtitle: const Text('设置系统性能数据的刷新频率'),
                   trailing: DropdownButton<String>(
                     value: '1', // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                     items: [
                       DropdownMenuItem(
                         value: '0.5',
-                        child: Text('0.5绉?),
+                        child: Text('0.5秒'),
                       ),
                       DropdownMenuItem(
                         value: '1',
-                        child: Text('1绉?),
+                        child: Text('1秒'),
                       ),
                       DropdownMenuItem(
                         value: '2',
-                        child: Text('2绉?),
+                        child: Text('2秒'),
                       ),
                       DropdownMenuItem(
                         value: '5',
-                        child: Text('5绉?),
+                        child: Text('5秒'),
                       ),
                     ],
                     onChanged: (value) {
@@ -705,16 +709,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
 
-                // 璧勬簮浣跨敤闃堝€?                const SizedBox(height: 16),
+                // 资源使用阈值
+                const SizedBox(height: 16),
                 Text(
-                  '璧勬簮浣跨敤闃堝€?,
+                  '资源使用阈值',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
 
-                // CPU闃堝€?                ListTile(
-                  title: const Text('CPU浣跨敤鐜囪鍛婇槇鍊?),
-                  subtitle: const Text('瓒呰繃姝ょ櫨鍒嗘瘮鏃舵樉绀鸿鍛?),
+                // CPU阈值
+                ListTile(
+                  title: const Text('CPU使用率警告阈值'),
+                  subtitle: const Text('超过此百分比时显示警告'),
                   trailing: SizedBox(
                     width: 150,
                     child: Row(
@@ -738,9 +744,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
 
-                // 鍐呭瓨闃堝€?                ListTile(
-                  title: const Text('鍐呭瓨浣跨敤鐜囪鍛婇槇鍊?),
-                  subtitle: const Text('瓒呰繃姝ょ櫨鍒嗘瘮鏃舵樉绀鸿鍛?),
+                // 内存阈值
+                ListTile(
+                  title: const Text('内存使用率警告阈值'),
+                  subtitle: const Text('超过此百分比时显示警告'),
                   trailing: SizedBox(
                     width: 150,
                     child: Row(
@@ -778,14 +785,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '浼樺寲鍋忓ソ',
+                  '优化建议',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 鑷姩浼樺寲寮€鍏?                SwitchListTile(
-                  title: const Text('鍚敤鏅鸿兘浼樺寲寤鸿'),
-                  subtitle: const Text('鏍规嵁绯荤粺鐘舵€佽嚜鍔ㄦ彁渚涗紭鍖栧缓璁?),
+                // 自动优化设置
+                SwitchListTile(
+                  title: const Text('启用智能优化建议'),
+                  subtitle: const Text('根据系统状态自动提供优化建议'),
                   value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                   onChanged: (value) {
                     // 杩欓噷鍙互娣诲姞鑷姩浼樺寲寮€鍏抽€昏緫
@@ -793,24 +801,24 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 浼樺寲妯″紡
+                // 优化模式
                 ListTile(
-                  title: const Text('浼樺寲妯″紡'),
-                  subtitle: const Text('閫夋嫨浼樺寲绛栫暐'),
+                  title: const Text('优化模式'),
+                  subtitle: const Text('选择优化策略'),
                   trailing: DropdownButton<String>(
                     value: 'balanced', // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                     items: [
                       DropdownMenuItem(
                         value: 'performance',
-                        child: Text('鎬ц兘浼樺厛'),
+                        child: Text('性能优先'),
                       ),
                       DropdownMenuItem(
                         value: 'balanced',
-                        child: Text('骞宠　妯″紡'),
+                        child: Text('平衡模式'),
                       ),
                       DropdownMenuItem(
                         value: 'power_saving',
-                        child: Text('鑺傝兘妯″紡'),
+                        child: Text('节能模式'),
                       ),
                     ],
                     onChanged: (value) {
@@ -896,7 +904,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '閫氱煡璁剧疆',
+          '通知设置',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
@@ -909,14 +917,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '閫氱煡绠＄悊',
+                  '通知管理',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 鎬诲紑鍏?                SwitchListTile(
-                  title: const Text('鍚敤閫氱煡'),
-                  subtitle: const Text('鎺у埗搴旂敤鏄惁鍙戦€侀€氱煡'),
+                // 全局启用
+                SwitchListTile(
+                  title: const Text('启用通知'),
+                  subtitle: const Text('控制应用是否发送通知'),
                   value: _currentSettings.notificationsEnabled,
                   onChanged: (value) {
                     setState(() {
@@ -942,15 +951,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '閫氱煡绫诲瀷',
+                    '通知类型',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
 
-                  // 绯荤粺璀︽姤
+                  // 系统警告
                   SwitchListTile(
-                    title: const Text('绯荤粺璀︽姤'),
-                    subtitle: const Text('绯荤粺璧勬簮浣跨敤寮傚父鏃跺彂閫佽鎶?),
+                    title: const Text('系统警告'),
+                    subtitle: const Text('系统资源使用异常时发送通知'),
                     value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                     onChanged: (value) {
                       // 杩欓噷鍙互娣诲姞绯荤粺璀︽姤寮€鍏抽€昏緫
@@ -958,10 +967,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
 
-                  // 浼樺寲寤鸿
+                  // 优化建议
                   SwitchListTile(
-                    title: const Text('浼樺寲寤鸿'),
-                    subtitle: const Text('鎻愪緵绯荤粺浼樺寲寤鸿'),
+                    title: const Text('优化建议'),
+                    subtitle: const Text('提供系统优化建议'),
                     value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                     onChanged: (value) {
                       // 杩欓噷鍙互娣诲姞浼樺寲寤鸿寮€鍏抽€昏緫
@@ -969,10 +978,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
 
-                  // 鏇存柊閫氱煡
+                  // 更新通知
                   SwitchListTile(
-                    title: const Text('鏇存柊閫氱煡'),
-                    subtitle: const Text('鏈夋柊鐗堟湰鍙敤鏃堕€氱煡'),
+                    title: const Text('更新通知'),
+                    subtitle: const Text('有新版本可用时通知'),
                     value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                     onChanged: (value) {
                       // 杩欓噷鍙互娣诲姞鏇存柊閫氱煡寮€鍏抽€昏緫
@@ -980,10 +989,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
 
-                  // 娓呯悊瀹屾垚閫氱煡
+                  // 清理完成通知
                   SwitchListTile(
-                    title: const Text('娓呯悊瀹屾垚閫氱煡'),
-                    subtitle: const Text('鑷姩娓呯悊瀹屾垚鍚庡彂閫侀€氱煡'),
+                    title: const Text('清理完成通知'),
+                    subtitle: const Text('自动清理完成后发送通知'),
                     value: true, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                     onChanged: (value) {
                       // 杩欓噷鍙互娣诲姞娓呯悊瀹屾垚閫氱煡寮€鍏抽€昏緫
@@ -1073,7 +1082,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '鏃ュ織璁剧疆',
+          '日志设置',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
@@ -1087,14 +1096,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '鏃ュ織绠＄悊',
+                  '日志管理',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 鏃ュ織寮€鍏?                SwitchListTile(
-                  title: const Text('鍚敤鏃ュ織璁板綍'),
-                  subtitle: const Text('璁板綍搴旂敤杩愯鏃ュ織'),
+                // 日志启用
+                SwitchListTile(
+                  title: const Text('启用日志记录'),
+                  subtitle: const Text('记录应用运行日志'),
                   value: _currentSettings.loggingEnabled,
                   onChanged: (value) {
                     setState(() {
@@ -1105,12 +1115,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 鏃ュ織绾у埆璁剧疆
+                // 日志级别设置
                 if (_currentSettings.loggingEnabled) ...[
                   const SizedBox(height: 8),
                   ListTile(
-                    title: const Text('鏃ュ織绾у埆'),
-                    subtitle: const Text('璁剧疆鏃ュ織璁板綍鐨勮缁嗙▼搴?),
+                    title: const Text('日志级别'),
+                    subtitle: const Text('设置日志记录的详细程度'),
                     trailing: DropdownButton<String>(
                       value: _currentSettings.logLevel,
                       items: [
@@ -1160,15 +1170,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '鏃ュ織瀛樺偍',
+                    '日志保存',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
 
-                  // 鏃ュ織淇濆瓨澶╂暟
+                  // 日志保存天数
                   ListTile(
-                    title: const Text('鏃ュ織淇濆瓨澶╂暟'),
-                    subtitle: const Text('璁剧疆鏃ュ織鏂囦欢鐨勪繚瀛樻椂闀?),
+                    title: const Text('日志保存天数'),
+                    subtitle: const Text('设置日志文件的保存时间'),
                     trailing: SizedBox(
                       width: 150,
                       child: Row(
@@ -1180,7 +1190,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               // 杩欓噷鍙互娣诲姞淇濆瓨澶╂暟淇敼閫昏緫
                             },
                           ),
-                          const Text('7 澶?),
+                          const Text('7 天'),
                           IconButton(
                             icon: const Icon(Icons.add),
                             onPressed: () {
@@ -1192,10 +1202,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
 
-                  // 鏃ュ織鏂囦欢澶у皬闄愬埗
+                  // 单个日志大小限制
                   ListTile(
-                    title: const Text('鍗曚釜鏃ュ織澶у皬闄愬埗'),
-                    subtitle: const Text('璁剧疆鍗曚釜鏃ュ織鏂囦欢鐨勬渶澶уぇ灏?),
+                    title: const Text('单个日志大小限制'),
+                    subtitle: const Text('设置单个日志文件的最大大小'),
                     trailing: DropdownButton<String>(
                       value: '10MB', // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                       items: [
@@ -1321,7 +1331,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '楂樼骇璁剧疆',
+          '高级设置',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
@@ -1335,14 +1345,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '寮€鍙戣€呴€夐」',
+                  '开发者选项',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 寮€鍙戣€呮ā寮忓紑鍏?                SwitchListTile(
-                  title: const Text('鍚敤寮€鍙戣€呮ā寮?),
-                  subtitle: const Text('鏄剧ず楂樼骇璋冭瘯閫夐」'),
+                // 开发者模式启用
+                SwitchListTile(
+                  title: const Text('启用开发者模式'),
+                  subtitle: const Text('显示高级调试选项'),
                   value: false, // 榛樿鍊硷紝鍚庣画鍙墿灞曚负鍙厤缃」
                   onChanged: (value) {
                     // 杩欓噷鍙互娣诲姞寮€鍙戣€呮ā寮忓紑鍏抽€昏緫
@@ -1364,15 +1375,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '鏁版嵁绠＄悊',
+                  '数据管理',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 澶囦唤鏁版嵁
+                // 导出数据
                 ListTile(
-                  title: const Text('澶囦唤璁剧疆鏁版嵁'),
-                  subtitle: const Text('灏嗗綋鍓嶈缃繚瀛樺埌鏂囦欢'),
+                  title: const Text('导出设置数据'),
+                  subtitle: const Text('将当前设置保存到文件'),
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () {
                     // 杩欓噷鍙互娣诲姞澶囦唤鏁版嵁閫昏緫
@@ -1382,10 +1393,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   },
                 ),
 
-                // 鎭㈠鏁版嵁
+                // 恢复数据
                 ListTile(
-                  title: const Text('鎭㈠璁剧疆鏁版嵁'),
-                  subtitle: const Text('浠庢枃浠舵仮澶嶈缃?),
+                  title: const Text('恢复设置数据'),
+                  subtitle: const Text('从文件恢复设置'),
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () {
                     // 杩欓噷鍙互娣诲姞鎭㈠鏁版嵁閫昏緫
@@ -1395,9 +1406,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   },
                 ),
 
-                // 娓呴櫎鎵€鏈夋暟鎹?                ListTile(
-                  title: const Text('娓呴櫎鎵€鏈夋暟鎹?),
-                  subtitle: const Text('鍒犻櫎鎵€鏈夊簲鐢ㄦ暟鎹紝鎭㈠鍒板垵濮嬬姸鎬?),
+                // 删除所有数据
+                ListTile(
+                  title: const Text('删除所有数据'),
+                  subtitle: const Text('删除所有应用数据，恢复到初始状态'),
                   trailing: const Icon(Icons.delete_outline),
                   textColor: Colors.red,
                   onTap: () {
@@ -1447,20 +1459,22 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '搴旂敤淇℃伅',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                    '应用信息',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 const SizedBox(height: 16),
 
-                // 鐗堟湰淇℃伅
+                // 版本信息
                 ListTile(
-                  title: const Text('鐗堟湰鍙?),
-                  subtitle: const Text('1.0.0'), // 鍚庣画鍙粠閰嶇疆涓幏鍙?                  trailing: const Icon(Icons.info_outline),
+                  title: const Text('版本号'),
+                  subtitle: const Text('1.0.0'), // 后续可从配置中获取
+                  trailing: const Icon(Icons.info_outline),
                 ),
 
-                // 妫€鏌ユ洿鏂?                ListTile(
-                  title: const Text('妫€鏌ユ洿鏂?),
-                  subtitle: const Text('妫€鏌ユ槸鍚︽湁鏂扮増鏈彲鐢?),
+                // 检查更新
+                ListTile(
+                  title: const Text('检查更新'),
+                  subtitle: const Text('检查是否有新版本可用'),
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () {
                     // 杩欓噷鍙互娣诲姞妫€鏌ユ洿鏂伴€昏緫
@@ -1550,11 +1564,12 @@ class _SettingsPageState extends State<SettingsPage> {
   void _saveAdvanced() {
     // 杩欓噷鍙互娣诲姞淇濆瓨閫昏緫
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('楂樼骇璁剧疆宸蹭繚瀛?)),
+      const SnackBar(content: Text('楂樼骇璁剧疆宸蹭繚瀛?')),
     );
   }
 
-  // 鏇存柊瀵艰埅椤?  void _updateNavigationItem(NavigationItem updatedItem) {
+  // 鏇存柊瀵艰埅椤电爜
+  void _updateNavigationItem(NavigationItem updatedItem) {
     final updatedItems = _currentSettings.navigationItems.map((item) {
       if (item.id == updatedItem.id) {
         return updatedItem;
@@ -1574,7 +1589,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('閲嶇疆瀵艰埅鑿滃崟'),
-        content: const Text('纭畾瑕佸皢瀵艰埅鑿滃崟鎭㈠涓洪粯璁よ缃悧锛?),
+        content: const Text('纭畾瑕佸皢瀵艰埅鑿滃崟鎭㈠涓洪粯璁よ缃悧锛?'),
         actions: [
           TextButton(
             onPressed: () {
@@ -1602,7 +1617,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void _saveNavigation() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('瀵艰埅璁剧疆宸蹭繚瀛?)),
+      const SnackBar(content: Text('瀵艰埅璁剧疆宸蹭繚瀛?')),
     );
   }
 }

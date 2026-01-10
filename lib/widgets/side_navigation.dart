@@ -4,8 +4,6 @@
 // 作者: Sut
 // 描述: 侧边导航组件，提供应用程序的主要导航功能
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../providers/settings_provider.dart';
 import '../utils/theme_utils.dart';
 import '../models/settings.dart';
 
@@ -35,13 +33,17 @@ class _SideNavigationState extends State<SideNavigation> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final appSettings = settingsProvider.settings;
-    // 过滤可见的导航项并按页码排序
-    List<NavigationItem> navigationItems = appSettings.navigationItems
-        .where((item) => item.visible)
-        .toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
+    // 默认导航项列表
+    List<NavigationItem> navigationItems = [
+      NavigationItem(id: 'dashboard', title: '仪表盘', icon: Icons.dashboard, route: '/dashboard', order: 1, visible: true),
+      NavigationItem(id: 'system-info', title: '系统信息', icon: Icons.computer, route: '/system-info', order: 2, visible: true),
+      NavigationItem(id: 'memory-optimizer', title: '内存优化', icon: Icons.memory, route: '/memory-optimizer', order: 3, visible: true),
+      NavigationItem(id: 'disk-analyzer', title: '磁盘分析', icon: Icons.storage, route: '/disk-analyzer', order: 4, visible: true),
+      NavigationItem(id: 'process-manager', title: '进程管理', icon: Icons.settings_suggest, route: '/process-manager', order: 5, visible: true),
+      NavigationItem(id: 'system-cleanup', title: '系统清理', icon: Icons.cleaning_services, route: '/system-cleanup', order: 6, visible: true),
+      NavigationItem(id: 'network-monitor', title: '网络监控', icon: Icons.network_check, route: '/network-monitor', order: 7, visible: true),
+      NavigationItem(id: 'system-optimization', title: '系统优化', icon: Icons.tune, route: '/system-optimization', order: 8, visible: true),
+    ];
 
     // 侧边导航栏宽度，折叠时60px，展开时240px
     final navWidth = _isCollapsed ? 60.0 : 240.0;

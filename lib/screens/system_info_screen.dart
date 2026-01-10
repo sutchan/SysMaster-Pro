@@ -1,8 +1,8 @@
-// 绯荤粺淇℃伅灞忓箷
-// 鏂囦欢鐗堟湰: 1.0.0
-// 鏇存柊鏃ユ湡: 2025-12-27 17:30
-// 浣滆€? Sut
-// 鍔熻兘: 灞曠ず绯荤粺璇︾粏淇℃伅锛屽寘鎷珻PU銆佸唴瀛樸€佺鐩樸€佷富鏉裤€佹樉鍗°€佺綉缁滈€傞厤鍣ㄧ瓑
+// 系统信息页面
+// 文件版本: 1.0.0
+// 更新日期: 2026-01-10 00:00
+// 作者: Sut
+// 功能: 显示系统详细信息，包括CPU、内存、磁盘、主板、显卡、网络适配器等
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';
@@ -78,7 +78,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        _showError('鍔犺浇绯荤粺淇℃伅澶辫触: $e');
+        _showError('加载系统信息失败: $e');
       }
     }
   }
@@ -98,11 +98,11 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   String _getStatusColor(String status) {
     switch (status) {
       case 'normal':
-        return '姝ｅ父';
+        return '正常';
       case 'warning':
-        return '璀﹀憡';
+        return '警告';
       case 'high':
-        return '杩囬珮';
+        return '过高';
       default:
         return status;
     }
@@ -125,11 +125,11 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('绯荤粺淇℃伅'),
+        title: const Text('系统信息'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: '鍒锋柊',
+            tooltip: '刷新',
             onPressed: _isRefreshing
                 ? null
                 : () async {
@@ -145,14 +145,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           controller: _tabController,
           isScrollable: true,
           tabs: const [
-            Tab(text: '姒傝'),
+            Tab(text: '概览'),
             Tab(text: 'CPU'),
-            Tab(text: '鍐呭瓨'),
-            Tab(text: '纾佺洏'),
-            Tab(text: '涓绘澘'),
-            Tab(text: '鏄惧崱'),
-            Tab(text: '缃戠粶'),
-            Tab(text: '杞欢'),
+            Tab(text: '内存'),
+            Tab(text: '磁盘'),
+            Tab(text: '主板'),
+            Tab(text: '显卡'),
+            Tab(text: '网络'),
+            Tab(text: '软件'),
           ],
         ),
       ),
@@ -176,7 +176,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildOverviewTab() {
     if (_overview == null) {
-      return const Center(child: Text('鏆傛棤鏁版嵁'));
+      return const Center(child: Text('无数据'));
     }
 
     return ListView(
@@ -185,17 +185,17 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         _buildHealthStatusCard(),
         const SizedBox(height: 16),
         _buildInfoCard(
-          '绯荤粺淇℃伅',
+          '系统信息',
           Icons.computer,
           [
-            _buildInfoRow('鎿嶄綔绯荤粺', _overview!.osName),
-            _buildInfoRow('鐗堟湰', _overview!.osVersion),
-            _buildInfoRow('鏋舵瀯', _overview!.architecture),
-            _buildInfoRow('鏋勫缓鍙帮紝', _overview!.buildNumber),
-            _buildInfoRow('璁＄畻鏈哄悕', _overview!.computerName),
-            _buildInfoRow('褰撳墠鐢ㄦ埛', _overview!.currentUser),
-            _buildInfoRow('杩愯鏃堕棿', _overview!.uptime),
-            _buildInfoRow('璁惧绫诲瀷', _overview!.isLaptop ? '绗旇鏈數鑴帮紝' : '鍙板紡鏈帮紝'),
+            _buildInfoRow('操作系统', _overview!.osName),
+            _buildInfoRow('版本', _overview!.osVersion),
+            _buildInfoRow('架构', _overview!.architecture),
+            _buildInfoRow('构建号', _overview!.buildNumber),
+            _buildInfoRow('计算机名', _overview!.computerName),
+            _buildInfoRow('当前用户', _overview!.currentUser),
+            _buildInfoRow('运行时间', _overview!.uptime),
+            _buildInfoRow('设备类型', _overview!.isLaptop ? '笔记本电脑' : '台式电脑'),
           ],
         ),
       ],
@@ -215,7 +215,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
               children: [
                 const Icon(Icons.health_and_safety, color: Colors.blue, size: 28),
                 const SizedBox(width: 12),
-                const Text('绯荤粺鍋ュ悍鐘舵€?,
+                const Text('系统健康状态',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const Spacer(),
                 CircleAvatar(
@@ -234,16 +234,16 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildStatusIndicator('CPU', _healthStatus!.cpuStatus),
-                _buildStatusIndicator('鍐呭瓨', _healthStatus!.memoryStatus),
-                _buildStatusIndicator('纾佺洏', _healthStatus!.diskStatus),
-                _buildStatusIndicator('缃戠粶', _healthStatus!.networkStatus),
+                _buildStatusIndicator('内存', _healthStatus!.memoryStatus),
+                _buildStatusIndicator('磁盘', _healthStatus!.diskStatus),
+                _buildStatusIndicator('网络', _healthStatus!.networkStatus),
               ],
             ),
             if (_healthStatus!.healthSuggestions.isNotEmpty) ...[
               const SizedBox(height: 16),
               const Divider(),
               const SizedBox(height: 8),
-              const Text('浼樺寲寤鸿', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text('优化建议', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               ..._healthStatus!.healthSuggestions.map((suggestion) {
                 return Padding(
@@ -284,24 +284,24 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildCpuTab() {
     if (_cpuInfo == null) {
-      return const Center(child: Text('鏆傛棤鏁版嵁'));
+      return const Center(child: Text('无数据'));
     }
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _buildInfoCard(
-          '澶勭悊鍣ㄤ俊鎭?,
+          '处理器信息',
           Icons.memory,
           [
-            _buildInfoRow('鍨嬪彿', _cpuInfo!.model),
-            _buildInfoRow('鍒堕€犲晢', _cpuInfo!.manufacturer),
-            _buildInfoRow('鏍稿績鏁?, '${_cpuInfo!.cores} 鏍?),
-            _buildInfoRow('绾跨▼鏁?, '${_cpuInfo!.threads} 绾跨▼'),
-            _buildInfoRow('鍩虹棰戠巼', '${_cpuInfo!.baseFrequency.toStringAsFixed(0)} MHz'),
-            _buildInfoRow('鏈€澶ч鐜?, '${_cpuInfo!.maxFrequency.toStringAsFixed(0)} MHz'),
-            _buildInfoRow('浜岀骇缂撳瓨', '${_cpuInfo!.cacheSize} KB'),
-            _buildInfoRow('褰撳墠娓╁害', _cpuInfo!.temperature > 0 ? '${_cpuInfo!.temperature.toStringAsFixed(1)}掳C' : '涓嶆敮鎸?),
+            _buildInfoRow('型号', _cpuInfo!.model),
+            _buildInfoRow('制造商', _cpuInfo!.manufacturer),
+            _buildInfoRow('核心数', '${_cpuInfo!.cores} 核'),
+            _buildInfoRow('线程数', '${_cpuInfo!.threads} 线程'),
+            _buildInfoRow('基础频率', '${_cpuInfo!.baseFrequency.toStringAsFixed(0)} MHz'),
+            _buildInfoRow('最大频率', '${_cpuInfo!.maxFrequency.toStringAsFixed(0)} MHz'),
+            _buildInfoRow('二级缓存', '${_cpuInfo!.cacheSize} KB'),
+            _buildInfoRow('当前温度', _cpuInfo!.temperature > 0 ? '${_cpuInfo!.temperature.toStringAsFixed(1)}°C' : '不支持'),
           ],
         ),
       ],
@@ -310,7 +310,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildMemoryTab() {
     if (_memoryInfo == null) {
-      return const Center(child: Text('鏆傛棤鏁版嵁'));
+      return const Center(child: Text('无数据'));
     }
 
     final usedMemory = _memoryInfo!.totalMemory - _memoryInfo!.availableMemory;
@@ -331,7 +331,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   children: [
                     Icon(Icons.storage, color: Colors.blue),
                     SizedBox(width: 12),
-                    Text('鍐呭瓨浣跨敤鎯呭喌',
+                    Text('内存使用状态',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   ],
                 ),
@@ -378,9 +378,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('宸茬敤: ${_formatBytes(usedMemory)}'),
-                    Text('鍙敤: ${_formatBytes(_memoryInfo!.availableMemory)}'),
-                    Text('鎬昏: ${_formatBytes(_memoryInfo!.totalMemory)}'),
+                    Text('已用: ${_formatBytes(usedMemory)}'),
+                    Text('可用: ${_formatBytes(_memoryInfo!.availableMemory)}'),
+                    Text('总计: ${_formatBytes(_memoryInfo!.totalMemory)}'),
                   ],
                 ),
               ],
@@ -389,14 +389,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         ),
         const SizedBox(height: 16),
         _buildInfoCard(
-          '鍐呭瓨璇︾粏淇℃伅',
+          '内存详细信息',
           Icons.info,
           [
-            _buildInfoRow('鍐呭瓨绫诲瀷', _memoryInfo!.memoryType),
-            _buildInfoRow('鍐呭瓨棰戠巼', '${_memoryInfo!.frequency} MHz'),
-            _buildInfoRow('鍐呭瓨妯″潡鏁?, '${_memoryInfo!.modulesCount} 涓?),
-            _buildInfoRow('铏氭嫙鍐呭瓨鎬昏', _formatBytes(_memoryInfo!.virtualMemoryTotal)),
-            _buildInfoRow('铏氭嫙鍐呭瓨鍙敤', _formatBytes(_memoryInfo!.virtualMemoryAvailable)),
+            _buildInfoRow('内存类型', _memoryInfo!.memoryType),
+            _buildInfoRow('内存频率', '${_memoryInfo!.frequency} MHz'),
+            _buildInfoRow('内存模块数', '${_memoryInfo!.modulesCount} 个'),
+            _buildInfoRow('虚拟内存总计', _formatBytes(_memoryInfo!.virtualMemoryTotal)),
+            _buildInfoRow('虚拟内存可用', _formatBytes(_memoryInfo!.virtualMemoryAvailable)),
           ],
         ),
       ],
@@ -405,7 +405,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildDiskTab() {
     if (_disks.isEmpty) {
-      return const Center(child: Text('鏆傛棤鏁版嵁'));
+      return const Center(child: Text('无数据'));
     }
 
     return ListView(
@@ -426,7 +426,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                     const Icon(Icons.storage, color: Colors.blue),
                     const SizedBox(width: 12),
                     Text(
-                      '${disk.driveLetter} (${disk.name.isEmpty ? '鏈湴纾佺洏' : disk.name})',
+                      '${disk.driveLetter} (${disk.name.isEmpty ? '本地磁盘' : disk.name})',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -459,7 +459,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                         ),
                         child: Center(
                           child: Text(
-                              '鍙敤 ${_formatBytes(disk.freeSize)}',
+                              '可用 ${_formatBytes(disk.freeSize)}',
                               style: TextStyle(
                                   fontSize: 12, color: Colors.green.shade900)),
                         ),
@@ -468,13 +468,13 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow('鏂囦欢绯荤粺', disk.fileSystem),
-                _buildInfoRow('鎬诲閲?, _formatBytes(disk.totalSize)),
-                _buildInfoRow('宸茬敤绌洪棿', _formatBytes(disk.usedSize)),
-                _buildInfoRow('鍙敤绌洪棿', _formatBytes(disk.freeSize)),
-                _buildInfoRow('纾佺洏鍨嬪彿', disk.model),
-                _buildInfoRow('鍒堕€犲晢', disk.manufacturer),
-                _buildInfoRow('鎺ュ彛绫诲瀷', disk.interfaceType),
+                _buildInfoRow('文件系统', disk.fileSystem),
+                _buildInfoRow('总容量', _formatBytes(disk.totalSize)),
+                _buildInfoRow('已用空间', _formatBytes(disk.usedSize)),
+                _buildInfoRow('可用空间', _formatBytes(disk.freeSize)),
+                _buildInfoRow('磁盘型号', disk.model),
+                _buildInfoRow('制造商', disk.manufacturer),
+                _buildInfoRow('接口类型', disk.interfaceType),
               ],
             ),
           ),
@@ -485,28 +485,28 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildMotherboardTab() {
     if (_motherboardInfo == null) {
-      return const Center(child: Text('鏆傛棤鏁版嵁'));
+      return const Center(child: Text('无数据'));
     }
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _buildInfoCard(
-          '涓绘澘淇℃伅',
+          '主板信息',
           Icons.developer_board,
           [
-            _buildInfoRow('鍨嬪彿', _motherboardInfo!.model),
-            _buildInfoRow('鍒堕€犲晢', _motherboardInfo!.manufacturer),
-            _buildInfoRow('鑺墖缁帮紝', _motherboardInfo!.chipset),
+            _buildInfoRow('型号', _motherboardInfo!.model),
+            _buildInfoRow('制造商', _motherboardInfo!.manufacturer),
+            _buildInfoRow('芯片组', _motherboardInfo!.chipset),
           ],
         ),
         const SizedBox(height: 16),
         _buildInfoCard(
-          'BIOS淇℃伅',
+          'BIOS信息',
           Icons.settings,
           [
-            _buildInfoRow('BIOS鐗堟湰', _motherboardInfo!.biosVersion),
-            _buildInfoRow('鍙戝竷鏃ユ湡', _motherboardInfo!.biosDate),
+            _buildInfoRow('BIOS版本', _motherboardInfo!.biosVersion),
+            _buildInfoRow('发布日期', _motherboardInfo!.biosDate),
           ],
         ),
       ],
@@ -515,7 +515,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildGpuTab() {
     if (_gpus.isEmpty) {
-      return const Center(child: Text('鏈娴嬪埌鏄惧崱'));
+      return const Center(child: Text('未检测到显卡'));
     }
 
     return ListView(
@@ -538,12 +538,12 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow('鍒堕€犲晢', gpu.manufacturer),
-                _buildInfoRow('鏄惧瓨', _formatBytes(gpu.memorySize)),
-                _buildInfoRow('椹卞姩鐗堟湰', gpu.driverVersion),
-                _buildInfoRow('褰撳墠娓╁害',
-                    gpu.temperature > 0 ? '${gpu.temperature.toStringAsFixed(1)}掳C' : '涓嶆敮鎸帮紝'),
-                _buildInfoRow('浣跨敤鐜帮紝', '${gpu.usage.toStringAsFixed(1)}%'),
+                _buildInfoRow('制造商', gpu.manufacturer),
+                _buildInfoRow('显存', _formatBytes(gpu.memorySize)),
+                _buildInfoRow('驱动版本', gpu.driverVersion),
+                _buildInfoRow('当前温度',
+                    gpu.temperature > 0 ? '${gpu.temperature.toStringAsFixed(1)}°C' : '不支持'),
+                _buildInfoRow('使用率', '${gpu.usage.toStringAsFixed(1)}%'),
               ],
             ),
           ),
@@ -554,7 +554,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildNetworkTab() {
     if (_networkAdapters.isEmpty) {
-      return const Center(child: Text('鏈娴嬪埌缃戠粶閫傞厤鍣帮紝'));
+      return const Center(child: Text('未检测到网络适配器'));
     }
 
     return ListView(
@@ -579,14 +579,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow('鍒堕€犲晢', adapter.manufacturer),
-                _buildInfoRow('鎺ュ彛绫诲瀷', adapter.interfaceType),
-                _buildInfoRow('IP鍦板潃', adapter.ipAddress),
-                _buildInfoRow('MAC鍦板潃', adapter.macAddress),
-                _buildInfoRow('鐘舵€帮紝', adapter.status),
-                _buildInfoRow('閫熷害',
-                    adapter.speed > 0 ? '${(adapter.speed / 1000000).toStringAsFixed(0)} Mbps' : '鏈煡'),
-                _buildInfoRow('椹卞姩鐗堟湰', adapter.driverVersion),
+                _buildInfoRow('制造商', adapter.manufacturer),
+                _buildInfoRow('接口类型', adapter.interfaceType),
+                _buildInfoRow('IP地址', adapter.ipAddress),
+                _buildInfoRow('MAC地址', adapter.macAddress),
+                _buildInfoRow('状态', adapter.status),
+                _buildInfoRow('速度',
+                    adapter.speed > 0 ? '${(adapter.speed / 1000000).toStringAsFixed(0)} Mbps' : '未知'),
+                _buildInfoRow('驱动版本', adapter.driverVersion),
               ],
             ),
           ),
@@ -602,8 +602,8 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         children: [
           const TabBar(
             tabs: [
-              Tab(text: '宸插畨瑁呯▼搴?),
-              Tab(text: '绯荤粺鏈嶅姟'),
+              Tab(text: '已安装程序'),
+              Tab(text: '系统服务'),
             ],
           ),
           Expanded(
@@ -621,7 +621,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildProgramsTab() {
     return _programs.isEmpty
-        ? const Center(child: Text('鏆傛棤绋嬪簭鏁版嵁'))
+        ? const Center(child: Text('无程序数据'))
         : ListView.builder(
             padding: const EdgeInsets.all(8),
             itemCount: _programs.length,
@@ -634,9 +634,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('鐗堟湰: ${program.version}'),
-                      Text('鍙戣鍟? ${program.publisher}'),
-                      Text('瀹夎鏃ユ湡: ${program.installDate}'),
+                      Text('版本: ${program.version}'),
+                      Text('发行商: ${program.publisher}'),
+                      Text('安装日期: ${program.installDate}'),
                     ],
                   ),
                   isThreeLine: true,
@@ -648,7 +648,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   Widget _buildServicesTab() {
     return _services.isEmpty
-        ? const Center(child: Text('鏆傛棤鏈嶅姟鏁版嵁'))
+        ? const Center(child: Text('无服务数据'))
         : ListView.builder(
             padding: const EdgeInsets.all(8),
             itemCount: _services.length,
@@ -672,12 +672,12 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                       Text(service.description, maxLines: 2, overflow: TextOverflow.ellipsis),
                       Row(
                         children: [
-                          Text('鐘舵€? ${service.status}',
+                          Text('状态: ${service.status}',
                               style: TextStyle(
                                   color: isRunning ? Colors.green : Colors.grey,
                                   fontWeight: FontWeight.bold)),
                           const SizedBox(width: 16),
-                          Text('鍚姩绫诲瀷: ${service.startType}'),
+                          Text('启动类型: ${service.startType}'),
                         ],
                       ),
                     ],
@@ -729,4 +729,3 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     );
   }
 }
-

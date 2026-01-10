@@ -1,13 +1,13 @@
-// 鏂囦欢 memory_optimizer_screen.dart
-// 鐗堟湰: 1.0.12
-// 鏇存柊鏃ユ湡: 2026-01-01 12:30
-// 浣滆€? Sut
-// 鎻忚堪: 鍐呭瓨浼樺寲灞忓箷缁勪欢锛岀敤浜庢樉绀哄唴瀛樹娇鐢ㄧ姸鎬佸拰鎻愪緵浼樺寲鍔熻兘
+// 文件 memory_optimizer_screen.dart
+// 版本: 1.0.13
+// 更新日期: 2026-01-10 12:00
+// 作者: Sut
+// 描述: 内存优化屏幕组件，用于显示内存使用状态和提供优化功能
 
 import 'package:flutter/material.dart';
 import '../modules/memory_cleaner.dart';
 
-/// 鍐呭瓨浼樺寲灞忓箷
+/// 内存优化屏幕
 class MemoryOptimizerScreen extends StatefulWidget {
   const MemoryOptimizerScreen({Key? key}) : super(key: key);
 
@@ -16,29 +16,30 @@ class MemoryOptimizerScreen extends StatefulWidget {
 }
 
 class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
-  /// 鍐呭瓨娓呯悊鏈嶅姟瀹炰緥
+  /// 内存清理服务实例
   final MemoryCleanupService _memoryCleanupService = MemoryCleanupService();
 
-  /// 鍐呭瓨鐩戞帶鏈嶅姟瀹炰緥
+  /// 内存监控服务实例
   final MemoryMonitorService _memoryMonitorService = MemoryMonitorService();
 
-  /// 褰撳墠鍐呭瓨浣跨敤鐘舵€?
+  /// 当前内存使用状态
   MemoryUsage? _currentMemoryUsage;
 
-  /// 鏄惁姝ｅ湪娓呯悊鍐呭瓨
+  /// 是否正在清理内存
   bool _isCleaning = false;
 
-  /// 娓呯悊缁撴灉
+  /// 清理结果
   MemoryCleanupResult? _cleanupResult;
 
-  /// 浼樺寲缁撴灉
+  /// 优化结果
   MemoryOptimizationResult? _optimizationResult;
 
   @override
   void initState() {
     super.initState();
     _loadMemoryUsage();
-    // 寮€濮嬬洃鍚唴瀛樹娇鐢ㄧ姸鎬佸彉鍖?    _memoryMonitorService.startMonitoring(interval: 5000);
+    // 开始监控内存使用状态变化
+    _memoryMonitorService.startMonitoring(interval: 5000);
     _memoryMonitorService.memoryUsageStream.listen((usage) {
       setState(() {
         _currentMemoryUsage = usage;
@@ -53,18 +54,19 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     super.dispose();
   }
 
-  /// 鍔犺浇鍐呭瓨浣跨敤鐘舵€?  Future<void> _loadMemoryUsage() async {
+  /// 加载内存使用状态
+  Future<void> _loadMemoryUsage() async {
     try {
       final usage = await _memoryMonitorService.getMemoryUsage();
       setState(() {
         _currentMemoryUsage = usage;
       });
     } catch (e) {
-      print('鍔犺浇鍐呭瓨浣跨敤鐘舵€佸け璐? $e');
+      print('加载内存使用状态失败: $e');
     }
   }
 
-  /// 鎵ц鍐呭瓨娓呯悊
+  /// 执行内存清理
   Future<void> _cleanupMemory(CleanupLevel level) async {
     setState(() {
       _isCleaning = true;
@@ -77,7 +79,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         _cleanupResult = result;
       });
     } catch (e) {
-      print('娓呯悊鍐呭瓨澶辫触: $e');
+      print('清理内存失败: $e');
     } finally {
       setState(() {
         _isCleaning = false;
@@ -85,7 +87,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     }
   }
 
-  /// 浼樺寲鍐呭瓨鍒嗛厤
+  /// 优化内存分配
   Future<void> _optimizeMemoryAllocation() async {
     try {
       final result = await _memoryCleanupService.optimizeMemoryAllocation();
@@ -93,12 +95,12 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         _optimizationResult = result;
       });
     } catch (e) {
-      print('浼樺寲鍐呭瓨鍒嗛厤澶辫触: $e');
+      print('优化内存分配失败: $e');
       setState(() {
         _optimizationResult = MemoryOptimizationResult(
           success: false,
           optimizationType: 'memory',
-          message: '浼樺寲鍐呭瓨鍒嗛厤澶辫触: $e',
+          message: '优化内存分配失败: $e',
           changesMade: [],
           startTime: DateTime.now(),
           endTime: DateTime.now(),
@@ -116,9 +118,9 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 鏍囬
+            // 标题
             const Text(
-              '鍐呭瓨浼樺寲',
+              '内存优化',
               style: TextStyle(
                 fontSize: 20.0,
                 fontWeight: FontWeight.bold,
@@ -127,14 +129,16 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
             ),
             const SizedBox(height: 16.0),
 
-            // 鍐呭瓨浣跨敤鐘舵€佸崱鐗?            _buildDetailCard(
-              title: '鍐呭瓨浣跨敤鐘舵€?,
+            // 内存使用状态卡片
+            _buildDetailCard(
+              title: '内存使用状态',
               child: _currentMemoryUsage != null
                   ? Column(
                       children: [
-                        // 鍐呭瓨浣跨敤杩涘害鏉?                        _buildMemoryProgressBar(),
+                        // 内存使用进度条
+                        _buildMemoryProgressBar(),
                         const SizedBox(height: 16.0),
-                        // 鍐呭瓨浣跨敤璇︽儏
+                        // 内存使用详情
                         _buildMemoryDetails(),
                       ],
                     )
@@ -144,55 +148,55 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
             ),
             const SizedBox(height: 16.0),
 
-            // 鍐呭瓨娓呯悊鍗＄墖
+            // 内存清理卡片
             _buildDetailCard(
-              title: '鍐呭瓨娓呯悊',
+              title: '内存清理',
               child: Column(
                 children: [
-                  // 娓呯悊绾у埆閫夋嫨
+                  // 清理级别选择
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _buildCleanupButton(
                         level: CleanupLevel.light,
-                        title: '蹇€熸竻鐞?,
+                        title: '快速清理',
                         icon: Icons.cleaning_services,
                         color: Colors.blue,
                       ),
                       const SizedBox(width: 16.0),
                       _buildCleanupButton(
                         level: CleanupLevel.medium,
-                        title: '鏍囧噯娓呯悊',
+                        title: '标准清理',
                         icon: Icons.cleaning_services,
                         color: Colors.green,
                       ),
                       const SizedBox(width: 16.0),
                       _buildCleanupButton(
                         level: CleanupLevel.deep,
-                        title: '娣卞害娓呯悊',
+                        title: '深度清理',
                         icon: Icons.cleaning_services,
                         color: Colors.orange,
                       ),
                     ],
                   ),
                   const SizedBox(height: 16.0),
-                  // 娓呯悊缁撴灉
+                  // 清理结果
                   if (_cleanupResult != null) _buildCleanupResult(),
                 ],
               ),
             ),
             const SizedBox(height: 16.0),
 
-            // 鍐呭瓨浼樺寲鍗＄墖
+            // 内存优化卡片
             _buildDetailCard(
-              title: '鍐呭瓨浼樺寲',
+              title: '内存优化',
               child: Column(
                 children: [
-                  // 鍐呭瓨浼樺寲鎸夐挳
+                  // 内存优化按钮
                   ElevatedButton.icon(
                     onPressed: _optimizeMemoryAllocation,
                     icon: const Icon(Icons.memory),
-                    label: const Text('浼樺寲鍐呭瓨鍒嗛厤'),
+                    label: const Text('优化内存分配'),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 32, vertical: 16),
@@ -202,16 +206,16 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                     ),
                   ),
                   const SizedBox(height: 16.0),
-                  // 浼樺寲缁撴灉
+                  // 优化结果
                   if (_optimizationResult != null) _buildOptimizationResult(),
                 ],
               ),
             ),
             const SizedBox(height: 16.0),
 
-            // 浼樺寲寤鸿鍗＄墖
+            // 优化建议卡片
             _buildDetailCard(
-              title: '浼樺寲寤鸿',
+              title: '优化建议',
               child: _buildOptimizationSuggestions(),
             ),
           ],
@@ -220,15 +224,16 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 
-  /// 鏋勫缓鍐呭瓨浣跨敤杩涘害鏉?  Widget _buildMemoryProgressBar() {
+  /// 构建内存使用进度条
+  Widget _buildMemoryProgressBar() {
     final usagePercent = _currentMemoryUsage!.memoryUsagePercent;
     final isHighUsage = usagePercent > 80;
     final isMediumUsage = usagePercent > 50 && usagePercent <= 80;
 
     return Column(
-      children = [
+      children: [
         Text(
-          '鐗╃悊鍐呭瓨浣跨敤鐜? ${usagePercent.toStringAsFixed(1)}%',
+          '物理内存使用率: ${usagePercent.toStringAsFixed(1)}%',
           style: const TextStyle(
             fontSize: 18.0,
             fontWeight: FontWeight.bold,
@@ -251,7 +256,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         ),
         const SizedBox(height: 8.0),
         Text(
-          '铏氭嫙鍐呭瓨浣跨敤鐜? ${_currentMemoryUsage!.swapUsagePercent.toStringAsFixed(1)}%',
+          '虚拟内存使用率: ${_currentMemoryUsage!.swapUsagePercent.toStringAsFixed(1)}%',
           style: const TextStyle(
             fontSize: 14.0,
             color: Color(0xFFB0B0B0),
@@ -261,7 +266,8 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 
-  /// 鏍煎紡鍖栧唴瀛樺ぇ灏?  String _formatSize(int bytes) {
+  /// 格式化内存大小
+  String _formatSize(int bytes) {
     if (bytes == 0) return '0 B';
     const suffixes = ['B', 'KB', 'MB', 'GB', 'TB'];
     int i = (bytes.toString().length - 1) ~/ 3;
@@ -269,7 +275,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     return '${size.toStringAsFixed(1)} ${suffixes[i]}';
   }
 
-  /// 鏋勫缓鍐呭瓨浣跨敤璇︽儏
+  /// 构建内存使用详情
   Widget _buildMemoryDetails() {
     return GridView.count(
       shrinkWrap: true,
@@ -279,25 +285,25 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         _buildInfoCard(
-          title: '鎬荤墿鐞嗗唴瀛?,
+          title: '总物理内存',
           value: _formatSize(_currentMemoryUsage!.totalMemory),
           icon: Icons.memory,
           color: Colors.blue,
         ),
         _buildInfoCard(
-          title: '鍙敤鐗╃悊鍐呭瓨',
+          title: '可用物理内存',
           value: _formatSize(_currentMemoryUsage!.availableMemory),
           icon: Icons.storage,
           color: Colors.green,
         ),
         _buildInfoCard(
-          title: '宸茬敤鐗╃悊鍐呭瓨',
+          title: '已用物理内存',
           value: _formatSize(_currentMemoryUsage!.usedMemory),
           icon: Icons.memory,
           color: Colors.orange,
         ),
         _buildInfoCard(
-          title: '鎬昏櫄鎷熷唴瀛?,
+          title: '总虚拟内存',
           value: _formatSize(_currentMemoryUsage!.swapTotal),
           icon: Icons.sd_storage,
           color: Colors.purple,
@@ -306,7 +312,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 
-  /// 鏋勫缓淇℃伅鍗＄墖
+  /// 构建信息卡片
   Widget _buildInfoCard({
     required String title,
     required String value,
@@ -350,7 +356,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 
-  /// 鏋勫缓娓呯悊鎸夐挳
+  /// 构建清理按钮
   Widget _buildCleanupButton({
     required CleanupLevel level,
     required String title,
@@ -371,7 +377,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 
-  /// 鏋勫缓娓呯悊缁撴灉
+  /// 构建清理结果
   Widget _buildCleanupResult() {
     return Container(
       padding: const EdgeInsets.all(16.0),
@@ -389,7 +395,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _cleanupResult!.success ? '娓呯悊鎴愬姛' : '娓呯悊澶辫触',
+            _cleanupResult!.success ? '清理成功' : '清理失败',
             style: TextStyle(
               fontSize: 16.0,
               fontWeight: FontWeight.bold,
@@ -398,19 +404,19 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           ),
           const SizedBox(height: 8.0),
           Text(
-            '閲婃斁鍐呭瓨: ${_formatSize(_cleanupResult!.freedMemory)}',
+            '释放内存: ${_formatSize(_cleanupResult!.freedMemory)}',
             style: const TextStyle(fontSize: 14.0, color: Colors.white),
           ),
           Text(
-            '娓呯悊鍓嶅彲鐢? ${_formatSize(_cleanupResult!.beforeCleanupAvailable)}',
+            '清理前可用: ${_formatSize(_cleanupResult!.beforeCleanupAvailable)}',
             style: const TextStyle(fontSize: 14.0, color: Color(0xFFB0B0B0)),
           ),
           Text(
-            '娓呯悊鍚庡彲鐢? ${_formatSize(_cleanupResult!.afterCleanupAvailable)}',
+            '清理后可用: ${_formatSize(_cleanupResult!.afterCleanupAvailable)}',
             style: const TextStyle(fontSize: 14.0, color: Color(0xFFB0B0B0)),
           ),
           Text(
-            '鑰楁椂: ${_cleanupResult!.endTime.difference(_cleanupResult!.startTime).inSeconds} 绉?,
+            '耗时: ${_cleanupResult!.endTime.difference(_cleanupResult!.startTime).inSeconds} 秒',
             style: const TextStyle(fontSize: 14.0, color: Color(0xFFB0B0B0)),
           ),
         ],
@@ -418,7 +424,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 
-  /// 鏋勫缓浼樺寲缁撴灉
+  /// 构建优化结果
   Widget _buildOptimizationResult() {
     return Container(
       padding: const EdgeInsets.all(16.0),
@@ -442,36 +448,37 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 
-  /// 鏋勫缓浼樺寲寤鸿
+  /// 构建优化建议
   Widget _buildOptimizationSuggestions() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSuggestionItem(
-          title: '瀹氭湡娓呯悊鍐呭瓨',
-          description: '寤鸿姣忓懆鎵ц涓€娆℃繁搴︽竻鐞嗭紝淇濇寔绯荤粺娴佺晠',
+          title: '定期清理内存',
+          description: '建议每周执行一次深度清理，保持系统流畅',
           icon: Icons.schedule,
         ),
         _buildSuggestionItem(
-          title: '鍏抽棴涓嶅繀瑕佺殑绋嬪簭',
-          description: '鍏抽棴涓嶄娇鐢ㄧ殑鍚庡彴绋嬪簭锛岄噴鏀惧唴瀛樿祫婧?,
+          title: '关闭不需要的程序',
+          description: '关闭不使用的后台程序，释放内存资源',
           icon: Icons.close,
         ),
         _buildSuggestionItem(
-          title: '浼樺寲鍚姩椤?,
-          description: '鍑忓皯涓嶅繀瑕佺殑鍚姩绋嬪簭锛岄檷浣庡紑鏈哄唴瀛樺崰鐢?,
+          title: '优化启动项',
+          description: '减少不需要的启动程序，降低开机内存占用',
           icon: Icons.settings,
         ),
         _buildSuggestionItem(
-          title: '鍗囩骇纭欢',
-          description: '濡傛灉鍐呭瓨浣跨敤鐜囩粡甯歌秴杩?0%锛屽缓璁€冭檻鍗囩骇鍐呭瓨',
+          title: '升级硬件',
+          description: '如果内存使用率经常超过80%，建议考虑升级内存',
           icon: Icons.upgrade,
         ),
       ],
     );
   }
 
-  /// 鏋勫缓寤鸿椤?  Widget _buildSuggestionItem({
+  /// 构建建议项
+  Widget _buildSuggestionItem({
     required String title,
     required String description,
     required IconData icon,
@@ -511,7 +518,7 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 
-  /// 鏋勫缓璇︾粏淇℃伅鍗＄墖
+  /// 构建详细信息卡片
   Widget _buildDetailCard({
     required String title,
     required Widget child,
@@ -541,4 +548,3 @@ class MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
     );
   }
 }
-

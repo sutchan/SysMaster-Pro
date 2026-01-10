@@ -1,4 +1,4 @@
-﻿// 鏂囦欢: performance_optimizer_provider.dart
+// 鏂囦欢: performance_optimizer_provider.dart
 // 鐗堟湰: 1.0.14
 // 鏇存柊鏃ユ湡: 2025-12-21
 // 浣滆€? Sut
@@ -190,8 +190,8 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
       // CPU浣跨敤鐜囬珮鐨勫缓璁?
       if (stats.cpuUsage > 80) {
         suggestions.add(OptimizationSuggestion(
-          title: 'CPU浣跨敤鐜囪繃楂?,
-          description: '褰撳墠CPU浣跨敤鐜囪秴杩?0%锛屽缓璁叧闂笉蹇呰鐨勭▼搴忔垨杩涚▼銆?,
+          title: 'CPU浣跨敤鐜囪繃楂?',
+          description: '褰撳墠CPU浣跨敤鐜囪秴杩?0%锛屽缓璁叧闂笉蹇呰鐨勭▼搴忔垨杩涚▼銆?',
           action: 'cleanup_processes',
           priority: 1,
         ));
@@ -200,8 +200,8 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
       // 鍐呭瓨浣跨敤鐜囬珮鐨勫缓璁?
       if (stats.memoryUsage.usagePercentage > 70) {
         suggestions.add(OptimizationSuggestion(
-          title: '鍐呭瓨浣跨敤鐜囪繃楂?,
-          description: '褰撳墠鍐呭瓨浣跨敤鐜囪秴杩?0%锛屽缓璁墽琛屽唴瀛樻竻鐞嗘垨鍏抽棴涓嶅繀瑕佺殑绋嬪簭銆?,
+          title: '鍐呭瓨浣跨敤鐜囪繃楂?',
+          description: '褰撳墠鍐呭瓨浣跨敤鐜囪秴杩?0%锛屽缓璁墽琛屽唴瀛樻竻鐞嗘垨鍏抽棴涓嶅繀瑕佺殑绋嬪簭銆?',
           action: 'cleanup_memory',
           priority: 1,
         ));
@@ -210,8 +210,8 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
       // 纾佺洏浣跨敤鐜囬珮鐨勫缓璁?
       if (stats.diskUsage > 85) {
         suggestions.add(OptimizationSuggestion(
-          title: '纾佺洏浣跨敤鐜囪繃楂?,
-          description: '褰撳墠纾佺洏浣跨敤鐜囪秴杩?5%锛屽缓璁竻鐞嗙鐩樼┖闂存垨鎵╁睍瀛樺偍銆?,
+          title: '纾佺洏浣跨敤鐜囪繃楂?',
+          description: '褰撳墠纾佺洏浣跨敤鐜囪秴杩?5%锛屽缓璁竻鐞嗙鐩樼┖闂存垨鎵╁睍瀛樺偍銆?',
           action: 'cleanup_disk',
           priority: 1,
         ));
@@ -222,19 +222,19 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     suggestions.addAll([
       OptimizationSuggestion(
         title: '鎵ц绯荤粺浼樺寲',
-        description: '瀹氭湡鎵ц绯荤粺浼樺寲鍙互鎻愰珮绯荤粺鎬ц兘鍜岀ǔ瀹氭€с€?,
+        description: '瀹氭湡鎵ц绯荤粺浼樺寲鍙互鎻愰珮绯荤粺鎬ц兘鍜岀ǔ瀹氭€с€?',
         action: 'optimize_system',
         priority: 2,
       ),
       OptimizationSuggestion(
         title: '鏇存柊绯荤粺椹卞姩',
-        description: '淇濇寔绯荤粺椹卞姩绋嬪簭鏇存柊鍙互鎻愰珮纭欢鎬ц兘鍜屽吋瀹规€с€?,
+        description: '淇濇寔绯荤粺椹卞姩绋嬪簭鏇存柊鍙互鎻愰珮纭欢鎬ц兘鍜屽吋瀹规€с€?',
         action: 'update_drivers',
         priority: 3,
       ),
       OptimizationSuggestion(
-        title: '妫€鏌ョ郴缁熷畨鍏?,
-        description: '瀹氭湡鎵弿绯荤粺鍙互闃叉鎭舵剰杞欢褰卞搷鎬ц兘銆?,
+        title: '妫€鏌ョ郴缁熷畨鍏?',
+        description: '瀹氭湡鎵弿绯荤粺鍙互闃叉鎭舵剰杞欢褰卞搷鎬ц兘銆?',
         action: 'scan_security',
         priority: 3,
       ),
@@ -347,7 +347,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
       // 鏇存柊鐘舵€佷负姝ｅ湪浼樺寲
       _state = _state.copyWith(
         isOptimizing: true,
-        currentOptimizationStep: '寮€濮嬬郴缁熶紭鍖?,
+        currentOptimizationStep: '寮€濮嬬郴缁熶紭鍖?',
         optimizationProgress: 0.1,
         optimizationComplete: false,
       );

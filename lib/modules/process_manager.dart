@@ -1,15 +1,15 @@
-// 杩涚▼绠＄悊妯″潡
-// 鏂囦欢鐗堟湰: 1.0.14
-// 鏇存柊鏃ユ湡: 2025-12-26
-// 浣滆€? Sut
-// 鍔熻兘: 绠＄悊鍜岀洃鎺?Windows 绯荤粺涓殑杩涚▼
+// 进程管理模块
+// 文件版本: 1.0.14
+// 更新日期: 2026-01-10 10:00
+// 作者: Sut
+// 功能: 管理和监控Windows系统中的进程
 
 import 'dart:async';
 import 'dart:io';
 
-// 淇dart:io瀵煎叆锛屾坊鍔燩rocess绫绘敮鎸?
+// 重新导入dart:io，支持Process类
 
-// 杩涚▼浼樺厛绾ф灇涓?
+// 进程优先级枚举
 enum ProcessPriority {
   idle,
   belowNormal,
@@ -19,7 +19,7 @@ enum ProcessPriority {
   realTime,
 }
 
-// 杩涚▼淇℃伅妯″瀷
+// 进程信息类型
 class ProcessInfo {
   final int pid;
   final String name;
@@ -76,7 +76,7 @@ class ProcessInfo {
   }
 }
 
-// 杩涚▼璇︾粏淇℃伅妯″瀷
+// 进程详细信息类型
 class ProcessDetail extends ProcessInfo {
   final List<String> modules;
   final List<NetworkConnection> networkConnections;
@@ -140,7 +140,7 @@ class ProcessDetail extends ProcessInfo {
   }
 }
 
-// 杩涚▼绾跨▼妯″瀷
+// 进程线程类型
 class ProcessThread {
   final int threadId;
   final String status;
@@ -173,7 +173,7 @@ class ProcessThread {
   }
 }
 
-// 缃戠粶杩炴帴妯″瀷
+// 网络连接类型
 class NetworkConnection {
   final String localAddress;
   final int localPort;
@@ -214,7 +214,7 @@ class NetworkConnection {
   }
 }
 
-// 鍐呭瓨鏄犲皠妯″瀷
+// 内存映射类型
 class MemoryMap {
   final int totalSize;
   final int allocatedSize;
@@ -249,7 +249,7 @@ class MemoryMap {
   }
 }
 
-// 鍐呭瓨鍖哄煙妯″瀷
+// 内存区域类型
 class MemoryRegion {
   final String addressRange;
   final int size;
@@ -290,7 +290,7 @@ class MemoryRegion {
   }
 }
 
-// 杩涚▼鏍戦」妯″瀷
+// 进程树项类型
 class ProcessTreeItem {
   final ProcessInfo process;
   final List<ProcessTreeItem> children;
@@ -317,7 +317,7 @@ class ProcessTreeItem {
   }
 }
 
-// 杩涚▼椋庨櫓璇勪及缁撴灉
+// 进程风险评估结果
 class ProcessRiskAssessment {
   final int pid;
   final String processName;
@@ -366,7 +366,7 @@ class ProcessRiskAssessment {
   }
 }
 
-// 椋庨櫓绛夌骇鏋氫妇
+// 风险等级枚举
 enum RiskLevel {
   low,
   medium,
@@ -374,7 +374,7 @@ enum RiskLevel {
   critical,
 }
 
-// 椋庨櫓鍥犵礌
+// 风险因素
 class RiskFactor {
   final String type;
   final String description;
@@ -403,7 +403,7 @@ class RiskFactor {
   }
 }
 
-// 瀹夊叏妫€鏌?
+// 安全检查
 class SecurityCheck {
   final String name;
   final bool passed;
@@ -432,7 +432,7 @@ class SecurityCheck {
   }
 }
 
-// 璧勬簮浣跨敤鍒嗘瀽缁撴灉
+// 资源使用分析结果
 class ResourceUsageAnalysis {
   final int pid;
   final String processName;
@@ -497,7 +497,7 @@ class ResourceUsageAnalysis {
   }
 }
 
-// 渚濊禆鍒嗘瀽缁撴灉
+// 依赖分析结果
 class DependencyAnalysis {
   final int pid;
   final String processName;
@@ -541,7 +541,7 @@ class DependencyAnalysis {
   }
 }
 
-// 渚濊禆妯″潡妯″瀷
+// 依赖模块类型
 class DependencyModule {
   final String name;
   final String path;
@@ -586,7 +586,7 @@ class DependencyModule {
   }
 }
 
-// 杩涚▼鎶ュ憡妯″瀷
+// 进程报告类型
 class ProcessReport {
   final int pid;
   final String processName;
@@ -639,14 +639,14 @@ class ProcessReport {
   }
 }
 
-// 杩涚▼绠＄悊鏈嶅姟
+// 进程管理服务
 class ProcessManagerService {
-  // 鑾峰彇杩涚▼鍒楄〃
+  // 获取进程列表
   Future<List<ProcessInfo>> getProcessList({bool simulate = false}) async {
     final processList = <ProcessInfo>[];
 
     if (simulate) {
-      // 妯℃嫙杩斿洖杩涚▼鍒楄〃
+      // 模拟返回进程列表
       return [
         ProcessInfo(
           pid: 1234,
@@ -676,7 +676,7 @@ class ProcessManagerService {
     }
 
     try {
-      // 浣跨敤 WMI 鏌ヨ鑾峰彇杩涚▼鍒楄〃
+      // 使用WMI查询获取进程列表
       final result = await Process.run(
         'wmic',
         [
@@ -692,7 +692,7 @@ class ProcessManagerService {
         final output = result.stdout.toString();
         final lines = output.split('\n');
 
-        // 璺宠繃鏍囬琛?
+        // 跳过标题行
         for (int i = 1; i < lines.length; i++) {
           final line = lines[i].trim();
           if (line.isEmpty) continue;
@@ -709,7 +709,7 @@ class ProcessManagerService {
               final creationDateStr = parts[7];
               final status = parts.length > 8 ? parts[8] : '';
 
-              // 瑙ｆ瀽浼樺厛绾?
+              // 解析优先级
               ProcessPriority priority = ProcessPriority.normal;
               switch (priorityStr) {
                 case '4':
@@ -738,7 +738,7 @@ class ProcessManagerService {
                   break;
               }
 
-              // 瑙ｆ瀽鍒涘缓鏃堕棿
+              // 解析创建时间
               DateTime startTime = DateTime.now();
               if (creationDateStr.length >= 14) {
                 try {
@@ -751,11 +751,11 @@ class ProcessManagerService {
 
                   startTime = DateTime(year, month, day, hour, minute, second);
                 } catch (e) {
-                  // 瑙ｆ瀽澶辫触浣跨敤褰撳墠鏃堕棿
+                  // 解析失败使用当前时间
                 }
               }
 
-              // 鑾峰彇CPU浣跨敤鐜囧拰鍐呭瓨浣跨敤鐜囷紙绠€鍖栧鐞嗭紝瀹為檯椤圭洰涓渶瑕佹洿绮剧‘鐨勬柟娉曪級
+              // 获取CPU使用率和内存使用率（简化处理，实际项目中需要更精确的方法）
               final cpuUsage = 0.0;
               final memoryUsage = 0;
 
@@ -772,25 +772,25 @@ class ProcessManagerService {
                 status: status,
               ));
             } catch (e) {
-              // 璺宠繃瑙ｆ瀽澶辫触鐨勮繘绋?
+              // 跳过解析失败的进程
               continue;
             }
           }
         }
       }
     } catch (e) {
-      // 澶勭悊寮傚父
-      print('鑾峰彇杩涚▼鍒楄〃澶辫触: $e');
+      // 处理异常
+      print('获取进程列表失败: $e');
     }
 
     return processList;
   }
 
-  // 鑾峰彇杩涚▼璇︾粏淇℃伅
+  // 获取进程详细信息
   Future<ProcessDetail> getProcessDetail(int pid,
       {bool simulate = false}) async {
     if (simulate) {
-      // 妯℃嫙杩斿洖杩涚▼璇︾粏淇℃伅
+      // 模拟返回进程详细信息
       return ProcessDetail(
         pid: pid,
         name: 'test.exe',
@@ -850,7 +850,7 @@ class ProcessManagerService {
     }
 
     try {
-      // 棣栧厛鑾峰彇杩涚▼鍩烘湰淇℃伅
+      // 首先获取进程基本信息
       final processList = await getProcessList(simulate: simulate);
       final baseProcess = processList.firstWhere(
         (process) => process.pid == pid,
@@ -868,7 +868,7 @@ class ProcessManagerService {
         ),
       );
 
-      // 鑾峰彇杩涚▼妯″潡淇℃伅
+      // 获取进程模块信息
       final modulesResult = await Process.run(
         'wmic',
         [
@@ -897,13 +897,13 @@ class ProcessManagerService {
         }
       }
 
-      // 浣跨敤榛樿鍊煎垱寤虹綉缁滆繛鎺ュ垪琛紙绠€鍖栧疄鐜帮級
+      // 使用默认值创建网络连接（简化实现）
       final networkConnections = <NetworkConnection>[];
 
-      // 浣跨敤榛樿鍊煎垱寤虹幆澧冨彉閲忥紙绠€鍖栧疄鐜帮級
+      // 使用默认值创建环境变量（简化实现）
       final environmentVariables = <String, String>{};
 
-      // 浣跨敤榛樿鍊煎垱寤哄唴瀛樻槧灏勶紙绠€鍖栧疄鐜帮級
+      // 使用默认值创建内存映射（简化实现）
       final memoryMap = MemoryMap(
         totalSize: 0,
         allocatedSize: 0,
@@ -911,7 +911,7 @@ class ProcessManagerService {
         regions: [],
       );
 
-      // 浣跨敤榛樿鍊煎垱寤虹嚎绋嬪垪琛紙绠€鍖栧疄鐜帮級
+      // 使用默认值创建线程列表（简化实现）
       final threads = <ProcessThread>[];
 
       return ProcessDetail(
@@ -932,8 +932,8 @@ class ProcessManagerService {
         threads: threads,
       );
     } catch (e) {
-      print('鑾峰彇杩涚▼璇︾粏淇℃伅澶辫触: $e');
-      // 杩斿洖榛樿鍊?
+      print('获取进程详细信息失败: $e');
+      // 返回默认值
       return ProcessDetail(
         pid: pid,
         name: 'Unknown',
@@ -959,10 +959,10 @@ class ProcessManagerService {
     }
   }
 
-  // 缁撴潫杩涚▼
+  // 终止进程
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
-      // 浣跨敤 taskkill 鍛戒护缁撴潫杩涚▼
+      // 使用taskkill命令终止进程
       final args = <String>[];
       args.add('/pid');
       args.add(pid.toString());
@@ -977,20 +977,20 @@ class ProcessManagerService {
         runInShell: true,
       );
 
-      // taskkill 鎴愬姛缁撴潫杩涚▼鏃惰繑鍥炵爜涓?0
+      // taskkill成功终止进程时返回码为0
       return result.exitCode == 0;
     } catch (e) {
-      // 澶勭悊寮傚父
-      print('缁撴潫杩涚▼澶辫触: $e');
+      // 处理异常
+      print('终止进程失败: $e');
       return false;
     }
   }
 
-  // 璋冩暣杩涚▼浼樺厛绾?
+  // 调整进程优先级
   Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
-      // 鏄犲皠浼樺厛绾ф灇涓惧埌 wmic 浼樺厛绾у€?
-      int priorityValue = 8; // 榛樿 Normal
+      // 映射优先级枚举到wmic优先级值
+      int priorityValue = 8; // 默认Normal
 
       switch (priority) {
         case ProcessPriority.idle:
@@ -1013,7 +1013,7 @@ class ProcessManagerService {
           break;
       }
 
-      // 浣跨敤 wmic 鍛戒护璋冩暣杩涚▼浼樺厛绾?
+      // 使用wmic命令调整进程优先级
       final result = await Process.run(
         'wmic',
         [
@@ -1027,19 +1027,19 @@ class ProcessManagerService {
         runInShell: true,
       );
 
-      // wmic 鎴愬姛鎵ц鏃惰繑鍥炵爜涓?0
+      // wmic成功执行时返回码为0
       return result.exitCode == 0;
     } catch (e) {
-      // 澶勭悊寮傚父
-      print('璋冩暣杩涚▼浼樺厛绾уけ璐? $e');
+      // 处理异常
+      print('调整进程优先级失败: $e');
       return false;
     }
   }
 
-  // 鏆傚仠杩涚▼
+  // 暂停进程
   Future<bool> suspendProcess(int pid) async {
     try {
-      // 浣跨敤 PowerShell 鍛戒护鏆傚仠杩涚▼
+      // 使用PowerShell命令暂停进程
       final result = await Process.run(
         'powershell.exe',
         [
@@ -1051,15 +1051,15 @@ class ProcessManagerService {
 
       return result.exitCode == 0;
     } catch (e) {
-      print('鏆傚仠杩涚▼澶辫触: $e');
+      print('暂停进程失败: $e');
       return false;
     }
   }
 
-  // 鎭㈠杩涚▼
+  // 恢复进程
   Future<bool> resumeProcess(int pid) async {
     try {
-      // 浣跨敤 PowerShell 鍛戒护鎭㈠杩涚▼
+      // 使用PowerShell命令恢复进程
       final result = await Process.run(
         'powershell.exe',
         ['-Command', 'Resume-Process -Id $pid -ErrorAction SilentlyContinue'],
@@ -1068,32 +1068,32 @@ class ProcessManagerService {
 
       return result.exitCode == 0;
     } catch (e) {
-      print('鎭㈠杩涚▼澶辫触: $e');
+      print('恢复进程失败: $e');
       return false;
     }
   }
 
-  // 鑾峰彇杩涚▼鏍?
+  // 获取进程树
   Future<List<ProcessTreeItem>> getProcessTree() async {
-    // 鑾峰彇杩涚▼鍒楄〃骞舵瀯寤虹埗瀛愬叧绯?
+    // 获取进程列表并构建父子关系
     final processList = await getProcessList();
     final Map<int, ProcessTreeItem> itemMap = {};
     final List<ProcessTreeItem> roots = [];
-    // 鍒涘缓鎵€鏈夎妭鐐?
+    // 创建所有节点
     for (final process in processList) {
       itemMap[process.pid] = ProcessTreeItem(
         process: process,
         children: [],
       );
     }
-    // 寤虹珛鐖跺瓙鍏崇郴
+    // 建立父子关系
     for (final process in processList) {
       final item = itemMap[process.pid]!;
       if (process.parentPid == 0 || !itemMap.containsKey(process.parentPid)) {
-        // 鏃犵埗杩涚▼鎴栫埗杩涚▼涓嶅湪鍒楄〃涓紝浣滀负鏍硅妭鐐?
+        // 无父进程或父进程不在列表中，作为根节点
         roots.add(item);
       } else {
-        // 娣诲姞鍒扮埗鑺傜偣鐨?children 涓?
+        // 添加到父节点的children中
         itemMap[process.parentPid]!.children.add(item);
       }
     }
@@ -1101,11 +1101,11 @@ class ProcessManagerService {
   }
 }
 
-// 杩涚▼鍒嗘瀽鏈嶅姟
+// 进程分析服务
 class ProcessAnalyzerService {
   final ProcessManagerService _processManager = ProcessManagerService();
 
-  // 璇勪及杩涚▼椋庨櫓
+  // 评估进程风险
   Future<ProcessRiskAssessment> assessProcessRisk(int pid) async {
     final processDetail = await _processManager.getProcessDetail(pid);
     final riskFactors = <RiskFactor>[];
@@ -1116,7 +1116,7 @@ class ProcessAnalyzerService {
     if (processDetail.path.isEmpty) {
       riskFactors.add(RiskFactor(
         type: 'UnknownPath',
-        description: '杩涚▼璺緞鏈煡锛屽彲鑳藉瓨鍦ㄩ闄?,',
+        description: '进程路径未知，可能存在风险',
         severity: RiskLevel.high,
       ));
       totalRiskScore += 30.0;
@@ -1124,7 +1124,7 @@ class ProcessAnalyzerService {
         !processDetail.path.startsWith('C:\\Program')) {
       riskFactors.add(RiskFactor(
         type: 'NonStandardPath',
-        description: '杩涚▼涓嶅湪鏍囧噯绯荤粺鐩綍涓?,',
+        description: '进程不在标准系统目录中',
         severity: RiskLevel.medium,
       ));
       totalRiskScore += 20.0;
@@ -1133,7 +1133,7 @@ class ProcessAnalyzerService {
     if (processDetail.memoryUsage > 500 * 1024 * 1024) {
       riskFactors.add(RiskFactor(
         type: 'HighMemoryUsage',
-        description: '鍐呭瓨鍗犵敤杩囬珮 (>500MB)',
+        description: '内存使用过高 (>500MB)',
         severity: RiskLevel.medium,
       ));
       totalRiskScore += 15.0;
@@ -1142,7 +1142,7 @@ class ProcessAnalyzerService {
     if (processDetail.cpuUsage > 50.0) {
       riskFactors.add(RiskFactor(
         type: 'HighCpuUsage',
-        description: 'CPU鍗犵敤鐜囪繃楂?(>50%)',
+        description: 'CPU使用率过高 (>50%)',
         severity: RiskLevel.medium,
       ));
       totalRiskScore += 15.0;
@@ -1151,7 +1151,7 @@ class ProcessAnalyzerService {
     if (processDetail.threads.length > 100) {
       riskFactors.add(RiskFactor(
         type: 'HighThreadCount',
-        description: '绾跨▼鏁伴噺寮傚父 (>100)',
+        description: '线程数量异常 (>100)',
         severity: RiskLevel.high,
       ));
       totalRiskScore += 20.0;
@@ -1166,7 +1166,7 @@ class ProcessAnalyzerService {
             securityChecks.add(SecurityCheck(
               name: 'ModuleSignature_$module',
               passed: false,
-              details: '妯″潡 $module 鏈鍚嶆垨鏉ユ簮涓嶆槑',
+              details: '模块 $module 未签名或来源不明',
             ));
             totalRiskScore += 10.0;
             break;
@@ -1182,14 +1182,14 @@ class ProcessAnalyzerService {
             !conn.remoteAddress.startsWith('192.168.') &&
             !conn.remoteAddress.startsWith('10.')) {
           hasExternalConnection = true;
-          recommendations.add('妫€娴嬪埌澶栭儴缃戠粶杩炴帴锛岃纭璇ヨ繘绋嬬殑缃戠粶琛屼负鏄惁姝ｅ父');
+          recommendations.add('检测到外部网络连接，请确认该进程的网络行为是否正常');
           break;
         }
       }
       if (hasExternalConnection) {
         riskFactors.add(RiskFactor(
           type: 'ExternalNetworkConnection',
-          description: '瀛樺湪澶栭儴缃戠粶杩炴帴',
+          description: '存在外部网络连接',
           severity: RiskLevel.medium,
         ));
         totalRiskScore += 15.0;
@@ -1206,12 +1206,12 @@ class ProcessAnalyzerService {
     ));
 
     if (totalRiskScore > 70) {
-      recommendations.add('寤鸿绔嬪嵆缁堟璇ヨ繘绋?');
+      recommendations.add('建议立即终止该进程');
     } else if (totalRiskScore > 40) {
-      recommendations.add('寤鸿鍏虫敞璇ヨ繘绋嬬殑琛屼负');
-      recommendations.add('鍙互浣跨敤浠诲姟绠＄悊鍣ㄦ煡鐪嬫洿澶氳缁嗕俊鎭?');
+      recommendations.add('建议关注该进程的行为');
+      recommendations.add('可以使用任务管理器查看更多详细信息');
     } else {
-      recommendations.add('璇ヨ繘绋嬮闄╄緝浣庯紝浣嗕粛寤鸿瀹氭湡妫€鏌?');
+      recommendations.add('该进程风险较低，但仍建议定期检查');
     }
 
     RiskLevel riskLevel;
@@ -1238,7 +1238,7 @@ class ProcessAnalyzerService {
     );
   }
 
-  // 鍒嗘瀽璧勬簮鍗犵敤
+  // 分析资源使用
   Future<ResourceUsageAnalysis> analyzeResourceUsage(int pid) async {
     final processDetail = await _processManager.getProcessDetail(pid);
     final recommendations = <String>[];
@@ -1252,16 +1252,16 @@ class ProcessAnalyzerService {
     }
 
     if (processDetail.memoryUsage > 200 * 1024 * 1024) {
-      recommendations.add('鍐呭瓨鍗犵敤杈冮珮锛屽缓璁紭鍖栨垨缁堟璇ヨ繘绋?');
+      recommendations.add('内存使用较高，建议优化或终止该进程');
     }
     if (processDetail.cpuUsage > 30.0) {
-      recommendations.add('CPU鍗犵敤杈冮珮锛屽彲鑳藉奖鍝嶇郴缁熸€ц兘');
+      recommendations.add('CPU使用较高，可能影响系统性能');
     }
     if (processDetail.threadCount > 50) {
-      recommendations.add('绾跨▼鏁伴噺杈冨锛屽彲鑳藉瓨鍦ㄨ祫婧愭硠婕忛闄?');
+      recommendations.add('线程数量较多，可能存在资源浪费风险');
     }
     if (processDetail.threads.length > 0 && recommendations.isEmpty) {
-      recommendations.add('璧勬簮浣跨敤鎯呭喌姝ｅ父');
+      recommendations.add('资源使用状态正常');
     }
 
     final ioCounters = <String, int>{
@@ -1294,12 +1294,12 @@ class ProcessAnalyzerService {
     );
   }
 
-  // 鍒嗘瀽杩涚▼渚濊禆
+  // 分析进程依赖
   Future<DependencyAnalysis> analyzeDependencies(int pid) async {
     final processDetail = await _processManager.getProcessDetail(pid);
     final modules = <DependencyModule>[];
     final missingDependencies = <String>[];
-    String analysisResult = '鍒嗘瀽瀹屾垚';
+    String analysisResult = '分析完成';
     String recommendation = '';
 
     for (final module in processDetail.modules) {
@@ -1311,7 +1311,7 @@ class ProcessAnalyzerService {
         path: module,
         version: 'Unknown',
         company: isSystemModule ? 'Microsoft Corporation' : 'Unknown',
-        description: isSystemModule ? '绯荤粺妯″潡' : '绗笁鏂规ā鍧?,',
+        description: isSystemModule ? '系统模块' : '第三方模块',
         isSystemModule: isSystemModule,
         isSigned: isSystemModule,
       ));
@@ -1340,16 +1340,16 @@ class ProcessAnalyzerService {
     }
 
     if (!hasCriticalSystemModule && modules.isNotEmpty) {
-      analysisResult = '璀﹀憡: 杩涚▼缂哄皯閮ㄥ垎鏍囧噯绯荤粺妯″潡';
-      recommendation = '寤鸿妫€鏌ヨ杩涚▼鐨勫畬鏁存€э紝鍙兘瀛樺湪寮傚父';
-      missingDependencies.add('鏍囧噯绯荤粺妯″潡妫€娴嬪紓甯?');
+      analysisResult = '警告: 进程缺少部分标准系统模块';
+      recommendation = '建议检查该进程的完整性，可能存在异常';
+      missingDependencies.add('标准系统模块检查失败');
     }
 
     if (modules.isEmpty) {
-      analysisResult = '鏃犳硶鑾峰彇妯″潡淇℃伅';
-      recommendation = '鍙兘鏄郴缁熻繘绋嬫垨鏉冮檺涓嶈冻';
+      analysisResult = '无法获取模块信息';
+      recommendation = '可能是系统进程或权限不足';
     } else if (missingDependencies.isEmpty) {
-      recommendation = '渚濊禆鍒嗘瀽姝ｅ父锛屾湭鍙戠幇鏄庢樉闂';
+      recommendation = '依赖分析正常，未发现明显问题';
     }
 
     return DependencyAnalysis(
@@ -1362,7 +1362,7 @@ class ProcessAnalyzerService {
     );
   }
 
-  // 鐢熸垚杩涚▼鎶ュ憡
+  // 生成进程报告
   Future<ProcessReport> generateProcessReport(int pid) async {
     final processDetail = await _processManager.getProcessDetail(pid);
     final riskAssessment = await assessProcessRisk(pid);
@@ -1381,4 +1381,3 @@ class ProcessAnalyzerService {
     );
   }
 }
-

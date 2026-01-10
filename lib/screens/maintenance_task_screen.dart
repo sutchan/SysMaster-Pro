@@ -1,4 +1,4 @@
-﻿// 缁存姢浠诲姟灞忓箷
+// 缁存姢浠诲姟灞忓箷
 // 鏂囦欢鐗堟湰: 1.0.0
 // 鏇存柊鏃ユ湡: 2025-12-27 17:00
 // 浣滆€? Sut
@@ -73,8 +73,8 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message), backgroundColor: Colors.green));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.green));
   }
 
   Future<void> _executeTask(String taskId) async {
@@ -100,7 +100,8 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
 
     final success = await _taskService.deleteTask(taskId);
     if (success) {
-      _showSuccess('浠诲姟宸插垹闄?);
+      _showSuccess('浠诲姟宸插垹闄?');
+
       _loadAllData();
     } else {
       _showError('鍒犻櫎浠诲姟澶辫触');
@@ -136,7 +137,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('鍒涘缓鏂颁换鍔?),
+        title: const Text('鍒涘缓鏂颁换鍔?'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -178,7 +179,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
               DropdownButtonFormField<int>(
                 initialValue: selectedPriority,
                 decoration: const InputDecoration(
-                  labelText: '浼樺厛绾?,
+                  labelText: '浼樺厛绾?',
                   border: OutlineInputBorder(),
                 ),
                 items: List.generate(5, (index) {
@@ -203,7 +204,8 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
           ElevatedButton(
             onPressed: () async {
               if (nameController.text.isEmpty) {
-                _showError('璇疯緭鍏ヤ换鍔″悕绉?);
+                _showError('璇疯緭鍏ヤ换鍔″悕绉?');
+
                 return;
               }
 
@@ -257,17 +259,17 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   String _getStatusName(MaintenanceTaskStatus status) {
     switch (status) {
       case MaintenanceTaskStatus.pending:
-        return '绛夊緟涓?;
+        return '绛夊緟涓?';
       case MaintenanceTaskStatus.running:
-        return '杩愯涓?;
+        return '杩愯涓?';
       case MaintenanceTaskStatus.completed:
-        return '宸插畬鎴?;
+        return '宸插畬鎴?';
       case MaintenanceTaskStatus.failed:
         return '澶辫触';
       case MaintenanceTaskStatus.paused:
-        return '宸叉殏鍋?;
+        return '宸叉殏鍋?';
       case MaintenanceTaskStatus.cancelled:
-        return '宸插彇娑?;
+        return '宸插彇娑?';
     }
   }
 
@@ -331,8 +333,8 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('缁存姢浠诲姟 (${_tasks.length}涓?',
-                  style:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold)),
               Row(
                 children: [
                   IconButton(
@@ -340,8 +342,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                     tooltip: '鎵ц閫変腑浠诲姟',
                     onPressed: _selectedTaskIndex >= 0 &&
                             _selectedTaskIndex < _tasks.length
-                        ? () =>
-                            _executeTask(_tasks[_selectedTaskIndex].id)
+                        ? () => _executeTask(_tasks[_selectedTaskIndex].id)
                         : null,
                   ),
                   IconButton(
@@ -502,8 +503,8 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('璋冨害璁″垝 (${_schedules.length}涓?',
-                  style:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold)),
               TextButton.icon(
                 onPressed: _loadAllData,
                 icon: const Icon(Icons.refresh),
@@ -604,18 +605,21 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     final type = schedule.schedule['type'] as String? ?? 'daily';
     switch (type) {
       case 'hourly':
-        return '姣忓皬鏃舵墽琛屼竴娆?;
+        return '姣忓皬鏃舵墽琛屼竴娆?';
+
       case 'daily':
         final hour = schedule.schedule['hour'] as int? ?? 2;
         final minute = schedule.schedule['minute'] as int? ?? 0;
         return '姣忓ぉ $hour:${minute.toString().padLeft(2, '0')} 鎵ц';
       case 'weekly':
         final dayOfWeek = schedule.schedule['dayOfWeek'] as int? ?? 1;
-        final days = ['鏃?, '涓€', '浜?, '涓?, '鍥?, '浜?, '鍏?];
+        final days = ['鏃?', '涓€', '浜?', '涓?', '鍥?', '浜?', '鍏?'];
+
         return '姣忓懆${days[dayOfWeek]}鎵ц';
       case 'monthly':
         final dayOfMonth = schedule.schedule['dayOfMonth'] as int? ?? 1;
-        return '姣忔湀$dayOfMonth鏃ユ墽琛?;
+        return '姣忔湀$dayOfMonth鏃ユ墽琛?';
+
       default:
         return '姣忓ぉ鎵ц';
     }
@@ -634,8 +638,8 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('浠诲姟妯℃澘 (${_templates.length}涓?',
-                  style:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold)),
               TextButton.icon(
                 onPressed: _loadAllData,
                 icon: const Icon(Icons.refresh),
@@ -669,8 +673,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                         trailing: ElevatedButton.icon(
                           onPressed: () async {
                             final task = MaintenanceTask(
-                              id:
-                                  'task_${DateTime.now().millisecondsSinceEpoch}',
+                              id: 'task_${DateTime.now().millisecondsSinceEpoch}',
                               name: template.name,
                               description: template.description,
                               type: template.type,
@@ -681,8 +684,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                               dependencies: template.dependencies,
                             );
 
-                            final success =
-                                await _taskService.createTask(task);
+                            final success = await _taskService.createTask(task);
                             if (success) {
                               _showSuccess('宸蹭粠妯℃澘鍒涘缓浠诲姟');
                               _loadAllData();
@@ -703,4 +705,3 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     );
   }
 }
-
