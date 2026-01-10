@@ -447,3 +447,122 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
     );
   }
 
+  // 构建优化建议列表
+  Widget _buildOptimizationSuggestions(
+      PerformanceOptimizerState state, PerformanceOptimizerProvider provider) {
+    if (state.optimizationSuggestions.isEmpty) {
+      return const Center(child: Text('无优化建议'));
+    }
+
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: state.optimizationSuggestions.map((suggestion) {
+            return Column(
+              children: [
+                ListTile(
+                  leading: Icon(
+                    _getPriorityIcon(suggestion.priority),
+                    color: _getPriorityColor(suggestion.priority),
+                  ),
+                  title: Text(
+                    suggestion.title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(suggestion.description),
+                  trailing: ElevatedButton(
+                    onPressed: () async {
+                      await provider.executeSuggestionAction(suggestion.action);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      textStyle: const TextStyle(fontSize: 12),
+                    ),
+                    child: const Text('执行'),
+                  ),
+                ),
+                const Divider(height: 1),
+              ],
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  // 获取优先级图标
+  IconData _getPriorityIcon(int priority) {
+    switch (priority) {
+      case 1:
+        return Icons.error_outline;
+      case 2:
+        return Icons.warning_outlined;
+      case 3:
+        return Icons.info_outline;
+      default:
+        return Icons.info_outline;
+    }
+  }
+
+  // 获取优先级颜色
+  Color _getPriorityColor(int priority) {
+    switch (priority) {
+      case 1:
+        return Colors.red;
+      case 2:
+        return Colors.orange;
+      case 3:
+        return Colors.blue;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  // 构建优化结果
+  Widget _buildOptimizationResults(PerformanceOptimizerState state) {
+    if (state.lastSystemOptimizationResult == null) {
+      return const Center(child: Text('无优化结果'));
+    }
+
+    final result = state.lastSystemOptimizationResult!;
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  '上次系统优化',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  '${result.timestamp.toString().substring(0, 19)}',
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text('状态: ${result.success ? '成功' : '失败'}'),
+            ...[
+              Text(
+                  '释放内存: ${(result.memoryCleanupResult.freedMemory / 1024 / 1024).toStringAsFixed(1)} MB'),
+            ],
+            Text('优化启动项: ${result.startupItemsOptimized} 个'),
+            Text('优化视觉效果: ${result.visualEffectsOptimized ? '是' : '否'}'),
+            Text('优化电源设置: ${result.powerSettingsOptimized ? '是' : '否'}'),
+          ],
+        ),
+      ),
+    );
+  }
+}

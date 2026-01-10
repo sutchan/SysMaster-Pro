@@ -1,16 +1,16 @@
-﻿// 鏂囦欢鍚? startup_manager_provider.dart
-// 鐗堟湰: 1.0.10
-// 鏇存柊鏃ユ湡: 2025-12-17
-// 浣滆€? Sut
-// 鎻忚堪: 绠€鍖栫殑鍚姩绠＄悊鎻愪緵鑰?
+// 文件名: startup_manager_provider.dart
+// 版本: 1.0.10
+// 更新日期: 2026-01-10
+// 作者: Sut
+// 描述: 简化的启动管理提供器
 import 'package:flutter/foundation.dart';
 
-// 绠€鍖栫殑鍚姩绠＄悊鎻愪緵鑰?
+// 简化的启动管理提供器
 class StartupManagerProvider extends ChangeNotifier {
-  // 绠€鍖栧疄鐜帮紝浠呮彁渚涘熀鏈姛鑳?
+  // 简化实现，仅提供基本功能
   List<String> startupApps = [];
   Future<void> loadStartupApps() async {
-    // 绠€鍖栧疄鐜帮紝涓嶅疄闄呭姞杞藉惎鍔ㄩ」
+    // 简化实现，不实际加载启动项
     startupApps = [];
     notifyListeners();
   }
