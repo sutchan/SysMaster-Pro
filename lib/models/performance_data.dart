@@ -1,4 +1,4 @@
-﻿// 鏂囦欢鍚? performance_data.dart
+// 鏂囦欢鍚? performance_data.dart
 // 鐗堟湰: 1.0.8
 // 鏇存柊鏃ユ湡: 2025-12-01
 // 浣滆€? Sut
@@ -166,13 +166,18 @@ enum PerformanceDataType {
 class GpuPerformanceData {
   // GPU浣跨敤鐜囩櫨鍒嗘瘮
   final double usage;
-  // GPU娓╁害锛堟憚姘忓害锛?  final double temperature;
-  // GPU棰戠巼锛圚z锛?  final int frequency;
-  // 鏄惧瓨鎬诲閲忥紙瀛楄妭锛?  final int totalMemory;
-  // 宸蹭娇鐢ㄦ樉瀛橈紙瀛楄妭锛?  final int usedMemory;
+  // GPU娓╁害锛堟憚姘忓害锛?
+  final double temperature;
+  // GPU棰戠巼锛圚z锛?
+  final int frequency;
+  // 鏄惧瓨鎬诲閲忥紙瀛楄妭锛?
+  final int totalMemory;
+  // 宸蹭娇鐢ㄦ樉瀛橈紙瀛楄妭锛?
+  final int usedMemory;
   // 鍙敤鏄惧瓨锛堝瓧鑺傦級
   final int availableMemory;
-  // 鏁版嵁鏀堕泦鏃堕棿鎴?  final DateTime timestamp;
+  // 鏁版嵁鏀堕泦鏃堕棿鎴?
+  final DateTime timestamp;
 
   GpuPerformanceData({
     required this.usage,

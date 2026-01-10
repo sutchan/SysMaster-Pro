@@ -1,4 +1,4 @@
-﻿// 纾佺洏绌洪棿鍒嗘瀽妯″潡
+// 纾佺洏绌洪棿鍒嗘瀽妯″潡
 // 鏂囦欢鐗堟湰: 1.0.13
 // 鏇存柊鏃ユ湡: 2025-12-18
 // 浣滆€? Sut
@@ -28,13 +28,13 @@ class DiskSpaceAnalyzer {
   Future<List<DiskInfo>> getDiskInfo({bool simulate = false}) async {
     await _logManager.logInfo(
         'Getting disk information...', 'DiskSpaceAnalyzer');
-    
+
     if (simulate) {
       // 妯℃嫙杩斿洖纾佺洏鍒楄〃
       return [
         DiskInfo(
           driveLetter: 'C:',
-          name: '绯荤粺鐩?,
+          name: '绯荤粺鐩?',
           fileSystem: 'NTFS',
           totalSize: 1000000000000, // 1TB
           usedSize: 500000000000,   // 500GB
@@ -42,7 +42,7 @@ class DiskSpaceAnalyzer {
         ),
         DiskInfo(
           driveLetter: 'D:',
-          name: '鏁版嵁鐩?,
+          name: '鏁版嵁鐩?',
           fileSystem: 'NTFS',
           totalSize: 2000000000000, // 2TB
           usedSize: 1000000000000,  // 1TB
@@ -50,7 +50,7 @@ class DiskSpaceAnalyzer {
         ),
       ];
     }
-    
+
     final List<DiskInfo> disks = [];
     try {
       // Get all logical drives

@@ -1,4 +1,4 @@
-﻿// 缃戠粶鐩戞帶妯″潡
+// 缃戠粶鐩戞帶妯″潡
 // 鏂囦欢鐗堟湰: 1.0.14
 // 鏇存柊鏃ユ湡: 2025-12-27 14:45
 // 浣滆€? Sut
@@ -224,7 +224,7 @@ class NetworkMonitorService {
       if (result.exitCode != 0) {
         throw CustomError(
           type: ErrorType.systemApi,
-          message: '鑾峰彇缃戠粶閫傞厤鍣ㄥけ璐?,
+          message: '鑾峰彇缃戠粶閫傞厤鍣ㄥけ璐?',
           details: result.stderr,
           location: 'NetworkMonitorService.getNetworkAdapters',
           solution: '璇锋鏌ョ綉缁滆繛鎺ユ垨绯荤粺API鏉冮檺',

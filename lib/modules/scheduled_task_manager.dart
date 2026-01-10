@@ -1,4 +1,4 @@
-﻿// 瀹氭椂浠诲姟妯″潡
+// 瀹氭椂浠诲姟妯″潡
 // 鏂囦欢鐗堟湰: 1.0.14
 // 鏇存柊鏃ユ湡: 2025-12-26
 // 浣滆€? Sut
@@ -378,7 +378,7 @@ class ScheduledTaskService {
     final task = tasks.firstWhere((t) => t.id == taskId,
         orElse: () => throw CustomError(
               type: ErrorType.dataParsing,
-              message: '浠诲姟鏈壘鍒?,
+              message: '浠诲姟鏈壘鍒?,',
               location: 'ScheduledTaskManager.getTaskById',
               solution: '璇锋鏌ヤ换鍔D鏄惁姝ｇ‘',
             ));
@@ -499,7 +499,7 @@ class ScheduledTaskService {
         success: success,
         message: success ? '浠诲姟鎵ц鎴愬姛' : '浠诲姟鎵ц澶辫触',
         exitCode: success ? 0 : 1,
-        output: success ? '浠诲姟宸插畬鎴? : '鎵ц杩囩▼涓彂鐢熼敊璇?,
+        output: success ? '浠诲姟宸插畬鎴?' : '鎵ц杩囩▼涓彂鐢熼敊璇?',
         startTime: startTime,
         endTime: DateTime.now(),
       );
@@ -838,7 +838,7 @@ class TaskTemplateService {
     return [
       ScheduledTaskCreateRequest(
         name: '姣忔棩绯荤粺娓呯悊',
-        description: '姣忓ぉ鍑屾櫒2鐐硅嚜鍔ㄦ墽琛岀郴缁熸竻鐞嗕换鍔?,
+        description: '姣忓ぉ鍑屾櫒2鐐硅嚜鍔ㄦ墽琛岀郴缁熸竻鐞嗕换鍔?,',
         type: TaskType.systemMaintenance,
         triggers: [
           TriggerConfig(
@@ -863,7 +863,7 @@ class TaskTemplateService {
         priority: 3,
       ),
       ScheduledTaskCreateRequest(
-        name: '姣忔棩鍋ュ悍妫€鏌?,
+        name: '姣忔棩鍋ュ悍妫€鏌?,',
         description: '姣忓ぉ鏃╀笂8鐐规墽琛岀郴缁熷仴搴锋鏌?,
         type: TaskType.systemMaintenance,
         triggers: [

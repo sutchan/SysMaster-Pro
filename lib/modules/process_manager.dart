@@ -1,4 +1,4 @@
-﻿// 杩涚▼绠＄悊妯″潡
+// 杩涚▼绠＄悊妯″潡
 // 鏂囦欢鐗堟湰: 1.0.14
 // 鏇存柊鏃ユ湡: 2025-12-26
 // 浣滆€? Sut
@@ -1116,7 +1116,7 @@ class ProcessAnalyzerService {
     if (processDetail.path.isEmpty) {
       riskFactors.add(RiskFactor(
         type: 'UnknownPath',
-        description: '杩涚▼璺緞鏈煡锛屽彲鑳藉瓨鍦ㄩ闄?,
+        description: '杩涚▼璺緞鏈煡锛屽彲鑳藉瓨鍦ㄩ闄?,',
         severity: RiskLevel.high,
       ));
       totalRiskScore += 30.0;
@@ -1124,7 +1124,7 @@ class ProcessAnalyzerService {
         !processDetail.path.startsWith('C:\\Program')) {
       riskFactors.add(RiskFactor(
         type: 'NonStandardPath',
-        description: '杩涚▼涓嶅湪鏍囧噯绯荤粺鐩綍涓?,
+        description: '杩涚▼涓嶅湪鏍囧噯绯荤粺鐩綍涓?,',
         severity: RiskLevel.medium,
       ));
       totalRiskScore += 20.0;
@@ -1202,16 +1202,16 @@ class ProcessAnalyzerService {
     securityChecks.add(SecurityCheck(
       name: 'SystemProcessVerification',
       passed: isSystemProcess,
-      details: isSystemProcess ? '杩涚▼涓虹郴缁熸爣鍑嗚繘绋嬫垨宸插畨瑁呯▼搴? : '杩涚▼涓嶆槸绯荤粺鏍囧噯杩涚▼',
+      details: isSystemProcess ? '进程是系统标准进程或已安装程序' : '进程不是系统标准进程',
     ));
 
     if (totalRiskScore > 70) {
-      recommendations.add('寤鸿绔嬪嵆缁堟璇ヨ繘绋?);
+      recommendations.add('寤鸿绔嬪嵆缁堟璇ヨ繘绋?');
     } else if (totalRiskScore > 40) {
       recommendations.add('寤鸿鍏虫敞璇ヨ繘绋嬬殑琛屼负');
-      recommendations.add('鍙互浣跨敤浠诲姟绠＄悊鍣ㄦ煡鐪嬫洿澶氳缁嗕俊鎭?);
+      recommendations.add('鍙互浣跨敤浠诲姟绠＄悊鍣ㄦ煡鐪嬫洿澶氳缁嗕俊鎭?');
     } else {
-      recommendations.add('璇ヨ繘绋嬮闄╄緝浣庯紝浣嗕粛寤鸿瀹氭湡妫€鏌?);
+      recommendations.add('璇ヨ繘绋嬮闄╄緝浣庯紝浣嗕粛寤鸿瀹氭湡妫€鏌?');
     }
 
     RiskLevel riskLevel;
@@ -1252,13 +1252,13 @@ class ProcessAnalyzerService {
     }
 
     if (processDetail.memoryUsage > 200 * 1024 * 1024) {
-      recommendations.add('鍐呭瓨鍗犵敤杈冮珮锛屽缓璁紭鍖栨垨缁堟璇ヨ繘绋?);
+      recommendations.add('鍐呭瓨鍗犵敤杈冮珮锛屽缓璁紭鍖栨垨缁堟璇ヨ繘绋?');
     }
     if (processDetail.cpuUsage > 30.0) {
       recommendations.add('CPU鍗犵敤杈冮珮锛屽彲鑳藉奖鍝嶇郴缁熸€ц兘');
     }
     if (processDetail.threadCount > 50) {
-      recommendations.add('绾跨▼鏁伴噺杈冨锛屽彲鑳藉瓨鍦ㄨ祫婧愭硠婕忛闄?);
+      recommendations.add('绾跨▼鏁伴噺杈冨锛屽彲鑳藉瓨鍦ㄨ祫婧愭硠婕忛闄?');
     }
     if (processDetail.threads.length > 0 && recommendations.isEmpty) {
       recommendations.add('璧勬簮浣跨敤鎯呭喌姝ｅ父');
@@ -1311,7 +1311,7 @@ class ProcessAnalyzerService {
         path: module,
         version: 'Unknown',
         company: isSystemModule ? 'Microsoft Corporation' : 'Unknown',
-        description: isSystemModule ? '绯荤粺妯″潡' : '绗笁鏂规ā鍧?,
+        description: isSystemModule ? '绯荤粺妯″潡' : '绗笁鏂规ā鍧?,',
         isSystemModule: isSystemModule,
         isSigned: isSystemModule,
       ));
@@ -1342,7 +1342,7 @@ class ProcessAnalyzerService {
     if (!hasCriticalSystemModule && modules.isNotEmpty) {
       analysisResult = '璀﹀憡: 杩涚▼缂哄皯閮ㄥ垎鏍囧噯绯荤粺妯″潡';
       recommendation = '寤鸿妫€鏌ヨ杩涚▼鐨勫畬鏁存€э紝鍙兘瀛樺湪寮傚父';
-      missingDependencies.add('鏍囧噯绯荤粺妯″潡妫€娴嬪紓甯?);
+      missingDependencies.add('鏍囧噯绯荤粺妯″潡妫€娴嬪紓甯?');
     }
 
     if (modules.isEmpty) {

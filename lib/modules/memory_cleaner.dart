@@ -1,4 +1,4 @@
-﻿// 鍐呭瓨娓呯悊妯″潡
+// 鍐呭瓨娓呯悊妯″潡
 // 鏂囦欢鐗堟湰: 1.0.13
 // 鏇存柊鏃ユ湡: 2025-12-18
 // 浣滆€? Sut
@@ -985,7 +985,7 @@ class MemoryCleanupService {
         // 妯℃嫙娓呯悊鎿嶄綔锛屼笉鎵ц瀹為檯绯荤粺鍛戒护
         switch (level) {
           case CleanupLevel.light:
-            message = '杞婚噺绾у唴瀛樻竻鐞嗗畬鎴愶紙妯℃嫙锛?;
+            message = '杞婚噺绾у唴瀛樻竻鐞嗗畬鎴愶紙妯℃嫙锛?';
             break;
           case CleanupLevel.medium:
             message = '涓骇鍐呭瓨娓呯悊瀹屾垚锛堟ā鎷燂級';
@@ -1006,7 +1006,7 @@ class MemoryCleanupService {
               ['advapi32.dll,ProcessIdleTasks'],
               runInShell: true,
             );
-            message = '杞婚噺绾у唴瀛樻竻鐞嗗畬鎴?;
+            message = '杞婚噺绾у唴瀛樻竻鐞嗗畬鎴?';
             break;
 
           case CleanupLevel.medium:
@@ -1319,16 +1319,16 @@ class MemoryOptimizerService {
 
       return MemoryOptimizationResult(
         success: true,
-        optimizationType: '鍚姩椤逛紭鍖?,
-        message: '鍚姩椤逛紭鍖栧畬鎴?,
-        changesMade: ['绂佺敤浜嗕笉蹇呰鐨勫惎鍔ㄧ▼搴?],
+        optimizationType: '鍚姩椤逛紭鍖?',
+        message: '鍚姩椤逛紭鍖栧畬鎴?',
+        changesMade: ['绂佺敤浜嗕笉蹇呰鐨勫惎鍔ㄧ▼搴?'],
         startTime: startTime,
         endTime: DateTime.now(),
       );
     } catch (e) {
       return MemoryOptimizationResult(
         success: false,
-        optimizationType: '鍚姩椤逛紭鍖?,
+        optimizationType: '鍚姩椤逛紭鍖?',
         message: '鍚姩椤逛紭鍖栧け璐? $e',
         changesMade: [],
         startTime: startTime,

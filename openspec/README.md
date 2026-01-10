@@ -1,120 +1,164 @@
-﻿# SysMaster-Pro OpenSpec 鎸囧崡
-**鏂囨。鐗堟湰**: 1.1.0
-**鏇存柊鏃ユ湡**: 2026-01-07 15:56
-**浣滆€?*: Sut
-**瀵瑰簲搴旂敤鐗堟湰**: 1.0.13
-## 1. 椤圭洰姒傝堪
-SysMaster-Pro 鏄竴涓笓娉ㄤ簬 Windows 绯荤粺鐨勪笓涓氭€ц兘鍙婄紪鐮佷紭鍖栧伐鍏凤紝鎻愪緵鍔熻兘鐩戞帶銆佸唴瀛樻竻鐞嗐€佺郴缁熺淮鎶ょ瓑鍔熻兘銆傛湰椤圭洰閲囩敤 Flutter 妗嗘灦寮€鍙戯紝鏄竴涓壒鑹查矞鏄庛€佸姛鑳藉叏闈㈢殑绯荤粺浼樺寲宸ュ叿銆?
-### 1.1 涓昏鍔熻兘
-- **鎬ц兘鐩戞帶**: 瀹炴椂鐩戞帶 CPU銆佸唴瀛樸€佺鐩樺拰缃戠粶鎬ц兘
-- **鍐呭瓨娓呯悊**: 鏅鸿兘娓呯悊绯荤粺鍜屽簲鐢ㄧ▼搴忓唴瀛橈紝閲婃斁琚崰鐢ㄧ殑鐗╃悊鍐呭瓨
-- **绯荤粺浼樺寲**: 浼樺寲绯荤粺璁剧疆锛屾彁楂樼郴缁熷惎鍔ㄥ拰杩愯閫熷害
-- **绯荤粺娓呯悊**: 娓呯悊绯荤粺鍨冨溇鏂囦欢锛岄噴鏀剧鐩樼┖闂?
-- **杩涚▼绠＄悊**: 绠＄悊鍜岀洃鎺х郴缁熻繘绋嬶紝浼樺寲璧勬簮浣跨敤
-- **绯荤粺缁存姢**: 瀹氭湡鎵ц绯荤粺缁存姢浠诲姟锛屼繚鎸佺郴缁熷仴搴?
-## 2. 涓昏鏂囦欢
-- [AGENTS.md](AGENTS.md) - OpenSpec 浣跨敤璇存槑鍜屽缓璁?
-- [project.md](project.md) - 椤圭洰瀹氫箟鍜岃鑼?
-- [CHANGELOG.md](CHANGELOG.md) - 椤圭洰鏇存柊鏃ュ織
-## 3. 鐩綍缁撴瀯
-### 3.1 瑙勮寖鏂囦欢 (specs/)
-SysMaster-Pro 椤圭洰鏂囨。鏄叧浜?SysMaster-Pro 绯荤粺鐨勫叏闈㈠弬鑰冭祫鏂欙紝鍖呮嫭寮€鍙戞寚瀵笺€佺郴缁熸灦鏋勩€佸姛鑳借鏍笺€佹妧鏈枃妗ｃ€佸畨瑁呴儴缃层€佺敤鎴锋寚鍗椼€佹祴璇曟枃妗ｅ拰杩愮淮鏂囨。绛夈€?
-#### 瑙勮寖鐩綍缁撴瀯
-- **绯荤粺鏋舵瀯**
-  - [绯荤粺鏋舵瀯](specs/architecture/spec.md) - 绯荤粺鏁翠綋鏋舵瀯璁捐
-- **寮€鍙戞枃妗?*
-  - [寮€鍙戞寚鍗梋(specs/development/spec.md) - 寮€鍙戞祦绋嬪拰瑙勮寖
-  - [UI 瑙勮寖](specs/development/ui_specification.md) - 鐢ㄦ埛鐣岄潰璁捐瑙勮寖
-  - [Windows 搴旂敤鏋勫缓瑙勮寖](specs/development/windows_app_build_spec.md) - Windows 骞冲彴鏋勫缓鎸囧崡
-  - [寮€鍙戣鑼僝(specs/development/寮€鍙戣鑼?md) - 浠ｇ爜寮€鍙戣鑼?
-  - [鏋舵瀯璁捐](specs/development/鏋舵瀯璁捐.md) - 璇︾粏鏋舵瀯璁捐
-- **鏂囨。鎸囧崡**
-  - [鏂囨。瑙勮寖](specs/documentation/spec.md) - 鏂囨。缂栧啓瑙勮寖
-- **鍔熻兘妯″潡**
-  - [鍔熻兘妯″潡姒傝堪](specs/features/spec.md) - 鍔熻兘妯″潡鎬昏
-  - [Windows 搴旂敤鏋勫缓](specs/features/windows_app_build.md) - Windows 搴旂敤鏋勫缓璇存槑
-  - [鍐呭瓨娓呯悊妯″潡](specs/features/鍐呭瓨娓呯悊妯″潡.md) - 鍐呭瓨娓呯悊鍔熻兘瑙勬牸
-  - [鍚姩椤圭鐞嗘ā鍧梋(specs/features/鍚姩椤圭鐞嗘ā鍧?md) - 鍚姩椤圭鐞嗗姛鑳借鏍?
-  - [瀹氭椂浠诲姟妯″潡](specs/features/瀹氭椂浠诲姟妯″潡.md) - 瀹氭椂浠诲姟鍔熻兘瑙勬牸
-  - [鎬ц兘鐩戞帶妯″潡](specs/features/鎬ц兘鐩戞帶妯″潡.md) - 鎬ц兘鐩戞帶鍔熻兘瑙勬牸
-  - [鏃ュ織绠＄悊妯″潡](specs/features/鏃ュ織绠＄悊妯″潡.md) - 鏃ュ織绠＄悊鍔熻兘瑙勬牸
-  - [纾佺洏绌洪棿鍒嗘瀽妯″潡](specs/features/纾佺洏绌洪棿鍒嗘瀽妯″潡.md) - 纾佺洏绌洪棿鍒嗘瀽鍔熻兘瑙勬牸
-  - [绯荤粺浼樺寲妯″潡](specs/features/绯荤粺浼樺寲妯″潡.md) - 绯荤粺浼樺寲鍔熻兘瑙勬牸
-  - [绯荤粺淇℃伅鐩戞帶妯″潡](specs/features/绯荤粺淇℃伅鐩戞帶妯″潡.md) - 绯荤粺淇℃伅鐩戞帶鍔熻兘瑙勬牸
-  - [绯荤粺娓呯悊妯″潡](specs/features/绯荤粺娓呯悊妯″潡.md) - 绯荤粺娓呯悊鍔熻兘瑙勬牸
-  - [缁存姢浠诲姟妯″潡](specs/features/缁存姢浠诲姟妯″潡.md) - 缁存姢浠诲姟鍔熻兘瑙勬牸
-  - [缁存姢缁撴灉妯″潡](specs/features/缁存姢缁撴灉妯″潡.md) - 缁存姢缁撴灉绠＄悊鍔熻兘瑙勬牸
-  - [缃戠粶鐩戞帶妯″潡](specs/features/缃戠粶鐩戞帶妯″潡.md) - 缃戠粶鐩戞帶鍔熻兘瑙勬牸
-  - [杩涚▼绠＄悊妯″潡](specs/features/杩涚▼绠＄悊妯″潡.md) - 杩涚▼绠＄悊鍔熻兘瑙勬牸
-- **瀹夎閮ㄧ讲**
-  - [瀹夎閮ㄧ讲](specs/installation/spec.md) - 瀹夎閮ㄧ讲鎬昏
-  - [瀹夎璇存槑](specs/installation/瀹夎璇存槑.md) - 绯荤粺瀹夎璇存槑
-  - [閰嶇疆鎸囧崡](specs/installation/閰嶇疆鎸囧崡.md) - 绯荤粺閰嶇疆鎸囧崡
-- **杩愮淮鏂囨。**
-  - [杩愮淮鏂囨。](specs/operations/spec.md) - 杩愮淮鏂囨。鎬昏
-  - [鎬ц兘浼樺寲鎸囧崡](specs/operations/鎬ц兘浼樺寲鎸囧崡.md) - 鎬ц兘浼樺寲寤鸿
-  - [鏁呴殰鎺掓煡鎸囧崡](specs/operations/鏁呴殰鎺掓煡鎸囧崡.md) - 鏁呴殰鎺掓煡姝ラ
-  - [鏃ュ父缁存姢鎸囧崡](specs/operations/鏃ュ父缁存姢鎸囧崡.md) - 鏃ュ父缁存姢寤鸿
-  - [鐗堟湰鎭㈠鎸囧崡](specs/operations/鐗堟湰鎭㈠鎸囧崡.md) - 鐗堟湰鎭㈠鎿嶄綔
-  - [绯荤粺鐩戞帶鎸囧崡](specs/operations/绯荤粺鐩戞帶鎸囧崡.md) - 绯荤粺鐩戞帶鏂规硶
-- **娴嬭瘯鏂囨。**
-  - [娴嬭瘯鏂囨。](specs/testing/spec.md) - 娴嬭瘯鏂囨。鎬昏
-  - [鍔熻兘娴嬭瘯鎸囧崡](specs/testing/鍔熻兘娴嬭瘯鎸囧崡.md) - 鍔熻兘娴嬭瘯鏂规硶
-  - [鍗曞厓娴嬭瘯鎸囧崡](specs/testing/鍗曞厓娴嬭瘯鎸囧崡.md) - 鍗曞厓娴嬭瘯瑙勮寖
-  - [鎬ц兘娴嬭瘯鎸囧崡](specs/testing/鎬ц兘娴嬭瘯鎸囧崡.md) - 鎬ц兘娴嬭瘯鏂规硶
-  - [娴嬭瘯鎵ц娴佺▼](specs/testing/娴嬭瘯鎵ц娴佺▼.md) - 娴嬭瘯鎵ц姝ラ
-  - [娴嬭瘯鎶ュ憡妯℃澘](specs/testing/娴嬭瘯鎶ュ憡妯℃澘.md) - 娴嬭瘯鎶ュ憡鏍煎紡
-  - [娴嬭瘯鐢ㄤ緥璁捐](specs/testing/娴嬭瘯鐢ㄤ緥璁捐.md) - 娴嬭瘯鐢ㄤ緥缂栧啓瑙勮寖
-  - [闆嗘垚娴嬭瘯鎸囧崡](specs/testing/闆嗘垚娴嬭瘯鎸囧崡.md) - 闆嗘垚娴嬭瘯鏂规硶
-- **鐢ㄦ埛鎸囧崡**
-  - [鐢ㄦ埛鎸囧崡](specs/user-guide/spec.md) - 鐢ㄦ埛鎸囧崡鎬昏
-  - [浣跨敤鎶€宸(specs/user-guide/浣跨敤鎶€宸?md) - 绯荤粺浣跨敤鎶€宸?
-  - [甯歌闂](specs/user-guide/甯歌闂.md) - 甯歌闂瑙ｇ瓟
-  - [鎿嶄綔鎸囧崡](specs/user-guide/鎿嶄綔鎸囧崡.md) - 绯荤粺鎿嶄綔姝ラ
-#### 鍏朵粬鏂囨。
-- [CHANGELOG](specs/CHANGELOG.md) - 鐗堟湰鏇存柊鏃ュ織
-- [鏂囨。鏍煎紡瑙勮寖](specs/鏂囨。鏍煎紡瑙勮寖.md) - 鏂囨。缂栧啓鏍煎紡瑙勮寖
-### 3.2 鍙樻洿绠＄悊 (changes/)
-#### 娲昏穬鍙樻洿
-- [archive-docs-directory](changes/archive-docs-directory/proposal.md) - 瀛樻。docs鐩綍鎻愭
-- [archive-docs-to-openspec](changes/archive-docs-to-openspec/proposal.md) - 灏哾ocs宓屽叆鍒皁penspec骞跺瓨妗ｆ彁妗?
-- [create-full-review-proposal](changes/create-full-review-proposal/proposal.md) - 鍒涘缓瀹屾暣椤圭洰瀹℃煡鎻愭
-- [embed-docs-in-openspec](changes/embed-docs-in-openspec/proposal.md) - 宓屽叆docs鍒皁penspec鎻愭
-- [review-complete-project](changes/review-complete-project/proposal.md) - 瀹℃煡瀹屾暣椤圭洰鎻愭
-- [review-docs-embedding](changes/review-docs-embedding/proposal.md) - 瀹℃煡鏂囦欢宓屽叆鎻愭
-#### 宸插畬鎴愬彉鏇?
-- [瀛樻。鏂囦欢](changes/archive/docs/) - 浠巇ocs鐩綍瀛樻。鐨勬枃浠?
-[瀛樻。鍙樻洿鐩綍](changes/archive/)
-## 4. 鏈€浣冲疄璺?
-- 鏌ョ湅鐜版湁宸ヤ綔锛歚openspec spec list --long`
-- 纭畾鑼冨洿锛氭柊鍔熻兘 vs 淇敼鐜版湁鍔熻兘
-- 閫夋嫨鍞竴鐨?`change-id`锛氱煭妯嚎鍒嗛殧鏍煎紡锛屽姩璇嶅紑澶?
-- 鍒涘缓妯℃澘锛歚proposal.md`銆乣tasks.md`銆乣design.md`锛堜粎鍦ㄩ渶瑕佹椂锛?
-- 缂栧啓澧為噺锛氫娇鐢?`## ADDED|MODIFIED|REMOVED|RENAMED Requirements`
-- 楠岃瘉锛歚openspec validate [change-id] --strict` 骞朵慨澶嶉棶棰?
-## 5. 蹇€熷紑濮?
-- [椤圭洰瑙勮寖](project.md)
-- [鍙樻洿绠＄悊娴佺▼](AGENTS.md#涓変釜闃舵宸ヤ綔娴?
-- [瑙勮寖鏂囦欢鏍煎紡](AGENTS.md#瑙勮寖鏂囦欢鏍煎紡)
-- [宸ュ叿閫夋嫨鎸囧崡](AGENTS.md#宸ュ叿閫夋嫨鎸囧崡)
-## 6. 浣跨敤鎸囧崡
-### 6.1 濡備綍闃呰鏂囨。
-1. **鎸夊姛鑳芥煡鎵?*: 鏍规嵁鎮ㄩ渶瑕佷簡瑙ｇ殑鍔熻兘锛屽湪鐩稿簲鐨勫姛鑳芥ā鍧楁枃妗ｄ腑鏌ユ壘
-2. **鎸夎鑹叉煡鎵?*: 鏍规嵁鎮ㄧ殑瑙掕壊锛堝紑鍙戜汉鍛樸€佽繍缁翠汉鍛樸€佺敤鎴凤級閫夋嫨鐩稿簲鐨勬枃妗?
-3. **鎸夋祦绋嬫煡鎵?*: 鏍规嵁鎮ㄧ殑浣跨敤娴佺▼锛堝畨瑁呫€侀厤缃€佷娇鐢ㄣ€佺淮鎶わ級閫夋嫨鐩稿簲鐨勬枃妗?
-### 6.2 鏂囨。鏇存柊
-鏂囨。浼氬畾鏈熸洿鏂帮紝浠ュ弽鏄犵郴缁熺殑鏈€鏂扮姸鎬佸拰鍔熻兘銆傛偍鍙互閫氳繃浠ヤ笅鏂瑰紡鑾峰彇鏈€鏂版枃妗ｏ細
-- 鏌ョ湅 [CHANGELOG](specs/CHANGELOG.md) 浜嗚В鏂囨。鐨勬渶鏂板彉鍖?
-- 瀹氭湡璁块棶椤圭洰鐨?GitHub 浠撳簱鑾峰彇鏈€鏂版枃妗?
-### 6.3 鏂囨。鍙嶉
-濡傛灉鎮ㄥ湪闃呰鏂囨。杩囩▼涓彂鐜伴棶棰樻垨鏈夋敼杩涘缓璁紝娆㈣繋閫氳繃浠ヤ笅鏂瑰紡鍙嶉锛?
-- 鍦?GitHub 浠撳簱涓彁浜?Issue
-- 閫氳繃 GitHub 鑱旂郴椤圭洰缁存姢鑰?
-## 7. 鑱旂郴鏂瑰紡
-濡傛灉鎮ㄥ鏈」鐩湁浠讳綍闂鎴栧缓璁紝娆㈣繋閫氳繃浠ヤ笅鏂瑰紡鑱旂郴鎴戜滑锛?
-- GitHub: [https://github.com/sutchan](https://github.com/sutchan)
-- 閭: sut@example.com
-## 8. 鐗堟潈淇℃伅
-漏 2025 Sut. All rights reserved.
-SysMaster-Pro 椤圭洰鏂囨。浣跨敤 MIT 璁稿彲璇佸垎鍙戙€?
+# SysMaster-Pro OpenSpec 指南
 
+**文档版本**: 1.1.0
+**更新日期**: 2026-01-07 15:56
+**作者**: Sut
+**对应应用版本**: 1.0.13
+
+## 1. 项目简介
+
+SysMaster-Pro 是一个专注于 Windows 系统的专业性能和代码优化工具，提供性能监控、内存清理、系统优化等功能。本项目使用 Flutter 框架开发，是一个特色鲜明、功能全面的系统优化工具。
+
+### 1.1 主要功能
+
+- **性能监控**: 实时监控 CPU、内存、磁盘和网络性能
+- **内存清理**: 智能清理系统和应用程序内存，释放被占用的物理内存
+- **系统优化**: 优化系统设置，提升系统启动和运行速度
+- **系统清理**: 清理系统垃圾文件，释放磁盘空间
+- **进程管理**: 管理和监控系统进程，优化资源使用
+- **系统维护**: 定期执行系统维护任务，保持系统健康
+
+## 2. 主要文件
+
+- [AGENTS.md](AGENTS.md) - OpenSpec 使用说明和指南
+- [project.md](project.md) - 项目定义和规范
+- [CHANGELOG.md](CHANGELOG.md) - 项目更新日志
+
+## 3. 目录结构
+
+### 3.1 规范文件 (specs/)
+
+SysMaster-Pro 项目文档是关于 SysMaster-Pro 系统的全面参考资料，包括开发指南、系统架构、功能规范、技术文档、安装部署、用户指南、测试文档和运维文档等。
+
+#### 规范目录结构
+
+- **系统架构**
+  - [系统架构](specs/architecture/spec.md) - 系统整体架构设计
+
+- **开发文档**
+  - [开发指南](specs/development/spec.md) - 开发流程和规范
+  - [UI 规范](specs/development/ui_specification.md) - 用户界面设计规范
+  - [Windows 应用构建规范](specs/development/windows_app_build_spec.md) - Windows 平台构建指南
+  - [开发者指南](specs/development/developer-guide.md) - 开发者使用指南
+  - [架构设计](specs/development/architecturedesign.md) - 详细架构设计
+
+- **文档规范**
+  - [文档规范](specs/documentation/spec.md) - 文档编写规范
+
+- **功能模块**
+  - [功能模块概述](specs/features/spec.md) - 功能模块总览
+  - [Windows 应用构建](specs/features/windows_app_build.md) - Windows 应用构建说明
+  - [内存清理模块](specs/features/memory_cleanup_module.md) - 内存清理功能规范
+  - [启动项管理模块](specs/features/startup_management_module.md) - 启动项管理功能规范
+  - [定时任务模块](specs/features/scheduled_tasks_module.md) - 定时任务功能规范
+  - [性能监控模块](specs/features/performance_monitoring_module.md) - 性能监控功能规范
+  - [日志管理模块](specs/features/log_management_module.md) - 日志管理功能规范
+  - [磁盘空间分析模块](specs/features/disk_space_analysis_module.md) - 磁盘空间分析功能规范
+  - [系统优化模块](specs/features/system_optimization_module.md) - 系统优化功能规范
+  - [系统信息监控模块](specs/features/system_info_monitoring_module.md) - 系统信息监控功能规范
+  - [系统清理模块](specs/features/system_cleanup_module.md) - 系统清理功能规范
+  - [维护任务模块](specs/features/maintenance_tasks_module.md) - 维护任务功能规范
+  - [维护结果模块](specs/features/maintenance_results_module.md) - 维护结果管理功能规范
+  - [网络监控模块](specs/features/network_monitoring_module.md) - 网络监控功能规范
+  - [进程管理模块](specs/features/process_management_module.md) - 进程管理功能规范
+
+- **安装部署**
+  - [安装部署](specs/installation/spec.md) - 安装部署总览
+  - [安装说明](specs/installation/installation_instructions.md) - 系统安装说明
+  - [配置指南](specs/installation/configuration_guide.md) - 系统配置指南
+
+- **运维文档**
+  - [运维文档](specs/operations/spec.md) - 运维文档总览
+  - [性能优化指南](specs/operations/performance_optimization_guide.md) - 性能优化建议
+  - [故障排查指南](specs/operations/troubleshooting_guide.md) - 故障排查步骤
+  - [日常维护指南](specs/operations/daily_maintenance_guide.md) - 日常维护建议
+  - [版本恢复指南](specs/operations/version_recovery_guide.md) - 版本恢复操作
+  - [系统监控指南](specs/operations/system_monitoring_guide.md) - 系统监控方法
+
+- **测试文档**
+  - [测试文档](specs/testing/spec.md) - 测试文档总览
+  - [功能测试指南](specs/testing/functional_testing_guide.md) - 功能测试方法
+  - [单元测试指南](specs/testing/unit_testing_guide.md) - 单元测试规范
+  - [性能测试指南](specs/testing/performance_testing_guide.md) - 性能测试方法
+  - [测试执行流程](specs/testing/test_execution_flow.md) - 测试执行流程
+  - [测试用例设计](specs/testing/test_case_design.md) - 测试用例编写规范
+  - [测试报告模板](specs/testing/test_report_template.md) - 测试报告格式
+  - [集成测试指南](specs/testing/integration_testing_guide.md) - 集成测试方法
+
+- **用户指南**
+  - [用户指南](specs/user-guide/spec.md) - 用户指南总览
+  - [使用技巧](specs/user-guide/usage_tips.md) - 系统使用技巧
+  - [常见问题](specs/user-guide/common_issues.md) - 常见问题解答
+  - [操作指南](specs/user-guide/operation_guide.md) - 系统操作步骤
+
+#### 其他文档
+
+- [CHANGELOG](specs/CHANGELOG.md) - 版本更新日志
+- [文档格式规范](specs/documentation_format_specification.md) - 文档编写格式规范
+
+### 3.2 变更管理 (changes/)
+
+#### 待处理变更
+
+- [archive-docs-directory](changes/archive-docs-directory/proposal.md) - 归档 docs 目录提案
+- [archive-docs-to-openspec](changes/archive-docs-to-openspec/proposal.md) - 将 docs 迁移到 openspec 并归档提案
+- [create-full-review-proposal](changes/create-full-review-proposal/proposal.md) - 创建完整项目审查提案
+- [embed-docs-in-openspec](changes/embed-docs-in-openspec/proposal.md) - 嵌入 docs 到 openspec 提案
+- [review-complete-project](changes/review-complete-project/proposal.md) - 审查完整项目提案
+- [review-docs-embedding](changes/review-docs-embedding/proposal.md) - 审查文档嵌入提案
+
+#### 已完成变更
+
+- [归档文档](changes/archive/docs/) - 从 docs 目录归档的文件
+[归档变更目录](changes/archive/)
+
+## 4. 最佳实践
+
+- 查看现有工作: `openspec spec list --long`
+- 确定范围: 新功能 vs 修改现有功能
+- 选择唯一的 `change-id`: 短横线分隔格式，动词开头
+- 创建模板: `proposal.md`、`tasks.md`、`design.md`（仅在需要时）
+- 编写增量: 使用 `## ADDED|MODIFIED|REMOVED|RENAMED Requirements`
+- 验证: `openspec validate [change-id] --strict` 并修复问题
+
+## 5. 快速开始
+
+- [项目规范](project.md)
+- [变更管理流程](AGENTS.md#三个阶段工作流)
+- [规范文件格式](AGENTS.md#规范文件格式)
+- [工具选择指南](AGENTS.md#工具选择指南)
+
+## 6. 使用指南
+
+### 6.1 如何阅读文档
+
+1. **按功能查找**: 根据你需要了解的功能，在对应的功能模块文档中查找
+2. **按角色查找**: 根据你的角色（开发者、运维人员、用户）选择对应的文档
+3. **按流程查找**: 根据你的使用流程（安装、配置、使用、维护）选择对应的文档
+
+### 6.2 文档更新
+
+文档会定期更新，以反映系统的最新状态和功能。你可以通过以下方式获取最新文档：
+
+- 查看 [CHANGELOG](specs/CHANGELOG.md) 了解文档的最新变化
+- 定期访问项目的 GitHub 仓库获取最新文档
+
+### 6.3 文档反馈
+
+如果你在阅读文档过程中发现问题或有改进建议，欢迎通过以下方式反馈：
+
+- 在 GitHub 仓库中提交 Issue
+- 通过 GitHub 联系项目维护者
+
+## 7. 联系方式
+
+如果您对本项目有任何问题或建议，欢迎通过以下方式联系我们：
+
+- **项目地址**: [GitHub](https://github.com/sutchan/SysMaster-Pro)
+- **问题反馈**: [GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)（优先）
+- **讨论区**: [GitHub Discussions](https://github.com/sutchan/SysMaster-Pro/discussions)
+- **开发者**: Sut
+
+---
+
+**SysMaster-Pro OpenSpec** - 为您的 Windows 系统提供专业的性能优化解决方案！

@@ -1,7 +1,7 @@
-﻿// 鏂囦欢 main.dart
-// 鐗堟湰: 1.1.0
-// 鏇存柊鏃ユ湡: 2026-01-07 15:00
-// 鎻忚堪: SysMaster-Pro 搴旂敤绋嬪簭涓诲叆鍙ｆ枃浠讹紝璐熻矗搴旂敤鍒濆鍖栧拰椤甸潰璺敱
+﻿// 文件 main.dart
+// 版本: 1.1.0
+// 更新日期: 2026-01-10 12:00
+// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -30,7 +30,7 @@ import 'utils/theme_utils.dart';
 import 'widgets/main_layout.dart';
 
 void main() async {
-  // 鍒濆鍖栨€ц兘浼樺寲鏈嶅姟
+  // 初始化性能优化服务
   final performanceOptimizationService = PerformanceOptimizationService();
   await performanceOptimizationService.initialize();
 
@@ -50,7 +50,7 @@ class MyApp extends StatelessWidget {
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
-          // 鏍规嵁璁剧疆鑾峰彇涓婚妯″紡
+          // 根据设置获取主题模式
           final themeMode = settingsProvider.settings.themeMode;
           AppThemeMode appThemeMode;
           switch (themeMode) {
@@ -62,7 +62,8 @@ class MyApp extends StatelessWidget {
               break;
             case 'system':
             default:
-              appThemeMode = PlatformDispatcher.instance.platformBrightness ==
+              appThemeMode =
+                  PlatformDispatcher.instance.platformBrightness ==
                       Brightness.dark
                   ? AppThemeMode.dark
                   : AppThemeMode.light;
@@ -71,7 +72,7 @@ class MyApp extends StatelessWidget {
           return MaterialApp(
             title: 'SysMaster-Pro',
             debugShowCheckedModeBanner: false,
-            // 浣跨敤鑷畾涔変富棰?
+            // 使用自定义主题
             theme: AppTheme.getThemeData(AppThemeMode.light),
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
             themeMode: appThemeMode == AppThemeMode.light
@@ -83,10 +84,7 @@ class MyApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: [
-              Locale('zh', 'CN'),
-              Locale('en', 'US'),
-            ],
+            supportedLocales: [Locale('zh', 'CN'), Locale('en', 'US')],
           );
         },
       ),
@@ -110,13 +108,13 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<void> _initializeApp() async {
     try {
-      // 鍒濆鍖栨棩蹇楃鐞嗗櫒
+      // 初始化日志管理器
       final logManager = LogManager();
       await logManager.initialize();
-      await logManager.logInfo('SysMaster-Pro 搴旂敤绋嬪簭鍚姩', 'MainApp');
+      await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('搴旂敤绋嬪簭鍒濆鍖栧け璐? $e', 'MainApp');
+      await logManager.logError('应用程序初始化失败: $e', 'MainApp');
     }
   }
 
@@ -128,7 +126,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
-    // 閲婃斁鏃ュ織绠＄悊鍣ㄨ祫婧愶紝鍙栨秷瀹氭椂鍣?
+    // 释放日志管理器资源，取消定时器
     final logManager = LogManager();
     logManager.dispose();
     super.dispose();
@@ -144,19 +142,23 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _getSelectedScreen() {
-    // 鑾峰彇褰撳墠閫変腑鐨勫鑸」璺敱
-    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
-    final navigationItems = settingsProvider.settings.navigationItems
-        .where((item) => item.visible)
-        .toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
+    // 获取当前启用的导航项列表
+    final settingsProvider = Provider.of<SettingsProvider>(
+      context,
+      listen: false,
+    );
+    final navigationItems =
+        settingsProvider.settings.navigationItems
+            .where((item) => item.visible)
+            .toList()
+          ..sort((a, b) => a.order.compareTo(b.order));
 
-    // 纭繚绱㈠紩鍦ㄦ湁鏁堣寖鍥村唴
+    // 确保索引在有效范围内
     if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
       return const DashboardPage();
     }
 
-    // 鏍规嵁璺敱杩斿洖瀵瑰簲鐨勯〉闈?
+    // 根据路由返回对应的页面
     final route = navigationItems[_selectedIndex].route;
     switch (route) {
       case '/dashboard':
@@ -190,4 +192,3 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 }
-
