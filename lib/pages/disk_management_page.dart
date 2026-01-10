@@ -1,8 +1,8 @@
-﻿// 鏂囦欢鍚? disk_management_page.dart
-// 鐗堟湰: 1.0.11
-// 鏇存柊鏃ユ湡: 2025-12-27
-// 浣滆€? Sut
-// 鎻忚堪: SysMaster-Pro 纾佺洏绠＄悊椤甸潰
+// 文件名: disk_management_page.dart
+// 版本: 1.0.11
+// 更新日期: 2026-01-10 00:00
+// 作者: Sut
+// 描述: SysMaster-Pro 磁盘管理页面
 import 'package:flutter/material.dart';
 import '../screens/disk_management_screen.dart';
 
@@ -13,4 +13,3 @@ class DiskManagementPage extends StatelessWidget {
     return const DiskManagementScreen();
   }
 }
-

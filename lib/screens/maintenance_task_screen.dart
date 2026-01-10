@@ -419,7 +419,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                                     style: const TextStyle(fontSize: 12)),
                                 const SizedBox(width: 8),
                                 Text(
-                                    '鍒涘缓鏃堕棿: ${task.createdAt.toString().substring(0, 10)}',
+                                    '创建时间: ${task.createdAt.toString().substring(0, 10)}',
                                     style: const TextStyle(fontSize: 12)),
                               ],
                             ),
@@ -446,14 +446,14 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                           },
                           itemBuilder: (context) => [
                             const PopupMenuItem(
-                                value: 'execute', child: Text('鎵ц')),
+                                value: 'execute', child: Text('执行')),
                             if (task.status == MaintenanceTaskStatus.running ||
                                 task.status == MaintenanceTaskStatus.pending)
                               const PopupMenuItem(
-                                  value: 'pause', child: Text('鏆傚仠')),
+                                  value: 'pause', child: Text('暂停')),
                             if (task.status == MaintenanceTaskStatus.paused)
                               const PopupMenuItem(
-                                  value: 'resume', child: Text('缁х画')),
+                                  value: 'resume', child: Text('继续')),
                             const PopupMenuItem(
                                 value: 'delete', child: Text('鍒犻櫎')),
                           ],
