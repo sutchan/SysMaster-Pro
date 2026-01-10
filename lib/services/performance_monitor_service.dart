@@ -215,4 +215,20 @@ class PerformanceMonitorService {
         data['downloadSpeed'] = networkSpeed.downloadSpeed.toDouble();
       } catch (e) {
         data['uploadSpeed'] = 0.0;
-        data['downloadSpeed'] = 0.0
+        data['downloadSpeed'] = 0.0;
+      }
+    }));
+
+    // 等待所有并发操作完成
+    await Future.wait(futures);
+
+    return data;
+  }
+
+  // 释放资源
+  // 关闭定时器和流控制器，防止内存泄漏
+  void dispose() {
+    _monitoringTimer?.cancel();
+    _performanceController.close();
+  }
+}
