@@ -52,6 +52,66 @@ enum TaskPriority {
   critical,
 }
 
+// 执行状态枚举
+enum ExecutionStatus {
+  // 成功
+  succeeded,
+  // 失败
+  failed,
+  // 取消
+  canceled,
+  // 超时
+  timedOut,
+  // 运行中
+  running,
+}
+
+// 任务执行结果类
+class TaskExecutionResult {
+  // 执行状态
+  final ExecutionStatus status;
+  // 执行时长
+  final Duration duration;
+  // 结果数据
+  final Map<String, dynamic> resultData;
+  // 错误信息
+  final String? errorMessage;
+
+  TaskExecutionResult({
+    required this.status,
+    required this.duration,
+    this.resultData = const {},
+    this.errorMessage,
+  });
+
+  // 转换为Map
+  Map<String, dynamic> toMap() {
+    return {
+      'status': status.toString().split('.').last,
+      'duration': duration.inMilliseconds,
+      'resultData': resultData,
+      'errorMessage': errorMessage,
+    };
+  }
+
+  // 从Map创建TaskExecutionResult实例
+  factory TaskExecutionResult.fromMap(Map<String, dynamic> map) {
+    return TaskExecutionResult(
+      status: ExecutionStatus.values.firstWhere(
+        (e) => e.toString().split('.').last == map['status'],
+      ),
+      duration: Duration(milliseconds: map['duration'] as int),
+      resultData: Map<String, dynamic>.from(map['resultData'] as Map),
+      errorMessage: map['errorMessage'] as String?,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'TaskExecutionResult{status: $status, duration: $duration}';
+  }
+}
+
 // 维护任务类
 class MaintenanceTask {
   // 任务ID
