@@ -656,4 +656,11 @@ try {
 ## 13. 联系方式
 
 如有 API 相关问题或建议，请通过以下方式反馈：
-- **GitHub Issues**: [https://github.com/sutchan/SysMaster-Pro
+- **GitHub Issues**: [https://github.com/sutchan/SysMaster-Pro/issues](https://github.com/sutchan/SysMaster-Pro/issues)
+- **电子邮件**: dev@sysmaster.pro
+
+## 14. 许可证
+本 API 文档使用 [MIT 许可证](https://opensource.org/licenses/MIT) 发布。
+---
+
+**SysMaster-Pro API 文档** - 让开发更简单、更高效！
