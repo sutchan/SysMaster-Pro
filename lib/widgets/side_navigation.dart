@@ -39,10 +39,11 @@ class _SideNavigationState extends State<SideNavigation> {
       NavigationItem(id: 'system-info', title: '系统信息', icon: 'computer', route: '/system-info', order: 2, visible: true),
       NavigationItem(id: 'memory-optimizer', title: '内存优化', icon: 'memory', route: '/memory-optimizer', order: 3, visible: true),
       NavigationItem(id: 'disk-analyzer', title: '磁盘分析', icon: 'storage', route: '/disk-analyzer', order: 4, visible: true),
-      NavigationItem(id: 'process-manager', title: '进程管理', icon: 'process', route: '/process-manager', order: 5, visible: true),
-      NavigationItem(id: 'system-cleanup', title: '系统清理', icon: 'cleaning_services', route: '/system-cleanup', order: 6, visible: true),
-      NavigationItem(id: 'network-monitor', title: '网络监控', icon: 'network', route: '/network-monitor', order: 7, visible: true),
-      NavigationItem(id: 'system-optimization', title: '系统优化', icon: 'tune', route: '/system-optimization', order: 8, visible: true),
+      NavigationItem(id: 'c-drive-cleaner', title: 'C盘清理', icon: 'cleaning_services', route: '/c-drive-cleaner', order: 5, visible: true),
+      NavigationItem(id: 'process-manager', title: '进程管理', icon: 'process', route: '/process-manager', order: 6, visible: true),
+      NavigationItem(id: 'system-cleanup', title: '系统清理', icon: 'cleaning_services', route: '/system-cleanup', order: 7, visible: true),
+      NavigationItem(id: 'network-monitor', title: '网络监控', icon: 'network', route: '/network-monitor', order: 8, visible: true),
+      NavigationItem(id: 'system-optimization', title: '系统优化', icon: 'tune', route: '/system-optimization', order: 9, visible: true),
     ];
 
     // 侧边导航栏宽度，折叠时60px，展开时240px
@@ -124,6 +125,8 @@ class _SideNavigationState extends State<SideNavigation> {
         return Icons.build;
       case '/cleanup-history':
         return Icons.history;
+      case '/c-drive-cleaner':
+        return Icons.cleaning_services;
       case '/log-viewer':
         return Icons.description;
       case '/settings':

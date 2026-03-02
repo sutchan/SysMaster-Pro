@@ -1,4 +1,4 @@
-﻿// 文件 main.dart
+// 文件 main.dart
 // 版本: 1.1.0
 // 更新日期: 2026-01-10 12:00
 // 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
@@ -14,6 +14,7 @@ import 'modules/log_manager.dart';
 import 'services/performance_optimization_service.dart';
 import 'pages/about_page.dart';
 import 'pages/cleanup_history_page.dart';
+import 'pages/c_drive_cleaner_page.dart';
 import 'pages/dashboard_page.dart';
 import 'pages/disk_management_page.dart';
 import 'pages/log_viewer_page.dart';
@@ -181,6 +182,8 @@ class _MainScreenState extends State<MainScreen> {
         return const PerformanceOptimizerPage();
       case '/cleanup-history':
         return const CleanupHistoryPage();
+      case '/c-drive-cleaner':
+        return const CDriveCleanerPage();
       case '/log-viewer':
         return const LogViewerPage();
       case '/settings':

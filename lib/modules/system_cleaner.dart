@@ -1,10 +1,11 @@
 // 系统清理模块
-// 文件版本: 1.0.13
-// 更新日期: 2026-01-10 00:00
+// 文件版本: 1.0.14
+// 更新日期: 2026-01-10 23:00
 // 作者: Sut
 // 功能: 清理系统垃圾文件和优化磁盘空间
 import 'dart:async';
 import 'dart:io';
+import 'dart:convert';
 import '../models/system_cleanup.dart';
 import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
@@ -657,4 +658,332 @@ class SystemCleaner {
     await _logManager.logInfo(
         'System cleaner closed successfully', 'SystemCleaner');
   }
+
+  // C 盘深度扫描
+  Future<DiskAnalysisResult> scanCDrive() async {
+    await _logManager.logInfo('Starting C drive deep scan...', 'SystemCleaner');
+    try {
+      // 获取 C 盘使用情况
+      final diskUsage = await getDiskUsage('C:');
+      
+      // 查找大文件
+      final largeFiles = await findLargeFiles('C:', minSizeBytes: 50000000);
+      
+      // 分析文件类型分布
+      final fileTypeDistribution = await _analyzeFileTypeDistribution('C:');
+      
+      // 查找重复文件
+      final duplicateFiles = await _findDuplicateFiles('C:');
+      
+      // 分析目录大小
+      final directoryInfo = await _analyzeDirectorySize('C:\\');
+      
+      return DiskAnalysisResult(
+        driveLetter: 'C:',
+        totalSize: diskUsage.totalSize,
+        usedSize: diskUsage.usedSize,
+        freeSize: diskUsage.freeSize,
+        fileTypeDistribution: fileTypeDistribution,
+        largeFiles: largeFiles,
+        duplicateFiles: duplicateFiles,
+        directoryInfo: directoryInfo,
+      );
+    } catch (e) {
+      await _logManager.logError('Failed to scan C drive: $e', 'SystemCleaner');
+      throw CustomError(
+        type: ErrorType.systemApi,
+        message: 'C 盘扫描失败',
+        details: e.toString(),
+        location: 'SystemCleaner.scanCDrive',
+        solution: '请检查系统权限或磁盘状态',
+      );
+    }
+  }
+
+  // 分析文件类型分布
+  Future<List<FileTypeDistribution>> _analyzeFileTypeDistribution(String driveLetter) async {
+    final List<FileTypeDistribution> distribution = [];
+    try {
+      // 使用 PowerShell 分析文件类型分布
+      final result = await Process.run(
+        'powershell.exe',
+        [
+          '-Command',
+          r'Get-ChildItem -Path "' + driveLetter + r'" -Recurse -File -ErrorAction SilentlyContinue | Group-Object Extension | ForEach-Object { $_.Name, $_.Count, ($_.Group | Measure-Object Length -Sum).Sum }'
+        ],
+        runInShell: true,
+      );
+      
+      if (result.exitCode == 0) {
+        final output = result.stdout.toString();
+        // 解析输出并构建文件类型分布
+        // 这里简化处理，实际实现需要更详细的解析
+      }
+      return distribution;
+    } catch (e) {
+      await _logManager.logError('Failed to analyze file type distribution: $e', 'SystemCleaner');
+      return [];
+    }
+  }
+
+  // 查找重复文件
+  Future<List<DuplicateFileGroup>> _findDuplicateFiles(String driveLetter) async {
+    final List<DuplicateFileGroup> duplicateGroups = [];
+    try {
+      // 使用 PowerShell 查找重复文件
+      final result = await Process.run(
+        'powershell.exe',
+        [
+          '-Command',
+          r'Get-ChildItem -Path "' + driveLetter + r'" -Recurse -File -ErrorAction SilentlyContinue | Group-Object Length | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Group | Get-FileHash -Algorithm MD5 | Group-Object Hash | Where-Object { $_.Count -gt 1 } }'
+        ],
+        runInShell: true,
+      );
+      
+      if (result.exitCode == 0) {
+        final output = result.stdout.toString();
+        // 解析输出并构建重复文件组
+        // 这里简化处理，实际实现需要更详细的解析
+      }
+      return duplicateGroups;
+    } catch (e) {
+      await _logManager.logError('Failed to find duplicate files: $e', 'SystemCleaner');
+      return [];
+    }
+  }
+
+  // 分析目录大小
+  Future<DirectorySizeInfo> _analyzeDirectorySize(String path) async {
+    try {
+      // 使用 PowerShell 分析目录大小
+      final result = await Process.run(
+        'powershell.exe',
+        [
+          '-Command',
+          r'Get-ChildItem -Path "' + path + r'" -Directory -ErrorAction SilentlyContinue | ForEach-Object { $dir = $_; $size = (Get-ChildItem -Path $dir.FullName -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum; [PSCustomObject]@{Name=$dir.Name; Path=$dir.FullName; Size=$size} } | Sort-Object Size -Descending'
+        ],
+        runInShell: true,
+      );
+      
+      if (result.exitCode == 0) {
+        final output = result.stdout.toString();
+        final lines = output.split('\n');
+        final children = <DirectorySizeInfo>[];
+        
+        for (final line in lines) {
+          if (line.trim().isEmpty) continue;
+          // 解析输出并构建目录大小信息
+          // 这里简化处理，实际实现需要更详细的解析
+        }
+        
+        return DirectorySizeInfo(
+          path: path,
+          name: path.split('\\').last,
+          size: 0,
+          fileCount: 0,
+          subdirectoryCount: children.length,
+          children: children,
+        );
+      } else {
+        return DirectorySizeInfo(
+          path: path,
+          name: path.split('\\').last,
+          size: 0,
+          fileCount: 0,
+          subdirectoryCount: 0,
+          children: [],
+        );
+      }
+    } catch (e) {
+      await _logManager.logError('Failed to analyze directory size: $e', 'SystemCleaner');
+      return DirectorySizeInfo(
+        path: path,
+        name: path.split('\\').last,
+        size: 0,
+        fileCount: 0,
+        subdirectoryCount: 0,
+        children: [],
+      );
+    }
+  }
+
+  // C 盘垃圾文件清理
+  Future<CleanupResult> cleanupCDrive({
+    bool includeTemporaryFiles = true,
+    bool includeCacheFiles = true,
+    bool includeLogFiles = true,
+    bool includeBrowserCache = true,
+    bool includeWindowsUpdateTemp = true,
+    bool includeAppTempFiles = true,
+    bool includeDiagnosticLogs = true,
+    bool includeDownloadCache = true,
+    bool includeRecycleBin = true,
+  }) async {
+    await _logManager.logInfo('Starting C drive cleanup...', 'SystemCleaner');
+    final List<JunkType> junkTypes = [];
+    
+    if (includeTemporaryFiles) junkTypes.add(JunkType.temporaryFiles);
+    if (includeCacheFiles) junkTypes.add(JunkType.cacheFiles);
+    if (includeLogFiles) junkTypes.add(JunkType.logFiles);
+    if (includeBrowserCache) junkTypes.add(JunkType.browserCache);
+    if (includeWindowsUpdateTemp) junkTypes.add(JunkType.windowsUpdateTemp);
+    if (includeAppTempFiles) junkTypes.add(JunkType.appTempFiles);
+    if (includeDiagnosticLogs) junkTypes.add(JunkType.diagnosticLogs);
+    if (includeDownloadCache) junkTypes.add(JunkType.downloadCache);
+    
+    // 扫描垃圾文件
+    final junkFiles = await scanJunkFiles(junkTypes);
+    
+    // 清理垃圾文件
+    var result = await cleanupJunkFiles(junkFiles);
+    
+    // 清空回收站
+    if (includeRecycleBin) {
+      final recycleBinResult = await emptyRecycleBin();
+      // 合并清理结果
+      result = CleanupResult(
+        fileCount: result.fileCount + recycleBinResult.fileCount,
+        freedSpace: result.freedSpace + recycleBinResult.freedSpace,
+        successCount: result.successCount + recycleBinResult.successCount,
+        failedCount: result.failedCount + recycleBinResult.failedCount,
+        cleanedTypes: [...result.cleanedTypes, ...recycleBinResult.cleanedTypes].toSet().toList(),
+        startTime: result.startTime,
+        endTime: recycleBinResult.endTime,
+        errors: [...result.errors, ...recycleBinResult.errors],
+      );
+    }
+    
+    await _logManager.logInfo('C drive cleanup completed: $result', 'SystemCleaner');
+    return result;
+  }
+
+  // 注册表清理
+  Future<RegistryCleanupResult> cleanupRegistry() async {
+    await _logManager.logInfo('Starting registry cleanup...', 'SystemCleaner');
+    final startTime = DateTime.now();
+    int successCount = 0;
+    int failedCount = 0;
+    final errors = <String>[];
+    
+    try {
+      // 清理无效的文件关联
+      final fileAssociationResult = await _cleanupInvalidFileAssociations();
+      successCount += fileAssociationResult.successCount;
+      failedCount += fileAssociationResult.failedCount;
+      errors.addAll(fileAssociationResult.errors);
+      
+      // 清理无效的应用程序路径
+      final appPathResult = await _cleanupInvalidAppPaths();
+      successCount += appPathResult.successCount;
+      failedCount += appPathResult.failedCount;
+      errors.addAll(appPathResult.errors);
+      
+      // 清理无效的卸载信息
+      final uninstallResult = await _cleanupInvalidUninstallInfo();
+      successCount += uninstallResult.successCount;
+      failedCount += uninstallResult.failedCount;
+      errors.addAll(uninstallResult.errors);
+      
+      final endTime = DateTime.now();
+      return RegistryCleanupResult(
+        itemCount: successCount + failedCount,
+        successCount: successCount,
+        failedCount: failedCount,
+        startTime: startTime,
+        endTime: endTime,
+        errors: errors,
+      );
+    } catch (e) {
+      await _logManager.logError('Failed to cleanup registry: $e', 'SystemCleaner');
+      return RegistryCleanupResult(
+        itemCount: 0,
+        successCount: 0,
+        failedCount: 1,
+        startTime: startTime,
+        endTime: DateTime.now(),
+        errors: ['Registry cleanup failed: $e'],
+      );
+    }
+  }
+
+  // 清理无效的文件关联
+  Future<RegistryCleanupResult> _cleanupInvalidFileAssociations() async {
+    // 实现清理无效文件关联的逻辑
+    return RegistryCleanupResult(
+      itemCount: 0,
+      successCount: 0,
+      failedCount: 0,
+      startTime: DateTime.now(),
+      endTime: DateTime.now(),
+      errors: [],
+    );
+  }
+
+  // 清理无效的应用程序路径
+  Future<RegistryCleanupResult> _cleanupInvalidAppPaths() async {
+    // 实现清理无效应用程序路径的逻辑
+    return RegistryCleanupResult(
+      itemCount: 0,
+      successCount: 0,
+      failedCount: 0,
+      startTime: DateTime.now(),
+      endTime: DateTime.now(),
+      errors: [],
+    );
+  }
+
+  // 清理无效的卸载信息
+  Future<RegistryCleanupResult> _cleanupInvalidUninstallInfo() async {
+    // 实现清理无效卸载信息的逻辑
+    return RegistryCleanupResult(
+      itemCount: 0,
+      successCount: 0,
+      failedCount: 0,
+      startTime: DateTime.now(),
+      endTime: DateTime.now(),
+      errors: [],
+    );
+  }
+
+  // 获取 C 盘清理建议
+  Future<List<String>> getCDriveCleanupSuggestions() async {
+    await _logManager.logInfo('Getting C drive cleanup suggestions...', 'SystemCleaner');
+    final suggestions = <String>[];
+    
+    try {
+      // 获取 C 盘使用情况
+      final diskUsage = await getDiskUsage('C:');
+      
+      // 根据磁盘使用情况生成建议
+      if (diskUsage.usagePercentage > 90) {
+        suggestions.add('C 盘空间严重不足，建议立即进行深度清理');
+      } else if (diskUsage.usagePercentage > 75) {
+        suggestions.add('C 盘空间不足，建议进行全面清理');
+      } else if (diskUsage.usagePercentage > 60) {
+        suggestions.add('C 盘空间适中，建议定期清理');
+      }
+      
+      // 查找大文件
+      final largeFiles = await findLargeFiles('C:', minSizeBytes: 100000000);
+      if (largeFiles.length > 10) {
+        suggestions.add('发现多个大文件，建议检查并清理不需要的大文件');
+      }
+      
+      // 检查系统更新临时文件
+      final updateTempPath = '${Platform.environment['WINDIR']}/SoftwareDistribution/Download';
+      final updateTempDir = Directory(updateTempPath);
+      if (updateTempDir.existsSync()) {
+        final files = updateTempDir.listSync(recursive: true, followLinks: false);
+        if (files.length > 50) {
+          suggestions.add('系统更新临时文件较多，建议清理');
+        }
+      }
+      
+      return suggestions;
+    } catch (e) {
+      await _logManager.logError('Failed to get C drive cleanup suggestions: $e', 'SystemCleaner');
+      return ['获取清理建议失败，请检查系统状态'];
+    }
+  }
 }
+
