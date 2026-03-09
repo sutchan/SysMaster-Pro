@@ -5,7 +5,6 @@
 // 功能: 清理系统垃圾文件和优化磁盘空间
 import 'dart:async';
 import 'dart:io';
-import 'dart:convert';
 import '../models/system_cleanup.dart';
 import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
@@ -715,7 +714,6 @@ class SystemCleaner {
       );
       
       if (result.exitCode == 0) {
-        final output = result.stdout.toString();
         // 解析输出并构建文件类型分布
         // 这里简化处理，实际实现需要更详细的解析
       }
@@ -741,7 +739,6 @@ class SystemCleaner {
       );
       
       if (result.exitCode == 0) {
-        final output = result.stdout.toString();
         // 解析输出并构建重复文件组
         // 这里简化处理，实际实现需要更详细的解析
       }
