@@ -1,23 +1,11 @@
-// 文件: chart_widget.dart
-// 版本: 1.0.9
-// 更新日期: 2026-01-02
-// 作者: Sut
-// 描述: 图表组件，提供简单的折线图功能
-
+// lib/widgets/chart_widget.dart v1.3.0
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 
-// 简单折线图组件
 class SimpleLineChart extends StatelessWidget {
-  // 图表标题
   final String title;
-  // 数据点列表
   final List<double> dataPoints;
-  // Y轴最大值
   final double maxY;
-  // 图表高度
   final double height;
-  // 线条颜色
   final Color lineColor;
 
   const SimpleLineChart({
@@ -47,50 +35,13 @@ class SimpleLineChart extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Expanded(
-                child: LineChart(
-                  LineChartData(
-                    gridData: const FlGridData(show: true),
-                    titlesData: FlTitlesData(
-                      show: true,
-                      bottomTitles: const AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 30,
-                          interval: 1,
-                        ),
-                      ),
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 40,
-                          interval: maxY / 5,
-                        ),
-                      ),
-                    ),
-                    borderData: FlBorderData(
-                      show: true,
-                    ),
-                    minX: 0,
-                    maxX: dataPoints.length.toDouble(),
-                    minY: 0,
+                child: CustomPaint(
+                  painter: _LineChartPainter(
+                    dataPoints: dataPoints,
                     maxY: maxY,
-                    lineBarsData: [
-                      LineChartBarData(
-                        spots: dataPoints
-                            .asMap()
-                            .entries
-                            .map((entry) =>
-                                FlSpot(entry.key.toDouble(), entry.value))
-                            .toList(),
-                        isCurved: true,
-                        color: lineColor,
-                        barWidth: 2,
-                        isStrokeCapRound: true,
-                        dotData: const FlDotData(show: false),
-                        belowBarData: BarAreaData(show: false),
-                      ),
-                    ],
+                    lineColor: lineColor,
                   ),
+                  size: Size.infinite,
                 ),
               ),
             ],
@@ -98,5 +49,61 @@ class SimpleLineChart extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _LineChartPainter extends CustomPainter {
+  final List<double> dataPoints;
+  final double maxY;
+  final Color lineColor;
+
+  _LineChartPainter({
+    required this.dataPoints,
+    required this.maxY,
+    required this.lineColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (dataPoints.isEmpty) return;
+
+    final paint = Paint()
+      ..color = lineColor
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+
+    final gridPaint = Paint()
+      ..color = Colors.grey.withOpacity(0.3)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+
+    for (int i = 0; i <= 4; i++) {
+      final y = size.height * i / 4;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    final points = <Offset>[];
+    for (int i = 0; i < dataPoints.length; i++) {
+      final x = size.width * i / (dataPoints.length - 1);
+      final y = size.height * (1 - dataPoints[i] / maxY);
+      points.add(Offset(x.clamp(0, size.width), y.clamp(0, size.height)));
+    }
+
+    if (points.length >= 2) {
+      final path = Path()..moveTo(points[0].dx, points[0].dy);
+      for (int i = 1; i < points.length; i++) {
+        path.lineTo(points[i].dx, points[i].dy);
+      }
+      canvas.drawPath(path, paint);
+    }
+
+    for (final point in points) {
+      canvas.drawCircle(point, 3, Paint()..color = lineColor);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LineChartPainter oldDelegate) {
+    return dataPoints != oldDelegate.dataPoints || lineColor != oldDelegate.lineColor;
   }
 }

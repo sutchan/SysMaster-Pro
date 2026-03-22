@@ -5,7 +5,6 @@
 // 描述: SysMaster-Pro 关于页面
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:animated_text_kit/animated_text_kit.dart';
 import '../../providers/settings_provider.dart';
 
 class AboutPage extends StatefulWidget {
@@ -157,20 +156,14 @@ class _AboutPageState extends State<AboutPage>
   Widget _buildAppName(bool isDark) {
     return SizedBox(
       width: 200,
-      child: DefaultTextStyle(
-        style: TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          color: isDark ? Colors.white : Colors.black87,
+      child: Text(
+          'SysMaster-Pro',
+          style: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: isDark ? Colors.white : Colors.black87,
+          ),
         ),
-        child: AnimatedTextKit(
-          animatedTexts: [
-            TypewriterAnimatedText('SysMaster-Pro',
-                speed: const Duration(milliseconds: 200)),
-          ],
-          totalRepeatCount: 1,
-        ),
-      ),
     );
   }
 

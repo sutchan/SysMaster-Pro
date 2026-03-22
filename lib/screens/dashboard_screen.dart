@@ -13,8 +13,6 @@ import '../modules/performance_monitor.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../modules/log_manager.dart';
 
-import 'package:fl_chart/fl_chart.dart';
-
 /// 仪表盘屏幕
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});

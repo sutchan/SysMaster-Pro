@@ -1,24 +1,12 @@
-// 文件名: startup_manager_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 启动项管理服务，用于管理Windows系统启动项
+// lib/services/startup_manager_service.dart v1.3.0
 import 'dart:async';
 import 'dart:io';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
-import 'package:process_run/process_run.dart';
 
-// 启动项管理服务，用于管理Windows系统启动项
-// 实现了单例模式，提供启动项的获取、启用、禁用、添加、删除和编辑功能
 class StartupManagerService {
-  static final StartupManagerService _instance =
-      StartupManagerService._internal();
-  // 工厂构造函数，返回单例实例
-  factory StartupManagerService() {
-    return _instance;
-  }
-  // 私有构造函数
+  static final StartupManagerService _instance = StartupManagerService._internal();
+  factory StartupManagerService() => _instance;
   StartupManagerService._internal();
   final LogManager _logManager = LogManager();
   // 从Windows注册表获取启动应用
@@ -51,11 +39,7 @@ class StartupManagerService {
     final List<StartupApp> apps = [];
     try {
       // 查询注册表中的启动项
-      final result = await runExecutableArguments(
-        'reg',
-        ['query', registryPath, '/v', '*'],
-        runInShell: true,
-      );
+      final result = await Process.run('reg', ['query', registryPath, '/v', '*'], runInShell: true);
       final output = result.stdout.toString();
       final lines = output.split('\n');
       // 解析注册表输出
@@ -136,18 +120,10 @@ class StartupManagerService {
     final List<String> folders = [];
     try {
       // 获取用户启动文件夹
-      final userStartup = await runExecutableArguments(
-        'echo',
-        ['%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'],
-        runInShell: true,
-      );
+      final userStartup = await Process.run('cmd', ['/c', 'echo %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup']);
       folders.add(userStartup.stdout.toString().trim());
       // 获取公共启动文件夹
-      final publicStartup = await runExecutableArguments(
-        'echo',
-        ['%PUBLIC%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'],
-        runInShell: true,
-      );
+      final publicStartup = await Process.run('cmd', ['/c', 'echo %PUBLIC%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup']);
       folders.add(publicStartup.stdout.toString().trim());
     } catch (e) {
       await _logManager.logError(

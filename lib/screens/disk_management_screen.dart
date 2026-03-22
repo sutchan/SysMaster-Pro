@@ -8,7 +8,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../models/disk_info.dart';
-import 'package:fl_chart/fl_chart.dart';
 
 /// 磁盘管理页面
 class DiskManagementScreen extends StatefulWidget {
