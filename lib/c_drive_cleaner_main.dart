@@ -4,7 +4,6 @@
 // 作者: Sut
 // 描述: C 盘清理工具独立运行入口点
 
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/c_drive_cleaner_service.dart';

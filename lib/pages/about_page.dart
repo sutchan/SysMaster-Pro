@@ -1,4 +1,4 @@
-﻿// 文件名: about_page.dart
+// 文件名: about_page.dart
 // 版本: 1.0.13
 // 更新日期: 2026-01-10 12:00
 // 作者: Sut
@@ -9,7 +9,7 @@ import 'package:animated_text_kit/animated_text_kit.dart';
 import '../../providers/settings_provider.dart';
 
 class AboutPage extends StatefulWidget {
-  const AboutPage({Key? key}) : super(key: key);
+  const AboutPage({super.key});
 
   @override
   State<AboutPage> createState() => _AboutPageState();
@@ -409,7 +409,7 @@ class _AboutPageState extends State<AboutPage>
         // 这里可以添加链接跳转逻辑
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${title} 功能开发中...'),
+            content: Text('$title 功能开发中...'),
             duration: const Duration(seconds: 1),
           ),
         );

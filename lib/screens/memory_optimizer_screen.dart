@@ -9,7 +9,7 @@ import '../modules/memory_cleaner.dart';
 
 /// 内存优化屏幕
 class MemoryOptimizerScreen extends StatefulWidget {
-  const MemoryOptimizerScreen({Key? key}) : super(key: key);
+  const MemoryOptimizerScreen({super.key});
 
   @override
   MemoryOptimizerScreenState createState() => MemoryOptimizerScreenState();

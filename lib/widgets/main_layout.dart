@@ -10,11 +10,11 @@ class MainLayout extends StatelessWidget {
   final Function(int) onItemSelected;
   final Widget child;
   const MainLayout({
-    Key? key,
+    super.key,
     required this.selectedIndex,
     required this.onItemSelected,
     required this.child,
-  }) : super(key: key);
+  });
   @override
   Widget build(BuildContext context) {
     return Scaffold(

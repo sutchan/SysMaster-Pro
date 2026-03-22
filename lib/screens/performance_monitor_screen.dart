@@ -1,4 +1,4 @@
-﻿// 鏂囦欢 performance_monitor_screen.dart
+// 鏂囦欢 performance_monitor_screen.dart
 // 鐗堟湰: 1.0.19
 // 鏇存柊鏃ユ湡: 2026-01-01 15:45
 // 浣滆€? Sut
@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 /// 鎬ц兘鐩戞帶灞忓箷
 class PerformanceMonitorScreen extends StatefulWidget {
-  const PerformanceMonitorScreen({Key? key}) : super(key: key);
+  const PerformanceMonitorScreen({super.key});
 
   @override
   _PerformanceMonitorScreenState createState() =>

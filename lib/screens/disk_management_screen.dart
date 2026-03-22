@@ -12,7 +12,7 @@ import 'package:fl_chart/fl_chart.dart';
 
 /// 磁盘管理页面
 class DiskManagementScreen extends StatefulWidget {
-  const DiskManagementScreen({Key? key}) : super(key: key);
+  const DiskManagementScreen({super.key});
 
   @override
   DiskManagementScreenState createState() => DiskManagementScreenState();

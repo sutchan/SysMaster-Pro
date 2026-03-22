@@ -19,7 +19,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   final MaintenanceTaskManager _taskManager = MaintenanceTaskManager();
 
   TabController? _tabController;
-  List<MaintenanceTask> _tasks = [];
+  final List<MaintenanceTask> _tasks = [];
   List<MaintenanceTask> _templates = [];
   bool _isLoading = false;
   int _selectedTaskIndex = -1;

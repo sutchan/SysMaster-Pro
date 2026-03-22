@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../screens/performance_monitor_screen.dart';
 
 class PerformanceMonitorPage extends StatelessWidget {
-  const PerformanceMonitorPage({Key? key}) : super(key: key);
+  const PerformanceMonitorPage({super.key});
   @override
   Widget build(BuildContext context) {
     return const PerformanceMonitorScreen();

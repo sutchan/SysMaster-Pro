@@ -400,6 +400,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
   }
 
   // 关闭性能优化服务
+  @override
   Future<void> dispose() async {
     await _logManager.logInfo('Disposing PerformanceOptimizerProvider...',
         'PerformanceOptimizerProvider');

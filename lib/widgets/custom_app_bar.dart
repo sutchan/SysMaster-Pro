@@ -12,9 +12,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   // Creates a custom app bar widget
   // [title]: The title to display in the app bar
   const CustomAppBar({
-    Key? key,
+    super.key,
     required this.title,
-  }) : super(key: key);
+  });
   @override
   Widget build(BuildContext context) {
     return AppBar(

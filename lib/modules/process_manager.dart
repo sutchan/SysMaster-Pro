@@ -1260,7 +1260,7 @@ class ProcessAnalyzerService {
     if (processDetail.threadCount > 50) {
       recommendations.add('线程数量较多，可能存在资源浪费风险');
     }
-    if (processDetail.threads.length > 0 && recommendations.isEmpty) {
+    if (processDetail.threads.isNotEmpty && recommendations.isEmpty) {
       recommendations.add('资源使用状态正常');
     }
 

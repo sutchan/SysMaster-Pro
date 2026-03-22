@@ -105,7 +105,7 @@ class SystemCleaner {
     final List<JunkFile> files = [];
     try {
       // Windows临时文件路径
-      final tempPath = '${Platform.environment['WINDIR']}\Temp';
+      final tempPath = '${Platform.environment['WINDIR']}Temp';
       final tempDir = Directory(tempPath);
       if (tempDir.existsSync()) {
         await for (final file
@@ -222,11 +222,11 @@ class SystemCleaner {
       // 扫描常用浏览器缓存目录
       final browserCachePaths = [
         // Chrome缓存
-        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Cache',
+        '${Platform.environment['LOCALAPPDATA']}GoogleChromeUser DataDefaultCache',
         // Edge缓存
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Cache',
+        '${Platform.environment['LOCALAPPDATA']}MicrosoftEdgeUser DataDefaultCache',
         // Firefox缓存
-        '${Platform.environment['LOCALAPPDATA']}\Mozilla\Firefox\Profiles',
+        '${Platform.environment['LOCALAPPDATA']}MozillaFirefoxProfiles',
       ];
       for (final path in browserCachePaths) {
         final dir = Directory(path);
@@ -843,7 +843,7 @@ class SystemCleaner {
         freedSpace: result.freedSpace + recycleBinResult.freedSpace,
         successCount: result.successCount + recycleBinResult.successCount,
         failedCount: result.failedCount + recycleBinResult.failedCount,
-        cleanedTypes: [...result.cleanedTypes, ...recycleBinResult.cleanedTypes].toSet().toList(),
+        cleanedTypes: <dynamic>{...result.cleanedTypes, ...recycleBinResult.cleanedTypes}.toList(),
         startTime: result.startTime,
         endTime: recycleBinResult.endTime,
         errors: [...result.errors, ...recycleBinResult.errors],

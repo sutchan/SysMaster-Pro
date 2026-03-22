@@ -38,7 +38,7 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
   bool _emptyRecycleBin = true;
   
   // 选中的大文件
-  List<LargeFile> _selectedLargeFiles = [];
+  final List<LargeFile> _selectedLargeFiles = [];
   
   @override
   void initState() {
@@ -165,7 +165,7 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
   
   // 格式化文件大小
   String _formatFileSize(int size) {
-    if (size < 1024) return '${size} B';
+    if (size < 1024) return '$size B';
     if (size < 1024 * 1024) return '${(size / 1024).toStringAsFixed(2)} KB';
     if (size < 1024 * 1024 * 1024) return '${(size / (1024 * 1024)).toStringAsFixed(2)} MB';
     return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
@@ -441,7 +441,7 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(name),
-          Text('${_formatFileSize(size)} (${count}个文件)'),
+          Text('${_formatFileSize(size)} ($count个文件)'),
         ],
       ),
     );

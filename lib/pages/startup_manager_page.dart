@@ -1,4 +1,4 @@
-﻿// 鏂囦欢鍚? startup_manager_page.dart
+// 鏂囦欢鍚? startup_manager_page.dart
 // 鐗堟湰: 1.0.11
 // 鏇存柊鏃ユ湡: 2025-12-29
 // 浣滆€? Sut
@@ -8,7 +8,7 @@ import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';
 
 class StartupManagerPage extends StatefulWidget {
-  const StartupManagerPage({Key? key}) : super(key: key);
+  const StartupManagerPage({super.key});
 
   @override
   State<StartupManagerPage> createState() => _StartupManagerPageState();

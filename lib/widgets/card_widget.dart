@@ -17,7 +17,7 @@ class CardWidget extends StatelessWidget {
   final double elevation;
 
   const CardWidget({
-    Key? key,
+    super.key,
     required this.title,
     this.icon,
     required this.child,
@@ -25,7 +25,7 @@ class CardWidget extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.borderRadius = 8,
     this.elevation = 2,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

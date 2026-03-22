@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
 
 class CleanupHistoryPage extends StatefulWidget {
-  const CleanupHistoryPage({Key? key}) : super(key: key);
+  const CleanupHistoryPage({super.key});
 
   @override
   State<CleanupHistoryPage> createState() => _CleanupHistoryPageState();
@@ -120,9 +120,9 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds % 60;
     if (minutes > 0) {
-      return '${minutes}分${seconds}秒';
+      return '$minutes分$seconds秒';
     }
-    return '${seconds}秒';
+    return '$seconds秒';
   }
 
   Color _getCleanupTypeColor(CleanupType type) {

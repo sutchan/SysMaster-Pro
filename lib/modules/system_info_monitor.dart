@@ -414,7 +414,7 @@ class SystemInfoMonitor {
           ],
           runInShell: true);
       final gpuOutput = gpuResult.stdout.toString();
-      Map<String, String>? currentGpu = null;
+      Map<String, String>? currentGpu;
       for (final line in gpuOutput.split('\n')) {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
@@ -446,9 +446,7 @@ class SystemInfoMonitor {
           }
           currentGpu = null;
         } else {
-          if (currentGpu == null) {
-            currentGpu = <String, String>{};
-          }
+          currentGpu ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentGpu[parts[0]] = parts[1];
@@ -478,7 +476,7 @@ class SystemInfoMonitor {
           ],
           runInShell: true);
       final adapterOutput = adapterResult.stdout.toString();
-      Map<String, String>? currentAdapter = null;
+      Map<String, String>? currentAdapter;
       for (final line in adapterOutput.split('\n')) {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
@@ -508,9 +506,7 @@ class SystemInfoMonitor {
           }
           currentAdapter = null;
         } else {
-          if (currentAdapter == null) {
-            currentAdapter = <String, String>{};
-          }
+          currentAdapter ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentAdapter[parts[0]] = parts[1];
@@ -585,7 +581,7 @@ class SystemInfoMonitor {
           ],
           runInShell: true);
       final programOutput = programResult.stdout.toString();
-      Map<String, String>? currentProgram = null;
+      Map<String, String>? currentProgram;
       for (final line in programOutput.split('\n')) {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
@@ -603,9 +599,7 @@ class SystemInfoMonitor {
           }
           currentProgram = null;
         } else {
-          if (currentProgram == null) {
-            currentProgram = <String, String>{};
-          }
+          currentProgram ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentProgram[parts[0]] = parts[1];
@@ -635,7 +629,7 @@ class SystemInfoMonitor {
           ],
           runInShell: true);
       final serviceOutput = serviceResult.stdout.toString();
-      Map<String, String>? currentService = null;
+      Map<String, String>? currentService;
       for (final line in serviceOutput.split('\n')) {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
@@ -653,9 +647,7 @@ class SystemInfoMonitor {
           }
           currentService = null;
         } else {
-          if (currentService == null) {
-            currentService = <String, String>{};
-          }
+          currentService ??= <String, String>{};
           final parts = trimmedLine.split('=');
           if (parts.length == 2) {
             currentService[parts[0]] = parts[1];

@@ -7,7 +7,7 @@
 import 'package:flutter/material.dart';
 
 class NetworkMonitorScreen extends StatefulWidget {
-  const NetworkMonitorScreen({Key? key}) : super(key: key);
+  const NetworkMonitorScreen({super.key});
 
   @override
   NetworkMonitorScreenState createState() => NetworkMonitorScreenState();

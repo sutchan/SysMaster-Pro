@@ -10,6 +10,8 @@ import 'package:sysmaster_pro/modules/system_cleaner.dart';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
 
 class CDriveCleanerScreen extends StatefulWidget {
+  const CDriveCleanerScreen({super.key});
+
   @override
   _CDriveCleanerScreenState createState() => _CDriveCleanerScreenState();
 }

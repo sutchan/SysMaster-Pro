@@ -10,7 +10,7 @@ import 'package:sysmaster_pro/modules/process_manager.dart';
 
 /// 进程管理页面
 class ProcessManagerScreen extends StatefulWidget {
-  const ProcessManagerScreen({Key? key}) : super(key: key);
+  const ProcessManagerScreen({super.key});
 
   @override
   ProcessManagerScreenState createState() => ProcessManagerScreenState();
@@ -128,10 +128,10 @@ class ProcessManagerScreenState extends State<ProcessManagerScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('确定'),
             style: TextButton.styleFrom(
               foregroundColor: Colors.red,
             ),
+            child: const Text('确定'),
           ),
         ],
       ),

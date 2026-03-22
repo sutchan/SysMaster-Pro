@@ -10,7 +10,7 @@ import '../models/system_optimization.dart';
 
 /// 系统优化屏幕
 class SystemOptimizationScreen extends StatefulWidget {
-  const SystemOptimizationScreen({Key? key}) : super(key: key);
+  const SystemOptimizationScreen({super.key});
 
   @override
   SystemOptimizationScreenState createState() => SystemOptimizationScreenState();
@@ -176,7 +176,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
             const SizedBox(height: 16.0),
             ..._optimizationSuggestions!.map((suggestion) {
               return _buildSuggestionItem(suggestion);
-            }).toList(),
+            }),
           ],
         ),
       ),
@@ -339,7 +339,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
                   ],
                 ),
               );
-            }).toList(),
+            }),
             if (_startupItems!.length > 5)
               Padding(
                 padding: const EdgeInsets.only(top: 8.0),
@@ -400,7 +400,7 @@ class SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
                   ],
                 ),
               );
-            }).toList(),
+            }),
           ],
         ),
       ),

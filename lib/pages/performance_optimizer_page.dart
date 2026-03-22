@@ -10,7 +10,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../providers/performance_optimizer_provider.dart';
 
 class PerformanceOptimizerPage extends StatefulWidget {
-  const PerformanceOptimizerPage({Key? key}) : super(key: key);
+  const PerformanceOptimizerPage({super.key});
 
   @override
   State<PerformanceOptimizerPage> createState() =>
@@ -546,7 +546,7 @@ class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  '${result.timestamp.toString().substring(0, 19)}',
+                  result.timestamp.toString().substring(0, 19),
                   style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
               ],

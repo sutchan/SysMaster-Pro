@@ -17,7 +17,7 @@ import 'package:fl_chart/fl_chart.dart';
 
 /// 仪表盘屏幕
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({Key? key}) : super(key: key);
+  const DashboardScreen({super.key});
 
   @override
   DashboardScreenState createState() => DashboardScreenState();
@@ -53,11 +53,11 @@ class DashboardScreenState extends State<DashboardScreen> {
   double _gpuUsage = 0.0;
 
   /// 历史数据列表，用于折线图表
-  List<double> _cpuHistory = [];
-  List<double> _memoryHistory = [];
-  List<double> _diskHistory = [];
-  List<double> _networkHistory = [];
-  List<double> _gpuHistory = [];
+  final List<double> _cpuHistory = [];
+  final List<double> _memoryHistory = [];
+  final List<double> _diskHistory = [];
+  final List<double> _networkHistory = [];
+  final List<double> _gpuHistory = [];
 
   /// 最大数据点数量
   int _maxDataPoints = 120;
@@ -72,7 +72,7 @@ class DashboardScreenState extends State<DashboardScreen> {
   bool _isCurved = true;
 
   /// 图表颜色设置
-  Map<String, Color> _chartColors = {
+  final Map<String, Color> _chartColors = {
     'cpu': Colors.lightBlue,
     'memory': Colors.lightGreen,
     'disk': Colors.orange,
@@ -84,7 +84,7 @@ class DashboardScreenState extends State<DashboardScreen> {
   int _updateInterval = 1000;
 
   /// 时间范围选项（秒）
-  List<int> _timeRangeOptions = [30, 60, 120, 300, 600];
+  final List<int> _timeRangeOptions = [30, 60, 120, 300, 600];
 
   /// 当前选中的时间范围
   int _selectedTimeRange = 120;
@@ -653,7 +653,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             const SizedBox(width: 8.0),
-            Text('${timeRange}秒', style: const TextStyle(color: Colors.white)),
+            Text('$timeRange秒', style: const TextStyle(color: Colors.white)),
           ],
         ),
       ),
@@ -1001,7 +1001,7 @@ class DashboardScreenState extends State<DashboardScreen> {
             show: true,
             bottomTitles: AxisTitles(
               axisNameWidget: Text(
-                '${_selectedTimeRange}秒',
+                '$_selectedTimeRange秒',
                 style: TextStyle(color: Colors.grey),
               ),
               sideTitles: SideTitles(showTitles: false),
@@ -1054,7 +1054,7 @@ class DashboardScreenState extends State<DashboardScreen> {
   }
 
   /// 缓存转换后的FlSpot列表，避免重复计算
-  Map<String, List<FlSpot>> _chartDataCache = {};
+  final Map<String, List<FlSpot>> _chartDataCache = {};
 
   /// 将数据列表转换为FlSpot列表，用于折线图表
   List<FlSpot> _convertToFlSpots(List<double> dataList, String key) {

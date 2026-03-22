@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
 
 class LogViewerPage extends StatefulWidget {
-  const LogViewerPage({Key? key}) : super(key: key);
+  const LogViewerPage({super.key});
 
   @override
   State<LogViewerPage> createState() => _LogViewerPageState();

@@ -171,7 +171,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
     final List<JunkFile> files = [];
     try {
       final tempPaths = [
-        Platform.environment['WINDIR'] != null ? '${Platform.environment['WINDIR']}\Temp' : '',
+        Platform.environment['WINDIR'] != null ? '${Platform.environment['WINDIR']}Temp' : '',
         Platform.environment['TEMP'] ?? '',
       ];
       for (final tempPath in tempPaths) {
@@ -213,9 +213,9 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       final localAppData = Platform.environment['LOCALAPPDATA'];
       if (localAppData != null) {
         final cachePaths = [
-          '$localAppData\Microsoft\Windows\INetCache',
-          '$localAppData\Microsoft\Windows\Explorer',
-          '$localAppData\Temp\Microsoft\Diagnostics',
+          '${localAppData}MicrosoftWindowsINetCache',
+          '${localAppData}MicrosoftWindowsExplorer',
+          '${localAppData}TempMicrosoftDiagnostics',
         ];
         for (final path in cachePaths) {
           final dir = Directory(path);
@@ -253,9 +253,9 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       final programData = Platform.environment['PROGRAMDATA'];
       if (windir != null && programData != null) {
         final logPaths = [
-          '$windir\Logs',
-          '$programData\Microsoft\Windows\WER\ReportArchive',
-          '$programData\Microsoft\Windows\WER\ReportQueue',
+          '${windir}Logs',
+          '${programData}MicrosoftWindowsWERReportArchive',
+          '${programData}MicrosoftWindowsWERReportQueue',
         ];
         for (final path in logPaths) {
           final dir = Directory(path);
@@ -292,10 +292,10 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       final localAppData = Platform.environment['LOCALAPPDATA'];
       if (localAppData != null) {
         final browserPaths = [
-          '$localAppData\Google\Chrome\User Data\Default\Cache',
-          '$localAppData\Google\Chrome\User Data\Default\Media Cache',
-          '$localAppData\Microsoft\Edge\User Data\Default\Cache',
-          '$localAppData\Microsoft\Edge\User Data\Default\Media Cache',
+          '${localAppData}GoogleChromeUser DataDefaultCache',
+          '${localAppData}GoogleChromeUser DataDefaultMedia Cache',
+          '${localAppData}MicrosoftEdgeUser DataDefaultCache',
+          '${localAppData}MicrosoftEdgeUser DataDefaultMedia Cache',
         ];
         for (final path in browserPaths) {
           final dir = Directory(path);
@@ -332,7 +332,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       final windir = Platform.environment['WINDIR'];
       if (windir != null) {
         final updatePaths = [
-          '$windir\SoftwareDistribution\Download',
+          '${windir}SoftwareDistributionDownload',
         ];
         for (final path in updatePaths) {
           final dir = Directory(path);
@@ -370,7 +370,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       final localAppData = Platform.environment['LOCALAPPDATA'];
       final appTempPaths = <String>[];
       if (temp != null) appTempPaths.add(temp);
-      if (localAppData != null) appTempPaths.add('$localAppData\Temp');
+      if (localAppData != null) appTempPaths.add('${localAppData}Temp');
 
       for (final path in appTempPaths) {
         final dir = Directory(path);
@@ -407,8 +407,8 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       final programData = Platform.environment['PROGRAMDATA'];
       if (windir != null && programData != null) {
         final diagPaths = [
-          '$windir\System32\LogFiles',
-          '$programData\Microsoft\Windows\Diagnostics',
+          '${windir}System32LogFiles',
+          '${programData}MicrosoftWindowsDiagnostics',
         ];
         for (final path in diagPaths) {
           final dir = Directory(path);
@@ -497,8 +497,8 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       final userProfile = Platform.environment['USERPROFILE'];
       final localAppData = Platform.environment['LOCALAPPDATA'];
       final downloadPaths = <String>[];
-      if (userProfile != null) downloadPaths.add('$userProfile\Downloads');
-      if (localAppData != null) downloadPaths.add('$localAppData\Microsoft\Windows\INetCache\Content.Outlook');
+      if (userProfile != null) downloadPaths.add('${userProfile}Downloads');
+      if (localAppData != null) downloadPaths.add('${localAppData}MicrosoftWindowsINetCacheContent.Outlook');
 
       for (final path in downloadPaths) {
         final dir = Directory(path);

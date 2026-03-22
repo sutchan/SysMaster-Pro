@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../screens/memory_optimizer_screen.dart';
 
 class MemoryOptimizerPage extends StatelessWidget {
-  const MemoryOptimizerPage({Key? key}) : super(key: key);
+  const MemoryOptimizerPage({super.key});
   @override
   Widget build(BuildContext context) {
     return const MemoryOptimizerScreen();

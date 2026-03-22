@@ -1253,7 +1253,7 @@ class MemoryCleanupService {
       ];
 
       final result = await Process.run('schtasks', args, runInShell: true);
-      if (result.exitCode != 0)
+      if (result.exitCode != 0) {
         throw CustomError(
           type: ErrorType.systemApi,
           message: '鎵ц鍐呭瓨娓呯悊澶辫触',
@@ -1261,6 +1261,7 @@ class MemoryCleanupService {
           location: 'MemoryCleaner.cleanupMemory',
           solution: '璇锋鏌ョ郴缁熸潈闄愭垨鍏抽棴鍗犵敤鍐呭瓨鐨勮繘绋?',
         );
+      }
 
       // 鑻ュ惎鐢ㄤ笖闈炲紑鏈哄惎鍔紝鍐嶅垱寤哄紑鏈鸿Е鍙戝櫒
       if (settings.enabled && !settings.runAtStartup) {

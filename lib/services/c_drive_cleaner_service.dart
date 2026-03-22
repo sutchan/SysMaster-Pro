@@ -101,9 +101,9 @@ class CDriveCleanerService {
     try {
       // Windows 临时文件夹
       final tempPaths = [
-        '${Platform.environment['WINDIR']}\Temp',
+        '${Platform.environment['WINDIR']}Temp',
         Platform.environment['TEMP'] ?? '',
-        '${Platform.environment['LOCALAPPDATA']}\Temp',
+        '${Platform.environment['LOCALAPPDATA']}Temp',
       ];
       
       for (final path in tempPaths) {
@@ -145,9 +145,9 @@ class CDriveCleanerService {
     try {
       // 常见缓存目录
       final cachePaths = [
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\INetCache',
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\Explorer',
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\Caches',
+        '${Platform.environment['LOCALAPPDATA']}MicrosoftWindowsINetCache',
+        '${Platform.environment['LOCALAPPDATA']}MicrosoftWindowsExplorer',
+        '${Platform.environment['LOCALAPPDATA']}MicrosoftWindowsCaches',
       ];
       
       for (final path in cachePaths) {
@@ -184,9 +184,9 @@ class CDriveCleanerService {
     try {
       // 常见日志目录
       final logPaths = [
-        '${Platform.environment['WINDIR']}\Logs',
-        '${Platform.environment['PROGRAMDATA']}\Microsoft\Windows\WER\ReportArchive',
-        '${Platform.environment['WINDIR']}\System32\LogFiles',
+        '${Platform.environment['WINDIR']}Logs',
+        '${Platform.environment['PROGRAMDATA']}MicrosoftWindowsWERReportArchive',
+        '${Platform.environment['WINDIR']}System32LogFiles',
       ];
       
       for (final path in logPaths) {
@@ -227,13 +227,13 @@ class CDriveCleanerService {
       // 常见浏览器缓存目录
       final browserPaths = [
         // Chrome
-        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Cache',
-        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Code Cache',
+        '${Platform.environment['LOCALAPPDATA']}GoogleChromeUser DataDefaultCache',
+        '${Platform.environment['LOCALAPPDATA']}GoogleChromeUser DataDefaultCode Cache',
         // Edge
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Cache',
-        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Code Cache',
+        '${Platform.environment['LOCALAPPDATA']}MicrosoftEdgeUser DataDefaultCache',
+        '${Platform.environment['LOCALAPPDATA']}MicrosoftEdgeUser DataDefaultCode Cache',
         // Firefox
-        '${Platform.environment['APPDATA']}\Mozilla\Firefox\Profiles',
+        '${Platform.environment['APPDATA']}MozillaFirefoxProfiles',
       ];
       
       for (final path in browserPaths) {
@@ -269,7 +269,7 @@ class CDriveCleanerService {
     final List<JunkFile> files = [];
     try {
       // Windows 更新缓存
-      final updatePath = '${Platform.environment['WINDIR']}\SoftwareDistribution\Download';
+      final updatePath = '${Platform.environment['WINDIR']}SoftwareDistributionDownload';
       final dir = Directory(updatePath);
       if (dir.existsSync()) {
         await for (final file in dir.list(recursive: true, followLinks: false)) {
@@ -302,8 +302,8 @@ class CDriveCleanerService {
     try {
       // 应用程序临时文件
       final appTempPaths = [
-        '${Platform.environment['LOCALAPPDATA']}\Temp',
-        '${Platform.environment['APPDATA']}\Temp',
+        '${Platform.environment['LOCALAPPDATA']}Temp',
+        '${Platform.environment['APPDATA']}Temp',
       ];
       
       for (final path in appTempPaths) {
@@ -793,7 +793,7 @@ class CDriveCleanupResult {
   
   // 获取释放空间的可读字符串
   String get freedSpaceString {
-    if (totalFreedSpace < 1024) return '${totalFreedSpace} B';
+    if (totalFreedSpace < 1024) return '$totalFreedSpace B';
     if (totalFreedSpace < 1024 * 1024) return '${(totalFreedSpace / 1024).toStringAsFixed(2)} KB';
     if (totalFreedSpace < 1024 * 1024 * 1024) return '${(totalFreedSpace / (1024 * 1024)).toStringAsFixed(2)} MB';
     return '${(totalFreedSpace / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';

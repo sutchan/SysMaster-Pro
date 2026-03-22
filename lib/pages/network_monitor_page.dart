@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../screens/network_monitor_screen.dart';
 
 class NetworkMonitorPage extends StatelessWidget {
-  const NetworkMonitorPage({Key? key}) : super(key: key);
+  const NetworkMonitorPage({super.key});
   @override
   Widget build(BuildContext context) {
     return const NetworkMonitorScreen();

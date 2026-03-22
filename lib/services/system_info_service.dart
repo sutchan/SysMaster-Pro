@@ -66,7 +66,7 @@ class SystemInfoService {
       ]);
       final output = result.stdout.toString();
       final diskLines = output.split('\n');
-      Map<String, String>? currentDisk = null;
+      Map<String, String>? currentDisk;
       for (final line in diskLines) {
         final trimmedLine = line.trim();
         if (trimmedLine.isEmpty) {
