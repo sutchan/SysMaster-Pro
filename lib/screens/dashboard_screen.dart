@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../modules/system_info_monitor.dart';
 import '../modules/performance_monitor.dart';
 import '../modules/disk_space_analyzer.dart';
@@ -1041,8 +1042,8 @@ class DashboardScreenState extends State<DashboardScreen> {
               dotData: FlDotData(show: _showDataPoints),
               belowBarData: BarAreaData(
                 show: true,
-                color: (_chartColors[metric] ?? Color(0xFF4A90E2))
-                    .withAlpha(0x33),
+                color:
+                    (_chartColors[metric] ?? Color(0xFF4A90E2)).withAlpha(0x33),
               ),
             ),
           ],

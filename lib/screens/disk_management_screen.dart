@@ -6,6 +6,7 @@
 
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../models/disk_info.dart';
 
