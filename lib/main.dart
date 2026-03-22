@@ -39,7 +39,7 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -63,8 +63,7 @@ class MyApp extends StatelessWidget {
               break;
             case 'system':
             default:
-              appThemeMode =
-                  PlatformDispatcher.instance.platformBrightness ==
+              appThemeMode = PlatformDispatcher.instance.platformBrightness ==
                       Brightness.dark
                   ? AppThemeMode.dark
                   : AppThemeMode.light;
@@ -94,7 +93,7 @@ class MyApp extends StatelessWidget {
 }
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({Key? key}) : super(key: key);
+  const MainScreen({super.key});
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
@@ -148,11 +147,10 @@ class _MainScreenState extends State<MainScreen> {
       context,
       listen: false,
     );
-    final navigationItems =
-        settingsProvider.settings.navigationItems
-            .where((item) => item.visible)
-            .toList()
-          ..sort((a, b) => a.order.compareTo(b.order));
+    final navigationItems = settingsProvider.settings.navigationItems
+        .where((item) => item.visible)
+        .toList()
+      ..sort((a, b) => a.order.compareTo(b.order));
 
     // 确保索引在有效范围内
     if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
