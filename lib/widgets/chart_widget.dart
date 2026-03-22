@@ -83,10 +83,16 @@ class _LineChartPainter extends CustomPainter {
     }
 
     final points = <Offset>[];
-    for (int i = 0; i < dataPoints.length; i++) {
-      final x = size.width * i / (dataPoints.length - 1);
-      final y = size.height * (1 - dataPoints[i] / maxY);
-      points.add(Offset(x.clamp(0, size.width), y.clamp(0, size.height)));
+    if (dataPoints.length <= 1) {
+      if (dataPoints.isNotEmpty) {
+        points.add(Offset(size.width / 2, size.height * (1 - dataPoints[0] / maxY)));
+      }
+    } else {
+      for (int i = 0; i < dataPoints.length; i++) {
+        final x = size.width * i / (dataPoints.length - 1);
+        final y = size.height * (1 - dataPoints[i] / maxY);
+        points.add(Offset(x.clamp(0, size.width), y.clamp(0, size.height)));
+      }
     }
 
     if (points.length >= 2) {

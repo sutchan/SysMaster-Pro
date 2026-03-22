@@ -1091,3 +1091,11 @@ class DashboardScreenState extends State<DashboardScreen> {
     return spots;
   }
 }
+
+class FlTitlesData {
+  const FlTitlesData();
+}
+
+class FlGridData {
+  const FlGridData();
+}
