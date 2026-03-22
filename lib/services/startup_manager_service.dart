@@ -160,21 +160,7 @@ class StartupManagerService {
           ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
       // 添加注册表项
-      final result = await runExecutableArguments(
-        'reg',
-        [
-          'add',
-          registryKey,
-          '/v',
-          valueName,
-          '/t',
-          'REG_SZ',
-          '/d',
-          fullCommand,
-          '/f'
-        ],
-        runInShell: true,
-      );
+      final result = await run('reg add "$registryKey" /v "$valueName" /t REG_SZ /d "$fullCommand" /f', runInShell: true);
       return result.exitCode == 0;
     } catch (e) {
       await _logManager.logError('Failed to enable startup app ${app.name}: $e',
@@ -190,11 +176,7 @@ class StartupManagerService {
       final registryKey = app.registryPath;
       final valueName = app.name;
       // 删除注册表项
-      final result = await runExecutableArguments(
-        'reg',
-        ['delete', registryKey, '/v', valueName, '/f'],
-        runInShell: true,
-      );
+      final result = await run('reg delete "$registryKey" /v "$valueName" /f', runInShell: true);
       return result.exitCode == 0;
     } catch (e) {
       await _logManager.logError(
@@ -211,11 +193,7 @@ class StartupManagerService {
       final registryKey = app.registryPath;
       final valueName = app.name;
       // 删除注册表项
-      final result = await runExecutableArguments(
-        'reg',
-        ['delete', registryKey, '/v', valueName, '/f'],
-        runInShell: true,
-      );
+      final result = await run('reg delete "$registryKey" /v "$valueName" /f', runInShell: true);
       return result.exitCode == 0;
     } catch (e) {
       await _logManager.logError('Failed to delete startup app ${app.name}: $e',
@@ -235,21 +213,7 @@ class StartupManagerService {
           ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
       // 添加注册表项
-      final result = await runExecutableArguments(
-        'reg',
-        [
-          'add',
-          registryKey,
-          '/v',
-          valueName,
-          '/t',
-          'REG_SZ',
-          '/d',
-          fullCommand,
-          '/f'
-        ],
-        runInShell: true,
-      );
+      final result = await run('reg add "$registryKey" /v "$valueName" /t REG_SZ /d "$fullCommand" /f', runInShell: true);
       return result.exitCode == 0;
     } catch (e) {
       await _logManager.logError(

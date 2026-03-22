@@ -170,14 +170,8 @@ class MemoryMonitorService {
   Future<MemoryUsage> getMemoryUsage() async {
     try {
       // 使用 wmic 命令获取内存信息
-      final result = await runExecutableArguments(
-        'wmic',
-        [
-          'OS',
-          'get',
-          'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
-          '/value'
-        ],
+      final result = await run(
+        'wmic OS get TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory /value',
         runInShell: true,
       );
       final output = result.stdout.toString();
@@ -223,14 +217,8 @@ class MemoryMonitorService {
   Future<MemoryDetails> getMemoryDetails() async {
     try {
       // 使用 wmic 命令获取内存模块信息
-      final memoryInfoResult = await runExecutableArguments(
-        'wmic',
-        [
-          'memorychip',
-          'get',
-          'Capacity,Manufacturer,PartNumber,Speed',
-          '/value'
-        ],
+      final memoryInfoResult = await run(
+        'wmic memorychip get Capacity,Manufacturer,PartNumber,Speed /value',
         runInShell: true,
       );
       final memoryInfoOutput = memoryInfoResult.stdout.toString();
@@ -272,9 +260,8 @@ class MemoryMonitorService {
   Future<List<ProcessMemoryUsage>> getProcessMemoryUsage() async {
     try {
       // 使用 tasklist 命令获取进程信息
-      final result = await runExecutableArguments(
-        'tasklist',
-        ['/fo', 'csv', '/nh', '/fi', 'STATUS eq RUNNING'],
+      final result = await run(
+        'tasklist /fo csv /nh /fi "STATUS eq RUNNING"',
         runInShell: true,
       );
       final output = result.stdout.toString();
@@ -444,17 +431,9 @@ class MemoryCleanupService {
   Future<void> _quickCleanup() async {
     try {
       // 刷新DNS缓存
-      await runExecutableArguments(
-        'cmd',
-        ['/c', 'ipconfig', '/flushdns'],
-        runInShell: true,
-      );
+      await run('cmd /c ipconfig /flushdns', runInShell: true);
       // 执行空闲任务
-      await runExecutableArguments(
-        'cmd',
-        ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
-        runInShell: true,
-      );
+      await run('cmd /c rundll32.exe advapi32.dll,ProcessIdleTasks', runInShell: true);
       LogManager().logInfo('快速清理内存完成', 'MemoryCleanupService');
     } catch (e) {
       LogManager().logError('快速清理内存错误: $e', 'MemoryCleanupService');
@@ -467,11 +446,7 @@ class MemoryCleanupService {
       // 先执行快速清理
       await _quickCleanup();
       // 释放系统资源
-      await runExecutableArguments(
-        'cmd',
-        ['/c', 'wmic', 'OS', 'Call', 'FreeSpace', '/value'],
-        runInShell: true,
-      );
+      await run('cmd /c wmic OS Call FreeSpace /value', runInShell: true);
       LogManager().logInfo('中级清理内存完成', 'MemoryCleanupService');
     } catch (e) {
       LogManager().logError('中级清理内存错误: $e', 'MemoryCleanupService');
@@ -484,17 +459,9 @@ class MemoryCleanupService {
       // 先执行快速清理
       await _quickCleanup();
       // 释放系统资源
-      await runExecutableArguments(
-        'wmic',
-        ['OS', 'Call', 'FreeSpace', '/value'],
-        runInShell: true,
-      );
+      await run('wmic OS Call FreeSpace /value', runInShell: true);
       // 执行空闲任务
-      await runExecutableArguments(
-        'cmd',
-        ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
-        runInShell: true,
-      );
+      await run('cmd /c rundll32.exe advapi32.dll,ProcessIdleTasks', runInShell: true);
       LogManager().logInfo('深度清理内存完成', 'MemoryCleanupService');
     } catch (e) {
       LogManager().logError('深度清理内存错误: $e', 'MemoryCleanupService');
@@ -505,17 +472,7 @@ class MemoryCleanupService {
   Future<MemoryOptimizationResult> optimizeMemoryAllocation() async {
     try {
       // 自动管理页面文件
-      await runExecutableArguments(
-        'cmd',
-        [
-          '/c',
-          'wmic',
-          'computersystem',
-          'set',
-          'AutomaticManagedPagefile=true'
-        ],
-        runInShell: true,
-      );
+      await run('cmd /c wmic computersystem set AutomaticManagedPagefile=true', runInShell: true);
       LogManager().logInfo('内存分配优化完成', 'MemoryCleanupService');
       return MemoryOptimizationResult(
         success: true,
@@ -534,23 +491,11 @@ class MemoryCleanupService {
   Future<MemoryDefragResult> defragMemory() async {
     try {
       // 执行磁盘碎片整理
-      await runExecutableArguments(
-        'cmd',
-        ['/c', 'defrag', 'C:', '/O'],
-        runInShell: true,
-      );
+      await run('cmd /c defrag C: /O', runInShell: true);
       // 释放系统资源
-      await runExecutableArguments(
-        'cmd',
-        ['/c', 'wmic', 'OS', 'Call', 'FreeSpace', '/value'],
-        runInShell: true,
-      );
+      await run('cmd /c wmic OS Call FreeSpace /value', runInShell: true);
       // 执行空闲任务
-      await runExecutableArguments(
-        'cmd',
-        ['/c', 'rundll32.exe', 'advapi32.dll,ProcessIdleTasks'],
-        runInShell: true,
-      );
+      await run('cmd /c rundll32.exe advapi32.dll,ProcessIdleTasks', runInShell: true);
       LogManager().logInfo('内存碎片整理完成', 'MemoryCleanupService');
       return MemoryDefragResult(
         success: true,
