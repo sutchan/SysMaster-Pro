@@ -1,10 +1,5 @@
-// 文件 main.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10 12:00
-// 描述: SysMaster-Pro 应用程序主入口文件，负责应用初始化和页面路由
-import 'dart:ui';
+// lib/main.dart v1.3.0
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'providers/startup_manager_provider.dart';
 import 'providers/settings_provider.dart';
@@ -22,7 +17,6 @@ import 'pages/memory_optimizer_page.dart';
 import 'pages/network_monitor_page.dart';
 import 'pages/performance_monitor_page.dart';
 import 'pages/performance_optimizer_page.dart';
-
 import 'pages/process_manager_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/startup_manager_page.dart';
@@ -31,10 +25,8 @@ import 'utils/theme_utils.dart';
 import 'widgets/main_layout.dart';
 
 void main() async {
-  // 初始化性能优化服务
   final performanceOptimizationService = PerformanceOptimizationService();
   await performanceOptimizationService.initialize();
-
   runApp(const MyApp());
 }
 
@@ -51,7 +43,6 @@ class MyApp extends StatelessWidget {
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
-          // 根据设置获取主题模式
           final themeMode = settingsProvider.settings.themeMode;
           AppThemeMode appThemeMode;
           switch (themeMode) {
@@ -63,28 +54,18 @@ class MyApp extends StatelessWidget {
               break;
             case 'system':
             default:
-              appThemeMode = PlatformDispatcher.instance.platformBrightness ==
-                      Brightness.dark
-                  ? AppThemeMode.dark
-                  : AppThemeMode.light;
+              appThemeMode = AppThemeMode.light;
               break;
           }
           return MaterialApp(
             title: 'SysMaster-Pro',
             debugShowCheckedModeBanner: false,
-            // 使用自定义主题
             theme: AppTheme.getThemeData(AppThemeMode.light),
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
             themeMode: appThemeMode == AppThemeMode.light
                 ? ThemeMode.light
                 : ThemeMode.dark,
             home: const MainScreen(),
-            localizationsDelegates: [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: [Locale('zh', 'CN'), Locale('en', 'US')],
           );
         },
       ),

@@ -1,19 +1,92 @@
-// 文件名: performance_monitor_provider.dart
-// 版本: 1.0.10
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 描述: 简化的性能监控提供者
+// lib/providers/performance_monitor_provider.dart v1.3.0
+import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../modules/performance_monitor.dart';
+import '../models/performance_data.dart';
 
-// 简化的性能监控提供者
 class PerformanceMonitorProvider extends ChangeNotifier {
-  // 简化实现，仅提供基本功能
-  double cpuUsage = 0.0;
-  double memoryUsage = 0.0;
-  Future<void> startMonitoring() async {
-    // 简化实现，不实际监控性能
+  final PerformanceMonitor _monitor = PerformanceMonitor();
+  
+  CpuPerformanceData? _cpuData;
+  MemoryPerformanceData? _memoryData;
+  DiskPerformanceData? _diskData;
+  NetworkPerformanceData? _networkData;
+  GpuPerformanceData? _gpuData;
+  
+  bool _isMonitoring = false;
+  
+  StreamSubscription<CpuPerformanceData>? _cpuSub;
+  StreamSubscription<MemoryPerformanceData>? _memorySub;
+  StreamSubscription<DiskPerformanceData>? _diskSub;
+  StreamSubscription<NetworkPerformanceData>? _networkSub;
+  StreamSubscription<GpuPerformanceData>? _gpuSub;
+
+  CpuPerformanceData? get cpuData => _cpuData;
+  MemoryPerformanceData? get memoryData => _memoryData;
+  DiskPerformanceData? get diskData => _diskData;
+  NetworkPerformanceData? get networkData => _networkData;
+  GpuPerformanceData? get gpuData => _gpuData;
+  bool get isMonitoring => _isMonitoring;
+
+  Future<void> startMonitoring({int interval = 1000}) async {
+    if (_isMonitoring) return;
+    
+    await _monitor.initialize(updateInterval: interval);
+    _isMonitoring = true;
+    
+    _cpuSub = _monitor.cpuDataStream.listen((data) {
+      _cpuData = data;
+      notifyListeners();
+    });
+    
+    _memorySub = _monitor.memoryDataStream.listen((data) {
+      _memoryData = data;
+      notifyListeners();
+    });
+    
+    _diskSub = _monitor.diskDataStream.listen((data) {
+      _diskData = data;
+      notifyListeners();
+    });
+    
+    _networkSub = _monitor.networkDataStream.listen((data) {
+      _networkData = data;
+      notifyListeners();
+    });
+    
+    _gpuSub = _monitor.gpuDataStream.listen((data) {
+      _gpuData = data;
+      notifyListeners();
+    });
+    
+    notifyListeners();
   }
+
   Future<void> stopMonitoring() async {
-    // 简化实现，不实际停止监控
+    _isMonitoring = false;
+    await _cpuSub?.cancel();
+    await _memorySub?.cancel();
+    await _diskSub?.cancel();
+    await _networkSub?.cancel();
+    await _gpuSub?.cancel();
+    await _monitor.stopMonitoring();
+    notifyListeners();
+  }
+
+  List<CpuPerformanceData> getCpuHistory() => _monitor.getCpuHistory();
+  List<MemoryPerformanceData> getMemoryHistory() => _monitor.getMemoryHistory();
+  List<DiskPerformanceData> getDiskHistory() => _monitor.getDiskHistory();
+  List<NetworkPerformanceData> getNetworkHistory() => _monitor.getNetworkHistory();
+
+  Future<void> clearHistory() async {
+    await _monitor.clearHistory();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    stopMonitoring();
+    _monitor.close();
+    super.dispose();
   }
 }
