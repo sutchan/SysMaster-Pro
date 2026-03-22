@@ -1,77 +1,26 @@
-param(
-    [string]$VsPath = "",
-    [string]$arch = "x64"
-)
+$env:VSINSTALLDIR = 'E:\Program Files\Microsoft Visual Studio\18\Community'
+$env:VCINSTALLDIR = 'E:\Program Files\Microsoft Visual Studio\18\Community\VC'
+$env:VisualStudioEdition = 'Microsoft Visual Studio Community 2026'
+$env:VS170COMNTOOLS = 'E:\Program Files\Microsoft Visual Studio\18\Common7\Tools'
 
-function Find-VisualStudio {
-    $possiblePaths = @(
-        # VS 2022
-        "${env:ProgramFiles}\Microsoft Visual Studio\2022\Enterprise",
-        "${env:ProgramFiles}\Microsoft Visual Studio\2022\Professional",
-        "${env:ProgramFiles}\Microsoft Visual Studio\2022\Community",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2022\Enterprise",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2022\Professional",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2022\Community",
-        # VS 2019
-        "${env:ProgramFiles}\Microsoft Visual Studio\2019\Enterprise",
-        "${env:ProgramFiles}\Microsoft Visual Studio\2019\Professional",
-        "${env:ProgramFiles}\Microsoft Visual Studio\2019\Community",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2019\Enterprise",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2019\Professional",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2019\Community",
-        # VS 2017
-        "${env:ProgramFiles}\Microsoft Visual Studio\2017\Enterprise",
-        "${env:ProgramFiles}\Microsoft Visual Studio\2017\Professional",
-        "${env:ProgramFiles}\Microsoft Visual Studio\2017\Community",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2017\Enterprise",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2017\Professional",
-        "${env:ProgramFiles} (x86)\Microsoft Visual Studio\2017\Community"
-    )
-
-    foreach ($path in $possiblePaths) {
-        if (Test-Path "$path\Common7\Tools\VsDevCmd.bat") {
-            return $path
-        }
-    }
-
-    # 检查环境变量
-    if ($env:VSINSTALLDIR -and (Test-Path "$env:VSINSTALLDIR\Common7\Tools\VsDevCmd.bat")) {
-        return $env:VSINSTALLDIR
-    }
-
-    return $null
+$msvcPath = 'E:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64'
+if (Test-Path $msvcPath) {
+    $env:Path = "$msvcPath;$env:Path"
+    Write-Host "Added MSVC to PATH: $msvcPath" -ForegroundColor Green
 }
 
-# 如果未提供路径，则自动查找
-if (-not $VsPath) {
-    $VsPath = Find-VisualStudio
-    if (-not $VsPath) {
-        Write-Host "Error: Cannot find Visual Studio installation" -ForegroundColor Red
-        Write-Host "Please install Visual Studio or provide the installation path" -ForegroundColor Yellow
-        exit 1
-    }
-    Write-Host "Found Visual Studio at: $VsPath" -ForegroundColor Green
-}
-
-# 验证路径
-$vsDevCmd = "$VsPath\Common7\Tools\VsDevCmd.bat"
-if (-not (Test-Path $vsDevCmd)) {
-    Write-Host "Error: VsDevCmd.bat not found at $vsDevCmd" -ForegroundColor Red
-    exit 1
-}
-
-# 设置环境变量
-$vsVars = "$VsPath\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt"
-if (Test-Path $vsVars) {
-    $toolsetVersion = Get-Content $vsVars | Select-Object -First 1
-    $vcVars = "$VsPath\VC\Tools\MSVC\$toolsetVersion\bin\Host$($arch)\$arch"
-    if (Test-Path $vcVars) {
-        $env:Path = "$vcVars;$env:Path"
-        Write-Host "Added to PATH: $vcVars"
+$windowsSdkPath = 'E:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64'
+if (Test-Path $windowsSdkPath) {
+    $env:Path = "$windowsSdkPath;$env:Path"
+    Write-Host "Added Windows SDK to PATH: $windowsSdkPath" -ForegroundColor Green
+} else {
+    Write-Host "Windows SDK not found at $windowsSdkPath" -ForegroundColor Yellow
+    $sdkPaths = Get-ChildItem 'E:\Program Files (x86)\Windows Kits' -Directory -ErrorAction SilentlyContinue
+    if ($sdkPaths) {
+        Write-Host "Available Windows SDKs:" -ForegroundColor Yellow
+        $sdkPaths | ForEach-Object { Write-Host "  - $($_.FullName)" }
     }
 }
 
-$env:VSINSTALLDIR = $VsPath
-$env:VCINSTALLDIR = "$VsPath\VC"
-
+Write-Host "`n=== Flutter Build Windows ===" -ForegroundColor Cyan
 flutter build windows --release --target lib\c_drive_cleaner_main.dart
