@@ -1,6 +1,105 @@
 # Comprehensive build script with detailed diagnostics
 $ErrorActionPreference = 'Continue'
-$vsPath = 'E:\Program Files\Microsoft Visual Studio\18\Community'
+
+# Dynamic detection of Visual Studio installation
+function Get-VisualStudioPath {
+    # Method 1: Check VSINSTALLDIR environment variable
+    if ($env:VSINSTALLDIR) {
+        $vsPath = $env:VSINSTALLDIR
+        if (Test-Path $vsPath) {
+            return $vsPath
+        }
+    }
+    
+    # Method 2: Check VS*COMNTOOLS environment variables (VS 2017+)
+    $comnTools = Get-ChildItem Env: | Where-Object { $_.Name -match '^VS\d+COMNTOOLS$' }
+    foreach ($tool in $comnTools) {
+        $vsPath = Join-Path $tool.Value "..\.."
+        if (Test-Path $vsPath) {
+            return (Resolve-Path $vsPath).Path
+        }
+    }
+    
+    # Method 3: Use vswhere.exe to find VS installation
+    $vswherePath = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswherePath) {
+        $latestVs = & $vswherePath -latest -property installationPath -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64
+        if ($latestVs -and (Test-Path $latestVs)) {
+            return $latestVs
+        }
+    }
+    
+    # Method 4: Check common installation paths
+    $commonPaths = @(
+        "${env:ProgramFiles}\Microsoft Visual Studio\2022\Enterprise",
+        "${env:ProgramFiles}\Microsoft Visual Studio\2022\Professional",
+        "${env:ProgramFiles}\Microsoft Visual Studio\2022\Community",
+        "${env:ProgramFiles}\Microsoft Visual Studio\2019\Enterprise",
+        "${env:ProgramFiles}\Microsoft Visual Studio\2019\Professional",
+        "${env:ProgramFiles}\Microsoft Visual Studio\2019\Community",
+        "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\Enterprise",
+        "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\Professional",
+        "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\Community",
+        "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2019\Enterprise",
+        "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2019\Professional",
+        "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2019\Community"
+    )
+    
+    foreach ($path in $commonPaths) {
+        if (Test-Path $path) {
+            return $path
+        }
+    }
+    
+    return $null
+}
+
+# Dynamic detection of MSVC version
+function Get-MSVCPath {
+    param([string]$vsPath)
+    
+    $vcToolsPath = Join-Path $vsPath 'VC\Tools\MSVC'
+    if (-not (Test-Path $vcToolsPath)) {
+        return $null
+    }
+    
+    # Get all MSVC versions and sort by version number (descending)
+    $msvcVersions = Get-ChildItem $vcToolsPath -Directory | Sort-Object { [version]$_.Name } -Descending
+    if ($msvcVersions.Count -eq 0) {
+        return $null
+    }
+    
+    # Return the latest version path
+    $latestMsvc = $msvcVersions[0].Name
+    Write-Host "  Using latest MSVC version: $latestMsvc" -ForegroundColor Cyan
+    
+    return @{
+        Version = $latestMsvc
+        BasePath = Join-Path $vcToolsPath $latestMsvc
+    }
+}
+
+# Dynamic detection of compiler
+function Get-CompilerPath {
+    param([string]$msvcBasePath)
+    
+    $architectures = @('Hostx64\x64', 'Hostx64\x86', 'Hostx86\x64', 'Hostx86\x86')
+    
+    foreach ($arch in $architectures) {
+        $clPath = Join-Path $msvcBasePath "bin\$arch\cl.exe"
+        if (Test-Path $clPath) {
+            return @{
+                Path = (Split-Path $clPath -Parent)
+                Architecture = $arch
+            }
+        }
+    }
+    
+    return $null
+}
+
+# Detect VS installation
+$vsPath = Get-VisualStudioPath
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "SysMaster-Pro C Drive Cleaner Build" -ForegroundColor Cyan
@@ -8,7 +107,7 @@ Write-Host "========================================`n" -ForegroundColor Cyan
 
 # Step 1: Check VS Installation
 Write-Host "[1/5] Checking Visual Studio installation..." -ForegroundColor Yellow
-if (Test-Path $vsPath) {
+if ($vsPath) {
     Write-Host "  Found VS at: $vsPath" -ForegroundColor Green
     
     $vcToolsPath = Join-Path $vsPath 'VC\Tools\MSVC'
@@ -18,26 +117,24 @@ if (Test-Path $vsPath) {
         $msvcVersions | ForEach-Object { Write-Host "    - $($_.Name)" }
     }
 } else {
-    Write-Host "  ERROR: VS not found at $vsPath" -ForegroundColor Red
+    Write-Host "  ERROR: Visual Studio not found!" -ForegroundColor Red
+    Write-Host "  Please install Visual Studio with C++ desktop development workload" -ForegroundColor Red
     exit 1
 }
 
-# Step 2: Check for compiler
+# Step 2: Check for compiler (dynamic detection)
 Write-Host "`n[2/5] Checking for C++ compiler..." -ForegroundColor Yellow
-$clPaths = @(
-    'E:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\cl.exe',
-    'E:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx86\x86\cl.exe'
-)
-$clFound = $false
-foreach ($clPath in $clPaths) {
-    if (Test-Path $clPath) {
-        Write-Host "  Found cl.exe at: $clPath" -ForegroundColor Green
-        $clFound = $true
-        break
+$msvcInfo = Get-MSVCPath -vsPath $vsPath
+if ($msvcInfo) {
+    $compilerInfo = Get-CompilerPath -msvcBasePath $msvcInfo.BasePath
+    if ($compilerInfo) {
+        Write-Host "  Found cl.exe at: $($compilerInfo.Path)" -ForegroundColor Green
+        Write-Host "  Architecture: $($compilerInfo.Architecture)" -ForegroundColor Green
+    } else {
+        Write-Host "  WARNING: cl.exe not found in MSVC $latestMsvc" -ForegroundColor Yellow
     }
-}
-if (-not $clFound) {
-    Write-Host "  WARNING: cl.exe not found" -ForegroundColor Yellow
+} else {
+    Write-Host "  ERROR: MSVC not found" -ForegroundColor Red
 }
 
 # Step 3: Check Windows SDK
@@ -69,11 +166,17 @@ Write-Host "`n[4/5] Setting up build environment..." -ForegroundColor Yellow
 $env:VSINSTALLDIR = $vsPath
 $env:VCINSTALLDIR = Join-Path $vsPath 'VC'
 
-# Add MSVC to PATH
-$msvcBin = 'E:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64'
-if (Test-Path $msvcBin) {
-    $env:Path = "$msvcBin;$env:Path"
+# Add MSVC to PATH (dynamic)
+if ($compilerInfo) {
+    $env:Path = "$($compilerInfo.Path);$env:Path"
     Write-Host "  Added MSVC to PATH" -ForegroundColor Green
+} elseif ($msvcInfo) {
+    # Try default Hostx64\x64 path
+    $defaultMsvcBin = Join-Path $msvcInfo.BasePath 'bin\Hostx64\x64'
+    if (Test-Path $defaultMsvcBin) {
+        $env:Path = "$defaultMsvcBin;$env:Path"
+        Write-Host "  Added MSVC to PATH" -ForegroundColor Green
+    }
 }
 
 # Step 5: Run Flutter build
