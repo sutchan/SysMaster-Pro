@@ -25,15 +25,18 @@ if defined VS170COMNTOOLS (
 
 REM Method 3: Try vswhere.exe (Visual Studio locator tool)
 where vswhere >nul 2>&1
-if %ERRORLEVEL% EQU 0 (
-    for /f "delims=" %%i in ('vswhere -latest -property installationPath -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 2^>nul') do (
-        if exist "%%i\Common7\Tools\VsDevCmd.bat" (
-            set "VSCMD=%%i\Common7\Tools\VsDevCmd.bat"
-            goto :found_vs
-        )
+if %ERRORLEVEL% NEQ 0 (
+    echo Warning: vswhere.exe not found, skipping VS detection method 3
+    goto :check_common_paths
+)
+for /f "delims=" %%i in ('vswhere -latest -property installationPath -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 2^>nul') do (
+    if exist "%%i\Common7\Tools\VsDevCmd.bat" (
+        set "VSCMD=%%i\Common7\Tools\VsDevCmd.bat"
+        goto :found_vs
     )
 )
 
+:check_common_paths
 REM Method 4: Check common installation paths (fallback)
 set "VSCMD="
 for %%p in (

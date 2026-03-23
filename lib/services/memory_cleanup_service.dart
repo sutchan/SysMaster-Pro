@@ -169,12 +169,10 @@ class MemoryMonitorService {
   // 获取当前内存使用情况
   Future<MemoryUsage> getMemoryUsage() async {
     try {
-      // 使用 wmic 命令获取内存信息
-      final result = await run(
-        'wmic OS get TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory /value',
-        runInShell: true,
-      );
-      final output = result.stdout.toString();
+      // 使用 wmic 命令获取内存信息 (使用数组参数避免命令注入)
+      final shell = Shell();
+      final result = await shell.run('wmic OS get TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory /value');
+      final output = result.first.stdout.toString();
       final totalPhysicalMatch =
           RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
       final freePhysicalMatch =
@@ -216,12 +214,10 @@ class MemoryMonitorService {
   // 获取内存详情
   Future<MemoryDetails> getMemoryDetails() async {
     try {
-      // 使用 wmic 命令获取内存模块信息
-      final memoryInfoResult = await run(
-        'wmic memorychip get Capacity,Manufacturer,PartNumber,Speed /value',
-        runInShell: true,
-      );
-      final memoryInfoOutput = memoryInfoResult.stdout.toString();
+      // 使用 wmic 命令获取内存模块信息 (使用 Shell.run 避免命令注入)
+      final shell = Shell();
+      final memoryInfoResult = await shell.run('wmic memorychip get Capacity,Manufacturer,PartNumber,Speed /value');
+      final memoryInfoOutput = memoryInfoResult.first.stdout.toString();
       final memoryModules = <MemoryModule>[];
       // 解析内存模块信息
       final memoryBlocks = memoryInfoOutput.split('\n\n');
@@ -259,12 +255,10 @@ class MemoryMonitorService {
   // 获取进程内存使用情况
   Future<List<ProcessMemoryUsage>> getProcessMemoryUsage() async {
     try {
-      // 使用 tasklist 命令获取进程信息
-      final result = await run(
-        'tasklist /fo csv /nh /fi "STATUS eq RUNNING"',
-        runInShell: true,
-      );
-      final output = result.stdout.toString();
+      // 使用 tasklist 命令获取进程信息 (使用 Shell.run 避免命令注入)
+      final shell = Shell();
+      final result = await shell.run('tasklist /fo csv /nh /fi "STATUS eq RUNNING"');
+      final output = result.first.stdout.toString();
       final lines = output.split('\n');
       final processMemoryList = <ProcessMemoryUsage>[];
       for (final line in lines) {

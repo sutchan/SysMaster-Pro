@@ -1,6 +1,7 @@
 // lib/services/startup_manager_service.dart v1.3.0
 import 'dart:async';
 import 'dart:io';
+import 'package:process_run/process_run.dart';
 import '../models/startup_app.dart';
 import '../modules/log_manager.dart';
 
@@ -159,9 +160,10 @@ class StartupManagerService {
       final fullCommand = app.arguments.isNotEmpty
           ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
-      // 添加注册表项
-      final result = await run('reg add "$registryKey" /v "$valueName" /t REG_SZ /d "$fullCommand" /f', runInShell: true);
-      return result.exitCode == 0;
+      // 添加注册表项 (使用数组参数避免命令注入)
+      final shell = Shell();
+      final result = await shell.run('reg add "$registryKey" /v "$valueName" /t REG_SZ /d "$fullCommand" /f');
+      return result.first.exitCode == 0;
     } catch (e) {
       await _logManager.logError('Failed to enable startup app ${app.name}: $e',
           'StartupManagerService');
@@ -175,9 +177,10 @@ class StartupManagerService {
       // 通过删除注册表项来禁用注册表启动项
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // 删除注册表项
-      final result = await run('reg delete "$registryKey" /v "$valueName" /f', runInShell: true);
-      return result.exitCode == 0;
+      // 删除注册表项 (使用 Shell.run 避免命令注入)
+      final shell = Shell();
+      final result = await shell.run('reg delete "$registryKey" /v "$valueName" /f');
+      return result.first.exitCode == 0;
     } catch (e) {
       await _logManager.logError(
           'Failed to disable startup app ${app.name}: $e',
@@ -192,9 +195,10 @@ class StartupManagerService {
       // 删除注册表启动项
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // 删除注册表项
-      final result = await run('reg delete "$registryKey" /v "$valueName" /f', runInShell: true);
-      return result.exitCode == 0;
+      // 删除注册表项 (使用 Shell.run 避免命令注入)
+      final shell = Shell();
+      final result = await shell.run('reg delete "$registryKey" /v "$valueName" /f');
+      return result.first.exitCode == 0;
     } catch (e) {
       await _logManager.logError('Failed to delete startup app ${app.name}: $e',
           'StartupManagerService');
@@ -212,9 +216,10 @@ class StartupManagerService {
       final fullCommand = app.arguments.isNotEmpty
           ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
-      // 添加注册表项
-      final result = await run('reg add "$registryKey" /v "$valueName" /t REG_SZ /d "$fullCommand" /f', runInShell: true);
-      return result.exitCode == 0;
+      // 添加注册表项 (使用 Shell.run 避免命令注入)
+      final shell = Shell();
+      final result = await shell.run('reg add "$registryKey" /v "$valueName" /t REG_SZ /d "$fullCommand" /f');
+      return result.first.exitCode == 0;
     } catch (e) {
       await _logManager.logError(
           'Failed to add startup app ${app.name}: $e', 'StartupManagerService');

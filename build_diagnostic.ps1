@@ -131,7 +131,7 @@ if ($msvcInfo) {
         Write-Host "  Found cl.exe at: $($compilerInfo.Path)" -ForegroundColor Green
         Write-Host "  Architecture: $($compilerInfo.Architecture)" -ForegroundColor Green
     } else {
-        Write-Host "  WARNING: cl.exe not found in MSVC $latestMsvc" -ForegroundColor Yellow
+        Write-Host "  WARNING: cl.exe not found in MSVC $($msvcInfo.Version)" -ForegroundColor Yellow
     }
 } else {
     Write-Host "  ERROR: MSVC not found" -ForegroundColor Red
