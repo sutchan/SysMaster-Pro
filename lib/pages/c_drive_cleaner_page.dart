@@ -35,10 +35,14 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
   bool _cleanWindowsUpdateTemp = true;
   bool _cleanAppTempFiles = true;
   bool _cleanLargeFiles = false;
+  bool _cleanDuplicateFiles = false;
   bool _emptyRecycleBin = true;
   
   // 选中的大文件
   final List<LargeFile> _selectedLargeFiles = [];
+  
+  // 选中的重复文件组
+  final List<DuplicateFileGroup> _selectedDuplicateFiles = [];
   
   @override
   void initState() {
@@ -127,6 +131,7 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
         cleanWindowsUpdateTemp: _cleanWindowsUpdateTemp,
         cleanAppTempFiles: _cleanAppTempFiles,
         cleanLargeFiles: _cleanLargeFiles,
+        cleanDuplicateFiles: _cleanDuplicateFiles,
         emptyRecycleBin: _emptyRecycleBin,
         tempFiles: _cleanTempFiles ? _scanResult!.tempFiles : [],
         cacheFiles: _cleanCacheFiles ? _scanResult!.cacheFiles : [],
@@ -135,6 +140,7 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
         windowsUpdateTemp: _cleanWindowsUpdateTemp ? _scanResult!.windowsUpdateTemp : [],
         appTempFiles: _cleanAppTempFiles ? _scanResult!.appTempFiles : [],
         largeFiles: _cleanLargeFiles ? _selectedLargeFiles : [],
+        duplicateFiles: _cleanDuplicateFiles ? _selectedDuplicateFiles : [],
       );
       
       final result = await _cleanerService.cleanupCDrive(options);
@@ -207,6 +213,71 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
                       }
                     });
                   },
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('确定'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+  
+  // 显示重复文件选择对话框
+  void _showDuplicateFilesDialog() {
+    if (_scanResult?.duplicateFiles.isEmpty ?? true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('未发现重复文件')),
+      );
+      return;
+    }
+    
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('选择要清理的重复文件'),
+          content: SizedBox(
+            width: 600,
+            height: 400,
+            child: ListView.builder(
+              itemCount: _scanResult!.duplicateFiles.length,
+              itemBuilder: (context, index) {
+                final group = _scanResult!.duplicateFiles[index];
+                final isSelected = _selectedDuplicateFiles.contains(group);
+                
+                return ExpansionTile(
+                  title: Text('文件组 ${index + 1} (${group.files.length}个文件，${_formatFileSize(group.size)})'),
+                  subtitle: Text('哈希值: ${group.hash}'),
+                  children: [
+                    ...group.files.map((file) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                        child: Text('${file.name} - ${file.path}'),
+                      );
+                    }),
+                  ],
+                  leading: Checkbox(
+                    value: isSelected,
+                    onChanged: (value) {
+                      setState(() {
+                        if (value == true) {
+                          _selectedDuplicateFiles.add(group);
+                        } else {
+                          _selectedDuplicateFiles.remove(group);
+                        }
+                      });
+                    },
+                  ),
                 );
               },
             ),
@@ -409,6 +480,7 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
             _buildFileCategory('系统更新临时文件', result.windowsUpdateTempSize, result.windowsUpdateTemp.length),
             _buildFileCategory('应用临时文件', result.appTempFilesSize, result.appTempFiles.length),
             _buildFileCategory('大文件 (100MB+)', result.largeFilesSize, result.largeFiles.length),
+            _buildFileCategory('重复文件', result.duplicateFilesSize, result.duplicateFiles.length),
             _buildFileCategory('回收站', result.recycleBinSize, 0),
           ],
         ),
@@ -499,6 +571,16 @@ class _CDriveCleanerPageState extends State<CDriveCleanerPage> {
                 setState(() => _cleanLargeFiles = value!);
                 if (value == true) {
                   _showLargeFilesDialog();
+                }
+              },
+            ),
+            CheckboxListTile(
+              title: const Text('清理重复文件'),
+              value: _cleanDuplicateFiles,
+              onChanged: (value) {
+                setState(() => _cleanDuplicateFiles = value!);
+                if (value == true) {
+                  _showDuplicateFilesDialog();
                 }
               },
             ),

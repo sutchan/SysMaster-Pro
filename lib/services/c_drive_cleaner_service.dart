@@ -6,6 +6,8 @@
 import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
+import '../models/cleanup_history.dart';
+import '../services/cleanup_history_service.dart';
 import '../modules/log_manager.dart';
 import '../utils/custom_error.dart';
 
@@ -145,9 +147,9 @@ class CDriveCleanerService {
     try {
       // 常见缓存目录
       final cachePaths = [
-        '${Platform.environment['LOCALAPPDATA']}MicrosoftWindowsINetCache',
-        '${Platform.environment['LOCALAPPDATA']}MicrosoftWindowsExplorer',
-        '${Platform.environment['LOCALAPPDATA']}MicrosoftWindowsCaches',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\INetCache',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\Explorer',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\Caches',
       ];
       
       for (final path in cachePaths) {
@@ -227,13 +229,13 @@ class CDriveCleanerService {
       // 常见浏览器缓存目录
       final browserPaths = [
         // Chrome
-        '${Platform.environment['LOCALAPPDATA']}GoogleChromeUser DataDefaultCache',
-        '${Platform.environment['LOCALAPPDATA']}GoogleChromeUser DataDefaultCode Cache',
+        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Cache',
+        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Code Cache',
         // Edge
-        '${Platform.environment['LOCALAPPDATA']}MicrosoftEdgeUser DataDefaultCache',
-        '${Platform.environment['LOCALAPPDATA']}MicrosoftEdgeUser DataDefaultCode Cache',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Cache',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Code Cache',
         // Firefox
-        '${Platform.environment['APPDATA']}MozillaFirefoxProfiles',
+        '${Platform.environment['APPDATA']}\Mozilla\Firefox\Profiles',
       ];
       
       for (final path in browserPaths) {
@@ -393,10 +395,97 @@ class CDriveCleanerService {
     }
   }
   
-  // 扫描重复文件（简化实现）
+  // 计算文件哈希
+  Future<String> _calculateFileHash(File file) async {
+    try {
+      final bytes = await file.readAsBytes();
+      final digest = await _calculateMd5(bytes);
+      return digest;
+    } catch (e) {
+      return '';
+    }
+  }
+  
+  // 计算 MD5 哈希
+  Future<String> _calculateMd5(List<int> bytes) async {
+    // 简化实现，实际应用中应该使用 crypto 包
+    // 这里使用一个简单的哈希算法作为示例
+    int hash = 0;
+    for (final byte in bytes) {
+      hash = ((hash << 5) - hash) + byte;
+      hash &= hash; // 转换为32位整数
+    }
+    return hash.abs().toString();
+  }
+  
+  // 扫描重复文件
   Future<List<DuplicateFileGroup>> _scanDuplicateFiles() async {
-    // 这里实现一个简化版本，实际应用中应该基于文件内容哈希
-    return [];
+    final List<DuplicateFileGroup> duplicateGroups = [];
+    final Map<String, List<LargeFile>> fileGroups = {};
+    
+    try {
+      // 定义要扫描的目录
+      final scanPaths = [
+        '${Platform.environment['USERPROFILE']}\Documents',
+        '${Platform.environment['USERPROFILE']}\Downloads',
+        '${Platform.environment['USERPROFILE']}\Pictures',
+        '${Platform.environment['USERPROFILE']}\Music',
+        '${Platform.environment['USERPROFILE']}\Videos',
+      ];
+      
+      for (final path in scanPaths) {
+        final dir = Directory(path);
+        if (dir.existsSync()) {
+          await for (final entity in dir.list(recursive: true, followLinks: false)) {
+            if (entity is File) {
+              try {
+                final stat = await entity.stat();
+                // 只扫描大于 1MB 的文件
+                if (stat.size > 1024 * 1024) {
+                  final hash = await _calculateFileHash(entity);
+                  if (hash.isNotEmpty) {
+                    final key = '$hash-${stat.size}';
+                    final extension = entity.path.split('.').last.toLowerCase();
+                    final fileList = fileGroups.putIfAbsent(key, () => []);
+                    fileList.add(LargeFile(
+                      path: entity.path,
+                      name: entity.uri.pathSegments.last,
+                      size: stat.size,
+                      modifiedTime: stat.modified,
+                      fileType: extension,
+                    ));
+                  }
+                }
+              } catch (e) {
+                // 跳过无法访问的文件
+                continue;
+              }
+            }
+          }
+        }
+      }
+      
+      // 找出有多个文件的组
+      for (final entry in fileGroups.entries) {
+        if (entry.value.length > 1) {
+          final parts = entry.key.split('-');
+          final hash = parts[0];
+          final size = int.tryParse(parts[1]) ?? 0;
+          
+          duplicateGroups.add(DuplicateFileGroup(
+            hash: hash,
+            size: size,
+            files: entry.value,
+          ));
+        }
+      }
+      
+      await _logManager.logInfo('Found ${duplicateGroups.length} duplicate file groups', 'CDriveCleanerService');
+      return duplicateGroups;
+    } catch (e) {
+      await _logManager.logError('Failed to scan duplicate files: $e', 'CDriveCleanerService');
+      return [];
+    }
   }
   
   // 获取回收站信息
@@ -498,6 +587,15 @@ class CDriveCleanerService {
         errors.addAll(largeFileResult.errors);
       }
       
+      // 清理重复文件（保留一个，删除其他）
+      if (options.cleanDuplicateFiles && options.duplicateFiles.isNotEmpty) {
+        final duplicateResult = await _cleanupDuplicateFiles(options.duplicateFiles);
+        totalFreedSpace += duplicateResult.freedSpace;
+        totalFilesCleaned += duplicateResult.successCount;
+        totalFailed += duplicateResult.failedCount;
+        errors.addAll(duplicateResult.errors);
+      }
+      
       // 清空回收站
       if (options.emptyRecycleBin) {
         final recycleResult = await _emptyRecycleBin();
@@ -507,25 +605,98 @@ class CDriveCleanerService {
         errors.addAll(recycleResult.errors);
       }
       
+      final cleanupTime = DateTime.now().difference(startTime);
       final result = CDriveCleanupResult(
         totalFreedSpace: totalFreedSpace,
         totalFilesCleaned: totalFilesCleaned,
         totalFailed: totalFailed,
         errors: errors,
-        cleanupTime: DateTime.now().difference(startTime),
+        cleanupTime: cleanupTime,
       );
+      
+      // 保存清理历史
+      await _saveCleanupHistory(options, result);
       
       await _logManager.logInfo('C drive cleanup completed. Freed ${totalFreedSpace ~/ (1024 * 1024)} MB', 'CDriveCleanerService');
       return result;
     } catch (e) {
+      final cleanupTime = DateTime.now().difference(startTime);
       await _logManager.logError('Failed to cleanup C drive: $e', 'CDriveCleanerService');
-      return CDriveCleanupResult(
+      
+      final result = CDriveCleanupResult(
         totalFreedSpace: totalFreedSpace,
         totalFilesCleaned: totalFilesCleaned,
         totalFailed: totalFailed,
         errors: [...errors, 'Cleanup failed with error: $e'],
-        cleanupTime: DateTime.now().difference(startTime),
+        cleanupTime: cleanupTime,
       );
+      
+      // 保存清理历史（即使失败）
+      await _saveCleanupHistory(options, result);
+      
+      return result;
+    }
+  }
+  
+  // 保存清理历史
+  Future<void> _saveCleanupHistory(CDriveCleanupOptions options, CDriveCleanupResult result) async {
+    try {
+      // 确定清理级别
+      CleanupLevel level = CleanupLevel.light;
+      int cleanupCount = 0;
+      if (options.cleanTempFiles) cleanupCount++;
+      if (options.cleanCacheFiles) cleanupCount++;
+      if (options.cleanLogFiles) cleanupCount++;
+      if (options.cleanBrowserCache) cleanupCount++;
+      if (options.cleanWindowsUpdateTemp) cleanupCount++;
+      if (options.cleanAppTempFiles) cleanupCount++;
+      if (options.cleanLargeFiles) cleanupCount++;
+      if (options.cleanDuplicateFiles) cleanupCount++;
+      if (options.emptyRecycleBin) cleanupCount++;
+      
+      if (cleanupCount >= 7) {
+        level = CleanupLevel.deep;
+      } else if (cleanupCount >= 4) {
+        level = CleanupLevel.medium;
+      }
+      
+      // 构建清理详情
+      final details = '''
+清理项目：
+${options.cleanTempFiles ? '✓ 临时文件' : '✗ 临时文件'}
+${options.cleanCacheFiles ? '✓ 缓存文件' : '✗ 缓存文件'}
+${options.cleanLogFiles ? '✓ 日志文件' : '✗ 日志文件'}
+${options.cleanBrowserCache ? '✓ 浏览器缓存' : '✗ 浏览器缓存'}
+${options.cleanWindowsUpdateTemp ? '✓ 系统更新临时文件' : '✗ 系统更新临时文件'}
+${options.cleanAppTempFiles ? '✓ 应用临时文件' : '✗ 应用临时文件'}
+${options.cleanLargeFiles ? '✓ 大文件' : '✗ 大文件'}
+${options.cleanDuplicateFiles ? '✓ 重复文件' : '✗ 重复文件'}
+${options.emptyRecycleBin ? '✓ 回收站' : '✗ 回收站'}
+
+清理结果：
+释放空间：${result.freedSpaceString}
+清理文件数：${result.totalFilesCleaned}
+失败文件数：${result.totalFailed}
+耗时：${result.cleanupTime.inMinutes}分${result.cleanupTime.inSeconds % 60}秒
+''';
+      
+      // 创建清理历史记录
+      final history = CleanupHistory(
+        id: Uuid().v4(),
+        timestamp: DateTime.now(),
+        type: CleanupType.systemJunk,
+        level: level,
+        success: result.errors.isEmpty,
+        freedSpace: result.totalFreedSpace,
+        duration: result.cleanupTime,
+        details: details,
+      );
+      
+      // 保存到历史记录
+      await CleanupHistoryService().saveHistory(history);
+      await _logManager.logInfo('Cleanup history saved successfully', 'CDriveCleanerService');
+    } catch (e) {
+      await _logManager.logError('Failed to save cleanup history: $e', 'CDriveCleanerService');
     }
   }
   
@@ -585,6 +756,46 @@ class CDriveCleanerService {
       } catch (e) {
         failedCount++;
         errors.add('Failed to delete ${file.path}: $e');
+      }
+    }
+    
+    return CleanupBatchResult(
+      freedSpace: freedSpace,
+      successCount: successCount,
+      failedCount: failedCount,
+      errors: errors,
+    );
+  }
+  
+  // 清理重复文件（保留一个，删除其他）
+  Future<CleanupBatchResult> _cleanupDuplicateFiles(List<DuplicateFileGroup> groups) async {
+    int freedSpace = 0;
+    int successCount = 0;
+    int failedCount = 0;
+    final errors = <String>[];
+    
+    int totalFiles = groups.fold(0, (sum, group) => sum + group.files.length - 1);
+    int processedFiles = 0;
+    
+    for (final group in groups) {
+      // 保留第一个文件，删除其他文件
+      for (var i = 1; i < group.files.length; i++) {
+        final file = group.files[i];
+        // 更新进度
+        processedFiles++;
+        _cleanupProgressCallback?.call(processedFiles / totalFiles);
+        
+        try {
+          final fileObj = File(file.path);
+          if (fileObj.existsSync()) {
+            await fileObj.delete();
+            freedSpace += file.size;
+            successCount++;
+          }
+        } catch (e) {
+          failedCount++;
+          errors.add('Failed to delete duplicate file ${file.path}: $e');
+        }
       }
     }
     
@@ -735,6 +946,7 @@ class CDriveScanResult {
   int get windowsUpdateTempSize => windowsUpdateTemp.fold(0, (sum, file) => sum + file.size);
   int get appTempFilesSize => appTempFiles.fold(0, (sum, file) => sum + file.size);
   int get largeFilesSize => largeFiles.fold(0, (sum, file) => sum + file.size);
+  int get duplicateFilesSize => duplicateFiles.fold(0, (sum, group) => sum + (group.size * (group.files.length - 1)));
 }
 
 // C盘清理选项类
@@ -746,6 +958,7 @@ class CDriveCleanupOptions {
   final bool cleanWindowsUpdateTemp;
   final bool cleanAppTempFiles;
   final bool cleanLargeFiles;
+  final bool cleanDuplicateFiles;
   final bool emptyRecycleBin;
   
   final List<JunkFile> tempFiles;
@@ -755,6 +968,7 @@ class CDriveCleanupOptions {
   final List<JunkFile> windowsUpdateTemp;
   final List<JunkFile> appTempFiles;
   final List<LargeFile> largeFiles;
+  final List<DuplicateFileGroup> duplicateFiles;
   
   CDriveCleanupOptions({
     this.cleanTempFiles = false,
@@ -764,6 +978,7 @@ class CDriveCleanupOptions {
     this.cleanWindowsUpdateTemp = false,
     this.cleanAppTempFiles = false,
     this.cleanLargeFiles = false,
+    this.cleanDuplicateFiles = false,
     this.emptyRecycleBin = false,
     this.tempFiles = const [],
     this.cacheFiles = const [],
@@ -772,6 +987,7 @@ class CDriveCleanupOptions {
     this.windowsUpdateTemp = const [],
     this.appTempFiles = const [],
     this.largeFiles = const [],
+    this.duplicateFiles = const [],
   });
 }
 

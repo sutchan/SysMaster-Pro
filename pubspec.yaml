@@ -23,6 +23,7 @@ dependencies:
   url_launcher: ^6.2.0
   animated_text_kit: ^4.2.2
   path: any
+  uuid: ^4.4.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
