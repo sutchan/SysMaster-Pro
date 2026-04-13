@@ -6,7 +6,6 @@
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';
-import '../models/system_cleanup.dart';
 import '../models/cleanup_history.dart' show CleanupLevel;
 import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
@@ -25,14 +24,13 @@ class SystemOptimizer {
   // Other module instances
   final StartupManager _startupManager = StartupManager();
   final MemoryCleanupService _memoryCleaner = MemoryCleanupService();
-  final SystemCleaner _systemCleaner = SystemCleaner();
+  final SystemCleaner _systemCleaner = SystemCleaner(LogManager());
   // Initialize the system optimizer
   Future<void> initialize() async {
     await _logManager.logInfo(
         'Initializing system optimizer...', 'SystemOptimizer');
     // Initialize other modules
     await _startupManager.initialize();
-    await _systemCleaner.initialize();
     await _logManager.logInfo(
         'System optimizer initialized successfully', 'SystemOptimizer');
   }
@@ -557,21 +555,23 @@ class SystemOptimizer {
   Future<OptimizationResult> _cleanSystemJunk() async {
     await _logManager.logInfo('Cleaning system junk...', 'SystemOptimizer');
     try {
-      // Scan for junk files
-      final junkFiles = await _systemCleaner.scanJunkFiles([
-        JunkType.temporaryFiles,
-        JunkType.cacheFiles,
-        JunkType.logFiles,
-        JunkType.browserCache,
-        JunkType.appTempFiles,
-      ]);
-      // Clean junk files
-      final result = await _systemCleaner.cleanupJunkFiles(junkFiles);
+      // Clean system junk files
+      final tempResult = await _systemCleaner.cleanupTempFiles();
+      final cacheResult = await _systemCleaner.cleanupAppCache();
+      final logResult = await _systemCleaner.cleanupSystemLogs();
+      final browserResult = await _systemCleaner.cleanupBrowserCache();
+      
+      // Calculate total freed space and success count
+      final totalFreedSpace = tempResult.freedSpace + cacheResult.freedSpace + 
+                              logResult.freedSpace + browserResult.freedSpace;
+      final totalSuccessCount = tempResult.successCount + cacheResult.successCount + 
+                               logResult.successCount + browserResult.successCount;
+      
       return OptimizationResult(
         success: true,
         message:
-            '系统清理完成，共清理 ${result.successCount} 个文件，释放 ${result.freedSpace ~/ (1024 * 1024)} MB 空间',
-        optimizedCount: result.successCount,
+            '系统清理完成，共清理 $totalSuccessCount 个文件，释放 ${totalFreedSpace ~/ (1024 * 1024)} MB 空间',
+        optimizedCount: totalSuccessCount,
         beforeScore: 80,
         afterScore: 85,
         timestamp: DateTime.now(),
@@ -632,7 +632,6 @@ class SystemOptimizer {
     await _logManager.logInfo('Closing system optimizer...', 'SystemOptimizer');
     // Close other modules
     await _startupManager.close();
-    await _systemCleaner.close();
     await _logManager.logInfo(
         'System optimizer closed successfully', 'SystemOptimizer');
   }

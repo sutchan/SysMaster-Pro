@@ -1,11 +1,13 @@
 // 文件名: cleanup_history_page.dart
-// 版本: 1.0.11
-// 更新日期: 2026-01-10 12:00
+// 版本: 1.0.12
+// 更新日期: 2026-04-13 10:00
 // 作者: Sut
 // 描述: SysMaster-Pro 清理历史页面
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../services/cleanup_history_service.dart';
+import '../../models/cleanup_history.dart';
 
 class CleanupHistoryPage extends StatefulWidget {
   const CleanupHistoryPage({super.key});
@@ -15,7 +17,7 @@ class CleanupHistoryPage extends StatefulWidget {
 }
 
 class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
-  final List<CleanupRecord> _cleanupRecords = [];
+  final List<CleanupHistory> _cleanupHistory = [];
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -32,11 +34,11 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     });
 
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
-      final mockRecords = _generateMockRecords();
+      final historyService = CleanupHistoryService();
+      final historyList = await historyService.getAllHistory();
       setState(() {
-        _cleanupRecords.clear();
-        _cleanupRecords.addAll(mockRecords);
+        _cleanupHistory.clear();
+        _cleanupHistory.addAll(historyList);
         _isLoading = false;
       });
     } catch (e) {
@@ -45,62 +47,6 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
         _isLoading = false;
       });
     }
-  }
-
-  List<CleanupRecord> _generateMockRecords() {
-    final now = DateTime.now();
-    return [
-      CleanupRecord(
-        id: '1',
-        type: CleanupType.memory,
-        title: '内存清理',
-        description: '释放系统内存资源',
-        freedSpace: 512 * 1024 * 1024,
-        duration: const Duration(seconds: 5),
-        timestamp: now.subtract(const Duration(hours: 1)),
-        status: CleanupStatus.success,
-      ),
-      CleanupRecord(
-        id: '2',
-        type: CleanupType.system,
-        title: '系统垃圾清理',
-        description: '清理临时文件和缓存',
-        freedSpace: 2 * 1024 * 1024 * 1024,
-        duration: const Duration(seconds: 15),
-        timestamp: now.subtract(const Duration(hours: 3)),
-        status: CleanupStatus.success,
-      ),
-      CleanupRecord(
-        id: '3',
-        type: CleanupType.registry,
-        title: '注册表清理',
-        description: '修复注册表错误',
-        freedSpace: 128 * 1024 * 1024,
-        duration: const Duration(seconds: 30),
-        timestamp: now.subtract(const Duration(days: 1)),
-        status: CleanupStatus.success,
-      ),
-      CleanupRecord(
-        id: '4',
-        type: CleanupType.browser,
-        title: '浏览器缓存清理',
-        description: '清理浏览器缓存和Cookie',
-        freedSpace: 256 * 1024 * 1024,
-        duration: const Duration(seconds: 8),
-        timestamp: now.subtract(const Duration(days: 1)),
-        status: CleanupStatus.success,
-      ),
-      CleanupRecord(
-        id: '5',
-        type: CleanupType.startup,
-        title: '启动项优化',
-        description: '优化系统启动项',
-        freedSpace: 0,
-        duration: const Duration(seconds: 12),
-        timestamp: now.subtract(const Duration(days: 2)),
-        status: CleanupStatus.success,
-      ),
-    ];
   }
 
   String _formatBytes(int bytes) {
@@ -129,18 +75,14 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     switch (type) {
       case CleanupType.memory:
         return Colors.blue;
-      case CleanupType.system:
+      case CleanupType.systemJunk:
         return Colors.green;
       case CleanupType.registry:
         return Colors.orange;
-      case CleanupType.browser:
-        return Colors.purple;
-      case CleanupType.startup:
-        return Colors.red;
-      case CleanupType.network:
-        return Colors.teal;
-      case CleanupType.disk:
+      case CleanupType.diskDefrag:
         return Colors.indigo;
+      case CleanupType.full:
+        return Colors.red;
     }
   }
 
@@ -148,18 +90,14 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     switch (type) {
       case CleanupType.memory:
         return Icons.memory;
-      case CleanupType.system:
+      case CleanupType.systemJunk:
         return Icons.cleaning_services;
       case CleanupType.registry:
         return Icons.build;
-      case CleanupType.browser:
-        return Icons.web;
-      case CleanupType.startup:
-        return Icons.launch;
-      case CleanupType.network:
-        return Icons.network_check;
-      case CleanupType.disk:
+      case CleanupType.diskDefrag:
         return Icons.storage;
+      case CleanupType.full:
+        return Icons.cleaning_services;
     }
   }
 
@@ -216,7 +154,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
       );
     }
 
-    if (_cleanupRecords.isEmpty) {
+    if (_cleanupHistory.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -247,14 +185,14 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '共 ${_cleanupRecords.length} 条记录',
+                '共 ${_cleanupHistory.length} 条记录',
                 style: TextStyle(
                   color: Colors.grey[600],
                   fontSize: 14,
                 ),
               ),
               Text(
-                '共释放空间 ${_formatBytes(_cleanupRecords.fold(0, (sum, r) => sum + r.freedSpace))}',
+                '共释放空间 ${_formatBytes(_cleanupHistory.fold(0, (sum, h) => sum + h.freedSpace))}',
                 style: TextStyle(
                   color: Colors.green[600],
                   fontSize: 14,
@@ -267,10 +205,10 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: _cleanupRecords.length,
+            itemCount: _cleanupHistory.length,
             itemBuilder: (context, index) {
-              final record = _cleanupRecords[index];
-              return _buildCleanupRecordCard(record, isDark);
+              final history = _cleanupHistory[index];
+              return _buildCleanupHistoryCard(history, isDark);
             },
           ),
         ),
@@ -278,7 +216,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
     );
   }
 
-  Widget _buildCleanupRecordCard(CleanupRecord record, bool isDark) {
+  Widget _buildCleanupHistoryCard(CleanupHistory history, bool isDark) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -291,12 +229,12 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: _getCleanupTypeColor(record.type).withValues(alpha: 0.1),
+                    color: _getCleanupTypeColor(history.type).withAlpha(20),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
-                    _getCleanupTypeIcon(record.type),
-                    color: _getCleanupTypeColor(record.type),
+                    _getCleanupTypeIcon(history.type),
+                    color: _getCleanupTypeColor(history.type),
                     size: 20,
                   ),
                 ),
@@ -306,14 +244,14 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        record.title,
+                        _getCleanupTitle(history.type),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
-                        record.description,
+                        _getCleanupDescription(history.type, history.level),
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey[600],
@@ -324,13 +262,13 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                 ),
                 Chip(
                   label: Text(
-                    record.status == CleanupStatus.success ? '成功' : '失败',
+                    history.success ? '成功' : '失败',
                   ),
-                  backgroundColor: record.status == CleanupStatus.success
+                  backgroundColor: history.success
                       ? Colors.green[100]
                       : Colors.red[100],
                   labelStyle: TextStyle(
-                    color: record.status == CleanupStatus.success
+                    color: history.success
                         ? Colors.green[700]
                         : Colors.red[700],
                     fontSize: 12,
@@ -353,7 +291,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _formatDuration(record.duration),
+                      _formatDuration(history.duration),
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey[600],
@@ -361,7 +299,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                     ),
                   ],
                 ),
-                if (record.freedSpace > 0) ...[
+                if (history.freedSpace > 0) ...[
                   Row(
                     children: [
                       Icon(
@@ -371,7 +309,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        '释放 ${_formatBytes(record.freedSpace)}',
+                        '释放 ${_formatBytes(history.freedSpace)}',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.green[600],
@@ -390,7 +328,7 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _formatTimestamp(record.timestamp),
+                      _formatTimestamp(history.timestamp),
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey[600],
@@ -404,6 +342,49 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
         ),
       ),
     );
+  }
+  
+  String _getCleanupTitle(CleanupType type) {
+    switch (type) {
+      case CleanupType.memory:
+        return '内存清理';
+      case CleanupType.systemJunk:
+        return '系统垃圾清理';
+      case CleanupType.registry:
+        return '注册表清理';
+      case CleanupType.diskDefrag:
+        return '磁盘碎片整理';
+      case CleanupType.full:
+        return '全面清理';
+    }
+  }
+  
+  String _getCleanupDescription(CleanupType type, CleanupLevel level) {
+    String levelDesc = '';
+    switch (level) {
+      case CleanupLevel.light:
+        levelDesc = '轻度';
+        break;
+      case CleanupLevel.medium:
+        levelDesc = '中度';
+        break;
+      case CleanupLevel.deep:
+        levelDesc = '深度';
+        break;
+    }
+    
+    switch (type) {
+      case CleanupType.memory:
+        return '释放系统内存资源';
+      case CleanupType.systemJunk:
+        return '$levelDesc清理系统垃圾文件';
+      case CleanupType.registry:
+        return '清理无效注册表项';
+      case CleanupType.diskDefrag:
+        return '整理磁盘碎片';
+      case CleanupType.full:
+        return '$levelDesc全面系统清理';
+    }
   }
 
   String _formatTimestamp(DateTime timestamp) {
@@ -424,41 +405,5 @@ class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
   }
 }
 
-enum CleanupType {
-  memory,
-  system,
-  registry,
-  browser,
-  startup,
-  network,
-  disk,
-}
 
-enum CleanupStatus {
-  success,
-  failed,
-  cancelled,
-}
-
-class CleanupRecord {
-  final String id;
-  final CleanupType type;
-  final String title;
-  final String description;
-  final int freedSpace;
-  final Duration duration;
-  final DateTime timestamp;
-  final CleanupStatus status;
-
-  CleanupRecord({
-    required this.id,
-    required this.type,
-    required this.title,
-    required this.description,
-    required this.freedSpace,
-    required this.duration,
-    required this.timestamp,
-    required this.status,
-  });
-}
 

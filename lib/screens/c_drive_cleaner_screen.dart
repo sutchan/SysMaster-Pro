@@ -6,8 +6,7 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:sysmaster_pro/modules/system_cleaner.dart';
-import 'package:sysmaster_pro/models/system_cleanup.dart';
+import 'package:sysmaster_pro/services/c_drive_cleaner_service.dart';
 
 class CDriveCleanerScreen extends StatefulWidget {
   const CDriveCleanerScreen({super.key});
@@ -17,13 +16,12 @@ class CDriveCleanerScreen extends StatefulWidget {
 }
 
 class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
-  final SystemCleaner _systemCleaner = SystemCleaner();
+  final CDriveCleanerService _systemCleaner = CDriveCleanerService();
   bool _isScanning = false;
   bool _isCleaning = false;
   double _progress = 0.0;
   String _status = '准备就绪';
-  DiskAnalysisResult? _analysisResult;
-  CleanupResult? _cleanupResult;
+  CDriveCleanupResult? _cleanupResult;
   List<String> _suggestions = [];
   
   // 清理选项
@@ -33,8 +31,6 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   bool _includeBrowserCache = true;
   bool _includeWindowsUpdateTemp = true;
   bool _includeAppTempFiles = true;
-  bool _includeDiagnosticLogs = true;
-  bool _includeDownloadCache = true;
   bool _includeRecycleBin = true;
 
   @override
@@ -59,9 +55,14 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       setState(() {
         _status = '获取清理建议...';
       });
-      final suggestions = await _systemCleaner.getCDriveCleanupSuggestions();
+      // 模拟获取清理建议
+      // 实际应用中应该实现具体的建议逻辑
+      _suggestions = [
+        '清理临时文件可以释放大量空间',
+        '浏览器缓存可能占用较多空间',
+        '系统更新临时文件可以安全删除',
+      ];
       setState(() {
-        _suggestions = suggestions;
         _status = '准备就绪';
       });
     } catch (e) {
@@ -79,11 +80,15 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
         _status = '正在扫描 C 盘...';
         _progress = 0.0;
       });
-      final result = await _systemCleaner.scanCDrive();
+      // 获取 C 盘使用情况
+      final diskUsage = await _systemCleaner.getCDriveUsage();
       setState(() {
-        _analysisResult = result;
         _isScanning = false;
         _status = '扫描完成';
+        // 显示磁盘使用情况
+        _suggestions.add('C 盘总大小: ${(diskUsage.totalSize / 1024 / 1024 / 1024).toStringAsFixed(2)} GB');
+        _suggestions.add('已使用: ${(diskUsage.usedSize / 1024 / 1024 / 1024).toStringAsFixed(2)} GB');
+        _suggestions.add('可用: ${(diskUsage.freeSize / 1024 / 1024 / 1024).toStringAsFixed(2)} GB');
       });
     } catch (e) {
       setState(() {
@@ -100,17 +105,19 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
         _status = '正在清理 C 盘...';
         _progress = 0.0;
       });
-      final result = await _systemCleaner.cleanupCDrive(
-        includeTemporaryFiles: _includeTemporaryFiles,
-        includeCacheFiles: _includeCacheFiles,
-        includeLogFiles: _includeLogFiles,
-        includeBrowserCache: _includeBrowserCache,
-        includeWindowsUpdateTemp: _includeWindowsUpdateTemp,
-        includeAppTempFiles: _includeAppTempFiles,
-        includeDiagnosticLogs: _includeDiagnosticLogs,
-        includeDownloadCache: _includeDownloadCache,
-        includeRecycleBin: _includeRecycleBin,
+      // 创建清理选项
+      final options = CDriveCleanupOptions(
+        cleanTempFiles: _includeTemporaryFiles,
+        cleanCacheFiles: _includeCacheFiles,
+        cleanLogFiles: _includeLogFiles,
+        cleanBrowserCache: _includeBrowserCache,
+        cleanWindowsUpdateTemp: _includeWindowsUpdateTemp,
+        cleanAppTempFiles: _includeAppTempFiles,
+        cleanLargeFiles: false, // 暂不支持
+        cleanDuplicateFiles: false, // 暂不支持
+        emptyRecycleBin: _includeRecycleBin,
       );
+      final result = await _systemCleaner.cleanupCDrive(options);
       setState(() {
         _cleanupResult = result;
         _isCleaning = false;
@@ -167,10 +174,10 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('清理结果:'),
-                              Text('文件数量: ${_cleanupResult!.fileCount}'),
-                              Text('释放空间: ${(_cleanupResult!.freedSpace / 1024 / 1024).toStringAsFixed(2)} MB'),
-                              Text('成功: ${_cleanupResult!.successCount}'),
-                              Text('失败: ${_cleanupResult!.failedCount}'),
+                              Text('文件数量: ${_cleanupResult!.totalFilesCleaned}'),
+                              Text('释放空间: ${(_cleanupResult!.totalFreedSpace / 1024 / 1024).toStringAsFixed(2)} MB'),
+                              Text('成功: ${_cleanupResult!.totalFilesCleaned}'),
+                              Text('失败: ${_cleanupResult!.totalFailed}'),
                             ],
                           ),
                         ),
@@ -260,16 +267,6 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                         onChanged: (value) => setState(() => _includeAppTempFiles = value!),
                       ),
                       CheckboxListTile(
-                        title: Text('诊断日志'),
-                        value: _includeDiagnosticLogs,
-                        onChanged: (value) => setState(() => _includeDiagnosticLogs = value!),
-                      ),
-                      CheckboxListTile(
-                        title: Text('下载缓存'),
-                        value: _includeDownloadCache,
-                        onChanged: (value) => setState(() => _includeDownloadCache = value!),
-                      ),
-                      CheckboxListTile(
                         title: Text('回收站'),
                         value: _includeRecycleBin,
                         onChanged: (value) => setState(() => _includeRecycleBin = value!),
@@ -303,32 +300,6 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                 ],
               ),
               SizedBox(height: 20),
-              
-              // 扫描结果
-              if (_analysisResult != null)
-                Card(
-                  elevation: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'C 盘分析结果',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                        SizedBox(height: 10),
-                        Text('总大小: ${(_analysisResult!.totalSize / 1024 / 1024 / 1024).toStringAsFixed(2)} GB'),
-                        Text('已使用: ${(_analysisResult!.usedSize / 1024 / 1024 / 1024).toStringAsFixed(2)} GB'),
-                        Text('可用: ${(_analysisResult!.freeSize / 1024 / 1024 / 1024).toStringAsFixed(2)} GB'),
-                        Text('使用率: ${(_analysisResult!.usedSize / _analysisResult!.totalSize * 100).toStringAsFixed(1)}%'),
-                        SizedBox(height: 10),
-                        Text('大文件数量: ${_analysisResult!.largeFiles.length}'),
-                        Text('重复文件组: ${_analysisResult!.duplicateFiles.length}'),
-                      ],
-                    ),
-                  ),
-                ),
             ],
           ),
         ),

@@ -1,12 +1,10 @@
-// C盘清理服务
-// 文件版本: 1.0.14
-// 更新日期: 2026-03-01 15:00
-// 作者: Sut
-// 功能: 专门用于清理 C 盘冗余文件，释放磁盘空间
+// lib/services/c_drive_cleaner_service.dart v1.0.14
 import 'dart:async';
 import 'dart:io';
+import 'package:crypto/crypto.dart';
+import 'package:uuid/uuid.dart';
 import '../models/system_cleanup.dart';
-import '../models/cleanup_history.dart';
+import '../models/cleanup_history.dart' as cleanup_history_model;
 import '../services/cleanup_history_service.dart';
 import '../modules/log_manager.dart';
 import '../utils/custom_error.dart';
@@ -408,14 +406,12 @@ class CDriveCleanerService {
   
   // 计算 MD5 哈希
   Future<String> _calculateMd5(List<int> bytes) async {
-    // 简化实现，实际应用中应该使用 crypto 包
-    // 这里使用一个简单的哈希算法作为示例
-    int hash = 0;
-    for (final byte in bytes) {
-      hash = ((hash << 5) - hash) + byte;
-      hash &= hash; // 转换为32位整数
+    try {
+      final digest = md5.convert(bytes);
+      return digest.toString();
+    } catch (e) {
+      return '';
     }
-    return hash.abs().toString();
   }
   
   // 扫描重复文件
@@ -642,7 +638,7 @@ class CDriveCleanerService {
   Future<void> _saveCleanupHistory(CDriveCleanupOptions options, CDriveCleanupResult result) async {
     try {
       // 确定清理级别
-      CleanupLevel level = CleanupLevel.light;
+      cleanup_history_model.CleanupLevel level = cleanup_history_model.CleanupLevel.light;
       int cleanupCount = 0;
       if (options.cleanTempFiles) cleanupCount++;
       if (options.cleanCacheFiles) cleanupCount++;
@@ -655,9 +651,9 @@ class CDriveCleanerService {
       if (options.emptyRecycleBin) cleanupCount++;
       
       if (cleanupCount >= 7) {
-        level = CleanupLevel.deep;
+        level = cleanup_history_model.CleanupLevel.deep;
       } else if (cleanupCount >= 4) {
-        level = CleanupLevel.medium;
+        level = cleanup_history_model.CleanupLevel.medium;
       }
       
       // 构建清理详情
@@ -681,10 +677,10 @@ ${options.emptyRecycleBin ? '✓ 回收站' : '✗ 回收站'}
 ''';
       
       // 创建清理历史记录
-      final history = CleanupHistory(
+      final history = cleanup_history_model.CleanupHistory(
         id: Uuid().v4(),
         timestamp: DateTime.now(),
-        type: CleanupType.systemJunk,
+        type: cleanup_history_model.CleanupType.systemJunk,
         level: level,
         success: result.errors.isEmpty,
         freedSpace: result.totalFreedSpace,
