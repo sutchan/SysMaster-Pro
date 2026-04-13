@@ -464,7 +464,6 @@ class MaintenanceResultManager {
       'performanceMetrics': result.performanceMetrics,
       'optimizationSuggestions': getOptimizationSuggestions(result),
       'generatedBy': 'SysMaster-Pro',
-      'version': '1.0.16',
     };
     final file = File(path);
     final encoder = JsonEncoder.withIndent('  ');

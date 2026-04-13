@@ -245,11 +245,10 @@ class StartupManagerService {
       List<StartupApp> items) async {
     try {
       // 创建备份数据结构
-      final backupData = {
-        'version': '1.0',
-        'backupDate': DateTime.now().toIso8601String(),
-        'startupItems': items.map((item) => item.toJson()).toList(),
-      };
+    final backupData = {
+      'backupDate': DateTime.now().toIso8601String(),
+      'startupItems': items.map((item) => item.toJson()).toList(),
+    };
       return backupData;
     } catch (e) {
       await _logManager.logError(
