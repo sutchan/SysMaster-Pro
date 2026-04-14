@@ -24,7 +24,6 @@ dependencies:
   animated_text_kit: ^4.2.2
   path: any
   uuid: ^4.4.0
-  crypto: ^3.0.5
 dev_dependencies:
   flutter_test:
     sdk: flutter

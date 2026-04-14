@@ -110,6 +110,8 @@ class _LineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LineChartPainter oldDelegate) {
-    return dataPoints != oldDelegate.dataPoints || lineColor != oldDelegate.lineColor || maxY != oldDelegate.maxY;
+    return dataPoints != oldDelegate.dataPoints || 
+           lineColor != oldDelegate.lineColor || 
+           (maxY - oldDelegate.maxY).abs() > 1e-10;
   }
 }
