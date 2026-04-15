@@ -125,4 +125,245 @@ class CDriveCleanerService {
   Future<CleanupResult> cleanRecycleBin() async {
     return await _cleaner.cleanRecycleBin();
   }
+  
+  // 清理 C 盘文件（支持CDriveCleanupOptions）
+  Future<CDriveCleanupResult> cleanupCDrive(CDriveCleanupOptions options) async {
+    await _logManager.logInfo('Starting C drive cleanup with options: $options', 'CDriveCleanerService');
+    final startTime = DateTime.now();
+    
+    int totalFreedSpace = 0;
+    int totalFilesCleaned = 0;
+    int totalFailed = 0;
+    final errors = <String>[];
+    
+    try {
+      // 清理临时文件
+      if (options.cleanTempFiles && options.tempFiles.isNotEmpty) {
+        for (final file in options.tempFiles) {
+          try {
+            final fileObj = File(file.path);
+            if (fileObj.existsSync()) {
+              final fileStat = await fileObj.stat();
+              await fileObj.delete();
+              totalFilesCleaned++;
+              totalFreedSpace += fileStat.size;
+            }
+          } catch (e) {
+            errors.add('Failed to delete ${file.path}: $e');
+            totalFailed++;
+          }
+        }
+      }
+      
+      // 清理缓存文件
+      if (options.cleanCacheFiles && options.cacheFiles.isNotEmpty) {
+        for (final file in options.cacheFiles) {
+          try {
+            final fileObj = File(file.path);
+            if (fileObj.existsSync()) {
+              final fileStat = await fileObj.stat();
+              await fileObj.delete();
+              totalFilesCleaned++;
+              totalFreedSpace += fileStat.size;
+            }
+          } catch (e) {
+            errors.add('Failed to delete ${file.path}: $e');
+            totalFailed++;
+          }
+        }
+      }
+      
+      // 清理日志文件
+      if (options.cleanLogFiles && options.logFiles.isNotEmpty) {
+        for (final file in options.logFiles) {
+          try {
+            final fileObj = File(file.path);
+            if (fileObj.existsSync()) {
+              final fileStat = await fileObj.stat();
+              await fileObj.delete();
+              totalFilesCleaned++;
+              totalFreedSpace += fileStat.size;
+            }
+          } catch (e) {
+            errors.add('Failed to delete ${file.path}: $e');
+            totalFailed++;
+          }
+        }
+      }
+      
+      // 清理浏览器缓存
+      if (options.cleanBrowserCache && options.browserCache.isNotEmpty) {
+        for (final file in options.browserCache) {
+          try {
+            final fileObj = File(file.path);
+            if (fileObj.existsSync()) {
+              final fileStat = await fileObj.stat();
+              await fileObj.delete();
+              totalFilesCleaned++;
+              totalFreedSpace += fileStat.size;
+            }
+          } catch (e) {
+            errors.add('Failed to delete ${file.path}: $e');
+            totalFailed++;
+          }
+        }
+      }
+      
+      // 清理系统更新临时文件
+      if (options.cleanWindowsUpdateTemp && options.windowsUpdateTemp.isNotEmpty) {
+        for (final file in options.windowsUpdateTemp) {
+          try {
+            final fileObj = File(file.path);
+            if (fileObj.existsSync()) {
+              final fileStat = await fileObj.stat();
+              await fileObj.delete();
+              totalFilesCleaned++;
+              totalFreedSpace += fileStat.size;
+            }
+          } catch (e) {
+            errors.add('Failed to delete ${file.path}: $e');
+            totalFailed++;
+          }
+        }
+      }
+      
+      // 清理应用临时文件
+      if (options.cleanAppTempFiles && options.appTempFiles.isNotEmpty) {
+        for (final file in options.appTempFiles) {
+          try {
+            final fileObj = File(file.path);
+            if (fileObj.existsSync()) {
+              final fileStat = await fileObj.stat();
+              await fileObj.delete();
+              totalFilesCleaned++;
+              totalFreedSpace += fileStat.size;
+            }
+          } catch (e) {
+            errors.add('Failed to delete ${file.path}: $e');
+            totalFailed++;
+          }
+        }
+      }
+      
+      // 清理大文件
+      if (options.cleanLargeFiles && options.largeFiles.isNotEmpty) {
+        for (final file in options.largeFiles) {
+          try {
+            final fileObj = File(file.path);
+            if (fileObj.existsSync()) {
+              final fileStat = await fileObj.stat();
+              await fileObj.delete();
+              totalFilesCleaned++;
+              totalFreedSpace += fileStat.size;
+            }
+          } catch (e) {
+            errors.add('Failed to delete ${file.path}: $e');
+            totalFailed++;
+          }
+        }
+      }
+      
+      // 清理重复文件
+      if (options.cleanDuplicateFiles && options.duplicateFiles.isNotEmpty) {
+        for (final group in options.duplicateFiles) {
+          for (final file in group.files) {
+            try {
+              final fileObj = File(file.path);
+              if (fileObj.existsSync()) {
+                final fileStat = await fileObj.stat();
+                await fileObj.delete();
+                totalFilesCleaned++;
+                totalFreedSpace += fileStat.size;
+              }
+            } catch (e) {
+              errors.add('Failed to delete ${file.path}: $e');
+              totalFailed++;
+            }
+          }
+        }
+      }
+      
+      // 清空回收站
+      if (options.emptyRecycleBin) {
+        final recycleResult = await cleanRecycleBin();
+        totalFailed += recycleResult.errors.length;
+        errors.addAll(recycleResult.errors);
+      }
+      
+      final result = CDriveCleanupResult(
+        totalFreedSpace: totalFreedSpace,
+        totalFilesCleaned: totalFilesCleaned,
+        totalFailed: totalFailed,
+        errors: errors,
+        cleanupTime: DateTime.now().difference(startTime),
+      );
+      
+      await _logManager.logInfo('C drive cleanup completed. Freed ${totalFreedSpace ~/ (1024 * 1024)} MB', 'CDriveCleanerService');
+      return result;
+    } catch (e) {
+      await _logManager.logError('Failed to cleanup C drive: $e', 'CDriveCleanerService');
+      return CDriveCleanupResult(
+        totalFreedSpace: totalFreedSpace,
+        totalFilesCleaned: totalFilesCleaned,
+        totalFailed: totalFailed,
+        errors: [...errors, 'Cleanup failed with error: $e'],
+        cleanupTime: DateTime.now().difference(startTime),
+      );
+    }
+  }
+  
+  // 获取 C 盘使用情况
+  Future<DiskUsage> getCDriveUsage() async {
+    try {
+      final result = await Process.run(
+        'wmic',
+        ['logicaldisk', 'where', 'DeviceID="C:"', 'get', 'Size,FreeSpace', '/format:list'],
+        runInShell: true,
+      );
+      
+      if (result.exitCode == 0) {
+        final output = result.stdout.toString();
+        final lines = output.split('\n');
+        
+        int totalSize = 0;
+        int freeSpace = 0;
+        
+        for (final line in lines) {
+          if (line.startsWith('Size=')) {
+            final parts = line.split('=');
+            if (parts.length == 2) {
+              totalSize = int.tryParse(parts[1].trim()) ?? 0;
+            }
+          } else if (line.startsWith('FreeSpace=')) {
+            final parts = line.split('=');
+            if (parts.length == 2) {
+              freeSpace = int.tryParse(parts[1].trim()) ?? 0;
+            }
+          }
+        }
+        
+        return DiskUsage(
+          driveLetter: 'C:',
+          totalSize: totalSize,
+          usedSize: totalSize - freeSpace,
+          freeSize: freeSpace,
+        );
+      }
+    } catch (e) {
+      await _logManager.logError('Failed to get C drive usage: $e', 'CDriveCleanerService');
+    }
+    
+    return DiskUsage(
+      driveLetter: 'C:',
+      totalSize: 0,
+      usedSize: 0,
+      freeSize: 0,
+    );
+  }
+  
+  // 关闭服务
+  void close() {
+    // 清理资源
+    _logManager.dispose();
+  }
 }

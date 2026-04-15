@@ -496,3 +496,210 @@ enum TrendPeriod {
   // 1年
   lastYear,
 }
+
+// C盘扫描结果类
+class CDriveScanResult {
+  // 临时文件
+  final List<JunkFile> tempFiles;
+  // 缓存文件
+  final List<JunkFile> cacheFiles;
+  // 日志文件
+  final List<JunkFile> logFiles;
+  // 浏览器缓存
+  final List<JunkFile> browserCache;
+  // 系统更新临时文件
+  final List<JunkFile> windowsUpdateTemp;
+  // 应用临时文件
+  final List<JunkFile> appTempFiles;
+  // 大文件
+  final List<LargeFile> largeFiles;
+  // 重复文件
+  final List<DuplicateFileGroup> duplicateFiles;
+  // 回收站大小
+  final int recycleBinSize;
+  // 总垃圾大小
+  final int totalJunkSize;
+  // 总文件数
+  final int totalFiles;
+  // 扫描时间
+  final Duration scanTime;
+
+  CDriveScanResult({
+    required this.tempFiles,
+    required this.cacheFiles,
+    required this.logFiles,
+    required this.browserCache,
+    required this.windowsUpdateTemp,
+    required this.appTempFiles,
+    required this.largeFiles,
+    required this.duplicateFiles,
+    required this.recycleBinSize,
+    required this.totalJunkSize,
+    required this.totalFiles,
+    required this.scanTime,
+  });
+
+  // 计算各类文件大小
+  int get tempFilesSize => tempFiles.fold(0, (sum, file) => sum + file.size);
+  int get cacheFilesSize => cacheFiles.fold(0, (sum, file) => sum + file.size);
+  int get logFilesSize => logFiles.fold(0, (sum, file) => sum + file.size);
+  int get browserCacheSize => browserCache.fold(0, (sum, file) => sum + file.size);
+  int get windowsUpdateTempSize => windowsUpdateTemp.fold(0, (sum, file) => sum + file.size);
+  int get appTempFilesSize => appTempFiles.fold(0, (sum, file) => sum + file.size);
+  int get largeFilesSize => largeFiles.fold(0, (sum, file) => sum + file.size);
+  int get duplicateFilesSize => duplicateFiles.fold(0, (sum, group) => sum + group.size);
+}
+
+// C盘清理选项类
+class CDriveCleanupOptions {
+  // 是否清理临时文件
+  final bool cleanTempFiles;
+  // 是否清理缓存文件
+  final bool cleanCacheFiles;
+  // 是否清理日志文件
+  final bool cleanLogFiles;
+  // 是否清理浏览器缓存
+  final bool cleanBrowserCache;
+  // 是否清理系统更新临时文件
+  final bool cleanWindowsUpdateTemp;
+  // 是否清理应用临时文件
+  final bool cleanAppTempFiles;
+  // 是否清理大文件
+  final bool cleanLargeFiles;
+  // 是否清理重复文件
+  final bool cleanDuplicateFiles;
+  // 是否清空回收站
+  final bool emptyRecycleBin;
+  // 临时文件列表
+  final List<JunkFile> tempFiles;
+  // 缓存文件列表
+  final List<JunkFile> cacheFiles;
+  // 日志文件列表
+  final List<JunkFile> logFiles;
+  // 浏览器缓存列表
+  final List<JunkFile> browserCache;
+  // 系统更新临时文件列表
+  final List<JunkFile> windowsUpdateTemp;
+  // 应用临时文件列表
+  final List<JunkFile> appTempFiles;
+  // 大文件列表
+  final List<LargeFile> largeFiles;
+  // 重复文件列表
+  final List<DuplicateFileGroup> duplicateFiles;
+
+  CDriveCleanupOptions({
+    required this.cleanTempFiles,
+    required this.cleanCacheFiles,
+    required this.cleanLogFiles,
+    required this.cleanBrowserCache,
+    required this.cleanWindowsUpdateTemp,
+    required this.cleanAppTempFiles,
+    required this.cleanLargeFiles,
+    required this.cleanDuplicateFiles,
+    required this.emptyRecycleBin,
+    required this.tempFiles,
+    required this.cacheFiles,
+    required this.logFiles,
+    required this.browserCache,
+    required this.windowsUpdateTemp,
+    required this.appTempFiles,
+    required this.largeFiles,
+    required this.duplicateFiles,
+  });
+}
+
+// C盘清理结果类
+class CDriveCleanupResult {
+  // 总释放空间
+  final int totalFreedSpace;
+  // 总清理文件数
+  final int totalFilesCleaned;
+  // 总失败文件数
+  final int totalFailed;
+  // 错误信息
+  final List<String> errors;
+  // 清理时间
+  final Duration cleanupTime;
+
+  CDriveCleanupResult({
+    required this.totalFreedSpace,
+    required this.totalFilesCleaned,
+    required this.totalFailed,
+    required this.errors,
+    required this.cleanupTime,
+  });
+
+  // 获取释放空间的格式化字符串
+  String get freedSpaceString {
+    if (totalFreedSpace < 1024) {
+      return '$totalFreedSpace B';
+    } else if (totalFreedSpace < 1024 * 1024) {
+      return '${(totalFreedSpace / 1024).toStringAsFixed(2)} KB';
+    } else if (totalFreedSpace < 1024 * 1024 * 1024) {
+      return '${(totalFreedSpace / (1024 * 1024)).toStringAsFixed(2)} MB';
+    } else {
+      return '${(totalFreedSpace / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    }
+  }
+}
+
+// C盘清理结果类（用于CDriveCleaner）
+class CDriveCleanResult {
+  // 是否清理临时文件
+  final bool cleanTempFiles;
+  // 是否清理缓存文件
+  final bool cleanCacheFiles;
+  // 是否清理日志文件
+  final bool cleanLogFiles;
+  // 是否清理浏览器缓存
+  final bool cleanBrowserCache;
+  // 是否清理系统更新临时文件
+  final bool cleanWindowsUpdateTemp;
+  // 是否清理应用临时文件
+  final bool cleanAppTempFiles;
+  // 是否清理大文件
+  final bool cleanLargeFiles;
+  // 是否清理重复文件
+  final bool cleanDuplicateFiles;
+  // 是否清理回收站
+  final bool cleanRecycleBin;
+  // 临时文件列表
+  final List<JunkFile> tempFiles;
+  // 缓存文件列表
+  final List<JunkFile> cacheFiles;
+  // 日志文件列表
+  final List<JunkFile> logFiles;
+  // 浏览器缓存列表
+  final List<JunkFile> browserCache;
+  // 系统更新临时文件列表
+  final List<JunkFile> windowsUpdateTemp;
+  // 应用临时文件列表
+  final List<JunkFile> appTempFiles;
+  // 大文件列表
+  final List<LargeFile> largeFiles;
+  // 重复文件列表
+  final List<DuplicateFileGroup> duplicateFiles;
+  // 选中的文件路径列表
+  final List<String> selectedFiles;
+
+  CDriveCleanResult({
+    required this.cleanTempFiles,
+    required this.cleanCacheFiles,
+    required this.cleanLogFiles,
+    required this.cleanBrowserCache,
+    required this.cleanWindowsUpdateTemp,
+    required this.cleanAppTempFiles,
+    required this.cleanLargeFiles,
+    required this.cleanDuplicateFiles,
+    required this.cleanRecycleBin,
+    required this.tempFiles,
+    required this.cacheFiles,
+    required this.logFiles,
+    required this.browserCache,
+    required this.windowsUpdateTemp,
+    required this.appTempFiles,
+    required this.largeFiles,
+    required this.duplicateFiles,
+    required this.selectedFiles,
+  });
+}

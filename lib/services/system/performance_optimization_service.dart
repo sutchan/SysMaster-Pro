@@ -6,9 +6,9 @@
 
 import 'dart:async';
 import 'dart:io';
-import '../models/system_optimization.dart';
-import '../modules/log_manager.dart';
-import '../modules/system_optimizer.dart';
+import '../../models/system_optimization.dart';
+import '../../modules/log_manager.dart';
+import '../../modules/system_optimizer.dart';
 
 // 性能优化服务类
 class PerformanceOptimizationService {

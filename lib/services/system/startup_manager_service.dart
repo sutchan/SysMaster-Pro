@@ -2,8 +2,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:process_run/process_run.dart';
-import '../models/startup_app.dart';
-import '../modules/log_manager.dart';
+import '../../models/startup_app.dart';
+import '../../modules/log_manager.dart';
 
 class StartupManagerService {
   static final StartupManagerService _instance = StartupManagerService._internal();

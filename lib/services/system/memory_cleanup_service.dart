@@ -5,10 +5,10 @@
 // 描述: 内存清理服务，用于监控内存使用情况、执行内存清理和内存碎片整理
 import 'dart:async';
 import 'dart:math';
-import '../modules/log_manager.dart';
-import '../models/cleanup_history.dart'
+import '../../modules/log_manager.dart';
+import '../../models/cleanup_history.dart'
     show CleanupLevel, CleanupType, CleanupHistory;
-import 'cleanup_history_service.dart';
+import '../file/cleanup_history_service.dart';
 import 'package:process_run/process_run.dart';
 
 // 内存使用情况类

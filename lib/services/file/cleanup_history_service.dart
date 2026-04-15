@@ -6,8 +6,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import '../models/cleanup_history.dart';
-import '../modules/log_manager.dart';
+import '../../models/cleanup_history.dart';
+import '../../modules/log_manager.dart';
 
 // 清理历史管理服务, 用于管理系统清理操作的历史记录
 class CleanupHistoryService {

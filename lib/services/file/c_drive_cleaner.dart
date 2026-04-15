@@ -7,10 +7,10 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:uuid/uuid.dart';
-import '../models/system_cleanup.dart';
-import '../models/cleanup_history.dart' as cleanup_history_model;
-import '../services/cleanup_history_service.dart';
-import '../modules/log_manager.dart';
+import '../../models/system_cleanup.dart';
+import '../../models/cleanup_history.dart' as cleanup_history_model;
+import './cleanup_history_service.dart';
+import '../../modules/log_manager.dart';
 
 // C盘清理器类
 class CDriveCleaner {
@@ -198,14 +198,14 @@ class CDriveCleaner {
       final history = cleanup_history_model.CleanupHistory(
         id: _uuid.v4(),
         timestamp: DateTime.now(),
-        cleanupType: cleanup_history_model.CleanupType.cDriveCleanup,
-        cleanupLevel: cleanup_history_model.CleanupLevel.scanAndClean,
-        cleanedFiles: cleanedCount,
-        cleanedSize: cleanedSize,
-        errors: errors,
+        type: cleanup_history_model.CleanupType.systemJunk,
+        level: cleanup_history_model.CleanupLevel.medium,
+        success: errors.isEmpty,
+        freedSpace: cleanedSize,
         duration: const Duration(seconds: 0),
+        details: '清理了 $cleanedCount 个文件，释放了 ${cleanedSize ~/ (1024 * 1024)} MB 空间',
       );
-      await _historyService.addHistory(history);
+      await _historyService.saveHistory(history);
     } catch (e) {
       await _logManager.logError(
           'Failed to record cleanup history: $e', 'CDriveCleaner');
