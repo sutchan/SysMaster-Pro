@@ -1,0 +1,214 @@
+// C盘清理器模块
+// 文件版本: 1.0.14
+// 更新日期: 2026-01-10 23:00
+// 作者: Sut
+// 功能: 提供C盘清理操作功能
+
+import 'dart:async';
+import 'dart:io';
+import 'package:uuid/uuid.dart';
+import '../models/system_cleanup.dart';
+import '../models/cleanup_history.dart' as cleanup_history_model;
+import '../services/cleanup_history_service.dart';
+import '../modules/log_manager.dart';
+
+// C盘清理器类
+class CDriveCleaner {
+  final LogManager _logManager;
+  final CleanupHistoryService _historyService;
+  final Uuid _uuid = const Uuid();
+
+  CDriveCleaner(this._logManager) : _historyService = CleanupHistoryService();
+
+  // 清理C盘文件
+  Future<CleanupResult> cleanCDriveFiles(CDriveCleanResult result) async {
+    await _logManager.logInfo(
+        'Starting C drive cleanup', 'CDriveCleaner');
+    int cleanedCount = 0;
+    int cleanedSize = 0;
+    List<String> errors = [];
+
+    try {
+      // 清理临时文件
+      if (result.cleanTempFiles) {
+        for (final file in result.tempFiles) {
+          if (result.selectedFiles.contains(file.path)) {
+            await _deleteFile(file, errors, cleanedCount, cleanedSize);
+          }
+        }
+      }
+
+      // 清理缓存文件
+      if (result.cleanCacheFiles) {
+        for (final file in result.cacheFiles) {
+          if (result.selectedFiles.contains(file.path)) {
+            await _deleteFile(file, errors, cleanedCount, cleanedSize);
+          }
+        }
+      }
+
+      // 清理日志文件
+      if (result.cleanLogFiles) {
+        for (final file in result.logFiles) {
+          if (result.selectedFiles.contains(file.path)) {
+            await _deleteFile(file, errors, cleanedCount, cleanedSize);
+          }
+        }
+      }
+
+      // 清理浏览器缓存
+      if (result.cleanBrowserCache) {
+        for (final file in result.browserCache) {
+          if (result.selectedFiles.contains(file.path)) {
+            await _deleteFile(file, errors, cleanedCount, cleanedSize);
+          }
+        }
+      }
+
+      // 清理Windows更新临时文件
+      if (result.cleanWindowsUpdateTemp) {
+        for (final file in result.windowsUpdateTemp) {
+          if (result.selectedFiles.contains(file.path)) {
+            await _deleteFile(file, errors, cleanedCount, cleanedSize);
+          }
+        }
+      }
+
+      // 清理应用临时文件
+      if (result.cleanAppTempFiles) {
+        for (final file in result.appTempFiles) {
+          if (result.selectedFiles.contains(file.path)) {
+            await _deleteFile(file, errors, cleanedCount, cleanedSize);
+          }
+        }
+      }
+
+      // 清理大文件
+      if (result.cleanLargeFiles) {
+        for (final file in result.largeFiles) {
+          if (result.selectedFiles.contains(file.path)) {
+            await _deleteFile(file, errors, cleanedCount, cleanedSize);
+          }
+        }
+      }
+
+      // 清理重复文件
+      if (result.cleanDuplicateFiles) {
+        for (final group in result.duplicateFiles) {
+          for (final file in group.files) {
+            if (result.selectedFiles.contains(file.path)) {
+              await _deleteFile(file, errors, cleanedCount, cleanedSize);
+            }
+          }
+        }
+      }
+
+      // 清理回收站
+      if (result.cleanRecycleBin) {
+        final recycleBinResult = await cleanRecycleBin();
+        errors.addAll(recycleBinResult.errors);
+      }
+
+      // 记录清理历史
+      await _recordCleanupHistory(cleanedCount, cleanedSize, errors);
+
+      await _logManager.logInfo(
+          'C drive cleanup completed: $cleanedCount files, ${cleanedSize ~/ (1024 * 1024)} MB',
+          'CDriveCleaner');
+
+      return CleanupResult(
+        success: true,
+        cleanedFiles: cleanedCount,
+        cleanedSize: cleanedSize,
+        errors: errors,
+      );
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to clean C drive: $e', 'CDriveCleaner');
+      return CleanupResult(
+        success: false,
+        cleanedFiles: cleanedCount,
+        cleanedSize: cleanedSize,
+        errors: [...errors, 'Cleanup failed: $e'],
+      );
+    }
+  }
+
+  // 清理回收站
+  Future<CleanupResult> cleanRecycleBin() async {
+    try {
+      // 使用PowerShell命令清空回收站
+      final result = await Process.run(
+        'powershell.exe',
+        ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue'],
+        runInShell: true,
+      );
+
+      if (result.exitCode == 0) {
+        await _logManager.logInfo(
+            'Recycle bin cleaned successfully', 'CDriveCleaner');
+        return CleanupResult(
+          success: true,
+          cleanedFiles: 0,
+          cleanedSize: 0,
+          errors: [],
+        );
+      } else {
+        await _logManager.logError(
+            'Failed to clean recycle bin: ${result.stderr}', 'CDriveCleaner');
+        return CleanupResult(
+          success: false,
+          cleanedFiles: 0,
+          cleanedSize: 0,
+          errors: ['Failed to clean recycle bin'],
+        );
+      }
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to clean recycle bin: $e', 'CDriveCleaner');
+      return CleanupResult(
+        success: false,
+        cleanedFiles: 0,
+        cleanedSize: 0,
+        errors: ['Failed to clean recycle bin: $e'],
+      );
+    }
+  }
+
+  // 删除文件
+  Future<void> _deleteFile(dynamic file, List<String> errors, int cleanedCount, int cleanedSize) async {
+    try {
+      final fileObj = File(file.path);
+      if (fileObj.existsSync()) {
+        final fileStat = await fileObj.stat();
+        await fileObj.delete();
+        cleanedCount++;
+        cleanedSize += fileStat.size;
+      }
+    } catch (e) {
+      errors.add('Failed to delete ${file.path}: $e');
+      await _logManager.logError(
+          'Failed to delete ${file.path}: $e', 'CDriveCleaner');
+    }
+  }
+
+  // 记录清理历史
+  Future<void> _recordCleanupHistory(int cleanedCount, int cleanedSize, List<String> errors) async {
+    try {
+      final history = cleanup_history_model.CleanupHistory(
+        id: _uuid.v4(),
+        timestamp: DateTime.now(),
+        cleanupType: cleanup_history_model.CleanupType.cDriveCleanup,
+        cleanupLevel: cleanup_history_model.CleanupLevel.scanAndClean,
+        cleanedFiles: cleanedCount,
+        cleanedSize: cleanedSize,
+        errors: errors,
+        duration: const Duration(seconds: 0),
+      );
+      await _historyService.addHistory(history);
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to record cleanup history: $e', 'CDriveCleaner');
+    }
+  }
+}

@@ -1,0 +1,348 @@
+// 系统清理优化器模块
+// 文件版本: 1.0.14
+// 更新日期: 2026-01-10 23:00
+// 作者: Sut
+// 功能: 提供系统清理和优化功能
+
+import 'dart:async';
+import 'dart:io';
+import 'package:uuid/uuid.dart';
+import '../models/system_cleanup.dart';
+import '../models/cleanup_history.dart' as cleanup_history;
+import '../services/cleanup_history_service.dart';
+import '../modules/log_manager.dart';
+
+// 系统清理优化器类
+class SystemCleanerOptimizer {
+  final LogManager _logManager;
+  final CleanupHistoryService _historyService;
+  final Uuid _uuid = const Uuid();
+
+  SystemCleanerOptimizer(this._logManager) : _historyService = CleanupHistoryService();
+
+  // 清理垃圾文件
+  Future<CleanupResult> cleanJunkFiles(List<JunkFile> files) async {
+    await _logManager.logInfo(
+        'Starting cleanup of ${files.length} junk files', 'SystemCleanerOptimizer');
+    int cleanedCount = 0;
+    int cleanedSize = 0;
+    List<String> errors = [];
+
+    try {
+      for (final file in files) {
+        try {
+          final fileObj = File(file.path);
+          if (fileObj.existsSync()) {
+            final fileStat = await fileObj.stat();
+            await fileObj.delete();
+            cleanedCount++;
+            cleanedSize += fileStat.size;
+          }
+        } catch (e) {
+          errors.add('Failed to delete ${file.path}: $e');
+          await _logManager.logError(
+              'Failed to delete ${file.path}: $e', 'SystemCleanerOptimizer');
+        }
+      }
+
+      // 记录清理历史
+      await _recordCleanupHistory(files, cleanedCount, cleanedSize, errors);
+
+      await _logManager.logInfo(
+          'Cleanup completed: $cleanedCount files, ${cleanedSize ~/ (1024 * 1024)} MB',
+          'SystemCleanerOptimizer');
+
+      return CleanupResult(
+        success: true,
+        cleanedFiles: cleanedCount,
+        cleanedSize: cleanedSize,
+        errors: errors,
+      );
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to clean junk files: $e', 'SystemCleanerOptimizer');
+      return CleanupResult(
+        success: false,
+        cleanedFiles: cleanedCount,
+        cleanedSize: cleanedSize,
+        errors: [...errors, 'Cleanup failed: $e'],
+      );
+    }
+  }
+
+  // 清理回收站
+  Future<CleanupResult> cleanRecycleBin() async {
+    await _logManager.logInfo(
+        'Starting recycle bin cleanup', 'SystemCleanerOptimizer');
+    try {
+      // 使用PowerShell命令清空回收站
+      final result = await Process.run(
+        'powershell.exe',
+        ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue'],
+        runInShell: true,
+      );
+
+      if (result.exitCode == 0) {
+        // 记录清理历史
+        await _recordCleanupHistory([], 0, 0, []);
+        await _logManager.logInfo(
+            'Recycle bin cleaned successfully', 'SystemCleanerOptimizer');
+        return CleanupResult(
+          success: true,
+          cleanedFiles: 0, // 无法获取具体文件数
+          cleanedSize: 0,  // 无法获取具体大小
+          errors: [],
+        );
+      } else {
+        await _logManager.logError(
+            'Failed to clean recycle bin: ${result.stderr}', 'SystemCleanerOptimizer');
+        return CleanupResult(
+          success: false,
+          cleanedFiles: 0,
+          cleanedSize: 0,
+          errors: ['Failed to clean recycle bin'],
+        );
+      }
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to clean recycle bin: $e', 'SystemCleanerOptimizer');
+      return CleanupResult(
+        success: false,
+        cleanedFiles: 0,
+        cleanedSize: 0,
+        errors: ['Failed to clean recycle bin: $e'],
+      );
+    }
+  }
+
+  // 优化系统
+  Future<OptimizationResult> optimizeSystem(List<OptimizationType> optimizations) async {
+    await _logManager.logInfo(
+        'Starting system optimization with types: $optimizations', 'SystemCleanerOptimizer');
+    List<String> completedOptimizations = [];
+    List<String> errors = [];
+
+    try {
+      for (final optimization in optimizations) {
+        try {
+          switch (optimization) {
+            case OptimizationType.defragmentDisk:
+              await _defragmentDisk();
+              completedOptimizations.add('Disk defragmentation');
+              break;
+            case OptimizationType.cleanRegistry:
+              await _cleanRegistry();
+              completedOptimizations.add('Registry cleanup');
+              break;
+            case OptimizationType.optimizeServices:
+              await _optimizeServices();
+              completedOptimizations.add('Service optimization');
+              break;
+            case OptimizationType.optimizeStartup:
+              await _optimizeStartup();
+              completedOptimizations.add('Startup optimization');
+              break;
+          }
+        } catch (e) {
+          errors.add('Failed to optimize $optimization: $e');
+          await _logManager.logError(
+              'Failed to optimize $optimization: $e', 'SystemCleanerOptimizer');
+        }
+      }
+
+      await _logManager.logInfo(
+          'System optimization completed: ${completedOptimizations.length} optimizations',
+          'SystemCleanerOptimizer');
+
+      return OptimizationResult(
+        success: errors.isEmpty,
+        completedOptimizations: completedOptimizations,
+        errors: errors,
+      );
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to optimize system: $e', 'SystemCleanerOptimizer');
+      return OptimizationResult(
+        success: false,
+        completedOptimizations: completedOptimizations,
+        errors: [...errors, 'Optimization failed: $e'],
+      );
+    }
+  }
+
+  // 分析磁盘空间
+  Future<DiskUsage> analyzeDiskUsage() async {
+    await _logManager.logInfo(
+        'Starting disk usage analysis', 'SystemCleanerOptimizer');
+    try {
+      // 使用PowerShell命令获取磁盘使用情况
+      final result = await Process.run(
+        'powershell.exe',
+        [
+          '-Command',
+          'Get-WmiObject -Class Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID, @{Name="Size";Expression={[math]::Round($_.Size/1GB, 2)}}, @{Name="FreeSpace";Expression={[math]::Round($_.FreeSpace/1GB, 2)}} | ConvertTo-Json'
+        ],
+        runInShell: true,
+      );
+
+      if (result.exitCode == 0) {
+        // 解析JSON结果
+        // 这里简化处理，实际项目中需要解析JSON
+        await _logManager.logInfo(
+            'Disk usage analysis completed', 'SystemCleanerOptimizer');
+        return DiskUsage(
+          totalSpace: 0, // 实际项目中从解析结果获取
+          freeSpace: 0,  // 实际项目中从解析结果获取
+          usedSpace: 0,  // 实际项目中从解析结果获取
+          usagePercentage: 0, // 实际项目中从解析结果计算
+        );
+      } else {
+        await _logManager.logError(
+            'Failed to analyze disk usage: ${result.stderr}', 'SystemCleanerOptimizer');
+        return DiskUsage(
+          totalSpace: 0,
+          freeSpace: 0,
+          usedSpace: 0,
+          usagePercentage: 0,
+        );
+      }
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to analyze disk usage: $e', 'SystemCleanerOptimizer');
+      return DiskUsage(
+        totalSpace: 0,
+        freeSpace: 0,
+        usedSpace: 0,
+        usagePercentage: 0,
+      );
+    }
+  }
+
+  // 整理磁盘碎片
+  Future<void> _defragmentDisk() async {
+    // 使用PowerShell命令整理磁盘碎片
+    await Process.run(
+      'powershell.exe',
+      ['-Command', 'Optimize-Volume -DriveLetter C -ReTrim -Defrag -ErrorAction SilentlyContinue'],
+      runInShell: true,
+    );
+  }
+
+  // 清理注册表
+  Future<void> _cleanRegistry() async {
+    // 使用PowerShell命令清理注册表
+    await Process.run(
+      'powershell.exe',
+      ['-Command', 'Get-ChildItem "HKCU:\Software" | Where-Object {$_.Name -like "*Temp*"} | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue'],
+      runInShell: true,
+    );
+  }
+
+  // 优化服务
+  Future<void> _optimizeServices() async {
+    // 使用PowerShell命令优化服务
+    await Process.run(
+      'powershell.exe',
+      ['-Command', 'Get-Service | Where-Object {$_.StartupType -eq "Automatic" -and $_.Status -eq "Stopped"} | Set-Service -StartupType Manual -ErrorAction SilentlyContinue'],
+      runInShell: true,
+    );
+  }
+
+  // 优化启动项
+  Future<void> _optimizeStartup() async {
+    // 使用PowerShell命令优化启动项
+    await Process.run(
+      'powershell.exe',
+      ['-Command', 'Get-CimInstance -ClassName Win32_StartupCommand | Where-Object {$_.Command -like "*temp*"} | Remove-CimInstance -ErrorAction SilentlyContinue'],
+      runInShell: true,
+    );
+  }
+
+  // 记录清理历史
+  Future<void> _recordCleanupHistory(List<JunkFile> files, int cleanedCount, int cleanedSize, List<String> errors) async {
+    try {
+      final history = cleanup_history.CleanupHistory(
+        id: _uuid.v4(),
+        timestamp: DateTime.now(),
+        cleanupType: cleanup_history.CleanupType.junkFiles,
+        cleanupLevel: cleanup_history.CleanupLevel.scanAndClean,
+        cleanedFiles: cleanedCount,
+        cleanedSize: cleanedSize,
+        errors: errors,
+        duration: const Duration(seconds: 0),
+      );
+      await _historyService.addHistory(history);
+    } catch (e) {
+      await _logManager.logError(
+          'Failed to record cleanup history: $e', 'SystemCleanerOptimizer');
+    }
+  }
+
+  // 获取文件扩展名描述
+  String getExtensionDescription(String extension) {
+    final descriptions = {
+      '.exe': '可执行文件',
+      '.dll': '动态链接库',
+      '.txt': '文本文件',
+      '.doc': 'Word文档',
+      '.docx': 'Word文档',
+      '.pdf': 'PDF文件',
+      '.jpg': '图片文件',
+      '.jpeg': '图片文件',
+      '.png': '图片文件',
+      '.mp3': '音频文件',
+      '.mp4': '视频文件',
+      '.zip': '压缩文件',
+      '.rar': '压缩文件',
+      '.7z': '压缩文件',
+      '.exe': '可执行文件',
+      '.dll': '动态链接库',
+      '.sys': '系统文件',
+      '.log': '日志文件',
+      '.tmp': '临时文件',
+      '.cache': '缓存文件',
+    };
+    return descriptions[extension.toLowerCase()] ?? '其他文件';
+  }
+
+  // 获取垃圾文件类型描述
+  String getJunkTypeDescription(JunkType type) {
+    final descriptions = {
+      JunkType.temporaryFiles: '临时文件',
+      JunkType.cacheFiles: '缓存文件',
+      JunkType.logFiles: '日志文件',
+      JunkType.browserCache: '浏览器缓存',
+      JunkType.windowsUpdateTemp: 'Windows更新临时文件',
+      JunkType.appTempFiles: '应用临时文件',
+      JunkType.diagnosticLogs: '诊断日志',
+      JunkType.eventLogs: '事件日志',
+      JunkType.downloadCache: '下载缓存',
+      JunkType.recycleBin: '回收站',
+    };
+    return descriptions[type] ?? '未知类型';
+  }
+
+  // 获取优化类型描述
+  String getOptimizationTypeDescription(OptimizationType type) {
+    final descriptions = {
+      OptimizationType.defragmentDisk: '磁盘碎片整理',
+      OptimizationType.cleanRegistry: '注册表清理',
+      OptimizationType.optimizeServices: '服务优化',
+      OptimizationType.optimizeStartup: '启动项优化',
+    };
+    return descriptions[type] ?? '未知优化类型';
+  }
+
+  // 格式化文件大小
+  String formatFileSize(int size) {
+    if (size < 1024) {
+      return '$size B';
+    } else if (size < 1024 * 1024) {
+      return '${(size / 1024).toStringAsFixed(2)} KB';
+    } else if (size < 1024 * 1024 * 1024) {
+      return '${(size / (1024 * 1024)).toStringAsFixed(2)} MB';
+    } else {
+      return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    }
+  }
+}
