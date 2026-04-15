@@ -9,7 +9,7 @@ import 'dart:io';
 import 'package:uuid/uuid.dart';
 import '../models/system_cleanup.dart';
 import '../models/cleanup_history.dart' as cleanup_history;
-import '../services/cleanup_history_service.dart';
+import '../services/file/cleanup_history_service.dart';
 import '../modules/log_manager.dart';
 
 // 系统清理优化器类

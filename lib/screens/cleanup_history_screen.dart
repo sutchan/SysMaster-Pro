@@ -1,4 +1,4 @@
-// 文件名: cleanup_history_page.dart
+// 文件名: cleanup_history_screen.dart
 // 版本: 1.0.12
 // 更新日期: 2026-04-13 10:00
 // 作者: Sut
@@ -6,17 +6,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
-import '../../services/cleanup_history_service.dart';
+import '../../services/file/cleanup_history_service.dart';
 import '../../models/cleanup_history.dart';
 
-class CleanupHistoryPage extends StatefulWidget {
-  const CleanupHistoryPage({super.key});
+class CleanupHistoryScreen extends StatefulWidget {
+  const CleanupHistoryScreen({super.key});
 
   @override
-  State<CleanupHistoryPage> createState() => _CleanupHistoryPageState();
+  State<CleanupHistoryScreen> createState() => _CleanupHistoryScreenState();
 }
 
-class _CleanupHistoryPageState extends State<CleanupHistoryPage> {
+class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
   final List<CleanupHistory> _cleanupHistory = [];
   bool _isLoading = true;
   String? _errorMessage;

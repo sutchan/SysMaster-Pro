@@ -5,7 +5,7 @@
 // 描述: 设置提供器，管理应用设置的状态
 import 'package:flutter/foundation.dart';
 import '../models/settings.dart';
-import '../services/settings_service.dart';
+import '../services/system/settings_service.dart';
 
 // 设置提供器，管理应用设置的状态
 class SettingsProvider extends ChangeNotifier {

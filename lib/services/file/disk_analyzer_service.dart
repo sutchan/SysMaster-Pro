@@ -4,8 +4,8 @@
 // 作者: Sut
 // 描述: 磁盘分析服务，用于目录分析、文件扫描、重复文件查找和文件类型分析
 
-import '../models/disk_info.dart';
-import '../services/disk_analyzer_core.dart';
+import '../../models/disk_info.dart';
+import './disk_analyzer_core.dart';
 
 // 磁盘分析操作的进度回调
 typedef ProgressCallback = void Function(int current, int total, String status);

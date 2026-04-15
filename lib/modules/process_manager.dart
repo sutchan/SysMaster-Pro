@@ -6,7 +6,7 @@
 
 import 'dart:async';
 import 'dart:io';
-import './process_models.dart';
+import '../models/process/process_models.dart';
 
 // 进程管理服务
 class ProcessManagerService {

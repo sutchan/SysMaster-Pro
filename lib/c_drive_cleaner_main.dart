@@ -1,9 +1,9 @@
 // lib/c_drive_cleaner_main.dart v1.3.1
 import 'package:flutter/material.dart';
-import 'services/c_drive_cleaner_service.dart';
-import 'pages/c_drive_cleaner_page.dart';
+import 'services/file/c_drive_cleaner_service.dart';
+import 'screens/c_drive_cleaner_screen.dart';
 import 'utils/theme_utils.dart';
-import 'services/settings_service.dart';
+import 'services/system/settings_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,7 +42,7 @@ class CDriveCleanerApp extends StatelessWidget {
       theme: AppTheme.getThemeData(AppThemeMode.light),
       darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
       themeMode: getThemeMode(),
-      home: const CDriveCleanerPage(),
+      home: const CDriveCleanerScreen(),
     );
   }
 }

@@ -6,21 +6,21 @@ import 'providers/settings_provider.dart';
 import 'providers/performance_monitor_provider.dart';
 import 'providers/performance_optimizer_provider.dart';
 import 'modules/log_manager.dart';
-import 'services/performance_optimization_service.dart';
-import 'pages/about_page.dart';
-import 'pages/cleanup_history_page.dart';
-import 'pages/c_drive_cleaner_page.dart';
-import 'pages/dashboard_page.dart';
-import 'pages/disk_management_page.dart';
-import 'pages/log_viewer_page.dart';
-import 'pages/memory_optimizer_page.dart';
-import 'pages/network_monitor_page.dart';
-import 'pages/performance_monitor_page.dart';
-import 'pages/performance_optimizer_page.dart';
-import 'pages/process_manager_page.dart';
-import 'pages/settings_page.dart';
-import 'pages/startup_manager_page.dart';
-import 'pages/system_optimization_page.dart';
+import 'services/system/performance_optimization_service.dart';
+import 'screens/about_screen.dart';
+import 'screens/cleanup_history_screen.dart';
+import 'screens/c_drive_cleaner_screen.dart';
+import 'screens/dashboard_screen.dart';
+import 'screens/disk_management_screen.dart';
+import 'screens/log_viewer_screen.dart';
+import 'screens/memory_optimizer_screen.dart';
+import 'screens/network_monitor_screen.dart';
+import 'screens/performance_monitor_screen.dart';
+import 'screens/performance_optimizer_screen.dart';
+import 'screens/process_manager_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/startup_manager_screen.dart';
+import 'screens/system_optimization_screen.dart';
 import 'utils/theme_utils.dart';
 import 'widgets/main_layout.dart';
 
@@ -135,42 +135,42 @@ class _MainScreenState extends State<MainScreen> {
 
     // 确保索引在有效范围内
     if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
-      return const DashboardPage();
+      return const DashboardScreen();
     }
 
     // 根据路由返回对应的页面
     final route = navigationItems[_selectedIndex].route;
     switch (route) {
       case '/dashboard':
-        return const DashboardPage();
+        return const DashboardScreen();
       case '/performance-monitor':
-        return const PerformanceMonitorPage();
+        return const PerformanceMonitorScreen();
       case '/memory-optimizer':
-        return const MemoryOptimizerPage();
+        return const MemoryOptimizerScreen();
       case '/disk-management':
-        return const DiskManagementPage();
+        return const DiskManagementScreen();
       case '/process-manager':
-        return const ProcessManagerPage();
+        return const ProcessManagerScreen();
       case '/network-monitor':
-        return const NetworkMonitorPage();
+        return const NetworkMonitorScreen();
       case '/startup-manager':
-        return const StartupManagerPage();
+        return const StartupManagerScreen();
       case '/system-optimization':
-        return const SystemOptimizationPage();
+        return const SystemOptimizationScreen();
       case '/performance-optimizer':
-        return const PerformanceOptimizerPage();
+        return const PerformanceOptimizerScreen();
       case '/cleanup-history':
-        return const CleanupHistoryPage();
+        return const CleanupHistoryScreen();
       case '/c-drive-cleaner':
-        return const CDriveCleanerPage();
+        return const CDriveCleanerScreen();
       case '/log-viewer':
-        return const LogViewerPage();
+        return const LogViewerScreen();
       case '/settings':
-        return const SettingsPage();
+        return const SettingsScreen();
       case '/about':
-        return const AboutPage();
+        return const AboutScreen();
       default:
-        return const DashboardPage();
+        return const DashboardScreen();
     }
   }
 }

@@ -5,7 +5,7 @@
 // 描述: 进程管理器状态管理
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
-import '../services/process_manager_service.dart';
+import '../services/system/process_manager_service.dart';
 
 // 进程管理器状态管理
 class ProcessManagerProvider extends ChangeNotifier {

@@ -6,7 +6,7 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../services/performance_optimization_service.dart';
+import '../services/system/performance_optimization_service.dart';
 import '../modules/log_manager.dart';
 
 // 性能优化状态类
