@@ -1,6 +1,7 @@
 # SysMaster-Pro
 
-**更新日期**: 2026-01-10
+**更新日期**: 2026-04-15
+**版本**: v1.4.0
 **项目状态**: 开发中
 **许可证**: MIT
 
@@ -76,29 +77,45 @@ SysMaster-Pro 是一个专注于 Windows 系统的专业性能和代码优化工
 │  ├─ fonts/        # 字体资源
 │  ├─ icons/        # 图标资源（SVG/PNG）
 │  └─ images/       # 图片资源
+├─ data/             # 数据存储目录
+├─ docs/             # 项目文档
+│  ├─ architecture/  # 架构文档
+│  ├─ features/      # 功能模块文档
+│  ├─ development/   # 开发指南
+│  ├─ testing/       # 测试文档
+│  ├─ user-guide/    # 用户指南
+│  └─ operations/    # 运维文档
 ├─ lib/              # 主要源代码
 │  ├─ main.dart     # 应用入口
 │  ├─ models/       # 数据模型（实体类）
+│  │  ├─ process/    # 进程相关模型
+│  │  ├─ cleanup/    # 清理相关模型
+│  │  └─ system/     # 系统相关模型
 │  ├─ modules/      # 核心功能模块
-│  ├─ pages/        # 页面组件
-│  ├─ providers/    # 状态管理（Provider/Riverpod）
-│  ├─ screens/      # 完整页面
+│  ├─ providers/    # 状态管理（Provider）
+│  ├─ screens/      # 页面组件
 │  ├─ services/     # 服务层（业务逻辑）
+│  │  ├─ file/       # 文件操作服务
+│  │  ├─ system/     # 系统服务
+│  │  ├─ network/    # 网络服务
+│  │  └─ storage/    # 存储服务
 │  ├─ utils/        # 工具类和辅助函数
 │  └─ widgets/      # 通用 UI 组件
-├─ openspec/         # 项目规范文档
-│  ├─ changes/      # 变更管理
-│  └─ specs/        # 规范文件
+├─ openspec/         # 项目规范文档（旧版）
+├─ scripts/          # 脚本文件
 ├─ test/             # 测试代码
 │  ├─ integration/  # 集成测试
 │  └─ modules/      # 模块测试
 ├─ .gitattributes    # Git 属性配置
 ├─ .metadata         # Flutter 项目元数据
 ├─ AGENTS.md         # 代理配置
+├─ BUILD_INSTRUCTIONS.md # 构建说明
 ├─ LICENSE           # 许可证文件
 ├─ README.md         # 项目说明文档
 ├─ SysMaster-Pro.code-workspace # VS Code 工作区配置
-└─ analysis_options.yaml # Dart 分析选项
+├─ UPGRADE_FLUTTER_VS2026.md # Flutter 升级说明
+├─ VS2026_SUPPORT.md # VS 2026 支持说明
+└─ pubspec.yaml      # 项目依赖配置
 ```
 
 ## 🚀 安装说明

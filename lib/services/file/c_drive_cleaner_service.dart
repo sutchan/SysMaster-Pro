@@ -1,4 +1,4 @@
-// lib/services/c_drive_cleaner_service.dart v1.0.14
+// lib/services/file/c_drive_cleaner_service.dart v1.0.14
 import 'dart:async';
 import 'dart:io';
 import '../../models/system_cleanup.dart';
@@ -6,7 +6,6 @@ import './c_drive_scanner.dart';
 import './c_drive_analyzer.dart';
 import './c_drive_cleaner.dart';
 import '../../modules/log_manager.dart';
-import 'package:process_run/process_run.dart';
 
 // C盘清理服务类
 class CDriveCleanerService {

@@ -1,8 +1,4 @@
-// 文件名: cleanup_history_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-07 18:37
-// 作者: Sut
-// 描述: 清理历史管理服务, 用于管理系统清理操作的历史记录
+// lib/services/file/cleanup_history_service.dart v1.1.0
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';

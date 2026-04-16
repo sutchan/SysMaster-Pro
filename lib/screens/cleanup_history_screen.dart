@@ -1,8 +1,4 @@
-// 文件名: cleanup_history_screen.dart
-// 版本: 1.0.12
-// 更新日期: 2026-04-13 10:00
-// 作者: Sut
-// 描述: SysMaster-Pro 清理历史页面
+// lib/screens/cleanup_history_screen.dart v1.0.12
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
