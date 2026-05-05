@@ -1,8 +1,4 @@
-// 文件: card_widget.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-18
-// 作者: Sut
-// 描述: SysMaster-Pro 卡片组件，用于显示各种信息和数据
+// lib/widgets/card_widget.dart v1.4.0
 import 'package:flutter/material.dart';
 import '../utils/theme_utils.dart';
 

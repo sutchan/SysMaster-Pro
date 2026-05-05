@@ -1,8 +1,4 @@
-// 磁盘分析核心模块
-// 文件版本: 1.1.0
-// 更新日期: 2026-01-07 18:37
-// 作者: Sut
-// 功能: 提供磁盘分析的核心功能
+// lib/services/file/disk_analyzer_core.dart v1.4.0
 
 import 'dart:io';
 import 'package:path/path.dart' as path;

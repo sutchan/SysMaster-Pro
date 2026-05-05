@@ -1,8 +1,4 @@
-// 文件名: process_info.dart
-// 版本: 1.0.11
-// 更新日期: 2026-01-10 10:40
-// 作者: Sut
-// 描述: 进程信息相关数据类型
+// lib/models/process_info.dart v1.4.0
 
 // 进程优先级枚举
 enum ProcessPriority {

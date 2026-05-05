@@ -1,8 +1,4 @@
-// 系统优化模块
-// 文件版本: 1.0.13
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 优化系统配置和性能
+// lib/modules/system_optimizer.dart v1.4.0
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';

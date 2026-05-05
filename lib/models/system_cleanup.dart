@@ -1,8 +1,4 @@
-// 文件名: system_cleanup.dart
-// 版本: 1.0.8
-// 更新日期: 2026-01-10 10:50
-// 作者: Sut
-// 描述: 系统清理模块相关数据类型，定义垃圾文件、清理结果等数据结构
+// lib/models/system_cleanup.dart v1.4.0
 
 // 垃圾文件类型枚举
 enum JunkType {

@@ -1,8 +1,4 @@
-// 性能监控模块
-// 文件版本: 1.0.15
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 实时监控系统性能数据，改进了CPU使用率检测不准确的问题，优化了CPU使用率计算方法
+// lib/modules/performance_monitor.dart v1.4.0
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

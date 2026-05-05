@@ -1,8 +1,4 @@
-// 文件名: system_optimization.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-14
-// 作者: Sut
-// 描述: 系统优化模型数据
+// lib/models/system_optimization.dart v1.4.0
 
 // 视觉效果级别枚举
 enum VisualEffectsLevel {

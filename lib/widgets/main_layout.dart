@@ -1,8 +1,4 @@
-// 文件名: main_layout.dart
-// 版本: 1.0.16
-// 更新日期: 2026-01-10 10:30
-// 作者: Sut
-// 描述: SysMaster-Pro 主应用布局组件，包含侧边导航和主内容区域
+// lib/widgets/main_layout.dart v1.4.0
 import 'package:flutter/material.dart';
 import 'side_navigation.dart';
 class MainLayout extends StatelessWidget {

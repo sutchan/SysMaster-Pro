@@ -1,8 +1,4 @@
-// 文件: system_cleanup_screen.dart
-// 版本: 1.0.1
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 描述: 系统清理页面组件，提供系统垃圾文件检测和清理功能
+// lib/screens/system_cleanup_screen.dart v1.4.0
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';

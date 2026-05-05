@@ -1,8 +1,4 @@
-// 系统清理Web实现
-// 文件版本: 1.0.13
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 系统清理模块的Web平台实现
+// lib/modules/system_cleanup_web.dart v1.4.0
 import 'dart:async';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';

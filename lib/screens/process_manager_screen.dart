@@ -1,8 +1,4 @@
-// 鏂囦欢鍚? process_manager_page.dart
-// 鐗堟湰: 1.0.10
-// 鏇存柊鏃ユ湡: 2025-12-17
-// 浣滆€? Sut
-// 鎻忚堪: SysMaster-Pro 杩涚▼绠＄悊椤甸潰
+// lib/screens/process_manager_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 
 class ProcessManagerPage extends StatelessWidget {

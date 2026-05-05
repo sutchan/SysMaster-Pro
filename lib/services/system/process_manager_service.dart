@@ -1,8 +1,4 @@
-// 文件名: process_manager_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 进程管理服务，提供进程的获取、终止、优先级调整等功能
+// lib/services/system/process_manager_service.dart v1.4.0
 
 import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';

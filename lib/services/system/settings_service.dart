@@ -1,8 +1,4 @@
-// 文件名: settings_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 设置管理服务，用于加载、保存和重置应用设置
+// lib/services/system/settings_service.dart v1.4.0
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';

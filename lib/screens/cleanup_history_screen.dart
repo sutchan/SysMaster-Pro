@@ -1,4 +1,4 @@
-// lib/screens/cleanup_history_screen.dart v1.0.12
+// lib/screens/cleanup_history_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';

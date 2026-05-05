@@ -1,8 +1,4 @@
-// 文件名: custom_app_bar.dart
-// 版本: 1.0.8
-// 更新日期: 2026-01-10 10:30
-// 作者: Sut
-// 描述: Custom app bar widget that implements PreferredSizeWidget for use in Scaffold appBar property
+// lib/widgets/custom_app_bar.dart v1.4.0
 import 'package:flutter/material.dart';
 
 // Custom app bar widget that implements PreferredSizeWidget for use in Scaffold appBar property

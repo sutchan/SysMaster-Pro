@@ -1,27 +1,222 @@
-// 日志管理模块
-// 文件版本: 1.0.13
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 管理系统日志
-// 简化的日志管理器
+// lib/modules/log_manager.dart v1.4.0
+import 'dart:io';
+import 'dart:convert';
+import 'package:path_provider/path_provider.dart';
+
+/// 日志级别枚举
+enum LogLevel {
+  debug,
+  info,
+  warning,
+  error,
+  critical,
+}
+
+/// 日志条目数据结构
+class LogEntry {
+  final DateTime timestamp;
+  final LogLevel level;
+  final String tag;
+  final String message;
+  final String? stackTrace;
+
+  LogEntry({
+    required this.timestamp,
+    required this.level,
+    required this.tag,
+    required this.message,
+    this.stackTrace,
+  });
+
+  /// 将日志条目转换为 JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'timestamp': timestamp.toIso8601String(),
+      'level': level.toString().split('.').last,
+      'tag': tag,
+      'message': message,
+      'stackTrace': stackTrace,
+    };
+  }
+
+  /// 从 JSON 创建日志条目
+  factory LogEntry.fromJson(Map<String, dynamic> json) {
+    return LogEntry(
+      timestamp: DateTime.parse(json['timestamp'] as String),
+      level: LogLevel.values.firstWhere(
+        (e) => e.toString().split('.').last == json['level'],
+        orElse: () => LogLevel.info,
+      ),
+      tag: json['tag'] as String,
+      message: json['message'] as String,
+      stackTrace: json['stackTrace'] as String?,
+    );
+  }
+
+  @override
+  String toString() {
+    final levelStr = level.toString().split('.').last.toUpperCase();
+    return '[${timestamp.toLocal()}] [$levelStr] [$tag] $message';
+  }
+}
+
+/// 日志管理器 - 提供完整的日志功能
 class LogManager {
-  // 简化实现，仅提供基本功能
-  bool isInitialized = false;
-  Future<void> initialize() async {
-    isInitialized = true;
+  static final LogManager _instance = LogManager._internal();
+  factory LogManager() => _instance;
+  LogManager._internal();
+
+  bool _isInitialized = false;
+  bool _enabled = true;
+  LogLevel _minLevel = LogLevel.info;
+  File? _logFile;
+  final List<LogEntry> _logEntries = [];
+  static const int _maxEntries = 1000;
+
+  bool get isInitialized => _isInitialized;
+  bool get enabled => _enabled;
+  LogLevel get minLevel => _minLevel;
+  List<LogEntry> get logEntries => List.unmodifiable(_logEntries);
+
+  /// 初始化日志管理器
+  Future<void> initialize({
+    bool enabled = true,
+    LogLevel minLevel = LogLevel.info,
+    bool writeToFile = true,
+  }) async {
+    if (_isInitialized) return;
+
+    _enabled = enabled;
+    _minLevel = minLevel;
+
+    if (writeToFile) {
+      try {
+        final directory = await getApplicationDocumentsDirectory();
+        final logDir = Directory('${directory.path}/logs');
+        if (!await logDir.exists()) {
+          await logDir.create(recursive: true);
+        }
+        final dateStr = DateTime.now().toString().split(' ')[0];
+        _logFile = File('${logDir.path}/app_$dateStr.log');
+      } catch (e) {
+        print('[LogManager] Failed to initialize log file: $e');
+      }
+    }
+
+    _isInitialized = true;
   }
 
+  /// 检查日志级别是否应该被记录
+  bool _shouldLog(LogLevel level) {
+    if (!_enabled || !_isInitialized) return false;
+    return level.index >= _minLevel.index;
+  }
+
+  /// 内部日志记录方法
+  Future<void> _log(
+    LogLevel level,
+    String message,
+    String tag, [
+    StackTrace? stackTrace,
+  ]) async {
+    if (!_shouldLog(level)) return;
+
+    final entry = LogEntry(
+      timestamp: DateTime.now(),
+      level: level,
+      tag: tag,
+      message: message,
+      stackTrace: stackTrace?.toString(),
+    );
+
+    _logEntries.add(entry);
+    if (_logEntries.length > _maxEntries) {
+      _logEntries.removeAt(0);
+    }
+
+    print(entry.toString());
+
+    if (_logFile != null) {
+      try {
+        await _logFile!.writeAsString(
+          '${jsonEncode(entry.toJson())}\n',
+          mode: FileMode.append,
+        );
+      } catch (e) {
+        print('[LogManager] Failed to write log: $e');
+      }
+    }
+  }
+
+  /// 记录调试日志
+  Future<void> logDebug(String message, String tag) async {
+    await _log(LogLevel.debug, message, tag);
+  }
+
+  /// 记录信息日志
   Future<void> logInfo(String message, String tag) async {
-    // 简化实现，仅打印日志
-    print('[INFO] [$tag] $message');
+    await _log(LogLevel.info, message, tag);
   }
 
-  Future<void> logError(String message, String tag) async {
-    // 简化实现，仅打印日志
-    print('[ERROR] [$tag] $message');
+  /// 记录警告日志
+  Future<void> logWarning(String message, String tag) async {
+    await _log(LogLevel.warning, message, tag);
   }
 
+  /// 记录错误日志
+  Future<void> logError(String message, String tag, [StackTrace? stackTrace]) async {
+    await _log(LogLevel.error, message, tag, stackTrace);
+  }
+
+  /// 记录严重错误日志
+  Future<void> logCritical(String message, String tag, [StackTrace? stackTrace]) async {
+    await _log(LogLevel.critical, message, tag, stackTrace);
+  }
+
+  /// 设置日志级别
+  void setLogLevel(LogLevel level) {
+    _minLevel = level;
+  }
+
+  /// 启用/禁用日志
+  void setEnabled(bool enabled) {
+    _enabled = enabled;
+  }
+
+  /// 获取指定级别的日志
+  List<LogEntry> getLogsByLevel(LogLevel level) {
+    return _logEntries.where((e) => e.level == level).toList();
+  }
+
+  /// 获取指定标签的日志
+  List<LogEntry> getLogsByTag(String tag) {
+    return _logEntries.where((e) => e.tag == tag).toList();
+  }
+
+  /// 清除内存中的日志
+  void clearLogs() {
+    _logEntries.clear();
+  }
+
+  /// 导出日志到文件
+  Future<File?> exportLogs(String path) async {
+    try {
+      final file = File(path);
+      final buffer = StringBuffer();
+      for (final entry in _logEntries) {
+        buffer.writeln(jsonEncode(entry.toJson()));
+      }
+      await file.writeAsString(buffer.toString());
+      return file;
+    } catch (e) {
+      await logError('Failed to export logs: $e', 'LogManager');
+      return null;
+    }
+  }
+
+  /// 释放资源
   void dispose() {
-    // 简化实现，不实际释放资源
+    _logEntries.clear();
+    _isInitialized = false;
   }
 }

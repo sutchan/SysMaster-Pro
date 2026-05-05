@@ -1,8 +1,4 @@
-// C盘清理扫描器模块
-// 文件版本: 1.0.14
-// 更新日期: 2026-01-10 23:00
-// 作者: Sut
-// 功能: 提供C盘各类文件扫描功能
+// lib/services/file/c_drive_scanner.dart v1.4.0
 
 import 'dart:async';
 import 'dart:io';

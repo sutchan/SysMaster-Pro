@@ -1,8 +1,4 @@
-// 文件名: theme_utils.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-14
-// 作者: Sut
-// 描述: SysMaster-Pro 主题工具类，定义应用的颜色、字体等格式
+// lib/utils/theme_utils.dart v1.4.0
 import 'package:flutter/material.dart';
 
 // 主题模式枚举

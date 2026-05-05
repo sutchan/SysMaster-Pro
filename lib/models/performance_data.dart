@@ -1,8 +1,4 @@
-// 文件名: performance_data.dart
-// 版本: 1.0.8
-// 更新日期: 2026-01-10 10:35
-// 作者: Sut
-// 描述: 性能数据相关类型，包含CPU、内存、磁盘和网络性能数据
+// lib/models/performance_data.dart v1.4.0
 
 // CPU性能数据类型
 class CpuPerformanceData {

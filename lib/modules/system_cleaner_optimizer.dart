@@ -1,8 +1,4 @@
-// 系统清理优化器模块
-// 文件版本: 1.0.14
-// 更新日期: 2026-01-10 23:00
-// 作者: Sut
-// 功能: 提供系统清理和优化功能
+// lib/modules/system_cleaner_optimizer.dart v1.4.0
 
 import 'dart:async';
 import 'dart:io';

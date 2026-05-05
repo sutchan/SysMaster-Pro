@@ -1,8 +1,4 @@
-// 文件名: startup_app.dart
-// 版本: 1.0.8
-// 更新日期: 2026-01-10 10:45
-// 作者: Sut
-// 描述: 启动应用相关数据类型，包含应用ID、名称、可执行文件路径等
+// lib/models/startup_app.dart v1.4.0
 
 class StartupApp {
   // 应用ID

@@ -1,8 +1,4 @@
-// 文件名: process_manager_provider.dart
-// 版本: 1.0.8
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 进程管理器状态管理
+// lib/providers/process_manager_provider.dart v1.4.0
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
 import '../services/system/process_manager_service.dart';

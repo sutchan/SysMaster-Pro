@@ -1,8 +1,4 @@
-// 文件: performance_optimization_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 性能优化服务，用于优化应用性能，包括启动速度、内存使用等
+// lib/services/system/performance_optimization_service.dart v1.4.0
 
 import 'dart:async';
 import 'dart:io';

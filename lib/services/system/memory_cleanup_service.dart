@@ -1,8 +1,4 @@
-// 文件名: memory_cleanup_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 内存清理服务，用于监控内存使用情况、执行内存清理和内存碎片整理
+// lib/services/system/memory_cleanup_service.dart v1.4.0
 import 'dart:async';
 import 'dart:math';
 import '../../modules/log_manager.dart';

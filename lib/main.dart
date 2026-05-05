@@ -25,6 +25,11 @@ import 'utils/theme_utils.dart';
 import 'widgets/main_layout.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final logManager = LogManager();
+  await logManager.initialize();
+  await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
+  
   final performanceOptimizationService = PerformanceOptimizationService();
   await performanceOptimizationService.initialize();
   runApp(const MyApp());
@@ -89,13 +94,11 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<void> _initializeApp() async {
     try {
-      // 初始化日志管理器
       final logManager = LogManager();
-      await logManager.initialize();
-      await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
-    } catch (e) {
+      await logManager.logInfo('主屏幕初始化完成', 'MainScreen');
+    } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('应用程序初始化失败: $e', 'MainApp');
+      await logManager.logError('主屏幕初始化失败: $e', 'MainScreen', stackTrace);
     }
   }
 
@@ -107,7 +110,6 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
-    // 释放日志管理器资源，取消定时器
     final logManager = LogManager();
     logManager.dispose();
     super.dispose();
@@ -123,7 +125,6 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _getSelectedScreen() {
-    // 获取当前启用的导航项列表
     final settingsProvider = Provider.of<SettingsProvider>(
       context,
       listen: false,
@@ -133,12 +134,10 @@ class _MainScreenState extends State<MainScreen> {
         .toList()
       ..sort((a, b) => a.order.compareTo(b.order));
 
-    // 确保索引在有效范围内
     if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
       return const DashboardScreen();
     }
 
-    // 根据路由返回对应的页面
     final route = navigationItems[_selectedIndex].route;
     switch (route) {
       case '/dashboard':

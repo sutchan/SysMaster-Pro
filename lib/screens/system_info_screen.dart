@@ -1,8 +1,4 @@
-// 系统信息页面
-// 文件版本: 1.0.0
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 显示系统详细信息，包括CPU、内存、磁盘、主板、显卡、网络适配器等
+// lib/screens/system_info_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';

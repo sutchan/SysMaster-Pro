@@ -1,8 +1,4 @@
-// 系统信息监控模块
-// 文件版本: 1.0.15
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 实时监控和显示Windows系统的详细信息
+// lib/modules/system_info_monitor.dart v1.4.0
 import 'dart:async';
 import 'dart:io';
 import '../models/system_info.dart';

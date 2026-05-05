@@ -1,8 +1,4 @@
-// 文件: maintenance_result.dart
-// 版本: 1.0.9
-// 更新日期: 2025-12-26
-// 作者: Sut
-// 描述: 维护结果相关数据类型，包含维护状态、任务结果、警告格式等
+// lib/models/maintenance_result.dart v1.4.0
 
 // 维护状态枚举
 enum MaintenanceStatus {

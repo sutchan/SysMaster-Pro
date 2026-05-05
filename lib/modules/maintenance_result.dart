@@ -1,8 +1,4 @@
-// 维护结果模块
-// 文件版本: 1.0.14
-// 更新日期: 2026-01-10 10:00
-// 作者: Sut
-// 功能: 处理系统维护任务的执行结果和报告生成
+// lib/modules/maintenance_result.dart v1.4.0
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

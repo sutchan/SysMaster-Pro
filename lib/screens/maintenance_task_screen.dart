@@ -1,8 +1,4 @@
-// 维护任务页面
-// 文件版本: 1.0.0
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 管理和执行系统维护任务，包括任务列表、调度计划和任务模板
+// lib/screens/maintenance_task_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import '../modules/maintenance_task_manager.dart';
 import '../models/maintenance_task.dart';

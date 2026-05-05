@@ -1,8 +1,4 @@
-// 文件: custom_error.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-14
-// 作者: Sut
-// 描述: 自定义错误类，用于统一处理应用中的各种错误情况和异常
+// lib/utils/custom_error.dart v1.4.0
 enum ErrorType {
   // 文件操作错误
   fileOperation,

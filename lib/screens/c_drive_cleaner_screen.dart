@@ -1,8 +1,4 @@
-// C盘清理页面
-// 文件版本: 1.0.14
-// 更新日期: 2026-03-01 15:30
-// 作者: Sut
-// 功能: C盘清理工具的用户界面
+// lib/screens/c_drive_cleaner_screen.dart v1.4.0
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/file/c_drive_cleaner_service.dart';

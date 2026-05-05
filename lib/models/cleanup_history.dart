@@ -1,8 +1,4 @@
-// 文件: cleanup_history.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-12
-// 作者: Sut
-// 描述: 清理历史记录类型定义，定义清理级别、类型和历史记录数据结构
+// lib/models/cleanup_history.dart v1.4.0
 
 // 清理级别枚举
 enum CleanupLevel {

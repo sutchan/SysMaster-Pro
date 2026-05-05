@@ -1,8 +1,4 @@
-// 文件名: about_page.dart
-// 版本: 1.0.13
-// 更新日期: 2026-01-10 12:00
-// 作者: Sut
-// 描述: SysMaster-Pro 关于页面
+// lib/screens/about_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
