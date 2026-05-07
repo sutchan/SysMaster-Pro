@@ -1,8 +1,4 @@
-// 文件: side_navigation.dart
-// 版本: 1.0.12
-// 更新日期: 2026-01-10 12:00
-// 作者: Sut
-// 描述: 侧边导航组件，提供应用程序的主要导航功能
+// lib/widgets/side_navigation.dart v1.4.0
 import 'package:flutter/material.dart';
 import '../utils/theme_utils.dart';
 import '../models/settings.dart';

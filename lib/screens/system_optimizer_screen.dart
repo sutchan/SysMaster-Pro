@@ -1,8 +1,4 @@
-// 系统优化屏幕
-// 文件版本: 1.0.0
-// 更新日期: 2026-01-10 12:00
-// 作者: Sut
-// 功能: 提供系统优化功能，包括视觉效果、电源计划、启动项和系统维护设置
+// lib/screens/system_optimizer_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';

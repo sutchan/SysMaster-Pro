@@ -1,8 +1,4 @@
-// 文件: maintenance_task.dart
-// 版本: 1.0.10
-// 更新日期: 2025-12-20
-// 作者: Sut
-// 描述: 维护任务相关数据模型，包含任务类型、状态、参数等
+// lib/models/maintenance_task.dart v1.4.0
 
 // 任务类型枚举
 enum MaintenanceTaskType {

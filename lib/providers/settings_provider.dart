@@ -1,8 +1,4 @@
-// 文件名: settings_provider.dart
-// 版本: 1.0.11
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 设置提供器，管理应用设置的状态
+// lib/providers/settings_provider.dart v1.4.0
 import 'package:flutter/foundation.dart';
 import '../models/settings.dart';
 import '../services/system/settings_service.dart';

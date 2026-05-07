@@ -1,8 +1,4 @@
-// 文件名: network_monitor.dart
-// 版本: 1.0.8
-// 更新日期: 2026-01-10 10:30
-// 作者: Sut
-// 描述: 网络监控模块数据类型，包含网络速度、流量、连接、适配器等
+// lib/models/network_monitor.dart v1.4.0
 
 // 时间范围枚举
 enum TimeRange {

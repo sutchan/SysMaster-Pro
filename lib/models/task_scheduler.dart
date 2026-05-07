@@ -1,8 +1,4 @@
-// 文件名: task_scheduler.dart
-// 版本: 1.0.8
-// 更新日期: 2026-01-10 10:55
-// 作者: Sut
-// 描述: 任务计划器类型
+// lib/models/task_scheduler.dart v1.4.0
 
 /// 任务计划类型枚举
 enum TaskScheduleType {

@@ -1,8 +1,4 @@
-// 文件名称: settings.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10 12:00
-// 作者: Sut
-// 描述: 应用设置相关数据类型，包含自动启动、实时监控、通知等配置
+// lib/models/settings.dart v1.4.0
 
 /// 导航栏数据结构
 class NavigationItem {

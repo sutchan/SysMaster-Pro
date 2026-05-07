@@ -1,8 +1,4 @@
-// 启动项管理模块
-// 文件版本: 1.0.13
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 管理系统启动项
+// lib/modules/startup_manager.dart v1.4.0
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart' as sys_opt;

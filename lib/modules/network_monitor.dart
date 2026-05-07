@@ -1,8 +1,4 @@
-// 网络监控模块
-// 文件版本: 1.0.14
-// 更新日期: 2026-01-10 10:00
-// 作者: Sut
-// 功能: 监控网络活动
+// lib/modules/network_monitor.dart v1.4.0
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

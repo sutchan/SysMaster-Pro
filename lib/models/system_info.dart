@@ -1,8 +1,4 @@
-// 文件名: system_info.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-02
-// 作者: Sut
-// 描述: 系统信息模型的数据模型，用于定义系统信息模型的数据结构
+// lib/models/system_info.dart v1.4.0
 
 // 系统概览信息
 class SystemOverview {

@@ -1,8 +1,4 @@
-// 文件: performance_monitor_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 性能监控服务，用于实时监控系统性能指标
+// lib/services/system/performance_monitor_service.dart v1.4.0
 import 'dart:async';
 import 'dart:io';
 import './network_monitor_service.dart';

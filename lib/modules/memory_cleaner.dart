@@ -1,8 +1,4 @@
-// 鍐呭瓨娓呯悊妯″潡
-// 鏂囦欢鐗堟湰: 1.0.13
-// 鏇存柊鏃ユ湡: 2025-12-18
-// 浣滆€? Sut
-// 鍔熻兘: 浼樺寲 Windows 绯荤粺鍐呭瓨浣跨敤锛岄噴鏀捐鍗犵敤鐨勭墿鐞嗗唴瀛橈紝鎻愰珮绯荤粺鎬ц兘
+// lib/modules/memory_cleaner.dart v1.4.0
 
 import 'dart:async';
 import 'dart:io';

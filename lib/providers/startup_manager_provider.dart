@@ -1,8 +1,4 @@
-// 文件名: startup_manager_provider.dart
-// 版本: 1.0.10
-// 更新日期: 2026-01-10
-// 作者: Sut
-// 描述: 简化的启动管理提供器
+// lib/providers/startup_manager_provider.dart v1.4.0
 import 'package:flutter/foundation.dart';
 
 // 简化的启动管理提供器

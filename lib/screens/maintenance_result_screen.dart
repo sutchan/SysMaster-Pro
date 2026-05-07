@@ -1,8 +1,4 @@
-// 缁存姢缁撴灉灞忓箷
-// 鏂囦欢鐗堟湰: 1.0.0
-// 鏇存柊鏃ユ湡: 2025-12-27 17:45
-// 浣滆€? Sut
-// 鍔熻兘: 灞曠ず缁存姢浠诲姟鎵ц缁撴灉锛屾敮鎸佺粨鏋滄煡鐪嬪拰鎶ュ憡瀵煎嚭
+// lib/screens/maintenance_result_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import '../modules/maintenance_result.dart';
 import '../models/maintenance_result.dart';

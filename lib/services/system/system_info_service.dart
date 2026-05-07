@@ -1,8 +1,4 @@
-// 文件名: system_info_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-07 18:37
-// 作者: Sut
-// 描述: 系统信息服务，用于获取系统基本信息、配置信息和系统健康状态
+// lib/services/system/system_info_service.dart v1.4.0
 import 'dart:io';
 import '../models/disk_info.dart';
 

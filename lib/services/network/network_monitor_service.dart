@@ -1,8 +1,4 @@
-// 文件名: network_monitor_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10 10:00
-// 作者: Sut
-// 描述: 网络监控服务，用于监控网络速度、流量、连接和适配器
+// lib/services/network/network_monitor_service.dart v1.4.0
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

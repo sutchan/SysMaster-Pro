@@ -1,8 +1,4 @@
-// C盘清理分析器模块
-// 文件版本: 1.0.14
-// 更新日期: 2026-01-10 23:00
-// 作者: Sut
-// 功能: 提供C盘大文件和重复文件分析功能
+// lib/services/file/c_drive_analyzer.dart v1.4.0
 
 import 'dart:async';
 import 'dart:io';

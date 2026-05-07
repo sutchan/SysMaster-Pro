@@ -1,8 +1,4 @@
-// 磁盘空间分析模块
-// 文件版本: 1.0.13
-// 更新日期: 2026-01-10 10:00
-// 作者: Sut
-// 功能: 分析和管理磁盘空间
+// lib/modules/disk_space_analyzer.dart v1.4.0
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';

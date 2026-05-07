@@ -1,8 +1,4 @@
-// 文件名: settings_page.dart
-// 版本: 1.0.13
-// 更新日期: 2026-01-10 12:30
-// 作者: Sut
-// 描述: SysMaster-Pro 设置页面，包含完整的系统设置功能
+// lib/screens/settings_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';

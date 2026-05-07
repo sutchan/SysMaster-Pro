@@ -1,8 +1,4 @@
-// 定时任务模块
-// 文件版本: 1.0.14
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 功能: 管理和执行系统定时任务
+// lib/modules/scheduled_task_manager.dart v1.4.0
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

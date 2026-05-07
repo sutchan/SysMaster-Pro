@@ -1,4 +1,4 @@
-// lib/services/startup_manager_service.dart v1.3.0
+// lib/services/system/startup_manager_service.dart v1.4.0
 import 'dart:async';
 import 'dart:io';
 import 'package:process_run/process_run.dart';

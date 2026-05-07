@@ -1,8 +1,4 @@
-// 文件: disk_info.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-04
-// 作者: Sut
-// 描述: 磁盘信息相关数据模型，包含驱动器信息、性能指标、磁盘使用率等
+// lib/models/disk_info.dart v1.4.0
 
 // 磁盘基本信息类
 class DiskInfo {

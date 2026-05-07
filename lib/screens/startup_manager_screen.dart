@@ -1,8 +1,4 @@
-// 鏂囦欢鍚? startup_manager_page.dart
-// 鐗堟湰: 1.0.11
-// 鏇存柊鏃ユ湡: 2025-12-29
-// 浣滆€? Sut
-// 鎻忚堪: SysMaster-Pro 鍚姩绠＄悊椤甸潰
+// lib/screens/startup_manager_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';

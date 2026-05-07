@@ -1,5 +1,4 @@
-// lib/modules/process_models.dart v1.0.14
-// 进程管理相关数据模型
+// lib/models/process/process_models.dart v1.4.0
 
 // 进程优先级枚举
 enum ProcessPriority {

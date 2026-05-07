@@ -1,8 +1,4 @@
-// 文件名称: dashboard_page.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-10 12:00
-// 作者: Sut
-// 描述: SysMaster-Pro 仪表盘页面
+// lib/screens/dashboard_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import '../screens/dashboard_screen.dart';
 

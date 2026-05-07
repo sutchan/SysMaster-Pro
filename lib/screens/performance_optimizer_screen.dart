@@ -1,8 +1,4 @@
-// 文件名: performance_optimizer_page.dart
-// 版本: 1.0.14
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 描述: SysMaster-Pro 性能优化页面
+// lib/screens/performance_optimizer_screen.dart v1.4.0
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

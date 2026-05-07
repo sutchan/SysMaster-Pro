@@ -1,8 +1,4 @@
-// 文件名: disk_analyzer_service.dart
-// 版本: 1.1.0
-// 更新日期: 2026-01-07 18:37
-// 作者: Sut
-// 描述: 磁盘分析服务，用于目录分析、文件扫描、重复文件查找和文件类型分析
+// lib/services/file/disk_analyzer_service.dart v1.4.0
 
 import '../../models/disk_info.dart';
 import './disk_analyzer_core.dart';

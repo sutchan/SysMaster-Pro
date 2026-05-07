@@ -1,8 +1,4 @@
-// 文件: performance_optimizer_provider.dart
-// 版本: 1.0.14
-// 更新日期: 2026-01-10 00:00
-// 作者: Sut
-// 描述: 性能优化状态管理Provider
+// lib/providers/performance_optimizer_provider.dart v1.4.0
 
 import 'dart:async';
 import 'package:flutter/material.dart';

@@ -1,8 +1,4 @@
-// 系统清理模块
-// 文件版本: 1.0.14
-// 更新日期: 2026-01-10 23:00
-// 作者: Sut
-// 功能: 清理系统垃圾文件和优化磁盘空间
+// lib/modules/system_cleaner.dart v1.4.0
 
 import 'dart:async';
 import 'dart:io';

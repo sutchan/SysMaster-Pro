@@ -1,8 +1,4 @@
-// 磁盘分析页面
-// 文件版本: 1.0.0
-// 更新日期: 2026-01-10 17:15
-// 作者: Sut
-// 功能: 提供磁盘空间分析功能，包括磁盘概览、目录分析、大文件查找和重复文件检测
+// lib/screens/disk_analyzer_screen.dart v1.4.0
 import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../services/file/disk_analyzer_service.dart';

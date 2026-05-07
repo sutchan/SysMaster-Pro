@@ -1,8 +1,4 @@
-// 文件: network_info.dart
-// 版本: 1.0.8
-// 更新日期: 2025-12-03
-// 作者: Sut
-// 描述: 网络信息相关数据模型，包含网络速度、流量、连接和适配器等
+// lib/models/network_info.dart v1.4.0
 
 // 网络速度信息
 class NetworkSpeed {
