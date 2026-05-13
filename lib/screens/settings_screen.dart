@@ -27,7 +27,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('设置'),
+        title: const Text('Settings'),
         elevation: 0,
       ),
       body: Row(
@@ -39,15 +39,13 @@ class _SettingsPageState extends State<SettingsPage> {
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
               child: ListView(
                 children: [
-                  _buildCategoryItem('navigation', '导航定制', Icons.menu),
-                  _buildCategoryItem('appearance', '外观设置', Icons.color_lens),
-                  _buildCategoryItem(
-                      'behavior', '行为设置', Icons.settings_applications),
-                  _buildCategoryItem('performance', '性能设置', Icons.speed),
-                  _buildCategoryItem(
-                      'notifications', '通知设置', Icons.notifications),
-                  _buildCategoryItem('logging', '日志设置', Icons.list_alt),
-                  _buildCategoryItem('advanced', '高级设置', Icons.tune),
+                  _buildCategoryItem('navigation', 'Navigation', Icons.menu),
+                  _buildCategoryItem('appearance', 'Appearance', Icons.color_lens),
+                  _buildCategoryItem('behavior', 'Behavior', Icons.settings_applications),
+                  _buildCategoryItem('performance', 'Performance', Icons.speed),
+                  _buildCategoryItem('notifications', 'Notifications', Icons.notifications),
+                  _buildCategoryItem('logging', 'Logging', Icons.list_alt),
+                  _buildCategoryItem('advanced', 'Advanced', Icons.tune),
                 ],
               ),
             ),
@@ -186,31 +184,31 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('重置默认'),
+          child: const Text('Reset to Default'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveNavigation();
           },
-          child: const Text('保存设置'),
+          child: const Text('Save Settings'),
         ),
       ],
     );
   }
 
-  // 外观设置
+  // Appearance settings
   Widget _buildAppearanceSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '外观设置',
+          'Appearance Settings',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
 
-        // 主题模式设置
+        // Theme mode settings
         Card(
           elevation: 2,
           child: Padding(
@@ -219,7 +217,7 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '主题模式',
+                  'Theme Mode',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
@@ -230,7 +228,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 语言设置
+        // Language settings
         Card(
           elevation: 2,
           child: Padding(
@@ -239,7 +237,7 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '语言设置',
+                  'Language Settings',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
@@ -250,24 +248,24 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 操作按钮
+        // Action buttons
         _buildAppearanceActions(),
       ],
     );
   }
 
-  // 构建主题模式选项
+  // Build theme mode options
   Widget _buildThemeModeOptions() {
     final themeOptions = [
-      {'value': 'light', 'label': '浅色模式', 'icon': Icons.wb_sunny_outlined},
+      {'value': 'light', 'label': 'Light Mode', 'icon': Icons.wb_sunny_outlined},
       {
         'value': 'dark',
-        'label': '深色模式',
+        'label': 'Dark Mode',
         'icon': Icons.nightlight_round_outlined
       },
       {
         'value': 'system',
-        'label': '跟随系统',
+        'label': 'Follow System',
         'icon': Icons.settings_system_daydream_outlined
       },
     ];
@@ -313,10 +311,10 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  // 构建语言选项
+  // Build language options
   Widget _buildLanguageOptions() {
     final languageOptions = [
-      {'value': 'zh', 'label': '中文', 'icon': Icons.language},
+      {'value': 'zh', 'label': 'Chinese', 'icon': Icons.language},
       {'value': 'en', 'label': 'English', 'icon': Icons.language},
     ];
 
@@ -361,7 +359,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  // 构建外观设置操作按钮
+  // Build appearance action buttons
   Widget _buildAppearanceActions() {
     return Row(
       children: [
@@ -374,32 +372,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('重置默认'),
+          child: const Text('Reset to Default'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveAppearance();
           },
-          child: const Text('保存设置'),
+          child: const Text('Save Settings'),
         ),
       ],
     );
   }
 
-  // 重置外观设置
+  // Reset appearance settings
   void _resetAppearance() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('重置外观设置'),
-        content: const Text('确定要将外观设置恢复为默认值吗？'),
+        title: const Text('Reset Appearance'),
+        content: const Text('Are you sure you want to reset appearance settings to default?'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
@@ -411,33 +409,33 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               Navigator.of(context).pop();
             },
-            child: const Text('确定'),
+            child: const Text('Confirm'),
           ),
         ],
       ),
     );
   }
 
-  // 保存外观设置
+  // Save appearance settings
   void _saveAppearance() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('外观设置已保存完成')),
+      const SnackBar(content: Text('Appearance settings saved')),
     );
   }
 
-  // 行为设置
+  // Behavior settings
   Widget _buildBehaviorSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '行为设置',
+          'Behavior Settings',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
 
-        // 核心行为设置
+        // Core behavior settings
         Card(
           elevation: 2,
           child: Padding(
@@ -446,15 +444,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '核心行为',
+                  'Core Behavior',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 自动启动设置
+                // Auto start settings
                 SwitchListTile(
-                  title: const Text('开机自动启动'),
-                  subtitle: const Text('设置应用是否在系统启动时自动运行'),
+                  title: const Text('Auto Start'),
+                  subtitle: const Text('Set whether the app runs automatically on system startup'),
                   value: _currentSettings.autoStart,
                   onChanged: (value) {
                     setState(() {
@@ -465,10 +463,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 实时监控设置
+                // Real-time monitoring settings
                 SwitchListTile(
-                  title: const Text('实时监控系统状态'),
-                  subtitle: const Text('持续监控系统性能指标'),
+                  title: const Text('Real-time Monitoring'),
+                  subtitle: const Text('Continuously monitor system performance metrics'),
                   value: _currentSettings.realTimeMonitoring,
                   onChanged: (value) {
                     setState(() {
@@ -479,10 +477,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 性能提示设置
+                // Performance tips settings
                 SwitchListTile(
-                  title: const Text('显示性能优化提示'),
-                  subtitle: const Text('当系统性能下降时显示优化建议'),
+                  title: const Text('Show Optimization Tips'),
+                  subtitle: const Text('Show optimization suggestions when system performance declines'),
                   value: _currentSettings.performanceTipsEnabled,
                   onChanged: (value) {
                     setState(() {
@@ -498,7 +496,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 自动清理设置
+        // Auto cleanup settings
         Card(
           elevation: 2,
           child: Padding(
@@ -507,15 +505,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '自动清理设置',
+                  'Auto Cleanup Settings',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 自动清理启用设置
+                // Auto cleanup enabled settings
                 SwitchListTile(
-                  title: const Text('启用自动清理'),
-                  subtitle: const Text('定期清理系统临时文件'),
+                  title: const Text('Enable Auto Cleanup'),
+                  subtitle: const Text('Regularly clean up system temporary files'),
                   value: _currentSettings.autoCleanupEnabled,
                   onChanged: (value) {
                     setState(() {
@@ -526,12 +524,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 清理间隔设置
+                // Cleanup interval settings
                 if (_currentSettings.autoCleanupEnabled) ...[
                   const SizedBox(height: 8),
                   ListTile(
-                    title: const Text('清理间隔'),
-                    subtitle: const Text('设置自动清理的时间间隔(天)'),
+                    title: const Text('Cleanup Interval'),
+                    subtitle: const Text('Set the time interval for auto cleanup (days)'),
                     trailing: SizedBox(
                       width: 150,
                       child: Row(
@@ -551,7 +549,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             },
                           ),
                           Text(
-                              '${_currentSettings.autoCleanupInterval} 天',
+                              '${_currentSettings.autoCleanupInterval} days',
                               style: Theme.of(context).textTheme.bodyLarge,
                             ),
                           IconButton(
@@ -578,13 +576,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 操作按钮
+        // Action buttons
         _buildBehaviorActions(),
       ],
     );
   }
 
-  // 构建行为设置操作按钮
+  // Build behavior settings action buttons
   Widget _buildBehaviorActions() {
     return Row(
       children: [
@@ -597,32 +595,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('重置默认'),
+          child: const Text('Reset to Default'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveBehavior();
           },
-          child: const Text('保存设置'),
+          child: const Text('Save Settings'),
         ),
       ],
     );
   }
 
-  // 重置行为设置
+  // Reset behavior settings
   void _resetBehavior() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('重置行为设置'),
-        content: const Text('确定要将行为设置恢复为默认值吗？'),
+        title: const Text('Reset Behavior Settings'),
+        content: const Text('Are you sure you want to reset behavior settings to default?'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
@@ -637,33 +635,33 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               Navigator.of(context).pop();
             },
-            child: const Text('确定'),
+            child: const Text('Confirm'),
           ),
         ],
       ),
     );
   }
 
-  // 保存行为设置
+  // Save behavior settings
   void _saveBehavior() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('行为设置已保存')),
+      const SnackBar(content: Text('Behavior settings saved')),
     );
   }
 
-  // 性能设置
+  // Performance settings
   Widget _buildPerformanceSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '性能设置',
+          'Performance Settings',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
 
-        // 监控频率设置
+        // Monitoring frequency settings
         Card(
           elevation: 2,
           child: Padding(
@@ -672,53 +670,53 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '监控设置',
+                  'Monitoring Settings',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 监控更新频率
+                // Monitoring update frequency
                 ListTile(
-                  title: const Text('监控更新频率'),
-                  subtitle: const Text('设置系统性能数据的刷新频率'),
+                  title: const Text('Monitoring Update Frequency'),
+                  subtitle: const Text('Set the refresh rate for system performance data'),
                   trailing: DropdownButton<String>(
-                    value: '1', // 默认值，后续可扩展为可选项
+                    value: '1', // Default value
                     items: [
                       DropdownMenuItem(
                         value: '0.5',
-                        child: Text('0.5秒'),
+                        child: Text('0.5s'),
                       ),
                       DropdownMenuItem(
                         value: '1',
-                        child: Text('1秒'),
+                        child: Text('1s'),
                       ),
                       DropdownMenuItem(
                         value: '2',
-                        child: Text('2秒'),
+                        child: Text('2s'),
                       ),
                       DropdownMenuItem(
                         value: '5',
-                        child: Text('5秒'),
+                        child: Text('5s'),
                       ),
                     ],
                     onChanged: (value) {
-                      // 这里可以添加频率修改逻辑
+                      // Frequency modification logic can be added here
                     },
                   ),
                 ),
 
-                // 资源使用阈值
+                // Resource usage threshold
                 const SizedBox(height: 16),
                 Text(
-                  '资源使用阈值',
+                  'Resource Usage Threshold',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
 
-                // CPU阈值
+                // CPU threshold
                 ListTile(
-                  title: const Text('CPU使用率警告阈值'),
-                  subtitle: const Text('超过此百分比时显示警告'),
+                  title: const Text('CPU Usage Warning Threshold'),
+                  subtitle: const Text('Show warning when exceeding this percentage'),
                   trailing: SizedBox(
                     width: 150,
                     child: Row(
@@ -727,14 +725,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         IconButton(
                           icon: const Icon(Icons.remove),
                           onPressed: () {
-                            // 这里可以添加阈值修改逻辑
+                            // Threshold modification logic can be added here
                           },
                         ),
                         const Text('85%'),
                         IconButton(
                           icon: const Icon(Icons.add),
                           onPressed: () {
-                            // 这里可以添加阈值修改逻辑
+                            // Threshold modification logic can be added here
                           },
                         ),
                       ],
@@ -742,10 +740,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
 
-                // 内存阈值
+                // Memory threshold
                 ListTile(
-                  title: const Text('内存使用率警告阈值'),
-                  subtitle: const Text('超过此百分比时显示警告'),
+                  title: const Text('Memory Usage Warning Threshold'),
+                  subtitle: const Text('Show warning when exceeding this percentage'),
                   trailing: SizedBox(
                     width: 150,
                     child: Row(
@@ -754,14 +752,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         IconButton(
                           icon: const Icon(Icons.remove),
                           onPressed: () {
-                            // 这里可以添加阈值修改逻辑
+                            // Threshold modification logic can be added here
                           },
                         ),
                         const Text('90%'),
                         IconButton(
                           icon: const Icon(Icons.add),
                           onPressed: () {
-                            // 这里可以添加阈值修改逻辑
+                            // Threshold modification logic can be added here
                           },
                         ),
                       ],
@@ -774,7 +772,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 优化建议设置
+        // Optimization suggestions settings
         Card(
           elevation: 2,
           child: Padding(
@@ -783,44 +781,44 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '优化建议',
+                  'Optimization Suggestions',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 自动优化设置
+                // Auto optimization settings
                 SwitchListTile(
-                  title: const Text('启用智能优化建议'),
-                  subtitle: const Text('根据系统状态自动提供优化建议'),
-                  value: true, // 默认值，后续可扩展为可选项
+                  title: const Text('Enable Smart Optimization Suggestions'),
+                  subtitle: const Text('Automatically provide optimization suggestions based on system status'),
+                  value: true, // Default value
                   onChanged: (value) {
-                    // 这里可以添加自动优化开启逻辑
+                    // Auto optimization logic can be added here
                   },
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 优化模式
+                // Optimization mode
                 ListTile(
-                  title: const Text('优化模式'),
-                  subtitle: const Text('选择优化策略'),
+                  title: const Text('Optimization Mode'),
+                  subtitle: const Text('Select optimization strategy'),
                   trailing: DropdownButton<String>(
-                    value: 'balanced', // 默认值，后续可扩展为可选项
+                    value: 'balanced',
                     items: [
                       DropdownMenuItem(
                         value: 'performance',
-                        child: Text('性能优先'),
+                        child: Text('Performance First'),
                       ),
                       DropdownMenuItem(
                         value: 'balanced',
-                        child: Text('平衡模式'),
+                        child: Text('Balanced'),
                       ),
                       DropdownMenuItem(
                         value: 'power_saving',
-                        child: Text('节能模式'),
+                        child: Text('Power Saving'),
                       ),
                     ],
                     onChanged: (value) {
-                      // 这里可以添加优化模式修改逻辑
+                      // Optimization mode logic can be added here
                     },
                   ),
                 ),
@@ -830,13 +828,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 24),
 
-        // 操作按钮
+        // Action buttons
         _buildPerformanceActions(),
       ],
     );
   }
 
-  // 构建性能设置操作按钮
+  // Build performance settings action buttons
   Widget _buildPerformanceActions() {
     return Row(
       children: [
@@ -849,65 +847,63 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('重置默认'),
+          child: const Text('Reset to Default'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _savePerformance();
           },
-          child: const Text('保存设置'),
+          child: const Text('Save Settings'),
         ),
       ],
     );
   }
 
-  // 重置性能设置
+  // Reset performance settings
   void _resetPerformance() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('重置性能设置'),
-        content: const Text('确定要将性能设置恢复为默认值吗？'),
+        title: const Text('Reset Performance Settings'),
+        content: const Text('Are you sure you want to reset performance settings to default?'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
-              // 这里可以添加重置逻辑
               Navigator.of(context).pop();
             },
-            child: const Text('确定'),
+            child: const Text('Confirm'),
           ),
         ],
       ),
     );
   }
 
-  // 保存性能设置
+  // Save performance settings
   void _savePerformance() {
-    // 这里可以添加保存逻辑
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('性能设置已保存完成')),
+      const SnackBar(content: Text('Performance settings saved')),
     );
   }
 
-  // 通知设置
+  // Notification settings
   Widget _buildNotificationSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '通知设置',
+          'Notification Settings',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
 
-        // 通知总开关
+        // Notification main switch
         Card(
           elevation: 2,
           child: Padding(
@@ -916,15 +912,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '通知管理',
+                  'Notification Management',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 全局启用
+                // Global enable
                 SwitchListTile(
-                  title: const Text('启用通知'),
-                  subtitle: const Text('控制应用是否发送通知'),
+                  title: const Text('Enable Notifications'),
+                  subtitle: const Text('Control whether the app sends notifications'),
                   value: _currentSettings.notificationsEnabled,
                   onChanged: (value) {
                     setState(() {
@@ -940,7 +936,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 通知类型设置
+        // Notification type settings
         if (_currentSettings.notificationsEnabled) ...[
           Card(
             elevation: 2,
@@ -950,51 +946,51 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '通知类型',
+                    'Notification Types',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
 
-                  // 系统警告
+                  // System warning
                   SwitchListTile(
-                    title: const Text('系统警告'),
-                    subtitle: const Text('系统资源使用异常时发送通知'),
-                    value: true, // 默认值，后续可扩展为可选项
+                    title: const Text('System Warning'),
+                    subtitle: const Text('Send notifications when system resource usage is abnormal'),
+                    value: true,
                     onChanged: (value) {
-                      // 这里可以添加系统警告开启逻辑
+                      // System warning logic can be added here
                     },
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
 
-                  // 优化建议
+                  // Optimization suggestion
                   SwitchListTile(
-                    title: const Text('优化建议'),
-                    subtitle: const Text('提供系统优化建议'),
-                    value: true, // 默认值，后续可扩展为可选项
+                    title: const Text('Optimization Suggestions'),
+                    subtitle: const Text('Provide system optimization suggestions'),
+                    value: true,
                     onChanged: (value) {
-                      // 这里可以添加优化建议开启逻辑
+                      // Optimization suggestion logic can be added here
                     },
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
 
-                  // 更新通知
+                  // Update notification
                   SwitchListTile(
-                    title: const Text('更新通知'),
-                    subtitle: const Text('有新版本可用时通知'),
-                    value: true, // 默认值，后续可扩展为可选项
+                    title: const Text('Update Notification'),
+                    subtitle: const Text('Notify when a new version is available'),
+                    value: true,
                     onChanged: (value) {
-                      // 这里可以添加更新通知开启逻辑
+                      // Update notification logic can be added here
                     },
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
 
-                  // 清理完成通知
+                  // Cleanup completion notification
                   SwitchListTile(
-                    title: const Text('清理完成通知'),
-                    subtitle: const Text('自动清理完成后发送通知'),
-                    value: true, // 默认值，后续可扩展为可选项
+                    title: const Text('Cleanup Completion Notification'),
+                    subtitle: const Text('Send notification after auto cleanup completes'),
+                    value: true,
                     onChanged: (value) {
-                      // 这里可以添加清理完成通知开启逻辑
+                      // Cleanup completion notification logic can be added here
                     },
                     activeThumbColor: Theme.of(context).colorScheme.primary,
                   ),
@@ -1005,13 +1001,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
         const SizedBox(height: 24),
 
-        // 操作按钮
+        // Action buttons
         _buildNotificationActions(),
       ],
     );
   }
 
-  // 构建通知设置操作按钮
+  // Build notification settings action buttons
   Widget _buildNotificationActions() {
     return Row(
       children: [
@@ -1024,32 +1020,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('重置默认'),
+          child: const Text('Reset to Default'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveNotification();
           },
-          child: const Text('保存设置'),
+          child: const Text('Save Settings'),
         ),
       ],
     );
   }
 
-  // 重置通知设置
+  // Reset notification settings
   void _resetNotification() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('重置通知设置'),
-        content: const Text('确定要将通知设置恢复为默认值吗？'),
+        title: const Text('Reset Notification Settings'),
+        content: const Text('Are you sure you want to reset notification settings to default?'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
@@ -1060,33 +1056,33 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               Navigator.of(context).pop();
             },
-            child: const Text('确定'),
+            child: const Text('Confirm'),
           ),
         ],
       ),
     );
   }
 
-  // 保存通知设置
+  // Save notification settings
   void _saveNotification() {
     _settingsProvider.updateSettings(_currentSettings);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('通知设置已保存完成')),
+      const SnackBar(content: Text('Notification settings saved')),
     );
   }
 
-  // 日志设置
+  // Logging settings
   Widget _buildLoggingSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '日志设置',
+          'Logging Settings',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
 
-        // 日志基本设置
+        // Logging basic settings
         Card(
           elevation: 2,
           child: Padding(
@@ -1095,15 +1091,15 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '日志管理',
+                  'Log Management',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
 
-                // 日志启用
+                // Logging enable
                 SwitchListTile(
-                  title: const Text('启用日志记录'),
-                  subtitle: const Text('记录应用运行日志'),
+                  title: const Text('Enable Logging'),
+                  subtitle: const Text('Record application operation logs'),
                   value: _currentSettings.loggingEnabled,
                   onChanged: (value) {
                     setState(() {
@@ -1114,34 +1110,34 @@ class _SettingsPageState extends State<SettingsPage> {
                   activeThumbColor: Theme.of(context).colorScheme.primary,
                 ),
 
-                // 日志级别设置
+                // Log level settings
                 if (_currentSettings.loggingEnabled) ...[
                   const SizedBox(height: 8),
                   ListTile(
-                    title: const Text('日志级别'),
-                    subtitle: const Text('设置日志记录的详细程度'),
+                    title: const Text('Log Level'),
+                    subtitle: const Text('Set the detail level of log recording'),
                     trailing: DropdownButton<String>(
                       value: _currentSettings.logLevel,
                       items: [
                         DropdownMenuItem(
                           value: 'debug',
-                          child: Text('调试 (Debug)'),
+                          child: Text('Debug'),
                         ),
                         DropdownMenuItem(
                           value: 'info',
-                          child: Text('信息 (Info)'),
+                          child: Text('Info'),
                         ),
                         DropdownMenuItem(
                           value: 'warning',
-                          child: Text('警告 (Warning)'),
+                          child: Text('Warning'),
                         ),
                         DropdownMenuItem(
                           value: 'error',
-                          child: Text('错误 (Error)'),
+                          child: Text('Error'),
                         ),
                         DropdownMenuItem(
                           value: 'critical',
-                          child: Text('严重 (Critical)'),
+                          child: Text('Critical'),
                         ),
                       ],
                       onChanged: (value) {
@@ -1159,7 +1155,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 16),
 
-        // 日志保存设置
+        // Log storage settings
         if (_currentSettings.loggingEnabled) ...[
           Card(
             elevation: 2,
@@ -1169,15 +1165,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '日志保存',
+                    'Log Storage',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
 
-                  // 日志保存天数
+                  // Log retention days
                   ListTile(
-                    title: const Text('日志保存天数'),
-                    subtitle: const Text('设置日志文件的保存时间'),
+                    title: const Text('Log Retention Days'),
+                    subtitle: const Text('Set how long to keep log files'),
                     trailing: SizedBox(
                       width: 150,
                       child: Row(
@@ -1186,14 +1182,14 @@ class _SettingsPageState extends State<SettingsPage> {
                           IconButton(
                             icon: const Icon(Icons.remove),
                             onPressed: () {
-                              // 这里可以添加保存天数修改逻辑
+                              // Retention days modification logic can be added here
                             },
                           ),
-                          const Text('7 天'),
+                          const Text('7 days'),
                           IconButton(
                             icon: const Icon(Icons.add),
                             onPressed: () {
-                              // 这里可以添加保存天数修改逻辑
+                              // Retention days modification logic can be added here
                             },
                           ),
                         ],
@@ -1201,12 +1197,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
 
-                  // 单个日志大小限制
+                  // Individual log size limit
                   ListTile(
-                    title: const Text('单个日志大小限制'),
-                    subtitle: const Text('设置单个日志文件的最大大小'),
+                    title: const Text('Individual Log Size Limit'),
+                    subtitle: const Text('Set maximum size for a single log file'),
                     trailing: DropdownButton<String>(
-                      value: '10MB', // 默认值，后续可扩展为可选项
+                      value: '10MB',
                       items: [
                         DropdownMenuItem(
                           value: '1MB',
@@ -1230,7 +1226,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ],
                       onChanged: (value) {
-                        // 这里可以添加日志大小限制修改逻辑
+                        // Log size limit modification logic can be added here
                       },
                     ),
                   ),
@@ -1241,13 +1237,13 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
         const SizedBox(height: 24),
 
-        // 操作按钮
+        // Action buttons
         _buildLoggingActions(),
       ],
     );
   }
 
-  // 构建日志设置操作按钮
+  // Build logging settings action buttons
   Widget _buildLoggingActions() {
     return Row(
       children: [
@@ -1260,32 +1256,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          child: const Text('重置默认'),
+          child: const Text('Reset to Default'),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
           onPressed: () {
             _saveLogging();
           },
-          child: const Text('保存设置'),
+          child: const Text('Save Settings'),
         ),
       ],
     );
   }
 
-  // 重置日志设置
+  // Reset logging settings
   void _resetLogging() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('重置日志设置'),
-        content: const Text('确定要将日志设置恢复为默认值吗？'),
+        title: const Text('Reset Logging Settings'),
+        content: const Text('Are you sure you want to reset logging settings to default?'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
@@ -1297,7 +1293,7 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               Navigator.of(context).pop();
             },
-            child: const Text('确定'),
+            child: const Text('Confirm'),
           ),
         ],
       ),
