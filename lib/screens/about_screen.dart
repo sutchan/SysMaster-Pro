@@ -51,7 +51,7 @@ class _AboutPageState extends State<AboutPage>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('关于'),
+        title: const Text('About'),
         centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -177,7 +177,7 @@ class _AboutPageState extends State<AboutPage>
             ),
           ),
           child: Text(
-            '版本 $_appVersion',
+            'Version $_appVersion',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -187,7 +187,7 @@ class _AboutPageState extends State<AboutPage>
         ),
         const SizedBox(height: 8),
         Text(
-          '构建日期: $_buildDate',
+          'Build Date: $_buildDate',
           style: TextStyle(
             fontSize: 13,
             color: isDark ? Colors.grey[400] : Colors.grey[500],
@@ -201,7 +201,7 @@ class _AboutPageState extends State<AboutPage>
     return Column(
       children: [
         Text(
-          '漏 2025 SysMaster-Pro',
+          '\u00A9 2025 SysMaster-Pro',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
@@ -210,7 +210,7 @@ class _AboutPageState extends State<AboutPage>
         ),
         const SizedBox(height: 6),
         Text(
-          '基于 Flutter 技术构建',
+          'Built with Flutter Technology',
           style: TextStyle(
             fontSize: 13,
             color: isDark ? Colors.grey[400] : Colors.grey[500],
@@ -218,7 +218,7 @@ class _AboutPageState extends State<AboutPage>
         ),
         const SizedBox(height: 4),
         Text(
-          '提升系统性能，保障系统安全',
+          'Improve system performance, ensure system security',
           style: TextStyle(
             fontSize: 14,
             fontStyle: FontStyle.italic,
@@ -235,11 +235,11 @@ class _AboutPageState extends State<AboutPage>
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildLinkButton('隐私政策', isDark, _showPrivacyPolicy),
+            _buildLinkButton('Privacy Policy', isDark, _showPrivacyPolicy),
             const SizedBox(width: 24),
-            _buildLinkButton('服务条款', isDark, _showTermsOfService),
+            _buildLinkButton('Terms of Service', isDark, _showTermsOfService),
             const SizedBox(width: 24),
-            _buildLinkButton('反馈', isDark, _showFeedback),
+            _buildLinkButton('Feedback', isDark, _showFeedback),
           ],
         ),
       ],
@@ -267,51 +267,51 @@ class _AboutPageState extends State<AboutPage>
   }
 
   void _showPrivacyPolicy() {
-    _showCustomDialog('隐私政策', [
-      _buildDialogSection('SysMaster-Pro 重视您的隐私保护',
+    _showCustomDialog('Privacy Policy', [
+      _buildDialogSection('SysMaster-Pro values your privacy',
           fontWeight: FontWeight.bold),
       const SizedBox(height: 20),
-      _buildDialogSection('1. 我们收集的数据'),
+      _buildDialogSection('1. Data We Collect'),
       const SizedBox(height: 12),
-      _buildDialogBullet('应用使用系统数据（如用户名）'),
-      _buildDialogBullet('性能监控数据（本地存储）'),
+      _buildDialogBullet('System usage data (e.g., username)'),
+      _buildDialogBullet('Performance monitoring data (local storage only)'),
       const SizedBox(height: 20),
-      _buildDialogSection('2. 数据保护'),
+      _buildDialogSection('2. Data Protection'),
       const SizedBox(height: 12),
-      _buildDialogBullet('所有数据仅在本地处理'),
-      _buildDialogBullet('不会上传您的个人信息'),
-      _buildDialogBullet('不会收集敏感数据'),
+      _buildDialogBullet('All data processed locally only'),
+      _buildDialogBullet('No personal information uploaded'),
+      _buildDialogBullet('No sensitive data collected'),
     ]);
   }
 
   void _showTermsOfService() {
-    _showCustomDialog('服务条款', [
-      _buildDialogSection('使用服务条款', fontWeight: FontWeight.bold),
+    _showCustomDialog('Terms of Service', [
+      _buildDialogSection('Terms of Service', fontWeight: FontWeight.bold),
       const SizedBox(height: 20),
-      _buildDialogSection('1. 使用许可'),
+      _buildDialogSection('1. License'),
       const SizedBox(height: 12),
-      _buildDialogBullet('本应用仅限个人非商业使用'),
-      _buildDialogBullet('禁止反向工程或修改'),
+      _buildDialogBullet('This app is for personal non-commercial use only'),
+      _buildDialogBullet('Reverse engineering or modification prohibited'),
       const SizedBox(height: 20),
-      _buildDialogSection('2. 免责声明'),
+      _buildDialogSection('2. Disclaimer'),
       const SizedBox(height: 12),
-      _buildDialogBullet('本应用按"现状"提供'),
-      _buildDialogBullet('使用风险由用户自行承担'),
+      _buildDialogBullet('This app is provided "as is"'),
+      _buildDialogBullet('Use at your own risk'),
     ]);
   }
 
   void _showFeedback() {
-    _showCustomDialog('反馈', [
-      const Text('感谢您的反馈，您可以通过以下方式联系我们：', style: TextStyle(fontSize: 15)),
+    _showCustomDialog('Feedback', [
+      const Text('Thank you for your feedback. Contact us:', style: TextStyle(fontSize: 15)),
       const SizedBox(height: 20),
       _buildFeedbackListTile(
         Icons.email,
-        '电子邮件',
+        'Email',
         'support@sysmaster-pro.com',
       ),
       _buildFeedbackListTile(
         Icons.language,
-        '官方网站',
+        'Website',
         'www.sysmaster-pro.com',
       ),
       _buildFeedbackListTile(
@@ -350,7 +350,7 @@ class _AboutPageState extends State<AboutPage>
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
-              child: const Text('关闭'),
+              child: const Text('Close'),
             ),
           ],
         );
@@ -372,7 +372,7 @@ class _AboutPageState extends State<AboutPage>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('鈥?', style: TextStyle(fontSize: 15)),
+          const Text('  ', style: TextStyle(fontSize: 15)),
           Expanded(
             child: Text(text, style: const TextStyle(fontSize: 14)),
           ),
@@ -395,10 +395,9 @@ class _AboutPageState extends State<AboutPage>
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       onTap: () {
-        // 这里可以添加链接跳转逻辑
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('$title 功能开发中...'),
+            content: Text('$title feature coming soon...'),
             duration: const Duration(seconds: 1),
           ),
         );

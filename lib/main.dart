@@ -28,7 +28,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final logManager = LogManager();
   await logManager.initialize();
-  await logManager.logInfo('SysMaster-Pro 应用程序启动', 'MainApp');
+  await logManager.logInfo('SysMaster-Pro application started', 'MainApp');
   
   final performanceOptimizationService = PerformanceOptimizationService();
   await performanceOptimizationService.initialize();
@@ -95,10 +95,10 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _initializeApp() async {
     try {
       final logManager = LogManager();
-      await logManager.logInfo('主屏幕初始化完成', 'MainScreen');
+      await logManager.logInfo('Main screen initialized', 'MainScreen');
     } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('主屏幕初始化失败: $e', 'MainScreen', stackTrace);
+      await logManager.logError('Main screen initialization failed: $e', 'MainScreen', stackTrace);
     }
   }
 
