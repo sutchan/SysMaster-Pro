@@ -4,14 +4,14 @@ import 'dart:async';
 import 'dart:io';
 import '../utils/custom_error.dart';
 
-/// 娓呯悊绾у埆鏋氫妇
+/// Cleanup level enumeration
 enum CleanupLevel {
   light,
   medium,
   deep,
 }
 
-/// 鍐呭瓨浣跨敤鐘舵€佹ā鍨?
+/// Memory usage status model
 class MemoryUsage {
   final int totalMemory;
   final int availableMemory;
@@ -64,7 +64,7 @@ class MemoryUsage {
   }
 }
 
-/// 鍐呭瓨璇︾粏淇℃伅妯″瀷
+/// Memory details information model
 class MemoryDetails {
   final List<MemoryModule> modules;
   final PageFileSettings pageFileSettings;
@@ -105,7 +105,7 @@ class MemoryDetails {
   }
 }
 
-/// 鍐呭瓨妯″潡妯″瀷
+/// Memory module model
 class MemoryModule {
   final String manufacturer;
   final String partNumber;
@@ -150,7 +150,7 @@ class MemoryModule {
   }
 }
 
-/// 鍒嗛〉鏂囦欢璁剧疆妯″瀷
+/// Page file settings model
 class PageFileSettings {
   final String driveLetter;
   final int initialSize;
@@ -187,7 +187,7 @@ class PageFileSettings {
   }
 }
 
-/// 鍐呭瓨鎬ц兘璁℃暟鍣ㄦā鍨?
+/// Memory performance counters model
 class MemoryPerformanceCounters {
   final double pageFaultsPerSec;
   final double availableBytes;
@@ -232,7 +232,7 @@ class MemoryPerformanceCounters {
   }
 }
 
-/// 杩涚▼鍐呭瓨浣跨敤妯″瀷
+/// Process memory usage model
 class ProcessMemoryUsage {
   final int pid;
   final String processName;
@@ -277,7 +277,7 @@ class ProcessMemoryUsage {
   }
 }
 
-/// 鍐呭瓨娓呯悊缁撴灉妯″瀷
+/// Memory cleanup result model
 class MemoryCleanupResult {
   final bool success;
   final int freedMemory;
@@ -326,7 +326,7 @@ class MemoryCleanupResult {
   }
 }
 
-/// 鍐呭瓨浼樺寲缁撴灉妯″瀷
+/// Memory optimization result model
 class MemoryOptimizationResult {
   final bool success;
   final String optimizationType;
@@ -367,7 +367,7 @@ class MemoryOptimizationResult {
   }
 }
 
-/// 鍐呭瓨纰庣墖鏁寸悊缁撴灉妯″瀷
+/// Memory defragmentation result model
 class MemoryDefragResult {
   final bool success;
   final int fragmentedMemoryBefore;
@@ -412,7 +412,7 @@ class MemoryDefragResult {
   }
 }
 
-/// 瀹氭椂娓呯悊璁剧疆妯″瀷
+/// Scheduled cleanup settings model
 class ScheduledCleanupSettings {
   final bool enabled;
   final int intervalMinutes;
@@ -453,7 +453,7 @@ class ScheduledCleanupSettings {
   }
 }
 
-/// 鍐呭瓨浣跨敤鍘嗗彶璁板綍妯″瀷
+/// Memory usage history record model
 class MemoryUsageHistory {
   final DateTime timestamp;
   final MemoryUsage memoryUsage;
@@ -479,7 +479,7 @@ class MemoryUsageHistory {
   }
 }
 
-/// 鍐呭瓨棰勮璁剧疆妯″瀷
+/// Memory alert settings model
 class MemoryAlertSettings {
   final bool enabled;
   final double thresholdPercent;
@@ -524,16 +524,16 @@ class MemoryAlertSettings {
   }
 }
 
-/// 鍐呭瓨鐩戞帶鏈嶅姟
+/// Memory monitor service
 class MemoryMonitorService {
   final StreamController<MemoryUsage> _memoryUsageStreamController =
       StreamController<MemoryUsage>.broadcast();
   Timer? _monitorTimer;
 
-  /// 鑾峰彇鍐呭瓨浣跨敤鐘舵€?
+  /// Get memory usage status
   Future<MemoryUsage> getMemoryUsage({bool simulate = false}) async {
     if (simulate) {
-      // 妯℃嫙杩斿洖鍐呭瓨浣跨敤鐘舵€?
+      // Return simulated memory usage
       return MemoryUsage(
         totalMemory: 16 * 1024 * 1024 * 1024, // 16GB
         availableMemory: 8 * 1024 * 1024 * 1024, // 8GB
@@ -547,7 +547,7 @@ class MemoryMonitorService {
       );
     }
     try {
-      // 浣跨敤 WMI 鏌ヨ鑾峰彇鍐呭瓨浣跨敤鐘舵€?
+      // Use WMI query to get memory usage
       final result = await Process.run(
         'wmic',
         [
@@ -571,7 +571,7 @@ class MemoryMonitorService {
           }
         }
 
-        // 杞崲涓哄瓧鑺傚崟浣?
+        // Convert to byte units
         final totalPhysical =
             int.parse(stats['TotalVisibleMemorySize'] ?? '0') * 1024;
         final availablePhysical =
@@ -582,13 +582,13 @@ class MemoryMonitorService {
         final freeVirtual = int.parse(stats['FreeVirtualMemory'] ?? '0') * 1024;
         final usedVirtual = totalVirtual - freeVirtual;
 
-        // 璁＄畻浣跨敤鐜?
+        // Calculate usage percentage
         final memoryUsagePercent =
             totalPhysical > 0 ? (usedMemory / totalPhysical) * 100 : 0.0;
         final swapUsagePercent =
             totalVirtual > 0 ? (usedVirtual / totalVirtual) * 100 : 0.0;
 
-        // 鑾峰彇缂撳瓨鍜岀紦鍐插尯鍐呭瓨锛堜娇鐢╯ysteminfo鍛戒护锛?
+        // Get cached and buffer memory (using systeminfo command)
         final systemInfoResult = await Process.run(
           'systeminfo',
           [],
@@ -600,14 +600,14 @@ class MemoryMonitorService {
 
         if (systemInfoResult.exitCode == 0) {
           final systemInfoOutput = systemInfoResult.stdout.toString();
-          // 鎻愬彇缂撳瓨鍐呭瓨淇℃伅
+          // Extract cached memory info
           final cachedMatch =
               RegExp(r'Cached Memory:\s+(\d+) MB').firstMatch(systemInfoOutput);
           if (cachedMatch != null) {
             cachedMemory = int.parse(cachedMatch.group(1) ?? '0') * 1024 * 1024;
           }
 
-          // 缂撳啿鍖哄唴瀛橀€氬父鍖呭惈鍦ㄧ紦瀛樹腑锛岃繖閲岀畝鍖栧鐞?
+          // Buffer memory usually included in cache, simplified here
           bufferMemory = 0;
         }
 
@@ -624,11 +624,11 @@ class MemoryMonitorService {
         );
       }
     } catch (e) {
-      // 澶勭悊寮傚父
-      print('鑾峰彇鍐呭瓨浣跨敤鐘舵€佸け璐? $e');
+      // Handle exception
+      print('Failed to get memory usage: $e');
     }
 
-    // 杩斿洖榛樿鍊?
+    // Return default values
     return MemoryUsage(
       totalMemory: 0,
       availableMemory: 0,
@@ -642,17 +642,17 @@ class MemoryMonitorService {
     );
   }
 
-  /// 鑾峰彇鍐呭瓨璇︾粏淇℃伅
+  /// Get memory details information
   Future<MemoryDetails> getMemoryDetails({bool simulate = false}) async {
     if (simulate) {
-      // 妯℃嫙杩斿洖鍐呭瓨璇︾粏淇℃伅锛屼娇鐢ㄥ父閲忓€煎噺灏戝璞″垱寤?
+      // Return simulated memory details, use constants to reduce object creation
       return MemoryDetails(
         modules: [
           MemoryModule(
             manufacturer: 'Kingston',
             partNumber: 'KVR2666D4/8G',
             serialNumber: '123456789',
-            capacity: 8589934592, // 8GB锛堢洿鎺ヤ娇鐢ㄥ父閲忓€硷紝閬垮厤閲嶅璁＄畻锛?
+            capacity: 8589934592, // 8GB (use constant directly, avoid repeated calculation)
             speed: 2666,
             type: 'DDR4',
             formFactor: 'DIMM',
@@ -687,7 +687,7 @@ class MemoryMonitorService {
         virtualMemory: 4294967296, // 4GB
       );
     }
-    // 棰勫垱寤洪粯璁ゅ€硷紝閬垮厤閲嶅鍒涘缓瀵硅薄
+    // Pre-create default values to avoid repeated object creation
     final defaultPageFileSettings = PageFileSettings(
       driveLetter: 'C:',
       initialSize: 0,
@@ -707,7 +707,7 @@ class MemoryMonitorService {
     );
 
     try {
-      // 鑾峰彇鍐呭瓨妯″潡淇℃伅
+      // Get memory module info
       final modules = <MemoryModule>[];
       final memoryModuleResult = await Process.run(
         'wmic',
@@ -724,7 +724,7 @@ class MemoryMonitorService {
         final moduleOutput = memoryModuleResult.stdout.toString();
         final moduleLines = moduleOutput.split('\n');
 
-        // 璺宠繃鏍囬琛?
+        // Skip header row
         for (int i = 1; i < moduleLines.length; i++) {
           final line = moduleLines[i].trim();
           if (line.isEmpty) continue;
@@ -750,14 +750,14 @@ class MemoryMonitorService {
                 formFactor: formFactor,
               ));
             } catch (e) {
-              // 璺宠繃瑙ｆ瀽澶辫触鐨勫唴瀛樻ā鍧?
+              // Skip failed memory module parsing
               continue;
             }
           }
         }
       }
 
-      // 鑾峰彇鍒嗛〉鏂囦欢璁剧疆
+      // Get page file settings
       PageFileSettings pageFileSettings = defaultPageFileSettings;
       final pageFileResult = await Process.run(
         'wmic',
@@ -790,22 +790,22 @@ class MemoryMonitorService {
                 initialSize: initialSize,
                 maximumSize: maximumSize,
                 isSystemManaged: initialSize == 0 && maximumSize == 0,
-                isAutomatic: true, // 绠€鍖栧鐞?
+                isAutomatic: true, // Simplified handling
               );
-              // 鍙彇绗竴涓垎椤垫枃浠惰缃?
+              // Only take first page file setting
               break;
             } catch (e) {
-              // 璺宠繃瑙ｆ瀽澶辫触鐨勫垎椤垫枃浠?
+              // Skip failed page file parsing
               continue;
             }
           }
         }
       }
 
-      // 鑾峰彇鐗╃悊鍐呭瓨鍜岃櫄鎷熷唴瀛樻€婚噺
+      // Get physical and virtual memory total
       final memoryUsage = await getMemoryUsage(simulate: simulate);
 
-      // 浣跨敤榛樿鎬ц兘璁℃暟鍣ㄥ€硷紙绠€鍖栧疄鐜帮級
+      // Use default performance counters (simplified implementation)
       final perfCounters = MemoryPerformanceCounters(
         pageFaultsPerSec: 0.0,
         availableBytes: memoryUsage.availableMemory.toDouble(),
@@ -824,10 +824,10 @@ class MemoryMonitorService {
         virtualMemory: memoryUsage.swapTotal,
       );
     } catch (e) {
-      // 澶勭悊寮傚父
-      print('鑾峰彇鍐呭瓨璇︾粏淇℃伅澶辫触: $e');
+      // Handle exception
+      print('Failed to get memory details: $e');
 
-      // 杩斿洖榛樿鍊硷紝浣跨敤棰勫垱寤虹殑瀵硅薄
+      // Return default values, use pre-created objects
       return MemoryDetails(
         modules: [],
         pageFileSettings: defaultPageFileSettings,
@@ -838,16 +838,16 @@ class MemoryMonitorService {
     }
   }
 
-  /// 鑾峰彇杩涚▼鍐呭瓨浣跨敤鍒楄〃
+  /// Get process memory usage list
   Future<List<ProcessMemoryUsage>> getProcessMemoryUsage(
       {bool simulate = false}) async {
     if (simulate) {
-      // 妯℃嫙杩斿洖杩涚▼鍐呭瓨浣跨敤鍒楄〃锛屼娇鐢ㄥ父閲忓€煎噺灏戝璞″垱寤?
+      // Return simulated process memory usage list, use constants to reduce object creation
       return [
         ProcessMemoryUsage(
           pid: 1234,
           processName: 'test.exe',
-          privateMemorySize: 1073741824, // 1GB锛堢洿鎺ヤ娇鐢ㄥ父閲忓€硷紝閬垮厤閲嶅璁＄畻锛?
+          privateMemorySize: 1073741824, // 1GB (use constant directly, avoid repeated calculation)
           workingSetSize: 536870912, // 512MB
           peakWorkingSetSize: 805306368, // 768MB
           pageFileSize: 268435456, // 256MB
@@ -866,7 +866,7 @@ class MemoryMonitorService {
     }
 
     try {
-      // 浣跨敤 WMI 鏌ヨ鑾峰彇杩涚▼鍐呭瓨浣跨敤鍒楄〃
+      // Use WMI query to get process memory usage list
       final result = await Process.run(
         'wmic',
         [
@@ -883,7 +883,7 @@ class MemoryMonitorService {
         final output = result.stdout.toString();
         final lines = output.split('\n');
 
-        // 璺宠繃鏍囬琛?
+        // Skip header row
         for (int i = 1; i < lines.length; i++) {
           final line = lines[i].trim();
           if (line.isEmpty) continue;
@@ -892,11 +892,11 @@ class MemoryMonitorService {
           if (parts.length >= 7) {
             try {
               final pid = int.tryParse(parts[1]) ?? 0;
-              // 璺宠繃鏃犳晥杩涚▼ ID
+              // Skip invalid process ID
               if (pid <= 0) continue;
 
               final processName = parts[2];
-              // 璺宠繃绌鸿繘绋嬪悕
+              // Skip empty process name
               if (processName.isEmpty) continue;
 
               final workingSetSize = int.tryParse(parts[3]) ?? 0;
@@ -915,7 +915,7 @@ class MemoryMonitorService {
                 peakPageFileSize: peakPageFileSize,
               ));
             } catch (e) {
-              // 璺宠繃瑙ｆ瀽澶辫触鐨勮繘绋?
+              // Skip failed process parsing
               continue;
             }
           }
@@ -923,13 +923,13 @@ class MemoryMonitorService {
       }
       return processMemoryList;
     } catch (e) {
-      // 澶勭悊寮傚父
-      print('鑾峰彇杩涚▼鍐呭瓨浣跨敤鍒楄〃澶辫触: $e');
+      // Handle exception
+      print('Failed to get process memory usage list: $e');
       return [];
     }
   }
 
-  /// 寮€濮嬪唴瀛樼洃鎺?
+  /// Start memory monitoring
   void startMonitoring({int interval = 1000}) {
     stopMonitoring();
     _monitorTimer =
@@ -938,91 +938,91 @@ class MemoryMonitorService {
         final usage = await getMemoryUsage();
         _memoryUsageStreamController.add(usage);
       } catch (e) {
-        // 澶勭悊鐩戞帶寮傚父
-        print('鍐呭瓨鐩戞帶寮傚父: $e');
+        // Handle monitoring exception
+        print('Memory monitoring error: $e');
       }
     });
   }
 
-  /// 鍋滄鍐呭瓨鐩戞帶
+  /// Stop memory monitoring
   void stopMonitoring() {
     _monitorTimer?.cancel();
     _monitorTimer = null;
   }
 
-  /// 鑾峰彇鍐呭瓨浣跨敤鐘舵€佹祦
+  /// Get memory usage stream
   Stream<MemoryUsage> get memoryUsageStream {
     return _memoryUsageStreamController.stream;
   }
 
-  /// 鍏抽棴娴佹帶鍒跺櫒
+  /// Close stream controller
   void dispose() {
     stopMonitoring();
     _memoryUsageStreamController.close();
   }
 }
 
-/// 鍐呭瓨娓呯悊鏈嶅姟
+/// Memory cleanup service
 class MemoryCleanupService {
-  /// 娓呯悊鍐呭瓨
+  /// Cleanup memory
   Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level,
       {bool simulate = false}) async {
     final startTime = DateTime.now();
     String message = '';
 
-    // 鍒涘缓 MemoryMonitorService 瀹炰緥
+    // Create MemoryMonitorService instance
     final memoryMonitor = MemoryMonitorService();
     try {
-      // 娓呯悊鍓嶈幏鍙栧唴瀛樼姸鎬?
+      // Get memory status before cleanup
       final beforeCleanup =
           await memoryMonitor.getMemoryUsage(simulate: simulate);
 
       if (simulate) {
-        // 妯℃嫙娓呯悊鎿嶄綔锛屼笉鎵ц瀹為檯绯荤粺鍛戒护
+        // Simulated cleanup operation, don't execute actual system commands
         switch (level) {
           case CleanupLevel.light:
-            message = '杞婚噺绾у唴瀛樻竻鐞嗗畬鎴愶紙妯℃嫙锛?';
+            message = 'Light level memory cleanup completed (simulated)';
             break;
           case CleanupLevel.medium:
-            message = '涓骇鍐呭瓨娓呯悊瀹屾垚锛堟ā鎷燂級';
+            message = 'Medium level memory cleanup completed (simulated)';
             break;
           case CleanupLevel.deep:
-            message = '娣卞害鍐呭瓨娓呯悊瀹屾垚锛堟ā鎷燂級';
+            message = 'Deep level memory cleanup completed (simulated)';
             break;
         }
-        // 妯℃嫙閲婃斁鍐呭瓨
+        // Simulate releasing memory
         await Future.delayed(const Duration(milliseconds: 100));
       } else {
-        // 鏍规嵁涓嶅悓绾у埆鎵ц娓呯悊鎿嶄綔
+        // Execute cleanup operation based on different levels
         switch (level) {
           case CleanupLevel.light:
-            // 杞婚噺绾ф竻鐞嗭細閲婃斁宸ヤ綔闆嗗唴瀛?
+            // Light level cleanup: release working set memory
             await Process.run(
               'rundll32.exe',
               ['advapi32.dll,ProcessIdleTasks'],
               runInShell: true,
             );
-            message = '杞婚噺绾у唴瀛樻竻鐞嗗畬鎴?';
+            message = 'Light level memory cleanup completed';
             break;
 
           case CleanupLevel.medium:
-            // 涓骇娓呯悊锛氶噴鏀惧伐浣滈泦鍐呭瓨 + 娓呯悊绯荤粺缂撳瓨
+            // Medium level cleanup: release working set memory + clean system cache
             await Process.run(
               'rundll32.exe',
               ['advapi32.dll,ProcessIdleTasks'],
               runInShell: true,
             );
-            // 浣跨敤 Disk Cleanup 娓呯悊绯荤粺缂撳瓨锛堢畝鍖栧鐞嗭級
+            // Use Disk Cleanup to clean system cache (simplified handling)
             await Process.run(
               'cleanmgr.exe',
               ['/sagerun:1'],
               runInShell: true,
             );
-            message = '涓骇鍐呭瓨娓呯悊瀹屾垚';
+            message = 'Medium level memory cleanup completed';
             break;
 
           case CleanupLevel.deep:
-            // 娣卞害娓呯悊锛氶噴鏀惧伐浣滈泦鍐呭瓨 + 娓呯悊绯荤粺缂撳瓨 + 浼樺寲铏氭嫙鍐呭瓨
+            // Deep level cleanup: release working set memory + clean system cache + optimize virtual memory
             await Process.run(
               'rundll32.exe',
               ['advapi32.dll,ProcessIdleTasks'],
@@ -1033,35 +1033,35 @@ class MemoryCleanupService {
               ['/sagerun:1'],
               runInShell: true,
             );
-            // 閲嶇疆铏氭嫙鍐呭瓨锛堢畝鍖栧鐞嗭級
+            // Reset virtual memory (simplified handling)
             await Process.run(
               'wmic',
               ['pagefile', 'set', 'InitialSize=0,MaximumSize=0'],
               runInShell: true,
             );
-            message = '娣卞害鍐呭瓨娓呯悊瀹屾垚';
+            message = 'Deep level memory cleanup completed';
             break;
         }
 
-        // 绛夊緟娓呯悊瀹屾垚
+        // Wait for cleanup to complete
         await Future.delayed(const Duration(seconds: 2));
       }
 
-      // 娓呯悊鍚庤幏鍙栧唴瀛樼姸鎬佹垨浣跨敤妯℃嫙鍊?
+      // Get memory status after cleanup or use simulated values
       MemoryUsage afterCleanup;
       if (simulate) {
-        // 妯℃嫙娓呯悊鍚庣殑鍐呭瓨鐘舵€?
+        // Simulated memory status after cleanup
         afterCleanup = MemoryUsage(
           totalMemory: beforeCleanup.totalMemory,
           availableMemory:
-              beforeCleanup.availableMemory + 500 * 1024 * 1024, // 妯℃嫙閲婃斁500MB鍐呭瓨
+              beforeCleanup.availableMemory + 500 * 1024 * 1024, // Simulate releasing 500MB memory
           usedMemory: beforeCleanup.usedMemory - 500 * 1024 * 1024,
           cachedMemory: beforeCleanup.cachedMemory,
           bufferMemory: beforeCleanup.bufferMemory,
           swapTotal: beforeCleanup.swapTotal,
           swapUsed: beforeCleanup.swapUsed,
           memoryUsagePercent:
-              beforeCleanup.memoryUsagePercent - 10, // 妯℃嫙浣跨敤鐜囦笅闄?0%
+              beforeCleanup.memoryUsagePercent - 10, // Simulate usage percentage drop by 10%
           swapUsagePercent: beforeCleanup.swapUsagePercent,
         );
       } else {
@@ -1069,7 +1069,7 @@ class MemoryCleanupService {
       }
       final endTime = DateTime.now();
 
-      // 璁＄畻閲婃斁鐨勫唴瀛?
+      // Calculate released memory
       final freedMemory =
           afterCleanup.availableMemory - beforeCleanup.availableMemory;
 
@@ -1090,46 +1090,46 @@ class MemoryCleanupService {
         freedMemory: 0,
         beforeCleanupAvailable: 0,
         afterCleanupAvailable: 0,
-        message: '鍐呭瓨娓呯悊澶辫触: $e',
+        message: 'Memory cleanup failed: $e',
         startTime: startTime,
         endTime: endTime,
         level: level,
       );
     } finally {
-      // 閲婃斁璧勬簮
+      // Release resources
       memoryMonitor.dispose();
     }
   }
 
-  /// 浼樺寲鍐呭瓨鍒嗛厤
+  /// Optimize memory allocation
   Future<MemoryOptimizationResult> optimizeMemoryAllocation(
       {bool simulate = false}) async {
     final startTime = DateTime.now();
     try {
       if (simulate) {
-        // 妯℃嫙浼樺寲鎿嶄綔锛屼笉鎵ц瀹為檯绯荤粺鍛戒护
+        // Simulated optimization operation, don't execute actual system commands
         await Future.delayed(const Duration(milliseconds: 100));
         return MemoryOptimizationResult(
           success: true,
-          optimizationType: '鍐呭瓨鍒嗛厤浼樺寲',
-          message: '鍐呭瓨鍒嗛厤浼樺寲瀹屾垚锛堟ā鎷燂級',
+          optimizationType: 'Memory allocation optimization',
+          message: 'Memory allocation optimization completed (simulated)',
           changesMade: [
-            '璁剧疆铏氭嫙鍐呭瓨鍒濆澶у皬涓?024MB',
-            '璁剧疆铏氭嫙鍐呭瓨鏈€澶уぇ灏忎负4096MB',
-            '鍚敤浜嗙鐢ㄥ垎椤靛埌鎵ц鏂囦欢閫夐」'
+            'Set virtual memory initial size to 2048MB',
+            'Set virtual memory maximum size to 4096MB',
+            'Enabled disable paging to executive file option'
           ],
           startTime: startTime,
           endTime: DateTime.now(),
         );
       } else {
-        // 浼樺寲铏氭嫙鍐呭瓨璁剧疆
+        // Optimize virtual memory settings
         await Process.run(
           'wmic',
           ['pagefile', 'set', 'InitialSize=1024,MaximumSize=4096'],
           runInShell: true,
         );
 
-        // 浼樺寲绯荤粺鍐呭瓨绠＄悊
+        // Optimize system memory management
         await Process.run(
           'reg add',
           [
@@ -1147,12 +1147,12 @@ class MemoryCleanupService {
 
         return MemoryOptimizationResult(
           success: true,
-          optimizationType: '鍐呭瓨鍒嗛厤浼樺寲',
-          message: '鍐呭瓨鍒嗛厤浼樺寲瀹屾垚',
+          optimizationType: 'Memory allocation optimization',
+          message: 'Memory allocation optimization completed',
           changesMade: [
-            '璁剧疆铏氭嫙鍐呭瓨鍒濆澶у皬涓?024MB',
-            '璁剧疆铏氭嫙鍐呭瓨鏈€澶уぇ灏忎负4096MB',
-            '鍚敤浜嗙鐢ㄥ垎椤靛埌鎵ц鏂囦欢閫夐」'
+            'Set virtual memory initial size to 1024MB',
+            'Set virtual memory maximum size to 4096MB',
+            'Enabled disable paging to executive file option'
           ],
           startTime: startTime,
           endTime: DateTime.now(),
@@ -1161,8 +1161,8 @@ class MemoryCleanupService {
     } catch (e) {
       return MemoryOptimizationResult(
         success: false,
-        optimizationType: '鍐呭瓨鍒嗛厤浼樺寲',
-        message: '鍐呭瓨鍒嗛厤浼樺寲澶辫触: $e',
+        optimizationType: 'Memory allocation optimization',
+        message: 'Memory allocation optimization failed: $e',
         changesMade: [],
         startTime: startTime,
         endTime: DateTime.now(),
@@ -1170,24 +1170,24 @@ class MemoryCleanupService {
     }
   }
 
-  /// 鏁寸悊鍐呭瓨纰庣墖
+  /// Defragment memory
   Future<MemoryDefragResult> defragMemory({bool simulate = false}) async {
     final startTime = DateTime.now();
     try {
       if (simulate) {
-        // 妯℃嫙纰庣墖鏁寸悊鎿嶄綔锛屼笉鎵ц瀹為檯绯荤粺鍛戒护
+        // Simulated defragmentation operation, don't execute actual system commands
         await Future.delayed(const Duration(milliseconds: 100));
         return MemoryDefragResult(
           success: true,
-          fragmentedMemoryBefore: 300, // 妯℃嫙鏁寸悊鍓嶇鐗囧唴瀛?
-          fragmentedMemoryAfter: 50, // 妯℃嫙鏁寸悊鍚庣鐗囧唴瀛?
-          defragmentedMemory: 250, // 妯℃嫙鏁寸悊鐨勭鐗囧唴瀛?
-          message: '鍐呭瓨纰庣墖鏁寸悊瀹屾垚锛堟ā鎷燂級',
+          fragmentedMemoryBefore: 300, // Simulated fragmented memory before defrag
+          fragmentedMemoryAfter: 50, // Simulated fragmented memory after defrag
+          defragmentedMemory: 250, // Simulated defragmented memory
+          message: 'Memory defragmentation completed (simulated)',
           startTime: startTime,
           endTime: DateTime.now(),
         );
       } else {
-        // 浣跨敤 Windows 鍐呯疆鐨勭鐗囨暣鐞嗗伐鍏?
+        // Use Windows built-in defragmentation tool
         await Process.run(
           'defrag.exe',
           ['C:', '/O', '/U'],
@@ -1196,10 +1196,10 @@ class MemoryCleanupService {
 
         return MemoryDefragResult(
           success: true,
-          fragmentedMemoryBefore: 0, // 绠€鍖栧疄鐜帮紝瀹為檯搴旇幏鍙栨暣鐞嗗墠纰庣墖鐜?
-          fragmentedMemoryAfter: 0, // 绠€鍖栧疄鐜帮紝瀹為檯搴旇幏鍙栨暣鐞嗗悗纰庣墖鐜?
-          defragmentedMemory: 0, // 绠€鍖栧疄鐜?
-          message: '鍐呭瓨纰庣墖鏁寸悊瀹屾垚',
+          fragmentedMemoryBefore: 0, // Simplified implementation, should get fragmentation rate before defrag
+          fragmentedMemoryAfter: 0, // Simplified implementation, should get fragmentation rate after defrag
+          defragmentedMemory: 0, // Simplified implementation
+          message: 'Memory defragmentation completed',
           startTime: startTime,
           endTime: DateTime.now(),
         );
@@ -1210,27 +1210,27 @@ class MemoryCleanupService {
         fragmentedMemoryBefore: 0,
         fragmentedMemoryAfter: 0,
         defragmentedMemory: 0,
-        message: '鍐呭瓨纰庣墖鏁寸悊澶辫触: $e',
+        message: 'Memory defragmentation failed: $e',
         startTime: startTime,
         endTime: DateTime.now(),
       );
     }
   }
 
-  /// 璁剧疆瀹氭椂娓呯悊
+  /// Set scheduled cleanup
   Future<void> setScheduledCleanup(ScheduledCleanupSettings settings) async {
-    // 浣跨敤 Windows 浠诲姟璁″垝绋嬪簭鍒涘缓瀹氭椂浠诲姟
+    // Use Windows Task Scheduler to create scheduled task
     try {
       final taskName = 'MemoryCleanupScheduledTask';
       final interval = settings.intervalMinutes;
       final levelArg = settings.level.toString().split('.').last;
       final excluded = settings.excludedProcesses.join(';');
 
-      // 鍒犻櫎鍚屽悕浠诲姟锛堣嫢瀛樺湪锛?
+      // Delete task with same name if exists
       await Process.run('schtasks', ['/Delete', '/TN', taskName, '/F'],
           runInShell: true);
 
-      // 鍒涘缓鏂颁换鍔?
+      // Create new task
       final args = [
         '/Create',
         '/TN',
@@ -1252,14 +1252,14 @@ class MemoryCleanupService {
       if (result.exitCode != 0) {
         throw CustomError(
           type: ErrorType.systemApi,
-          message: '鎵ц鍐呭瓨娓呯悊澶辫触',
+          message: 'Failed to execute memory cleanup',
           details: result.stderr,
           location: 'MemoryCleaner.cleanupMemory',
-          solution: '璇锋鏌ョ郴缁熸潈闄愭垨鍏抽棴鍗犵敤鍐呭瓨鐨勮繘绋?',
+          solution: 'Please check system permissions or close processes that are using memory',
         );
       }
 
-      // 鑻ュ惎鐢ㄤ笖闈炲紑鏈哄惎鍔紝鍐嶅垱寤哄紑鏈鸿Е鍙戝櫒
+      // If enabled and not startup trigger, also create startup trigger
       if (settings.enabled && !settings.runAtStartup) {
         await Process.run(
           'schtasks',
@@ -1279,15 +1279,15 @@ class MemoryCleanupService {
         );
       }
 
-      print('瀹氭椂娓呯悊浠诲姟宸茶缃? ${settings.toString()}');
+      print('Scheduled cleanup task has been set: ${settings.toString()}');
     } catch (e) {
-      print('璁剧疆瀹氭椂娓呯悊澶辫触: $e');
+      print('Failed to set scheduled cleanup: $e');
     }
   }
 
-  /// 鑾峰彇瀹氭椂娓呯悊璁剧疆
+  /// Get scheduled cleanup settings
   Future<ScheduledCleanupSettings> getScheduledCleanupSettings() async {
-    // 杩斿洖榛樿璁剧疆锛堢畝鍖栧疄鐜帮級
+    // Return default settings (simplified implementation)
     return ScheduledCleanupSettings(
       enabled: false,
       intervalMinutes: 60,
@@ -1298,35 +1298,35 @@ class MemoryCleanupService {
     );
   }
 
-  /// 鑾峰彇鍐呭瓨娓呯悊鍘嗗彶璁板綍
+  /// Get memory cleanup history
   Future<List<MemoryCleanupResult>> getCleanupHistory({int limit = 10}) async {
-    // 杩斿洖绌哄垪琛紙绠€鍖栧疄鐜帮級
+    // Return empty list (simplified implementation)
     return [];
   }
 }
 
-/// 鍐呭瓨浼樺寲鏈嶅姟
+/// Memory optimizer service
 class MemoryOptimizerService {
-  /// 浼樺寲鍚姩椤?
+  /// Optimize startup items
   Future<MemoryOptimizationResult> optimizeStartupItems() async {
     final startTime = DateTime.now();
     try {
-      // 绂佺敤涓嶅繀瑕佺殑鍚姩绋嬪簭锛堢畝鍖栧疄鐜帮級
-      // 瀹為檯搴旇鍙栧惎鍔ㄩ」鍒楄〃骞堕€夋嫨鎬х鐢?
+      // Disable unnecessary startup programs (simplified implementation)
+      // Should actually read startup item list and selectively disable
 
       return MemoryOptimizationResult(
         success: true,
-        optimizationType: '鍚姩椤逛紭鍖?',
-        message: '鍚姩椤逛紭鍖栧畬鎴?',
-        changesMade: ['绂佺敤浜嗕笉蹇呰鐨勫惎鍔ㄧ▼搴?'],
+        optimizationType: 'Startup item optimization',
+        message: 'Startup item optimization completed',
+        changesMade: ['Disabled unnecessary startup programs'],
         startTime: startTime,
         endTime: DateTime.now(),
       );
     } catch (e) {
       return MemoryOptimizationResult(
         success: false,
-        optimizationType: '鍚姩椤逛紭鍖?',
-        message: '鍚姩椤逛紭鍖栧け璐? $e',
+        optimizationType: 'Startup item optimization',
+        message: 'Startup item optimization failed: $e',
         changesMade: [],
         startTime: startTime,
         endTime: DateTime.now(),
@@ -1334,26 +1334,26 @@ class MemoryOptimizerService {
     }
   }
 
-  /// 浼樺寲绯荤粺鏈嶅姟
+  /// Optimize system services
   Future<MemoryOptimizationResult> optimizeServices() async {
     final startTime = DateTime.now();
     try {
-      // 绂佺敤涓嶅繀瑕佺殑绯荤粺鏈嶅姟锛堢畝鍖栧疄鐜帮級
-      // 瀹為檯搴旇鍙栨湇鍔″垪琛ㄥ苟閫夋嫨鎬х鐢?
+      // Disable unnecessary system services (simplified implementation)
+      // Should actually read service list and selectively disable
 
       return MemoryOptimizationResult(
         success: true,
-        optimizationType: '绯荤粺鏈嶅姟浼樺寲',
-        message: '绯荤粺鏈嶅姟浼樺寲瀹屾垚',
-        changesMade: ['绂佺敤浜嗕笉蹇呰鐨勭郴缁熸湇鍔?'],
+        optimizationType: 'System service optimization',
+        message: 'System service optimization completed',
+        changesMade: ['Disabled unnecessary system services'],
         startTime: startTime,
         endTime: DateTime.now(),
       );
     } catch (e) {
       return MemoryOptimizationResult(
         success: false,
-        optimizationType: '绯荤粺鏈嶅姟浼樺寲',
-        message: '绯荤粺鏈嶅姟浼樺寲澶辫触: $e',
+        optimizationType: 'System service optimization',
+        message: 'System service optimization failed: $e',
         changesMade: [],
         startTime: startTime,
         endTime: DateTime.now(),
@@ -1361,10 +1361,14 @@ class MemoryOptimizerService {
     }
   }
 
-  /// 鑾峰彇浼樺寲寤鸿
+  /// Get optimization recommendations
   Future<List<String>> getOptimizationRecommendations() async {
-    // 杩斿洖榛樿浼樺寲寤鸿锛堢畝鍖栧疄鐜帮級
-    return ['寤鸿澧炲姞鐗╃悊鍐呭瓨瀹归噺', '寤鸿绂佺敤涓嶅繀瑕佺殑鍚姩绋嬪簭', '寤鸿瀹氭湡娓呯悊绯荤粺缂撳瓨', '寤鸿璋冩暣铏氭嫙鍐呭瓨璁剧疆'];
+    // Return default optimization recommendations (simplified implementation)
+    return [
+      'Recommend increasing physical memory capacity',
+      'Recommend disabling unnecessary startup programs',
+      'Recommend regularly cleaning system cache',
+      'Recommend adjusting virtual memory settings'
+    ];
   }
 }
-
