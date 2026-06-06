@@ -49,17 +49,17 @@ class MyApp extends StatelessWidget {
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
           final themeMode = settingsProvider.settings.themeMode;
-          AppThemeMode appThemeMode;
+          ThemeMode appThemeMode;
           switch (themeMode) {
             case 'light':
-              appThemeMode = AppThemeMode.light;
+              appThemeMode = ThemeMode.light;
               break;
             case 'dark':
-              appThemeMode = AppThemeMode.dark;
+              appThemeMode = ThemeMode.dark;
               break;
             case 'system':
             default:
-              appThemeMode = AppThemeMode.light;
+              appThemeMode = ThemeMode.system;
               break;
           }
           return MaterialApp(
@@ -67,9 +67,7 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.getThemeData(AppThemeMode.light),
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
-            themeMode: appThemeMode == AppThemeMode.light
-                ? ThemeMode.light
-                : ThemeMode.dark,
+            themeMode: appThemeMode,
             home: const MainScreen(),
           );
         },

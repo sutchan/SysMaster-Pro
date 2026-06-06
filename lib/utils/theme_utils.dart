@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 enum AppThemeMode {
   light,
   dark,
+  system,
 }
 
 // 应用主题配置类
@@ -34,7 +35,7 @@ class AppTheme {
   // 字体颜色
   static const String fontFamily = 'Segoe UI, Arial, sans-serif';
 
-  // 根据主题模式获取对应的主观数据
+  // 根据主题模式获取对应的主题数据
   static ThemeData getThemeData(AppThemeMode themeMode) {
     final isDark = themeMode == AppThemeMode.dark;
     return ThemeData(
