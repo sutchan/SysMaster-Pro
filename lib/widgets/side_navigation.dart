@@ -1,7 +1,9 @@
 // lib/widgets/side_navigation.dart v1.4.0
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../utils/theme_utils.dart';
 import '../models/settings.dart';
+import '../providers/settings_provider.dart';
 
 class SideNavigation extends StatefulWidget {
   final int selectedIndex;
@@ -24,17 +26,11 @@ class _SideNavigationState extends State<SideNavigation> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    List<NavigationItem> navigationItems = [
-      NavigationItem(id: 'dashboard', title: 'Dashboard', icon: 'dashboard', route: '/dashboard', order: 1, visible: true),
-      NavigationItem(id: 'system-info', title: 'System Info', icon: 'computer', route: '/system-info', order: 2, visible: true),
-      NavigationItem(id: 'memory-optimizer', title: 'Memory Optimizer', icon: 'memory', route: '/memory-optimizer', order: 3, visible: true),
-      NavigationItem(id: 'disk-analyzer', title: 'Disk Analyzer', icon: 'storage', route: '/disk-analyzer', order: 4, visible: true),
-      NavigationItem(id: 'c-drive-cleaner', title: 'C Drive Cleaner', icon: 'cleaning_services', route: '/c-drive-cleaner', order: 5, visible: true),
-      NavigationItem(id: 'process-manager', title: 'Process Manager', icon: 'process', route: '/process-manager', order: 6, visible: true),
-      NavigationItem(id: 'system-cleanup', title: 'System Cleanup', icon: 'cleaning_services', route: '/system-cleanup', order: 7, visible: true),
-      NavigationItem(id: 'network-monitor', title: 'Network Monitor', icon: 'network', route: '/network-monitor', order: 8, visible: true),
-      NavigationItem(id: 'system-optimization', title: 'System Optimization', icon: 'tune', route: '/system-optimization', order: 9, visible: true),
-    ];
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final navigationItems = settingsProvider.settings.navigationItems
+        .where((item) => item.visible)
+        .toList()
+      ..sort((a, b) => a.order.compareTo(b.order));
 
     final navWidth = _isCollapsed ? 60.0 : 240.0;
 
@@ -74,9 +70,7 @@ class _SideNavigationState extends State<SideNavigation> {
                   _buildNavItem(
                     context,
                     i,
-                    navigationItems[i].title,
-                    _getIconForRoute(navigationItems[i].route),
-                    navigationItems[i].route,
+                    navigationItems[i],
                   ),
               ],
             ),
@@ -86,35 +80,35 @@ class _SideNavigationState extends State<SideNavigation> {
     );
   }
 
-  IconData _getIconForRoute(String route) {
-    switch (route) {
-      case '/dashboard':
+  IconData _getIconForRoute(String iconName) {
+    switch (iconName) {
+      case 'dashboard':
         return Icons.dashboard;
-      case '/performance-monitor':
+      case 'monitoring':
         return Icons.bar_chart;
-      case '/process-manager':
+      case 'process':
         return Icons.sync;
-      case '/memory-optimizer':
+      case 'memory':
         return Icons.memory;
-      case '/disk-management':
+      case 'disk':
         return Icons.storage;
-      case '/network-monitor':
+      case 'network':
         return Icons.network_check;
-      case '/startup-manager':
+      case 'startup':
         return Icons.arrow_right_alt;
-      case '/system-optimization':
+      case 'system':
         return Icons.auto_fix_high;
-      case '/performance-optimizer':
+      case 'performance':
         return Icons.build;
-      case '/cleanup-history':
+      case 'history':
         return Icons.history;
-      case '/c-drive-cleaner':
+      case 'cleaning_services':
         return Icons.cleaning_services;
-      case '/log-viewer':
+      case 'log':
         return Icons.description;
-      case '/settings':
+      case 'settings':
         return Icons.settings;
-      case '/about':
+      case 'about':
         return Icons.info;
       default:
         return Icons.help_outline;
@@ -124,12 +118,11 @@ class _SideNavigationState extends State<SideNavigation> {
   Widget _buildNavItem(
     BuildContext context,
     int index,
-    String title,
-    IconData icon,
-    String route,
+    NavigationItem item,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelected = widget.selectedIndex == index;
+    final icon = _getIconForRoute(item.icon);
     return GestureDetector(
       onTap: () => widget.onItemSelected(index),
       child: Container(
@@ -154,7 +147,7 @@ class _SideNavigationState extends State<SideNavigation> {
             if (!_isCollapsed) const SizedBox(width: 12),
             if (!_isCollapsed)
               Text(
-                title,
+                item.title,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
