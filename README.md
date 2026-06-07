@@ -1,180 +1,159 @@
 # SysMaster-Pro
 
-**Last Updated**: 2026-05-05
-**Version**: v1.4.0
-**Status**: In Development
-**License**: MIT
-
-## Project Overview
-
-SysMaster-Pro is a professional Windows system performance and optimization tool built with Flutter. It provides comprehensive system monitoring, memory cleanup, disk management, process management, network monitoring, and system optimization features with a modern Material Design 3 UI.
-
-## Key Features
-
-### Performance Monitoring
-- **Real-time Performance Monitoring**: CPU, memory, disk, and network resource monitoring with configurable update intervals
-- **Performance History**: System resource usage trend visualization with multiple chart types (line charts, heatmaps)
-- **Performance Alerts**: Configurable performance threshold alerts with sound and notification support
-- **Performance Reports**: Generate system performance analysis reports with export to multiple formats
-
-### System Cleanup
-- **Smart Memory Cleanup**: One-click system memory release, optimize system responsiveness with auto cleanup support
-- **Deep Disk Cleanup**: Clean temporary files, cache files, log files, and junk files with customizable cleanup rules
-- **Startup Manager**: Manage system startup items, disable unwanted autostart programs to optimize boot speed
-- **Process Manager**: View and manage system processes with ability to end processes and view process details
-
-### System Optimization
-- **System Service Optimization**: Optimize system service configurations, disable unnecessary services to improve performance
-- **Network Optimization**: Network adapter and performance optimization with support for multiple network environments
-- **Disk Space Analysis**: Visualize disk space usage, quickly locate large files and folders
-- **System Information**: Detailed system configuration and hardware information with export support
-
-### Maintenance Features
-- **Scheduled Tasks**: Configurable system maintenance scheduled tasks with multiple trigger conditions
-- **Maintenance Records**: Maintenance operation result records with history viewing support
-- **Log Management**: System log viewing and management with log filtering and search
-
-## Technical Stack
-
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Framework** | Flutter | 3.x |
-| **Language** | Dart | 3.x |
-| **Target Platform** | Windows | 10/11 |
-| **State Management** | Provider | 6.x |
-| **UI Design** | Material Design 3 | - |
-| **Charts** | fl_chart | 1.1.x |
-| **Data Storage** | shared_preferences | 2.x |
-| **Process Management** | process_run | 1.2.x |
-| **Window Management** | window_manager | 0.4.x |
-
-## Project Structure
-
-```
-├─ assets/           # Asset directory
-│  ├─ fonts/        # Font resources
-│  ├─ icons/         # Icon resources (SVG/PNG)
-│  └─ images/        # Image resources
-├─ data/             # Data storage directory
-├─ docs/             # Project documentation
-│  ├─ architecture/   # Architecture documents
-│  ├─ features/       # Feature module documents
-│  ├─ development/   # Development guides
-│  ├─ testing/       # Testing documents
-│  ├─ user-guide/    # User guides
-│  └─ operations/     # Operations documents
-├─ lib/               # Main source code
-│  ├─ main.dart      # Application entry point
-│  ├─ l10n/          # Internationalization
-│  ├─ models/        # Data models
-│  │  └─ process/    # Process-related models
-│  ├─ modules/       # Core function modules
-│  ├─ providers/     # State management (Provider)
-│  ├─ screens/       # Page components
-│  ├─ services/      # Service layer (business logic)
-│  │  ├─ file/       # File operation services
-│  │  ├─ system/     # System services
-│  │  ├─ network/    # Network services
-│  │  └─ storage/    # Storage services
-│  ├─ utils/         # Utility classes and helpers
-│  └─ widgets/       # Common UI components
-├─ openspec/         # Project specification documents
-├─ scripts/          # Script files
-├─ test/             # Test code
-│  ├─ integration/   # Integration tests
-│  └─ modules/       # Module tests
-├─ .gitattributes    # Git attributes
-├─ .metadata         # Flutter project metadata
-├─ AGENTS.md         # Agent configuration
-├─ BUILD_INSTRUCTIONS.md # Build instructions
-├─ LICENSE           # License file
-├─ README.md         # Project documentation
-├─ pubspec.yaml      # Project dependencies
-└─ CHANGELOG.md      # Version changelog
-```
-
-## Installation
-
-### System Requirements
-
-- **OS**: Windows 10/11 (64-bit)
-- **.NET Framework**: 4.8 or higher
-- **Memory**: At least 4GB RAM
-- **Disk Space**: At least 100MB available disk space
-- **CPU**: Processor supporting SSE2 instruction set
-
-### Development Setup
-
-1. **Install Flutter SDK**
-
-   ```bash
-   # Download Flutter SDK 3.x from https://flutter.dev
-   # Extract to a suitable directory (e.g., c:\flutter)
-   # Add Flutter bin to system PATH
-   ```
-
-2. **Install Development Tools**
-
-   - **Visual Studio Code**: Install Flutter and Dart extensions
-   - **Visual Studio 2022**: Install "Desktop development with C++" workload
-
-3. **Clone Repository**
-
-   ```bash
-   git clone https://github.com/sutchan/SysMaster-Pro.git
-   cd SysMaster-Pro
-   ```
-
-4. **Install Dependencies**
-
-   ```bash
-   flutter pub get
-   ```
-
-### Build and Run
-
-```bash
-# Run Windows version
-flutter run -d windows
-
-# Build release version
-flutter build windows --release
-```
-
-## Code Standards
-
-- Follow [Dart Style Guide](https://dart.dev/guides/language/effective-dart)
-- Run `flutter format .` to format code
-- Run `flutter analyze` to analyze code
-- Core module test coverage target: > 85%
-
-## Contributing
-
-We welcome community contributions. Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature-name`
-3. Make your changes and add tests
-4. Run tests: `flutter test`
-5. Format code: `flutter format .`
-6. Analyze code: `flutter analyze`
-7. Commit your changes
-8. Push to your fork and create a Pull Request
-
-## License
-
-SysMaster-Pro is licensed under the MIT License. See [LICENSE](LICENSE) for details.
-
-## Version History
-
-See [CHANGELOG.md](CHANGELOG.md) for detailed version history.
-
-## Contact
-
-- **Project URL**: [GitHub](https://github.com/sutchan/SysMaster-Pro)
-- **Issues**: [GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)
-- **Developer**: Sut
+**最后更新**: 2026-06-07
+**版本**: v1.4.0
+**状态**: 开发中
+**许可证**: MIT
 
 ---
 
-**SysMaster-Pro** - Make your Windows system more efficient and stable!
+## 简介
+
+SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供全面的系统监控、内存清理、磁盘管理、进程管理、网络监控和系统优化功能。界面简洁美观，操作便捷高效。
+
+---
+
+## 主要功能
+
+### 性能监控
+- 实时监控 CPU、内存、磁盘和网络的使用情况
+- 查看系统资源使用趋势图表
+- 设置性能阈值告警，支持声音和通知提醒
+- 生成系统性能分析报告
+
+### 系统清理
+- 一键释放内存，优化系统响应速度
+- 清理临时文件、缓存文件、日志文件和垃圾文件
+- 支持自定义清理规则
+- 自动清理功能，可设置内存阈值
+
+### 进程与启动项管理
+- 查看和管理系统进程
+- 管理开机自启动程序
+- 禁用不需要的启动项，加快系统启动速度
+- 结束进程（需谨慎操作）
+
+### 磁盘管理
+- 可视化磁盘空间使用情况
+- 快速定位占用空间大的文件和文件夹
+- 重复文件检测
+- 大文件扫描和清理建议
+
+### 网络监控
+- 实时监控网络连接状态
+- 按应用程序查看网络使用情况
+- 下载/上传速度监控
+- 网络诊断工具
+
+### 系统优化
+- 系统服务优化建议
+- 网络适配器优化
+- 虚拟内存优化
+- 一键全面优化
+
+### 计划任务
+- 创建定时执行的系统维护任务
+- 多种触发条件支持（每天、每周、每月等）
+- 维护任务执行记录查看
+
+### 日志管理
+- 系统日志查看和管理
+- 日志筛选和搜索
+- 日志导出功能
+
+---
+
+## 系统要求
+
+| 项目 | 要求 |
+|------|------|
+| 操作系统 | Windows 10/11 (64位) |
+| 内存 | 至少 4GB RAM |
+| 磁盘空间 | 至少 100MB 可用空间 |
+| 其他 | 支持 SSE2 指令集的处理器 |
+
+---
+
+## 快速开始
+
+### 运行应用
+
+1. 从 [GitHub Releases](https://github.com/sutchan/SysMaster-Pro/releases) 下载最新版本
+2. 解压到任意目录
+3. 双击 `SysMaster-Pro.exe` 运行
+
+### 构建开发版本
+
+如果您想从源码构建：
+
+```bash
+# 1. 克隆项目
+git clone https://github.com/sutchan/SysMaster-Pro.git
+cd SysMaster-Pro
+
+# 2. 安装依赖
+flutter pub get
+
+# 3. 运行应用
+flutter run -d windows
+```
+
+---
+
+## 界面预览
+
+| 页面 | 说明 |
+|------|------|
+| 仪表盘 | 系统状态总览，核心指标一目了然 |
+| 性能监控 | 实时性能数据，支持历史趋势查看 |
+| 内存清理 | 一键释放内存，多种清理级别可选 |
+| 磁盘分析 | 磁盘空间可视化，快速定位大文件 |
+| 进程管理 | 查看和管理运行中的进程 |
+| 启动项管理 | 管理开机自启动程序 |
+| 网络监控 | 监控网络连接和流量 |
+| 计划任务 | 创建和管理定时维护任务 |
+| 日志管理 | 查看系统日志和操作记录 |
+| 设置 | 自定义应用外观和行为 |
+
+---
+
+## 功能亮点
+
+- **一键优化**: 单击按钮即可执行全面的系统优化
+- **智能清理**: 自动识别可清理的文件，释放磁盘空间
+- **实时监控**: 持续监控系统状态，及时发现和处理问题
+- **定时维护**: 设置自动执行的任务，保持系统最佳状态
+- **简洁界面**: 现代化 UI 设计，操作直观简便
+
+---
+
+## 常见问题
+
+### Q: 内存清理安全吗？
+A: 是的。内存清理功能只会释放已分配但可回收的内存，不会影响正在运行的程序。
+
+### Q: 结束进程会有什么后果？
+A: 结束系统关键进程可能导致系统不稳定。请仅结束您确认安全的进程。
+
+### Q: 如何禁用开机自启动？
+A: 在"启动项管理"页面，找到要禁用的程序，将开关关闭即可。
+
+### Q: 误删了文件怎么办？
+A: 被删除的文件会进入回收站，可以从回收站恢复。
+
+---
+
+## 版本历史
+
+详见 [CHANGELOG.md](CHANGELOG.md)
+
+---
+
+## 反馈与支持
+
+- 问题反馈: [GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)
+- 项目地址: [GitHub](https://github.com/sutchan/SysMaster-Pro)
+
+---
+
+**SysMaster-Pro** - 让您的 Windows 系统更高效、更稳定！
