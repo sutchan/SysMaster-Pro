@@ -3,343 +3,481 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SysMaster-Pro UI Prototype v1.4.0</title>
+    <title>SysMaster-Pro 完整原型设计 v2.0</title>
     <style>
         /* ========== 基础样式 ========== */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
         }
 
-        body {
-            background: #f5f5f5;
-            color: #333333;
-            line-height: 1.5;
-        }
-
-        /* ========== 颜色规范 ========== */
-        /* 主色调 */
         :root {
-            --primary-color: #3498db;
-            --primary-dark: #2980b9;
-            --primary-light: #5dade2;
+            /* 亮色模式 */
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --primary-alpha: rgba(79, 70, 229, 0.1);
             
-            /* 辅助色 */
-            --success-color: #27ae60;
-            --warning-color: #f39c12;
-            --error-color: #e74c3c;
-            --info-color: #3498db;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --info-color: #3b82f6;
             
-            /* 中性色 */
-            --bg-color: #f5f5f5;
-            --card-color: #ffffff;
-            --border-color: #e0e0e0;
-            --text-primary: #333333;
-            --text-secondary: #666666;
-            --text-disabled: #999999;
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
             
-            /* 间距 */
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-disabled: #94a3b8;
+            
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            
             --spacing-xs: 4px;
             --spacing-sm: 8px;
             --spacing-md: 16px;
             --spacing-lg: 24px;
             --spacing-xl: 32px;
             
-            /* 布局 */
-            --header-height: 60px;
-            --sidebar-width: 200px;
-            --footer-height: 40px;
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            
+            --header-height: 64px;
+            --sidebar-width: 240px;
+            --sidebar-collapsed: 72px;
+            
+            --transition-fast: 150ms;
+            --transition-normal: 200ms;
+            --transition-slow: 300ms;
         }
 
-        /* ========== 容器布局 ========== */
-        .prototype-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: var(--spacing-lg);
+        /* 深色模式 */
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-disabled: #64748b;
+            
+            --border-color: #334155;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.5);
         }
 
-        /* ========== 顶部导航栏 ========== */
-        header {
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ========== 原型工具栏 ========== */
+        .prototype-toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing-lg);
+            gap: var(--spacing-md);
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toolbar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .toolbar-badge {
             background: var(--primary-color);
             color: white;
-            padding: 0 var(--spacing-lg);
-            height: var(--header-height);
-            border-radius: 8px 8px 0 0;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .toolbar-spacer {
+            flex: 1;
+        }
+
+        .toolbar-btn {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: var(--spacing-sm);
-            position: sticky;
-            top: 0;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .toolbar-btn:hover {
+            background: var(--primary-alpha);
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .toolbar-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* ========== 主容器 ========== */
+        .prototype-container {
+            display: flex;
+            margin-top: 56px;
+            min-height: calc(100vh - 56px);
+        }
+
+        /* ========== 侧边导航 ========== */
+        .nav-sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            top: 56px;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            transition: width var(--transition-normal);
             z-index: 100;
         }
 
-        header h1 {
-            font-size: 24px;
+        .nav-sidebar.collapsed {
+            width: var(--sidebar-collapsed);
+        }
+
+        .nav-section {
+            padding: var(--spacing-md);
+        }
+
+        .nav-section-title {
+            font-size: 11px;
             font-weight: 600;
-            line-height: 1.2;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: var(--spacing-sm);
-        }
-
-        .header-btn {
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: white;
-            padding: 0 var(--spacing-md);
-            height: 36px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            transition: background 0.2s ease-in-out;
-        }
-
-        .header-btn:hover {
-            background: rgba(255,255,255,0.3);
-        }
-
-        /* ========== 主内容区 ========== */
-        .main-content {
-            display: flex;
-            background: var(--card-color);
-            border-radius: 0 0 8px 8px;
-            min-height: 700px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        /* ========== 侧边栏 ========== */
-        .sidebar {
-            width: var(--sidebar-width);
-            background: #fafafa;
-            border-right: 1px solid var(--border-color);
-            padding: var(--spacing-md) 0;
-            flex-shrink: 0;
-        }
-
-        .sidebar-group {
-            margin-bottom: var(--spacing-md);
-        }
-
-        .sidebar-group-title {
-            padding: var(--spacing-sm) var(--spacing-md);
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-disabled);
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-disabled);
+            margin-bottom: var(--spacing-sm);
+            padding: 0 var(--spacing-sm);
         }
 
-        .sidebar-item {
-            padding: 12px var(--spacing-md);
-            cursor: pointer;
-            border-left: 3px solid transparent;
-            transition: all 0.2s ease-in-out;
+        .nav-item {
             display: flex;
             align-items: center;
             gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: 2px;
             font-size: 14px;
         }
 
-        .sidebar-item:hover {
-            background: #f0f0f0;
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
         }
 
-        .sidebar-item.active {
-            background: rgba(52, 152, 219, 0.1);
-            border-left-color: var(--primary-color);
+        .nav-item.active {
+            background: var(--primary-alpha);
             color: var(--primary-color);
             font-weight: 500;
         }
 
-        .sidebar-item .icon {
-            width: 20px;
-            text-align: center;
-            font-size: 16px;
+        .nav-item .icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
         }
 
-        /* ========== 内容区 ========== */
-        .content-area {
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--error-color);
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
             flex: 1;
+            margin-left: var(--sidebar-width);
             padding: var(--spacing-xl);
-            overflow-y: auto;
+            transition: margin-left var(--transition-normal);
+        }
+
+        .main-content.expanded {
+            margin-left: var(--sidebar-collapsed);
         }
 
         .screen {
             display: none;
+            animation: fadeIn var(--transition-normal);
         }
 
         .screen.active {
             display: block;
         }
 
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen-header {
+            margin-bottom: var(--spacing-xl);
+        }
+
         .screen-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .screen-subtitle {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        /* ========== 统计卡片网格 ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-color);
+        }
+
+        .stat-card.success::before { background: var(--success-color); }
+        .stat-card.warning::before { background: var(--warning-color); }
+        .stat-card.danger::before { background: var(--error-color); }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 24px;
-            font-weight: 600;
-            margin-bottom: var(--spacing-lg);
-            line-height: 1.2;
-        }
-
-        .section-title {
-            font-size: 20px;
-            font-weight: 600;
             margin-bottom: var(--spacing-md);
-            line-height: 1.3;
         }
 
-        .subsection-title {
-            font-size: 16px;
-            font-weight: 500;
-            margin-bottom: var(--spacing-sm);
-            line-height: 1.4;
+        .stat-card .stat-icon { background: var(--primary-alpha); }
+        .stat-card.success .stat-icon { background: rgba(16, 185, 129, 0.1); }
+        .stat-card.warning .stat-icon { background: rgba(245, 158, 11, 0.1); }
+        .stat-card.danger .stat-icon { background: rgba(239, 68, 68, 0.1); }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
         }
+
+        .stat-card.success .stat-value { color: var(--success-color); }
+        .stat-card.warning .stat-value { color: var(--warning-color); }
+        .stat-card.danger .stat-value { color: var(--error-color); }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: 12px;
+        }
+
+        .stat-trend.up { color: var(--success-color); }
+        .stat-trend.down { color: var(--error-color); }
 
         /* ========== 卡片组件 ========== */
         .card {
-            background: var(--card-color);
+            background: var(--bg-secondary);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: var(--spacing-md);
-            margin-bottom: var(--spacing-md);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
         }
 
         .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
         }
 
         .card-title {
-            font-size: 16px;
+            font-size: 18px;
             font-weight: 600;
-        }
-
-        /* ========== 统计卡片 ========== */
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: var(--spacing-md);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .stat-card {
-            background: var(--card-color);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: var(--spacing-md);
-            text-align: center;
-            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .stat-card .icon {
-            font-size: 32px;
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .stat-card .value {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: var(--spacing-xs);
-        }
-
-        .stat-card .label {
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-        .stat-card.warning .value {
-            color: var(--warning-color);
-        }
-
-        .stat-card.danger .value {
-            color: var(--error-color);
-        }
-
-        .stat-card.success .value {
-            color: var(--success-color);
-        }
-
-        /* ========== 快捷操作按钮 ========== */
-        .quick-actions {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: var(--spacing-md);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .action-btn {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            padding: var(--spacing-md);
-            height: 80px;
-            border-radius: 6px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s ease-in-out;
+            color: var(--text-primary);
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
             gap: var(--spacing-sm);
         }
 
-        .action-btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        .card-title .icon {
+            font-size: 20px;
+            color: var(--primary-color);
         }
 
-        .action-btn .icon {
-            font-size: 24px;
-        }
-
-        .action-btn .label {
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        /* ========== 图表区域 ========== */
-        .charts-grid {
+        /* ========== 快捷操作网格 ========== */
+        .quick-actions {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
         }
 
-        .chart-card {
-            background: var(--card-color);
+        .action-card {
+            background: var(--bg-secondary);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-normal);
         }
 
-        .chart-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: var(--spacing-md);
+        .action-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
-        .chart-placeholder {
-            height: 200px;
-            background: #fafafa;
-            border-radius: 4px;
+        .action-card .icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-lg);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--text-disabled);
-            border: 1px dashed var(--border-color);
+            font-size: 28px;
+            margin: 0 auto var(--spacing-md);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+        }
+
+        .action-card .label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* ========== 按钮样式 ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-alpha);
+            border-color: var(--primary-color);
+        }
+
+        .btn-danger {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: 12px;
+        }
+
+        .btn-lg {
+            padding: var(--spacing-md) var(--spacing-xl);
+            font-size: 16px;
         }
 
         /* ========== 进度条 ========== */
@@ -348,130 +486,74 @@
         }
 
         .progress-bar {
-            background: var(--border-color);
-            height: 40px;
-            border-radius: 20px;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
             overflow: hidden;
-            margin-bottom: var(--spacing-sm);
         }
 
         .progress-fill {
-            background: linear-gradient(90deg, var(--primary-color), var(--success-color));
             height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 600;
-            transition: width 0.5s ease-in-out;
+            border-radius: 4px;
+            transition: width var(--transition-slow);
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
         }
 
-        .progress-fill.warning {
-            background: linear-gradient(90deg, var(--warning-color), #e67e22);
-        }
+        .progress-fill.success { background: linear-gradient(90deg, var(--success-color), #34d399); }
+        .progress-fill.warning { background: linear-gradient(90deg, var(--warning-color), #fbbf24); }
+        .progress-fill.danger { background: linear-gradient(90deg, var(--error-color), #f87171); }
 
-        .progress-fill.danger {
-            background: linear-gradient(90deg, var(--error-color), #c0392b);
-        }
-
-        .progress-details {
+        .progress-label {
             display: flex;
             justify-content: space-between;
+            margin-top: var(--spacing-sm);
+            font-size: 13px;
             color: var(--text-secondary);
-            font-size: 14px;
         }
 
         /* ========== 清理级别选择 ========== */
         .cleanup-levels {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: var(--spacing-md);
-            margin-bottom: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
         }
 
-        .level-btn {
-            flex: 1;
-            padding: var(--spacing-md);
+        .level-card {
             border: 2px solid var(--border-color);
-            background: var(--card-color);
-            border-radius: 6px;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
             cursor: pointer;
-            transition: all 0.2s ease-in-out;
+            transition: all var(--transition-fast);
+            background: var(--bg-secondary);
         }
 
-        .level-btn:hover,
-        .level-btn.selected {
+        .level-card:hover {
+            border-color: var(--primary-light);
+        }
+
+        .level-card.selected {
             border-color: var(--primary-color);
-            background: rgba(52, 152, 219, 0.05);
+            background: var(--primary-alpha);
         }
 
-        .level-btn .level {
-            font-size: 18px;
+        .level-card .level-name {
+            font-size: 16px;
             font-weight: 600;
             color: var(--text-primary);
             margin-bottom: var(--spacing-xs);
         }
 
-        .level-btn .desc {
+        .level-card .level-desc {
+            font-size: 13px;
             color: var(--text-secondary);
-            font-size: 12px;
         }
 
-        /* ========== 主要按钮 ========== */
-        .primary-btn {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 0 var(--spacing-lg);
-            height: 36px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 0.2s ease-in-out;
-        }
-
-        .primary-btn:hover {
-            background: var(--primary-dark);
-        }
-
-        .primary-btn:disabled {
-            background: #f0f0f0;
-            color: var(--text-disabled);
-            cursor: not-allowed;
-        }
-
-        .secondary-btn {
-            background: var(--card-color);
+        .level-card .level-value {
+            font-size: 24px;
+            font-weight: 700;
             color: var(--primary-color);
-            border: 1px solid var(--border-color);
-            padding: 0 var(--spacing-md);
-            height: 36px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease-in-out;
-        }
-
-        .secondary-btn:hover {
-            border-color: var(--primary-color);
-            background: rgba(52, 152, 219, 0.05);
-        }
-
-        .danger-btn {
-            background: var(--error-color);
-            color: white;
-            border: none;
-            padding: 6px var(--spacing-sm);
-            height: 28px;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: background 0.2s ease-in-out;
-        }
-
-        .danger-btn:hover {
-            background: #c0392b;
+            margin-top: var(--spacing-sm);
         }
 
         /* ========== 表格 ========== */
@@ -482,69 +564,74 @@
         .data-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 14px;
-        }
-
-        .data-table th,
-        .data-table td {
-            padding: 12px var(--spacing-md);
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
         }
 
         .data-table th {
-            background: #f8f9fa;
+            text-align: left;
+            padding: var(--spacing-md);
+            background: var(--bg-tertiary);
             font-weight: 600;
+            font-size: 13px;
             color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        .data-table tr:hover {
-            background: #f8f9fa;
+        .data-table td {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        .data-table tr:hover td {
+            background: var(--bg-tertiary);
         }
 
         /* ========== 状态标签 ========== */
         .status-badge {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
             padding: 4px 12px;
-            border-radius: 12px;
+            border-radius: 20px;
             font-size: 12px;
             font-weight: 500;
         }
 
-        .status-running {
-            background: rgba(39, 174, 96, 0.1);
+        .status-badge.running {
+            background: rgba(16, 185, 129, 0.1);
             color: var(--success-color);
         }
 
-        .status-idle {
-            background: rgba(52, 152, 219, 0.1);
-            color: var(--primary-color);
+        .status-badge.idle {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info-color);
         }
 
-        .status-warning {
-            background: rgba(243, 156, 18, 0.1);
+        .status-badge.warning {
+            background: rgba(245, 158, 11, 0.1);
             color: var(--warning-color);
         }
 
-        .status-error {
-            background: rgba(231, 76, 60, 0.1);
+        .status-badge.error {
+            background: rgba(239, 68, 68, 0.1);
             color: var(--error-color);
         }
 
-        .status-disabled {
-            background: rgba(153, 153, 153, 0.1);
+        .status-badge.disabled {
+            background: var(--bg-tertiary);
             color: var(--text-disabled);
         }
 
-        /* ========== 开关组件 ========== */
+        /* ========== 开关 ========== */
         .toggle-switch {
-            position: relative;
-            width: 44px;
-            height: 24px;
+            width: 48px;
+            height: 26px;
             background: var(--border-color);
-            border-radius: 12px;
+            border-radius: 13px;
             cursor: pointer;
-            transition: background 0.2s ease-in-out;
+            position: relative;
+            transition: background var(--transition-fast);
         }
 
         .toggle-switch.active {
@@ -554,35 +641,37 @@
         .toggle-switch::after {
             content: '';
             position: absolute;
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             background: white;
-            border-radius: 10px;
+            border-radius: 50%;
             top: 2px;
             left: 2px;
-            transition: left 0.2s ease-in-out;
+            transition: transform var(--transition-fast);
+            box-shadow: var(--shadow-sm);
         }
 
         .toggle-switch.active::after {
-            left: 22px;
+            transform: translateX(22px);
         }
 
         /* ========== 输入框 ========== */
         .input-field {
             width: 100%;
-            height: 36px;
-            padding: 0 var(--spacing-sm);
+            height: 40px;
+            padding: 0 var(--spacing-md);
             border: 1px solid var(--border-color);
-            border-radius: 4px;
+            border-radius: var(--radius-md);
             font-size: 14px;
+            background: var(--bg-secondary);
             color: var(--text-primary);
-            transition: border-color 0.2s ease-in-out;
+            transition: all var(--transition-fast);
         }
 
         .input-field:focus {
             outline: none;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+            box-shadow: 0 0 0 3px var(--primary-alpha);
         }
 
         .input-field::placeholder {
@@ -593,25 +682,27 @@
         .search-box {
             display: flex;
             align-items: center;
-            background: var(--card-color);
+            background: var(--bg-secondary);
             border: 1px solid var(--border-color);
-            border-radius: 4px;
-            padding: 0 var(--spacing-sm);
-            height: 36px;
+            border-radius: var(--radius-md);
+            padding: 0 var(--spacing-md);
+            height: 44px;
             margin-bottom: var(--spacing-md);
         }
 
-        .search-box .search-icon {
+        .search-box .icon {
             color: var(--text-disabled);
-            margin-right: var(--spacing-sm);
+            font-size: 18px;
         }
 
         .search-box input {
             flex: 1;
             border: none;
+            background: transparent;
             outline: none;
             font-size: 14px;
             color: var(--text-primary);
+            margin-left: var(--spacing-sm);
         }
 
         /* ========== 列表项 ========== */
@@ -620,7 +711,7 @@
             align-items: center;
             padding: var(--spacing-md);
             border-bottom: 1px solid var(--border-color);
-            gap: var(--spacing-md);
+            transition: background var(--transition-fast);
         }
 
         .list-item:last-child {
@@ -628,107 +719,142 @@
         }
 
         .list-item:hover {
-            background: #f8f9fa;
+            background: var(--bg-tertiary);
         }
 
-        .list-item-icon {
-            width: 32px;
-            height: 32px;
+        .list-item .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 20px;
+            margin-right: var(--spacing-md);
+            background: var(--primary-alpha);
         }
 
-        .list-item-content {
+        .list-item .content {
             flex: 1;
         }
 
-        .list-item-title {
+        .list-item .title {
             font-size: 14px;
             font-weight: 500;
             color: var(--text-primary);
+            margin-bottom: 2px;
         }
 
-        .list-item-desc {
-            font-size: 12px;
+        .list-item .desc {
+            font-size: 13px;
             color: var(--text-secondary);
         }
 
-        .list-item-actions {
+        /* ========== 图表占位 ========== */
+        .chart-container {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-xl);
             display: flex;
-            gap: var(--spacing-sm);
-        }
-
-        /* ========== 树形目录 ========== */
-        .tree-item {
-            padding: var(--spacing-sm) var(--spacing-md);
-            cursor: pointer;
-            display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: var(--spacing-sm);
+            justify-content: center;
+            min-height: 250px;
+            border: 2px dashed var(--border-color);
         }
 
-        .tree-item:hover {
-            background: #f8f9fa;
+        .chart-container .icon {
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+            opacity: 0.5;
         }
 
-        .tree-item.selected {
-            background: rgba(52, 152, 219, 0.1);
-            color: var(--primary-color);
+        .chart-container .text {
+            color: var(--text-secondary);
+            font-size: 14px;
         }
 
-        .tree-children {
-            padding-left: var(--spacing-lg);
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--spacing-lg);
         }
 
-        /* ========== 磁盘分析可视化 ========== */
+        /* ========== 设置项 ========== */
+        .settings-group {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .settings-group-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .settings-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ========== 磁盘可视化 ========== */
         .disk-visual {
             display: flex;
-            flex-wrap: wrap;
-            gap: var(--spacing-sm);
+            gap: var(--spacing-xs);
             margin-bottom: var(--spacing-md);
+            border-radius: var(--radius-md);
+            overflow: hidden;
         }
 
-        .disk-block {
-            padding: var(--spacing-sm);
-            border-radius: 4px;
-            font-size: 12px;
-            text-align: center;
-            min-width: 80px;
+        .disk-segment {
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 500;
+            color: white;
+            min-width: 40px;
         }
 
-        .disk-block.system {
-            background: rgba(52, 152, 219, 0.2);
-            color: var(--primary-color);
-        }
+        .disk-segment.system { background: var(--primary-color); }
+        .disk-segment.apps { background: var(--success-color); }
+        .disk-segment.user { background: var(--warning-color); }
+        .disk-segment.other { background: var(--text-disabled); }
+        .disk-segment.free { background: var(--bg-tertiary); color: var(--text-secondary); }
 
-        .disk-block.apps {
-            background: rgba(39, 174, 96, 0.2);
-            color: var(--success-color);
-        }
-
-        .disk-block.user {
-            background: rgba(243, 156, 18, 0.2);
-            color: var(--warning-color);
-        }
-
-        .disk-block.other {
-            background: rgba(153, 153, 153, 0.2);
-            color: var(--text-disabled);
-        }
-
-        /* ========== 网络连接可视化 ========== */
+        /* ========== 连接卡片 ========== */
         .connection-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: var(--spacing-md);
         }
 
         .connection-card {
-            background: var(--card-color);
+            background: var(--bg-secondary);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border-radius: var(--radius-lg);
             padding: var(--spacing-md);
         }
 
@@ -741,146 +867,79 @@
 
         .connection-name {
             font-weight: 500;
+            font-size: 14px;
         }
 
         .connection-speed {
-            font-size: 12px;
+            font-size: 13px;
             color: var(--text-secondary);
         }
 
-        /* ========== 日志列表 ========== */
+        .connection-details {
+            font-size: 12px;
+            color: var(--text-disabled);
+        }
+
+        /* ========== 日志条目 ========== */
         .log-entry {
-            padding: var(--spacing-sm) var(--spacing-md);
-            border-bottom: 1px solid var(--border-color);
-            font-size: 14px;
+            padding: var(--spacing-md);
+            border-left: 3px solid var(--border-color);
+            margin-bottom: var(--spacing-sm);
+            background: var(--bg-tertiary);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
         }
 
-        .log-entry.info {
-            border-left: 3px solid var(--info-color);
-        }
-
-        .log-entry.warning {
-            border-left: 3px solid var(--warning-color);
-            background: rgba(243, 156, 18, 0.05);
-        }
-
-        .log-entry.error {
-            border-left: 3px solid var(--error-color);
-            background: rgba(231, 76, 60, 0.05);
-        }
+        .log-entry.info { border-left-color: var(--info-color); }
+        .log-entry.warning { border-left-color: var(--warning-color); }
+        .log-entry.error { border-left-color: var(--error-color); }
 
         .log-time {
-            color: var(--text-disabled);
             font-size: 12px;
+            color: var(--text-disabled);
+            margin-bottom: var(--spacing-xs);
         }
 
         .log-message {
-            margin-top: var(--spacing-xs);
-        }
-
-        /* ========== 设置分组 ========== */
-        .settings-group {
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .settings-group-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: var(--spacing-md);
-            padding-bottom: var(--spacing-sm);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .settings-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: var(--spacing-md);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .settings-item:last-child {
-            border-bottom: none;
-        }
-
-        .settings-label {
             font-size: 14px;
+            color: var(--text-primary);
         }
 
-        .settings-desc {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: var(--spacing-xs);
-        }
-
-        /* ========== 响应式设计 ========== */
-        @media (max-width: 1024px) {
-            .stat-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            
-            .quick-actions {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            
-            .charts-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .cleanup-levels {
-                flex-direction: column;
-            }
-            
-            .connection-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                display: none;
-            }
-            
-            .stat-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .quick-actions {
-                grid-template-columns: 1fr;
-            }
-            
-            .connection-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* ========== 原型导航 ========== */
-        .prototype-nav {
-            margin-top: var(--spacing-lg);
-            padding: var(--spacing-md);
-            background: var(--card-color);
-            border-radius: 8px;
+        /* ========== 屏幕导航 ========== */
+        .screen-nav {
+            position: fixed;
+            bottom: var(--spacing-lg);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-sm);
             display: flex;
-            gap: var(--spacing-sm);
-            flex-wrap: wrap;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            gap: var(--spacing-xs);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            max-width: 90vw;
+            overflow-x: auto;
         }
 
-        .screen-selector {
-            padding: 10px var(--spacing-md);
-            background: #f0f0f0;
+        .screen-nav-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
             border: none;
-            border-radius: 4px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            border-radius: var(--radius-md);
             cursor: pointer;
-            font-size: 14px;
-            transition: all 0.2s ease-in-out;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
         }
 
-        .screen-selector:hover {
-            background: #e0e0e0;
+        .screen-nav-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
         }
 
-        .screen-selector.active {
+        .screen-nav-btn.active {
             background: var(--primary-color);
             color: white;
         }
@@ -889,7 +948,7 @@
         .loading-spinner {
             width: 24px;
             height: 24px;
-            border: 2px solid var(--border-color);
+            border: 3px solid var(--border-color);
             border-top-color: var(--primary-color);
             border-radius: 50%;
             animation: spin 1s linear infinite;
@@ -913,252 +972,498 @@
             background: var(--text-primary);
             color: white;
             padding: var(--spacing-xs) var(--spacing-sm);
-            border-radius: 4px;
+            border-radius: var(--radius-sm);
             font-size: 12px;
             white-space: nowrap;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.2s ease-in-out;
+            transition: all var(--transition-fast);
+            margin-bottom: var(--spacing-xs);
         }
 
         .tooltip:hover::after {
             opacity: 1;
             visibility: visible;
         }
+
+        /* ========== 响应式设计 ========== */
+        @media (max-width: 1024px) {
+            .nav-sidebar {
+                width: var(--sidebar-collapsed);
+            }
+            
+            .nav-item .text {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: var(--sidebar-collapsed);
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-sidebar {
+                transform: translateX(-100%);
+                width: var(--sidebar-width);
+            }
+            
+            .nav-sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .nav-item .text {
+                display: block;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: var(--spacing-md);
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .screen-nav {
+                bottom: var(--spacing-md);
+            }
+        }
+
+        /* ========== UI/UX优化建议面板 ========== */
+        .ux-panel {
+            position: fixed;
+            top: 56px;
+            right: 0;
+            bottom: 0;
+            width: 400px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            transform: translateX(100%);
+            transition: transform var(--transition-normal);
+            z-index: 999;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+
+        .ux-panel.open {
+            transform: translateX(0);
+        }
+
+        .ux-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .ux-panel-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .ux-panel-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .ux-category {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .ux-category-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ux-item {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .ux-item-title {
+            font-weight: 500;
+            margin-bottom: var(--spacing-xs);
+            color: var(--text-primary);
+        }
+
+        .ux-item-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .ux-item-priority {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-top: var(--spacing-xs);
+        }
+
+        .ux-item-priority.high {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-color);
+        }
+
+        .ux-item-priority.medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .ux-item-priority.low {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        /* ========== 动画效果 ========== */
+        .hover-scale {
+            transition: transform var(--transition-fast);
+        }
+
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+
+        .hover-lift {
+            transition: all var(--transition-normal);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
     </style>
 </head>
 <body>
+    <!-- 工具栏 -->
+    <div class="prototype-toolbar">
+        <span class="toolbar-title">SysMaster-Pro</span>
+        <span class="toolbar-badge">v1.4.0</span>
+        <div class="toolbar-spacer"></div>
+        <button class="toolbar-btn" id="themeToggle" onclick="toggleTheme()">
+            <span>🌙</span>
+            <span>深色模式</span>
+        </button>
+        <button class="toolbar-btn" onclick="toggleUXPanel()">
+            <span>💡</span>
+            <span>UI建议</span>
+        </button>
+        <button class="toolbar-btn" onclick="toggleSidebar()">
+            <span>☰</span>
+            <span>收起导航</span>
+        </button>
+    </div>
+
     <div class="prototype-container">
-        <header>
-            <h1>SysMaster-Pro v1.4.0</h1>
-            <div class="header-actions">
-                <button class="header-btn" onclick="showScreen('settings')">⚙️ 设置</button>
-                <button class="header-btn">ℹ️ 关于</button>
+        <!-- 侧边导航 -->
+        <nav class="nav-sidebar" id="sidebar">
+            <div class="nav-section">
+                <div class="nav-section-title">概览</div>
+                <div class="nav-item active" onclick="showScreen('dashboard')">
+                    <span class="icon">📊</span>
+                    <span class="text">仪表盘</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('monitoring')">
+                    <span class="icon">📈</span>
+                    <span class="text">性能监控</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('system-info')">
+                    <span class="icon">💻</span>
+                    <span class="text">系统信息</span>
+                </div>
             </div>
-        </header>
 
-        <div class="main-content">
-            <nav class="sidebar">
-                <div class="sidebar-group">
-                    <div class="sidebar-group-title">主要功能</div>
-                    <div class="sidebar-item active" onclick="showScreen('dashboard')">
-                        <span class="icon">📊</span>
-                        <span>仪表盘</span>
+            <div class="nav-section">
+                <div class="nav-section-title">系统优化</div>
+                <div class="nav-item" onclick="showScreen('memory')">
+                    <span class="icon">🧠</span>
+                    <span class="text">内存清理</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('disk')">
+                    <span class="icon">💿</span>
+                    <span class="text">磁盘分析</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('system-clean')">
+                    <span class="icon">🧹</span>
+                    <span class="text">系统清理</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('optimize')">
+                    <span class="icon">⚡</span>
+                    <span class="text">系统优化</span>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">管理工具</div>
+                <div class="nav-item" onclick="showScreen('process')">
+                    <span class="icon">⚙️</span>
+                    <span class="text">进程管理</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('startup')">
+                    <span class="icon">🚀</span>
+                    <span class="text">启动项管理</span>
+                    <span class="badge">8</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('network')">
+                    <span class="icon">🌐</span>
+                    <span class="text">网络监控</span>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">任务与日志</div>
+                <div class="nav-item" onclick="showScreen('scheduled-tasks')">
+                    <span class="icon">📅</span>
+                    <span class="text">计划任务</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('maintenance')">
+                    <span class="icon">🛠️</span>
+                    <span class="text">维护任务</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('logs')">
+                    <span class="icon">📝</span>
+                    <span class="text">日志管理</span>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">设置</div>
+                <div class="nav-item" onclick="showScreen('settings')">
+                    <span class="icon">⚙️</span>
+                    <span class="text">应用设置</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content" id="mainContent">
+            <!-- 仪表盘 -->
+            <div id="screen-dashboard" class="screen active">
+                <div class="screen-header">
+                    <h1 class="screen-title">仪表盘</h1>
+                    <p class="screen-subtitle">实时监控系统性能和健康状态</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card hover-lift">
+                        <div class="stat-icon">💻</div>
+                        <div class="stat-value">45%</div>
+                        <div class="stat-label">CPU 使用率</div>
+                        <div class="stat-trend up">↑ 5% 较昨日</div>
                     </div>
-                    <div class="sidebar-item" onclick="showScreen('monitoring')">
-                        <span class="icon">📈</span>
-                        <span>性能监控</span>
+                    <div class="stat-card warning hover-lift">
+                        <div class="stat-icon">🧠</div>
+                        <div class="stat-value">78%</div>
+                        <div class="stat-label">内存使用率</div>
+                        <div class="stat-trend down">↓ 3% 较昨日</div>
                     </div>
-                    <div class="sidebar-item" onclick="showScreen('system-info')">
-                        <span class="icon">💻</span>
-                        <span>系统信息</span>
+                    <div class="stat-card danger hover-lift">
+                        <div class="stat-icon">💾</div>
+                        <div class="stat-value">89%</div>
+                        <div class="stat-label">磁盘使用率</div>
+                        <div class="stat-trend down">↑ 2% 较昨日</div>
+                    </div>
+                    <div class="stat-card success hover-lift">
+                        <div class="stat-icon">🌐</div>
+                        <div class="stat-value">2.3 MB/s</div>
+                        <div class="stat-label">网络速度</div>
+                        <div class="stat-trend up">↑ 0.5 MB/s</div>
                     </div>
                 </div>
 
-                <div class="sidebar-group">
-                    <div class="sidebar-group-title">系统优化</div>
-                    <div class="sidebar-item" onclick="showScreen('memory')">
-                        <span class="icon">🧠</span>
-                        <span>内存清理</span>
+                <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                    <span class="icon">⚡</span>
+                    快捷操作
+                </h3>
+                <div class="quick-actions">
+                    <div class="action-card hover-scale">
+                        <div class="icon">✨</div>
+                        <div class="label">一键优化</div>
                     </div>
-                    <div class="sidebar-item" onclick="showScreen('disk')">
-                        <span class="icon">💿</span>
-                        <span>磁盘分析</span>
+                    <div class="action-card hover-scale">
+                        <div class="icon">🧹</div>
+                        <div class="label">内存清理</div>
                     </div>
-                    <div class="sidebar-item" onclick="showScreen('system-clean')">
-                        <span class="icon">🧹</span>
-                        <span>系统清理</span>
+                    <div class="action-card hover-scale">
+                        <div class="icon">💿</div>
+                        <div class="label">磁盘清理</div>
                     </div>
-                    <div class="sidebar-item" onclick="showScreen('optimize')">
-                        <span class="icon">🎯</span>
-                        <span>系统优化</span>
-                    </div>
-                </div>
-
-                <div class="sidebar-group">
-                    <div class="sidebar-group-title">管理工具</div>
-                    <div class="sidebar-item" onclick="showScreen('process')">
-                        <span class="icon">⚡</span>
-                        <span>进程管理</span>
-                    </div>
-                    <div class="sidebar-item" onclick="showScreen('startup')">
-                        <span class="icon">🚀</span>
-                        <span>启动项管理</span>
-                    </div>
-                    <div class="sidebar-item" onclick="showScreen('network')">
-                        <span class="icon">🌐</span>
-                        <span>网络监控</span>
+                    <div class="action-card hover-scale">
+                        <div class="icon">🔍</div>
+                        <div class="label">系统扫描</div>
                     </div>
                 </div>
 
-                <div class="sidebar-group">
-                    <div class="sidebar-group-title">任务与日志</div>
-                    <div class="sidebar-item" onclick="showScreen('scheduled-tasks')">
-                        <span class="icon">📅</span>
-                        <span>计划任务</span>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">📈</span>
+                            性能趋势
+                        </h3>
+                        <button class="btn btn-secondary btn-sm">查看详情</button>
                     </div>
-                    <div class="sidebar-item" onclick="showScreen('maintenance')">
-                        <span class="icon">🛠️</span>
-                        <span>维护任务</span>
-                    </div>
-                    <div class="sidebar-item" onclick="showScreen('logs')">
-                        <span class="icon">📝</span>
-                        <span>日志管理</span>
-                    </div>
-                </div>
-            </nav>
-
-            <main class="content-area">
-                <!-- ========== Dashboard 仪表盘 ========== -->
-                <div id="screen-dashboard" class="screen active">
-                    <h2 class="screen-title">仪表盘 - 系统概览</h2>
-                    
-                    <div class="stat-grid">
-                        <div class="stat-card">
-                            <div class="icon">💻</div>
-                            <div class="value">45%</div>
-                            <div class="label">CPU 使用率</div>
-                        </div>
-                        <div class="stat-card warning">
-                            <div class="icon">🧠</div>
-                            <div class="value">72%</div>
-                            <div class="label">内存使用率</div>
-                        </div>
-                        <div class="stat-card danger">
-                            <div class="icon">💿</div>
-                            <div class="value">85%</div>
-                            <div class="label">磁盘使用率</div>
-                        </div>
-                        <div class="stat-card success">
-                            <div class="icon">🌐</div>
-                            <div class="value">2.3 MB/s</div>
-                            <div class="label">网络速度</div>
-                        </div>
-                    </div>
-
-                    <h3 class="section-title">快捷操作</h3>
-                    <div class="quick-actions">
-                        <button class="action-btn">
-                            <span class="icon">✨</span>
-                            <span class="label">一键优化</span>
-                        </button>
-                        <button class="action-btn">
-                            <span class="icon">🧹</span>
-                            <span class="label">内存清理</span>
-                        </button>
-                        <button class="action-btn">
-                            <span class="icon">🗑️</span>
-                            <span class="label">磁盘清理</span>
-                        </button>
-                        <button class="action-btn">
-                            <span class="icon">🔍</span>
-                            <span class="label">系统扫描</span>
-                        </button>
-                    </div>
-
                     <div class="charts-grid">
-                        <div class="chart-card">
-                            <div class="chart-title">CPU 使用率趋势</div>
-                            <div class="chart-placeholder">📈 实时图表区域</div>
+                        <div class="chart-container">
+                            <span class="icon">📊</span>
+                            <span class="text">CPU 使用率趋势图</span>
                         </div>
-                        <div class="chart-card">
-                            <div class="chart-title">内存使用历史</div>
-                            <div class="chart-placeholder">📊 实时图表区域</div>
+                        <div class="chart-container">
+                            <span class="icon">📊</span>
+                            <span class="text">内存使用历史图</span>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- ========== 性能监控 ========== -->
-                <div id="screen-monitoring" class="screen">
-                    <h2 class="screen-title">性能监控</h2>
-                    
-                    <div class="stat-grid">
-                        <div class="stat-card">
-                            <div class="icon">💻</div>
-                            <div class="value">45%</div>
-                            <div class="label">CPU 使用率</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="icon">🌡️</div>
-                            <div class="value">62°C</div>
-                            <div class="label">CPU 温度</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="icon">🧠</div>
-                            <div class="value">72%</div>
-                            <div class="label">内存使用率</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="icon">⚡</div>
-                            <div class="value">3.2 GHz</div>
-                            <div class="label">CPU 频率</div>
-                        </div>
+            <!-- 性能监控 -->
+            <div id="screen-monitoring" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">性能监控</h1>
+                    <p class="screen-subtitle">实时监控 CPU、内存、磁盘和网络性能</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💻</div>
+                        <div class="stat-value">45%</div>
+                        <div class="stat-label">CPU 使用率</div>
                     </div>
+                    <div class="stat-card warning">
+                        <div class="stat-icon">🌡️</div>
+                        <div class="stat-value">68°C</div>
+                        <div class="stat-label">CPU 温度</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🧠</div>
+                        <div class="stat-value">78%</div>
+                        <div class="stat-label">内存使用率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚡</div>
+                        <div class="stat-value">3.6 GHz</div>
+                        <div class="stat-label">CPU 频率</div>
+                    </div>
+                </div>
 
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">📊</span>
+                            实时性能曲线
+                        </h3>
+                        <button class="btn btn-primary btn-sm">生成报告</button>
+                    </div>
+                    <div class="chart-container" style="min-height: 300px;">
+                        <span class="icon">📈</span>
+                        <span class="text">多维度性能监控图表</span>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">实时性能曲线</h3>
-                            <button class="secondary-btn">生成报告</button>
+                            <h3 class="card-title">
+                                <span class="icon">💾</span>
+                                磁盘 I/O
+                            </h3>
                         </div>
-                        <div class="chart-placeholder" style="height: 300px;">📈 多维度性能图表</div>
+                        <div class="chart-container" style="min-height: 200px;">
+                            <span class="icon">📊</span>
+                            <span class="text">磁盘读写速度图表</span>
+                        </div>
                     </div>
-
-                    <div class="charts-grid">
-                        <div class="chart-card">
-                            <div class="chart-title">磁盘 I/O</div>
-                            <div class="chart-placeholder">📊 读写速度图表</div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="icon">🌐</span>
+                                网络流量
+                            </h3>
                         </div>
-                        <div class="chart-card">
-                            <div class="chart-title">网络流量</div>
-                            <div class="chart-placeholder">📊 流量趋势图表</div>
+                        <div class="chart-container" style="min-height: 200px;">
+                            <span class="icon">📊</span>
+                            <span class="text">网络流量趋势图表</span>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- ========== 系统信息 ========== -->
-                <div id="screen-system-info" class="screen">
-                    <h2 class="screen-title">系统信息</h2>
-                    
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">系统概览</h3>
-                        <div class="table-container">
-                            <table class="data-table">
-                                <tr>
-                                    <th style="width: 200px;">项目</th>
-                                    <th>详细信息</th>
-                                </tr>
-                                <tr>
-                                    <td>操作系统</td>
-                                    <td>Windows 11 Pro (Build 22631)</td>
-                                </tr>
-                                <tr>
-                                    <td>计算机名</td>
-                                    <td>DESKTOP-SYSMASTER</td>
-                                </tr>
-                                <tr>
-                                    <td>处理器</td>
-                                    <td>Intel Core i7-12700K @ 3.6GHz (12核20线程)</td>
-                                </tr>
-                                <tr>
-                                    <td>内存</td>
-                                    <td>32 GB DDR5 @ 4800MHz</td>
-                                </tr>
-                                <tr>
-                                    <td>主板</td>
-                                    <td>ASUS ROG STRIX Z690-A</td>
-                                </tr>
-                                <tr>
-                                    <td>显卡</td>
-                                    <td>NVIDIA GeForce RTX 3080 Ti (12GB)</td>
-                                </tr>
-                            </table>
-                        </div>
+            <!-- 系统信息 -->
+            <div id="screen-system-info" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">系统信息</h1>
+                    <p class="screen-subtitle">查看详细的系统配置和硬件信息</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">💻</span>
+                            系统概览
+                        </h3>
                     </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <tr>
+                                <th style="width: 200px;">项目</th>
+                                <th>详细信息</th>
+                            </tr>
+                            <tr>
+                                <td>操作系统</td>
+                                <td>Windows 11 专业版 (Build 22631)</td>
+                            </tr>
+                            <tr>
+                                <td>计算机名</td>
+                                <td>DESKTOP-SYSMASTER</td>
+                            </tr>
+                            <tr>
+                                <td>处理器</td>
+                                <td>Intel Core i7-12700K @ 3.6GHz (12核20线程)</td>
+                            </tr>
+                            <tr>
+                                <td>内存</td>
+                                <td>32 GB DDR5 @ 4800MHz</td>
+                            </tr>
+                            <tr>
+                                <td>主板</td>
+                                <td>ASUS ROG STRIX Z690-A</td>
+                            </tr>
+                            <tr>
+                                <td>显卡</td>
+                                <td>NVIDIA GeForce RTX 3080 Ti (12GB)</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
 
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">存储设备</h3>
-                        <div class="table-container">
-                            <table class="data-table">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">💾</span>
+                            存储设备
+                        </h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
                                 <tr>
                                     <th>驱动器</th>
                                     <th>类型</th>
@@ -1166,967 +1471,1188 @@
                                     <th>已用</th>
                                     <th>健康状态</th>
                                 </tr>
+                            </thead>
+                            <tbody>
                                 <tr>
                                     <td>C:</td>
                                     <td>NVMe SSD</td>
                                     <td>500 GB</td>
-                                    <td>425 GB (85%)</td>
-                                    <td><span class="status-badge status-running">良好</span></td>
+                                    <td>445 GB (89%)</td>
+                                    <td><span class="status-badge warning">注意</span></td>
                                 </tr>
                                 <tr>
                                     <td>D:</td>
                                     <td>SATA SSD</td>
                                     <td>1 TB</td>
                                     <td>650 GB (65%)</td>
-                                    <td><span class="status-badge status-running">良好</span></td>
+                                    <td><span class="status-badge running">良好</span></td>
                                 </tr>
                                 <tr>
                                     <td>E:</td>
                                     <td>HDD</td>
                                     <td>2 TB</td>
                                     <td>1.2 TB (60%)</td>
-                                    <td><span class="status-badge status-warning">注意</span></td>
+                                    <td><span class="status-badge warning">注意</span></td>
                                 </tr>
-                            </table>
-                        </div>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
+            </div>
 
-                <!-- ========== 内存清理 ========== -->
-                <div id="screen-memory" class="screen">
-                    <h2 class="screen-title">内存清理</h2>
-                    
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">当前内存使用</h3>
-                        <div class="progress-container">
-                            <div class="progress-bar">
-                                <div class="progress-fill warning" style="width: 72%;">72%</div>
-                            </div>
-                            <div class="progress-details">
-                                <span>总内存: 32 GB</span>
-                                <span>已用: 23 GB</span>
-                                <span>可用: 9 GB</span>
-                                <span>缓存: 4 GB</span>
-                            </div>
-                        </div>
-
-                        <h3 class="subsection-title" style="margin-top: var(--spacing-lg);">清理级别</h3>
-                        <div class="cleanup-levels">
-                            <button class="level-btn selected">
-                                <div class="level">轻度清理</div>
-                                <div class="desc">快速清理工作集，释放约 500MB-1GB</div>
-                            </button>
-                            <button class="level-btn">
-                                <div class="level">中级清理</div>
-                                <div class="desc">清理系统缓存和待释放内存，释放约 1-2GB</div>
-                            </button>
-                            <button class="level-btn">
-                                <div class="level">深度清理</div>
-                                <div class="desc">全面清理 + 优化虚拟内存，释放约 2-4GB</div>
-                            </button>
-                        </div>
-
-                        <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-md);">
-                            <button class="primary-btn">开始清理</button>
-                            <button class="secondary-btn">模拟预览</button>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">进程内存使用 (Top 10)</h3>
-                        <div class="table-container">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>进程名</th>
-                                        <th>PID</th>
-                                        <th>内存占用</th>
-                                        <th>工作集</th>
-                                        <th>状态</th>
-                                        <th>操作</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>chrome.exe</td>
-                                        <td>1234</td>
-                                        <td>2.1 GB</td>
-                                        <td>1.8 GB</td>
-                                        <td><span class="status-badge status-running">运行中</span></td>
-                                        <td><button class="danger-btn">结束</button></td>
-                                    </tr>
-                                    <tr>
-                                        <td>code.exe</td>
-                                        <td>5678</td>
-                                        <td>1.5 GB</td>
-                                        <td>1.2 GB</td>
-                                        <td><span class="status-badge status-running">运行中</span></td>
-                                        <td><button class="danger-btn">结束</button></td>
-                                    </tr>
-                                    <tr>
-                                        <td>SysMaster-Pro.exe</td>
-                                        <td>9012</td>
-                                        <td>256 MB</td>
-                                        <td>180 MB</td>
-                                        <td><span class="status-badge status-running">运行中</span></td>
-                                        <td><button class="danger-btn" disabled>结束</button></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">内存优化建议</h3>
-                        <div class="list-item">
-                            <div class="list-item-icon">💡</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">关闭高内存占用进程</div>
-                                <div class="list-item-desc">Chrome 浏览器占用 2.1GB，建议关闭不必要的标签页</div>
-                            </div>
-                            <button class="secondary-btn">查看详情</button>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">💡</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">调整虚拟内存设置</div>
-                                <div class="list-item-desc">当前虚拟内存设置可能不够优化，建议自动管理</div>
-                            </div>
-                            <button class="secondary-btn">优化设置</button>
-                        </div>
-                    </div>
+            <!-- 内存清理 -->
+            <div id="screen-memory" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">内存清理</h1>
+                    <p class="screen-subtitle">优化内存使用，释放系统资源</p>
                 </div>
 
-                <!-- ========== 磁盘空间分析 ========== -->
-                <div id="screen-disk" class="screen">
-                    <h2 class="screen-title">磁盘空间分析</h2>
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-lg);">
+                        <span class="icon">📊</span>
+                        当前内存状态
+                    </h3>
                     
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">驱动器选择</h3>
-                            <select class="input-field" style="width: auto;">
-                                <option>C: (系统盘 - 500GB NVMe)</option>
-                                <option>D: (数据盘 - 1TB SSD)</option>
-                                <option>E: (备份盘 - 2TB HDD)</option>
-                            </select>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill warning" style="width: 78%;"></div>
                         </div>
-                        
-                        <div class="progress-container" style="margin-top: var(--spacing-md);">
-                            <div class="progress-bar">
-                                <div class="progress-fill danger" style="width: 85%;">85% 已使用</div>
-                            </div>
-                            <div class="progress-details">
-                                <span>总容量: 500 GB</span>
-                                <span>已使用: 425 GB</span>
-                                <span>可用空间: 75 GB</span>
-                            </div>
-                        </div>
-
-                        <h4 style="margin-top: var(--spacing-lg); margin-bottom: var(--spacing-sm);">空间分布</h4>
-                        <div class="disk-visual">
-                            <div class="disk-block system">系统文件 (80GB)</div>
-                            <div class="disk-block apps">应用程序 (150GB)</div>
-                            <div class="disk-block user">用户文件 (180GB)</div>
-                            <div class="disk-block other">其他 (15GB)</div>
-                            <div class="disk-block" style="background: #e0e0e0;">可用空间 (75GB)</div>
+                        <div class="progress-label">
+                            <span>已用: 24.96 GB</span>
+                            <span>可用: 7.04 GB</span>
+                            <span>总计: 32 GB</span>
                         </div>
                     </div>
 
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">大文件扫描结果</h3>
-                        <div class="search-box">
-                            <span class="search-icon">🔍</span>
-                            <input type="text" placeholder="搜索文件名...">
+                    <h4 style="margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">选择清理级别</h4>
+                    <div class="cleanup-levels">
+                        <div class="level-card selected">
+                            <div class="level-name">轻度清理</div>
+                            <div class="level-desc">快速清理工作集，释放约 500MB-1GB</div>
+                            <div class="level-value">~500 MB</div>
                         </div>
-                        <div class="table-container">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>文件名</th>
-                                        <th>路径</th>
-                                        <th>大小</th>
-                                        <th>类型</th>
-                                        <th>操作</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>video_project.mp4</td>
-                                        <td>D:\Projects\Media\</td>
-                                        <td>12.5 GB</td>
-                                        <td>视频</td>
-                                        <td><button class="danger-btn">删除</button></td>
-                                    </tr>
-                                    <tr>
-                                        <td>backup_2025.zip</td>
-                                        <td>E:\Backups\</td>
-                                        <td>8.2 GB</td>
-                                        <td>压缩包</td>
-                                        <td><button class="danger-btn">删除</button></td>
-                                    </tr>
-                                    <tr>
-                                        <td>virtual_disk.vmdk</td>
-                                        <td>D:\VMware\</td>
-                                        <td>50 GB</td>
-                                        <td>虚拟磁盘</td>
-                                        <td><button class="secondary-btn">查看</button></td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="level-card">
+                            <div class="level-name">中级清理</div>
+                            <div class="level-desc">清理系统缓存和待释放内存，释放约 1-2GB</div>
+                            <div class="level-value">~1.5 GB</div>
                         </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">重复文件检测</h3>
-                        <div class="list-item">
-                            <div class="list-item-icon">📄</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">发现 15 组重复文件</div>
-                                <div class="list-item-desc">共占用空间约 2.3 GB，建议清理</div>
-                            </div>
-                            <button class="primary-btn">开始清理</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========== 系统清理 ========== -->
-                <div id="screen-system-clean" class="screen">
-                    <h2 class="screen-title">系统清理</h2>
-                    
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">扫描结果</h3>
-                        <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
-                            <div class="stat-card warning">
-                                <div class="icon">🗑️</div>
-                                <div class="value">3.2 GB</div>
-                                <div class="label">临时文件</div>
-                            </div>
-                            <div class="stat-card">
-                                <div class="icon">📦</div>
-                                <div class="value">1.8 GB</div>
-                                <div class="label">系统缓存</div>
-                            </div>
-                            <div class="stat-card">
-                                <div class="icon">♻️</div>
-                                <div class="value">850 MB</div>
-                                <div class="label">回收站</div>
-                            </div>
-                        </div>
-
-                        <h4 style="margin-top: var(--spacing-lg); margin-bottom: var(--spacing-md);">清理选项</h4>
-                        <div class="list-item">
-                            <div class="list-item-content">
-                                <div class="list-item-title">Windows 临时文件</div>
-                                <div class="list-item-desc">清理 %TEMP% 和 Windows\Temp 目录</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-content">
-                                <div class="list-item-title">浏览器缓存</div>
-                                <div class="list-item-desc">清理 Chrome、Edge、Firefox 缓存</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-content">
-                                <div class="list-item-title">系统日志</div>
-                                <div class="list-item-desc">清理旧的系统日志文件</div>
-                            </div>
-                            <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-content">
-                                <div class="list-item-title">回收站</div>
-                                <div class="list-item-desc">清空回收站中的所有文件</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-
-                        <div style="margin-top: var(--spacing-lg); display: flex; gap: var(--spacing-md);">
-                            <button class="primary-btn">开始清理</button>
-                            <button class="secondary-btn">重新扫描</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========== 系统优化 ========== -->
-                <div id="screen-optimize" class="screen">
-                    <h2 class="screen-title">系统优化</h2>
-                    
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">优化建议</h3>
-                        <div class="list-item">
-                            <div class="list-item-icon">⚠️</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">启动项过多</div>
-                                <div class="list-item-desc">发现 25 个启动项，建议禁用 8 个不必要的项目</div>
-                            </div>
-                            <button class="primary-btn">立即优化</button>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">⚠️</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">系统服务优化</div>
-                                <div class="list-item-desc">发现 5 个可优化的系统服务</div>
-                            </div>
-                            <button class="secondary-btn">查看详情</button>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">✅</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">磁盘碎片整理</div>
-                                <div class="list-item-desc">SSD 不需要碎片整理，状态良好</div>
-                            </div>
-                            <span class="status-badge status-running">已优化</span>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">一键优化</h3>
-                        <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md);">
-                            执行以下所有优化操作：启动项优化、内存清理、系统清理、服务优化
-                        </p>
-                        <button class="primary-btn" style="width: 100%; height: 48px; font-size: 16px;">
-                            ✨ 开始一键优化
-                        </button>
-                    </div>
-
-                    <div class="charts-grid">
-                        <div class="chart-card">
-                            <div class="chart-title">优化前性能</div>
-                            <div class="chart-placeholder">📊 性能基准</div>
-                        </div>
-                        <div class="chart-card">
-                            <div class="chart-title">优化后预期</div>
-                            <div class="chart-placeholder">📊 预期提升</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========== 进程管理 ========== -->
-                <div id="screen-process" class="screen">
-                    <h2 class="screen-title">进程管理</h2>
-                    
-                    <div class="search-box">
-                        <span class="search-icon">🔍</span>
-                        <input type="text" placeholder="搜索进程名或 PID...">
-                    </div>
-
-                    <div class="card">
-                        <div class="table-container">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>进程名</th>
-                                        <th>PID</th>
-                                        <th>CPU</th>
-                                        <th>内存</th>
-                                        <th>磁盘</th>
-                                        <th>网络</th>
-                                        <th>优先级</th>
-                                        <th>状态</th>
-                                        <th>操作</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>chrome.exe</td>
-                                        <td>1234</td>
-                                        <td>12.5%</td>
-                                        <td>2.1 GB</td>
-                                        <td>0.5 MB/s</td>
-                                        <td>1.2 MB/s</td>
-                                        <td>正常</td>
-                                        <td><span class="status-badge status-running">运行中</span></td>
-                                        <td>
-                                            <button class="secondary-btn" style="padding: 4px 8px; height: auto;">详情</button>
-                                            <button class="danger-btn">结束</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>code.exe</td>
-                                        <td>5678</td>
-                                        <td>8.2%</td>
-                                        <td>1.5 GB</td>
-                                        <td>2.1 MB/s</td>
-                                        <td>0.3 MB/s</td>
-                                        <td>正常</td>
-                                        <td><span class="status-badge status-running">运行中</span></td>
-                                        <td>
-                                            <button class="secondary-btn" style="padding: 4px 8px; height: auto;">详情</button>
-                                            <button class="danger-btn">结束</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>explorer.exe</td>
-                                        <td>1024</td>
-                                        <td>0.5%</td>
-                                        <td>180 MB</td>
-                                        <td>0 MB/s</td>
-                                        <td>0 MB/s</td>
-                                        <td>正常</td>
-                                        <td><span class="status-badge status-running">运行中</span></td>
-                                        <td>
-                                            <button class="secondary-btn" style="padding: 4px 8px; height: auto;">详情</button>
-                                            <button class="danger-btn" disabled>结束</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>svchost.exe</td>
-                                        <td>832</td>
-                                        <td>0.1%</td>
-                                        <td>45 MB</td>
-                                        <td>0 MB/s</td>
-                                        <td>0 MB/s</td>
-                                        <td>高</td>
-                                        <td><span class="status-badge status-running">系统</span></td>
-                                        <td>
-                                            <button class="secondary-btn" style="padding: 4px 8px; height: auto;">详情</button>
-                                            <button class="danger-btn" disabled>结束</button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========== 启动项管理 ========== -->
-                <div id="screen-startup" class="screen">
-                    <h2 class="screen-title">启动项管理</h2>
-                    
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">启动项列表</h3>
-                            <div style="display: flex; gap: var(--spacing-sm);">
-                                <button class="secondary-btn">刷新</button>
-                                <button class="primary-btn">添加启动项</button>
-                            </div>
-                        </div>
-                        
-                        <div class="list-item">
-                            <div class="list-item-icon">🌐</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">Google Chrome</div>
-                                <div class="list-item-desc">C:\Program Files\Google\Chrome\Application\chrome.exe</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">💬</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">WeChat</div>
-                                <div class="list-item-desc">C:\Program Files\Tencent\WeChat\WeChat.exe</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">🎵</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">Spotify</div>
-                                <div class="list-item-desc">C:\Users\...\AppData\Roaming\Spotify\Spotify.exe</div>
-                            </div>
-                            <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">☁️</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">OneDrive</div>
-                                <div class="list-item-desc">C:\Users\...\AppData\Local\Microsoft\OneDrive\OneDrive.exe</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">🔧</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">SysMaster-Pro</div>
-                                <div class="list-item-desc">C:\Program Files\SysMaster-Pro\SysMaster-Pro.exe</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">启动性能分析</h3>
-                        <div class="progress-container">
-                            <div class="progress-bar">
-                                <div class="progress-fill" style="width: 65%;">启动时间: 12 秒</div>
-                            </div>
-                            <div class="progress-details">
-                                <span>上次启动时间: 2026-01-10 08:30</span>
-                                <span>平均启动时间: 15 秒</span>
-                            </div>
-                        </div>
-                        <p style="color: var(--text-secondary); margin-top: var(--spacing-md);">
-                            💡 建议：禁用 3 个不必要的启动项可减少约 4 秒启动时间
-                        </p>
-                    </div>
-                </div>
-
-                <!-- ========== 网络监控 ========== -->
-                <div id="screen-network" class="screen">
-                    <h2 class="screen-title">网络监控</h2>
-                    
-                    <div class="stat-grid">
-                        <div class="stat-card success">
-                            <div class="icon">⬇️</div>
-                            <div class="value">5.2 MB/s</div>
-                            <div class="label">下载速度</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="icon">⬆️</div>
-                            <div class="value">1.8 MB/s</div>
-                            <div class="label">上传速度</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="icon">🔗</div>
-                            <div class="value">24</div>
-                            <div class="label">活动连接</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="icon">📡</div>
-                            <div class="value">Wi-Fi</div>
-                            <div class="label">网络类型</div>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">网络连接详情</h3>
-                        <div class="connection-grid">
-                            <div class="connection-card">
-                                <div class="connection-header">
-                                    <span class="connection-name">chrome.exe</span>
-                                    <span class="status-badge status-running">活动</span>
-                                </div>
-                                <div class="connection-speed">
-                                    ↓ 2.1 MB/s | ↑ 0.5 MB/s
-                                </div>
-                                <p style="font-size: 12px; color: var(--text-secondary); margin-top: var(--spacing-sm);">
-                                    连接数: 15 | 端口: 443, 80
-                                </p>
-                            </div>
-                            <div class="connection-card">
-                                <div class="connection-header">
-                                    <span class="connection-name">code.exe</span>
-                                    <span class="status-badge status-running">活动</span>
-                                </div>
-                                <div class="connection-speed">
-                                    ↓ 0.3 MB/s | ↑ 0.1 MB/s
-                                </div>
-                                <p style="font-size: 12px; color: var(--text-secondary); margin-top: var(--spacing-sm);">
-                                    连接数: 3 | 端口: 443
-                                </p>
-                            </div>
-                            <div class="connection-card">
-                                <div class="connection-header">
-                                    <span class="connection-name">steam.exe</span>
-                                    <span class="status-badge status-idle">空闲</span>
-                                </div>
-                                <div class="connection-speed">
-                                    ↓ 0 MB/s | ↑ 0 MB/s
-                                </div>
-                                <p style="font-size: 12px; color: var(--text-secondary); margin-top: var(--spacing-sm);">
-                                    连接数: 2 | 端口: 27030
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="charts-grid">
-                        <div class="chart-card">
-                            <div class="chart-title">网络流量趋势</div>
-                            <div class="chart-placeholder">📊 实时流量图表</div>
-                        </div>
-                        <div class="chart-card">
-                            <div class="chart-title">连接分布</div>
-                            <div class="chart-placeholder">📊 按应用分布</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========== 计划任务 ========== -->
-                <div id="screen-scheduled-tasks" class="screen">
-                    <h2 class="screen-title">计划任务</h2>
-                    
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Windows 计划任务</h3>
-                            <div style="display: flex; gap: var(--spacing-sm);">
-                                <button class="secondary-btn">刷新</button>
-                                <button class="primary-btn">创建任务</button>
-                            </div>
-                        </div>
-                        
-                        <div class="table-container">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>任务名称</th>
-                                        <th>触发器</th>
-                                        <th>下次运行</th>
-                                        <th>状态</th>
-                                        <th>操作</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>SysMaster-每日清理</td>
-                                        <td>每天 02:00</td>
-                                        <td>2026-01-11 02:00</td>
-                                        <td><span class="status-badge status-running">已启用</span></td>
-                                        <td>
-                                            <button class="secondary-btn" style="padding: 4px 8px; height: auto;">编辑</button>
-                                            <button class="danger-btn">删除</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>SysMaster-内存优化</td>
-                                        <td>每4小时</td>
-                                        <td>2026-01-10 12:00</td>
-                                        <td><span class="status-badge status-running">已启用</span></td>
-                                        <td>
-                                            <button class="secondary-btn" style="padding: 4px 8px; height: auto;">编辑</button>
-                                            <button class="danger-btn">删除</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>Windows 更新检查</td>
-                                        <td>每周三 03:00</td>
-                                        <td>2026-01-15 03:00</td>
-                                        <td><span class="status-badge status-running">已启用</span></td>
-                                        <td>
-                                            <button class="secondary-btn" style="padding: 4px 8px; height: auto;">编辑</button>
-                                            <button class="danger-btn">删除</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>SysMaster-系统报告</td>
-                                        <td>每周一 08:00</td>
-                                        <td>-</td>
-                                        <td><span class="status-badge status-disabled">已禁用</span></td>
-                                        <td>
-                                            <button class="secondary-btn" style="padding: 4px 8px; height: auto;">启用</button>
-                                            <button class="danger-btn">删除</button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">创建新任务</h3>
-                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-md);">
-                            <div>
-                                <label style="display: block; margin-bottom: var(--spacing-xs); font-size: 14px;">任务名称</label>
-                                <input type="text" class="input-field" placeholder="输入任务名称">
-                            </div>
-                            <div>
-                                <label style="display: block; margin-bottom: var(--spacing-xs); font-size: 14px;">触发类型</label>
-                                <select class="input-field">
-                                    <option>每天</option>
-                                    <option>每周</option>
-                                    <option>每月</option>
-                                    <option>一次性</option>
-                                    <option>系统启动时</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style="display: block; margin-bottom: var(--spacing-xs); font-size: 14px;">执行时间</label>
-                                <input type="time" class="input-field" value="02:00">
-                            </div>
-                            <div>
-                                <label style="display: block; margin-bottom: var(--spacing-xs); font-size: 14px;">执行操作</label>
-                                <select class="input-field">
-                                    <option>内存清理</option>
-                                    <option>系统清理</option>
-                                    <option>磁盘分析</option>
-                                    <option>生成报告</option>
-                                </select>
-                            </div>
-                        </div>
-                        <button class="primary-btn" style="margin-top: var(--spacing-md);">创建任务</button>
-                    </div>
-                </div>
-
-                <!-- ========== 维护任务 ========== -->
-                <div id="screen-maintenance" class="screen">
-                    <h2 class="screen-title">维护任务</h2>
-                    
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">维护任务列表</h3>
-                        <div class="list-item">
-                            <div class="list-item-icon">🧹</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">完整系统清理</div>
-                                <div class="list-item-desc">清理临时文件、缓存、回收站</div>
-                            </div>
-                            <button class="primary-btn">执行</button>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">🧠</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">深度内存优化</div>
-                                <div class="list-item-desc">清理内存 + 优化虚拟内存设置</div>
-                            </div>
-                            <button class="primary-btn">执行</button>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">🚀</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">启动项优化</div>
-                                <div class="list-item-desc">禁用不必要的启动项，加速系统启动</div>
-                            </div>
-                            <button class="primary-btn">执行</button>
-                        </div>
-                        <div class="list-item">
-                            <div class="list-item-icon">🎯</div>
-                            <div class="list-item-content">
-                                <div class="list-item-title">一键全面优化</div>
-                                <div class="list-item-desc">执行所有维护任务，全面优化系统</div>
-                            </div>
-                            <button class="primary-btn" style="background: var(--success-color);">执行全部</button>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">最近执行记录</h3>
-                        <div class="table-container">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>任务名称</th>
-                                        <th>执行时间</th>
-                                        <th>耗时</th>
-                                        <th>结果</th>
-                                        <th>详情</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>完整系统清理</td>
-                                        <td>2026-01-10 02:00</td>
-                                        <td>45 秒</td>
-                                        <td><span class="status-badge status-running">成功</span></td>
-                                        <td>释放 5.2 GB</td>
-                                    </tr>
-                                    <tr>
-                                        <td>深度内存优化</td>
-                                        <td>2026-01-10 08:00</td>
-                                        <td>12 秒</td>
-                                        <td><span class="status-badge status-running">成功</span></td>
-                                        <td>释放 3.1 GB</td>
-                                    </tr>
-                                    <tr>
-                                        <td>启动项优化</td>
-                                        <td>2026-01-09 15:30</td>
-                                        <td>3 秒</td>
-                                        <td><span class="status-badge status-running">成功</span></td>
-                                        <td>禁用 5 项</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========== 日志管理 ========== -->
-                <div id="screen-logs" class="screen">
-                    <h2 class="screen-title">日志管理</h2>
-                    
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">系统日志</h3>
-                            <div style="display: flex; gap: var(--spacing-sm);">
-                                <select class="input-field" style="width: auto;">
-                                    <option>全部日志</option>
-                                    <option>信息</option>
-                                    <option>警告</option>
-                                    <option>错误</option>
-                                </select>
-                                <button class="secondary-btn">导出日志</button>
-                            </div>
-                        </div>
-                        
-                        <div class="log-entry info">
-                            <div class="log-time">2026-01-10 08:30:15</div>
-                            <div class="log-message">[INFO] 系统启动完成，所有服务正常运行</div>
-                        </div>
-                        <div class="log-entry info">
-                            <div class="log-time">2026-01-10 08:30:20</div>
-                            <div class="log-message">[INFO] 内存清理任务执行成功，释放 2.1 GB</div>
-                        </div>
-                        <div class="log-entry warning">
-                            <div class="log-time">2026-01-10 08:35:00</div>
-                            <div class="log-message">[WARNING] 磁盘 C: 使用率达到 85%，建议清理</div>
-                        </div>
-                        <div class="log-entry error">
-                            <div class="log-time">2026-01-10 09:15:30</div>
-                            <div class="log-message">[ERROR] 网络连接中断，正在尝试重新连接...</div>
-                        </div>
-                        <div class="log-entry info">
-                            <div class="log-time">2026-01-10 09:16:00</div>
-                            <div class="log-message">[INFO] 网络连接已恢复</div>
-                        </div>
-                        <div class="log-entry warning">
-                            <div class="log-time">2026-01-10 10:00:00</div>
-                            <div class="log-message">[WARNING] 进程 chrome.exe 内存占用过高 (2.5 GB)</div>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">日志统计</h3>
-                        <div class="stat-grid" style="grid-template-columns: repeat(4, 1fr);">
-                            <div class="stat-card">
-                                <div class="icon">📊</div>
-                                <div class="value">1,234</div>
-                                <div class="label">总日志数</div>
-                            </div>
-                            <div class="stat-card">
-                                <div class="icon">ℹ️</div>
-                                <div class="value">1,180</div>
-                                <div class="label">信息</div>
-                            </div>
-                            <div class="stat-card warning">
-                                <div class="icon">⚠️</div>
-                                <div class="value">45</div>
-                                <div class="label">警告</div>
-                            </div>
-                            <div class="stat-card danger">
-                                <div class="icon">❌</div>
-                                <div class="value">9</div>
-                                <div class="label">错误</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========== 设置 ========== -->
-                <div id="screen-settings" class="screen">
-                    <h2 class="screen-title">设置</h2>
-                    
-                    <div class="settings-group">
-                        <h3 class="settings-group-title">外观设置</h3>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">主题模式</div>
-                                <div class="settings-desc">选择应用的外观主题</div>
-                            </div>
-                            <select class="input-field" style="width: auto;">
-                                <option>浅色模式</option>
-                                <option>深色模式</option>
-                                <option>跟随系统</option>
-                            </select>
-                        </div>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">语言</div>
-                                <div class="settings-desc">应用界面语言</div>
-                            </div>
-                            <select class="input-field" style="width: auto;">
-                                <option>简体中文</option>
-                                <option>English</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="settings-group">
-                        <h3 class="settings-group-title">性能设置</h3>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">自动内存清理</div>
-                                <div class="settings-desc">当内存使用超过阈值时自动清理</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">内存预警阈值</div>
-                                <div class="settings-desc">内存使用超过此值时发出警告</div>
-                            </div>
-                            <select class="input-field" style="width: auto;">
-                                <option>70%</option>
-                                <option>80%</option>
-                                <option>90%</option>
-                            </select>
-                        </div>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">实时监控刷新频率</div>
-                                <div class="settings-desc">性能数据刷新间隔</div>
-                            </div>
-                            <select class="input-field" style="width: auto;">
-                                <option>1 秒</option>
-                                <option>2 秒</option>
-                                <option>5 秒</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="settings-group">
-                        <h3 class="settings-group-title">导航设置</h3>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">侧边栏折叠</div>
-                                <div class="settings-desc">自动折叠侧边栏以节省空间</div>
-                            </div>
-                            <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">默认启动页面</div>
-                                <div class="settings-desc">应用启动时显示的页面</div>
-                            </div>
-                            <select class="input-field" style="width: auto;">
-                                <option>仪表盘</option>
-                                <option>性能监控</option>
-                                <option>内存清理</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="settings-group">
-                        <h3 class="settings-group-title">通知设置</h3>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">系统警告通知</div>
-                                <div class="settings-desc">当系统状态异常时发送通知</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
-                        </div>
-                        <div class="settings-item">
-                            <div>
-                                <div class="settings-label">任务完成通知</div>
-                                <div class="settings-desc">维护任务完成时发送通知</div>
-                            </div>
-                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                        <div class="level-card">
+                            <div class="level-name">深度清理</div>
+                            <div class="level-desc">全面清理 + 优化虚拟内存，释放约 2-4GB</div>
+                            <div class="level-value">~3 GB</div>
                         </div>
                     </div>
 
                     <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-lg);">
-                        <button class="primary-btn">保存设置</button>
-                        <button class="secondary-btn">恢复默认</button>
+                        <button class="btn btn-primary btn-lg">开始清理</button>
+                        <button class="btn btn-secondary btn-lg">模拟预览</button>
                     </div>
                 </div>
-            </main>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">📋</span>
+                            进程内存使用 (Top 10)
+                        </h3>
+                        <button class="btn btn-secondary btn-sm">全部进程</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>进程名</th>
+                                    <th>PID</th>
+                                    <th>内存占用</th>
+                                    <th>工作集</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>chrome.exe</td>
+                                    <td>1234</td>
+                                    <td>2.1 GB</td>
+                                    <td>1.8 GB</td>
+                                    <td><span class="status-badge running">运行中</span></td>
+                                    <td><button class="btn btn-danger btn-sm">结束</button></td>
+                                </tr>
+                                <tr>
+                                    <td>code.exe</td>
+                                    <td>5678</td>
+                                    <td>1.5 GB</td>
+                                    <td>1.2 GB</td>
+                                    <td><span class="status-badge running">运行中</span></td>
+                                    <td><button class="btn btn-danger btn-sm">结束</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SysMaster-Pro.exe</td>
+                                    <td>9012</td>
+                                    <td>256 MB</td>
+                                    <td>180 MB</td>
+                                    <td><span class="status-badge running">运行中</span></td>
+                                    <td><button class="btn btn-danger btn-sm" disabled>结束</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">💡</span>
+                        内存优化建议
+                    </h3>
+                    <div class="list-item">
+                        <div class="icon">💡</div>
+                        <div class="content">
+                            <div class="title">关闭高内存占用进程</div>
+                            <div class="desc">Chrome 浏览器占用 2.1GB，建议关闭不必要的标签页</div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm">查看详情</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon">💡</div>
+                        <div class="content">
+                            <div class="title">调整虚拟内存设置</div>
+                            <div class="desc">当前虚拟内存设置可能不够优化，建议自动管理</div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm">优化设置</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 磁盘空间分析 -->
+            <div id="screen-disk" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">磁盘空间分析</h1>
+                    <p class="screen-subtitle">分析磁盘使用情况，找出占用空间的大文件</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">💾</span>
+                            驱动器选择
+                        </h3>
+                        <select class="input-field" style="width: auto;">
+                            <option>C: (系统盘 - 500GB NVMe)</option>
+                            <option>D: (数据盘 - 1TB SSD)</option>
+                            <option>E: (备份盘 - 2TB HDD)</option>
+                        </select>
+                    </div>
+
+                    <div class="progress-container" style="margin-top: var(--spacing-lg);">
+                        <div class="progress-bar" style="height: 24px;">
+                            <div class="progress-fill danger" style="width: 89%;"></div>
+                        </div>
+                        <div class="progress-label">
+                            <span>总容量: 500 GB</span>
+                            <span>已使用: 445 GB</span>
+                            <span>可用空间: 55 GB</span>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">空间分布</h4>
+                    <div class="disk-visual">
+                        <div class="disk-segment system" style="width: 20%;">系统 80GB</div>
+                        <div class="disk-segment apps" style="width: 35%;">应用 150GB</div>
+                        <div class="disk-segment user" style="width: 42%;">用户 180GB</div>
+                        <div class="disk-segment other" style="width: 3%;">其他</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">📁</span>
+                            大文件扫描结果
+                        </h3>
+                    </div>
+                    <div class="search-box">
+                        <span class="icon">🔍</span>
+                        <input type="text" placeholder="搜索文件名...">
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>文件名</th>
+                                    <th>路径</th>
+                                    <th>大小</th>
+                                    <th>类型</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>video_project.mp4</td>
+                                    <td>D:\Projects\Media\</td>
+                                    <td>12.5 GB</td>
+                                    <td>视频</td>
+                                    <td><button class="btn btn-danger btn-sm">删除</button></td>
+                                </tr>
+                                <tr>
+                                    <td>backup_2025.zip</td>
+                                    <td>E:\Backups\</td>
+                                    <td>8.2 GB</td>
+                                    <td>压缩包</td>
+                                    <td><button class="btn btn-danger btn-sm">删除</button></td>
+                                </tr>
+                                <tr>
+                                    <td>virtual_disk.vmdk</td>
+                                    <td>D:\VMware\</td>
+                                    <td>50 GB</td>
+                                    <td>虚拟磁盘</td>
+                                    <td><button class="btn btn-secondary btn-sm">查看</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统清理 -->
+            <div id="screen-system-clean" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">系统清理</h1>
+                    <p class="screen-subtitle">清理临时文件、缓存和系统垃圾</p>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-lg);">
+                        <span class="icon">📊</span>
+                        扫描结果
+                    </h3>
+                    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="stat-card warning hover-lift">
+                            <div class="stat-icon">🗑️</div>
+                            <div class="stat-value">3.2 GB</div>
+                            <div class="stat-label">临时文件</div>
+                        </div>
+                        <div class="stat-card hover-lift">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-value">1.8 GB</div>
+                            <div class="stat-label">系统缓存</div>
+                        </div>
+                        <div class="stat-card hover-lift">
+                            <div class="stat-icon">♻️</div>
+                            <div class="stat-value">850 MB</div>
+                            <div class="stat-label">回收站</div>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">清理选项</h4>
+                    <div class="list-item">
+                        <div class="content">
+                            <div class="title">Windows 临时文件</div>
+                            <div class="desc">清理 %TEMP% 和 Windows\Temp 目录</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="list-item">
+                        <div class="content">
+                            <div class="title">浏览器缓存</div>
+                            <div class="desc">清理 Chrome、Edge、Firefox 缓存</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="list-item">
+                        <div class="content">
+                            <div class="title">系统日志</div>
+                            <div class="desc">清理旧的系统日志文件</div>
+                        </div>
+                        <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="list-item">
+                        <div class="content">
+                            <div class="title">回收站</div>
+                            <div class="desc">清空回收站中的所有文件</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+
+                    <div style="margin-top: var(--spacing-xl); display: flex; gap: var(--spacing-md);">
+                        <button class="btn btn-primary btn-lg">开始清理</button>
+                        <button class="btn btn-secondary btn-lg">重新扫描</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统优化 -->
+            <div id="screen-optimize" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">系统优化</h1>
+                    <p class="screen-subtitle">一键优化系统性能，提升运行速度</p>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">💡</span>
+                        优化建议
+                    </h3>
+                    <div class="list-item">
+                        <div class="icon" style="background: rgba(245, 158, 11, 0.1);">⚠️</div>
+                        <div class="content">
+                            <div class="title">启动项过多</div>
+                            <div class="desc">发现 25 个启动项，建议禁用 8 个不必要的项目</div>
+                        </div>
+                        <button class="btn btn-primary btn-sm">立即优化</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon" style="background: rgba(245, 158, 11, 0.1);">⚠️</div>
+                        <div class="content">
+                            <div class="title">系统服务优化</div>
+                            <div class="desc">发现 5 个可优化的系统服务</div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm">查看详情</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon" style="background: rgba(16, 185, 129, 0.1);">✅</div>
+                        <div class="content">
+                            <div class="title">磁盘碎片整理</div>
+                            <div class="desc">SSD 不需要碎片整理，状态良好</div>
+                        </div>
+                        <span class="status-badge running">已优化</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">⚡</span>
+                        一键优化
+                    </h3>
+                    <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
+                        执行以下所有优化操作：启动项优化、内存清理、系统清理、服务优化
+                    </p>
+                    <button class="btn btn-primary btn-lg" style="width: 100%;">
+                        ⚡ 开始一键优化
+                    </button>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="card">
+                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                            <span class="icon">📊</span>
+                            优化前性能
+                        </h3>
+                        <div class="chart-container">
+                            <span class="icon">📈</span>
+                            <span class="text">性能基准图表</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                            <span class="icon">🎯</span>
+                            优化后预期
+                        </h3>
+                        <div class="chart-container">
+                            <span class="icon">📈</span>
+                            <span class="text">预期提升图表</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 进程管理 -->
+            <div id="screen-process" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">进程管理</h1>
+                    <p class="screen-subtitle">管理系统运行中的进程和应用程序</p>
+                </div>
+
+                <div class="search-box">
+                    <span class="icon">🔍</span>
+                    <input type="text" placeholder="搜索进程名或 PID...">
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>进程名</th>
+                                    <th>PID</th>
+                                    <th>CPU</th>
+                                    <th>内存</th>
+                                    <th>磁盘</th>
+                                    <th>网络</th>
+                                    <th>优先级</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>chrome.exe</td>
+                                    <td>1234</td>
+                                    <td>12.5%</td>
+                                    <td>2.1 GB</td>
+                                    <td>0.5 MB/s</td>
+                                    <td>1.2 MB/s</td>
+                                    <td>正常</td>
+                                    <td><span class="status-badge running">运行中</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">详情</button>
+                                        <button class="btn btn-danger btn-sm">结束</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>code.exe</td>
+                                    <td>5678</td>
+                                    <td>8.2%</td>
+                                    <td>1.5 GB</td>
+                                    <td>2.1 MB/s</td>
+                                    <td>0.3 MB/s</td>
+                                    <td>正常</td>
+                                    <td><span class="status-badge running">运行中</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">详情</button>
+                                        <button class="btn btn-danger btn-sm">结束</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>explorer.exe</td>
+                                    <td>1024</td>
+                                    <td>0.5%</td>
+                                    <td>180 MB</td>
+                                    <td>0 MB/s</td>
+                                    <td>0 MB/s</td>
+                                    <td>正常</td>
+                                    <td><span class="status-badge running">运行中</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">详情</button>
+                                        <button class="btn btn-danger btn-sm" disabled>结束</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>svchost.exe</td>
+                                    <td>832</td>
+                                    <td>0.1%</td>
+                                    <td>45 MB</td>
+                                    <td>0 MB/s</td>
+                                    <td>0 MB/s</td>
+                                    <td>高</td>
+                                    <td><span class="status-badge running">系统</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">详情</button>
+                                        <button class="btn btn-danger btn-sm" disabled>结束</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 启动项管理 -->
+            <div id="screen-startup" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">启动项管理</h1>
+                    <p class="screen-subtitle">管理开机自启动的程序，加快系统启动速度</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">📋</span>
+                            启动项列表
+                        </h3>
+                        <div style="display: flex; gap: var(--spacing-sm);">
+                            <button class="btn btn-secondary btn-sm">刷新</button>
+                            <button class="btn btn-primary btn-sm">添加启动项</button>
+                        </div>
+                    </div>
+
+                    <div class="list-item">
+                        <div class="icon">🌐</div>
+                        <div class="content">
+                            <div class="title">Google Chrome</div>
+                            <div class="desc">C:\Program Files\Google\Chrome\Application\chrome.exe</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon">💬</div>
+                        <div class="content">
+                            <div class="title">WeChat</div>
+                            <div class="desc">C:\Program Files\Tencent\WeChat\WeChat.exe</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon">🎵</div>
+                        <div class="content">
+                            <div class="title">Spotify</div>
+                            <div class="desc">C:\Users\...\AppData\Roaming\Spotify\Spotify.exe</div>
+                        </div>
+                        <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon">☁️</div>
+                        <div class="content">
+                            <div class="title">OneDrive</div>
+                            <div class="desc">C:\Users\...\AppData\Local\Microsoft\OneDrive\OneDrive.exe</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">⏱️</span>
+                        启动性能分析
+                    </h3>
+                    <div class="progress-container">
+                        <div class="progress-bar" style="height: 24px;">
+                            <div class="progress-fill" style="width: 65%;">启动时间: 12 秒</div>
+                        </div>
+                        <div class="progress-label">
+                            <span>上次启动时间: 2026-01-10 08:30</span>
+                            <span>平均启动时间: 15 秒</span>
+                        </div>
+                    </div>
+                    <p style="color: var(--warning-color); margin-top: var(--spacing-md); font-size: 14px;">
+                        💡 建议：禁用 3 个不必要的启动项可减少约 4 秒启动时间
+                    </p>
+                </div>
+            </div>
+
+            <!-- 网络监控 -->
+            <div id="screen-network" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">网络监控</h1>
+                    <p class="screen-subtitle">实时监控网络连接和数据传输</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card success hover-lift">
+                        <div class="stat-icon">⬇️</div>
+                        <div class="stat-value">5.2 MB/s</div>
+                        <div class="stat-label">下载速度</div>
+                    </div>
+                    <div class="stat-card hover-lift">
+                        <div class="stat-icon">⬆️</div>
+                        <div class="stat-value">1.8 MB/s</div>
+                        <div class="stat-label">上传速度</div>
+                    </div>
+                    <div class="stat-card hover-lift">
+                        <div class="stat-icon">🔗</div>
+                        <div class="stat-value">24</div>
+                        <div class="stat-label">活动连接</div>
+                    </div>
+                    <div class="stat-card hover-lift">
+                        <div class="stat-icon">📡</div>
+                        <div class="stat-value">Wi-Fi</div>
+                        <div class="stat-label">网络类型</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">🔌</span>
+                        网络连接详情
+                    </h3>
+                    <div class="connection-grid">
+                        <div class="connection-card">
+                            <div class="connection-header">
+                                <span class="connection-name">chrome.exe</span>
+                                <span class="status-badge running">活动</span>
+                            </div>
+                            <div class="connection-speed">↓ 2.1 MB/s | ↑ 0.5 MB/s</div>
+                            <div class="connection-details">连接数: 15 | 端口: 443, 80</div>
+                        </div>
+                        <div class="connection-card">
+                            <div class="connection-header">
+                                <span class="connection-name">code.exe</span>
+                                <span class="status-badge running">活动</span>
+                            </div>
+                            <div class="connection-speed">↓ 0.3 MB/s | ↑ 0.1 MB/s</div>
+                            <div class="connection-details">连接数: 3 | 端口: 443</div>
+                        </div>
+                        <div class="connection-card">
+                            <div class="connection-header">
+                                <span class="connection-name">steam.exe</span>
+                                <span class="status-badge idle">空闲</span>
+                            </div>
+                            <div class="connection-speed">↓ 0 MB/s | ↑ 0 MB/s</div>
+                            <div class="connection-details">连接数: 2 | 端口: 27030</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="card">
+                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                            <span class="icon">📈</span>
+                            网络流量趋势
+                        </h3>
+                        <div class="chart-container">
+                            <span class="icon">📊</span>
+                            <span class="text">实时流量图表</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                            <span class="icon">📊</span>
+                            连接分布
+                        </h3>
+                        <div class="chart-container">
+                            <span class="icon">📈</span>
+                            <span class="text">按应用分布图表</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 计划任务 -->
+            <div id="screen-scheduled-tasks" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">计划任务</h1>
+                    <p class="screen-subtitle">创建和管理定时执行的任务</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">📋</span>
+                            Windows 计划任务
+                        </h3>
+                        <div style="display: flex; gap: var(--spacing-sm);">
+                            <button class="btn btn-secondary btn-sm">刷新</button>
+                            <button class="btn btn-primary btn-sm">创建任务</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>任务名称</th>
+                                    <th>触发器</th>
+                                    <th>下次运行</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>SysMaster-每日清理</td>
+                                    <td>每天 02:00</td>
+                                    <td>2026-01-11 02:00</td>
+                                    <td><span class="status-badge running">已启用</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">编辑</button>
+                                        <button class="btn btn-danger btn-sm">删除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>SysMaster-内存优化</td>
+                                    <td>每4小时</td>
+                                    <td>2026-01-10 12:00</td>
+                                    <td><span class="status-badge running">已启用</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">编辑</button>
+                                        <button class="btn btn-danger btn-sm">删除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Windows 更新检查</td>
+                                    <td>每周三 03:00</td>
+                                    <td>2026-01-15 03:00</td>
+                                    <td><span class="status-badge running">已启用</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">编辑</button>
+                                        <button class="btn btn-danger btn-sm">删除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>SysMaster-系统报告</td>
+                                    <td>每周一 08:00</td>
+                                    <td>-</td>
+                                    <td><span class="status-badge disabled">已禁用</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">启用</button>
+                                        <button class="btn btn-danger btn-sm">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">➕</span>
+                        创建新任务
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-md);">
+                        <div>
+                            <label style="display: block; margin-bottom: var(--spacing-xs); font-size: 14px; font-weight: 500;">任务名称</label>
+                            <input type="text" class="input-field" placeholder="输入任务名称">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: var(--spacing-xs); font-size: 14px; font-weight: 500;">触发类型</label>
+                            <select class="input-field">
+                                <option>每天</option>
+                                <option>每周</option>
+                                <option>每月</option>
+                                <option>一次性</option>
+                                <option>系统启动时</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: var(--spacing-xs); font-size: 14px; font-weight: 500;">执行时间</label>
+                            <input type="time" class="input-field" value="02:00">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: var(--spacing-xs); font-size: 14px; font-weight: 500;">执行操作</label>
+                            <select class="input-field">
+                                <option>内存清理</option>
+                                <option>系统清理</option>
+                                <option>磁盘分析</option>
+                                <option>生成报告</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: var(--spacing-lg);">创建任务</button>
+                </div>
+            </div>
+
+            <!-- 维护任务 -->
+            <div id="screen-maintenance" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">维护任务</h1>
+                    <p class="screen-subtitle">执行系统维护和优化任务</p>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">📋</span>
+                        维护任务列表
+                    </h3>
+                    <div class="list-item">
+                        <div class="icon">🧹</div>
+                        <div class="content">
+                            <div class="title">完整系统清理</div>
+                            <div class="desc">清理临时文件、缓存、回收站</div>
+                        </div>
+                        <button class="btn btn-primary btn-sm">执行</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon">🧠</div>
+                        <div class="content">
+                            <div class="title">深度内存优化</div>
+                            <div class="desc">清理内存 + 优化虚拟内存设置</div>
+                        </div>
+                        <button class="btn btn-primary btn-sm">执行</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon">🚀</div>
+                        <div class="content">
+                            <div class="title">启动项优化</div>
+                            <div class="desc">禁用不必要的启动项，加速系统启动</div>
+                        </div>
+                        <button class="btn btn-primary btn-sm">执行</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="icon">⚡</div>
+                        <div class="content">
+                            <div class="title">一键全面优化</div>
+                            <div class="desc">执行所有维护任务，全面优化系统</div>
+                        </div>
+                        <button class="btn btn-success btn-sm">执行全部</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">📊</span>
+                        最近执行记录
+                    </h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>任务名称</th>
+                                    <th>执行时间</th>
+                                    <th>耗时</th>
+                                    <th>结果</th>
+                                    <th>详情</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>完整系统清理</td>
+                                    <td>2026-01-10 02:00</td>
+                                    <td>45 秒</td>
+                                    <td><span class="status-badge running">成功</span></td>
+                                    <td>释放 5.2 GB</td>
+                                </tr>
+                                <tr>
+                                    <td>深度内存优化</td>
+                                    <td>2026-01-10 08:00</td>
+                                    <td>12 秒</td>
+                                    <td><span class="status-badge running">成功</span></td>
+                                    <td>释放 3.1 GB</td>
+                                </tr>
+                                <tr>
+                                    <td>启动项优化</td>
+                                    <td>2026-01-09 15:30</td>
+                                    <td>3 秒</td>
+                                    <td><span class="status-badge running">成功</span></td>
+                                    <td>禁用 5 项</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 日志管理 -->
+            <div id="screen-logs" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">日志管理</h1>
+                    <p class="screen-subtitle">查看和管理系统日志信息</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <span class="icon">📝</span>
+                            系统日志
+                        </h3>
+                        <div style="display: flex; gap: var(--spacing-sm);">
+                            <select class="input-field" style="width: auto;">
+                                <option>全部日志</option>
+                                <option>信息</option>
+                                <option>警告</option>
+                                <option>错误</option>
+                            </select>
+                            <button class="btn btn-secondary btn-sm">导出日志</button>
+                        </div>
+                    </div>
+
+                    <div class="log-entry info">
+                        <div class="log-time">2026-01-10 08:30:15</div>
+                        <div class="log-message">[INFO] 系统启动完成，所有服务正常运行</div>
+                    </div>
+                    <div class="log-entry info">
+                        <div class="log-time">2026-01-10 08:30:20</div>
+                        <div class="log-message">[INFO] 内存清理任务执行成功，释放 2.1 GB</div>
+                    </div>
+                    <div class="log-entry warning">
+                        <div class="log-time">2026-01-10 08:35:00</div>
+                        <div class="log-message">[WARNING] 磁盘 C: 使用率达到 89%，建议清理</div>
+                    </div>
+                    <div class="log-entry error">
+                        <div class="log-time">2026-01-10 09:15:30</div>
+                        <div class="log-message">[ERROR] 网络连接中断，正在尝试重新连接...</div>
+                    </div>
+                    <div class="log-entry info">
+                        <div class="log-time">2026-01-10 09:16:00</div>
+                        <div class="log-message">[INFO] 网络连接已恢复</div>
+                    </div>
+                    <div class="log-entry warning">
+                        <div class="log-time">2026-01-10 10:00:00</div>
+                        <div class="log-message">[WARNING] 进程 chrome.exe 内存占用过高 (2.5 GB)</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: var(--spacing-md);">
+                        <span class="icon">📊</span>
+                        日志统计
+                    </h3>
+                    <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+                        <div class="stat-card hover-lift">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-value">1,234</div>
+                            <div class="stat-label">总日志数</div>
+                        </div>
+                        <div class="stat-card hover-lift">
+                            <div class="stat-icon">ℹ️</div>
+                            <div class="stat-value">1,180</div>
+                            <div class="stat-label">信息</div>
+                        </div>
+                        <div class="stat-card warning hover-lift">
+                            <div class="stat-icon">⚠️</div>
+                            <div class="stat-value">45</div>
+                            <div class="stat-label">警告</div>
+                        </div>
+                        <div class="stat-card danger hover-lift">
+                            <div class="stat-icon">❌</div>
+                            <div class="stat-value">9</div>
+                            <div class="stat-label">错误</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置 -->
+            <div id="screen-settings" class="screen">
+                <div class="screen-header">
+                    <h1 class="screen-title">设置</h1>
+                    <p class="screen-subtitle">配置应用程序的各个方面</p>
+                </div>
+
+                <div class="settings-group">
+                    <h3 class="settings-group-title">外观设置</h3>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">主题模式</div>
+                            <div class="settings-desc">选择应用的外观主题</div>
+                        </div>
+                        <select class="input-field" style="width: 180px;">
+                            <option>浅色模式</option>
+                            <option>深色模式</option>
+                            <option>跟随系统</option>
+                        </select>
+                    </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">语言</div>
+                            <div class="settings-desc">应用界面语言</div>
+                        </div>
+                        <select class="input-field" style="width: 180px;">
+                            <option>简体中文</option>
+                            <option>English</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3 class="settings-group-title">性能设置</h3>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">自动内存清理</div>
+                            <div class="settings-desc">当内存使用超过阈值时自动清理</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">内存预警阈值</div>
+                            <div class="settings-desc">内存使用超过此值时发出警告</div>
+                        </div>
+                        <select class="input-field" style="width: 180px;">
+                            <option>70%</option>
+                            <option>80%</option>
+                            <option>90%</option>
+                        </select>
+                    </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">实时监控刷新频率</div>
+                            <div class="settings-desc">性能数据刷新间隔</div>
+                        </div>
+                        <select class="input-field" style="width: 180px;">
+                            <option>1 秒</option>
+                            <option>2 秒</option>
+                            <option>5 秒</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3 class="settings-group-title">导航设置</h3>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">侧边栏折叠</div>
+                            <div class="settings-desc">自动折叠侧边栏以节省空间</div>
+                        </div>
+                        <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">默认启动页面</div>
+                            <div class="settings-desc">应用启动时显示的页面</div>
+                        </div>
+                        <select class="input-field" style="width: 180px;">
+                            <option>仪表盘</option>
+                            <option>性能监控</option>
+                            <option>内存清理</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3 class="settings-group-title">通知设置</h3>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">系统警告通知</div>
+                            <div class="settings-desc">当系统状态异常时发送通知</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">任务完成通知</div>
+                            <div class="settings-desc">维护任务完成时发送通知</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-xl);">
+                    <button class="btn btn-primary btn-lg">保存设置</button>
+                    <button class="btn btn-secondary btn-lg">恢复默认</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 屏幕导航 -->
+    <div class="screen-nav">
+        <button class="screen-nav-btn active" onclick="showScreen('dashboard')">仪表盘</button>
+        <button class="screen-nav-btn" onclick="showScreen('monitoring')">性能监控</button>
+        <button class="screen-nav-btn" onclick="showScreen('system-info')">系统信息</button>
+        <button class="screen-nav-btn" onclick="showScreen('memory')">内存清理</button>
+        <button class="screen-nav-btn" onclick="showScreen('disk')">磁盘分析</button>
+        <button class="screen-nav-btn" onclick="showScreen('system-clean')">系统清理</button>
+        <button class="screen-nav-btn" onclick="showScreen('optimize')">系统优化</button>
+        <button class="screen-nav-btn" onclick="showScreen('process')">进程管理</button>
+        <button class="screen-nav-btn" onclick="showScreen('startup')">启动项</button>
+        <button class="screen-nav-btn" onclick="showScreen('network')">网络监控</button>
+        <button class="screen-nav-btn" onclick="showScreen('scheduled-tasks')">计划任务</button>
+        <button class="screen-nav-btn" onclick="showScreen('maintenance')">维护任务</button>
+        <button class="screen-nav-btn" onclick="showScreen('logs')">日志管理</button>
+        <button class="screen-nav-btn" onclick="showScreen('settings')">设置</button>
+    </div>
+
+    <!-- UI/UX 优化建议面板 -->
+    <div class="ux-panel" id="uxPanel">
+        <div class="ux-panel-header">
+            <h2 class="ux-panel-title">💡 UI/UX 优化建议</h2>
+            <button class="ux-panel-close" onclick="toggleUXPanel()">×</button>
         </div>
 
-        <div class="prototype-nav">
-            <button class="screen-selector active" onclick="showScreen('dashboard')">仪表盘</button>
-            <button class="screen-selector" onclick="showScreen('monitoring')">性能监控</button>
-            <button class="screen-selector" onclick="showScreen('system-info')">系统信息</button>
-            <button class="screen-selector" onclick="showScreen('memory')">内存清理</button>
-            <button class="screen-selector" onclick="showScreen('disk')">磁盘分析</button>
-            <button class="screen-selector" onclick="showScreen('system-clean')">系统清理</button>
-            <button class="screen-selector" onclick="showScreen('optimize')">系统优化</button>
-            <button class="screen-selector" onclick="showScreen('process')">进程管理</button>
-            <button class="screen-selector" onclick="showScreen('startup')">启动项</button>
-            <button class="screen-selector" onclick="showScreen('network')">网络监控</button>
-            <button class="screen-selector" onclick="showScreen('scheduled-tasks')">计划任务</button>
-            <button class="screen-selector" onclick="showScreen('maintenance')">维护任务</button>
-            <button class="screen-selector" onclick="showScreen('logs')">日志管理</button>
-            <button class="screen-selector" onclick="showScreen('settings')">设置</button>
+        <div class="ux-category">
+            <div class="ux-category-title">视觉设计优化</div>
+            
+            <div class="ux-item">
+                <div class="ux-item-title">添加微交互动画</div>
+                <div class="ux-item-desc">为按钮、卡片添加 hover 缩放、阴影变化等微交互，提升用户体验。建议使用 CSS transition，动画时长 150-300ms。</div>
+                <span class="ux-item-priority high">高优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">优化图标系统</div>
+                <div class="ux-item-desc">统一使用 Material Icons 或自定义 SVG 图标，避免 emoji 混用。建议建立图标规范文档，确保视觉一致性。</div>
+                <span class="ux-item-priority medium">中优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">增强颜色对比度</div>
+                <div class="ux-item-desc">确保文本与背景的对比度符合 WCAG 2.1 标准（至少 4.5:1），提升可访问性。</div>
+                <span class="ux-item-priority high">高优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加加载状态指示</div>
+                <div class="ux-item-desc">为所有异步操作添加 loading spinner、骨架屏或进度条，避免用户感知模糊的等待。</div>
+                <span class="ux-item-priority high">高优先级</span>
+            </div>
+        </div>
+
+        <div class="ux-category">
+            <div class="ux-category-title">交互设计优化</div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加拖拽排序功能</div>
+                <div class="ux-item-desc">在进程管理、启动项管理等列表页面添加拖拽排序，提升操作效率。</div>
+                <span class="ux-item-priority medium">中优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">优化批量操作 UX</div>
+                <div class="ux-item-desc">为表格添加批量选择功能，支持批量结束进程、批量删除等操作。</div>
+                <span class="ux-item-priority medium">中优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加键盘快捷键</div>
+                <div class="ux-item-desc">为常用操作添加键盘快捷键（如 Ctrl+F 搜索，Escape 取消），提升高级用户效率。</div>
+                <span class="ux-item-priority low">低优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加操作确认对话框</div>
+                <div class="ux-item-desc">对危险操作（结束进程、删除文件）添加确认对话框，防止误操作。</div>
+                <span class="ux-item-priority high">高优先级</span>
+            </div>
+        </div>
+
+        <div class="ux-category">
+            <div class="ux-category-title">信息架构优化</div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加面包屑导航</div>
+                <div class="ux-item-desc">在深层页面添加面包屑导航，帮助用户了解当前位置，快速返回上级页面。</div>
+                <span class="ux-item-priority medium">中优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">优化空状态设计</div>
+                <div class="ux-item-desc">为列表为空时添加友好的空状态插画和引导文案，提升用户体验。</div>
+                <span class="ux-item-priority medium">中优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加工具提示</div>
+                <div class="ux-item-desc">为复杂操作和指标添加工具提示（tooltip），解释功能和含义。</div>
+                <span class="ux-item-priority low">低优先级</span>
+            </div>
+        </div>
+
+        <div class="ux-category">
+            <div class="ux-category-title">移动端适配优化</div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">优化触摸目标尺寸</div>
+                <div class="ux-item-desc">确保所有可点击元素的触摸目标至少 44x44px，避免误触。</div>
+                <span class="ux-item-priority high">高优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加移动端汉堡菜单</div>
+                <div class="ux-item-desc">在小屏幕设备上，将侧边栏转换为汉堡菜单，节省屏幕空间。</div>
+                <span class="ux-item-priority medium">中优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">优化表格横向滚动</div>
+                <div class="ux-item-desc">在移动端将表格转换为卡片列表形式，避免小屏幕下的横向滚动。</div>
+                <span class="ux-item-priority high">高优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加下拉刷新</div>
+                <div class="ux-item-desc">为可刷新内容添加下拉刷新功能，提升移动端体验。</div>
+                <span class="ux-item-priority low">低优先级</span>
+            </div>
+        </div>
+
+        <div class="ux-category">
+            <div class="ux-category-title">性能优化建议</div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">使用虚拟滚动</div>
+                <div class="ux-item-desc">对于长列表（进程列表、日志列表）使用虚拟滚动技术，提升渲染性能。</div>
+                <span class="ux-item-priority high">高优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">优化图表渲染</div>
+                <div class="ux-item-desc">使用 Canvas 或 WebGL 渲染图表，避免大量数据点时的性能问题。</div>
+                <span class="ux-item-priority medium">中优先级</span>
+            </div>
+
+            <div class="ux-item">
+                <div class="ux-item-title">添加骨架屏</div>
+                <div class="ux-item-desc">在内容加载前显示骨架屏，减少用户等待感。</div>
+                <span class="ux-item-priority low">低优先级</span>
+            </div>
         </div>
     </div>
 
@@ -2145,13 +2671,11 @@
             }
             
             // 更新侧边栏选中状态
-            document.querySelectorAll('.sidebar-item').forEach(item => {
+            document.querySelectorAll('.nav-item').forEach(item => {
                 item.classList.remove('active');
             });
             
-            // 根据screenId找到对应的侧边栏项并激活
-            const sidebarItems = document.querySelectorAll('.sidebar-item');
-            const screenMap = {
+            const navMap = {
                 'dashboard': 0,
                 'monitoring': 1,
                 'system-info': 2,
@@ -2165,18 +2689,18 @@
                 'scheduled-tasks': 10,
                 'maintenance': 11,
                 'logs': 12,
-                'settings': -1 // 设置在header中
+                'settings': 13
             };
             
-            const index = screenMap[screenId];
-            if (index >= 0 && index < sidebarItems.length) {
-                sidebarItems[index].classList.add('active');
+            const navItems = document.querySelectorAll('.nav-item');
+            const index = navMap[screenId];
+            if (index >= 0 && index < navItems.length) {
+                navItems[index].classList.add('active');
             }
             
             // 更新底部导航按钮状态
-            document.querySelectorAll('.screen-selector').forEach(btn => {
+            document.querySelectorAll('.screen-nav-btn').forEach(btn => {
                 btn.classList.remove('active');
-                const btnText = btn.textContent.trim();
                 const screenNames = {
                     'dashboard': '仪表盘',
                     'monitoring': '性能监控',
@@ -2194,21 +2718,61 @@
                     'settings': '设置'
                 };
                 
-                if (screenNames[screenId] === btnText) {
+                if (screenNames[screenId] === btn.textContent) {
                     btn.classList.add('active');
                 }
             });
+
+            // 滚动到顶部
+            document.getElementById('mainContent').scrollTop = 0;
         }
 
         // 清理级别选择
-        document.querySelectorAll('.level-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+        document.querySelectorAll('.level-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
                 this.classList.add('selected');
             });
         });
 
-        // 初始化：显示Dashboard
+        // 主题切换
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const btn = document.getElementById('themeToggle');
+            
+            if (currentTheme === 'dark') {
+                html.removeAttribute('data-theme');
+                btn.innerHTML = '<span>🌙</span><span>深色模式</span>';
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                btn.innerHTML = '<span>☀️</span><span>浅色模式</span>';
+            }
+        }
+
+        // UI 建议面板切换
+        function toggleUXPanel() {
+            const panel = document.getElementById('uxPanel');
+            panel.classList.toggle('open');
+        }
+
+        // 侧边栏折叠
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const btn = document.querySelector('.toolbar-btn:last-child');
+            
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                btn.innerHTML = '<span>☰</span><span>展开导航</span>';
+            } else {
+                btn.innerHTML = '<span>☰</span><span>收起导航</span>';
+            }
+        }
+
+        // 初始化
         showScreen('dashboard');
     </script>
 </body>
