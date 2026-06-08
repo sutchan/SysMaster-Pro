@@ -1,4 +1,4 @@
-// lib/modules/system_optimizer.dart v1.4.0
+// lib/modules/system_optimizer.dart v1.4.1
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';

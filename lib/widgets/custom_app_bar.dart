@@ -1,4 +1,4 @@
-// lib/widgets/custom_app_bar.dart v1.4.0
+// lib/widgets/custom_app_bar.dart v1.4.1
 import 'package:flutter/material.dart';
 
 // Custom app bar widget that implements PreferredSizeWidget for use in Scaffold appBar property

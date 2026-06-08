@@ -1,4 +1,4 @@
-// lib/screens/dashboard_screen.dart v1.4.0
+// lib/screens/dashboard_screen.dart v1.4.1
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';

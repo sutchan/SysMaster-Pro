@@ -1,4 +1,4 @@
-// lib/services/system/system_info_service.dart v1.4.0
+// lib/services/system/system_info_service.dart v1.4.1
 import 'dart:io';
 import '../models/disk_info.dart';
 

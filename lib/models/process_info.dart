@@ -1,4 +1,4 @@
-// lib/models/process_info.dart v1.4.0
+// lib/models/process_info.dart v1.4.1
 
 // 进程优先级枚举
 enum ProcessPriority {

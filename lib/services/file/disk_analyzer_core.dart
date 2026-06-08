@@ -1,4 +1,4 @@
-// lib/services/file/disk_analyzer_core.dart v1.4.0
+// lib/services/file/disk_analyzer_core.dart v1.4.1
 
 import 'dart:io';
 import 'package:path/path.dart' as path;

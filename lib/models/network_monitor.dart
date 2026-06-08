@@ -1,4 +1,4 @@
-// lib/models/network_monitor.dart v1.4.0
+// lib/models/network_monitor.dart v1.4.1
 
 // 时间范围枚举
 enum TimeRange {

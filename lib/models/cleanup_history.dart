@@ -1,4 +1,4 @@
-// lib/models/cleanup_history.dart v1.4.0
+// lib/models/cleanup_history.dart v1.4.1
 
 // 清理级别枚举
 enum CleanupLevel {

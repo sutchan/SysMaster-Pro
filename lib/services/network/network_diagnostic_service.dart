@@ -1,4 +1,4 @@
-// lib/services/network/network_diagnostic_service.dart v1.4.0
+// lib/services/network/network_diagnostic_service.dart v1.4.1
 import 'dart:async';
 import '../models/network_info.dart';
 import '../modules/log_manager.dart';
