@@ -1,5 +1,23 @@
 # 文件更新日志
 
+## 1.4.1 (2026-06-08)
+**主要更新**：
+- 代码审查与优化，修复潜在的语法错误和性能问题
+- 全面检查国际化支持，确保11种语言翻译全覆盖
+- 代码规范检查，确保符合项目规范文档要求
+- 对齐OpenSpec规范，确保功能实现一致性
+- 重构settings_screen.dart，从1486行拆分为7个独立组件：
+  - navigation_settings.dart
+  - appearance_settings.dart
+  - behavior_settings.dart
+  - performance_settings.dart
+  - notification_settings.dart
+  - logging_settings.dart
+  - advanced_settings.dart
+- 更新所有文件版本号至v1.4.1
+- 修复StreamController和Timer资源管理问题
+- 更新README文档，同步当前功能和使用说明
+
 ## 1.4.0 (2026-04-15)
 **主要更新**：
 - 优化项目目录结构，合并页面目录，统一模型管理
