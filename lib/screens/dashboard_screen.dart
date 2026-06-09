@@ -150,7 +150,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const Text('CPU Usage'),
                         const SizedBox(height: 8),
                         Expanded(
-                          child: SimpleLineChart(data: const []),
+                          child: SimpleLineChart(
+                            title: '',
+                            dataPoints: const [],
+                            maxY: 100,
+                          ),
                         ),
                       ],
                     ),
@@ -171,7 +175,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const Text('Memory Usage'),
                         const SizedBox(height: 8),
                         Expanded(
-                          child: SimpleLineChart(data: const []),
+                          child: SimpleLineChart(
+                            title: '',
+                            dataPoints: const [],
+                            maxY: 100,
+                          ),
                         ),
                       ],
                     ),

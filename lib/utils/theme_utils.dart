@@ -33,7 +33,7 @@ class AppTheme {
   static const Color darkSecondaryTextColor = Color(0xFFD1D5DB);
   static const Color darkBorderColor = Color(0xFF4B5563);
   // 字体颜色
-  static const String fontFamily = 'Segoe UI, Arial, sans-serif';
+  static const String fontFamily = 'Roboto';
 
   // 根据主题模式获取对应的主题数据
   static ThemeData getThemeData(AppThemeMode themeMode) {

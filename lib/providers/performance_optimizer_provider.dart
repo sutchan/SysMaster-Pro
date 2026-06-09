@@ -397,19 +397,12 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
   // 关闭性能优化服务
   @override
-  Future<void> dispose() async {
-    await _logManager.logInfo('Disposing PerformanceOptimizerProvider...',
-        'PerformanceOptimizerProvider');
-
+  void dispose() {
     // 停止定时更新
     _stopPeriodicUpdates();
 
-    // 关闭性能优化服务
-    await _optimizationService.close();
-
-    await _logManager.logInfo(
-        'PerformanceOptimizerProvider disposed successfully',
-        'PerformanceOptimizerProvider');
+    // 异步关闭性能优化服务（不await以匹配dispose签名）
+    _optimizationService.close().ignore();
 
     super.dispose();
   }

@@ -20,7 +20,6 @@ class NavigationItem {
     this.group,
   });
 
-  // 从JSON创建NavigationItem实例
   factory NavigationItem.fromJson(Map<String, dynamic> json) {
     return NavigationItem(
       id: json['id'] ?? '',
@@ -33,7 +32,6 @@ class NavigationItem {
     );
   }
 
-  // 转换为JSON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -46,7 +44,6 @@ class NavigationItem {
     };
   }
 
-  // 创建副本
   NavigationItem copyWith({
     String? id,
     String? title,
@@ -69,44 +66,71 @@ class NavigationItem {
 }
 
 class AppSettings {
-  // 自动启动
+  // 外观设置
+  final String themeMode;
+  final String language;
+
+  // 行为设置
   final bool autoStart;
-  // 实时监控
-  final bool realTimeMonitoring;
-  // 通知启用状态
-  final bool notificationsEnabled; // 通知开启
-  // 主题模式
-  final String themeMode; // 可选项: light, dark, system
-  // 语言设置
-  final String language; // 可选项: zh, en, etc.
-  // 日志启用状态
-  final bool loggingEnabled; // 日志记录开启
-  // 日志级别
-  final String logLevel; // 可选项: debug, info, warning, error, critical
-  // 自动清理启用状态
-  final bool autoCleanupEnabled; // 自动清理开启
-  // 自动清理间隔（天数）
-  final int autoCleanupInterval; // 自动清理间隔天数
-  // 性能提示启用状态
-  final bool performanceTipsEnabled; // 性能提示开启
-  // 导航栏配置
-  final List<NavigationItem> navigationItems; // 左侧工具菜单配置
+  final bool realtimeMonitoring;
+  final bool showPerformanceTips;
+  final bool autoCleanupEnabled;
+  final int autoCleanupInterval;
+
+  // 性能设置
+  final int monitoringFrequency;
+  final bool enableAutoOptimization;
+  final int autoOptimizationThreshold;
+
+  // 通知设置
+  final bool enableNotifications;
+  final bool enableSound;
+  final bool showToast;
+  final bool enableEmailAlerts;
+
+  // 日志设置
+  final bool enableLogging;
+  final String logLevel;
+  final int maxLogSize;
+  final bool enableLogRotation;
+  final int logRetentionDays;
+
+  // 高级设置
+  final bool enableDeveloperMode;
+  final bool enableTelemetry;
+  final bool enableBetaFeatures;
+  final bool useHardwareAcceleration;
+
+  // 导航配置
+  final List<NavigationItem> navigationItems;
 
   AppSettings({
-    required this.autoStart,
-    required this.realTimeMonitoring,
-    required this.notificationsEnabled,
     required this.themeMode,
     required this.language,
-    required this.loggingEnabled,
-    required this.logLevel,
+    required this.autoStart,
+    required this.realtimeMonitoring,
+    required this.showPerformanceTips,
     required this.autoCleanupEnabled,
     required this.autoCleanupInterval,
-    required this.performanceTipsEnabled,
+    required this.monitoringFrequency,
+    required this.enableAutoOptimization,
+    required this.autoOptimizationThreshold,
+    required this.enableNotifications,
+    required this.enableSound,
+    required this.showToast,
+    required this.enableEmailAlerts,
+    required this.enableLogging,
+    required this.logLevel,
+    required this.maxLogSize,
+    required this.enableLogRotation,
+    required this.logRetentionDays,
+    required this.enableDeveloperMode,
+    required this.enableTelemetry,
+    required this.enableBetaFeatures,
+    required this.useHardwareAcceleration,
     required this.navigationItems,
   });
 
-  // 创建默认导航项
   static List<NavigationItem> createDefaultNavigationItems() {
     return [
       NavigationItem(
@@ -200,12 +224,21 @@ class AppSettings {
         group: 'history',
       ),
       NavigationItem(
+        id: 'c_drive_cleaner',
+        title: 'C盘清理',
+        icon: 'cleaner',
+        route: '/c-drive-cleaner',
+        visible: true,
+        order: 10,
+        group: 'tools',
+      ),
+      NavigationItem(
         id: 'log_viewer',
         title: '日志查看',
         icon: 'log',
         route: '/log-viewer',
         visible: true,
-        order: 10,
+        order: 11,
         group: 'tools',
       ),
       NavigationItem(
@@ -214,7 +247,7 @@ class AppSettings {
         icon: 'settings',
         route: '/settings',
         visible: true,
-        order: 11,
+        order: 12,
         group: 'tools',
       ),
       NavigationItem(
@@ -223,99 +256,162 @@ class AppSettings {
         icon: 'about',
         route: '/about',
         visible: false,
-        order: 12,
+        order: 13,
         group: 'tools',
       ),
     ];
   }
 
-  // 创建默认设置
+  static List<NavigationItem> defaultNavigationItems() {
+    return createDefaultNavigationItems();
+  }
+
   factory AppSettings.defaultSettings() {
     return AppSettings(
-      autoStart: false,
-      realTimeMonitoring: true,
-      notificationsEnabled: true,
       themeMode: 'system',
       language: 'zh',
-      loggingEnabled: true,
+      autoStart: false,
+      realtimeMonitoring: true,
+      showPerformanceTips: true,
+      autoCleanupEnabled: false,
+      autoCleanupInterval: 30,
+      monitoringFrequency: 1000,
+      enableAutoOptimization: false,
+      autoOptimizationThreshold: 80,
+      enableNotifications: true,
+      enableSound: true,
+      showToast: true,
+      enableEmailAlerts: false,
+      enableLogging: true,
       logLevel: 'info',
-      autoCleanupEnabled: true,
-      autoCleanupInterval: 7,
-      performanceTipsEnabled: true,
+      maxLogSize: 10,
+      enableLogRotation: true,
+      logRetentionDays: 7,
+      enableDeveloperMode: false,
+      enableTelemetry: true,
+      enableBetaFeatures: false,
+      useHardwareAcceleration: true,
       navigationItems: createDefaultNavigationItems(),
     );
   }
 
-  // 从JSON创建AppSettings实例
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     final navigationItemsJson = json['navigationItems'] as List<dynamic>? ?? [];
     final navigationItems = navigationItemsJson
         .map((item) => NavigationItem.fromJson(item as Map<String, dynamic>))
         .toList();
 
-    // 如果导航项为空，使用默认导航项
     final finalNavigationItems = navigationItems.isEmpty
         ? createDefaultNavigationItems()
         : navigationItems;
 
     return AppSettings(
-      autoStart: json['autoStart'] ?? false,
-      realTimeMonitoring: json['realTimeMonitoring'] ?? true,
-      notificationsEnabled: json['notificationsEnabled'] ?? true,
       themeMode: json['themeMode'] ?? 'system',
       language: json['language'] ?? 'zh',
-      loggingEnabled: json['loggingEnabled'] ?? true,
+      autoStart: json['autoStart'] ?? false,
+      realtimeMonitoring: json['realtimeMonitoring'] ?? true,
+      showPerformanceTips: json['showPerformanceTips'] ?? true,
+      autoCleanupEnabled: json['autoCleanupEnabled'] ?? false,
+      autoCleanupInterval: json['autoCleanupInterval'] ?? 30,
+      monitoringFrequency: json['monitoringFrequency'] ?? 1000,
+      enableAutoOptimization: json['enableAutoOptimization'] ?? false,
+      autoOptimizationThreshold: json['autoOptimizationThreshold'] ?? 80,
+      enableNotifications: json['enableNotifications'] ?? true,
+      enableSound: json['enableSound'] ?? true,
+      showToast: json['showToast'] ?? true,
+      enableEmailAlerts: json['enableEmailAlerts'] ?? false,
+      enableLogging: json['enableLogging'] ?? true,
       logLevel: json['logLevel'] ?? 'info',
-      autoCleanupEnabled: json['autoCleanupEnabled'] ?? true,
-      autoCleanupInterval: json['autoCleanupInterval'] ?? 7,
-      performanceTipsEnabled: json['performanceTipsEnabled'] ?? true,
+      maxLogSize: json['maxLogSize'] ?? 10,
+      enableLogRotation: json['enableLogRotation'] ?? true,
+      logRetentionDays: json['logRetentionDays'] ?? 7,
+      enableDeveloperMode: json['enableDeveloperMode'] ?? false,
+      enableTelemetry: json['enableTelemetry'] ?? true,
+      enableBetaFeatures: json['enableBetaFeatures'] ?? false,
+      useHardwareAcceleration: json['useHardwareAcceleration'] ?? true,
       navigationItems: finalNavigationItems,
     );
   }
 
-  // 转换为JSON
   Map<String, dynamic> toJson() {
     return {
-      'autoStart': autoStart,
-      'realTimeMonitoring': realTimeMonitoring,
-      'notificationsEnabled': notificationsEnabled,
       'themeMode': themeMode,
       'language': language,
-      'loggingEnabled': loggingEnabled,
-      'logLevel': logLevel,
+      'autoStart': autoStart,
+      'realtimeMonitoring': realtimeMonitoring,
+      'showPerformanceTips': showPerformanceTips,
       'autoCleanupEnabled': autoCleanupEnabled,
       'autoCleanupInterval': autoCleanupInterval,
-      'performanceTipsEnabled': performanceTipsEnabled,
+      'monitoringFrequency': monitoringFrequency,
+      'enableAutoOptimization': enableAutoOptimization,
+      'autoOptimizationThreshold': autoOptimizationThreshold,
+      'enableNotifications': enableNotifications,
+      'enableSound': enableSound,
+      'showToast': showToast,
+      'enableEmailAlerts': enableEmailAlerts,
+      'enableLogging': enableLogging,
+      'logLevel': logLevel,
+      'maxLogSize': maxLogSize,
+      'enableLogRotation': enableLogRotation,
+      'logRetentionDays': logRetentionDays,
+      'enableDeveloperMode': enableDeveloperMode,
+      'enableTelemetry': enableTelemetry,
+      'enableBetaFeatures': enableBetaFeatures,
+      'useHardwareAcceleration': useHardwareAcceleration,
       'navigationItems': navigationItems.map((item) => item.toJson()).toList(),
     };
   }
 
-  // 创建副本
   AppSettings copyWith({
-    bool? autoStart,
-    bool? realTimeMonitoring,
-    bool? notificationsEnabled,
     String? themeMode,
     String? language,
-    bool? loggingEnabled,
-    String? logLevel,
+    bool? autoStart,
+    bool? realtimeMonitoring,
+    bool? showPerformanceTips,
     bool? autoCleanupEnabled,
     int? autoCleanupInterval,
-    bool? performanceTipsEnabled,
+    int? monitoringFrequency,
+    bool? enableAutoOptimization,
+    int? autoOptimizationThreshold,
+    bool? enableNotifications,
+    bool? enableSound,
+    bool? showToast,
+    bool? enableEmailAlerts,
+    bool? enableLogging,
+    String? logLevel,
+    int? maxLogSize,
+    bool? enableLogRotation,
+    int? logRetentionDays,
+    bool? enableDeveloperMode,
+    bool? enableTelemetry,
+    bool? enableBetaFeatures,
+    bool? useHardwareAcceleration,
     List<NavigationItem>? navigationItems,
   }) {
     return AppSettings(
-      autoStart: autoStart ?? this.autoStart,
-      realTimeMonitoring: realTimeMonitoring ?? this.realTimeMonitoring,
-      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       themeMode: themeMode ?? this.themeMode,
       language: language ?? this.language,
-      loggingEnabled: loggingEnabled ?? this.loggingEnabled,
-      logLevel: logLevel ?? this.logLevel,
+      autoStart: autoStart ?? this.autoStart,
+      realtimeMonitoring: realtimeMonitoring ?? this.realtimeMonitoring,
+      showPerformanceTips: showPerformanceTips ?? this.showPerformanceTips,
       autoCleanupEnabled: autoCleanupEnabled ?? this.autoCleanupEnabled,
       autoCleanupInterval: autoCleanupInterval ?? this.autoCleanupInterval,
-      performanceTipsEnabled:
-          performanceTipsEnabled ?? this.performanceTipsEnabled,
+      monitoringFrequency: monitoringFrequency ?? this.monitoringFrequency,
+      enableAutoOptimization: enableAutoOptimization ?? this.enableAutoOptimization,
+      autoOptimizationThreshold: autoOptimizationThreshold ?? this.autoOptimizationThreshold,
+      enableNotifications: enableNotifications ?? this.enableNotifications,
+      enableSound: enableSound ?? this.enableSound,
+      showToast: showToast ?? this.showToast,
+      enableEmailAlerts: enableEmailAlerts ?? this.enableEmailAlerts,
+      enableLogging: enableLogging ?? this.enableLogging,
+      logLevel: logLevel ?? this.logLevel,
+      maxLogSize: maxLogSize ?? this.maxLogSize,
+      enableLogRotation: enableLogRotation ?? this.enableLogRotation,
+      logRetentionDays: logRetentionDays ?? this.logRetentionDays,
+      enableDeveloperMode: enableDeveloperMode ?? this.enableDeveloperMode,
+      enableTelemetry: enableTelemetry ?? this.enableTelemetry,
+      enableBetaFeatures: enableBetaFeatures ?? this.enableBetaFeatures,
+      useHardwareAcceleration: useHardwareAcceleration ?? this.useHardwareAcceleration,
       navigationItems: navigationItems ?? this.navigationItems,
     );
   }

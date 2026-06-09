@@ -1,5 +1,17 @@
 // lib/models/process_info.dart v1.4.1
 
+// 进程排序类型枚举
+enum ProcessSortType {
+  name,
+  pid,
+  cpuUsage,
+  memoryUsage,
+  priority,
+  status,
+  startTime,
+  username,
+}
+
 // 进程优先级枚举
 enum ProcessPriority {
   idle,

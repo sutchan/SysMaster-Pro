@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
 
-class AboutPage extends StatefulWidget {
-  const AboutPage({super.key});
+class AboutScreen extends StatefulWidget {
+  const AboutScreen({super.key});
 
   @override
-  State<AboutPage> createState() => _AboutPageState();
+  State<AboutScreen> createState() => _AboutScreenState();
 }
 
-class _AboutPageState extends State<AboutPage>
+class _AboutScreenState extends State<AboutScreen>
     with SingleTickerProviderStateMixin {
   final String _appVersion = '1.0.0';
   final String _buildDate = '2025-12-29';

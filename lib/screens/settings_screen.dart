@@ -11,14 +11,14 @@ import 'settings/notification_settings.dart';
 import 'settings/logging_settings.dart';
 import 'settings/advanced_settings.dart';
 
-class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
 
   @override
-  _SettingsPageState createState() => _SettingsPageState();
+  _SettingsScreenState createState() => _SettingsScreenState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {
+class _SettingsScreenState extends State<SettingsScreen> {
   late SettingsProvider _settingsProvider;
   late AppSettings _currentSettings;
   String _activeCategory = 'navigation';

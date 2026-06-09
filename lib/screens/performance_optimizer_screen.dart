@@ -5,15 +5,15 @@ import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../providers/performance_optimizer_provider.dart';
 
-class PerformanceOptimizerPage extends StatefulWidget {
-  const PerformanceOptimizerPage({super.key});
+class PerformanceOptimizerScreen extends StatefulWidget {
+  const PerformanceOptimizerScreen({super.key});
 
   @override
-  State<PerformanceOptimizerPage> createState() =>
-      _PerformanceOptimizerPageState();
+  State<PerformanceOptimizerScreen> createState() =>
+      _PerformanceOptimizerScreenState();
 }
 
-class _PerformanceOptimizerPageState extends State<PerformanceOptimizerPage> {
+class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen> {
   // 初始化性能优化Provider
   @override
   void initState() {

@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
 
-class LogViewerPage extends StatefulWidget {
-  const LogViewerPage({super.key});
+class LogViewerScreen extends StatefulWidget {
+  const LogViewerScreen({super.key});
 
   @override
-  State<LogViewerPage> createState() => _LogViewerPageState();
+  State<LogViewerScreen> createState() => _LogViewerScreenState();
 }
 
-class _LogViewerPageState extends State<LogViewerPage> {
+class _LogViewerScreenState extends State<LogViewerScreen> {
   final List<LogEntry> _logEntries = [];
   final TextEditingController _searchController = TextEditingController();
 
