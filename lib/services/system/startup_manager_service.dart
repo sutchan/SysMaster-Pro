@@ -1,15 +1,36 @@
 // lib/services/system/startup_manager_service.dart v1.4.1
 import 'dart:async';
 import 'dart:io';
-import 'package:process_run/process_run.dart';
 import '../../models/startup_app.dart';
 import '../../modules/log_manager.dart';
+import '../../utils/command_executor.dart';
 
 class StartupManagerService {
   static final StartupManagerService _instance = StartupManagerService._internal();
   factory StartupManagerService() => _instance;
   StartupManagerService._internal();
   final LogManager _logManager = LogManager();
+
+  /// 命令执行超时时间
+  static const Duration _commandTimeout = Duration(seconds: 10);
+
+  /// 允许的注册表路径前缀
+  static const List<String> _allowedRegistryPathPrefixes = [
+    r'HKLM\Software\Microsoft\Windows\CurrentVersion\Run',
+    r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run',
+    r'HKLM\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run',
+  ];
+
+  /// 验证注册表路径是否安全
+  bool _isRegistryPathSafe(String registryPath) {
+    for (final prefix in _allowedRegistryPathPrefixes) {
+      if (registryPath.startsWith(prefix)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   // 从Windows注册表获取启动应用
   Future<List<StartupApp>> getRegistryStartupApps() async {
     final List<StartupApp> apps = [];
@@ -29,7 +50,7 @@ class StartupManagerService {
       }
     } catch (e) {
       await _logManager.logError(
-          'Failed to get registry startup apps: $e', 'StartupManagerService');
+          'Failed to get registry startup apps', 'StartupManagerService');
     }
     return apps;
   }
@@ -39,8 +60,13 @@ class StartupManagerService {
       String registryPath) async {
     final List<StartupApp> apps = [];
     try {
-      // 查询注册表中的启动项
-      final result = await Process.run('reg', ['query', registryPath, '/v', '*'], runInShell: true);
+      // 使用安全的命令参数形式
+      final result = await CommandExecutor.run(
+        'reg',
+        ['query', registryPath, '/v', '*'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
       final output = result.stdout.toString();
       final lines = output.split('\n');
       // 解析注册表输出
@@ -79,7 +105,7 @@ class StartupManagerService {
       }
     } catch (e) {
       await _logManager.logError(
-          'Failed to get startup apps from $registryPath: $e',
+          'Failed to get startup apps from registry path',
           'StartupManagerService');
     }
     return apps;
@@ -111,7 +137,7 @@ class StartupManagerService {
       }
     } catch (e) {
       await _logManager.logError(
-          'Failed to get startup folder apps: $e', 'StartupManagerService');
+          'Failed to get startup folder apps', 'StartupManagerService');
     }
     return apps;
   }
@@ -128,7 +154,7 @@ class StartupManagerService {
       folders.add(publicStartup.stdout.toString().trim());
     } catch (e) {
       await _logManager.logError(
-          'Failed to get startup folders: $e', 'StartupManagerService');
+          'Failed to get startup folders', 'StartupManagerService');
     }
     return folders;
   }
@@ -145,7 +171,7 @@ class StartupManagerService {
       allApps.addAll(folderApps);
     } catch (e) {
       await _logManager.logError(
-          'Failed to get all startup apps: $e', 'StartupManagerService');
+          'Failed to get all startup apps', 'StartupManagerService');
     }
     return allApps;
   }
@@ -153,19 +179,39 @@ class StartupManagerService {
   // 启用启动应用
   Future<bool> enableStartupApp(StartupApp app) async {
     try {
-      // 启用注册表启动项
+      // 验证注册表路径安全性（SEC-004）
+      if (!_isRegistryPathSafe(app.registryPath)) {
+        await _logManager.logError('Invalid registry path for startup app',
+            'StartupManagerService');
+        return false;
+      }
+
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // 构建完整命令字符串
-      final fullCommand = app.arguments.isNotEmpty
+      final valueData = app.arguments.isNotEmpty
           ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
-      // 添加注册表项 (使用数组参数避免命令注入)
-      final shell = Shell();
-      final result = await shell.run('reg add "$registryKey" /v "$valueName" /t REG_SZ /d "$fullCommand" /f');
-      return result.first.exitCode == 0;
+
+      // 使用安全的命令参数形式（SEC-004）
+      final result = await CommandExecutor.run(
+        'reg',
+        [
+          'add',
+          registryKey,
+          '/v',
+          valueName,
+          '/t',
+          'REG_SZ',
+          '/d',
+          valueData,
+          '/f'
+        ],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      return result.exitCode == 0;
     } catch (e) {
-      await _logManager.logError('Failed to enable startup app ${app.name}: $e',
+      await _logManager.logError('Failed to enable startup app',
           'StartupManagerService');
       return false;
     }
@@ -174,16 +220,27 @@ class StartupManagerService {
   // 禁用启动应用
   Future<bool> disableStartupApp(StartupApp app) async {
     try {
-      // 通过删除注册表项来禁用注册表启动项
+      // 验证注册表路径安全性（SEC-004）
+      if (!_isRegistryPathSafe(app.registryPath)) {
+        await _logManager.logError('Invalid registry path for startup app',
+            'StartupManagerService');
+        return false;
+      }
+
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // 删除注册表项 (使用 Shell.run 避免命令注入)
-      final shell = Shell();
-      final result = await shell.run('reg delete "$registryKey" /v "$valueName" /f');
-      return result.first.exitCode == 0;
+
+      // 使用安全的命令参数形式（SEC-004）
+      final result = await CommandExecutor.run(
+        'reg',
+        ['delete', registryKey, '/v', valueName, '/f'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      return result.exitCode == 0;
     } catch (e) {
       await _logManager.logError(
-          'Failed to disable startup app ${app.name}: $e',
+          'Failed to disable startup app',
           'StartupManagerService');
       return false;
     }
@@ -192,15 +249,26 @@ class StartupManagerService {
   // 删除启动应用
   Future<bool> deleteStartupApp(StartupApp app) async {
     try {
-      // 删除注册表启动项
+      // 验证注册表路径安全性（SEC-004）
+      if (!_isRegistryPathSafe(app.registryPath)) {
+        await _logManager.logError('Invalid registry path for startup app',
+            'StartupManagerService');
+        return false;
+      }
+
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // 删除注册表项 (使用 Shell.run 避免命令注入)
-      final shell = Shell();
-      final result = await shell.run('reg delete "$registryKey" /v "$valueName" /f');
-      return result.first.exitCode == 0;
+
+      // 使用安全的命令参数形式（SEC-004）
+      final result = await CommandExecutor.run(
+        'reg',
+        ['delete', registryKey, '/v', valueName, '/f'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      return result.exitCode == 0;
     } catch (e) {
-      await _logManager.logError('Failed to delete startup app ${app.name}: $e',
+      await _logManager.logError('Failed to delete startup app',
           'StartupManagerService');
       return false;
     }
@@ -209,20 +277,40 @@ class StartupManagerService {
   // 添加新的启动应用
   Future<bool> addStartupApp(StartupApp app) async {
     try {
-      // 添加注册表启动项
+      // 验证注册表路径安全性（SEC-004）
+      if (!_isRegistryPathSafe(app.registryPath)) {
+        await _logManager.logError('Invalid registry path for startup app',
+            'StartupManagerService');
+        return false;
+      }
+
       final registryKey = app.registryPath;
       final valueName = app.name;
-      // 构建完整命令字符串
-      final fullCommand = app.arguments.isNotEmpty
+      final valueData = app.arguments.isNotEmpty
           ? '"${app.executable}" ${app.arguments}'
           : '"${app.executable}"';
-      // 添加注册表项 (使用 Shell.run 避免命令注入)
-      final shell = Shell();
-      final result = await shell.run('reg add "$registryKey" /v "$valueName" /t REG_SZ /d "$fullCommand" /f');
-      return result.first.exitCode == 0;
+
+      // 使用安全的命令参数形式（SEC-004）
+      final result = await CommandExecutor.run(
+        'reg',
+        [
+          'add',
+          registryKey,
+          '/v',
+          valueName,
+          '/t',
+          'REG_SZ',
+          '/d',
+          valueData,
+          '/f'
+        ],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      return result.exitCode == 0;
     } catch (e) {
       await _logManager.logError(
-          'Failed to add startup app ${app.name}: $e', 'StartupManagerService');
+          'Failed to add startup app', 'StartupManagerService');
       return false;
     }
   }
@@ -234,7 +322,7 @@ class StartupManagerService {
       await deleteStartupApp(app);
       return await addStartupApp(app);
     } catch (e) {
-      await _logManager.logError('Failed to edit startup app ${app.name}: $e',
+      await _logManager.logError('Failed to edit startup app',
           'StartupManagerService');
       return false;
     }
@@ -252,7 +340,7 @@ class StartupManagerService {
       return backupData;
     } catch (e) {
       await _logManager.logError(
-          'Failed to backup startup items: $e', 'StartupManagerService');
+          'Failed to backup startup items', 'StartupManagerService');
       rethrow;
     }
   }
@@ -268,7 +356,7 @@ class StartupManagerService {
       return true;
     } catch (e) {
       await _logManager.logError(
-          'Failed to restore startup items: $e', 'StartupManagerService');
+          'Failed to restore startup items', 'StartupManagerService');
       return false;
     }
   }

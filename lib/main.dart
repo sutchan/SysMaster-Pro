@@ -84,19 +84,23 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
+
+  // 使用类级别的 LogManager 引用（SEC-008）
+  late final LogManager _logManager;
+
   @override
   void initState() {
     super.initState();
+    // 在类级别初始化 LogManager（SEC-008）
+    _logManager = LogManager();
     _initializeApp();
   }
 
   Future<void> _initializeApp() async {
     try {
-      final logManager = LogManager();
-      await logManager.logInfo('Main screen initialized', 'MainScreen');
+      await _logManager.logInfo('Main screen initialized', 'MainScreen');
     } catch (e, stackTrace) {
-      final logManager = LogManager();
-      await logManager.logError('Main screen initialization failed: $e', 'MainScreen', stackTrace);
+      await _logManager.logError('Main screen initialization failed', 'MainScreen', stackTrace);
     }
   }
 
@@ -108,8 +112,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
-    final logManager = LogManager();
-    logManager.dispose();
+    // 不在组件级别 dispose LogManager，保持单例生命周期
     super.dispose();
   }
 
