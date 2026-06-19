@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/utils/custom_error.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
 
 /// 进程管理服务类，使用单例模式。
 ///
@@ -20,6 +21,9 @@ class ProcessManagerService {
   /// 私有构造函数。
   ProcessManagerService._internal();
 
+  /// 命令执行超时时间
+  static const Duration _commandTimeout = Duration(seconds: 10);
+
   /// 获取当前系统的进程信息列表。
   ///
   /// 返回一个 [ProcessInfo] 对象列表。
@@ -32,7 +36,7 @@ class ProcessManagerService {
     } catch (e) {
       final logManager = LogManager();
 
-      await logManager.logError('获取进程列表失败: $e', 'ProcessManagerService');
+      await logManager.logError('获取进程列表失败', 'ProcessManagerService');
 
       throw CustomError(
         type: ErrorType.systemApi,
@@ -45,6 +49,14 @@ class ProcessManagerService {
     }
   }
 
+  /// 验证进程 ID 是否安全
+  ///
+  /// [pid] 进程ID
+  /// 抛出 [ArgumentError] 如果 PID 无效或为系统进程
+  void _validatePid(int pid) {
+    CommandExecutor.validatePid(pid);
+  }
+
   /// 根据指定的进程ID [pid] 终止进程。
   ///
   /// [pid] 进程的唯一标识符。
@@ -52,32 +64,52 @@ class ProcessManagerService {
   /// 返回终止是否成功。
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
-      // 使用 PowerShell 命令终止进程
-      final forceArg = force ? '-Force' : '';
-      final result = await Process.run(
+      // 验证 PID（SEC-005）
+      _validatePid(pid);
+
+      // 构建安全的命令参数（SEC-001）
+      final args = force
+          ? [
+              '-Command',
+              'Stop-Process',
+              '-Id',
+              pid.toString(),
+              '-Force',
+              '-ErrorAction',
+              'SilentlyContinue'
+            ]
+          : [
+              '-Command',
+              'Stop-Process',
+              '-Id',
+              pid.toString(),
+              '-ErrorAction',
+              'SilentlyContinue'
+            ];
+
+      // 使用安全的命令执行方式（SEC-001, SEC-010）
+      final result = await CommandExecutor.run(
         'powershell.exe',
-        [
-          '-Command',
-          'Stop-Process -Id $pid $forceArg -ErrorAction SilentlyContinue'
-        ],
-        runInShell: true,
+        args,
+        timeout: _commandTimeout,
+        runInShell: false,
       );
 
       await Future.delayed(const Duration(milliseconds: 200));
 
       final logManager = LogManager();
       await logManager.logInfo(
-          '终止进程: $pid, 强制: $force', 'ProcessManagerService');
+          '终止进程操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('终止进程失败: $e', 'ProcessManagerService');
+      await logManager.logError('终止进程失败', 'ProcessManagerService');
 
       throw CustomError(
         type: ErrorType.systemApi,
         message: '终止进程失败',
-        details: '无法终止进程 $pid',
+        details: ErrorMessageSanitizer.sanitize('无法终止指定进程', includeDetails: false),
         originalError: e,
         location: 'ProcessManagerService.terminateProcess',
         solution: '请检查进程ID是否正确',
@@ -92,6 +124,9 @@ class ProcessManagerService {
   /// 返回设置是否成功。
   Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
+      // 验证 PID（SEC-005）
+      _validatePid(pid);
+
       final priorityMap = {
         ProcessPriority.idle: 'Idle',
         ProcessPriority.belowNormal: 'BelowNormal',
@@ -101,31 +136,43 @@ class ProcessManagerService {
         ProcessPriority.realTime: 'RealTime',
       };
       final priorityStr = priorityMap[priority] ?? 'Normal';
-      final result = await Process.run(
+
+      // 使用安全的命令参数形式（SEC-002）
+      final args = [
+        '-Command',
+        'Set-ProcessPriority',
+        '-Id',
+        pid.toString(),
+        '-Priority',
+        priorityStr,
+        '-ErrorAction',
+        'SilentlyContinue'
+      ];
+
+      // 使用安全的命令执行方式（SEC-002, SEC-010）
+      final result = await CommandExecutor.run(
         'powershell.exe',
-        [
-          '-Command',
-          'Set-ProcessPriority -Id $pid -Priority $priorityStr -ErrorAction SilentlyContinue'
-        ],
-        runInShell: true,
+        args,
+        timeout: _commandTimeout,
+        runInShell: false,
       );
 
       await Future.delayed(const Duration(milliseconds: 100));
 
       final logManager = LogManager();
       await logManager.logInfo(
-          '设置进程优先级: $pid, 优先级: $priority', 'ProcessManagerService');
+          '设置进程优先级操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
     } catch (e) {
       final logManager = LogManager();
 
-      await logManager.logError('设置进程优先级失败: $e', 'ProcessManagerService');
+      await logManager.logError('设置进程优先级失败', 'ProcessManagerService');
 
       throw CustomError(
         type: ErrorType.systemApi,
         message: '设置进程优先级失败',
-        details: '无法设置进程 $pid 的优先级',
+        details: ErrorMessageSanitizer.sanitize('无法设置指定进程的优先级', includeDetails: false),
         originalError: e,
         location: 'ProcessManagerService.setProcessPriority',
         solution: '请检查进程ID是否正确',
@@ -139,18 +186,21 @@ class ProcessManagerService {
   /// 返回操作是否成功。
   Future<bool> suspendProcess(int pid) async {
     try {
+      // 验证 PID（SEC-005）
+      _validatePid(pid);
+
       // 简化实现
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo('暂停进程: $pid', 'ProcessManagerService');
+      await logManager.logInfo('暂停进程操作完成', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('暂停进程失败: $e', 'ProcessManagerService');
+      await logManager.logError('暂停进程失败', 'ProcessManagerService');
       throw CustomError(
         type: ErrorType.systemApi,
         message: '暂停进程失败',
-        details: '无法暂停进程 $pid',
+        details: ErrorMessageSanitizer.sanitize('无法暂停指定进程', includeDetails: false),
         originalError: e,
         location: 'ProcessManagerService.suspendProcess',
         solution: '请检查进程ID是否正确',
@@ -163,19 +213,22 @@ class ProcessManagerService {
   /// 返回恢复操作是否成功。
   Future<bool> resumeProcess(int pid) async {
     try {
+      // 验证 PID（SEC-005）
+      _validatePid(pid);
+
       // 简化实现
       await Future.delayed(const Duration(milliseconds: 100));
       final logManager = LogManager();
-      await logManager.logInfo('恢复进程: $pid', 'ProcessManagerService');
+      await logManager.logInfo('恢复进程操作完成', 'ProcessManagerService');
       return true;
     } catch (e) {
       final logManager = LogManager();
-      await logManager.logError('恢复进程失败: $e', 'ProcessManagerService');
+      await logManager.logError('恢复进程失败', 'ProcessManagerService');
 
       throw CustomError(
         type: ErrorType.systemApi,
         message: '恢复进程失败',
-        details: '无法恢复进程 $pid',
+        details: ErrorMessageSanitizer.sanitize('无法恢复指定进程', includeDetails: false),
         originalError: e,
         location: 'ProcessManagerService.resumeProcess',
         solution: '请检查进程ID是否正确',

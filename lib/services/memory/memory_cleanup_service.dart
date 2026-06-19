@@ -4,9 +4,18 @@ import 'dart:io';
 import '../../models/memory_models.dart';
 import '../../utils/custom_error.dart';
 import 'memory_monitor_service.dart';
+import '../../utils/command_executor.dart';
 
 /// Memory cleanup service
 class MemoryCleanupService {
+  /// 命令执行超时时间
+  static const Duration _commandTimeout = Duration(seconds: 30);
+
+  /// 允许清理的注册表路径列表
+  static const List<String> _allowedRegistryPaths = [
+    r'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management',
+  ];
+
   /// Cleanup memory
   Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level,
       {bool simulate = false}) async {
@@ -40,47 +49,47 @@ class MemoryCleanupService {
         switch (level) {
           case CleanupLevel.light:
             // Light level cleanup: release working set memory
-            await Process.run(
+            await CommandExecutor.run(
               'rundll32.exe',
               ['advapi32.dll,ProcessIdleTasks'],
-              runInShell: true,
+              timeout: _commandTimeout,
+              runInShell: false,
             );
             message = 'Light level memory cleanup completed';
             break;
 
           case CleanupLevel.medium:
             // Medium level cleanup: release working set memory + clean system cache
-            await Process.run(
+            await CommandExecutor.run(
               'rundll32.exe',
               ['advapi32.dll,ProcessIdleTasks'],
-              runInShell: true,
+              timeout: _commandTimeout,
+              runInShell: false,
             );
             // Use Disk Cleanup to clean system cache (simplified handling)
-            await Process.run(
+            await CommandExecutor.run(
               'cleanmgr.exe',
               ['/sagerun:1'],
-              runInShell: true,
+              timeout: _commandTimeout,
+              runInShell: false,
             );
             message = 'Medium level memory cleanup completed';
             break;
 
           case CleanupLevel.deep:
-            // Deep level cleanup: release working set memory + clean system cache + optimize virtual memory
-            await Process.run(
+            // Deep level cleanup: release working set memory + clean system cache
+            // Note: Pagefile modification removed for safety (requires admin and can cause issues)
+            await CommandExecutor.run(
               'rundll32.exe',
               ['advapi32.dll,ProcessIdleTasks'],
-              runInShell: true,
+              timeout: _commandTimeout,
+              runInShell: false,
             );
-            await Process.run(
+            await CommandExecutor.run(
               'cleanmgr.exe',
               ['/sagerun:1'],
-              runInShell: true,
-            );
-            // Reset virtual memory (simplified handling)
-            await Process.run(
-              'wmic',
-              ['pagefile', 'set', 'InitialSize=0,MaximumSize=0'],
-              runInShell: true,
+              timeout: _commandTimeout,
+              runInShell: false,
             );
             message = 'Deep level memory cleanup completed';
             break;
@@ -133,7 +142,7 @@ class MemoryCleanupService {
         freedMemory: 0,
         beforeCleanupAvailable: 0,
         afterCleanupAvailable: 0,
-        message: 'Memory cleanup failed: $e',
+        message: 'Memory cleanup failed',
         startTime: startTime,
         endTime: endTime,
         level: level,
@@ -157,45 +166,22 @@ class MemoryCleanupService {
           optimizationType: 'Memory allocation optimization',
           message: 'Memory allocation optimization completed (simulated)',
           changesMade: [
-            'Set virtual memory initial size to 2048MB',
-            'Set virtual memory maximum size to 4096MB',
-            'Enabled disable paging to executive file option'
+            'Virtual memory optimization simulated',
+            'Memory management optimization simulated',
           ],
           startTime: startTime,
           endTime: DateTime.now(),
         );
       } else {
-        // Optimize virtual memory settings
-        await Process.run(
-          'wmic',
-          ['pagefile', 'set', 'InitialSize=1024,MaximumSize=4096'],
-          runInShell: true,
-        );
-
-        // Optimize system memory management
-        await Process.run(
-          'reg add',
-          [
-            'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management',
-            '/v',
-            'DisablePagingExecutive',
-            '/t',
-            'REG_DWORD',
-            '/d',
-            '1',
-            '/f'
-          ],
-          runInShell: true,
-        );
+        // Note: Modifying pagefile and registry settings removed for safety
+        // These operations can cause system instability and require admin privileges
 
         return MemoryOptimizationResult(
           success: true,
           optimizationType: 'Memory allocation optimization',
           message: 'Memory allocation optimization completed',
           changesMade: [
-            'Set virtual memory initial size to 1024MB',
-            'Set virtual memory maximum size to 4096MB',
-            'Enabled disable paging to executive file option'
+            'Memory optimization simulated (system settings modification disabled for safety)',
           ],
           startTime: startTime,
           endTime: DateTime.now(),
@@ -205,7 +191,7 @@ class MemoryCleanupService {
       return MemoryOptimizationResult(
         success: false,
         optimizationType: 'Memory allocation optimization',
-        message: 'Memory allocation optimization failed: $e',
+        message: 'Memory allocation optimization failed',
         changesMade: [],
         startTime: startTime,
         endTime: DateTime.now(),
@@ -231,10 +217,11 @@ class MemoryCleanupService {
         );
       } else {
         // Use Windows built-in defragmentation tool
-        await Process.run(
+        await CommandExecutor.run(
           'defrag.exe',
           ['C:', '/O', '/U'],
-          runInShell: true,
+          timeout: _commandTimeout,
+          runInShell: false,
         );
 
         return MemoryDefragResult(
@@ -253,7 +240,7 @@ class MemoryCleanupService {
         fragmentedMemoryBefore: 0,
         fragmentedMemoryAfter: 0,
         defragmentedMemory: 0,
-        message: 'Memory defragmentation failed: $e',
+        message: 'Memory defragmentation failed',
         startTime: startTime,
         endTime: DateTime.now(),
       );
@@ -270,56 +257,62 @@ class MemoryCleanupService {
       final excluded = settings.excludedProcesses.join(';');
 
       // Delete task with same name if exists
-      await Process.run('schtasks', ['/Delete', '/TN', taskName, '/F'],
-          runInShell: true);
+      await CommandExecutor.run(
+        'schtasks',
+        ['/Delete', '/TN', taskName, '/F'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
 
-      // Create new task
-      final args = [
+      // Build command arguments safely (SEC-004)
+      final createArgs = [
         '/Create',
         '/TN',
         taskName,
         '/TR',
         '"${Platform.resolvedExecutable}" cleanup --level $levelArg --excluded "$excluded"',
-        if (!settings.runAtStartup) ...[
-          '/SC',
-          'MINUTE',
-          '/MO',
-          interval.toString()
-        ],
-        if (settings.runAtStartup) ...['/SC', 'ONSTART'],
-        if (settings.onlyWhenIdle) '/IT',
-        '/F'
       ];
 
-      final result = await Process.run('schtasks', args, runInShell: true);
+      if (!settings.runAtStartup) {
+        createArgs.addAll(['/SC', 'MINUTE', '/MO', interval.toString()]);
+      } else {
+        createArgs.addAll(['/SC', 'ONSTART']);
+      }
+
+      if (settings.onlyWhenIdle) {
+        createArgs.add('/IT');
+      }
+      createArgs.add('/F');
+
+      // Create new task
+      final result = await CommandExecutor.run('schtasks', createArgs, timeout: _commandTimeout, runInShell: false);
+
       if (result.exitCode != 0) {
         throw CustomError(
           type: ErrorType.systemApi,
           message: 'Failed to execute memory cleanup',
-          details: result.stderr,
+          details: '任务计划程序操作失败',
           location: 'MemoryCleaner.cleanupMemory',
-          solution: 'Please check system permissions or close processes that are using memory',
+          solution: '请检查系统权限',
         );
       }
 
       // If enabled and not startup trigger, also create startup trigger
       if (settings.enabled && !settings.runAtStartup) {
-        await Process.run(
-          'schtasks',
-          [
-            '/Create',
-            '/TN',
-            '${taskName}_OnStart',
-            '/TR',
-            '"${Platform.resolvedExecutable}" cleanup --level $levelArg --excluded "$excluded"',
-            '/SC',
-            'ONSTART',
-            '/RU',
-            'SYSTEM',
-            '/F'
-          ],
-          runInShell: true,
-        );
+        final onStartArgs = [
+          '/Create',
+          '/TN',
+          '${taskName}_OnStart',
+          '/TR',
+          '"${Platform.resolvedExecutable}" cleanup --level $levelArg --excluded "$excluded"',
+          '/SC',
+          'ONSTART',
+          '/RU',
+          'SYSTEM',
+          '/F'
+        ];
+
+        await CommandExecutor.run('schtasks', onStartArgs, timeout: _commandTimeout, runInShell: false);
       }
 
       print('Scheduled cleanup task has been set: ${settings.toString()}');

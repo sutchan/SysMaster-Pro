@@ -6,6 +6,7 @@ import './c_drive_scanner.dart';
 import './c_drive_analyzer.dart';
 import './c_drive_cleaner.dart';
 import '../../modules/log_manager.dart';
+import '../../utils/command_executor.dart';
 
 // C盘清理服务类
 class CDriveCleanerService {
@@ -22,22 +23,56 @@ class CDriveCleanerService {
   final CDriveAnalyzer _analyzer = CDriveAnalyzer(LogManager());
   // 清理器实例
   final CDriveCleaner _cleaner = CDriveCleaner(LogManager());
-  
-  // 清理进度回调
+
+  /// 允许清理的目录列表（SEC-006）
+  static const List<String> _allowedCleanDirs = [
+    r'C:\Windows\Temp',
+    r'C:\Users',
+    r'C:\$Recycle.Bin',
+  ];
+
+  /// 清理进度回调
   void Function(double)? _cleanupProgressCallback;
-  
-  // 初始化 C 盘清理服务
+
+  /// 初始化 C 盘清理服务
   Future<void> initialize() async {
     await _logManager.logInfo('Initializing C drive cleaner service...', 'CDriveCleanerService');
     await _logManager.logInfo('C drive cleaner service initialized successfully', 'CDriveCleanerService');
   }
   
-  // 设置清理进度回调
+  /// 设置清理进度回调
   void setProgressCallback(void Function(double) callback) {
     _cleanupProgressCallback = callback;
   }
-  
-  // 扫描 C 盘冗余文件
+
+  /// 验证文件路径是否安全（SEC-006）
+  /// 防止路径遍历攻击和不允许的目录
+  bool _isFilePathSafe(String filePath) {
+    return PathValidator.isPathSafe(filePath) && 
+           PathValidator.isPathInAllowedDirs(filePath, _allowedCleanDirs);
+  }
+
+  /// 清理单个文件（SEC-006）
+  Future<bool> _safeDeleteFile(String filePath) async {
+    if (!_isFilePathSafe(filePath)) {
+      await _logManager.logWarning('File path not allowed: $filePath', 'CDriveCleanerService');
+      return false;
+    }
+
+    try {
+      final fileObj = File(filePath);
+      if (fileObj.existsSync()) {
+        final fileStat = await fileObj.stat();
+        await fileObj.delete();
+        return true;
+      }
+    } catch (e) {
+      await _logManager.logError('Failed to delete file: $filePath', 'CDriveCleanerService');
+    }
+    return false;
+  }
+
+  /// 扫描 C 盘冗余文件
   Future<CDriveScanResult> scanCDrive() async {
     await _logManager.logInfo('Starting C drive scan...', 'CDriveCleanerService');
     final startTime = DateTime.now();
@@ -99,7 +134,7 @@ class CDriveCleanerService {
       _cleanupProgressCallback?.call(1.0);
       return result;
     } catch (e) {
-      await _logManager.logError('Failed to scan C drive: $e', 'CDriveCleanerService');
+      await _logManager.logError('Failed to scan C drive', 'CDriveCleanerService');
       return CDriveScanResult(
         tempFiles: [],
         cacheFiles: [],
@@ -129,7 +164,7 @@ class CDriveCleanerService {
   
   // 清理 C 盘文件（支持CDriveCleanupOptions）
   Future<CDriveCleanupResult> cleanupCDrive(CDriveCleanupOptions options) async {
-    await _logManager.logInfo('Starting C drive cleanup with options: $options', 'CDriveCleanerService');
+    await _logManager.logInfo('Starting C drive cleanup with options', 'CDriveCleanerService');
     final startTime = DateTime.now();
     
     int totalFreedSpace = 0;
@@ -138,10 +173,17 @@ class CDriveCleanerService {
     final errors = <String>[];
     
     try {
-      // 清理临时文件
+      // 清理临时文件（SEC-006）
       if (options.cleanTempFiles && options.tempFiles.isNotEmpty) {
         for (final file in options.tempFiles) {
           try {
+            // 验证路径安全性
+            if (!_isFilePathSafe(file.path)) {
+              errors.add('Path not allowed: ${file.path}');
+              totalFailed++;
+              continue;
+            }
+
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
@@ -150,16 +192,22 @@ class CDriveCleanerService {
               totalFreedSpace += fileStat.size;
             }
           } catch (e) {
-            errors.add('Failed to delete ${file.path}: $e');
+            errors.add('Failed to delete file');
             totalFailed++;
           }
         }
       }
       
-      // 清理缓存文件
+      // 清理缓存文件（SEC-006）
       if (options.cleanCacheFiles && options.cacheFiles.isNotEmpty) {
         for (final file in options.cacheFiles) {
           try {
+            if (!_isFilePathSafe(file.path)) {
+              errors.add('Path not allowed: ${file.path}');
+              totalFailed++;
+              continue;
+            }
+
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
@@ -168,16 +216,22 @@ class CDriveCleanerService {
               totalFreedSpace += fileStat.size;
             }
           } catch (e) {
-            errors.add('Failed to delete ${file.path}: $e');
+            errors.add('Failed to delete file');
             totalFailed++;
           }
         }
       }
       
-      // 清理日志文件
+      // 清理日志文件（SEC-006）
       if (options.cleanLogFiles && options.logFiles.isNotEmpty) {
         for (final file in options.logFiles) {
           try {
+            if (!_isFilePathSafe(file.path)) {
+              errors.add('Path not allowed: ${file.path}');
+              totalFailed++;
+              continue;
+            }
+
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
@@ -186,16 +240,22 @@ class CDriveCleanerService {
               totalFreedSpace += fileStat.size;
             }
           } catch (e) {
-            errors.add('Failed to delete ${file.path}: $e');
+            errors.add('Failed to delete file');
             totalFailed++;
           }
         }
       }
       
-      // 清理浏览器缓存
+      // 清理浏览器缓存（SEC-006）
       if (options.cleanBrowserCache && options.browserCache.isNotEmpty) {
         for (final file in options.browserCache) {
           try {
+            if (!_isFilePathSafe(file.path)) {
+              errors.add('Path not allowed: ${file.path}');
+              totalFailed++;
+              continue;
+            }
+
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
@@ -204,16 +264,22 @@ class CDriveCleanerService {
               totalFreedSpace += fileStat.size;
             }
           } catch (e) {
-            errors.add('Failed to delete ${file.path}: $e');
+            errors.add('Failed to delete file');
             totalFailed++;
           }
         }
       }
       
-      // 清理系统更新临时文件
+      // 清理系统更新临时文件（SEC-006）
       if (options.cleanWindowsUpdateTemp && options.windowsUpdateTemp.isNotEmpty) {
         for (final file in options.windowsUpdateTemp) {
           try {
+            if (!_isFilePathSafe(file.path)) {
+              errors.add('Path not allowed: ${file.path}');
+              totalFailed++;
+              continue;
+            }
+
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
@@ -222,16 +288,22 @@ class CDriveCleanerService {
               totalFreedSpace += fileStat.size;
             }
           } catch (e) {
-            errors.add('Failed to delete ${file.path}: $e');
+            errors.add('Failed to delete file');
             totalFailed++;
           }
         }
       }
       
-      // 清理应用临时文件
+      // 清理应用临时文件（SEC-006）
       if (options.cleanAppTempFiles && options.appTempFiles.isNotEmpty) {
         for (final file in options.appTempFiles) {
           try {
+            if (!_isFilePathSafe(file.path)) {
+              errors.add('Path not allowed: ${file.path}');
+              totalFailed++;
+              continue;
+            }
+
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
@@ -240,16 +312,22 @@ class CDriveCleanerService {
               totalFreedSpace += fileStat.size;
             }
           } catch (e) {
-            errors.add('Failed to delete ${file.path}: $e');
+            errors.add('Failed to delete file');
             totalFailed++;
           }
         }
       }
       
-      // 清理大文件
+      // 清理大文件（SEC-006）
       if (options.cleanLargeFiles && options.largeFiles.isNotEmpty) {
         for (final file in options.largeFiles) {
           try {
+            if (!_isFilePathSafe(file.path)) {
+              errors.add('Path not allowed: ${file.path}');
+              totalFailed++;
+              continue;
+            }
+
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
@@ -258,17 +336,23 @@ class CDriveCleanerService {
               totalFreedSpace += fileStat.size;
             }
           } catch (e) {
-            errors.add('Failed to delete ${file.path}: $e');
+            errors.add('Failed to delete file');
             totalFailed++;
           }
         }
       }
       
-      // 清理重复文件
+      // 清理重复文件（SEC-006）
       if (options.cleanDuplicateFiles && options.duplicateFiles.isNotEmpty) {
         for (final group in options.duplicateFiles) {
           for (final file in group.files) {
             try {
+              if (!_isFilePathSafe(file.path)) {
+                errors.add('Path not allowed: ${file.path}');
+                totalFailed++;
+                continue;
+              }
+
               final fileObj = File(file.path);
               if (fileObj.existsSync()) {
                 final fileStat = await fileObj.stat();
@@ -277,7 +361,7 @@ class CDriveCleanerService {
                 totalFreedSpace += fileStat.size;
               }
             } catch (e) {
-              errors.add('Failed to delete ${file.path}: $e');
+              errors.add('Failed to delete file');
               totalFailed++;
             }
           }
@@ -302,12 +386,12 @@ class CDriveCleanerService {
       await _logManager.logInfo('C drive cleanup completed. Freed ${totalFreedSpace ~/ (1024 * 1024)} MB', 'CDriveCleanerService');
       return result;
     } catch (e) {
-      await _logManager.logError('Failed to cleanup C drive: $e', 'CDriveCleanerService');
+      await _logManager.logError('Failed to cleanup C drive', 'CDriveCleanerService');
       return CDriveCleanupResult(
         totalFreedSpace: totalFreedSpace,
         totalFilesCleaned: totalFilesCleaned,
         totalFailed: totalFailed,
-        errors: [...errors, 'Cleanup failed with error: $e'],
+        errors: [...errors, 'Cleanup failed'],
         cleanupTime: DateTime.now().difference(startTime),
       );
     }
@@ -316,14 +400,16 @@ class CDriveCleanerService {
   // 获取 C 盘使用情况
   Future<DiskUsage> getCDriveUsage() async {
     try {
-      final result = await Process.run(
+      // 使用安全的命令执行方式
+      final result = await CommandExecutor.run(
         'wmic',
         ['logicaldisk', 'where', 'DeviceID="C:"', 'get', 'Size,FreeSpace', '/format:list'],
-        runInShell: true,
+        timeout: const Duration(seconds: 10),
+        runInShell: false,
       );
       
       if (result.exitCode == 0) {
-        final output = result.stdout.toString();
+        final output = result.stdout;
         final lines = output.split('\n');
         
         int totalSize = 0;
@@ -351,7 +437,7 @@ class CDriveCleanerService {
         );
       }
     } catch (e) {
-      await _logManager.logError('Failed to get C drive usage: $e', 'CDriveCleanerService');
+      await _logManager.logError('Failed to get C drive usage', 'CDriveCleanerService');
     }
     
     return DiskUsage(

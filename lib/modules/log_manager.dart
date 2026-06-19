@@ -2,6 +2,7 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:path_provider/path_provider.dart';
+import '../utils/command_executor.dart';
 
 /// 日志级别枚举
 enum LogLevel {
@@ -121,6 +122,11 @@ class LogManager {
   ]) async {
     if (!_shouldLog(level)) return;
 
+    // 检查消息是否包含敏感模式（SEC-009）
+    if (ErrorMessageSanitizer.containsSensitivePattern(message)) {
+      message = 'Sensitive information detected and redacted';
+    }
+
     final entry = LogEntry(
       timestamp: DateTime.now(),
       level: level,
@@ -165,11 +171,19 @@ class LogManager {
 
   /// 记录错误日志
   Future<void> logError(String message, String tag, [StackTrace? stackTrace]) async {
+    // 检查消息是否包含敏感信息（SEC-009）
+    if (ErrorMessageSanitizer.containsSensitivePattern(message)) {
+      message = 'An error occurred';
+    }
     await _log(LogLevel.error, message, tag, stackTrace);
   }
 
   /// 记录严重错误日志
   Future<void> logCritical(String message, String tag, [StackTrace? stackTrace]) async {
+    // 检查消息是否包含敏感信息（SEC-009）
+    if (ErrorMessageSanitizer.containsSensitivePattern(message)) {
+      message = 'A critical error occurred';
+    }
     await _log(LogLevel.critical, message, tag, stackTrace);
   }
 
@@ -198,9 +212,22 @@ class LogManager {
     _logEntries.clear();
   }
 
-  /// 导出日志到文件
+  /// 导出日志到文件（SEC-007）
+  /// 增加了路径验证，防止路径遍历攻击
   Future<File?> exportLogs(String path) async {
     try {
+      // 验证路径安全性（SEC-007）
+      if (!PathValidator.isPathSafe(path)) {
+        await logError('Invalid export path: path traversal not allowed', 'LogManager');
+        return null;
+      }
+
+      // 验证文件扩展名
+      if (!path.endsWith('.log') && !path.endsWith('.json') && !path.endsWith('.txt')) {
+        await logError('Invalid file extension', 'LogManager');
+        return null;
+      }
+
       final file = File(path);
       final buffer = StringBuffer();
       for (final entry in _logEntries) {
@@ -209,7 +236,7 @@ class LogManager {
       await file.writeAsString(buffer.toString());
       return file;
     } catch (e) {
-      await logError('Failed to export logs: $e', 'LogManager');
+      await logError('Failed to export logs', 'LogManager');
       return null;
     }
   }
