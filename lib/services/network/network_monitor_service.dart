@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import '../models/network_info.dart';
 import '../modules/log_manager.dart';
+import '../utils/command_executor.dart';
 
 // 网络监控服务，用于监控和管理网络连接
 // 实现了单例模式，提供网络速度、流量、连接和适配器的监控功能
@@ -36,10 +37,10 @@ class NetworkMonitorService {
       // 平台特定实现
       if (Platform.isWindows) {
         // 使用PowerShell获取网络适配器统计数据
-        final result = await Process.run('powershell', [
+        final result = await CommandExecutor.run('powershell', [
           '-Command',
           'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
-        ]);
+        ], timeout: Duration(seconds: 10), runInShell: false);
         final output = result.stdout.toString().trim();
         if (output.isNotEmpty) {
           // 解析JSON数据
@@ -93,9 +94,9 @@ class NetworkMonitorService {
         uploadSpeed: 0,
         timestamp: now,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('获取网络速度错误: $e', 'NetworkMonitorService');
+      await logManager.logError('获取网络速度错误: $e', 'NetworkMonitorService', stackTrace);
       // 发生错误时返回默认值
       return NetworkSpeed(
         downloadSpeed: 0,
@@ -111,10 +112,10 @@ class NetworkMonitorService {
     try {
       if (Platform.isWindows) {
         // 使用PowerShell获取网络适配器统计数据
-        final result = await Process.run('powershell', [
+        final result = await CommandExecutor.run('powershell', [
           '-Command',
           'Get-NetAdapterStatistics | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
-        ]);
+        ], timeout: Duration(seconds: 10), runInShell: false);
         final output = result.stdout.toString().trim();
         if (output.isNotEmpty) {
           // 解析JSON数据
@@ -148,9 +149,9 @@ class NetworkMonitorService {
         totalUpload: 0,
         timestamp: DateTime.now(),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('获取网络流量错误: $e', 'NetworkMonitorService');
+      await logManager.logError('获取网络流量错误: $e', 'NetworkMonitorService', stackTrace);
       // 发生错误时返回默认值
       return NetworkTraffic(
         totalDownload: 0,
@@ -166,10 +167,10 @@ class NetworkMonitorService {
     try {
       if (Platform.isWindows) {
         // 使用PowerShell获取网络连接信息
-        final result = await Process.run('powershell', [
+        final result = await CommandExecutor.run('powershell', [
           '-Command',
           'Get-NetTCPConnection | Where-Object { \$_.State -eq "Established" } | Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess | ConvertTo-Json'
-        ]);
+        ], timeout: Duration(seconds: 10), runInShell: false);
         final output = result.stdout.toString().trim();
         List<NetworkConnection> connections = [];
         if (output.isNotEmpty) {
@@ -179,17 +180,17 @@ class NetworkMonitorService {
             // 获取进程名
             String processName = '';
             try {
-              final processResult = await Process.run('powershell', [
+              final processResult = await CommandExecutor.run('powershell', [
                 '-Command',
                 "Get-Process -Id ${connection['OwningProcess']} | Select-Object Name | ConvertTo-Json"
-              ]);
+              ], timeout: Duration(seconds: 10), runInShell: false);
               final processOutput = processResult.stdout.toString().trim();
               if (processOutput.isNotEmpty) {
                 final processInfo =
                     jsonDecode(processOutput) as Map<String, dynamic>;
                 processName = processInfo['Name'] as String;
               }
-            } catch (e) {
+            } catch (e, stackTrace) {
               processName = 'Unknown';
             }
             connections.add(NetworkConnection(
@@ -238,9 +239,9 @@ class NetworkMonitorService {
           ),
         ];
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('获取网络连接错误: $e', 'NetworkMonitorService');
+      await logManager.logError('获取网络连接错误: $e', 'NetworkMonitorService', stackTrace);
       // 发生错误时返回空列表
       return [];
     }
@@ -252,10 +253,10 @@ class NetworkMonitorService {
     try {
       if (Platform.isWindows) {
         // 使用PowerShell获取网络适配器信息
-        final result = await Process.run('powershell', [
+        final result = await CommandExecutor.run('powershell', [
           '-Command',
           'Get-NetAdapter | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, MediaType | ConvertTo-Json'
-        ]);
+        ], timeout: Duration(seconds: 10), runInShell: false);
         final output = result.stdout.toString().trim();
         List<NetworkAdapter> adapters = [];
         if (output.isNotEmpty) {
@@ -263,10 +264,10 @@ class NetworkMonitorService {
           for (int i = 0; i < adapterList.length; i++) {
             final adapter = adapterList[i] as Map<String, dynamic>;
             // 获取IP地址信息
-            final ipResult = await Process.run('powershell', [
+            final ipResult = await CommandExecutor.run('powershell', [
               '-Command',
               "Get-NetIPAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object IPAddress, PrefixLength | ConvertTo-Json"
-            ]);
+            ], timeout: Duration(seconds: 10), runInShell: false);
             final ipOutput = ipResult.stdout.toString().trim();
             List<String> ipAddresses = [];
             String subnetMask = '';
@@ -283,10 +284,10 @@ class NetworkMonitorService {
                   '${mask.sublist(0, 8).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(8, 16).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(16, 24).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(24, 32).fold(0, (a, b) => (a << 1) | b)}';
             }
             // 获取默认网关
-            final gatewayResult = await Process.run('powershell', [
+            final gatewayResult = await CommandExecutor.run('powershell', [
               '-Command',
               "Get-NetRoute -InterfaceAlias '${adapter['Name']}' -DestinationPrefix '0.0.0.0/0' | Select-Object NextHop | ConvertTo-Json"
-            ]);
+            ], timeout: Duration(seconds: 10), runInShell: false);
             final gatewayOutput = gatewayResult.stdout.toString().trim();
             String defaultGateway = '';
             if (gatewayOutput.isNotEmpty) {
@@ -295,10 +296,10 @@ class NetworkMonitorService {
               defaultGateway = gatewayInfo['NextHop'] as String;
             }
             // 获取DNS服务器
-            final dnsResult = await Process.run('powershell', [
+            final dnsResult = await CommandExecutor.run('powershell', [
               '-Command',
               "Get-DnsClientServerAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object ServerAddresses | ConvertTo-Json"
-            ]);
+            ], timeout: Duration(seconds: 10), runInShell: false);
             final dnsOutput = dnsResult.stdout.toString().trim();
             List<String> dnsServers = [];
             if (dnsOutput.isNotEmpty) {
@@ -360,9 +361,9 @@ class NetworkMonitorService {
           ),
         ];
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('获取网络适配器错误: $e', 'NetworkMonitorService');
+      await logManager.logError('获取网络适配器错误: $e', 'NetworkMonitorService', stackTrace);
       // 发生错误时返回空列表
       return [];
     }
@@ -379,9 +380,9 @@ class NetworkMonitorService {
           '关闭网络连接: ${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}',
           'NetworkMonitorService');
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('关闭网络连接错误: $e', 'NetworkMonitorService');
+      await logManager.logError('关闭网络连接错误: $e', 'NetworkMonitorService', stackTrace);
       return false;
     }
   }
@@ -396,10 +397,10 @@ class NetworkMonitorService {
       await logManager.logInfo(
           '${enabled ? '启用' : '禁用'}网络适配器: $adapterId', 'NetworkMonitorService');
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
       await logManager.logError(
-          '${enabled ? '启用' : '禁用'}网络适配器错误: $e', 'NetworkMonitorService');
+          '${enabled ? '启用' : '禁用'}网络适配器错误: $e', 'NetworkMonitorService', stackTrace);
       return false;
     }
   }

@@ -1,6 +1,7 @@
 // lib/services/system/system_info_service.dart v1.4.1
 import 'dart:io';
 import '../models/disk_info.dart';
+import '../utils/command_executor.dart';
 
 // 系统信息服务，用于获取系统相关信息
 // 实现了单例模式，提供系统信息的获取方法
@@ -18,8 +19,9 @@ class SystemInfoService {
   Future<Map<String, dynamic>> getSystemOverview() async {
     try {
       // 获取操作系统基本信息
-      final result = await Process.run('wmic',
-          ['os', 'get', 'Caption,Version,OSArchitecture', '/format:list']);
+      final result = await CommandExecutor.run('wmic',
+          ['os', 'get', 'Caption,Version,OSArchitecture', '/format:list'],
+          timeout: Duration(seconds: 10), runInShell: false);
       final output = result.stdout.toString();
       final osInfo = <String, String>{};
       for (final line in output.split('\n')) {
@@ -37,7 +39,7 @@ class SystemInfoService {
         'architecture': osInfo['OSArchitecture'] ?? 'x64',
         'uptime': uptimeStr,
       };
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 发生错误时返回默认值
       return {
         'osName': 'Windows',
@@ -54,12 +56,12 @@ class SystemInfoService {
     try {
       final disks = <DiskInfo>[];
       // 获取逻辑磁盘信息
-      final result = await Process.run('wmic', [
+      final result = await CommandExecutor.run('wmic', [
         'logicaldisk',
         'get',
         'DeviceID,FileSystem,Size,FreeSpace',
         '/format:list'
-      ]);
+      ], timeout: Duration(seconds: 10), runInShell: false);
       final output = result.stdout.toString();
       final diskLines = output.split('\n');
       Map<String, String>? currentDisk;
@@ -97,7 +99,7 @@ class SystemInfoService {
         }
       }
       return disks;
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 发生错误时返回空列表
       return [];
     }
@@ -108,13 +110,13 @@ class SystemInfoService {
   Future<Map<String, dynamic>> getSystemHealth() async {
     try {
       // 获取电池信息
-      final batteryResult = await Process.run('wmic', [
+      final batteryResult = await CommandExecutor.run('wmic', [
         'path',
         'Win32_Battery',
         'get',
         'BatteryStatus,EstimatedChargeRemaining',
         '/format:list'
-      ]);
+      ], timeout: Duration(seconds: 10), runInShell: false);
       final batteryOutput = batteryResult.stdout.toString();
       final batteryInfo = <String, String>{};
       for (final line in batteryOutput.split('\n')) {
@@ -132,13 +134,13 @@ class SystemInfoService {
       double cpuTemperature = 0.0;
       try {
         // 尝试使用Win32_TemperatureProbe获取CPU温度
-        final tempResult = await Process.run('wmic', [
+        final tempResult = await CommandExecutor.run('wmic', [
           'path',
           'Win32_TemperatureProbe',
           'get',
           'CurrentReading',
           '/format:list'
-        ]);
+        ], timeout: Duration(seconds: 10), runInShell: false);
         final tempOutput = tempResult.stdout.toString();
         for (final line in tempOutput.split('\n')) {
           if (line.startsWith('CurrentReading')) {
@@ -152,13 +154,13 @@ class SystemInfoService {
 
         // 如果使用Win32_TemperatureProbe获取失败，尝试使用MSAcpi_ThermalZoneTemperature
         if (cpuTemperature == 0.0) {
-          final acpiResult = await Process.run('wmic', [
+          final acpiResult = await CommandExecutor.run('wmic', [
             'path',
             'MSAcpi_ThermalZoneTemperature',
             'get',
             'CurrentTemperature',
             '/format:list'
-          ]);
+          ], timeout: Duration(seconds: 10), runInShell: false);
           final acpiOutput = acpiResult.stdout.toString();
           for (final line in acpiOutput.split('\n')) {
             if (line.startsWith('CurrentTemperature')) {
@@ -170,7 +172,7 @@ class SystemInfoService {
             }
           }
         }
-      } catch (e) {
+      } catch (e, stackTrace) {
         // 如果获取温度错误，使用默认值
         cpuTemperature = 0.0;
       }
@@ -178,8 +180,9 @@ class SystemInfoService {
       // 获取风扇速度
       int fanSpeed = 0;
       try {
-        final fanResult = await Process.run('wmic',
-            ['path', 'Win32_Fan', 'get', 'CurrentSpeed', '/format:list']);
+        final fanResult = await CommandExecutor.run('wmic',
+            ['path', 'Win32_Fan', 'get', 'CurrentSpeed', '/format:list'],
+            timeout: Duration(seconds: 10), runInShell: false);
         final fanOutput = fanResult.stdout.toString();
         for (final line in fanOutput.split('\n')) {
           if (line.startsWith('CurrentSpeed')) {
@@ -188,7 +191,7 @@ class SystemInfoService {
             break;
           }
         }
-      } catch (e) {
+      } catch (e, stackTrace) {
         // 如果获取风扇速度错误，使用默认值
         fanSpeed = 0;
       }
@@ -217,7 +220,7 @@ class SystemInfoService {
         'batteryStatus': batteryStatus,
         'batteryLevel': batteryLevel,
       };
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 发生错误时返回默认值
       return {
         'cpuTemperature': 0.0,
@@ -234,14 +237,15 @@ class SystemInfoService {
   // 返回系统最后一次启动的时间
   Future<DateTime> getBootTime() async {
     try {
-      final result = await Process.run(
-          'wmic', ['os', 'get', 'LastBootUpTime', '/format:list']);
+      final result = await CommandExecutor.run(
+          'wmic', ['os', 'get', 'LastBootUpTime', '/format:list'],
+          timeout: Duration(seconds: 10), runInShell: false);
       final output = result.stdout.toString();
       final bootTimeStr = output.split('=')[1].trim().substring(0, 14);
       final bootTime = DateTime.parse(
           '${bootTimeStr.substring(0, 4)}-${bootTimeStr.substring(4, 6)}-${bootTimeStr.substring(6, 8)} ${bootTimeStr.substring(8, 10)}:${bootTimeStr.substring(10, 12)}:${bootTimeStr.substring(12, 14)}');
       return bootTime;
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 发生错误时返回当前时间
       return DateTime.now();
     }
@@ -253,7 +257,7 @@ class SystemInfoService {
     try {
       final bootTime = await getBootTime();
       return DateTime.now().difference(bootTime);
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 发生错误时返回零时长
       return Duration.zero;
     }

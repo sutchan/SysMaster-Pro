@@ -135,7 +135,7 @@ class MemoryCleanupService {
         endTime: endTime,
         level: level,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       final endTime = DateTime.now();
       return MemoryCleanupResult(
         success: false,
@@ -187,7 +187,7 @@ class MemoryCleanupService {
           endTime: DateTime.now(),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       return MemoryOptimizationResult(
         success: false,
         optimizationType: 'Memory allocation optimization',
@@ -234,7 +234,7 @@ class MemoryCleanupService {
           endTime: DateTime.now(),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       return MemoryDefragResult(
         success: false,
         fragmentedMemoryBefore: 0,
@@ -316,7 +316,7 @@ class MemoryCleanupService {
       }
 
       print('Scheduled cleanup task has been set: ${settings.toString()}');
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('Failed to set scheduled cleanup: $e');
     }
   }

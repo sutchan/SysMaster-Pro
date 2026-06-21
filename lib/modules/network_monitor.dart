@@ -5,6 +5,7 @@ import 'dart:io';
 import '../models/network_monitor.dart';
 import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
+import '../utils/command_executor.dart';
 
 // 网络监控服务类
 class NetworkMonitorService {
@@ -21,7 +22,7 @@ class NetworkMonitorService {
   Future<NetworkSpeed> getNetworkSpeed() async {
     try {
       // 使用PowerShell获取网络适配器信息和流量
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell',
         [
           '-Command',
@@ -56,7 +57,7 @@ class NetworkMonitorService {
         timestamp: DateTime.now(),
         interfaceName: 'Unknown',
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Error getting network speed: $e', 'NetworkMonitorService');
       return NetworkSpeed(
@@ -93,7 +94,7 @@ class NetworkMonitorService {
         endTime: now,
         interfaceName: 'Ethernet',
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Error getting network traffic: $e', 'NetworkMonitorService');
       return NetworkTraffic(
@@ -111,7 +112,7 @@ class NetworkMonitorService {
   Future<List<NetworkConnection>> getNetworkConnections() async {
     try {
       // 使用netstat命令获取网络连接
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'netstat',
         ['-ano'],
         stdoutEncoding: utf8,
@@ -145,7 +146,7 @@ class NetworkMonitorService {
         // 获取进程名称
         String processName = 'Unknown';
         try {
-          final processResult = await Process.run(
+          final processResult = await CommandExecutor.run(
             'tasklist',
             ['/FI', 'PID eq $processId', '/FO', 'CSV', '/NH'],
           );
@@ -157,7 +158,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } catch (e) {
+        } catch (e, stackTrace) {
           // 忽略获取进程名称的错误
         }
         connections.add(NetworkConnection(
@@ -176,7 +177,7 @@ class NetworkMonitorService {
         ));
       }
       return connections;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Error getting network connections: $e', 'NetworkMonitorService');
       return [];
@@ -187,7 +188,7 @@ class NetworkMonitorService {
   Future<bool> closeConnection(NetworkConnection connection) async {
     try {
       // 使用PowerShell关闭连接
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell',
         [
           '-Command',
@@ -197,7 +198,7 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Error closing connection: $e', 'NetworkMonitorService');
       return false;
@@ -208,7 +209,7 @@ class NetworkMonitorService {
   Future<List<NetworkAdapter>> getNetworkAdapters() async {
     try {
       // 使用PowerShell获取网络适配器信息
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell',
         [
           '-Command',
@@ -231,7 +232,7 @@ class NetworkMonitorService {
       if (json is List) {
         for (final adapter in json) {
           // 获取IP地址和DNS服务器
-          final ipResult = await Process.run(
+          final ipResult = await CommandExecutor.run(
             'powershell',
             [
               '-Command',
@@ -239,7 +240,7 @@ class NetworkMonitorService {
             ],
             stdoutEncoding: utf8,
           );
-          final dnsResult = await Process.run(
+          final dnsResult = await CommandExecutor.run(
             'powershell',
             [
               '-Command',
@@ -285,7 +286,7 @@ class NetworkMonitorService {
         }
       }
       return adapters;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Error getting network adapters: $e', 'NetworkMonitorService');
       return [];
@@ -296,7 +297,7 @@ class NetworkMonitorService {
   Future<bool> setAdapterEnabled(String adapterId, bool enabled) async {
     try {
       // 使用PowerShell启用/禁用网络适配器
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell',
         [
           '-Command',
@@ -308,7 +309,7 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Error setting adapter enabled: $e', 'NetworkMonitorService');
       return false;
@@ -345,7 +346,7 @@ class NetworkMonitorService {
           protocol: 'TCP',
           responseTime: 0,
         ));
-      } catch (e) {
+      } catch (e, stackTrace) {
         // 端口关闭，捕获错误
       }
       // 每扫描100个端口暂停一下，避免占用过多资源
@@ -359,7 +360,7 @@ class NetworkMonitorService {
   // 获取端口占用情况
   Future<List<PortOccupancy>> getPortOccupancies() async {
     try {
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'netstat',
         ['-ano'],
       );
@@ -389,7 +390,7 @@ class NetworkMonitorService {
         // 获取进程名称
         String processName = 'Unknown';
         try {
-          final processResult = await Process.run(
+          final processResult = await CommandExecutor.run(
             'tasklist',
             ['/FI', 'PID eq $processId', '/FO', 'CSV', '/NH'],
             stdoutEncoding: utf8,
@@ -400,7 +401,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } catch (e) {
+        } catch (e, stackTrace) {
           // 忽略获取进程名称的错误
         }
         occupancies.add(PortOccupancy(
@@ -413,7 +414,7 @@ class NetworkMonitorService {
         ));
       }
       return occupancies;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Error getting port occupancies: $e', 'NetworkMonitorService');
       return [];
@@ -423,7 +424,7 @@ class NetworkMonitorService {
   // 测试网络连通性
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'ping',
         ['-n', '$count', host],
       );
@@ -490,7 +491,7 @@ class NetworkMonitorService {
         totalPackets: total,
         testTime: DateTime.now(),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Error pinging host: $e', 'NetworkMonitorService');
       return PingResult(

@@ -61,7 +61,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
         setState(() => _isLoading = false);
         _showError('鍔犺浇缁撴灉澶辫触: $e');
@@ -150,7 +150,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
     try {
       final file = await _resultManager.exportReport(_result!, format);
       _showSuccess('鎶ュ憡宸插鍑鸿嚦: ${file.path}');
-    } catch (e) {
+    } catch (e, stackTrace) {
       _showError('瀵煎嚭澶辫触: $e');
     }
   }
@@ -164,7 +164,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
       _showSuccess('缁撴灉宸插垹闄?');
 
       _loadResults();
-    } catch (e) {
+    } catch (e, stackTrace) {
       _showError('鍒犻櫎澶辫触: $e');
     }
   }

@@ -7,6 +7,7 @@ import '../models/system_cleanup.dart';
 import '../models/cleanup_history.dart' as cleanup_history;
 import '../services/file/cleanup_history_service.dart';
 import '../modules/log_manager.dart';
+import '../utils/command_executor.dart';
 
 // 系统清理优化器类
 class SystemCleanerOptimizer {
@@ -34,7 +35,7 @@ class SystemCleanerOptimizer {
             cleanedCount++;
             cleanedSize += fileStat.size;
           }
-        } catch (e) {
+        } catch (e, stackTrace) {
           errors.add('Failed to delete ${file.path}: $e');
           await _logManager.logError(
               'Failed to delete ${file.path}: $e', 'SystemCleanerOptimizer');
@@ -54,7 +55,7 @@ class SystemCleanerOptimizer {
         cleanedSize: cleanedSize,
         errors: errors,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to clean junk files: $e', 'SystemCleanerOptimizer');
       return CleanupResult(
@@ -72,10 +73,10 @@ class SystemCleanerOptimizer {
         'Starting recycle bin cleanup', 'SystemCleanerOptimizer');
     try {
       // 使用PowerShell命令清空回收站
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell.exe',
         ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue'],
-        runInShell: true,
+        runInShell: false,
       );
 
       if (result.exitCode == 0) {
@@ -99,7 +100,7 @@ class SystemCleanerOptimizer {
           errors: ['Failed to clean recycle bin'],
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to clean recycle bin: $e', 'SystemCleanerOptimizer');
       return CleanupResult(
@@ -139,7 +140,7 @@ class SystemCleanerOptimizer {
               completedOptimizations.add('Startup optimization');
               break;
           }
-        } catch (e) {
+        } catch (e, stackTrace) {
           errors.add('Failed to optimize $optimization: $e');
           await _logManager.logError(
               'Failed to optimize $optimization: $e', 'SystemCleanerOptimizer');
@@ -155,7 +156,7 @@ class SystemCleanerOptimizer {
         completedOptimizations: completedOptimizations,
         errors: errors,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to optimize system: $e', 'SystemCleanerOptimizer');
       return OptimizationResult(
@@ -172,13 +173,13 @@ class SystemCleanerOptimizer {
         'Starting disk usage analysis', 'SystemCleanerOptimizer');
     try {
       // 使用PowerShell命令获取磁盘使用情况
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell.exe',
         [
           '-Command',
           'Get-WmiObject -Class Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID, @{Name="Size";Expression={[math]::Round($_.Size/1GB, 2)}}, @{Name="FreeSpace";Expression={[math]::Round($_.FreeSpace/1GB, 2)}} | ConvertTo-Json'
         ],
-        runInShell: true,
+        runInShell: false,
       );
 
       if (result.exitCode == 0) {
@@ -202,7 +203,7 @@ class SystemCleanerOptimizer {
           usagePercentage: 0,
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to analyze disk usage: $e', 'SystemCleanerOptimizer');
       return DiskUsage(
@@ -217,40 +218,40 @@ class SystemCleanerOptimizer {
   // 整理磁盘碎片
   Future<void> _defragmentDisk() async {
     // 使用PowerShell命令整理磁盘碎片
-    await Process.run(
+    await CommandExecutor.run(
       'powershell.exe',
       ['-Command', 'Optimize-Volume -DriveLetter C -ReTrim -Defrag -ErrorAction SilentlyContinue'],
-      runInShell: true,
+      runInShell: false,
     );
   }
 
   // 清理注册表
   Future<void> _cleanRegistry() async {
     // 使用PowerShell命令清理注册表
-    await Process.run(
+    await CommandExecutor.run(
       'powershell.exe',
       ['-Command', 'Get-ChildItem "HKCU:\Software" | Where-Object {$_.Name -like "*Temp*"} | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue'],
-      runInShell: true,
+      runInShell: false,
     );
   }
 
   // 优化服务
   Future<void> _optimizeServices() async {
     // 使用PowerShell命令优化服务
-    await Process.run(
+    await CommandExecutor.run(
       'powershell.exe',
       ['-Command', 'Get-Service | Where-Object {$_.StartupType -eq "Automatic" -and $_.Status -eq "Stopped"} | Set-Service -StartupType Manual -ErrorAction SilentlyContinue'],
-      runInShell: true,
+      runInShell: false,
     );
   }
 
   // 优化启动项
   Future<void> _optimizeStartup() async {
     // 使用PowerShell命令优化启动项
-    await Process.run(
+    await CommandExecutor.run(
       'powershell.exe',
       ['-Command', 'Get-CimInstance -ClassName Win32_StartupCommand | Where-Object {$_.Command -like "*temp*"} | Remove-CimInstance -ErrorAction SilentlyContinue'],
-      runInShell: true,
+      runInShell: false,
     );
   }
 
@@ -268,7 +269,7 @@ class SystemCleanerOptimizer {
         duration: const Duration(seconds: 0),
       );
       await _historyService.addHistory(history);
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to record cleanup history: $e', 'SystemCleanerOptimizer');
     }

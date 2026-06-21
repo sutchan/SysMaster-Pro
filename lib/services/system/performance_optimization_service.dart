@@ -5,6 +5,7 @@ import 'dart:io';
 import '../../models/system_optimization.dart';
 import '../../modules/log_manager.dart';
 import '../../modules/system_optimizer.dart';
+import '../../utils/command_executor.dart';
 
 // 性能优化服务类
 class PerformanceOptimizationService {
@@ -80,9 +81,9 @@ class PerformanceOptimizationService {
 
       await _logManager.logInfo(
           'Memory optimization completed', 'PerformanceOptimizationService');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to optimize memory usage: $e',
-          'PerformanceOptimizationService');
+          'PerformanceOptimizationService', stackTrace);
     }
   }
 
@@ -109,9 +110,9 @@ class PerformanceOptimizationService {
 
       await _logManager.logInfo('Startup performance optimization completed',
           'PerformanceOptimizationService');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to optimize startup performance: $e',
-          'PerformanceOptimizationService');
+          'PerformanceOptimizationService', stackTrace);
     }
   }
 
@@ -141,9 +142,9 @@ class PerformanceOptimizationService {
 
       await _logManager.logInfo('Command execution optimization completed',
           'PerformanceOptimizationService');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to optimize command execution: $e',
-          'PerformanceOptimizationService');
+          'PerformanceOptimizationService', stackTrace);
     }
   }
 
@@ -172,9 +173,9 @@ class PerformanceOptimizationService {
         networkSpeed: networkSpeed,
         timestamp: DateTime.now(),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to get performance statistics: $e',
-          'PerformanceOptimizationService');
+          'PerformanceOptimizationService', stackTrace);
 
       // 返回默认值
       return PerformanceStatistics(
@@ -190,10 +191,11 @@ class PerformanceOptimizationService {
   // 获取CPU使用率
   Future<double> _getCpuUsage() async {
     try {
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wmic',
         ['cpu', 'get', 'LoadPercentage', '/format:list'],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
 
       if (result.exitCode == 0) {
@@ -208,9 +210,9 @@ class PerformanceOptimizationService {
           }
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get CPU usage: $e', 'PerformanceOptimizationService');
+          'Failed to get CPU usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
     return 0.0;
   }
@@ -218,7 +220,7 @@ class PerformanceOptimizationService {
   // 获取内存使用情况
   Future<MemoryUsage> _getMemoryUsage() async {
     try {
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wmic',
         [
           'OS',
@@ -226,7 +228,8 @@ class PerformanceOptimizationService {
           'TotalVisibleMemorySize,FreePhysicalMemory',
           '/format:list'
         ],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
 
       if (result.exitCode == 0) {
@@ -260,9 +263,9 @@ class PerformanceOptimizationService {
           available: freeMemory,
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get memory usage: $e', 'PerformanceOptimizationService');
+          'Failed to get memory usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
 
     return MemoryUsage(total: 0, used: 0, available: 0);
@@ -271,7 +274,7 @@ class PerformanceOptimizationService {
   // 获取磁盘使用情况
   Future<double> _getDiskUsage() async {
     try {
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wmic',
         [
           'logicaldisk',
@@ -281,7 +284,8 @@ class PerformanceOptimizationService {
           'Size,FreeSpace',
           '/format:list'
         ],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
 
       if (result.exitCode == 0) {
@@ -309,9 +313,9 @@ class PerformanceOptimizationService {
           return (1 - freeSpace / totalSize) * 100;
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get disk usage: $e', 'PerformanceOptimizationService');
+          'Failed to get disk usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
 
     return 0.0;
@@ -322,9 +326,9 @@ class PerformanceOptimizationService {
     try {
       // 简化实现，实际应用中需要更复杂的网络速度测试
       return NetworkSpeed(upload: 0, download: 0);
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get network speed: $e', 'PerformanceOptimizationService');
+          'Failed to get network speed: $e', 'PerformanceOptimizationService', stackTrace);
 
       return NetworkSpeed(upload: 0, download: 0);
     }
@@ -362,9 +366,9 @@ class PerformanceOptimizationService {
         afterUsage: afterUsage,
         timestamp: DateTime.now(),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to cleanup memory: $e', 'PerformanceOptimizationService');
+          'Failed to cleanup memory: $e', 'PerformanceOptimizationService', stackTrace);
 
       return MemoryCleanupResult(
         success: false,
@@ -402,9 +406,9 @@ class PerformanceOptimizationService {
         powerSettingsOptimized: powerSettingsOptimized,
         timestamp: DateTime.now(),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to optimize system: $e', 'PerformanceOptimizationService');
+          'Failed to optimize system: $e', 'PerformanceOptimizationService', stackTrace);
 
       return SystemOptimizationResult(
         success: false,
@@ -441,9 +445,9 @@ class PerformanceOptimizationService {
           'PerformanceOptimizationService');
 
       return optimizedCount;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to optimize startup items: $e',
-          'PerformanceOptimizationService');
+          'PerformanceOptimizationService', stackTrace);
 
       return 0;
     }
@@ -475,9 +479,9 @@ class PerformanceOptimizationService {
       }
 
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to optimize visual effects: $e',
-          'PerformanceOptimizationService');
+          'PerformanceOptimizationService', stackTrace);
 
       return false;
     }
@@ -506,9 +510,9 @@ class PerformanceOptimizationService {
       }
 
       return false;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to optimize power settings: $e',
-          'PerformanceOptimizationService');
+          'PerformanceOptimizationService', stackTrace);
 
       return false;
     }

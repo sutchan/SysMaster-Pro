@@ -33,7 +33,7 @@ class ProcessManagerService {
       await Future.delayed(const Duration(milliseconds: 500));
 
       return [];
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
 
       await logManager.logError('获取进程列表失败', 'ProcessManagerService');
@@ -102,7 +102,7 @@ class ProcessManagerService {
           '终止进程操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
       await logManager.logError('终止进程失败', 'ProcessManagerService');
 
@@ -164,7 +164,7 @@ class ProcessManagerService {
           '设置进程优先级操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
 
       await logManager.logError('设置进程优先级失败', 'ProcessManagerService');
@@ -194,7 +194,7 @@ class ProcessManagerService {
       final logManager = LogManager();
       await logManager.logInfo('暂停进程操作完成', 'ProcessManagerService');
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
       await logManager.logError('暂停进程失败', 'ProcessManagerService');
       throw CustomError(
@@ -221,7 +221,7 @@ class ProcessManagerService {
       final logManager = LogManager();
       await logManager.logInfo('恢复进程操作完成', 'ProcessManagerService');
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       final logManager = LogManager();
       await logManager.logError('恢复进程失败', 'ProcessManagerService');
 

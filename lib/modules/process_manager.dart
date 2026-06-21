@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:io';
 import '../models/process/process_models.dart';
+import '../utils/command_executor.dart';
 
 // 进程管理服务
 class ProcessManagerService {
@@ -42,7 +43,7 @@ class ProcessManagerService {
 
     try {
       // 使用WMI查询获取进程列表
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wmic',
         [
           'process',
@@ -50,7 +51,7 @@ class ProcessManagerService {
           'ProcessId,Name,ExecutablePath,ParentProcessId,Priority,ThreadCount,CreationDate,Status',
           '/format:csv'
         ],
-        runInShell: true,
+        runInShell: false,
       );
 
       if (result.exitCode == 0) {
@@ -115,7 +116,7 @@ class ProcessManagerService {
                   final second = int.parse(creationDateStr.substring(12, 14));
 
                   startTime = DateTime(year, month, day, hour, minute, second);
-                } catch (e) {
+                } catch (e, stackTrace) {
                   // 解析失败使用当前时间
                 }
               }
@@ -136,14 +137,14 @@ class ProcessManagerService {
                 startTime: startTime,
                 status: status,
               ));
-            } catch (e) {
+            } catch (e, stackTrace) {
               // 跳过解析失败的进程
               continue;
             }
           }
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 处理异常
       print('获取进程列表失败: $e');
     }
@@ -234,7 +235,7 @@ class ProcessManagerService {
       );
 
       // 获取进程模块信息
-      final modulesResult = await Process.run(
+      final modulesResult = await CommandExecutor.run(
         'wmic',
         [
           'process',
@@ -244,7 +245,7 @@ class ProcessManagerService {
           'ExecutablePath',
           '/format:csv'
         ],
-        runInShell: true,
+        runInShell: false,
       );
 
       final modules = <String>[];
@@ -296,7 +297,7 @@ class ProcessManagerService {
         memoryMap: memoryMap,
         threads: threads,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('获取进程详细信息失败: $e');
       // 返回默认值
       return ProcessDetail(
@@ -336,15 +337,15 @@ class ProcessManagerService {
         args.add('/f');
       }
 
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'taskkill',
         args,
-        runInShell: true,
+        runInShell: false,
       );
 
       // taskkill成功终止进程时返回码为0
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 处理异常
       print('终止进程失败: $e');
       return false;
@@ -379,7 +380,7 @@ class ProcessManagerService {
       }
 
       // 使用wmic命令调整进程优先级
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wmic',
         [
           'process',
@@ -389,12 +390,12 @@ class ProcessManagerService {
           'setpriority',
           priorityValue.toString(),
         ],
-        runInShell: true,
+        runInShell: false,
       );
 
       // wmic成功执行时返回码为0
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 处理异常
       print('调整进程优先级失败: $e');
       return false;
@@ -405,17 +406,17 @@ class ProcessManagerService {
   Future<bool> suspendProcess(int pid) async {
     try {
       // 使用PowerShell命令暂停进程
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell.exe',
         [
           '-Command',
           'Stop-Process -Id $pid -Suspend -ErrorAction SilentlyContinue'
         ],
-        runInShell: true,
+        runInShell: false,
       );
 
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('暂停进程失败: $e');
       return false;
     }
@@ -425,14 +426,14 @@ class ProcessManagerService {
   Future<bool> resumeProcess(int pid) async {
     try {
       // 使用PowerShell命令恢复进程
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell.exe',
         ['-Command', 'Resume-Process -Id $pid -ErrorAction SilentlyContinue'],
-        runInShell: true,
+        runInShell: false,
       );
 
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('恢复进程失败: $e');
       return false;
     }

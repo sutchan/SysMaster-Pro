@@ -36,7 +36,7 @@ class MaintenanceTaskManager {
 
       // 加载自定义模板
       await _loadTemplatesFromStorage();
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('初始化维护任务管理器失败: $e');
     }
   }
@@ -69,7 +69,7 @@ class MaintenanceTaskManager {
               .toList(),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('加载任务失败: $e');
     }
   }
@@ -102,7 +102,7 @@ class MaintenanceTaskManager {
               .toList(),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('加载模板失败: $e');
     }
   }
@@ -114,7 +114,7 @@ class MaintenanceTaskManager {
       final jsonList =
           _customTemplates.map((template) => template.toMap()).toList();
       await templatesFile.writeAsString(json.encode(jsonList));
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('保存模板失败: $e');
     }
   }
@@ -174,7 +174,7 @@ class MaintenanceTaskManager {
       _customTemplates.add(template);
       await _saveTemplatesToStorage();
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       return false;
     }
   }
@@ -185,7 +185,7 @@ class MaintenanceTaskManager {
       _customTemplates.removeWhere((template) => template.id == templateId);
       await _saveTemplatesToStorage();
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       return false;
     }
   }

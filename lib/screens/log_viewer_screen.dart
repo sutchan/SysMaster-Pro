@@ -45,7 +45,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
         _logEntries.addAll(mockLogs);
         _isLoading = false;
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
       setState(() {
         _errorMessage = '加载日志失败: $e';
         _isLoading = false;

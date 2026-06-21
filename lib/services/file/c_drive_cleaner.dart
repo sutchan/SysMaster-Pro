@@ -7,6 +7,7 @@ import '../../models/system_cleanup.dart';
 import '../../models/cleanup_history.dart' as cleanup_history_model;
 import './cleanup_history_service.dart';
 import '../../modules/log_manager.dart';
+import '../../utils/command_executor.dart';
 
 // C盘清理器类
 class CDriveCleaner {
@@ -134,9 +135,9 @@ class CDriveCleaner {
         cleanedSize: cleanedSize,
         errors: errors,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to clean C drive: $e', 'CDriveCleaner');
+          'Failed to clean C drive: $e', 'CDriveCleaner', stackTrace);
       return CleanupResult(
         success: false,
         cleanedFiles: cleanedCount,
@@ -150,10 +151,11 @@ class CDriveCleaner {
   Future<CleanupResult> cleanRecycleBin() async {
     try {
       // 使用PowerShell命令清空回收站
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell.exe',
         ['-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue'],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
 
       if (result.exitCode == 0) {
@@ -175,9 +177,9 @@ class CDriveCleaner {
           errors: ['Failed to clean recycle bin'],
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to clean recycle bin: $e', 'CDriveCleaner');
+          'Failed to clean recycle bin: $e', 'CDriveCleaner', stackTrace);
       return CleanupResult(
         success: false,
         cleanedFiles: 0,
@@ -199,10 +201,10 @@ class CDriveCleaner {
         count++;
         size += fileStat.size;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       errors.add('Failed to delete ${file.path}: $e');
       await _logManager.logError(
-          'Failed to delete ${file.path}: $e', 'CDriveCleaner');
+          'Failed to delete ${file.path}: $e', 'CDriveCleaner', stackTrace);
     }
     return {'count': count, 'size': size};
   }
@@ -221,9 +223,9 @@ class CDriveCleaner {
         details: '清理了 $cleanedCount 个文件，释放了 ${cleanedSize ~/ (1024 * 1024)} MB 空间',
       );
       await _historyService.saveHistory(history);
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to record cleanup history: $e', 'CDriveCleaner');
+          'Failed to record cleanup history: $e', 'CDriveCleaner', stackTrace);
     }
   }
 }

@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:io';
 import './network_monitor_service.dart';
+import '../utils/command_executor.dart';
 
 /// 性能监控服务，用于实时监控系统性能指标
 /// 实现了单例模式，提供性能数据的实时流
@@ -164,8 +165,9 @@ class PerformanceMonitorService {
   /// 获取CPU使用率
   Future<void> _getCpuUsage(Map<String, dynamic> data) async {
     try {
-      final cpuResult = await Process.run(
-          'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list']);
+      final cpuResult = await CommandExecutor.run(
+          'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list'],
+          timeout: Duration(seconds: 10), runInShell: false);
       
       if (cpuResult.exitCode != 0) {
         throw ProcessException(
@@ -197,12 +199,12 @@ class PerformanceMonitorService {
   /// 获取内存使用情况
   Future<void> _getMemoryUsage(Map<String, dynamic> data) async {
     try {
-      final memResult = await Process.run('wmic', [
+      final memResult = await CommandExecutor.run('wmic', [
         'OS',
         'get',
         'TotalVisibleMemorySize,FreePhysicalMemory',
         '/format:list'
-      ]);
+      ], timeout: Duration(seconds: 10), runInShell: false);
       
       if (memResult.exitCode != 0) {
         throw ProcessException(
@@ -238,14 +240,14 @@ class PerformanceMonitorService {
   /// 获取磁盘使用情况
   Future<void> _getDiskUsage(Map<String, dynamic> data) async {
     try {
-      final diskResult = await Process.run('wmic', [
+      final diskResult = await CommandExecutor.run('wmic', [
         'logicaldisk',
         'where',
         'DeviceID="C:"',
         'get',
         'Size,FreeSpace',
         '/format:list'
-      ]);
+      ], timeout: Duration(seconds: 10), runInShell: false);
       
       if (diskResult.exitCode != 0) {
         throw ProcessException(

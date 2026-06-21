@@ -68,7 +68,7 @@ class NetworkDiagnosticService {
           'NetworkDiagnosticService');
 
       return result;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Ping测试错误: $e', 'NetworkDiagnosticService');
       return PingResult(
         host: host,
@@ -125,7 +125,7 @@ class NetworkDiagnosticService {
           'NetworkDiagnosticService');
 
       return result;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('网络速度测试错误: $e', 'NetworkDiagnosticService');
       return SpeedTestResult(
         downloadSpeed: 0.0,
@@ -181,7 +181,7 @@ class NetworkDiagnosticService {
           'NetworkDiagnosticService');
 
       return result;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('网络问题诊断错误: $e', 'NetworkDiagnosticService');
       return DiagnosticResult(
         isHealthy: false,
@@ -239,7 +239,7 @@ class NetworkDiagnosticService {
           'NetworkDiagnosticService');
 
       return result;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('网络配置检查错误: $e', 'NetworkDiagnosticService');
       return ConfigCheckResult(
         isIpConfigValid: false,
@@ -310,7 +310,7 @@ class NetworkDiagnosticService {
       await _logManager.logInfo('综合网络诊断报告生成完成', 'NetworkDiagnosticService');
 
       return result;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           '生成综合网络诊断报告错误: $e', 'NetworkDiagnosticService');
 

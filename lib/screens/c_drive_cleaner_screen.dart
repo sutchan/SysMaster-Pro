@@ -90,7 +90,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       setState(() {
         _scanResult = result;
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('扫描失败: $e')),
       );
@@ -154,7 +154,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
           duration: const Duration(seconds: 3),
         ),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('清理失败: $e')),
       );

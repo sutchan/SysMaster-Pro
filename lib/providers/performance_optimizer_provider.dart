@@ -169,7 +169,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('Performance statistics updated successfully',
           'PerformanceOptimizerProvider');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to update performance statistics: $e',
           'PerformanceOptimizerProvider');
     }
@@ -277,7 +277,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       // 重新生成优化建议
       _generateOptimizationSuggestions();
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to execute suggestion action $action: $e',
           'PerformanceOptimizerProvider');
@@ -318,7 +318,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('Memory cleanup completed successfully',
           'PerformanceOptimizerProvider');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to cleanup memory: $e', 'PerformanceOptimizerProvider');
 
@@ -368,7 +368,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('System optimization completed successfully',
           'PerformanceOptimizerProvider');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to optimize system: $e', 'PerformanceOptimizerProvider');
 
