@@ -48,7 +48,7 @@ class StartupManagerService {
         final startupApps = await _getStartupAppsFromRegistryPath(path);
         apps.addAll(startupApps);
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get registry startup apps', 'StartupManagerService');
     }
@@ -103,7 +103,7 @@ class StartupManagerService {
           apps.add(app);
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get startup apps from registry path',
           'StartupManagerService');
@@ -135,26 +135,28 @@ class StartupManagerService {
           }
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get startup folder apps', 'StartupManagerService');
     }
     return apps;
   }
 
-  // 获取所有Windows启动文件夹路径
+  // 获取所有Windows启动文件夹路径（安全版本：避免通过 cmd 间接解析环境变量）
   Future<List<String>> _getStartupFolders() async {
     final List<String> folders = [];
     try {
-      // 获取用户启动文件夹
-      final userStartup = await Process.run('cmd', ['/c', 'echo %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup']);
-      folders.add(userStartup.stdout.toString().trim());
-      // 获取公共启动文件夹
-      final publicStartup = await Process.run('cmd', ['/c', 'echo %PUBLIC%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup']);
-      folders.add(publicStartup.stdout.toString().trim());
-    } catch (e) {
+      final appData = Platform.environment['APPDATA'];
+      final public = Platform.environment['PUBLIC'];
+      if (appData != null) {
+        folders.add('$appData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup');
+      }
+      if (public != null) {
+        folders.add('$public\\Microsoft\\Windows\\Start Menu\\Programs\\Startup');
+      }
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get startup folders', 'StartupManagerService');
+          'Failed to get startup folders', 'StartupManagerService', stackTrace);
     }
     return folders;
   }
@@ -169,7 +171,7 @@ class StartupManagerService {
       // 获取启动文件夹应用
       final folderApps = await getStartupFolderApps();
       allApps.addAll(folderApps);
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get all startup apps', 'StartupManagerService');
     }
@@ -210,7 +212,7 @@ class StartupManagerService {
         runInShell: false,
       );
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to enable startup app',
           'StartupManagerService');
       return false;
@@ -238,7 +240,7 @@ class StartupManagerService {
         runInShell: false,
       );
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to disable startup app',
           'StartupManagerService');
@@ -267,7 +269,7 @@ class StartupManagerService {
         runInShell: false,
       );
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to delete startup app',
           'StartupManagerService');
       return false;
@@ -308,7 +310,7 @@ class StartupManagerService {
         runInShell: false,
       );
       return result.exitCode == 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to add startup app', 'StartupManagerService');
       return false;
@@ -321,7 +323,7 @@ class StartupManagerService {
       // 通过删除并重新添加应用来编辑
       await deleteStartupApp(app);
       return await addStartupApp(app);
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to edit startup app',
           'StartupManagerService');
       return false;
@@ -338,7 +340,7 @@ class StartupManagerService {
       'startupItems': items.map((item) => item.toJson()).toList(),
     };
       return backupData;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to backup startup items', 'StartupManagerService');
       rethrow;
@@ -354,7 +356,7 @@ class StartupManagerService {
         await addStartupApp(app);
       }
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to restore startup items', 'StartupManagerService');
       return false;
