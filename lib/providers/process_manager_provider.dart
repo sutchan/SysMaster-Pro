@@ -2,10 +2,12 @@
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
 import '../services/system/process_manager_service.dart';
+import '../modules/log_manager.dart';
 
 // 进程管理器状态管理
 class ProcessManagerProvider extends ChangeNotifier {
   final ProcessManagerService _service = ProcessManagerService();
+  final LogManager _logManager = LogManager();
   // 进程列表
   List<ProcessInfo> _processes = [];
   // 过滤后的进程列表
@@ -47,10 +49,15 @@ class ProcessManagerProvider extends ChangeNotifier {
       _processes = await _service.getProcesses();
       _updateFilteredProcesses();
       _calculateResourceStats();
-    } catch (e) {
-      _errorMessage = '加载进程失败: $e';
+    } catch (e, stackTrace) {
+      _errorMessage = '加载进程失败';
       _processes = [];
       _filteredProcesses = [];
+      unawaited(_logManager.logError(
+        'loadProcesses failed',
+        'ProcessManagerProvider',
+        stackTrace,
+      ));
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -91,7 +98,7 @@ class ProcessManagerProvider extends ChangeNotifier {
     _sortProcesses();
   }
 
-  // 排序进程
+  // 排序进程（完整覆盖 ProcessSortType 所有成员）
   void _sortProcesses() {
     _filteredProcesses.sort((a, b) {
       int comparison = 0;
@@ -111,6 +118,15 @@ class ProcessManagerProvider extends ChangeNotifier {
         case ProcessSortType.startTime:
           comparison = a.startTime.compareTo(b.startTime);
           break;
+        case ProcessSortType.priority:
+          comparison = a.priority.index.compareTo(b.priority.index);
+          break;
+        case ProcessSortType.status:
+          comparison = a.status.index.compareTo(b.status.index);
+          break;
+        case ProcessSortType.username:
+          comparison = a.username.compareTo(b.username);
+          break;
       }
       return _isAscending ? comparison : -comparison;
     });
@@ -124,15 +140,14 @@ class ProcessManagerProvider extends ChangeNotifier {
     final totalCpuUsage = _processes.fold(0.0, (sum, p) => sum + p.cpuUsage);
     final totalMemoryUsage =
         _processes.fold(0, (sum, p) => sum + p.memoryUsage);
-    const totalMemory = 16 * 1024 * 1024 * 1024; // 16GB
-    const availableMemory = 8 * 1024 * 1024 * 1024; // 8GB
+    // 不伪造固定的内存总量；当底层服务返回 0 时保持 0，避免误导用户
     _resourceStats = ProcessResourceStats(
       totalProcesses: totalProcesses,
       runningProcesses: runningProcesses,
       totalCpuUsage: totalCpuUsage,
       totalMemoryUsage: totalMemoryUsage,
-      availableMemory: availableMemory,
-      totalMemory: totalMemory,
+      availableMemory: 0,
+      totalMemory: 0,
     );
   }
 
@@ -141,11 +156,16 @@ class ProcessManagerProvider extends ChangeNotifier {
     try {
       final result = await _service.terminateProcess(pid, force);
       if (result) {
-        await loadProcesses(); // 重新加载进程列表
+        await loadProcesses();
       }
       return result;
-    } catch (e) {
-      _errorMessage = '终止进程失败: $e';
+    } catch (e, stackTrace) {
+      _errorMessage = '终止进程失败';
+      unawaited(_logManager.logError(
+        'terminateProcess failed',
+        'ProcessManagerProvider',
+        stackTrace,
+      ));
       notifyListeners();
       return false;
     }
@@ -155,11 +175,16 @@ class ProcessManagerProvider extends ChangeNotifier {
     try {
       final result = await _service.setProcessPriority(pid, priority);
       if (result) {
-        await loadProcesses(); // 重新加载进程列表
+        await loadProcesses();
       }
       return result;
-    } catch (e) {
-      _errorMessage = '设置进程优先级失败: $e';
+    } catch (e, stackTrace) {
+      _errorMessage = '设置进程优先级失败';
+      unawaited(_logManager.logError(
+        'setProcessPriority failed',
+        'ProcessManagerProvider',
+        stackTrace,
+      ));
       notifyListeners();
       return false;
     }
@@ -170,11 +195,16 @@ class ProcessManagerProvider extends ChangeNotifier {
     try {
       final result = await _service.suspendProcess(pid);
       if (result) {
-        await loadProcesses(); // 重新加载进程列表
+        await loadProcesses();
       }
       return result;
-    } catch (e) {
-      _errorMessage = '暂停进程失败: $e';
+    } catch (e, stackTrace) {
+      _errorMessage = '暂停进程失败';
+      unawaited(_logManager.logError(
+        'suspendProcess failed',
+        'ProcessManagerProvider',
+        stackTrace,
+      ));
       notifyListeners();
       return false;
     }
@@ -185,11 +215,16 @@ class ProcessManagerProvider extends ChangeNotifier {
     try {
       final result = await _service.resumeProcess(pid);
       if (result) {
-        await loadProcesses(); // 重新加载进程列表
+        await loadProcesses();
       }
       return result;
-    } catch (e) {
-      _errorMessage = '恢复进程失败: $e';
+    } catch (e, stackTrace) {
+      _errorMessage = '恢复进程失败';
+      unawaited(_logManager.logError(
+        'resumeProcess failed',
+        'ProcessManagerProvider',
+        stackTrace,
+      ));
       notifyListeners();
       return false;
     }
@@ -201,11 +236,5 @@ class ProcessManagerProvider extends ChangeNotifier {
   }
 }
 
-// 进程排序类型
-enum ProcessSortType {
-  pid, // 进程ID
-  name, // 进程名称
-  cpuUsage, // CPU使用率
-  memoryUsage, // 内存使用率
-  startTime, // 启动时间
-}
+// 注：ProcessSortType 已在 models/process_info.dart 定义，
+// 此处不再重复定义以避免枚举不一致。

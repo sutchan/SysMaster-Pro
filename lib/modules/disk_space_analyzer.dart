@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
 import '../modules/log_manager.dart';
+import '../utils/command_executor.dart';
 
 // Disk space analyzer service class
 class DiskSpaceAnalyzer {
@@ -50,7 +51,7 @@ class DiskSpaceAnalyzer {
     final List<DiskInfo> disks = [];
     try {
       // Get all logical drives
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wmic',
         [
           'logicaldisk',
@@ -58,7 +59,8 @@ class DiskSpaceAnalyzer {
           'DeviceID,Size,FreeSpace,FileSystem,VolumeName',
           '/format:list'
         ],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
       if (result.exitCode == 0) {
         final output = result.stdout.toString();
@@ -91,9 +93,9 @@ class DiskSpaceAnalyzer {
       await _logManager.logInfo(
           'Found ${disks.length} disks', 'DiskSpaceAnalyzer');
       return disks;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get disk information: $e', 'DiskSpaceAnalyzer');
+          'Failed to get disk information: $e', 'DiskSpaceAnalyzer', stackTrace);
       return [];
     }
   }
@@ -116,7 +118,7 @@ class DiskSpaceAnalyzer {
           type: PartitionType.primary,
         ),
       ];
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get disk partitions: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -147,7 +149,7 @@ class DiskSpaceAnalyzer {
           modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
         ),
       ];
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get large files: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -186,7 +188,7 @@ class DiskSpaceAnalyzer {
           ),
         ],
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get directory size: $e', 'DiskSpaceAnalyzer');
       return DirectorySizeInfo(
@@ -227,7 +229,7 @@ class DiskSpaceAnalyzer {
           ],
         ),
       ];
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -266,7 +268,7 @@ class DiskSpaceAnalyzer {
           category: FileTypeCategory.video,
         ),
       ];
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -288,7 +290,7 @@ class DiskSpaceAnalyzer {
             'File not found: $filePath', 'DiskSpaceAnalyzer');
         return false;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to delete file: $e', 'DiskSpaceAnalyzer');
       return false;
@@ -311,7 +313,7 @@ class DiskSpaceAnalyzer {
             'Directory not found: $directoryPath', 'DiskSpaceAnalyzer');
         return false;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to delete directory: $e', 'DiskSpaceAnalyzer');
       return false;

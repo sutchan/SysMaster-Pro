@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:io';
 import '../../models/memory_models.dart';
+import '../../utils/command_executor.dart';
 
 /// Memory monitor service
 class MemoryMonitorService {
@@ -28,7 +29,7 @@ class MemoryMonitorService {
     }
     try {
       // Use WMI query to get memory usage
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wmic',
         [
           'OS',
@@ -36,7 +37,8 @@ class MemoryMonitorService {
           'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
           '/format:list'
         ],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
 
       if (result.exitCode == 0) {
@@ -69,10 +71,11 @@ class MemoryMonitorService {
             totalVirtual > 0 ? (usedVirtual / totalVirtual) * 100 : 0.0;
 
         // Get cached and buffer memory (using systeminfo command)
-        final systemInfoResult = await Process.run(
+        final systemInfoResult = await CommandExecutor.run(
           'systeminfo',
           [],
-          runInShell: true,
+          timeout: Duration(seconds: 10),
+          runInShell: false,
         );
 
         int cachedMemory = 0;
@@ -103,9 +106,9 @@ class MemoryMonitorService {
           swapUsagePercent: swapUsagePercent,
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle exception
-      print('Failed to get memory usage: $e');
+      print('Failed to get memory usage: $e - $stackTrace');
     }
 
     // Return default values
@@ -189,7 +192,7 @@ class MemoryMonitorService {
     try {
       // Get memory module info
       final modules = <MemoryModule>[];
-      final memoryModuleResult = await Process.run(
+      final memoryModuleResult = await CommandExecutor.run(
         'wmic',
         [
           'memorychip',
@@ -197,7 +200,8 @@ class MemoryMonitorService {
           'Manufacturer,PartNumber,SerialNumber,Capacity,Speed,MemoryType,FormFactor',
           '/format:csv'
         ],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
 
       if (memoryModuleResult.exitCode == 0) {
@@ -229,7 +233,7 @@ class MemoryMonitorService {
                 type: type,
                 formFactor: formFactor,
               ));
-            } catch (e) {
+            } catch (e, stackTrace) {
               // Skip failed memory module parsing
               continue;
             }
@@ -239,7 +243,7 @@ class MemoryMonitorService {
 
       // Get page file settings
       PageFileSettings pageFileSettings = defaultPageFileSettings;
-      final pageFileResult = await Process.run(
+      final pageFileResult = await CommandExecutor.run(
         'wmic',
         [
           'pagefileset',
@@ -247,7 +251,8 @@ class MemoryMonitorService {
           'Drive,InitialSize,MaximumSize,Name',
           '/format:csv'
         ],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
 
       if (pageFileResult.exitCode == 0) {
@@ -274,7 +279,7 @@ class MemoryMonitorService {
               );
               // Only take first page file setting
               break;
-            } catch (e) {
+            } catch (e, stackTrace) {
               // Skip failed page file parsing
               continue;
             }
@@ -303,9 +308,9 @@ class MemoryMonitorService {
         physicalMemory: memoryUsage.totalMemory,
         virtualMemory: memoryUsage.swapTotal,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle exception
-      print('Failed to get memory details: $e');
+      print('Failed to get memory details: $e - $stackTrace');
 
       // Return default values, use pre-created objects
       return MemoryDetails(
@@ -347,7 +352,7 @@ class MemoryMonitorService {
 
     try {
       // Use WMI query to get process memory usage list
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wmic',
         [
           'process',
@@ -355,7 +360,8 @@ class MemoryMonitorService {
           'ProcessId,Name,WorkingSetSize,PeakWorkingSetSize,PageFileUsage,PeakPageFileUsage,PrivatePageCount',
           '/format:csv'
         ],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
 
       final processMemoryList = <ProcessMemoryUsage>[];
@@ -394,7 +400,7 @@ class MemoryMonitorService {
                 pageFileSize: pageFileSize,
                 peakPageFileSize: peakPageFileSize,
               ));
-            } catch (e) {
+            } catch (e, stackTrace) {
               // Skip failed process parsing
               continue;
             }
@@ -402,9 +408,9 @@ class MemoryMonitorService {
         }
       }
       return processMemoryList;
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle exception
-      print('Failed to get process memory usage list: $e');
+      print('Failed to get process memory usage list: $e - $stackTrace');
       return [];
     }
   }
@@ -417,9 +423,9 @@ class MemoryMonitorService {
       try {
         final usage = await getMemoryUsage();
         _memoryUsageStreamController.add(usage);
-      } catch (e) {
+      } catch (e, stackTrace) {
         // Handle monitoring exception
-        print('Memory monitoring error: $e');
+        print('Memory monitoring error: $e - $stackTrace');
       }
     });
   }

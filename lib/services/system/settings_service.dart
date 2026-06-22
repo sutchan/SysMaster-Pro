@@ -46,7 +46,7 @@ class SettingsService {
         await _logManager.logInfo('设置文件不存在，使用默认设置', 'SettingsService');
         return AppSettings.defaultSettings();
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('加载设置错误: $e', 'SettingsService');
       return AppSettings.defaultSettings();
     }
@@ -64,7 +64,7 @@ class SettingsService {
       await file.writeAsString(content);
       await _logManager.logInfo('保存设置成功', 'SettingsService');
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('保存设置错误: $e', 'SettingsService');
       return false;
     }
@@ -76,7 +76,7 @@ class SettingsService {
     try {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('重置设置错误: $e', 'SettingsService');
       return false;
     }
@@ -88,7 +88,7 @@ class SettingsService {
       final filePath = await _getSettingsFilePath();
       final file = File(filePath);
       return await file.exists();
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('检查设置文件存在错误: $e', 'SettingsService');
       return false;
     }
@@ -104,7 +104,7 @@ class SettingsService {
         return size;
       }
       return 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('获取设置文件大小错误: $e', 'SettingsService');
       return 0;
     }

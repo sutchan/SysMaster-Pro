@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
+import '../utils/command_executor.dart';
 
 // C盘扫描器类
 class CDriveScanner {
@@ -40,7 +41,7 @@ class CDriveScanner {
                     lastModified: stat.modified,
                   ));
                 }
-              } catch (e) {
+              } catch (e, stackTrace) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -49,8 +50,8 @@ class CDriveScanner {
         }
       }
       return files;
-    } catch (e) {
-      await _logManager.logError('Failed to scan temporary files: $e', 'CDriveScanner');
+    } catch (e, stackTrace) {
+      await _logManager.logError('Failed to scan temporary files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
   }
@@ -80,7 +81,7 @@ class CDriveScanner {
                   type: JunkType.cacheFiles,
                   lastModified: stat.modified,
                 ));
-              } catch (e) {
+              } catch (e, stackTrace) {
                 continue;
               }
             }
@@ -88,8 +89,8 @@ class CDriveScanner {
         }
       }
       return files;
-    } catch (e) {
-      await _logManager.logError('Failed to scan cache files: $e', 'CDriveScanner');
+    } catch (e, stackTrace) {
+      await _logManager.logError('Failed to scan cache files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
   }
@@ -122,7 +123,7 @@ class CDriveScanner {
                     lastModified: stat.modified,
                   ));
                 }
-              } catch (e) {
+              } catch (e, stackTrace) {
                 continue;
               }
             }
@@ -130,8 +131,8 @@ class CDriveScanner {
         }
       }
       return files;
-    } catch (e) {
-      await _logManager.logError('Failed to scan log files: $e', 'CDriveScanner');
+    } catch (e, stackTrace) {
+      await _logManager.logError('Failed to scan log files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
   }
@@ -161,7 +162,7 @@ class CDriveScanner {
                   type: JunkType.browserCache,
                   lastModified: stat.modified,
                 ));
-              } catch (e) {
+              } catch (e, stackTrace) {
                 continue;
               }
             }
@@ -169,8 +170,8 @@ class CDriveScanner {
         }
       }
       return files;
-    } catch (e) {
-      await _logManager.logError('Failed to scan browser cache: $e', 'CDriveScanner');
+    } catch (e, stackTrace) {
+      await _logManager.logError('Failed to scan browser cache: $e', 'CDriveScanner', stackTrace);
       return [];
     }
   }
@@ -194,15 +195,15 @@ class CDriveScanner {
                 type: JunkType.windowsUpdateTemp,
                 lastModified: stat.modified,
               ));
-            } catch (e) {
+            } catch (e, stackTrace) {
               continue;
             }
           }
         }
       }
       return files;
-    } catch (e) {
-      await _logManager.logError('Failed to scan Windows update temp: $e', 'CDriveScanner');
+    } catch (e, stackTrace) {
+      await _logManager.logError('Failed to scan Windows update temp: $e', 'CDriveScanner', stackTrace);
       return [];
     }
   }
@@ -226,15 +227,15 @@ class CDriveScanner {
                 type: JunkType.appTempFiles,
                 lastModified: stat.modified,
               ));
-            } catch (e) {
+            } catch (e, stackTrace) {
               continue;
             }
           }
         }
       }
       return files;
-    } catch (e) {
-      await _logManager.logError('Failed to scan app temp files: $e', 'CDriveScanner');
+    } catch (e, stackTrace) {
+      await _logManager.logError('Failed to scan app temp files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
   }
@@ -243,10 +244,11 @@ class CDriveScanner {
   Future<RecycleBinInfo> getRecycleBinInfo() async {
     try {
       // 使用PowerShell命令获取回收站大小
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'powershell.exe',
         ['-Command', '(New-Object -ComObject Shell.Application).NameSpace(0x000a).Self.InvokeVerb("Properties").GetFolder.Size'],
-        runInShell: true,
+        timeout: Duration(seconds: 10),
+        runInShell: false,
       );
       
       if (result.exitCode == 0) {
@@ -257,8 +259,8 @@ class CDriveScanner {
       } else {
         return RecycleBinInfo(size: 0);
       }
-    } catch (e) {
-      await _logManager.logError('Failed to get recycle bin info: $e', 'CDriveScanner');
+    } catch (e, stackTrace) {
+      await _logManager.logError('Failed to get recycle bin info: $e', 'CDriveScanner', stackTrace);
       return RecycleBinInfo(size: 0);
     }
   }

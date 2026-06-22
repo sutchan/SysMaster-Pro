@@ -4,8 +4,8 @@ import 'dart:math';
 import '../../modules/log_manager.dart';
 import '../../models/cleanup_history.dart'
     show CleanupLevel, CleanupType, CleanupHistory;
+import '../../utils/command_executor.dart';
 import '../file/cleanup_history_service.dart';
-import 'package:process_run/process_run.dart';
 
 // 内存使用情况类
 class MemoryUsage {
@@ -15,12 +15,12 @@ class MemoryUsage {
   final int totalVirtual;
   final int freeVirtual;
   final int usedVirtual;
-  // 计算物理内存使用率
+
   double get physicalUsagePercent =>
       totalPhysical > 0 ? (usedPhysical / totalPhysical) * 100 : 0.0;
-  // 计算虚拟内存使用率
   double get virtualUsagePercent =>
       totalVirtual > 0 ? (usedVirtual / totalVirtual) * 100 : 0.0;
+
   MemoryUsage({
     required this.totalPhysical,
     required this.freePhysical,
@@ -29,18 +29,16 @@ class MemoryUsage {
     required this.freeVirtual,
     required this.usedVirtual,
   });
-  // 创建空的 MemoryUsage 实例
-  factory MemoryUsage.empty() {
-    return MemoryUsage(
-      totalPhysical: 0,
-      freePhysical: 0,
-      usedPhysical: 0,
-      totalVirtual: 0,
-      freeVirtual: 0,
-      usedVirtual: 0,
-    );
-  }
-  // 格式化内存大小
+
+  factory MemoryUsage.empty() => MemoryUsage(
+        totalPhysical: 0,
+        freePhysical: 0,
+        usedPhysical: 0,
+        totalVirtual: 0,
+        freeVirtual: 0,
+        usedVirtual: 0,
+      );
+
   static String formatSize(int bytes) {
     if (bytes == 0) return '0 B';
     final units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -59,43 +57,6 @@ class MemoryUsage {
   }
 }
 
-// 内存详情类
-class MemoryDetails {
-  final List<MemoryModule> memoryModules;
-  MemoryDetails({required this.memoryModules});
-  // 计算总物理内存
-  int get totalPhysicalMemory {
-    return memoryModules.fold(0, (sum, module) => sum + module.capacity);
-  }
-}
-
-// 内存模块类
-class MemoryModule {
-  final int capacity;
-  final String manufacturer;
-  final String partNumber;
-  final int speed;
-  MemoryModule({
-    required this.capacity,
-    required this.manufacturer,
-    required this.partNumber,
-    required this.speed,
-  });
-}
-
-// 进程内存使用类
-class ProcessMemoryUsage {
-  final String name;
-  final int pid;
-  final int memoryUsage;
-  ProcessMemoryUsage({
-    required this.name,
-    required this.pid,
-    required this.memoryUsage,
-  });
-}
-
-// 内存清理结果类
 class MemoryCleanupResult {
   final bool success;
   final int freedMemory;
@@ -103,6 +64,7 @@ class MemoryCleanupResult {
   final MemoryUsage afterUsage;
   final Duration duration;
   final CleanupLevel cleanupLevel;
+
   MemoryCleanupResult({
     required this.success,
     required this.freedMemory,
@@ -113,62 +75,101 @@ class MemoryCleanupResult {
   });
 }
 
-// 内存优化结果类
+class MemoryDetails {
+  final List<MemoryModule> memoryModules;
+  MemoryDetails({required this.memoryModules});
+}
+
+class MemoryModule {
+  final int capacity;
+  final String manufacturer;
+  final String partNumber;
+  final int speed;
+
+  MemoryModule({
+    required this.capacity,
+    required this.manufacturer,
+    required this.partNumber,
+    required this.speed,
+  });
+}
+
+class ProcessMemoryUsage {
+  final String name;
+  final int pid;
+  final int memoryUsage;
+
+  ProcessMemoryUsage({
+    required this.name,
+    required this.pid,
+    required this.memoryUsage,
+  });
+}
+
 class MemoryOptimizationResult {
   final bool success;
   final String message;
+
   MemoryOptimizationResult({
     required this.success,
     required this.message,
   });
 }
 
-// 内存碎片整理结果类
 class MemoryDefragResult {
   final bool success;
   final String message;
+
   MemoryDefragResult({
     required this.success,
     required this.message,
   });
 }
 
-// 定时清理设置类
 class ScheduledCleanupSettings {
   final Duration interval;
   final CleanupLevel cleanupLevel;
   final bool enabled;
+
   ScheduledCleanupSettings({
     required this.interval,
     required this.cleanupLevel,
     required this.enabled,
   });
+
   @override
   String toString() {
     return 'ScheduledCleanupSettings{interval: $interval, cleanupLevel: $cleanupLevel, enabled: $enabled}';
   }
 }
 
-// 内存监控服务类
+// 内存监控服务
 class MemoryMonitorService {
   static final MemoryMonitorService _instance =
       MemoryMonitorService._internal();
-  // 工厂构造函数，返回单例实例
-  factory MemoryMonitorService() {
-    return _instance;
-  }
-  // 私有构造函数
+  factory MemoryMonitorService() => _instance;
   MemoryMonitorService._internal();
+
+  static const Duration _commandTimeout = Duration(seconds: 15);
   Timer? _monitorTimer;
   final StreamController<MemoryUsage> _memoryUsageStreamController =
       StreamController<MemoryUsage>.broadcast();
-  // 获取当前内存使用情况
+
   Future<MemoryUsage> getMemoryUsage() async {
     try {
-      // 使用 wmic 命令获取内存信息 (使用数组参数避免命令注入)
-      final shell = Shell();
-      final result = await shell.run('wmic OS get TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory /value');
-      final output = result.first.stdout.toString();
+      // 通过安全的命令执行器调用 wmic（参数数组形式，禁用 shell）
+      final result = await CommandExecutor.run(
+        'wmic',
+        [
+          'OS',
+          'get',
+          'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
+          '/value',
+        ],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      final output = result.stdout;
       final totalPhysicalMatch =
           RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
       final freePhysicalMatch =
@@ -201,25 +202,30 @@ class MemoryMonitorService {
         );
       }
       return MemoryUsage.empty();
-    } catch (e) {
-      LogManager().logError('获取当前内存使用情况错误: $e', 'MemoryMonitorService');
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'getMemoryUsage failed',
+        'MemoryMonitorService',
+        stackTrace,
+      );
       return MemoryUsage.empty();
     }
   }
 
-  // 获取内存详情
   Future<MemoryDetails> getMemoryDetails() async {
     try {
-      // 使用 wmic 命令获取内存模块信息 (使用 Shell.run 避免命令注入)
-      final shell = Shell();
-      final memoryInfoResult = await shell.run('wmic memorychip get Capacity,Manufacturer,PartNumber,Speed /value');
-      final memoryInfoOutput = memoryInfoResult.first.stdout.toString();
+      final result = await CommandExecutor.run(
+        'wmic',
+        ['memorychip', 'get', 'Capacity,Manufacturer,PartNumber,Speed', '/value'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      final memoryInfoOutput = result.stdout;
       final memoryModules = <MemoryModule>[];
-      // 解析内存模块信息
       final memoryBlocks = memoryInfoOutput.split('\n\n');
 
       for (final block in memoryBlocks) {
-        if (block.isEmpty) continue;
+        if (block.trim().isEmpty) continue;
         final capacityMatch = RegExp(r'Capacity=(\d+)').firstMatch(block);
         final manufacturerMatch =
             RegExp(r'Manufacturer=(.*)').firstMatch(block);
@@ -239,50 +245,59 @@ class MemoryMonitorService {
           ));
         }
       }
-      return MemoryDetails(
-        memoryModules: memoryModules,
+      return MemoryDetails(memoryModules: memoryModules);
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'getMemoryDetails failed',
+        'MemoryMonitorService',
+        stackTrace,
       );
-    } catch (e) {
-      LogManager().logError('获取内存详情错误: $e', 'MemoryMonitorService');
       return MemoryDetails(memoryModules: []);
     }
   }
 
-  // 获取进程内存使用情况
   Future<List<ProcessMemoryUsage>> getProcessMemoryUsage() async {
     try {
-      // 使用 tasklist 命令获取进程信息 (使用 Shell.run 避免命令注入)
-      final shell = Shell();
-      final result = await shell.run('tasklist /fo csv /nh /fi "STATUS eq RUNNING"');
-      final output = result.first.stdout.toString();
+      final result = await CommandExecutor.run(
+        'tasklist',
+        ['/fo', 'csv', '/nh', '/fi', 'STATUS eq RUNNING'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      final output = result.stdout;
       final lines = output.split('\n');
       final processMemoryList = <ProcessMemoryUsage>[];
       for (final line in lines) {
         if (line.trim().isEmpty) continue;
-        // 解析 CSV 格式
         final parts = _parseCsvLine(line);
         if (parts.length >= 5) {
           final name = parts[0].trim();
-          final pid = int.parse(parts[1].trim());
+          final pidStr = parts[1].trim();
           final memUsageStr = parts[4].trim().replaceAll(',', '');
-          final memUsage = int.parse(memUsageStr);
-          processMemoryList.add(ProcessMemoryUsage(
-            name: name,
-            pid: pid,
-            memoryUsage: memUsage * 1024, // Convert KB to bytes
-          ));
+          final pid = int.tryParse(pidStr);
+          final memUsage = int.tryParse(memUsageStr);
+          if (pid != null && memUsage != null) {
+            processMemoryList.add(ProcessMemoryUsage(
+              name: name,
+              pid: pid,
+              memoryUsage: memUsage * 1024,
+            ));
+          }
         }
       }
-      // 按内存使用量降序排序
-      processMemoryList.sort((a, b) => b.memoryUsage.compareTo(a.memoryUsage));
+      processMemoryList
+          .sort((a, b) => b.memoryUsage.compareTo(a.memoryUsage));
       return processMemoryList;
-    } catch (e) {
-      LogManager().logError('获取进程内存使用情况错误: $e', 'MemoryMonitorService');
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'getProcessMemoryUsage failed',
+        'MemoryMonitorService',
+        stackTrace,
+      );
       return [];
     }
   }
 
-  // 解析 CSV 行
   List<String> _parseCsvLine(String line) {
     final parts = <String>[];
     final buffer = StringBuffer();
@@ -302,7 +317,6 @@ class MemoryMonitorService {
     return parts;
   }
 
-  // 开始监控内存使用情况
   void startMonitoring({int interval = 1000}) {
     stopMonitoring();
     _monitorTimer =
@@ -312,52 +326,42 @@ class MemoryMonitorService {
     });
   }
 
-  // 停止监控内存使用情况
   void stopMonitoring() {
     _monitorTimer?.cancel();
     _monitorTimer = null;
   }
 
-  // 获取内存使用情况流
   Stream<MemoryUsage> get memoryUsageStream {
     return _memoryUsageStreamController.stream;
   }
 
-  // 释放资源
   void dispose() {
     stopMonitoring();
     _memoryUsageStreamController.close();
   }
 }
 
-// 内存清理服务类
+// 内存清理服务
 class MemoryCleanupService {
   static final MemoryCleanupService _instance =
       MemoryCleanupService._internal();
-  // 工厂构造函数，返回单例实例
-  factory MemoryCleanupService() {
-    return _instance;
-  }
-  // 私有构造函数
+  factory MemoryCleanupService() => _instance;
   MemoryCleanupService._internal();
-  // 清理内存
+
+  static const Duration _commandTimeout = Duration(seconds: 15);
+
   Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level) async {
     try {
       final startTime = DateTime.now();
       final monitorService = MemoryMonitorService();
       final beforeUsage = await monitorService.getMemoryUsage();
-      // 根据清理级别执行不同的清理操作
       if (level == CleanupLevel.light) {
-        // 快速清理
         await _quickCleanup();
       } else if (level == CleanupLevel.medium) {
-        // 中级清理
         await _mediumCleanup();
       } else {
-        // 深度清理
         await _deepCleanup();
       }
-      // 等待清理操作完成
       await Future.delayed(const Duration(seconds: 2));
       final afterUsage = await monitorService.getMemoryUsage();
       final endTime = DateTime.now();
@@ -370,34 +374,23 @@ class MemoryCleanupService {
         duration: endTime.difference(startTime),
         cleanupLevel: level,
       );
-      // 保存清理历史记录
       final history = CleanupHistory(
         id: _generateId(),
         timestamp: DateTime.now(),
         type: CleanupType.memory,
         level: level,
         success: true,
-        freedSpace: result.freedMemory,
-        duration: result.duration,
-        details:
-            '清理前 ${MemoryUsage.formatSize(beforeUsage.usedPhysical)}, 清理后 ${MemoryUsage.formatSize(afterUsage.usedPhysical)}',
+        freedSpace: freedMemory > 0 ? freedMemory : 0,
+        details: 'Memory cleanup completed',
       );
       await CleanupHistoryService().saveHistory(history);
       return result;
-    } catch (e) {
-      LogManager().logError('清理内存错误: $e', 'MemoryCleanupService');
-      // 保存清理历史记录
-      final history = CleanupHistory(
-        id: _generateId(),
-        timestamp: DateTime.now(),
-        type: CleanupType.memory,
-        level: level,
-        success: false,
-        freedSpace: 0,
-        duration: Duration.zero,
-        details: '清理错误: $e',
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'cleanupMemory failed',
+        'MemoryCleanupService',
+        stackTrace,
       );
-      await CleanupHistoryService().saveHistory(history);
       return MemoryCleanupResult(
         success: false,
         freedMemory: 0,
@@ -409,7 +402,6 @@ class MemoryCleanupService {
     }
   }
 
-  // 生成唯一ID
   String _generateId() {
     final random = Random();
     final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -417,92 +409,158 @@ class MemoryCleanupService {
     return '${timestamp}_$randomNumber';
   }
 
-  // 快速清理内存
   Future<void> _quickCleanup() async {
     try {
-      // 刷新DNS缓存
-      await run('cmd /c ipconfig /flushdns', runInShell: true);
-      // 执行空闲任务
-      await run('cmd /c rundll32.exe advapi32.dll,ProcessIdleTasks', runInShell: true);
-      LogManager().logInfo('快速清理内存完成', 'MemoryCleanupService');
-    } catch (e) {
-      LogManager().logError('快速清理内存错误: $e', 'MemoryCleanupService');
+      await CommandExecutor.run(
+        'ipconfig',
+        ['/flushdns'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      await CommandExecutor.run(
+        'rundll32.exe',
+        ['advapi32.dll,ProcessIdleTasks'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      await LogManager().logInfo(
+        'Quick memory cleanup completed',
+        'MemoryCleanupService',
+      );
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'quickCleanup failed',
+        'MemoryCleanupService',
+        stackTrace,
+      );
     }
   }
 
-  // 中级清理内存
   Future<void> _mediumCleanup() async {
     try {
-      // 先执行快速清理
       await _quickCleanup();
-      // 释放系统资源
-      await run('cmd /c wmic OS Call FreeSpace /value', runInShell: true);
-      LogManager().logInfo('中级清理内存完成', 'MemoryCleanupService');
-    } catch (e) {
-      LogManager().logError('中级清理内存错误: $e', 'MemoryCleanupService');
+      await CommandExecutor.run(
+        'wmic',
+        ['OS', 'Call', 'FreeSpace', '/value'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      await LogManager().logInfo(
+        'Medium memory cleanup completed',
+        'MemoryCleanupService',
+      );
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'mediumCleanup failed',
+        'MemoryCleanupService',
+        stackTrace,
+      );
     }
   }
 
-  // 深度清理内存
+  // 深度清理：避免直接修改 pagefile 或注册表以防止破坏系统配置
   Future<void> _deepCleanup() async {
     try {
-      // 先执行快速清理
       await _quickCleanup();
-      // 释放系统资源
-      await run('wmic OS Call FreeSpace /value', runInShell: true);
-      // 执行空闲任务
-      await run('cmd /c rundll32.exe advapi32.dll,ProcessIdleTasks', runInShell: true);
-      LogManager().logInfo('深度清理内存完成', 'MemoryCleanupService');
-    } catch (e) {
-      LogManager().logError('深度清理内存错误: $e', 'MemoryCleanupService');
+      await CommandExecutor.run(
+        'wmic',
+        ['OS', 'Call', 'FreeSpace', '/value'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      await CommandExecutor.run(
+        'rundll32.exe',
+        ['advapi32.dll,ProcessIdleTasks'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      await LogManager().logInfo(
+        'Deep memory cleanup completed',
+        'MemoryCleanupService',
+      );
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'deepCleanup failed',
+        'MemoryCleanupService',
+        stackTrace,
+      );
     }
   }
 
-  // 优化内存分配
   Future<MemoryOptimizationResult> optimizeMemoryAllocation() async {
     try {
-      // 自动管理页面文件
-      await run('cmd /c wmic computersystem set AutomaticManagedPagefile=true', runInShell: true);
-      LogManager().logInfo('内存分配优化完成', 'MemoryCleanupService');
+      await CommandExecutor.run(
+        'wmic',
+        ['computersystem', 'set', 'AutomaticManagedPagefile=true'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      await LogManager().logInfo(
+        'Memory allocation optimization completed',
+        'MemoryCleanupService',
+      );
       return MemoryOptimizationResult(
         success: true,
-        message: '内存分配优化成功',
+        message: 'Memory allocation optimization completed',
       );
-    } catch (e) {
-      LogManager().logError('内存分配优化错误: $e', 'MemoryCleanupService');
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'optimizeMemoryAllocation failed',
+        'MemoryCleanupService',
+        stackTrace,
+      );
       return MemoryOptimizationResult(
         success: false,
-        message: '内存分配优化错误: $e',
+        message: 'Memory allocation optimization failed',
       );
     }
   }
 
-  // 内存碎片整理
   Future<MemoryDefragResult> defragMemory() async {
     try {
-      // 执行磁盘碎片整理
-      await run('cmd /c defrag C: /O', runInShell: true);
-      // 释放系统资源
-      await run('cmd /c wmic OS Call FreeSpace /value', runInShell: true);
-      // 执行空闲任务
-      await run('cmd /c rundll32.exe advapi32.dll,ProcessIdleTasks', runInShell: true);
-      LogManager().logInfo('内存碎片整理完成', 'MemoryCleanupService');
+      await CommandExecutor.run(
+        'defrag.exe',
+        ['C:', '/O'],
+        timeout: const Duration(minutes: 5),
+        runInShell: false,
+      );
+      await CommandExecutor.run(
+        'wmic',
+        ['OS', 'Call', 'FreeSpace', '/value'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      await CommandExecutor.run(
+        'rundll32.exe',
+        ['advapi32.dll,ProcessIdleTasks'],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      await LogManager().logInfo(
+        'Memory defragmentation completed',
+        'MemoryCleanupService',
+      );
       return MemoryDefragResult(
         success: true,
-        message: '内存碎片整理成功',
+        message: 'Memory defragmentation completed',
       );
-    } catch (e) {
-      LogManager().logError('内存碎片整理错误: $e', 'MemoryCleanupService');
+    } catch (e, stackTrace) {
+      await LogManager().logError(
+        'defragMemory failed',
+        'MemoryCleanupService',
+        stackTrace,
+      );
       return MemoryDefragResult(
         success: false,
-        message: '内存碎片整理错误: $e',
+        message: 'Memory defragmentation failed',
       );
     }
   }
 
-  // 设置定时清理
   void setScheduledCleanup(ScheduledCleanupSettings settings) {
-    // 定时清理设置实现
-    LogManager().logInfo('定时清理设置已更新: $settings', 'MemoryCleanupService');
+    LogManager().logInfo(
+      'Scheduled cleanup settings updated',
+      'MemoryCleanupService',
+    );
   }
 }

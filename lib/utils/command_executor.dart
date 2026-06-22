@@ -1,5 +1,6 @@
 // lib/utils/command_executor.dart v1.4.1
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 /// 命令执行结果
@@ -27,17 +28,25 @@ class CommandExecutor {
   /// [arguments] 命令参数列表
   /// [timeout] 超时时间
   /// [runInShell] 是否通过 shell 执行（默认 false，更安全）
+  /// [stdoutEncoding] / [stderrEncoding] / [workingDirectory] 仅为保持 API 兼容，不推荐使用
   static Future<CommandResult> run(
     String executable,
     List<String> arguments, {
     Duration timeout = defaultTimeout,
     bool runInShell = false,
+    // 以下参数为保持 API 兼容，不推荐使用
+    Encoding? stdoutEncoding,
+    Encoding? stderrEncoding,
+    String? workingDirectory,
   }) async {
     try {
       final result = await Process.run(
         executable,
         arguments,
         runInShell: runInShell,
+        stdoutEncoding: stdoutEncoding,
+        stderrEncoding: stderrEncoding,
+        workingDirectory: workingDirectory,
       ).timeout(
         timeout,
         onTimeout: () {
@@ -55,7 +64,7 @@ class CommandExecutor {
       );
     } on TimeoutException {
       rethrow;
-    } catch (e) {
+    } catch (e, stackTrace) {
       return CommandResult(
         exitCode: -1,
         stdout: '',

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart' as sys_opt;
 import '../modules/log_manager.dart';
+import '../utils/command_executor.dart';
 
 // Startup manager service class
 class StartupManager {
@@ -27,7 +28,7 @@ class StartupManager {
     try {
       // Get startup items from multiple registry locations
       // 1. HKCU Run key
-      final result1 = await Process.run(
+      final result1 = await CommandExecutor.run(
         'reg',
         [
           'query',
@@ -35,14 +36,14 @@ class StartupManager {
           '/v',
           '*'
         ],
-        runInShell: true,
+        runInShell: false,
       );
       if (result1.exitCode == 0) {
         startupItems
             .addAll(_parseStartupItems(result1.stdout.toString(), 'HKCU'));
       }
       // 2. HKLM Run key
-      final result2 = await Process.run(
+      final result2 = await CommandExecutor.run(
         'reg',
         [
           'query',
@@ -50,7 +51,7 @@ class StartupManager {
           '/v',
           '*'
         ],
-        runInShell: true,
+        runInShell: false,
       );
       if (result2.exitCode == 0) {
         startupItems
@@ -59,7 +60,7 @@ class StartupManager {
       await _logManager.logInfo(
           'Found ${startupItems.length} startup items', 'StartupManager');
       return startupItems;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get startup items: $e', 'StartupManager');
       return [];
@@ -114,7 +115,7 @@ class StartupManager {
       await _logManager.logInfo(
           'Startup item enabled: $itemId', 'StartupManager');
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to enable startup item: $e', 'StartupManager');
       return false;
@@ -141,10 +142,10 @@ class StartupManager {
           '$registryHive\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
 
       // Delete the startup item from registry
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'reg',
         ['delete', registryPath, '/v', valueName, '/f'],
-        runInShell: true,
+        runInShell: false,
       );
       if (result.exitCode == 0) {
         await _logManager.logInfo(
@@ -154,7 +155,7 @@ class StartupManager {
       await _logManager.logError(
           'Failed to disable startup item: ${result.stderr}', 'StartupManager');
       return false;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to disable startup item: $e', 'StartupManager');
       return false;
@@ -173,7 +174,7 @@ class StartupManager {
         'Adding startup item: ${item.name}', 'StartupManager');
     try {
       // Add startup item to registry
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'reg',
         [
           'add',
@@ -186,7 +187,7 @@ class StartupManager {
           item.path,
           '/f'
         ],
-        runInShell: true,
+        runInShell: false,
       );
       if (result.exitCode == 0) {
         await _logManager.logInfo(
@@ -196,7 +197,7 @@ class StartupManager {
       await _logManager.logError(
           'Failed to add startup item: ${result.stderr}', 'StartupManager');
       return false;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to add startup item: $e', 'StartupManager');
       return false;
@@ -231,7 +232,7 @@ class StartupManager {
         ));
       }
       return impactAnalysis;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get startup impact analysis: $e', 'StartupManager');
       return [];
@@ -248,7 +249,7 @@ class StartupManager {
         return (fileStat.size / (1024 * 1024)).ceil();
       }
       return 0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       return 0;
     }
   }
@@ -259,10 +260,10 @@ class StartupManager {
         'Getting startup time statistics...', 'StartupManager');
     try {
       // Use Windows Event Log to get boot time information
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
         'wevtutil',
         ['qe', 'System', '/q:"*[System[(EventID=12)]]"', '/f:text', '/c:1'],
-        runInShell: true,
+        runInShell: false,
       );
       if (result.exitCode == 0) {
         // Extract boot time from event log output
@@ -297,7 +298,7 @@ class StartupManager {
         criticalPathTime: const Duration(seconds: 20),
         items: [],
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get startup time statistics: $e', 'StartupManager');
       return StartupTimeStats(

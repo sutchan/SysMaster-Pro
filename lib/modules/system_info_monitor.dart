@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
+import '../utils/command_executor.dart';
 
 // 系统信息监控服务类
 // 实现了单例模式，提供系统信息的获取和监控功能
@@ -68,7 +69,7 @@ class SystemInfoMonitor {
       );
       // 发送监控数据
       _monitorDataStream.add(monitorData);
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to update monitor data: $e', 'SystemInfoMonitor');
     }
@@ -81,7 +82,7 @@ class SystemInfoMonitor {
       final osInfo = await getOsInfo();
       // 获取系统运行时间
       final uptimeResult =
-          await Process.run('systeminfo', [], runInShell: true);
+          await CommandExecutor.run('systeminfo', [], runInShell: false);
       final uptimeOutput = uptimeResult.stdout.toString();
       String uptime = '0h 0m';
       final uptimeRegex = RegExp(
@@ -96,15 +97,15 @@ class SystemInfoMonitor {
       }
       // 获取计算机名
       final computerNameResult =
-          await Process.run('hostname', [], runInShell: true);
+          await CommandExecutor.run('hostname', [], runInShell: false);
       final computerName = computerNameResult.stdout.toString().trim();
       // 获取当前用户
-      final usernameResult = await Process.run('whoami', [], runInShell: true);
+      final usernameResult = await CommandExecutor.run('whoami', [], runInShell: false);
       final username = usernameResult.stdout.toString().trim().split('\\').last;
       // 检查是否为笔记本电脑
-      final batteryResult = await Process.run(
+      final batteryResult = await CommandExecutor.run(
           'wmic', ['path', 'Win32_Battery', 'get', 'DeviceID', '/format:list'],
-          runInShell: true);
+          runInShell: false);
       final isLaptop = batteryResult.stdout.toString().contains('DeviceID');
       return SystemOverview(
         osName: osInfo.name,
@@ -116,7 +117,7 @@ class SystemInfoMonitor {
         buildNumber: osInfo.buildNumber,
         isLaptop: isLaptop,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get system overview: $e', 'SystemInfoMonitor');
       return SystemOverview(
@@ -136,7 +137,7 @@ class SystemInfoMonitor {
   Future<CpuInfo> getCpuInfo() async {
     try {
       // 获取CPU基本信息
-      final cpuResult = await Process.run(
+      final cpuResult = await CommandExecutor.run(
           'wmic',
           [
             'cpu',
@@ -144,7 +145,7 @@ class SystemInfoMonitor {
             'Name,Manufacturer,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed,L2CacheSize',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final cpuOutput = cpuResult.stdout.toString();
       final cpuInfo = <String, String>{};
       for (final line in cpuOutput.split('\n')) {
@@ -167,7 +168,7 @@ class SystemInfoMonitor {
         cacheSize: int.tryParse(cpuInfo['L2CacheSize'] ?? '0') ?? 0,
         temperature: cpuTemperature,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get CPU info: $e', 'SystemInfoMonitor');
       return CpuInfo(
@@ -187,7 +188,7 @@ class SystemInfoMonitor {
   Future<MemoryInfo> getMemoryInfo() async {
     try {
       // 获取内存信息
-      final memResult = await Process.run(
+      final memResult = await CommandExecutor.run(
           'wmic',
           [
             'OS',
@@ -195,7 +196,7 @@ class SystemInfoMonitor {
             'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final memOutput = memResult.stdout.toString();
       final memInfo = <String, String>{};
       for (final line in memOutput.split('\n')) {
@@ -214,9 +215,9 @@ class SystemInfoMonitor {
       final virtualMemoryAvailable =
           int.tryParse(memInfo['FreeVirtualMemory'] ?? '0') ?? 0 * 1024;
       // 获取内存类型和频率
-      final memDeviceResult = await Process.run(
+      final memDeviceResult = await CommandExecutor.run(
           'wmic', ['memorychip', 'get', 'MemoryType,Speed', '/format:list'],
-          runInShell: true);
+          runInShell: false);
       final memDeviceOutput = memDeviceResult.stdout.toString();
       final memDeviceInfo = <String, String>{};
       int modulesCount = 0;
@@ -241,7 +242,7 @@ class SystemInfoMonitor {
         virtualMemoryTotal: virtualMemoryTotal,
         virtualMemoryAvailable: virtualMemoryAvailable,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get memory info: $e', 'SystemInfoMonitor');
       return MemoryInfo(
@@ -261,7 +262,7 @@ class SystemInfoMonitor {
     try {
       final disks = <SystemDiskInfo>[];
       // 获取逻辑磁盘信息
-      final logicalDiskResult = await Process.run(
+      final logicalDiskResult = await CommandExecutor.run(
           'wmic',
           [
             'logicaldisk',
@@ -269,7 +270,7 @@ class SystemInfoMonitor {
             'DeviceID,VolumeName,FileSystem,Size,FreeSpace',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final logicalDiskOutput = logicalDiskResult.stdout.toString();
       // 解析逻辑磁盘信息
       final diskLines = logicalDiskOutput.split('\n');
@@ -279,7 +280,7 @@ class SystemInfoMonitor {
         if (trimmedLine.isEmpty) {
           if (currentDisk != null && currentDisk.containsKey('DeviceID')) {
             // 获取物理磁盘信息
-            final diskDriveResult = await Process.run(
+            final diskDriveResult = await CommandExecutor.run(
                 'wmic',
                 [
                   'diskdrive',
@@ -287,7 +288,7 @@ class SystemInfoMonitor {
                   'Model,Manufacturer,InterfaceType',
                   '/format:list'
                 ],
-                runInShell: true);
+                runInShell: false);
             final diskDriveOutput = diskDriveResult.stdout.toString();
             final diskDriveInfo = <String, String>{};
             for (final driveLine in diskDriveOutput.split('\n')) {
@@ -330,7 +331,7 @@ class SystemInfoMonitor {
         }
       }
       return disks;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('获取磁盘信息失败: $e', 'SystemInfoMonitor');
       return [];
     }
@@ -340,7 +341,7 @@ class SystemInfoMonitor {
   Future<MotherboardInfo> getMotherboardInfo() async {
     try {
       // 获取主板信息
-      final boardResult = await Process.run(
+      final boardResult = await CommandExecutor.run(
           'wmic',
           [
             'baseboard',
@@ -348,7 +349,7 @@ class SystemInfoMonitor {
             'Product,Manufacturer,SerialNumber',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final boardOutput = boardResult.stdout.toString();
       final boardInfo = <String, String>{};
       for (final line in boardOutput.split('\n')) {
@@ -358,9 +359,9 @@ class SystemInfoMonitor {
         }
       }
       // 获取BIOS信息
-      final biosResult = await Process.run('wmic',
+      final biosResult = await CommandExecutor.run('wmic',
           ['bios', 'get', 'SMBIOSBIOSVersion,ReleaseDate', '/format:list'],
-          runInShell: true);
+          runInShell: false);
       final biosOutput = biosResult.stdout.toString();
       final biosInfo = <String, String>{};
       for (final line in biosOutput.split('\n')) {
@@ -380,7 +381,7 @@ class SystemInfoMonitor {
         chipset: 'Unknown', // 需要外部命令获取
         temperature: motherboardTemperature,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get motherboard info: $e', 'SystemInfoMonitor');
       return MotherboardInfo(
@@ -399,7 +400,7 @@ class SystemInfoMonitor {
     try {
       final gpus = <GpuInfo>[];
       // 获取显卡信息
-      final gpuResult = await Process.run(
+      final gpuResult = await CommandExecutor.run(
           'wmic',
           [
             'path',
@@ -408,7 +409,7 @@ class SystemInfoMonitor {
             'Name,AdapterRAM,DriverVersion',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final gpuOutput = gpuResult.stdout.toString();
       Map<String, String>? currentGpu;
       for (final line in gpuOutput.split('\n')) {
@@ -450,7 +451,7 @@ class SystemInfoMonitor {
         }
       }
       return gpus;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get GPUs info: $e', 'SystemInfoMonitor');
       return [];
@@ -462,7 +463,7 @@ class SystemInfoMonitor {
     try {
       final adapters = <NetworkAdapter>[];
       // 获取网络适配器信息
-      final adapterResult = await Process.run(
+      final adapterResult = await CommandExecutor.run(
           'wmic',
           [
             'nic',
@@ -470,7 +471,7 @@ class SystemInfoMonitor {
             'Name,Manufacturer,NetConnectionID,MACAddress,Speed',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final adapterOutput = adapterResult.stdout.toString();
       Map<String, String>? currentAdapter;
       for (final line in adapterOutput.split('\n')) {
@@ -484,7 +485,7 @@ class SystemInfoMonitor {
             }
             // 获取IP地址
             final ipResult =
-                await Process.run('ipconfig', ['/all'], runInShell: true);
+                await CommandExecutor.run('ipconfig', ['/all'], runInShell: false);
             final ipOutput = ipResult.stdout.toString();
             final ipAddress = _getIpAddressForAdapter(
                 ipOutput, currentAdapter['NetConnectionID'] ?? '');
@@ -510,7 +511,7 @@ class SystemInfoMonitor {
         }
       }
       return adapters;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get network adapters: $e', 'SystemInfoMonitor');
       return [];
@@ -521,7 +522,7 @@ class SystemInfoMonitor {
   Future<OsInfo> getOsInfo() async {
     try {
       // 获取操作系统信息
-      final osResult = await Process.run(
+      final osResult = await CommandExecutor.run(
           'wmic',
           [
             'os',
@@ -529,7 +530,7 @@ class SystemInfoMonitor {
             'Caption,Version,BuildNumber,OSArchitecture,InstallDate,ProductID,SerialNumber',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final osOutput = osResult.stdout.toString();
       final osInfo = <String, String>{};
       for (final line in osOutput.split('\n')) {
@@ -547,7 +548,7 @@ class SystemInfoMonitor {
         productId: osInfo['ProductID'] ?? 'Unknown',
         serialNumber: osInfo['SerialNumber'] ?? 'Unknown',
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get OS info: $e', 'SystemInfoMonitor');
       return OsInfo(
@@ -567,7 +568,7 @@ class SystemInfoMonitor {
     try {
       final programs = <InstalledProgram>[];
       // 获取已安装程序信息
-      final programResult = await Process.run(
+      final programResult = await CommandExecutor.run(
           'wmic',
           [
             'product',
@@ -575,7 +576,7 @@ class SystemInfoMonitor {
             'Name,Version,Vendor,InstallDate,InstallLocation',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final programOutput = programResult.stdout.toString();
       Map<String, String>? currentProgram;
       for (final line in programOutput.split('\n')) {
@@ -603,7 +604,7 @@ class SystemInfoMonitor {
         }
       }
       return programs;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get installed programs: $e', 'SystemInfoMonitor');
       return [];
@@ -615,7 +616,7 @@ class SystemInfoMonitor {
     try {
       final services = <SystemService>[];
       // 获取系统服务信息
-      final serviceResult = await Process.run(
+      final serviceResult = await CommandExecutor.run(
           'wmic',
           [
             'service',
@@ -623,7 +624,7 @@ class SystemInfoMonitor {
             'Name,DisplayName,Description,State,StartMode,PathName',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final serviceOutput = serviceResult.stdout.toString();
       Map<String, String>? currentService;
       for (final line in serviceOutput.split('\n')) {
@@ -651,7 +652,7 @@ class SystemInfoMonitor {
         }
       }
       return services;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get system services: $e', 'SystemInfoMonitor');
       return [];
@@ -662,9 +663,9 @@ class SystemInfoMonitor {
   Future<double> getCpuUsage() async {
     try {
       // 使用wmic获取CPU使用率
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
           'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list'],
-          runInShell: true);
+          runInShell: false);
       final output = result.stdout.toString();
       for (final line in output.split('\n')) {
         if (line.startsWith('LoadPercentage')) {
@@ -675,7 +676,7 @@ class SystemInfoMonitor {
         }
       }
       return 0.0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get CPU usage: $e', 'SystemInfoMonitor');
       return 0.0;
@@ -686,7 +687,7 @@ class SystemInfoMonitor {
   Future<double> getMemoryUsage() async {
     try {
       // 使用wmic获取内存使用率
-      final result = await Process.run(
+      final result = await CommandExecutor.run(
           'wmic',
           [
             'OS',
@@ -694,7 +695,7 @@ class SystemInfoMonitor {
             'TotalVisibleMemorySize,FreePhysicalMemory',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final output = result.stdout.toString();
       final memInfo = <String, int>{};
       for (final line in output.split('\n')) {
@@ -710,7 +711,7 @@ class SystemInfoMonitor {
         return (usedMemory / totalMemory) * 100;
       }
       return 0.0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get memory usage: $e', 'SystemInfoMonitor');
       return 0.0;
@@ -721,9 +722,9 @@ class SystemInfoMonitor {
   Future<Map<String, double>> getDiskUsage() async {
     try {
       final diskUsage = <String, double>{};
-      final result = await Process.run('wmic',
+      final result = await CommandExecutor.run('wmic',
           ['logicaldisk', 'get', 'DeviceID,Size,FreeSpace', '/format:csv'],
-          runInShell: true);
+          runInShell: false);
       final output = result.stdout.toString();
       final lines = output.split('\n');
       for (int i = 1; i < lines.length; i++) {
@@ -745,7 +746,7 @@ class SystemInfoMonitor {
         }
       }
       return diskUsage;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get disk usage: $e', 'SystemInfoMonitor');
       return {};
@@ -762,7 +763,7 @@ class SystemInfoMonitor {
         uploadTotal: 0,
         downloadTotal: 0,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get network speed: $e', 'SystemInfoMonitor');
       return NetworkSpeed(
@@ -778,7 +779,7 @@ class SystemInfoMonitor {
   Future<double> getCpuTemperature() async {
     try {
       // 尝试使用Win32_TemperatureProbe获取CPU温度
-      final tempResult = await Process.run(
+      final tempResult = await CommandExecutor.run(
           'wmic',
           [
             'path',
@@ -787,7 +788,7 @@ class SystemInfoMonitor {
             'CurrentReading',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final tempOutput = tempResult.stdout.toString();
       for (final line in tempOutput.split('\n')) {
         if (line.startsWith('CurrentReading')) {
@@ -798,7 +799,7 @@ class SystemInfoMonitor {
         }
       }
       // 如果使用Win32_TemperatureProbe获取失败，尝试使用MSAcpi_ThermalZoneTemperature
-      final acpiResult = await Process.run(
+      final acpiResult = await CommandExecutor.run(
           'wmic',
           [
             'path',
@@ -807,7 +808,7 @@ class SystemInfoMonitor {
             'CurrentTemperature',
             '/format:list'
           ],
-          runInShell: true);
+          runInShell: false);
       final acpiOutput = acpiResult.stdout.toString();
       for (final line in acpiOutput.split('\n')) {
         if (line.startsWith('CurrentTemperature')) {
@@ -818,7 +819,7 @@ class SystemInfoMonitor {
         }
       }
       return 0.0;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get CPU temperature: $e', 'SystemInfoMonitor');
       return 0.0;
@@ -856,7 +857,7 @@ class SystemInfoMonitor {
         performanceScore: performanceScore,
         healthSuggestions: healthSuggestions,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get system health status: $e', 'SystemInfoMonitor');
       return SystemHealthStatus(
@@ -882,14 +883,14 @@ class SystemInfoMonitor {
           // 尝试获取GPU温度
           try {
             // 使用nvidia-smi命令获取NVIDIA GPU温度
-            final gpuResult = await Process.run(
+            final gpuResult = await CommandExecutor.run(
                 'nvidia-smi', ['--query-gpu=temperature.gpu', '--format=csv,noheader,nounits'],
-                runInShell: true);
+                runInShell: false);
             if (gpuResult.exitCode == 0) {
               final tempStr = gpuResult.stdout.toString().trim();
               return double.tryParse(tempStr) ?? 0.0;
             }
-          } catch (e) {
+          } catch (e, stackTrace) {
             // 忽略nvidia-smi命令错误
           }
           return 0.0;
@@ -897,7 +898,7 @@ class SystemInfoMonitor {
           // 尝试获取主板温度
           try {
             // 使用wmic获取主板温度
-            final moboResult = await Process.run(
+            final moboResult = await CommandExecutor.run(
                 'wmic',
                 [
                   'path',
@@ -908,7 +909,7 @@ class SystemInfoMonitor {
                   'CurrentReading',
                   '/format:list'
                 ],
-                runInShell: true);
+                runInShell: false);
             final moboOutput = moboResult.stdout.toString();
             for (final line in moboOutput.split('\n')) {
               if (line.startsWith('CurrentReading')) {
@@ -917,7 +918,7 @@ class SystemInfoMonitor {
                 return temp / 10.0;
               }
             }
-          } catch (e) {
+          } catch (e, stackTrace) {
             // 忽略错误
           }
           return 0.0;
@@ -925,7 +926,7 @@ class SystemInfoMonitor {
           // 尝试获取硬盘温度
           try {
             // 使用wmic获取硬盘温度（简化实现）
-            await Process.run(
+            await CommandExecutor.run(
                 'wmic',
                 [
                   'path',
@@ -934,16 +935,16 @@ class SystemInfoMonitor {
                   'DeviceID,Model,Status',
                   '/format:list'
                 ],
-                runInShell: true);
+                runInShell: false);
             // 这里只是示例，实际需要更复杂的实现
-          } catch (e) {
+          } catch (e, stackTrace) {
             // 忽略错误
           }
           return 0.0;
         default:
           return 0.0;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get $component temperature: $e', 'SystemInfoMonitor');
       return 0.0;

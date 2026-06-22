@@ -71,7 +71,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
         setState(() => _isLoading = false);
         _showError('加载系统信息失败: $e');

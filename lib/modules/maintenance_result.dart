@@ -85,7 +85,7 @@ class MaintenanceResultManager {
       await _logManager.logInfo(
           'Loaded ${_results.length} saved maintenance results',
           'MaintenanceResultManager');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logInfo('Failed to load saved maintenance results: $e',
           'MaintenanceResultManager');
     }
@@ -113,7 +113,7 @@ class MaintenanceResultManager {
       // 按时间排序，返回第一个结果
       _results.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return _results.first;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('获取最近的维护结果失败: $e', 'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
@@ -142,7 +142,7 @@ class MaintenanceResultManager {
               endIndex < _results.length ? endIndex : _results.length)
           : <result_model.MaintenanceResult>[];
       return slicedResults;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('获取历史维护结果失败: $e', 'MaintenanceResultManager');
       throw CustomError(
         type: ErrorType.systemApi,
@@ -193,7 +193,7 @@ class MaintenanceResultManager {
       await resultsFile.writeAsString(json.encode(resultsJson));
       await _logManager.logInfo(
           'Maintenance result saved successfully', 'MaintenanceResultManager');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to save maintenance result: $e', 'MaintenanceResultManager');
       throw CustomError(
@@ -241,7 +241,7 @@ class MaintenanceResultManager {
           'Maintenance report exported successfully: $reportPath',
           'MaintenanceResultManager');
       return reportFile;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to export maintenance report: $e',
           'MaintenanceResultManager');
       throw CustomError(
@@ -272,7 +272,7 @@ class MaintenanceResultManager {
           final updatedResults =
               resultsJson.where((r) => r['id'] != resultId).toList();
           await resultsFile.writeAsString(json.encode(updatedResults));
-        } catch (e) {
+        } catch (e, stackTrace) {
           await _logManager.logError(
               'Failed to update results file: $e', 'MaintenanceResultManager');
         }
@@ -290,7 +290,7 @@ class MaintenanceResultManager {
       }
       await _logManager.logInfo('Maintenance result deleted successfully',
           'MaintenanceResultManager');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('Failed to delete maintenance result: $e',
           'MaintenanceResultManager');
       throw CustomError(
@@ -318,7 +318,7 @@ class MaintenanceResultManager {
       }
       await _logManager.logInfo(
           '清理了 ${expiredResults.length} 个过期维护结果', 'MaintenanceResultManager');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError('清理过期维护结果失败: $e', 'MaintenanceResultManager');
     }
   }
@@ -498,7 +498,7 @@ class MaintenanceResultManager {
       // 保存结果
       await saveResult(result);
       return result;
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to create maintenance result from execution: $e',
           'MaintenanceResultManager');
@@ -701,7 +701,7 @@ class MaintenanceResultManager {
 
       await _logManager.logInfo('Saved ${_results.length} results and config',
           'MaintenanceResultManager');
-    } catch (e) {
+    } catch (e, stackTrace) {
       await _logManager.logInfo(
           'Failed to save results and config: $e', 'MaintenanceResultManager');
     }
