@@ -1,4 +1,4 @@
-// lib/screens/maintenance_task_screen.dart v1.4.1
+// lib/screens/maintenance_task_screen.dart v1.4.2
 import 'package:flutter/material.dart';
 import '../modules/maintenance_task_manager.dart';
 import '../models/maintenance_task.dart';
@@ -45,7 +45,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
           _templates = templates;
         });
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         _showError('加载数据失败: $e');
       }
@@ -70,7 +70,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
     try {
       // 简化实现
       _showSuccess('任务执行完成');
-    } catch (e, stackTrace) {
+    } catch (e) {
       _showError('任务执行失败: $e');
     }
   }

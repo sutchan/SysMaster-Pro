@@ -1,4 +1,4 @@
-// lib/modules/network_monitor.dart v1.4.1
+// lib/modules/network_monitor.dart v1.4.2
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -59,7 +59,8 @@ class NetworkMonitorService {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Error getting network speed: $e', 'NetworkMonitorService');
+          'Error getting network speed: $e', 'NetworkMonitorService',
+          stackTrace);
       return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
@@ -96,7 +97,8 @@ class NetworkMonitorService {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Error getting network traffic: $e', 'NetworkMonitorService');
+          'Error getting network traffic: $e', 'NetworkMonitorService',
+          stackTrace);
       return NetworkTraffic(
         totalTraffic: 0,
         uploadTraffic: 0,
@@ -158,7 +160,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } catch (e, stackTrace) {
+        } catch (e) {
           // 忽略获取进程名称的错误
         }
         connections.add(NetworkConnection(
@@ -179,7 +181,8 @@ class NetworkMonitorService {
       return connections;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Error getting network connections: $e', 'NetworkMonitorService');
+          'Error getting network connections: $e', 'NetworkMonitorService',
+          stackTrace);
       return [];
     }
   }
@@ -200,7 +203,8 @@ class NetworkMonitorService {
       return result.exitCode == 0;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Error closing connection: $e', 'NetworkMonitorService');
+          'Error closing connection: $e', 'NetworkMonitorService',
+          stackTrace);
       return false;
     }
   }
@@ -288,7 +292,8 @@ class NetworkMonitorService {
       return adapters;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Error getting network adapters: $e', 'NetworkMonitorService');
+          'Error getting network adapters: $e', 'NetworkMonitorService',
+          stackTrace);
       return [];
     }
   }
@@ -311,7 +316,8 @@ class NetworkMonitorService {
       return result.exitCode == 0;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Error setting adapter enabled: $e', 'NetworkMonitorService');
+          'Error setting adapter enabled: $e', 'NetworkMonitorService',
+          stackTrace);
       return false;
     }
   }
@@ -346,7 +352,7 @@ class NetworkMonitorService {
           protocol: 'TCP',
           responseTime: 0,
         ));
-      } catch (e, stackTrace) {
+      } catch (e) {
         // 端口关闭，捕获错误
       }
       // 每扫描100个端口暂停一下，避免占用过多资源
@@ -401,7 +407,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } catch (e, stackTrace) {
+        } catch (e) {
           // 忽略获取进程名称的错误
         }
         occupancies.add(PortOccupancy(
@@ -416,7 +422,8 @@ class NetworkMonitorService {
       return occupancies;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Error getting port occupancies: $e', 'NetworkMonitorService');
+          'Error getting port occupancies: $e', 'NetworkMonitorService',
+          stackTrace);
       return [];
     }
   }
@@ -493,7 +500,7 @@ class NetworkMonitorService {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Error pinging host: $e', 'NetworkMonitorService');
+          'Error pinging host: $e', 'NetworkMonitorService', stackTrace);
       return PingResult(
         host: host,
         successRate: 0,

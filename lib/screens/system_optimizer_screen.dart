@@ -1,4 +1,4 @@
-// lib/screens/system_optimizer_screen.dart v1.4.1
+// lib/screens/system_optimizer_screen.dart v1.4.2
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';
@@ -110,7 +110,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
         );
         _loadAllData();
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       setState(() {
         _optimizationStatus = '优化失败: $e';
       });

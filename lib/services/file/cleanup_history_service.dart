@@ -1,4 +1,4 @@
-// lib/services/file/cleanup_history_service.dart v1.4.1
+// lib/services/file/cleanup_history_service.dart v1.4.2
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -38,7 +38,7 @@ class CleanupHistoryService {
       return true;
     } catch (e, stackTrace) {
       LogManager().logError(
-          'Failed to save cleanup history: $e', 'CleanupHistoryService');
+          'Failed to save cleanup history: $e', 'CleanupHistoryService', stackTrace);
       return false;
     }
   }
@@ -60,7 +60,7 @@ class CleanupHistoryService {
           .toList();
     } catch (e, stackTrace) {
       LogManager().logError(
-          'Failed to get cleanup history: $e', 'CleanupHistoryService');
+          'Failed to get cleanup history: $e', 'CleanupHistoryService', stackTrace);
       return [];
     }
   }
@@ -92,7 +92,7 @@ class CleanupHistoryService {
       return true;
     } catch (e, stackTrace) {
       LogManager().logError(
-          'Failed to delete cleanup history: $e', 'CleanupHistoryService');
+          'Failed to delete cleanup history: $e', 'CleanupHistoryService', stackTrace);
       return false;
     }
   }
@@ -107,7 +107,7 @@ class CleanupHistoryService {
       return true;
     } catch (e, stackTrace) {
       LogManager().logError(
-          'Failed to clear cleanup history: $e', 'CleanupHistoryService');
+          'Failed to clear cleanup history: $e', 'CleanupHistoryService', stackTrace);
       return false;
     }
   }

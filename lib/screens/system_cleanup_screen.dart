@@ -1,4 +1,4 @@
-// lib/screens/system_cleanup_screen.dart v1.4.1
+// lib/screens/system_cleanup_screen.dart v1.4.2
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -59,7 +59,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
         _errorMessage = '初始化清理服务失败: $e';
       });
       await _logManager.logError(
-          'Failed to initialize cleanup service: $e', 'SystemCleanupScreen');
+          'Failed to initialize cleanup service: $e', 'SystemCleanupScreen', stackTrace);
     }
   }
 
@@ -95,7 +95,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
         _errorMessage = '扫描失败: $e';
       });
       await _logManager.logError(
-          'Failed to scan junk files: $e', 'SystemCleanupScreen');
+          'Failed to scan junk files: $e', 'SystemCleanupScreen', stackTrace);
     }
   }
 
@@ -136,7 +136,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
         _errorMessage = '清理失败: $e';
       });
       await _logManager.logError(
-          'Failed to cleanup junk files: $e', 'SystemCleanupScreen');
+          'Failed to cleanup junk files: $e', 'SystemCleanupScreen', stackTrace);
     }
   }
 

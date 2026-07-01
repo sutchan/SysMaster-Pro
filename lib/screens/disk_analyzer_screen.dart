@@ -1,4 +1,4 @@
-// lib/screens/disk_analyzer_screen.dart v1.4.1
+// lib/screens/disk_analyzer_screen.dart v1.4.2
 import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../services/file/disk_analyzer_service.dart';
@@ -54,7 +54,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _selectedDrive = disks[0].driveLetter;
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
         _showError('加载磁盘信息失败: $e');
@@ -101,7 +101,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         });
         _showSuccess('找到 ${files.length} 个大文件');
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
         _showError('搜索大文件失败: $e');
@@ -137,7 +137,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         });
         _showSuccess('找到 ${duplicates.length} 组重复文件');
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
         _showError('查找重复文件失败: $e');
@@ -173,7 +173,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         });
         _showSuccess('分析完成，找到 ${distributions.length} 种文件类型');
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
         _showError('分析文件类型失败: $e');
@@ -208,7 +208,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         });
         _showSuccess('鐩綍鍒嗘瀽瀹屾垚');
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
         _showError('目录分析失败: $e');

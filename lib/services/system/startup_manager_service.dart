@@ -1,4 +1,4 @@
-// lib/services/system/startup_manager_service.dart v1.4.1
+// lib/services/system/startup_manager_service.dart v1.4.2
 import 'dart:async';
 import 'dart:io';
 import '../../models/startup_app.dart';
@@ -50,7 +50,7 @@ class StartupManagerService {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get registry startup apps', 'StartupManagerService');
+          'Failed to get registry startup apps', 'StartupManagerService', stackTrace);
     }
     return apps;
   }
@@ -106,7 +106,7 @@ class StartupManagerService {
     } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to get startup apps from registry path',
-          'StartupManagerService');
+          'StartupManagerService', stackTrace);
     }
     return apps;
   }
@@ -137,7 +137,7 @@ class StartupManagerService {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get startup folder apps', 'StartupManagerService');
+          'Failed to get startup folder apps', 'StartupManagerService', stackTrace);
     }
     return apps;
   }
@@ -173,7 +173,7 @@ class StartupManagerService {
       allApps.addAll(folderApps);
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get all startup apps', 'StartupManagerService');
+          'Failed to get all startup apps', 'StartupManagerService', stackTrace);
     }
     return allApps;
   }
@@ -214,7 +214,7 @@ class StartupManagerService {
       return result.exitCode == 0;
     } catch (e, stackTrace) {
       await _logManager.logError('Failed to enable startup app',
-          'StartupManagerService');
+          'StartupManagerService', stackTrace);
       return false;
     }
   }
@@ -243,7 +243,7 @@ class StartupManagerService {
     } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to disable startup app',
-          'StartupManagerService');
+          'StartupManagerService', stackTrace);
       return false;
     }
   }
@@ -271,7 +271,7 @@ class StartupManagerService {
       return result.exitCode == 0;
     } catch (e, stackTrace) {
       await _logManager.logError('Failed to delete startup app',
-          'StartupManagerService');
+          'StartupManagerService', stackTrace);
       return false;
     }
   }
@@ -312,7 +312,7 @@ class StartupManagerService {
       return result.exitCode == 0;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to add startup app', 'StartupManagerService');
+          'Failed to add startup app', 'StartupManagerService', stackTrace);
       return false;
     }
   }
@@ -325,7 +325,7 @@ class StartupManagerService {
       return await addStartupApp(app);
     } catch (e, stackTrace) {
       await _logManager.logError('Failed to edit startup app',
-          'StartupManagerService');
+          'StartupManagerService', stackTrace);
       return false;
     }
   }
@@ -342,7 +342,7 @@ class StartupManagerService {
       return backupData;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to backup startup items', 'StartupManagerService');
+          'Failed to backup startup items', 'StartupManagerService', stackTrace);
       rethrow;
     }
   }
@@ -358,7 +358,7 @@ class StartupManagerService {
       return true;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to restore startup items', 'StartupManagerService');
+          'Failed to restore startup items', 'StartupManagerService', stackTrace);
       return false;
     }
   }

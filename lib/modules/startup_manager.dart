@@ -1,4 +1,4 @@
-// lib/modules/startup_manager.dart v1.4.1
+// lib/modules/startup_manager.dart v1.4.2
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart' as sys_opt;
@@ -62,7 +62,7 @@ class StartupManager {
       return startupItems;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get startup items: $e', 'StartupManager');
+          'Failed to get startup items: $e', 'StartupManager', stackTrace);
       return [];
     }
   }
@@ -117,7 +117,7 @@ class StartupManager {
       return true;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to enable startup item: $e', 'StartupManager');
+          'Failed to enable startup item: $e', 'StartupManager', stackTrace);
       return false;
     }
   }
@@ -157,7 +157,7 @@ class StartupManager {
       return false;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to disable startup item: $e', 'StartupManager');
+          'Failed to disable startup item: $e', 'StartupManager', stackTrace);
       return false;
     }
   }
@@ -199,7 +199,7 @@ class StartupManager {
       return false;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to add startup item: $e', 'StartupManager');
+          'Failed to add startup item: $e', 'StartupManager', stackTrace);
       return false;
     }
   }
@@ -234,7 +234,8 @@ class StartupManager {
       return impactAnalysis;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get startup impact analysis: $e', 'StartupManager');
+          'Failed to get startup impact analysis: $e', 'StartupManager',
+          stackTrace);
       return [];
     }
   }
@@ -249,7 +250,7 @@ class StartupManager {
         return (fileStat.size / (1024 * 1024)).ceil();
       }
       return 0;
-    } catch (e, stackTrace) {
+    } catch (e) {
       return 0;
     }
   }
@@ -300,7 +301,8 @@ class StartupManager {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get startup time statistics: $e', 'StartupManager');
+          'Failed to get startup time statistics: $e', 'StartupManager',
+          stackTrace);
       return StartupTimeStats(
         totalStartupTime: const Duration(seconds: 30),
         criticalPathTime: const Duration(seconds: 20),

@@ -1,4 +1,4 @@
-// lib/services/network/network_diagnostic_service.dart v1.4.1
+// lib/services/network/network_diagnostic_service.dart v1.4.2
 import 'dart:async';
 import '../models/network_info.dart';
 import '../modules/log_manager.dart';
@@ -69,7 +69,7 @@ class NetworkDiagnosticService {
 
       return result;
     } catch (e, stackTrace) {
-      await _logManager.logError('Ping测试错误: $e', 'NetworkDiagnosticService');
+      await _logManager.logError('Ping测试错误: $e', 'NetworkDiagnosticService', stackTrace);
       return PingResult(
         host: host,
         packetCount: count,
@@ -126,7 +126,7 @@ class NetworkDiagnosticService {
 
       return result;
     } catch (e, stackTrace) {
-      await _logManager.logError('网络速度测试错误: $e', 'NetworkDiagnosticService');
+      await _logManager.logError('网络速度测试错误: $e', 'NetworkDiagnosticService', stackTrace);
       return SpeedTestResult(
         downloadSpeed: 0.0,
         uploadSpeed: 0.0,
@@ -182,7 +182,7 @@ class NetworkDiagnosticService {
 
       return result;
     } catch (e, stackTrace) {
-      await _logManager.logError('网络问题诊断错误: $e', 'NetworkDiagnosticService');
+      await _logManager.logError('网络问题诊断错误: $e', 'NetworkDiagnosticService', stackTrace);
       return DiagnosticResult(
         isHealthy: false,
         issues: ['网络诊断错误'],
@@ -240,7 +240,7 @@ class NetworkDiagnosticService {
 
       return result;
     } catch (e, stackTrace) {
-      await _logManager.logError('网络配置检查错误: $e', 'NetworkDiagnosticService');
+      await _logManager.logError('网络配置检查错误: $e', 'NetworkDiagnosticService', stackTrace);
       return ConfigCheckResult(
         isIpConfigValid: false,
         isDnsConfigValid: false,
@@ -312,7 +312,7 @@ class NetworkDiagnosticService {
       return result;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          '生成综合网络诊断报告错误: $e', 'NetworkDiagnosticService');
+          '生成综合网络诊断报告错误: $e', 'NetworkDiagnosticService', stackTrace);
 
       return DiagnosticReport(
         reportId: 'error_report',

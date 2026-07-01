@@ -1,4 +1,4 @@
-// lib/providers/settings_provider.dart v1.4.1
+// lib/providers/settings_provider.dart v1.4.2
 import 'package:flutter/foundation.dart';
 import '../models/settings.dart';
 import '../services/system/settings_service.dart';
@@ -26,7 +26,7 @@ class SettingsProvider extends ChangeNotifier {
     try {
       _settings = await _settingsService.loadSettings();
       notifyListeners();
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 加载失败，使用默认设置
       _settings = AppSettings.defaultSettings();
       notifyListeners();

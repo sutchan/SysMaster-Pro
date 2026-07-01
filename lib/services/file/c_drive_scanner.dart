@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_scanner.dart v1.4.1
+// lib/services/file/c_drive_scanner.dart v1.4.2
 
 import 'dart:async';
 import 'dart:io';
@@ -41,7 +41,7 @@ class CDriveScanner {
                     lastModified: stat.modified,
                   ));
                 }
-              } catch (e, stackTrace) {
+              } catch (e) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -81,7 +81,7 @@ class CDriveScanner {
                   type: JunkType.cacheFiles,
                   lastModified: stat.modified,
                 ));
-              } catch (e, stackTrace) {
+              } catch (e) {
                 continue;
               }
             }
@@ -123,7 +123,7 @@ class CDriveScanner {
                     lastModified: stat.modified,
                   ));
                 }
-              } catch (e, stackTrace) {
+              } catch (e) {
                 continue;
               }
             }
@@ -162,7 +162,7 @@ class CDriveScanner {
                   type: JunkType.browserCache,
                   lastModified: stat.modified,
                 ));
-              } catch (e, stackTrace) {
+              } catch (e) {
                 continue;
               }
             }
@@ -195,7 +195,7 @@ class CDriveScanner {
                 type: JunkType.windowsUpdateTemp,
                 lastModified: stat.modified,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               continue;
             }
           }
@@ -227,7 +227,7 @@ class CDriveScanner {
                 type: JunkType.appTempFiles,
                 lastModified: stat.modified,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               continue;
             }
           }

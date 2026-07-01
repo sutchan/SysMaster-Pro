@@ -1,4 +1,4 @@
-// lib/widgets/card_widget.dart v1.4.1
+// lib/widgets/card_widget.dart v1.4.2
 import 'package:flutter/material.dart';
 import '../utils/theme_utils.dart';
 

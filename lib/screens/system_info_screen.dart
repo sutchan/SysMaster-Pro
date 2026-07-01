@@ -1,4 +1,4 @@
-// lib/screens/system_info_screen.dart v1.4.1
+// lib/screens/system_info_screen.dart v1.4.2
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';
@@ -71,7 +71,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           _isLoading = false;
         });
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
         _showError('加载系统信息失败: $e');

@@ -1,4 +1,4 @@
-// lib/utils/command_executor.dart v1.4.1
+// lib/utils/command_executor.dart v1.4.2
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -64,7 +64,7 @@ class CommandExecutor {
       );
     } on TimeoutException {
       rethrow;
-    } catch (e, stackTrace) {
+    } catch (e) {
       return CommandResult(
         exitCode: -1,
         stdout: '',

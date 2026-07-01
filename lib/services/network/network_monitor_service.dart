@@ -1,4 +1,4 @@
-// lib/services/network/network_monitor_service.dart v1.4.1
+// lib/services/network/network_monitor_service.dart v1.4.2
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -190,7 +190,7 @@ class NetworkMonitorService {
                     jsonDecode(processOutput) as Map<String, dynamic>;
                 processName = processInfo['Name'] as String;
               }
-            } catch (e, stackTrace) {
+            } catch (e) {
               processName = 'Unknown';
             }
             connections.add(NetworkConnection(

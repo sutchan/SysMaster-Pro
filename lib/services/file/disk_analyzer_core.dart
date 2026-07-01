@@ -1,4 +1,4 @@
-// lib/services/file/disk_analyzer_core.dart v1.4.1
+// lib/services/file/disk_analyzer_core.dart v1.4.2
 
 import 'dart:io';
 import 'package:path/path.dart' as path;
@@ -67,7 +67,7 @@ class DiskAnalyzerCore {
             totalSize += subdirInfo.size;
             subdirectoryCount++;
             children.add(subdirInfo);
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 跳过无法访问的目录
             continue;
           }
@@ -146,14 +146,14 @@ class DiskAnalyzerCore {
               totalFiles,
               '搜索文件: ${entity.path}',
             );
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 跳过无法访问的文件
             continue;
           }
         } else if (entity is Directory) {
           try {
             search(entity.path);
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 跳过无法访问的目录
             continue;
           }
@@ -221,14 +221,14 @@ class DiskAnalyzerCore {
               totalFiles,
               '扫描文件: ${entity.path}',
             );
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 跳过无法访问的文件
             continue;
           }
         } else if (entity is Directory) {
           try {
             scanFiles(entity.path);
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 跳过无法访问的目录
             continue;
           }
@@ -325,14 +325,14 @@ class DiskAnalyzerCore {
               totalFiles,
               '分析文件: ${entity.path}',
             );
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 跳过无法访问的文件
             continue;
           }
         } else if (entity is Directory) {
           try {
             analyze(entity.path);
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 跳过无法访问的目录
             continue;
           }
@@ -359,7 +359,7 @@ class DiskAnalyzerCore {
       final bytes = file.readAsBytesSync();
       final digest = _calculateMd5(bytes);
       return digest;
-    } catch (e, stackTrace) {
+    } catch (e) {
       return '';
     }
   }
@@ -374,7 +374,7 @@ class DiskAnalyzerCore {
         hash &= hash;
       }
       return hash.toString();
-    } catch (e, stackTrace) {
+    } catch (e) {
       return '';
     }
   }

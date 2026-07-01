@@ -1,6 +1,5 @@
-// lib/services/system/process_manager_service.dart v1.4.1
+// lib/services/system/process_manager_service.dart v1.4.2
 
-import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/utils/custom_error.dart';
@@ -36,7 +35,7 @@ class ProcessManagerService {
     } catch (e, stackTrace) {
       final logManager = LogManager();
 
-      await logManager.logError('获取进程列表失败', 'ProcessManagerService');
+      await logManager.logError('获取进程列表失败', 'ProcessManagerService', stackTrace);
 
       throw CustomError(
         type: ErrorType.systemApi,
@@ -104,7 +103,7 @@ class ProcessManagerService {
       return result.exitCode == 0;
     } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('终止进程失败', 'ProcessManagerService');
+      await logManager.logError('终止进程失败', 'ProcessManagerService', stackTrace);
 
       throw CustomError(
         type: ErrorType.systemApi,
@@ -167,7 +166,7 @@ class ProcessManagerService {
     } catch (e, stackTrace) {
       final logManager = LogManager();
 
-      await logManager.logError('设置进程优先级失败', 'ProcessManagerService');
+      await logManager.logError('设置进程优先级失败', 'ProcessManagerService', stackTrace);
 
       throw CustomError(
         type: ErrorType.systemApi,
@@ -196,7 +195,7 @@ class ProcessManagerService {
       return true;
     } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('暂停进程失败', 'ProcessManagerService');
+      await logManager.logError('暂停进程失败', 'ProcessManagerService', stackTrace);
       throw CustomError(
         type: ErrorType.systemApi,
         message: '暂停进程失败',
@@ -223,7 +222,7 @@ class ProcessManagerService {
       return true;
     } catch (e, stackTrace) {
       final logManager = LogManager();
-      await logManager.logError('恢复进程失败', 'ProcessManagerService');
+      await logManager.logError('恢复进程失败', 'ProcessManagerService', stackTrace);
 
       throw CustomError(
         type: ErrorType.systemApi,

@@ -1,7 +1,6 @@
-// lib/services/memory/memory_monitor_service.dart v1.4.1
+// lib/services/memory/memory_monitor_service.dart v1.4.2
 
 import 'dart:async';
-import 'dart:io';
 import '../../models/memory_models.dart';
 import '../../utils/command_executor.dart';
 
@@ -233,7 +232,7 @@ class MemoryMonitorService {
                 type: type,
                 formFactor: formFactor,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // Skip failed memory module parsing
               continue;
             }
@@ -279,7 +278,7 @@ class MemoryMonitorService {
               );
               // Only take first page file setting
               break;
-            } catch (e, stackTrace) {
+            } catch (e) {
               // Skip failed page file parsing
               continue;
             }
@@ -400,7 +399,7 @@ class MemoryMonitorService {
                 pageFileSize: pageFileSize,
                 peakPageFileSize: peakPageFileSize,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // Skip failed process parsing
               continue;
             }

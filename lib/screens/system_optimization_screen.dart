@@ -1,4 +1,4 @@
-// lib/screens/system_optimization_screen.dart v1.4.1
+// lib/screens/system_optimization_screen.dart v1.4.2
 import 'package:flutter/material.dart';
 
 class SystemOptimizationScreen extends StatelessWidget {

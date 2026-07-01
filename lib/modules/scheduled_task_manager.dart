@@ -1,4 +1,4 @@
-// lib/modules/scheduled_task_manager.dart v1.4.1
+// lib/modules/scheduled_task_manager.dart v1.4.2
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -423,7 +423,7 @@ class ScheduledTaskService {
       _tasks.add(task);
       await _saveTasksToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('创建任务失败: $e');
       return false;
     }
@@ -455,7 +455,7 @@ class ScheduledTaskService {
       _tasks[index] = updatedTask;
       await _saveTasksToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('更新任务失败: $e');
       return false;
     }
@@ -469,7 +469,7 @@ class ScheduledTaskService {
       await _saveTasksToStorage();
       await _saveExecutionHistory();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('删除任务失败: $e');
       return false;
     }
@@ -511,7 +511,7 @@ class ScheduledTaskService {
       await _saveExecutionHistory();
 
       return success;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('执行任务失败: $e');
       return false;
     }
@@ -540,7 +540,7 @@ class ScheduledTaskService {
       );
       await _saveTasksToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('暂停任务失败: $e');
       return false;
     }
@@ -571,7 +571,7 @@ class ScheduledTaskService {
       );
       await _saveTasksToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('恢复任务失败: $e');
       return false;
     }
@@ -594,7 +594,7 @@ class ScheduledTaskService {
           _tasks.add(ScheduledTask.fromMap(jsonItem as Map<String, dynamic>));
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('加载任务失败: $e');
     }
   }
@@ -605,7 +605,7 @@ class ScheduledTaskService {
       await file.create(recursive: true);
       final jsonList = _tasks.map((task) => task.toMap()).toList();
       await file.writeAsString(json.encode(jsonList));
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('保存任务失败: $e');
     }
   }
@@ -623,7 +623,7 @@ class ScheduledTaskService {
               .toList();
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('加载执行历史失败: $e');
     }
   }
@@ -633,7 +633,7 @@ class ScheduledTaskService {
       final file = File(_historyFile);
       await file.create(recursive: true);
       await file.writeAsString(json.encode(_executionHistory));
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('保存执行历史失败: $e');
     }
   }
@@ -809,7 +809,7 @@ class TaskTemplateService {
               ScheduledTaskCreateRequest.fromMap(json as Map<String, dynamic>));
         }
       }
-    } catch (e, stackTrace) {}
+    } catch (e) {}
   }
 
   Future<void> _saveTemplatesToStorage() async {
@@ -878,7 +878,7 @@ class TaskTemplateService {
       _customTemplates.add(template);
       await _saveTemplatesToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       return false;
     }
   }
@@ -888,7 +888,7 @@ class TaskTemplateService {
       _customTemplates.removeWhere((t) => t.name == templateId);
       await _saveTemplatesToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       return false;
     }
   }

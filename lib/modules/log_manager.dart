@@ -1,4 +1,4 @@
-// lib/modules/log_manager.dart v1.4.1
+// lib/modules/log_manager.dart v1.4.2
 import 'dart:io';
 import 'dart:convert';
 import 'package:path_provider/path_provider.dart';
@@ -99,7 +99,7 @@ class LogManager {
         }
         final dateStr = DateTime.now().toString().split(' ')[0];
         _logFile = File('${logDir.path}/app_$dateStr.log');
-      } catch (e, stackTrace) {
+      } catch (e) {
         print('[LogManager] Failed to initialize log file: $e');
       }
     }
@@ -148,7 +148,7 @@ class LogManager {
           '${jsonEncode(entry.toJson())}\n',
           mode: FileMode.append,
         );
-      } catch (e, stackTrace) {
+      } catch (e) {
         print('[LogManager] Failed to write log: $e');
       }
     }
@@ -236,7 +236,7 @@ class LogManager {
       await file.writeAsString(buffer.toString());
       return file;
     } catch (e, stackTrace) {
-      await logError('Failed to export logs', 'LogManager');
+      await logError('Failed to export logs', 'LogManager', stackTrace);
       return null;
     }
   }

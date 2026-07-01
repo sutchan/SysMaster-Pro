@@ -1,4 +1,4 @@
-// lib/services/memory/memory_cleanup_service.dart v1.4.1
+// lib/services/memory/memory_cleanup_service.dart v1.4.2
 
 import 'dart:io';
 import '../../models/memory_models.dart';
@@ -10,11 +10,6 @@ import '../../utils/command_executor.dart';
 class MemoryCleanupService {
   /// 命令执行超时时间
   static const Duration _commandTimeout = Duration(seconds: 30);
-
-  /// 允许清理的注册表路径列表
-  static const List<String> _allowedRegistryPaths = [
-    r'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management',
-  ];
 
   /// Cleanup memory
   Future<MemoryCleanupResult> cleanupMemory(CleanupLevel level,
@@ -135,7 +130,7 @@ class MemoryCleanupService {
         endTime: endTime,
         level: level,
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       final endTime = DateTime.now();
       return MemoryCleanupResult(
         success: false,
@@ -187,7 +182,7 @@ class MemoryCleanupService {
           endTime: DateTime.now(),
         );
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       return MemoryOptimizationResult(
         success: false,
         optimizationType: 'Memory allocation optimization',
@@ -234,7 +229,7 @@ class MemoryCleanupService {
           endTime: DateTime.now(),
         );
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       return MemoryDefragResult(
         success: false,
         fragmentedMemoryBefore: 0,
@@ -316,7 +311,7 @@ class MemoryCleanupService {
       }
 
       print('Scheduled cleanup task has been set: ${settings.toString()}');
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('Failed to set scheduled cleanup: $e');
     }
   }

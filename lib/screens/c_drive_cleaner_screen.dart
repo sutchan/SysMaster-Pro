@@ -1,4 +1,4 @@
-// lib/screens/c_drive_cleaner_screen.dart v1.4.1
+// lib/screens/c_drive_cleaner_screen.dart v1.4.2
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/file/c_drive_cleaner_service.dart';
@@ -90,7 +90,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       setState(() {
         _scanResult = result;
       });
-    } catch (e, stackTrace) {
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('扫描失败: $e')),
       );
@@ -154,7 +154,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
           duration: const Duration(seconds: 3),
         ),
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('清理失败: $e')),
       );

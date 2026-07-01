@@ -1,7 +1,6 @@
-// lib/modules/system_cleaner.dart v1.4.1
+// lib/modules/system_cleaner.dart v1.4.2
 
 import 'dart:async';
-import 'dart:io';
 import '../models/system_cleanup.dart';
 import '../modules/system_cleaner_scanners.dart';
 import '../modules/system_cleaner_optimizer.dart';
@@ -61,7 +60,7 @@ class SystemCleaner {
       return junkFiles;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan junk files: $e', 'SystemCleaner');
+          'Failed to scan junk files: $e', 'SystemCleaner', stackTrace);
       return [];
     }
   }

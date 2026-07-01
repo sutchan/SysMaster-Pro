@@ -1,6 +1,5 @@
-// lib/modules/system_info_monitor.dart v1.4.1
+// lib/modules/system_info_monitor.dart v1.4.2
 import 'dart:async';
-import 'dart:io';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
@@ -71,7 +70,7 @@ class SystemInfoMonitor {
       _monitorDataStream.add(monitorData);
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to update monitor data: $e', 'SystemInfoMonitor');
+          'Failed to update monitor data: $e', 'SystemInfoMonitor', stackTrace);
     }
   }
 
@@ -119,7 +118,7 @@ class SystemInfoMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get system overview: $e', 'SystemInfoMonitor');
+          'Failed to get system overview: $e', 'SystemInfoMonitor', stackTrace);
       return SystemOverview(
         osName: 'Windows',
         osVersion: 'Unknown',
@@ -170,7 +169,7 @@ class SystemInfoMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get CPU info: $e', 'SystemInfoMonitor');
+          'Failed to get CPU info: $e', 'SystemInfoMonitor', stackTrace);
       return CpuInfo(
         model: 'Unknown',
         manufacturer: 'Unknown',
@@ -244,7 +243,7 @@ class SystemInfoMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get memory info: $e', 'SystemInfoMonitor');
+          'Failed to get memory info: $e', 'SystemInfoMonitor', stackTrace);
       return MemoryInfo(
         totalMemory: 0,
         availableMemory: 0,
@@ -332,7 +331,7 @@ class SystemInfoMonitor {
       }
       return disks;
     } catch (e, stackTrace) {
-      await _logManager.logError('获取磁盘信息失败: $e', 'SystemInfoMonitor');
+      await _logManager.logError('获取磁盘信息失败: $e', 'SystemInfoMonitor', stackTrace);
       return [];
     }
   }
@@ -383,7 +382,7 @@ class SystemInfoMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get motherboard info: $e', 'SystemInfoMonitor');
+          'Failed to get motherboard info: $e', 'SystemInfoMonitor', stackTrace);
       return MotherboardInfo(
         model: 'Unknown',
         manufacturer: 'Unknown',
@@ -453,7 +452,7 @@ class SystemInfoMonitor {
       return gpus;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get GPUs info: $e', 'SystemInfoMonitor');
+          'Failed to get GPUs info: $e', 'SystemInfoMonitor', stackTrace);
       return [];
     }
   }
@@ -513,7 +512,7 @@ class SystemInfoMonitor {
       return adapters;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get network adapters: $e', 'SystemInfoMonitor');
+          'Failed to get network adapters: $e', 'SystemInfoMonitor', stackTrace);
       return [];
     }
   }
@@ -550,7 +549,7 @@ class SystemInfoMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get OS info: $e', 'SystemInfoMonitor');
+          'Failed to get OS info: $e', 'SystemInfoMonitor', stackTrace);
       return OsInfo(
         name: 'Windows',
         version: 'Unknown',
@@ -606,7 +605,7 @@ class SystemInfoMonitor {
       return programs;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get installed programs: $e', 'SystemInfoMonitor');
+          'Failed to get installed programs: $e', 'SystemInfoMonitor', stackTrace);
       return [];
     }
   }
@@ -654,7 +653,7 @@ class SystemInfoMonitor {
       return services;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get system services: $e', 'SystemInfoMonitor');
+          'Failed to get system services: $e', 'SystemInfoMonitor', stackTrace);
       return [];
     }
   }
@@ -678,7 +677,7 @@ class SystemInfoMonitor {
       return 0.0;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get CPU usage: $e', 'SystemInfoMonitor');
+          'Failed to get CPU usage: $e', 'SystemInfoMonitor', stackTrace);
       return 0.0;
     }
   }
@@ -713,7 +712,7 @@ class SystemInfoMonitor {
       return 0.0;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get memory usage: $e', 'SystemInfoMonitor');
+          'Failed to get memory usage: $e', 'SystemInfoMonitor', stackTrace);
       return 0.0;
     }
   }
@@ -748,7 +747,7 @@ class SystemInfoMonitor {
       return diskUsage;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get disk usage: $e', 'SystemInfoMonitor');
+          'Failed to get disk usage: $e', 'SystemInfoMonitor', stackTrace);
       return {};
     }
   }
@@ -765,7 +764,7 @@ class SystemInfoMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get network speed: $e', 'SystemInfoMonitor');
+          'Failed to get network speed: $e', 'SystemInfoMonitor', stackTrace);
       return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
@@ -821,7 +820,7 @@ class SystemInfoMonitor {
       return 0.0;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get CPU temperature: $e', 'SystemInfoMonitor');
+          'Failed to get CPU temperature: $e', 'SystemInfoMonitor', stackTrace);
       return 0.0;
     }
   }
@@ -859,7 +858,7 @@ class SystemInfoMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get system health status: $e', 'SystemInfoMonitor');
+          'Failed to get system health status: $e', 'SystemInfoMonitor', stackTrace);
       return SystemHealthStatus(
         cpuStatus: 'normal',
         memoryStatus: 'normal',
@@ -890,7 +889,7 @@ class SystemInfoMonitor {
               final tempStr = gpuResult.stdout.toString().trim();
               return double.tryParse(tempStr) ?? 0.0;
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 忽略nvidia-smi命令错误
           }
           return 0.0;
@@ -918,7 +917,7 @@ class SystemInfoMonitor {
                 return temp / 10.0;
               }
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 忽略错误
           }
           return 0.0;
@@ -937,7 +936,7 @@ class SystemInfoMonitor {
                 ],
                 runInShell: false);
             // 这里只是示例，实际需要更复杂的实现
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 忽略错误
           }
           return 0.0;
@@ -946,7 +945,7 @@ class SystemInfoMonitor {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get $component temperature: $e', 'SystemInfoMonitor');
+          'Failed to get $component temperature: $e', 'SystemInfoMonitor', stackTrace);
       return 0.0;
     }
   }

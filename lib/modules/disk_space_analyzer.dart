@@ -1,4 +1,4 @@
-// lib/modules/disk_space_analyzer.dart v1.4.1
+// lib/modules/disk_space_analyzer.dart v1.4.2
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
@@ -120,7 +120,7 @@ class DiskSpaceAnalyzer {
       ];
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get disk partitions: $e', 'DiskSpaceAnalyzer');
+          'Failed to get disk partitions: $e', 'DiskSpaceAnalyzer', stackTrace);
       return [];
     }
   }
@@ -151,7 +151,7 @@ class DiskSpaceAnalyzer {
       ];
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get large files: $e', 'DiskSpaceAnalyzer');
+          'Failed to get large files: $e', 'DiskSpaceAnalyzer', stackTrace);
       return [];
     }
   }
@@ -190,7 +190,7 @@ class DiskSpaceAnalyzer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get directory size: $e', 'DiskSpaceAnalyzer');
+          'Failed to get directory size: $e', 'DiskSpaceAnalyzer', stackTrace);
       return DirectorySizeInfo(
         path: path,
         name: path.split('\\').last,
@@ -231,7 +231,7 @@ class DiskSpaceAnalyzer {
       ];
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer');
+          'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer', stackTrace);
       return [];
     }
   }
@@ -270,7 +270,7 @@ class DiskSpaceAnalyzer {
       ];
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer');
+          'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer', stackTrace);
       return [];
     }
   }
@@ -292,7 +292,7 @@ class DiskSpaceAnalyzer {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to delete file: $e', 'DiskSpaceAnalyzer');
+          'Failed to delete file: $e', 'DiskSpaceAnalyzer', stackTrace);
       return false;
     }
   }
@@ -315,7 +315,7 @@ class DiskSpaceAnalyzer {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to delete directory: $e', 'DiskSpaceAnalyzer');
+          'Failed to delete directory: $e', 'DiskSpaceAnalyzer', stackTrace);
       return false;
     }
   }

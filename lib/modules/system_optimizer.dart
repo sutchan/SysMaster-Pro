@@ -1,6 +1,5 @@
-// lib/modules/system_optimizer.dart v1.4.1
+// lib/modules/system_optimizer.dart v1.4.2
 import 'dart:async';
-import 'dart:io';
 import '../models/system_optimization.dart';
 import '../models/cleanup_history.dart' show CleanupLevel;
 import '../utils/custom_error.dart';
@@ -67,7 +66,7 @@ class SystemOptimizer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get visual effects settings: $e', 'SystemOptimizer');
+          'Failed to get visual effects settings: $e', 'SystemOptimizer', stackTrace);
       // Return default values on error
       return VisualEffectsSettings(
         enabled: true,
@@ -133,7 +132,7 @@ class SystemOptimizer {
       return false;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to set visual effects settings: $e', 'SystemOptimizer');
+          'Failed to set visual effects settings: $e', 'SystemOptimizer', stackTrace);
       return false;
     }
   }
@@ -175,7 +174,7 @@ class SystemOptimizer {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get power settings: $e', 'SystemOptimizer');
+          'Failed to get power settings: $e', 'SystemOptimizer', stackTrace);
     }
     // Return default values on error
     return PowerSettings(
@@ -205,7 +204,7 @@ class SystemOptimizer {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to set power plan: $e', 'SystemOptimizer');
+          'Failed to set power plan: $e', 'SystemOptimizer', stackTrace);
       return false;
     }
   }
@@ -246,7 +245,7 @@ class SystemOptimizer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get system protection settings: $e', 'SystemOptimizer');
+          'Failed to get system protection settings: $e', 'SystemOptimizer', stackTrace);
       // Return default values on error
       return SystemProtectionSettings(
         enabled: true,
@@ -286,7 +285,7 @@ class SystemOptimizer {
       return false;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to set system protection settings: $e', 'SystemOptimizer');
+          'Failed to set system protection settings: $e', 'SystemOptimizer', stackTrace);
       return false;
     }
   }
@@ -330,7 +329,7 @@ class SystemOptimizer {
       return startupItems;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get startup items: $e', 'SystemOptimizer');
+          'Failed to get startup items: $e', 'SystemOptimizer', stackTrace);
       return [];
     }
   }
@@ -371,7 +370,7 @@ class SystemOptimizer {
       return await _startupManager.enableStartupItem(itemId);
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to enable startup item: $e', 'SystemOptimizer');
+          'Failed to enable startup item: $e', 'SystemOptimizer', stackTrace);
       return false;
     }
   }
@@ -385,7 +384,7 @@ class SystemOptimizer {
       return await _startupManager.disableStartupItem(itemId);
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to disable startup item: $e', 'SystemOptimizer');
+          'Failed to disable startup item: $e', 'SystemOptimizer', stackTrace);
       return false;
     }
   }
@@ -415,7 +414,7 @@ class SystemOptimizer {
         ),
       ];
     } catch (e, stackTrace) {
-      await _logManager.logError('获取优化建议失败: $e', 'SystemOptimizer');
+      await _logManager.logError('获取优化建议失败: $e', 'SystemOptimizer', stackTrace);
       // Return empty list on error
       return [];
     }
@@ -456,7 +455,7 @@ class SystemOptimizer {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to apply optimization suggestion: $e', 'SystemOptimizer');
+          'Failed to apply optimization suggestion: $e', 'SystemOptimizer', stackTrace);
       return OptimizationResult(
         success: false,
         message: '优化应用失败: ${e.toString()}',
@@ -508,7 +507,7 @@ class SystemOptimizer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to optimize startup items: $e', 'SystemOptimizer');
+          'Failed to optimize startup items: $e', 'SystemOptimizer', stackTrace);
       return OptimizationResult(
         success: false,
         message: '启动项优化失败: $e',
@@ -536,7 +535,7 @@ class SystemOptimizer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to clean memory: $e', 'SystemOptimizer');
+          'Failed to clean memory: $e', 'SystemOptimizer', stackTrace);
       return OptimizationResult(
         success: false,
         message: '内存清理错误: $e',
@@ -575,7 +574,7 @@ class SystemOptimizer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to clean system junk: $e', 'SystemOptimizer');
+          'Failed to clean system junk: $e', 'SystemOptimizer', stackTrace);
       return OptimizationResult(
         success: false,
         message: '系统清理错误: $e',
@@ -612,7 +611,7 @@ class SystemOptimizer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to adjust visual effects: $e', 'SystemOptimizer');
+          'Failed to adjust visual effects: $e', 'SystemOptimizer', stackTrace);
       return OptimizationResult(
         success: false,
         message: '视觉效果调整错误: $e',

@@ -1,7 +1,6 @@
-// lib/modules/performance_monitor.dart v1.4.1
+// lib/modules/performance_monitor.dart v1.4.2
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import '../models/performance_data.dart';
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
@@ -92,7 +91,8 @@ class PerformanceMonitor {
       _trimHistory(_gpuHistory);
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to update performance data: $e', 'PerformanceMonitor');
+          'Failed to update performance data: $e', 'PerformanceMonitor',
+          stackTrace);
     }
   }
 
@@ -176,7 +176,8 @@ class PerformanceMonitor {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get CPU data using PowerShell: $e', 'PerformanceMonitor');
+          'Failed to get CPU data using PowerShell: $e', 'PerformanceMonitor',
+          stackTrace);
 
       // 方法2：使用wmic获取CPU使用率（备选方案）
       try {
@@ -198,7 +199,7 @@ class PerformanceMonitor {
       } catch (wmicError, stackTrace) {
         await _logManager.logError(
             'Failed to get CPU data using WMI: $wmicError',
-            'PerformanceMonitor');
+            'PerformanceMonitor', stackTrace);
 
         // 方法3：使用typeperf获取CPU使用率（最后选择）
         try {
@@ -243,7 +244,7 @@ class PerformanceMonitor {
         } catch (typeperfError, stackTrace) {
           await _logManager.logError(
               'Failed to get CPU data using typeperf: $typeperfError',
-              'PerformanceMonitor');
+              'PerformanceMonitor', stackTrace);
         }
       }
     }
@@ -268,7 +269,8 @@ class PerformanceMonitor {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get CPU frequency: $e', 'PerformanceMonitor');
+          'Failed to get CPU frequency: $e', 'PerformanceMonitor',
+          stackTrace);
     }
 
     // 获取CPU温度（如果可用）
@@ -296,7 +298,7 @@ class PerformanceMonitor {
               (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 忽略温度获取错误，因为不是所有系统都支持
     }
 
@@ -364,7 +366,7 @@ class PerformanceMonitor {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get memory data: $e', 'PerformanceMonitor');
+          'Failed to get memory data: $e', 'PerformanceMonitor', stackTrace);
     }
     // Return default values on error
     return MemoryPerformanceData(
@@ -429,7 +431,7 @@ class PerformanceMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get disk data: $e', 'PerformanceMonitor');
+          'Failed to get disk data: $e', 'PerformanceMonitor', stackTrace);
     }
     // Return default values on error
     return DiskPerformanceData(
@@ -481,7 +483,7 @@ class PerformanceMonitor {
       } catch (e, stackTrace) {
         await _logManager.logError(
             'Failed to get GPU data using PowerShell: $e',
-            'PerformanceMonitor');
+            'PerformanceMonitor', stackTrace);
       }
 
       return GpuPerformanceData(
@@ -495,7 +497,7 @@ class PerformanceMonitor {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get GPU data: $e', 'PerformanceMonitor');
+          'Failed to get GPU data: $e', 'PerformanceMonitor', stackTrace);
       // 返回默认值
       return GpuPerformanceData(
         usage: 0.0,
@@ -556,7 +558,8 @@ class PerformanceMonitor {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to get network data: $e', 'PerformanceMonitor');
+          'Failed to get network data: $e', 'PerformanceMonitor',
+          stackTrace);
     }
     // Return default values on error
     return NetworkPerformanceData(

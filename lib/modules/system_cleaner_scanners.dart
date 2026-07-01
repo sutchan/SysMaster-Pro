@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_scanners.dart v1.4.1
+// lib/modules/system_cleaner_scanners.dart v1.4.2
 
 import 'dart:async';
 import 'dart:io';
@@ -52,7 +52,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan $type files: $e', 'SystemCleanerScanners');
+          'Failed to scan $type files: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }
@@ -77,7 +78,7 @@ class SystemCleanerScanners {
                 type: JunkType.temporaryFiles,
                 lastModified: fileStat.modified,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -87,7 +88,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan Windows temp files: $e', 'SystemCleanerScanners');
+          'Failed to scan Windows temp files: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }
@@ -116,7 +118,7 @@ class SystemCleanerScanners {
                   type: JunkType.cacheFiles,
                   lastModified: fileStat.modified,
                 ));
-              } catch (e, stackTrace) {
+              } catch (e) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -127,7 +129,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan cache files: $e', 'SystemCleanerScanners');
+          'Failed to scan cache files: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }
@@ -156,7 +159,7 @@ class SystemCleanerScanners {
                   type: JunkType.logFiles,
                   lastModified: fileStat.modified,
                 ));
-              } catch (e, stackTrace) {
+              } catch (e) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -167,7 +170,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan log files: $e', 'SystemCleanerScanners');
+          'Failed to scan log files: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }
@@ -197,7 +201,7 @@ class SystemCleanerScanners {
                   type: JunkType.browserCache,
                   lastModified: fileStat.modified,
                 ));
-              } catch (e, stackTrace) {
+              } catch (e) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -208,7 +212,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan browser cache: $e', 'SystemCleanerScanners');
+          'Failed to scan browser cache: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }
@@ -233,7 +238,7 @@ class SystemCleanerScanners {
                 type: JunkType.windowsUpdateTemp,
                 lastModified: fileStat.modified,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -243,7 +248,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan Windows update temp files: $e', 'SystemCleanerScanners');
+          'Failed to scan Windows update temp files: $e',
+          'SystemCleanerScanners', stackTrace);
       return [];
     }
   }
@@ -268,7 +274,7 @@ class SystemCleanerScanners {
                 type: JunkType.appTempFiles,
                 lastModified: fileStat.modified,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -278,7 +284,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan app temp files: $e', 'SystemCleanerScanners');
+          'Failed to scan app temp files: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }
@@ -303,7 +310,7 @@ class SystemCleanerScanners {
                 type: JunkType.diagnosticLogs,
                 lastModified: fileStat.modified,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -313,7 +320,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan diagnostic logs: $e', 'SystemCleanerScanners');
+          'Failed to scan diagnostic logs: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }
@@ -338,7 +346,7 @@ class SystemCleanerScanners {
                 type: JunkType.eventLogs,
                 lastModified: fileStat.modified,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -348,7 +356,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan event logs: $e', 'SystemCleanerScanners');
+          'Failed to scan event logs: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }
@@ -376,7 +385,7 @@ class SystemCleanerScanners {
                   lastModified: fileStat.modified,
                 ));
               }
-            } catch (e, stackTrace) {
+            } catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -386,7 +395,8 @@ class SystemCleanerScanners {
       return files;
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to scan download cache: $e', 'SystemCleanerScanners');
+          'Failed to scan download cache: $e', 'SystemCleanerScanners',
+          stackTrace);
       return [];
     }
   }

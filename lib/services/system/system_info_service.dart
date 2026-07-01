@@ -1,5 +1,4 @@
-// lib/services/system/system_info_service.dart v1.4.1
-import 'dart:io';
+// lib/services/system/system_info_service.dart v1.4.2
 import '../models/disk_info.dart';
 import '../utils/command_executor.dart';
 
@@ -39,7 +38,7 @@ class SystemInfoService {
         'architecture': osInfo['OSArchitecture'] ?? 'x64',
         'uptime': uptimeStr,
       };
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 发生错误时返回默认值
       return {
         'osName': 'Windows',
@@ -99,7 +98,7 @@ class SystemInfoService {
         }
       }
       return disks;
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 发生错误时返回空列表
       return [];
     }
@@ -172,7 +171,7 @@ class SystemInfoService {
             }
           }
         }
-      } catch (e, stackTrace) {
+      } catch (e) {
         // 如果获取温度错误，使用默认值
         cpuTemperature = 0.0;
       }
@@ -191,7 +190,7 @@ class SystemInfoService {
             break;
           }
         }
-      } catch (e, stackTrace) {
+      } catch (e) {
         // 如果获取风扇速度错误，使用默认值
         fanSpeed = 0;
       }
@@ -220,7 +219,7 @@ class SystemInfoService {
         'batteryStatus': batteryStatus,
         'batteryLevel': batteryLevel,
       };
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 发生错误时返回默认值
       return {
         'cpuTemperature': 0.0,
@@ -245,7 +244,7 @@ class SystemInfoService {
       final bootTime = DateTime.parse(
           '${bootTimeStr.substring(0, 4)}-${bootTimeStr.substring(4, 6)}-${bootTimeStr.substring(6, 8)} ${bootTimeStr.substring(8, 10)}:${bootTimeStr.substring(10, 12)}:${bootTimeStr.substring(12, 14)}');
       return bootTime;
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 发生错误时返回当前时间
       return DateTime.now();
     }
@@ -257,7 +256,7 @@ class SystemInfoService {
     try {
       final bootTime = await getBootTime();
       return DateTime.now().difference(bootTime);
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 发生错误时返回零时长
       return Duration.zero;
     }

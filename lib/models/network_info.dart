@@ -1,4 +1,4 @@
-// lib/models/network_info.dart v1.4.1
+// lib/models/network_info.dart v1.4.2
 
 // 网络速度信息
 class NetworkSpeed {

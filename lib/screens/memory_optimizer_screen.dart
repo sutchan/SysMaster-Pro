@@ -1,4 +1,4 @@
-// lib/screens/memory_optimizer_screen.dart v1.4.1
+// lib/screens/memory_optimizer_screen.dart v1.4.2
 import 'package:flutter/material.dart';
 
 class MemoryOptimizerScreen extends StatelessWidget {

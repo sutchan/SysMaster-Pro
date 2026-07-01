@@ -1,4 +1,4 @@
-// lib/modules/maintenance_result.dart v1.4.1
+// lib/modules/maintenance_result.dart v1.4.2
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -85,7 +85,7 @@ class MaintenanceResultManager {
       await _logManager.logInfo(
           'Loaded ${_results.length} saved maintenance results',
           'MaintenanceResultManager');
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logInfo('Failed to load saved maintenance results: $e',
           'MaintenanceResultManager');
     }
@@ -114,7 +114,7 @@ class MaintenanceResultManager {
       _results.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return _results.first;
     } catch (e, stackTrace) {
-      await _logManager.logError('获取最近的维护结果失败: $e', 'MaintenanceResultManager');
+      await _logManager.logError('获取最近的维护结果失败: $e', 'MaintenanceResultManager', stackTrace);
       throw CustomError(
         type: ErrorType.systemApi,
         message: '获取最近的维护结果失败',
@@ -143,7 +143,7 @@ class MaintenanceResultManager {
           : <result_model.MaintenanceResult>[];
       return slicedResults;
     } catch (e, stackTrace) {
-      await _logManager.logError('获取历史维护结果失败: $e', 'MaintenanceResultManager');
+      await _logManager.logError('获取历史维护结果失败: $e', 'MaintenanceResultManager', stackTrace);
       throw CustomError(
         type: ErrorType.systemApi,
         message: '获取历史维护结果失败',
@@ -195,7 +195,7 @@ class MaintenanceResultManager {
           'Maintenance result saved successfully', 'MaintenanceResultManager');
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to save maintenance result: $e', 'MaintenanceResultManager');
+          'Failed to save maintenance result: $e', 'MaintenanceResultManager', stackTrace);
       throw CustomError(
         type: ErrorType.systemApi,
         message: '保存维护结果失败',
@@ -243,7 +243,7 @@ class MaintenanceResultManager {
       return reportFile;
     } catch (e, stackTrace) {
       await _logManager.logError('Failed to export maintenance report: $e',
-          'MaintenanceResultManager');
+          'MaintenanceResultManager', stackTrace);
       throw CustomError(
         type: ErrorType.systemApi,
         message: '导出维护报告失败',
@@ -274,7 +274,7 @@ class MaintenanceResultManager {
           await resultsFile.writeAsString(json.encode(updatedResults));
         } catch (e, stackTrace) {
           await _logManager.logError(
-              'Failed to update results file: $e', 'MaintenanceResultManager');
+              'Failed to update results file: $e', 'MaintenanceResultManager', stackTrace);
         }
       }
       final reportsDir = Directory('${Directory.current.path}/reports');
@@ -292,7 +292,7 @@ class MaintenanceResultManager {
           'MaintenanceResultManager');
     } catch (e, stackTrace) {
       await _logManager.logError('Failed to delete maintenance result: $e',
-          'MaintenanceResultManager');
+          'MaintenanceResultManager', stackTrace);
       throw CustomError(
         type: ErrorType.systemApi,
         message: '删除维护结果失败',
@@ -319,7 +319,7 @@ class MaintenanceResultManager {
       await _logManager.logInfo(
           '清理了 ${expiredResults.length} 个过期维护结果', 'MaintenanceResultManager');
     } catch (e, stackTrace) {
-      await _logManager.logError('清理过期维护结果失败: $e', 'MaintenanceResultManager');
+      await _logManager.logError('清理过期维护结果失败: $e', 'MaintenanceResultManager', stackTrace);
     }
   }
 
@@ -501,7 +501,7 @@ class MaintenanceResultManager {
     } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to create maintenance result from execution: $e',
-          'MaintenanceResultManager');
+          'MaintenanceResultManager', stackTrace);
       throw CustomError(
         type: ErrorType.systemApi,
         message: '创建维护结果失败',
@@ -701,7 +701,7 @@ class MaintenanceResultManager {
 
       await _logManager.logInfo('Saved ${_results.length} results and config',
           'MaintenanceResultManager');
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logInfo(
           'Failed to save results and config: $e', 'MaintenanceResultManager');
     }

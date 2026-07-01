@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_optimizer.dart v1.4.1
+// lib/modules/system_cleaner_optimizer.dart v1.4.2
 
 import 'dart:async';
 import 'dart:io';
@@ -38,7 +38,8 @@ class SystemCleanerOptimizer {
         } catch (e, stackTrace) {
           errors.add('Failed to delete ${file.path}: $e');
           await _logManager.logError(
-              'Failed to delete ${file.path}: $e', 'SystemCleanerOptimizer');
+              'Failed to delete ${file.path}: $e', 'SystemCleanerOptimizer',
+              stackTrace);
         }
       }
 
@@ -57,7 +58,8 @@ class SystemCleanerOptimizer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to clean junk files: $e', 'SystemCleanerOptimizer');
+          'Failed to clean junk files: $e', 'SystemCleanerOptimizer',
+          stackTrace);
       return CleanupResult(
         success: false,
         cleanedFiles: cleanedCount,
@@ -102,7 +104,8 @@ class SystemCleanerOptimizer {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to clean recycle bin: $e', 'SystemCleanerOptimizer');
+          'Failed to clean recycle bin: $e', 'SystemCleanerOptimizer',
+          stackTrace);
       return CleanupResult(
         success: false,
         cleanedFiles: 0,
@@ -143,7 +146,8 @@ class SystemCleanerOptimizer {
         } catch (e, stackTrace) {
           errors.add('Failed to optimize $optimization: $e');
           await _logManager.logError(
-              'Failed to optimize $optimization: $e', 'SystemCleanerOptimizer');
+              'Failed to optimize $optimization: $e', 'SystemCleanerOptimizer',
+              stackTrace);
         }
       }
 
@@ -158,7 +162,8 @@ class SystemCleanerOptimizer {
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to optimize system: $e', 'SystemCleanerOptimizer');
+          'Failed to optimize system: $e', 'SystemCleanerOptimizer',
+          stackTrace);
       return OptimizationResult(
         success: false,
         completedOptimizations: completedOptimizations,
@@ -205,7 +210,8 @@ class SystemCleanerOptimizer {
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to analyze disk usage: $e', 'SystemCleanerOptimizer');
+          'Failed to analyze disk usage: $e', 'SystemCleanerOptimizer',
+          stackTrace);
       return DiskUsage(
         totalSpace: 0,
         freeSpace: 0,
@@ -271,7 +277,8 @@ class SystemCleanerOptimizer {
       await _historyService.addHistory(history);
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to record cleanup history: $e', 'SystemCleanerOptimizer');
+          'Failed to record cleanup history: $e', 'SystemCleanerOptimizer',
+          stackTrace);
     }
   }
 

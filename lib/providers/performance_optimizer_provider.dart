@@ -1,4 +1,4 @@
-// lib/providers/performance_optimizer_provider.dart v1.4.1
+// lib/providers/performance_optimizer_provider.dart v1.4.2
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -171,7 +171,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
           'PerformanceOptimizerProvider');
     } catch (e, stackTrace) {
       await _logManager.logError('Failed to update performance statistics: $e',
-          'PerformanceOptimizerProvider');
+          'PerformanceOptimizerProvider', stackTrace);
     }
   }
 
@@ -280,7 +280,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to execute suggestion action $action: $e',
-          'PerformanceOptimizerProvider');
+          'PerformanceOptimizerProvider', stackTrace);
     }
   }
 
@@ -320,7 +320,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
           'PerformanceOptimizerProvider');
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to cleanup memory: $e', 'PerformanceOptimizerProvider');
+          'Failed to cleanup memory: $e', 'PerformanceOptimizerProvider', stackTrace);
 
       // 更新状态为优化失败
       _state = _state.copyWith(
@@ -370,7 +370,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
           'PerformanceOptimizerProvider');
     } catch (e, stackTrace) {
       await _logManager.logError(
-          'Failed to optimize system: $e', 'PerformanceOptimizerProvider');
+          'Failed to optimize system: $e', 'PerformanceOptimizerProvider', stackTrace);
 
       // 更新状态为优化失败
       _state = _state.copyWith(

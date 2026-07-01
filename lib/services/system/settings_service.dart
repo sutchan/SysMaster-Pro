@@ -1,4 +1,4 @@
-// lib/services/system/settings_service.dart v1.4.1
+// lib/services/system/settings_service.dart v1.4.2
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -47,7 +47,7 @@ class SettingsService {
         return AppSettings.defaultSettings();
       }
     } catch (e, stackTrace) {
-      await _logManager.logError('加载设置错误: $e', 'SettingsService');
+      await _logManager.logError('加载设置错误: $e', 'SettingsService', stackTrace);
       return AppSettings.defaultSettings();
     }
   }
@@ -65,7 +65,7 @@ class SettingsService {
       await _logManager.logInfo('保存设置成功', 'SettingsService');
       return true;
     } catch (e, stackTrace) {
-      await _logManager.logError('保存设置错误: $e', 'SettingsService');
+      await _logManager.logError('保存设置错误: $e', 'SettingsService', stackTrace);
       return false;
     }
   }
@@ -77,7 +77,7 @@ class SettingsService {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
     } catch (e, stackTrace) {
-      await _logManager.logError('重置设置错误: $e', 'SettingsService');
+      await _logManager.logError('重置设置错误: $e', 'SettingsService', stackTrace);
       return false;
     }
   }
@@ -89,7 +89,7 @@ class SettingsService {
       final file = File(filePath);
       return await file.exists();
     } catch (e, stackTrace) {
-      await _logManager.logError('检查设置文件存在错误: $e', 'SettingsService');
+      await _logManager.logError('检查设置文件存在错误: $e', 'SettingsService', stackTrace);
       return false;
     }
   }
@@ -105,7 +105,7 @@ class SettingsService {
       }
       return 0;
     } catch (e, stackTrace) {
-      await _logManager.logError('获取设置文件大小错误: $e', 'SettingsService');
+      await _logManager.logError('获取设置文件大小错误: $e', 'SettingsService', stackTrace);
       return 0;
     }
   }
