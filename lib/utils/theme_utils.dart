@@ -1,5 +1,6 @@
-// lib/utils/theme_utils.dart v1.4.1
+// lib/utils/theme_utils.dart v1.4.1 → v4.0 (shadcn/ui 令牌桥接)
 import 'package:flutter/material.dart';
+import '../theme/sysmaster_theme.dart';
 
 // 主题模式枚举
 enum AppThemeMode {
@@ -9,130 +10,48 @@ enum AppThemeMode {
 }
 
 // 应用主题配置类
+//
+// 自 v4.0 起，所有颜色 / 字体均以 [SysMasterTheme] 的设计令牌为唯一来源，
+// 与高保真原型 [prototype/prototype.html] 的 shadcn/ui 令牌 1:1 对齐。
+// 旧代码对 [AppTheme.primaryColor] 等静态色的引用无需修改即可获得新配色。
 class AppTheme {
-  // 主色调
-  static const Color primaryColor = Color(0xFF3B82F6);
-  static const Color primaryColorVariant1 = Color(0xFF2563EB);
-  static const Color primaryColorVariant2 = Color(0xFF1D4ED8);
-  // 辅助色
-  static const Color successColor = Color(0xFF10B981);
-  static const Color warningColor = Color(0xFFF59E0B);
-  static const Color errorColor = Color(0xFFEF4444);
-  static const Color infoColor = Color(0xFF3B82F6);
-  // 浅色主题颜色
-  static const Color lightBackgroundColor = Color(0xFFF3F4F6);
-  static const Color lightCardBackgroundColor = Color(0xFFFFFFFF);
-  static const Color lightTextColor = Color(0xFF111827);
-  static const Color lightSecondaryTextColor = Color(0xFF6B7280);
-  static const Color lightBorderColor = Color(0xFFE5E7EB);
-  static const Color lightDisabledColor = Color(0xFFD1D5DB);
-  // 深色主题颜色
-  static const Color darkBackgroundColor = Color(0xFF1F2937);
-  static const Color darkCardBackgroundColor = Color(0xFF374151);
-  static const Color darkTextColor = Color(0xFFF9FAFB);
-  static const Color darkSecondaryTextColor = Color(0xFFD1D5DB);
-  static const Color darkBorderColor = Color(0xFF4B5563);
-  // 字体颜色
-  static const String fontFamily = 'Roboto';
+  // 主色调（取自 light 令牌 primary；变体为其加深版本）
+  static Color get primaryColor => SysMasterTheme.light('primary');
+  static Color get primaryColorVariant1 =>
+      Color.lerp(primaryColor, Colors.black, 0.12)!;
+  static Color get primaryColorVariant2 =>
+      Color.lerp(primaryColor, Colors.black, 0.24)!;
 
-  // 根据主题模式获取对应的主题数据
+  // 语义辅助色（取自 ExtraTokens，浅色基准）
+  static Color get successColor => SysMasterTheme.lightExtra.success;
+  static Color get warningColor => SysMasterTheme.lightExtra.warning;
+  static Color get errorColor => SysMasterTheme.light('destructive');
+  static Color get infoColor => SysMasterTheme.lightExtra.info;
+
+  // 浅色主题颜色
+  static Color get lightBackgroundColor => SysMasterTheme.light('background');
+  static Color get lightCardBackgroundColor => SysMasterTheme.light('card');
+  static Color get lightTextColor => SysMasterTheme.light('foreground');
+  static Color get lightSecondaryTextColor =>
+      SysMasterTheme.light('mutedForeground');
+  static Color get lightBorderColor => SysMasterTheme.light('border');
+  static Color get lightDisabledColor => SysMasterTheme.light('muted');
+
+  // 深色主题颜色
+  static Color get darkBackgroundColor => SysMasterTheme.dark('background');
+  static Color get darkCardBackgroundColor => SysMasterTheme.dark('card');
+  static Color get darkTextColor => SysMasterTheme.dark('foreground');
+  static Color get darkSecondaryTextColor =>
+      SysMasterTheme.dark('mutedForeground');
+  static Color get darkBorderColor => SysMasterTheme.dark('border');
+
+  // 字体（与 SysMasterTokens.fontSans 一致）
+  static String get fontFamily => SysMasterTokens.fontSans;
+
+  // 根据主题模式返回 [SysMasterTheme] 的 [ThemeData]，实现全应用 shadcn/ui 换肤。
   static ThemeData getThemeData(AppThemeMode themeMode) {
-    final isDark = themeMode == AppThemeMode.dark;
-    return ThemeData(
-      // 主题亮度
-      brightness: isDark ? Brightness.dark : Brightness.light,
-      // 主色调
-      primaryColor: primaryColor,
-      primarySwatch: Colors.blue,
-      // 脚手架颜色
-      scaffoldBackgroundColor:
-          isDark ? darkBackgroundColor : lightBackgroundColor,
-      // 卡片背景颜色
-      cardColor: isDark ? darkCardBackgroundColor : lightCardBackgroundColor,
-      // 文字主题颜色
-      textTheme: TextTheme(
-        headlineLarge: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          color: isDark ? darkTextColor : lightTextColor,
-          fontFamily: fontFamily,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w500,
-          color: isDark ? darkTextColor : lightTextColor,
-          fontFamily: fontFamily,
-        ),
-        headlineSmall: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
-          color: isDark ? darkTextColor : lightTextColor,
-          fontFamily: fontFamily,
-        ),
-        bodyLarge: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-          color: isDark ? darkTextColor : lightTextColor,
-          fontFamily: fontFamily,
-          height: 1.6,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-          color: isDark ? darkSecondaryTextColor : lightSecondaryTextColor,
-          fontFamily: fontFamily,
-          height: 1.6,
-        ),
-        bodySmall: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
-          color: isDark ? darkSecondaryTextColor : lightSecondaryTextColor,
-          fontFamily: fontFamily,
-          height: 1.4,
-        ),
-      ),
-      // 按钮样式
-      buttonTheme: ButtonThemeData(
-        buttonColor: primaryColor,
-        textTheme: ButtonTextTheme.primary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ),
-      // 输入框样式
-      inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: BorderSide(
-            color: isDark ? darkBorderColor : lightBorderColor,
-            width: 1,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(
-            color: primaryColor,
-            width: 1,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: BorderSide(
-            color: isDark ? darkBorderColor : lightBorderColor,
-            width: 1,
-          ),
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        hintStyle: TextStyle(
-          color: isDark ? darkSecondaryTextColor : lightSecondaryTextColor,
-        ),
-      ),
-      // 分割线颜色
-      dividerColor: isDark ? darkBorderColor : lightBorderColor,
-      // 应用字体颜色
-      fontFamily: fontFamily,
-      // 视觉密度
-      visualDensity: VisualDensity.adaptivePlatformDensity,
-    );
+    return themeMode == AppThemeMode.dark
+        ? SysMasterTheme.darkTheme
+        : SysMasterTheme.lightTheme;
   }
 }

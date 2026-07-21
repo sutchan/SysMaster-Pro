@@ -1,0 +1,68 @@
+# Design System 规范
+
+**feature**: design-system
+**原型屏幕**: `screen-components`
+**Flutter 文件**: 主题 `lib/providers/settings_provider.dart`；令牌扩展建议 `lib/theme/sys_master_tokens.dart`（新建）；自检页建议 `lib/screens/design_system_screen.dart`（新建）
+**依赖**: `docs/design/design_system.md`、`docs/design/component_library.md`、`docs/design/interaction_standards.md`
+
+## Requirements
+
+### Requirement: 设计令牌集中管理
+系统应以 `ThemeExtension`（建议 `SysMasterTokens`）集中管理所有设计令牌，禁止在组件中硬编码颜色/字号。所有色值使用 HSL 三元组，与 `prototype.html` `:root` 1:1 对齐。
+
+#### Scenario: 取色不硬编码
+- **Given** 任意 UI 组件需要主色
+- **When** 组件渲染时
+- **Then** 通过 `Theme.of(context).extension<SysMasterTokens>()!.primary` 取色，而非 `Colors.blue` 等字面量
+
+#### Scenario: 透明度叠加
+- **Given** 需要"主色选中态背景"
+- **When** 绘制选中态
+- **Then** 使用 `primary.withOpacity(0.10)`，对应原型 `hsl(var(--primary) /.10)`
+
+### Requirement: 深色模式切换
+应通过根属性/Provider 实例切换亮暗主题，组件代码零改动。
+
+#### Scenario: 切换主题
+- **Given** 用户在设置中切换主题
+- **When** `SettingsProvider` 更新 `themeMode`
+- **Then** 全局令牌切换为 light/dark 实例，所有组件自动重绘，无需条件分支
+
+#### Scenario: 暗色对比度
+- **Given** 处于暗色模式
+- **When** 渲染 `muted-foreground` 文本（14px 正文）
+- **Then** 对比度满足 WCAG 2.1 AA（不足时提升 L 值）
+
+### Requirement: 强语义色约束
+单个页面强语义色（Primary/Success/Warning/Destructive）合计不超过 3 种。
+
+#### Scenario: 仪表盘配色
+- **Given** 仪表盘首屏
+- **When** 渲染指标卡
+- **Then** 仅使用 Primary + Success；仅当 C 盘占用 >75% 时追加 Warning，总数 ≤3
+
+### Requirement: 组件可访问性基线
+所有交互组件必须遵循统一可访问性基线。
+
+#### Scenario: 焦点环
+- **Given** 用户 Tab 聚焦按钮/输入框
+- **When** 元素获得焦点
+- **Then** 显示 3px `ring` 焦点环（`focus-visible`）
+
+#### Scenario: 最小点击区
+- **Given** 触控/小屏环境
+- **When** 渲染图标按钮
+- **Then** 点击区 ≥ 44×44px（以 padding 撑开）
+
+### Requirement: 动效与降级
+动效时长遵循统一表，并在 `prefers-reduced-motion` 下降级。
+
+#### Scenario: 页面进入动效
+- **Given** 切换到新屏幕
+- **When** 屏幕进入
+- **Then** 触发 `fade-in`（300–400ms，opacity 0→1 + translateY 6px→0）
+
+#### Scenario: 减少动效偏好
+- **Given** 系统开启"减少动态效果"
+- **When** 任意动效触发
+- **Then** 时长降级至 ~0ms，保留布局与语义不变
