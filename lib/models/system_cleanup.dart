@@ -1,4 +1,4 @@
-// lib/models/system_cleanup.dart v1.4.1
+// lib/models/system_cleanup.dart v1.5.0
 
 // 垃圾文件类型枚举
 enum JunkType {

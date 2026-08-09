@@ -1,4 +1,4 @@
-// lib/screens/performance_optimizer_screen.dart v1.4.1
+// lib/screens/performance_optimizer_screen.dart v1.5.0
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

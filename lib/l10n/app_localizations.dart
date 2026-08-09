@@ -1,4 +1,4 @@
-// lib/l10n/app_localizations.dart v1.4.1
+// lib/l10n/app_localizations.dart v1.5.0
 import 'package:flutter/material.dart';
 
 class AppLocalizations {
@@ -77,6 +77,9 @@ class AppLocalizations {
   String get disk => _getString('disk');
   String get network => _getString('network');
   String get gpu => _getString('gpu');
+  String get used => _getString('used');
+  String get free => _getString('free');
+  String get total => _getString('total');
 
   String get start => _getString('start');
   String get stop => _getString('stop');
@@ -115,6 +118,10 @@ class AppLocalizations {
   String get oneClickOptimize => _getString('oneClickOptimize');
   String get viewDetails => _getString('viewDetails');
   String get systemHealth => _getString('systemHealth');
+  String get temperature => _getString('temperature');
+  String get optimizationSuggestions => _getString('optimizationSuggestions');
+  String get memoryOptimizationTip => _getString('memoryOptimizationTip');
+  String get connections => _getString('connections');
 
   static const Map<String, String> _enStrings = {
     'appName': 'SysMaster-Pro',
@@ -141,6 +148,9 @@ class AppLocalizations {
     'disk': 'Disk',
     'network': 'Network',
     'gpu': 'GPU',
+    'used': 'Used',
+    'free': 'Free',
+    'total': 'Total',
     'start': 'Start',
     'stop': 'Stop',
     'restart': 'Restart',
@@ -173,6 +183,11 @@ class AppLocalizations {
     'oneClickOptimize': 'One-Click Optimize',
     'viewDetails': 'View Details',
     'systemHealth': 'System Health',
+    'temperature': 'Temp',
+    'optimizationSuggestions': 'Optimization Suggestions',
+    'memoryOptimizationTip':
+        'Close unused applications and clear browser caches to free memory.',
+    'connections': 'Connections',
   };
 
   static const Map<String, String> _zhStrings = {
@@ -200,6 +215,9 @@ class AppLocalizations {
     'disk': '磁盘',
     'network': '网络',
     'gpu': '显卡',
+    'used': '已用',
+    'free': '可用',
+    'total': '总计',
     'start': '启动',
     'stop': '停止',
     'restart': '重启',
@@ -232,6 +250,10 @@ class AppLocalizations {
     'oneClickOptimize': '一键优化',
     'viewDetails': '查看详情',
     'systemHealth': '系统健康',
+    'temperature': '温度',
+    'optimizationSuggestions': '优化建议',
+    'memoryOptimizationTip': '关闭不使用的程序并清理浏览器缓存以释放内存。',
+    'connections': '连接',
   };
 
   static const Map<String, String> _zhTWStrings = _zhStrings;

@@ -1,4 +1,4 @@
-// lib/providers/startup_manager_provider.dart v1.4.1
+// lib/providers/startup_manager_provider.dart v1.5.0
 import 'package:flutter/foundation.dart';
 
 // 简化的启动管理提供器

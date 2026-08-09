@@ -1,0 +1,32 @@
+# 变更日志 (Changelog)
+
+本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
+
+## [1.5.0] - 2026-08-10
+
+### 修复 (fix)
+- 修复 5 个导航页面无限递归导致的崩溃：性能监控、内存优化、磁盘管理、网络监控、系统优化
+- 修复多语言切换不生效问题：`MaterialApp` 未挂载 `localizationsDelegates`/`supportedLocales` 且未绑定 `settings.language` 到 `locale`
+- 修复性能监控页 `Stream` 订阅未在 `dispose` 中取消导致的内存泄漏
+
+### 新增 (feat)
+- 性能监控页实时展示 CPU/内存/磁盘/网络/GPU 五项指标，支持启停监控
+- 磁盘管理页展示各磁盘占用率与容量明细
+- 内存优化页展示内存占用并给出优化建议
+- 网络监控页展示实时网速、流量统计与活动连接列表
+- 系统优化页支持逐项与一键优化操作
+- i18n 新增 `used`/`free`/`total`/`temperature`/`optimizationSuggestions`/`memoryOptimizationTip`/`connections` 翻译 key
+
+### 优化 (perf)
+- 进程管理 PID 校验与命令执行使用参数数组，避免命令注入
+- 资源释放规范化，降低内存泄漏风险
+
+### 文档 (docs)
+- 更新 README 版本、新增多语言切换说明
+- 统一所有源代码文件头版本号至 v1.5.0
+
+---
+
+## [1.4.1] - 2026-06-08
+
+- 稳定版基线，包含系统监控、清理、进程管理、网络监控、系统优化与计划任务等核心功能

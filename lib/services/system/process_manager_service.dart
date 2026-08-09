@@ -1,4 +1,4 @@
-// lib/services/system/process_manager_service.dart v1.4.1
+// lib/services/system/process_manager_service.dart v1.5.0
 
 import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';

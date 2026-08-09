@@ -1,4 +1,4 @@
-// lib/modules/system_info_monitor.dart v1.4.1
+// lib/modules/system_info_monitor.dart v1.5.0
 import 'dart:async';
 import 'dart:io';
 import '../models/system_info.dart';

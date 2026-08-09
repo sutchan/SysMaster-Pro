@@ -1,4 +1,4 @@
-// lib/main.dart v1.4.1
+// lib/main.dart v1.5.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/startup_manager_provider.dart';
@@ -22,6 +22,7 @@ import 'screens/settings_screen.dart';
 import 'screens/startup_manager_screen.dart';
 import 'screens/system_optimization_screen.dart';
 import 'utils/theme_utils.dart';
+import 'l10n/app_localizations.dart';
 import 'widgets/main_layout.dart';
 
 void main() async {
@@ -62,12 +63,17 @@ class MyApp extends StatelessWidget {
               appThemeMode = ThemeMode.system;
               break;
           }
+          final language = settingsProvider.settings.language;
+          final locale = language.isEmpty ? const Locale('zh') : Locale(language);
           return MaterialApp(
             title: 'SysMaster-Pro',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.getThemeData(AppThemeMode.light),
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
             themeMode: appThemeMode,
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: const MainScreen(),
           );
         },

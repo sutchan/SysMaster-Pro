@@ -1,4 +1,4 @@
-// lib/modules/scheduled_task_manager.dart v1.4.1
+// lib/modules/scheduled_task_manager.dart v1.5.0
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

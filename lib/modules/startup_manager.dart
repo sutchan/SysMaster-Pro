@@ -1,4 +1,4 @@
-// lib/modules/startup_manager.dart v1.4.1
+// lib/modules/startup_manager.dart v1.5.0
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart' as sys_opt;

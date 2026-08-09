@@ -1,4 +1,4 @@
-// lib/providers/settings_provider.dart v1.4.1
+// lib/providers/settings_provider.dart v1.5.0
 import 'package:flutter/foundation.dart';
 import '../models/settings.dart';
 import '../services/system/settings_service.dart';

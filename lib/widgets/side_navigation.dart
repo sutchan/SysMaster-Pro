@@ -1,4 +1,4 @@
-// lib/widgets/side_navigation.dart v1.4.1
+// lib/widgets/side_navigation.dart v1.5.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/theme_utils.dart';

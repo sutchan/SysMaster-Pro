@@ -1,4 +1,4 @@
-// lib/modules/performance_monitor.dart v1.4.1
+// lib/modules/performance_monitor.dart v1.5.0
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

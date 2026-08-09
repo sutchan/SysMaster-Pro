@@ -1,4 +1,4 @@
-// lib/services/system/settings_service.dart v1.4.1
+// lib/services/system/settings_service.dart v1.5.0
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
