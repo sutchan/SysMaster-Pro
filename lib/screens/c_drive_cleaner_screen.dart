@@ -1,8 +1,9 @@
-// lib/screens/c_drive_cleaner_screen.dart v1.5.1
+// lib/screens/c_drive_cleaner_screen.dart v1.5.2
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/file/c_drive_cleaner_service.dart';
 import '../models/system_cleanup.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class CDriveCleanerScreen extends StatefulWidget {
   const CDriveCleanerScreen({super.key});
@@ -91,9 +92,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
         _scanResult = result;
       });
     } catch (e, stackTrace) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('扫描失败: $e')),
-      );
+      SysToast.show(context, '扫描失败: $e', type: SysToastType.error);
     } finally {
       progressTimer.cancel();
       setState(() {
@@ -106,9 +105,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   // 开始清理
   Future<void> _startCleanup() async {
     if (_scanResult == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请先扫描 C 盘')),
-      );
+      SysToast.show(context, '请先扫描 C 盘', type: SysToastType.error);
       return;
     }
     
@@ -148,16 +145,11 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       await _getCDriveUsage();
       
       // 显示清理结果
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('清理完成！释放了 ${result.freedSpaceString} 空间'),
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      SysToast.show(
+          context, '清理完成！释放了 ${result.freedSpaceString} 空间',
+          type: SysToastType.success);
     } catch (e, stackTrace) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('清理失败: $e')),
-      );
+      SysToast.show(context, '清理失败: $e', type: SysToastType.error);
     } finally {
       setState(() {
         _isCleaning = false;
@@ -176,9 +168,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   // 显示大文件选择对话框
   void _showLargeFilesDialog() {
     if (_scanResult?.largeFiles.isEmpty ?? true) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('未发现大文件')),
-      );
+      SysToast.show(context, '未发现大文件', type: SysToastType.error);
       return;
     }
     
@@ -231,9 +221,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   // 显示重复文件选择对话框
   void _showDuplicateFilesDialog() {
     if (_scanResult?.duplicateFiles.isEmpty ?? true) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('未发现重复文件')),
-      );
+      SysToast.show(context, '未发现重复文件', type: SysToastType.error);
       return;
     }
     
@@ -349,20 +337,14 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   // C 盘使用情况
   Widget _buildCDriveUsageSection() {
     if (_cDriveUsage == null) {
-      return const Card(
-        child: Padding(
-          padding: EdgeInsets.all(16.0),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      );
+      return const Center(child: SysSkeleton());
     }
     
     final usedPercentage = _cDriveUsage!.totalSize > 0 
         ? (_cDriveUsage!.usedSize / _cDriveUsage!.totalSize) * 100 
         : 0;
     
-    return Card(
-      elevation: 4,
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -373,10 +355,8 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            LinearProgressIndicator(
+            SysProgress(
               value: usedPercentage / 100,
-              backgroundColor: Colors.grey.shade200,
-              color: usedPercentage > 80 ? Colors.red : Colors.blue,
             ),
             const SizedBox(height: 10),
             Row(
@@ -396,8 +376,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   
   // 扫描部分
   Widget _buildScanSection() {
-    return Card(
-      elevation: 4,
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -413,21 +392,17 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
             if (_isScanning)
               Column(
                 children: [
-                  LinearProgressIndicator(value: _scanProgress),
+                  SysProgress(value: _scanProgress),
                   const SizedBox(height: 10),
                   Text('正在扫描... ${(_scanProgress * 100).toStringAsFixed(0)}%'),
                 ],
               )
             else
               Center(
-                child: ElevatedButton.icon(
+                child: SysButton(
                   onPressed: _startScan,
-                  icon: const Icon(Icons.search),
-                  label: const Text('开始扫描 C 盘'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade600,
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                  ),
+                  leadingIcon: const Icon(Icons.search),
+                  label: '开始扫描 C 盘',
                 ),
               ),
           ],
@@ -440,8 +415,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   Widget _buildScanResultsSection() {
     final result = _scanResult!;
     
-    return Card(
-      elevation: 4,
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -517,8 +491,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   
   // 清理选项
   Widget _buildCleanupOptionsSection() {
-    return Card(
-      elevation: 4,
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -593,8 +566,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   
   // 清理部分
   Widget _buildCleanupSection() {
-    return Card(
-      elevation: 4,
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -611,21 +583,18 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
             if (_isCleaning)
               Column(
                 children: [
-                  LinearProgressIndicator(value: _cleanProgress),
+                  SysProgress(value: _cleanProgress),
                   const SizedBox(height: 10),
                   Text('正在清理... ${(_cleanProgress * 100).toStringAsFixed(0)}%'),
                 ],
               )
             else
               Center(
-                child: ElevatedButton.icon(
+                child: SysButton(
                   onPressed: _startCleanup,
-                  icon: const Icon(Icons.delete),
-                  label: const Text('开始清理'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade600,
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                  ),
+                  leadingIcon: const Icon(Icons.delete),
+                  label: '开始清理',
+                  variant: SysButtonVariant.destructive,
                 ),
               ),
           ],
@@ -638,8 +607,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   Widget _buildCleanupResultsSection() {
     final result = _cleanupResult!;
     
-    return Card(
-      elevation: 4,
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

@@ -1,4 +1,4 @@
-# 项目定义
+wan'shanwanshan# 项目定义
 
 ## 项目概览
 
@@ -7,9 +7,9 @@ SysMaster-Pro 是一个专门用于 Windows 系统的专业性能和代码优化
 ## 技术栈
 
 - **开发框架**: Flutter 3.x
-- **开发语言**: Dart
+- **开发语言**: Dart 3.x
 - **目标平台**: Windows 10/11
-- **状态管理**: Provider/Riverpod
+- **状态管理**: Provider（未使用 Riverpod）
 - **UI 设计**: Material Design 3
 
 ## 目录结构规范
@@ -18,26 +18,26 @@ SysMaster-Pro 是一个专门用于 Windows 系统的专业性能和代码优化
 
 ```
 ├── assets/           # 资源目录
-│   ├── icons/        # 图标资源
-│   └── images/       # 图片资源
+│   └── fonts/        # 字体资源
 ├── build/            # 构建输出目录
 ├── dist/             # 发布产物目录
-├── openspec/         # 项目规范文档
+├── data/             # 数据快照（posts/list/metadata 等）
+├── docs/             # 项目文档
 ├── lib/              # 主要源代码
 │   ├── main.dart     # 应用入口
+│   ├── l10n/         # 国际化资源（app_*.arb）
 │   ├── models/       # 数据类型
-│   ├── modules/      # 功能模块
-│   ├── pages/        # 页面组件
+│   ├── modules/      # 业务模块（纯逻辑）
 │   ├── providers/    # 状态管理
-│   ├── screens/      # 完整页面
-│   ├── services/     # 服务层
+│   ├── screens/      # 完整页面（UI）
+│   │   └── settings/ # 设置页子组件
+│   ├── services/     # 服务层（file/memory/network/system）
+│   ├── theme/        # 主题配置
 │   ├── utils/        # 工具类
 │   └── widgets/      # 通用组件
-├── public/           # 公共资源
-├── src/              # 辅助源代码
+├── openspec/         # 项目规范文档
+├── scripts/          # 运维脚本
 └── test/             # 测试代码
-    ├── integration/  # 集成测试
-    └── modules/      # 模块测试
 ```
 
 ### 目录使用规则
@@ -53,7 +53,7 @@ SysMaster-Pro 是一个专门用于 Windows 系统的专业性能和代码优化
 
 ### 文件命名
 
-- 文件名使用小写驼峰命名法（lowerCamelCase），例如：`performanceMonitor.dart`、`systemCleanup.dart`
+- 文件名使用小写蛇形命名法（snake_case），符合 Dart 官方规范，例如：`performance_monitor.dart`、`system_cleanup.dart`
 
 ### 类名命名
 
@@ -98,7 +98,7 @@ SysMaster-Pro 是一个专门用于 Windows 系统的专业性能和代码优化
 
 ### 状态管理
 
-- 优先使用 Provider 进行状态管理
+- 使用 Provider 进行状态管理（未采用 Riverpod）
 - 状态应合理分层，避免全局状态滥用
 - 状态更新应遵循不可变原则
 

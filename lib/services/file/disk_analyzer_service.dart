@@ -1,4 +1,4 @@
-// lib/services/file/disk_analyzer_service.dart v1.5.1
+// lib/services/file/disk_analyzer_service.dart v1.5.2
 
 import '../../models/disk_info.dart';
 import './disk_analyzer_core.dart';

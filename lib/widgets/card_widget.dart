@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'card.dart';
 
-/// 卡片组件（向后兼容 v1.5.1 构造参数）。
+/// 卡片组件（向后兼容 v1.5.2 构造参数）。
 ///
 /// v4.0 起内部委托给 [SysCard]，自动获得 shadcn/ui 令牌样式
 /// （0 阴影 + 1px 描边 + token 圆角），无需调用方改动。

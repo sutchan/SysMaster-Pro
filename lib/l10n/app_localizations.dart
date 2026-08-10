@@ -1,5 +1,6 @@
-// lib/l10n/app_localizations.dart v1.5.1
+// lib/l10n/app_localizations.dart v1.5.2
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 class AppLocalizations {
   final Locale locale;
@@ -12,6 +13,12 @@ class AppLocalizations {
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
       _AppLocalizationsDelegate();
+
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = [
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   static const List<Locale> supportedLocales = [
     Locale('en', 'US'),
@@ -123,7 +130,7 @@ class AppLocalizations {
   String get memoryOptimizationTip => _getString('memoryOptimizationTip');
   String get connections => _getString('connections');
 
-  // 进程管理模块文案（v1.6.0）
+  // 进程管理模块文案（v1.5.2）
   String get processManagerTitle => _getString('processManagerTitle');
   String get searchProcess => _getString('searchProcess');
   String get colName => _getString('colName');

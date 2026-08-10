@@ -1,9 +1,9 @@
 # SysMaster-Pro OpenSpec 指南
 
-**文档版本**: 1.1.0
-**更新日期**: 2026-01-07 15:56
+**文档版本**: 1.5.0
+**更新日期**: 2026-08-10
 **作者**: Sut
-**对应应用版本**: 1.0.13
+**对应应用版本**: 1.5.0
 
 ## 1. 项目简介
 
@@ -26,75 +26,96 @@ SysMaster-Pro 是一个专注于 Windows 系统的专业性能和代码优化工
 
 ## 3. 目录结构
 
-### 3.1 规范文件 (specs/)
+### 3.1 规范文件
 
 SysMaster-Pro 项目文档是关于 SysMaster-Pro 系统的全面参考资料，包括开发指南、系统架构、功能规范、技术文档、安装部署、用户指南、测试文档和运维文档等。
 
 #### 规范目录结构
 
+- **项目总览**
+  - [项目定义和规范](project.md) - 项目定义和规范
+  - [技术栈](tech_stack.md) - 技术栈与依赖说明
+  - [更新日志](CHANGELOG.md) - 项目更新日志
+  - [文档格式规范](文档格式规范.md) - 文档编写格式规范
+
 - **系统架构**
-  - [系统架构](specs/architecture/spec.md) - 系统整体架构设计
+  - [系统架构](architecture/spec.md) - 系统整体架构设计
+  - [项目架构规范](项目架构规范.md) - 架构分层规范
+  - [模块详细设计规范](模块详细设计规范.md) - 模块设计细则
 
 - **开发文档**
-  - [开发指南](specs/development/spec.md) - 开发流程和规范
-  - [UI 规范](specs/development/ui_specification.md) - 用户界面设计规范
-  - [Windows 应用构建规范](specs/development/windows_app_build_spec.md) - Windows 平台构建指南
-  - [开发者指南](specs/development/developer-guide.md) - 开发者使用指南
-  - [架构设计](specs/development/architecturedesign.md) - 详细架构设计
-
-- **文档规范**
-  - [文档规范](specs/documentation/spec.md) - 文档编写规范
+  - [开发指南](development/spec.md) - 开发流程和规范
+  - [开发规范](development/开发规范.md) - 编码与协作规范
+  - [UI 规范](development/ui_specification.md) - 用户界面设计规范
+  - [Windows 应用构建规范](development/windows_app_build_spec.md) - Windows 平台构建指南
+  - [开发者指南](development/developer-guide.md) - 开发者使用指南
+  - [架构设计](development/架构设计.md) - 详细架构设计
+  - [VS2026 支持](development/VS2026_SUPPORT.md) / [Flutter VS2026 升级](development/UPGRADE_FLUTTER_VS2026.md)
 
 - **功能模块**
-  - [功能模块概述](specs/features/spec.md) - 功能模块总览
-  - [Windows 应用构建](specs/features/windows_app_build.md) - Windows 应用构建说明
-  - [内存清理模块](specs/features/memory_cleanup_module.md) - 内存清理功能规范
-  - [启动项管理模块](specs/features/startup_management_module.md) - 启动项管理功能规范
-  - [定时任务模块](specs/features/scheduled_tasks_module.md) - 定时任务功能规范
-  - [性能监控模块](specs/features/performance_monitoring_module.md) - 性能监控功能规范
-  - [日志管理模块](specs/features/log_management_module.md) - 日志管理功能规范
-  - [磁盘空间分析模块](specs/features/disk_space_analysis_module.md) - 磁盘空间分析功能规范
-  - [系统优化模块](specs/features/system_optimization_module.md) - 系统优化功能规范
-  - [系统信息监控模块](specs/features/system_info_monitoring_module.md) - 系统信息监控功能规范
-  - [系统清理模块](specs/features/system_cleanup_module.md) - 系统清理功能规范
-  - [维护任务模块](specs/features/maintenance_tasks_module.md) - 维护任务功能规范
-  - [维护结果模块](specs/features/maintenance_results_module.md) - 维护结果管理功能规范
-  - [网络监控模块](specs/features/network_monitoring_module.md) - 网络监控功能规范
-  - [进程管理模块](specs/features/process_management_module.md) - 进程管理功能规范
+  - [功能模块概述](features/spec.md) - 功能模块总览
+  - [内存清理模块](features/内存清理模块.md)
+  - [启动项管理模块](features/启动项管理模块.md)
+  - [计划任务模块](features/计划任务模块.md)（含原定时任务模块，已合并）
+  - [性能监控模块](features/性能监控模块.md)
+  - [日志管理模块](features/日志管理模块.md)
+  - [磁盘空间分析模块](features/磁盘空间分析模块.md)
+  - [系统优化模块](features/系统优化模块.md)
+  - [系统信息监控模块](features/系统信息监控模块.md)
+  - [系统清理模块](features/系统清理模块.md)
+  - [维护任务模块](features/维护任务模块.md)
+  - [维护结果模块](features/维护结果模块.md)
+  - [网络监控模块](features/网络监控模块.md)
+  - [进程管理模块](features/进程管理模块.md)
+  - [设置模块](features/设置模块.md)
 
 - **安装部署**
-  - [安装部署](specs/installation/spec.md) - 安装部署总览
-  - [安装说明](specs/installation/installation_instructions.md) - 系统安装说明
-  - [配置指南](specs/installation/configuration_guide.md) - 系统配置指南
+  - [安装部署](installation/spec.md) - 安装部署总览
+  - [安装说明](installation/安装说明.md) - 系统安装说明
+  - [配置指南](installation/配置指南.md) - 系统配置指南
 
 - **运维文档**
-  - [运维文档](specs/operations/spec.md) - 运维文档总览
-  - [性能优化指南](specs/operations/performance_optimization_guide.md) - 性能优化建议
-  - [故障排查指南](specs/operations/troubleshooting_guide.md) - 故障排查步骤
-  - [日常维护指南](specs/operations/daily_maintenance_guide.md) - 日常维护建议
-  - [版本恢复指南](specs/operations/version_recovery_guide.md) - 版本恢复操作
-  - [系统监控指南](specs/operations/system_monitoring_guide.md) - 系统监控方法
+  - [运维文档](operations/spec.md) - 运维文档总览
+  - [性能优化指南](operations/性能优化指南.md)
+  - [故障排查指南](operations/故障排查指南.md)
+  - [日常维护指南](operations/日常维护指南.md)
+  - [版本恢复指南](operations/版本恢复指南.md)
+  - [系统监控指南](operations/系统监控指南.md)
+
+- **技术文档**
+  - [技术总览](technical/spec.md) - 技术文档总览
+  - [安全设计](technical/安全设计.md)
+  - [开发环境搭建](technical/开发环境搭建.md)
+  - [数据存储与访问](technical/数据存储与访问.md)
+  - [测试策略与方法](technical/测试策略与方法.md)
 
 - **测试文档**
-  - [测试文档](specs/testing/spec.md) - 测试文档总览
-  - [功能测试指南](specs/testing/functional_testing_guide.md) - 功能测试方法
-  - [单元测试指南](specs/testing/unit_testing_guide.md) - 单元测试规范
-  - [性能测试指南](specs/testing/performance_testing_guide.md) - 性能测试方法
-  - [测试执行流程](specs/testing/test_execution_flow.md) - 测试执行流程
-  - [测试用例设计](specs/testing/test_case_design.md) - 测试用例编写规范
-  - [测试报告模板](specs/testing/test_report_template.md) - 测试报告格式
-  - [集成测试指南](specs/testing/integration_testing_guide.md) - 集成测试方法
+  - [测试文档](testing/spec.md) - 测试文档总览
+  - [功能测试指南](testing/功能测试指南.md)
+  - [单元测试指南](testing/单元测试指南.md)
+  - [性能测试指南](testing/性能测试指南.md)
+  - [测试执行流程](testing/测试执行流程.md)
+  - [测试用例设计](testing/测试用例设计.md)
+  - [集成测试指南](testing/集成测试指南.md)
 
 - **用户指南**
-  - [用户指南](specs/user-guide/spec.md) - 用户指南总览
-  - [使用技巧](specs/user-guide/usage_tips.md) - 系统使用技巧
-  - [常见问题](specs/user-guide/common_issues.md) - 常见问题解答
-  - [操作指南](specs/user-guide/operation_guide.md) - 系统操作步骤
+  - [用户指南总览](user-guide/spec.md)
+  - [使用指南](user-guide/user_guide.md)
+  - [使用技巧](user-guide/使用技巧.md)
+  - [常见问题](user-guide/常见问题.md)
+  - [操作指南](user-guide/操作指南.md)
 
 #### 其他文档
 
-- [CHANGELOG](specs/CHANGELOG.md) - 版本更新日志
-- [文档格式规范](specs/documentation_format_specification.md) - 文档编写格式规范
+- [CHANGELOG](CHANGELOG.md) - 版本更新日志
+- [文档格式规范](文档格式规范.md) - 文档编写格式规范
+- [UI 组件设计规范](UI组件设计规范.md)
+- [命名与代码风格规范](命名与代码风格规范.md)
+- [测试规范](测试规范.md)
+- [国际化(L10n)规范](国际化(L10n)规范.md)
+- [数据模型与状态管理规范](数据模型与状态管理规范.md)
+- [错误处理与日志规范](错误处理与日志规范.md)
+- [代码审查清单](代码审查清单.md)
 
 ### 3.2 变更管理 (changes/)
 

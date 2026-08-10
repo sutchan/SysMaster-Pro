@@ -2,6 +2,19 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.5.2] - 2026-08-10
+
+### 修复 (fix)
+- 进程管理页接入真实数据源：修复 `ProcessManagerService.getProcesses()` 模拟模式返回空列表导致页面无内容
+- 进程管理页从占位空壳补全为完整功能：加载/空/错误/数据四态、搜索、排序、终止二次确认
+
+### 优化 (refactor)
+- 对齐 shadcn/ui 组件库：磁盘管理、性能监控、系统优化、进程管理四个页面迁移至
+  `lib/widgets`（SysCard/SysMetricCard/SysProgress/SysBadge/SysButton/SysToast/SysSkeleton）
+- 补齐各页加载骨架、空状态与错误重试交互，统一反馈与错误态标准
+
+---
+
 ## [1.5.1] - 2026-08-10
 
 ### 修复 (fix)

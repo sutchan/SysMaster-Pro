@@ -1,9 +1,9 @@
 # Windows 应用构建规范
 
-**文件版本**: 1.1.0
-**更新日期**: 2026-01-07 16:33
+**文件版本**: 1.5.0
+**更新日期**: 2026-08-10
 **作者**: Sut
-**对应应用版本**: 1.0.13
+**对应应用版本**: 1.5.0
 
 ## 1. 构建环境准备
 
@@ -37,8 +37,8 @@
 
 ```yaml
 name: sysmaster_pro
-description: A professional Windows system optimization tool
-version: 1.0.13
+description: Windows系统专业性能优化工具
+version: 1.5.0
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -46,14 +46,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  provider: ^6.0.5
-  fl_chart: ^0.65.0
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.0
+  intl: ^0.20.2
+  shared_preferences: ^2.2.2
+  fl_chart: ^0.69.0
   process_run: ^1.2.4
   system_info2: ^4.0.0
   path_provider: ^2.1.0
   file: ^7.0.0
-  window_manager: ^0.3.8
+  window_manager: ^0.4.2
   logging: ^1.1.1
+  url_launcher: ^6.2.0
+  dio: ^5.4.0
+  sqlite3: ^2.4.0
 
 dev_dependencies:
   flutter_test:

@@ -1,8 +1,9 @@
-// lib/screens/memory_optimizer_screen.dart v1.5.1
+// lib/screens/memory_optimizer_screen.dart v1.5.2
 
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 /// 内存优化页面
 /// 展示当前内存使用概况，提供优化建议说明
@@ -63,13 +64,13 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: SysSkeleton())
           : _error != null
-              ? Center(child: Text('${loc.error}: $_error'))
+              ? Center(child: SysCard(child: Text('${loc.error}: $_error')))
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Card(
+                    SysCard(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -80,7 +81,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                             const SizedBox(height: 8),
-                            LinearProgressIndicator(
+                            SysProgress(
                               value: (_memoryUsage ?? 0) / 100,
                             ),
                             const SizedBox(height: 8),
@@ -94,7 +95,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Card(
+                    SysCard(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(

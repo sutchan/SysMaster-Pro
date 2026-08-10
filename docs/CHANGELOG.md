@@ -1,5 +1,26 @@
 # 文件更新日志
 
+## 1.6.0 (2026-08-10)
+**主要更新**：
+- 完善进程管理模块：实现完整 ProcessManagerScreen（进程列表、搜索、排序、统计、操作菜单）
+- 将 ProcessManagerService.getProcesses 由模拟数据改为 PowerShell Get-Process 真实采集（CPU/内存/用户/状态）
+- 修复 setProcessPriority 使用不存在的 Set-ProcessPriority cmdlet，改用 PriorityClass 赋值
+- 实现 suspendProcess/resumeProcess 真实线程挂起/恢复（kernel32 SuspendThread/ResumeThread）
+- 提取对话框组件至 process_manager_parts.dart，主界面文件符合 200 行拆分规则
+- 补充进程管理模块多语言文案（en/zh 及 zh_TW 回退）
+- 修复启动项管理 enableStartupItem 此前为占位空实现（仅 log 返回 true），现真实写回注册表 Run 键（配合禁用缓存恢复路径）
+- 激活占位的 StartupManagerProvider，使其真实对接 StartupManager 采集与切换启动项
+
+## 1.5.0 (2026-08-10)
+**主要更新**：
+- 完善项目文档体系，统一各文档头部版本号至 v1.5.0，消除文档与代码版本（pubspec.yaml）不一致
+- 修正 tech_stack.md 依赖版本事实错误（fl_chart ^0.69.0、url_launcher ^6.2.0、shared_preferences ^2.2.2）
+- 修正 technical/spec.md 技术栈表（移除未使用的 http/Riverpod，统一 window_manager/fl_chart 版本）
+- 修正 features/spec.md 模块列表：去重"定时任务/计划任务"，补全仪表盘、关于、C盘清理、清理历史等真实模块
+- 修正 features/计划任务模块.md：明确任务为本地 JSON 存储（非 Windows 任务计划程序），标注 executeTask 为占位实现
+- 修正 project.md 目录结构与文件命名规范（lib/screens、snake_case 命名）
+- 重写损坏文档 installation/spec.md、operations/spec.md、testing/spec.md（修复 GBK 乱码并修正过时内容）
+
 ## 1.4.1 (2026-06-08)
 **主要更新**：
 - 代码审查与优化，修复潜在的语法错误和性能问题

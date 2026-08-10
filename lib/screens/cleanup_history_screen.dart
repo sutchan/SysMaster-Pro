@@ -1,9 +1,10 @@
-// lib/screens/cleanup_history_screen.dart v1.5.1
+// lib/screens/cleanup_history_screen.dart v1.5.2
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/file/cleanup_history_service.dart';
 import '../../models/cleanup_history.dart';
+import '../../widgets/sysmaster_widgets.dart';
 
 class CleanupHistoryScreen extends StatefulWidget {
   const CleanupHistoryScreen({super.key});
@@ -119,7 +120,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
 
   Widget _buildBody(bool isDark) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SysSkeleton());
     }
 
     if (_errorMessage != null) {
@@ -140,10 +141,10 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton.icon(
+            SysButton(
               onPressed: _loadCleanupHistory,
-              icon: const Icon(Icons.refresh),
-              label: const Text('重试'),
+              leadingIcon: const Icon(Icons.refresh),
+              label: '重试',
             ),
           ],
         ),
@@ -213,13 +214,14 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
   }
 
   Widget _buildCleanupHistoryCard(CleanupHistory history, bool isDark) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SysCard(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Row(
               children: [
                 Container(

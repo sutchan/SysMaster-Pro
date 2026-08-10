@@ -1,14 +1,39 @@
-// lib/providers/startup_manager_provider.dart v1.5.1
+// lib/providers/startup_manager_provider.dart v1.5.2
 import 'package:flutter/foundation.dart';
+import '../modules/startup_manager.dart';
+import '../models/system_optimization.dart' as sys_opt;
 
-// 简化的启动管理提供器
+// 启动项管理提供器：对接底层 StartupManager 真实采集注册表启动项
 class StartupManagerProvider extends ChangeNotifier {
-  // 简化实现，仅提供基本功能
-  List<String> startupApps = [];
+  final StartupManager _manager = StartupManager();
+
+  List<sys_opt.StartupApp> startupApps = [];
+  bool isLoading = false;
+  String errorMessage = '';
+
   Future<void> loadStartupApps() async {
-    // 简化实现，不实际加载启动项
-    startupApps = [];
+    isLoading = true;
+    errorMessage = '';
     notifyListeners();
+    try {
+      startupApps = await _manager.getStartupItems();
+    } catch (e) {
+      errorMessage = e.toString();
+      startupApps = [];
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> toggleStartupItem(String itemId, bool enabled) async {
+    final success = enabled
+        ? await _manager.enableStartupItem(itemId)
+        : await _manager.disableStartupItem(itemId);
+    if (success) {
+      await loadStartupApps();
+    }
+    notifyListeners();
+    return success;
   }
 }
-

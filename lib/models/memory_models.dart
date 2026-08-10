@@ -1,4 +1,4 @@
-// lib/models/memory_models.dart v1.5.1
+// lib/models/memory_models.dart v1.5.2
 
 /// Cleanup level enumeration
 enum CleanupLevel {

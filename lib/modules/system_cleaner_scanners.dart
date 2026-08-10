@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_scanners.dart v1.5.1
+// lib/modules/system_cleaner_scanners.dart v1.5.2
 
 import 'dart:async';
 import 'dart:io';

@@ -16,22 +16,22 @@ SysMaster-Pro 是基于 Flutter 开发的 Windows 系统性能优化工具，提
 | 技术                      | 版本                | 用途        | 来源 |
 | -------------------------- | ------------------- | ------------ | ---- |
 | **Material Design 3**      | - | UI 设计规范 | lib/main.dart:75-79 |
-| **fl_chart**               | ^1.1.0 | 图表可视化 | pubspec.yaml:21 |
+| **fl_chart**               | ^0.69.0 | 图表可视化 | pubspec.yaml:21 |
 | **window_manager** 0.4+    | ^0.4.2 | 窗口管理 | pubspec.yaml:22 |
 ### 2.4 数据处理与存储
 | 技术                        | 版本   | 用途           | 来源 |
 | ---------------------------- | ------ | --------------- | ---- |
-| **shared_preferences** 2+    | ^2.2.0 | 持久化数据存储 | pubspec.yaml:17 |
+| **shared_preferences** 2+    | ^2.2.2 | 持久化数据存储 | pubspec.yaml:17 |
 | **path_provider** 2.1+       | ^2.1.3 | 文件路径管理 | pubspec.yaml:16 |
 ### 2.5 网络与通信
 | 技术                 | 版本     | 用途     | 来源 |
 | --------------------- | -------- | --------- | ---- |
 | **dio** 5.4+           | ^5.4.0 | HTTP 客户端 | pubspec.yaml:20 |
-| **url_launcher** 6+    | ^6.0.0 | 链接打开 | pubspec.yaml:23 |
+| **url_launcher** 6+    | ^6.2.0 | 链接打开 | pubspec.yaml:23 |
 ### 2.6 数据可视化
 | 技术 | 版本 | 用途 | 来源 |
 | ---- | ---- | ---- | ---- |
-| fl_chart | 1.1.1 | 图表绘制 | pubspec.yaml |
+| fl_chart | 0.69.0 | 图表绘制 | pubspec.yaml |
 ### 2.7 工具库
 | 技术 | 版本 | 用途 | 来源 |
 |------|------|------|------|
@@ -42,56 +42,61 @@ SysMaster-Pro 是基于 Flutter 开发的 Windows 系统性能优化工具，提
 ```
 ┌────────────────────────────────────────────────────────────┐
 │                  Presentation                             │
-│ (UI组件、页面、导航)                                       │
+│ (screens/ 页面、widgets/ 组件、导航)                        │
 ├────────────────────────────────────────────────────────────┤
 │                    State                                  │
-│ (Provider 状态管理)                                         │
+│ (providers/ 状态管理，基于 Provider)                         │
 ├────────────────────────────────────────────────────────────┤
 │               Business Logic                              │
-│ (Services 业务逻辑层)                                       │
+│ (modules/ 功能模块单例，如 PerformanceMonitor/SystemOptimizer)│
+├────────────────────────────────────────────────────────────┤
+│               System Services                            │
+│ (services/ 细粒度系统服务：file/memory/network/storage/system)│
 ├────────────────────────────────────────────────────────────┤
 │                    Data                                   │
-│ (Models 数据模型)                                          │
+│ (models/ 数据模型)                                         │
 ├────────────────────────────────────────────────────────────┤
 │              System Interaction                           │
-│ (系统命令调用、Windows API交互)                           │
+│ (process_run/system_info2/file/window_manager/dio)        │
 └────────────────────────────────────────────────────────────┘
 ```
 ### 3.2 核心模块架构
 #### 3.2.1 性能监控模块
 ```
-PerformanceMonitorPage (UI)
+PerformanceMonitorScreen (UI, 监听 Stream)
        ↓
-PerformanceMonitorProvider (State)
+PerformanceMonitor (modules/ 单例, 通过 Stream 推送实时数据)
        ↓
-PerformanceMonitorService (Business Logic)
-       ↓
-System Commands (wmic, etc.) (System Interaction)
+System Info APIs (system_info2 等) (System Interaction)
 ```
+> 说明：性能监控采用 `PerformanceMonitor` 单例 + `Stream` 实时推送，
+> 页面通过 `Stream.listen` 订阅并在 `dispose` 中取消订阅；
+> `providers/performance_monitor_provider.dart` 用于计划任务等需要 Provider 集成的场景。
+
 #### 3.2.2 启动项管理模块
 ```
-StartupManagerPage (UI)
+StartupManagerScreen (UI)
        ↓
 StartupManagerProvider (State)
        ↓
-StartupManagerService (Business Logic)
+StartupManager (modules/ 单例)
        ↓
 Windows Registry + Startup Folders (System Interaction)
 ```
 ### 3.3 设计模式
-1. **单例模式**：服务层（Services）使用单例模式，确保全局只有一个实例
-   - 示例：`PerformanceMonitorService`、`StartupManagerService`
+1. **单例模式**：功能模块层（modules/）使用单例模式，确保全局只有一个实例
+   - 示例：`PerformanceMonitor`、`SystemOptimizer`、`NetworkMonitorService`
 2. **工厂模式**：用于创建对象实例
    - 示例：`StartupApp.fromJson()`
 3. **观察者模式**：使用 Stream 进行实时数据更新
-   - 示例：`PerformanceMonitorService.performanceStream`
+   - 示例：`PerformanceMonitor.cpuDataStream` 等五路实时流
 4. **依赖注入**：使用 Provider 进行依赖注入
    - 示例：`MultiProvider` 在 `main.dart` 中配置
 ## 4. 核心功能实现
 ### 4.1 性能监控
-- **实现方式**：通过定期调用 Windows 系统命令（wmic）获取 CPU、内存、磁盘、网络等性能数据
-- **更新频率**：每秒更新一次
-- **数据流转**：系统命令 → Service → Stream → Provider → UI
+- **实现方式**：通过 `PerformanceMonitor` 单例采集 CPU、内存、磁盘、网络、GPU 性能数据，并以 Stream 实时推送
+- **更新频率**：由 `setUpdateInterval` 控制（默认每秒）
+- **数据流转**：System APIs → `PerformanceMonitor` 单例 → Stream → UI（Stream.listen + dispose 取消）
 ### 4.2 启动项管理
 - **实现方式**：
   - 从 Windows 注册表获取启动项
@@ -134,10 +139,10 @@ Windows Registry + Startup Folders (System Interaction)
 2. **功能扩展**：
    - 添加更多系统优化功能
    - 支持更多系统信息监控
-   - 实现进程监控功能
+   - 进程监控功能已实现（进程管理模块）
 3. **技术升级**：
    - 升级到 Flutter 4.x
-   - 考虑使用 Riverpod 替代 Provider
+   - 维持使用 Provider 状态管理（当前技术选型稳定，无迁移 Riverpod 计划）
    - 实现 CI/CD 流水线
 4. **用户体验**：
    - 优化界面设计
@@ -165,10 +170,10 @@ Flutter SDK  ──┬─── flutter_localizations
 | lib/services/performance_monitor_service.dart | 性能监控服务 |
 | lib/services/startup_manager_service.dart | 启动项管理服务 |
 | lib/providers/ | 状态管理 providers |
-| lib/pages/ | 页面组件 |
+| lib/screens/ | 页面组件（UI） |
 | pubspec.yaml | 项目依赖配置 |
 | openspec/ | 项目规范文档 |
 ---
-**文档版本**：1.0.0
-**更新日期**：2026-01-10
+**文档版本**：1.5.2
+**更新日期**：2026-08-10
 **作者**：Sut

@@ -1,4 +1,4 @@
-// lib/providers/performance_monitor_provider.dart v1.5.1
+// lib/providers/performance_monitor_provider.dart v1.5.2
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../modules/performance_monitor.dart';

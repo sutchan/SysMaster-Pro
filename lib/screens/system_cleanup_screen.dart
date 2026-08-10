@@ -1,10 +1,11 @@
-// lib/screens/system_cleanup_screen.dart v1.5.1
+// lib/screens/system_cleanup_screen.dart v1.5.2
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
 import 'package:sysmaster_pro/modules/system_cleanup_impl.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 typedef ProgressCallback = void Function(int current, int total, String status);
 
@@ -297,11 +298,8 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     return Column(
       children: [
         if (_isScanning || _isCleaning) ...[
-          LinearProgressIndicator(
+          SysProgress(
             value: _isScanning ? _scanProgress / 100 : _cleanupProgress / 100,
-            minHeight: 8,
-            backgroundColor: Colors.grey[200],
-            valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
           ),
           const SizedBox(height: 8),
           Text(
@@ -327,27 +325,21 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
     return Row(
       children: [
         Expanded(
-          child: ElevatedButton.icon(
+          child: SysButton(
             onPressed: _isScanning || _isCleaning ? null : _startScan,
-            icon: const Icon(Icons.search),
-            label: const Text('扫描垃圾文件'),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
+            leadingIcon: const Icon(Icons.search),
+            label: '扫描垃圾文件',
           ),
         ),
         const SizedBox(width: 16),
         Expanded(
-          child: ElevatedButton.icon(
+          child: SysButton(
             onPressed: _isScanning || _isCleaning || _junkFiles.isEmpty
                 ? null
                 : _startCleanup,
-            icon: const Icon(Icons.cleaning_services),
-            label: const Text('开始清理'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _junkFiles.isEmpty ? Colors.grey : Colors.green,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
+            leadingIcon: const Icon(Icons.cleaning_services),
+            label: '开始清理',
+            variant: SysButtonVariant.secondary,
           ),
         ),
       ],
@@ -599,7 +591,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: SysSkeleton())
           : Column(
               children: [
                 _buildProgressIndicator(),

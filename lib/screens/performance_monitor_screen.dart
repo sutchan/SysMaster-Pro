@@ -1,4 +1,4 @@
-// lib/screens/performance_monitor_screen.dart v1.5.1 (shadcn/ui)
+// lib/screens/performance_monitor_screen.dart v1.5.2 (shadcn/ui)
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/performance_data.dart';
@@ -107,11 +107,10 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
               ? '${loc.colStatus}: ${loc.noData}'
               : '${loc.temperature}: ${_cpu!.temperature.toStringAsFixed(0)}°C',
           icon: Icons.memory,
-          progress: _cpu == null ? null : _cpu!.usage / 100,
           status: _cpu == null
               ? SysMetricStatus.normal
               : _cpu!.usage >= 90
-                  ? SysMetricStatus.critical
+                  ? SysMetricStatus.danger
                   : _cpu!.usage >= 75
                       ? SysMetricStatus.warning
                       : SysMetricStatus.normal,
@@ -125,7 +124,6 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
               ? '${loc.colStatus}: ${loc.noData}'
               : '${_formatBytes(_memory!.usedPhysical)} / ${_formatBytes(_memory!.totalPhysical)}',
           icon: Icons.storage,
-          progress: _memory == null ? null : _memory!.usage / 100,
         );
       case 2:
         return SysMetricCard(
@@ -137,7 +135,6 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
               ? '${loc.colStatus}: ${loc.noData}'
               : 'R:${_disk!.readSpeed.toStringAsFixed(1)} W:${_disk!.writeSpeed.toStringAsFixed(1)} MB/s',
           icon: Icons.savings,
-          progress: _disk == null ? null : _disk!.utilization / 100,
         );
       case 3:
         return SysMetricCard(
@@ -156,7 +153,6 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
               ? '${loc.colStatus}: ${loc.noData}'
               : '${loc.temperature}: ${_gpu!.temperature.toStringAsFixed(0)}°C',
           icon: Icons.video_card,
-          progress: _gpu == null ? null : _gpu!.usage / 100,
         );
       default:
         return const SizedBox.shrink();

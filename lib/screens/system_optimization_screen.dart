@@ -1,4 +1,4 @@
-// lib/screens/system_optimization_screen.dart v1.5.1 (shadcn/ui)
+// lib/screens/system_optimization_screen.dart v1.5.2 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../models/system_optimization.dart';
 import '../modules/system_optimizer.dart';
@@ -208,7 +208,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
                                 label: loc.optimize,
                                 size: SysButtonSize.sm,
                                 leadingIcon: const Icon(Icons.tune, size: 16),
-                                disabled: _optimizing || s.isApplied,
+                                enabled: !(_optimizing || s.isApplied),
                                 onPressed: s.isApplied
                                     ? null
                                     : () => _applyOne(s.id),

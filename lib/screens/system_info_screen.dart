@@ -1,4 +1,4 @@
-// lib/screens/system_info_screen.dart v1.5.1
+// lib/screens/system_info_screen.dart v1.5.2
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';
@@ -80,8 +80,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    SysToast.show(context, message, type: SysToastType.error);
   }
 
   String _formatBytes(int bytes) {
@@ -153,7 +152,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: SysSkeleton())
           : TabBarView(
               controller: _tabController,
               children: [
@@ -178,9 +177,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildHealthStatusCard(),
+        _buildHealthStatusSysCard(),
         const SizedBox(height: 16),
-        _buildInfoCard(
+        _buildInfoSysCard(
           '系统信息',
           Icons.computer,
           [
@@ -198,10 +197,10 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     );
   }
 
-  Widget _buildHealthStatusCard() {
+  Widget _buildHealthStatusSysCard() {
     if (_healthStatus == null) return const SizedBox.shrink();
 
-    return Card(
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -286,7 +285,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildInfoCard(
+        _buildInfoSysCard(
           '处理器信息',
           Icons.memory,
           [
@@ -317,7 +316,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Card(
+        SysCard(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -384,7 +383,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           ),
         ),
         const SizedBox(height: 16),
-        _buildInfoCard(
+        _buildInfoSysCard(
           '内存详细信息',
           Icons.info,
           [
@@ -410,7 +409,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         final usagePercent = disk.totalSize > 0
             ? (disk.usedSize / disk.totalSize) * 100
             : 0.0;
-        return Card(
+        return SysCard(
           margin: const EdgeInsets.only(bottom: 16),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -487,7 +486,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildInfoCard(
+        _buildInfoSysCard(
           '主板信息',
           Icons.developer_board,
           [
@@ -497,7 +496,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           ],
         ),
         const SizedBox(height: 16),
-        _buildInfoCard(
+        _buildInfoSysCard(
           'BIOS信息',
           Icons.settings,
           [
@@ -517,7 +516,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: _gpus.map((gpu) {
-        return Card(
+        return SysCard(
           margin: const EdgeInsets.only(bottom: 16),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -556,7 +555,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: _networkAdapters.map((adapter) {
-        return Card(
+        return SysCard(
           margin: const EdgeInsets.only(bottom: 16),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -623,7 +622,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
             itemCount: _programs.length,
             itemBuilder: (context, index) {
               final program = _programs[index];
-              return Card(
+              return SysCard(
                 child: ListTile(
                   leading: const Icon(Icons.apps, color: Colors.blue),
                   title: Text(program.name),
@@ -651,7 +650,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
             itemBuilder: (context, index) {
               final service = _services[index];
               final isRunning = service.status.toLowerCase() == 'running';
-              return Card(
+              return SysCard(
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: isRunning ? Colors.green : Colors.grey,
@@ -685,8 +684,8 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           );
   }
 
-  Widget _buildInfoCard(String title, IconData icon, List<Widget> rows) {
-    return Card(
+  Widget _buildInfoSysCard(String title, IconData icon, List<Widget> rows) {
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

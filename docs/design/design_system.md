@@ -1,6 +1,6 @@
 # SysMaster-Pro 设计系统规范
 
-**文档版本**：1.0.0
+**文档版本**：1.5.0
 **更新日期**：2026-07-21
 **作者**：文档与规范工程师
 **对应原型**：`prototype/prototype.html` v3.0（shadcn/ui + Tailwind + Lucide + Chart.js）

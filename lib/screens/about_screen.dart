@@ -1,4 +1,4 @@
-// lib/screens/about_screen.dart v1.5.1
+// lib/screens/about_screen.dart v1.5.2
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';

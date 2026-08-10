@@ -1,9 +1,10 @@
-// lib/screens/performance_optimizer_screen.dart v1.5.1
+// lib/screens/performance_optimizer_screen.dart v1.5.2
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../providers/performance_optimizer_provider.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class PerformanceOptimizerScreen extends StatefulWidget {
   const PerformanceOptimizerScreen({super.key});
@@ -106,9 +107,7 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
 
   // 构建优化状态卡片
   Widget _buildOptimizationStatusCard(PerformanceOptimizerState state) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -131,10 +130,8 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
               ],
             ),
             const SizedBox(height: 10),
-            LinearProgressIndicator(
+            SysProgress(
               value: state.optimizationProgress,
-              backgroundColor: Colors.grey[200],
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
             ),
             const SizedBox(height: 10),
             Text(
@@ -160,7 +157,7 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
   // 构建性能统计
   Widget _buildPerformanceStats(PerformanceOptimizerState state) {
     if (state.latestStatistics == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SysSkeleton());
     }
 
     final stats = state.latestStatistics!;
@@ -265,9 +262,7 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
 
   // 构建性能图表
   Widget _buildPerformanceCharts(PerformanceOptimizerState state) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -398,38 +393,26 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
 
   // 构建优化操作按钮
   Widget _buildOptimizationActions(PerformanceOptimizerProvider provider) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            ElevatedButton.icon(
+            SysButton(
               onPressed: provider.state.isOptimizing
                   ? null
                   : () => provider.optimizeSystem(),
-              icon: const Icon(Icons.build),
-              label: const Text('全面系统优化'),
-              style: ElevatedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                textStyle: const TextStyle(fontSize: 16),
-              ),
+              leadingIcon: const Icon(Icons.build),
+              label: '全面系统优化',
             ),
             const SizedBox(height: 12),
-            ElevatedButton.icon(
+            SysButton(
               onPressed: provider.state.isOptimizing
                   ? null
                   : () => provider.cleanupMemory(),
-              icon: const Icon(Icons.cleaning_services),
-              label: const Text('内存清理'),
-              style: ElevatedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                textStyle: const TextStyle(fontSize: 16),
-                backgroundColor: Colors.green,
-              ),
+              leadingIcon: const Icon(Icons.cleaning_services),
+              label: '内存清理',
+              variant: SysButtonVariant.secondary,
             ),
             const SizedBox(height: 12),
             TextButton.icon(
@@ -447,12 +430,10 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
   Widget _buildOptimizationSuggestions(
       PerformanceOptimizerState state, PerformanceOptimizerProvider provider) {
     if (state.optimizationSuggestions.isEmpty) {
-      return const Center(child: Text('无优化建议'));
+      return const Center(child: SysCard(child: Text('无优化建议')));
     }
 
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -469,16 +450,11 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(suggestion.description),
-                  trailing: ElevatedButton(
+                  trailing: SysButton(
                     onPressed: () async {
                       await provider.executeSuggestionAction(suggestion.action);
                     },
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12),
-                    ),
-                    child: const Text('执行'),
+                    label: '执行',
                   ),
                 ),
                 const Divider(height: 1),
@@ -521,14 +497,12 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
   // 构建优化结果
   Widget _buildOptimizationResults(PerformanceOptimizerState state) {
     if (state.lastSystemOptimizationResult == null) {
-      return const Center(child: Text('无优化结果'));
+      return const Center(child: SysCard(child: Text('无优化结果')));
     }
 
     final result = state.lastSystemOptimizationResult!;
 
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

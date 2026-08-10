@@ -1,9 +1,10 @@
-// lib/screens/network_monitor_screen.dart v1.5.1
+// lib/screens/network_monitor_screen.dart v1.5.2
 
 import 'package:flutter/material.dart';
 import '../models/network_monitor.dart';
 import '../modules/network_monitor.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 /// 网络监控页面
 /// 展示实时网速、流量统计与活动连接

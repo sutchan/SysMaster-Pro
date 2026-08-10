@@ -1,7 +1,8 @@
-// lib/screens/system_optimizer_screen.dart v1.5.1
+// lib/screens/system_optimizer_screen.dart v1.5.2
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class SystemOptimizerScreen extends StatefulWidget {
   const SystemOptimizerScreen({super.key});
@@ -57,10 +58,10 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
     );
     final success = await _optimizer.setVisualEffectsSettings(settings);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(success ? '视觉效果设置已更新' : '视觉效果设置更新失败'),
-        )
+      SysToast.show(
+        context,
+        success ? '视觉效果设置已更新' : '视觉效果设置更新失败',
+        type: success ? SysToastType.success : SysToastType.error,
       );
       if (success) _loadAllData();
     }
@@ -69,10 +70,10 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
   Future<void> _setPowerPlan(String planId) async {
     final success = await _optimizer.setPowerPlan(planId);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(success ? '电源计划已切换' : '电源计划切换失败'),
-        )
+      SysToast.show(
+        context,
+        success ? '电源计划已切换' : '电源计划切换失败',
+        type: success ? SysToastType.success : SysToastType.error,
       );
       if (success) _loadAllData();
     }
@@ -83,11 +84,10 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
         ? await _optimizer.enableStartupItem(itemId)
         : await _optimizer.disableStartupItem(itemId);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(success
-                ? (enabled ? '启动项已启用' : '启动项已禁用')
-                : '操作失败')),
+      SysToast.show(
+        context,
+        success ? (enabled ? '启动项已启用' : '启动项已禁用') : '操作失败',
+        type: success ? SysToastType.success : SysToastType.error,
       );
       if (success) _loadAllData();
     }
@@ -105,8 +105,10 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
         _optimizationStatus = '优化完成，应用了 ${results.length} 项建议';
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('系统优化完成，共应用 ${results.length} 项建议')),
+        SysToast.show(
+          context,
+          '系统优化完成，共应用 ${results.length} 项建议',
+          type: SysToastType.success,
         );
         _loadAllData();
       }
@@ -160,16 +162,16 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
       future: _visualEffectsSettings,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: SysSkeleton());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('加载失败: ${snapshot.error}'));
+          return Center(child: SysCard(child: Text('加载失败: ${snapshot.error}')));
         }
         final settings = snapshot.data!;
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Card(
+            SysCard(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -243,16 +245,16 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
       future: _powerSettings,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: SysSkeleton());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('加载失败: ${snapshot.error}'));
+          return Center(child: SysCard(child: Text('加载失败: ${snapshot.error}')));
         }
         final settings = snapshot.data!;
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Card(
+            SysCard(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -265,7 +267,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
                     const Text('选择适合您使用场景的电源计划',
                         style: TextStyle(color: Colors.grey)),
                     const SizedBox(height: 16),
-                    ...settings.plans.map((plan) => Card(
+                    ...settings.plans.map((plan) => SysCard(
                           child: ListTile(
                             leading: const Icon(Icons.power_settings_new,
                                 color: Colors.blue),
@@ -292,10 +294,10 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
       future: _startupItems,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: SysSkeleton());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('加载失败: ${snapshot.error}'));
+          return Center(child: SysCard(child: Text('加载失败: ${snapshot.error}')));
         }
         final items = snapshot.data!;
         return Column(
@@ -317,19 +319,19 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
             ),
             Expanded(
               child: items.isEmpty
-                  ? const Center(child: Text('未找到启动项'))
+                  ? const Center(child: SysCard(child: Text('未找到启动项')))
                   : ListView.builder(
                       itemCount: items.length,
                       itemBuilder: (context, index) {
                         final item = items[index];
-                        return Card(
+                        return SysCard(
                           child: ListTile(
                             leading: CircleAvatar(
                               child: Text(item.name[0].toUpperCase()),
                             ),
                             title: Text(item.name),
                             subtitle: Text(item.path),
-                            trailing: Switch(
+                            trailing: SysSwitch(
                               value: _startupItemStates[item.id] ?? item.enabled,
                               onChanged: (value) {
                                 setState(() {
@@ -354,10 +356,10 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
       future: _suggestions,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: SysSkeleton());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('加载失败: ${snapshot.error}'));
+          return Center(child: SysCard(child: Text('加载失败: ${snapshot.error}')));
         }
         final suggestions = snapshot.data!;
         return Column(
@@ -367,7 +369,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    const LinearProgressIndicator(),
+                    const SysProgress(value: null),
                     const SizedBox(height: 8),
                     Text(_optimizationStatus),
                   ],
@@ -375,12 +377,12 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
               ),
             Expanded(
               child: suggestions.isEmpty
-                  ? const Center(child: Text('无优化建议'))
+                  ? const Center(child: SysCard(child: Text('无优化建议')))
                   : ListView.builder(
                       itemCount: suggestions.length,
                       itemBuilder: (context, index) {
                         final suggestion = suggestions[index];
-                        return Card(
+                        return SysCard(
                           child: Padding(
                             padding: const EdgeInsets.all(16),
                             child: Column(
@@ -404,22 +406,22 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
                                 const SizedBox(height: 8),
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: ElevatedButton.icon(
+                                  child: SysButton(
                                     onPressed: () async {
                                       final result = await _optimizer
                                           .applyOptimizationSuggestion(
                                               suggestion.id);
                                       if (mounted) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                              content: Text(result.message)),
+                                        SysToast.show(
+                                          context,
+                                          result.message,
+                                          type: SysToastType.success,
                                         );
                                         _loadAllData();
                                       }
                                     },
-                                    icon: const Icon(Icons.play_arrow),
-                                    label: const Text('应用'),
+                                    leadingIcon: const Icon(Icons.play_arrow),
+                                    label: '应用',
                                   ),
                                 ),
                               ],

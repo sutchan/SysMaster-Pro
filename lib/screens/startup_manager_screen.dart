@@ -1,7 +1,8 @@
-// lib/screens/startup_manager_screen.dart v1.5.1
+// lib/screens/startup_manager_screen.dart v1.5.2
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class StartupManagerScreen extends StatefulWidget {
   const StartupManagerScreen({super.key});
@@ -32,9 +33,10 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         ? await _optimizer.enableStartupItem(itemId)
         : await _optimizer.disableStartupItem(itemId);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(success ? (enabled ? '启动项已启用' : '启动项已禁用') : '操作失败')),
+      SysToast.show(
+        context,
+        success ? (enabled ? '启动项已启用' : '启动项已禁用') : '操作失败',
+        type: success ? SysToastType.success : SysToastType.error,
       );
       if (success) _loadStartupItems();
     }
@@ -56,10 +58,14 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
         future: _startupItems,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: SysSkeleton());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('加载失败: ${snapshot.error}'));
+            return Center(
+              child: SysCard(
+                child: Text('加载失败: ${snapshot.error}'),
+              ),
+            );
           }
           final items = snapshot.data!;
           return Column(
@@ -77,27 +83,50 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
               ),
               Expanded(
                 child: items.isEmpty
-                    ? const Center(child: Text('未找到启动项'))
+                    ? const Center(
+                        child: SysCard(child: Text('未找到启动项')),
+                      )
                     : ListView.builder(
                         itemCount: items.length,
                         itemBuilder: (context, index) {
                           final item = items[index];
-                          return Card(
-                            child: ListTile(
-                              leading: CircleAvatar(
-                                child: Text(item.name[0].toUpperCase()),
-                              ),
-                              title: Text(item.name),
-                              subtitle: Text(item.path),
-                              trailing: Switch(
-                                value: _startupItemStates[item.id] ?? item.enabled,
-                                onChanged: (value) {
-                                  setState(() {
-                                    _startupItemStates[item.id] = value;
-                                  });
-                                  _toggleStartupItem(item.id, value);
-                                },
-                              ),
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 6),
+                            child: SysCard(
+                              child: Row(
+                              children: [
+                                CircleAvatar(
+                                  child: Text(item.name[0].toUpperCase()),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(item.name,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w600)),
+                                      Text(item.path,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall),
+                                    ],
+                                  ),
+                                ),
+                                SysSwitch(
+                                  value: _startupItemStates[item.id] ??
+                                      item.enabled,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _startupItemStates[item.id] = value;
+                                    });
+                                    _toggleStartupItem(item.id, value);
+                                  },
+                                ),
+                              ],
+                            ),
                             ),
                           );
                         },

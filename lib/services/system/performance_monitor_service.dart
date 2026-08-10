@@ -1,4 +1,4 @@
-// lib/services/system/performance_monitor_service.dart v1.5.1
+// lib/services/system/performance_monitor_service.dart v1.5.2
 import 'dart:async';
 import 'dart:io';
 import './network_monitor_service.dart';

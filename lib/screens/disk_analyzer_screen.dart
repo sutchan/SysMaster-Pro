@@ -1,8 +1,9 @@
-// lib/screens/disk_analyzer_screen.dart v1.5.1
+// lib/screens/disk_analyzer_screen.dart v1.5.2
 import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../services/file/disk_analyzer_service.dart';
 import '../models/disk_info.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class DiskAnalyzerScreen extends StatefulWidget {
   const DiskAnalyzerScreen({super.key});
@@ -63,13 +64,11 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    SysToast.show(context, message, type: SysToastType.error);
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: Colors.green));
+    SysToast.show(context, message, type: SysToastType.success);
   }
 
   Future<void> _findLargeFiles() async {
@@ -257,7 +256,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
 
   Widget _buildDiskOverviewTab() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SysSkeleton());
     }
 
     return Column(
@@ -285,16 +284,16 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                 },
               ),
               const Spacer(),
-              ElevatedButton.icon(
+              SysButton(
                 onPressed: () => _analyzeDirectory('$_selectedDrive\\'),
-                icon: const Icon(Icons.folder_special),
-                label: const Text('分析目录'),
+                leadingIcon: const Icon(Icons.folder_special),
+                label: '分析目录',
               ),
             ],
           ),
         ),
         if (_isAnalyzing) ...[
-          LinearProgressIndicator(
+          SysProgress(
               value:
                   _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
           Padding(
@@ -429,16 +428,16 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               Text('纾佺洏: $_selectedDrive',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const Spacer(),
-              ElevatedButton.icon(
+              SysButton(
                 onPressed: _isAnalyzing ? null : _findLargeFiles,
-                icon: const Icon(Icons.search),
-                label: const Text('搜索大文件'),
+                leadingIcon: const Icon(Icons.search),
+                label: '搜索大文件',
               ),
             ],
           ),
         ),
         if (_isAnalyzing) ...[
-          LinearProgressIndicator(
+          SysProgress(
               value:
                   _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
           Padding(
@@ -502,16 +501,16 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               Text('纾佺洏: $_selectedDrive',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const Spacer(),
-              ElevatedButton.icon(
+              SysButton(
                 onPressed: _isAnalyzing ? null : _findDuplicateFiles,
-                icon: const Icon(Icons.find_replace),
-                label: const Text('鏌ユ壘閲嶅'),
+                leadingIcon: const Icon(Icons.find_replace),
+                label: '鏌ユ壘閲嶅',
               ),
             ],
           ),
         ),
         if (_isAnalyzing) ...[
-          LinearProgressIndicator(
+          SysProgress(
               value:
                   _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
           Padding(
@@ -567,16 +566,16 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               Text('纾佺洏: $_selectedDrive',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const Spacer(),
-              ElevatedButton.icon(
+              SysButton(
                 onPressed: _isAnalyzing ? null : _analyzeFileTypes,
-                icon: const Icon(Icons.pie_chart),
-                label: const Text('分析类型'),
+                leadingIcon: const Icon(Icons.pie_chart),
+                label: '分析类型',
               ),
             ],
           ),
         ),
         if (_isAnalyzing) ...[
-          LinearProgressIndicator(
+          SysProgress(
               value:
                   _analyzeTotal > 0 ? _analyzeProgress / _analyzeTotal : null),
           Padding(

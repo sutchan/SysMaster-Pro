@@ -1,4 +1,4 @@
-// lib/screens/process_manager_screen.dart v1.5.1 (shadcn/ui)
+// lib/screens/process_manager_screen.dart v1.5.2 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -63,10 +63,10 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   }
 
   Future<void> _confirmTerminate(ProcessInfo p) async {
-    final confirmed = await SysConfirmDialog.show(
-      context,
+    final confirmed = await showSysConfirm(
+      context: context,
       title: '终止进程',
-      content: '确定要终止进程「${p.name}」（PID ${p.pid}）吗？\n'
+      message: '确定要终止进程「${p.name}」（PID ${p.pid}）吗？\n'
           '该操作不可撤销，可能导致相关程序异常退出。',
       confirmLabel: '终止',
       cancelLabel: '取消',
@@ -287,7 +287,6 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 variant: SysButtonVariant.destructive,
                 size: SysButtonSize.icon,
                 leadingIcon: const Icon(Icons.stop_circle),
-                tooltip: '终止进程',
                 onPressed: () => _confirmTerminate(p),
               ),
             ],

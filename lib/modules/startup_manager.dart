@@ -1,4 +1,4 @@
-// lib/modules/startup_manager.dart v1.5.1
+// lib/modules/startup_manager.dart v1.5.2
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart' as sys_opt;
@@ -13,6 +13,10 @@ class StartupManager {
   StartupManager._internal();
   // Log manager instance
   final LogManager _logManager = LogManager();
+  // 已加载启动项的 id -> 路径 索引（用于启用时写回注册表）
+  final Map<String, String> _itemPaths = {};
+  // 已禁用启动项的 id -> 路径 缓存（用于启用时恢复）
+  final Map<String, String> _disabledPaths = {};
   // Initialize the startup manager
   Future<void> initialize() async {
     await _logManager.logInfo(
@@ -39,8 +43,11 @@ class StartupManager {
         runInShell: false,
       );
       if (result1.exitCode == 0) {
-        startupItems
-            .addAll(_parseStartupItems(result1.stdout.toString(), 'HKCU'));
+        final items = _parseStartupItems(result1.stdout.toString(), 'HKCU');
+        startupItems.addAll(items);
+        for (final it in items) {
+          _itemPaths[it.id] = it.path;
+        }
       }
       // 2. HKLM Run key
       final result2 = await CommandExecutor.run(
@@ -54,8 +61,11 @@ class StartupManager {
         runInShell: false,
       );
       if (result2.exitCode == 0) {
-        startupItems
-            .addAll(_parseStartupItems(result2.stdout.toString(), 'HKLM'));
+        final items = _parseStartupItems(result2.stdout.toString(), 'HKLM');
+        startupItems.addAll(items);
+        for (final it in items) {
+          _itemPaths[it.id] = it.path;
+        }
       }
       await _logManager.logInfo(
           'Found ${startupItems.length} startup items', 'StartupManager');
@@ -95,26 +105,56 @@ class StartupManager {
     return items;
   }
 
-  // Enable a startup item
+  // Enable a startup item（将此前禁用的项写回注册表 Run 键）
   Future<bool> enableStartupItem(String itemId) async {
     await _logManager.logInfo(
         'Enabling startup item: $itemId', 'StartupManager');
     try {
-      // Parse the itemId to validate format
+      // 解析 itemId（格式：hive\name）
       final parts = itemId.split('\\');
       if (parts.length != 2) {
         await _logManager.logError(
             'Invalid itemId format: $itemId', 'StartupManager');
         return false;
       }
-      
-      // For this implementation, we'll just return true since enabling
-      // typically means adding the item back, which would be done via addStartupItem
-      // In a real implementation, you would need to restore the item from backup
-      // or recreate it with the correct path
-      await _logManager.logInfo(
-          'Startup item enabled: $itemId', 'StartupManager');
-      return true;
+      final registryHive = parts[0];
+      final valueName = parts[1];
+
+      // 优先从禁用缓存取路径，否则从已加载索引取
+      final path = _disabledPaths[itemId] ?? _itemPaths[itemId];
+      if (path == null || path.isEmpty) {
+        await _logManager.logError(
+            'Unknown startup item path: $itemId', 'StartupManager');
+        return false;
+      }
+
+      final registryPath =
+          '$registryHive\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+      final result = await CommandExecutor.run(
+        'reg',
+        [
+          'add',
+          registryPath,
+          '/v',
+          valueName,
+          '/t',
+          'REG_SZ',
+          '/d',
+          path,
+          '/f'
+        ],
+        runInShell: false,
+      );
+      if (result.exitCode == 0) {
+        _itemPaths[itemId] = path;
+        _disabledPaths.remove(itemId);
+        await _logManager.logInfo(
+            'Startup item enabled: $itemId', 'StartupManager');
+        return true;
+      }
+      await _logManager.logError(
+          'Failed to enable startup item: ${result.stderr}', 'StartupManager');
+      return false;
     } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to enable startup item: $e', 'StartupManager');
@@ -140,6 +180,9 @@ class StartupManager {
       // Determine the full registry path based on the hive
       final registryPath =
           '$registryHive\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+
+      // 记录路径，便于后续启用时恢复
+      _disabledPaths[itemId] = _itemPaths[itemId] ?? '';
 
       // Delete the startup item from registry
       final result = await CommandExecutor.run(

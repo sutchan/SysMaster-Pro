@@ -1,4 +1,4 @@
-// lib/models/system_optimization.dart v1.5.1
+// lib/models/system_optimization.dart v1.5.2
 
 // 视觉效果级别枚举
 enum VisualEffectsLevel {
