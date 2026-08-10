@@ -1,4 +1,4 @@
-// lib/models/settings.dart v1.5.0
+// lib/models/settings.dart v1.5.1
 
 /// 导航栏数据结构
 class NavigationItem {

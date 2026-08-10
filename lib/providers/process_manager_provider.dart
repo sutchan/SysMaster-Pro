@@ -1,4 +1,4 @@
-// lib/providers/process_manager_provider.dart v1.5.0
+// lib/providers/process_manager_provider.dart v1.5.1
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
 import '../services/system/process_manager_service.dart';

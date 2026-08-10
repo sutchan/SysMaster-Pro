@@ -1,4 +1,4 @@
-// lib/modules/log_manager.dart v1.5.0
+// lib/modules/log_manager.dart v1.5.1
 import 'dart:io';
 import 'dart:convert';
 import 'package:path_provider/path_provider.dart';

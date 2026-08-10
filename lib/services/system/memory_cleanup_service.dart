@@ -1,4 +1,4 @@
-// lib/services/system/memory_cleanup_service.dart v1.5.0
+// lib/services/system/memory_cleanup_service.dart v1.5.1
 import 'dart:async';
 import 'dart:math';
 import '../../modules/log_manager.dart';

@@ -1,4 +1,4 @@
-// lib/screens/about_screen.dart v1.5.0
+// lib/screens/about_screen.dart v1.5.1
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
@@ -12,7 +12,7 @@ class AboutScreen extends StatefulWidget {
 
 class _AboutScreenState extends State<AboutScreen>
     with SingleTickerProviderStateMixin {
-  final String _appVersion = '1.0.0';
+  final String _appVersion = '1.6.0';
   final String _buildDate = '2025-12-29';
   late AnimationController _controller;
   late Animation<double> _fadeInAnimation;

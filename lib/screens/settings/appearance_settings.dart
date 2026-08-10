@@ -1,4 +1,4 @@
-// lib/screens/settings/appearance_settings.dart v1.5.0
+// lib/screens/settings/appearance_settings.dart v1.5.1
 import 'package:flutter/material.dart';
 
 typedef UpdateCallback = void Function(String key, String value);

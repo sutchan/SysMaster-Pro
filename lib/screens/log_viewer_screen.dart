@@ -1,4 +1,4 @@
-// lib/screens/log_viewer_screen.dart v1.5.0
+// lib/screens/log_viewer_screen.dart v1.5.1
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';

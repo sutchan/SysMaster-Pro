@@ -1,4 +1,4 @@
-// lib/models/startup_app.dart v1.5.0
+// lib/models/startup_app.dart v1.5.1
 
 class StartupApp {
   // 应用ID

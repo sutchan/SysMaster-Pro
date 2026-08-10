@@ -1,4 +1,4 @@
-// lib/widgets/chart_widget.dart v1.5.0
+// lib/widgets/chart_widget.dart v1.5.1
 import 'package:flutter/material.dart';
 
 class SimpleLineChart extends StatelessWidget {

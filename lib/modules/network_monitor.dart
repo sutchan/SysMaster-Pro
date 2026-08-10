@@ -1,4 +1,4 @@
-// lib/modules/network_monitor.dart v1.5.0
+// lib/modules/network_monitor.dart v1.5.1
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

@@ -1,4 +1,4 @@
-// lib/screens/settings/behavior_settings.dart v1.5.0
+// lib/screens/settings/behavior_settings.dart v1.5.1
 import 'package:flutter/material.dart';
 
 typedef UpdateBoolCallback = void Function(String key, bool value);

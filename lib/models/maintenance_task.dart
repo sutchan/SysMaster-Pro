@@ -1,4 +1,4 @@
-// lib/models/maintenance_task.dart v1.5.0
+// lib/models/maintenance_task.dart v1.5.1
 
 // 任务类型枚举
 enum MaintenanceTaskType {

@@ -1,4 +1,4 @@
-// lib/screens/settings/navigation_settings.dart v1.5.0
+// lib/screens/settings/navigation_settings.dart v1.5.1
 import 'package:flutter/material.dart';
 import '../../models/settings.dart';
 

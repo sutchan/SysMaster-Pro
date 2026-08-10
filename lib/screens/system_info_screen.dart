@@ -1,4 +1,4 @@
-// lib/screens/system_info_screen.dart v1.5.0
+// lib/screens/system_info_screen.dart v1.5.1
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';

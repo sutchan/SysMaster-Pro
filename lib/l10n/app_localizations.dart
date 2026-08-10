@@ -1,4 +1,4 @@
-// lib/l10n/app_localizations.dart v1.5.0
+// lib/l10n/app_localizations.dart v1.5.1
 import 'package:flutter/material.dart';
 
 class AppLocalizations {
@@ -123,6 +123,48 @@ class AppLocalizations {
   String get memoryOptimizationTip => _getString('memoryOptimizationTip');
   String get connections => _getString('connections');
 
+  // 进程管理模块文案（v1.6.0）
+  String get processManagerTitle => _getString('processManagerTitle');
+  String get searchProcess => _getString('searchProcess');
+  String get colName => _getString('colName');
+  String get colPid => _getString('colPid');
+  String get colCpu => _getString('colCpu');
+  String get colMemory => _getString('colMemory');
+  String get colPriority => _getString('colPriority');
+  String get colStatus => _getString('colStatus');
+  String get totalProcesses => _getString('totalProcesses');
+  String get runningProcesses => _getString('runningProcesses');
+  String get totalCpuUsage => _getString('totalCpuUsage');
+  String get totalMemory => _getString('totalMemory');
+  String get noProcessFound => _getString('noProcessFound');
+  String get loadFailed => _getString('loadFailed');
+  String get setPriority => _getString('setPriority');
+  String get suspend => _getString('suspend');
+  String get resume => _getString('resume');
+  String get terminate => _getString('terminate');
+  String get priorityUpdated => _getString('priorityUpdated');
+  String get processSuspended => _getString('processSuspended');
+  String get processResumed => _getString('processResumed');
+  String get processTerminated => _getString('processTerminated');
+  String get operationFailed => _getString('operationFailed');
+  String get terminateConfirm => _getString('terminateConfirm');
+  String get statusRunning => _getString('statusRunning');
+  String get statusSuspended => _getString('statusSuspended');
+  String get statusNotResponding => _getString('statusNotResponding');
+  String get statusTerminated => _getString('statusTerminated');
+  String get priorityIdle => _getString('priorityIdle');
+  String get priorityBelowNormal => _getString('priorityBelowNormal');
+  String get priorityNormal => _getString('priorityNormal');
+  String get priorityAboveNormal => _getString('priorityAboveNormal');
+  String get priorityHigh => _getString('priorityHigh');
+  String get priorityRealTime => _getString('priorityRealTime');
+  String get pathLabel => _getString('pathLabel');
+  String get usernameLabel => _getString('usernameLabel');
+  String get descriptionLabel => _getString('descriptionLabel');
+  String get startTimeLabel => _getString('startTimeLabel');
+  String get close => _getString('close');
+  String get confirm => _getString('confirm');
+
   static const Map<String, String> _enStrings = {
     'appName': 'SysMaster-Pro',
     'dashboard': 'Dashboard',
@@ -188,6 +230,46 @@ class AppLocalizations {
     'memoryOptimizationTip':
         'Close unused applications and clear browser caches to free memory.',
     'connections': 'Connections',
+    'processManagerTitle': 'Process Manager',
+    'searchProcess': 'Search process name / user / description',
+    'colName': 'Name',
+    'colPid': 'PID',
+    'colCpu': 'CPU',
+    'colMemory': 'Memory',
+    'colPriority': 'Priority',
+    'colStatus': 'Status',
+    'totalProcesses': 'Total',
+    'runningProcesses': 'Running',
+    'totalCpuUsage': 'Total CPU',
+    'totalMemory': 'Total Memory',
+    'noProcessFound': 'No process found',
+    'loadFailed': 'Failed to load',
+    'setPriority': 'Set Priority',
+    'suspend': 'Suspend',
+    'resume': 'Resume',
+    'terminate': 'Terminate',
+    'priorityUpdated': 'Priority updated',
+    'processSuspended': 'Process suspended',
+    'processResumed': 'Process resumed',
+    'processTerminated': 'Process terminated',
+    'operationFailed': 'Operation failed',
+    'terminateConfirm': 'Terminate process',
+    'statusRunning': 'Running',
+    'statusSuspended': 'Suspended',
+    'statusNotResponding': 'Not Responding',
+    'statusTerminated': 'Terminated',
+    'priorityIdle': 'Idle',
+    'priorityBelowNormal': 'Below Normal',
+    'priorityNormal': 'Normal',
+    'priorityAboveNormal': 'Above Normal',
+    'priorityHigh': 'High',
+    'priorityRealTime': 'Real Time',
+    'pathLabel': 'Path',
+    'usernameLabel': 'User',
+    'descriptionLabel': 'Description',
+    'startTimeLabel': 'Start Time',
+    'close': 'Close',
+    'confirm': 'OK',
   };
 
   static const Map<String, String> _zhStrings = {
@@ -254,6 +336,46 @@ class AppLocalizations {
     'optimizationSuggestions': '优化建议',
     'memoryOptimizationTip': '关闭不使用的程序并清理浏览器缓存以释放内存。',
     'connections': '连接',
+    'processManagerTitle': '进程管理',
+    'searchProcess': '搜索进程名 / 用户 / 描述',
+    'colName': '名称',
+    'colPid': 'PID',
+    'colCpu': 'CPU',
+    'colMemory': '内存',
+    'colPriority': '优先级',
+    'colStatus': '状态',
+    'totalProcesses': '总进程',
+    'runningProcesses': '运行中',
+    'totalCpuUsage': '总 CPU',
+    'totalMemory': '总内存',
+    'noProcessFound': '未找到进程',
+    'loadFailed': '加载失败',
+    'setPriority': '设置优先级',
+    'suspend': '暂停',
+    'resume': '恢复',
+    'terminate': '终止进程',
+    'priorityUpdated': '优先级已更新',
+    'processSuspended': '进程已暂停',
+    'processResumed': '进程已恢复',
+    'processTerminated': '进程已终止',
+    'operationFailed': '操作失败',
+    'terminateConfirm': '确定要终止进程',
+    'statusRunning': '运行中',
+    'statusSuspended': '已暂停',
+    'statusNotResponding': '无响应',
+    'statusTerminated': '已结束',
+    'priorityIdle': '空闲',
+    'priorityBelowNormal': '低于标准',
+    'priorityNormal': '标准',
+    'priorityAboveNormal': '高于标准',
+    'priorityHigh': '高',
+    'priorityRealTime': '实时',
+    'pathLabel': '路径',
+    'usernameLabel': '用户',
+    'descriptionLabel': '描述',
+    'startTimeLabel': '启动时间',
+    'close': '关闭',
+    'confirm': '确定',
   };
 
   static const Map<String, String> _zhTWStrings = _zhStrings;

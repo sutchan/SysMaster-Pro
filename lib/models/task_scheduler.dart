@@ -1,4 +1,4 @@
-// lib/models/task_scheduler.dart v1.5.0
+// lib/models/task_scheduler.dart v1.5.1
 
 /// 任务计划类型枚举
 enum TaskScheduleType {

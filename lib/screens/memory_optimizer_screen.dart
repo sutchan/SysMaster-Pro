@@ -1,4 +1,4 @@
-// lib/screens/memory_optimizer_screen.dart v1.5.0
+// lib/screens/memory_optimizer_screen.dart v1.5.1
 
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';

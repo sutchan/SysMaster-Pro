@@ -1,12 +1,12 @@
-// lib/screens/system_optimization_screen.dart v1.5.0
-
+// lib/screens/system_optimization_screen.dart v1.5.1 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../models/system_optimization.dart';
 import '../modules/system_optimizer.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 /// 系统优化页面
-/// 展示优化建议并支持逐项或一键优化
+/// 展示优化建议并支持逐项或一键优化（对齐 shadcn/ui 组件库）
 class SystemOptimizationScreen extends StatefulWidget {
   const SystemOptimizationScreen({super.key});
 
@@ -21,7 +21,6 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
   bool _loading = false;
   bool _optimizing = false;
   String? _error;
-  String? _lastResult;
 
   @override
   void initState() {
@@ -52,23 +51,26 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
     }
   }
 
+  SysBadgeVariant _impactBadge(int level) {
+    if (level >= 4) return SysBadgeVariant.destructive;
+    if (level >= 3) return SysBadgeVariant.warning;
+    return SysBadgeVariant.info;
+  }
+
   Future<void> _applyOne(String id) async {
     setState(() => _optimizing = true);
     try {
       final result = await _optimizer.applyOptimizationSuggestion(id);
       if (mounted) {
-        setState(() {
-          _lastResult = result.message;
-          _optimizing = false;
-        });
+        setState(() => _optimizing = false);
+        SysToast.show(context, result.message,
+            type: result.success ? SysToastType.success : SysToastType.error);
         _load();
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
-          _lastResult = e.toString();
-          _optimizing = false;
-        });
+        setState(() => _optimizing = false);
+        SysToast.show(context, e.toString(), type: SysToastType.error);
       }
     }
   }
@@ -79,18 +81,15 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       final results = await _optimizer.applyAllOptimizationSuggestions();
       if (mounted) {
         final success = results.where((r) => r.success).length;
-        setState(() {
-          _lastResult = '${AppLocalizations.of(context).success}: $success';
-          _optimizing = false;
-        });
+        setState(() => _optimizing = false);
+        SysToast.show(context, '${AppLocalizations.of(context).success}: $success',
+            type: SysToastType.success);
         _load();
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
-          _lastResult = e.toString();
-          _optimizing = false;
-        });
+        setState(() => _optimizing = false);
+        SysToast.show(context, e.toString(), type: SysToastType.error);
       }
     }
   }
@@ -101,6 +100,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(loc.systemOptimization),
+        elevation: 0,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -109,49 +109,115 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: SysButton(
+        label: loc.oneClickOptimize,
+        leadingIcon: _optimizing
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+              )
+            : const Icon(Icons.bolt),
         onPressed: _optimizing ? null : _applyAll,
-        label: Text(loc.oneClickOptimize),
-        icon: const Icon(Icons.bolt),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: 4,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (_, __) =>
+                  const SysSkeleton(height: 80, borderRadius: 12),
+            )
           : _error != null
-              ? Center(child: Text('${loc.error}: $_error'))
-              : Column(
-                  children: [
-                    if (_lastResult != null)
-                      Container(
-                        width: double.infinity,
-                        color: Theme.of(context).colorScheme.primaryContainer,
-                        padding: const EdgeInsets.all(12),
-                        child: Text(_lastResult!),
-                      ),
-                    Expanded(
-                      child: _suggestions.isEmpty
-                          ? Center(child: Text(loc.noData))
-                          : ListView.separated(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: _suggestions.length,
-                              separatorBuilder: (_, __) => const Divider(),
-                              itemBuilder: (context, index) {
-                                final s = _suggestions[index];
-                                return ListTile(
-                                  leading: const Icon(Icons.tune),
-                                  title: Text(s.title),
-                                  subtitle: Text(s.description),
-                                  trailing: ElevatedButton(
-                                    onPressed: _optimizing || s.isApplied
-                                        ? null
-                                        : () => _applyOne(s.id),
-                                    child: Text(loc.optimize),
-                                  ),
-                                );
-                              },
-                            ),
+              ? Center(
+                  child: SysCard(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline,
+                            size: 40,
+                            color: Theme.of(context).colorScheme.error),
+                        const SizedBox(height: 12),
+                        Text('${loc.error}: $_error',
+                            style: const TextStyle(fontSize: 14)),
+                        const SizedBox(height: 14),
+                        SysButton(
+                          label: loc.refresh,
+                          leadingIcon: const Icon(Icons.refresh),
+                          onPressed: _load,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                )
+              : _suggestions.isEmpty
+                  ? Center(
+                      child: SysCard(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.check_circle_outline, size: 40),
+                            const SizedBox(height: 12),
+                            Text(loc.noData, style: const TextStyle(fontSize: 14)),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: _suggestions.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final s = _suggestions[index];
+                        return SysCard(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(s.title,
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14)),
+                                        ),
+                                        SysBadge(
+                                          label: '${loc.colPriority}: ${s.impactLevel}',
+                                          variant: _impactBadge(s.impactLevel),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(s.description,
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              SysButton(
+                                label: loc.optimize,
+                                size: SysButtonSize.sm,
+                                leadingIcon: const Icon(Icons.tune, size: 16),
+                                disabled: _optimizing || s.isApplied,
+                                onPressed: s.isApplied
+                                    ? null
+                                    : () => _applyOne(s.id),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
     );
   }
 }

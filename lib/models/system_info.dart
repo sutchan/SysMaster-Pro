@@ -1,4 +1,4 @@
-// lib/models/system_info.dart v1.5.0
+// lib/models/system_info.dart v1.5.1
 
 // 系统概览信息
 class SystemOverview {

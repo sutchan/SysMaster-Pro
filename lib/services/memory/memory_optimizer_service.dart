@@ -1,4 +1,4 @@
-// lib/services/memory/memory_optimizer_service.dart v1.5.0
+// lib/services/memory/memory_optimizer_service.dart v1.5.1
 
 import '../../models/memory_models.dart';
 

@@ -1,13 +1,13 @@
-// lib/screens/performance_monitor_screen.dart v1.5.0
-
+// lib/screens/performance_monitor_screen.dart v1.5.1 (shadcn/ui)
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/performance_data.dart';
 import '../modules/performance_monitor.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 /// 性能监控页面
-/// 实时展示 CPU / 内存 / 磁盘 / 网络 / GPU 指标
+/// 实时展示 CPU / 内存 / 磁盘 / 网络 / GPU 指标（对齐 shadcn/ui 组件库）
 class PerformanceMonitorScreen extends StatefulWidget {
   const PerformanceMonitorScreen({super.key});
 
@@ -74,6 +74,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(loc.performanceMonitor),
+        elevation: 0,
         actions: [
           IconButton(
             icon: Icon(_monitoring ? Icons.pause : Icons.play_arrow),
@@ -82,52 +83,84 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
           ),
         ],
       ),
-      body: ListView(
+      body: GridView.builder(
         padding: const EdgeInsets.all(16),
-        children: [
-          _MetricCard(
-            title: loc.cpu,
-            value: _cpu == null ? loc.noData : '${_cpu!.usage.toStringAsFixed(1)}%',
-            subtitle: _cpu == null
-                ? null
-                : '${loc.temperature}: ${_cpu!.temperature.toStringAsFixed(0)}°C',
-          ),
-          _MetricCard(
-            title: loc.memory,
-            value: _memory == null
-                ? loc.noData
-                : '${_memory!.usage.toStringAsFixed(1)}%',
-            subtitle: _memory == null
-                ? null
-                : '${_formatBytes(_memory!.usedPhysical)} / ${_formatBytes(_memory!.totalPhysical)}',
-          ),
-          _MetricCard(
-            title: loc.disk,
-            value: _disk == null
-                ? loc.noData
-                : '${_disk!.utilization.toStringAsFixed(1)}%',
-            subtitle: _disk == null
-                ? null
-                : 'R:${_disk!.readSpeed.toStringAsFixed(1)} W:${_disk!.writeSpeed.toStringAsFixed(1)} MB/s',
-          ),
-          _MetricCard(
-            title: loc.network,
-            value: _network == null
-                ? loc.noData
-                : '↓${_network!.downloadSpeed.toStringAsFixed(1)} ↑${_network!.uploadSpeed.toStringAsFixed(1)} MB/s',
-          ),
-          _MetricCard(
-            title: loc.gpu,
-            value: _gpu == null
-                ? loc.noData
-                : '${_gpu!.usage.toStringAsFixed(1)}%',
-            subtitle: _gpu == null
-                ? null
-                : '${loc.temperature}: ${_gpu!.temperature.toStringAsFixed(0)}°C',
-          ),
-        ],
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.6,
+        ),
+        itemCount: 5,
+        itemBuilder: (context, index) => _buildMetric(index, loc),
       ),
     );
+  }
+
+  Widget _buildMetric(int index, AppLocalizations loc) {
+    switch (index) {
+      case 0:
+        return SysMetricCard(
+          label: loc.cpu,
+          value: _cpu == null ? '—' : '${_cpu!.usage.toStringAsFixed(1)}%',
+          subtitle: _cpu == null
+              ? '${loc.colStatus}: ${loc.noData}'
+              : '${loc.temperature}: ${_cpu!.temperature.toStringAsFixed(0)}°C',
+          icon: Icons.memory,
+          progress: _cpu == null ? null : _cpu!.usage / 100,
+          status: _cpu == null
+              ? SysMetricStatus.normal
+              : _cpu!.usage >= 90
+                  ? SysMetricStatus.critical
+                  : _cpu!.usage >= 75
+                      ? SysMetricStatus.warning
+                      : SysMetricStatus.normal,
+        );
+      case 1:
+        return SysMetricCard(
+          label: loc.memory,
+          value:
+              _memory == null ? '—' : '${_memory!.usage.toStringAsFixed(1)}%',
+          subtitle: _memory == null
+              ? '${loc.colStatus}: ${loc.noData}'
+              : '${_formatBytes(_memory!.usedPhysical)} / ${_formatBytes(_memory!.totalPhysical)}',
+          icon: Icons.storage,
+          progress: _memory == null ? null : _memory!.usage / 100,
+        );
+      case 2:
+        return SysMetricCard(
+          label: loc.disk,
+          value: _disk == null
+              ? '—'
+              : '${_disk!.utilization.toStringAsFixed(1)}%',
+          subtitle: _disk == null
+              ? '${loc.colStatus}: ${loc.noData}'
+              : 'R:${_disk!.readSpeed.toStringAsFixed(1)} W:${_disk!.writeSpeed.toStringAsFixed(1)} MB/s',
+          icon: Icons.savings,
+          progress: _disk == null ? null : _disk!.utilization / 100,
+        );
+      case 3:
+        return SysMetricCard(
+          label: loc.network,
+          value: _network == null
+              ? '—'
+              : '↓${_network!.downloadSpeed.toStringAsFixed(1)} ↑${_network!.uploadSpeed.toStringAsFixed(1)} MB/s',
+          subtitle: _network == null ? '${loc.colStatus}: ${loc.noData}' : null,
+          icon: Icons.wifi,
+        );
+      case 4:
+        return SysMetricCard(
+          label: loc.gpu,
+          value: _gpu == null ? '—' : '${_gpu!.usage.toStringAsFixed(1)}%',
+          subtitle: _gpu == null
+              ? '${loc.colStatus}: ${loc.noData}'
+              : '${loc.temperature}: ${_gpu!.temperature.toStringAsFixed(0)}°C',
+          icon: Icons.video_card,
+          progress: _gpu == null ? null : _gpu!.usage / 100,
+        );
+      default:
+        return const SizedBox.shrink();
+    }
   }
 
   String _formatBytes(int bytes) {
@@ -137,34 +170,5 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
     final mb = kb / 1024;
     if (mb < 1024) return '${mb.toStringAsFixed(1)} MB';
     return '${(mb / 1024).toStringAsFixed(2)} GB';
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final String? subtitle;
-  const _MetricCard({required this.title, required this.value, this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(value, style: Theme.of(context).textTheme.headlineSmall),
-            if (subtitle != null) ...[
-              const SizedBox(height: 4),
-              Text(subtitle!),
-            ],
-          ],
-        ),
-      ),
-    );
   }
 }

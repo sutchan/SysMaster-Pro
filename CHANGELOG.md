@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.5.1] - 2026-08-10
+
+### 修复 (fix)
+- 修复 Windows 构建脚本：原 `flutter build windows` 引用不存在的入口
+  `lib/c_drive_cleaner_main.dart` 导致构建直接失败，改为使用项目默认入口 `lib/main.dart`
+- 构建脚本改为依赖 Flutter 自动探测 Visual Studio 工具链，移除硬编码 VS2026
+  路径与特定 MSVC/SDK 版本（仅在路径存在时作为兜底），提升跨机器可移植性
+- 移除构建前破坏性清理（删除 build/.dart_tool/pubspec.lock）与 `.bat` 的 `pause`
+
+---
+
 ## [1.5.0] - 2026-08-10
 
 ### 修复 (fix)

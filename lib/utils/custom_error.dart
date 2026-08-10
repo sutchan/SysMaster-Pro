@@ -1,4 +1,4 @@
-// lib/utils/custom_error.dart v1.5.0
+// lib/utils/custom_error.dart v1.5.1
 enum ErrorType {
   // 文件操作错误
   fileOperation,
