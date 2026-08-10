@@ -1573,8 +1573,6 @@
     }
     window.showScreen = showScreen;
     navItems.forEach(n => n.addEventListener('click', () => showScreen(n.dataset.screen)));
-    // header buttons
-    document.querySelectorAll('[onclick^="showScreen"]').forEach(b => {});
 
     // --------- Mobile nav toggle ---------
     const mobileBtn = document.getElementById('mobileMenuBtn');

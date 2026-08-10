@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.5.4] - 2026-08-10
+
+### 构建 (build)
+- 新增 `scripts/build_app.ps1`：调用本机已安装 Flutter 构建
+  Windows Release 应用，自动探测 SDK 路径
+- 废弃 `scripts/build_app.bat`（编码问题），删除临时
+  `scripts/_sync_version.ps1`
+- `.gitignore` 忽略本地 `/flutter` SDK 与构建日志
+
+---
+
 ## [1.5.3] - 2026-08-10
 
 ### 文档 (docs)

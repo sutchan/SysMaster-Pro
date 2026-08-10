@@ -120,3 +120,4 @@ build_log.txt
 
 # 本地 Flutter SDK（clone 安装，体积大，不入库）
 /flutter
+*.txt
