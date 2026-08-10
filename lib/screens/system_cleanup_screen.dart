@@ -1,4 +1,4 @@
-// lib/screens/system_cleanup_screen.dart v1.5.2
+// lib/screens/system_cleanup_screen.dart v1.5.4
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -550,14 +550,16 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   Widget _buildErrorMessage() {
     if (_errorMessage == null) return const SizedBox.shrink();
 
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.red[50],
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.red[200]!),
-      ),
+    return Semantics(
+      identifier: 'error_message_container',
+      child: Container(
+        margin: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.red[50],
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.red[200]!),
+        ),
       child: Row(
         children: [
           Icon(Icons.error, color: Colors.red[700]),
@@ -611,10 +613,12 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
                   ),
                 ),
                 if (_scanCompleted)
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
+                  Semantics(
+                    identifier: 'cleanup_action_bar',
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
                       boxShadow: [
                         BoxShadow(
                           color: Colors.grey.withAlpha(32),

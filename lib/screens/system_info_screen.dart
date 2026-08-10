@@ -1,4 +1,4 @@
-// lib/screens/system_info_screen.dart v1.5.2
+// lib/screens/system_info_screen.dart v1.5.4
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';
@@ -335,35 +335,41 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   children: [
                     Expanded(
                       flex: usagePercent.toInt(),
-                      child: Container(
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: usagePercent > 80
-                              ? Colors.red.shade300
-                              : usagePercent > 60
-                                  ? Colors.orange.shade300
-                                  : Colors.blue.shade300,
-                          borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
-                        ),
-                        child: Center(
-                          child: Text('${usagePercent.toStringAsFixed(1)}%',
-                              style: TextStyle(
-                                  color: usagePercent > 80
-                                      ? Colors.red.shade900
-                                      : usagePercent > 60
-                                          ? Colors.orange.shade900
-                                          : Colors.blue.shade900,
-                                  fontWeight: FontWeight.bold)),
+                      child: Semantics(
+                        identifier: 'memory_usage_bar_used',
+                        child: Container(
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: usagePercent > 80
+                                ? Colors.red.shade300
+                                : usagePercent > 60
+                                    ? Colors.orange.shade300
+                                    : Colors.blue.shade300,
+                            borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+                          ),
+                          child: Center(
+                            child: Text('${usagePercent.toStringAsFixed(1)}%',
+                                style: TextStyle(
+                                    color: usagePercent > 80
+                                        ? Colors.red.shade900
+                                        : usagePercent > 60
+                                            ? Colors.orange.shade900
+                                            : Colors.blue.shade900,
+                                    fontWeight: FontWeight.bold)),
+                          ),
                         ),
                       ),
                     ),
                     Expanded(
                       flex: (100 - usagePercent).toInt(),
-                      child: Container(
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: Colors.green.shade200,
-                          borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                      child: Semantics(
+                        identifier: 'memory_usage_bar_free',
+                        child: Container(
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade200,
+                            borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                          ),
                         ),
                       ),
                     ),
@@ -431,32 +437,38 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   children: [
                     Expanded(
                       flex: usagePercent.toInt(),
-                      child: Container(
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: Colors.blue.shade200,
-                          borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
-                        ),
-                        child: Center(
-                          child: Text('${usagePercent.toStringAsFixed(1)}%',
-                              style: TextStyle(
-                                  fontSize: 12, color: Colors.blue.shade900)),
+                      child: Semantics(
+                        identifier: 'disk_usage_bar_used',
+                        child: Container(
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: Colors.blue.shade200,
+                            borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+                          ),
+                          child: Center(
+                            child: Text('${usagePercent.toStringAsFixed(1)}%',
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.blue.shade900)),
+                          ),
                         ),
                       ),
                     ),
                     Expanded(
                       flex: (100 - usagePercent).toInt(),
-                      child: Container(
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: Colors.green.shade200,
-                          borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
-                        ),
-                        child: Center(
-                          child: Text(
-                              '可用 ${_formatBytes(disk.freeSize)}',
-                              style: TextStyle(
-                                  fontSize: 12, color: Colors.green.shade900)),
+                      child: Semantics(
+                        identifier: 'disk_usage_bar_free',
+                        child: Container(
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade200,
+                            borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                          ),
+                          child: Center(
+                            child: Text(
+                                '可用 ${_formatBytes(disk.freeSize)}',
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.green.shade900)),
+                          ),
                         ),
                       ),
                     ),

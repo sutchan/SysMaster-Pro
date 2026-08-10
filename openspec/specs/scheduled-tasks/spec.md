@@ -2,7 +2,7 @@
 
 **feature**: scheduled-tasks
 **原型屏幕**: `screen-scheduled-tasks`
-**Flutter 文件**: 模块 `lib/modules/scheduled_task_manager.dart`（`ScheduledTaskService`、`TaskSchedulerService`、`TaskTemplateService`）；Screen `lib/screens/maintenance_task_screen.dart`
+**Flutter 文件**: 模块 `lib/modules/scheduled_task_manager.dart`（`ScheduledTaskService`、`TaskSchedulerService`、`TaskTemplateService`）；Screen `lib/screens/scheduled_task_screen.dart`（**待补建**）；当前 UI 复用 `lib/screens/maintenance_task_screen.dart` 中的「计划任务」Tab 承载
 **依赖**: `design_system.md` §2、`component_library.md` §3（TaskCard/TriggerConfigForm/ExecutionHistoryRow）、`interaction_standards.md` §1/§3
 
 ## Requirements

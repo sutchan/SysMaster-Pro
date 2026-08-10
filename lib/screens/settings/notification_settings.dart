@@ -1,5 +1,6 @@
 // lib/screens/settings/notification_settings.dart v1.5.2
 import 'package:flutter/material.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 typedef UpdateBoolCallback = void Function(String key, bool value);
 typedef SaveCallback = void Function();
@@ -103,18 +104,15 @@ class NotificationSettings extends StatelessWidget {
   Widget _buildNotificationActions(BuildContext context) {
     return Row(
       children: [
-        ElevatedButton(
+        SysButton(
           onPressed: onReset,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-            foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          child: const Text('Reset to Default'),
+          label: 'Reset to Default',
+          variant: SysButtonVariant.ghost,
         ),
         const SizedBox(width: 16),
-        ElevatedButton(
+        SysButton(
           onPressed: onSave,
-          child: const Text('Save Settings'),
+          label: 'Save Settings',
         ),
       ],
     );

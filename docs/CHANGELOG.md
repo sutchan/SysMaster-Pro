@@ -11,6 +11,12 @@
 - 修复启动项管理 enableStartupItem 此前为占位空实现（仅 log 返回 true），现真实写回注册表 Run 键（配合禁用缓存恢复路径）
 - 激活占位的 StartupManagerProvider，使其真实对接 StartupManager 采集与切换启动项
 
+## 1.5.4 (2026-08-10)
+**主要更新**：
+- 为所有 UI 容器（Container）包裹 Semantics(identifier: ...) 语义化标识，便于运行时调试与无障碍定位
+- 涉及 widgets/（toast、badge、skeleton、side_navigation、metric_card、card、accordion）与 screens/（about、settings、system_info、system_cleanup、system_optimizer、log_viewer、maintenance_result、cleanup_history、disk_analyzer、performance_optimizer、appearance/performance/navigation 设置）共 22 个文件
+- 同步 pubspec.yaml 与各改动文件头版本至 v1.5.4
+
 ## 1.5.0 (2026-08-10)
 **主要更新**：
 - 完善项目文档体系，统一各文档头部版本号至 v1.5.0，消除文档与代码版本（pubspec.yaml）不一致

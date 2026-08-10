@@ -117,3 +117,6 @@ build_log.txt
 # 注：不要使用 `*报告*.md` 之类的通配（会错误忽略安全/性能报告文档）
 
 .workbuddy/
+
+# 本地 Flutter SDK（clone 安装，体积大，不入库）
+/flutter

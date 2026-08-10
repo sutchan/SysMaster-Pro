@@ -73,13 +73,13 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: SysSkeleton())
           : _error != null
-              ? Center(child: Text('${loc.error}: $_error'))
+              ? Center(child: SysCard(child: Text('${loc.error}: $_error')))
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Card(
+                    SysCard(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -103,7 +103,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Card(
+                    SysCard(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(

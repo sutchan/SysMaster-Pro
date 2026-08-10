@@ -23,8 +23,8 @@
 | 9 | process-manager | `screen-process` | `process_manager.dart` | `process_manager_screen.dart` | 列表/排序/搜索/结束二次确认/优先级 |
 | 10 | startup-manager | `screen-startup` | `startup_manager.dart` | `startup_manager_screen.dart` | 启用/禁用/删除/一键优化(高影响) |
 | 11 | network-monitor | `screen-network` | `network_monitor.dart` | `network_monitor_screen.dart` | 速率/流量/连接/适配器/端口/ping |
-| 12 | scheduled-tasks | `screen-scheduled-tasks` | `scheduled_task_manager.dart` | `maintenance_task_screen.dart` | 任务 CRUD/触发校验/执行历史 |
-| 13 | maintenance-tasks | `screen-maintenance` | `maintenance_task_manager.dart`、`maintenance_result.dart` | `maintenance_result_screen.dart` | 模板/执行/结果摘要/报告导出 |
+| 12 | scheduled-tasks | `screen-scheduled-tasks` | `scheduled_task_manager.dart` | `scheduled_task_screen.dart`（**待补建**，当前复用 `maintenance_task_screen.dart` 计划任务 Tab） | 任务 CRUD/触发校验/执行历史 |
+| 13 | maintenance-tasks | `screen-maintenance` | `maintenance_task_manager.dart`、`maintenance_result.dart` | `maintenance_task_screen.dart`（主界面）+ `maintenance_result_screen.dart`（结果页） | 模板/执行/结果摘要/报告导出 |
 | 14 | log-viewer | `screen-logs` | `log_manager.dart` | `log_viewer_screen.dart` | 级别/标签筛选/清空/导出脱敏 |
 | 15 | settings | `screen-settings` | `lib/providers/settings_provider.dart` | `settings_screen.dart` | 四象限、即时持久化、主题切换 |
 

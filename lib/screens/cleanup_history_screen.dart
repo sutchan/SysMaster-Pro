@@ -1,4 +1,4 @@
-// lib/screens/cleanup_history_screen.dart v1.5.2
+// lib/screens/cleanup_history_screen.dart v1.5.4
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
@@ -224,10 +224,12 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
             children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: _getCleanupTypeColor(history.type).withAlpha(20),
+                Semantics(
+                  identifier: 'history_type_icon',
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: _getCleanupTypeColor(history.type).withAlpha(20),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(

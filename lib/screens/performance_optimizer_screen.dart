@@ -1,4 +1,4 @@
-// lib/screens/performance_optimizer_screen.dart v1.5.2
+// lib/screens/performance_optimizer_screen.dart v1.5.4
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -205,16 +205,18 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
     required IconData icon,
     required Color color,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withAlpha(26),
-            color.withAlpha(13),
-          ],
-        ),
+    return Semantics(
+      identifier: 'perf_feature_card',
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              color.withAlpha(26),
+              color.withAlpha(13),
+            ],
+          ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withAlpha(77)),
         boxShadow: [
@@ -230,11 +232,13 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: color.withAlpha(51),
+            Semantics(
+              identifier: 'perf_feature_icon',
+              child: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: color.withAlpha(51),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, size: 28, color: color),

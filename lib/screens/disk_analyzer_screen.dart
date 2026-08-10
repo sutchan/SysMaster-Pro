@@ -1,4 +1,4 @@
-// lib/screens/disk_analyzer_screen.dart v1.5.2
+// lib/screens/disk_analyzer_screen.dart v1.5.4
 import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../services/file/disk_analyzer_service.dart';
@@ -356,10 +356,14 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                   flex: disk.usedSize > 0
                                       ? disk.usedSize.toInt()
                                       : 1,
-                                  child: Container(
-                                    height: 24,
-                                    decoration: BoxDecoration(
-                                      color: Colors.blue.shade100,
+                                  child: Semantics(
+                                    identifier: 'disk_analyzer_bar_used',
+                                  child: Semantics(
+                                    identifier: 'disk_usage_bar_used',
+                                    child: Container(
+                                      height: 24,
+                                      decoration: BoxDecoration(
+                                        color: Colors.blue.shade100,
                                       borderRadius:
                                           const BorderRadius.horizontal(
                                               left: Radius.circular(4)),
@@ -378,10 +382,14 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                   flex: disk.freeSize > 0
                                       ? disk.freeSize.toInt()
                                       : 1,
-                                  child: Container(
-                                    height: 24,
-                                    decoration: BoxDecoration(
-                                      color: Colors.green.shade100,
+                                  child: Semantics(
+                                    identifier: 'disk_analyzer_bar_free',
+                                  child: Semantics(
+                                    identifier: 'disk_usage_bar_free',
+                                    child: Container(
+                                      height: 24,
+                                      decoration: BoxDecoration(
+                                        color: Colors.green.shade100,
                                       borderRadius:
                                           const BorderRadius.horizontal(
                                               right: Radius.circular(4)),

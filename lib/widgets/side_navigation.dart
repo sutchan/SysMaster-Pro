@@ -1,4 +1,4 @@
-// lib/widgets/side_navigation.dart v1.5.2
+// lib/widgets/side_navigation.dart v1.5.4
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/theme_utils.dart';
@@ -34,8 +34,10 @@ class _SideNavigationState extends State<SideNavigation> {
 
     final navWidth = _isCollapsed ? 60.0 : 240.0;
 
-    return Container(
-      width: navWidth,
+    return Semantics(
+      identifier: 'side_navigation',
+      child: Container(
+        width: navWidth,
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
         border: Border(
@@ -76,6 +78,7 @@ class _SideNavigationState extends State<SideNavigation> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -125,9 +128,11 @@ class _SideNavigationState extends State<SideNavigation> {
     final icon = _getIconForRoute(item.icon);
     return GestureDetector(
       onTap: () => widget.onItemSelected(index),
-      child: Container(
-        height: 48,
-        color: isSelected
+      child: Semantics(
+        identifier: 'nav_item_$index',
+        child: Container(
+          height: 48,
+          color: isSelected
             ? (isDark
                 ? AppTheme.primaryColor.withAlpha(51)
                 : AppTheme.primaryColor.withAlpha(25))
@@ -162,6 +167,7 @@ class _SideNavigationState extends State<SideNavigation> {
               ),
           ],
         ),
+      ),
       ),
     );
   }

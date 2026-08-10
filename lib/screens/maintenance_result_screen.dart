@@ -1,7 +1,8 @@
-// lib/screens/maintenance_result_screen.dart v1.5.2
+// lib/screens/maintenance_result_screen.dart v1.5.4
 import 'package:flutter/material.dart';
 import '../modules/maintenance_result.dart';
 import '../models/maintenance_result.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class MaintenanceResultScreen extends StatefulWidget {
   final String? resultId;
@@ -70,13 +71,11 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    SysToast.show(context, message, type: SysToastType.error);
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: Colors.green));
+    SysToast.show(context, message, type: SysToastType.success);
   }
 
   String _formatDuration(Duration duration) {
@@ -224,7 +223,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: SysSkeleton())
           : TabBarView(
               controller: _tabController,
               children: [
@@ -255,20 +254,20 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildResultSummaryCard(),
+          _buildResultSummarySysCard(),
           const SizedBox(height: 16),
-          _buildTaskResultsCard(),
+          _buildTaskResultsSysCard(),
           if (_result!.performanceMetrics.isNotEmpty) ...[
             const SizedBox(height: 16),
-            _buildPerformanceMetricsCard(),
+            _buildPerformanceMetricsSysCard(),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildResultSummaryCard() {
-    return Card(
+  Widget _buildResultSummarySysCard() {
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -293,12 +292,14 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                     ],
                   ),
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color:
-                        _getStatusColor(_result!.status).withValues(alpha: 0.2),
+                Semantics(
+                  identifier: 'result_status_badge',
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color:
+                          _getStatusColor(_result!.status).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: _getStatusColor(_result!.status)),
                   ),
@@ -343,8 +344,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
     );
   }
 
-  Widget _buildTaskResultsCard() {
-    return Card(
+  Widget _buildTaskResultsSysCard() {
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -361,7 +362,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
             ),
             const SizedBox(height: 16),
             ..._result!.taskResults.map((taskResult) {
-              return Card(
+              return SysCard(
                 margin: const EdgeInsets.only(bottom: 12),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -386,12 +387,14 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
                                   fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: _getTaskStatusColor(taskResult.status)
-                                  .withValues(alpha: 0.2),
+                          Semantics(
+                            identifier: 'task_result_status_badge',
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: _getTaskStatusColor(taskResult.status)
+                                    .withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -476,8 +479,8 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
     );
   }
 
-  Widget _buildPerformanceMetricsCard() {
-    return Card(
+  Widget _buildPerformanceMetricsSysCard() {
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -535,7 +538,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
             itemCount: _historyResults.length,
             itemBuilder: (context, index) {
               final result = _historyResults[index];
-              return Card(
+              return SysCard(
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: _getStatusColor(result.status),

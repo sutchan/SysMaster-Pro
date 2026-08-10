@@ -57,14 +57,17 @@ class SysMetricCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(6),
+              Semantics(
+                identifier: 'metric_card_icon_chip',
+                child: Container(
+                  padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: statusColor.withOpacity(0.12),
                   borderRadius:
                       BorderRadius.circular(SysMasterTokens.radiusSm),
                 ),
                 child: Icon(icon, size: 18, color: statusColor),
+              ),
               ),
               const SizedBox(width: 8),
               Expanded(

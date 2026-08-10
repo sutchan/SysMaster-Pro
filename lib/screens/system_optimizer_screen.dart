@@ -1,4 +1,4 @@
-// lib/screens/system_optimizer_screen.dart v1.5.2
+// lib/screens/system_optimizer_screen.dart v1.5.4
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';
@@ -213,14 +213,17 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
         child: Row(
           children: [
             // 自定义单选按钮
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? Colors.blue : Colors.grey,
-                  width: isSelected ? 6 : 2,
+            Semantics(
+              identifier: 'effect_option_radio',
+              child: Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isSelected ? Colors.blue : Colors.grey,
+                    width: isSelected ? 6 : 2,
+                  ),
                 ),
               ),
             ),
@@ -442,16 +445,19 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
     final labels = ['低', '中', '高', '极高'];
     final color = colors[(level - 1).clamp(0, 3)];
     final label = labels[(level - 1).clamp(0, 3)];
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withAlpha(51), // 0.2 alpha
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        '影响: $label',
-        style: TextStyle(color: color, fontSize: 12),
+    return Semantics(
+      identifier: 'impact_indicator',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withAlpha(51), // 0.2 alpha
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color),
+        ),
+        child: Text(
+          '影响: $label',
+          style: TextStyle(color: color, fontSize: 12),
+        ),
       ),
     );
   }

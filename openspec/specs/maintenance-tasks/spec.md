@@ -2,7 +2,7 @@
 
 **feature**: maintenance-tasks
 **原型屏幕**: `screen-maintenance`
-**Flutter 文件**: 模块 `lib/modules/maintenance_task_manager.dart`（`MaintenanceTaskManager`）、`maintenance_result.dart`（`MaintenanceResultManager`）；Screen `lib/screens/maintenance_result_screen.dart`
+**Flutter 文件**: 模块 `lib/modules/maintenance_task_manager.dart`（`MaintenanceTaskManager`）、`maintenance_result.dart`（`MaintenanceResultManager`）；Screen `lib/screens/maintenance_task_screen.dart`（模板/任务主界面）+ `lib/screens/maintenance_result_screen.dart`（结果页）
 **依赖**: `design_system.md` §2、`component_library.md` §3（MaintenanceTemplateCard/RunResultSummary/OptimizationSuggestionList）、`interaction_standards.md` §1
 
 ## Requirements

@@ -1,5 +1,6 @@
-// lib/screens/settings/appearance_settings.dart v1.5.2
+// lib/screens/settings/appearance_settings.dart v1.5.4
 import 'package:flutter/material.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 typedef UpdateCallback = void Function(String key, String value);
 typedef SaveCallback = void Function();
@@ -89,16 +90,18 @@ class AppearanceSettings extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             child: Row(
               children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.outline,
-                      width: isSelected ? 6 : 2,
+                Semantics(
+                  identifier: 'appearance_theme_radio',
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.outline,
+                        width: isSelected ? 6 : 2,
                     ),
                   ),
                 ),
@@ -131,16 +134,18 @@ class AppearanceSettings extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             child: Row(
               children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.outline,
-                      width: isSelected ? 6 : 2,
+                Semantics(
+                  identifier: 'appearance_language_radio',
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.outline,
+                        width: isSelected ? 6 : 2,
                     ),
                   ),
                 ),
@@ -159,18 +164,15 @@ class AppearanceSettings extends StatelessWidget {
   Widget _buildAppearanceActions(BuildContext context) {
     return Row(
       children: [
-        ElevatedButton(
+        SysButton(
           onPressed: onReset,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-            foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          child: const Text('Reset to Default'),
+          label: 'Reset to Default',
+          variant: SysButtonVariant.ghost,
         ),
         const SizedBox(width: 16),
-        ElevatedButton(
+        SysButton(
           onPressed: onSave,
-          child: const Text('Save Settings'),
+          label: 'Save Settings',
         ),
       ],
     );

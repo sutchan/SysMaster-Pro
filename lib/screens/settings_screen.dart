@@ -1,4 +1,4 @@
-// lib/screens/settings_screen.dart v1.5.2
+// lib/screens/settings_screen.dart v1.5.4
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
@@ -10,6 +10,7 @@ import 'settings/performance_settings.dart';
 import 'settings/notification_settings.dart';
 import 'settings/logging_settings.dart';
 import 'settings/advanced_settings.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -41,8 +42,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           SizedBox(
             width: 240,
-            child: Container(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Semantics(
+              identifier: 'settings_sidebar',
+              child: Container(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
               child: ListView(
                 children: [
                   _buildCategoryItem('navigation', 'Navigation', Icons.menu),
@@ -57,9 +60,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              child: _buildSettingsContent(),
+            child: Semantics(
+              identifier: 'settings_content',
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                child: _buildSettingsContent(),
             ),
           ),
         ],
@@ -308,9 +313,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveNavigation() {
     _settingsProvider.updateSettings(_currentSettings);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Navigation settings saved')),
-    );
+    SysToast.show(context, 'Navigation settings saved',
+        type: SysToastType.success);
   }
 
   void _resetNavigation() {
@@ -342,9 +346,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveAppearance() {
     _settingsProvider.updateSettings(_currentSettings);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Appearance settings saved')),
-    );
+    SysToast.show(context, 'Appearance settings saved',
+        type: SysToastType.success);
   }
 
   void _resetAppearance() {
@@ -377,9 +380,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveBehavior() {
     _settingsProvider.updateSettings(_currentSettings);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Behavior settings saved')),
-    );
+    SysToast.show(context, 'Behavior settings saved',
+        type: SysToastType.success);
   }
 
   void _resetBehavior() {
@@ -415,9 +417,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _savePerformance() {
     _settingsProvider.updateSettings(_currentSettings);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Performance settings saved')),
-    );
+    SysToast.show(context, 'Performance settings saved',
+        type: SysToastType.success);
   }
 
   void _resetPerformance() {
@@ -451,9 +452,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveNotifications() {
     _settingsProvider.updateSettings(_currentSettings);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Notification settings saved')),
-    );
+    SysToast.show(context, 'Notification settings saved',
+        type: SysToastType.success);
   }
 
   void _resetNotifications() {
@@ -488,9 +488,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveLogging() {
     _settingsProvider.updateSettings(_currentSettings);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Logging settings saved')),
-    );
+    SysToast.show(context, 'Logging settings saved',
+        type: SysToastType.success);
   }
 
   void _resetLogging() {
@@ -526,9 +525,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveAdvanced() {
     _settingsProvider.updateSettings(_currentSettings);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Advanced settings saved')),
-    );
+    SysToast.show(context, 'Advanced settings saved',
+        type: SysToastType.success);
   }
 
   void _resetAdvanced() {

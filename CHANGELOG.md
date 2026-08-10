@@ -2,6 +2,16 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.5.3] - 2026-08-10
+
+### 文档 (docs)
+- 对齐 openspec 规范与 prototype 原型：修正索引表与 spec 中
+  scheduled-tasks / maintenance-tasks 的 Screen 映射串位
+- design-system spec 明确 `sys_master_tokens.dart` 与
+  `design_system_screen.dart` 为待实现状态
+
+---
+
 ## [1.5.2] - 2026-08-10
 
 ### 修复 (fix)

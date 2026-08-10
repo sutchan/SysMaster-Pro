@@ -51,6 +51,7 @@ class SysBadge extends StatelessWidget {
     return Semantics(
       container: true,
       label: label,
+      identifier: 'sys_badge',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(

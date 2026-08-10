@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../modules/maintenance_task_manager.dart';
 import '../models/maintenance_task.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class MaintenanceTaskScreen extends StatefulWidget {
   const MaintenanceTaskScreen({super.key});
@@ -57,13 +58,11 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    SysToast.show(context, message, type: SysToastType.error);
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: Colors.green));
+    SysToast.show(context, message, type: SysToastType.success);
   }
 
   Future<void> _executeTask(String taskId) async {
@@ -160,7 +159,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
 
   Widget _buildTaskListTab() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SysSkeleton());
     }
 
     return Column(
@@ -172,13 +171,12 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
             children: [
               Text('任务列表 (${_tasks.length}个)',
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ElevatedButton.icon(
+              SysButton(
                 onPressed: () {
                   _showCreateTaskDialog();
                 },
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('新建任务'),
-                style: ElevatedButton.styleFrom(visualDensity: VisualDensity.compact),
+                leadingIcon: const Icon(Icons.add, size: 18),
+                label: '新建任务',
               ),
             ],
           ),
@@ -190,7 +188,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                   itemCount: _tasks.length,
                   itemBuilder: (context, index) {
                     final task = _tasks[index];
-                    return Card(
+                    return SysCard(
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: _getStatusColor(task.status),
@@ -249,7 +247,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
 
   Widget _buildScheduleTab() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SysSkeleton());
     }
 
     return Column(
@@ -288,7 +286,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
 
   Widget _buildTemplateTab() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SysSkeleton());
     }
 
     return Column(
@@ -300,13 +298,12 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
             children: [
               Text('任务模板 (${_templates.length}个',
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ElevatedButton.icon(
+              SysButton(
                 onPressed: () {
                   _showCreateTaskDialog();
                 },
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('新建模板'),
-                style: ElevatedButton.styleFrom(visualDensity: VisualDensity.compact),
+                leadingIcon: const Icon(Icons.add, size: 18),
+                label: '新建模板',
               ),
             ],
           ),
@@ -318,7 +315,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                   itemCount: _templates.length,
                   itemBuilder: (context, index) {
                     final template = _templates[index];
-                    return Card(
+                    return SysCard(
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: Colors.blue,
@@ -333,16 +330,15 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(template.description),
-                        trailing: ElevatedButton.icon(
+                        trailing: SysButton(
                           onPressed: () async {
                             // 简化实现
                             _showSuccess('已从模板创建任务');
                             _loadAllData();
                             _tabController?.animateTo(0);
                           },
-                          icon: const Icon(Icons.add, size: 18),
-                          label: const Text('使用'),
-                          style: ElevatedButton.styleFrom(visualDensity: VisualDensity.compact),
+                          leadingIcon: const Icon(Icons.add, size: 18),
+                          label: '使用',
                         ),
                       ),
                     );

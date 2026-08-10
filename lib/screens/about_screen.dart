@@ -1,7 +1,8 @@
-// lib/screens/about_screen.dart v1.5.2
+// lib/screens/about_screen.dart v1.5.4
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../widgets/sysmaster_widgets.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -91,11 +92,13 @@ class _AboutScreenState extends State<AboutScreen>
   Widget _buildAppIcon(bool isDark) {
     return Hero(
       tag: 'appIcon',
-      child: Container(
-        width: 140,
-        height: 140,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
+      child: Semantics(
+        identifier: 'about_app_icon',
+        child: Container(
+          width: 140,
+          height: 140,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
@@ -129,13 +132,15 @@ class _AboutScreenState extends State<AboutScreen>
             Positioned(
               bottom: 10,
               right: 10,
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                ),
+              child: Semantics(
+                identifier: 'about_verified_badge',
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                  ),
                 child: const Icon(
                   Icons.check_circle,
                   size: 20,
@@ -143,7 +148,9 @@ class _AboutScreenState extends State<AboutScreen>
                 ),
               ),
             ),
+            ),
           ],
+        ),
         ),
       ),
     );
@@ -166,10 +173,12 @@ class _AboutScreenState extends State<AboutScreen>
   Widget _buildVersionInfo(bool isDark) {
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          decoration: BoxDecoration(
-            color: isDark ? Colors.grey[800] : Colors.grey[100],
+        Semantics(
+          identifier: 'about_version_info',
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.grey[800] : Colors.grey[100],
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isDark ? Colors.grey[700]! : Colors.grey[200]!,
@@ -184,6 +193,7 @@ class _AboutScreenState extends State<AboutScreen>
               color: isDark ? Colors.blue[400] : Colors.blue[600],
             ),
           ),
+        ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -383,24 +393,23 @@ class _AboutScreenState extends State<AboutScreen>
 
   Widget _buildFeedbackListTile(IconData icon, String title, String subtitle) {
     return ListTile(
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
+      leading: Semantics(
+        identifier: 'feedback_leading_icon',
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: Theme.of(context).primaryColor),
         ),
-        child: Icon(icon, color: Theme.of(context).primaryColor),
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('$title feature coming soon...'),
-            duration: const Duration(seconds: 1),
-          ),
-        );
+        SysToast.show(context, '$title feature coming soon...',
+            type: SysToastType.info);
       },
     );
   }

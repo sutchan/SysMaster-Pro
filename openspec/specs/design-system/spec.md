@@ -2,7 +2,7 @@
 
 **feature**: design-system
 **原型屏幕**: `screen-components`
-**Flutter 文件**: 主题 `lib/providers/settings_provider.dart`；令牌扩展建议 `lib/theme/sys_master_tokens.dart`（新建）；自检页建议 `lib/screens/design_system_screen.dart`（新建）
+**Flutter 文件**: 主题 `lib/providers/settings_provider.dart`（已落地）；令牌扩展 `lib/theme/sys_master_tokens.dart`（**待实现**，尚未创建 `SysMasterTokens` ThemeExtension）；自检页 `lib/screens/design_system_screen.dart`（**待实现**，尚未创建）
 **依赖**: `docs/design/design_system.md`、`docs/design/component_library.md`、`docs/design/interaction_standards.md`
 
 ## Requirements

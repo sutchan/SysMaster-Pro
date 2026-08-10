@@ -38,7 +38,9 @@ class _SysCardState extends State<SysCard> {
     final extra = Theme.of(context).extension<ExtraTokens>()!;
     final radius = BorderRadius.circular(SysMasterTokens.radius);
 
-    final inner = Container(
+    final inner = Semantics(
+      identifier: 'sys_card_inner',
+      child: Container(
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: radius,
@@ -67,6 +69,7 @@ class _SysCardState extends State<SysCard> {
             ),
           ],
         ],
+      ),
       ),
     );
 

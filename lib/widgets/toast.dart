@@ -72,15 +72,18 @@ class _SysToastCardState extends State<_SysToastCard> {
         liveRegion: true,
         assertive: widget.type == SysToastType.error,
         container: true,
+        identifier: 'sys_toast_card',
         child: AnimatedOpacity(
           opacity: _shown ? 1 : 0,
           duration: const Duration(milliseconds: 300),
           child: AnimatedSlide(
             offset: _shown ? Offset.zero : const Offset(0.2, 0),
             duration: const Duration(milliseconds: 300),
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 320),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Semantics(
+              identifier: 'sys_toast',
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 320),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: cs.surface,
                 border: Border.all(color: widget.color.withOpacity(0.4)),
@@ -96,10 +99,12 @@ class _SysToastCardState extends State<_SysToastCard> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
+                  Semantics(
+                    identifier: 'sys_toast_indicator',
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
                       color: widget.color,
                       shape: BoxShape.circle,
                     ),

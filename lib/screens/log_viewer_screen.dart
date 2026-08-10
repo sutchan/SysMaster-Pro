@@ -1,7 +1,8 @@
-// lib/screens/log_viewer_screen.dart v1.5.2
+// lib/screens/log_viewer_screen.dart v1.5.4
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../widgets/sysmaster_widgets.dart';
 
 class LogViewerScreen extends StatefulWidget {
   const LogViewerScreen({super.key});
@@ -205,10 +206,12 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
   }
 
   Widget _buildFilterBar(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.grey[800] : Colors.grey[100],
+    return Semantics(
+      identifier: 'log_filter_bar',
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? Colors.grey[800] : Colors.grey[100],
         border: Border(
           bottom: BorderSide(
             color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
@@ -282,7 +285,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
 
   Widget _buildLogList(bool isDark) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SysSkeleton());
     }
 
     if (_errorMessage != null) {
@@ -303,10 +306,10 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton.icon(
+            SysButton(
               onPressed: _loadLogs,
-              icon: const Icon(Icons.refresh),
-              label: const Text('重试'),
+              leadingIcon: const Icon(Icons.refresh),
+              label: '重试',
             ),
           ],
         ),
@@ -349,17 +352,20 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
   }
 
   Widget _buildLogCard(LogEntry entry, bool isDark) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SysCard(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: _getLevelColor(entry.level).withAlpha(10),
+            Semantics(
+              identifier: 'log_level_icon',
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: _getLevelColor(entry.level).withAlpha(10),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Icon(

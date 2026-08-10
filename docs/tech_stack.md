@@ -174,6 +174,6 @@ Flutter SDK  ──┬─── flutter_localizations
 | pubspec.yaml | 项目依赖配置 |
 | openspec/ | 项目规范文档 |
 ---
-**文档版本**：1.5.2
+**文档版本**：1.5.3
 **更新日期**：2026-08-10
 **作者**：Sut

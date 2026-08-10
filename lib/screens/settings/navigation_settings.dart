@@ -1,5 +1,6 @@
-// lib/screens/settings/navigation_settings.dart v1.5.2
+// lib/screens/settings/navigation_settings.dart v1.5.4
 import 'package:flutter/material.dart';
+import '../widgets/sysmaster_widgets.dart';
 import '../../models/settings.dart';
 
 typedef UpdateNavigationItemCallback = void Function(NavigationItem item);
@@ -58,10 +59,12 @@ class NavigationSettings extends StatelessWidget {
     final items = List<NavigationItem>.from(navigationItems);
     items.sort((a, b) => a.order.compareTo(b.order));
 
-    return Container(
-      height: 400,
-      decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
+    return Semantics(
+      identifier: 'navigation_items_list',
+      child: Container(
+        height: 400,
+        decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
         borderRadius: BorderRadius.circular(8),
       ),
       child: ListView.builder(
@@ -93,18 +96,15 @@ class NavigationSettings extends StatelessWidget {
   Widget _buildNavigationActions(BuildContext context) {
     return Row(
       children: [
-        ElevatedButton(
+        SysButton(
           onPressed: onReset,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-            foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          child: const Text('Reset to Default'),
+          label: 'Reset to Default',
+          variant: SysButtonVariant.ghost,
         ),
         const SizedBox(width: 16),
-        ElevatedButton(
+        SysButton(
           onPressed: onSave,
-          child: const Text('Save Settings'),
+          label: 'Save Settings',
         ),
       ],
     );

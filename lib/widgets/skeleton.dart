@@ -49,7 +49,9 @@ class _SysSkeletonState extends State<SysSkeleton>
     final extra = Theme.of(context).extension<ExtraTokens>()!;
     return AnimatedBuilder(
       animation: _alpha,
-      builder: (_, __) => Container(
+      builder: (_, __) => Semantics(
+        identifier: 'sys_skeleton',
+        child: Container(
         width: widget.width,
         height: widget.height,
         margin: widget.margin,
@@ -57,6 +59,7 @@ class _SysSkeletonState extends State<SysSkeleton>
           color: extra.muted.withOpacity(_alpha.value),
           borderRadius: BorderRadius.circular(widget.borderRadius),
         ),
+      ),
       ),
     );
   }

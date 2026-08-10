@@ -21,9 +21,11 @@ class SysAccordionItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: cs.outlineVariant),
+    return Semantics(
+      identifier: 'sys_accordion_item',
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: cs.outlineVariant),
         borderRadius: BorderRadius.circular(10.4),
       ),
       margin: const EdgeInsets.only(bottom: 8),
@@ -46,6 +48,7 @@ class SysAccordionItem extends StatelessWidget {
           collapsedShape: const Border(),
           children: [content],
         ),
+      ),
       ),
     );
   }
