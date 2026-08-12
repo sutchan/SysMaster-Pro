@@ -2,6 +2,20 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.6.1] - 2026-08-12
+
+### 重构 (refactor)
+- 按职责拆分超 200 行源码文件为单一职责子模块，保持公开 API 不变
+- models 层采用 re-export 模式：主文件仅导出子模块，外部 import 路径不变
+- modules 层抽取纯函数/服务到 `*_impl`/`*_parts`/`*_fetchers` 子文件
+- 统一 `LogManagerErrorSink` 双参错误回调签名
+- 拆分文件清单：system_cleanup、system_optimization、memory_models、
+  system_info、network_info、network_monitor、process_models、task_scheduler、
+  settings、system_info_monitor、performance_monitor、process_manager、
+  scheduled_task_manager、maintenance_result、system_optimizer 等
+
+---
+
 ## [1.5.4] - 2026-08-10
 
 ### 构建 (build)

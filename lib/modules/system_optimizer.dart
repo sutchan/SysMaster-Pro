@@ -1,4 +1,4 @@
-// lib/modules/system_optimizer.dart v1.5.2
+﻿// lib/modules/system_optimizer.dart v1.6.1
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';
@@ -9,6 +9,7 @@ import '../utils/command_executor.dart';
 import '../modules/startup_manager.dart';
 import '../services/memory_cleanup_service.dart';
 import '../modules/system_cleaner.dart';
+import '../modules/system_optimizer_impl.dart';
 
 // System optimizer service class
 class SystemOptimizer {
@@ -150,24 +151,7 @@ class SystemOptimizer {
       );
       if (result.exitCode == 0) {
         // Parse power plans from output
-        final plans = <PowerPlan>[];
-        final lines = result.stdout.toString().split('\n');
-        for (final line in lines) {
-          if (line.contains('GUID')) {
-            final parts = line.split(':');
-            if (parts.length >= 2) {
-              final guidPart = parts[0].trim();
-              final namePart = parts[1].trim();
-              final guid = guidPart.split(' ').last;
-              final name = namePart.split('(')[0].trim();
-              plans.add(PowerPlan(
-                id: guid,
-                name: name,
-                description: '',
-              ));
-            }
-          }
-        }
+        final plans = parsePowerPlans(result.stdout.toString());
         return PowerSettings(
           currentPlan: plans.isNotEmpty ? plans[0].id : '',
           plans: plans,
@@ -231,13 +215,7 @@ class SystemOptimizer {
       );
       int diskSpaceUsage = 5; // Default value
       if (diskSpaceResult.exitCode == 0) {
-        final output = diskSpaceResult.stdout.toString();
-        // Simple parsing to get space usage percentage
-        final regex = RegExp(r'Used Space:\\s+([\\d.]+)%');
-        final match = regex.firstMatch(output);
-        if (match != null) {
-          diskSpaceUsage = int.tryParse(match.group(1) ?? '5') ?? 5;
-        }
+        diskSpaceUsage = parseShadowStorageUsage(diskSpaceResult.stdout.toString());
       }
       return SystemProtectionSettings(
         enabled: enabled,
@@ -337,29 +315,7 @@ class SystemOptimizer {
 
   // Parse startup items from registry output
   List<StartupApp> _parseStartupItems(String output, String registryHive) {
-    final List<StartupApp> items = [];
-    final lines = output.split('\n');
-    for (final line in lines) {
-      if (line.contains('REG_SZ')) {
-        final parts = line.split('REG_SZ');
-        if (parts.length == 2) {
-          final name = parts[0].trim();
-          final path = parts[1].trim();
-          // Skip empty names or paths
-          if (name.isEmpty || path.isEmpty) continue;
-          // Create startup item with registry hive info
-          final item = StartupApp(
-            id: '$registryHive\\$name',
-            name: name,
-            path: path,
-            enabled: true,
-            delay: 0,
-          );
-          items.add(item);
-        }
-      }
-    }
-    return items;
+    return parseStartupItems(output, registryHive);
   }
 
   // Enable startup item
