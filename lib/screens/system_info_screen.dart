@@ -1,6 +1,7 @@
 ﻿// lib/screens/system_info_screen.dart v1.6.3
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
+import '../l10n/app_localizations.dart';
 import '../modules/system_info_monitor.dart';
 import '../models/system_info.dart';
 
@@ -43,6 +44,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Future<void> _loadAllData() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
     try {
       final overview = await _monitor.getSystemOverview();
@@ -74,7 +76,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     } catch (e, stackTrace) {
       if (mounted) {
         setState(() => _isLoading = false);
-        _showError('加载系统信息失败: $e');
+        _showError(l10n.loadSystemInfoFailed(e.toString()));
       }
     }
   }
@@ -90,14 +92,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
     return '${(bytes / math.pow(1024, digitGroups)).toStringAsFixed(2)} ${units[digitGroups]}';
   }
 
-  String _getStatusColor(String status) {
+  String _getStatusText(String status, AppLocalizations l10n) {
     switch (status) {
       case 'normal':
-        return '正常';
+        return l10n.statusNormal;
       case 'warning':
-        return '警告';
+        return l10n.statusWarning;
       case 'high':
-        return '过高';
+        return l10n.statusHigh;
       default:
         return status;
     }
@@ -118,14 +120,15 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       key: const Key('screen-system-info'),
       appBar: AppBar(
-        title: const Text('系统信息'),
+        title: Text(l10n.systemInfo),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: '刷新',
+            tooltip: l10n.refresh,
             onPressed: _isRefreshing
                 ? null
                 : () async {
@@ -140,15 +143,15 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: const [
-            Tab(text: '概览'),
-            Tab(text: 'CPU'),
-            Tab(text: '内存'),
-            Tab(text: '磁盘'),
-            Tab(text: '主板'),
-            Tab(text: '显卡'),
-            Tab(text: '网络'),
-            Tab(text: '软件'),
+          tabs: [
+            Tab(text: l10n.overview),
+            const Tab(text: 'CPU'),
+            Tab(text: l10n.memory),
+            Tab(text: l10n.disk),
+            Tab(text: l10n.motherboard),
+            Tab(text: l10n.graphicsCard),
+            Tab(text: l10n.network),
+            Tab(text: l10n.software),
           ],
         ),
       ),
@@ -171,8 +174,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildOverviewTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_overview == null) {
-      return const Center(child: Text('无数据'));
+      return const Center(child: Text(l10n.noData));
     }
 
     return ListView(
@@ -181,17 +185,17 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         _buildHealthStatusSysCard(),
         const SizedBox(height: 16),
         _buildInfoSysCard(
-          '系统信息',
+          l10n.systemInfo,
           Icons.computer,
           [
-            _buildInfoRow('操作系统', _overview!.osName),
-            _buildInfoRow('版本', _overview!.osVersion),
-            _buildInfoRow('架构', _overview!.architecture),
-            _buildInfoRow('构建号', _overview!.buildNumber),
-            _buildInfoRow('计算机名', _overview!.computerName),
-            _buildInfoRow('当前用户', _overview!.currentUser),
-            _buildInfoRow('运行时间', _overview!.uptime),
-            _buildInfoRow('设备类型', _overview!.isLaptop ? '笔记本电脑' : '台式电脑'),
+            _buildInfoRow(l10n.operatingSystem, _overview!.osName),
+            _buildInfoRow(l10n.version, _overview!.osVersion),
+            _buildInfoRow(l10n.architecture, _overview!.architecture),
+            _buildInfoRow(l10n.buildNumber, _overview!.buildNumber),
+            _buildInfoRow(l10n.computerName, _overview!.computerName),
+            _buildInfoRow(l10n.currentUser, _overview!.currentUser),
+            _buildInfoRow(l10n.uptime, _overview!.uptime),
+            _buildInfoRow(l10n.deviceType, _overview!.isLaptop ? l10n.laptop : l10n.desktop),
           ],
         ),
       ],
@@ -199,6 +203,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildHealthStatusSysCard() {
+    final l10n = AppLocalizations.of(context)!;
     if (_healthStatus == null) return const SizedBox.shrink();
 
     return SysCard(
@@ -211,8 +216,8 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
               children: [
                 const Icon(Icons.health_and_safety, color: Colors.blue, size: 28),
                 const SizedBox(width: 12),
-                const Text('系统健康状态',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(l10n.systemHealthStatus,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const Spacer(),
                 CircleAvatar(
                   radius: 24,
@@ -230,16 +235,16 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildStatusIndicator('CPU', _healthStatus!.cpuStatus),
-                _buildStatusIndicator('内存', _healthStatus!.memoryStatus),
-                _buildStatusIndicator('磁盘', _healthStatus!.diskStatus),
-                _buildStatusIndicator('网络', _healthStatus!.networkStatus),
+                _buildStatusIndicator(l10n.memory, _healthStatus!.memoryStatus),
+                _buildStatusIndicator(l10n.disk, _healthStatus!.diskStatus),
+                _buildStatusIndicator(l10n.network, _healthStatus!.networkStatus),
               ],
             ),
             if (_healthStatus!.healthSuggestions.isNotEmpty) ...[
               const SizedBox(height: 16),
               const Divider(),
               const SizedBox(height: 8),
-              const Text('优化建议', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(l10n.optimizationSuggestions, style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               ..._healthStatus!.healthSuggestions.map((suggestion) {
                 return Padding(
@@ -262,6 +267,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildStatusIndicator(String name, String status) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Icon(
@@ -271,7 +277,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         ),
         const SizedBox(height: 4),
         Text(name, style: const TextStyle(fontSize: 12)),
-        Text(_getStatusColor(status),
+        Text(_getStatusText(status, l10n),
             style: TextStyle(
                 fontSize: 12, color: _getStatusColorForStatus(status), fontWeight: FontWeight.bold)),
       ],
@@ -279,25 +285,26 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildCpuTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_cpuInfo == null) {
-      return const Center(child: Text('无数据'));
+      return const Center(child: Text(l10n.noData));
     }
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _buildInfoSysCard(
-          '处理器信息',
+          l10n.processorInfo,
           Icons.memory,
           [
-            _buildInfoRow('型号', _cpuInfo!.model),
-            _buildInfoRow('制造商', _cpuInfo!.manufacturer),
-            _buildInfoRow('核心数', '${_cpuInfo!.cores} 核'),
-            _buildInfoRow('线程数', '${_cpuInfo!.threads} 线程'),
-            _buildInfoRow('基础频率', '${_cpuInfo!.baseFrequency.toStringAsFixed(0)} MHz'),
-            _buildInfoRow('最大频率', '${_cpuInfo!.maxFrequency.toStringAsFixed(0)} MHz'),
-            _buildInfoRow('二级缓存', '${_cpuInfo!.cacheSize} KB'),
-            _buildInfoRow('当前温度', _cpuInfo!.temperature > 0 ? '${_cpuInfo!.temperature.toStringAsFixed(1)}°C' : '不支持'),
+            _buildInfoRow(l10n.model, _cpuInfo!.model),
+            _buildInfoRow(l10n.manufacturer, _cpuInfo!.manufacturer),
+            _buildInfoRow(l10n.cores, '${_cpuInfo!.cores} ${l10n.coresUnit}'),
+            _buildInfoRow(l10n.threads, '${_cpuInfo!.threads} ${l10n.threadsUnit}'),
+            _buildInfoRow(l10n.baseFrequency, '${_cpuInfo!.baseFrequency.toStringAsFixed(0)} MHz'),
+            _buildInfoRow(l10n.maxFrequency, '${_cpuInfo!.maxFrequency.toStringAsFixed(0)} MHz'),
+            _buildInfoRow(l10n.l2Cache, '${_cpuInfo!.cacheSize} KB'),
+            _buildInfoRow(l10n.currentTemperature, _cpuInfo!.temperature > 0 ? '${_cpuInfo!.temperature.toStringAsFixed(1)}°C' : l10n.notSupported),
           ],
         ),
       ],
@@ -305,8 +312,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildMemoryTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_memoryInfo == null) {
-      return const Center(child: Text('无数据'));
+      return const Center(child: Text(l10n.noData));
     }
 
     final usedMemory = _memoryInfo!.totalMemory - _memoryInfo!.availableMemory;
@@ -323,12 +331,12 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.storage, color: Colors.blue),
-                    SizedBox(width: 12),
-                    Text('内存使用状态',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Icon(Icons.storage, color: Colors.blue),
+                    const SizedBox(width: 12),
+                    Text(l10n.memoryUsageStatus,
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -380,9 +388,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('已用: ${_formatBytes(usedMemory)}'),
-                    Text('可用: ${_formatBytes(_memoryInfo!.availableMemory)}'),
-                    Text('总计: ${_formatBytes(_memoryInfo!.totalMemory)}'),
+                    Text('${l10n.used}: ${_formatBytes(usedMemory)}'),
+                    Text('${l10n.free}: ${_formatBytes(_memoryInfo!.availableMemory)}'),
+                    Text('${l10n.total}: ${_formatBytes(_memoryInfo!.totalMemory)}'),
                   ],
                 ),
               ],
@@ -391,14 +399,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
         ),
         const SizedBox(height: 16),
         _buildInfoSysCard(
-          '内存详细信息',
+          l10n.memoryDetails,
           Icons.info,
           [
-            _buildInfoRow('内存类型', _memoryInfo!.memoryType),
-            _buildInfoRow('内存频率', '${_memoryInfo!.frequency} MHz'),
-            _buildInfoRow('内存模块数', '${_memoryInfo!.modulesCount} 个'),
-            _buildInfoRow('虚拟内存总计', _formatBytes(_memoryInfo!.virtualMemoryTotal)),
-            _buildInfoRow('虚拟内存可用', _formatBytes(_memoryInfo!.virtualMemoryAvailable)),
+            _buildInfoRow(l10n.memoryType, _memoryInfo!.memoryType),
+            _buildInfoRow(l10n.memoryFrequency, '${_memoryInfo!.frequency} MHz'),
+            _buildInfoRow(l10n.memoryModules, '${_memoryInfo!.modulesCount} ${l10n.modulesUnit}'),
+            _buildInfoRow(l10n.virtualMemoryTotal, _formatBytes(_memoryInfo!.virtualMemoryTotal)),
+            _buildInfoRow(l10n.virtualMemoryAvailable, _formatBytes(_memoryInfo!.virtualMemoryAvailable)),
           ],
         ),
       ],
@@ -406,8 +414,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildDiskTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_disks.isEmpty) {
-      return const Center(child: Text('无数据'));
+      return const Center(child: Text(l10n.noData));
     }
 
     return ListView(
@@ -428,7 +437,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                     const Icon(Icons.storage, color: Colors.blue),
                     const SizedBox(width: 12),
                     Text(
-                      '${disk.driveLetter} (${disk.name.isEmpty ? '本地磁盘' : disk.name})',
+                      '${disk.driveLetter} (${disk.name.isEmpty ? l10n.localDisk : disk.name})',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -466,7 +475,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                           ),
                           child: Center(
                             child: Text(
-                                '可用 ${_formatBytes(disk.freeSize)}',
+                                '${l10n.free} ${_formatBytes(disk.freeSize)}',
                                 style: TextStyle(
                                     fontSize: 12, color: Colors.green.shade900)),
                           ),
@@ -476,13 +485,13 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow('文件系统', disk.fileSystem),
-                _buildInfoRow('总容量', _formatBytes(disk.totalSize)),
-                _buildInfoRow('已用空间', _formatBytes(disk.usedSize)),
-                _buildInfoRow('可用空间', _formatBytes(disk.freeSize)),
-                _buildInfoRow('磁盘型号', disk.model),
-                _buildInfoRow('制造商', disk.manufacturer),
-                _buildInfoRow('接口类型', disk.interfaceType),
+                _buildInfoRow(l10n.fileSystem, disk.fileSystem),
+                _buildInfoRow(l10n.totalCapacity, _formatBytes(disk.totalSize)),
+                _buildInfoRow(l10n.usedSpace, _formatBytes(disk.usedSize)),
+                _buildInfoRow(l10n.availableSpace, _formatBytes(disk.freeSize)),
+                _buildInfoRow(l10n.diskModel, disk.model),
+                _buildInfoRow(l10n.manufacturer, disk.manufacturer),
+                _buildInfoRow(l10n.interfaceType, disk.interfaceType),
               ],
             ),
           ),
@@ -492,29 +501,30 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildMotherboardTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_motherboardInfo == null) {
-      return const Center(child: Text('无数据'));
+      return const Center(child: Text(l10n.noData));
     }
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _buildInfoSysCard(
-          '主板信息',
+          l10n.motherboardInfo,
           Icons.developer_board,
           [
-            _buildInfoRow('型号', _motherboardInfo!.model),
-            _buildInfoRow('制造商', _motherboardInfo!.manufacturer),
-            _buildInfoRow('芯片组', _motherboardInfo!.chipset),
+            _buildInfoRow(l10n.model, _motherboardInfo!.model),
+            _buildInfoRow(l10n.manufacturer, _motherboardInfo!.manufacturer),
+            _buildInfoRow(l10n.chipset, _motherboardInfo!.chipset),
           ],
         ),
         const SizedBox(height: 16),
         _buildInfoSysCard(
-          'BIOS信息',
+          l10n.biosInfo,
           Icons.settings,
           [
-            _buildInfoRow('BIOS版本', _motherboardInfo!.biosVersion),
-            _buildInfoRow('发布日期', _motherboardInfo!.biosDate),
+            _buildInfoRow(l10n.biosVersion, _motherboardInfo!.biosVersion),
+            _buildInfoRow(l10n.releaseDate, _motherboardInfo!.biosDate),
           ],
         ),
       ],
@@ -522,8 +532,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildGpuTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_gpus.isEmpty) {
-      return const Center(child: Text('未检测到显卡'));
+      return const Center(child: Text(l10n.noGpuDetected));
     }
 
     return ListView(
@@ -546,12 +557,12 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow('制造商', gpu.manufacturer),
-                _buildInfoRow('显存', _formatBytes(gpu.memorySize)),
-                _buildInfoRow('驱动版本', gpu.driverVersion),
-                _buildInfoRow('当前温度',
-                    gpu.temperature > 0 ? '${gpu.temperature.toStringAsFixed(1)}°C' : '不支持'),
-                _buildInfoRow('使用率', '${gpu.usage.toStringAsFixed(1)}%'),
+                _buildInfoRow(l10n.manufacturer, gpu.manufacturer),
+                _buildInfoRow(l10n.videoMemory, _formatBytes(gpu.memorySize)),
+                _buildInfoRow(l10n.driverVersion, gpu.driverVersion),
+                _buildInfoRow(l10n.currentTemperature,
+                    gpu.temperature > 0 ? '${gpu.temperature.toStringAsFixed(1)}°C' : l10n.notSupported),
+                _buildInfoRow(l10n.usageRate, '${gpu.usage.toStringAsFixed(1)}%'),
               ],
             ),
           ),
@@ -561,8 +572,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildNetworkTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_networkAdapters.isEmpty) {
-      return const Center(child: Text('未检测到网络适配器'));
+      return const Center(child: Text(l10n.noNetworkAdapter));
     }
 
     return ListView(
@@ -587,14 +599,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow('制造商', adapter.manufacturer),
-                _buildInfoRow('接口类型', adapter.interfaceType),
-                _buildInfoRow('IP地址', adapter.ipAddress),
-                _buildInfoRow('MAC地址', adapter.macAddress),
-                _buildInfoRow('状态', adapter.status),
-                _buildInfoRow('速度',
-                    adapter.speed > 0 ? '${(adapter.speed / 1000000).toStringAsFixed(0)} Mbps' : '未知'),
-                _buildInfoRow('驱动版本', adapter.driverVersion),
+                _buildInfoRow(l10n.manufacturer, adapter.manufacturer),
+                _buildInfoRow(l10n.interfaceType, adapter.interfaceType),
+                _buildInfoRow(l10n.ipAddress, adapter.ipAddress),
+                _buildInfoRow(l10n.macAddress, adapter.macAddress),
+                _buildInfoRow(l10n.status, adapter.status),
+                _buildInfoRow(l10n.speed,
+                    adapter.speed > 0 ? '${(adapter.speed / 1000000).toStringAsFixed(0)} Mbps' : l10n.unknown),
+                _buildInfoRow(l10n.driverVersion, adapter.driverVersion),
               ],
             ),
           ),
@@ -604,14 +616,15 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildSoftwareTab() {
+    final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
       length: 2,
       child: Column(
         children: [
-          const TabBar(
+          TabBar(
             tabs: [
-              Tab(text: '已安装程序'),
-              Tab(text: '系统服务'),
+              Tab(text: l10n.installedPrograms),
+              Tab(text: l10n.systemServices),
             ],
           ),
           Expanded(
@@ -628,8 +641,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildProgramsTab() {
+    final l10n = AppLocalizations.of(context)!;
     return _programs.isEmpty
-        ? const Center(child: Text('无程序数据'))
+        ? const Center(child: Text(l10n.noProgramData))
         : ListView.builder(
             padding: const EdgeInsets.all(8),
             itemCount: _programs.length,
@@ -642,9 +656,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('版本: ${program.version}'),
-                      Text('发行商: ${program.publisher}'),
-                      Text('安装日期: ${program.installDate}'),
+                      Text('${l10n.versionLabel} ${program.version}'),
+                      Text('${l10n.publisherLabel} ${program.publisher}'),
+                      Text('${l10n.installDate} ${program.installDate}'),
                     ],
                   ),
                   isThreeLine: true,
@@ -655,8 +669,9 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   }
 
   Widget _buildServicesTab() {
+    final l10n = AppLocalizations.of(context)!;
     return _services.isEmpty
-        ? const Center(child: Text('无服务数据'))
+        ? const Center(child: Text(l10n.noServiceData))
         : ListView.builder(
             padding: const EdgeInsets.all(8),
             itemCount: _services.length,
@@ -680,12 +695,12 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
                       Text(service.description, maxLines: 2, overflow: TextOverflow.ellipsis),
                       Row(
                         children: [
-                          Text('状态: ${service.status}',
+                          Text('${l10n.statusLabel} ${service.status}',
                               style: TextStyle(
                                   color: isRunning ? Colors.green : Colors.grey,
                                   fontWeight: FontWeight.bold)),
                           const SizedBox(width: 16),
-                          Text('启动类型: ${service.startType}'),
+                          Text('${l10n.startType} ${service.startType}'),
                         ],
                       ),
                     ],

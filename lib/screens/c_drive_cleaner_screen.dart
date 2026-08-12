@@ -1,6 +1,7 @@
 ﻿// lib/screens/c_drive_cleaner_screen.dart v1.6.3
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../services/file/c_drive_cleaner_service.dart';
 import '../models/system_cleanup.dart';
 import '../widgets/sysmaster_widgets.dart';
@@ -14,7 +15,7 @@ class CDriveCleanerScreen extends StatefulWidget {
 
 class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   final CDriveCleanerService _cleanerService = CDriveCleanerService();
-  
+
   // 状态
   bool _isScanning = false;
   bool _isCleaning = false;
@@ -23,7 +24,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   CDriveScanResult? _scanResult;
   CDriveCleanupResult? _cleanupResult;
   DiskUsage? _cDriveUsage;
-  
+
   // 清理选项
   bool _cleanTempFiles = true;
   bool _cleanCacheFiles = true;
@@ -34,20 +35,20 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   bool _cleanLargeFiles = false;
   bool _cleanDuplicateFiles = false;
   bool _emptyRecycleBin = true;
-  
+
   // 选中的大文件
   final List<LargeFile> _selectedLargeFiles = [];
-  
+
   // 选中的重复文件组
   final List<DuplicateFileGroup> _selectedDuplicateFiles = [];
-  
+
   @override
   void initState() {
     super.initState();
     _initializeService();
     _getCDriveUsage();
   }
-  
+
   // 初始化服务
   Future<void> _initializeService() async {
     await _cleanerService.initialize();
@@ -57,7 +58,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       });
     });
   }
-  
+
   // 获取 C 盘使用情况
   Future<void> _getCDriveUsage() async {
     final usage = await _cleanerService.getCDriveUsage();
@@ -65,16 +66,17 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       _cDriveUsage = usage;
     });
   }
-  
+
   // 开始扫描
   Future<void> _startScan() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isScanning = true;
       _scanProgress = 0.0;
       _scanResult = null;
       _cleanupResult = null;
     });
-    
+
     // 模拟扫描进度
     final progressTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() {
@@ -85,14 +87,14 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
         }
       });
     });
-    
+
     try {
       final result = await _cleanerService.scanCDrive();
       setState(() {
         _scanResult = result;
       });
     } catch (e, stackTrace) {
-      SysToast.show(context, '扫描失败: $e', type: SysToastType.error);
+      SysToast.show(context, l10n.scanCDriveFailed(e.toString()), type: SysToastType.error);
     } finally {
       progressTimer.cancel();
       setState(() {
@@ -101,20 +103,21 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       });
     }
   }
-  
+
   // 开始清理
   Future<void> _startCleanup() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_scanResult == null) {
-      SysToast.show(context, '请先扫描 C 盘', type: SysToastType.error);
+      SysToast.show(context, l10n.pleaseScanFirst, type: SysToastType.error);
       return;
     }
-    
+
     setState(() {
       _isCleaning = true;
       _cleanProgress = 0.0;
       _cleanupResult = null;
     });
-    
+
     try {
       final options = CDriveCleanupOptions(
         cleanTempFiles: _cleanTempFiles,
@@ -135,28 +138,28 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
         largeFiles: _cleanLargeFiles ? _selectedLargeFiles : [],
         duplicateFiles: _cleanDuplicateFiles ? _selectedDuplicateFiles : [],
       );
-      
+
       final result = await _cleanerService.cleanupCDrive(options);
       setState(() {
         _cleanupResult = result;
       });
-      
+
       // 更新 C 盘使用情况
       await _getCDriveUsage();
-      
+
       // 显示清理结果
       SysToast.show(
-          context, '清理完成！释放了 ${result.freedSpaceString} 空间',
+          context, l10n.cleanupComplete(result.freedSpaceString),
           type: SysToastType.success);
     } catch (e, stackTrace) {
-      SysToast.show(context, '清理失败: $e', type: SysToastType.error);
+      SysToast.show(context, l10n.cleanupFailed(e.toString()), type: SysToastType.error);
     } finally {
       setState(() {
         _isCleaning = false;
       });
     }
   }
-  
+
   // 格式化文件大小
   String _formatFileSize(int size) {
     if (size < 1024) return '$size B';
@@ -164,19 +167,20 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
     if (size < 1024 * 1024 * 1024) return '${(size / (1024 * 1024)).toStringAsFixed(2)} MB';
     return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
-  
+
   // 显示大文件选择对话框
   void _showLargeFilesDialog() {
+    final l10n = AppLocalizations.of(context)!;
     if (_scanResult?.largeFiles.isEmpty ?? true) {
-      SysToast.show(context, '未发现大文件', type: SysToastType.error);
+      SysToast.show(context, l10n.noLargeFiles, type: SysToastType.error);
       return;
     }
-    
+
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('选择要清理的大文件'),
+          title: Text(l10n.selectLargeFiles),
           content: SizedBox(
             width: 600,
             height: 400,
@@ -185,7 +189,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               itemBuilder: (context, index) {
                 final file = _scanResult!.largeFiles[index];
                 final isSelected = _selectedLargeFiles.contains(file);
-                
+
                 return CheckboxListTile(
                   title: Text(file.name),
                   subtitle: Text('${_formatFileSize(file.size)} - ${file.path}'),
@@ -206,30 +210,31 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('取消'),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('确定'),
+              child: Text(l10n.confirm),
             ),
           ],
         );
       },
     );
   }
-  
+
   // 显示重复文件选择对话框
   void _showDuplicateFilesDialog() {
+    final l10n = AppLocalizations.of(context)!;
     if (_scanResult?.duplicateFiles.isEmpty ?? true) {
-      SysToast.show(context, '未发现重复文件', type: SysToastType.error);
+      SysToast.show(context, l10n.noDuplicateFiles, type: SysToastType.error);
       return;
     }
-    
+
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('选择要清理的重复文件'),
+          title: Text(l10n.selectDuplicateFiles),
           content: SizedBox(
             width: 600,
             height: 400,
@@ -238,10 +243,10 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               itemBuilder: (context, index) {
                 final group = _scanResult!.duplicateFiles[index];
                 final isSelected = _selectedDuplicateFiles.contains(group);
-                
+
                 return ExpansionTile(
-                  title: Text('文件组 ${index + 1} (${group.files.length}个文件，${_formatFileSize(group.size)})'),
-                  subtitle: Text('哈希值: ${group.hash}'),
+                  title: Text('${l10n.fileGroupTitle(index + 1)} (${l10n.fileCount(group.files.length)}, ${_formatFileSize(group.size)})'),
+                  subtitle: Text('${l10n.hashValue}${group.hash}'),
                   children: [
                     ...group.files.map((file) {
                       return Padding(
@@ -269,30 +274,31 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('取消'),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('确定'),
+              child: Text(l10n.confirm),
             ),
           ],
         );
       },
     );
   }
-  
+
   @override
   void dispose() {
     _cleanerService.close();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       key: const Key('screen-c-drive-cleaner'),
       appBar: AppBar(
-        title: const Text('C 盘清理工具'),
+        title: Text(l10n.cDriveCleaner),
         backgroundColor: Colors.blue.shade600,
       ),
       body: Padding(
@@ -303,29 +309,29 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
             children: [
               // C 盘使用情况
               _buildCDriveUsageSection(),
-              
+
               const SizedBox(height: 20),
-              
+
               // 扫描按钮
               _buildScanSection(),
-              
+
               const SizedBox(height: 20),
-              
+
               // 扫描结果
               if (_scanResult != null) _buildScanResultsSection(),
-              
+
               const SizedBox(height: 20),
-              
+
               // 清理选项
               if (_scanResult != null) _buildCleanupOptionsSection(),
-              
+
               const SizedBox(height: 20),
-              
+
               // 清理按钮
               if (_scanResult != null) _buildCleanupSection(),
-              
+
               const SizedBox(height: 20),
-              
+
               // 清理结果
               if (_cleanupResult != null) _buildCleanupResultsSection(),
             ],
@@ -334,68 +340,82 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       ),
     );
   }
-  
+
   // C 盘使用情况
   Widget _buildCDriveUsageSection() {
+    final l10n = AppLocalizations.of(context)!;
     if (_cDriveUsage == null) {
       return const Center(child: SysSkeleton());
     }
-    
-    final usedPercentage = _cDriveUsage!.totalSize > 0 
-        ? (_cDriveUsage!.usedSize / _cDriveUsage!.totalSize) * 100 
+
+    final usedPercentage = _cDriveUsage!.totalSize > 0
+        ? (_cDriveUsage!.usedSize / _cDriveUsage!.totalSize) * 100
         : 0;
-    
+
     return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'C 盘使用情况',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Semantics(
+              identifier: 'c_drive_usage_title',
+              child: Text(
+                l10n.cDriveUsage,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
             ),
             const SizedBox(height: 10),
-            SysProgress(
-              value: usedPercentage / 100,
+            SizedBox(
+              height: 24,
+              child: Semantics(
+                identifier: 'c_drive_usage_bar',
+                child: SysProgress(
+                  value: usedPercentage / 100,
+                ),
+              ),
             ),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('已用: ${_formatFileSize(_cDriveUsage!.usedSize)}'),
-                Text('可用: ${_formatFileSize(_cDriveUsage!.freeSize)}'),
-                Text('总计: ${_formatFileSize(_cDriveUsage!.totalSize)}'),
+                Text('${l10n.used}: ${_formatFileSize(_cDriveUsage!.usedSize)}'),
+                Text('${l10n.free}: ${_formatFileSize(_cDriveUsage!.freeSize)}'),
+                Text('${l10n.total}: ${_formatFileSize(_cDriveUsage!.totalSize)}'),
               ],
             ),
-            Text('使用率: ${usedPercentage.toStringAsFixed(1)}%'),
+            Text('${l10n.usageRate}${usedPercentage.toStringAsFixed(1)}%'),
           ],
         ),
       ),
     );
   }
-  
+
   // 扫描部分
   Widget _buildScanSection() {
+    final l10n = AppLocalizations.of(context)!;
     return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '扫描 C 盘',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.scanCDrive,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            Text('扫描 C 盘中的冗余文件，包括临时文件、缓存、日志等'),
+            Text(l10n.scanDescription),
             const SizedBox(height: 20),
             if (_isScanning)
               Column(
                 children: [
-                  SysProgress(value: _scanProgress),
+                  Semantics(
+                    identifier: 'c_drive_scan_progress',
+                    child: SysProgress(value: _scanProgress),
+                  ),
                   const SizedBox(height: 10),
-                  Text('正在扫描... ${(_scanProgress * 100).toStringAsFixed(0)}%'),
+                  Text('${l10n.scanning}${(_scanProgress * 100).toStringAsFixed(0)}%'),
                 ],
               )
             else
@@ -403,7 +423,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                 child: SysButton(
                   onPressed: _startScan,
                   leadingIcon: const Icon(Icons.search),
-                  label: '开始扫描 C 盘',
+                  label: l10n.startScanCDrive,
                 ),
               ),
           ],
@@ -411,54 +431,55 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       ),
     );
   }
-  
+
   // 扫描结果
   Widget _buildScanResultsSection() {
+    final l10n = AppLocalizations.of(context)!;
     final result = _scanResult!;
-    
+
     return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '扫描结果',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.scanResults,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            
+
             // 总览
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildStatCard('总文件数', '${result.totalFiles} 个'),
-                _buildStatCard('可释放空间', _formatFileSize(result.totalJunkSize)),
-                _buildStatCard('扫描时间', '${result.scanTime.inSeconds} 秒'),
+                _buildStatCard(l10n.totalFiles, '${result.totalFiles}'),
+                _buildStatCard(l10n.releasableSpace, _formatFileSize(result.totalJunkSize)),
+                _buildStatCard(l10n.scanTime, '${result.scanTime.inSeconds}'),
               ],
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // 详细分类
-            const Text('文件分类:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(l10n.fileCategories, style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            
-            _buildFileCategory('临时文件', result.tempFilesSize, result.tempFiles.length),
-            _buildFileCategory('缓存文件', result.cacheFilesSize, result.cacheFiles.length),
-            _buildFileCategory('日志文件', result.logFilesSize, result.logFiles.length),
-            _buildFileCategory('浏览器缓存', result.browserCacheSize, result.browserCache.length),
-            _buildFileCategory('系统更新临时文件', result.windowsUpdateTempSize, result.windowsUpdateTemp.length),
-            _buildFileCategory('应用临时文件', result.appTempFilesSize, result.appTempFiles.length),
-            _buildFileCategory('大文件 (100MB+)', result.largeFilesSize, result.largeFiles.length),
-            _buildFileCategory('重复文件', result.duplicateFilesSize, result.duplicateFiles.length),
-            _buildFileCategory('回收站', result.recycleBinSize, 0),
+
+            _buildFileCategory(l10n.tempFiles, result.tempFilesSize, result.tempFiles.length),
+            _buildFileCategory(l10n.cacheFiles, result.cacheFilesSize, result.cacheFiles.length),
+            _buildFileCategory(l10n.logFiles, result.logFilesSize, result.logFiles.length),
+            _buildFileCategory(l10n.browserCache, result.browserCacheSize, result.browserCache.length),
+            _buildFileCategory(l10n.windowsUpdateTemp, result.windowsUpdateTempSize, result.windowsUpdateTemp.length),
+            _buildFileCategory(l10n.appTempFiles, result.appTempFilesSize, result.appTempFiles.length),
+            _buildFileCategory(l10n.largeFilesLabel, result.largeFilesSize, result.largeFiles.length),
+            _buildFileCategory(l10n.duplicateFilesLabel, result.duplicateFilesSize, result.duplicateFiles.length),
+            _buildFileCategory(l10n.recycleBin, result.recycleBinSize, 0),
           ],
         ),
       ),
     );
   }
-  
+
   // 统计卡片
   Widget _buildStatCard(String title, String value) {
     return Card(
@@ -475,67 +496,69 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       ),
     );
   }
-  
+
   // 文件分类项
   Widget _buildFileCategory(String name, int size, int count) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(name),
-          Text('${_formatFileSize(size)} ($count个文件)'),
+          Text('${_formatFileSize(size)} (${l10n.fileCount(count)})'),
         ],
       ),
     );
   }
-  
+
   // 清理选项
   Widget _buildCleanupOptionsSection() {
+    final l10n = AppLocalizations.of(context)!;
     return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '清理选项',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.cleanupOptions,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            
+
             CheckboxListTile(
-              title: const Text('清理临时文件'),
+              title: Text(l10n.cleanTempFiles),
               value: _cleanTempFiles,
               onChanged: (value) => setState(() => _cleanTempFiles = value!),
             ),
             CheckboxListTile(
-              title: const Text('清理缓存文件'),
+              title: Text(l10n.cleanCacheFiles),
               value: _cleanCacheFiles,
               onChanged: (value) => setState(() => _cleanCacheFiles = value!),
             ),
             CheckboxListTile(
-              title: const Text('清理日志文件'),
+              title: Text(l10n.cleanLogFiles),
               value: _cleanLogFiles,
               onChanged: (value) => setState(() => _cleanLogFiles = value!),
             ),
             CheckboxListTile(
-              title: const Text('清理浏览器缓存'),
+              title: Text(l10n.cleanBrowserCache),
               value: _cleanBrowserCache,
               onChanged: (value) => setState(() => _cleanBrowserCache = value!),
             ),
             CheckboxListTile(
-              title: const Text('清理系统更新临时文件'),
+              title: Text(l10n.cleanWindowsUpdateTemp),
               value: _cleanWindowsUpdateTemp,
               onChanged: (value) => setState(() => _cleanWindowsUpdateTemp = value!),
             ),
             CheckboxListTile(
-              title: const Text('清理应用临时文件'),
+              title: Text(l10n.cleanAppTempFiles),
               value: _cleanAppTempFiles,
               onChanged: (value) => setState(() => _cleanAppTempFiles = value!),
             ),
             CheckboxListTile(
-              title: const Text('清理大文件'),
+              title: Text(l10n.cleanLargeFiles),
               value: _cleanLargeFiles,
               onChanged: (value) {
                 setState(() => _cleanLargeFiles = value!);
@@ -545,7 +568,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               },
             ),
             CheckboxListTile(
-              title: const Text('清理重复文件'),
+              title: Text(l10n.cleanDuplicateFiles),
               value: _cleanDuplicateFiles,
               onChanged: (value) {
                 setState(() => _cleanDuplicateFiles = value!);
@@ -555,7 +578,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               },
             ),
             CheckboxListTile(
-              title: const Text('清空回收站'),
+              title: Text(l10n.emptyRecycleBin),
               value: _emptyRecycleBin,
               onChanged: (value) => setState(() => _emptyRecycleBin = value!),
             ),
@@ -564,29 +587,33 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       ),
     );
   }
-  
+
   // 清理部分
   Widget _buildCleanupSection() {
+    final l10n = AppLocalizations.of(context)!;
     return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '执行清理',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.executeCleanup,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            Text('点击下方按钮开始清理选中的文件'),
+            Text(l10n.clickToStartCleanup),
             const SizedBox(height: 20),
-            
+
             if (_isCleaning)
               Column(
                 children: [
-                  SysProgress(value: _cleanProgress),
+                  Semantics(
+                    identifier: 'c_drive_cleanup_progress',
+                    child: SysProgress(value: _cleanProgress),
+                  ),
                   const SizedBox(height: 10),
-                  Text('正在清理... ${(_cleanProgress * 100).toStringAsFixed(0)}%'),
+                  Text('${l10n.cleaning}${(_cleanProgress * 100).toStringAsFixed(0)}%'),
                 ],
               )
             else
@@ -594,7 +621,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                 child: SysButton(
                   onPressed: _startCleanup,
                   leadingIcon: const Icon(Icons.delete),
-                  label: '开始清理',
+                  label: l10n.startCleanup,
                   variant: SysButtonVariant.destructive,
                 ),
               ),
@@ -603,46 +630,47 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       ),
     );
   }
-  
+
   // 清理结果
   Widget _buildCleanupResultsSection() {
+    final l10n = AppLocalizations.of(context)!;
     final result = _cleanupResult!;
-    
+
     return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '清理结果',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.cleanupResult,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildStatCard('释放空间', result.freedSpaceString),
-                _buildStatCard('成功清理', '${result.totalFilesCleaned} 个文件'),
-                _buildStatCard('清理时间', '${result.cleanupTime.inSeconds} 秒'),
+                _buildStatCard(l10n.freedSpace, result.freedSpaceString),
+                _buildStatCard(l10n.cleanedCount, '${result.totalFilesCleaned}'),
+                _buildStatCard(l10n.cleanupTimeLabel, '${result.cleanupTime.inSeconds}'),
               ],
             ),
-            
+
             if (result.totalFailed > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
-                  '失败: ${result.totalFailed} 个文件',
+                  l10n.failedFiles(result.totalFailed),
                   style: const TextStyle(color: Colors.red),
                 ),
               ),
-            
+
             if (result.errors.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: ExpansionTile(
-                  title: const Text('错误详情', style: TextStyle(color: Colors.red)),
+                  title: Text(l10n.errorDetails, style: const TextStyle(color: Colors.red)),
                   children: result.errors.map((error) => Text(error)).toList(),
                 ),
               ),

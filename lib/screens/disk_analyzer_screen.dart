@@ -1,5 +1,6 @@
 ﻿// lib/screens/disk_analyzer_screen.dart v1.6.3
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../services/file/disk_analyzer_service.dart';
 import '../models/disk_info.dart';
@@ -43,6 +44,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   }
 
   Future<void> _loadDiskInfo() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
     try {
       final disks = await _diskAnalyzer.getDiskInfo();
@@ -58,7 +60,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
     } catch (e, stackTrace) {
       if (mounted) {
         setState(() => _isLoading = false);
-        _showError('加载磁盘信息失败: $e');
+        _showError(l10n.diskLoadFailed(e.toString()));
       }
     }
   }
@@ -72,9 +74,10 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   }
 
   Future<void> _findLargeFiles() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isAnalyzing = true;
-      _analyzeStatus = '正在搜索大文件..';
+      _analyzeStatus = l10n.searchingLargeFiles;
       _analyzeProgress = 0;
     });
 
@@ -98,20 +101,21 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _largeFiles = files;
           _isAnalyzing = false;
         });
-        _showSuccess('找到 ${files.length} 个大文件');
+        _showSuccess(l10n.foundLargeFiles(files.length));
       }
     } catch (e, stackTrace) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
-        _showError('搜索大文件失败: $e');
+        _showError(l10n.searchLargeFilesFailed(e.toString()));
       }
     }
   }
 
   Future<void> _findDuplicateFiles() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isAnalyzing = true;
-      _analyzeStatus = '正在查找重复文件...';
+      _analyzeStatus = l10n.findingDuplicates;
       _analyzeProgress = 0;
     });
 
@@ -134,20 +138,21 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _duplicateGroups = duplicates;
           _isAnalyzing = false;
         });
-        _showSuccess('找到 ${duplicates.length} 组重复文件');
+        _showSuccess(l10n.foundDuplicates(duplicates.length));
       }
     } catch (e, stackTrace) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
-        _showError('查找重复文件失败: $e');
+        _showError(l10n.findDuplicatesFailed(e.toString()));
       }
     }
   }
 
   Future<void> _analyzeFileTypes() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isAnalyzing = true;
-      _analyzeStatus = '正在分析文件类型...';
+      _analyzeStatus = l10n.analyzingTypes;
       _analyzeProgress = 0;
     });
 
@@ -170,20 +175,21 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _fileTypeDistributions = distributions;
           _isAnalyzing = false;
         });
-        _showSuccess('分析完成，找到 ${distributions.length} 种文件类型');
+        _showSuccess(l10n.analysisCompleteTypes(distributions.length));
       }
     } catch (e, stackTrace) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
-        _showError('分析文件类型失败: $e');
+        _showError(l10n.analyzeTypesFailed(e.toString()));
       }
     }
   }
 
   Future<void> _analyzeDirectory(String path) async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isAnalyzing = true;
-      _analyzeStatus = '正在分析目录...';
+      _analyzeStatus = l10n.analyzingDirectories;
       _analyzeProgress = 0;
     });
 
@@ -205,12 +211,12 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         setState(() {
           _isAnalyzing = false;
         });
-        _showSuccess('鐩綍鍒嗘瀽瀹屾垚');
+        _showSuccess(l10n.directoryAnalysisComplete);
       }
     } catch (e, stackTrace) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
-        _showError('目录分析失败: $e');
+        _showError(l10n.directoryAnalysisFailed(e.toString()));
       }
     }
   }
@@ -229,17 +235,18 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       key: const Key('screen-disk-analyzer'),
       appBar: AppBar(
-        title: const Text('磁盘分析'),
+        title: Text(l10n.diskAnalysis),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(text: '磁盘概览'),
-            Tab(text: '大文件'),
-            Tab(text: '重复文件'),
-            Tab(text: '文件类型'),
+          tabs: [
+            Tab(text: l10n.diskOverview),
+            Tab(text: l10n.largeFiles),
+            Tab(text: l10n.duplicateFiles),
+            Tab(text: l10n.fileTypes),
           ],
         ),
       ),
@@ -256,6 +263,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   }
 
   Widget _buildDiskOverviewTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_isLoading) {
       return const Center(child: SysSkeleton());
     }
@@ -266,8 +274,8 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              const Text('选择磁盘: ',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(l10n.selectDisk,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(width: 8),
               DropdownButton<String>(
                 value: _selectedDrive,
@@ -275,7 +283,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                   return DropdownMenuItem(
                     value: disk.driveLetter,
                     child: Text(
-                        '${disk.driveLetter} (${disk.name.isEmpty ? '本地磁盘' : disk.name})'),
+                        '${disk.driveLetter} (${disk.name.isEmpty ? l10n.localDisk : disk.name})'),
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -288,7 +296,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               SysButton(
                 onPressed: () => _analyzeDirectory('$_selectedDrive\\'),
                 leadingIcon: const Icon(Icons.folder_special),
-                label: '分析目录',
+                label: l10n.analyzeDirectory,
               ),
             ],
           ),
@@ -304,7 +312,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         ],
         Expanded(
           child: _disks.isEmpty
-              ? const Center(child: Text('找不到磁盘信息'))
+              ? const Center(child: Text(l10n.noDiskInfo))
               : ListView.builder(
                   itemCount: _disks.length,
                   itemBuilder: (context, index) {
@@ -335,13 +343,13 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '${disk.driveLetter} (${disk.name.isEmpty ? '本地磁盘' : disk.name})',
+                                        '${disk.driveLetter} (${disk.name.isEmpty ? l10n.localDisk : disk.name})',
                                         style: const TextStyle(
                                             fontSize: 18,
                                             fontWeight: FontWeight.bold),
                                       ),
                                       Text(
-                                        '文件系统: ${disk.fileSystem}',
+                                        '${l10n.fileSystem}: ${disk.fileSystem}',
                                         style:
                                             const TextStyle(color: Colors.grey),
                                       ),
@@ -371,7 +379,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                     ),
                                     child: Center(
                                       child: Text(
-                                        '已用 ${disk.usagePercent.toStringAsFixed(1)}%',
+                                        '${l10n.used} ${disk.usagePercent.toStringAsFixed(1)}%',
                                         style: TextStyle(
                                             fontSize: 12,
                                             color: Colors.blue.shade900),
@@ -397,7 +405,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                     ),
                                     child: Center(
                                       child: Text(
-                                        '可用 ${_formatSize(disk.freeSize)}',
+                                        '${l10n.free} ${_formatSize(disk.freeSize)}',
                                         style: TextStyle(
                                             fontSize: 12,
                                             color: Colors.green.shade900),
@@ -411,9 +419,9 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('总容量: ${_formatSize(disk.totalSize)}'),
-                                Text('已用: ${_formatSize(disk.usedSize)}'),
-                                Text('可用: ${_formatSize(disk.freeSize)}'),
+                                Text('${l10n.totalCapacity}: ${_formatSize(disk.totalSize)}'),
+                                Text('${l10n.used}: ${_formatSize(disk.usedSize)}'),
+                                Text('${l10n.free}: ${_formatSize(disk.freeSize)}'),
                               ],
                             ),
                           ],
@@ -428,19 +436,20 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   }
 
   Widget _buildLargeFilesTab() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Text('纾佺洏: $_selectedDrive',
+              Text('${l10n.diskColon}$_selectedDrive',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const Spacer(),
               SysButton(
                 onPressed: _isAnalyzing ? null : _findLargeFiles,
                 leadingIcon: const Icon(Icons.search),
-                label: '搜索大文件',
+                label: l10n.searchLargeFiles,
               ),
             ],
           ),
@@ -459,11 +468,11 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.file_copy, size: 64, color: Colors.grey),
-                      SizedBox(height: 16),
-                      Text('点击搜索按钮查找大于10MB的文件',
-                          style: TextStyle(color: Colors.grey)),
+                    children: [
+                      const Icon(Icons.file_copy, size: 64, color: Colors.grey),
+                      const SizedBox(height: 16),
+                      Text(l10n.clickToSearchLargeFiles,
+                          style: const TextStyle(color: Colors.grey)),
                     ],
                   ),
                 )
@@ -482,7 +491,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                           children: [
                             Text(file.path,
                                 maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text('大小: ${_formatSize(file.size)}',
+                            Text('${l10n.size}: ${_formatSize(file.size)}',
                                 style: const TextStyle(fontSize: 12)),
                           ],
                         ),
@@ -501,19 +510,20 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   }
 
   Widget _buildDuplicateFilesTab() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Text('纾佺洏: $_selectedDrive',
+              Text('${l10n.diskColon}$_selectedDrive',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const Spacer(),
               SysButton(
                 onPressed: _isAnalyzing ? null : _findDuplicateFiles,
                 leadingIcon: const Icon(Icons.find_replace),
-                label: '鏌ユ壘閲嶅',
+                label: l10n.findDuplicates,
               ),
             ],
           ),
@@ -532,11 +542,11 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.content_copy, size: 64, color: Colors.grey),
-                      SizedBox(height: 16),
-                      Text('点击查找按钮搜索重复文件',
-                          style: TextStyle(color: Colors.grey)),
+                    children: [
+                      const Icon(Icons.content_copy, size: 64, color: Colors.grey),
+                      const SizedBox(height: 16),
+                      Text(l10n.clickToFindDuplicates,
+                          style: const TextStyle(color: Colors.grey)),
                     ],
                   ),
                 )
@@ -547,8 +557,8 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                     return Card(
                       child: ExpansionTile(
                         leading: const Icon(Icons.group, color: Colors.red),
-                        title: Text('重复文件组(${group.files.length}个文件)'),
-                        subtitle: Text('每个文件大小: ${_formatSize(group.size)}'),
+                        title: Text(l10n.duplicateFileGroup(group.files.length)),
+                        subtitle: Text('${l10n.eachFileSize}${_formatSize(group.size)}'),
                         children: group.files.map((file) {
                           return ListTile(
                             leading: const Icon(Icons.insert_drive_file),
@@ -566,19 +576,20 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   }
 
   Widget _buildFileTypeTab() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Text('纾佺洏: $_selectedDrive',
+              Text('${l10n.diskColon}$_selectedDrive',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const Spacer(),
               SysButton(
                 onPressed: _isAnalyzing ? null : _analyzeFileTypes,
                 leadingIcon: const Icon(Icons.pie_chart),
-                label: '分析类型',
+                label: l10n.analyzeTypes,
               ),
             ],
           ),
@@ -597,12 +608,12 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
               ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.insert_drive_file,
+                    children: [
+                      const Icon(Icons.insert_drive_file,
                           size: 64, color: Colors.grey),
-                      SizedBox(height: 16),
-                      Text('点击分析按钮查看文件类型分布',
-                          style: TextStyle(color: Colors.grey)),
+                      const SizedBox(height: 16),
+                      Text(l10n.clickToAnalyzeTypes,
+                          style: const TextStyle(color: Colors.grey)),
                     ],
                   ),
                 )
@@ -633,7 +644,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                         fontWeight: FontWeight.bold),
                                   ),
                                   Text(
-                                    '${distribution.count} 个文件',
+                                    l10n.countFiles(distribution.count),
                                     style: const TextStyle(
                                         fontSize: 12, color: Colors.grey),
                                   ),
