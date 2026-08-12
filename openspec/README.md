@@ -30,7 +30,7 @@
 
 ## 安全规范（跨模块引用）
 
-各 spec 中标注 `SEC-xxx` 的场景对齐 `security_best_practices_report.md`：
+各 spec 中标注 `SEC-xxx` 的场景对齐 `docs/technical/security_best_practices_report.md`：
 
 - SEC-001 命令注入·进程终止：`Process.run('powershell.exe', ['-Command','Stop-Process','-Id', pid])`，`runInShell:false`
 - SEC-002 命令注入·启动项：注册表路径白名单 `_allowedRegistryPathPrefixes`

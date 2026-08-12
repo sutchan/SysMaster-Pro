@@ -1,4 +1,4 @@
-﻿// lib/models/system_info_system.dart v1.6.1
+﻿// lib/models/system_info_system.dart v1.6.3
 // 系统概览/软件/网络/健康等模型（从 system_info.dart 抽离）。
 // 此处的 NetworkAdapter/NetworkSpeed 为 system_info 域定义，与 network_info.dart 同名类不同。
 

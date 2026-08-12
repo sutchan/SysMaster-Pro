@@ -1,4 +1,4 @@
-﻿// lib/models/process/process_report.dart v1.6.1
+﻿// lib/models/process/process_report.dart v1.6.3
 // 进程风险/资源/依赖分析及报告模型（从 process_models.dart 抽离）。
 import 'process_core.dart';
 

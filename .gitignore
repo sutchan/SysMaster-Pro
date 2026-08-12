@@ -60,6 +60,15 @@ windows/out
 *.log
 app_log.txt
 
+# 构建/依赖安装临时日志（保持根目录整洁，勿入库）
+build_err.txt
+build_log.txt
+build_pubget_err.log
+build_pubget.log
+pubget_err.txt
+pubget_log.txt
+*.iml
+
 # 环境变量文件
 .env
 .env.local

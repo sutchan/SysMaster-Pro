@@ -1,4 +1,4 @@
-﻿// lib/models/process/process_core.dart v1.6.1
+﻿// lib/models/process/process_core.dart v1.6.3
 // 进程核心数据模型（从 process_models.dart 抽离）。
 // 包含进程优先级/信息/详情/线程/连接/内存映射/进程树等。
 

@@ -1,4 +1,4 @@
-// lib/screens/disk_analyzer_screen.dart v1.5.4
+﻿// lib/screens/disk_analyzer_screen.dart v1.6.3
 import 'package:flutter/material.dart';
 import '../modules/disk_space_analyzer.dart';
 import '../services/file/disk_analyzer_service.dart';

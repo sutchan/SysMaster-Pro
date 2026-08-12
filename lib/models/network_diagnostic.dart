@@ -1,4 +1,4 @@
-﻿// lib/models/network_diagnostic.dart v1.6.1
+﻿// lib/models/network_diagnostic.dart v1.6.3
 // 端口占用/转发与网络诊断相关模型（从 network_info.dart 抽离）。
 import 'network_basic.dart';
 

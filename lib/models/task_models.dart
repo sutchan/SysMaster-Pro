@@ -1,4 +1,4 @@
-﻿// lib/models/task_models.dart v1.6.1
+﻿// lib/models/task_models.dart v1.6.3
 // 任务实体与执行上下文模型（从 task_scheduler.dart 抽离）。
 import 'task_scheduler_core.dart';
 

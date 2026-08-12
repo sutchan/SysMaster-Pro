@@ -1,4 +1,4 @@
-﻿// lib/models/memory_cleanup.dart v1.6.1
+﻿// lib/models/memory_cleanup.dart v1.6.3
 // 内存清理/优化/告警相关模型（从 memory_models.dart 抽离）。
 import 'memory_usage.dart';
 

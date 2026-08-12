@@ -1,4 +1,4 @@
-﻿// lib/models/system_info_hardware.dart v1.6.1
+﻿// lib/models/system_info_hardware.dart v1.6.3
 // 系统硬件信息模型（从 system_info.dart 抽离）：CPU/内存/磁盘/主板/显卡/温度。
 // 注意：此处的 NetworkAdapter/NetworkSpeed 定义位于 system_info_system.dart，
 // 与 network_info.dart 中的同名类属于不同域，请勿合并。

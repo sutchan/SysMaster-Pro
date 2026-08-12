@@ -1,4 +1,4 @@
-﻿// lib/modules/system_info_monitor.dart v1.6.1
+﻿// lib/modules/system_info_monitor.dart v1.6.3
 import 'dart:async';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';

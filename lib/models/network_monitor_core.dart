@@ -1,4 +1,4 @@
-﻿// lib/models/network_monitor_core.dart v1.6.1
+﻿// lib/models/network_monitor_core.dart v1.6.3
 // 网络监控基础枚举与模型（从 network_monitor.dart 抽离）。
 // 注意：本文件 NetworkSpeed/NetworkConnection/NetworkAdapter 与 network_info.dart、
 // system_info_system.dart 中同名类定义不同，分属不同模块域。

@@ -1,4 +1,4 @@
-// lib/widgets/main_layout.dart v1.5.2
+﻿// lib/widgets/main_layout.dart v1.6.3
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';

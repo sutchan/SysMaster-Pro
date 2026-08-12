@@ -1,4 +1,4 @@
-// lib/providers/performance_optimizer_provider.dart v1.5.2
+﻿// lib/providers/performance_optimizer_provider.dart v1.6.3
 
 import 'dart:async';
 import 'package:flutter/material.dart';

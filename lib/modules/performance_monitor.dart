@@ -1,4 +1,4 @@
-﻿// lib/modules/performance_monitor.dart v1.6.1
+﻿// lib/modules/performance_monitor.dart v1.6.3
 import 'dart:async';
 import '../models/performance_data.dart';
 import '../modules/log_manager.dart';

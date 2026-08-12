@@ -1,4 +1,4 @@
-﻿// lib/models/optimization_settings.dart v1.6.1
+﻿// lib/models/optimization_settings.dart v1.6.3
 // 系统优化设置相关模型与枚举（从 system_optimization.dart 抽离）。
 
 // 视觉效果级别枚举

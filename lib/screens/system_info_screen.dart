@@ -1,4 +1,4 @@
-// lib/screens/system_info_screen.dart v1.5.4
+﻿// lib/screens/system_info_screen.dart v1.6.3
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../modules/system_info_monitor.dart';
@@ -119,6 +119,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-system-info'),
       appBar: AppBar(
         title: const Text('系统信息'),
         actions: [

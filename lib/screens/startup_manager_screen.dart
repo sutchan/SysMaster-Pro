@@ -1,4 +1,4 @@
-// lib/screens/startup_manager_screen.dart v1.5.2
+﻿// lib/screens/startup_manager_screen.dart v1.6.3
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';

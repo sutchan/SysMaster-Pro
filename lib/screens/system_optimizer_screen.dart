@@ -1,4 +1,4 @@
-// lib/screens/system_optimizer_screen.dart v1.5.4
+﻿// lib/screens/system_optimizer_screen.dart v1.6.3
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';

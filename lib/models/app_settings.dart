@@ -1,4 +1,4 @@
-﻿// lib/models/app_settings.dart v1.6.1
+﻿// lib/models/app_settings.dart v1.6.3
 // 应用设置模型（从 settings.dart 抽离）。
 import 'navigation_item.dart';
 

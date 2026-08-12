@@ -1,4 +1,4 @@
-﻿// lib/modules/system_info_queries.dart v1.6.1
+﻿// lib/modules/system_info_queries.dart v1.6.3
 // 系统信息各类数据的命令查询与解析函数（从 system_info_monitor.dart 抽离）。
 import 'dart:async';
 import '../models/system_info.dart';

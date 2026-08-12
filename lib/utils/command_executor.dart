@@ -1,4 +1,4 @@
-// lib/utils/command_executor.dart v1.5.2
+﻿// lib/utils/command_executor.dart v1.6.3
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

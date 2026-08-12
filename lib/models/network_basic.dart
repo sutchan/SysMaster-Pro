@@ -1,4 +1,4 @@
-﻿// lib/models/network_basic.dart v1.6.1
+﻿// lib/models/network_basic.dart v1.6.3
 // 基础网络信息模型与枚举（从 network_info.dart 抽离）。
 // 注意：本文件的 NetworkAdapter/NetworkSpeed 与 system_info_system.dart 中同名类
 // 定义不同，分属不同模块域，请勿合并。

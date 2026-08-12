@@ -1,4 +1,4 @@
-﻿// lib/utils/task_scheduler_utils.dart v1.6.1
+﻿// lib/utils/task_scheduler_utils.dart v1.6.3
 // 定时任务触发配置校验与下次运行时间计算的纯函数模块。
 // 从 scheduled_task_manager.dart 的 TaskSchedulerService 中抽离。
 import '../models/scheduled_task_models.dart';

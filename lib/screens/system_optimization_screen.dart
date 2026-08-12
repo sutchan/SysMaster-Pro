@@ -1,4 +1,4 @@
-// lib/screens/system_optimization_screen.dart v1.5.2 (shadcn/ui)
+﻿// lib/screens/system_optimization_screen.dart v1.6.3 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../models/system_optimization.dart';
 import '../modules/system_optimizer.dart';

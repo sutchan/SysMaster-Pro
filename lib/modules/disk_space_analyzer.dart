@@ -1,4 +1,4 @@
-// lib/modules/disk_space_analyzer.dart v1.5.2
+﻿// lib/modules/disk_space_analyzer.dart v1.6.3
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';

@@ -1,4 +1,4 @@
-﻿// lib/models/disk_analysis.dart v1.6.1
+﻿// lib/models/disk_analysis.dart v1.6.3
 // 磁盘分析与趋势数据模型（从 system_cleanup.dart 抽离）。
 
 // 磁盘分析结果类

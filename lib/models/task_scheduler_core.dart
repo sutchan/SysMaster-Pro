@@ -1,4 +1,4 @@
-﻿// lib/models/task_scheduler_core.dart v1.6.1
+﻿// lib/models/task_scheduler_core.dart v1.6.3
 // 任务计划核心枚举与基础模型（从 task_scheduler.dart 抽离）。
 /// 任务计划类型枚举
 enum TaskScheduleType {

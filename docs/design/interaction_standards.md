@@ -59,7 +59,7 @@
 | **文件/路径非法**（导出、删除） | 输入框红框 + 12px 错误文本 | 阻止操作，保持原界面 | 提示"路径不被允许"，不回显绝对路径 |
 | **命令执行超时**（默认 30s） | Toast error + 操作可重试 | 终止命令，释放资源 | 提示"操作超时"，不暴露命令与参数 |
 
-> 安全对齐见 `security_best_practices_report.md` 与 openspec `design-system` / 各模块 spec 的 SEC 场景。所有危险操作写入 `logs/audit.jsonl`，UI 以"安全日志"只读视图公开（SEC-009/SEC-010）。
+> 安全对齐见 `docs/technical/security_best_practices_report.md` 与 openspec `design-system` / 各模块 spec 的 SEC 场景。所有危险操作写入 `logs/audit.jsonl`，UI 以"安全日志"只读视图公开（SEC-009/SEC-010）。
 
 ---
 

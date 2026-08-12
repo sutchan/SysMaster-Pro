@@ -1,4 +1,4 @@
-﻿// lib/modules/performance_data_fetchers.dart v1.6.1
+﻿// lib/modules/performance_data_fetchers.dart v1.6.3
 // 性能数据获取与命令解析的纯函数集合（从 performance_monitor.dart 抽离）。
 import 'dart:async';
 import 'dart:convert';

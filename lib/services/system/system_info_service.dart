@@ -1,4 +1,4 @@
-// lib/services/system/system_info_service.dart v1.5.2
+﻿// lib/services/system/system_info_service.dart v1.6.3
 import 'dart:io';
 import '../models/disk_info.dart';
 import '../utils/command_executor.dart';

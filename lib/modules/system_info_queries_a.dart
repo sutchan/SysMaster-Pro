@@ -1,4 +1,4 @@
-﻿// lib/modules/system_info_queries_a.dart v1.6.1
+﻿// lib/modules/system_info_queries_a.dart v1.6.3
 // 系统信息查询（概览/CPU/内存/CPU使用率）。从 system_info_queries.dart 拆分。
 import '../models/system_info.dart';
 import '../utils/command_executor.dart';

@@ -1,4 +1,4 @@
-﻿// lib/models/memory_usage.dart v1.6.1
+﻿// lib/models/memory_usage.dart v1.6.3
 // 内存使用与详情相关模型（从 memory_models.dart 抽离）。
 
 // 清理级别枚举

@@ -1,4 +1,4 @@
-// lib/l10n/app_localizations.dart v1.5.2
+﻿// lib/l10n/app_localizations.dart v1.6.3
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 

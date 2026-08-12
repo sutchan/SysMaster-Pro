@@ -1,4 +1,4 @@
-// lib/providers/startup_manager_provider.dart v1.5.2
+﻿// lib/providers/startup_manager_provider.dart v1.6.3
 import 'package:flutter/foundation.dart';
 import '../modules/startup_manager.dart';
 import '../models/system_optimization.dart' as sys_opt;

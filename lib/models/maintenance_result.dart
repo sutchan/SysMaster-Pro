@@ -1,4 +1,4 @@
-// lib/models/maintenance_result.dart v1.5.2
+﻿// lib/models/maintenance_result.dart v1.6.3
 
 // 维护状态枚举
 enum MaintenanceStatus {

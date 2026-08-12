@@ -1,4 +1,4 @@
-﻿// lib/modules/process_analysis.dart v1.6.1
+﻿// lib/modules/process_analysis.dart v1.6.3
 // 进程分析服务（从 process_manager.dart 抽离）。
 import 'dart:io';
 import '../models/process/process_models.dart';

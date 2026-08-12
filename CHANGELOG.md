@@ -2,6 +2,28 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.6.3] - 2026-08-12
+
+### 重构 (refactor)
+- 统一所有 lib 源文件头版本注释至 v1.6.3
+- 对齐版本号：pubspec/README/docs/architecture/docs/tech_stack/CHANGELOG
+
+### 规范 (spec)
+- 持续推进 openspec 与 prototype 原型对齐
+- 代码规范审查：语法/安全/性能无阻断，Stream 释放正确
+
+---
+
+## [1.6.2] - 2026-08-12
+
+### 构建 (build)
+- 清理根目录散落文件：删除被忽略的构建日志与 IDE 项目文件
+- 迁移 `security_best_practices_report.md` 至 `docs/technical/`，同步两处引用
+- 删除空目录 `lib/pages/`、`openspec/reports/`
+- 强化 `.gitignore` 显式忽略构建日志与 `*.iml`，保持根目录整洁
+
+---
+
 ## [1.6.1] - 2026-08-12
 
 ### 重构 (refactor)

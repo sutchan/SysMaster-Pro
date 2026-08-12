@@ -1,4 +1,4 @@
-// lib/screens/settings_screen.dart v1.5.4
+﻿// lib/screens/settings_screen.dart v1.6.3
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
@@ -34,6 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-settings'),
       appBar: AppBar(
         title: const Text('Settings'),
         elevation: 0,

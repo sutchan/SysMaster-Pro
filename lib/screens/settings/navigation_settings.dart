@@ -1,4 +1,4 @@
-// lib/screens/settings/navigation_settings.dart v1.5.4
+﻿// lib/screens/settings/navigation_settings.dart v1.6.3
 import 'package:flutter/material.dart';
 import '../widgets/sysmaster_widgets.dart';
 import '../../models/settings.dart';

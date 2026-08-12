@@ -1,4 +1,4 @@
-﻿// lib/models/cleanup_core.dart v1.6.1
+﻿// lib/models/cleanup_core.dart v1.6.3
 // 垃圾清理核心数据模型与枚举（从 system_cleanup.dart 抽离）。
 // 包含垃圾类型、清理结果、清理历史、注册表清理相关数据。
 

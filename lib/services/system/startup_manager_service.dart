@@ -1,4 +1,4 @@
-// lib/services/system/startup_manager_service.dart v1.5.2
+﻿// lib/services/system/startup_manager_service.dart v1.6.3
 import 'dart:async';
 import 'dart:io';
 import '../../models/startup_app.dart';

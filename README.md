@@ -1,7 +1,7 @@
 # SysMaster-Pro
 
-**最后更新**: 2026-08-10
-**版本**: v1.6.1
+**最后更新**: 2026-08-12
+**版本**: v1.6.3
 **状态**: 稳定版
 **许可证**: MIT
 **支持语言**: 11 种界面语言（英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语；其中中文繁体当前复用简体翻译资源）
@@ -98,6 +98,17 @@ flutter pub get
 # 3. 运行应用
 flutter run -d windows
 ```
+
+### 使用构建脚本（推荐）
+
+项目提供 `scripts/build_app.ps1`，自动探测本机 Flutter SDK 并构建
+Windows Release 应用：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build_app.ps1
+```
+
+产物位于 `build\windows\x64\runner\Release\sysmaster_pro.exe`。
 
 ---
 

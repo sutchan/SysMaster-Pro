@@ -1,4 +1,4 @@
-﻿// lib/modules/maintenance_report_generator.dart v1.6.1
+﻿// lib/modules/maintenance_report_generator.dart v1.6.3
 // 维护报告生成与建议/文本映射的纯函数模块（从 maintenance_result.dart 抽离）。
 import 'dart:convert';
 import 'dart:io';
