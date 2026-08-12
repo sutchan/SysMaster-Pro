@@ -230,6 +230,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-disk-analyzer'),
       appBar: AppBar(
         title: const Text('磁盘分析'),
         bottom: TabBar(

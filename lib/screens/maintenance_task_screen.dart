@@ -406,6 +406,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-maintenance-task'),
       appBar: AppBar(
         title: const Text('维护任务'),
         bottom: TabBar(

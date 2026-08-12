@@ -582,6 +582,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-system-cleanup'),
       appBar: AppBar(
         title: const Text('系统清理'),
         actions: [

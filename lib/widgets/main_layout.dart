@@ -32,6 +32,7 @@ class MainLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('layout-main'),
       appBar: AppBar(
         title: const Text('SysMaster-Pro'),
         actions: [

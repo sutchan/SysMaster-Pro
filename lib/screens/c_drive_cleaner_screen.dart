@@ -290,6 +290,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-c-drive-cleaner'),
       appBar: AppBar(
         title: const Text('C 盘清理工具'),
         backgroundColor: Colors.blue.shade600,

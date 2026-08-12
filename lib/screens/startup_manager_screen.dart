@@ -45,6 +45,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-startup-manager'),
       appBar: AppBar(
         title: const Text('启动管理'),
         actions: [

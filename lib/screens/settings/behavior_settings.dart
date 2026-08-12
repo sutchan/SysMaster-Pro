@@ -33,6 +33,7 @@ class BehaviorSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      key: const Key('settings-behavior'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(

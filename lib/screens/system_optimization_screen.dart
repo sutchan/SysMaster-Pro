@@ -98,6 +98,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return Scaffold(
+      key: const Key('screen-system-optimization'),
       appBar: AppBar(
         title: Text(loc.systemOptimization),
         elevation: 0,

@@ -181,6 +181,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
     final isDark = settingsProvider.settings.themeMode == 'dark';
 
     return Scaffold(
+      key: const Key('screen-log-viewer'),
       appBar: AppBar(
         title: const Text('日志查看器'),
         actions: [

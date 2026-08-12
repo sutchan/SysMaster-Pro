@@ -126,6 +126,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-system-optimizer'),
       appBar: AppBar(
         title: const Text('系统优化'),
         bottom: TabBar(

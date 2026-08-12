@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.6.4] - 2026-08-12
+
+### 规范 (spec)
+- 为全部 20 个 Screen 根 Scaffold 补充语义化 Key（screen-*）
+- 为 7 个设置子页根 Column、main_layout 根 Scaffold、chart_widget 根 SizedBox 补充语义化 Key，便于运行时调试定位
+
+---
+
 ## [1.6.3] - 2026-08-12
 
 ### 重构 (refactor)

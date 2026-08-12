@@ -104,6 +104,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     final isDark = settingsProvider.settings.themeMode == 'dark';
 
     return Scaffold(
+      key: const Key('screen-cleanup-history'),
       appBar: AppBar(
         title: const Text('清理历史'),
         actions: [

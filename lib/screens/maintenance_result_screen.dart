@@ -191,6 +191,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-maintenance-result'),
       appBar: AppBar(
         title: const Text('缁存姢缁撴灉'),
         actions: [

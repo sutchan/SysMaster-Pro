@@ -72,6 +72,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return Scaffold(
+      key: const Key('screen-performance-monitor'),
       appBar: AppBar(
         title: Text(loc.performanceMonitor),
         elevation: 0,

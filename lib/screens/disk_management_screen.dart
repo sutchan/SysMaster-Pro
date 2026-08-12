@@ -60,6 +60,7 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return Scaffold(
+      key: const Key('screen-disk-management'),
       appBar: AppBar(
         title: Text(loc.diskManagement),
         elevation: 0,

@@ -28,6 +28,7 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: const Key('screen-performance-optimizer'),
       appBar: AppBar(
         title: const Text('性能优化'),
         centerTitle: true,

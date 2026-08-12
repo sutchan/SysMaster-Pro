@@ -45,6 +45,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final netDown = pm.networkData?.downloadSpeed ?? 0;
 
     return Scaffold(
+      key: const Key('screen-dashboard'),
       appBar: AppBar(
         title: const Text('SysMaster-Pro'),
         elevation: 0,

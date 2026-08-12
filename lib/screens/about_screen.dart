@@ -51,6 +51,7 @@ class _AboutScreenState extends State<AboutScreen>
     final isDark = settingsProvider.settings.themeMode == 'dark';
 
     return Scaffold(
+      key: const Key('screen-about'),
       appBar: AppBar(
         title: const Text('About'),
         centerTitle: true,

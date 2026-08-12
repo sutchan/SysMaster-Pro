@@ -27,6 +27,7 @@ class AdvancedSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      key: const Key('settings-advanced'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(

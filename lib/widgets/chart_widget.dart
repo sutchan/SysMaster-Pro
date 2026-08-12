@@ -20,6 +20,7 @@ class SimpleLineChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
+      key: const Key('widget-line-chart'),
       height: height,
       child: Card(
         elevation: 4,
