@@ -1,21 +1,31 @@
-# scripts/build_app.ps1 v1.5.3
+# scripts/build_app.ps1
 # 使用本机已安装 Flutter 构建 Windows Release 应用
 # 用法（PowerShell）：
 #   powershell -ExecutionPolicy Bypass -File scripts/build_app.ps1
 
 $ErrorActionPreference = 'Stop'
-$repo = 'E:\Github\SysMaster-Pro'
+
+# 以脚本所在目录定位仓库根（scripts/ 的上级目录），避免硬编码路径
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
+$repo = Split-Path -Parent $scriptDir
 Set-Location $repo
 
 # 优先使用本机已安装 Flutter（避免重新 clone）
 $flutterCandidates = @(
     'E:\Program Files\Flutter\bin',
-    'C:\src\flutter\bin'
+    'C:\src\flutter\bin',
+    "$env:LOCALAPPDATA\flutter\bin"
 )
 $flutterBin = $null
 foreach ($c in $flutterCandidates) {
+    if ([string]::IsNullOrEmpty($c)) { continue }
     $bat = Join-Path $c 'flutter.bat'
     if (Test-Path $bat) { $flutterBin = $c; break }
+}
+# 回退到 PATH 中的 flutter
+if (-not $flutterBin) {
+    $flutterInPath = Get-Command flutter.bat -ErrorAction SilentlyContinue
+    if ($flutterInPath) { $flutterBin = Split-Path -Parent $flutterInPath.Source }
 }
 if (-not $flutterBin) {
     Write-Host '[ERROR] 未找到 Flutter SDK，请先安装或运行 scripts/setup_flutter.ps1' -ForegroundColor Red

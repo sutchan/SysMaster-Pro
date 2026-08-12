@@ -74,13 +74,14 @@ Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
     final cpuOutput = cpuResult.stdout.toString();
     final cpuInfo = parseWmiList(cpuOutput);
     final cpuTemperature = await fetchCpuTemperature(logError);
+    final maxClockSpeed = (int.tryParse(cpuInfo['MaxClockSpeed'] ?? '0') ?? 0).toDouble();
     return CpuInfo(
       model: cpuInfo['Name'] ?? 'Unknown',
       manufacturer: cpuInfo['Manufacturer'] ?? 'Unknown',
       cores: int.tryParse(cpuInfo['NumberOfCores'] ?? '0') ?? 0,
       threads: int.tryParse(cpuInfo['NumberOfLogicalProcessors'] ?? '0') ?? 0,
-      baseFrequency: (int.tryParse(cpuInfo['MaxClockSpeed'] ?? '0') ?? 0).toDouble(),
-      maxFrequency: (int.tryParse(cpuInfo['MaxClockSpeed'] ?? '0') ?? 0).toDouble(),
+      baseFrequency: maxClockSpeed,
+      maxFrequency: maxClockSpeed,
       cacheSize: int.tryParse(cpuInfo['L2CacheSize'] ?? '0') ?? 0,
       temperature: cpuTemperature,
     );

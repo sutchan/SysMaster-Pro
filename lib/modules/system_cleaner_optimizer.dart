@@ -31,9 +31,16 @@ class SystemCleanerOptimizer {
           final fileObj = File(file.path);
           if (fileObj.existsSync()) {
             final fileStat = await fileObj.stat();
-            await fileObj.delete();
-            cleanedCount++;
-            cleanedSize += fileStat.size;
+            // 移入回收站（可恢复），而非永久删除
+            final moved = await CommandExecutor.sendToRecycleBin(file.path);
+            if (moved) {
+              cleanedCount++;
+              cleanedSize += fileStat.size;
+            } else {
+              errors.add('Failed to delete ${file.path}: send to recycle bin failed');
+              await _logManager.logWarning(
+                  'Failed to send to recycle bin: ${file.path}', 'SystemCleanerOptimizer');
+            }
           }
         } catch (e, stackTrace) {
           errors.add('Failed to delete ${file.path}: $e');

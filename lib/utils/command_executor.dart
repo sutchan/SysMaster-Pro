@@ -98,6 +98,39 @@ class CommandExecutor {
     }
     return pid;
   }
+
+  /// 将文件/目录移入回收站（软删除，可恢复）
+  /// 通过 PowerShell 的 COM 对象 Shell.Application 调用，不经过 -Recurse 强制删除，
+  /// 避免误删不可恢复。返回是否成功移入回收站。
+  static Future<bool> sendToRecycleBin(String path) async {
+    if (!isPathSafe(path)) {
+      return false;
+    }
+    final escaped = path.replaceAll("'", "''");
+    final ps = '''
+\$shell = New-Object -ComObject Shell.Application
+\$item = \$shell.NameSpace(0).ParseName('$escaped')
+if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
+''';
+    try {
+      final result = await Process.run(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-Command', ps],
+        runInShell: false,
+      ).timeout(
+        defaultTimeout,
+        onTimeout: () => throw TimeoutException(
+          'sendToRecycleBin timed out after ${defaultTimeout.inSeconds} seconds',
+          defaultTimeout,
+        ),
+      );
+      return result.exitCode == 0;
+    } on TimeoutException {
+      rethrow;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 /// 路径安全验证工具

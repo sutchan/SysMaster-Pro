@@ -546,10 +546,18 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
           final file = File(junkFile.path);
           if (await file.exists()) {
             final stat = await file.stat();
-            await file.delete();
-            successCount++;
-            freedSpace += stat.size;
-            cleanedTypes.add(junkFile.type);
+            // 移入回收站（可恢复），而非永久删除
+            final moved = await CommandExecutor.sendToRecycleBin(junkFile.path);
+            if (moved) {
+              successCount++;
+              freedSpace += stat.size;
+              cleanedTypes.add(junkFile.type);
+            } else {
+              failedCount++;
+              errors.add('删除文件失败 ${junkFile.path}: 移入回收站失败');
+              await _logManager.logError(
+                  '删除文件失败 ${junkFile.path}: 移入回收站失败', 'SystemCleanupImpl');
+            }
           }
         } catch (e, stackTrace) {
           failedCount++;

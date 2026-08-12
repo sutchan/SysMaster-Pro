@@ -275,16 +275,22 @@ class DiskSpaceAnalyzer {
     }
   }
 
-  // Delete file
+  // Delete file (moved to recycle bin for recoverability)
   Future<bool> deleteFile(String filePath) async {
     await _logManager.logInfo('Deleting file: $filePath', 'DiskSpaceAnalyzer');
     try {
       final file = File(filePath);
       if (file.existsSync()) {
-        await file.delete();
-        await _logManager.logInfo(
-            'File deleted successfully', 'DiskSpaceAnalyzer');
-        return true;
+        final moved = await CommandExecutor.sendToRecycleBin(filePath);
+        if (moved) {
+          await _logManager.logInfo(
+              'File moved to recycle bin', 'DiskSpaceAnalyzer');
+          return true;
+        } else {
+          await _logManager.logWarning(
+              'Failed to move file to recycle bin: $filePath', 'DiskSpaceAnalyzer');
+          return false;
+        }
       } else {
         await _logManager.logInfo(
             'File not found: $filePath', 'DiskSpaceAnalyzer');
@@ -297,17 +303,24 @@ class DiskSpaceAnalyzer {
     }
   }
 
-  // Delete directory
+  // Delete directory (moved to recycle bin for recoverability)
   Future<bool> deleteDirectory(String directoryPath) async {
     await _logManager.logInfo(
         'Deleting directory: $directoryPath', 'DiskSpaceAnalyzer');
     try {
       final directory = Directory(directoryPath);
       if (directory.existsSync()) {
-        await directory.delete(recursive: true);
-        await _logManager.logInfo(
-            'Directory deleted successfully', 'DiskSpaceAnalyzer');
-        return true;
+        final moved = await CommandExecutor.sendToRecycleBin(directoryPath);
+        if (moved) {
+          await _logManager.logInfo(
+              'Directory moved to recycle bin', 'DiskSpaceAnalyzer');
+          return true;
+        } else {
+          await _logManager.logWarning(
+              'Failed to move directory to recycle bin: $directoryPath',
+              'DiskSpaceAnalyzer');
+          return false;
+        }
       } else {
         await _logManager.logInfo(
             'Directory not found: $directoryPath', 'DiskSpaceAnalyzer');

@@ -2,6 +2,20 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.6.5] - 2026-08-12
+
+### 修复 (fix)
+- 文件删除改为移入 Windows 回收站（软删除，可恢复）：覆盖系统清理、C 盘清理、磁盘分析器、维护报告等全部删除路径，新增 `CommandExecutor.sendToRecycleBin` 安全实现；修正 README 中"删除可恢复"说明与实现不一致问题
+- 修复 `scripts/build_app.ps1` 构建脚本：改用脚本目录定位仓库根、增加 PATH 回退，规避硬编码路径与语法脆弱点
+- 删除未引用的死代码 `lib/modules/system_info_queries_a.dart` 与 `system_info_queries_b.dart`，并合并 `system_info_queries.dart` 中重复的 CPU 时钟解析逻辑
+
+### 规范 (spec)
+- 同步 `docs/项目架构规范.md` 目录结构与模块表至真实 lib 布局（移除不存在的 `lib/pages/`、`memory_cleaner.dart`、`settings_manager.dart`）
+- 代码审查清单新增"禁止文件头版本注释"项，从根源消除首行 `// ... vX.Y.Z` 版本号漂移
+- 新增最小单元测试集 `test/command_executor_test.dart`，覆盖 PID/路径安全校验与回收站边界
+
+---
+
 ## [1.6.4] - 2026-08-12
 
 ### 规范 (spec)

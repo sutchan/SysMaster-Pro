@@ -63,8 +63,9 @@ class CDriveCleanerService {
       final fileObj = File(filePath);
       if (fileObj.existsSync()) {
         final fileStat = await fileObj.stat();
-        await fileObj.delete();
-        return true;
+        // 移入回收站（可恢复），而非永久删除
+        final moved = await CommandExecutor.sendToRecycleBin(filePath);
+        return moved;
       }
     } catch (e, stackTrace) {
       await _logManager.logError('Failed to delete file: $filePath', 'CDriveCleanerService');
@@ -187,9 +188,15 @@ class CDriveCleanerService {
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
-              await fileObj.delete();
-              totalFilesCleaned++;
-              totalFreedSpace += fileStat.size;
+              // 移入回收站（可恢复），而非永久删除
+              final moved = await CommandExecutor.sendToRecycleBin(file.path);
+              if (moved) {
+                totalFilesCleaned++;
+                totalFreedSpace += fileStat.size;
+              } else {
+                errors.add('Failed to delete file');
+                totalFailed++;
+              }
             }
           } catch (e, stackTrace) {
             errors.add('Failed to delete file');
@@ -211,9 +218,15 @@ class CDriveCleanerService {
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
-              await fileObj.delete();
-              totalFilesCleaned++;
-              totalFreedSpace += fileStat.size;
+              // 移入回收站（可恢复），而非永久删除
+              final moved = await CommandExecutor.sendToRecycleBin(file.path);
+              if (moved) {
+                totalFilesCleaned++;
+                totalFreedSpace += fileStat.size;
+              } else {
+                errors.add('Failed to delete file');
+                totalFailed++;
+              }
             }
           } catch (e, stackTrace) {
             errors.add('Failed to delete file');
@@ -235,9 +248,15 @@ class CDriveCleanerService {
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
-              await fileObj.delete();
-              totalFilesCleaned++;
-              totalFreedSpace += fileStat.size;
+              // 移入回收站（可恢复），而非永久删除
+              final moved = await CommandExecutor.sendToRecycleBin(file.path);
+              if (moved) {
+                totalFilesCleaned++;
+                totalFreedSpace += fileStat.size;
+              } else {
+                errors.add('Failed to delete file');
+                totalFailed++;
+              }
             }
           } catch (e, stackTrace) {
             errors.add('Failed to delete file');
@@ -259,9 +278,15 @@ class CDriveCleanerService {
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
-              await fileObj.delete();
-              totalFilesCleaned++;
-              totalFreedSpace += fileStat.size;
+              // 移入回收站（可恢复），而非永久删除
+              final moved = await CommandExecutor.sendToRecycleBin(file.path);
+              if (moved) {
+                totalFilesCleaned++;
+                totalFreedSpace += fileStat.size;
+              } else {
+                errors.add('Failed to delete file');
+                totalFailed++;
+              }
             }
           } catch (e, stackTrace) {
             errors.add('Failed to delete file');
@@ -283,9 +308,15 @@ class CDriveCleanerService {
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
-              await fileObj.delete();
-              totalFilesCleaned++;
-              totalFreedSpace += fileStat.size;
+              // 移入回收站（可恢复），而非永久删除
+              final moved = await CommandExecutor.sendToRecycleBin(file.path);
+              if (moved) {
+                totalFilesCleaned++;
+                totalFreedSpace += fileStat.size;
+              } else {
+                errors.add('Failed to delete file');
+                totalFailed++;
+              }
             }
           } catch (e, stackTrace) {
             errors.add('Failed to delete file');
@@ -307,9 +338,15 @@ class CDriveCleanerService {
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
-              await fileObj.delete();
-              totalFilesCleaned++;
-              totalFreedSpace += fileStat.size;
+              // 移入回收站（可恢复），而非永久删除
+              final moved = await CommandExecutor.sendToRecycleBin(file.path);
+              if (moved) {
+                totalFilesCleaned++;
+                totalFreedSpace += fileStat.size;
+              } else {
+                errors.add('Failed to delete file');
+                totalFailed++;
+              }
             }
           } catch (e, stackTrace) {
             errors.add('Failed to delete file');
@@ -331,9 +368,15 @@ class CDriveCleanerService {
             final fileObj = File(file.path);
             if (fileObj.existsSync()) {
               final fileStat = await fileObj.stat();
-              await fileObj.delete();
-              totalFilesCleaned++;
-              totalFreedSpace += fileStat.size;
+              // 移入回收站（可恢复），而非永久删除
+              final moved = await CommandExecutor.sendToRecycleBin(file.path);
+              if (moved) {
+                totalFilesCleaned++;
+                totalFreedSpace += fileStat.size;
+              } else {
+                errors.add('Failed to delete file');
+                totalFailed++;
+              }
             }
           } catch (e, stackTrace) {
             errors.add('Failed to delete file');

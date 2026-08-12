@@ -7,6 +7,7 @@ import '../models/maintenance_task.dart' as task_model;
 import '../modules/log_manager.dart';
 import '../modules/maintenance_report_generator.dart';
 import '../utils/custom_error.dart';
+import '../utils/command_executor.dart';
 
 // 维护结果模块主要处理系统维护任务的执行结果和报告生成
 // 实现了单例模式提供结果管理、报告生成和导出功能
@@ -285,9 +286,16 @@ class MaintenanceResultManager {
         final reportFiles = reportsDir.listSync(followLinks: false);
         for (final file in reportFiles) {
           if (file is File && file.path.contains(resultId)) {
-            await file.delete();
-            await _logManager.logInfo('Deleted report file: ${file.path}',
-                'MaintenanceResultManager');
+            // 移入回收站（可恢复），而非永久删除
+            final moved = await CommandExecutor.sendToRecycleBin(file.path);
+            if (moved) {
+              await _logManager.logInfo('Deleted report file: ${file.path}',
+                  'MaintenanceResultManager');
+            } else {
+              await _logManager.logWarning(
+                  'Failed to move report file to recycle bin: ${file.path}',
+                  'MaintenanceResultManager');
+            }
           }
         }
       }
