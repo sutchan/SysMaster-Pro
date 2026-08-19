@@ -26,7 +26,7 @@ class SettingsProvider extends ChangeNotifier {
     try {
       _settings = await _settingsService.loadSettings();
       notifyListeners();
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 加载失败，使用默认设置
       _settings = AppSettings.defaultSettings();
       notifyListeners();

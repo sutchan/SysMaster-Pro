@@ -38,7 +38,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
         _cleanupHistory.addAll(historyList);
         _isLoading = false;
       });
-    } catch (e, stackTrace) {
+    } catch (e) {
       setState(() {
         _errorMessage = '加载清理历史失败: $e';
         _isLoading = false;

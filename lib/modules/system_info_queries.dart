@@ -44,7 +44,7 @@ Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
       buildNumber: osInfo.buildNumber,
       isLaptop: isLaptop,
     );
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get system overview: $e', 'SystemInfoMonitor');
     return SystemOverview(
       osName: 'Windows',
@@ -85,7 +85,7 @@ Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
       cacheSize: int.tryParse(cpuInfo['L2CacheSize'] ?? '0') ?? 0,
       temperature: cpuTemperature,
     );
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get CPU info: $e', 'SystemInfoMonitor');
     return CpuInfo(
       model: 'Unknown',
@@ -141,7 +141,7 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
       virtualMemoryTotal: virtualMemoryTotal,
       virtualMemoryAvailable: virtualMemoryAvailable,
     );
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get memory info: $e', 'SystemInfoMonitor');
     return MemoryInfo(
       totalMemory: 0,
@@ -209,7 +209,7 @@ Future<List<SystemDiskInfo>> fetchDisksInfo(LogManagerErrorSink logError) async 
       }
     }
     return disks;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('获取磁盘信息失败: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -236,7 +236,7 @@ Future<MotherboardInfo> fetchMotherboardInfo(LogManagerErrorSink logError) async
       chipset: 'Unknown',
       temperature: motherboardTemperature,
     );
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get motherboard info: $e', 'SystemInfoMonitor');
     return MotherboardInfo(
       model: 'Unknown',
@@ -285,7 +285,7 @@ Future<List<GpuInfo>> fetchGpusInfo(LogManagerErrorSink logError) async {
       }
     }
     return gpus;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get GPUs info: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -331,7 +331,7 @@ Future<List<NetworkAdapter>> fetchNetworkAdapters(LogManagerErrorSink logError) 
       }
     }
     return adapters;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get network adapters: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -359,7 +359,7 @@ Future<OsInfo> fetchOsInfo(LogManagerErrorSink logError) async {
       productId: osInfo['ProductID'] ?? 'Unknown',
       serialNumber: osInfo['SerialNumber'] ?? 'Unknown',
     );
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get OS info: $e', 'SystemInfoMonitor');
     return OsInfo(
       name: 'Windows',
@@ -405,7 +405,7 @@ Future<List<InstalledProgram>> fetchInstalledPrograms(LogManagerErrorSink logErr
       }
     }
     return programs;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get installed programs: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -443,7 +443,7 @@ Future<List<SystemService>> fetchSystemServices(LogManagerErrorSink logError) as
       }
     }
     return services;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get system services: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -463,7 +463,7 @@ Future<double> fetchCpuUsage(LogManagerErrorSink logError) async {
       }
     }
     return 0.0;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get CPU usage: $e', 'SystemInfoMonitor');
     return 0.0;
   }
@@ -489,7 +489,7 @@ Future<double> fetchMemoryUsage(LogManagerErrorSink logError) async {
       return (usedMemory / totalMemory) * 100;
     }
     return 0.0;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get memory usage: $e', 'SystemInfoMonitor');
     return 0.0;
   }
@@ -520,7 +520,7 @@ Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
       }
     }
     return diskUsage;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get disk usage: $e', 'SystemInfoMonitor');
     return {};
   }
@@ -530,7 +530,7 @@ Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
 Future<NetworkSpeed> fetchNetworkSpeed(LogManagerErrorSink logError) async {
   try {
     return NetworkSpeed(uploadSpeed: 0, downloadSpeed: 0, uploadTotal: 0, downloadTotal: 0);
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get network speed: $e', 'SystemInfoMonitor');
     return NetworkSpeed(uploadSpeed: 0, downloadSpeed: 0, uploadTotal: 0, downloadTotal: 0);
   }
@@ -562,7 +562,7 @@ Future<double> fetchCpuTemperature(LogManagerErrorSink logError) async {
       }
     }
     return 0.0;
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get CPU temperature: $e', 'SystemInfoMonitor');
     return 0.0;
   }

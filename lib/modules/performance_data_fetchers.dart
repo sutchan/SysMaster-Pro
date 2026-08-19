@@ -78,7 +78,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         final match = RegExp(r'LoadPercentage=(\d+)').firstMatch(result.stdout.toString());
         if (match != null) usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
       }
-    } catch (wmicError, stackTrace) {
+    } catch (wmicError) {
       await logError('Failed to get CPU data using WMI: $wmicError', 'PerformanceMonitor');
     }
   }
@@ -98,7 +98,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         frequency = double.tryParse(currentFreqMatch.group(1) ?? '0') ?? 0.0;
       }
     }
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get CPU frequency: $e', 'PerformanceMonitor');
   }
 
@@ -117,7 +117,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         temperature = (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
       }
     }
-  } catch (e, stackTrace) {
+  } catch (e) {
     // 忽略温度获取错误
   }
 
@@ -169,7 +169,7 @@ Future<MemoryPerformanceData> fetchMemoryPerformanceData() async {
         timestamp: DateTime.now(),
       );
     }
-  } catch (e, stackTrace) {
+  } catch (e) {
     // 错误由调用方记录
   }
   return MemoryPerformanceData(
@@ -222,7 +222,7 @@ Future<DiskPerformanceData> fetchDiskPerformanceData() async {
       utilization: utilization,
       timestamp: DateTime.now(),
     );
-  } catch (e, stackTrace) {
+  } catch (e) {
     // 错误由调用方记录
   }
   return DiskPerformanceData(
@@ -263,7 +263,7 @@ Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async 
         availableMemory = totalMemory - usedMemory;
       }
     }
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get GPU data using PowerShell: $e', 'PerformanceMonitor');
   }
   return GpuPerformanceData(
@@ -311,7 +311,7 @@ Future<NetworkPerformanceData> fetchNetworkPerformanceData(PerfLogError logError
         }
       }
     }
-  } catch (e, stackTrace) {
+  } catch (e) {
     await logError('Failed to get network data: $e', 'PerformanceMonitor');
   }
   return NetworkPerformanceData(

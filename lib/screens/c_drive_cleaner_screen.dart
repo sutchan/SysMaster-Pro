@@ -93,7 +93,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       setState(() {
         _scanResult = result;
       });
-    } catch (e, stackTrace) {
+    } catch (e) {
       SysToast.show(context, l10n.scanCDriveFailed(e.toString()), type: SysToastType.error);
     } finally {
       progressTimer.cancel();
@@ -151,7 +151,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       SysToast.show(
           context, l10n.cleanupComplete(result.freedSpaceString),
           type: SysToastType.success);
-    } catch (e, stackTrace) {
+    } catch (e) {
       SysToast.show(context, l10n.cleanupFailed(e.toString()), type: SysToastType.error);
     } finally {
       setState(() {

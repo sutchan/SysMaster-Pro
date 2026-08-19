@@ -88,7 +88,7 @@ class PerformanceMonitor {
       _gpuDataStream.add(gpuData);
       _gpuHistory.add(gpuData);
       _trimHistory(_gpuHistory);
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError(
           'Failed to update performance data: $e', 'PerformanceMonitor');
     }

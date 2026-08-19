@@ -118,7 +118,7 @@ class DiskSpaceAnalyzer {
           type: PartitionType.primary,
         ),
       ];
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError(
           'Failed to get disk partitions: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -149,7 +149,7 @@ class DiskSpaceAnalyzer {
           modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
         ),
       ];
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError(
           'Failed to get large files: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -188,7 +188,7 @@ class DiskSpaceAnalyzer {
           ),
         ],
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError(
           'Failed to get directory size: $e', 'DiskSpaceAnalyzer');
       return DirectorySizeInfo(
@@ -229,7 +229,7 @@ class DiskSpaceAnalyzer {
           ],
         ),
       ];
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError(
           'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -268,7 +268,7 @@ class DiskSpaceAnalyzer {
           category: FileTypeCategory.video,
         ),
       ];
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError(
           'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -296,7 +296,7 @@ class DiskSpaceAnalyzer {
             'File not found: $filePath', 'DiskSpaceAnalyzer');
         return false;
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError(
           'Failed to delete file: $e', 'DiskSpaceAnalyzer');
       return false;
@@ -326,7 +326,7 @@ class DiskSpaceAnalyzer {
             'Directory not found: $directoryPath', 'DiskSpaceAnalyzer');
         return false;
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError(
           'Failed to delete directory: $e', 'DiskSpaceAnalyzer');
       return false;

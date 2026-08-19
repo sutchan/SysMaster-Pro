@@ -19,7 +19,7 @@ class MemoryOptimizerService {
         startTime: startTime,
         endTime: DateTime.now(),
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       return MemoryOptimizationResult(
         success: false,
         optimizationType: 'Startup item optimization',
@@ -46,7 +46,7 @@ class MemoryOptimizerService {
         startTime: startTime,
         endTime: DateTime.now(),
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       return MemoryOptimizationResult(
         success: false,
         optimizationType: 'System service optimization',

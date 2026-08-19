@@ -1,8 +1,9 @@
-﻿// lib/modules/scheduled_task_manager.dart v1.6.3
+﻿// lib/modules/scheduled_task_manager.dart v1.6.7
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../models/scheduled_task_models.dart';
 import '../utils/custom_error.dart';
 import '../utils/task_scheduler_utils.dart';
@@ -78,7 +79,7 @@ class ScheduledTaskService {
       _tasks.add(task);
       await _saveTasksToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('创建任务失败: $e');
       return false;
     }
@@ -110,7 +111,7 @@ class ScheduledTaskService {
       _tasks[index] = updatedTask;
       await _saveTasksToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('更新任务失败: $e');
       return false;
     }
@@ -124,7 +125,7 @@ class ScheduledTaskService {
       await _saveTasksToStorage();
       await _saveExecutionHistory();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('删除任务失败: $e');
       return false;
     }
@@ -166,7 +167,7 @@ class ScheduledTaskService {
       await _saveExecutionHistory();
 
       return success;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('执行任务失败: $e');
       return false;
     }
@@ -195,7 +196,7 @@ class ScheduledTaskService {
       );
       await _saveTasksToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('暂停任务失败: $e');
       return false;
     }
@@ -226,7 +227,7 @@ class ScheduledTaskService {
       );
       await _saveTasksToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('恢复任务失败: $e');
       return false;
     }
@@ -249,7 +250,7 @@ class ScheduledTaskService {
           _tasks.add(ScheduledTask.fromMap(jsonItem as Map<String, dynamic>));
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('加载任务失败: $e');
     }
   }
@@ -260,7 +261,7 @@ class ScheduledTaskService {
       await file.create(recursive: true);
       final jsonList = _tasks.map((task) => task.toMap()).toList();
       await file.writeAsString(json.encode(jsonList));
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('保存任务失败: $e');
     }
   }
@@ -278,7 +279,7 @@ class ScheduledTaskService {
               .toList();
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('加载执行历史失败: $e');
     }
   }
@@ -288,7 +289,7 @@ class ScheduledTaskService {
       final file = File(_historyFile);
       await file.create(recursive: true);
       await file.writeAsString(json.encode(_executionHistory));
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('保存执行历史失败: $e');
     }
   }
@@ -383,7 +384,12 @@ class TaskTemplateService {
               ScheduledTaskCreateRequest.fromMap(json as Map<String, dynamic>));
         }
       }
-    } catch (e, stackTrace) {}
+    } catch (e) {
+      // 模板文件缺失或 JSON 损坏时不应中断启动流程，
+      // 但必须留下可诊断的记录，避免静默失败。
+      debugPrint('加载自定义任务模板失败，将使用空模板列表: $e');
+      _customTemplates.clear();
+    }
   }
 
   Future<void> _saveTemplatesToStorage() async {
@@ -448,21 +454,29 @@ class TaskTemplateService {
 
   Future<bool> createTemplate(
       String name, ScheduledTaskCreateRequest template) async {
+    _customTemplates.add(template);
     try {
-      _customTemplates.add(template);
       await _saveTemplatesToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
+      // 持久化失败时回滚内存状态，避免内存与磁盘不一致。
+      _customTemplates.remove(template);
+      debugPrint('创建自定义模板失败: $e');
       return false;
     }
   }
 
   Future<bool> deleteTemplate(String templateId) async {
+    final removed = _customTemplates.where((t) => t.name == templateId).toList();
+    if (removed.isEmpty) return false;
+    _customTemplates.removeWhere((t) => t.name == templateId);
     try {
-      _customTemplates.removeWhere((t) => t.name == templateId);
       await _saveTemplatesToStorage();
       return true;
-    } catch (e, stackTrace) {
+    } catch (e) {
+      // 持久化失败时恢复被移除的模板。
+      _customTemplates.addAll(removed);
+      debugPrint('删除自定义模板失败: $e');
       return false;
     }
   }

@@ -112,7 +112,7 @@ class _SystemOptimizerScreenState extends State<SystemOptimizerScreen>
         );
         _loadAllData();
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       setState(() {
         _optimizationStatus = '优化失败: $e';
       });

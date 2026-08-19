@@ -67,7 +67,7 @@ class CDriveCleanerService {
         final moved = await CommandExecutor.sendToRecycleBin(filePath);
         return moved;
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError('Failed to delete file: $filePath', 'CDriveCleanerService');
     }
     return false;
@@ -134,7 +134,7 @@ class CDriveCleanerService {
       await _logManager.logInfo('C drive scan completed. Found ${result.totalFiles} files, ${result.totalJunkSize ~/ (1024 * 1024)} MB junk', 'CDriveCleanerService');
       _cleanupProgressCallback?.call(1.0);
       return result;
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError('Failed to scan C drive', 'CDriveCleanerService');
       return CDriveScanResult(
         tempFiles: [],
@@ -198,7 +198,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -228,7 +228,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -258,7 +258,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -288,7 +288,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -318,7 +318,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -348,7 +348,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -378,7 +378,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -409,7 +409,7 @@ class CDriveCleanerService {
                   totalFailed++;
                 }
               }
-            } catch (e, stackTrace) {
+            } catch (e) {
               errors.add('Failed to delete file');
               totalFailed++;
             }
@@ -434,7 +434,7 @@ class CDriveCleanerService {
       
       await _logManager.logInfo('C drive cleanup completed. Freed ${totalFreedSpace ~/ (1024 * 1024)} MB', 'CDriveCleanerService');
       return result;
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError('Failed to cleanup C drive', 'CDriveCleanerService');
       return CDriveCleanupResult(
         totalFreedSpace: totalFreedSpace,
@@ -485,7 +485,7 @@ class CDriveCleanerService {
           freeSize: freeSpace,
         );
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       await _logManager.logError('Failed to get C drive usage', 'CDriveCleanerService');
     }
     

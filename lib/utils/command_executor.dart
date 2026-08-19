@@ -64,7 +64,7 @@ class CommandExecutor {
       );
     } on TimeoutException {
       rethrow;
-    } catch (e, stackTrace) {
+    } catch (e) {
       return CommandResult(
         exitCode: -1,
         stdout: '',

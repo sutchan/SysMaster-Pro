@@ -73,7 +73,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
           _isLoading = false;
         });
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
         _showError(l10n.loadSystemInfoFailed(e.toString()));

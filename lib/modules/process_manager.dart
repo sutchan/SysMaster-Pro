@@ -116,7 +116,7 @@ class ProcessManagerService {
                   final second = int.parse(creationDateStr.substring(12, 14));
 
                   startTime = DateTime(year, month, day, hour, minute, second);
-                } catch (e, stackTrace) {
+                } catch (e) {
                   // 解析失败使用当前时间
                 }
               }
@@ -137,14 +137,14 @@ class ProcessManagerService {
                 startTime: startTime,
                 status: status,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // 跳过解析失败的进程
               continue;
             }
           }
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 处理异常
       print('获取进程列表失败: $e');
     }
@@ -297,7 +297,7 @@ class ProcessManagerService {
         memoryMap: memoryMap,
         threads: threads,
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('获取进程详细信息失败: $e');
       // 返回默认值
       return ProcessDetail(
@@ -345,7 +345,7 @@ class ProcessManagerService {
 
       // taskkill成功终止进程时返回码为0
       return result.exitCode == 0;
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 处理异常
       print('终止进程失败: $e');
       return false;
@@ -395,7 +395,7 @@ class ProcessManagerService {
 
       // wmic成功执行时返回码为0
       return result.exitCode == 0;
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 处理异常
       print('调整进程优先级失败: $e');
       return false;
@@ -416,7 +416,7 @@ class ProcessManagerService {
       );
 
       return result.exitCode == 0;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('暂停进程失败: $e');
       return false;
     }
@@ -433,7 +433,7 @@ class ProcessManagerService {
       );
 
       return result.exitCode == 0;
-    } catch (e, stackTrace) {
+    } catch (e) {
       print('恢复进程失败: $e');
       return false;
     }

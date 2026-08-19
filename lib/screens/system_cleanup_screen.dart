@@ -54,7 +54,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       setState(() {
         _isLoading = false;
       });
-    } catch (e, stackTrace) {
+    } catch (e) {
       setState(() {
         _isLoading = false;
         _errorMessage = '初始化清理服务失败: $e';
@@ -90,7 +90,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       await _logManager.logInfo(
           'Scan completed, found ${junkFiles.length} junk files',
           'SystemCleanupScreen');
-    } catch (e, stackTrace) {
+    } catch (e) {
       setState(() {
         _isScanning = false;
         _errorMessage = '扫描失败: $e';
@@ -131,7 +131,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
       if (mounted) {
         _showCleanupResultDialog(result);
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       setState(() {
         _isCleaning = false;
         _errorMessage = '清理失败: $e';

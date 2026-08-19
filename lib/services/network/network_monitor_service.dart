@@ -190,7 +190,7 @@ class NetworkMonitorService {
                     jsonDecode(processOutput) as Map<String, dynamic>;
                 processName = processInfo['Name'] as String;
               }
-            } catch (e, stackTrace) {
+            } catch (e) {
               processName = 'Unknown';
             }
             connections.add(NetworkConnection(

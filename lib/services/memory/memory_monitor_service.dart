@@ -233,7 +233,7 @@ class MemoryMonitorService {
                 type: type,
                 formFactor: formFactor,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // Skip failed memory module parsing
               continue;
             }
@@ -279,7 +279,7 @@ class MemoryMonitorService {
               );
               // Only take first page file setting
               break;
-            } catch (e, stackTrace) {
+            } catch (e) {
               // Skip failed page file parsing
               continue;
             }
@@ -400,7 +400,7 @@ class MemoryMonitorService {
                 pageFileSize: pageFileSize,
                 peakPageFileSize: peakPageFileSize,
               ));
-            } catch (e, stackTrace) {
+            } catch (e) {
               // Skip failed process parsing
               continue;
             }

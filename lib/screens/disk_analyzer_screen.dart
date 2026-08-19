@@ -57,7 +57,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
           _selectedDrive = disks[0].driveLetter;
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
         _showError(l10n.diskLoadFailed(e.toString()));
@@ -103,7 +103,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         });
         _showSuccess(l10n.foundLargeFiles(files.length));
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
         _showError(l10n.searchLargeFilesFailed(e.toString()));
@@ -140,7 +140,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         });
         _showSuccess(l10n.foundDuplicates(duplicates.length));
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
         _showError(l10n.findDuplicatesFailed(e.toString()));
@@ -177,7 +177,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         });
         _showSuccess(l10n.analysisCompleteTypes(distributions.length));
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
         _showError(l10n.analyzeTypesFailed(e.toString()));
@@ -213,7 +213,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         });
         _showSuccess(l10n.directoryAnalysisComplete);
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
         _showError(l10n.directoryAnalysisFailed(e.toString()));
