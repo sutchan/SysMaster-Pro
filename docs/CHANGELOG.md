@@ -1,5 +1,43 @@
 # 文件更新日志
 
+## 1.6.6 (2026-08-19)
+**主要更新**：
+- 同步全部项目文档版本展示位至 v1.6.6（README、docs/README、architecture/spec.md、tech_stack.md、openspec/README）
+- 补齐 docs/CHANGELOG.md 缺失的 1.6.1~1.6.5 版本小节，与根 CHANGELOG 对齐
+
+## 1.6.5 (2026-08-12)
+**主要更新**：
+- 文件删除改为移入 Windows 回收站（软删除，可恢复）：覆盖系统清理、C 盘清理、磁盘分析器、维护报告等全部删除路径，新增 `CommandExecutor.sendToRecycleBin` 安全实现
+- 修复 `scripts/build_app.ps1` 构建脚本：改用脚本目录定位仓库根、增加 PATH 回退，规避硬编码路径与语法脆弱点
+- 删除未引用的死代码 `lib/modules/system_info_queries_a.dart` 与 `system_info_queries_b.dart`，并合并 `system_info_queries.dart` 中重复的 CPU 时钟解析逻辑
+- 代码审查清单新增"禁止文件头版本注释"项，从根源消除首行版本号漂移
+- 新增最小单元测试集 `test/command_executor_test.dart`，覆盖 PID/路径安全校验与回收站边界
+
+## 1.6.4 (2026-08-12)
+**主要更新**：
+- 为全部 20 个 Screen 根 Scaffold 补充语义化 Key（screen-*）
+- 为 7 个设置子页根 Column、main_layout 根 Scaffold、chart_widget 根 SizedBox 补充语义化 Key
+
+## 1.6.3 (2026-08-12)
+**主要更新**：
+- 统一所有 lib 源文件头版本注释至 v1.6.3
+- 对齐版本号：pubspec/README/docs/architecture/docs/tech_stack/CHANGELOG
+- 持续推进 openspec 与 prototype 原型对齐
+
+## 1.6.2 (2026-08-12)
+**主要更新**：
+- 清理根目录散落文件：删除被忽略的构建日志与 IDE 项目文件
+- 迁移 `security_best_practices_report.md` 至 `docs/technical/`，同步两处引用
+- 删除空目录 `lib/pages/`、`openspec/reports/`
+- 强化 `.gitignore` 显式忽略构建日志与 `*.iml`
+
+## 1.6.1 (2026-08-12)
+**主要更新**：
+- 按职责拆分超 200 行源码文件为单一职责子模块，保持公开 API 不变
+- models 层采用 re-export 模式：主文件仅导出子模块，外部 import 路径不变
+- modules 层抽取纯函数/服务到 `*_impl`/`*_parts`/`*_fetchers` 子文件
+- 统一 `LogManagerErrorSink` 双参错误回调签名
+
 ## 1.6.0 (2026-08-10)
 **主要更新**：
 - 完善进程管理模块：实现完整 ProcessManagerScreen（进程列表、搜索、排序、统计、操作菜单）

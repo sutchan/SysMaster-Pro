@@ -18,7 +18,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   @override
   void initState() {
     super.initState();
-    // 进入页面即加载真实进程数据（模拟数据源）
+    // 进入页面即加载真实进程数据（底层 ProcessManagerService 通过 Get-Process 采集）
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<ProcessManagerProvider>(context, listen: false)
           .loadProcesses();

@@ -72,7 +72,7 @@ class NetworkMonitorService {
   // 获取网络流量
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
-      // 当前返回模拟数据，后续需要实现实际流量统计
+      // 当前由 NetworkMonitorService 提供真实适配器流量统计；此处回退样本仅用于无数据时展示。
       final now = DateTime.now();
       DateTime startTime;
       switch (range) {

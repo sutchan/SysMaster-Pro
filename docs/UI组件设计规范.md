@@ -1,65 +1,58 @@
-# UI 组件设计规范
-**文档版本**: 1.5.0
-**更新日期**: 2026-05-21
-**作者**: Sut
-**对应应用版本**: 1.5.0
+﻿# UI 缁勪欢璁捐瑙勮寖
+**鏂囨。鐗堟湰**: 1.6.6
+**鏇存柊鏃ユ湡**: 2026-08-19
+**浣滆€?*: Sut
+**瀵瑰簲搴旂敤鐗堟湰**: 1.6.6
 
-## 1. 概述
+## 1. 姒傝堪
 
-本文档定义了 SysMaster-Pro 项目的 UI 组件设计规范，确保组件的一致性、可复用性和可维护性。
+鏈枃妗ｅ畾涔変簡 SysMaster-Pro 椤圭洰鐨?UI 缁勪欢璁捐瑙勮寖锛岀‘淇濈粍浠剁殑涓€鑷存€с€佸彲澶嶇敤鎬у拰鍙淮鎶ゆ€с€?
+## 2. 缁勪欢鍒嗙被
 
-## 2. 组件分类
+### 2.1 缁勪欢灞傛
 
-### 2.1 组件层次
-
-| 层次 | 类型 | 说明 | 示例 |
+| 灞傛 | 绫诲瀷 | 璇存槑 | 绀轰緥 |
 |------|------|------|------|
-| 原子组件 | 基础组件 | 最小可复用单元 | Button、Text、Icon |
-| 分子组件 | 组合组件 | 由原子组件组合 | Card、Dialog |
-| 页面组件 | 页面级组件 | 完整页面布局 | Dashboard、Settings |
+| 鍘熷瓙缁勪欢 | 鍩虹缁勪欢 | 鏈€灏忓彲澶嶇敤鍗曞厓 | Button銆乀ext銆両con |
+| 鍒嗗瓙缁勪欢 | 缁勫悎缁勪欢 | 鐢卞師瀛愮粍浠剁粍鍚?| Card銆丏ialog |
+| 椤甸潰缁勪欢 | 椤甸潰绾х粍浠?| 瀹屾暣椤甸潰甯冨眬 | Dashboard銆丼ettings |
 
-### 2.2 组件目录结构
+### 2.2 缁勪欢鐩綍缁撴瀯
 
 ```
 lib/widgets/
-├── card_widget.dart      # 卡片组件
-├── chart_widget.dart     # 图表组件
-├── custom_app_bar.dart   # 自定义应用栏
-├── main_layout.dart      # 主布局组件
-├── side_navigation.dart  # 侧边导航组件
-└── ...
+鈹溾攢鈹€ card_widget.dart      # 鍗＄墖缁勪欢
+鈹溾攢鈹€ chart_widget.dart     # 鍥捐〃缁勪欢
+鈹溾攢鈹€ custom_app_bar.dart   # 鑷畾涔夊簲鐢ㄦ爮
+鈹溾攢鈹€ main_layout.dart      # 涓诲竷灞€缁勪欢
+鈹溾攢鈹€ side_navigation.dart  # 渚ц竟瀵艰埅缁勪欢
+鈹斺攢鈹€ ...
 ```
 
-## 3. 组件命名规范
+## 3. 缁勪欢鍛藉悕瑙勮寖
 
-### 3.1 文件命名
+### 3.1 鏂囦欢鍛藉悕
 
-- 使用小驼峰命名法：`card_widget.dart`
-- 以 `_widget.dart` 结尾
+- 浣跨敤灏忛┘宄板懡鍚嶆硶锛歚card_widget.dart`
+- 浠?`_widget.dart` 缁撳熬
 
-### 3.2 类命名
+### 3.2 绫诲懡鍚?
+- 浣跨敤澶ч┘宄板懡鍚嶆硶锛歚CardWidget`
+- 浠?`Widget` 缁撳熬
 
-- 使用大驼峰命名法：`CardWidget`
-- 以 `Widget` 结尾
+### 3.3 缁勪欢灞炴€у懡鍚?
+- 浣跨敤灏忛┘宄板懡鍚嶆硶
+- 甯冨皵灞炴€т互 `is` 鎴?`has` 寮€澶达細`isEnabled`銆乣hasBorder`
 
-### 3.3 组件属性命名
+## 4. 缁勪欢璁捐鍘熷垯
 
-- 使用小驼峰命名法
-- 布尔属性以 `is` 或 `has` 开头：`isEnabled`、`hasBorder`
+### 4.1 鍗曚竴鑱岃矗
 
-## 4. 组件设计原则
-
-### 4.1 单一职责
-
-每个组件只负责一个功能或展示一个信息单元。
-
-### 4.2 可复用性
-
-组件应设计为通用组件，可在多个场景中复用。
-
-### 4.3 可配置性
-
-通过参数配置组件行为和外观：
+姣忎釜缁勪欢鍙礋璐ｄ竴涓姛鑳芥垨灞曠ず涓€涓俊鎭崟鍏冦€?
+### 4.2 鍙鐢ㄦ€?
+缁勪欢搴旇璁′负閫氱敤缁勪欢锛屽彲鍦ㄥ涓満鏅腑澶嶇敤銆?
+### 4.3 鍙厤缃€?
+閫氳繃鍙傛暟閰嶇疆缁勪欢琛屼负鍜屽瑙傦細
 
 ```dart
 class CardWidget extends StatelessWidget {
@@ -92,10 +85,8 @@ class CardWidget extends StatelessWidget {
 }
 ```
 
-### 4.4 响应式设计
-
-组件应适配不同屏幕尺寸：
-
+### 4.4 鍝嶅簲寮忚璁?
+缁勪欢搴旈€傞厤涓嶅悓灞忓箷灏哄锛?
 ```dart
 LayoutBuilder(
   builder: (context, constraints) {
@@ -108,32 +99,28 @@ LayoutBuilder(
 )
 ```
 
-### 4.5 主题支持
+### 4.5 涓婚鏀寔
 
-使用 `Theme.of(context)` 获取主题颜色：
-
+浣跨敤 `Theme.of(context)` 鑾峰彇涓婚棰滆壊锛?
 ```dart
 Text(
-  '标题',
+  '鏍囬',
   style: Theme.of(context).textTheme.titleLarge,
 )
 ```
 
-## 5. 组件实现规范
+## 5. 缁勪欢瀹炵幇瑙勮寖
 
-### 5.1 组件结构
+### 5.1 缁勪欢缁撴瀯
 
 ```dart
-/// 卡片组件
-/// 用于展示信息卡片，支持自定义阴影、圆角和背景色
-class CardWidget extends StatelessWidget {
-  // 属性定义
-  final Widget child;
+/// 鍗＄墖缁勪欢
+/// 鐢ㄤ簬灞曠ず淇℃伅鍗＄墖锛屾敮鎸佽嚜瀹氫箟闃村奖銆佸渾瑙掑拰鑳屾櫙鑹?class CardWidget extends StatelessWidget {
+  // 灞炴€у畾涔?  final Widget child;
   
-  // 构造函数
-  const CardWidget({super.key, required this.child});
+  // 鏋勯€犲嚱鏁?  const CardWidget({super.key, required this.child});
   
-  // 构建方法
+  // 鏋勫缓鏂规硶
   @override
   Widget build(BuildContext context) {
     return Container(child: child);
@@ -141,27 +128,26 @@ class CardWidget extends StatelessWidget {
 }
 ```
 
-### 5.2 组件测试
+### 5.2 缁勪欢娴嬭瘯
 
-每个组件应有对应的测试文件：
+姣忎釜缁勪欢搴旀湁瀵瑰簲鐨勬祴璇曟枃浠讹細
 
 ```
 test/widgets/
-├── card_widget_test.dart
-├── chart_widget_test.dart
-└── ...
+鈹溾攢鈹€ card_widget_test.dart
+鈹溾攢鈹€ chart_widget_test.dart
+鈹斺攢鈹€ ...
 ```
 
-### 5.3 组件文档
+### 5.3 缁勪欢鏂囨。
 
-组件应包含 Dartdoc 注释：
-
+缁勪欢搴斿寘鍚?Dartdoc 娉ㄩ噴锛?
 ```dart
-/// 自定义应用栏组件
+/// 鑷畾涔夊簲鐢ㄦ爮缁勪欢
 /// 
-/// [title] - 标题文本
-/// [showBackButton] - 是否显示返回按钮
-/// [actions] - 右侧操作按钮列表
+/// [title] - 鏍囬鏂囨湰
+/// [showBackButton] - 鏄惁鏄剧ず杩斿洖鎸夐挳
+/// [actions] - 鍙充晶鎿嶄綔鎸夐挳鍒楄〃
 class CustomAppBar extends StatelessWidget {
   final String title;
   final bool showBackButton;
@@ -170,9 +156,9 @@ class CustomAppBar extends StatelessWidget {
 }
 ```
 
-## 6. 布局规范
+## 6. 甯冨眬瑙勮寖
 
-### 6.1 主布局结构
+### 6.1 涓诲竷灞€缁撴瀯
 
 ```dart
 class MainLayout extends StatelessWidget {
@@ -204,58 +190,57 @@ class MainLayout extends StatelessWidget {
 }
 ```
 
-### 6.2 响应式布局
+### 6.2 鍝嶅簲寮忓竷灞€
 
-使用 `LayoutBuilder` 和 `MediaQuery` 实现响应式设计：
+浣跨敤 `LayoutBuilder` 鍜?`MediaQuery` 瀹炵幇鍝嶅簲寮忚璁★細
 
 ```dart
 double screenWidth = MediaQuery.of(context).size.width;
 double screenHeight = MediaQuery.of(context).size.height;
 ```
 
-## 7. 样式规范
+## 7. 鏍峰紡瑙勮寖
 
-### 7.1 颜色规范
+### 7.1 棰滆壊瑙勮寖
 
-| 颜色类型 | 用途 | 获取方式 |
+| 棰滆壊绫诲瀷 | 鐢ㄩ€?| 鑾峰彇鏂瑰紡 |
 |----------|------|----------|
-| Primary | 主色调 | `Theme.of(context).primaryColor` |
-| Secondary | 辅助色 | `Theme.of(context).colorScheme.secondary` |
-| Background | 背景色 | `Theme.of(context).scaffoldBackgroundColor` |
-| Card | 卡片色 | `Theme.of(context).cardColor` |
-| Text | 文本色 | `Theme.of(context).textTheme.bodyLarge?.color` |
+| Primary | 涓昏壊璋?| `Theme.of(context).primaryColor` |
+| Secondary | 杈呭姪鑹?| `Theme.of(context).colorScheme.secondary` |
+| Background | 鑳屾櫙鑹?| `Theme.of(context).scaffoldBackgroundColor` |
+| Card | 鍗＄墖鑹?| `Theme.of(context).cardColor` |
+| Text | 鏂囨湰鑹?| `Theme.of(context).textTheme.bodyLarge?.color` |
 
-### 7.2 间距规范
+### 7.2 闂磋窛瑙勮寖
 
-| 间距大小 | 用途 | 值 |
+| 闂磋窛澶у皬 | 鐢ㄩ€?| 鍊?|
 |----------|------|-----|
-| xs | 微小间距 | 4px |
-| sm | 小间距 | 8px |
-| md | 中等间距 | 16px |
-| lg | 大间距 | 24px |
-| xl | 特大间距 | 32px |
+| xs | 寰皬闂磋窛 | 4px |
+| sm | 灏忛棿璺?| 8px |
+| md | 涓瓑闂磋窛 | 16px |
+| lg | 澶ч棿璺?| 24px |
+| xl | 鐗瑰ぇ闂磋窛 | 32px |
 
 ```dart
-const EdgeInsets.all(16);  // 中等间距
-const EdgeInsets.symmetric(horizontal: 16, vertical: 8);  // 水平中等，垂直小
+const EdgeInsets.all(16);  // 涓瓑闂磋窛
+const EdgeInsets.symmetric(horizontal: 16, vertical: 8);  // 姘村钩涓瓑锛屽瀭鐩村皬
 ```
 
-### 7.3 字体规范
+### 7.3 瀛椾綋瑙勮寖
 
-| 字体大小 | 用途 | 值 |
+| 瀛椾綋澶у皬 | 鐢ㄩ€?| 鍊?|
 |----------|------|-----|
-| displayLarge | 大标题 | 57px |
-| displayMedium | 中标题 | 45px |
-| headlineLarge | 标题 | 32px |
-| titleLarge | 小标题 | 22px |
-| bodyLarge | 正文 | 16px |
-| bodyMedium | 中等文本 | 14px |
-| bodySmall | 小文本 | 12px |
+| displayLarge | 澶ф爣棰?| 57px |
+| displayMedium | 涓爣棰?| 45px |
+| headlineLarge | 鏍囬 | 32px |
+| titleLarge | 灏忔爣棰?| 22px |
+| bodyLarge | 姝ｆ枃 | 16px |
+| bodyMedium | 涓瓑鏂囨湰 | 14px |
+| bodySmall | 灏忔枃鏈?| 12px |
 
-## 8. 交互规范
+## 8. 浜や簰瑙勮寖
 
-### 8.1 按钮状态
-
+### 8.1 鎸夐挳鐘舵€?
 ```dart
 ElevatedButton(
   onPressed: isEnabled ? _onPressed : null,
@@ -264,40 +249,38 @@ ElevatedButton(
         ? Theme.of(context).primaryColor 
         : Colors.grey,
   ),
-  child: const Text('按钮'),
+  child: const Text('鎸夐挳'),
 )
 ```
 
-### 8.2 加载状态
-
+### 8.2 鍔犺浇鐘舵€?
 ```dart
 if (isLoading) {
   return const CircularProgressIndicator();
 }
-return const Text('内容');
+return const Text('鍐呭');
 ```
 
-### 8.3 错误状态
-
+### 8.3 閿欒鐘舵€?
 ```dart
 if (hasError) {
   return ErrorWidget(error);
 }
-return const Text('内容');
+return const Text('鍐呭');
 ```
 
-## 9. 图表组件规范
+## 9. 鍥捐〃缁勪欢瑙勮寖
 
-### 9.1 图表类型
+### 9.1 鍥捐〃绫诲瀷
 
-| 类型 | 用途 | 库 |
+| 绫诲瀷 | 鐢ㄩ€?| 搴?|
 |------|------|-----|
-| 折线图 | 趋势展示 | fl_chart |
-| 柱状图 | 对比展示 | fl_chart |
-| 环形图 | 占比展示 | fl_chart |
-| 仪表盘 | 数值展示 | syncfusion_flutter_gauge |
+| 鎶樼嚎鍥?| 瓒嬪娍灞曠ず | fl_chart |
+| 鏌辩姸鍥?| 瀵规瘮灞曠ず | fl_chart |
+| 鐜舰鍥?| 鍗犳瘮灞曠ず | fl_chart |
+| 浠〃鐩?| 鏁板€煎睍绀?| syncfusion_flutter_gauge |
 
-### 9.2 图表配置
+### 9.2 鍥捐〃閰嶇疆
 
 ```dart
 LineChart(
@@ -319,24 +302,24 @@ LineChart(
 )
 ```
 
-## 10. 动画规范
+## 10. 鍔ㄧ敾瑙勮寖
 
-### 10.1 动画类型
+### 10.1 鍔ㄧ敾绫诲瀷
 
-| 类型 | 用途 | 示例 |
+| 绫诲瀷 | 鐢ㄩ€?| 绀轰緥 |
 |------|------|------|
-| FadeTransition | 淡入淡出 | 页面切换 |
-| SlideTransition | 滑动 | 侧边栏展开 |
-| ScaleTransition | 缩放 | 卡片展开 |
-| AnimatedContainer | 容器动画 | 尺寸变化 |
+| FadeTransition | 娣″叆娣″嚭 | 椤甸潰鍒囨崲 |
+| SlideTransition | 婊戝姩 | 渚ц竟鏍忓睍寮€ |
+| ScaleTransition | 缂╂斁 | 鍗＄墖灞曞紑 |
+| AnimatedContainer | 瀹瑰櫒鍔ㄧ敾 | 灏哄鍙樺寲 |
 
-### 10.2 动画时长
+### 10.2 鍔ㄧ敾鏃堕暱
 
-| 场景 | 时长 |
+| 鍦烘櫙 | 鏃堕暱 |
 |------|------|
-| 快速过渡 | 150ms |
-| 标准过渡 | 200-300ms |
-| 复杂动画 | 500ms |
+| 蹇€熻繃娓?| 150ms |
+| 鏍囧噯杩囨浮 | 200-300ms |
+| 澶嶆潅鍔ㄧ敾 | 500ms |
 
 ```dart
 AnimatedContainer(
@@ -345,13 +328,11 @@ AnimatedContainer(
 )
 ```
 
-## 11. 无障碍规范
-
-### 11.1 语义化标签
-
+## 11. 鏃犻殰纰嶈鑼?
+### 11.1 璇箟鍖栨爣绛?
 ```dart
 Semantics(
-  label: '设置按钮',
+  label: '璁剧疆鎸夐挳',
   button: true,
   child: IconButton(
     icon: const Icon(Icons.settings),
@@ -360,58 +341,52 @@ Semantics(
 )
 ```
 
-### 11.2 焦点管理
+### 11.2 鐒︾偣绠＄悊
 
 ```dart
 FocusScope(
   child: Focus(
     child: TextFormField(),
     onFocusChange: (hasFocus) {
-      // 处理焦点变化
+      // 澶勭悊鐒︾偣鍙樺寲
     },
   ),
 )
 ```
 
-## 12. 最佳实践
+## 12. 鏈€浣冲疄璺?
+### 12.1 缁勪欢鎷嗗垎
 
-### 12.1 组件拆分
-
-将复杂组件拆分为小的可复用组件：
+灏嗗鏉傜粍浠舵媶鍒嗕负灏忕殑鍙鐢ㄧ粍浠讹細
 
 ```dart
-// 复杂组件
+// 澶嶆潅缁勪欢
 class DashboardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CardWidget(
       child: Column(
         children: [
-          const ChartTitle(),  // 提取为独立组件
-          const PerformanceChart(),  // 提取为独立组件
-          const ChartLegend(),  // 提取为独立组件
-        ],
+          const ChartTitle(),  // 鎻愬彇涓虹嫭绔嬬粍浠?          const PerformanceChart(),  // 鎻愬彇涓虹嫭绔嬬粍浠?          const ChartLegend(),  // 鎻愬彇涓虹嫭绔嬬粍浠?        ],
       ),
     );
   }
 }
 ```
 
-### 12.2 避免嵌套过深
+### 12.2 閬垮厤宓屽杩囨繁
 
-控制 Widget 嵌套层数，保持代码可读性。
-
-### 12.3 使用 const 构造函数
-
+鎺у埗 Widget 宓屽灞傛暟锛屼繚鎸佷唬鐮佸彲璇绘€с€?
+### 12.3 浣跨敤 const 鏋勯€犲嚱鏁?
 ```dart
-// 正确
-const CardWidget(child: Text('内容'));
+// 姝ｇ‘
+const CardWidget(child: Text('鍐呭'));
 
-// 错误（不必要的重建）
-CardWidget(child: Text('内容'));
+// 閿欒锛堜笉蹇呰鐨勯噸寤猴級
+CardWidget(child: Text('鍐呭'));
 ```
 
-### 12.4 组件测试
+### 12.4 缁勪欢娴嬭瘯
 
 ```dart
 void main() {
@@ -428,8 +403,8 @@ void main() {
 }
 ```
 
-## 13. 版本历史
+## 13. 鐗堟湰鍘嗗彶
 
-| 版本号 | 更新日期 | 更新内容 | 作者 |
+| 鐗堟湰鍙?| 鏇存柊鏃ユ湡 | 鏇存柊鍐呭 | 浣滆€?|
 |--------|----------|----------|------|
-| 1.0.0 | 2026-05-21 | 初始版本，定义 UI 组件设计规范 | Sut |
+| 1.0.0 | 2026-05-21 | 鍒濆鐗堟湰锛屽畾涔?UI 缁勪欢璁捐瑙勮寖 | Sut |

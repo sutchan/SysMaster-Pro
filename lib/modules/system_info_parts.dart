@@ -213,7 +213,7 @@ Future<double> getComponentTemperature(
   try {
     switch (component.toLowerCase()) {
       case 'cpu':
-        // CPU 温度由调用方走专用实现，这里返回 0 占位。
+        // CPU 温度暂不支持（Windows 无统一 WMI 温度源），返回 0 由调用方标注"不支持"。
         return 0.0;
       case 'gpu':
         try {

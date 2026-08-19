@@ -399,9 +399,15 @@ class CDriveCleanerService {
               final fileObj = File(file.path);
               if (fileObj.existsSync()) {
                 final fileStat = await fileObj.stat();
-                await fileObj.delete();
-                totalFilesCleaned++;
-                totalFreedSpace += fileStat.size;
+                // 移入回收站（可恢复），而非永久删除（SEC-006）
+                final moved = await CommandExecutor.sendToRecycleBin(file.path);
+                if (moved) {
+                  totalFilesCleaned++;
+                  totalFreedSpace += fileStat.size;
+                } else {
+                  errors.add('Failed to move duplicate file to recycle bin: ${file.path}');
+                  totalFailed++;
+                }
               }
             } catch (e, stackTrace) {
               errors.add('Failed to delete file');
