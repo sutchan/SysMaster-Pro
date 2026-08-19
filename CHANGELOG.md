@@ -25,6 +25,10 @@
 ### 对齐 (align)
 - 10 个 screen 根 Scaffold key 对齐 openspec id：`screen-monitoring`/`screen-memory`/`screen-disk`/`screen-system-clean`/`screen-optimize`/`screen-process`/`screen-startup`/`screen-network`/`screen-maintenance`/`screen-logs`
 
+### 清理 (chore)
+- 修复 `system_optimizer.dart` 悬空 import（`../services/memory_cleanup_service.dart` 路径不存在，编译错误）→ 指向 `../services/system/memory_cleanup_service.dart`
+- 删除 8 个死代码模块：`services/memory/`（memory_cleanup/memory_monitor/memory_optimizer_service）、`services/system/`（performance_monitor/system_info/startup_manager_service）、`modules/process_manager.dart` + `process_analysis.dart`（间接死代码）
+
 ---
 
 ## [1.7.0] - 2026-08-19
@@ -46,6 +50,7 @@
 
 ### 构建 (build)
 - 项目改用 GitHub Actions 云端构建：新增 `.github/workflows/build.yml`（push/PR 触发，`flutter analyze` + `flutter test` + `flutter build windows --release`，上传构建产物）
+- 修复 CI 构建失败：`subosito/flutter-action` 用 `stable` 解析版本时间歇性失败（`Unable to determine Flutter version for channel: stable`），改为指定具体版本 `3.38.5` 绕过版本解析
 - 将 Windows 平台目录 `windows/` 与 Web 平台目录 `web/` 纳入版本控制（`.gitignore` 移除整目录忽略，补充 CMakeLists.txt 的 `*.txt` 排除），保证 CI 能获取平台构建文件
 - 清除全部本地构建产物与本地 Flutter SDK（构建交付完全交由 GitHub Actions）
 

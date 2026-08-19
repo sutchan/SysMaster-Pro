@@ -1,4 +1,4 @@
-﻿// lib/modules/system_optimizer.dart v1.6.3
+﻿// lib/modules/system_optimizer.dart v1.7.1
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart';
@@ -7,7 +7,7 @@ import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
 import '../modules/startup_manager.dart';
-import '../services/memory_cleanup_service.dart';
+import '../services/system/memory_cleanup_service.dart';
 import '../modules/system_cleaner.dart';
 import '../modules/system_optimizer_impl.dart';
 
