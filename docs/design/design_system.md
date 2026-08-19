@@ -1,10 +1,10 @@
 # SysMaster-Pro 设计系统规范
 
-**文档版本**: 1.7.0
-**更新日期**：2026-07-21
+**文档版本**: 1.7.2
+**更新日期**：2026-08-19
 **作者**：文档与规范工程师
-**对应原型**：`prototype/prototype.html` v3.0（shadcn/ui + Tailwind + Lucide + Chart.js）
-**权威素材**：`prototype/UI_UX优化建议.md` v3.0
+**对应原型**：`prototype/prototype.html` v1.7.2（shadcn/ui + Tailwind + Lucide + Chart.js）
+**权威素材**：`prototype/css/tokens.css`（设计令牌单一来源，由 `prototype.html` 引入）
 
 > 本规范所有设计令牌（Design Token）**逐字**来自 `prototype.html` 的 `:root` 与 `[data-theme="dark"]`，与 Flutter 主题系统的 `ThemeExtension` 一一对齐。任何 UI 实现不得硬编码颜色/字号，统一经由 `SysMasterTokens` 取色。
 

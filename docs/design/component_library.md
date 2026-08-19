@@ -1,9 +1,9 @@
 # SysMaster-Pro 组件库规范
 
-**文档版本**: 1.7.0
-**更新日期**：2026-07-21
+**文档版本**: 1.7.2
+**更新日期**：2026-08-19
 **作者**：文档与规范工程师
-**对应原型**：`prototype/prototype.html` v4.0
+**对应原型**：`prototype/prototype.html` v1.7.2
 **令牌权威来源**：`lib/theme/sysmaster_theme.dart`（与原型 `:root` 1:1）、`docs/design/design_system.md`
 **组件实现**：已建组件见各条目 Flutter 列（`lib/widgets/...`），统一由 `lib/widgets/sysmaster_widgets.dart` 导出
 

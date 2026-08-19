@@ -1,10 +1,9 @@
 # SysMaster-Pro 交互标准规范
 
-**文档版本**: 1.7.0
-**更新日期**：2026-07-21
+**文档版本**: 1.7.2
+**更新日期**：2026-08-19
 **作者**：文档与规范工程师
-**对应原型**：`prototype/prototype.html` v3.0
-**权威素材**：`prototype/UI_UX优化建议.md` v3.0
+**对应原型**：`prototype/prototype.html` v1.7.2
 
 > 本规范定义全应用一致的操作反馈、空状态、错误状态、导航、键盘可达、移动端触控、响应式断点与性能加载策略。所有文案需提取至 `lib/l10n/app_localizations.dart`（国际化规范见 `docs/国际化(L10n)规范.md`）。令牌见 `design_system.md`，组件见 `component_library.md`。
 

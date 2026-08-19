@@ -1,12 +1,12 @@
 ﻿// lib/modules/system_cleanup_impl.dart v1.7.1
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint;
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
 import '../modules/system_cleanup.dart' as cleanup_abstract;
+import 'system_cleanup_storage.dart' as cleanup_storage;
 
 class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   final LogManager _logManager = LogManager();
@@ -31,73 +31,14 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
   }
 
   Future<void> _loadHistoryFromStorage() async {
-    try {
-      final historyFile = File('$_storagePath/history.json');
-      if (historyFile.existsSync()) {
-        final content = await historyFile.readAsString();
-        final jsonList = json.decode(content) as List<dynamic>;
-        _cleanupHistory.clear();
-        for (final json in jsonList) {
-          final map = json as Map<String, dynamic>;
-          _cleanupHistory.add(CleanupHistory(
-            id: map['id'] as String,
-            timestamp: DateTime.parse(map['timestamp'] as String),
-            result: CleanupResult(
-              fileCount: map['fileCount'] as int,
-              freedSpace: map['freedSpace'] as int,
-              successCount: map['successCount'] as int,
-              failedCount: map['failedCount'] as int,
-              cleanedTypes: _parseCleanedTypes(map['cleanedTypes'] as List<dynamic>),
-              startTime: DateTime.now(),
-              endTime: DateTime.now(),
-              errors: [],
-            ),
-            mode: map['mode'] as String? ?? 'manual',
-            isManual: map['isManual'] as bool? ?? true,
-          ));
-        }
-      }
-    } catch (e) {
-      debugPrint('加载清理历史失败: $e');
-    }
+    final loaded = await cleanup_storage.loadCleanupHistory(_storagePath);
+    _cleanupHistory
+      ..clear()
+      ..addAll(loaded);
   }
 
   Future<void> _saveHistoryToStorage() async {
-    try {
-      final historyFile = File('$_storagePath/history.json');
-      final jsonList = _cleanupHistory.map((history) {
-        return {
-          'id': history.id,
-          'timestamp': history.timestamp.toIso8601String(),
-          'mode': history.mode,
-          'isManual': history.isManual,
-          'fileCount': history.result.fileCount,
-          'freedSpace': history.result.freedSpace,
-          'successCount': history.result.successCount,
-          'failedCount': history.result.failedCount,
-          'cleanedTypes': history.result.cleanedTypes.map((t) => t.toString().split('.').last).toList(),
-        };
-      }).toList();
-      await historyFile.writeAsString(json.encode(jsonList));
-    } catch (e) {
-    }
-  }
-
-  List<JunkType> _parseCleanedTypes(List<dynamic> types) {
-    return types.map((t) {
-      switch (t as String) {
-        case 'temporaryFiles': return JunkType.temporaryFiles;
-        case 'cacheFiles': return JunkType.cacheFiles;
-        case 'logFiles': return JunkType.logFiles;
-        case 'browserCache': return JunkType.browserCache;
-        case 'windowsUpdateTemp': return JunkType.windowsUpdateTemp;
-        case 'appTempFiles': return JunkType.appTempFiles;
-        case 'diagnosticLogs': return JunkType.diagnosticLogs;
-        case 'eventLogs': return JunkType.eventLogs;
-        case 'downloadCache': return JunkType.downloadCache;
-        default: return JunkType.temporaryFiles;
-      }
-    }).toList();
+    await cleanup_storage.saveCleanupHistory(_storagePath, _cleanupHistory);
   }
 
   @override

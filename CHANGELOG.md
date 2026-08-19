@@ -2,6 +2,21 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.7.2] - 2026-08-19
+
+### 重构 (refactor)
+- 原型 `prototype/prototype.html` 由单一超长文件（2157 行）拆分为多模块：样式拆至 `css/tokens.css`/`components.css`/`layout.css`/`overlays.css`，逻辑拆至 `js/data.js`/`tables.js`/`interactions.js`/`charts.js`/`app.js`，HTML 仅保留结构并引用外部资源（均 ≤200 行）
+
+### 对齐 (align)
+- 原型版本号与产品版本对齐：标题/侧栏徽章/页脚统一为 `v1.7.2`（此前误标 `v4.0`）
+
+### 修复 (fix)
+- 消除死链：`docs/design/design_system.md`、`interaction_standards.md` 删除对不存在的 `prototype/UI_UX优化建议.md` 的引用；`prototype.html` 引用路径同步至 `css/`、`js/` 子目录
+- 修复 `prototype.html` Toast 容器注释与 DOM 错位（注释与 `#toastRoot` 位置对齐）
+
+### 样式 (style)
+- 新增 `prefers-reduced-motion` 降级规则，对齐 openspec `design-system`「动效与降级」需求
+
 ## [1.7.1] - 2026-08-19
 
 ### 安全 (security)
