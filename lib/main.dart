@@ -1,4 +1,4 @@
-﻿// lib/main.dart v1.6.3
+﻿// lib/main.dart v1.8.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/startup_manager_provider.dart';
@@ -102,6 +102,35 @@ class _MainScreenState extends State<MainScreen> {
     _initializeApp();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 界面模式切换时，若当前选中项被隐藏（专家版专属）或越界，回退到仪表盘。
+    // Provider.of 建立依赖，设置变更时此方法会重新触发。
+    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    final filtered = settingsProvider.settings.filteredNavigationItems();
+    int targetIndex = _selectedIndex;
+    if (_selectedIndex < 0 || _selectedIndex >= filtered.length) {
+      // 越界：说明简单版下隐藏了当前专家版专属页
+      targetIndex = filtered.indexWhere((item) => item.route == '/dashboard');
+      if (targetIndex < 0) targetIndex = 0;
+    } else {
+      // 索引在范围内，但当前路由可能已因过滤顺序变化而不再是同一项
+      final currentRoute = filtered[_selectedIndex].route;
+      final sameRouteIndex = filtered.indexWhere((item) => item.route == currentRoute);
+      if (sameRouteIndex != _selectedIndex) {
+        targetIndex = filtered.indexWhere((item) => item.route == '/dashboard');
+        if (targetIndex < 0) targetIndex = 0;
+      }
+    }
+    if (targetIndex != _selectedIndex) {
+      _selectedIndex = targetIndex;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
   Future<void> _initializeApp() async {
     try {
       await _logManager.logInfo('Main screen initialized', 'MainScreen');
@@ -136,11 +165,10 @@ class _MainScreenState extends State<MainScreen> {
       context,
       listen: false,
     );
-    final navigationItems = settingsProvider.settings.navigationItems
-        .where((item) => item.visible)
-        .toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
+    // 按界面模式过滤导航项（简单版仅核心功能，专家版全部）
+    final navigationItems = settingsProvider.settings.filteredNavigationItems();
 
+    // 简单版下若当前选中项被隐藏（专家版专属页面），回退到仪表盘
     if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
       return const DashboardScreen();
     }

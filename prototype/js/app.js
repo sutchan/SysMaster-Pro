@@ -1,8 +1,8 @@
 /* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
-   path: prototype/js/app.js  v1.7.2
-   主题切换 / 侧栏折叠 / 屏幕切换 / 移动端导航 / Toast /
-   全局快捷键 / 状态刷新
+   path: prototype/js/app.js  v1.8.0
+   主题切换 / 界面模式(简单/专家) / 侧栏折叠 / 屏幕切换 /
+   移动端导航 / Toast / 全局快捷键 / 状态刷新
    ============================================================ */
 'use strict';
 
@@ -25,6 +25,60 @@ themeToggle && themeToggle.addEventListener('click', () => {
   applyTheme(next);
   if (window.lucide) lucide.createIcons();
 });
+
+// --------- UI mode: 简单版 / 专家版 ---------
+const UI_MODE_KEY = 'sm-ui-mode';
+const uiModeToggle = document.getElementById('uiModeToggle');
+const iconSimple = document.getElementById('iconSimple');
+const iconExpert = document.getElementById('iconExpert');
+
+// 每个导航项按界面模式决定可见性：未标记 data-mode 的高级项仅专家版显示，
+// 标记 data-mode="simple" 的核心项两版均显示。整组导航若无可见项则隐藏分组标题。
+function applyUiMode(mode) {
+  const expert = mode === 'expert';
+  document.documentElement.setAttribute('data-ui-mode', mode);
+  document.body && document.body.setAttribute('data-ui-mode', mode);
+  document.querySelectorAll('.nav-item[data-screen]').forEach(item => {
+    const m = item.dataset.mode || 'expert';
+    item.classList.toggle('hidden', m === 'expert' && !expert);
+  });
+  // 隐藏无可见项的分组标题（标题后的兄弟容器内若无可见导航项）
+  document.querySelectorAll('.nav-section-title').forEach(title => {
+    let list = title.nextElementSibling;
+    if (!list) return;
+    const hasVisible = Array.from(list.querySelectorAll('.nav-item[data-screen]')).some(i => !i.classList.contains('hidden'));
+    title.classList.toggle('hidden', !hasVisible);
+    list.classList.toggle('hidden', !hasVisible);
+  });
+  // 顶栏切换按钮状态
+  if (uiModeToggle) uiModeToggle.classList.toggle('expert', expert);
+  const label = document.getElementById('uiModeLabel');
+  if (label) label.textContent = expert ? '专家版' : '简单版';
+  iconSimple && iconSimple.classList.toggle('hidden', expert);
+  iconExpert && iconExpert.classList.toggle('hidden', !expert);
+  // 若当前所在屏幕为专家版专属，切到简单版时回退仪表盘
+  if (!expert) {
+    const activeScreen = document.querySelector('.screen.active');
+    if (activeScreen && activeScreen.id && activeScreen.dataset.expertOnly === 'true') {
+      showScreen('dashboard');
+    }
+  }
+  try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+}
+
+function setUiMode(mode) {
+  const next = mode === 'expert' ? 'expert' : 'simple';
+  localStorage.setItem(UI_MODE_KEY, next);
+  applyUiMode(next);
+  toast(next === 'expert' ? '已切换到专家版界面' : '已切换到简单版界面');
+}
+window.setUiMode = setUiMode;
+
+uiModeToggle && uiModeToggle.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-ui-mode') === 'expert' ? 'expert' : 'simple';
+  setUiMode(cur === 'expert' ? 'simple' : 'expert');
+});
+applyUiMode(localStorage.getItem(UI_MODE_KEY) || 'simple');
 
 // --------- Sidebar collapse ---------
 const collapseBtn = document.getElementById('collapseBtn');

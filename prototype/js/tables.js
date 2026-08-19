@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 表格与列表渲染 (Tables & Lists)
-   path: prototype/js/tables.js  v1.7.3
+   path: prototype/js/tables.js  v1.8.0
    负责把 data.js 中的演示数据填充到各 DOM 容器
    ============================================================ */
 'use strict';
@@ -189,10 +189,19 @@ function renderSettings() {
     card.className = 'card p-5';
     let inner = '<h3 class="font-semibold text-sm mb-4 flex items-center gap-2"><i data-lucide="sliders-horizontal" style="width:16px;height:16px;color:hsl(var(--primary));"></i>' + g[0] + '</h3><div class="divide-y divide-border">';
     g[1].forEach(([name, desc, checked]) => {
-      inner += '<div class="flex items-start justify-between py-3"><div class="pr-4"><div class="text-sm font-medium">' + name + '</div><div class="text-xs text-muted-foreground mt-1 leading-relaxed">' + desc + '</div></div><label class="switch"><input type="checkbox" ' + (checked ? 'checked' : '') + ' /><div class="switch-slider"></div></label></div>';
+      const isExpertSwitch = name === '专家版界面';
+      const initChecked = isExpertSwitch
+        ? (document.documentElement.getAttribute('data-ui-mode') === 'expert')
+        : !!checked;
+      inner += '<div class="flex items-start justify-between py-3"><div class="pr-4"><div class="text-sm font-medium">' + name + '</div><div class="text-xs text-muted-foreground mt-1 leading-relaxed">' + desc + '</div></div><label class="switch"><input type="checkbox" data-setting="' + (isExpertSwitch ? 'ui-mode' : '') + '" ' + (initChecked ? 'checked' : '') + ' /><div class="switch-slider"></div></label></div>';
     });
     inner += '</div>';
     card.innerHTML = inner;
+    // 绑定"专家版界面"开关 → 切换 UI 模式
+    const modeInput = card.querySelector('input[data-setting="ui-mode"]');
+    if (modeInput) modeInput.addEventListener('change', () => {
+      if (window.setUiMode) setUiMode(modeInput.checked ? 'expert' : 'simple');
+    });
     body.appendChild(card);
   });
 }

@@ -1,4 +1,4 @@
-﻿// lib/widgets/side_navigation.dart v1.6.3
+﻿// lib/widgets/side_navigation.dart v1.8.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/theme_utils.dart';
@@ -27,10 +27,8 @@ class _SideNavigationState extends State<SideNavigation> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final settingsProvider = Provider.of<SettingsProvider>(context);
-    final navigationItems = settingsProvider.settings.navigationItems
-        .where((item) => item.visible)
-        .toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
+    // 按界面模式过滤导航项：简单版仅显示核心功能，专家版显示全部
+    final navigationItems = settingsProvider.settings.filteredNavigationItems();
 
     final navWidth = _isCollapsed ? 60.0 : 240.0;
 

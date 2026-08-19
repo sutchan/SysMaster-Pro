@@ -33,6 +33,24 @@
 - **When** 渲染 `muted-foreground` 文本（14px 正文）
 - **Then** 对比度满足 WCAG 2.1 AA（不足时提升 L 值）
 
+### Requirement: 界面模式切换
+系统应支持"简单版 / 专家版"两种界面模式，作为全局 UI 容器级约束。
+
+#### Scenario: 导航显隐
+- **Given** 任一导航分组
+- **When** 处于简单版模式
+- **Then** 高级功能导航项隐藏；整组导航若无可见项则整组（标题+列表）隐藏
+
+#### Scenario: 页面回退
+- **Given** 当前位于专家版专属页面
+- **When** 切换到简单版
+- **Then** 自动回退到核心页面（仪表盘），避免空屏幕
+
+#### Scenario: 持久化与同步
+- **Given** 用户切换模式
+- **When** 通过顶栏或设置页任一入口
+- **Then** 两处入口状态一致并写入 `localStorage`（原型）/ `shared_preferences`（Flutter），刷新后保持
+
 ### Requirement: 强语义色约束
 单个页面强语义色（Primary/Success/Warning/Destructive）合计不超过 3 种。
 

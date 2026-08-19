@@ -1,4 +1,4 @@
-﻿// lib/screens/settings/appearance_settings.dart v1.6.3
+﻿// lib/screens/settings/appearance_settings.dart v1.8.0
 import 'package:flutter/material.dart';
 import '../widgets/sysmaster_widgets.dart';
 
@@ -8,6 +8,7 @@ typedef SaveCallback = void Function();
 class AppearanceSettings extends StatelessWidget {
   final String themeMode;
   final String language;
+  final String uiMode;
   final UpdateCallback onUpdate;
   final SaveCallback onSave;
   final SaveCallback onReset;
@@ -16,6 +17,7 @@ class AppearanceSettings extends StatelessWidget {
     super.key,
     required this.themeMode,
     required this.language,
+    required this.uiMode,
     required this.onUpdate,
     required this.onSave,
     required this.onReset,
@@ -32,6 +34,29 @@ class AppearanceSettings extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
+        Card(
+          elevation: 2,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'UI Mode',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Simple shows only core functions; Expert shows all advanced features.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                const SizedBox(height: 12),
+                _buildUiModeOptions(context),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         Card(
           elevation: 2,
           child: Padding(
@@ -70,6 +95,51 @@ class AppearanceSettings extends StatelessWidget {
         const SizedBox(height: 24),
         _buildAppearanceActions(context),
       ],
+    );
+  }
+
+  Widget _buildUiModeOptions(BuildContext context) {
+    final options = [
+      {'value': 'simple', 'label': 'Simple Mode', 'icon': Icons.spa_outlined},
+      {'value': 'expert', 'label': 'Expert Mode', 'icon': Icons.tune},
+    ];
+
+    return Column(
+      children: options.map((option) {
+        final isSelected = uiMode == option['value'];
+        return InkWell(
+          onTap: () {
+            onUpdate('uiMode', option['value'] as String);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            child: Row(
+              children: [
+                Semantics(
+                  identifier: 'appearance_ui_mode_radio',
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.outline,
+                        width: isSelected ? 6 : 2,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(option['icon'] as IconData),
+                const SizedBox(width: 12),
+                Text(option['label'] as String),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 

@@ -1,4 +1,4 @@
-﻿// lib/screens/settings_screen.dart v1.6.3
+﻿// lib/screens/settings_screen.dart v1.8.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
@@ -102,6 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return AppearanceSettings(
           themeMode: _currentSettings.themeMode,
           language: _currentSettings.language,
+          uiMode: _currentSettings.uiMode,
           onUpdate: _updateAppearanceSetting,
           onSave: _saveAppearance,
           onReset: _resetAppearance,
@@ -188,6 +189,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _currentSettings = _currentSettings.copyWith(themeMode: value);
       } else if (key == 'language') {
         _currentSettings = _currentSettings.copyWith(language: value);
+      } else if (key == 'uiMode') {
+        _currentSettings = _currentSettings.copyWith(
+          uiMode: value == 'expert' ? 'expert' : 'simple',
+        );
       }
     });
   }
@@ -366,6 +371,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onPressed: () {
               setState(() {
                 _currentSettings = _currentSettings.copyWith(
+                  uiMode: 'simple',
                   themeMode: 'system',
                   language: 'zh',
                 );

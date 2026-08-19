@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="SysMaster-Pro — 高保真交互原型" />
-  <title>SysMaster-Pro · 高保真原型 v1.7.3</title>
+  <title>SysMaster-Pro · 高保真原型 v1.8.0</title>
 
   <!-- Tailwind (shadcn/ui 默认) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -104,7 +104,7 @@
           <div class="font-semibold text-sm tracking-tight">SysMaster-Pro</div>
           <div class="text-[11px] text-muted-foreground hidden sm:block">Windows 系统优化与性能管理</div>
         </div>
-        <span class="badge badge-primary hidden sm:inline-flex ml-2">v1.7.3</span>
+        <span class="badge badge-primary hidden sm:inline-flex ml-2">v1.8.0</span>
       </div>
 
       <!-- quick search -->
@@ -129,6 +129,13 @@
           <i data-lucide="moon" id="iconMoon" class="hidden"></i>
         </button>
 
+        <!-- UI mode: 简单版 / 专家版 快速切换 -->
+        <button id="uiModeToggle" class="btn btn-outline btn-sm focus-ring tooltip" data-tip="切换界面模式" aria-label="切换界面模式（简单版/专家版）">
+          <i data-lucide="sparkle" id="iconSimple" style="width:14px;height:14px;"></i>
+          <i data-lucide="sliders-horizontal" id="iconExpert" class="hidden" style="width:14px;height:14px;"></i>
+          <span id="uiModeLabel">简单版</span>
+        </button>
+
         <div class="h-8 w-px bg-border mx-1 hidden sm:block"></div>
 
         <div class="flex items-center gap-2 pl-1 pr-1 hover:bg-accent rounded-md cursor-pointer transition-colors">
@@ -151,14 +158,14 @@
         <span class="nav-section-title-text">概览</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item active focus-ring" data-screen="dashboard" tabindex="0">
+        <div class="nav-item active focus-ring" data-screen="dashboard" data-mode="simple" tabindex="0">
           <i data-lucide="layout-dashboard"></i><span class="nav-label">仪表盘</span>
           <span class="ml-auto badge badge-primary hidden md:inline-flex">实时</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="monitoring" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="monitoring" data-mode="expert" tabindex="0">
           <i data-lucide="activity"></i><span class="nav-label">性能监控</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="system-info" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="system-info" data-mode="expert" tabindex="0">
           <i data-lucide="cpu"></i><span class="nav-label">系统信息</span>
         </div>
       </div>
@@ -167,16 +174,16 @@
         <span class="nav-section-title-text">系统优化</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item focus-ring" data-screen="memory" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="memory" data-mode="simple" tabindex="0">
           <i data-lucide="memory-stick"></i><span class="nav-label">内存清理</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="disk" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="disk" data-mode="simple" tabindex="0">
           <i data-lucide="hard-drive"></i><span class="nav-label">磁盘分析</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="system-clean" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="system-clean" data-mode="simple" tabindex="0">
           <i data-lucide="trash-2"></i><span class="nav-label">系统清理</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="optimize" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="optimize" data-mode="simple" tabindex="0">
           <i data-lucide="zap"></i><span class="nav-label">系统优化</span>
         </div>
       </div>
@@ -185,14 +192,14 @@
         <span class="nav-section-title-text">管理工具</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item focus-ring" data-screen="process" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="process" data-mode="simple" tabindex="0">
           <i data-lucide="binary"></i><span class="nav-label">进程管理</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="startup" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="startup" data-mode="simple" tabindex="0">
           <i data-lucide="rocket"></i><span class="nav-label">启动项管理</span>
           <span class="ml-auto badge badge-destructive hidden md:inline-flex">8</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="network" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="network" data-mode="expert" tabindex="0">
           <i data-lucide="network"></i><span class="nav-label">网络监控</span>
         </div>
       </div>
@@ -201,13 +208,13 @@
         <span class="nav-section-title-text">任务与日志</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item focus-ring" data-screen="scheduled-tasks" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="scheduled-tasks" data-mode="expert" tabindex="0">
           <i data-lucide="calendar-clock"></i><span class="nav-label">计划任务</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="maintenance" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="maintenance" data-mode="expert" tabindex="0">
           <i data-lucide="wrench"></i><span class="nav-label">维护任务</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="logs" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="logs" data-mode="expert" tabindex="0">
           <i data-lucide="scroll-text"></i><span class="nav-label">日志管理</span>
         </div>
       </div>
@@ -216,10 +223,10 @@
         <span class="nav-section-title-text">其他</span>
       </div>
       <div class="space-y-0.5">
-        <div class="nav-item focus-ring" data-screen="settings" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="settings" data-mode="simple" tabindex="0">
           <i data-lucide="settings"></i><span class="nav-label">应用设置</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="components" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="components" data-mode="expert" tabindex="0">
           <i data-lucide="layout-grid"></i><span class="nav-label">组件库</span>
         </div>
       </div>
@@ -444,7 +451,7 @@
       </section>
 
       <!-- ============================ MONITORING ============================ -->
-      <section id="screen-monitoring" class="screen space-y-6">
+      <section id="screen-monitoring" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">性能监控</h1>
@@ -517,7 +524,7 @@
       </section>
 
       <!-- ============================ SYSTEM INFO ============================ -->
-      <section id="screen-system-info" class="screen space-y-6">
+      <section id="screen-system-info" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">系统信息</h1>
@@ -831,7 +838,7 @@
       </section>
 
       <!-- ============================ NETWORK ============================ -->
-      <section id="screen-network" class="screen space-y-6">
+      <section id="screen-network" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">网络监控</h1>
@@ -871,7 +878,7 @@
       </section>
 
       <!-- ============================ SCHEDULED TASKS ============================ -->
-      <section id="screen-scheduled-tasks" class="screen space-y-6">
+      <section id="screen-scheduled-tasks" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">计划任务</h1>
@@ -886,7 +893,7 @@
       </section>
 
       <!-- ============================ MAINTENANCE ============================ -->
-      <section id="screen-maintenance" class="screen space-y-6">
+      <section id="screen-maintenance" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">维护任务</h1>
@@ -898,7 +905,7 @@
       </section>
 
       <!-- ============================ LOGS ============================ -->
-      <section id="screen-logs" class="screen space-y-6">
+      <section id="screen-logs" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">日志管理</h1>
@@ -942,7 +949,7 @@
       </section>
 
       <!-- ============================ COMPONENT LIBRARY ============================ -->
-      <section id="screen-components" class="screen space-y-8">
+      <section id="screen-components" class="screen space-y-8" data-expert-only="true">
         <div>
           <h1 class="text-2xl md:text-3xl font-bold tracking-tight">组件库 · Component Library</h1>
           <p class="text-sm text-muted-foreground mt-1">用于统一构建 SysMaster-Pro 界面的视觉与交互标准。</p>
@@ -1104,7 +1111,7 @@
 
       <!-- ============================ FOOTER ============================ -->
       <footer class="mt-10 pt-6 border-t border-border text-xs text-muted-foreground flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-        <div>© 2026 SysMaster-Pro · 高保真原型 v1.7.3 · 仅供产品评审</div>
+        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.0 · 仅供产品评审</div>
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>

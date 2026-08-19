@@ -1,8 +1,23 @@
-﻿// lib/models/app_settings.dart v1.6.3
+﻿// lib/models/app_settings.dart v1.8.0
 // 应用设置模型（从 settings.dart 抽离）。
 import 'navigation_item.dart';
 
+/// 简单版界面模式下仅展示的核心导航路由（专家版显示全部）。
+const Set<String> kCoreRoutesInSimpleMode = {
+  '/dashboard',
+  '/memory-optimizer',
+  '/disk-management',
+  '/system-optimization',
+  '/performance-optimizer',
+  '/process-manager',
+  '/startup-manager',
+  '/settings',
+};
+
 class AppSettings {
+  // 界面模式: 'simple' 简单版 / 'expert' 专家版
+  final String uiMode;
+
   // 外观设置
   final String themeMode;
   final String language;
@@ -42,6 +57,7 @@ class AppSettings {
   final List<NavigationItem> navigationItems;
 
   AppSettings({
+    this.uiMode = 'simple',
     required this.themeMode,
     required this.language,
     required this.autoStart,
@@ -203,8 +219,22 @@ class AppSettings {
     return createDefaultNavigationItems();
   }
 
+  /// 按界面模式过滤导航项：简单版仅保留 [kCoreRoutesInSimpleMode] 中的核心路由，
+  /// 专家版返回全部可见项。
+  List<NavigationItem> filteredNavigationItems() {
+    final visibleItems = navigationItems.where((item) => item.visible).toList();
+    if (uiMode == 'expert') {
+      return visibleItems..sort((a, b) => a.order.compareTo(b.order));
+    }
+    return visibleItems
+        .where((item) => kCoreRoutesInSimpleMode.contains(item.route))
+        .toList()
+      ..sort((a, b) => a.order.compareTo(b.order));
+  }
+
   factory AppSettings.defaultSettings() {
     return AppSettings(
+      uiMode: 'simple',
       themeMode: 'system',
       language: 'zh',
       autoStart: false,
@@ -243,6 +273,7 @@ class AppSettings {
         : navigationItems;
 
     return AppSettings(
+      uiMode: json['uiMode'] ?? 'simple',
       themeMode: json['themeMode'] ?? 'system',
       language: json['language'] ?? 'zh',
       autoStart: json['autoStart'] ?? false,
@@ -272,6 +303,7 @@ class AppSettings {
 
   Map<String, dynamic> toJson() {
     return {
+      'uiMode': uiMode,
       'themeMode': themeMode,
       'language': language,
       'autoStart': autoStart,
@@ -300,6 +332,7 @@ class AppSettings {
   }
 
   AppSettings copyWith({
+    String? uiMode,
     String? themeMode,
     String? language,
     bool? autoStart,
@@ -326,6 +359,7 @@ class AppSettings {
     List<NavigationItem>? navigationItems,
   }) {
     return AppSettings(
+      uiMode: uiMode ?? this.uiMode,
       themeMode: themeMode ?? this.themeMode,
       language: language ?? this.language,
       autoStart: autoStart ?? this.autoStart,

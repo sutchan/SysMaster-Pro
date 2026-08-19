@@ -2,6 +2,21 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.0] - 2026-08-19
+
+### 新增功能 (feat)
+- 新增**界面模式**：支持"简单版 / 专家版"两种界面供用户切换
+  - **简单版**：精简导航，仅展示核心高频功能（仪表盘、内存清理、磁盘分析、系统清理、系统优化、进程管理、启动项管理、设置），适合普通用户
+  - **专家版**：显示全部功能与高级选项（性能监控、系统信息、网络监控、计划任务、维护任务、日志管理、组件库等）
+  - 顶栏新增一键切换按钮；设置页"界面与体验"分组新增"专家版界面"开关，两入口即时同步并持久化
+  - 位于专家版专属页面时切换到简单版会自动回退到仪表盘，避免空屏幕
+- 原型 `prototype/` 落地界面模式：`js/app.js` 新增 `setUiMode`/`applyUiMode` 及导航分组显隐逻辑，导航项/屏幕分别标注 `data-mode`/`data-expert-only`，`js/data.js`/`js/tables.js` 设置分组新增界面模式开关绑定
+
+### 文档 (docs)
+- `openspec/specs/settings/spec.md` 新增 `Requirement: 界面模式切换`；`openspec/specs/design-system/spec.md` 新增 `Requirement: 界面模式切换`（导航显隐/页面回退/持久化同步）
+- `openspec/README.md` 更新 design-system 行说明
+- `README.md` 版本升至 v1.8.0，新增"界面模式"功能章节、界面预览与功能亮点条目
+
 ## [1.7.3] - 2026-08-19
 
 ### 修复 (fix)

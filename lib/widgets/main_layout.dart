@@ -1,4 +1,4 @@
-﻿// lib/widgets/main_layout.dart v1.6.3
+﻿// lib/widgets/main_layout.dart v1.8.0
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
@@ -18,10 +18,8 @@ class MainLayout extends StatelessWidget {
 
   void _navigateByRoute(BuildContext context, String route) {
     final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
-    final navItems = settingsProvider.settings.navigationItems
-        .where((item) => item.visible)
-        .toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
+    // 按界面模式过滤，与侧边导航/主内容一致
+    final navItems = settingsProvider.settings.filteredNavigationItems();
 
     final index = navItems.indexWhere((item) => item.route == route);
     if (index != -1) {
