@@ -83,9 +83,14 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供全面
 2. 解压到任意目录
 3. 双击 `SysMaster-Pro.exe` 运行
 
-### 构建开发版本
+### 构建（GitHub Actions）
 
-如果您想从源码构建：
+项目采用 **GitHub Actions 云端构建**（`.github/workflows/build.yml`），
+每次推送/PR 自动执行 `flutter analyze` + `flutter test` +
+`flutter build windows --release`，构建产物（`build/windows/x64/runner/Release`）
+通过 Actions 构建产物上传。无需本地构建。
+
+如需在本地源码构建：
 
 ```bash
 # 1. 克隆项目
@@ -97,15 +102,9 @@ flutter pub get
 
 # 3. 运行应用
 flutter run -d windows
-```
 
-### 使用构建脚本（推荐）
-
-项目提供 `scripts/build_app.ps1`，自动探测本机 Flutter SDK 并构建
-Windows Release 应用：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/build_app.ps1
+# 4. 构建 Windows Release 应用
+flutter build windows --release
 ```
 
 产物位于 `build\windows\x64\runner\Release\sysmaster_pro.exe`。

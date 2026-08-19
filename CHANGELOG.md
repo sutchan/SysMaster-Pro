@@ -19,6 +19,11 @@
 - 拆分 `maintenance_result_screen.dart`（超 200 行）为编排器 + 新增 `current_result_tab.dart` 子模块
 - 清理项目根目录遗留开发工具脚本（`fix_stacktrace.mjs`、`scan_tmp.mjs`、扫描报告）
 
+### 构建 (build)
+- 项目改用 GitHub Actions 云端构建：新增 `.github/workflows/build.yml`（push/PR 触发，`flutter analyze` + `flutter test` + `flutter build windows --release`，上传构建产物）
+- 将 Windows 平台目录 `windows/` 与 Web 平台目录 `web/` 纳入版本控制（`.gitignore` 移除整目录忽略，补充 CMakeLists.txt 的 `*.txt` 排除），保证 CI 能获取平台构建文件
+- 清除全部本地构建产物与本地 Flutter SDK（构建交付完全交由 GitHub Actions）
+
 ---
 
 ## [1.6.5] - 2026-08-12
