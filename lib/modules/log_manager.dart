@@ -1,4 +1,4 @@
-﻿// lib/modules/log_manager.dart v1.6.3
+﻿// lib/modules/log_manager.dart v1.7.3
 import 'dart:io';
 import 'dart:convert';
 import 'package:path_provider/path_provider.dart';
@@ -222,8 +222,8 @@ class LogManager {
         return null;
       }
 
-      // 验证文件扩展名
-      if (!path.endsWith('.log') && !path.endsWith('.json') && !path.endsWith('.txt')) {
+      // 验证文件扩展名（SEC-007，使用白名单而非 endsWith 链）
+      if (!PathValidator.isExtensionAllowed(path)) {
         await logError('Invalid file extension', 'LogManager');
         return null;
       }
@@ -242,8 +242,10 @@ class LogManager {
   }
 
   /// 释放资源
+  /// 注意：LogManager 为全局单例，dispose 不应关闭或清空全局实例
+  /// （SEC-008）。此处仅标记初始化状态，保留已记录的日志条目，
+  /// 避免任何 Provider 误调用导致全局日志被清空。
   void dispose() {
-    _logEntries.clear();
     _isInitialized = false;
   }
 }

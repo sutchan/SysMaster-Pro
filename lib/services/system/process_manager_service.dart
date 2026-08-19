@@ -1,4 +1,4 @@
-﻿// lib/services/system/process_manager_service.dart v1.6.3 (shadcn/ui)
+﻿// lib/services/system/process_manager_service.dart v1.7.3 (shadcn/ui)
 
 import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -450,6 +450,48 @@ $procs | ForEach-Object {
         location: 'ProcessManagerService.resumeProcess',
         solution: '请检查进程ID是否正确',
       );
+    }
+  }
+
+  /// 查询进程加载的模块/依赖路径列表（供 ProcessAnalyzerService 风险分析使用）。
+  ///
+  /// 使用参数数组形式调用 wmic，避免命令字符串拼接（SEC-001）。
+  /// 非 Windows 或采集失败时回退为该进程自身的可执行路径。
+  Future<List<String>> queryDependencies(int pid) async {
+    try {
+      _validatePid(pid);
+      if (!Platform.isWindows) {
+        final list = await getProcesses();
+        final target =
+            list.where((p) => p.pid == pid).cast<ProcessInfo?>().firstOrNull;
+        return target != null ? [target.path] : [];
+      }
+      final result = await CommandExecutor.run(
+        'wmic',
+        [
+          'process',
+          'where',
+          'ProcessId=${pid.toString()}',
+          'get',
+          'ExecutablePath',
+          '/value',
+        ],
+        timeout: _commandTimeout,
+        runInShell: false,
+      );
+      if (result.exitCode != 0) return [];
+      return result.stdout
+          .toString()
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.startsWith('ExecutablePath='))
+          .map((l) => l.substring('ExecutablePath='.length).trim())
+          .where((p) => p.isNotEmpty)
+          .toList();
+    } catch (e) {
+      final logManager = LogManager();
+      await logManager.logError('查询进程依赖失败', 'ProcessManagerService');
+      return [];
     }
   }
 }

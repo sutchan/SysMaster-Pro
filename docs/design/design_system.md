@@ -1,7 +1,7 @@
 # SysMaster-Pro 设计系统规范
 
 **文档版本**: 1.7.2
-**更新日期**：2026-08-19
+**更新日期**: 2026-08-19
 **作者**：文档与规范工程师
 **对应原型**：`prototype/prototype.html` v1.7.2（shadcn/ui + Tailwind + Lucide + Chart.js）
 **权威素材**：`prototype/css/tokens.css`（设计令牌单一来源，由 `prototype.html` 引入）

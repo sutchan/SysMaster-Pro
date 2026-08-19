@@ -1,12 +1,15 @@
-﻿// lib/providers/process_manager_provider.dart v1.6.3
+﻿// lib/providers/process_manager_provider.dart v1.7.3
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
 import '../services/system/process_manager_service.dart';
+import '../services/system/process_analyzer_service.dart';
 import '../modules/log_manager.dart';
 
 // 进程管理器状态管理
 class ProcessManagerProvider extends ChangeNotifier {
   final ProcessManagerService _service = ProcessManagerService();
+  final ProcessAnalyzerService _analyzer = ProcessAnalyzerService.instance;
   final LogManager _logManager = LogManager();
   // 进程列表
   List<ProcessInfo> _processes = [];
@@ -22,6 +25,9 @@ class ProcessManagerProvider extends ChangeNotifier {
   bool _isAscending = false;
   // 资源统计
   ProcessResourceStats? _resourceStats;
+  // 当前选中进程的详情（含风险评估，进程风险分析 Requirement）
+  ProcessDetail? _processDetail;
+  bool _isAnalyzing = false;
 
   // 获取进程列表
   List<ProcessInfo> get processes => _filteredProcesses;
@@ -39,6 +45,10 @@ class ProcessManagerProvider extends ChangeNotifier {
 
   // 获取资源统计
   ProcessResourceStats? get resourceStats => _resourceStats;
+
+  // 获取当前选中进程详情（含风险评估）
+  ProcessDetail? get processDetail => _processDetail;
+  bool get isAnalyzing => _isAnalyzing;
 
   // 加载进程
   Future<void> loadProcesses() async {
@@ -233,6 +243,43 @@ class ProcessManagerProvider extends ChangeNotifier {
   // 刷新进程列表
   Future<void> refreshProcesses() async {
     await loadProcesses();
+  }
+
+  // 获取进程详情（委托 ProcessAnalyzerService）
+  Future<ProcessDetail?> getProcessDetail(int pid) async {
+    return _analyzer.getProcessDetail(pid);
+  }
+
+  // 分析指定进程并填充风险详情（Requirement: 进程详情与优先级、进程风险分析）
+  Future<void> analyzeProcess(int pid) async {
+    _isAnalyzing = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final detail = await _analyzer.getProcessDetail(pid);
+      if (detail != null) {
+        final risk = await _analyzer.assessProcessRisk(pid);
+        final deps = await _analyzer.analyzeDependencies(pid);
+        _processDetail = ProcessDetail(
+          basicInfo: detail.basicInfo,
+          detailedInfo: detail.detailedInfo,
+          riskAssessment: risk,
+          dependencies: deps,
+        );
+      } else {
+        _processDetail = null;
+      }
+    } catch (e, stackTrace) {
+      _errorMessage = '分析进程失败';
+      unawaited(_logManager.logError(
+        'analyzeProcess failed',
+        'ProcessManagerProvider',
+        stackTrace,
+      ));
+    } finally {
+      _isAnalyzing = false;
+      notifyListeners();
+    }
   }
 }
 

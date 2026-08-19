@@ -1,4 +1,4 @@
-// lib/screens/log_viewer/log_viewer_utils.dart v1.7.1
+// lib/screens/log_viewer/log_viewer_utils.dart v1.7.3
 // 日志查看器的展示映射纯函数（从 log_viewer_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import 'log_models.dart';
@@ -14,6 +14,8 @@ Color levelColor(LogLevel level) {
       return Colors.red;
     case LogLevel.debug:
       return Colors.grey;
+    case LogLevel.critical:
+      return Colors.purple;
     case LogLevel.all:
       return Colors.blue;
   }
@@ -30,6 +32,8 @@ IconData levelIcon(LogLevel level) {
       return Icons.error;
     case LogLevel.debug:
       return Icons.bug_report;
+    case LogLevel.critical:
+      return Icons.priority_high;
     case LogLevel.all:
       return Icons.list;
   }

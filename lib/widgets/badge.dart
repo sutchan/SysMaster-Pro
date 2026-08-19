@@ -1,4 +1,4 @@
-// lib/widgets/badge.dart v4.0 (shadcn/ui)
+// lib/widgets/badge.dart v1.7.3 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -10,6 +10,7 @@ enum SysBadgeVariant {
   warning,
   destructive,
   info,
+  critical,
 }
 
 /// shadcn/ui 风格徽章：底色 12% 透明度、文字同色、25% 描边、胶囊圆角。
@@ -39,6 +40,8 @@ class SysBadge extends StatelessWidget {
         return cs.error;
       case SysBadgeVariant.info:
         return extra.info;
+      case SysBadgeVariant.critical:
+        return cs.error;
       case SysBadgeVariant.neutral:
       default:
         return cs.onSurfaceVariant;

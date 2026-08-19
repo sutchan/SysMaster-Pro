@@ -1,4 +1,4 @@
-﻿// lib/screens/process_manager_screen.dart v1.7.1 (shadcn/ui)
+﻿// lib/screens/process_manager_screen.dart v1.7.3 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -231,14 +231,20 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         desc: '尝试调整搜索关键字或刷新列表。',
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      itemCount: provider.processes.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (_, i) {
-        final p = provider.processes[i];
-        return SysCard(
-          padding: const EdgeInsets.all(14),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            itemCount: provider.processes.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (_, i) {
+              final p = provider.processes[i];
+        return GestureDetector(
+          onTap: () => provider.analyzeProcess(p.pid),
+          behavior: HitTestBehavior.opacity,
+          child: SysCard(
+            padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               Expanded(
@@ -292,8 +298,107 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
               ),
             ],
           ),
+          ),
         );
       },
+    ),
+    ),
+    if (provider.processDetail != null) _buildDetailPanel(provider),
+    ]);
+  }
+
+  SysBadgeVariant _riskBadgeVariant(RiskLevel level) {
+    switch (level) {
+      case RiskLevel.low:
+        return SysBadgeVariant.info;
+      case RiskLevel.medium:
+        return SysBadgeVariant.warning;
+      case RiskLevel.high:
+        return SysBadgeVariant.destructive;
+      case RiskLevel.critical:
+        return SysBadgeVariant.critical;
+    }
+  }
+
+  String _riskText(RiskLevel level) {
+    switch (level) {
+      case RiskLevel.low:
+        return '低风险';
+      case RiskLevel.medium:
+        return '中风险';
+      case RiskLevel.high:
+        return '高风险';
+      case RiskLevel.critical:
+        return '严重';
+    }
+  }
+
+  // 进程详情面板：展示风险评估与依赖（进程风险分析 Requirement）
+  Widget _buildDetailPanel(ProcessManagerProvider provider) {
+    final detail = provider.processDetail!;
+    final risk = detail.riskAssessment;
+    final deps = detail.dependencies ?? const [];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: SysCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${detail.basicInfo.name} (PID ${detail.basicInfo.pid})',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                ),
+                if (risk != null)
+                  SysBadge(
+                    label: _riskText(risk.riskLevel),
+                    variant: _riskBadgeVariant(risk.riskLevel),
+                  ),
+              ],
+            ),
+            if (risk != null) ...[
+              const SizedBox(height: 8),
+              Text('风险评分：${risk.score.toStringAsFixed(0)}/100',
+                  style: const TextStyle(fontSize: 13)),
+              const SizedBox(height: 6),
+              Text(risk.recommendation,
+                  style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: risk.factors
+                    .map((f) => SysBadge(
+                          label: f,
+                          variant: SysBadgeVariant.neutral,
+                        ))
+                    .toList(),
+              ),
+            ],
+            if (deps.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              const Text('依赖模块',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              ...deps
+                  .take(8)
+                  .map((d) => Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(
+                          '${d.name}${d.isSigned ? '（已签名）' : ''}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ))
+                  .toList(),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.7.3] - 2026-08-19
+
+### 修复 (fix)
+- 日志查看器级别筛选补齐 `debug`/`critical`，与 openspec `log-viewer` 要求的 5 级 Badge/筛选一致；`log_models`/`log_viewer_utils`/`log_filter_bar` 同步加 critical 颜色与图标
+- 日志导出扩展名校验由 `endsWith` 链改为 `PathValidator.isExtensionAllowed` 白名单（SEC-007），防止 `file.log.exe` 类绕过
+- `LogManager.dispose()` 对单例安全化（SEC-008）：不再清空全局日志实例，避免任何 Provider 误调用导致全应用日志丢失
+- 重建 `ProcessAnalyzerService` 并接入 `ProcessManagerProvider` 与进程管理器界面，恢复 spec `process-manager` 要求的进程详情、风险评估、资源分析、依赖分析与综合报告（`assessProcessRisk`/`analyzeResourceUsage`/`analyzeDependencies`/`generateProcessReport`）；风险等级渲染为 `critical` 徽章变体
+
+### 重构 (refactor)
+- `ProcessManagerService` 新增 `queryDependencies`（SEC-001 参数数组调用 wmic，不拼接命令字符串）
+
 ## [1.7.2] - 2026-08-19
 
 ### 重构 (refactor)

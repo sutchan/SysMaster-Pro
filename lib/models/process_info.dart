@@ -1,4 +1,4 @@
-﻿// lib/models/process_info.dart v1.6.3
+﻿// lib/models/process_info.dart v1.7.3
 
 // 进程排序类型枚举
 enum ProcessSortType {
@@ -177,6 +177,118 @@ class ProcessResourceStats {
       'totalMemoryUsage': totalMemoryUsage,
       'availableMemory': availableMemory,
       'totalMemory': totalMemory,
+    };
+  }
+}
+
+// 进程风险等级（openspec/specs/process-manager 风险分析）
+enum RiskLevel {
+  low,
+  medium,
+  high,
+  critical,
+}
+
+// 进程依赖项（DLL / 子进程等）
+class ProcessDependency {
+  final String name;
+  final String path;
+  final bool isSigned;
+
+  const ProcessDependency({
+    required this.name,
+    required this.path,
+    required this.isSigned,
+  });
+
+  factory ProcessDependency.fromJson(Map<String, dynamic> json) {
+    return ProcessDependency(
+      name: json['name'] as String,
+      path: json['path'] as String,
+      isSigned: json['isSigned'] as bool,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'name': name, 'path': path, 'isSigned': isSigned};
+  }
+}
+
+// 进程风险评估结果（ProcessAnalyzerService.assessProcessRisk 返回）
+class ProcessRiskAssessment {
+  final RiskLevel riskLevel;
+  final double score; // 0-100，越高风险越大
+  final List<String> factors; // 触发风险的因素说明
+  final String recommendation; // 处置建议（影响结束确认文案）
+
+  const ProcessRiskAssessment({
+    required this.riskLevel,
+    required this.score,
+    required this.factors,
+    required this.recommendation,
+  });
+
+  factory ProcessRiskAssessment.fromJson(Map<String, dynamic> json) {
+    return ProcessRiskAssessment(
+      riskLevel: RiskLevel.values[json['riskLevel'] as int],
+      score: json['score'] as double,
+      factors: List<String>.from(json['factors'] as List),
+      recommendation: json['recommendation'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'riskLevel': riskLevel.index,
+      'score': score,
+      'factors': factors,
+      'recommendation': recommendation,
+    };
+  }
+}
+
+// 进程详细信息类
+class ProcessDetail {
+  // 基本信息
+  final ProcessInfo basicInfo;
+  // 详细信息
+  final Map<String, dynamic> detailedInfo;
+  // 风险评估（进程风险分析 Requirement，可为空直到分析完成）
+  final ProcessRiskAssessment? riskAssessment;
+  // 依赖项列表（进程风险分析 Requirement）
+  final List<ProcessDependency>? dependencies;
+
+  // 构造函数
+  const ProcessDetail({
+    required this.basicInfo,
+    required this.detailedInfo,
+    this.riskAssessment,
+    this.dependencies,
+  });
+
+  // 从JSON创建ProcessDetail实例
+  factory ProcessDetail.fromJson(Map<String, dynamic> json) {
+    return ProcessDetail(
+      basicInfo:
+          ProcessInfo.fromJson(json['basicInfo'] as Map<String, dynamic>),
+      detailedInfo: json['detailedInfo'] as Map<String, dynamic>,
+      riskAssessment: json['riskAssessment'] == null
+          ? null
+          : ProcessRiskAssessment.fromJson(
+              json['riskAssessment'] as Map<String, dynamic>),
+      dependencies: (json['dependencies'] as List?)
+          ?.map((e) => ProcessDependency.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  // 转换为JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'basicInfo': basicInfo.toJson(),
+      'detailedInfo': detailedInfo,
+      'riskAssessment': riskAssessment?.toJson(),
+      'dependencies': dependencies?.map((d) => d.toJson()).toList(),
     };
   }
 }
