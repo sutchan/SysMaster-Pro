@@ -1,4 +1,4 @@
-﻿// lib/services/system/memory_cleanup_service.dart v1.6.3
+﻿// lib/services/system/memory_cleanup_service.dart v1.8.1
 import 'dart:async';
 import 'dart:math';
 import '../../modules/log_manager.dart';
@@ -381,6 +381,7 @@ class MemoryCleanupService {
         level: level,
         success: true,
         freedSpace: freedMemory > 0 ? freedMemory : 0,
+        duration: endTime.difference(startTime),
         details: 'Memory cleanup completed',
       );
       await CleanupHistoryService().saveHistory(history);

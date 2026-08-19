@@ -1,4 +1,4 @@
-﻿// lib/services/file/c_drive_cleaner_service.dart v1.7.1
+﻿// lib/services/file/c_drive_cleaner_service.dart v1.8.1
 import 'dart:async';
 import 'dart:io';
 import '../../models/system_cleanup.dart';
@@ -62,7 +62,6 @@ class CDriveCleanerService {
     try {
       final fileObj = File(filePath);
       if (fileObj.existsSync()) {
-        final fileStat = await fileObj.stat();
         // 移入回收站（可恢复），而非永久删除
         final moved = await CommandExecutor.sendToRecycleBin(filePath);
         return moved;

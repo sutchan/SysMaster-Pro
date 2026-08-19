@@ -1,4 +1,4 @@
-﻿// lib/screens/log_viewer_screen.dart v1.7.1
+﻿// lib/screens/log_viewer_screen.dart v1.8.1
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
@@ -7,7 +7,6 @@ import 'log_viewer/log_clear_dialog.dart';
 import 'log_viewer/log_entry_tile.dart';
 import 'log_viewer/log_filter_bar.dart';
 import 'log_viewer/log_models.dart';
-import 'log_viewer/log_viewer_utils.dart';
 import 'log_viewer/mock_logs.dart';
 
 class LogViewerScreen extends StatefulWidget {

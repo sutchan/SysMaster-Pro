@@ -1,4 +1,4 @@
-﻿// lib/modules/system_cleaner_optimizer.dart v1.7.1
+﻿// lib/modules/system_cleaner_optimizer.dart v1.8.1
 
 import 'dart:async';
 import 'dart:io';
@@ -288,14 +288,15 @@ class SystemCleanerOptimizer {
       final history = cleanup_history.CleanupHistory(
         id: _uuid.v4(),
         timestamp: DateTime.now(),
-        cleanupType: cleanup_history.CleanupType.junkFiles,
-        cleanupLevel: cleanup_history.CleanupLevel.scanAndClean,
-        cleanedFiles: cleanedCount,
-        cleanedSize: cleanedSize,
-        errors: errors,
+        type: cleanup_history.CleanupType.systemJunk,
+        level: cleanup_history.CleanupLevel.medium,
+        success: errors.isEmpty,
+        freedSpace: cleanedSize,
         duration: const Duration(seconds: 0),
+        details: '清理 $cleanedCount 个文件'
+            '${errors.isEmpty ? '' : '，失败 ${errors.length} 项'}',
       );
-      await _historyService.addHistory(history);
+      await _historyService.saveHistory(history);
     } catch (e) {
       await _logManager.logError(
           'Failed to record cleanup history: $e', 'SystemCleanerOptimizer');
@@ -319,8 +320,6 @@ class SystemCleanerOptimizer {
       '.zip': '压缩文件',
       '.rar': '压缩文件',
       '.7z': '压缩文件',
-      '.exe': '可执行文件',
-      '.dll': '动态链接库',
       '.sys': '系统文件',
       '.log': '日志文件',
       '.tmp': '临时文件',

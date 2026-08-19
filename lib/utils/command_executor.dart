@@ -1,4 +1,4 @@
-// lib/utils/command_executor.dart v1.7.1
+// lib/utils/command_executor.dart v1.8.1
 // 命令执行器模块 barrel：CommandExecutor 主类 + 重新导出 CommandResult/PathValidator/ErrorMessageSanitizer，
 // 保持既有 import 'command_executor.dart' 的引用兼容。
 import 'dart:async';
@@ -97,7 +97,7 @@ class CommandExecutor {
   /// 通过 PowerShell 的 COM 对象 Shell.Application 调用，不经过 -Recurse 强制删除，
   /// 避免误删不可恢复。返回是否成功移入回收站。
   static Future<bool> sendToRecycleBin(String path) async {
-    if (!isPathSafe(path)) {
+    if (!PathValidator.isPathSafe(path)) {
       return false;
     }
     final escaped = path.replaceAll("'", "''");

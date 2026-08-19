@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.1] - 2026-08-19
+
+### 修复 (fix)
+- 修复 `OptimizationType` 枚举缺失导致的编译错误，在 `models/cleanup_core.dart` 定义 `defragmentDisk/cleanRegistry/optimizeServices/optimizeStartup` 四类
+- 修复 `system_cleaner_optimizer.dart` 清理历史 `CleanupHistory` 构造契约失配（改用 `type/level/success/freedSpace/duration/details` 字段并 `saveHistory`），并清除重复 map 键
+- 修复 `system_optimizer.dart` 调用 `SystemCleaner` 不存在的 4 个清理方法，改用 `scanJunkFiles` + `cleanJunkFiles`（临时/缓存/日志/浏览器缓存四类）
+- 修复 `memory_cleanup_service.dart` 清理历史缺失 `duration` 参数
+- 修复 `command_executor.dart` 裸调用 `isPathSafe` → 改用 `PathValidator.isPathSafe`
+- 修复 `process_info.dart` 重复定义的 `ProcessDetail`（保留带风险分析字段的版本）
+- 移除多余类型强转（`system_cleanup_impl.dart`）与未使用 import（`system_optimizer_impl.dart`/`log_viewer_screen.dart`）
+
 ## [1.8.0] - 2026-08-19
 
 ### 新增功能 (feat)

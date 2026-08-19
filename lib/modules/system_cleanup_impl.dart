@@ -1,4 +1,4 @@
-﻿// lib/modules/system_cleanup_impl.dart v1.7.1
+﻿// lib/modules/system_cleanup_impl.dart v1.8.1
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint;
@@ -391,7 +391,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
         runInShell: false,
       );
       if (result.exitCode == 0) {
-        final logNames = (result.stdout as String).split('\n')
+        final logNames = result.stdout.split('\n')
             .where((line) => line.trim().isNotEmpty)
             .toList();
         for (final logName in logNames) {
@@ -402,7 +402,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
               runInShell: false,
             );
             if (logInfo.exitCode == 0) {
-              final output = logInfo.stdout as String;
+              final output = logInfo.stdout;
               for (final line in output.split('\n')) {
                 if (line.trim().startsWith('File')) {
                   final path = line.split(':')[1].trim();

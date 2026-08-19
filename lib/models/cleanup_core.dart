@@ -1,4 +1,4 @@
-﻿// lib/models/cleanup_core.dart v1.6.3
+﻿// lib/models/cleanup_core.dart v1.8.1
 // 垃圾清理核心数据模型与枚举（从 system_cleanup.dart 抽离）。
 // 包含垃圾类型、清理结果、清理历史、注册表清理相关数据。
 
@@ -150,4 +150,16 @@ enum RegistryIssueSeverity {
   low,
   medium,
   high,
+}
+
+// 系统优化类型枚举
+enum OptimizationType {
+  // 磁盘碎片整理
+  defragmentDisk,
+  // 注册表清理
+  cleanRegistry,
+  // 服务优化
+  optimizeServices,
+  // 启动项优化
+  optimizeStartup,
 }

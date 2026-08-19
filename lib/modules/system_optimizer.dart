@@ -1,7 +1,7 @@
-﻿// lib/modules/system_optimizer.dart v1.7.1
+﻿// lib/modules/system_optimizer.dart v1.8.1
 import 'dart:async';
-import 'dart:io';
 import '../models/system_optimization.dart';
+import '../models/system_cleanup.dart';
 import '../models/cleanup_history.dart' show CleanupLevel;
 import '../utils/custom_error.dart';
 import '../modules/log_manager.dart';
@@ -508,23 +508,20 @@ class SystemOptimizer {
   Future<OptimizationResult> _cleanSystemJunk() async {
     await _logManager.logInfo('Cleaning system junk...', 'SystemOptimizer');
     try {
-      // Clean system junk files
-      final tempResult = await _systemCleaner.cleanupTempFiles();
-      final cacheResult = await _systemCleaner.cleanupAppCache();
-      final logResult = await _systemCleaner.cleanupSystemLogs();
-      final browserResult = await _systemCleaner.cleanupBrowserCache();
-      
-      // Calculate total freed space and success count
-      final totalFreedSpace = tempResult.freedSpace + cacheResult.freedSpace + 
-                              logResult.freedSpace + browserResult.freedSpace;
-      final totalSuccessCount = tempResult.successCount + cacheResult.successCount + 
-                               logResult.successCount + browserResult.successCount;
-      
+      // 扫描并清理临时文件、缓存、日志与浏览器缓存（四类垃圾）
+      final files = await _systemCleaner.scanJunkFiles(const [
+        JunkType.temporaryFiles,
+        JunkType.cacheFiles,
+        JunkType.logFiles,
+        JunkType.browserCache,
+      ]);
+      final result = await _systemCleaner.cleanJunkFiles(files);
+
       return OptimizationResult(
         success: true,
         message:
-            '系统清理完成，共清理 $totalSuccessCount 个文件，释放 ${totalFreedSpace ~/ (1024 * 1024)} MB 空间',
-        optimizedCount: totalSuccessCount,
+            '系统清理完成，共清理 ${result.successCount} 个文件，释放 ${result.freedSpace ~/ (1024 * 1024)} MB 空间',
+        optimizedCount: result.successCount,
         beforeScore: 80,
         afterScore: 85,
         timestamp: DateTime.now(),

@@ -1,4 +1,4 @@
-﻿// lib/models/process_info.dart v1.7.3
+﻿// lib/models/process_info.dart v1.8.1
 
 // 进程排序类型枚举
 enum ProcessSortType {
@@ -96,37 +96,6 @@ class ProcessInfo {
       'startTime': startTime.toIso8601String(),
       'username': username,
       'description': description,
-    };
-  }
-}
-
-// 进程详细信息类
-class ProcessDetail {
-  // 基本信息
-  final ProcessInfo basicInfo;
-  // 详细信息
-  final Map<String, dynamic> detailedInfo;
-
-  // 构造函数
-  const ProcessDetail({
-    required this.basicInfo,
-    required this.detailedInfo,
-  });
-
-  // 从JSON创建ProcessDetail实例
-  factory ProcessDetail.fromJson(Map<String, dynamic> json) {
-    return ProcessDetail(
-      basicInfo:
-          ProcessInfo.fromJson(json['basicInfo'] as Map<String, dynamic>),
-      detailedInfo: json['detailedInfo'] as Map<String, dynamic>,
-    );
-  }
-
-  // 转换为JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'basicInfo': basicInfo.toJson(),
-      'detailedInfo': detailedInfo,
     };
   }
 }
