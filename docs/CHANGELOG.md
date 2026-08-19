@@ -4,7 +4,9 @@
 
 ## 1.8.0 (2026-08-19)
 **主要更新**：
-- **全量文档规范审查与乱码修复**：逐文件人工修复 25+ 个文档的历史编码损坏乱码（U+FFFD，约 1900 处），采用「逐文件上下文词典 + 验证清零」方法，保留无法恢复的 ASCII box 图框线边缘
+- **全量文档规范审查与乱码修复**：逐文件人工修复 25+ 个文档的历史编码损坏乱码（U+FFFD，约 1900 处），采用「逐文件上下文词典 + 验证清零」方法
+- **box 图乱码恢复与重建**：将 ~460 处 box 图框线乱码全部恢复或重建（目录树竖线、box 图顶边、lib 目录树、模块-服务-模型分层图、存储层次/数据关系图、测试生命周期图、错误层次表），**`docs/` 全库 U+FFFD 清零**
+- **重构 `docs/features/spec.md` 功能模块总览**：GBK 编码 + 废弃路径 `openspec/specs/features/` + 旧模块清单 → 重写为 UTF-8、对齐 openspec 15 个 feature（`openspec/specs/<feature>/spec.md`）、修正模块映射与扩展指南路径；全库废弃路径清零
 - **清理 `docs/README.md` 死链**：重写过时 OpenSpec 索引，移除 `AGENTS.md`/`AAGENTS.md`（拼写错误）、失效 `changes/*` 提案、`specs/CHANGELOG.md` 等失效引用，与 `openspec/README.md` 分层导航；修正 "Windowss" 错别字
 - **修复 `docs/文档格式规范.md` 模板版本号**：正文示例 `1.7.0`、文末 `1.1.0` 统一为 `1.7.2`
 - **清理根目录遗留临时脚本**：删除 `repair_feat2*.mjs`

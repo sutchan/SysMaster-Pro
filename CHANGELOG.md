@@ -20,7 +20,9 @@
   - 清理 `docs/README.md` 过时 OpenSpec 索引的大量死链（`AGENTS.md`/`AAGENTS.md` 拼写错误、失效的 `changes/*` 提案链接、`specs/CHANGELOG.md` 等），重写为与 `openspec/README.md` 分层的干净文档导航，并修正 "Windowss" 错别字
   - 修复 `docs/文档格式规范.md` 模板版本号不一致（正文示例 `1.7.0`、文末 `1.1.0` → `1.7.2`）
   - 清理根目录遗留的 4 个临时修复脚本 `repair_feat2*.mjs`
-  - 逐文件人工修复 25+ 个文档的历史编码损坏乱码（U+FFFD，约 1900 处）：`docs/features/*`、`docs/installation/*`、`docs/technical/*`、`docs/测试规范.md`、`docs/文档格式规范.md`、`docs/国际化(L10n)规范.md`、`docs/错误处理与日志规范.md`、`docs/UI组件设计规范.md`、`docs/数据模型与状态管理规范.md`、`docs/user-guide/spec.md` 等，采用「逐文件上下文词典 + 验证 FFFD 清零」方法，保留无法从语义恢复的 ASCII box 图框线边缘
+  - 逐文件人工修复 25+ 个文档的历史编码损坏乱码（U+FFFD，约 1900 处）：`docs/features/*`、`docs/installation/*`、`docs/technical/*`、`docs/测试规范.md`、`docs/文档格式规范.md`、`docs/国际化(L10n)规范.md`、`docs/错误处理与日志规范.md`、`docs/UI组件设计规范.md`、`docs/数据模型与状态管理规范.md`、`docs/user-guide/spec.md` 等，采用「逐文件上下文词典 + 验证 FFFD 清零」方法
+  - **box 图乱码恢复与重建（docs 全库 FFFD 清零）**：将此前保留的 ~460 处 box 图框线乱码（ASCII 制表符 `─`/`│`/`┐` 等损坏）全部恢复或重建——恢复目录树竖线（windows_app_build、developer-guide、国际化、windows_app_build_spec）、architecture/spec.md 的 box 图顶边 `─`/`┐`、重写 developer-guide / 项目架构规范的 lib 目录树、重建项目架构规范「模块-服务-模型」分层图、数据存储与访问「存储层次」与「数据关系」图、测试策略「测试生命周期」图、错误处理「错误层次」表；最终 `docs/` 全库 U+FFFD 清零
+  - **重构 `docs/features/spec.md` 功能模块总览**：原文件为 GBK 编码且引用废弃路径 `openspec/specs/features/`、含旧模块（C盘清理/清理历史）——重写为 UTF-8 总览，对齐 openspec 15 个 feature（`openspec/specs/<feature>/spec.md`），修正模块映射与扩展指南路径，补充模块关系图；全库废弃路径 `openspec/specs/features/` 已清零
 
 ## [1.7.3] - 2026-08-19
 
