@@ -5,6 +5,7 @@
 ## [1.7.3] - 2026-08-19
 
 ### 修复 (fix)
+- `ProcessAnalyzerService` 编译契约修复：`ProcessManagerService.instance` 改为单例工厂 `ProcessManagerService()`，`.firstOrNull` 改为原生 `_findProcess` 循环（消除对未导入 `package:collection` 的依赖），确保进程风险分析模块可编译通过
 - 日志查看器级别筛选补齐 `debug`/`critical`，与 openspec `log-viewer` 要求的 5 级 Badge/筛选一致；`log_models`/`log_viewer_utils`/`log_filter_bar` 同步加 critical 颜色与图标
 - 日志导出扩展名校验由 `endsWith` 链改为 `PathValidator.isExtensionAllowed` 白名单（SEC-007），防止 `file.log.exe` 类绕过
 - `LogManager.dispose()` 对单例安全化（SEC-008）：不再清空全局日志实例，避免任何 Provider 误调用导致全应用日志丢失

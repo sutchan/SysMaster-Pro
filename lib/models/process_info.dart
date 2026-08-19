@@ -181,7 +181,7 @@ class ProcessResourceStats {
   }
 }
 
-// 进程风险等级（openspec/specs/process-manager 风险分析）
+// 进程风险等级（进程风险分析 Requirement）
 enum RiskLevel {
   low,
   medium,

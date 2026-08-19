@@ -1,5 +1,5 @@
 // lib/services/system/process_analyzer_service.dart v1.7.3
-// 进程风险分析服务（openspec/specs/process-manager 进程风险分析 Requirement）。
+// 进程风险分析服务（进程风险分析 Requirement）。
 // 提供进程详情、风险评估、资源使用、依赖分析与综合报告。
 import '../models/process_info.dart';
 import 'process_manager_service.dart';
@@ -11,12 +11,21 @@ class ProcessAnalyzerService {
   /// 获取单例实例。
   static final ProcessAnalyzerService instance = ProcessAnalyzerService._();
 
-  final ProcessManagerService _processManager = ProcessManagerService.instance;
+  // 进程管理服务（单例工厂，返回同一实例）
+  final ProcessManagerService _processManager = ProcessManagerService();
+
+  /// 从进程列表中按 PID 查找进程，找不到返回 null。
+  ProcessInfo? _findProcess(List<ProcessInfo> list, int pid) {
+    for (final p in list) {
+      if (p.pid == pid) return p;
+    }
+    return null;
+  }
 
   /// 根据 PID 获取进程详情（Requirement: 进程详情与优先级）。
   Future<ProcessDetail?> getProcessDetail(int pid) async {
     final list = await _processManager.getProcesses();
-    final info = list.where((p) => p.pid == pid).cast<ProcessInfo?>().firstOrNull;
+    final info = _findProcess(list, pid);
     if (info == null) return null;
     return ProcessDetail(
       basicInfo: info,
@@ -94,7 +103,7 @@ class ProcessAnalyzerService {
   /// 分析进程资源使用（Requirement: 进程风险分析）。
   Future<ProcessResourceStats> analyzeResourceUsage(int pid) async {
     final list = await _processManager.getProcesses();
-    final target = list.where((p) => p.pid == pid).cast<ProcessInfo?>().firstOrNull;
+    final target = _findProcess(list, pid);
     final running = list.where((p) => p.status == ProcessStatus.running).length;
     final totalCpu = list.fold(0.0, (s, p) => s + p.cpuUsage);
     final totalMem = list.fold(0, (s, p) => s + p.memoryUsage);
