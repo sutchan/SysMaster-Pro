@@ -50,16 +50,22 @@ SysMaster-Pro 是基于 Flutter 开发的 Windows 系统性能优化工具，提
 
 ### 3.1 目录结构
 ```
-├─ assets/       # 资源目录（icons/images）├─ docs/         # 文档目录
-├─ lib/          # 主要源代码； ├─ main.dart  # 应用入口
-�? ├─ models/    # 数据模型
-�? ├─ modules/   # 功能模块
-�? ├─ pages/     # 页面组件
-�? ├─ providers/ # 状态管理。 ├─ screens/   # 完整页面
-�? ├─ services/  # 服务�?�? ├─ utils/     # 工具�?�? └─ widgets/   # 通用组件
-└─ test/         # 测试代码
-    ├─ integration/  # 集成测试
-    └─ modules/      # 模块测试
+├─ assets/       # 资源目录（icons/images）
+├─ docs/         # 文档目录
+├─ lib/          # 主要源代码
+│  ├─ main.dart  # 应用入口
+│  ├─ models/    # 数据模型
+│  ├─ modules/   # 功能模块
+│  ├─ pages/     # 页面组件
+│  ├─ providers/ # 状态管理
+│  ├─ screens/   # 完整页面
+│  ├─ services/  # 服务层
+│  ├─ utils/     # 工具类
+│  └─ widgets/   # 通用组件
+├─ test/         # 测试代码
+│  ├─ integration/  # 集成测试
+│  └─ modules/      # 模块测试
+└─ web/          # Web 平台工程
 ```
 
 ### 3.2 核心目录说明
