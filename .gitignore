@@ -61,12 +61,8 @@ windows/out
 app_log.txt
 
 # 构建/依赖安装临时日志（保持根目录整洁，勿入库）
-build_err.txt
-build_log.txt
-build_pubget_err.log
-build_pubget.log
-pubget_err.txt
-pubget_log.txt
+*_err.txt
+*log.txt
 *.iml
 
 # 环境变量文件
@@ -114,12 +110,9 @@ Thumbs.db
 *.zip
 /.trae
 /.vs
-/android
 /build
 /macos
 /output
-/web
-/windows
 build_log.txt
 
 # 注：/test 目录不得被忽略（这是 Flutter 单元/集成测试目录）
@@ -129,4 +122,9 @@ build_log.txt
 
 # 本地 Flutter SDK（clone 安装，体积大，不入库）
 /flutter
+
+# 通用 txt 忽略（但不忽略构建必需的 CMake 配置）
 *.txt
+!windows/CMakeLists.txt
+!windows/flutter/CMakeLists.txt
+!windows/runner/CMakeLists.txt

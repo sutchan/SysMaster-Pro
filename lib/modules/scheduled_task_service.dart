@@ -139,7 +139,6 @@ class ScheduledTaskService {
       nextRunTime: null,
     );
   }
-
   // 基于既有任务生成更新副本，仅覆盖传入的可选字段。
   ScheduledTask _copyTask(
     ScheduledTask task, {

@@ -1,5 +1,14 @@
 # 文件更新日志
 
+## 1.7.0 (2026-08-19)
+**主要更新**：
+- 维护结果页补全优化建议展示（`OptimizationSuggestionsCard`）与摘要总耗时，对齐 openspec `maintenance-tasks` 的 `OptimizationSuggestionList`/`RunResultSummary` 需求
+- 修复 `TaskTemplateService.createTemplate` 的 `name` 参数被忽略问题，改为唯一识别键并去重；`deleteTemplate` 参数更名 `templateName` 明确按名匹配
+- 清理 `scheduled_task_manager.dart` 死代码 `_getNextWeeklyRun` 与注释残留，`ScheduledTaskService` 全部 `print` 统一为 `debugPrint`
+- 拆分超 200 行文件：`task_results_card.dart`（拆出 `performance_metrics_card.dart`）、`maintenance_result_screen.dart`（拆出 `current_result_tab.dart`/`confirm_delete_dialog.dart`）、`scheduled_task_manager.dart`（拆为 service/storage/simulation/mapper 多模块）
+- 清理项目根目录遗留开发工具脚本
+- 版本升至 v1.7.0
+
 ## 1.6.6 (2026-08-19)
 **主要更新**：
 - 同步全部项目文档版本展示位至 v1.6.6（README、docs/README、architecture/spec.md、tech_stack.md、openspec/README）
