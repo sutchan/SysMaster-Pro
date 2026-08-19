@@ -1,0 +1,103 @@
+/* ============================================================
+   SysMaster-Pro 原型 — 设计令牌 (Design Tokens)
+   path: prototype/css/tokens.css  v1.8.0
+   shadcn/ui design tokens — light / dark
+   与 openspec/specs/design-system/spec.md 逐字对齐
+   ============================================================ */
+:root {
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+
+  --primary: 221 83% 53%;
+  --primary-foreground: 210 40% 98%;
+
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+
+  --accent: 210 40% 96%;
+  --accent-foreground: 222 47% 11%;
+
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 210 40% 98%;
+
+  --success: 142 71% 45%;
+  --warning: 38 92% 50%;
+  --info: 217 91% 60%;
+
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 221 83% 53%;
+
+  --radius: 0.65rem;
+
+  --brand: 221 83% 53%;
+  --brand-2: 262 83% 58%;
+  --brand-3: 188 86% 53%;
+}
+
+[data-theme="dark"] {
+  --background: 222 47% 6%;
+  --foreground: 210 40% 98%;
+  --card: 222 47% 8%;
+  --card-foreground: 210 40% 98%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 222 47% 11%;
+  --secondary: 217 32% 17%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217 32% 17%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 217 32% 17%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62% 45%;
+  --destructive-foreground: 210 40% 98%;
+  --success: 142 71% 45%;
+  --warning: 38 92% 50%;
+  --info: 217 91% 60%;
+  --border: 217 32% 20%;
+  --input: 217 32% 20%;
+  --ring: 224 76% 48%;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 999px; border: 2px solid hsl(var(--background)); }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / .4); }
+
+/* selection */
+::selection { background: hsl(var(--primary) / .25); }
+
+/* utility: brand gradient text & bg */
+.bg-brand { background-image: linear-gradient(135deg, hsl(var(--brand)) 0%, hsl(var(--brand-2)) 50%, hsl(var(--brand-3)) 100%); }
+.text-brand { background-image: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-2))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* glass card */
+.glass { background: hsl(var(--card) / .85); backdrop-filter: blur(8px); border: 1px solid hsl(var(--border)); }
+
+/* focus ring (a11y) */
+.focus-ring:focus-visible { outline: none; box-shadow: 0 0 0 3px hsl(var(--ring) / .45); }
+
+/* section title divider */
+.section-title { display: flex; align-items: center; gap: .6rem; font-size: .85rem; color: hsl(var(--muted-foreground)); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.section-title::after { content: ""; flex: 1; height: 1px; background: hsl(var(--border)); }
+
+/* brand mark / logo */
+.brand-mark {
+  width: 32px; height: 32px; border-radius: 8px;
+  background-image: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-2)));
+  display: grid; place-items: center; color: white;
+  box-shadow: 0 8px 20px -6px hsl(var(--brand) / .45);
+}

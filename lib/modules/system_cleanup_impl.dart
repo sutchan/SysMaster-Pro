@@ -1,7 +1,8 @@
-﻿// lib/modules/system_cleanup_impl.dart v1.6.3
+﻿// lib/modules/system_cleanup_impl.dart v1.7.1
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
@@ -25,6 +26,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       }
       await _loadHistoryFromStorage();
     } catch (e) {
+      debugPrint('初始化清理存储失败: $e');
     }
   }
 
@@ -56,6 +58,7 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
         }
       }
     } catch (e) {
+      debugPrint('加载清理历史失败: $e');
     }
   }
 
