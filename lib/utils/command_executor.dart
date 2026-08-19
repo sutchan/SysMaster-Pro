@@ -1,23 +1,17 @@
-﻿// lib/utils/command_executor.dart v1.6.3
+// lib/utils/command_executor.dart v1.7.1
+// 命令执行器模块 barrel：CommandExecutor 主类 + 重新导出 CommandResult/PathValidator/ErrorMessageSanitizer，
+// 保持既有 import 'command_executor.dart' 的引用兼容。
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'command_result.dart';
+import 'path_validator.dart';
+import 'error_message_sanitizer.dart';
 
-/// 命令执行结果
-class CommandResult {
-  final int exitCode;
-  final String stdout;
-  final String stderr;
+export 'command_result.dart' show CommandResult;
+export 'path_validator.dart' show PathValidator;
+export 'error_message_sanitizer.dart' show ErrorMessageSanitizer;
 
-  CommandResult({
-    required this.exitCode,
-    required this.stdout,
-    required this.stderr,
-  });
-}
-
-/// 安全命令执行器
-/// 提供安全的系统命令执行功能，防止命令注入并支持超时控制
 class CommandExecutor {
   /// 默认超时时间（30秒）
   static const Duration defaultTimeout = Duration(seconds: 30);
@@ -130,119 +124,5 @@ if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
     } catch (_) {
       return false;
     }
-  }
-}
-
-/// 路径安全验证工具
-class PathValidator {
-  /// 允许的基础目录列表
-  static const List<String> allowedBaseDirs = [
-    r'C:\Windows\Temp',
-    r'C:\Users',
-  ];
-
-  /// 检查路径是否安全（防止路径遍历攻击）
-  static bool isPathSafe(String filePath) {
-    // 检查是否包含路径遍历字符
-    if (filePath.contains('..') || filePath.contains('~')) {
-      return false;
-    }
-
-    // 检查是否为绝对路径
-    if (!filePath.startsWith('\\') &&
-        !filePath.startsWith('/') &&
-        !RegExp(r'^[A-Za-z]:').hasMatch(filePath)) {
-      return false;
-    }
-
-    return true;
-  }
-
-  /// 检查路径是否在允许的目录范围内
-  static bool isPathInAllowedDirs(String filePath, List<String> allowedDirs) {
-    if (!isPathSafe(filePath)) {
-      return false;
-    }
-
-    final normalizedPath = _normalizePath(filePath);
-
-    for (final dir in allowedDirs) {
-      final normalizedDir = _normalizePath(dir);
-      if (normalizedPath.startsWith(normalizedDir)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  /// 标准化路径
-  static String _normalizePath(String path) {
-    return path
-        .replaceAll('/', Platform.pathSeparator)
-        .replaceAll('\\', Platform.pathSeparator)
-        .toLowerCase();
-  }
-
-  /// 清理路径中的潜在危险字符
-  static String sanitizePath(String path) {
-    return path
-        .replaceAll('..', '')
-        .replaceAll('~', '')
-        .replaceAll(';', '')
-        .replaceAll('&', '')
-        .replaceAll('|', '')
-        .replaceAll('>', '')
-        .replaceAll('<', '')
-        .trim();
-  }
-}
-
-/// 错误消息清理工具
-class ErrorMessageSanitizer {
-  /// 清理敏感信息
-  static String sanitize(String message, {bool includeDetails = false}) {
-    // 移除 PID 等敏感标识符
-    var sanitized = message.replaceAll(RegExp(r'进程 ID[:\s]*\d+'), '指定进程');
-    sanitized = sanitized.replaceAll(RegExp(r'pid[:\s]*\d+', caseSensitive: false), '指定进程');
-
-    // 移除文件路径中的敏感信息
-    sanitized = sanitized.replaceAll(RegExp(r'[A-Za-z]:\\[^\\]+\\[^\\]+\\[^\\]+'), '系统路径');
-
-    // 如果不包含详情，只返回通用错误信息
-    if (!includeDetails) {
-      if (sanitized.contains('终止')) {
-        return '终止进程失败';
-      }
-      if (sanitized.contains('暂停')) {
-        return '暂停进程失败';
-      }
-      if (sanitized.contains('恢复')) {
-        return '恢复进程失败';
-      }
-      if (sanitized.contains('优先级')) {
-        return '设置进程优先级失败';
-      }
-    }
-
-    return sanitized;
-  }
-
-  /// 检查消息是否包含敏感模式
-  static bool containsSensitivePattern(String message) {
-    final patterns = [
-      RegExp(r'password=', caseSensitive: false),
-      RegExp(r'secret', caseSensitive: false),
-      RegExp(r'api[_-]?key', caseSensitive: false),
-      RegExp(r'token', caseSensitive: false),
-    ];
-
-    for (final pattern in patterns) {
-      if (pattern.hasMatch(message)) {
-        return true;
-      }
-    }
-
-    return false;
   }
 }

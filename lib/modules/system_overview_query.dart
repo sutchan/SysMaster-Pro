@@ -1,0 +1,58 @@
+// lib/modules/system_overview_query.dart v1.7.1
+// 系统概览查询（从 system_info_queries.dart 抽离）。
+import 'dart:async';
+import '../models/system_info.dart';
+import '../utils/command_executor.dart';
+import 'system_info_parts.dart';
+
+// 获取系统概览信息
+Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
+  try {
+    final osInfo = await fetchOsInfo(logError);
+    final uptimeResult =
+        await CommandExecutor.run('systeminfo', [], runInShell: false);
+    final uptimeOutput = uptimeResult.stdout.toString();
+    String uptime = '0h 0m';
+    final uptimeRegex = RegExp(
+        r'System Up Time:\s+([\d]+) Days,\s+([\d]+) Hours,\s+([\d]+) Minutes,\s+([\d]+) Seconds');
+    final uptimeMatch = uptimeRegex.firstMatch(uptimeOutput);
+    if (uptimeMatch != null) {
+      final days = int.parse(uptimeMatch.group(1)!);
+      final hours = int.parse(uptimeMatch.group(2)!);
+      final minutes = int.parse(uptimeMatch.group(3)!);
+      final totalHours = days * 24 + hours;
+      uptime = '$totalHours h $minutes m';
+    }
+    final computerNameResult =
+        await CommandExecutor.run('hostname', [], runInShell: false);
+    final computerName = computerNameResult.stdout.toString().trim();
+    final usernameResult = await CommandExecutor.run('whoami', [], runInShell: false);
+    final username = usernameResult.stdout.toString().trim().split('\\').last;
+    final batteryResult = await CommandExecutor.run(
+        'wmic', ['path', 'Win32_Battery', 'get', 'DeviceID', '/format:list'],
+        runInShell: false);
+    final isLaptop = batteryResult.stdout.toString().contains('DeviceID');
+    return SystemOverview(
+      osName: osInfo.name,
+      osVersion: osInfo.version,
+      architecture: osInfo.architecture,
+      uptime: uptime,
+      computerName: computerName,
+      currentUser: username,
+      buildNumber: osInfo.buildNumber,
+      isLaptop: isLaptop,
+    );
+  } catch (e) {
+    await logError('Failed to get system overview: $e', 'SystemInfoMonitor');
+    return SystemOverview(
+      osName: 'Windows',
+      osVersion: 'Unknown',
+      architecture: 'x64',
+      uptime: '0h 0m',
+      computerName: 'Unknown',
+      currentUser: 'Unknown',
+      buildNumber: 'Unknown',
+      isLaptop: false,
+    );
+  }
+}

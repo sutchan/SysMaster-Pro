@@ -9,14 +9,14 @@
 
 ### 1.1 系统要求
 
-- **操作系统**: Windows 10/11�?4 位）
-- **.NET Framework**: 4.8 或更高版�?- **内存**: 至少 8GB RAM
+- **操作系统**: Windows 10/11（64 位）
+- **.NET Framework**: 4.8 或更高版本- **内存**: 至少 8GB RAM
 - **磁盘空间**: 至少 20GB 可用空间
 - **CPU**: 至少 4 核处理器
 
-### 1.2 开发工�?
-- **Visual Studio**: 2022 或更高版本，安装"使用 C++ 的桌面开�?工作负载
-- **Flutter SDK**: 3.0+ 稳定�?- **Git**: 2.30+ 版本
+### 1.2 开发工具
+- **Visual Studio**: 2022 或更高版本，安装"使用 C++ 的桌面开发工作负载
+- **Flutter SDK**: 3.0+ 稳定版- **Git**: 2.30+ 版本
 - **CMake**: 3.19+ 版本
 - **Ninja**: 1.10+ 版本
 
@@ -128,15 +128,15 @@ bool RunLoop::Run() {
 
 ### 2.2 构建类型
 
-| 构建类型     | 命令                              | 用�?       | 输出目录                |
+| 构建类型     | 命令                              | 用途       | 输出目录                |
 | ------------ | --------------------------------- | ---------- | ----------------------- |
 | 调试构建     | `flutter build windows --debug`   | 开发和调试 | `build\windows\debug`   |
 | 配置文件构建 | `flutter build windows --profile` | 性能分析   | `build\windows\profile` |
-| 发布构建     | `flutter build windows --release` | 最终发�?  | `build\windows\release` |
+| 发布构建     | `flutter build windows --release` | 最终发布  | `build\windows\release` |
 
 ## 3. 构建流程
 
-### 3.1 开发构建流�?
+### 3.1 开发构建流程
 1. **克隆代码仓库**
 
    ```bash
@@ -150,7 +150,7 @@ bool RunLoop::Run() {
    flutter pub get
    ```
 
-3. **运行开发版�?*
+3. **运行开发版本**
 
    ```bash
    flutter run -d windows
@@ -164,7 +164,7 @@ bool RunLoop::Run() {
 
 ### 3.2 发布构建流程
 
-1. **更新版本�?*
+1. **更新版本号**
 
    - 修改 `pubspec.yaml` 中的 version 字段
    - 更新 `windows/runner/resources/app.manifest` 中的版本信息
@@ -189,8 +189,8 @@ bool RunLoop::Run() {
 
 5. **验证构建结果**
 
-   - 检�?`build\windows\release` 目录是否生成了可执行文件
-   - 运行应用程序，确保功能正�?
+   - 检查 `build\windows\release` 目录是否生成了可执行文件
+   - 运行应用程序，确保功能正常
 ## 4. 应用打包
 
 ### 4.1 目录结构
@@ -201,7 +201,7 @@ SysMaster-Pro/
 �?  └── windows/
 �?      └── release/
 �?          ├── runner.exe          # 主可执行文件
-�?          ├── flutter_windows.dll  # Flutter 运行�?�?          └── data/              # 资源文件
+�?          ├── flutter_windows.dll  # Flutter 运行时          └── data/              # 资源文件
 ├── assets/                         # 静态资�?├── lib/                           # 源代�?└── windows/                       # Windows 特定代码
 ```
 
@@ -211,7 +211,7 @@ SysMaster-Pro/
 
 **安装 Inno Setup**:
 
-1. �?[Inno Setup 官网](https://jrsoftware.org/isinfo.php) 下载并安装最新版�?2. 安装 Inno Setup Unicode 版本
+1. 访问 [Inno Setup 官网](https://jrsoftware.org/isinfo.php) 下载并安装最新版本2. 安装 Inno Setup Unicode 版本
 
 **创建安装脚本** (`installer.iss`):
 
@@ -247,25 +247,25 @@ Filename: "{app}\runner.exe"; Description: "运行 SysMaster-Pro"; Flags: nowait
 1. 打开 Inno Setup Compiler
 2. 加载 `installer.iss` 脚本
 3. 点击 "Compile" 按钮
-4. 安装程序将生成在脚本所在目�?
+4. 安装程序将生成在脚本所在目录
 #### 4.2.2 使用 WiX Toolset
 
 **安装 WiX Toolset**:
 
-1. �?[WiX Toolset 官网](https://wixtoolset.org/) 下载并安装最新版�?2. 安装 WiX Visual Studio 扩展（可选）
+1. 访问 [WiX Toolset 官网](https://wixtoolset.org/) 下载并安装最新版本2. 安装 WiX Visual Studio 扩展（可选）
 
 **创建 WiX 项目**:
 
 1. 创建 `Product.wxs` 文件
-2. 配置产品信息和文件包�?3. 构建 MSI 安装�?
-## 5. 签名和发�?
+2. 配置产品信息和文件打包3. 构建 MSI 安装包
+## 5. 签名和发布
 ### 5.1 代码签名
 
 #### 5.1.1 准备数字证书
 
 - 从可信的证书颁发机构 (CA) 获取代码签名证书
-- 或使用自签名证书（仅用于测试�?
-#### 5.1.2 签名可执行文�?
+- 或使用自签名证书（仅用于测试）
+#### 5.1.2 签名可执行文件
 ```powershell
 # 使用 signtool.exe 签名
 & "C:\Program Files (x86)\Windows Kits\10\bin\10.0.19041.0\x64\signtool.exe" sign /f "certificate.pfx" /p "password" /t "http://timestamp.digicert.com" "build\windows\release\runner.exe"
@@ -290,10 +290,10 @@ Filename: "{app}\runner.exe"; Description: "运行 SysMaster-Pro"; Flags: nowait
 3. **创建 GitHub Release**
 
    - 登录 GitHub
-   - 导航到仓�?   - 点击 "Releases" �?"Draft a new release"
-   - 填写版本信息和发布说�?   - 上传构建产物
+   - 导航到仓库   - 点击 "Releases" 或 "Draft a new release"
+   - 填写版本信息和发布说明   - 上传构建产物
 
-4. **发布到应用商�?* (可�?
+4. **发布到应用商店** （可选）
 
    - 准备 Windows 应用商店提交材料
    - 遵循 Microsoft Store 发布指南
@@ -304,31 +304,31 @@ Filename: "{app}\runner.exe"; Description: "运行 SysMaster-Pro"; Flags: nowait
 
 #### 6.1.1 Visual Studio 相关错误
 
-- **错误**: 找不�?Visual Studio
-  **解决方案**: 安装 Visual Studio 2022 并确保安装了"使用 C++ 的桌面开�?工作负载
+- **错误**: 找不到 Visual Studio
+  **解决方案**: 安装 Visual Studio 2022 并确保安装了"使用 C++ 的桌面开发工作负载
 
-- **错误**: 找不�?Windows SDK
-  **解决方案**: 安装最新的 Windows SDK 或在 Visual Studio 安装程序中添�?Windows SDK
+- **错误**: 找不到 Windows SDK
+  **解决方案**: 安装最新的 Windows SDK 或在 Visual Studio 安装程序中添加 Windows SDK
 
 #### 6.1.2 Flutter 相关错误
 
-- **错误**: Flutter 版本不兼�?  **解决方案**: 使用 Flutter 3.0+ 稳定�?- **错误**: 依赖项冲�?  **解决方案**: 运行 `flutter pub upgrade` 更新依赖
+- **错误**: Flutter 版本不兼容  **解决方案**: 使用 Flutter 3.0+ 稳定版- **错误**: 依赖项冲突  **解决方案**: 运行 `flutter pub upgrade` 更新依赖
 
 #### 6.1.3 构建工具错误
 
 - **错误**: CMake 版本过低
   **解决方案**: 安装 CMake 3.19+ 版本
 
-- **错误**: Ninja 未找�?  **解决方案**: 安装 Ninja 并添加到 PATH
+- **错误**: Ninja 未找到  **解决方案**: 安装 Ninja 并添加到 PATH
 
-### 6.2 调试技�?
+### 6.2 调试技巧
 - **查看详细构建日志**:
 
   ```bash
   flutter build windows --release -v
   ```
 
-- **检�?Flutter 环境**:
+- **检查 Flutter 环境**:
 
   ```bash
   flutter doctor -v
@@ -347,16 +347,16 @@ Filename: "{app}\runner.exe"; Description: "运行 SysMaster-Pro"; Flags: nowait
 
 - **使用预编译二进制文件**
 - **启用增量构建**
-- **优化依赖�?*
+- **优化依赖项**
 - **减少资源文件大小**
 
-### 7.2 运行时优�?
+### 7.2 运行时优化
 - **使用 AOT 编译**
 - **优化启动时间**
 - **减少内存使用**
 - **优化 UI 渲染性能**
 
-## 8. 自动化构�?
+## 8. 自动化构建
 ### 8.1 CI/CD 配置
 
 #### 8.1.1 GitHub Actions
@@ -404,10 +404,10 @@ jobs:
 
 **创建管道配置**:
 
-- 选择 "Windows" 作为代理�?- 添加 Flutter 工具安装步骤
-- 配置构建和测试步�?- 设置 artifact 发布
+- 选择 "Windows" 作为代理平台- 添加 Flutter 工具安装步骤
+- 配置构建和测试步骤- 设置 artifact 发布
 
-### 8.2 自动化测�?
+### 8.2 自动化测试
 - **单元测试**:
 
   ```bash
@@ -420,7 +420,7 @@ jobs:
   flutter test integration_test
   ```
 
-- **代码覆盖�?*:
+- **代码覆盖率**:
 
   ```bash
   flutter test --coverage
@@ -428,16 +428,16 @@ jobs:
 
 ## 9. 版本管理
 
-### 9.1 版本号规�?
+### 9.1 版本号规则
 使用语义化版本号 (SemVer): MAJOR.MINOR.PATCH
 
-- **MAJOR**: 不兼容的破坏性变�?- **MINOR**: 向下兼容的新功能
-- **PATCH**: 向下兼容的问题修�?
+- **MAJOR**: 不兼容的破坏性变更- **MINOR**: 向下兼容的新功能
+- **PATCH**: 向下兼容的问题修复
 ### 9.2 发布分支管理
 
 - **main**: 稳定版本
-- **develop**: 开发版�?- **release/x.y.z**: 发布准备
-- **hotfix/x.y.z**: 紧急修�?
+- **develop**: 开发版本- **release/x.y.z**: 发布准备
+- **hotfix/x.y.z**: 紧急修复
 ### 9.3 变更日志
 
 **CHANGELOG.md**:
@@ -450,7 +450,7 @@ jobs:
 ### 新增功能
 
 - 新增内存清理功能
-- 新增启动项管理功�?
+- 新增启动项管理功能
 ### 修复问题
 
 - 修复了系统监控模块的内存泄漏问题
@@ -459,38 +459,38 @@ jobs:
 ### 优化
 
 - 优化了性能监控模块的响应速度
-- 优化了用户界�?```
+- 优化了用户界面```
 
-## 10. 最佳实�?
+## 10. 最佳实践
 ### 10.1 代码规范
 
 - **遵循 Flutter 风格指南**
 - **使用 null 安全**
-- **添加适当的注�?*
-- **保持代码简�?*
+- **添加适当的注释**
+- **保持代码简洁**
 
 ### 10.2 构建规范
 
-- **使用稳定�?Flutter 版本**
+- **使用稳定版Flutter 版本**
 - **锁定依赖版本**
 - **定期更新依赖**
-- **测试所有构建类�?*
+- **测试所有构建类型**
 
 ### 10.3 发布规范
 
-- **遵循语义化版�?*
-- **提供详细的发布说�?*
-- **签名所有发布构�?*
+- **遵循语义化版本**
+- **提供详细的发布说明*
+- **签名所有发布构建**
 - **保持发布历史完整**
 
 ## 11. 附录
 
-### 11.1 有用的工�?
+### 11.1 有用的工具
 - **Visual Studio Code**: 推荐的代码编辑器
-- **Flutter DevTools**: 性能分析和调试工�?- **Process Explorer**: Windows 进程分析工具
+- **Flutter DevTools**: 性能分析和调试工具- **Process Explorer**: Windows 进程分析工具
 - **Dependency Walker**: DLL 依赖分析工具
 
-### 11.2 参考文�?
+### 11.2 参考文献
 - [Flutter Windows 文档](https://docs.flutter.dev/desktop/windows)
 - [Visual Studio 文档](https://docs.microsoft.com/en-us/visualstudio/)
 - [Inno Setup 文档](https://jrsoftware.org/ishelp/)
@@ -502,5 +502,5 @@ jobs:
 - **问题跟踪**: https://github.com/Tanox/SysMaster-Pro/issues
 - **邮箱**: dev@sysmaster-pro.com
 
-**最后更新时�?*: 2026-01-07 16:33
+**最后更新时间**: 2026-01-07 16:33
 **版本**: 1.1.0

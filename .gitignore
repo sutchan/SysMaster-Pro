@@ -125,6 +125,4 @@ build_log.txt
 
 # 通用 txt 忽略（但不忽略构建必需的 CMake 配置）
 *.txt
-!windows/CMakeLists.txt
-!windows/flutter/CMakeLists.txt
-!windows/runner/CMakeLists.txt
+*.mjs
