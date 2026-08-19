@@ -29,6 +29,8 @@ class MainLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final isExpert = settingsProvider.settings.uiMode == 'expert';
     return Scaffold(
       key: const Key('layout-main'),
       appBar: AppBar(
@@ -41,13 +43,15 @@ class MainLayout extends StatelessWidget {
               _navigateByRoute(context, '/settings');
             },
           ),
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            tooltip: 'About',
-            onPressed: () {
-              _navigateByRoute(context, '/about');
-            },
-          ),
+          // 关于页为专家版专属，简单版下隐藏
+          if (isExpert)
+            IconButton(
+              icon: const Icon(Icons.info_outline),
+              tooltip: 'About',
+              onPressed: () {
+                _navigateByRoute(context, '/about');
+              },
+            ),
         ],
       ),
       body: Row(

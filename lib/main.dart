@@ -106,8 +106,8 @@ class _MainScreenState extends State<MainScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // 界面模式切换时，若当前选中项被隐藏（专家版专属）或越界，回退到仪表盘。
-    // Provider.of 建立依赖，设置变更时此方法会重新触发。
-    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    // Provider.of 建立依赖（listen:true），设置变更时此方法会重新触发。
+    final settingsProvider = Provider.of<SettingsProvider>(context);
     final filtered = settingsProvider.settings.filteredNavigationItems();
     int targetIndex = _selectedIndex;
     if (_selectedIndex < 0 || _selectedIndex >= filtered.length) {

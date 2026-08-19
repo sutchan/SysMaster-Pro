@@ -16,6 +16,11 @@
 - `openspec/specs/settings/spec.md` 新增 `Requirement: 界面模式切换`；`openspec/specs/design-system/spec.md` 新增 `Requirement: 界面模式切换`（导航显隐/页面回退/持久化同步）
 - `openspec/README.md` 更新 design-system 行说明
 - `README.md` 版本升至 v1.8.0，新增"界面模式"功能章节、界面预览与功能亮点条目
+- **全量文档规范审查与修复**（本次新增）：
+  - 清理 `docs/README.md` 过时 OpenSpec 索引的大量死链（`AGENTS.md`/`AAGENTS.md` 拼写错误、失效的 `changes/*` 提案链接、`specs/CHANGELOG.md` 等），重写为与 `openspec/README.md` 分层的干净文档导航，并修正 "Windowss" 错别字
+  - 修复 `docs/文档格式规范.md` 模板版本号不一致（正文示例 `1.7.0`、文末 `1.1.0` → `1.7.2`）
+  - 清理根目录遗留的 4 个临时修复脚本 `repair_feat2*.mjs`
+  - 逐文件人工修复 25+ 个文档的历史编码损坏乱码（U+FFFD，约 1900 处）：`docs/features/*`、`docs/installation/*`、`docs/technical/*`、`docs/测试规范.md`、`docs/文档格式规范.md`、`docs/国际化(L10n)规范.md`、`docs/错误处理与日志规范.md`、`docs/UI组件设计规范.md`、`docs/数据模型与状态管理规范.md`、`docs/user-guide/spec.md` 等，采用「逐文件上下文词典 + 验证 FFFD 清零」方法，保留无法从语义恢复的 ASCII box 图框线边缘
 
 ## [1.7.3] - 2026-08-19
 
