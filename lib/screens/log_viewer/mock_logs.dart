@@ -1,7 +1,7 @@
 // lib/screens/log_viewer/mock_logs.dart v1.7.1
 // 日志查看器的演示日志数据生成（从 log_viewer_screen.dart 抽离，纯函数）。
 // 说明：当前为演示数据，接入真实日志模块后可替换。
-import '../log_models.dart';
+import 'log_models.dart';
 
 /// 生成一组演示日志条目。
 List<LogEntry> generateMockLogs() {
