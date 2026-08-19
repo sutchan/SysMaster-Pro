@@ -2,6 +2,25 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.7.0] - 2026-08-19
+
+### 功能 (feat)
+- 维护结果页补全优化建议展示（`OptimizationSuggestionsCard`），对齐 openspec `maintenance-tasks` 规范 `OptimizationSuggestionList` 需求
+- 结果摘要卡片新增总执行耗时展示，对齐规范 `RunResultSummary` 的"成功/失败项与耗时"要求
+
+### 修复 (fix)
+- 修复 `TaskTemplateService.createTemplate` 的 `name` 参数被忽略问题：现在 `name` 作为模板唯一识别键生效，并与 `deleteTemplate` 匹配字段一致；同名模板去重防止误删
+- `deleteTemplate` 参数由 `templateId` 更名为 `templateName`，明确其按模板名匹配的语义
+- 移除 `TaskSchedulerService` 中未使用的死代码 `_getNextWeeklyRun`（与 `task_scheduler_utils.dart` 重复）及残留注释
+- `ScheduledTaskService` 全部 `print` 日志统一为 `debugPrint`，与模板服务日志策略一致
+
+### 重构 (refactor)
+- 拆分 `task_results_card.dart`（超 200 行）为 `task_results_card.dart` + `performance_metrics_card.dart`
+- 拆分 `maintenance_result_screen.dart`（超 200 行）为编排器 + 新增 `current_result_tab.dart` 子模块
+- 清理项目根目录遗留开发工具脚本（`fix_stacktrace.mjs`、`scan_tmp.mjs`、扫描报告）
+
+---
+
 ## [1.6.5] - 2026-08-12
 
 ### 修复 (fix)

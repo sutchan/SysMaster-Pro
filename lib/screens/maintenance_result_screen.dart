@@ -1,16 +1,14 @@
-﻿// lib/screens/maintenance_result_screen.dart v1.6.7
+﻿// lib/screens/maintenance_result_screen.dart v1.7.0
 import 'package:flutter/material.dart';
 import '../modules/maintenance_result.dart';
 import '../models/maintenance_result.dart';
 import '../widgets/sysmaster_widgets.dart';
-import 'maintenance_result/result_summary_card.dart';
-import 'maintenance_result/task_results_card.dart';
+import 'maintenance_result/confirm_delete_dialog.dart';
+import 'maintenance_result/current_result_tab.dart';
 import 'maintenance_result/result_history_tab.dart';
 
-/// 维护结果页：展示最近一次维护的摘要、任务详情、性能指标，并提供历史记录与报告导出。
-///
-/// 对应 openspec `maintenance-tasks` 规范与原型屏幕 `screen-maintenance`。
-/// 具体卡片与列表实现拆分至 `maintenance_result/` 子模块，本文件只负责状态编排。
+/// 维护结果页：展示维护摘要/任务详情/性能指标与优化建议，并提供历史与导出。
+/// 对应 openspec `maintenance-tasks` 规范；卡片实现拆分至 `maintenance_result/` 子模块。
 class MaintenanceResultScreen extends StatefulWidget {
   final String? resultId;
   const MaintenanceResultScreen({super.key, this.resultId});
@@ -27,6 +25,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   late final TabController _tabController;
   MaintenanceResult? _result;
   List<MaintenanceResult> _historyResults = [];
+  List<String> _optimizationSuggestions = [];
   bool _isLoading = false;
 
   @override
@@ -64,6 +63,9 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
       setState(() {
         _result = currentResult;
         _historyResults = history;
+        _optimizationSuggestions = currentResult == null
+            ? const []
+            : _resultManager.getOptimizationSuggestions(currentResult);
         _isLoading = false;
       });
     } catch (e) {
@@ -96,7 +98,7 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
   }
 
   Future<void> _deleteResult(String resultId) async {
-    final confirmed = await _showConfirmDialog('确认删除', '确定要删除该结果吗？');
+    final confirmed = await showConfirmDialog(context, '确认删除', '确定要删除该结果吗？');
     if (confirmed != true) return;
 
     try {
@@ -110,29 +112,9 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
     }
   }
 
-  Future<bool?> _showConfirmDialog(String title, String content) {
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: const Key('dialog-confirm-delete-result'),
-        title: Text(title),
-        content: Text(content),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('取消'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('确定'),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _viewResult(MaintenanceResult result) {
     setState(() => _result = result);
+    _optimizationSuggestions = _resultManager.getOptimizationSuggestions(result);
     _tabController.animateTo(0);
   }
 
@@ -208,22 +190,9 @@ class _MaintenanceResultScreenState extends State<MaintenanceResultScreen>
       );
     }
 
-    return SingleChildScrollView(
-      key: const Key('scroll-current-result'),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ResultSummaryCard(result: result),
-          const SizedBox(height: 16),
-          TaskResultsCard(taskResults: result.taskResults),
-          if (result.performanceMetrics.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            PerformanceMetricsCard(
-                performanceMetrics: result.performanceMetrics),
-          ],
-        ],
-      ),
+    return CurrentResultTab(
+      result: result,
+      optimizationSuggestions: _optimizationSuggestions,
     );
   }
 }

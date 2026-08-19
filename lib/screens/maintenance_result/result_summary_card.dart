@@ -1,4 +1,4 @@
-// lib/screens/maintenance_result/result_summary_card.dart v1.6.7
+// lib/screens/maintenance_result/result_summary_card.dart v1.7.0
 import 'package:flutter/material.dart';
 import '../../models/maintenance_result.dart';
 import '../../widgets/sysmaster_widgets.dart';
@@ -12,6 +12,10 @@ class ResultSummaryCard extends StatelessWidget {
 
   static int _countBy(List<TaskResult> list, TaskStatus status) =>
       list.where((t) => t.status == status).length;
+
+  /// 汇总所有子任务的总执行耗时。
+  static Duration _totalDuration(List<TaskResult> list) =>
+      list.fold(Duration.zero, (sum, t) => sum + t.duration);
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +91,19 @@ class ResultSummaryCard extends StatelessWidget {
                 icon: Icons.error,
                 label: '失败',
                 value: '${_countBy(taskResults, TaskStatus.failed)}',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            key: const Key('row-result-duration'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.timer_outlined, size: 16, color: Colors.grey),
+              const SizedBox(width: 4),
+              Text(
+                '总耗时: ${ResultFormatters.formatDuration(_totalDuration(taskResults))}',
+                style: const TextStyle(fontSize: 13, color: Colors.grey),
               ),
             ],
           ),
