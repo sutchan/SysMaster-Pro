@@ -1,4 +1,4 @@
-﻿// lib/screens/system_optimization_screen.dart v1.6.3 (shadcn/ui)
+﻿// lib/screens/system_optimization_screen.dart v1.7.1 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../models/system_optimization.dart';
 import '../modules/system_optimizer.dart';
@@ -98,7 +98,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return Scaffold(
-      key: const Key('screen-system-optimization'),
+      key: const Key('screen-optimize'),
       appBar: AppBar(
         title: Text(loc.systemOptimization),
         elevation: 0,

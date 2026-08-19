@@ -1,4 +1,4 @@
-﻿// lib/providers/settings_provider.dart v1.6.3
+﻿// lib/providers/settings_provider.dart v1.7.1
 import 'package:flutter/foundation.dart';
 import '../models/settings.dart';
 import '../services/system/settings_service.dart';
@@ -37,19 +37,34 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> saveSettings() async {
     await _settingsService.saveSettings(_settings);
   }
-  
-  // 更新设置
+
+  // 更新设置：先更新内存并通知，持久化失败时回滚内存，保证内存与磁盘一致。
   Future<void> updateSettings(AppSettings newSettings) async {
+    final previous = _settings;
     _settings = newSettings;
     notifyListeners();
-    await saveSettings();
+    try {
+      await saveSettings();
+    } catch (e) {
+      // 保存失败，回滚内存设置并重新通知
+      _settings = previous;
+      notifyListeners();
+      rethrow;
+    }
   }
-  
-  // 重置设置
+
+  // 重置设置：持久化失败时回滚到原设置。
   Future<void> resetSettings() async {
+    final previous = _settings;
     _settings = AppSettings.defaultSettings();
     notifyListeners();
-    await saveSettings();
+    try {
+      await saveSettings();
+    } catch (e) {
+      _settings = previous;
+      notifyListeners();
+      rethrow;
+    }
   }
 }
 

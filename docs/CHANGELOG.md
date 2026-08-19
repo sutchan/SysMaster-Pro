@@ -1,5 +1,16 @@
 # 文件更新日志
 
+## 1.7.1 (2026-08-19)
+**主要更新**：
+- 修复严重 bug：`ScheduledTaskService.createTask` 新建任务被 `_loadFromStorage` 清空（顺序错误）
+- 修复 `CDriveCleanerService.close()` 误销毁全局 `LogManager` 单例
+- 安全加固：注册表清理/启动项优化改为只读扫描；`disk_space_analyzer` 删除路径加 `isPathSafe` 校验
+- 修复 `PerformanceMonitorProvider.dispose()` 调用不存在的 `close()` 方法
+- 修复 PDF 报告为纯文本问题（改为构造合法 PDF 1.4）
+- 修复 `network_monitor` StreamController 泄漏、`_formatBytes` 数组越界、`cleanJunkFiles` success 误报、`settings_provider` 持久化失败不回滚
+- 10 个 screen 根 key 对齐 openspec id（screen-monitoring/screen-memory/screen-disk/screen-system-clean/screen-optimize/screen-process/screen-startup/screen-network/screen-maintenance/screen-logs）
+- 版本升至 v1.7.1
+
 ## 1.7.0 (2026-08-19)
 **主要更新**：
 - 维护结果页补全优化建议展示（`OptimizationSuggestionsCard`）与摘要总耗时，对齐 openspec `maintenance-tasks` 的 `OptimizationSuggestionList`/`RunResultSummary` 需求

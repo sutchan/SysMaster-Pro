@@ -57,7 +57,8 @@ class SystemCleanerOptimizer {
           'SystemCleanerOptimizer');
 
       return CleanupResult(
-        success: true,
+        // 只要存在错误，即不应标记为完全成功
+        success: errors.isEmpty,
         cleanedFiles: cleanedCount,
         cleanedSize: cleanedSize,
         errors: errors,

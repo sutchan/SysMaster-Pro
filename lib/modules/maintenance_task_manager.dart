@@ -1,6 +1,7 @@
-﻿// lib/modules/maintenance_task_manager.dart v1.6.3
+﻿// lib/modules/maintenance_task_manager.dart v1.7.1
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path_provider/path_provider.dart';
 import '../models/maintenance_task.dart';
 
@@ -37,7 +38,7 @@ class MaintenanceTaskManager {
       // 加载自定义模板
       await _loadTemplatesFromStorage();
     } catch (e) {
-      print('初始化维护任务管理器失败: $e');
+      debugPrint('初始化维护任务管理器失败: $e');
     }
   }
 
@@ -70,7 +71,7 @@ class MaintenanceTaskManager {
         );
       }
     } catch (e) {
-      print('加载任务失败: $e');
+      debugPrint('加载任务失败: $e');
     }
   }
 
@@ -103,7 +104,7 @@ class MaintenanceTaskManager {
         );
       }
     } catch (e) {
-      print('加载模板失败: $e');
+      debugPrint('加载模板失败: $e');
     }
   }
 
@@ -115,7 +116,7 @@ class MaintenanceTaskManager {
           _customTemplates.map((template) => template.toMap()).toList();
       await templatesFile.writeAsString(json.encode(jsonList));
     } catch (e) {
-      print('保存模板失败: $e');
+      debugPrint('保存模板失败: $e');
     }
   }
 

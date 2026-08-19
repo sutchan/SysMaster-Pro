@@ -1,4 +1,4 @@
-﻿// lib/screens/maintenance_task_screen.dart v1.6.3
+﻿// lib/screens/maintenance_task_screen.dart v1.7.1
 import 'package:flutter/material.dart';
 import '../modules/maintenance_task_manager.dart';
 import '../models/maintenance_task.dart';
@@ -406,7 +406,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: const Key('screen-maintenance-task'),
+      key: const Key('screen-maintenance'),
       appBar: AppBar(
         title: const Text('维护任务'),
         bottom: TabBar(

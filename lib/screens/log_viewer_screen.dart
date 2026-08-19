@@ -1,4 +1,4 @@
-﻿// lib/screens/log_viewer_screen.dart v1.6.3
+﻿// lib/screens/log_viewer_screen.dart v1.7.1
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
@@ -181,7 +181,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
     final isDark = settingsProvider.settings.themeMode == 'dark';
 
     return Scaffold(
-      key: const Key('screen-log-viewer'),
+      key: const Key('screen-logs'),
       appBar: AppBar(
         title: const Text('日志查看器'),
         actions: [

@@ -1,4 +1,4 @@
-﻿// lib/screens/network_monitor_screen.dart v1.6.3
+﻿// lib/screens/network_monitor_screen.dart v1.7.1
 
 import 'package:flutter/material.dart';
 import '../models/network_monitor.dart';
@@ -62,7 +62,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return Scaffold(
-      key: const Key('screen-network-monitor'),
+      key: const Key('screen-network'),
       appBar: AppBar(
         title: Text(loc.networkMonitor),
         actions: [

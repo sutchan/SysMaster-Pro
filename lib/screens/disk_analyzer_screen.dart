@@ -1,4 +1,4 @@
-﻿// lib/screens/disk_analyzer_screen.dart v1.6.3
+﻿// lib/screens/disk_analyzer_screen.dart v1.7.1
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../modules/disk_space_analyzer.dart';
@@ -237,7 +237,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      key: const Key('screen-disk-analyzer'),
+      key: const Key('screen-disk'),
       appBar: AppBar(
         title: Text(l10n.diskAnalysis),
         bottom: TabBar(

@@ -1,4 +1,4 @@
-﻿// lib/screens/process_manager_screen.dart v1.6.3 (shadcn/ui)
+﻿// lib/screens/process_manager_screen.dart v1.7.1 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -90,7 +90,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      key: const Key('screen-process-manager'),
+      key: const Key('screen-process'),
       appBar: AppBar(
         title: const Text('进程管理'),
         elevation: 0,

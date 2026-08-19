@@ -1,4 +1,4 @@
-﻿// lib/screens/system_info_screen.dart v1.6.3
+﻿// lib/screens/system_info_screen.dart v1.7.1
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../l10n/app_localizations.dart';
@@ -88,7 +88,10 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   String _formatBytes(int bytes) {
     if (bytes <= 0) return '0 B';
     final units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    final digitGroups = (math.log(bytes.toDouble()) / math.log(1024)).floor();
+    // 限制单位索引在数组范围内，避免超大数值导致 units[i] 越界崩溃
+    final digitGroups = math.min(
+        (math.log(bytes.toDouble()) / math.log(1024)).floor(),
+        units.length - 1);
     return '${(bytes / math.pow(1024, digitGroups)).toStringAsFixed(2)} ${units[digitGroups]}';
   }
 

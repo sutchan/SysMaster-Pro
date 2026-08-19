@@ -2,6 +2,31 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.7.1] - 2026-08-19
+
+### 安全 (security)
+- 修复高危：`system_cleaner_optimizer.dart` 的注册表清理与启动项优化由「通配 `-like "*Temp*"` + 永久删除」改为**只读扫描并记录**，消除误删第三方软件含 Temp 配置键/启动项的数据丢失风险
+- 删除路径安全加固：`disk_space_analyzer.dart` 的 `deleteFile`/`deleteDirectory` 增加 `CommandExecutor.isPathSafe` 校验，拒绝相对路径/`..`/`~`
+
+### 修复 (fix)
+- 修复严重 bug：`ScheduledTaskService.createTask` 先 `_tasks.add` 后 `_loadFromStorage()` 导致新建任务被清空（改为先加载后添加，与 update/delete 一致）
+- 修复 `CDriveCleanerService.close()` 误销毁全局 `LogManager` 单例，清空整个应用日志的问题
+- 修复 `PerformanceMonitorProvider.dispose()` 调用不存在的 `PerformanceMonitor.close()`（编译错误风险）
+- 修复 PDF 报告：`generatePdfReport` 由纯文本写入改为构造合法 PDF 1.4 文档，可被 PDF 阅读器打开
+- 修复 `network_monitor.dart` `stopSpeedMonitoring` 未 `close()` StreamController 的资源泄漏
+- 修复 `_formatBytes` 超大数值导致单位数组越界崩溃（system_cleanup/system_info screen）
+- `system_cleaner_optimizer.cleanJunkFiles` 存在错误时不再误报 `success: true`
+- `settings_provider.updateSettings/resetSettings` 持久化失败时回滚内存设置，保证内存与磁盘一致
+
+### 重构 (refactor)
+- 移除 `PerformanceMonitorProvider` 对单例 `close()` 的错误调用
+- `maintenance_task_manager.dart`、`process_manager.dart` 的 `print` 日志统一为 `debugPrint`
+
+### 对齐 (align)
+- 10 个 screen 根 Scaffold key 对齐 openspec id：`screen-monitoring`/`screen-memory`/`screen-disk`/`screen-system-clean`/`screen-optimize`/`screen-process`/`screen-startup`/`screen-network`/`screen-maintenance`/`screen-logs`
+
+---
+
 ## [1.7.0] - 2026-08-19
 
 ### 功能 (feat)

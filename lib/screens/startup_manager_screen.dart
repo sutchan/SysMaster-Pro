@@ -1,4 +1,4 @@
-﻿// lib/screens/startup_manager_screen.dart v1.6.3
+﻿// lib/screens/startup_manager_screen.dart v1.7.1
 import 'package:flutter/material.dart';
 import '../modules/system_optimizer.dart';
 import '../models/system_optimization.dart';
@@ -45,7 +45,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: const Key('screen-startup-manager'),
+      key: const Key('screen-startup'),
       appBar: AppBar(
         title: const Text('启动管理'),
         actions: [

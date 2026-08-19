@@ -1,4 +1,4 @@
-﻿// lib/screens/memory_optimizer_screen.dart v1.6.3
+﻿// lib/screens/memory_optimizer_screen.dart v1.7.1
 
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
@@ -53,7 +53,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return Scaffold(
-      key: const Key('screen-memory-optimizer'),
+      key: const Key('screen-memory'),
       appBar: AppBar(
         title: Text(loc.memoryOptimizer),
         actions: [

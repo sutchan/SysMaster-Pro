@@ -36,8 +36,8 @@ SysMaster-Pro 是一个专门用于 Windows 系统的专业性能和代码优化
 │   ├── utils/        # 工具类
 │   └── widgets/      # 通用组件
 ├── openspec/         # 项目规范文档
-├── scripts/          # 运维脚本
-└── test/             # 测试代码
+├── prototype/        # 可交互原型
+└── web/              # Web 平台支持
 ```
 
 ### 目录使用规则

@@ -1,4 +1,4 @@
-﻿// lib/modules/network_monitor.dart v1.6.3
+﻿// lib/modules/network_monitor.dart v1.7.1
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -523,7 +523,12 @@ class NetworkMonitorService {
 
   // 停止实时网络速度监控
   void stopSpeedMonitoring(Stream<NetworkSpeed> stream) {
-    _speedControllers.removeWhere((controller) => controller.stream == stream);
+    // 移除并关闭对应控制器，避免 StreamController 资源泄漏
+    _speedControllers.removeWhere((controller) {
+      final isMatch = controller.stream == stream;
+      if (isMatch) controller.close();
+      return isMatch;
+    });
     // 如果没有控制器了，则停止定时器
     if (_speedControllers.isEmpty) {
       _speedTimer?.cancel();

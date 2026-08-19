@@ -1,4 +1,4 @@
-﻿// lib/screens/system_cleanup_screen.dart v1.6.3
+﻿// lib/screens/system_cleanup_screen.dart v1.7.1
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -187,7 +187,10 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
 
     const k = 1024;
     final units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    final i = (math.log(bytes.abs().toDouble()) / math.log(k)).floor();
+    // 限制单位索引在数组范围内，避免超大数值导致 units[i] 越界崩溃
+    final i = math.min(
+        (math.log(bytes.abs().toDouble()) / math.log(k)).floor(),
+        units.length - 1);
 
     return '${(bytes.abs() / math.pow(k, i)).toStringAsFixed(2)} ${units[i]}';
   }
@@ -582,7 +585,7 @@ class SystemCleanupScreenState extends State<SystemCleanupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: const Key('screen-system-cleanup'),
+      key: const Key('screen-system-clean'),
       appBar: AppBar(
         title: const Text('系统清理'),
         actions: [

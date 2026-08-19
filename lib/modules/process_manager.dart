@@ -1,7 +1,8 @@
-﻿// lib/modules/process_manager.dart v1.6.3
+﻿// lib/modules/process_manager.dart v1.7.1
 
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../models/process/process_models.dart';
 import '../utils/command_executor.dart';
 
@@ -146,7 +147,7 @@ class ProcessManagerService {
       }
     } catch (e) {
       // 处理异常
-      print('获取进程列表失败: $e');
+      debugPrint('获取进程列表失败: $e');
     }
 
     return processList;
@@ -298,7 +299,7 @@ class ProcessManagerService {
         threads: threads,
       );
     } catch (e) {
-      print('获取进程详细信息失败: $e');
+      debugPrint('获取进程详细信息失败: $e');
       // 返回默认值
       return ProcessDetail(
         pid: pid,
@@ -347,7 +348,7 @@ class ProcessManagerService {
       return result.exitCode == 0;
     } catch (e) {
       // 处理异常
-      print('终止进程失败: $e');
+      debugPrint('终止进程失败: $e');
       return false;
     }
   }
@@ -397,7 +398,7 @@ class ProcessManagerService {
       return result.exitCode == 0;
     } catch (e) {
       // 处理异常
-      print('调整进程优先级失败: $e');
+      debugPrint('调整进程优先级失败: $e');
       return false;
     }
   }
@@ -417,7 +418,7 @@ class ProcessManagerService {
 
       return result.exitCode == 0;
     } catch (e) {
-      print('暂停进程失败: $e');
+      debugPrint('暂停进程失败: $e');
       return false;
     }
   }
@@ -434,7 +435,7 @@ class ProcessManagerService {
 
       return result.exitCode == 0;
     } catch (e) {
-      print('恢复进程失败: $e');
+      debugPrint('恢复进程失败: $e');
       return false;
     }
   }
