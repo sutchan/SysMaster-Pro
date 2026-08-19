@@ -28,7 +28,7 @@ SysMaster-Pro 是基于 Flutter 开发的 Windows 系统性能优化工具，提
 
 #### 2.2.1 安装 Flutter SDK
 1. 访问 [Flutter 官网](https://docs.flutter.dev/get-started/install/windows) 下载最新版本的 Flutter SDK
-2. 解压到合适的目录（例如：`C:\src\flutter`）3. 配置环境变量：将 Flutter bin 目录添加到 PATH �?4. 验证安装：运行 `flutter doctor` 命令，确保所有依赖都已安�?#### 2.2.2 安装开发工�?1. **Visual Studio Code**: 安装 Flutter �?Dart 扩展
+2. 解压到合适的目录（例如：`C:\src\flutter`）3. 配置环境变量：将 Flutter bin 目录添加到 PATH 中 4. 验证安装：运行 `flutter doctor` 命令，确保所有依赖都已安装#### 2.2.2 安装开发工具1. **Visual Studio Code**: 安装 Flutter 和 Dart 扩展
 2. **Visual Studio 2022**: 安装 "使用 C++ 的桌面开发 工作负载（用于 Windows 开发）
 3. **Git**: 用于版本控制
 
@@ -50,8 +50,8 @@ SysMaster-Pro 是基于 Flutter 开发的 Windows 系统性能优化工具，提
 
 ### 3.1 目录结构
 ```
-├─ assets/       # 资源目录（icons/images�?├─ docs/         # 文档目录
-├─ lib/          # 主要源代�?�? ├─ main.dart  # 应用入口
+├─ assets/       # 资源目录（icons/images）├─ docs/         # 文档目录
+├─ lib/          # 主要源代码； ├─ main.dart  # 应用入口
 �? ├─ models/    # 数据模型
 �? ├─ modules/   # 功能模块
 �? ├─ pages/     # 页面组件
@@ -108,7 +108,7 @@ docs: 更新用户指南文档
 ## 5. 编码规范
 
 ### 5.1 命名规范
-- **文件**: 小驼峰命名（如：`performanceMonitor.dart`）- **类名**: 大驼峰命名（如：`PerformanceMonitor`）- **函数/方法**: 小驼峰命名，私有方法以下划线开�?- **变量**: 小驼峰命名，常量全大写加下划线（如：`MAX_RETRY_COUNT`�?- **布尔变量**: `is` �?`has` 开头（如：`isEnabled`�?### 5.2 代码风格
+- **文件**: 小驼峰命名（如：`performanceMonitor.dart`）- **类名**: 大驼峰命名（如：`PerformanceMonitor`）- **函数/方法**: 小驼峰命名，私有方法以下划线开头- **变量**: 小驼峰命名，常量全大写加下划线（如：`MAX_RETRY_COUNT`）- **布尔变量**: `is` 或 `has` 开头（如：`isEnabled`）### 5.2 代码风格
 - 2 空格缩进，每行不超过 80 个字符- 大括号 `{` 不单独换行- 类和方法必须添加 Dartdoc 注释
 - 注释语言使用中文，简洁明了- 导入顺序：标准库、第三方库、本地库，按字母排序### 5.3 Flutter 特有规范
 - 优先使用 StatelessWidget，单个 Widget 不超过 200 行- 使用 `const` 构造函数优化性能
@@ -146,7 +146,7 @@ flutter build windows --release
 
 ## 8. 常见问题解答
 
-### 8.1 Flutter 开发环境搭建问题**问题**: 运行 `flutter doctor` 时出�?Visual Studio not installed" 错误
+### 8.1 Flutter 开发环境搭建问题**问题**: 运行 `flutter doctor` 时出现Visual Studio not installed" 错误
 **解决方案**: 安装 Visual Studio 2022，并确保安装了 "使用 C++ 的桌面开发 工作负载
 
 ### 8.2 Windows 构建问题

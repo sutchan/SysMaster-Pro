@@ -6,7 +6,7 @@
 
 ## 1. 概述
 
-本文档定义了 SysMaster-Pro 项目�?UI 组件设计规范，确保组件的一致性、可复用性和可维护性�?
+本文档定义了 SysMaster-Pro 项目的 UI 组件设计规范，确保组件的一致性、可复用性和可维护性。
 ## 2. 组件分类
 
 ### 2.1 组件层次
@@ -14,8 +14,8 @@
 | 层次 | 类型 | 说明 | 示例 |
 |------|------|------|------|
 | 原子组件 | 基础组件 | 最小可复用单元 | Button、Text、Icon |
-| 分子组件 | 组合组件 | 由原子组件组�?| Card、Dialog |
-| 页面组件 | 页面级组�?| 完整页面布局 | Dashboard、Settings |
+| 分子组件 | 组合组件 | 由原子组件组成| Card、Dialog |
+| 页面组件 | 页面级组件| 完整页面布局 | Dashboard、Settings |
 
 ### 2.2 组件目录结构
 
@@ -34,24 +34,24 @@ lib/widgets/
 ### 3.1 文件命名
 
 - 使用小驼峰命名法：`card_widget.dart`
-- �?`_widget.dart` 结尾
+- 以 `_widget.dart` 结尾
 
-### 3.2 类命�?
+### 3.2 类命名
 - 使用大驼峰命名法：`CardWidget`
-- �?`Widget` 结尾
+- 以 `Widget` 结尾
 
-### 3.3 组件属性命�?
+### 3.3 组件属性命名
 - 使用小驼峰命名法
-- 布尔属性以 `is` �?`has` 开头：`isEnabled`、`hasBorder`
+- 布尔属性以 `is` 或 `has` 开头：`isEnabled`、`hasBorder`
 
 ## 4. 组件设计原则
 
 ### 4.1 单一职责
 
-每个组件只负责一个功能或展示一个信息单元�?
-### 4.2 可复用�?
-组件应设计为通用组件，可在多个场景中复用�?
-### 4.3 可配置�?
+每个组件只负责一个功能或展示一个信息单元。
+### 4.2 可复用性
+组件应设计为通用组件，可在多个场景中复用。
+### 4.3 可配置性
 通过参数配置组件行为和外观：
 
 ```dart
@@ -85,8 +85,8 @@ class CardWidget extends StatelessWidget {
 }
 ```
 
-### 4.4 响应式设�?
-组件应适配不同屏幕尺寸�?
+### 4.4 响应式设计
+组件应适配不同屏幕尺寸。
 ```dart
 LayoutBuilder(
   builder: (context, constraints) {
@@ -101,7 +101,7 @@ LayoutBuilder(
 
 ### 4.5 主题支持
 
-使用 `Theme.of(context)` 获取主题颜色�?
+使用 `Theme.of(context)` 获取主题颜色。
 ```dart
 Text(
   '标题',
@@ -115,10 +115,10 @@ Text(
 
 ```dart
 /// 卡片组件
-/// 用于展示信息卡片，支持自定义阴影、圆角和背景�?class CardWidget extends StatelessWidget {
-  // 属性定�?  final Widget child;
+/// 用于展示信息卡片，支持自定义阴影、圆角和背景。class CardWidget extends StatelessWidget {
+  // 属性定义  final Widget child;
   
-  // 构造函�?  const CardWidget({super.key, required this.child});
+  // 构造函数  const CardWidget({super.key, required this.child});
   
   // 构建方法
   @override
@@ -141,7 +141,7 @@ test/widgets/
 
 ### 5.3 组件文档
 
-组件应包�?Dartdoc 注释�?
+组件应包含 Dartdoc 注释。
 ```dart
 /// 自定义应用栏组件
 /// 
@@ -192,7 +192,7 @@ class MainLayout extends StatelessWidget {
 
 ### 6.2 响应式布局
 
-使用 `LayoutBuilder` �?`MediaQuery` 实现响应式设计：
+使用 `LayoutBuilder` 和 `MediaQuery` 实现响应式设计：
 
 ```dart
 double screenWidth = MediaQuery.of(context).size.width;
@@ -203,22 +203,22 @@ double screenHeight = MediaQuery.of(context).size.height;
 
 ### 7.1 颜色规范
 
-| 颜色类型 | 用�?| 获取方式 |
+| 颜色类型 | 用途| 获取方式 |
 |----------|------|----------|
-| Primary | 主色�?| `Theme.of(context).primaryColor` |
-| Secondary | 辅助�?| `Theme.of(context).colorScheme.secondary` |
-| Background | 背景�?| `Theme.of(context).scaffoldBackgroundColor` |
-| Card | 卡片�?| `Theme.of(context).cardColor` |
-| Text | 文本�?| `Theme.of(context).textTheme.bodyLarge?.color` |
+| Primary | 主色调| `Theme.of(context).primaryColor` |
+| Secondary | 辅助色| `Theme.of(context).colorScheme.secondary` |
+| Background | 背景色| `Theme.of(context).scaffoldBackgroundColor` |
+| Card | 卡片色| `Theme.of(context).cardColor` |
+| Text | 文本色| `Theme.of(context).textTheme.bodyLarge?.color` |
 
 ### 7.2 间距规范
 
-| 间距大小 | 用�?| �?|
+| 间距大小 | 用途 | 示例|
 |----------|------|-----|
 | xs | 微小间距 | 4px |
-| sm | 小间�?| 8px |
+| sm | 小间距| 8px |
 | md | 中等间距 | 16px |
-| lg | 大间�?| 24px |
+| lg | 大间距| 24px |
 | xl | 特大间距 | 32px |
 
 ```dart
@@ -228,19 +228,19 @@ const EdgeInsets.symmetric(horizontal: 16, vertical: 8);  // 水平中等，垂�
 
 ### 7.3 字体规范
 
-| 字体大小 | 用�?| �?|
+| 字体大小 | 用途 | 示例|
 |----------|------|-----|
-| displayLarge | 大标�?| 57px |
-| displayMedium | 中标�?| 45px |
+| displayLarge | 大标题| 57px |
+| displayMedium | 中标题| 45px |
 | headlineLarge | 标题 | 32px |
-| titleLarge | 小标�?| 22px |
+| titleLarge | 小标题| 22px |
 | bodyLarge | 正文 | 16px |
 | bodyMedium | 中等文本 | 14px |
-| bodySmall | 小文�?| 12px |
+| bodySmall | 小文本| 12px |
 
 ## 8. 交互规范
 
-### 8.1 按钮状�?
+### 8.1 按钮状态
 ```dart
 ElevatedButton(
   onPressed: isEnabled ? _onPressed : null,
@@ -253,7 +253,7 @@ ElevatedButton(
 )
 ```
 
-### 8.2 加载状�?
+### 8.2 加载状态
 ```dart
 if (isLoading) {
   return const CircularProgressIndicator();
@@ -261,7 +261,7 @@ if (isLoading) {
 return const Text('内容');
 ```
 
-### 8.3 错误状�?
+### 8.3 错误状态
 ```dart
 if (hasError) {
   return ErrorWidget(error);
@@ -273,12 +273,12 @@ return const Text('内容');
 
 ### 9.1 图表类型
 
-| 类型 | 用�?| �?|
+| 类型 | 用途 | 示例|
 |------|------|-----|
-| 折线�?| 趋势展示 | fl_chart |
-| 柱状�?| 对比展示 | fl_chart |
-| 环形�?| 占比展示 | fl_chart |
-| 仪表�?| 数值展�?| syncfusion_flutter_gauge |
+| 折线图| 趋势展示 | fl_chart |
+| 柱状图| 对比展示 | fl_chart |
+| 环形图| 占比展示 | fl_chart |
+| 仪表盘| 数值展示| syncfusion_flutter_gauge |
 
 ### 9.2 图表配置
 
@@ -306,7 +306,7 @@ LineChart(
 
 ### 10.1 动画类型
 
-| 类型 | 用�?| 示例 |
+| 类型 | 用途 | 示例 |
 |------|------|------|
 | FadeTransition | 淡入淡出 | 页面切换 |
 | SlideTransition | 滑动 | 侧边栏展开 |
@@ -317,7 +317,7 @@ LineChart(
 
 | 场景 | 时长 |
 |------|------|
-| 快速过�?| 150ms |
+| 快速过渡| 150ms |
 | 标准过渡 | 200-300ms |
 | 复杂动画 | 500ms |
 
@@ -328,8 +328,8 @@ AnimatedContainer(
 )
 ```
 
-## 11. 无障碍规�?
-### 11.1 语义化标�?
+## 11. 无障碍规范
+### 11.1 语义化标签
 ```dart
 Semantics(
   label: '设置按钮',
@@ -354,7 +354,7 @@ FocusScope(
 )
 ```
 
-## 12. 最佳实�?
+## 12. 最佳实践
 ### 12.1 组件拆分
 
 将复杂组件拆分为小的可复用组件：
@@ -367,7 +367,7 @@ class DashboardCard extends StatelessWidget {
     return CardWidget(
       child: Column(
         children: [
-          const ChartTitle(),  // 提取为独立组�?          const PerformanceChart(),  // 提取为独立组�?          const ChartLegend(),  // 提取为独立组�?        ],
+          const ChartTitle(),  // 提取为独立组件          const PerformanceChart(),  // 提取为独立组件          const ChartLegend(),  // 提取为独立组件        ],
       ),
     );
   }
@@ -376,8 +376,8 @@ class DashboardCard extends StatelessWidget {
 
 ### 12.2 避免嵌套过深
 
-控制 Widget 嵌套层数，保持代码可读性�?
-### 12.3 使用 const 构造函�?
+控制 Widget 嵌套层数，保持代码可读性。
+### 12.3 使用 const 构造函数
 ```dart
 // 正确
 const CardWidget(child: Text('内容'));
@@ -405,6 +405,6 @@ void main() {
 
 ## 13. 版本历史
 
-| 版本�?| 更新日期 | 更新内容 | 作�?|
+| 版本号 | 更新日期 | 更新内容 | 作者 |
 |--------|----------|----------|------|
-| 1.0.0 | 2026-05-21 | 初始版本，定�?UI 组件设计规范 | Sut |
+| 1.0.0 | 2026-05-21 | 初始版本，定义 UI 组件设计规范 | Sut |
