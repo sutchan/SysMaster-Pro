@@ -271,6 +271,8 @@ class ProcessManagerProvider extends ChangeNotifier {
       }
     } catch (e, stackTrace) {
       _errorMessage = '分析进程失败';
+      // 失败时清空陈旧详情，避免界面显示上一次成功分析的残留数据
+      _processDetail = null;
       unawaited(_logManager.logError(
         'analyzeProcess failed',
         'ProcessManagerProvider',

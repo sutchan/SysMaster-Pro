@@ -303,8 +303,54 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       },
     ),
     ),
-    if (provider.processDetail != null) _buildDetailPanel(provider),
+    if (provider.processDetail != null)
+      _buildDetailPanel(provider)
+    else if (provider.isAnalyzing)
+      _buildDetailPlaceholder()
+    else if (provider.errorMessage.isNotEmpty)
+      _buildDetailError(provider.errorMessage),
     ]);
+  }
+
+  // 分析进程进行中的轻量占位（进程风险分析 Requirement）
+  Widget _buildDetailPlaceholder() {
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: SysCard(
+        padding: EdgeInsets.all(16),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 10),
+            Text('正在分析进程风险…', style: TextStyle(fontSize: 13)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 分析进程失败的提示（状态建模：错误态不携带陈旧数据）
+  Widget _buildDetailError(String message) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: SysCard(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline,
+                size: 18, color: Theme.of(context).colorScheme.error),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(message, style: const TextStyle(fontSize: 13)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   SysBadgeVariant _riskBadgeVariant(RiskLevel level) {

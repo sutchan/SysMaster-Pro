@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 交互逻辑 (Interactions)
-   path: prototype/js/interactions.js  v1.7.2
+   path: prototype/js/interactions.js  v1.7.3
    confirm 对话框 / 命令面板 / 手风琴 / 清理级别选择 /
    仪表盘时间范围 / 热力图与内存条等动态渲染
    ============================================================ */
@@ -166,6 +166,53 @@ function initDashboardRangeTabs() {
   });
 }
 
+// --------- 进程管理：排序 / 导出 ---------
+let logFilterLevel = 'all'; // 'all' | 'info' | 'success' | 'warning' | 'error'
+
+function initProcessToolbar() {
+  const sortBtn = document.getElementById('processSortBtn');
+  if (sortBtn) sortBtn.addEventListener('click', () => { if (window.toggleSort) toggleSort('cpu'); });
+  const exportBtn = document.getElementById('processExportBtn');
+  if (exportBtn) exportBtn.addEventListener('click', () => { if (window.exportProcessTable) exportProcessTable(); });
+  // 表头点击排序
+  document.querySelectorAll('#processTable th[data-sort]').forEach(th => {
+    th.style.cursor = 'pointer';
+    th.addEventListener('click', () => { if (window.toggleSort) toggleSort(th.dataset.sort); });
+  });
+}
+
+// --------- 日志管理：按级别过滤 ---------
+function filterLogs(level) {
+  logFilterLevel = level || 'all';
+  const body = document.getElementById('logBody');
+  if (!body) return;
+  body.innerHTML = '';
+  MOCK_LOGS.filter(l => logFilterLevel === 'all' || l[0] === logFilterLevel).forEach(l => {
+    const logIcon = { info: 'info', success: 'check-circle-2', warning: 'alert-triangle', error: 'octagon-alert' }[l[0]] || 'info';
+    const logColor = { info: 'info', success: 'success', warning: 'warning', error: 'destructive' }[l[0]] || 'primary';
+    const el = document.createElement('div');
+    el.className = 'flex items-start gap-3 px-5 py-3 hover:bg-accent/40 transition-colors';
+    el.innerHTML = '<i data-lucide="' + logIcon + '" style="width:16px;height:16px;color:hsl(var(--' + logColor + ')); margin-top:3px; flex-shrink:0;"></i>' +
+      '<span class="font-mono text-xs text-muted-foreground min-w-[70px]">' + l[1] + '</span>' +
+      '<span class="badge badge-' + logColor + '" style="margin-right:8px; white-space:nowrap;">' + l[0].toUpperCase() + '</span>' +
+      '<span class="badge badge-default hidden md:inline-flex" style="margin-right:8px;">' + l[3] + '</span>' +
+      '<span class="text-sm flex-1">' + l[2] + '</span>';
+    body.appendChild(el);
+  });
+  if (window.lucide) lucide.createIcons();
+}
+window.filterLogs = filterLogs;
+
+function initLogFilterTabs() {
+  document.querySelectorAll('#logFilterTabs .tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('#logFilterTabs .tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      filterLogs(t.dataset.filter);
+    });
+  });
+}
+
 // 初始化所有交互
 function initInteractions() {
   renderCpuHeatmap();
@@ -176,4 +223,6 @@ function initInteractions() {
   renderOptimizeCards();
   initAccordions();
   initDashboardRangeTabs();
+  initProcessToolbar();
+  initLogFilterTabs();
 }

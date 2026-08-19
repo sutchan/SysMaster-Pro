@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 表格与列表渲染 (Tables & Lists)
-   path: prototype/js/tables.js  v1.7.2
+   path: prototype/js/tables.js  v1.7.3
    负责把 data.js 中的演示数据填充到各 DOM 容器
    ============================================================ */
 'use strict';
@@ -20,14 +20,17 @@ function renderTopProcesses() {
   });
 }
 
-// 进程管理表
+// 进程管理表（含排序状态与排序指示符）
+let processSort = { col: null, dir: 1 }; // dir: 1 升序, -1 降序
+const PROCESS_SORT_KEYS = { pid: 'pid', name: 'name', user: 'user', cpu: 'cpu', mem: 'mem', disk: 'disk', net: 'net', pri: 'pri' };
+
 function renderProcessTable() {
   const body = document.getElementById('processBody');
   const tot = document.getElementById('processTotalCount');
   if (tot) tot.textContent = MOCK_PROCESSES.length;
   if (!body) return;
   const priBadge = p => p === 'High' ? 'badge-warning' : p === 'BelowNormal' ? 'badge-default' : 'badge-default';
-  MOCK_PROCESSES.forEach(p => {
+  getSortedProcesses().forEach(p => {
     const tr = document.createElement('tr');
     tr.innerHTML = '<td><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-md grid place-items-center bg-primary/10 text-primary"><i data-lucide="' + p.icon + '" style="width:14px;height:14px;"></i></div><div><div class="text-sm font-medium">' + p.name + '</div><div class="text-[11px] text-muted-foreground">' + p.user + '</div></div></div></td>' +
       '<td class="text-right text-sm">' + p.cpu.toFixed(1) + '%</td>' +
@@ -39,7 +42,65 @@ function renderProcessTable() {
       '<td class="text-right"><div class="flex gap-1 justify-end"><button class="btn btn-ghost btn-sm focus-ring" onclick="toast(\'已打开 ' + p.name + ' 的详情\')"><i data-lucide="info" style="width:12px;height:12px;"></i></button><button class="btn btn-destructive btn-sm focus-ring" onclick="confirmKill(' + p.pid + ', \'' + p.name + '\')"><i data-lucide="octagon-x" style="width:12px;height:12px;"></i></button></div></td>';
     body.appendChild(tr);
   });
+  renderSortIndicators();
 }
+
+// 按当前排序状态返回进程列表
+function getSortedProcesses() {
+  const list = MOCK_PROCESSES.slice();
+  if (processSort.col && PROCESS_SORT_KEYS[processSort.col]) {
+    const key = PROCESS_SORT_KEYS[processSort.col];
+    list.sort((a, b) => {
+      const av = a[key], bv = b[key];
+      if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * processSort.dir;
+      return String(av).localeCompare(String(bv), 'zh') * processSort.dir;
+    });
+  }
+  return list;
+}
+
+// 切换排序：再次点击同列则反向
+function toggleSort(col) {
+  if (!PROCESS_SORT_KEYS[col]) return;
+  if (processSort.col === col) processSort.dir *= -1;
+  else { processSort.col = col; processSort.dir = 1; }
+  renderProcessTable();
+  toast('已按 ' + col.toUpperCase() + (processSort.dir === 1 ? ' 升序' : ' 降序') + ' 排列');
+}
+
+// 渲染表头排序指示符 (▲/▼)
+function renderSortIndicators() {
+  document.querySelectorAll('#processTable th[data-sort]').forEach(th => {
+    const col = th.dataset.sort;
+    const label = th.querySelector('.th-label');
+    const base = label ? label.textContent : th.textContent.replace(/[ ▲▼]+$/, '').trim();
+    const arrow = processSort.col === col ? (processSort.dir === 1 ? ' ▲' : ' ▼') : '';
+    th.innerHTML = '<span class="th-label">' + base + '</span>' + arrow;
+    th.classList.toggle('sorted', processSort.col === col);
+  });
+}
+
+// 将进程表导出为 CSV 并触发下载
+function exportProcessTable() {
+  const header = ['PID', '名称', '用户', 'CPU%', '内存(MB)', '磁盘(MB/s)', '网络(KB/s)', '优先级'];
+  const lines = [header.join(',')];
+  getSortedProcesses().forEach(p => {
+    lines.push([p.pid, p.name, p.user, p.cpu.toFixed(1), p.mem, p.disk, p.net, p.pri].join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sysmaster-processes.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('已导出进程表 (CSV)');
+}
+window.exportProcessTable = exportProcessTable;
+window.toggleSort = toggleSort;
+window.getSortedProcesses = getSortedProcesses;
 
 // 启动项表
 function renderStartupTable() {

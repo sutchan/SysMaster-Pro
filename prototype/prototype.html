@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="SysMaster-Pro — 高保真交互原型" />
-  <title>SysMaster-Pro · 高保真原型 v1.7.2</title>
+  <title>SysMaster-Pro · 高保真原型 v1.7.3</title>
 
   <!-- Tailwind (shadcn/ui 默认) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -104,7 +104,7 @@
           <div class="font-semibold text-sm tracking-tight">SysMaster-Pro</div>
           <div class="text-[11px] text-muted-foreground hidden sm:block">Windows 系统优化与性能管理</div>
         </div>
-        <span class="badge badge-primary hidden sm:inline-flex ml-2">v1.7.2</span>
+        <span class="badge badge-primary hidden sm:inline-flex ml-2">v1.7.3</span>
       </div>
 
       <!-- quick search -->
@@ -256,7 +256,7 @@
         </div>
 
         <!-- metrics -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div id="dashboard-metrics-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <!-- CPU -->
           <div class="card p-5 card-hover">
             <div class="flex items-center justify-between">
@@ -384,7 +384,7 @@
         <!-- lower grid: processes + disk + alerts -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <!-- top processes -->
-          <div class="card p-5 lg:col-span-2">
+          <div id="top-processes-card" class="card p-5 lg:col-span-2">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="binary" style="width:16px;height:16px;color:hsl(var(--primary));"></i>资源占用排行（Top 进程）</h3>
               <button class="btn btn-ghost btn-sm focus-ring" onclick="showScreen('process')">查看全部 <i data-lucide="chevron-right" style="width:14px;height:14px;"></i></button>
@@ -407,7 +407,7 @@
           </div>
 
           <!-- alerts / events -->
-          <div class="card p-5">
+          <div id="alerts-card" class="card p-5">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="bell-ring" style="width:16px;height:16px;color:hsl(var(--primary));"></i>事件与告警</h3>
               <span class="badge badge-warning">3 待处理</span>
@@ -748,7 +748,8 @@
             <input id="processSearch" class="input pl-9" placeholder="按名称 / PID 搜索进程…" />
           </div>
           <select class="input" style="width:auto; max-width:200px;"><option>全部用户</option><option>SYSTEM</option><option>Liam Chen</option></select>
-          <button class="btn btn-outline btn-sm focus-ring"><i data-lucide="arrow-up-down" style="width:14px;height:14px;"></i>排序</button>
+          <button id="processSortBtn" class="btn btn-outline btn-sm focus-ring"><i data-lucide="arrow-up-down" style="width:14px;height:14px;"></i>排序 (CPU)</button>
+          <button id="processExportBtn" class="btn btn-outline btn-sm focus-ring"><i data-lucide="download" style="width:14px;height:14px;"></i>导出</button>
           <button class="btn btn-destructive btn-sm focus-ring" onclick="toast('请先在表格中选择进程')"><i data-lucide="octagon-x" style="width:14px;height:14px;"></i>结束进程</button>
         </div>
 
@@ -757,13 +758,13 @@
             <table class="table" id="processTable">
               <thead>
                 <tr>
-                  <th class="w-[38%]">进程</th>
-                  <th class="text-right">CPU</th>
-                  <th class="text-right">内存</th>
-                  <th class="text-right hidden md:table-cell">磁盘</th>
-                  <th class="text-right hidden md:table-cell">网络</th>
-                  <th class="text-right hidden lg:table-cell">优先级</th>
-                  <th class="text-right">PID</th>
+                  <th class="w-[38%]" data-sort="name">进程</th>
+                  <th class="text-right" data-sort="cpu">CPU</th>
+                  <th class="text-right" data-sort="mem">内存</th>
+                  <th class="text-right hidden md:table-cell" data-sort="disk">磁盘</th>
+                  <th class="text-right hidden md:table-cell" data-sort="net">网络</th>
+                  <th class="text-right hidden lg:table-cell" data-sort="pri">优先级</th>
+                  <th class="text-right" data-sort="pid">PID</th>
                   <th class="text-right">操作</th>
                 </tr>
               </thead>
@@ -910,8 +911,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex gap-1 p-1 bg-muted rounded-lg">
-            <div class="tab active">全部</div><div class="tab">信息</div><div class="tab">警告</div><div class="tab">错误</div>
+          <div id="logFilterTabs" class="flex gap-1 p-1 bg-muted rounded-lg">
+            <div class="tab active" data-filter="all">全部</div>
+            <div class="tab" data-filter="info">信息</div>
+            <div class="tab" data-filter="success">成功</div>
+            <div class="tab" data-filter="warning">警告</div>
+            <div class="tab" data-filter="error">错误</div>
           </div>
           <div class="relative flex-1 min-w-0">
             <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" style="width:14px;height:14px;"></i>
@@ -1099,7 +1104,7 @@
 
       <!-- ============================ FOOTER ============================ -->
       <footer class="mt-10 pt-6 border-t border-border text-xs text-muted-foreground flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-        <div>© 2026 SysMaster-Pro · 高保真原型 v1.7.2 · 仅供产品评审</div>
+        <div>© 2026 SysMaster-Pro · 高保真原型 v1.7.3 · 仅供产品评审</div>
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>
