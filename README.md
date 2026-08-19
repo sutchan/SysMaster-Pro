@@ -1,7 +1,7 @@
 # SysMaster-Pro
 
 **最后更新**: 2026-08-19
-**版本**: v1.7.0
+**版本**: v1.7.1
 **状态**: 稳定版
 **许可证**: MIT
 **支持语言**: 11 种界面语言（英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语；其中中文繁体当前复用简体翻译资源）
@@ -79,7 +79,7 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供全面
 
 ### 运行应用
 
-1. 从 [GitHub Releases](https://github.com/sutchan/SysMaster-Pro/releases) 下载最新版本
+1. 从 [GitHub Releases](https://github.com/Tanox/SysMaster-Pro/releases) 下载最新版本
 2. 解压到任意目录
 3. 双击 `SysMaster-Pro.exe` 运行
 
@@ -94,7 +94,7 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供全面
 
 ```bash
 # 1. 克隆项目
-git clone https://github.com/sutchan/SysMaster-Pro.git
+git clone https://github.com/Tanox/SysMaster-Pro.git
 cd SysMaster-Pro
 
 # 2. 安装依赖
@@ -170,8 +170,8 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 
 ## 反馈与支持
 
-- 问题反馈: [GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)
-- 项目地址: [GitHub](https://github.com/sutchan/SysMaster-Pro)
+- 问题反馈: [GitHub Issues](https://github.com/Tanox/SysMaster-Pro/issues)
+- 项目地址: [GitHub](https://github.com/Tanox/SysMaster-Pro)
 
 ---
 

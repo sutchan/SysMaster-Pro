@@ -1,10 +1,10 @@
 ﻿
 # 安装部署文档
 
-**文档版本**: 1.5.0
+**文档版本**: 1.7.0
 **更新日期**: 2026-08-10
 **作者**: Sut
-**对应应用版本**: 1.5.0
+**对应应用版本**: 1.7.0
 
 ## 1. 安装部署文档概述
 
@@ -239,9 +239,9 @@ sysmaster_pro_setup.exe /S /D=C:\Program Files\SysMaster-Pro
 
 ### 11.1 联系方式
 
-- **GitHub Issues**: [https://github.com/sutchan/SysMaster-Pro/issues](https://github.com/sutchan/SysMaster-Pro/issues)
+- **GitHub Issues**: [https://github.com/Tanox/SysMaster-Pro/issues](https://github.com/Tanox/SysMaster-Pro/issues)
 - **电子邮箱**: sut@example.com
-- **项目主页**: [https://github.com/sutchan/SysMaster-Pro](https://github.com/sutchan/SysMaster-Pro)
+- **项目主页**: [https://github.com/Tanox/SysMaster-Pro](https://github.com/Tanox/SysMaster-Pro)
 
 ### 11.2 支持范围
 
@@ -263,5 +263,5 @@ SysMaster-Pro 使用 MIT 许可协议，详细信息请参考项目根目录下�
 
 如有任何问题或建议，请联系项目维护者：
 
-- GitHub: [https://github.com/sutchan](https://github.com/sutchan)
+- GitHub: [https://github.com/Tanox](https://github.com/Tanox)
 - 邮箱: sut@example.com

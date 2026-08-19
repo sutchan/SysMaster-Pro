@@ -13,7 +13,7 @@
 
 如果您发现安全漏洞，请 **不要** 创建公开的 Issue。请通过私有方式报告：
 
-- 私信维护者：**[sutchan](https://github.com/sutchan)**
+- 私信维护者：**[Tanox](https://github.com/Tanox)**
 - 或发送邮件至维护者邮箱，主题请注明 `[SECURITY]`
 
 ### 报告时应包含
@@ -40,7 +40,7 @@ SysMaster-Pro 作为系统性能优化工具，涉及系统级操作，特此强
 
 ### 对使用者
 
-- 仅从官方 [GitHub Releases](https://github.com/sutchan/SysMaster-Pro/releases) 下载软件，勿使用来源不明的二进制
+- 仅从官方 [GitHub Releases](https://github.com/Tanox/SysMaster-Pro/releases) 下载软件，勿使用来源不明的二进制
 - 结束进程、清理文件等操作请谨慎，仅处理确认安全的项目
 - 文件清理采用**软删除**（移入回收站），可恢复；如需彻底清除请手动清空回收站
 

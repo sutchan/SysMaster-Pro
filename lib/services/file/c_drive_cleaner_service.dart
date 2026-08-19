@@ -1,4 +1,4 @@
-﻿// lib/services/file/c_drive_cleaner_service.dart v1.6.3
+﻿// lib/services/file/c_drive_cleaner_service.dart v1.7.1
 import 'dart:async';
 import 'dart:io';
 import '../../models/system_cleanup.dart';
@@ -498,8 +498,10 @@ class CDriveCleanerService {
   }
   
   // 关闭服务
+  // 注意：_logManager 是全局单例（LogManager() 返回同一实例），此处不能调用
+  // dispose()，否则会清空整个应用的日志并破坏全局日志系统。本服务无独立持有的
+  // Stream/Timer 资源，close() 仅作为生命周期占位。
   void close() {
-    // 清理资源
-    _logManager.dispose();
+    // 本服务不持有需单独释放的独占资源，保留 close() 以符合既有生命周期约定。
   }
 }

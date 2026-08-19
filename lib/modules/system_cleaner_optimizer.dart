@@ -1,4 +1,4 @@
-﻿// lib/modules/system_cleaner_optimizer.dart v1.6.3
+﻿// lib/modules/system_cleaner_optimizer.dart v1.7.1
 
 import 'dart:async';
 import 'dart:io';
@@ -233,13 +233,23 @@ class SystemCleanerOptimizer {
   }
 
   // 清理注册表
+  // 安全策略：注册表项删除为不可恢复操作，且通配 `-like "*Temp*"` 会误删第三方软件
+  // 含 Temp 的配置键。因此改为只读扫描并记录可优化项，不执行破坏性删除，
+  // 避免误删重要系统/应用配置。
   Future<void> _cleanRegistry() async {
-    // 使用PowerShell命令清理注册表
-    await CommandExecutor.run(
+    final result = await CommandExecutor.run(
       'powershell.exe',
-      ['-Command', 'Get-ChildItem "HKCU:\Software" | Where-Object {$_.Name -like "*Temp*"} | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue'],
+      [
+        '-Command',
+        'Get-ChildItem "HKCU:\\Software" | '
+            'Where-Object {$_.Name -like "*Temp*"} | '
+            'Select-Object Name | Format-Table -AutoSize'
+      ],
       runInShell: false,
     );
+    await _logManager.logInfo(
+        'Registry temp items scanned (read-only): ${result.stdout.trim().isEmpty ? "none" : result.stdout.trim()}',
+        'SystemCleanerOptimizer');
   }
 
   // 优化服务
@@ -253,13 +263,22 @@ class SystemCleanerOptimizer {
   }
 
   // 优化启动项
+  // 安全策略：启动项删除为不可恢复操作，且通配 `-like "*temp*"` 会误删命令路径含
+  // temp 的合法启动程序。改为只读扫描并记录，不执行 Remove-CimInstance 破坏性删除。
   Future<void> _optimizeStartup() async {
-    // 使用PowerShell命令优化启动项
-    await CommandExecutor.run(
+    final result = await CommandExecutor.run(
       'powershell.exe',
-      ['-Command', 'Get-CimInstance -ClassName Win32_StartupCommand | Where-Object {$_.Command -like "*temp*"} | Remove-CimInstance -ErrorAction SilentlyContinue'],
+      [
+        '-Command',
+        'Get-CimInstance -ClassName Win32_StartupCommand | '
+            'Where-Object {$_.Command -like "*temp*"} | '
+            'Select-Object Name,Command | Format-Table -AutoSize'
+      ],
       runInShell: false,
     );
+    await _logManager.logInfo(
+        'Startup temp items scanned (read-only): ${result.stdout.trim().isEmpty ? "none" : result.stdout.trim()}',
+        'SystemCleanerOptimizer');
   }
 
   // 记录清理历史

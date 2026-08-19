@@ -1,4 +1,4 @@
-﻿// lib/providers/performance_monitor_provider.dart v1.6.3
+﻿// lib/providers/performance_monitor_provider.dart v1.7.1
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../modules/performance_monitor.dart';
@@ -86,7 +86,8 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   @override
   void dispose() {
     stopMonitoring();
-    _monitor.close();
+    // 注意：_monitor 是全局单例且其 StreamController 为 final 字段，不能 close()。
+    // 取消订阅/定时器由 stopMonitoring() 完成，避免销毁共享单例导致重建后 Bad state。
     super.dispose();
   }
 }

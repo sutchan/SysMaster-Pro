@@ -8,7 +8,7 @@
 
 在提问之前，请先尝试以下步骤：
 
-- 确认你使用的是最新版本（从 [Releases](https://github.com/sutchan/SysMaster-Pro/releases) 获取）
+- 确认你使用的是最新版本（从 [Releases](https://github.com/Tanox/SysMaster-Pro/releases) 获取）
 - 阅读 [README](../README.md) 了解基本用法
 - 查看 [docs/](docs/) 目录下的文档
 - 查看 [CHANGELOG](../CHANGELOG.md) 了解版本变更
@@ -19,7 +19,7 @@
 
 ### 报告 Bug / 请求功能
 
-- 使用 **[GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)** 提交
+- 使用 **[GitHub Issues](https://github.com/Tanox/SysMaster-Pro/issues)** 提交
 - 提交前请搜索是否已有相同问题，避免重复
 - Bug 报告请包含：操作系统/Flutter 版本、复现步骤、期望与实际问题、日志或截图
 
@@ -31,7 +31,7 @@
 
 ## 社区与交流
 
-- 项目主页：[GitHub](https://github.com/sutchan/SysMaster-Pro)
+- 项目主页：[GitHub](https://github.com/Tanox/SysMaster-Pro)
 
 ---
 

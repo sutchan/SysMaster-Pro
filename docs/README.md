@@ -1,158 +1,158 @@
-﻿# SysMaster-Pro OpenSpec 鎸囧崡
+# SysMaster-Pro OpenSpec 指南
 
-**鏂囨。鐗堟湰**: 1.6.6
-**鏇存柊鏃ユ湡**: 2026-08-19
-**浣滆€?*: Sut
-**瀵瑰簲搴旂敤鐗堟湰**: 1.6.6
+**文档版本**: 1.7.0
+**更新日期**: 2026-08-19
+**作者**: Sut
+**对应应用版本**: 1.7.0
 
-## 1. 椤圭洰绠€浠?
-SysMaster-Pro 鏄竴涓笓娉ㄤ簬 Windows 绯荤粺鐨勪笓涓氭€ц兘鍜屼唬鐮佷紭鍖栧伐鍏凤紝鎻愪緵鎬ц兘鐩戞帶銆佸唴瀛樻竻鐞嗐€佺郴缁熶紭鍖栫瓑鍔熻兘銆傛湰椤圭洰浣跨敤 Flutter 妗嗘灦寮€鍙戯紝鏄竴涓壒鑹查矞鏄庛€佸姛鑳藉叏闈㈢殑绯荤粺浼樺寲宸ュ叿銆?
-### 1.1 涓昏鍔熻兘
+## 1. 项目简�?
+SysMaster-Pro 是一个专注于 Windows 系统的专业性能和代码优化工具，提供性能监控、内存清理、系统优化等功能。本项目使用 Flutter 框架开发，是一个特色鲜明、功能全面的系统优化工具�?
+### 1.1 主要功能
 
-- **鎬ц兘鐩戞帶**: 瀹炴椂鐩戞帶 CPU銆佸唴瀛樸€佺鐩樺拰缃戠粶鎬ц兘
-- **鍐呭瓨娓呯悊**: 鏅鸿兘娓呯悊绯荤粺鍜屽簲鐢ㄧ▼搴忓唴瀛橈紝閲婃斁琚崰鐢ㄧ殑鐗╃悊鍐呭瓨
-- **绯荤粺浼樺寲**: 浼樺寲绯荤粺璁剧疆锛屾彁鍗囩郴缁熷惎鍔ㄥ拰杩愯閫熷害
-- **绯荤粺娓呯悊**: 娓呯悊绯荤粺鍨冨溇鏂囦欢锛岄噴鏀剧鐩樼┖闂?- **杩涚▼绠＄悊**: 绠＄悊鍜岀洃鎺х郴缁熻繘绋嬶紝浼樺寲璧勬簮浣跨敤
-- **绯荤粺缁存姢**: 瀹氭湡鎵ц绯荤粺缁存姢浠诲姟锛屼繚鎸佺郴缁熷仴搴?
-## 2. 涓昏鏂囦欢
+- **性能监控**: 实时监控 CPU、内存、磁盘和网络性能
+- **内存清理**: 智能清理系统和应用程序内存，释放被占用的物理内存
+- **系统优化**: 优化系统设置，提升系统启动和运行速度
+- **系统清理**: 清理系统垃圾文件，释放磁盘空�?- **进程管理**: 管理和监控系统进程，优化资源使用
+- **系统维护**: 定期执行系统维护任务，保持系统健�?
+## 2. 主要文件
 
-- [AGENTS.md](AGENTS.md) - OpenSpec 浣跨敤璇存槑鍜屾寚鍗?- [project.md](project.md) - 椤圭洰瀹氫箟鍜岃鑼?- [CHANGELOG.md](CHANGELOG.md) - 椤圭洰鏇存柊鏃ュ織
+- [AGENTS.md](AGENTS.md) - OpenSpec 使用说明和指�?- [project.md](project.md) - 项目定义和规�?- [CHANGELOG.md](CHANGELOG.md) - 项目更新日志
 
-## 3. 鐩綍缁撴瀯
+## 3. 目录结构
 
-### 3.1 瑙勮寖鏂囦欢
+### 3.1 规范文件
 
-SysMaster-Pro 椤圭洰鏂囨。鏄叧浜?SysMaster-Pro 绯荤粺鐨勫叏闈㈠弬鑰冭祫鏂欙紝鍖呮嫭寮€鍙戞寚鍗椼€佺郴缁熸灦鏋勩€佸姛鑳借鑼冦€佹妧鏈枃妗ｃ€佸畨瑁呴儴缃层€佺敤鎴锋寚鍗椼€佹祴璇曟枃妗ｅ拰杩愮淮鏂囨。绛夈€?
-#### 瑙勮寖鐩綍缁撴瀯
+SysMaster-Pro 项目文档是关�?SysMaster-Pro 系统的全面参考资料，包括开发指南、系统架构、功能规范、技术文档、安装部署、用户指南、测试文档和运维文档等�?
+#### 规范目录结构
 
-- **椤圭洰鎬昏**
-  - [椤圭洰瀹氫箟鍜岃鑼僝(project.md) - 椤圭洰瀹氫箟鍜岃鑼?  - [鎶€鏈爤](tech_stack.md) - 鎶€鏈爤涓庝緷璧栬鏄?  - [鏇存柊鏃ュ織](CHANGELOG.md) - 椤圭洰鏇存柊鏃ュ織
-  - [鏂囨。鏍煎紡瑙勮寖](鏂囨。鏍煎紡瑙勮寖.md) - 鏂囨。缂栧啓鏍煎紡瑙勮寖
+- **项目总览**
+  - [项目定义和规范](project.md) - 项目定义和规�?  - [技术栈](tech_stack.md) - 技术栈与依赖说�?  - [更新日志](CHANGELOG.md) - 项目更新日志
+  - [文档格式规范](文档格式规范.md) - 文档编写格式规范
 
-- **绯荤粺鏋舵瀯**
-  - [绯荤粺鏋舵瀯](architecture/spec.md) - 绯荤粺鏁翠綋鏋舵瀯璁捐
-  - [椤圭洰鏋舵瀯瑙勮寖](椤圭洰鏋舵瀯瑙勮寖.md) - 鏋舵瀯鍒嗗眰瑙勮寖
-  - [妯″潡璇︾粏璁捐瑙勮寖](妯″潡璇︾粏璁捐瑙勮寖.md) - 妯″潡璁捐缁嗗垯
+- **系统架构**
+  - [系统架构](architecture/spec.md) - 系统整体架构设计
+  - [项目架构规范](项目架构规范.md) - 架构分层规范
+  - [模块详细设计规范](模块详细设计规范.md) - 模块设计细则
 
-- **寮€鍙戞枃妗?*
-  - [寮€鍙戞寚鍗梋(development/spec.md) - 寮€鍙戞祦绋嬪拰瑙勮寖
-  - [寮€鍙戣鑼僝(development/寮€鍙戣鑼?md) - 缂栫爜涓庡崗浣滆鑼?  - [UI 瑙勮寖](development/ui_specification.md) - 鐢ㄦ埛鐣岄潰璁捐瑙勮寖
-  - [Windows 搴旂敤鏋勫缓瑙勮寖](development/windows_app_build_spec.md) - Windows 骞冲彴鏋勫缓鎸囧崡
-  - [寮€鍙戣€呮寚鍗梋(development/developer-guide.md) - 寮€鍙戣€呬娇鐢ㄦ寚鍗?  - [鏋舵瀯璁捐](development/鏋舵瀯璁捐.md) - 璇︾粏鏋舵瀯璁捐
-  - [VS2026 鏀寔](development/VS2026_SUPPORT.md) / [Flutter VS2026 鍗囩骇](development/UPGRADE_FLUTTER_VS2026.md)
+- **开发文�?*
+  - [开发指南](development/spec.md) - 开发流程和规范
+  - [开发规范](development/开发规�?md) - 编码与协作规�?  - [UI 规范](development/ui_specification.md) - 用户界面设计规范
+  - [Windows 应用构建规范](development/windows_app_build_spec.md) - Windows 平台构建指南
+  - [开发者指南](development/developer-guide.md) - 开发者使用指�?  - [架构设计](development/架构设计.md) - 详细架构设计
+  - [VS2026 支持](development/VS2026_SUPPORT.md) / [Flutter VS2026 升级](development/UPGRADE_FLUTTER_VS2026.md)
 
-- **鍔熻兘妯″潡**
-  - [鍔熻兘妯″潡姒傝堪](features/spec.md) - 鍔熻兘妯″潡鎬昏
-  - [鍐呭瓨娓呯悊妯″潡](features/鍐呭瓨娓呯悊妯″潡.md)
-  - [鍚姩椤圭鐞嗘ā鍧梋(features/鍚姩椤圭鐞嗘ā鍧?md)
-  - [璁″垝浠诲姟妯″潡](features/璁″垝浠诲姟妯″潡.md)锛堝惈鍘熷畾鏃朵换鍔℃ā鍧楋紝宸插悎骞讹級
-  - [鎬ц兘鐩戞帶妯″潡](features/鎬ц兘鐩戞帶妯″潡.md)
-  - [鏃ュ織绠＄悊妯″潡](features/鏃ュ織绠＄悊妯″潡.md)
-  - [纾佺洏绌洪棿鍒嗘瀽妯″潡](features/纾佺洏绌洪棿鍒嗘瀽妯″潡.md)
-  - [绯荤粺浼樺寲妯″潡](features/绯荤粺浼樺寲妯″潡.md)
-  - [绯荤粺淇℃伅鐩戞帶妯″潡](features/绯荤粺淇℃伅鐩戞帶妯″潡.md)
-  - [绯荤粺娓呯悊妯″潡](features/绯荤粺娓呯悊妯″潡.md)
-  - [缁存姢浠诲姟妯″潡](features/缁存姢浠诲姟妯″潡.md)
-  - [缁存姢缁撴灉妯″潡](features/缁存姢缁撴灉妯″潡.md)
-  - [缃戠粶鐩戞帶妯″潡](features/缃戠粶鐩戞帶妯″潡.md)
-  - [杩涚▼绠＄悊妯″潡](features/杩涚▼绠＄悊妯″潡.md)
-  - [璁剧疆妯″潡](features/璁剧疆妯″潡.md)
+- **功能模块**
+  - [功能模块概述](features/spec.md) - 功能模块总览
+  - [内存清理模块](features/内存清理模块.md)
+  - [启动项管理模块](features/启动项管理模�?md)
+  - [计划任务模块](features/计划任务模块.md)（含原定时任务模块，已合并）
+  - [性能监控模块](features/性能监控模块.md)
+  - [日志管理模块](features/日志管理模块.md)
+  - [磁盘空间分析模块](features/磁盘空间分析模块.md)
+  - [系统优化模块](features/系统优化模块.md)
+  - [系统信息监控模块](features/系统信息监控模块.md)
+  - [系统清理模块](features/系统清理模块.md)
+  - [维护任务模块](features/维护任务模块.md)
+  - [维护结果模块](features/维护结果模块.md)
+  - [网络监控模块](features/网络监控模块.md)
+  - [进程管理模块](features/进程管理模块.md)
+  - [设置模块](features/设置模块.md)
 
-- **瀹夎閮ㄧ讲**
-  - [瀹夎閮ㄧ讲](installation/spec.md) - 瀹夎閮ㄧ讲鎬昏
-  - [瀹夎璇存槑](installation/瀹夎璇存槑.md) - 绯荤粺瀹夎璇存槑
-  - [閰嶇疆鎸囧崡](installation/閰嶇疆鎸囧崡.md) - 绯荤粺閰嶇疆鎸囧崡
+- **安装部署**
+  - [安装部署](installation/spec.md) - 安装部署总览
+  - [安装说明](installation/安装说明.md) - 系统安装说明
+  - [配置指南](installation/配置指南.md) - 系统配置指南
 
-- **杩愮淮鏂囨。**
-  - [杩愮淮鏂囨。](operations/spec.md) - 杩愮淮鏂囨。鎬昏
-  - [鎬ц兘浼樺寲鎸囧崡](operations/鎬ц兘浼樺寲鎸囧崡.md)
-  - [鏁呴殰鎺掓煡鎸囧崡](operations/鏁呴殰鎺掓煡鎸囧崡.md)
-  - [鏃ュ父缁存姢鎸囧崡](operations/鏃ュ父缁存姢鎸囧崡.md)
-  - [鐗堟湰鎭㈠鎸囧崡](operations/鐗堟湰鎭㈠鎸囧崡.md)
-  - [绯荤粺鐩戞帶鎸囧崡](operations/绯荤粺鐩戞帶鎸囧崡.md)
+- **运维文档**
+  - [运维文档](operations/spec.md) - 运维文档总览
+  - [性能优化指南](operations/性能优化指南.md)
+  - [故障排查指南](operations/故障排查指南.md)
+  - [日常维护指南](operations/日常维护指南.md)
+  - [版本恢复指南](operations/版本恢复指南.md)
+  - [系统监控指南](operations/系统监控指南.md)
 
-- **鎶€鏈枃妗?*
-  - [鎶€鏈€昏](technical/spec.md) - 鎶€鏈枃妗ｆ€昏
-  - [瀹夊叏璁捐](technical/瀹夊叏璁捐.md)
-  - [寮€鍙戠幆澧冩惌寤篯(technical/寮€鍙戠幆澧冩惌寤?md)
-  - [鏁版嵁瀛樺偍涓庤闂甝(technical/鏁版嵁瀛樺偍涓庤闂?md)
-  - [娴嬭瘯绛栫暐涓庢柟娉昡(technical/娴嬭瘯绛栫暐涓庢柟娉?md)
+- **技术文�?*
+  - [技术总览](technical/spec.md) - 技术文档总览
+  - [安全设计](technical/安全设计.md)
+  - [开发环境搭建](technical/开发环境搭�?md)
+  - [数据存储与访问](technical/数据存储与访�?md)
+  - [测试策略与方法](technical/测试策略与方�?md)
 
-- **娴嬭瘯鏂囨。**
-  - [娴嬭瘯鏂囨。](testing/spec.md) - 娴嬭瘯鏂囨。鎬昏
-  - [鍔熻兘娴嬭瘯鎸囧崡](testing/鍔熻兘娴嬭瘯鎸囧崡.md)
-  - [鍗曞厓娴嬭瘯鎸囧崡](testing/鍗曞厓娴嬭瘯鎸囧崡.md)
-  - [鎬ц兘娴嬭瘯鎸囧崡](testing/鎬ц兘娴嬭瘯鎸囧崡.md)
-  - [娴嬭瘯鎵ц娴佺▼](testing/娴嬭瘯鎵ц娴佺▼.md)
-  - [娴嬭瘯鐢ㄤ緥璁捐](testing/娴嬭瘯鐢ㄤ緥璁捐.md)
-  - [闆嗘垚娴嬭瘯鎸囧崡](testing/闆嗘垚娴嬭瘯鎸囧崡.md)
+- **测试文档**
+  - [测试文档](testing/spec.md) - 测试文档总览
+  - [功能测试指南](testing/功能测试指南.md)
+  - [单元测试指南](testing/单元测试指南.md)
+  - [性能测试指南](testing/性能测试指南.md)
+  - [测试执行流程](testing/测试执行流程.md)
+  - [测试用例设计](testing/测试用例设计.md)
+  - [集成测试指南](testing/集成测试指南.md)
 
-- **鐢ㄦ埛鎸囧崡**
-  - [鐢ㄦ埛鎸囧崡鎬昏](user-guide/spec.md)
-  - [浣跨敤鎸囧崡](user-guide/user_guide.md)
-  - [浣跨敤鎶€宸(user-guide/浣跨敤鎶€宸?md)
-  - [甯歌闂](user-guide/甯歌闂.md)
-  - [鎿嶄綔鎸囧崡](user-guide/鎿嶄綔鎸囧崡.md)
+- **用户指南**
+  - [用户指南总览](user-guide/spec.md)
+  - [使用指南](user-guide/user_guide.md)
+  - [使用技巧](user-guide/使用技�?md)
+  - [常见问题](user-guide/常见问题.md)
+  - [操作指南](user-guide/操作指南.md)
 
-#### 鍏朵粬鏂囨。
+#### 其他文档
 
-- [CHANGELOG](CHANGELOG.md) - 鐗堟湰鏇存柊鏃ュ織
-- [鏂囨。鏍煎紡瑙勮寖](鏂囨。鏍煎紡瑙勮寖.md) - 鏂囨。缂栧啓鏍煎紡瑙勮寖
-- [UI 缁勪欢璁捐瑙勮寖](UI缁勪欢璁捐瑙勮寖.md)
-- [鍛藉悕涓庝唬鐮侀鏍艰鑼僝(鍛藉悕涓庝唬鐮侀鏍艰鑼?md)
-- [娴嬭瘯瑙勮寖](娴嬭瘯瑙勮寖.md)
-- [鍥介檯鍖?L10n)瑙勮寖](鍥介檯鍖?L10n)瑙勮寖.md)
-- [鏁版嵁妯″瀷涓庣姸鎬佺鐞嗚鑼僝(鏁版嵁妯″瀷涓庣姸鎬佺鐞嗚鑼?md)
-- [閿欒澶勭悊涓庢棩蹇楄鑼僝(閿欒澶勭悊涓庢棩蹇楄鑼?md)
-- [浠ｇ爜瀹℃煡娓呭崟](浠ｇ爜瀹℃煡娓呭崟.md)
+- [CHANGELOG](CHANGELOG.md) - 版本更新日志
+- [文档格式规范](文档格式规范.md) - 文档编写格式规范
+- [UI 组件设计规范](UI组件设计规范.md)
+- [命名与代码风格规范](命名与代码风格规�?md)
+- [测试规范](测试规范.md)
+- [国际�?L10n)规范](国际�?L10n)规范.md)
+- [数据模型与状态管理规范](数据模型与状态管理规�?md)
+- [错误处理与日志规范](错误处理与日志规�?md)
+- [代码审查清单](代码审查清单.md)
 
-### 3.2 鍙樻洿绠＄悊 (changes/)
+### 3.2 变更管理 (changes/)
 
-#### 寰呭鐞嗗彉鏇?
-- [archive-docs-directory](changes/archive-docs-directory/proposal.md) - 褰掓。 docs 鐩綍鎻愭
-- [archive-docs-to-openspec](changes/archive-docs-to-openspec/proposal.md) - 灏?docs 杩佺Щ鍒?openspec 骞跺綊妗ｆ彁妗?- [create-full-review-proposal](changes/create-full-review-proposal/proposal.md) - 鍒涘缓瀹屾暣椤圭洰瀹℃煡鎻愭
-- [embed-docs-in-openspec](changes/embed-docs-in-openspec/proposal.md) - 宓屽叆 docs 鍒?openspec 鎻愭
-- [review-complete-project](changes/review-complete-project/proposal.md) - 瀹℃煡瀹屾暣椤圭洰鎻愭
-- [review-docs-embedding](changes/review-docs-embedding/proposal.md) - 瀹℃煡鏂囨。宓屽叆鎻愭
+#### 待处理变�?
+- [archive-docs-directory](changes/archive-docs-directory/proposal.md) - 归档 docs 目录提案
+- [archive-docs-to-openspec](changes/archive-docs-to-openspec/proposal.md) - �?docs 迁移�?openspec 并归档提�?- [create-full-review-proposal](changes/create-full-review-proposal/proposal.md) - 创建完整项目审查提案
+- [embed-docs-in-openspec](changes/embed-docs-in-openspec/proposal.md) - 嵌入 docs �?openspec 提案
+- [review-complete-project](changes/review-complete-project/proposal.md) - 审查完整项目提案
+- [review-docs-embedding](changes/review-docs-embedding/proposal.md) - 审查文档嵌入提案
 
-#### 宸插畬鎴愬彉鏇?
-- [褰掓。鏂囨。](changes/archive/docs/) - 浠?docs 鐩綍褰掓。鐨勬枃浠?[褰掓。鍙樻洿鐩綍](changes/archive/)
+#### 已完成变�?
+- [归档文档](changes/archive/docs/) - �?docs 目录归档的文�?[归档变更目录](changes/archive/)
 
-## 4. 鏈€浣冲疄璺?
-- 鏌ョ湅鐜版湁宸ヤ綔: `openspec spec list --long`
-- 纭畾鑼冨洿: 鏂板姛鑳?vs 淇敼鐜版湁鍔熻兘
-- 閫夋嫨鍞竴鐨?`change-id`: 鐭í绾垮垎闅旀牸寮忥紝鍔ㄨ瘝寮€澶?- 鍒涘缓妯℃澘: `proposal.md`銆乣tasks.md`銆乣design.md`锛堜粎鍦ㄩ渶瑕佹椂锛?- 缂栧啓澧為噺: 浣跨敤 `## ADDED|MODIFIED|REMOVED|RENAMED Requirements`
-- 楠岃瘉: `openspec validate [change-id] --strict` 骞朵慨澶嶉棶棰?
-## 5. 蹇€熷紑濮?
-- [椤圭洰瑙勮寖](project.md)
-- [鍙樻洿绠＄悊娴佺▼](AGENTS.md#涓変釜闃舵宸ヤ綔娴?
-- [瑙勮寖鏂囦欢鏍煎紡](AGENTS.md#瑙勮寖鏂囦欢鏍煎紡)
-- [宸ュ叿閫夋嫨鎸囧崡](AGENTS.md#宸ュ叿閫夋嫨鎸囧崡)
+## 4. 最佳实�?
+- 查看现有工作: `openspec spec list --long`
+- 确定范围: 新功�?vs 修改现有功能
+- 选择唯一�?`change-id`: 短横线分隔格式，动词开�?- 创建模板: `proposal.md`、`tasks.md`、`design.md`（仅在需要时�?- 编写增量: 使用 `## ADDED|MODIFIED|REMOVED|RENAMED Requirements`
+- 验证: `openspec validate [change-id] --strict` 并修复问�?
+## 5. 快速开�?
+- [项目规范](project.md)
+- [变更管理流程](AGENTS.md#三个阶段工作�?
+- [规范文件格式](AGENTS.md#规范文件格式)
+- [工具选择指南](AGENTS.md#工具选择指南)
 
-## 6. 浣跨敤鎸囧崡
+## 6. 使用指南
 
-### 6.1 濡備綍闃呰鏂囨。
+### 6.1 如何阅读文档
 
-1. **鎸夊姛鑳芥煡鎵?*: 鏍规嵁浣犻渶瑕佷簡瑙ｇ殑鍔熻兘锛屽湪瀵瑰簲鐨勫姛鑳芥ā鍧楁枃妗ｄ腑鏌ユ壘
-2. **鎸夎鑹叉煡鎵?*: 鏍规嵁浣犵殑瑙掕壊锛堝紑鍙戣€呫€佽繍缁翠汉鍛樸€佺敤鎴凤級閫夋嫨瀵瑰簲鐨勬枃妗?3. **鎸夋祦绋嬫煡鎵?*: 鏍规嵁浣犵殑浣跨敤娴佺▼锛堝畨瑁呫€侀厤缃€佷娇鐢ㄣ€佺淮鎶わ級閫夋嫨瀵瑰簲鐨勬枃妗?
-### 6.2 鏂囨。鏇存柊
+1. **按功能查�?*: 根据你需要了解的功能，在对应的功能模块文档中查找
+2. **按角色查�?*: 根据你的角色（开发者、运维人员、用户）选择对应的文�?3. **按流程查�?*: 根据你的使用流程（安装、配置、使用、维护）选择对应的文�?
+### 6.2 文档更新
 
-鏂囨。浼氬畾鏈熸洿鏂帮紝浠ュ弽鏄犵郴缁熺殑鏈€鏂扮姸鎬佸拰鍔熻兘銆備綘鍙互閫氳繃浠ヤ笅鏂瑰紡鑾峰彇鏈€鏂版枃妗ｏ細
+文档会定期更新，以反映系统的最新状态和功能。你可以通过以下方式获取最新文档：
 
-- 鏌ョ湅 [CHANGELOG](specs/CHANGELOG.md) 浜嗚В鏂囨。鐨勬渶鏂板彉鍖?- 瀹氭湡璁块棶椤圭洰鐨?GitHub 浠撳簱鑾峰彇鏈€鏂版枃妗?
-### 6.3 鏂囨。鍙嶉
+- 查看 [CHANGELOG](specs/CHANGELOG.md) 了解文档的最新变�?- 定期访问项目�?GitHub 仓库获取最新文�?
+### 6.3 文档反馈
 
-濡傛灉浣犲湪闃呰鏂囨。杩囩▼涓彂鐜伴棶棰樻垨鏈夋敼杩涘缓璁紝娆㈣繋閫氳繃浠ヤ笅鏂瑰紡鍙嶉锛?
-- 鍦?GitHub 浠撳簱涓彁浜?Issue
-- 閫氳繃 GitHub 鑱旂郴椤圭洰缁存姢鑰?
-## 7. 鑱旂郴鏂瑰紡
+如果你在阅读文档过程中发现问题或有改进建议，欢迎通过以下方式反馈�?
+- �?GitHub 仓库中提�?Issue
+- 通过 GitHub 联系项目维护�?
+## 7. 联系方式
 
-濡傛灉鎮ㄥ鏈」鐩湁浠讳綍闂鎴栧缓璁紝娆㈣繋閫氳繃浠ヤ笅鏂瑰紡鑱旂郴鎴戜滑锛?
-- **椤圭洰鍦板潃**: [GitHub](https://github.com/sutchan/SysMaster-Pro)
-- **闂鍙嶉**: [GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)锛堜紭鍏堬級
-- **璁ㄨ鍖?*: [GitHub Discussions](https://github.com/sutchan/SysMaster-Pro/discussions)
-- **寮€鍙戣€?*: Sut
+如果您对本项目有任何问题或建议，欢迎通过以下方式联系我们�?
+- **项目地址**: [GitHub](https://github.com/Tanox/SysMaster-Pro)
+- **问题反馈**: [GitHub Issues](https://github.com/Tanox/SysMaster-Pro/issues)（优先）
+- **讨论�?*: [GitHub Discussions](https://github.com/Tanox/SysMaster-Pro/discussions)
+- **开发�?*: Sut
 
 ---
 
-**SysMaster-Pro OpenSpec** - 涓烘偍鐨?Windows 绯荤粺鎻愪緵涓撲笟鐨勬€ц兘浼樺寲瑙ｅ喅鏂规锛
+**SysMaster-Pro OpenSpec** - 为您�?Windows 系统提供专业的性能优化解决方案�

@@ -1,8 +1,8 @@
 ﻿# 操作规范文档
 
-**文档版本**: 1.5.0
+**文档版本**: 1.7.0
 **更新日期**: 2026-08-10
-**对应应用版本**: 1.5.0
+**对应应用版本**: 1.7.0
 
 ## 1. 操作规范文档说明
 
@@ -212,6 +212,6 @@
 
 如果您对操作文档有任何疑问或建议，请通过以下方式联系我们：
 
-- GitHub: [https://github.com/sutchan](https://github.com/sutchan)
+- GitHub: [https://github.com/Tanox](https://github.com/Tanox)
 - 电子邮箱: ops@sysmaster-pro.com
 - 官方网站: [https://sysmaster-pro.com](https://sysmaster-pro.com)

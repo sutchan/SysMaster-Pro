@@ -20,7 +20,7 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，使用 **Flu
 3. 克隆仓库：
 
 ```bash
-git clone https://github.com/sutchan/SysMaster-Pro.git
+git clone https://github.com/Tanox/SysMaster-Pro.git
 cd SysMaster-Pro
 flutter pub get
 flutter run -d windows
@@ -156,5 +156,5 @@ Closes #123
 
 如有问题，欢迎通过以下方式联系我们：
 
-- 问题反馈：[GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)
-- 项目地址：[SysMaster-Pro](https://github.com/sutchan/SysMaster-Pro)
+- 问题反馈：[GitHub Issues](https://github.com/Tanox/SysMaster-Pro/issues)
+- 项目地址：[SysMaster-Pro](https://github.com/Tanox/SysMaster-Pro)

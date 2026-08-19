@@ -178,7 +178,7 @@ If you encounter any issues while using SysMaster-Pro, you can contact our suppo
 
 If you have any questions or suggestions about this user guide, please contact us through the following methods:
 
-- GitHub: [https://github.com/sutchan](https://github.com/sutchan)
+- GitHub: [https://github.com/Tanox](https://github.com/Tanox)
 - Email: support@sysmaster-pro.com
 
 ---

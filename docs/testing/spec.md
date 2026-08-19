@@ -1,9 +1,9 @@
 ﻿# 测试文档
 
-**文档版本**: 1.5.0
+**文档版本**: 1.7.0
 **更新日期**: 2026-08-10
 **作者**: Sut
-**对应应用版本**: 1.5.0
+**对应应用版本**: 1.7.0
 
 ## 1. 测试概述
 
@@ -84,5 +84,5 @@
 
 ## 7. 联系方式
 
-- GitHub: [https://github.com/sutchan](https://github.com/sutchan)
+- GitHub: [https://github.com/Tanox](https://github.com/Tanox)
 - 电子邮箱: test@sysmaster-pro.com

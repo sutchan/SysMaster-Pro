@@ -4,8 +4,8 @@ blank_issues_enabled: true
 # 当用户创建 issue 时，通过 URL 重定向到帮助渠道
 contact_links:
   - name: 📖 阅读文档
-    url: https://github.com/sutchan/SysMaster-Pro/blob/main/README.md
+    url: https://github.com/Tanox/SysMaster-Pro/blob/main/README.md
     about: 阅读项目 README 了解基本用法。
   - name: 📚 项目文档
-    url: https://github.com/sutchan/SysMaster-Pro/tree/main/docs
+    url: https://github.com/Tanox/SysMaster-Pro/tree/main/docs
     about: 查看 docs/ 目录下的详细文档。

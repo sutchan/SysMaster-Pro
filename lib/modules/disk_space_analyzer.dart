@@ -1,4 +1,4 @@
-﻿// lib/modules/disk_space_analyzer.dart v1.6.3
+﻿// lib/modules/disk_space_analyzer.dart v1.7.1
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
@@ -276,8 +276,14 @@ class DiskSpaceAnalyzer {
   }
 
   // Delete file (moved to recycle bin for recoverability)
+  // 安全加固：删除前校验路径安全（拒绝相对路径/.. /~），防止误删系统关键文件。
   Future<bool> deleteFile(String filePath) async {
     await _logManager.logInfo('Deleting file: $filePath', 'DiskSpaceAnalyzer');
+    if (!CommandExecutor.isPathSafe(filePath)) {
+      await _logManager.logWarning(
+          '拒绝删除不安全的路径: $filePath', 'DiskSpaceAnalyzer');
+      return false;
+    }
     try {
       final file = File(filePath);
       if (file.existsSync()) {
@@ -304,9 +310,15 @@ class DiskSpaceAnalyzer {
   }
 
   // Delete directory (moved to recycle bin for recoverability)
+  // 安全加固：删除前校验路径安全（拒绝相对路径/.. /~），防止误删系统关键目录。
   Future<bool> deleteDirectory(String directoryPath) async {
     await _logManager.logInfo(
         'Deleting directory: $directoryPath', 'DiskSpaceAnalyzer');
+    if (!CommandExecutor.isPathSafe(directoryPath)) {
+      await _logManager.logWarning(
+          '拒绝删除不安全的目录: $directoryPath', 'DiskSpaceAnalyzer');
+      return false;
+    }
     try {
       final directory = Directory(directoryPath);
       if (directory.existsSync()) {

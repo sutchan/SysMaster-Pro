@@ -1,4 +1,4 @@
-// lib/modules/scheduled_task_service.dart v1.7.0
+// lib/modules/scheduled_task_service.dart v1.7.1
 import 'package:flutter/foundation.dart' show debugPrint;
 import '../models/scheduled_task_models.dart';
 import '../utils/custom_error.dart';
@@ -32,8 +32,8 @@ class ScheduledTaskService {
 
   Future<bool> createTask(ScheduledTaskCreateRequest request) async {
     try {
-      _tasks.add(_newTask(request));
       await _loadFromStorage();
+      _tasks.add(_newTask(request));
       await _saveToStorage();
       return true;
     } catch (e) {
