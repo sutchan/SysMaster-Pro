@@ -1,4 +1,4 @@
-// lib/widgets/toast.dart v1.8.3 (shadcn/ui)
+// lib/widgets/toast.dart v1.8.7 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -117,6 +117,7 @@ class _SysToastCardState extends State<_SysToastCard> {
                     ),
                   ),
                 ],
+              ),
               ),
             ),
           ),

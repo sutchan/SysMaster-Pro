@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.7] - 2026-08-20
+
+### 修复 (fix)
+- 修复 `settings_screen.dart` 侧边栏 `Container` 缺失闭合括号（expected_token）
+- 修复 `toast.dart` 缺失的 `Semantics` 闭合括号（expected_token）
+- 修复 `disk_analyzer_screen.dart` used/free 两条磁盘使用条 `Expanded` 缺失闭合括号（extra_positional/expected_token）
+- 修复 `performance_optimizer_screen.dart` `_buildStatCard` 缺失的 `Semantics` 闭合括号（expected_token）
+
 ## [1.8.6] - 2026-08-20
 
 ### 修复 (fix)

@@ -1,4 +1,4 @@
-﻿// lib/screens/disk_analyzer_screen.dart v1.7.1
+﻿// lib/screens/disk_analyzer_screen.dart v1.8.7
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../modules/disk_space_analyzer.dart';
@@ -385,6 +385,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                       ),
                                     ),
                                   ),
+                                ),
                                 Expanded(
                                   flex: disk.freeSize > 0
                                       ? disk.freeSize.toInt()
@@ -408,6 +409,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                       ),
                                     ),
                                   ),
+                                ),
                                 ),
                               ],
                             ),

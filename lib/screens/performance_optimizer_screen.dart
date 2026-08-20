@@ -1,4 +1,4 @@
-﻿// lib/screens/performance_optimizer_screen.dart v1.6.3
+﻿// lib/screens/performance_optimizer_screen.dart v1.8.7
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -262,6 +262,7 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -1,4 +1,4 @@
-﻿// lib/screens/settings_screen.dart v1.8.0
+﻿// lib/screens/settings_screen.dart v1.8.7
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
@@ -57,6 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildCategoryItem('logging', 'Logging', Icons.list_alt),
                   _buildCategoryItem('advanced', 'Advanced', Icons.tune),
                 ],
+              ),
               ),
             ),
           ),
