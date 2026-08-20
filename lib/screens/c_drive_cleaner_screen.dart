@@ -1,4 +1,4 @@
-﻿// lib/screens/c_drive_cleaner_screen.dart v1.6.3
+﻿// lib/screens/c_drive_cleaner_screen.dart v1.8.5
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
@@ -24,6 +24,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   CDriveScanResult? _scanResult;
   CDriveCleanupResult? _cleanupResult;
   DiskUsage? _cDriveUsage;
+  Timer? _scanProgressTimer;
 
   // 清理选项
   bool _cleanTempFiles = true;
@@ -77,8 +78,10 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       _cleanupResult = null;
     });
 
-    // 模拟扫描进度
-    final progressTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    // 模拟扫描进度（存为字段以便 dispose 时取消，避免 Timer 泄漏）
+    _scanProgressTimer?.cancel();
+    _scanProgressTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
       setState(() {
         _scanProgress += 0.1;
         if (_scanProgress >= 1.0) {
@@ -96,11 +99,14 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
     } catch (e) {
       SysToast.show(context, l10n.scanCDriveFailed(e.toString()), type: SysToastType.error);
     } finally {
-      progressTimer.cancel();
-      setState(() {
-        _isScanning = false;
-        _scanProgress = 1.0;
-      });
+      _scanProgressTimer?.cancel();
+      _scanProgressTimer = null;
+      if (mounted) {
+        setState(() {
+          _isScanning = false;
+          _scanProgress = 1.0;
+        });
+      }
     }
   }
 
@@ -288,6 +294,8 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
 
   @override
   void dispose() {
+    _scanProgressTimer?.cancel();
+    _scanProgressTimer = null;
     _cleanerService.close();
     super.dispose();
   }

@@ -1,4 +1,4 @@
-﻿// lib/services/network/network_monitor_service.dart v1.6.3
+﻿// lib/services/network/network_monitor_service.dart v1.8.5
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -180,9 +180,12 @@ class NetworkMonitorService {
             // 获取进程名
             String processName = '';
             try {
+              // 仅接受纯数字 PID，防止命令注入（SEC-001）
+              final owningPid = int.tryParse(connection['OwningProcess'].toString());
+              if (owningPid == null) continue;
               final processResult = await CommandExecutor.run('powershell', [
                 '-Command',
-                "Get-Process -Id ${connection['OwningProcess']} | Select-Object Name | ConvertTo-Json"
+                "Get-Process -Id ${owningPid.toString()} | Select-Object Name | ConvertTo-Json"
               ], timeout: Duration(seconds: 10), runInShell: false);
               final processOutput = processResult.stdout.toString().trim();
               if (processOutput.isNotEmpty) {

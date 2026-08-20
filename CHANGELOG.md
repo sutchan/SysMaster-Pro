@@ -2,6 +2,15 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.5] - 2026-08-20
+
+### 修复 (fix)
+- 修复 `network_monitor.dart` 多处 raw string 未插值 bug（`setAdapterEnabled` 的 `$adapterId`、`closeConnection` 的 `${connection.remoteAddress}`、getNetworkAdapters 的 `${adapter["ifIndex"]}`）→ 改为普通字符串，PowerShell 变量用 `\$` 转义、Dart 变量正常插值
+- 修复 `network_monitor_service.dart` 命令注入风险：`OwningProcess` 值经 `int.tryParse` 校验为纯数字后再拼接
+- 修复 `c_drive_cleaner_screen.dart` 扫描 Timer 泄漏：Timer 存为实例字段并在 `dispose()` 取消，加 `mounted` 检查
+- `maintenance_report_generator.dart` 导出路径增加 `PathValidator.isPathSafe` 校验（PDF/CSV/JSON）
+- `c_drive_cleaner.dart` 错误信息脱敏：异常经 `ErrorMessageSanitizer`，用户可见错误用文件名替代完整路径
+
 ## [1.8.4] - 2026-08-20
 
 ### 修复 (fix)

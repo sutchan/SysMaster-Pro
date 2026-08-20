@@ -1,4 +1,4 @@
-﻿// lib/modules/network_monitor.dart v1.7.1
+﻿// lib/modules/network_monitor.dart v1.8.5
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -192,7 +192,7 @@ class NetworkMonitorService {
         'powershell',
         [
           '-Command',
-          r'$socket = New-Object System.Net.Sockets.TcpClient; $socket.Connect("${connection.remoteAddress}", ${connection.remotePort}); $socket.Close()'
+          '\$socket = New-Object System.Net.Sockets.TcpClient; \$socket.Connect("${connection.remoteAddress}", ${connection.remotePort}); \$socket.Close()'
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
@@ -236,7 +236,7 @@ class NetworkMonitorService {
             'powershell',
             [
               '-Command',
-              r'Get-NetIPAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { $_.AddressFamily -eq "IPv4" } | Select-Object IPAddress, PrefixLength | ConvertTo-Json'
+              'Get-NetIPAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { \$_.AddressFamily -eq "IPv4" } | Select-Object IPAddress, PrefixLength | ConvertTo-Json'
             ],
             stdoutEncoding: utf8,
           );
@@ -244,7 +244,7 @@ class NetworkMonitorService {
             'powershell',
             [
               '-Command',
-              r'Get-DnsClientServerAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { $_.AddressFamily -eq "IPv4" } | Select-Object ServerAddresses | ConvertTo-Json'
+              'Get-DnsClientServerAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { \$_.AddressFamily -eq "IPv4" } | Select-Object ServerAddresses | ConvertTo-Json'
             ],
             stdoutEncoding: utf8,
           );
@@ -302,8 +302,8 @@ class NetworkMonitorService {
         [
           '-Command',
           enabled
-              ? r'Enable-NetAdapter -Name "$adapterId" -Confirm:$false'
-              : r'Disable-NetAdapter -Name "$adapterId" -Confirm:$false'
+              ? 'Enable-NetAdapter -Name "$adapterId" -Confirm:\$false'
+              : 'Disable-NetAdapter -Name "$adapterId" -Confirm:\$false'
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,

@@ -1,8 +1,9 @@
-﻿// lib/modules/maintenance_report_generator.dart v1.7.1
+﻿// lib/modules/maintenance_report_generator.dart v1.8.5
 // 维护报告生成模块（PDF/CSV/JSON），纯函数映射见 maintenance_report_mappers.dart。
 import 'dart:convert';
 import 'dart:io';
 import '../models/maintenance_result.dart' as result_model;
+import '../utils/path_validator.dart';
 import 'maintenance_report_mappers.dart';
 
 // 重新导出纯函数映射，保持 `import 'maintenance_report_generator.dart'`
@@ -43,6 +44,10 @@ Future<File> generatePdfReport(
   ];
 
   final content = await _buildMinimalPdf(lines);
+  if (!PathValidator.isPathSafe(path)) {
+    await logInfo('Refused to write PDF to unsafe path: $path', 'MaintenanceResultManager');
+    throw ArgumentError('Unsafe export path');
+  }
   final file = File(path);
   await file.writeAsBytes(content);
   await logInfo('PDF report generated successfully: $path', 'MaintenanceResultManager');
@@ -139,6 +144,9 @@ Future<File> generateCsvReport(
   for (final entry in result.performanceMetrics.entries) {
     buffer.writeln('${entry.key},${entry.value}');
   }
+  if (!PathValidator.isPathSafe(path)) {
+    throw ArgumentError('Unsafe export path');
+  }
   final file = File(path);
   await file.writeAsString(buffer.toString());
   return file;
@@ -178,6 +186,9 @@ Future<File> generateJsonReport(
     'optimizationSuggestions': getSuggestions(),
     'generatedBy': 'SysMaster-Pro',
   };
+  if (!PathValidator.isPathSafe(path)) {
+    throw ArgumentError('Unsafe export path');
+  }
   final file = File(path);
   final encoder = JsonEncoder.withIndent('  ');
   await file.writeAsString(encoder.convert(reportData));

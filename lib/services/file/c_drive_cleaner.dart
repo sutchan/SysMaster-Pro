@@ -1,4 +1,4 @@
-﻿// lib/services/file/c_drive_cleaner.dart v1.6.3
+﻿// lib/services/file/c_drive_cleaner.dart v1.8.5
 
 import 'dart:async';
 import 'dart:io';
@@ -225,13 +225,15 @@ class CDriveCleaner {
           count++;
           size += fileStat.size;
         } else {
-          errors.add('Failed to delete ${file.path}: send to recycle bin failed');
+          errors.add('Failed to delete ${file.name}: send to recycle bin failed');
         }
       }
     } catch (e, stackTrace) {
-      errors.add('Failed to delete ${file.path}: $e');
+      errors.add('Failed to delete ${file.name}: ${ErrorMessageSanitizer.sanitize(e.toString())}');
       await _logManager.logError(
-          'Failed to delete ${file.path}: $e', 'CDriveCleaner', stackTrace);
+          'Failed to delete ${file.name}: ${ErrorMessageSanitizer.sanitize(e.toString())}',
+          'CDriveCleaner',
+          stackTrace);
     }
     return {'count': count, 'size': size};
   }
