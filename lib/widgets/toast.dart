@@ -1,4 +1,4 @@
-// lib/widgets/toast.dart v1.8.7 (shadcn/ui)
+// lib/widgets/toast.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -85,11 +85,11 @@ class _SysToastCardState extends State<_SysToastCard> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: cs.surface,
-                border: Border.all(color: widget.color.withOpacity(0.4)),
+                border: Border.all(color: widget.color.withValues(alpha: 0.4)),
                 borderRadius: BorderRadius.circular(SysMasterTokens.radius),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
+                    color: Colors.black.withValues(alpha: 0.12),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),

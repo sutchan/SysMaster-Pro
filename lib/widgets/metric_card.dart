@@ -1,4 +1,4 @@
-// lib/widgets/metric_card.dart v1.8.3 (shadcn/ui)
+// lib/widgets/metric_card.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 import 'card.dart';
@@ -63,7 +63,7 @@ class SysMetricCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.12),
+                  color: statusColor.withValues(alpha: 0.12),
                   borderRadius:
                       BorderRadius.circular(SysMasterTokens.radiusSm),
                 ),

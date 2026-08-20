@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.9] - 2026-08-20
+
+### 重构 (refactor)
+- 清理 Flutter 3.31+ 废弃 API：`Switch.activeColor` → `activeThumbColor`/`activeTrackColor`（6 处，含 5 个 settings 与 `switch.dart`）
+- `Color.withOpacity()` → `Color.withValues(alpha:)`（8 处，theme/widgets）
+- `ColorScheme.surfaceVariant` → `surfaceContainerHighest`（theme/switch）
+
 ## [1.8.8] - 2026-08-20
 
 ### 修复 (fix)

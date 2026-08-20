@@ -1,4 +1,4 @@
-// lib/widgets/badge.dart v1.8.3 (shadcn/ui)
+// lib/widgets/badge.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -57,8 +57,8 @@ class SysBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.12),
-          border: Border.all(color: color.withOpacity(0.25)),
+          color: color.withValues(alpha: 0.12),
+          border: Border.all(color: color.withValues(alpha: 0.25)),
           borderRadius: BorderRadius.circular(SysMasterTokens.radiusFull),
         ),
         child: Row(

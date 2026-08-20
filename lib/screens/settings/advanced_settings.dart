@@ -1,4 +1,4 @@
-﻿// lib/screens/settings/advanced_settings.dart v1.6.3
+﻿// lib/screens/settings/advanced_settings.dart v1.8.9
 import 'package:flutter/material.dart';
 
 typedef UpdateBoolCallback = void Function(String key, bool value);
@@ -131,7 +131,8 @@ class AdvancedSettings extends StatelessWidget {
       subtitle: Text(subtitle),
       value: value,
       onChanged: onChanged,
-      activeColor: Theme.of(context).colorScheme.primary,
+      activeThumbColor: Theme.of(context).colorScheme.primary,
+      activeTrackColor: Theme.of(context).colorScheme.primary,
     );
   }
 

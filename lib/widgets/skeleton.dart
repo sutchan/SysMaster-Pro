@@ -1,4 +1,4 @@
-// lib/widgets/skeleton.dart v4.0 (shadcn/ui)
+// lib/widgets/skeleton.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -56,7 +56,7 @@ class _SysSkeletonState extends State<SysSkeleton>
         height: widget.height,
         margin: widget.margin,
         decoration: BoxDecoration(
-          color: extra.muted.withOpacity(_alpha.value),
+          color: extra.muted.withValues(alpha: _alpha.value),
           borderRadius: BorderRadius.circular(widget.borderRadius),
         ),
       ),

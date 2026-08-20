@@ -1,4 +1,4 @@
-﻿// lib/widgets/chart_widget.dart v1.6.3
+﻿// lib/widgets/chart_widget.dart v1.8.9
 import 'package:flutter/material.dart';
 
 class SimpleLineChart extends StatelessWidget {
@@ -74,7 +74,7 @@ class _LineChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final gridPaint = Paint()
-      ..color = Colors.grey.withOpacity(0.3)
+      ..color = Colors.grey.withValues(alpha: 0.3)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 

@@ -1,4 +1,4 @@
-// lib/widgets/switch.dart v4.0 (shadcn/ui)
+// lib/widgets/switch.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
 
 /// shadcn/ui 风格开关：令牌驱动（active 取 primary），并补 `role="switch"` 语义。
@@ -27,9 +27,10 @@ class SysSwitch extends StatelessWidget {
       child: Switch(
         value: value,
         onChanged: enabled ? onChanged : null,
-        activeColor: cs.primary,
+        activeThumbColor: cs.primary,
+        activeTrackColor: cs.primary,
         inactiveThumbColor: cs.onSurfaceVariant,
-        inactiveTrackColor: cs.surfaceVariant,
+        inactiveTrackColor: cs.surfaceContainerHighest,
       ),
     );
   }

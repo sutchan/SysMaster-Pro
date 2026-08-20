@@ -1,4 +1,4 @@
-// lib/widgets/card.dart v1.8.3 (shadcn/ui)
+// lib/widgets/card.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -50,7 +50,7 @@ class _SysCardState extends State<SysCard> {
         boxShadow: widget.hoverable && _hover
             ? [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.06),
+                  color: Colors.black.withValues(alpha: 0.06),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),

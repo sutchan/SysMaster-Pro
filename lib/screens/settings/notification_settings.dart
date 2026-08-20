@@ -1,4 +1,4 @@
-﻿// lib/screens/settings/notification_settings.dart v1.6.3
+﻿// lib/screens/settings/notification_settings.dart v1.8.9
 import 'package:flutter/material.dart';
 import '../../widgets/sysmaster_widgets.dart';
 
@@ -98,7 +98,8 @@ class NotificationSettings extends StatelessWidget {
       subtitle: Text(subtitle),
       value: value,
       onChanged: onChanged,
-      activeColor: Theme.of(context).colorScheme.primary,
+      activeThumbColor: Theme.of(context).colorScheme.primary,
+      activeTrackColor: Theme.of(context).colorScheme.primary,
     );
   }
 
