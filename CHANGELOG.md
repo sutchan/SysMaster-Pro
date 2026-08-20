@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.10] - 2026-08-20
+
+### 测试 (test)
+- 新增 `test/` 目录与 `PathValidator` 单元测试（`isPathSafe`/`isExtensionAllowed`），修复 CI `flutter test` 因缺少 `test/` 目录而失败
+
 ## [1.8.9] - 2026-08-20
 
 ### 重构 (refactor)
