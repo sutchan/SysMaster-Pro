@@ -1,8 +1,7 @@
-﻿// lib/services/file/c_drive_analyzer.dart v1.6.3
+﻿// lib/services/file/c_drive_analyzer.dart v1.8.4
 
 import 'dart:async';
 import 'dart:io';
-import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import '../../models/system_cleanup.dart';
 import '../../modules/log_manager.dart';
@@ -35,13 +34,13 @@ class CDriveAnalyzer {
                 final stat = await entity.stat();
                 // 只扫描大于100MB的文件
                 if (stat.size > 100 * 1024 * 1024) {
-                  final extension = entity.path.split('.').last.toLowerCase();
+                  final fileType = entity.path.split('.').last.toLowerCase();
                   largeFiles.add(LargeFile(
                     path: entity.path,
                     name: entity.uri.pathSegments.last,
                     size: stat.size,
-                    extension: extension,
-                    lastModified: stat.modified,
+                    modifiedTime: stat.modified,
+                    fileType: fileType,
                   ));
                 }
               } catch (e) {
@@ -87,14 +86,14 @@ class CDriveAnalyzer {
                   final hash = await _calculateFileHash(entity);
                   if (hash.isNotEmpty) {
                     final key = '$hash-${stat.size}';
-                    final extension = entity.path.split('.').last.toLowerCase();
+                    final fileType = entity.path.split('.').last.toLowerCase();
                     final fileList = fileGroups.putIfAbsent(key, () => []);
                     fileList.add(LargeFile(
                       path: entity.path,
                       name: entity.uri.pathSegments.last,
                       size: stat.size,
-                      extension: extension,
-                      lastModified: stat.modified,
+                      modifiedTime: stat.modified,
+                      fileType: fileType,
                     ));
                   }
                 }
@@ -108,15 +107,18 @@ class CDriveAnalyzer {
       
       for (final entry in fileGroups.entries) {
         if (entry.value.length > 1) {
+          final hash = entry.key.split('-').first;
+          final totalSize = entry.value.fold(0, (sum, file) => sum + file.size);
           duplicateGroups.add(DuplicateFileGroup(
+            hash: hash,
+            size: totalSize,
             files: entry.value,
-            totalSize: entry.value.fold(0, (sum, file) => sum + file.size),
           ));
         }
       }
       
       // 按总大小排序
-      duplicateGroups.sort((a, b) => b.totalSize.compareTo(a.totalSize));
+      duplicateGroups.sort((a, b) => b.size.compareTo(a.size));
       
       return duplicateGroups;
     } catch (e) {

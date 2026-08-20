@@ -1,4 +1,4 @@
-﻿// lib/screens/system_info_screen.dart v1.7.1
+﻿// lib/screens/system_info_screen.dart v1.8.4
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../l10n/app_localizations.dart';
@@ -538,7 +538,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildGpuTab() {
     final l10n = AppLocalizations.of(context)!;
     if (_gpus.isEmpty) {
-      return const Center(child: Text(l10n.noGpuDetected));
+      return Center(child: Text(l10n.noGpuDetected));
     }
 
     return ListView(
@@ -578,7 +578,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildNetworkTab() {
     final l10n = AppLocalizations.of(context)!;
     if (_networkAdapters.isEmpty) {
-      return const Center(child: Text(l10n.noNetworkAdapter));
+      return Center(child: Text(l10n.noNetworkAdapter));
     }
 
     return ListView(
@@ -647,7 +647,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildProgramsTab() {
     final l10n = AppLocalizations.of(context)!;
     return _programs.isEmpty
-        ? const Center(child: Text(l10n.noProgramData))
+        ? Center(child: Text(l10n.noProgramData))
         : ListView.builder(
             padding: const EdgeInsets.all(8),
             itemCount: _programs.length,
@@ -675,7 +675,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildServicesTab() {
     final l10n = AppLocalizations.of(context)!;
     return _services.isEmpty
-        ? const Center(child: Text(l10n.noServiceData))
+        ? Center(child: Text(l10n.noServiceData))
         : ListView.builder(
             padding: const EdgeInsets.all(8),
             itemCount: _services.length,

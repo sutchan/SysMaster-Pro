@@ -1,8 +1,9 @@
-﻿// lib/services/file/c_drive_scanner.dart v1.6.3
+﻿// lib/services/file/c_drive_scanner.dart v1.8.4
 
 import 'dart:async';
 import 'dart:io';
 import '../../models/system_cleanup.dart';
+import '../../models/disk_info.dart';
 import '../../modules/log_manager.dart';
 import '../../utils/command_executor.dart';
 

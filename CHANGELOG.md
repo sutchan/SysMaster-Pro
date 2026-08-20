@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.4] - 2026-08-20
+
+### 修复 (fix)
+- 修复 `system_info_screen.dart` 遗漏的 4 处 `const Center(child: Text(l10n.noXxx))`（noGpuDetected/noNetworkAdapter/noProgramData/noServiceData）非 const（invalid_constant）
+- 修复 `c_drive_analyzer.dart` 的 `LargeFile` 构造字段（`extension`/`lastModified` → `fileType`/`modifiedTime`）、`DuplicateFileGroup` 构造（`totalSize` → `hash`/`size`）及移除未使用 `dart:convert`
+- 修复 `disk_analyzer_core.dart` 的 `DuplicateFileGroup` 构造（补 `hash`/`size`）
+- 补充缺失的 `FileTypeInfo`/`FileCategoryStats`/`RecycleBinInfo` 类型定义（`models/disk_info.dart`），并给 `c_drive_scanner.dart` 补 `disk_info` import
+
 ## [1.8.3] - 2026-08-20
 
 ### 修复 (fix)

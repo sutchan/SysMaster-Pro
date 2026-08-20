@@ -1,4 +1,4 @@
-﻿// lib/services/file/disk_analyzer_core.dart v1.6.3
+﻿// lib/services/file/disk_analyzer_core.dart v1.8.4
 
 import 'dart:io';
 import 'package:path/path.dart' as path;
@@ -253,15 +253,16 @@ class DiskAnalyzerCore {
         files.sort((a, b) => b.modifiedTime.compareTo(a.modifiedTime));
         duplicateGroups.add(
           DuplicateFileGroup(
+            hash: entry.key,
+            size: files.fold(0, (sum, file) => sum + file.size),
             files: files,
-            totalSize: files.fold(0, (sum, file) => sum + file.size),
           ),
         );
       }
     }
 
     // 按总大小排序
-    duplicateGroups.sort((a, b) => b.totalSize.compareTo(a.totalSize));
+    duplicateGroups.sort((a, b) => b.size.compareTo(a.size));
     return duplicateGroups;
   }
 
