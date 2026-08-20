@@ -228,3 +228,29 @@ flutter format .
 # 分析代码
 flutter analyze
 ```
+
+## 愿景与目标
+
+SysMaster-Pro 致力于成为 **Windows 平台本地优先的专业系统优化工具**：在不上传任何用户数据的前提下，提供可解释、可审计、安全的性能与代码优化能力。
+
+**核心目标**：
+- **安全优先**：所有系统级操作默认参数化、最小权限、可审计（见 `technical/security_best_practices_report.md`）。
+- **本地优先**：不依赖云端账号，AI 能力仅基于本地规则/遥测（见 `ROADMAP.md` §5 非目标）。
+- **可演进**：中长期能力（AI 建议、远程监控、插件、跨平台）以 OpenSpec spec 为需求锚点，渐进交付。
+
+## 非功能需求预算
+
+| 类别 | 预算/目标 |
+|------|-----------|
+| 测试覆盖率 | 核心模块 ≥ 80%（CI 门禁，规划中 R-08） |
+| 应用体积 | Release 包增量更新优先，避免整包下发（R-09） |
+| 兼容性 | Windows 10 / 11（x64）；跨平台为长期目标 R-11 |
+| 安全性 | 命令执行 0 命令注入（SEC-001~004 基线）；新攻击面见安全报告 |
+| 可访问性 | 遵循 Material Design 3 语义化结构，关键容器具语义化 id |
+| 性能 | 监控轮询不阻塞 UI 主线程；列表懒加载（`ListView.builder`） |
+
+## 相关文档
+
+- 发展路线图：[ROADMAP.md](ROADMAP.md)
+- 安全基线：[technical/security_best_practices_report.md](technical/security_best_practices_report.md)
+- 规范体系索引：[../openspec/README.md](../openspec/README.md)

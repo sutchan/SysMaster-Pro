@@ -45,3 +45,13 @@
 ## 阅读顺序建议
 
 1. `design-system`（全局约束）→ 2~15 按模块阅读；每个 spec 末尾注明依赖的设计令牌与组件章节。
+
+## 占位 spec 与未来方向
+
+除 15 个已交付 feature 外，另有 **3 个 `status: planned` 占位 spec**，对应 [docs/ROADMAP.md](../docs/ROADMAP.md) 的中长期规划：
+
+- `ai-recommend` —— AI 优化建议引擎（R-05，本地优先）
+- `remote-monitor` —— 远程监控（R-06，同网段聚合）
+- `plugin-system` —— 插件机制（R-10，声明式扩展）
+
+占位 spec 仅含目标与安全约束，启动开发前需补全 Requirements/Scenarios。编写与对齐 SOP 见 [AGENTS.md](AGENTS.md)。
