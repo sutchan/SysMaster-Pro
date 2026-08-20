@@ -1,4 +1,4 @@
-﻿// lib/services/file/disk_analyzer_service.dart v1.6.3
+﻿// lib/services/file/disk_analyzer_service.dart v1.8.6
 
 import '../../models/disk_info.dart';
 import './disk_analyzer_core.dart';
@@ -56,7 +56,7 @@ class DiskAnalyzerService {
   // 分析文件类型分布
   // [directoryPath] 要分析的目录路径
   // [progressCallback] 进度回调函数
-  Future<FileCategoryStats> analyzeFileTypes(
+  Future<List<FileTypeDistribution>> analyzeFileTypes(
     String directoryPath, {
     ProgressCallback? progressCallback,
   }) async {

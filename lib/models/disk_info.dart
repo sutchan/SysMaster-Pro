@@ -1,4 +1,4 @@
-﻿// lib/models/disk_info.dart v1.8.4
+﻿// lib/models/disk_info.dart v1.8.6
 
 // 磁盘基本信息类
 class DiskInfo {
@@ -219,22 +219,6 @@ class FileTypeInfo {
     required this.extension,
     required this.fileCount,
     required this.totalSize,
-  });
-}
-
-// 文件类型分布统计
-class FileCategoryStats {
-  // 文件总数
-  final int totalFiles;
-  // 文件总大小(字节)
-  final int totalSize;
-  // 各文件类型统计
-  final List<FileTypeInfo> fileTypes;
-
-  FileCategoryStats({
-    required this.totalFiles,
-    required this.totalSize,
-    required this.fileTypes,
   });
 }
 

@@ -1,4 +1,4 @@
-﻿// lib/services/file/disk_analyzer_core.dart v1.8.4
+﻿// lib/services/file/disk_analyzer_core.dart v1.8.6
 
 import 'dart:io';
 import 'package:path/path.dart' as path;
@@ -267,7 +267,7 @@ class DiskAnalyzerCore {
   }
 
   // 分析文件类型分布
-  Future<FileCategoryStats> analyzeFileTypes(
+  Future<List<FileTypeDistribution>> analyzeFileTypes(
     String directoryPath, {
     ProgressCallback? progressCallback,
   }) async {
@@ -347,10 +347,47 @@ class DiskAnalyzerCore {
     List<FileTypeInfo> sortedTypes = fileTypes.values.toList();
     sortedTypes.sort((a, b) => b.totalSize.compareTo(a.totalSize));
 
-    return FileCategoryStats(
-      totalFiles: totalFiles,
-      totalSize: sortedTypes.fold(0, (sum, type) => sum + type.totalSize),
-      fileTypes: sortedTypes,
+    return sortedTypes.map(_toDistribution).toList();
+  }
+
+  // 将 FileTypeInfo 转换为 FileTypeDistribution（补充描述与分类）
+  FileTypeDistribution _toDistribution(FileTypeInfo t) {
+    final ext = t.extension.toLowerCase();
+    FileTypeCategory category = FileTypeCategory.other;
+    String description = '其他文件';
+    if (ext == '.doc' ||
+        ext == '.docx' ||
+        ext == '.txt' ||
+        ext == '.pdf' ||
+        ext == '.md') {
+      category = FileTypeCategory.document;
+      description = '文档';
+    } else if (ext == '.jpg' ||
+        ext == '.jpeg' ||
+        ext == '.png' ||
+        ext == '.gif' ||
+        ext == '.webp') {
+      category = FileTypeCategory.image;
+      description = '图片';
+    } else if (ext == '.mp4' || ext == '.avi' || ext == '.mkv' || ext == '.mov') {
+      category = FileTypeCategory.video;
+      description = '视频';
+    } else if (ext == '.mp3' || ext == '.wav' || ext == '.flac') {
+      category = FileTypeCategory.audio;
+      description = '音频';
+    } else if (ext == '.zip' || ext == '.rar' || ext == '.7z' || ext == '.tar') {
+      category = FileTypeCategory.archive;
+      description = '压缩文件';
+    } else if (ext == '.exe' || ext == '.dll' || ext == '.msi' || ext == '.bat') {
+      category = FileTypeCategory.executable;
+      description = '可执行文件';
+    }
+    return FileTypeDistribution(
+      extension: t.extension,
+      description: description,
+      totalSize: t.totalSize,
+      count: t.fileCount,
+      category: category,
     );
   }
 

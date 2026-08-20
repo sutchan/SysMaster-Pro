@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.6] - 2026-08-20
+
+### 修复 (fix)
+- 修复 `analyzeFileTypes` 返回类型：`FileCategoryStats` → `List<FileTypeDistribution>`（`disk_analyzer_core`/`disk_analyzer_service`），匹配 `disk_analyzer_screen` 期望
+- 新增 `FileTypeInfo → FileTypeDistribution` 映射辅助（补充文件类型描述与分类）
+- 移除不再使用的 `FileCategoryStats` 死代码类（`models/disk_info.dart`）
+
 ## [1.8.5] - 2026-08-20
 
 ### 修复 (fix)
