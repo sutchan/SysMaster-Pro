@@ -1,7 +1,8 @@
-﻿// lib/modules/system_cleanup_impl.dart v1.8.1
+﻿// lib/modules/system_cleanup_impl.dart v1.8.13
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:path/path.dart' as path;
 import '../models/system_cleanup.dart';
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
@@ -112,8 +113,11 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
     final List<JunkFile> files = [];
     try {
       final tempPaths = [
-        Platform.environment['WINDIR'] != null ? '${Platform.environment['WINDIR']}Temp' : '',
-        Platform.environment['TEMP'] ?? '',
+        if (Platform.environment['WINDIR'] != null)
+          path.join(Platform.environment['WINDIR']!, 'Temp'),
+        if (Platform.environment['TEMP'] != null &&
+            Platform.environment['TEMP']!.isNotEmpty)
+          Platform.environment['TEMP']!,
       ];
       for (final tempPath in tempPaths) {
         if (tempPath.isNotEmpty) {
@@ -154,9 +158,9 @@ class SystemCleanupImpl extends cleanup_abstract.SystemCleanup {
       final localAppData = Platform.environment['LOCALAPPDATA'];
       if (localAppData != null) {
         final cachePaths = [
-          '${localAppData}MicrosoftWindowsINetCache',
-          '${localAppData}MicrosoftWindowsExplorer',
-          '${localAppData}TempMicrosoftDiagnostics',
+          path.join(localAppData, 'Microsoft', 'Windows', 'INetCache'),
+          path.join(localAppData, 'Microsoft', 'Windows', 'Explorer'),
+          path.join(localAppData, 'Temp', 'Microsoft', 'Diagnostics'),
         ];
         for (final path in cachePaths) {
           final dir = Directory(path);

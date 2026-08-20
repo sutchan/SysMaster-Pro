@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.13] - 2026-08-20
+
+### 修复 (fix)
+- 修复 `network_monitor_service` 单网卡/单连接场景 JSON 解析崩溃：`ConvertTo-Json` 单元素返回 Map 而非 List，直接 `as List` 抛 TypeError；新增 `_decodeJsonList` 规范化，字段访问改用 `as? ?? 默认值`
+- 修复 `network_monitor_service` 子网掩码计算错误：原算法仅支持 8 倍数前缀（/8 /16 /24），非 8 倍数前缀（/20 /22 /28）算错；改用位运算 `((0xFFFFFFFF << (32-prefix)) & 0xFFFFFFFF)` 按字节拆分
+- 修复 `system_cleanup_impl` 清理路径拼接缺目录分隔符：`C:\WindowsTemp`、`C:\Users\...\MicrosoftWindowsINetCache` 等路径错误扫不到目标目录；改用 `path.join`
+- 修复 `path_validator` 白名单名存实亡（SEC-011）：`isPathSafe` 原对任何绝对路径返回 true，未校验白名单目录边界，`C:\WindowsA` 可绕过 `C:\Windows`；改为强制白名单边界（自身或子路径带分隔符）
+
 ## [1.8.12] - 2026-08-20
 
 ### 修复 (fix)

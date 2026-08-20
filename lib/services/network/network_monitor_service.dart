@@ -1,10 +1,29 @@
-﻿// lib/services/network/network_monitor_service.dart v1.8.12
+﻿// lib/services/network/network_monitor_service.dart v1.8.13
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import '../../models/network_info.dart';
 import '../../modules/log_manager.dart';
 import '../../utils/command_executor.dart';
+
+/// 将 ConvertTo-Json 输出规范为 Map 列表。
+/// 注意：PowerShell ConvertTo-Json 对单元素集合默认返回单个对象（Map）而非数组，
+/// 直接 `as List` 会抛 TypeError，故统一在此处理（BUG-FIX: 单网卡场景）。
+List<Map<String, dynamic>> _decodeJsonList(String output) {
+  final decoded = jsonDecode(output);
+  if (decoded is List) {
+    return decoded
+        .whereType<Map<Object?, Object?>>()
+        .map((e) => e.map((k, v) => MapEntry(k.toString(), v)))
+        .toList();
+  }
+  if (decoded is Map) {
+    return [
+      decoded.map((k, v) => MapEntry(k.toString(), v))
+    ];
+  }
+  return [];
+}
 
 // 网络监控服务，用于监控和管理网络连接
 // 实现了单例模式，提供网络速度、流量、连接和适配器的监控功能
@@ -43,14 +62,13 @@ class NetworkMonitorService {
         ], timeout: Duration(seconds: 10), runInShell: false);
         final output = result.stdout.toString().trim();
         if (output.isNotEmpty) {
-          // 解析JSON数据
-          final adapters = jsonDecode(output) as List;
+          // 解析JSON数据；单网卡时为 Map 而非 List，需规范化
+          final adapters = _decodeJsonList(output);
           int totalUploadBytes = 0;
           int totalDownloadBytes = 0;
-          for (final adapter in adapters) {
-            final adapterMap = adapter as Map<String, dynamic>;
-            totalUploadBytes += adapterMap['SentBytes'] as int;
-            totalDownloadBytes += adapterMap['ReceivedBytes'] as int;
+          for (final adapterMap in adapters) {
+            totalUploadBytes += (adapterMap['SentBytes'] as int?) ?? 0;
+            totalDownloadBytes += (adapterMap['ReceivedBytes'] as int?) ?? 0;
           }
           // 计算速度
           final uploadSpeed = (_lastUploadBytes == 0)
@@ -118,14 +136,13 @@ class NetworkMonitorService {
         ], timeout: Duration(seconds: 10), runInShell: false);
         final output = result.stdout.toString().trim();
         if (output.isNotEmpty) {
-          // 解析JSON数据
-          final adapters = jsonDecode(output) as List;
+          // 解析JSON数据；单网卡时为 Map 而非 List，需规范化
+          final adapters = _decodeJsonList(output);
           int totalUpload = 0;
           int totalDownload = 0;
-          for (final adapter in adapters) {
-            final adapterMap = adapter as Map<String, dynamic>;
-            totalUpload += adapterMap['SentBytes'] as int;
-            totalDownload += adapterMap['ReceivedBytes'] as int;
+          for (final adapterMap in adapters) {
+            totalUpload += (adapterMap['SentBytes'] as int?) ?? 0;
+            totalDownload += (adapterMap['ReceivedBytes'] as int?) ?? 0;
           }
           return NetworkTraffic(
             totalDownload: totalDownload,
@@ -174,9 +191,9 @@ class NetworkMonitorService {
         final output = result.stdout.toString().trim();
         List<NetworkConnection> connections = [];
         if (output.isNotEmpty) {
-          final connectionList = jsonDecode(output) as List;
+          final connectionList = _decodeJsonList(output);
           for (int i = 0; i < connectionList.length; i++) {
-            final connection = connectionList[i] as Map<String, dynamic>;
+            final connection = connectionList[i];
             // 获取进程名
             String processName = '';
             try {
@@ -198,13 +215,13 @@ class NetworkMonitorService {
             }
             connections.add(NetworkConnection(
               id: (i + 1).toString(),
-              localIp: connection['LocalAddress'] as String,
-              remoteIp: connection['RemoteAddress'] as String,
-              localPort: connection['LocalPort'] as int,
-              remotePort: connection['RemotePort'] as int,
+              localIp: connection['LocalAddress'] as String? ?? '',
+              remoteIp: connection['RemoteAddress'] as String? ?? '',
+              localPort: connection['LocalPort'] as int? ?? 0,
+              remotePort: connection['RemotePort'] as int? ?? 0,
               protocol: NetworkProtocol.tcp,
               processName: processName,
-              processId: connection['OwningProcess'] as int,
+              processId: connection['OwningProcess'] as int? ?? 0,
               status: ConnectionStatus.established,
               startTime: DateTime.now().subtract(
                   const Duration(minutes: 5)), // 临时使用当前时间减去5分钟，后续将获取真实的连接建立时间
@@ -263,9 +280,9 @@ class NetworkMonitorService {
         final output = result.stdout.toString().trim();
         List<NetworkAdapter> adapters = [];
         if (output.isNotEmpty) {
-          final adapterList = jsonDecode(output) as List;
+          final adapterList = _decodeJsonList(output);
           for (int i = 0; i < adapterList.length; i++) {
-            final adapter = adapterList[i] as Map<String, dynamic>;
+            final adapter = adapterList[i];
             // 适配器名来自系统命令输出（外部数据），拼入 PowerShell 前需转义单引号，
             // 防止含 ' 的名称逃逸注入（SEC-010）。
             final alias = (adapter['Name'] as String? ?? '').replaceAll("'", "''");
@@ -279,15 +296,15 @@ class NetworkMonitorService {
             String subnetMask = '';
             if (ipOutput.isNotEmpty) {
               final ipInfo = jsonDecode(ipOutput) as Map<String, dynamic>;
-              ipAddresses.add(ipInfo['IPAddress'] as String);
-              // 计算子网掩码
-              final prefixLength = ipInfo['PrefixLength'] as int;
-              final mask = List.filled(32, 0);
-              for (int j = 0; j < prefixLength; j++) {
-                mask[j] = 1;
-              }
+              final ipAddr = ipInfo['IPAddress'];
+              if (ipAddr != null) ipAddresses.add(ipAddr.toString());
+              // 计算子网掩码（修正位运算对齐，支持非 8 倍数前缀，如 /20 /22 /28）
+              final prefixLength = ipInfo['PrefixLength'] as int? ?? 0;
+              final maskInt = prefixLength <= 0
+                  ? 0
+                  : (0xFFFFFFFF << (32 - prefixLength)) & 0xFFFFFFFF;
               subnetMask =
-                  '${mask.sublist(0, 8).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(8, 16).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(16, 24).fold(0, (a, b) => (a << 1) | b)}.${mask.sublist(24, 32).fold(0, (a, b) => (a << 1) | b)}';
+                  '${(maskInt >> 24) & 0xFF}.${(maskInt >> 16) & 0xFF}.${(maskInt >> 8) & 0xFF}.${maskInt & 0xFF}';
             }
             // 获取默认网关
             final gatewayResult = await CommandExecutor.run('powershell', [
@@ -299,7 +316,7 @@ class NetworkMonitorService {
             if (gatewayOutput.isNotEmpty) {
               final gatewayInfo =
                   jsonDecode(gatewayOutput) as Map<String, dynamic>;
-              defaultGateway = gatewayInfo['NextHop'] as String;
+              defaultGateway = gatewayInfo['NextHop']?.toString() ?? '';
             }
             // 获取DNS服务器
             final dnsResult = await CommandExecutor.run('powershell', [
@@ -310,14 +327,16 @@ class NetworkMonitorService {
             List<String> dnsServers = [];
             if (dnsOutput.isNotEmpty) {
               final dnsInfo = jsonDecode(dnsOutput) as Map<String, dynamic>;
-              dnsServers =
-                  List<String>.from(dnsInfo['ServerAddresses'] as List);
+              final servers = dnsInfo['ServerAddresses'];
+              if (servers is List) {
+                dnsServers = servers.map((e) => e.toString()).toList();
+              }
             }
             adapters.add(NetworkAdapter(
               id: (i + 1).toString(),
-              name: adapter['Name'] as String,
-              description: adapter['InterfaceDescription'] as String,
-              macAddress: adapter['MacAddress'] as String,
+              name: adapter['Name'] as String? ?? '',
+              description: adapter['InterfaceDescription'] as String? ?? '',
+              macAddress: adapter['MacAddress'] as String? ?? '',
               ipAddresses: ipAddresses,
               subnetMask: subnetMask,
               defaultGateway: defaultGateway,
@@ -325,12 +344,12 @@ class NetworkMonitorService {
               status: adapter['Status'] == 'Up'
                   ? AdapterStatus.enabled
                   : AdapterStatus.disabled,
-              speed: int.tryParse((adapter['LinkSpeed'] as String)
-                      .replaceAll(RegExp(r'[^0-9]'), '')) ??
+              speed: int.tryParse(
+                      (adapter['LinkSpeed'] as String? ?? '')
+                          .replaceAll(RegExp(r'[^0-9]'), '')) ??
                   0,
-              isWireless: (adapter['MediaType'] as String).contains('Wireless')
-                  ? true
-                  : false,
+              isWireless: (adapter['MediaType'] as String? ?? '')
+                  .contains('Wireless'),
             ));
           }
         }
