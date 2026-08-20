@@ -1,4 +1,4 @@
-﻿// lib/modules/system_cleaner_optimizer.dart v1.8.1
+﻿// lib/modules/system_cleaner_optimizer.dart v1.8.3
 
 import 'dart:async';
 import 'dart:io';
@@ -214,7 +214,7 @@ class SystemCleanerOptimizer {
         'powershell.exe',
         [
           '-Command',
-          'Get-WmiObject -Class Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID, @{Name="Size";Expression={[math]::Round($_.Size/1GB, 2)}}, @{Name="FreeSpace";Expression={[math]::Round($_.FreeSpace/1GB, 2)}} | ConvertTo-Json'
+          r'Get-WmiObject -Class Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID, @{Name="Size";Expression={[math]::Round($_.Size/1GB, 2)}}, @{Name="FreeSpace";Expression={[math]::Round($_.FreeSpace/1GB, 2)}} | ConvertTo-Json'
         ],
         runInShell: false,
       );
@@ -271,9 +271,9 @@ class SystemCleanerOptimizer {
       'powershell.exe',
       [
         '-Command',
-        'Get-ChildItem "HKCU:\\Software" | '
-            'Where-Object {$_.Name -like "*Temp*"} | '
-            'Select-Object Name | Format-Table -AutoSize'
+        r'Get-ChildItem "HKCU:\Software" | '
+            r'Where-Object {$_.Name -like "*Temp*"} | '
+            r'Select-Object Name | Format-Table -AutoSize'
       ],
       runInShell: false,
     );
@@ -287,7 +287,7 @@ class SystemCleanerOptimizer {
     // 使用PowerShell命令优化服务
     await CommandExecutor.run(
       'powershell.exe',
-      ['-Command', 'Get-Service | Where-Object {$_.StartupType -eq "Automatic" -and $_.Status -eq "Stopped"} | Set-Service -StartupType Manual -ErrorAction SilentlyContinue'],
+      ['-Command', r'Get-Service | Where-Object {$_.StartupType -eq "Automatic" -and $_.Status -eq "Stopped"} | Set-Service -StartupType Manual -ErrorAction SilentlyContinue'],
       runInShell: false,
     );
   }
@@ -300,9 +300,9 @@ class SystemCleanerOptimizer {
       'powershell.exe',
       [
         '-Command',
-        'Get-CimInstance -ClassName Win32_StartupCommand | '
-            'Where-Object {$_.Command -like "*temp*"} | '
-            'Select-Object Name,Command | Format-Table -AutoSize'
+        r'Get-CimInstance -ClassName Win32_StartupCommand | '
+            r'Where-Object {$_.Command -like "*temp*"} | '
+            r'Select-Object Name,Command | Format-Table -AutoSize'
       ],
       runInShell: false,
     );

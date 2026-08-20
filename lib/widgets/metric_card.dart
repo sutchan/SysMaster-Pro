@@ -1,4 +1,4 @@
-// lib/widgets/metric_card.dart v1.8.2 (shadcn/ui)
+// lib/widgets/metric_card.dart v1.8.3 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 import 'card.dart';
@@ -40,7 +40,6 @@ class SysMetricCard extends StatelessWidget {
       case SysMetricStatus.danger:
         return cs.error;
       case SysMetricStatus.normal:
-      default:
         return extra.success;
     }
   }

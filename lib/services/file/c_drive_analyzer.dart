@@ -4,8 +4,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
-import '../models/system_cleanup.dart';
-import '../modules/log_manager.dart';
+import '../../models/system_cleanup.dart';
+import '../../modules/log_manager.dart';
 
 // C盘分析器类
 class CDriveAnalyzer {
@@ -139,8 +139,8 @@ class CDriveAnalyzer {
   // 计算MD5哈希值
   Future<String> _calculateMd5(List<int> bytes) async {
     try {
-      final md5 = md5.convert(bytes);
-      return md5.toString();
+      final digest = md5.convert(bytes);
+      return digest.toString();
     } catch (e) {
       return '';
     }

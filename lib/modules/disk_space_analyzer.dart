@@ -1,10 +1,9 @@
-﻿// lib/modules/disk_space_analyzer.dart v1.7.1
+﻿// lib/modules/disk_space_analyzer.dart v1.8.3
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
-import '../utils/path_validator.dart';
 
 // Disk space analyzer service class
 class DiskSpaceAnalyzer {

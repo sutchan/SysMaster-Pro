@@ -1,4 +1,4 @@
-// lib/widgets/card.dart v1.8.2 (shadcn/ui)
+// lib/widgets/card.dart v1.8.3 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -11,6 +11,7 @@ class SysCard extends StatefulWidget {
   final Widget child;
   final List<Widget>? actions;
   final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
   final bool hoverable;
   final VoidCallback? onTap;
 
@@ -21,6 +22,7 @@ class SysCard extends StatefulWidget {
     required this.child,
     this.actions,
     this.padding = const EdgeInsets.all(16),
+    this.margin,
     this.hoverable = false,
     this.onTap,
   });
@@ -93,6 +95,9 @@ class _SysCardState extends State<SysCard> {
         borderRadius: radius,
         child: result,
       );
+    }
+    if (widget.margin != null) {
+      result = Padding(padding: widget.margin!, child: result);
     }
     return result;
   }

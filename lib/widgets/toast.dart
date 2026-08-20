@@ -1,4 +1,4 @@
-// lib/widgets/toast.dart v1.8.2 (shadcn/ui)
+// lib/widgets/toast.dart v1.8.3 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -104,8 +104,9 @@ class _SysToastCardState extends State<_SysToastCard> {
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
-                      color: widget.color,
-                      shape: BoxShape.circle,
+                        color: widget.color,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),

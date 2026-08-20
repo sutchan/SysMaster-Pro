@@ -1,4 +1,4 @@
-// lib/widgets/buttons/primary_button.dart v1.8.2 (shadcn/ui)
+// lib/widgets/buttons/primary_button.dart v1.8.3 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../../theme/sysmaster_theme.dart';
 
@@ -142,7 +142,6 @@ class SysButton extends StatelessWidget {
         );
         break;
       case SysButtonVariant.primary:
-      default:
         btn = ElevatedButton(
           onPressed: eff,
           style: ElevatedButton.styleFrom(

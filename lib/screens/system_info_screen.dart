@@ -180,7 +180,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildOverviewTab() {
     final l10n = AppLocalizations.of(context)!;
     if (_overview == null) {
-      return const Center(child: Text(l10n.noData));
+      return Center(child: Text(l10n.noData));
     }
 
     return ListView(
@@ -291,7 +291,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildCpuTab() {
     final l10n = AppLocalizations.of(context)!;
     if (_cpuInfo == null) {
-      return const Center(child: Text(l10n.noData));
+      return Center(child: Text(l10n.noData));
     }
 
     return ListView(
@@ -318,7 +318,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildMemoryTab() {
     final l10n = AppLocalizations.of(context)!;
     if (_memoryInfo == null) {
-      return const Center(child: Text(l10n.noData));
+      return Center(child: Text(l10n.noData));
     }
 
     final usedMemory = _memoryInfo!.totalMemory - _memoryInfo!.availableMemory;
@@ -420,7 +420,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildDiskTab() {
     final l10n = AppLocalizations.of(context)!;
     if (_disks.isEmpty) {
-      return const Center(child: Text(l10n.noData));
+      return Center(child: Text(l10n.noData));
     }
 
     return ListView(
@@ -507,7 +507,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen>
   Widget _buildMotherboardTab() {
     final l10n = AppLocalizations.of(context)!;
     if (_motherboardInfo == null) {
-      return const Center(child: Text(l10n.noData));
+      return Center(child: Text(l10n.noData));
     }
 
     return ListView(

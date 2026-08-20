@@ -1,4 +1,4 @@
-// lib/utils/command_executor.dart v1.8.1
+// lib/utils/command_executor.dart v1.8.3
 // 命令执行器模块 barrel：CommandExecutor 主类 + 重新导出 CommandResult/PathValidator/ErrorMessageSanitizer，
 // 保持既有 import 'command_executor.dart' 的引用兼容。
 import 'dart:async';
@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'command_result.dart';
 import 'path_validator.dart';
-import 'error_message_sanitizer.dart';
 
 export 'command_result.dart' show CommandResult;
 export 'path_validator.dart' show PathValidator;

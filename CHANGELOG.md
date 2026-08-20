@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.3] - 2026-08-20
+
+### 修复 (fix)
+- 修复 `system_cleaner_optimizer.dart` PowerShell 命令中 `$_` 被 Dart 插值误判为未定义标识符 → 改用原始字符串 `r''`
+- 修复 `system_hardware_core_query.dart`/`system_overview_query.dart` 缺失 `fetchCpuTemperature`/`fetchOsInfo` 模块 import
+- 修复 `system_info_screen.dart` 多处 `const` 包裹非 const 的 `l10n.noData`（invalid_constant）及 `SysCard(margin:)` 未定义 → `SysCard` 新增 `margin` 参数
+- 修复 `toast.dart` 缺失的 `Semantics` 闭合括号
+- **修复 `lib/services/` 子目录 7 个文件 15 处相对 import 路径错误**（`../` → `../../`，指向 `lib/models`/`lib/modules`/`lib/utils`），涉及 `c_drive_analyzer`/`c_drive_scanner`/`disk_analyzer_core`/`network_monitor_service`/`network_diagnostic_service`/`process_analyzer_service`/`settings_service`/`system_optimizer_service`
+- 修复 `c_drive_analyzer.dart` 局部变量 `md5` 与 crypto 的 `md5` 函数同名冲突（referenced before declared）
+- 清理：移除未使用 import（`error_message_sanitizer`/`sysmaster_widgets`/冗余 `path_validator`）、未使用变量 `sizeStr`、不可达 `default` 分支
+
 ## [1.8.2] - 2026-08-20
 
 ### 修复 (fix)

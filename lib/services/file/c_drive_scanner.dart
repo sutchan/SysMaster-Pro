@@ -2,9 +2,9 @@
 
 import 'dart:async';
 import 'dart:io';
-import '../models/system_cleanup.dart';
-import '../modules/log_manager.dart';
-import '../utils/command_executor.dart';
+import '../../models/system_cleanup.dart';
+import '../../modules/log_manager.dart';
+import '../../utils/command_executor.dart';
 
 // C盘扫描器类
 class CDriveScanner {
@@ -252,9 +252,7 @@ class CDriveScanner {
       );
       
       if (result.exitCode == 0) {
-        // 解析结果
-        final sizeStr = result.stdout.toString().trim();
-        // 实际项目中需要解析大小字符串
+        // 解析结果（预留：后续可解析 stdout 得到回收站大小）
         return RecycleBinInfo(size: 0);
       } else {
         return RecycleBinInfo(size: 0);

@@ -1,7 +1,7 @@
 ﻿// lib/services/network/network_diagnostic_service.dart v1.6.3
 import 'dart:async';
-import '../models/network_info.dart';
-import '../modules/log_manager.dart';
+import '../../models/network_info.dart';
+import '../../modules/log_manager.dart';
 
 /// 网络诊断服务，用于执行Ping测试、速度测试和网络配置检查
 /// 实现了单例模式，提供全面的网络诊断功能

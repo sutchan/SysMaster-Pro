@@ -2,8 +2,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import '../models/settings.dart';
-import '../modules/log_manager.dart';
+import '../../models/settings.dart';
+import '../../modules/log_manager.dart';
 
 // 设置管理服务，用于加载、保存和重置应用设置
 // 实现了单例模式，提供应用设置的管理功能

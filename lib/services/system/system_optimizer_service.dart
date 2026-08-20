@@ -1,5 +1,5 @@
 ﻿// lib/services/system/system_optimizer_service.dart v1.6.3
-import '../models/system_optimization.dart';
+import '../../models/system_optimization.dart';
 
 // 系统优化服务，用于优化系统各项设置
 // 实现了单例模式，提供系统优化相关功能

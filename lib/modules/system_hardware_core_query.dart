@@ -1,9 +1,10 @@
-// lib/modules/system_hardware_core_query.dart v1.7.1
+// lib/modules/system_hardware_core_query.dart v1.8.3
 // CPU/内存硬件查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import '../models/system_info.dart';
 import '../utils/command_executor.dart';
 import 'system_info_parts.dart';
+import 'system_perf_query.dart';
 
 // 获取CPU信息
 Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {

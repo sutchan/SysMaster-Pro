@@ -2,9 +2,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import '../models/network_info.dart';
-import '../modules/log_manager.dart';
-import '../utils/command_executor.dart';
+import '../../models/network_info.dart';
+import '../../modules/log_manager.dart';
+import '../../utils/command_executor.dart';
 
 // 网络监控服务，用于监控和管理网络连接
 // 实现了单例模式，提供网络速度、流量、连接和适配器的监控功能

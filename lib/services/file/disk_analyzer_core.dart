@@ -2,8 +2,8 @@
 
 import 'dart:io';
 import 'package:path/path.dart' as path;
-import '../models/disk_info.dart';
-import '../utils/custom_error.dart';
+import '../../models/disk_info.dart';
+import '../../utils/custom_error.dart';
 
 // 磁盘分析操作的进度回调
 typedef ProgressCallback = void Function(int current, int total, String status);

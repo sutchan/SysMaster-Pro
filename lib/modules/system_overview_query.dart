@@ -1,9 +1,10 @@
-// lib/modules/system_overview_query.dart v1.7.1
+// lib/modules/system_overview_query.dart v1.8.3
 // 系统概览查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import '../models/system_info.dart';
 import '../utils/command_executor.dart';
 import 'system_info_parts.dart';
+import 'system_os_query.dart';
 
 // 获取系统概览信息
 Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {

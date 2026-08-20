@@ -1,4 +1,4 @@
-// lib/widgets/badge.dart v1.7.3 (shadcn/ui)
+// lib/widgets/badge.dart v1.8.3 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -43,7 +43,6 @@ class SysBadge extends StatelessWidget {
       case SysBadgeVariant.critical:
         return cs.error;
       case SysBadgeVariant.neutral:
-      default:
         return cs.onSurfaceVariant;
     }
   }
