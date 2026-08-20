@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.8] - 2026-08-20
+
+### 修复 (fix)
+- 修复 `sysmaster_theme.dart` 的 `ThemeData` 参数名错误：`themeExtensions` → `extensions`（`themeExtensions` 是 getter，构造参数应为 `extensions`），消除 undefined_named_parameter
+
 ## [1.8.7] - 2026-08-20
 
 ### 修复 (fix)

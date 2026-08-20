@@ -255,7 +255,7 @@ class SysMasterTheme {
       ),
     ),
     dividerColor: _of(_light, 'border'),
-    themeExtensions: [_extra(_light)],
+    extensions: [_extra(_light)],
   );
 
   /// 深色主题
@@ -274,6 +274,6 @@ class SysMasterTheme {
       ),
     ),
     dividerColor: _of(_dark, 'border'),
-    themeExtensions: [_extra(_dark)],
+    extensions: [_extra(_dark)],
   );
 }
