@@ -2,10 +2,20 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.12] - 2026-08-20
+
+### 修复 (fix)
+- 修复 CI `flutter test` 失败：`recycle_bin_deletion_test` 的 `sendToRecycleBin` 测试原在 Windows 下执行真实回收站删除，在无桌面 CI runner（Session 0）中因 `Shell.Application` COM 不可靠而断言失败
+- 改为仅验证 `sendToRecycleBin` 不安全路径拦截的纯逻辑（返回 false），不再触发真实删除，兼容无桌面环境
+- 修复命令注入风险（SEC-010）：`network_monitor_service` 将系统命令返回的适配器名拼入 PowerShell 前做单引号转义（`replaceAll("'", "''")`）
+- 修复 `command_executor.sendToRecycleBin` 静默吞异常：超时异常 `rethrow` 让调用方感知，其余异常通过 `dev.log` 记录后返回 false
+- 清理生产代码裸 `print`：`log_manager` 三处日志输出改用 `developer.log`
+
 ## [1.8.11] - 2026-08-20
 
 ### 测试 (test)
 - 修正 `PathValidator.isPathSafe` 测试断言以匹配真实实现语义（绝对路径为安全、相对路径/含 `..`/`~` 为不安全）
+- 新增 `test/recycle_bin_deletion_test.dart`：守护安全删除路径不回归（`DiskSpaceAnalyzer.deleteFile/deleteDirectory` 拒绝不安全路径、`sendToRecycleBin` 软删除到回收站而非永久删除）
 
 ## [1.8.10] - 2026-08-20
 

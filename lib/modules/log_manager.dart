@@ -1,6 +1,7 @@
-﻿// lib/modules/log_manager.dart v1.7.3
+﻿// lib/modules/log_manager.dart v1.8.12
 import 'dart:io';
 import 'dart:convert';
+import 'dart:developer' as dev;
 import 'package:path_provider/path_provider.dart';
 import '../utils/command_executor.dart';
 
@@ -100,7 +101,7 @@ class LogManager {
         final dateStr = DateTime.now().toString().split(' ')[0];
         _logFile = File('${logDir.path}/app_$dateStr.log');
       } catch (e) {
-        print('[LogManager] Failed to initialize log file: $e');
+        dev.log('[LogManager] Failed to initialize log file: $e', name: 'LogManager', error: e);
       }
     }
 
@@ -140,7 +141,7 @@ class LogManager {
       _logEntries.removeAt(0);
     }
 
-    print(entry.toString());
+    dev.log(entry.toString(), name: 'LogManager');
 
     if (_logFile != null) {
       try {
@@ -149,7 +150,7 @@ class LogManager {
           mode: FileMode.append,
         );
       } catch (e) {
-        print('[LogManager] Failed to write log: $e');
+        dev.log('[LogManager] Failed to write log: $e', name: 'LogManager', error: e);
       }
     }
   }

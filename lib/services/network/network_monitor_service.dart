@@ -1,4 +1,4 @@
-﻿// lib/services/network/network_monitor_service.dart v1.8.5
+﻿// lib/services/network/network_monitor_service.dart v1.8.12
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -266,10 +266,13 @@ class NetworkMonitorService {
           final adapterList = jsonDecode(output) as List;
           for (int i = 0; i < adapterList.length; i++) {
             final adapter = adapterList[i] as Map<String, dynamic>;
+            // 适配器名来自系统命令输出（外部数据），拼入 PowerShell 前需转义单引号，
+            // 防止含 ' 的名称逃逸注入（SEC-010）。
+            final alias = (adapter['Name'] as String? ?? '').replaceAll("'", "''");
             // 获取IP地址信息
             final ipResult = await CommandExecutor.run('powershell', [
               '-Command',
-              "Get-NetIPAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object IPAddress, PrefixLength | ConvertTo-Json"
+              "Get-NetIPAddress -InterfaceAlias '$alias' -AddressFamily IPv4 | Select-Object IPAddress, PrefixLength | ConvertTo-Json"
             ], timeout: Duration(seconds: 10), runInShell: false);
             final ipOutput = ipResult.stdout.toString().trim();
             List<String> ipAddresses = [];
@@ -289,7 +292,7 @@ class NetworkMonitorService {
             // 获取默认网关
             final gatewayResult = await CommandExecutor.run('powershell', [
               '-Command',
-              "Get-NetRoute -InterfaceAlias '${adapter['Name']}' -DestinationPrefix '0.0.0.0/0' | Select-Object NextHop | ConvertTo-Json"
+              "Get-NetRoute -InterfaceAlias '$alias' -DestinationPrefix '0.0.0.0/0' | Select-Object NextHop | ConvertTo-Json"
             ], timeout: Duration(seconds: 10), runInShell: false);
             final gatewayOutput = gatewayResult.stdout.toString().trim();
             String defaultGateway = '';
@@ -301,7 +304,7 @@ class NetworkMonitorService {
             // 获取DNS服务器
             final dnsResult = await CommandExecutor.run('powershell', [
               '-Command',
-              "Get-DnsClientServerAddress -InterfaceAlias '${adapter['Name']}' -AddressFamily IPv4 | Select-Object ServerAddresses | ConvertTo-Json"
+              "Get-DnsClientServerAddress -InterfaceAlias '$alias' -AddressFamily IPv4 | Select-Object ServerAddresses | ConvertTo-Json"
             ], timeout: Duration(seconds: 10), runInShell: false);
             final dnsOutput = dnsResult.stdout.toString().trim();
             List<String> dnsServers = [];

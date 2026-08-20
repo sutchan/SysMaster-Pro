@@ -1,8 +1,9 @@
-// lib/utils/command_executor.dart v1.8.3
+// lib/utils/command_executor.dart v1.8.12
 // 命令执行器模块 barrel：CommandExecutor 主类 + 重新导出 CommandResult/PathValidator/ErrorMessageSanitizer，
 // 保持既有 import 'command_executor.dart' 的引用兼容。
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as dev;
 import 'dart:io';
 import 'command_result.dart';
 import 'path_validator.dart';
@@ -119,8 +120,14 @@ if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
       );
       return result.exitCode == 0;
     } on TimeoutException {
-      rethrow;
-    } catch (_) {
+      rethrow; // 超时应让调用方感知，不应静默吞掉
+    } catch (e, st) {
+      dev.log(
+        'sendToRecycleBin 失败: ${ErrorMessageSanitizer.sanitize(e.toString())}',
+        name: 'CommandExecutor',
+        error: e,
+        stackTrace: st,
+      );
       return false;
     }
   }

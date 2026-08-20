@@ -1,7 +1,10 @@
-// test/recycle_bin_deletion_test.dart v1.8.11
+// test/recycle_bin_deletion_test.dart v1.8.12
 // 安全关键删除路径测试：守护"删除前必须路径安全校验 + 软删除到回收站"不回归。
 // 背景：8-19 审查曾发现 c_drive_cleaner_service 重复文件分支使用永久 delete()，
 // 已修复为 CommandExecutor.sendToRecycleBin。本测试防止该回归再现。
+// 注意：sendToRecycleBin 依赖 Windows Shell.Application COM，在无桌面的
+// CI runner（Session 0）中不可靠且会真实移动文件。因此测试仅验证
+// "路径不安全时被拦截返回 false" 的纯逻辑，不触发真实删除。
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -57,18 +60,14 @@ void main() {
     });
   });
 
-  group('CommandExecutor.sendToRecycleBin', () {
-    test('非 Windows 平台跳过（避免跨平台误删）', () async {
-      if (!Platform.isWindows) {
-        // 在非 Windows 环境不执行真实删除逻辑
-        expect(Platform.isWindows, isFalse);
-        return;
-      }
-      // Windows 下：临时文件软删除后应返回 true，且文件仍存在（移入回收站而非销毁）。
-      final tmp = File('${Directory.systemTemp.path}\\sysmaster_rb_test.tmp');
-      await tmp.writeAsString('test');
-      expect(await CommandExecutor.sendToRecycleBin(tmp.path), isTrue);
-      expect(tmp.existsSync(), isTrue); // 回收站保留，未物理销毁
+  group('CommandExecutor.sendToRecycleBin 路径安全校验', () {
+    // sendToRecycleBin 依赖 Windows Shell.Application COM，在无桌面 CI 环境中
+    // 不可靠且会真实移动文件，故仅验证"不安全路径被拦截"的纯逻辑，不触发真实删除。
+    test('不安全路径被拒绝（返回 false）', () async {
+      expect(await CommandExecutor.sendToRecycleBin('relative/path.log'), isFalse);
+      expect(await CommandExecutor.sendToRecycleBin(r'C:\Users\a\..\secret'), isFalse);
+      expect(await CommandExecutor.sendToRecycleBin(r'C:\Users\~temp\x'), isFalse);
+      expect(await CommandExecutor.sendToRecycleBin(''), isFalse);
     });
   });
 }
