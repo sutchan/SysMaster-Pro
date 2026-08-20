@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 交互逻辑 (Interactions)
-   path: prototype/js/interactions.js  v1.7.3
+   path: prototype/js/interactions.js  v1.8.13
    confirm 对话框 / 命令面板 / 手风琴 / 清理级别选择 /
    仪表盘时间范围 / 热力图与内存条等动态渲染
    ============================================================ */
@@ -121,11 +121,17 @@ const cmdkList = document.getElementById('cmdkList');
 const cmdkItems = MOCK_CMDK_ITEMS;
 let cmdkActive = 0;
 function renderCmdk(q) {
-  const list = cmdkItems.filter(i => i.label.includes(q) || (i.screen || '').includes(q.toLowerCase()));
+  // 简单版仅展示非 expertOnly 条目，对齐 Flutter filteredNavigationItems
+  const mode = window.SM_UI_MODE || 'simple';
+  const list = cmdkItems.filter(i =>
+    (mode === 'expert' || !i.expertOnly) &&
+    (i.label.includes(q) || (i.screen || '').includes(q.toLowerCase()))
+  );
   cmdkActive = 0;
   cmdkList.innerHTML = list.length ? list.map((i, idx) => '<div class="cmdk-item' + (idx === 0 ? ' active' : '') + '" data-screen="' + i.screen + '"><i data-lucide="' + i.icon + '"></i>' + i.label + '</div>').join('') : '<div class="cmdk-item" style="cursor:default;color:hsl(var(--muted-foreground));">无匹配结果</div>';
   if (window.lucide) lucide.createIcons();
 }
+window.renderCmdk = renderCmdk;
 function openCmdk() { cmdkInput.value = ''; renderCmdk(''); cmdkOverlay.classList.add('open'); setTimeout(() => cmdkInput.focus(), 20); }
 function closeCmdk() { cmdkOverlay.classList.remove('open'); }
 cmdkInput.addEventListener('input', e => renderCmdk(e.target.value.trim()));

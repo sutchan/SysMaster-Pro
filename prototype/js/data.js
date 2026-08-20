@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 演示数据 (Mock Data)
-   path: prototype/js/data.js  v1.8.0
+   path: prototype/js/data.js  v1.8.13
    集中管理所有演示/占位数据，便于统一修改与接入真实 API
    ============================================================ */
 'use strict';
@@ -90,7 +90,7 @@ const MOCK_LOGS = [
 // 设置分组：[[分组名, [[开关名, 描述, 默认开启], ...]], ...]
 const MOCK_SETTINGS = [
   ['界面与体验 (Interface)', [
-    ['专家版界面', '显示全部功能与高级选项（关闭则为精简的简单版）', true],
+    ['专家版界面', '显示全部功能与高级选项（关闭则为精简的简单版）', false],
     ['动态效果', '启用悬停动画与过渡效果', true],
     ['紧凑模式', '减少组件间间距，适配小屏设备', false],
   ]],
@@ -162,22 +162,23 @@ const MOCK_OPTIMIZE_CARDS = [
 // CPU 热力值
 const MOCK_CPU_HEATMAP = [32, 45, 18, 72, 28, 50, 15, 60, 22, 35, 40, 8, 55, 25, 30, 42, 15, 20, 48, 38];
 
-// 命令面板条目
+// 命令面板条目：expertOnly=true 的条目在简单版（非专家模式）下不显示
+// 与导航栏 data-mode 及 Flutter kCoreRoutesInSimpleMode 保持一致
 const MOCK_CMDK_ITEMS = [
-  { label: '仪表盘', screen: 'dashboard', icon: 'layout-dashboard' },
-  { label: '性能监控', screen: 'monitoring', icon: 'activity' },
-  { label: '系统信息', screen: 'system-info', icon: 'cpu' },
-  { label: '内存清理', screen: 'memory', icon: 'memory-stick' },
-  { label: '磁盘分析', screen: 'disk', icon: 'hard-drive' },
-  { label: '系统清理', screen: 'system-clean', icon: 'trash-2' },
-  { label: '系统优化', screen: 'optimize', icon: 'zap' },
-  { label: '进程管理', screen: 'process', icon: 'binary' },
-  { label: '启动项管理', screen: 'startup', icon: 'rocket' },
-  { label: '网络监控', screen: 'network', icon: 'network' },
-  { label: '计划任务', screen: 'scheduled-tasks', icon: 'calendar-clock' },
-  { label: '维护任务', screen: 'maintenance', icon: 'wrench' },
-  { label: '日志管理', screen: 'logs', icon: 'scroll-text' },
-  { label: '应用设置', screen: 'settings', icon: 'settings' },
+  { label: '仪表盘', screen: 'dashboard', icon: 'layout-dashboard', expertOnly: false },
+  { label: '性能监控', screen: 'monitoring', icon: 'activity', expertOnly: true },
+  { label: '系统信息', screen: 'system-info', icon: 'cpu', expertOnly: true },
+  { label: '内存清理', screen: 'memory', icon: 'memory-stick', expertOnly: false },
+  { label: '磁盘分析', screen: 'disk', icon: 'hard-drive', expertOnly: false },
+  { label: '系统清理', screen: 'system-clean', icon: 'trash-2', expertOnly: false },
+  { label: '系统优化', screen: 'optimize', icon: 'zap', expertOnly: false },
+  { label: '进程管理', screen: 'process', icon: 'binary', expertOnly: false },
+  { label: '启动项管理', screen: 'startup', icon: 'rocket', expertOnly: false },
+  { label: '网络监控', screen: 'network', icon: 'network', expertOnly: true },
+  { label: '计划任务', screen: 'scheduled-tasks', icon: 'calendar-clock', expertOnly: true },
+  { label: '维护任务', screen: 'maintenance', icon: 'wrench', expertOnly: true },
+  { label: '日志管理', screen: 'logs', icon: 'scroll-text', expertOnly: true },
+  { label: '应用设置', screen: 'settings', icon: 'settings', expertOnly: false },
 ];
 
 // 组件库：色彩令牌

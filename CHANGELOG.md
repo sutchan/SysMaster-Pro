@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.14] - 2026-08-20
+
+### 文档 (docs)
+- 同步全部项目文档版本号至 v1.8.14（docs 下 55 篇滞后文档由 1.8.11/1.8.12 对齐）
+- 修正 `docs/project.md` 目录结构：移除不存在的 `assets/`、`build/`、`dist/`、`data/`，补全 `lib/services/`（`file/network/storage/system`）与 `lib/modules/` 子目录
+- 同步 `docs/README.md`、`docs/CHANGELOG.md`、`docs/ROADMAP.md` 版本展示位
+
 ## [1.8.13] - 2026-08-20
 
 ### 修复 (fix)

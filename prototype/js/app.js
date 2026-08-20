@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
-   path: prototype/js/app.js  v1.8.0
+   path: prototype/js/app.js  v1.8.13
    主题切换 / 界面模式(简单/专家) / 侧栏折叠 / 屏幕切换 /
    移动端导航 / Toast / 全局快捷键 / 状态刷新
    ============================================================ */
@@ -36,6 +36,7 @@ const iconExpert = document.getElementById('iconExpert');
 // 标记 data-mode="simple" 的核心项两版均显示。整组导航若无可见项则隐藏分组标题。
 function applyUiMode(mode) {
   const expert = mode === 'expert';
+  window.SM_UI_MODE = mode; // 供命令面板等模块按模式过滤
   document.documentElement.setAttribute('data-ui-mode', mode);
   document.body && document.body.setAttribute('data-ui-mode', mode);
   document.querySelectorAll('.nav-item[data-screen]').forEach(item => {
@@ -70,6 +71,7 @@ function setUiMode(mode) {
   const next = mode === 'expert' ? 'expert' : 'simple';
   localStorage.setItem(UI_MODE_KEY, next);
   applyUiMode(next);
+  if (typeof window.renderCmdk === 'function') window.renderCmdk((document.getElementById('cmdkInput') || {}).value || ''); // 切换模式后刷新命令面板过滤
   toast(next === 'expert' ? '已切换到专家版界面' : '已切换到简单版界面');
 }
 window.setUiMode = setUiMode;

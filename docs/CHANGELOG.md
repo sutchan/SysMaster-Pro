@@ -1,11 +1,17 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.12**（对应应用版本 v1.8.12，更新日期 2026-08-20）
+> 当前文档版本：**1.8.14**（对应应用版本 v1.8.14，更新日期 2026-08-20）
 
-## 1.8.12 (2026-08-20)
+## 1.8.14 (2026-08-20)
+**主要更新**：
+- 文档同步：统一 docs 下 55 篇滞后文档（1.8.11/1.8.12）版本展示位至 v1.8.14
+- 修正 `docs/project.md` 目录结构：移除不存在的 `assets/`、`build/`、`dist/`、`data/`，补全 `lib/services/`（file/network/storage/system）与真实子目录
+- 同步 `docs/README.md`、`docs/ROADMAP.md` 版本展示位
+
+## 1.8.13 (2026-08-20)
 **主要更新**：
 - 修复 CI `flutter test` 失败：`recycle_bin_deletion_test` 的 `sendToRecycleBin` 测试改为仅验证不安全路径拦截纯逻辑，兼容无桌面 CI runner（Session 0）
-- 文档同步：统一全站版本展示位至 v1.8.12（根 README 页脚、`prototype.html`、各文档头），清理 features 冗余副本
+- 文档同步：统一全站版本展示位至 v1.8.13（根 README 页脚、`prototype.html`、各文档头），清理 features 冗余副本
 
 ## 1.8.11 (2026-08-20)
 **主要更新**：
