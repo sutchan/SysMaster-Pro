@@ -1,4 +1,4 @@
-// lib/widgets/text_field.dart v4.0 (shadcn/ui)
+// lib/widgets/text_field.dart v1.8.2 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -74,7 +74,7 @@ class SysTextField extends StatelessWidget {
       children: [
         Text(
           label!,
-          style: TextStyle(fontSize: 13, color: cs.foreground),
+          style: TextStyle(fontSize: 13, color: cs.onSurface),
         ),
         const SizedBox(height: 6),
         input,

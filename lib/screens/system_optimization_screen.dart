@@ -82,7 +82,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       if (mounted) {
         final success = results.where((r) => r.success).length;
         setState(() => _optimizing = false);
-        SysToast.show(context, '${AppLocalizations.of(context).success}: $success',
+        SysToast.show(context, '${AppLocalizations.of(context)!.success}: $success',
             type: SysToastType.success);
         _load();
       }
@@ -96,7 +96,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       key: const Key('screen-optimize'),
       appBar: AppBar(

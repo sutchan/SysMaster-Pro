@@ -1,4 +1,4 @@
-// lib/widgets/accordion.dart v4.0 (shadcn/ui)
+// lib/widgets/accordion.dart v1.8.2 (shadcn/ui)
 import 'package:flutter/material.dart';
 
 /// shadcn/ui 风格折叠面板：箭头旋转、内容区可访问（ExpansionTile 自带 aria-expanded）。
@@ -38,7 +38,7 @@ class SysAccordionItem extends StatelessWidget {
             title,
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: cs.foreground,
+              color: cs.onSurface,
             ),
           ),
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),

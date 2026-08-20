@@ -1,7 +1,6 @@
-// lib/modules/gpu_network_fetcher.dart v1.7.1
+// lib/modules/gpu_network_fetcher.dart v1.8.2
 // GPU 与网络性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
-import 'dart:io';
 import '../models/performance_data.dart';
 import '../utils/command_executor.dart';
 import 'cpu_performance_fetcher.dart' show PerfLogError;

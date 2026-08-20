@@ -1,6 +1,6 @@
 ﻿// lib/screens/settings/performance_settings.dart v1.6.3
 import 'package:flutter/material.dart';
-import '../widgets/sysmaster_widgets.dart';
+import '../../widgets/sysmaster_widgets.dart';
 
 typedef UpdateBoolCallback = void Function(String key, bool value);
 typedef UpdateIntCallback = void Function(String key, int value);
@@ -134,6 +134,7 @@ class PerformanceSettings extends StatelessWidget {
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.outline,
                         width: isSelected ? 6 : 2,
+                      ),
                     ),
                   ),
                 ),

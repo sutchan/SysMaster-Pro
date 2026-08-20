@@ -2,6 +2,21 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.2] - 2026-08-20
+
+### 修复 (fix)
+- 修复 `app_localizations.dart` 重复定义的 `cDriveCleaner`/`usageRate`/`cancel` getter 与各语言 const map 重复键（duplicate_definition / equal_keys_in_const_map）
+- 补齐 `app_localizations.dart` 缺失的 `version`/`manufacturer`/`motherboardInfo`/`status`/`systemServices` getter 及 10 个语言键
+- 修复 `system_cleaner_optimizer.dart` 与 `c_drive_cleaner.dart` 的 `CleanupResult`/`OptimizationResult`/`DiskUsage` 构造契约失配（新增 `startTime`/`cleanedTypes`/`freedSpace` 等字段）
+- 修复 `disk_space_analyzer.dart`/`command_executor.dart` 裸调用 `isPathSafe` → `PathValidator.isPathSafe`
+- 修复 `system_cleaner.dart` 缺失 `OptimizationResult` 导入
+- `SysMetricCard` 新增 `subtitle` 参数；`ColorScheme.foreground` 统一替换为 `onSurface`（兼容旧版 Flutter）
+- 修复 `settings/*` 6 个文件的 widgets import 相对路径错误（`../widgets/` → `../../widgets/`）
+- 修复 `settings_screen`/`navigation_settings`/`appearance_settings`/`performance_settings`/`performance_optimizer_screen`/`disk_analyzer_screen`/`system_cleanup_screen` 的括号错乱与缺失闭合（expected_token）
+- 修复 `process_manager_screen` 的 `HitTestBehavior.opacity` 无效枚举值 → `opaque`
+- 修复多 screen 的 `AppLocalizations.of(context)` 缺非空断言；`Icons.video_card` → `Icons.memory`
+- 移除大量未使用 import（`dart:io`/`dart:convert`）与未引用方法
+
 ## [1.8.1] - 2026-08-19
 
 ### 修复 (fix)

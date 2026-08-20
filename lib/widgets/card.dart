@@ -1,4 +1,4 @@
-// lib/widgets/card.dart v4.0 (shadcn/ui)
+// lib/widgets/card.dart v1.8.2 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -107,7 +107,7 @@ class _SysCardState extends State<SysCard> {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: cs.foreground,
+            color: cs.onSurface,
           ),
         ),
       ],

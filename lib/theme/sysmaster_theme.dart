@@ -246,7 +246,7 @@ class SysMasterTheme {
     fontFamily: SysMasterTokens.fontSans,
     colorScheme: _scheme(false, _light),
     scaffoldBackgroundColor: _of(_light, 'background'),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: _of(_light, 'card'),
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -265,7 +265,7 @@ class SysMasterTheme {
     fontFamily: SysMasterTokens.fontSans,
     colorScheme: _scheme(true, _dark),
     scaffoldBackgroundColor: _of(_dark, 'background'),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: _of(_dark, 'card'),
       elevation: 0,
       shape: RoundedRectangleBorder(

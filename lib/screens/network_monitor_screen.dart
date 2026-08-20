@@ -60,7 +60,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       key: const Key('screen-network'),
       appBar: AppBar(

@@ -70,7 +70,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       key: const Key('screen-monitoring'),
       appBar: AppBar(
@@ -153,7 +153,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
           subtitle: _gpu == null
               ? '${loc.colStatus}: ${loc.noData}'
               : '${loc.temperature}: ${_gpu!.temperature.toStringAsFixed(0)}°C',
-          icon: Icons.video_card,
+          icon: Icons.memory,
         );
       default:
         return const SizedBox.shrink();

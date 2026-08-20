@@ -51,7 +51,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       key: const Key('screen-memory'),
       appBar: AppBar(

@@ -1,8 +1,8 @@
 ﻿// lib/modules/system_cleaner.dart v1.6.3
 
 import 'dart:async';
-import 'dart:io';
 import '../models/system_cleanup.dart';
+import '../models/optimization_result.dart';
 import '../modules/system_cleaner_scanners.dart';
 import '../modules/system_cleaner_optimizer.dart';
 import '../modules/log_manager.dart';

@@ -66,6 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Container(
                 padding: const EdgeInsets.all(24),
                 child: _buildSettingsContent(),
+              ),
             ),
           ),
         ],

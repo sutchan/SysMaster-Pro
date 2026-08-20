@@ -4,6 +4,7 @@ import 'dart:io';
 import '../models/disk_info.dart';
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
+import '../utils/path_validator.dart';
 
 // Disk space analyzer service class
 class DiskSpaceAnalyzer {
@@ -279,7 +280,7 @@ class DiskSpaceAnalyzer {
   // 安全加固：删除前校验路径安全（拒绝相对路径/.. /~），防止误删系统关键文件。
   Future<bool> deleteFile(String filePath) async {
     await _logManager.logInfo('Deleting file: $filePath', 'DiskSpaceAnalyzer');
-    if (!CommandExecutor.isPathSafe(filePath)) {
+    if (!PathValidator.isPathSafe(filePath)) {
       await _logManager.logWarning(
           '拒绝删除不安全的路径: $filePath', 'DiskSpaceAnalyzer');
       return false;
@@ -314,7 +315,7 @@ class DiskSpaceAnalyzer {
   Future<bool> deleteDirectory(String directoryPath) async {
     await _logManager.logInfo(
         'Deleting directory: $directoryPath', 'DiskSpaceAnalyzer');
-    if (!CommandExecutor.isPathSafe(directoryPath)) {
+    if (!PathValidator.isPathSafe(directoryPath)) {
       await _logManager.logWarning(
           '拒绝删除不安全的目录: $directoryPath', 'DiskSpaceAnalyzer');
       return false;

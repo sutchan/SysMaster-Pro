@@ -52,26 +52,6 @@ class CDriveCleanerService {
            PathValidator.isPathInAllowedDirs(filePath, _allowedCleanDirs);
   }
 
-  /// 清理单个文件（SEC-006）
-  Future<bool> _safeDeleteFile(String filePath) async {
-    if (!_isFilePathSafe(filePath)) {
-      await _logManager.logWarning('File path not allowed: $filePath', 'CDriveCleanerService');
-      return false;
-    }
-
-    try {
-      final fileObj = File(filePath);
-      if (fileObj.existsSync()) {
-        // 移入回收站（可恢复），而非永久删除
-        final moved = await CommandExecutor.sendToRecycleBin(filePath);
-        return moved;
-      }
-    } catch (e) {
-      await _logManager.logError('Failed to delete file: $filePath', 'CDriveCleanerService');
-    }
-    return false;
-  }
-
   /// 扫描 C 盘冗余文件
   Future<CDriveScanResult> scanCDrive() async {
     await _logManager.logInfo('Starting C drive scan...', 'CDriveCleanerService');

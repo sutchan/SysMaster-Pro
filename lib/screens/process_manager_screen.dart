@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
 import 'package:sysmaster_pro/providers/process_manager_provider.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class ProcessManagerScreen extends StatefulWidget {
@@ -242,7 +243,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
               final p = provider.processes[i];
         return GestureDetector(
           onTap: () => provider.analyzeProcess(p.pid),
-          behavior: HitTestBehavior.opacity,
+          behavior: HitTestBehavior.opaque,
           child: SysCard(
             padding: const EdgeInsets.all(14),
           child: Row(

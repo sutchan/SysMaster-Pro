@@ -1,4 +1,4 @@
-// lib/widgets/toast.dart v4.0 (shadcn/ui)
+// lib/widgets/toast.dart v1.8.2 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 
@@ -70,7 +70,6 @@ class _SysToastCardState extends State<_SysToastCard> {
       right: 24,
       child: Semantics(
         liveRegion: true,
-        assertive: widget.type == SysToastType.error,
         container: true,
         identifier: 'sys_toast_card',
         child: AnimatedOpacity(
@@ -113,7 +112,7 @@ class _SysToastCardState extends State<_SysToastCard> {
                   Flexible(
                     child: Text(
                       widget.message,
-                      style: TextStyle(color: cs.foreground, fontSize: 13),
+                      style: TextStyle(color: cs.onSurface, fontSize: 13),
                     ),
                   ),
                 ],

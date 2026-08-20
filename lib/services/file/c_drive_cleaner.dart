@@ -21,6 +21,7 @@ class CDriveCleaner {
   Future<CleanupResult> cleanCDriveFiles(CDriveCleanResult result) async {
     await _logManager.logInfo(
         'Starting C drive cleanup', 'CDriveCleaner');
+    final startTime = DateTime.now();
     int cleanedCount = 0;
     int cleanedSize = 0;
     List<String> errors = [];
@@ -130,18 +131,26 @@ class CDriveCleaner {
           'CDriveCleaner');
 
       return CleanupResult(
-        success: true,
-        cleanedFiles: cleanedCount,
-        cleanedSize: cleanedSize,
+        fileCount: cleanedCount,
+        freedSpace: cleanedSize,
+        successCount: cleanedCount,
+        failedCount: errors.length,
+        cleanedTypes: const [JunkType.temporaryFiles, JunkType.cacheFiles, JunkType.logFiles],
+        startTime: startTime,
+        endTime: DateTime.now(),
         errors: errors,
       );
     } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to clean C drive: $e', 'CDriveCleaner', stackTrace);
       return CleanupResult(
-        success: false,
-        cleanedFiles: cleanedCount,
-        cleanedSize: cleanedSize,
+        fileCount: cleanedCount,
+        freedSpace: cleanedSize,
+        successCount: cleanedCount,
+        failedCount: errors.length,
+        cleanedTypes: const [JunkType.temporaryFiles, JunkType.cacheFiles, JunkType.logFiles],
+        startTime: startTime,
+        endTime: DateTime.now(),
         errors: [...errors, 'Cleanup failed: $e'],
       );
     }
@@ -149,6 +158,7 @@ class CDriveCleaner {
 
   // 清理回收站
   Future<CleanupResult> cleanRecycleBin() async {
+    final startTime = DateTime.now();
     try {
       // 使用PowerShell命令清空回收站
       final result = await CommandExecutor.run(
@@ -162,28 +172,40 @@ class CDriveCleaner {
         await _logManager.logInfo(
             'Recycle bin cleaned successfully', 'CDriveCleaner');
         return CleanupResult(
-          success: true,
-          cleanedFiles: 0,
-          cleanedSize: 0,
-          errors: [],
+          fileCount: 0,
+          freedSpace: 0,
+          successCount: 0,
+          failedCount: 0,
+          cleanedTypes: const [],
+          startTime: startTime,
+          endTime: DateTime.now(),
+          errors: const [],
         );
       } else {
         await _logManager.logError(
             'Failed to clean recycle bin: ${result.stderr}', 'CDriveCleaner');
         return CleanupResult(
-          success: false,
-          cleanedFiles: 0,
-          cleanedSize: 0,
-          errors: ['Failed to clean recycle bin'],
+          fileCount: 0,
+          freedSpace: 0,
+          successCount: 0,
+          failedCount: 0,
+          cleanedTypes: const [],
+          startTime: startTime,
+          endTime: DateTime.now(),
+          errors: const ['Failed to clean recycle bin'],
         );
       }
     } catch (e, stackTrace) {
       await _logManager.logError(
           'Failed to clean recycle bin: $e', 'CDriveCleaner', stackTrace);
       return CleanupResult(
-        success: false,
-        cleanedFiles: 0,
-        cleanedSize: 0,
+        fileCount: 0,
+        freedSpace: 0,
+        successCount: 0,
+        failedCount: 0,
+        cleanedTypes: const [],
+        startTime: startTime,
+        endTime: DateTime.now(),
         errors: ['Failed to clean recycle bin: $e'],
       );
     }

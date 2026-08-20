@@ -1,6 +1,6 @@
 ﻿// lib/screens/settings/logging_settings.dart v1.6.3
 import 'package:flutter/material.dart';
-import '../widgets/sysmaster_widgets.dart';
+import '../../widgets/sysmaster_widgets.dart';
 
 typedef UpdateBoolCallback = void Function(String key, bool value);
 typedef UpdateStringCallback = void Function(String key, String value);

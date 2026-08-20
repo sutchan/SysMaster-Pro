@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/models/disk_info.dart';
 import 'package:sysmaster_pro/modules/disk_space_analyzer.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 /// 磁盘管理页面
@@ -58,7 +59,7 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       key: const Key('screen-disk-management'),
       appBar: AppBar(

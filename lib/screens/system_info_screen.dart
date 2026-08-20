@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import '../l10n/app_localizations.dart';
 import '../modules/system_info_monitor.dart';
 import '../models/system_info.dart';
+import '../widgets/sysmaster_widgets.dart';
 
 class SystemInfoScreen extends StatefulWidget {
   const SystemInfoScreen({super.key});

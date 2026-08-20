@@ -1,4 +1,4 @@
-// lib/widgets/buttons/primary_button.dart v4.0 (shadcn/ui)
+// lib/widgets/buttons/primary_button.dart v1.8.2 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../../theme/sysmaster_theme.dart';
 
@@ -92,7 +92,7 @@ class SysButton extends StatelessWidget {
         btn = OutlinedButton(
           onPressed: eff,
           style: OutlinedButton.styleFrom(
-            foregroundColor: cs.foreground,
+            foregroundColor: cs.onSurface,
             side: BorderSide(color: extra.border),
             minimumSize: _minSize,
             padding: _padding,
@@ -105,7 +105,7 @@ class SysButton extends StatelessWidget {
         btn = TextButton(
           onPressed: eff,
           style: TextButton.styleFrom(
-            foregroundColor: cs.foreground,
+            foregroundColor: cs.onSurface,
             minimumSize: _minSize,
             padding: _padding,
             shape: shape,

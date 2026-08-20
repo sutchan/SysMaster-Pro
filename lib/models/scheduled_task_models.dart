@@ -1,6 +1,5 @@
 ﻿// lib/models/scheduled_task_models.dart v1.6.3
 // 定时任务的枚举与数据模型（从 scheduled_task_manager.dart 抽离）。
-import 'dart:convert';
 
 // 任务状态枚举
 enum TaskStatus {

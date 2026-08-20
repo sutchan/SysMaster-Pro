@@ -1,4 +1,4 @@
-// lib/screens/dashboard_screen.dart v4.0 (shadcn/ui 参考实现)
+// lib/screens/dashboard_screen.dart v1.8.2 (shadcn/ui 参考实现)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/performance_monitor_provider.dart';
@@ -226,12 +226,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final cs = Theme.of(context).colorScheme;
     return Text(
       text,
-      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: cs.foreground),
+      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: cs.onSurface),
     );
   }
 
   Widget _healthRow(BuildContext context, String title, double usage, {String? fixed}) {
-    final v = fixed != null ? 0 : usage;
+    final v = fixed != null ? 0.0 : usage;
     final badge = fixed != null ? SysBadgeVariant.success : _healthBadge(v);
     final text = fixed ?? _healthText(v);
     return Padding(

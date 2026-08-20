@@ -1,4 +1,4 @@
-// lib/widgets/metric_card.dart v4.0 (shadcn/ui)
+// lib/widgets/metric_card.dart v1.8.2 (shadcn/ui)
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
 import 'card.dart';
@@ -12,6 +12,7 @@ enum SysMetricStatus { normal, warning, danger }
 class SysMetricCard extends StatelessWidget {
   final String label;
   final String value;
+  final String? subtitle;
   final String? unit;
   final IconData icon;
   final SysMetricStatus status;
@@ -22,6 +23,7 @@ class SysMetricCard extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    this.subtitle,
     this.unit,
     required this.icon,
     this.status = SysMetricStatus.normal,
@@ -89,7 +91,7 @@ class SysMetricCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  color: cs.foreground,
+                  color: cs.onSurface,
                 ),
               ),
               if (unit != null) ...[
@@ -101,6 +103,13 @@ class SysMetricCard extends StatelessWidget {
               ],
             ],
           ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              subtitle!,
+              style: TextStyle(fontSize: 12, color: extra.mutedForeground),
+            ),
+          ],
           if (sparkline != null && sparkline!.isNotEmpty) ...[
             const SizedBox(height: 10),
             SizedBox(

@@ -312,7 +312,7 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
         ],
         Expanded(
           child: _disks.isEmpty
-              ? const Center(child: Text(l10n.noDiskInfo))
+              ? Center(child: Text(l10n.noDiskInfo))
               : ListView.builder(
                   itemCount: _disks.length,
                   itemBuilder: (context, index) {
@@ -366,47 +366,43 @@ class _DiskAnalyzerScreenState extends State<DiskAnalyzerScreen>
                                       ? disk.usedSize.toInt()
                                       : 1,
                                   child: Semantics(
-                                    identifier: 'disk_analyzer_bar_used',
-                                  child: Semantics(
                                     identifier: 'disk_usage_bar_used',
                                     child: Container(
                                       height: 24,
                                       decoration: BoxDecoration(
                                         color: Colors.blue.shade100,
-                                      borderRadius:
-                                          const BorderRadius.horizontal(
-                                              left: Radius.circular(4)),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        '${l10n.used} ${disk.usagePercent.toStringAsFixed(1)}%',
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.blue.shade900),
+                                        borderRadius:
+                                            const BorderRadius.horizontal(
+                                                left: Radius.circular(4)),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          '${l10n.used} ${disk.usagePercent.toStringAsFixed(1)}%',
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.blue.shade900),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
                                 Expanded(
                                   flex: disk.freeSize > 0
                                       ? disk.freeSize.toInt()
                                       : 1,
-                                  child: Semantics(
-                                    identifier: 'disk_analyzer_bar_free',
                                   child: Semantics(
                                     identifier: 'disk_usage_bar_free',
                                     child: Container(
                                       height: 24,
                                       decoration: BoxDecoration(
                                         color: Colors.green.shade100,
-                                      borderRadius:
-                                          const BorderRadius.horizontal(
-                                              right: Radius.circular(4)),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        '${l10n.free} ${_formatSize(disk.freeSize)}',
-                                        style: TextStyle(
+                                        borderRadius:
+                                            const BorderRadius.horizontal(
+                                                right: Radius.circular(4)),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          '${l10n.free} ${_formatSize(disk.freeSize)}',
+                                          style: TextStyle(
                                             fontSize: 12,
                                             color: Colors.green.shade900),
                                       ),

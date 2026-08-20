@@ -243,6 +243,7 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, size: 28, color: color),
+              ),
             ),
             const SizedBox(height: 12),
             Text(

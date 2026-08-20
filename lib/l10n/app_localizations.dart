@@ -140,6 +140,11 @@ class AppLocalizations {
   String get noProgramData => _getString('noProgramData');
   String get noServiceData => _getString('noServiceData');
   String get versionLabel => _getString('versionLabel');
+  String get version => _getString('version');
+  String get manufacturer => _getString('manufacturer');
+  String get motherboardInfo => _getString('motherboardInfo');
+  String get status => _getString('status');
+  String get systemServices => _getString('systemServices');
   String get publisherLabel => _getString('publisherLabel');
   String get installDate => _getString('installDate');
   String get statusLabel => _getString('statusLabel');
@@ -192,7 +197,6 @@ class AppLocalizations {
       _getString('countFiles').replaceAll('{count}', count.toString());
 
   // C 盘清理页文案（v1.6.3）
-  String get cDriveCleaner => _getString('cDriveCleaner');
   String scanCDriveFailed(String error) =>
       _getString('scanCDriveFailed').replaceAll('{error}', error);
   String get pleaseScanFirst => _getString('pleaseScanFirst');
@@ -210,7 +214,6 @@ class AppLocalizations {
       _getString('fileCount').replaceAll('{count}', count.toString());
   String get hashValue => _getString('hashValue');
   String get cDriveUsage => _getString('cDriveUsage');
-  String get usageRate => _getString('usageRate');
   String get scanCDrive => _getString('scanCDrive');
   String get scanDescription => _getString('scanDescription');
   String get scanning => _getString('scanning');
@@ -250,7 +253,6 @@ class AppLocalizations {
   String failedFiles(int count) =>
       _getString('failedFiles').replaceAll('{count}', count.toString());
   String get errorDetails => _getString('errorDetails');
-  String get cancel => _getString('cancel');
 
   String get cpu => _getString('cpu');
   String get memory => _getString('memory');
@@ -511,6 +513,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',
@@ -550,7 +557,6 @@ class AppLocalizations {
     'diskColon': 'Disk: ',
     'countFiles': ' {count} files',
     // C 盘清理页文案（v1.6.3）
-    'cDriveCleaner': 'C Drive Cleanup',
     'scanCDriveFailed': 'Scan failed: {error}',
     'pleaseScanFirst': 'Please scan the C drive first',
     'cleanupComplete': 'Cleanup complete! Freed {space} of space',
@@ -563,7 +569,6 @@ class AppLocalizations {
     'fileCount': '{count} files',
     'hashValue': 'Hash: ',
     'cDriveUsage': 'C Drive Usage',
-    'usageRate': 'Usage: ',
     'scanCDrive': 'Scan C Drive',
     'scanDescription': 'Scan the C drive for redundant files including temp files, caches, logs, etc.',
     'scanning': 'Scanning... ',
@@ -602,7 +607,6 @@ class AppLocalizations {
     'cleanupTimeLabel': 'Cleanup Time',
     'failedFiles': 'Failed: {count} files',
     'errorDetails': 'Error Details',
-    'cancel': 'Cancel',
   };
 
   static const Map<String, String> _zhStrings = {
@@ -770,6 +774,11 @@ class AppLocalizations {
     'noProgramData': '无程序数据',
     'noServiceData': '无服务数据',
     'versionLabel': '版本',
+    'version': '版本',
+    'manufacturer': '制造商',
+    'motherboardInfo': '主板信息',
+    'status': '状态',
+    'systemServices': '系统服务',
     'publisherLabel': '发行商',
     'installDate': '安装日期',
     'statusLabel': '状态',
@@ -809,7 +818,6 @@ class AppLocalizations {
     'diskColon': '磁盘: ',
     'countFiles': ' {count} 个文件',
     // C 盘清理页文案（v1.6.3）
-    'cDriveCleaner': 'C 盘清理工具',
     'scanCDriveFailed': '扫描失败: {error}',
     'pleaseScanFirst': '请先扫描 C 盘',
     'cleanupComplete': '清理完成！释放了 {space} 空间',
@@ -822,7 +830,6 @@ class AppLocalizations {
     'fileCount': '{count}个文件',
     'hashValue': '哈希值: ',
     'cDriveUsage': 'C 盘使用情况',
-    'usageRate': '使用率: ',
     'scanCDrive': '扫描 C 盘',
     'scanDescription': '扫描 C 盘中的冗余文件，包括临时文件、缓存、日志等',
     'scanning': '正在扫描... ',
@@ -861,7 +868,6 @@ class AppLocalizations {
     'cleanupTimeLabel': '清理时间',
     'failedFiles': '失败: {count} 个文件',
     'errorDetails': '错误详情',
-    'cancel': '取消',
   };
 
   static const Map<String, String> _zhTWStrings = _zhStrings;
@@ -1026,6 +1032,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',
@@ -1276,6 +1287,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',
@@ -1526,6 +1542,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',
@@ -1776,6 +1797,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',
@@ -2026,6 +2052,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',
@@ -2276,6 +2307,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',
@@ -2526,6 +2562,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',
@@ -2776,6 +2817,11 @@ class AppLocalizations {
     'noProgramData': 'No Program Data',
     'noServiceData': 'No Service Data',
     'versionLabel': 'Version',
+    'version': 'Version',
+    'manufacturer': 'Manufacturer',
+    'motherboardInfo': 'Motherboard',
+    'status': 'Status',
+    'systemServices': 'System Services',
     'publisherLabel': 'Publisher',
     'installDate': 'Install Date',
     'statusLabel': 'Status',

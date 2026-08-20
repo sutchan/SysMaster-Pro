@@ -1,6 +1,6 @@
 ﻿// lib/screens/settings/appearance_settings.dart v1.8.0
 import 'package:flutter/material.dart';
-import '../widgets/sysmaster_widgets.dart';
+import '../../widgets/sysmaster_widgets.dart';
 
 typedef UpdateCallback = void Function(String key, String value);
 typedef SaveCallback = void Function();
@@ -173,11 +173,12 @@ class AppearanceSettings extends StatelessWidget {
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.outline,
                         width: isSelected ? 6 : 2,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                Icon(option['icon'] as IconData),
+                      Icon(option['icon'] as IconData),
                 const SizedBox(width: 12),
                 Text(option['label'] as String),
               ],
@@ -217,11 +218,12 @@ class AppearanceSettings extends StatelessWidget {
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.outline,
                         width: isSelected ? 6 : 2,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                Icon(option['icon'] as IconData),
+                      Icon(option['icon'] as IconData),
                 const SizedBox(width: 12),
                 Text(option['label'] as String),
               ],

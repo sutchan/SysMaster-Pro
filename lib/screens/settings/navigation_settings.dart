@@ -1,6 +1,6 @@
 ﻿// lib/screens/settings/navigation_settings.dart v1.6.3
 import 'package:flutter/material.dart';
-import '../widgets/sysmaster_widgets.dart';
+import '../../widgets/sysmaster_widgets.dart';
 import '../../models/settings.dart';
 
 typedef UpdateNavigationItemCallback = void Function(NavigationItem item);
@@ -74,6 +74,7 @@ class NavigationSettings extends StatelessWidget {
           final item = items[index];
           return _buildNavigationItemTile(context, item);
         },
+      ),
       ),
     );
   }
