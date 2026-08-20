@@ -1,6 +1,52 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.0**（对应应用版本 v1.8.0，更新日期 2026-08-19）
+> 当前文档版本：**1.8.11**（对应应用版本 v1.8.11，更新日期 2026-08-20）
+
+## 1.8.11 (2026-08-20)
+**主要更新**：
+- 测试：修正 `PathValidator.isPathSafe` 测试断言以匹配真实实现语义（绝对路径为安全、相对路径/含 `..`/`~` 为不安全）
+
+## 1.8.10 (2026-08-20)
+**主要更新**：
+- 测试：新增 `test/` 目录与 `PathValidator` 单元测试（`isPathSafe`/`isExtensionAllowed`），修复 CI `flutter test` 因缺少 `test/` 目录而失败
+
+## 1.8.9 (2026-08-20)
+**主要更新**：
+- 清理 Flutter 3.31+ 废弃 API：`Switch.activeColor` → `activeThumbColor`/`activeTrackColor`（6 处）
+- `Color.withOpacity()` → `Color.withValues(alpha:)`（8 处）、`ColorScheme.surfaceVariant` → `surfaceContainerHighest`
+
+## 1.8.8 (2026-08-20)
+**主要更新**：
+- 修复 `sysmaster_theme.dart` 的 `ThemeData` 参数名错误：`themeExtensions` → `extensions`，消除 undefined_named_parameter
+
+## 1.8.7 (2026-08-20)
+**主要更新**：
+- 修复多处 Flutter 组件闭合括号（expected_token）：`settings_screen` 侧边栏、`toast.dart`、`disk_analyzer_screen` 磁盘使用条、`performance_optimizer_screen` 的 `Semantics`
+
+## 1.8.6 (2026-08-20)
+**主要更新**：
+- 修复 `analyzeFileTypes` 返回类型：`FileCategoryStats` → `List<FileTypeDistribution>`，新增 `FileTypeInfo → FileTypeDistribution` 映射，移除未使用的 `FileCategoryStats` 死代码
+
+## 1.8.5 (2026-08-20)
+**主要更新**：
+- 修复 `network_monitor.dart` 多处 raw string 未插值 bug、命令注入风险（`OwningProcess` 经 `int.tryParse` 校验）
+- 修复 `c_drive_analyzer_screen` 扫描 Timer 泄漏；`maintenance_report_generator` 导出路径增加 `PathValidator.isPathSafe` 校验；`c_drive_cleaner` 错误信息脱敏
+
+## 1.8.4 (2026-08-20)
+**主要更新**：
+- 修复 `system_info_screen` 非 const 包裹（invalid_constant）、`c_drive_analyzer`/`disk_analyzer_core` 构造字段失配，补充缺失类型定义与 import
+
+## 1.8.3 (2026-08-20)
+**主要更新**：
+- 修复 `system_cleaner_optimizer` PowerShell `$_` 插值误判、多处 import 缺失、相对 import 路径错误（7 个文件 15 处 `../` → `../../`）、变量名冲突与未使用代码清理
+
+## 1.8.2 (2026-08-20)
+**主要更新**：
+- 修复 `app_localizations` 重复定义与缺失键、清理/优化/分析服务构造契约失配、`PathValidator.isPathSafe` 裸调用、settings 子目录相对 import 错误、多 screen 括号错乱与枚举无效值，移除未使用 import
+
+## 1.8.1 (2026-08-19)
+**主要更新**：
+- 修复 `OptimizationType` 枚举缺失导致的编译错误，清理历史 `CleanupHistory`/`ProcessDetail` 构造契约失配，恢复系统清理/优化服务真实方法调用，移除多余类型强转与未使用 import
 
 ## 1.8.0 (2026-08-19)
 **主要更新**：

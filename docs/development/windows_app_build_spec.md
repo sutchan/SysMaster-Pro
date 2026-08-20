@@ -1,9 +1,9 @@
 # Windows 应用构建规范
 
-**文件版本**: 1.8.0
+**文件版本**: 1.8.11
 **更新日期**: 2026-08-19
 **作者**: Sut
-**对应应用版本**: 1.8.0
+**对应应用版本**: 1.8.11
 
 ## 1. 构建环境准备
 
@@ -35,7 +35,8 @@
 ```yaml
 name: sysmaster_pro
 description: Windows系统专业性能优化工具
-version: 1.5.0
+# 版本号以 pubspec.yaml 的 version 字段为单一来源，此处不硬编码，避免与产品版本脱节
+version: 1.8.11
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
