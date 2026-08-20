@@ -1,7 +1,22 @@
 # SysMaster-Pro
 
-**最后更新**: 2026-08-19
-**版本**: v1.8.0
+<p align="center">
+  <strong>专业的 Windows 系统性能优化工具</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
+  <img src="https://img.shields.io/badge/Version-v1.8.5-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
+  <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
+  <img src="https://img.shields.io/badge/Languages-11-important" alt="Languages">
+</p>
+
+---
+
+**最后更新**: 2026-08-20
+**版本**: v1.8.5
 **状态**: 稳定版
 **许可证**: MIT
 **支持语言**: 11 种界面语言（英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语；其中中文繁体当前复用简体翻译资源）
@@ -10,7 +25,7 @@
 
 ## 简介
 
-SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供全面的系统监控、内存清理、磁盘管理、进程管理、网络监控和系统优化功能。界面简洁美观，操作便捷高效。
+SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供**系统监控、内存清理、磁盘管理、进程管理、网络监控、系统优化**等一站式功能。界面简洁美观，操作便捷高效，支持普通用户与进阶用户的双界面模式，是保持系统高效稳定运行的得力助手。
 
 ---
 
@@ -91,10 +106,7 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供全面
 
 ### 构建（GitHub Actions）
 
-项目采用 **GitHub Actions 云端构建**（`.github/workflows/build.yml`），
-每次推送/PR 自动执行 `flutter analyze` + `flutter test` +
-`flutter build windows --release`，构建产物（`build/windows/x64/runner/Release`）
-通过 Actions 构建产物上传。无需本地构建。
+项目采用 **GitHub Actions 云端构建**（`.github/workflows/build.yml`），每次推送/PR 自动执行 `flutter analyze` + `flutter test` + `flutter build windows --release`，构建产物通过 Actions 构建产物上传。无需本地构建。
 
 如需在本地源码构建：
 
@@ -114,6 +126,43 @@ flutter build windows --release
 ```
 
 产物位于 `build\windows\x64\runner\Release\sysmaster_pro.exe`。
+
+---
+
+## 技术栈
+
+| 领域 | 技术 |
+|------|------|
+| 框架 | Flutter (Dart) |
+| 目标平台 | Windows 10/11 64 位 |
+| 状态管理 | Provider (ChangeNotifier) |
+| 本地存储 | SharedPreferences + JSON 文件 |
+| 系统交互 | Windows API / PowerShell 命令 |
+| 持续集成 | GitHub Actions（analyze + test + build） |
+
+---
+
+## 项目架构
+
+```
+SysMaster-Pro/
+├── lib/
+│   ├── l10n/           # 国际化资源与本地化服务
+│   ├── models/         # 数据模型
+│   ├── modules/        # 功能模块
+│   ├── providers/      # 状态管理（ChangeNotifier）
+│   ├── screens/        # 页面组件
+│   ├── services/       # 服务层（文件/网络/进程/系统等）
+│   ├── theme/          # 主题与设计令牌
+│   ├── utils/          # 工具类（命令执行、路径校验等）
+│   └── widgets/        # 通用组件
+├── docs/               # 项目文档
+├── openspec/           # OpenSpec 规范（原型屏幕↔代码↔规范对齐）
+├── prototype/          # 交互原型
+└── web/                # Web 平台资源
+```
+
+> 详细架构规范见 [docs/项目架构规范.md](docs/项目架构规范.md)。
 
 ---
 
@@ -137,9 +186,11 @@ flutter build windows --release
 
 ## 国际化与多语言
 
-- 内置 11 种界面语言，覆盖全应用界面文案（中文繁体当前复用简体翻译资源）
+- 内置 **11 种界面语言**，覆盖全应用界面文案（中文繁体当前复用简体翻译资源）
 - 在「设置 → 外观」中切换语言即时生效，无需重启
 - 新增翻译 key 自动回退英文，避免缺失文案导致崩溃
+
+支持语言：英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语。
 
 ---
 
@@ -151,6 +202,20 @@ flutter build windows --release
 - **定时维护**: 设置自动执行的任务，保持系统最佳状态
 - **简洁界面**: 现代化 UI 设计，操作直观简便
 - **双界面模式**: 简单版/专家版随时切换，兼顾新手易用与进阶深度
+- **删除安全**: 清理文件先入回收站（软删除），可恢复
+
+---
+
+## 文档导航
+
+| 文档 | 说明 |
+|------|------|
+| [docs/README.md](docs/README.md) | 项目文档总导航 |
+| [docs/项目架构规范.md](docs/项目架构规范.md) | 架构分层与模块规范 |
+| [docs/features/spec.md](docs/features/spec.md) | 功能模块总览与映射 |
+| [openspec/README.md](openspec/README.md) | OpenSpec 规范体系索引 |
+| [prototype/prototype.html](prototype/prototype.html) | 交互原型 |
+| [CHANGELOG.md](CHANGELOG.md) | 版本更新日志 |
 
 ---
 
@@ -180,6 +245,7 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 
 - 问题反馈: [GitHub Issues](https://github.com/Tanox/SysMaster-Pro/issues)
 - 项目地址: [GitHub](https://github.com/Tanox/SysMaster-Pro)
+- 详细文档: [docs/README.md](docs/README.md)
 
 ---
 
