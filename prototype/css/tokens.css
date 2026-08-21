@@ -1,7 +1,7 @@
 /* ============================================================
    SysMaster-Pro 原型 — 设计令牌 (Design Tokens)
-   path: prototype/css/tokens.css  v1.8.13
-   shadcn/ui design tokens — light / dark
+   path: prototype/css/tokens.css  v1.8.22
+   Windows 11 / Fluent (WinUI 3) design tokens — light / dark
    与 openspec/specs/design-system/spec.md 逐字对齐
    ============================================================ */
 :root {
@@ -34,11 +34,31 @@
   --input: 214 32% 91%;
   --ring: 221 83% 53%;
 
-  --radius: 0.65rem;
+  /* Win11: 8px 基准圆角（≈0.5rem @16px root），较小且锐利，区别于网页大圆角 */
+  --radius: 0.5rem;
+  --radius-sm: 4px;
 
   --brand: 221 83% 53%;
   --brand-2: 262 83% 58%;
   --brand-3: 188 86% 53%;
+
+  /* Fluent UI 字体栈（Segoe UI 优先，兼容中文回退） */
+  --font-ui: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system,
+    "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Courier New", Consolas, monospace;
+
+  /* Mica 窗口背景（亚光材质感），桌面应用外壳底色 */
+  --mica: 220 23% 96%;
+  --mica-foreground: 222 47% 11%;
+  /* Acrylic 浮层（标题栏/命令面板毛玻璃） */
+  --acrylic: 220 30% 98% / 0.7;
+  --acrylic-border: 220 20% 80% / 0.5;
+
+  /* 标题栏高度（Win11 标准 32px） */
+  --titlebar-h: 32px;
+  /* 导航面板宽度 */
+  --nav-w: 16rem;
+  --nav-w-collapsed: 3.25rem;
 }
 
 [data-theme="dark"] {
@@ -62,14 +82,33 @@
   --border: 217 32% 20%;
   --input: 217 32% 20%;
   --ring: 224 76% 48%;
+  --mica: 222 47% 8%;
+  --mica-foreground: 210 40% 98%;
+  --acrylic: 222 47% 11% / 0.7;
+  --acrylic-border: 217 32% 30% / 0.6;
 }
 
 html { scroll-behavior: smooth; }
 body {
+  font-family: var(--font-ui);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background-color: hsl(var(--mica));
+  color: hsl(var(--mica-foreground));
+}
+
+/* ====== Windows 应用窗口外壳 (Fluent) ====== */
+.app-window {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  height: 100vh; width: 100vw;
+  overflow: hidden;
+  background: hsl(var(--mica));
+}
+.app-body {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0; /* 允许子项滚动 */
 }
 
 /* scrollbar */

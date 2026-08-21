@@ -2,11 +2,28 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.22] - 2026-08-21
+
+### 重构原型视觉风格 (refactor)
+- 原型从「网页 SaaS 风格」改造为 **Windows 桌面应用（Fluent / WinUI 3）风格**：
+  - 新增应用窗口外壳：全屏 `100vw×100vh`、Fluent 标题栏（应用图标+拖拽区+标题栏内搜索框+窗口控制按钮 min/max/close）、底部状态栏
+  - 左侧导航改为常驻 **NavigationView**（可折叠 Pane），选中项采用 WinUI 左侧 accent 指示条
+  - 设计令牌引入 Segoe UI 字体栈、Mica 窗口背景、Acrylic 毛玻璃标题栏、Win11 8px 圆角（--radius 0.65rem→0.5rem）
+  - 移除移动端汉堡菜单与 backdrop，窄屏自动收起为图标 Rail；内容区改为桌面密集面板（去 `max-w` 居中）
+  - 命令行面板/对话框沿用 Acrylic 浮层
+- 受影响文件：prototype.html / css/tokens.css / css/layout.css / js/app.js（头注释同步 v1.8.22）
+
 ## [1.8.21] - 2026-08-21
 
 ### 新增功能 (feat)
 - 新增「计划任务」与「维护任务」屏幕及对应用户模块（scheduled_task/maintenance_task），接入导航与侧栏图标
 - 原型侧栏补齐计划任务/维护任务条目，对齐产品评审原型
+
+### 收尾闭环 (chore/refactor)
+- 组件库 screen（`component_showcase_screen.dart`）新增「折叠面板」展示区，接入此前未使用的 `SysAccordionItem`，补齐组件库完整性
+- 文档收敛：修正 `docs/design/interaction_standards.md` 路由映射表（磁盘分析→disk_management_screen、系统清理→c_drive_cleaner_screen、性能优化→performance_optimizer_screen、计划任务→scheduled_task_screen、维护任务→maintenance_task_screen、组件库→component_showcase_screen，消除旧孤儿文件名引用）
+- 文档收敛：修正 `docs/design/component_library.md` 计划/维护任务 API 契约为真实实现（`scheduled_task_service.ScheduledTaskService` / `maintenance_task_service.MaintenanceTaskService`，去除已删的 scheduled_task_manager/maintenance_task_manager/maintenance_result 引用）
+- 改动文件头注释同步至 v1.8.21
 
 ## [1.8.20] - 2026-08-21
 

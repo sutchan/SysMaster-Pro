@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="SysMaster-Pro — 高保真交互原型" />
-  <title>SysMaster-Pro · 高保真原型 v1.8.21</title>
+  <title>SysMaster-Pro · 高保真原型 v1.8.22</title>
 
   <!-- Tailwind (shadcn/ui 默认) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -89,70 +89,72 @@
     };
   </script>
 </head>
-<body class="min-h-screen bg-background text-foreground antialiased">
+<body class="app-window bg-mica text-foreground antialiased">
 
-  <!-- ====== Top bar ====== -->
-  <header class="sticky top-0 z-40 border-b border-border bg-card/80 backdrop-blur-md">
-    <div class="flex items-center gap-3 px-4 md:px-6 h-14">
-      <button id="mobileMenuBtn" class="btn btn-ghost btn-icon md:hidden focus-ring" aria-label="打开菜单">
-        <i data-lucide="menu"></i>
+  <!-- ====== Title bar (Fluent) ====== -->
+  <header id="titleBar" class="title-bar">
+    <div class="title-bar-drag flex items-center gap-2.5 pl-3 pr-2">
+      <div class="brand-mark title-bar-icon"><i data-lucide="sparkles" style="width:16px;height:16px;"></i></div>
+      <div class="leading-none hidden sm:block">
+        <div class="font-semibold text-[13px] tracking-tight" style="font-family: var(--font-ui);">SysMaster<span class="text-primary"> Pro</span></div>
+      </div>
+      <span class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.22</span>
+    </div>
+
+    <!-- title bar search (command palette) -->
+    <div class="title-bar-search hidden md:flex items-center">
+      <div class="relative w-full">
+        <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" style="width:14px;height:14px;"></i>
+        <input id="titleBarSearch" class="input pl-8 cursor-pointer !h-7 !text-xs" placeholder="搜索功能、进程、启动项…  （Ctrl + K）" onclick="openCmdk()" />
+        <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground border border-border rounded px-1 py-0.5 hidden xl:block">⌘K</kbd>
+      </div>
+    </div>
+
+    <div class="title-bar-actions">
+      <button id="collapseBtn" class="title-btn focus-ring tooltip" data-tip="折叠/展开导航" aria-label="折叠导航">
+        <i data-lucide="panel-left"></i>
+      </button>
+      <button class="title-btn focus-ring tooltip relative" data-tip="通知" onclick="toast('你有 3 条新通知')">
+        <i data-lucide="bell"></i>
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full"></span>
+      </button>
+      <button id="themeToggle" class="title-btn focus-ring tooltip" data-tip="切换主题" aria-label="切换主题">
+        <i data-lucide="sun" id="iconSun"></i>
+        <i data-lucide="moon" id="iconMoon" class="hidden"></i>
       </button>
 
-      <div class="flex items-center gap-2.5">
-        <div class="brand-mark"><i data-lucide="sparkles" style="width:18px;height:18px;"></i></div>
-        <div class="leading-tight">
-          <div class="font-semibold text-sm tracking-tight">SysMaster-Pro</div>
-          <div class="text-[11px] text-muted-foreground hidden sm:block">Windows 系统优化与性能管理</div>
+      <!-- UI mode: 简单版 / 专家版 快速切换 -->
+      <button id="uiModeToggle" class="title-btn text-xs focus-ring tooltip" data-tip="切换界面模式" aria-label="切换界面模式（简单版/专家版）">
+        <i data-lucide="sparkle" id="iconSimple" style="width:13px;height:13px;"></i>
+        <i data-lucide="sliders-horizontal" id="iconExpert" class="hidden" style="width:13px;height:13px;"></i>
+        <span id="uiModeLabel">简单版</span>
+      </button>
+
+      <div class="title-bar-divider"></div>
+
+      <div class="flex items-center gap-2 px-2 title-bar-user">
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-primary to-[hsl(var(--brand-2))] text-primary-foreground grid place-items-center font-semibold text-[11px]">LM</div>
+        <div class="hidden lg:block leading-none">
+          <div class="text-xs font-medium">Liam Chen</div>
+          <div class="text-[10px] text-muted-foreground">系统管理员</div>
         </div>
-        <span class="badge badge-primary hidden sm:inline-flex ml-2">v1.8.21</span>
       </div>
 
-      <!-- quick search -->
-      <div class="hidden md:flex items-center ml-6 flex-1 max-w-xl">
-        <div class="relative w-full">
-          <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" style="width:16px;height:16px;"></i>
-          <input class="input pl-9 cursor-pointer" placeholder="搜索功能、进程、启动项…  （按 Ctrl + K）" onclick="openCmdk()" />
-          <kbd class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground border border-border rounded px-1.5 py-0.5 hidden lg:block">⌘K</kbd>
-        </div>
-      </div>
+      <div class="title-bar-divider"></div>
 
-      <div class="ml-auto flex items-center gap-2">
-        <button id="collapseBtn" class="hidden md:flex btn btn-ghost btn-icon focus-ring tooltip" data-tip="收起侧栏" aria-label="收起侧栏">
-          <i data-lucide="panel-left"></i>
-        </button>
-        <button class="btn btn-ghost btn-icon focus-ring tooltip relative" data-tip="通知" onclick="toast('你有 3 条新通知')">
-          <i data-lucide="bell"></i>
-          <span class="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full ring-2 ring-card"></span>
-        </button>
-        <button id="themeToggle" class="btn btn-ghost btn-icon focus-ring tooltip" data-tip="切换主题" aria-label="切换主题">
-          <i data-lucide="sun" id="iconSun"></i>
-          <i data-lucide="moon" id="iconMoon" class="hidden"></i>
-        </button>
-
-        <!-- UI mode: 简单版 / 专家版 快速切换 -->
-        <button id="uiModeToggle" class="btn btn-outline btn-sm focus-ring tooltip" data-tip="切换界面模式" aria-label="切换界面模式（简单版/专家版）">
-          <i data-lucide="sparkle" id="iconSimple" style="width:14px;height:14px;"></i>
-          <i data-lucide="sliders-horizontal" id="iconExpert" class="hidden" style="width:14px;height:14px;"></i>
-          <span id="uiModeLabel">简单版</span>
-        </button>
-
-        <div class="h-8 w-px bg-border mx-1 hidden sm:block"></div>
-
-        <div class="flex items-center gap-2 pl-1 pr-1 hover:bg-accent rounded-md cursor-pointer transition-colors">
-          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-[hsl(var(--brand-2))] text-primary-foreground grid place-items-center font-semibold text-xs">LM</div>
-          <div class="hidden md:block leading-tight">
-            <div class="text-sm font-medium">Liam Chen</div>
-            <div class="text-[11px] text-muted-foreground">系统管理员</div>
-          </div>
-        </div>
+      <!-- window controls (demo) -->
+      <div id="windowControls" class="window-controls">
+        <button class="win-btn" aria-label="最小化" onclick="toast('已最小化（演示）')"><i data-lucide="minus" style="width:13px;height:13px;"></i></button>
+        <button class="win-btn" aria-label="最大化" onclick="toggleMaximize(this)"><i data-lucide="square" style="width:11px;height:11px;"></i></button>
+        <button class="win-btn win-close" aria-label="关闭" onclick="toast('已关闭（演示）')"><i data-lucide="x" style="width:13px;height:13px;"></i></button>
       </div>
     </div>
   </header>
 
-  <div class="flex min-h-[calc(100vh-56px)]">
+  <div class="app-body">
 
-    <!-- ====== Sidebar ====== -->
-    <aside id="sidebar" class="w-64 shrink-0 border-r border-border bg-card/60 transition-[width] duration-300 p-3 md:sticky md:top-14 md:self-start md:h-[calc(100vh-56px)] md:overflow-y-auto fixed md:static z-30 h-[calc(100vh-56px)]">
+    <!-- ====== Navigation Pane (Fluent) ====== -->
+    <aside id="sidebar" class="nav-pane p-2">
       <!-- main nav -->
       <div class="nav-section-title text-section-title text-[11px] font-semibold tracking-wider text-muted-foreground uppercase px-2 mb-1">
         <span class="nav-section-title-text">概览</span>
@@ -232,7 +234,7 @@
       </div>
 
       <!-- mini status card -->
-      <div class="mt-6 p-3 rounded-lg border border-border bg-gradient-to-br from-primary/5 to-transparent">
+      <div class="mt-4 p-3 rounded-lg border border-border bg-gradient-to-br from-primary/5 to-transparent">
         <div class="flex items-center gap-2 mb-2">
           <span class="live-dot"></span>
           <span class="text-xs font-medium">系统健康度</span>
@@ -244,7 +246,7 @@
     </aside>
 
     <!-- ====== Main content ====== -->
-    <main id="mainContent" class="flex-1 min-w-0 p-4 md:p-8 space-y-8">
+    <main id="mainContent" class="main-content flex-1 min-w-0 p-4 md:p-6 space-y-6 overflow-y-auto">
 
       <!-- ============================ DASHBOARD ============================ -->
       <section id="screen-dashboard" class="screen active space-y-6">
@@ -1110,18 +1112,16 @@
       </section>
 
       <!-- ============================ FOOTER ============================ -->
-      <footer class="mt-10 pt-6 border-t border-border text-xs text-muted-foreground flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.21 · 仅供产品评审</div>
-        <div class="flex items-center gap-3">
+      <footer class="status-bar mt-6 pt-2.5 border-t border-border text-xs text-muted-foreground flex items-center md:justify-between gap-2">
+        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.22 · 仅供产品评审</div>
+        <div class="hidden md:flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>
         </div>
       </footer>
 
     </main>
-
-    <!-- Mobile nav backdrop -->
-    <div id="navBackdrop"></div>
+  </div>
 
     <!-- Confirm dialog -->
     <div class="modal-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">

@@ -1,8 +1,8 @@
 /* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
-   path: prototype/js/app.js  v1.8.15
-   主题切换 / 界面模式(简单/专家) / 侧栏折叠 / 屏幕切换 /
-   移动端导航 / Toast / 全局快捷键 / 状态刷新
+   path: prototype/js/app.js  v1.8.22
+   Windows 桌面应用外壳：标题栏 / 主题切换 / 界面模式(简单/专家) /
+   导航面板折叠 / 屏幕切换 / 窗口控制(demo) / Toast / 全局快捷键
    ============================================================ */
 'use strict';
 
@@ -88,7 +88,7 @@ applyUiMode(localStorage.getItem(UI_MODE_KEY) || 'simple');
 // 仪表盘指标活数据（仅在仪表盘可见时由 showScreen 触发亦可，这里常驻轻量更新）
 try { if (document.getElementById('metricCpu')) startMetricLive(); } catch (e) {}
 
-// --------- Sidebar collapse ---------
+// --------- Navigation pane collapse (桌面折叠 / 小屏 Rail) ---------
 const collapseBtn = document.getElementById('collapseBtn');
 const sidebar = document.getElementById('sidebar');
 collapseBtn && collapseBtn.addEventListener('click', () => {
@@ -96,33 +96,30 @@ collapseBtn && collapseBtn.addEventListener('click', () => {
   if (window.lucide) lucide.createIcons();
 });
 
+// 窗口最大化/还原（原型演示：切换一个视觉态，无真实窗口管理）
+window.toggleMaximize = function (btn) {
+  const win = document.getElementById('appWindow') || document.querySelector('.app-window');
+  if (!win) { toast('已最大化（演示）'); return; }
+  const on = win.classList.toggle('maximized');
+  if (window.lucide) lucide.createIcons();
+  toast(on ? '已最大化（演示）' : '已还原（演示）');
+};
+
 // --------- Screen switching ---------
 const screens = document.querySelectorAll('.screen');
 const navItems = document.querySelectorAll('.nav-item[data-screen]');
 function showScreen(name) {
   screens.forEach(s => s.classList.toggle('active', s.id === ('screen-' + name)));
   navItems.forEach(n => { const on = n.dataset.screen === name; n.classList.toggle('active', on); n.setAttribute('aria-current', on ? 'page' : 'false'); });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // 应用窗口外壳：滚动主内容区而非整个窗口
+  const mc = document.getElementById('mainContent');
+  if (mc) mc.scrollTo({ top: 0, behavior: 'smooth' });
   // lazy redraw charts when they become visible
   requestAnimationFrame(() => { try { renderChartsFor(name); } catch (e) {} });
   if (window.lucide) lucide.createIcons();
 }
 window.showScreen = showScreen;
 navItems.forEach(n => n.addEventListener('click', () => showScreen(n.dataset.screen)));
-
-// --------- Mobile nav toggle + backdrop ---------
-const mobileBtn = document.getElementById('mobileMenuBtn');
-const navBackdrop = document.getElementById('navBackdrop');
-function closeMobileNav() { sidebar.classList.remove('mobile-open'); navBackdrop.classList.remove('show'); }
-mobileBtn && mobileBtn.addEventListener('click', () => {
-  if (window.innerWidth <= 768) {
-    const open = sidebar.classList.toggle('mobile-open');
-    navBackdrop.classList.toggle('show', open);
-  }
-  else { sidebar.classList.toggle('collapsed'); }
-});
-navBackdrop && navBackdrop.addEventListener('click', closeMobileNav);
-navItems.forEach(n => n.addEventListener('click', () => { if (window.innerWidth <= 768) closeMobileNav(); }));
 
 // --------- 仪表盘指标卡轻量活数据 (原型演示) ---------
 // 让静态 mock 指标产生小幅自然抖动，配合下方"实时"图表更可信。

@@ -1,23 +1,93 @@
 /* ============================================================
    SysMaster-Pro 原型 — 布局与导航 (Layout & Navigation)
-   path: prototype/css/layout.css  v1.8.15
-   nav / toast / dropdown / tabs / accordion / tooltip / metric /
-   sidebar / screen / mobile
+   path: prototype/css/layout.css  v1.8.22
+   Windows 11 / Fluent: title bar / window controls / nav pane /
+   toast / dropdown / tabs / accordion / tooltip / metric / screen
    ============================================================ */
+
+/* ====== Fluent 标题栏 (TitleBar) ====== */
+.title-bar {
+  flex: 0 0 var(--titlebar-h);
+  height: var(--titlebar-h);
+  display: flex; align-items: stretch;
+  background: hsl(var(--acrylic));
+  backdrop-filter: blur(40px) saturate(150%);
+  border-bottom: 1px solid hsl(var(--acrylic-border));
+  -webkit-app-region: drag; /* 浏览器环境无效但语义保留 */
+  position: relative; z-index: 40;
+}
+.title-bar-drag { display: flex; align-items: center; cursor: default; }
+.title-bar-icon { width: 18px; height: 18px; border-radius: 5px; box-shadow: none; flex-shrink: 0; }
+.title-bar-search { flex: 1 1 auto; display: flex; align-items: center; max-width: 420px; padding: 0 .5rem; }
+.title-bar-search .input {
+  background: hsl(var(--card) / .6);
+  border-color: hsl(var(--border) / .7);
+  height: 28px; font-size: 12px;
+}
+.title-bar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.title-bar-divider { width: 1px; height: 18px; background: hsl(var(--border)); margin: 0 4px; }
+
+/* 标题栏按钮（Fluent 风格：扁平、hover 微底色） */
+.title-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: var(--titlebar-h); padding: 0 8px;
+  border: none; background: transparent; cursor: pointer;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px; border-radius: 0;
+  transition: background-color .12s ease, color .12s ease;
+}
+.title-btn:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
+.title-btn [data-lucide] { width: 15px; height: 15px; }
+
+/* 窗口控制按钮（最小化/最大化/关闭，靠右） */
+.window-controls { display: flex; align-items: stretch; margin-left: 2px; }
+.win-btn {
+  width: 46px; height: var(--titlebar-h);
+  display: grid; place-items: center;
+  border: none; background: transparent; cursor: pointer;
+  color: hsl(var(--foreground));
+  transition: background-color .12s ease;
+}
+.win-btn:hover { background: hsl(var(--accent)); }
+.win-close:hover { background: hsl(var(--destructive)); color: #fff; }
+
+/* ====== Fluent 导航面板 (NavigationView) ====== */
+.nav-pane {
+  flex: 0 0 var(--nav-w);
+  width: var(--nav-w);
+  border-right: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / .5);
+  backdrop-filter: blur(20px);
+  overflow-y: auto;
+  transition: width .22s ease, flex-basis .22s ease;
+}
+.nav-pane.collapsed { flex-basis: var(--nav-w-collapsed); width: var(--nav-w-collapsed); }
 
 /* nav item */
 .nav-item {
   display: flex; align-items: center; gap: .65rem;
-  padding: .55rem .75rem;
-  border-radius: calc(var(--radius) - 2px);
+  padding: .5rem .625rem;
+  margin: 1px 2px;
+  border-radius: var(--radius-sm);
   font-size: .875rem; font-weight: 500;
   color: hsl(var(--muted-foreground));
   cursor: pointer;
-  transition: background-color .15s ease, color .15s ease, transform .1s ease;
+  position: relative;
+  transition: background-color .12s ease, color .12s ease;
 }
 .nav-item:hover { background-color: hsl(var(--accent)); color: hsl(var(--foreground)); }
-.nav-item.active { background-color: hsl(var(--primary) / .10); color: hsl(var(--primary)); }
-.nav-item [data-lucide] { width: 1rem; height: 1rem; flex-shrink: 0; }
+/* WinUI 选中：左侧 accent 指示条 + 浅底色 */
+.nav-item.active {
+  background-color: hsl(var(--primary) / .12);
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+.nav-item.active::before {
+  content: ""; position: absolute; left: 0; top: 6px; bottom: 6px;
+  width: 3px; border-radius: 0 3px 3px 0;
+  background: hsl(var(--primary));
+}
+.nav-item [data-lucide] { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
 
 /* toast */
 .toast-root {
@@ -110,21 +180,39 @@
 #sidebar.collapsed .nav-label,
 #sidebar.collapsed .nav-section-title-text,
 #sidebar.collapsed .brand-name { display: none; }
-#sidebar.collapsed .nav-item { justify-content: center; }
+#sidebar.collapsed .nav-item { justify-content: center; margin: 1px 2px; }
+#sidebar.collapsed .nav-section-title { display: none; }
+#sidebar.collapsed .space-y-0.5 { margin-bottom: .25rem; }
+
+/* 主内容区（桌面应用面板，密集感、可滚动） */
+.main-content {
+  background: hsl(var(--background));
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
+
+/* 底部状态栏（Fluent StatusBar） */
+.status-bar { color: hsl(var(--muted-foreground)); }
 
 /* screen fade on switch */
 .screen { display: none; }
 .screen.active { display: block; animation: fade-in .4s ease-out both; }
 
-/* mobile tweaks */
+/* 窄屏（<768px）：导航面板自动收起为图标 Rail，不再抽屉/汉堡 */
 @media (max-width: 768px) {
-  #sidebar { position: fixed; left: 0; top: 3.5rem; bottom: 0; transform: translateX(-100%); z-index: 30; }
-  #sidebar.mobile-open { transform: translateX(0); box-shadow: 12px 0 40px -12px rgba(15,23,42,.2); }
+  .nav-pane { flex-basis: var(--nav-w-collapsed); width: var(--nav-w-collapsed); }
+  .nav-pane .nav-label,
+  .nav-pane .nav-section-title { display: none; }
+  .nav-pane .nav-item { justify-content: center; }
+  .title-bar-search { display: none; }
 }
 
 /* 平板竖屏（768–1024px）：收起侧栏为图标态，收窄主内容内边距 */
 @media (min-width: 769px) and (max-width: 1024px) {
-  #sidebar { width: 16rem; }
+  .nav-pane { flex-basis: var(--nav-w-collapsed); width: var(--nav-w-collapsed); }
+  .nav-pane .nav-label,
+  .nav-pane .nav-section-title { display: none; }
+  .nav-pane .nav-item { justify-content: center; }
   main#mainContent { padding: 1.25rem 1.5rem; }
 }
 
