@@ -2,6 +2,41 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.18] - 2026-08-21
+
+### 文档清理 (docs)
+- 删除与已移除孤儿代码脱节的规范文档：`openspec/specs/` 下 `system-info`、`disk-analyzer`、`system-cleaner`、`maintenance-tasks`、`scheduled-tasks` 五篇 spec
+- 删除 `docs/features/` 下对应已删模块的文档：系统信息监控模块、磁盘空间分析模块、系统清理模块、维护任务模块、维护结果模块、计划任务模块
+- 更新索引对齐实际代码：`openspec/README.md` 功能清单由 15 项收敛为 10 项已交付 feature；`docs/README.md`、`docs/features/spec.md` 移除死链并调整模块关系图与协作流程
+- 保留仍有效的 `system-optimizer`（对应 `system_optimization_screen`）等规范
+
+## [1.8.17] - 2026-08-21
+
+### 代码清理 (refactor)
+- 删除未接入导航的孤儿屏幕：`system_cleanup_screen`、`system_optimizer_screen`、`system_info_screen`、`disk_analyzer_screen`、`maintenance_task_screen`、`maintenance_result_screen`（含整个 `maintenance_result/` 子目录）
+- 删除孤儿 service：`system/system_optimizer_service`、`file/disk_analyzer_service`、`file/disk_analyzer_core`
+- 删除孤儿模块链：`system_cleanup_*`（4 个）、`maintenance_*`（5 个含 model）、整条 `scheduled_task` 定时任务链（12 个文件，models/modules/utils）
+- 删除孤儿/冗余 widget：`card_widget.dart`（`CardWidget` 已被 `SysCard` 取代且零调用）、`custom_app_bar.dart`；移除 `sysmaster_widgets.dart` 中 `card_widget` 冗余导出
+- 删除孤儿 model 聚合入口 `memory_models.dart` 及 `maintenance_task.dart`
+- 清理 `scripts/` 下 11 个历史一次性文档拆分脚本（`_split*.mjs`）
+- 上述文件均无有效代码引用，删除不影响现有功能（`flutter analyze` 通过）
+
+## [1.8.16] - 2026-08-21
+
+### 原型对齐 · UI 视觉/组件 (refactor)
+- 主题令牌 `ExtraTokens` 新增品牌渐变端点 `brand/brand2/brand3`（对齐原型 tokens.css `--brand*`），新增 `brandGradient` / `brandTripleGradient`
+- 新增 `SysBrandMark` 品牌渐变 logo 组件，接入侧栏顶部与顶栏 AppBar（对齐原型 `.brand-mark`）
+- 新增 `SysEmptyState` 统一空状态组件（图标 + 标题 + 描述 + 可选操作，对齐原型 `.empty-state`）
+- 新增 `SysAlert` 四色提示横幅组件（info/warning/destructive/success，对齐原型 Alerts）
+- 新增 `SysTable` 统一表格组件（表头大写 + muted 底色 + 斑马 + 行操作，对齐原型 `.table`）
+- 清理硬编码色：C 盘清理统计卡与 AppBar、磁盘分析选中卡、日志清空对话框改走令牌；关于页品牌渐变改走 `brandTripleGradient`
+- 系统清理错误横幅改用 `SysAlert`（destructive），移除 `Colors.red[50]` 硬编码
+- 组件库统一导出新增 alert / empty_state / table / brand_mark
+- 语义状态色迁令牌：系统优化器一键优化 FAB/单选/电源计划图标与勾选改走 primary/success；性能优化器状态（优化中/完成）改走 info/success；系统信息健康状态（normal/warning/high）与内存占用条改走 success/warning/destructive
+- 空状态统一接入 `SysEmptyState`：日志查看、清理历史、维护任务（任务列表/模板）四处替换散落 `Center(Text('暂无…'))`
+- 进程管理页（`process_manager_screen`）卡片列表重构为 `SysTable` 列式表格（进程/CPU/内存/PID/用户 + 分析/终止行操作），对齐原型 `.table`；删除私有 `_EmptyState`，改用统一 `SysEmptyState`
+- 导航结构对齐原型侧栏：① `createDefaultNavigationItems` 重组为原型 3 分组（监控中心/系统工具/日志与设置）并按原型顺序排布；② 标题同步原型中文文案（磁盘管理→磁盘分析、内存优化→内存清理、C盘清理→系统清理、启动管理→启动项、日志查看→日志管理、设置→应用设置）；③ `side_navigation` 新增分组标题渲染（`_buildGroupHeader`/`_buildNavEntry`），`app_settings` 新增 `navigationGroupLabels`；④ c-drive-cleaner 图标由未映射 'cleaner' 修正为 'cleaning_services'
+
 ## [1.8.15] - 2026-08-21
 
 ### 原型改进 (refactor)

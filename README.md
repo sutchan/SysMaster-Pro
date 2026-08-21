@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Version-v1.8.15-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-v1.8.18-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
   <img src="https://img.shields.io/badge/Languages-11-important" alt="Languages">
@@ -59,11 +59,6 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供**系�
 - 虚拟内存优化
 - 一键全面优化
 
-### 计划任务
-- 创建定时执行的系统维护任务
-- 多种触发条件支持（每天、每周、每月等）
-- 维护任务执行记录查看
-
 ### 日志管理
 - 系统日志查看和管理
 - 日志筛选和搜索
@@ -71,7 +66,7 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供**系�
 
 ### 界面模式（简单版 / 专家版）
 - **简单版**: 精简导航，仅展示核心高频功能（仪表盘、内存清理、磁盘分析、系统清理、系统优化、进程管理、启动项管理、设置），适合普通用户
-- **专家版**: 显示全部功能与高级选项（性能监控、系统信息、网络监控、计划任务、维护任务、日志管理、组件库等），面向进阶用户
+- **专家版**: 显示全部功能与高级选项（性能监控、网络监控、性能优化器、清理历史、日志管理、关于等），面向进阶用户
 - 支持顶栏一键切换与设置页"界面与体验"分组切换，即时生效并持久化
 - 位于专家版专属页面时切换到简单版会自动回到仪表盘，避免空屏幕
 
@@ -169,9 +164,12 @@ SysMaster-Pro/
 | 进程管理 | 查看和管理运行中的进程 |
 | 启动项管理 | 管理开机自启动程序 |
 | 网络监控 | 监控网络连接和流量 |
-| 计划任务 | 创建和管理定时维护任务 |
+| 性能优化器 | 一键系统优化建议与执行 |
+| 系统清理 | C 盘垃圾扫描与一键清理 |
+| 清理历史 | 查看历史清理记录 |
 | 日志管理 | 查看系统日志和操作记录 |
 | 设置 | 自定义应用外观和行为 |
+| 关于 | 版本信息与开源说明 |
 | 界面模式 | 简单版/专家版一键切换，按需精简或显示全部功能 |
 
 ---
@@ -227,8 +225,8 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 
 ---
 
-**最后更新**: 2026-08-20
-**版本**: v1.8.15
+**最后更新**: 2026-08-21
+**版本**: v1.8.18
 **状态**: 稳定版
 **许可证**: MIT
 **支持语言**: 11 种界面语言（英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语；其中中文繁体当前复用简体翻译资源）
