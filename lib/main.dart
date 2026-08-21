@@ -11,6 +11,8 @@ import 'screens/about_screen.dart';
 import 'screens/cleanup_history_screen.dart';
 import 'screens/c_drive_cleaner_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/system_info_screen.dart';
+import 'screens/component_showcase_screen.dart';
 import 'screens/disk_management_screen.dart';
 import 'screens/log_viewer_screen.dart';
 import 'screens/memory_optimizer_screen.dart';
@@ -177,6 +179,10 @@ class _MainScreenState extends State<MainScreen> {
     switch (route) {
       case '/dashboard':
         return const DashboardScreen();
+      case '/system-info':
+        return const SystemInfoScreen();
+      case '/component-showcase':
+        return const ComponentShowcaseScreen();
       case '/performance-monitor':
         return const PerformanceMonitorScreen();
       case '/memory-optimizer':

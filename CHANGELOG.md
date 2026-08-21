@@ -2,6 +2,25 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.20] - 2026-08-21
+
+### 文档收敛 (docs)
+- 收敛剩余架构说明文档中与已移除孤儿代码脱节的模块描述：
+  - `docs/architecture/spec.md`：§5.1/§5.2 模块表、§4.1 协作流程、逻辑层与模块关系图移除系统信息监控/系统清理/磁盘空间分析/维护任务/维护结果/定时任务
+  - `docs/项目架构规范.md`：§3.2 核心模块表移除上述已删模块行
+  - `docs/模块详细设计规范.md`：删除 §2 系统信息监控、§4 磁盘空间分析、§7 任务调度（维护/计划任务）三章，修正 §9 模块依赖关系图与说明
+- 保留仍有效的 `system_cleaner.dart`（无 up）等清理聚合模块引用不变
+- 文档与 v1.8.17 代码清理结果完全对齐
+
+## [1.8.19] - 2026-08-21
+
+### 功能完整性对齐 (feat)
+- 新增 `lib/screens/system_info_screen.dart` 与 `system_info_parts.dart`：复用既有 `SystemInfoMonitor` 模块，展示 CPU/主板/内存/显卡/磁盘/网络/系统概览/综合健康评分，对齐原型「系统信息」侧栏项
+- 新增 `lib/screens/component_showcase_screen.dart`：集中展示 SysMaster 现有 shadcn/ui 组件（按钮/徽章/提示/进度/卡片/空状态），对齐原型「组件库」侧栏项
+- 导航接入：在 `AppSettings.createDefaultNavigationItems` 注册 `/system-info`（监控中心组）与 `/component-showcase`（其他组），`main.dart` 路由表新增对应分支，`side_navigation.dart` 补齐 `widgets` 图标映射
+- 两个新 screen 默认仅在专家模式可见（未列入 `kCoreRoutesInSimpleMode`），与原型简单版侧重核心工具一致
+- 拆分遵循单文件 ≤200 行规则：`system_info_screen.dart` 仅保留编排，`system_info_parts.dart` 承载子卡片
+
 ## [1.8.18] - 2026-08-21
 
 ### 文档清理 (docs)

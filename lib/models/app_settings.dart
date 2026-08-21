@@ -99,12 +99,21 @@ class AppSettings {
         group: 'monitoring',
       ),
       NavigationItem(
+        id: 'system_info',
+        title: '系统信息',
+        icon: 'info',
+        route: '/system-info',
+        visible: true,
+        order: 1,
+        group: 'monitoring',
+      ),
+      NavigationItem(
         id: 'performance_monitor',
         title: '性能监控',
         icon: 'monitoring',
         route: '/performance-monitor',
         visible: true,
-        order: 1,
+        order: 2,
         group: 'monitoring',
       ),
       NavigationItem(
@@ -113,7 +122,7 @@ class AppSettings {
         icon: 'memory',
         route: '/memory-optimizer',
         visible: true,
-        order: 2,
+        order: 3,
         group: 'monitoring',
       ),
       NavigationItem(
@@ -122,7 +131,7 @@ class AppSettings {
         icon: 'disk',
         route: '/disk-management',
         visible: true,
-        order: 3,
+        order: 4,
         group: 'monitoring',
       ),
       NavigationItem(
@@ -131,7 +140,7 @@ class AppSettings {
         icon: 'cleaning_services',
         route: '/c-drive-cleaner',
         visible: true,
-        order: 4,
+        order: 5,
         group: 'monitoring',
       ),
       NavigationItem(
@@ -140,7 +149,7 @@ class AppSettings {
         icon: 'system',
         route: '/system-optimization',
         visible: true,
-        order: 5,
+        order: 6,
         group: 'monitoring',
       ),
       NavigationItem(
@@ -149,7 +158,7 @@ class AppSettings {
         icon: 'performance',
         route: '/performance-optimizer',
         visible: true,
-        order: 6,
+        order: 7,
         group: 'monitoring',
       ),
       // —— 系统工具 ——
@@ -217,6 +226,16 @@ class AppSettings {
         order: 2,
         group: 'settings',
       ),
+      // —— 其他 ——
+      NavigationItem(
+        id: 'component_showcase',
+        title: '组件库',
+        icon: 'widgets',
+        route: '/component-showcase',
+        visible: true,
+        order: 0,
+        group: 'other',
+      ),
     ];
   }
 
@@ -225,6 +244,7 @@ class AppSettings {
     'monitoring': '监控中心',
     'tools': '系统工具',
     'settings': '日志与设置',
+    'other': '其他',
   };
 
   static List<NavigationItem> defaultNavigationItems() {

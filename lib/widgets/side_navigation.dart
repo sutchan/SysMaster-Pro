@@ -156,6 +156,8 @@ class _SideNavigationState extends State<SideNavigation> {
         return Icons.settings;
       case 'about':
         return Icons.info;
+      case 'widgets':
+        return Icons.widgets;
       default:
         return Icons.help_outline;
     }
