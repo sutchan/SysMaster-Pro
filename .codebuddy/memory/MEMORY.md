@@ -11,13 +11,13 @@
 
 ## 项目事实
 
-### SysMaster-Pro 现状（2026-08-21 核实，v1.8.17）
-- 版本权威源：pubspec.yaml version（当前 v1.8.17，无 VERSION 文件）。
-- lib/screens 14 个接入导航的 screen（main.dart 注册 + `AppSettings.createDefaultNavigationItems` 全部 14 路由，无悬空引用）：about/cleanup_history/c_drive_cleaner/dashboard/disk_management/log_viewer/memory_optimizer/network_monitor/performance_monitor/performance_optimizer/process_manager/settings/startup_manager/system_optimization。
+### SysMaster-Pro 现状（2026-08-21 核实，v1.8.19）
+- 版本权威源：pubspec.yaml version（当前 v1.8.19，无 VERSION 文件）。
+- lib/screens 16 个接入导航的 screen（main.dart 注册 + `AppSettings.createDefaultNavigationItems` 全部路由，无悬空引用）：system_info/component_showcase/dashboard/performance_monitor/memory_optimizer/disk_management/c_drive_cleaner/system_optimization/performance_optimizer/process_manager/startup_manager/network_monitor/cleanup_history/log_viewer/settings/about（about 默认隐藏）。
 - **v1.8.17 代码清理**：删除大量从未接入导航的孤儿死代码（见 2026-08-21 日志），包括 system_info_screen/system_cleanup_screen/system_optimizer_screen/disk_analyzer_screen/maintenance_task_screen/maintenance_result_screen（+ maintenance_result/ 子目录）、scheduled_task 整条链（12 文件）、system_cleanup_* 链、maintenance_* 链、孤儿 service、card_widget/custom_app_bar widget。组件库保留（alert/brand_mark/empty_state/table/accordion）。
-- 原型侧栏 4 条目（系统信息/计划任务/维护任务/组件库）在 Flutter **始终无对应 screen**，其"实现文件"曾是孤儿代码（从未接入导航），v1.8.17 已删除。若要与原型对齐需从零新建。
+- 原型侧栏 14 条目中，Flutter 此前缺 4（系统信息/计划任务/维护任务/ 组件库）；**v1.8.19 补齐 系统信息（复用 SystemInfoMonitor）+ 组件库（纯展示）**，**v1.8.20 补齐 计划任务（schtasks 集成）+ 维护任务（只读命令执行引擎）**。至此原型侧栏 14 条目全部有对应 Flutter screen，功能完整性对齐闭环。
 - **坑（已踩并纠正）**：子代理曾误导"system_info_screen.dart 等文件不存在"。**实际这些孤儿文件一直存在于 git 且被跟踪（v1.7.1/v1.8.4 提交）**，只是从未被 main.dart 导航接入。故判断文件是否存在/被引用，须以 `search_content`/`read_file` 实际输出为准，勿轻信子代理描述；"被 main.dart 接入"才等于有效 screen。
 - 导航项分组对齐原型 3 组：监控中心(monitoring)/系统工具(tools)/日志与设置(settings)，由 `AppSettings.createDefaultNavigationItems` + `navigationGroupLabels` 定义，`side_navigation.dart` 渲染分组标题。
 - 组件库（shadcn/ui 风格）：SysButton/Badge/Card/Switch/TextField/Progress/Skeleton/Toast/Alert/EmptyState/Table/BrandMark/Accordion，统一由 `lib/widgets/sysmaster_widgets.dart` 导出；令牌源自 `lib/theme/sysmaster_theme.dart`（ExtraTokens 含品牌渐变 brand/brand2/brand3）。
-- **文档脱节已闭环（v1.8.20）**：已删除 openspec/specs 下 system-info/disk-analyzer/system-cleaner/maintenance-tasks/scheduled-tasks 五篇 spec，及 docs/features 下系统信息监控/磁盘空间分析/系统清理/维护任务/维护结果/计划任务 六篇文档；并收敛架构说明文档：docs/architecture/spec.md（§5 表/§4.1 流程/框图）、docs/项目架构规范.md（§3.2 表）、docs/模块详细设计规范.md（删 §2 系统信息监控/§4 磁盘空间分析/§7 任务调度，修正 §9 依赖图）。保留 system-optimizer spec 与 `system_cleaner.dart`（无 up，清理聚合模块，仍有效）。当前版本 v1.8.20（pubspec 权威源，无 VERSION 文件）。
+- **文档脱节已闭环（v1.8.19 批次，docs 已落地）**：已删除 openspec/specs 下 system-info/disk-analyzer/system-cleaner/maintenance-tasks/scheduled-tasks 五篇 spec，及 docs/features 下系统信息监控/磁盘空间分析/系统清理/维护任务/维护结果/计划任务 六篇文档；并收敛架构说明文档：docs/architecture/spec.md（§5 表/§4.1 流程/框图）、docs/项目架构规范.md（§3.2 表）、docs/模块详细设计规范.md（删 §2 系统信息监控/§4 磁盘空间分析/§7 任务调度，修正 §9 依赖图）。保留 system-optimizer spec 与 `system_cleaner.dart`（无 up，清理聚合模块，仍有效）。版本号以 pubspec 权威源为准（当前 v1.8.19）。
 - **命名陷阱**：`system_cleanup*.dart`（带 up，对应已删 system_cleanup_screen）是孤儿，已删；`system_cleaner.dart`（不带 up）是有效清理聚合模块，**仍存在**，勿混淆。

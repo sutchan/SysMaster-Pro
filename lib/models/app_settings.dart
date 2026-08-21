@@ -1,4 +1,4 @@
-﻿// lib/models/app_settings.dart v1.8.16
+﻿// lib/models/app_settings.dart v1.8.21
 // 应用设置模型（从 settings.dart 抽离）。
 import 'navigation_item.dart';
 
@@ -196,6 +196,24 @@ class AppSettings {
         route: '/cleanup-history',
         visible: true,
         order: 3,
+        group: 'tools',
+      ),
+      NavigationItem(
+        id: 'scheduled_task',
+        title: '计划任务',
+        icon: 'calendar',
+        route: '/scheduled-task',
+        visible: true,
+        order: 4,
+        group: 'tools',
+      ),
+      NavigationItem(
+        id: 'maintenance_task',
+        title: '维护任务',
+        icon: 'wrench',
+        route: '/maintenance-task',
+        visible: true,
+        order: 5,
         group: 'tools',
       ),
       // —— 日志与设置 ——

@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.21] - 2026-08-21
+
+### 新增功能 (feat)
+- 新增「计划任务」与「维护任务」屏幕及对应用户模块（scheduled_task/maintenance_task），接入导航与侧栏图标
+- 原型侧栏补齐计划任务/维护任务条目，对齐产品评审原型
+
 ## [1.8.20] - 2026-08-21
 
 ### 文档收敛 (docs)
@@ -11,6 +17,14 @@
   - `docs/模块详细设计规范.md`：删除 §2 系统信息监控、§4 磁盘空间分析、§7 任务调度（维护/计划任务）三章，修正 §9 模块依赖关系图与说明
 - 保留仍有效的 `system_cleaner.dart`（无 up）等清理聚合模块引用不变
 - 文档与 v1.8.17 代码清理结果完全对齐
+
+### 补齐原型缺失 screen (feat)
+- 新增 `lib/models/scheduled_task.dart` + `lib/modules/scheduled_task_service.dart`：真实封装 Windows 任务计划程序（`schtasks /Query /Change /Create`），CSV 解析 + 异常降级到内置默认列表（与 SystemInfoMonitor 安全降级一致）；支持启停/创建
+- 新增 `lib/screens/scheduled_task_screen.dart` + `scheduled_task_parts.dart`：列表展示 + SysSwitch 启停 + 新任务对话框（Dropdown 周期/时间/命令校验），对齐原型「计划任务」侧栏项；拆分遵循 ≤200 行规则
+- 新增 `lib/models/maintenance_task.dart` + `lib/modules/maintenance_task_service.dart`：预设 6 个系统级维护任务（chkdsk/sfc/dism/defrag/winsxs/smart），命令均为只读/分析模式（`/verifyonly`/`/Analyze`/`CheckHealth` 等，不自动修改系统），通过 CommandExecutor 执行并返回结果
+- 新增 `lib/screens/maintenance_task_screen.dart` + `maintenance_task_parts.dart`：卡片网格 + 执行进度 + 结果对话框（输出/耗时），对齐原型「维护任务」侧栏项；拆分遵循 ≤200 行规则
+- 导航接入：在 `AppSettings.createDefaultNavigationItems` 的 `tools` 组注册 `/scheduled-task`、`/maintenance-task`（order 4/5，cleanup_history 顺延 3），`main.dart` 路由新增对应分支，`side_navigation.dart` 补齐 `calendar`/`wrench` 图标映射
+- 原型侧栏 14 条目至此全部有对应 Flutter screen，功能完整性对齐闭环
 
 ## [1.8.19] - 2026-08-21
 

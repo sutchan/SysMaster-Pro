@@ -1,4 +1,4 @@
-﻿// lib/main.dart v1.8.0
+﻿// lib/main.dart v1.8.21
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/startup_manager_provider.dart';
@@ -13,6 +13,8 @@ import 'screens/c_drive_cleaner_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/system_info_screen.dart';
 import 'screens/component_showcase_screen.dart';
+import 'screens/scheduled_task_screen.dart';
+import 'screens/maintenance_task_screen.dart';
 import 'screens/disk_management_screen.dart';
 import 'screens/log_viewer_screen.dart';
 import 'screens/memory_optimizer_screen.dart';
@@ -201,6 +203,10 @@ class _MainScreenState extends State<MainScreen> {
         return const PerformanceOptimizerScreen();
       case '/cleanup-history':
         return const CleanupHistoryScreen();
+      case '/scheduled-task':
+        return const ScheduledTaskScreen();
+      case '/maintenance-task':
+        return const MaintenanceTaskScreen();
       case '/c-drive-cleaner':
         return const CDriveCleanerScreen();
       case '/log-viewer':

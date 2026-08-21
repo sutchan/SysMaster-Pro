@@ -77,17 +77,17 @@
 | `screen-monitoring` | `lib/screens/performance_monitor_screen.dart` |
 | `screen-system-info` | `lib/screens/system_info_screen.dart` |
 | `screen-memory` | `lib/screens/memory_optimizer_screen.dart` |
-| `screen-disk` | `lib/screens/disk_analyzer_screen.dart` |
-| `screen-system-clean` | `lib/screens/system_cleanup_screen.dart` |
-| `screen-optimize` | `lib/screens/system_optimization_screen.dart` / `system_optimizer_screen.dart` |
+| `screen-disk` | `lib/screens/disk_management_screen.dart` |
+| `screen-system-clean` | `lib/screens/c_drive_cleaner_screen.dart` |
+| `screen-optimize` | `lib/screens/system_optimization_screen.dart` / `performance_optimizer_screen.dart` |
 | `screen-process` | `lib/screens/process_manager_screen.dart` |
 | `screen-startup` | `lib/screens/startup_manager_screen.dart` |
 | `screen-network` | `lib/screens/network_monitor_screen.dart` |
-| `screen-scheduled-tasks` | `lib/screens/maintenance_task_screen.dart` |
-| `screen-maintenance` | `lib/screens/maintenance_result_screen.dart` |
+| `screen-scheduled-tasks` | `lib/screens/scheduled_task_screen.dart` |
+| `screen-maintenance` | `lib/screens/maintenance_task_screen.dart` |
 | `screen-logs` | `lib/screens/log_viewer_screen.dart` |
 | `screen-settings` | `lib/screens/settings_screen.dart` |
-| `screen-components` | （设计系统自检页，建议新增） |
+| `screen-components` | `lib/screens/component_showcase_screen.dart` |
 
 ---
 

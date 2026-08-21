@@ -95,6 +95,23 @@ class ComponentShowcaseScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
+            const _SectionTitle('折叠面板'),
+            SysAccordionItem(
+              title: '优化项明细',
+              initiallyExpanded: true,
+              content: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('折叠面板用于展示可展开/收起的明细内容，如优化项说明、日志详情、清理类别分组。'),
+              ),
+            ),
+            SysAccordionItem(
+              title: '日志详情',
+              content: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('点击标题栏可展开或收起内容区，箭头随状态旋转。'),
+              ),
+            ),
+            const SizedBox(height: 24),
             const _SectionTitle('空状态'),
             SysEmptyState(
               icon: const Icon(Icons.inbox),

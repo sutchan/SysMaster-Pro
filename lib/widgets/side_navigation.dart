@@ -1,4 +1,4 @@
-﻿// lib/widgets/side_navigation.dart v1.8.16
+﻿// lib/widgets/side_navigation.dart v1.8.21
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/theme_utils.dart';
@@ -158,6 +158,10 @@ class _SideNavigationState extends State<SideNavigation> {
         return Icons.info;
       case 'widgets':
         return Icons.widgets;
+      case 'calendar':
+        return Icons.calendar_month;
+      case 'wrench':
+        return Icons.build;
       default:
         return Icons.help_outline;
     }
