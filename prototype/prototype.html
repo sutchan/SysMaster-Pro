@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="SysMaster-Pro — 高保真交互原型" />
-  <title>SysMaster-Pro · 高保真原型 v1.8.14</title>
+  <title>SysMaster-Pro · 高保真原型 v1.8.15</title>
 
   <!-- Tailwind (shadcn/ui 默认) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -104,7 +104,7 @@
           <div class="font-semibold text-sm tracking-tight">SysMaster-Pro</div>
           <div class="text-[11px] text-muted-foreground hidden sm:block">Windows 系统优化与性能管理</div>
         </div>
-        <span class="badge badge-primary hidden sm:inline-flex ml-2">v1.8.14</span>
+        <span class="badge badge-primary hidden sm:inline-flex ml-2">v1.8.15</span>
       </div>
 
       <!-- quick search -->
@@ -384,7 +384,7 @@
                 <div class="tab" data-range="24h">24 小时</div>
               </div>
             </div>
-            <div class="h-64"><canvas id="dashboardLineChart"></canvas></div>
+            <div class="h-64"><canvas id="dashboardLineChart" role="img" aria-label="CPU 与内存性能趋势折线图"></canvas></div>
           </div>
         </div>
 
@@ -512,13 +512,13 @@
               <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="bar-chart-3" style="width:16px;height:16px;color:hsl(var(--primary));"></i>磁盘 I/O 速度</h3>
               <span class="text-xs text-muted-foreground">过去 60 分钟</span>
             </div>
-            <div class="h-56"><canvas id="ioBarChart"></canvas></div>
+            <div class="h-56"><canvas id="ioBarChart" role="img" aria-label="磁盘读写速度柱状图"></canvas></div>
           </div>
           <div class="card p-5 lg:col-span-2">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="activity" style="width:16px;height:16px;color:hsl(var(--primary));"></i>多维度负载曲线</h3>
             </div>
-            <div class="h-72"><canvas id="monitoringAreaChart"></canvas></div>
+            <div class="h-72"><canvas id="monitoringAreaChart" role="img" aria-label="CPU 内存 磁盘多维度负载曲线图"></canvas></div>
           </div>
         </div>
       </section>
@@ -641,7 +641,7 @@
 
           <div class="card p-6 lg:col-span-3">
             <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="activity" style="width:16px;height:16px;color:hsl(var(--primary));"></i>内存占用趋势</h3>
-            <div class="h-64"><canvas id="memoryLineChart"></canvas></div>
+            <div class="h-64"><canvas id="memoryLineChart" role="img" aria-label="内存占用趋势折线图"></canvas></div>
           </div>
         </div>
       </section>
@@ -683,7 +683,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="card p-5">
             <h3 class="font-semibold text-sm mb-4 flex items-center gap-2"><i data-lucide="pie-chart" style="width:16px;height:16px;color:hsl(var(--primary));"></i>文件类型分布 (C:)</h3>
-            <div class="h-64"><canvas id="diskDoughnut"></canvas></div>
+            <div class="h-64"><canvas id="diskDoughnut" role="img" aria-label="C 盘文件类型分布环形图"></canvas></div>
           </div>
           <div class="card p-5">
             <h3 class="font-semibold text-sm mb-4 flex items-center gap-2"><i data-lucide="folder-search" style="width:16px;height:16px;color:hsl(var(--primary));"></i>大型文件夹 (Top 8)</h3>
@@ -850,7 +850,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="card p-5 lg:col-span-2">
             <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="activity" style="width:16px;height:16px;color:hsl(var(--primary));"></i>实时带宽曲线</h3>
-            <div class="h-64"><canvas id="netLineChart"></canvas></div>
+            <div class="h-64"><canvas id="netLineChart" role="img" aria-label="实时带宽上下行曲线图"></canvas></div>
           </div>
           <div class="card p-5">
             <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="wifi" style="width:16px;height:16px;color:hsl(var(--primary));"></i>当前连接</h3>
@@ -1111,7 +1111,7 @@
 
       <!-- ============================ FOOTER ============================ -->
       <footer class="mt-10 pt-6 border-t border-border text-xs text-muted-foreground flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.14 · 仅供产品评审</div>
+        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.15 · 仅供产品评审</div>
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>
@@ -1147,7 +1147,7 @@
           <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" style="width:18px;height:18px;"></i>
           <input class="cmdk-input focus-ring" id="cmdkInput" placeholder="搜索页面、操作、设置…" autocomplete="off" />
         </div>
-        <div class="cmdk-list" id="cmdkList"></div>
+        <div class="cmdk-list" id="cmdkList" role="listbox"></div>
       </div>
     </div>
 

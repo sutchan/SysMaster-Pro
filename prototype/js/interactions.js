@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 交互逻辑 (Interactions)
-   path: prototype/js/interactions.js  v1.8.13
+   path: prototype/js/interactions.js  v1.8.15
    confirm 对话框 / 命令面板 / 手风琴 / 清理级别选择 /
    仪表盘时间范围 / 热力图与内存条等动态渲染
    ============================================================ */
@@ -85,6 +85,24 @@ function renderOptimizeCards() {
   });
 }
 
+// --------- Focus trap (对话框/命令面板) ---------
+// 锁定 Tab 焦点在浮层内，避免焦点跑出到背景页面
+let focusTrapRoot = null;
+function enableFocusTrap(root) {
+  if (!root) return;
+  focusTrapRoot = root;
+}
+function disableFocusTrap() { focusTrapRoot = null; }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || !focusTrapRoot) return;
+  const nodes = focusTrapRoot.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+  if (!nodes.length) return;
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
 // --------- Confirm dialog (destructive actions) ---------
 const confirmOverlay = document.getElementById('confirmOverlay');
 const confirmTitle = document.getElementById('confirmTitle');
@@ -99,9 +117,10 @@ function confirmDialog(opts) {
   confirmOk.className = 'btn focus-ring ' + (opts.danger === false ? 'btn-primary' : 'btn-destructive');
   confirmCallback = opts.onConfirm || null;
   confirmOverlay.classList.add('open');
+  enableFocusTrap(confirmOverlay);
   confirmCancel.focus();
 }
-function closeConfirm() { confirmOverlay.classList.remove('open'); confirmCallback = null; }
+function closeConfirm() { confirmOverlay.classList.remove('open'); confirmCallback = null; disableFocusTrap(); }
 confirmCancel.addEventListener('click', closeConfirm);
 confirmOk.addEventListener('click', () => { const cb = confirmCallback; closeConfirm(); if (cb) cb(); });
 confirmOverlay.addEventListener('click', e => { if (e.target === confirmOverlay) closeConfirm(); });
@@ -123,17 +142,34 @@ let cmdkActive = 0;
 function renderCmdk(q) {
   // 简单版仅展示非 expertOnly 条目，对齐 Flutter filteredNavigationItems
   const mode = window.SM_UI_MODE || 'simple';
+  const ql = q.toLowerCase();
   const list = cmdkItems.filter(i =>
     (mode === 'expert' || !i.expertOnly) &&
-    (i.label.includes(q) || (i.screen || '').includes(q.toLowerCase()))
+    (i.label.includes(q) ||
+      (i.screen || '').includes(ql) ||
+      (i.keywords || '').toLowerCase().includes(ql))
   );
   cmdkActive = 0;
-  cmdkList.innerHTML = list.length ? list.map((i, idx) => '<div class="cmdk-item' + (idx === 0 ? ' active' : '') + '" data-screen="' + i.screen + '"><i data-lucide="' + i.icon + '"></i>' + i.label + '</div>').join('') : '<div class="cmdk-item" style="cursor:default;color:hsl(var(--muted-foreground));">无匹配结果</div>';
+  cmdkList.innerHTML = list.length ? list.map((i, idx) => '<div class="cmdk-item' + (idx === 0 ? ' active' : '') + '" data-screen="' + i.screen + '" role="option" aria-selected="' + (idx === 0) + '"><i data-lucide="' + i.icon + '"></i>' + i.label + '</div>').join('') : '<div class="cmdk-item" style="cursor:default;color:hsl(var(--muted-foreground));">无匹配结果</div>';
   if (window.lucide) lucide.createIcons();
 }
 window.renderCmdk = renderCmdk;
-function openCmdk() { cmdkInput.value = ''; renderCmdk(''); cmdkOverlay.classList.add('open'); setTimeout(() => cmdkInput.focus(), 20); }
-function closeCmdk() { cmdkOverlay.classList.remove('open'); }
+function openCmdk() {
+  cmdkInput.setAttribute('role', 'combobox');
+  cmdkInput.setAttribute('aria-expanded', 'true');
+  cmdkInput.setAttribute('aria-controls', 'cmdkList');
+  cmdkInput.setAttribute('aria-autocomplete', 'list');
+  cmdkInput.value = '';
+  renderCmdk('');
+  cmdkOverlay.classList.add('open');
+  enableFocusTrap(cmdkOverlay);
+  setTimeout(() => cmdkInput.focus(), 20);
+}
+function closeCmdk() {
+  cmdkInput.setAttribute('aria-expanded', 'false');
+  cmdkOverlay.classList.remove('open');
+  disableFocusTrap();
+}
 cmdkInput.addEventListener('input', e => renderCmdk(e.target.value.trim()));
 cmdkList.addEventListener('click', e => { const it = e.target.closest('.cmdk-item[data-screen]'); if (it) { showScreen(it.dataset.screen); closeCmdk(); } });
 cmdkInput.addEventListener('keydown', e => {

@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Version-v1.8.14-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-v1.8.15-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
   <img src="https://img.shields.io/badge/Languages-11-important" alt="Languages">
@@ -228,7 +228,7 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 ---
 
 **最后更新**: 2026-08-20
-**版本**: v1.8.14
+**版本**: v1.8.15
 **状态**: 稳定版
 **许可证**: MIT
 **支持语言**: 11 种界面语言（英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语；其中中文繁体当前复用简体翻译资源）

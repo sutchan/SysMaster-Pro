@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 组件基元 (Component Primitives)
-   path: prototype/css/components.css  v1.8.13
+   path: prototype/css/components.css  v1.8.15
    shadcn-style button/badge/card/input/switch/progress/skeleton/table
    ============================================================ */
 
@@ -91,6 +91,7 @@
 }
 .switch input:checked + .switch-slider { background-color: hsl(var(--primary)); }
 .switch input:checked + .switch-slider::before { transform: translateX(1rem); }
+.switch input:disabled + .switch-slider { opacity: .45; cursor: not-allowed; }
 
 /* progress */
 .progress { width: 100%; height: .5rem; background: hsl(var(--muted)); border-radius: 999px; overflow: hidden; position: relative; }

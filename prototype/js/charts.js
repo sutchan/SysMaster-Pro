@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 图表渲染 (Chart.js)
-   path: prototype/js/charts.js  v1.8.13
+   path: prototype/js/charts.js  v1.8.15
    按屏幕懒加载渲染各 Chart.js 实例，仅渲染一次
    ============================================================ */
 'use strict';
@@ -9,9 +9,8 @@ const CHART_RENDERED = {};
 
 function renderChartsFor(name) {
   if (name === 'dashboard' && !CHART_RENDERED.dashboard) {
-    CHART_RENDERED.dashboard = true;
     const ctx1 = document.getElementById('dashboardLineChart');
-    if (ctx1) window.__dashChart = new Chart(ctx1, {
+    if (ctx1) { CHART_RENDERED.dashboard = new Chart(ctx1, {
       type: 'line',
       data: {
         labels: Array.from({ length: 20 }, (_, i) => (10 - i * 0.5).toFixed(1) + 'm'),
@@ -28,21 +27,18 @@ function renderChartsFor(name) {
           y: { beginAtZero: true, max: 100, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))', drawBorder: false } },
         },
       },
-    });
-  }
+    }); }
   if (name === 'memory' && !CHART_RENDERED.memory) {
-    CHART_RENDERED.memory = true;
     const ctx = document.getElementById('memoryLineChart');
-    if (ctx) new Chart(ctx, {
+    if (ctx) CHART_RENDERED.memory = new Chart(ctx, {
       type: 'line',
       data: { labels: Array.from({ length: 24 }, (_, i) => i + ':00'), datasets: [{ label: '已使用 (MB)', data: Array.from({ length: 24 }, (_, i) => 18000 + Math.sin(i / 2) * 1800 + Math.random() * 800), borderColor: 'hsl(var(--primary))', backgroundColor: 'hsl(var(--primary)/.15)', fill: true, tension: .35, borderWidth: 2, pointRadius: 0 }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } } }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
     });
   }
   if (name === 'disk' && !CHART_RENDERED.disk) {
-    CHART_RENDERED.disk = true;
     const ctx = document.getElementById('diskDoughnut');
-    if (ctx) new Chart(ctx, {
+    if (ctx) CHART_RENDERED.disk = new Chart(ctx, {
       type: 'doughnut',
       data: {
         labels: ['系统', '应用程序', '用户数据', '缓存', '其他', '可用'],
@@ -55,9 +51,10 @@ function renderChartsFor(name) {
     });
   }
   if (name === 'monitoring' && !CHART_RENDERED.monitoring) {
-    CHART_RENDERED.monitoring = true;
     const c1 = document.getElementById('ioBarChart');
-    if (c1) new Chart(c1, {
+    const c2 = document.getElementById('monitoringAreaChart');
+    CHART_RENDERED.monitoring = [];
+    if (c1) CHART_RENDERED.monitoring.push(new Chart(c1, {
       type: 'bar',
       data: {
         labels: Array.from({ length: 12 }, (_, i) => (10 - i).toFixed(0) + 'm'),
@@ -67,9 +64,8 @@ function renderChartsFor(name) {
         ],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } } }, scales: { x: { grid: { display: false }, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } } }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
-    });
-    const c2 = document.getElementById('monitoringAreaChart');
-    if (c2) new Chart(c2, {
+    }));
+    if (c2) CHART_RENDERED.monitoring.push(new Chart(c2, {
       type: 'line',
       data: {
         labels: Array.from({ length: 30 }, (_, i) => (30 - i).toFixed(0)),
@@ -80,12 +76,11 @@ function renderChartsFor(name) {
         ],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } } }, scales: { x: { grid: { display: false }, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 }, maxTicksLimit: 10 } }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
-    });
+    }));
   }
   if (name === 'network' && !CHART_RENDERED.network) {
-    CHART_RENDERED.network = true;
     const c = document.getElementById('netLineChart');
-    if (c) new Chart(c, {
+    if (c) CHART_RENDERED.network = new Chart(c, {
       type: 'line',
       data: {
         labels: Array.from({ length: 40 }, (_, i) => i),
@@ -98,3 +93,13 @@ function renderChartsFor(name) {
     });
   }
 }
+
+// 主题切换后令已渲染图表跟随 CSS 变量重绘（颜色/网格/文字色）
+function repaintCharts() {
+  Object.values(CHART_RENDERED).forEach(ch => {
+    if (!ch) return;
+    if (Array.isArray(ch)) ch.forEach(c => c && c.update && c.update());
+    else if (ch.update) ch.update();
+  });
+}
+window.repaintCharts = repaintCharts;

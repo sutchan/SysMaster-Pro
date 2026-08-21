@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 表格与列表渲染 (Tables & Lists)
-   path: prototype/js/tables.js  v1.8.13
+   path: prototype/js/tables.js  v1.8.15
    负责把 data.js 中的演示数据填充到各 DOM 容器
    ============================================================ */
 'use strict';
@@ -112,7 +112,7 @@ function renderStartupTable() {
       '<td class="hidden md:table-cell text-sm text-muted-foreground">' + s[1] + '</td>' +
       '<td class="text-right text-sm font-medium">' + s[2] + '</td>' +
       '<td class="text-right hidden lg:table-cell"><span class="badge ' + (s[3] === '高' ? 'badge-destructive' : s[3] === '中' ? 'badge-warning' : 'badge-success') + '">' + s[3] + '</span></td>' +
-      '<td class="text-right"><label class="switch"><input type="checkbox" ' + (s[4] ? 'checked' : '') + ' /><div class="switch-slider"></div></label></td>' +
+      '<td class="text-right"><label class="switch"><input type="checkbox" ' + (s[4] ? 'checked' : '') + (s[5] ? '' : ' disabled') + ' /><div class="switch-slider"></div></label></td>' +
       '<td class="text-right text-xs">' + (s[5] ? '<span class="text-muted-foreground">可选禁用</span>' : '<span class="text-success font-medium">保持启用</span>') + '</td>';
     body.appendChild(tr);
   });

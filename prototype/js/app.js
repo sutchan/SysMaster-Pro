@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
-   path: prototype/js/app.js  v1.8.13
+   path: prototype/js/app.js  v1.8.15
    主题切换 / 界面模式(简单/专家) / 侧栏折叠 / 屏幕切换 /
    移动端导航 / Toast / 全局快捷键 / 状态刷新
    ============================================================ */
@@ -16,6 +16,9 @@ const iconMoon = document.getElementById('iconMoon');
 function applyTheme(theme) {
   if (theme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); iconSun && iconSun.classList.add('hidden'); iconMoon && iconMoon.classList.remove('hidden'); }
   else { document.documentElement.removeAttribute('data-theme'); iconMoon && iconMoon.classList.add('hidden'); iconSun && iconSun.classList.remove('hidden'); }
+  // 同步原生控件配色（滚动条/<select> 等），并令已渲染图表跟随主题重绘
+  document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+  if (typeof window.repaintCharts === 'function') window.repaintCharts();
 }
 applyTheme(localStorage.getItem('sm-theme') || 'light');
 themeToggle && themeToggle.addEventListener('click', () => {
@@ -82,6 +85,9 @@ uiModeToggle && uiModeToggle.addEventListener('click', () => {
 });
 applyUiMode(localStorage.getItem(UI_MODE_KEY) || 'simple');
 
+// 仪表盘指标活数据（仅在仪表盘可见时由 showScreen 触发亦可，这里常驻轻量更新）
+try { if (document.getElementById('metricCpu')) startMetricLive(); } catch (e) {}
+
 // --------- Sidebar collapse ---------
 const collapseBtn = document.getElementById('collapseBtn');
 const sidebar = document.getElementById('sidebar');
@@ -117,6 +123,26 @@ mobileBtn && mobileBtn.addEventListener('click', () => {
 });
 navBackdrop && navBackdrop.addEventListener('click', closeMobileNav);
 navItems.forEach(n => n.addEventListener('click', () => { if (window.innerWidth <= 768) closeMobileNav(); }));
+
+// --------- 仪表盘指标卡轻量活数据 (原型演示) ---------
+// 让静态 mock 指标产生小幅自然抖动，配合下方"实时"图表更可信。
+function startMetricLive() {
+  const targets = [
+    { id: 'metricCpu', base: 2.1, jitter: 1.5, suffix: '%', digits: 1 },
+    { id: 'metricMem', base: 8.2, jitter: 0.6, suffix: ' GB', digits: 1 },
+    { id: 'metricTemp', base: 47, jitter: 3, suffix: '°C', digits: 0 },
+    { id: 'metricNet', base: 1.9, jitter: 0.8, suffix: ' MB/s', digits: 1 },
+  ];
+  setInterval(() => {
+    targets.forEach(t => {
+      const el = document.getElementById(t.id);
+      if (!el) return;
+      const v = Math.max(0, t.base + (Math.random() - 0.5) * 2 * t.jitter);
+      el.textContent = v.toFixed(t.digits) + t.suffix;
+    });
+  }, 2000);
+}
+window.startMetricLive = startMetricLive;
 
 // --------- Toast ---------
 function toast(msg) {
