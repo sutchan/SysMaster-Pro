@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.23] - 2026-08-21
+
+### 修复原型评审问题 (fix)
+- 落地 WinUI 设计评审 P1 + 部分 P2 修复项：
+  - P1-1：标题栏搜索框补齐 `role="searchbox"` 与 `aria-label`（无障碍）
+  - P1-3：补 `.app-window.maximized` 演示态样式（边框+阴影反馈），消除 `toggleMaximize` 悬空类
+  - P2-10：移除 `<body>` 无效 `bg-mica` Tailwind 类（Mica 由 `.app-window` CSS 生效）
+  - P2-8：标题栏快捷键提示 `<kbd>` 由 `⌘K` 统一为 `Ctrl K`，与 placeholder 一致
+  - 另：窗口控制按钮 hover 改为中性灰（`.win-btn:hover` 由 `--accent` 改为 `--muted`），仅关闭按钮保留红色，对齐 Win11 规范
+- 受影响文件：prototype.html / css/tokens.css / css/layout.css（版本同步 v1.8.23）
+
 ## [1.8.22] - 2026-08-21
 
 ### 重构原型视觉风格 (refactor)

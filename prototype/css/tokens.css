@@ -105,6 +105,10 @@ body {
   overflow: hidden;
   background: hsl(var(--mica));
 }
+/* 窗口最大化演示态：铺满并强化阴影反馈（与 Win11 行为一致） */
+.app-window.maximized {
+  box-shadow: 0 0 0 1px hsl(var(--border) / .6), 0 24px 60px -12px rgb(0 0 0 / .45);
+}
 .app-body {
   flex: 1 1 auto;
   display: flex;

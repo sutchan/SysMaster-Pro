@@ -48,7 +48,7 @@
   color: hsl(var(--foreground));
   transition: background-color .12s ease;
 }
-.win-btn:hover { background: hsl(var(--accent)); }
+.win-btn:hover { background: hsl(var(--muted) / .5); }
 .win-close:hover { background: hsl(var(--destructive)); color: #fff; }
 
 /* ====== Fluent 导航面板 (NavigationView) ====== */

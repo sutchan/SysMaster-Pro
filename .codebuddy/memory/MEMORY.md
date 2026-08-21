@@ -11,7 +11,7 @@
 
 ## 项目事实
 
-### SysMaster-Pro 现状（2026-08-21 核实，v1.8.19）
+### SysMaster-Pro 现状（2026-08-21 核实，v1.8.21）
 - 版本权威源：pubspec.yaml version（当前 v1.8.19，无 VERSION 文件）。
 - lib/screens 16 个接入导航的 screen（main.dart 注册 + `AppSettings.createDefaultNavigationItems` 全部路由，无悬空引用）：system_info/component_showcase/dashboard/performance_monitor/memory_optimizer/disk_management/c_drive_cleaner/system_optimization/performance_optimizer/process_manager/startup_manager/network_monitor/cleanup_history/log_viewer/settings/about（about 默认隐藏）。
 - **v1.8.17 代码清理**：删除大量从未接入导航的孤儿死代码（见 2026-08-21 日志），包括 system_info_screen/system_cleanup_screen/system_optimizer_screen/disk_analyzer_screen/maintenance_task_screen/maintenance_result_screen（+ maintenance_result/ 子目录）、scheduled_task 整条链（12 文件）、system_cleanup_* 链、maintenance_* 链、孤儿 service、card_widget/custom_app_bar widget。组件库保留（alert/brand_mark/empty_state/table/accordion）。

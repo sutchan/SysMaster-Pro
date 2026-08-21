@@ -89,7 +89,7 @@
     };
   </script>
 </head>
-<body class="app-window bg-mica text-foreground antialiased">
+<body class="app-window text-foreground antialiased">
 
   <!-- ====== Title bar (Fluent) ====== -->
   <header id="titleBar" class="title-bar">
@@ -105,8 +105,8 @@
     <div class="title-bar-search hidden md:flex items-center">
       <div class="relative w-full">
         <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" style="width:14px;height:14px;"></i>
-        <input id="titleBarSearch" class="input pl-8 cursor-pointer !h-7 !text-xs" placeholder="搜索功能、进程、启动项…  （Ctrl + K）" onclick="openCmdk()" />
-        <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground border border-border rounded px-1 py-0.5 hidden xl:block">⌘K</kbd>
+        <input id="titleBarSearch" role="searchbox" aria-label="搜索功能、进程、启动项" class="input pl-8 cursor-pointer !h-7 !text-xs" placeholder="搜索功能、进程、启动项…  （Ctrl K）" onclick="openCmdk()" />
+        <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground border border-border rounded px-1 py-0.5 hidden xl:block">Ctrl K</kbd>
       </div>
     </div>
 
