@@ -62,21 +62,15 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 | [功能模块概述](features/spec.md) | 功能模块总览与映射 |
 | [内存清理模块](features/内存清理模块.md) | memory-cleaner |
 | [启动项管理模块](features/启动项管理模块.md) | startup-manager |
-| [计划任务模块](features/计划任务模块.md) | scheduled-tasks |
 | [性能监控模块](features/性能监控模块.md) | performance-monitor |
 | [日志管理模块](features/日志管理模块.md) | log-viewer |
-| [磁盘空间分析模块](features/磁盘空间分析模块.md) | disk-analyzer |
 | [系统优化模块](features/系统优化模块.md) | system-optimizer |
-| [系统信息监控模块](features/系统信息监控模块.md) | system-info |
-| [系统清理模块](features/系统清理模块.md) | system-cleaner |
-| [维护任务模块](features/维护任务模块.md) | maintenance-tasks |
-| [维护结果模块](features/维护结果模块.md) | maintenance-tasks |
 | [网络监控模块](features/网络监控模块.md) | network-monitor |
 | [进程管理模块](features/进程管理模块.md) | process-manager |
 | [设置模块](features/设置模块.md) | settings |
 | [界面模式模块](features/界面模式模块.md) | design-system（全局约束） |
 
-> 计划任务模块已合并原定时任务模块；各模块权威规范见 `openspec/specs/<feature>/spec.md`。
+> 各模块权威规范见 `openspec/specs/<feature>/spec.md`。系统信息监控、磁盘空间分析、系统清理、计划任务、维护任务/结果等模块已于 v1.8.17 随对应孤儿代码一并移除。
 
 ### 2.5 安装部署
 

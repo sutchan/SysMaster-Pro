@@ -8,25 +8,20 @@
 
 > 本索引实现 **原型屏幕 id ↔ Flutter 文件 ↔ 规范** 的最小颗粒度对齐。每个 spec 的 Requirement 来自对应 `lib/modules/*.dart` 的真实 API 与 `prototype.html` 的实际交互。
 
-## 功能清单（15 项）
+## 功能清单（10 项已交付）
 
 | # | feature | 原型屏幕 id | 模块 API（lib/modules） | Screen（lib/screens） | 说明 |
 |---|---------|-------------|--------------------------|------------------------|------|
 | 1 | design-system | `screen-components` | — | （建议新增自检页） | 设计令牌、主题、组件一致性、**界面模式（简单/专家）** 的全局约束 |
 | 2 | dashboard | `screen-dashboard` | 聚合首屏（CPU/Mem/Disk 预取） | `dashboard_screen.dart` | 仪表盘首屏 ≤4 卡+1 图+1 快捷 |
 | 3 | performance-monitor | `screen-monitoring` | `performance_monitor.dart` | `performance_monitor_screen.dart` | CPU/内存/磁盘/GPU/网络实时监控 |
-| 4 | system-info | `screen-system-info` | `system_info_monitor.dart` | `system_info_screen.dart` | 硬件/OS/服务/健康评分 |
-| 5 | memory-cleaner | `screen-memory` | `system_cleaner.dart`、`process_manager.dart` | `memory_optimizer_screen.dart` | 清理级别选择、simulate 预览、清理 |
-| 6 | disk-analyzer | `screen-disk` | `disk_space_analyzer.dart` | `disk_analyzer_screen.dart` | 磁盘/大文件/重复文件/类型分布 |
-| 7 | system-cleaner | `screen-system-clean` | `system_cleanup.dart`、`system_cleanup_impl.dart` | `system_cleanup_screen.dart` | 类别扫描、预估释放、流式清理 |
-| 8 | system-optimizer | `screen-optimize` | `system_optimizer.dart`、`system_cleaner_optimizer.dart` | `system_optimization_screen.dart` | 视觉/电源/系统保护/启动项优化 |
-| 9 | process-manager | `screen-process` | `process_manager.dart` | `process_manager_screen.dart` | 列表/排序/搜索/结束二次确认/优先级 |
-| 10 | startup-manager | `screen-startup` | `startup_manager.dart` | `startup_manager_screen.dart` | 启用/禁用/删除/一键优化(高影响) |
-| 11 | network-monitor | `screen-network` | `network_monitor.dart` | `network_monitor_screen.dart` | 速率/流量/连接/适配器/端口/ping |
-| 12 | scheduled-tasks | `screen-scheduled-tasks` | `scheduled_task_manager.dart` | `scheduled_task_screen.dart`（**待补建**，当前复用 `maintenance_task_screen.dart` 计划任务 Tab） | 任务 CRUD/触发校验/执行历史 |
-| 13 | maintenance-tasks | `screen-maintenance` | `maintenance_task_manager.dart`、`maintenance_result.dart` | `maintenance_task_screen.dart`（主界面）+ `maintenance_result_screen.dart`（结果页） | 模板/执行/结果摘要/报告导出 |
-| 14 | log-viewer | `screen-logs` | `log_manager.dart` | `log_viewer_screen.dart` | 级别/标签筛选/清空/导出脱敏 |
-| 15 | settings | `screen-settings` | `lib/providers/settings_provider.dart` | `settings_screen.dart` | 四象限、即时持久化、主题切换 |
+| 4 | memory-cleaner | `screen-memory` | `system_cleaner.dart`、`process_manager.dart` | `memory_optimizer_screen.dart` | 清理级别选择、simulate 预览、清理 |
+| 5 | system-optimizer | `screen-optimize` | `system_optimizer.dart`、`system_cleaner_optimizer.dart` | `system_optimization_screen.dart` | 视觉/电源/系统保护/启动项优化 |
+| 6 | process-manager | `screen-process` | `process_manager.dart` | `process_manager_screen.dart` | 列表/排序/搜索/结束二次确认/优先级 |
+| 7 | startup-manager | `screen-startup` | `startup_manager.dart` | `startup_manager_screen.dart` | 启用/禁用/删除/一键优化(高影响) |
+| 8 | network-monitor | `screen-network` | `network_monitor.dart` | `network_monitor_screen.dart` | 速率/流量/连接/适配器/端口/ping |
+| 9 | log-viewer | `screen-logs` | `log_manager.dart` | `log_viewer_screen.dart` | 级别/标签筛选/清空/导出脱敏 |
+| 10 | settings | `screen-settings` | `lib/providers/settings_provider.dart` | `settings_screen.dart` | 四象限、即时持久化、主题切换 |
 
 ## 安全规范（跨模块引用）
 
