@@ -1,7 +1,8 @@
-﻿// lib/screens/about_screen.dart v1.6.3
+﻿// lib/screens/about_screen.dart v1.8.16
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../theme/sysmaster_theme.dart';
 import '../../widgets/sysmaster_widgets.dart';
 
 class AboutScreen extends StatefulWidget {
@@ -91,6 +92,7 @@ class _AboutScreenState extends State<AboutScreen>
   }
 
   Widget _buildAppIcon(bool isDark) {
+    final extra = Theme.of(context).extension<ExtraTokens>()!;
     return Hero(
       tag: 'appIcon',
       child: Semantics(
@@ -99,29 +101,21 @@ class _AboutScreenState extends State<AboutScreen>
           width: 140,
           height: 140,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              isDark ? Colors.blue[600]! : Colors.blue[400]!,
-              isDark ? Colors.blue[800]! : Colors.blue[600]!,
-              isDark ? Colors.purple[700]! : Colors.purple[500]!,
+            gradient: extra.brandTripleGradient,
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: [
+              BoxShadow(
+                color: extra.brand.withValues(alpha: 0.3),
+                blurRadius: 25,
+                offset: const Offset(0, 15),
+              ),
+              BoxShadow(
+                color: extra.brand2.withValues(alpha: 0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
             ],
           ),
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.blue.withValues(alpha: 0.3),
-              blurRadius: 25,
-              offset: const Offset(0, 15),
-            ),
-            BoxShadow(
-              color: Colors.purple.withValues(alpha: 0.2),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -142,10 +136,10 @@ class _AboutScreenState extends State<AboutScreen>
                     color: Colors.white,
                     borderRadius: BorderRadius.all(Radius.circular(8)),
                   ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_circle,
                   size: 20,
-                  color: Colors.blue,
+                  color: extra.brand,
                 ),
               ),
             ),
@@ -191,7 +185,7 @@ class _AboutScreenState extends State<AboutScreen>
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.blue[400] : Colors.blue[600],
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ),
@@ -270,7 +264,7 @@ class _AboutScreenState extends State<AboutScreen>
         text,
         style: TextStyle(
           fontSize: 14,
-          color: isDark ? Colors.blue[400] : Colors.blue[600],
+          color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.w500,
         ),
       ),

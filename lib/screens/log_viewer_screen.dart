@@ -1,4 +1,4 @@
-﻿// lib/screens/log_viewer_screen.dart v1.8.1
+﻿// lib/screens/log_viewer_screen.dart v1.8.16
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
@@ -151,25 +151,10 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
     final filteredLogs = _getFilteredLogs();
 
     if (filteredLogs.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.description,
-              size: 64,
-              color: Colors.grey[400],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '无日志记录',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey[600],
-              ),
-            ),
-          ],
-        ),
+      return const SysEmptyState(
+        icon: Icons.description,
+        title: '无日志记录',
+        description: '当前筛选条件下暂无日志，可调整筛选或稍后重试。',
       );
     }
 

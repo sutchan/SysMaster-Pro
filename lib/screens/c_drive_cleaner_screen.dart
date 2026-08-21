@@ -1,9 +1,10 @@
-﻿// lib/screens/c_drive_cleaner_screen.dart v1.8.5
+﻿// lib/screens/c_drive_cleaner_screen.dart v1.8.16
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/file/c_drive_cleaner_service.dart';
 import '../models/system_cleanup.dart';
+import '../theme/sysmaster_theme.dart';
 import '../widgets/sysmaster_widgets.dart';
 
 class CDriveCleanerScreen extends StatefulWidget {
@@ -307,7 +308,8 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       key: const Key('screen-c-drive-cleaner'),
       appBar: AppBar(
         title: Text(l10n.cDriveCleaner),
-        backgroundColor: Colors.blue.shade600,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -490,15 +492,25 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
 
   // 统计卡片
   Widget _buildStatCard(String title, String value) {
-    return Card(
-      color: Colors.blue.shade50,
+    final cs = Theme.of(context).colorScheme;
+    return SysCard(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            Text(title, style: const TextStyle(color: Colors.blue)),
+            Text(
+              title,
+              style: TextStyle(color: cs.primary, fontSize: 13),
+            ),
             const SizedBox(height: 8),
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: cs.onSurface,
+              ),
+            ),
           ],
         ),
       ),

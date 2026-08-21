@@ -1,7 +1,9 @@
-﻿// lib/widgets/main_layout.dart v1.8.0
+﻿// lib/widgets/main_layout.dart v1.8.16
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
+import '../theme/sysmaster_theme.dart';
+import 'brand_mark.dart';
 import 'side_navigation.dart';
 
 class MainLayout extends StatelessWidget {
@@ -34,7 +36,20 @@ class MainLayout extends StatelessWidget {
     return Scaffold(
       key: const Key('layout-main'),
       appBar: AppBar(
-        title: const Text('SysMaster-Pro'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SysBrandMark(size: 28, borderRadius: 7),
+            const SizedBox(width: 10),
+            Text(
+              'SysMaster-Pro',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),

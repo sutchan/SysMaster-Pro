@@ -1,9 +1,10 @@
-﻿// lib/screens/performance_optimizer_screen.dart v1.8.7
+﻿// lib/screens/performance_optimizer_screen.dart v1.8.16
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../providers/performance_optimizer_provider.dart';
+import '../theme/sysmaster_theme.dart';
 import '../widgets/sysmaster_widgets.dart';
 
 class PerformanceOptimizerScreen extends StatefulWidget {
@@ -124,9 +125,11 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
                 if (state.isOptimizing) ...[
                   const CircularProgressIndicator(strokeWidth: 2),
                 ] else if (state.optimizationComplete) ...[
-                  const Icon(Icons.check_circle, color: Colors.green),
+                  Icon(Icons.check_circle,
+                      color: Theme.of(context).extension<ExtraTokens>()!.success),
                 ] else ...[
-                  const Icon(Icons.info_outline, color: Colors.blue),
+                  Icon(Icons.info_outline,
+                      color: Theme.of(context).extension<ExtraTokens>()!.info),
                 ],
               ],
             ),
@@ -143,10 +146,10 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
                       : '准备就绪',
               style: TextStyle(
                 color: state.isOptimizing
-                    ? Colors.blue
+                    ? Theme.of(context).extension<ExtraTokens>()!.info
                     : state.optimizationComplete
-                        ? Colors.green
-                        : Colors.black,
+                        ? Theme.of(context).extension<ExtraTokens>()!.success
+                        : Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],

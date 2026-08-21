@@ -1,4 +1,4 @@
-﻿// lib/screens/cleanup_history_screen.dart v1.7.1
+﻿// lib/screens/cleanup_history_screen.dart v1.8.16
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/settings_provider.dart';
@@ -105,25 +105,10 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
     }
 
     if (_cleanupHistory.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.history,
-              size: 64,
-              color: Colors.grey[400],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '暂无清理历史记录',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey[600],
-              ),
-            ),
-          ],
-        ),
+      return const SysEmptyState(
+        icon: Icons.history,
+        title: '暂无清理历史记录',
+        description: '执行过清理后，历史记录会展示在这里。',
       );
     }
 

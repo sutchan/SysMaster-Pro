@@ -1,4 +1,4 @@
-﻿// lib/models/app_settings.dart v1.8.0
+﻿// lib/models/app_settings.dart v1.8.16
 // 应用设置模型（从 settings.dart 抽离）。
 import 'navigation_item.dart';
 
@@ -85,7 +85,10 @@ class AppSettings {
   });
 
   static List<NavigationItem> createDefaultNavigationItems() {
+    // 分组与原型 prototype.html 侧栏一致：监控中心 / 系统工具 / 日志与设置。
+    // 标题命名同步原型中文文案（磁盘分析、内存清理、系统清理、启动项、日志管理、应用设置）。
     return [
+      // —— 监控中心 ——
       NavigationItem(
         id: 'dashboard',
         title: '仪表盘',
@@ -93,7 +96,7 @@ class AppSettings {
         route: '/dashboard',
         visible: true,
         order: 0,
-        group: 'main',
+        group: 'monitoring',
       ),
       NavigationItem(
         id: 'performance_monitor',
@@ -105,49 +108,31 @@ class AppSettings {
         group: 'monitoring',
       ),
       NavigationItem(
-        id: 'process_manager',
-        title: '进程管理',
-        icon: 'process',
-        route: '/process-manager',
-        visible: true,
-        order: 2,
-        group: 'management',
-      ),
-      NavigationItem(
         id: 'memory_optimizer',
-        title: '内存优化',
+        title: '内存清理',
         icon: 'memory',
         route: '/memory-optimizer',
         visible: true,
-        order: 3,
-        group: 'optimization',
-      ),
-      NavigationItem(
-        id: 'disk_management',
-        title: '磁盘管理',
-        icon: 'disk',
-        route: '/disk-management',
-        visible: true,
-        order: 4,
-        group: 'management',
-      ),
-      NavigationItem(
-        id: 'network_monitor',
-        title: '网络监控',
-        icon: 'network',
-        route: '/network-monitor',
-        visible: true,
-        order: 5,
+        order: 2,
         group: 'monitoring',
       ),
       NavigationItem(
-        id: 'startup_manager',
-        title: '启动管理',
-        icon: 'startup',
-        route: '/startup-manager',
+        id: 'disk_management',
+        title: '磁盘分析',
+        icon: 'disk',
+        route: '/disk-management',
         visible: true,
-        order: 6,
-        group: 'management',
+        order: 3,
+        group: 'monitoring',
+      ),
+      NavigationItem(
+        id: 'c_drive_cleaner',
+        title: '系统清理',
+        icon: 'cleaning_services',
+        route: '/c-drive-cleaner',
+        visible: true,
+        order: 4,
+        group: 'monitoring',
       ),
       NavigationItem(
         id: 'system_optimization',
@@ -155,8 +140,8 @@ class AppSettings {
         icon: 'system',
         route: '/system-optimization',
         visible: true,
-        order: 7,
-        group: 'optimization',
+        order: 5,
+        group: 'monitoring',
       ),
       NavigationItem(
         id: 'performance_optimizer',
@@ -164,8 +149,36 @@ class AppSettings {
         icon: 'performance',
         route: '/performance-optimizer',
         visible: true,
-        order: 8,
-        group: 'optimization',
+        order: 6,
+        group: 'monitoring',
+      ),
+      // —— 系统工具 ——
+      NavigationItem(
+        id: 'process_manager',
+        title: '进程管理',
+        icon: 'process',
+        route: '/process-manager',
+        visible: true,
+        order: 0,
+        group: 'tools',
+      ),
+      NavigationItem(
+        id: 'startup_manager',
+        title: '启动项',
+        icon: 'startup',
+        route: '/startup-manager',
+        visible: true,
+        order: 1,
+        group: 'tools',
+      ),
+      NavigationItem(
+        id: 'network_monitor',
+        title: '网络监控',
+        icon: 'network',
+        route: '/network-monitor',
+        visible: true,
+        order: 2,
+        group: 'tools',
       ),
       NavigationItem(
         id: 'cleanup_history',
@@ -173,35 +186,27 @@ class AppSettings {
         icon: 'history',
         route: '/cleanup-history',
         visible: true,
-        order: 9,
-        group: 'history',
-      ),
-      NavigationItem(
-        id: 'c_drive_cleaner',
-        title: 'C盘清理',
-        icon: 'cleaner',
-        route: '/c-drive-cleaner',
-        visible: true,
-        order: 10,
+        order: 3,
         group: 'tools',
       ),
+      // —— 日志与设置 ——
       NavigationItem(
         id: 'log_viewer',
-        title: '日志查看',
+        title: '日志管理',
         icon: 'log',
         route: '/log-viewer',
         visible: true,
-        order: 11,
-        group: 'tools',
+        order: 0,
+        group: 'settings',
       ),
       NavigationItem(
         id: 'settings',
-        title: '设置',
+        title: '应用设置',
         icon: 'settings',
         route: '/settings',
         visible: true,
-        order: 12,
-        group: 'tools',
+        order: 1,
+        group: 'settings',
       ),
       NavigationItem(
         id: 'about',
@@ -209,11 +214,18 @@ class AppSettings {
         icon: 'about',
         route: '/about',
         visible: false,
-        order: 13,
-        group: 'tools',
+        order: 2,
+        group: 'settings',
       ),
     ];
   }
+
+  /// 分组展示名（与原型侧栏分组文案一致），用于侧栏分组标题。
+  static const Map<String, String> navigationGroupLabels = {
+    'monitoring': '监控中心',
+    'tools': '系统工具',
+    'settings': '日志与设置',
+  };
 
   static List<NavigationItem> defaultNavigationItems() {
     return createDefaultNavigationItems();

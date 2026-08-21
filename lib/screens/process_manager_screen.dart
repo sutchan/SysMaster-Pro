@@ -1,4 +1,4 @@
-﻿// lib/screens/process_manager_screen.dart v1.7.3 (shadcn/ui)
+﻿// lib/screens/process_manager_screen.dart v1.8.16 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -214,103 +214,118 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       );
     }
     if (provider.errorMessage.isNotEmpty) {
-      return _EmptyState(
+      return SysEmptyState(
         icon: Icons.error_outline,
         title: '加载失败',
-        desc: provider.errorMessage,
-        action: SysButton(
-          label: '重试',
-          leadingIcon: const Icon(Icons.refresh),
-          onPressed: provider.refreshProcesses,
-        ),
+        description: provider.errorMessage,
+        actionLabel: '重试',
+        onAction: provider.refreshProcesses,
       );
     }
     if (provider.processes.isEmpty) {
-      return const _EmptyState(
+      return const SysEmptyState(
         icon: Icons.search_off,
         title: '未找到进程',
-        desc: '尝试调整搜索关键字或刷新列表。',
+        description: '尝试调整搜索关键字或刷新列表。',
       );
     }
     return Column(
       children: [
         Expanded(
-          child: ListView.separated(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            itemCount: provider.processes.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (_, i) {
-              final p = provider.processes[i];
-        return GestureDetector(
-          onTap: () => provider.analyzeProcess(p.pid),
-          behavior: HitTestBehavior.opaque,
-          child: SysCard(
-            padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(p.name,
+            child: SysTable<ProcessInfo>(
+              rows: provider.processes,
+              columns: [
+                SysTableColumn<ProcessInfo>(
+                  '进程',
+                  flex: 3,
+                  cellBuilder: (_, p) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              p.name,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w600, fontSize: 14)),
-                        ),
-                        SysBadge(
-                          label: _statusText(p.status),
-                          variant: _statusBadge(p.status),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'PID ${p.pid} · ${p.username} · ${p.description}',
-                      style: TextStyle(
-                          fontSize: 12, color: cs.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Icon(Icons.speed,
-                            size: 14, color: cs.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Text('CPU ${p.cpuUsage.toStringAsFixed(1)}%',
-                            style: const TextStyle(fontSize: 12)),
-                        const SizedBox(width: 12),
-                        Icon(Icons.memory,
-                            size: 14, color: cs.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Text(_formatMemory(p.memoryUsage),
-                            style: const TextStyle(fontSize: 12)),
-                      ],
-                    ),
-                  ],
+                                  fontWeight: FontWeight.w600, fontSize: 13),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          SysBadge(
+                            label: _statusText(p.status),
+                            variant: _statusBadge(p.status),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
+                SysTableColumn<ProcessInfo>(
+                  'CPU',
+                  numeric: true,
+                  cellBuilder: (_, p) => Text(
+                    '${p.cpuUsage.toStringAsFixed(1)}%',
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+                SysTableColumn<ProcessInfo>(
+                  '内存',
+                  numeric: true,
+                  cellBuilder: (_, p) => Text(
+                    _formatMemory(p.memoryUsage),
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+                SysTableColumn<ProcessInfo>(
+                  'PID',
+                  numeric: true,
+                  cellBuilder: (_, p) => Text(
+                    '${p.pid}',
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+                SysTableColumn<ProcessInfo>(
+                  '用户',
+                  cellBuilder: (_, p) => Text(
+                    p.username,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+              ],
+              rowActions: (context, p) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.search, size: 18),
+                    tooltip: '分析',
+                    onPressed: () => provider.analyzeProcess(p.pid),
+                  ),
+                  const SizedBox(width: 4),
+                  SysButton(
+                    variant: SysButtonVariant.destructive,
+                    size: SysButtonSize.icon,
+                    leadingIcon: const Icon(Icons.stop_circle, size: 18),
+                    onPressed: () => _confirmTerminate(p),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              SysButton(
-                variant: SysButtonVariant.destructive,
-                size: SysButtonSize.icon,
-                leadingIcon: const Icon(Icons.stop_circle),
-                onPressed: () => _confirmTerminate(p),
-              ),
-            ],
+            ),
           ),
-          ),
-        );
-      },
-    ),
-    ),
-    if (provider.processDetail != null)
-      _buildDetailPanel(provider)
-    else if (provider.isAnalyzing)
-      _buildDetailPlaceholder()
-    else if (provider.errorMessage.isNotEmpty)
-      _buildDetailError(provider.errorMessage),
-    ]);
+        ),
+        if (provider.processDetail != null)
+          _buildDetailPanel(provider)
+        else if (provider.isAnalyzing)
+          _buildDetailPlaceholder()
+        else if (provider.errorMessage.isNotEmpty)
+          _buildDetailError(provider.errorMessage),
+      ],
+    );
   }
 
   // 分析进程进行中的轻量占位（进程风险分析 Requirement）
@@ -456,42 +471,4 @@ class _Stat {
   final IconData icon;
   final SysMetricStatus status;
   const _Stat(this.label, this.value, this.icon, this.status);
-}
-
-class _EmptyState extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String desc;
-  final Widget? action;
-  const _EmptyState(
-      {required this.icon,
-      required this.title,
-      required this.desc,
-      this.action});
-
-  @override
-  Widget build(BuildContext context) {
-    final extra = Theme.of(context).extension<ExtraTokens>()!;
-    return Center(
-      child: SysCard(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 40, color: extra.mutedForeground),
-            const SizedBox(height: 12),
-            Text(title,
-                style: const TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            Text(desc, style: TextStyle(fontSize: 13, color: extra.mutedForeground)),
-            if (action != null) ...[
-              const SizedBox(height: 14),
-              action!,
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }

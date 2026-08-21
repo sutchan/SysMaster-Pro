@@ -59,6 +59,9 @@ class SysMasterTokens {
 /// 业务语义色扩展（success / warning / info / border / ring / muted 等）。
 /// ColorScheme 仅内置 primary / secondary / error / tertiary，
 /// 其余语义色通过 [ThemeExtension] 暴露，避免硬编码。
+///
+/// 品牌渐变端点 brand / brand2 / brand3 与原型 tokens.css
+/// `--brand` / `--brand-2` / `--brand-3` 对齐，用于 logo / 强调渐变。
 @immutable
 class ExtraTokens extends ThemeExtension<ExtraTokens> {
   final Color success;
@@ -71,6 +74,9 @@ class ExtraTokens extends ThemeExtension<ExtraTokens> {
   final Color mutedForeground;
   final Color card;
   final Color cardForeground;
+  final Color brand;
+  final Color brand2;
+  final Color brand3;
   final double radius;
 
   const ExtraTokens({
@@ -84,8 +90,25 @@ class ExtraTokens extends ThemeExtension<ExtraTokens> {
     required this.mutedForeground,
     required this.card,
     required this.cardForeground,
+    required this.brand,
+    required this.brand2,
+    required this.brand3,
     this.radius = SysMasterTokens.radius,
   });
+
+  /// 品牌对角渐变（135°），对应原型 `.brand-mark` 的 `linear-gradient(135deg, brand, brand2)`。
+  LinearGradient get brandGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [brand, brand2],
+      );
+
+  /// 三端品牌渐变（135°），对应原型 `.bg-brand`。
+  LinearGradient get brandTripleGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [brand, brand2, brand3],
+      );
 
   @override
   ExtraTokens copyWith({
@@ -99,6 +122,9 @@ class ExtraTokens extends ThemeExtension<ExtraTokens> {
     Color? mutedForeground,
     Color? card,
     Color? cardForeground,
+    Color? brand,
+    Color? brand2,
+    Color? brand3,
     double? radius,
   }) {
     return ExtraTokens(
@@ -112,6 +138,9 @@ class ExtraTokens extends ThemeExtension<ExtraTokens> {
       mutedForeground: mutedForeground ?? this.mutedForeground,
       card: card ?? this.card,
       cardForeground: cardForeground ?? this.cardForeground,
+      brand: brand ?? this.brand,
+      brand2: brand2 ?? this.brand2,
+      brand3: brand3 ?? this.brand3,
       radius: radius ?? this.radius,
     );
   }
@@ -130,6 +159,9 @@ class ExtraTokens extends ThemeExtension<ExtraTokens> {
       mutedForeground: Color.lerp(mutedForeground, other.mutedForeground, t)!,
       card: Color.lerp(card, other.card, t)!,
       cardForeground: Color.lerp(cardForeground, other.cardForeground, t)!,
+      brand: Color.lerp(brand, other.brand, t)!,
+      brand2: Color.lerp(brand2, other.brand2, t)!,
+      brand3: Color.lerp(brand3, other.brand3, t)!,
       radius: radius,
     );
   }
@@ -214,6 +246,11 @@ class SysMasterTheme {
     );
   }
 
+  // 品牌渐变端点（浅色基准，与原型 tokens.css 一致）。
+  static const List<double> _brand = [221, 83, 53];
+  static const List<double> _brand2 = [262, 83, 58];
+  static const List<double> _brand3 = [188, 86, 53];
+
   static ExtraTokens _extra(Map<String, List<double>> m) => ExtraTokens(
         success: _of(m, 'success'),
         warning: _of(m, 'warning'),
@@ -225,7 +262,19 @@ class SysMasterTheme {
         mutedForeground: _of(m, 'mutedForeground'),
         card: _of(m, 'card'),
         cardForeground: _of(m, 'cardForeground'),
+        brand: _hsl(_brand),
+        brand2: _hsl(_brand2),
+        brand3: _hsl(_brand3),
       );
+
+  /// 取品牌渐变端点色（如 'brand' / 'brand2' / 'brand3'）。
+  static Color brand(String key) => _hsl(_brandMap[key]!);
+
+  static const Map<String, List<double>> _brandMap = {
+    'brand': _brand,
+    'brand2': _brand2,
+    'brand3': _brand3,
+  };
 
   /// 取浅色令牌颜色（按原型的 CSS 变量名，如 'primary' / 'border' / 'success'）。
   static Color light(String key) => _hsl(_light[key]!);
