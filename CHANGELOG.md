@@ -2,6 +2,45 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.29] - 2026-08-24
+
+### 原型全局紧凑化（紧凑而简洁，winui-design 密度原则） (style)
+- 在 `layout.css` 新增 `.app-window` 作用域的紧凑密度层，统一收紧（高于 Tailwind 工具类优先级，单点可控、易回退）：
+  - 主内容内边距 `p-4 md:p-6` → `0.75rem 1rem`
+  - 屏幕纵向节奏 `space-y-6` → `gap:1rem`；组件屏 `space-y-8` → 同层 1rem
+  - 卡片内距 `.card/.p-5` → `0.85rem`（此前 1.25rem）
+  - 栅格间距 `gap-6/gap-8` → `0.85rem`
+  - 页面标题 `text-2xl md:text-3xl` → `1.25rem / md:1.4rem`
+  - 表格行、导航项、状态栏间距同步收紧
+- 不改动 HTML 结构，仅通过 CSS 令牌化覆盖，保持可维护与可回退
+- 受影响文件：css/layout.css（头注释 v1.8.29）；prototype.html 标题/badge/页脚 v1.8.29
+
+## [1.8.28] - 2026-08-24
+
+### 原型完善：修复仪表盘时间范围切换为死控件 + 加载态 (fix/style)
+- 修复 `interactions.js` 的 `initDashboardRangeTabs` 引用未赋值的 `window.__dashChart`（charts.js 从未设置该变量）导致「1 小时/6 小时/24 小时」分段控件点击无反应——改为调用新增的 `window.updateDashboardRange(range)`
+- `charts.js` 新增 `updateDashboardRange(range)`：按范围重新生成标签（分钟/时钟/hh:mm）与 CPU/内存数据并更新趋势图，修复此前装饰性 tab 不生效
+- 时间范围分段控件补 `role="tablist"/role="tab"/aria-selected`（原 `<div>` 改为 `<button>`）以符合可访问性
+- 范围切换时图表卡片加短暂 shimmer 加载态（`.chart-loading`，且受 `prefers-reduced-motion` 约束），体现数据刷新而非瞬时跳变
+- 受影响文件：prototype.html（标题/badge/页脚 v1.8.28）、js/charts.js（v1.8.28）、js/interactions.js（v1.8.28）、css/components.css（v1.8.28）
+
+## [1.8.27] - 2026-08-24
+
+### 文档版本同步与计数修正 (docs/chore)
+- 统一 docs 目录下 51 篇滞后文档（1.8.14）的「文档版本 / 对应应用版本 / 文件版本」展示位至 v1.8.27
+- 修正 `windows_app_build_spec.md` 文档头 frontmatter `version: 1.8.14` → 1.8.27
+- 修正功能计数矛盾：openspec/README（标题与正文自相矛盾 10↔15）与 docs/README 误写「15 个已交付 feature」，统一为「10 个已交付 feature（+ 3 个占位 spec）」
+- 清理 features 模块（`启动项管理模块`/`日志管理模块`/`性能监控模块`）内嵌陈旧 `// 文件版本: 1.0.13/1.0.15` 注释
+- 同步 `docs/features/spec.md`、`docs/CHANGELOG.md` 当前文档版本至 v1.8.27
+
+### 原型 UI 简化（对齐 WinUI/Dev Home 减少 chrome） (style)
+- 标题栏窗口控制：移除浏览器原型中无真实窗管 API 的「最小化/最大化」死按钮（置灰无功能即视觉噪声），仅保留关闭为演示，减少标题栏 chrome
+- 导航分组：由 6 个碎片化分组（概览/系统优化/管理工具/任务与日志/其他）合并为 3 个（概览/优化工具/管理&设置），降低导航密度与认知负荷
+- 移除仪表盘导航项的冗余「实时」徽标（实时指标动画已传达实时性，双信号即噪声）
+- 删除 `app.js` 中已无调用方的 `toggleMaximize` 死代码，精简逻辑
+- 受影响文件：prototype.html（标题/badge/页脚 v1.8.27）、js/app.js（头注释 v1.8.27）
+- 受影响文件：pubspec.yaml version、根 README 版本徽章与页脚（v1.8.27）
+
 ## [1.8.26] - 2026-08-24
 
 ### 修复代码审查发现的缺陷 (fix)
@@ -9,6 +48,20 @@
 - `scheduled_task_service.dart`：schtasks 查询去掉 `/NH`，输出含表头，与 `_parseCsv` 将首行作 header 的逻辑一致（否则任务列表恒走降级）
 - `scheduled_task_screen.dart`：await showDialog 后增加 `mounted` 检查，移除未使用的 `_error` 死代码
 - `maintenance_task_service.dart`：执行前校验命令非空（避免 `command.first` 抛 StateError 误报），异常信息经 `ErrorMessageSanitizer.sanitize()` 处理
+
+### 原型不足全量修复（对齐 winui-design / 可访问性 / 响应式） (fix)
+- P1-①：标题栏品牌标记由 `sparkles` 占位替换为内联 SVG 品牌图标（菱形+内核，语义化 `role="img"`）
+- P1-②④：仪表盘 4 项指标（CPU/内存/磁盘/网络）接入 `startMetricLive` 实时小幅波动，并显式标注「演示数据」chip + 每项「演示」tag，避免误读为真实读数
+- P1-③：为全部 6 个 Chart.js 画布生成等效数据回退表（`attachFallback` 自动构建 `<table class="sr-only-table">` 并 `aria-describedby` 关联），图表不可用时仍可读取数值
+- P2-①：窗口控制最小/最大化按钮在无真实窗口管理 API 的浏览器原型中置灰 `disabled` + `title` 说明，仅保留关闭为演示
+- P2-③：平板竖屏（769–1024px）断点已收起侧栏为图标态并收窄主内容内边距
+- P2-④：窄屏/收起态导航启用 Rail 名称气泡（`syncRail` 切换 `.rail` 类 + `::after` 显示 `title`）
+- P2-⑤：品牌色已统一由 `--brand-1/2/3` 设计令牌驱动，无散落硬编码渐变
+- P3-①：通知按钮补 `aria-label="通知，有 3 条未读"` + `.sr-only` 计数，启动项徽标补 `aria-label`
+- P3-②：新增 `@supports not backdrop-filter` 回退，Mica/Acrylic 不可用时降级纯色避免透明不可读
+- P3-③：字体栈已优先 `Segoe UI Variable` 等系统 UI 字体
+- P3-④：新增 `prefers-reduced-motion` 媒体查询，关闭过渡/动画保持静态稳定
+- 受影响文件：prototype.html / js/app.js / js/charts.js / css/layout.css / css/components.css（头注释同步 v1.8.26）
 
 ## [1.8.25] - 2026-08-24
 

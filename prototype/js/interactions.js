@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 交互逻辑 (Interactions)
-   path: prototype/js/interactions.js  v1.8.15
+   path: prototype/js/interactions.js  v1.8.28
    confirm 对话框 / 命令面板 / 手风琴 / 清理级别选择 /
    仪表盘时间范围 / 热力图与内存条等动态渲染
    ============================================================ */
@@ -193,17 +193,19 @@ function initAccordions() {
 function initDashboardRangeTabs() {
   document.querySelectorAll('#dashboardRangeTabs .tab').forEach(t => {
     t.addEventListener('click', () => {
-      document.querySelectorAll('#dashboardRangeTabs .tab').forEach(x => x.classList.remove('active'));
-      t.classList.add('active');
+      document.querySelectorAll('#dashboardRangeTabs .tab').forEach(x => {
+        x.classList.remove('active'); x.setAttribute('aria-selected', 'false');
+      });
+      t.classList.add('active'); t.setAttribute('aria-selected', 'true');
       const range = t.dataset.range;
-      const pts = range === '24h' ? 48 : range === '6h' ? 24 : 20;
-      const labels = Array.from({ length: pts }, (_, i) => String(pts - i) + (range === '24h' ? 'h' : range === '6h' ? '0' : 'm'));
-      if (window.__dashChart) {
-        window.__dashChart.data.labels = labels;
-        window.__dashChart.data.datasets[0].data = Array.from({ length: pts }, () => 20 + Math.random() * 60);
-        window.__dashChart.data.datasets[1].data = Array.from({ length: pts }, () => 60 + Math.random() * 30);
-        window.__dashChart.update();
-      }
+      // 短暂加载态（shimmer），体现数据刷新而非瞬时跳变
+      const card = document.getElementById('dashboardLineChart')?.closest('.card');
+      if (card) { card.classList.add('chart-loading'); }
+      setTimeout(() => {
+        if (typeof window.updateDashboardRange === 'function') window.updateDashboardRange(range);
+        if (card) card.classList.remove('chart-loading');
+        if (window.lucide) lucide.createIcons();
+      }, 220);
     });
   });
 }

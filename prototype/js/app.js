@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
-   path: prototype/js/app.js  v1.8.25
+   path: prototype/js/app.js  v1.8.27
    Windows 桌面应用外壳：标题栏 / 主题切换 / 界面模式(简单/专家) /
    导航面板折叠 / 屏幕切换 / 窗口控制(demo) / Toast / 全局快捷键
    ============================================================ */
@@ -111,15 +111,6 @@ collapseBtn && collapseBtn.addEventListener('click', () => {
   if (window.lucide) lucide.createIcons();
 });
 
-// 窗口最大化/还原（原型演示：切换一个视觉态，无真实窗口管理）
-window.toggleMaximize = function (btn) {
-  const win = document.getElementById('appWindow') || document.querySelector('.app-window');
-  if (!win) { toast('已最大化（演示）'); return; }
-  const on = win.classList.toggle('maximized');
-  if (window.lucide) lucide.createIcons();
-  toast(on ? '已最大化（演示）' : '已还原（演示）');
-};
-
 // --------- Screen switching ---------
 const screens = document.querySelectorAll('.screen');
 const navItems = document.querySelectorAll('.nav-item[data-screen]');
@@ -138,19 +129,20 @@ navItems.forEach(n => n.addEventListener('click', () => showScreen(n.dataset.scr
 
 // --------- 仪表盘指标卡轻量活数据 (原型演示) ---------
 // 让静态 mock 指标产生小幅自然抖动，配合下方"实时"图表更可信。
+// 注意：仅更新数字部分（id 命中的 span），后缀与单位保持在 HTML 中不被覆盖。
 function startMetricLive() {
   const targets = [
-    { id: 'metricCpu', base: 2.1, jitter: 1.5, suffix: '%', digits: 1 },
-    { id: 'metricMem', base: 8.2, jitter: 0.6, suffix: ' GB', digits: 1 },
-    { id: 'metricTemp', base: 47, jitter: 3, suffix: '°C', digits: 0 },
-    { id: 'metricNet', base: 1.9, jitter: 0.8, suffix: ' MB/s', digits: 1 },
+    { id: 'metricCpu', base: 45, jitter: 8, digits: 0 },
+    { id: 'metricMem', base: 24.96, jitter: 0.8, digits: 2 },
+    { id: 'metricDisk', base: 445, jitter: 1.5, digits: 0 },
+    { id: 'metricNet', base: 2.3, jitter: 1.2, digits: 1 },
   ];
   setInterval(() => {
     targets.forEach(t => {
       const el = document.getElementById(t.id);
       if (!el) return;
       const v = Math.max(0, t.base + (Math.random() - 0.5) * 2 * t.jitter);
-      el.textContent = v.toFixed(t.digits) + t.suffix;
+      el.textContent = v.toFixed(t.digits);
     });
   }, 2000);
 }
@@ -203,9 +195,19 @@ setInterval(() => {
   try { if (window.lucide) lucide.createIcons(); } catch (e) {}
 }, 10000);
 
+// --------- Rail 气泡（窄屏/收起态启用导航名称提示） ---------
+function syncRail() {
+  const pane = document.querySelector('.nav-pane');
+  if (!pane) return;
+  pane.classList.toggle('rail', window.innerWidth <= 1024 || pane.classList.contains('collapsed'));
+}
+window.syncRail = syncRail;
+window.addEventListener('resize', syncRail);
+
 // --------- Boot ---------
 initTables();
 initInteractions();
+syncRail();
 setTimeout(() => {
   renderChartsFor('dashboard');
   if (window.lucide) lucide.createIcons();

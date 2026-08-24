@@ -1,9 +1,9 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.14
+**文档版本**: 1.8.27
 **更新日期**: 2026-08-20
 **作者**: Sut
-**对应应用版本**: 1.8.14
+**对应应用版本**: 1.8.27
 
 ---
 
@@ -139,7 +139,7 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 ## 3. OpenSpec 规范
 
-OpenSpec 规范体系索引见 [openspec/README.md](../openspec/README.md)，包含 **15 个已交付 feature** 的 `spec.md`（位于 `openspec/specs/<feature>/`），实现「原型屏幕 id ↔ Flutter 文件 ↔ 规范」的最小颗粒度对齐。另有 **3 个 `status: planned` 占位 spec**（`ai-recommend` / `remote-monitor` / `plugin-system`）对应未来方向，见 [发展路线图](ROADMAP.md)。跨会话协作 SOP 见 [openspec/AGENTS.md](../openspec/AGENTS.md)。
+OpenSpec 规范体系索引见 [openspec/README.md](../openspec/README.md)，包含 **10 个已交付 feature** 的 `spec.md`（位于 `openspec/specs/<feature>/`），实现「原型屏幕 id ↔ Flutter 文件 ↔ 规范」的最小颗粒度对齐。另有 **3 个 `status: planned` 占位 spec**（`ai-recommend` / `remote-monitor` / `plugin-system`）对应未来方向，见 [发展路线图](ROADMAP.md)。跨会话协作 SOP 见 [openspec/AGENTS.md](../openspec/AGENTS.md)。
 
 ---
 

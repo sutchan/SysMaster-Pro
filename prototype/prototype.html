@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="SysMaster-Pro — 高保真交互原型" />
-  <title>SysMaster-Pro · 高保真原型 v1.8.24</title>
+  <title>SysMaster-Pro · 高保真原型 v1.8.29</title>
 
   <!-- Tailwind (shadcn/ui 默认) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -94,11 +94,17 @@
   <!-- ====== Title bar (Fluent) ====== -->
   <header id="titleBar" class="title-bar">
     <div class="title-bar-drag flex items-center gap-2.5 pl-3 pr-2">
-      <div class="brand-mark title-bar-icon"><i data-lucide="sparkles" style="width:16px;height:16px;"></i></div>
+      <div class="brand-mark title-bar-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+          <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M12 7 7.5 9.5v5L12 17l4.5-2.5v-5L12 7Z" fill="currentColor" opacity=".55"/>
+          <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+        </svg>
+      </div>
       <div class="leading-none hidden sm:block">
         <div class="font-semibold text-[13px] tracking-tight" style="font-family: var(--font-ui);">SysMaster<span class="text-primary"> Pro</span></div>
       </div>
-      <span class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.24</span>
+      <span class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.29</span>
     </div>
 
     <!-- title bar search (command palette) -->
@@ -114,9 +120,10 @@
       <button id="collapseBtn" class="title-btn focus-ring tooltip" data-tip="折叠/展开导航" aria-label="折叠导航">
         <i data-lucide="panel-left"></i>
       </button>
-      <button class="title-btn focus-ring tooltip relative" data-tip="通知" aria-label="通知" onclick="showInfoBar('你有 3 条新通知', '系统优化建议：清理 2.3 GB 临时文件可提升启动速度。', 'info')">
+      <button class="title-btn focus-ring tooltip relative" data-tip="通知（3 条未读）" aria-label="通知，有 3 条未读" aria-live="polite" onclick="showInfoBar('你有 3 条新通知', '系统优化建议：清理 2.3 GB 临时文件可提升启动速度。', 'info')">
         <i data-lucide="bell"></i>
-        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full"></span>
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full" aria-hidden="true"></span>
+        <span class="sr-only">3 条未读通知</span>
       </button>
       <button id="themeToggle" class="title-btn focus-ring tooltip" data-tip="切换主题" aria-label="切换主题">
         <i data-lucide="sun" id="iconSun"></i>
@@ -143,13 +150,9 @@
         </div>
       </div>
 
-      <div class="title-bar-divider"></div>
-
-      <!-- window controls (demo) -->
+      <!-- window controls: 浏览器原型无真实窗口管理 API，仅保留关闭为演示；最小/最大化已在 UI 简化中移除 -->
       <div id="windowControls" class="window-controls">
-        <button class="win-btn" aria-label="最小化" onclick="toast('已最小化（演示）')"><i data-lucide="minus" style="width:13px;height:13px;"></i></button>
-        <button class="win-btn" aria-label="最大化" onclick="toggleMaximize(this)"><i data-lucide="square" style="width:11px;height:11px;"></i></button>
-        <button class="win-btn win-close" aria-label="关闭" onclick="toast('已关闭（演示）')"><i data-lucide="x" style="width:13px;height:13px;"></i></button>
+        <button class="win-btn win-close" aria-label="关闭（演示）" onclick="toast('已关闭（演示）')"><i data-lucide="x" style="width:13px;height:13px;"></i></button>
       </div>
     </div>
   </header>
@@ -158,14 +161,13 @@
 
     <!-- ====== Navigation Pane (Fluent) ====== -->
     <aside id="navPane" role="navigation" aria-label="主导航" class="nav-pane p-2">
-      <!-- main nav -->
+      <!-- main nav: 简化为 3 组，降低分组碎片化 -->
       <div class="nav-section-title text-section-title text-[11px] font-semibold tracking-wider text-muted-foreground uppercase px-2 mb-1">
         <span class="nav-section-title-text">概览</span>
       </div>
       <div class="space-y-0.5 mb-3">
         <div class="nav-item active focus-ring" data-screen="dashboard" data-mode="simple" tabindex="0" title="仪表盘">
           <i data-lucide="layout-dashboard"></i><span class="nav-label">仪表盘</span>
-          <span class="ml-auto badge badge-primary hidden md:inline-flex">实时</span>
         </div>
         <div class="nav-item focus-ring" data-screen="monitoring" data-mode="expert" tabindex="0" title="性能监控">
           <i data-lucide="activity"></i><span class="nav-label">性能监控</span>
@@ -176,7 +178,7 @@
       </div>
 
       <div class="nav-section-title text-[11px] font-semibold tracking-wider text-muted-foreground uppercase px-2 mb-1">
-        <span class="nav-section-title-text">系统优化</span>
+        <span class="nav-section-title-text">优化工具</span>
       </div>
       <div class="space-y-0.5 mb-3">
         <div class="nav-item focus-ring" data-screen="memory" data-mode="simple" tabindex="0" title="内存清理">
@@ -191,43 +193,31 @@
         <div class="nav-item focus-ring" data-screen="optimize" data-mode="simple" tabindex="0" title="系统优化">
           <i data-lucide="zap"></i><span class="nav-label">系统优化</span>
         </div>
-      </div>
-
-      <div class="nav-section-title text-[11px] font-semibold tracking-wider text-muted-foreground uppercase px-2 mb-1">
-        <span class="nav-section-title-text">管理工具</span>
-      </div>
-      <div class="space-y-0.5 mb-3">
         <div class="nav-item focus-ring" data-screen="process" data-mode="simple" tabindex="0" title="进程管理">
           <i data-lucide="binary"></i><span class="nav-label">进程管理</span>
         </div>
         <div class="nav-item focus-ring" data-screen="startup" data-mode="simple" tabindex="0" title="启动项管理">
           <i data-lucide="rocket"></i><span class="nav-label">启动项管理</span>
-          <span class="ml-auto badge badge-destructive hidden md:inline-flex">8</span>
-        </div>
-        <div class="nav-item focus-ring" data-screen="network" data-mode="expert" tabindex="0" title="网络监控">
-          <i data-lucide="network"></i><span class="nav-label">网络监控</span>
+          <span class="ml-auto badge badge-destructive hidden md:inline-flex" aria-label="8 个启动项待优化">8</span>
         </div>
       </div>
 
       <div class="nav-section-title text-[11px] font-semibold tracking-wider text-muted-foreground uppercase px-2 mb-1">
-        <span class="nav-section-title-text">任务与日志</span>
+        <span class="nav-section-title-text">管理 & 设置</span>
       </div>
-      <div class="space-y-0.5 mb-3">
+      <div class="space-y-0.5">
+        <div class="nav-item focus-ring" data-screen="network" data-mode="expert" tabindex="0" title="网络监控">
+          <i data-lucide="network"></i><span class="nav-label">网络监控</span>
+        </div>
         <div class="nav-item focus-ring" data-screen="scheduled-tasks" data-mode="expert" tabindex="0" title="计划任务">
           <i data-lucide="calendar-clock"></i><span class="nav-label">计划任务</span>
         </div>
         <div class="nav-item focus-ring" data-screen="maintenance" data-mode="expert" tabindex="0" title="维护任务">
           <i data-lucide="wrench"></i><span class="nav-label">维护任务</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="logs" data-mode="expert" tabindex="0" title="日志查看">
+        <div class="nav-item focus-ring" data-screen="logs" data-mode="expert" tabindex="0" title="日志管理">
           <i data-lucide="scroll-text"></i><span class="nav-label">日志管理</span>
         </div>
-      </div>
-
-      <div class="nav-section-title text-[11px] font-semibold tracking-wider text-muted-foreground uppercase px-2 mb-1">
-        <span class="nav-section-title-text">其他</span>
-      </div>
-      <div class="space-y-0.5">
         <div class="nav-item focus-ring" data-screen="settings" data-mode="simple" tabindex="0" title="设置">
           <i data-lucide="settings"></i><span class="nav-label">应用设置</span>
         </div>
@@ -257,6 +247,7 @@
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">仪表盘</h1>
             <p class="text-sm text-muted-foreground mt-1">实时监控系统性能与健康状态，快速执行优化操作。</p>
+            <span class="demo-chip" title="本原型指标为演示数据，非真实系统读数">演示数据</span>
           </div>
           <div class="flex items-center gap-2">
             <div class="hidden md:flex items-center gap-2 text-xs text-muted-foreground mr-2">
@@ -275,8 +266,8 @@
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg grid place-items-center bg-primary/10 text-primary"><i data-lucide="cpu" style="width:18px;height:18px;"></i></div>
                 <div>
-                  <div class="text-[13px] text-muted-foreground">CPU 使用率</div>
-                  <div class="text-xl font-bold tracking-tight">45<span class="text-sm text-muted-foreground font-normal">%</span></div>
+                  <div class="text-[13px] text-muted-foreground">CPU 使用率 <span class="demo-tag">演示</span></div>
+                  <div class="text-xl font-bold tracking-tight"><span id="metricCpu" data-demo="true">45</span><span class="text-sm text-muted-foreground font-normal">%</span></div>
                 </div>
               </div>
               <span class="badge badge-success"><i data-lucide="trending-up" style="width:12px;height:12px;"></i>2.1%</span>
@@ -291,8 +282,8 @@
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg grid place-items-center bg-[hsl(var(--warning)/.12)] text-[hsl(var(--warning))]"><i data-lucide="memory-stick" style="width:18px;height:18px;"></i></div>
                 <div>
-                  <div class="text-[13px] text-muted-foreground">内存占用</div>
-                  <div class="text-xl font-bold tracking-tight">24.96<span class="text-sm text-muted-foreground font-normal">/32 GB</span></div>
+                  <div class="text-[13px] text-muted-foreground">内存占用 <span class="demo-tag">演示</span></div>
+                  <div class="text-xl font-bold tracking-tight"><span id="metricMem" data-demo="true">24.96</span><span class="text-sm text-muted-foreground font-normal">/32 GB</span></div>
                 </div>
               </div>
               <span class="badge badge-warning">78%</span>
@@ -307,8 +298,8 @@
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg grid place-items-center bg-destructive/10 text-destructive"><i data-lucide="hard-drive" style="width:18px;height:18px;"></i></div>
                 <div>
-                  <div class="text-[13px] text-muted-foreground">磁盘 C: 占用</div>
-                  <div class="text-xl font-bold tracking-tight">445<span class="text-sm text-muted-foreground font-normal">/500 GB</span></div>
+                  <div class="text-[13px] text-muted-foreground">磁盘 C: 占用 <span class="demo-tag">演示</span></div>
+                  <div class="text-xl font-bold tracking-tight"><span id="metricDisk" data-demo="true">445</span><span class="text-sm text-muted-foreground font-normal">/500 GB</span></div>
                 </div>
               </div>
               <span class="badge badge-destructive">89%</span>
@@ -323,8 +314,8 @@
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg grid place-items-center bg-info/10 text-info"><i data-lucide="network" style="width:18px;height:18px;"></i></div>
                 <div>
-                  <div class="text-[13px] text-muted-foreground">网络吞吐</div>
-                  <div class="text-xl font-bold tracking-tight">2.3<span class="text-sm text-muted-foreground font-normal"> MB/s</span></div>
+                  <div class="text-[13px] text-muted-foreground">网络吞吐 <span class="demo-tag">演示</span></div>
+                  <div class="text-xl font-bold tracking-tight"><span id="metricNet" data-demo="true">2.3</span><span class="text-sm text-muted-foreground font-normal"> MB/s</span></div>
                 </div>
               </div>
               <span class="badge badge-info"><i data-lucide="arrow-up-down" style="width:12px;height:12px;"></i>↑ 480 KB/s · ↓ 1.9 MB/s</span>
@@ -383,10 +374,10 @@
                 <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="activity" style="width:16px;height:16px;color:hsl(var(--primary));"></i>性能趋势</h3>
                 <p class="text-xs text-muted-foreground mt-0.5">过去 60 分钟内 CPU 与内存的实时占用曲线</p>
               </div>
-              <div class="flex gap-1 p-1 bg-muted rounded-lg" id="dashboardRangeTabs">
-                <div class="tab active" data-range="1h">1 小时</div>
-                <div class="tab" data-range="6h">6 小时</div>
-                <div class="tab" data-range="24h">24 小时</div>
+              <div class="flex gap-1 p-1 bg-muted rounded-lg" id="dashboardRangeTabs" role="tablist" aria-label="趋势时间范围">
+                <button type="button" class="tab active" role="tab" aria-selected="true" data-range="1h">1 小时</button>
+                <button type="button" class="tab" role="tab" aria-selected="false" data-range="6h">6 小时</button>
+                <button type="button" class="tab" role="tab" aria-selected="false" data-range="24h">24 小时</button>
               </div>
             </div>
             <div class="h-64"><canvas id="dashboardLineChart" role="img" aria-label="CPU 与内存性能趋势折线图"></canvas></div>
@@ -1116,7 +1107,7 @@
 
       <!-- ============================ FOOTER ============================ -->
       <footer id="statusBar" class="status-bar mt-6 pt-2.5 border-t border-border text-xs text-muted-foreground flex items-center md:justify-between gap-2">
-        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.24 · 仅供产品评审</div>
+        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.29 · 仅供产品评审</div>
         <div class="hidden md:flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>

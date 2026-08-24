@@ -8,7 +8,7 @@
 
 > 本索引实现 **原型屏幕 id ↔ Flutter 文件 ↔ 规范** 的最小颗粒度对齐。每个 spec 的 Requirement 来自对应 `lib/modules/*.dart` 的真实 API 与 `prototype.html` 的实际交互。
 
-## 功能清单（10 项已交付）
+## 功能清单（10 个已交付 feature + 3 个占位 spec）
 
 | # | feature | 原型屏幕 id | 模块 API（lib/modules） | Screen（lib/screens） | 说明 |
 |---|---------|-------------|--------------------------|------------------------|------|
@@ -43,7 +43,7 @@
 
 ## 占位 spec 与未来方向
 
-除 15 个已交付 feature 外，另有 **3 个 `status: planned` 占位 spec**，对应 [docs/ROADMAP.md](../docs/ROADMAP.md) 的中长期规划：
+除 10 个已交付 feature 外，另有 **3 个 `status: planned` 占位 spec**，对应 [docs/ROADMAP.md](../docs/ROADMAP.md) 的中长期规划：
 
 - `ai-recommend` —— AI 优化建议引擎（R-05，本地优先）
 - `remote-monitor` —— 远程监控（R-06，同网段聚合）

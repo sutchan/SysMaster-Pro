@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 布局与导航 (Layout & Navigation)
-   path: prototype/css/layout.css  v1.8.22
+   path: prototype/css/layout.css  v1.8.29
    Windows 11 / Fluent: title bar / window controls / nav pane /
    toast / dropdown / tabs / accordion / tooltip / metric / screen
    ============================================================ */
@@ -49,6 +49,8 @@
   transition: background-color .12s ease;
 }
 .win-btn:hover { background: hsl(var(--muted) / .5); }
+.win-btn[disabled] { opacity: .4; cursor: not-allowed; }
+.win-btn[disabled]:hover { background: transparent; }
 .win-close:hover { background: hsl(var(--destructive)); color: #fff; }
 
 /* ====== Fluent 导航面板 (NavigationView) ====== */
@@ -209,6 +211,19 @@
 #sidebar.collapsed .nav-section-title { display: none; }
 #sidebar.collapsed .space-y-0.5 { margin-bottom: .25rem; }
 
+/* 收起态 / 窄屏 Rail：hover 显示导航项名称气泡 (winui-design tooltip 要求) */
+#sidebar.collapsed .nav-item,
+.nav-pane.rail .nav-item { position: relative; }
+#sidebar.collapsed .nav-item:hover::after,
+.nav-pane.rail .nav-item:hover::after {
+  content: attr(title);
+  position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+  background: hsl(var(--popover, var(--card))); color: hsl(var(--popover-foreground, var(--foreground)));
+  border: 1px solid hsl(var(--border)); border-radius: var(--radius-sm);
+  padding: 3px 8px; font-size: .72rem; white-space: nowrap; z-index: 80;
+  box-shadow: 0 4px 12px -4px rgb(0 0 0 / .25); pointer-events: none;
+}
+
 /* 主内容区（桌面应用面板，密集感、可滚动） */
 .main-content {
   background: hsl(var(--background));
@@ -244,3 +259,42 @@
 /* empty state */
 .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2.25rem 1rem; gap: .7rem; }
 .empty-icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+
+/* Acrylic/Mica 回退（P3-②）：浏览器不支持 backdrop-filter 时降级为纯色，避免透明不可读 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .title-bar, .nav-pane, .nav-pane.collapsed, .card.acrylic, .acrylic {
+    background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none;
+    box-shadow: 0 1px 0 hsl(var(--border));
+  }
+}
+
+/* 尊重 prefers-reduced-motion（P3-④）：关闭过渡/动画，状态栏与图表保持静态稳定 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* 紧凑密度层（v1.8.29）：统一收紧内边距/纵向节奏/栅格间距/卡片内距/标题字号，
+   让界面紧凑而简洁；作用域限定 .app-window 以高于 Tailwind 工具类优先级生效。 */
+.app-window .main-content { padding: 0.75rem 1rem; }
+.app-window .screen { gap: 1rem; }
+.app-window .screen > .section-title,
+.app-window .screen > h1 { margin-bottom: 0; }
+.app-window .card { padding: 0.85rem; }
+.app-window .card.p-5 { padding: 0.85rem; }
+.app-window .grid { gap: 0.85rem; }
+.app-window .screen > h1 { font-size: 1.25rem; line-height: 1.6rem; }
+.app-window .screen > h1.text-2xl { font-size: 1.25rem; }
+.app-window .screen > h1.md\:text-3xl { font-size: 1.4rem; }
+.app-window .metric-card .text-xl { font-size: 1.05rem; }
+.app-window .section-title { margin-bottom: 0; }
+.app-window .title-bar { padding: 0 0.5rem; }
+.app-window .status-bar { padding: 0.3rem 0.85rem; }
+.app-window #statusBar { gap: 0.85rem; }
+/* 表格行更紧凑 */
+.app-window .table th, .app-window .table td { padding: 0.4rem 0.6rem; }
+/* 导航项更紧凑 */
+.app-window .nav-item { padding: 0.4rem 0.6rem; }
+.app-window .nav-section-title { margin-bottom: 0.25rem; }

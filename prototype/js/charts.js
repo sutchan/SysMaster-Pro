@@ -1,11 +1,37 @@
 /* ============================================================
    SysMaster-Pro 原型 — 图表渲染 (Chart.js)
-   path: prototype/js/charts.js  v1.8.15
+   path: prototype/js/charts.js  v1.8.28
    按屏幕懒加载渲染各 Chart.js 实例，仅渲染一次
    ============================================================ */
 'use strict';
 
 const CHART_RENDERED = {};
+
+// 无障碍回退：为图表画布生成等效数据表，屏幕阅读器可读取（图表不可用时仍可读数）
+function attachFallback(id, chart) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const tableId = id + '-fallback';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-describedby', tableId);
+  const wrap = canvas.parentElement;
+  if (!wrap || wrap.querySelector('.' + tableId)) return;
+  const t = document.createElement('div');
+  t.className = 'chart-data-fallback ' + tableId;
+  t.setAttribute('aria-hidden', 'false');
+  let html = '<table class="sr-only-table"><caption>' + (canvas.getAttribute('aria-label') || '图表数据') + '</caption><thead><tr><th>类别</th>';
+  chart.data.datasets.forEach(ds => { html += '<th>' + ds.label + '</th>'; });
+  html += '</tr></thead><tbody>';
+  (chart.data.labels || []).forEach((lab, i) => {
+    html += '<tr><th scope="row">' + lab + '</th>';
+    chart.data.datasets.forEach(ds => { html += '<td>' + (Array.isArray(ds.data) ? ds.data[i] : '') + '</td>'; });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  t.innerHTML = html;
+  wrap.appendChild(t);
+}
+window.attachFallback = attachFallback;
 
 function renderChartsFor(name) {
   if (name === 'dashboard' && !CHART_RENDERED.dashboard) {
@@ -28,6 +54,24 @@ function renderChartsFor(name) {
         },
       },
     }); }
+    attachFallback('dashboardLineChart', CHART_RENDERED.dashboard);
+  }
+  // 时间范围切换：按范围重新生成标签与数据并更新仪表盘趋势图（修复此前装饰性 tab 不生效）
+  const DASHBOARD_RANGES = {
+    '1h':  { points: 20, fmt: i => (57 - i * 3) + 'm',  cpuBase: 35, memBase: 62 },
+    '6h':  { points: 24, fmt: i => { const m = 345 - i * 15; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }, cpuBase: 40, memBase: 64 },
+    '24h': { points: 24, fmt: i => (23 - i) + ':00', cpuBase: 45, memBase: 66 },
+  };
+  window.updateDashboardRange = function (range) {
+    const chart = CHART_RENDERED.dashboard;
+    const cfg = DASHBOARD_RANGES[range];
+    if (!chart || !cfg) return;
+    chart.data.labels = Array.from({ length: cfg.points }, (_, i) => cfg.fmt(i));
+    chart.data.datasets[0].data = Array.from({ length: cfg.points }, () => cfg.cpuBase + (Math.random() - 0.5) * 40);
+    chart.data.datasets[1].data = Array.from({ length: cfg.points }, () => cfg.memBase + (Math.random() - 0.5) * 24);
+    chart.update();
+    attachFallback('dashboardLineChart', chart);
+  };
   if (name === 'memory' && !CHART_RENDERED.memory) {
     const ctx = document.getElementById('memoryLineChart');
     if (ctx) CHART_RENDERED.memory = new Chart(ctx, {
@@ -35,6 +79,7 @@ function renderChartsFor(name) {
       data: { labels: Array.from({ length: 24 }, (_, i) => i + ':00'), datasets: [{ label: '已使用 (MB)', data: Array.from({ length: 24 }, (_, i) => 18000 + Math.sin(i / 2) * 1800 + Math.random() * 800), borderColor: 'hsl(var(--primary))', backgroundColor: 'hsl(var(--primary)/.15)', fill: true, tension: .35, borderWidth: 2, pointRadius: 0 }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } } }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
     });
+    attachFallback('memoryLineChart', CHART_RENDERED.memory);
   }
   if (name === 'disk' && !CHART_RENDERED.disk) {
     const ctx = document.getElementById('diskDoughnut');
@@ -49,6 +94,7 @@ function renderChartsFor(name) {
         plugins: { legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } } },
       },
     });
+    attachFallback('diskDoughnut', CHART_RENDERED.disk);
   }
   if (name === 'monitoring' && !CHART_RENDERED.monitoring) {
     const c1 = document.getElementById('ioBarChart');
@@ -77,6 +123,8 @@ function renderChartsFor(name) {
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } } }, scales: { x: { grid: { display: false }, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 }, maxTicksLimit: 10 } }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
     }));
+    attachFallback('ioBarChart', CHART_RENDERED.monitoring[0]);
+    attachFallback('monitoringAreaChart', CHART_RENDERED.monitoring[1]);
   }
   if (name === 'network' && !CHART_RENDERED.network) {
     const c = document.getElementById('netLineChart');
@@ -91,6 +139,7 @@ function renderChartsFor(name) {
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } } }, scales: { x: { display: false }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
     });
+    attachFallback('netLineChart', CHART_RENDERED.network);
   }
 }
 
