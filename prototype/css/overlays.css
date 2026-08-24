@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 浮层与状态 (Overlays & States)
-   path: prototype/css/overlays.css  v1.8.22
+   path: prototype/css/overlays.css  v1.8.24
    modal / command palette (Acrylic) /
    prefers-reduced-motion 降级
    ============================================================ */
@@ -18,7 +18,7 @@
   background: hsl(var(--acrylic)); color: hsl(var(--card-foreground));
   backdrop-filter: blur(40px) saturate(160%);
   border: 1px solid hsl(var(--acrylic-border));
-  border-radius: calc(var(--radius) * 1.1);
+  border-radius: var(--radius);
   box-shadow: 0 32px 64px -24px rgba(15,23,42,.45);
   padding: 1.5rem; animation: fade-in .22s ease-out both;
 }
@@ -30,7 +30,7 @@
   background: hsl(var(--acrylic)); color: hsl(var(--card-foreground));
   backdrop-filter: blur(40px) saturate(160%);
   border: 1px solid hsl(var(--acrylic-border));
-  border-radius: calc(var(--radius) * 1.1);
+  border-radius: var(--radius);
   box-shadow: 0 32px 64px -24px rgba(15,23,42,.45);
   overflow: hidden; animation: fade-in .18s ease-out both;
 }

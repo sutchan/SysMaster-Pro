@@ -1,4 +1,4 @@
-﻿// lib/screens/scheduled_task_parts.dart v1.8.21
+﻿// lib/screens/scheduled_task_parts.dart v1.8.22
 // 计划任务 screen 子部件：任务行、新任务对话框（从 scheduled_task_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import '../models/scheduled_task.dart';
@@ -153,7 +153,7 @@ class _NewScheduledTaskDialogState extends State<NewScheduledTaskDialog> {
               TextFormField(
                 controller: _timeCtrl,
                 decoration: const InputDecoration(labelText: '执行时间 (HH:mm)'),
-                validator: (v) => RegExp(r'^\d{2}:\d{2}\$').hasMatch(v!.trim()) ? null : '格式错误',
+                validator: (v) => RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(v!.trim()) ? null : '格式错误',
               ),
               const SizedBox(height: 8),
               TextFormField(

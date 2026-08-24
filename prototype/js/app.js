@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
-   path: prototype/js/app.js  v1.8.22
+   path: prototype/js/app.js  v1.8.25
    Windows 桌面应用外壳：标题栏 / 主题切换 / 界面模式(简单/专家) /
    导航面板折叠 / 屏幕切换 / 窗口控制(demo) / Toast / 全局快捷键
    ============================================================ */
@@ -9,23 +9,38 @@
 // --------- Lucide icons (fallback safe) ---------
 try { window.addEventListener('load', () => { if (window.lucide && lucide.createIcons) lucide.createIcons(); }); } catch (e) {}
 
-// --------- Theme toggle ---------
+// --------- Theme toggle (light → dark → contrast 三轮循环) ---------
 const themeToggle = document.getElementById('themeToggle');
 const iconSun = document.getElementById('iconSun');
 const iconMoon = document.getElementById('iconMoon');
+const contrastToggle = document.getElementById('contrastToggle');
 function applyTheme(theme) {
-  if (theme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); iconSun && iconSun.classList.add('hidden'); iconMoon && iconMoon.classList.remove('hidden'); }
-  else { document.documentElement.removeAttribute('data-theme'); iconMoon && iconMoon.classList.add('hidden'); iconSun && iconSun.classList.remove('hidden'); }
+  const root = document.documentElement;
+  const contrast = theme === 'contrast';
+  const dark = theme === 'dark' || contrast;
+  if (contrast) root.setAttribute('data-theme', 'contrast');
+  else if (dark) root.setAttribute('data-theme', 'dark');
+  else root.removeAttribute('data-theme');
+  // 图标态：浅色显太阳，深色/高对比显月亮（高对比由 contrastToggle 强调）
+  iconSun && iconSun.classList.toggle('hidden', dark);
+  iconMoon && iconMoon.classList.toggle('hidden', !dark);
+  contrastToggle && contrastToggle.setAttribute('aria-pressed', contrast ? 'true' : 'false');
   // 同步原生控件配色（滚动条/<select> 等），并令已渲染图表跟随主题重绘
-  document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+  root.style.colorScheme = contrast ? 'dark' : (dark ? 'dark' : 'light');
   if (typeof window.repaintCharts === 'function') window.repaintCharts();
 }
 applyTheme(localStorage.getItem('sm-theme') || 'light');
 themeToggle && themeToggle.addEventListener('click', () => {
-  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  const next = cur === 'dark' ? 'light' : 'dark';
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = cur === 'light' ? 'dark' : (cur === 'dark' ? 'contrast' : 'light');
   localStorage.setItem('sm-theme', next);
   applyTheme(next);
+  if (window.lucide) lucide.createIcons();
+});
+contrastToggle && contrastToggle.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') === 'contrast' ? 'light' : 'contrast';
+  localStorage.setItem('sm-theme', cur);
+  applyTheme(cur);
   if (window.lucide) lucide.createIcons();
 });
 
@@ -152,6 +167,29 @@ function toast(msg) {
   setTimeout(() => el.remove(), 2500);
 }
 window.toast = toast;
+
+// --------- Fluent InfoBar（非阻塞内联提示，对齐 winui-design） ---------
+const INFOBAR_ICONS = { info: 'info', success: 'check-circle-2', warning: 'alert-triangle', error: 'alert-circle' };
+function showInfoBar(title, msg, severity = 'info', timeout = 5000) {
+  const region = document.getElementById('infobarRegion');
+  if (!region) return;
+  severity = INFOBAR_ICONS[severity] ? severity : 'info';
+  const bar = document.createElement('div');
+  bar.className = 'infobar';
+  bar.setAttribute('data-severity', severity);
+  bar.setAttribute('role', 'status');
+  bar.innerHTML =
+    '<i class="infobar-icon" data-lucide="' + INFOBAR_ICONS[severity] + '" style="width:18px;height:18px;color:var(--infobar-accent);"></i>' +
+    '<div class="infobar-body"><div class="infobar-title">' + title + '</div>' +
+    (msg ? '<div class="infobar-msg">' + msg + '</div>' : '') + '</div>' +
+    '<button class="infobar-close" aria-label="关闭提示"><i data-lucide="x" style="width:14px;height:14px;"></i></button>';
+  const close = () => { bar.style.opacity = 0; bar.style.transform = 'translateY(-6px)'; bar.style.transition = 'all .2s'; setTimeout(() => bar.remove(), 200); };
+  bar.querySelector('.infobar-close').addEventListener('click', close);
+  region.appendChild(bar);
+  if (window.lucide) lucide.createIcons();
+  if (timeout) setTimeout(close, timeout);
+}
+window.showInfoBar = showInfoBar;
 
 // --------- Global keyboard shortcuts ---------
 document.addEventListener('keydown', e => {

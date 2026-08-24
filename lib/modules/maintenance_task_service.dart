@@ -1,8 +1,9 @@
-﻿// lib/modules/maintenance_task_service.dart v1.8.21
+﻿// lib/modules/maintenance_task_service.dart v1.8.22
 // 维护任务执行引擎：通过 CommandExecutor 运行预设的只读/分析型系统命令，返回结果。
 import 'dart:developer' as dev;
 import '../models/maintenance_task.dart';
 import '../utils/command_executor.dart';
+import '../utils/error_message_sanitizer.dart';
 
 class MaintenanceTaskService {
   static final MaintenanceTaskService _instance = MaintenanceTaskService._internal();
@@ -13,6 +14,13 @@ class MaintenanceTaskService {
   /// [task] 待执行的任务；[timeout] 默认 60s（部分扫描耗时较长）。
   Future<MaintenanceRunResult> runTask(MaintenanceTask task, {Duration timeout = const Duration(seconds: 60)}) async {
     final stopwatch = Stopwatch()..start();
+    if (task.command.isEmpty) {
+      return MaintenanceRunResult(
+        success: false,
+        output: '任务命令为空，无法执行。',
+        elapsed: stopwatch.elapsed,
+      );
+    }
     try {
       final executable = task.command.first;
       final arguments = task.command.skip(1).toList();
@@ -31,7 +39,7 @@ class MaintenanceTaskService {
       dev.log('runTask 异常: $e', name: 'MaintenanceTaskService', error: e, stackTrace: st);
       return MaintenanceRunResult(
         success: false,
-        output: '执行异常: ${e.toString()}',
+        output: '执行异常: ${ErrorMessageSanitizer.sanitize(e.toString())}',
         elapsed: stopwatch.elapsed,
       );
     }

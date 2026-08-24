@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="SysMaster-Pro — 高保真交互原型" />
-  <title>SysMaster-Pro · 高保真原型 v1.8.22</title>
+  <title>SysMaster-Pro · 高保真原型 v1.8.24</title>
 
   <!-- Tailwind (shadcn/ui 默认) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -89,7 +89,7 @@
     };
   </script>
 </head>
-<body class="app-window text-foreground antialiased">
+<body id="appWindow" class="app-window text-foreground antialiased">
 
   <!-- ====== Title bar (Fluent) ====== -->
   <header id="titleBar" class="title-bar">
@@ -98,14 +98,14 @@
       <div class="leading-none hidden sm:block">
         <div class="font-semibold text-[13px] tracking-tight" style="font-family: var(--font-ui);">SysMaster<span class="text-primary"> Pro</span></div>
       </div>
-      <span class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.22</span>
+      <span class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.24</span>
     </div>
 
     <!-- title bar search (command palette) -->
     <div class="title-bar-search hidden md:flex items-center">
       <div class="relative w-full">
         <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" style="width:14px;height:14px;"></i>
-        <input id="titleBarSearch" role="searchbox" aria-label="搜索功能、进程、启动项" class="input pl-8 cursor-pointer !h-7 !text-xs" placeholder="搜索功能、进程、启动项…  （Ctrl K）" onclick="openCmdk()" />
+        <input id="titleBarSearch" role="searchbox" aria-label="搜索功能、进程、启动项" aria-keyshortcuts="Control+K" class="input pl-8 cursor-pointer !h-7 !text-xs" placeholder="搜索功能、进程、启动项…  Ctrl K" onclick="openCmdk()" />
         <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground border border-border rounded px-1 py-0.5 hidden xl:block">Ctrl K</kbd>
       </div>
     </div>
@@ -114,13 +114,16 @@
       <button id="collapseBtn" class="title-btn focus-ring tooltip" data-tip="折叠/展开导航" aria-label="折叠导航">
         <i data-lucide="panel-left"></i>
       </button>
-      <button class="title-btn focus-ring tooltip relative" data-tip="通知" onclick="toast('你有 3 条新通知')">
+      <button class="title-btn focus-ring tooltip relative" data-tip="通知" aria-label="通知" onclick="showInfoBar('你有 3 条新通知', '系统优化建议：清理 2.3 GB 临时文件可提升启动速度。', 'info')">
         <i data-lucide="bell"></i>
         <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full"></span>
       </button>
       <button id="themeToggle" class="title-btn focus-ring tooltip" data-tip="切换主题" aria-label="切换主题">
         <i data-lucide="sun" id="iconSun"></i>
         <i data-lucide="moon" id="iconMoon" class="hidden"></i>
+      </button>
+      <button id="contrastToggle" class="title-btn focus-ring tooltip" data-tip="高对比度" aria-label="切换高对比度主题" aria-pressed="false">
+        <i data-lucide="contrast"></i>
       </button>
 
       <!-- UI mode: 简单版 / 专家版 快速切换 -->
@@ -154,20 +157,20 @@
   <div class="app-body">
 
     <!-- ====== Navigation Pane (Fluent) ====== -->
-    <aside id="sidebar" class="nav-pane p-2">
+    <aside id="navPane" role="navigation" aria-label="主导航" class="nav-pane p-2">
       <!-- main nav -->
       <div class="nav-section-title text-section-title text-[11px] font-semibold tracking-wider text-muted-foreground uppercase px-2 mb-1">
         <span class="nav-section-title-text">概览</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item active focus-ring" data-screen="dashboard" data-mode="simple" tabindex="0">
+        <div class="nav-item active focus-ring" data-screen="dashboard" data-mode="simple" tabindex="0" title="仪表盘">
           <i data-lucide="layout-dashboard"></i><span class="nav-label">仪表盘</span>
           <span class="ml-auto badge badge-primary hidden md:inline-flex">实时</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="monitoring" data-mode="expert" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="monitoring" data-mode="expert" tabindex="0" title="性能监控">
           <i data-lucide="activity"></i><span class="nav-label">性能监控</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="system-info" data-mode="expert" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="system-info" data-mode="expert" tabindex="0" title="系统信息">
           <i data-lucide="cpu"></i><span class="nav-label">系统信息</span>
         </div>
       </div>
@@ -176,16 +179,16 @@
         <span class="nav-section-title-text">系统优化</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item focus-ring" data-screen="memory" data-mode="simple" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="memory" data-mode="simple" tabindex="0" title="内存清理">
           <i data-lucide="memory-stick"></i><span class="nav-label">内存清理</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="disk" data-mode="simple" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="disk" data-mode="simple" tabindex="0" title="磁盘分析">
           <i data-lucide="hard-drive"></i><span class="nav-label">磁盘分析</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="system-clean" data-mode="simple" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="system-clean" data-mode="simple" tabindex="0" title="系统清理">
           <i data-lucide="trash-2"></i><span class="nav-label">系统清理</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="optimize" data-mode="simple" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="optimize" data-mode="simple" tabindex="0" title="系统优化">
           <i data-lucide="zap"></i><span class="nav-label">系统优化</span>
         </div>
       </div>
@@ -194,14 +197,14 @@
         <span class="nav-section-title-text">管理工具</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item focus-ring" data-screen="process" data-mode="simple" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="process" data-mode="simple" tabindex="0" title="进程管理">
           <i data-lucide="binary"></i><span class="nav-label">进程管理</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="startup" data-mode="simple" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="startup" data-mode="simple" tabindex="0" title="启动项管理">
           <i data-lucide="rocket"></i><span class="nav-label">启动项管理</span>
           <span class="ml-auto badge badge-destructive hidden md:inline-flex">8</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="network" data-mode="expert" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="network" data-mode="expert" tabindex="0" title="网络监控">
           <i data-lucide="network"></i><span class="nav-label">网络监控</span>
         </div>
       </div>
@@ -210,13 +213,13 @@
         <span class="nav-section-title-text">任务与日志</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item focus-ring" data-screen="scheduled-tasks" data-mode="expert" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="scheduled-tasks" data-mode="expert" tabindex="0" title="计划任务">
           <i data-lucide="calendar-clock"></i><span class="nav-label">计划任务</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="maintenance" data-mode="expert" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="maintenance" data-mode="expert" tabindex="0" title="维护任务">
           <i data-lucide="wrench"></i><span class="nav-label">维护任务</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="logs" data-mode="expert" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="logs" data-mode="expert" tabindex="0" title="日志查看">
           <i data-lucide="scroll-text"></i><span class="nav-label">日志管理</span>
         </div>
       </div>
@@ -225,10 +228,10 @@
         <span class="nav-section-title-text">其他</span>
       </div>
       <div class="space-y-0.5">
-        <div class="nav-item focus-ring" data-screen="settings" data-mode="simple" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="settings" data-mode="simple" tabindex="0" title="设置">
           <i data-lucide="settings"></i><span class="nav-label">应用设置</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="components" data-mode="expert" tabindex="0">
+        <div class="nav-item focus-ring" data-screen="components" data-mode="expert" tabindex="0" title="组件库">
           <i data-lucide="layout-grid"></i><span class="nav-label">组件库</span>
         </div>
       </div>
@@ -246,7 +249,7 @@
     </aside>
 
     <!-- ====== Main content ====== -->
-    <main id="mainContent" class="main-content flex-1 min-w-0 p-4 md:p-6 space-y-6 overflow-y-auto">
+    <main id="mainContent" role="region" aria-label="主内容区" class="main-content flex-1 min-w-0 p-4 md:p-6 space-y-6 overflow-y-auto">
 
       <!-- ============================ DASHBOARD ============================ -->
       <section id="screen-dashboard" class="screen active space-y-6">
@@ -1112,11 +1115,12 @@
       </section>
 
       <!-- ============================ FOOTER ============================ -->
-      <footer class="status-bar mt-6 pt-2.5 border-t border-border text-xs text-muted-foreground flex items-center md:justify-between gap-2">
-        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.22 · 仅供产品评审</div>
+      <footer id="statusBar" class="status-bar mt-6 pt-2.5 border-t border-border text-xs text-muted-foreground flex items-center md:justify-between gap-2">
+        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.24 · 仅供产品评审</div>
         <div class="hidden md:flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>
+          <span title="原型基于 Windows + Microsoft Edge 渲染优化，建议在该环境预览以获得最佳 Fluent 效果" class="text-[11px] opacity-70">最优预览：Windows · Edge</span>
         </div>
       </footer>
 
@@ -1153,6 +1157,9 @@
 
     <!-- Toast container -->
     <div class="toast-root" id="toastRoot"></div>
+
+    <!-- Fluent InfoBar（非阻塞内联提示，对齐 winui-design：非阻塞提示用 InfoBar 而非模态） -->
+    <div class="infobar-region" id="infobarRegion" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <!-- 本地逻辑与演示数据（拆分自原单文件 <script>，见 js/） -->

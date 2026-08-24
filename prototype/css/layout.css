@@ -106,6 +106,31 @@
 }
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
+/* Fluent InfoBar：非阻塞内联提示，固定顶部条带（对齐 winui-design 反模式——非阻塞提示用 InfoBar 而非模态） */
+.infobar-region {
+  position: fixed; top: var(--titlebar-h, 32px); left: 50%; transform: translateX(-50%);
+  z-index: 110; width: min(640px, calc(100% - 2rem));
+  display: flex; flex-direction: column; gap: .5rem; pointer-events: none;
+}
+.infobar {
+  display: flex; align-items: flex-start; gap: .65rem;
+  background: hsl(var(--card)); color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border)); border-left: 3px solid var(--infobar-accent, hsl(var(--info)));
+  border-radius: var(--radius); padding: .7rem .85rem;
+  box-shadow: 0 12px 40px -12px rgba(15,23,42,.25);
+  pointer-events: auto; animation: fade-in .22s ease-out both;
+}
+.infobar[data-severity="success"] { --infobar-accent: hsl(var(--success)); }
+.infobar[data-severity="warning"] { --infobar-accent: hsl(var(--warning)); }
+.infobar[data-severity="error"]   { --infobar-accent: hsl(var(--destructive)); }
+.infobar[data-severity="info"]    { --infobar-accent: hsl(var(--info)); }
+.infobar-icon { flex-shrink: 0; margin-top: 1px; }
+.infobar-body { flex: 1; min-width: 0; }
+.infobar-title { font-size: .85rem; font-weight: 600; }
+.infobar-msg { font-size: .8rem; color: hsl(var(--muted-foreground)); margin-top: 2px; line-height: 1.4; }
+.infobar-close { flex-shrink: 0; background: transparent; border: 0; cursor: pointer; color: hsl(var(--muted-foreground)); padding: 2px; border-radius: 4px; }
+.infobar-close:hover { background: hsl(var(--muted) / .5); color: hsl(var(--foreground)); }
+
 /* dropdown */
 .dropdown-menu {
   position: absolute; top: calc(100% + 6px); right: 0;

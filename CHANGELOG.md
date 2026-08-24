@@ -2,6 +2,36 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.26] - 2026-08-24
+
+### 修复代码审查发现的缺陷 (fix)
+- `scheduled_task_parts.dart`：修正执行时间校验正则 `r'^\d{2}:\d{2}\$'`（`\$` 在 raw string 为字面反斜杠，永不匹配，导致创建任务恒报格式错误）→ 正确模式 `r'^([01]\d|2[0-3]):[0-5]\d$'`
+- `scheduled_task_service.dart`：schtasks 查询去掉 `/NH`，输出含表头，与 `_parseCsv` 将首行作 header 的逻辑一致（否则任务列表恒走降级）
+- `scheduled_task_screen.dart`：await showDialog 后增加 `mounted` 检查，移除未使用的 `_error` 死代码
+- `maintenance_task_service.dart`：执行前校验命令非空（避免 `command.first` 抛 StateError 误报），异常信息经 `ErrorMessageSanitizer.sanitize()` 处理
+
+## [1.8.25] - 2026-08-24
+
+### 原型 WinUI 优化 (style)
+- 依据 winui-design 技能准则优化 prototype，提升 Fluent 对齐与可访问性：
+  - 新增 Fluent InfoBar 非阻塞内联提示（`showInfoBar` + `.infobar-*` 样式，支持 info/success/warning/error 四态），标题栏通知按钮改为触发 InfoBar（对齐 winui-design 反模式：非阻塞提示用 InfoBar 而非模态）
+  - 语义化 id 与 ARIA：导航栏补 `id="navPane"`+`role="navigation"`+`aria-label`、主内容补 `role="region"`+`aria-label`、状态栏补 `id="statusBar"`、搜索框补 `aria-keyshortcuts="Control+K"`
+  - 所有导航项补 `title` 属性（窄屏仅图标时仍有可访问标签）
+  - 标题栏版本 badge 由 v1.8.22 滞后同步至 v1.8.25（展示位脱节）
+- 受影响文件：prototype.html / css/layout.css / js/app.js（头注释同步 v1.8.25）
+
+## [1.8.24] - 2026-08-24
+
+### 原型审查修复 (fix)
+- 落地 prototype 审查 P1 + 部分 P2 修复项：
+  - P1-1：原型标题 `<title>` 与页脚版本号由 v1.8.22 滞后同步至 v1.8.24（展示位脱节）
+  - P1-2：应用外壳补 `id="appWindow"`，稳定 `toggleMaximize` 选中（原仅靠 `.app-window` 类兜底）
+  - P2-5：对话框/命令面板圆角由 8.8px 统一为严格 8px（`var(--radius)`），对齐 Win11
+  - P2-6：新增 High Contrast 主题（`[data-theme="contrast"]` 令牌 + 标题栏 `contrastToggle` 按钮，支持浅→深→高对比三轮切换）
+  - P2-7：页脚标注最佳预览环境「Windows · Edge」
+  - P2-8：标题栏搜索框 placeholder 紧凑化（去除多余括号与空格）
+- 受影响文件：prototype.html / css/tokens.css / css/overlays.css / js/app.js（头注释同步 v1.8.24）
+
 ## [1.8.23] - 2026-08-21
 
 ### 修复原型评审问题 (fix)

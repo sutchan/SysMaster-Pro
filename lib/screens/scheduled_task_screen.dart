@@ -1,4 +1,4 @@
-﻿// lib/screens/scheduled_task_screen.dart v1.8.21
+﻿// lib/screens/scheduled_task_screen.dart v1.8.22
 // 计划任务 screen：对齐原型「计划任务」侧栏项。复用 ScheduledTaskService（schtasks 集成 + 降级）。
 // 子部件见 scheduled_task_parts.dart。
 import 'package:flutter/material.dart';
@@ -18,7 +18,6 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
   final _service = ScheduledTaskService();
   List<ScheduledTask> _tasks = const [];
   bool _loading = true;
-  String? _error;
 
   @override
   void initState() {
@@ -50,6 +49,7 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
           _service.createTask(name: n, schedule: s, time: t, command: c)),
     );
     if (created == true) {
+      if (!mounted) return;
       SysToast.show(context, message: '任务已创建', type: SysToastType.success);
       _load();
     }
@@ -67,9 +67,7 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(child: SysEmptyState(icon: const Icon(Icons.error_outline), title: '加载失败', description: _error))
-              : ListView(
+          : ListView(
                   key: const Key('screen-scheduled-task'),
                   padding: const EdgeInsets.all(16),
                   children: [
