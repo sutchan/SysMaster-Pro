@@ -9,8 +9,8 @@
 (function () {
   'use strict';
 
-  /* 当前应用版本（权威源 pubspec.yaml = 1.8.32） */
-  var APP_VERSION = '1.8.32';
+  /* 当前应用版本（权威源 pubspec.yaml = 1.8.33） */
+  var APP_VERSION = '1.8.33';
   var REPO = 'https://github.com/sutchan/SysMaster-Pro';
 
   /* ===== Lucide 风格图标注册表（内联 SVG 路径） ===== */
