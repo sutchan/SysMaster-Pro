@@ -2,6 +2,16 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.39] - 2026-08-25
+
+### 修复 (fix)
+- 修复 `flutter analyze` CI 报错（exit code 1）：`lib/utils/error_message_sanitizer.dart:13` 单引号 raw string 正则字符类中含未转义单引号 `\`'` 导致字符串提前终止、整行解析崩溃，移除字符类中的单引号成员
+- 修复全仓 20 处 `catch (e, StackTrace st)` 非法语法（Dart 3.x 禁止 catch 第二参数带类型注解），统一改为 `catch (e, st)`，涉及 main/内存清理/性能优化/设置/C盘清理/进程&启动项 provider 等 9 个文件
+- 修复 `lib/utils/command_executor.dart` 引用未定义标识符 `st`：`on Object catch (e)` 补第二参数 `st`
+- 修复 `lib/models/app_settings.dart`（24 字段）、`lib/models/navigation_item.dart`（6 字段）从 `json['x'] ?? default` 取值缺类型转换导致的 `argument_type_not_assignable`，补 `as String?/bool?/int?`
+- 修复 `lib/services/system/settings_service.dart` `jsonDecode(content)` 缺 `Map<String, dynamic>` 转换
+- 同步 14 个改动文件头注释与 pubspec 至 v1.8.39
+
 ## [1.8.37] - 2026-08-25
 
 ### 编码规范 (chore)
@@ -9,6 +19,12 @@
 - 保留 `windows/runner/*.cpp/.h` 共 11 个文件的 UTF-8 BOM：MSVC 需 BOM 才能正确识别 UTF-8 源文件中的中文注释，去除反而会导致编译期乱码/错误
 - 经 UTF-8 解码校验，项目所有文本文件均无实际乱码（无 GBK 误存、无双重编码 Mojibake）；BOM 为唯一潜在解析隐患，已消除
 - 校验所有 .arb/.json 文件仍可被正确解析（0 错误）
+
+## [1.8.38] - 2026-08-25
+
+### 清理 (chore)
+- 清理 `windows/runner` 全部文本文件：移除 8 个文件的 UTF-8 BOM（main.cpp/flutter_window.cpp/.h/resource.h/utils.cpp/.h/win32_window.cpp/.h），统一为无 BOM UTF-8 编码
+- 压缩连续多余空行（>2 连续空行压缩为 2，移除末尾多余空白行与行尾尾随空白），编码校验全部正常可解码
 
 ## [1.8.36] - 2026-08-25
 

@@ -1,4 +1,4 @@
-// lib/services/system/settings_service.dart v1.6.3
+// lib/services/system/settings_service.dart v1.8.39
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -39,7 +39,7 @@ class SettingsService implements SettingsServicePort {
       final file = File(filePath);
       if (await file.exists()) {
         final content = await file.readAsString();
-        final json = jsonDecode(content);
+        final json = jsonDecode(content) as Map<String, dynamic>;
         final settings = AppSettings.fromJson(json);
         await _logManager.logInfo('加载设置成功', 'SettingsService');
         return settings;

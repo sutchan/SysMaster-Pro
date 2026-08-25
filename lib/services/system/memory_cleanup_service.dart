@@ -1,4 +1,4 @@
-// lib/services/system/memory_cleanup_service.dart v1.8.1
+// lib/services/system/memory_cleanup_service.dart v1.8.39
 import 'dart:async';
 import 'dart:math';
 import '../../modules/log_manager.dart';
@@ -202,7 +202,7 @@ class MemoryMonitorService {
         );
       }
       return MemoryUsage.empty();
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'getMemoryUsage failed',
         'MemoryMonitorService',
@@ -246,7 +246,7 @@ class MemoryMonitorService {
         }
       }
       return MemoryDetails(memoryModules: memoryModules);
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'getMemoryDetails failed',
         'MemoryMonitorService',
@@ -288,7 +288,7 @@ class MemoryMonitorService {
       processMemoryList
           .sort((a, b) => b.memoryUsage.compareTo(a.memoryUsage));
       return processMemoryList;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'getProcessMemoryUsage failed',
         'MemoryMonitorService',
@@ -386,7 +386,7 @@ class MemoryCleanupService {
       );
       await CleanupHistoryService().saveHistory(history);
       return result;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'cleanupMemory failed',
         'MemoryCleanupService',
@@ -428,7 +428,7 @@ class MemoryCleanupService {
         'Quick memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'quickCleanup failed',
         'MemoryCleanupService',
@@ -450,7 +450,7 @@ class MemoryCleanupService {
         'Medium memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'mediumCleanup failed',
         'MemoryCleanupService',
@@ -479,7 +479,7 @@ class MemoryCleanupService {
         'Deep memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'deepCleanup failed',
         'MemoryCleanupService',
@@ -504,7 +504,7 @@ class MemoryCleanupService {
         success: true,
         message: 'Memory allocation optimization completed',
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'optimizeMemoryAllocation failed',
         'MemoryCleanupService',
@@ -545,7 +545,7 @@ class MemoryCleanupService {
         success: true,
         message: 'Memory defragmentation completed',
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'defragMemory failed',
         'MemoryCleanupService',

@@ -1,4 +1,4 @@
-// lib/main.dart v1.8.21
+// lib/main.dart v1.8.39
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/startup_manager_provider.dart';
@@ -147,7 +147,7 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _initializeApp() async {
     try {
       await _logManager.logInfo('Main screen initialized', 'MainScreen');
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Main screen initialization failed', 'MainScreen', stackTrace);
     }
   }

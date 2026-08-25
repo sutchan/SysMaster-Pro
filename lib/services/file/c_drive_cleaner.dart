@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_cleaner.dart v1.8.36
+// lib/services/file/c_drive_cleaner.dart v1.8.39
 
 import 'dart:async';
 import 'dart:io';
@@ -140,7 +140,7 @@ class CDriveCleaner {
         endTime: DateTime.now(),
         errors: errors,
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to clean C drive: $e', 'CDriveCleaner', stackTrace);
       return CleanupResult(
@@ -195,7 +195,7 @@ class CDriveCleaner {
           errors: const ['Failed to clean recycle bin'],
         );
       }
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to clean recycle bin: $e', 'CDriveCleaner', stackTrace);
       return CleanupResult(
@@ -228,7 +228,7 @@ class CDriveCleaner {
           errors.add('Failed to delete ${file.name}: send to recycle bin failed');
         }
       }
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       errors.add('Failed to delete ${file.name}: ${ErrorMessageSanitizer.sanitize(e.toString())}');
       await _logManager.logError(
           'Failed to delete ${file.name}: ${ErrorMessageSanitizer.sanitize(e.toString())}',
@@ -252,7 +252,7 @@ class CDriveCleaner {
         details: '清理了 $cleanedCount 个文件，释放了 ${cleanedSize ~/ (1024 * 1024)} MB 空间',
       );
       await _historyService.saveHistory(history);
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to record cleanup history: $e', 'CDriveCleaner', stackTrace);
     }

@@ -1,4 +1,4 @@
-// lib/models/app_settings.dart v1.8.21
+// lib/models/app_settings.dart v1.8.39
 // 应用设置模型（从 settings.dart 抽离）。
 import 'navigation_item.dart';
 
@@ -323,30 +323,30 @@ class AppSettings {
         : navigationItems;
 
     return AppSettings(
-      uiMode: json['uiMode'] ?? 'simple',
-      themeMode: json['themeMode'] ?? 'system',
-      language: json['language'] ?? 'zh',
-      autoStart: json['autoStart'] ?? false,
-      realtimeMonitoring: json['realtimeMonitoring'] ?? true,
-      showPerformanceTips: json['showPerformanceTips'] ?? true,
-      autoCleanupEnabled: json['autoCleanupEnabled'] ?? false,
-      autoCleanupInterval: json['autoCleanupInterval'] ?? 30,
-      monitoringFrequency: json['monitoringFrequency'] ?? 1000,
-      enableAutoOptimization: json['enableAutoOptimization'] ?? false,
-      autoOptimizationThreshold: json['autoOptimizationThreshold'] ?? 80,
-      enableNotifications: json['enableNotifications'] ?? true,
-      enableSound: json['enableSound'] ?? true,
-      showToast: json['showToast'] ?? true,
-      enableEmailAlerts: json['enableEmailAlerts'] ?? false,
-      enableLogging: json['enableLogging'] ?? true,
-      logLevel: json['logLevel'] ?? 'info',
-      maxLogSize: json['maxLogSize'] ?? 10,
-      enableLogRotation: json['enableLogRotation'] ?? true,
-      logRetentionDays: json['logRetentionDays'] ?? 7,
-      enableDeveloperMode: json['enableDeveloperMode'] ?? false,
-      enableTelemetry: json['enableTelemetry'] ?? true,
-      enableBetaFeatures: json['enableBetaFeatures'] ?? false,
-      useHardwareAcceleration: json['useHardwareAcceleration'] ?? true,
+      uiMode: json['uiMode'] as String? ?? 'simple',
+      themeMode: json['themeMode'] as String? ?? 'system',
+      language: json['language'] as String? ?? 'zh',
+      autoStart: json['autoStart'] as bool? ?? false,
+      realtimeMonitoring: json['realtimeMonitoring'] as bool? ?? true,
+      showPerformanceTips: json['showPerformanceTips'] as bool? ?? true,
+      autoCleanupEnabled: json['autoCleanupEnabled'] as bool? ?? false,
+      autoCleanupInterval: json['autoCleanupInterval'] as int? ?? 30,
+      monitoringFrequency: json['monitoringFrequency'] as int? ?? 1000,
+      enableAutoOptimization: json['enableAutoOptimization'] as bool? ?? false,
+      autoOptimizationThreshold: json['autoOptimizationThreshold'] as int? ?? 80,
+      enableNotifications: json['enableNotifications'] as bool? ?? true,
+      enableSound: json['enableSound'] as bool? ?? true,
+      showToast: json['showToast'] as bool? ?? true,
+      enableEmailAlerts: json['enableEmailAlerts'] as bool? ?? false,
+      enableLogging: json['enableLogging'] as bool? ?? true,
+      logLevel: json['logLevel'] as String? ?? 'info',
+      maxLogSize: json['maxLogSize'] as int? ?? 10,
+      enableLogRotation: json['enableLogRotation'] as bool? ?? true,
+      logRetentionDays: json['logRetentionDays'] as int? ?? 7,
+      enableDeveloperMode: json['enableDeveloperMode'] as bool? ?? false,
+      enableTelemetry: json['enableTelemetry'] as bool? ?? true,
+      enableBetaFeatures: json['enableBetaFeatures'] as bool? ?? false,
+      useHardwareAcceleration: json['useHardwareAcceleration'] as bool? ?? true,
       navigationItems: finalNavigationItems,
     );
   }

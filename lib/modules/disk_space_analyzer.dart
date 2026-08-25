@@ -1,4 +1,4 @@
-// lib/modules/disk_space_analyzer.dart v1.8.35
+// lib/modules/disk_space_analyzer.dart v1.8.39
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
@@ -93,7 +93,7 @@ class DiskSpaceAnalyzer {
       await _logManager.logInfo(
           'Found ${disks.length} disks', 'DiskSpaceAnalyzer');
       return disks;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to get disk information: $e', 'DiskSpaceAnalyzer', stackTrace);
       return [];

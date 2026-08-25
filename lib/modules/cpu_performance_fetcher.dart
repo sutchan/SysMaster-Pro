@@ -1,4 +1,4 @@
-// lib/modules/cpu_performance_fetcher.dart v1.8.32
+// lib/modules/cpu_performance_fetcher.dart v1.8.39
 // CPU 性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
 import '../models/performance_data.dart';
@@ -76,7 +76,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         final match = RegExp(r'LoadPercentage=(\d+)').firstMatch(result.stdout.toString());
         if (match != null) usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
       }
-    } on Object catch (wmicError, StackTrace st) {
+    } on Object catch (wmicError, st) {
       await logError('Failed to get CPU data using WMI: $wmicError', 'PerformanceMonitor');
     }
   }

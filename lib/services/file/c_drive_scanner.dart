@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_scanner.dart v1.8.4
+// lib/services/file/c_drive_scanner.dart v1.8.39
 
 import 'dart:async';
 import 'dart:io';
@@ -51,7 +51,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to scan temporary files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -90,7 +90,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to scan cache files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -132,7 +132,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to scan log files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -171,7 +171,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to scan browser cache: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -203,7 +203,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to scan Windows update temp: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -235,7 +235,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to scan app temp files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -258,7 +258,7 @@ class CDriveScanner {
       } else {
         return RecycleBinInfo(size: 0);
       }
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to get recycle bin info: $e', 'CDriveScanner', stackTrace);
       return RecycleBinInfo(size: 0);
     }

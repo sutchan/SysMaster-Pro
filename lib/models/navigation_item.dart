@@ -1,4 +1,4 @@
-// lib/models/navigation_item.dart v1.6.3
+// lib/models/navigation_item.dart v1.8.39
 // 导航栏数据结构（从 settings.dart 抽离）。
 /// 导航栏数据结构
 class NavigationItem {
@@ -22,13 +22,13 @@ class NavigationItem {
 
   factory NavigationItem.fromJson(Map<String, dynamic> json) {
     return NavigationItem(
-      id: json['id'] ?? '',
-      title: json['title'] ?? '',
-      icon: json['icon'] ?? '',
-      route: json['route'] ?? '',
-      visible: json['visible'] ?? true,
-      order: json['order'] ?? 0,
-      group: json['group'],
+      id: json['id'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      icon: json['icon'] as String? ?? '',
+      route: json['route'] as String? ?? '',
+      visible: json['visible'] as bool? ?? true,
+      order: json['order'] as int? ?? 0,
+      group: json['group'] as String?,
     );
   }
 

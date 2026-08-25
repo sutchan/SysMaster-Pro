@@ -1,4 +1,4 @@
-// lib/services/system/performance_optimization_service.dart v1.6.3
+// lib/services/system/performance_optimization_service.dart v1.8.39
 
 import 'dart:async';
 import '../../models/system_optimization.dart';
@@ -80,7 +80,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
 
       await _logManager.logInfo(
           'Memory optimization completed', 'PerformanceOptimizationService');
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to optimize memory usage: $e',
           'PerformanceOptimizationService', stackTrace);
     }
@@ -109,7 +109,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
 
       await _logManager.logInfo('Startup performance optimization completed',
           'PerformanceOptimizationService');
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to optimize startup performance: $e',
           'PerformanceOptimizationService', stackTrace);
     }
@@ -141,7 +141,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
 
       await _logManager.logInfo('Command execution optimization completed',
           'PerformanceOptimizationService');
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to optimize command execution: $e',
           'PerformanceOptimizationService', stackTrace);
     }
@@ -172,7 +172,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
         networkSpeed: networkSpeed,
         timestamp: DateTime.now(),
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to get performance statistics: $e',
           'PerformanceOptimizationService', stackTrace);
 
@@ -209,7 +209,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
           }
         }
       }
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to get CPU usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
@@ -262,7 +262,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
           available: freeMemory,
         );
       }
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to get memory usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
@@ -312,7 +312,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
           return (1 - freeSpace / totalSize) * 100;
         }
       }
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to get disk usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
@@ -325,7 +325,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
     try {
       // 简化实现，实际应用中需要更复杂的网络速度测试
       return NetworkSpeed(upload: 0, download: 0);
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to get network speed: $e', 'PerformanceOptimizationService', stackTrace);
 
@@ -365,7 +365,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
         afterUsage: afterUsage,
         timestamp: DateTime.now(),
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to cleanup memory: $e', 'PerformanceOptimizationService', stackTrace);
 
@@ -405,7 +405,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
         powerSettingsOptimized: powerSettingsOptimized,
         timestamp: DateTime.now(),
       );
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError(
           'Failed to optimize system: $e', 'PerformanceOptimizationService', stackTrace);
 
@@ -444,7 +444,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
           'PerformanceOptimizationService');
 
       return optimizedCount;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to optimize startup items: $e',
           'PerformanceOptimizationService', stackTrace);
 
@@ -478,7 +478,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       }
 
       return true;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to optimize visual effects: $e',
           'PerformanceOptimizationService', stackTrace);
 
@@ -509,7 +509,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       }
 
       return false;
-    } on Object catch (e, StackTrace stackTrace) {
+    } on Object catch (e, st) {
       await _logManager.logError('Failed to optimize power settings: $e',
           'PerformanceOptimizationService', stackTrace);
 

@@ -1,4 +1,4 @@
-// lib/utils/error_message_sanitizer.dart v1.7.1
+// lib/utils/error_message_sanitizer.dart v1.8.39
 // 错误消息清理工具（从 command_executor.dart 抽离）。
 
 class ErrorMessageSanitizer {
@@ -10,7 +10,7 @@ class ErrorMessageSanitizer {
 
     // 移除文件路径中的敏感信息（覆盖 C:\Users\name 等两段及以上路径，含栈帧中的绝对路径）
     sanitized = sanitized.replaceAll(
-      RegExp(r'[A-Za-z]:\\(?:[^\\\s"\'<>|]+\\)*[^\\\s"\'<>|]*'),
+      RegExp(r'[A-Za-z]:\\(?:[^\\\s"<>|]+\\)*[^\\\s"<>|]*'),
       '系统路径',
     );
 
