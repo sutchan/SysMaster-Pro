@@ -1,10 +1,11 @@
-﻿// lib/screens/scheduled_task_screen.dart v1.8.22
+﻿// lib/screens/scheduled_task_screen.dart v1.8.30
 // 计划任务 screen：对齐原型「计划任务」侧栏项。复用 ScheduledTaskService（schtasks 集成 + 降级）。
 // 子部件见 scheduled_task_parts.dart。
 import 'package:flutter/material.dart';
 import '../models/scheduled_task.dart';
 import '../modules/scheduled_task_service.dart';
 import '../widgets/sysmaster_widgets.dart';
+import '../l10n/app_localizations.dart';
 import 'scheduled_task_parts.dart';
 
 class ScheduledTaskScreen extends StatefulWidget {
@@ -35,22 +36,24 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
   Future<void> _toggle(ScheduledTask task, bool enabled) async {
     final ok = await _service.setEnabled(task.name, enabled);
     if (!ok && mounted) {
-      SysToast.show(context, message: '操作失败：${task.name}', type: SysToastType.error);
-      return;
+    SysToast.show(context, '${l10n.operationFailed}：${task.name}', type: SysToastType.error);
+    return;
     }
     if (mounted) setState(() => _tasks = _tasks.map((t) => t.name == task.name ? t.copyWith(enabled: enabled) : t).toList());
-    if (mounted) SysToast.show(context, message: '${task.name} 已${enabled ? '启用' : '禁用'}', type: SysToastType.success);
+    if (mounted) SysToast.show(context, '${task.name} ${enabled ? l10n.taskEnabledHint : l10n.taskDisabledHint}', type: SysToastType.success);
   }
 
   Future<void> _create() async {
     final created = await showDialog<bool>(
       context: context,
-      builder: (_) => NewScheduledTaskDialog(onCreate: (name: n, schedule: s, time: t, command: c) async =>
-          _service.createTask(name: n, schedule: s, time: t, command: c)),
+      builder: (_) => NewScheduledTaskDialog(
+        onCreate: ({required String name, required String schedule, required String time, required String command}) async =>
+            _service.createTask(name: name, schedule: schedule, time: time, command: command),
+      ),
     );
     if (created == true) {
       if (!mounted) return;
-      SysToast.show(context, message: '任务已创建', type: SysToastType.success);
+      SysToast.show(context, '任务已创建', type: SysToastType.success);
       _load();
     }
   }
@@ -58,9 +61,10 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('计划任务'),
+        title: Text(l10n.scheduledTask),
         backgroundColor:  cs.surface,
         foregroundColor: cs.onSurface,
         elevation: 0,
@@ -74,12 +78,12 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('周期性的自动扫描、清理、备份与健康检查。',
+                          child: Text(l10n.scheduledTaskDesc,
                               style: TextStyle(color: cs.onSurfaceVariant)),
                         ),
                         SysButton(
                           leadingIcon: const Icon(Icons.add, size: 16),
-                          label: '新任务',
+                          label: l10n.newTaskTitle,
                           variant: SysButtonVariant.primary,
                           onPressed: _create,
                         ),
@@ -91,7 +95,7 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
                           child: ScheduledTaskRow(
                             task: t,
                             onToggle: (v) => _toggle(t, v),
-                            onSettings: () => SysToast.show(context, message: '${t.name} 设置', type: SysToastType.info),
+                            onSettings: () => SysToast.show(context, '${t.name} ${l10n.taskSettings}', type: SysToastType.info),
                           ),
                         )),
                   ],

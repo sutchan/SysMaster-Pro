@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 演示数据 (Mock Data)
-   path: prototype/js/data.js  v1.8.15
+   path: prototype/js/data.js  v1.8.29
    集中管理所有演示/占位数据，便于统一修改与接入真实 API
    ============================================================ */
 'use strict';
@@ -95,7 +95,7 @@ const MOCK_SETTINGS = [
     ['紧凑模式', '减少组件间间距，适配小屏设备', false],
   ]],
   ['外观 (Appearance)', [
-    ['深色模式', '根据使用场景切换浅色与深色界面', true],
+    ['深色模式', '根据使用场景切换浅色与深色界面', false],
   ]],
   ['扫描与清理 (Scanner & Cleanup)', [
     ['每日自动扫描', '每天 02:00 自动执行快速系统扫描', true],
@@ -178,15 +178,24 @@ const MOCK_CMDK_ITEMS = [
   { label: '计划任务', screen: 'scheduled-tasks', icon: 'calendar-clock', expertOnly: true, keywords: '定时 schedule 任务 scheduler' },
   { label: '维护任务', screen: 'maintenance', icon: 'wrench', expertOnly: true, keywords: '维护 chkdsk sfc dism 磁盘检查' },
   { label: '日志管理', screen: 'logs', icon: 'scroll-text', expertOnly: true, keywords: 'log 日志 记录' },
-  { label: '应用设置', screen: 'settings', icon: 'settings', expertOnly: false, keywords: '偏好 选项 options config 配置' },
+  { label: '应用设置', screen: 'settings', icon: 'settings', expertOnly: false, keywords: '偏好 选项 options 配置' },
+  // 组件库为开发者/设计校验页，仅在专家版命令面板可达（A1/A2：移出终端用户左导航）
+  { label: '组件库', screen: 'components', icon: 'layout-grid', expertOnly: true, keywords: 'design 设计 令牌 token 组件库' },
 ];
 
-// 组件库：色彩令牌
+// 通知中心数据（D4：铃铛展开通知列表，支持已读）
+const MOCK_NOTIFICATIONS = [
+  { id: 'n1', level: 'warning', title: '系统优化建议', msg: '清理 2.3 GB 临时文件可提升启动速度。', time: '3 分钟前', screen: 'system-clean', read: false },
+  { id: 'n2', level: 'info', title: '安全扫描已完成', msg: '共扫描 241,302 个文件，未发现威胁。', time: '1 小时前', screen: 'logs', read: false },
+  { id: 'n3', level: 'success', title: '每日深度清理已执行', msg: '释放 1.42 GB 空间，系统健康度上升至 87。', time: '今天 02:00', screen: 'maintenance', read: false },
+];
+
+// 组件库：色彩令牌（仅展示 token 名 + 实时色块，零硬编 hex，C3）
 const MOCK_PALETTE = [
-  ['Primary', 'primary', '#3b82f6'], ['Accent', 'accent', '#8b5cf6'],
-  ['Success', 'success', '#22c55e'], ['Warning', 'warning', '#eab308'],
-  ['Destructive', 'destructive', '#ef4444'], ['Info', 'info', '#38bdf8'],
-  ['Foreground', 'foreground', '#0f172a'], ['Muted', 'muted', '#94a3b8'],
-  ['Card', 'card', '#ffffff'], ['Border', 'border', '#e2e8f0'],
-  ['Ring', 'ring', '#6366f1'], ['Background', 'background', '#f8fafc'],
+  ['Primary', 'primary'], ['Accent', 'accent'],
+  ['Success', 'success'], ['Warning', 'warning'],
+  ['Destructive', 'destructive'], ['Info', 'info'],
+  ['Foreground', 'foreground'], ['Muted', 'muted'],
+  ['Card', 'card'], ['Border', 'border'],
+  ['Ring', 'ring'], ['Background', 'background'],
 ];

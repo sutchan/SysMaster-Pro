@@ -1,10 +1,9 @@
-﻿// lib/screens/c_drive_cleaner_screen.dart v1.8.16
+﻿// lib/screens/c_drive_cleaner_screen.dart v1.8.30
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/file/c_drive_cleaner_service.dart';
 import '../models/system_cleanup.dart';
-import '../theme/sysmaster_theme.dart';
 import '../widgets/sysmaster_widgets.dart';
 
 class CDriveCleanerScreen extends StatefulWidget {

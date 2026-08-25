@@ -1,4 +1,4 @@
-﻿// lib/models/maintenance_task.dart v1.8.21
+﻿// lib/models/maintenance_task.dart v1.8.30
 // 维护任务数据模型：磁盘检查、系统文件校验、DISM 修复、碎片整理、WinSxS 清理、SMART 状态。
 import 'package:flutter/material.dart';
 
@@ -79,7 +79,7 @@ class MaintenanceTask {
           name: '磁盘碎片整理',
           description: '合并碎片，优化读取性能',
           note: '上次: 3 天前 · 3%',
-          icon: Icons.hard_drive,
+          icon: Icons.storage,
           accent: 'primary',
           command: ['defrag', 'C:', '/Analyze'],
         ),

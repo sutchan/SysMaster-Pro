@@ -1,4 +1,4 @@
-// lib/widgets/table.dart v1.8.16
+// lib/widgets/table.dart v1.8.30
 // 统一表格组件，对应原型 components.css 的 .table（表头大写/斑马/悬停高亮/行操作）。
 import 'package:flutter/material.dart';
 import '../theme/sysmaster_theme.dart';
@@ -73,7 +73,7 @@ class SysTable<T> extends StatelessWidget {
         children: [
           for (final col in columns)
             Expanded(
-              flex: col.flex,
+              flex: col.flex.toInt(),
               child: Text(
                 col.label,
                 style: TextStyle(
@@ -105,7 +105,7 @@ class SysTable<T> extends StatelessWidget {
         children: [
           for (final col in columns)
             Expanded(
-              flex: col.flex,
+              flex: col.flex.toInt(),
               child: col.numeric
                   ? Align(alignment: Alignment.centerRight, child: col.cellBuilder(context, row))
                   : col.cellBuilder(context, row),

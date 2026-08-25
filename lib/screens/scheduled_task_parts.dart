@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import '../models/scheduled_task.dart';
 import '../widgets/sysmaster_widgets.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/sysmaster_theme.dart';
 
 // 单个计划任务行：图标 + 名称/周期 + 状态徽章 + 开关 + 设置按钮。
@@ -22,6 +23,7 @@ class ScheduledTaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final extra = Theme.of(context).extension<ExtraTokens>()!;
+    final l10n = AppLocalizations.of(context)!;
     final dotColor = _accentColor(extra, cs, task.accent);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -48,20 +50,20 @@ class ScheduledTaskRow extends StatelessWidget {
                 Text(task.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                 const SizedBox(height: 2),
                 Text(
-                  '${task.trigger} · 下次执行: 今天 02:00 · 已连续成功 ${task.consecutiveSuccesses} 次',
+                  l10n.nextRun('02:00', task.consecutiveSuccesses.toString()),
                   style: TextStyle(fontSize: 12, color: extra.mutedForeground),
                 ),
               ],
             ),
           ),
           SysBadge(
-            label: task.enabled ? '已启用' : '已禁用',
+            label: task.enabled ? l10n.taskEnabled : l10n.taskDisabled,
             variant: task.enabled ? SysBadgeVariant.success : SysBadgeVariant.neutral,
           ),
           const SizedBox(width: 10),
           SysSwitch(
             value: task.enabled,
-            semanticLabel: '${task.name} 启用',
+            semanticLabel: '${task.name} ${l10n.taskEnabled}',
             onChanged: onToggle,
           ),
           const SizedBox(width: 8),
@@ -125,8 +127,10 @@ class _NewScheduledTaskDialogState extends State<NewScheduledTaskDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: const Text('新任务'),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+        title: Text(l10n.newTaskTitle),
         content: Form(
           key: _formKey,
           child: Column(
@@ -134,38 +138,39 @@ class _NewScheduledTaskDialogState extends State<NewScheduledTaskDialog> {
             children: [
               TextFormField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: '任务名称'),
-                validator: (v) => v!.trim().isEmpty ? '必填' : null,
+                decoration: InputDecoration(labelText: l10n.newTaskName),
+                validator: (v) => v!.trim().isEmpty ? l10n.requiredField : null,
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: _schedule,
-                decoration: const InputDecoration(labelText: '周期'),
-                items: const [
-                  DropdownMenuItem(value: 'DAILY', child: Text('每天')),
-                  DropdownMenuItem(value: 'WEEKLY', child: Text('每周')),
-                  DropdownMenuItem(value: 'MONTHLY', child: Text('每月')),
-                  DropdownMenuItem(value: 'ONLOGON', child: Text('登录时')),
+                decoration: InputDecoration(labelText: l10n.taskSchedule),
+                items: [
+                  DropdownMenuItem(value: 'DAILY', child: Text(l10n.scheduleDaily)),
+                  DropdownMenuItem(value: 'WEEKLY', child: Text(l10n.scheduleWeekly)),
+                  DropdownMenuItem(value: 'MONTHLY', child: Text(l10n.scheduleMonthly)),
+                  DropdownMenuItem(value: 'ONLOGON', child: Text(l10n.scheduleOnLogon)),
                 ],
                 onChanged: (v) => setState(() => _schedule = v!),
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _timeCtrl,
-                decoration: const InputDecoration(labelText: '执行时间 (HH:mm)'),
-                validator: (v) => RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(v!.trim()) ? null : '格式错误',
+                decoration: InputDecoration(labelText: l10n.execTime),
+                validator: (v) => RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(v!.trim()) ? null : l10n.timeFormatError,
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _cmdCtrl,
-                decoration: const InputDecoration(labelText: '命令 (可选)'),
+                decoration: InputDecoration(labelText: l10n.commandOptional),
               ),
             ],
           ),
         ),
         actions: [
-          SysButton(label: '取消', variant: SysButtonVariant.outline, onPressed: () => Navigator.of(context).pop(false)),
-          SysButton(label: '创建', variant: SysButtonVariant.primary, onPressed: _submit),
+          SysButton(label: l10n.cancel, variant: SysButtonVariant.outline, onPressed: () => Navigator.of(context).pop(false)),
+          SysButton(label: l10n.createTask, variant: SysButtonVariant.primary, onPressed: _submit),
         ],
       );
+  }
 }

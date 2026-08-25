@@ -104,14 +104,14 @@
       <div class="leading-none hidden sm:block">
         <div class="font-semibold text-[13px] tracking-tight" style="font-family: var(--font-ui);">SysMaster<span class="text-primary"> Pro</span></div>
       </div>
-      <span class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.29</span>
+      <span id="appVersionBadge" class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.29</span>
     </div>
 
     <!-- title bar search (command palette) -->
     <div class="title-bar-search hidden md:flex items-center">
       <div class="relative w-full">
         <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" style="width:14px;height:14px;"></i>
-        <input id="titleBarSearch" role="searchbox" aria-label="搜索功能、进程、启动项" aria-keyshortcuts="Control+K" class="input pl-8 cursor-pointer !h-7 !text-xs" placeholder="搜索功能、进程、启动项…  Ctrl K" onclick="openCmdk()" />
+        <input id="titleBarSearch" role="searchbox" aria-label="搜索功能、进程、启动项" aria-keyshortcuts="Control+K" class="input pl-8 cursor-pointer !h-7 !text-xs" placeholder="搜索功能、进程、启动项…  Ctrl K" onclick="openCmdk()" onfocus="openCmdk()" />
         <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground border border-border rounded px-1 py-0.5 hidden xl:block">Ctrl K</kbd>
       </div>
     </div>
@@ -120,10 +120,13 @@
       <button id="collapseBtn" class="title-btn focus-ring tooltip" data-tip="折叠/展开导航" aria-label="折叠导航">
         <i data-lucide="panel-left"></i>
       </button>
-      <button class="title-btn focus-ring tooltip relative" data-tip="通知（3 条未读）" aria-label="通知，有 3 条未读" aria-live="polite" onclick="showInfoBar('你有 3 条新通知', '系统优化建议：清理 2.3 GB 临时文件可提升启动速度。', 'info')">
+      <button id="mobileMenuBtn" class="title-btn focus-ring md:hidden" aria-label="打开导航菜单" onclick="toggleNavDrawer()">
+        <i data-lucide="menu"></i>
+      </button>
+      <button class="title-btn focus-ring tooltip relative" data-tip="通知" aria-label="通知中心" onclick="openNotifications()">
         <i data-lucide="bell"></i>
-        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full" aria-hidden="true"></span>
-        <span class="sr-only">3 条未读通知</span>
+        <span id="notifBadge" class="absolute top-1.5 right-1.5 min-w-[14px] h-3.5 px-1 grid place-items-center text-[9px] font-bold text-white bg-destructive rounded-full" aria-hidden="true">3</span>
+        <span class="sr-only">通知中心</span>
       </button>
       <button id="themeToggle" class="title-btn focus-ring tooltip" data-tip="切换主题" aria-label="切换主题">
         <i data-lucide="sun" id="iconSun"></i>
@@ -198,7 +201,7 @@
         </div>
         <div class="nav-item focus-ring" data-screen="startup" data-mode="simple" tabindex="0" title="启动项管理">
           <i data-lucide="rocket"></i><span class="nav-label">启动项管理</span>
-          <span class="ml-auto badge badge-destructive hidden md:inline-flex" aria-label="8 个启动项待优化">8</span>
+          <span id="startupBadge" class="ml-auto badge badge-destructive hidden md:inline-flex" aria-label="启动项待优化数量">8</span>
         </div>
       </div>
 
@@ -221,9 +224,6 @@
         <div class="nav-item focus-ring" data-screen="settings" data-mode="simple" tabindex="0" title="设置">
           <i data-lucide="settings"></i><span class="nav-label">应用设置</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="components" data-mode="expert" tabindex="0" title="组件库">
-          <i data-lucide="layout-grid"></i><span class="nav-label">组件库</span>
-        </div>
       </div>
 
       <!-- mini status card -->
@@ -233,10 +233,13 @@
           <span class="text-xs font-medium">系统健康度</span>
         </div>
         <div class="text-2xl font-bold">87<span class="text-base font-medium text-muted-foreground">/100</span></div>
-        <div class="progress mt-2"><div class="progress-fill" style="width: 87%; background-image: linear-gradient(90deg, hsl(var(--success)), hsl(var(--info)));"></div></div>
+        <div class="progress mt-2"><div class="progress-fill" style="width: 87%; background: hsl(var(--success));"></div></div>
         <div class="text-[11px] text-muted-foreground mt-2">距离下次扫描：3 小时 12 分钟</div>
       </div>
     </aside>
+
+    <!-- 移动端导航抽屉背景层（E4） -->
+    <div id="navBackdrop" class="nav-backdrop" aria-hidden="true" onclick="toggleNavDrawer()"></div>
 
     <!-- ====== Main content ====== -->
     <main id="mainContent" role="region" aria-label="主内容区" class="main-content flex-1 min-w-0 p-4 md:p-6 space-y-6 overflow-y-auto">
@@ -260,7 +263,7 @@
 
         <!-- metrics -->
         <div id="dashboard-metrics-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <!-- CPU -->
+          <!-- CPU（正常态：中性品牌色，无强语义色） -->
           <div class="card p-5 card-hover">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2.5">
@@ -270,17 +273,17 @@
                   <div class="text-xl font-bold tracking-tight"><span id="metricCpu" data-demo="true">45</span><span class="text-sm text-muted-foreground font-normal">%</span></div>
                 </div>
               </div>
-              <span class="badge badge-success"><i data-lucide="trending-up" style="width:12px;height:12px;"></i>2.1%</span>
+              <span class="badge badge-default">正常</span>
             </div>
-            <div class="progress mt-4"><div class="progress-fill" style="width: 45%;"></div></div>
+            <div class="progress mt-4"><div class="progress-fill" style="width: 45%; background: hsl(var(--primary));"></div></div>
             <div class="mt-3 text-[11px] text-muted-foreground font-mono">12C / 20T · 3.6GHz · 温度 62°C</div>
           </div>
 
-          <!-- Memory -->
+          <!-- Memory（偏高：warning 单一语义色） -->
           <div class="card p-5 card-hover">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-lg grid place-items-center bg-[hsl(var(--warning)/.12)] text-[hsl(var(--warning))]"><i data-lucide="memory-stick" style="width:18px;height:18px;"></i></div>
+                <div class="w-9 h-9 rounded-lg grid place-items-center bg-primary/10 text-primary"><i data-lucide="memory-stick" style="width:18px;height:18px;"></i></div>
                 <div>
                   <div class="text-[13px] text-muted-foreground">内存占用 <span class="demo-tag">演示</span></div>
                   <div class="text-xl font-bold tracking-tight"><span id="metricMem" data-demo="true">24.96</span><span class="text-sm text-muted-foreground font-normal">/32 GB</span></div>
@@ -288,11 +291,11 @@
               </div>
               <span class="badge badge-warning">78%</span>
             </div>
-            <div class="progress mt-4"><div class="progress-fill" style="width: 78%; background-image: linear-gradient(90deg, hsl(var(--warning)), hsl(var(--success)));"></div></div>
+            <div class="progress mt-4"><div class="progress-fill" style="width: 78%; background: hsl(var(--warning));"></div></div>
             <div class="mt-3 text-[11px] text-muted-foreground font-mono">DDR5 · 4800MHz · 可用 7.04 GB</div>
           </div>
 
-          <!-- Disk -->
+          <!-- Disk（临界：destructive 单一语义色，全页唯一强警示） -->
           <div class="card p-5 card-hover">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2.5">
@@ -304,23 +307,23 @@
               </div>
               <span class="badge badge-destructive">89%</span>
             </div>
-            <div class="progress mt-4"><div class="progress-fill" style="width: 89%; background-image: linear-gradient(90deg, hsl(var(--destructive)), hsl(var(--warning)));"></div></div>
+            <div class="progress mt-4"><div class="progress-fill" style="width: 89%; background: hsl(var(--destructive));"></div></div>
             <div class="mt-3 text-[11px] text-muted-foreground font-mono">NVMe SSD · 读取 1.8GB/s · 健康度 ⚠</div>
           </div>
 
-          <!-- Network -->
+          <!-- Network（正常态：中性品牌色） -->
           <div class="card p-5 card-hover">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-lg grid place-items-center bg-info/10 text-info"><i data-lucide="network" style="width:18px;height:18px;"></i></div>
+                <div class="w-9 h-9 rounded-lg grid place-items-center bg-primary/10 text-primary"><i data-lucide="network" style="width:18px;height:18px;"></i></div>
                 <div>
                   <div class="text-[13px] text-muted-foreground">网络吞吐 <span class="demo-tag">演示</span></div>
                   <div class="text-xl font-bold tracking-tight"><span id="metricNet" data-demo="true">2.3</span><span class="text-sm text-muted-foreground font-normal"> MB/s</span></div>
                 </div>
               </div>
-              <span class="badge badge-info"><i data-lucide="arrow-up-down" style="width:12px;height:12px;"></i>↑ 480 KB/s · ↓ 1.9 MB/s</span>
+              <span class="badge badge-default"><i data-lucide="arrow-up-down" style="width:12px;height:12px;"></i>↑ 480 · ↓ 1.9</span>
             </div>
-            <div class="progress mt-4"><div class="progress-fill" style="width: 23%; background-image: linear-gradient(90deg, hsl(var(--info)), hsl(var(--brand-2)));"></div></div>
+            <div class="progress mt-4"><div class="progress-fill" style="width: 23%; background: hsl(var(--primary));"></div></div>
             <div class="mt-3 text-[11px] text-muted-foreground font-mono">Wi-Fi 6 · 延迟 12ms · 连接稳定</div>
           </div>
         </div>
@@ -356,6 +359,12 @@
               </button>
               <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('settings')">
                 <i data-lucide="settings" style="width:18px;height:18px;"></i><span class="text-xs">偏好设置</span>
+              </button>
+              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('monitoring')">
+                <i data-lucide="activity" style="width:18px;height:18px;"></i><span class="text-xs">性能监控</span>
+              </button>
+              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('system-info')">
+                <i data-lucide="cpu" style="width:18px;height:18px;"></i><span class="text-xs">系统信息</span>
               </button>
             </div>
 
@@ -450,12 +459,14 @@
       <section id="screen-monitoring" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
+            <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>概览</span><span class="bc-sep">/</span><span aria-current="page">性能监控</span></nav>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">性能监控</h1>
-            <p class="text-sm text-muted-foreground mt-1">实时展示 CPU、内存、磁盘 I/O 和网络的负载变化。</p>
+            <p class="text-sm text-muted-foreground mt-1">仪表盘的实时细节视图：展示 CPU、内存、磁盘 I/O 和网络的负载变化与多维曲线。</p>
           </div>
           <div class="flex gap-2">
-            <button class="btn btn-outline btn-sm focus-ring"><i data-lucide="download" style="width:14px;height:14px;"></i>导出报告</button>
-            <button class="btn btn-primary btn-sm focus-ring"><i data-lucide="play" style="width:14px;height:14px;"></i>开始采样</button>
+            <button class="btn btn-ghost btn-sm focus-ring" onclick="showScreen('dashboard')"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i>返回仪表盘</button>
+            <button class="btn btn-outline btn-sm focus-ring" onclick="monitoringExport()"><i data-lucide="download" style="width:14px;height:14px;"></i>导出报告</button>
+            <button class="btn btn-primary btn-sm focus-ring" onclick="monitoringSample()"><i data-lucide="play" style="width:14px;height:14px;"></i>开始采样</button>
           </div>
         </div>
 
@@ -526,7 +537,7 @@
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">系统信息</h1>
             <p class="text-sm text-muted-foreground mt-1">展示完整的硬件与操作系统配置信息。</p>
           </div>
-          <button class="btn btn-outline btn-sm focus-ring"><i data-lucide="copy" style="width:14px;height:14px;"></i>复制到剪贴板</button>
+          <button class="btn btn-outline btn-sm focus-ring" onclick="copySysInfo()"><i data-lucide="copy" style="width:14px;height:14px;"></i>复制到剪贴板</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -583,7 +594,7 @@
             <p class="text-sm text-muted-foreground mt-1">释放被占用的物理内存，优化虚拟内存与页面文件配置。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button class="btn btn-primary btn-lg focus-ring" onclick="confirmClean()"><i data-lucide="sparkles" style="width:16px;height:16px;"></i>开始深度清理</button>
+            <button id="btnDeepClean" class="btn btn-primary btn-lg focus-ring" onclick="confirmClean()"><i data-lucide="sparkles" style="width:16px;height:16px;"></i>开始深度清理</button>
             <button class="btn btn-outline btn-lg focus-ring" onclick="toast('模拟已完成，预计释放 1.28 GB')"><i data-lucide="play-circle" style="width:16px;height:16px;"></i>模拟预览</button>
           </div>
         </div>
@@ -650,8 +661,8 @@
             <p class="text-sm text-muted-foreground mt-1">扫描磁盘使用情况、文件类型分布和大型文件。</p>
           </div>
           <div class="flex gap-2">
-            <button class="btn btn-outline btn-sm focus-ring"><i data-lucide="scan-line" style="width:14px;height:14px;"></i>重新扫描</button>
-            <button class="btn btn-primary btn-sm focus-ring"><i data-lucide="hard-drive" style="width:14px;height:14px;"></i>清理推荐项</button>
+            <button class="btn btn-outline btn-sm focus-ring" onclick="diskScan()"><i data-lucide="scan-line" style="width:14px;height:14px;"></i>重新扫描</button>
+            <button class="btn btn-primary btn-sm focus-ring" onclick="diskCleanRecommended()"><i data-lucide="hard-drive" style="width:14px;height:14px;"></i>清理推荐项</button>
           </div>
         </div>
 
@@ -659,7 +670,7 @@
           <div class="card p-5 flex flex-col items-center text-center">
             <div class="text-sm text-muted-foreground">C: · NVMe SSD</div>
             <div class="text-2xl font-bold mt-1">445 / 500 GB</div>
-            <div class="progress w-full mt-3"><div class="progress-fill" style="width:89%; background-image:linear-gradient(90deg,hsl(var(--destructive)),hsl(var(--warning)));"></div></div>
+            <div class="progress w-full mt-3"><div class="progress-fill" style="width:89%; background:hsl(var(--destructive));"></div></div>
             <div class="text-xs text-muted-foreground mt-2">剩余 55 GB · 健康度 ⚠</div>
           </div>
           <div class="card p-5 flex flex-col items-center text-center">
@@ -671,7 +682,7 @@
           <div class="card p-5 flex flex-col items-center text-center">
             <div class="text-sm text-muted-foreground">E: · HDD</div>
             <div class="text-2xl font-bold mt-1">1.2 / 2 TB</div>
-            <div class="progress w-full mt-3"><div class="progress-fill" style="width:60%; background-image:linear-gradient(90deg,hsl(var(--info)),hsl(var(--brand-2)));"></div></div>
+            <div class="progress w-full mt-3"><div class="progress-fill" style="width:60%; background:hsl(var(--info));"></div></div>
             <div class="text-xs text-muted-foreground mt-2">剩余 800 GB · 健康度 ✓</div>
           </div>
         </div>
@@ -696,8 +707,8 @@
             <p class="text-sm text-muted-foreground mt-1">清除临时文件、缓存、旧日志、回收站等冗余数据。</p>
           </div>
           <div class="flex gap-2">
-            <button class="btn btn-outline btn-sm focus-ring"><i data-lucide="clock-rotate-left" style="width:14px;height:14px;"></i>历史</button>
-            <button class="btn btn-primary btn-sm focus-ring"><i data-lucide="sparkles" style="width:14px;height:14px;"></i>开始清理</button>
+            <button class="btn btn-outline btn-sm focus-ring" onclick="toast('历史清理记录（演示）')"><i data-lucide="clock-rotate-left" style="width:14px;height:14px;"></i>历史</button>
+            <button class="btn btn-primary btn-sm focus-ring" onclick="systemCleanStart()"><i data-lucide="sparkles" style="width:14px;height:14px;"></i>开始清理</button>
           </div>
         </div>
 
@@ -730,7 +741,7 @@
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">系统优化</h1>
             <p class="text-sm text-muted-foreground mt-1">针对启动速度、响应、视觉效果、服务进行集中优化。</p>
           </div>
-          <button class="btn btn-primary btn-sm focus-ring"><i data-lucide="zap" style="width:14px;height:14px;"></i>一键应用推荐</button>
+          <button class="btn btn-primary btn-sm focus-ring" onclick="optimizeApplyAll()"><i data-lucide="zap" style="width:14px;height:14px;"></i>一键应用推荐</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="optimizeCards"></div>
@@ -753,7 +764,7 @@
           <select class="input" style="width:auto; max-width:200px;"><option>全部用户</option><option>SYSTEM</option><option>Liam Chen</option></select>
           <button id="processSortBtn" class="btn btn-outline btn-sm focus-ring"><i data-lucide="arrow-up-down" style="width:14px;height:14px;"></i>排序 (CPU)</button>
           <button id="processExportBtn" class="btn btn-outline btn-sm focus-ring"><i data-lucide="download" style="width:14px;height:14px;"></i>导出</button>
-          <button class="btn btn-destructive btn-sm focus-ring" onclick="toast('请先在表格中选择进程')"><i data-lucide="octagon-x" style="width:14px;height:14px;"></i>结束进程</button>
+          <button id="processEndBtn" class="btn btn-destructive btn-sm focus-ring" onclick="endSelectedProcesses()" disabled title="请先在表格中勾选进程"><i data-lucide="octagon-x" style="width:14px;height:14px;"></i>结束进程</button>
         </div>
 
         <div class="card p-0 overflow-hidden">
@@ -761,6 +772,7 @@
             <table class="table" id="processTable">
               <thead>
                 <tr>
+                  <th class="w-[36px] text-center" aria-label="选择"></th>
                   <th class="w-[38%]" data-sort="name">进程</th>
                   <th class="text-right" data-sort="cpu">CPU</th>
                   <th class="text-right" data-sort="mem">内存</th>
@@ -777,9 +789,9 @@
           <div class="flex items-center justify-between p-3 border-t border-border text-xs text-muted-foreground">
             <div>共 <span id="processTotalCount">0</span> 个进程 · 按 CPU 降序</div>
             <div class="flex items-center gap-1">
-              <button class="btn btn-ghost btn-sm focus-ring">&larr;</button>
-              <span>1 / 3</span>
-              <button class="btn btn-ghost btn-sm focus-ring">&rarr;</button>
+              <button id="processPrev" class="btn btn-ghost btn-sm focus-ring" aria-label="上一页">&larr;</button>
+              <span id="processPageLabel">1 / 1</span>
+              <button id="processNext" class="btn btn-ghost btn-sm focus-ring" aria-label="下一页">&rarr;</button>
             </div>
           </div>
         </div>
@@ -792,7 +804,7 @@
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">启动项管理</h1>
             <p class="text-sm text-muted-foreground mt-1">管理开机自启的应用与服务，降低启动时间。</p>
           </div>
-          <button class="btn btn-primary btn-sm focus-ring"><i data-lucide="plus" style="width:14px;height:14px;"></i>添加启动项</button>
+          <button class="btn btn-primary btn-sm focus-ring" onclick="addStartup()"><i data-lucide="plus" style="width:14px;height:14px;"></i>添加启动项</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -802,15 +814,15 @@
           </div>
           <div class="card p-4 flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-success/10 text-success grid place-items-center"><i data-lucide="check-circle-2"></i></div>
-            <div><div class="text-[12px] text-muted-foreground">已启用</div><div class="text-lg font-bold">12</div></div>
+            <div><div class="text-[12px] text-muted-foreground">已启用</div><div id="startupEnabled" class="text-lg font-bold">12</div></div>
           </div>
           <div class="card p-4 flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-muted text-muted-foreground grid place-items-center"><i data-lucide="circle-off"></i></div>
-            <div><div class="text-[12px] text-muted-foreground">已禁用</div><div class="text-lg font-bold">8</div></div>
+            <div><div class="text-[12px] text-muted-foreground">已禁用</div><div id="startupDisabled" class="text-lg font-bold">8</div></div>
           </div>
           <div class="card p-4 flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-warning/10 text-warning grid place-items-center"><i data-lucide="alert-triangle"></i></div>
-            <div><div class="text-[12px] text-muted-foreground">建议禁用</div><div class="text-lg font-bold">5</div></div>
+            <div><div class="text-[12px] text-muted-foreground">建议禁用</div><div id="startupSuggest" class="text-lg font-bold">5</div></div>
           </div>
         </div>
 
@@ -837,10 +849,11 @@
       <section id="screen-network" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
+            <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>管理 &amp; 设置</span><span class="bc-sep">/</span><span aria-current="page">网络监控</span></nav>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">网络监控</h1>
             <p class="text-sm text-muted-foreground mt-1">实时查看网络连接、带宽占用与流量分布。</p>
           </div>
-          <button class="btn btn-primary btn-sm focus-ring"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>重新检测</button>
+          <button class="btn btn-primary btn-sm focus-ring" onclick="netRecheck()"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>重新检测</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -877,10 +890,11 @@
       <section id="screen-scheduled-tasks" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
+            <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>管理 &amp; 设置</span><span class="bc-sep">/</span><span aria-current="page">计划任务</span></nav>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">计划任务</h1>
             <p class="text-sm text-muted-foreground mt-1">周期性的自动扫描、清理、备份与健康检查。</p>
           </div>
-          <button class="btn btn-primary btn-sm focus-ring"><i data-lucide="plus" style="width:14px;height:14px;"></i>新任务</button>
+          <button class="btn btn-primary btn-sm focus-ring" onclick="openNewTask()"><i data-lucide="plus" style="width:14px;height:14px;"></i>新任务</button>
         </div>
 
         <div class="card p-5">
@@ -892,6 +906,7 @@
       <section id="screen-maintenance" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
+            <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>管理 &amp; 设置</span><span class="bc-sep">/</span><span aria-current="page">维护任务</span></nav>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">维护任务</h1>
             <p class="text-sm text-muted-foreground mt-1">磁盘检查、系统文件校验、碎片整理等系统级维护。</p>
           </div>
@@ -904,12 +919,13 @@
       <section id="screen-logs" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
+            <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>管理 &amp; 设置</span><span class="bc-sep">/</span><span aria-current="page">日志管理</span></nav>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">日志管理</h1>
             <p class="text-sm text-muted-foreground mt-1">记录系统事件与操作日志，便于排查问题。</p>
           </div>
           <div class="flex gap-2">
-            <button class="btn btn-outline btn-sm focus-ring"><i data-lucide="download" style="width:14px;height:14px;"></i>导出</button>
-            <button class="btn btn-outline btn-sm focus-ring"><i data-lucide="trash-2" style="width:14px;height:14px;"></i>清空</button>
+            <button class="btn btn-outline btn-sm focus-ring" onclick="logExport()"><i data-lucide="download" style="width:14px;height:14px;"></i>导出</button>
+            <button class="btn btn-outline btn-sm focus-ring" onclick="logClear()"><i data-lucide="trash-2" style="width:14px;height:14px;"></i>清空</button>
           </div>
         </div>
 
@@ -923,7 +939,7 @@
           </div>
           <div class="relative flex-1 min-w-0">
             <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" style="width:14px;height:14px;"></i>
-            <input class="input pl-9" placeholder="搜索日志…" />
+            <input id="logSearch" class="input pl-9" placeholder="搜索日志…" />
           </div>
         </div>
 
@@ -1098,7 +1114,7 @@
               </div>
               <div class="accordion-item">
                 <div class="accordion-trigger">3. 如何启用深色模式？<i class="accordion-icon ml-auto"><i data-lucide="chevron-down"></i></i></div>
-                <div class="accordion-content text-muted-foreground">右上角有主题切换按钮，支持浅色、深色与跟随系统三种模式。主题设置保存在本地。</div>
+                <div class="accordion-content text-muted-foreground">右上角有主题切换按钮，支持浅色、深色与高对比三种模式。主题设置保存在本地。</div>
               </div>
             </div>
           </div>
@@ -1107,7 +1123,7 @@
 
       <!-- ============================ FOOTER ============================ -->
       <footer id="statusBar" class="status-bar mt-6 pt-2.5 border-t border-border text-xs text-muted-foreground flex items-center md:justify-between gap-2">
-        <div>© 2026 SysMaster-Pro · 高保真原型 v1.8.29 · 仅供产品评审</div>
+        <div id="appVersionFooter">© 2026 SysMaster-Pro · 高保真原型 v1.8.29 · 仅供产品评审</div>
         <div class="hidden md:flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>
@@ -1143,6 +1159,37 @@
           <input class="cmdk-input focus-ring" id="cmdkInput" placeholder="搜索页面、操作、设置…" autocomplete="off" />
         </div>
         <div class="cmdk-list" id="cmdkList" role="listbox"></div>
+      </div>
+    </div>
+
+    <!-- Notification center (D4) -->
+    <div class="modal-overlay" id="notifOverlay" role="dialog" aria-modal="true" aria-label="通知中心">
+      <div class="notif-panel">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-base flex items-center gap-2"><i data-lucide="bell" style="width:18px;height:18px;color:hsl(var(--primary));"></i>通知中心</h3>
+          <button class="title-btn focus-ring" onclick="closeNotifications()" aria-label="关闭通知"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+        </div>
+        <div class="notif-list" id="notifList"></div>
+      </div>
+    </div>
+
+    <!-- First-run onboarding (D6) -->
+    <div class="modal-overlay" id="onboardOverlay" role="dialog" aria-modal="true" aria-label="欢迎使用">
+      <div class="modal onboard-modal">
+        <div class="text-center">
+          <div class="brand-mark mx-auto" style="width:44px;height:44px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7 7.5 9.5v5L12 17l4.5-2.5v-5L12 7Z" fill="currentColor" opacity=".55"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg></div>
+          <h3 class="font-semibold text-lg mt-3">欢迎使用 SysMaster Pro</h3>
+          <p class="text-sm text-muted-foreground mt-2 leading-relaxed">实时监控健康状态、识别瓶颈并一键优化。我们提供两种界面模式：</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <div class="card p-4 text-left"><div class="font-semibold text-sm flex items-center gap-2"><i data-lucide="sparkles" style="width:15px;height:15px;color:hsl(var(--primary));"></i>简单版</div><div class="text-xs text-muted-foreground mt-1">核心 8 项功能，怕误操作也能轻松上手。</div></div>
+          <div class="card p-4 text-left"><div class="font-semibold text-sm flex items-center gap-2"><i data-lucide="sliders-horizontal" style="width:15px;height:15px;color:hsl(var(--primary));"></i>专家版</div><div class="text-xs text-muted-foreground mt-1">进程、网络、计划任务等全部 15 屏能力。</div></div>
+        </div>
+        <p class="text-xs text-muted-foreground mt-4">可随时通过右上角按钮或设置中的「专家版界面」切换。</p>
+        <div class="flex justify-end gap-2 mt-5">
+          <button class="btn btn-outline focus-ring" onclick="closeOnboarding()">跳过</button>
+          <button class="btn btn-primary focus-ring" onclick="closeOnboarding()">开始体验</button>
+        </div>
       </div>
     </div>
 

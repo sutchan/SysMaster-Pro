@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/maintenance_task.dart';
 import '../widgets/sysmaster_widgets.dart';
 import '../theme/sysmaster_theme.dart';
+import '../l10n/app_localizations.dart';
 
 // 维护任务卡片：图标 + 名称/描述/备注 + 执行按钮。
 class MaintenanceTaskCard extends StatelessWidget {
@@ -16,6 +17,7 @@ class MaintenanceTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final extra = Theme.of(context).extension<ExtraTokens>()!;
+    final l10n = AppLocalizations.of(context)!;
     final dotColor = _accentColor(extra, cs, task.accent);
     return SysCard(
       child: Column(
@@ -34,7 +36,7 @@ class MaintenanceTaskCard extends StatelessWidget {
                 child: Icon(task.icon, size: 18, color: dotColor),
               ),
               SysButton(
-                label: '执行',
+                label: l10n.run,
                 size: SysButtonSize.sm,
                 variant: SysButtonVariant.primary,
                 onPressed: onRun,
@@ -74,12 +76,13 @@ class MaintenanceResultDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       title: Row(
         children: [
           Icon(result.success ? Icons.check_circle : Icons.error, color: result.success ? Theme.of(context).extension<ExtraTokens>()!.success : cs.error),
           const SizedBox(width: 8),
-          Expanded(child: Text('${task.name} 完成')),
+          Expanded(child: Text(l10n.runComplete(task.name))),
         ],
       ),
       content: SizedBox(
@@ -88,7 +91,7 @@ class MaintenanceResultDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('耗时: ${result.elapsed.inSeconds}.${result.elapsed.inMilliseconds % 1000 ~/ 100}s', style: const TextStyle(fontSize: 12)),
+            Text('${l10n.duration}: ${result.elapsed.inSeconds}.${result.elapsed.inMilliseconds % 1000 ~/ 100}s', style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(12),
@@ -102,7 +105,7 @@ class MaintenanceResultDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        SysButton(label: '关闭', variant: SysButtonVariant.primary, onPressed: () => Navigator.of(context).pop()),
+        SysButton(label: l10n.close, variant: SysButtonVariant.primary, onPressed: () => Navigator.of(context).pop()),
       ],
     );
   }

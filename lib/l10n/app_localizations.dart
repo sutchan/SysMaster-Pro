@@ -151,6 +151,42 @@ class AppLocalizations {
   String get startType => _getString('startType');
   String loadSystemInfoFailed(String error) =>
       _getString('loadSystemInfoFailed').replaceAll('{error}', error);
+  String get cannotReadSystemInfo => _getString('cannotReadSystemInfo');
+
+  // 计划任务/维护任务/组件库页文案（v1.8.29）
+  String get scheduledTaskDesc => _getString('scheduledTaskDesc');
+  String get newTaskTitle => _getString('newTaskTitle');
+  String get newTaskName => _getString('newTaskName');
+  String get taskSchedule => _getString('taskSchedule');
+  String get scheduleDaily => _getString('scheduleDaily');
+  String get scheduleWeekly => _getString('scheduleWeekly');
+  String get scheduleMonthly => _getString('scheduleMonthly');
+  String get scheduleOnLogon => _getString('scheduleOnLogon');
+  String get execTime => _getString('execTime');
+  String get commandOptional => _getString('commandOptional');
+  String get requiredField => _getString('requiredField');
+  String get timeFormatError => _getString('timeFormatError');
+  String nextRun(String time, String count) =>
+      _getString('nextRun').replaceAll('{time}', time).replaceAll('{count}', count);
+  String get taskEnabled => _getString('taskEnabled');
+  String get taskDisabled => _getString('taskDisabled');
+  String get taskSettings => _getString('taskSettings');
+  String get taskCreated => _getString('taskCreated');
+  String get taskEnabledHint => _getString('taskEnabledHint');
+  String get taskDisabledHint => _getString('taskDisabledHint');
+  String get maintenanceDesc => _getString('maintenanceDesc');
+  String executingTask(String name) => _getString('executingTask').replaceAll('{name}', name);
+  String runComplete(String name) => _getString('runComplete').replaceAll('{name}', name);
+  String lastRun(String time, String result) =>
+      _getString('lastRun').replaceAll('{time}', time).replaceAll('{result}', result);
+  String get runSuccess => _getString('runSuccess');
+  String get runFail => _getString('runFail');
+  String get maintenanceRunTitle => _getString('maintenanceRunTitle');
+  String get componentShowcase => _getString('componentShowcase');
+  String get createTask => _getString('createTask');
+  String get run => _getString('run');
+  String get duration => _getString('duration');
+  String get periodicScan => _getString('periodicScan');
 
   // 磁盘分析页文案（v1.6.3）
   String get diskAnalysis => _getString('diskAnalysis');
@@ -452,6 +488,38 @@ class AppLocalizations {
     'startTimeLabel': 'Start Time',
     'close': 'Close',
     'confirm': 'OK',
+    // 计划任务/维护任务/组件库页文案（v1.8.29）
+    'scheduledTaskDesc': 'Periodic automatic scans, cleanup, backups and health checks.',
+    'newTaskTitle': 'New Task',
+    'newTaskName': 'Task Name',
+    'taskSchedule': 'Schedule',
+    'scheduleDaily': 'Daily',
+    'scheduleWeekly': 'Weekly',
+    'scheduleMonthly': 'Monthly',
+    'scheduleOnLogon': 'On Logon',
+    'execTime': 'Execution time (HH:mm)',
+    'commandOptional': 'Command (optional)',
+    'requiredField': 'Required',
+    'timeFormatError': 'Invalid format',
+    'nextRun': 'Next run: today {time} · {count} consecutive successes',
+    'taskEnabled': 'Enabled',
+    'taskDisabled': 'Disabled',
+    'taskSettings': 'Settings',
+    'taskCreated': 'Task created',
+    'taskEnabledHint': 'Enabled',
+    'taskDisabledHint': 'Disabled',
+    'maintenanceDesc': 'Disk check, system file verification, defragmentation and other system maintenance.',
+    'executingTask': 'Running {name}…',
+    'runComplete': '{name} complete',
+    'lastRun': 'Last: {time} · {result}',
+    'runSuccess': 'Success',
+    'runFail': 'Failed',
+    'maintenanceRunTitle': 'Maintenance Task',
+    'componentShowcase': 'Component Library',
+    'createTask': 'Create',
+    'run': 'Run',
+    'duration': 'Duration',
+    'periodicScan': 'Periodic automatic scans, cleanup, backups and health checks.',
     // 系统信息页文案（v1.6.3）
     'overview': 'Overview',
     'motherboard': 'Motherboard',
@@ -523,6 +591,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     // 磁盘分析页文案（v1.6.3）
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
@@ -784,6 +853,39 @@ class AppLocalizations {
     'statusLabel': '状态',
     'startType': '启动类型',
     'loadSystemInfoFailed': '加载系统信息失败: {error}',
+    'cannotReadSystemInfo': '无法读取系统信息',
+    // 计划任务/维护任务/组件库页文案（v1.8.29）
+    'scheduledTaskDesc': '周期性的自动扫描、清理、备份与健康检查。',
+    'newTaskTitle': '新任务',
+    'newTaskName': '任务名称',
+    'taskSchedule': '周期',
+    'scheduleDaily': '每天',
+    'scheduleWeekly': '每周',
+    'scheduleMonthly': '每月',
+    'scheduleOnLogon': '登录时',
+    'execTime': '执行时间 (HH:mm)',
+    'commandOptional': '命令 (可选)',
+    'requiredField': '必填',
+    'timeFormatError': '格式错误',
+    'nextRun': '下次执行: 今天 {time} · 已连续成功 {count} 次',
+    'taskEnabled': '已启用',
+    'taskDisabled': '已禁用',
+    'taskSettings': '设置',
+    'taskCreated': '任务已创建',
+    'taskEnabledHint': '已启用',
+    'taskDisabledHint': '已禁用',
+    'maintenanceDesc': '磁盘检查、系统文件校验、碎片整理等系统级维护。',
+    'executingTask': '正在执行 {name}…',
+    'runComplete': '{name} 完成',
+    'lastRun': '上次: {time} · {result}',
+    'runSuccess': '成功',
+    'runFail': '失败',
+    'maintenanceRunTitle': '维护任务',
+    'componentShowcase': '组件库',
+    'createTask': '创建',
+    'run': '执行',
+    'duration': '耗时',
+    'periodicScan': '周期性的自动扫描、清理、备份与健康检查。',
     // 磁盘分析页文案（v1.6.3）
     'diskAnalysis': '磁盘分析',
     'diskOverview': '磁盘概览',
@@ -1042,6 +1144,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
     'largeFiles': 'Large Files',
@@ -1297,6 +1400,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
     'largeFiles': 'Large Files',
@@ -1552,6 +1656,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
     'largeFiles': 'Large Files',
@@ -1807,6 +1912,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
     'largeFiles': 'Large Files',
@@ -2062,6 +2168,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
     'largeFiles': 'Large Files',
@@ -2317,6 +2424,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
     'largeFiles': 'Large Files',
@@ -2572,6 +2680,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
     'largeFiles': 'Large Files',
@@ -2827,6 +2936,7 @@ class AppLocalizations {
     'statusLabel': 'Status',
     'startType': 'Start Type',
     'loadSystemInfoFailed': 'Failed to load system info: {error}',
+    'cannotReadSystemInfo': 'Cannot read system information',
     'diskAnalysis': 'Disk Analysis',
     'diskOverview': 'Disk Overview',
     'largeFiles': 'Large Files',

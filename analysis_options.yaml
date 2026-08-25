@@ -1,0 +1,70 @@
+# analysis_options.yaml — SysMaster-Pro 静态分析门禁
+#
+# 作用：代码审查的第一道自动化防线，配合 .github/workflows/build.yml 中的
+#       `flutter analyze` 在 CI 阻断明显违规的合并。
+#
+# 启用策略（ratchet，详见 docs/code_review/process.md）：
+#   1) 在 feature 分支开启本文件；
+#   2) 跑 `flutter analyze` 收集当前基线（预期会有存量告警）；
+#   3) 对合理的例外用 `// ignore: rule_name` + 注释标注原因；
+#   4) 待存量清理后，将 linter 段落中标注「warning→error」的规则升级为 error。
+#
+# 设计原则：strict-* 类型检查直接生效（错误），高频低误报规则立即设为 error，
+#          其余先走 warning，随仓库成熟度逐步收紧。
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  # —— 严格 Dart 类型检查（flutter-dart-code-review §2 重点）——
+  # 启用后会让「隐式 dynamic / 类型推断失败 / 裸类型」直接报错，是本项目
+  # 「代码质量参差」的根因护栏。首次开启会暴露存量问题，属预期。
+  strict-casts: true
+  strict-inference: true
+  strict-raw-types: true
+
+  exclude:
+    - "lib/generated/**"
+    - "**/*.freezed.dart"
+    - "**/*.g.dart"
+
+  # —— 高频、低误报规则：直接升级为 error，作为合并硬门槛 ——
+  errors:
+    avoid_print: error                              # 禁止 print，改用 dart:developer log 或 LogManager
+    prefer_final_locals: error                      # 能 final 就 final
+    prefer_const_constructors: error                # Widget 树性能基础
+    prefer_const_constructors_in_immutables: error
+    always_declare_return_types: error             # 显式契约
+    always_use_package_imports: error             # 统一 package: 导入
+    avoid_catches_without_on_clauses: error       # 必须指定异常类型，禁止裸 catch (e)
+    unused_import: error
+    dead_code: error
+    missing_required_param: error
+    missing_return: error
+
+    # —— 以下先为 warning，待基线清理后升级为 error（见 process.md 路线图）——
+    unawaited_futures: warning                     # 防止 fire-and-forget async bug（项目已普遍用 unawaited）
+    avoid_redundant_argument_values: warning
+    lines_longer_than_80_chars: warning            # 后续可放宽到 100，先提示
+    public_member_api_docs: warning                # 公开 API 文档，逐步要求
+
+linter:
+  rules:
+    # —— 设计令牌与组件库（standard.md §2 强制项的可选机器辅助）——
+    use_colored_box: true
+    avoid_annotating_with_dynamic: true
+
+    # —— 性能与质量 ——
+    prefer_collection_literals: true
+    prefer_conditional_assignment: true
+    prefer_if_null_operators: true
+    avoid_single_cascade_in_expression_statements: false
+
+    # —— 可读性 / 一致性（与 CONTRIBUTING.md 对齐）——
+    require_trailing_commas: true
+    sort_pub_dependencies: true
+    non_constant_identifier_names: true
+    camel_case_extensions: true
+    file_names: true
+
+    # —— 安全（standard.md §6）——
+    avoid_web_libraries_in_flutter: true

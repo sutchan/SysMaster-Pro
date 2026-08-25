@@ -1,9 +1,8 @@
-﻿// lib/modules/maintenance_task_service.dart v1.8.22
+﻿// lib/modules/maintenance_task_service.dart v1.8.30
 // 维护任务执行引擎：通过 CommandExecutor 运行预设的只读/分析型系统命令，返回结果。
 import 'dart:developer' as dev;
 import '../models/maintenance_task.dart';
 import '../utils/command_executor.dart';
-import '../utils/error_message_sanitizer.dart';
 
 class MaintenanceTaskService {
   static final MaintenanceTaskService _instance = MaintenanceTaskService._internal();

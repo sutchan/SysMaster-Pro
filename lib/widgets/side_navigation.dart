@@ -1,4 +1,4 @@
-﻿// lib/widgets/side_navigation.dart v1.8.21
+﻿// lib/widgets/side_navigation.dart v1.8.30
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/theme_utils.dart';
@@ -116,7 +116,7 @@ class _SideNavigationState extends State<SideNavigation> {
               padding: EdgeInsets.zero,
               children: [
                 for (int i = 0; i < navigationItems.length; i++)
-                  ..._buildNavEntry(context, i, navigationItems[i]),
+                  ..._buildNavEntry(context, i, navigationItems[i], navigationItems),
               ],
             ),
           ),
@@ -172,6 +172,7 @@ class _SideNavigationState extends State<SideNavigation> {
     BuildContext context,
     int index,
     NavigationItem item,
+    List<NavigationItem> navigationItems,
   ) {
     final widgets = <Widget>[];
     final isFirst = index == 0;

@@ -2,6 +2,16 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.30] - 2026-08-25
+
+### 修复 flutter analyze 编译错误 (fix)
+- 组件库 API 契约对齐：`SysAlert` 用 `description` 替代 `message`，`SysEmptyState.icon` 由 `Icon` 改为 `IconData`，`SysToast.show` 第二参数改位置参数
+- 图标重命名：`Icons.hard_drive` → `Icons.storage`（Flutter 3.38 已弃用 `hard_drive`）
+- 移除未使用 import：scheduled_task.dart(dart:convert)、maintenance_task_service.dart(冗余 sanitizer)、c_drive_cleaner/process_manager/main_layout(theme)
+- 修复 `scheduled_task_screen.dart` 旧式具名参数函数语法与 `table.dart` 的 `flex: double`→`int`
+- 修复 `side_navigation.dart` `_buildNavEntry` 的 `navigationItems` 作用域
+- 受影响文件：13 个 lib 源文件头注释同步至 v1.8.30
+
 ## [1.8.29] - 2026-08-24
 
 ### 原型全局紧凑化（紧凑而简洁，winui-design 密度原则） (style)

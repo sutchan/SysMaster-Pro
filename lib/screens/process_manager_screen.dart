@@ -1,9 +1,8 @@
-﻿// lib/screens/process_manager_screen.dart v1.8.16 (shadcn/ui)
+﻿// lib/screens/process_manager_screen.dart v1.8.30 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
 import 'package:sysmaster_pro/providers/process_manager_provider.dart';
-import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class ProcessManagerScreen extends StatefulWidget {
@@ -80,7 +79,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     if (!mounted) return;
     SysToast.show(
       context,
-      ok ? '已终止进程 ${p.name}' : '终止进程失败：${provider.errorMessage}',
+      ok ? '已终止进程 ${p.name}' : provider.errorMessage,
       type: ok ? SysToastType.success : SysToastType.error,
     );
   }

@@ -80,7 +80,7 @@ function renderOptimizeCards() {
     el.className = 'card p-5 card-hover cursor-pointer';
     el.innerHTML = '<div class="flex items-start justify-between"><div class="w-9 h-9 rounded-lg grid place-items-center bg-' + c.color + '/10 text-' + c.color + '"><i data-lucide="' + c.icon + '" style="width:16px;height:16px;"></i></div><span class="badge badge-' + c.color + '">' + c.badge + '</span></div>' +
       '<div class="mt-3 font-semibold text-sm">' + c.t + '</div><div class="text-xs text-muted-foreground mt-1 leading-relaxed">' + c.desc + '</div>' +
-      '<div class="mt-4 flex items-center justify-between"><span class="text-xs text-muted-foreground">上次执行: 2 天前</span><button class="btn btn-outline btn-sm focus-ring">应用 <i data-lucide="arrow-right" style="width:12px;height:12px;"></i></button></div>';
+      '<div class="mt-4 flex items-center justify-between"><span class="text-xs text-muted-foreground">上次执行: 2 天前</span><button class="btn btn-outline btn-sm focus-ring" onclick="optimizeCardApply(\'' + c.t + '\')">应用 <i data-lucide="arrow-right" style="width:12px;height:12px;"></i></button></div>';
     container.appendChild(el);
   });
 }
@@ -132,6 +132,188 @@ function confirmClean() {
 }
 window.confirmKill = confirmKill;
 window.confirmClean = confirmClean;
+
+// ============================================================
+//  B1 · 消灭死按钮：为所有主 CTA 接真实反馈/占位处理器
+// ============================================================
+function diskScan() {
+  toast('正在重新扫描磁盘…');
+  setTimeout(() => { if (window.renderBigFolders) renderBigFolders(); toast('磁盘扫描完成'); }, 700);
+}
+function diskCleanRecommended() {
+  confirmDialog({ title: '清理推荐项？', message: '将清理各磁盘中识别到的可安全删除的推荐项目（缓存、回收站等），不影响个人文件。', okText: '清理', onConfirm: () => toast('已清理推荐项，释放约 3.1 GB') });
+}
+function netRecheck() {
+  toast('正在重新检测网络连接…');
+  setTimeout(() => toast('网络检测完成：Office-5G · 12 ms · 稳定'), 700);
+}
+function systemCleanStart() {
+  confirmDialog({ title: '开始系统清理？', message: '将清除临时文件、缓存、回收站等冗余数据。建议在清理前创建系统还原点。', okText: '开始清理', onConfirm: () => toast('系统清理完成，释放 12.4 GB') });
+}
+function openNewTask() {
+  toast('新建计划任务（演示）：请在专家版中配置周期与操作');
+}
+function execMaintenance(name) {
+  toast('正在执行：' + name + '（演示）');
+  setTimeout(() => toast(name + ' 已完成'), 700);
+}
+function copySysInfo() {
+  const txt = 'SysMaster-Pro · Windows 11 专业版 23H2 (Build 22631.4169) · i7-12700K · 32GB · RTX 3080 Ti';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast('系统信息已复制到剪贴板'), () => toast('复制失败（演示）'));
+  } else { toast('系统信息已复制到剪贴板（演示）'); }
+}
+function addStartup() { toast('添加启动项（演示）'); }
+function logExport() { toast('已导出日志 (CSV)'); }
+function logClear() {
+  confirmDialog({ title: '清空日志？', message: '将清除当前显示的全部日志记录，此操作不可撤销。', okText: '清空', onConfirm: () => {
+    const b = document.getElementById('logBody'); if (b) b.innerHTML = '';
+    toast('日志已清空');
+  } });
+}
+function monitoringExport() { toast('正在导出性能报告（演示）…'); setTimeout(() => toast('性能报告已导出 (PDF)'), 700); }
+function monitoringSample() { toast('开始采样（演示）'); }
+function optimizeApplyAll() {
+  confirmDialog({ title: '一键应用全部推荐优化？', message: '将依次应用启动优化、服务精简、虚拟内存调整等推荐项。部分操作需管理员权限。', okText: '应用全部', onConfirm: () => {
+    toast('正在应用推荐优化…');
+    setTimeout(() => toast('优化完成：开机提速 8.4s，后台 CPU 占用下降 12%'), 800);
+  } });
+}
+function optimizeCardApply(title) {
+  confirmDialog({ title: '应用「' + title + '」？', message: '该优化将立即生效，必要时会请求管理员权限。', okText: '应用', onConfirm: () => toast('已应用：' + title) });
+}
+window.diskScan = diskScan;
+window.diskCleanRecommended = diskCleanRecommended;
+window.netRecheck = netRecheck;
+window.systemCleanStart = systemCleanStart;
+window.openNewTask = openNewTask;
+window.copySysInfo = copySysInfo;
+window.addStartup = addStartup;
+window.logExport = logExport;
+window.logClear = logClear;
+window.monitoringExport = monitoringExport;
+window.monitoringSample = monitoringSample;
+window.optimizeApplyAll = optimizeApplyAll;
+window.optimizeCardApply = optimizeCardApply;
+
+// ============================================================
+//  B2 · 进程选择模型 + 批量结束（替代永远无效的"先选择"按钮）
+// ============================================================
+let selectedPids = new Set();
+function toggleProcessSelect(pid, cb) {
+  if (cb.checked) selectedPids.add(pid); else selectedPids.delete(pid);
+  updateEndProcessBtn();
+}
+function updateEndProcessBtn() {
+  const btn = document.getElementById('processEndBtn');
+  if (!btn) return;
+  const n = selectedPids.size;
+  btn.disabled = n === 0;
+  btn.title = n ? ('结束选中的 ' + n + ' 个进程') : '请先在表格中勾选进程';
+}
+function endSelectedProcesses() {
+  if (selectedPids.size === 0) { toast('请先在表格中勾选进程'); return; }
+  const n = selectedPids.size;
+  confirmDialog({
+    title: '结束选中的 ' + n + ' 个进程？',
+    message: '这些进程的所有窗口将被关闭，未保存的数据会丢失。此操作无法撤销。',
+    okText: '结束进程',
+    onConfirm: () => {
+      for (let i = MOCK_PROCESSES.length - 1; i >= 0; i--) {
+        if (selectedPids.has(MOCK_PROCESSES[i].pid)) MOCK_PROCESSES.splice(i, 1);
+      }
+      selectedPids.clear();
+      if (window.renderProcessTable) renderProcessTable();
+      updateEndProcessBtn();
+      toast('已结束 ' + n + ' 个进程');
+    }
+  });
+}
+window.endSelectedProcesses = endSelectedProcesses;
+window.toggleProcessSelect = toggleProcessSelect;
+
+// ============================================================
+//  B4 · 内存清理级别联动主操作（选项即更新按钮文案与确认内容）
+// ============================================================
+let selectedCleanLevel = 'deep';
+function updateCleanButton() {
+  const b = document.getElementById('btnDeepClean');
+  if (!b) return;
+  const map = { light: '开始轻度清理', medium: '开始中级清理', deep: '开始深度清理' };
+  b.innerHTML = '<i data-lucide="sparkles" style="width:16px;height:16px;"></i>' + (map[selectedCleanLevel] || '开始深度清理');
+  if (window.lucide) lucide.createIcons();
+}
+function initCleanupLevels() {
+  const levels = document.querySelectorAll('#cleanupLevels > div');
+  if (!levels.length) return;
+  levels.forEach(el => {
+    el.addEventListener('click', () => {
+      levels.forEach(d => { d.classList.remove('border-primary', 'bg-primary/5'); d.classList.add('border-border'); });
+      el.classList.add('border-primary', 'bg-primary/5');
+      el.classList.remove('border-border');
+      selectedCleanLevel = el.dataset.level || 'deep';
+      updateCleanButton();
+    });
+  });
+  updateCleanButton();
+}
+
+// ============================================================
+//  D4 · 通知中心（铃铛展开列表，支持已读）
+// ============================================================
+function renderNotifications() {
+  const list = document.getElementById('notifList');
+  if (!list) return;
+  list.innerHTML = MOCK_NOTIFICATIONS.map(n =>
+    '<button class="notif-item notif-' + n.level + '" onclick="showScreen(\'' + n.screen + '\'); closeNotifications();">' +
+      '<span class="notif-dot"></span>' +
+      '<span class="flex-1 min-w-0 text-left">' +
+        '<span class="notif-title">' + n.title + '</span>' +
+        '<span class="notif-msg">' + n.msg + '</span>' +
+        '<span class="notif-time">' + n.time + '</span>' +
+      '</span>' +
+      '<i data-lucide="chevron-right" style="width:16px;height:16px;color:hsl(var(--muted-foreground));"></i>' +
+    '</button>'
+  ).join('');
+  if (window.lucide) lucide.createIcons();
+}
+function updateNotifBadge() {
+  const badge = document.getElementById('notifBadge');
+  if (!badge) return;
+  const unread = MOCK_NOTIFICATIONS.filter(n => !n.read).length;
+  badge.style.display = unread ? '' : 'none';
+  badge.textContent = unread;
+}
+function openNotifications() {
+  MOCK_NOTIFICATIONS.forEach(n => n.read = true);
+  updateNotifBadge();
+  renderNotifications();
+  const ov = document.getElementById('notifOverlay');
+  if (ov) { ov.classList.add('open'); enableFocusTrap(ov); }
+}
+function closeNotifications() {
+  const ov = document.getElementById('notifOverlay');
+  if (ov) ov.classList.remove('open');
+  disableFocusTrap();
+}
+window.openNotifications = openNotifications;
+window.closeNotifications = closeNotifications;
+
+// ============================================================
+//  D6 · 首次引导（简单/专家模式说明，localStorage 记忆）
+// ============================================================
+function maybeShowOnboarding() {
+  try { if (localStorage.getItem('sm-onboarded')) return; } catch (e) {}
+  const ov = document.getElementById('onboardOverlay');
+  if (ov) { ov.classList.add('open'); enableFocusTrap(ov); }
+}
+function closeOnboarding() {
+  const ov = document.getElementById('onboardOverlay');
+  if (ov) ov.classList.remove('open');
+  disableFocusTrap();
+  try { localStorage.setItem('sm-onboarded', '1'); } catch (e) {}
+}
+window.closeOnboarding = closeOnboarding;
 
 // --------- Command palette (Ctrl+K) ---------
 const cmdkOverlay = document.getElementById('cmdkOverlay');
@@ -210,19 +392,40 @@ function initDashboardRangeTabs() {
   });
 }
 
-// --------- 进程管理：排序 / 导出 ---------
+// --------- 进程管理：排序 / 导出 / 搜索 / 分页 ---------
 let logFilterLevel = 'all'; // 'all' | 'info' | 'success' | 'warning' | 'error'
+let logSearchText = ''; // 日志文本搜索（D1 搜索框接线）
 
 function initProcessToolbar() {
   const sortBtn = document.getElementById('processSortBtn');
   if (sortBtn) sortBtn.addEventListener('click', () => { if (window.toggleSort) toggleSort('cpu'); });
   const exportBtn = document.getElementById('processExportBtn');
   if (exportBtn) exportBtn.addEventListener('click', () => { if (window.exportProcessTable) exportProcessTable(); });
+  const search = document.getElementById('processSearch');
+  if (search) search.addEventListener('input', e => { if (window.filterProcesses) filterProcesses(e.target.value.trim()); });
+  const prev = document.getElementById('processPrev');
+  if (prev) prev.addEventListener('click', () => { if (window.goToProcessPage) goToProcessPage(-1); });
+  const next = document.getElementById('processNext');
+  if (next) next.addEventListener('click', () => { if (window.goToProcessPage) goToProcessPage(1); });
   // 表头点击排序
   document.querySelectorAll('#processTable th[data-sort]').forEach(th => {
     th.style.cursor = 'pointer';
     th.addEventListener('click', () => { if (window.toggleSort) toggleSort(th.dataset.sort); });
   });
+  updateEndProcessBtn();
+}
+
+// --------- 日志管理：按级别过滤 + 文本搜索 ---------
+function initLogFilterTabs() {
+  document.querySelectorAll('#logFilterTabs .tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('#logFilterTabs .tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      filterLogs(t.dataset.filter);
+    });
+  });
+  const logSearch = document.getElementById('logSearch');
+  if (logSearch) logSearch.addEventListener('input', e => { logSearchText = e.target.value.trim(); filterLogs(logFilterLevel); });
 }
 
 // --------- 日志管理：按级别过滤 ---------
@@ -230,8 +433,18 @@ function filterLogs(level) {
   logFilterLevel = level || 'all';
   const body = document.getElementById('logBody');
   if (!body) return;
+  const q = (logSearchText || '').toLowerCase();
   body.innerHTML = '';
-  MOCK_LOGS.filter(l => logFilterLevel === 'all' || l[0] === logFilterLevel).forEach(l => {
+  const rows = MOCK_LOGS.filter(l =>
+    (logFilterLevel === 'all' || l[0] === logFilterLevel) &&
+    (!q || (l[2] + ' ' + l[3] + ' ' + l[1]).toLowerCase().includes(q))
+  );
+  if (!rows.length) {
+    body.innerHTML = '<div class="empty-state" style="border:0;"><div class="empty-icon"><i data-lucide="search-x" style="width:26px;height:26px;"></i></div><div class="font-semibold text-sm">暂无匹配日志</div><div class="text-xs text-muted-foreground max-w-[240px]">尝试调整筛选条件或清空搜索。</div></div>';
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+  rows.forEach(l => {
     const logIcon = { info: 'info', success: 'check-circle-2', warning: 'alert-triangle', error: 'octagon-alert' }[l[0]] || 'info';
     const logColor = { info: 'info', success: 'success', warning: 'warning', error: 'destructive' }[l[0]] || 'primary';
     const el = document.createElement('div');
@@ -246,16 +459,6 @@ function filterLogs(level) {
   if (window.lucide) lucide.createIcons();
 }
 window.filterLogs = filterLogs;
-
-function initLogFilterTabs() {
-  document.querySelectorAll('#logFilterTabs .tab').forEach(t => {
-    t.addEventListener('click', () => {
-      document.querySelectorAll('#logFilterTabs .tab').forEach(x => x.classList.remove('active'));
-      t.classList.add('active');
-      filterLogs(t.dataset.filter);
-    });
-  });
-}
 
 // 初始化所有交互
 function initInteractions() {

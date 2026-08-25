@@ -1,10 +1,13 @@
 /* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
-   path: prototype/js/app.js  v1.8.27
+   path: prototype/js/app.js  v1.8.29
    Windows 桌面应用外壳：标题栏 / 主题切换 / 界面模式(简单/专家) /
    导航面板折叠 / 屏幕切换 / 窗口控制(demo) / Toast / 全局快捷键
    ============================================================ */
 'use strict';
+
+// 单一版本源（E1）：所有界面版本号由此注入，避免各文件头版本漂移
+const APP_VERSION = '1.8.29';
 
 // --------- Lucide icons (fallback safe) ---------
 try { window.addEventListener('load', () => { if (window.lucide && lucide.createIcons) lucide.createIcons(); }); } catch (e) {}
@@ -29,6 +32,13 @@ function applyTheme(theme) {
   root.style.colorScheme = contrast ? 'dark' : (dark ? 'dark' : 'light');
   if (typeof window.repaintCharts === 'function') window.repaintCharts();
 }
+
+// 当前是否为深色/高对比主题（供设置开关回填，B6）
+function isDarkTheme() {
+  const t = document.documentElement.getAttribute('data-theme');
+  return t === 'dark' || t === 'contrast';
+}
+window.isDarkTheme = isDarkTheme;
 applyTheme(localStorage.getItem('sm-theme') || 'light');
 themeToggle && themeToggle.addEventListener('click', () => {
   const cur = document.documentElement.getAttribute('data-theme') || 'light';
@@ -125,7 +135,7 @@ function showScreen(name) {
   if (window.lucide) lucide.createIcons();
 }
 window.showScreen = showScreen;
-navItems.forEach(n => n.addEventListener('click', () => showScreen(n.dataset.screen)));
+navItems.forEach(n => n.addEventListener('click', () => { showScreen(n.dataset.screen); if (window.toggleNavDrawer) closeNavDrawer(); }));
 
 // --------- 仪表盘指标卡轻量活数据 (原型演示) ---------
 // 让静态 mock 指标产生小幅自然抖动，配合下方"实时"图表更可信。
@@ -204,11 +214,49 @@ function syncRail() {
 window.syncRail = syncRail;
 window.addEventListener('resize', syncRail);
 
+// --------- 移动端导航抽屉（E4：≤768px 用汉堡 Drawer 替代 icon Rail）---------
+function toggleNavDrawer() {
+  const pane = document.getElementById('navPane');
+  const bd = document.getElementById('navBackdrop');
+  if (!pane) return;
+  const open = pane.classList.toggle('drawer-open');
+  if (bd) bd.classList.toggle('show', open);
+}
+function closeNavDrawer() {
+  const pane = document.getElementById('navPane');
+  const bd = document.getElementById('navBackdrop');
+  if (pane) pane.classList.remove('drawer-open');
+  if (bd) bd.classList.remove('show');
+}
+window.toggleNavDrawer = toggleNavDrawer;
+window.closeNavDrawer = closeNavDrawer;
+
+// --------- 全局演示数据标注（D1：所有含 mock 数值的屏统一角标）---------
+function tagDemoData() {
+  document.querySelectorAll('.screen').forEach(s => {
+    if (s.querySelector('.demo-chip')) return; // 已有则跳过（如仪表盘）
+    const h = s.querySelector('h1');
+    if (!h) return;
+    const chip = document.createElement('span');
+    chip.className = 'demo-chip';
+    chip.textContent = '演示数据';
+    chip.title = '本页面指标为演示数据，非真实系统读数';
+    h.insertAdjacentElement('afterend', chip);
+  });
+}
+window.tagDemoData = tagDemoData;
+
 // --------- Boot ---------
 initTables();
 initInteractions();
 syncRail();
+tagDemoData();                              // D1：统一演示数据角标
+if (typeof updateNotifBadge === 'function') updateNotifBadge(); // D4：未读角标
+// E1：单一版本源注入标题徽标与页脚
+const vb = document.getElementById('appVersionBadge'); if (vb) vb.textContent = 'v' + APP_VERSION;
+const vf = document.getElementById('appVersionFooter'); if (vf) vf.textContent = '© 2026 SysMaster-Pro · 高保真原型 v' + APP_VERSION + ' · 仅供产品评审';
 setTimeout(() => {
   renderChartsFor('dashboard');
   if (window.lucide) lucide.createIcons();
+  maybeShowOnboarding();                   // D6：首次引导
 }, 50);

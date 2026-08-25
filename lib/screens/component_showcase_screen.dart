@@ -1,8 +1,9 @@
-// lib/screens/component_showcase_screen.dart v1.8.21
+// lib/screens/component_showcase_screen.dart v1.8.30
 // 组件库 screen：对齐原型「组件库」侧栏项，集中展示 SysMaster 现有 shadcn/ui 组件。
 import 'package:flutter/material.dart';
 import '../widgets/sysmaster_widgets.dart';
 import '../theme/sysmaster_theme.dart';
+import '../l10n/app_localizations.dart';
 
 class ComponentShowcaseScreen extends StatelessWidget {
   const ComponentShowcaseScreen({super.key});
@@ -11,9 +12,10 @@ class ComponentShowcaseScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final extra = Theme.of(context).extension<ExtraTokens>()!;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('组件库'),
+        title: Text(l10n.componentShowcase),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
         elevation: 0,
@@ -58,25 +60,25 @@ class ComponentShowcaseScreen extends StatelessWidget {
             SysAlert(
               variant: SysAlertVariant.info,
               title: '信息提示',
-              message: '这是一条普通信息提示。',
+              description: '这是一条普通信息提示。',
             ),
             const SizedBox(height: 12),
             SysAlert(
               variant: SysAlertVariant.success,
               title: '成功提示',
-              message: '操作已成功完成。',
+              description: '操作已成功完成。',
             ),
             const SizedBox(height: 12),
             SysAlert(
               variant: SysAlertVariant.warning,
               title: '警告提示',
-              message: '磁盘空间即将不足。',
+              description: '磁盘空间即将不足。',
             ),
             const SizedBox(height: 12),
             SysAlert(
               variant: SysAlertVariant.destructive,
               title: '危险提示',
-              message: '系统检测到异常进程。',
+              description: '系统检测到异常进程。',
             ),
             const SizedBox(height: 24),
             const _SectionTitle('进度'),
@@ -114,7 +116,7 @@ class ComponentShowcaseScreen extends StatelessWidget {
             const SizedBox(height: 24),
             const _SectionTitle('空状态'),
             SysEmptyState(
-              icon: const Icon(Icons.inbox),
+              icon: Icons.inbox,
               title: '暂无数据',
               description: '当前分类下还没有任何记录。',
               actionLabel: '刷新',

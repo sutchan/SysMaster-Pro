@@ -1,4 +1,4 @@
-// lib/screens/system_info_screen.dart v1.8.19
+// lib/screens/system_info_screen.dart v1.8.30
 // 系统信息 screen：对齐原型「系统信息」侧栏项。
 // 复用 SystemInfoMonitor 模块聚合展示 CPU/主板/内存/显卡/磁盘/OS/网络/健康评分。
 // 子卡片与信息网格见 system_info_parts.dart。
@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../models/system_info.dart';
 import '../modules/system_info_monitor.dart';
 import '../widgets/sysmaster_widgets.dart';
+import '../l10n/app_localizations.dart';
 import 'system_info_parts.dart';
 
 // 聚合数据快照，避免在各子部件间透传大量参数。
@@ -73,9 +74,10 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('系统信息'),
+        title: Text(l10n.systemInfo),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
         elevation: 0,
@@ -89,10 +91,10 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
           if (snap.hasError || !snap.hasData) {
             return Center(
               child: SysEmptyState(
-                icon: const Icon(Icons.error_outline),
-                title: '无法读取系统信息',
-                description: snap.error?.toString() ?? '数据加载失败',
-                actionLabel: '重试',
+                icon: Icons.error_outline,
+                title: l10n.cannotReadSystemInfo,
+                description: snap.error?.toString() ?? l10n.loadFailed,
+                actionLabel: l10n.retry,
                 onAction: () => setState(() => _future = _load()),
               ),
             );

@@ -1,23 +1,44 @@
-﻿// lib/providers/process_manager_provider.dart v1.7.3
+﻿// lib/providers/process_manager_provider.dart v1.8.0
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
 import '../services/system/process_manager_service.dart';
 import '../services/system/process_analyzer_service.dart';
 import '../modules/log_manager.dart';
+import '../utils/async_state.dart';
+import '../utils/process_messages.dart';
 
 // 进程管理器状态管理
+//
+// 代码审查改进（对照 docs/code_review/standard.md）：
+// - §1 依赖注入：服务通过构造函数注入（默认取既有单例），移除类内硬编码依赖，便于测试。
+// - §5 状态形状：用 AsyncState 密封类统一管理加载/数据/错误，替代散落的 _isLoading/_errorMessage 布尔标志。
+// - §11 文案集中：错误提示统一引用 ProcessMessages，消除硬编码中文串。
+// UI（process_manager_screen.dart）仅消费 isLoading / errorMessage / isAnalyzing 等 getter，保持兼容。
 class ProcessManagerProvider extends ChangeNotifier {
-  final ProcessManagerService _service = ProcessManagerService();
-  final ProcessAnalyzerService _analyzer = ProcessAnalyzerService.instance;
-  final LogManager _logManager = LogManager();
+  ProcessManagerProvider({
+    ProcessManagerService? service,
+    ProcessAnalyzerService? analyzer,
+    LogManager? logManager,
+  })  : _service = service ?? ProcessManagerService(),
+        _analyzer = analyzer ?? ProcessAnalyzerService.instance,
+        _logManager = logManager ?? LogManager();
+
+  final ProcessManagerService _service;
+  final ProcessAnalyzerService _analyzer;
+  final LogManager _logManager;
+
   // 进程列表
   List<ProcessInfo> _processes = [];
   // 过滤后的进程列表
   List<ProcessInfo> _filteredProcesses = [];
-  bool _isLoading = false;
-  // 错误信息
-  String? _errorMessage;
+
+  // §5 用密封状态类统一管理加载/数据/错误，替代原 _isLoading + _errorMessage 散落标志
+  AsyncState<List<ProcessInfo>> _loadState =
+      const AsyncState<List<ProcessInfo>>.initial();
+  // 变更类操作（终止/暂停/恢复/优先级）的错误文案，与加载态错误合并后对外暴露
+  String? _mutationError;
+
   String _searchKeyword = '';
   // 排序类型
   ProcessSortType _sortType = ProcessSortType.cpuUsage;
@@ -31,10 +52,13 @@ class ProcessManagerProvider extends ChangeNotifier {
 
   // 获取进程列表
   List<ProcessInfo> get processes => _filteredProcesses;
-  bool get isLoading => _isLoading;
 
-  // 获取错误信息
-  String get errorMessage => _errorMessage ?? '';
+  // §5 加载态派生自 AsyncState，UI 无需改动
+  bool get isLoading => _loadState.isLoading;
+
+  // 获取错误信息（合并加载态与变更操作错误，保持原「最后错误」语义）
+  String get errorMessage => _loadState.errorMessage ?? _mutationError ?? '';
+
   String get searchKeyword => _searchKeyword;
 
   // 获取排序类型
@@ -52,24 +76,20 @@ class ProcessManagerProvider extends ChangeNotifier {
 
   // 加载进程
   Future<void> loadProcesses() async {
-    _isLoading = true;
-    _errorMessage = null;
+    _loadState = const AsyncState.loading();
+    _mutationError = null;
     notifyListeners();
     try {
       _processes = await _service.getProcesses();
       _updateFilteredProcesses();
       _calculateResourceStats();
+      _loadState = AsyncState.data(_processes);
     } catch (e, stackTrace) {
-      _errorMessage = '加载进程失败';
+      _loadState = const AsyncState.error(ProcessMessages.loadProcessFailed);
       _processes = [];
       _filteredProcesses = [];
-      unawaited(_logManager.logError(
-        'loadProcesses failed',
-        'ProcessManagerProvider',
-        stackTrace,
-      ));
+      _logOpError('loadProcesses failed', stackTrace);
     } finally {
-      _isLoading = false;
       notifyListeners();
     }
   }
@@ -97,9 +117,7 @@ class ProcessManagerProvider extends ChangeNotifier {
     _filteredProcesses = _processes.where((process) {
       final matchesSearch = _searchKeyword.isEmpty ||
           process.name.toLowerCase().contains(_searchKeyword.toLowerCase()) ||
-          process.username
-              .toLowerCase()
-              .contains(_searchKeyword.toLowerCase()) ||
+          process.username.toLowerCase().contains(_searchKeyword.toLowerCase()) ||
           process.description
               .toLowerCase()
               .contains(_searchKeyword.toLowerCase());
@@ -170,12 +188,8 @@ class ProcessManagerProvider extends ChangeNotifier {
       }
       return result;
     } catch (e, stackTrace) {
-      _errorMessage = '终止进程失败';
-      unawaited(_logManager.logError(
-        'terminateProcess failed',
-        'ProcessManagerProvider',
-        stackTrace,
-      ));
+      _mutationError = ProcessMessages.terminateProcessFailed;
+      _logOpError('terminateProcess failed', stackTrace);
       notifyListeners();
       return false;
     }
@@ -189,12 +203,8 @@ class ProcessManagerProvider extends ChangeNotifier {
       }
       return result;
     } catch (e, stackTrace) {
-      _errorMessage = '设置进程优先级失败';
-      unawaited(_logManager.logError(
-        'setProcessPriority failed',
-        'ProcessManagerProvider',
-        stackTrace,
-      ));
+      _mutationError = ProcessMessages.setPriorityFailed;
+      _logOpError('setProcessPriority failed', stackTrace);
       notifyListeners();
       return false;
     }
@@ -209,12 +219,8 @@ class ProcessManagerProvider extends ChangeNotifier {
       }
       return result;
     } catch (e, stackTrace) {
-      _errorMessage = '暂停进程失败';
-      unawaited(_logManager.logError(
-        'suspendProcess failed',
-        'ProcessManagerProvider',
-        stackTrace,
-      ));
+      _mutationError = ProcessMessages.suspendFailed;
+      _logOpError('suspendProcess failed', stackTrace);
       notifyListeners();
       return false;
     }
@@ -229,12 +235,8 @@ class ProcessManagerProvider extends ChangeNotifier {
       }
       return result;
     } catch (e, stackTrace) {
-      _errorMessage = '恢复进程失败';
-      unawaited(_logManager.logError(
-        'resumeProcess failed',
-        'ProcessManagerProvider',
-        stackTrace,
-      ));
+      _mutationError = ProcessMessages.resumeFailed;
+      _logOpError('resumeProcess failed', stackTrace);
       notifyListeners();
       return false;
     }
@@ -253,7 +255,7 @@ class ProcessManagerProvider extends ChangeNotifier {
   // 分析指定进程并填充风险详情（Requirement: 进程详情与优先级、进程风险分析）
   Future<void> analyzeProcess(int pid) async {
     _isAnalyzing = true;
-    _errorMessage = null;
+    _mutationError = null;
     notifyListeners();
     try {
       final detail = await _analyzer.getProcessDetail(pid);
@@ -270,18 +272,19 @@ class ProcessManagerProvider extends ChangeNotifier {
         _processDetail = null;
       }
     } catch (e, stackTrace) {
-      _errorMessage = '分析进程失败';
+      _mutationError = ProcessMessages.analyzeFailed;
       // 失败时清空陈旧详情，避免界面显示上一次成功分析的残留数据
       _processDetail = null;
-      unawaited(_logManager.logError(
-        'analyzeProcess failed',
-        'ProcessManagerProvider',
-        stackTrace,
-      ));
+      _logOpError('analyzeProcess failed', stackTrace);
     } finally {
       _isAnalyzing = false;
       notifyListeners();
     }
+  }
+
+  // §9 错误日志集中：统一记录操作失败日志（SEC-009 由 LogManager 内部脱敏）
+  void _logOpError(String label, StackTrace stackTrace) {
+    unawaited(_logManager.logError(label, 'ProcessManagerProvider', stackTrace));
   }
 }
 

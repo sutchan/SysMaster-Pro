@@ -1,4 +1,4 @@
-// lib/screens/system_info_parts.dart v1.8.19
+// lib/screens/system_info_parts.dart v1.8.30
 // 系统信息 screen 的子卡片与信息网格部件（从 system_info_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import '../models/system_info.dart';
@@ -196,7 +196,7 @@ class SystemInfoDiskCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return SysCard(
       title: '磁盘',
-      icon: const Icon(Icons.hard_drive),
+      icon: const Icon(Icons.storage),
       child: Column(
         children: disks
             .map((d) => Padding(

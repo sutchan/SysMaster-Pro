@@ -236,7 +236,19 @@
 
 /* screen fade on switch */
 .screen { display: none; }
-.screen.active { display: block; animation: fade-in .4s ease-out both; }
+.screen.active { display: block; }
+/* 屏幕切换：直接子元素错峰滑入（带动效）；reduced-motion 由全局规则关闭 */
+.screen.active > * { animation: screen-rise .42s cubic-bezier(.22,.61,.36,1) both; }
+.screen.active > *:nth-child(1) { animation-delay: 0ms; }
+.screen.active > *:nth-child(2) { animation-delay: 55ms; }
+.screen.active > *:nth-child(3) { animation-delay: 110ms; }
+.screen.active > *:nth-child(4) { animation-delay: 165ms; }
+.screen.active > *:nth-child(5) { animation-delay: 220ms; }
+.screen.active > *:nth-child(6) { animation-delay: 275ms; }
+.screen.active > *:nth-child(n+7) { animation-delay: 320ms; }
+@keyframes screen-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+/* 关键帧补全：原 fade-in 被模态/下拉/Toast 等十余处引用却从未定义，导致入场动画全部失效 */
+@keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* 窄屏（<768px）：导航面板自动收起为图标 Rail，不再抽屉/汉堡 */
 @media (max-width: 768px) {
@@ -274,6 +286,21 @@
     animation-duration: .001ms !important; animation-iteration-count: 1 !important;
     transition-duration: .001ms !important; scroll-behavior: auto !important;
   }
+}
+
+/* 移动端导航抽屉（E4）：≤768px 用汉堡 Drawer 替代常驻 icon Rail */
+.nav-backdrop { display: none; position: fixed; inset: 0; z-index: 45; background: rgba(15,23,42,.45); backdrop-filter: blur(2px); }
+.nav-backdrop.show { display: block; }
+@media (max-width: 768px) {
+  .nav-pane {
+    position: fixed; top: var(--titlebar-h); bottom: 0; left: 0; z-index: 46;
+    width: var(--nav-w); max-width: 82vw;
+    transform: translateX(-100%); transition: transform .25s ease;
+    box-shadow: 0 0 40px rgba(0,0,0,.3);
+  }
+  .nav-pane.drawer-open { transform: translateX(0); }
+  .nav-pane .nav-label, .nav-pane .nav-section-title { display: block; }
+  .nav-pane .nav-item { justify-content: flex-start; }
 }
 
 /* 紧凑密度层（v1.8.29）：统一收紧内边距/纵向节奏/栅格间距/卡片内距/标题字号，
