@@ -1,4 +1,4 @@
-﻿// lib/screens/maintenance_task_screen.dart v1.8.30
+﻿// lib/screens/maintenance_task_screen.dart v1.8.31
 // 维护任务 screen：对齐原型「维护任务」侧栏项。复用 MaintenanceTaskService 执行真实只读命令。
 // 子部件见 maintenance_task_parts.dart。
 import 'package:flutter/material.dart';

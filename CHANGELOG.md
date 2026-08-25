@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.31] - 2026-08-25
+
+### 计划/维护/系统信息/组件库 screen 接入 i18n (feat)
+- `app_localizations.dart` 新增 zh/en 键：scheduledTaskDesc/newTaskTitle/taskSchedule/scheduleDaily|Weekly|Monthly|OnLogon/execTime/commandOptional/requiredField/timeFormatError/nextRun/taskEnabled|Disabled/taskSettings/taskCreated/taskEnabledHint|DisabledHint/maintenanceDesc/executingTask/runComplete/lastRun/runSuccess|Fail/maintenanceRunTitle/componentShowcase/periodicScan/createTask/run/duration/cannotReadSystemInfo（其余语言回退 en）
+- 计划任务 screen：标题/描述/新任务对话框/启停提示/创建成功提示全部接入 l10n；维护任务 screen：标题/描述/执行提示/完成提示/结果对话框（耗时/关闭）接入 l10n，并修正 note 时间格式（去除末尾冗余冒号）；系统信息 screen：标题/错误态/重试接入 l10n；组件库 screen：标题接入 l10n
+- 受影响文件头注释同步至 v1.8.31
+
 ## [1.8.30] - 2026-08-25
 
 ### 修复 flutter analyze 编译错误 (fix)
