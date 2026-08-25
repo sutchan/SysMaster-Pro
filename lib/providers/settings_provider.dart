@@ -2,6 +2,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/settings.dart';
 import '../services/service_ports.dart';
+import '../services/system/settings_service.dart'; // SettingsService 具体实现，line 13 默认构造使用
 
 // 设置提供器（代码审查改进 §1：SettingsServicePort 构造函数注入，默认取单例）。
 // 保持零参构造（main.dart 用 SettingsProvider() 创建）与 `settings` getter，UI 无需改动。
@@ -45,10 +46,10 @@ class SettingsProvider extends ChangeNotifier {
     try {
       await saveSettings();
     } on Object catch (e, StackTrace st) {
-      // 保存失败，回滚内存设置并重新通知
+      // 保存失败，回滚内存设置并重新通知（SEC-009：不向调用方暴露原始异常）
       _settings = previous;
       notifyListeners();
-      rethrow;
+      throw Exception('设置保存失败');
     }
   }
 
@@ -62,7 +63,7 @@ class SettingsProvider extends ChangeNotifier {
     } on Object catch (e, StackTrace st) {
       _settings = previous;
       notifyListeners();
-      rethrow;
+      throw Exception('设置重置失败');
     }
   }
 }

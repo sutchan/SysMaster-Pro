@@ -29,19 +29,6 @@ List<StartupApp> parseStartupItems(String output, String registryHive) {
   return items;
 }
 
-// 根据视觉效果级别计算 reg 的 VisualFXSetting 值
-int visualFxSettingValue(VisualEffectsLevel level) {
-  switch (level) {
-    case VisualEffectsLevel.full:
-      return 1; // Let Windows choose
-    case VisualEffectsLevel.basic:
-    case VisualEffectsLevel.minimal:
-      return 2; // Adjust for best performance
-    case VisualEffectsLevel.off:
-      return 3; // Custom
-  }
-}
-
 // 解析 powercfg /list 输出为电源计划列表
 List<PowerPlan> parsePowerPlans(String output) {
   final plans = <PowerPlan>[];

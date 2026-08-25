@@ -415,7 +415,7 @@ class SystemOptimizer {
           'Failed to apply optimization suggestion: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '优化应用失败: ${e.toString()}',
+        message: '优化应用失败，详情见日志',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -467,7 +467,7 @@ class SystemOptimizer {
           'Failed to optimize startup items: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '启动项优化失败: $e',
+        message: '启动项优化失败，详情见日志',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -495,7 +495,7 @@ class SystemOptimizer {
           'Failed to clean memory: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '内存清理错误: $e',
+        message: '内存清理失败，详情见日志',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -531,7 +531,7 @@ class SystemOptimizer {
           'Failed to clean system junk: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '系统清理错误: $e',
+        message: '系统清理失败，详情见日志',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,
@@ -568,7 +568,7 @@ class SystemOptimizer {
           'Failed to adjust visual effects: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
-        message: '视觉效果调整错误: $e',
+        message: '视觉效果调整失败，详情见日志',
         optimizedCount: 0,
         beforeScore: 80,
         afterScore: 80,

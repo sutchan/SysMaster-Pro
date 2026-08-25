@@ -123,17 +123,20 @@ class LogManager {
   ]) async {
     if (!_shouldLog(level)) return;
 
-    // 检查消息是否包含敏感模式（SEC-009）
-    if (ErrorMessageSanitizer.containsSensitivePattern(message)) {
-      message = 'Sensitive information detected and redacted';
-    }
+    // SEC-009 根因修复：写入日志前对 message 与 stackTrace 统一脱敏，
+    // 覆盖用户路径（如 C:\Users\name）、PID、敏感串——无论是否命中关键词。
+    // includeDetails:true 保留脱敏后的细节文本（路径/用户名已被替换为"系统路径"）。
+    message = ErrorMessageSanitizer.sanitize(message, includeDetails: true);
+    final String? sanitizedStackTrace = stackTrace == null
+        ? null
+        : ErrorMessageSanitizer.sanitize(stackTrace.toString(), includeDetails: true);
 
     final entry = LogEntry(
       timestamp: DateTime.now(),
       level: level,
       tag: tag,
       message: message,
-      stackTrace: stackTrace?.toString(),
+      stackTrace: sanitizedStackTrace,
     );
 
     _logEntries.add(entry);

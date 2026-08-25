@@ -39,15 +39,15 @@ class SystemCleanerOptimizer {
               cleanedCount++;
               cleanedSize += fileStat.size;
             } else {
-              errors.add('Failed to delete ${file.path}: send to recycle bin failed');
+              errors.add('无法删除文件（回收站发送失败）');
               await _logManager.logWarning(
-                  'Failed to send to recycle bin: ${file.path}', 'SystemCleanerOptimizer');
+                  'Failed to send to recycle bin', 'SystemCleanerOptimizer');
             }
           }
         } on Object catch (e, StackTrace st) {
-          errors.add('Failed to delete ${file.path}: $e');
+          errors.add('无法删除文件');
           await _logManager.logError(
-              'Failed to delete ${file.path}: $e', 'SystemCleanerOptimizer');
+              'Failed to delete file', 'SystemCleanerOptimizer');
         }
       }
 
@@ -195,7 +195,7 @@ class SystemCleanerOptimizer {
           'Failed to optimize system: $e', 'SystemCleanerOptimizer');
       return OptimizationResult(
         success: false,
-        message: '系统优化失败: $e',
+        message: '系统优化失败，详情见日志',
         optimizedCount: completedOptimizations.length,
         beforeScore: 70,
         afterScore: 70,

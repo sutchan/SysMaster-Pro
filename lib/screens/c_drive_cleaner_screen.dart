@@ -100,7 +100,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       });
     } on Object catch (e, StackTrace st) {
       if (!mounted) return;
-      SysToast.show(context, l10n.scanCDriveFailed(e.toString()), type: SysToastType.error);
+      SysToast.show(context, l10n.scanCDriveFailed('详情见日志'), type: SysToastType.error);
     } finally {
       _scanProgressTimer?.cancel();
       _scanProgressTimer = null;
@@ -164,7 +164,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
           type: SysToastType.success);
     } on Object catch (e, StackTrace st) {
       if (!mounted) return;
-      SysToast.show(context, l10n.cleanupFailed(e.toString()), type: SysToastType.error);
+      SysToast.show(context, l10n.cleanupFailed('详情见日志'), type: SysToastType.error);
     } finally {
       if (mounted) {
         setState(() {

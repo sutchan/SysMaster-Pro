@@ -63,7 +63,7 @@ class CommandExecutor {
       return CommandResult(
         exitCode: -1,
         stdout: '',
-        stderr: e.toString(),
+        stderr: 'command execution failed',
       );
     }
   }

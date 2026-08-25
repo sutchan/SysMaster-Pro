@@ -43,7 +43,7 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
     } on Object catch (e, StackTrace st) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = '操作失败，详情见日志';
           _loading = false;
         });
       }

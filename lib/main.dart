@@ -5,6 +5,7 @@ import 'providers/startup_manager_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/performance_monitor_provider.dart';
 import 'providers/performance_optimizer_provider.dart';
+import 'providers/process_manager_provider.dart';
 import 'modules/log_manager.dart';
 import 'services/system/performance_optimization_service.dart';
 import 'screens/about_screen.dart';
@@ -51,6 +52,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ChangeNotifierProvider(create: (_) => PerformanceMonitorProvider()),
         ChangeNotifierProvider(create: (_) => PerformanceOptimizerProvider()),
+        ChangeNotifierProvider(create: (_) => ProcessManagerProvider()),
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {

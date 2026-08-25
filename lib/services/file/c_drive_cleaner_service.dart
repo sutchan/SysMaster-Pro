@@ -384,7 +384,7 @@ class CDriveCleanerService {
                   totalFilesCleaned++;
                   totalFreedSpace += fileStat.size;
                 } else {
-                  errors.add('Failed to move duplicate file to recycle bin: ${file.path}');
+                  errors.add('无法移动重复文件到回收站');
                   totalFailed++;
                 }
               }

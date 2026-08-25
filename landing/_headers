@@ -1,0 +1,20 @@
+# EdgeOne Pages 部署响应头配置（Netlify 风格 _headers）
+# 参考：https://cloud.tencent.com/document/product/1552
+# 说明：落地页为纯静态、图标内联 SVG、仅一个外链 app.js（defer），
+# 无内联危险脚本，故 CSP 可较严格。
+
+# HTML 不缓存（每次拉最新入口）
+/index.html
+  Cache-Control: no-cache
+
+# JS / CSS 设短缓存（发版后最长 1h 生效；如需强制即时更新，请在引用处加 ?v= 查询参数）
+/app.js
+/styles.css
+  Cache-Control: public, max-age=3600
+
+# 全局安全响应头
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;

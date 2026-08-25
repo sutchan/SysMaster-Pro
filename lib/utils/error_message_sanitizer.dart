@@ -8,8 +8,11 @@ class ErrorMessageSanitizer {
     var sanitized = message.replaceAll(RegExp(r'进程 ID[:\s]*\d+'), '指定进程');
     sanitized = sanitized.replaceAll(RegExp(r'pid[:\s]*\d+', caseSensitive: false), '指定进程');
 
-    // 移除文件路径中的敏感信息
-    sanitized = sanitized.replaceAll(RegExp(r'[A-Za-z]:\\[^\\]+\\[^\\]+\\[^\\]+'), '系统路径');
+    // 移除文件路径中的敏感信息（覆盖 C:\Users\name 等两段及以上路径，含栈帧中的绝对路径）
+    sanitized = sanitized.replaceAll(
+      RegExp(r'[A-Za-z]:\\(?:[^\\\s"\'<>|]+\\)*[^\\\s"\'<>|]*'),
+      '系统路径',
+    );
 
     // 如果不包含详情，只返回通用错误信息
     if (!includeDetails) {

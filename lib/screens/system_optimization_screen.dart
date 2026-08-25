@@ -44,7 +44,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
     } on Object catch (e, StackTrace st) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = '操作失败，详情见日志';
           _loading = false;
         });
       }
@@ -70,7 +70,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
     } on Object catch (e, StackTrace st) {
       if (mounted) {
         setState(() => _optimizing = false);
-        SysToast.show(context, e.toString(), type: SysToastType.error);
+        SysToast.show(context, '操作失败，详情见日志', type: SysToastType.error);
       }
     }
   }
@@ -89,7 +89,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
     } on Object catch (e, StackTrace st) {
       if (mounted) {
         setState(() => _optimizing = false);
-        SysToast.show(context, e.toString(), type: SysToastType.error);
+        SysToast.show(context, '操作失败，详情见日志', type: SysToastType.error);
       }
     }
   }
