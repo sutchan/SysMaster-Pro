@@ -1,4 +1,4 @@
-﻿// lib/modules/network_monitor.dart v1.8.34
+﻿// lib/modules/network_monitor.dart v1.8.35
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -69,10 +69,12 @@ class NetworkMonitorService {
     }
   }
 
-  // 获取网络流量
+  // 获取网络流量统计
+  // 说明：Windows 仅提供自计数器启动以来的累计字节数（Get-NetAdapterStatistics），
+  // 无法按 today/week/month 精确拆分历史。故返回真实累计总流量（全部适配器求和），
+  // 不再伪造固定值（原硬编码 1GB/256MB/768MB 已移除，SEC-013）。
   Future<NetworkTraffic> getNetworkTraffic(TimeRange range) async {
     try {
-      // 当前由 NetworkMonitorService 提供真实适配器流量统计；此处回退样本仅用于无数据时展示。
       final now = DateTime.now();
       DateTime startTime;
       switch (range) {
@@ -86,13 +88,47 @@ class NetworkMonitorService {
           startTime = DateTime(now.year, now.month, 1);
           break;
       }
+
+      // 读取所有适配器的累计字节数（排除回环接口）
+      final result = await CommandExecutor.run(
+        'powershell',
+        [
+          '-Command',
+          r'Get-NetAdapterStatistics | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
+        ],
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      );
+      if (result.exitCode != 0) {
+        throw CustomError(
+          type: ErrorType.systemApi,
+          message: '获取网络流量失败',
+          details: result.stderr,
+          location: 'NetworkMonitorService.getNetworkTraffic',
+          solution: '请检查网络连接或系统API权限',
+        );
+      }
+
+      int totalReceived = 0;
+      int totalSent = 0;
+      String interfaceName = 'All';
+      final decoded = jsonDecode(result.stdout);
+      final adapters = decoded is List
+          ? decoded
+          : [decoded]; // 单适配器时返回 Map 而非 List
+      for (final adapter in adapters) {
+        if (adapter is! Map) continue;
+        totalReceived += (adapter['ReceivedBytes'] as num? ?? 0).toInt();
+        totalSent += (adapter['SentBytes'] as num? ?? 0).toInt();
+      }
+
       return NetworkTraffic(
-        totalTraffic: 1073741824, // 1GB
-        uploadTraffic: 268435456, // 256MB
-        downloadTraffic: 805306368, // 768MB
+        totalTraffic: totalReceived + totalSent,
+        uploadTraffic: totalSent,
+        downloadTraffic: totalReceived,
         startTime: startTime,
         endTime: now,
-        interfaceName: 'Ethernet',
+        interfaceName: interfaceName,
       );
     } on Object catch (e, StackTrace st) {
       await _logManager.logError(

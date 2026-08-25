@@ -1,4 +1,4 @@
-﻿// lib/models/disk_info.dart v1.8.6
+﻿// lib/models/disk_info.dart v1.8.35
 
 // 磁盘基本信息类
 class DiskInfo {
@@ -72,44 +72,6 @@ class DiskPerformanceInfo {
     required this.avgReadLatency,
     required this.avgWriteLatency,
   });
-}
-
-// 磁盘分区信息类
-class DiskPartition {
-  // 驱动器盘符
-  final String driveLetter;
-  // 分区名称
-  final String volumeName;
-  // 文件系统类型
-  final String fileSystem;
-  // 总容量(字节)
-  final int totalSize;
-  // 已使用容量(字节)
-  final int usedSize;
-  // 可用空间(字节)
-  final int freeSize;
-  // 分区类型
-  final PartitionType type;
-
-  DiskPartition({
-    required this.driveLetter,
-    required this.volumeName,
-    required this.fileSystem,
-    required this.totalSize,
-    required this.usedSize,
-    required this.freeSize,
-    required this.type,
-  });
-}
-
-// 分区类型枚举
-enum PartitionType {
-  primary, // 主分区
-  extended, // 扩展分区
-  logical, // 逻辑分区
-  recovery, // 恢复分区
-  system, // 系统分区
-  unknown, // 未知类型
 }
 
 // 大文件信息类

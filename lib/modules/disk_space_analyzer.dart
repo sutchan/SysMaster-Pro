@@ -1,4 +1,4 @@
-﻿// lib/modules/disk_space_analyzer.dart v1.8.3
+﻿// lib/modules/disk_space_analyzer.dart v1.8.35
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
@@ -96,31 +96,6 @@ class DiskSpaceAnalyzer {
     } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError(
           'Failed to get disk information: $e', 'DiskSpaceAnalyzer', stackTrace);
-      return [];
-    }
-  }
-
-  // Get disk partitions for a specific drive
-  Future<List<DiskPartition>> getDiskPartitions(String driveLetter) async {
-    await _logManager.logInfo(
-        'Getting disk partitions for $driveLetter...', 'DiskSpaceAnalyzer');
-    try {
-      // This is a simplified implementation
-      // In a real application, you would use Windows API calls to get actual partitions
-      return [
-        DiskPartition(
-          driveLetter: driveLetter,
-          volumeName: 'System',
-          fileSystem: 'NTFS',
-          totalSize: 1000000000000, // 1TB
-          usedSize: 500000000000, // 500GB
-          freeSize: 500000000000, // 500GB
-          type: PartitionType.primary,
-        ),
-      ];
-    } on Object catch (e, StackTrace st) {
-      await _logManager.logError(
-          'Failed to get disk partitions: $e', 'DiskSpaceAnalyzer');
       return [];
     }
   }

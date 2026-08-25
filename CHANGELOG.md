@@ -2,6 +2,19 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.35] - 2026-08-25
+
+### 清理 (chore)
+- 删除根目录历史改写 filter-branch 过程产生的 22 个临时脚本(.cjs/.ps1)、二进制快照(.bin)与流程输出(.txt)
+- 剩余 2 个被进程占用无法删除的 txt 已被 .gitignore 通配规则(*.txt)忽略，不再污染 git 状态
+- 对 lib/ 全面核查：main.dart 注册全部 16 个 screen 无孤儿代码；system_cleaner*.dart 聚合门面加子模块、performance_data_fetchers.dart barrel 导出、*_messages.dart 被 providers 引用，结构完整，未发现明显死代码
+
+## [1.8.35] - 2026-08-25
+
+### 修复 (fix)
+- 移除网络流量统计硬编码假数据（SEC-013）：`network_monitor.getNetworkTraffic` 原无条件返回 1GB/256MB/768MB；改为基于 `Get-NetAdapterStatistics` 真实累计字节（全部适配器求和），正确处理单适配器 JSON 非数组场景
+- 删除死代码假数据：`disk_space_analyzer.getDiskPartitions`（硬编码 1TB 分区）及未使用的 `DiskPartition` 模型与 `PartitionType` 枚举（无任何调用方）
+
 ## [1.8.34] - 2026-08-25
 
 ### 修复 (fix)
