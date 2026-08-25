@@ -1,4 +1,4 @@
-﻿// lib/providers/performance_optimizer_provider.dart v1.6.4
+// lib/providers/performance_optimizer_provider.dart v1.6.4
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -175,7 +175,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('Performance statistics updated successfully',
           'PerformanceOptimizerProvider');
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(PerformanceMessages.loadStatsFailed,
           'PerformanceOptimizerProvider');
     }
@@ -283,7 +283,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       // 重新生成优化建议
       _generateOptimizationSuggestions();
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           PerformanceMessages.executeActionFailed,
           'PerformanceOptimizerProvider');
@@ -324,7 +324,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('Memory cleanup completed successfully',
           'PerformanceOptimizerProvider');
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           PerformanceMessages.cleanupMemoryFailed, 'PerformanceOptimizerProvider');
 
@@ -374,7 +374,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('System optimization completed successfully',
           'PerformanceOptimizerProvider');
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           PerformanceMessages.optimizeSystemFailed, 'PerformanceOptimizerProvider');
 

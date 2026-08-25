@@ -1,4 +1,4 @@
-﻿// lib/screens/disk_management_screen.dart v1.8.34 (shadcn/ui)
+// lib/screens/disk_management_screen.dart v1.8.34 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/models/disk_info.dart';
@@ -40,7 +40,7 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
           _loading = false;
         });
       }
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';

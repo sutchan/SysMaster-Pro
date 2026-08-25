@@ -1,4 +1,4 @@
-﻿// lib/modules/system_cleaner_scanners.dart v1.6.3
+// lib/modules/system_cleaner_scanners.dart v1.6.3
 
 import 'dart:async';
 import 'dart:io';
@@ -50,7 +50,7 @@ class SystemCleanerScanners {
       await _logManager.logInfo(
           'Scanned ${files.length} $type files', 'SystemCleanerScanners');
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan $type files: $e', 'SystemCleanerScanners');
       return [];
@@ -77,7 +77,7 @@ class SystemCleanerScanners {
                 type: JunkType.temporaryFiles,
                 lastModified: fileStat.modified,
               ));
-            } on Object catch (e, StackTrace st) {
+            } on Object catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -85,7 +85,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan Windows temp files: $e', 'SystemCleanerScanners');
       return [];
@@ -116,7 +116,7 @@ class SystemCleanerScanners {
                   type: JunkType.cacheFiles,
                   lastModified: fileStat.modified,
                 ));
-              } on Object catch (e, StackTrace st) {
+              } on Object catch (e) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -125,7 +125,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan cache files: $e', 'SystemCleanerScanners');
       return [];
@@ -156,7 +156,7 @@ class SystemCleanerScanners {
                   type: JunkType.logFiles,
                   lastModified: fileStat.modified,
                 ));
-              } on Object catch (e, StackTrace st) {
+              } on Object catch (e) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -165,7 +165,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan log files: $e', 'SystemCleanerScanners');
       return [];
@@ -197,7 +197,7 @@ class SystemCleanerScanners {
                   type: JunkType.browserCache,
                   lastModified: fileStat.modified,
                 ));
-              } on Object catch (e, StackTrace st) {
+              } on Object catch (e) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -206,7 +206,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan browser cache: $e', 'SystemCleanerScanners');
       return [];
@@ -233,7 +233,7 @@ class SystemCleanerScanners {
                 type: JunkType.windowsUpdateTemp,
                 lastModified: fileStat.modified,
               ));
-            } on Object catch (e, StackTrace st) {
+            } on Object catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -241,7 +241,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan Windows update temp files: $e', 'SystemCleanerScanners');
       return [];
@@ -268,7 +268,7 @@ class SystemCleanerScanners {
                 type: JunkType.appTempFiles,
                 lastModified: fileStat.modified,
               ));
-            } on Object catch (e, StackTrace st) {
+            } on Object catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -276,7 +276,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan app temp files: $e', 'SystemCleanerScanners');
       return [];
@@ -303,7 +303,7 @@ class SystemCleanerScanners {
                 type: JunkType.diagnosticLogs,
                 lastModified: fileStat.modified,
               ));
-            } on Object catch (e, StackTrace st) {
+            } on Object catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -311,7 +311,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan diagnostic logs: $e', 'SystemCleanerScanners');
       return [];
@@ -338,7 +338,7 @@ class SystemCleanerScanners {
                 type: JunkType.eventLogs,
                 lastModified: fileStat.modified,
               ));
-            } on Object catch (e, StackTrace st) {
+            } on Object catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -346,7 +346,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan event logs: $e', 'SystemCleanerScanners');
       return [];
@@ -376,7 +376,7 @@ class SystemCleanerScanners {
                   lastModified: fileStat.modified,
                 ));
               }
-            } on Object catch (e, StackTrace st) {
+            } on Object catch (e) {
               // 跳过无法访问的文件
               continue;
             }
@@ -384,7 +384,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to scan download cache: $e', 'SystemCleanerScanners');
       return [];

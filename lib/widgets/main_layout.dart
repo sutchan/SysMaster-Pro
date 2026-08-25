@@ -1,4 +1,4 @@
-﻿// lib/widgets/main_layout.dart v1.8.30
+// lib/widgets/main_layout.dart v1.8.30
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';

@@ -1,4 +1,4 @@
-﻿# SysMaster-Pro User Guide
+# SysMaster-Pro User Guide
 
 **Document Version**: 1.7.2
 **Update Date**: 2026-08-19

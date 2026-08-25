@@ -1,4 +1,4 @@
-﻿// lib/screens/memory_optimizer_screen.dart v1.7.1
+// lib/screens/memory_optimizer_screen.dart v1.7.1
 
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
@@ -39,7 +39,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           _loading = false;
         });
       }
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';

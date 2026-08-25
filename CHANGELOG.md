@@ -2,6 +2,25 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.37] - 2026-08-25
+
+### 编码规范 (chore)
+- 批量去除 90 个非 C++ 文本文件（93 个 Dart 源文件、文档 .md、配置 .yaml/.json/.arb/.html/.css 等）的 UTF-8 BOM，统一为无 BOM UTF-8
+- 保留 `windows/runner/*.cpp/.h` 共 11 个文件的 UTF-8 BOM：MSVC 需 BOM 才能正确识别 UTF-8 源文件中的中文注释，去除反而会导致编译期乱码/错误
+- 经 UTF-8 解码校验，项目所有文本文件均无实际乱码（无 GBK 误存、无双重编码 Mojibake）；BOM 为唯一潜在解析隐患，已消除
+- 校验所有 .arb/.json 文件仍可被正确解析（0 错误）
+
+## [1.8.36] - 2026-08-25
+
+### 修复 (fix)
+- 修复 `flutter analyze` 大量错误：`analysis_options.yaml` 的 `strict-*` 选项原置于 `analyzer` 顶层（非法位置），导致 analyzer 行为异常并误报数百处合法 `on Object catch (e, StackTrace st)` 为 `catch_syntax_extra_parameters`；移至 `analyzer.language` 子键后消除
+- 修复 `scheduled_task_screen` 未定义 `l10n` 引用（在 `_toggle`/`_create` 方法内通过 `AppLocalizations.of(context)` 获取）
+- 修复 `system_info_screen` 使用未定义的 `l10n.retry`，改用已存在的 `l10n.refresh`
+- `pubspec.yaml` 补充 `c_drive_analyzer` 实际使用的 `crypto` 依赖，消除 `depend_on_referenced_packages`
+- 批量消除 `unused_catch_stack`：移除 37 个文件中未使用的 catch 第二参数 `StackTrace st`
+- 消除单点 lint：`deprecated_member_use`(value→initialValue)、`use_colored_box`、`prefer_interpolation_to_compose_strings`、`sort_child_properties_last`、`use_build_context_synchronously`、`unnecessary_to_list_in_spreads`、`avoid_annotating_with_dynamic`(dynamic→FileSystemEntity)、`unnecessary_string_escapes`(路径反斜杠→斜杠)
+- 为 `performance_monitor`/`startup_manager` 接口实现方法补 `@override` 注解
+
 ## [1.8.35] - 2026-08-25
 
 ### 清理 (chore)

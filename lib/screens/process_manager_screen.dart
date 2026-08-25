@@ -1,4 +1,4 @@
-﻿// lib/screens/process_manager_screen.dart v1.8.30 (shadcn/ui)
+// lib/screens/process_manager_screen.dart v1.8.36 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -73,6 +73,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       destructive: true,
     );
     if (confirmed != true) return;
+    if (!mounted) return;
     final provider =
         Provider.of<ProcessManagerProvider>(context, listen: false);
     final ok = await provider.terminateProcess(p.pid, true);
@@ -455,7 +456,6 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                           style: const TextStyle(fontSize: 12),
                         ),
                       ))
-                  .toList(),
             ],
           ],
         ),

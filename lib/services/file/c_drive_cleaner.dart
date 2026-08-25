@@ -1,4 +1,4 @@
-﻿// lib/services/file/c_drive_cleaner.dart v1.8.5
+// lib/services/file/c_drive_cleaner.dart v1.8.36
 
 import 'dart:async';
 import 'dart:io';
@@ -212,7 +212,7 @@ class CDriveCleaner {
   }
 
   // 删除文件
-  Future<Map<String, dynamic>> _deleteFile(dynamic file, List<String> errors) async {
+  Future<Map<String, dynamic>> _deleteFile(FileSystemEntity file, List<String> errors) async {
     int count = 0;
     int size = 0;
     try {

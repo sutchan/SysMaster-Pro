@@ -1,4 +1,4 @@
-﻿// lib/modules/system_info_monitor.dart v1.6.3
+// lib/modules/system_info_monitor.dart v1.6.3
 import 'dart:async';
 import '../models/system_info.dart';
 import '../modules/log_manager.dart';
@@ -51,7 +51,7 @@ class SystemInfoMonitor {
         cpuTemperature: cpuTemperature,
         timestamp: DateTime.now(),
       ));
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError('Failed to update monitor data: $e', 'SystemInfoMonitor');
     }
   }
@@ -94,7 +94,7 @@ class SystemInfoMonitor {
         performanceScore: performanceScore,
         healthSuggestions: healthSuggestions,
       );
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError('Failed to get system health status: $e', 'SystemInfoMonitor');
       return SystemHealthStatus(
         cpuStatus: 'normal', memoryStatus: 'normal', diskStatus: 'normal',

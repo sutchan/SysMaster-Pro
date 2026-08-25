@@ -62,7 +62,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         }
       }
     }
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get CPU data using PowerShell: $e', 'PerformanceMonitor');
     try {
       final result = await CommandExecutor.run(
@@ -96,7 +96,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         frequency = double.tryParse(currentFreqMatch.group(1) ?? '0') ?? 0.0;
       }
     }
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get CPU frequency: $e', 'PerformanceMonitor');
   }
 
@@ -115,7 +115,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         temperature = (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
       }
     }
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     // 忽略温度获取错误
   }
 

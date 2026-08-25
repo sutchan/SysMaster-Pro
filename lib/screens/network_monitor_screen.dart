@@ -1,4 +1,4 @@
-﻿// lib/screens/network_monitor_screen.dart v1.7.1
+// lib/screens/network_monitor_screen.dart v1.7.1
 
 import 'package:flutter/material.dart';
 import '../models/network_monitor.dart';
@@ -48,7 +48,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
           _loading = false;
         });
       }
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';

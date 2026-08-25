@@ -1,4 +1,4 @@
-﻿// lib/services/system/performance_optimization_service.dart v1.6.3
+// lib/services/system/performance_optimization_service.dart v1.6.3
 
 import 'dart:async';
 import '../../models/system_optimization.dart';

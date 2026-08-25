@@ -1,4 +1,4 @@
-﻿// lib/providers/process_manager_provider.dart v1.8.0
+// lib/providers/process_manager_provider.dart v1.8.0
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';

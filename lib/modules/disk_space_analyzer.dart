@@ -1,4 +1,4 @@
-﻿// lib/modules/disk_space_analyzer.dart v1.8.35
+// lib/modules/disk_space_analyzer.dart v1.8.35
 import 'dart:async';
 import 'dart:io';
 import '../models/disk_info.dart';
@@ -124,7 +124,7 @@ class DiskSpaceAnalyzer {
           modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
         ),
       ];
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to get large files: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -163,7 +163,7 @@ class DiskSpaceAnalyzer {
           ),
         ],
       );
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to get directory size: $e', 'DiskSpaceAnalyzer');
       return DirectorySizeInfo(
@@ -204,7 +204,7 @@ class DiskSpaceAnalyzer {
           ],
         ),
       ];
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -243,7 +243,7 @@ class DiskSpaceAnalyzer {
           category: FileTypeCategory.video,
         ),
       ];
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer');
       return [];
@@ -277,7 +277,7 @@ class DiskSpaceAnalyzer {
             'File not found: $filePath', 'DiskSpaceAnalyzer');
         return false;
       }
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to delete file: $e', 'DiskSpaceAnalyzer');
       return false;
@@ -313,7 +313,7 @@ class DiskSpaceAnalyzer {
             'Directory not found: $directoryPath', 'DiskSpaceAnalyzer');
         return false;
       }
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to delete directory: $e', 'DiskSpaceAnalyzer');
       return false;

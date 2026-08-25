@@ -1,4 +1,4 @@
-// lib/screens/system_info_screen.dart v1.8.31
+// lib/screens/system_info_screen.dart v1.8.36
 // 系统信息 screen：对齐原型「系统信息」侧栏项。
 // 复用 SystemInfoMonitor 模块聚合展示 CPU/主板/内存/显卡/磁盘/OS/网络/健康评分。
 // 子卡片与信息网格见 system_info_parts.dart。
@@ -94,7 +94,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                 icon: Icons.error_outline,
                 title: l10n.cannotReadSystemInfo,
                 description: snap.error?.toString() ?? l10n.loadFailed,
-                actionLabel: l10n.retry,
+                actionLabel: l10n.refresh,
                 onAction: () => setState(() => _future = _load()),
               ),
             );

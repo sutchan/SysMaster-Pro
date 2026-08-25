@@ -1,4 +1,4 @@
-﻿// lib/modules/performance_monitor.dart v1.6.3
+// lib/modules/performance_monitor.dart v1.8.36
 import 'dart:async';
 import '../models/performance_data.dart';
 import '../modules/log_manager.dart';
@@ -38,6 +38,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
   // Maximum history length
   static const int _maxHistoryLength = 1000;
   // Initialize the performance monitor
+  @override
   Future<void> initialize({int updateInterval = _defaultUpdateInterval}) async {
     await _logManager.logInfo(
         'Initializing performance monitor...', 'PerformanceMonitor');
@@ -89,7 +90,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
       _gpuDataStream.add(gpuData);
       _gpuHistory.add(gpuData);
       _trimHistory(_gpuHistory);
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to update performance data: $e', 'PerformanceMonitor');
     }
@@ -103,38 +104,48 @@ class PerformanceMonitor implements PerformanceMonitorPort {
   }
 
   // Get CPU data stream
+  @override
   Stream<CpuPerformanceData> get cpuDataStream => _cpuDataStream.stream;
   // Get memory data stream
+  @override
   Stream<MemoryPerformanceData> get memoryDataStream =>
       _memoryDataStream.stream;
   // Get disk data stream
+  @override
   Stream<DiskPerformanceData> get diskDataStream => _diskDataStream.stream;
   // Get network data stream
+  @override
   Stream<NetworkPerformanceData> get networkDataStream =>
       _networkDataStream.stream;
   // Get GPU data stream
+  @override
   Stream<GpuPerformanceData> get gpuDataStream => _gpuDataStream.stream;
   // Get CPU history
+  @override
   List<CpuPerformanceData> getCpuHistory() {
     return List.from(_cpuHistory);
   }
 
   // Get memory history
+  @override
   List<MemoryPerformanceData> getMemoryHistory() {
     return List.from(_memoryHistory);
   }
 
   // Get disk history
+  @override
   List<DiskPerformanceData> getDiskHistory() {
     return List.from(_diskHistory);
   }
 
   // Get network history
+  @override
   List<NetworkPerformanceData> getNetworkHistory() {
     return List.from(_networkHistory);
   }
 
   // Clear performance history
+  @override
   Future<void> clearHistory() async {
     _cpuHistory.clear();
     _memoryHistory.clear();
@@ -153,6 +164,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
   }
 
   // Stop monitoring
+  @override
   Future<void> stopMonitoring() async {
     _updateTimer?.cancel();
     _updateTimer = null;

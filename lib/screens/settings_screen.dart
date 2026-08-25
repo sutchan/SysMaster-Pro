@@ -1,4 +1,4 @@
-﻿// lib/screens/settings_screen.dart v1.8.7
+// lib/screens/settings_screen.dart v1.8.36
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
@@ -45,9 +45,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             width: 240,
             child: Semantics(
               identifier: 'settings_sidebar',
-              child: Container(
+              child: ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              child: ListView(
+                child: ListView(
                 children: [
                   _buildCategoryItem('navigation', 'Navigation', Icons.menu),
                   _buildCategoryItem('appearance', 'Appearance', Icons.color_lens),

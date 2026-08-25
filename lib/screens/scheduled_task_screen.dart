@@ -1,4 +1,4 @@
-﻿// lib/screens/scheduled_task_screen.dart v1.8.31
+// lib/screens/scheduled_task_screen.dart v1.8.36
 // 计划任务 screen：对齐原型「计划任务」侧栏项。复用 ScheduledTaskService（schtasks 集成 + 降级）。
 // 子部件见 scheduled_task_parts.dart。
 import 'package:flutter/material.dart';
@@ -34,6 +34,7 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
   }
 
   Future<void> _toggle(ScheduledTask task, bool enabled) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await _service.setEnabled(task.name, enabled);
     if (!ok && mounted) {
     SysToast.show(context, '${l10n.operationFailed}：${task.name}', type: SysToastType.error);
@@ -44,6 +45,7 @@ class _ScheduledTaskScreenState extends State<ScheduledTaskScreen> {
   }
 
   Future<void> _create() async {
+    final l10n = AppLocalizations.of(context)!;
     final created = await showDialog<bool>(
       context: context,
       builder: (_) => NewScheduledTaskDialog(

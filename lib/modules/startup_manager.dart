@@ -1,4 +1,4 @@
-﻿// lib/modules/startup_manager.dart v1.6.3
+// lib/modules/startup_manager.dart v1.8.36
 import 'dart:async';
 import 'dart:io';
 import '../models/system_optimization.dart' as sys_opt;
@@ -27,6 +27,7 @@ class StartupManager implements StartupManagerPort {
   }
 
   // Get all startup items
+  @override
   Future<List<sys_opt.StartupApp>> getStartupItems() async {
     await _logManager.logInfo('Getting startup items...', 'StartupManager');
     final List<sys_opt.StartupApp> startupItems = [];
@@ -71,7 +72,7 @@ class StartupManager implements StartupManagerPort {
       await _logManager.logInfo(
           'Found ${startupItems.length} startup items', 'StartupManager');
       return startupItems;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to get startup items: $e', 'StartupManager');
       return [];
@@ -107,6 +108,7 @@ class StartupManager implements StartupManagerPort {
   }
 
   // Enable a startup item（将此前禁用的项写回注册表 Run 键）
+  @override
   Future<bool> enableStartupItem(String itemId) async {
     await _logManager.logInfo(
         'Enabling startup item: $itemId', 'StartupManager');
@@ -156,7 +158,7 @@ class StartupManager implements StartupManagerPort {
       await _logManager.logError(
           'Failed to enable startup item: ${result.stderr}', 'StartupManager');
       return false;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to enable startup item: $e', 'StartupManager');
       return false;
@@ -164,6 +166,7 @@ class StartupManager implements StartupManagerPort {
   }
 
   // Disable a startup item
+  @override
   Future<bool> disableStartupItem(String itemId) async {
     await _logManager.logInfo(
         'Disabling startup item: $itemId', 'StartupManager');
@@ -199,7 +202,7 @@ class StartupManager implements StartupManagerPort {
       await _logManager.logError(
           'Failed to disable startup item: ${result.stderr}', 'StartupManager');
       return false;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to disable startup item: $e', 'StartupManager');
       return false;
@@ -241,7 +244,7 @@ class StartupManager implements StartupManagerPort {
       await _logManager.logError(
           'Failed to add startup item: ${result.stderr}', 'StartupManager');
       return false;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to add startup item: $e', 'StartupManager');
       return false;
@@ -276,7 +279,7 @@ class StartupManager implements StartupManagerPort {
         ));
       }
       return impactAnalysis;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to get startup impact analysis: $e', 'StartupManager');
       return [];
@@ -293,7 +296,7 @@ class StartupManager implements StartupManagerPort {
         return (fileStat.size / (1024 * 1024)).ceil();
       }
       return 0;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       return 0;
     }
   }
@@ -342,7 +345,7 @@ class StartupManager implements StartupManagerPort {
         criticalPathTime: const Duration(seconds: 20),
         items: [],
       );
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError(
           'Failed to get startup time statistics: $e', 'StartupManager');
       return StartupTimeStats(

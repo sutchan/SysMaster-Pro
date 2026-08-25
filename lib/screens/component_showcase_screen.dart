@@ -1,4 +1,4 @@
-// lib/screens/component_showcase_screen.dart v1.8.31
+// lib/screens/component_showcase_screen.dart v1.8.36
 // 组件库 screen：对齐原型「组件库」侧栏项，集中展示 SysMaster 现有 shadcn/ui 组件。
 import 'package:flutter/material.dart';
 import '../widgets/sysmaster_widgets.dart';
@@ -90,11 +90,11 @@ class ComponentShowcaseScreen extends StatelessWidget {
             SysCard(
               title: '示例卡片',
               icon: const Icon(Icons.star),
-              child: Text('SysMaster 组件库基于 shadcn/ui 令牌构建，统一由 sysmaster_widgets.dart 导出。',
-                  style: TextStyle(color: extra.mutedForeground)),
               actions: [
                 SysButton(label: '操作', size: SysButtonSize.sm, variant: SysButtonVariant.outline),
               ],
+              child: Text('SysMaster 组件库基于 shadcn/ui 令牌构建，统一由 sysmaster_widgets.dart 导出。',
+                  style: TextStyle(color: extra.mutedForeground)),
             ),
             const SizedBox(height: 24),
             const _SectionTitle('折叠面板'),

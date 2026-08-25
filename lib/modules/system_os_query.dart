@@ -27,7 +27,7 @@ Future<OsInfo> fetchOsInfo(LogManagerErrorSink logError) async {
       productId: osInfo['ProductID'] ?? 'Unknown',
       serialNumber: osInfo['SerialNumber'] ?? 'Unknown',
     );
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get OS info: $e', 'SystemInfoMonitor');
     return OsInfo(
       name: 'Windows',
@@ -73,7 +73,7 @@ Future<List<InstalledProgram>> fetchInstalledPrograms(LogManagerErrorSink logErr
       }
     }
     return programs;
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get installed programs: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -111,7 +111,7 @@ Future<List<SystemService>> fetchSystemServices(LogManagerErrorSink logError) as
       }
     }
     return services;
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get system services: $e', 'SystemInfoMonitor');
     return [];
   }

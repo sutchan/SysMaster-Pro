@@ -59,7 +59,7 @@ Future<List<SystemDiskInfo>> fetchDisksInfo(LogManagerErrorSink logError) async 
       }
     }
     return disks;
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('获取磁盘信息失败: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -86,7 +86,7 @@ Future<MotherboardInfo> fetchMotherboardInfo(LogManagerErrorSink logError) async
       chipset: 'Unknown',
       temperature: motherboardTemperature,
     );
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get motherboard info: $e', 'SystemInfoMonitor');
     return MotherboardInfo(
       model: 'Unknown',
@@ -135,7 +135,7 @@ Future<List<GpuInfo>> fetchGpusInfo(LogManagerErrorSink logError) async {
       }
     }
     return gpus;
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get GPUs info: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -181,7 +181,7 @@ Future<List<NetworkAdapter>> fetchNetworkAdapters(LogManagerErrorSink logError) 
       }
     }
     return adapters;
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get network adapters: $e', 'SystemInfoMonitor');
     return [];
   }

@@ -18,9 +18,12 @@ analyzer:
   # —— 严格 Dart 类型检查（flutter-dart-code-review §2 重点）——
   # 启用后会让「隐式 dynamic / 类型推断失败 / 裸类型」直接报错，是本项目
   # 「代码质量参差」的根因护栏。首次开启会暴露存量问题，属预期。
-  strict-casts: true
-  strict-inference: true
-  strict-raw-types: true
+  # 注意：strict-* 属于 language 子配置，必须置于 analyzer.language 下，
+  # 放在 analyzer 顶层会被视为不支持的选项并导致 analyzer 行为异常。
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
 
   exclude:
     - "lib/generated/**"

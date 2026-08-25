@@ -1,4 +1,4 @@
-﻿// lib/screens/performance_monitor_screen.dart v1.7.1 (shadcn/ui)
+// lib/screens/performance_monitor_screen.dart v1.7.1 (shadcn/ui)
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/performance_data.dart';

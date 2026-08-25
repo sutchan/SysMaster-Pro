@@ -59,7 +59,7 @@ class CommandExecutor {
       );
     } on TimeoutException {
       rethrow;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       return CommandResult(
         exitCode: -1,
         stdout: '',
@@ -122,7 +122,7 @@ if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
       return result.exitCode == 0;
     } on TimeoutException {
       rethrow; // 超时应让调用方感知，不应静默吞掉
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       dev.log(
         'sendToRecycleBin 失败: ${ErrorMessageSanitizer.sanitize(e.toString())}',
         name: 'CommandExecutor',

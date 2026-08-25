@@ -1,4 +1,4 @@
-﻿// lib/providers/startup_manager_provider.dart v1.7.0
+// lib/providers/startup_manager_provider.dart v1.7.0
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/system_optimization.dart' as sys_opt;

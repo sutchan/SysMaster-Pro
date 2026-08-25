@@ -1,4 +1,4 @@
-﻿// lib/main.dart v1.8.21
+// lib/main.dart v1.8.21
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/startup_manager_provider.dart';

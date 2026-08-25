@@ -1,4 +1,4 @@
-﻿// lib/services/file/c_drive_analyzer.dart v1.8.4
+// lib/services/file/c_drive_analyzer.dart v1.8.36
 
 import 'dart:async';
 import 'dart:io';
@@ -18,11 +18,11 @@ class CDriveAnalyzer {
     try {
       // 扫描常见目录
       final scanPaths = [
-        '${Platform.environment['USERPROFILE']}\Documents',
-        '${Platform.environment['USERPROFILE']}\Downloads',
-        '${Platform.environment['USERPROFILE']}\Pictures',
-        '${Platform.environment['USERPROFILE']}\Music',
-        '${Platform.environment['USERPROFILE']}\Videos',
+        '${Platform.environment['USERPROFILE']}/Documents',
+        '${Platform.environment['USERPROFILE']}/Downloads',
+        '${Platform.environment['USERPROFILE']}/Pictures',
+        '${Platform.environment['USERPROFILE']}/Music',
+        '${Platform.environment['USERPROFILE']}/Videos',
       ];
       
       for (final path in scanPaths) {
@@ -43,7 +43,7 @@ class CDriveAnalyzer {
                     fileType: fileType,
                   ));
                 }
-              } on Object catch (e, StackTrace st) {
+              } on Object catch (e) {
                 continue;
               }
             }
@@ -55,7 +55,7 @@ class CDriveAnalyzer {
       largeFiles.sort((a, b) => b.size.compareTo(a.size));
       
       return largeFiles;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError('Failed to scan large files: $e', 'CDriveAnalyzer');
       return [];
     }
@@ -68,11 +68,11 @@ class CDriveAnalyzer {
     
     try {
       final scanPaths = [
-        '${Platform.environment['USERPROFILE']}\Documents',
-        '${Platform.environment['USERPROFILE']}\Downloads',
-        '${Platform.environment['USERPROFILE']}\Pictures',
-        '${Platform.environment['USERPROFILE']}\Music',
-        '${Platform.environment['USERPROFILE']}\Videos',
+        '${Platform.environment['USERPROFILE']}/Documents',
+        '${Platform.environment['USERPROFILE']}/Downloads',
+        '${Platform.environment['USERPROFILE']}/Pictures',
+        '${Platform.environment['USERPROFILE']}/Music',
+        '${Platform.environment['USERPROFILE']}/Videos',
       ];
       
       for (final path in scanPaths) {
@@ -97,7 +97,7 @@ class CDriveAnalyzer {
                     ));
                   }
                 }
-              } on Object catch (e, StackTrace st) {
+              } on Object catch (e) {
                 continue;
               }
             }
@@ -121,7 +121,7 @@ class CDriveAnalyzer {
       duplicateGroups.sort((a, b) => b.size.compareTo(a.size));
       
       return duplicateGroups;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       await _logManager.logError('Failed to scan duplicate files: $e', 'CDriveAnalyzer');
       return [];
     }
@@ -133,7 +133,7 @@ class CDriveAnalyzer {
       final bytes = await file.readAsBytes();
       final digest = await _calculateMd5(bytes);
       return digest;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       return '';
     }
   }
@@ -143,7 +143,7 @@ class CDriveAnalyzer {
     try {
       final digest = md5.convert(bytes);
       return digest.toString();
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       return '';
     }
   }

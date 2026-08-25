@@ -33,7 +33,7 @@ Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async 
         availableMemory = totalMemory - usedMemory;
       }
     }
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get GPU data using PowerShell: $e', 'PerformanceMonitor');
   }
   return GpuPerformanceData(
@@ -81,7 +81,7 @@ Future<NetworkPerformanceData> fetchNetworkPerformanceData(PerfLogError logError
         }
       }
     }
-  } on Object catch (e, StackTrace st) {
+  } on Object catch (e) {
     await logError('Failed to get network data: $e', 'PerformanceMonitor');
   }
   return NetworkPerformanceData(

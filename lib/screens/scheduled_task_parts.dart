@@ -1,4 +1,4 @@
-﻿// lib/screens/scheduled_task_parts.dart v1.8.31
+// lib/screens/scheduled_task_parts.dart v1.8.36
 // 计划任务 screen 子部件：任务行、新任务对话框（从 scheduled_task_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import '../models/scheduled_task.dart';
@@ -143,7 +143,7 @@ class _NewScheduledTaskDialogState extends State<NewScheduledTaskDialog> {
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _schedule,
+                initialValue: _schedule,
                 decoration: InputDecoration(labelText: l10n.taskSchedule),
                 items: [
                   DropdownMenuItem(value: 'DAILY', child: Text(l10n.scheduleDaily)),

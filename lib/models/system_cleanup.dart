@@ -1,4 +1,4 @@
-﻿// lib/models/system_cleanup.dart v1.6.3
+// lib/models/system_cleanup.dart v1.6.3
 // 系统清理数据模型的统一导出入口。
 // 该文件仅做聚合导出，具体模型定义按职责拆分到以下子模块：
 // - cleanup_core.dart：垃圾类型、清理结果、清理历史、注册表清理相关模型

@@ -1,4 +1,4 @@
-﻿// lib/screens/maintenance_task_parts.dart v1.8.31
+// lib/screens/maintenance_task_parts.dart v1.8.31
 // 维护任务 screen 子部件：任务卡片、执行结果对话框（从 maintenance_task_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import '../models/maintenance_task.dart';

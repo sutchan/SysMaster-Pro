@@ -1,4 +1,4 @@
-﻿// lib/services/file/cleanup_history_service.dart v1.6.3
+// lib/services/file/cleanup_history_service.dart v1.6.3
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -36,7 +36,7 @@ class CleanupHistoryService {
       final jsonList = historyList.map((h) => h.toJson()).toList();
       await file.writeAsString(json.encode(jsonList));
       return true;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       LogManager().logError(
           'Failed to save cleanup history: $e', 'CleanupHistoryService');
       return false;
@@ -58,7 +58,7 @@ class CleanupHistoryService {
       return jsonList
           .map((json) => CleanupHistory.fromJson(json as Map<String, dynamic>))
           .toList();
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       LogManager().logError(
           'Failed to get cleanup history: $e', 'CleanupHistoryService');
       return [];
@@ -90,7 +90,7 @@ class CleanupHistoryService {
       final jsonList = historyList.map((h) => h.toJson()).toList();
       await file.writeAsString(json.encode(jsonList));
       return true;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       LogManager().logError(
           'Failed to delete cleanup history: $e', 'CleanupHistoryService');
       return false;
@@ -105,7 +105,7 @@ class CleanupHistoryService {
         await file.writeAsString(json.encode([]));
       }
       return true;
-    } on Object catch (e, StackTrace st) {
+    } on Object catch (e) {
       LogManager().logError(
           'Failed to clear cleanup history: $e', 'CleanupHistoryService');
       return false;
