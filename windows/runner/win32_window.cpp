@@ -1,5 +1,4 @@
-﻿#include "win32_window.h"
-
+#include "win32_window.h"
 
 
 #include <dwmapi.h>
@@ -7,13 +6,10 @@
 #include <flutter_windows.h>
 
 
-
 #include "resource.h"
 
 
-
 namespace {
-
 
 
 /// Window attribute that enables dark mode window decorations.
@@ -33,9 +29,7 @@ namespace {
 #endif
 
 
-
 constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
-
 
 
 /// Registry key for app theme preference.
@@ -53,15 +47,12 @@ constexpr const wchar_t kGetPreferredBrightnessRegKey[] =
 constexpr const wchar_t kGetPreferredBrightnessRegValue[] = L"AppsUseLightTheme";
 
 
-
 // The number of Win32Window objects that currently exist.
 
 static int g_active_window_count = 0;
 
 
-
 using EnableNonClientDpiScaling = BOOL __stdcall(HWND hwnd);
-
 
 
 // Scale helper to convert logical scaler values to physical using passed in
@@ -73,7 +64,6 @@ int Scale(int source, double scale_factor) {
   return static_cast<int>(source * scale_factor);
 
 }
-
 
 
 // Dynamically loads the |EnableNonClientDpiScaling| from the User32 module.
@@ -107,9 +97,7 @@ void EnableFullDpiSupportIfAvailable(HWND hwnd) {
 }
 
 
-
 }  // namespace
-
 
 
 // Manages the Win32Window's window class registration.
@@ -119,7 +107,6 @@ class WindowClassRegistrar {
  public:
 
   ~WindowClassRegistrar() = default;
-
 
 
   // Returns the singleton registrar instance.
@@ -137,13 +124,11 @@ class WindowClassRegistrar {
   }
 
 
-
   // Returns the name of the window class, registering the class if it hasn't
 
   // previously been registered.
 
   const wchar_t* GetWindowClass();
-
 
 
   // Unregisters the window class. Should only be called if there are no
@@ -153,15 +138,12 @@ class WindowClassRegistrar {
   void UnregisterWindowClass();
 
 
-
  private:
 
   WindowClassRegistrar() = default;
 
 
-
   static WindowClassRegistrar* instance_;
-
 
 
   bool class_registered_ = false;
@@ -169,9 +151,7 @@ class WindowClassRegistrar {
 };
 
 
-
 WindowClassRegistrar* WindowClassRegistrar::instance_ = nullptr;
-
 
 
 const wchar_t* WindowClassRegistrar::GetWindowClass() {
@@ -213,7 +193,6 @@ const wchar_t* WindowClassRegistrar::GetWindowClass() {
 }
 
 
-
 void WindowClassRegistrar::UnregisterWindowClass() {
 
   UnregisterClass(kWindowClassName, nullptr);
@@ -223,13 +202,11 @@ void WindowClassRegistrar::UnregisterWindowClass() {
 }
 
 
-
 Win32Window::Win32Window() {
 
   ++g_active_window_count;
 
 }
-
 
 
 Win32Window::~Win32Window() {
@@ -241,7 +218,6 @@ Win32Window::~Win32Window() {
 }
 
 
-
 bool Win32Window::Create(const std::wstring& title,
 
                          const Point& origin,
@@ -251,11 +227,9 @@ bool Win32Window::Create(const std::wstring& title,
   Destroy();
 
 
-
   const wchar_t* window_class =
 
       WindowClassRegistrar::GetInstance()->GetWindowClass();
-
 
 
   const POINT target_point = {static_cast<LONG>(origin.x),
@@ -269,7 +243,6 @@ bool Win32Window::Create(const std::wstring& title,
   double scale_factor = dpi / 96.0;
 
 
-
   HWND window = CreateWindow(
 
       window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
@@ -281,7 +254,6 @@ bool Win32Window::Create(const std::wstring& title,
       nullptr, nullptr, GetModuleHandle(nullptr), this);
 
 
-
   if (!window) {
 
     return false;
@@ -289,9 +261,7 @@ bool Win32Window::Create(const std::wstring& title,
   }
 
 
-
   UpdateTheme(window);
-
 
 
   return OnCreate();
@@ -299,13 +269,11 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 
-
 bool Win32Window::Show() {
 
   return ShowWindow(window_handle_, SW_SHOWNORMAL);
 
 }
-
 
 
 // static
@@ -327,7 +295,6 @@ LRESULT CALLBACK Win32Window::WndProc(HWND const window,
                      reinterpret_cast<LONG_PTR>(window_struct->lpCreateParams));
 
 
-
     auto that = static_cast<Win32Window*>(window_struct->lpCreateParams);
 
     EnableFullDpiSupportIfAvailable(window);
@@ -341,11 +308,9 @@ LRESULT CALLBACK Win32Window::WndProc(HWND const window,
   }
 
 
-
   return DefWindowProc(window, message, wparam, lparam);
 
 }
-
 
 
 LRESULT
@@ -375,7 +340,6 @@ Win32Window::MessageHandler(HWND hwnd,
       return 0;
 
 
-
     case WM_DPICHANGED: {
 
       auto newRectSize = reinterpret_cast<RECT*>(lparam);
@@ -385,11 +349,9 @@ Win32Window::MessageHandler(HWND hwnd,
       LONG newHeight = newRectSize->bottom - newRectSize->top;
 
 
-
       SetWindowPos(hwnd, nullptr, newRectSize->left, newRectSize->top, newWidth,
 
                    newHeight, SWP_NOZORDER | SWP_NOACTIVATE);
-
 
 
       return 0;
@@ -415,7 +377,6 @@ Win32Window::MessageHandler(HWND hwnd,
     }
 
 
-
     case WM_ACTIVATE:
 
       if (child_content_ != nullptr) {
@@ -427,7 +388,6 @@ Win32Window::MessageHandler(HWND hwnd,
       return 0;
 
 
-
     case WM_DWMCOLORIZATIONCOLORCHANGED:
 
       UpdateTheme(hwnd);
@@ -437,17 +397,14 @@ Win32Window::MessageHandler(HWND hwnd,
   }
 
 
-
   return DefWindowProc(window_handle_, message, wparam, lparam);
 
 }
 
 
-
 void Win32Window::Destroy() {
 
   OnDestroy();
-
 
 
   if (window_handle_) {
@@ -467,7 +424,6 @@ void Win32Window::Destroy() {
 }
 
 
-
 Win32Window* Win32Window::GetThisFromHandle(HWND const window) noexcept {
 
   return reinterpret_cast<Win32Window*>(
@@ -475,7 +431,6 @@ Win32Window* Win32Window::GetThisFromHandle(HWND const window) noexcept {
       GetWindowLongPtr(window, GWLP_USERDATA));
 
 }
-
 
 
 void Win32Window::SetChildContent(HWND content) {
@@ -487,17 +442,14 @@ void Win32Window::SetChildContent(HWND content) {
   RECT frame = GetClientArea();
 
 
-
   MoveWindow(content, frame.left, frame.top, frame.right - frame.left,
 
              frame.bottom - frame.top, true);
 
 
-
   SetFocus(child_content_);
 
 }
-
 
 
 RECT Win32Window::GetClientArea() {
@@ -511,7 +463,6 @@ RECT Win32Window::GetClientArea() {
 }
 
 
-
 HWND Win32Window::GetHandle() {
 
   return window_handle_;
@@ -519,13 +470,11 @@ HWND Win32Window::GetHandle() {
 }
 
 
-
 void Win32Window::SetQuitOnClose(bool quit_on_close) {
 
   quit_on_close_ = quit_on_close;
 
 }
-
 
 
 bool Win32Window::OnCreate() {
@@ -537,13 +486,11 @@ bool Win32Window::OnCreate() {
 }
 
 
-
 void Win32Window::OnDestroy() {
 
   // No-op; provided for subclasses.
 
 }
-
 
 
 void Win32Window::UpdateTheme(HWND const window) {
@@ -561,7 +508,6 @@ void Win32Window::UpdateTheme(HWND const window) {
                                &light_mode_size);
 
 
-
   if (result == ERROR_SUCCESS) {
 
     BOOL enable_dark_mode = light_mode == 0;
@@ -573,4 +519,3 @@ void Win32Window::UpdateTheme(HWND const window) {
   }
 
 }
-

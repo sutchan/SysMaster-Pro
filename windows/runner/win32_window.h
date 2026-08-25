@@ -1,11 +1,9 @@
-﻿#ifndef RUNNER_WIN32_WINDOW_H_
+#ifndef RUNNER_WIN32_WINDOW_H_
 
 #define RUNNER_WIN32_WINDOW_H_
 
 
-
 #include <windows.h>
-
 
 
 #include <functional>
@@ -13,7 +11,6 @@
 #include <memory>
 
 #include <string>
-
 
 
 // A class abstraction for a high DPI-aware Win32 Window. Intended to be
@@ -37,7 +34,6 @@ class Win32Window {
   };
 
 
-
   struct Size {
 
     unsigned int width;
@@ -51,11 +47,9 @@ class Win32Window {
   };
 
 
-
   Win32Window();
 
   virtual ~Win32Window();
-
 
 
   // Creates a win32 window with |title| that is positioned and sized using
@@ -73,11 +67,9 @@ class Win32Window {
   bool Create(const std::wstring& title, const Point& origin, const Size& size);
 
 
-
   // Show the current window. Returns true if the window was successfully shown.
 
   bool Show();
-
 
 
   // Release OS resources associated with window.
@@ -85,11 +77,9 @@ class Win32Window {
   void Destroy();
 
 
-
   // Inserts |content| into the window tree.
 
   void SetChildContent(HWND content);
-
 
 
   // Returns the backing Window handle to enable clients to set icon and other
@@ -99,17 +89,14 @@ class Win32Window {
   HWND GetHandle();
 
 
-
   // If true, closing this window will quit the application.
 
   void SetQuitOnClose(bool quit_on_close);
 
 
-
   // Return a RECT representing the bounds of the current client area.
 
   RECT GetClientArea();
-
 
 
  protected:
@@ -129,7 +116,6 @@ class Win32Window {
                                  LPARAM const lparam) noexcept;
 
 
-
   // Called when CreateAndShow is called, allowing subclass window-related
 
   // setup. Subclasses should return false if setup fails.
@@ -137,17 +123,14 @@ class Win32Window {
   virtual bool OnCreate();
 
 
-
   // Called when Destroy is called.
 
   virtual void OnDestroy();
 
 
-
  private:
 
   friend class WindowClassRegistrar;
-
 
 
   // OS callback called by message pump. Handles the WM_NCCREATE message which
@@ -169,11 +152,9 @@ class Win32Window {
                                   LPARAM const lparam) noexcept;
 
 
-
   // Retrieves a class instance pointer for |window|
 
   static Win32Window* GetThisFromHandle(HWND const window) noexcept;
-
 
 
   // Update the window frame's theme to match the system theme.
@@ -181,15 +162,12 @@ class Win32Window {
   static void UpdateTheme(HWND const window);
 
 
-
   bool quit_on_close_ = false;
-
 
 
   // window handle for top level window.
 
   HWND window_handle_ = nullptr;
-
 
 
   // window handle for hosted content.
@@ -199,6 +177,4 @@ class Win32Window {
 };
 
 
-
 #endif  // RUNNER_WIN32_WINDOW_H_
-

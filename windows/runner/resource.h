@@ -1,4 +1,4 @@
-﻿//{{NO_DEPENDENCIES}}
+//{{NO_DEPENDENCIES}}
 
 // Microsoft Visual C++ generated include file.
 
@@ -7,7 +7,6 @@
 //
 
 #define IDI_APP_ICON                    101
-
 
 
 // Next default values for new objects
@@ -29,4 +28,3 @@
 #endif
 
 #endif
-

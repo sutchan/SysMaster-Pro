@@ -1,13 +1,10 @@
-﻿#include "flutter_window.h"
-
+#include "flutter_window.h"
 
 
 #include <optional>
 
 
-
 #include "flutter/generated_plugin_registrant.h"
-
 
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -15,9 +12,7 @@ FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
 
-
 FlutterWindow::~FlutterWindow() {}
-
 
 
 bool FlutterWindow::OnCreate() {
@@ -29,9 +24,7 @@ bool FlutterWindow::OnCreate() {
   }
 
 
-
   RECT frame = GetClientArea();
-
 
 
   // The size here must match the window dimensions to avoid unnecessary surface
@@ -55,13 +48,11 @@ bool FlutterWindow::OnCreate() {
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
 
-
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
 
     this->Show();
 
   });
-
 
 
   // Flutter can complete the first frame before the "show window" callback is
@@ -73,11 +64,9 @@ bool FlutterWindow::OnCreate() {
   flutter_controller_->ForceRedraw();
 
 
-
   return true;
 
 }
-
 
 
 void FlutterWindow::OnDestroy() {
@@ -89,11 +78,9 @@ void FlutterWindow::OnDestroy() {
   }
 
 
-
   Win32Window::OnDestroy();
 
 }
-
 
 
 LRESULT
@@ -123,7 +110,6 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
 
-
   switch (message) {
 
     case WM_FONTCHANGE:
@@ -135,8 +121,6 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
 
-
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
 
 }
-

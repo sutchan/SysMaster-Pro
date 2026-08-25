@@ -1,5 +1,4 @@
-﻿#include "utils.h"
-
+#include "utils.h"
 
 
 #include <flutter_windows.h>
@@ -11,9 +10,7 @@
 #include <windows.h>
 
 
-
 #include <iostream>
-
 
 
 void CreateAndAttachConsole() {
@@ -43,7 +40,6 @@ void CreateAndAttachConsole() {
 }
 
 
-
 std::vector<std::string> GetCommandLineArguments() {
 
   // Convert the UTF-16 command line arguments to UTF-8 for the Engine to use.
@@ -59,9 +55,7 @@ std::vector<std::string> GetCommandLineArguments() {
   }
 
 
-
   std::vector<std::string> command_line_arguments;
-
 
 
   // Skip the first argument as it's the binary name.
@@ -73,15 +67,12 @@ std::vector<std::string> GetCommandLineArguments() {
   }
 
 
-
   ::LocalFree(argv);
-
 
 
   return command_line_arguments;
 
 }
-
 
 
 std::string Utf8FromUtf16(const wchar_t* utf16_string) {
@@ -127,4 +118,3 @@ std::string Utf8FromUtf16(const wchar_t* utf16_string) {
   return utf8_string;
 
 }
-

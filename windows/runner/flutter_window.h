@@ -1,7 +1,6 @@
-﻿#ifndef RUNNER_FLUTTER_WINDOW_H_
+#ifndef RUNNER_FLUTTER_WINDOW_H_
 
 #define RUNNER_FLUTTER_WINDOW_H_
-
 
 
 #include <flutter/dart_project.h>
@@ -9,13 +8,10 @@
 #include <flutter/flutter_view_controller.h>
 
 
-
 #include <memory>
 
 
-
 #include "win32_window.h"
-
 
 
 // A window that does nothing but host a Flutter view.
@@ -31,7 +27,6 @@ class FlutterWindow : public Win32Window {
   virtual ~FlutterWindow();
 
 
-
  protected:
 
   // Win32Window:
@@ -45,13 +40,11 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
 
-
  private:
 
   // The project to run.
 
   flutter::DartProject project_;
-
 
 
   // The Flutter instance hosted by this window.
@@ -61,6 +54,4 @@ class FlutterWindow : public Win32Window {
 };
 
 
-
 #endif  // RUNNER_FLUTTER_WINDOW_H_
-
