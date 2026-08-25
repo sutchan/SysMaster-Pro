@@ -1,9 +1,10 @@
-// lib/screens/memory_optimizer_screen.dart v1.7.1
+// lib/screens/memory_optimizer_screen.dart v1.8.40
 
 import 'package:flutter/material.dart';
 import '../modules/system_info_monitor.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/sysmaster_widgets.dart';
+import 'memory_optimizer_parts.dart';
 
 /// 内存优化页面
 /// 展示当前内存使用概况，提供优化建议说明
@@ -112,6 +113,10 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    MemoryReclaimCard(onReclaimed: _load),
+                    const SizedBox(height: 12),
+                    MemoryMaintenanceCard(onDone: _load),
                   ],
                 ),
     );

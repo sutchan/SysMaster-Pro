@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.40] - 2026-08-25
+
+### 功能 (feat)
+- 内存优化接入真实工作集回收：新增 `MemoryCleanupService.reclaimMemory({deep})`，通过 PowerShell P/Invoke 调用 `psapi.dll EmptyWorkingSet` 清空进程工作集（deep=false 仅当前应用进程，deep=true 遍历全部可访问进程，跳过系统关键进程）
+- 内存优化页新增「内存回收」卡（深度模式开关 + 释放按钮）与「系统维护」卡（保留的 flushdns/ProcessIdleTasks 命令集），拆分 `memory_optimizer_parts.dart` 承载两卡 UI
+- 补全计划任务与内存优化相关 l10n 缺口：11 语言补齐 `scheduledTask`/`nextRun`/`newTaskName`/`taskEnabled`/`taskDisabled`/`deepCleanup`/`releaseMemory`/`systemMaintenance` 等 25 个 key（此前仅 en/zh/zh_TW 含部分，其余 8 语言缺失导致回退英文）
+
 ## [1.8.39] - 2026-08-25
 
 ### 修复 (fix)

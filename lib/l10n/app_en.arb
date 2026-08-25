@@ -1,4 +1,9 @@
 {
+  "scheduledTask": "Scheduled Tasks",
+  "deepCleanup": "Deep mode (reclaim all processes)",
+  "releaseMemory": "Reclaim Memory",
+  "systemMaintenance": "System Maintenance",
+  "systemMaintenanceDesc": "Flush DNS cache and trigger system idle tasks to stabilize memory.",
   "@@locale": "en",
   "about": "About",
   "add": "Add",
