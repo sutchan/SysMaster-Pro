@@ -11,7 +11,7 @@
 
   /* 当前应用版本（权威源 pubspec.yaml = 1.8.32） */
   var APP_VERSION = '1.8.32';
-  var REPO = 'https://github.com/Tanox/SysMaster-Pro';
+  var REPO = 'https://github.com/sutchan/SysMaster-Pro';
 
   /* ===== Lucide 风格图标注册表（内联 SVG 路径） ===== */
   var ICONS = {

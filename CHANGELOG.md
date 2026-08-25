@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.33] - 2026-08-25
+
+### 文档与仓库治理同步 (docs/chore)
+- 新增/更新 .github 健康文件（CONTRIBUTING/FUNDING/ISSUE_TEMPLATE/SECURITY/SUPPORT）
+- 同步 README 与 docs/ 多份文档内容
+- 更新工作记忆（.codebuddy/memory）
+- pubspec.yaml version -> 1.8.33
+
 ## [1.8.32] - 2026-08-25
 
 ### 修复代码审查缺陷 (fix)

@@ -141,7 +141,7 @@ bool RunLoop::Run() {
 1. **克隆代码仓库**
 
    ```bash
-   git clone https://github.com/Tanox/SysMaster-Pro.git
+   git clone https://github.com/sutchan/SysMaster-Pro.git
    cd SysMaster-Pro
    ```
 
@@ -222,8 +222,8 @@ AppName=SysMaster-Pro
 AppVersion=1.0.13
 AppPublisher=Sut
 AppPublisherURL=https://github.com/Tanox
-AppSupportURL=https://github.com/Tanox/SysMaster-Pro/issues
-AppUpdatesURL=https://github.com/Tanox/SysMaster-Pro
+AppSupportURL=https://github.com/sutchan/SysMaster-Pro/issues
+AppUpdatesURL=https://github.com/sutchan/SysMaster-Pro
 DefaultDirName={pf}\SysMaster-Pro
 DefaultGroupName=SysMaster-Pro
 OutputBaseFilename=sysmaster-pro-setup
@@ -499,8 +499,8 @@ jobs:
 
 ### 11.3 联系信息
 
-- **项目主页**: https://github.com/Tanox/SysMaster-Pro
-- **问题跟踪**: https://github.com/Tanox/SysMaster-Pro/issues
+- **项目主页**: https://github.com/sutchan/SysMaster-Pro
+- **问题跟踪**: https://github.com/sutchan/SysMaster-Pro/issues
 - **邮箱**: dev@sysmaster-pro.com
 
 **最后更新时间**: 2026-01-07 16:33

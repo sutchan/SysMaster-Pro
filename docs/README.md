@@ -172,9 +172,9 @@ OpenSpec 规范体系索引见 [openspec/README.md](../openspec/README.md)，包
 
 | 渠道 | 地址 |
 |------|------|
-| 项目地址 | [GitHub](https://github.com/Tanox/SysMaster-Pro) |
-| 问题反馈 | [GitHub Issues](https://github.com/Tanox/SysMaster-Pro/issues)（优先） |
-| 讨论区 | [GitHub Discussions](https://github.com/Tanox/SysMaster-Pro/discussions) |
+| 项目地址 | [GitHub](https://github.com/sutchan/SysMaster-Pro) |
+| 问题反馈 | [GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)（优先） |
+| 讨论区 | [GitHub Discussions](https://github.com/sutchan/SysMaster-Pro/discussions) |
 | 开发者 | Sut |
 
 ---

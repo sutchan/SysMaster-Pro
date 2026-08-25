@@ -34,7 +34,7 @@ EdgeOne Pages 的框架自动探测**会误判为 Flutter**，并尝试 `flutter
 
 ## 上线后需手动补的项（非阻塞）
 
-1. **替换 og:url / JSON-LD url**：`index.html` 当前指向 `https://github.com/Tanox/SysMaster-Pro`。
+1. **替换 og:url / JSON-LD url**：`index.html` 当前指向 `https://github.com/sutchan/SysMaster-Pro`。
    部署到 EO 后，请把 `og:url`（第 11 行）与 `<script type="application/ld+json">` 里的 `"url"`（第 24 行）
    改为你的 EO 域名，避免分享卡片 SEO 权重指向 GitHub。
 2. **版本号同步**：落地页版本号已与 `pubspec.yaml` 对齐为 `1.8.32`

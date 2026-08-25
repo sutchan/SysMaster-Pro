@@ -239,9 +239,9 @@ sysmaster_pro_setup.exe /S /D=C:\Program Files\SysMaster-Pro
 
 ### 11.1 联系方式
 
-- **GitHub Issues**: [https://github.com/Tanox/SysMaster-Pro/issues](https://github.com/Tanox/SysMaster-Pro/issues)
+- **GitHub Issues**: [https://github.com/sutchan/SysMaster-Pro/issues](https://github.com/sutchan/SysMaster-Pro/issues)
 - **电子邮箱**: sut@example.com
-- **项目主页**: [https://github.com/Tanox/SysMaster-Pro](https://github.com/Tanox/SysMaster-Pro)
+- **项目主页**: [https://github.com/sutchan/SysMaster-Pro](https://github.com/sutchan/SysMaster-Pro)
 
 ### 11.2 支持范围
 

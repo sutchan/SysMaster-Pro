@@ -34,7 +34,7 @@ SysMaster-Pro 是基于 Flutter 开发的 Windows 系统性能优化工具，提
 
 #### 2.2.3 配置项目
 1. 克隆代码仓库：   ```bash
-   git clone https://github.com/Tanox/SysMaster-Pro.git
+   git clone https://github.com/sutchan/SysMaster-Pro.git
    cd SysMaster-Pro
    ```
 
