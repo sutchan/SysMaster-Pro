@@ -1,4 +1,4 @@
-﻿// lib/screens/disk_management_screen.dart v1.6.3 (shadcn/ui)
+﻿// lib/screens/disk_management_screen.dart v1.8.34 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/models/disk_info.dart';
@@ -33,7 +33,7 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
       _error = null;
     });
     try {
-      final result = await _analyzer.getDiskInfo(simulate: true);
+      final result = await _analyzer.getDiskInfo(simulate: false);
       if (mounted) {
         setState(() {
           _disks = result;

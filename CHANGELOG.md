@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.34] - 2026-08-25
+
+### 修复 (fix)
+- 修复磁盘管理页永远显示假数据：`disk_management_screen` 固定 `getDiskInfo(simulate: true)`，改为 `simulate: false` 接入真实 `wmic logicaldisk` 扫描（高优先级功能缺陷）
+- 修复 `network_monitor.closeConnection` PowerShell 命令注入（SEC-012）：`remoteAddress`/`remotePort` 直接插值进 `-Command` 字符串；改为脚本块 + `-ArgumentList` 参数化，并校验端口(1-65535)与地址(IP 字符集)拒绝注入
+
 ## [1.8.33] - 2026-08-25
 
 ### 文档与仓库治理同步 (docs/chore)

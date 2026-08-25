@@ -1,4 +1,4 @@
-﻿// lib/modules/network_monitor.dart v1.8.5
+﻿// lib/modules/network_monitor.dart v1.8.34
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -187,12 +187,24 @@ class NetworkMonitorService {
   // 关闭网络连接
   Future<bool> closeConnection(NetworkConnection connection) async {
     try {
-      // 使用PowerShell关闭连接
+      // 安全校验：remotePort 必须为合法端口，remoteAddress 必须为 IP 格式，
+      // 否则拒绝执行，避免外部数据注入 PowerShell（SEC-012）。
+      final port = connection.remotePort;
+      if (port < 1 || port > 65535) return false;
+      final addr = connection.remoteAddress.trim();
+      final ipReg = RegExp(r'^[0-9A-Fa-f:.]+$');
+      if (!ipReg.hasMatch(addr) || addr.contains('"') || addr.contains('\$')) {
+        return false;
+      }
+      // 使用 PowerShell 脚本块 + -ArgumentList 参数化绑定，避免字符串插值注入
       final result = await CommandExecutor.run(
         'powershell',
         [
           '-Command',
-          '\$socket = New-Object System.Net.Sockets.TcpClient; \$socket.Connect("${connection.remoteAddress}", ${connection.remotePort}); \$socket.Close()'
+          r'param($addr,$port) $socket = New-Object System.Net.Sockets.TcpClient; $socket.Connect($addr, [int]$port); $socket.Close()',
+          '-ArgumentList',
+          addr,
+          port.toString(),
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
