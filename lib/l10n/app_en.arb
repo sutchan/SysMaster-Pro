@@ -1,0 +1,464 @@
+{
+  "@@locale": "en",
+  "about": "About",
+  "add": "Add",
+  "analysisCompleteTypes": "Analysis complete, found {count} file types",
+  "analyze": "Analyze",
+  "analyzeDirectory": "Analyze Directory",
+  "analyzeTypes": "Analyze Types",
+  "analyzeTypesFailed": "Failed to analyze file types: {error}",
+  "analyzingDirectories": "Analyzing directories...",
+  "analyzingTypes": "Analyzing file types...",
+  "appName": "SysMaster-Pro",
+  "appTempFiles": "App Temp Files",
+  "architecture": "Architecture",
+  "autoStart": "Auto Start",
+  "availableSpace": "Available Space",
+  "baseFrequency": "Base Frequency",
+  "biosInfo": "BIOS Info",
+  "biosVersion": "BIOS Version",
+  "browserCache": "Browser Cache",
+  "buildNumber": "Build Number",
+  "cDriveCleaner": "C Drive Cleaner",
+  "cDriveUsage": "C Drive Usage",
+  "cacheFiles": "Cache Files",
+  "cancel": "Cancel",
+  "cannotReadSystemInfo": "Cannot read system information",
+  "chipset": "Chipset",
+  "clean": "Clean",
+  "cleanAppTempFiles": "Clean App Temp Files",
+  "cleanBrowserCache": "Clean Browser Cache",
+  "cleanCacheFiles": "Clean Cache Files",
+  "cleanDuplicateFiles": "Clean Duplicate Files",
+  "cleanLargeFiles": "Clean Large Files",
+  "cleanLogFiles": "Clean Log Files",
+  "cleanTempFiles": "Clean Temp Files",
+  "cleanWindowsUpdateTemp": "Clean Windows Update Temp",
+  "cleanedCount": "Cleaned",
+  "cleaning": "Cleaning... ",
+  "cleanupComplete": "Cleanup complete! Freed {space} of space",
+  "cleanupFailed": "Cleanup failed: {error}",
+  "cleanupHistory": "Cleanup History",
+  "cleanupOptions": "Cleanup Options",
+  "cleanupResult": "Cleanup Result",
+  "cleanupTimeLabel": "Cleanup Time",
+  "clickToAnalyzeTypes": "Click analyze to view file type distribution",
+  "clickToFindDuplicates": "Click find to search for duplicate files",
+  "clickToSearchLargeFiles": "Click search to find files larger than 10MB",
+  "clickToStartCleanup": "Click the button below to start cleaning selected files",
+  "close": "Close",
+  "colCpu": "CPU",
+  "colMemory": "Memory",
+  "colName": "Name",
+  "colPid": "PID",
+  "colPriority": "Priority",
+  "colStatus": "Status",
+  "commandOptional": "Command (optional)",
+  "componentShowcase": "Component Library",
+  "computerName": "Computer Name",
+  "confirm": "OK",
+  "connections": "Connections",
+  "cores": "Cores",
+  "coresUnit": "cores",
+  "countFiles": " {count} files",
+  "cpu": "CPU",
+  "createTask": "Create",
+  "currentTemperature": "Current Temp",
+  "currentUser": "Current User",
+  "dashboard": "Dashboard",
+  "delete": "Delete",
+  "descriptionLabel": "Description",
+  "desktop": "Desktop",
+  "deviceType": "Device Type",
+  "directoryAnalysisComplete": "Directory analysis complete",
+  "directoryAnalysisFailed": "Directory analysis failed: {error}",
+  "disk": "Disk",
+  "diskAnalysis": "Disk Analysis",
+  "diskColon": "Disk: ",
+  "diskLoadFailed": "Failed to load disk info: {error}",
+  "diskManagement": "Disk Management",
+  "diskModel": "Disk Model",
+  "diskOverview": "Disk Overview",
+  "driverVersion": "Driver Version",
+  "duplicateFileGroup": "Duplicate file group ({count} files)",
+  "duplicateFiles": "Duplicate Files",
+  "duplicateFilesLabel": "Duplicate Files",
+  "duration": "Duration",
+  "eachFileSize": "Each file size: ",
+  "edit": "Edit",
+  "emptyRecycleBin": "Empty Recycle Bin",
+  "error": "Error",
+  "errorDetails": "Error Details",
+  "execTime": "Execution time (HH:mm)",
+  "executeCleanup": "Execute Cleanup",
+  "executingTask": "Running {name}…",
+  "export": "Export",
+  "failedFiles": "Failed: {count} files",
+  "fileCategories": "File categories:",
+  "fileCount": "{count} files",
+  "fileGroupTitle": "File group {n}",
+  "fileSystem": "File System",
+  "fileTypes": "File Types",
+  "findDuplicates": "Find Duplicates",
+  "findDuplicatesFailed": "Failed to find duplicate files: {error}",
+  "findingDuplicates": "Finding duplicate files...",
+  "foundDuplicates": "Found {count} groups of duplicate files",
+  "foundLargeFiles": "Found {count} large files",
+  "free": "Free",
+  "freedSpace": "Freed Space",
+  "gpu": "GPU",
+  "graphicsCard": "Graphics Card",
+  "hashValue": "Hash: ",
+  "import": "Import",
+  "info": "Info",
+  "installDate": "Install Date",
+  "installedPrograms": "Installed Programs",
+  "interfaceType": "Interface Type",
+  "ipAddress": "IP Address",
+  "l2Cache": "L2 Cache",
+  "language": "Language",
+  "laptop": "Laptop",
+  "largeFiles": "Large Files",
+  "largeFilesLabel": "Large Files (100MB+)",
+  "lastRun": "Last: {time} · {result}",
+  "loadFailed": "Failed to load",
+  "loadSystemInfoFailed": "Failed to load system info: {error}",
+  "loading": "Loading...",
+  "localDisk": "Local Disk",
+  "logFiles": "Log Files",
+  "logViewer": "Log Viewer",
+  "macAddress": "MAC Address",
+  "maintenanceDesc": "Disk check, system file verification, defragmentation and other system maintenance.",
+  "maintenanceResult": "Maintenance Result",
+  "maintenanceRunTitle": "Maintenance Task",
+  "maintenanceTask": "Maintenance Task",
+  "manufacturer": "Manufacturer",
+  "maxFrequency": "Max Frequency",
+  "memory": "Memory",
+  "memoryDetails": "Memory Details",
+  "memoryFrequency": "Frequency",
+  "memoryModules": "Modules",
+  "memoryOptimizationTip": "Close unused applications and clear browser caches to free memory.",
+  "memoryOptimizer": "Memory Optimizer",
+  "memoryType": "Memory Type",
+  "memoryUsageStatus": "Memory Usage Status",
+  "model": "Model",
+  "modulesUnit": "modules",
+  "motherboard": "Motherboard",
+  "motherboardInfo": "Motherboard",
+  "network": "Network",
+  "networkMonitor": "Network Monitor",
+  "newTaskName": "Task Name",
+  "newTaskTitle": "New Task",
+  "nextRun": "Next run: today {time} · {count} consecutive successes",
+  "noData": "No Data",
+  "noDiskInfo": "Disk information not found",
+  "noDuplicateFiles": "No duplicate files found",
+  "noGpuDetected": "No GPU Detected",
+  "noLargeFiles": "No large files found",
+  "noNetworkAdapter": "No Network Adapter",
+  "noProcessFound": "No process found",
+  "noProgramData": "No Program Data",
+  "noServiceData": "No Service Data",
+  "notSupported": "Not Supported",
+  "notifications": "Notifications",
+  "oneClickOptimize": "One-Click Optimize",
+  "operatingSystem": "Operating System",
+  "operationFailed": "Operation failed",
+  "optimizationSuggestions": "Optimization Suggestions",
+  "optimize": "Optimize",
+  "overview": "Overview",
+  "pathLabel": "Path",
+  "performanceMetrics": "Performance Metrics",
+  "performanceMonitor": "Performance Monitor",
+  "performanceOptimizer": "Performance Optimizer",
+  "periodicScan": "Periodic automatic scans, cleanup, backups and health checks.",
+  "pleaseScanFirst": "Please scan the C drive first",
+  "priorityAboveNormal": "Above Normal",
+  "priorityBelowNormal": "Below Normal",
+  "priorityHigh": "High",
+  "priorityIdle": "Idle",
+  "priorityNormal": "Normal",
+  "priorityRealTime": "Real Time",
+  "priorityUpdated": "Priority updated",
+  "processManager": "Process Manager",
+  "processManagerTitle": "Process Manager",
+  "processResumed": "Process resumed",
+  "processSuspended": "Process suspended",
+  "processTerminated": "Process terminated",
+  "processorInfo": "Processor Info",
+  "publisherLabel": "Publisher",
+  "quickActions": "Quick Actions",
+  "recentActivity": "Recent Activity",
+  "recycleBin": "Recycle Bin",
+  "refresh": "Refresh",
+  "releasableSpace": "Releasable Space",
+  "releaseDate": "Release Date",
+  "requiredField": "Required",
+  "restart": "Restart",
+  "resume": "Resume",
+  "run": "Run",
+  "runComplete": "{name} complete",
+  "runFail": "Failed",
+  "runSuccess": "Success",
+  "runningProcesses": "Running",
+  "save": "Save",
+  "scan": "Scan",
+  "scanCDrive": "Scan C Drive",
+  "scanCDriveFailed": "Scan failed: {error}",
+  "scanDescription": "Scan the C drive for redundant files including temp files, caches, logs, etc.",
+  "scanResults": "Scan Results",
+  "scanTime": "Scan Time",
+  "scanning": "Scanning... ",
+  "scheduleDaily": "Daily",
+  "scheduleMonthly": "Monthly",
+  "scheduleOnLogon": "On Logon",
+  "scheduleWeekly": "Weekly",
+  "scheduledTaskDesc": "Periodic automatic scans, cleanup, backups and health checks.",
+  "searchLargeFiles": "Search Large Files",
+  "searchLargeFilesFailed": "Failed to search large files: {error}",
+  "searchProcess": "Search process name / user / description",
+  "searchingLargeFiles": "Searching for large files...",
+  "selectDisk": "Select disk: ",
+  "selectDuplicateFiles": "Select duplicate files to clean",
+  "selectLargeFiles": "Select large files to clean",
+  "setPriority": "Set Priority",
+  "settings": "Settings",
+  "size": "Size",
+  "software": "Software",
+  "speed": "Speed",
+  "start": "Start",
+  "startCleanup": "Start Cleanup",
+  "startScanCDrive": "Start Scanning C Drive",
+  "startTimeLabel": "Start Time",
+  "startType": "Start Type",
+  "startupManager": "Startup Manager",
+  "status": "Status",
+  "statusHigh": "High",
+  "statusLabel": "Status",
+  "statusNormal": "Normal",
+  "statusNotResponding": "Not Responding",
+  "statusRunning": "Running",
+  "statusSuspended": "Suspended",
+  "statusTerminated": "Terminated",
+  "statusWarning": "Warning",
+  "stop": "Stop",
+  "success": "Success",
+  "suspend": "Suspend",
+  "systemCleanup": "System Cleanup",
+  "systemHealth": "System Health",
+  "systemHealthStatus": "System Health Status",
+  "systemInfo": "System Info",
+  "systemOptimization": "System Optimization",
+  "systemOverview": "System Overview",
+  "systemServices": "System Services",
+  "taskCreated": "Task created",
+  "taskDisabled": "Disabled",
+  "taskDisabledHint": "Disabled",
+  "taskEnabled": "Enabled",
+  "taskEnabledHint": "Enabled",
+  "taskSchedule": "Schedule",
+  "taskSettings": "Settings",
+  "tempFiles": "Temp Files",
+  "temperature": "Temp",
+  "terminate": "Terminate",
+  "terminateConfirm": "Terminate process",
+  "themeMode": "Theme Mode",
+  "threads": "Threads",
+  "threadsUnit": "threads",
+  "timeFormatError": "Invalid format",
+  "total": "Total",
+  "totalCapacity": "Total Capacity",
+  "totalCpuUsage": "Total CPU",
+  "totalFiles": "Total Files",
+  "totalMemory": "Total Memory",
+  "totalProcesses": "Total",
+  "unknown": "Unknown",
+  "uptime": "Uptime",
+  "usageRate": "Usage",
+  "used": "Used",
+  "usedSpace": "Used Space",
+  "usernameLabel": "User",
+  "version": "Version",
+  "versionLabel": "Version",
+  "videoMemory": "Video Memory",
+  "viewDetails": "View Details",
+  "virtualMemoryAvailable": "Virtual Memory Available",
+  "virtualMemoryTotal": "Virtual Memory Total",
+  "warning": "Warning",
+  "windowsUpdateTemp": "Windows Update Temp",
+  "@@analysisCompleteTypes": {
+    "description": "localized analysisCompleteTypes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@analyzeTypesFailed": {
+    "description": "localized analyzeTypesFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@@cleanupComplete": {
+    "description": "localized cleanupComplete",
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "@@cleanupFailed": {
+    "description": "localized cleanupFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@@countFiles": {
+    "description": "localized countFiles",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@directoryAnalysisFailed": {
+    "description": "localized directoryAnalysisFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@@diskLoadFailed": {
+    "description": "localized diskLoadFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@@duplicateFileGroup": {
+    "description": "localized duplicateFileGroup",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@executingTask": {
+    "description": "localized executingTask",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@@failedFiles": {
+    "description": "localized failedFiles",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@fileCount": {
+    "description": "localized fileCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@fileGroupTitle": {
+    "description": "localized fileGroupTitle",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@@findDuplicatesFailed": {
+    "description": "localized findDuplicatesFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@@foundDuplicates": {
+    "description": "localized foundDuplicates",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@foundLargeFiles": {
+    "description": "localized foundLargeFiles",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@lastRun": {
+    "description": "localized lastRun",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "@@loadSystemInfoFailed": {
+    "description": "localized loadSystemInfoFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@@nextRun": {
+    "description": "localized nextRun",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@@runComplete": {
+    "description": "localized runComplete",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@@scanCDriveFailed": {
+    "description": "localized scanCDriveFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@@searchLargeFilesFailed": {
+    "description": "localized searchLargeFilesFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

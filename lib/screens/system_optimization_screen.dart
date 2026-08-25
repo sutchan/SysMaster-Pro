@@ -41,7 +41,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
           _loading = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       if (mounted) {
         setState(() {
           _error = e.toString();
@@ -67,7 +67,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
             type: result.success ? SysToastType.success : SysToastType.error);
         _load();
       }
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       if (mounted) {
         setState(() => _optimizing = false);
         SysToast.show(context, e.toString(), type: SysToastType.error);
@@ -86,7 +86,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
             type: SysToastType.success);
         _load();
       }
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       if (mounted) {
         setState(() => _optimizing = false);
         SysToast.show(context, e.toString(), type: SysToastType.error);

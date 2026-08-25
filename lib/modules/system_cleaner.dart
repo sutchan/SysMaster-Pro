@@ -59,7 +59,7 @@ class SystemCleaner {
           'Junk file scan completed. Found ${junkFiles.length} files.',
           'SystemCleaner');
       return junkFiles;
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to scan junk files: $e', 'SystemCleaner');
       return [];

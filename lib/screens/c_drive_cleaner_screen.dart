@@ -63,6 +63,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   // 获取 C 盘使用情况
   Future<void> _getCDriveUsage() async {
     final usage = await _cleanerService.getCDriveUsage();
+    if (!mounted) return;
     setState(() {
       _cDriveUsage = usage;
     });
@@ -93,10 +94,12 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
 
     try {
       final result = await _cleanerService.scanCDrive();
+      if (!mounted) return;
       setState(() {
         _scanResult = result;
       });
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
+      if (!mounted) return;
       SysToast.show(context, l10n.scanCDriveFailed(e.toString()), type: SysToastType.error);
     } finally {
       _scanProgressTimer?.cancel();
@@ -146,6 +149,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       );
 
       final result = await _cleanerService.cleanupCDrive(options);
+      if (!mounted) return;
       setState(() {
         _cleanupResult = result;
       });
@@ -154,15 +158,19 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       await _getCDriveUsage();
 
       // 显示清理结果
+      if (!mounted) return;
       SysToast.show(
           context, l10n.cleanupComplete(result.freedSpaceString),
           type: SysToastType.success);
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
+      if (!mounted) return;
       SysToast.show(context, l10n.cleanupFailed(e.toString()), type: SysToastType.error);
     } finally {
-      setState(() {
-        _isCleaning = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isCleaning = false;
+        });
+      }
     }
   }
 

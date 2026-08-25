@@ -44,7 +44,7 @@ class SystemCleanerOptimizer {
                   'Failed to send to recycle bin: ${file.path}', 'SystemCleanerOptimizer');
             }
           }
-        } catch (e) {
+        } on Object catch (e, StackTrace st) {
           errors.add('Failed to delete ${file.path}: $e');
           await _logManager.logError(
               'Failed to delete ${file.path}: $e', 'SystemCleanerOptimizer');
@@ -68,7 +68,7 @@ class SystemCleanerOptimizer {
         endTime: DateTime.now(),
         errors: errors,
       );
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to clean junk files: $e', 'SystemCleanerOptimizer');
       return CleanupResult(
@@ -126,7 +126,7 @@ class SystemCleanerOptimizer {
           errors: const ['Failed to clean recycle bin'],
         );
       }
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to clean recycle bin: $e', 'SystemCleanerOptimizer');
       return CleanupResult(
@@ -171,7 +171,7 @@ class SystemCleanerOptimizer {
               completedOptimizations.add('Startup optimization');
               break;
           }
-        } catch (e) {
+        } on Object catch (e, StackTrace st) {
           errors.add('Failed to optimize $optimization: $e');
           await _logManager.logError(
               'Failed to optimize $optimization: $e', 'SystemCleanerOptimizer');
@@ -190,7 +190,7 @@ class SystemCleanerOptimizer {
         afterScore: errors.isEmpty ? 85 : 72,
         timestamp: startTime,
       );
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to optimize system: $e', 'SystemCleanerOptimizer');
       return OptimizationResult(
@@ -240,7 +240,7 @@ class SystemCleanerOptimizer {
           freeSize: 0,
         );
       }
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to analyze disk usage: $e', 'SystemCleanerOptimizer');
       return DiskUsage(
@@ -326,7 +326,7 @@ class SystemCleanerOptimizer {
             '${errors.isEmpty ? '' : '，失败 ${errors.length} 项'}',
       );
       await _historyService.saveHistory(history);
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to record cleanup history: $e', 'SystemCleanerOptimizer');
     }

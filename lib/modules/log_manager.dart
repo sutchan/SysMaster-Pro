@@ -100,7 +100,7 @@ class LogManager {
         }
         final dateStr = DateTime.now().toString().split(' ')[0];
         _logFile = File('${logDir.path}/app_$dateStr.log');
-      } catch (e) {
+      } on Object catch (e, StackTrace st) {
         dev.log('[LogManager] Failed to initialize log file: $e', name: 'LogManager', error: e);
       }
     }
@@ -149,7 +149,7 @@ class LogManager {
           '${jsonEncode(entry.toJson())}\n',
           mode: FileMode.append,
         );
-      } catch (e) {
+      } on Object catch (e, StackTrace st) {
         dev.log('[LogManager] Failed to write log: $e', name: 'LogManager', error: e);
       }
     }
@@ -236,7 +236,7 @@ class LogManager {
       }
       await file.writeAsString(buffer.toString());
       return file;
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await logError('Failed to export logs', 'LogManager');
       return null;
     }

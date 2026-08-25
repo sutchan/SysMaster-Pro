@@ -51,7 +51,7 @@ class SystemInfoMonitor {
         cpuTemperature: cpuTemperature,
         timestamp: DateTime.now(),
       ));
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError('Failed to update monitor data: $e', 'SystemInfoMonitor');
     }
   }
@@ -94,7 +94,7 @@ class SystemInfoMonitor {
         performanceScore: performanceScore,
         healthSuggestions: healthSuggestions,
       );
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError('Failed to get system health status: $e', 'SystemInfoMonitor');
       return SystemHealthStatus(
         cpuStatus: 'normal', memoryStatus: 'normal', diskStatus: 'normal',

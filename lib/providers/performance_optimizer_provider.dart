@@ -1,9 +1,10 @@
-﻿// lib/providers/performance_optimizer_provider.dart v1.6.3
+﻿// lib/providers/performance_optimizer_provider.dart v1.6.4
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../services/system/performance_optimization_service.dart';
 import '../modules/log_manager.dart';
+import '../utils/performance_messages.dart';
 
 // 性能优化状态类
 class PerformanceOptimizerState {
@@ -85,12 +86,17 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
   // 性能优化状态
   PerformanceOptimizerState _state = PerformanceOptimizerState();
 
-  // 性能优化服务实例
-  final PerformanceOptimizationService _optimizationService =
-      PerformanceOptimizationService();
+  // 性能优化服务端口（依赖注入，默认取单例）
+  final PerformanceOptimizationServicePort _optimizationService;
 
-  // 日志管理器实例
-  final LogManager _logManager = LogManager();
+  // 日志管理器（依赖注入，默认取单例）
+  final LogManager _logManager;
+
+  PerformanceOptimizerProvider({
+    PerformanceOptimizationServicePort? service,
+    LogManager? logManager,
+  })  : _optimizationService = service ?? PerformanceOptimizationService(),
+        _logManager = logManager ?? LogManager();
 
   // 定时更新定时器
   Timer? _updateTimer;
@@ -169,8 +175,8 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('Performance statistics updated successfully',
           'PerformanceOptimizerProvider');
-    } catch (e) {
-      await _logManager.logError('Failed to update performance statistics: $e',
+    } on Object catch (e, StackTrace st) {
+      await _logManager.logError(PerformanceMessages.loadStatsFailed,
           'PerformanceOptimizerProvider');
     }
   }
@@ -277,9 +283,9 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       // 重新生成优化建议
       _generateOptimizationSuggestions();
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
-          'Failed to execute suggestion action $action: $e',
+          PerformanceMessages.executeActionFailed,
           'PerformanceOptimizerProvider');
     }
   }
@@ -318,9 +324,9 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('Memory cleanup completed successfully',
           'PerformanceOptimizerProvider');
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
-          'Failed to cleanup memory: $e', 'PerformanceOptimizerProvider');
+          PerformanceMessages.cleanupMemoryFailed, 'PerformanceOptimizerProvider');
 
       // 更新状态为优化失败
       _state = _state.copyWith(
@@ -368,9 +374,9 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('System optimization completed successfully',
           'PerformanceOptimizerProvider');
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
-          'Failed to optimize system: $e', 'PerformanceOptimizerProvider');
+          PerformanceMessages.optimizeSystemFailed, 'PerformanceOptimizerProvider');
 
       // 更新状态为优化失败
       _state = _state.copyWith(

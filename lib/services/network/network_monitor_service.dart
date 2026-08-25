@@ -112,7 +112,7 @@ class NetworkMonitorService {
         uploadSpeed: 0,
         timestamp: now,
       );
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       final logManager = LogManager();
       await logManager.logError('获取网络速度错误: $e', 'NetworkMonitorService', stackTrace);
       // 发生错误时返回默认值
@@ -166,7 +166,7 @@ class NetworkMonitorService {
         totalUpload: 0,
         timestamp: DateTime.now(),
       );
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       final logManager = LogManager();
       await logManager.logError('获取网络流量错误: $e', 'NetworkMonitorService', stackTrace);
       // 发生错误时返回默认值
@@ -210,7 +210,7 @@ class NetworkMonitorService {
                     jsonDecode(processOutput) as Map<String, dynamic>;
                 processName = processInfo['Name'] as String;
               }
-            } catch (e) {
+            } on Object catch (e, StackTrace st) {
               processName = 'Unknown';
             }
             connections.add(NetworkConnection(
@@ -259,7 +259,7 @@ class NetworkMonitorService {
           ),
         ];
       }
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       final logManager = LogManager();
       await logManager.logError('获取网络连接错误: $e', 'NetworkMonitorService', stackTrace);
       // 发生错误时返回空列表
@@ -386,7 +386,7 @@ class NetworkMonitorService {
           ),
         ];
       }
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       final logManager = LogManager();
       await logManager.logError('获取网络适配器错误: $e', 'NetworkMonitorService', stackTrace);
       // 发生错误时返回空列表
@@ -405,7 +405,7 @@ class NetworkMonitorService {
           '关闭网络连接: ${connection.localIp}:${connection.localPort} -> ${connection.remoteIp}:${connection.remotePort}',
           'NetworkMonitorService');
       return true;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       final logManager = LogManager();
       await logManager.logError('关闭网络连接错误: $e', 'NetworkMonitorService', stackTrace);
       return false;
@@ -422,7 +422,7 @@ class NetworkMonitorService {
       await logManager.logInfo(
           '${enabled ? '启用' : '禁用'}网络适配器: $adapterId', 'NetworkMonitorService');
       return true;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       final logManager = LogManager();
       await logManager.logError(
           '${enabled ? '启用' : '禁用'}网络适配器错误: $e', 'NetworkMonitorService', stackTrace);

@@ -1,4 +1,4 @@
-// lib/modules/memory_disk_fetcher.dart v1.8.2
+// lib/modules/memory_disk_fetcher.dart v1.8.32
 // 内存与磁盘性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import '../models/performance_data.dart';
 import '../utils/command_executor.dart';
@@ -40,7 +40,7 @@ Future<MemoryPerformanceData> fetchMemoryPerformanceData() async {
         timestamp: DateTime.now(),
       );
     }
-  } catch (e) {
+  } on Object catch (e, StackTrace st) {
     // 错误由调用方记录
   }
   return MemoryPerformanceData(
@@ -93,7 +93,7 @@ Future<DiskPerformanceData> fetchDiskPerformanceData() async {
       utilization: utilization,
       timestamp: DateTime.now(),
     );
-  } catch (e) {
+  } on Object catch (e, StackTrace st) {
     // 错误由调用方记录
   }
   return DiskPerformanceData(

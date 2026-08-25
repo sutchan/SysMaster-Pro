@@ -1,4 +1,4 @@
-// lib/modules/system_overview_query.dart v1.8.3
+// lib/modules/system_overview_query.dart v1.8.32
 // 系统概览查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import '../models/system_info.dart';
@@ -43,7 +43,7 @@ Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
       buildNumber: osInfo.buildNumber,
       isLaptop: isLaptop,
     );
-  } catch (e) {
+  } on Object catch (e, StackTrace st) {
     await logError('Failed to get system overview: $e', 'SystemInfoMonitor');
     return SystemOverview(
       osName: 'Windows',

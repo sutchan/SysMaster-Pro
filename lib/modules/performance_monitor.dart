@@ -3,9 +3,10 @@ import 'dart:async';
 import '../models/performance_data.dart';
 import '../modules/log_manager.dart';
 import '../modules/performance_data_fetchers.dart';
+import '../services/service_ports.dart';
 
 // Performance monitor service class
-class PerformanceMonitor {
+class PerformanceMonitor implements PerformanceMonitorPort {
   // Singleton pattern implementation
   static final PerformanceMonitor _instance = PerformanceMonitor._internal();
   factory PerformanceMonitor() => _instance;
@@ -88,7 +89,7 @@ class PerformanceMonitor {
       _gpuDataStream.add(gpuData);
       _gpuHistory.add(gpuData);
       _trimHistory(_gpuHistory);
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to update performance data: $e', 'PerformanceMonitor');
     }

@@ -33,7 +33,7 @@ class MaintenanceTaskService {
         output: output.trim().isEmpty ? (success ? '执行成功，无输出。' : '执行失败。') : output.trim(),
         elapsed: stopwatch.elapsed,
       );
-    } catch (e, st) {
+    } on Object catch (e, StackTrace st) {
       stopwatch.stop();
       dev.log('runTask 异常: $e', name: 'MaintenanceTaskService', error: e, stackTrace: st);
       return MaintenanceRunResult(

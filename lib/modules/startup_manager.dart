@@ -4,9 +4,10 @@ import 'dart:io';
 import '../models/system_optimization.dart' as sys_opt;
 import '../modules/log_manager.dart';
 import '../utils/command_executor.dart';
+import '../services/service_ports.dart';
 
 // Startup manager service class
-class StartupManager {
+class StartupManager implements StartupManagerPort {
   // Singleton pattern implementation
   static final StartupManager _instance = StartupManager._internal();
   factory StartupManager() => _instance;
@@ -70,7 +71,7 @@ class StartupManager {
       await _logManager.logInfo(
           'Found ${startupItems.length} startup items', 'StartupManager');
       return startupItems;
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to get startup items: $e', 'StartupManager');
       return [];
@@ -155,7 +156,7 @@ class StartupManager {
       await _logManager.logError(
           'Failed to enable startup item: ${result.stderr}', 'StartupManager');
       return false;
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to enable startup item: $e', 'StartupManager');
       return false;
@@ -198,7 +199,7 @@ class StartupManager {
       await _logManager.logError(
           'Failed to disable startup item: ${result.stderr}', 'StartupManager');
       return false;
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to disable startup item: $e', 'StartupManager');
       return false;
@@ -240,7 +241,7 @@ class StartupManager {
       await _logManager.logError(
           'Failed to add startup item: ${result.stderr}', 'StartupManager');
       return false;
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to add startup item: $e', 'StartupManager');
       return false;
@@ -275,7 +276,7 @@ class StartupManager {
         ));
       }
       return impactAnalysis;
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to get startup impact analysis: $e', 'StartupManager');
       return [];
@@ -292,7 +293,7 @@ class StartupManager {
         return (fileStat.size / (1024 * 1024)).ceil();
       }
       return 0;
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       return 0;
     }
   }
@@ -341,7 +342,7 @@ class StartupManager {
         criticalPathTime: const Duration(seconds: 20),
         items: [],
       );
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       await _logManager.logError(
           'Failed to get startup time statistics: $e', 'StartupManager');
       return StartupTimeStats(

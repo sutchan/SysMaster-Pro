@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.32] - 2026-08-25
+
+### 修复代码审查缺陷 (fix)
+- P0：批量将 45 文件 / 214 处裸 `catch (e)` 改为 `on Object catch (e, StackTrace st)`，满足 `avoid_catches_without_on_clauses: error`，消除 CI analyze 阻断
+- P1：`c_drive_cleaner_screen.dart` 三处 async 回调（_getCDriveUsage/_startScan/_startCleanup）补充 `if (!mounted) return` 守卫，修复 `setState() after dispose` 崩溃
+- P1：`scheduled_task_service.createTask` 增加 `_isSafeCommand` 防御性校验（非空、拒绝 shell 元字符、限制 .exe/.bat/.cmd/.ps1 扩展名），防止计划任务运行任意程序
+- 受影响文件头注释同步至 v1.8.32；`pubspec.yaml` version -> 1.8.32
+
 ## [1.8.31] - 2026-08-25
 
 ### 计划/维护/系统信息/组件库 screen 接入 i18n (feat)

@@ -1,0 +1,12 @@
+# gen-l10n 配置（替代手写 11 语言 Map 的 app_localizations.dart）
+# 运行：flutter pub get && flutter gen-l10n
+# 生成产物：lib/l10n/app_localizations.dart（覆盖手写版本）+ lib/l10n/app_localizations_*.dart
+arb-dir: lib/l10n
+# 模板用 en：en 与 zh 均为完整 309 key；选 en 作为模板可保持
+# 手写 _getString 的「缺失 key 回退英语」语义（es/fr/de 等非完整语言不会退回中文）。
+template-arb-file: app_en.arb
+output-dir: lib/l10n
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# 生成到项目内（非 synthetic 包），需 pubspec 含 flutter_localizations（已具备）
+synthetic-package: false

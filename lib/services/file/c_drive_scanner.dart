@@ -42,7 +42,7 @@ class CDriveScanner {
                     lastModified: stat.modified,
                   ));
                 }
-              } catch (e) {
+              } on Object catch (e, StackTrace st) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -51,7 +51,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to scan temporary files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -82,7 +82,7 @@ class CDriveScanner {
                   type: JunkType.cacheFiles,
                   lastModified: stat.modified,
                 ));
-              } catch (e) {
+              } on Object catch (e, StackTrace st) {
                 continue;
               }
             }
@@ -90,7 +90,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to scan cache files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -124,7 +124,7 @@ class CDriveScanner {
                     lastModified: stat.modified,
                   ));
                 }
-              } catch (e) {
+              } on Object catch (e, StackTrace st) {
                 continue;
               }
             }
@@ -132,7 +132,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to scan log files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -163,7 +163,7 @@ class CDriveScanner {
                   type: JunkType.browserCache,
                   lastModified: stat.modified,
                 ));
-              } catch (e) {
+              } on Object catch (e, StackTrace st) {
                 continue;
               }
             }
@@ -171,7 +171,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to scan browser cache: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -196,14 +196,14 @@ class CDriveScanner {
                 type: JunkType.windowsUpdateTemp,
                 lastModified: stat.modified,
               ));
-            } catch (e) {
+            } on Object catch (e, StackTrace st) {
               continue;
             }
           }
         }
       }
       return files;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to scan Windows update temp: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -228,14 +228,14 @@ class CDriveScanner {
                 type: JunkType.appTempFiles,
                 lastModified: stat.modified,
               ));
-            } catch (e) {
+            } on Object catch (e, StackTrace st) {
               continue;
             }
           }
         }
       }
       return files;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to scan app temp files: $e', 'CDriveScanner', stackTrace);
       return [];
     }
@@ -258,7 +258,7 @@ class CDriveScanner {
       } else {
         return RecycleBinInfo(size: 0);
       }
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to get recycle bin info: $e', 'CDriveScanner', stackTrace);
       return RecycleBinInfo(size: 0);
     }

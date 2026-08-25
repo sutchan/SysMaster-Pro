@@ -7,7 +7,7 @@ import '../../modules/system_optimizer.dart';
 import '../../utils/command_executor.dart';
 
 // 性能优化服务类
-class PerformanceOptimizationService {
+class PerformanceOptimizationService implements PerformanceOptimizationServicePort {
   // 单例模式实现
   static final PerformanceOptimizationService _instance =
       PerformanceOptimizationService._internal();
@@ -80,7 +80,7 @@ class PerformanceOptimizationService {
 
       await _logManager.logInfo(
           'Memory optimization completed', 'PerformanceOptimizationService');
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to optimize memory usage: $e',
           'PerformanceOptimizationService', stackTrace);
     }
@@ -109,7 +109,7 @@ class PerformanceOptimizationService {
 
       await _logManager.logInfo('Startup performance optimization completed',
           'PerformanceOptimizationService');
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to optimize startup performance: $e',
           'PerformanceOptimizationService', stackTrace);
     }
@@ -141,7 +141,7 @@ class PerformanceOptimizationService {
 
       await _logManager.logInfo('Command execution optimization completed',
           'PerformanceOptimizationService');
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to optimize command execution: $e',
           'PerformanceOptimizationService', stackTrace);
     }
@@ -172,7 +172,7 @@ class PerformanceOptimizationService {
         networkSpeed: networkSpeed,
         timestamp: DateTime.now(),
       );
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to get performance statistics: $e',
           'PerformanceOptimizationService', stackTrace);
 
@@ -209,7 +209,7 @@ class PerformanceOptimizationService {
           }
         }
       }
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError(
           'Failed to get CPU usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
@@ -262,7 +262,7 @@ class PerformanceOptimizationService {
           available: freeMemory,
         );
       }
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError(
           'Failed to get memory usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
@@ -312,7 +312,7 @@ class PerformanceOptimizationService {
           return (1 - freeSpace / totalSize) * 100;
         }
       }
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError(
           'Failed to get disk usage: $e', 'PerformanceOptimizationService', stackTrace);
     }
@@ -325,7 +325,7 @@ class PerformanceOptimizationService {
     try {
       // 简化实现，实际应用中需要更复杂的网络速度测试
       return NetworkSpeed(upload: 0, download: 0);
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError(
           'Failed to get network speed: $e', 'PerformanceOptimizationService', stackTrace);
 
@@ -365,7 +365,7 @@ class PerformanceOptimizationService {
         afterUsage: afterUsage,
         timestamp: DateTime.now(),
       );
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError(
           'Failed to cleanup memory: $e', 'PerformanceOptimizationService', stackTrace);
 
@@ -405,7 +405,7 @@ class PerformanceOptimizationService {
         powerSettingsOptimized: powerSettingsOptimized,
         timestamp: DateTime.now(),
       );
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError(
           'Failed to optimize system: $e', 'PerformanceOptimizationService', stackTrace);
 
@@ -444,7 +444,7 @@ class PerformanceOptimizationService {
           'PerformanceOptimizationService');
 
       return optimizedCount;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to optimize startup items: $e',
           'PerformanceOptimizationService', stackTrace);
 
@@ -478,7 +478,7 @@ class PerformanceOptimizationService {
       }
 
       return true;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to optimize visual effects: $e',
           'PerformanceOptimizationService', stackTrace);
 
@@ -509,7 +509,7 @@ class PerformanceOptimizationService {
       }
 
       return false;
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Failed to optimize power settings: $e',
           'PerformanceOptimizationService', stackTrace);
 
@@ -634,4 +634,13 @@ class SystemOptimizationResult {
   String toString() {
     return 'SystemOptimizationResult{success: $success, memoryCleanupResult: $memoryCleanupResult, startupItemsOptimized: $startupItemsOptimized, visualEffectsOptimized: $visualEffectsOptimized, powerSettingsOptimized: $powerSettingsOptimized, timestamp: $timestamp}';
   }
+}
+
+/// 性能优化服务端口（依赖倒置，供 Provider 依赖、便于测试注入伪实现）。
+abstract class PerformanceOptimizationServicePort {
+  Future<void> initialize();
+  Future<PerformanceStatistics> getPerformanceStatistics();
+  Future<MemoryCleanupResult> cleanupMemory();
+  Future<SystemOptimizationResult> optimizeSystem();
+  Future<void> close();
 }

@@ -1,20 +1,26 @@
-﻿// lib/providers/performance_monitor_provider.dart v1.7.1
+﻿// lib/providers/performance_monitor_provider.dart v1.7.2
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../modules/performance_monitor.dart';
+import '../services/service_ports.dart';
 import '../models/performance_data.dart';
 
+// 性能监控提供器（代码审查改进 §1：PerformanceMonitorPort 构造函数注入，默认取单例）。
+// 其余行为与原实现一致，仅将内部 `PerformanceMonitor()` 单例改为可注入的端口依赖。
 class PerformanceMonitorProvider extends ChangeNotifier {
-  final PerformanceMonitor _monitor = PerformanceMonitor();
-  
+  PerformanceMonitorProvider({PerformanceMonitorPort? monitor})
+      : _monitor = monitor ?? PerformanceMonitor();
+
+  final PerformanceMonitorPort _monitor;
+
   CpuPerformanceData? _cpuData;
   MemoryPerformanceData? _memoryData;
   DiskPerformanceData? _diskData;
   NetworkPerformanceData? _networkData;
   GpuPerformanceData? _gpuData;
-  
+
   bool _isMonitoring = false;
-  
+
   StreamSubscription<CpuPerformanceData>? _cpuSub;
   StreamSubscription<MemoryPerformanceData>? _memorySub;
   StreamSubscription<DiskPerformanceData>? _diskSub;
@@ -30,35 +36,35 @@ class PerformanceMonitorProvider extends ChangeNotifier {
 
   Future<void> startMonitoring({int interval = 1000}) async {
     if (_isMonitoring) return;
-    
+
     await _monitor.initialize(updateInterval: interval);
     _isMonitoring = true;
-    
+
     _cpuSub = _monitor.cpuDataStream.listen((data) {
       _cpuData = data;
       notifyListeners();
     });
-    
+
     _memorySub = _monitor.memoryDataStream.listen((data) {
       _memoryData = data;
       notifyListeners();
     });
-    
+
     _diskSub = _monitor.diskDataStream.listen((data) {
       _diskData = data;
       notifyListeners();
     });
-    
+
     _networkSub = _monitor.networkDataStream.listen((data) {
       _networkData = data;
       notifyListeners();
     });
-    
+
     _gpuSub = _monitor.gpuDataStream.listen((data) {
       _gpuData = data;
       notifyListeners();
     });
-    
+
     notifyListeners();
   }
 
@@ -86,8 +92,8 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   @override
   void dispose() {
     stopMonitoring();
-    // 注意：_monitor 是全局单例且其 StreamController 为 final 字段，不能 close()。
-    // 取消订阅/定时器由 stopMonitoring() 完成，避免销毁共享单例导致重建后 Bad state。
+    // 注意：_monitor 是全局单例且 StreamController 为 final 字段，不能 close()；
+    // 取消订阅由 stopMonitoring() 完成，避免销毁共享单例导致重建后 Bad state（SEC-008）。
     super.dispose();
   }
 }

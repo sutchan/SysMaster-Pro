@@ -30,7 +30,7 @@ class ScheduledTaskService {
           ? tasks
           : tasks.where((t) => t.name.toLowerCase().contains('sysmaster')).toList();
       return filtered.isNotEmpty ? filtered : ScheduledTask.defaults;
-    } catch (e, st) {
+    } on Object catch (e, StackTrace st) {
       dev.log('listTasks 异常: $e', name: 'ScheduledTaskService', error: e, stackTrace: st);
       return ScheduledTask.defaults;
     }
@@ -46,19 +46,30 @@ class ScheduledTaskService {
         runInShell: false,
       );
       return result.exitCode == 0;
-    } catch (e, st) {
+    } on Object catch (e, StackTrace st) {
       dev.log('setEnabled 异常: $e', name: 'ScheduledTaskService', error: e, stackTrace: st);
       return false;
     }
   }
 
   /// 创建一次性/周期任务。返回是否成功。
+  ///
+  /// [command] 会作为计划任务的运行程序传入 schtasks `/TR`。
+  /// 因命令可能指向任意可执行程序，这里做防御性校验：
+  /// 1. 非空且 trim；
+  /// 2. 禁止 shell 元字符（| & ; > < ` $ ( )），即使 runInShell=false 也拦截；
+  /// 3. 仅允许常见的本地可执行扩展名（.exe/.bat/.cmd/.ps1）。
   Future<bool> createTask({
     required String name,
     required String schedule, // 如 "DAILY" / "WEEKLY" / "MONTHLY"
     required String time, // HH:mm
     required String command,
   }) async {
+    final trimmed = command.trim();
+    if (!_isSafeCommand(trimmed)) {
+      dev.log('createTask 拒绝不安全的命令: "$trimmed"', name: 'ScheduledTaskService');
+      return false;
+    }
     try {
       final result = await CommandExecutor.run(
         'schtasks',
@@ -71,16 +82,26 @@ class ScheduledTaskService {
           '/ST',
           time,
           '/TR',
-          command,
+          trimmed,
           '/F',
         ],
         runInShell: false,
       );
       return result.exitCode == 0;
-    } catch (e, st) {
+    } on Object catch (e, StackTrace st) {
       dev.log('createTask 异常: $e', name: 'ScheduledTaskService', error: e, stackTrace: st);
       return false;
     }
+  }
+
+  /// 校验计划任务运行命令是否安全：非空、不含 shell 元字符、扩展名在白名单内。
+  bool _isSafeCommand(String cmd) {
+    if (cmd.isEmpty) return false;
+    const dangerous = ['|', '&', ';', '>', '<', '`', r'$', '(', ')', '\n', '\r'];
+    if (dangerous.any((c) => cmd.contains(c))) return false;
+    final lower = cmd.toLowerCase();
+    const allowedExt = ['.exe', '.bat', '.cmd', '.ps1'];
+    return allowedExt.any((ext) => lower.endsWith(ext));
   }
 
   /// 解析 schtasks CSV 输出。表头形如 "TaskName","Schedule Type","Next Run Time","Status","Last Run Time","Last Result","Creator","Enabled","Mode"。

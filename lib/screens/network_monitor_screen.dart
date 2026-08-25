@@ -48,7 +48,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
           _loading = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e, StackTrace st) {
       if (mounted) {
         setState(() {
           _error = e.toString();

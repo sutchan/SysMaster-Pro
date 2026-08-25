@@ -224,7 +224,7 @@ Future<double> getComponentTemperature(
             final tempStr = gpuResult.stdout.toString().trim();
             return double.tryParse(tempStr) ?? 0.0;
           }
-        } catch (e) {
+        } on Object catch (e, StackTrace st) {
           // 忽略 nvidia-smi 命令错误
         }
         return 0.0;
@@ -246,7 +246,7 @@ Future<double> getComponentTemperature(
               return temp / 10.0;
             }
           }
-        } catch (e) {
+        } on Object catch (e, StackTrace st) {
           // 忽略错误
         }
         return 0.0;
@@ -256,7 +256,7 @@ Future<double> getComponentTemperature(
       default:
         return 0.0;
     }
-  } catch (e) {
+  } on Object catch (e, StackTrace st) {
     await logError('Failed to get $component temperature: $e', 'SystemInfoMonitor');
     return 0.0;
   }

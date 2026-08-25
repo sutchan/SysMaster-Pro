@@ -27,6 +27,7 @@ import 'screens/startup_manager_screen.dart';
 import 'screens/system_optimization_screen.dart';
 import 'utils/theme_utils.dart';
 import 'l10n/app_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'widgets/main_layout.dart';
 
 void main() async {
@@ -76,7 +77,13 @@ class MyApp extends StatelessWidget {
             darkTheme: AppTheme.getThemeData(AppThemeMode.dark),
             themeMode: appThemeMode,
             locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            // gen-l10n：使用生成的 AppLocalizations.delegate（手写版同样暴露该静态成员，故本改写在运行 flutter gen-l10n 前后均可编译）
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: const MainScreen(),
           );
@@ -138,7 +145,7 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _initializeApp() async {
     try {
       await _logManager.logInfo('Main screen initialized', 'MainScreen');
-    } catch (e, stackTrace) {
+    } on Object catch (e, StackTrace stackTrace) {
       await _logManager.logError('Main screen initialization failed', 'MainScreen', stackTrace);
     }
   }
