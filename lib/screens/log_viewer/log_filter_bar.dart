@@ -1,4 +1,4 @@
-// lib/screens/log_viewer/log_filter_bar.dart v1.7.3
+// lib/screens/log_viewer/log_filter_bar.dart v1.8.50
 // 日志查看器的筛选栏组件（从 log_viewer_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/screens/log_viewer/log_models.dart';
@@ -51,37 +51,25 @@ class LogFilterBar extends StatelessWidget {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 DropdownButton<LogLevel>(
                   value: selectedLevel,
-                  onChanged: (value) =>
-                      onLevelChanged(value ?? LogLevel.all),
+                  onChanged: (value) => onLevelChanged(value ?? LogLevel.all),
                   items: const [
-                    DropdownMenuItem(
-                      value: LogLevel.all,
-                      child: Text('全部'),
-                    ),
-                    DropdownMenuItem(
-                      value: LogLevel.debug,
-                      child: Text('调试'),
-                    ),
-                    DropdownMenuItem(
-                      value: LogLevel.info,
-                      child: Text('信息'),
-                    ),
+                    DropdownMenuItem(value: LogLevel.all, child: Text('全部')),
+                    DropdownMenuItem(value: LogLevel.debug, child: Text('调试')),
+                    DropdownMenuItem(value: LogLevel.info, child: Text('信息')),
                     DropdownMenuItem(
                       value: LogLevel.warning,
                       child: Text('警告'),
                     ),
-                    DropdownMenuItem(
-                      value: LogLevel.error,
-                      child: Text('错误'),
-                    ),
+                    DropdownMenuItem(value: LogLevel.error, child: Text('错误')),
                     DropdownMenuItem(
                       value: LogLevel.critical,
                       child: Text('严重'),
@@ -93,10 +81,7 @@ class LogFilterBar extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               '共 $logCount 条日志',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
           ],
         ),

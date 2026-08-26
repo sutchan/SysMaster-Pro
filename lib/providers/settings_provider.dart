@@ -1,4 +1,4 @@
-// lib/providers/settings_provider.dart v1.8.49
+// lib/providers/settings_provider.dart v1.8.50
 import 'package:flutter/foundation.dart';
 import 'package:sysmaster_pro/models/settings.dart';
 import 'package:sysmaster_pro/services/service_ports.dart';
@@ -11,7 +11,7 @@ class SettingsProvider extends ChangeNotifier {
   final SettingsServicePort _settingsService;
 
   SettingsProvider({SettingsServicePort? service})
-      : _settingsService = service ?? SettingsService() {
+    : _settingsService = service ?? SettingsService() {
     // 初始化设置
     _settings = AppSettings.defaultSettings();
     // 加载设置

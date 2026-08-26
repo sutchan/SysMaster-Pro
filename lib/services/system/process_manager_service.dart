@@ -1,4 +1,4 @@
-// lib/services/system/process_manager_service.dart v1.8.49 (shadcn/ui)
+// lib/services/system/process_manager_service.dart v1.8.50 (shadcn/ui)
 
 import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -43,8 +43,7 @@ class ProcessManagerService implements ProcessManagerPort {
     } on Exception catch (_) {
       final logManager = LogManager();
 
-      await logManager.logError('获取进程列表失败，回退样本数据',
-          'ProcessManagerService');
+      await logManager.logError('获取进程列表失败，回退样本数据', 'ProcessManagerService');
 
       // 采集异常时不抛出，回退样本以保证页面可用
       return _sampleProcesses();
@@ -253,7 +252,7 @@ $procs | ForEach-Object {
               pid.toString(),
               '-Force',
               '-ErrorAction',
-              'SilentlyContinue'
+              'SilentlyContinue',
             ]
           : [
               '-Command',
@@ -261,7 +260,7 @@ $procs | ForEach-Object {
               '-Id',
               pid.toString(),
               '-ErrorAction',
-              'SilentlyContinue'
+              'SilentlyContinue',
             ];
 
       // 使用安全的命令执行方式（SEC-001, SEC-010）
@@ -275,8 +274,7 @@ $procs | ForEach-Object {
       await Future<void>.delayed(const Duration(milliseconds: 200));
 
       final logManager = LogManager();
-      await logManager.logInfo(
-          '终止进程操作完成', 'ProcessManagerService');
+      await logManager.logInfo('终止进程操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
     } on Exception catch (e) {
@@ -286,7 +284,10 @@ $procs | ForEach-Object {
       throw CustomError(
         type: ErrorType.systemApi,
         message: '终止进程失败',
-        details: ErrorMessageSanitizer.sanitize('无法终止指定进程', includeDetails: false),
+        details: ErrorMessageSanitizer.sanitize(
+          '无法终止指定进程',
+          includeDetails: false,
+        ),
         originalError: e,
         location: 'ProcessManagerService.terminateProcess',
         solution: '请检查进程ID是否正确',
@@ -334,8 +335,7 @@ $procs | ForEach-Object {
       await Future<void>.delayed(const Duration(milliseconds: 100));
 
       final logManager = LogManager();
-      await logManager.logInfo(
-          '设置进程优先级操作完成', 'ProcessManagerService');
+      await logManager.logInfo('设置进程优先级操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
     } on Exception catch (e) {
@@ -346,7 +346,10 @@ $procs | ForEach-Object {
       throw CustomError(
         type: ErrorType.systemApi,
         message: '设置进程优先级失败',
-        details: ErrorMessageSanitizer.sanitize('无法设置指定进程的优先级', includeDetails: false),
+        details: ErrorMessageSanitizer.sanitize(
+          '无法设置指定进程的优先级',
+          includeDetails: false,
+        ),
         originalError: e,
         location: 'ProcessManagerService.setProcessPriority',
         solution: '请检查进程ID是否正确',
@@ -396,7 +399,10 @@ $procs | ForEach-Object {
       throw CustomError(
         type: ErrorType.systemApi,
         message: '暂停进程失败',
-        details: ErrorMessageSanitizer.sanitize('无法暂停指定进程', includeDetails: false),
+        details: ErrorMessageSanitizer.sanitize(
+          '无法暂停指定进程',
+          includeDetails: false,
+        ),
         originalError: e,
         location: 'ProcessManagerService.suspendProcess',
         solution: '请检查进程ID是否正确',
@@ -446,7 +452,10 @@ $procs | ForEach-Object {
       throw CustomError(
         type: ErrorType.systemApi,
         message: '恢复进程失败',
-        details: ErrorMessageSanitizer.sanitize('无法恢复指定进程', includeDetails: false),
+        details: ErrorMessageSanitizer.sanitize(
+          '无法恢复指定进程',
+          includeDetails: false,
+        ),
         originalError: e,
         location: 'ProcessManagerService.resumeProcess',
         solution: '请检查进程ID是否正确',
@@ -463,8 +472,10 @@ $procs | ForEach-Object {
       _validatePid(pid);
       if (!Platform.isWindows) {
         final list = await getProcesses();
-        final target =
-            list.where((p) => p.pid == pid).cast<ProcessInfo?>().firstOrNull;
+        final target = list
+            .where((p) => p.pid == pid)
+            .cast<ProcessInfo?>()
+            .firstOrNull;
         return target != null ? [target.path] : [];
       }
       final result = await CommandExecutor.run(

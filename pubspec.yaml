@@ -1,5 +1,5 @@
 name: sysmaster_pro
-version: 1.8.49
+version: 1.8.50
 description: Windows系统专业性能优化工具
 publish_to: 'none'
 
@@ -11,12 +11,12 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  provider: ^6.1.0
+  crypto: ^3.0.3
+  fl_chart: ^0.69.0
   intl: ^0.20.2
   path_provider: ^2.1.3
-  fl_chart: ^0.69.0
+  provider: ^6.1.0
   uuid: ^4.4.0
-  crypto: ^3.0.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

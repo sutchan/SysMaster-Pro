@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.50] - 2026-08-26
+
+### 修复 (fix)
+- 用官方 `dart format` 清零全部 `require_trailing_commas`（约 387 处多行参数/集合/类字段尾逗号）与 `sort_child_properties_last`（widget 构造属性排序），确保 CI `flutter analyze` 零 info 级失败
+- `pubspec.yaml` 依赖块按字母序重排（`sort_pub_dependencies`）
+- 同步 104 个被 `dart format` 修改文件头注释、README 徽章与 CHANGELOG 至 v1.8.50
+
 ## [1.8.49] - 2026-08-26
 
 ### 修复 (fix)

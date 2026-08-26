@@ -1,4 +1,4 @@
-// lib/screens/cleanup_history_screen.dart v1.8.48
+// lib/screens/cleanup_history_screen.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -81,11 +81,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 48,
-              color: Colors.red[400],
-            ),
+            Icon(Icons.error_outline, size: 48, color: Colors.red[400]),
             const SizedBox(height: 16),
             Text(
               _errorMessage!,
@@ -121,10 +117,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
             children: [
               Text(
                 '共 ${_cleanupHistory.length} 条记录',
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.grey[600], fontSize: 14),
               ),
               Text(
                 '共释放空间 ${formatBytes(_cleanupHistory.fold(0, (sum, h) => sum + h.freedSpace))}',

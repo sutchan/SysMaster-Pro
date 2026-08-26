@@ -1,4 +1,4 @@
-// lib/models/disk_analysis.dart v1.6.3
+// lib/models/disk_analysis.dart v1.8.50
 // 磁盘分析与趋势数据模型（从 system_cleanup.dart 抽离）。
 
 // 磁盘分析结果类
@@ -161,12 +161,7 @@ class DiskAnalysisReport {
 }
 
 // 报告格式枚举
-enum ReportFormat {
-  html,
-  pdf,
-  json,
-  txt,
-}
+enum ReportFormat { html, pdf, json, txt }
 
 // 磁盘使用趋势类
 class DiskUsageTrend {
@@ -197,8 +192,8 @@ class DiskUsageTrendPoint {
     required this.usedSpace,
     required this.freeSpace,
   }) : usagePercentage = (usedSpace + freeSpace) > 0
-            ? (usedSpace / (usedSpace + freeSpace)) * 100
-            : 0.0;
+           ? (usedSpace / (usedSpace + freeSpace)) * 100
+           : 0.0;
 
   @override
   String toString() =>
@@ -206,10 +201,4 @@ class DiskUsageTrendPoint {
 }
 
 // 趋势周期枚举
-enum TrendPeriod {
-  last24Hours,
-  last7Days,
-  last30Days,
-  last90Days,
-  lastYear,
-}
+enum TrendPeriod { last24Hours, last7Days, last30Days, last90Days, lastYear }

@@ -1,4 +1,4 @@
-// lib/screens/settings/appearance_settings.dart v1.8.0
+// lib/screens/settings/appearance_settings.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
@@ -41,10 +41,7 @@ class AppearanceSettings extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'UI Mode',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                Text('UI Mode', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 const Text(
                   'Simple shows only core functions; Expert shows all advanced features.',
@@ -112,7 +109,10 @@ class AppearanceSettings extends StatelessWidget {
             onUpdate('uiMode', option['value'] as String);
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
             child: Row(
               children: [
                 Semantics(
@@ -145,9 +145,21 @@ class AppearanceSettings extends StatelessWidget {
 
   Widget _buildThemeModeOptions(BuildContext context) {
     final themeOptions = [
-      {'value': 'light', 'label': 'Light Mode', 'icon': Icons.wb_sunny_outlined},
-      {'value': 'dark', 'label': 'Dark Mode', 'icon': Icons.nightlight_round_outlined},
-      {'value': 'system', 'label': 'Follow System', 'icon': Icons.settings_system_daydream_outlined},
+      {
+        'value': 'light',
+        'label': 'Light Mode',
+        'icon': Icons.wb_sunny_outlined,
+      },
+      {
+        'value': 'dark',
+        'label': 'Dark Mode',
+        'icon': Icons.nightlight_round_outlined,
+      },
+      {
+        'value': 'system',
+        'label': 'Follow System',
+        'icon': Icons.settings_system_daydream_outlined,
+      },
     ];
 
     return Column(
@@ -158,7 +170,10 @@ class AppearanceSettings extends StatelessWidget {
             onUpdate('themeMode', option['value'] as String);
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
             child: Row(
               children: [
                 Semantics(
@@ -178,7 +193,7 @@ class AppearanceSettings extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                      Icon(option['icon'] as IconData),
+                Icon(option['icon'] as IconData),
                 const SizedBox(width: 12),
                 Text(option['label'] as String),
               ],
@@ -203,7 +218,10 @@ class AppearanceSettings extends StatelessWidget {
             onUpdate('language', option['value'] as String);
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
             child: Row(
               children: [
                 Semantics(
@@ -223,7 +241,7 @@ class AppearanceSettings extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                      Icon(option['icon'] as IconData),
+                Icon(option['icon'] as IconData),
                 const SizedBox(width: 12),
                 Text(option['label'] as String),
               ],
@@ -243,10 +261,7 @@ class AppearanceSettings extends StatelessWidget {
           variant: SysButtonVariant.ghost,
         ),
         const SizedBox(width: 16),
-        SysButton(
-          onPressed: onSave,
-          label: 'Save Settings',
-        ),
+        SysButton(onPressed: onSave, label: 'Save Settings'),
       ],
     );
   }

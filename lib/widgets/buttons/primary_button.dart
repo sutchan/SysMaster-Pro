@@ -1,4 +1,4 @@
-// lib/widgets/buttons/primary_button.dart v1.8.3 (shadcn/ui)
+// lib/widgets/buttons/primary_button.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
@@ -58,8 +58,8 @@ class SysButton extends StatelessWidget {
     final h = size == SysButtonSize.sm
         ? 10.0
         : size == SysButtonSize.lg
-            ? 16.0
-            : 14.0;
+        ? 16.0
+        : 14.0;
     return EdgeInsets.symmetric(horizontal: h);
   }
 

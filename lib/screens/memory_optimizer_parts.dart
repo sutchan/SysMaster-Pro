@@ -1,4 +1,4 @@
-// lib/screens/memory_optimizer_parts.dart v1.8.49
+// lib/screens/memory_optimizer_parts.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/services/system/memory_cleanup_service.dart';
@@ -59,8 +59,10 @@ class _MemoryReclaimCardState extends State<MemoryReclaimCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(loc.memoryOptimizer,
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              loc.memoryOptimizer,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -80,8 +82,10 @@ class _MemoryReclaimCardState extends State<MemoryReclaimCard> {
             ),
             if (_resultText != null) ...[
               const SizedBox(height: 8),
-              Text(_resultText!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.outline)),
+              Text(
+                _resultText!,
+                style: TextStyle(color: Theme.of(context).colorScheme.outline),
+              ),
             ],
           ],
         ),
@@ -106,7 +110,9 @@ class _MemoryMaintenanceCardState extends State<MemoryMaintenanceCard> {
     setState(() => _running = true);
     final loc = AppLocalizations.of(context)!;
     try {
-      final res = await MemoryCleanupService().cleanupMemory(CleanupLevel.light);
+      final res = await MemoryCleanupService().cleanupMemory(
+        CleanupLevel.light,
+      );
       widget.onDone();
       if (!mounted) return;
       SysToast.show(
@@ -132,8 +138,10 @@ class _MemoryMaintenanceCardState extends State<MemoryMaintenanceCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(loc.systemMaintenance,
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              loc.systemMaintenance,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             Text(loc.systemMaintenanceDesc),
             const SizedBox(height: 8),

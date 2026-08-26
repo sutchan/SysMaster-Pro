@@ -1,4 +1,4 @@
-// lib/modules/log_manager.dart v1.8.49
+// lib/modules/log_manager.dart v1.8.50
 import 'dart:io';
 import 'dart:convert';
 import 'dart:developer' as dev;
@@ -6,13 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
 
 /// 日志级别枚举
-enum LogLevel {
-  debug,
-  info,
-  warning,
-  error,
-  critical,
-}
+enum LogLevel { debug, info, warning, error, critical }
 
 /// 日志条目数据结构
 class LogEntry {
@@ -102,7 +96,10 @@ class LogManager {
         _logFile = File('${logDir.path}/app_$dateStr.log');
       } on Exception catch (e) {
         // SEC-009：原始异常含路径等敏感信息，dev.log 的错误参数改为脱敏串
-        dev.log('[LogManager] Failed to initialize log file: ${ErrorMessageSanitizer.sanitize(e.toString())}', name: 'LogManager');
+        dev.log(
+          '[LogManager] Failed to initialize log file: ${ErrorMessageSanitizer.sanitize(e.toString())}',
+          name: 'LogManager',
+        );
       }
     }
 
@@ -130,7 +127,10 @@ class LogManager {
     message = ErrorMessageSanitizer.sanitize(message, includeDetails: true);
     final String? sanitizedStackTrace = stackTrace == null
         ? null
-        : ErrorMessageSanitizer.sanitize(stackTrace.toString(), includeDetails: true);
+        : ErrorMessageSanitizer.sanitize(
+            stackTrace.toString(),
+            includeDetails: true,
+          );
 
     final entry = LogEntry(
       timestamp: DateTime.now(),
@@ -155,7 +155,10 @@ class LogManager {
         );
       } on Exception catch (e) {
         // SEC-009：原始异常含路径等敏感信息，dev.log 的错误参数改为脱敏串
-        dev.log('[LogManager] Failed to write log: ${ErrorMessageSanitizer.sanitize(e.toString())}', name: 'LogManager');
+        dev.log(
+          '[LogManager] Failed to write log: ${ErrorMessageSanitizer.sanitize(e.toString())}',
+          name: 'LogManager',
+        );
       }
     }
   }
@@ -176,7 +179,11 @@ class LogManager {
   }
 
   /// 记录错误日志
-  Future<void> logError(String message, String tag, [StackTrace? stackTrace]) async {
+  Future<void> logError(
+    String message,
+    String tag, [
+    StackTrace? stackTrace,
+  ]) async {
     // 检查消息是否包含敏感信息（SEC-009）
     if (ErrorMessageSanitizer.containsSensitivePattern(message)) {
       message = 'An error occurred';
@@ -185,7 +192,11 @@ class LogManager {
   }
 
   /// 记录严重错误日志
-  Future<void> logCritical(String message, String tag, [StackTrace? stackTrace]) async {
+  Future<void> logCritical(
+    String message,
+    String tag, [
+    StackTrace? stackTrace,
+  ]) async {
     // 检查消息是否包含敏感信息（SEC-009）
     if (ErrorMessageSanitizer.containsSensitivePattern(message)) {
       message = 'A critical error occurred';
@@ -224,7 +235,10 @@ class LogManager {
     try {
       // 验证路径安全性（SEC-007）
       if (!PathValidator.isPathSafe(path)) {
-        await logError('Invalid export path: path traversal not allowed', 'LogManager');
+        await logError(
+          'Invalid export path: path traversal not allowed',
+          'LogManager',
+        );
         return null;
       }
 

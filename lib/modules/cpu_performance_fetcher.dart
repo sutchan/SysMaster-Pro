@@ -1,4 +1,4 @@
-// lib/modules/cpu_performance_fetcher.dart v1.8.49
+// lib/modules/cpu_performance_fetcher.dart v1.8.50
 // CPU 性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
 import 'package:sysmaster_pro/models/performance_data.dart';
@@ -8,7 +8,9 @@ import 'package:sysmaster_pro/utils/command_executor.dart';
 typedef PerfLogError = Future<void> Function(String message, String location);
 
 // 获取 CPU 性能数据
-Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async {
+Future<CpuPerformanceData> fetchCpuPerformanceData(
+  PerfLogError logError,
+) async {
   double usage = 0.0;
   List<double> coreUsages = [];
   double frequency = 0.0;
@@ -20,7 +22,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
       'powershell',
       [
         '-Command',
-        'Get-WmiObject -Class Win32_Processor | Select-Object -ExpandProperty NumberOfLogicalProcessors'
+        'Get-WmiObject -Class Win32_Processor | Select-Object -ExpandProperty NumberOfLogicalProcessors',
       ],
       runInShell: false,
       stdoutEncoding: utf8,
@@ -34,7 +36,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
       'powershell',
       [
         '-Command',
-        '\$samples = Get-Counter -Counter "Processor(_Total)% Processor Time" -SampleInterval 0.5 -MaxSamples 2; \$samples.CounterSamples | Select-Object -ExpandProperty CookedValue | Measure-Object -Average | Select-Object -ExpandProperty Average'
+        '\$samples = Get-Counter -Counter "Processor(_Total)% Processor Time" -SampleInterval 0.5 -MaxSamples 2; \$samples.CounterSamples | Select-Object -ExpandProperty CookedValue | Measure-Object -Average | Select-Object -ExpandProperty Average',
       ],
       runInShell: false,
       stdoutEncoding: utf8,
@@ -49,7 +51,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         'powershell',
         [
           '-Command',
-          'Get-Counter -Counter "Processor(*)% Processor Time" -SampleInterval 0.5 -MaxSamples 2 | Where-Object { \$_.CounterSamples.Path -notlike "*_Total*" } | ForEach-Object { \$_.CounterSamples | Select-Object -ExpandProperty CookedValue } | Measure-Object -Average | Select-Object -ExpandProperty Average'
+          'Get-Counter -Counter "Processor(*)% Processor Time" -SampleInterval 0.5 -MaxSamples 2 | Where-Object { \$_.CounterSamples.Path -notlike "*_Total*" } | ForEach-Object { \$_.CounterSamples | Select-Object -ExpandProperty CookedValue } | Measure-Object -Average | Select-Object -ExpandProperty Average',
         ],
         runInShell: false,
         stdoutEncoding: utf8,
@@ -63,7 +65,10 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
       }
     }
   } on Exception catch (e) {
-    await logError('Failed to get CPU data using PowerShell: $e', 'PerformanceMonitor');
+    await logError(
+      'Failed to get CPU data using PowerShell: $e',
+      'PerformanceMonitor',
+    );
     try {
       final result = await CommandExecutor.run(
         'wmic',
@@ -73,11 +78,17 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         stderrEncoding: utf8,
       );
       if (result.exitCode == 0) {
-        final match = RegExp(r'LoadPercentage=(\d+)').firstMatch(result.stdout.toString());
-        if (match != null) usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
+        final match = RegExp(
+          r'LoadPercentage=(\d+)',
+        ).firstMatch(result.stdout.toString());
+        if (match != null)
+          usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
       }
     } on Exception catch (wmicError) {
-      await logError('Failed to get CPU data using WMI: $wmicError', 'PerformanceMonitor');
+      await logError(
+        'Failed to get CPU data using WMI: $wmicError',
+        'PerformanceMonitor',
+      );
     }
   }
 
@@ -90,8 +101,9 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
       stderrEncoding: utf8,
     );
     if (freqResult.exitCode == 0) {
-      final currentFreqMatch =
-          RegExp(r'CurrentClockSpeed=(\d+)').firstMatch(freqResult.stdout.toString());
+      final currentFreqMatch = RegExp(
+        r'CurrentClockSpeed=(\d+)',
+      ).firstMatch(freqResult.stdout.toString());
       if (currentFreqMatch != null) {
         frequency = double.tryParse(currentFreqMatch.group(1) ?? '0') ?? 0.0;
       }
@@ -103,16 +115,24 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
   try {
     final tempResult = await CommandExecutor.run(
       'wmic',
-      ['path', 'Win32_TemperatureProbe', 'get', 'CurrentReading', '/format:list'],
+      [
+        'path',
+        'Win32_TemperatureProbe',
+        'get',
+        'CurrentReading',
+        '/format:list',
+      ],
       runInShell: false,
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
     );
     if (tempResult.exitCode == 0) {
-      final tempMatch =
-          RegExp(r'CurrentReading=(\d+)').firstMatch(tempResult.stdout.toString());
+      final tempMatch = RegExp(
+        r'CurrentReading=(\d+)',
+      ).firstMatch(tempResult.stdout.toString());
       if (tempMatch != null) {
-        temperature = (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
+        temperature =
+            (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
       }
     }
   } on Exception catch (_) {

@@ -1,4 +1,4 @@
-// lib/screens/network_monitor_screen.dart v1.8.49
+// lib/screens/network_monitor_screen.dart v1.8.50
 
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/network_monitor.dart';
@@ -76,72 +76,74 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
       body: _loading
           ? const Center(child: SysSkeleton())
           : _error != null
-              ? Center(child: SysCard(child: Text('${loc.error}: $_error')))
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    SysCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(loc.network,
-                                style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: 8),
-                            Text(
-                              '↓ ${_speed?.downloadSpeed.toStringAsFixed(1) ?? loc.noData} '
-                              '↑ ${_speed?.uploadSpeed.toStringAsFixed(1) ?? loc.noData} B/s',
-                            ),
-                            if (_traffic != null) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                '${loc.used}: ${_formatBytes(_traffic!.totalTraffic)}',
-                              ),
-                            ],
-                          ],
+          ? Center(child: SysCard(child: Text('${loc.error}: $_error')))
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                SysCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          loc.network,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SysCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(loc.connections,
-                                style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: 8),
-                            _connections.isEmpty
-                                ? Text(loc.noData)
-                                : ListView.separated(
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemCount: _connections.length,
-                                    separatorBuilder: (_, __) =>
-                                        const Divider(),
-                                    itemBuilder: (context, index) {
-                                      final c = _connections[index];
-                                      return ListTile(
-                                        dense: true,
-                                        title: Text(
-                                          '${c.protocol} ${c.localAddress}:${c.localPort}',
-                                        ),
-                                        subtitle: Text(
-                                          '${c.remoteAddress}:${c.remotePort} (${c.state})',
-                                        ),
-                                        trailing: Text(c.processName),
-                                      );
-                                    },
-                                  ),
-                          ],
+                        const SizedBox(height: 8),
+                        Text(
+                          '↓ ${_speed?.downloadSpeed.toStringAsFixed(1) ?? loc.noData} '
+                          '↑ ${_speed?.uploadSpeed.toStringAsFixed(1) ?? loc.noData} B/s',
                         ),
-                      ),
+                        if (_traffic != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            '${loc.used}: ${_formatBytes(_traffic!.totalTraffic)}',
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
+                  ),
                 ),
+                const SizedBox(height: 12),
+                SysCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          loc.connections,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        _connections.isEmpty
+                            ? Text(loc.noData)
+                            : ListView.separated(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: _connections.length,
+                                separatorBuilder: (_, __) => const Divider(),
+                                itemBuilder: (context, index) {
+                                  final c = _connections[index];
+                                  return ListTile(
+                                    dense: true,
+                                    title: Text(
+                                      '${c.protocol} ${c.localAddress}:${c.localPort}',
+                                    ),
+                                    subtitle: Text(
+                                      '${c.remoteAddress}:${c.remotePort} (${c.state})',
+                                    ),
+                                    trailing: Text(c.processName),
+                                  );
+                                },
+                              ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 

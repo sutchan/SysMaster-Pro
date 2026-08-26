@@ -1,4 +1,4 @@
-// lib/modules/system_optimizer_impl.dart v1.8.1
+// lib/modules/system_optimizer_impl.dart v1.8.50
 // 系统优化器中可复用的纯函数与命令封装（从 system_optimizer.dart 抽离）。
 import 'package:sysmaster_pro/models/system_optimization.dart';
 
@@ -41,11 +41,7 @@ List<PowerPlan> parsePowerPlans(String output) {
         final namePart = parts[1].trim();
         final guid = guidPart.split(' ').last;
         final name = namePart.split('(')[0].trim();
-        plans.add(PowerPlan(
-          id: guid,
-          name: name,
-          description: '',
-        ));
+        plans.add(PowerPlan(id: guid, name: name, description: ''));
       }
     }
   }

@@ -1,4 +1,4 @@
-// lib/screens/dashboard_screen.dart v1.8.2 (shadcn/ui 参考实现)
+// lib/screens/dashboard_screen.dart v1.8.50 (shadcn/ui 参考实现)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
@@ -18,21 +18,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     // 进入仪表盘即启动性能监控以获取真实数据（守卫：非 Windows 环境忽略异常）
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final pm = Provider.of<PerformanceMonitorProvider>(context, listen: false);
+      final pm = Provider.of<PerformanceMonitorProvider>(
+        context,
+        listen: false,
+      );
       if (!pm.isMonitoring) {
-        pm.startMonitoring(interval: 2000).catchError((_) {/* 忽略非 Windows 环境错误 */});
+        pm.startMonitoring(interval: 2000).catchError((_) {
+          /* 忽略非 Windows 环境错误 */
+        });
       }
     });
   }
 
-  SysMetricStatus _metricStatus(double v) =>
-      v >= 85 ? SysMetricStatus.danger : v >= 70 ? SysMetricStatus.warning : SysMetricStatus.normal;
+  SysMetricStatus _metricStatus(double v) => v >= 85
+      ? SysMetricStatus.danger
+      : v >= 70
+      ? SysMetricStatus.warning
+      : SysMetricStatus.normal;
 
-  SysBadgeVariant _healthBadge(double v) =>
-      v >= 85 ? SysBadgeVariant.destructive : v >= 70 ? SysBadgeVariant.warning : SysBadgeVariant.success;
+  SysBadgeVariant _healthBadge(double v) => v >= 85
+      ? SysBadgeVariant.destructive
+      : v >= 70
+      ? SysBadgeVariant.warning
+      : SysBadgeVariant.success;
 
-  String _healthText(double v) =>
-      v >= 85 ? 'Critical' : v >= 70 ? 'Warning' : 'Good';
+  String _healthText(double v) => v >= 85
+      ? 'Critical'
+      : v >= 70
+      ? 'Warning'
+      : 'Good';
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +73,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: '设置',
-            onPressed: () => SysToast.show(
-              context,
-              '设置可在左侧导航栏打开',
-              type: SysToastType.info,
-            ),
+            onPressed: () =>
+                SysToast.show(context, '设置可在左侧导航栏打开', type: SysToastType.info),
           ),
         ],
       ),
@@ -72,7 +83,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: LayoutBuilder(
           builder: (ctx, constraints) {
             final w = constraints.maxWidth;
-            final metricCols = w >= 900 ? 4 : w >= 600 ? 2 : 1;
+            final metricCols = w >= 900
+                ? 4
+                : w >= 600
+                ? 2
+                : 1;
             final chartCols = w >= 700 ? 2 : 1;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +108,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       unit: '%',
                       icon: Icons.memory,
                       status: _metricStatus(cpu),
-                      sparkline: pm.getCpuHistory().map((e) => e.usage).toList(),
+                      sparkline: pm
+                          .getCpuHistory()
+                          .map((e) => e.usage)
+                          .toList(),
                     ),
                     SysMetricCard(
                       label: '内存',
@@ -101,7 +119,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       unit: '%',
                       icon: Icons.storage,
                       status: _metricStatus(mem),
-                      sparkline: pm.getMemoryHistory().map((e) => e.usage).toList(),
+                      sparkline: pm
+                          .getMemoryHistory()
+                          .map((e) => e.usage)
+                          .toList(),
                     ),
                     SysMetricCard(
                       label: '磁盘',
@@ -109,7 +130,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       unit: '%',
                       icon: Icons.disc_full,
                       status: _metricStatus(disk),
-                      sparkline: pm.getDiskHistory().map((e) => e.utilization).toList(),
+                      sparkline: pm
+                          .getDiskHistory()
+                          .map((e) => e.utilization)
+                          .toList(),
                     ),
                     SysMetricCard(
                       label: '网络',
@@ -117,7 +141,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       unit: 'MB/s',
                       icon: Icons.wifi,
                       status: SysMetricStatus.normal,
-                      sparkline: pm.getNetworkHistory().map((e) => e.downloadSpeed).toList(),
+                      sparkline: pm
+                          .getNetworkHistory()
+                          .map((e) => e.downloadSpeed)
+                          .toList(),
                     ),
                   ],
                 ),
@@ -134,8 +161,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         fullWidth: true,
                         label: '一键优化',
                         leadingIcon: const Icon(Icons.flash_on),
-                        onPressed: () => SysToast.show(context, '已触发：一键优化',
-                            type: SysToastType.success),
+                        onPressed: () => SysToast.show(
+                          context,
+                          '已触发：一键优化',
+                          type: SysToastType.success,
+                        ),
                       ),
                     ),
                     SizedBox(
@@ -145,8 +175,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label: '内存清理',
                         variant: SysButtonVariant.secondary,
                         leadingIcon: const Icon(Icons.cleaning_services),
-                        onPressed: () => SysToast.show(context, '已触发：内存清理',
-                            type: SysToastType.info),
+                        onPressed: () => SysToast.show(
+                          context,
+                          '已触发：内存清理',
+                          type: SysToastType.info,
+                        ),
                       ),
                     ),
                     SizedBox(
@@ -156,8 +189,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label: '磁盘清理',
                         variant: SysButtonVariant.secondary,
                         leadingIcon: const Icon(Icons.delete_sweep),
-                        onPressed: () => SysToast.show(context, '已触发：磁盘清理',
-                            type: SysToastType.info),
+                        onPressed: () => SysToast.show(
+                          context,
+                          '已触发：磁盘清理',
+                          type: SysToastType.info,
+                        ),
                       ),
                     ),
                     SizedBox(
@@ -167,8 +203,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label: '系统扫描',
                         variant: SysButtonVariant.outline,
                         leadingIcon: const Icon(Icons.search),
-                        onPressed: () => SysToast.show(context, '已触发：系统扫描',
-                            type: SysToastType.info),
+                        onPressed: () => SysToast.show(
+                          context,
+                          '已触发：系统扫描',
+                          type: SysToastType.info,
+                        ),
                       ),
                     ),
                   ],
@@ -186,13 +225,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     SimpleLineChart(
                       title: 'CPU 使用率',
-                      dataPoints: pm.getCpuHistory().map((e) => e.usage).toList(),
+                      dataPoints: pm
+                          .getCpuHistory()
+                          .map((e) => e.usage)
+                          .toList(),
                       maxY: 100,
                       lineColor: cs.primary,
                     ),
                     SimpleLineChart(
                       title: '内存使用率',
-                      dataPoints: pm.getMemoryHistory().map((e) => e.usage).toList(),
+                      dataPoints: pm
+                          .getMemoryHistory()
+                          .map((e) => e.usage)
+                          .toList(),
                       maxY: 100,
                       lineColor: cs.primary,
                     ),
@@ -226,11 +271,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final cs = Theme.of(context).colorScheme;
     return Text(
       text,
-      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: cs.onSurface),
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: cs.onSurface,
+      ),
     );
   }
 
-  Widget _healthRow(BuildContext context, String title, double usage, {String? fixed}) {
+  Widget _healthRow(
+    BuildContext context,
+    String title,
+    double usage, {
+    String? fixed,
+  }) {
     final v = fixed != null ? 0.0 : usage;
     final badge = fixed != null ? SysBadgeVariant.success : _healthBadge(v);
     final text = fixed ?? _healthText(v);

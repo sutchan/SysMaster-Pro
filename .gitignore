@@ -129,3 +129,5 @@ scripts/
 *.txt
 *.mjs
 *_report.md
+*.out
+*.err

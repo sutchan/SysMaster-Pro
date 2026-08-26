@@ -1,4 +1,4 @@
-// lib/screens/settings/performance_settings.dart v1.8.9
+// lib/screens/settings/performance_settings.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
@@ -75,8 +75,7 @@ class PerformanceSettings extends StatelessWidget {
                   (value) => onUpdateBool('enableAutoOptimization', value),
                 ),
                 const SizedBox(height: 16),
-                if (enableAutoOptimization)
-                  _buildThresholdSection(context),
+                if (enableAutoOptimization) _buildThresholdSection(context),
               ],
             ),
           ),
@@ -120,7 +119,10 @@ class PerformanceSettings extends StatelessWidget {
             onUpdateInt('monitoringFrequency', freq['value'] as int);
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
             child: Row(
               children: [
                 Semantics(
@@ -182,10 +184,7 @@ class PerformanceSettings extends StatelessWidget {
           variant: SysButtonVariant.ghost,
         ),
         const SizedBox(width: 16),
-        SysButton(
-          onPressed: onSave,
-          label: 'Save Settings',
-        ),
+        SysButton(onPressed: onSave, label: 'Save Settings'),
       ],
     );
   }

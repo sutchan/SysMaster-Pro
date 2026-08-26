@@ -1,4 +1,4 @@
-// lib/widgets/card.dart v1.8.9 (shadcn/ui)
+// lib/widgets/card.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
@@ -43,35 +43,38 @@ class _SysCardState extends State<SysCard> {
     final inner = Semantics(
       identifier: 'sys_card_inner',
       child: Container(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: radius,
-        border: Border.all(color: extra.border),
-        boxShadow: widget.hoverable && _hover
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
-      ),
-      padding: widget.padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (widget.title != null) ...[_header(context), const SizedBox(height: 12)],
-          widget.child,
-          if (widget.actions != null && widget.actions!.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: widget.actions!,
-            ),
+        decoration: BoxDecoration(
+          color: cs.surface,
+          borderRadius: radius,
+          border: Border.all(color: extra.border),
+          boxShadow: widget.hoverable && _hover
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        padding: widget.padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.title != null) ...[
+              _header(context),
+              const SizedBox(height: 12),
+            ],
+            widget.child,
+            if (widget.actions != null && widget.actions!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: widget.actions!,
+              ),
+            ],
           ],
-        ],
-      ),
+        ),
       ),
     );
 

@@ -1,4 +1,4 @@
-// lib/screens/system_optimization_screen.dart v1.8.49 (shadcn/ui)
+// lib/screens/system_optimization_screen.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart';
 import 'package:sysmaster_pro/modules/system_optimizer.dart';
@@ -63,8 +63,11 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       final result = await _optimizer.applyOptimizationSuggestion(id);
       if (mounted) {
         setState(() => _optimizing = false);
-        SysToast.show(context, result.message,
-            type: result.success ? SysToastType.success : SysToastType.error);
+        SysToast.show(
+          context,
+          result.message,
+          type: result.success ? SysToastType.success : SysToastType.error,
+        );
         _load();
       }
     } on Exception catch (_) {
@@ -82,8 +85,11 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       if (mounted) {
         final success = results.where((r) => r.success).length;
         setState(() => _optimizing = false);
-        SysToast.show(context, '${AppLocalizations.of(context)!.success}: $success',
-            type: SysToastType.success);
+        SysToast.show(
+          context,
+          '${AppLocalizations.of(context)!.success}: $success',
+          type: SysToastType.success,
+        );
         _load();
       }
     } on Exception catch (_) {
@@ -116,7 +122,10 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
             ? const SizedBox(
                 width: 16,
                 height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
               )
             : const Icon(Icons.bolt),
         onPressed: _optimizing ? null : _applyAll,
@@ -130,95 +139,103 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
                   const SysSkeleton(height: 80, borderRadius: 12),
             )
           : _error != null
-              ? Center(
-                  child: SysCard(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.error_outline,
-                            size: 40,
-                            color: Theme.of(context).colorScheme.error),
-                        const SizedBox(height: 12),
-                        Text('${loc.error}: $_error',
-                            style: const TextStyle(fontSize: 14)),
-                        const SizedBox(height: 14),
-                        SysButton(
-                          label: loc.refresh,
-                          leadingIcon: const Icon(Icons.refresh),
-                          onPressed: _load,
-                        ),
-                      ],
+          ? Center(
+              child: SysCard(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 40,
+                      color: Theme.of(context).colorScheme.error,
                     ),
-                  ),
-                )
-              : _suggestions.isEmpty
-                  ? Center(
-                      child: SysCard(
-                        padding: const EdgeInsets.all(24),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${loc.error}: $_error',
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                    const SizedBox(height: 14),
+                    SysButton(
+                      label: loc.refresh,
+                      leadingIcon: const Icon(Icons.refresh),
+                      onPressed: _load,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : _suggestions.isEmpty
+          ? Center(
+              child: SysCard(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.check_circle_outline, size: 40),
+                    const SizedBox(height: 12),
+                    Text(loc.noData, style: const TextStyle(fontSize: 14)),
+                  ],
+                ),
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _suggestions.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final s = _suggestions[index];
+                return SysCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Expanded(
                         child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.check_circle_outline, size: 40),
-                            const SizedBox(height: 12),
-                            Text(loc.noData, style: const TextStyle(fontSize: 14)),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    s.title,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                SysBadge(
+                                  label: '${loc.colPriority}: ${s.impactLevel}',
+                                  variant: _impactBadge(s.impactLevel),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              s.description,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: _suggestions.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final s = _suggestions[index];
-                        return SysCard(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(s.title,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.w600,
-                                                  fontSize: 14)),
-                                        ),
-                                        SysBadge(
-                                          label: '${loc.colPriority}: ${s.impactLevel}',
-                                          variant: _impactBadge(s.impactLevel),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(s.description,
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurfaceVariant)),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              SysButton(
-                                label: loc.optimize,
-                                size: SysButtonSize.sm,
-                                leadingIcon: const Icon(Icons.tune, size: 16),
-                                enabled: !(_optimizing || s.isApplied),
-                                onPressed: s.isApplied
-                                    ? null
-                                    : () => _applyOne(s.id),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                      const SizedBox(width: 12),
+                      SysButton(
+                        label: loc.optimize,
+                        size: SysButtonSize.sm,
+                        leadingIcon: const Icon(Icons.tune, size: 16),
+                        enabled: !(_optimizing || s.isApplied),
+                        onPressed: s.isApplied ? null : () => _applyOne(s.id),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
     );
   }
 }

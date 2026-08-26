@@ -1,13 +1,9 @@
-// lib/utils/theme_utils.dart v1.6.3 → v4.0 (shadcn/ui 令牌桥接)
+// lib/utils/theme_utils.dart v1.8.50 → v4.0 (shadcn/ui 令牌桥接)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 // 主题模式枚举
-enum AppThemeMode {
-  light,
-  dark,
-  system,
-}
+enum AppThemeMode { light, dark, system }
 
 // 应用主题配置类
 //

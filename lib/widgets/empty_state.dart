@@ -1,4 +1,4 @@
-// lib/widgets/empty_state.dart v1.8.16
+// lib/widgets/empty_state.dart v1.8.50
 // 统一空状态组件，对应原型 .empty-state（图标 + 标题 + 描述 + 可选重置操作）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
@@ -46,8 +46,7 @@ class SysEmptyState extends StatelessWidget {
                 height: iconSize * 2,
                 decoration: BoxDecoration(
                   color: extra.muted,
-                  borderRadius:
-                      BorderRadius.circular(SysMasterTokens.radiusLg),
+                  borderRadius: BorderRadius.circular(SysMasterTokens.radiusLg),
                 ),
                 alignment: Alignment.center,
                 child: Icon(icon, size: iconSize, color: cs.onSurfaceVariant),

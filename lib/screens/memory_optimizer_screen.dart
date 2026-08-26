@@ -1,4 +1,4 @@
-// lib/screens/memory_optimizer_screen.dart v1.8.49
+// lib/screens/memory_optimizer_screen.dart v1.8.50
 
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/system_info_monitor.dart';
@@ -68,57 +68,55 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
       body: _loading
           ? const Center(child: SysSkeleton())
           : _error != null
-              ? Center(child: SysCard(child: Text('${loc.error}: $_error')))
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    SysCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              loc.memory,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            SysProgress(
-                              value: (_memoryUsage ?? 0) / 100,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              _memoryUsage == null
-                                  ? loc.noData
-                                  : '${_memoryUsage!.toStringAsFixed(1)}%',
-                            ),
-                          ],
+          ? Center(child: SysCard(child: Text('${loc.error}: $_error')))
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                SysCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          loc.memory,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SysCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              loc.optimizationSuggestions,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(loc.memoryOptimizationTip),
-                          ],
+                        const SizedBox(height: 8),
+                        SysProgress(value: (_memoryUsage ?? 0) / 100),
+                        const SizedBox(height: 8),
+                        Text(
+                          _memoryUsage == null
+                              ? loc.noData
+                              : '${_memoryUsage!.toStringAsFixed(1)}%',
                         ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    MemoryReclaimCard(onReclaimed: _load),
-                    const SizedBox(height: 12),
-                    MemoryMaintenanceCard(onDone: _load),
-                  ],
+                  ),
                 ),
+                const SizedBox(height: 12),
+                SysCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          loc.optimizationSuggestions,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(loc.memoryOptimizationTip),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                MemoryReclaimCard(onReclaimed: _load),
+                const SizedBox(height: 12),
+                MemoryMaintenanceCard(onDone: _load),
+              ],
+            ),
     );
   }
 }

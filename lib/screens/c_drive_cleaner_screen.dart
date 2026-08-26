@@ -1,4 +1,4 @@
-// lib/screens/c_drive_cleaner_screen.dart v1.8.49
+// lib/screens/c_drive_cleaner_screen.dart v1.8.50
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
@@ -100,7 +100,11 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       });
     } on Exception catch (_) {
       if (!mounted) return;
-      SysToast.show(context, l10n.scanCDriveFailed('详情见日志'), type: SysToastType.error);
+      SysToast.show(
+        context,
+        l10n.scanCDriveFailed('详情见日志'),
+        type: SysToastType.error,
+      );
     } finally {
       _scanProgressTimer?.cancel();
       _scanProgressTimer = null;
@@ -142,7 +146,9 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
         cacheFiles: _cleanCacheFiles ? _scanResult!.cacheFiles : [],
         logFiles: _cleanLogFiles ? _scanResult!.logFiles : [],
         browserCache: _cleanBrowserCache ? _scanResult!.browserCache : [],
-        windowsUpdateTemp: _cleanWindowsUpdateTemp ? _scanResult!.windowsUpdateTemp : [],
+        windowsUpdateTemp: _cleanWindowsUpdateTemp
+            ? _scanResult!.windowsUpdateTemp
+            : [],
         appTempFiles: _cleanAppTempFiles ? _scanResult!.appTempFiles : [],
         largeFiles: _cleanLargeFiles ? _selectedLargeFiles : [],
         duplicateFiles: _cleanDuplicateFiles ? _selectedDuplicateFiles : [],
@@ -160,11 +166,17 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       // 显示清理结果
       if (!mounted) return;
       SysToast.show(
-          context, l10n.cleanupComplete(result.freedSpaceString),
-          type: SysToastType.success);
+        context,
+        l10n.cleanupComplete(result.freedSpaceString),
+        type: SysToastType.success,
+      );
     } on Exception catch (_) {
       if (!mounted) return;
-      SysToast.show(context, l10n.cleanupFailed('详情见日志'), type: SysToastType.error);
+      SysToast.show(
+        context,
+        l10n.cleanupFailed('详情见日志'),
+        type: SysToastType.error,
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -178,7 +190,8 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   String _formatFileSize(int size) {
     if (size < 1024) return '$size B';
     if (size < 1024 * 1024) return '${(size / 1024).toStringAsFixed(2)} KB';
-    if (size < 1024 * 1024 * 1024) return '${(size / (1024 * 1024)).toStringAsFixed(2)} MB';
+    if (size < 1024 * 1024 * 1024)
+      return '${(size / (1024 * 1024)).toStringAsFixed(2)} MB';
     return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
 
@@ -206,7 +219,9 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
 
                 return CheckboxListTile(
                   title: Text(file.name),
-                  subtitle: Text('${_formatFileSize(file.size)} - ${file.path}'),
+                  subtitle: Text(
+                    '${_formatFileSize(file.size)} - ${file.path}',
+                  ),
                   value: isSelected,
                   onChanged: (value) {
                     setState(() {
@@ -259,12 +274,17 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                 final isSelected = _selectedDuplicateFiles.contains(group);
 
                 return ExpansionTile(
-                  title: Text('${l10n.fileGroupTitle(index + 1)} (${l10n.fileCount(group.files.length)}, ${_formatFileSize(group.size)})'),
+                  title: Text(
+                    '${l10n.fileGroupTitle(index + 1)} (${l10n.fileCount(group.files.length)}, ${_formatFileSize(group.size)})',
+                  ),
                   subtitle: Text('${l10n.hashValue}${group.hash}'),
                   children: [
                     ...group.files.map((file) {
                       return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 4.0,
+                        ),
                         child: Text('${file.name} - ${file.path}'),
                       );
                     }),
@@ -379,7 +399,10 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               identifier: 'c_drive_usage_title',
               child: Text(
                 l10n.cDriveUsage,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -387,18 +410,22 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               height: 24,
               child: Semantics(
                 identifier: 'c_drive_usage_bar',
-                child: SysProgress(
-                  value: usedPercentage / 100,
-                ),
+                child: SysProgress(value: usedPercentage / 100),
               ),
             ),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('${l10n.used}: ${_formatFileSize(_cDriveUsage!.usedSize)}'),
-                Text('${l10n.free}: ${_formatFileSize(_cDriveUsage!.freeSize)}'),
-                Text('${l10n.total}: ${_formatFileSize(_cDriveUsage!.totalSize)}'),
+                Text(
+                  '${l10n.used}: ${_formatFileSize(_cDriveUsage!.usedSize)}',
+                ),
+                Text(
+                  '${l10n.free}: ${_formatFileSize(_cDriveUsage!.freeSize)}',
+                ),
+                Text(
+                  '${l10n.total}: ${_formatFileSize(_cDriveUsage!.totalSize)}',
+                ),
               ],
             ),
             Text('${l10n.usageRate}${usedPercentage.toStringAsFixed(1)}%'),
@@ -432,7 +459,9 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                     child: SysProgress(value: _scanProgress),
                   ),
                   const SizedBox(height: 10),
-                  Text('${l10n.scanning}${(_scanProgress * 100).toStringAsFixed(0)}%'),
+                  Text(
+                    '${l10n.scanning}${(_scanProgress * 100).toStringAsFixed(0)}%',
+                  ),
                 ],
               )
             else
@@ -471,7 +500,10 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildStatCard(l10n.totalFiles, '${result.totalFiles}'),
-                _buildStatCard(l10n.releasableSpace, _formatFileSize(result.totalJunkSize)),
+                _buildStatCard(
+                  l10n.releasableSpace,
+                  _formatFileSize(result.totalJunkSize),
+                ),
                 _buildStatCard(l10n.scanTime, '${result.scanTime.inSeconds}'),
               ],
             ),
@@ -479,17 +511,52 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
             const SizedBox(height: 20),
 
             // 详细分类
-            Text(l10n.fileCategories, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              l10n.fileCategories,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 10),
 
-            _buildFileCategory(l10n.tempFiles, result.tempFilesSize, result.tempFiles.length),
-            _buildFileCategory(l10n.cacheFiles, result.cacheFilesSize, result.cacheFiles.length),
-            _buildFileCategory(l10n.logFiles, result.logFilesSize, result.logFiles.length),
-            _buildFileCategory(l10n.browserCache, result.browserCacheSize, result.browserCache.length),
-            _buildFileCategory(l10n.windowsUpdateTemp, result.windowsUpdateTempSize, result.windowsUpdateTemp.length),
-            _buildFileCategory(l10n.appTempFiles, result.appTempFilesSize, result.appTempFiles.length),
-            _buildFileCategory(l10n.largeFilesLabel, result.largeFilesSize, result.largeFiles.length),
-            _buildFileCategory(l10n.duplicateFilesLabel, result.duplicateFilesSize, result.duplicateFiles.length),
+            _buildFileCategory(
+              l10n.tempFiles,
+              result.tempFilesSize,
+              result.tempFiles.length,
+            ),
+            _buildFileCategory(
+              l10n.cacheFiles,
+              result.cacheFilesSize,
+              result.cacheFiles.length,
+            ),
+            _buildFileCategory(
+              l10n.logFiles,
+              result.logFilesSize,
+              result.logFiles.length,
+            ),
+            _buildFileCategory(
+              l10n.browserCache,
+              result.browserCacheSize,
+              result.browserCache.length,
+            ),
+            _buildFileCategory(
+              l10n.windowsUpdateTemp,
+              result.windowsUpdateTempSize,
+              result.windowsUpdateTemp.length,
+            ),
+            _buildFileCategory(
+              l10n.appTempFiles,
+              result.appTempFilesSize,
+              result.appTempFiles.length,
+            ),
+            _buildFileCategory(
+              l10n.largeFilesLabel,
+              result.largeFilesSize,
+              result.largeFiles.length,
+            ),
+            _buildFileCategory(
+              l10n.duplicateFilesLabel,
+              result.duplicateFilesSize,
+              result.duplicateFiles.length,
+            ),
             _buildFileCategory(l10n.recycleBin, result.recycleBinSize, 0),
           ],
         ),
@@ -505,10 +572,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            Text(
-              title,
-              style: TextStyle(color: cs.primary, fontSize: 13),
-            ),
+            Text(title, style: TextStyle(color: cs.primary, fontSize: 13)),
             const SizedBox(height: 8),
             Text(
               value,
@@ -577,7 +641,8 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
             CheckboxListTile(
               title: Text(l10n.cleanWindowsUpdateTemp),
               value: _cleanWindowsUpdateTemp,
-              onChanged: (value) => setState(() => _cleanWindowsUpdateTemp = value!),
+              onChanged: (value) =>
+                  setState(() => _cleanWindowsUpdateTemp = value!),
             ),
             CheckboxListTile(
               title: Text(l10n.cleanAppTempFiles),
@@ -640,7 +705,9 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                     child: SysProgress(value: _cleanProgress),
                   ),
                   const SizedBox(height: 10),
-                  Text('${l10n.cleaning}${(_cleanProgress * 100).toStringAsFixed(0)}%'),
+                  Text(
+                    '${l10n.cleaning}${(_cleanProgress * 100).toStringAsFixed(0)}%',
+                  ),
                 ],
               )
             else
@@ -679,8 +746,14 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildStatCard(l10n.freedSpace, result.freedSpaceString),
-                _buildStatCard(l10n.cleanedCount, '${result.totalFilesCleaned}'),
-                _buildStatCard(l10n.cleanupTimeLabel, '${result.cleanupTime.inSeconds}'),
+                _buildStatCard(
+                  l10n.cleanedCount,
+                  '${result.totalFilesCleaned}',
+                ),
+                _buildStatCard(
+                  l10n.cleanupTimeLabel,
+                  '${result.cleanupTime.inSeconds}',
+                ),
               ],
             ),
 
@@ -697,7 +770,10 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: ExpansionTile(
-                  title: Text(l10n.errorDetails, style: const TextStyle(color: Colors.red)),
+                  title: Text(
+                    l10n.errorDetails,
+                    style: const TextStyle(color: Colors.red),
+                  ),
                   children: result.errors.map((error) => Text(error)).toList(),
                 ),
               ),

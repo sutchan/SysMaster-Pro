@@ -1,4 +1,4 @@
-// lib/modules/network_monitor.dart v1.8.49
+// lib/modules/network_monitor.dart v1.8.50
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -26,7 +26,7 @@ class NetworkMonitorService {
         'powershell',
         [
           '-Command',
-          r'Get-NetAdapterStatistics | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
+          r'Get-NetAdapterStatistics | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json',
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
@@ -59,7 +59,9 @@ class NetworkMonitorService {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting network speed: $e', 'NetworkMonitorService');
+        'Error getting network speed: $e',
+        'NetworkMonitorService',
+      );
       return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
@@ -94,7 +96,7 @@ class NetworkMonitorService {
         'powershell',
         [
           '-Command',
-          r'Get-NetAdapterStatistics | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
+          r'Get-NetAdapterStatistics | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json',
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
@@ -132,7 +134,9 @@ class NetworkMonitorService {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting network traffic: $e', 'NetworkMonitorService');
+        'Error getting network traffic: $e',
+        'NetworkMonitorService',
+      );
       return NetworkTraffic(
         totalTraffic: 0,
         uploadTraffic: 0,
@@ -182,14 +186,18 @@ class NetworkMonitorService {
         // 获取进程名称
         String processName = 'Unknown';
         try {
-          final processResult = await CommandExecutor.run(
-            'tasklist',
-            ['/FI', 'PID eq $processId', '/FO', 'CSV', '/NH'],
-          );
+          final processResult = await CommandExecutor.run('tasklist', [
+            '/FI',
+            'PID eq $processId',
+            '/FO',
+            'CSV',
+            '/NH',
+          ]);
           if (processResult.exitCode == 0 &&
               processResult.stdout.toString().isNotEmpty) {
-            final processLine =
-                processResult.stdout.toString().trim().split(',');
+            final processLine = processResult.stdout.toString().trim().split(
+              ',',
+            );
             if (processLine.isNotEmpty) {
               processName = processLine[0].replaceAll('"', '');
             }
@@ -197,25 +205,29 @@ class NetworkMonitorService {
         } on Exception catch (_) {
           // 忽略获取进程名称的错误
         }
-        connections.add(NetworkConnection(
-          id: '$protocol-$localAddress:$localPort-$remoteAddress:$remotePort',
-          protocol: protocol,
-          localAddress: localAddress,
-          localPort: localPort,
-          remoteAddress: remoteAddress,
-          remotePort: remotePort,
-          state: state,
-          processId: processId,
-          processName: processName,
-          connectTime: DateTime.now(),
-          bytesReceived: 0,
-          bytesSent: 0,
-        ));
+        connections.add(
+          NetworkConnection(
+            id: '$protocol-$localAddress:$localPort-$remoteAddress:$remotePort',
+            protocol: protocol,
+            localAddress: localAddress,
+            localPort: localPort,
+            remoteAddress: remoteAddress,
+            remotePort: remotePort,
+            state: state,
+            processId: processId,
+            processName: processName,
+            connectTime: DateTime.now(),
+            bytesReceived: 0,
+            bytesSent: 0,
+          ),
+        );
       }
       return connections;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting network connections: $e', 'NetworkMonitorService');
+        'Error getting network connections: $e',
+        'NetworkMonitorService',
+      );
       return [];
     }
   }
@@ -248,7 +260,9 @@ class NetworkMonitorService {
       return result.exitCode == 0;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error closing connection: $e', 'NetworkMonitorService');
+        'Error closing connection: $e',
+        'NetworkMonitorService',
+      );
       return false;
     }
   }
@@ -261,7 +275,7 @@ class NetworkMonitorService {
         'powershell',
         [
           '-Command',
-          r'Get-NetAdapter | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, InterfaceType | ConvertTo-Json'
+          r'Get-NetAdapter | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, InterfaceType | ConvertTo-Json',
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
@@ -280,30 +294,23 @@ class NetworkMonitorService {
       if (json is List) {
         for (final adapter in json) {
           // 获取IP地址和DNS服务器
-          final ipResult = await CommandExecutor.run(
-            'powershell',
-            [
-              '-Command',
-              'Get-NetIPAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { \$_.AddressFamily -eq "IPv4" } | Select-Object IPAddress, PrefixLength | ConvertTo-Json'
-            ],
-            stdoutEncoding: utf8,
-          );
-          final dnsResult = await CommandExecutor.run(
-            'powershell',
-            [
-              '-Command',
-              'Get-DnsClientServerAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { \$_.AddressFamily -eq "IPv4" } | Select-Object ServerAddresses | ConvertTo-Json'
-            ],
-            stdoutEncoding: utf8,
-          );
+          final ipResult = await CommandExecutor.run('powershell', [
+            '-Command',
+            'Get-NetIPAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { \$_.AddressFamily -eq "IPv4" } | Select-Object IPAddress, PrefixLength | ConvertTo-Json',
+          ], stdoutEncoding: utf8);
+          final dnsResult = await CommandExecutor.run('powershell', [
+            '-Command',
+            'Get-DnsClientServerAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { \$_.AddressFamily -eq "IPv4" } | Select-Object ServerAddresses | ConvertTo-Json',
+          ], stdoutEncoding: utf8);
           List<String> ipAddresses = [];
           List<String> subnetMasks = [];
           List<String> dnsServers = [];
           if (ipResult.exitCode == 0 && ipResult.stdout.isNotEmpty) {
             final ipJson = jsonDecode(ipResult.stdout);
             if (ipJson is List && ipJson.isNotEmpty) {
-              ipAddresses =
-                  ipJson.map((ip) => ip['IPAddress'] as String).toList();
+              ipAddresses = ipJson
+                  .map((ip) => ip['IPAddress'] as String)
+                  .toList();
               subnetMasks = ipJson
                   .map((ip) => _getSubnetMask(ip['PrefixLength'] as int))
                   .toList();
@@ -312,31 +319,36 @@ class NetworkMonitorService {
           if (dnsResult.exitCode == 0 && dnsResult.stdout.isNotEmpty) {
             final dnsJson = jsonDecode(dnsResult.stdout);
             if (dnsJson is List && dnsJson.isNotEmpty) {
-              dnsServers =
-                  (dnsJson[0]['ServerAddresses'] as List).cast<String>();
+              dnsServers = (dnsJson[0]['ServerAddresses'] as List)
+                  .cast<String>();
             }
           }
-          adapters.add(NetworkAdapter(
-            id: adapter['Name'] as String,
-            name: adapter['Name'] as String,
-            description: adapter['InterfaceDescription'] as String,
-            macAddress: adapter['MacAddress'] as String,
-            ipAddresses: ipAddresses,
-            subnetMasks: subnetMasks,
-            gateways: [], // 暂时不实现获取网关
-            dnsServers: dnsServers,
-            isEnabled: adapter['Status'] == 'Up',
-            connectionState: adapter['Status'] as String,
-            speed: int.parse(
-                (adapter['LinkSpeed'] as String).replaceAll(' Mbps', '')),
-            type: _getInterfaceType(adapter['InterfaceType'] as int),
-          ));
+          adapters.add(
+            NetworkAdapter(
+              id: adapter['Name'] as String,
+              name: adapter['Name'] as String,
+              description: adapter['InterfaceDescription'] as String,
+              macAddress: adapter['MacAddress'] as String,
+              ipAddresses: ipAddresses,
+              subnetMasks: subnetMasks,
+              gateways: [], // 暂时不实现获取网关
+              dnsServers: dnsServers,
+              isEnabled: adapter['Status'] == 'Up',
+              connectionState: adapter['Status'] as String,
+              speed: int.parse(
+                (adapter['LinkSpeed'] as String).replaceAll(' Mbps', ''),
+              ),
+              type: _getInterfaceType(adapter['InterfaceType'] as int),
+            ),
+          );
         }
       }
       return adapters;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting network adapters: $e', 'NetworkMonitorService');
+        'Error getting network adapters: $e',
+        'NetworkMonitorService',
+      );
       return [];
     }
   }
@@ -351,7 +363,7 @@ class NetworkMonitorService {
           '-Command',
           enabled
               ? 'Enable-NetAdapter -Name "$adapterId" -Confirm:\$false'
-              : 'Disable-NetAdapter -Name "$adapterId" -Confirm:\$false'
+              : 'Disable-NetAdapter -Name "$adapterId" -Confirm:\$false',
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
@@ -359,14 +371,20 @@ class NetworkMonitorService {
       return result.exitCode == 0;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error setting adapter enabled: $e', 'NetworkMonitorService');
+        'Error setting adapter enabled: $e',
+        'NetworkMonitorService',
+      );
       return false;
     }
   }
 
   // 扫描端口
   Future<List<PortInfo>> scanPorts(
-      String ipAddress, int startPort, int endPort, ScanType type) async {
+    String ipAddress,
+    int startPort,
+    int endPort,
+    ScanType type,
+  ) async {
     final ports = <PortInfo>[];
     // 根据扫描类型调整端口范围
     int scanStartPort = startPort;
@@ -383,17 +401,22 @@ class NetworkMonitorService {
     // 简单的端口扫描实现
     for (int port = scanStartPort; port <= scanEndPort; port++) {
       try {
-        final socket = await Socket.connect(ipAddress, port,
-            timeout: const Duration(milliseconds: 500));
+        final socket = await Socket.connect(
+          ipAddress,
+          port,
+          timeout: const Duration(milliseconds: 500),
+        );
         socket.close();
-        ports.add(PortInfo(
-          ipAddress: ipAddress,
-          port: port,
-          isOpen: true,
-          serviceName: _getServiceName(port),
-          protocol: 'TCP',
-          responseTime: 0,
-        ));
+        ports.add(
+          PortInfo(
+            ipAddress: ipAddress,
+            port: port,
+            isOpen: true,
+            serviceName: _getServiceName(port),
+            protocol: 'TCP',
+            responseTime: 0,
+          ),
+        );
       } on Exception catch (_) {
         // 端口关闭，捕获错误
       }
@@ -408,10 +431,7 @@ class NetworkMonitorService {
   // 获取端口占用情况
   Future<List<PortOccupancy>> getPortOccupancies() async {
     try {
-      final result = await CommandExecutor.run(
-        'netstat',
-        ['-ano'],
-      );
+      final result = await CommandExecutor.run('netstat', ['-ano']);
       if (result.exitCode != 0) {
         throw CustomError(
           type: ErrorType.systemApi,
@@ -438,11 +458,13 @@ class NetworkMonitorService {
         // 获取进程名称
         String processName = 'Unknown';
         try {
-          final processResult = await CommandExecutor.run(
-            'tasklist',
-            ['/FI', 'PID eq $processId', '/FO', 'CSV', '/NH'],
-            stdoutEncoding: utf8,
-          );
+          final processResult = await CommandExecutor.run('tasklist', [
+            '/FI',
+            'PID eq $processId',
+            '/FO',
+            'CSV',
+            '/NH',
+          ], stdoutEncoding: utf8);
           if (processResult.exitCode == 0 && processResult.stdout.isNotEmpty) {
             final processLine = processResult.stdout.trim().split(',');
             if (processLine.isNotEmpty) {
@@ -452,19 +474,23 @@ class NetworkMonitorService {
         } on Exception catch (_) {
           // 忽略获取进程名称的错误
         }
-        occupancies.add(PortOccupancy(
-          port: port,
-          protocol: protocol,
-          localAddress: localAddress,
-          processId: processId,
-          processName: processName,
-          occupyTime: DateTime.now(),
-        ));
+        occupancies.add(
+          PortOccupancy(
+            port: port,
+            protocol: protocol,
+            localAddress: localAddress,
+            processId: processId,
+            processName: processName,
+            occupyTime: DateTime.now(),
+          ),
+        );
       }
       return occupancies;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting port occupancies: $e', 'NetworkMonitorService');
+        'Error getting port occupancies: $e',
+        'NetworkMonitorService',
+      );
       return [];
     }
   }
@@ -472,10 +498,7 @@ class NetworkMonitorService {
   // 测试网络连通性
   Future<PingResult> ping(String host, {int count = 4}) async {
     try {
-      final result = await CommandExecutor.run(
-        'ping',
-        ['-n', '$count', host],
-      );
+      final result = await CommandExecutor.run('ping', ['-n', '$count', host]);
       if (result.exitCode != 0) {
         final output = result.stdout.toString();
         final lines = output.split('\n');
@@ -541,7 +564,9 @@ class NetworkMonitorService {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error pinging host: $e', 'NetworkMonitorService');
+        'Error pinging host: $e',
+        'NetworkMonitorService',
+      );
       return PingResult(
         host: host,
         successRate: 0,
@@ -591,7 +616,7 @@ class NetworkMonitorService {
       (mask >> 24) & 0xFF,
       (mask >> 16) & 0xFF,
       (mask >> 8) & 0xFF,
-      mask & 0xFF
+      mask & 0xFF,
     ].join('.');
   }
 

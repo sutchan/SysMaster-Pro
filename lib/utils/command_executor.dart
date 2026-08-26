@@ -1,4 +1,4 @@
-// lib/utils/command_executor.dart v1.8.49
+// lib/utils/command_executor.dart v1.8.50
 // 命令执行器模块 barrel：CommandExecutor 主类 + 重新导出 CommandResult/PathValidator/ErrorMessageSanitizer，
 // 保持既有 import 'command_executor.dart' 的引用兼容。
 import 'dart:async';
@@ -11,7 +11,8 @@ import 'package:sysmaster_pro/utils/path_validator.dart';
 
 export 'package:sysmaster_pro/utils/command_result.dart' show CommandResult;
 export 'package:sysmaster_pro/utils/path_validator.dart' show PathValidator;
-export 'package:sysmaster_pro/utils/error_message_sanitizer.dart' show ErrorMessageSanitizer;
+export 'package:sysmaster_pro/utils/error_message_sanitizer.dart'
+    show ErrorMessageSanitizer;
 
 class CommandExecutor {
   /// 默认超时时间（30秒）
@@ -35,22 +36,23 @@ class CommandExecutor {
     String? workingDirectory,
   }) async {
     try {
-      final result = await Process.run(
-        executable,
-        arguments,
-        runInShell: runInShell,
-        stdoutEncoding: stdoutEncoding,
-        stderrEncoding: stderrEncoding,
-        workingDirectory: workingDirectory,
-      ).timeout(
-        timeout,
-        onTimeout: () {
-          throw TimeoutException(
-            'Command timed out after ${timeout.inSeconds} seconds',
+      final result =
+          await Process.run(
+            executable,
+            arguments,
+            runInShell: runInShell,
+            stdoutEncoding: stdoutEncoding,
+            stderrEncoding: stderrEncoding,
+            workingDirectory: workingDirectory,
+          ).timeout(
             timeout,
+            onTimeout: () {
+              throw TimeoutException(
+                'Command timed out after ${timeout.inSeconds} seconds',
+                timeout,
+              );
+            },
           );
-        },
-      );
 
       return CommandResult(
         exitCode: result.exitCode,
@@ -102,23 +104,26 @@ class CommandExecutor {
       return false;
     }
     final escaped = path.replaceAll("'", "''");
-    final ps = '''
+    final ps =
+        '''
 \$shell = New-Object -ComObject Shell.Application
 \$item = \$shell.NameSpace(0).ParseName('$escaped')
 if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
 ''';
     try {
-      final result = await Process.run(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-Command', ps],
-        runInShell: false,
-      ).timeout(
-        defaultTimeout,
-        onTimeout: () => throw TimeoutException(
-          'sendToRecycleBin timed out after ${defaultTimeout.inSeconds} seconds',
-          defaultTimeout,
-        ),
-      );
+      final result =
+          await Process.run('powershell.exe', [
+            '-NoProfile',
+            '-NonInteractive',
+            '-Command',
+            ps,
+          ], runInShell: false).timeout(
+            defaultTimeout,
+            onTimeout: () => throw TimeoutException(
+              'sendToRecycleBin timed out after ${defaultTimeout.inSeconds} seconds',
+              defaultTimeout,
+            ),
+          );
       return result.exitCode == 0;
     } on TimeoutException {
       rethrow; // 超时应让调用方感知，不应静默吞掉

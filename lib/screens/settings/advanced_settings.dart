@@ -1,4 +1,4 @@
-// lib/screens/settings/advanced_settings.dart v1.8.9
+// lib/screens/settings/advanced_settings.dart v1.8.50
 import 'package:flutter/material.dart';
 
 typedef UpdateBoolCallback = void Function(String key, bool value);
@@ -97,10 +97,7 @@ class AdvancedSettings extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Privacy',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                Text('Privacy', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 16),
                 _buildSwitchListTile(
                   context,
@@ -142,16 +139,15 @@ class AdvancedSettings extends StatelessWidget {
         ElevatedButton(
           onPressed: onReset,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor: Theme.of(
+              context,
+            ).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const Text('Reset to Default'),
         ),
         const SizedBox(width: 16),
-        ElevatedButton(
-          onPressed: onSave,
-          child: const Text('Save Settings'),
-        ),
+        ElevatedButton(onPressed: onSave, child: const Text('Save Settings')),
       ],
     );
   }

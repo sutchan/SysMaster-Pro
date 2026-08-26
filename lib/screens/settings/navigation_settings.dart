@@ -1,4 +1,4 @@
-// lib/screens/settings/navigation_settings.dart v1.6.3
+// lib/screens/settings/navigation_settings.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 import 'package:sysmaster_pro/models/settings.dart';
@@ -26,10 +26,7 @@ class NavigationSettings extends StatelessWidget {
       key: const Key('settings-navigation'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '左侧工具栏定制',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
+        Text('左侧工具栏定制', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 24),
         Card(
           elevation: 2,
@@ -38,10 +35,7 @@ class NavigationSettings extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '导航菜单配置',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                Text('导航菜单配置', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 16),
                 const Text('选择要显示的菜单项，拖拽调整排序'),
                 const SizedBox(height: 16),
@@ -66,15 +60,15 @@ class NavigationSettings extends StatelessWidget {
         height: 400,
         decoration: BoxDecoration(
           border: Border.all(color: Theme.of(context).colorScheme.outline),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: ListView.builder(
-        itemCount: items.length,
-        itemBuilder: (context, index) {
-          final item = items[index];
-          return _buildNavigationItemTile(context, item);
-        },
-      ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: ListView.builder(
+          itemCount: items.length,
+          itemBuilder: (context, index) {
+            final item = items[index];
+            return _buildNavigationItemTile(context, item);
+          },
+        ),
       ),
     );
   }
@@ -104,10 +98,7 @@ class NavigationSettings extends StatelessWidget {
           variant: SysButtonVariant.ghost,
         ),
         const SizedBox(width: 16),
-        SysButton(
-          onPressed: onSave,
-          label: 'Save Settings',
-        ),
+        SysButton(onPressed: onSave, label: 'Save Settings'),
       ],
     );
   }

@@ -1,4 +1,4 @@
-// lib/screens/maintenance_task_screen.dart v1.8.36
+// lib/screens/maintenance_task_screen.dart v1.8.50
 // 维护任务 screen：对齐原型「维护任务」侧栏项。复用 MaintenanceTaskService 执行真实只读命令。
 // 子部件见 maintenance_task_parts.dart。
 import 'package:flutter/material.dart';
@@ -24,13 +24,25 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen> {
     final l10n = AppLocalizations.of(context)!;
     if (_running[task.id] == true) return;
     setState(() => _running[task.id] = true);
-    SysToast.show(context, l10n.executingTask(task.name), type: SysToastType.info);
+    SysToast.show(
+      context,
+      l10n.executingTask(task.name),
+      type: SysToastType.info,
+    );
     final result = await _service.runTask(task);
     if (!mounted) return;
     setState(() => _running[task.id] = false);
-    final executedAt = '${DateTime.now().toString().substring(0, 10)} ${DateTime.now().toString().substring(11, 16)}';
-    final updatedNote = l10n.lastRun(executedAt, result.success ? l10n.runSuccess : l10n.runFail);
-    setState(() => _tasks = _tasks.map((t) => t.id == task.id ? t.copyWith(note: updatedNote) : t).toList());
+    final executedAt =
+        '${DateTime.now().toString().substring(0, 10)} ${DateTime.now().toString().substring(11, 16)}';
+    final updatedNote = l10n.lastRun(
+      executedAt,
+      result.success ? l10n.runSuccess : l10n.runFail,
+    );
+    setState(
+      () => _tasks = _tasks
+          .map((t) => t.id == task.id ? t.copyWith(note: updatedNote) : t)
+          .toList(),
+    );
     await showDialog<void>(
       context: context,
       builder: (_) => MaintenanceResultDialog(task: task, result: result),
@@ -52,8 +64,10 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen> {
         key: const Key('screen-maintenance-task'),
         padding: const EdgeInsets.all(16),
         children: [
-          Text(l10n.maintenanceDesc,
-              style: TextStyle(color: cs.onSurfaceVariant)),
+          Text(
+            l10n.maintenanceDesc,
+            style: TextStyle(color: cs.onSurfaceVariant),
+          ),
           const SizedBox(height: 16),
           GridView.count(
             crossAxisCount: 3,
@@ -63,9 +77,11 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen> {
             crossAxisSpacing: 16,
             childAspectRatio: 1.35,
             children: _tasks
-                .map((t) => _running[t.id] == true
-                    ? const Center(child: CircularProgressIndicator())
-                    : MaintenanceTaskCard(task: t, onRun: () => _run(t)))
+                .map(
+                  (t) => _running[t.id] == true
+                      ? const Center(child: CircularProgressIndicator())
+                      : MaintenanceTaskCard(task: t, onRun: () => _run(t)),
+                )
                 .toList(),
           ),
         ],

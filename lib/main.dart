@@ -1,4 +1,4 @@
-// lib/main.dart v1.8.43
+// lib/main.dart v1.8.50
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -79,10 +79,7 @@ class MyApp extends StatelessWidget {
         body: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text(
-              '发生未知错误，应用已记录该问题。请重启后重试。',
-              textAlign: TextAlign.center,
-            ),
+            child: Text('发生未知错误，应用已记录该问题。请重启后重试。', textAlign: TextAlign.center),
           ),
         ),
       );
@@ -112,7 +109,9 @@ class MyApp extends StatelessWidget {
               break;
           }
           final language = settingsProvider.settings.language;
-          final locale = language.isEmpty ? const Locale('zh') : Locale(language);
+          final locale = language.isEmpty
+              ? const Locale('zh')
+              : Locale(language);
           return MaterialApp(
             title: 'SysMaster-Pro',
             debugShowCheckedModeBanner: false,
@@ -171,7 +170,9 @@ class _MainScreenState extends State<MainScreen> {
     } else {
       // 索引在范围内，但当前路由可能已因过滤顺序变化而不再是同一项
       final currentRoute = filtered[_selectedIndex].route;
-      final sameRouteIndex = filtered.indexWhere((item) => item.route == currentRoute);
+      final sameRouteIndex = filtered.indexWhere(
+        (item) => item.route == currentRoute,
+      );
       if (sameRouteIndex != _selectedIndex) {
         targetIndex = filtered.indexWhere((item) => item.route == '/dashboard');
         if (targetIndex < 0) targetIndex = 0;
@@ -189,7 +190,11 @@ class _MainScreenState extends State<MainScreen> {
     try {
       await _logManager.logInfo('Main screen initialized', 'MainScreen');
     } on Exception catch (e, st) {
-      await _logManager.logError('Main screen initialization failed', 'MainScreen', st);
+      await _logManager.logError(
+        'Main screen initialization failed',
+        'MainScreen',
+        st,
+      );
     }
   }
 

@@ -1,4 +1,4 @@
-// lib/screens/settings_screen.dart v1.8.47
+// lib/screens/settings_screen.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -35,10 +35,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('screen-settings'),
-      appBar: AppBar(
-        title: const Text('Settings'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Settings'), elevation: 0),
       body: Row(
         children: [
           SizedBox(
@@ -48,16 +45,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 child: ListView(
-                children: [
-                  _buildCategoryItem('navigation', 'Navigation', Icons.menu),
-                  _buildCategoryItem('appearance', 'Appearance', Icons.color_lens),
-                  _buildCategoryItem('behavior', 'Behavior', Icons.settings_applications),
-                  _buildCategoryItem('performance', 'Performance', Icons.speed),
-                  _buildCategoryItem('notifications', 'Notifications', Icons.notifications),
-                  _buildCategoryItem('logging', 'Logging', Icons.list_alt),
-                  _buildCategoryItem('advanced', 'Advanced', Icons.tune),
-                ],
-              ),
+                  children: [
+                    _buildCategoryItem('navigation', 'Navigation', Icons.menu),
+                    _buildCategoryItem(
+                      'appearance',
+                      'Appearance',
+                      Icons.color_lens,
+                    ),
+                    _buildCategoryItem(
+                      'behavior',
+                      'Behavior',
+                      Icons.settings_applications,
+                    ),
+                    _buildCategoryItem(
+                      'performance',
+                      'Performance',
+                      Icons.speed,
+                    ),
+                    _buildCategoryItem(
+                      'notifications',
+                      'Notifications',
+                      Icons.notifications,
+                    ),
+                    _buildCategoryItem('logging', 'Logging', Icons.list_alt),
+                    _buildCategoryItem('advanced', 'Advanced', Icons.tune),
+                  ],
+                ),
               ),
             ),
           ),
@@ -82,7 +95,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: Text(title),
       selected: isActive,
       selectedColor: Theme.of(context).colorScheme.primary,
-      selectedTileColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+      selectedTileColor: Theme.of(
+        context,
+      ).colorScheme.primary.withValues(alpha: 0.1),
       onTap: () {
         setState(() {
           _activeCategory = id;
@@ -206,13 +221,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _currentSettings = _currentSettings.copyWith(autoStart: value);
           break;
         case 'realtimeMonitoring':
-          _currentSettings = _currentSettings.copyWith(realtimeMonitoring: value);
+          _currentSettings = _currentSettings.copyWith(
+            realtimeMonitoring: value,
+          );
           break;
         case 'showPerformanceTips':
-          _currentSettings = _currentSettings.copyWith(showPerformanceTips: value);
+          _currentSettings = _currentSettings.copyWith(
+            showPerformanceTips: value,
+          );
           break;
         case 'autoCleanupEnabled':
-          _currentSettings = _currentSettings.copyWith(autoCleanupEnabled: value);
+          _currentSettings = _currentSettings.copyWith(
+            autoCleanupEnabled: value,
+          );
           break;
       }
     });
@@ -221,7 +242,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _updateBehaviorInt(String key, int value) {
     setState(() {
       if (key == 'autoCleanupInterval') {
-        _currentSettings = _currentSettings.copyWith(autoCleanupInterval: value);
+        _currentSettings = _currentSettings.copyWith(
+          autoCleanupInterval: value,
+        );
       }
     });
   }
@@ -230,10 +253,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() {
       switch (key) {
         case 'monitoringFrequency':
-          _currentSettings = _currentSettings.copyWith(monitoringFrequency: value);
+          _currentSettings = _currentSettings.copyWith(
+            monitoringFrequency: value,
+          );
           break;
         case 'autoOptimizationThreshold':
-          _currentSettings = _currentSettings.copyWith(autoOptimizationThreshold: value);
+          _currentSettings = _currentSettings.copyWith(
+            autoOptimizationThreshold: value,
+          );
           break;
       }
     });
@@ -242,7 +269,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _updatePerformanceBool(String key, bool value) {
     setState(() {
       if (key == 'enableAutoOptimization') {
-        _currentSettings = _currentSettings.copyWith(enableAutoOptimization: value);
+        _currentSettings = _currentSettings.copyWith(
+          enableAutoOptimization: value,
+        );
       }
     });
   }
@@ -251,7 +280,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() {
       switch (key) {
         case 'enableNotifications':
-          _currentSettings = _currentSettings.copyWith(enableNotifications: value);
+          _currentSettings = _currentSettings.copyWith(
+            enableNotifications: value,
+          );
           break;
         case 'enableSound':
           _currentSettings = _currentSettings.copyWith(enableSound: value);
@@ -260,7 +291,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _currentSettings = _currentSettings.copyWith(showToast: value);
           break;
         case 'enableEmailAlerts':
-          _currentSettings = _currentSettings.copyWith(enableEmailAlerts: value);
+          _currentSettings = _currentSettings.copyWith(
+            enableEmailAlerts: value,
+          );
           break;
       }
     });
@@ -273,7 +306,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _currentSettings = _currentSettings.copyWith(enableLogging: value);
           break;
         case 'enableLogRotation':
-          _currentSettings = _currentSettings.copyWith(enableLogRotation: value);
+          _currentSettings = _currentSettings.copyWith(
+            enableLogRotation: value,
+          );
           break;
       }
     });
@@ -304,16 +339,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() {
       switch (key) {
         case 'enableDeveloperMode':
-          _currentSettings = _currentSettings.copyWith(enableDeveloperMode: value);
+          _currentSettings = _currentSettings.copyWith(
+            enableDeveloperMode: value,
+          );
           break;
         case 'enableTelemetry':
           _currentSettings = _currentSettings.copyWith(enableTelemetry: value);
           break;
         case 'enableBetaFeatures':
-          _currentSettings = _currentSettings.copyWith(enableBetaFeatures: value);
+          _currentSettings = _currentSettings.copyWith(
+            enableBetaFeatures: value,
+          );
           break;
         case 'useHardwareAcceleration':
-          _currentSettings = _currentSettings.copyWith(useHardwareAcceleration: value);
+          _currentSettings = _currentSettings.copyWith(
+            useHardwareAcceleration: value,
+          );
           break;
       }
     });
@@ -321,8 +362,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveNavigation() {
     _settingsProvider.updateSettings(_currentSettings);
-    SysToast.show(context, 'Navigation settings saved',
-        type: SysToastType.success);
+    SysToast.show(
+      context,
+      'Navigation settings saved',
+      type: SysToastType.success,
+    );
   }
 
   void _resetNavigation() {
@@ -330,7 +374,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Navigation'),
-        content: const Text('Are you sure you want to reset navigation settings to default?'),
+        content: const Text(
+          'Are you sure you want to reset navigation settings to default?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -354,8 +400,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveAppearance() {
     _settingsProvider.updateSettings(_currentSettings);
-    SysToast.show(context, 'Appearance settings saved',
-        type: SysToastType.success);
+    SysToast.show(
+      context,
+      'Appearance settings saved',
+      type: SysToastType.success,
+    );
   }
 
   void _resetAppearance() {
@@ -363,7 +412,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Appearance'),
-        content: const Text('Are you sure you want to reset appearance settings to default?'),
+        content: const Text(
+          'Are you sure you want to reset appearance settings to default?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -389,8 +440,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveBehavior() {
     _settingsProvider.updateSettings(_currentSettings);
-    SysToast.show(context, 'Behavior settings saved',
-        type: SysToastType.success);
+    SysToast.show(
+      context,
+      'Behavior settings saved',
+      type: SysToastType.success,
+    );
   }
 
   void _resetBehavior() {
@@ -398,7 +452,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Behavior'),
-        content: const Text('Are you sure you want to reset behavior settings to default?'),
+        content: const Text(
+          'Are you sure you want to reset behavior settings to default?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -426,8 +482,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _savePerformance() {
     _settingsProvider.updateSettings(_currentSettings);
-    SysToast.show(context, 'Performance settings saved',
-        type: SysToastType.success);
+    SysToast.show(
+      context,
+      'Performance settings saved',
+      type: SysToastType.success,
+    );
   }
 
   void _resetPerformance() {
@@ -435,7 +494,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Performance'),
-        content: const Text('Are you sure you want to reset performance settings to default?'),
+        content: const Text(
+          'Are you sure you want to reset performance settings to default?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -461,8 +522,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveNotifications() {
     _settingsProvider.updateSettings(_currentSettings);
-    SysToast.show(context, 'Notification settings saved',
-        type: SysToastType.success);
+    SysToast.show(
+      context,
+      'Notification settings saved',
+      type: SysToastType.success,
+    );
   }
 
   void _resetNotifications() {
@@ -470,7 +534,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Notifications'),
-        content: const Text('Are you sure you want to reset notification settings to default?'),
+        content: const Text(
+          'Are you sure you want to reset notification settings to default?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -497,8 +563,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveLogging() {
     _settingsProvider.updateSettings(_currentSettings);
-    SysToast.show(context, 'Logging settings saved',
-        type: SysToastType.success);
+    SysToast.show(
+      context,
+      'Logging settings saved',
+      type: SysToastType.success,
+    );
   }
 
   void _resetLogging() {
@@ -506,7 +575,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Logging'),
-        content: const Text('Are you sure you want to reset logging settings to default?'),
+        content: const Text(
+          'Are you sure you want to reset logging settings to default?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -534,8 +605,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveAdvanced() {
     _settingsProvider.updateSettings(_currentSettings);
-    SysToast.show(context, 'Advanced settings saved',
-        type: SysToastType.success);
+    SysToast.show(
+      context,
+      'Advanced settings saved',
+      type: SysToastType.success,
+    );
   }
 
   void _resetAdvanced() {
@@ -543,7 +617,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Advanced'),
-        content: const Text('Are you sure you want to reset advanced settings to default?'),
+        content: const Text(
+          'Are you sure you want to reset advanced settings to default?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),

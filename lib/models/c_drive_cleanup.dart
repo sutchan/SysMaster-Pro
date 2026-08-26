@@ -1,4 +1,4 @@
-// lib/models/c_drive_cleanup.dart v1.6.3
+// lib/models/c_drive_cleanup.dart v1.8.50
 // C盘扫描/清理数据模型（从 system_cleanup.dart 抽离）。
 import 'package:sysmaster_pro/models/cleanup_core.dart';
 import 'package:sysmaster_pro/models/disk_analysis.dart';
@@ -36,10 +36,12 @@ class CDriveScanResult {
   int get tempFilesSize => tempFiles.fold(0, (sum, file) => sum + file.size);
   int get cacheFilesSize => cacheFiles.fold(0, (sum, file) => sum + file.size);
   int get logFilesSize => logFiles.fold(0, (sum, file) => sum + file.size);
-  int get browserCacheSize => browserCache.fold(0, (sum, file) => sum + file.size);
+  int get browserCacheSize =>
+      browserCache.fold(0, (sum, file) => sum + file.size);
   int get windowsUpdateTempSize =>
       windowsUpdateTemp.fold(0, (sum, file) => sum + file.size);
-  int get appTempFilesSize => appTempFiles.fold(0, (sum, file) => sum + file.size);
+  int get appTempFilesSize =>
+      appTempFiles.fold(0, (sum, file) => sum + file.size);
   int get largeFilesSize => largeFiles.fold(0, (sum, file) => sum + file.size);
   int get duplicateFilesSize =>
       duplicateFiles.fold(0, (sum, group) => sum + group.size);

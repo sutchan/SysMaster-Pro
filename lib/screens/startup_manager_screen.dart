@@ -1,4 +1,4 @@
-// lib/screens/startup_manager_screen.dart v1.7.1
+// lib/screens/startup_manager_screen.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/system_optimizer.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart';
@@ -49,10 +49,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
       appBar: AppBar(
         title: const Text('启动管理'),
         actions: [
-          TextButton(
-            onPressed: _loadStartupItems,
-            child: const Text('刷新'),
-          ),
+          TextButton(onPressed: _loadStartupItems, child: const Text('刷新')),
         ],
       ),
       body: FutureBuilder<List<StartupApp>>(
@@ -63,9 +60,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
           }
           if (snapshot.hasError) {
             return Center(
-              child: SysCard(
-                child: Text('加载失败: ${snapshot.error}'),
-              ),
+              child: SysCard(child: Text('加载失败: ${snapshot.error}')),
             );
           }
           final items = snapshot.data!;
@@ -76,58 +71,68 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('启动项 (${items.length}个)',
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(
+                      '启动项 (${items.length}个)',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Expanded(
                 child: items.isEmpty
-                    ? const Center(
-                        child: SysCard(child: Text('未找到启动项')),
-                      )
+                    ? const Center(child: SysCard(child: Text('未找到启动项')))
                     : ListView.builder(
                         itemCount: items.length,
                         itemBuilder: (context, index) {
                           final item = items[index];
                           return Padding(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 6),
+                              horizontal: 16,
+                              vertical: 6,
+                            ),
                             child: SysCard(
                               child: Row(
-                              children: [
-                                CircleAvatar(
-                                  child: Text(item.name[0].toUpperCase()),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(item.name,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w600)),
-                                      Text(item.path,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall),
-                                    ],
+                                children: [
+                                  CircleAvatar(
+                                    child: Text(item.name[0].toUpperCase()),
                                   ),
-                                ),
-                                SysSwitch(
-                                  value: _startupItemStates[item.id] ??
-                                      item.enabled,
-                                  onChanged: (value) {
-                                    setState(() {
-                                      _startupItemStates[item.id] = value;
-                                    });
-                                    _toggleStartupItem(item.id, value);
-                                  },
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.name,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          item.path,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SysSwitch(
+                                    value:
+                                        _startupItemStates[item.id] ??
+                                        item.enabled,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _startupItemStates[item.id] = value;
+                                      });
+                                      _toggleStartupItem(item.id, value);
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         },
@@ -140,4 +145,3 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
     );
   }
 }
-

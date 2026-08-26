@@ -1,4 +1,4 @@
-// lib/models/cleanup_core.dart v1.8.1
+// lib/models/cleanup_core.dart v1.8.50
 // 垃圾清理核心数据模型与枚举（从 system_cleanup.dart 抽离）。
 // 包含垃圾类型、清理结果、清理历史、注册表清理相关数据。
 
@@ -35,7 +35,8 @@ class JunkFile {
   });
 
   @override
-  String toString() => 'JunkFile{name: $name, path: $path, size: $size, type: $type}';
+  String toString() =>
+      'JunkFile{name: $name, path: $path, size: $size, type: $type}';
 }
 
 // 清理结果类
@@ -130,7 +131,8 @@ class RegistryIssue {
   });
 
   @override
-  String toString() => 'RegistryIssue{path: $path, type: $type, severity: $severity}';
+  String toString() =>
+      'RegistryIssue{path: $path, type: $type, severity: $severity}';
 }
 
 // 注册表问题类型枚举
@@ -146,11 +148,7 @@ enum RegistryIssueType {
 }
 
 // 注册表问题严重程度枚举
-enum RegistryIssueSeverity {
-  low,
-  medium,
-  high,
-}
+enum RegistryIssueSeverity { low, medium, high }
 
 // 系统优化类型枚举
 enum OptimizationType {

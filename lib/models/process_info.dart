@@ -1,4 +1,4 @@
-// lib/models/process_info.dart v1.8.1
+// lib/models/process_info.dart v1.8.50
 
 // 进程排序类型枚举
 enum ProcessSortType {
@@ -13,22 +13,10 @@ enum ProcessSortType {
 }
 
 // 进程优先级枚举
-enum ProcessPriority {
-  idle,
-  belowNormal,
-  normal,
-  aboveNormal,
-  high,
-  realTime,
-}
+enum ProcessPriority { idle, belowNormal, normal, aboveNormal, high, realTime }
 
 // 进程状态枚举
-enum ProcessStatus {
-  running,
-  suspended,
-  notResponding,
-  terminated,
-}
+enum ProcessStatus { running, suspended, notResponding, terminated }
 
 // 进程基本信息类
 class ProcessInfo {
@@ -151,12 +139,7 @@ class ProcessResourceStats {
 }
 
 // 进程风险等级（进程风险分析 Requirement）
-enum RiskLevel {
-  low,
-  medium,
-  high,
-  critical,
-}
+enum RiskLevel { low, medium, high, critical }
 
 // 进程依赖项（DLL / 子进程等）
 class ProcessDependency {
@@ -238,13 +221,15 @@ class ProcessDetail {
   // 从JSON创建ProcessDetail实例
   factory ProcessDetail.fromJson(Map<String, dynamic> json) {
     return ProcessDetail(
-      basicInfo:
-          ProcessInfo.fromJson(json['basicInfo'] as Map<String, dynamic>),
+      basicInfo: ProcessInfo.fromJson(
+        json['basicInfo'] as Map<String, dynamic>,
+      ),
       detailedInfo: json['detailedInfo'] as Map<String, dynamic>,
       riskAssessment: json['riskAssessment'] == null
           ? null
           : ProcessRiskAssessment.fromJson(
-              json['riskAssessment'] as Map<String, dynamic>),
+              json['riskAssessment'] as Map<String, dynamic>,
+            ),
       dependencies: (json['dependencies'] as List?)
           ?.map((e) => ProcessDependency.fromJson(e as Map<String, dynamic>))
           .toList(),

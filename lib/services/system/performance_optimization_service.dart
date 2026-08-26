@@ -1,4 +1,4 @@
-// lib/services/system/performance_optimization_service.dart v1.8.47
+// lib/services/system/performance_optimization_service.dart v1.8.50
 
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_optimization.dart';
@@ -7,7 +7,8 @@ import 'package:sysmaster_pro/modules/system_optimizer.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
 
 // 性能优化服务类
-class PerformanceOptimizationService implements PerformanceOptimizationServicePort {
+class PerformanceOptimizationService
+    implements PerformanceOptimizationServicePort {
   // 单例模式实现
   static final PerformanceOptimizationService _instance =
       PerformanceOptimizationService._internal();
@@ -27,8 +28,9 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
   // 初始化性能优化服务
   Future<void> initialize() async {
     await _logManager.logInfo(
-        'Initializing performance optimization service...',
-        'PerformanceOptimizationService');
+      'Initializing performance optimization service...',
+      'PerformanceOptimizationService',
+    );
 
     // 初始化系统优化器
     await _systemOptimizer.initialize();
@@ -37,14 +39,17 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
     await _performInitialOptimizations();
 
     await _logManager.logInfo(
-        'Performance optimization service initialized successfully',
-        'PerformanceOptimizationService');
+      'Performance optimization service initialized successfully',
+      'PerformanceOptimizationService',
+    );
   }
 
   // 执行初始性能优化
   Future<void> _performInitialOptimizations() async {
-    await _logManager.logInfo('Performing initial optimizations...',
-        'PerformanceOptimizationService');
+    await _logManager.logInfo(
+      'Performing initial optimizations...',
+      'PerformanceOptimizationService',
+    );
 
     // 1. 优化内存使用
     await _optimizeMemoryUsage();
@@ -56,13 +61,17 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
     await _optimizeCommandExecution();
 
     await _logManager.logInfo(
-        'Initial optimizations completed', 'PerformanceOptimizationService');
+      'Initial optimizations completed',
+      'PerformanceOptimizationService',
+    );
   }
 
   // 优化内存使用
   Future<void> _optimizeMemoryUsage() async {
     await _logManager.logInfo(
-        'Optimizing memory usage...', 'PerformanceOptimizationService');
+      'Optimizing memory usage...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 1. 释放不必要的内存
@@ -79,17 +88,24 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       // - 避免创建过大的对象
 
       await _logManager.logInfo(
-          'Memory optimization completed', 'PerformanceOptimizationService');
+        'Memory optimization completed',
+        'PerformanceOptimizationService',
+      );
     } on Exception catch (e, st) {
-      await _logManager.logError('Failed to optimize memory usage: $e',
-          'PerformanceOptimizationService', st);
+      await _logManager.logError(
+        'Failed to optimize memory usage: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
     }
   }
 
   // 优化启动性能
   Future<void> _optimizeStartupPerformance() async {
     await _logManager.logInfo(
-        'Optimizing startup performance...', 'PerformanceOptimizationService');
+      'Optimizing startup performance...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 1. 延迟加载非必要模块
@@ -107,18 +123,25 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       // - 异步初始化非核心功能
       // - 避免阻塞主线程
 
-      await _logManager.logInfo('Startup performance optimization completed',
-          'PerformanceOptimizationService');
+      await _logManager.logInfo(
+        'Startup performance optimization completed',
+        'PerformanceOptimizationService',
+      );
     } on Exception catch (e, st) {
-      await _logManager.logError('Failed to optimize startup performance: $e',
-          'PerformanceOptimizationService', st);
+      await _logManager.logError(
+        'Failed to optimize startup performance: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
     }
   }
 
   // 优化系统命令执行
   Future<void> _optimizeCommandExecution() async {
     await _logManager.logInfo(
-        'Optimizing command execution...', 'PerformanceOptimizationService');
+      'Optimizing command execution...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 1. 缓存命令执行结果
@@ -139,18 +162,25 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       // - 将多个相关命令合并为一个命令
       // - 减少命令执行的开销
 
-      await _logManager.logInfo('Command execution optimization completed',
-          'PerformanceOptimizationService');
+      await _logManager.logInfo(
+        'Command execution optimization completed',
+        'PerformanceOptimizationService',
+      );
     } on Exception catch (e, st) {
-      await _logManager.logError('Failed to optimize command execution: $e',
-          'PerformanceOptimizationService', st);
+      await _logManager.logError(
+        'Failed to optimize command execution: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
     }
   }
 
   // 获取当前性能统计
   Future<PerformanceStatistics> getPerformanceStatistics() async {
     await _logManager.logInfo(
-        'Getting performance statistics...', 'PerformanceOptimizationService');
+      'Getting performance statistics...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 1. 获取CPU使用情况
@@ -173,8 +203,11 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
         timestamp: DateTime.now(),
       );
     } on Exception catch (e, st) {
-      await _logManager.logError('Failed to get performance statistics: $e',
-          'PerformanceOptimizationService', st);
+      await _logManager.logError(
+        'Failed to get performance statistics: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
 
       // 返回默认值
       return PerformanceStatistics(
@@ -211,7 +244,10 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       }
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to get CPU usage: $e', 'PerformanceOptimizationService', st);
+        'Failed to get CPU usage: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
     }
     return 0.0;
   }
@@ -225,7 +261,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
           'OS',
           'get',
           'TotalVisibleMemorySize,FreePhysicalMemory',
-          '/format:list'
+          '/format:list',
         ],
         timeout: Duration(seconds: 10),
         runInShell: false,
@@ -264,7 +300,10 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       }
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to get memory usage: $e', 'PerformanceOptimizationService', st);
+        'Failed to get memory usage: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
     }
 
     return MemoryUsage(total: 0, used: 0, available: 0);
@@ -281,7 +320,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
           'DeviceID="C:"',
           'get',
           'Size,FreeSpace',
-          '/format:list'
+          '/format:list',
         ],
         timeout: Duration(seconds: 10),
         runInShell: false,
@@ -314,7 +353,10 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       }
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to get disk usage: $e', 'PerformanceOptimizationService', st);
+        'Failed to get disk usage: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
     }
 
     return 0.0;
@@ -327,7 +369,10 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       return NetworkSpeed(upload: 0, download: 0);
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to get network speed: $e', 'PerformanceOptimizationService', st);
+        'Failed to get network speed: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
 
       return NetworkSpeed(upload: 0, download: 0);
     }
@@ -336,7 +381,9 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
   // 执行内存清理
   Future<MemoryCleanupResult> cleanupMemory() async {
     await _logManager.logInfo(
-        'Cleaning up memory...', 'PerformanceOptimizationService');
+      'Cleaning up memory...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 获取内存使用情况
@@ -355,8 +402,9 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       int freedMemory = beforeUsage.used - afterUsage.used;
 
       await _logManager.logInfo(
-          'Memory cleanup completed, freed $freedMemory bytes',
-          'PerformanceOptimizationService');
+        'Memory cleanup completed, freed $freedMemory bytes',
+        'PerformanceOptimizationService',
+      );
 
       return MemoryCleanupResult(
         success: true,
@@ -367,7 +415,10 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       );
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to cleanup memory: $e', 'PerformanceOptimizationService', st);
+        'Failed to cleanup memory: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
 
       return MemoryCleanupResult(
         success: false,
@@ -382,7 +433,9 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
   // 执行系统优化
   Future<SystemOptimizationResult> optimizeSystem() async {
     await _logManager.logInfo(
-        'Optimizing system...', 'PerformanceOptimizationService');
+      'Optimizing system...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 1. 执行内存清理
@@ -407,7 +460,10 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       );
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to optimize system: $e', 'PerformanceOptimizationService', st);
+        'Failed to optimize system: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
 
       return SystemOptimizationResult(
         success: false,
@@ -429,7 +485,9 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
   // 优化启动项
   Future<int> _optimizeStartupItems() async {
     await _logManager.logInfo(
-        'Optimizing startup items...', 'PerformanceOptimizationService');
+      'Optimizing startup items...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 使用系统优化器的公共方法获取启动项
@@ -440,13 +498,17 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       optimizedCount = startupItems.length;
 
       await _logManager.logInfo(
-          'Found $optimizedCount startup items for optimization',
-          'PerformanceOptimizationService');
+        'Found $optimizedCount startup items for optimization',
+        'PerformanceOptimizationService',
+      );
 
       return optimizedCount;
     } on Exception catch (e, st) {
-      await _logManager.logError('Failed to optimize startup items: $e',
-          'PerformanceOptimizationService', st);
+      await _logManager.logError(
+        'Failed to optimize startup items: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
 
       return 0;
     }
@@ -455,7 +517,9 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
   // 优化视觉效果
   Future<bool> _optimizeVisualEffects() async {
     await _logManager.logInfo(
-        'Optimizing visual effects...', 'PerformanceOptimizationService');
+      'Optimizing visual effects...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 使用系统优化器的公共方法调整视觉效果
@@ -479,8 +543,11 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
 
       return true;
     } on Exception catch (e, st) {
-      await _logManager.logError('Failed to optimize visual effects: $e',
-          'PerformanceOptimizationService', st);
+      await _logManager.logError(
+        'Failed to optimize visual effects: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
 
       return false;
     }
@@ -489,7 +556,9 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
   // 优化电源设置
   Future<bool> _optimizePowerSettings() async {
     await _logManager.logInfo(
-        'Optimizing power settings...', 'PerformanceOptimizationService');
+      'Optimizing power settings...',
+      'PerformanceOptimizationService',
+    );
 
     try {
       // 获取当前电源设置
@@ -510,8 +579,11 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
 
       return false;
     } on Exception catch (e, st) {
-      await _logManager.logError('Failed to optimize power settings: $e',
-          'PerformanceOptimizationService', st);
+      await _logManager.logError(
+        'Failed to optimize power settings: $e',
+        'PerformanceOptimizationService',
+        st,
+      );
 
       return false;
     }
@@ -519,15 +591,18 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
 
   // 关闭性能优化服务
   Future<void> close() async {
-    await _logManager.logInfo('Closing performance optimization service...',
-        'PerformanceOptimizationService');
+    await _logManager.logInfo(
+      'Closing performance optimization service...',
+      'PerformanceOptimizationService',
+    );
 
     // 关闭系统优化器
     await _systemOptimizer.close();
 
     await _logManager.logInfo(
-        'Performance optimization service closed successfully',
-        'PerformanceOptimizationService');
+      'Performance optimization service closed successfully',
+      'PerformanceOptimizationService',
+    );
   }
 }
 
@@ -579,10 +654,7 @@ class NetworkSpeed {
   final int upload; // 上传速度（字节/秒）
   final int download; // 下载速度（字节/秒）
 
-  NetworkSpeed({
-    required this.upload,
-    required this.download,
-  });
+  NetworkSpeed({required this.upload, required this.download});
 
   @override
   String toString() {

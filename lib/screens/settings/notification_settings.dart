@@ -1,4 +1,4 @@
-// lib/screens/settings/notification_settings.dart v1.8.9
+// lib/screens/settings/notification_settings.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
@@ -112,10 +112,7 @@ class NotificationSettings extends StatelessWidget {
           variant: SysButtonVariant.ghost,
         ),
         const SizedBox(width: 16),
-        SysButton(
-          onPressed: onSave,
-          label: 'Save Settings',
-        ),
+        SysButton(onPressed: onSave, label: 'Save Settings'),
       ],
     );
   }

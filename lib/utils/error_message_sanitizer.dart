@@ -1,4 +1,4 @@
-// lib/utils/error_message_sanitizer.dart v1.8.39
+// lib/utils/error_message_sanitizer.dart v1.8.50
 // 错误消息清理工具（从 command_executor.dart 抽离）。
 
 class ErrorMessageSanitizer {
@@ -6,7 +6,10 @@ class ErrorMessageSanitizer {
   static String sanitize(String message, {bool includeDetails = false}) {
     // 移除 PID 等敏感标识符
     var sanitized = message.replaceAll(RegExp(r'进程 ID[:\s]*\d+'), '指定进程');
-    sanitized = sanitized.replaceAll(RegExp(r'pid[:\s]*\d+', caseSensitive: false), '指定进程');
+    sanitized = sanitized.replaceAll(
+      RegExp(r'pid[:\s]*\d+', caseSensitive: false),
+      '指定进程',
+    );
 
     // 移除文件路径中的敏感信息（覆盖 C:\Users\name 等两段及以上路径，含栈帧中的绝对路径）
     sanitized = sanitized.replaceAll(

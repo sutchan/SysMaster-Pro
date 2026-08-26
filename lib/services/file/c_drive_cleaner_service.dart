@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_cleaner_service.dart v1.8.49
+// lib/services/file/c_drive_cleaner_service.dart v1.8.50
 import 'dart:async';
 import 'dart:io';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
@@ -11,10 +11,11 @@ import 'package:sysmaster_pro/utils/command_executor.dart';
 // C盘清理服务类
 class CDriveCleanerService {
   // 单例模式实现
-  static final CDriveCleanerService _instance = CDriveCleanerService._internal();
+  static final CDriveCleanerService _instance =
+      CDriveCleanerService._internal();
   factory CDriveCleanerService() => _instance;
   CDriveCleanerService._internal();
-  
+
   // 日志管理器实例
   final LogManager _logManager = LogManager();
   // 扫描器实例
@@ -36,10 +37,16 @@ class CDriveCleanerService {
 
   /// 初始化 C 盘清理服务
   Future<void> initialize() async {
-    await _logManager.logInfo('Initializing C drive cleaner service...', 'CDriveCleanerService');
-    await _logManager.logInfo('C drive cleaner service initialized successfully', 'CDriveCleanerService');
+    await _logManager.logInfo(
+      'Initializing C drive cleaner service...',
+      'CDriveCleanerService',
+    );
+    await _logManager.logInfo(
+      'C drive cleaner service initialized successfully',
+      'CDriveCleanerService',
+    );
   }
-  
+
   /// 设置清理进度回调
   void setProgressCallback(void Function(double) callback) {
     _cleanupProgressCallback = callback;
@@ -48,52 +55,57 @@ class CDriveCleanerService {
   /// 验证文件路径是否安全（SEC-006）
   /// 防止路径遍历攻击和不允许的目录
   bool _isFilePathSafe(String filePath) {
-    return PathValidator.isPathSafe(filePath) && 
-           PathValidator.isPathInAllowedDirs(filePath, _allowedCleanDirs);
+    return PathValidator.isPathSafe(filePath) &&
+        PathValidator.isPathInAllowedDirs(filePath, _allowedCleanDirs);
   }
 
   /// 扫描 C 盘冗余文件
   Future<CDriveScanResult> scanCDrive() async {
-    await _logManager.logInfo('Starting C drive scan...', 'CDriveCleanerService');
+    await _logManager.logInfo(
+      'Starting C drive scan...',
+      'CDriveCleanerService',
+    );
     final startTime = DateTime.now();
-    
+
     try {
       // 扫描各类冗余文件
       final tempFiles = await _scanner.scanTemporaryFiles();
       _cleanupProgressCallback?.call(0.1);
-      
+
       final cacheFiles = await _scanner.scanCacheFiles();
       _cleanupProgressCallback?.call(0.2);
-      
+
       final logFiles = await _scanner.scanLogFiles();
       _cleanupProgressCallback?.call(0.3);
-      
+
       final browserCache = await _scanner.scanBrowserCache();
       _cleanupProgressCallback?.call(0.4);
-      
+
       final windowsUpdateTemp = await _scanner.scanWindowsUpdateTemp();
       _cleanupProgressCallback?.call(0.5);
-      
+
       final appTempFiles = await _scanner.scanAppTempFiles();
       _cleanupProgressCallback?.call(0.6);
-      
+
       final largeFiles = await _analyzer.scanLargeFiles();
       _cleanupProgressCallback?.call(0.7);
-      
+
       final duplicateFiles = await _analyzer.scanDuplicateFiles();
       _cleanupProgressCallback?.call(0.8);
-      
+
       final recycleBinInfo = await _scanner.getRecycleBinInfo();
       _cleanupProgressCallback?.call(0.9);
-      
+
       // 计算总大小
-      final totalJunkSize = (tempFiles.fold(0, (sum, file) => sum + file.size) +
-                          cacheFiles.fold(0, (sum, file) => sum + file.size) +
-                          logFiles.fold(0, (sum, file) => sum + file.size) +
-                          browserCache.fold(0, (sum, file) => sum + file.size) +
-                          windowsUpdateTemp.fold(0, (sum, file) => sum + file.size) +
-                          appTempFiles.fold(0, (sum, file) => sum + file.size)).toInt();
-      
+      final totalJunkSize =
+          (tempFiles.fold(0, (sum, file) => sum + file.size) +
+                  cacheFiles.fold(0, (sum, file) => sum + file.size) +
+                  logFiles.fold(0, (sum, file) => sum + file.size) +
+                  browserCache.fold(0, (sum, file) => sum + file.size) +
+                  windowsUpdateTemp.fold(0, (sum, file) => sum + file.size) +
+                  appTempFiles.fold(0, (sum, file) => sum + file.size))
+              .toInt();
+
       final result = CDriveScanResult(
         tempFiles: tempFiles,
         cacheFiles: cacheFiles,
@@ -105,16 +117,27 @@ class CDriveCleanerService {
         duplicateFiles: duplicateFiles,
         recycleBinSize: recycleBinInfo.size,
         totalJunkSize: totalJunkSize,
-        totalFiles: tempFiles.length + cacheFiles.length + logFiles.length +
-                   browserCache.length + windowsUpdateTemp.length + appTempFiles.length,
+        totalFiles:
+            tempFiles.length +
+            cacheFiles.length +
+            logFiles.length +
+            browserCache.length +
+            windowsUpdateTemp.length +
+            appTempFiles.length,
         scanTime: DateTime.now().difference(startTime),
       );
-      
-      await _logManager.logInfo('C drive scan completed. Found ${result.totalFiles} files, ${result.totalJunkSize ~/ (1024 * 1024)} MB junk', 'CDriveCleanerService');
+
+      await _logManager.logInfo(
+        'C drive scan completed. Found ${result.totalFiles} files, ${result.totalJunkSize ~/ (1024 * 1024)} MB junk',
+        'CDriveCleanerService',
+      );
       _cleanupProgressCallback?.call(1.0);
       return result;
     } on Exception catch (_) {
-      await _logManager.logError('Failed to scan C drive', 'CDriveCleanerService');
+      await _logManager.logError(
+        'Failed to scan C drive',
+        'CDriveCleanerService',
+      );
       return CDriveScanResult(
         tempFiles: [],
         cacheFiles: [],
@@ -131,27 +154,32 @@ class CDriveCleanerService {
       );
     }
   }
-  
+
   // 清理 C 盘文件
   Future<CleanupResult> cleanCDrive(CDriveCleanResult result) async {
     return await _cleaner.cleanCDriveFiles(result);
   }
-  
+
   // 清理回收站
   Future<CleanupResult> cleanRecycleBin() async {
     return await _cleaner.cleanRecycleBin();
   }
-  
+
   // 清理 C 盘文件（支持CDriveCleanupOptions）
-  Future<CDriveCleanupResult> cleanupCDrive(CDriveCleanupOptions options) async {
-    await _logManager.logInfo('Starting C drive cleanup with options', 'CDriveCleanerService');
+  Future<CDriveCleanupResult> cleanupCDrive(
+    CDriveCleanupOptions options,
+  ) async {
+    await _logManager.logInfo(
+      'Starting C drive cleanup with options',
+      'CDriveCleanerService',
+    );
     final startTime = DateTime.now();
-    
+
     int totalFreedSpace = 0;
     int totalFilesCleaned = 0;
     int totalFailed = 0;
     final errors = <String>[];
-    
+
     try {
       // 清理临时文件（SEC-006）
       if (options.cleanTempFiles && options.tempFiles.isNotEmpty) {
@@ -183,7 +211,7 @@ class CDriveCleanerService {
           }
         }
       }
-      
+
       // 清理缓存文件（SEC-006）
       if (options.cleanCacheFiles && options.cacheFiles.isNotEmpty) {
         for (final file in options.cacheFiles) {
@@ -213,7 +241,7 @@ class CDriveCleanerService {
           }
         }
       }
-      
+
       // 清理日志文件（SEC-006）
       if (options.cleanLogFiles && options.logFiles.isNotEmpty) {
         for (final file in options.logFiles) {
@@ -243,7 +271,7 @@ class CDriveCleanerService {
           }
         }
       }
-      
+
       // 清理浏览器缓存（SEC-006）
       if (options.cleanBrowserCache && options.browserCache.isNotEmpty) {
         for (final file in options.browserCache) {
@@ -273,9 +301,10 @@ class CDriveCleanerService {
           }
         }
       }
-      
+
       // 清理系统更新临时文件（SEC-006）
-      if (options.cleanWindowsUpdateTemp && options.windowsUpdateTemp.isNotEmpty) {
+      if (options.cleanWindowsUpdateTemp &&
+          options.windowsUpdateTemp.isNotEmpty) {
         for (final file in options.windowsUpdateTemp) {
           try {
             if (!_isFilePathSafe(file.path)) {
@@ -303,7 +332,7 @@ class CDriveCleanerService {
           }
         }
       }
-      
+
       // 清理应用临时文件（SEC-006）
       if (options.cleanAppTempFiles && options.appTempFiles.isNotEmpty) {
         for (final file in options.appTempFiles) {
@@ -333,7 +362,7 @@ class CDriveCleanerService {
           }
         }
       }
-      
+
       // 清理大文件（SEC-006）
       if (options.cleanLargeFiles && options.largeFiles.isNotEmpty) {
         for (final file in options.largeFiles) {
@@ -363,7 +392,7 @@ class CDriveCleanerService {
           }
         }
       }
-      
+
       // 清理重复文件（SEC-006）
       if (options.cleanDuplicateFiles && options.duplicateFiles.isNotEmpty) {
         for (final group in options.duplicateFiles) {
@@ -395,14 +424,14 @@ class CDriveCleanerService {
           }
         }
       }
-      
+
       // 清空回收站
       if (options.emptyRecycleBin) {
         final recycleResult = await cleanRecycleBin();
         totalFailed += recycleResult.errors.length;
         errors.addAll(recycleResult.errors);
       }
-      
+
       final result = CDriveCleanupResult(
         totalFreedSpace: totalFreedSpace,
         totalFilesCleaned: totalFilesCleaned,
@@ -410,11 +439,17 @@ class CDriveCleanerService {
         errors: errors,
         cleanupTime: DateTime.now().difference(startTime),
       );
-      
-      await _logManager.logInfo('C drive cleanup completed. Freed ${totalFreedSpace ~/ (1024 * 1024)} MB', 'CDriveCleanerService');
+
+      await _logManager.logInfo(
+        'C drive cleanup completed. Freed ${totalFreedSpace ~/ (1024 * 1024)} MB',
+        'CDriveCleanerService',
+      );
       return result;
     } on Exception catch (_) {
-      await _logManager.logError('Failed to cleanup C drive', 'CDriveCleanerService');
+      await _logManager.logError(
+        'Failed to cleanup C drive',
+        'CDriveCleanerService',
+      );
       return CDriveCleanupResult(
         totalFreedSpace: totalFreedSpace,
         totalFilesCleaned: totalFilesCleaned,
@@ -424,25 +459,32 @@ class CDriveCleanerService {
       );
     }
   }
-  
+
   // 获取 C 盘使用情况
   Future<DiskUsage> getCDriveUsage() async {
     try {
       // 使用安全的命令执行方式
       final result = await CommandExecutor.run(
         'wmic',
-        ['logicaldisk', 'where', 'DeviceID="C:"', 'get', 'Size,FreeSpace', '/format:list'],
+        [
+          'logicaldisk',
+          'where',
+          'DeviceID="C:"',
+          'get',
+          'Size,FreeSpace',
+          '/format:list',
+        ],
         timeout: const Duration(seconds: 10),
         runInShell: false,
       );
-      
+
       if (result.exitCode == 0) {
         final output = result.stdout;
         final lines = output.split('\n');
-        
+
         int totalSize = 0;
         int freeSpace = 0;
-        
+
         for (final line in lines) {
           if (line.startsWith('Size=')) {
             final parts = line.split('=');
@@ -456,7 +498,7 @@ class CDriveCleanerService {
             }
           }
         }
-        
+
         return DiskUsage(
           driveLetter: 'C:',
           totalSize: totalSize,
@@ -465,17 +507,15 @@ class CDriveCleanerService {
         );
       }
     } on Exception catch (_) {
-      await _logManager.logError('Failed to get C drive usage', 'CDriveCleanerService');
+      await _logManager.logError(
+        'Failed to get C drive usage',
+        'CDriveCleanerService',
+      );
     }
-    
-    return DiskUsage(
-      driveLetter: 'C:',
-      totalSize: 0,
-      usedSize: 0,
-      freeSize: 0,
-    );
+
+    return DiskUsage(driveLetter: 'C:', totalSize: 0, usedSize: 0, freeSize: 0);
   }
-  
+
   // 关闭服务
   // 注意：_logManager 是全局单例（LogManager() 返回同一实例），此处不能调用
   // dispose()，否则会清空整个应用的日志并破坏全局日志系统。本服务无独立持有的

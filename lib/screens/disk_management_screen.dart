@@ -1,4 +1,4 @@
-// lib/screens/disk_management_screen.dart v1.8.49 (shadcn/ui)
+// lib/screens/disk_management_screen.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/models/disk_info.dart';
@@ -53,7 +53,8 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
   Color _usageColor(BuildContext context, double percent) {
     final cs = Theme.of(context).colorScheme;
     if (percent >= 90) return cs.error;
-    if (percent >= 75) return Theme.of(context).extension<ExtraTokens>()!.warning;
+    if (percent >= 75)
+      return Theme.of(context).extension<ExtraTokens>()!.warning;
     return cs.primary;
   }
 
@@ -82,21 +83,24 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
                   const SysSkeleton(height: 96, borderRadius: 12),
             )
           : _error != null
-              ? _buildError(loc, context)
-              : _disks.isEmpty
-                  ? _buildEmpty(loc)
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: _disks.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) =>
-                          _buildDiskCard(_disks[index], loc, context),
-                    ),
+          ? _buildError(loc, context)
+          : _disks.isEmpty
+          ? _buildEmpty(loc)
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _disks.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) =>
+                  _buildDiskCard(_disks[index], loc, context),
+            ),
     );
   }
 
   Widget _buildDiskCard(
-      DiskInfo disk, AppLocalizations loc, BuildContext context) {
+    DiskInfo disk,
+    AppLocalizations loc,
+    BuildContext context,
+  ) {
     final percent = disk.usagePercent;
     final color = _usageColor(context, percent);
     return SysCard(
@@ -112,7 +116,9 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
                 child: Text(
                   '${disk.driveLetter} · ${disk.name}',
                   style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 14),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
                 ),
               ),
               SysBadge(
@@ -120,8 +126,8 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
                 variant: percent >= 90
                     ? SysBadgeVariant.destructive
                     : percent >= 75
-                        ? SysBadgeVariant.warning
-                        : SysBadgeVariant.success,
+                    ? SysBadgeVariant.warning
+                    : SysBadgeVariant.success,
               ),
             ],
           ),
@@ -146,7 +152,10 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
           ),
           Text(
             '${loc.total}: ${_formatBytes(disk.totalSize)} · ${disk.fileSystem}',
-            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -160,11 +169,16 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline,
-                size: 40, color: Theme.of(context).colorScheme.error),
+            Icon(
+              Icons.error_outline,
+              size: 40,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(height: 12),
-            Text('${loc.error}: ${_error ?? ''}',
-                style: const TextStyle(fontSize: 14)),
+            Text(
+              '${loc.error}: ${_error ?? ''}',
+              style: const TextStyle(fontSize: 14),
+            ),
             const SizedBox(height: 14),
             SysButton(
               label: loc.refresh,

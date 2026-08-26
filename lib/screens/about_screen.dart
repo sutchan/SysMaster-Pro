@@ -1,4 +1,4 @@
-// lib/screens/about_screen.dart v1.8.47
+// lib/screens/about_screen.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -31,12 +31,10 @@ class _AboutScreenState extends State<AboutScreen>
       parent: _controller,
       curve: Curves.easeIn,
     );
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOut,
-      ),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     _controller.forward();
   }
 
@@ -116,36 +114,32 @@ class _AboutScreenState extends State<AboutScreen>
               ),
             ],
           ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            const Icon(
-              Icons.speed,
-              size: 72,
-              color: Colors.white,
-            ),
-            Positioned(
-              bottom: 10,
-              right: 10,
-              child: Semantics(
-                identifier: 'about_verified_badge',
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const Icon(Icons.speed, size: 72, color: Colors.white),
+              Positioned(
+                bottom: 10,
+                right: 10,
+                child: Semantics(
+                  identifier: 'about_verified_badge',
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                    ),
+                    child: Icon(
+                      Icons.check_circle,
+                      size: 20,
+                      color: extra.brand,
+                    ),
                   ),
-                child: Icon(
-                  Icons.check_circle,
-                  size: 20,
-                  color: extra.brand,
                 ),
               ),
-            ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );
@@ -155,13 +149,13 @@ class _AboutScreenState extends State<AboutScreen>
     return SizedBox(
       width: 200,
       child: Text(
-          'SysMaster-Pro',
-          style: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : Colors.black87,
-          ),
+        'SysMaster-Pro',
+        style: TextStyle(
+          fontSize: 32,
+          fontWeight: FontWeight.bold,
+          color: isDark ? Colors.white : Colors.black87,
         ),
+      ),
     );
   }
 
@@ -174,21 +168,21 @@ class _AboutScreenState extends State<AboutScreen>
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             decoration: BoxDecoration(
               color: isDark ? Colors.grey[800] : Colors.grey[100],
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isDark ? Colors.grey[700]! : Colors.grey[200]!,
-              width: 1,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: isDark ? Colors.grey[700]! : Colors.grey[200]!,
+                width: 1,
+              ),
+            ),
+            child: Text(
+              'Version $_appVersion',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ),
-          child: Text(
-            'Version $_appVersion',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-        ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -256,9 +250,7 @@ class _AboutScreenState extends State<AboutScreen>
       onPressed: onPressed,
       style: TextButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       child: Text(
         text,
@@ -273,8 +265,10 @@ class _AboutScreenState extends State<AboutScreen>
 
   void _showPrivacyPolicy() {
     _showCustomDialog('Privacy Policy', [
-      _buildDialogSection('SysMaster-Pro values your privacy',
-          fontWeight: FontWeight.bold),
+      _buildDialogSection(
+        'SysMaster-Pro values your privacy',
+        fontWeight: FontWeight.bold,
+      ),
       const SizedBox(height: 20),
       _buildDialogSection('1. Data We Collect'),
       const SizedBox(height: 12),
@@ -307,23 +301,18 @@ class _AboutScreenState extends State<AboutScreen>
 
   void _showFeedback() {
     _showCustomDialog('Feedback', [
-      const Text('Thank you for your feedback. Contact us:', style: TextStyle(fontSize: 15)),
-      const SizedBox(height: 20),
-      _buildFeedbackListTile(
-        Icons.email,
-        'Email',
-        'support@sysmaster-pro.com',
+      const Text(
+        'Thank you for your feedback. Contact us:',
+        style: TextStyle(fontSize: 15),
       ),
+      const SizedBox(height: 20),
+      _buildFeedbackListTile(Icons.email, 'Email', 'support@sysmaster-pro.com'),
       _buildFeedbackListTile(
         Icons.language,
         'Website',
         'www.sysmaster-pro.com',
       ),
-      _buildFeedbackListTile(
-        Icons.code,
-        'GitHub',
-        'github.com/sysmaster-pro',
-      ),
+      _buildFeedbackListTile(Icons.code, 'GitHub', 'github.com/sysmaster-pro'),
     ]);
   }
 
@@ -363,12 +352,11 @@ class _AboutScreenState extends State<AboutScreen>
     );
   }
 
-  Widget _buildDialogSection(String text,
-      {FontWeight fontWeight = FontWeight.normal}) {
-    return Text(
-      text,
-      style: TextStyle(fontWeight: fontWeight, fontSize: 15),
-    );
+  Widget _buildDialogSection(
+    String text, {
+    FontWeight fontWeight = FontWeight.normal,
+  }) {
+    return Text(text, style: TextStyle(fontWeight: fontWeight, fontSize: 15));
   }
 
   Widget _buildDialogBullet(String text) {
@@ -378,9 +366,7 @@ class _AboutScreenState extends State<AboutScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('  ', style: TextStyle(fontSize: 15)),
-          Expanded(
-            child: Text(text, style: const TextStyle(fontSize: 14)),
-          ),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 14))),
         ],
       ),
     );
@@ -403,8 +389,11 @@ class _AboutScreenState extends State<AboutScreen>
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       onTap: () {
-        SysToast.show(context, '$title feature coming soon...',
-            type: SysToastType.info);
+        SysToast.show(
+          context,
+          '$title feature coming soon...',
+          type: SysToastType.info,
+        );
       },
     );
   }

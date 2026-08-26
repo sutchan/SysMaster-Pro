@@ -1,4 +1,4 @@
-// lib/widgets/brand_mark.dart v1.8.16
+// lib/widgets/brand_mark.dart v1.8.50
 // 品牌渐变方块 logo，对应原型 .brand-mark（135° 品牌渐变 + 阴影）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
@@ -20,12 +20,9 @@ class SysBrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final extra = Theme.of(context).extension<ExtraTokens>()!;
-    final icon = child ??
-        Icon(
-          Icons.auto_awesome,
-          size: size * 0.55,
-          color: Colors.white,
-        );
+    final icon =
+        child ??
+        Icon(Icons.auto_awesome, size: size * 0.55, color: Colors.white);
     return Semantics(
       identifier: 'sys_brand_mark',
       label: 'SysMaster-Pro',

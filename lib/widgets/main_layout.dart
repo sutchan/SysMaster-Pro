@@ -1,4 +1,4 @@
-// lib/widgets/main_layout.dart v1.8.47
+// lib/widgets/main_layout.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -18,7 +18,10 @@ class MainLayout extends StatelessWidget {
   });
 
   void _navigateByRoute(BuildContext context, String route) {
-    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    final settingsProvider = Provider.of<SettingsProvider>(
+      context,
+      listen: false,
+    );
     // 按界面模式过滤，与侧边导航/主内容一致
     final navItems = settingsProvider.settings.filteredNavigationItems();
 
@@ -75,9 +78,7 @@ class MainLayout extends StatelessWidget {
             onItemSelected: onItemSelected,
             showSideNavOnMobile: false,
           ),
-          Expanded(
-            child: child,
-          ),
+          Expanded(child: child),
         ],
       ),
     );

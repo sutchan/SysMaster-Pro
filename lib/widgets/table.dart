@@ -1,4 +1,4 @@
-// lib/widgets/table.dart v1.8.30
+// lib/widgets/table.dart v1.8.50
 // 统一表格组件，对应原型 components.css 的 .table（表头大写/斑马/悬停高亮/行操作）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
@@ -54,9 +54,7 @@ class SysTable<T> extends StatelessWidget {
           children: [
             _header(context),
             if (rows.isEmpty) _empty(context),
-            ...rows.indexed.map(
-              (entry) => _row(context, entry.$1, entry.$2),
-            ),
+            ...rows.indexed.map((entry) => _row(context, entry.$1, entry.$2)),
           ],
         ),
       ),
@@ -96,9 +94,7 @@ class SysTable<T> extends StatelessWidget {
       constraints: BoxConstraints(minHeight: minRowHeight),
       padding: padding,
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: extra.border),
-        ),
+        border: Border(bottom: BorderSide(color: extra.border)),
         color: index.isOdd ? extra.muted.withValues(alpha: 0.3) : null,
       ),
       child: Row(
@@ -107,13 +103,13 @@ class SysTable<T> extends StatelessWidget {
             Expanded(
               flex: col.flex.toInt(),
               child: col.numeric
-                  ? Align(alignment: Alignment.centerRight, child: col.cellBuilder(context, row))
+                  ? Align(
+                      alignment: Alignment.centerRight,
+                      child: col.cellBuilder(context, row),
+                    )
                   : col.cellBuilder(context, row),
             ),
-          if (actions != null) ...[
-            const SizedBox(width: 8),
-            actions,
-          ],
+          if (actions != null) ...[const SizedBox(width: 8), actions],
         ],
       ),
     );

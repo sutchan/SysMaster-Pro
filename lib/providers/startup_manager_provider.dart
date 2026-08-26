@@ -1,4 +1,4 @@
-// lib/providers/startup_manager_provider.dart v1.8.42
+// lib/providers/startup_manager_provider.dart v1.8.50
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart' as sys_opt;
@@ -13,11 +13,9 @@ import 'package:sysmaster_pro/utils/startup_messages.dart';
 // - §5 状态：AsyncState 封装加载/错误，派生 startupApps/isLoading/errorMessage，UI 无需改动。
 // - §9 安全：错误不暴露原始异常（SEC-009），统一用 StartupMessages；日志经 LogManager 内部脱敏。
 class StartupManagerProvider extends ChangeNotifier {
-  StartupManagerProvider({
-    StartupManagerPort? manager,
-    LogManager? logManager,
-  })  : _manager = manager ?? StartupManager(),
-        _logManager = logManager ?? LogManager();
+  StartupManagerProvider({StartupManagerPort? manager, LogManager? logManager})
+    : _manager = manager ?? StartupManager(),
+      _logManager = logManager ?? LogManager();
 
   final StartupManagerPort _manager;
   final LogManager _logManager;
@@ -41,7 +39,11 @@ class StartupManagerProvider extends ChangeNotifier {
     } on Exception catch (e, st) {
       _loadState = const AsyncState.error(StartupMessages.loadStartupFailed);
       // 日志层（LogManager.logError）内部按 SEC-009 脱敏，不记录原始异常细节。
-      _logManager.logError('loadStartupApps failed', 'StartupManagerProvider', st);
+      _logManager.logError(
+        'loadStartupApps failed',
+        'StartupManagerProvider',
+        st,
+      );
     } finally {
       notifyListeners();
     }

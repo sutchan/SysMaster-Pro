@@ -1,4 +1,4 @@
-// lib/modules/system_info_monitor.dart v1.8.48
+// lib/modules/system_info_monitor.dart v1.8.50
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -20,16 +20,26 @@ class SystemInfoMonitor {
       StreamController<SystemMonitorData>.broadcast();
   bool _isClosed = false;
 
-  Future<void> initialize({int monitorInterval = _defaultMonitorInterval}) async {
-    await _logManager.logInfo('Initializing system info monitor...', 'SystemInfoMonitor');
+  Future<void> initialize({
+    int monitorInterval = _defaultMonitorInterval,
+  }) async {
+    await _logManager.logInfo(
+      'Initializing system info monitor...',
+      'SystemInfoMonitor',
+    );
     _monitorInterval = monitorInterval;
     _startMonitoring();
-    await _logManager.logInfo('System info monitor initialized successfully', 'SystemInfoMonitor');
+    await _logManager.logInfo(
+      'System info monitor initialized successfully',
+      'SystemInfoMonitor',
+    );
   }
 
   void _startMonitoring() {
     _monitorTimer?.cancel();
-    _monitorTimer = Timer.periodic(Duration(milliseconds: _monitorInterval), (timer) {
+    _monitorTimer = Timer.periodic(Duration(milliseconds: _monitorInterval), (
+      timer,
+    ) {
       _updateMonitorData();
     });
     _updateMonitorData();
@@ -43,34 +53,48 @@ class SystemInfoMonitor {
       final diskUsage = await fetchDiskUsage(_logManager.logError);
       final networkSpeed = await fetchNetworkSpeed(_logManager.logError);
       final cpuTemperature = await fetchCpuTemperature(_logManager.logError);
-      _monitorDataStream.add(SystemMonitorData(
-        cpuUsage: cpuUsage,
-        memoryUsage: memoryUsage,
-        diskUsage: diskUsage,
-        networkSpeed: networkSpeed,
-        cpuTemperature: cpuTemperature,
-        timestamp: DateTime.now(),
-      ));
+      _monitorDataStream.add(
+        SystemMonitorData(
+          cpuUsage: cpuUsage,
+          memoryUsage: memoryUsage,
+          diskUsage: diskUsage,
+          networkSpeed: networkSpeed,
+          cpuTemperature: cpuTemperature,
+          timestamp: DateTime.now(),
+        ),
+      );
     } on Exception catch (e) {
-      await _logManager.logError('Failed to update monitor data: $e', 'SystemInfoMonitor');
+      await _logManager.logError(
+        'Failed to update monitor data: $e',
+        'SystemInfoMonitor',
+      );
     }
   }
 
-  Future<SystemOverview> getSystemOverview() => fetchSystemOverview(_logManager.logError);
+  Future<SystemOverview> getSystemOverview() =>
+      fetchSystemOverview(_logManager.logError);
   Future<CpuInfo> getCpuInfo() => fetchCpuInfo(_logManager.logError);
   Future<MemoryInfo> getMemoryInfo() => fetchMemoryInfo(_logManager.logError);
-  Future<List<SystemDiskInfo>> getDisksInfo() => fetchDisksInfo(_logManager.logError);
-  Future<MotherboardInfo> getMotherboardInfo() => fetchMotherboardInfo(_logManager.logError);
+  Future<List<SystemDiskInfo>> getDisksInfo() =>
+      fetchDisksInfo(_logManager.logError);
+  Future<MotherboardInfo> getMotherboardInfo() =>
+      fetchMotherboardInfo(_logManager.logError);
   Future<List<GpuInfo>> getGpusInfo() => fetchGpusInfo(_logManager.logError);
-  Future<List<NetworkAdapter>> getNetworkAdapters() => fetchNetworkAdapters(_logManager.logError);
+  Future<List<NetworkAdapter>> getNetworkAdapters() =>
+      fetchNetworkAdapters(_logManager.logError);
   Future<OsInfo> getOsInfo() => fetchOsInfo(_logManager.logError);
-  Future<List<InstalledProgram>> getInstalledPrograms() => fetchInstalledPrograms(_logManager.logError);
-  Future<List<SystemService>> getSystemServices() => fetchSystemServices(_logManager.logError);
+  Future<List<InstalledProgram>> getInstalledPrograms() =>
+      fetchInstalledPrograms(_logManager.logError);
+  Future<List<SystemService>> getSystemServices() =>
+      fetchSystemServices(_logManager.logError);
   Future<double> getCpuUsage() => fetchCpuUsage(_logManager.logError);
   Future<double> getMemoryUsage() => fetchMemoryUsage(_logManager.logError);
-  Future<Map<String, double>> getDiskUsage() => fetchDiskUsage(_logManager.logError);
-  Future<NetworkSpeed> getNetworkSpeed() => fetchNetworkSpeed(_logManager.logError);
-  Future<double> getCpuTemperature() => fetchCpuTemperature(_logManager.logError);
+  Future<Map<String, double>> getDiskUsage() =>
+      fetchDiskUsage(_logManager.logError);
+  Future<NetworkSpeed> getNetworkSpeed() =>
+      fetchNetworkSpeed(_logManager.logError);
+  Future<double> getCpuTemperature() =>
+      fetchCpuTemperature(_logManager.logError);
 
   Future<SystemHealthStatus> getSystemHealthStatus() async {
     try {
@@ -82,9 +106,23 @@ class SystemInfoMonitor {
       final memoryStatus = evaluateMemoryStatus(memoryUsage);
       final diskStatus = evaluateDiskStatus(diskUsage);
       const networkStatus = 'normal';
-      final performanceScore = calculatePerformanceScore(cpuUsage, memoryUsage, diskUsage, cpuTemperature);
-      final healthSuggestions = generateHealthSuggestions(cpuStatus, memoryStatus, diskStatus);
-      final overallStatus = determineOverallStatus([cpuStatus, memoryStatus, diskStatus, networkStatus]);
+      final performanceScore = calculatePerformanceScore(
+        cpuUsage,
+        memoryUsage,
+        diskUsage,
+        cpuTemperature,
+      );
+      final healthSuggestions = generateHealthSuggestions(
+        cpuStatus,
+        memoryStatus,
+        diskStatus,
+      );
+      final overallStatus = determineOverallStatus([
+        cpuStatus,
+        memoryStatus,
+        diskStatus,
+        networkStatus,
+      ]);
       return SystemHealthStatus(
         cpuStatus: cpuStatus,
         memoryStatus: memoryStatus,
@@ -95,11 +133,18 @@ class SystemInfoMonitor {
         healthSuggestions: healthSuggestions,
       );
     } on Exception catch (e) {
-      await _logManager.logError('Failed to get system health status: $e', 'SystemInfoMonitor');
+      await _logManager.logError(
+        'Failed to get system health status: $e',
+        'SystemInfoMonitor',
+      );
       return SystemHealthStatus(
-        cpuStatus: 'normal', memoryStatus: 'normal', diskStatus: 'normal',
-        networkStatus: 'normal', overallStatus: 'normal',
-        performanceScore: 100, healthSuggestions: [],
+        cpuStatus: 'normal',
+        memoryStatus: 'normal',
+        diskStatus: 'normal',
+        networkStatus: 'normal',
+        overallStatus: 'normal',
+        performanceScore: 100,
+        healthSuggestions: [],
       );
     }
   }
@@ -109,20 +154,32 @@ class SystemInfoMonitor {
   Future<void> setMonitorInterval(int milliseconds) async {
     _monitorInterval = milliseconds;
     _startMonitoring();
-    await _logManager.logInfo('Monitor interval set to $milliseconds ms', 'SystemInfoMonitor');
+    await _logManager.logInfo(
+      'Monitor interval set to $milliseconds ms',
+      'SystemInfoMonitor',
+    );
   }
 
   Future<void> stopMonitoring() async {
     _monitorTimer?.cancel();
     _monitorTimer = null;
-    await _logManager.logInfo('System info monitoring stopped', 'SystemInfoMonitor');
+    await _logManager.logInfo(
+      'System info monitoring stopped',
+      'SystemInfoMonitor',
+    );
   }
 
   Future<void> close() async {
     _isClosed = true;
-    await _logManager.logInfo('Closing system info monitor...', 'SystemInfoMonitor');
+    await _logManager.logInfo(
+      'Closing system info monitor...',
+      'SystemInfoMonitor',
+    );
     _monitorTimer?.cancel();
     await _monitorDataStream.close();
-    await _logManager.logInfo('System info monitor closed successfully', 'SystemInfoMonitor');
+    await _logManager.logInfo(
+      'System info monitor closed successfully',
+      'SystemInfoMonitor',
+    );
   }
 }

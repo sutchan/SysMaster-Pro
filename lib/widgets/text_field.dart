@@ -1,4 +1,4 @@
-// lib/widgets/text_field.dart v1.8.2 (shadcn/ui)
+// lib/widgets/text_field.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
@@ -52,15 +52,26 @@ class SysTextField extends StatelessWidget {
         errorText: hasError ? errorText : null,
         filled: true,
         fillColor: cs.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        border: OutlineInputBorder(borderSide: BorderSide(color: extra.input), borderRadius: radius),
-        enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: extra.input), borderRadius: radius),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
+        border: OutlineInputBorder(
+          borderSide: BorderSide(color: extra.input),
+          borderRadius: radius,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: extra.input),
+          borderRadius: radius,
+        ),
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: cs.primary, width: 2),
           borderRadius: radius,
         ),
-        errorBorder: OutlineInputBorder(borderSide: BorderSide(color: cs.error), borderRadius: radius),
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: cs.error),
+          borderRadius: radius,
+        ),
         focusedErrorBorder: OutlineInputBorder(
           borderSide: BorderSide(color: cs.error, width: 2),
           borderRadius: radius,
@@ -72,10 +83,7 @@ class SysTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label!,
-          style: TextStyle(fontSize: 13, color: cs.onSurface),
-        ),
+        Text(label!, style: TextStyle(fontSize: 13, color: cs.onSurface)),
         const SizedBox(height: 6),
         input,
       ],

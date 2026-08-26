@@ -1,4 +1,4 @@
-// lib/models/performance_data.dart v1.6.3
+// lib/models/performance_data.dart v1.8.50
 
 // CPU性能数据类型
 class CpuPerformanceData {
@@ -193,10 +193,7 @@ class PerformanceDataPoint {
   // 数据时间戳
   final DateTime timestamp;
 
-  PerformanceDataPoint({
-    required this.value,
-    required this.timestamp,
-  });
+  PerformanceDataPoint({required this.value, required this.timestamp});
 }
 
 // 系统负载数据类型

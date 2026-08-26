@@ -1,4 +1,4 @@
-// lib/widgets/alert.dart v1.8.16
+// lib/widgets/alert.dart v1.8.50
 // 四色提示横幅组件，对应原型 .alert（info / warning / destructive / success）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
@@ -26,11 +26,11 @@ class SysAlert extends StatelessWidget {
   });
 
   IconData get _defaultIcon => switch (variant) {
-        SysAlertVariant.info => Icons.info_outline,
-        SysAlertVariant.warning => Icons.warning_amber_rounded,
-        SysAlertVariant.destructive => Icons.error_outline,
-        SysAlertVariant.success => Icons.check_circle_outline,
-      };
+    SysAlertVariant.info => Icons.info_outline,
+    SysAlertVariant.warning => Icons.warning_amber_rounded,
+    SysAlertVariant.destructive => Icons.error_outline,
+    SysAlertVariant.success => Icons.check_circle_outline,
+  };
 
   Color _color(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -94,10 +94,7 @@ class SysAlert extends StatelessWidget {
                 ],
               ),
             ),
-            if (action != null) ...[
-              const SizedBox(width: 8),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(width: 8), action!],
           ],
         ),
       ),

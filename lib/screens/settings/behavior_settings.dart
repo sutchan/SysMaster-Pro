@@ -1,4 +1,4 @@
-// lib/screens/settings/behavior_settings.dart v1.8.9
+// lib/screens/settings/behavior_settings.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
@@ -99,8 +99,7 @@ class BehaviorSettings extends StatelessWidget {
                   (value) => onUpdateBool('autoCleanupEnabled', value),
                 ),
                 const SizedBox(height: 16),
-                if (autoCleanupEnabled)
-                  _buildCleanupIntervalSection(context),
+                if (autoCleanupEnabled) _buildCleanupIntervalSection(context),
               ],
             ),
           ),
@@ -141,10 +140,7 @@ class BehaviorSettings extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Cleanup Interval',
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
+        Text('Cleanup Interval', style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -179,10 +175,7 @@ class BehaviorSettings extends StatelessWidget {
           variant: SysButtonVariant.ghost,
         ),
         const SizedBox(width: 16),
-        SysButton(
-          onPressed: onSave,
-          label: 'Save Settings',
-        ),
+        SysButton(onPressed: onSave, label: 'Save Settings'),
       ],
     );
   }

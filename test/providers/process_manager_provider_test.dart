@@ -1,4 +1,4 @@
-// test/providers/process_manager_provider_test.dart v1.8.49
+// test/providers/process_manager_provider_test.dart v1.8.50
 //
 // ProcessManagerProvider 集成测试（依赖注入 ProcessManagerPort / ProcessAnalyzerPort 抽象，
 // 无需 mockito；纯 Dart 运行，不触发 PowerShell / 真实系统调用）。
@@ -75,28 +75,43 @@ class FakeProcessAnalyzer implements ProcessAnalyzerPort {
 }
 
 List<ProcessInfo> _sample() => [
-      ProcessInfo(
-        pid: 1024,
-        name: 'System',
-        path: r'C:\Windows\system', cpuUsage: 0, memoryUsage: 10,
-        priority: ProcessPriority.idle, status: ProcessStatus.running,
-        startTime: DateTime(2024), username: 'SYSTEM', description: 'sys',
-      ),
-      ProcessInfo(
-        pid: 2048,
-        name: 'chrome.exe',
-        path: r'C:\Program Files\chrome', cpuUsage: 10, memoryUsage: 100,
-        priority: ProcessPriority.normal, status: ProcessStatus.running,
-        startTime: DateTime(2024, 2), username: 'user', description: 'browser',
-      ),
-      ProcessInfo(
-        pid: 3360,
-        name: 'notepad.exe',
-        path: r'C:\Windows\notepad', cpuUsage: 1, memoryUsage: 20,
-        priority: ProcessPriority.normal, status: ProcessStatus.notResponding,
-        startTime: DateTime(2024, 3), username: 'user', description: 'note',
-      ),
-    ];
+  ProcessInfo(
+    pid: 1024,
+    name: 'System',
+    path: r'C:\Windows\system',
+    cpuUsage: 0,
+    memoryUsage: 10,
+    priority: ProcessPriority.idle,
+    status: ProcessStatus.running,
+    startTime: DateTime(2024),
+    username: 'SYSTEM',
+    description: 'sys',
+  ),
+  ProcessInfo(
+    pid: 2048,
+    name: 'chrome.exe',
+    path: r'C:\Program Files\chrome',
+    cpuUsage: 10,
+    memoryUsage: 100,
+    priority: ProcessPriority.normal,
+    status: ProcessStatus.running,
+    startTime: DateTime(2024, 2),
+    username: 'user',
+    description: 'browser',
+  ),
+  ProcessInfo(
+    pid: 3360,
+    name: 'notepad.exe',
+    path: r'C:\Windows\notepad',
+    cpuUsage: 1,
+    memoryUsage: 20,
+    priority: ProcessPriority.normal,
+    status: ProcessStatus.notResponding,
+    startTime: DateTime(2024, 3),
+    username: 'user',
+    description: 'note',
+  ),
+];
 
 void main() {
   group('ProcessManagerProvider 加载态（AsyncState 转换）', () {
@@ -174,7 +189,10 @@ void main() {
 
     test('terminateProcess 成功 → 透传 PID/force 且返回 true', () async {
       final fake = FakeProcessManager()..terminateResult = true;
-      final p = ProcessManagerProvider(service: fake, analyzer: FakeProcessAnalyzer());
+      final p = ProcessManagerProvider(
+        service: fake,
+        analyzer: FakeProcessAnalyzer(),
+      );
       await p.loadProcesses();
       final ok = await p.terminateProcess(9999, true);
       expect(ok, isTrue);

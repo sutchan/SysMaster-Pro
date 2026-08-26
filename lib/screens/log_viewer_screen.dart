@@ -1,4 +1,4 @@
-// lib/screens/log_viewer_screen.dart v1.8.48
+// lib/screens/log_viewer_screen.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -125,11 +125,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 48,
-              color: Colors.red[400],
-            ),
+            Icon(Icons.error_outline, size: 48, color: Colors.red[400]),
             const SizedBox(height: 16),
             Text(
               _errorMessage!,
@@ -169,9 +165,6 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
   }
 
   void _showClearDialog() {
-    showClearLogDialog(
-      context,
-      () => setState(_logEntries.clear),
-    );
+    showClearLogDialog(context, () => setState(_logEntries.clear));
   }
 }

@@ -1,4 +1,4 @@
-// lib/providers/performance_monitor_provider.dart v1.7.2
+// lib/providers/performance_monitor_provider.dart v1.8.50
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sysmaster_pro/modules/performance_monitor.dart';
@@ -9,7 +9,7 @@ import 'package:sysmaster_pro/models/performance_data.dart';
 // 其余行为与原实现一致，仅将内部 `PerformanceMonitor()` 单例改为可注入的端口依赖。
 class PerformanceMonitorProvider extends ChangeNotifier {
   PerformanceMonitorProvider({PerformanceMonitorPort? monitor})
-      : _monitor = monitor ?? PerformanceMonitor();
+    : _monitor = monitor ?? PerformanceMonitor();
 
   final PerformanceMonitorPort _monitor;
 
@@ -82,7 +82,8 @@ class PerformanceMonitorProvider extends ChangeNotifier {
   List<CpuPerformanceData> getCpuHistory() => _monitor.getCpuHistory();
   List<MemoryPerformanceData> getMemoryHistory() => _monitor.getMemoryHistory();
   List<DiskPerformanceData> getDiskHistory() => _monitor.getDiskHistory();
-  List<NetworkPerformanceData> getNetworkHistory() => _monitor.getNetworkHistory();
+  List<NetworkPerformanceData> getNetworkHistory() =>
+      _monitor.getNetworkHistory();
 
   Future<void> clearHistory() async {
     await _monitor.clearHistory();

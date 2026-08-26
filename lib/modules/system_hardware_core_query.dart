@@ -1,4 +1,4 @@
-// lib/modules/system_hardware_core_query.dart v1.8.48
+// lib/modules/system_hardware_core_query.dart v1.8.50
 // CPU/内存硬件查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -9,19 +9,17 @@ import 'package:sysmaster_pro/modules/system_perf_query.dart';
 // 获取CPU信息
 Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
   try {
-    final cpuResult = await CommandExecutor.run(
-        'wmic',
-        [
-          'cpu',
-          'get',
-          'Name,Manufacturer,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed,L2CacheSize',
-          '/format:list'
-        ],
-        runInShell: false);
+    final cpuResult = await CommandExecutor.run('wmic', [
+      'cpu',
+      'get',
+      'Name,Manufacturer,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed,L2CacheSize',
+      '/format:list',
+    ], runInShell: false);
     final cpuOutput = cpuResult.stdout.toString();
     final cpuInfo = parseWmiList(cpuOutput);
     final cpuTemperature = await fetchCpuTemperature(logError);
-    final maxClockSpeed = (int.tryParse(cpuInfo['MaxClockSpeed'] ?? '0') ?? 0).toDouble();
+    final maxClockSpeed = (int.tryParse(cpuInfo['MaxClockSpeed'] ?? '0') ?? 0)
+        .toDouble();
     return CpuInfo(
       model: cpuInfo['Name'] ?? 'Unknown',
       manufacturer: cpuInfo['Manufacturer'] ?? 'Unknown',
@@ -50,23 +48,27 @@ Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
 // 获取内存信息
 Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
   try {
-    final memResult = await CommandExecutor.run(
-        'wmic',
-        [
-          'OS',
-          'get',
-          'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
-          '/format:list'
-        ],
-        runInShell: false);
+    final memResult = await CommandExecutor.run('wmic', [
+      'OS',
+      'get',
+      'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
+      '/format:list',
+    ], runInShell: false);
     final memInfo = parseWmiList(memResult.stdout.toString());
-    final totalMemory = int.tryParse(memInfo['TotalVisibleMemorySize'] ?? '0') ?? 0 * 1024;
-    final availableMemory = int.tryParse(memInfo['FreePhysicalMemory'] ?? '0') ?? 0 * 1024;
-    final virtualMemoryTotal = int.tryParse(memInfo['TotalVirtualMemorySize'] ?? '0') ?? 0 * 1024;
-    final virtualMemoryAvailable = int.tryParse(memInfo['FreeVirtualMemory'] ?? '0') ?? 0 * 1024;
-    final memDeviceResult = await CommandExecutor.run(
-        'wmic', ['memorychip', 'get', 'MemoryType,Speed', '/format:list'],
-        runInShell: false);
+    final totalMemory =
+        int.tryParse(memInfo['TotalVisibleMemorySize'] ?? '0') ?? 0 * 1024;
+    final availableMemory =
+        int.tryParse(memInfo['FreePhysicalMemory'] ?? '0') ?? 0 * 1024;
+    final virtualMemoryTotal =
+        int.tryParse(memInfo['TotalVirtualMemorySize'] ?? '0') ?? 0 * 1024;
+    final virtualMemoryAvailable =
+        int.tryParse(memInfo['FreeVirtualMemory'] ?? '0') ?? 0 * 1024;
+    final memDeviceResult = await CommandExecutor.run('wmic', [
+      'memorychip',
+      'get',
+      'MemoryType,Speed',
+      '/format:list',
+    ], runInShell: false);
     final memDeviceOutput = memDeviceResult.stdout.toString();
     final memDeviceInfo = <String, String>{};
     int modulesCount = 0;
@@ -77,7 +79,9 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
         if (parts[0].trim() == 'Speed') modulesCount++;
       }
     }
-    final memoryType = getMemoryTypeString(int.tryParse(memDeviceInfo['MemoryType'] ?? '0') ?? 0);
+    final memoryType = getMemoryTypeString(
+      int.tryParse(memDeviceInfo['MemoryType'] ?? '0') ?? 0,
+    );
     final frequency = int.tryParse(memDeviceInfo['Speed'] ?? '0') ?? 0;
     return MemoryInfo(
       totalMemory: totalMemory,

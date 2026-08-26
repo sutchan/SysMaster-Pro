@@ -1,4 +1,4 @@
-// lib/models/app_settings.dart v1.8.39
+// lib/models/app_settings.dart v1.8.50
 // 应用设置模型（从 settings.dart 抽离）。
 import 'package:sysmaster_pro/models/navigation_item.dart';
 
@@ -333,7 +333,8 @@ class AppSettings {
       autoCleanupInterval: json['autoCleanupInterval'] as int? ?? 30,
       monitoringFrequency: json['monitoringFrequency'] as int? ?? 1000,
       enableAutoOptimization: json['enableAutoOptimization'] as bool? ?? false,
-      autoOptimizationThreshold: json['autoOptimizationThreshold'] as int? ?? 80,
+      autoOptimizationThreshold:
+          json['autoOptimizationThreshold'] as int? ?? 80,
       enableNotifications: json['enableNotifications'] as bool? ?? true,
       enableSound: json['enableSound'] as bool? ?? true,
       showToast: json['showToast'] as bool? ?? true,
@@ -418,8 +419,10 @@ class AppSettings {
       autoCleanupEnabled: autoCleanupEnabled ?? this.autoCleanupEnabled,
       autoCleanupInterval: autoCleanupInterval ?? this.autoCleanupInterval,
       monitoringFrequency: monitoringFrequency ?? this.monitoringFrequency,
-      enableAutoOptimization: enableAutoOptimization ?? this.enableAutoOptimization,
-      autoOptimizationThreshold: autoOptimizationThreshold ?? this.autoOptimizationThreshold,
+      enableAutoOptimization:
+          enableAutoOptimization ?? this.enableAutoOptimization,
+      autoOptimizationThreshold:
+          autoOptimizationThreshold ?? this.autoOptimizationThreshold,
       enableNotifications: enableNotifications ?? this.enableNotifications,
       enableSound: enableSound ?? this.enableSound,
       showToast: showToast ?? this.showToast,
@@ -432,7 +435,8 @@ class AppSettings {
       enableDeveloperMode: enableDeveloperMode ?? this.enableDeveloperMode,
       enableTelemetry: enableTelemetry ?? this.enableTelemetry,
       enableBetaFeatures: enableBetaFeatures ?? this.enableBetaFeatures,
-      useHardwareAcceleration: useHardwareAcceleration ?? this.useHardwareAcceleration,
+      useHardwareAcceleration:
+          useHardwareAcceleration ?? this.useHardwareAcceleration,
       navigationItems: navigationItems ?? this.navigationItems,
     );
   }

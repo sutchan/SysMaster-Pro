@@ -98,17 +98,17 @@ class ExtraTokens extends ThemeExtension<ExtraTokens> {
 
   /// 品牌对角渐变（135°），对应原型 `.brand-mark` 的 `linear-gradient(135deg, brand, brand2)`。
   LinearGradient get brandGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [brand, brand2],
-      );
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [brand, brand2],
+  );
 
   /// 三端品牌渐变（135°），对应原型 `.bg-brand`。
   LinearGradient get brandTripleGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [brand, brand2, brand3],
-      );
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [brand, brand2, brand3],
+  );
 
   @override
   ExtraTokens copyWith({
@@ -146,7 +146,10 @@ class ExtraTokens extends ThemeExtension<ExtraTokens> {
   }
 
   @override
-  ThemeExtension<ExtraTokens> lerp(ThemeExtension<ExtraTokens>? other, double t) {
+  ThemeExtension<ExtraTokens> lerp(
+    ThemeExtension<ExtraTokens>? other,
+    double t,
+  ) {
     if (other is! ExtraTokens) return this;
     return ExtraTokens(
       success: Color.lerp(success, other.success, t)!,
@@ -252,20 +255,20 @@ class SysMasterTheme {
   static const List<double> _brand3 = [188, 86, 53];
 
   static ExtraTokens _extra(Map<String, List<double>> m) => ExtraTokens(
-        success: _of(m, 'success'),
-        warning: _of(m, 'warning'),
-        info: _of(m, 'info'),
-        border: _of(m, 'border'),
-        input: _of(m, 'input'),
-        ring: _of(m, 'ring'),
-        muted: _of(m, 'muted'),
-        mutedForeground: _of(m, 'mutedForeground'),
-        card: _of(m, 'card'),
-        cardForeground: _of(m, 'cardForeground'),
-        brand: _hsl(_brand),
-        brand2: _hsl(_brand2),
-        brand3: _hsl(_brand3),
-      );
+    success: _of(m, 'success'),
+    warning: _of(m, 'warning'),
+    info: _of(m, 'info'),
+    border: _of(m, 'border'),
+    input: _of(m, 'input'),
+    ring: _of(m, 'ring'),
+    muted: _of(m, 'muted'),
+    mutedForeground: _of(m, 'mutedForeground'),
+    card: _of(m, 'card'),
+    cardForeground: _of(m, 'cardForeground'),
+    brand: _hsl(_brand),
+    brand2: _hsl(_brand2),
+    brand3: _hsl(_brand3),
+  );
 
   /// 取品牌渐变端点色（如 'brand' / 'brand2' / 'brand3'）。
   static Color brand(String key) => _hsl(_brandMap[key]!);

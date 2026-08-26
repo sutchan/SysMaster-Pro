@@ -1,4 +1,4 @@
-// lib/screens/cleanup_history/cleanup_history_card.dart v1.7.1
+// lib/screens/cleanup_history/cleanup_history_card.dart v1.8.50
 // 清理历史条目卡片组件（从 cleanup_history_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/cleanup_history.dart';
@@ -95,10 +95,7 @@ class CleanupHistoryCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         formatDuration(history.duration),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -132,10 +129,7 @@ class CleanupHistoryCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         formatTimestamp(history.timestamp),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ),

@@ -1,4 +1,4 @@
-// lib/services/system/memory_cleanup_service.dart v1.8.47
+// lib/services/system/memory_cleanup_service.dart v1.8.50
 import 'dart:async';
 import 'dart:math';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -31,13 +31,13 @@ class MemoryUsage {
   });
 
   factory MemoryUsage.empty() => MemoryUsage(
-        totalPhysical: 0,
-        freePhysical: 0,
-        usedPhysical: 0,
-        totalVirtual: 0,
-        freeVirtual: 0,
-        usedVirtual: 0,
-      );
+    totalPhysical: 0,
+    freePhysical: 0,
+    usedPhysical: 0,
+    totalVirtual: 0,
+    freeVirtual: 0,
+    usedVirtual: 0,
+  );
 
   static String formatSize(int bytes) {
     if (bytes == 0) return '0 B';
@@ -131,20 +131,14 @@ class MemoryOptimizationResult {
   final bool success;
   final String message;
 
-  MemoryOptimizationResult({
-    required this.success,
-    required this.message,
-  });
+  MemoryOptimizationResult({required this.success, required this.message});
 }
 
 class MemoryDefragResult {
   final bool success;
   final String message;
 
-  MemoryDefragResult({
-    required this.success,
-    required this.message,
-  });
+  MemoryDefragResult({required this.success, required this.message});
 }
 
 class ScheduledCleanupSettings {
@@ -191,14 +185,18 @@ class MemoryMonitorService {
         runInShell: false,
       );
       final output = result.stdout;
-      final totalPhysicalMatch =
-          RegExp(r'TotalVisibleMemorySize=(\d+)').firstMatch(output);
-      final freePhysicalMatch =
-          RegExp(r'FreePhysicalMemory=(\d+)').firstMatch(output);
-      final totalVirtualMatch =
-          RegExp(r'TotalVirtualMemorySize=(\d+)').firstMatch(output);
-      final freeVirtualMatch =
-          RegExp(r'FreeVirtualMemory=(\d+)').firstMatch(output);
+      final totalPhysicalMatch = RegExp(
+        r'TotalVisibleMemorySize=(\d+)',
+      ).firstMatch(output);
+      final freePhysicalMatch = RegExp(
+        r'FreePhysicalMemory=(\d+)',
+      ).firstMatch(output);
+      final totalVirtualMatch = RegExp(
+        r'TotalVirtualMemorySize=(\d+)',
+      ).firstMatch(output);
+      final freeVirtualMatch = RegExp(
+        r'FreeVirtualMemory=(\d+)',
+      ).firstMatch(output);
       if (totalPhysicalMatch != null &&
           freePhysicalMatch != null &&
           totalVirtualMatch != null &&
@@ -237,7 +235,12 @@ class MemoryMonitorService {
     try {
       final result = await CommandExecutor.run(
         'wmic',
-        ['memorychip', 'get', 'Capacity,Manufacturer,PartNumber,Speed', '/value'],
+        [
+          'memorychip',
+          'get',
+          'Capacity,Manufacturer,PartNumber,Speed',
+          '/value',
+        ],
         timeout: _commandTimeout,
         runInShell: false,
       );
@@ -248,22 +251,26 @@ class MemoryMonitorService {
       for (final block in memoryBlocks) {
         if (block.trim().isEmpty) continue;
         final capacityMatch = RegExp(r'Capacity=(\d+)').firstMatch(block);
-        final manufacturerMatch =
-            RegExp(r'Manufacturer=(.*)').firstMatch(block);
+        final manufacturerMatch = RegExp(
+          r'Manufacturer=(.*)',
+        ).firstMatch(block);
         final partNumberMatch = RegExp(r'PartNumber=(.*)').firstMatch(block);
         final speedMatch = RegExp(r'Speed=(\d+)').firstMatch(block);
         if (capacityMatch != null) {
           final capacity = int.parse(capacityMatch.group(1)!);
           final manufacturer = manufacturerMatch?.group(1)?.trim() ?? '';
           final partNumber = partNumberMatch?.group(1)?.trim() ?? '';
-          final speed =
-              speedMatch != null ? int.parse(speedMatch.group(1)!) : 0;
-          memoryModules.add(MemoryModule(
-            capacity: capacity,
-            manufacturer: manufacturer,
-            partNumber: partNumber,
-            speed: speed,
-          ));
+          final speed = speedMatch != null
+              ? int.parse(speedMatch.group(1)!)
+              : 0;
+          memoryModules.add(
+            MemoryModule(
+              capacity: capacity,
+              manufacturer: manufacturer,
+              partNumber: partNumber,
+              speed: speed,
+            ),
+          );
         }
       }
       return MemoryDetails(memoryModules: memoryModules);
@@ -298,16 +305,17 @@ class MemoryMonitorService {
           final pid = int.tryParse(pidStr);
           final memUsage = int.tryParse(memUsageStr);
           if (pid != null && memUsage != null) {
-            processMemoryList.add(ProcessMemoryUsage(
-              name: name,
-              pid: pid,
-              memoryUsage: memUsage * 1024,
-            ));
+            processMemoryList.add(
+              ProcessMemoryUsage(
+                name: name,
+                pid: pid,
+                memoryUsage: memUsage * 1024,
+              ),
+            );
           }
         }
       }
-      processMemoryList
-          .sort((a, b) => b.memoryUsage.compareTo(a.memoryUsage));
+      processMemoryList.sort((a, b) => b.memoryUsage.compareTo(a.memoryUsage));
       return processMemoryList;
     } on Exception catch (e, st) {
       await LogManager().logError(
@@ -340,8 +348,9 @@ class MemoryMonitorService {
 
   void startMonitoring({int interval = 1000}) {
     stopMonitoring();
-    _monitorTimer =
-        Timer.periodic(Duration(milliseconds: interval), (timer) async {
+    _monitorTimer = Timer.periodic(Duration(milliseconds: interval), (
+      timer,
+    ) async {
       final memoryUsage = await getMemoryUsage();
       _memoryUsageStreamController.add(memoryUsage);
     });

@@ -1,4 +1,4 @@
-// lib/screens/performance_monitor_screen.dart v1.8.0 (shadcn/ui)
+// lib/screens/performance_monitor_screen.dart v1.8.50 (shadcn/ui)
 // 重构：移除直连 PerformanceMonitor 单例与双路订阅，改为消费 PerformanceMonitorProvider
 // （代码审查 §4：业务下沉、不直接调用数据源；消除与 Provider 的重复订阅/状态冗余）。
 import 'package:flutter/material.dart';
@@ -69,7 +69,11 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
     );
   }
 
-  Widget _buildMetric(int index, AppLocalizations loc, PerformanceMonitorProvider provider) {
+  Widget _buildMetric(
+    int index,
+    AppLocalizations loc,
+    PerformanceMonitorProvider provider,
+  ) {
     switch (index) {
       case 0:
         final cpu = provider.cpuData;
@@ -83,10 +87,10 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
           status: cpu == null
               ? SysMetricStatus.normal
               : cpu.usage >= 90
-                  ? SysMetricStatus.danger
-                  : cpu.usage >= 75
-                      ? SysMetricStatus.warning
-                      : SysMetricStatus.normal,
+              ? SysMetricStatus.danger
+              : cpu.usage >= 75
+              ? SysMetricStatus.warning
+              : SysMetricStatus.normal,
         );
       case 1:
         final mem = provider.memoryData;

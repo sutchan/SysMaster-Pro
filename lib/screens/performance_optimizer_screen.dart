@@ -1,4 +1,4 @@
-// lib/screens/performance_optimizer_screen.dart v1.8.16
+// lib/screens/performance_optimizer_screen.dart v1.8.50
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -15,14 +15,17 @@ class PerformanceOptimizerScreen extends StatefulWidget {
       _PerformanceOptimizerScreenState();
 }
 
-class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen> {
+class _PerformanceOptimizerScreenState
+    extends State<PerformanceOptimizerScreen> {
   // 初始化性能优化Provider
   @override
   void initState() {
     super.initState();
     // 初始化性能优化服务
-    final optimizerProvider =
-        Provider.of<PerformanceOptimizerProvider>(context, listen: false);
+    final optimizerProvider = Provider.of<PerformanceOptimizerProvider>(
+      context,
+      listen: false,
+    );
     optimizerProvider.initialize();
   }
 
@@ -125,31 +128,33 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
                 if (state.isOptimizing) ...[
                   const CircularProgressIndicator(strokeWidth: 2),
                 ] else if (state.optimizationComplete) ...[
-                  Icon(Icons.check_circle,
-                      color: Theme.of(context).extension<ExtraTokens>()!.success),
+                  Icon(
+                    Icons.check_circle,
+                    color: Theme.of(context).extension<ExtraTokens>()!.success,
+                  ),
                 ] else ...[
-                  Icon(Icons.info_outline,
-                      color: Theme.of(context).extension<ExtraTokens>()!.info),
+                  Icon(
+                    Icons.info_outline,
+                    color: Theme.of(context).extension<ExtraTokens>()!.info,
+                  ),
                 ],
               ],
             ),
             const SizedBox(height: 10),
-            SysProgress(
-              value: state.optimizationProgress,
-            ),
+            SysProgress(value: state.optimizationProgress),
             const SizedBox(height: 10),
             Text(
               state.isOptimizing
                   ? '正在优化: ${state.currentOptimizationStep}'
                   : state.optimizationComplete
-                      ? '优化完成'
-                      : '准备就绪',
+                  ? '优化完成'
+                  : '准备就绪',
               style: TextStyle(
                 color: state.isOptimizing
                     ? Theme.of(context).extension<ExtraTokens>()!.info
                     : state.optimizationComplete
-                        ? Theme.of(context).extension<ExtraTokens>()!.success
-                        : Theme.of(context).colorScheme.onSurface,
+                    ? Theme.of(context).extension<ExtraTokens>()!.success
+                    : Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],
@@ -216,56 +221,53 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              color.withAlpha(26),
-              color.withAlpha(13),
-            ],
+            colors: [color.withAlpha(26), color.withAlpha(13)],
           ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withAlpha(77)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(13),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Semantics(
-              identifier: 'perf_feature_icon',
-              child: Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: color.withAlpha(51),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, size: 28, color: color),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 14, color: Colors.grey),
-              textAlign: TextAlign.center,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withAlpha(77)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withAlpha(13),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
-      ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Semantics(
+                identifier: 'perf_feature_icon',
+                child: Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: color.withAlpha(51),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 28, color: color),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                title,
+                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -331,21 +333,15 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
                 show: true,
                 drawVerticalLine: true,
                 drawHorizontalLine: true,
-                getDrawingHorizontalLine: (value) => FlLine(
-                  color: Colors.grey.withAlpha(51),
-                  strokeWidth: 1,
-                ),
-                getDrawingVerticalLine: (value) => FlLine(
-                  color: Colors.grey.withAlpha(51),
-                  strokeWidth: 1,
-                ),
+                getDrawingHorizontalLine: (value) =>
+                    FlLine(color: Colors.grey.withAlpha(51), strokeWidth: 1),
+                getDrawingVerticalLine: (value) =>
+                    FlLine(color: Colors.grey.withAlpha(51), strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
                 show: true,
                 bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: false,
-                  ),
+                  sideTitles: SideTitles(showTitles: false),
                 ),
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
@@ -385,8 +381,10 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
                   barWidth: 2,
                   isStrokeCapRound: true,
                   dotData: FlDotData(show: false),
-                  belowBarData:
-                      BarAreaData(show: true, color: color.withAlpha(26)),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: color.withAlpha(26),
+                  ),
                 ),
               ],
             ),
@@ -438,7 +436,9 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
 
   // 构建优化建议列表
   Widget _buildOptimizationSuggestions(
-      PerformanceOptimizerState state, PerformanceOptimizerProvider provider) {
+    PerformanceOptimizerState state,
+    PerformanceOptimizerProvider provider,
+  ) {
     if (state.optimizationSuggestions.isEmpty) {
       return const Center(child: SysCard(child: Text('无优化建议')));
     }
@@ -535,7 +535,8 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
             Text('状态: ${result.success ? '成功' : '失败'}'),
             ...[
               Text(
-                  '释放内存: ${(result.memoryCleanupResult.freedMemory / 1024 / 1024).toStringAsFixed(1)} MB'),
+                '释放内存: ${(result.memoryCleanupResult.freedMemory / 1024 / 1024).toStringAsFixed(1)} MB',
+              ),
             ],
             Text('优化启动项: ${result.startupItemsOptimized} 个'),
             Text('优化视觉效果: ${result.visualEffectsOptimized ? '是' : '否'}'),

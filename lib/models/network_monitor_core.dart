@@ -1,18 +1,10 @@
-// lib/models/network_monitor_core.dart v1.6.3
+// lib/models/network_monitor_core.dart v1.8.50
 // 网络监控基础枚举与模型（从 network_monitor.dart 抽离）。
 // 注意：本文件 NetworkSpeed/NetworkConnection/NetworkAdapter 与 system_info_system.dart
 // 中同名类定义不同，分属不同模块域（前者为 network 监控域，后者为 system_info 域）。
-enum TimeRange {
-  today,
-  thisWeek,
-  thisMonth,
-}
+enum TimeRange { today, thisWeek, thisMonth }
 
-enum ScanType {
-  fast,
-  full,
-  custom,
-}
+enum ScanType { fast, full, custom }
 
 // 网络速度类型
 class NetworkSpeed {

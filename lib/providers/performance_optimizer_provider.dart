@@ -1,4 +1,4 @@
-// lib/providers/performance_optimizer_provider.dart v1.8.49
+// lib/providers/performance_optimizer_provider.dart v1.8.50
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -95,8 +95,8 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
   PerformanceOptimizerProvider({
     PerformanceOptimizationServicePort? service,
     LogManager? logManager,
-  })  : _optimizationService = service ?? PerformanceOptimizationService(),
-        _logManager = logManager ?? LogManager();
+  }) : _optimizationService = service ?? PerformanceOptimizationService(),
+       _logManager = logManager ?? LogManager();
 
   // 定时更新定时器
   Timer? _updateTimer;
@@ -112,8 +112,10 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
   // 初始化性能优化Provider
   Future<void> initialize() async {
-    await _logManager.logInfo('Initializing PerformanceOptimizerProvider...',
-        'PerformanceOptimizerProvider');
+    await _logManager.logInfo(
+      'Initializing PerformanceOptimizerProvider...',
+      'PerformanceOptimizerProvider',
+    );
 
     // 初始化性能优化服务
     await _optimizationService.initialize();
@@ -128,18 +130,18 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
     _startPeriodicUpdates();
 
     await _logManager.logInfo(
-        'PerformanceOptimizerProvider initialized successfully',
-        'PerformanceOptimizerProvider');
+      'PerformanceOptimizerProvider initialized successfully',
+      'PerformanceOptimizerProvider',
+    );
   }
 
   // 启动定时更新
   void _startPeriodicUpdates() {
-    _updateTimer = Timer.periodic(
-      Duration(seconds: _updateIntervalSeconds),
-      (timer) async {
-        await updatePerformanceStatistics();
-      },
-    );
+    _updateTimer = Timer.periodic(Duration(seconds: _updateIntervalSeconds), (
+      timer,
+    ) async {
+      await updatePerformanceStatistics();
+    });
   }
 
   // 停止定时更新
@@ -151,14 +153,17 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
   // 更新性能统计信息
   Future<void> updatePerformanceStatistics() async {
     await _logManager.logInfo(
-        'Updating performance statistics...', 'PerformanceOptimizerProvider');
+      'Updating performance statistics...',
+      'PerformanceOptimizerProvider',
+    );
 
     try {
       final statistics = await _optimizationService.getPerformanceStatistics();
 
       // 更新历史数据
-      final updatedHistory =
-          List<PerformanceStatistics>.from(_state.statisticsHistory);
+      final updatedHistory = List<PerformanceStatistics>.from(
+        _state.statisticsHistory,
+      );
       updatedHistory.add(statistics);
 
       // 限制历史记录数量
@@ -173,11 +178,15 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       notifyListeners();
 
-      await _logManager.logInfo('Performance statistics updated successfully',
-          'PerformanceOptimizerProvider');
+      await _logManager.logInfo(
+        'Performance statistics updated successfully',
+        'PerformanceOptimizerProvider',
+      );
     } on Exception catch (_) {
-      await _logManager.logError(PerformanceMessages.loadStatsFailed,
-          'PerformanceOptimizerProvider');
+      await _logManager.logError(
+        PerformanceMessages.loadStatsFailed,
+        'PerformanceOptimizerProvider',
+      );
     }
   }
 
@@ -191,32 +200,38 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       // CPU使用率高的建议
       if (stats.cpuUsage > 80) {
-        suggestions.add(OptimizationSuggestion(
-          title: 'CPU使用率过高',
-          description: '当前CPU使用率超过80%，建议关闭不需要的程序或进程。',
-          action: 'cleanup_processes',
-          priority: 1,
-        ));
+        suggestions.add(
+          OptimizationSuggestion(
+            title: 'CPU使用率过高',
+            description: '当前CPU使用率超过80%，建议关闭不需要的程序或进程。',
+            action: 'cleanup_processes',
+            priority: 1,
+          ),
+        );
       }
 
       // 内存使用率高的建议
       if (stats.memoryUsage.usagePercentage > 70) {
-        suggestions.add(OptimizationSuggestion(
-          title: '内存使用率过高',
-          description: '当前内存使用率超过70%，建议执行内存清理或关闭不需要的程序。',
-          action: 'cleanup_memory',
-          priority: 1,
-        ));
+        suggestions.add(
+          OptimizationSuggestion(
+            title: '内存使用率过高',
+            description: '当前内存使用率超过70%，建议执行内存清理或关闭不需要的程序。',
+            action: 'cleanup_memory',
+            priority: 1,
+          ),
+        );
       }
 
       // 磁盘使用率高的建议
       if (stats.diskUsage > 85) {
-        suggestions.add(OptimizationSuggestion(
-          title: '磁盘使用率过高',
-          description: '当前磁盘使用率超过85%，建议清理垃圾文件或扩展存储。',
-          action: 'cleanup_disk',
-          priority: 1,
-        ));
+        suggestions.add(
+          OptimizationSuggestion(
+            title: '磁盘使用率过高',
+            description: '当前磁盘使用率超过85%，建议清理垃圾文件或扩展存储。',
+            action: 'cleanup_disk',
+            priority: 1,
+          ),
+        );
       }
     }
 
@@ -249,7 +264,9 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
   // 执行建议操作
   Future<void> executeSuggestionAction(String action) async {
     await _logManager.logInfo(
-        'Executing suggestion action: $action', 'PerformanceOptimizerProvider');
+      'Executing suggestion action: $action',
+      'PerformanceOptimizerProvider',
+    );
 
     try {
       switch (action) {
@@ -261,23 +278,31 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
           break;
         case 'cleanup_processes':
           // 这里可以添加进程清理逻辑
-          await _logManager.logInfo('Process cleanup action executed',
-              'PerformanceOptimizerProvider');
+          await _logManager.logInfo(
+            'Process cleanup action executed',
+            'PerformanceOptimizerProvider',
+          );
           break;
         case 'cleanup_disk':
           // 这里可以添加磁盘清理逻辑
           await _logManager.logInfo(
-              'Disk cleanup action executed', 'PerformanceOptimizerProvider');
+            'Disk cleanup action executed',
+            'PerformanceOptimizerProvider',
+          );
           break;
         case 'update_drivers':
           // 这里可以添加驱动更新提示
           await _logManager.logInfo(
-              'Driver update action executed', 'PerformanceOptimizerProvider');
+            'Driver update action executed',
+            'PerformanceOptimizerProvider',
+          );
           break;
         case 'scan_security':
           // 这里可以添加安全扫描提示
           await _logManager.logInfo(
-              'Security scan action executed', 'PerformanceOptimizerProvider');
+            'Security scan action executed',
+            'PerformanceOptimizerProvider',
+          );
           break;
       }
 
@@ -285,15 +310,18 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
       _generateOptimizationSuggestions();
     } on Exception catch (_) {
       await _logManager.logError(
-          PerformanceMessages.executeActionFailed,
-          'PerformanceOptimizerProvider');
+        PerformanceMessages.executeActionFailed,
+        'PerformanceOptimizerProvider',
+      );
     }
   }
 
   // 执行内存清理
   Future<void> cleanupMemory() async {
     await _logManager.logInfo(
-        'Starting memory cleanup...', 'PerformanceOptimizerProvider');
+      'Starting memory cleanup...',
+      'PerformanceOptimizerProvider',
+    );
 
     try {
       // 更新状态为正在优化
@@ -322,11 +350,15 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       notifyListeners();
 
-      await _logManager.logInfo('Memory cleanup completed successfully',
-          'PerformanceOptimizerProvider');
+      await _logManager.logInfo(
+        'Memory cleanup completed successfully',
+        'PerformanceOptimizerProvider',
+      );
     } on Exception catch (_) {
       await _logManager.logError(
-          PerformanceMessages.cleanupMemoryFailed, 'PerformanceOptimizerProvider');
+        PerformanceMessages.cleanupMemoryFailed,
+        'PerformanceOptimizerProvider',
+      );
 
       // 更新状态为优化失败
       _state = _state.copyWith(
@@ -343,7 +375,9 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
   // 执行系统优化
   Future<void> optimizeSystem() async {
     await _logManager.logInfo(
-        'Starting system optimization...', 'PerformanceOptimizerProvider');
+      'Starting system optimization...',
+      'PerformanceOptimizerProvider',
+    );
 
     try {
       // 更新状态为正在优化
@@ -372,11 +406,15 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       notifyListeners();
 
-      await _logManager.logInfo('System optimization completed successfully',
-          'PerformanceOptimizerProvider');
+      await _logManager.logInfo(
+        'System optimization completed successfully',
+        'PerformanceOptimizerProvider',
+      );
     } on Exception catch (_) {
       await _logManager.logError(
-          PerformanceMessages.optimizeSystemFailed, 'PerformanceOptimizerProvider');
+        PerformanceMessages.optimizeSystemFailed,
+        'PerformanceOptimizerProvider',
+      );
 
       // 更新状态为优化失败
       _state = _state.copyWith(

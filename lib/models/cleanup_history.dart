@@ -1,4 +1,4 @@
-// lib/models/cleanup_history.dart v1.6.3
+// lib/models/cleanup_history.dart v1.8.50
 
 // 清理级别枚举
 enum CleanupLevel {
@@ -120,8 +120,10 @@ class CleanupHistoryStats {
     final totalFreedSpace = historyList.fold(0, (sum, h) => sum + h.freedSpace);
 
     // 计算平均清理时间
-    final totalDuration =
-        historyList.fold(Duration.zero, (sum, h) => sum + h.duration);
+    final totalDuration = historyList.fold(
+      Duration.zero,
+      (sum, h) => sum + h.duration,
+    );
     final averageDuration = totalCleanups > 0
         ? Duration(microseconds: totalDuration.inMicroseconds ~/ totalCleanups)
         : Duration.zero;
@@ -148,12 +150,15 @@ class CleanupHistoryStats {
 
   // 从历史列表生成统计信息
   factory CleanupHistoryStats.fromHistoryList(
-      List<CleanupHistory> historyList) {
+    List<CleanupHistory> historyList,
+  ) {
     final totalCleanups = historyList.length;
     final successfulCleanups = historyList.where((h) => h.success).length;
     final totalFreedSpace = historyList.fold(0, (sum, h) => sum + h.freedSpace);
-    final totalDuration =
-        historyList.fold(Duration.zero, (sum, h) => sum + h.duration);
+    final totalDuration = historyList.fold(
+      Duration.zero,
+      (sum, h) => sum + h.duration,
+    );
     final averageDuration = totalCleanups > 0
         ? Duration(milliseconds: totalDuration.inMilliseconds ~/ totalCleanups)
         : Duration.zero;

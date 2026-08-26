@@ -1,4 +1,4 @@
-// lib/services/system/process_analyzer_service.dart v1.7.3
+// lib/services/system/process_analyzer_service.dart v1.8.50
 // 进程风险分析服务（进程风险分析 Requirement）。
 // 提供进程详情、风险评估、资源使用、依赖分析与综合报告。
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -82,10 +82,10 @@ class ProcessAnalyzerService implements ProcessAnalyzerPort {
     final riskLevel = score >= 75
         ? RiskLevel.critical
         : score >= 50
-            ? RiskLevel.high
-            : score >= 25
-                ? RiskLevel.medium
-                : RiskLevel.low;
+        ? RiskLevel.high
+        : score >= 25
+        ? RiskLevel.medium
+        : RiskLevel.low;
     final recommendation = switch (riskLevel) {
       RiskLevel.low => '风险较低，可正常管理。',
       RiskLevel.medium => '建议确认用途后再操作。',
@@ -123,11 +123,13 @@ class ProcessAnalyzerService implements ProcessAnalyzerPort {
     // 通过 wmic 查询进程加载的模块路径（SEC-001：不拼接命令字符串）。
     final result = await _processManager.queryDependencies(pid);
     return result
-        .map((path) => ProcessDependency(
-              name: path.split(RegExp(r'[\\/]')).last,
-              path: path,
-              isSigned: path.toLowerCase().contains('windows'),
-            ))
+        .map(
+          (path) => ProcessDependency(
+            name: path.split(RegExp(r'[\\/]')).last,
+            path: path,
+            isSigned: path.toLowerCase().contains('windows'),
+          ),
+        )
         .toList();
   }
 

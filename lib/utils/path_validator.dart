@@ -1,13 +1,10 @@
-// lib/utils/path_validator.dart v1.8.13
+// lib/utils/path_validator.dart v1.8.50
 // 路径安全验证工具（从 command_executor.dart 抽离）。
 import 'dart:io';
 
 class PathValidator {
   /// 允许的基础目录列表
-  static const List<String> allowedBaseDirs = [
-    r'C:\Windows\Temp',
-    r'C:\Users',
-  ];
+  static const List<String> allowedBaseDirs = [r'C:\Windows\Temp', r'C:\Users'];
 
   /// 检查路径是否安全（防止路径遍历攻击 + 白名单越界）
   static bool isPathSafe(String filePath) {

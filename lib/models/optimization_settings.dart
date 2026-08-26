@@ -1,13 +1,8 @@
-// lib/models/optimization_settings.dart v1.6.3
+// lib/models/optimization_settings.dart v1.8.50
 // 系统优化设置相关模型与枚举（从 system_optimization.dart 抽离）。
 
 // 视觉效果级别枚举
-enum VisualEffectsLevel {
-  full,
-  basic,
-  minimal,
-  off,
-}
+enum VisualEffectsLevel { full, basic, minimal, off }
 
 // 视觉效果设置模型
 class VisualEffectsSettings {
@@ -67,11 +62,7 @@ class PowerPlan {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'description': description,
-    };
+    return {'id': id, 'name': name, 'description': description};
   }
 }
 
@@ -152,8 +143,9 @@ class SystemProtectionSettings {
     return SystemProtectionSettings(
       enabled: json['enabled'] as bool,
       diskSpaceUsage: json['diskSpaceUsage'] as int,
-      restorePoints:
-          List<Map<String, dynamic>>.from(json['restorePoints'] as List),
+      restorePoints: List<Map<String, dynamic>>.from(
+        json['restorePoints'] as List,
+      ),
     );
   }
 
@@ -185,16 +177,20 @@ class SystemSettings {
   factory SystemSettings.fromJson(Map<String, dynamic> json) {
     return SystemSettings(
       visualEffects: VisualEffectsSettings.fromJson(
-          json['visualEffects'] as Map<String, dynamic>),
-      powerSettings:
-          PowerSettings.fromJson(json['powerSettings'] as Map<String, dynamic>),
+        json['visualEffects'] as Map<String, dynamic>,
+      ),
+      powerSettings: PowerSettings.fromJson(
+        json['powerSettings'] as Map<String, dynamic>,
+      ),
       startupApps: (json['startupApps'] as List)
           .map((app) => StartupApp.fromJson(app as Map<String, dynamic>))
           .toList(),
-      scheduledTasks:
-          List<Map<String, dynamic>>.from(json['scheduledTasks'] as List),
+      scheduledTasks: List<Map<String, dynamic>>.from(
+        json['scheduledTasks'] as List,
+      ),
       systemProtection: SystemProtectionSettings.fromJson(
-          json['systemProtection'] as Map<String, dynamic>),
+        json['systemProtection'] as Map<String, dynamic>,
+      ),
     );
   }
 

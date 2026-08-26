@@ -1,4 +1,4 @@
-// lib/services/file/cleanup_history_service.dart v1.8.48
+// lib/services/file/cleanup_history_service.dart v1.8.50
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -38,7 +38,9 @@ class CleanupHistoryService {
       return true;
     } on Exception catch (e) {
       LogManager().logError(
-          'Failed to save cleanup history: $e', 'CleanupHistoryService');
+        'Failed to save cleanup history: $e',
+        'CleanupHistoryService',
+      );
       return false;
     }
   }
@@ -60,7 +62,9 @@ class CleanupHistoryService {
           .toList();
     } on Exception catch (e) {
       LogManager().logError(
-          'Failed to get cleanup history: $e', 'CleanupHistoryService');
+        'Failed to get cleanup history: $e',
+        'CleanupHistoryService',
+      );
       return [];
     }
   }
@@ -73,11 +77,15 @@ class CleanupHistoryService {
 
   // Get cleanup history by date range
   Future<List<CleanupHistory>> getHistoryByDateRange(
-      DateTime startDate, DateTime endDate) async {
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     final allHistory = await getAllHistory();
     return allHistory
-        .where((h) =>
-            h.timestamp.isAfter(startDate) && h.timestamp.isBefore(endDate))
+        .where(
+          (h) =>
+              h.timestamp.isAfter(startDate) && h.timestamp.isBefore(endDate),
+        )
         .toList();
   }
 
@@ -92,7 +100,9 @@ class CleanupHistoryService {
       return true;
     } on Exception catch (e) {
       LogManager().logError(
-          'Failed to delete cleanup history: $e', 'CleanupHistoryService');
+        'Failed to delete cleanup history: $e',
+        'CleanupHistoryService',
+      );
       return false;
     }
   }
@@ -107,7 +117,9 @@ class CleanupHistoryService {
       return true;
     } on Exception catch (e) {
       LogManager().logError(
-          'Failed to clear cleanup history: $e', 'CleanupHistoryService');
+        'Failed to clear cleanup history: $e',
+        'CleanupHistoryService',
+      );
       return false;
     }
   }

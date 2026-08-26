@@ -1,10 +1,11 @@
-// lib/services/file/c_drive_cleaner.dart v1.8.46
+// lib/services/file/c_drive_cleaner.dart v1.8.50
 
 import 'dart:async';
 import 'dart:io';
 import 'package:uuid/uuid.dart';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
-import 'package:sysmaster_pro/models/cleanup_history.dart' as cleanup_history_model;
+import 'package:sysmaster_pro/models/cleanup_history.dart'
+    as cleanup_history_model;
 import 'package:sysmaster_pro/services/file/cleanup_history_service.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
@@ -19,8 +20,7 @@ class CDriveCleaner {
 
   // 清理C盘文件
   Future<CleanupResult> cleanCDriveFiles(CDriveCleanResult result) async {
-    await _logManager.logInfo(
-        'Starting C drive cleanup', 'CDriveCleaner');
+    await _logManager.logInfo('Starting C drive cleanup', 'CDriveCleaner');
     final startTime = DateTime.now();
     int cleanedCount = 0;
     int cleanedSize = 0;
@@ -127,28 +127,40 @@ class CDriveCleaner {
       await _recordCleanupHistory(cleanedCount, cleanedSize, errors);
 
       await _logManager.logInfo(
-          'C drive cleanup completed: $cleanedCount files, ${cleanedSize ~/ (1024 * 1024)} MB',
-          'CDriveCleaner');
+        'C drive cleanup completed: $cleanedCount files, ${cleanedSize ~/ (1024 * 1024)} MB',
+        'CDriveCleaner',
+      );
 
       return CleanupResult(
         fileCount: cleanedCount,
         freedSpace: cleanedSize,
         successCount: cleanedCount,
         failedCount: errors.length,
-        cleanedTypes: const [JunkType.temporaryFiles, JunkType.cacheFiles, JunkType.logFiles],
+        cleanedTypes: const [
+          JunkType.temporaryFiles,
+          JunkType.cacheFiles,
+          JunkType.logFiles,
+        ],
         startTime: startTime,
         endTime: DateTime.now(),
         errors: errors,
       );
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to clean C drive: $e', 'CDriveCleaner', st);
+        'Failed to clean C drive: $e',
+        'CDriveCleaner',
+        st,
+      );
       return CleanupResult(
         fileCount: cleanedCount,
         freedSpace: cleanedSize,
         successCount: cleanedCount,
         failedCount: errors.length,
-        cleanedTypes: const [JunkType.temporaryFiles, JunkType.cacheFiles, JunkType.logFiles],
+        cleanedTypes: const [
+          JunkType.temporaryFiles,
+          JunkType.cacheFiles,
+          JunkType.logFiles,
+        ],
         startTime: startTime,
         endTime: DateTime.now(),
         errors: [...errors, 'Cleanup failed: $e'],
@@ -170,7 +182,9 @@ class CDriveCleaner {
 
       if (result.exitCode == 0) {
         await _logManager.logInfo(
-            'Recycle bin cleaned successfully', 'CDriveCleaner');
+          'Recycle bin cleaned successfully',
+          'CDriveCleaner',
+        );
         return CleanupResult(
           fileCount: 0,
           freedSpace: 0,
@@ -183,7 +197,9 @@ class CDriveCleaner {
         );
       } else {
         await _logManager.logError(
-            'Failed to clean recycle bin: ${result.stderr}', 'CDriveCleaner');
+          'Failed to clean recycle bin: ${result.stderr}',
+          'CDriveCleaner',
+        );
         return CleanupResult(
           fileCount: 0,
           freedSpace: 0,
@@ -197,7 +213,10 @@ class CDriveCleaner {
       }
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to clean recycle bin: $e', 'CDriveCleaner', st);
+        'Failed to clean recycle bin: $e',
+        'CDriveCleaner',
+        st,
+      );
       return CleanupResult(
         fileCount: 0,
         freedSpace: 0,
@@ -212,7 +231,10 @@ class CDriveCleaner {
   }
 
   // 删除文件（仅依赖路径，兼容 JunkFile / LargeFile 等任意文件类型）
-  Future<Map<String, dynamic>> _deleteFile(String filePath, List<String> errors) async {
+  Future<Map<String, dynamic>> _deleteFile(
+    String filePath,
+    List<String> errors,
+  ) async {
     int count = 0;
     int size = 0;
     try {
@@ -229,17 +251,24 @@ class CDriveCleaner {
         }
       }
     } on Exception catch (e, st) {
-      errors.add('Failed to delete $filePath: ${ErrorMessageSanitizer.sanitize(e.toString())}');
+      errors.add(
+        'Failed to delete $filePath: ${ErrorMessageSanitizer.sanitize(e.toString())}',
+      );
       await _logManager.logError(
-          'Failed to delete $filePath: ${ErrorMessageSanitizer.sanitize(e.toString())}',
-          'CDriveCleaner',
-          st);
+        'Failed to delete $filePath: ${ErrorMessageSanitizer.sanitize(e.toString())}',
+        'CDriveCleaner',
+        st,
+      );
     }
     return {'count': count, 'size': size};
   }
 
   // 记录清理历史
-  Future<void> _recordCleanupHistory(int cleanedCount, int cleanedSize, List<String> errors) async {
+  Future<void> _recordCleanupHistory(
+    int cleanedCount,
+    int cleanedSize,
+    List<String> errors,
+  ) async {
     try {
       final history = cleanup_history_model.CleanupHistory(
         id: _uuid.v4(),
@@ -249,12 +278,16 @@ class CDriveCleaner {
         success: errors.isEmpty,
         freedSpace: cleanedSize,
         duration: const Duration(seconds: 0),
-        details: '清理了 $cleanedCount 个文件，释放了 ${cleanedSize ~/ (1024 * 1024)} MB 空间',
+        details:
+            '清理了 $cleanedCount 个文件，释放了 ${cleanedSize ~/ (1024 * 1024)} MB 空间',
       );
       await _historyService.saveHistory(history);
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to record cleanup history: $e', 'CDriveCleaner', st);
+        'Failed to record cleanup history: $e',
+        'CDriveCleaner',
+        st,
+      );
     }
   }
 }

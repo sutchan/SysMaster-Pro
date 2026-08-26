@@ -1,4 +1,4 @@
-// lib/screens/settings/logging_settings.dart v1.8.9
+// lib/screens/settings/logging_settings.dart v1.8.50
 import 'package:flutter/material.dart';
 
 typedef UpdateBoolCallback = void Function(String key, bool value);
@@ -63,8 +63,7 @@ class LoggingSettings extends StatelessWidget {
                   (value) => onUpdateBool('enableLogging', value),
                 ),
                 const SizedBox(height: 16),
-                if (enableLogging)
-                  _buildLogLevelSection(context),
+                if (enableLogging) _buildLogLevelSection(context),
               ],
             ),
           ),
@@ -132,10 +131,7 @@ class LoggingSettings extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Log Level',
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
+        Text('Log Level', style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -173,10 +169,7 @@ class LoggingSettings extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Max Log File Size',
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
+        Text('Max Log File Size', style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -232,16 +225,15 @@ class LoggingSettings extends StatelessWidget {
         ElevatedButton(
           onPressed: onReset,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor: Theme.of(
+              context,
+            ).colorScheme.surfaceContainerHighest,
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const Text('Reset to Default'),
         ),
         const SizedBox(width: 16),
-        ElevatedButton(
-          onPressed: onSave,
-          child: const Text('Save Settings'),
-        ),
+        ElevatedButton(onPressed: onSave, child: const Text('Save Settings')),
       ],
     );
   }

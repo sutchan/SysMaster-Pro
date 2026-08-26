@@ -1,4 +1,4 @@
-// lib/widgets/metric_card.dart v1.8.9 (shadcn/ui)
+// lib/widgets/metric_card.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:sysmaster_pro/widgets/card.dart';
@@ -62,13 +62,14 @@ class SysMetricCard extends StatelessWidget {
                 identifier: 'metric_card_icon_chip',
                 child: Container(
                   padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
-                  borderRadius:
-                      BorderRadius.circular(SysMasterTokens.radiusSm),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(
+                      SysMasterTokens.radiusSm,
+                    ),
+                  ),
+                  child: Icon(icon, size: 18, color: statusColor),
                 ),
-                child: Icon(icon, size: 18, color: statusColor),
-              ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -130,10 +131,8 @@ class _Sparkline extends StatelessWidget {
   const _Sparkline({required this.data, required this.color});
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-        painter: _SparklinePainter(data, color),
-        size: Size.infinite,
-      );
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _SparklinePainter(data, color), size: Size.infinite);
 }
 
 class _SparklinePainter extends CustomPainter {

@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_scanners.dart v1.8.49
+// lib/modules/system_cleaner_scanners.dart v1.8.50
 
 import 'dart:async';
 import 'dart:io';
@@ -48,11 +48,15 @@ class SystemCleanerScanners {
           break;
       }
       await _logManager.logInfo(
-          'Scanned ${files.length} $type files', 'SystemCleanerScanners');
+        'Scanned ${files.length} $type files',
+        'SystemCleanerScanners',
+      );
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan $type files: $e', 'SystemCleanerScanners');
+        'Failed to scan $type files: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -65,18 +69,22 @@ class SystemCleanerScanners {
       final tempPath = '${Platform.environment['WINDIR']}\Temp';
       final tempDir = Directory(tempPath);
       if (tempDir.existsSync()) {
-        await for (final file
-            in tempDir.list(recursive: true, followLinks: false)) {
+        await for (final file in tempDir.list(
+          recursive: true,
+          followLinks: false,
+        )) {
           if (file is File) {
             try {
               final fileStat = await file.stat();
-              files.add(JunkFile(
-                path: file.path,
-                name: file.uri.pathSegments.last,
-                size: fileStat.size,
-                type: JunkType.temporaryFiles,
-                lastModified: fileStat.modified,
-              ));
+              files.add(
+                JunkFile(
+                  path: file.path,
+                  name: file.uri.pathSegments.last,
+                  size: fileStat.size,
+                  type: JunkType.temporaryFiles,
+                  lastModified: fileStat.modified,
+                ),
+              );
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -87,7 +95,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan Windows temp files: $e', 'SystemCleanerScanners');
+        'Failed to scan Windows temp files: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -104,18 +114,22 @@ class SystemCleanerScanners {
       for (final path in commonCachePaths) {
         final dir = Directory(path);
         if (dir.existsSync()) {
-          await for (final file
-              in dir.list(recursive: true, followLinks: false)) {
+          await for (final file in dir.list(
+            recursive: true,
+            followLinks: false,
+          )) {
             if (file is File) {
               try {
                 final fileStat = await file.stat();
-                files.add(JunkFile(
-                  path: file.path,
-                  name: file.uri.pathSegments.last,
-                  size: fileStat.size,
-                  type: JunkType.cacheFiles,
-                  lastModified: fileStat.modified,
-                ));
+                files.add(
+                  JunkFile(
+                    path: file.path,
+                    name: file.uri.pathSegments.last,
+                    size: fileStat.size,
+                    type: JunkType.cacheFiles,
+                    lastModified: fileStat.modified,
+                  ),
+                );
               } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
@@ -127,7 +141,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan cache files: $e', 'SystemCleanerScanners');
+        'Failed to scan cache files: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -144,18 +160,22 @@ class SystemCleanerScanners {
       for (final path in commonLogPaths) {
         final dir = Directory(path);
         if (dir.existsSync()) {
-          await for (final file
-              in dir.list(recursive: true, followLinks: false)) {
+          await for (final file in dir.list(
+            recursive: true,
+            followLinks: false,
+          )) {
             if (file is File && file.path.toLowerCase().endsWith('.log')) {
               try {
                 final fileStat = await file.stat();
-                files.add(JunkFile(
-                  path: file.path,
-                  name: file.uri.pathSegments.last,
-                  size: fileStat.size,
-                  type: JunkType.logFiles,
-                  lastModified: fileStat.modified,
-                ));
+                files.add(
+                  JunkFile(
+                    path: file.path,
+                    name: file.uri.pathSegments.last,
+                    size: fileStat.size,
+                    type: JunkType.logFiles,
+                    lastModified: fileStat.modified,
+                  ),
+                );
               } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
@@ -167,7 +187,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan log files: $e', 'SystemCleanerScanners');
+        'Failed to scan log files: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -185,18 +207,22 @@ class SystemCleanerScanners {
       for (final path in browserCachePaths) {
         final dir = Directory(path);
         if (dir.existsSync()) {
-          await for (final file
-              in dir.list(recursive: true, followLinks: false)) {
+          await for (final file in dir.list(
+            recursive: true,
+            followLinks: false,
+          )) {
             if (file is File) {
               try {
                 final fileStat = await file.stat();
-                files.add(JunkFile(
-                  path: file.path,
-                  name: file.uri.pathSegments.last,
-                  size: fileStat.size,
-                  type: JunkType.browserCache,
-                  lastModified: fileStat.modified,
-                ));
+                files.add(
+                  JunkFile(
+                    path: file.path,
+                    name: file.uri.pathSegments.last,
+                    size: fileStat.size,
+                    type: JunkType.browserCache,
+                    lastModified: fileStat.modified,
+                  ),
+                );
               } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
@@ -208,7 +234,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan browser cache: $e', 'SystemCleanerScanners');
+        'Failed to scan browser cache: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -218,21 +246,26 @@ class SystemCleanerScanners {
     final List<JunkFile> files = [];
     try {
       // Windows更新临时文件路径
-      final updateTempPath = '${Platform.environment['WINDIR']}/SoftwareDistribution/Download';
+      final updateTempPath =
+          '${Platform.environment['WINDIR']}/SoftwareDistribution/Download';
       final updateTempDir = Directory(updateTempPath);
       if (updateTempDir.existsSync()) {
-        await for (final file
-            in updateTempDir.list(recursive: true, followLinks: false)) {
+        await for (final file in updateTempDir.list(
+          recursive: true,
+          followLinks: false,
+        )) {
           if (file is File) {
             try {
               final fileStat = await file.stat();
-              files.add(JunkFile(
-                path: file.path,
-                name: file.uri.pathSegments.last,
-                size: fileStat.size,
-                type: JunkType.windowsUpdateTemp,
-                lastModified: fileStat.modified,
-              ));
+              files.add(
+                JunkFile(
+                  path: file.path,
+                  name: file.uri.pathSegments.last,
+                  size: fileStat.size,
+                  type: JunkType.windowsUpdateTemp,
+                  lastModified: fileStat.modified,
+                ),
+              );
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -243,7 +276,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan Windows update temp files: $e', 'SystemCleanerScanners');
+        'Failed to scan Windows update temp files: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -256,18 +291,22 @@ class SystemCleanerScanners {
       final appTempPath = '${Platform.environment['LOCALAPPDATA']}/Temp';
       final appTempDir = Directory(appTempPath);
       if (appTempDir.existsSync()) {
-        await for (final file
-            in appTempDir.list(recursive: true, followLinks: false)) {
+        await for (final file in appTempDir.list(
+          recursive: true,
+          followLinks: false,
+        )) {
           if (file is File) {
             try {
               final fileStat = await file.stat();
-              files.add(JunkFile(
-                path: file.path,
-                name: file.uri.pathSegments.last,
-                size: fileStat.size,
-                type: JunkType.appTempFiles,
-                lastModified: fileStat.modified,
-              ));
+              files.add(
+                JunkFile(
+                  path: file.path,
+                  name: file.uri.pathSegments.last,
+                  size: fileStat.size,
+                  type: JunkType.appTempFiles,
+                  lastModified: fileStat.modified,
+                ),
+              );
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -278,7 +317,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan app temp files: $e', 'SystemCleanerScanners');
+        'Failed to scan app temp files: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -288,21 +329,26 @@ class SystemCleanerScanners {
     final List<JunkFile> files = [];
     try {
       // 诊断日志路径
-      final diagnosticLogPath = '${Platform.environment['PROGRAMDATA']}/Microsoft/Windows/WER/ReportQueue';
+      final diagnosticLogPath =
+          '${Platform.environment['PROGRAMDATA']}/Microsoft/Windows/WER/ReportQueue';
       final diagnosticLogDir = Directory(diagnosticLogPath);
       if (diagnosticLogDir.existsSync()) {
-        await for (final file
-            in diagnosticLogDir.list(recursive: true, followLinks: false)) {
+        await for (final file in diagnosticLogDir.list(
+          recursive: true,
+          followLinks: false,
+        )) {
           if (file is File) {
             try {
               final fileStat = await file.stat();
-              files.add(JunkFile(
-                path: file.path,
-                name: file.uri.pathSegments.last,
-                size: fileStat.size,
-                type: JunkType.diagnosticLogs,
-                lastModified: fileStat.modified,
-              ));
+              files.add(
+                JunkFile(
+                  path: file.path,
+                  name: file.uri.pathSegments.last,
+                  size: fileStat.size,
+                  type: JunkType.diagnosticLogs,
+                  lastModified: fileStat.modified,
+                ),
+              );
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -313,7 +359,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan diagnostic logs: $e', 'SystemCleanerScanners');
+        'Failed to scan diagnostic logs: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -323,21 +371,28 @@ class SystemCleanerScanners {
     final List<JunkFile> files = [];
     try {
       // 事件日志路径
-      final eventLogPath = '${Platform.environment['WINDIR']}/System32/winevt/Logs';
+      final eventLogPath =
+          '${Platform.environment['WINDIR']}/System32/winevt/Logs';
       final eventLogDir = Directory(eventLogPath);
       if (eventLogDir.existsSync()) {
-        await for (final file
-            in eventLogDir.list(recursive: true, followLinks: false)) {
-          if (file is File && (file.path.toLowerCase().endsWith('.evtx') || file.path.toLowerCase().endsWith('.evt'))) {
+        await for (final file in eventLogDir.list(
+          recursive: true,
+          followLinks: false,
+        )) {
+          if (file is File &&
+              (file.path.toLowerCase().endsWith('.evtx') ||
+                  file.path.toLowerCase().endsWith('.evt'))) {
             try {
               final fileStat = await file.stat();
-              files.add(JunkFile(
-                path: file.path,
-                name: file.uri.pathSegments.last,
-                size: fileStat.size,
-                type: JunkType.eventLogs,
-                lastModified: fileStat.modified,
-              ));
+              files.add(
+                JunkFile(
+                  path: file.path,
+                  name: file.uri.pathSegments.last,
+                  size: fileStat.size,
+                  type: JunkType.eventLogs,
+                  lastModified: fileStat.modified,
+                ),
+              );
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -348,7 +403,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan event logs: $e', 'SystemCleanerScanners');
+        'Failed to scan event logs: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }
@@ -361,20 +418,24 @@ class SystemCleanerScanners {
       final downloadPath = '${Platform.environment['USERPROFILE']}/Downloads';
       final downloadDir = Directory(downloadPath);
       if (downloadDir.existsSync()) {
-        await for (final file
-            in downloadDir.list(recursive: false, followLinks: false)) {
+        await for (final file in downloadDir.list(
+          recursive: false,
+          followLinks: false,
+        )) {
           if (file is File) {
             try {
               final fileStat = await file.stat();
               // 只添加超过30天的文件
               if (DateTime.now().difference(fileStat.modified).inDays > 30) {
-                files.add(JunkFile(
-                  path: file.path,
-                  name: file.uri.pathSegments.last,
-                  size: fileStat.size,
-                  type: JunkType.downloadCache,
-                  lastModified: fileStat.modified,
-                ));
+                files.add(
+                  JunkFile(
+                    path: file.path,
+                    name: file.uri.pathSegments.last,
+                    size: fileStat.size,
+                    type: JunkType.downloadCache,
+                    lastModified: fileStat.modified,
+                  ),
+                );
               }
             } on Exception catch (_) {
               // 跳过无法访问的文件
@@ -386,7 +447,9 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan download cache: $e', 'SystemCleanerScanners');
+        'Failed to scan download cache: $e',
+        'SystemCleanerScanners',
+      );
       return [];
     }
   }

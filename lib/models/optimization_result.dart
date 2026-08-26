@@ -1,4 +1,4 @@
-// lib/models/optimization_result.dart v1.6.3
+// lib/models/optimization_result.dart v1.8.50
 // 系统优化结果与网络相关模型（从 system_optimization.dart 抽离）。
 
 // 优化建议模型
@@ -84,21 +84,10 @@ class OptimizationResult {
 }
 
 // 服务状态枚举
-enum ServiceStatus {
-  running,
-  stopped,
-  paused,
-  starting,
-  stopping,
-}
+enum ServiceStatus { running, stopped, paused, starting, stopping }
 
 // 服务启动类型枚举
-enum ServiceStartupType {
-  automatic,
-  manual,
-  disabled,
-  delayedAutomatic,
-}
+enum ServiceStartupType { automatic, manual, disabled, delayedAutomatic }
 
 // 服务项模型
 class ServiceItem {
@@ -131,8 +120,9 @@ class ServiceItem {
       displayName: json['displayName'] as String,
       description: json['description'] as String,
       status: ServiceStatus.values.byName(json['status'] as String),
-      startupType:
-          ServiceStartupType.values.byName(json['startupType'] as String),
+      startupType: ServiceStartupType.values.byName(
+        json['startupType'] as String,
+      ),
       score: json['score'] as int,
       path: json['path'] as String,
       processId: json['processId'] as int?,
@@ -224,8 +214,10 @@ class NetworkInfo {
       latency: json['latency'] as int,
       score: json['score'] as int,
       adapters: (json['adapters'] as List)
-          .map((adapter) =>
-              NetworkAdapter.fromJson(adapter as Map<String, dynamic>))
+          .map(
+            (adapter) =>
+                NetworkAdapter.fromJson(adapter as Map<String, dynamic>),
+          )
           .toList(),
     );
   }

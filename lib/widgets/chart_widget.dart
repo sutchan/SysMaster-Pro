@@ -1,4 +1,4 @@
-// lib/widgets/chart_widget.dart v1.8.9
+// lib/widgets/chart_widget.dart v1.8.50
 import 'package:flutter/material.dart';
 
 class SimpleLineChart extends StatelessWidget {
@@ -30,10 +30,7 @@ class SimpleLineChart extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 16),
               Expanded(
                 child: CustomPaint(
@@ -86,7 +83,9 @@ class _LineChartPainter extends CustomPainter {
     final points = <Offset>[];
     if (dataPoints.length <= 1) {
       if (dataPoints.isNotEmpty) {
-        points.add(Offset(size.width / 2, size.height * (1 - dataPoints[0] / maxY)));
+        points.add(
+          Offset(size.width / 2, size.height * (1 - dataPoints[0] / maxY)),
+        );
       }
     } else {
       for (int i = 0; i < dataPoints.length; i++) {
@@ -111,8 +110,8 @@ class _LineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LineChartPainter oldDelegate) {
-    return dataPoints != oldDelegate.dataPoints || 
-           lineColor != oldDelegate.lineColor || 
-           (maxY - oldDelegate.maxY).abs() > 1e-10;
+    return dataPoints != oldDelegate.dataPoints ||
+        lineColor != oldDelegate.lineColor ||
+        (maxY - oldDelegate.maxY).abs() > 1e-10;
   }
 }

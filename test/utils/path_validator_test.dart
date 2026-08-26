@@ -31,15 +31,24 @@ void main() {
     });
 
     test('拒绝白名单外的目录', () {
-      expect(PathValidator.isPathSafe(r'C:\Program Files\app\data.txt'), isFalse);
-      expect(PathValidator.isPathSafe(r'C:\Windows\System32\kernel32.dll'), isFalse);
+      expect(
+        PathValidator.isPathSafe(r'C:\Program Files\app\data.txt'),
+        isFalse,
+      );
+      expect(
+        PathValidator.isPathSafe(r'C:\Windows\System32\kernel32.dll'),
+        isFalse,
+      );
     });
   });
 
   group('PathValidator.isPathInAllowedDirs', () {
     test('目录自身视为安全', () {
       expect(
-        PathValidator.isPathInAllowedDirs(r'C:\Users', PathValidator.allowedBaseDirs),
+        PathValidator.isPathInAllowedDirs(
+          r'C:\Users',
+          PathValidator.allowedBaseDirs,
+        ),
         isTrue,
       );
     });

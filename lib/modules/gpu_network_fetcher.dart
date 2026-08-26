@@ -1,12 +1,15 @@
-// lib/modules/gpu_network_fetcher.dart v1.8.48
+// lib/modules/gpu_network_fetcher.dart v1.8.50
 // GPU 与网络性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
 import 'package:sysmaster_pro/models/performance_data.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
-import 'package:sysmaster_pro/modules/cpu_performance_fetcher.dart' show PerfLogError;
+import 'package:sysmaster_pro/modules/cpu_performance_fetcher.dart'
+    show PerfLogError;
 
 // 获取 GPU 性能数据
-Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async {
+Future<GpuPerformanceData> fetchGpuPerformanceData(
+  PerfLogError logError,
+) async {
   double usage = 0.0;
   double temperature = 0.0;
   int frequency = 0;
@@ -18,15 +21,16 @@ Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async 
       'powershell',
       [
         '-Command',
-        'Get-WmiObject -Class Win32_VideoController | Select-Object -First 1 | Format-List AdapterRAM, CurrentRefreshRate'
+        'Get-WmiObject -Class Win32_VideoController | Select-Object -First 1 | Format-List AdapterRAM, CurrentRefreshRate',
       ],
       runInShell: false,
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
     );
     if (result.exitCode == 0) {
-      final ramMatch =
-          RegExp(r'AdapterRAM\s*:\s*(\d+)').firstMatch(result.stdout.toString());
+      final ramMatch = RegExp(
+        r'AdapterRAM\s*:\s*(\d+)',
+      ).firstMatch(result.stdout.toString());
       if (ramMatch != null) {
         totalMemory = int.tryParse(ramMatch.group(1) ?? '0') ?? 0;
         usedMemory = totalMemory ~/ 2;
@@ -34,7 +38,10 @@ Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async 
       }
     }
   } on Exception catch (e) {
-    await logError('Failed to get GPU data using PowerShell: $e', 'PerformanceMonitor');
+    await logError(
+      'Failed to get GPU data using PowerShell: $e',
+      'PerformanceMonitor',
+    );
   }
   return GpuPerformanceData(
     usage: usage,
@@ -48,18 +55,16 @@ Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async 
 }
 
 // 获取网络性能数据
-Future<NetworkPerformanceData> fetchNetworkPerformanceData(PerfLogError logError) async {
+Future<NetworkPerformanceData> fetchNetworkPerformanceData(
+  PerfLogError logError,
+) async {
   try {
-    final result = await CommandExecutor.run(
-      'typeperf',
-      [
-        '-sc',
-        '1',
-        r'"\Network Interface(*)\Bytes Received/sec"',
-        r'"\Network Interface(*)\Bytes Sent/sec"'
-      ],
-      runInShell: false,
-    );
+    final result = await CommandExecutor.run('typeperf', [
+      '-sc',
+      '1',
+      r'"\Network Interface(*)\Bytes Received/sec"',
+      r'"\Network Interface(*)\Bytes Sent/sec"',
+    ], runInShell: false);
     if (result.exitCode == 0) {
       final lines = result.stdout.toString().split('\n');
       for (int i = 2; i < lines.length; i++) {
@@ -67,9 +72,14 @@ Future<NetworkPerformanceData> fetchNetworkPerformanceData(PerfLogError logError
         if (dataLine.isNotEmpty) {
           final parts = dataLine.split(',');
           if (parts.length > 3) {
-            final interfaceName = parts[0].replaceAll('"', '').split('\\')[1].split('(*)')[0];
-            final downloadSpeed = double.tryParse(parts[1].replaceAll('"', '')) ?? 0.0;
-            final uploadSpeed = double.tryParse(parts[2].replaceAll('"', '')) ?? 0.0;
+            final interfaceName = parts[0]
+                .replaceAll('"', '')
+                .split('\\')[1]
+                .split('(*)')[0];
+            final downloadSpeed =
+                double.tryParse(parts[1].replaceAll('"', '')) ?? 0.0;
+            final uploadSpeed =
+                double.tryParse(parts[2].replaceAll('"', '')) ?? 0.0;
             return NetworkPerformanceData(
               interfaceName: interfaceName,
               downloadSpeed: downloadSpeed,

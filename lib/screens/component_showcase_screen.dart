@@ -1,4 +1,4 @@
-// lib/screens/component_showcase_screen.dart v1.8.36
+// lib/screens/component_showcase_screen.dart v1.8.50
 // 组件库 screen：对齐原型「组件库」侧栏项，集中展示 SysMaster 现有 shadcn/ui 组件。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
@@ -36,8 +36,17 @@ class ComponentShowcaseScreen extends StatelessWidget {
                 SysButton(label: '描边', variant: SysButtonVariant.outline),
                 SysButton(label: '幽灵', variant: SysButtonVariant.ghost),
                 SysButton(label: '危险', variant: SysButtonVariant.destructive),
-                SysButton(leadingIcon: const Icon(Icons.add), label: '新建', variant: SysButtonVariant.outline),
-                SysButton(size: SysButtonSize.icon, leadingIcon: const Icon(Icons.delete), variant: SysButtonVariant.destructive, onPressed: () {}),
+                SysButton(
+                  leadingIcon: const Icon(Icons.add),
+                  label: '新建',
+                  variant: SysButtonVariant.outline,
+                ),
+                SysButton(
+                  size: SysButtonSize.icon,
+                  leadingIcon: const Icon(Icons.delete),
+                  variant: SysButtonVariant.destructive,
+                  onPressed: () {},
+                ),
               ],
             ),
             const SizedBox(height: 24),
@@ -91,10 +100,16 @@ class ComponentShowcaseScreen extends StatelessWidget {
               title: '示例卡片',
               icon: const Icon(Icons.star),
               actions: [
-                SysButton(label: '操作', size: SysButtonSize.sm, variant: SysButtonVariant.outline),
+                SysButton(
+                  label: '操作',
+                  size: SysButtonSize.sm,
+                  variant: SysButtonVariant.outline,
+                ),
               ],
-              child: Text('SysMaster 组件库基于 shadcn/ui 令牌构建，统一由 sysmaster_widgets.dart 导出。',
-                  style: TextStyle(color: extra.mutedForeground)),
+              child: Text(
+                'SysMaster 组件库基于 shadcn/ui 令牌构建，统一由 sysmaster_widgets.dart 导出。',
+                style: TextStyle(color: extra.mutedForeground),
+              ),
             ),
             const SizedBox(height: 24),
             const _SectionTitle('折叠面板'),
@@ -138,8 +153,14 @@ class _SectionTitle extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Text(text,
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: cs.onSurface,
+        ),
+      ),
     );
   }
 }

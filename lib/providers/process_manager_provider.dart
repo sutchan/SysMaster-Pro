@@ -1,4 +1,4 @@
-// lib/providers/process_manager_provider.dart v1.8.42
+// lib/providers/process_manager_provider.dart v1.8.50
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -21,9 +21,9 @@ class ProcessManagerProvider extends ChangeNotifier {
     ProcessManagerPort? service,
     ProcessAnalyzerPort? analyzer,
     LogManager? logManager,
-  })  : _service = service ?? ProcessManagerService(),
-        _analyzer = analyzer ?? ProcessAnalyzerService.instance,
-        _logManager = logManager ?? LogManager();
+  }) : _service = service ?? ProcessManagerService(),
+       _analyzer = analyzer ?? ProcessAnalyzerService.instance,
+       _logManager = logManager ?? LogManager();
 
   final ProcessManagerPort _service;
   final ProcessAnalyzerPort _analyzer;
@@ -116,12 +116,15 @@ class ProcessManagerProvider extends ChangeNotifier {
   // 更新过滤后的进程列表
   void _updateFilteredProcesses() {
     _filteredProcesses = _processes.where((process) {
-      final matchesSearch = _searchKeyword.isEmpty ||
+      final matchesSearch =
+          _searchKeyword.isEmpty ||
           process.name.toLowerCase().contains(_searchKeyword.toLowerCase()) ||
-          process.username.toLowerCase().contains(_searchKeyword.toLowerCase()) ||
-          process.description
-              .toLowerCase()
-              .contains(_searchKeyword.toLowerCase());
+          process.username.toLowerCase().contains(
+            _searchKeyword.toLowerCase(),
+          ) ||
+          process.description.toLowerCase().contains(
+            _searchKeyword.toLowerCase(),
+          );
       return matchesSearch;
     }).toList();
     _sortProcesses();
@@ -164,11 +167,14 @@ class ProcessManagerProvider extends ChangeNotifier {
   // 计算资源统计
   void _calculateResourceStats() {
     final totalProcesses = _processes.length;
-    final runningProcesses =
-        _processes.where((p) => p.status == ProcessStatus.running).length;
+    final runningProcesses = _processes
+        .where((p) => p.status == ProcessStatus.running)
+        .length;
     final totalCpuUsage = _processes.fold(0.0, (sum, p) => sum + p.cpuUsage);
-    final totalMemoryUsage =
-        _processes.fold(0, (sum, p) => sum + p.memoryUsage);
+    final totalMemoryUsage = _processes.fold(
+      0,
+      (sum, p) => sum + p.memoryUsage,
+    );
     // 不伪造固定的内存总量；当底层服务返回 0 时保持 0，避免误导用户
     _resourceStats = ProcessResourceStats(
       totalProcesses: totalProcesses,
