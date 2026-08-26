@@ -1,4 +1,4 @@
-// lib/modules/log_manager.dart v1.8.48
+// lib/modules/log_manager.dart v1.8.49
 import 'dart:io';
 import 'dart:convert';
 import 'dart:developer' as dev;
@@ -241,7 +241,7 @@ class LogManager {
       }
       await file.writeAsString(buffer.toString());
       return file;
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       await logError('Failed to export logs', 'LogManager');
       return null;
     }

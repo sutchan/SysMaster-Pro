@@ -1,4 +1,4 @@
-// test/providers/process_manager_provider_test.dart v1.8.48
+// test/providers/process_manager_provider_test.dart v1.8.49
 //
 // ProcessManagerProvider 集成测试（依赖注入 ProcessManagerPort / ProcessAnalyzerPort 抽象，
 // 无需 mockito；纯 Dart 运行，不触发 PowerShell / 真实系统调用）。
@@ -153,7 +153,7 @@ void main() {
     test('setSortType 产生稳定有序序列（升序或降序）', () async {
       final p = await loaded();
       p.setSortType(ProcessSortType.name);
-      final names = p.processes.map((String e) => e.name).toList();
+      final names = p.processes.map((e) => e.name).toList();
       final asc = [...names]..sort();
       final desc = [...names]..sort((String a, String b) => b.compareTo(a));
       expect(names, anyOf(equals(asc), equals(desc)));

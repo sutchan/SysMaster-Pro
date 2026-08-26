@@ -1,4 +1,4 @@
-// lib/services/system/process_manager_service.dart v1.8.48 (shadcn/ui)
+// lib/services/system/process_manager_service.dart v1.8.49 (shadcn/ui)
 
 import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -40,7 +40,7 @@ class ProcessManagerService implements ProcessManagerPort {
       // 非 Windows 环境或采集为空时回退样本数据，确保页面有内容
       await Future<void>.delayed(const Duration(milliseconds: 200));
       return _sampleProcesses();
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       final logManager = LogManager();
 
       await logManager.logError('获取进程列表失败，回退样本数据',
@@ -489,7 +489,7 @@ $procs | ForEach-Object {
           .map((l) => l.substring('ExecutablePath='.length).trim())
           .where((p) => p.isNotEmpty)
           .toList();
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       final logManager = LogManager();
       await logManager.logError('查询进程依赖失败', 'ProcessManagerService');
       return [];

@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_scanners.dart v1.8.48
+// lib/modules/system_cleaner_scanners.dart v1.8.49
 
 import 'dart:async';
 import 'dart:io';
@@ -77,7 +77,7 @@ class SystemCleanerScanners {
                 type: JunkType.temporaryFiles,
                 lastModified: fileStat.modified,
               ));
-            } on Exception catch (e) {
+            } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -116,7 +116,7 @@ class SystemCleanerScanners {
                   type: JunkType.cacheFiles,
                   lastModified: fileStat.modified,
                 ));
-              } on Exception catch (e) {
+              } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -156,7 +156,7 @@ class SystemCleanerScanners {
                   type: JunkType.logFiles,
                   lastModified: fileStat.modified,
                 ));
-              } on Exception catch (e) {
+              } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -197,7 +197,7 @@ class SystemCleanerScanners {
                   type: JunkType.browserCache,
                   lastModified: fileStat.modified,
                 ));
-              } on Exception catch (e) {
+              } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -233,7 +233,7 @@ class SystemCleanerScanners {
                 type: JunkType.windowsUpdateTemp,
                 lastModified: fileStat.modified,
               ));
-            } on Exception catch (e) {
+            } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -268,7 +268,7 @@ class SystemCleanerScanners {
                 type: JunkType.appTempFiles,
                 lastModified: fileStat.modified,
               ));
-            } on Exception catch (e) {
+            } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -303,7 +303,7 @@ class SystemCleanerScanners {
                 type: JunkType.diagnosticLogs,
                 lastModified: fileStat.modified,
               ));
-            } on Exception catch (e) {
+            } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -338,7 +338,7 @@ class SystemCleanerScanners {
                 type: JunkType.eventLogs,
                 lastModified: fileStat.modified,
               ));
-            } on Exception catch (e) {
+            } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -376,7 +376,7 @@ class SystemCleanerScanners {
                   lastModified: fileStat.modified,
                 ));
               }
-            } on Exception catch (e) {
+            } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
             }

@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.49] - 2026-08-26
+
+### 修复 (fix)
+- 精确区分 catch 块异常变量使用：引用 `e` 的保留 `catch (e)`，未引用的改为 `catch (_)`，消除 v1.8.48 还原后出现的 `unused_catch_clause` warning（约 60 处，致命导致 CI 失败）
+- 修正测试文件回归：撤销 v1.8.48 对闭包参数的错误类型标注（`map((String e))` 误标导致 `argument_type_not_assignable` / `undefined_getter`），还原为 `map((e) => e.name)`；`sort` 闭包显式标注 `(String a, String b)` 消除 `unchecked_use_of_nullable_value` error
+- 审计全仓库 catch 块：确认无 `catch (_)` 体内残留 `$e` 的 `undefined_identifier` 回归
+- 同步 22 个被改文件头注释与徽章版本至 v1.8.49
+
 ## [1.8.48] - 2026-08-26
 
 ### 修复 (fix)

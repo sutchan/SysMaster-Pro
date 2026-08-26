@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_optimizer.dart v1.8.48
+// lib/modules/system_cleaner_optimizer.dart v1.8.49
 
 import 'dart:async';
 import 'dart:io';
@@ -44,7 +44,7 @@ class SystemCleanerOptimizer {
                   'Failed to send to recycle bin', 'SystemCleanerOptimizer');
             }
           }
-        } on Exception catch (e) {
+        } on Exception catch (_) {
           errors.add('无法删除文件');
           await _logManager.logError(
               'Failed to delete file', 'SystemCleanerOptimizer');

@@ -1,4 +1,4 @@
-// lib/modules/network_monitor.dart v1.8.48
+// lib/modules/network_monitor.dart v1.8.49
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -194,7 +194,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } on Exception catch (e) {
+        } on Exception catch (_) {
           // 忽略获取进程名称的错误
         }
         connections.add(NetworkConnection(
@@ -394,7 +394,7 @@ class NetworkMonitorService {
           protocol: 'TCP',
           responseTime: 0,
         ));
-      } on Exception catch (e) {
+      } on Exception catch (_) {
         // 端口关闭，捕获错误
       }
       // 每扫描100个端口暂停一下，避免占用过多资源
@@ -449,7 +449,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } on Exception catch (e) {
+        } on Exception catch (_) {
           // 忽略获取进程名称的错误
         }
         occupancies.add(PortOccupancy(

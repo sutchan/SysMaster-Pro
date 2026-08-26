@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_analyzer.dart v1.8.48
+// lib/services/file/c_drive_analyzer.dart v1.8.49
 
 import 'dart:async';
 import 'dart:io';
@@ -43,7 +43,7 @@ class CDriveAnalyzer {
                     fileType: fileType,
                   ));
                 }
-              } on Exception catch (e) {
+              } on Exception catch (_) {
                 continue;
               }
             }
@@ -97,7 +97,7 @@ class CDriveAnalyzer {
                     ));
                   }
                 }
-              } on Exception catch (e) {
+              } on Exception catch (_) {
                 continue;
               }
             }
@@ -133,7 +133,7 @@ class CDriveAnalyzer {
       final bytes = await file.readAsBytes();
       final digest = await _calculateMd5(bytes);
       return digest;
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       return '';
     }
   }
@@ -143,7 +143,7 @@ class CDriveAnalyzer {
     try {
       final digest = md5.convert(bytes);
       return digest.toString();
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       return '';
     }
   }

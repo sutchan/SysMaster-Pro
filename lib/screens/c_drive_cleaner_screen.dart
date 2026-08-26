@@ -1,4 +1,4 @@
-// lib/screens/c_drive_cleaner_screen.dart v1.8.48
+// lib/screens/c_drive_cleaner_screen.dart v1.8.49
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
@@ -98,7 +98,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       setState(() {
         _scanResult = result;
       });
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       if (!mounted) return;
       SysToast.show(context, l10n.scanCDriveFailed('详情见日志'), type: SysToastType.error);
     } finally {
@@ -162,7 +162,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
       SysToast.show(
           context, l10n.cleanupComplete(result.freedSpaceString),
           type: SysToastType.success);
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       if (!mounted) return;
       SysToast.show(context, l10n.cleanupFailed('详情见日志'), type: SysToastType.error);
     } finally {

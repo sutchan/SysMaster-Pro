@@ -1,4 +1,4 @@
-// lib/modules/startup_manager.dart v1.8.48
+// lib/modules/startup_manager.dart v1.8.49
 import 'dart:async';
 import 'dart:io';
 import 'package:sysmaster_pro/models/system_optimization.dart' as sys_opt;
@@ -296,7 +296,7 @@ class StartupManager implements StartupManagerPort {
         return (fileStat.size / (1024 * 1024)).ceil();
       }
       return 0;
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       return 0;
     }
   }
