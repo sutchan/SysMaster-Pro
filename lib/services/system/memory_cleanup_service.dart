@@ -1,4 +1,4 @@
-// lib/services/system/memory_cleanup_service.dart v1.8.40
+// lib/services/system/memory_cleanup_service.dart v1.8.42
 import 'dart:async';
 import 'dart:math';
 import '../../modules/log_manager.dart';
@@ -227,7 +227,7 @@ class MemoryMonitorService {
       await LogManager().logError(
         'getMemoryUsage failed',
         'MemoryMonitorService',
-        stackTrace,
+        st,
       );
       return MemoryUsage.empty();
     }
@@ -271,7 +271,7 @@ class MemoryMonitorService {
       await LogManager().logError(
         'getMemoryDetails failed',
         'MemoryMonitorService',
-        stackTrace,
+        st,
       );
       return MemoryDetails(memoryModules: []);
     }
@@ -313,7 +313,7 @@ class MemoryMonitorService {
       await LogManager().logError(
         'getProcessMemoryUsage failed',
         'MemoryMonitorService',
-        stackTrace,
+        st,
       );
       return [];
     }
@@ -411,7 +411,7 @@ class MemoryCleanupService {
       await LogManager().logError(
         'cleanupMemory failed',
         'MemoryCleanupService',
-        stackTrace,
+        st,
       );
       return MemoryCleanupResult(
         success: false,
@@ -453,7 +453,7 @@ class MemoryCleanupService {
       await LogManager().logError(
         'quickCleanup failed',
         'MemoryCleanupService',
-        stackTrace,
+        st,
       );
     }
   }
@@ -475,7 +475,7 @@ class MemoryCleanupService {
       await LogManager().logError(
         'mediumCleanup failed',
         'MemoryCleanupService',
-        stackTrace,
+        st,
       );
     }
   }
@@ -504,7 +504,7 @@ class MemoryCleanupService {
       await LogManager().logError(
         'deepCleanup failed',
         'MemoryCleanupService',
-        stackTrace,
+        st,
       );
     }
   }
@@ -529,7 +529,7 @@ class MemoryCleanupService {
       await LogManager().logError(
         'optimizeMemoryAllocation failed',
         'MemoryCleanupService',
-        stackTrace,
+        st,
       );
       return MemoryOptimizationResult(
         success: false,
@@ -570,7 +570,7 @@ class MemoryCleanupService {
       await LogManager().logError(
         'defragMemory failed',
         'MemoryCleanupService',
-        stackTrace,
+        st,
       );
       return MemoryDefragResult(
         success: false,
@@ -616,7 +616,7 @@ class MemoryCleanupService {
       await LogManager().logError(
         'reclaimMemory failed',
         'MemoryCleanupService',
-        stackTrace,
+        st,
       );
       return MemoryReclaimResult(
         success: false,
@@ -636,7 +636,7 @@ class MemoryCleanupService {
 \$ErrorActionPreference='SilentlyContinue'
 \$sig='[DllImport("psapi.dll")] public static extern bool EmptyWorkingSet(IntPtr hProcess);'
 \$psapi=Add-Type -MemberDefinition \$sig -Name Psapi -Namespace Win32 -PassThru
-\$p=Get-Process -Id $pid
+\$p=Get-Process -Id \$pid
 [void]\$psapi::EmptyWorkingSet(\$p.Handle)
 ''';
   }

@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_cleaner.dart v1.8.39
+// lib/services/file/c_drive_cleaner.dart v1.8.42
 
 import 'dart:async';
 import 'dart:io';
@@ -142,7 +142,7 @@ class CDriveCleaner {
       );
     } on Object catch (e, st) {
       await _logManager.logError(
-          'Failed to clean C drive: $e', 'CDriveCleaner', stackTrace);
+          'Failed to clean C drive: $e', 'CDriveCleaner', st);
       return CleanupResult(
         fileCount: cleanedCount,
         freedSpace: cleanedSize,
@@ -197,7 +197,7 @@ class CDriveCleaner {
       }
     } on Object catch (e, st) {
       await _logManager.logError(
-          'Failed to clean recycle bin: $e', 'CDriveCleaner', stackTrace);
+          'Failed to clean recycle bin: $e', 'CDriveCleaner', st);
       return CleanupResult(
         fileCount: 0,
         freedSpace: 0,
@@ -212,7 +212,7 @@ class CDriveCleaner {
   }
 
   // 删除文件
-  Future<Map<String, dynamic>> _deleteFile(FileSystemEntity file, List<String> errors) async {
+  Future<Map<String, dynamic>> _deleteFile(dynamic file, List<String> errors) async {
     int count = 0;
     int size = 0;
     try {
@@ -225,15 +225,15 @@ class CDriveCleaner {
           count++;
           size += fileStat.size;
         } else {
-          errors.add('Failed to delete ${file.name}: send to recycle bin failed');
+          errors.add('Failed to delete ${file.path}: send to recycle bin failed');
         }
       }
     } on Object catch (e, st) {
-      errors.add('Failed to delete ${file.name}: ${ErrorMessageSanitizer.sanitize(e.toString())}');
+      errors.add('Failed to delete ${file.path}: ${ErrorMessageSanitizer.sanitize(e.toString())}');
       await _logManager.logError(
-          'Failed to delete ${file.name}: ${ErrorMessageSanitizer.sanitize(e.toString())}',
+          'Failed to delete ${file.path}: ${ErrorMessageSanitizer.sanitize(e.toString())}',
           'CDriveCleaner',
-          stackTrace);
+          st);
     }
     return {'count': count, 'size': size};
   }
@@ -254,7 +254,7 @@ class CDriveCleaner {
       await _historyService.saveHistory(history);
     } on Object catch (e, st) {
       await _logManager.logError(
-          'Failed to record cleanup history: $e', 'CDriveCleaner', stackTrace);
+          'Failed to record cleanup history: $e', 'CDriveCleaner', st);
     }
   }
 }

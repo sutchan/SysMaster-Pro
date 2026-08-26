@@ -1,5 +1,5 @@
 name: sysmaster_pro
-version: 1.8.41
+version: 1.8.42
 description: Windows系统专业性能优化工具
 publish_to: 'none'
 
@@ -24,3 +24,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true

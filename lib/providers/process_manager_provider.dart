@@ -1,4 +1,4 @@
-// lib/providers/process_manager_provider.dart v1.8.39
+// lib/providers/process_manager_provider.dart v1.8.42
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/process_info.dart';
@@ -88,7 +88,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       _loadState = const AsyncState.error(ProcessMessages.loadProcessFailed);
       _processes = [];
       _filteredProcesses = [];
-      _logOpError('loadProcesses failed', stackTrace);
+      _logOpError('loadProcesses failed', st);
     } finally {
       notifyListeners();
     }
@@ -189,7 +189,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       return result;
     } on Object catch (e, st) {
       _mutationError = ProcessMessages.terminateProcessFailed;
-      _logOpError('terminateProcess failed', stackTrace);
+      _logOpError('terminateProcess failed', st);
       notifyListeners();
       return false;
     }
@@ -204,7 +204,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       return result;
     } on Object catch (e, st) {
       _mutationError = ProcessMessages.setPriorityFailed;
-      _logOpError('setProcessPriority failed', stackTrace);
+      _logOpError('setProcessPriority failed', st);
       notifyListeners();
       return false;
     }
@@ -220,7 +220,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       return result;
     } on Object catch (e, st) {
       _mutationError = ProcessMessages.suspendFailed;
-      _logOpError('suspendProcess failed', stackTrace);
+      _logOpError('suspendProcess failed', st);
       notifyListeners();
       return false;
     }
@@ -236,7 +236,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       return result;
     } on Object catch (e, st) {
       _mutationError = ProcessMessages.resumeFailed;
-      _logOpError('resumeProcess failed', stackTrace);
+      _logOpError('resumeProcess failed', st);
       notifyListeners();
       return false;
     }
@@ -275,7 +275,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       _mutationError = ProcessMessages.analyzeFailed;
       // 失败时清空陈旧详情，避免界面显示上一次成功分析的残留数据
       _processDetail = null;
-      _logOpError('analyzeProcess failed', stackTrace);
+      _logOpError('analyzeProcess failed', st);
     } finally {
       _isAnalyzing = false;
       notifyListeners();
@@ -283,8 +283,8 @@ class ProcessManagerProvider extends ChangeNotifier {
   }
 
   // §9 错误日志集中：统一记录操作失败日志（SEC-009 由 LogManager 内部脱敏）
-  void _logOpError(String label, StackTrace stackTrace) {
-    unawaited(_logManager.logError(label, 'ProcessManagerProvider', stackTrace));
+  void _logOpError(String label, StackTrace st) {
+    unawaited(_logManager.logError(label, 'ProcessManagerProvider', st));
   }
 }
 

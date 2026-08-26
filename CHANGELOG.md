@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.42] - 2026-08-26
+
+### 修复 (fix)
+- 修复 `flutter analyze` 致命 error（undefined_identifier）：全仓 `on Object catch (e, st)` 函数体内误用 `stackTrace`（catch 第二参数名为 `st`），批量重命名为 `st`，涉及 main/disk_space_analyzer/process_manager_provider/startup_manager_provider/c_drive_cleaner/c_drive_scanner/memory_cleanup_service/performance_optimization_service/command_executor 共 9 文件
+- 修复 `maintenance_task_service.dart`/`scheduled_task_service.dart` 单参数 `catch (e)` 引用未定义 `st`：补第二参数 `catch (e, st)`
+- 修复 `memory_cleanup_service.dart` PowerShell 脚本 `$pid` 被 Dart 字符串插值误解析：转义为 `\$pid`
+- 修复 `c_drive_cleaner.dart` `_deleteFile(FileSystemEntity)` 误收 `JunkFile`/`LargeFile`：`argument_type_not_assignable` 与 `FileSystemEntity.name` 未定义，参数改 `dynamic` 且 `file.name`→`file.path`
+- 修复 `memory_optimizer_parts.dart`：`CleanupLevel` 未导入、`Switch.semanticLabel`/`SysButton.loading` 非定义参数（改用 `enabled`）
+- 启用 `flutter: generate: true`，使 `flutter pub get` 自动重新生成 l10n 代码，根治 `scheduledTask`/`deepCleanup`/`releaseMemory`/`systemMaintenance` 等新增 key 的 `undefined_getter`
+- 删除 `side_navigation.dart` 未使用的 `sysmaster_theme.dart` 导入（`unused_import` 为 error 级）
+
 ## [1.8.41] - 2026-08-26
 
 ### 编码规范 (chore)

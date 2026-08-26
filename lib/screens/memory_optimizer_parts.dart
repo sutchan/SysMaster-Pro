@@ -1,7 +1,8 @@
-// lib/screens/memory_optimizer_parts.dart v1.8.40
+// lib/screens/memory_optimizer_parts.dart v1.8.42
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/system/memory_cleanup_service.dart';
+import '../../models/cleanup_history.dart' show CleanupLevel;
 import '../widgets/sysmaster_widgets.dart';
 
 /// 内存回收卡片：基于 PowerShell P/Invoke 的真实工作集回收。
@@ -67,7 +68,6 @@ class _MemoryReclaimCardState extends State<MemoryReclaimCard> {
                 Switch(
                   value: _deep,
                   onChanged: _running ? null : (v) => setState(() => _deep = v),
-                  semanticLabel: loc.deepCleanup,
                 ),
               ],
             ),
@@ -75,7 +75,7 @@ class _MemoryReclaimCardState extends State<MemoryReclaimCard> {
             SysButton(
               label: loc.releaseMemory,
               variant: SysButtonVariant.primary,
-              loading: _running,
+              enabled: !_running,
               onPressed: _running ? null : _run,
             ),
             if (_resultText != null) ...[
@@ -140,7 +140,7 @@ class _MemoryMaintenanceCardState extends State<MemoryMaintenanceCard> {
             SysButton(
               label: loc.startCleanup,
               variant: SysButtonVariant.outline,
-              loading: _running,
+              enabled: !_running,
               onPressed: _running ? null : _run,
             ),
           ],

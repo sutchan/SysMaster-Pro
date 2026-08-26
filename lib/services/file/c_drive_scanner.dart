@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_scanner.dart v1.8.39
+// lib/services/file/c_drive_scanner.dart v1.8.42
 
 import 'dart:async';
 import 'dart:io';
@@ -52,7 +52,7 @@ class CDriveScanner {
       }
       return files;
     } on Object catch (e, st) {
-      await _logManager.logError('Failed to scan temporary files: $e', 'CDriveScanner', stackTrace);
+      await _logManager.logError('Failed to scan temporary files: $e', 'CDriveScanner', st);
       return [];
     }
   }
@@ -91,7 +91,7 @@ class CDriveScanner {
       }
       return files;
     } on Object catch (e, st) {
-      await _logManager.logError('Failed to scan cache files: $e', 'CDriveScanner', stackTrace);
+      await _logManager.logError('Failed to scan cache files: $e', 'CDriveScanner', st);
       return [];
     }
   }
@@ -133,7 +133,7 @@ class CDriveScanner {
       }
       return files;
     } on Object catch (e, st) {
-      await _logManager.logError('Failed to scan log files: $e', 'CDriveScanner', stackTrace);
+      await _logManager.logError('Failed to scan log files: $e', 'CDriveScanner', st);
       return [];
     }
   }
@@ -172,7 +172,7 @@ class CDriveScanner {
       }
       return files;
     } on Object catch (e, st) {
-      await _logManager.logError('Failed to scan browser cache: $e', 'CDriveScanner', stackTrace);
+      await _logManager.logError('Failed to scan browser cache: $e', 'CDriveScanner', st);
       return [];
     }
   }
@@ -204,7 +204,7 @@ class CDriveScanner {
       }
       return files;
     } on Object catch (e, st) {
-      await _logManager.logError('Failed to scan Windows update temp: $e', 'CDriveScanner', stackTrace);
+      await _logManager.logError('Failed to scan Windows update temp: $e', 'CDriveScanner', st);
       return [];
     }
   }
@@ -236,7 +236,7 @@ class CDriveScanner {
       }
       return files;
     } on Object catch (e, st) {
-      await _logManager.logError('Failed to scan app temp files: $e', 'CDriveScanner', stackTrace);
+      await _logManager.logError('Failed to scan app temp files: $e', 'CDriveScanner', st);
       return [];
     }
   }
@@ -259,7 +259,7 @@ class CDriveScanner {
         return RecycleBinInfo(size: 0);
       }
     } on Object catch (e, st) {
-      await _logManager.logError('Failed to get recycle bin info: $e', 'CDriveScanner', stackTrace);
+      await _logManager.logError('Failed to get recycle bin info: $e', 'CDriveScanner', st);
       return RecycleBinInfo(size: 0);
     }
   }

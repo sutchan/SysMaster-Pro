@@ -1,4 +1,4 @@
-// lib/utils/command_executor.dart v1.8.39
+// lib/utils/command_executor.dart v1.8.42
 // 命令执行器模块 barrel：CommandExecutor 主类 + 重新导出 CommandResult/PathValidator/ErrorMessageSanitizer，
 // 保持既有 import 'command_executor.dart' 的引用兼容。
 import 'dart:async';
@@ -127,7 +127,7 @@ if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
         'sendToRecycleBin 失败: ${ErrorMessageSanitizer.sanitize(e.toString())}',
         name: 'CommandExecutor',
         error: e,
-        stackTrace: st,
+        st: st,
       );
       return false;
     }
