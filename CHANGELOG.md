@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.41] - 2026-08-26
+
+### 编码规范 (chore)
+- 统一全仓库文本文件换行符为 LF（原 152 个 CRLF 文件 + 19 个 CRLF/LF 混用文件全部归一化），消除跨平台 diff 噪声
+- 修改 `.gitattributes`：将 `*.md`/`*.txt` 由 `eol=crlf` 改为 `eol=lf`，并为 Dart/YAML/JSON/ARB/HTML/CSS/JS/TS/PS1/CPP/H 等项目核心文本显式声明 `text eol=lf`，确保 git 长期归一化
+- Visual Studio 工程文件（`.cs`/`.sln`/`.csproj`/`.vb`/`.resx`/`.config`/`.settings`/`.xml`）保留 `eol=crlf`（Windows 工具链要求）
+- 新增编码审计报告 `docs/code_review/encoding-audit-2026-08-26.md`：全仓库 294 个文本文件均为合法 UTF-8，无乱码、无 BOM、无 GBK 误存、无双重编码
+
 ## [1.8.40] - 2026-08-25
 
 ### 功能 (feat)

@@ -21,3 +21,10 @@
 - 组件库（shadcn/ui 风格）：SysButton/Badge/Card/Switch/TextField/Progress/Skeleton/Toast/Alert/EmptyState/Table/BrandMark/Accordion，统一由 `lib/widgets/sysmaster_widgets.dart` 导出；令牌源自 `lib/theme/sysmaster_theme.dart`（ExtraTokens 含品牌渐变 brand/brand2/brand3）。
 - **文档脱节已闭环（v1.8.19 批次，docs 已落地）**：已删除 openspec/specs 下 system-info/disk-analyzer/system-cleaner/maintenance-tasks/scheduled-tasks 五篇 spec，及 docs/features 下系统信息监控/磁盘空间分析/系统清理/维护任务/维护结果/计划任务 六篇文档；并收敛架构说明文档：docs/architecture/spec.md（§5 表/§4.1 流程/框图）、docs/项目架构规范.md（§3.2 表）、docs/模块详细设计规范.md（删 §2 系统信息监控/§4 磁盘空间分析/§7 任务调度，修正 §9 依赖图）。保留 system-optimizer spec 与 `system_cleaner.dart`（无 up，清理聚合模块，仍有效）。版本号以 pubspec 权威源为准（当前 v1.8.19）。
 - **命名陷阱**：`system_cleanup*.dart`（带 up，对应已删 system_cleanup_screen）是孤儿，已删；`system_cleaner.dart`（不带 up）是有效清理聚合模块，**仍存在**，勿混淆。
+
+### 编码审计事实（2026-08-26 核实，v1.8.40）
+- **全仓库 294 个文本文件均为合法 UTF-8，无乱码、无 GBK 误存、无双重编码 Mojibake、无 BOM。**
+- 误报来源：非中文 ARB（app_ar 阿拉伯/ko 韩/ru 俄）+ 纯英文 `.trae/` 技能文件会被 GBK 解码启发式误判为"中文乱码"，实为正常 UTF-8。
+- **唯一格式隐患：19 个文件 CRLF+LF 换行符混用**（11 个 ARB：ar/de/en/es/fr/ja/ko/pt_BR/ru/zh/zh_TW；7 个 Dart：performance_monitor/startup_manager/system_hardware_io_query/system_os_query/system_perf_query/command_result 等；2 个文档）。低风险，跨平台 diff 噪声，非内容错误。
+- 审计脚本判定逻辑：`invalidUtf8`（字节非法）、`bom`、`gbkSuspect`（isCJK(u)<0.5 且 gbk 解码汉>50）、`mojibake`（utf8 无中文但 gbk-decode-of-utf8 汉>20）、`crlfMix`（同时含 `\r\n` 与孤立 `\n`）。
+- 报告产出：`docs/code_review/encoding-audit-2026-08-26.md`。

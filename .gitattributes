@@ -52,7 +52,25 @@
 *.config -text eol=crlf
 *.settings -text eol=crlf
 *.xml -text eol=crlf
-*.md -text eol=crlf
-*.txt -text eol=crlf
+*.md text eol=lf
+*.txt text eol=lf
+
+# project core text normalized to LF (Flutter/Dart)
+*.dart text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.arb text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.ps1 text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf
+*.toml text eol=lf
+*.workspace text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
 
 
