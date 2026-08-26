@@ -1,4 +1,4 @@
-// lib/modules/system_hardware_io_query.dart v1.8.50
+// lib/modules/system_hardware_io_query.dart v1.8.48
 // 磁盘/主板/GPU/网络适配器查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -16,8 +16,8 @@ Future<List<SystemDiskInfo>> fetchDisksInfo(LogManagerErrorSink logError) async 
           'get',
           'DeviceID,VolumeName,FileSystem,Size,FreeSpace',
           '/format:list'
-        ,]
-        runInShell: false,);
+        ],
+        runInShell: false);
     final logicalDiskOutput = logicalDiskResult.stdout.toString();
     final diskLines = logicalDiskOutput.split('\n');
     Map<String, String>? currentDisk;
@@ -28,7 +28,7 @@ Future<List<SystemDiskInfo>> fetchDisksInfo(LogManagerErrorSink logError) async 
           final diskDriveResult = await CommandExecutor.run(
               'wmic',
               ['diskdrive', 'get', 'Model,Manufacturer,InterfaceType', '/format:list'],
-              runInShell: false,);
+              runInShell: false);
           final diskDriveOutput = diskDriveResult.stdout.toString();
           final diskDriveInfo = parseWmiList(diskDriveOutput);
           final driveLetter = currentDisk['DeviceID']!;
@@ -48,7 +48,7 @@ Future<List<SystemDiskInfo>> fetchDisksInfo(LogManagerErrorSink logError) async 
               model: diskDriveInfo['Model'] ?? 'Unknown',
               manufacturer: diskDriveInfo['Manufacturer'] ?? 'Unknown',
               interfaceType: diskDriveInfo['InterfaceType'] ?? 'Unknown',
-            ),);
+            ));
           }
         }
         currentDisk = null;
@@ -71,11 +71,11 @@ Future<MotherboardInfo> fetchMotherboardInfo(LogManagerErrorSink logError) async
     final boardResult = await CommandExecutor.run(
         'wmic',
         ['baseboard', 'get', 'Product,Manufacturer,SerialNumber', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final boardInfo = parseWmiList(boardResult.stdout.toString());
     final biosResult = await CommandExecutor.run('wmic',
         ['bios', 'get', 'SMBIOSBIOSVersion,ReleaseDate', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final biosInfo = parseWmiList(biosResult.stdout.toString());
     final motherboardTemperature = await getComponentTemperature('motherboard', logError);
     return MotherboardInfo(
@@ -106,7 +106,7 @@ Future<List<GpuInfo>> fetchGpusInfo(LogManagerErrorSink logError) async {
     final gpuResult = await CommandExecutor.run(
         'wmic',
         ['path', 'Win32_VideoController', 'get', 'Name,AdapterRAM,DriverVersion', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final gpuOutput = gpuResult.stdout.toString();
     Map<String, String>? currentGpu;
     for (final line in gpuOutput.split('\n')) {
@@ -125,7 +125,7 @@ Future<List<GpuInfo>> fetchGpusInfo(LogManagerErrorSink logError) async {
             driverVersion: driverVersion,
             temperature: temperature,
             usage: 0.0,
-          ),);
+          ));
         }
         currentGpu = null;
       } else {
@@ -148,7 +148,7 @@ Future<List<NetworkAdapter>> fetchNetworkAdapters(LogManagerErrorSink logError) 
     final adapterResult = await CommandExecutor.run(
         'wmic',
         ['nic', 'get', 'Name,Manufacturer,NetConnectionID,MACAddress,Speed', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final adapterOutput = adapterResult.stdout.toString();
     Map<String, String>? currentAdapter;
     for (final line in adapterOutput.split('\n')) {
@@ -171,7 +171,7 @@ Future<List<NetworkAdapter>> fetchNetworkAdapters(LogManagerErrorSink logError) 
             status: currentAdapter['NetConnectionStatus'] ?? 'Unknown',
             speed: int.tryParse(currentAdapter['Speed'] ?? '0') ?? 0,
             driverVersion: 'Unknown',
-          ),);
+          ));
         }
         currentAdapter = null;
       } else {

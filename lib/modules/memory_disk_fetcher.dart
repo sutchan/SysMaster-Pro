@@ -1,4 +1,4 @@
-// lib/modules/memory_disk_fetcher.dart v1.8.50
+// lib/modules/memory_disk_fetcher.dart v1.8.49
 // 内存与磁盘性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'package:sysmaster_pro/models/performance_data.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
@@ -13,7 +13,7 @@ Future<MemoryPerformanceData> fetchMemoryPerformanceData() async {
         'get',
         'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
         '/format:list'
-      ,]
+      ],
       runInShell: false,
     );
     if (result.exitCode == 0) {
@@ -66,7 +66,7 @@ Future<DiskPerformanceData> fetchDiskPerformanceData() async {
         r'"\PhysicalDisk(_Total)\% Disk Time"',
         r'"\PhysicalDisk(_Total)\Disk Reads/sec"',
         r'"\PhysicalDisk(_Total)\Disk Writes/sec"'
-      ,]
+      ],
       runInShell: false,
     );
     double utilization = 0.0;

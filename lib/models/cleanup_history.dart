@@ -1,4 +1,4 @@
-// lib/models/cleanup_history.dart v1.8.50
+// lib/models/cleanup_history.dart v1.6.3
 
 // 清理级别枚举
 enum CleanupLevel {
@@ -148,7 +148,7 @@ class CleanupHistoryStats {
 
   // 从历史列表生成统计信息
   factory CleanupHistoryStats.fromHistoryList(
-      List<CleanupHistory> historyList,) {
+      List<CleanupHistory> historyList) {
     final totalCleanups = historyList.length;
     final successfulCleanups = historyList.where((h) => h.success).length;
     final totalFreedSpace = historyList.fold(0, (sum, h) => sum + h.freedSpace);

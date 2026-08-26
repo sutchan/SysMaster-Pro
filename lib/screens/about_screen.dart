@@ -1,4 +1,4 @@
-// lib/screens/about_screen.dart v1.8.50
+// lib/screens/about_screen.dart v1.8.47
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -274,7 +274,7 @@ class _AboutScreenState extends State<AboutScreen>
   void _showPrivacyPolicy() {
     _showCustomDialog('Privacy Policy', [
       _buildDialogSection('SysMaster-Pro values your privacy',
-          fontWeight: FontWeight.bold,)
+          fontWeight: FontWeight.bold),
       const SizedBox(height: 20),
       _buildDialogSection('1. Data We Collect'),
       const SizedBox(height: 12),
@@ -364,7 +364,7 @@ class _AboutScreenState extends State<AboutScreen>
   }
 
   Widget _buildDialogSection(String text,
-      {FontWeight fontWeight = FontWeight.normal,}) {
+      {FontWeight fontWeight = FontWeight.normal}) {
     return Text(
       text,
       style: TextStyle(fontWeight: fontWeight, fontSize: 15),
@@ -404,7 +404,7 @@ class _AboutScreenState extends State<AboutScreen>
       subtitle: Text(subtitle),
       onTap: () {
         SysToast.show(context, '$title feature coming soon...',
-            type: SysToastType.info,);
+            type: SysToastType.info);
       },
     );
   }

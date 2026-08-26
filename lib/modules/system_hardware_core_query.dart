@@ -1,4 +1,4 @@
-// lib/modules/system_hardware_core_query.dart v1.8.50
+// lib/modules/system_hardware_core_query.dart v1.8.48
 // CPU/内存硬件查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -16,8 +16,8 @@ Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
           'get',
           'Name,Manufacturer,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed,L2CacheSize',
           '/format:list'
-        ,]
-        runInShell: false,);
+        ],
+        runInShell: false);
     final cpuOutput = cpuResult.stdout.toString();
     final cpuInfo = parseWmiList(cpuOutput);
     final cpuTemperature = await fetchCpuTemperature(logError);
@@ -57,8 +57,8 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
           'get',
           'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
           '/format:list'
-        ,]
-        runInShell: false,);
+        ],
+        runInShell: false);
     final memInfo = parseWmiList(memResult.stdout.toString());
     final totalMemory = int.tryParse(memInfo['TotalVisibleMemorySize'] ?? '0') ?? 0 * 1024;
     final availableMemory = int.tryParse(memInfo['FreePhysicalMemory'] ?? '0') ?? 0 * 1024;
@@ -66,7 +66,7 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
     final virtualMemoryAvailable = int.tryParse(memInfo['FreeVirtualMemory'] ?? '0') ?? 0 * 1024;
     final memDeviceResult = await CommandExecutor.run(
         'wmic', ['memorychip', 'get', 'MemoryType,Speed', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final memDeviceOutput = memDeviceResult.stdout.toString();
     final memDeviceInfo = <String, String>{};
     int modulesCount = 0;

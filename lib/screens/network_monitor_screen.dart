@@ -1,4 +1,4 @@
-// lib/screens/network_monitor_screen.dart v1.8.50
+// lib/screens/network_monitor_screen.dart v1.8.49
 
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/network_monitor.dart';
@@ -87,7 +87,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(loc.network,
-                                style: Theme.of(context).textTheme.titleMedium,)
+                                style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 8),
                             Text(
                               '↓ ${_speed?.downloadSpeed.toStringAsFixed(1) ?? loc.noData} '
@@ -111,7 +111,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(loc.connections,
-                                style: Theme.of(context).textTheme.titleMedium,)
+                                style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 8),
                             _connections.isEmpty
                                 ? Text(loc.noData)

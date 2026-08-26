@@ -1,4 +1,4 @@
-// lib/models/optimization_settings.dart v1.8.50
+// lib/models/optimization_settings.dart v1.6.3
 // 系统优化设置相关模型与枚举（从 system_optimization.dart 抽离）。
 
 // 视觉效果级别枚举
@@ -185,7 +185,7 @@ class SystemSettings {
   factory SystemSettings.fromJson(Map<String, dynamic> json) {
     return SystemSettings(
       visualEffects: VisualEffectsSettings.fromJson(
-          json['visualEffects'] as Map<String, dynamic>,)
+          json['visualEffects'] as Map<String, dynamic>),
       powerSettings:
           PowerSettings.fromJson(json['powerSettings'] as Map<String, dynamic>),
       startupApps: (json['startupApps'] as List)
@@ -194,7 +194,7 @@ class SystemSettings {
       scheduledTasks:
           List<Map<String, dynamic>>.from(json['scheduledTasks'] as List),
       systemProtection: SystemProtectionSettings.fromJson(
-          json['systemProtection'] as Map<String, dynamic>,)
+          json['systemProtection'] as Map<String, dynamic>),
     );
   }
 

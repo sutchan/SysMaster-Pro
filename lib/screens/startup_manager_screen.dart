@@ -1,4 +1,4 @@
-// lib/screens/startup_manager_screen.dart v1.8.50
+// lib/screens/startup_manager_screen.dart v1.7.1
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/system_optimizer.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart';
@@ -78,7 +78,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                   children: [
                     Text('启动项 (${items.length}个)',
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold,))
+                            fontSize: 16, fontWeight: FontWeight.bold)),
                   ],
                 ),
               ),
@@ -93,7 +93,7 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                           final item = items[index];
                           return Padding(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 6,)
+                                horizontal: 16, vertical: 6),
                             child: SysCard(
                               child: Row(
                               children: [
@@ -108,11 +108,11 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                                     children: [
                                       Text(item.name,
                                           style: const TextStyle(
-                                              fontWeight: FontWeight.w600,))
+                                              fontWeight: FontWeight.w600)),
                                       Text(item.path,
                                           style: Theme.of(context)
                                               .textTheme
-                                              .bodySmall,)
+                                              .bodySmall),
                                     ],
                                   ),
                                 ),

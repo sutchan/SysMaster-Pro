@@ -1,4 +1,4 @@
-// lib/modules/performance_monitor.dart v1.8.50
+// lib/modules/performance_monitor.dart v1.8.48
 import 'dart:async';
 import 'package:sysmaster_pro/models/performance_data.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -41,12 +41,12 @@ class PerformanceMonitor implements PerformanceMonitorPort {
   @override
   Future<void> initialize({int updateInterval = _defaultUpdateInterval}) async {
     await _logManager.logInfo(
-        'Initializing performance monitor...', 'PerformanceMonitor',);
+        'Initializing performance monitor...', 'PerformanceMonitor');
     _updateInterval = updateInterval;
     // Start monitoring
     _startMonitoring();
     await _logManager.logInfo(
-        'Performance monitor initialized successfully', 'PerformanceMonitor',);
+        'Performance monitor initialized successfully', 'PerformanceMonitor');
   }
 
   // Start monitoring performance
@@ -92,7 +92,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
       _trimHistory(_gpuHistory);
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to update performance data: $e', 'PerformanceMonitor',);
+          'Failed to update performance data: $e', 'PerformanceMonitor');
     }
   }
 
@@ -152,7 +152,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
     _diskHistory.clear();
     _networkHistory.clear();
     await _logManager.logInfo(
-        'Performance history cleared', 'PerformanceMonitor',);
+        'Performance history cleared', 'PerformanceMonitor');
   }
 
   // Set update interval
@@ -160,7 +160,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
     _updateInterval = milliseconds;
     _startMonitoring();
     await _logManager.logInfo(
-        'Update interval set to $milliseconds ms', 'PerformanceMonitor',);
+        'Update interval set to $milliseconds ms', 'PerformanceMonitor');
   }
 
   // Stop monitoring
@@ -180,7 +180,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
   // Close the performance monitor
   Future<void> close() async {
     await _logManager.logInfo(
-        'Closing performance monitor...', 'PerformanceMonitor',);
+        'Closing performance monitor...', 'PerformanceMonitor');
     // Stop monitoring
     _updateTimer?.cancel();
     // Close streams
@@ -190,6 +190,6 @@ class PerformanceMonitor implements PerformanceMonitorPort {
     await _networkDataStream.close();
     await _gpuDataStream.close();
     await _logManager.logInfo(
-        'Performance monitor closed successfully', 'PerformanceMonitor',);
+        'Performance monitor closed successfully', 'PerformanceMonitor');
   }
 }

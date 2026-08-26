@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_scanner.dart v1.8.50
+// lib/services/file/c_drive_scanner.dart v1.8.49
 
 import 'dart:async';
 import 'dart:io';
@@ -19,9 +19,9 @@ class CDriveScanner {
     try {
       // Windows 临时文件夹
       final tempPaths = [
-        '${Platform.environment['WINDIR']}\\Temp',
+        '${Platform.environment['WINDIR']}\Temp',
         Platform.environment['TEMP'] ?? '',
-        '${Platform.environment['LOCALAPPDATA']}\\Temp',
+        '${Platform.environment['LOCALAPPDATA']}\Temp',
       ];
       
       for (final path in tempPaths) {
@@ -40,7 +40,7 @@ class CDriveScanner {
                     size: stat.size,
                     type: JunkType.temporaryFiles,
                     lastModified: stat.modified,
-                  ),);
+                  ));
                 }
               } on Exception catch (_) {
                 // 跳过无法访问的文件
@@ -63,9 +63,9 @@ class CDriveScanner {
     try {
       // 常见缓存目录
       final cachePaths = [
-        '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Windows\\INetCache',
-        '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Windows\\Explorer',
-        '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Windows\\Caches',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\INetCache',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\Explorer',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Windows\Caches',
       ];
       
       for (final path in cachePaths) {
@@ -81,7 +81,7 @@ class CDriveScanner {
                   size: stat.size,
                   type: JunkType.cacheFiles,
                   lastModified: stat.modified,
-                ),);
+                ));
               } on Exception catch (_) {
                 continue;
               }
@@ -102,9 +102,9 @@ class CDriveScanner {
     try {
       // 常见日志目录
       final logPaths = [
-        '${Platform.environment['WINDIR']}\\Logs',
-        '${Platform.environment['PROGRAMDATA']}\\Microsoft\\Windows\\WER\\ReportArchive',
-        '${Platform.environment['WINDIR']}\\System32\\LogFiles',
+        '${Platform.environment['WINDIR']}\Logs',
+        '${Platform.environment['PROGRAMDATA']}\Microsoft\Windows\WER\ReportArchive',
+        '${Platform.environment['WINDIR']}\System32\LogFiles',
       ];
       
       for (final path in logPaths) {
@@ -122,7 +122,7 @@ class CDriveScanner {
                     size: stat.size,
                     type: JunkType.logFiles,
                     lastModified: stat.modified,
-                  ),);
+                  ));
                 }
               } on Exception catch (_) {
                 continue;
@@ -144,9 +144,9 @@ class CDriveScanner {
     try {
       // 常见浏览器缓存目录
       final browserPaths = [
-        '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\User Data\\Default\\Cache',
-        '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\Edge\\User Data\\Default\\Cache',
-        '${Platform.environment['APPDATA']}\\Mozilla\\Firefox\\Profiles',
+        '${Platform.environment['LOCALAPPDATA']}\Google\Chrome\User Data\Default\Cache',
+        '${Platform.environment['LOCALAPPDATA']}\Microsoft\Edge\User Data\Default\Cache',
+        '${Platform.environment['APPDATA']}\Mozilla\Firefox\Profiles',
       ];
       
       for (final path in browserPaths) {
@@ -162,7 +162,7 @@ class CDriveScanner {
                   size: stat.size,
                   type: JunkType.browserCache,
                   lastModified: stat.modified,
-                ),);
+                ));
               } on Exception catch (_) {
                 continue;
               }
@@ -182,7 +182,7 @@ class CDriveScanner {
     final List<JunkFile> files = [];
     try {
       // Windows更新临时文件目录
-      final updatePath = '${Platform.environment['WINDIR']}\\SoftwareDistribution\\Download';
+      final updatePath = '${Platform.environment['WINDIR']}\SoftwareDistribution\Download';
       final dir = Directory(updatePath);
       if (dir.existsSync()) {
         await for (final file in dir.list(recursive: true, followLinks: false)) {
@@ -195,7 +195,7 @@ class CDriveScanner {
                 size: stat.size,
                 type: JunkType.windowsUpdateTemp,
                 lastModified: stat.modified,
-              ),);
+              ));
             } on Exception catch (_) {
               continue;
             }
@@ -214,7 +214,7 @@ class CDriveScanner {
     final List<JunkFile> files = [];
     try {
       // 应用临时文件目录
-      final appTempPath = '${Platform.environment['LOCALAPPDATA']}\\Temp';
+      final appTempPath = '${Platform.environment['LOCALAPPDATA']}\Temp';
       final dir = Directory(appTempPath);
       if (dir.existsSync()) {
         await for (final file in dir.list(recursive: true, followLinks: false)) {

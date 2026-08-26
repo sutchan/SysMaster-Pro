@@ -1,4 +1,4 @@
-// lib/modules/system_os_query.dart v1.8.50
+// lib/modules/system_os_query.dart v1.8.48
 // 操作系统/程序/服务查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -15,8 +15,8 @@ Future<OsInfo> fetchOsInfo(LogManagerErrorSink logError) async {
           'get',
           'Caption,Version,BuildNumber,OSArchitecture,InstallDate,ProductID,SerialNumber',
           '/format:list'
-        ,]
-        runInShell: false,);
+        ],
+        runInShell: false);
     final osInfo = parseWmiList(osResult.stdout.toString());
     return OsInfo(
       name: osInfo['Caption'] ?? 'Windows',
@@ -48,7 +48,7 @@ Future<List<InstalledProgram>> fetchInstalledPrograms(LogManagerErrorSink logErr
     final programResult = await CommandExecutor.run(
         'wmic',
         ['product', 'get', 'Name,Version,Vendor,InstallDate,InstallLocation', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final programOutput = programResult.stdout.toString();
     Map<String, String>? currentProgram;
     for (final line in programOutput.split('\n')) {
@@ -63,7 +63,7 @@ Future<List<InstalledProgram>> fetchInstalledPrograms(LogManagerErrorSink logErr
             installLocation: currentProgram['InstallLocation'] ?? 'Unknown',
             size: 0,
             uninstallString: 'Unknown',
-          ),);
+          ));
         }
         currentProgram = null;
       } else {
@@ -86,7 +86,7 @@ Future<List<SystemService>> fetchSystemServices(LogManagerErrorSink logError) as
     final serviceResult = await CommandExecutor.run(
         'wmic',
         ['service', 'get', 'Name,DisplayName,Description,State,StartMode,PathName', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final serviceOutput = serviceResult.stdout.toString();
     Map<String, String>? currentService;
     for (final line in serviceOutput.split('\n')) {
@@ -101,7 +101,7 @@ Future<List<SystemService>> fetchSystemServices(LogManagerErrorSink logError) as
             startType: currentService['StartMode'] ?? 'Unknown',
             pathName: currentService['PathName'] ?? 'Unknown',
             serviceType: 'Unknown',
-          ),);
+          ));
         }
         currentService = null;
       } else {

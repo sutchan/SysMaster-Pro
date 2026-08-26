@@ -1,4 +1,4 @@
-// lib/modules/cpu_performance_fetcher.dart v1.8.50
+// lib/modules/cpu_performance_fetcher.dart v1.8.49
 // CPU 性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
 import 'package:sysmaster_pro/models/performance_data.dart';
@@ -21,7 +21,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
       [
         '-Command',
         'Get-WmiObject -Class Win32_Processor | Select-Object -ExpandProperty NumberOfLogicalProcessors'
-      ,]
+      ],
       runInShell: false,
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
@@ -35,7 +35,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
       [
         '-Command',
         '\$samples = Get-Counter -Counter "Processor(_Total)% Processor Time" -SampleInterval 0.5 -MaxSamples 2; \$samples.CounterSamples | Select-Object -ExpandProperty CookedValue | Measure-Object -Average | Select-Object -ExpandProperty Average'
-      ,]
+      ],
       runInShell: false,
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
@@ -50,7 +50,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         [
           '-Command',
           'Get-Counter -Counter "Processor(*)% Processor Time" -SampleInterval 0.5 -MaxSamples 2 | Where-Object { \$_.CounterSamples.Path -notlike "*_Total*" } | ForEach-Object { \$_.CounterSamples | Select-Object -ExpandProperty CookedValue } | Measure-Object -Average | Select-Object -ExpandProperty Average'
-        ,]
+        ],
         runInShell: false,
         stdoutEncoding: utf8,
         stderrEncoding: utf8,

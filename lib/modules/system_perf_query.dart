@@ -1,4 +1,4 @@
-// lib/modules/system_perf_query.dart v1.8.50
+// lib/modules/system_perf_query.dart v1.8.48
 // CPU/内存/磁盘/网络/温度性能查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -10,7 +10,7 @@ Future<double> fetchCpuUsage(LogManagerErrorSink logError) async {
   try {
     final result = await CommandExecutor.run(
         'wmic', ['cpu', 'get', 'LoadPercentage', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final output = result.stdout.toString();
     for (final line in output.split('\n')) {
       if (line.startsWith('LoadPercentage')) {
@@ -31,7 +31,7 @@ Future<double> fetchMemoryUsage(LogManagerErrorSink logError) async {
     final result = await CommandExecutor.run(
         'wmic',
         ['OS', 'get', 'TotalVisibleMemorySize,FreePhysicalMemory', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final output = result.stdout.toString();
     final memInfo = <String, int>{};
     for (final line in output.split('\n')) {
@@ -57,7 +57,7 @@ Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
     final diskUsage = <String, double>{};
     final result = await CommandExecutor.run('wmic',
         ['logicaldisk', 'get', 'DeviceID,Size,FreeSpace', '/format:csv'],
-        runInShell: false,);
+        runInShell: false);
     final output = result.stdout.toString();
     final lines = output.split('\n');
     for (int i = 1; i < lines.length; i++) {
@@ -98,7 +98,7 @@ Future<double> fetchCpuTemperature(LogManagerErrorSink logError) async {
     final tempResult = await CommandExecutor.run(
         'wmic',
         ['path', 'Win32_TemperatureProbe', 'get', 'CurrentReading', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final tempOutput = tempResult.stdout.toString();
     for (final line in tempOutput.split('\n')) {
       if (line.startsWith('CurrentReading')) {
@@ -109,7 +109,7 @@ Future<double> fetchCpuTemperature(LogManagerErrorSink logError) async {
     final acpiResult = await CommandExecutor.run(
         'wmic',
         ['path', 'MSAcpi_ThermalZoneTemperature', 'get', 'CurrentTemperature', '/format:list'],
-        runInShell: false,);
+        runInShell: false);
     final acpiOutput = acpiResult.stdout.toString();
     for (final line in acpiOutput.split('\n')) {
       if (line.startsWith('CurrentTemperature')) {

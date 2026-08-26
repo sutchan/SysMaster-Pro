@@ -1,4 +1,4 @@
-// lib/models/process_info.dart v1.8.50
+// lib/models/process_info.dart v1.8.1
 
 // 进程排序类型枚举
 enum ProcessSortType {
@@ -244,7 +244,7 @@ class ProcessDetail {
       riskAssessment: json['riskAssessment'] == null
           ? null
           : ProcessRiskAssessment.fromJson(
-              json['riskAssessment'] as Map<String, dynamic>,)
+              json['riskAssessment'] as Map<String, dynamic>),
       dependencies: (json['dependencies'] as List?)
           ?.map((e) => ProcessDependency.fromJson(e as Map<String, dynamic>))
           .toList(),

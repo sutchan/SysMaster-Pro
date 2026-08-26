@@ -1,4 +1,4 @@
-// lib/screens/process_manager_screen.dart v1.8.50 (shadcn/ui)
+// lib/screens/process_manager_screen.dart v1.8.36 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -104,7 +104,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                 : () {
                     provider.refreshProcesses();
                     SysToast.show(context, '正在刷新进程列表…',
-                        type: SysToastType.info,);
+                        type: SysToastType.info);
                   },
           ),
         ],
@@ -123,19 +123,19 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     final stats = provider.resourceStats;
     final items = [
       _Stat('总进程', stats?.totalProcesses.toString() ?? '—', Icons.list_alt,
-          SysMetricStatus.normal,)
+          SysMetricStatus.normal),
       _Stat('运行中', stats?.runningProcesses.toString() ?? '—',
-          Icons.play_circle, SysMetricStatus.normal,)
+          Icons.play_circle, SysMetricStatus.normal),
       _Stat(
           'CPU 合计',
           '${(stats?.totalCpuUsage ?? 0).toStringAsFixed(1)}%',
           Icons.speed,
-          SysMetricStatus.warning,)
+          SysMetricStatus.warning),
       _Stat(
           '内存合计',
           stats != null ? _formatMemory(stats.totalMemoryUsage) : '—',
           Icons.memory,
-          SysMetricStatus.normal,)
+          SysMetricStatus.normal),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -178,15 +178,15 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             underline: const SizedBox.shrink(),
             items: const [
               DropdownMenuItem(
-                  value: ProcessSortType.cpuUsage, child: Text('CPU'),)
+                  value: ProcessSortType.cpuUsage, child: Text('CPU')),
               DropdownMenuItem(
-                  value: ProcessSortType.memoryUsage, child: Text('内存'),)
+                  value: ProcessSortType.memoryUsage, child: Text('内存')),
               DropdownMenuItem(
-                  value: ProcessSortType.name, child: Text('名称'),)
+                  value: ProcessSortType.name, child: Text('名称')),
               DropdownMenuItem(
-                  value: ProcessSortType.pid, child: Text('PID'),)
+                  value: ProcessSortType.pid, child: Text('PID')),
               DropdownMenuItem(
-                  value: ProcessSortType.status, child: Text('状态'),)
+                  value: ProcessSortType.status, child: Text('状态')),
             ],
             onChanged: (v) {
               if (v != null) provider.setSortType(v);
@@ -195,7 +195,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
           IconButton(
             icon: Icon(provider.isAscending
                 ? Icons.arrow_upward
-                : Icons.arrow_downward,)
+                : Icons.arrow_downward),
             tooltip: '排序方向',
             onPressed: () => provider.setSortType(provider.sortType),
           ),
@@ -252,7 +252,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                               p.name,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w600, fontSize: 13,)
+                                  fontWeight: FontWeight.w600, fontSize: 13),
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -358,7 +358,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
         child: Row(
           children: [
             Icon(Icons.error_outline,
-                size: 18, color: Theme.of(context).colorScheme.error,)
+                size: 18, color: Theme.of(context).colorScheme.error),
             const SizedBox(width: 10),
             Expanded(
               child: Text(message, style: const TextStyle(fontSize: 13)),
@@ -413,7 +413,7 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                   child: Text(
                     '${detail.basicInfo.name} (PID ${detail.basicInfo.pid})',
                     style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 14,)
+                        fontWeight: FontWeight.w600, fontSize: 14),
                   ),
                 ),
                 if (risk != null)
@@ -426,10 +426,10 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
             if (risk != null) ...[
               const SizedBox(height: 8),
               Text('风险评分：${risk.score.toStringAsFixed(0)}/100',
-                  style: const TextStyle(fontSize: 13),)
+                  style: const TextStyle(fontSize: 13)),
               const SizedBox(height: 6),
               Text(risk.recommendation,
-                  style: const TextStyle(fontSize: 12),)
+                  style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -438,14 +438,14 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                     .map((f) => SysBadge(
                           label: f,
                           variant: SysBadgeVariant.neutral,
-                        ),)
+                        ))
                     .toList(),
               ),
             ],
             if (deps.isNotEmpty) ...[
               const SizedBox(height: 10),
               const Text('依赖模块',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),)
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               ...deps
                   .take(8)
@@ -455,8 +455,8 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
                           '${d.name}${d.isSigned ? '（已签名）' : ''}',
                           style: const TextStyle(fontSize: 12),
                         ),
-                      ),)
-            ,]
+                      ))
+            ],
           ],
         ),
       ),

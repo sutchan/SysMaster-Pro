@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_optimizer.dart v1.8.50
+// lib/modules/system_cleaner_optimizer.dart v1.8.49
 
 import 'dart:async';
 import 'dart:io';
@@ -21,7 +21,7 @@ class SystemCleanerOptimizer {
   // 清理垃圾文件
   Future<CleanupResult> cleanJunkFiles(List<JunkFile> files) async {
     await _logManager.logInfo(
-        'Starting cleanup of ${files.length} junk files', 'SystemCleanerOptimizer',);
+        'Starting cleanup of ${files.length} junk files', 'SystemCleanerOptimizer');
     final startTime = DateTime.now();
     int cleanedCount = 0;
     int cleanedSize = 0;
@@ -41,13 +41,13 @@ class SystemCleanerOptimizer {
             } else {
               errors.add('无法删除文件（回收站发送失败）');
               await _logManager.logWarning(
-                  'Failed to send to recycle bin', 'SystemCleanerOptimizer',);
+                  'Failed to send to recycle bin', 'SystemCleanerOptimizer');
             }
           }
         } on Exception catch (_) {
           errors.add('无法删除文件');
           await _logManager.logError(
-              'Failed to delete file', 'SystemCleanerOptimizer',);
+              'Failed to delete file', 'SystemCleanerOptimizer');
         }
       }
 
@@ -56,7 +56,7 @@ class SystemCleanerOptimizer {
 
       await _logManager.logInfo(
           'Cleanup completed: $cleanedCount files, ${cleanedSize ~/ (1024 * 1024)} MB',
-          'SystemCleanerOptimizer',);
+          'SystemCleanerOptimizer');
 
       return CleanupResult(
         fileCount: files.length,
@@ -70,7 +70,7 @@ class SystemCleanerOptimizer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to clean junk files: $e', 'SystemCleanerOptimizer',);
+          'Failed to clean junk files: $e', 'SystemCleanerOptimizer');
       return CleanupResult(
         fileCount: files.length,
         freedSpace: cleanedSize,
@@ -87,7 +87,7 @@ class SystemCleanerOptimizer {
   // 清理回收站
   Future<CleanupResult> cleanRecycleBin() async {
     await _logManager.logInfo(
-        'Starting recycle bin cleanup', 'SystemCleanerOptimizer',);
+        'Starting recycle bin cleanup', 'SystemCleanerOptimizer');
     final startTime = DateTime.now();
     try {
       // 使用PowerShell命令清空回收站
@@ -101,7 +101,7 @@ class SystemCleanerOptimizer {
         // 记录清理历史
         await _recordCleanupHistory([], 0, 0, []);
         await _logManager.logInfo(
-            'Recycle bin cleaned successfully', 'SystemCleanerOptimizer',);
+            'Recycle bin cleaned successfully', 'SystemCleanerOptimizer');
         return CleanupResult(
           fileCount: 0,
           freedSpace: 0,
@@ -114,7 +114,7 @@ class SystemCleanerOptimizer {
         );
       } else {
         await _logManager.logError(
-            'Failed to clean recycle bin: ${result.stderr}', 'SystemCleanerOptimizer',);
+            'Failed to clean recycle bin: ${result.stderr}', 'SystemCleanerOptimizer');
         return CleanupResult(
           fileCount: 0,
           freedSpace: 0,
@@ -128,7 +128,7 @@ class SystemCleanerOptimizer {
       }
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to clean recycle bin: $e', 'SystemCleanerOptimizer',);
+          'Failed to clean recycle bin: $e', 'SystemCleanerOptimizer');
       return CleanupResult(
         fileCount: 0,
         freedSpace: 0,
@@ -145,7 +145,7 @@ class SystemCleanerOptimizer {
   // 优化系统
   Future<OptimizationResult> optimizeSystem(List<OptimizationType> optimizations) async {
     await _logManager.logInfo(
-        'Starting system optimization with types: $optimizations', 'SystemCleanerOptimizer',);
+        'Starting system optimization with types: $optimizations', 'SystemCleanerOptimizer');
     final startTime = DateTime.now();
     List<String> completedOptimizations = [];
     List<String> errors = [];
@@ -174,13 +174,13 @@ class SystemCleanerOptimizer {
         } on Exception catch (e) {
           errors.add('Failed to optimize $optimization: $e');
           await _logManager.logError(
-              'Failed to optimize $optimization: $e', 'SystemCleanerOptimizer',);
+              'Failed to optimize $optimization: $e', 'SystemCleanerOptimizer');
         }
       }
 
       await _logManager.logInfo(
           'System optimization completed: ${completedOptimizations.length} optimizations',
-          'SystemCleanerOptimizer',);
+          'SystemCleanerOptimizer');
 
       return OptimizationResult(
         success: errors.isEmpty,
@@ -192,7 +192,7 @@ class SystemCleanerOptimizer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to optimize system: $e', 'SystemCleanerOptimizer',);
+          'Failed to optimize system: $e', 'SystemCleanerOptimizer');
       return OptimizationResult(
         success: false,
         message: '系统优化失败，详情见日志',
@@ -207,7 +207,7 @@ class SystemCleanerOptimizer {
   // 分析磁盘空间
   Future<DiskUsage> analyzeDiskUsage() async {
     await _logManager.logInfo(
-        'Starting disk usage analysis', 'SystemCleanerOptimizer',);
+        'Starting disk usage analysis', 'SystemCleanerOptimizer');
     try {
       // 使用PowerShell命令获取磁盘使用情况
       final result = await CommandExecutor.run(
@@ -215,7 +215,7 @@ class SystemCleanerOptimizer {
         [
           '-Command',
           r'Get-WmiObject -Class Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID, @{Name="Size";Expression={[math]::Round($_.Size/1GB, 2)}}, @{Name="FreeSpace";Expression={[math]::Round($_.FreeSpace/1GB, 2)}} | ConvertTo-Json'
-        ,]
+        ],
         runInShell: false,
       );
 
@@ -223,7 +223,7 @@ class SystemCleanerOptimizer {
         // 解析JSON结果
         // 这里简化处理，实际项目中需要解析JSON
         await _logManager.logInfo(
-            'Disk usage analysis completed', 'SystemCleanerOptimizer',);
+            'Disk usage analysis completed', 'SystemCleanerOptimizer');
         return DiskUsage(
           driveLetter: 'C',
           totalSize: 0, // 实际项目中从解析结果获取
@@ -232,7 +232,7 @@ class SystemCleanerOptimizer {
         );
       } else {
         await _logManager.logError(
-            'Failed to analyze disk usage: ${result.stderr}', 'SystemCleanerOptimizer',);
+            'Failed to analyze disk usage: ${result.stderr}', 'SystemCleanerOptimizer');
         return DiskUsage(
           driveLetter: 'C',
           totalSize: 0,
@@ -242,7 +242,7 @@ class SystemCleanerOptimizer {
       }
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to analyze disk usage: $e', 'SystemCleanerOptimizer',);
+          'Failed to analyze disk usage: $e', 'SystemCleanerOptimizer');
       return DiskUsage(
         driveLetter: 'C',
         totalSize: 0,
@@ -279,7 +279,7 @@ class SystemCleanerOptimizer {
     );
     await _logManager.logInfo(
         'Registry temp items scanned (read-only): ${result.stdout.trim().isEmpty ? "none" : result.stdout.trim()}',
-        'SystemCleanerOptimizer',);
+        'SystemCleanerOptimizer');
   }
 
   // 优化服务
@@ -308,7 +308,7 @@ class SystemCleanerOptimizer {
     );
     await _logManager.logInfo(
         'Startup temp items scanned (read-only): ${result.stdout.trim().isEmpty ? "none" : result.stdout.trim()}',
-        'SystemCleanerOptimizer',);
+        'SystemCleanerOptimizer');
   }
 
   // 记录清理历史
@@ -328,7 +328,7 @@ class SystemCleanerOptimizer {
       await _historyService.saveHistory(history);
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to record cleanup history: $e', 'SystemCleanerOptimizer',);
+          'Failed to record cleanup history: $e', 'SystemCleanerOptimizer');
     }
   }
 

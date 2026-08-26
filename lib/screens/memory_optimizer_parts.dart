@@ -1,4 +1,4 @@
-// lib/screens/memory_optimizer_parts.dart v1.8.50
+// lib/screens/memory_optimizer_parts.dart v1.8.49
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/services/system/memory_cleanup_service.dart';
@@ -60,7 +60,7 @@ class _MemoryReclaimCardState extends State<MemoryReclaimCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(loc.memoryOptimizer,
-                style: Theme.of(context).textTheme.titleMedium,)
+                style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -81,7 +81,7 @@ class _MemoryReclaimCardState extends State<MemoryReclaimCard> {
             if (_resultText != null) ...[
               const SizedBox(height: 8),
               Text(_resultText!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.outline),)
+                  style: TextStyle(color: Theme.of(context).colorScheme.outline)),
             ],
           ],
         ),
@@ -133,7 +133,7 @@ class _MemoryMaintenanceCardState extends State<MemoryMaintenanceCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(loc.systemMaintenance,
-                style: Theme.of(context).textTheme.titleMedium,)
+                style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(loc.systemMaintenanceDesc),
             const SizedBox(height: 8),

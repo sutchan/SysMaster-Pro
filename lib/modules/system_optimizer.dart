@@ -1,4 +1,4 @@
-// lib/modules/system_optimizer.dart v1.8.50
+// lib/modules/system_optimizer.dart v1.8.48
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_optimization.dart';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
@@ -26,17 +26,17 @@ class SystemOptimizer {
   // Initialize the system optimizer
   Future<void> initialize() async {
     await _logManager.logInfo(
-        'Initializing system optimizer...', 'SystemOptimizer',);
+        'Initializing system optimizer...', 'SystemOptimizer');
     // Initialize other modules
     await _startupManager.initialize();
     await _logManager.logInfo(
-        'System optimizer initialized successfully', 'SystemOptimizer',);
+        'System optimizer initialized successfully', 'SystemOptimizer');
   }
 
   // Get current visual effects settings
   Future<VisualEffectsSettings> getVisualEffectsSettings() async {
     await _logManager.logInfo(
-        'Getting visual effects settings...', 'SystemOptimizer',);
+        'Getting visual effects settings...', 'SystemOptimizer');
     try {
       // Get visual effects settings from registry
       final result = await CommandExecutor.run(
@@ -46,7 +46,7 @@ class SystemOptimizer {
           'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects',
           '/v',
           'VisualFXSetting'
-        ,]
+        ],
         runInShell: false,
       );
       VisualEffectsLevel level = VisualEffectsLevel.full;
@@ -68,7 +68,7 @@ class SystemOptimizer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get visual effects settings: $e', 'SystemOptimizer',);
+          'Failed to get visual effects settings: $e', 'SystemOptimizer');
       // Return default values on error
       return VisualEffectsSettings(
         enabled: true,
@@ -84,7 +84,7 @@ class SystemOptimizer {
   // Set visual effects settings
   Future<bool> setVisualEffectsSettings(VisualEffectsSettings settings) async {
     await _logManager.logInfo(
-        'Setting visual effects settings...', 'SystemOptimizer',);
+        'Setting visual effects settings...', 'SystemOptimizer');
     try {
       // Set visual effects level in registry
       int visualFxSetting = 1; // Let Windows choose
@@ -112,7 +112,7 @@ class SystemOptimizer {
           '/d',
           visualFxSetting.toString(),
           '/f'
-        ,]
+        ],
         runInShell: false,
       );
       if (result.exitCode == 0) {
@@ -128,13 +128,13 @@ class SystemOptimizer {
           runInShell: false,
         );
         await _logManager.logInfo(
-            'Visual effects settings updated successfully', 'SystemOptimizer',);
+            'Visual effects settings updated successfully', 'SystemOptimizer');
         return true;
       }
       return false;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to set visual effects settings: $e', 'SystemOptimizer',);
+          'Failed to set visual effects settings: $e', 'SystemOptimizer');
       return false;
     }
   }
@@ -159,7 +159,7 @@ class SystemOptimizer {
       }
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get power settings: $e', 'SystemOptimizer',);
+          'Failed to get power settings: $e', 'SystemOptimizer');
     }
     // Return default values on error
     return PowerSettings(
@@ -180,16 +180,16 @@ class SystemOptimizer {
       );
       if (result.exitCode == 0) {
         await _logManager.logInfo(
-            'Power plan set successfully', 'SystemOptimizer',);
+            'Power plan set successfully', 'SystemOptimizer');
         return true;
       } else {
         await _logManager.logError(
-            'Failed to set power plan: ${result.stderr}', 'SystemOptimizer',);
+            'Failed to set power plan: ${result.stderr}', 'SystemOptimizer');
         return false;
       }
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to set power plan: $e', 'SystemOptimizer',);
+          'Failed to set power plan: $e', 'SystemOptimizer');
       return false;
     }
   }
@@ -197,7 +197,7 @@ class SystemOptimizer {
   // Get system protection settings
   Future<SystemProtectionSettings> getSystemProtectionSettings() async {
     await _logManager.logInfo(
-        'Getting system protection settings...', 'SystemOptimizer',);
+        'Getting system protection settings...', 'SystemOptimizer');
     try {
       // Use wmic to get system protection settings for the C: drive
       final result = await CommandExecutor.run(
@@ -224,7 +224,7 @@ class SystemOptimizer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get system protection settings: $e', 'SystemOptimizer',);
+          'Failed to get system protection settings: $e', 'SystemOptimizer');
       // Return default values on error
       return SystemProtectionSettings(
         enabled: true,
@@ -236,9 +236,9 @@ class SystemOptimizer {
 
   // Set system protection settings
   Future<bool> setSystemProtectionSettings(
-      SystemProtectionSettings settings,) async {
+      SystemProtectionSettings settings) async {
     await _logManager.logInfo(
-        'Setting system protection settings...', 'SystemOptimizer',);
+        'Setting system protection settings...', 'SystemOptimizer');
     try {
       // Set system protection enabled state
       final enableResult = await CommandExecutor.run(
@@ -249,22 +249,22 @@ class SystemOptimizer {
           '/for=C:',
           '/on=C:',
           '/maxsize=${settings.diskSpaceUsage}%'
-        ,]
+        ],
         runInShell: false,
       );
       if (enableResult.exitCode == 0) {
         await _logManager.logInfo(
             'System protection settings updated successfully',
-            'SystemOptimizer',);
+            'SystemOptimizer');
         return true;
       }
       await _logManager.logError(
           'Failed to set system protection: ${enableResult.stderr}',
-          'SystemOptimizer',);
+          'SystemOptimizer');
       return false;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to set system protection settings: $e', 'SystemOptimizer',);
+          'Failed to set system protection settings: $e', 'SystemOptimizer');
       return false;
     }
   }
@@ -283,7 +283,7 @@ class SystemOptimizer {
           'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
           '/v',
           '*'
-        ,]
+        ],
         runInShell: false,
       );
       if (result1.exitCode == 0) {
@@ -298,7 +298,7 @@ class SystemOptimizer {
           'HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
           '/v',
           '*'
-        ,]
+        ],
         runInShell: false,
       );
       if (result2.exitCode == 0) {
@@ -308,7 +308,7 @@ class SystemOptimizer {
       return startupItems;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get startup items: $e', 'SystemOptimizer',);
+          'Failed to get startup items: $e', 'SystemOptimizer');
       return [];
     }
   }
@@ -321,13 +321,13 @@ class SystemOptimizer {
   // Enable startup item
   Future<bool> enableStartupItem(String itemId) async {
     await _logManager.logInfo(
-        'Enabling startup item: $itemId', 'SystemOptimizer',);
+        'Enabling startup item: $itemId', 'SystemOptimizer');
     try {
       // Call the StartupManager's enableStartupItem method
       return await _startupManager.enableStartupItem(itemId);
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to enable startup item: $e', 'SystemOptimizer',);
+          'Failed to enable startup item: $e', 'SystemOptimizer');
       return false;
     }
   }
@@ -335,13 +335,13 @@ class SystemOptimizer {
   // Disable startup item
   Future<bool> disableStartupItem(String itemId) async {
     await _logManager.logInfo(
-        'Disabling startup item: $itemId', 'SystemOptimizer',);
+        'Disabling startup item: $itemId', 'SystemOptimizer');
     try {
       // Call the StartupManager's disableStartupItem method
       return await _startupManager.disableStartupItem(itemId);
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to disable startup item: $e', 'SystemOptimizer',);
+          'Failed to disable startup item: $e', 'SystemOptimizer');
       return false;
     }
   }
@@ -379,9 +379,9 @@ class SystemOptimizer {
 
   // Apply optimization suggestion
   Future<OptimizationResult> applyOptimizationSuggestion(
-      String suggestionId,) async {
+      String suggestionId) async {
     await _logManager.logInfo(
-        'Applying optimization suggestion: $suggestionId', 'SystemOptimizer',);
+        'Applying optimization suggestion: $suggestionId', 'SystemOptimizer');
     try {
       // Get all suggestions first
       final suggestions = await getOptimizationSuggestions();
@@ -391,7 +391,7 @@ class SystemOptimizer {
                 message: '优化建议未找到',
                 location: 'SystemOptimizer.getOptimizationSuggestion',
                 solution: '请检查建议ID是否正确',
-              ),);
+              ));
       // Apply specific optimization based on suggestion category
       switch (suggestion.category) {
         case 'startup':
@@ -412,7 +412,7 @@ class SystemOptimizer {
       }
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to apply optimization suggestion: $e', 'SystemOptimizer',);
+          'Failed to apply optimization suggestion: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
         message: '优化应用失败，详情见日志',
@@ -427,7 +427,7 @@ class SystemOptimizer {
   // Apply all optimization suggestions
   Future<List<OptimizationResult>> applyAllOptimizationSuggestions() async {
     await _logManager.logInfo(
-        'Applying all optimization suggestions...', 'SystemOptimizer',);
+        'Applying all optimization suggestions...', 'SystemOptimizer');
     final results = <OptimizationResult>[];
     // Apply all optimization types
     results.add(await _optimizeStartupItems());
@@ -436,7 +436,7 @@ class SystemOptimizer {
     results.add(await _adjustVisualEffects());
     await _logManager.logInfo(
         'Applied ${results.length} optimization suggestions',
-        'SystemOptimizer',);
+        'SystemOptimizer');
     return results;
   }
 
@@ -464,7 +464,7 @@ class SystemOptimizer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to optimize startup items: $e', 'SystemOptimizer',);
+          'Failed to optimize startup items: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
         message: '启动项优化失败，详情见日志',
@@ -492,7 +492,7 @@ class SystemOptimizer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to clean memory: $e', 'SystemOptimizer',);
+          'Failed to clean memory: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
         message: '内存清理失败，详情见日志',
@@ -528,7 +528,7 @@ class SystemOptimizer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to clean system junk: $e', 'SystemOptimizer',);
+          'Failed to clean system junk: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
         message: '系统清理失败，详情见日志',
@@ -565,7 +565,7 @@ class SystemOptimizer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to adjust visual effects: $e', 'SystemOptimizer',);
+          'Failed to adjust visual effects: $e', 'SystemOptimizer');
       return OptimizationResult(
         success: false,
         message: '视觉效果调整失败，详情见日志',
@@ -583,6 +583,6 @@ class SystemOptimizer {
     // Close other modules
     await _startupManager.close();
     await _logManager.logInfo(
-        'System optimizer closed successfully', 'SystemOptimizer',);
+        'System optimizer closed successfully', 'SystemOptimizer');
   }
 }
