@@ -113,7 +113,9 @@ Thumbs.db
 /build
 /macos
 /output
-build_log.txt
+*_log.txt
+scripts/
+/scripts
 
 # 注：/test 目录不得被忽略（这是 Flutter 单元/集成测试目录）
 # 注：不要使用 `*报告*.md` 之类的通配（会错误忽略安全/性能报告文档）
