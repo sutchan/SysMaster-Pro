@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner.dart v1.8.48
+// lib/modules/system_cleaner.dart v1.8.50
 
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
@@ -32,9 +32,9 @@ class SystemCleaner {
   // 初始化系统清理模块
   Future<void> initialize() async {
     await _logManager.logInfo(
-        'Initializing system cleaner...', 'SystemCleaner');
+        'Initializing system cleaner...', 'SystemCleaner',);
     await _logManager.logInfo(
-        'System cleaner initialized successfully', 'SystemCleaner');
+        'System cleaner initialized successfully', 'SystemCleaner',);
   }
 
   // 设置清理进度回调
@@ -45,7 +45,7 @@ class SystemCleaner {
   // 扫描垃圾文件
   Future<List<JunkFile>> scanJunkFiles(List<JunkType> junkTypes) async {
     await _logManager.logInfo(
-        'Starting junk file scan with types: $junkTypes', 'SystemCleaner');
+        'Starting junk file scan with types: $junkTypes', 'SystemCleaner',);
     final List<JunkFile> junkFiles = [];
     try {
       // 根据垃圾类型扫描文件
@@ -57,11 +57,11 @@ class SystemCleaner {
       }
       await _logManager.logInfo(
           'Junk file scan completed. Found ${junkFiles.length} files.',
-          'SystemCleaner');
+          'SystemCleaner',);
       return junkFiles;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan junk files: $e', 'SystemCleaner');
+          'Failed to scan junk files: $e', 'SystemCleaner',);
       return [];
     }
   }

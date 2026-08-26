@@ -1,4 +1,4 @@
-// lib/screens/system_optimization_screen.dart v1.8.49 (shadcn/ui)
+// lib/screens/system_optimization_screen.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart';
 import 'package:sysmaster_pro/modules/system_optimizer.dart';
@@ -64,7 +64,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       if (mounted) {
         setState(() => _optimizing = false);
         SysToast.show(context, result.message,
-            type: result.success ? SysToastType.success : SysToastType.error);
+            type: result.success ? SysToastType.success : SysToastType.error,);
         _load();
       }
     } on Exception catch (_) {
@@ -83,7 +83,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
         final success = results.where((r) => r.success).length;
         setState(() => _optimizing = false);
         SysToast.show(context, '${AppLocalizations.of(context)!.success}: $success',
-            type: SysToastType.success);
+            type: SysToastType.success,);
         _load();
       }
     } on Exception catch (_) {
@@ -138,10 +138,10 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
                       children: [
                         Icon(Icons.error_outline,
                             size: 40,
-                            color: Theme.of(context).colorScheme.error),
+                            color: Theme.of(context).colorScheme.error,)
                         const SizedBox(height: 12),
                         Text('${loc.error}: $_error',
-                            style: const TextStyle(fontSize: 14)),
+                            style: const TextStyle(fontSize: 14),)
                         const SizedBox(height: 14),
                         SysButton(
                           label: loc.refresh,
@@ -186,7 +186,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
                                           child: Text(s.title,
                                               style: const TextStyle(
                                                   fontWeight: FontWeight.w600,
-                                                  fontSize: 14)),
+                                                  fontSize: 14,))
                                         ),
                                         SysBadge(
                                           label: '${loc.colPriority}: ${s.impactLevel}',
@@ -200,7 +200,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
                                             fontSize: 12,
                                             color: Theme.of(context)
                                                 .colorScheme
-                                                .onSurfaceVariant)),
+                                                .onSurfaceVariant,))
                                   ],
                                 ),
                               ),

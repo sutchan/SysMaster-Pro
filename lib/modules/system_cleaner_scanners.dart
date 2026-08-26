@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_scanners.dart v1.8.49
+// lib/modules/system_cleaner_scanners.dart v1.8.50
 
 import 'dart:async';
 import 'dart:io';
@@ -48,11 +48,11 @@ class SystemCleanerScanners {
           break;
       }
       await _logManager.logInfo(
-          'Scanned ${files.length} $type files', 'SystemCleanerScanners');
+          'Scanned ${files.length} $type files', 'SystemCleanerScanners',);
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan $type files: $e', 'SystemCleanerScanners');
+          'Failed to scan $type files: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -62,7 +62,7 @@ class SystemCleanerScanners {
     final List<JunkFile> files = [];
     try {
       // Windows临时文件路径
-      final tempPath = '${Platform.environment['WINDIR']}\Temp';
+      final tempPath = '${Platform.environment['WINDIR']}\\Temp';
       final tempDir = Directory(tempPath);
       if (tempDir.existsSync()) {
         await for (final file
@@ -76,7 +76,7 @@ class SystemCleanerScanners {
                 size: fileStat.size,
                 type: JunkType.temporaryFiles,
                 lastModified: fileStat.modified,
-              ));
+              ),);
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -87,7 +87,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan Windows temp files: $e', 'SystemCleanerScanners');
+          'Failed to scan Windows temp files: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -115,7 +115,7 @@ class SystemCleanerScanners {
                   size: fileStat.size,
                   type: JunkType.cacheFiles,
                   lastModified: fileStat.modified,
-                ));
+                ),);
               } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
@@ -127,7 +127,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan cache files: $e', 'SystemCleanerScanners');
+          'Failed to scan cache files: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -155,7 +155,7 @@ class SystemCleanerScanners {
                   size: fileStat.size,
                   type: JunkType.logFiles,
                   lastModified: fileStat.modified,
-                ));
+                ),);
               } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
@@ -167,7 +167,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan log files: $e', 'SystemCleanerScanners');
+          'Failed to scan log files: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -196,7 +196,7 @@ class SystemCleanerScanners {
                   size: fileStat.size,
                   type: JunkType.browserCache,
                   lastModified: fileStat.modified,
-                ));
+                ),);
               } on Exception catch (_) {
                 // 跳过无法访问的文件
                 continue;
@@ -208,7 +208,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan browser cache: $e', 'SystemCleanerScanners');
+          'Failed to scan browser cache: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -232,7 +232,7 @@ class SystemCleanerScanners {
                 size: fileStat.size,
                 type: JunkType.windowsUpdateTemp,
                 lastModified: fileStat.modified,
-              ));
+              ),);
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -243,7 +243,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan Windows update temp files: $e', 'SystemCleanerScanners');
+          'Failed to scan Windows update temp files: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -267,7 +267,7 @@ class SystemCleanerScanners {
                 size: fileStat.size,
                 type: JunkType.appTempFiles,
                 lastModified: fileStat.modified,
-              ));
+              ),);
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -278,7 +278,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan app temp files: $e', 'SystemCleanerScanners');
+          'Failed to scan app temp files: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -302,7 +302,7 @@ class SystemCleanerScanners {
                 size: fileStat.size,
                 type: JunkType.diagnosticLogs,
                 lastModified: fileStat.modified,
-              ));
+              ),);
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -313,7 +313,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan diagnostic logs: $e', 'SystemCleanerScanners');
+          'Failed to scan diagnostic logs: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -337,7 +337,7 @@ class SystemCleanerScanners {
                 size: fileStat.size,
                 type: JunkType.eventLogs,
                 lastModified: fileStat.modified,
-              ));
+              ),);
             } on Exception catch (_) {
               // 跳过无法访问的文件
               continue;
@@ -348,7 +348,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan event logs: $e', 'SystemCleanerScanners');
+          'Failed to scan event logs: $e', 'SystemCleanerScanners',);
       return [];
     }
   }
@@ -374,7 +374,7 @@ class SystemCleanerScanners {
                   size: fileStat.size,
                   type: JunkType.downloadCache,
                   lastModified: fileStat.modified,
-                ));
+                ),);
               }
             } on Exception catch (_) {
               // 跳过无法访问的文件
@@ -386,7 +386,7 @@ class SystemCleanerScanners {
       return files;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to scan download cache: $e', 'SystemCleanerScanners');
+          'Failed to scan download cache: $e', 'SystemCleanerScanners',);
       return [];
     }
   }

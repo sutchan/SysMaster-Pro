@@ -1,4 +1,4 @@
-// lib/screens/system_info_parts.dart v1.8.30
+// lib/screens/system_info_parts.dart v1.8.50
 // 系统信息 screen 的子卡片与信息网格部件（从 system_info_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -23,14 +23,14 @@ class SystemInfoGrid extends StatelessWidget {
                     SizedBox(
                       width: 84,
                       child: Text(e.$1,
-                          style: TextStyle(fontSize: 13, color: extra.mutedForeground)),
+                          style: TextStyle(fontSize: 13, color: extra.mutedForeground),)
                     ),
                     Expanded(
                       child: Text(e.$2, style: const TextStyle(fontSize: 13), softWrap: true),
                     ),
                   ],
                 ),
-              ))
+              ),)
           .toList(),
     );
   }
@@ -58,7 +58,7 @@ class SystemInfoHealthCard extends StatelessWidget {
           Semantics(
             identifier: 'health_score',
             child: Text('$score',
-                style: TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: color)),
+                style: TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: color),)
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -69,7 +69,7 @@ class SystemInfoHealthCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                     'CPU: ${health.cpuStatus} · 内存: ${health.memoryStatus} · 磁盘: ${health.diskStatus}',
-                    style: TextStyle(fontSize: 12, color: extra.mutedForeground)),
+                    style: TextStyle(fontSize: 12, color: extra.mutedForeground),)
               ],
             ),
           ),
@@ -181,7 +181,7 @@ class SystemInfoGpuCard extends StatelessWidget {
                       ('驱动', g.driverVersion),
                       ('温度', '${g.temperature.toStringAsFixed(1)} °C'),
                     ]),
-                  ))
+                  ),)
               .toList(),
         ),
       );
@@ -205,7 +205,7 @@ class SystemInfoDiskCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('${d.driveLetter}  ${d.name}',
-                          style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
+                          style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface),)
                       const SizedBox(height: 4),
                       SystemInfoGrid([
                         ('文件系统', d.fileSystem),
@@ -215,7 +215,7 @@ class SystemInfoDiskCard extends StatelessWidget {
                       ]),
                     ],
                   ),
-                ))
+                ),)
             .toList(),
       ),
     );
@@ -240,7 +240,7 @@ class SystemInfoNetworkCard extends StatelessWidget {
                       ('MAC', a.macAddress),
                       ('状态', a.status),
                     ]),
-                  ))
+                  ),)
               .toList(),
         ),
       );

@@ -1,4 +1,4 @@
-// lib/screens/disk_management_screen.dart v1.8.49 (shadcn/ui)
+// lib/screens/disk_management_screen.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/models/disk_info.dart';
@@ -96,7 +96,7 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
   }
 
   Widget _buildDiskCard(
-      DiskInfo disk, AppLocalizations loc, BuildContext context) {
+      DiskInfo disk, AppLocalizations loc, BuildContext context,) {
     final percent = disk.usagePercent;
     final color = _usageColor(context, percent);
     return SysCard(
@@ -112,7 +112,7 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
                 child: Text(
                   '${disk.driveLetter} · ${disk.name}',
                   style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 14),
+                      fontWeight: FontWeight.w600, fontSize: 14,)
                 ),
               ),
               SysBadge(
@@ -161,10 +161,10 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.error_outline,
-                size: 40, color: Theme.of(context).colorScheme.error),
+                size: 40, color: Theme.of(context).colorScheme.error,)
             const SizedBox(height: 12),
             Text('${loc.error}: ${_error ?? ''}',
-                style: const TextStyle(fontSize: 14)),
+                style: const TextStyle(fontSize: 14),)
             const SizedBox(height: 14),
             SysButton(
               label: loc.refresh,

@@ -1,4 +1,4 @@
-// lib/modules/system_overview_query.dart v1.8.48
+// lib/modules/system_overview_query.dart v1.8.50
 // 系统概览查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -15,7 +15,7 @@ Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
     final uptimeOutput = uptimeResult.stdout.toString();
     String uptime = '0h 0m';
     final uptimeRegex = RegExp(
-        r'System Up Time:\s+([\d]+) Days,\s+([\d]+) Hours,\s+([\d]+) Minutes,\s+([\d]+) Seconds');
+        r'System Up Time:\s+([\d]+) Days,\s+([\d]+) Hours,\s+([\d]+) Minutes,\s+([\d]+) Seconds',);
     final uptimeMatch = uptimeRegex.firstMatch(uptimeOutput);
     if (uptimeMatch != null) {
       final days = int.parse(uptimeMatch.group(1)!);
@@ -31,7 +31,7 @@ Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
     final username = usernameResult.stdout.toString().trim().split('\\').last;
     final batteryResult = await CommandExecutor.run(
         'wmic', ['path', 'Win32_Battery', 'get', 'DeviceID', '/format:list'],
-        runInShell: false);
+        runInShell: false,);
     final isLaptop = batteryResult.stdout.toString().contains('DeviceID');
     return SystemOverview(
       osName: osInfo.name,

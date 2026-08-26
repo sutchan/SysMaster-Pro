@@ -1,4 +1,4 @@
-// lib/models/optimization_result.dart v1.6.3
+// lib/models/optimization_result.dart v1.8.50
 // 系统优化结果与网络相关模型（从 system_optimization.dart 抽离）。
 
 // 优化建议模型
@@ -225,7 +225,7 @@ class NetworkInfo {
       score: json['score'] as int,
       adapters: (json['adapters'] as List)
           .map((adapter) =>
-              NetworkAdapter.fromJson(adapter as Map<String, dynamic>))
+              NetworkAdapter.fromJson(adapter as Map<String, dynamic>),)
           .toList(),
     );
   }

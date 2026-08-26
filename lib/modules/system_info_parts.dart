@@ -1,4 +1,4 @@
-// lib/modules/system_info_parts.dart v1.8.49
+// lib/modules/system_info_parts.dart v1.8.50
 // 系统信息监控的纯函数与解析/评估逻辑抽离模块。
 // 仅被 system_info_monitor.dart 内部使用，无对外公开 API 变更。
 import 'package:sysmaster_pro/utils/command_executor.dart';
@@ -141,7 +141,7 @@ String evaluateDiskStatus(Map<String, double> diskUsage) {
 
 // 计算综合性能评分（0-100）。
 int calculatePerformanceScore(double cpuUsage, double memoryUsage,
-    Map<String, double> diskUsage, double cpuTemperature) {
+    Map<String, double> diskUsage, double cpuTemperature,) {
   final cpuScore = 100 - cpuUsage;
   final memoryScore = 100 - memoryUsage;
   double diskScore = 100.0;
@@ -163,7 +163,7 @@ int calculatePerformanceScore(double cpuUsage, double memoryUsage,
 
 // 根据各项状态生成健康建议。
 List<String> generateHealthSuggestions(
-    String cpuStatus, String memoryStatus, String diskStatus) {
+    String cpuStatus, String memoryStatus, String diskStatus,) {
   final suggestions = <String>[];
   if (cpuStatus == 'high') {
     suggestions.add('CPU使用率过高，建议关闭不需要的程序或考虑升级CPU');
@@ -209,7 +209,7 @@ String inferGpuManufacturer(String model) {
 
 // 获取组件温度（cpu/gpu/motherboard/hdd）。
 Future<double> getComponentTemperature(
-    String component, LogManagerErrorSink logError) async {
+    String component, LogManagerErrorSink logError,) async {
   try {
     switch (component.toLowerCase()) {
       case 'cpu':
@@ -219,7 +219,7 @@ Future<double> getComponentTemperature(
         try {
           final gpuResult = await CommandExecutor.run('nvidia-smi',
               ['--query-gpu=temperature.gpu', '--format=csv,noheader,nounits'],
-              runInShell: false);
+              runInShell: false,);
           if (gpuResult.exitCode == 0) {
             final tempStr = gpuResult.stdout.toString().trim();
             return double.tryParse(tempStr) ?? 0.0;
@@ -238,7 +238,7 @@ Future<double> getComponentTemperature(
             'get',
             'CurrentReading',
             '/format:list'
-          ], runInShell: false);
+          ,] runInShell: false,);
           final moboOutput = moboResult.stdout.toString();
           for (final line in moboOutput.split('\n')) {
             if (line.startsWith('CurrentReading')) {

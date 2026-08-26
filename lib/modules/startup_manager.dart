@@ -1,4 +1,4 @@
-// lib/modules/startup_manager.dart v1.8.49
+// lib/modules/startup_manager.dart v1.8.50
 import 'dart:async';
 import 'dart:io';
 import 'package:sysmaster_pro/models/system_optimization.dart' as sys_opt;
@@ -21,9 +21,9 @@ class StartupManager implements StartupManagerPort {
   // Initialize the startup manager
   Future<void> initialize() async {
     await _logManager.logInfo(
-        'Initializing startup manager...', 'StartupManager');
+        'Initializing startup manager...', 'StartupManager',);
     await _logManager.logInfo(
-        'Startup manager initialized successfully', 'StartupManager');
+        'Startup manager initialized successfully', 'StartupManager',);
   }
 
   // Get all startup items
@@ -41,7 +41,7 @@ class StartupManager implements StartupManagerPort {
           'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
           '/v',
           '*'
-        ],
+        ,]
         runInShell: false,
       );
       if (result1.exitCode == 0) {
@@ -59,7 +59,7 @@ class StartupManager implements StartupManagerPort {
           'HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
           '/v',
           '*'
-        ],
+        ,]
         runInShell: false,
       );
       if (result2.exitCode == 0) {
@@ -70,18 +70,18 @@ class StartupManager implements StartupManagerPort {
         }
       }
       await _logManager.logInfo(
-          'Found ${startupItems.length} startup items', 'StartupManager');
+          'Found ${startupItems.length} startup items', 'StartupManager',);
       return startupItems;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get startup items: $e', 'StartupManager');
+          'Failed to get startup items: $e', 'StartupManager',);
       return [];
     }
   }
 
   // Parse startup items from registry output
   List<sys_opt.StartupApp> _parseStartupItems(
-      String output, String registryHive) {
+      String output, String registryHive,) {
     final List<sys_opt.StartupApp> items = [];
     final lines = output.split('\n');
     for (final line in lines) {
@@ -111,13 +111,13 @@ class StartupManager implements StartupManagerPort {
   @override
   Future<bool> enableStartupItem(String itemId) async {
     await _logManager.logInfo(
-        'Enabling startup item: $itemId', 'StartupManager');
+        'Enabling startup item: $itemId', 'StartupManager',);
     try {
       // 解析 itemId（格式：hive\name）
       final parts = itemId.split('\\');
       if (parts.length != 2) {
         await _logManager.logError(
-            'Invalid itemId format: $itemId', 'StartupManager');
+            'Invalid itemId format: $itemId', 'StartupManager',);
         return false;
       }
       final registryHive = parts[0];
@@ -127,7 +127,7 @@ class StartupManager implements StartupManagerPort {
       final path = _disabledPaths[itemId] ?? _itemPaths[itemId];
       if (path == null || path.isEmpty) {
         await _logManager.logError(
-            'Unknown startup item path: $itemId', 'StartupManager');
+            'Unknown startup item path: $itemId', 'StartupManager',);
         return false;
       }
 
@@ -145,22 +145,22 @@ class StartupManager implements StartupManagerPort {
           '/d',
           path,
           '/f'
-        ],
+        ,]
         runInShell: false,
       );
       if (result.exitCode == 0) {
         _itemPaths[itemId] = path;
         _disabledPaths.remove(itemId);
         await _logManager.logInfo(
-            'Startup item enabled: $itemId', 'StartupManager');
+            'Startup item enabled: $itemId', 'StartupManager',);
         return true;
       }
       await _logManager.logError(
-          'Failed to enable startup item: ${result.stderr}', 'StartupManager');
+          'Failed to enable startup item: ${result.stderr}', 'StartupManager',);
       return false;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to enable startup item: $e', 'StartupManager');
+          'Failed to enable startup item: $e', 'StartupManager',);
       return false;
     }
   }
@@ -169,13 +169,13 @@ class StartupManager implements StartupManagerPort {
   @override
   Future<bool> disableStartupItem(String itemId) async {
     await _logManager.logInfo(
-        'Disabling startup item: $itemId', 'StartupManager');
+        'Disabling startup item: $itemId', 'StartupManager',);
     try {
       // Parse the itemId to get registry hive and value name
       final parts = itemId.split('\\');
       if (parts.length != 2) {
         await _logManager.logError(
-            'Invalid itemId format: $itemId', 'StartupManager');
+            'Invalid itemId format: $itemId', 'StartupManager',);
         return false;
       }
       final registryHive = parts[0];
@@ -196,15 +196,15 @@ class StartupManager implements StartupManagerPort {
       );
       if (result.exitCode == 0) {
         await _logManager.logInfo(
-            'Startup item disabled: $itemId', 'StartupManager');
+            'Startup item disabled: $itemId', 'StartupManager',);
         return true;
       }
       await _logManager.logError(
-          'Failed to disable startup item: ${result.stderr}', 'StartupManager');
+          'Failed to disable startup item: ${result.stderr}', 'StartupManager',);
       return false;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to disable startup item: $e', 'StartupManager');
+          'Failed to disable startup item: $e', 'StartupManager',);
       return false;
     }
   }
@@ -218,7 +218,7 @@ class StartupManager implements StartupManagerPort {
   // Add a new startup item
   Future<bool> addStartupItem(sys_opt.StartupApp item) async {
     await _logManager.logInfo(
-        'Adding startup item: ${item.name}', 'StartupManager');
+        'Adding startup item: ${item.name}', 'StartupManager',);
     try {
       // Add startup item to registry
       final result = await CommandExecutor.run(
@@ -233,20 +233,20 @@ class StartupManager implements StartupManagerPort {
           '/d',
           item.path,
           '/f'
-        ],
+        ,]
         runInShell: false,
       );
       if (result.exitCode == 0) {
         await _logManager.logInfo(
-            'Startup item added: ${item.name}', 'StartupManager');
+            'Startup item added: ${item.name}', 'StartupManager',);
         return true;
       }
       await _logManager.logError(
-          'Failed to add startup item: ${result.stderr}', 'StartupManager');
+          'Failed to add startup item: ${result.stderr}', 'StartupManager',);
       return false;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to add startup item: $e', 'StartupManager');
+          'Failed to add startup item: $e', 'StartupManager',);
       return false;
     }
   }
@@ -254,7 +254,7 @@ class StartupManager implements StartupManagerPort {
   // Get startup impact analysis
   Future<List<StartupImpactAnalysis>> getStartupImpactAnalysis() async {
     await _logManager.logInfo(
-        'Getting startup impact analysis...', 'StartupManager');
+        'Getting startup impact analysis...', 'StartupManager',);
     try {
       // Get startup items first
       final startupItems = await getStartupItems();
@@ -276,12 +276,12 @@ class StartupManager implements StartupManagerPort {
           name: item.name,
           estimatedDelayMs: estimatedDelayMs,
           recommendation: recommendation,
-        ));
+        ),);
       }
       return impactAnalysis;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get startup impact analysis: $e', 'StartupManager');
+          'Failed to get startup impact analysis: $e', 'StartupManager',);
       return [];
     }
   }
@@ -304,7 +304,7 @@ class StartupManager implements StartupManagerPort {
   // Get startup time statistics
   Future<StartupTimeStats> getStartupTimeStats() async {
     await _logManager.logInfo(
-        'Getting startup time statistics...', 'StartupManager');
+        'Getting startup time statistics...', 'StartupManager',);
     try {
       // Use Windows Event Log to get boot time information
       final result = await CommandExecutor.run(
@@ -327,9 +327,9 @@ class StartupManager implements StartupManagerPort {
             startTime:
                 const Duration(seconds: 5), // Estimated start time after boot
             endTime: Duration(
-                seconds: 5 + (estimatedDelay ~/ 1000)), // Estimated end time
+                seconds: 5 + (estimatedDelay ~/ 1000),) // Estimated end time
             duration: Duration(milliseconds: estimatedDelay),
-          ));
+          ),);
         }
         return StartupTimeStats(
           totalStartupTime:
@@ -347,7 +347,7 @@ class StartupManager implements StartupManagerPort {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get startup time statistics: $e', 'StartupManager');
+          'Failed to get startup time statistics: $e', 'StartupManager',);
       return StartupTimeStats(
         totalStartupTime: const Duration(seconds: 30),
         criticalPathTime: const Duration(seconds: 20),
@@ -360,7 +360,7 @@ class StartupManager implements StartupManagerPort {
   Future<void> close() async {
     await _logManager.logInfo('Closing startup manager...', 'StartupManager');
     await _logManager.logInfo(
-        'Startup manager closed successfully', 'StartupManager');
+        'Startup manager closed successfully', 'StartupManager',);
   }
 }
 

@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_analyzer.dart v1.8.49
+// lib/services/file/c_drive_analyzer.dart v1.8.50
 
 import 'dart:async';
 import 'dart:io';
@@ -41,7 +41,7 @@ class CDriveAnalyzer {
                     size: stat.size,
                     modifiedTime: stat.modified,
                     fileType: fileType,
-                  ));
+                  ),);
                 }
               } on Exception catch (_) {
                 continue;
@@ -94,7 +94,7 @@ class CDriveAnalyzer {
                       size: stat.size,
                       modifiedTime: stat.modified,
                       fileType: fileType,
-                    ));
+                    ),);
                   }
                 }
               } on Exception catch (_) {
@@ -113,7 +113,7 @@ class CDriveAnalyzer {
             hash: hash,
             size: totalSize,
             files: entry.value,
-          ));
+          ),);
         }
       }
       

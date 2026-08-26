@@ -1,4 +1,4 @@
-// lib/screens/performance_optimizer_screen.dart v1.8.16
+// lib/screens/performance_optimizer_screen.dart v1.8.50
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -126,10 +126,10 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
                   const CircularProgressIndicator(strokeWidth: 2),
                 ] else if (state.optimizationComplete) ...[
                   Icon(Icons.check_circle,
-                      color: Theme.of(context).extension<ExtraTokens>()!.success),
+                      color: Theme.of(context).extension<ExtraTokens>()!.success,)
                 ] else ...[
                   Icon(Icons.info_outline,
-                      color: Theme.of(context).extension<ExtraTokens>()!.info),
+                      color: Theme.of(context).extension<ExtraTokens>()!.info,)
                 ],
               ],
             ),
@@ -438,7 +438,7 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
 
   // 构建优化建议列表
   Widget _buildOptimizationSuggestions(
-      PerformanceOptimizerState state, PerformanceOptimizerProvider provider) {
+      PerformanceOptimizerState state, PerformanceOptimizerProvider provider,) {
     if (state.optimizationSuggestions.isEmpty) {
       return const Center(child: SysCard(child: Text('无优化建议')));
     }
@@ -535,7 +535,7 @@ class _PerformanceOptimizerScreenState extends State<PerformanceOptimizerScreen>
             Text('状态: ${result.success ? '成功' : '失败'}'),
             ...[
               Text(
-                  '释放内存: ${(result.memoryCleanupResult.freedMemory / 1024 / 1024).toStringAsFixed(1)} MB'),
+                  '释放内存: ${(result.memoryCleanupResult.freedMemory / 1024 / 1024).toStringAsFixed(1)} MB',)
             ],
             Text('优化启动项: ${result.startupItemsOptimized} 个'),
             Text('优化视觉效果: ${result.visualEffectsOptimized ? '是' : '否'}'),

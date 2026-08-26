@@ -1,4 +1,4 @@
-// lib/modules/disk_space_analyzer.dart v1.8.48
+// lib/modules/disk_space_analyzer.dart v1.8.50
 import 'dart:async';
 import 'dart:io';
 import 'package:sysmaster_pro/models/disk_info.dart';
@@ -16,15 +16,15 @@ class DiskSpaceAnalyzer {
   // Initialize the disk space analyzer
   Future<void> initialize() async {
     await _logManager.logInfo(
-        'Initializing disk space analyzer...', 'DiskSpaceAnalyzer');
+        'Initializing disk space analyzer...', 'DiskSpaceAnalyzer',);
     await _logManager.logInfo(
-        'Disk space analyzer initialized successfully', 'DiskSpaceAnalyzer');
+        'Disk space analyzer initialized successfully', 'DiskSpaceAnalyzer',);
   }
 
   // Get disk information for all drives
   Future<List<DiskInfo>> getDiskInfo({bool simulate = false}) async {
     await _logManager.logInfo(
-        'Getting disk information...', 'DiskSpaceAnalyzer');
+        'Getting disk information...', 'DiskSpaceAnalyzer',);
 
     if (simulate) {
       // 模拟返回磁盘列表
@@ -58,7 +58,7 @@ class DiskSpaceAnalyzer {
           'get',
           'DeviceID,Size,FreeSpace,FileSystem,VolumeName',
           '/format:list'
-        ],
+        ,]
         timeout: Duration(seconds: 10),
         runInShell: false,
       );
@@ -87,24 +87,24 @@ class DiskSpaceAnalyzer {
             totalSize: size,
             usedSize: usedSpace,
             freeSize: freeSpace,
-          ));
+          ),);
         }
       }
       await _logManager.logInfo(
-          'Found ${disks.length} disks', 'DiskSpaceAnalyzer');
+          'Found ${disks.length} disks', 'DiskSpaceAnalyzer',);
       return disks;
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to get disk information: $e', 'DiskSpaceAnalyzer', st);
+          'Failed to get disk information: $e', 'DiskSpaceAnalyzer', st,);
       return [];
     }
   }
 
   // Get large files on a specific drive
   Future<List<LargeFile>> getLargeFiles(String driveLetter,
-      {int minSizeBytes = 100000000}) async {
+      {int minSizeBytes = 100000000,}) async {
     await _logManager.logInfo(
-        'Getting large files on $driveLetter...', 'DiskSpaceAnalyzer');
+        'Getting large files on $driveLetter...', 'DiskSpaceAnalyzer',);
     try {
       // This is a simplified implementation
       // In a real application, you would recursively scan the drive for large files
@@ -126,7 +126,7 @@ class DiskSpaceAnalyzer {
       ];
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get large files: $e', 'DiskSpaceAnalyzer');
+          'Failed to get large files: $e', 'DiskSpaceAnalyzer',);
       return [];
     }
   }
@@ -134,7 +134,7 @@ class DiskSpaceAnalyzer {
   // Get directory size information
   Future<DirectorySizeInfo> getDirectorySize(String path) async {
     await _logManager.logInfo(
-        'Getting directory size for $path...', 'DiskSpaceAnalyzer');
+        'Getting directory size for $path...', 'DiskSpaceAnalyzer',);
     try {
       // This is a simplified implementation
       // In a real application, you would recursively calculate directory size
@@ -165,7 +165,7 @@ class DiskSpaceAnalyzer {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get directory size: $e', 'DiskSpaceAnalyzer');
+          'Failed to get directory size: $e', 'DiskSpaceAnalyzer',);
       return DirectorySizeInfo(
         path: path,
         name: path.split('\\').last,
@@ -180,7 +180,7 @@ class DiskSpaceAnalyzer {
   // Get duplicate files
   Future<List<DuplicateFileGroup>> getDuplicateFiles(String driveLetter) async {
     await _logManager.logInfo(
-        'Getting duplicate files on $driveLetter...', 'DiskSpaceAnalyzer');
+        'Getting duplicate files on $driveLetter...', 'DiskSpaceAnalyzer',);
     try {
       // This is a simplified implementation
       // In a real application, you would scan for duplicate files based on content hash
@@ -206,17 +206,17 @@ class DiskSpaceAnalyzer {
       ];
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer');
+          'Failed to get duplicate files: $e', 'DiskSpaceAnalyzer',);
       return [];
     }
   }
 
   // Get file type distribution
   Future<List<FileTypeDistribution>> getFileTypeDistribution(
-      String driveLetter) async {
+      String driveLetter,) async {
     await _logManager.logInfo(
         'Getting file type distribution on $driveLetter...',
-        'DiskSpaceAnalyzer');
+        'DiskSpaceAnalyzer',);
     try {
       // This is a simplified implementation
       // In a real application, you would scan files and categorize by type
@@ -245,7 +245,7 @@ class DiskSpaceAnalyzer {
       ];
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer');
+          'Failed to get file type distribution: $e', 'DiskSpaceAnalyzer',);
       return [];
     }
   }
@@ -256,7 +256,7 @@ class DiskSpaceAnalyzer {
     await _logManager.logInfo('Deleting file: $filePath', 'DiskSpaceAnalyzer');
     if (!PathValidator.isPathSafe(filePath)) {
       await _logManager.logWarning(
-          '拒绝删除不安全的路径: $filePath', 'DiskSpaceAnalyzer');
+          '拒绝删除不安全的路径: $filePath', 'DiskSpaceAnalyzer',);
       return false;
     }
     try {
@@ -265,21 +265,21 @@ class DiskSpaceAnalyzer {
         final moved = await CommandExecutor.sendToRecycleBin(filePath);
         if (moved) {
           await _logManager.logInfo(
-              'File moved to recycle bin', 'DiskSpaceAnalyzer');
+              'File moved to recycle bin', 'DiskSpaceAnalyzer',);
           return true;
         } else {
           await _logManager.logWarning(
-              'Failed to move file to recycle bin: $filePath', 'DiskSpaceAnalyzer');
+              'Failed to move file to recycle bin: $filePath', 'DiskSpaceAnalyzer',);
           return false;
         }
       } else {
         await _logManager.logInfo(
-            'File not found: $filePath', 'DiskSpaceAnalyzer');
+            'File not found: $filePath', 'DiskSpaceAnalyzer',);
         return false;
       }
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to delete file: $e', 'DiskSpaceAnalyzer');
+          'Failed to delete file: $e', 'DiskSpaceAnalyzer',);
       return false;
     }
   }
@@ -288,10 +288,10 @@ class DiskSpaceAnalyzer {
   // 安全加固：删除前校验路径安全（拒绝相对路径/.. /~），防止误删系统关键目录。
   Future<bool> deleteDirectory(String directoryPath) async {
     await _logManager.logInfo(
-        'Deleting directory: $directoryPath', 'DiskSpaceAnalyzer');
+        'Deleting directory: $directoryPath', 'DiskSpaceAnalyzer',);
     if (!PathValidator.isPathSafe(directoryPath)) {
       await _logManager.logWarning(
-          '拒绝删除不安全的目录: $directoryPath', 'DiskSpaceAnalyzer');
+          '拒绝删除不安全的目录: $directoryPath', 'DiskSpaceAnalyzer',);
       return false;
     }
     try {
@@ -300,22 +300,22 @@ class DiskSpaceAnalyzer {
         final moved = await CommandExecutor.sendToRecycleBin(directoryPath);
         if (moved) {
           await _logManager.logInfo(
-              'Directory moved to recycle bin', 'DiskSpaceAnalyzer');
+              'Directory moved to recycle bin', 'DiskSpaceAnalyzer',);
           return true;
         } else {
           await _logManager.logWarning(
               'Failed to move directory to recycle bin: $directoryPath',
-              'DiskSpaceAnalyzer');
+              'DiskSpaceAnalyzer',);
           return false;
         }
       } else {
         await _logManager.logInfo(
-            'Directory not found: $directoryPath', 'DiskSpaceAnalyzer');
+            'Directory not found: $directoryPath', 'DiskSpaceAnalyzer',);
         return false;
       }
     } on Exception catch (e) {
       await _logManager.logError(
-          'Failed to delete directory: $e', 'DiskSpaceAnalyzer');
+          'Failed to delete directory: $e', 'DiskSpaceAnalyzer',);
       return false;
     }
   }
@@ -323,8 +323,8 @@ class DiskSpaceAnalyzer {
   // Close the disk space analyzer
   Future<void> close() async {
     await _logManager.logInfo(
-        'Closing disk space analyzer...', 'DiskSpaceAnalyzer');
+        'Closing disk space analyzer...', 'DiskSpaceAnalyzer',);
     await _logManager.logInfo(
-        'Disk space analyzer closed successfully', 'DiskSpaceAnalyzer');
+        'Disk space analyzer closed successfully', 'DiskSpaceAnalyzer',);
   }
 }

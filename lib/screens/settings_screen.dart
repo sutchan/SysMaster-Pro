@@ -1,4 +1,4 @@
-// lib/screens/settings_screen.dart v1.8.47
+// lib/screens/settings_screen.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -322,7 +322,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _saveNavigation() {
     _settingsProvider.updateSettings(_currentSettings);
     SysToast.show(context, 'Navigation settings saved',
-        type: SysToastType.success);
+        type: SysToastType.success,);
   }
 
   void _resetNavigation() {
@@ -355,7 +355,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _saveAppearance() {
     _settingsProvider.updateSettings(_currentSettings);
     SysToast.show(context, 'Appearance settings saved',
-        type: SysToastType.success);
+        type: SysToastType.success,);
   }
 
   void _resetAppearance() {
@@ -390,7 +390,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _saveBehavior() {
     _settingsProvider.updateSettings(_currentSettings);
     SysToast.show(context, 'Behavior settings saved',
-        type: SysToastType.success);
+        type: SysToastType.success,);
   }
 
   void _resetBehavior() {
@@ -427,7 +427,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _savePerformance() {
     _settingsProvider.updateSettings(_currentSettings);
     SysToast.show(context, 'Performance settings saved',
-        type: SysToastType.success);
+        type: SysToastType.success,);
   }
 
   void _resetPerformance() {
@@ -462,7 +462,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _saveNotifications() {
     _settingsProvider.updateSettings(_currentSettings);
     SysToast.show(context, 'Notification settings saved',
-        type: SysToastType.success);
+        type: SysToastType.success,);
   }
 
   void _resetNotifications() {
@@ -498,7 +498,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _saveLogging() {
     _settingsProvider.updateSettings(_currentSettings);
     SysToast.show(context, 'Logging settings saved',
-        type: SysToastType.success);
+        type: SysToastType.success,);
   }
 
   void _resetLogging() {
@@ -535,7 +535,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _saveAdvanced() {
     _settingsProvider.updateSettings(_currentSettings);
     SysToast.show(context, 'Advanced settings saved',
-        type: SysToastType.success);
+        type: SysToastType.success,);
   }
 
   void _resetAdvanced() {

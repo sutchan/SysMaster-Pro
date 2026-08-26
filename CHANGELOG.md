@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.50] - 2026-08-26
+
+### 修复 (fix)
+- 清零 454 处 `flutter analyze` info 级 lint（CI 严格模式计为失败 exit code 1）
+  - `require_trailing_commas`：387 处多行参数列表/集合/类字段补尾逗号（嵌套 cast 场景将误置 `)` 后的逗号移到 `)` 前，确保合法尾逗号）
+  - `unnecessary_string_escapes`：47 处 Windows 路径分隔符 `\` 改为字面 `\\`，PowerShell 字符串内不必要的 `\"` 转义删反斜杠
+  - `annotate_overrides`：17 处覆写父类方法/字段补 `@override` 注解
+  - `unnecessary_import`：1 处 `side_navigation.dart` 冗余 `app_settings.dart` 导入删除
+  - `sort_pub_dependencies`：2 处 `pubspec.yaml` 依赖块按字母序重排
+- 同步 51 个被改文件头注释与徽章版本至 v1.8.50
+
 ## [1.8.49] - 2026-08-26
 
 ### 修复 (fix)

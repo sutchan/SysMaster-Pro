@@ -1,4 +1,4 @@
-// lib/modules/gpu_network_fetcher.dart v1.8.48
+// lib/modules/gpu_network_fetcher.dart v1.8.50
 // GPU 与网络性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
 import 'package:sysmaster_pro/models/performance_data.dart';
@@ -19,7 +19,7 @@ Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async 
       [
         '-Command',
         'Get-WmiObject -Class Win32_VideoController | Select-Object -First 1 | Format-List AdapterRAM, CurrentRefreshRate'
-      ],
+      ,]
       runInShell: false,
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
@@ -57,7 +57,7 @@ Future<NetworkPerformanceData> fetchNetworkPerformanceData(PerfLogError logError
         '1',
         r'"\Network Interface(*)\Bytes Received/sec"',
         r'"\Network Interface(*)\Bytes Sent/sec"'
-      ],
+      ,]
       runInShell: false,
     );
     if (result.exitCode == 0) {

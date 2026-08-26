@@ -1,4 +1,4 @@
-// lib/modules/network_monitor.dart v1.8.49
+// lib/modules/network_monitor.dart v1.8.50
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -27,7 +27,7 @@ class NetworkMonitorService {
         [
           '-Command',
           r'Get-NetAdapterStatistics | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
-        ],
+        ,]
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
       );
@@ -59,7 +59,7 @@ class NetworkMonitorService {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting network speed: $e', 'NetworkMonitorService');
+          'Error getting network speed: $e', 'NetworkMonitorService',);
       return NetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
@@ -95,7 +95,7 @@ class NetworkMonitorService {
         [
           '-Command',
           r'Get-NetAdapterStatistics | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, ReceivedBytes, SentBytes | ConvertTo-Json'
-        ],
+        ,]
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
       );
@@ -132,7 +132,7 @@ class NetworkMonitorService {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting network traffic: $e', 'NetworkMonitorService');
+          'Error getting network traffic: $e', 'NetworkMonitorService',);
       return NetworkTraffic(
         totalTraffic: 0,
         uploadTraffic: 0,
@@ -210,12 +210,12 @@ class NetworkMonitorService {
           connectTime: DateTime.now(),
           bytesReceived: 0,
           bytesSent: 0,
-        ));
+        ),);
       }
       return connections;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting network connections: $e', 'NetworkMonitorService');
+          'Error getting network connections: $e', 'NetworkMonitorService',);
       return [];
     }
   }
@@ -248,7 +248,7 @@ class NetworkMonitorService {
       return result.exitCode == 0;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error closing connection: $e', 'NetworkMonitorService');
+          'Error closing connection: $e', 'NetworkMonitorService',);
       return false;
     }
   }
@@ -262,7 +262,7 @@ class NetworkMonitorService {
         [
           '-Command',
           r'Get-NetAdapter | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, InterfaceType | ConvertTo-Json'
-        ],
+        ,]
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
       );
@@ -285,7 +285,7 @@ class NetworkMonitorService {
             [
               '-Command',
               'Get-NetIPAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { \$_.AddressFamily -eq "IPv4" } | Select-Object IPAddress, PrefixLength | ConvertTo-Json'
-            ],
+            ,]
             stdoutEncoding: utf8,
           );
           final dnsResult = await CommandExecutor.run(
@@ -293,7 +293,7 @@ class NetworkMonitorService {
             [
               '-Command',
               'Get-DnsClientServerAddress -InterfaceIndex ${adapter["ifIndex"]} | Where-Object { \$_.AddressFamily -eq "IPv4" } | Select-Object ServerAddresses | ConvertTo-Json'
-            ],
+            ,]
             stdoutEncoding: utf8,
           );
           List<String> ipAddresses = [];
@@ -328,15 +328,15 @@ class NetworkMonitorService {
             isEnabled: adapter['Status'] == 'Up',
             connectionState: adapter['Status'] as String,
             speed: int.parse(
-                (adapter['LinkSpeed'] as String).replaceAll(' Mbps', '')),
+                (adapter['LinkSpeed'] as String).replaceAll(' Mbps', ''),)
             type: _getInterfaceType(adapter['InterfaceType'] as int),
-          ));
+          ),);
         }
       }
       return adapters;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting network adapters: $e', 'NetworkMonitorService');
+          'Error getting network adapters: $e', 'NetworkMonitorService',);
       return [];
     }
   }
@@ -352,21 +352,21 @@ class NetworkMonitorService {
           enabled
               ? 'Enable-NetAdapter -Name "$adapterId" -Confirm:\$false'
               : 'Disable-NetAdapter -Name "$adapterId" -Confirm:\$false'
-        ],
+        ,]
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
       );
       return result.exitCode == 0;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error setting adapter enabled: $e', 'NetworkMonitorService');
+          'Error setting adapter enabled: $e', 'NetworkMonitorService',);
       return false;
     }
   }
 
   // 扫描端口
   Future<List<PortInfo>> scanPorts(
-      String ipAddress, int startPort, int endPort, ScanType type) async {
+      String ipAddress, int startPort, int endPort, ScanType type,) async {
     final ports = <PortInfo>[];
     // 根据扫描类型调整端口范围
     int scanStartPort = startPort;
@@ -384,7 +384,7 @@ class NetworkMonitorService {
     for (int port = scanStartPort; port <= scanEndPort; port++) {
       try {
         final socket = await Socket.connect(ipAddress, port,
-            timeout: const Duration(milliseconds: 500));
+            timeout: const Duration(milliseconds: 500),);
         socket.close();
         ports.add(PortInfo(
           ipAddress: ipAddress,
@@ -393,7 +393,7 @@ class NetworkMonitorService {
           serviceName: _getServiceName(port),
           protocol: 'TCP',
           responseTime: 0,
-        ));
+        ),);
       } on Exception catch (_) {
         // 端口关闭，捕获错误
       }
@@ -459,12 +459,12 @@ class NetworkMonitorService {
           processId: processId,
           processName: processName,
           occupyTime: DateTime.now(),
-        ));
+        ),);
       }
       return occupancies;
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error getting port occupancies: $e', 'NetworkMonitorService');
+          'Error getting port occupancies: $e', 'NetworkMonitorService',);
       return [];
     }
   }
@@ -541,7 +541,7 @@ class NetworkMonitorService {
       );
     } on Exception catch (e) {
       await _logManager.logError(
-          'Error pinging host: $e', 'NetworkMonitorService');
+          'Error pinging host: $e', 'NetworkMonitorService',);
       return PingResult(
         host: host,
         successRate: 0,
@@ -592,7 +592,7 @@ class NetworkMonitorService {
       (mask >> 16) & 0xFF,
       (mask >> 8) & 0xFF,
       mask & 0xFF
-    ].join('.');
+    ,].join('.');
   }
 
   // 辅助方法：根据接口类型获取描述

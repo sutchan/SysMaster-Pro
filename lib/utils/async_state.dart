@@ -1,4 +1,4 @@
-// lib/utils/async_state.dart v1.0.0
+// lib/utils/async_state.dart v1.8.50
 //
 // 通用异步状态封装。
 // 代码审查标准 §5：用密封类（sealed）替代散落的布尔标志
@@ -44,7 +44,8 @@ final class _Loading<T> extends AsyncState<T> {
 
 final class _Data<T> extends AsyncState<T> {
   const _Data(this.data);
-  final T data;
+  @override
+  final T data,;
 }
 
 final class _Error<T> extends AsyncState<T> {

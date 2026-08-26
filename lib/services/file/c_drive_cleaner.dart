@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_cleaner.dart v1.8.46
+// lib/services/file/c_drive_cleaner.dart v1.8.50
 
 import 'dart:async';
 import 'dart:io';
@@ -20,7 +20,7 @@ class CDriveCleaner {
   // 清理C盘文件
   Future<CleanupResult> cleanCDriveFiles(CDriveCleanResult result) async {
     await _logManager.logInfo(
-        'Starting C drive cleanup', 'CDriveCleaner');
+        'Starting C drive cleanup', 'CDriveCleaner',);
     final startTime = DateTime.now();
     int cleanedCount = 0;
     int cleanedSize = 0;
@@ -128,7 +128,7 @@ class CDriveCleaner {
 
       await _logManager.logInfo(
           'C drive cleanup completed: $cleanedCount files, ${cleanedSize ~/ (1024 * 1024)} MB',
-          'CDriveCleaner');
+          'CDriveCleaner',);
 
       return CleanupResult(
         fileCount: cleanedCount,
@@ -142,7 +142,7 @@ class CDriveCleaner {
       );
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to clean C drive: $e', 'CDriveCleaner', st);
+          'Failed to clean C drive: $e', 'CDriveCleaner', st,);
       return CleanupResult(
         fileCount: cleanedCount,
         freedSpace: cleanedSize,
@@ -170,7 +170,7 @@ class CDriveCleaner {
 
       if (result.exitCode == 0) {
         await _logManager.logInfo(
-            'Recycle bin cleaned successfully', 'CDriveCleaner');
+            'Recycle bin cleaned successfully', 'CDriveCleaner',);
         return CleanupResult(
           fileCount: 0,
           freedSpace: 0,
@@ -183,7 +183,7 @@ class CDriveCleaner {
         );
       } else {
         await _logManager.logError(
-            'Failed to clean recycle bin: ${result.stderr}', 'CDriveCleaner');
+            'Failed to clean recycle bin: ${result.stderr}', 'CDriveCleaner',);
         return CleanupResult(
           fileCount: 0,
           freedSpace: 0,
@@ -197,7 +197,7 @@ class CDriveCleaner {
       }
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to clean recycle bin: $e', 'CDriveCleaner', st);
+          'Failed to clean recycle bin: $e', 'CDriveCleaner', st,);
       return CleanupResult(
         fileCount: 0,
         freedSpace: 0,
@@ -233,7 +233,7 @@ class CDriveCleaner {
       await _logManager.logError(
           'Failed to delete $filePath: ${ErrorMessageSanitizer.sanitize(e.toString())}',
           'CDriveCleaner',
-          st);
+          st,);
     }
     return {'count': count, 'size': size};
   }
@@ -254,7 +254,7 @@ class CDriveCleaner {
       await _historyService.saveHistory(history);
     } on Exception catch (e, st) {
       await _logManager.logError(
-          'Failed to record cleanup history: $e', 'CDriveCleaner', st);
+          'Failed to record cleanup history: $e', 'CDriveCleaner', st,);
     }
   }
 }

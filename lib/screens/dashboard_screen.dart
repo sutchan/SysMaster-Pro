@@ -1,4 +1,4 @@
-// lib/screens/dashboard_screen.dart v1.8.2 (shadcn/ui 参考实现)
+// lib/screens/dashboard_screen.dart v1.8.50 (shadcn/ui 参考实现)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
@@ -135,7 +135,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label: '一键优化',
                         leadingIcon: const Icon(Icons.flash_on),
                         onPressed: () => SysToast.show(context, '已触发：一键优化',
-                            type: SysToastType.success),
+                            type: SysToastType.success,)
                       ),
                     ),
                     SizedBox(
@@ -146,7 +146,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         variant: SysButtonVariant.secondary,
                         leadingIcon: const Icon(Icons.cleaning_services),
                         onPressed: () => SysToast.show(context, '已触发：内存清理',
-                            type: SysToastType.info),
+                            type: SysToastType.info,)
                       ),
                     ),
                     SizedBox(
@@ -157,7 +157,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         variant: SysButtonVariant.secondary,
                         leadingIcon: const Icon(Icons.delete_sweep),
                         onPressed: () => SysToast.show(context, '已触发：磁盘清理',
-                            type: SysToastType.info),
+                            type: SysToastType.info,)
                       ),
                     ),
                     SizedBox(
@@ -168,7 +168,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         variant: SysButtonVariant.outline,
                         leadingIcon: const Icon(Icons.search),
                         onPressed: () => SysToast.show(context, '已触发：系统扫描',
-                            type: SysToastType.info),
+                            type: SysToastType.info,)
                       ),
                     ),
                   ],

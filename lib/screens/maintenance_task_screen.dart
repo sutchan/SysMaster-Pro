@@ -1,4 +1,4 @@
-// lib/screens/maintenance_task_screen.dart v1.8.36
+// lib/screens/maintenance_task_screen.dart v1.8.50
 // 维护任务 screen：对齐原型「维护任务」侧栏项。复用 MaintenanceTaskService 执行真实只读命令。
 // 子部件见 maintenance_task_parts.dart。
 import 'package:flutter/material.dart';
@@ -53,7 +53,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(l10n.maintenanceDesc,
-              style: TextStyle(color: cs.onSurfaceVariant)),
+              style: TextStyle(color: cs.onSurfaceVariant),)
           const SizedBox(height: 16),
           GridView.count(
             crossAxisCount: 3,
@@ -65,7 +65,7 @@ class _MaintenanceTaskScreenState extends State<MaintenanceTaskScreen> {
             children: _tasks
                 .map((t) => _running[t.id] == true
                     ? const Center(child: CircularProgressIndicator())
-                    : MaintenanceTaskCard(task: t, onRun: () => _run(t)))
+                    : MaintenanceTaskCard(task: t, onRun: () => _run(t)),)
                 .toList(),
           ),
         ],

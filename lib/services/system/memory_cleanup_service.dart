@@ -1,4 +1,4 @@
-// lib/services/system/memory_cleanup_service.dart v1.8.47
+// lib/services/system/memory_cleanup_service.dart v1.8.50
 import 'dart:async';
 import 'dart:math';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -263,7 +263,7 @@ class MemoryMonitorService {
             manufacturer: manufacturer,
             partNumber: partNumber,
             speed: speed,
-          ));
+          ),);
         }
       }
       return MemoryDetails(memoryModules: memoryModules);
@@ -302,7 +302,7 @@ class MemoryMonitorService {
               name: name,
               pid: pid,
               memoryUsage: memUsage * 1024,
-            ));
+            ),);
           }
         }
       }

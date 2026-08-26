@@ -1,4 +1,4 @@
-// lib/services/system/settings_service.dart v1.8.48
+// lib/services/system/settings_service.dart v1.8.50
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -33,6 +33,7 @@ class SettingsService implements SettingsServicePort {
 
   // 加载应用设置
   // 如果设置文件存在则加载，不存在则使用默认设置
+  @override
   Future<AppSettings> loadSettings() async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -56,6 +57,7 @@ class SettingsService implements SettingsServicePort {
   // 保存应用设置
   // 将应用设置保存到文件中
   // [settings] 要保存的应用设置
+  @override
   Future<bool> saveSettings(AppSettings settings) async {
     try {
       final filePath = await _getSettingsFilePath();
@@ -73,6 +75,7 @@ class SettingsService implements SettingsServicePort {
 
   // 重置应用设置
   // 将应用设置重置为默认值
+  @override
   Future<bool> resetSettings() async {
     try {
       final defaultSettings = AppSettings.defaultSettings();
