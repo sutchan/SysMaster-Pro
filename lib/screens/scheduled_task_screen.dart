@@ -2,11 +2,11 @@
 // 计划任务 screen：对齐原型「计划任务」侧栏项。复用 ScheduledTaskService（schtasks 集成 + 降级）。
 // 子部件见 scheduled_task_parts.dart。
 import 'package:flutter/material.dart';
-import '../models/scheduled_task.dart';
-import '../modules/scheduled_task_service.dart';
-import '../widgets/sysmaster_widgets.dart';
-import '../l10n/app_localizations.dart';
-import 'scheduled_task_parts.dart';
+import 'package:sysmaster_pro/models/scheduled_task.dart';
+import 'package:sysmaster_pro/modules/scheduled_task_service.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/screens/scheduled_task_parts.dart';
 
 class ScheduledTaskScreen extends StatefulWidget {
   const ScheduledTaskScreen({super.key});

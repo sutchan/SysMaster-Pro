@@ -1,42 +1,67 @@
-// lib/main.dart v1.8.42
+// lib/main.dart v1.8.43
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'providers/startup_manager_provider.dart';
-import 'providers/settings_provider.dart';
-import 'providers/performance_monitor_provider.dart';
-import 'providers/performance_optimizer_provider.dart';
-import 'providers/process_manager_provider.dart';
-import 'modules/log_manager.dart';
-import 'services/system/performance_optimization_service.dart';
-import 'screens/about_screen.dart';
-import 'screens/cleanup_history_screen.dart';
-import 'screens/c_drive_cleaner_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/system_info_screen.dart';
-import 'screens/component_showcase_screen.dart';
-import 'screens/scheduled_task_screen.dart';
-import 'screens/maintenance_task_screen.dart';
-import 'screens/disk_management_screen.dart';
-import 'screens/log_viewer_screen.dart';
-import 'screens/memory_optimizer_screen.dart';
-import 'screens/network_monitor_screen.dart';
-import 'screens/performance_monitor_screen.dart';
-import 'screens/performance_optimizer_screen.dart';
-import 'screens/process_manager_screen.dart';
-import 'screens/settings_screen.dart';
-import 'screens/startup_manager_screen.dart';
-import 'screens/system_optimization_screen.dart';
-import 'utils/theme_utils.dart';
-import 'l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'widgets/main_layout.dart';
+import 'package:provider/provider.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
+import 'package:sysmaster_pro/providers/performance_optimizer_provider.dart';
+import 'package:sysmaster_pro/providers/process_manager_provider.dart';
+import 'package:sysmaster_pro/providers/settings_provider.dart';
+import 'package:sysmaster_pro/providers/startup_manager_provider.dart';
+import 'package:sysmaster_pro/screens/about_screen.dart';
+import 'package:sysmaster_pro/screens/cleanup_history_screen.dart';
+import 'package:sysmaster_pro/screens/c_drive_cleaner_screen.dart';
+import 'package:sysmaster_pro/screens/component_showcase_screen.dart';
+import 'package:sysmaster_pro/screens/dashboard_screen.dart';
+import 'package:sysmaster_pro/screens/disk_management_screen.dart';
+import 'package:sysmaster_pro/screens/log_viewer_screen.dart';
+import 'package:sysmaster_pro/screens/maintenance_task_screen.dart';
+import 'package:sysmaster_pro/screens/memory_optimizer_screen.dart';
+import 'package:sysmaster_pro/screens/network_monitor_screen.dart';
+import 'package:sysmaster_pro/screens/performance_monitor_screen.dart';
+import 'package:sysmaster_pro/screens/performance_optimizer_screen.dart';
+import 'package:sysmaster_pro/screens/process_manager_screen.dart';
+import 'package:sysmaster_pro/screens/scheduled_task_screen.dart';
+import 'package:sysmaster_pro/screens/settings_screen.dart';
+import 'package:sysmaster_pro/screens/startup_manager_screen.dart';
+import 'package:sysmaster_pro/screens/system_info_screen.dart';
+import 'package:sysmaster_pro/screens/system_optimization_screen.dart';
+import 'package:sysmaster_pro/services/system/performance_optimization_service.dart';
+import 'package:sysmaster_pro/utils/error_message_sanitizer.dart';
+import 'package:sysmaster_pro/utils/theme_utils.dart';
+import 'package:sysmaster_pro/widgets/main_layout.dart';
+
+// 全局错误捕获（代码审查 §12）：框架错误与孤立 async 错误统一脱敏后写入日志，
+// 并提供 release 模式下的友好错误界面，避免红屏暴露内部信息。
+void _installErrorHandlers() {
+  FlutterError.onError = (details) {
+    // 框架层（build/layout/paint）错误
+    LogManager().logError(
+      ErrorMessageSanitizer.sanitize(details.exceptionAsString()),
+      'FlutterError',
+    );
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    // 未被 Flutter 捕获的孤立 async 错误
+    LogManager().logError(
+      ErrorMessageSanitizer.sanitize(error.toString()),
+      'PlatformDispatcher',
+      stack,
+    );
+    return true;
+  };
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _installErrorHandlers();
   final logManager = LogManager();
   await logManager.initialize();
   await logManager.logInfo('SysMaster-Pro application started', 'MainApp');
-  
+
   final performanceOptimizationService = PerformanceOptimizationService();
   await performanceOptimizationService.initialize();
   runApp(const MyApp());
@@ -46,6 +71,21 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
+    // release 模式用友好错误界面替换默认红屏（§12），详细错误已脱敏入日志
+    ErrorWidget.builder = (details) {
+      if (kDebugMode) return Center(child: Text(details.exceptionAsString()));
+      return const Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              '发生未知错误，应用已记录该问题。请重启后重试。',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    };
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => StartupManagerProvider()),
@@ -147,7 +187,7 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _initializeApp() async {
     try {
       await _logManager.logInfo('Main screen initialized', 'MainScreen');
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await _logManager.logError('Main screen initialization failed', 'MainScreen', st);
     }
   }

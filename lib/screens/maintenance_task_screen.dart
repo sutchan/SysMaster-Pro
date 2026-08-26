@@ -2,11 +2,11 @@
 // 维护任务 screen：对齐原型「维护任务」侧栏项。复用 MaintenanceTaskService 执行真实只读命令。
 // 子部件见 maintenance_task_parts.dart。
 import 'package:flutter/material.dart';
-import '../models/maintenance_task.dart';
-import '../modules/maintenance_task_service.dart';
-import '../widgets/sysmaster_widgets.dart';
-import '../l10n/app_localizations.dart';
-import 'maintenance_task_parts.dart';
+import 'package:sysmaster_pro/models/maintenance_task.dart';
+import 'package:sysmaster_pro/modules/maintenance_task_service.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/screens/maintenance_task_parts.dart';
 
 class MaintenanceTaskScreen extends StatefulWidget {
   const MaintenanceTaskScreen({super.key});

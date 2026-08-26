@@ -1,13 +1,13 @@
 // lib/screens/log_viewer_screen.dart v1.8.16
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../providers/settings_provider.dart';
-import '../../widgets/sysmaster_widgets.dart';
-import 'log_viewer/log_clear_dialog.dart';
-import 'log_viewer/log_entry_tile.dart';
-import 'log_viewer/log_filter_bar.dart';
-import 'log_viewer/log_models.dart';
-import 'log_viewer/mock_logs.dart';
+import 'package:sysmaster_pro/providers/settings_provider.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/screens/log_viewer/log_clear_dialog.dart';
+import 'package:sysmaster_pro/screens/log_viewer/log_entry_tile.dart';
+import 'package:sysmaster_pro/screens/log_viewer/log_filter_bar.dart';
+import 'package:sysmaster_pro/screens/log_viewer/log_models.dart';
+import 'package:sysmaster_pro/screens/log_viewer/mock_logs.dart';
 
 class LogViewerScreen extends StatefulWidget {
   const LogViewerScreen({super.key});
@@ -51,7 +51,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
         _logEntries.addAll(mockLogs);
         _isLoading = false;
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
       setState(() {
         _errorMessage = '加载日志失败: $e';
         _isLoading = false;

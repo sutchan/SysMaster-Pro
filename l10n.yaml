@@ -5,8 +5,8 @@ arb-dir: lib/l10n
 # 模板用 en：en 与 zh 均为完整 309 key；选 en 作为模板可保持
 # 手写 _getString 的「缺失 key 回退英语」语义（es/fr/de 等非完整语言不会退回中文）。
 template-arb-file: app_en.arb
-output-dir: lib/l10n
+# 注意：pubspec 已设 generate:false，手写 lib/l10n/app_localizations.dart 为唯一真源，
+# 故此配置仅作 ARB→手写映射的参考，构建期不再运行 gen-l10n（避免覆盖手写文件）。
+# output-dir 已移除，防止误跑 gen-l10n 时把产物写回 lib/l10n 覆盖手写版。
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
-# 生成到项目内（非 synthetic 包），需 pubspec 含 flutter_localizations（已具备）
-synthetic-package: false

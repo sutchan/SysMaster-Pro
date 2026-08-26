@@ -1,11 +1,11 @@
 // lib/modules/system_cleaner.dart v1.6.3
 
 import 'dart:async';
-import '../models/system_cleanup.dart';
-import '../models/optimization_result.dart';
-import '../modules/system_cleaner_scanners.dart';
-import '../modules/system_cleaner_optimizer.dart';
-import '../modules/log_manager.dart';
+import 'package:sysmaster_pro/models/system_cleanup.dart';
+import 'package:sysmaster_pro/models/optimization_result.dart';
+import 'package:sysmaster_pro/modules/system_cleaner_scanners.dart';
+import 'package:sysmaster_pro/modules/system_cleaner_optimizer.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
 
 // 系统清理服务类
 class SystemCleaner {
@@ -59,7 +59,7 @@ class SystemCleaner {
           'Junk file scan completed. Found ${junkFiles.length} files.',
           'SystemCleaner');
       return junkFiles;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Failed to scan junk files: $e', 'SystemCleaner');
       return [];

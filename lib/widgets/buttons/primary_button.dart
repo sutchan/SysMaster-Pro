@@ -1,6 +1,6 @@
 // lib/widgets/buttons/primary_button.dart v1.8.3 (shadcn/ui)
 import 'package:flutter/material.dart';
-import '../../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// 按钮变体，与原型 .btn-primary / -secondary / -outline / -ghost / -destructive 对齐
 enum SysButtonVariant { primary, secondary, outline, ghost, destructive }

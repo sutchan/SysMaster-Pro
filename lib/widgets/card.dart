@@ -1,6 +1,6 @@
 // lib/widgets/card.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// shadcn/ui 风格卡片：0 阴影 + 1px 描边 + token 圆角；可选 hover 抬升、可点击。
 ///

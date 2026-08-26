@@ -1,9 +1,9 @@
 // lib/modules/system_info_monitor.dart v1.6.3
 import 'dart:async';
-import '../models/system_info.dart';
-import '../modules/log_manager.dart';
-import 'system_info_parts.dart';
-import 'system_info_queries.dart';
+import 'package:sysmaster_pro/models/system_info.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/modules/system_info_parts.dart';
+import 'package:sysmaster_pro/modules/system_info_queries.dart';
 
 // 系统信息监控服务类（单例）。
 // 编排职责保留于此，具体数据查询/解析已抽离到 system_info_queries.dart。
@@ -51,7 +51,7 @@ class SystemInfoMonitor {
         cpuTemperature: cpuTemperature,
         timestamp: DateTime.now(),
       ));
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('Failed to update monitor data: $e', 'SystemInfoMonitor');
     }
   }
@@ -94,7 +94,7 @@ class SystemInfoMonitor {
         performanceScore: performanceScore,
         healthSuggestions: healthSuggestions,
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('Failed to get system health status: $e', 'SystemInfoMonitor');
       return SystemHealthStatus(
         cpuStatus: 'normal', memoryStatus: 'normal', diskStatus: 'normal',

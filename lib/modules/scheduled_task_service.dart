@@ -3,8 +3,8 @@
 // 真实执行失败时降级到内置默认列表，保证 UI 始终有可读内容（与 SystemInfoMonitor 安全降级一致）。
 import 'dart:async';
 import 'dart:developer' as dev;
-import '../models/scheduled_task.dart';
-import '../utils/command_executor.dart';
+import 'package:sysmaster_pro/models/scheduled_task.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
 
 class ScheduledTaskService {
   static final ScheduledTaskService _instance = ScheduledTaskService._internal();
@@ -30,7 +30,7 @@ class ScheduledTaskService {
           ? tasks
           : tasks.where((t) => t.name.toLowerCase().contains('sysmaster')).toList();
       return filtered.isNotEmpty ? filtered : ScheduledTask.defaults;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       dev.log('listTasks 异常: $e', name: 'ScheduledTaskService', error: e, stackTrace: st);
       return ScheduledTask.defaults;
     }
@@ -46,7 +46,7 @@ class ScheduledTaskService {
         runInShell: false,
       );
       return result.exitCode == 0;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       dev.log('setEnabled 异常: $e', name: 'ScheduledTaskService', error: e, stackTrace: st);
       return false;
     }
@@ -88,7 +88,7 @@ class ScheduledTaskService {
         runInShell: false,
       );
       return result.exitCode == 0;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       dev.log('createTask 异常: $e', name: 'ScheduledTaskService', error: e, stackTrace: st);
       return false;
     }

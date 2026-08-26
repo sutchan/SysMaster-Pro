@@ -1,6 +1,6 @@
 // lib/models/app_settings.dart v1.8.39
 // 应用设置模型（从 settings.dart 抽离）。
-import 'navigation_item.dart';
+import 'package:sysmaster_pro/models/navigation_item.dart';
 
 /// 简单版界面模式下仅展示的核心导航路由（专家版显示全部）。
 const Set<String> kCoreRoutesInSimpleMode = {

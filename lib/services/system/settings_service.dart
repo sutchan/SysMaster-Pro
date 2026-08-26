@@ -2,9 +2,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import '../../models/settings.dart';
-import '../../modules/log_manager.dart';
-import '../service_ports.dart';
+import 'package:sysmaster_pro/models/settings.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/services/service_ports.dart';
 
 // 设置管理服务，用于加载、保存和重置应用设置
 // 实现了单例模式，提供应用设置的管理功能
@@ -47,7 +47,7 @@ class SettingsService implements SettingsServicePort {
         await _logManager.logInfo('设置文件不存在，使用默认设置', 'SettingsService');
         return AppSettings.defaultSettings();
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('加载设置错误: $e', 'SettingsService');
       return AppSettings.defaultSettings();
     }
@@ -65,7 +65,7 @@ class SettingsService implements SettingsServicePort {
       await file.writeAsString(content);
       await _logManager.logInfo('保存设置成功', 'SettingsService');
       return true;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('保存设置错误: $e', 'SettingsService');
       return false;
     }
@@ -77,7 +77,7 @@ class SettingsService implements SettingsServicePort {
     try {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('重置设置错误: $e', 'SettingsService');
       return false;
     }
@@ -89,7 +89,7 @@ class SettingsService implements SettingsServicePort {
       final filePath = await _getSettingsFilePath();
       final file = File(filePath);
       return await file.exists();
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('检查设置文件存在错误: $e', 'SettingsService');
       return false;
     }
@@ -105,7 +105,7 @@ class SettingsService implements SettingsServicePort {
         return size;
       }
       return 0;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('获取设置文件大小错误: $e', 'SettingsService');
       return 0;
     }

@@ -9,7 +9,7 @@ import 'package:sysmaster_pro/utils/command_executor.dart';
 /// 进程管理服务类，使用单例模式。
 ///
 /// 该类提供对系统进程的基本操作，包括获取列表、终止、优先级调整以及暂停/恢复功能。
-class ProcessManagerService {
+class ProcessManagerService implements ProcessManagerPort {
   static final ProcessManagerService _instance =
       ProcessManagerService._internal();
 
@@ -39,7 +39,7 @@ class ProcessManagerService {
       // 非 Windows 环境或采集为空时回退样本数据，确保页面有内容
       await Future.delayed(const Duration(milliseconds: 200));
       return _sampleProcesses();
-    } on Object catch (e) {
+    } on Exception catch (e) {
       final logManager = LogManager();
 
       await logManager.logError('获取进程列表失败，回退样本数据',
@@ -278,7 +278,7 @@ $procs | ForEach-Object {
           '终止进程操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       final logManager = LogManager();
       await logManager.logError('终止进程失败', 'ProcessManagerService');
 
@@ -337,7 +337,7 @@ $procs | ForEach-Object {
           '设置进程优先级操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       final logManager = LogManager();
 
       await logManager.logError('设置进程优先级失败', 'ProcessManagerService');
@@ -389,7 +389,7 @@ $procs | ForEach-Object {
       final logManager = LogManager();
       await logManager.logInfo('暂停进程操作完成', 'ProcessManagerService');
       return result.exitCode == 0;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       final logManager = LogManager();
       await logManager.logError('暂停进程失败', 'ProcessManagerService');
       throw CustomError(
@@ -438,7 +438,7 @@ $procs | ForEach-Object {
       final logManager = LogManager();
       await logManager.logInfo('恢复进程操作完成', 'ProcessManagerService');
       return result.exitCode == 0;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       final logManager = LogManager();
       await logManager.logError('恢复进程失败', 'ProcessManagerService');
 
@@ -488,7 +488,7 @@ $procs | ForEach-Object {
           .map((l) => l.substring('ExecutablePath='.length).trim())
           .where((p) => p.isNotEmpty)
           .toList();
-    } on Object catch (e) {
+    } on Exception catch (e) {
       final logManager = LogManager();
       await logManager.logError('查询进程依赖失败', 'ProcessManagerService');
       return [];

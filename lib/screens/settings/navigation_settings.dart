@@ -1,7 +1,7 @@
 // lib/screens/settings/navigation_settings.dart v1.6.3
 import 'package:flutter/material.dart';
-import '../../widgets/sysmaster_widgets.dart';
-import '../../models/settings.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/models/settings.dart';
 
 typedef UpdateNavigationItemCallback = void Function(NavigationItem item);
 typedef SaveCallback = void Function();

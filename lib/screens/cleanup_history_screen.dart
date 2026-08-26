@@ -1,12 +1,12 @@
 // lib/screens/cleanup_history_screen.dart v1.8.16
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../providers/settings_provider.dart';
-import '../../services/file/cleanup_history_service.dart';
-import '../../models/cleanup_history.dart';
-import '../../widgets/sysmaster_widgets.dart';
-import 'cleanup_history/cleanup_history_card.dart';
-import 'cleanup_history/cleanup_history_utils.dart';
+import 'package:sysmaster_pro/providers/settings_provider.dart';
+import 'package:sysmaster_pro/services/file/cleanup_history_service.dart';
+import 'package:sysmaster_pro/models/cleanup_history.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/screens/cleanup_history/cleanup_history_card.dart';
+import 'package:sysmaster_pro/screens/cleanup_history/cleanup_history_utils.dart';
 
 class CleanupHistoryScreen extends StatefulWidget {
   const CleanupHistoryScreen({super.key});
@@ -41,7 +41,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
         _cleanupHistory.addAll(historyList);
         _isLoading = false;
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (!mounted) return;
       setState(() {
         _errorMessage = '加载清理历史失败: $e';

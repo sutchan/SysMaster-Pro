@@ -1,6 +1,6 @@
 // lib/widgets/dialogs/confirm_dialog.dart v4.0 (shadcn/ui)
 import 'package:flutter/material.dart';
-import '../../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// 二次确认对话框（与原型 confirm 函数 / OpenSpec SEC-001/005 对齐）。
 ///

@@ -1,8 +1,8 @@
 // lib/screens/startup_manager_screen.dart v1.7.1
 import 'package:flutter/material.dart';
-import '../modules/system_optimizer.dart';
-import '../models/system_optimization.dart';
-import '../widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/modules/system_optimizer.dart';
+import 'package:sysmaster_pro/models/system_optimization.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class StartupManagerScreen extends StatefulWidget {
   const StartupManagerScreen({super.key});

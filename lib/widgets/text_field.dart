@@ -1,6 +1,6 @@
 // lib/widgets/text_field.dart v1.8.2 (shadcn/ui)
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// shadcn/ui 风格输入框：focus 取 ring、error 取 destructive、占位符取 muted-foreground。
 class SysTextField extends StatelessWidget {

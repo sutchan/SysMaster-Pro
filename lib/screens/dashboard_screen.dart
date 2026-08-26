@@ -1,9 +1,9 @@
 // lib/screens/dashboard_screen.dart v1.8.2 (shadcn/ui 参考实现)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/performance_monitor_provider.dart';
-import '../widgets/sysmaster_widgets.dart';
-import '../widgets/chart_widget.dart';
+import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/widgets/chart_widget.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});

@@ -1,6 +1,6 @@
 // lib/screens/settings/appearance_settings.dart v1.8.0
 import 'package:flutter/material.dart';
-import '../../widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 typedef UpdateCallback = void Function(String key, String value);
 typedef SaveCallback = void Function();

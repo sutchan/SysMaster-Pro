@@ -1,10 +1,12 @@
-// lib/screens/performance_monitor_screen.dart v1.7.1 (shadcn/ui)
-import 'dart:async';
+// lib/screens/performance_monitor_screen.dart v1.8.0 (shadcn/ui)
+// 重构：移除直连 PerformanceMonitor 单例与双路订阅，改为消费 PerformanceMonitorProvider
+// （代码审查 §4：业务下沉、不直接调用数据源；消除与 Provider 的重复订阅/状态冗余）。
 import 'package:flutter/material.dart';
-import '../models/performance_data.dart';
-import '../modules/performance_monitor.dart';
-import '../l10n/app_localizations.dart';
-import '../widgets/sysmaster_widgets.dart';
+import 'package:provider/provider.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/models/performance_data.dart';
+import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 /// 性能监控页面
 /// 实时展示 CPU / 内存 / 磁盘 / 网络 / GPU 指标（对齐 shadcn/ui 组件库）
@@ -17,60 +19,30 @@ class PerformanceMonitorScreen extends StatefulWidget {
 }
 
 class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
-  final PerformanceMonitor _monitor = PerformanceMonitor();
-  CpuPerformanceData? _cpu;
-  MemoryPerformanceData? _memory;
-  DiskPerformanceData? _disk;
-  NetworkPerformanceData? _network;
-  GpuPerformanceData? _gpu;
-  bool _monitoring = false;
-  final List<StreamSubscription<dynamic>> _subscriptions = [];
-
   @override
   void initState() {
     super.initState();
-    _subscribe();
-  }
-
-  void _subscribe() {
-    _subscriptions.add(_monitor.cpuDataStream.listen((d) {
-      if (mounted) setState(() => _cpu = d);
-    }));
-    _subscriptions.add(_monitor.memoryDataStream.listen((d) {
-      if (mounted) setState(() => _memory = d);
-    }));
-    _subscriptions.add(_monitor.diskDataStream.listen((d) {
-      if (mounted) setState(() => _disk = d);
-    }));
-    _subscriptions.add(_monitor.networkDataStream.listen((d) {
-      if (mounted) setState(() => _network = d);
-    }));
-    _subscriptions.add(_monitor.gpuDataStream.listen((d) {
-      if (mounted) setState(() => _gpu = d);
-    }));
-  }
-
-  @override
-  void dispose() {
-    for (final s in _subscriptions) {
-      s.cancel();
-    }
-    super.dispose();
+    // 进入页面即启动监控（Provider 统一管理 5 路流订阅与 dispose，避免双路订阅）
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<PerformanceMonitorProvider>().startMonitoring();
+      }
+    });
   }
 
   Future<void> _toggle() async {
-    if (_monitoring) {
-      await _monitor.stopMonitoring();
+    final provider = context.read<PerformanceMonitorProvider>();
+    if (provider.isMonitoring) {
+      await provider.stopMonitoring();
     } else {
-      await _monitor.initialize();
-      await _monitor.startMonitoring();
+      await provider.startMonitoring();
     }
-    if (mounted) setState(() => _monitoring = !_monitoring);
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
+    final provider = context.watch<PerformanceMonitorProvider>();
     return Scaffold(
       key: const Key('screen-monitoring'),
       appBar: AppBar(
@@ -78,8 +50,8 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: Icon(_monitoring ? Icons.pause : Icons.play_arrow),
-            tooltip: _monitoring ? loc.stop : loc.start,
+            icon: Icon(provider.isMonitoring ? Icons.pause : Icons.play_arrow),
+            tooltip: provider.isMonitoring ? loc.stop : loc.start,
             onPressed: _toggle,
           ),
         ],
@@ -93,66 +65,68 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
           childAspectRatio: 1.6,
         ),
         itemCount: 5,
-        itemBuilder: (context, index) => _buildMetric(index, loc),
+        itemBuilder: (context, index) => _buildMetric(index, loc, provider),
       ),
     );
   }
 
-  Widget _buildMetric(int index, AppLocalizations loc) {
+  Widget _buildMetric(int index, AppLocalizations loc, PerformanceMonitorProvider provider) {
     switch (index) {
       case 0:
+        final cpu = provider.cpuData;
         return SysMetricCard(
           label: loc.cpu,
-          value: _cpu == null ? '—' : '${_cpu!.usage.toStringAsFixed(1)}%',
-          subtitle: _cpu == null
+          value: cpu == null ? '—' : '${cpu.usage.toStringAsFixed(1)}%',
+          subtitle: cpu == null
               ? '${loc.colStatus}: ${loc.noData}'
-              : '${loc.temperature}: ${_cpu!.temperature.toStringAsFixed(0)}°C',
+              : '${loc.temperature}: ${cpu.temperature.toStringAsFixed(0)}°C',
           icon: Icons.memory,
-          status: _cpu == null
+          status: cpu == null
               ? SysMetricStatus.normal
-              : _cpu!.usage >= 90
+              : cpu.usage >= 90
                   ? SysMetricStatus.danger
-                  : _cpu!.usage >= 75
+                  : cpu.usage >= 75
                       ? SysMetricStatus.warning
                       : SysMetricStatus.normal,
         );
       case 1:
+        final mem = provider.memoryData;
         return SysMetricCard(
           label: loc.memory,
-          value:
-              _memory == null ? '—' : '${_memory!.usage.toStringAsFixed(1)}%',
-          subtitle: _memory == null
+          value: mem == null ? '—' : '${mem.usage.toStringAsFixed(1)}%',
+          subtitle: mem == null
               ? '${loc.colStatus}: ${loc.noData}'
-              : '${_formatBytes(_memory!.usedPhysical)} / ${_formatBytes(_memory!.totalPhysical)}',
+              : '${_formatBytes(mem.usedPhysical)} / ${_formatBytes(mem.totalPhysical)}',
           icon: Icons.storage,
         );
       case 2:
+        final disk = provider.diskData;
         return SysMetricCard(
           label: loc.disk,
-          value: _disk == null
-              ? '—'
-              : '${_disk!.utilization.toStringAsFixed(1)}%',
-          subtitle: _disk == null
+          value: disk == null ? '—' : '${disk.utilization.toStringAsFixed(1)}%',
+          subtitle: disk == null
               ? '${loc.colStatus}: ${loc.noData}'
-              : 'R:${_disk!.readSpeed.toStringAsFixed(1)} W:${_disk!.writeSpeed.toStringAsFixed(1)} MB/s',
+              : 'R:${disk.readSpeed.toStringAsFixed(1)} W:${disk.writeSpeed.toStringAsFixed(1)} MB/s',
           icon: Icons.savings,
         );
       case 3:
+        final net = provider.networkData;
         return SysMetricCard(
           label: loc.network,
-          value: _network == null
+          value: net == null
               ? '—'
-              : '↓${_network!.downloadSpeed.toStringAsFixed(1)} ↑${_network!.uploadSpeed.toStringAsFixed(1)} MB/s',
-          subtitle: _network == null ? '${loc.colStatus}: ${loc.noData}' : null,
+              : '↓${net.downloadSpeed.toStringAsFixed(1)} ↑${net.uploadSpeed.toStringAsFixed(1)} MB/s',
+          subtitle: net == null ? '${loc.colStatus}: ${loc.noData}' : null,
           icon: Icons.wifi,
         );
       case 4:
+        final gpu = provider.gpuData;
         return SysMetricCard(
           label: loc.gpu,
-          value: _gpu == null ? '—' : '${_gpu!.usage.toStringAsFixed(1)}%',
-          subtitle: _gpu == null
+          value: gpu == null ? '—' : '${gpu.usage.toStringAsFixed(1)}%',
+          subtitle: gpu == null
               ? '${loc.colStatus}: ${loc.noData}'
-              : '${loc.temperature}: ${_gpu!.temperature.toStringAsFixed(0)}°C',
+              : '${loc.temperature}: ${gpu.temperature.toStringAsFixed(0)}°C',
           icon: Icons.memory,
         );
       default:

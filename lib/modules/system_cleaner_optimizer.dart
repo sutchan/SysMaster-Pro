@@ -3,12 +3,12 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:uuid/uuid.dart';
-import '../models/system_cleanup.dart';
-import '../models/optimization_result.dart';
-import '../models/cleanup_history.dart' as cleanup_history;
-import '../services/file/cleanup_history_service.dart';
-import '../modules/log_manager.dart';
-import '../utils/command_executor.dart';
+import 'package:sysmaster_pro/models/system_cleanup.dart';
+import 'package:sysmaster_pro/models/optimization_result.dart';
+import 'package:sysmaster_pro/models/cleanup_history.dart' as cleanup_history;
+import 'package:sysmaster_pro/services/file/cleanup_history_service.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
 
 // 系统清理优化器类
 class SystemCleanerOptimizer {
@@ -44,7 +44,7 @@ class SystemCleanerOptimizer {
                   'Failed to send to recycle bin', 'SystemCleanerOptimizer');
             }
           }
-        } on Object catch (e) {
+        } on Exception catch (e) {
           errors.add('无法删除文件');
           await _logManager.logError(
               'Failed to delete file', 'SystemCleanerOptimizer');
@@ -68,7 +68,7 @@ class SystemCleanerOptimizer {
         endTime: DateTime.now(),
         errors: errors,
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Failed to clean junk files: $e', 'SystemCleanerOptimizer');
       return CleanupResult(
@@ -126,7 +126,7 @@ class SystemCleanerOptimizer {
           errors: const ['Failed to clean recycle bin'],
         );
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Failed to clean recycle bin: $e', 'SystemCleanerOptimizer');
       return CleanupResult(
@@ -171,7 +171,7 @@ class SystemCleanerOptimizer {
               completedOptimizations.add('Startup optimization');
               break;
           }
-        } on Object catch (e) {
+        } on Exception catch (e) {
           errors.add('Failed to optimize $optimization: $e');
           await _logManager.logError(
               'Failed to optimize $optimization: $e', 'SystemCleanerOptimizer');
@@ -190,7 +190,7 @@ class SystemCleanerOptimizer {
         afterScore: errors.isEmpty ? 85 : 72,
         timestamp: startTime,
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Failed to optimize system: $e', 'SystemCleanerOptimizer');
       return OptimizationResult(
@@ -240,7 +240,7 @@ class SystemCleanerOptimizer {
           freeSize: 0,
         );
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Failed to analyze disk usage: $e', 'SystemCleanerOptimizer');
       return DiskUsage(
@@ -326,7 +326,7 @@ class SystemCleanerOptimizer {
             '${errors.isEmpty ? '' : '，失败 ${errors.length} 项'}',
       );
       await _historyService.saveHistory(history);
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Failed to record cleanup history: $e', 'SystemCleanerOptimizer');
     }

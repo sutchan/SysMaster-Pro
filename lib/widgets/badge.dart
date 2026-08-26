@@ -1,6 +1,6 @@
 // lib/widgets/badge.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// 徽章语义色，与原型 .badge-default/-primary/-success/-warning/-destructive/-info 对齐
 enum SysBadgeVariant {

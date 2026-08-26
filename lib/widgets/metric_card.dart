@@ -1,7 +1,7 @@
 // lib/widgets/metric_card.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
-import 'card.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/widgets/card.dart';
 
 /// 指标健康状态，决定 chip / 数值指示色
 enum SysMetricStatus { normal, warning, danger }

@@ -1,7 +1,7 @@
 // lib/screens/log_viewer/log_filter_bar.dart v1.7.3
 // 日志查看器的筛选栏组件（从 log_viewer_screen.dart 抽离）。
 import 'package:flutter/material.dart';
-import 'log_models.dart';
+import 'package:sysmaster_pro/screens/log_viewer/log_models.dart';
 
 /// 日志筛选栏：搜索框 + 级别下拉 + 日志计数。
 class LogFilterBar extends StatelessWidget {

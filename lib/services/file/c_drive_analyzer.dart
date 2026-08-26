@@ -3,8 +3,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
-import '../../models/system_cleanup.dart';
-import '../../modules/log_manager.dart';
+import 'package:sysmaster_pro/models/system_cleanup.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
 
 // C盘分析器类
 class CDriveAnalyzer {
@@ -43,7 +43,7 @@ class CDriveAnalyzer {
                     fileType: fileType,
                   ));
                 }
-              } on Object catch (e) {
+              } on Exception catch (e) {
                 continue;
               }
             }
@@ -55,7 +55,7 @@ class CDriveAnalyzer {
       largeFiles.sort((a, b) => b.size.compareTo(a.size));
       
       return largeFiles;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('Failed to scan large files: $e', 'CDriveAnalyzer');
       return [];
     }
@@ -97,7 +97,7 @@ class CDriveAnalyzer {
                     ));
                   }
                 }
-              } on Object catch (e) {
+              } on Exception catch (e) {
                 continue;
               }
             }
@@ -121,7 +121,7 @@ class CDriveAnalyzer {
       duplicateGroups.sort((a, b) => b.size.compareTo(a.size));
       
       return duplicateGroups;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError('Failed to scan duplicate files: $e', 'CDriveAnalyzer');
       return [];
     }
@@ -133,7 +133,7 @@ class CDriveAnalyzer {
       final bytes = await file.readAsBytes();
       final digest = await _calculateMd5(bytes);
       return digest;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       return '';
     }
   }
@@ -143,7 +143,7 @@ class CDriveAnalyzer {
     try {
       final digest = md5.convert(bytes);
       return digest.toString();
-    } on Object catch (e) {
+    } on Exception catch (e) {
       return '';
     }
   }

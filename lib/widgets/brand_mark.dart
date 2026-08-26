@@ -1,7 +1,7 @@
 // lib/widgets/brand_mark.dart v1.8.16
 // 品牌渐变方块 logo，对应原型 .brand-mark（135° 品牌渐变 + 阴影）。
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// 品牌渐变 Logo 方块，对应原型 `tokens.css` 的 `.brand-mark`：
 /// 32px 圆角方块 + 135° 品牌渐变 + 品牌色阴影，用于侧栏 / 顶栏顶部。

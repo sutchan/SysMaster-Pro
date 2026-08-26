@@ -1,10 +1,10 @@
 // lib/screens/scheduled_task_parts.dart v1.8.36
 // 计划任务 screen 子部件：任务行、新任务对话框（从 scheduled_task_screen.dart 抽离）。
 import 'package:flutter/material.dart';
-import '../models/scheduled_task.dart';
-import '../widgets/sysmaster_widgets.dart';
-import '../l10n/app_localizations.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/models/scheduled_task.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 // 单个计划任务行：图标 + 名称/周期 + 状态徽章 + 开关 + 设置按钮。
 class ScheduledTaskRow extends StatelessWidget {

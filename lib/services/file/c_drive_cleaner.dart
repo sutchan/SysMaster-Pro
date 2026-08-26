@@ -3,11 +3,11 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:uuid/uuid.dart';
-import '../../models/system_cleanup.dart';
-import '../../models/cleanup_history.dart' as cleanup_history_model;
-import './cleanup_history_service.dart';
-import '../../modules/log_manager.dart';
-import '../../utils/command_executor.dart';
+import 'package:sysmaster_pro/models/system_cleanup.dart';
+import 'package:sysmaster_pro/models/cleanup_history.dart' as cleanup_history_model;
+import 'package:sysmaster_pro/services/file/cleanup_history_service.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
 
 // C盘清理器类
 class CDriveCleaner {
@@ -140,7 +140,7 @@ class CDriveCleaner {
         endTime: DateTime.now(),
         errors: errors,
       );
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await _logManager.logError(
           'Failed to clean C drive: $e', 'CDriveCleaner', st);
       return CleanupResult(
@@ -195,7 +195,7 @@ class CDriveCleaner {
           errors: const ['Failed to clean recycle bin'],
         );
       }
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await _logManager.logError(
           'Failed to clean recycle bin: $e', 'CDriveCleaner', st);
       return CleanupResult(
@@ -228,7 +228,7 @@ class CDriveCleaner {
           errors.add('Failed to delete ${file.path}: send to recycle bin failed');
         }
       }
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       errors.add('Failed to delete ${file.path}: ${ErrorMessageSanitizer.sanitize(e.toString())}');
       await _logManager.logError(
           'Failed to delete ${file.path}: ${ErrorMessageSanitizer.sanitize(e.toString())}',
@@ -252,7 +252,7 @@ class CDriveCleaner {
         details: '清理了 $cleanedCount 个文件，释放了 ${cleanedSize ~/ (1024 * 1024)} MB 空间',
       );
       await _historyService.saveHistory(history);
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await _logManager.logError(
           'Failed to record cleanup history: $e', 'CDriveCleaner', st);
     }

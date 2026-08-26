@@ -1,7 +1,7 @@
 // lib/widgets/alert.dart v1.8.16
 // 四色提示横幅组件，对应原型 .alert（info / warning / destructive / success）。
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// 提示横幅语义色，与原型 alert 的 info / warning / destructive / success 对齐。
 enum SysAlertVariant { info, warning, destructive, success }

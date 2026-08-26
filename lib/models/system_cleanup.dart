@@ -4,6 +4,6 @@
 // - cleanup_core.dart：垃圾类型、清理结果、清理历史、注册表清理相关模型
 //  - disk_analysis.dart：磁盘分析、文件类型分布、目录大小、使用趋势模型
 //  - c_drive_cleanup.dart：C盘扫描/清理专用模型
-export 'cleanup_core.dart';
-export 'disk_analysis.dart';
-export 'c_drive_cleanup.dart';
+export 'package:sysmaster_pro/models/cleanup_core.dart';
+export 'package:sysmaster_pro/models/disk_analysis.dart';
+export 'package:sysmaster_pro/models/c_drive_cleanup.dart';

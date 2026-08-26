@@ -1,6 +1,6 @@
 // lib/widgets/skeleton.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// shadcn/ui 风格骨架屏：取代 loading spinner，避免布局跳动。
 ///

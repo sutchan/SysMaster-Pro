@@ -2,10 +2,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import '../models/network_monitor.dart';
-import '../utils/custom_error.dart';
-import '../modules/log_manager.dart';
-import '../utils/command_executor.dart';
+import 'package:sysmaster_pro/models/network_monitor.dart';
+import 'package:sysmaster_pro/utils/custom_error.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
 
 // 网络监控服务类
 class NetworkMonitorService {
@@ -57,7 +57,7 @@ class NetworkMonitorService {
         timestamp: DateTime.now(),
         interfaceName: 'Unknown',
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Error getting network speed: $e', 'NetworkMonitorService');
       return NetworkSpeed(
@@ -130,7 +130,7 @@ class NetworkMonitorService {
         endTime: now,
         interfaceName: interfaceName,
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Error getting network traffic: $e', 'NetworkMonitorService');
       return NetworkTraffic(
@@ -194,7 +194,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } on Object catch (e) {
+        } on Exception catch (e) {
           // 忽略获取进程名称的错误
         }
         connections.add(NetworkConnection(
@@ -213,7 +213,7 @@ class NetworkMonitorService {
         ));
       }
       return connections;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Error getting network connections: $e', 'NetworkMonitorService');
       return [];
@@ -246,7 +246,7 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       return result.exitCode == 0;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Error closing connection: $e', 'NetworkMonitorService');
       return false;
@@ -334,7 +334,7 @@ class NetworkMonitorService {
         }
       }
       return adapters;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Error getting network adapters: $e', 'NetworkMonitorService');
       return [];
@@ -357,7 +357,7 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       return result.exitCode == 0;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Error setting adapter enabled: $e', 'NetworkMonitorService');
       return false;
@@ -394,7 +394,7 @@ class NetworkMonitorService {
           protocol: 'TCP',
           responseTime: 0,
         ));
-      } on Object catch (e) {
+      } on Exception catch (e) {
         // 端口关闭，捕获错误
       }
       // 每扫描100个端口暂停一下，避免占用过多资源
@@ -449,7 +449,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } on Object catch (e) {
+        } on Exception catch (e) {
           // 忽略获取进程名称的错误
         }
         occupancies.add(PortOccupancy(
@@ -462,7 +462,7 @@ class NetworkMonitorService {
         ));
       }
       return occupancies;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Error getting port occupancies: $e', 'NetworkMonitorService');
       return [];
@@ -539,7 +539,7 @@ class NetworkMonitorService {
         totalPackets: total,
         testTime: DateTime.now(),
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Error pinging host: $e', 'NetworkMonitorService');
       return PingResult(

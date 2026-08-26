@@ -1,12 +1,12 @@
 // lib/providers/startup_manager_provider.dart v1.8.42
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../models/system_optimization.dart' as sys_opt;
-import '../modules/startup_manager.dart';
-import '../services/service_ports.dart';
-import '../modules/log_manager.dart';
-import '../utils/async_state.dart';
-import '../utils/startup_messages.dart';
+import 'package:sysmaster_pro/models/system_optimization.dart' as sys_opt;
+import 'package:sysmaster_pro/modules/startup_manager.dart';
+import 'package:sysmaster_pro/services/service_ports.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/utils/async_state.dart';
+import 'package:sysmaster_pro/utils/startup_messages.dart';
 
 // 启动项管理提供器（代码审查改进，对照 docs/code_review/standard.md）：
 // - §1 依赖注入：StartupManagerPort 通过构造函数注入，默认取单例，便于测试。
@@ -38,7 +38,7 @@ class StartupManagerProvider extends ChangeNotifier {
     try {
       final items = await _manager.getStartupItems();
       _loadState = AsyncState.data(items);
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       _loadState = const AsyncState.error(StartupMessages.loadStartupFailed);
       // 日志层（LogManager.logError）内部按 SEC-009 脱敏，不记录原始异常细节。
       _logManager.logError('loadStartupApps failed', 'StartupManagerProvider', st);

@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.43] - 2026-08-26
+
+### 修复 (fix)
+- 修复 `flutter pub get` 生成 l10n 失败：`pt_BR` 国家码 locale 缺基础 fallback `pt`，新增 `app_pt.arb`（与 `app_pt_BR.arb` 同内容，locale 改为 `pt`）满足 Flutter gen-l10n 强制要求
+- 移除 `l10n.yaml` 中已废弃的 `synthetic-package: false` 配置（Flutter 3.38 报 "no longer has any effect" 警告）
+
 ## [1.8.42] - 2026-08-26
 
 ### 修复 (fix)

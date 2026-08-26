@@ -3,11 +3,11 @@
 // 复用 SystemInfoMonitor 模块聚合展示 CPU/主板/内存/显卡/磁盘/OS/网络/健康评分。
 // 子卡片与信息网格见 system_info_parts.dart。
 import 'package:flutter/material.dart';
-import '../models/system_info.dart';
-import '../modules/system_info_monitor.dart';
-import '../widgets/sysmaster_widgets.dart';
-import '../l10n/app_localizations.dart';
-import 'system_info_parts.dart';
+import 'package:sysmaster_pro/models/system_info.dart';
+import 'package:sysmaster_pro/modules/system_info_monitor.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/screens/system_info_parts.dart';
 
 // 聚合数据快照，避免在各子部件间透传大量参数。
 class _SystemInfoSnapshot {

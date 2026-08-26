@@ -1,9 +1,9 @@
 // lib/modules/gpu_network_fetcher.dart v1.8.32
 // GPU 与网络性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
-import '../models/performance_data.dart';
-import '../utils/command_executor.dart';
-import 'cpu_performance_fetcher.dart' show PerfLogError;
+import 'package:sysmaster_pro/models/performance_data.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
+import 'package:sysmaster_pro/modules/cpu_performance_fetcher.dart' show PerfLogError;
 
 // 获取 GPU 性能数据
 Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async {
@@ -33,7 +33,7 @@ Future<GpuPerformanceData> fetchGpuPerformanceData(PerfLogError logError) async 
         availableMemory = totalMemory - usedMemory;
       }
     }
-  } on Object catch (e) {
+  } on Exception catch (e) {
     await logError('Failed to get GPU data using PowerShell: $e', 'PerformanceMonitor');
   }
   return GpuPerformanceData(
@@ -81,7 +81,7 @@ Future<NetworkPerformanceData> fetchNetworkPerformanceData(PerfLogError logError
         }
       }
     }
-  } on Object catch (e) {
+  } on Exception catch (e) {
     await logError('Failed to get network data: $e', 'PerformanceMonitor');
   }
   return NetworkPerformanceData(

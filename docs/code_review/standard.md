@@ -40,15 +40,21 @@ theme/ utils/   ← 设计令牌、命令执行、校验、脱敏
 🟡 **依赖注入**：状态管理器**不得自行 `new` 服务**，应通过构造函数/MultiProvider 注入。
 
 ```dart
-// 🔴 BAD — process_manager_provider.dart 现状：内部构造依赖
+// 🔴 BAD — 内部直接持有具体单例，无法注入 fake 测试替身
 final ProcessManagerService _service = ProcessManagerService();
 final ProcessAnalyzerService _analyzer = ProcessAnalyzerService.instance;
 
-// 🟡 GOOD — 由外部注入，便于测试与替换
+// 🟢 GOOD — 依赖抽象端口，由外部注入（默认取单例，UI 零改动）
 class ProcessManagerProvider extends ChangeNotifier {
-  ProcessManagerProvider(this._service, this._analyzer, this._logManager);
-  final ProcessManagerService _service;
-  final ProcessAnalyzerService _analyzer;
+  ProcessManagerProvider({
+    ProcessManagerPort? service,
+    ProcessAnalyzerPort? analyzer,
+    LogManager? logManager,
+  })  : _service = service ?? ProcessManagerService(),
+        _analyzer = analyzer ?? ProcessAnalyzerService.instance,
+        _logManager = logManager ?? LogManager();
+  final ProcessManagerPort _service;
+  final ProcessAnalyzerPort _analyzer;
   final LogManager _logManager;
 }
 ```

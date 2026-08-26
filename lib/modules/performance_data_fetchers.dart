@@ -4,9 +4,9 @@
 // - CPU：       cpu_performance_fetcher.dart（含 PerfLogError typedef）
 // - 内存/磁盘： memory_disk_fetcher.dart
 // - GPU/网络：  gpu_network_fetcher.dart
-export 'cpu_performance_fetcher.dart'
+export 'package:sysmaster_pro/modules/cpu_performance_fetcher.dart'
     show PerfLogError, fetchCpuPerformanceData;
-export 'memory_disk_fetcher.dart'
+export 'package:sysmaster_pro/modules/memory_disk_fetcher.dart'
     show fetchMemoryPerformanceData, fetchDiskPerformanceData;
-export 'gpu_network_fetcher.dart'
+export 'package:sysmaster_pro/modules/gpu_network_fetcher.dart'
     show fetchGpuPerformanceData, fetchNetworkPerformanceData;

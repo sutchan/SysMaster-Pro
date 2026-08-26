@@ -1,7 +1,7 @@
 // lib/widgets/table.dart v1.8.30
 // 统一表格组件，对应原型 components.css 的 .table（表头大写/斑马/悬停高亮/行操作）。
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// 列定义：表头 + 单元格构建函数 + 可选项。
 class SysTableColumn<T> {

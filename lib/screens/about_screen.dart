@@ -1,9 +1,9 @@
 // lib/screens/about_screen.dart v1.8.16
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../providers/settings_provider.dart';
-import '../../theme/sysmaster_theme.dart';
-import '../../widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/providers/settings_provider.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});

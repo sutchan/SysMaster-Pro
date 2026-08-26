@@ -1,12 +1,12 @@
 // lib/providers/process_manager_provider.dart v1.8.42
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../models/process_info.dart';
-import '../services/system/process_manager_service.dart';
-import '../services/system/process_analyzer_service.dart';
-import '../modules/log_manager.dart';
-import '../utils/async_state.dart';
-import '../utils/process_messages.dart';
+import 'package:sysmaster_pro/models/process_info.dart';
+import 'package:sysmaster_pro/services/system/process_manager_service.dart';
+import 'package:sysmaster_pro/services/system/process_analyzer_service.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/utils/async_state.dart';
+import 'package:sysmaster_pro/utils/process_messages.dart';
 
 // 进程管理器状态管理
 //
@@ -17,15 +17,15 @@ import '../utils/process_messages.dart';
 // UI（process_manager_screen.dart）仅消费 isLoading / errorMessage / isAnalyzing 等 getter，保持兼容。
 class ProcessManagerProvider extends ChangeNotifier {
   ProcessManagerProvider({
-    ProcessManagerService? service,
-    ProcessAnalyzerService? analyzer,
+    ProcessManagerPort? service,
+    ProcessAnalyzerPort? analyzer,
     LogManager? logManager,
   })  : _service = service ?? ProcessManagerService(),
         _analyzer = analyzer ?? ProcessAnalyzerService.instance,
         _logManager = logManager ?? LogManager();
 
-  final ProcessManagerService _service;
-  final ProcessAnalyzerService _analyzer;
+  final ProcessManagerPort _service;
+  final ProcessAnalyzerPort _analyzer;
   final LogManager _logManager;
 
   // 进程列表
@@ -84,7 +84,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       _updateFilteredProcesses();
       _calculateResourceStats();
       _loadState = AsyncState.data(_processes);
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       _loadState = const AsyncState.error(ProcessMessages.loadProcessFailed);
       _processes = [];
       _filteredProcesses = [];
@@ -187,7 +187,7 @@ class ProcessManagerProvider extends ChangeNotifier {
         await loadProcesses();
       }
       return result;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       _mutationError = ProcessMessages.terminateProcessFailed;
       _logOpError('terminateProcess failed', st);
       notifyListeners();
@@ -202,7 +202,7 @@ class ProcessManagerProvider extends ChangeNotifier {
         await loadProcesses();
       }
       return result;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       _mutationError = ProcessMessages.setPriorityFailed;
       _logOpError('setProcessPriority failed', st);
       notifyListeners();
@@ -218,7 +218,7 @@ class ProcessManagerProvider extends ChangeNotifier {
         await loadProcesses();
       }
       return result;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       _mutationError = ProcessMessages.suspendFailed;
       _logOpError('suspendProcess failed', st);
       notifyListeners();
@@ -234,7 +234,7 @@ class ProcessManagerProvider extends ChangeNotifier {
         await loadProcesses();
       }
       return result;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       _mutationError = ProcessMessages.resumeFailed;
       _logOpError('resumeProcess failed', st);
       notifyListeners();
@@ -271,7 +271,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       } else {
         _processDetail = null;
       }
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       _mutationError = ProcessMessages.analyzeFailed;
       // 失败时清空陈旧详情，避免界面显示上一次成功分析的残留数据
       _processDetail = null;

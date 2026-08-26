@@ -1,9 +1,9 @@
 // lib/screens/cleanup_history/cleanup_history_card.dart v1.7.1
 // 清理历史条目卡片组件（从 cleanup_history_screen.dart 抽离）。
 import 'package:flutter/material.dart';
-import '../../models/cleanup_history.dart';
-import '../../widgets/sysmaster_widgets.dart';
-import 'cleanup_history_utils.dart';
+import 'package:sysmaster_pro/models/cleanup_history.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/screens/cleanup_history/cleanup_history_utils.dart';
 
 /// 单条清理历史的卡片展示。
 class CleanupHistoryCard extends StatelessWidget {

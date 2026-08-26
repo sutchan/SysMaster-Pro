@@ -5,13 +5,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as dev;
 import 'dart:io';
-import 'command_result.dart';
-import 'error_message_sanitizer.dart';
-import 'path_validator.dart';
+import 'package:sysmaster_pro/utils/command_result.dart';
+import 'package:sysmaster_pro/utils/error_message_sanitizer.dart';
+import 'package:sysmaster_pro/utils/path_validator.dart';
 
-export 'command_result.dart' show CommandResult;
-export 'path_validator.dart' show PathValidator;
-export 'error_message_sanitizer.dart' show ErrorMessageSanitizer;
+export 'package:sysmaster_pro/utils/command_result.dart' show CommandResult;
+export 'package:sysmaster_pro/utils/path_validator.dart' show PathValidator;
+export 'package:sysmaster_pro/utils/error_message_sanitizer.dart' show ErrorMessageSanitizer;
 
 class CommandExecutor {
   /// 默认超时时间（30秒）
@@ -59,7 +59,7 @@ class CommandExecutor {
       );
     } on TimeoutException {
       rethrow;
-    } on Object catch (e) {
+    } on Exception catch (e) {
       return CommandResult(
         exitCode: -1,
         stdout: '',
@@ -122,11 +122,12 @@ if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
       return result.exitCode == 0;
     } on TimeoutException {
       rethrow; // 超时应让调用方感知，不应静默吞掉
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
+      // SEC-009：消息已脱敏；error 参数同样传脱敏串，避免原始异常（含路径）泄露到控制台
       dev.log(
         'sendToRecycleBin 失败: ${ErrorMessageSanitizer.sanitize(e.toString())}',
         name: 'CommandExecutor',
-        error: e,
+        error: ErrorMessageSanitizer.sanitize(e.toString()),
         st: st,
       );
       return false;

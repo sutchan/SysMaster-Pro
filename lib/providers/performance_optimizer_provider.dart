@@ -2,9 +2,9 @@
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../services/system/performance_optimization_service.dart';
-import '../modules/log_manager.dart';
-import '../utils/performance_messages.dart';
+import 'package:sysmaster_pro/services/system/performance_optimization_service.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/utils/performance_messages.dart';
 
 // 性能优化状态类
 class PerformanceOptimizerState {
@@ -175,7 +175,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('Performance statistics updated successfully',
           'PerformanceOptimizerProvider');
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(PerformanceMessages.loadStatsFailed,
           'PerformanceOptimizerProvider');
     }
@@ -283,7 +283,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       // 重新生成优化建议
       _generateOptimizationSuggestions();
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           PerformanceMessages.executeActionFailed,
           'PerformanceOptimizerProvider');
@@ -324,7 +324,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('Memory cleanup completed successfully',
           'PerformanceOptimizerProvider');
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           PerformanceMessages.cleanupMemoryFailed, 'PerformanceOptimizerProvider');
 
@@ -374,7 +374,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       await _logManager.logInfo('System optimization completed successfully',
           'PerformanceOptimizerProvider');
-    } on Object catch (e) {
+    } on Exception catch (e) {
       await _logManager.logError(
           PerformanceMessages.optimizeSystemFailed, 'PerformanceOptimizerProvider');
 

@@ -1,10 +1,10 @@
 // lib/screens/memory_optimizer_screen.dart v1.8.42
 
 import 'package:flutter/material.dart';
-import '../modules/system_info_monitor.dart';
-import '../l10n/app_localizations.dart';
-import '../widgets/sysmaster_widgets.dart';
-import 'memory_optimizer_parts.dart';
+import 'package:sysmaster_pro/modules/system_info_monitor.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/screens/memory_optimizer_parts.dart';
 
 /// 内存优化页面
 /// 展示当前内存使用概况，提供优化建议说明
@@ -40,7 +40,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           _loading = false;
         });
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';

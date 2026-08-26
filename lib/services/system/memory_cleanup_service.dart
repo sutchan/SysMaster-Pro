@@ -1,11 +1,11 @@
 // lib/services/system/memory_cleanup_service.dart v1.8.42
 import 'dart:async';
 import 'dart:math';
-import '../../modules/log_manager.dart';
-import '../../models/cleanup_history.dart'
+import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/models/cleanup_history.dart'
     show CleanupLevel, CleanupType, CleanupHistory;
-import '../../utils/command_executor.dart';
-import '../file/cleanup_history_service.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
+import 'package:sysmaster_pro/services/file/cleanup_history_service.dart';
 
 // 内存使用情况类
 class MemoryUsage {
@@ -223,7 +223,7 @@ class MemoryMonitorService {
         );
       }
       return MemoryUsage.empty();
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'getMemoryUsage failed',
         'MemoryMonitorService',
@@ -267,7 +267,7 @@ class MemoryMonitorService {
         }
       }
       return MemoryDetails(memoryModules: memoryModules);
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'getMemoryDetails failed',
         'MemoryMonitorService',
@@ -309,7 +309,7 @@ class MemoryMonitorService {
       processMemoryList
           .sort((a, b) => b.memoryUsage.compareTo(a.memoryUsage));
       return processMemoryList;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'getProcessMemoryUsage failed',
         'MemoryMonitorService',
@@ -407,7 +407,7 @@ class MemoryCleanupService {
       );
       await CleanupHistoryService().saveHistory(history);
       return result;
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'cleanupMemory failed',
         'MemoryCleanupService',
@@ -449,7 +449,7 @@ class MemoryCleanupService {
         'Quick memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'quickCleanup failed',
         'MemoryCleanupService',
@@ -471,7 +471,7 @@ class MemoryCleanupService {
         'Medium memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'mediumCleanup failed',
         'MemoryCleanupService',
@@ -500,7 +500,7 @@ class MemoryCleanupService {
         'Deep memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'deepCleanup failed',
         'MemoryCleanupService',
@@ -525,7 +525,7 @@ class MemoryCleanupService {
         success: true,
         message: 'Memory allocation optimization completed',
       );
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'optimizeMemoryAllocation failed',
         'MemoryCleanupService',
@@ -566,7 +566,7 @@ class MemoryCleanupService {
         success: true,
         message: 'Memory defragmentation completed',
       );
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'defragMemory failed',
         'MemoryCleanupService',
@@ -612,7 +612,7 @@ class MemoryCleanupService {
         deep: deep,
         message: msg,
       );
-    } on Object catch (e, st) {
+    } on Exception catch (e, st) {
       await LogManager().logError(
         'reclaimMemory failed',
         'MemoryCleanupService',

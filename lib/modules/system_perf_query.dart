@@ -1,9 +1,9 @@
 // lib/modules/system_perf_query.dart v1.8.32
 // CPU/内存/磁盘/网络/温度性能查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
-import '../models/system_info.dart';
-import '../utils/command_executor.dart';
-import 'system_info_parts.dart';
+import 'package:sysmaster_pro/models/system_info.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
+import 'package:sysmaster_pro/modules/system_info_parts.dart';
 
 // 获取CPU使用率
 Future<double> fetchCpuUsage(LogManagerErrorSink logError) async {
@@ -19,7 +19,7 @@ Future<double> fetchCpuUsage(LogManagerErrorSink logError) async {
       }
     }
     return 0.0;
-  } on Object catch (e) {
+  } on Exception catch (e) {
     await logError('Failed to get CPU usage: $e', 'SystemInfoMonitor');
     return 0.0;
   }
@@ -45,7 +45,7 @@ Future<double> fetchMemoryUsage(LogManagerErrorSink logError) async {
       return (usedMemory / totalMemory) * 100;
     }
     return 0.0;
-  } on Object catch (e) {
+  } on Exception catch (e) {
     await logError('Failed to get memory usage: $e', 'SystemInfoMonitor');
     return 0.0;
   }
@@ -76,7 +76,7 @@ Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
       }
     }
     return diskUsage;
-  } on Object catch (e) {
+  } on Exception catch (e) {
     await logError('Failed to get disk usage: $e', 'SystemInfoMonitor');
     return {};
   }
@@ -86,7 +86,7 @@ Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
 Future<NetworkSpeed> fetchNetworkSpeed(LogManagerErrorSink logError) async {
   try {
     return NetworkSpeed(uploadSpeed: 0, downloadSpeed: 0, uploadTotal: 0, downloadTotal: 0);
-  } on Object catch (e) {
+  } on Exception catch (e) {
     await logError('Failed to get network speed: $e', 'SystemInfoMonitor');
     return NetworkSpeed(uploadSpeed: 0, downloadSpeed: 0, uploadTotal: 0, downloadTotal: 0);
   }
@@ -118,7 +118,7 @@ Future<double> fetchCpuTemperature(LogManagerErrorSink logError) async {
       }
     }
     return 0.0;
-  } on Object catch (e) {
+  } on Exception catch (e) {
     await logError('Failed to get CPU temperature: $e', 'SystemInfoMonitor');
     return 0.0;
   }

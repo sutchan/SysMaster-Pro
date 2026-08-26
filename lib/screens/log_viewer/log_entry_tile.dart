@@ -1,9 +1,9 @@
 // lib/screens/log_viewer/log_entry_tile.dart v1.7.1
 // 日志条目卡片组件（从 log_viewer_screen.dart 抽离）。
 import 'package:flutter/material.dart';
-import '../../widgets/sysmaster_widgets.dart';
-import 'log_models.dart';
-import 'log_viewer_utils.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/screens/log_viewer/log_models.dart';
+import 'package:sysmaster_pro/screens/log_viewer/log_viewer_utils.dart';
 
 /// 单条日志的卡片展示。
 class LogEntryTile extends StatelessWidget {

@@ -1,7 +1,7 @@
 // lib/screens/log_viewer/log_viewer_utils.dart v1.7.3
 // 日志查看器的展示映射纯函数（从 log_viewer_screen.dart 抽离）。
 import 'package:flutter/material.dart';
-import 'log_models.dart';
+import 'package:sysmaster_pro/screens/log_viewer/log_models.dart';
 
 /// 日志级别对应的颜色
 Color levelColor(LogLevel level) {

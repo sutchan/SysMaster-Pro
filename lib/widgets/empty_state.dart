@@ -1,8 +1,8 @@
 // lib/widgets/empty_state.dart v1.8.16
 // 统一空状态组件，对应原型 .empty-state（图标 + 标题 + 描述 + 可选重置操作）。
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
-import 'buttons/primary_button.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/widgets/buttons/primary_button.dart';
 
 /// shadcn/ui 风格空状态，对应原型组件库中的 `empty-state`：
 /// 居中图标 + 标题 + 描述 + 可选操作按钮。

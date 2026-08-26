@@ -1,5 +1,5 @@
 name: sysmaster_pro
-version: 1.8.42
+version: 1.8.43
 description: Windows系统专业性能优化工具
 publish_to: 'none'
 
@@ -24,4 +24,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  generate: true
+  # 手写 lib/l10n/app_localizations.dart 为唯一真源（定义 AppLocalizations / delegate /
+  # supportedLocales）。关闭自动生成，避免 flutter gen-l10n 在 output-dir 覆盖手写文件。
+  generate: false

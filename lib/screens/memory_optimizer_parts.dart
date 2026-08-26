@@ -1,9 +1,9 @@
 // lib/screens/memory_optimizer_parts.dart v1.8.42
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
-import '../services/system/memory_cleanup_service.dart';
-import '../../models/cleanup_history.dart' show CleanupLevel;
-import '../widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/services/system/memory_cleanup_service.dart';
+import 'package:sysmaster_pro/models/cleanup_history.dart' show CleanupLevel;
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 /// 内存回收卡片：基于 PowerShell P/Invoke 的真实工作集回收。
 /// deep=false 仅回收当前应用进程；deep=true 遍历全部可访问进程（深度模式）。
@@ -40,7 +40,7 @@ class _MemoryReclaimCardState extends State<MemoryReclaimCard> {
       } else {
         SysToast.show(context, _resultText!, type: SysToastType.error);
       }
-    } on Object catch (_) {
+    } on Exception catch (_) {
       if (mounted) {
         setState(() => _resultText = loc.operationFailed);
         SysToast.show(context, loc.operationFailed, type: SysToastType.error);
@@ -114,7 +114,7 @@ class _MemoryMaintenanceCardState extends State<MemoryMaintenanceCard> {
         res.success ? loc.success : loc.operationFailed,
         type: res.success ? SysToastType.success : SysToastType.error,
       );
-    } on Object catch (_) {
+    } on Exception catch (_) {
       if (mounted) {
         SysToast.show(context, loc.operationFailed, type: SysToastType.error);
       }

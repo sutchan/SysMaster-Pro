@@ -1,10 +1,10 @@
 // lib/modules/system_overview_query.dart v1.8.32
 // 系统概览查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
-import '../models/system_info.dart';
-import '../utils/command_executor.dart';
-import 'system_info_parts.dart';
-import 'system_os_query.dart';
+import 'package:sysmaster_pro/models/system_info.dart';
+import 'package:sysmaster_pro/utils/command_executor.dart';
+import 'package:sysmaster_pro/modules/system_info_parts.dart';
+import 'package:sysmaster_pro/modules/system_os_query.dart';
 
 // 获取系统概览信息
 Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
@@ -43,7 +43,7 @@ Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
       buildNumber: osInfo.buildNumber,
       isLaptop: isLaptop,
     );
-  } on Object catch (e) {
+  } on Exception catch (e) {
     await logError('Failed to get system overview: $e', 'SystemInfoMonitor');
     return SystemOverview(
       osName: 'Windows',

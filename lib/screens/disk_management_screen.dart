@@ -40,7 +40,7 @@ class _DiskManagementScreenState extends State<DiskManagementScreen> {
           _loading = false;
         });
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';

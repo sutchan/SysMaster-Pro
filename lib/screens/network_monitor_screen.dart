@@ -1,10 +1,10 @@
 // lib/screens/network_monitor_screen.dart v1.7.1
 
 import 'package:flutter/material.dart';
-import '../models/network_monitor.dart';
-import '../modules/network_monitor.dart';
-import '../l10n/app_localizations.dart';
-import '../widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/models/network_monitor.dart';
+import 'package:sysmaster_pro/modules/network_monitor.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 /// 网络监控页面
 /// 展示实时网速、流量统计与活动连接
@@ -48,7 +48,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
           _loading = false;
         });
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';

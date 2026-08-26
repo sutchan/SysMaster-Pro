@@ -3,9 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../providers/performance_optimizer_provider.dart';
-import '../theme/sysmaster_theme.dart';
-import '../widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/providers/performance_optimizer_provider.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class PerformanceOptimizerScreen extends StatefulWidget {
   const PerformanceOptimizerScreen({super.key});

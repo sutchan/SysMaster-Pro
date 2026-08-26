@@ -1,16 +1,16 @@
 // lib/screens/settings_screen.dart v1.8.36
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/settings_provider.dart';
-import '../models/settings.dart';
-import 'settings/navigation_settings.dart';
-import 'settings/appearance_settings.dart';
-import 'settings/behavior_settings.dart';
-import 'settings/performance_settings.dart';
-import 'settings/notification_settings.dart';
-import 'settings/logging_settings.dart';
-import 'settings/advanced_settings.dart';
-import '../widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/providers/settings_provider.dart';
+import 'package:sysmaster_pro/models/settings.dart';
+import 'package:sysmaster_pro/screens/settings/navigation_settings.dart';
+import 'package:sysmaster_pro/screens/settings/appearance_settings.dart';
+import 'package:sysmaster_pro/screens/settings/behavior_settings.dart';
+import 'package:sysmaster_pro/screens/settings/performance_settings.dart';
+import 'package:sysmaster_pro/screens/settings/notification_settings.dart';
+import 'package:sysmaster_pro/screens/settings/logging_settings.dart';
+import 'package:sysmaster_pro/screens/settings/advanced_settings.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});

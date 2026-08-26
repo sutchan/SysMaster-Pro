@@ -1,9 +1,9 @@
 // lib/providers/performance_monitor_provider.dart v1.7.2
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../modules/performance_monitor.dart';
-import '../services/service_ports.dart';
-import '../models/performance_data.dart';
+import 'package:sysmaster_pro/modules/performance_monitor.dart';
+import 'package:sysmaster_pro/services/service_ports.dart';
+import 'package:sysmaster_pro/models/performance_data.dart';
 
 // 性能监控提供器（代码审查改进 §1：PerformanceMonitorPort 构造函数注入，默认取单例）。
 // 其余行为与原实现一致，仅将内部 `PerformanceMonitor()` 单例改为可注入的端口依赖。

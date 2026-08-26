@@ -1,9 +1,9 @@
 // lib/screens/system_info_parts.dart v1.8.30
 // 系统信息 screen 的子卡片与信息网格部件（从 system_info_screen.dart 抽离）。
 import 'package:flutter/material.dart';
-import '../models/system_info.dart';
-import '../widgets/sysmaster_widgets.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/models/system_info.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 // 两列键值信息网格，统一规格展示样式。
 class SystemInfoGrid extends StatelessWidget {

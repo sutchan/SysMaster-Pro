@@ -1,6 +1,6 @@
 // lib/widgets/progress.dart v4.0 (shadcn/ui)
 import 'package:flutter/material.dart';
-import '../theme/sysmaster_theme.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// shadcn/ui 风格进度条：高度 8px、pill 圆角、轨道取 muted、填充取 primary。
 ///
