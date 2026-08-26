@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.46] - 2026-08-26
+
+### 修复 (fix)
+- 修复 `flutter analyze` 致命 error（2 处 `argument_type_not_assignable`）：`c_drive_cleaner.dart` 的 `_deleteFile` 参数由 `JunkFile` 改为 `String filePath`，调用点统一传 `file.path`，兼容 `JunkFile` 与大文件 `LargeFile` 两类输入（原签名导致 `LargeFile` 无法赋值给 `JunkFile`）
+- 移除 `c_drive_cleaner.dart` 冗余的 `cleanup_core.dart` 导入（`system_cleanup.dart` 已再导出，消除 `unnecessary_import` 提示）
+- 同步文件头注释与徽章版本至 v1.8.46
+
 ## [1.8.45] - 2026-08-26
 
 ### 修复 (fix)

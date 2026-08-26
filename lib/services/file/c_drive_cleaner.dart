@@ -1,10 +1,9 @@
-// lib/services/file/c_drive_cleaner.dart v1.8.42
+// lib/services/file/c_drive_cleaner.dart v1.8.46
 
 import 'dart:async';
 import 'dart:io';
 import 'package:uuid/uuid.dart';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
-import 'package:sysmaster_pro/models/cleanup_core.dart';
 import 'package:sysmaster_pro/models/cleanup_history.dart' as cleanup_history_model;
 import 'package:sysmaster_pro/services/file/cleanup_history_service.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -32,7 +31,7 @@ class CDriveCleaner {
       if (result.cleanTempFiles) {
         for (final file in result.tempFiles) {
           if (result.selectedFiles.contains(file.path)) {
-            final deleteResult = await _deleteFile(file, errors);
+            final deleteResult = await _deleteFile(file.path, errors);
             cleanedCount += deleteResult['count'] as int;
             cleanedSize += deleteResult['size'] as int;
           }
@@ -43,7 +42,7 @@ class CDriveCleaner {
       if (result.cleanCacheFiles) {
         for (final file in result.cacheFiles) {
           if (result.selectedFiles.contains(file.path)) {
-            final deleteResult = await _deleteFile(file, errors);
+            final deleteResult = await _deleteFile(file.path, errors);
             cleanedCount += deleteResult['count'] as int;
             cleanedSize += deleteResult['size'] as int;
           }
@@ -54,7 +53,7 @@ class CDriveCleaner {
       if (result.cleanLogFiles) {
         for (final file in result.logFiles) {
           if (result.selectedFiles.contains(file.path)) {
-            final deleteResult = await _deleteFile(file, errors);
+            final deleteResult = await _deleteFile(file.path, errors);
             cleanedCount += deleteResult['count'] as int;
             cleanedSize += deleteResult['size'] as int;
           }
@@ -65,7 +64,7 @@ class CDriveCleaner {
       if (result.cleanBrowserCache) {
         for (final file in result.browserCache) {
           if (result.selectedFiles.contains(file.path)) {
-            final deleteResult = await _deleteFile(file, errors);
+            final deleteResult = await _deleteFile(file.path, errors);
             cleanedCount += deleteResult['count'] as int;
             cleanedSize += deleteResult['size'] as int;
           }
@@ -76,7 +75,7 @@ class CDriveCleaner {
       if (result.cleanWindowsUpdateTemp) {
         for (final file in result.windowsUpdateTemp) {
           if (result.selectedFiles.contains(file.path)) {
-            final deleteResult = await _deleteFile(file, errors);
+            final deleteResult = await _deleteFile(file.path, errors);
             cleanedCount += deleteResult['count'] as int;
             cleanedSize += deleteResult['size'] as int;
           }
@@ -87,7 +86,7 @@ class CDriveCleaner {
       if (result.cleanAppTempFiles) {
         for (final file in result.appTempFiles) {
           if (result.selectedFiles.contains(file.path)) {
-            final deleteResult = await _deleteFile(file, errors);
+            final deleteResult = await _deleteFile(file.path, errors);
             cleanedCount += deleteResult['count'] as int;
             cleanedSize += deleteResult['size'] as int;
           }
@@ -98,7 +97,7 @@ class CDriveCleaner {
       if (result.cleanLargeFiles) {
         for (final file in result.largeFiles) {
           if (result.selectedFiles.contains(file.path)) {
-            final deleteResult = await _deleteFile(file, errors);
+            final deleteResult = await _deleteFile(file.path, errors);
             cleanedCount += deleteResult['count'] as int;
             cleanedSize += deleteResult['size'] as int;
           }
@@ -110,7 +109,7 @@ class CDriveCleaner {
         for (final group in result.duplicateFiles) {
           for (final file in group.files) {
             if (result.selectedFiles.contains(file.path)) {
-              final deleteResult = await _deleteFile(file, errors);
+              final deleteResult = await _deleteFile(file.path, errors);
               cleanedCount += deleteResult['count'] as int;
               cleanedSize += deleteResult['size'] as int;
             }
@@ -212,27 +211,27 @@ class CDriveCleaner {
     }
   }
 
-  // 删除文件
-  Future<Map<String, dynamic>> _deleteFile(JunkFile file, List<String> errors) async {
+  // 删除文件（仅依赖路径，兼容 JunkFile / LargeFile 等任意文件类型）
+  Future<Map<String, dynamic>> _deleteFile(String filePath, List<String> errors) async {
     int count = 0;
     int size = 0;
     try {
-      final fileObj = File(file.path);
+      final fileObj = File(filePath);
       if (fileObj.existsSync()) {
         final fileStat = await fileObj.stat();
         // 移入回收站（可恢复），而非永久删除
-        final moved = await CommandExecutor.sendToRecycleBin(file.path);
+        final moved = await CommandExecutor.sendToRecycleBin(filePath);
         if (moved) {
           count++;
           size += fileStat.size;
         } else {
-          errors.add('Failed to delete ${file.path}: send to recycle bin failed');
+          errors.add('Failed to delete $filePath: send to recycle bin failed');
         }
       }
     } on Exception catch (e, st) {
-      errors.add('Failed to delete ${file.path}: ${ErrorMessageSanitizer.sanitize(e.toString())}');
+      errors.add('Failed to delete $filePath: ${ErrorMessageSanitizer.sanitize(e.toString())}');
       await _logManager.logError(
-          'Failed to delete ${file.path}: ${ErrorMessageSanitizer.sanitize(e.toString())}',
+          'Failed to delete $filePath: ${ErrorMessageSanitizer.sanitize(e.toString())}',
           'CDriveCleaner',
           st);
     }
