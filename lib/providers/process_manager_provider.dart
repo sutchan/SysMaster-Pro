@@ -5,6 +5,7 @@ import 'package:sysmaster_pro/models/process_info.dart';
 import 'package:sysmaster_pro/services/system/process_manager_service.dart';
 import 'package:sysmaster_pro/services/system/process_analyzer_service.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
+import 'package:sysmaster_pro/services/service_ports.dart';
 import 'package:sysmaster_pro/utils/async_state.dart';
 import 'package:sysmaster_pro/utils/process_messages.dart';
 

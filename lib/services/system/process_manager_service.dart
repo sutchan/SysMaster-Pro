@@ -5,6 +5,7 @@ import 'package:sysmaster_pro/models/process_info.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/utils/custom_error.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
+import 'package:sysmaster_pro/services/service_ports.dart';
 
 /// 进程管理服务类，使用单例模式。
 ///

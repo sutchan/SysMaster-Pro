@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Version-v1.8.44-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-v1.8.45-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
   <img src="https://img.shields.io/badge/Languages-11-important" alt="Languages">

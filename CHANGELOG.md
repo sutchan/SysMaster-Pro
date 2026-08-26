@@ -2,13 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
-## [1.8.44] - 2026-08-26
+## [1.8.45] - 2026-08-26
 
 ### 修复 (fix)
 - 修复 l10n 真源策略矛盾：统一改为 Flutter gen-l10n 自动生成（pubspec `flutter.generate: true`）
 - 删除手写 `lib/l10n/app_localizations.dart`（1000 行），由 gen-l10n 从 `lib/l10n/*.arb` 自动生成 getters，避免手写与 ARB 脱节（此前缺失 scheduledTask/nextRun/deepCleanup/releaseMemory/systemMaintenance 等 getter）
 - 更新 `l10n.yaml`：`output-dir: lib/l10n`、`template-arb-file: app_en.arb`，移除过时 `generate:false` 注释
 - 保留 `app_pt.arb` 作 `pt_BR` 基础 fallback locale
+- 修复 CI `flutter analyze` 致命 error（9 处）：main.dart 补 `foundation` import（kDebugMode）；process_manager/analyzer_service 与 provider 补 `service_ports.dart` import（ProcessManagerPort/ProcessAnalyzerPort undefined/implements_non_class）；performance_monitor_screen 删未用 import；command_executor `dev.log` 参数 `st`→`stackTrace`；c_drive_cleaner `_deleteFile(dynamic)`→`(JunkFile)` 消除 dynamic→String 报错
 
 ## [1.8.43] - 2026-08-26
 

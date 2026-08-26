@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
-import 'package:sysmaster_pro/models/performance_data.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 

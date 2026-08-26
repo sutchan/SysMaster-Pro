@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:uuid/uuid.dart';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
+import 'package:sysmaster_pro/models/cleanup_core.dart';
 import 'package:sysmaster_pro/models/cleanup_history.dart' as cleanup_history_model;
 import 'package:sysmaster_pro/services/file/cleanup_history_service.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -212,7 +213,7 @@ class CDriveCleaner {
   }
 
   // 删除文件
-  Future<Map<String, dynamic>> _deleteFile(dynamic file, List<String> errors) async {
+  Future<Map<String, dynamic>> _deleteFile(JunkFile file, List<String> errors) async {
     int count = 0;
     int size = 0;
     try {

@@ -128,7 +128,7 @@ if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
         'sendToRecycleBin 失败: ${ErrorMessageSanitizer.sanitize(e.toString())}',
         name: 'CommandExecutor',
         error: ErrorMessageSanitizer.sanitize(e.toString()),
-        st: st,
+        stackTrace: st,
       );
       return false;
     }
