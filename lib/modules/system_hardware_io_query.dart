@@ -1,4 +1,4 @@
-// lib/modules/system_hardware_io_query.dart v1.8.47
+// lib/modules/system_hardware_io_query.dart v1.8.48
 // 磁盘/主板/GPU/网络适配器查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -59,7 +59,7 @@ Future<List<SystemDiskInfo>> fetchDisksInfo(LogManagerErrorSink logError) async 
       }
     }
     return disks;
-  } on Exception catch (_) {
+  } on Exception catch (e) {
     await logError('获取磁盘信息失败: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -86,7 +86,7 @@ Future<MotherboardInfo> fetchMotherboardInfo(LogManagerErrorSink logError) async
       chipset: 'Unknown',
       temperature: motherboardTemperature,
     );
-  } on Exception catch (_) {
+  } on Exception catch (e) {
     await logError('Failed to get motherboard info: $e', 'SystemInfoMonitor');
     return MotherboardInfo(
       model: 'Unknown',
@@ -135,7 +135,7 @@ Future<List<GpuInfo>> fetchGpusInfo(LogManagerErrorSink logError) async {
       }
     }
     return gpus;
-  } on Exception catch (_) {
+  } on Exception catch (e) {
     await logError('Failed to get GPUs info: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -181,7 +181,7 @@ Future<List<NetworkAdapter>> fetchNetworkAdapters(LogManagerErrorSink logError) 
       }
     }
     return adapters;
-  } on Exception catch (_) {
+  } on Exception catch (e) {
     await logError('Failed to get network adapters: $e', 'SystemInfoMonitor');
     return [];
   }

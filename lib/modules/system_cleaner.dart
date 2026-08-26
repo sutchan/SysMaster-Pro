@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner.dart v1.8.47
+// lib/modules/system_cleaner.dart v1.8.48
 
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_cleanup.dart';
@@ -59,7 +59,7 @@ class SystemCleaner {
           'Junk file scan completed. Found ${junkFiles.length} files.',
           'SystemCleaner');
       return junkFiles;
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await _logManager.logError(
           'Failed to scan junk files: $e', 'SystemCleaner');
       return [];

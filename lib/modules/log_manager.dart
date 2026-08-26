@@ -1,4 +1,4 @@
-// lib/modules/log_manager.dart v1.8.47
+// lib/modules/log_manager.dart v1.8.48
 import 'dart:io';
 import 'dart:convert';
 import 'dart:developer' as dev;
@@ -100,7 +100,7 @@ class LogManager {
         }
         final dateStr = DateTime.now().toString().split(' ')[0];
         _logFile = File('${logDir.path}/app_$dateStr.log');
-      } on Exception catch (_) {
+      } on Exception catch (e) {
         // SEC-009：原始异常含路径等敏感信息，dev.log 的错误参数改为脱敏串
         dev.log('[LogManager] Failed to initialize log file: ${ErrorMessageSanitizer.sanitize(e.toString())}', name: 'LogManager');
       }
@@ -153,7 +153,7 @@ class LogManager {
           '${jsonEncode(entry.toJson())}\n',
           mode: FileMode.append,
         );
-      } on Exception catch (_) {
+      } on Exception catch (e) {
         // SEC-009：原始异常含路径等敏感信息，dev.log 的错误参数改为脱敏串
         dev.log('[LogManager] Failed to write log: ${ErrorMessageSanitizer.sanitize(e.toString())}', name: 'LogManager');
       }
@@ -241,7 +241,7 @@ class LogManager {
       }
       await file.writeAsString(buffer.toString());
       return file;
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await logError('Failed to export logs', 'LogManager');
       return null;
     }

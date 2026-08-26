@@ -1,4 +1,4 @@
-// lib/screens/log_viewer_screen.dart v1.8.47
+// lib/screens/log_viewer_screen.dart v1.8.48
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -51,7 +51,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
         _logEntries.addAll(mockLogs);
         _isLoading = false;
       });
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       setState(() {
         _errorMessage = '加载日志失败: $e';
         _isLoading = false;

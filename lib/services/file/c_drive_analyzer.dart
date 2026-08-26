@@ -1,4 +1,4 @@
-// lib/services/file/c_drive_analyzer.dart v1.8.47
+// lib/services/file/c_drive_analyzer.dart v1.8.48
 
 import 'dart:async';
 import 'dart:io';
@@ -43,7 +43,7 @@ class CDriveAnalyzer {
                     fileType: fileType,
                   ));
                 }
-              } on Exception catch (_) {
+              } on Exception catch (e) {
                 continue;
               }
             }
@@ -55,7 +55,7 @@ class CDriveAnalyzer {
       largeFiles.sort((a, b) => b.size.compareTo(a.size));
       
       return largeFiles;
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await _logManager.logError('Failed to scan large files: $e', 'CDriveAnalyzer');
       return [];
     }
@@ -97,7 +97,7 @@ class CDriveAnalyzer {
                     ));
                   }
                 }
-              } on Exception catch (_) {
+              } on Exception catch (e) {
                 continue;
               }
             }
@@ -121,7 +121,7 @@ class CDriveAnalyzer {
       duplicateGroups.sort((a, b) => b.size.compareTo(a.size));
       
       return duplicateGroups;
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await _logManager.logError('Failed to scan duplicate files: $e', 'CDriveAnalyzer');
       return [];
     }
@@ -133,7 +133,7 @@ class CDriveAnalyzer {
       final bytes = await file.readAsBytes();
       final digest = await _calculateMd5(bytes);
       return digest;
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       return '';
     }
   }
@@ -143,7 +143,7 @@ class CDriveAnalyzer {
     try {
       final digest = md5.convert(bytes);
       return digest.toString();
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       return '';
     }
   }

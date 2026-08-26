@@ -1,4 +1,4 @@
-// lib/utils/command_executor.dart v1.8.47
+// lib/utils/command_executor.dart v1.8.48
 // 命令执行器模块 barrel：CommandExecutor 主类 + 重新导出 CommandResult/PathValidator/ErrorMessageSanitizer，
 // 保持既有 import 'command_executor.dart' 的引用兼容。
 import 'dart:async';
@@ -59,7 +59,7 @@ class CommandExecutor {
       );
     } on TimeoutException {
       rethrow;
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       return CommandResult(
         exitCode: -1,
         stdout: '',

@@ -1,4 +1,4 @@
-// lib/screens/network_monitor_screen.dart v1.8.47
+// lib/screens/network_monitor_screen.dart v1.8.48
 
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/network_monitor.dart';
@@ -48,7 +48,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
           _loading = false;
         });
       }
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';

@@ -1,4 +1,4 @@
-// lib/services/system/settings_service.dart v1.8.47
+// lib/services/system/settings_service.dart v1.8.48
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -47,7 +47,7 @@ class SettingsService implements SettingsServicePort {
         await _logManager.logInfo('设置文件不存在，使用默认设置', 'SettingsService');
         return AppSettings.defaultSettings();
       }
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await _logManager.logError('加载设置错误: $e', 'SettingsService');
       return AppSettings.defaultSettings();
     }
@@ -65,7 +65,7 @@ class SettingsService implements SettingsServicePort {
       await file.writeAsString(content);
       await _logManager.logInfo('保存设置成功', 'SettingsService');
       return true;
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await _logManager.logError('保存设置错误: $e', 'SettingsService');
       return false;
     }
@@ -77,7 +77,7 @@ class SettingsService implements SettingsServicePort {
     try {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await _logManager.logError('重置设置错误: $e', 'SettingsService');
       return false;
     }
@@ -89,7 +89,7 @@ class SettingsService implements SettingsServicePort {
       final filePath = await _getSettingsFilePath();
       final file = File(filePath);
       return await file.exists();
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await _logManager.logError('检查设置文件存在错误: $e', 'SettingsService');
       return false;
     }
@@ -105,7 +105,7 @@ class SettingsService implements SettingsServicePort {
         return size;
       }
       return 0;
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       await _logManager.logError('获取设置文件大小错误: $e', 'SettingsService');
       return 0;
     }

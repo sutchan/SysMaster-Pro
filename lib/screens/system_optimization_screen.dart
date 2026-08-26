@@ -1,4 +1,4 @@
-// lib/screens/system_optimization_screen.dart v1.8.47 (shadcn/ui)
+// lib/screens/system_optimization_screen.dart v1.8.48 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart';
 import 'package:sysmaster_pro/modules/system_optimizer.dart';
@@ -41,7 +41,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
           _loading = false;
         });
       }
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';
@@ -67,7 +67,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
             type: result.success ? SysToastType.success : SysToastType.error);
         _load();
       }
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() => _optimizing = false);
         SysToast.show(context, '操作失败，详情见日志', type: SysToastType.error);
@@ -86,7 +86,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
             type: SysToastType.success);
         _load();
       }
-    } on Exception catch (_) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() => _optimizing = false);
         SysToast.show(context, '操作失败，详情见日志', type: SysToastType.error);

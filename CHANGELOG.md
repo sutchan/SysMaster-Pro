@@ -2,6 +2,15 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.48] - 2026-08-26
+
+### 修复 (fix)
+- 回退 v1.8.47 引入的 `undefined_identifier` 回归：批量 `on Exception catch (_)` → `catch (e)`（155 处）导致 catch 体内 `$e` 引用失效
+  - 实际 catch 块均引用异常变量（日志 `$e`），应保留 `e` 而非匿名 `_`，故还原为 `catch (e)` 同时消除 `undefined_identifier` 与原本的 `unused_catch_clause`
+- 修复测试文件 `_loaded` 未定义回归：`process_manager_provider_test.dart` 的 `loaded()` 定义被误改名 `_loaded()`，还原定义与 2 处调用为 `loaded()`
+- 修复测试 `inference_failure_on_untyped_parameter` / `unchecked_use_of_nullable_value`：闭包参数显式标注 `(String e)` / `(String a, String b)`，消除 nullable 比较报错
+- 同步 37 个被改文件头注释与徽章版本至 v1.8.48
+
 ## [1.8.47] - 2026-08-26
 
 ### 修复 (fix)
