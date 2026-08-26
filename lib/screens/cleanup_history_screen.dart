@@ -1,4 +1,4 @@
-// lib/screens/cleanup_history_screen.dart v1.8.16
+// lib/screens/cleanup_history_screen.dart v1.8.47
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -41,7 +41,7 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
         _cleanupHistory.addAll(historyList);
         _isLoading = false;
       });
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       if (!mounted) return;
       setState(() {
         _errorMessage = '加载清理历史失败: $e';

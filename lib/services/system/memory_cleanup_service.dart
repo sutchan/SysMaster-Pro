@@ -1,4 +1,4 @@
-// lib/services/system/memory_cleanup_service.dart v1.8.42
+// lib/services/system/memory_cleanup_service.dart v1.8.47
 import 'dart:async';
 import 'dart:math';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -383,7 +383,7 @@ class MemoryCleanupService {
       } else {
         await _deepCleanup();
       }
-      await Future.delayed(const Duration(seconds: 2));
+      await Future<void>.delayed(const Duration(seconds: 2));
       final afterUsage = await monitorService.getMemoryUsage();
       final endTime = DateTime.now();
       final freedMemory = beforeUsage.usedPhysical - afterUsage.usedPhysical;
@@ -596,7 +596,7 @@ class MemoryCleanupService {
         timeout: reclaimTimeout,
         runInShell: false,
       );
-      await Future.delayed(const Duration(milliseconds: 800));
+      await Future<void>.delayed(const Duration(milliseconds: 800));
       final after = await monitor.getMemoryUsage();
       final freed = before.usedPhysical - after.usedPhysical;
       final endTime = DateTime.now();

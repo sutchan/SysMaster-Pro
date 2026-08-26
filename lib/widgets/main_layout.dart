@@ -1,4 +1,4 @@
-// lib/widgets/main_layout.dart v1.8.30
+// lib/widgets/main_layout.dart v1.8.47
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -7,7 +7,7 @@ import 'package:sysmaster_pro/widgets/side_navigation.dart';
 
 class MainLayout extends StatelessWidget {
   final int selectedIndex;
-  final Function(int) onItemSelected;
+  final void Function(int) onItemSelected;
   final Widget child;
 
   const MainLayout({

@@ -1,4 +1,4 @@
-// lib/modules/system_info_parts.dart v1.6.3
+// lib/modules/system_info_parts.dart v1.8.47
 // 系统信息监控的纯函数与解析/评估逻辑抽离模块。
 // 仅被 system_info_monitor.dart 内部使用，无对外公开 API 变更。
 import 'package:sysmaster_pro/utils/command_executor.dart';
@@ -224,7 +224,7 @@ Future<double> getComponentTemperature(
             final tempStr = gpuResult.stdout.toString().trim();
             return double.tryParse(tempStr) ?? 0.0;
           }
-        } on Exception catch (e) {
+        } on Exception catch (_) {
           // 忽略 nvidia-smi 命令错误
         }
         return 0.0;
@@ -246,7 +246,7 @@ Future<double> getComponentTemperature(
               return temp / 10.0;
             }
           }
-        } on Exception catch (e) {
+        } on Exception catch (_) {
           // 忽略错误
         }
         return 0.0;
@@ -256,7 +256,7 @@ Future<double> getComponentTemperature(
       default:
         return 0.0;
     }
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     await logError('Failed to get $component temperature: $e', 'SystemInfoMonitor');
     return 0.0;
   }

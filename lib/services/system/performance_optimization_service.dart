@@ -1,4 +1,4 @@
-// lib/services/system/performance_optimization_service.dart v1.8.42
+// lib/services/system/performance_optimization_service.dart v1.8.47
 
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_optimization.dart';
@@ -346,7 +346,7 @@ class PerformanceOptimizationService implements PerformanceOptimizationServicePo
       // 我们通过比较清理前后的内存使用情况来评估清理效果
 
       // 短暂延迟，让垃圾回收器有时间工作
-      await Future.delayed(const Duration(milliseconds: 500));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
 
       // 获取清理后的内存使用情况
       MemoryUsage afterUsage = await _getMemoryUsage();

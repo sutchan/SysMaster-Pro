@@ -1,4 +1,4 @@
-// lib/screens/settings_screen.dart v1.8.36
+// lib/screens/settings_screen.dart v1.8.47
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -16,7 +16,7 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  _SettingsScreenState createState() => _SettingsScreenState();
+  State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
@@ -326,7 +326,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _resetNavigation() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Navigation'),
@@ -359,7 +359,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _resetAppearance() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Appearance'),
@@ -394,7 +394,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _resetBehavior() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Behavior'),
@@ -431,7 +431,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _resetPerformance() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Performance'),
@@ -466,7 +466,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _resetNotifications() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Notifications'),
@@ -502,7 +502,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _resetLogging() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Logging'),
@@ -539,7 +539,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _resetAdvanced() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset Advanced'),

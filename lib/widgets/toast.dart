@@ -1,4 +1,4 @@
-// lib/widgets/toast.dart v1.8.9 (shadcn/ui)
+// lib/widgets/toast.dart v1.8.47 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
@@ -32,7 +32,7 @@ class SysToast {
       builder: (_) => _SysToastCard(message: message, color: color, type: type),
     );
     overlay.insert(entry);
-    Future.delayed(duration, () => entry.remove());
+    Future<void>.delayed(duration, () => entry.remove());
   }
 }
 

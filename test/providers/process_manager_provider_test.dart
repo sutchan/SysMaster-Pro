@@ -134,7 +134,7 @@ void main() {
   });
 
   group('ProcessManagerProvider 过滤与排序（纯逻辑）', () {
-    Future<ProcessManagerProvider> _loaded() async {
+    Future<ProcessManagerProvider> loaded() async {
       final p = ProcessManagerProvider(
         service: FakeProcessManager()..processesToReturn = _sample(),
         analyzer: FakeProcessAnalyzer(),

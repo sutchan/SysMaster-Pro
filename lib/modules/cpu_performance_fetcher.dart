@@ -1,4 +1,4 @@
-// lib/modules/cpu_performance_fetcher.dart v1.8.39
+// lib/modules/cpu_performance_fetcher.dart v1.8.47
 // CPU 性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
 import 'package:sysmaster_pro/models/performance_data.dart';
@@ -62,7 +62,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         }
       }
     }
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     await logError('Failed to get CPU data using PowerShell: $e', 'PerformanceMonitor');
     try {
       final result = await CommandExecutor.run(
@@ -76,7 +76,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         final match = RegExp(r'LoadPercentage=(\d+)').firstMatch(result.stdout.toString());
         if (match != null) usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
       }
-    } on Exception catch (wmicError, st) {
+    } on Exception catch (wmicError) {
       await logError('Failed to get CPU data using WMI: $wmicError', 'PerformanceMonitor');
     }
   }
@@ -96,7 +96,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         frequency = double.tryParse(currentFreqMatch.group(1) ?? '0') ?? 0.0;
       }
     }
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     await logError('Failed to get CPU frequency: $e', 'PerformanceMonitor');
   }
 
@@ -115,7 +115,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(PerfLogError logError) async 
         temperature = (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
       }
     }
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     // 忽略温度获取错误
   }
 

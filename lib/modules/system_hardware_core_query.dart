@@ -1,4 +1,4 @@
-// lib/modules/system_hardware_core_query.dart v1.8.32
+// lib/modules/system_hardware_core_query.dart v1.8.47
 // CPU/内存硬件查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -32,7 +32,7 @@ Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
       cacheSize: int.tryParse(cpuInfo['L2CacheSize'] ?? '0') ?? 0,
       temperature: cpuTemperature,
     );
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     await logError('Failed to get CPU info: $e', 'SystemInfoMonitor');
     return CpuInfo(
       model: 'Unknown',
@@ -88,7 +88,7 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
       virtualMemoryTotal: virtualMemoryTotal,
       virtualMemoryAvailable: virtualMemoryAvailable,
     );
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     await logError('Failed to get memory info: $e', 'SystemInfoMonitor');
     return MemoryInfo(
       totalMemory: 0,

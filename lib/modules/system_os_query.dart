@@ -1,4 +1,4 @@
-// lib/modules/system_os_query.dart v1.8.32
+// lib/modules/system_os_query.dart v1.8.47
 // 操作系统/程序/服务查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -27,7 +27,7 @@ Future<OsInfo> fetchOsInfo(LogManagerErrorSink logError) async {
       productId: osInfo['ProductID'] ?? 'Unknown',
       serialNumber: osInfo['SerialNumber'] ?? 'Unknown',
     );
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     await logError('Failed to get OS info: $e', 'SystemInfoMonitor');
     return OsInfo(
       name: 'Windows',
@@ -73,7 +73,7 @@ Future<List<InstalledProgram>> fetchInstalledPrograms(LogManagerErrorSink logErr
       }
     }
     return programs;
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     await logError('Failed to get installed programs: $e', 'SystemInfoMonitor');
     return [];
   }
@@ -111,7 +111,7 @@ Future<List<SystemService>> fetchSystemServices(LogManagerErrorSink logError) as
       }
     }
     return services;
-  } on Exception catch (e) {
+  } on Exception catch (_) {
     await logError('Failed to get system services: $e', 'SystemInfoMonitor');
     return [];
   }

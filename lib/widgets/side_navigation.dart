@@ -1,4 +1,4 @@
-// lib/widgets/side_navigation.dart v1.8.42
+// lib/widgets/side_navigation.dart v1.8.47
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/utils/theme_utils.dart';
@@ -9,7 +9,7 @@ import 'package:sysmaster_pro/widgets/brand_mark.dart';
 
 class SideNavigation extends StatefulWidget {
   final int selectedIndex;
-  final Function(int) onItemSelected;
+  final void Function(int) onItemSelected;
   final bool showSideNavOnMobile;
   const SideNavigation({
     super.key,

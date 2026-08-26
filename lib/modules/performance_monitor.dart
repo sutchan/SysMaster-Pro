@@ -1,4 +1,4 @@
-// lib/modules/performance_monitor.dart v1.8.36
+// lib/modules/performance_monitor.dart v1.8.47
 import 'dart:async';
 import 'package:sysmaster_pro/models/performance_data.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -90,7 +90,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
       _gpuDataStream.add(gpuData);
       _gpuHistory.add(gpuData);
       _trimHistory(_gpuHistory);
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       await _logManager.logError(
           'Failed to update performance data: $e', 'PerformanceMonitor');
     }

@@ -2,6 +2,18 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.47] - 2026-08-26
+
+### 修复 (fix)
+- 批量消除 `flutter analyze` 致命 warning（约 56 处），使 CI 通过
+  - `unused_catch_clause`：153 处单变量 `on Exception catch (e)` 匿名化为 `catch (_)`（异常变量未使用，fire-and-forget 错误处理）
+  - `unused_catch_stack`：`cpu_performance_fetcher.dart` 的 `catch (wmicError, st)` 去除未用 `st`
+  - `inference_failure_on_function_return_type`：`main_layout` / `side_navigation` 的 `Function(int)` 改为 `void Function(int)`
+  - `inference_failure_on_instance_creation` / `_on_function_invocation`：8 处 `Future.delayed` → `Future<void>.delayed`、11 处 `showDialog` → `showDialog<void>`
+  - `library_private_types_in_public_api`：`settings_screen.dart` 的 `createState()` 显式标注返回 `State<SettingsScreen>`
+  - `no_leading_underscores_for_local_identifiers`：测试 `_loaded` → `loaded`
+- 同步 43 个被改文件头注释与徽章版本至 v1.8.47
+
 ## [1.8.46] - 2026-08-26
 
 ### 修复 (fix)

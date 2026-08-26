@@ -1,4 +1,4 @@
-// lib/screens/about_screen.dart v1.8.16
+// lib/screens/about_screen.dart v1.8.47
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
@@ -328,7 +328,7 @@ class _AboutScreenState extends State<AboutScreen>
   }
 
   void _showCustomDialog(String title, List<Widget> children) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
