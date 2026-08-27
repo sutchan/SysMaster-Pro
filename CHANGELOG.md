@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.51] - 2026-08-26
+
+### 重构 (refactor)
+- 拆分 `memory_cleanup_service.dart`（673 行）中的 9 个纯数据类到 `memory_cleanup_models.dart`，主文件保留服务编排逻辑并通过 `export` 维持导入契约不变（降至 525 行）
+- 补充单元测试：`memory_cleanup_models_test.dart`（数据类与 `formatSize` 计算）、`optimization_result_test.dart`（fromJson/toJson 序列化往返）
+- 同步被改文件头注释、README 徽章与版本至 v1.8.51
+
 ## [1.8.50] - 2026-08-26
 
 ### 修复 (fix)

@@ -1,6 +1,19 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.27**（对应应用版本 v1.8.27，更新日期 2026-08-24）
+> 当前文档版本：**1.8.51**（对应应用版本 v1.8.51，更新日期 2026-08-27）
+
+## 1.8.51 (2026-08-27)
+**主要更新**：
+- 新增内存清理模块数据模型 `memory_cleanup_models.dart` 与配套单元测试（test/models、test/services）
+- 拆分 `memory_cleanup_service.dart` 逻辑，提升可测试性
+- 删除遗留脚本 `scripts/migrate_imports.py`
+- 同步 CHANGELOG 至应用版本 v1.8.51
+
+## 1.8.50 (2026-08-26)
+**主要更新**：
+- 文档全量同步：将 docs/ 与 openspec/ 下全部 55 篇文档的「文档版本 / 文件版本 / 对应应用版本 / Document Version」字段统一至 v1.8.50（与 pubspec.yaml 权威源对齐）
+- 修正 `user_guide.md` 的 `Corresponding Application Version` 字段 1.8.27 → 1.8.50
+- 保留历史记录：`CHANGELOG.md` 历史小节标题、`encoding-audit` 审计时项目版本（v1.8.40）、`prototype_audit` 评审对象原型版本（v1.8.29）不作篡改
 
 ## 1.8.27 (2026-08-24)
 **主要更新**：
