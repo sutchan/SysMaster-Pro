@@ -1,4 +1,4 @@
-// lib/services/system/memory_cleanup_service.dart v1.8.51
+// lib/services/system/memory_cleanup_service.dart v1.8.52
 import 'dart:async';
 import 'dart:math';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -6,7 +6,7 @@ import 'package:sysmaster_pro/models/cleanup_history.dart'
     show CleanupLevel, CleanupType, CleanupHistory;
 import 'package:sysmaster_pro/utils/command_executor.dart';
 import 'package:sysmaster_pro/services/file/cleanup_history_service.dart';
-
+import 'package:sysmaster_pro/services/system/memory_cleanup_models.dart';
 
 export 'memory_cleanup_models.dart';
 

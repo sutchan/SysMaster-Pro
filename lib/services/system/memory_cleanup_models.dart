@@ -1,8 +1,4 @@
-// lib/services/system/memory_cleanup_models.dart v1.8.51
-import 'package:sysmaster_pro/models/cleanup_history.dart'
-    show CleanupLevel, CleanupType, CleanupHistory;
-
-
+// lib/services/system/memory_cleanup_models.dart v1.8.52
 // 内存使用情况类
 class MemoryUsage {
   final int totalPhysical;

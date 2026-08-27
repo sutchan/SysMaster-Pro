@@ -7,7 +7,7 @@ import 'package:sysmaster_pro/models/cleanup_history.dart' show CleanupLevel;
 
 void main() {
   group('MemoryUsage', () {
-    const usage = MemoryUsage(
+    final usage = MemoryUsage(
       totalPhysical: 16 * 1024 * 1024 * 1024,
       freePhysical: 4 * 1024 * 1024 * 1024,
       usedPhysical: 12 * 1024 * 1024 * 1024,
@@ -114,15 +114,19 @@ void main() {
     });
 
     test('ProcessMemoryUsage 持有进程内存信息', () {
-      const proc = ProcessMemoryUsage(name: 'dart', pid: 1234, memoryUsage: 999);
+      final proc = ProcessMemoryUsage(
+        name: 'dart',
+        pid: 1234,
+        memoryUsage: 999,
+      );
       expect(proc.name, 'dart');
       expect(proc.pid, 1234);
       expect(proc.memoryUsage, 999);
     });
 
     test('MemoryOptimizationResult / MemoryDefragResult 携带成功与消息', () {
-      const opt = MemoryOptimizationResult(success: true, message: 'ok');
-      const defrag = MemoryDefragResult(success: false, message: 'fail');
+      final opt = MemoryOptimizationResult(success: true, message: 'ok');
+      final defrag = MemoryDefragResult(success: false, message: 'fail');
       expect(opt.success, isTrue);
       expect(opt.message, 'ok');
       expect(defrag.success, isFalse);

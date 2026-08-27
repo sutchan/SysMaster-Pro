@@ -1,4 +1,4 @@
-// lib/modules/cpu_performance_fetcher.dart v1.8.50
+// lib/modules/cpu_performance_fetcher.dart v1.8.52
 // CPU 性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
 import 'package:sysmaster_pro/models/performance_data.dart';
@@ -81,8 +81,9 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
         final match = RegExp(
           r'LoadPercentage=(\d+)',
         ).firstMatch(result.stdout.toString());
-        if (match != null)
+        if (match != null) {
           usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
+        }
       }
     } on Exception catch (wmicError) {
       await logError(

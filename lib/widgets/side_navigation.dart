@@ -1,9 +1,8 @@
-// lib/widgets/side_navigation.dart v1.8.50
+// lib/widgets/side_navigation.dart v1.8.52
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/utils/theme_utils.dart';
 import 'package:sysmaster_pro/models/settings.dart';
-import 'package:sysmaster_pro/models/app_settings.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
 import 'package:sysmaster_pro/widgets/brand_mark.dart';
 

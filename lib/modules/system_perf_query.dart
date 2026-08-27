@@ -1,4 +1,4 @@
-// lib/modules/system_perf_query.dart v1.8.50
+// lib/modules/system_perf_query.dart v1.8.52
 // CPU/内存/磁盘/网络/温度性能查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
@@ -41,8 +41,9 @@ Future<double> fetchMemoryUsage(LogManagerErrorSink logError) async {
     final memInfo = <String, int>{};
     for (final line in output.split('\n')) {
       final parts = line.split('=');
-      if (parts.length == 2)
+      if (parts.length == 2) {
         memInfo[parts[0].trim()] = (int.tryParse(parts[1].trim()) ?? 0);
+      }
     }
     final totalMemory = (memInfo['TotalVisibleMemorySize'] ?? 0);
     final freeMemory = (memInfo['FreePhysicalMemory'] ?? 0);

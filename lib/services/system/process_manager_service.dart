@@ -1,4 +1,4 @@
-// lib/services/system/process_manager_service.dart v1.8.50 (shadcn/ui)
+// lib/services/system/process_manager_service.dart v1.8.52 (shadcn/ui)
 
 import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -31,6 +31,7 @@ class ProcessManagerService implements ProcessManagerPort {
   ///
   /// Windows 上通过 PowerShell `Get-Process` 实时采集进程的真实 CPU、内存、
   /// 用户名与状态信息；非 Windows 或采集失败时回退到内置样本数据，保证 UI 可联调。
+  @override
   Future<List<ProcessInfo>> getProcesses() async {
     try {
       if (Platform.isWindows) {
@@ -238,6 +239,7 @@ $procs | ForEach-Object {
   /// [pid] 进程的唯一标识符。
   /// [force] 如果为 true，则尝试强制终止进程。
   /// 返回终止是否成功。
+  @override
   Future<bool> terminateProcess(int pid, bool force) async {
     try {
       // 验证 PID（SEC-005）
@@ -300,6 +302,7 @@ $procs | ForEach-Object {
   /// [pid] 进程ID。
   /// [priority] 目标优先级枚举值。
   /// 返回设置是否成功。
+  @override
   Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
     try {
       // 验证 PID（SEC-005）
@@ -321,7 +324,7 @@ $procs | ForEach-Object {
         '-NonInteractive',
         '-Command',
         'Get-Process -Id ${pid.toString()} | '
-            'ForEach-Object { \$_.PriorityClass = \'$priorityStr\' }',
+            'ForEach-Object { $_.PriorityClass = \'$priorityStr\' }',
       ];
 
       // 使用安全的命令执行方式（SEC-002, SEC-010）
@@ -361,6 +364,7 @@ $procs | ForEach-Object {
   ///
   /// 注意：该操作在 Windows 上通常通过调用 ntdll.dll 中的 NtSuspendProcess 实现。
   /// 返回操作是否成功。
+  @override
   Future<bool> suspendProcess(int pid) async {
     try {
       // 验证 PID（SEC-005）
@@ -379,10 +383,10 @@ $procs | ForEach-Object {
             '[DllImport(\"kernel32.dll\")]public static extern uint SuspendThread(IntPtr h);'
             '[DllImport(\"kernel32.dll\")]public static extern IntPtr OpenThread(uint a,int b,int t);}'
             '\"@; '
-            '\$p=Get-Process -Id $pid; '
-            'foreach(\$t in \$p.Threads){'
-            '\$h=[NtApi]::OpenThread(0x0002,0,\$t.Id); '
-            'if(\$h -ne [IntPtr]::Zero){[NtApi]::SuspendThread(\$h);}}',
+            '$p=Get-Process -Id $pid; '
+            'foreach($t in $p.Threads){'
+            '$h=[NtApi]::OpenThread(0x0002,0,$t.Id); '
+            'if($h -ne [IntPtr]::Zero){[NtApi]::SuspendThread($h);}}',
       ];
       final result = await CommandExecutor.run(
         'powershell.exe',
@@ -413,6 +417,7 @@ $procs | ForEach-Object {
   /// 恢复之前被暂停执行的进程 [pid]。
   ///
   /// 返回恢复操作是否成功。
+  @override
   Future<bool> resumeProcess(int pid) async {
     try {
       // 验证 PID（SEC-005）
@@ -431,10 +436,10 @@ $procs | ForEach-Object {
             '[DllImport(\"kernel32.dll\")]public static extern uint ResumeThread(IntPtr h);'
             '[DllImport(\"kernel32.dll\")]public static extern IntPtr OpenThread(uint a,int b,int t);}'
             '\"@; '
-            '\$p=Get-Process -Id $pid; '
-            'foreach(\$t in \$p.Threads){'
-            '\$h=[NtApi]::OpenThread(0x0002,0,\$t.Id); '
-            'if(\$h -ne [IntPtr]::Zero){[NtApi]::ResumeThread(\$h);}}',
+            '$p=Get-Process -Id $pid; '
+            'foreach($t in $p.Threads){'
+            '$h=[NtApi]::OpenThread(0x0002,0,$t.Id); '
+            'if($h -ne [IntPtr]::Zero){[NtApi]::ResumeThread($h);}}',
       ];
       final result = await CommandExecutor.run(
         'powershell.exe',

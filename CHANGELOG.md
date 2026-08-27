@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.52] - 2026-08-27
+**修复 CI lint（清零 173 issue）**：
+- 修复 `memory_cleanup_service.dart` 缺失 `memory_cleanup_models` import 导致的 40+ 编译错误
+- 修正 `memory_cleanup_models_test.dart` 中 `const` 误用为非 const 构造
+- 批量修复 lint：加 `@override` 注解、补 `if` 花括号、删冗余 `\$` 转义、删多余 import、pubspec 依赖字母序
+- 同步全站版本展示位至 v1.8.52
+
 ## [1.8.51] - 2026-08-26
 
 ### 重构 (refactor)

@@ -1,4 +1,4 @@
-// lib/services/system/performance_optimization_service.dart v1.8.50
+// lib/services/system/performance_optimization_service.dart v1.8.52
 
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_optimization.dart';
@@ -26,6 +26,7 @@ class PerformanceOptimizationService
   final SystemOptimizer _systemOptimizer = SystemOptimizer();
 
   // 初始化性能优化服务
+  @override
   Future<void> initialize() async {
     await _logManager.logInfo(
       'Initializing performance optimization service...',
@@ -176,6 +177,7 @@ class PerformanceOptimizationService
   }
 
   // 获取当前性能统计
+  @override
   Future<PerformanceStatistics> getPerformanceStatistics() async {
     await _logManager.logInfo(
       'Getting performance statistics...',
@@ -379,6 +381,7 @@ class PerformanceOptimizationService
   }
 
   // 执行内存清理
+  @override
   Future<MemoryCleanupResult> cleanupMemory() async {
     await _logManager.logInfo(
       'Cleaning up memory...',
@@ -431,6 +434,7 @@ class PerformanceOptimizationService
   }
 
   // 执行系统优化
+  @override
   Future<SystemOptimizationResult> optimizeSystem() async {
     await _logManager.logInfo(
       'Optimizing system...',
@@ -590,6 +594,7 @@ class PerformanceOptimizationService
   }
 
   // 关闭性能优化服务
+  @override
   Future<void> close() async {
     await _logManager.logInfo(
       'Closing performance optimization service...',

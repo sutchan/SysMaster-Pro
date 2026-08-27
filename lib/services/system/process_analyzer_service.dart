@@ -1,4 +1,4 @@
-// lib/services/system/process_analyzer_service.dart v1.8.50
+// lib/services/system/process_analyzer_service.dart v1.8.52
 // 进程风险分析服务（进程风险分析 Requirement）。
 // 提供进程详情、风险评估、资源使用、依赖分析与综合报告。
 import 'package:sysmaster_pro/models/process_info.dart';
@@ -24,6 +24,7 @@ class ProcessAnalyzerService implements ProcessAnalyzerPort {
   }
 
   /// 根据 PID 获取进程详情（Requirement: 进程详情与优先级）。
+  @override
   Future<ProcessDetail?> getProcessDetail(int pid) async {
     final list = await _processManager.getProcesses();
     final info = _findProcess(list, pid);
@@ -41,6 +42,7 @@ class ProcessAnalyzerService implements ProcessAnalyzerPort {
   }
 
   /// 评估进程风险等级（Requirement: 进程风险分析）。
+  @override
   Future<ProcessRiskAssessment> assessProcessRisk(int pid) async {
     final detail = await getProcessDetail(pid);
     if (detail == null) {
@@ -119,6 +121,7 @@ class ProcessAnalyzerService implements ProcessAnalyzerPort {
   }
 
   /// 分析进程依赖项（Requirement: 进程风险分析）。
+  @override
   Future<List<ProcessDependency>> analyzeDependencies(int pid) async {
     // 通过 wmic 查询进程加载的模块路径（SEC-001：不拼接命令字符串）。
     final result = await _processManager.queryDependencies(pid);

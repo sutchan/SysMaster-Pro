@@ -1,4 +1,4 @@
-// lib/screens/c_drive_cleaner_screen.dart v1.8.50
+// lib/screens/c_drive_cleaner_screen.dart v1.8.52
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
@@ -190,8 +190,9 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
   String _formatFileSize(int size) {
     if (size < 1024) return '$size B';
     if (size < 1024 * 1024) return '${(size / 1024).toStringAsFixed(2)} KB';
-    if (size < 1024 * 1024 * 1024)
+    if (size < 1024 * 1024 * 1024) {
       return '${(size / (1024 * 1024)).toStringAsFixed(2)} MB';
+    }
     return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
 

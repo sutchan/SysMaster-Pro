@@ -1,4 +1,4 @@
-// lib/modules/system_cleaner_scanners.dart v1.8.50
+// lib/modules/system_cleaner_scanners.dart v1.8.52
 
 import 'dart:async';
 import 'dart:io';
@@ -66,7 +66,7 @@ class SystemCleanerScanners {
     final List<JunkFile> files = [];
     try {
       // Windows临时文件路径
-      final tempPath = '${Platform.environment['WINDIR']}\Temp';
+      final tempPath = '${Platform.environment['WINDIR']}\\Temp';
       final tempDir = Directory(tempPath);
       if (tempDir.existsSync()) {
         await for (final file in tempDir.list(
