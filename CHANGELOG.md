@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.53] - 2026-08-27
+
+### 修复 (fix)
+- 修复 `scheduled_task.dart` 中 `ScheduledTask.fromCsv` 的 TaskName 正则转义 bug（raw 字符串 `r'\\+'` 实际匹配反斜杠后跟字面加号，几乎永不命中；改为 `r'\+'` 以正确规范化任务路径分隔符）
+
 ## [1.8.52] - 2026-08-27
 **修复 CI lint（清零 173 issue）**：
 - 修复 `memory_cleanup_service.dart` 缺失 `memory_cleanup_models` import 导致的 40+ 编译错误

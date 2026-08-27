@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/models/app_settings.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
 import 'package:sysmaster_pro/providers/performance_optimizer_provider.dart';
@@ -63,8 +64,8 @@ void main() async {
   await logManager.initialize();
   await logManager.logInfo('SysMaster-Pro application started', 'MainApp');
 
-  final performanceOptimizationService = PerformanceOptimizationService();
-  await performanceOptimizationService.initialize();
+  // 预热性能优化服务单例（无需持有引用，单例自身管理生命周期）
+  await PerformanceOptimizationService().initialize();
   runApp(const MyApp());
 }
 
@@ -135,6 +136,10 @@ class MyApp extends StatelessWidget {
   }
 }
 
+// 在过滤后的导航项中查找「仪表盘」索引，找不到返回 -1
+int _findDashboardIndex(List<NavigationItem> items) =>
+    items.indexWhere((item) => item.route == '/dashboard');
+
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
   @override
@@ -165,7 +170,7 @@ class _MainScreenState extends State<MainScreen> {
     int targetIndex = _selectedIndex;
     if (_selectedIndex < 0 || _selectedIndex >= filtered.length) {
       // 越界：说明简单版下隐藏了当前专家版专属页
-      targetIndex = filtered.indexWhere((item) => item.route == '/dashboard');
+      targetIndex = _findDashboardIndex(filtered);
       if (targetIndex < 0) targetIndex = 0;
     } else {
       // 索引在范围内，但当前路由可能已因过滤顺序变化而不再是同一项
@@ -174,7 +179,7 @@ class _MainScreenState extends State<MainScreen> {
         (item) => item.route == currentRoute,
       );
       if (sameRouteIndex != _selectedIndex) {
-        targetIndex = filtered.indexWhere((item) => item.route == '/dashboard');
+        targetIndex = _findDashboardIndex(filtered);
         if (targetIndex < 0) targetIndex = 0;
       }
     }
@@ -189,7 +194,7 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _initializeApp() async {
     try {
       await _logManager.logInfo('Main screen initialized', 'MainScreen');
-    } on Exception catch (e, st) {
+    } on Exception catch (_, st) {
       await _logManager.logError(
         'Main screen initialization failed',
         'MainScreen',

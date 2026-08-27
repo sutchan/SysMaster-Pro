@@ -1,4 +1,4 @@
-// lib/models/scheduled_task.dart v1.8.50
+// lib/models/scheduled_task.dart v1.8.53
 // 计划任务数据模型：对应 Windows 任务计划程序中的一条任务。
 import 'package:flutter/material.dart';
 
@@ -59,7 +59,7 @@ class ScheduledTask {
     // Last Result 为 0 表示成功，其它为错误码
     final lastCode = int.tryParse(row['Last Result']?.trim() ?? '0') ?? 0;
     return ScheduledTask(
-      name: (row['TaskName'] ?? '').replaceAll(RegExp(r'\\+'), ' ').trim(),
+      name: (row['TaskName'] ?? '').replaceAll(RegExp(r'\+'), ' ').trim(),
       trigger: row['Schedule Type']?.trim() ?? '手动',
       enabled: enabled,
       consecutiveSuccesses: 0,
