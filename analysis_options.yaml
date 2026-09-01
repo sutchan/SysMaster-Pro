@@ -63,7 +63,11 @@ linter:
     avoid_single_cascade_in_expression_statements: false
 
     # —— 可读性 / 一致性（与 CONTRIBUTING.md 对齐）——
-    require_trailing_commas: true
+    # require_trailing_commas 关闭：与 `dart format` 行为存在分歧（formatter 仅在
+    # 参数因换行时才加尾逗号，而本规则对所有跨行实参列表要求尾逗号，导致
+    # `dart format` 会移除非 formatter 产生的逗号，形成死循环）。Dart 官方推荐
+    # 以 `dart format` 为逗号事实标准，故此处关闭，由 formatter 统一管辖。
+    require_trailing_commas: false
     sort_pub_dependencies: true
     non_constant_identifier_names: true
     camel_case_extensions: true

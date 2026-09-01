@@ -278,17 +278,6 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                     '${l10n.fileGroupTitle(index + 1)} (${l10n.fileCount(group.files.length)}, ${_formatFileSize(group.size)})',
                   ),
                   subtitle: Text('${l10n.hashValue}${group.hash}'),
-                  children: [
-                    ...group.files.map((file) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0,
-                          vertical: 4.0,
-                        ),
-                        child: Text('${file.name} - ${file.path}'),
-                      );
-                    }),
-                  ],
                   leading: Checkbox(
                     value: isSelected,
                     onChanged: (value) {
@@ -301,6 +290,17 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                       });
                     },
                   ),
+                  children: [
+                    ...group.files.map((file) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 4.0,
+                        ),
+                        child: Text('${file.name} - ${file.path}'),
+                      );
+                    }),
+                  ],
                 );
               },
             ),

@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.61] - 2026-09-01
+
+### 修复 (fix)
+- 补齐 53 处 require_trailing_commas info 级 lint（跨 modules / utils 共 14 个文件），消除 CI --fatal-infos 阻断
+- 修正 c_drive_cleaner_screen.dart 的 sort_child_properties_last：ExpansionTile 的 children 参数移至构造末尾
+- dart format 整理逗号格式，同步版本至 v1.8.61
+
 ## [1.8.60] - 2026-09-01
 
 ### 修复 (fix)
