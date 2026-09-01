@@ -12,7 +12,7 @@
 
 | # | feature | 原型屏幕 id | 模块 API（lib/modules） | Screen（lib/screens） | 说明 |
 |---|---------|-------------|--------------------------|------------------------|------|
-| 1 | design-system | `screen-components` | — | （建议新增自检页） | 设计令牌、主题、组件一致性、**界面模式（简单/专家）** 的全局约束 |
+| 1 | design-system | `screen-components` | `lib/theme/sysmaster_theme.dart`（`SysMasterTokens`/`ExtraTokens` 已落地）、`lib/models/app_settings.dart`（`uiMode` 已落地） | `design_system_screen.dart`（可选增强，未建） | 设计令牌、主题、组件一致性、**界面模式（简单/专家）** 已真实落地；仅组件自检页为可选增强 |
 | 2 | dashboard | `screen-dashboard` | 聚合首屏（CPU/Mem/Disk 预取） | `dashboard_screen.dart` | 仪表盘首屏 ≤4 卡+1 图+1 快捷 |
 | 3 | performance-monitor | `screen-monitoring` | `performance_monitor.dart` | `performance_monitor_screen.dart` | CPU/内存/磁盘/GPU/网络实时监控 |
 | 4 | memory-cleaner | `screen-memory` | `system_cleaner.dart`、`process_manager.dart` | `memory_optimizer_screen.dart` | 清理级别选择、simulate 预览、清理 |

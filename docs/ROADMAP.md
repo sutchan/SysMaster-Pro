@@ -1,9 +1,9 @@
 # 发展路线图（Roadmap）
 
-**文档版本**: 1.8.69
+**文档版本**: 1.8.72
 **更新日期**: 2026-09-01
 **作者**: Sut
-**对应应用版本**: 1.8.69
+**对应应用版本**: 1.8.72
 
 > 本文件是项目未来发展的**单一来源**。所有中长期规划在此追踪，并与 `openspec/specs/` 的需求锚点、GitHub Issue/Project 关联。状态定义见 §1，具体条目见 §2–§4。
 
@@ -65,6 +65,10 @@
 - ✅ 修复启动期闪退（main 预热加异常保护）+ 顶栏双 logo（v1.8.67）
 - ✅ 修复 `flutter analyze` 编译错误（NavigationItem.group 可空）（v1.8.68）
 - ✅ 删除重复葡语文件 `app_pt.arb`（与 `app_pt_BR.arb` 内容一致）（v1.8.69）
+- ✅ UAC 提权代理（最小权限架构，v1.8.66）：主程序 asInvoker，高权限动作经 `SysMasterPro.Elevated.exe`（requireAdministrator）runas 拉起
+  - 新增 C++ 代理 `windows/elevated_helper/`（白名单 op：stopService/startService/killProcess/setServiceStartType/killProcessByName，参数严格校验，绝不拼 shell）
+  - 新增 Dart 通道 `lib/services/elevated/elevated_channel.dart`（临时文件握手 + 一次性 token，规避 Windows 命名管道限制）
+  - 路由：进程终止、explorer 重启、服务启动类型优化等高权限写动作走提权代理，只读查询仍标准用户
 - ✅ 核心模块单元测试补齐（R-08 质量加固，v1.8.70）：新增 7 个测试文件
   - `test/modules/log_manager_test.dart`：记录/级别过滤/SEC-009 脱敏/查询清空/导出路径校验(JSON 往返/超量截断)
   - `test/services/command_executor_test.dart`：PID 校验/超时/runElevated 降级返回 exitCode=-1
@@ -79,8 +83,9 @@
    - ✅ 修复 `app_zh.arb`/`app_zh_TW.arb` 中 5 个遗漏翻译的 key（scheduledTask/deepCleanup/releaseMemory/systemMaintenance/systemMaintenanceDesc，此前误用英文原文）
    - ✅ 校验 12 语言 key 完整性：脚本确认 8 种非中文语言缺失同样的 14 个 key（maintenance_task 与 component_showcase 新增文案），已用 en 原文补全，12 语言均达 292/292 key 完整
    - ⚠️ 已知：10 种非中文语言中上述 19 个 key 仍为英文占位（含本轮补的 14 个 + 早期 5 个），待专业本地化补全
-2. **openspec 与实现一致性复核**
-   - 确认已落地 spec（dashboard/system-optimizer/settings/startup-manager 等）Scenario 与代码对齐，无漂移
+2. **openspec 与实现一致性复核（v1.8.72 已交付）**
+   - ✅ 核对 9 个已落地 spec（dashboard/system-optimizer/settings/startup-manager/performance-monitor/memory-cleaner/process-manager/network-monitor/log-viewer）Scenario 与代码对齐，无功能性漂移
+   - ✅ 修正 `design-system` spec 文件状态标注：令牌扩展 `SysMasterTokens`/`ExtraTokens` 与界面模式 `uiMode` 已真实落地，仅组件自检页为可选增强；同步 README 表 1 消除"已交付 vs 待实现"自相矛盾
 
 ### 7.3 暂缓（占位 spec，不纳入本轮）
 - R-05 AI 优化建议引擎、R-06 远程监控、R-10 插件机制：保留占位 spec，待后续 MINOR 评估。

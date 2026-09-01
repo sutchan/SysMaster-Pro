@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.72] - 2026-09-01
+
+### 文档 (docs)
+- openspec 与实现一致性复核（ROADMAP §7.2 收尾）：核对 9 个已落地 spec（dashboard/system-optimizer/settings/startup-manager/performance-monitor/memory-cleaner/process-manager/network-monitor/log-viewer）Scenario 与代码对齐，无功能性漂移
+- 修正 `design-system` spec 文件状态标注：令牌扩展 `SysMasterTokens`/`ExtraTokens`（`lib/theme/sysmaster_theme.dart`）与界面模式 `uiMode`（`lib/models/app_settings.dart`）已真实落地，仅组件自检页为可选增强；同步 README 表 1 消除"已交付 vs 待实现"自相矛盾
+
 ## [1.8.71] - 2026-09-01
 
 ### 文档 (docs)
