@@ -66,6 +66,8 @@ class MemoryCleanupResult {
   });
 }
 
+import 'package:sysmaster_pro/models/cleanup_history.dart' show CleanupLevel;
+
 // 内存回收结果（真实工作集回收，区别于逻辑清理）
 class MemoryReclaimResult {
   final bool success;

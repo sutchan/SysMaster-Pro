@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.57] - 2026-09-01
+
+### 修复 (fix)
+- 修复 flutter analyze 全部 error 级问题：补全 navigation_item / cleanup_history 缺失 import
+- 删除 main.dart 与 log_viewer_screen 未使用 import
+- 修正 process_manager_service 中 PowerShell 脚本字符串被 Dart 误插值（$p/$t/$h/$_）改为原始字符串
+- 注：剩余的 require_trailing_commas 等 info 为存量 warning，CI 未启用 --fatal-infos 不阻断，后续用 dart fix --apply 批量清理
+
 ## [1.8.56] - 2026-09-01
 
 ### 文档 (docs)

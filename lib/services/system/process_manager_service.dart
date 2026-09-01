@@ -323,7 +323,7 @@ $procs | ForEach-Object {
         '-NonInteractive',
         '-Command',
         'Get-Process -Id ${pid.toString()} | '
-            'ForEach-Object { $_.PriorityClass = \'$priorityStr\' }',
+            r"ForEach-Object { $_.PriorityClass = '$priorityStr' }",
       ];
 
       // 使用安全的命令执行方式（SEC-002, SEC-010）
@@ -376,16 +376,16 @@ $procs | ForEach-Object {
         '-NoProfile',
         '-NonInteractive',
         '-Command',
-        'Add-Type -TypeDefinition @\"'
-            'using System;using System.Runtime.InteropServices;'
-            'public class NtApi{'
-            '[DllImport(\"kernel32.dll\")]public static extern uint SuspendThread(IntPtr h);'
-            '[DllImport(\"kernel32.dll\")]public static extern IntPtr OpenThread(uint a,int b,int t);}'
-            '\"@; '
-            '$p=Get-Process -Id $pid; '
-            'foreach($t in $p.Threads){'
-            '$h=[NtApi]::OpenThread(0x0002,0,$t.Id); '
-            'if($h -ne [IntPtr]::Zero){[NtApi]::SuspendThread($h);}}',
+        r'Add-Type -TypeDefinition @"'
+            r'using System;using System.Runtime.InteropServices;'
+            r'public class NtApi{'
+            r'[DllImport("kernel32.dll")]public static extern uint SuspendThread(IntPtr h);'
+            r'[DllImport("kernel32.dll")]public static extern IntPtr OpenThread(uint a,int b,int t);}'
+            r'"@; '
+            r'$p=Get-Process -Id $pid; '
+            r'foreach($t in $p.Threads){'
+            r'$h=[NtApi]::OpenThread(0x0002,0,$t.Id); '
+            r'if($h -ne [IntPtr]::Zero){[NtApi]::SuspendThread($h);}}',
       ];
       final result = await CommandExecutor.run(
         'powershell.exe',
@@ -429,16 +429,16 @@ $procs | ForEach-Object {
         '-NoProfile',
         '-NonInteractive',
         '-Command',
-        'Add-Type -TypeDefinition @\"'
-            'using System;using System.Runtime.InteropServices;'
-            'public class NtApi{'
-            '[DllImport(\"kernel32.dll\")]public static extern uint ResumeThread(IntPtr h);'
-            '[DllImport(\"kernel32.dll\")]public static extern IntPtr OpenThread(uint a,int b,int t);}'
-            '\"@; '
-            '$p=Get-Process -Id $pid; '
-            'foreach($t in $p.Threads){'
-            '$h=[NtApi]::OpenThread(0x0002,0,$t.Id); '
-            'if($h -ne [IntPtr]::Zero){[NtApi]::ResumeThread($h);}}',
+        r'Add-Type -TypeDefinition @"'
+            r'using System;using System.Runtime.InteropServices;'
+            r'public class NtApi{'
+            r'[DllImport("kernel32.dll")]public static extern uint ResumeThread(IntPtr h);'
+            r'[DllImport("kernel32.dll")]public static extern IntPtr OpenThread(uint a,int b,int t);}'
+            r'"@; '
+            r'$p=Get-Process -Id $pid; '
+            r'foreach($t in $p.Threads){'
+            r'$h=[NtApi]::OpenThread(0x0002,0,$t.Id); '
+            r'if($h -ne [IntPtr]::Zero){[NtApi]::ResumeThread($h);}}',
       ];
       final result = await CommandExecutor.run(
         'powershell.exe',

@@ -10,7 +10,6 @@ import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/screens/log_viewer/log_clear_dialog.dart';
 import 'package:sysmaster_pro/screens/log_viewer/log_entry_tile.dart';
 import 'package:sysmaster_pro/screens/log_viewer/log_filter_bar.dart';
-import 'package:sysmaster_pro/screens/log_viewer/log_viewer_utils.dart';
 
 class LogViewerScreen extends StatefulWidget {
   const LogViewerScreen({super.key});
