@@ -60,24 +60,26 @@
 
 经 2026-09-01 完善度核查，项目已完成度很高（16 屏全接入、真实系统数据、完整 UAC 提权代理、12 语言、无 TODO 残留）。本轮不实现占位 spec（R-05/R-06/R-10 已标 ⏸ 暂缓），聚焦**质量加固与细节收敛**：
 
-### 7.1 已交付（v1.8.55–v1.8.69）
+### 7.1 已交付（v1.8.55–v1.8.70）
 - ✅ 日志查看器接入真实 `LogManager`，移除 mock 假数据（v1.8.55）
 - ✅ 修复启动期闪退（main 预热加异常保护）+ 顶栏双 logo（v1.8.67）
 - ✅ 修复 `flutter analyze` 编译错误（NavigationItem.group 可空）（v1.8.68）
 - ✅ 删除重复葡语文件 `app_pt.arb`（与 `app_pt_BR.arb` 内容一致）（v1.8.69）
+- ✅ 核心模块单元测试补齐（R-08 质量加固，v1.8.70）：新增 7 个测试文件
+  - `test/modules/log_manager_test.dart`：记录/级别过滤/SEC-009 脱敏/查询清空/导出路径校验(JSON 往返/超量截断)
+  - `test/services/command_executor_test.dart`：PID 校验/超时/runElevated 降级返回 exitCode=-1
+  - `test/utils/error_message_sanitizer_test.dart`：PID/路径脱敏、敏感模式识别（SEC-009）
+  - `test/modules/disk_space_analyzer_test.dart`：单例/initialize/simulate 分支
+  - `test/models/app_settings_test.dart`：默认导航项/分组合并归一化/补齐缺失路由/空路由过滤
+  - `test/modules/performance_monitor_test.dart`：生命周期/clearHistory/setUpdateInterval/历史裁剪
+  - `test/modules/system_optimizer_impl_test.dart`：parsePowerPlans/parseStartupItems 纯函数
 
 ### 7.2 待执行（按推荐优先级）
-1. **核心模块单元测试补齐（R-08，🔵 进行中）**
-   - `lib/modules/log_manager_test.dart`：日志增删查、export/clear、fallback 解析
-   - `lib/modules/disk_space_analyzer_test.dart`：真实 wmic 解析（mock Process.run）、simulate 分支
-   - `lib/services/system/performance_monitor_service_test.dart`：指标解析与异常降级
-   - `lib/modules/system_optimizer_test.dart`：优化步骤幂等性、runElevated 失败降级
-   - `lib/utils/command_executor_test.dart`：超时、错误脱敏（SEC-009）、白名单校验
-   - `lib/models/app_settings_test.dart`：导航项分组合并与缺失键回退
-2. **i18n 一致性收敛**
-   - 各 screen 硬编码中文扫描（确认是否均走 arb）
-   - 校验 12 语言 key 完整性（en/zh 为 309 key 模板，其他回退英语）
-3. **openspec 与实现一致性复核**
+1. **i18n 一致性收敛（v1.8.71 已交付）**
+   - ✅ 修复 `app_zh.arb`/`app_zh_TW.arb` 中 5 个遗漏翻译的 key（scheduledTask/deepCleanup/releaseMemory/systemMaintenance/systemMaintenanceDesc，此前误用英文原文）
+   - ✅ 校验 12 语言 key 完整性：脚本确认 8 种非中文语言缺失同样的 14 个 key（maintenance_task 与 component_showcase 新增文案），已用 en 原文补全，12 语言均达 292/292 key 完整
+   - ⚠️ 已知：10 种非中文语言中上述 19 个 key 仍为英文占位（含本轮补的 14 个 + 早期 5 个），待专业本地化补全
+2. **openspec 与实现一致性复核**
    - 确认已落地 spec（dashboard/system-optimizer/settings/startup-manager 等）Scenario 与代码对齐，无漂移
 
 ### 7.3 暂缓（占位 spec，不纳入本轮）

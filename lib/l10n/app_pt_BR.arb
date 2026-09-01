@@ -413,5 +413,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "componentShowcase": "Component Library",
+  "duration": "Duration",
+  "executingTask": "Running {name}…",
+  "free": "Free",
+  "lastRun": "Last: {time} · {result}",
+  "maintenanceDesc": "Disk check, system file verification, defragmentation and other system maintenance.",
+  "maintenanceRunTitle": "Maintenance Task",
+  "periodicScan": "Periodic automatic scans, cleanup, backups and health checks.",
+  "run": "Run",
+  "runComplete": "{name} complete",
+  "runFail": "Failed",
+  "runSuccess": "Success",
+  "total": "Total",
+  "used": "Used"
 }

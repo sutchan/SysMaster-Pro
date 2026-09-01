@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.71] - 2026-09-01
+
+### 文档 (docs)
+- i18n 一致性收敛：补全 `app_zh.arb`/`app_zh_TW.arb` 中 5 个遗漏翻译的 key（scheduledTask/deepCleanup/releaseMemory/systemMaintenance/systemMaintenanceDesc，此前误用英文原文）
+- i18n key 完整性：为 8 种非中文语言（ar/de/es/fr/ja/ko/pt_BR/ru）补全缺失的 14 个 key（maintenance_task 与 component_showcase 新增文案），12 语言均达 292/292 key 完整
+
+## [1.8.70] - 2026-09-01
+
+### 测试 (test)
+- 补齐核心模块单元测试（R-08 质量加固）：新增 7 个测试文件共覆盖 log_manager / command_executor（含 PID 校验与提权降级）/ error_message_sanitizer（SEC-009 脱敏）/ disk_space_analyzer / app_settings（导航项分组合并与补齐）/ performance_monitor（生命周期）/ system_optimizer_impl（powercfg 与启动项解析纯函数）
+
 ## [1.8.69] - 2026-09-01
 
 ### 杂项 (chore)
