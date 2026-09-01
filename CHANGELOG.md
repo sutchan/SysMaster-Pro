@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.62] - 2026-09-01
+
+### 修复 (fix)
+- 修正 settings_provider_test 的 resetSettings 用例：先 await loadSettings 消除构造时异步加载与后续操作的竞争（CI 51/1 失败）
+- 同步版本至 v1.8.62
+
 ## [1.8.61] - 2026-09-01
 
 ### 修复 (fix)

@@ -93,6 +93,7 @@ void main() {
     test('resetSettings 成功 → 回到默认设置', () async {
       final fake = FakeSettingsService();
       final p = SettingsProvider(service: fake);
+      await p.loadSettings(); // 等待构造时的异步加载完成，避免与后续操作的竞争
       await p.updateSettings(p.settings.copyWith(language: 'en'));
       expect(p.settings.language, 'en');
       await p.resetSettings();
