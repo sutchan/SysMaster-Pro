@@ -54,7 +54,6 @@ windows/out
 *.cache
 *.user
 *.userosscache
-*.sln.docstates
 
 # 日志文件
 *.log
@@ -63,7 +62,6 @@ app_log.txt
 # 构建/依赖安装临时日志（保持根目录整洁，勿入库）
 *_err.txt
 *log.txt
-*.iml
 
 # 环境变量文件
 .env
@@ -115,7 +113,10 @@ Thumbs.db
 /output
 *_log.txt
 scripts/
-/scripts
+
+# 本地后台脚本 / 状态残留（AI 工具链产生，非项目文件）
+_*
+*.launched
 
 # 注：/test 目录不得被忽略（这是 Flutter 单元/集成测试目录）
 # 注：不要使用 `*报告*.md` 之类的通配（会错误忽略安全/性能报告文档）
