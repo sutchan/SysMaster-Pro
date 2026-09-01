@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.63] - 2026-09-01
+
+### 构建 (chore)
+- 升级 GitHub Actions：actions/checkout v4→v5、actions/upload-artifact v4→v5，消除 Node.js 20 弃用告警（runner 强制 Node.js 24）
+- 同步版本至 v1.8.63
+
 ## [1.8.62] - 2026-09-01
 
 ### 修复 (fix)
