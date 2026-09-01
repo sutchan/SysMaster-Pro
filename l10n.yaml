@@ -6,3 +6,6 @@ template-arb-file: app_en.arb
 output-dir: lib/l10n
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
+# pt_BR 含国家码，Flutter gen-l10n 要求存在基础语言 pt 作为回退；
+# 项目未维护 pt，故显式声明支持语言（不含 pt），规避缺失 pt.arb 的构建错误。
+preferred-supported-locales: [zh, en]

@@ -113,6 +113,8 @@ Thumbs.db
 /output
 *_log.txt
 scripts/
+~syncthing~*
+*.sync-conflict-*
 
 # 本地后台脚本 / 状态残留（AI 工具链产生，非项目文件）
 _*
