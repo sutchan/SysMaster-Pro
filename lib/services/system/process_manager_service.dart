@@ -1,4 +1,3 @@
-// lib/services/system/process_manager_service.dart v1.8.52 (shadcn/ui)
 
 import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';

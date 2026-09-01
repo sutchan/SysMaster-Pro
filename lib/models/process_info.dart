@@ -1,4 +1,3 @@
-// lib/models/process_info.dart v1.8.50
 
 // 进程排序类型枚举
 enum ProcessSortType {

@@ -1,4 +1,3 @@
-// lib/widgets/badge.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 

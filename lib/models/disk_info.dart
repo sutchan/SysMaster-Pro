@@ -1,4 +1,3 @@
-// lib/models/disk_info.dart v1.8.35
 
 // 磁盘基本信息类
 class DiskInfo {

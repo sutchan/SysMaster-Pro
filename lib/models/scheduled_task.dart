@@ -1,4 +1,3 @@
-// lib/models/scheduled_task.dart v1.8.53
 // 计划任务数据模型：对应 Windows 任务计划程序中的一条任务。
 import 'package:flutter/material.dart';
 

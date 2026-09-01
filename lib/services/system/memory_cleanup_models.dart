@@ -1,4 +1,3 @@
-// lib/services/system/memory_cleanup_models.dart v1.8.52
 // 内存使用情况类
 class MemoryUsage {
   final int totalPhysical;

@@ -1,4 +1,3 @@
-// lib/screens/performance_monitor_screen.dart v1.8.50 (shadcn/ui)
 // 重构：移除直连 PerformanceMonitor 单例与双路订阅，改为消费 PerformanceMonitorProvider
 // （代码审查 §4：业务下沉、不直接调用数据源；消除与 Provider 的重复订阅/状态冗余）。
 import 'package:flutter/material.dart';

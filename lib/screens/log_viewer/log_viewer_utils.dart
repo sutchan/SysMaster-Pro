@@ -1,4 +1,3 @@
-// lib/screens/log_viewer/log_viewer_utils.dart v1.8.55
 // 日志查看器的展示映射纯函数（从 log_viewer_screen.dart 抽离）。
 // 复用 LogManager 的真实 LogLevel 模型；筛选栏的"全部"由 screen 以 null 判定。
 import 'package:flutter/material.dart';

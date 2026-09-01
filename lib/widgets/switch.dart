@@ -1,4 +1,3 @@
-// lib/widgets/switch.dart v1.8.9 (shadcn/ui)
 import 'package:flutter/material.dart';
 
 /// shadcn/ui 风格开关：令牌驱动（active 取 primary），并补 `role="switch"` 语义。

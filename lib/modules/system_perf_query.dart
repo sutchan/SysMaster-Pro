@@ -1,4 +1,3 @@
-// lib/modules/system_perf_query.dart v1.8.52
 // CPU/内存/磁盘/网络/温度性能查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';

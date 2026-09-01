@@ -1,4 +1,3 @@
-// lib/screens/memory_optimizer_screen.dart v1.8.50
 
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/system_info_monitor.dart';

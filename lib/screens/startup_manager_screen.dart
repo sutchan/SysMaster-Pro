@@ -1,4 +1,3 @@
-// lib/screens/startup_manager_screen.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/system_optimizer.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart';

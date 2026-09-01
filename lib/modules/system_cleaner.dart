@@ -1,4 +1,3 @@
-// lib/modules/system_cleaner.dart v1.8.50
 
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_cleanup.dart';

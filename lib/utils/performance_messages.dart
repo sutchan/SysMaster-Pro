@@ -1,4 +1,3 @@
-// lib/utils/performance_messages.dart v1.0.0
 //
 // 性能优化模块集中文案。
 // 代码审查标准 §11：消除散落在 provider 中的硬编码中文串。

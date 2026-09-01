@@ -1,4 +1,3 @@
-// lib/modules/system_info_parts.dart v1.8.50
 // 系统信息监控的纯函数与解析/评估逻辑抽离模块。
 // 仅被 system_info_monitor.dart 内部使用，无对外公开 API 变更。
 import 'package:sysmaster_pro/utils/command_executor.dart';

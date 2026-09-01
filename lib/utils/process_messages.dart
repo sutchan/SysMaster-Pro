@@ -1,4 +1,3 @@
-// lib/utils/process_messages.dart v1.0.0
 //
 // 进程模块集中文案。
 // 代码审查标准 §11：消除散落在 provider / UI 中的硬编码中文串。

@@ -1,4 +1,3 @@
-// lib/models/settings.dart v1.6.3
 // 设置相关模型统一导出入口。
 // 具体模型按职责拆分到以下子模块，对外公开 API 保持不变：
 //  - navigation_item.dart：NavigationItem 导航项结构

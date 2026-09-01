@@ -1,4 +1,3 @@
-// lib/modules/gpu_network_fetcher.dart v1.8.50
 // GPU 与网络性能数据采集（从 performance_data_fetchers.dart 抽离）。
 import 'dart:convert';
 import 'package:sysmaster_pro/models/performance_data.dart';

@@ -1,4 +1,3 @@
-// lib/modules/system_hardware_io_query.dart v1.8.50
 // 磁盘/主板/GPU/网络适配器查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';

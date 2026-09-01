@@ -1,4 +1,3 @@
-// lib/screens/cleanup_history/cleanup_history_utils.dart v1.7.1
 // 清理历史的展示映射纯函数（从 cleanup_history_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/cleanup_history.dart';

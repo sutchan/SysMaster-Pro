@@ -1,4 +1,3 @@
-// lib/utils/error_message_sanitizer.dart v1.8.50
 // 错误消息清理工具（从 command_executor.dart 抽离）。
 
 class ErrorMessageSanitizer {

@@ -1,4 +1,3 @@
-// lib/modules/scheduled_task_service.dart v1.8.50
 // 计划任务服务：封装 Windows 任务计划程序（schtasks）的查询/启停/创建。
 // 真实执行失败时降级到内置默认列表，保证 UI 始终有可读内容（与 SystemInfoMonitor 安全降级一致）。
 import 'dart:async';

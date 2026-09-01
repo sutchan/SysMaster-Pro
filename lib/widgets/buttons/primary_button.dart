@@ -1,4 +1,3 @@
-// lib/widgets/buttons/primary_button.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 

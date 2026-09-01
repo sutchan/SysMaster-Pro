@@ -1,4 +1,3 @@
-// lib/screens/performance_optimizer_screen.dart v1.8.50
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

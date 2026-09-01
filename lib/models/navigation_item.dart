@@ -1,4 +1,3 @@
-// lib/models/navigation_item.dart v1.8.39
 // 导航栏数据结构（从 settings.dart 抽离）。
 /// 导航栏数据结构
 class NavigationItem {

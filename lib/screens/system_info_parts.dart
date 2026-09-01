@@ -1,4 +1,3 @@
-// lib/screens/system_info_parts.dart v1.8.50
 // 系统信息 screen 的子卡片与信息网格部件（从 system_info_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/system_info.dart';

@@ -1,4 +1,3 @@
-// lib/models/maintenance_task.dart v1.8.50
 // 维护任务数据模型：磁盘检查、系统文件校验、DISM 修复、碎片整理、WinSxS 清理、SMART 状态。
 import 'package:flutter/material.dart';
 

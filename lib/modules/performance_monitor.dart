@@ -1,4 +1,3 @@
-// lib/modules/performance_monitor.dart v1.8.50
 import 'dart:async';
 import 'package:sysmaster_pro/models/performance_data.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';

@@ -1,4 +1,3 @@
-// lib/widgets/sysmaster_widgets.dart v1.8.17
 // shadcn/ui 组件库统一导出（令牌源自 lib/theme/sysmaster_theme.dart）。
 //
 // 基础组件（Base）：

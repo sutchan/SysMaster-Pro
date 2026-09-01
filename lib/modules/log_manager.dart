@@ -1,4 +1,3 @@
-// lib/modules/log_manager.dart v1.8.50
 import 'dart:io';
 import 'dart:convert';
 import 'dart:developer' as dev;

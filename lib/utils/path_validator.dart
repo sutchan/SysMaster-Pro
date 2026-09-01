@@ -1,4 +1,3 @@
-// lib/utils/path_validator.dart v1.8.50
 // 路径安全验证工具（从 command_executor.dart 抽离）。
 import 'dart:io';
 

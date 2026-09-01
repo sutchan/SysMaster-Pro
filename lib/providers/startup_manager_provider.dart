@@ -1,4 +1,3 @@
-// lib/providers/startup_manager_provider.dart v1.8.50
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart' as sys_opt;

@@ -1,4 +1,3 @@
-// lib/utils/async_state.dart v1.8.52
 //
 // 通用异步状态封装。
 // 代码审查标准 §5：用密封类（sealed）替代散落的布尔标志

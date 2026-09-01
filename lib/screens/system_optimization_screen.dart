@@ -1,4 +1,3 @@
-// lib/screens/system_optimization_screen.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/system_optimization.dart';
 import 'package:sysmaster_pro/modules/system_optimizer.dart';

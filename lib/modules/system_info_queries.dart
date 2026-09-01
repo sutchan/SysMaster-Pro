@@ -1,4 +1,3 @@
-// lib/modules/system_info_queries.dart v1.8.50
 // 系统信息查询模块 barrel 导出，聚合各类别查询器，保持既有 import 路径兼容。
 export 'package:sysmaster_pro/modules/system_overview_query.dart'
     show fetchSystemOverview;

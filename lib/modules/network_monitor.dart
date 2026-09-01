@@ -1,4 +1,3 @@
-// lib/modules/network_monitor.dart v1.8.50
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

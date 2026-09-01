@@ -1,4 +1,3 @@
-// lib/services/file/c_drive_scanner.dart v1.8.52
 
 import 'dart:async';
 import 'dart:io';

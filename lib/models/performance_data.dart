@@ -1,4 +1,3 @@
-// lib/models/performance_data.dart v1.8.50
 
 // CPU性能数据类型
 class CpuPerformanceData {

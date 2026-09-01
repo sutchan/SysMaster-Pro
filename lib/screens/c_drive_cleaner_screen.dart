@@ -1,4 +1,3 @@
-// lib/screens/c_drive_cleaner_screen.dart v1.8.52
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';

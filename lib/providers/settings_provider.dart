@@ -1,4 +1,3 @@
-// lib/providers/settings_provider.dart v1.8.50
 import 'package:flutter/foundation.dart';
 import 'package:sysmaster_pro/models/settings.dart';
 import 'package:sysmaster_pro/services/service_ports.dart';

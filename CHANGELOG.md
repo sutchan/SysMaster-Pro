@@ -9,6 +9,12 @@
 - 统一 `LogEntry`/`LogLevel` 模型：删除重复的 UI 模型（`log_models.dart`），筛选栏"全部"改用 `null` 判定
 - 支持刷新、按级别/搜索过滤、清空（`clearLogs`）与导出（`exportLogs`），并兜底读取当日落盘日志
 
+## [1.8.55] - 2026-09-01
+
+### 杂项 (chore)
+- 移除 2 处 dart 文件头版本注释（progress.dart / confirm_dialog.dart），版本统一以 pubspec.yaml 为准
+- 删除与 docs/code_review/checklist.md 重复的旧版 docs/代码审查清单.md
+
 ## [1.8.54] - 2026-09-01
 
 ### 杂项 (chore)

@@ -1,4 +1,3 @@
-// lib/modules/system_optimizer_impl.dart v1.8.50
 // 系统优化器中可复用的纯函数与命令封装（从 system_optimizer.dart 抽离）。
 import 'package:sysmaster_pro/models/system_optimization.dart';
 

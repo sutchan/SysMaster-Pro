@@ -1,4 +1,3 @@
-// lib/models/network_diagnostic_models.dart v1.6.3
 // 网络诊断/测速/报告模型（从 network_monitor.dart 抽离）。
 import 'package:sysmaster_pro/models/network_monitor_core.dart';
 

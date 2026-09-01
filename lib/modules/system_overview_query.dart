@@ -1,4 +1,3 @@
-// lib/modules/system_overview_query.dart v1.8.50
 // 系统概览查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';

@@ -1,4 +1,3 @@
-// lib/modules/system_os_query.dart v1.8.50
 // 操作系统/程序/服务查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';

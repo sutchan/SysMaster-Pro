@@ -1,4 +1,3 @@
-// lib/services/system/process_analyzer_service.dart v1.8.52
 // 进程风险分析服务（进程风险分析 Requirement）。
 // 提供进程详情、风险评估、资源使用、依赖分析与综合报告。
 import 'package:sysmaster_pro/models/process_info.dart';

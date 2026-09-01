@@ -1,4 +1,3 @@
-// lib/utils/theme_utils.dart v1.8.50 → v4.0 (shadcn/ui 令牌桥接)
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 

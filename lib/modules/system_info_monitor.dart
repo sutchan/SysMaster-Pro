@@ -1,4 +1,3 @@
-// lib/modules/system_info_monitor.dart v1.8.50
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';

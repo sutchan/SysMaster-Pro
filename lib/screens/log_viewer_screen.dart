@@ -1,4 +1,3 @@
-// lib/screens/log_viewer_screen.dart v1.8.55
 import 'dart:convert';
 import 'dart:io';
 

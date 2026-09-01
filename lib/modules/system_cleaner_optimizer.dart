@@ -1,4 +1,3 @@
-// lib/modules/system_cleaner_optimizer.dart v1.8.50
 
 import 'dart:async';
 import 'dart:io';

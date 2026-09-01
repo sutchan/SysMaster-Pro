@@ -1,4 +1,3 @@
-// lib/models/c_drive_cleanup.dart v1.8.50
 // C盘扫描/清理数据模型（从 system_cleanup.dart 抽离）。
 import 'package:sysmaster_pro/models/cleanup_core.dart';
 import 'package:sysmaster_pro/models/disk_analysis.dart';

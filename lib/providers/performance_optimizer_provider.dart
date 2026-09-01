@@ -1,4 +1,3 @@
-// lib/providers/performance_optimizer_provider.dart v1.8.50
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';

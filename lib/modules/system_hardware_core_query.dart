@@ -1,4 +1,3 @@
-// lib/modules/system_hardware_core_query.dart v1.8.50
 // CPU/内存硬件查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';

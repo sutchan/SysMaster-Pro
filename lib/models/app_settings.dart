@@ -1,4 +1,3 @@
-// lib/models/app_settings.dart v1.8.50
 // 应用设置模型（从 settings.dart 抽离）。
 import 'package:sysmaster_pro/models/navigation_item.dart';
 

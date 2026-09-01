@@ -1,4 +1,3 @@
-// lib/widgets/brand_mark.dart v1.8.50
 // 品牌渐变方块 logo，对应原型 .brand-mark（135° 品牌渐变 + 阴影）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';

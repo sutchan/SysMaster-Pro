@@ -1,4 +1,3 @@
-// lib/screens/settings/appearance_settings.dart v1.8.50
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 

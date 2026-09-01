@@ -1,4 +1,3 @@
-// lib/screens/component_showcase_screen.dart v1.8.50
 // 组件库 screen：对齐原型「组件库」侧栏项，集中展示 SysMaster 现有 shadcn/ui 组件。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';

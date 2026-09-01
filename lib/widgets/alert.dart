@@ -1,4 +1,3 @@
-// lib/widgets/alert.dart v1.8.50
 // 四色提示横幅组件，对应原型 .alert（info / warning / destructive / success）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';

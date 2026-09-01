@@ -1,4 +1,3 @@
-// lib/widgets/accordion.dart v1.8.50 (shadcn/ui)
 import 'package:flutter/material.dart';
 
 /// shadcn/ui 风格折叠面板：箭头旋转、内容区可访问（ExpansionTile 自带 aria-expanded）。

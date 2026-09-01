@@ -1,4 +1,3 @@
-// lib/screens/cleanup_history/cleanup_history_card.dart v1.8.50
 // 清理历史条目卡片组件（从 cleanup_history_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/cleanup_history.dart';

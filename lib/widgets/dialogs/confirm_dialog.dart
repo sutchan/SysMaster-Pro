@@ -1,4 +1,4 @@
-// lib/widgets/dialogs/confirm_dialog.dart v4.0 (shadcn/ui)
+// 确认对话框组件（shadcn/ui 风格）
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 

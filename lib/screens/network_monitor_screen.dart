@@ -1,4 +1,3 @@
-// lib/screens/network_monitor_screen.dart v1.8.50
 
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/network_monitor.dart';
