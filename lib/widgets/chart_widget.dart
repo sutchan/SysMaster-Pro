@@ -32,14 +32,25 @@ class SimpleLineChart extends StatelessWidget {
               Text(title, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 16),
               Expanded(
-                child: CustomPaint(
-                  painter: _LineChartPainter(
-                    dataPoints: dataPoints,
-                    maxY: maxY,
-                    lineColor: lineColor,
-                  ),
-                  size: Size.infinite,
-                ),
+                child: dataPoints.isEmpty
+                    ? Center(
+                        child: Text(
+                          '暂无数据',
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withValues(alpha: 0.4),
+                          ),
+                        ),
+                      )
+                    : CustomPaint(
+                        painter: _LineChartPainter(
+                          dataPoints: dataPoints,
+                          maxY: maxY,
+                          lineColor: lineColor,
+                        ),
+                        size: Size.infinite,
+                      ),
               ),
             ],
           ),

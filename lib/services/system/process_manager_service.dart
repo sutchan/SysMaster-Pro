@@ -243,32 +243,11 @@ $procs | ForEach-Object {
       // 验证 PID（SEC-005）
       _validatePid(pid);
 
-      // 构建安全的命令参数（SEC-001）
-      final args = force
-          ? [
-              '-Command',
-              'Stop-Process',
-              '-Id',
-              pid.toString(),
-              '-Force',
-              '-ErrorAction',
-              'SilentlyContinue',
-            ]
-          : [
-              '-Command',
-              'Stop-Process',
-              '-Id',
-              pid.toString(),
-              '-ErrorAction',
-              'SilentlyContinue',
-            ];
-
-      // 使用安全的命令执行方式（SEC-001, SEC-010）
-      final result = await CommandExecutor.run(
-        'powershell.exe',
-        args,
-        timeout: _commandTimeout,
-        runInShell: false,
+      // 终止进程本质需要管理员权限：经提权代理转发（弹一次 UAC），
+      // 避免主进程常驻管理员令牌（SEC-001, SEC-010）。白名单校验在代理侧二次执行。
+      final result = await CommandExecutor.runElevated(
+        'killProcess',
+        pid.toString(),
       );
 
       await Future<void>.delayed(const Duration(milliseconds: 200));

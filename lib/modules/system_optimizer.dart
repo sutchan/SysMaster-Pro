@@ -117,12 +117,8 @@ class SystemOptimizer {
         '/f',
       ], runInShell: false);
       if (result.exitCode == 0) {
-        // Refresh Explorer to apply changes
-        await CommandExecutor.run('taskkill', [
-          '/f',
-          '/im',
-          'explorer.exe',
-        ], runInShell: false);
+        // Refresh Explorer to apply changes（杀进程需管理员，走提权代理）
+        await CommandExecutor.runElevated('killProcessByName', 'explorer.exe');
         await CommandExecutor.run('start', ['explorer.exe'], runInShell: false);
         await _logManager.logInfo(
           'Visual effects settings updated successfully',

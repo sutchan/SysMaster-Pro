@@ -312,10 +312,45 @@ class AppSettings {
   }
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
+    final defaults = createDefaultNavigationItems();
+    final defaultGroupByRoute = <String, String>{};
+    for (final item in defaults) {
+      defaultGroupByRoute[item.route] = item.group;
+    }
+
     final navigationItemsJson = json['navigationItems'] as List<dynamic>? ?? [];
     final navigationItems = navigationItemsJson
         .map((item) => NavigationItem.fromJson(item as Map<String, dynamic>))
+        .where((item) => item.route.isNotEmpty)
+        .map((item) {
+          // 归一化分组：持久化数据中的旧/异常分组统一回当前默认分组，
+          // 解决旧版本写入的英文分组在侧边栏显示为中英文混杂的问题。
+          final canonicalGroup = defaultGroupByRoute[item.route];
+          if (canonicalGroup != null && canonicalGroup != item.group) {
+            return NavigationItem(
+              id: item.id,
+              title: item.title,
+              icon: item.icon,
+              route: item.route,
+              visible: item.visible,
+              order: item.order,
+              group: canonicalGroup,
+            );
+          }
+          return item;
+        })
         .toList();
+
+    // 用默认条目补齐新增路由，并移除已失效的路由。
+    final persistedRoutes = navigationItems.map((item) => item.route).toSet();
+    for (final defaultItem in defaults) {
+      if (!persistedRoutes.contains(defaultItem.route)) {
+        navigationItems.add(defaultItem);
+      }
+    }
+    navigationItems.removeWhere(
+      (item) => !defaultGroupByRoute.containsKey(item.route),
+    );
 
     final finalNavigationItems = navigationItems.isEmpty
         ? createDefaultNavigationItems()

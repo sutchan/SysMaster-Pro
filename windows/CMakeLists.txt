@@ -156,6 +156,9 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 
 add_subdirectory("runner")
 
+# 提权代理（requireAdministrator），仅在用户触发高权限动作时由主程序 runas 拉起。
+add_subdirectory("elevated_helper")
+
 
 
 

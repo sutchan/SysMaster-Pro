@@ -307,12 +307,29 @@ class SystemCleanerOptimizer {
   }
 
   // 优化服务
+  // 只读查询（标准用户即可）列出"启动类型=自动 但当前未运行"的服务，
+  // 逐条通过提权代理将启动类型改为 Manual（写注册表需管理员）。
   Future<void> _optimizeServices() async {
-    // 使用PowerShell命令优化服务
-    await CommandExecutor.run('powershell.exe', [
+    final query = await CommandExecutor.run('powershell.exe', [
       '-Command',
-      r'Get-Service | Where-Object {$_.StartupType -eq "Automatic" -and $_.Status -eq "Stopped"} | Set-Service -StartupType Manual -ErrorAction SilentlyContinue',
+      r'Get-Service | Where-Object {$_.StartupType -eq "Automatic" -and $_.Status -eq "Stopped"} | Select-Object -ExpandProperty Name',
     ], runInShell: false);
+    if (query.exitCode != 0) return;
+    final names = query.stdout
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    var changed = 0;
+    for (final name in names) {
+      // 服务名严格为字母数字/-/_，代理侧会再次校验
+      final res = await CommandExecutor.runElevated('setServiceStartType', '$name,Manual');
+      if (res.exitCode == 0) changed++;
+    }
+    await _logManager.logInfo(
+      '优化服务完成：共 ${names.length} 个待调整，成功 $changed 个',
+      'SystemCleanerOptimizer',
+    );
   }
 
   // 优化启动项

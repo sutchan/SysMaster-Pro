@@ -17,6 +17,7 @@ class SysMetricCard extends StatelessWidget {
   final SysMetricStatus status;
   final List<double>? sparkline;
   final Widget? trailing;
+  final bool isLoading;
 
   const SysMetricCard({
     super.key,
@@ -28,6 +29,7 @@ class SysMetricCard extends StatelessWidget {
     this.status = SysMetricStatus.normal,
     this.sparkline,
     this.trailing,
+    this.isLoading = false,
   });
 
   Color _statusColor(BuildContext context) {
@@ -48,6 +50,8 @@ class SysMetricCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final extra = Theme.of(context).extension<ExtraTokens>()!;
     final statusColor = _statusColor(context);
+    final displayValue = isLoading ? '—' : value;
+    final displaySubtitle = isLoading ? '等待数据…' : subtitle;
 
     return SysCard(
       hoverable: true,
@@ -86,14 +90,14 @@ class SysMetricCard extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                value,
+                displayValue,
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  color: cs.onSurface,
+                  color: isLoading ? extra.mutedForeground : cs.onSurface,
                 ),
               ),
-              if (unit != null) ...[
+              if (unit != null && !isLoading) ...[
                 const SizedBox(width: 4),
                 Text(
                   unit!,
@@ -102,14 +106,14 @@ class SysMetricCard extends StatelessWidget {
               ],
             ],
           ),
-          if (subtitle != null) ...[
+          if (displaySubtitle != null) ...[
             const SizedBox(height: 6),
             Text(
-              subtitle!,
+              displaySubtitle,
               style: TextStyle(fontSize: 12, color: extra.mutedForeground),
             ),
           ],
-          if (sparkline != null && sparkline!.isNotEmpty) ...[
+          if (!isLoading && sparkline != null && sparkline!.isNotEmpty) ...[
             const SizedBox(height: 10),
             SizedBox(
               height: 36,

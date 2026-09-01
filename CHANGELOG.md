@@ -2,6 +2,32 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.66] - 2026-09-01
+
+### 功能 (feat)
+- 扩展提权代理白名单：新增 setServiceStartType（改服务启动类型）、killProcessByName（按映像名杀进程）
+- 路由 system_optimizer 的 explorer 重启到 killProcessByName，路由 system_cleaner_optimizer 的服务优化到 setServiceStartType（只读查询仍走标准用户，仅写注册表动作提权）
+
+## [1.8.65] - 2026-09-01
+
+### 修复 (fix)
+- 修复侧边栏导航分组显示为中英文混杂的问题：持久化导航项加载时按默认路由归一化 `group`
+- 优化仪表盘空数据占位：指标卡无数据时显示 `—` 与「等待数据…」提示，趋势图无数据时显示「暂无数据」
+- 拆分超过 200 行的 `dashboard_screen.dart`，将指标卡、快捷操作、趋势图、健康卡片提取到 `screens/dashboard/` 子模块
+
+### 重构 (refactor)
+- `dashboard_screen.dart` 按职责拆分为 `section_title.dart`、`metric_grid.dart`、`quick_actions.dart`、`chart_grid.dart`、`health_card.dart`
+
+## [1.8.64] - 2026-09-01
+
+### 功能 (feat)
+- 新增提权代理 SysMasterPro.Elevated.exe（requireAdministrator），按权限边界拆分可执行程序：主程序标准用户运行，仅在高权限动作（停/启服务、杀进程）时以 runas 拉起代理，弹一次 UAC，避免主进程常驻管理员令牌
+- 代理侧严格白名单 + 参数校验（服务名/十进制 PID），经 CreateProcess/SC/TaskKill 执行，绝不拼接 shell
+- Dart 端新增 ElevatedChannel 双通道（一次性 token + 临时文件握手），CommandExecutor.runElevated 与 ProcessManagerService.terminateProcess 已接入
+
+### 文档 (docs)
+- 同步 site/index.html 与 README 版本展示位至 v1.8.64
+
 ## [1.8.63] - 2026-09-01
 
 ### 构建 (chore)

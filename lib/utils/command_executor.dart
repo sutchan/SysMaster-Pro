@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:sysmaster_pro/utils/command_result.dart';
 import 'package:sysmaster_pro/utils/error_message_sanitizer.dart';
 import 'package:sysmaster_pro/utils/path_validator.dart';
+import 'package:sysmaster_pro/services/elevated/elevated_channel.dart';
 
 export 'package:sysmaster_pro/utils/command_result.dart' show CommandResult;
 export 'package:sysmaster_pro/utils/path_validator.dart' show PathValidator;
@@ -93,6 +94,31 @@ class CommandExecutor {
       throw ArgumentError('Cannot operate on system critical process');
     }
     return pid;
+  }
+
+  /// 以管理员权限执行白名单内的高权限系统操作（双通道之一）。
+  ///
+  /// 标准用户操作仍走 [run]；仅当操作本质需要管理员（停/启服务、杀受保护进程）
+  /// 才调用本方法，经提权代理 [ElevatedChannel] 转发，弹一次 UAC，避免主进程持管理员令牌。
+  ///
+  /// [op] 白名单操作：stopService / startService / killProcess。
+  /// [arg] 已校验参数：服务名或十进制 PID 字符串。
+  /// 返回 [CommandResult]，exitCode 0 表示成功（代理侧失败为非零）。
+  static Future<CommandResult> runElevated(String op, String arg) async {
+    try {
+      final res = await ElevatedChannel.invoke(op, arg);
+      return CommandResult(
+        exitCode: res.ok ? 0 : 1,
+        stdout: '',
+        stderr: res.ok ? '' : res.detail,
+      );
+    } on Exception catch (e) {
+      return CommandResult(
+        exitCode: -1,
+        stdout: '',
+        stderr: ErrorMessageSanitizer.sanitize('提权执行失败: $e'),
+      );
+    }
   }
 
   /// 将文件/目录移入回收站（软删除，可恢复）

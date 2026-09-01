@@ -16,7 +16,7 @@ import 'package:sysmaster_pro/screens/about_screen.dart';
 import 'package:sysmaster_pro/screens/cleanup_history_screen.dart';
 import 'package:sysmaster_pro/screens/c_drive_cleaner_screen.dart';
 import 'package:sysmaster_pro/screens/component_showcase_screen.dart';
-import 'package:sysmaster_pro/screens/dashboard_screen.dart';
+import 'package:sysmaster_pro/screens/dashboard/dashboard_screen.dart';
 import 'package:sysmaster_pro/screens/disk_management_screen.dart';
 import 'package:sysmaster_pro/screens/log_viewer_screen.dart';
 import 'package:sysmaster_pro/screens/maintenance_task_screen.dart';
