@@ -210,8 +210,8 @@ footer{border-top:1px solid hsl(var(--border));padding:44px 0 30px;margin-top:20
 .foot-bottom .socials{display:flex;gap:8px;}
 @media(max-width:760px){.foot-grid{grid-template-columns:1fr 1fr;}.foot-brand{grid-column:1/-1;}}
 
-/* reveal */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease;}
+/* reveal（渐进增强：仅启用 JS 时初始隐藏，无 JS 时内容默认可见） */
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease;}
 .reveal.in{opacity:1;transform:none;}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important;}

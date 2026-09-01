@@ -1,9 +1,9 @@
 # 发展路线图（Roadmap）
 
-**文档版本**: 1.8.52
-**更新日期**: 2026-08-20
+**文档版本**: 1.8.69
+**更新日期**: 2026-09-01
 **作者**: Sut
-**对应应用版本**: 1.8.52
+**对应应用版本**: 1.8.69
 
 > 本文件是项目未来发展的**单一来源**。所有中长期规划在此追踪，并与 `openspec/specs/` 的需求锚点、GitHub Issue/Project 关联。状态定义见 §1，具体条目见 §2–§4。
 
@@ -30,17 +30,17 @@
 
 | 编号 | 方向 | 关联 spec / Issue | 状态 |
 |------|------|-------------------|------|
-| R-05 | **AI 优化建议引擎**：基于本地遥测给出调优推荐（无云端依赖） | `ai-recommend`（占位） | 🟢 规划中 |
-| R-06 | **远程监控**：同局域网多机状态汇总看板 | `remote-monitor`（占位） | 🟢 规划中 |
+| R-05 | **AI 优化建议引擎**：基于本地遥测给出调优推荐（无云端依赖） | `ai-recommend`（占位） | ⏸ 暂缓（占位 spec，本轮不实现） |
+| R-06 | **远程监控**：同局域网多机状态汇总看板 | `remote-monitor`（占位） | ⏸ 暂缓（占位 spec，本轮不实现） |
 | R-07 | 启动项管理增强：延迟启动、影响评估 | `startup-manager` | 🟢 规划中 |
-| R-08 | 测试覆盖率提升至 80% 门禁（CI 强制） | `docs/testing/` | 🟢 规划中 |
+| R-08 | 测试覆盖率提升至 80% 门禁（CI 强制） | `docs/testing/` | 🔵 进行中（优先补齐核心模块单测） |
 | R-09 | 自动更新通道（增量更新 + 签名校验） | `docs/build/CI_CD.md` | 🟢 规划中 |
 
 ## 4. 长期规划（v2.x+，愿景级）
 
 | 编号 | 方向 | 关联 spec / Issue | 状态 |
 |------|------|-------------------|------|
-| R-10 | **插件机制**：第三方模块以 OpenSpec spec 形式注册 | `plugin-system`（占位） | 🟢 规划中 |
+| R-10 | **插件机制**：第三方模块以 OpenSpec spec 形式注册 | `plugin-system`（占位） | ⏸ 暂缓（占位 spec，本轮不实现） |
 | R-11 | 跨平台支持（Linux/macOS 基础监控） | `project.md` 技术栈扩展 | 🟢 规划中 |
 | R-12 | 团队协作/集中策略下发（企业版） | — | 🟢 规划中 |
 
@@ -56,7 +56,34 @@
 - 占位 spec 标记 `status: planned`，仅含目标描述，无实现约束。
 - 路线图中标 ✅ 的条目须在对应 spec 的 CHANGELOG 中记录交付版本。
 
-## 7. 相关文档
+## 7. 本轮剩余开发任务（聚焦 v1.9.x，已确认范围）
+
+经 2026-09-01 完善度核查，项目已完成度很高（16 屏全接入、真实系统数据、完整 UAC 提权代理、12 语言、无 TODO 残留）。本轮不实现占位 spec（R-05/R-06/R-10 已标 ⏸ 暂缓），聚焦**质量加固与细节收敛**：
+
+### 7.1 已交付（v1.8.55–v1.8.69）
+- ✅ 日志查看器接入真实 `LogManager`，移除 mock 假数据（v1.8.55）
+- ✅ 修复启动期闪退（main 预热加异常保护）+ 顶栏双 logo（v1.8.67）
+- ✅ 修复 `flutter analyze` 编译错误（NavigationItem.group 可空）（v1.8.68）
+- ✅ 删除重复葡语文件 `app_pt.arb`（与 `app_pt_BR.arb` 内容一致）（v1.8.69）
+
+### 7.2 待执行（按推荐优先级）
+1. **核心模块单元测试补齐（R-08，🔵 进行中）**
+   - `lib/modules/log_manager_test.dart`：日志增删查、export/clear、fallback 解析
+   - `lib/modules/disk_space_analyzer_test.dart`：真实 wmic 解析（mock Process.run）、simulate 分支
+   - `lib/services/system/performance_monitor_service_test.dart`：指标解析与异常降级
+   - `lib/modules/system_optimizer_test.dart`：优化步骤幂等性、runElevated 失败降级
+   - `lib/utils/command_executor_test.dart`：超时、错误脱敏（SEC-009）、白名单校验
+   - `lib/models/app_settings_test.dart`：导航项分组合并与缺失键回退
+2. **i18n 一致性收敛**
+   - 各 screen 硬编码中文扫描（确认是否均走 arb）
+   - 校验 12 语言 key 完整性（en/zh 为 309 key 模板，其他回退英语）
+3. **openspec 与实现一致性复核**
+   - 确认已落地 spec（dashboard/system-optimizer/settings/startup-manager 等）Scenario 与代码对齐，无漂移
+
+### 7.3 暂缓（占位 spec，不纳入本轮）
+- R-05 AI 优化建议引擎、R-06 远程监控、R-10 插件机制：保留占位 spec，待后续 MINOR 评估。
+
+## 8. 相关文档
 
 - [项目架构规范](项目架构规范.md) §10 演进规划（本文件细化来源）
 - [OpenSpec 索引](../openspec/README.md)

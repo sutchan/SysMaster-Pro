@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.69] - 2026-09-01
+
+### 杂项 (chore)
+- 删除重复葡语文件 `app_pt.arb`（与 `app_pt_BR.arb` 内容完全一致），消除冗余语言项
+- 更新 ROADMAP：R-05/R-06/R-10 占位 spec 标记暂缓，R-08 测试覆盖率提升设为进行中，新增"本轮剩余开发任务"聚焦小节
+
+## [1.8.68] - 2026-09-01
+
+### 修复 (fix)
+- 修复 `flutter analyze` 编译错误：app_settings.dart 中 `defaultGroupByRoute` 值类型由 `String` 改为 `String?`，匹配 `NavigationItem.group` 可空类型
+
 ## [1.8.67] - 2026-09-01
 
 ### 修复 (fix)
@@ -13,6 +24,11 @@
 ### 功能 (feat)
 - 扩展提权代理白名单：新增 setServiceStartType（改服务启动类型）、killProcessByName（按映像名杀进程）
 - 路由 system_optimizer 的 explorer 重启到 killProcessByName，路由 system_cleaner_optimizer 的服务优化到 setServiceStartType（只读查询仍走标准用户，仅写注册表动作提权）
+
+### 修复 (fix)
+- 官网（site/）移除 Hero「查看原型」按钮及对应 i18n 死键
+- 修复 site/app.js 中 APP_VERSION 脱节（1.8.33 误覆写页面徽章），同步各展示位至 v1.8.68
+- 官网 reveal 动画加渐进增强回退：无 JS 时正文默认可见（head 内联注入 .js 类 + CSS 前缀）
 
 ## [1.8.65] - 2026-09-01
 

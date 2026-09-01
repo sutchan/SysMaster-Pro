@@ -313,7 +313,7 @@ class AppSettings {
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     final defaults = createDefaultNavigationItems();
-    final defaultGroupByRoute = <String, String>{};
+    final defaultGroupByRoute = <String, String?>{};
     for (final item in defaults) {
       defaultGroupByRoute[item.route] = item.group;
     }

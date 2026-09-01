@@ -9,8 +9,8 @@
 (function () {
   'use strict';
 
-  /* 当前应用版本（权威源 pubspec.yaml = 1.8.33） */
-  var APP_VERSION = '1.8.33';
+  /* 当前应用版本（权威源 pubspec.yaml） */
+  var APP_VERSION = '1.8.68';
   var REPO = 'https://github.com/sutchan/SysMaster-Pro';
 
   /* ===== Lucide 风格图标注册表（内联 SVG 路径） ===== */
@@ -61,7 +61,6 @@
       'hero.title.2': '更高效、更稳定',
       'hero.sub': 'SysMaster-Pro 是一款 Windows 系统性能优化工具，集系统监控、内存清理、磁盘管理、进程管理与一键优化于一体，并提供简单版 / 专家版双界面，兼顾易用与深度。',
       'hero.cta.download': '下载最新版',
-      'hero.cta.prototype': '查看原型',
       'badge.win': 'Windows 10 / 11',
       'badge.mit': 'MIT 开源',
       'features.head.eyebrow': '核心功能',
@@ -137,7 +136,6 @@
       'hero.title.2': 'faster and steadier',
       'hero.sub': 'SysMaster-Pro is a Windows performance optimizer combining real-time monitoring, memory cleanup, disk management, process control, network monitoring and one-click optimization, with Simple / Expert dual interfaces for both ease and depth.',
       'hero.cta.download': 'Download Latest',
-      'hero.cta.prototype': 'View Prototype',
       'badge.win': 'Windows 10 / 11',
       'badge.mit': 'MIT License',
       'features.head.eyebrow': 'Core Features',
