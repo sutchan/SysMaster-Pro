@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SysMaster-Pro · 专业的 Windows 系统性能优化工具</title>
-<meta name="description" content="SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供系统监控、内存清理、磁盘管理、进程管理、网络监控、系统优化等一站式功能。支持简单版 / 专家版双界面。" />
-<meta property="og:title" content="SysMaster-Pro · 专业的 Windows 系统性能优化工具" />
+<title>SysMaster-Pro · Windows 系统优化工具</title>
+<meta name="description" content="SysMaster-Pro 是一款 Windows 系统性能优化工具，提供系统监控、内存清理、磁盘管理、进程管理、网络监控与一键优化。免费开源、即开即用。" />
+<meta property="og:title" content="SysMaster-Pro · Windows 系统优化工具" />
 <meta property="og:description" content="实时监控、一键优化、智能清理——让您的 Windows 系统更高效、更稳定。" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://github.com/sutchan/SysMaster-Pro" />
@@ -22,7 +22,7 @@
   "softwareVersion": "1.8.33",
   "license": "https://opensource.org/licenses/MIT",
   "url": "https://github.com/sutchan/SysMaster-Pro",
-  "description": "SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，集系统监控、内存清理、磁盘管理、进程管理、网络监控与一键优化于一体，并提供简单版 / 专家版双界面。",
+  "description": "SysMaster-Pro 是一款 Windows 系统性能优化工具，集系统监控、内存清理、磁盘管理、进程管理与一键优化于一体，并提供简单版 / 专家版双界面。",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "author": { "@type": "Organization", "name": "SysMaster-Pro" }
 }
@@ -42,8 +42,6 @@
     <nav class="nav-links" id="navLinks" aria-label="主导航">
       <a href="#features" data-i18n="nav.features">功能</a>
       <a href="#highlights" data-i18n="nav.highlights">亮点</a>
-      <a href="#tech" data-i18n="nav.tech">技术栈</a>
-      <a href="#docs" data-i18n="nav.docs">文档</a>
       <a href="#requirements" data-i18n="nav.requirements">系统要求</a>
       <a href="#faq" data-i18n="nav.faq">常见问题</a>
     </nav>
@@ -53,10 +51,7 @@
         <i data-icon="sun"></i><i data-icon="moon" style="display:none"></i>
       </button>
       <a class="btn btn-primary btn-sm" href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener">
-        <i data-icon="download"></i> <span data-i18n="hero.cta.download">下载最新版</span>
-      </a>
-      <a class="btn btn-outline btn-sm" href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener" aria-label="GitHub 仓库">
-        <i data-icon="github"></i> GitHub
+        <i data-icon="download"></i> <span data-i18n="hero.cta.download">下载</span>
       </a>
       <button class="icon-btn nav-toggle" id="navToggle" aria-label="打开菜单">
         <i data-icon="menu"></i>
@@ -72,29 +67,17 @@
     <div class="container">
       <div class="hero-badges">
         <span class="chip"><i data-icon="monitor"></i> <span data-i18n="badge.win">Windows 10 / 11</span></span>
-        <span class="chip"><i data-icon="layers"></i> <span data-i18n="badge.flutter">Flutter 3.x</span></span>
         <span class="chip"><i data-icon="tag"></i> <span id="versionBadge">v1.8.33</span></span>
-        <span class="chip"><i data-icon="globe"></i> <span data-i18n="badge.lang">11 种语言</span></span>
         <span class="chip"><i data-icon="shield-check"></i> <span data-i18n="badge.mit">MIT 开源</span></span>
       </div>
       <h1><span data-i18n="hero.title.1">让 Windows 系统</span><br><span class="text-brand" data-i18n="hero.title.2">更高效、更稳定</span></h1>
-      <p class="sub" data-i18n="hero.sub">SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，集系统监控、内存清理、磁盘管理、进程管理、网络监控与一键优化于一体，并提供简单版 / 专家版双界面，兼顾易用与深度。</p>
+      <p class="sub" data-i18n="hero.sub">SysMaster-Pro 是一款 Windows 系统性能优化工具，集系统监控、内存清理、磁盘管理、进程管理与一键优化于一体，并提供简单版 / 专家版双界面，兼顾易用与深度。</p>
       <div class="hero-cta">
         <a class="btn btn-primary btn-lg" href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener"><i data-icon="download"></i> <span data-i18n="hero.cta.download">下载最新版</span></a>
-        <a class="btn btn-outline btn-lg" href="https://github.com/sutchan/SysMaster-Pro/blob/main/prototype/prototype.html" target="_blank" rel="noopener"><i data-icon="sparkles"></i> <span data-i18n="hero.cta.prototype">查看交互原型</span></a>
-        <a class="btn btn-ghost btn-lg" href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener"><i data-icon="github"></i> <span data-i18n="hero.cta.github">GitHub 仓库</span></a>
-      </div>
-      <p class="hero-note" data-i18n="hero.note">免费开源 · 无需注册 · 支持普通用户与进阶用户</p>
-
-      <!-- social proof -->
-      <div class="proof">
-        <div class="proof-item"><span class="pi-ic"><i data-icon="check"></i></span><span class="pi-txt"><span class="pi-val" data-i18n="proof.free">免费开源</span><span class="pi-lab" data-i18n="proof.free.lab">无需注册 · 即开即用</span></span></div>
-        <div class="proof-item"><span class="pi-ic"><i data-icon="shield-check"></i></span><span class="pi-txt"><span class="pi-val" data-i18n="proof.license">MIT 许可证</span><span class="pi-lab" data-i18n="proof.license.lab">可自由使用与再分发</span></span></div>
-        <div class="proof-item"><span class="pi-ic"><i data-icon="globe"></i></span><span class="pi-txt"><span class="pi-val" data-i18n="proof.lang">11 种语言</span><span class="pi-lab" data-i18n="proof.lang.lab">本地化界面支持</span></span></div>
-        <div class="proof-item"><span class="pi-ic"><i data-icon="layers"></i></span><span class="pi-txt"><span class="pi-val" data-i18n="proof.dual">双界面模式</span><span class="pi-lab" data-i18n="proof.dual.lab">简单版 / 专家版</span></span></div>
+        <a class="btn btn-outline btn-lg" href="https://github.com/sutchan/SysMaster-Pro/blob/main/prototype/prototype.html" target="_blank" rel="noopener"><i data-icon="sparkles"></i> <span data-i18n="hero.cta.prototype">查看原型</span></a>
       </div>
 
-      <!-- dashboard mock -->
+      <!-- 产品预览 -->
       <div class="mock reveal" aria-hidden="true">
         <div class="mock-bar">
           <span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span>
@@ -229,78 +212,6 @@
           <div class="feature-ic"><i data-icon="lock"></i></div>
           <div><h3 data-i18n="h.safe.title">删除安全</h3><p data-i18n="h.safe.desc">清理文件先入回收站（软删除），误删可从回收站恢复。</p></div>
         </div>
-        <div class="card highlight reveal">
-          <div class="feature-ic"><i data-icon="sparkles"></i></div>
-          <div><h3 data-i18n="h.dual.title">双界面模式</h3><p data-i18n="h.dual.desc">简单版 / 专家版随时切换，兼顾新手易用与进阶深度。</p></div>
-        </div>
-        <div class="card highlight reveal">
-          <div class="feature-ic"><i data-icon="list-checks"></i></div>
-          <div><h3 data-i18n="h.modern.title">现代化界面</h3><p data-i18n="h.modern.desc">基于 shadcn/ui 设计系统，操作直观、信息清晰。</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== TECH ===================== -->
-  <section id="tech">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-i18n="tech.head.eyebrow">技术栈</span>
-        <h2 data-i18n="tech.head.title">扎实的工程底座</h2>
-        <p data-i18n="tech.head.desc">采用成熟的跨平台框架与持续集成，稳定可靠。</p>
-      </div>
-      <div class="tags reveal">
-        <span class="tag">Flutter (Dart)</span>
-        <span class="tag">Windows 10/11 64 位</span>
-        <span class="tag">Provider 状态管理</span>
-        <span class="tag">SharedPreferences + JSON</span>
-        <span class="tag">Windows API / PowerShell</span>
-        <span class="tag">GitHub Actions</span>
-        <span class="tag">fl_chart 图表</span>
-        <span class="tag">url_launcher</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== DOCS / LINKS ===================== -->
-  <section id="docs" style="background:hsl(var(--secondary)/.5);border-top:1px solid hsl(var(--border));border-bottom:1px solid hsl(var(--border));">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-i18n="docs.head.eyebrow">资源与链接</span>
-        <h2 data-i18n="docs.head.title">快速访问项目</h2>
-        <p data-i18n="docs.head.desc">源码、文档、原型与更新日志，一应俱全。</p>
-      </div>
-      <div class="grid cols-2">
-        <a class="card link-card reveal" href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener">
-          <div class="feature-ic"><i data-icon="github"></i></div>
-          <div><h3 data-i18n="d.repo.title">GitHub 仓库</h3><div class="meta" data-i18n="d.repo.meta">源码、Issue 与协作</div></div>
-          <span class="arrow"><i data-icon="external-link"></i></span>
-        </a>
-        <a class="card link-card reveal" href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener">
-          <div class="feature-ic"><i data-icon="download"></i></div>
-          <div><h3 data-i18n="d.rel.title">下载 / Releases</h3><div class="meta" data-i18n="d.rel.meta">获取最新稳定版安装包</div></div>
-          <span class="arrow"><i data-icon="external-link"></i></span>
-        </a>
-        <a class="card link-card reveal" href="https://github.com/sutchan/SysMaster-Pro/issues" target="_blank" rel="noopener">
-          <div class="feature-ic"><i data-icon="alert-triangle"></i></div>
-          <div><h3 data-i18n="d.issue.title">问题反馈</h3><div class="meta" data-i18n="d.issue.meta">提交 Bug 与功能建议</div></div>
-          <span class="arrow"><i data-icon="external-link"></i></span>
-        </a>
-        <a class="card link-card reveal" href="https://github.com/sutchan/SysMaster-Pro/blob/main/prototype/prototype.html" target="_blank" rel="noopener">
-          <div class="feature-ic"><i data-icon="sparkles"></i></div>
-          <div><h3 data-i18n="d.proto.title">交互原型</h3><div class="meta" data-i18n="d.proto.meta">高保真 shadcn/ui 原型</div></div>
-          <span class="arrow"><i data-icon="external-link"></i></span>
-        </a>
-        <a class="card link-card reveal" href="https://github.com/sutchan/SysMaster-Pro/blob/main/docs/README.md" target="_blank" rel="noopener">
-          <div class="feature-ic"><i data-icon="book"></i></div>
-          <div><h3 data-i18n="d.doc.title">项目文档</h3><div class="meta" data-i18n="d.doc.meta">架构规范与功能总览</div></div>
-          <span class="arrow"><i data-icon="external-link"></i></span>
-        </a>
-        <a class="card link-card reveal" href="https://github.com/sutchan/SysMaster-Pro/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
-          <div class="feature-ic"><i data-icon="file-text"></i></div>
-          <div><h3 data-i18n="d.changelog.title">更新日志</h3><div class="meta" data-i18n="d.changelog.meta">版本历史与变更说明</div></div>
-          <span class="arrow"><i data-icon="external-link"></i></span>
-        </a>
       </div>
     </div>
   </section>
@@ -350,20 +261,6 @@
     </div>
   </section>
 
-  <!-- ===================== CTA BAND ===================== -->
-  <section>
-    <div class="container">
-      <div class="cta-band reveal">
-        <h2 data-i18n="cta.title">立即让系统焕然一新</h2>
-        <p data-i18n="cta.desc">免费、开源、即开即用。几分钟即可上手。</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener"><i data-icon="download"></i> <span data-i18n="cta.download">下载 SysMaster-Pro</span></a>
-          <a class="btn btn-outline btn-lg" href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener"><i data-icon="github"></i> <span data-i18n="cta.github">在 GitHub 上查看</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
 </main>
 
 <!-- ===================== FOOTER ===================== -->
@@ -377,35 +274,22 @@
           </span>
           <span>SysMaster<b> Pro</b></span>
         </a>
-        <p data-i18n="foot.tagline">专业的 Windows 系统性能优化工具，让系统更高效、更稳定。</p>
+        <p data-i18n="foot.tagline">Windows 系统性能优化工具，让系统更高效、更稳定。</p>
       </div>
       <div class="foot-col">
-        <h4 data-i18n="foot.col1">项目</h4>
-        <a href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener" data-i18n="foot.github">GitHub 仓库</a>
-        <a href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener" data-i18n="foot.download">下载</a>
+        <h4 data-i18n="foot.col1">下载</h4>
+        <a href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener" data-i18n="foot.download">下载最新版</a>
+        <a href="#requirements" data-i18n="foot.req">系统要求</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-i18n="foot.col2">帮助</h4>
+        <a href="#faq" data-i18n="foot.faq">常见问题</a>
         <a href="https://github.com/sutchan/SysMaster-Pro/issues" target="_blank" rel="noopener" data-i18n="foot.issue">问题反馈</a>
-        <a href="https://github.com/sutchan/SysMaster-Pro/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="foot.changelog">更新日志</a>
-      </div>
-      <div class="foot-col">
-        <h4 data-i18n="foot.col2">资源</h4>
-        <a href="https://github.com/sutchan/SysMaster-Pro/blob/main/docs/README.md" target="_blank" rel="noopener" data-i18n="foot.doc">项目文档</a>
-        <a href="https://github.com/sutchan/SysMaster-Pro/blob/main/prototype/prototype.html" target="_blank" rel="noopener" data-i18n="foot.proto">交互原型</a>
-        <a href="https://github.com/sutchan/SysMaster-Pro/blob/main/docs/design/design_system.md" target="_blank" rel="noopener" data-i18n="foot.design">设计系统</a>
-        <a href="https://github.com/sutchan/SysMaster-Pro/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="foot.license">开源协议 (MIT)</a>
-      </div>
-      <div class="foot-col">
-        <h4 data-i18n="foot.col3">功能</h4>
-        <a href="#features" data-i18n="foot.f1">性能监控</a>
-        <a href="#features" data-i18n="foot.f2">系统清理</a>
-        <a href="#features" data-i18n="foot.f3">磁盘管理</a>
-        <a href="#features" data-i18n="foot.f4">双界面模式</a>
       </div>
     </div>
     <div class="foot-bottom">
       <span data-i18n="foot.copyright">© 2026 SysMaster-Pro · 基于 MIT 许可证开源</span>
-      <span class="socials">
-        <a class="btn btn-ghost btn-sm" href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener"><i data-icon="github"></i> <span data-i18n="foot.star">Star on GitHub</span></a>
-      </span>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener"><i data-icon="github"></i> <span data-i18n="foot.star">Star on GitHub</span></a>
     </div>
   </div>
 </footer>

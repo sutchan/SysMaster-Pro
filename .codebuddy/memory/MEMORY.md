@@ -35,3 +35,4 @@
 - **Agent/CI 执行 git 命令前必做**：PowerShell 设 `$OutputEncoding = [System.Text.UTF8Encoding]::new()` 与 `[Console]::OutputEncoding` 同为 UTF-8；调用 git 时优先 `git -c core.pager=cat log ...`。Windows 终端先 `chcp 65001`。
 - **规范文档**：`docs/命名与代码风格规范.md` 第 9 节「编码与提交信息规范（UTF-8）」含完整约束与校验方法（字节级核验 `[System.Text.Encoding]::UTF8.GetBytes` 中文应为 3 字节序列）。
 - **复核乱码**：出现乱码回显时，用 UTF-8 终端 `git -c core.pager=cat log -1 --format=%B <hash>` 复核，仓库数据无误。
+- **⚠️ Agent 回显硬性约束（已多次踩坑，强制）**：CodeBuddy 命令沙箱的 stdout 捕获层**固定以 GBK 解读子进程输出**，设 `$OutputEncoding`/`[Console]::OutputEncoding`=UTF-8 或 `git -c core.pager=cat` 均无效——`git log`/`git commit` 的中文 stdout 在 Agent 回复里**必然乱码**。因此 Agent **严禁直接粘贴 git 等命令的中文 stdout**，必须走「`... | Out-File -Encoding UTF8 _last_commit.txt` → `read_file` 读该文件 → 仅粘贴 read_file 的中文」通道回显。此约束已写入 `docs/命名与代码风格规范.md` 第 9.5 节。任何含中文的命令输出回显（git/flutter analyze 等）统一走此通道。
