@@ -1,7 +1,8 @@
-// lib/screens/log_viewer/log_viewer_utils.dart v1.7.3
+// lib/screens/log_viewer/log_viewer_utils.dart v1.8.55
 // 日志查看器的展示映射纯函数（从 log_viewer_screen.dart 抽离）。
+// 复用 LogManager 的真实 LogLevel 模型；筛选栏的"全部"由 screen 以 null 判定。
 import 'package:flutter/material.dart';
-import 'package:sysmaster_pro/screens/log_viewer/log_models.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
 
 /// 日志级别对应的颜色
 Color levelColor(LogLevel level) {
@@ -16,8 +17,6 @@ Color levelColor(LogLevel level) {
       return Colors.grey;
     case LogLevel.critical:
       return Colors.purple;
-    case LogLevel.all:
-      return Colors.blue;
   }
 }
 
@@ -34,8 +33,6 @@ IconData levelIcon(LogLevel level) {
       return Icons.bug_report;
     case LogLevel.critical:
       return Icons.priority_high;
-    case LogLevel.all:
-      return Icons.list;
   }
 }
 

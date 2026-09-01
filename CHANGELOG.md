@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.55] - 2026-09-01
+
+### 修复 (fix)
+- 日志查看器接入真实 `LogManager`，移除 `mock_logs.dart` 假数据
+- 统一 `LogEntry`/`LogLevel` 模型：删除重复的 UI 模型（`log_models.dart`），筛选栏"全部"改用 `null` 判定
+- 支持刷新、按级别/搜索过滤、清空（`clearLogs`）与导出（`exportLogs`），并兜底读取当日落盘日志
+
 ## [1.8.54] - 2026-09-01
 
 ### 杂项 (chore)

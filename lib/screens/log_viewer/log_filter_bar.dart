@@ -1,16 +1,16 @@
-// lib/screens/log_viewer/log_filter_bar.dart v1.8.50
+// lib/screens/log_viewer/log_filter_bar.dart v1.8.55
 // 日志查看器的筛选栏组件（从 log_viewer_screen.dart 抽离）。
 import 'package:flutter/material.dart';
-import 'package:sysmaster_pro/screens/log_viewer/log_models.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
 
 /// 日志筛选栏：搜索框 + 级别下拉 + 日志计数。
 class LogFilterBar extends StatelessWidget {
   final bool isDark;
   final TextEditingController searchController;
-  final LogLevel selectedLevel;
+  final LogLevel? selectedLevel;
   final int logCount;
   final ValueChanged<String> onSearchChanged;
-  final ValueChanged<LogLevel> onLevelChanged;
+  final ValueChanged<LogLevel?> onLevelChanged;
 
   const LogFilterBar({
     super.key,
@@ -58,11 +58,11 @@ class LogFilterBar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                DropdownButton<LogLevel>(
+                DropdownButton<LogLevel?>(
                   value: selectedLevel,
-                  onChanged: (value) => onLevelChanged(value ?? LogLevel.all),
+                  onChanged: onLevelChanged,
                   items: const [
-                    DropdownMenuItem(value: LogLevel.all, child: Text('全部')),
+                    DropdownMenuItem(value: null, child: Text('全部')),
                     DropdownMenuItem(value: LogLevel.debug, child: Text('调试')),
                     DropdownMenuItem(value: LogLevel.info, child: Text('信息')),
                     DropdownMenuItem(
