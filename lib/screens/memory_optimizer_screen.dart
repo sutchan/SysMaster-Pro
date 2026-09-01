@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/modules/system_info_monitor.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';

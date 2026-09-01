@@ -1,3 +1,5 @@
+import 'package:sysmaster_pro/models/cleanup_history.dart' show CleanupLevel;
+
 // 内存使用情况类
 class MemoryUsage {
   final int totalPhysical;
@@ -65,8 +67,6 @@ class MemoryCleanupResult {
     required this.cleanupLevel,
   });
 }
-
-import 'package:sysmaster_pro/models/cleanup_history.dart' show CleanupLevel;
 
 // 内存回收结果（真实工作集回收，区别于逻辑清理）
 class MemoryReclaimResult {

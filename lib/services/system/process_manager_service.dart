@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'package:sysmaster_pro/models/process_info.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
@@ -323,7 +322,7 @@ $procs | ForEach-Object {
         '-NonInteractive',
         '-Command',
         'Get-Process -Id ${pid.toString()} | '
-            r"ForEach-Object { $_.PriorityClass = '$priorityStr' }",
+            "ForEach-Object { \$_.PriorityClass = '$priorityStr' }",
       ];
 
       // 使用安全的命令执行方式（SEC-002, SEC-010）

@@ -82,7 +82,9 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       for (final line in lines) {
         if (line.trim().isEmpty) continue;
         try {
-          result.add(LogEntry.fromJson(jsonDecode(line) as Map<String, dynamic>));
+          result.add(
+            LogEntry.fromJson(jsonDecode(line) as Map<String, dynamic>),
+          );
         } on Exception {
           // 跳过单行解析失败的脏数据，不影响整体展示。
         }
@@ -123,11 +125,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
           type: SysToastType.success,
         );
       } else {
-        SysToast.show(
-          context,
-          '导出失败：路径不合法或写入被拒绝',
-          type: SysToastType.error,
-        );
+        SysToast.show(context, '导出失败：路径不合法或写入被拒绝', type: SysToastType.error);
       }
     } on Exception catch (e) {
       if (!mounted) return;

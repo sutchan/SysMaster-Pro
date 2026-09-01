@@ -1,4 +1,3 @@
-
 // CPU性能数据类型
 class CpuPerformanceData {
   // CPU使用率百分比

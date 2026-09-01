@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.60] - 2026-09-01
+
+### 修复 (fix)
+- 修正 memory_cleanup_models.dart：将 CleanupLevel 的 import 移至文件顶部，修复 directive_after_declaration 编译错误
+- 修正 process_manager_service.dart：priorityStr 改用普通字符串插值（转义字面量 $_），消除 unused_local_variable 告警
+- 运行 dart format 补齐全部 require_trailing_commas 等格式化类 info 级 lint，清理 17 个文件
+
 ## [1.8.59] - 2026-09-01
 
 ### 文档 (docs)
