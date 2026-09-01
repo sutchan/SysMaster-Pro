@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.67] - 2026-09-01
+
+### 修复 (fix)
+- 修复应用启动期闪退：为 `main()` 中性能优化服务预热添加异常保护，避免启动期系统命令（StartupManager.initialize）失败导致进程崩溃
+- 修复界面左上角出现两个 logo：移除顶栏 AppBar 中重复的 `SysBrandMark`，仅保留文字标题（侧栏品牌区已含 logo）
+
 ## [1.8.66] - 2026-09-01
 
 ### 功能 (feat)

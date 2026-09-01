@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
-import 'package:sysmaster_pro/widgets/brand_mark.dart';
 import 'package:sysmaster_pro/widgets/side_navigation.dart';
 
 class MainLayout extends StatelessWidget {
@@ -40,8 +39,6 @@ class MainLayout extends StatelessWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SysBrandMark(size: 28, borderRadius: 7),
-            const SizedBox(width: 10),
             Text(
               'SysMaster-Pro',
               style: TextStyle(

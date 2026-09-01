@@ -63,8 +63,17 @@ void main() async {
   await logManager.initialize();
   await logManager.logInfo('SysMaster-Pro application started', 'MainApp');
 
-  // 预热性能优化服务单例（无需持有引用，单例自身管理生命周期）
-  await PerformanceOptimizationService().initialize();
+  // 预热性能优化服务单例（无需持有引用，单例自身管理生命周期）。
+  // 启动期的系统命令执行可能因权限/环境异常失败，必须隔离异常，
+  // 否则未捕获的异常会直接终止进程导致应用闪退（无法进入 UI）。
+  try {
+    await PerformanceOptimizationService().initialize();
+  } on Exception catch (e) {
+    await logManager.logError(
+      '性能优化服务预热失败（不影响应用启动）: $e',
+      'MainApp',
+    );
+  }
   runApp(const MyApp());
 }
 
