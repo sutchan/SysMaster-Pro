@@ -28,3 +28,10 @@
 - **唯一格式隐患：19 个文件 CRLF+LF 换行符混用**（11 个 ARB：ar/de/en/es/fr/ja/ko/pt_BR/ru/zh/zh_TW；7 个 Dart：performance_monitor/startup_manager/system_hardware_io_query/system_os_query/system_perf_query/command_result 等；2 个文档）。低风险，跨平台 diff 噪声，非内容错误。
 - 审计脚本判定逻辑：`invalidUtf8`（字节非法）、`bom`、`gbkSuspect`（isCJK(u)<0.5 且 gbk 解码汉>50）、`mojibake`（utf8 无中文但 gbk-decode-of-utf8 汉>20）、`crlfMix`（同时含 `\r\n` 与孤立 `\n`）。
 - 报告产出：`docs/code_review/encoding-audit-2026-08-26.md`。
+
+### 提交信息 UTF-8 防乱码规则（2026-09-01 生效）
+- **根因**：Git 仓库内提交信息本身始终是 UTF-8（字节存储，无损坏）。历史"乱码"（如 `绉婚櫎…`）只发生在 **Agent 命令回显/stdout 传输层**（PowerShell/终端 GBK↔UTF-8 错配），**非数据损坏，禁止因此重写提交历史**。
+- **已固化 git 本地配置**（项目级，`git config --local`）：`core.quotepath=false`、`core.pager=cat`（禁用 less 避免 pager GBK 解读）、`i18n.commitencoding=utf-8`、`i18n.logoutputencoding=utf-8`。
+- **Agent/CI 执行 git 命令前必做**：PowerShell 设 `$OutputEncoding = [System.Text.UTF8Encoding]::new()` 与 `[Console]::OutputEncoding` 同为 UTF-8；调用 git 时优先 `git -c core.pager=cat log ...`。Windows 终端先 `chcp 65001`。
+- **规范文档**：`docs/命名与代码风格规范.md` 第 9 节「编码与提交信息规范（UTF-8）」含完整约束与校验方法（字节级核验 `[System.Text.Encoding]::UTF8.GetBytes` 中文应为 3 字节序列）。
+- **复核乱码**：出现乱码回显时，用 UTF-8 终端 `git -c core.pager=cat log -1 --format=%B <hash>` 复核，仓库数据无误。

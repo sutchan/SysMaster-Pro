@@ -2,14 +2,18 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.56] - 2026-09-01
+
+### 文档 (docs)
+- 新增「编码与提交信息规范（UTF-8）」规则（docs/命名与代码风格规范.md 第 9 节）
+- 固化 git 本地配置（core.pager=cat / core.quotepath=false / i18n utf-8）防中文提交回显乱码
+
 ## [1.8.55] - 2026-09-01
 
 ### 修复 (fix)
 - 日志查看器接入真实 `LogManager`，移除 `mock_logs.dart` 假数据
 - 统一 `LogEntry`/`LogLevel` 模型：删除重复的 UI 模型（`log_models.dart`），筛选栏"全部"改用 `null` 判定
 - 支持刷新、按级别/搜索过滤、清空（`clearLogs`）与导出（`exportLogs`），并兜底读取当日落盘日志
-
-## [1.8.55] - 2026-09-01
 
 ### 杂项 (chore)
 - 移除 2 处 dart 文件头版本注释（progress.dart / confirm_dialog.dart），版本统一以 pubspec.yaml 为准
