@@ -3,6 +3,7 @@
 // 性能监控器单元测试：生命周期（initialize/clearHistory/stop/close）、
 // 历史裁剪上限、更新间隔重启动。
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sysmaster_pro/models/performance_data.dart';
 import 'package:sysmaster_pro/modules/performance_monitor.dart';
 
 void main() {
@@ -60,7 +61,7 @@ void main() {
       await pm.initialize(updateInterval: 10);
       await Future<void>.delayed(const Duration(milliseconds: 80));
       // 不断言具体数量（取决于真实 fetch 是否成功），仅确认 getXHistory 返回列表
-      expect(pm.getCpuHistory(), isA<List>());
+      expect(pm.getCpuHistory(), isA<List<CpuPerformanceData>>());
       await pm.stopMonitoring();
     });
   });

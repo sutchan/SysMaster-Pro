@@ -1,6 +1,8 @@
 // test/services/command_executor_test.dart
 //
 // 命令执行器单元测试：PID 校验、提权降级、真实命令成功路径。
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
 

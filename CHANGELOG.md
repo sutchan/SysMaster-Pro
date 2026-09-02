@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.73] - 2026-09-02
+
+### 修复 (fix)
+- 修正 `test/services/command_executor_test.dart`：补充 `import 'dart:async'`，修复 `TimeoutException` 无法作为类型实参的编译错误（`non_type_as_type_argument`）
+- 修正 `test/modules/performance_monitor_test.dart`：`isA<List>()` 改为 `isA<List<CpuPerformanceData>>()` 并显式导入 `models/performance_data.dart`，消除 `strict_raw_type` 警告
+- 同步版本至 v1.8.73
+
 ## [1.8.72] - 2026-09-01
 
 ### 文档 (docs)
