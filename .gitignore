@@ -130,6 +130,8 @@ _*
 
 # 通用 txt 忽略（但不忽略构建必需的 CMake 配置）
 *.txt
+# 构建必需的 CMake 配置必须入库，否则 Windows 构建 add_subdirectory 失败
+!windows/**/CMakeLists.txt
 *.mjs
 *_report.md
 *.out

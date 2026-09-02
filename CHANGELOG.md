@@ -9,6 +9,12 @@
 - 通过 `DashboardScreen.onNavigate` 回调将 `MainScreen._navigateByRoute` 透传至 `DashboardQuickActions`，无回调时降级为提示（兼容独立 widget 测试）
 - 仪表盘设置按钮同步改用 onNavigate 跳转设置页
 
+## [1.8.75] - 2026-09-02
+
+### 修复 (fix)
+- 修正 `.gitignore`：`*.txt` 误忽略构建必需的 `windows/elevated_helper/CMakeLists.txt`，导致 CI 的 Windows 构建 `add_subdirectory(elevated_helper)` 失败（找不到 CMakeLists.txt）；新增 `!windows/**/CMakeLists.txt` 例外，将该文件纳入版本控制
+- 同步版本至 v1.8.75
+
 ## [1.8.74] - 2026-09-02
 
 ### 修复 (fix)
