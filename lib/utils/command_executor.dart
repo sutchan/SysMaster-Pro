@@ -107,10 +107,12 @@ class CommandExecutor {
   static Future<CommandResult> runElevated(String op, String arg) async {
     try {
       final res = await ElevatedChannel.invoke(op, arg);
+      // exitCode 语义：0 成功；-1 表示根本没能执行（代理缺失/无响应/通信失败等降级），
+      // 与"执行了但业务失败"区分开。调用方统一以 ==0 判定成功，故此处不会破坏既有逻辑。
       return CommandResult(
-        exitCode: res.ok ? 0 : 1,
+        exitCode: res.ok ? 0 : -1,
         stdout: '',
-        stderr: res.ok ? '' : res.detail,
+        stderr: res.ok ? '' : ErrorMessageSanitizer.sanitize(res.detail),
       );
     } on Exception catch (e) {
       return CommandResult(

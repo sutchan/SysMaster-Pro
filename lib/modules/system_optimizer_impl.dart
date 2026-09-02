@@ -33,16 +33,19 @@ List<PowerPlan> parsePowerPlans(String output) {
   final plans = <PowerPlan>[];
   final lines = output.split('\n');
   for (final line in lines) {
-    if (line.contains('GUID')) {
-      final parts = line.split(':');
-      if (parts.length >= 2) {
-        final guidPart = parts[0].trim();
-        final namePart = parts[1].trim();
-        final guid = guidPart.split(' ').last;
-        final name = namePart.split('(')[0].trim();
-        plans.add(PowerPlan(id: guid, name: name, description: ''));
-      }
-    }
+    if (!line.contains('GUID')) continue;
+    // 形如「电源方案 GUID: 381b4222-....  (平衡)」：
+    // 冒号左侧是标签（含 "GUID" 字样），右侧才是 GUID 与括号内的名称，
+    // 因此必须从冒号右侧取值，否则会误把标签词 "GUID" 当成 ID。
+    final colon = line.indexOf(':');
+    if (colon < 0) continue;
+    final value = line.substring(colon + 1).trim();
+    if (value.isEmpty) continue;
+    final guid = value.split(RegExp(r'\s+')).first;
+    if (guid.isEmpty) continue;
+    final nameMatch = RegExp(r'\(([^)]*)\)').firstMatch(value);
+    final name = nameMatch?.group(1)?.trim() ?? '';
+    plans.add(PowerPlan(id: guid, name: name, description: ''));
   }
   return plans;
 }

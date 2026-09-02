@@ -9,8 +9,8 @@ void main() {
   group('AppSettings.createDefaultNavigationItems', () {
     final items = AppSettings.createDefaultNavigationItems();
 
-    test('包含 17 个默认导航项', () {
-      expect(items.length, 17);
+    test('包含 18 个默认导航项', () {
+      expect(items.length, 18);
     });
 
     test('分组覆盖 monitoring/tools/settings/other 四类', () {
@@ -54,7 +54,7 @@ void main() {
     });
 
     test('缺失路由用默认条目补齐', () {
-      // 仅持久化 1 项，应补齐其余 16 个默认项
+      // 仅持久化 1 项，应补齐其余 17 个默认项
       final json = {
         'navigationItems': [
           {
@@ -69,7 +69,7 @@ void main() {
         ],
       };
       final settings = AppSettings.fromJson(json);
-      expect(settings.navigationItems.length, 17);
+      expect(settings.navigationItems.length, 18);
     });
 
     test('空路由条目被过滤', () {

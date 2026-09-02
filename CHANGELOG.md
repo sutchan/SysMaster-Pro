@@ -2,6 +2,15 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.74] - 2026-09-02
+
+### 修复 (fix)
+- 修正 `parsePowerPlans`：从 `powercfg /list` 输出取冒号右侧 GUID 值，原实现误取左侧标签字面量 "GUID" 作为电源计划 ID
+- 修正 `runElevated` 降级退出码：未真正执行时返回 `-1`（区分"未执行"与"执行后业务失败"），并对 stderr 脱敏
+- 修正 `ErrorMessageSanitizer`：补全 `pid=5678` 与「进程 5678」两种 PID 写法脱敏（原为 `进程 ID:`/`pid:`），避免敏感 PID 泄露
+- 修正 `app_settings_test`：默认导航项实际为 18 项（含后加 maintenance_task），同步 17→18 断言
+- 同步版本至 v1.8.74
+
 ## [1.8.73] - 2026-09-02
 
 ### 修复 (fix)

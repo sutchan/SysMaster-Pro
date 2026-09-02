@@ -4,9 +4,16 @@ class ErrorMessageSanitizer {
   /// 清理敏感信息
   static String sanitize(String message, {bool includeDetails = false}) {
     // 移除 PID 等敏感标识符
-    var sanitized = message.replaceAll(RegExp(r'进程 ID[:\s]*\d+'), '指定进程');
+    // 1) 「进程 ID 1234 / 进程ID:1234」；分隔符需覆盖 = : 与空白
+    var sanitized = message.replaceAll(
+      RegExp(r'进程\s*ID[=:\s]*\d+', caseSensitive: false),
+      '指定进程',
+    );
+    // 2) 「终止进程 1234」等口语化 PID 描述
+    sanitized = sanitized.replaceAll(RegExp(r'进程\s+\d+\b'), '指定进程');
+    // 3) 「pid=5678 / pid: 5678」；同样需覆盖 =
     sanitized = sanitized.replaceAll(
-      RegExp(r'pid[:\s]*\d+', caseSensitive: false),
+      RegExp(r'\bpid[=:\s]*\d+', caseSensitive: false),
       '指定进程',
     );
 
