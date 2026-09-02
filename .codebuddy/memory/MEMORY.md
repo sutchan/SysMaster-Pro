@@ -36,3 +36,8 @@
 - **规范文档**：`docs/命名与代码风格规范.md` 第 9 节「编码与提交信息规范（UTF-8）」含完整约束与校验方法（字节级核验 `[System.Text.Encoding]::UTF8.GetBytes` 中文应为 3 字节序列）。
 - **复核乱码**：出现乱码回显时，用 UTF-8 终端 `git -c core.pager=cat log -1 --format=%B <hash>` 复核，仓库数据无误。
 - **⚠️ Agent 回显硬性约束（已多次踩坑，强制）**：CodeBuddy 命令沙箱的 stdout 捕获层**固定以 GBK 解读 git 子进程的 UTF-8 输出**——即 git 的真实 UTF-8 字节被当 GBK 转发，任何直接回显都乱码。设 `$OutputEncoding`/`[Console]::OutputEncoding`=UTF-8 或 `git -c core.pager=cat` 均无效。Agent **严禁直接粘贴 git 等命令的中文 stdout**。正确通道（实测可用）：①`git ... | Out-File -Encoding UTF8 _last_commit.txt`；②**.NET 逆向还原**：`$wrong=ReadAllText(_last_commit.txt,UTF8); $correct=UTF8.GetString(GBK.GetBytes($wrong)); WriteAllText(_last_commit_utf8.txt,$correct,UTF8)`（因文件里是"UTF-8 字节被当 GBK 字符串"的乱码，需 UTF8读→GBK编码回字节→UTF8解码）；③`read_file` 读 `_last_commit_utf8.txt` 仅粘贴其正确中文。此约束已写入 `docs/命名与代码风格规范.md` 第 9.5 节。注意：提交信息里**避免"中文+数字+点"组合**（如 `第9.5节`）易被沙箱 GBK 输入截断，改用 `第 9.5 节`（加空格）或英文 `Section 9.5`。
+- **⚠️ 写入通道安全分级（2026-09-02 实测新增，优先级高于上条"仅显示问题"结论）**：上条说"仓库内提交信息始终正确"仅在**中文来自安全通道**时成立。实测踩坑：用 `node -e "fs.writeFileSync(msg文件, '含中文...')"` 内联传参写提交信息，中文经 shell→node 时被二次编码（UTF-8 字节被当 GBK 解读后重新编码），**乱码被真实写入仓库**（`git log` 取字节解码就是乱码，非回显问题）。
+  - ✅ **安全通道**：`write_to_file` / `replace_in_file` 写文件（实测 CHANGELOG.md 与提交信息中文均正确入库，无 BOM）。**提交中文信息一律先用 `write_to_file` 写消息文件，再 `git commit -F <file>`**。
+  - ❌ **不安全通道**：`node -e "..."`、`echo`、`powershell -Command "..."` 等把中文放进命令行参数的方式。
+  - PowerShell 内联 `-Command` 还会吞掉 `$var`（外层插值），需改写成 `.ps1` 文件再 `powershell -File` 执行。
+- **CI 报错重复出现的排查第一步**：先 `git status` 确认修复是否已提交推送。工作区已改但未 push 时，CI 跑远程旧代码，会产出**完全相同（连行号都一样）**的报错，极易误判为"修复无效"。

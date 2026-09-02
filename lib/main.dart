@@ -217,6 +217,15 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
+  // 按路由跳转到对应功能页（仪表盘快捷操作复用此回调）
+  void _navigateByRoute(String route) {
+    final items = Provider.of<SettingsProvider>(context, listen: false)
+        .settings
+        .filteredNavigationItems();
+    final index = items.indexWhere((item) => item.route == route);
+    if (index != -1) _onItemSelected(index);
+  }
+
   @override
   void dispose() {
     // 不在组件级别 dispose LogManager，保持单例生命周期
@@ -242,13 +251,13 @@ class _MainScreenState extends State<MainScreen> {
 
     // 简单版下若当前选中项被隐藏（专家版专属页面），回退到仪表盘
     if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
-      return const DashboardScreen();
+      return DashboardScreen(onNavigate: _navigateByRoute);
     }
 
     final route = navigationItems[_selectedIndex].route;
     switch (route) {
       case '/dashboard':
-        return const DashboardScreen();
+        return DashboardScreen(onNavigate: _navigateByRoute);
       case '/system-info':
         return const SystemInfoScreen();
       case '/component-showcase':
@@ -284,7 +293,7 @@ class _MainScreenState extends State<MainScreen> {
       case '/about':
         return const AboutScreen();
       default:
-        return const DashboardScreen();
+        return DashboardScreen(onNavigate: _navigateByRoute);
     }
   }
 }

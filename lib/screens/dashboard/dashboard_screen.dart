@@ -9,7 +9,11 @@ import 'package:sysmaster_pro/screens/dashboard/section_title.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  // 导航回调：由 MainScreen 注入，用于快捷操作直接跳转到对应功能页。
+  // 为保持 const 构造与多处 const DashboardScreen() 调用兼容，设为可选。
+  final void Function(String route)? onNavigate;
+
+  const DashboardScreen({super.key, this.onNavigate});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -61,8 +65,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: '设置',
-            onPressed: () =>
-                SysToast.show(context, '设置可在左侧导航栏打开', type: SysToastType.info),
+            onPressed: () {
+              if (widget.onNavigate != null) {
+                widget.onNavigate!('/settings');
+              } else {
+                SysToast.show(context, '设置可在左侧导航栏打开', type: SysToastType.info);
+              }
+            },
           ),
         ],
       ),
@@ -77,7 +86,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 24),
             const DashboardSectionTitle('快捷操作'),
             const SizedBox(height: 16),
-            const DashboardQuickActions(),
+            DashboardQuickActions(onNavigate: widget.onNavigate),
             const SizedBox(height: 24),
             const DashboardSectionTitle('性能趋势'),
             const SizedBox(height: 16),

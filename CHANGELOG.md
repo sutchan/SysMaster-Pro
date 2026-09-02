@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.75] - 2026-09-02
+
+### 功能 (feat)
+- 闭环仪表盘快捷操作：一键优化/内存清理/磁盘清理/系统扫描从占位 toast 改为真实跳转至对应功能页（system-optimization/memory-optimizer/c-drive-cleaner/system-info）
+- 通过 `DashboardScreen.onNavigate` 回调将 `MainScreen._navigateByRoute` 透传至 `DashboardQuickActions`，无回调时降级为提示（兼容独立 widget 测试）
+- 仪表盘设置按钮同步改用 onNavigate 跳转设置页
+
 ## [1.8.74] - 2026-09-02
 
 ### 修复 (fix)
