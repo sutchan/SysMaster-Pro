@@ -122,11 +122,7 @@ class ScanSectionCard extends StatelessWidget {
 }
 
 class StatCard extends StatelessWidget {
-  const StatCard({
-    required this.title,
-    required this.value,
-    super.key,
-  });
+  const StatCard(this.title, this.value, {super.key});
 
   final String title;
   final String value;
@@ -157,12 +153,7 @@ class StatCard extends StatelessWidget {
 }
 
 class FileCategoryRow extends StatelessWidget {
-  const FileCategoryRow({
-    required this.name,
-    required this.size,
-    required this.count,
-    super.key,
-  });
+  const FileCategoryRow(this.name, this.size, this.count, {super.key});
 
   final String name;
   final int size;

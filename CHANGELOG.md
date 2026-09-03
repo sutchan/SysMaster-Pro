@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.78] - 2026-09-03
+
+### 修复 (fix)
+- 修复 CI analyze 编译错误（9c72322 引入/暴露）：
+  - `c_drive_cleaner_parts.dart` 的 `StatCard`/`FileCategoryRow` 构造改为位置参数，匹配调用点（原误用命名参数导致 30 处 missing_required_argument）
+  - `chart_widget.dart` 与 `performance_optimizer_screen.dart` 的 `ExtraTokens.warning/info` 原为静态访问实例成员，改为经 `Theme.of(context).extension<ExtraTokens>()!` 上下文访问；`SimpleLineChart.lineColor` 改为可空并在 build 内解析主题 token
+  - 移除 `performance_optimizer_screen.dart` 重复的 `sysmaster_theme` 导入
+
 ## [1.8.77] - 2026-09-03
 
 ### 重构 (refactor)

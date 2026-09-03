@@ -3,7 +3,6 @@ import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:sysmaster_pro/providers/performance_optimizer_provider.dart';
-import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class PerformanceOptimizerScreen extends StatefulWidget {
@@ -495,9 +494,9 @@ class _PerformanceOptimizerScreenState
       case 1:
         return Colors.red;
       case 2:
-        return ExtraTokens.warning;
+        return Theme.of(context).extension<ExtraTokens>()!.warning;
       case 3:
-        return ExtraTokens.info;
+        return Theme.of(context).extension<ExtraTokens>()!.info;
       default:
         return Colors.grey;
     }

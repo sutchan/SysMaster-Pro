@@ -6,7 +6,7 @@ class SimpleLineChart extends StatelessWidget {
   final List<double> dataPoints;
   final double maxY;
   final double height;
-  final Color lineColor;
+  final Color? lineColor;
 
   const SimpleLineChart({
     super.key,
@@ -14,7 +14,7 @@ class SimpleLineChart extends StatelessWidget {
     required this.dataPoints,
     required this.maxY,
     this.height = 200,
-    this.lineColor = ExtraTokens.info,
+    this.lineColor,
   });
 
   @override
@@ -48,7 +48,10 @@ class SimpleLineChart extends StatelessWidget {
                         painter: _LineChartPainter(
                           dataPoints: dataPoints,
                           maxY: maxY,
-                          lineColor: lineColor,
+                          lineColor: lineColor ??
+                              Theme.of(context)
+                                  .extension<ExtraTokens>()!
+                                  .info,
                         ),
                         size: Size.infinite,
                       ),
