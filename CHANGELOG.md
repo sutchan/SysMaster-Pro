@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.76] - 2026-09-03
+
+### 修复 (fix)
+- 仪表盘快捷操作接入 gen-l10n：移除 `quick_actions.dart` 4 处 `labelZh` 硬编码中文，改用现有 `oneClickOptimize`/`memoryOptimizer`/`cDriveCleaner`/`systemInfo` key；降级 toast 不再显示过时「敬请期待」（导航已在 v1.8.75 真实闭环）；消除 `onNavigate!` 可空断言
+- 硬编码 `Colors.xxx` 迁移主题 token：错误红 → `colorScheme.error`、成功绿 → `ExtraTokens.success`、警告橙 → `ExtraTokens.warning`、信息蓝/紫 → `ExtraTokens.info`、次级灰 → `colorScheme.onSurfaceVariant`、图表网格与边框 → `colorScheme.outlineVariant`（涉及 cleanup_history/log_viewer/c_drive_cleaner/performance_optimizer 屏幕与 chart_widget）
+
 ## [1.8.75] - 2026-09-02
 
 ### 功能 (feat)

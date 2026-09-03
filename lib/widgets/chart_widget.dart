@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 class SimpleLineChart extends StatelessWidget {
   final String title;
@@ -13,7 +14,7 @@ class SimpleLineChart extends StatelessWidget {
     required this.dataPoints,
     required this.maxY,
     this.height = 200,
-    this.lineColor = Colors.blue,
+    this.lineColor = ExtraTokens.info,
   });
 
   @override

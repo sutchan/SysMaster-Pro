@@ -363,7 +363,7 @@ class _PerformanceOptimizerScreenState
               ),
               borderData: FlBorderData(
                 show: true,
-                border: Border.all(color: Colors.grey.withAlpha(77)),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               minX: 0,
               maxX: data.length.toDouble() - 1,
@@ -495,9 +495,9 @@ class _PerformanceOptimizerScreenState
       case 1:
         return Colors.red;
       case 2:
-        return Colors.orange;
+        return ExtraTokens.warning;
       case 3:
-        return Colors.blue;
+        return ExtraTokens.info;
       default:
         return Colors.grey;
     }
@@ -526,7 +526,7 @@ class _PerformanceOptimizerScreenState
                 ),
                 Text(
                   result.timestamp.toString().substring(0, 19),
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
