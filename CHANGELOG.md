@@ -2,13 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
-## [1.8.78] - 2026-09-03
+## [1.8.79] - 2026-09-03
 
 ### 修复 (fix)
 - 修复 CI analyze 编译错误（9c72322 引入/暴露）：
   - `c_drive_cleaner_parts.dart` 的 `StatCard`/`FileCategoryRow` 构造改为位置参数，匹配调用点（原误用命名参数导致 30 处 missing_required_argument）
   - `chart_widget.dart` 与 `performance_optimizer_screen.dart` 的 `ExtraTokens.warning/info` 原为静态访问实例成员，改为经 `Theme.of(context).extension<ExtraTokens>()!` 上下文访问；`SimpleLineChart.lineColor` 改为可空并在 build 内解析主题 token
   - 移除 `performance_optimizer_screen.dart` 重复的 `sysmaster_theme` 导入
+- 修复多界面运行时闪退（`CastError` 逃逸 `on Exception`，debug 下表现红屏）：
+  - `network_monitor.dart`：`Get-NetAdapter` 的 `Select-Object` 补 `ifIndex`（此前恒为 null 导致 IP 取不到）；`getNetworkSpeed`/`getNetworkAdapters` 对 PowerShell 外部数据改用安全强转——多 IP 时 `IPAddress` 为 `List`、多 DNS 时 `ServerAddresses` 为 `List`、`LinkSpeed` 为 long、字段缺失为 null 均不再 `CastError`；新增 `_extractFirstString`/`_parseLinkSpeed` 助手；`getNetworkAdapters` 的 `on Exception` 放宽到 `on Object`
+  - `network_monitor_screen.dart`：`_load` 的 `on Exception` 放宽到 `on Object`，避免残留 `CastError` 逃逸到红屏
+  - `settings_service.dart`：`loadSettings` 对 `jsonDecode` 结果加 `Map<String, dynamic>` 类型检查，并将 `on Exception` 放宽到 `on Object`——设置文件损坏（解码为非 Map）或 `fromJson` 内部强转失败时回退默认设置，杜绝启动即崩
 
 ## [1.8.77] - 2026-09-03
 

@@ -43,10 +43,10 @@ class NetworkMonitorService {
       if (json is List && json.isNotEmpty) {
         final adapter = json[0];
         return NetworkSpeed(
-          uploadSpeed: (adapter['SentBytes'] as num).toDouble(),
-          downloadSpeed: (adapter['ReceivedBytes'] as num).toDouble(),
+          uploadSpeed: (adapter['SentBytes'] as num? ?? 0).toDouble(),
+          downloadSpeed: (adapter['ReceivedBytes'] as num? ?? 0).toDouble(),
           timestamp: DateTime.now(),
-          interfaceName: adapter['Name'] as String,
+          interfaceName: (adapter['Name'] as String?) ?? 'Unknown',
         );
       }
       // 返回默认值
@@ -274,7 +274,7 @@ class NetworkMonitorService {
         'powershell',
         [
           '-Command',
-          r'Get-NetAdapter | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object Name, InterfaceDescription, MacAddress, Status, LinkSpeed, InterfaceType | ConvertTo-Json',
+          r'Get-NetAdapter | Where-Object { $_.Name -ne "Loopback Pseudo-Interface 1" } | Select-Object ifIndex, Name, InterfaceDescription, MacAddress, Status, LinkSpeed, InterfaceType | ConvertTo-Json',
         ],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
@@ -308,48 +308,65 @@ class NetworkMonitorService {
             final ipJson = jsonDecode(ipResult.stdout);
             if (ipJson is List && ipJson.isNotEmpty) {
               ipAddresses = ipJson
-                  .map((ip) => ip['IPAddress'] as String)
+                  .map((ip) => _extractFirstString(ip['IPAddress']))
                   .toList();
               subnetMasks = ipJson
-                  .map((ip) => _getSubnetMask(ip['PrefixLength'] as int))
+                  .map((ip) => _getSubnetMask(ip['PrefixLength'] as int? ?? 24))
                   .toList();
             }
           }
           if (dnsResult.exitCode == 0 && dnsResult.stdout.isNotEmpty) {
             final dnsJson = jsonDecode(dnsResult.stdout);
             if (dnsJson is List && dnsJson.isNotEmpty) {
-              dnsServers = (dnsJson[0]['ServerAddresses'] as List)
-                  .cast<String>();
+              final servers = dnsJson[0]['ServerAddresses'];
+              dnsServers = servers is List
+                  ? servers.whereType<String>().toList()
+                  : (servers != null ? [servers.toString()] : <String>[]);
             }
           }
           adapters.add(
             NetworkAdapter(
-              id: adapter['Name'] as String,
-              name: adapter['Name'] as String,
-              description: adapter['InterfaceDescription'] as String,
-              macAddress: adapter['MacAddress'] as String,
+              id: (adapter['Name'] as String?) ?? '',
+              name: (adapter['Name'] as String?) ?? '',
+              description: (adapter['InterfaceDescription'] as String?) ?? '',
+              macAddress: (adapter['MacAddress'] as String?) ?? '',
               ipAddresses: ipAddresses,
               subnetMasks: subnetMasks,
               gateways: [], // 暂时不实现获取网关
               dnsServers: dnsServers,
-              isEnabled: adapter['Status'] == 'Up',
-              connectionState: adapter['Status'] as String,
-              speed: int.parse(
-                (adapter['LinkSpeed'] as String).replaceAll(' Mbps', ''),
-              ),
-              type: _getInterfaceType(adapter['InterfaceType'] as int),
+              isEnabled: (adapter['Status'] as String? ?? '') == 'Up',
+              connectionState: (adapter['Status'] as String?) ?? 'Unknown',
+              speed: _parseLinkSpeed(adapter['LinkSpeed']),
+              type: _getInterfaceType(adapter['InterfaceType'] as int? ?? 0),
             ),
           );
         }
       }
       return adapters;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Error getting network adapters: $e',
         'NetworkMonitorService',
       );
       return [];
     }
+  }
+
+  // 将 PowerShell 返回的 IP 地址字段安全转为字符串：多 IP 时为 List，取首个
+  String _extractFirstString(dynamic value) {
+    if (value is String) return value;
+    if (value is List && value.isNotEmpty) {
+      return value.first?.toString() ?? '';
+    }
+    return value?.toString() ?? '';
+  }
+
+  // 将 LinkSpeed 安全转为 Mbps 整数：PowerShell 返回 long 或 "xxxx Mbps" 字符串
+  int _parseLinkSpeed(dynamic value) {
+    if (value == null) return 0;
+    if (value is num) return value.toInt();
+    final digits = value.toString().replaceAll(RegExp(r'[^0-9.]'), '');
+    return int.tryParse(digits) ?? 0;
   }
 
   // 启用/禁用网络适配器

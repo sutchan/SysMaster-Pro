@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
+/// shadcn 风格折线图：主题卡片（0 阴影 + 描边）+ 渐变面积填充。
 class SimpleLineChart extends StatelessWidget {
   final String title;
   final List<double> dataPoints;
@@ -19,18 +20,40 @@ class SimpleLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final extra = Theme.of(context).extension<ExtraTokens>()!;
+    final lineColor = this.lineColor ?? extra.info;
     return SizedBox(
       key: const Key('widget-line-chart'),
       height: height,
       child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: lineColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               Expanded(
                 child: dataPoints.isEmpty
@@ -48,10 +71,7 @@ class SimpleLineChart extends StatelessWidget {
                         painter: _LineChartPainter(
                           dataPoints: dataPoints,
                           maxY: maxY,
-                          lineColor: lineColor ??
-                              Theme.of(context)
-                                  .extension<ExtraTokens>()!
-                                  .info,
+                          lineColor: lineColor,
                         ),
                         size: Size.infinite,
                       ),
@@ -79,13 +99,15 @@ class _LineChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (dataPoints.isEmpty) return;
 
-    final paint = Paint()
+    final linePaint = Paint()
       ..color = lineColor
       ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
 
     final gridPaint = Paint()
-      ..color = Colors.grey.withValues(alpha: 0.3)
+      ..color = lineColor.withValues(alpha: 0.10)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
@@ -114,7 +136,23 @@ class _LineChartPainter extends CustomPainter {
       for (int i = 1; i < points.length; i++) {
         path.lineTo(points[i].dx, points[i].dy);
       }
-      canvas.drawPath(path, paint);
+      canvas.drawPath(path, linePaint);
+
+      // 曲线下方渐变面积填充
+      final fillPath = Path.from(path)
+        ..lineTo(points.last.dx, size.height)
+        ..lineTo(points.first.dx, size.height)
+        ..close();
+      final fillPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            lineColor.withValues(alpha: 0.22),
+            lineColor.withValues(alpha: 0.0),
+          ],
+        ).createShader(Offset.zero & size);
+      canvas.drawPath(fillPath, fillPaint);
     }
 
     for (final point in points) {

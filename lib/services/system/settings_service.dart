@@ -39,15 +39,22 @@ class SettingsService implements SettingsServicePort {
       final file = File(filePath);
       if (await file.exists()) {
         final content = await file.readAsString();
-        final json = jsonDecode(content) as Map<String, dynamic>;
-        final settings = AppSettings.fromJson(json);
+        final decoded = jsonDecode(content);
+        if (decoded is! Map<String, dynamic>) {
+          await _logManager.logError(
+            '设置文件格式错误，使用默认设置',
+            'SettingsService',
+          );
+          return AppSettings.defaultSettings();
+        }
+        final settings = AppSettings.fromJson(decoded);
         await _logManager.logInfo('加载设置成功', 'SettingsService');
         return settings;
       } else {
         await _logManager.logInfo('设置文件不存在，使用默认设置', 'SettingsService');
         return AppSettings.defaultSettings();
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError('加载设置错误: $e', 'SettingsService');
       return AppSettings.defaultSettings();
     }
