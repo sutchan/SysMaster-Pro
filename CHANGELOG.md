@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.80] - 2026-09-03
+
+### 修复 (fix)
+- 修复 CI analyze 的 `avoid_annotating_with_dynamic` lint 错误：`network_monitor.dart` 新增的 `_extractFirstString`/`_parseLinkSpeed` 助手参数 `dynamic` 改为 `Object?`（类型安全且消除告警）
+
 ## [1.8.79] - 2026-09-03
 
 ### 修复 (fix)

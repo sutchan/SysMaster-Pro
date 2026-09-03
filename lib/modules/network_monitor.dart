@@ -353,7 +353,7 @@ class NetworkMonitorService {
   }
 
   // 将 PowerShell 返回的 IP 地址字段安全转为字符串：多 IP 时为 List，取首个
-  String _extractFirstString(dynamic value) {
+  String _extractFirstString(Object? value) {
     if (value is String) return value;
     if (value is List && value.isNotEmpty) {
       return value.first?.toString() ?? '';
@@ -362,7 +362,7 @@ class NetworkMonitorService {
   }
 
   // 将 LinkSpeed 安全转为 Mbps 整数：PowerShell 返回 long 或 "xxxx Mbps" 字符串
-  int _parseLinkSpeed(dynamic value) {
+  int _parseLinkSpeed(Object? value) {
     if (value == null) return 0;
     if (value is num) return value.toInt();
     final digits = value.toString().replaceAll(RegExp(r'[^0-9.]'), '');
