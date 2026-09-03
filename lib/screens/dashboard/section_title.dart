@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 /// 仪表盘分区标题：左侧品牌色竖条 + 标题文字，提升分区层级辨识度。
 class DashboardSectionTitle extends StatelessWidget {
@@ -11,7 +10,6 @@ class DashboardSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final extra = Theme.of(context).extension<ExtraTokens>()!;
     return Row(
       children: [
         Container(
