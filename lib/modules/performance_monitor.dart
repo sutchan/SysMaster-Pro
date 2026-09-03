@@ -97,10 +97,15 @@ class PerformanceMonitor implements PerformanceMonitorPort {
       _gpuHistory.add(gpuData);
       _trimHistory(_gpuHistory);
     } on Object catch (e) {
-      await _logManager.logError(
-        'Failed to update performance data: $e',
-        'PerformanceMonitor',
-      );
+      // 避免 logError 自身异常逃逸到 Timer 回调（未捕获异步异常可能引发闪退）
+      try {
+        await _logManager.logError(
+          'Failed to update performance data: $e',
+          'PerformanceMonitor',
+        );
+      } on Object catch (_) {
+        // 忽略日志写入失败
+      }
     }
   }
 

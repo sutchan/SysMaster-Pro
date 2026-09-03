@@ -46,3 +46,9 @@
 - 根 `.gitignore` 的 `*.txt` 曾把 `windows/elevated_helper/CMakeLists.txt` 一并忽略，文件从未入库 → CI Windows 构建 `add_subdirectory(elevated_helper)` 找不到文件而失败；本地存在能构建、CI 检出后没有。已加例外 `!windows/**/CMakeLists.txt` 并入库该文件。
 - **长期规则**：新增构建/配置文件后必须 `git ls-files <path>` 核实已跟踪；「本地能跑、CI 报文件不存在」优先查 gitignore 与跟踪状态。
 - 用户会在会话间隙自行提交并 bump 版本号（如 adbd7de 升 1.8.75）——改 pubspec 版本前先 `git log --oneline -3` + `git show HEAD:pubspec.yaml` 确认真实 HEAD，勿按旧会话记忆盲改。
+
+### Windows 11 已移除 wmic（2026-09-03 实测，v1.8.85）
+- **事实**：Windows 11 22H2+ 默认不再预装 `wmic.exe`（微软已弃用），依赖 `wmic` 的系统命令（内存/CPU 负载/磁盘/温度采集、优化服务统计）在该环境 `Process.run` 抛 `ProcessException` → exitCode!=0 → 永远返回默认值 0（不崩溃，因为 `CommandExecutor.run` 已 `on Object` 捕获）。
+- **正确替代**：统一用 PowerShell `Get-CimInstance -ClassName Win32_OperatingSystem/Win32_Processor/Win32_VideoController`（Win10/11/PS5.1/PS7 均可用）；性能计数器（CPU/磁盘/网络瞬时值）用 `typeperf`/`Get-Counter`（仍在 Win11）但参数**不要带外层引号**（runInShell:false 时引号会作为计数器路径一部分导致找不到）。
+- **typeperf 输出格式**：`-sc 1` 仅 2 行——第 0 行 header（含 `\计数器路径` 与接口名），第 1 行数据（时间戳,值1,值2...）；解析时从 header 行取接口名、从数据行取数值，且行索引用 `lines[1]` 而非 `lines[2]`。
+- **监听竞态坑**：broadcast `StreamController` 无监听时 `add` 数据会丢弃（不缓存）；`_updatePerformanceData`（Timer 回调，fire-and-forget）若先于 stream 监听注册发射首帧，数据即丢失 → 表现为"无数据"。务必先注册监听再启动 timer。

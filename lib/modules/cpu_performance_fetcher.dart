@@ -20,12 +20,17 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
     final coreResult = await CommandExecutor.run(
       'powershell',
       [
+        '-NoProfile',
+        '-NonInteractive',
         '-Command',
-        'Get-WmiObject -Class Win32_Processor | Select-Object -ExpandProperty NumberOfLogicalProcessors',
+        'Get-CimInstance -ClassName Win32_Processor | '
+            'Measure-Object -Property NumberOfLogicalProcessors -Sum | '
+            'Select-Object -ExpandProperty Sum',
       ],
       runInShell: false,
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
+      timeout: const Duration(seconds: 15),
     );
     if (coreResult.exitCode == 0) {
       coreCount = int.tryParse(coreResult.stdout.toString().trim()) ?? 0;
@@ -70,23 +75,30 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
     );
     try {
       final result = await CommandExecutor.run(
-        'wmic',
-        ['cpu', 'get', 'LoadPercentage', '/Format:Value'],
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          'Get-WmiObject -Class Win32_Processor | '
+              'Measure-Object -Property LoadPercentage -Average | '
+              'Select-Object -ExpandProperty Average',
+        ],
         runInShell: false,
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
+        timeout: const Duration(seconds: 10),
       );
       if (result.exitCode == 0) {
-        final match = RegExp(
-          r'LoadPercentage=(\d+)',
-        ).firstMatch(result.stdout.toString());
+        final match = RegExp(r'(\d+(?:\.\d+)?)')
+            .firstMatch(result.stdout.toString());
         if (match != null) {
           usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
         }
       }
-    } on Object catch (wmicError) {
+    } on Object catch (wmiError) {
       await logError(
-        'Failed to get CPU data using WMI: $wmicError',
+        'Failed to get CPU data using WMI: $wmiError',
         'PerformanceMonitor',
       );
     }

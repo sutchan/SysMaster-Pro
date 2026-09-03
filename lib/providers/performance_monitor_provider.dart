@@ -35,10 +35,10 @@ class PerformanceMonitorProvider extends ChangeNotifier {
 
   Future<void> startMonitoring({int interval = 1000}) async {
     if (_isMonitoring) return;
-
-    await _monitor.initialize(updateInterval: interval);
     _isMonitoring = true;
 
+    // 先注册 stream 监听，再启动监控：避免 initialize 内部启动 timer 后，首帧数据
+    // 在监听注册前发射（broadcast stream 不缓冲）而丢失，导致概览长期无数据。
     _cpuSub = _monitor.cpuDataStream.listen((data) {
       _cpuData = data;
       notifyListeners();
@@ -64,6 +64,7 @@ class PerformanceMonitorProvider extends ChangeNotifier {
       notifyListeners();
     });
 
+    await _monitor.initialize(updateInterval: interval);
     notifyListeners();
   }
 

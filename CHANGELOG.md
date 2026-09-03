@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.85] - 2026-09-03
+
+### 修复 (fix)
+- 修复系统概览 CPU/内存/磁盘/网络无法显示数据：① 内存 fetcher 改用 PowerShell `Get-CimInstance Win32_OperatingSystem` 替代 Windows 11 已移除的 `wmic`；② 磁盘/网络 `typeperf` 计数器路径去掉多余外层引号，并修正行索引解析（`typeperf -sc 1` 仅输出 header+1 行数据，原代码越界取 `lines[2]` 导致永远返回 0）；③ 网络接口名改从 header 行用正则提取 `Network Interface(...)` 实例名（原 `split('\\')` 取段在计数器路径以 `\\MACHINE\...` 开头时会得到空字符串）
+- 修复性能监控数据偶发丢失：监听竞态——`PerformanceMonitorProvider.startMonitoring` 原在 `await initialize()`（已启动 timer 并发射首帧）之后才注册 stream 监听，初始化异常或首帧在监听注册前发射（broadcast stream 不缓冲）会致数据永久丢失；改为先注册全部监听再 initialize
+- 加固性能采集健壮性：CPU/GPU 核心数与负载兜底从已移除的 `wmic` 改为 `Get-CimInstance`/PowerShell；`_updatePerformanceData` 的 catch 内 `logError` 异常不再逃逸到 Timer 回调，避免未捕获异步异常引发闪退
+
 ## [1.8.84] - 2026-09-03
 
 ### 修复 (fix)
