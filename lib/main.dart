@@ -69,7 +69,7 @@ void main() async {
   // 否则未捕获的异常会直接终止进程导致应用闪退（无法进入 UI）。
   try {
     await PerformanceOptimizationService().initialize();
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logManager.logError(
       '性能优化服务预热失败（不影响应用启动）: $e',
       'MainApp',
@@ -204,7 +204,7 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _initializeApp() async {
     try {
       await _logManager.logInfo('Main screen initialized', 'MainScreen');
-    } on Exception catch (_, st) {
+    } on Object catch (_, st) {
       await _logManager.logError(
         'Main screen initialization failed',
         'MainScreen',

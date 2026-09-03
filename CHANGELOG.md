@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.81] - 2026-09-03
+
+### 修复 (fix)
+- 修复 `main.dart` 启动崩溃残留根因：预热 `PerformanceOptimizationService().initialize()` 与 `MainScreen` 初始化的 `on Exception catch` 不捕获 `CastError`（继承 `Error`），外部命令输出强转异常会逃逸终止进程、连 UI 都进不去；两处 catch 均放宽到 `on Object`
+
 ## [1.8.80] - 2026-09-03
 
 ### 修复 (fix)
