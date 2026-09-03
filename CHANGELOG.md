@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.84] - 2026-09-03
+
+### 修复 (fix)
+- 修复 CI analyze 的 `non_type_as_type_argument` 错误：`dashboard/chart_grid.dart` 使用 `Theme.of(context).extension<ExtraTokens>()` 但缺少 `ExtraTokens` 定义的 import；补 `package:sysmaster_pro/theme/sysmaster_theme.dart`，使 `ExtraTokens` 作为类型参数可解析
+
 ## [1.8.83] - 2026-09-03
 
 ### 修复 (fix)

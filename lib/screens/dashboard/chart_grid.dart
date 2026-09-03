@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:sysmaster_pro/widgets/chart_widget.dart';
 
 class DashboardChartGrid extends StatelessWidget {
