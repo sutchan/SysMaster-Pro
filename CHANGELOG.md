@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.86] - 2026-09-03
+
+### 重构 (refactor)
+- P1 大文件拆分（设置屏）：`settings_screen.dart` 645→88 行。新增 `SettingsEditorController`（lib/screens/settings/settings_editor_controller.dart）承载各分组编辑状态与 update/reset 逻辑；`settings_sidebar.dart`/`settings_content.dart` 纯展示组件负责侧栏与分类面板渲染，Screen 退化为瘦壳。行为与原有交互保持一致
+
 ## [1.8.85] - 2026-09-03
 
 ### 修复 (fix)
