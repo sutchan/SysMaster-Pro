@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.77] - 2026-09-03
+
+### 重构 (refactor)
+- 启动 P1 大文件拆分：将 `c_drive_cleaner_screen.dart`（786 行）按职责下沉——状态与动作逻辑迁入新增 `CDriveCleanerProvider`（与项目 provider 惯例一致），纯展示组件与对话框迁入新增 `c_drive_cleaner_parts.dart`，共享 `formatFileSize` 抽至 `lib/utils/file_size_format.dart`；主屏退化为瘦壳（约 130 行），行为不变
+- 在 `main.dart` 全局 `MultiProvider` 注册 `CDriveCleanerProvider`
+
 ## [1.8.76] - 2026-09-03
 
 ### 修复 (fix)

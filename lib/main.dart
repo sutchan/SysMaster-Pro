@@ -9,6 +9,7 @@ import 'package:sysmaster_pro/models/navigation_item.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
 import 'package:sysmaster_pro/providers/performance_optimizer_provider.dart';
+import 'package:sysmaster_pro/providers/c_drive_cleaner_provider.dart';
 import 'package:sysmaster_pro/providers/process_manager_provider.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
 import 'package:sysmaster_pro/providers/startup_manager_provider.dart';
@@ -100,6 +101,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => PerformanceMonitorProvider()),
         ChangeNotifierProvider(create: (_) => PerformanceOptimizerProvider()),
         ChangeNotifierProvider(create: (_) => ProcessManagerProvider()),
+        ChangeNotifierProvider(create: (_) => CDriveCleanerProvider()),
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
