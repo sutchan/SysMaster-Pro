@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:sysmaster_pro/widgets/card.dart';
+import 'package:sysmaster_pro/widgets/skeleton.dart';
 
 /// 指标健康状态，决定 chip / 数值指示色
 enum SysMetricStatus { normal, warning, danger }
@@ -8,6 +9,7 @@ enum SysMetricStatus { normal, warning, danger }
 /// Dashboard / 监控页核心指标卡（与原型 .metric-ring + sparkline 对齐）。
 ///
 /// 结构：icon chip → 大号数值 + 单位 → 可选迷你 sparkline；hover 抬升。
+/// 加载中显示骨架占位（SysSkeleton），避免数值区跳变。
 class SysMetricCard extends StatelessWidget {
   final String label;
   final String value;
@@ -50,8 +52,6 @@ class SysMetricCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final extra = Theme.of(context).extension<ExtraTokens>()!;
     final statusColor = _statusColor(context);
-    final displayValue = isLoading ? '—' : value;
-    final displaySubtitle = isLoading ? '等待数据…' : subtitle;
 
     return SysCard(
       hoverable: true,
@@ -84,34 +84,43 @@ class SysMetricCard extends StatelessWidget {
               if (trailing != null) trailing!,
             ],
           ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                displayValue,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: isLoading ? extra.mutedForeground : cs.onSurface,
-                ),
-              ),
-              if (unit != null && !isLoading) ...[
-                const SizedBox(width: 4),
+          const SizedBox(height: 12),
+          if (isLoading) ...[
+            const SysSkeleton(width: 64, height: 28, borderRadius: 6),
+            const SizedBox(height: 8),
+            const SysSkeleton(width: 96, height: 12, borderRadius: 4),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
                 Text(
-                  unit!,
-                  style: TextStyle(fontSize: 13, color: extra.mutedForeground),
+                  value,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
                 ),
+                if (unit != null) ...[
+                  const SizedBox(width: 4),
+                  Text(
+                    unit!,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: extra.mutedForeground,
+                    ),
+                  ),
+                ],
               ],
-            ],
-          ),
-          if (displaySubtitle != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              displaySubtitle,
-              style: TextStyle(fontSize: 12, color: extra.mutedForeground),
             ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                subtitle!,
+                style: TextStyle(fontSize: 12, color: extra.mutedForeground),
+              ),
+            ],
           ],
           if (!isLoading && sparkline != null && sparkline!.isNotEmpty) ...[
             const SizedBox(height: 10),

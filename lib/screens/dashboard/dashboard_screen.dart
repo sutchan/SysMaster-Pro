@@ -54,7 +54,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       key: const Key('screen-dashboard'),
       appBar: AppBar(
-        title: const Text('SysMaster-Pro'),
+        title: const Text('仪表盘'),
         elevation: 0,
         actions: [
           IconButton(

@@ -29,8 +29,12 @@ class _SideNavigationState extends State<SideNavigation> {
     final settingsProvider = Provider.of<SettingsProvider>(context);
     // 按界面模式过滤导航项：简单版仅显示核心功能，专家版显示全部
     final navigationItems = settingsProvider.settings.filteredNavigationItems();
+    final isExpert = settingsProvider.settings.uiMode == 'expert';
 
     final navWidth = _isCollapsed ? 60.0 : 240.0;
+    final borderColor = isDark
+        ? AppTheme.darkBorderColor
+        : AppTheme.lightBorderColor;
 
     return Semantics(
       identifier: 'side_navigation',
@@ -38,64 +42,12 @@ class _SideNavigationState extends State<SideNavigation> {
         width: navWidth,
         decoration: BoxDecoration(
           color: isDark ? AppTheme.darkCardBackgroundColor : Colors.white,
-          border: Border(
-            right: BorderSide(
-              color: isDark
-                  ? AppTheme.darkBorderColor
-                  : AppTheme.lightBorderColor,
-              width: 1,
-            ),
-          ),
+          border: Border(right: BorderSide(color: borderColor, width: 1)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 品牌渐变 logo（对应原型 .brand-mark），折叠时仅显示方块
-            Padding(
-              padding: EdgeInsets.only(
-                left: _isCollapsed ? 14 : 12,
-                top: 8,
-                bottom: 4,
-                right: 8,
-              ),
-              child: Row(
-                children: [
-                  const SysBrandMark(),
-                  if (!_isCollapsed) ...[
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'SysMaster-Pro',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? AppTheme.darkTextColor
-                                  : AppTheme.primaryColor,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            '系统优化与性能管理',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: isDark
-                                  ? AppTheme.darkSecondaryTextColor
-                                  : AppTheme.lightSecondaryTextColor,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            _buildBrand(isDark),
             Align(
               alignment: Alignment.centerRight,
               child: IconButton(
@@ -114,20 +66,108 @@ class _SideNavigationState extends State<SideNavigation> {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  for (int i = 0; i < navigationItems.length; i++)
-                    ..._buildNavEntry(
-                      context,
-                      i,
-                      navigationItems[i],
-                      navigationItems,
-                    ),
+                  // 分组标题去重：同一分组仅在首次出现时渲染标题，
+                  // 避免简单模式下过滤后分组不连续导致标题重复。
+                  for (final (i, item) in navigationItems.indexed)
+                    ..._buildNavEntry(context, i, item, navigationItems),
                 ],
               ),
             ),
+            _buildFooter(isDark, isExpert),
           ],
         ),
       ),
     );
+  }
+
+  /// 品牌区：logo + 名称 + 副标题；折叠时仅显示 logo。
+  Widget _buildBrand(bool isDark) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: _isCollapsed ? 14 : 12,
+        top: 8,
+        bottom: 4,
+        right: 8,
+      ),
+      child: Row(
+        children: [
+          const SysBrandMark(),
+          if (!_isCollapsed) ...[
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'SysMaster-Pro',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppTheme.darkTextColor
+                          : AppTheme.primaryColor,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    '系统优化与性能管理',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: isDark
+                          ? AppTheme.darkSecondaryTextColor
+                          : AppTheme.lightSecondaryTextColor,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// 底部页脚：设置 / 关于（专家版）全局入口。
+  Widget _buildFooter(bool isDark, bool isExpert) {
+    final borderColor = isDark
+        ? AppTheme.darkBorderColor
+        : AppTheme.lightBorderColor;
+    final iconColor = isDark
+        ? AppTheme.darkSecondaryTextColor
+        : AppTheme.lightSecondaryTextColor;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: borderColor)),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          IconButton(
+            icon: Icon(Icons.settings_outlined, size: 20, color: iconColor),
+            tooltip: '应用设置',
+            onPressed: () => _navigateByRoute('/settings'),
+          ),
+          if (isExpert)
+            IconButton(
+              icon: Icon(Icons.info_outline, size: 20, color: iconColor),
+              tooltip: '关于',
+              onPressed: () => _navigateByRoute('/about'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _navigateByRoute(String route) {
+    final navItems = Provider.of<SettingsProvider>(
+      context,
+      listen: false,
+    ).settings.filteredNavigationItems();
+    final index = navItems.indexWhere((item) => item.route == route);
+    if (index != -1) widget.onItemSelected(index);
   }
 
   IconData _getIconForRoute(String iconName) {
@@ -166,12 +206,15 @@ class _SideNavigationState extends State<SideNavigation> {
         return Icons.calendar_month;
       case 'wrench':
         return Icons.build;
+      case 'info':
+        return Icons.info_outline;
       default:
         return Icons.help_outline;
     }
   }
 
-  /// 构建导航项；当分组变化（或首项）时在其前方插入分组标题，对齐原型侧栏分组。
+  /// 构建导航项；分组变化（或首项）时在其前方插入分组标题。
+  /// 同一分组去重，仅首次出现时渲染标题。
   List<Widget> _buildNavEntry(
     BuildContext context,
     int index,
@@ -179,10 +222,15 @@ class _SideNavigationState extends State<SideNavigation> {
     List<NavigationItem> navigationItems,
   ) {
     final widgets = <Widget>[];
-    final isFirst = index == 0;
-    final prevGroup = isFirst ? null : navigationItems[index - 1].group;
+    final prevGroup = index == 0 ? null : navigationItems[index - 1].group;
     if (item.group != null && item.group != prevGroup) {
-      widgets.add(_buildGroupHeader(context, item.group!, isFirst));
+      // 仅当该分组尚未出现过时才渲染标题（修复简单模式分组重复）
+      final alreadyRendered = navigationItems
+          .take(index)
+          .any((e) => e.group == item.group);
+      if (!alreadyRendered) {
+        widgets.add(_buildGroupHeader(context, item.group!, index == 0));
+      }
     }
     widgets.add(_buildNavItem(context, index, item));
     return widgets;
@@ -215,45 +263,60 @@ class _SideNavigationState extends State<SideNavigation> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelected = widget.selectedIndex == index;
     final icon = _getIconForRoute(item.icon);
+    final primary = AppTheme.primaryColor;
+    final textColor = isDark ? AppTheme.darkTextColor : AppTheme.primaryColor;
+    final idleColor = isDark
+        ? AppTheme.darkSecondaryTextColor
+        : AppTheme.lightSecondaryTextColor;
+
+    final highlightBg = isSelected
+        ? (isDark
+              ? AppTheme.primaryColor.withValues(alpha: 0.16)
+              : AppTheme.primaryColor.withValues(alpha: 0.10))
+        : Colors.transparent;
+
     return GestureDetector(
       onTap: () => widget.onItemSelected(index),
       child: Semantics(
         identifier: 'nav_item_$index',
         child: Container(
-          height: 48,
-          color: isSelected
-              ? (isDark
-                    ? AppTheme.primaryColor.withAlpha(51)
-                    : AppTheme.primaryColor.withAlpha(25))
-              : Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          height: 44,
+          margin: EdgeInsets.symmetric(
+            horizontal: _isCollapsed ? 8 : 10,
+            vertical: 1,
+          ),
+          decoration: BoxDecoration(
+            color: highlightBg,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          padding: EdgeInsets.symmetric(horizontal: _isCollapsed ? 0 : 10),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: 20,
-                color: isSelected
-                    ? (isDark ? AppTheme.darkTextColor : AppTheme.primaryColor)
-                    : (isDark
-                          ? AppTheme.darkSecondaryTextColor
-                          : AppTheme.lightSecondaryTextColor),
-              ),
+              if (isSelected) ...[
+                Container(
+                  width: 3,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: primary,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                SizedBox(width: _isCollapsed ? 2 : 8),
+              ],
+              Icon(icon, size: 20, color: isSelected ? primary : idleColor),
               if (!_isCollapsed) const SizedBox(width: 12),
               if (!_isCollapsed)
-                Text(
-                  item.title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                    color: isSelected
-                        ? (isDark
-                              ? AppTheme.darkTextColor
-                              : AppTheme.primaryColor)
-                        : (isDark
-                              ? AppTheme.darkSecondaryTextColor
-                              : AppTheme.lightSecondaryTextColor),
+                Expanded(
+                  child: Text(
+                    item.title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                      color: isSelected ? textColor : idleColor,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
             ],

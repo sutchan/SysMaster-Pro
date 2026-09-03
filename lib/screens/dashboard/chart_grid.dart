@@ -9,7 +9,7 @@ class DashboardChartGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final extra = Theme.of(context).extension<ExtraTokens>()!;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -26,13 +26,13 @@ class DashboardChartGrid extends StatelessWidget {
               title: 'CPU 使用率',
               dataPoints: pm.getCpuHistory().map((e) => e.usage).toList(),
               maxY: 100,
-              lineColor: cs.primary,
+              lineColor: extra.info,
             ),
             SimpleLineChart(
               title: '内存使用率',
               dataPoints: pm.getMemoryHistory().map((e) => e.usage).toList(),
               maxY: 100,
-              lineColor: cs.primary,
+              lineColor: extra.brand,
             ),
           ],
         );

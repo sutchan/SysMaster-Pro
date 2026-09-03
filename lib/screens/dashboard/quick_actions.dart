@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class DashboardQuickActions extends StatelessWidget {
@@ -51,6 +52,8 @@ class DashboardQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final extra = theme.extension<ExtraTokens>()!;
     final loc = AppLocalizations.of(context)!;
     return GridView.builder(
       shrinkWrap: true,
@@ -65,16 +68,38 @@ class DashboardQuickActions extends StatelessWidget {
       itemBuilder: (context, index) {
         final action = _actions[index];
         return SysCard(
+          hoverable: true,
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SysMasterTokens.radius),
             onTap: () => _handle(context, action),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  Icon(action.icon, color: theme.colorScheme.primary),
-                  const SizedBox(width: 12),
-                  Text(action.label(loc), style: theme.textTheme.titleMedium),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: cs.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(action.icon, size: 22, color: cs.primary),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      action.label(loc),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: extra.mutedForeground,
+                  ),
                 ],
               ),
             ),
