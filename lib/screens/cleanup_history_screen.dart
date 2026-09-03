@@ -6,6 +6,7 @@ import 'package:sysmaster_pro/models/cleanup_history.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 import 'package:sysmaster_pro/screens/cleanup_history/cleanup_history_card.dart';
 import 'package:sysmaster_pro/screens/cleanup_history/cleanup_history_utils.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
 class CleanupHistoryScreen extends StatefulWidget {
   const CleanupHistoryScreen({super.key});
@@ -80,12 +81,14 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline, size: 48, color: Colors.red[400]),
+            Icon(Icons.error_outline, size: 48, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: 16),
             Text(
               _errorMessage!,
               style: TextStyle(
-                color: isDark ? Colors.red[300] : Colors.red[700],
+                color: isDark
+                    ? Theme.of(context).colorScheme.error.withAlpha(220)
+                    : Theme.of(context).colorScheme.error,
               ),
             ),
             const SizedBox(height: 16),
@@ -116,12 +119,12 @@ class _CleanupHistoryScreenState extends State<CleanupHistoryScreen> {
             children: [
               Text(
                 '共 ${_cleanupHistory.length} 条记录',
-                style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
               ),
               Text(
                 '共释放空间 ${formatBytes(_cleanupHistory.fold(0, (sum, h) => sum + h.freedSpace))}',
                 style: TextStyle(
-                  color: Colors.green[600],
+                  color: Theme.of(context).extension<ExtraTokens>()!.success,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),

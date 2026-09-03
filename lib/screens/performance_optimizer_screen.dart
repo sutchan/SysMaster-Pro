@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:sysmaster_pro/providers/performance_optimizer_provider.dart';
@@ -180,26 +181,26 @@ class _PerformanceOptimizerScreenState
           title: 'CPU使用率',
           value: '${stats.cpuUsage.toStringAsFixed(1)}%',
           icon: Icons.memory,
-          color: Colors.blue,
+          color: Theme.of(context).extension<ExtraTokens>()!.info,
         ),
         _buildStatCard(
           title: '内存使用率',
           value: '${stats.memoryUsage.usagePercentage.toStringAsFixed(1)}%',
           icon: Icons.memory,
-          color: Colors.green,
+          color: Theme.of(context).extension<ExtraTokens>()!.success,
         ),
         _buildStatCard(
           title: '磁盘使用率',
           value: '${stats.diskUsage.toStringAsFixed(1)}%',
           icon: Icons.storage,
-          color: Colors.orange,
+          color: Theme.of(context).extension<ExtraTokens>()!.warning,
         ),
         _buildStatCard(
           title: '网络速度',
           value:
               '${(stats.networkSpeed.download / 1024 / 1024).toStringAsFixed(1)} MB/s',
           icon: Icons.network_check,
-          color: Colors.purple,
+          color: Theme.of(context).extension<ExtraTokens>()!.info,
         ),
       ],
     );
@@ -260,7 +261,7 @@ class _PerformanceOptimizerScreenState
               const SizedBox(height: 6),
               Text(
                 title,
-                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -281,7 +282,7 @@ class _PerformanceOptimizerScreenState
             _buildLineChart(
               title: 'CPU使用率趋势图',
               data: state.statisticsHistory.map((s) => s.cpuUsage).toList(),
-              color: Colors.blue,
+              color: Theme.of(context).extension<ExtraTokens>()!.info,
               maxY: 100,
               unit: '%',
             ),
@@ -293,7 +294,7 @@ class _PerformanceOptimizerScreenState
               data: state.statisticsHistory
                   .map((s) => s.memoryUsage.usagePercentage)
                   .toList(),
-              color: Colors.green,
+              color: Theme.of(context).extension<ExtraTokens>()!.success,
               maxY: 100,
               unit: '%',
             ),
@@ -303,7 +304,7 @@ class _PerformanceOptimizerScreenState
             _buildLineChart(
               title: '磁盘使用率趋势图',
               data: state.statisticsHistory.map((s) => s.diskUsage).toList(),
-              color: Colors.orange,
+              color: Theme.of(context).extension<ExtraTokens>()!.warning,
               maxY: 100,
               unit: '%',
             ),
@@ -332,9 +333,9 @@ class _PerformanceOptimizerScreenState
                 drawVerticalLine: true,
                 drawHorizontalLine: true,
                 getDrawingHorizontalLine: (value) =>
-                    FlLine(color: Colors.grey.withAlpha(51), strokeWidth: 1),
+                    FlLine(color: Theme.of(context).colorScheme.outlineVariant, strokeWidth: 1),
                 getDrawingVerticalLine: (value) =>
-                    FlLine(color: Colors.grey.withAlpha(51), strokeWidth: 1),
+                    FlLine(color: Theme.of(context).colorScheme.outlineVariant, strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
                 show: true,

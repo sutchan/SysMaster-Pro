@@ -762,7 +762,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
                   l10n.failedFiles(result.totalFailed),
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
 
@@ -772,7 +772,7 @@ class _CDriveCleanerScreenState extends State<CDriveCleanerScreen> {
                 child: ExpansionTile(
                   title: Text(
                     l10n.errorDetails,
-                    style: const TextStyle(color: Colors.red),
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
                   ),
                   children: result.errors.map((error) => Text(error)).toList(),
                 ),

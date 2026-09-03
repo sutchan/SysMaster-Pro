@@ -190,12 +190,14 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline, size: 48, color: Colors.red[400]),
+            Icon(Icons.error_outline, size: 48, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: 16),
             Text(
               _errorMessage!,
               style: TextStyle(
-                color: isDark ? Colors.red[300] : Colors.red[700],
+                color: isDark
+                    ? Theme.of(context).colorScheme.error.withAlpha(220)
+                    : Theme.of(context).colorScheme.error,
               ),
             ),
             const SizedBox(height: 16),

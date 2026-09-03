@@ -41,3 +41,8 @@
   - ❌ **不安全通道**：`node -e "..."`、`echo`、`powershell -Command "..."` 等把中文放进命令行参数的方式。
   - PowerShell 内联 `-Command` 还会吞掉 `$var`（外层插值），需改写成 `.ps1` 文件再 `powershell -File` 执行。
 - **CI 报错重复出现的排查第一步**：先 `git status` 确认修复是否已提交推送。工作区已改但未 push 时，CI 跑远程旧代码，会产出**完全相同（连行号都一样）**的报错，极易误判为"修复无效"。
+
+### gitignore 宽通配吞掉构建必需文件（2026-09-02，v1.8.75）
+- 根 `.gitignore` 的 `*.txt` 曾把 `windows/elevated_helper/CMakeLists.txt` 一并忽略，文件从未入库 → CI Windows 构建 `add_subdirectory(elevated_helper)` 找不到文件而失败；本地存在能构建、CI 检出后没有。已加例外 `!windows/**/CMakeLists.txt` 并入库该文件。
+- **长期规则**：新增构建/配置文件后必须 `git ls-files <path>` 核实已跟踪；「本地能跑、CI 报文件不存在」优先查 gitignore 与跟踪状态。
+- 用户会在会话间隙自行提交并 bump 版本号（如 adbd7de 升 1.8.75）——改 pubspec 版本前先 `git log --oneline -3` + `git show HEAD:pubspec.yaml` 确认真实 HEAD，勿按旧会话记忆盲改。
