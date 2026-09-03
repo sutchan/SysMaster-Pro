@@ -4,6 +4,9 @@
 
 ## [1.8.86] - 2026-09-03
 
+### 文档 (docs)
+- 补齐版本展示位：README 徽章与页脚版本由滞后的 v1.8.73 同步至权威源 pubspec 的 v1.8.86（脱节 13 个小版本）
+
 ### 重构 (refactor)
 - P1 大文件拆分（设置屏）：`settings_screen.dart` 645→88 行。新增 `SettingsEditorController`（lib/screens/settings/settings_editor_controller.dart）承载各分组编辑状态与 update/reset 逻辑；`settings_sidebar.dart`/`settings_content.dart` 纯展示组件负责侧栏与分类面板渲染，Screen 退化为瘦壳。行为与原有交互保持一致
 
