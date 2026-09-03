@@ -98,12 +98,16 @@ class ElevatedChannel {
       if (respContent == null || respContent.isEmpty) {
         return ElevatedResult(ok: false, detail: '提权代理无响应');
       }
-      final map = jsonDecode(respContent) as Map<String, dynamic>;
+      final decoded = jsonDecode(respContent);
+      if (decoded is! Map<String, dynamic>) {
+        return ElevatedResult(ok: false, detail: '提权代理返回格式错误');
+      }
+      final map = decoded;
       return ElevatedResult(
         ok: map['ok'] as bool? ?? false,
         detail: (map['detail'] as String?) ?? '',
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _cleanup(reqPath, respPath);
       return ElevatedResult(ok: false, detail: '提权通信失败: $e');
     }

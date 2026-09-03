@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.82] - 2026-09-03
+
+### 修复 (fix)
+- 修复 `elevated_channel.dart` 提权通道运行时崩溃：`jsonDecode(respContent) as Map<String, dynamic>` 解析外部原生提权代理返回值时，若返回非 Map（损坏/非 JSON）会抛 `CastError`，外层 `on Exception catch` 不捕获导致逃逸；改为 `is! Map` 类型检查回退，并将 catch 放宽到 `on Object`
+
 ## [1.8.81] - 2026-09-03
 
 ### 修复 (fix)
