@@ -61,7 +61,7 @@ class CommandExecutor {
       );
     } on TimeoutException {
       rethrow;
-    } on Exception catch (_) {
+    } on Object catch (_) {
       return CommandResult(
         exitCode: -1,
         stdout: '',
@@ -114,7 +114,7 @@ class CommandExecutor {
         stdout: '',
         stderr: res.ok ? '' : ErrorMessageSanitizer.sanitize(res.detail),
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       return CommandResult(
         exitCode: -1,
         stdout: '',
@@ -154,7 +154,7 @@ if (\$item -ne \$null) { \$item.InvokeVerb('delete'); \$true } else { \$false }
       return result.exitCode == 0;
     } on TimeoutException {
       rethrow; // 超时应让调用方感知，不应静默吞掉
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       // SEC-009：消息已脱敏；error 参数同样传脱敏串，避免原始异常（含路径）泄露到控制台
       dev.log(
         'sendToRecycleBin 失败: ${ErrorMessageSanitizer.sanitize(e.toString())}',

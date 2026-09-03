@@ -143,7 +143,7 @@ class CDriveCleaner {
         endTime: DateTime.now(),
         errors: errors,
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to clean C drive: $e',
         'CDriveCleaner',
@@ -209,7 +209,7 @@ class CDriveCleaner {
           errors: const ['Failed to clean recycle bin'],
         );
       }
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to clean recycle bin: $e',
         'CDriveCleaner',
@@ -248,7 +248,7 @@ class CDriveCleaner {
           errors.add('Failed to delete $filePath: send to recycle bin failed');
         }
       }
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       errors.add(
         'Failed to delete $filePath: ${ErrorMessageSanitizer.sanitize(e.toString())}',
       );
@@ -280,7 +280,7 @@ class CDriveCleaner {
             '清理了 $cleanedCount 个文件，释放了 ${cleanedSize ~/ (1024 * 1024)} MB 空间',
       );
       await _historyService.saveHistory(history);
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to record cleanup history: $e',
         'CDriveCleaner',

@@ -67,7 +67,7 @@ class SystemOptimizer {
         taskbarAnimations: true,
         smoothScrolling: true,
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get visual effects settings: $e',
         'SystemOptimizer',
@@ -127,7 +127,7 @@ class SystemOptimizer {
         return true;
       }
       return false;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to set visual effects settings: $e',
         'SystemOptimizer',
@@ -152,7 +152,7 @@ class SystemOptimizer {
           plans: plans,
         );
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get power settings: $e',
         'SystemOptimizer',
@@ -184,7 +184,7 @@ class SystemOptimizer {
         );
         return false;
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to set power plan: $e',
         'SystemOptimizer',
@@ -225,7 +225,7 @@ class SystemOptimizer {
         diskSpaceUsage: diskSpaceUsage,
         restorePoints: [],
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get system protection settings: $e',
         'SystemOptimizer',
@@ -268,7 +268,7 @@ class SystemOptimizer {
         'SystemOptimizer',
       );
       return false;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to set system protection settings: $e',
         'SystemOptimizer',
@@ -308,7 +308,7 @@ class SystemOptimizer {
         );
       }
       return startupItems;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get startup items: $e',
         'SystemOptimizer',
@@ -331,7 +331,7 @@ class SystemOptimizer {
     try {
       // Call the StartupManager's enableStartupItem method
       return await _startupManager.enableStartupItem(itemId);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to enable startup item: $e',
         'SystemOptimizer',
@@ -349,7 +349,7 @@ class SystemOptimizer {
     try {
       // Call the StartupManager's disableStartupItem method
       return await _startupManager.disableStartupItem(itemId);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to disable startup item: $e',
         'SystemOptimizer',
@@ -382,7 +382,7 @@ class SystemOptimizer {
           category: 'visual',
         ),
       ];
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError('获取优化建议失败: $e', 'SystemOptimizer');
       // Return empty list on error
       return [];
@@ -427,7 +427,7 @@ class SystemOptimizer {
           // Default optimization
           return await _optimizeStartupItems();
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to apply optimization suggestion: $e',
         'SystemOptimizer',
@@ -484,7 +484,7 @@ class SystemOptimizer {
         afterScore: 85,
         timestamp: DateTime.now(),
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to optimize startup items: $e',
         'SystemOptimizer',
@@ -514,7 +514,7 @@ class SystemOptimizer {
         afterScore: 85,
         timestamp: DateTime.now(),
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to clean memory: $e',
         'SystemOptimizer',
@@ -552,7 +552,7 @@ class SystemOptimizer {
         afterScore: 85,
         timestamp: DateTime.now(),
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to clean system junk: $e',
         'SystemOptimizer',
@@ -591,7 +591,7 @@ class SystemOptimizer {
         afterScore: 85,
         timestamp: DateTime.now(),
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to adjust visual effects: $e',
         'SystemOptimizer',

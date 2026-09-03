@@ -72,7 +72,7 @@ class MemoryMonitorService {
         );
       }
       return MemoryUsage.empty();
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'getMemoryUsage failed',
         'MemoryMonitorService',
@@ -125,7 +125,7 @@ class MemoryMonitorService {
         }
       }
       return MemoryDetails(memoryModules: memoryModules);
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'getMemoryDetails failed',
         'MemoryMonitorService',
@@ -168,7 +168,7 @@ class MemoryMonitorService {
       }
       processMemoryList.sort((a, b) => b.memoryUsage.compareTo(a.memoryUsage));
       return processMemoryList;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'getProcessMemoryUsage failed',
         'MemoryMonitorService',
@@ -267,7 +267,7 @@ class MemoryCleanupService {
       );
       await CleanupHistoryService().saveHistory(history);
       return result;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'cleanupMemory failed',
         'MemoryCleanupService',
@@ -309,7 +309,7 @@ class MemoryCleanupService {
         'Quick memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'quickCleanup failed',
         'MemoryCleanupService',
@@ -331,7 +331,7 @@ class MemoryCleanupService {
         'Medium memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'mediumCleanup failed',
         'MemoryCleanupService',
@@ -360,7 +360,7 @@ class MemoryCleanupService {
         'Deep memory cleanup completed',
         'MemoryCleanupService',
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'deepCleanup failed',
         'MemoryCleanupService',
@@ -385,7 +385,7 @@ class MemoryCleanupService {
         success: true,
         message: 'Memory allocation optimization completed',
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'optimizeMemoryAllocation failed',
         'MemoryCleanupService',
@@ -426,7 +426,7 @@ class MemoryCleanupService {
         success: true,
         message: 'Memory defragmentation completed',
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'defragMemory failed',
         'MemoryCleanupService',
@@ -472,7 +472,7 @@ class MemoryCleanupService {
         deep: deep,
         message: msg,
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await LogManager().logError(
         'reclaimMemory failed',
         'MemoryCleanupService',

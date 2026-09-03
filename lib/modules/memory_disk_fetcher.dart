@@ -41,7 +41,7 @@ Future<MemoryPerformanceData> fetchMemoryPerformanceData() async {
         timestamp: DateTime.now(),
       );
     }
-  } on Exception catch (_) {
+  } on Object catch (_) {
     // 错误由调用方记录
   }
   return MemoryPerformanceData(
@@ -92,7 +92,7 @@ Future<DiskPerformanceData> fetchDiskPerformanceData() async {
       utilization: utilization,
       timestamp: DateTime.now(),
     );
-  } on Exception catch (_) {
+  } on Object catch (_) {
     // 错误由调用方记录
   }
   return DiskPerformanceData(

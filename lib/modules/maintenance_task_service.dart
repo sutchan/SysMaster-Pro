@@ -45,7 +45,7 @@ class MaintenanceTaskService {
             : output.trim(),
         elapsed: stopwatch.elapsed,
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       stopwatch.stop();
       dev.log(
         'runTask 异常: $e',

@@ -47,7 +47,7 @@ class SystemCleanerOptimizer {
               );
             }
           }
-        } on Exception catch (_) {
+        } on Object catch (_) {
           errors.add('无法删除文件');
           await _logManager.logError(
             'Failed to delete file',
@@ -74,7 +74,7 @@ class SystemCleanerOptimizer {
         endTime: DateTime.now(),
         errors: errors,
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to clean junk files: $e',
         'SystemCleanerOptimizer',
@@ -139,7 +139,7 @@ class SystemCleanerOptimizer {
           errors: const ['Failed to clean recycle bin'],
         );
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to clean recycle bin: $e',
         'SystemCleanerOptimizer',
@@ -190,7 +190,7 @@ class SystemCleanerOptimizer {
               completedOptimizations.add('Startup optimization');
               break;
           }
-        } on Exception catch (e) {
+        } on Object catch (e) {
           errors.add('Failed to optimize $optimization: $e');
           await _logManager.logError(
             'Failed to optimize $optimization: $e',
@@ -212,7 +212,7 @@ class SystemCleanerOptimizer {
         afterScore: errors.isEmpty ? 85 : 72,
         timestamp: startTime,
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to optimize system: $e',
         'SystemCleanerOptimizer',
@@ -266,7 +266,7 @@ class SystemCleanerOptimizer {
           freeSize: 0,
         );
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to analyze disk usage: $e',
         'SystemCleanerOptimizer',
@@ -369,7 +369,7 @@ class SystemCleanerOptimizer {
             '${errors.isEmpty ? '' : '，失败 ${errors.length} 项'}',
       );
       await _historyService.saveHistory(history);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to record cleanup history: $e',
         'SystemCleanerOptimizer',

@@ -69,7 +69,7 @@ class StartupManager implements StartupManagerPort {
         'StartupManager',
       );
       return startupItems;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get startup items: $e',
         'StartupManager',
@@ -165,7 +165,7 @@ class StartupManager implements StartupManagerPort {
         'StartupManager',
       );
       return false;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to enable startup item: $e',
         'StartupManager',
@@ -221,7 +221,7 @@ class StartupManager implements StartupManagerPort {
         'StartupManager',
       );
       return false;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to disable startup item: $e',
         'StartupManager',
@@ -267,7 +267,7 @@ class StartupManager implements StartupManagerPort {
         'StartupManager',
       );
       return false;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to add startup item: $e',
         'StartupManager',
@@ -308,7 +308,7 @@ class StartupManager implements StartupManagerPort {
         );
       }
       return impactAnalysis;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get startup impact analysis: $e',
         'StartupManager',
@@ -327,7 +327,7 @@ class StartupManager implements StartupManagerPort {
         return (fileStat.size / (1024 * 1024)).ceil();
       }
       return 0;
-    } on Exception catch (_) {
+    } on Object catch (_) {
       return 0;
     }
   }
@@ -386,7 +386,7 @@ class StartupManager implements StartupManagerPort {
         criticalPathTime: const Duration(seconds: 20),
         items: [],
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get startup time statistics: $e',
         'StartupManager',

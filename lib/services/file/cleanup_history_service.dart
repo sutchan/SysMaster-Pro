@@ -35,7 +35,7 @@ class CleanupHistoryService {
       final jsonList = historyList.map((h) => h.toJson()).toList();
       await file.writeAsString(json.encode(jsonList));
       return true;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       LogManager().logError(
         'Failed to save cleanup history: $e',
         'CleanupHistoryService',
@@ -59,7 +59,7 @@ class CleanupHistoryService {
       return jsonList
           .map((json) => CleanupHistory.fromJson(json as Map<String, dynamic>))
           .toList();
-    } on Exception catch (e) {
+    } on Object catch (e) {
       LogManager().logError(
         'Failed to get cleanup history: $e',
         'CleanupHistoryService',
@@ -97,7 +97,7 @@ class CleanupHistoryService {
       final jsonList = historyList.map((h) => h.toJson()).toList();
       await file.writeAsString(json.encode(jsonList));
       return true;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       LogManager().logError(
         'Failed to delete cleanup history: $e',
         'CleanupHistoryService',
@@ -114,7 +114,7 @@ class CleanupHistoryService {
         await file.writeAsString(json.encode([]));
       }
       return true;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       LogManager().logError(
         'Failed to clear cleanup history: $e',
         'CleanupHistoryService',

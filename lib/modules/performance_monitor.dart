@@ -96,7 +96,7 @@ class PerformanceMonitor implements PerformanceMonitorPort {
       _gpuDataStream.add(gpuData);
       _gpuHistory.add(gpuData);
       _trimHistory(_gpuHistory);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to update performance data: $e',
         'PerformanceMonitor',

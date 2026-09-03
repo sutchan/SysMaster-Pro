@@ -38,7 +38,7 @@ class _MemoryOptimizerScreenState extends State<MemoryOptimizerScreen> {
           _loading = false;
         });
       }
-    } on Exception catch (_) {
+    } on Object catch (_) {
       if (mounted) {
         setState(() {
           _error = '操作失败，详情见日志';

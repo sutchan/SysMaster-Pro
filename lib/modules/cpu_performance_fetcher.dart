@@ -63,7 +63,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
         }
       }
     }
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError(
       'Failed to get CPU data using PowerShell: $e',
       'PerformanceMonitor',
@@ -84,7 +84,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
           usage = double.tryParse(match.group(1) ?? '0') ?? 0.0;
         }
       }
-    } on Exception catch (wmicError) {
+    } on Object catch (wmicError) {
       await logError(
         'Failed to get CPU data using WMI: $wmicError',
         'PerformanceMonitor',
@@ -108,7 +108,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
         frequency = double.tryParse(currentFreqMatch.group(1) ?? '0') ?? 0.0;
       }
     }
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get CPU frequency: $e', 'PerformanceMonitor');
   }
 
@@ -135,7 +135,7 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
             (double.tryParse(tempMatch.group(1) ?? '0') ?? 0.0) / 10.0;
       }
     }
-  } on Exception catch (_) {
+  } on Object catch (_) {
     // 忽略温度获取错误
   }
 

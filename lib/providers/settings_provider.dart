@@ -25,7 +25,7 @@ class SettingsProvider extends ChangeNotifier {
     try {
       _settings = await _settingsService.loadSettings();
       notifyListeners();
-    } on Exception catch (_) {
+    } on Object catch (_) {
       // 加载失败，使用默认设置
       _settings = AppSettings.defaultSettings();
       notifyListeners();
@@ -44,7 +44,7 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await saveSettings();
-    } on Exception catch (_) {
+    } on Object catch (_) {
       // 保存失败，回滚内存设置并重新通知（SEC-009：不向调用方暴露原始异常）
       _settings = previous;
       notifyListeners();
@@ -59,7 +59,7 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await saveSettings();
-    } on Exception catch (_) {
+    } on Object catch (_) {
       _settings = previous;
       notifyListeners();
       throw Exception('设置重置失败');

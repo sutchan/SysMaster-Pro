@@ -57,7 +57,7 @@ Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
       buildNumber: osInfo.buildNumber,
       isLaptop: isLaptop,
     );
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get system overview: $e', 'SystemInfoMonitor');
     return SystemOverview(
       osName: 'Windows',

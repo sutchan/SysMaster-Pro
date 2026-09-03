@@ -93,7 +93,7 @@ class LogManager {
         }
         final dateStr = DateTime.now().toString().split(' ')[0];
         _logFile = File('${logDir.path}/app_$dateStr.log');
-      } on Exception catch (e) {
+      } on Object catch (e) {
         // SEC-009：原始异常含路径等敏感信息，dev.log 的错误参数改为脱敏串
         dev.log(
           '[LogManager] Failed to initialize log file: ${ErrorMessageSanitizer.sanitize(e.toString())}',
@@ -152,7 +152,7 @@ class LogManager {
           '${jsonEncode(entry.toJson())}\n',
           mode: FileMode.append,
         );
-      } on Exception catch (e) {
+      } on Object catch (e) {
         // SEC-009：原始异常含路径等敏感信息，dev.log 的错误参数改为脱敏串
         dev.log(
           '[LogManager] Failed to write log: ${ErrorMessageSanitizer.sanitize(e.toString())}',
@@ -254,7 +254,7 @@ class LogManager {
       }
       await file.writeAsString(buffer.toString());
       return file;
-    } on Exception catch (_) {
+    } on Object catch (_) {
       await logError('Failed to export logs', 'LogManager');
       return null;
     }

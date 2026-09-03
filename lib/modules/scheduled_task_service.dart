@@ -32,7 +32,7 @@ class ScheduledTaskService {
                 .where((t) => t.name.toLowerCase().contains('sysmaster'))
                 .toList();
       return filtered.isNotEmpty ? filtered : ScheduledTask.defaults;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       dev.log(
         'listTasks 异常: $e',
         name: 'ScheduledTaskService',
@@ -54,7 +54,7 @@ class ScheduledTaskService {
         arg,
       ], runInShell: false);
       return result.exitCode == 0;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       dev.log(
         'setEnabled 异常: $e',
         name: 'ScheduledTaskService',
@@ -97,7 +97,7 @@ class ScheduledTaskService {
         '/F',
       ], runInShell: false);
       return result.exitCode == 0;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       dev.log(
         'createTask 异常: $e',
         name: 'ScheduledTaskService',

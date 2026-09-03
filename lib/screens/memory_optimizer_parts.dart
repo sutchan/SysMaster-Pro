@@ -39,7 +39,7 @@ class _MemoryReclaimCardState extends State<MemoryReclaimCard> {
       } else {
         SysToast.show(context, _resultText!, type: SysToastType.error);
       }
-    } on Exception catch (_) {
+    } on Object catch (_) {
       if (mounted) {
         setState(() => _resultText = loc.operationFailed);
         SysToast.show(context, loc.operationFailed, type: SysToastType.error);
@@ -119,7 +119,7 @@ class _MemoryMaintenanceCardState extends State<MemoryMaintenanceCard> {
         res.success ? loc.success : loc.operationFailed,
         type: res.success ? SysToastType.success : SysToastType.error,
       );
-    } on Exception catch (_) {
+    } on Object catch (_) {
       if (mounted) {
         SysToast.show(context, loc.operationFailed, type: SysToastType.error);
       }

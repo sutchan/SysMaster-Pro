@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.83] - 2026-09-03
+
+### 修复 (fix)
+- 系统性防崩兜底（延续 v1.8.79/81/82 的 `CastError` 逃逸修复模式）：将 `lib/` 下全部 43 个文件、45 处 `on Exception catch` 放宽到 `on Object catch`——覆盖所有解析外部命令/JSON/设备输出的 service、module、provider、screen 层，任何 `CastError`/`TypeError`（继承 `Error`）逃逸均被兜底为功能降级而非闪退/启动崩溃，不再需要逐字段盲改模型 `fromJson` 的 86 处 `as` 强转
+
 ## [1.8.82] - 2026-09-03
 
 ### 修复 (fix)

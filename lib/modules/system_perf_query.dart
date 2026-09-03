@@ -21,7 +21,7 @@ Future<double> fetchCpuUsage(LogManagerErrorSink logError) async {
       }
     }
     return 0.0;
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get CPU usage: $e', 'SystemInfoMonitor');
     return 0.0;
   }
@@ -51,7 +51,7 @@ Future<double> fetchMemoryUsage(LogManagerErrorSink logError) async {
       return (usedMemory / totalMemory) * 100;
     }
     return 0.0;
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get memory usage: $e', 'SystemInfoMonitor');
     return 0.0;
   }
@@ -87,7 +87,7 @@ Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
       }
     }
     return diskUsage;
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get disk usage: $e', 'SystemInfoMonitor');
     return {};
   }
@@ -102,7 +102,7 @@ Future<NetworkSpeed> fetchNetworkSpeed(LogManagerErrorSink logError) async {
       uploadTotal: 0,
       downloadTotal: 0,
     );
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get network speed: $e', 'SystemInfoMonitor');
     return NetworkSpeed(
       uploadSpeed: 0,
@@ -145,7 +145,7 @@ Future<double> fetchCpuTemperature(LogManagerErrorSink logError) async {
       }
     }
     return 0.0;
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get CPU temperature: $e', 'SystemInfoMonitor');
     return 0.0;
   }

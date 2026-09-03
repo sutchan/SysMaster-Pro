@@ -61,7 +61,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       setState(() {
         _isLoading = false;
       });
-    } on Exception catch (e) {
+    } on Object catch (e) {
       setState(() {
         _errorMessage = '加载日志失败: $e';
         _isLoading = false;
@@ -127,7 +127,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
       } else {
         SysToast.show(context, '导出失败：路径不合法或写入被拒绝', type: SysToastType.error);
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       SysToast.show(context, '导出失败: $e', type: SysToastType.error);
     }

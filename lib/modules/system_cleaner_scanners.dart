@@ -50,7 +50,7 @@ class SystemCleanerScanners {
         'SystemCleanerScanners',
       );
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan $type files: $e',
         'SystemCleanerScanners',
@@ -83,7 +83,7 @@ class SystemCleanerScanners {
                   lastModified: fileStat.modified,
                 ),
               );
-            } on Exception catch (_) {
+            } on Object catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -91,7 +91,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan Windows temp files: $e',
         'SystemCleanerScanners',
@@ -128,7 +128,7 @@ class SystemCleanerScanners {
                     lastModified: fileStat.modified,
                   ),
                 );
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -137,7 +137,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan cache files: $e',
         'SystemCleanerScanners',
@@ -174,7 +174,7 @@ class SystemCleanerScanners {
                     lastModified: fileStat.modified,
                   ),
                 );
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -183,7 +183,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan log files: $e',
         'SystemCleanerScanners',
@@ -221,7 +221,7 @@ class SystemCleanerScanners {
                     lastModified: fileStat.modified,
                   ),
                 );
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -230,7 +230,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan browser cache: $e',
         'SystemCleanerScanners',
@@ -264,7 +264,7 @@ class SystemCleanerScanners {
                   lastModified: fileStat.modified,
                 ),
               );
-            } on Exception catch (_) {
+            } on Object catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -272,7 +272,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan Windows update temp files: $e',
         'SystemCleanerScanners',
@@ -305,7 +305,7 @@ class SystemCleanerScanners {
                   lastModified: fileStat.modified,
                 ),
               );
-            } on Exception catch (_) {
+            } on Object catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -313,7 +313,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan app temp files: $e',
         'SystemCleanerScanners',
@@ -347,7 +347,7 @@ class SystemCleanerScanners {
                   lastModified: fileStat.modified,
                 ),
               );
-            } on Exception catch (_) {
+            } on Object catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -355,7 +355,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan diagnostic logs: $e',
         'SystemCleanerScanners',
@@ -391,7 +391,7 @@ class SystemCleanerScanners {
                   lastModified: fileStat.modified,
                 ),
               );
-            } on Exception catch (_) {
+            } on Object catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -399,7 +399,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan event logs: $e',
         'SystemCleanerScanners',
@@ -435,7 +435,7 @@ class SystemCleanerScanners {
                   ),
                 );
               }
-            } on Exception catch (_) {
+            } on Object catch (_) {
               // 跳过无法访问的文件
               continue;
             }
@@ -443,7 +443,7 @@ class SystemCleanerScanners {
         }
       }
       return files;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan download cache: $e',
         'SystemCleanerScanners',

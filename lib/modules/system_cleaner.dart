@@ -66,7 +66,7 @@ class SystemCleaner {
         'SystemCleaner',
       );
       return junkFiles;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan junk files: $e',
         'SystemCleaner',

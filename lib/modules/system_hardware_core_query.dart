@@ -29,7 +29,7 @@ Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
       cacheSize: int.tryParse(cpuInfo['L2CacheSize'] ?? '0') ?? 0,
       temperature: cpuTemperature,
     );
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get CPU info: $e', 'SystemInfoMonitor');
     return CpuInfo(
       model: 'Unknown',
@@ -91,7 +91,7 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
       virtualMemoryTotal: virtualMemoryTotal,
       virtualMemoryAvailable: virtualMemoryAvailable,
     );
-  } on Exception catch (e) {
+  } on Object catch (e) {
     await logError('Failed to get memory info: $e', 'SystemInfoMonitor');
     return MemoryInfo(
       totalMemory: 0,

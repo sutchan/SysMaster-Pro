@@ -39,7 +39,7 @@ class ProcessManagerService implements ProcessManagerPort {
       // 非 Windows 环境或采集为空时回退样本数据，确保页面有内容
       await Future<void>.delayed(const Duration(milliseconds: 200));
       return _sampleProcesses();
-    } on Exception catch (_) {
+    } on Object catch (_) {
       final logManager = LogManager();
 
       await logManager.logError('获取进程列表失败，回退样本数据', 'ProcessManagerService');
@@ -256,7 +256,7 @@ $procs | ForEach-Object {
       await logManager.logInfo('终止进程操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       final logManager = LogManager();
       await logManager.logError('终止进程失败', 'ProcessManagerService');
 
@@ -318,7 +318,7 @@ $procs | ForEach-Object {
       await logManager.logInfo('设置进程优先级操作完成', 'ProcessManagerService');
 
       return result.exitCode == 0;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       final logManager = LogManager();
 
       await logManager.logError('设置进程优先级失败', 'ProcessManagerService');
@@ -374,7 +374,7 @@ $procs | ForEach-Object {
       final logManager = LogManager();
       await logManager.logInfo('暂停进程操作完成', 'ProcessManagerService');
       return result.exitCode == 0;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       final logManager = LogManager();
       await logManager.logError('暂停进程失败', 'ProcessManagerService');
       throw CustomError(
@@ -427,7 +427,7 @@ $procs | ForEach-Object {
       final logManager = LogManager();
       await logManager.logInfo('恢复进程操作完成', 'ProcessManagerService');
       return result.exitCode == 0;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       final logManager = LogManager();
       await logManager.logError('恢复进程失败', 'ProcessManagerService');
 
@@ -482,7 +482,7 @@ $procs | ForEach-Object {
           .map((l) => l.substring('ExecutablePath='.length).trim())
           .where((p) => p.isNotEmpty)
           .toList();
-    } on Exception catch (_) {
+    } on Object catch (_) {
       final logManager = LogManager();
       await logManager.logError('查询进程依赖失败', 'ProcessManagerService');
       return [];

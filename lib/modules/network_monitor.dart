@@ -56,7 +56,7 @@ class NetworkMonitorService {
         timestamp: DateTime.now(),
         interfaceName: 'Unknown',
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Error getting network speed: $e',
         'NetworkMonitorService',
@@ -131,7 +131,7 @@ class NetworkMonitorService {
         endTime: now,
         interfaceName: interfaceName,
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Error getting network traffic: $e',
         'NetworkMonitorService',
@@ -201,7 +201,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } on Exception catch (_) {
+        } on Object catch (_) {
           // 忽略获取进程名称的错误
         }
         connections.add(
@@ -222,7 +222,7 @@ class NetworkMonitorService {
         );
       }
       return connections;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Error getting network connections: $e',
         'NetworkMonitorService',
@@ -257,7 +257,7 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       return result.exitCode == 0;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Error closing connection: $e',
         'NetworkMonitorService',
@@ -385,7 +385,7 @@ class NetworkMonitorService {
         stderrEncoding: utf8,
       );
       return result.exitCode == 0;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Error setting adapter enabled: $e',
         'NetworkMonitorService',
@@ -433,7 +433,7 @@ class NetworkMonitorService {
             responseTime: 0,
           ),
         );
-      } on Exception catch (_) {
+      } on Object catch (_) {
         // 端口关闭，捕获错误
       }
       // 每扫描100个端口暂停一下，避免占用过多资源
@@ -487,7 +487,7 @@ class NetworkMonitorService {
               processName = processLine[0].replaceAll('"', '');
             }
           }
-        } on Exception catch (_) {
+        } on Object catch (_) {
           // 忽略获取进程名称的错误
         }
         occupancies.add(
@@ -502,7 +502,7 @@ class NetworkMonitorService {
         );
       }
       return occupancies;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Error getting port occupancies: $e',
         'NetworkMonitorService',
@@ -578,7 +578,7 @@ class NetworkMonitorService {
         totalPackets: total,
         testTime: DateTime.now(),
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Error pinging host: $e',
         'NetworkMonitorService',

@@ -180,7 +180,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
         'Performance statistics updated successfully',
         'PerformanceOptimizerProvider',
       );
-    } on Exception catch (_) {
+    } on Object catch (_) {
       await _logManager.logError(
         PerformanceMessages.loadStatsFailed,
         'PerformanceOptimizerProvider',
@@ -306,7 +306,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
 
       // 重新生成优化建议
       _generateOptimizationSuggestions();
-    } on Exception catch (_) {
+    } on Object catch (_) {
       await _logManager.logError(
         PerformanceMessages.executeActionFailed,
         'PerformanceOptimizerProvider',
@@ -352,7 +352,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
         'Memory cleanup completed successfully',
         'PerformanceOptimizerProvider',
       );
-    } on Exception catch (_) {
+    } on Object catch (_) {
       await _logManager.logError(
         PerformanceMessages.cleanupMemoryFailed,
         'PerformanceOptimizerProvider',
@@ -408,7 +408,7 @@ class PerformanceOptimizerProvider extends ChangeNotifier {
         'System optimization completed successfully',
         'PerformanceOptimizerProvider',
       );
-    } on Exception catch (_) {
+    } on Object catch (_) {
       await _logManager.logError(
         PerformanceMessages.optimizeSystemFailed,
         'PerformanceOptimizerProvider',

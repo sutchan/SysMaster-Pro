@@ -98,7 +98,7 @@ class CDriveCleanerProvider extends ChangeNotifier {
     try {
       _scanResult = await _service.scanCDrive();
       return true;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _logOpError('startScan failed', st);
       return false;
     } finally {
@@ -141,7 +141,7 @@ class CDriveCleanerProvider extends ChangeNotifier {
       _cleanupResult = await _service.cleanupCDrive(options);
       await refreshUsage();
       return true;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _logOpError('startCleanup failed', st);
       return false;
     } finally {

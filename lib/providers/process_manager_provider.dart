@@ -84,7 +84,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       _updateFilteredProcesses();
       _calculateResourceStats();
       _loadState = AsyncState.data(_processes);
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _loadState = const AsyncState.error(ProcessMessages.loadProcessFailed);
       _processes = [];
       _filteredProcesses = [];
@@ -193,7 +193,7 @@ class ProcessManagerProvider extends ChangeNotifier {
         await loadProcesses();
       }
       return result;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _mutationError = ProcessMessages.terminateProcessFailed;
       _logOpError('terminateProcess failed', st);
       notifyListeners();
@@ -208,7 +208,7 @@ class ProcessManagerProvider extends ChangeNotifier {
         await loadProcesses();
       }
       return result;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _mutationError = ProcessMessages.setPriorityFailed;
       _logOpError('setProcessPriority failed', st);
       notifyListeners();
@@ -224,7 +224,7 @@ class ProcessManagerProvider extends ChangeNotifier {
         await loadProcesses();
       }
       return result;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _mutationError = ProcessMessages.suspendFailed;
       _logOpError('suspendProcess failed', st);
       notifyListeners();
@@ -240,7 +240,7 @@ class ProcessManagerProvider extends ChangeNotifier {
         await loadProcesses();
       }
       return result;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _mutationError = ProcessMessages.resumeFailed;
       _logOpError('resumeProcess failed', st);
       notifyListeners();
@@ -277,7 +277,7 @@ class ProcessManagerProvider extends ChangeNotifier {
       } else {
         _processDetail = null;
       }
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _mutationError = ProcessMessages.analyzeFailed;
       // 失败时清空陈旧详情，避免界面显示上一次成功分析的残留数据
       _processDetail = null;

@@ -58,7 +58,7 @@ class ElevatedChannel {
     final req = jsonEncode({'op': op, 'arg': arg});
     try {
       await File(reqPath).writeAsString(req);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       return ElevatedResult(ok: false, detail: '写请求失败: $e');
     }
 

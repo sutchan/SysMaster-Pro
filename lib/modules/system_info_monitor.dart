@@ -62,7 +62,7 @@ class SystemInfoMonitor {
           timestamp: DateTime.now(),
         ),
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to update monitor data: $e',
         'SystemInfoMonitor',
@@ -131,7 +131,7 @@ class SystemInfoMonitor {
         performanceScore: performanceScore,
         healthSuggestions: healthSuggestions,
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get system health status: $e',
         'SystemInfoMonitor',

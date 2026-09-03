@@ -132,7 +132,7 @@ class CDriveCleanerService {
       );
       _cleanupProgressCallback?.call(1.0);
       return result;
-    } on Exception catch (_) {
+    } on Object catch (_) {
       await _logManager.logError(
         'Failed to scan C drive',
         'CDriveCleanerService',
@@ -204,7 +204,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } on Exception catch (_) {
+          } on Object catch (_) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -234,7 +234,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } on Exception catch (_) {
+          } on Object catch (_) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -264,7 +264,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } on Exception catch (_) {
+          } on Object catch (_) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -294,7 +294,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } on Exception catch (_) {
+          } on Object catch (_) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -325,7 +325,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } on Exception catch (_) {
+          } on Object catch (_) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -355,7 +355,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } on Exception catch (_) {
+          } on Object catch (_) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -385,7 +385,7 @@ class CDriveCleanerService {
                 totalFailed++;
               }
             }
-          } on Exception catch (_) {
+          } on Object catch (_) {
             errors.add('Failed to delete file');
             totalFailed++;
           }
@@ -416,7 +416,7 @@ class CDriveCleanerService {
                   totalFailed++;
                 }
               }
-            } on Exception catch (_) {
+            } on Object catch (_) {
               errors.add('Failed to delete file');
               totalFailed++;
             }
@@ -444,7 +444,7 @@ class CDriveCleanerService {
         'CDriveCleanerService',
       );
       return result;
-    } on Exception catch (_) {
+    } on Object catch (_) {
       await _logManager.logError(
         'Failed to cleanup C drive',
         'CDriveCleanerService',
@@ -505,7 +505,7 @@ class CDriveCleanerService {
           freeSize: freeSpace,
         );
       }
-    } on Exception catch (_) {
+    } on Object catch (_) {
       await _logManager.logError(
         'Failed to get C drive usage',
         'CDriveCleanerService',

@@ -35,7 +35,7 @@ class StartupManagerProvider extends ChangeNotifier {
     try {
       final items = await _manager.getStartupItems();
       _loadState = AsyncState.data(items);
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       _loadState = const AsyncState.error(StartupMessages.loadStartupFailed);
       // 日志层（LogManager.logError）内部按 SEC-009 脱敏，不记录原始异常细节。
       _logManager.logError(

@@ -46,7 +46,7 @@ class CDriveAnalyzer {
                     ),
                   );
                 }
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 continue;
               }
             }
@@ -58,7 +58,7 @@ class CDriveAnalyzer {
       largeFiles.sort((a, b) => b.size.compareTo(a.size));
 
       return largeFiles;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan large files: $e',
         'CDriveAnalyzer',
@@ -109,7 +109,7 @@ class CDriveAnalyzer {
                     );
                   }
                 }
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 continue;
               }
             }
@@ -131,7 +131,7 @@ class CDriveAnalyzer {
       duplicateGroups.sort((a, b) => b.size.compareTo(a.size));
 
       return duplicateGroups;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to scan duplicate files: $e',
         'CDriveAnalyzer',
@@ -146,7 +146,7 @@ class CDriveAnalyzer {
       final bytes = await file.readAsBytes();
       final digest = await _calculateMd5(bytes);
       return digest;
-    } on Exception catch (_) {
+    } on Object catch (_) {
       return '';
     }
   }
@@ -156,7 +156,7 @@ class CDriveAnalyzer {
     try {
       final digest = md5.convert(bytes);
       return digest.toString();
-    } on Exception catch (_) {
+    } on Object catch (_) {
       return '';
     }
   }

@@ -47,7 +47,7 @@ class CDriveScanner {
                     ),
                   );
                 }
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 // 跳过无法访问的文件
                 continue;
               }
@@ -56,7 +56,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to scan temporary files: $e',
         'CDriveScanner',
@@ -96,7 +96,7 @@ class CDriveScanner {
                     lastModified: stat.modified,
                   ),
                 );
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 continue;
               }
             }
@@ -104,7 +104,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to scan cache files: $e',
         'CDriveScanner',
@@ -149,7 +149,7 @@ class CDriveScanner {
                     ),
                   );
                 }
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 continue;
               }
             }
@@ -157,7 +157,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to scan log files: $e',
         'CDriveScanner',
@@ -197,7 +197,7 @@ class CDriveScanner {
                     lastModified: stat.modified,
                   ),
                 );
-              } on Exception catch (_) {
+              } on Object catch (_) {
                 continue;
               }
             }
@@ -205,7 +205,7 @@ class CDriveScanner {
         }
       }
       return files;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to scan browser cache: $e',
         'CDriveScanner',
@@ -240,14 +240,14 @@ class CDriveScanner {
                   lastModified: stat.modified,
                 ),
               );
-            } on Exception catch (_) {
+            } on Object catch (_) {
               continue;
             }
           }
         }
       }
       return files;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to scan Windows update temp: $e',
         'CDriveScanner',
@@ -281,14 +281,14 @@ class CDriveScanner {
                   lastModified: stat.modified,
                 ),
               );
-            } on Exception catch (_) {
+            } on Object catch (_) {
               continue;
             }
           }
         }
       }
       return files;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to scan app temp files: $e',
         'CDriveScanner',
@@ -318,7 +318,7 @@ class CDriveScanner {
       } else {
         return RecycleBinInfo(size: 0);
       }
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get recycle bin info: $e',
         'CDriveScanner',

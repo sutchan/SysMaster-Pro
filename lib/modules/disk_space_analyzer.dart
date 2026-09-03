@@ -102,7 +102,7 @@ class DiskSpaceAnalyzer {
         'DiskSpaceAnalyzer',
       );
       return disks;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get disk information: $e',
         'DiskSpaceAnalyzer',
@@ -140,7 +140,7 @@ class DiskSpaceAnalyzer {
           modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
         ),
       ];
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get large files: $e',
         'DiskSpaceAnalyzer',
@@ -183,7 +183,7 @@ class DiskSpaceAnalyzer {
           ),
         ],
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get directory size: $e',
         'DiskSpaceAnalyzer',
@@ -228,7 +228,7 @@ class DiskSpaceAnalyzer {
           ],
         ),
       ];
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get duplicate files: $e',
         'DiskSpaceAnalyzer',
@@ -271,7 +271,7 @@ class DiskSpaceAnalyzer {
           category: FileTypeCategory.video,
         ),
       ];
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to get file type distribution: $e',
         'DiskSpaceAnalyzer',
@@ -315,7 +315,7 @@ class DiskSpaceAnalyzer {
         );
         return false;
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to delete file: $e',
         'DiskSpaceAnalyzer',
@@ -362,7 +362,7 @@ class DiskSpaceAnalyzer {
         );
         return false;
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError(
         'Failed to delete directory: $e',
         'DiskSpaceAnalyzer',

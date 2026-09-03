@@ -90,7 +90,7 @@ class PerformanceOptimizationService
         'Memory optimization completed',
         'PerformanceOptimizationService',
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to optimize memory usage: $e',
         'PerformanceOptimizationService',
@@ -126,7 +126,7 @@ class PerformanceOptimizationService
         'Startup performance optimization completed',
         'PerformanceOptimizationService',
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to optimize startup performance: $e',
         'PerformanceOptimizationService',
@@ -165,7 +165,7 @@ class PerformanceOptimizationService
         'Command execution optimization completed',
         'PerformanceOptimizationService',
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to optimize command execution: $e',
         'PerformanceOptimizationService',
@@ -202,7 +202,7 @@ class PerformanceOptimizationService
         networkSpeed: networkSpeed,
         timestamp: DateTime.now(),
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get performance statistics: $e',
         'PerformanceOptimizationService',
@@ -242,7 +242,7 @@ class PerformanceOptimizationService
           }
         }
       }
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get CPU usage: $e',
         'PerformanceOptimizationService',
@@ -298,7 +298,7 @@ class PerformanceOptimizationService
           available: freeMemory,
         );
       }
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get memory usage: $e',
         'PerformanceOptimizationService',
@@ -351,7 +351,7 @@ class PerformanceOptimizationService
           return (1 - freeSpace / totalSize) * 100;
         }
       }
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get disk usage: $e',
         'PerformanceOptimizationService',
@@ -367,7 +367,7 @@ class PerformanceOptimizationService
     try {
       // 简化实现，实际应用中需要更复杂的网络速度测试
       return NetworkSpeed(upload: 0, download: 0);
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get network speed: $e',
         'PerformanceOptimizationService',
@@ -414,7 +414,7 @@ class PerformanceOptimizationService
         afterUsage: afterUsage,
         timestamp: DateTime.now(),
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to cleanup memory: $e',
         'PerformanceOptimizationService',
@@ -460,7 +460,7 @@ class PerformanceOptimizationService
         powerSettingsOptimized: powerSettingsOptimized,
         timestamp: DateTime.now(),
       );
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to optimize system: $e',
         'PerformanceOptimizationService',
@@ -505,7 +505,7 @@ class PerformanceOptimizationService
       );
 
       return optimizedCount;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to optimize startup items: $e',
         'PerformanceOptimizationService',
@@ -544,7 +544,7 @@ class PerformanceOptimizationService
       }
 
       return true;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to optimize visual effects: $e',
         'PerformanceOptimizationService',
@@ -580,7 +580,7 @@ class PerformanceOptimizationService
       }
 
       return false;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to optimize power settings: $e',
         'PerformanceOptimizationService',

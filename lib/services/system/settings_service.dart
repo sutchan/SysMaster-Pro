@@ -73,7 +73,7 @@ class SettingsService implements SettingsServicePort {
       await file.writeAsString(content);
       await _logManager.logInfo('保存设置成功', 'SettingsService');
       return true;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError('保存设置错误: $e', 'SettingsService');
       return false;
     }
@@ -86,7 +86,7 @@ class SettingsService implements SettingsServicePort {
     try {
       final defaultSettings = AppSettings.defaultSettings();
       return await saveSettings(defaultSettings);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError('重置设置错误: $e', 'SettingsService');
       return false;
     }
@@ -98,7 +98,7 @@ class SettingsService implements SettingsServicePort {
       final filePath = await _getSettingsFilePath();
       final file = File(filePath);
       return await file.exists();
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError('检查设置文件存在错误: $e', 'SettingsService');
       return false;
     }
@@ -114,7 +114,7 @@ class SettingsService implements SettingsServicePort {
         return size;
       }
       return 0;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       await _logManager.logError('获取设置文件大小错误: $e', 'SettingsService');
       return 0;
     }
