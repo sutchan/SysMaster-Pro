@@ -7,6 +7,22 @@
 
 const CHART_RENDERED = {};
 
+// 解析 CSS 变量中的 HSL 值（如 --primary: 240 80% 60%）
+function cssHsl(varName) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return raw || '240 80% 60%';
+}
+
+// 创建垂直渐变面积填充：顶部带透明度 → 底部全透明
+function makeAreaGradient(ctx, varName, topAlpha) {
+  const hsl = cssHsl(varName);
+  const h = (ctx.canvas && ctx.canvas.height) || 240;
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'hsl(' + hsl + ' / ' + topAlpha + ')');
+  g.addColorStop(1, 'hsl(' + hsl + ' / 0)');
+  return g;
+}
+
 // 无障碍回退：为图表画布生成等效数据表，屏幕阅读器可读取（图表不可用时仍可读数）
 function attachFallback(id, chart) {
   const canvas = document.getElementById(id);
@@ -35,14 +51,18 @@ window.attachFallback = attachFallback;
 
 function renderChartsFor(name) {
   if (name === 'dashboard' && !CHART_RENDERED.dashboard) {
-    const ctx1 = document.getElementById('dashboardLineChart');
-    if (ctx1) { CHART_RENDERED.dashboard = new Chart(ctx1, {
+    const canvas1 = document.getElementById('dashboardLineChart');
+    if (canvas1) {
+      const ctx1 = canvas1.getContext('2d');
+      const cpuGrad = makeAreaGradient(ctx1, '--primary', 0.28);
+      const memGrad = makeAreaGradient(ctx1, '--warning', 0.22);
+      CHART_RENDERED.dashboard = new Chart(ctx1, {
       type: 'line',
       data: {
         labels: Array.from({ length: 20 }, (_, i) => (10 - i * 0.5).toFixed(1) + 'm'),
         datasets: [
-          { label: 'CPU %', data: Array.from({ length: 20 }, () => 20 + Math.random() * 60), borderColor: 'hsl(var(--primary))', backgroundColor: 'hsl(var(--primary)/.15)', tension: .35, fill: true, borderWidth: 2, pointRadius: 0 },
-          { label: 'Memory %', data: Array.from({ length: 20 }, () => 60 + Math.random() * 30), borderColor: 'hsl(var(--warning))', backgroundColor: 'hsl(var(--warning)/.12)', tension: .35, fill: true, borderWidth: 2, pointRadius: 0 },
+          { label: 'CPU %', data: Array.from({ length: 20 }, () => 20 + Math.random() * 60), borderColor: 'hsl(var(--primary))', backgroundColor: cpuGrad, tension: .35, fill: true, borderWidth: 2, pointRadius: 0 },
+          { label: 'Memory %', data: Array.from({ length: 20 }, () => 60 + Math.random() * 30), borderColor: 'hsl(var(--warning))', backgroundColor: memGrad, tension: .35, fill: true, borderWidth: 2, pointRadius: 0 },
         ],
       },
       options: {
@@ -73,12 +93,16 @@ function renderChartsFor(name) {
     attachFallback('dashboardLineChart', chart);
   };
   if (name === 'memory' && !CHART_RENDERED.memory) {
-    const ctx = document.getElementById('memoryLineChart');
-    if (ctx) CHART_RENDERED.memory = new Chart(ctx, {
+    const memCanvas = document.getElementById('memoryLineChart');
+    if (memCanvas) {
+      const memCtx = memCanvas.getContext('2d');
+      const memGrad = makeAreaGradient(memCtx, '--primary', 0.25);
+      CHART_RENDERED.memory = new Chart(memCtx, {
       type: 'line',
-      data: { labels: Array.from({ length: 24 }, (_, i) => i + ':00'), datasets: [{ label: '已使用 (MB)', data: Array.from({ length: 24 }, (_, i) => 18000 + Math.sin(i / 2) * 1800 + Math.random() * 800), borderColor: 'hsl(var(--primary))', backgroundColor: 'hsl(var(--primary)/.15)', fill: true, tension: .35, borderWidth: 2, pointRadius: 0 }] },
+      data: { labels: Array.from({ length: 24 }, (_, i) => i + ':00'), datasets: [{ label: '已使用 (MB)', data: Array.from({ length: 24 }, (_, i) => 18000 + Math.sin(i / 2) * 1800 + Math.random() * 800), borderColor: 'hsl(var(--primary))', backgroundColor: memGrad, fill: true, tension: .35, borderWidth: 2, pointRadius: 0 }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } } }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
     });
+    }
     attachFallback('memoryLineChart', CHART_RENDERED.memory);
   }
   if (name === 'disk' && !CHART_RENDERED.disk) {
@@ -111,34 +135,45 @@ function renderChartsFor(name) {
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } } }, scales: { x: { grid: { display: false }, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } } }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
     }));
-    if (c2) CHART_RENDERED.monitoring.push(new Chart(c2, {
+    if (c2) {
+      const monCtx = c2.getContext('2d');
+      const monCpuGrad = makeAreaGradient(monCtx, '--primary', 0.22);
+      const monMemGrad = makeAreaGradient(monCtx, '--warning', 0.18);
+      const monDiskGrad = makeAreaGradient(monCtx, '--info', 0.18);
+      CHART_RENDERED.monitoring.push(new Chart(monCtx, {
       type: 'line',
       data: {
         labels: Array.from({ length: 30 }, (_, i) => (30 - i).toFixed(0)),
         datasets: [
-          { label: 'CPU', data: Array.from({ length: 30 }, () => 30 + Math.random() * 50), borderColor: 'hsl(var(--primary))', backgroundColor: 'hsl(var(--primary)/.12)', fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
-          { label: '内存', data: Array.from({ length: 30 }, () => 60 + Math.random() * 25), borderColor: 'hsl(var(--warning))', backgroundColor: 'hsl(var(--warning)/.10)', fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
-          { label: '磁盘', data: Array.from({ length: 30 }, () => 10 + Math.random() * 40), borderColor: 'hsl(var(--info))', backgroundColor: 'hsl(var(--info)/.10)', fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
+          { label: 'CPU', data: Array.from({ length: 30 }, () => 30 + Math.random() * 50), borderColor: 'hsl(var(--primary))', backgroundColor: monCpuGrad, fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
+          { label: '内存', data: Array.from({ length: 30 }, () => 60 + Math.random() * 25), borderColor: 'hsl(var(--warning))', backgroundColor: monMemGrad, fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
+          { label: '磁盘', data: Array.from({ length: 30 }, () => 10 + Math.random() * 40), borderColor: 'hsl(var(--info))', backgroundColor: monDiskGrad, fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
         ],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } } }, scales: { x: { grid: { display: false }, ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 }, maxTicksLimit: 10 } }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
     }));
+    }
     attachFallback('ioBarChart', CHART_RENDERED.monitoring[0]);
     attachFallback('monitoringAreaChart', CHART_RENDERED.monitoring[1]);
   }
   if (name === 'network' && !CHART_RENDERED.network) {
-    const c = document.getElementById('netLineChart');
-    if (c) CHART_RENDERED.network = new Chart(c, {
+    const netCanvas = document.getElementById('netLineChart');
+    if (netCanvas) {
+      const netCtx = netCanvas.getContext('2d');
+      const netDownGrad = makeAreaGradient(netCtx, '--primary', 0.25);
+      const netUpGrad = makeAreaGradient(netCtx, '--brand-2', 0.22);
+      CHART_RENDERED.network = new Chart(netCtx, {
       type: 'line',
       data: {
         labels: Array.from({ length: 40 }, (_, i) => i),
         datasets: [
-          { label: '下载 (KB/s)', data: Array.from({ length: 40 }, () => 200 + Math.random() * 800), borderColor: 'hsl(var(--primary))', backgroundColor: 'hsl(var(--primary)/.15)', fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
-          { label: '上传 (KB/s)', data: Array.from({ length: 40 }, () => 40 + Math.random() * 300), borderColor: 'hsl(var(--brand-2))', backgroundColor: 'hsl(var(--brand-2)/.15)', fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
+          { label: '下载 (KB/s)', data: Array.from({ length: 40 }, () => 200 + Math.random() * 800), borderColor: 'hsl(var(--primary))', backgroundColor: netDownGrad, fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
+          { label: '上传 (KB/s)', data: Array.from({ length: 40 }, () => 40 + Math.random() * 300), borderColor: 'hsl(var(--brand-2))', backgroundColor: netUpGrad, fill: true, tension: .35, borderWidth: 2, pointRadius: 0 },
         ],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } } }, scales: { x: { display: false }, y: { ticks: { color: 'hsl(var(--muted-foreground))', font: { size: 10 } }, grid: { color: 'hsl(var(--border))' } } } },
     });
+    }
     attachFallback('netLineChart', CHART_RENDERED.network);
   }
 }

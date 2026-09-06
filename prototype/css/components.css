@@ -136,6 +136,53 @@
   border: 1px solid hsl(var(--primary) / .3); border-radius: 999px;
 }
 
+/* 快捷操作卡片：图标块 + 标签 + 箭头 + hover 抬升 */
+.quick-action-card {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .5rem .6rem;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.quick-action-card:hover {
+  background: hsl(var(--accent));
+  border-color: hsl(var(--primary) / .35);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -4px rgba(15,23,42,.12);
+}
+.qa-icon-block {
+  width: 28px; height: 28px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: hsl(var(--primary) / .12);
+  border-radius: 7px;
+  color: hsl(var(--primary));
+}
+.qa-icon-block [data-lucide] { width: 15px; height: 15px; }
+.qa-label {
+  flex: 1; min-width: 0;
+  font-size: .78rem; font-weight: 600;
+  color: hsl(var(--foreground));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.qa-chevron {
+  width: 13px; height: 13px; flex-shrink: 0;
+  color: hsl(var(--muted-foreground));
+  opacity: .6; transition: opacity .15s ease, transform .15s ease;
+}
+.quick-action-card:hover .qa-chevron { opacity: 1; transform: translateX(2px); }
+
+/* 分区标题品牌色竖条 */
+.section-bar {
+  display: inline-block;
+  width: 4px; height: 16px;
+  background: hsl(var(--primary));
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
 /* 图表数据回退表（P1-③：屏幕阅读器可读，图表不可用时仍获取数值） */
 .chart-data-fallback { margin-top: .75rem; }
 .sr-only-table {

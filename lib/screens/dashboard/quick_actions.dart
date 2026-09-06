@@ -26,14 +26,34 @@ class DashboardQuickActions extends StatelessWidget {
       label: (loc) => loc.memoryOptimizer,
     ),
     _QuickAction(
-      icon: Icons.cleaning_services,
-      route: '/c-drive-cleaner',
-      label: (loc) => loc.cDriveCleaner,
+      icon: Icons.storage,
+      route: '/disk-management',
+      label: (loc) => loc.diskManagement,
+    ),
+    _QuickAction(
+      icon: Icons.list_alt,
+      route: '/process-manager',
+      label: (loc) => loc.processManager,
+    ),
+    _QuickAction(
+      icon: Icons.rocket_launch,
+      route: '/startup-manager',
+      label: (loc) => loc.startupManager,
+    ),
+    _QuickAction(
+      icon: Icons.bar_chart,
+      route: '/performance-monitor',
+      label: (loc) => loc.performanceMonitor,
     ),
     _QuickAction(
       icon: Icons.health_and_safety,
       route: '/system-info',
       label: (loc) => loc.systemInfo,
+    ),
+    _QuickAction(
+      icon: Icons.settings,
+      route: '/settings',
+      label: (loc) => loc.settings,
     ),
   ];
 

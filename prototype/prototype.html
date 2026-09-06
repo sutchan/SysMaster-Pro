@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="SysMaster-Pro — 高保真交互原型" />
-  <title>SysMaster-Pro · 高保真原型 v1.8.29</title>
+  <title>SysMaster-Pro · 高保真原型 v1.8.78</title>
 
   <!-- Tailwind (shadcn/ui 默认) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -104,7 +104,7 @@
       <div class="leading-none hidden sm:block">
         <div class="font-semibold text-[13px] tracking-tight" style="font-family: var(--font-ui);">SysMaster<span class="text-primary"> Pro</span></div>
       </div>
-      <span id="appVersionBadge" class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.29</span>
+      <span id="appVersionBadge" class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.78</span>
     </div>
 
     <!-- title bar search (command palette) -->
@@ -236,6 +236,16 @@
         <div class="progress mt-2"><div class="progress-fill" style="width: 87%; background: hsl(var(--success));"></div></div>
         <div class="text-[11px] text-muted-foreground mt-2">距离下次扫描：3 小时 12 分钟</div>
       </div>
+
+      <!-- 侧边栏底部页脚：设置 / 关于 全局入口 -->
+      <div class="nav-footer">
+        <button class="nav-footer-btn focus-ring tooltip" data-tip="应用设置" aria-label="应用设置" onclick="showScreen('settings')">
+          <i data-lucide="settings" style="width:16px;height:16px;"></i>
+        </button>
+        <button class="nav-footer-btn focus-ring tooltip" data-tip="关于 SysMaster-Pro" aria-label="关于" onclick="openAbout()">
+          <i data-lucide="info" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
     </aside>
 
     <!-- 移动端导航抽屉背景层（E4） -->
@@ -256,6 +266,7 @@
             <div class="hidden md:flex items-center gap-2 text-xs text-muted-foreground mr-2">
               <span class="live-dot"></span> 最后更新于 <span class="font-mono">02:14:08</span>
             </div>
+            <button class="btn btn-outline focus-ring" onclick="toggleSkeletonDemo()"><i data-lucide="loader" style="width:14px;height:14px;"></i>模拟加载</button>
             <button class="btn btn-outline focus-ring" onclick="toast('已刷新系统状态')"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>刷新</button>
             <button class="btn btn-primary focus-ring" onclick="showScreen('optimize'); toast('一键优化已启动')"><i data-lucide="zap" style="width:14px;height:14px;"></i>一键优化</button>
           </div>
@@ -332,39 +343,59 @@
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
           <div class="card p-5 xl:col-span-1">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="list-checks" style="width:16px;height:16px;color:hsl(var(--primary));"></i>快捷操作</h3>
-              <span class="text-xs text-muted-foreground">8 项常用功能</span>
+              <h3 class="font-semibold text-sm flex items-center gap-2"><span class="section-bar"></span><i data-lucide="list-checks" style="width:16px;height:16px;color:hsl(var(--primary));"></i>快捷操作</h3>
+              <span class="text-xs text-muted-foreground">10 项常用功能</span>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="toast('内存清理已完成，释放 1.42 GB')">
-                <i data-lucide="memory-stick" style="width:18px;height:18px;"></i><span class="text-xs">内存清理</span>
+            <div class="grid grid-cols-2 gap-2" id="quickActionsGrid">
+              <button class="quick-action-card focus-ring" onclick="toast('内存清理已完成，释放 1.42 GB')">
+                <div class="qa-icon-block"><i data-lucide="memory-stick"></i></div>
+                <span class="qa-label">内存清理</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('disk')">
-                <i data-lucide="hard-drive" style="width:18px;height:18px;"></i><span class="text-xs">磁盘分析</span>
+              <button class="quick-action-card focus-ring" onclick="showScreen('disk')">
+                <div class="qa-icon-block"><i data-lucide="hard-drive"></i></div>
+                <span class="qa-label">磁盘分析</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="toast('正在扫描…')">
-                <i data-lucide="search" style="width:18px;height:18px;"></i><span class="text-xs">扫描系统</span>
+              <button class="quick-action-card focus-ring" onclick="toast('正在扫描系统…')">
+                <div class="qa-icon-block"><i data-lucide="search"></i></div>
+                <span class="qa-label">扫描系统</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('process')">
-                <i data-lucide="binary" style="width:18px;height:18px;"></i><span class="text-xs">进程管理</span>
+              <button class="quick-action-card focus-ring" onclick="showScreen('process')">
+                <div class="qa-icon-block"><i data-lucide="binary"></i></div>
+                <span class="qa-label">进程管理</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('startup')">
-                <i data-lucide="rocket" style="width:18px;height:18px;"></i><span class="text-xs">启动项</span>
+              <button class="quick-action-card focus-ring" onclick="showScreen('startup')">
+                <div class="qa-icon-block"><i data-lucide="rocket"></i></div>
+                <span class="qa-label">启动项</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="toast('已生成维护报告')">
-                <i data-lucide="file-check" style="width:18px;height:18px;"></i><span class="text-xs">维护报告</span>
+              <button class="quick-action-card focus-ring" onclick="toast('已生成维护报告')">
+                <div class="qa-icon-block"><i data-lucide="file-check"></i></div>
+                <span class="qa-label">维护报告</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="toast('备份已启动')">
-                <i data-lucide="cloud-upload" style="width:18px;height:18px;"></i><span class="text-xs">系统备份</span>
+              <button class="quick-action-card focus-ring" onclick="toast('备份已启动')">
+                <div class="qa-icon-block"><i data-lucide="cloud-upload"></i></div>
+                <span class="qa-label">系统备份</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('settings')">
-                <i data-lucide="settings" style="width:18px;height:18px;"></i><span class="text-xs">偏好设置</span>
+              <button class="quick-action-card focus-ring" onclick="showScreen('settings')">
+                <div class="qa-icon-block"><i data-lucide="settings"></i></div>
+                <span class="qa-label">偏好设置</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('monitoring')">
-                <i data-lucide="activity" style="width:18px;height:18px;"></i><span class="text-xs">性能监控</span>
+              <button class="quick-action-card focus-ring" onclick="showScreen('monitoring')">
+                <div class="qa-icon-block"><i data-lucide="activity"></i></div>
+                <span class="qa-label">性能监控</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
-              <button class="btn btn-secondary h-auto py-3 flex-col gap-1.5 focus-ring" onclick="showScreen('system-info')">
-                <i data-lucide="cpu" style="width:18px;height:18px;"></i><span class="text-xs">系统信息</span>
+              <button class="quick-action-card focus-ring" onclick="showScreen('system-info')">
+                <div class="qa-icon-block"><i data-lucide="cpu"></i></div>
+                <span class="qa-label">系统信息</span>
+                <i data-lucide="chevron-right" class="qa-chevron"></i>
               </button>
             </div>
 
@@ -380,7 +411,7 @@
           <div class="card p-5 xl:col-span-2">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="activity" style="width:16px;height:16px;color:hsl(var(--primary));"></i>性能趋势</h3>
+                <h3 class="font-semibold text-sm flex items-center gap-2"><span class="section-bar"></span><i data-lucide="activity" style="width:16px;height:16px;color:hsl(var(--primary));"></i>性能趋势</h3>
                 <p class="text-xs text-muted-foreground mt-0.5">过去 60 分钟内 CPU 与内存的实时占用曲线</p>
               </div>
               <div class="flex gap-1 p-1 bg-muted rounded-lg" id="dashboardRangeTabs" role="tablist" aria-label="趋势时间范围">
@@ -398,7 +429,7 @@
           <!-- top processes -->
           <div id="top-processes-card" class="card p-5 lg:col-span-2">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="binary" style="width:16px;height:16px;color:hsl(var(--primary));"></i>资源占用排行（Top 进程）</h3>
+              <h3 class="font-semibold text-sm flex items-center gap-2"><span class="section-bar"></span><i data-lucide="binary" style="width:16px;height:16px;color:hsl(var(--primary));"></i>资源占用排行（Top 进程）</h3>
               <button class="btn btn-ghost btn-sm focus-ring" onclick="showScreen('process')">查看全部 <i data-lucide="chevron-right" style="width:14px;height:14px;"></i></button>
             </div>
             <div class="overflow-x-auto">
@@ -421,7 +452,7 @@
           <!-- alerts / events -->
           <div id="alerts-card" class="card p-5">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="bell-ring" style="width:16px;height:16px;color:hsl(var(--primary));"></i>事件与告警</h3>
+              <h3 class="font-semibold text-sm flex items-center gap-2"><span class="section-bar"></span><i data-lucide="bell-ring" style="width:16px;height:16px;color:hsl(var(--primary));"></i>事件与告警</h3>
               <span class="badge badge-warning">3 待处理</span>
             </div>
             <div class="space-y-2.5">
@@ -1123,7 +1154,7 @@
 
       <!-- ============================ FOOTER ============================ -->
       <footer id="statusBar" class="status-bar mt-6 pt-2.5 border-t border-border text-xs text-muted-foreground flex items-center md:justify-between gap-2">
-        <div id="appVersionFooter">© 2026 SysMaster-Pro · 高保真原型 v1.8.29 · 仅供产品评审</div>
+        <div id="appVersionFooter">© 2026 SysMaster-Pro · 高保真原型 v1.8.78 · 仅供产品评审</div>
         <div class="hidden md:flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>
@@ -1189,6 +1220,61 @@
         <div class="flex justify-end gap-2 mt-5">
           <button class="btn btn-outline focus-ring" onclick="closeOnboarding()">跳过</button>
           <button class="btn btn-primary focus-ring" onclick="closeOnboarding()">开始体验</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- About 弹窗 -->
+    <div class="modal-overlay" id="aboutOverlay" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <div class="modal about-modal">
+        <div class="flex items-start gap-4">
+          <div class="brand-mark" style="width:48px;height:48px;flex-shrink:0;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+              <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M12 7 7.5 9.5v5L12 17l4.5-2.5v-5L12 7Z" fill="currentColor" opacity=".55"/>
+              <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 id="aboutTitle" class="font-semibold text-lg">SysMaster Pro</h3>
+            <p class="text-sm text-muted-foreground mt-0.5">系统优化与性能管理工具</p>
+            <div class="flex items-center gap-2 mt-2">
+              <span class="badge badge-primary">v1.8.78</span>
+              <span class="badge badge-default">稳定版</span>
+            </div>
+          </div>
+          <button class="title-btn focus-ring" onclick="closeAbout()" aria-label="关闭" style="height:auto;padding:4px;"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-5 text-sm">
+          <div class="p-3 rounded-lg border border-border bg-muted/30">
+            <div class="text-xs text-muted-foreground">开发框架</div>
+            <div class="font-medium mt-1">Flutter · Dart</div>
+          </div>
+          <div class="p-3 rounded-lg border border-border bg-muted/30">
+            <div class="text-xs text-muted-foreground">目标平台</div>
+            <div class="font-medium mt-1">Windows 10 / 11</div>
+          </div>
+          <div class="p-3 rounded-lg border border-border bg-muted/30">
+            <div class="text-xs text-muted-foreground">引擎版本</div>
+            <div class="font-medium mt-1">1.4.2</div>
+          </div>
+          <div class="p-3 rounded-lg border border-border bg-muted/30">
+            <div class="text-xs text-muted-foreground">构建日期</div>
+            <div class="font-medium mt-1">2026-09-06</div>
+          </div>
+        </div>
+
+        <div class="mt-5 p-3 rounded-lg border border-border bg-primary/5 text-sm leading-relaxed">
+          <span class="font-medium">功能概览：</span>实时性能监控、内存清理、磁盘分析、系统优化、进程管理、启动项管理、网络监控、计划任务与日志管理，支持简单版与专家版两种界面模式。
+        </div>
+
+        <div class="flex items-center justify-between mt-5 pt-4 border-t border-border">
+          <div class="text-xs text-muted-foreground">© 2026 SysMaster-Pro · 保留所有权利</div>
+          <div class="flex gap-2">
+            <button class="btn btn-outline btn-sm focus-ring" onclick="toast('已检查更新：当前为最新版本')"><i data-lucide="refresh-cw" style="width:13px;height:13px;"></i>检查更新</button>
+            <button class="btn btn-primary btn-sm focus-ring" onclick="closeAbout()">关闭</button>
+          </div>
         </div>
       </div>
     </div>

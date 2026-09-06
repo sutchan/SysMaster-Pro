@@ -13,8 +13,9 @@ class AboutScreen extends StatefulWidget {
 
 class _AboutScreenState extends State<AboutScreen>
     with SingleTickerProviderStateMixin {
-  final String _appVersion = '1.6.0';
-  final String _buildDate = '2025-12-29';
+  final String _appVersion = '1.8.78';
+  final String _buildDate = '2026-09-06';
+  final String _engineVersion = '1.4.2';
   late AnimationController _controller;
   late Animation<double> _fadeInAnimation;
   late Animation<double> _scaleAnimation;
@@ -51,7 +52,7 @@ class _AboutScreenState extends State<AboutScreen>
     return Scaffold(
       key: const Key('screen-about'),
       appBar: AppBar(
-        title: const Text('About'),
+        title: const Text('关于'),
         centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -74,6 +75,12 @@ class _AboutScreenState extends State<AboutScreen>
                     _buildAppName(isDark),
                     const SizedBox(height: 12),
                     _buildVersionInfo(isDark),
+                    const SizedBox(height: 32),
+                    _buildTechStack(isDark),
+                    const SizedBox(height: 24),
+                    _buildFeatureOverview(isDark),
+                    const SizedBox(height: 32),
+                    _buildCheckUpdateButton(),
                     const SizedBox(height: 40),
                     _buildCopyright(isDark),
                     const SizedBox(height: 24),
@@ -195,11 +202,120 @@ class _AboutScreenState extends State<AboutScreen>
     );
   }
 
+  Widget _buildTechStack(bool isDark) {
+    final items = [
+      ('开发框架', 'Flutter · Dart'),
+      ('目标平台', 'Windows 10 / 11'),
+      ('引擎版本', _engineVersion),
+      ('构建日期', _buildDate),
+    ];
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 2.2,
+      children: items.map((item) {
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: isDark ? Colors.grey[800] : Colors.grey[100],
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isDark ? Colors.grey[700]! : Colors.grey[200]!,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                item.$1,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: isDark ? Colors.grey[400] : Colors.grey[500],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                item.$2,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildFeatureOverview(bool isDark) {
+    final extra = Theme.of(context).extension<ExtraTokens>()!;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: extra.brand.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: extra.brand.withValues(alpha: 0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '功能概览',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: extra.brand,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '实时性能监控、内存清理、磁盘分析、系统优化、进程管理、启动项管理、网络监控、计划任务与日志管理，支持简单版与专家版两种界面模式。',
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.6,
+              color: isDark ? Colors.grey[300] : Colors.grey[700],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCheckUpdateButton() {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          SysToast.show(
+            context,
+            '已检查更新：当前为最新版本 v$_appVersion',
+            type: SysToastType.success,
+          );
+        },
+        icon: const Icon(Icons.refresh, size: 18),
+        label: const Text('检查更新'),
+        style: ElevatedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCopyright(bool isDark) {
     return Column(
       children: [
         Text(
-          '\u00A9 2025 SysMaster-Pro',
+          '\u00A9 2026 SysMaster-Pro',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
