@@ -11,6 +11,12 @@
 - 核查 17 个 screen 全部在 `main.dart` 中注册，无孤儿页面；全量 Dart 文件引用扫描确认无其他孤儿模块
 - `_flv.log` 因被进程占用暂无法物理删除，但已被 `.gitignore` 的 `_*` 规则忽略，不影响仓库
 
+## [1.8.89] - 2026-09-08
+
+### 构建 (ci)
+- 消除 GitHub Actions "Node.js 20 is deprecated" 警告：`actions/upload-artifact` v5 → v7（v5 默认仍跑 Node 20，v7 起 `runs.using: node24`）；`actions/checkout` v5 → v6 对齐官方 README
+- `subosito/flutter-action` 维持 v2（浮动 tag，官方 README 主推，内部已用 actions/cache@v5）
+
 ## [1.8.87] - 2026-09-08
 
 ### 修复 (fix)

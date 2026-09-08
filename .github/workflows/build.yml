@@ -12,7 +12,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -38,7 +38,8 @@ jobs:
         run: flutter build windows --release
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v5
+        # v5 默认仍运行在 Node 20（GitHub 已弃用），v7 起 runs.using: node24
+        uses: actions/upload-artifact@v7
         with:
           name: windows-build
           path: build/windows/x64/runner/Release
