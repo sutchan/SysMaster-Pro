@@ -132,12 +132,14 @@ class DiskSpaceAnalyzer {
           name: 'ntoskrnl.exe',
           size: 10000000, // 10MB
           modifiedTime: DateTime.now().subtract(const Duration(days: 30)),
+          fileType: 'exe',
         ),
         LargeFile(
           path: '$progFiles\\Microsoft Office\\Office16\\WINWORD.EXE',
           name: 'WINWORD.EXE',
           size: 20000000, // 20MB
           modifiedTime: DateTime.now().subtract(const Duration(days: 15)),
+          fileType: 'exe',
         ),
       ];
     } on Object catch (e) {
@@ -218,12 +220,14 @@ class DiskSpaceAnalyzer {
               name: 'file1.txt',
               size: 1000000,
               modifiedTime: DateTime.now(),
+              fileType: 'txt',
             ),
             LargeFile(
               path: '$driveLetter\\Backup\\file1.txt',
               name: 'file1.txt',
               size: 1000000,
               modifiedTime: DateTime.now(),
+              fileType: 'txt',
             ),
           ],
         ),

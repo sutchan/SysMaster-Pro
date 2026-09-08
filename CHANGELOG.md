@@ -2,6 +2,15 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.88] - 2026-09-08
+
+### 清理 (chore)
+- 删除孤儿文件 `lib/screens/log_viewer/mock_logs.dart`（`generateMockLogs()` 零引用，纯演示数据，注释亦标注"接入真实日志后可替换"）；`LogEntry` 模型仍被 4 个文件使用，未受影响
+- 清理根目录 48 个 `_` 前缀临时脚本与输出产物（`_*.mjs`、`_*.txt`、`_*.out`、`_*.json`、`_flv.log` 等历次 flutter analyze/dart format/版本脚本残留），`scripts/` 目录已置空
+- 核查冗余依赖：`crypto`/`fl_chart`/`uuid`/`path_provider`/`provider` 均被真实引用；`intl` 虽在 lib 中零 import，但为 `flutter_localizations` + gen-l10n（`generate: true`）官方必需依赖，保留
+- 核查 17 个 screen 全部在 `main.dart` 中注册，无孤儿页面；全量 Dart 文件引用扫描确认无其他孤儿模块
+- `_flv.log` 因被进程占用暂无法物理删除，但已被 `.gitignore` 的 `_*` 规则忽略，不影响仓库
+
 ## [1.8.87] - 2026-09-08
 
 ### 修复 (fix)

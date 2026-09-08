@@ -1,3 +1,15 @@
+// 磁盘信息数据模型。
+// 与磁盘分析域共用的类型（LargeFile / DirectorySizeInfo / DuplicateFileGroup /
+// FileTypeDistribution / FileTypeCategory）统一由 disk_analysis.dart 定义，
+// 本文件仅做转发导出，避免同名类型在两个文件中重复定义。
+export 'package:sysmaster_pro/models/disk_analysis.dart'
+    show
+        LargeFile,
+        DirectorySizeInfo,
+        DuplicateFileGroup,
+        FileTypeDistribution,
+        FileTypeCategory;
+
 // 磁盘基本信息类
 class DiskInfo {
   // 驱动器盘符
@@ -70,100 +82,6 @@ class DiskPerformanceInfo {
     required this.avgReadLatency,
     required this.avgWriteLatency,
   });
-}
-
-// 大文件信息类
-class LargeFile {
-  // 文件路径
-  final String path;
-  // 文件名
-  final String name;
-  // 文件大小(字节)
-  final int size;
-  // 修改时间
-  final DateTime modifiedTime;
-
-  LargeFile({
-    required this.path,
-    required this.name,
-    required this.size,
-    required this.modifiedTime,
-  });
-}
-
-// 目录大小信息类
-class DirectorySizeInfo {
-  // 目录路径
-  final String path;
-  // 目录名称
-  final String name;
-  // 目录大小(字节)
-  final int size;
-  // 子目录数量
-  final int subdirectoryCount;
-  // 文件数量
-  final int fileCount;
-  // 子目录列表
-  final List<DirectorySizeInfo> children;
-
-  DirectorySizeInfo({
-    required this.path,
-    required this.name,
-    required this.size,
-    required this.subdirectoryCount,
-    required this.fileCount,
-    this.children = const [],
-  });
-}
-
-// 重复文件组类
-class DuplicateFileGroup {
-  // 文件大小(字节)
-  final int size;
-  // 文件哈希值
-  final String hash;
-  // 重复文件列表
-  final List<LargeFile> files;
-
-  DuplicateFileGroup({
-    required this.size,
-    required this.hash,
-    required this.files,
-  });
-}
-
-// 文件类型分布类
-class FileTypeDistribution {
-  // 文件扩展名
-  final String extension;
-  // 文件类型描述
-  final String description;
-  // 总大小(字节)
-  final int totalSize;
-  // 文件数量
-  final int count;
-  // 文件类型分类
-  final FileTypeCategory category;
-
-  FileTypeDistribution({
-    required this.extension,
-    required this.description,
-    required this.totalSize,
-    required this.count,
-    required this.category,
-  });
-}
-
-// 文件类型分类枚举
-enum FileTypeCategory {
-  document, // 文档
-  image, // 图片
-  video, // 视频
-  audio, // 音频
-  archive, // 压缩文件
-  executable, // 可执行文件
-  system, // 系统文件
-  other, // 其他文件
 }
 
 // 单个文件类型统计信息
