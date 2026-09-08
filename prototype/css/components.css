@@ -236,3 +236,118 @@
 .notif-title { display: block; font-size: .85rem; font-weight: 600; color: hsl(var(--foreground)); }
 .notif-msg { display: block; font-size: .78rem; color: hsl(var(--muted-foreground)); margin-top: 2px; line-height: 1.4; }
 .notif-time { display: block; font-size: .7rem; color: hsl(var(--muted-foreground)); margin-top: 4px; opacity: .8; }
+
+/* ====== 系统健康评分卡片（仪表盘首屏核心概览） ====== */
+.health-score-card {
+  position: relative; overflow: hidden;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  display: flex; align-items: center; gap: 1.5rem;
+}
+.health-score-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, hsl(var(--brand)), hsl(var(--brand-2)), hsl(var(--brand-3)));
+}
+.score-ring-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+.score-ring-wrap svg { transform: rotate(-90deg); }
+.score-ring-bg { fill: none; stroke: hsl(var(--muted)); stroke-width: 8; }
+.score-ring-fill {
+  fill: none; stroke-width: 8; stroke-linecap: round;
+  stroke: hsl(var(--primary));
+  transition: stroke-dashoffset 1s ease;
+}
+.score-ring-text {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.score-ring-text .num { font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.score-ring-text .unit { font-size: .65rem; color: hsl(var(--muted-foreground)); margin-top: 2px; }
+.health-info { flex: 1; min-width: 0; }
+.health-status { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; }
+.health-status .status-dot { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--warning)); }
+.health-desc { font-size: .82rem; color: hsl(var(--muted-foreground)); margin-top: .3rem; line-height: 1.5; }
+.health-meta { display: flex; gap: 1.25rem; margin-top: .6rem; flex-wrap: wrap; }
+.health-meta-item { font-size: .75rem; color: hsl(var(--muted-foreground)); }
+.health-meta-item b { color: hsl(var(--foreground)); font-weight: 600; }
+.health-cta { flex-shrink: 0; display: flex; flex-direction: column; gap: .5rem; align-items: flex-end; }
+
+/* ====== 一键优化进度覆盖层 ====== */
+.optimize-progress-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: hsl(var(--background) / .72); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center;
+}
+.optimize-progress-overlay.open { display: flex; }
+.optimize-progress-panel {
+  width: 100%; max-width: 440px;
+  background: hsl(var(--card)); border: 1px solid hsl(var(--border));
+  border-radius: var(--radius); padding: 1.75rem;
+  box-shadow: 0 32px 64px -24px rgba(15,23,42,.45);
+}
+.optimize-progress-title { font-size: 1.05rem; font-weight: 700; text-align: center; }
+.optimize-progress-sub { font-size: .8rem; color: hsl(var(--muted-foreground)); text-align: center; margin-top: .3rem; }
+.optimize-steps { margin-top: 1.25rem; display: flex; flex-direction: column; gap: .65rem; }
+.optimize-step {
+  display: flex; align-items: center; gap: .7rem;
+  font-size: .82rem; color: hsl(var(--muted-foreground));
+  transition: color .2s ease;
+}
+.optimize-step.active { color: hsl(var(--foreground)); font-weight: 600; }
+.optimize-step.done { color: hsl(var(--success)); }
+.optimize-step-icon {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: .7rem;
+  background: hsl(var(--muted)); color: hsl(var(--muted-foreground));
+}
+.optimize-step.active .optimize-step-icon { background: hsl(var(--primary) / .15); color: hsl(var(--primary)); }
+.optimize-step.done .optimize-step-icon { background: hsl(var(--success) / .15); color: hsl(var(--success)); }
+.optimize-progress-bar { margin-top: 1.25rem; }
+.optimize-progress-bar .progress-fill { transition: width .4s ease; }
+
+/* ====== 优化结果汇总卡片 ====== */
+.optimize-result-card {
+  background: hsl(var(--card)); border: 1px solid hsl(var(--border));
+  border-radius: var(--radius); padding: 1.5rem;
+  animation: fade-in .3s ease-out both;
+}
+.optimize-result-header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
+.optimize-result-icon {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: hsl(var(--success) / .12); color: hsl(var(--success));
+}
+.optimize-result-title { font-size: 1rem; font-weight: 700; }
+.optimize-result-sub { font-size: .78rem; color: hsl(var(--muted-foreground)); margin-top: 2px; }
+.optimize-result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.optimize-stat {
+  background: hsl(var(--muted) / .5); border-radius: calc(var(--radius) - 2px);
+  padding: .85rem .75rem; text-align: center;
+}
+.optimize-stat-num { font-size: 1.25rem; font-weight: 700; color: hsl(var(--primary)); }
+.optimize-stat-label { font-size: .7rem; color: hsl(var(--muted-foreground)); margin-top: .25rem; }
+
+/* ====== 系统建议卡片（仪表盘待优化提醒） ====== */
+.suggestions-card { padding: 1.25rem 1.5rem; }
+.suggestion-list { display: flex; flex-direction: column; gap: .65rem; margin-top: .75rem; }
+.suggestion-item {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .7rem .85rem; border-radius: calc(var(--radius) - 2px);
+  background: hsl(var(--muted) / .4); border: 1px solid hsl(var(--border));
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.suggestion-item:hover { background: hsl(var(--accent)); border-color: hsl(var(--primary) / .3); }
+.suggestion-icon {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  display: grid; place-items: center;
+}
+.suggestion-icon.warning { background: hsl(var(--warning) / .12); color: hsl(var(--warning)); }
+.suggestion-icon.destructive { background: hsl(var(--destructive) / .12); color: hsl(var(--destructive)); }
+.suggestion-icon.info { background: hsl(var(--info) / .12); color: hsl(var(--info)); }
+.suggestion-content { flex: 1; min-width: 0; }
+.suggestion-title { font-size: .85rem; font-weight: 600; }
+.suggestion-desc { font-size: .75rem; color: hsl(var(--muted-foreground)); margin-top: 2px; }
+.suggestion-action { flex-shrink: 0; }
+
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }

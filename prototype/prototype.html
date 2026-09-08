@@ -272,6 +272,35 @@
           </div>
         </div>
 
+        <!-- 系统健康评分（首屏核心概览） -->
+        <div class="health-score-card">
+          <div class="score-ring-wrap">
+            <svg width="88" height="88" viewBox="0 0 88 88">
+              <circle class="score-ring-bg" cx="44" cy="44" r="38"></circle>
+              <circle class="score-ring-fill" cx="44" cy="44" r="38"
+                stroke-dasharray="238.76" stroke-dashoffset="66.85" id="scoreRingFill"></circle>
+            </svg>
+            <div class="score-ring-text">
+              <span class="num" id="scoreNum">72</span>
+              <span class="unit">健康分</span>
+            </div>
+          </div>
+          <div class="health-info">
+            <div class="health-status"><span class="status-dot"></span><span id="healthStatusText">良好，有 2 项待优化</span></div>
+            <div class="health-desc">系统整体运行稳定，磁盘空间偏紧、启动项较多，建议优先处理以提升响应速度。</div>
+            <div class="health-meta">
+              <span class="health-meta-item">CPU <b id="healthCpuVal">45%</b></span>
+              <span class="health-meta-item">内存 <b>78%</b></span>
+              <span class="health-meta-item">磁盘 <b>89%</b></span>
+              <span class="health-meta-item">启动时间 <b>42 秒</b></span>
+            </div>
+          </div>
+          <div class="health-cta">
+            <button class="btn btn-primary btn-sm focus-ring" onclick="showScreen('optimize'); setTimeout(()=>optimizeApplyAll(),300)"><i data-lucide="zap" style="width:14px;height:14px;"></i>立即优化</button>
+            <button class="btn btn-ghost btn-sm focus-ring" onclick="toast('已生成系统健康报告（演示）')"><i data-lucide="file-text" style="width:13px;height:13px;"></i>导出报告</button>
+          </div>
+        </div>
+
         <!-- metrics -->
         <div id="dashboard-metrics-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <!-- CPU（正常态：中性品牌色，无强语义色） -->
@@ -421,6 +450,40 @@
               </div>
             </div>
             <div class="h-64"><canvas id="dashboardLineChart" role="img" aria-label="CPU 与内存性能趋势折线图"></canvas></div>
+          </div>
+        </div>
+
+        <!-- 系统建议（待优化提醒） -->
+        <div class="card suggestions-card">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-sm flex items-center gap-2"><span class="section-bar"></span><i data-lucide="lightbulb" style="width:16px;height:16px;color:hsl(var(--primary));"></i>系统建议</h3>
+            <span class="text-xs text-muted-foreground">3 项可优化</span>
+          </div>
+          <div class="suggestion-list">
+            <div class="suggestion-item">
+              <div class="suggestion-icon destructive"><i data-lucide="hard-drive" style="width:16px;height:16px;"></i></div>
+              <div class="suggestion-content">
+                <div class="suggestion-title">C 盘空间不足（89%）</div>
+                <div class="suggestion-desc">剩余 55 GB，建议清理临时文件与系统缓存，预计可释放 3.1 GB</div>
+              </div>
+              <div class="suggestion-action"><button class="btn btn-outline btn-sm focus-ring" onclick="showScreen('disk')">去清理</button></div>
+            </div>
+            <div class="suggestion-item">
+              <div class="suggestion-icon warning"><i data-lucide="rocket" style="width:16px;height:16px;"></i></div>
+              <div class="suggestion-content">
+                <div class="suggestion-title">启动项过多（18 项）</div>
+                <div class="suggestion-desc">建议禁用 5 项非必要启动项，可将开机时间从 42 秒缩短至约 28 秒</div>
+              </div>
+              <div class="suggestion-action"><button class="btn btn-outline btn-sm focus-ring" onclick="showScreen('startup')">去管理</button></div>
+            </div>
+            <div class="suggestion-item">
+              <div class="suggestion-icon info"><i data-lucide="memory-stick" style="width:16px;height:16px;"></i></div>
+              <div class="suggestion-content">
+                <div class="suggestion-title">内存占用偏高（78%）</div>
+                <div class="suggestion-desc">后台有 3 个高内存进程，建议清理或结束，预计可释放 1.4 GB</div>
+              </div>
+              <div class="suggestion-action"><button class="btn btn-outline btn-sm focus-ring" onclick="toast('内存清理已完成，释放 1.42 GB')">一键清理</button></div>
+            </div>
           </div>
         </div>
 
@@ -773,6 +836,35 @@
             <p class="text-sm text-muted-foreground mt-1">针对启动速度、响应、视觉效果、服务进行集中优化。</p>
           </div>
           <button class="btn btn-primary btn-sm focus-ring" onclick="optimizeApplyAll()"><i data-lucide="zap" style="width:14px;height:14px;"></i>一键应用推荐</button>
+        </div>
+
+        <!-- 优化结果汇总（默认隐藏，优化完成后显示） -->
+        <div id="optimizeResultCard" class="optimize-result-card" style="display:none;">
+          <div class="optimize-result-header">
+            <div class="optimize-result-icon"><i data-lucide="check-circle-2" style="width:20px;height:20px;"></i></div>
+            <div>
+              <div class="optimize-result-title">优化完成</div>
+              <div class="optimize-result-sub">共应用 6 项推荐优化，系统健康分已提升</div>
+            </div>
+          </div>
+          <div class="optimize-result-stats">
+            <div class="optimize-stat">
+              <div class="optimize-stat-num" id="resultScoreGain">+18</div>
+              <div class="optimize-stat-label">健康分提升</div>
+            </div>
+            <div class="optimize-stat">
+              <div class="optimize-stat-num" id="resultSpaceGain">2.8 GB</div>
+              <div class="optimize-stat-label">释放空间</div>
+            </div>
+            <div class="optimize-stat">
+              <div class="optimize-stat-num" id="resultBootGain">-14s</div>
+              <div class="optimize-stat-label">开机时间缩短</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-4">
+            <span class="text-xs text-muted-foreground">优化项：启动项禁用 5 个 · 服务优化 2 项 · 缓存清理 1 项 · 视觉效果调整 1 项</span>
+            <button class="btn btn-ghost btn-sm focus-ring" onclick="document.getElementById('optimizeResultCard').style.display='none'"><i data-lucide="x" style="width:13px;height:13px;"></i>关闭</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="optimizeCards"></div>
@@ -1178,6 +1270,24 @@
         <div class="flex justify-end gap-2 mt-6">
           <button class="btn btn-outline focus-ring" id="confirmCancel">取消</button>
           <button class="btn btn-destructive focus-ring" id="confirmOk">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 一键优化进度覆盖层 -->
+    <div class="optimize-progress-overlay" id="optimizeProgressOverlay" role="dialog" aria-modal="true" aria-label="系统优化进度">
+      <div class="optimize-progress-panel">
+        <div class="optimize-progress-title" id="optimizeProgressTitle">正在优化系统…</div>
+        <div class="optimize-progress-sub" id="optimizeProgressSub">请稍候，正在应用推荐优化项</div>
+        <div class="optimize-steps" id="optimizeSteps">
+          <div class="optimize-step" data-step="0"><div class="optimize-step-icon"><i data-lucide="search" style="width:12px;height:12px;"></i></div><span>扫描系统状态</span></div>
+          <div class="optimize-step" data-step="1"><div class="optimize-step-icon"><i data-lucide="trash-2" style="width:12px;height:12px;"></i></div><span>清理临时文件与缓存</span></div>
+          <div class="optimize-step" data-step="2"><div class="optimize-step-icon"><i data-lucide="rocket" style="width:12px;height:12px;"></i></div><span>优化启动项与服务</span></div>
+          <div class="optimize-step" data-step="3"><div class="optimize-step-icon"><i data-lucide="sliders" style="width:12px;height:12px;"></i></div><span>调整系统视觉效果</span></div>
+          <div class="optimize-step" data-step="4"><div class="optimize-step-icon"><i data-lucide="check" style="width:12px;height:12px;"></i></div><span>完成优化并刷新状态</span></div>
+        </div>
+        <div class="optimize-progress-bar">
+          <div class="progress"><div class="progress-fill" id="optimizeProgressFill" style="width:0%;background:hsl(var(--primary));"></div></div>
         </div>
       </div>
     </div>

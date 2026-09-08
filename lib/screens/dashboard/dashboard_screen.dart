@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
 import 'package:sysmaster_pro/screens/dashboard/chart_grid.dart';
+import 'package:sysmaster_pro/screens/dashboard/dashboard_score_card.dart';
+import 'package:sysmaster_pro/screens/dashboard/dashboard_suggestions.dart';
 import 'package:sysmaster_pro/screens/dashboard/health_card.dart';
 import 'package:sysmaster_pro/screens/dashboard/metric_grid.dart';
 import 'package:sysmaster_pro/screens/dashboard/quick_actions.dart';
@@ -80,6 +82,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // 综合健康评分（首屏核心概览）
+            DashboardScoreCard(
+              pm: pm,
+              onOptimize: () => widget.onNavigate?.call('/system-optimization'),
+            ),
+            const SizedBox(height: 24),
             const DashboardSectionTitle('系统概览'),
             const SizedBox(height: 16),
             DashboardMetricGrid(pm: pm),
@@ -87,6 +95,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const DashboardSectionTitle('快捷操作'),
             const SizedBox(height: 16),
             DashboardQuickActions(onNavigate: widget.onNavigate),
+            const SizedBox(height: 24),
+            // 系统建议（待优化提醒）
+            DashboardSuggestions(pm: pm, onNavigate: widget.onNavigate),
             const SizedBox(height: 24),
             const DashboardSectionTitle('性能趋势'),
             const SizedBox(height: 16),
