@@ -108,7 +108,7 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
       ('完成优化并刷新状态', Icons.check_circle_outline),
     ];
 
-    await showDialog(
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => _OptimizeProgressDialog(steps: steps),
@@ -463,14 +463,16 @@ class _OptimizeProgressDialogState extends State<_OptimizeProgressDialog> {
         _currentStep = i;
         _progress = (i + 0.5) / widget.steps.length;
       });
-      await Future.delayed(Duration(milliseconds: 600 + (i % 2) * 200));
+      await Future<void>.delayed(
+        Duration(milliseconds: 600 + (i % 2) * 200),
+      );
     }
     if (!mounted) return;
     setState(() {
       _currentStep = widget.steps.length;
       _progress = 1.0;
     });
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     if (mounted) Navigator.of(context).pop();
   }
 

@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.87] - 2026-09-08
+
+### 修复 (fix)
+- 修复 `system_optimization_screen.dart` 三处 `strict-inference` 类型推断失败（CI exit 1）：`showDialog` → `showDialog<void>`，两处 `Future.delayed` → `Future<void>.delayed`
+
 ## [1.8.86] - 2026-09-03
 
 ### 文档 (docs)
