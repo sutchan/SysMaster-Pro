@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.102] - 2026-09-09
+
+### 重构 (refactor)
+- P2 大文件拆分（启动项管理器）：`startup_manager.dart` 464 行瘦壳为 42 行。共享日志与路径索引下沉到 `StartupManagerBase`；`StartupManager` 组合三个 `part` mixin 分片（共享同一 library）：`startup_manager_lifecycle_mixin.dart`（初始化/关闭）、`startup_manager_query_mixin.dart`（列表采集+影响分析+开机时间统计）、`startup_manager_action_mixin.dart`（启用/禁用/删除/新增）。三个分析模型迁至 `startup_manager_models.dart` 并由壳库 `export`（保外部类型可见），`implements StartupManagerPort` 与单例工厂原样保留，行为不变
+
 ## [1.8.101] - 2026-09-09
 
 ### 重构 (refactor)
