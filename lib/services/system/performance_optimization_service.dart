@@ -193,7 +193,7 @@ class PerformanceOptimizationService
       double diskUsage = await _getDiskUsage();
 
       // 4. 获取网络速度
-      NetworkSpeed networkSpeed = await _getNetworkSpeed();
+      OptimizationNetworkSpeed networkSpeed = await _getNetworkSpeed();
 
       return PerformanceStatistics(
         cpuUsage: cpuUsage,
@@ -214,7 +214,7 @@ class PerformanceOptimizationService
         cpuUsage: 0.0,
         memoryUsage: MemoryUsage(total: 0, used: 0, available: 0),
         diskUsage: 0.0,
-        networkSpeed: NetworkSpeed(upload: 0, download: 0),
+        networkSpeed: OptimizationNetworkSpeed(upload: 0, download: 0),
         timestamp: DateTime.now(),
       );
     }
@@ -363,10 +363,10 @@ class PerformanceOptimizationService
   }
 
   // 获取网络速度
-  Future<NetworkSpeed> _getNetworkSpeed() async {
+  Future<OptimizationNetworkSpeed> _getNetworkSpeed() async {
     try {
       // 简化实现，实际应用中需要更复杂的网络速度测试
-      return NetworkSpeed(upload: 0, download: 0);
+      return OptimizationOptimizationNetworkSpeed(upload: 0, download: 0);
     } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get network speed: $e',
@@ -374,7 +374,7 @@ class PerformanceOptimizationService
         st,
       );
 
-      return NetworkSpeed(upload: 0, download: 0);
+      return OptimizationOptimizationNetworkSpeed(upload: 0, download: 0);
     }
   }
 
@@ -614,7 +614,7 @@ class PerformanceStatistics {
   final double cpuUsage; // CPU使用率百分比
   final MemoryUsage memoryUsage; // 内存使用情况
   final double diskUsage; // 磁盘使用率百分比
-  final NetworkSpeed networkSpeed; // 网络速度
+  final OptimizationNetworkSpeed networkSpeed; // 网络速度
   final DateTime timestamp; // 统计时间
 
   PerformanceStatistics({
@@ -653,15 +653,15 @@ class MemoryUsage {
 }
 
 // 网络速度类
-class NetworkSpeed {
+class OptimizationNetworkSpeed {
   final int upload; // 上传速度（字节/秒）
   final int download; // 下载速度（字节/秒）
 
-  NetworkSpeed({required this.upload, required this.download});
+  OptimizationNetworkSpeed({required this.upload, required this.download});
 
   @override
   String toString() {
-    return 'NetworkSpeed{upload: $upload B/s, download: $download B/s}';
+    return 'OptimizationNetworkSpeed{upload: $upload B/s, download: $download B/s}';
   }
 }
 
@@ -716,6 +716,4 @@ abstract class PerformanceOptimizationServicePort {
   Future<void> initialize();
   Future<PerformanceStatistics> getPerformanceStatistics();
   Future<MemoryCleanupResult> cleanupMemory();
-  Future<SystemOptimizationResult> optimizeSystem();
-  Future<void> close();
-}
+  Future<SystemOptimizationResult> optimizeSys

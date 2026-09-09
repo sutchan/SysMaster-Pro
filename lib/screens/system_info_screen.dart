@@ -16,7 +16,7 @@ class _SystemInfoSnapshot {
   final MemoryInfo memory;
   final List<GpuInfo> gpus;
   final List<SystemDiskInfo> disks;
-  final List<NetworkAdapter> adapters;
+  final List<SystemNetworkAdapter> adapters;
   final SystemHealthStatus health;
 
   const _SystemInfoSnapshot({
@@ -60,7 +60,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
         memory: r[3] as MemoryInfo,
         gpus: r[4] as List<GpuInfo>,
         disks: r[5] as List<SystemDiskInfo>,
-        adapters: r[6] as List<NetworkAdapter>,
+        adapters: r[6] as List<SystemNetworkAdapter>,
         health: r[7] as SystemHealthStatus,
       ),
     );

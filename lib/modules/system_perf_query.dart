@@ -94,9 +94,9 @@ Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
 }
 
 // 获取网络速度（简化实现）
-Future<NetworkSpeed> fetchNetworkSpeed(LogManagerErrorSink logError) async {
+Future<SystemNetworkSpeed> fetchNetworkSpeed(LogManagerErrorSink logError) async {
   try {
-    return NetworkSpeed(
+    return SystemNetworkSpeed(
       uploadSpeed: 0,
       downloadSpeed: 0,
       uploadTotal: 0,
@@ -104,7 +104,7 @@ Future<NetworkSpeed> fetchNetworkSpeed(LogManagerErrorSink logError) async {
     );
   } on Object catch (e) {
     await logError('Failed to get network speed: $e', 'SystemInfoMonitor');
-    return NetworkSpeed(
+    return SystemNetworkSpeed(
       uploadSpeed: 0,
       downloadSpeed: 0,
       uploadTotal: 0,

@@ -1,18 +1,18 @@
 // 网络监控基础枚举与模型（从 network_monitor.dart 抽离）。
-// 注意：本文件 NetworkSpeed/NetworkConnection/NetworkAdapter 与 system_info_system.dart
+// 注意：本文件 MonitorNetworkSpeed/NetworkConnection/MonitorNetworkAdapter 与 system_info_system.dart
 // 中同名类定义不同，分属不同模块域（前者为 network 监控域，后者为 system_info 域）。
 enum TimeRange { today, thisWeek, thisMonth }
 
 enum ScanType { fast, full, custom }
 
 // 网络速度类型
-class NetworkSpeed {
+class MonitorNetworkSpeed {
   final double uploadSpeed;
   final double downloadSpeed;
   final DateTime timestamp;
   final String interfaceName;
 
-  NetworkSpeed({
+  MonitorNetworkSpeed({
     required this.uploadSpeed,
     required this.downloadSpeed,
     required this.timestamp,
@@ -71,7 +71,7 @@ class NetworkConnection {
 }
 
 // 网络适配器信息
-class NetworkAdapter {
+class MonitorNetworkAdapter {
   final String id;
   final String name;
   final String description;
@@ -85,7 +85,7 @@ class NetworkAdapter {
   final int speed;
   final String type;
 
-  NetworkAdapter({
+  MonitorNetworkAdapter({
     required this.id,
     required this.name,
     required this.description,

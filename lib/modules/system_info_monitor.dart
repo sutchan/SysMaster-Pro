@@ -79,7 +79,7 @@ class SystemInfoMonitor {
   Future<MotherboardInfo> getMotherboardInfo() =>
       fetchMotherboardInfo(_logManager.logError);
   Future<List<GpuInfo>> getGpusInfo() => fetchGpusInfo(_logManager.logError);
-  Future<List<NetworkAdapter>> getNetworkAdapters() =>
+  Future<List<SystemNetworkAdapter>> getNetworkAdapters() =>
       fetchNetworkAdapters(_logManager.logError);
   Future<OsInfo> getOsInfo() => fetchOsInfo(_logManager.logError);
   Future<List<InstalledProgram>> getInstalledPrograms() =>
@@ -90,7 +90,7 @@ class SystemInfoMonitor {
   Future<double> getMemoryUsage() => fetchMemoryUsage(_logManager.logError);
   Future<Map<String, double>> getDiskUsage() =>
       fetchDiskUsage(_logManager.logError);
-  Future<NetworkSpeed> getNetworkSpeed() =>
+  Future<SystemNetworkSpeed> getNetworkSpeed() =>
       fetchNetworkSpeed(_logManager.logError);
   Future<double> getCpuTemperature() =>
       fetchCpuTemperature(_logManager.logError);

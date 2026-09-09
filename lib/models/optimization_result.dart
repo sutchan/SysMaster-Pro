@@ -144,7 +144,7 @@ class ServiceItem {
 }
 
 // 网络适配器模型
-class NetworkAdapter {
+class OptimizationNetworkAdapter {
   final String name;
   final String description;
   final bool isEnabled;
@@ -152,7 +152,7 @@ class NetworkAdapter {
   final String macAddress;
   final int speed;
 
-  NetworkAdapter({
+  OptimizationNetworkAdapter({
     required this.name,
     required this.description,
     required this.isEnabled,
@@ -161,8 +161,8 @@ class NetworkAdapter {
     required this.speed,
   });
 
-  factory NetworkAdapter.fromJson(Map<String, dynamic> json) {
-    return NetworkAdapter(
+  factory OptimizationNetworkAdapter.fromJson(Map<String, dynamic> json) {
+    return OptimizationNetworkAdapter(
       name: json['name'] as String,
       description: json['description'] as String,
       isEnabled: json['isEnabled'] as bool,
@@ -192,7 +192,7 @@ class NetworkInfo {
   final double uploadSpeed;
   final int latency;
   final int score;
-  final List<NetworkAdapter> adapters;
+  final List<OptimizationNetworkAdapter> adapters;
 
   NetworkInfo({
     required this.isConnected,
@@ -215,7 +215,7 @@ class NetworkInfo {
       adapters: (json['adapters'] as List)
           .map(
             (adapter) =>
-                NetworkAdapter.fromJson(adapter as Map<String, dynamic>),
+                OptimizationNetworkAdapter.fromJson(adapter as Map<String, dynamic>),
           )
           .toList(),
     );

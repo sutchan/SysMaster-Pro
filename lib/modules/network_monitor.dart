@@ -15,10 +15,10 @@ class NetworkMonitorService {
   // 日志管理器实例
   final LogManager _logManager = LogManager();
   // 私有变量
-  final List<StreamController<NetworkSpeed>> _speedControllers = [];
+  final List<StreamController<MonitorNetworkSpeed>> _speedControllers = [];
   Timer? _speedTimer;
   // 获取网络速度
-  Future<NetworkSpeed> getNetworkSpeed() async {
+  Future<MonitorNetworkSpeed> getNetworkSpeed() async {
     try {
       // 使用PowerShell获取网络适配器信息和流量
       final result = await CommandExecutor.run(
@@ -42,7 +42,7 @@ class NetworkMonitorService {
       final json = jsonDecode(result.stdout);
       if (json is List && json.isNotEmpty) {
         final adapter = json[0];
-        return NetworkSpeed(
+        return MonitorNetworkSpeed(
           uploadSpeed: (adapter['SentBytes'] as num? ?? 0).toDouble(),
           downloadSpeed: (adapter['ReceivedBytes'] as num? ?? 0).toDouble(),
           timestamp: DateTime.now(),
@@ -50,7 +50,7 @@ class NetworkMonitorService {
         );
       }
       // 返回默认值
-      return NetworkSpeed(
+      return MonitorNetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
         timestamp: DateTime.now(),
@@ -61,7 +61,7 @@ class NetworkMonitorService {
         'Error getting network speed: $e',
         'NetworkMonitorService',
       );
-      return NetworkSpeed(
+      return MonitorNetworkSpeed(
         uploadSpeed: 0,
         downloadSpeed: 0,
         timestamp: DateTime.now(),
@@ -267,7 +267,7 @@ class NetworkMonitorService {
   }
 
   // 获取网络适配器列表
-  Future<List<NetworkAdapter>> getNetworkAdapters() async {
+  Future<List<MonitorNetworkAdapter>> getNetworkAdapters() async {
     try {
       // 使用PowerShell获取网络适配器信息
       final result = await CommandExecutor.run(
@@ -289,7 +289,7 @@ class NetworkMonitorService {
         );
       }
       final json = jsonDecode(result.stdout);
-      final adapters = <NetworkAdapter>[];
+      final adapters = <MonitorNetworkAdapter>[];
       if (json is List) {
         for (final adapter in json) {
           // 获取IP地址和DNS服务器
@@ -325,7 +325,7 @@ class NetworkMonitorService {
             }
           }
           adapters.add(
-            NetworkAdapter(
+            MonitorNetworkAdapter(
               id: (adapter['Name'] as String?) ?? '',
               name: (adapter['Name'] as String?) ?? '',
               description: (adapter['InterfaceDescription'] as String?) ?? '',
@@ -597,8 +597,8 @@ class NetworkMonitorService {
   }
 
   // 开始实时网络速度监控
-  Stream<NetworkSpeed> startSpeedMonitoring() {
-    final controller = StreamController<NetworkSpeed>();
+  Stream<MonitorNetworkSpeed> startSpeedMonitoring() {
+    final controller = StreamController<MonitorNetworkSpeed>();
     _speedControllers.add(controller);
     // 如果定时器未启动，则启动（用 ??= 避免重复调用时旧 timer 泄漏 + 子进程翻倍）
     _speedTimer ??= Timer.periodic(const Duration(seconds: 1), (timer) async {
@@ -611,7 +611,7 @@ class NetworkMonitorService {
   }
 
   // 停止实时网络速度监控
-  void stopSpeedMonitoring(Stream<NetworkSpeed> stream) {
+  void stopSpeedMonitoring(Stream<MonitorNetworkSpeed> stream) {
     // 移除并关闭对应控制器，避免 StreamController 资源泄漏
     _speedControllers.removeWhere((controller) {
       final isMatch = controller.stream == stream;

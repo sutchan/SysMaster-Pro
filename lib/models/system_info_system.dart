@@ -1,5 +1,5 @@
 // 系统概览/软件/网络/健康等模型（从 system_info.dart 抽离）。
-// 此处的 NetworkAdapter/NetworkSpeed 为 system_info 域定义，与 network 监控域模型同名类不同。
+// 此处的 SystemNetworkAdapter/SystemNetworkSpeed 为 system_info 域定义，与 network 监控域模型同名类不同（已重命名以消除跨文件重名）。
 
 // 系统概览信息
 class SystemOverview {
@@ -30,7 +30,7 @@ class SystemOverview {
 }
 
 // 网络适配器信息（system_info 域）
-class NetworkAdapter {
+class SystemNetworkAdapter {
   final String name;
   final String manufacturer;
   final String interfaceType;
@@ -40,7 +40,7 @@ class NetworkAdapter {
   final int speed;
   final String driverVersion;
 
-  NetworkAdapter({
+  SystemNetworkAdapter({
     required this.name,
     required this.manufacturer,
     required this.interfaceType,
@@ -53,7 +53,7 @@ class NetworkAdapter {
 
   @override
   String toString() {
-    return 'NetworkAdapter{name: $name, ipAddress: $ipAddress, macAddress: $macAddress, status: $status}';
+    return 'SystemNetworkAdapter{name: $name, ipAddress: $ipAddress, macAddress: $macAddress, status: $status}';
   }
 }
 
@@ -140,7 +140,7 @@ class SystemMonitorData {
   final double cpuUsage;
   final double memoryUsage;
   final Map<String, double> diskUsage;
-  final NetworkSpeed networkSpeed;
+  final SystemNetworkSpeed networkSpeed;
   final double cpuTemperature;
   final DateTime timestamp;
 
@@ -160,13 +160,13 @@ class SystemMonitorData {
 }
 
 // 网络速度信息（system_info 域）
-class NetworkSpeed {
+class SystemNetworkSpeed {
   final int uploadSpeed;
   final int downloadSpeed;
   final int uploadTotal;
   final int downloadTotal;
 
-  NetworkSpeed({
+  SystemNetworkSpeed({
     required this.uploadSpeed,
     required this.downloadSpeed,
     required this.uploadTotal,
@@ -175,7 +175,7 @@ class NetworkSpeed {
 
   @override
   String toString() {
-    return 'NetworkSpeed{uploadSpeed: $uploadSpeed, downloadSpeed: $downloadSpeed}';
+    return 'SystemNetworkSpeed{uploadSpeed: $uploadSpeed, downloadSpeed: $downloadSpeed}';
   }
 }
 

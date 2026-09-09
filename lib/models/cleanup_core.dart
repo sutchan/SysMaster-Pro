@@ -67,15 +67,16 @@ class CleanupResult {
       'CleanupResult{fileCount: $fileCount, freedSpace: $freedSpace, duration: $duration}';
 }
 
-// 清理历史记录类
-class CleanupHistory {
+// 清理历史记录类（注意：与 models/cleanup_history.dart 的 CleanupHistory 同名不同义，
+// 本类仅描述单次清理的结果快照，故重命名为 JunkCleanupRecord 以消除跨文件歧义）
+class JunkCleanupRecord {
   final String id;
   final DateTime timestamp;
   final CleanupResult result;
   final String mode;
   final bool isManual;
 
-  CleanupHistory({
+  JunkCleanupRecord({
     required this.id,
     required this.timestamp,
     required this.result,
@@ -85,7 +86,7 @@ class CleanupHistory {
 
   @override
   String toString() =>
-      'CleanupHistory{id: $id, timestamp: $timestamp, result: $result}';
+      'JunkCleanupRecord{id: $id, timestamp: $timestamp, result: $result}';
 }
 
 // 注册表清理结果类

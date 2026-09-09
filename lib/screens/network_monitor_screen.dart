@@ -15,7 +15,7 @@ class NetworkMonitorScreen extends StatefulWidget {
 
 class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
   final NetworkMonitorService _service = NetworkMonitorService();
-  NetworkSpeed? _speed;
+  MonitorNetworkSpeed? _speed;
   NetworkTraffic? _traffic;
   List<NetworkConnection> _connections = [];
   bool _loading = false;
@@ -40,7 +40,7 @@ class _NetworkMonitorScreenState extends State<NetworkMonitorScreen> {
       ]);
       if (mounted) {
         setState(() {
-          _speed = results[0] as NetworkSpeed;
+          _speed = results[0] as MonitorNetworkSpeed;
           _traffic = results[1] as NetworkTraffic;
           _connections = results[2] as List<NetworkConnection>;
           _loading = false;

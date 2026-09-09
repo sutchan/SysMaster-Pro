@@ -107,7 +107,7 @@ class NetworkDiagnosticReport {
   final NetworkDiagnosticResult diagnosticResult;
   final ConfigCheckResult configCheckResult;
   final List<NetworkConnection> connections;
-  final List<NetworkAdapter> adapters;
+  final List<MonitorNetworkAdapter> adapters;
   final List<PortInfo> openPorts;
   final String summary;
   final List<String> recommendations;

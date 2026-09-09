@@ -249,7 +249,7 @@ class SystemInfoDiskCard extends StatelessWidget {
 }
 
 class SystemInfoNetworkCard extends StatelessWidget {
-  final List<NetworkAdapter> adapters;
+  final List<SystemNetworkAdapter> adapters;
   const SystemInfoNetworkCard({super.key, required this.adapters});
 
   @override

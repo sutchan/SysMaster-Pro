@@ -159,11 +159,11 @@ Future<List<GpuInfo>> fetchGpusInfo(LogManagerErrorSink logError) async {
 }
 
 // 获取网络适配器信息列表
-Future<List<NetworkAdapter>> fetchNetworkAdapters(
+Future<List<SystemNetworkAdapter>> fetchNetworkAdapters(
   LogManagerErrorSink logError,
 ) async {
   try {
-    final adapters = <NetworkAdapter>[];
+    final adapters = <SystemNetworkAdapter>[];
     final adapterResult = await CommandExecutor.run('wmic', [
       'nic',
       'get',
@@ -189,7 +189,7 @@ Future<List<NetworkAdapter>> fetchNetworkAdapters(
             currentAdapter['NetConnectionID'] ?? '',
           );
           adapters.add(
-            NetworkAdapter(
+            SystemNetworkAdapter(
               name: currentAdapter['Name'] ?? 'Unknown',
               manufacturer: currentAdapter['Manufacturer'] ?? 'Unknown',
               interfaceType: 'Ethernet',
