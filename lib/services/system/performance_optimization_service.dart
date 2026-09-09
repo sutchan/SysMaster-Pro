@@ -15,12 +15,16 @@ part 'performance_optimization_system_mixin.dart';
 
 /// 性能优化共享基础：日志管理器与系统优化器。
 /// mixin 分片通过 `on PerformanceOptimizationServiceBase` 访问这些私有成员。
-class PerformanceOptimizationServiceBase {
+abstract class PerformanceOptimizationServiceBase {
   // 日志管理器实例
   final LogManager _logManager = LogManager();
 
   // 系统优化器实例
   final SystemOptimizer _systemOptimizer = SystemOptimizer();
+
+  /// 获取内存使用情况（由 PerformanceOptimizationStatsMixin 实现，
+  /// 供 Stats 与 System 分片共享）
+  Future<MemoryUsage> _getMemoryUsage();
 }
 
 // 性能优化服务类（单例）

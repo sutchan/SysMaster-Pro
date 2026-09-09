@@ -20,14 +20,21 @@ part 'system_optimizer_startup_mixin.dart';
 part 'system_optimizer_suggest_mixin.dart';
 
 /// 系统优化器共享基础：日志管理器与各子模块实例。
-/// mixin 分片通过 `on SystemOptimizerBase` 访问这些私有成员。
-class SystemOptimizerBase {
+/// mixin 分片通过 `on SystemOptimizerBase` 访问这些私有成员；
+/// 跨分片调用的方法在此声明，由对应 mixin 实现。
+abstract class SystemOptimizerBase {
   // Log manager instance
   final LogManager _logManager = LogManager();
   // Other module instances
   final StartupManager _startupManager = StartupManager();
   final MemoryCleanupService _memoryCleaner = MemoryCleanupService();
   final SystemCleaner _systemCleaner = SystemCleaner(LogManager());
+
+  /// 优化启动项（由 SystemOptimizerStartupMixin 实现）
+  Future<OptimizationResult> _optimizeStartupItems();
+
+  /// 调整视觉效果（由 SystemOptimizerVisualMixin 实现）
+  Future<OptimizationResult> _adjustVisualEffects();
 }
 
 // System optimizer service class（单例）

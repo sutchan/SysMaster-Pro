@@ -11,11 +11,14 @@ import 'package:sysmaster_pro/services/service_ports.dart';
 part 'process_manager_listing_mixin.dart';
 part 'process_manager_operation_mixin.dart';
 
-/// 进程管理共享基础：命令执行超时时间。
-/// mixin 分片通过 `on ProcessManagerServiceBase` 访问这些私有成员。
-class ProcessManagerServiceBase {
-  /// 命令执行超时时间
-  static const Duration _commandTimeout = Duration(seconds: 10);
+/// 进程管理共享基础：命令执行超时时间与跨分片方法声明。
+/// mixin 分片通过 `on ProcessManagerServiceBase` 访问这些成员。
+abstract class ProcessManagerServiceBase {
+  /// 命令执行超时时间（实例常量，mixin 通过 `on` 约束访问）
+  final Duration _commandTimeout = const Duration(seconds: 10);
+
+  /// 获取进程列表（由 ProcessManagerListingMixin 实现）
+  Future<List<ProcessInfo>> getProcesses();
 }
 
 /// 进程管理服务类，使用单例模式。

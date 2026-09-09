@@ -28,7 +28,8 @@ class CDriveCleanerServiceBase {
   final CDriveCleaner _cleaner = CDriveCleaner(LogManager());
 
   /// 允许清理的目录列表（SEC-006，已收紧范围：仅允许 Temp/回收站/浏览器缓存等临时目录）
-  static const List<String> _allowedCleanDirs = [
+  /// 实例常量：mixin 分片通过 `on` 约束访问
+  final List<String> _allowedCleanDirs = const [
     r'C:\Windows\Temp',
     r'C:\Users\Default\AppData\Local\Temp',
     r'C:\$Recycle.Bin',

@@ -16,6 +16,9 @@ part 'memory_cleanup_strategy_mixin.dart';
 part 'memory_cleanup_operation_mixin.dart';
 part 'memory_cleanup_reclaim_mixin.dart';
 
+/// 命令执行超时时间（库级常量，part 分片直接可见）。
+const Duration _commandTimeout = Duration(seconds: 15);
+
 // 内存清理服务（单例）
 class MemoryCleanupService
     with MemoryCleanupStrategyMixin,

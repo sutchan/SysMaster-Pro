@@ -79,7 +79,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _behavior(dynamic settings) => BehaviorSettings(
+  Widget _behavior(AppSettings settings) => BehaviorSettings(
     autoStart: settings.autoStart,
     realtimeMonitoring: settings.realtimeMonitoring,
     showPerformanceTips: settings.showPerformanceTips,
@@ -164,7 +164,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _advanced(dynamic settings) => AdvancedSettings(
+  Widget _advanced(AppSettings settings) => AdvancedSettings(
     enableDeveloperMode: settings.enableDeveloperMode,
     enableTelemetry: settings.enableTelemetry,
     enableBetaFeatures: settings.enableBetaFeatures,
