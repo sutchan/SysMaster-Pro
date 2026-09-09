@@ -366,7 +366,7 @@ class PerformanceOptimizationService
   Future<OptimizationNetworkSpeed> _getNetworkSpeed() async {
     try {
       // 简化实现，实际应用中需要更复杂的网络速度测试
-      return OptimizationOptimizationNetworkSpeed(upload: 0, download: 0);
+      return OptimizationNetworkSpeed(upload: 0, download: 0);
     } on Object catch (e, st) {
       await _logManager.logError(
         'Failed to get network speed: $e',
@@ -374,7 +374,7 @@ class PerformanceOptimizationService
         st,
       );
 
-      return OptimizationOptimizationNetworkSpeed(upload: 0, download: 0);
+      return OptimizationNetworkSpeed(upload: 0, download: 0);
     }
   }
 
@@ -716,4 +716,6 @@ abstract class PerformanceOptimizationServicePort {
   Future<void> initialize();
   Future<PerformanceStatistics> getPerformanceStatistics();
   Future<MemoryCleanupResult> cleanupMemory();
-  Future<SystemOptimizationResult> optimizeSys
+  Future<SystemOptimizationResult> optimizeSystem();
+  Future<void> close();
+}
