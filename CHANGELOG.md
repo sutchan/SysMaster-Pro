@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.92] - 2026-09-09
+
+### 重构 (refactor)
+- P1 大文件拆分（系统优化器）：`system_optimizer.dart` 620 行瘦壳为 `SystemOptimizer` 组合五个 `mixin` 分片（`part` 共享同一 library，私有成员可见）。共享日志与各子模块（`StartupManager`/`MemoryCleanupService`/`SystemCleaner`）下沉到 `SystemOptimizerBase`；生命周期、视觉效果、电源与系统保护、启动项、优化建议与综合执行分别落在 `system_optimizer_lifecycle/visual/power/startup/suggest_mixin.dart`。可复用的纯解析函数保留在 `system_optimizer_impl.dart` 原样被引用。单例工厂与全部公共方法原样保留，行为不变
+
 ## [1.8.91] - 2026-09-09
 
 ### 重构 (refactor)
