@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.101] - 2026-09-09
+
+### 重构 (refactor)
+- P2 大文件拆分（应用设置模型）：`app_settings.dart` 477 行瘦壳为 311 行。默认导航项工厂 `buildDefaultNavigationItems`、核心路由集合 `kCoreRoutesInSimpleMode`、分组标签 `kNavigationGroupLabels` 抽离至 `lib/models/navigation_defaults.dart`；`AppSettings.createDefaultNavigationItems` / `navigationGroupLabels` 静态接口改为委派并原样保留，外部调用点与测试无需改动，行为不变
+
 ## [1.8.100] - 2026-09-09
 
 ### 重构 (refactor)
