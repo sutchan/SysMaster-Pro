@@ -1,9 +1,9 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.72
+**文档版本**: 1.8.89
 **更新日期**: 2026-08-20
 **作者**: Sut
-**对应应用版本**: 1.8.72
+**对应应用版本**: 1.8.89
 
 ---
 
@@ -70,7 +70,23 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 | [设置模块](features/设置模块.md) | settings |
 | [界面模式模块](features/界面模式模块.md) | design-system（全局约束） |
 
-> 各模块权威规范见 `openspec/specs/<feature>/spec.md`。系统信息监控、磁盘空间分析、系统清理、计划任务、维护任务/结果等模块已于 v1.8.17 随对应孤儿代码一并移除。
+> 各模块权威规范见 `openspec/specs/<feature>/spec.md`（共 10 个已交付 feature + 3 个占位 spec，详见 [openspec/README](../openspec/README.md)）。
+
+#### 其他已接入导航的功能路由（暂无独立 feature 文档）
+
+以下模块已实现并作为真实导航路由接入应用（`lib/main.dart` 共 18 个路由），但暂未建立独立的 `docs/features/*.md` 与 `openspec/specs` 文档，其实现以代码与交互原型为准：
+
+| 路由 | 说明 |
+|------|------|
+| `/system-info` | 系统信息总览 |
+| `/disk-management` | 磁盘管理 |
+| `/c-drive-cleaner` | C 盘清理 |
+| `/performance-optimizer` | 性能优化器 |
+| `/cleanup-history` | 清理历史 |
+| `/scheduled-task` | 计划任务 |
+| `/maintenance-task` | 维护任务 |
+
+> 注：v1.8.17 曾将计划任务/维护任务等作为孤儿代码清理，后续版本已重新接入为真实导航路由（截至 v1.8.89 共 18 个），故上文"已移除"表述已不适用。
 
 ### 2.5 安装部署
 

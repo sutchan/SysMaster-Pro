@@ -1,9 +1,9 @@
 # SysMaster-Pro User Guide
 
-**Document Version**: 1.8.72
+**Document Version**: 1.8.89
 **Update Date**: 2026-08-19
 **Author**: Sut
-**Corresponding Application Version**: 1.8.72
+**Corresponding Application Version**: 1.8.89
 
 ## 1. Introduction
 
