@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.105] - 2026-09-09
+
+### 重构 (refactor)
+- P2 大文件拆分（系统清理优化器）：`system_cleaner_optimizer.dart` 445 行瘦壳为 133 行。共享日志、历史服务、UUID 与清理历史记录及描述/格式化助手驻留 `SystemCleanerOptimizerBase`；`SystemCleanerOptimizer` 组合两个 `part` mixin 分片：`system_cleaner_optimizer_clean_mixin.dart`（垃圾文件清理/回收站清空）与 `system_cleaner_optimizer_optimize_mixin.dart`（系统优化调度/磁盘分析/碎片整理/注册表扫描/服务与启动项优化），构造与公开方法行为不变。至此 P1 大文件拆分计划全部完成
+
 ## [1.8.104] - 2026-09-09
 
 ### 重构 (refactor)
