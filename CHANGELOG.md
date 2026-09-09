@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.93] - 2026-09-09
+
+### 重构 (refactor)
+- P1 大文件拆分（性能优化页面）：`performance_optimizer_screen.dart` 547 行瘦壳为组装式页面，六个区段抽离为独立只读组件置于 `lib/widgets/performance/`：`OptimizationStatusCard`（优化状态卡片）、`PerformanceStatsGrid`（实时统计网格+单个 `_StatCard`）、`PerformanceCharts`（监控图表+单个 `_LineChart`）、`OptimizationActions`（优化/内存清理/重置按钮，注入 Provider）、`OptimizationSuggestions`（建议列表+优先级图标/颜色工具函数）、`OptimizationResults`（最近优化结果）。组件均以 `const` 构造、纯展示不持有状态，页面 `build` 仅做组装，行为不变
+
 ## [1.8.92] - 2026-09-09
 
 ### 重构 (refactor)
