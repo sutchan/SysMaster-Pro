@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.98] - 2026-09-09
+
+### 重构 (refactor)
+- P2 大文件拆分（系统优化页面）：`system_optimization_screen.dart` 569 行瘦壳为 280 行，保留加载/错误态与逐项/一键优化编排，展示逻辑下沉到 `lib/widgets/system_optimization/`：`OptimizationSuggestionCard`（建议卡片+影响等级徽章）、`OptimizationResultCard`（一键优化结果汇总含健康分/空间/开机统计）、`OptimizeProgressDialog`（5 步进度对话框）。`OptimizeResultData` 模型保留于页面库，`const` 构造、回调注入，行为不变
+
 ## [1.8.97] - 2026-09-09
 
 ### 重构 (refactor)
