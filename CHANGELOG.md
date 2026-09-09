@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.91] - 2026-09-09
+
+### 重构 (refactor)
+- P1 大文件拆分（性能优化服务）：`performance_optimization_service.dart` 721 行瘦壳为 `PerformanceOptimizationService` 组合三个 `mixin` 分片（`part` 共享同一 library）+ 独立模型文件。5 个模型类（`PerformanceStatistics`/`MemoryUsage`/`OptimizationNetworkSpeed`/`MemoryCleanupResult`/`SystemOptimizationResult`）迁至 `performance_optimization_models.dart` 并 `export` 保持 Provider 可见；共享日志与系统优化器下沉到 `PerformanceOptimizationServiceBase`；生命周期、统计采集、系统优化分别落在 `performance_optimization_lifecycle/stats/system_mixin.dart`。单例工厂与全部公共方法原样保留，行为不变
+
 ## [1.8.90] - 2026-09-09
 
 ### 重构 (refactor)
