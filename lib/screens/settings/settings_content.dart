@@ -49,7 +49,7 @@ class SettingsContent extends StatelessWidget {
     };
   }
 
-  Widget _navigation(AppSettings settings) => NavigationSettings(
+  Widget _navigation(dynamic settings) => NavigationSettings(
     navigationItems: settings.navigationItems,
     onUpdateItem: (item) {
       controller.updateNavigationItem(item);
@@ -63,7 +63,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _appearance(AppSettings settings) => AppearanceSettings(
+  Widget _appearance(dynamic settings) => AppearanceSettings(
     themeMode: settings.themeMode,
     language: settings.language,
     uiMode: settings.uiMode,
@@ -79,7 +79,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _behavior(AppSettings settings) => BehaviorSettings(
+  Widget _behavior(dynamic settings) => BehaviorSettings(
     autoStart: settings.autoStart,
     realtimeMonitoring: settings.realtimeMonitoring,
     showPerformanceTips: settings.showPerformanceTips,
@@ -101,7 +101,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _performance(AppSettings settings) => PerformanceSettings(
+  Widget _performance(dynamic settings) => PerformanceSettings(
     monitoringFrequency: settings.monitoringFrequency,
     enableAutoOptimization: settings.enableAutoOptimization,
     autoOptimizationThreshold: settings.autoOptimizationThreshold,
@@ -121,7 +121,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _notifications(AppSettings settings) => NotificationSettings(
+  Widget _notifications(dynamic settings) => NotificationSettings(
     enableNotifications: settings.enableNotifications,
     enableSound: settings.enableSound,
     showToast: settings.showToast,
@@ -138,7 +138,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _logging(AppSettings settings) => LoggingSettings(
+  Widget _logging(dynamic settings) => LoggingSettings(
     enableLogging: settings.enableLogging,
     logLevel: settings.logLevel,
     maxLogSize: settings.maxLogSize,
@@ -164,7 +164,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _advanced(AppSettings settings) => AdvancedSettings(
+  Widget _advanced(dynamic settings) => AdvancedSettings(
     enableDeveloperMode: settings.enableDeveloperMode,
     enableTelemetry: settings.enableTelemetry,
     enableBetaFeatures: settings.enableBetaFeatures,

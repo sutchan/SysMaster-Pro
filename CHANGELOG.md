@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.90] - 2026-09-09
+
+### 重构 (refactor)
+- P1 大文件拆分（网络监控服务）：`network_monitor.dart` 656 行瘦壳为 `NetworkMonitorService` 组合四个 `mixin` 分片（`part` 共享同一 library，私有状态可见）。共享日志与实时监控字段/定时器下沉到新增 `NetworkMonitorBase`；`network_monitor_speed_mixin.dart`（速度/流量采集+实时监控+dispose）、`network_monitor_connection_mixin.dart`（连接/端口/关闭）、`network_monitor_adapter_mixin.dart`（适配器/启用禁用）、`network_monitor_scan_mixin.dart`（端口扫描/ping）。单例工厂与全部公共方法原样保留，行为不变
+
 ## [1.8.88] - 2026-09-08
 
 ### 清理 (chore)
