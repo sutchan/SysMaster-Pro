@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.94] - 2026-09-09
+
+### 重构 (refactor)
+- P1 大文件拆分（内存清理服务）：`memory_cleanup_service.dart` 523 行瘦壳为 30 行。`MemoryMonitorService`（223 行，纯监控职责，含 wmic/tasklist 采集与实时流）独立迁至 `memory_monitor_service.dart`；`MemoryCleanupService` 按职责拆为三个 `part` mixin 分片（共享同一 library）：`memory_cleanup_strategy_mixin.dart`（清理编排+轻/中/深三档策略+历史保存）、`memory_cleanup_operation_mixin.dart`（分页文件优化+磁盘碎片整理）、`memory_cleanup_reclaim_mixin.dart`（EmptyWorkingSet 真实回收+PowerShell 脚本+计划清理）。单例工厂与全部公共方法原样保留，行为不变
+
 ## [1.8.93] - 2026-09-09
 
 ### 重构 (refactor)
