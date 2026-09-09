@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.103] - 2026-09-09
+
+### 重构 (refactor)
+- P2 大文件拆分（系统清理扫描器）：`system_cleaner_scanners.dart` 454 行瘦壳为 134 行。共享日志与目录扫描助手 `_collectFiles`（支持后缀过滤、按天龄过滤、递归开关）下沉到 `SystemCleanerScannersBase`；`SystemCleanerScanners` 组合两个 `part` mixin 分片：`system_cleaner_scanners_system_mixin.dart`（Windows 临时文件/更新缓存/事件日志）与 `system_cleaner_scanners_user_mixin.dart`（缓存/日志/浏览器数据/下载缓存）。`scanJunkFilesByType` 分派集中在具体类，行为不变
+
 ## [1.8.102] - 2026-09-09
 
 ### 重构 (refactor)
