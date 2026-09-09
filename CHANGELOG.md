@@ -2,6 +2,15 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.100] - 2026-09-09
+
+### 重构 (refactor)
+- P2 大文件拆分（关于页面）：
+  - `about_screen.dart` 515 行瘦壳为 136 行，仅保留进入动画、检查更新交互与区块组装
+  - 新增 `lib/widgets/about/about_sections.dart`：`AboutAppIcon`/`AboutAppName`/`AboutVersionInfo`/`AboutTechStack`/`AboutFeatureOverview`/`AboutCopyright`/`AboutLinks`
+  - 新增 `lib/widgets/about/about_dialogs.dart`：隐私政策/服务条款/反馈对话框
+  - 明暗主题改由 `Theme.brightness` 推导（原取自 settingsProvider.themeMode，二者一致），行为不变
+
 ## [1.8.99] - 2026-09-09
 
 ### 重构 (refactor)
