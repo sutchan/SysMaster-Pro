@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.96] - 2026-09-09
+
+### 重构 (refactor)
+- P1 大文件拆分（C盘清理服务）：`c_drive_cleaner_service.dart` 525 行瘦壳为 51 行。共享日志、扫描/分析/清理子模块、允许清理目录白名单（SEC-006）与进度回调下沉到 `CDriveCleanerServiceBase`；`CDriveCleanerService` 组合三个 `part` mixin 分片（共享同一 library）：`c_drive_cleaner_lifecycle_mixin.dart`（初始化+进度回调+关闭）、`c_drive_cleaner_scan_mixin.dart`（冗余文件扫描+磁盘用量查询）、`c_drive_cleaner_clean_mixin.dart`（按选项清理+回收站+路径安全校验）。单例工厂与全部公共方法原样保留，行为不变
+
 ## [1.8.95] - 2026-09-09
 
 ### 重构 (refactor)
