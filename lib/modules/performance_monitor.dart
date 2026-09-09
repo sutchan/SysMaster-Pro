@@ -28,6 +28,9 @@ class PerformanceMonitor implements PerformanceMonitorPort {
   int _updateInterval = _defaultUpdateInterval;
   // Update timer
   Timer? _updateTimer;
+  // 重入锁：防止 Timer 周期叠加（上一周期未完成即启动下一周期，
+  // 导致 PowerShell 子进程雪崩，是闪退根因）
+  bool _updating = false;
   // Performance history
   final List<CpuPerformanceData> _cpuHistory = [];
   final List<MemoryPerformanceData> _memoryHistory = [];
@@ -68,6 +71,9 @@ class PerformanceMonitor implements PerformanceMonitorPort {
 
   // Update performance data
   Future<void> _updatePerformanceData() async {
+    // 上一周期未跑完则直接跳过本 tick，杜绝周期叠加
+    if (_updating) return;
+    _updating = true;
     try {
       // Update CPU data
       final cpuData = await fetchCpuPerformanceData(_logManager.logError);
@@ -106,6 +112,8 @@ class PerformanceMonitor implements PerformanceMonitorPort {
       } on Object catch (_) {
         // 忽略日志写入失败
       }
+    } finally {
+      _updating = false;
     }
   }
 

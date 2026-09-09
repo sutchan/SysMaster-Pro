@@ -600,8 +600,8 @@ class NetworkMonitorService {
   Stream<NetworkSpeed> startSpeedMonitoring() {
     final controller = StreamController<NetworkSpeed>();
     _speedControllers.add(controller);
-    // 如果定时器未启动，则启动
-    _speedTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
+    // 如果定时器未启动，则启动（用 ??= 避免重复调用时旧 timer 泄漏 + 子进程翻倍）
+    _speedTimer ??= Timer.periodic(const Duration(seconds: 1), (timer) async {
       final speed = await getNetworkSpeed();
       for (final controller in _speedControllers) {
         controller.add(speed);
