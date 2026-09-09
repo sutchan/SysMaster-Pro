@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.95] - 2026-09-09
+
+### 重构 (refactor)
+- P1 大文件拆分（进程管理页面）：`process_manager_screen.dart` 499 行瘦壳为 152 行，保留加载/错误/空态编排与终止交互，展示逻辑下沉到 `lib/widgets/process_manager/`：`ProcessStatsBar`（资源统计栏）、`ProcessToolbar`（搜索/排序/方向）、`ProcessTable`（进程表格+状态徽章/内存格式化）、`ProcessDetailPanel`/`ProcessDetailPlaceholder`/`ProcessDetailError`（详情与风险区）、`process_helpers.dart`（共享格式/文案函数）。均为 `const` 构造、通过数据与回调注入 Provider，行为不变
+
 ## [1.8.94] - 2026-09-09
 
 ### 重构 (refactor)

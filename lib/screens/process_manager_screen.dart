@@ -1,7 +1,13 @@
+// 进程管理页面（瘦壳）：保留交互编排，展示逻辑下沉到
+// lib/widgets/process_manager/ 下的各组件。
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/models/process_info.dart';
 import 'package:sysmaster_pro/providers/process_manager_provider.dart';
+import 'package:sysmaster_pro/widgets/process_manager/process_detail_panel.dart';
+import 'package:sysmaster_pro/widgets/process_manager/process_stats_bar.dart';
+import 'package:sysmaster_pro/widgets/process_manager/process_table.dart';
+import 'package:sysmaster_pro/widgets/process_manager/process_toolbar.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 class ProcessManagerScreen extends StatefulWidget {
@@ -30,37 +36,6 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  SysBadgeVariant _statusBadge(ProcessStatus s) {
-    switch (s) {
-      case ProcessStatus.running:
-        return SysBadgeVariant.success;
-      case ProcessStatus.suspended:
-        return SysBadgeVariant.info;
-      case ProcessStatus.notResponding:
-        return SysBadgeVariant.warning;
-      case ProcessStatus.terminated:
-        return SysBadgeVariant.destructive;
-    }
-  }
-
-  String _statusText(ProcessStatus s) {
-    switch (s) {
-      case ProcessStatus.running:
-        return '运行中';
-      case ProcessStatus.suspended:
-        return '已暂停';
-      case ProcessStatus.notResponding:
-        return '未响应';
-      case ProcessStatus.terminated:
-        return '已终止';
-    }
-  }
-
-  String _formatMemory(int bytes) {
-    final mb = bytes / (1024 * 1024);
-    return '${mb.toStringAsFixed(0)} MB';
   }
 
   Future<void> _confirmTerminate(ProcessInfo p) async {
@@ -92,7 +67,6 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<ProcessManagerProvider>(context);
-    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
       key: const Key('screen-process'),
@@ -118,114 +92,21 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
       ),
       body: Column(
         children: [
-          _buildStats(provider),
-          _buildToolbar(provider),
-          Expanded(child: _buildBody(provider, cs)),
+          ProcessStatsBar(stats: provider.resourceStats),
+          ProcessToolbar(
+            controller: _searchController,
+            sortType: provider.sortType,
+            isAscending: provider.isAscending,
+            onSearchChanged: provider.setSearchKeyword,
+            onSortChanged: provider.setSortType,
+          ),
+          Expanded(child: _buildBody(provider)),
         ],
       ),
     );
   }
 
-  Widget _buildStats(ProcessManagerProvider provider) {
-    final stats = provider.resourceStats;
-    final items = [
-      _Stat(
-        '总进程',
-        stats?.totalProcesses.toString() ?? '—',
-        Icons.list_alt,
-        SysMetricStatus.normal,
-      ),
-      _Stat(
-        '运行中',
-        stats?.runningProcesses.toString() ?? '—',
-        Icons.play_circle,
-        SysMetricStatus.normal,
-      ),
-      _Stat(
-        'CPU 合计',
-        '${(stats?.totalCpuUsage ?? 0).toStringAsFixed(1)}%',
-        Icons.speed,
-        SysMetricStatus.warning,
-      ),
-      _Stat(
-        '内存合计',
-        stats != null ? _formatMemory(stats.totalMemoryUsage) : '—',
-        Icons.memory,
-        SysMetricStatus.normal,
-      ),
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 2.4,
-        ),
-        itemCount: items.length,
-        itemBuilder: (_, i) => SysMetricCard(
-          label: items[i].label,
-          value: items[i].value,
-          icon: items[i].icon,
-          status: items[i].status,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildToolbar(ProcessManagerProvider provider) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: SysTextField(
-              controller: _searchController,
-              hint: '搜索进程名 / 用户 / 描述',
-              prefixIcon: const Icon(Icons.search, size: 18),
-              onChanged: provider.setSearchKeyword,
-            ),
-          ),
-          const SizedBox(width: 12),
-          DropdownButton<ProcessSortType>(
-            value: provider.sortType,
-            underline: const SizedBox.shrink(),
-            items: const [
-              DropdownMenuItem(
-                value: ProcessSortType.cpuUsage,
-                child: Text('CPU'),
-              ),
-              DropdownMenuItem(
-                value: ProcessSortType.memoryUsage,
-                child: Text('内存'),
-              ),
-              DropdownMenuItem(value: ProcessSortType.name, child: Text('名称')),
-              DropdownMenuItem(value: ProcessSortType.pid, child: Text('PID')),
-              DropdownMenuItem(
-                value: ProcessSortType.status,
-                child: Text('状态'),
-              ),
-            ],
-            onChanged: (v) {
-              if (v != null) provider.setSortType(v);
-            },
-          ),
-          IconButton(
-            icon: Icon(
-              provider.isAscending ? Icons.arrow_upward : Icons.arrow_downward,
-            ),
-            tooltip: '排序方向',
-            onPressed: () => provider.setSortType(provider.sortType),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBody(ProcessManagerProvider provider, ColorScheme cs) {
+  Widget _buildBody(ProcessManagerProvider provider) {
     if (provider.isLoading) {
       return ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -253,252 +134,19 @@ class _ProcessManagerScreenState extends State<ProcessManagerScreen> {
     return Column(
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: SysTable<ProcessInfo>(
-              rows: provider.processes,
-              columns: [
-                SysTableColumn<ProcessInfo>(
-                  '进程',
-                  flex: 3,
-                  cellBuilder: (_, p) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              p.name,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          SysBadge(
-                            label: _statusText(p.status),
-                            variant: _statusBadge(p.status),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                SysTableColumn<ProcessInfo>(
-                  'CPU',
-                  numeric: true,
-                  cellBuilder: (_, p) => Text(
-                    '${p.cpuUsage.toStringAsFixed(1)}%',
-                    style: const TextStyle(fontSize: 12.5),
-                  ),
-                ),
-                SysTableColumn<ProcessInfo>(
-                  '内存',
-                  numeric: true,
-                  cellBuilder: (_, p) => Text(
-                    _formatMemory(p.memoryUsage),
-                    style: const TextStyle(fontSize: 12.5),
-                  ),
-                ),
-                SysTableColumn<ProcessInfo>(
-                  'PID',
-                  numeric: true,
-                  cellBuilder: (_, p) =>
-                      Text('${p.pid}', style: const TextStyle(fontSize: 12.5)),
-                ),
-                SysTableColumn<ProcessInfo>(
-                  '用户',
-                  cellBuilder: (_, p) => Text(
-                    p.username,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12.5),
-                  ),
-                ),
-              ],
-              rowActions: (context, p) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.search, size: 18),
-                    tooltip: '分析',
-                    onPressed: () => provider.analyzeProcess(p.pid),
-                  ),
-                  const SizedBox(width: 4),
-                  SysButton(
-                    variant: SysButtonVariant.destructive,
-                    size: SysButtonSize.icon,
-                    leadingIcon: const Icon(Icons.stop_circle, size: 18),
-                    onPressed: () => _confirmTerminate(p),
-                  ),
-                ],
-              ),
-            ),
+          child: ProcessTable(
+            processes: provider.processes,
+            onAnalyze: provider.analyzeProcess,
+            onTerminate: _confirmTerminate,
           ),
         ),
         if (provider.processDetail != null)
-          _buildDetailPanel(provider)
+          ProcessDetailPanel(detail: provider.processDetail!)
         else if (provider.isAnalyzing)
-          _buildDetailPlaceholder()
+          const ProcessDetailPlaceholder()
         else if (provider.errorMessage.isNotEmpty)
-          _buildDetailError(provider.errorMessage),
+          ProcessDetailError(message: provider.errorMessage),
       ],
     );
   }
-
-  // 分析进程进行中的轻量占位（进程风险分析 Requirement）
-  Widget _buildDetailPlaceholder() {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: SysCard(
-        padding: EdgeInsets.all(16),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            SizedBox(width: 10),
-            Text('正在分析进程风险…', style: TextStyle(fontSize: 13)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 分析进程失败的提示（状态建模：错误态不携带陈旧数据）
-  Widget _buildDetailError(String message) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: SysCard(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 18,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(message, style: const TextStyle(fontSize: 13)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  SysBadgeVariant _riskBadgeVariant(RiskLevel level) {
-    switch (level) {
-      case RiskLevel.low:
-        return SysBadgeVariant.info;
-      case RiskLevel.medium:
-        return SysBadgeVariant.warning;
-      case RiskLevel.high:
-        return SysBadgeVariant.destructive;
-      case RiskLevel.critical:
-        return SysBadgeVariant.critical;
-    }
-  }
-
-  String _riskText(RiskLevel level) {
-    switch (level) {
-      case RiskLevel.low:
-        return '低风险';
-      case RiskLevel.medium:
-        return '中风险';
-      case RiskLevel.high:
-        return '高风险';
-      case RiskLevel.critical:
-        return '严重';
-    }
-  }
-
-  // 进程详情面板：展示风险评估与依赖（进程风险分析 Requirement）
-  Widget _buildDetailPanel(ProcessManagerProvider provider) {
-    final detail = provider.processDetail!;
-    final risk = detail.riskAssessment;
-    final deps = detail.dependencies ?? const [];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: SysCard(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${detail.basicInfo.name} (PID ${detail.basicInfo.pid})',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                if (risk != null)
-                  SysBadge(
-                    label: _riskText(risk.riskLevel),
-                    variant: _riskBadgeVariant(risk.riskLevel),
-                  ),
-              ],
-            ),
-            if (risk != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                '风险评分：${risk.score.toStringAsFixed(0)}/100',
-                style: const TextStyle(fontSize: 13),
-              ),
-              const SizedBox(height: 6),
-              Text(risk.recommendation, style: const TextStyle(fontSize: 12)),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: risk.factors
-                    .map(
-                      (f) =>
-                          SysBadge(label: f, variant: SysBadgeVariant.neutral),
-                    )
-                    .toList(),
-              ),
-            ],
-            if (deps.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              const Text(
-                '依赖模块',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              ...deps
-                  .take(8)
-                  .map(
-                    (d) => Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: Text(
-                        '${d.name}${d.isSigned ? '（已签名）' : ''}',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                  ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Stat {
-  final String label;
-  final String value;
-  final IconData icon;
-  final SysMetricStatus status;
-  const _Stat(this.label, this.value, this.icon, this.status);
 }
