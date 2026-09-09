@@ -4,11 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/providers/c_drive_cleaner_provider.dart';
-import 'package:sysmaster_pro/screens/c_drive_cleaner_parts.dart';
+import 'package:sysmaster_pro/widgets/c_drive_cleaner/cleanup_options_card.dart';
+import 'package:sysmaster_pro/widgets/c_drive_cleaner/cleanup_results_card.dart';
+import 'package:sysmaster_pro/widgets/c_drive_cleaner/cleanup_section_card.dart';
+import 'package:sysmaster_pro/widgets/c_drive_cleaner/scan_results_card.dart';
+import 'package:sysmaster_pro/widgets/c_drive_cleaner/scan_section_card.dart';
+import 'package:sysmaster_pro/widgets/c_drive_cleaner/select_files_dialog.dart';
+import 'package:sysmaster_pro/widgets/c_drive_cleaner/usage_card.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 // C 盘清理界面（瘦壳）：仅负责消费 CDriveCleanerProvider 并组装展示组件，
-// 全部状态与动作逻辑下沉至 provider，纯展示组件下沉至 c_drive_cleaner_parts。
+// 全部状态与动作逻辑下沉至 provider，纯展示组件下沉至 lib/widgets/c_drive_cleaner/。
 class CDriveCleanerScreen extends StatefulWidget {
   const CDriveCleanerScreen({super.key});
 

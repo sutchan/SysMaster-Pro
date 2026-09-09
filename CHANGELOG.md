@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.99] - 2026-09-09
+
+### 重构 (refactor)
+- P2 大文件拆分（C盘清理展示组件）：`c_drive_cleaner_parts.dart` 538 行拆散为 `lib/widgets/c_drive_cleaner/` 下 8 个独立文件：`usage_card.dart`（用量卡片）、`scan_section_card.dart`（扫描入口/进度）、`scan_results_card.dart`（扫描结果+分类行）、`cleanup_options_card.dart`（选项勾选）、`cleanup_section_card.dart`（清理入口/进度）、`cleanup_results_card.dart`（清理结果）、`select_files_dialog.dart`（大文件/重复文件选择对话框）、`stat_card.dart`（共享指标卡片）。各组件 `const` 构造、数据注入、回调上抛，页面瘦壳改为按需导入，行为不变
+
 ## [1.8.98] - 2026-09-09
 
 ### 重构 (refactor)
