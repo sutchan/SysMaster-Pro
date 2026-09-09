@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.97] - 2026-09-09
+
+### 重构 (refactor)
+- P1 大文件拆分（进程管理服务）：`process_manager_service.dart` 491 行瘦壳为 38 行。命令超时下沉到 `ProcessManagerServiceBase`；`ProcessManagerService` 组合两个 `part` mixin 分片（共享同一 library）：`process_manager_listing_mixin.dart`（PowerShell 实时采集+输出解析+样本回退）、`process_manager_operation_mixin.dart`（PID 校验+终止+优先级+暂停/恢复+依赖查询）。跨分片方法经混入组合直接可见，`implements ProcessManagerPort` 与单例工厂原样保留，行为不变。- P1 大文件拆分至此全部完成（network_monitor / performance_optimization_service / system_optimizer / performance_optimizer_screen / memory_cleanup_service / process_manager_screen / c_drive_cleaner_service / process_manager_service）
+
 ## [1.8.96] - 2026-09-09
 
 ### 重构 (refactor)
