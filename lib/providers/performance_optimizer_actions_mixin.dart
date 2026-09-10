@@ -49,7 +49,7 @@ mixin PerformanceOptimizerActionsMixin on PerformanceOptimizerProviderBase {
       }
 
       // 重新生成优化建议
-      _generateOptimizationSuggestions();
+      _generateOptimizerSuggestions();
     } on Object catch (_) {
       await _logManager.logError(
         PerformanceMessages.executeActionFailed,

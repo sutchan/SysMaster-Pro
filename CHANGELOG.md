@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.111] - 2026-09-10
+
+### 修复 (fix)
+- 修复性能优化 Provider 建议生成方法名错配（Q16 类重名改名的连带遗漏）：
+  lifecycle/actions mixin 调用点误用旧名 `_generateOptimizationSuggestions()`，而 base 定义已随类改名 `OptimizerSuggestion` 改为 `_generateOptimizerSuggestions()`；两处调用点对齐 base 定义名，恢复编译
+
 ## [1.8.110] - 2026-09-10
 
 ### 重构 (refactor)

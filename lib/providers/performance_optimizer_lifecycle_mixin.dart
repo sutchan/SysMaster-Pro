@@ -25,7 +25,7 @@ mixin PerformanceOptimizerLifecycleMixin on PerformanceOptimizerProviderBase {
     await _optimizationService.initialize();
 
     // 生成初始优化建议
-    _generateOptimizationSuggestions();
+    _generateOptimizerSuggestions();
 
     // 获取初始性能统计
     await updatePerformanceStatistics();
