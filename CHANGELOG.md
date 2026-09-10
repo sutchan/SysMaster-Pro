@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.112] - 2026-09-10
+
+### 修复 (fix)
+- 修复 CI 门禁 3 处报错（`avoid_annotating_with_dynamic` / `unrelated_type_equality_checks`）：
+  - `window_state_service.dart` fromJson/_toDouble 参数 `dynamic` → `Object?`（jsonDecode 返回 Object?）
+  - `disk_analysis_test.dart:47` LargeFile == String 静态类型无关，改用 `Object other = 'a.log'` 保留「与字符串比较返回 false」语义
+
 ## [1.8.111] - 2026-09-10
 
 ### 修复 (fix)

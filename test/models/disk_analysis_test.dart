@@ -44,7 +44,8 @@ void main() {
 
     test('与其它类型比较返回 false 而非抛异常', () {
       expect(_file() == Object(), isFalse);
-      expect(_file() == 'a.log', isFalse);
+      final Object other = 'a.log';
+      expect(_file() == other, isFalse);
     });
 
     test('可作为 Set 去重（等值对象合并）', () {

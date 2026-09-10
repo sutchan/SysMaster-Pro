@@ -48,7 +48,7 @@ class WindowStateData {
   };
 
   /// 从 JSON 反序列化；字段缺失或非法时返回 null
-  static WindowStateData? fromJson(dynamic decoded) {
+  static WindowStateData? fromJson(Object? decoded) {
     if (decoded is! Map<String, dynamic>) return null;
     final x = _toDouble(decoded['x']);
     final y = _toDouble(decoded['y']);
@@ -68,7 +68,7 @@ class WindowStateData {
   }
 
   /// 安全转换数值字段，非有限数字返回 null
-  static double? _toDouble(dynamic value) {
+  static double? _toDouble(Object? value) {
     if (value is num && value.isFinite) return value.toDouble();
     return null;
   }
