@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.108] - 2026-09-10
+
+### 修复 (fix)
+- 修复 model 缺失值相等导致的选中态缺陷（代码审查 §4）：
+  - `LargeFile` 实现 `==` / `hashCode`（全 5 字段 `Object.hash`）。此前只有引用相等，`CDriveCleanerProvider._selectedLargeFiles` 的 `contains` / `remove` 退化为引用比较——重新扫描产生等值新对象后会重复添加、取消选择删不掉，`select_files_dialog` 的勾选态亦错乱
+  - `DuplicateFileGroup` 实现基于业务键（`hash` + `size`）的 `==` / `hashCode`；刻意不深比较 `files` 列表，因其顺序由扫描决定、顺序变化会使同一组被判不等而反向破坏成员判定
+- 新增 `test/models/disk_analysis_test.dart` 回归测试：值相等、`Set` 去重、等值新对象的 `contains` / `remove`、业务键去重
+
+### 文档 (docs)
+- README 版本徽章由滞后的 v1.8.89 同步至 v1.8.108（脱节 18 个小版本）
+
 ## [1.8.107] - 2026-09-10
 
 ### 改进 (improvement)

@@ -77,6 +77,19 @@ class LargeFile {
   });
 
   @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LargeFile &&
+          other.path == path &&
+          other.name == name &&
+          other.size == size &&
+          other.modifiedTime == modifiedTime &&
+          other.fileType == fileType;
+
+  @override
+  int get hashCode => Object.hash(path, name, size, modifiedTime, fileType);
+
+  @override
   String toString() => 'LargeFile{name: $name, path: $path, size: $size}';
 }
 
@@ -91,6 +104,18 @@ class DuplicateFileGroup {
     required this.size,
     required this.files,
   });
+
+  // 值相等以「内容哈希 + 文件大小」为业务键：同一 hash 的两组在语义上即同一组
+  // 重复文件。刻意不对 files 做深比较——该列表由扫描生成，顺序可能变化，
+  // 深比较会使同一组被判为不等，反而破坏 selectedDuplicateFiles 的
+  // contains/remove 成员判定。
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DuplicateFileGroup && other.hash == hash && other.size == size;
+
+  @override
+  int get hashCode => Object.hash(hash, size);
 
   @override
   String toString() =>
