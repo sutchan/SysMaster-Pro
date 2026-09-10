@@ -2,6 +2,27 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.110] - 2026-09-10
+
+### 重构 (refactor)
+- 收敛 Q11 审计补全的 5 组历史跨文件重名类型（split-brain），消除 lib/ 全部跨文件重名：
+  - `OptimizationSuggestion`：providers/performance_optimizer_models.dart 的优化建议模型按域重命名为 `OptimizerSuggestion`（models/optimization_result.dart 的序列化模型保留）
+  - `LogLevel` / `LogEntry`：删除无引用的死代码 screens/log_viewer/log_models.dart（其声明与 modules/log_manager.dart 重复，29 处消费方均引用 log_manager）
+  - `MemoryUsage` / `MemoryCleanupResult`：services/system/performance_optimization_models.dart 的轻量内存模型按域重命名为 `PerfMemoryUsage` / `PerfMemoryCleanupResult`（services/system/memory_cleanup_models.dart 的规范模型保留）
+- 修复性能优化服务瘦壳方法名错配：base 声明 `_getPerfMemoryUsage()` 与 mixin 实现 `_getMemoryUsage()` 不一致，统一为 `_getMemoryUsage()`
+- 清空跨文件重名检测白名单（`lib/utils/duplicate_type_scanner.dart` 的 `_defaultAllowlist`），恢复对新增重名的硬门禁
+
+### 测试 (test)
+- 更新 `test/check_duplicate_types_test.dart`：用例 8b 由「硬编码 5 组已知重名」改为「关闭白名单后 lib/ 仍为空」，用例 8 注释同步
+
+## [1.8.109] - 2026-09-10
+
+### 清理 (chore)
+- 清理冗余文件（不影响编译，低风险）：
+  - 删除根目录构建残留临时文件：`_analyze_err.txt`、`_analyze_out.txt`、`_flv.log`、`_scan_dups.mjs`、`analyze_output.txt`（均已被 `.gitignore` 的 `_*` 规则忽略，属未跟踪构建产物）
+  - 删除孤儿重复文件 `lib/screens/log_viewer/log_models.dart`：其 `LogEntry` / `LogLevel` 与 `modules/log_manager.dart` 的声明构成历史 split-brain，且被 0 个文件引用（29 处消费方均引用 `log_manager.dart`），属死重复
+- 说明：CI 重复类型白名单（`lib/utils/duplicate_type_scanner.dart` 的 `_defaultAllowlist`）中的 5 组历史 split-brain 类型暂不收敛，留待专项 Q16 处理（不在本次清理范围）
+
 ## [1.8.108] - 2026-09-10
 
 ### 修复 (fix)

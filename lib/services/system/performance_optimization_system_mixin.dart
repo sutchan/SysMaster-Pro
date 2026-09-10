@@ -4,7 +4,7 @@ part of 'performance_optimization_service.dart';
 /// 系统优化执行混入（内存清理/启动项/视觉效果/电源）。
 mixin PerformanceOptimizationSystemMixin on PerformanceOptimizationServiceBase {
   // 执行内存清理
-  Future<MemoryCleanupResult> cleanupMemory() async {
+  Future<PerfMemoryCleanupResult> cleanupMemory() async {
     await _logManager.logInfo(
       'Cleaning up memory...',
       'PerformanceOptimizationService',
@@ -12,7 +12,7 @@ mixin PerformanceOptimizationSystemMixin on PerformanceOptimizationServiceBase {
 
     try {
       // 获取内存使用情况
-      MemoryUsage beforeUsage = await _getMemoryUsage();
+      PerfMemoryUsage beforeUsage = await _getMemoryUsage();
 
       // 在Dart中，内存清理主要由垃圾回收器自动处理
       // 我们通过比较清理前后的内存使用情况来评估清理效果
@@ -21,7 +21,7 @@ mixin PerformanceOptimizationSystemMixin on PerformanceOptimizationServiceBase {
       await Future<void>.delayed(const Duration(milliseconds: 500));
 
       // 获取清理后的内存使用情况
-      MemoryUsage afterUsage = await _getMemoryUsage();
+      PerfMemoryUsage afterUsage = await _getMemoryUsage();
 
       // 计算释放的内存
       int freedMemory = beforeUsage.used - afterUsage.used;
@@ -31,7 +31,7 @@ mixin PerformanceOptimizationSystemMixin on PerformanceOptimizationServiceBase {
         'PerformanceOptimizationService',
       );
 
-      return MemoryCleanupResult(
+      return PerfMemoryCleanupResult(
         success: true,
         freedMemory: freedMemory,
         beforeUsage: beforeUsage,
@@ -45,11 +45,11 @@ mixin PerformanceOptimizationSystemMixin on PerformanceOptimizationServiceBase {
         st,
       );
 
-      return MemoryCleanupResult(
+      return PerfMemoryCleanupResult(
         success: false,
         freedMemory: 0,
-        beforeUsage: MemoryUsage(total: 0, used: 0, available: 0),
-        afterUsage: MemoryUsage(total: 0, used: 0, available: 0),
+        beforeUsage: PerfMemoryUsage(total: 0, used: 0, available: 0),
+        afterUsage: PerfMemoryUsage(total: 0, used: 0, available: 0),
         timestamp: DateTime.now(),
       );
     }
@@ -64,7 +64,7 @@ mixin PerformanceOptimizationSystemMixin on PerformanceOptimizationServiceBase {
 
     try {
       // 1. 执行内存清理
-      MemoryCleanupResult memoryResult = await cleanupMemory();
+      PerfMemoryCleanupResult memoryResult = await cleanupMemory();
 
       // 2. 优化启动项
       int startupItemsOptimized = await _optimizeStartupItems();
@@ -92,11 +92,11 @@ mixin PerformanceOptimizationSystemMixin on PerformanceOptimizationServiceBase {
 
       return SystemOptimizationResult(
         success: false,
-        memoryCleanupResult: MemoryCleanupResult(
+        memoryCleanupResult: PerfMemoryCleanupResult(
           success: false,
           freedMemory: 0,
-          beforeUsage: MemoryUsage(total: 0, used: 0, available: 0),
-          afterUsage: MemoryUsage(total: 0, used: 0, available: 0),
+          beforeUsage: PerfMemoryUsage(total: 0, used: 0, available: 0),
+          afterUsage: PerfMemoryUsage(total: 0, used: 0, available: 0),
           timestamp: DateTime.now(),
         ),
         startupItemsOptimized: 0,

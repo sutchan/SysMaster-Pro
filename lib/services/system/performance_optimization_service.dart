@@ -24,7 +24,7 @@ abstract class PerformanceOptimizationServiceBase {
 
   /// 获取内存使用情况（由 PerformanceOptimizationStatsMixin 实现，
   /// 供 Stats 与 System 分片共享）
-  Future<MemoryUsage> _getMemoryUsage();
+  Future<PerfMemoryUsage> _getMemoryUsage();
 }
 
 // 性能优化服务类（单例）
@@ -49,7 +49,7 @@ class PerformanceOptimizationService extends PerformanceOptimizationServiceBase
 abstract class PerformanceOptimizationServicePort {
   Future<void> initialize();
   Future<PerformanceStatistics> getPerformanceStatistics();
-  Future<MemoryCleanupResult> cleanupMemory();
+  Future<PerfMemoryCleanupResult> cleanupMemory();
   Future<SystemOptimizationResult> optimizeSystem();
   Future<void> close();
 }

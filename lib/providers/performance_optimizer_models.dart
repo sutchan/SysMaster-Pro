@@ -23,13 +23,13 @@ class PerformanceOptimizerState {
   final List<PerformanceStatistics> statisticsHistory;
 
   /// 最近一次内存清理结果。
-  final MemoryCleanupResult? lastMemoryCleanupResult;
+  final PerfMemoryCleanupResult? lastMemoryCleanupResult;
 
   /// 最近一次系统优化结果。
   final SystemOptimizationResult? lastSystemOptimizationResult;
 
   /// 优化建议列表。
-  final List<OptimizationSuggestion> optimizationSuggestions;
+  final List<OptimizerSuggestion> optimizationSuggestions;
 
   PerformanceOptimizerState({
     this.isOptimizing = false,
@@ -51,9 +51,9 @@ class PerformanceOptimizerState {
     String? currentOptimizationStep,
     PerformanceStatistics? latestStatistics,
     List<PerformanceStatistics>? statisticsHistory,
-    MemoryCleanupResult? lastMemoryCleanupResult,
+    PerfMemoryCleanupResult? lastMemoryCleanupResult,
     SystemOptimizationResult? lastSystemOptimizationResult,
-    List<OptimizationSuggestion>? optimizationSuggestions,
+    List<OptimizerSuggestion>? optimizationSuggestions,
   }) {
     return PerformanceOptimizerState(
       isOptimizing: isOptimizing ?? this.isOptimizing,
@@ -74,7 +74,7 @@ class PerformanceOptimizerState {
 }
 
 /// 优化建议类：描述一条可执行的优化建议及其触发操作。
-class OptimizationSuggestion {
+class OptimizerSuggestion {
   /// 建议标题。
   final String title;
 
@@ -90,7 +90,7 @@ class OptimizationSuggestion {
   /// 是否已完成。
   final bool isCompleted;
 
-  OptimizationSuggestion({
+  OptimizerSuggestion({
     required this.title,
     required this.description,
     required this.action,
@@ -100,6 +100,6 @@ class OptimizationSuggestion {
 
   @override
   String toString() {
-    return 'OptimizationSuggestion{title: $title, description: $description, action: $action, priority: $priority, isCompleted: $isCompleted}';
+    return 'OptimizerSuggestion{title: $title, description: $description, action: $action, priority: $priority, isCompleted: $isCompleted}';
   }
 }

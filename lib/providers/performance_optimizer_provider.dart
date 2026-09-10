@@ -84,8 +84,8 @@ class PerformanceOptimizerProviderBase extends ChangeNotifier {
   }
 
   /// 根据当前性能状态生成优化建议（CPU/内存/磁盘阈值 + 常规建议）。
-  void _generateOptimizationSuggestions() {
-    final suggestions = <OptimizationSuggestion>[];
+  void _generateOptimizerSuggestions() {
+    final suggestions = <OptimizerSuggestion>[];
 
     // 根据当前性能状态生成建议
     if (_state.latestStatistics != null) {
@@ -94,7 +94,7 @@ class PerformanceOptimizerProviderBase extends ChangeNotifier {
       // CPU使用率高的建议
       if (stats.cpuUsage > 80) {
         suggestions.add(
-          OptimizationSuggestion(
+          OptimizerSuggestion(
             title: 'CPU使用率过高',
             description: '当前CPU使用率超过80%，建议关闭不需要的程序或进程。',
             action: 'cleanup_processes',
@@ -106,7 +106,7 @@ class PerformanceOptimizerProviderBase extends ChangeNotifier {
       // 内存使用率高的建议
       if (stats.memoryUsage.usagePercentage > 70) {
         suggestions.add(
-          OptimizationSuggestion(
+          OptimizerSuggestion(
             title: '内存使用率过高',
             description: '当前内存使用率超过70%，建议执行内存清理或关闭不需要的程序。',
             action: 'cleanup_memory',
@@ -118,7 +118,7 @@ class PerformanceOptimizerProviderBase extends ChangeNotifier {
       // 磁盘使用率高的建议
       if (stats.diskUsage > 85) {
         suggestions.add(
-          OptimizationSuggestion(
+          OptimizerSuggestion(
             title: '磁盘使用率过高',
             description: '当前磁盘使用率超过85%，建议清理垃圾文件或扩展存储。',
             action: 'cleanup_disk',
@@ -130,19 +130,19 @@ class PerformanceOptimizerProviderBase extends ChangeNotifier {
 
     // 添加常规建议
     suggestions.addAll([
-      OptimizationSuggestion(
+      OptimizerSuggestion(
         title: '执行系统优化',
         description: '定期执行系统优化可以提高系统性能和稳定性。',
         action: 'optimize_system',
         priority: 2,
       ),
-      OptimizationSuggestion(
+      OptimizerSuggestion(
         title: '更新系统驱动',
         description: '保持系统驱动程序更新可以提高硬件性能和稳定性。',
         action: 'update_drivers',
         priority: 3,
       ),
-      OptimizationSuggestion(
+      OptimizerSuggestion(
         title: '检查系统安全',
         description: '定期扫描系统可以防止恶意软件影响性能。',
         action: 'scan_security',

@@ -15,7 +15,7 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
       double cpuUsage = await _getCpuUsage();
 
       // 2. 获取内存使用情况
-      MemoryUsage memoryUsage = await _getMemoryUsage();
+      PerfMemoryUsage memoryUsage = await _getMemoryUsage();
 
       // 3. 获取磁盘使用情况
       double diskUsage = await _getDiskUsage();
@@ -40,7 +40,7 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
       // 返回默认值
       return PerformanceStatistics(
         cpuUsage: 0.0,
-        memoryUsage: MemoryUsage(total: 0, used: 0, available: 0),
+        memoryUsage: PerfMemoryUsage(total: 0, used: 0, available: 0),
         diskUsage: 0.0,
         networkSpeed: OptimizationNetworkSpeed(upload: 0, download: 0),
         timestamp: DateTime.now(),
@@ -82,7 +82,7 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
 
   // 获取内存使用情况
   @override
-  Future<MemoryUsage> _getMemoryUsage() async {
+  Future<PerfMemoryUsage> _getMemoryUsage() async {
     try {
       final result = await CommandExecutor.run(
         'wmic',
@@ -121,7 +121,7 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
         totalMemory *= 1024;
         freeMemory *= 1024;
 
-        return MemoryUsage(
+        return PerfMemoryUsage(
           total: totalMemory,
           used: totalMemory - freeMemory,
           available: freeMemory,
@@ -135,7 +135,7 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
       );
     }
 
-    return MemoryUsage(total: 0, used: 0, available: 0);
+    return PerfMemoryUsage(total: 0, used: 0, available: 0);
   }
 
   // 获取磁盘使用情况

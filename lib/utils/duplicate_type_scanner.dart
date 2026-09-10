@@ -14,18 +14,11 @@ final _declRe = RegExp(
 
 /// 默认白名单：跨文件重名但暂未处理的类型名集合。
 ///
-/// 当前含 Q11 审计补全后发现、待专项（Q16）收敛的 5 组同名不同义类型：
-///   OptimizationSuggestion / LogLevel / LogEntry / MemoryUsage / MemoryCleanupResult
-/// 它们与 disk_info / NetworkAdapter 同类，属历史 split-brain 重复声明
-/// （声明于不同目录、字段/语义不完全一致）。收敛前列入白名单仅告警不阻断；
-/// 专项修复后从此处移除，即可恢复对它们的硬门禁。
-const _defaultAllowlist = {
-  'OptimizationSuggestion',
-  'LogLevel',
-  'LogEntry',
-  'MemoryUsage',
-  'MemoryCleanupResult',
-};
+/// Q11 审计补全发现的 5 组历史 split-brain 重名（OptimizationSuggestion /
+/// LogLevel / LogEntry / MemoryUsage / MemoryCleanupResult）已在 Q16 专项
+/// 收敛完成（日志域死代码删除 + 内存/优化域按域重命名 + 引用改写），故此处
+/// 已清空。此后任意新增的跨文件重名都会立即触发硬门禁，无需白名单豁免。
+const _defaultAllowlist = <String>{};
 
 /// 扫描 [rootPath] 下所有 .dart 文件的顶层类型声明，返回 `类型名 -> 位置列表`。
 ///

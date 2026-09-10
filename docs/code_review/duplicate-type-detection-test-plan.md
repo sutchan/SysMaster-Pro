@@ -48,22 +48,20 @@ flutter test
 dart run scripts/check_duplicate_types.dart
 ```
 
-## 已知待收敛重名（基线，待 Q16）
+## 历史重名收敛记录（Q16 已完成）
 
-`lib/utils/duplicate_type_scanner.dart` 的默认白名单当前包含 Q11 审计补全后发现的
-**5 组历史 split-brain 重名**（与 disk_info / NetworkAdapter 同类缺陷，但散落在
-`modules/` `screens/` `services/`，审计首轮漏检）：
+Q11 审计补全发现的 **5 组历史 split-brain 重名** 已在 Q16 专项收敛完成：
 
-| 类型 | 声明位置 A | 声明位置 B | 备注 |
-|------|-----------|-----------|------|
-| `OptimizationSuggestion` | models/optimization_result.dart | providers/performance_optimizer_provider.dart | 两版字段不一致（split-brain） |
-| `LogLevel` | modules/log_manager.dart | screens/log_viewer/log_models.dart | 重复 enum |
-| `LogEntry` | modules/log_manager.dart | screens/log_viewer/log_models.dart | 重复 class |
-| `MemoryUsage` | services/system/memory_cleanup_models.dart | services/system/performance_optimization_service.dart | 重复 class |
-| `MemoryCleanupResult` | services/system/memory_cleanup_models.dart | services/system/performance_optimization_service.dart | 重复 class |
+| 类型 | 规范声明（保留） | 重复声明（已收敛） | 收敛方式 |
+|------|----------------|------------------|----------|
+| `OptimizationSuggestion` | models/optimization_result.dart | providers/performance_optimizer_models.dart | 按域重命名为 `OptimizerSuggestion` |
+| `LogLevel` | modules/log_manager.dart | screens/log_viewer/log_models.dart | 删除死代码 `log_models.dart`（0 引用） |
+| `LogEntry` | modules/log_manager.dart | screens/log_viewer/log_models.dart | 删除死代码 `log_models.dart`（0 引用） |
+| `MemoryUsage` | services/system/memory_cleanup_models.dart | services/system/performance_optimization_models.dart | 按域重命名为 `PerfMemoryUsage` |
+| `MemoryCleanupResult` | services/system/memory_cleanup_models.dart | services/system/performance_optimization_models.dart | 按域重命名为 `PerfMemoryCleanupResult` |
 
-用例 8b 将其固化为基线：修复任一组后须同步从白名单移除，本用例随之变红以提示。
-Q16 专项收敛方式同 Q13（按域重命名 + 引用改写），完成后白名单清空、用例 8 直接断言空。
+收敛后 `lib/utils/duplicate_type_scanner.dart` 的默认白名单已清空（`<String>{}`），
+用例 8 / 8b 均直接断言 `lib/` 无跨文件重名（含关闭白名单场景），恢复硬门禁。
 
 ## 不在本计划范围
 

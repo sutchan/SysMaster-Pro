@@ -91,28 +91,20 @@ void main() {
     });
 
     test('真实 lib/ 无未白名单的跨文件重名（回归护栏）', () {
-      // 默认白名单已含 Q11 补全发现的 5 组待收敛重名，故此处应为空；
-      // 一旦新增第 6 个跨文件重名，本用例立即失败。
+      // 默认白名单已清空（Q16 收敛全部历史项），一旦新增任意跨文件重名，
+      // 本用例立即失败。
       final dupes = findCrossFileDuplicates('lib');
       expect(dupes, isEmpty,
-          reason: 'lib/ 不应存在跨文件重名类型（Q13 已收敛网络域，Q16 待收敛日志/内存域）');
+          reason: 'lib/ 不应存在跨文件重名类型（Q13 收敛网络域，Q16 收敛日志/内存域）');
     });
 
-    test('已知待收敛重名基线（Q16 修复任一组后应同步更新此处）', () {
-      // 关闭白名单后，当前恰好应只剩这 5 组历史 split-brain 重名；
-      // 若重现第 6 个或某组被修复，本用例失败以提示同步 allowlist / 代码。
+    test('关闭白名单后真实 lib/ 仍无跨文件重名（Q16 已收敛全部历史项）', () {
+      // Q16 已完成 5 组历史 split-brain 重名的收敛（日志域死代码删除 +
+      // 内存/优化域按域重命名 + 引用改写），且默认白名单已清空；
+      // 因此即使关闭白名单，lib/ 也不应存在任何跨文件重名类型。
       final dupes = findCrossFileDuplicates('lib', allowlist: {});
-      expect(
-        dupes.keys.toSet(),
-        equals({
-          'OptimizationSuggestion',
-          'LogLevel',
-          'LogEntry',
-          'MemoryUsage',
-          'MemoryCleanupResult',
-        }),
-        reason: '当前 lib/ 跨文件重名应仅为这 5 组已知项（见 lib/utils/duplicate_type_scanner.dart 白名单）',
-      );
+      expect(dupes, isEmpty,
+          reason: 'Q16 后 lib/ 不应存在任何跨文件重名类型（含历史 5 组）');
     });
   });
 }

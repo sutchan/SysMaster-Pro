@@ -1,11 +1,11 @@
 // 性能优化服务数据模型（从 performance_optimization_service.dart 抽离）。
-// 注意：此处 MemoryUsage/MemoryCleanupResult 与
+// 注意：此处 PerfMemoryUsage/PerfMemoryCleanupResult 与
 // memory_cleanup_models.dart 中的同名类为不同定义，业务各自持有，勿混用。
 
 // 性能统计数据类
 class PerformanceStatistics {
   final double cpuUsage; // CPU使用率百分比
-  final MemoryUsage memoryUsage; // 内存使用情况
+  final PerfMemoryUsage memoryUsage; // 内存使用情况
   final double diskUsage; // 磁盘使用率百分比
   final OptimizationNetworkSpeed networkSpeed; // 网络速度
   final DateTime timestamp; // 统计时间
@@ -25,12 +25,12 @@ class PerformanceStatistics {
 }
 
 // 内存使用情况类
-class MemoryUsage {
+class PerfMemoryUsage {
   final int total; // 总内存（字节）
   final int used; // 已使用内存（字节）
   final int available; // 可用内存（字节）
 
-  MemoryUsage({
+  PerfMemoryUsage({
     required this.total,
     required this.used,
     required this.available,
@@ -41,7 +41,7 @@ class MemoryUsage {
 
   @override
   String toString() {
-    return 'MemoryUsage{total: $total, used: $used, available: $available, usagePercentage: $usagePercentage%}';
+    return 'PerfMemoryUsage{total: $total, used: $used, available: $available, usagePercentage: $usagePercentage%}';
   }
 }
 
@@ -59,14 +59,14 @@ class OptimizationNetworkSpeed {
 }
 
 // 内存清理结果类
-class MemoryCleanupResult {
+class PerfMemoryCleanupResult {
   final bool success; // 是否清理成功
   final int freedMemory; // 释放的内存（字节）
-  final MemoryUsage beforeUsage; // 清理前内存使用情况
-  final MemoryUsage afterUsage; // 清理后内存使用情况
+  final PerfMemoryUsage beforeUsage; // 清理前内存使用情况
+  final PerfMemoryUsage afterUsage; // 清理后内存使用情况
   final DateTime timestamp; // 清理时间
 
-  MemoryCleanupResult({
+  PerfMemoryCleanupResult({
     required this.success,
     required this.freedMemory,
     required this.beforeUsage,
@@ -76,14 +76,14 @@ class MemoryCleanupResult {
 
   @override
   String toString() {
-    return 'MemoryCleanupResult{success: $success, freedMemory: $freedMemory, beforeUsage: $beforeUsage, afterUsage: $afterUsage, timestamp: $timestamp}';
+    return 'PerfMemoryCleanupResult{success: $success, freedMemory: $freedMemory, beforeUsage: $beforeUsage, afterUsage: $afterUsage, timestamp: $timestamp}';
   }
 }
 
 // 系统优化结果类
 class SystemOptimizationResult {
   final bool success; // 是否优化成功
-  final MemoryCleanupResult memoryCleanupResult; // 内存清理结果
+  final PerfMemoryCleanupResult memoryCleanupResult; // 内存清理结果
   final int startupItemsOptimized; // 优化的启动项数量
   final bool visualEffectsOptimized; // 是否优化了视觉效果
   final bool powerSettingsOptimized; // 是否优化了电源设置
