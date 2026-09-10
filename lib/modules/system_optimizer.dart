@@ -39,7 +39,8 @@ abstract class SystemOptimizerBase {
 
 // System optimizer service class（单例）
 class SystemOptimizer extends SystemOptimizerBase
-    with SystemOptimizerLifecycleMixin,
+    with
+        SystemOptimizerLifecycleMixin,
         SystemOptimizerVisualMixin,
         SystemOptimizerPowerMixin,
         SystemOptimizerStartupMixin,

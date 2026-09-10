@@ -21,13 +21,12 @@ const Duration _commandTimeout = Duration(seconds: 15);
 
 // 内存清理服务（单例）
 class MemoryCleanupService
-    with MemoryCleanupStrategyMixin,
+    with
+        MemoryCleanupStrategyMixin,
         MemoryCleanupOperationMixin,
         MemoryCleanupReclaimMixin {
   static final MemoryCleanupService _instance =
       MemoryCleanupService._internal();
   factory MemoryCleanupService() => _instance;
   MemoryCleanupService._internal();
-
-  static const Duration _commandTimeout = Duration(seconds: 15);
 }

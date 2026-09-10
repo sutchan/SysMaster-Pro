@@ -1,4 +1,4 @@
-﻿// 设置屏分类内容面板：按当前分类渲染对应设置小组件，更新直达
+// 设置屏分类内容面板：按当前分类渲染对应设置小组件，更新直达
 // SettingsEditorController，保存/重置动作上抛给 Screen 层处理。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/screens/settings/advanced_settings.dart';
@@ -31,8 +31,7 @@ class SettingsContent extends StatelessWidget {
   final void Function(String message) onSave;
 
   /// 重置确认（参数为标题/正文/应用的默认值闭包）。
-  final void Function(String title, String content, VoidCallback apply)
-  onReset;
+  final void Function(String title, String content, VoidCallback apply) onReset;
 
   @override
   Widget build(BuildContext context) {

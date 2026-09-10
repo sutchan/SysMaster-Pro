@@ -29,7 +29,8 @@ abstract class PerformanceOptimizationServiceBase {
 
 // 性能优化服务类（单例）
 class PerformanceOptimizationService extends PerformanceOptimizationServiceBase
-    with PerformanceOptimizationLifecycleMixin,
+    with
+        PerformanceOptimizationLifecycleMixin,
         PerformanceOptimizationStatsMixin,
         PerformanceOptimizationSystemMixin
     implements PerformanceOptimizationServicePort {

@@ -41,9 +41,7 @@ class CDriveCleanerServiceBase {
 
 // C盘清理服务类（单例）
 class CDriveCleanerService extends CDriveCleanerServiceBase
-    with CDriveLifecycleMixin,
-        CDriveScanMixin,
-        CDriveCleanerCleanMixin {
+    with CDriveLifecycleMixin, CDriveScanMixin, CDriveCleanerCleanMixin {
   // 单例模式实现
   static final CDriveCleanerService _instance =
       CDriveCleanerService._internal();

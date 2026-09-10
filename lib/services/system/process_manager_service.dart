@@ -25,8 +25,7 @@ abstract class ProcessManagerServiceBase {
 ///
 /// 该类提供对系统进程的基本操作，包括获取列表、终止、优先级调整以及暂停/恢复功能。
 class ProcessManagerService extends ProcessManagerServiceBase
-    with ProcessManagerListingMixin,
-        ProcessManagerOperationMixin
+    with ProcessManagerListingMixin, ProcessManagerOperationMixin
     implements ProcessManagerPort {
   static final ProcessManagerService _instance =
       ProcessManagerService._internal();
