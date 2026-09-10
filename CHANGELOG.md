@@ -2,6 +2,15 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.106] - 2026-09-10
+
+### 修复 (fix)
+- 修复 Flutter/Dart 代码审查发现的 4 个 P0 缺陷：
+  - **定时器泄漏**：`PerformanceOptimizerProvider.initialize()` 增加幂等守卫，`_startPeriodicUpdates()` 启动前先取消旧定时器。此前每次进入「性能优化」页（切页重建 State）都会叠加一个 5 秒周期定时器，导致重复采集与重复通知
+  - **dispose 后 notifyListeners 崩溃**：`PerformanceMonitorProvider.dispose()` 改为同步 `unawaited(cancel())` 五个流订阅，不再复用异步 `stopMonitoring()`（其 `await` 之后的 `notifyListeners()` 会在 `super.dispose()` 完成后执行）
+  - **清理进度回调泄漏**：`CDriveCleanerService` 新增 `clearProgressCallback()`，`CDriveCleanerProvider.dispose()` 中清除回调。此前单例服务持续持有已销毁 Provider 的闭包，清理进行中退出页面会在已销毁 ChangeNotifier 上触发通知
+  - **进程表格全量渲染**：`SysTable` 由 `Column + rows.map()` 全量构建改为固定表头 + `Expanded(ListView.builder)` 懒加载，新增 `rowKey` 参数；`ProcessTable` 传入 PID 作为行稳定 Key 并移除外层 `SingleChildScrollView`，数百条进程仅构建可视行
+
 ## [1.8.105] - 2026-09-09
 
 ### 重构 (refactor)

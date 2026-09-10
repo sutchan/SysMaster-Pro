@@ -22,10 +22,14 @@ class ProcessTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    // SysTable 内部使用 ListView.builder 懒加载，需置于有界高度（父级 Expanded）；
+    // 此处仅保留外边距，不再包 SingleChildScrollView。
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: SysTable<ProcessInfo>(
         rows: processes,
+        // PID 作为行稳定 Key：排序/刷新时框架可正确复用行元素
+        rowKey: (p) => p.pid,
         columns: [
           SysTableColumn<ProcessInfo>(
             '进程',

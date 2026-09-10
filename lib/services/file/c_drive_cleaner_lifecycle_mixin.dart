@@ -20,6 +20,15 @@ mixin CDriveLifecycleMixin on CDriveCleanerServiceBase {
     _cleanupProgressCallback = callback;
   }
 
+  /// 清除清理进度回调。
+  ///
+  /// 本服务是全局单例，而回调闭包通常持有 Provider（ChangeNotifier）。
+  /// Provider 销毁时若不清除，单例会继续持有已销毁对象的闭包，
+  /// 后续清理进度上报将在已销毁的 ChangeNotifier 上调用 notifyListeners()。
+  void clearProgressCallback() {
+    _cleanupProgressCallback = null;
+  }
+
   // 关闭服务
   // 注意：_logManager 是全局单例（LogManager() 返回同一实例），此处不能调用
   // dispose()，否则会清空整个应用的日志并破坏全局日志系统。本服务无独立持有的

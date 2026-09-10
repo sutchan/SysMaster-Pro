@@ -92,9 +92,23 @@ class PerformanceMonitorProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    stopMonitoring();
+    _isMonitoring = false;
+    // 同步取消订阅：不能复用异步的 stopMonitoring()——它在 await 之后调用
+    // notifyListeners()，而 dispose() 内 super.dispose() 同步完成，届时该
+    // notify 会作用于已销毁的 ChangeNotifier 并抛异常。
+    // cancel() 一经调用，广播流即不再向本 provider 投递事件。
+    unawaited(_cpuSub?.cancel());
+    unawaited(_memorySub?.cancel());
+    unawaited(_diskSub?.cancel());
+    unawaited(_networkSub?.cancel());
+    unawaited(_gpuSub?.cancel());
+    _cpuSub = null;
+    _memorySub = null;
+    _diskSub = null;
+    _networkSub = null;
+    _gpuSub = null;
     // 注意：_monitor 是全局单例且 StreamController 为 final 字段，不能 close()；
-    // 取消订阅由 stopMonitoring() 完成，避免销毁共享单例导致重建后 Bad state（SEC-008）。
+    // 也不在此停止单例定时器，避免销毁共享资源导致重建后 Bad state（SEC-008）。
     super.dispose();
   }
 }

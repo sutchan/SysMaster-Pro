@@ -20,10 +20,18 @@ class SysTableColumn<T> {
 /// shadcn/ui 风格表格：表头大写 + muted 底色、行下边框、悬停高亮、可选行操作按钮。
 ///
 /// 对应原型 `components.css` 的 `.table` / `.table-row-actions`。
+///
+/// 布局：固定表头 + [Expanded] 内的 [ListView.builder] 懒加载行。
+/// 调用方必须将本组件置于有界高度的父级（如 [Expanded]、[SizedBox]）中，
+/// 行通过 [rowKey] 提供稳定标识以支持列表复用与状态保留。
 class SysTable<T> extends StatelessWidget {
   final List<SysTableColumn<T>> columns;
   final List<T> rows;
   final Widget? Function(BuildContext, T)? rowActions;
+
+  /// 为每行生成稳定 Key（如进程 PID）。
+  /// 提供后行元素在排序/刷新时可被框架正确复用，避免状态错乱。
+  final Object? Function(T row)? rowKey;
   final EdgeInsetsGeometry padding;
   final double minRowHeight;
 
@@ -32,6 +40,7 @@ class SysTable<T> extends StatelessWidget {
     required this.columns,
     required this.rows,
     this.rowActions,
+    this.rowKey,
     this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     this.minRowHeight = 48,
   });
@@ -52,8 +61,17 @@ class SysTable<T> extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _header(context),
-            if (rows.isEmpty) _empty(context),
-            ...rows.indexed.map((entry) => _row(context, entry.$1, entry.$2)),
+            Expanded(
+              child: rows.isEmpty
+                  ? _empty(context)
+                  // 懒加载：仅构建可视区域内的行，数百条进程数据不再一次性 build。
+                  : ListView.builder(
+                      padding: EdgeInsets.zero,
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) =>
+                          _row(context, index, rows[index]),
+                    ),
+            ),
           ],
         ),
       ),
@@ -89,7 +107,9 @@ class SysTable<T> extends StatelessWidget {
   Widget _row(BuildContext context, int index, T row) {
     final extra = Theme.of(context).extension<ExtraTokens>()!;
     final actions = rowActions?.call(context, row);
+    final stableKey = rowKey?.call(row);
     return Container(
+      key: stableKey != null ? ValueKey(stableKey) : null,
       constraints: BoxConstraints(minHeight: minRowHeight),
       padding: padding,
       decoration: BoxDecoration(
@@ -116,9 +136,9 @@ class SysTable<T> extends StatelessWidget {
 
   Widget _empty(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 28),
-      child: Center(
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 28),
         child: Text(
           '暂无数据',
           style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),

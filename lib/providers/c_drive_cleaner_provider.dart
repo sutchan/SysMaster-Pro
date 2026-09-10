@@ -198,6 +198,10 @@ class CDriveCleanerProvider extends ChangeNotifier {
   void dispose() {
     _scanProgressTimer?.cancel();
     _scanProgressTimer = null;
+    // 关键：_service 是全局单例，进度回调闭包持有本 provider。
+    // 若不清除，provider 销毁后单例仍会在清理进度上报时
+    // 对已销毁的 ChangeNotifier 调用 notifyListeners()。
+    _service.clearProgressCallback();
     _service.close();
     super.dispose();
   }
