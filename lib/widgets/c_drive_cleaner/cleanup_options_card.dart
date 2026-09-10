@@ -1,7 +1,6 @@
 // 清理选项卡片：选择要清理的文件类别。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
-import 'package:sysmaster_pro/models/system_cleanup.dart';
 import 'package:sysmaster_pro/providers/c_drive_cleaner_provider.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 

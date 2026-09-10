@@ -137,7 +137,7 @@ class SettingsContent extends StatelessWidget {
     ),
   );
 
-  Widget _logging(dynamic settings) => LoggingSettings(
+  Widget _logging(AppSettings settings) => LoggingSettings(
     enableLogging: settings.enableLogging,
     logLevel: settings.logLevel,
     maxLogSize: settings.maxLogSize,

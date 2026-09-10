@@ -129,5 +129,5 @@ class SystemCleanerOptimizerBase {
 class SystemCleanerOptimizer extends SystemCleanerOptimizerBase
     with SystemCleanerCleanMixin,
         SystemCleanerOptimizeMixin {
-  SystemCleanerOptimizer(LogManager logManager) : super(logManager);
+  SystemCleanerOptimizer(super.logManager);
 }

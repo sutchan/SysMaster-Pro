@@ -78,7 +78,7 @@ class SystemCleanerScannersBase {
 class SystemCleanerScanners extends SystemCleanerScannersBase
     with SystemCleanerScannersSystemMixin,
         SystemCleanerScannersUserMixin {
-  SystemCleanerScanners(LogManager logManager) : super(logManager);
+  SystemCleanerScanners(super.logManager);
 
   /// 按垃圾类型扫描文件并返回结果。
   ///

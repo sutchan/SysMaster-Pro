@@ -81,6 +81,7 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
   }
 
   // 获取内存使用情况
+  @override
   Future<MemoryUsage> _getMemoryUsage() async {
     try {
       final result = await CommandExecutor.run(

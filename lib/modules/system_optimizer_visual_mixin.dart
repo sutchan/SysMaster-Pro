@@ -104,6 +104,7 @@ mixin SystemOptimizerVisualMixin on SystemOptimizerBase {
   }
 
   // Adjust visual effects for better performance
+  @override
   Future<OptimizationResult> _adjustVisualEffects() async {
     await _logManager.logInfo(
       'Adjusting visual effects...',

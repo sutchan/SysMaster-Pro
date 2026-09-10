@@ -28,8 +28,8 @@ class PerformanceOptimizerProviderBase extends ChangeNotifier {
   /// 定时更新定时器。
   Timer? _updateTimer;
 
-  /// 更新间隔（秒）。
-  static const int _updateIntervalSeconds = 5;
+  /// 更新间隔（秒）（实例常量，mixin 分片通过 `on` 约束访问）。
+  final int _updateIntervalSeconds = 5;
 
   /// 历史数据最大保存数。
   static const int _maxHistoryRecords = 50;

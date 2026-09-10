@@ -85,6 +85,7 @@ mixin SystemOptimizerStartupMixin on SystemOptimizerBase {
   }
 
   // Optimize startup items
+  @override
   Future<OptimizationResult> _optimizeStartupItems() async {
     await _logManager.logInfo(
       'Optimizing startup items...',

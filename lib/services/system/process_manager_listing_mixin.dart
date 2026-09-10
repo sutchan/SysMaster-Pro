@@ -9,6 +9,7 @@ mixin ProcessManagerListingMixin on ProcessManagerServiceBase {
   ///
   /// Windows 上通过 PowerShell `Get-Process` 实时采集进程的真实 CPU、内存、
   /// 用户名与状态信息；非 Windows 或采集失败时回退到内置样本数据，保证 UI 可联调。
+  @override
   Future<List<ProcessInfo>> getProcesses() async {
     try {
       if (Platform.isWindows) {
