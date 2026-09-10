@@ -271,6 +271,12 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
+  // 已访问过的路由集合：懒加载 + 保活。页面首次被访问时才构建，
+  // 之后常驻 IndexedStack 元素树（切页不再销毁 State，滚动位置/表单/
+  // 已加载数据得以保留）；未访问的路由用零尺寸占位，避免启动时
+  // 18 个页面同时初始化（系统命令、定时器雪崩）。
+  final Set<String> _visitedRoutes = {'/dashboard'};
+
   // 使用类级别的 LogManager 引用（SEC-008）
   late final LogManager _logManager;
 
@@ -349,27 +355,44 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return MainLayout(
-      selectedIndex: _selectedIndex,
-      onItemSelected: _onItemSelected,
-      child: _getSelectedScreen(),
-    );
-  }
-
-  Widget _getSelectedScreen() {
-    final settingsProvider = Provider.of<SettingsProvider>(
-      context,
-      listen: false,
-    );
+    final settingsProvider = Provider.of<SettingsProvider>(context);
     // 按界面模式过滤导航项（简单版仅核心功能，专家版全部）
     final navigationItems = settingsProvider.settings.filteredNavigationItems();
 
-    // 简单版下若当前选中项被隐藏（专家版专属页面），回退到仪表盘
-    if (_selectedIndex < 0 || _selectedIndex >= navigationItems.length) {
-      return DashboardScreen(onNavigate: _navigateByRoute);
+    // 越界保护：简单版过滤或顺序变化时回退到仪表盘（didChangeDependencies
+    // 已做同类修正，此处兜底保证 IndexedStack 的 index 始终合法）
+    var index = _selectedIndex;
+    if (index < 0 || index >= navigationItems.length) {
+      index = _findDashboardIndex(navigationItems);
+      if (index < 0) index = 0;
     }
 
-    final route = navigationItems[_selectedIndex].route;
+    // 标记当前页为已访问（幂等）：本次构建即生成真实页面，随后续访问保活。
+    _visitedRoutes.add(navigationItems[index].route);
+
+    // 已访问路由构建真实页面（KeyedSubtree 以路由为键：简单/专家模式切换
+    // 导致列表重排时，已建页面的 State 可随元素复用而非重建）；
+    // 未访问路由以零尺寸占位，不触发 initState 与数据加载。
+    final screens = <Widget>[
+      for (final item in navigationItems)
+        KeyedSubtree(
+          key: ValueKey('stack-${item.route}'),
+          child: _visitedRoutes.contains(item.route)
+              ? _screenForRoute(item.route)
+              : const SizedBox.shrink(),
+        ),
+    ];
+
+    return MainLayout(
+      selectedIndex: index,
+      onItemSelected: _onItemSelected,
+      child: IndexedStack(index: index, children: screens),
+    );
+  }
+
+  // 路由 → 页面组件映射。页面仅在路由首次访问时构建一次，
+  // 之后由 IndexedStack 保活，切页不再重建 State。
+  Widget _screenForRoute(String route) {
     switch (route) {
       case '/dashboard':
         return DashboardScreen(onNavigate: _navigateByRoute);
