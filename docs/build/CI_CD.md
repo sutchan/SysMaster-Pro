@@ -23,7 +23,7 @@ CI 由 `.github/workflows/build.yml`（名称 `Windows Build`）驱动，触发�
 | 静态分析 | `flutter analyze` | 存在 lint/类型错误（含 `always_specify_types` 等规则） |
 | 测试 | `flutter test` | 单元/Widget 测试未通过（注意：涉及 Windows COM 的回收站软删除测试需避免真实执行） |
 | 构建 | `flutter build windows --release` | 发布构建失败 |
-| 产物上传 | `actions/upload-artifact@v4`，名称 `windows-build`，路径 `build/windows/x64/runner/Release` | 产物缺失则 `if-no-files-found: error` |
+| 产物上传 | `actions/upload-artifact@v7`，名称 `SysMaster-Pro-{版本}-windows-x64`（版本动态取自 `pubspec.yaml`），路径 `build/windows/x64/runner/Release` | 产物缺失则 `if-no-files-found: error` |
 
 ## 3. 产物与签名
 

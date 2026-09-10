@@ -394,10 +394,16 @@ jobs:
       - name: Build release
         run: flutter build windows --release
 
+      - name: Read app version
+        id: app_version
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([^\s#]+)').Matches[0].Groups[1].Value
+          "version=$version" >> $env:GITHUB_OUTPUT
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v3
         with:
-          name: windows-build
+          name: SysMaster-Pro-${{ steps.app_version.outputs.version }}-windows-x64
           path: build/windows/release
 ```
 

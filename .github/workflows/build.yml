@@ -37,10 +37,18 @@ jobs:
       - name: Build Windows release
         run: flutter build windows --release
 
+      - name: Read app version
+        # 从 pubspec.yaml 提取版本号，用于生成规范命名的产物
+        id: app_version
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([^\s#]+)').Matches[0].Groups[1].Value
+          "version=$version" >> $env:GITHUB_OUTPUT
+
       - name: Upload build artifact
         # v5 默认仍运行在 Node 20（GitHub 已弃用），v7 起 runs.using: node24
+        # 产物命名规范：{产品名}-{版本}-{平台}-{架构}，下载压缩包为 SysMaster-Pro-<版本>-windows-x64.zip
         uses: actions/upload-artifact@v7
         with:
-          name: windows-build
+          name: SysMaster-Pro-${{ steps.app_version.outputs.version }}-windows-x64
           path: build/windows/x64/runner/Release
           if-no-files-found: error
