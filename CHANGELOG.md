@@ -2,6 +2,28 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.115] - 2026-09-11
+
+### 重构 (refactor)
+- 为核心数据/状态模型补全值相等语义（审查报告 P1），新增零依赖 `ValueEquality` mixin（`lib/utils/value_equality.dart`）：子类覆写 `props` 字段列表即获得基于 `runtimeType + props` 的 `==`/`hashCode`，List 按序深比较、Set 无序深比较、Map 按键值深比较，支撑 Provider Selector 细粒度重建与 `List.contains/remove` 成员判定
+- 覆盖范围：核心状态（`PerformanceOptimizerState`/`OptimizerSuggestion`/`AsyncState` 四态）、进程模型（`ProcessInfo` 等 5 类）、性能数据（`performance_data.dart` 9 类）、清理模型（`cleanup_core`/`c_drive_cleanup`/`cleanup_history`/`disk_analysis` 共 18 类）、服务层模型（性能优化 5 类、`optimization_result.dart` 5 类、内存清理 10 类）
+- 计算 getter（如 `usagePercentage`、`duration`）不进入 `props`；保留 `LargeFile` 手写全字段相等与 `DuplicateFileGroup` 以 hash+size 为业务键的刻意设计
+- `AsyncState` 值相等正确纳入泛型参数 T（`AsyncState<int>.data(1) != AsyncState<String>.data('1')`），data 态负载（含 List）深比较
+
+### 测试 (test)
+- 新增 `test/utils/value_equality_test.dart`：覆盖基础 props 判等、嵌套 List/Set/Map 深比较与哈希一致性、跨 runtimeType 不等、null 字段、AsyncState 泛型区分，以及 DiskUsage/LargeFile/DuplicateFileGroup 的回归语义
+
+## [1.8.114] - 2026-09-11
+
+### 修复 (fix)
+- 修复「启动项管理」页闪退：启动项名称为空字符串时 `item.name[0]` 触发 `RangeError (index)`。空名改为显示占位符 `?`（`lib/screens/startup_manager_screen.dart:99`）。
+
+## [1.8.113] - 2026-09-11
+
+### 修复 (fix)
+- 国际化补全：`app_pt.arb` 补齐 14 个缺失 key（componentShowcase/duration/executingTask/free/lastRun/maintenanceDesc/maintenanceRunTitle/periodicScan/run/runComplete/runFail/runSuccess/total/used），11 种语言翻译全覆盖（292/292）。
+- 文档与版本一致性：README 版本徽章与页脚统一至 v1.8.113，消除与 pubspec 权威源的版本脱节。
+
 ## [1.8.112] - 2026-09-10
 
 ### 修复 (fix)

@@ -1,7 +1,9 @@
 // 系统优化结果与网络相关模型（从 system_optimization.dart 抽离）。
 
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 // 优化建议模型
-class OptimizationSuggestion {
+class OptimizationSuggestion with ValueEquality {
   final String id;
   final String title;
   final String description;
@@ -17,6 +19,16 @@ class OptimizationSuggestion {
     required this.isApplied,
     required this.category,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    title,
+    description,
+    impactLevel,
+    isApplied,
+    category,
+  ];
 
   factory OptimizationSuggestion.fromJson(Map<String, dynamic> json) {
     return OptimizationSuggestion(
@@ -42,7 +54,7 @@ class OptimizationSuggestion {
 }
 
 // 优化结果模型
-class OptimizationResult {
+class OptimizationResult with ValueEquality {
   final bool success;
   final String message;
   final int optimizedCount;
@@ -58,6 +70,16 @@ class OptimizationResult {
     required this.afterScore,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [
+    success,
+    message,
+    optimizedCount,
+    beforeScore,
+    afterScore,
+    timestamp,
+  ];
 
   factory OptimizationResult.fromJson(Map<String, dynamic> json) {
     return OptimizationResult(
@@ -89,7 +111,7 @@ enum ServiceStatus { running, stopped, paused, starting, stopping }
 enum ServiceStartupType { automatic, manual, disabled, delayedAutomatic }
 
 // 服务项模型
-class ServiceItem {
+class ServiceItem with ValueEquality {
   final String id;
   final String name;
   final String displayName;
@@ -111,6 +133,19 @@ class ServiceItem {
     required this.path,
     this.processId,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    name,
+    displayName,
+    description,
+    status,
+    startupType,
+    score,
+    path,
+    processId,
+  ];
 
   factory ServiceItem.fromJson(Map<String, dynamic> json) {
     return ServiceItem(
@@ -144,7 +179,7 @@ class ServiceItem {
 }
 
 // 网络适配器模型
-class OptimizationNetworkAdapter {
+class OptimizationNetworkAdapter with ValueEquality {
   final String name;
   final String description;
   final bool isEnabled;
@@ -160,6 +195,16 @@ class OptimizationNetworkAdapter {
     required this.macAddress,
     required this.speed,
   });
+
+  @override
+  List<Object?> get props => [
+    name,
+    description,
+    isEnabled,
+    ipAddresses,
+    macAddress,
+    speed,
+  ];
 
   factory OptimizationNetworkAdapter.fromJson(Map<String, dynamic> json) {
     return OptimizationNetworkAdapter(
@@ -185,7 +230,7 @@ class OptimizationNetworkAdapter {
 }
 
 // 网络信息模型
-class NetworkInfo {
+class NetworkInfo with ValueEquality {
   final bool isConnected;
   final String networkType;
   final double downloadSpeed;
@@ -203,6 +248,17 @@ class NetworkInfo {
     required this.score,
     required this.adapters,
   });
+
+  @override
+  List<Object?> get props => [
+    isConnected,
+    networkType,
+    downloadSpeed,
+    uploadSpeed,
+    latency,
+    score,
+    adapters,
+  ];
 
   factory NetworkInfo.fromJson(Map<String, dynamic> json) {
     return NetworkInfo(

@@ -1,6 +1,8 @@
 // 垃圾清理核心数据模型与枚举（从 system_cleanup.dart 抽离）。
 // 包含垃圾类型、清理结果、清理历史、注册表清理相关数据。
 
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 // 垃圾文件类型枚举
 enum JunkType {
   temporaryFiles,
@@ -16,7 +18,7 @@ enum JunkType {
 }
 
 // 垃圾文件信息类
-class JunkFile {
+class JunkFile with ValueEquality {
   final String path;
   final String name;
   final int size;
@@ -34,12 +36,22 @@ class JunkFile {
   });
 
   @override
+  List<Object?> get props => [
+    path,
+    name,
+    size,
+    type,
+    lastModified,
+    isDeletable,
+  ];
+
+  @override
   String toString() =>
       'JunkFile{name: $name, path: $path, size: $size, type: $type}';
 }
 
 // 清理结果类
-class CleanupResult {
+class CleanupResult with ValueEquality {
   final int fileCount;
   final int freedSpace;
   final int successCount;
@@ -63,13 +75,25 @@ class CleanupResult {
   Duration get duration => endTime.difference(startTime);
 
   @override
+  List<Object?> get props => [
+    fileCount,
+    freedSpace,
+    successCount,
+    failedCount,
+    cleanedTypes,
+    startTime,
+    endTime,
+    errors,
+  ];
+
+  @override
   String toString() =>
       'CleanupResult{fileCount: $fileCount, freedSpace: $freedSpace, duration: $duration}';
 }
 
 // 清理历史记录类（注意：与 models/cleanup_history.dart 的 CleanupHistory 同名不同义，
 // 本类仅描述单次清理的结果快照，故重命名为 JunkCleanupRecord 以消除跨文件歧义）
-class JunkCleanupRecord {
+class JunkCleanupRecord with ValueEquality {
   final String id;
   final DateTime timestamp;
   final CleanupResult result;
@@ -85,12 +109,15 @@ class JunkCleanupRecord {
   });
 
   @override
+  List<Object?> get props => [id, timestamp, result, mode, isManual];
+
+  @override
   String toString() =>
       'JunkCleanupRecord{id: $id, timestamp: $timestamp, result: $result}';
 }
 
 // 注册表清理结果类
-class RegistryCleanupResult {
+class RegistryCleanupResult with ValueEquality {
   final int itemCount;
   final int successCount;
   final int failedCount;
@@ -110,12 +137,22 @@ class RegistryCleanupResult {
   Duration get duration => endTime.difference(startTime);
 
   @override
+  List<Object?> get props => [
+    itemCount,
+    successCount,
+    failedCount,
+    startTime,
+    endTime,
+    errors,
+  ];
+
+  @override
   String toString() =>
       'RegistryCleanupResult{itemCount: $itemCount, successCount: $successCount, failedCount: $failedCount}';
 }
 
 // 注册表问题类
-class RegistryIssue {
+class RegistryIssue with ValueEquality {
   final String path;
   final RegistryIssueType type;
   final String description;
@@ -129,6 +166,9 @@ class RegistryIssue {
     this.isFixable = true,
     required this.severity,
   });
+
+  @override
+  List<Object?> get props => [path, type, description, isFixable, severity];
 
   @override
   String toString() =>

@@ -1,7 +1,9 @@
 // 磁盘分析与趋势数据模型（从 system_cleanup.dart 抽离）。
 
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 // 磁盘分析结果类
-class DiskAnalysisResult {
+class DiskAnalysisResult with ValueEquality {
   final String driveLetter;
   final int totalSize;
   final int usedSize;
@@ -23,12 +25,24 @@ class DiskAnalysisResult {
   });
 
   @override
+  List<Object?> get props => [
+    driveLetter,
+    totalSize,
+    usedSize,
+    freeSize,
+    fileTypeDistribution,
+    largeFiles,
+    duplicateFiles,
+    directoryInfo,
+  ];
+
+  @override
   String toString() =>
       'DiskAnalysisResult{driveLetter: $driveLetter, totalSize: $totalSize, usedSize: $usedSize}';
 }
 
 // 文件类型分布类
-class FileTypeDistribution {
+class FileTypeDistribution with ValueEquality {
   final String extension;
   final String description;
   final int totalSize;
@@ -42,6 +56,15 @@ class FileTypeDistribution {
     required this.count,
     required this.category,
   });
+
+  @override
+  List<Object?> get props => [
+    extension,
+    description,
+    totalSize,
+    count,
+    category,
+  ];
 
   @override
   String toString() =>
@@ -123,7 +146,7 @@ class DuplicateFileGroup {
 }
 
 // 目录大小信息类
-class DirectorySizeInfo {
+class DirectorySizeInfo with ValueEquality {
   final String path;
   final String name;
   final int size;
@@ -141,12 +164,22 @@ class DirectorySizeInfo {
   });
 
   @override
+  List<Object?> get props => [
+    path,
+    name,
+    size,
+    fileCount,
+    subdirectoryCount,
+    children,
+  ];
+
+  @override
   String toString() =>
       'DirectorySizeInfo{name: $name, path: $path, size: $size}';
 }
 
 // 磁盘使用情况类
-class DiskUsage {
+class DiskUsage with ValueEquality {
   final String driveLetter;
   final int totalSize;
   final int usedSize;
@@ -160,13 +193,17 @@ class DiskUsage {
     required this.freeSize,
   }) : usagePercentage = totalSize > 0 ? (usedSize / totalSize) * 100 : 0.0;
 
+  // usagePercentage 由其余字段计算得出，不参与相等性判断
+  @override
+  List<Object?> get props => [driveLetter, totalSize, usedSize, freeSize];
+
   @override
   String toString() =>
       'DiskUsage{driveLetter: $driveLetter, usagePercentage: $usagePercentage}';
 }
 
 // 磁盘分析报告类
-class DiskAnalysisReport {
+class DiskAnalysisReport with ValueEquality {
   final DateTime generatedAt;
   final DiskAnalysisResult result;
   final String reportId;
@@ -180,6 +217,9 @@ class DiskAnalysisReport {
   });
 
   @override
+  List<Object?> get props => [generatedAt, result, reportId, format];
+
+  @override
   String toString() =>
       'DiskAnalysisReport{reportId: $reportId, generatedAt: $generatedAt}';
 }
@@ -188,7 +228,7 @@ class DiskAnalysisReport {
 enum ReportFormat { html, pdf, json, txt }
 
 // 磁盘使用趋势类
-class DiskUsageTrend {
+class DiskUsageTrend with ValueEquality {
   final String driveLetter;
   final List<DiskUsageTrendPoint> points;
   final TrendPeriod period;
@@ -200,12 +240,15 @@ class DiskUsageTrend {
   });
 
   @override
+  List<Object?> get props => [driveLetter, points, period];
+
+  @override
   String toString() =>
       'DiskUsageTrend{driveLetter: $driveLetter, period: $period, pointCount: ${points.length}}';
 }
 
 // 磁盘使用趋势数据点类
-class DiskUsageTrendPoint {
+class DiskUsageTrendPoint with ValueEquality {
   final DateTime timestamp;
   final int usedSpace;
   final int freeSpace;
@@ -218,6 +261,10 @@ class DiskUsageTrendPoint {
   }) : usagePercentage = (usedSpace + freeSpace) > 0
            ? (usedSpace / (usedSpace + freeSpace)) * 100
            : 0.0;
+
+  // usagePercentage 由其余字段计算得出，不参与相等性判断
+  @override
+  List<Object?> get props => [timestamp, usedSpace, freeSpace];
 
   @override
   String toString() =>

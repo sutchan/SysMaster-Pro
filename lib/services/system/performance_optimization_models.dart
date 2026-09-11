@@ -2,8 +2,10 @@
 // 注意：此处 PerfMemoryUsage/PerfMemoryCleanupResult 与
 // memory_cleanup_models.dart 中的同名类为不同定义，业务各自持有，勿混用。
 
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 // 性能统计数据类
-class PerformanceStatistics {
+class PerformanceStatistics with ValueEquality {
   final double cpuUsage; // CPU使用率百分比
   final PerfMemoryUsage memoryUsage; // 内存使用情况
   final double diskUsage; // 磁盘使用率百分比
@@ -19,13 +21,22 @@ class PerformanceStatistics {
   });
 
   @override
+  List<Object?> get props => [
+    cpuUsage,
+    memoryUsage,
+    diskUsage,
+    networkSpeed,
+    timestamp,
+  ];
+
+  @override
   String toString() {
     return 'PerformanceStatistics{cpuUsage: $cpuUsage, memoryUsage: $memoryUsage, diskUsage: $diskUsage, networkSpeed: $networkSpeed, timestamp: $timestamp}';
   }
 }
 
 // 内存使用情况类
-class PerfMemoryUsage {
+class PerfMemoryUsage with ValueEquality {
   final int total; // 总内存（字节）
   final int used; // 已使用内存（字节）
   final int available; // 可用内存（字节）
@@ -36,8 +47,11 @@ class PerfMemoryUsage {
     required this.available,
   });
 
-  // 获取使用率百分比
+  // 获取使用率百分比（计算字段，不参与相等性判断）
   double get usagePercentage => total > 0 ? (used / total) * 100 : 0.0;
+
+  @override
+  List<Object?> get props => [total, used, available];
 
   @override
   String toString() {
@@ -46,11 +60,14 @@ class PerfMemoryUsage {
 }
 
 // 网络速度类
-class OptimizationNetworkSpeed {
+class OptimizationNetworkSpeed with ValueEquality {
   final int upload; // 上传速度（字节/秒）
   final int download; // 下载速度（字节/秒）
 
   OptimizationNetworkSpeed({required this.upload, required this.download});
+
+  @override
+  List<Object?> get props => [upload, download];
 
   @override
   String toString() {
@@ -59,7 +76,7 @@ class OptimizationNetworkSpeed {
 }
 
 // 内存清理结果类
-class PerfMemoryCleanupResult {
+class PerfMemoryCleanupResult with ValueEquality {
   final bool success; // 是否清理成功
   final int freedMemory; // 释放的内存（字节）
   final PerfMemoryUsage beforeUsage; // 清理前内存使用情况
@@ -75,13 +92,22 @@ class PerfMemoryCleanupResult {
   });
 
   @override
+  List<Object?> get props => [
+    success,
+    freedMemory,
+    beforeUsage,
+    afterUsage,
+    timestamp,
+  ];
+
+  @override
   String toString() {
     return 'PerfMemoryCleanupResult{success: $success, freedMemory: $freedMemory, beforeUsage: $beforeUsage, afterUsage: $afterUsage, timestamp: $timestamp}';
   }
 }
 
 // 系统优化结果类
-class SystemOptimizationResult {
+class SystemOptimizationResult with ValueEquality {
   final bool success; // 是否优化成功
   final PerfMemoryCleanupResult memoryCleanupResult; // 内存清理结果
   final int startupItemsOptimized; // 优化的启动项数量
@@ -97,6 +123,16 @@ class SystemOptimizationResult {
     required this.powerSettingsOptimized,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [
+    success,
+    memoryCleanupResult,
+    startupItemsOptimized,
+    visualEffectsOptimized,
+    powerSettingsOptimized,
+    timestamp,
+  ];
 
   @override
   String toString() {

@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Version-v1.8.112-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-v1.8.114-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
   <img src="https://img.shields.io/badge/Languages-11-important" alt="Languages">
@@ -63,6 +63,10 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供**系�
 - 系统日志查看和管理
 - 日志筛选和搜索
 - 日志导出功能
+
+### 计划任务与维护任务
+- 计划任务：创建定时执行的系统任务（周期扫描、清理、备份、健康检查），支持频率配置与下次运行时间展示
+- 维护任务：执行磁盘检查、系统文件校验、碎片整理等系统级维护，实时展示运行状态与结果
 
 ### 界面模式（简单版 / 专家版）
 - **简单版**: 精简导航，仅展示核心高频功能（仪表盘、内存清理、磁盘分析、系统清理、系统优化、进程管理、启动项管理、设置），适合普通用户
@@ -225,8 +229,8 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 
 ---
 
-**最后更新**: 2026-08-21
-**版本**: v1.8.86
+**最后更新**: 2026-09-11
+**版本**: v1.8.114
 **状态**: 稳定版
 **许可证**: MIT
 **支持语言**: 11 种界面语言（英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语；其中中文繁体当前复用简体翻译资源）

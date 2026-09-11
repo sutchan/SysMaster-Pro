@@ -1,7 +1,8 @@
 import 'package:sysmaster_pro/models/cleanup_history.dart' show CleanupLevel;
+import 'package:sysmaster_pro/utils/value_equality.dart';
 
 // 内存使用情况类
-class MemoryUsage {
+class MemoryUsage with ValueEquality {
   final int totalPhysical;
   final int freePhysical;
   final int usedPhysical;
@@ -22,6 +23,17 @@ class MemoryUsage {
     required this.freeVirtual,
     required this.usedVirtual,
   });
+
+  // 两个使用率百分比为计算字段，不参与相等性判断
+  @override
+  List<Object?> get props => [
+    totalPhysical,
+    freePhysical,
+    usedPhysical,
+    totalVirtual,
+    freeVirtual,
+    usedVirtual,
+  ];
 
   factory MemoryUsage.empty() => MemoryUsage(
     totalPhysical: 0,
@@ -50,7 +62,7 @@ class MemoryUsage {
   }
 }
 
-class MemoryCleanupResult {
+class MemoryCleanupResult with ValueEquality {
   final bool success;
   final int freedMemory;
   final MemoryUsage beforeUsage;
@@ -66,10 +78,20 @@ class MemoryCleanupResult {
     required this.duration,
     required this.cleanupLevel,
   });
+
+  @override
+  List<Object?> get props => [
+    success,
+    freedMemory,
+    beforeUsage,
+    afterUsage,
+    duration,
+    cleanupLevel,
+  ];
 }
 
 // 内存回收结果（真实工作集回收，区别于逻辑清理）
-class MemoryReclaimResult {
+class MemoryReclaimResult with ValueEquality {
   final bool success;
   final int freedBytes;
   final MemoryUsage beforeUsage;
@@ -87,14 +109,28 @@ class MemoryReclaimResult {
     required this.deep,
     required this.message,
   });
+
+  @override
+  List<Object?> get props => [
+    success,
+    freedBytes,
+    beforeUsage,
+    afterUsage,
+    duration,
+    deep,
+    message,
+  ];
 }
 
-class MemoryDetails {
+class MemoryDetails with ValueEquality {
   final List<MemoryModule> memoryModules;
   MemoryDetails({required this.memoryModules});
+
+  @override
+  List<Object?> get props => [memoryModules];
 }
 
-class MemoryModule {
+class MemoryModule with ValueEquality {
   final int capacity;
   final String manufacturer;
   final String partNumber;
@@ -106,9 +142,12 @@ class MemoryModule {
     required this.partNumber,
     required this.speed,
   });
+
+  @override
+  List<Object?> get props => [capacity, manufacturer, partNumber, speed];
 }
 
-class ProcessMemoryUsage {
+class ProcessMemoryUsage with ValueEquality {
   final String name;
   final int pid;
   final int memoryUsage;
@@ -118,23 +157,32 @@ class ProcessMemoryUsage {
     required this.pid,
     required this.memoryUsage,
   });
+
+  @override
+  List<Object?> get props => [name, pid, memoryUsage];
 }
 
-class MemoryOptimizationResult {
+class MemoryOptimizationResult with ValueEquality {
   final bool success;
   final String message;
 
   MemoryOptimizationResult({required this.success, required this.message});
+
+  @override
+  List<Object?> get props => [success, message];
 }
 
-class MemoryDefragResult {
+class MemoryDefragResult with ValueEquality {
   final bool success;
   final String message;
 
   MemoryDefragResult({required this.success, required this.message});
+
+  @override
+  List<Object?> get props => [success, message];
 }
 
-class ScheduledCleanupSettings {
+class ScheduledCleanupSettings with ValueEquality {
   final Duration interval;
   final CleanupLevel cleanupLevel;
   final bool enabled;
@@ -144,6 +192,9 @@ class ScheduledCleanupSettings {
     required this.cleanupLevel,
     required this.enabled,
   });
+
+  @override
+  List<Object?> get props => [interval, cleanupLevel, enabled];
 
   @override
   String toString() {

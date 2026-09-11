@@ -1,5 +1,7 @@
 // CPU性能数据类型
-class CpuPerformanceData {
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
+class CpuPerformanceData with ValueEquality {
   // CPU使用率百分比
   final double usage;
   // 各个核心的使用率
@@ -21,10 +23,20 @@ class CpuPerformanceData {
     required this.startTime,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [
+    usage,
+    coreUsages,
+    temperature,
+    frequency,
+    startTime,
+    timestamp,
+  ];
 }
 
 // 内存性能数据类型
-class MemoryPerformanceData {
+class MemoryPerformanceData with ValueEquality {
   // 总物理内存（字节）
   final int totalPhysical;
   // 已使用物理内存（字节）
@@ -52,10 +64,22 @@ class MemoryPerformanceData {
     required this.usage,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [
+    totalPhysical,
+    usedPhysical,
+    availablePhysical,
+    totalVirtual,
+    usedVirtual,
+    availableVirtual,
+    usage,
+    timestamp,
+  ];
 }
 
 // 磁盘性能数据类型
-class DiskPerformanceData {
+class DiskPerformanceData with ValueEquality {
   // 驱动器盘符（例如：C:）
   final String driveLetter;
   // 磁盘读取速度（MB/秒）
@@ -77,10 +101,20 @@ class DiskPerformanceData {
     required this.utilization,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [
+    driveLetter,
+    readSpeed,
+    writeSpeed,
+    iops,
+    utilization,
+    timestamp,
+  ];
 }
 
 // 网络性能数据类型
-class NetworkPerformanceData {
+class NetworkPerformanceData with ValueEquality {
   // 网络接口名称
   final String interfaceName;
   // 网络下载速度（MB/秒）
@@ -99,10 +133,19 @@ class NetworkPerformanceData {
     required this.utilization,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [
+    interfaceName,
+    downloadSpeed,
+    uploadSpeed,
+    utilization,
+    timestamp,
+  ];
 }
 
 // 系统性能概览类型
-class SystemPerformanceOverview {
+class SystemPerformanceOverview with ValueEquality {
   // CPU性能数据
   final CpuPerformanceData cpu;
   // 内存性能数据
@@ -124,10 +167,20 @@ class SystemPerformanceOverview {
     required this.startTime,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [
+    cpu,
+    memory,
+    disks,
+    networks,
+    startTime,
+    timestamp,
+  ];
 }
 
 // 性能历史数据类型
-class PerformanceHistoryData {
+class PerformanceHistoryData with ValueEquality {
   // 性能数据类型
   final PerformanceDataType type;
   // 性能数据点列表
@@ -143,6 +196,9 @@ class PerformanceHistoryData {
     required this.interval,
     required this.timeRange,
   });
+
+  @override
+  List<Object?> get props => [type, dataPoints, interval, timeRange];
 }
 
 // 性能数据类型枚举
@@ -157,7 +213,7 @@ enum PerformanceDataType {
 }
 
 // GPU性能数据类型
-class GpuPerformanceData {
+class GpuPerformanceData with ValueEquality {
   // GPU使用率百分比
   final double usage;
   // GPU温度（摄氏度）
@@ -182,20 +238,34 @@ class GpuPerformanceData {
     required this.availableMemory,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [
+    usage,
+    temperature,
+    frequency,
+    totalMemory,
+    usedMemory,
+    availableMemory,
+    timestamp,
+  ];
 }
 
 // 性能数据点类型
-class PerformanceDataPoint {
+class PerformanceDataPoint with ValueEquality {
   // 数据值
   final double value;
   // 数据时间戳
   final DateTime timestamp;
 
   PerformanceDataPoint({required this.value, required this.timestamp});
+
+  @override
+  List<Object?> get props => [value, timestamp];
 }
 
 // 系统负载数据类型
-class SystemLoad {
+class SystemLoad with ValueEquality {
   // 1分钟系统平均负载
   final double load1m;
   // 5分钟系统平均负载
@@ -211,4 +281,7 @@ class SystemLoad {
     required this.load15m,
     required this.timestamp,
   });
+
+  @override
+  List<Object?> get props => [load1m, load5m, load15m, timestamp];
 }

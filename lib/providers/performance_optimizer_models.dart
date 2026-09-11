@@ -1,9 +1,10 @@
 // 性能优化相关状态模型（从 performance_optimizer_provider.dart 抽离）。
 // 包含 Provider 状态快照与优化建议模型。
 import 'package:sysmaster_pro/services/system/performance_optimization_service.dart';
+import 'package:sysmaster_pro/utils/value_equality.dart';
 
 /// 性能优化状态类：在一次快照中描述当前优化进度、最新统计与历史数据。
-class PerformanceOptimizerState {
+class PerformanceOptimizerState with ValueEquality {
   /// 是否正在优化。
   final bool isOptimizing;
 
@@ -71,10 +72,23 @@ class PerformanceOptimizerState {
           optimizationSuggestions ?? this.optimizationSuggestions,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    isOptimizing,
+    optimizationComplete,
+    optimizationProgress,
+    currentOptimizationStep,
+    latestStatistics,
+    statisticsHistory,
+    lastMemoryCleanupResult,
+    lastSystemOptimizationResult,
+    optimizationSuggestions,
+  ];
 }
 
 /// 优化建议类：描述一条可执行的优化建议及其触发操作。
-class OptimizerSuggestion {
+class OptimizerSuggestion with ValueEquality {
   /// 建议标题。
   final String title;
 
@@ -97,6 +111,9 @@ class OptimizerSuggestion {
     this.priority = 0,
     this.isCompleted = false,
   });
+
+  @override
+  List<Object?> get props => [title, description, action, priority, isCompleted];
 
   @override
   String toString() {

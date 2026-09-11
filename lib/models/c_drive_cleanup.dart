@@ -1,9 +1,10 @@
 // C盘扫描/清理数据模型（从 system_cleanup.dart 抽离）。
 import 'package:sysmaster_pro/models/cleanup_core.dart';
 import 'package:sysmaster_pro/models/disk_analysis.dart';
+import 'package:sysmaster_pro/utils/value_equality.dart';
 
 // C盘扫描结果类
-class CDriveScanResult {
+class CDriveScanResult with ValueEquality {
   final List<JunkFile> tempFiles;
   final List<JunkFile> cacheFiles;
   final List<JunkFile> logFiles;
@@ -32,6 +33,22 @@ class CDriveScanResult {
     required this.scanTime,
   });
 
+  @override
+  List<Object?> get props => [
+    tempFiles,
+    cacheFiles,
+    logFiles,
+    browserCache,
+    windowsUpdateTemp,
+    appTempFiles,
+    largeFiles,
+    duplicateFiles,
+    recycleBinSize,
+    totalJunkSize,
+    totalFiles,
+    scanTime,
+  ];
+
   int get tempFilesSize => tempFiles.fold(0, (sum, file) => sum + file.size);
   int get cacheFilesSize => cacheFiles.fold(0, (sum, file) => sum + file.size);
   int get logFilesSize => logFiles.fold(0, (sum, file) => sum + file.size);
@@ -47,7 +64,7 @@ class CDriveScanResult {
 }
 
 // C盘清理选项类
-class CDriveCleanupOptions {
+class CDriveCleanupOptions with ValueEquality {
   final bool cleanTempFiles;
   final bool cleanCacheFiles;
   final bool cleanLogFiles;
@@ -85,10 +102,31 @@ class CDriveCleanupOptions {
     required this.largeFiles,
     required this.duplicateFiles,
   });
+
+  @override
+  List<Object?> get props => [
+    cleanTempFiles,
+    cleanCacheFiles,
+    cleanLogFiles,
+    cleanBrowserCache,
+    cleanWindowsUpdateTemp,
+    cleanAppTempFiles,
+    cleanLargeFiles,
+    cleanDuplicateFiles,
+    emptyRecycleBin,
+    tempFiles,
+    cacheFiles,
+    logFiles,
+    browserCache,
+    windowsUpdateTemp,
+    appTempFiles,
+    largeFiles,
+    duplicateFiles,
+  ];
 }
 
 // C盘清理结果类（用于CDriveCleanerService）
-class CDriveCleanupResult {
+class CDriveCleanupResult with ValueEquality {
   final int totalFreedSpace;
   final int totalFilesCleaned;
   final int totalFailed;
@@ -102,6 +140,15 @@ class CDriveCleanupResult {
     required this.errors,
     required this.cleanupTime,
   });
+
+  @override
+  List<Object?> get props => [
+    totalFreedSpace,
+    totalFilesCleaned,
+    totalFailed,
+    errors,
+    cleanupTime,
+  ];
 
   String get freedSpaceString {
     if (totalFreedSpace < 1024) {
@@ -117,7 +164,7 @@ class CDriveCleanupResult {
 }
 
 // C盘清理结果类（用于CDriveCleaner）
-class CDriveCleanResult {
+class CDriveCleanResult with ValueEquality {
   final bool cleanTempFiles;
   final bool cleanCacheFiles;
   final bool cleanLogFiles;
@@ -157,4 +204,26 @@ class CDriveCleanResult {
     required this.duplicateFiles,
     required this.selectedFiles,
   });
+
+  @override
+  List<Object?> get props => [
+    cleanTempFiles,
+    cleanCacheFiles,
+    cleanLogFiles,
+    cleanBrowserCache,
+    cleanWindowsUpdateTemp,
+    cleanAppTempFiles,
+    cleanLargeFiles,
+    cleanDuplicateFiles,
+    cleanRecycleBin,
+    tempFiles,
+    cacheFiles,
+    logFiles,
+    browserCache,
+    windowsUpdateTemp,
+    appTempFiles,
+    largeFiles,
+    duplicateFiles,
+    selectedFiles,
+  ];
 }

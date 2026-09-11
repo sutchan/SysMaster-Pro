@@ -413,5 +413,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "componentShowcase": "Biblioteca de Componentes",
+  "duration": "Duração",
+  "executingTask": "A executar {name}…",
+  "free": "Livre",
+  "lastRun": "Última: {time} · {result}",
+  "maintenanceDesc": "Verificação de disco, verificação de ficheiros do sistema, desfragmentação e outra manutenção do sistema.",
+  "maintenanceRunTitle": "Tarefa de Manutenção",
+  "periodicScan": "Análises automáticas periódicas, limpeza, cópias de segurança e verificações de saúde.",
+  "run": "Executar",
+  "runComplete": "{name} concluído",
+  "runFail": "Falhou",
+  "runSuccess": "Sucesso",
+  "total": "Total",
+  "used": "Usado"
 }

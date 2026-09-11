@@ -96,7 +96,11 @@ class _StartupManagerScreenState extends State<StartupManagerScreen> {
                               child: Row(
                                 children: [
                                   CircleAvatar(
-                                    child: Text(item.name[0].toUpperCase()),
+                                    child: Text(
+                                      item.name.isNotEmpty
+                                          ? item.name[0].toUpperCase()
+                                          : '?',
+                                    ),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(

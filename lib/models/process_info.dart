@@ -1,4 +1,6 @@
 // 进程排序类型枚举
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 enum ProcessSortType {
   name,
   pid,
@@ -17,7 +19,7 @@ enum ProcessPriority { idle, belowNormal, normal, aboveNormal, high, realTime }
 enum ProcessStatus { running, suspended, notResponding, terminated }
 
 // 进程基本信息类
-class ProcessInfo {
+class ProcessInfo with ValueEquality {
   // 进程ID
   final int pid;
   // 进程名称
@@ -53,6 +55,20 @@ class ProcessInfo {
     required this.description,
   });
 
+  @override
+  List<Object?> get props => [
+    pid,
+    name,
+    path,
+    cpuUsage,
+    memoryUsage,
+    priority,
+    status,
+    startTime,
+    username,
+    description,
+  ];
+
   // 从JSON创建ProcessInfo实例
   factory ProcessInfo.fromJson(Map<String, dynamic> json) {
     return ProcessInfo(
@@ -87,7 +103,7 @@ class ProcessInfo {
 }
 
 // 进程资源统计类
-class ProcessResourceStats {
+class ProcessResourceStats with ValueEquality {
   // 总进程数
   final int totalProcesses;
   // 运行中进程数
@@ -110,6 +126,16 @@ class ProcessResourceStats {
     required this.availableMemory,
     required this.totalMemory,
   });
+
+  @override
+  List<Object?> get props => [
+    totalProcesses,
+    runningProcesses,
+    totalCpuUsage,
+    totalMemoryUsage,
+    availableMemory,
+    totalMemory,
+  ];
 
   // 从JSON创建ProcessResourceStats实例
   factory ProcessResourceStats.fromJson(Map<String, dynamic> json) {
@@ -140,7 +166,7 @@ class ProcessResourceStats {
 enum RiskLevel { low, medium, high, critical }
 
 // 进程依赖项（DLL / 子进程等）
-class ProcessDependency {
+class ProcessDependency with ValueEquality {
   final String name;
   final String path;
   final bool isSigned;
@@ -150,6 +176,9 @@ class ProcessDependency {
     required this.path,
     required this.isSigned,
   });
+
+  @override
+  List<Object?> get props => [name, path, isSigned];
 
   factory ProcessDependency.fromJson(Map<String, dynamic> json) {
     return ProcessDependency(
@@ -165,7 +194,7 @@ class ProcessDependency {
 }
 
 // 进程风险评估结果（ProcessAnalyzerService.assessProcessRisk 返回）
-class ProcessRiskAssessment {
+class ProcessRiskAssessment with ValueEquality {
   final RiskLevel riskLevel;
   final double score; // 0-100，越高风险越大
   final List<String> factors; // 触发风险的因素说明
@@ -177,6 +206,9 @@ class ProcessRiskAssessment {
     required this.factors,
     required this.recommendation,
   });
+
+  @override
+  List<Object?> get props => [riskLevel, score, factors, recommendation];
 
   factory ProcessRiskAssessment.fromJson(Map<String, dynamic> json) {
     return ProcessRiskAssessment(
@@ -198,7 +230,7 @@ class ProcessRiskAssessment {
 }
 
 // 进程详细信息类
-class ProcessDetail {
+class ProcessDetail with ValueEquality {
   // 基本信息
   final ProcessInfo basicInfo;
   // 详细信息
@@ -215,6 +247,14 @@ class ProcessDetail {
     this.riskAssessment,
     this.dependencies,
   });
+
+  @override
+  List<Object?> get props => [
+    basicInfo,
+    detailedInfo,
+    riskAssessment,
+    dependencies,
+  ];
 
   // 从JSON创建ProcessDetail实例
   factory ProcessDetail.fromJson(Map<String, dynamic> json) {

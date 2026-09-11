@@ -1,4 +1,6 @@
 // 清理级别枚举
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 enum CleanupLevel {
   // 轻度清理
   light,
@@ -23,7 +25,7 @@ enum CleanupType {
 }
 
 // 清理历史记录类
-class CleanupHistory {
+class CleanupHistory with ValueEquality {
   // 历史记录ID
   final String id;
   // 清理时间
@@ -51,6 +53,18 @@ class CleanupHistory {
     required this.duration,
     required this.details,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    timestamp,
+    type,
+    level,
+    success,
+    freedSpace,
+    duration,
+    details,
+  ];
 
   // 转换为JSON对象
   Map<String, dynamic> toJson() {
@@ -91,7 +105,7 @@ class CleanupHistory {
 }
 
 // 清理历史统计类
-class CleanupHistoryStats {
+class CleanupHistoryStats with ValueEquality {
   // 总清理次数
   final int totalCleanups;
   // 成功清理次数
@@ -110,6 +124,15 @@ class CleanupHistoryStats {
     required this.averageDuration,
     required this.countByType,
   });
+
+  @override
+  List<Object?> get props => [
+    totalCleanups,
+    successfulCleanups,
+    totalFreedSpace,
+    averageDuration,
+    countByType,
+  ];
 
   // 从历史列表创建统计信息
   static CleanupHistoryStats fromList(List<CleanupHistory> historyList) {
