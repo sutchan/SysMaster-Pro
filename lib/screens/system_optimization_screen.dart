@@ -21,13 +21,15 @@ class SystemOptimizationScreen extends StatefulWidget {
       _SystemOptimizationScreenState();
 }
 
-class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> with SystemOptimizationBuilders {
+class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
   final SystemOptimizer _optimizer = SystemOptimizer();
   List<OptimizationSuggestion> _suggestions = [];
   bool _loading = false;
   bool _optimizing = false;
   String? _error;
   OptimizeResultData? _optimizeResult;
+
+  void refreshState(VoidCallback fn) => setState(fn); // setState 包装，供 extension part 调用
 
   @override
   void initState() {

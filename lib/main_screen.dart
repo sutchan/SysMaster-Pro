@@ -1,7 +1,5 @@
 // MainScreen：应用主壳（导航 + IndexedStack 保活页面容器）。
 // 从 main.dart 按职责拆出（part 同库，见仓库拆分惯例），无独立导入。
-import 'package:sysmaster_pro/models/app_settings.dart';
-
 part of 'main.dart';
 
 // 在过滤后的导航项中查找「仪表盘」索引，找不到返回 -1

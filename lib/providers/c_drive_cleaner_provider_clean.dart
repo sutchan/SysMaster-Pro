@@ -5,13 +5,9 @@ mixin CDriveCleanerProviderClean on ChangeNotifier {
   // 宿主类字段（part 同库私有可见；由宿主类的 final 字段实现）
   CDriveCleanerService get _service;
   LogManager get _logManager;
-  bool get _isCleaning;
   set _isCleaning(bool value);
-  double get _cleanProgress;
   set _cleanProgress(double value);
   CDriveScanResult? get _scanResult;
-  set _scanResult(CDriveScanResult? value);
-  CDriveCleanupResult? get _cleanupResult;
   set _cleanupResult(CDriveCleanupResult? value);
   bool get _cleanTempFiles;
   set _cleanTempFiles(bool value);

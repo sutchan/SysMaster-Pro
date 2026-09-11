@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/models/app_settings.dart';
 import 'package:sysmaster_pro/models/navigation_item.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';

@@ -1,7 +1,7 @@
 // 系统优化页·内容构建组：错误条与主内容区构建。
 part of 'system_optimization_screen.dart';
 
-mixin SystemOptimizationBuilders on State<SystemOptimizationScreen> {
+extension SystemOptimizationBuilders on _SystemOptimizationScreenState {
   // 错误态
   Widget _buildError(BuildContext context, AppLocalizations loc) {
     return Center(
@@ -42,7 +42,7 @@ mixin SystemOptimizationBuilders on State<SystemOptimizationScreen> {
             scoreGain: _optimizeResult!.scoreGain,
             spaceFreed: _optimizeResult!.spaceFreed,
             bootTimeReduced: _optimizeResult!.bootTimeReduced,
-            onDismiss: () => setState(() => _optimizeResult = null),
+            onDismiss: () => refreshState(() => _optimizeResult = null),
           ),
         if (_optimizeResult != null) const SizedBox(height: 16),
         if (_suggestions.isEmpty)

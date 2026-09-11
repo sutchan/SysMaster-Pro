@@ -20,7 +20,7 @@ class LogViewerScreen extends StatefulWidget {
   State<LogViewerScreen> createState() => _LogViewerScreenState();
 }
 
-class _LogViewerScreenState extends State<LogViewerScreen> with LogViewerSections {
+class _LogViewerScreenState extends State<LogViewerScreen> {
   final TextEditingController _searchController = TextEditingController();
   final LogManager _logManager = LogManager();
 
@@ -28,6 +28,9 @@ class _LogViewerScreenState extends State<LogViewerScreen> with LogViewerSection
   String? _errorMessage;
   LogLevel? _selectedLevel;
   String _searchQuery = '';
+
+  // setState 包装：供 part 文件中的 extension 调用（setState 为 protected，extension 不可直接访问）。
+  void refreshState(VoidCallback fn) => setState(fn);
 
   @override
   void initState() {

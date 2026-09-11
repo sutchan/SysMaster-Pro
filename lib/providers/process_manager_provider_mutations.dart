@@ -6,11 +6,8 @@ mixin ProcessManagerMutations on ChangeNotifier {
   ProcessManagerPort get _service;
   ProcessAnalyzerPort get _analyzer;
   LogManager get _logManager;
-  String? get _mutationError;
   set _mutationError(String? value);
-  bool get _isAnalyzing;
   set _isAnalyzing(bool value);
-  ProcessDetail? get _processDetail;
   set _processDetail(ProcessDetail? value);
 
   Future<void> loadProcesses();

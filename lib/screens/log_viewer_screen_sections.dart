@@ -1,7 +1,7 @@
 // 日志查看页·导出与列表构建组：日志导出/筛选条/列表。
 part of 'log_viewer_screen.dart';
 
-mixin LogViewerSections on State<LogViewerScreen> {
+extension LogViewerSections on _LogViewerScreenState {
   Future<void> _exportLogs() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -31,8 +31,8 @@ mixin LogViewerSections on State<LogViewerScreen> {
       searchController: _searchController,
       selectedLevel: _selectedLevel,
       logCount: _getFilteredLogs().length,
-      onSearchChanged: (value) => setState(() => _searchQuery = value),
-      onLevelChanged: (value) => setState(() => _selectedLevel = value),
+      onSearchChanged: (value) => refreshState(() => _searchQuery = value),
+      onLevelChanged: (value) => refreshState(() => _selectedLevel = value),
     );
   }
 
@@ -90,7 +90,7 @@ mixin LogViewerSections on State<LogViewerScreen> {
   void _showClearDialog() {
     showClearLogDialog(context, () {
       _logManager.clearLogs();
-      setState(() => _snapshot = const []);
+      refreshState(() => _snapshot = const []);
     });
   }
 }
