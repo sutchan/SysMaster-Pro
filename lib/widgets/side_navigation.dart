@@ -5,6 +5,10 @@ import 'package:sysmaster_pro/models/settings.dart';
 import 'package:sysmaster_pro/providers/settings_provider.dart';
 import 'package:sysmaster_pro/widgets/brand_mark.dart';
 
+part 'side_navigation_chrome.dart';
+part 'side_navigation_items.dart';
+
+
 class SideNavigation extends StatefulWidget {
   final int selectedIndex;
   final void Function(int) onItemSelected;
@@ -81,85 +85,6 @@ class _SideNavigationState extends State<SideNavigation> {
   }
 
   /// 品牌区：logo + 名称 + 副标题；折叠时仅显示 logo。
-  Widget _buildBrand(bool isDark) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: _isCollapsed ? 14 : 12,
-        top: 8,
-        bottom: 4,
-        right: 8,
-      ),
-      child: Row(
-        children: [
-          const SysBrandMark(),
-          if (!_isCollapsed) ...[
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'SysMaster-Pro',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? AppTheme.darkTextColor
-                          : AppTheme.primaryColor,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    '系统优化与性能管理',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      color: isDark
-                          ? AppTheme.darkSecondaryTextColor
-                          : AppTheme.lightSecondaryTextColor,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// 底部页脚：设置 / 关于（专家版）全局入口。
-  Widget _buildFooter(bool isDark, bool isExpert) {
-    final borderColor = isDark
-        ? AppTheme.darkBorderColor
-        : AppTheme.lightBorderColor;
-    final iconColor = isDark
-        ? AppTheme.darkSecondaryTextColor
-        : AppTheme.lightSecondaryTextColor;
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: borderColor)),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          IconButton(
-            icon: Icon(Icons.settings_outlined, size: 20, color: iconColor),
-            tooltip: '应用设置',
-            onPressed: () => _navigateByRoute('/settings'),
-          ),
-          if (isExpert)
-            IconButton(
-              icon: Icon(Icons.info_outline, size: 20, color: iconColor),
-              tooltip: '关于',
-              onPressed: () => _navigateByRoute('/about'),
-            ),
-        ],
-      ),
-    );
-  }
 
   void _navigateByRoute(String route) {
     final navItems = Provider.of<SettingsProvider>(
@@ -236,93 +161,4 @@ class _SideNavigationState extends State<SideNavigation> {
     return widgets;
   }
 
-  /// 分组标题（大写、弱化色），对应原型侧栏分组文案。
-  Widget _buildGroupHeader(BuildContext context, String group, bool isFirst) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final label = AppSettings.navigationGroupLabels[group] ?? group;
-    return Semantics(
-      identifier: 'nav_group_$group',
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16, isFirst ? 8 : 14, 16, 6),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.06,
-            color: isDark
-                ? AppTheme.darkSecondaryTextColor
-                : AppTheme.lightSecondaryTextColor,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(BuildContext context, int index, NavigationItem item) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSelected = widget.selectedIndex == index;
-    final icon = _getIconForRoute(item.icon);
-    final primary = AppTheme.primaryColor;
-    final textColor = isDark ? AppTheme.darkTextColor : AppTheme.primaryColor;
-    final idleColor = isDark
-        ? AppTheme.darkSecondaryTextColor
-        : AppTheme.lightSecondaryTextColor;
-
-    final highlightBg = isSelected
-        ? (isDark
-              ? AppTheme.primaryColor.withValues(alpha: 0.16)
-              : AppTheme.primaryColor.withValues(alpha: 0.10))
-        : Colors.transparent;
-
-    return GestureDetector(
-      onTap: () => widget.onItemSelected(index),
-      child: Semantics(
-        identifier: 'nav_item_$index',
-        child: Container(
-          height: 44,
-          margin: EdgeInsets.symmetric(
-            horizontal: _isCollapsed ? 8 : 10,
-            vertical: 1,
-          ),
-          decoration: BoxDecoration(
-            color: highlightBg,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          padding: EdgeInsets.symmetric(horizontal: _isCollapsed ? 0 : 10),
-          child: Row(
-            children: [
-              if (isSelected) ...[
-                Container(
-                  width: 3,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: primary,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                SizedBox(width: _isCollapsed ? 2 : 8),
-              ],
-              Icon(icon, size: 20, color: isSelected ? primary : idleColor),
-              if (!_isCollapsed) const SizedBox(width: 12),
-              if (!_isCollapsed)
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.normal,
-                      color: isSelected ? textColor : idleColor,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
