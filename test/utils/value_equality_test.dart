@@ -1,5 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sysmaster_pro/models/app_settings.dart';
 import 'package:sysmaster_pro/models/disk_analysis.dart';
+import 'package:sysmaster_pro/models/disk_info.dart';
+import 'package:sysmaster_pro/models/navigation_item.dart';
+import 'package:sysmaster_pro/models/optimization_settings.dart';
+import 'package:sysmaster_pro/models/scheduled_task.dart';
+import 'package:sysmaster_pro/models/system_info_system.dart';
+import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/utils/async_state.dart';
 import 'package:sysmaster_pro/utils/value_equality.dart';
 
@@ -216,6 +224,192 @@ void main() {
           equals(DuplicateFileGroup(hash: 'other', size: 10, files: [f1])),
         ),
       );
+    });
+  });
+
+  group('第二批模型值相等', () {
+    test('NavigationItem 全字段判等，group 为 null 也一致', () {
+      const a = NavigationItem(
+        id: 'x',
+        title: 'X',
+        icon: 'icon',
+        route: '/x',
+        visible: true,
+        order: 2,
+      );
+      const b = NavigationItem(
+        id: 'x',
+        title: 'X',
+        icon: 'icon',
+        route: '/x',
+        visible: true,
+        order: 2,
+      );
+      const c = NavigationItem(
+        id: 'x',
+        title: 'X',
+        icon: 'icon',
+        route: '/x',
+        visible: true,
+        order: 3,
+      );
+      expect(a, equals(b));
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(equals(c)));
+    });
+
+    test('AppSettings 两份默认设置内容相等（导航列表深比较）', () {
+      final a = AppSettings.defaultSettings();
+      final b = AppSettings.defaultSettings();
+      expect(identical(a, b), isFalse);
+      expect(a, equals(b));
+      expect(a.hashCode, b.hashCode);
+      expect(
+        a,
+        isNot(equals(a.copyWith(autoStart: !a.autoStart))),
+      );
+    });
+
+    test('ScheduledTask 含 IconData 的 props 判等', () {
+      const a = ScheduledTask(
+        name: 't',
+        trigger: '每天',
+        enabled: true,
+        consecutiveSuccesses: 1,
+        lastResult: ScheduledTaskResult.success,
+        icon: Icons.schedule,
+        accent: 'success',
+      );
+      const b = ScheduledTask(
+        name: 't',
+        trigger: '每天',
+        enabled: true,
+        consecutiveSuccesses: 1,
+        lastResult: ScheduledTaskResult.success,
+        icon: Icons.schedule,
+        accent: 'success',
+      );
+      const c = ScheduledTask(
+        name: 't',
+        trigger: '每天',
+        enabled: false,
+        consecutiveSuccesses: 1,
+        lastResult: ScheduledTaskResult.success,
+        icon: Icons.schedule,
+        accent: 'success',
+      );
+      expect(a, equals(b));
+      expect(a, isNot(equals(c)));
+      // copyWith 后仅 enabled 不同
+      expect(a.copyWith(enabled: false), equals(c));
+    });
+
+    test('LogEntry 值相等，stackTrace 可空', () {
+      final t = DateTime(2026, 9, 11);
+      final a = LogEntry(
+        timestamp: t,
+        level: LogLevel.info,
+        tag: 'app',
+        message: 'hello',
+      );
+      final b = LogEntry(
+        timestamp: t,
+        level: LogLevel.info,
+        tag: 'app',
+        message: 'hello',
+      );
+      final c = LogEntry(
+        timestamp: t,
+        level: LogLevel.error,
+        tag: 'app',
+        message: 'hello',
+      );
+      expect(a, equals(b));
+      expect(a, isNot(equals(c)));
+    });
+
+    test('SystemMonitorData 的 Map 深比较且嵌套对象参与', () {
+      final t = DateTime(2026, 9, 11);
+      final a = SystemMonitorData(
+        cpuUsage: 1,
+        memoryUsage: 2,
+        diskUsage: const {'C:': 50, 'D:': 30},
+        networkSpeed: const SystemNetworkSpeed(
+          uploadSpeed: 10,
+          downloadSpeed: 20,
+          uploadTotal: 1,
+          downloadTotal: 2,
+        ),
+        cpuTemperature: 40,
+        timestamp: t,
+      );
+      final b = SystemMonitorData(
+        cpuUsage: 1,
+        memoryUsage: 2,
+        diskUsage: const {'D:': 30, 'C:': 50},
+        networkSpeed: const SystemNetworkSpeed(
+          uploadSpeed: 10,
+          downloadSpeed: 20,
+          uploadTotal: 1,
+          downloadTotal: 2,
+        ),
+        cpuTemperature: 40,
+        timestamp: t,
+      );
+      final c = SystemMonitorData(
+        cpuUsage: 1,
+        memoryUsage: 2,
+        diskUsage: const {'C:': 50},
+        networkSpeed: const SystemNetworkSpeed(
+          uploadSpeed: 10,
+          downloadSpeed: 20,
+          uploadTotal: 1,
+          downloadTotal: 2,
+        ),
+        cpuTemperature: 40,
+        timestamp: t,
+      );
+      expect(a, equals(b));
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(equals(c)));
+    });
+
+    test('StartupApp 与 DiskInfo 计算字段语义', () {
+      const app1 = StartupApp(
+        id: '1',
+        name: 'n',
+        path: 'p',
+        enabled: true,
+        delay: 0,
+      );
+      const app2 = StartupApp(
+        id: '1',
+        name: 'n',
+        path: 'p',
+        enabled: true,
+        delay: 0,
+      );
+      expect(app1, equals(app2));
+      expect(app1, isNot(equals(app1..toString()))); // 占位，确保 const 可用
+
+      final d1 = DiskInfo(
+        driveLetter: 'C:',
+        name: 'sys',
+        fileSystem: 'NTFS',
+        totalSize: 100,
+        usedSize: 60,
+        freeSize: 40,
+      );
+      final d2 = DiskInfo(
+        driveLetter: 'C:',
+        name: 'sys',
+        fileSystem: 'NTFS',
+        totalSize: 100,
+        usedSize: 60,
+        freeSize: 40,
+      );
+      expect(d1, equals(d2));
+      expect(d1.usagePercent, 60.0);
     });
   });
 }

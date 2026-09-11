@@ -1,8 +1,9 @@
 // 网络诊断/测速/报告模型（从 network_monitor.dart 抽离）。
 import 'package:sysmaster_pro/models/network_monitor_core.dart';
+import 'package:sysmaster_pro/utils/value_equality.dart';
 
 // Ping测试结果类型
-class PingResult {
+class PingResult with ValueEquality {
   final String host;
   final double successRate;
   final double avgLatency;
@@ -22,10 +23,22 @@ class PingResult {
     required this.totalPackets,
     required this.testTime,
   });
+
+  @override
+  List<Object?> get props => [
+    host,
+    successRate,
+    avgLatency,
+    maxLatency,
+    minLatency,
+    packetLoss,
+    totalPackets,
+    testTime,
+  ];
 }
 
 // 速度测试结果类型
-class SpeedTestResult {
+class SpeedTestResult with ValueEquality {
   final double downloadSpeed;
   final double uploadSpeed;
   final double latency;
@@ -41,10 +54,20 @@ class SpeedTestResult {
     required this.serverName,
     required this.testTime,
   });
+
+  @override
+  List<Object?> get props => [
+    downloadSpeed,
+    uploadSpeed,
+    latency,
+    jitter,
+    serverName,
+    testTime,
+  ];
 }
 
 // 网络诊断问题类型
-class DiagnosticIssue {
+class DiagnosticIssue with ValueEquality {
   final String id;
   final String description;
   final String severity;
@@ -60,10 +83,20 @@ class DiagnosticIssue {
     required this.fixMethod,
     required this.canAutoFix,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    description,
+    severity,
+    impact,
+    fixMethod,
+    canAutoFix,
+  ];
 }
 
 // 网络诊断结果类型
-class NetworkDiagnosticResult {
+class NetworkDiagnosticResult with ValueEquality {
   final String id;
   final DateTime diagnoseTime;
   final List<DiagnosticIssue> issues;
@@ -79,10 +112,20 @@ class NetworkDiagnosticResult {
     required this.overallStatus,
     required this.duration,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    diagnoseTime,
+    issues,
+    suggestions,
+    overallStatus,
+    duration,
+  ];
 }
 
 // 配置检查结果类型
-class ConfigCheckResult {
+class ConfigCheckResult with ValueEquality {
   final DateTime checkTime;
   final String ipConfigStatus;
   final String dnsConfigStatus;
@@ -98,10 +141,20 @@ class ConfigCheckResult {
     required this.issues,
     required this.suggestions,
   });
+
+  @override
+  List<Object?> get props => [
+    checkTime,
+    ipConfigStatus,
+    dnsConfigStatus,
+    gatewayConfigStatus,
+    issues,
+    suggestions,
+  ];
 }
 
 // 网络诊断报告类型
-class NetworkDiagnosticReport {
+class NetworkDiagnosticReport with ValueEquality {
   final String id;
   final DateTime generateTime;
   final NetworkDiagnosticResult diagnosticResult;
@@ -123,4 +176,17 @@ class NetworkDiagnosticReport {
     required this.summary,
     required this.recommendations,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    generateTime,
+    diagnosticResult,
+    configCheckResult,
+    connections,
+    adapters,
+    openPorts,
+    summary,
+    recommendations,
+  ];
 }

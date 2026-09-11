@@ -1,12 +1,14 @@
 // 网络监控基础枚举与模型（从 network_monitor.dart 抽离）。
 // 注意：本文件 MonitorNetworkSpeed/NetworkConnection/MonitorNetworkAdapter 与 system_info_system.dart
 // 中同名类定义不同，分属不同模块域（前者为 network 监控域，后者为 system_info 域）。
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 enum TimeRange { today, thisWeek, thisMonth }
 
 enum ScanType { fast, full, custom }
 
 // 网络速度类型
-class MonitorNetworkSpeed {
+class MonitorNetworkSpeed with ValueEquality {
   final double uploadSpeed;
   final double downloadSpeed;
   final DateTime timestamp;
@@ -18,10 +20,18 @@ class MonitorNetworkSpeed {
     required this.timestamp,
     required this.interfaceName,
   });
+
+  @override
+  List<Object?> get props => [
+    uploadSpeed,
+    downloadSpeed,
+    timestamp,
+    interfaceName,
+  ];
 }
 
 // 网络流量类型
-class NetworkTraffic {
+class NetworkTraffic with ValueEquality {
   final int totalTraffic;
   final int uploadTraffic;
   final int downloadTraffic;
@@ -37,10 +47,20 @@ class NetworkTraffic {
     required this.endTime,
     required this.interfaceName,
   });
+
+  @override
+  List<Object?> get props => [
+    totalTraffic,
+    uploadTraffic,
+    downloadTraffic,
+    startTime,
+    endTime,
+    interfaceName,
+  ];
 }
 
 // 网络连接类型
-class NetworkConnection {
+class NetworkConnection with ValueEquality {
   final String id;
   final String protocol;
   final String localAddress;
@@ -68,10 +88,26 @@ class NetworkConnection {
     required this.bytesReceived,
     required this.bytesSent,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    protocol,
+    localAddress,
+    localPort,
+    remoteAddress,
+    remotePort,
+    state,
+    processId,
+    processName,
+    connectTime,
+    bytesReceived,
+    bytesSent,
+  ];
 }
 
 // 网络适配器信息
-class MonitorNetworkAdapter {
+class MonitorNetworkAdapter with ValueEquality {
   final String id;
   final String name;
   final String description;
@@ -99,10 +135,26 @@ class MonitorNetworkAdapter {
     required this.speed,
     required this.type,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    name,
+    description,
+    macAddress,
+    ipAddresses,
+    subnetMasks,
+    gateways,
+    dnsServers,
+    isEnabled,
+    connectionState,
+    speed,
+    type,
+  ];
 }
 
 // 端口信息类型
-class PortInfo {
+class PortInfo with ValueEquality {
   final String ipAddress;
   final int port;
   final bool isOpen;
@@ -118,10 +170,20 @@ class PortInfo {
     required this.protocol,
     required this.responseTime,
   });
+
+  @override
+  List<Object?> get props => [
+    ipAddress,
+    port,
+    isOpen,
+    serviceName,
+    protocol,
+    responseTime,
+  ];
 }
 
 // 端口占用类型
-class PortOccupancy {
+class PortOccupancy with ValueEquality {
   final int port;
   final String protocol;
   final String localAddress;
@@ -137,10 +199,20 @@ class PortOccupancy {
     required this.processName,
     required this.occupyTime,
   });
+
+  @override
+  List<Object?> get props => [
+    port,
+    protocol,
+    localAddress,
+    processId,
+    processName,
+    occupyTime,
+  ];
 }
 
 // 端口转发规则类型
-class PortForwardingRule {
+class PortForwardingRule with ValueEquality {
   final String id;
   final String name;
   final String protocol;
@@ -162,4 +234,17 @@ class PortForwardingRule {
     required this.createdAt,
     required this.description,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    name,
+    protocol,
+    externalPort,
+    internalIp,
+    internalPort,
+    isEnabled,
+    createdAt,
+    description,
+  ];
 }

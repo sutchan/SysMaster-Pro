@@ -1,5 +1,6 @@
 // 计划任务数据模型：对应 Windows 任务计划程序中的一条任务。
 import 'package:flutter/material.dart';
+import 'package:sysmaster_pro/utils/value_equality.dart';
 
 /// 任务启用状态（与 schtasks 的 Enabled/Disabled 映射）。
 enum ScheduledTaskStatus {
@@ -22,7 +23,7 @@ enum ScheduledTaskResult {
 }
 
 /// 计划任务实体。
-class ScheduledTask {
+class ScheduledTask with ValueEquality {
   final String name;
   final String trigger; // 触发周期描述，如 “每天 02:00”
   final bool enabled;
@@ -40,6 +41,17 @@ class ScheduledTask {
     required this.icon,
     required this.accent,
   });
+
+  @override
+  List<Object?> get props => [
+    name,
+    trigger,
+    enabled,
+    consecutiveSuccesses,
+    lastResult,
+    icon,
+    accent,
+  ];
 
   ScheduledTask copyWith({bool? enabled}) => ScheduledTask(
     name: name,

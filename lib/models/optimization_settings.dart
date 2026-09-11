@@ -1,10 +1,12 @@
 // 系统优化设置相关模型与枚举（从 system_optimization.dart 抽离）。
 
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 // 视觉效果级别枚举
 enum VisualEffectsLevel { full, basic, minimal, off }
 
 // 视觉效果设置模型
-class VisualEffectsSettings {
+class VisualEffectsSettings with ValueEquality {
   final bool enabled;
   final VisualEffectsLevel level;
   final bool windowAnimations;
@@ -20,6 +22,16 @@ class VisualEffectsSettings {
     required this.taskbarAnimations,
     required this.smoothScrolling,
   });
+
+  @override
+  List<Object?> get props => [
+    enabled,
+    level,
+    windowAnimations,
+    desktopComposition,
+    taskbarAnimations,
+    smoothScrolling,
+  ];
 
   factory VisualEffectsSettings.fromJson(Map<String, dynamic> json) {
     return VisualEffectsSettings(
@@ -45,12 +57,15 @@ class VisualEffectsSettings {
 }
 
 // 电源计划模型
-class PowerPlan {
+class PowerPlan with ValueEquality {
   final String id;
   final String name;
   final String description;
 
   PowerPlan({required this.id, required this.name, required this.description});
+
+  @override
+  List<Object?> get props => [id, name, description];
 
   factory PowerPlan.fromJson(Map<String, dynamic> json) {
     return PowerPlan(
@@ -66,11 +81,14 @@ class PowerPlan {
 }
 
 // 电源设置模型
-class PowerSettings {
+class PowerSettings with ValueEquality {
   final String currentPlan;
   final List<PowerPlan> plans;
 
   PowerSettings({required this.currentPlan, required this.plans});
+
+  @override
+  List<Object?> get props => [currentPlan, plans];
 
   factory PowerSettings.fromJson(Map<String, dynamic> json) {
     return PowerSettings(
@@ -90,7 +108,7 @@ class PowerSettings {
 }
 
 // 启动项应用模型
-class StartupApp {
+class StartupApp with ValueEquality {
   final String id;
   final String name;
   final String path;
@@ -104,6 +122,9 @@ class StartupApp {
     required this.enabled,
     required this.delay,
   });
+
+  @override
+  List<Object?> get props => [id, name, path, enabled, delay];
 
   factory StartupApp.fromJson(Map<String, dynamic> json) {
     return StartupApp(
@@ -127,7 +148,7 @@ class StartupApp {
 }
 
 // 系统保护设置模型
-class SystemProtectionSettings {
+class SystemProtectionSettings with ValueEquality {
   final bool enabled;
   final int diskSpaceUsage;
   final List<Map<String, dynamic>> restorePoints;
@@ -137,6 +158,9 @@ class SystemProtectionSettings {
     required this.diskSpaceUsage,
     required this.restorePoints,
   });
+
+  @override
+  List<Object?> get props => [enabled, diskSpaceUsage, restorePoints];
 
   factory SystemProtectionSettings.fromJson(Map<String, dynamic> json) {
     return SystemProtectionSettings(
@@ -158,7 +182,7 @@ class SystemProtectionSettings {
 }
 
 // 系统设置模型
-class SystemSettings {
+class SystemSettings with ValueEquality {
   final VisualEffectsSettings visualEffects;
   final PowerSettings powerSettings;
   final List<StartupApp> startupApps;
@@ -172,6 +196,15 @@ class SystemSettings {
     required this.scheduledTasks,
     required this.systemProtection,
   });
+
+  @override
+  List<Object?> get props => [
+    visualEffects,
+    powerSettings,
+    startupApps,
+    scheduledTasks,
+    systemProtection,
+  ];
 
   factory SystemSettings.fromJson(Map<String, dynamic> json) {
     return SystemSettings(
@@ -214,7 +247,7 @@ enum SettingCategory {
 }
 
 // 优化备份模型
-class OptimizationBackup {
+class OptimizationBackup with ValueEquality {
   final String id;
   final DateTime timestamp;
   final Map<String, dynamic> backupData;
@@ -224,6 +257,9 @@ class OptimizationBackup {
     required this.timestamp,
     required this.backupData,
   });
+
+  @override
+  List<Object?> get props => [id, timestamp, backupData];
 
   factory OptimizationBackup.fromJson(Map<String, dynamic> json) {
     return OptimizationBackup(

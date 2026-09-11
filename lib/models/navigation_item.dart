@@ -1,6 +1,8 @@
 // 导航栏数据结构（从 settings.dart 抽离）。
+import 'package:sysmaster_pro/utils/value_equality.dart';
+
 /// 导航栏数据结构
-class NavigationItem {
+class NavigationItem with ValueEquality {
   final String id;
   final String title;
   final String icon;
@@ -18,6 +20,9 @@ class NavigationItem {
     required this.order,
     this.group,
   });
+
+  @override
+  List<Object?> get props => [id, title, icon, route, visible, order, group];
 
   factory NavigationItem.fromJson(Map<String, dynamic> json) {
     return NavigationItem(

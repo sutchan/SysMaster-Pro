@@ -1,11 +1,12 @@
 // 应用设置模型（从 settings.dart 抽离）。默认导航项/分组配置在 navigation_defaults.dart。
 import 'package:sysmaster_pro/models/navigation_item.dart';
 import 'package:sysmaster_pro/models/navigation_defaults.dart';
+import 'package:sysmaster_pro/utils/value_equality.dart';
 
 export 'package:sysmaster_pro/models/navigation_defaults.dart'
     show kCoreRoutesInSimpleMode;
 
-class AppSettings {
+class AppSettings with ValueEquality {
   // 界面模式: 'simple' 简单版 / 'expert' 专家版
   final String uiMode;
 
@@ -74,6 +75,35 @@ class AppSettings {
     required this.useHardwareAcceleration,
     required this.navigationItems,
   });
+
+  @override
+  List<Object?> get props => [
+    uiMode,
+    themeMode,
+    language,
+    autoStart,
+    realtimeMonitoring,
+    showPerformanceTips,
+    autoCleanupEnabled,
+    autoCleanupInterval,
+    monitoringFrequency,
+    enableAutoOptimization,
+    autoOptimizationThreshold,
+    enableNotifications,
+    enableSound,
+    showToast,
+    enableEmailAlerts,
+    enableLogging,
+    logLevel,
+    maxLogSize,
+    enableLogRotation,
+    logRetentionDays,
+    enableDeveloperMode,
+    enableTelemetry,
+    enableBetaFeatures,
+    useHardwareAcceleration,
+    navigationItems,
+  ];
 
   /// 构建默认导航项列表（实现位于 navigation_defaults.dart）。
   static List<NavigationItem> createDefaultNavigationItems() {

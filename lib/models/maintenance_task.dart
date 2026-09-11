@@ -1,8 +1,9 @@
 // 维护任务数据模型：磁盘检查、系统文件校验、DISM 修复、碎片整理、WinSxS 清理、SMART 状态。
 import 'package:flutter/material.dart';
+import 'package:sysmaster_pro/utils/value_equality.dart';
 
 /// 维护任务执行结果。
-class MaintenanceRunResult {
+class MaintenanceRunResult with ValueEquality {
   final bool success;
   final String output;
   final Duration elapsed;
@@ -12,10 +13,13 @@ class MaintenanceRunResult {
     required this.output,
     required this.elapsed,
   });
+
+  @override
+  List<Object?> get props => [success, output, elapsed];
 }
 
 /// 维护任务实体（预设，对应原型 MAINTENANCE 卡片）。
-class MaintenanceTask {
+class MaintenanceTask with ValueEquality {
   final String id;
   final String name;
   final String description;
@@ -33,6 +37,17 @@ class MaintenanceTask {
     required this.accent,
     required this.command,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    name,
+    description,
+    note,
+    icon,
+    accent,
+    command,
+  ];
 
   MaintenanceTask copyWith({String? note}) => MaintenanceTask(
     id: id,

@@ -3,12 +3,13 @@ import 'dart:convert';
 import 'dart:developer' as dev;
 import 'package:path_provider/path_provider.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
+import 'package:sysmaster_pro/utils/value_equality.dart';
 
 /// 日志级别枚举
 enum LogLevel { debug, info, warning, error, critical }
 
 /// 日志条目数据结构
-class LogEntry {
+class LogEntry with ValueEquality {
   final DateTime timestamp;
   final LogLevel level;
   final String tag;
@@ -22,6 +23,9 @@ class LogEntry {
     required this.message,
     this.stackTrace,
   });
+
+  @override
+  List<Object?> get props => [timestamp, level, tag, message, stackTrace];
 
   /// 将日志条目转换为 JSON
   Map<String, dynamic> toJson() {
