@@ -3,6 +3,8 @@
 // 中同名类定义不同，分属不同模块域（前者为 network 监控域，后者为 system_info 域）。
 import 'package:sysmaster_pro/utils/value_equality.dart';
 
+part 'network_monitor_core_ports.dart';
+
 enum TimeRange { today, thisWeek, thisMonth }
 
 enum ScanType { fast, full, custom }
@@ -154,97 +156,3 @@ class MonitorNetworkAdapter with ValueEquality {
 }
 
 // 端口信息类型
-class PortInfo with ValueEquality {
-  final String ipAddress;
-  final int port;
-  final bool isOpen;
-  final String serviceName;
-  final String protocol;
-  final int responseTime;
-
-  PortInfo({
-    required this.ipAddress,
-    required this.port,
-    required this.isOpen,
-    required this.serviceName,
-    required this.protocol,
-    required this.responseTime,
-  });
-
-  @override
-  List<Object?> get props => [
-    ipAddress,
-    port,
-    isOpen,
-    serviceName,
-    protocol,
-    responseTime,
-  ];
-}
-
-// 端口占用类型
-class PortOccupancy with ValueEquality {
-  final int port;
-  final String protocol;
-  final String localAddress;
-  final int processId;
-  final String processName;
-  final DateTime occupyTime;
-
-  PortOccupancy({
-    required this.port,
-    required this.protocol,
-    required this.localAddress,
-    required this.processId,
-    required this.processName,
-    required this.occupyTime,
-  });
-
-  @override
-  List<Object?> get props => [
-    port,
-    protocol,
-    localAddress,
-    processId,
-    processName,
-    occupyTime,
-  ];
-}
-
-// 端口转发规则类型
-class PortForwardingRule with ValueEquality {
-  final String id;
-  final String name;
-  final String protocol;
-  final int externalPort;
-  final String internalIp;
-  final int internalPort;
-  final bool isEnabled;
-  final DateTime createdAt;
-  final String description;
-
-  PortForwardingRule({
-    required this.id,
-    required this.name,
-    required this.protocol,
-    required this.externalPort,
-    required this.internalIp,
-    required this.internalPort,
-    required this.isEnabled,
-    required this.createdAt,
-    required this.description,
-  });
-
-  @override
-  List<Object?> get props => [
-    id,
-    name,
-    protocol,
-    externalPort,
-    internalIp,
-    internalPort,
-    isEnabled,
-    createdAt,
-    description,
-  ];
-}
