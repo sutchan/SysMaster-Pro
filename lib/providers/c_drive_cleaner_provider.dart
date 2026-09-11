@@ -5,6 +5,8 @@ import 'package:sysmaster_pro/models/system_cleanup.dart';
 import 'package:sysmaster_pro/services/file/c_drive_cleaner_service.dart';
 import 'package:sysmaster_pro/modules/log_manager.dart';
 
+part 'c_drive_cleaner_provider_clean.dart';
+
 // C 盘清理状态管理（与 ProcessManagerProvider 等保持一致的 provider 模式）。
 //
 // 代码审查改进（对照 docs/code_review/standard.md）：
@@ -13,7 +15,7 @@ import 'package:sysmaster_pro/modules/log_manager.dart';
 // - §11 文案集中：错误提示仅在 UI 层通过 AppLocalizations 展示，provider 仅暴露
 //   语义化错误标识，避免硬编码中文串。
 // UI（c_drive_cleaner_screen.dart）仅消费 getter 与动作方法，保持兼容。
-class CDriveCleanerProvider extends ChangeNotifier {
+class CDriveCleanerProvider extends ChangeNotifier with CDriveCleanerProviderClean {
   CDriveCleanerProvider({CDriveCleanerService? service, LogManager? logManager})
       : _service = service ?? CDriveCleanerService(),
         _logManager = logManager ?? LogManager();
@@ -110,90 +112,6 @@ class CDriveCleanerProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> startCleanup() async {
-    if (_scanResult == null) return false;
-    _isCleaning = true;
-    _cleanProgress = 0.0;
-    _cleanupResult = null;
-    notifyListeners();
-
-    final options = CDriveCleanupOptions(
-      cleanTempFiles: _cleanTempFiles,
-      cleanCacheFiles: _cleanCacheFiles,
-      cleanLogFiles: _cleanLogFiles,
-      cleanBrowserCache: _cleanBrowserCache,
-      cleanWindowsUpdateTemp: _cleanWindowsUpdateTemp,
-      cleanAppTempFiles: _cleanAppTempFiles,
-      cleanLargeFiles: _cleanLargeFiles,
-      cleanDuplicateFiles: _cleanDuplicateFiles,
-      emptyRecycleBin: _emptyRecycleBin,
-      tempFiles: _cleanTempFiles ? _scanResult!.tempFiles : [],
-      cacheFiles: _cleanCacheFiles ? _scanResult!.cacheFiles : [],
-      logFiles: _cleanLogFiles ? _scanResult!.logFiles : [],
-      browserCache: _cleanBrowserCache ? _scanResult!.browserCache : [],
-      windowsUpdateTemp: _cleanWindowsUpdateTemp ? _scanResult!.windowsUpdateTemp : [],
-      appTempFiles: _cleanAppTempFiles ? _scanResult!.appTempFiles : [],
-      largeFiles: _cleanLargeFiles ? _selectedLargeFiles : [],
-      duplicateFiles: _cleanDuplicateFiles ? _selectedDuplicateFiles : [],
-    );
-
-    try {
-      _cleanupResult = await _service.cleanupCDrive(options);
-      await refreshUsage();
-      return true;
-    } on Object catch (e, st) {
-      _logOpError('startCleanup failed', st);
-      return false;
-    } finally {
-      _isCleaning = false;
-      notifyListeners();
-    }
-  }
-
-  void setCleanOption(CDriveCleanOption option, bool value) {
-    switch (option) {
-      case CDriveCleanOption.tempFiles:
-        _cleanTempFiles = value;
-      case CDriveCleanOption.cacheFiles:
-        _cleanCacheFiles = value;
-      case CDriveCleanOption.logFiles:
-        _cleanLogFiles = value;
-      case CDriveCleanOption.browserCache:
-        _cleanBrowserCache = value;
-      case CDriveCleanOption.windowsUpdateTemp:
-        _cleanWindowsUpdateTemp = value;
-      case CDriveCleanOption.appTempFiles:
-        _cleanAppTempFiles = value;
-      case CDriveCleanOption.largeFiles:
-        _cleanLargeFiles = value;
-      case CDriveCleanOption.duplicateFiles:
-        _cleanDuplicateFiles = value;
-      case CDriveCleanOption.recycleBin:
-        _emptyRecycleBin = value;
-    }
-    notifyListeners();
-  }
-
-  void setLargeFileSelected(LargeFile file, bool selected) {
-    if (selected) {
-      if (!_selectedLargeFiles.contains(file)) _selectedLargeFiles.add(file);
-    } else {
-      _selectedLargeFiles.remove(file);
-    }
-    notifyListeners();
-  }
-
-  void setDuplicateFileSelected(DuplicateFileGroup group, bool selected) {
-    if (selected) {
-      if (!_selectedDuplicateFiles.contains(group)) {
-        _selectedDuplicateFiles.add(group);
-      }
-    } else {
-      _selectedDuplicateFiles.remove(group);
-    }
-    notifyListeners();
-  }
-
   @override
   void dispose() {
     _scanProgressTimer?.cancel();
@@ -205,20 +123,4 @@ class CDriveCleanerProvider extends ChangeNotifier {
     _service.close();
     super.dispose();
   }
-
-  void _logOpError(String label, StackTrace st) {
-    unawaited(_logManager.logError(label, 'CDriveCleanerProvider', st));
-  }
-}
-
-enum CDriveCleanOption {
-  tempFiles,
-  cacheFiles,
-  logFiles,
-  browserCache,
-  windowsUpdateTemp,
-  appTempFiles,
-  largeFiles,
-  duplicateFiles,
-  recycleBin,
 }

@@ -9,6 +9,8 @@ import 'package:sysmaster_pro/widgets/system_optimization/optimization_result_ca
 import 'package:sysmaster_pro/widgets/system_optimization/optimization_suggestion_card.dart';
 import 'package:sysmaster_pro/widgets/system_optimization/optimize_progress_dialog.dart';
 
+part 'system_optimization_screen_builders.dart';
+
 /// 系统优化页面
 /// 展示优化建议并支持逐项或一键优化，一键优化含 5 步进度流程与结果汇总。
 class SystemOptimizationScreen extends StatefulWidget {
@@ -19,7 +21,7 @@ class SystemOptimizationScreen extends StatefulWidget {
       _SystemOptimizationScreenState();
 }
 
-class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
+class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> with SystemOptimizationBuilders {
   final SystemOptimizer _optimizer = SystemOptimizer();
   List<OptimizationSuggestion> _suggestions = [];
   bool _loading = false;
@@ -176,83 +178,6 @@ class _SystemOptimizationScreenState extends State<SystemOptimizationScreen> {
     );
   }
 
-  // 错误态
-  Widget _buildError(BuildContext context, AppLocalizations loc) {
-    return Center(
-      child: SysCard(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 40,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              '${loc.error}: $_error',
-              style: const TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 14),
-            SysButton(
-              label: loc.refresh,
-              leadingIcon: const Icon(Icons.refresh),
-              onPressed: _load,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 优化结果 + 建议列表
-  Widget _buildContent(BuildContext context, AppLocalizations loc) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        if (_optimizeResult != null)
-          OptimizationResultCard(
-            scoreGain: _optimizeResult!.scoreGain,
-            spaceFreed: _optimizeResult!.spaceFreed,
-            bootTimeReduced: _optimizeResult!.bootTimeReduced,
-            onDismiss: () => setState(() => _optimizeResult = null),
-          ),
-        if (_optimizeResult != null) const SizedBox(height: 16),
-        if (_suggestions.isEmpty)
-          Center(
-            child: SysCard(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.check_circle_outline, size: 40),
-                  const SizedBox(height: 12),
-                  Text(
-                    loc.noData,
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                ],
-              ),
-            ),
-          )
-        else
-          ..._suggestions.map(
-            (s) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: OptimizationSuggestionCard(
-                title: s.title,
-                description: s.description,
-                impactLevel: s.impactLevel,
-                isApplied: s.isApplied,
-                enabled: !(_optimizing || s.isApplied),
-                onApply: s.isApplied ? null : () => _applyOne(s.id),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
 }
 
 /// 优化结果数据

@@ -8,6 +8,8 @@ import 'package:sysmaster_pro/services/service_ports.dart';
 import 'package:sysmaster_pro/utils/async_state.dart';
 import 'package:sysmaster_pro/utils/process_messages.dart';
 
+part 'process_manager_provider_mutations.dart';
+
 // 进程管理器状态管理
 //
 // 代码审查改进（对照 docs/code_review/standard.md）：
@@ -15,7 +17,7 @@ import 'package:sysmaster_pro/utils/process_messages.dart';
 // - §5 状态形状：用 AsyncState 密封类统一管理加载/数据/错误，替代散落的 _isLoading/_errorMessage 布尔标志。
 // - §11 文案集中：错误提示统一引用 ProcessMessages，消除硬编码中文串。
 // UI（process_manager_screen.dart）仅消费 isLoading / errorMessage / isAnalyzing 等 getter，保持兼容。
-class ProcessManagerProvider extends ChangeNotifier {
+class ProcessManagerProvider extends ChangeNotifier with ProcessManagerMutations {
   ProcessManagerProvider({
     ProcessManagerPort? service,
     ProcessAnalyzerPort? analyzer,
@@ -185,113 +187,6 @@ class ProcessManagerProvider extends ChangeNotifier {
     );
   }
 
-  // 终止进程
-  Future<bool> terminateProcess(int pid, bool force) async {
-    try {
-      final result = await _service.terminateProcess(pid, force);
-      if (result) {
-        await loadProcesses();
-      }
-      return result;
-    } on Object catch (e, st) {
-      _mutationError = ProcessMessages.terminateProcessFailed;
-      _logOpError('terminateProcess failed', st);
-      notifyListeners();
-      return false;
-    }
-  }
-
-  Future<bool> setProcessPriority(int pid, ProcessPriority priority) async {
-    try {
-      final result = await _service.setProcessPriority(pid, priority);
-      if (result) {
-        await loadProcesses();
-      }
-      return result;
-    } on Object catch (e, st) {
-      _mutationError = ProcessMessages.setPriorityFailed;
-      _logOpError('setProcessPriority failed', st);
-      notifyListeners();
-      return false;
-    }
-  }
-
-  // 暂停进程
-  Future<bool> suspendProcess(int pid) async {
-    try {
-      final result = await _service.suspendProcess(pid);
-      if (result) {
-        await loadProcesses();
-      }
-      return result;
-    } on Object catch (e, st) {
-      _mutationError = ProcessMessages.suspendFailed;
-      _logOpError('suspendProcess failed', st);
-      notifyListeners();
-      return false;
-    }
-  }
-
-  // 恢复进程
-  Future<bool> resumeProcess(int pid) async {
-    try {
-      final result = await _service.resumeProcess(pid);
-      if (result) {
-        await loadProcesses();
-      }
-      return result;
-    } on Object catch (e, st) {
-      _mutationError = ProcessMessages.resumeFailed;
-      _logOpError('resumeProcess failed', st);
-      notifyListeners();
-      return false;
-    }
-  }
-
-  // 刷新进程列表
-  Future<void> refreshProcesses() async {
-    await loadProcesses();
-  }
-
-  // 获取进程详情（委托 ProcessAnalyzerService）
-  Future<ProcessDetail?> getProcessDetail(int pid) async {
-    return _analyzer.getProcessDetail(pid);
-  }
-
-  // 分析指定进程并填充风险详情（Requirement: 进程详情与优先级、进程风险分析）
-  Future<void> analyzeProcess(int pid) async {
-    _isAnalyzing = true;
-    _mutationError = null;
-    notifyListeners();
-    try {
-      final detail = await _analyzer.getProcessDetail(pid);
-      if (detail != null) {
-        final risk = await _analyzer.assessProcessRisk(pid);
-        final deps = await _analyzer.analyzeDependencies(pid);
-        _processDetail = ProcessDetail(
-          basicInfo: detail.basicInfo,
-          detailedInfo: detail.detailedInfo,
-          riskAssessment: risk,
-          dependencies: deps,
-        );
-      } else {
-        _processDetail = null;
-      }
-    } on Object catch (e, st) {
-      _mutationError = ProcessMessages.analyzeFailed;
-      // 失败时清空陈旧详情，避免界面显示上一次成功分析的残留数据
-      _processDetail = null;
-      _logOpError('analyzeProcess failed', st);
-    } finally {
-      _isAnalyzing = false;
-      notifyListeners();
-    }
-  }
-
-  // §9 错误日志集中：统一记录操作失败日志（SEC-009 由 LogManager 内部脱敏）
-  void _logOpError(String label, StackTrace st) {
-    unawaited(_logManager.logError(label, 'ProcessManagerProvider', st));
-  }
 }
 
 // 注：ProcessSortType 已在 models/process_info.dart 定义，
