@@ -1,10 +1,18 @@
 /* ============================================================
    SysMaster-Pro 原型 — 设计令牌 (Design Tokens)
-   path: prototype/css/tokens.css  v1.8.29
-   Windows 11 / Fluent (WinUI 3) design tokens — light / dark
-   与 openspec/specs/design-system/spec.md 逐字对齐
+   path: prototype/css/tokens.css
+   版本见 js/app.js APP_VERSION，勿手改。
+   Windows 11 / Fluent 外壳 × Linear 级精度（视觉方向 B+）。
+   所有取值严格取自 02-design-system.md §1.3，HSL 三元组格式
+   （H S% L%，空格分隔，无 hsl() 包裹），消费方式保持 hsl(var(--x))。
    ============================================================ */
 :root {
+  /* ── 表面阶梯（B+：三级表面，靠 border + 极轻阴影分层，VIS-02）── */
+  --surface-0: 210 40% 98%;   /* 页面底（= background） */
+  --surface-1: 0 0% 100%;     /* 主卡片 */
+  --surface-2: 210 40% 96.5%; /* 卡片内嵌套面板 / 工具栏 / 表头底 */
+  --surface-3: 210 40% 94%;   /* 行 hover / 深嵌槽 */
+
   --background: 210 40% 98%;
   --foreground: 222 47% 11%;
 
@@ -12,110 +20,221 @@
   --card-foreground: 222 47% 11%;
 
   --primary: 221 83% 53%;
+  --primary-text: 221 83% 47%;      /* 文本：text-primary / Badge 主色 / demo-tag */
   --primary-foreground: 210 40% 98%;
 
   --secondary: 210 40% 96%;
   --secondary-foreground: 222 47% 11%;
 
   --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
+  --muted-foreground: 215 25% 42%;  /* 改：215 16% 47% → 4.51→5.55:1（C-5） */
 
-  --accent: 210 40% 96%;
+  --accent: 210 40% 96%;            /* 保留别名，值= surface-3 系，供 hover 底复用 */
   --accent-foreground: 222 47% 11%;
 
   --destructive: 0 72% 51%;
+  --destructive-text: 0 72% 46%;    /* 文本：错误日志级别 / 危险 Badge */
   --destructive-foreground: 210 40% 98%;
 
   --success: 142 71% 45%;
+  --success-text: 142 71% 28%;      /* 文本 */
   --warning: 38 92% 50%;
+  --warning-text: 38 92% 30%;       /* 文本 */
   --info: 217 91% 60%;
+  --info-text: 217 91% 48%;         /* 文本 */
 
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 221 83% 53%;
+  --border: 214 32% 91%;            /* 装饰性分隔线（豁免 3:1） */
+  --border-strong: 214 22% 55%;     /* 组件可识别边界，3.43:1 */
+  --hairline: 214 32% 88%;          /* 表格内细分隔线（Linear 式） */
+  --input: 214 22% 55%;             /* 改：214 32% 91% → 1.19→3.43:1 */
+  --ring: 221 83% 53%;              /* 焦点环，4.96:1 */
 
-  /* Win11: 8px 基准圆角（≈0.5rem @16px root），较小且锐利，区别于网页大圆角 */
+  /* 品牌色：恒定不随主题变暗（B+ 解耦） */
+  --brand: 221 83% 53%;
+  --brand-2: 262 83% 58%;
+  --brand-3: 188 86% 53%;
+
+  --mica: 220 23% 96%;
+  --mica-foreground: 222 47% 11%;
+  --acrylic: 220 30% 98% / 0.7;
+  --acrylic-border: 220 20% 80% / 0.5;
+
+  /* 圆角：口径统一 8px（C-7） */
   --radius: 0.5rem;
   --radius-sm: 4px;
+  --radius-xs: 3px;              /* B+ 新增：状态色条 / micro 标签 */
+  --radius-md: 6px;
+  --radius-lg: 12px;
+
+  /* 阴影：卡片默认 1 层极轻阴影 + 1px 边界（VIS-02） */
+  --shadow-1: 0 1px 2px hsl(222 47% 11% / .04), 0 1px 3px hsl(222 47% 11% / .06);
+  --shadow-2: 0 4px 12px -4px hsl(222 47% 11% / .10);
+  --shadow-3: 0 16px 40px -12px hsl(222 47% 11% / .22);
+
+  /* 动效令牌（C-8） */
+  --dur-instant: 100ms;
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-enter: 240ms;
+  --dur-overlay: 200ms;
+  --dur-progress: 400ms;
+  --dur-loop-skeleton: 1400ms;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(.22, .61, .36, 1);
+  --ease-pulse: cubic-bezier(.24, .9, .34, 1);
+
+  /* 排版阶梯令牌（B+：6 档统一，H1=20/600） */
+  --text-display: 28px; --leading-display: 34px;
+  --text-h1: 20px;      --leading-h1: 26px;
+  --text-h2: 16px;      --leading-h2: 22px;
+  --text-h3: 14px;      --leading-h3: 20px;
+  --text-body: 14px;    --leading-body: 21px;
+  --text-caption: 12px; --leading-caption: 17px;
+  --text-micro: 11px;   --leading-micro: 16px;
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
+
+  /* 图标令牌（O-2） */
+  --icon-sm: 14px; --icon-md: 16px; --icon-lg: 18px; --icon-xl: 24px;
+
+  /* 间距令牌（8pt 模数，详见 §1.3-E） */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+  /* 结构令牌（B+ 新增） */
+  --focus-width: 2px;
+  --appbar-h: 48px;            /* 工具栏 / AppBar 高度 */
+  --tr-h: 36px;                /* 表格行高（标准） */
+  --tr-h-compact: 30px;        /* 表格行高（紧凑） */
+
+  /* 标题栏 / 导航宽度 */
+  --titlebar-h: 32px;
+  --nav-w: 16rem;
+  --nav-w-collapsed: 3.25rem;
+
+  --font-ui: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Courier New", Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --surface-0: 222 47% 5%;     /* 页面底（B 压低） */
+  --surface-1: 222 47% 7%;     /* 主卡片（B 压低） */
+  --surface-2: 217 32% 11%;    /* 嵌套面板 / 工具栏（B 压低） */
+  --surface-3: 217 32% 15%;    /* 行 hover / 槽（B 压低） */
+
+  --background: 222 47% 6%;
+  --foreground: 210 40% 98%;
+  --card: 222 47% 8%;
+  --card-foreground: 210 40% 98%;
+
+  --primary: 217 91% 60%;
+  --primary-text: 217 91% 62%;
+  --primary-foreground: 222 47% 11%;
+
+  --secondary: 217 32% 17%;
+  --secondary-foreground: 210 40% 98%;
+
+  --muted: 217 32% 17%;
+  --muted-foreground: 215 20% 65%;
+
+  --accent: 217 32% 17%;
+  --accent-foreground: 210 40% 98%;
+
+  --destructive: 0 62% 45%;
+  --destructive-text: 0 72% 62%;
+  --destructive-foreground: 210 40% 98%;
+
+  --success: 142 71% 45%;
+  --success-text: 142 71% 50%;
+  --warning: 38 92% 50%;
+  --warning-text: 38 92% 56%;
+  --info: 217 91% 60%;
+  --info-text: 217 91% 62%;
+
+  --border: 217 32% 20%;
+  --border-strong: 217 22% 45%;  /* 3.59:1 */
+  --hairline: 217 32% 28%;
+  --input: 217 22% 45%;          /* 改：217 32% 20% → 1.45→3.59:1 */
+  --ring: 217 91% 62%;           /* 改：224 76% 48% → 2.93→5.76:1（C-4） */
 
   --brand: 221 83% 53%;
   --brand-2: 262 83% 58%;
   --brand-3: 188 86% 53%;
 
-  /* Fluent UI 字体栈（Segoe UI 优先，兼容中文回退） */
-  --font-ui: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system,
-    "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-  --font-mono: "Cascadia Code", "JetBrains Mono", "Courier New", Consolas, monospace;
-
-  /* Mica 窗口背景（亚光材质感），桌面应用外壳底色 */
-  --mica: 220 23% 96%;
-  --mica-foreground: 222 47% 11%;
-  /* Acrylic 浮层（标题栏/命令面板毛玻璃） */
-  --acrylic: 220 30% 98% / 0.7;
-  --acrylic-border: 220 20% 80% / 0.5;
-
-  /* 标题栏高度（Win11 标准 32px） */
-  --titlebar-h: 32px;
-  /* 导航面板宽度 */
-  --nav-w: 16rem;
-  --nav-w-collapsed: 3.25rem;
-}
-
-[data-theme="dark"] {
-  --background: 222 47% 6%;
-  --foreground: 210 40% 98%;
-  --card: 222 47% 8%;
-  --card-foreground: 210 40% 98%;
-  --primary: 217 91% 60%;
-  --primary-foreground: 222 47% 11%;
-  --secondary: 217 32% 17%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217 32% 17%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 217 32% 17%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 62% 45%;
-  --destructive-foreground: 210 40% 98%;
-  --success: 142 71% 45%;
-  --warning: 38 92% 50%;
-  --info: 217 91% 60%;
-  --border: 217 32% 20%;
-  --input: 217 32% 20%;
-  --ring: 224 76% 48%;
   --mica: 222 47% 8%;
   --mica-foreground: 210 40% 98%;
   --acrylic: 222 47% 11% / 0.7;
   --acrylic-border: 217 32% 30% / 0.6;
+
+  --radius: 0.5rem;
+  --radius-sm: 4px;
+  --radius-xs: 3px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+
+  --shadow-1: 0 1px 2px hsl(0 0% 0% / .40);
+  --shadow-2: 0 4px 12px -4px hsl(0 0% 0% / .50);
+  --shadow-3: 0 16px 40px -12px hsl(0 0% 0% / .60);
 }
 
-/* High Contrast 主题（对齐 winui-design 三态要求：Light/Dark/HighContrast）
-   纯黑底、纯白字、系统高对比度强调色、强化边框以满足 WCAG 与易读性 */
 [data-theme="contrast"] {
+  --surface-0: 0 0% 0%;     /* = background */
+  --surface-1: 0 0% 0%;     /* = card */
+  --surface-2: 0 0% 8%;
+  --surface-3: 0 0% 12%;
+
   --background: 0 0% 0%;
   --foreground: 0 0% 100%;
   --card: 0 0% 0%;
   --card-foreground: 0 0% 100%;
+
   --primary: 212 100% 50%;
+  --primary-text: 212 100% 50%;
   --primary-foreground: 0 0% 0%;
+
   --secondary: 0 0% 100%;
   --secondary-foreground: 0 0% 0%;
+
   --muted: 0 0% 12%;
   --muted-foreground: 0 0% 100%;
+
   --accent: 0 0% 100%;
   --accent-foreground: 0 0% 0%;
+
   --destructive: 0 100% 50%;
+  --destructive-text: 0 100% 50%;
   --destructive-foreground: 0 0% 0%;
+
   --success: 120 100% 50%;
+  --success-text: 120 100% 50%;
   --warning: 60 100% 50%;
+  --warning-text: 60 100% 50%;
   --info: 212 100% 50%;
+  --info-text: 212 100% 50%;
+
   --border: 0 0% 100%;
+  --border-strong: 0 0% 100%;   /* 21:1 */
+  --hairline: 0 0% 100%;
   --input: 0 0% 100%;
   --ring: 212 100% 50%;
+
+  --brand: 212 100% 50%;
+  --brand-2: 60 100% 50%;
+  --brand-3: 120 100% 50%;
+
   --mica: 0 0% 0%;
   --mica-foreground: 0 0% 100%;
   --acrylic: 0 0% 0% / 0.95;
   --acrylic-border: 0 0% 100% / 0.9;
+
   --radius: 0.5rem;
+  --radius-sm: 4px;
+  --radius-xs: 3px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+
+  --shadow-1: 0 0 0 1px hsl(0 0% 100% / .4);
+  --shadow-2: 0 0 0 1px hsl(0 0% 100% / .6);
+  --shadow-3: 0 0 0 2px hsl(0 0% 100% / .8);
 }
 
 html { scroll-behavior: smooth; }
@@ -135,41 +254,48 @@ body {
   overflow: hidden;
   background: hsl(var(--mica));
 }
-/* 窗口最大化演示态：铺满并强化阴影反馈（与 Win11 行为一致） */
 .app-window.maximized {
   box-shadow: 0 0 0 1px hsl(var(--border) / .6), 0 24px 60px -12px rgb(0 0 0 / .45);
 }
 .app-body {
   flex: 1 1 auto;
   display: flex;
-  min-height: 0; /* 允许子项滚动 */
+  min-height: 0;
 }
 
-/* scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 999px; border: 2px solid hsl(var(--background)); }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / .4); }
 
-/* selection */
 ::selection { background: hsl(var(--primary) / .25); }
 
-/* utility: brand gradient text & bg */
+/* 品牌渐变仅用于 Logo / About（B+：CTA 一律纯 --primary） */
 .bg-brand { background-image: linear-gradient(135deg, hsl(var(--brand)) 0%, hsl(var(--brand-2)) 50%, hsl(var(--brand-3)) 100%); }
-.text-brand { background-image: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-2))); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-/* glass card */
-.glass { background: hsl(var(--card) / .85); backdrop-filter: blur(8px); border: 1px solid hsl(var(--border)); }
+/* 焦点环（C-3）：实色双环，删除 hsl(var(--ring)/.45) 写法；补 forced-colors 分支 */
+.focus-ring:focus-visible,
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--surface-1)),
+              0 0 0 4px hsl(var(--ring));
+  border-radius: inherit;
+}
+@media (forced-colors: active) {
+  .focus-ring:focus-visible,
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
 
-/* focus ring (a11y) */
-.focus-ring:focus-visible { outline: none; box-shadow: 0 0 0 3px hsl(var(--ring) / .45); }
-
-/* section title divider */
+/* 分区标题品牌色竖条（B+：中性，弱化品牌色，靠 surface 分层） */
 .section-title { display: flex; align-items: center; gap: .6rem; font-size: .85rem; color: hsl(var(--muted-foreground)); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .section-title::after { content: ""; flex: 1; height: 1px; background: hsl(var(--border)); }
 
-/* brand mark / logo */
+/* 品牌标记 */
 .brand-mark {
-  width: 32px; height: 32px; border-radius: 8px;
+  width: 32px; height: 32px; border-radius: var(--radius-md);
   background-image: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-2)));
   display: grid; place-items: center; color: white;
   box-shadow: 0 8px 20px -6px hsl(var(--brand) / .45);
