@@ -2,6 +2,16 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.116] - 2026-09-11
+
+### 重构 (refactor)
+- 完成值相等改造第二批（审查报告 P1 收尾）：剩余 11 个模型文件共 44 个数据类全部混入零依赖 `ValueEquality` mixin 并覆写 `props`，至此 lib/ 内全部不可变数据/状态模型具备值相等语义
+- 覆盖范围：`AppSettings`/`NavigationItem`、磁盘信息 4 类（`DiskInfo`/`DiskPerformanceInfo`/`FileTypeInfo`/`RecycleBinInfo`）、`ScheduledTask`/`MaintenanceTask`/`MaintenanceRunResult`（IconData 字段随 Flutter 内置 `==` 参与）、网络监控 7 类与网络诊断 6 类、优化设置 7 类（`VisualEffectsSettings`/`PowerPlan`/`PowerSettings`/`StartupApp`/`SystemProtectionSettings`/`SystemSettings`/`OptimizationBackup`）、系统信息 14 类、`LogEntry`
+- 计算 getter 不进 props（如 `DiskInfo.usagePercent`）；`FileTypeInfo` 保留可变累加字段并加注释警示实例不应入 Set/Map 键
+
+### 测试 (test)
+- `test/utils/value_equality_test.dart` 新增第二批回归用例：NavigationItem 空 group、两份默认 AppSettings 深比较、含 IconData 的 ScheduledTask/copyWith、LogEntry 可空 stackTrace、SystemMonitorData 的 Map 深比较与嵌套对象、StartupApp 与 DiskInfo 计算字段
+
 ## [1.8.115] - 2026-09-11
 
 ### 重构 (refactor)

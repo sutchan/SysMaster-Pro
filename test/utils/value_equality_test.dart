@@ -390,7 +390,18 @@ void main() {
         delay: 0,
       );
       expect(app1, equals(app2));
-      expect(app1, isNot(equals(app1..toString()))); // 占位，确保 const 可用
+      expect(
+        app1,
+        isNot(
+          equals(const StartupApp(
+            id: '1',
+            name: 'n',
+            path: 'p',
+            enabled: false,
+            delay: 0,
+          )),
+        ),
+      );
 
       final d1 = DiskInfo(
         driveLetter: 'C:',
