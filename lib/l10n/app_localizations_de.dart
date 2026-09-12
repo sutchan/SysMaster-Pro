@@ -17,7 +17,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get add => 'Hinzufugen';
   @override
-  String analysisCompleteTypes(int count) => 'Analysis complete, found $count file types';
+  String analysisCompleteTypes(Object count) => 'Analysis complete, found $count file types';
   @override
   String get analyze => 'Analysieren';
   @override
@@ -25,7 +25,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get analyzeTypes => 'Analyze Types';
   @override
-  String analyzeTypesFailed(String error) => 'Failed to analyze file types: $error';
+  String analyzeTypesFailed(Object error) => 'Failed to analyze file types: $error';
   @override
   String get analyzingDirectories => 'Analyzing directories...';
   @override
@@ -85,9 +85,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get cleaning => 'Cleaning... ';
   @override
-  String cleanupComplete(String space) => 'Cleanup complete! Freed $space of space';
+  String cleanupComplete(Object space) => 'Cleanup complete! Freed $space of space';
   @override
-  String cleanupFailed(String error) => 'Cleanup failed: $error';
+  String cleanupFailed(Object error) => 'Cleanup failed: $error';
   @override
   String get cleanupHistory => 'Bereinigungsverlauf';
   @override
@@ -133,7 +133,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get coresUnit => 'cores';
   @override
-  String countFiles(int count) => ' $count files';
+  String countFiles(Object count) => ' $count files';
   @override
   String get cpu => 'CPU';
   @override
@@ -155,7 +155,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get directoryAnalysisComplete => 'Directory analysis complete';
   @override
-  String directoryAnalysisFailed(String error) => 'Directory analysis failed: $error';
+  String directoryAnalysisFailed(Object error) => 'Directory analysis failed: $error';
   @override
   String get disk => 'Festplatte';
   @override
@@ -163,7 +163,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diskColon => 'Disk: ';
   @override
-  String diskLoadFailed(String error) => 'Failed to load disk info: $error';
+  String diskLoadFailed(Object error) => 'Failed to load disk info: $error';
   @override
   String get diskManagement => 'Festplattenverwaltung';
   @override
@@ -173,7 +173,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get driverVersion => 'Driver Version';
   @override
-  String duplicateFileGroup(int count) => 'Duplicate file group ($count files)';
+  String duplicateFileGroup(Object count) => 'Duplicate file group ($count files)';
   @override
   String get duplicateFiles => 'Duplicate Files';
   @override
@@ -195,17 +195,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get executeCleanup => 'Execute Cleanup';
   @override
-  String executingTask(String name) => 'Running $name…';
+  String executingTask(Object name) => 'Running $name…';
   @override
   String get export => 'Exportieren';
   @override
-  String failedFiles(int count) => 'Failed: $count files';
+  String failedFiles(Object count) => 'Failed: $count files';
   @override
   String get fileCategories => 'File categories:';
   @override
-  String fileCount(int count) => '$count files';
+  String fileCount(Object count) => '$count files';
   @override
-  String fileGroupTitle(int n) => 'File group $n';
+  String fileGroupTitle(Object n) => 'File group $n';
   @override
   String get fileSystem => 'File System';
   @override
@@ -213,13 +213,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get findDuplicates => 'Find Duplicates';
   @override
-  String findDuplicatesFailed(String error) => 'Failed to find duplicate files: $error';
+  String findDuplicatesFailed(Object error) => 'Failed to find duplicate files: $error';
   @override
   String get findingDuplicates => 'Finding duplicate files...';
   @override
-  String foundDuplicates(int count) => 'Found $count groups of duplicate files';
+  String foundDuplicates(Object count) => 'Found $count groups of duplicate files';
   @override
-  String foundLargeFiles(int count) => 'Found $count large files';
+  String foundLargeFiles(Object count) => 'Found $count large files';
   @override
   String get free => 'Free';
   @override
@@ -253,11 +253,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get largeFilesLabel => 'Large Files (100MB+)';
   @override
-  String lastRun(String time, String result) => 'Last: $time · $result';
+  String lastRun(Object time, Object result) => 'Last: $time · $result';
   @override
   String get loadFailed => 'Failed to load';
   @override
-  String loadSystemInfoFailed(String error) => 'Failed to load system info: $error';
+  String loadSystemInfoFailed(Object error) => 'Failed to load system info: $error';
   @override
   String get loading => 'Laden...';
   @override
@@ -313,7 +313,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get newTaskTitle => 'New Task';
   @override
-  String nextRun(String time, String count) => 'Next run: today $time · $count consecutive successes';
+  String nextRun(Object time, Object count) => 'Next run: today $time · $count consecutive successes';
   @override
   String get noData => 'Keine Daten';
   @override
@@ -409,7 +409,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get run => 'Run';
   @override
-  String runComplete(String name) => '$name complete';
+  String runComplete(Object name) => '$name complete';
   @override
   String get runFail => 'Failed';
   @override
@@ -423,7 +423,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get scanCDrive => 'Scan C Drive';
   @override
-  String scanCDriveFailed(String error) => 'Scan failed: $error';
+  String scanCDriveFailed(Object error) => 'Scan failed: $error';
   @override
   String get scanDescription => 'Scan the C drive for redundant files including temp files, caches, logs, etc.';
   @override
@@ -445,7 +445,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get searchLargeFiles => 'Search Large Files';
   @override
-  String searchLargeFilesFailed(String error) => 'Failed to search large files: $error';
+  String searchLargeFilesFailed(Object error) => 'Failed to search large files: $error';
   @override
   String get searchProcess => 'Search process name / user / description';
   @override

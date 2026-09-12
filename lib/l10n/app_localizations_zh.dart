@@ -17,7 +17,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get add => '添加';
   @override
-  String analysisCompleteTypes(int count) => '分析完成，找到 $count 种文件类型';
+  String analysisCompleteTypes(Object count) => '分析完成，找到 $count 种文件类型';
   @override
   String get analyze => '分析';
   @override
@@ -25,7 +25,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get analyzeTypes => '分析类型';
   @override
-  String analyzeTypesFailed(String error) => '分析文件类型失败: $error';
+  String analyzeTypesFailed(Object error) => '分析文件类型失败: $error';
   @override
   String get analyzingDirectories => '正在分析目录...';
   @override
@@ -85,9 +85,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get cleaning => '正在清理... ';
   @override
-  String cleanupComplete(String space) => '清理完成！释放了 $space 空间';
+  String cleanupComplete(Object space) => '清理完成！释放了 $space 空间';
   @override
-  String cleanupFailed(String error) => '清理失败: $error';
+  String cleanupFailed(Object error) => '清理失败: $error';
   @override
   String get cleanupHistory => '清理历史';
   @override
@@ -133,7 +133,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get coresUnit => '核';
   @override
-  String countFiles(int count) => ' $count 个文件';
+  String countFiles(Object count) => ' $count 个文件';
   @override
   String get cpu => 'CPU';
   @override
@@ -155,7 +155,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get directoryAnalysisComplete => '目录分析完成';
   @override
-  String directoryAnalysisFailed(String error) => '目录分析失败: $error';
+  String directoryAnalysisFailed(Object error) => '目录分析失败: $error';
   @override
   String get disk => '磁盘';
   @override
@@ -163,7 +163,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get diskColon => '磁盘: ';
   @override
-  String diskLoadFailed(String error) => '加载磁盘信息失败: $error';
+  String diskLoadFailed(Object error) => '加载磁盘信息失败: $error';
   @override
   String get diskManagement => '磁盘管理';
   @override
@@ -173,7 +173,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get driverVersion => '驱动版本';
   @override
-  String duplicateFileGroup(int count) => '重复文件组($count个文件)';
+  String duplicateFileGroup(Object count) => '重复文件组($count个文件)';
   @override
   String get duplicateFiles => '重复文件';
   @override
@@ -195,17 +195,17 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get executeCleanup => '执行清理';
   @override
-  String executingTask(String name) => '正在执行 $name…';
+  String executingTask(Object name) => '正在执行 $name…';
   @override
   String get export => '导出';
   @override
-  String failedFiles(int count) => '失败: $count 个文件';
+  String failedFiles(Object count) => '失败: $count 个文件';
   @override
   String get fileCategories => '文件分类:';
   @override
-  String fileCount(int count) => '$count个文件';
+  String fileCount(Object count) => '$count个文件';
   @override
-  String fileGroupTitle(int n) => '文件组 $n';
+  String fileGroupTitle(Object n) => '文件组 $n';
   @override
   String get fileSystem => '文件系统';
   @override
@@ -213,13 +213,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get findDuplicates => '查找重复文件';
   @override
-  String findDuplicatesFailed(String error) => '查找重复文件失败: $error';
+  String findDuplicatesFailed(Object error) => '查找重复文件失败: $error';
   @override
   String get findingDuplicates => '正在查找重复文件...';
   @override
-  String foundDuplicates(int count) => '找到 $count 组重复文件';
+  String foundDuplicates(Object count) => '找到 $count 组重复文件';
   @override
-  String foundLargeFiles(int count) => '找到 $count 个大文件';
+  String foundLargeFiles(Object count) => '找到 $count 个大文件';
   @override
   String get free => '可用';
   @override
@@ -253,11 +253,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get largeFilesLabel => '大文件 (100MB+)';
   @override
-  String lastRun(String time, String result) => '上次: $time · $result';
+  String lastRun(Object time, Object result) => '上次: $time · $result';
   @override
   String get loadFailed => '加载失败';
   @override
-  String loadSystemInfoFailed(String error) => '加载系统信息失败: $error';
+  String loadSystemInfoFailed(Object error) => '加载系统信息失败: $error';
   @override
   String get loading => '加载中...';
   @override
@@ -313,7 +313,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get newTaskTitle => '新任务';
   @override
-  String nextRun(String time, String count) => '下次执行: 今天 $time · 已连续成功 $count 次';
+  String nextRun(Object time, Object count) => '下次执行: 今天 $time · 已连续成功 $count 次';
   @override
   String get noData => '暂无数据';
   @override
@@ -409,7 +409,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get run => '执行';
   @override
-  String runComplete(String name) => '$name 完成';
+  String runComplete(Object name) => '$name 完成';
   @override
   String get runFail => '失败';
   @override
@@ -423,7 +423,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get scanCDrive => '扫描 C 盘';
   @override
-  String scanCDriveFailed(String error) => '扫描失败: $error';
+  String scanCDriveFailed(Object error) => '扫描失败: $error';
   @override
   String get scanDescription => '扫描 C 盘中的冗余文件，包括临时文件、缓存、日志等';
   @override
@@ -445,7 +445,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get searchLargeFiles => '搜索大文件';
   @override
-  String searchLargeFilesFailed(String error) => '搜索大文件失败: $error';
+  String searchLargeFilesFailed(Object error) => '搜索大文件失败: $error';
   @override
   String get searchProcess => '搜索进程名 / 用户 / 描述';
   @override

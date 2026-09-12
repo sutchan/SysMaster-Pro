@@ -47,8 +47,8 @@ class _Bag with ValueEquality {
 void main() {
   group('ValueEquality 基础语义', () {
     test('相同字段的值对象相等且哈希一致', () {
-      const a = _Point(1, 2);
-      const b = _Point(1, 2);
+      final a = _Point(1, 2);
+      final b = _Point(1, 2);
       expect(a, equals(b));
       expect(a.hashCode, b.hashCode);
       expect(identical(a, b), isFalse);
@@ -60,8 +60,8 @@ void main() {
     });
 
     test('props 含 null 时正确判等', () {
-      const a = _Bag([1], {'a'}, {'a': 1}, null);
-      const b = _Bag([1], {'a'}, {'a': 1}, null);
+      final a = _Bag([1], {'a'}, {'a': 1}, null);
+      final b = _Bag([1], {'a'}, {'a': 1}, null);
       expect(a, equals(b));
       expect(a.hashCode, b.hashCode);
     });
@@ -73,45 +73,45 @@ void main() {
 
   group('ValueEquality 深度集合比较', () {
     test('List 按顺序深比较', () {
-      const a = _Bag([1, 2, 3], {}, {}, null);
-      const b = _Bag([1, 2, 3], {}, {}, null);
-      const c = _Bag([3, 2, 1], {}, {}, null);
+      final a = _Bag([1, 2, 3], {}, {}, null);
+      final b = _Bag([1, 2, 3], {}, {}, null);
+      final c = _Bag([3, 2, 1], {}, {}, null);
       expect(a, equals(b));
       expect(a, isNot(equals(c)));
     });
 
     test('Set 无序深比较且哈希一致', () {
-      const a = _Bag([], {'x', 'y'}, {}, null);
-      const b = _Bag([], {'y', 'x'}, {}, null);
+      final a = _Bag([], {'x', 'y'}, {}, null);
+      final b = _Bag([], {'y', 'x'}, {}, null);
       expect(a, equals(b));
       expect(a.hashCode, b.hashCode);
     });
 
     test('Map 按键值深比较，与键序无关', () {
-      const a = _Bag([], {}, {'a': 1, 'b': 2}, null);
-      const b = _Bag([], {}, {'b': 2, 'a': 1}, null);
-      const c = _Bag([], {}, {'a': 1, 'b': 3}, null);
+      final a = _Bag([], {}, {'a': 1, 'b': 2}, null);
+      final b = _Bag([], {}, {'b': 2, 'a': 1}, null);
+      final c = _Bag([], {}, {'a': 1, 'b': 3}, null);
       expect(a, equals(b));
       expect(a.hashCode, b.hashCode);
       expect(a, isNot(equals(c)));
     });
 
     test('嵌套值对象按内容比较', () {
-      const a = _Bag([], {}, {}, _Point(1, 2));
-      const b = _Bag([], {}, {}, _Point(1, 2));
-      const c = _Bag([], {}, {}, _Point(2, 1));
+      final a = _Bag([], {}, {}, _Point(1, 2));
+      final b = _Bag([], {}, {}, _Point(1, 2));
+      final c = _Bag([], {}, {}, _Point(2, 1));
       expect(a, equals(b));
       expect(a, isNot(equals(c)));
     });
 
     test('相等对象哈希一致（含集合）', () {
-      const a = _Bag(
+      final a = _Bag(
         [1, 2],
         {'a', 'b'},
         {'k': 9},
         _Point(7, 8),
       );
-      const b = _Bag(
+      final b = _Bag(
         [1, 2],
         {'b', 'a'},
         {'k': 9},
@@ -136,8 +136,8 @@ void main() {
 
     test('泛型 T 参与相等：_Data<int> 不等于 _Data<String>', () {
       // ignore: equal_elements_in_set
-      const intState = AsyncState<int>.data(1);
-      const stringState = AsyncState<String>.data('1');
+      final intState = AsyncState<int>.data(1);
+      final stringState = AsyncState<String>.data('1');
       expect(intState, isNot(equals(stringState)));
     });
 
@@ -229,7 +229,7 @@ void main() {
 
   group('第二批模型值相等', () {
     test('NavigationItem 全字段判等，group 为 null 也一致', () {
-      const a = NavigationItem(
+      final a = NavigationItem(
         id: 'x',
         title: 'X',
         icon: 'icon',
@@ -237,7 +237,7 @@ void main() {
         visible: true,
         order: 2,
       );
-      const b = NavigationItem(
+      final b = NavigationItem(
         id: 'x',
         title: 'X',
         icon: 'icon',
@@ -245,7 +245,7 @@ void main() {
         visible: true,
         order: 2,
       );
-      const c = NavigationItem(
+      final c = NavigationItem(
         id: 'x',
         title: 'X',
         icon: 'icon',
@@ -271,7 +271,7 @@ void main() {
     });
 
     test('ScheduledTask 含 IconData 的 props 判等', () {
-      const a = ScheduledTask(
+      final a = ScheduledTask(
         name: 't',
         trigger: '每天',
         enabled: true,
@@ -280,7 +280,7 @@ void main() {
         icon: Icons.schedule,
         accent: 'success',
       );
-      const b = ScheduledTask(
+      final b = ScheduledTask(
         name: 't',
         trigger: '每天',
         enabled: true,
@@ -289,7 +289,7 @@ void main() {
         icon: Icons.schedule,
         accent: 'success',
       );
-      const c = ScheduledTask(
+      final c = ScheduledTask(
         name: 't',
         trigger: '每天',
         enabled: false,
@@ -334,7 +334,7 @@ void main() {
         cpuUsage: 1,
         memoryUsage: 2,
         diskUsage: const {'C:': 50, 'D:': 30},
-        networkSpeed: const SystemNetworkSpeed(
+        networkSpeed: SystemNetworkSpeed(
           uploadSpeed: 10,
           downloadSpeed: 20,
           uploadTotal: 1,
@@ -347,7 +347,7 @@ void main() {
         cpuUsage: 1,
         memoryUsage: 2,
         diskUsage: const {'D:': 30, 'C:': 50},
-        networkSpeed: const SystemNetworkSpeed(
+        networkSpeed: SystemNetworkSpeed(
           uploadSpeed: 10,
           downloadSpeed: 20,
           uploadTotal: 1,
@@ -360,7 +360,7 @@ void main() {
         cpuUsage: 1,
         memoryUsage: 2,
         diskUsage: const {'C:': 50},
-        networkSpeed: const SystemNetworkSpeed(
+        networkSpeed: SystemNetworkSpeed(
           uploadSpeed: 10,
           downloadSpeed: 20,
           uploadTotal: 1,
@@ -375,14 +375,14 @@ void main() {
     });
 
     test('StartupApp 与 DiskInfo 计算字段语义', () {
-      const app1 = StartupApp(
+      final app1 = StartupApp(
         id: '1',
         name: 'n',
         path: 'p',
         enabled: true,
         delay: 0,
       );
-      const app2 = StartupApp(
+      final app2 = StartupApp(
         id: '1',
         name: 'n',
         path: 'p',
@@ -393,7 +393,7 @@ void main() {
       expect(
         app1,
         isNot(
-          equals(const StartupApp(
+          equals(StartupApp(
             id: '1',
             name: 'n',
             path: 'p',

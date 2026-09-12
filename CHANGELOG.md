@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.117] - 2026-09-11
+
+### 修复 (fix)
+- 修复 CI 本地化生成产物与 `.arb` 脱节：`lib/l10n` 全套 dart 的带参方法签名统一为 `Object`（`.arb` 无 `type` 声明，gen-l10n 生成 `Object` 全套），消除 `invalid_override` 与 `no_default_super_constructor` 报错——根因为 CI 重新生成时 `pt_br`/`zh_tw` 子类部分失败、保留了旧 `int` 版导致混合态（基类 `Object` + 子类 `int`）。
+- 修复 `test/utils/value_equality_test.dart` 的 `const` 实例化错误：`NavigationItem`/`StartupApp`/`SystemNetworkSpeed` 构造非 `const`，变量声明 `const X =` 改 `final`、字段/内嵌 `const Class(` 去 `const`。
+
 ## [1.8.116] - 2026-09-11
 
 ### 重构 (refactor)
