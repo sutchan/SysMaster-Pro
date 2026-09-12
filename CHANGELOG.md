@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.118] - 2026-09-12
+
+### ci
+- 加固 CI 流水线（`.github/workflows/build.yml`）：新增 pub 依赖缓存（`subosito/flutter-action` cache）加速；显式 `flutter gen-l10n` 并在 analyze 前用 `git status --porcelain lib/l10n` 校验生成产物与 `.arb` 一致，脱节即 fail-fast 并提示开发者本地重新生成，根治此前 `pt_br`/`zh_tw` 子类与 `Object` 基类混合态导致的 `invalid_override`/`no_default_super_constructor` 反复报错；加 `concurrency` 取消过期 run 与 `timeout-minutes`。
+- 同步 `docs/build/CI_CD.md`（文档版本 1.8.89 → 1.8.118，修正 checkout 动作版本至 v6 并补 l10n 生成一致性校验阶段说明）。
+
 ## [1.8.117] - 2026-09-11
 
 ### 修复 (fix)

@@ -1,9 +1,9 @@
 # CI/CD 与发布分发
 
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-20
+**文档版本**: 1.8.118
+**更新日期**: 2026-09-12
 **作者**: Sut
-**对应应用版本**: 1.8.89
+**对应应用版本**: 1.8.118
 
 ## 1. 流水线概览
 
@@ -11,15 +11,17 @@ CI 由 `.github/workflows/build.yml`（名称 `Windows Build`）驱动，触发�
 - `push` 到 `main` / `develop`
 - `pull_request` 到 `main`
 
-运行环境：`windows-latest`（GitHub-hosted Runner）。
+运行环境：`windows-latest`（GitHub-hosted Runner）。同分支并发运行通过 `concurrency` 自动取消过期 run，单 job 超时 30 分钟。
 
 ## 2. 阶段说明
 
 | 阶段 | 命令 | 失败含义 |
 |------|------|----------|
-| 检出 | `actions/checkout@v4` | — |
-| Flutter 环境 | `subosito/flutter-action@v2`，版本 `3.38.5`（stable） | SDK 版本不匹配 |
+| 检出 | `actions/checkout@v6` | — |
+| Flutter 环境 | `subosito/flutter-action@v2`（cache: true 缓存 pub 依赖），版本 `3.38.5`（stable） | SDK 版本不匹配 |
 | 依赖安装 | `flutter pub get` | pubspec 依赖解析失败 |
+| 生成本地化 | `flutter gen-l10n` | `.arb` 占位符/语法错误 |
+| 一致性校验 | `git status --porcelain lib/l10n` 非空即失败 | 提交版 `lib/l10n/*.dart` 与 `.arb` 脱节（开发者改 `.arb` 未重跑 `flutter gen-l10n`），提示本地重新生成后再提交 |
 | 静态分析 | `flutter analyze` | 存在 lint/类型错误（含 `always_specify_types` 等规则） |
 | 测试 | `flutter test` | 单元/Widget 测试未通过（注意：涉及 Windows COM 的回收站软删除测试需避免真实执行） |
 | 构建 | `flutter build windows --release` | 发布构建失败 |
@@ -39,6 +41,7 @@ CI 由 `.github/workflows/build.yml`（名称 `Windows Build`）驱动，触发�
 
 ```bash
 flutter pub get
+flutter gen-l10n
 flutter analyze
 flutter test
 flutter build windows --release
