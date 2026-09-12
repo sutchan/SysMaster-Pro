@@ -14,8 +14,8 @@
 | 编号 | 任务 | 优先级 | 预估 | 验收标准 | 依赖 | 状态 |
 |------|------|--------|------|----------|------|------|
 | T-01 | 修复 Flutter SDK 工具链：将 SDK 从 `E:\Program Files\` 移至非保护目录（如 `E:\Dev\Flutter`），或授予写权限 | P0 | 2h | `flutter doctor` 无错误；`flutter analyze`/`test`/`run` 可正常执行；`engine.stamp` 可写入 | 无 | ⬜ 待开始 |
-| T-02 | 提交未提交的版本发布改动（5 文件：pubspec.yaml v1.8.117→1.8.118、CHANGELOG.md、README.md、CI_CD.md、build.yml） | P1 | 15min | `git status` 干净；commit message 含版本号 | 无 | ⬜ 待开始 |
-| T-03 | 修复 `docs/ROADMAP.md` 编码乱码（GBK→UTF-8） | P1 | 30min | 文件内容中文正常显示；与现有规划内容一致 | 无 | ⬜ 待开始 |
+| T-02 | 提交未提交的版本发布改动（5 文件：pubspec.yaml v1.8.117→1.8.118、CHANGELOG.md、README.md、CI_CD.md、build.yml） | P1 | 15min | `git status` 干净；commit message 含版本号 | 无 | ✅ 已完成 (2026-09-12, 57805fb) |
+| T-03 | 修复 `docs/ROADMAP.md` 编码乱码（GBK→UTF-8） | P1 | 30min | 文件内容中文正常显示；与现有规划内容一致 | 无 | ✅ 无需处理（文件本身为 UTF-8，乱码为 PowerShell 读取误判） |
 | T-04 | 配置 CI 流水线自动运行 `flutter analyze` 和 `flutter test` | P1 | 4h | PR 提交时自动触发；分析/测试失败阻断合并 | T-01 | ⬜ 待开始 |
 
 ---
@@ -26,9 +26,9 @@
 
 | 编号 | 任务 | 优先级 | 预估 | 验收标准 | 依赖 | 状态 |
 |------|------|--------|------|----------|------|------|
-| T-05 | 健康评分计算逻辑测试：验证 CPU(25%)+内存(25%)+磁盘(50%) 加权公式；边界值（0/100）；三级状态阈值（≥85优秀/≥70良好/<70需关注） | P1 | 3h | 测试文件 `test/widgets/dashboard_score_card_test.dart`；覆盖 ≥10 个用例；全部通过 | T-01 | ⬜ 待开始 |
-| T-06 | 系统建议生成逻辑测试：验证磁盘≥85%触发红色建议、内存≥70%触发蓝色建议、CPU≥80%触发红色建议、最多显示3项、空状态 | P1 | 3h | 测试文件 `test/widgets/dashboard_suggestions_test.dart`；覆盖 ≥8 个用例；全部通过 | T-01 | ⬜ 待开始 |
-| T-07 | 一键优化流程状态机测试：验证 5 步推进顺序、每步间隔、完成后结果数据正确、对话框自动关闭 | P1 | 4h | 测试文件 `test/widgets/optimize_progress_dialog_test.dart`；覆盖 ≥6 个用例；全部通过 | T-01 | ⬜ 待开始 |
+| T-05 | 健康评分计算逻辑测试：验证 CPU(25%)+内存(25%)+磁盘(50%) 加权公式；边界值（0/100）；三级状态阈值（≥85优秀/≥70良好/<70需关注） | P1 | 3h | 测试文件 `test/utils/health_score_calculator_test.dart`；覆盖 ≥10 个用例；全部通过 | T-01 | ✅ 代码完成（25 用例，工具链修复后运行验证） |
+| T-06 | 系统建议生成逻辑测试：验证磁盘≥85%触发红色建议、内存≥70%触发蓝色建议、CPU≥80%触发红色建议、最多显示3项、空状态 | P1 | 3h | 测试文件 `test/utils/system_suggestion_generator_test.dart`；覆盖 ≥8 个用例；全部通过 | T-01 | ✅ 代码完成（21 用例，工具链修复后运行验证） |
+| T-07 | 一键优化流程状态机测试：验证 5 步推进顺序、每步间隔、完成后结果数据正确、对话框自动关闭 | P1 | 4h | 测试文件 `test/utils/optimize_progress_state_machine_test.dart`；覆盖 ≥6 个用例；全部通过 | T-01 | ✅ 代码完成（30+ 用例，工具链修复后运行验证） |
 
 ### 2.2 UI 组件与屏幕测试（当前零覆盖）
 

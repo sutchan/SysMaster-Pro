@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/providers/performance_monitor_provider.dart';
+import 'package:sysmaster_pro/utils/health_score_calculator.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 
 part 'dashboard_score_card_painter.dart';
@@ -13,22 +14,16 @@ class DashboardScoreCard extends StatelessWidget {
 
   const DashboardScoreCard({super.key, required this.pm, this.onOptimize});
 
-  /// 综合健康分：CPU 25% + 内存 25% + 磁盘 50% 权重，
-  /// 使用率越低得分越高，磁盘权重最高（空间不足影响最大）。
-  int _calcScore(double cpu, double mem, double disk) {
-    final weighted = cpu * 0.25 + mem * 0.25 + disk * 0.50;
-    final score = (100 - weighted).clamp(0, 100).round();
-    return score;
-  }
-
-  (String, Color, IconData) _statusOf(int score) {
-    if (score >= 85) {
-      return ('优秀，系统运行流畅', const Color(0xFF22C55E), Icons.check_circle);
+  /// 根据健康等级获取对应的颜色和图标（Widget 层映射）
+  (Color, IconData) _levelVisual(HealthLevel level) {
+    switch (level) {
+      case HealthLevel.excellent:
+        return (const Color(0xFF22C55E), Icons.check_circle);
+      case HealthLevel.good:
+        return (const Color(0xFFF59E0B), Icons.info_outline);
+      case HealthLevel.attention:
+        return (const Color(0xFFEF4444), Icons.warning_amber_rounded);
     }
-    if (score >= 70) {
-      return ('良好，有优化空间', const Color(0xFFF59E0B), Icons.info_outline);
-    }
-    return ('需关注，建议立即优化', const Color(0xFFEF4444), Icons.warning_amber_rounded);
   }
 
   @override
@@ -37,8 +32,8 @@ class DashboardScoreCard extends StatelessWidget {
     final cpu = pm.cpuData?.usage ?? 0;
     final mem = pm.memoryData?.usage ?? 0;
     final disk = pm.diskData?.utilization ?? 0;
-    final score = _calcScore(cpu, mem, disk);
-    final (statusText, statusColor, statusIcon) = _statusOf(score);
+    final result = HealthScoreCalculator.evaluate(cpu, mem, disk);
+    final (statusColor, statusIcon) = _levelVisual(result.level);
 
     return SysCard(
       padding: const EdgeInsets.all(20),
@@ -50,7 +45,7 @@ class DashboardScoreCard extends StatelessWidget {
             height: 88,
             child: CustomPaint(
               painter: _ScoreRingPainter(
-                score: score,
+                score: result.score,
                 color: statusColor,
                 trackColor: theme.colorScheme.surfaceContainerHighest,
               ),
@@ -59,7 +54,7 @@ class DashboardScoreCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '$score',
+                      '${result.score}',
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
@@ -90,7 +85,7 @@ class DashboardScoreCard extends StatelessWidget {
                     Icon(statusIcon, size: 16, color: statusColor),
                     const SizedBox(width: 6),
                     Text(
-                      statusText,
+                      result.statusText,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
