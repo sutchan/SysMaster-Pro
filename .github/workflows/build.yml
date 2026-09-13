@@ -37,19 +37,9 @@ jobs:
         run: flutter pub get
 
       - name: Generate localizations
-        # 显式生成，确保产物基于当前 .arb（pubspec generate:true 在 pub get 时也会生成，此处幂等兜底）
+        # gen-l10n 生成产物已由 .gitignore 排除（lib/l10n/*.dart），由 flutter pub get 的 generate:true 实时生成；
+        # 此处显式生成用于校验 .arb 合法，产物不入库，避免与 .arb 脱节导致 CI 反复失败。
         run: flutter gen-l10n
-
-      - name: Verify l10n in sync with .arb
-        # 生成产物 lib/l10n/*.dart 必须与 .arb 一致；若脱节说明开发者改了 .arb 未重新生成，
-        # fail-fast 并给出明确提示，避免误导性地把错误推到 flutter analyze 的 override 行号。
-        run: |
-          $drift = git status --porcelain lib/l10n
-          if ($drift) {
-            Write-Host "::error::lib/l10n 生成文件与 .arb 脱节，请本地运行 'flutter gen-l10n' 并 git add lib/l10n 后重新提交："
-            Write-Host $drift
-            exit 1
-          }
 
       - name: Static analysis
         run: flutter analyze

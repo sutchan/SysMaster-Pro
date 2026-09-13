@@ -88,6 +88,10 @@ Thumbs.db
 *.generated.cs
 *.g.cs
 
+# gen-l10n 生成产物（Flutter 本地化）：由 flutter pub get 的 generate:true 实时生成，不入库，
+# 避免提交版与 .arb 脱节导致 CI 反复失败。.arb 真源仍入库。
+lib/l10n/*.dart
+
 # 本地化文件
 *.resx
 *.resources

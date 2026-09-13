@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.119] - 2026-09-13
+
+### ci
+- 根治 l10n 生成产物导致的 CI 反复失败：将 `lib/l10n/*.dart`（gen-l10n 生成产物）移出版本控制（`.gitignore` 忽略 + `git rm --cached`），改由 `flutter pub get` 的 `generate: true` 在 CI/本地实时生成；`.github/workflows/build.yml` 移除"提交版 vs 生成版"一致性校验步骤（产物不入库后该校验无意义），保留显式 `flutter gen-l10n` 校验 `.arb` 合法。彻底消除此前 `pt_br`/`zh_tw` 子类与 `Object` 基类混合态引发的 `invalid_override`/`no_default_super_constructor` 反复报错。
+
 ## [1.8.118] - 2026-09-12
 
 ### ci
