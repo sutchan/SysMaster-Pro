@@ -6,26 +6,29 @@ class SystemInfoGpuCard extends StatelessWidget {
   const SystemInfoGpuCard({super.key, required this.gpus});
 
   @override
-  Widget build(BuildContext context) => SysCard(
-    title: '显卡',
-    icon: const Icon(Icons.videogame_asset),
-    child: Column(
-      children: gpus
-          .map(
-            (g) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: SystemInfoGrid([
-                ('型号', g.model),
-                ('厂商', g.manufacturer),
-                ('显存', '${g.memorySize} MB'),
-                ('驱动', g.driverVersion),
-                ('温度', '${g.temperature.toStringAsFixed(1)} °C'),
-              ]),
-            ),
-          )
-          .toList(),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SysCard(
+      title: l10n.graphicsCard,
+      icon: const Icon(Icons.videogame_asset),
+      child: Column(
+        children: gpus
+            .map(
+              (g) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: SystemInfoGrid([
+                  (l10n.model, g.model),
+                  (l10n.manufacturer, g.manufacturer),
+                  (l10n.videoMemory, '${g.memorySize} MB'),
+                  (l10n.driverVersion, g.driverVersion),
+                  (l10n.temperature, '${g.temperature.toStringAsFixed(1)} °C'),
+                ]),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
 }
 
 class SystemInfoDiskCard extends StatelessWidget {
@@ -34,9 +37,10 @@ class SystemInfoDiskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     return SysCard(
-      title: '磁盘',
+      title: l10n.disk,
       icon: const Icon(Icons.storage),
       child: Column(
         children: disks
@@ -55,10 +59,10 @@ class SystemInfoDiskCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     SystemInfoGrid([
-                      ('文件系统', d.fileSystem),
-                      ('总容量', '${(d.totalSize / 1024).toStringAsFixed(0)} GB'),
-                      ('已用', '${(d.usedSize / 1024).toStringAsFixed(0)} GB'),
-                      ('接口', d.interfaceType),
+                      (l10n.fileSystem, d.fileSystem),
+                      (l10n.totalCapacity, '${(d.totalSize / 1024).toStringAsFixed(0)} GB'),
+                      (l10n.used, '${(d.usedSize / 1024).toStringAsFixed(0)} GB'),
+                      (l10n.interfaceType, d.interfaceType),
                     ]),
                   ],
                 ),
@@ -75,23 +79,26 @@ class SystemInfoNetworkCard extends StatelessWidget {
   const SystemInfoNetworkCard({super.key, required this.adapters});
 
   @override
-  Widget build(BuildContext context) => SysCard(
-    title: '网络适配器',
-    icon: const Icon(Icons.network_check),
-    child: Column(
-      children: adapters
-          .map(
-            (a) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: SystemInfoGrid([
-                ('名称', a.name),
-                ('IP', a.ipAddress),
-                ('MAC', a.macAddress),
-                ('状态', a.status),
-              ]),
-            ),
-          )
-          .toList(),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SysCard(
+      title: l10n.networkAdapter,
+      icon: const Icon(Icons.network_check),
+      child: Column(
+        children: adapters
+            .map(
+              (a) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: SystemInfoGrid([
+                  (l10n.colName, a.name),
+                  (l10n.ipAddress, a.ipAddress),
+                  (l10n.macAddress, a.macAddress),
+                  (l10n.status, a.status),
+                ]),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
 }

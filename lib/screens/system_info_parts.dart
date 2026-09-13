@@ -1,5 +1,6 @@
 // 系统信息 screen 的子卡片与信息网格部件（从 system_info_screen.dart 抽离）。
 import 'package:flutter/material.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
 import 'package:sysmaster_pro/models/system_info.dart';
 import 'package:sysmaster_pro/utils/file_size_format.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
@@ -55,6 +56,7 @@ class SystemInfoHealthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final extra = Theme.of(context).extension<ExtraTokens>()!;
     final score = health.performanceScore;
@@ -64,7 +66,7 @@ class SystemInfoHealthCard extends StatelessWidget {
         ? extra.warning
         : cs.error;
     return SysCard(
-      title: '综合健康评分',
+      title: l10n.healthScore,
       icon: const Icon(Icons.health_and_safety),
       child: Row(
         children: [
@@ -87,7 +89,7 @@ class SystemInfoHealthCard extends StatelessWidget {
                 SysBadge(label: health.overallStatus),
                 const SizedBox(height: 6),
                 Text(
-                  'CPU: ${health.cpuStatus} · 内存: ${health.memoryStatus} · 磁盘: ${health.diskStatus}',
+                  '${l10n.cpu}: ${health.cpuStatus} · ${l10n.memory}: ${health.memoryStatus} · ${l10n.disk}: ${health.diskStatus}',
                   style: TextStyle(fontSize: 12, color: extra.mutedForeground),
                 ),
               ],
@@ -104,18 +106,21 @@ class SystemInfoOverviewCard extends StatelessWidget {
   const SystemInfoOverviewCard({super.key, required this.overview});
 
   @override
-  Widget build(BuildContext context) => SysCard(
-    title: '系统概览',
-    icon: const Icon(Icons.computer),
-    child: SystemInfoGrid([
-      ('操作系统', overview.osName),
-      ('版本', overview.osVersion),
-      ('架构', overview.architecture),
-      ('计算机名', overview.computerName),
-      ('当前用户', overview.currentUser),
-      ('运行时长', overview.uptime),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SysCard(
+      title: l10n.systemOverview,
+      icon: const Icon(Icons.computer),
+      child: SystemInfoGrid([
+        (l10n.operatingSystem, overview.osName),
+        (l10n.version, overview.osVersion),
+        (l10n.architecture, overview.architecture),
+        (l10n.computerName, overview.computerName),
+        (l10n.currentUser, overview.currentUser),
+        (l10n.uptime, overview.uptime),
+      ]),
+    );
+  }
 }
 
 class SystemInfoCpuCard extends StatelessWidget {
@@ -123,21 +128,24 @@ class SystemInfoCpuCard extends StatelessWidget {
   const SystemInfoCpuCard({super.key, required this.cpu});
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 320,
-    child: SysCard(
-      title: '处理器',
-      icon: const Icon(Icons.memory),
-      child: SystemInfoGrid([
-        ('型号', cpu.model),
-        ('厂商', cpu.manufacturer),
-        ('核心 / 线程', '${cpu.cores} / ${cpu.threads}'),
-        ('基础频率', '${cpu.baseFrequency} GHz'),
-        ('最大频率', '${cpu.maxFrequency} GHz'),
-        ('温度', '${cpu.temperature.toStringAsFixed(1)} °C'),
-      ]),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: 320,
+      child: SysCard(
+        title: l10n.processor,
+        icon: const Icon(Icons.memory),
+        child: SystemInfoGrid([
+          (l10n.model, cpu.model),
+          (l10n.manufacturer, cpu.manufacturer),
+          ('${l10n.cores} / ${l10n.threads}', '${cpu.cores} / ${cpu.threads}'),
+          (l10n.baseFrequency, '${cpu.baseFrequency} GHz'),
+          (l10n.maxFrequency, '${cpu.maxFrequency} GHz'),
+          (l10n.temperature, '${cpu.temperature.toStringAsFixed(1)} °C'),
+        ]),
+      ),
+    );
+  }
 }
 
 // MemoryInfo 的容量字段单位为字节，统一走 formatFileSize 展示（含自适应单位）。
@@ -146,20 +154,23 @@ class SystemInfoMemoryCard extends StatelessWidget {
   const SystemInfoMemoryCard({super.key, required this.memory});
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 320,
-    child: SysCard(
-      title: '内存',
-      icon: const Icon(Icons.storage),
-      child: SystemInfoGrid([
-        ('总容量', formatFileSize(memory.totalMemory)),
-        ('可用', formatFileSize(memory.availableMemory)),
-        ('类型', memory.memoryType),
-        ('频率', '${memory.frequency} MHz'),
-        ('模块数', '${memory.modulesCount}'),
-      ]),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: 320,
+      child: SysCard(
+        title: l10n.memory,
+        icon: const Icon(Icons.storage),
+        child: SystemInfoGrid([
+          (l10n.totalCapacity, formatFileSize(memory.totalMemory)),
+          (l10n.free, formatFileSize(memory.availableMemory)),
+          (l10n.memoryType, memory.memoryType),
+          (l10n.memoryFrequency, '${memory.frequency} MHz'),
+          (l10n.memoryModules, '${memory.modulesCount}'),
+        ]),
+      ),
+    );
+  }
 }
 
 class SystemInfoMotherboardCard extends StatelessWidget {
@@ -167,18 +178,21 @@ class SystemInfoMotherboardCard extends StatelessWidget {
   const SystemInfoMotherboardCard({super.key, required this.mb});
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 320,
-    child: SysCard(
-      title: '主板',
-      icon: const Icon(Icons.developer_board),
-      child: SystemInfoGrid([
-        ('型号', mb.model),
-        ('厂商', mb.manufacturer),
-        ('芯片组', mb.chipset),
-        ('BIOS', mb.biosVersion),
-        ('BIOS 日期', mb.biosDate),
-      ]),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: 320,
+      child: SysCard(
+        title: l10n.motherboard,
+        icon: const Icon(Icons.developer_board),
+        child: SystemInfoGrid([
+          (l10n.model, mb.model),
+          (l10n.manufacturer, mb.manufacturer),
+          (l10n.chipset, mb.chipset),
+          ('BIOS', mb.biosVersion),
+          (l10n.biosDate, mb.biosDate),
+        ]),
+      ),
+    );
+  }
 }

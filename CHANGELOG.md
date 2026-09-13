@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.128] - 2026-09-13
+
+### i18n
+- **系统信息页 UI 全面接入 l10n**（`system_info_parts.dart` + `system_info_parts_devices.dart`，41 条硬编码中文 → `AppLocalizations`）：健康评分 / 系统概览 / 处理器 / 内存 / 主板 / 显卡 / 磁盘 / 网络适配器 8 张卡片的标题与全部键值标签，非中文界面不再夹生中文。
+- 复用既有 ARB 键 37 个（`operatingSystem`/`model`/`manufacturer`/`totalCapacity` 等），仅新增 4 键：`healthScore`、`processor`、`biosDate`、`networkAdapter`（en+zh 完整，其余语言按既有约定回退 en）。
+- 全仓屏幕层硬编码中文由 ~190 条降至 ~150 条（本回合清理 41 条）。
+
 ## [1.8.127] - 2026-09-13
 
 ### style
