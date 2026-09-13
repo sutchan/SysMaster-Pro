@@ -42,45 +42,61 @@ Future<OsInfo> fetchOsInfo(LogManagerErrorSink logError) async {
 }
 
 // 获取已安装程序列表
+//
+// 改用注册表卸载项查询，**废弃 `Win32_Product` CIM 类**：
+// `Win32_Product` 查询会触发 MSI 提供程序的一致性检查（枚举所有 MSI 包并可能触发
+// 重新配置），耗时 30s~数分钟，必然撞上 CommandExecutor 默认 30s 超时被截断 →
+// 「已安装程序」恒为空（详见代码审查 §2）。注册表 `Uninstall` 项枚举快且覆盖 MSI 与
+// 非 MSI 程序，输出沿用 `parseWmiBlocks` 的 `Key=Value` 块格式，解析逻辑复用。
 Future<List<InstalledProgram>> fetchInstalledPrograms(
   LogManagerErrorSink logError,
 ) async {
   try {
-    final programs = <InstalledProgram>[];
     final programResult = await CommandExecutor.run(
       'powershell',
       [
         '-NoProfile',
         '-NonInteractive',
         '-Command',
-        r'Get-CimInstance -ClassName Win32_Product | ForEach-Object { "Name=$($_.Name)"; "Version=$($_.Version)"; "Vendor=$($_.Vendor)"; "InstallDate=$($_.InstallDate)"; "InstallLocation=$($_.InstallLocation)"; "" }',
+        r'''
+$keys = @(
+  'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+  'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+);
+Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
+  Where-Object { $_.DisplayName } |
+  ForEach-Object {
+    "Name=$($_.DisplayName)";
+    "Version=$($_.DisplayVersion)";
+    "Vendor=$($_.Publisher)";
+    "InstallDate=$($_.InstallDate)";
+    "InstallLocation=$($_.InstallLocation)";
+    ""
+  }
+''',
       ],
       runInShell: false,
+      // 注册表项较多时本机实测约 12s，放宽超时避免被默认 30s 截断
+      timeout: const Duration(seconds: 60),
     );
-    final programOutput = programResult.stdout.toString();
-    Map<String, String>? currentProgram;
-    for (final line in programOutput.split('\n')) {
-      final trimmedLine = line.trim();
-      if (trimmedLine.isEmpty) {
-        if (currentProgram != null && currentProgram.containsKey('Name')) {
-          programs.add(
-            InstalledProgram(
-              name: currentProgram['Name'] ?? 'Unknown',
-              version: currentProgram['Version'] ?? 'Unknown',
-              publisher: currentProgram['Vendor'] ?? 'Unknown',
-              installDate: formatWmiDate(currentProgram['InstallDate'] ?? ''),
-              installLocation: currentProgram['InstallLocation'] ?? 'Unknown',
-              size: 0,
-              uninstallString: 'Unknown',
-            ),
-          );
-        }
-        currentProgram = null;
-      } else {
-        currentProgram ??= <String, String>{};
-        final parts = trimmedLine.split('=');
-        if (parts.length == 2) currentProgram[parts[0]] = parts[1];
-      }
+    final blocks = parseWmiBlocks(programResult.stdout.toString(), 'Name');
+    final seen = <String>{};
+    final programs = <InstalledProgram>[];
+    for (final p in blocks) {
+      final name = p['Name'] ?? 'Unknown';
+      // 32 位与 64 位 Uninstall 键可能录入同一程序，按名称去重避免重复显示
+      if (!seen.add(name)) continue;
+      programs.add(
+        InstalledProgram(
+          name: name,
+          version: p['Version'] ?? 'Unknown',
+          publisher: p['Vendor'] ?? 'Unknown',
+          installDate: formatWmiDate(p['InstallDate'] ?? ''),
+          installLocation: p['InstallLocation'] ?? 'Unknown',
+          size: 0,
+          uninstallString: 'Unknown',
+        ),
+      );
     }
     return programs;
   } on Object catch (e) {
@@ -94,7 +110,6 @@ Future<List<SystemService>> fetchSystemServices(
   LogManagerErrorSink logError,
 ) async {
   try {
-    final services = <SystemService>[];
     final serviceResult = await CommandExecutor.run(
       'powershell',
       [
@@ -105,32 +120,19 @@ Future<List<SystemService>> fetchSystemServices(
       ],
       runInShell: false,
     );
-    final serviceOutput = serviceResult.stdout.toString();
-    Map<String, String>? currentService;
-    for (final line in serviceOutput.split('\n')) {
-      final trimmedLine = line.trim();
-      if (trimmedLine.isEmpty) {
-        if (currentService != null && currentService.containsKey('Name')) {
-          services.add(
-            SystemService(
-              name: currentService['Name'] ?? 'Unknown',
-              displayName: currentService['DisplayName'] ?? 'Unknown',
-              description: currentService['Description'] ?? 'Unknown',
-              status: currentService['State'] ?? 'Unknown',
-              startType: currentService['StartMode'] ?? 'Unknown',
-              pathName: currentService['PathName'] ?? 'Unknown',
-              serviceType: 'Unknown',
-            ),
-          );
-        }
-        currentService = null;
-      } else {
-        currentService ??= <String, String>{};
-        final parts = trimmedLine.split('=');
-        if (parts.length == 2) currentService[parts[0]] = parts[1];
-      }
-    }
-    return services;
+    final blocks = parseWmiBlocks(serviceResult.stdout.toString(), 'Name');
+    return [
+      for (final s in blocks)
+        SystemService(
+          name: s['Name'] ?? 'Unknown',
+          displayName: s['DisplayName'] ?? 'Unknown',
+          description: s['Description'] ?? 'Unknown',
+          status: s['State'] ?? 'Unknown',
+          startType: s['StartMode'] ?? 'Unknown',
+          pathName: s['PathName'] ?? 'Unknown',
+          serviceType: 'Unknown',
+        ),
+    ];
   } on Object catch (e) {
     await logError('Failed to get system services: $e', 'SystemInfoMonitor');
     return [];

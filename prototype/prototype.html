@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="SysMaster-Pro — 高保真交互原型" />
-  <title>SysMaster-Pro · 高保真原型 v1.8.78</title>
+  <title>SysMaster-Pro · 高保真原型 v1.8.127</title>
 
   <!-- Tailwind (shadcn/ui 默认) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,11 +15,10 @@
   <!-- Chart.js 图表 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-  <!-- 本地设计令牌与组件样式（拆分自原单文件 <style>，见 css/） -->
+  <!-- 本地设计令牌与组件样式：Fluent / WinUI 3 桌面视觉（tokens → themes → components） -->
   <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/themes.css" />
   <link rel="stylesheet" href="css/components.css" />
-  <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/overlays.css" />
 
   <script>
     tailwind.config = {
@@ -27,43 +26,39 @@
       theme: {
         extend: {
           colors: {
-            border: 'hsl(var(--border))',
-            input: 'hsl(var(--input))',
-            ring: 'hsl(var(--ring))',
-            background: 'hsl(var(--background))',
-            foreground: 'hsl(var(--foreground))',
+            border: 'hsl(var(--border) / <alpha-value>)',
+            input: 'hsl(var(--input) / <alpha-value>)',
+            ring: 'hsl(var(--ring) / <alpha-value>)',
+            foreground: 'hsl(var(--foreground) / <alpha-value>)',
             primary: {
-              DEFAULT: 'hsl(var(--primary))',
-              foreground: 'hsl(var(--primary-foreground))',
-            },
-            secondary: {
-              DEFAULT: 'hsl(var(--secondary))',
-              foreground: 'hsl(var(--secondary-foreground))',
+              DEFAULT: 'hsl(var(--primary) / <alpha-value>)',
+              foreground: 'hsl(var(--primary-foreground) / <alpha-value>)',
             },
             destructive: {
-              DEFAULT: 'hsl(var(--destructive))',
-              foreground: 'hsl(var(--destructive-foreground))',
+              DEFAULT: 'hsl(var(--destructive) / <alpha-value>)',
+              foreground: 'hsl(var(--destructive-foreground) / <alpha-value>)',
             },
             muted: {
-              DEFAULT: 'hsl(var(--muted))',
-              foreground: 'hsl(var(--muted-foreground))',
-            },
-            accent: {
-              DEFAULT: 'hsl(var(--accent))',
-              foreground: 'hsl(var(--accent-foreground))',
+              DEFAULT: 'hsl(var(--muted) / <alpha-value>)',
+              foreground: 'hsl(var(--muted-foreground) / <alpha-value>)',
             },
             card: {
-              DEFAULT: 'hsl(var(--card))',
-              foreground: 'hsl(var(--card-foreground))',
+              DEFAULT: 'hsl(var(--card) / <alpha-value>)',
+              foreground: 'hsl(var(--card-foreground) / <alpha-value>)',
             },
-            success: 'hsl(var(--success))',
-            warning: 'hsl(var(--warning))',
-            info: 'hsl(var(--info))',
+            accent: {
+              DEFAULT: 'hsl(var(--primary) / <alpha-value>)',
+              foreground: 'hsl(var(--primary-foreground) / <alpha-value>)',
+            },
+            success: 'hsl(var(--success) / <alpha-value>)',
+            warning: 'hsl(var(--warning) / <alpha-value>)',
+            info: 'hsl(var(--info) / <alpha-value>)',
           },
           borderRadius: {
-            lg: 'var(--radius)',
-            md: 'calc(var(--radius) - 2px)',
-            sm: 'calc(var(--radius) - 4px)',
+            DEFAULT: 'var(--r-control)',
+            lg: 'var(--r-overlay)',
+            md: 'var(--r-control)',
+            sm: 'var(--r-control)',
           },
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
@@ -104,7 +99,7 @@
       <div class="leading-none hidden sm:block">
         <div class="font-semibold text-[13px] tracking-tight" style="font-family: var(--font-ui);">SysMaster<span class="text-primary"> Pro</span></div>
       </div>
-      <span id="appVersionBadge" class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.78</span>
+      <span id="appVersionBadge" class="badge badge-primary hidden lg:inline-flex ml-1">v1.8.127</span>
     </div>
 
     <!-- title bar search (command palette) -->
@@ -1246,7 +1241,7 @@
 
       <!-- ============================ FOOTER ============================ -->
       <footer id="statusBar" class="status-bar mt-6 pt-2.5 border-t border-border text-xs text-muted-foreground flex items-center md:justify-between gap-2">
-        <div id="appVersionFooter">© 2026 SysMaster-Pro · 高保真原型 v1.8.78 · 仅供产品评审</div>
+        <div id="appVersionFooter">© 2026 SysMaster-Pro · 高保真原型 v1.8.127 · 仅供产品评审</div>
         <div class="hidden md:flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="live-dot" style="width:6px;height:6px;"></span>服务运行中</span>
           <span>Engine · 1.4.2</span>
@@ -1349,7 +1344,7 @@
             <h3 id="aboutTitle" class="font-semibold text-lg">SysMaster Pro</h3>
             <p class="text-sm text-muted-foreground mt-0.5">系统优化与性能管理工具</p>
             <div class="flex items-center gap-2 mt-2">
-              <span class="badge badge-primary">v1.8.78</span>
+              <span class="badge badge-primary">v1.8.127</span>
               <span class="badge badge-default">稳定版</span>
             </div>
           </div>

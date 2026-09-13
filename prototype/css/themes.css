@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 主题覆盖 (Dark / High Contrast)
-   path: prototype/css/themes.css   v1.8.125
+   path: prototype/css/themes.css   v1.8.127
    与 tokens.css 的 Light 令牌一一对应，仅覆盖取值；
    组件代码零改动（对齐 WinUI 3 ThemeDictionaries 做法）。
    三个主题显式声明：light（默认）/ dark / contrast，禁用 "Default"。
@@ -69,6 +69,24 @@
   --shadow-window: 0 32px 96px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .09);
 
   --desktop-base: #08111c;
+
+  /* 遗留令牌别名（深色，裸 HSL 三元组） */
+  --primary: 199 100% 60%;
+  --primary-foreground: 0 0% 0%;
+  --destructive: 6 78% 60%;
+  --destructive-foreground: 0 0% 0%;
+  --success: 120 70% 50%;
+  --warning: 54 100% 50%;
+  --info: 199 100% 60%;
+  --foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 78%;
+  --card-foreground: 0 0% 100%;
+  --border: 0 0% 54%;
+  --input: 0 0% 54%;
+  --ring: 199 100% 60%;
+  --card: 0 0% 17%;
+  --muted: 0 0% 17%;
+  --brand-2: 199 100% 60%;
 }
 
 /* 深色下滚动条反色 */
@@ -138,6 +156,24 @@
   --shadow-window: 0 0 0 1px #ffffff;
 
   --desktop-base: #000000;
+
+  /* 遗留令牌别名（高对比，裸 HSL 三元组） */
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 0%;
+  --destructive: 0 0% 100%;
+  --destructive-foreground: 0 0% 0%;
+  --success: 0 0% 100%;
+  --warning: 0 0% 100%;
+  --info: 0 0% 100%;
+  --foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 100%;
+  --card-foreground: 0 0% 100%;
+  --border: 0 0% 100%;
+  --input: 0 0% 100%;
+  --ring: 0 0% 100%;
+  --card: 0 0% 0%;
+  --muted: 0 0% 0%;
+  --brand-2: 0 0% 100%;
 }
 
 /* 高对比下：隐藏纯装饰性渐变/半透明，保证可读 */

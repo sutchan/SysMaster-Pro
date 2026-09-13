@@ -2,6 +2,21 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.127] - 2026-09-13
+
+### style
+- **原型重构为高保真 Windows 11 / WinUI 3 桌面应用视觉（非 Web 仪表盘风格）**：重写 `prototype/css/components.css` 为 Fluent 设计系统（Mica 窗口外壳、隐式拖动标题栏、最小化/最大化/关闭按钮、NavigationView 导航与折叠 Rail、ContentDialog/命令面板/通知/InfoBar 浮层、以 `--accent` 强调色与三级表面分层 fill+stroke 取代大阴影与胶囊徽章）；`prototype/html` 头部仅链接 tokens→themes→components，并修正 Tailwind 配置（圆角 4/8px、颜色支持透明度修饰符）；`tokens.css`/`themes.css` 追加遗留 HSL 别名桥接 Tailwind 与动态 JS 配色。移除 5 个与现有 markup 不兼容的临时 Fluent CSS（shell/controls/surfaces/layout/overlays）。
+
+### fix
+- 修正导航折叠交互：`app.js` 折叠按钮由失效的 `#sidebar`/`.collapsed` 改为 `#navPane`/`.is-collapsed`，与 Fluent 外壳对齐。
+
+## [1.8.126] - 2026-09-13
+
+### fix
+- **废弃 `Win32_Product` CIM 类，改用注册表卸载项查询**（`system_os_query.dart` 的 `fetchInstalledPrograms`）：`Win32_Product` 查询会触发 MSI 提供程序一致性检查，实测耗时 **82s** 且常触发 CommandExecutor 默认 30s 超时 → 「已安装程序」列表恒为空。改用 `HKLM:\...\Uninstall` 与 `Wow6432Node\...\Uninstall` 注册表项枚举（实测 ~12s，覆盖 MSI 与 非 MSI 程序），输出沿用 `Key=Value` 块格式并由 `parseWmiBlocks` 复用解析；按显示名称去重（32/64 位键重复），超时放宽至 60s。
+- 顺带将 `fetchSystemServices` 的内联重复解析器收敛为 `parseWmiBlocks`，消除解析逻辑重复。
+- 新增 `test/modules/system_info_parts_parse_test.dart` 覆盖 `parseWmiList` / `parseWmiBlocks`（单对象、空行分块、hasKey 校验、含等号字段、注册表卸载项形态）。
+
 ## [1.8.125] - 2026-09-13
 
 ### fix
