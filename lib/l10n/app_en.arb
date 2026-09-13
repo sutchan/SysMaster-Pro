@@ -43,10 +43,20 @@
   "cleanedCount": "Cleaned",
   "cleaning": "Cleaning... ",
   "cleanupComplete": "Cleanup complete! Freed {space} of space",
+  "cleanupDescDiskDefrag": "Defragment the disk",
+  "cleanupDescFull": "{level}: full system clean-up",
+  "cleanupDescMemory": "Free system memory resources",
+  "cleanupDescRegistry": "Clean invalid registry entries",
+  "cleanupDescSystemJunk": "{level}: clean system junk files",
+  "cleanupDiskDefrag": "Disk Defragmentation",
   "cleanupFailed": "Cleanup failed: {error}",
+  "cleanupFull": "Full Cleanup",
   "cleanupHistory": "Cleanup History",
+  "cleanupMemory": "Memory Cleanup",
   "cleanupOptions": "Cleanup Options",
+  "cleanupRegistry": "Registry Cleanup",
   "cleanupResult": "Cleanup Result",
+  "cleanupSystemJunk": "System Junk Cleanup",
   "cleanupTimeLabel": "Cleanup Time",
   "clickToAnalyzeTypes": "Click analyze to view file type distribution",
   "clickToFindDuplicates": "Click find to search for duplicate files",
@@ -72,6 +82,7 @@
   "currentTemperature": "Current Temp",
   "currentUser": "Current User",
   "dashboard": "Dashboard",
+  "daysAgo": "{n} d ago",
   "delete": "Delete",
   "descriptionLabel": "Description",
   "desktop": "Desktop",
@@ -90,6 +101,8 @@
   "duplicateFiles": "Duplicate Files",
   "duplicateFilesLabel": "Duplicate Files",
   "duration": "Duration",
+  "durationMinSec": "{m}m {s}s",
+  "durationSec": "{s}s",
   "eachFileSize": "Each file size: ",
   "edit": "Edit",
   "emptyRecycleBin": "Empty Recycle Bin",
@@ -116,18 +129,24 @@
   "graphicsCard": "Graphics Card",
   "hashValue": "Hash: ",
   "healthScore": "Health Score",
+  "hoursAgo": "{n} h ago",
   "import": "Import",
   "info": "Info",
   "installDate": "Install Date",
   "installedPrograms": "Installed Programs",
   "interfaceType": "Interface Type",
   "ipAddress": "IP Address",
+  "justNow": "Just now",
   "l2Cache": "L2 Cache",
   "language": "Language",
   "laptop": "Laptop",
   "largeFiles": "Large Files",
   "largeFilesLabel": "Large Files (100MB+)",
   "lastRun": "Last: {time} · {result}",
+  "levelDeep": "Deep",
+  "levelLight": "Light",
+  "levelMedium": "Medium",
+  "loadCleanupHistoryFailed": "Failed to load cleanup history: {error}",
   "loadFailed": "Failed to load",
   "loadSystemInfoFailed": "Failed to load system info: {error}",
   "loading": "Loading...",
@@ -149,6 +168,7 @@
   "memoryOptimizer": "Memory Optimizer",
   "memoryType": "Memory Type",
   "memoryUsageStatus": "Memory Usage Status",
+  "minutesAgo": "{n} min ago",
   "model": "Model",
   "modulesUnit": "modules",
   "motherboard": "Motherboard",
@@ -159,6 +179,8 @@
   "newTaskName": "Task Name",
   "newTaskTitle": "New Task",
   "nextRun": "Next run: today {time} · {count} consecutive successes",
+  "noCleanupHistory": "No cleanup history yet",
+  "noCleanupHistoryHint": "History entries will appear here after you run a cleanup.",
   "noData": "No Data",
   "noDiskInfo": "Disk information not found",
   "noDuplicateFiles": "No duplicate files found",
@@ -166,6 +188,7 @@
   "noLargeFiles": "No large files found",
   "noNetworkAdapter": "No Network Adapter",
   "noProcessFound": "No process found",
+  "noProcessHint": "Try adjusting the search keywords or refreshing the list.",
   "noProgramData": "No Program Data",
   "noServiceData": "No Service Data",
   "notSupported": "Not Supported",
@@ -173,8 +196,15 @@
   "oneClickOptimize": "One-Click Optimize",
   "operatingSystem": "Operating System",
   "operationFailed": "Operation failed",
+  "operationFailedLog": "Operation failed, see logs for details",
+  "optStepCleanTemp": "Clean temp files and caches",
+  "optStepDone": "Finish optimization and refresh status",
+  "optStepScan": "Scan system status",
+  "optStepStartup": "Optimize startup items and services",
+  "optStepVisual": "Adjust system visual effects",
   "optimizationSuggestions": "Optimization Suggestions",
   "optimize": "Optimize",
+  "optimizeCompleteToast": "Optimization complete: health +{score}, freed {space}, boot time shortened by {boot}",
   "overview": "Overview",
   "pathLabel": "Path",
   "performanceMetrics": "Performance Metrics",
@@ -199,13 +229,16 @@
   "publisherLabel": "Publisher",
   "quickActions": "Quick Actions",
   "recentActivity": "Recent Activity",
+  "recordCount": "{count} records",
   "recycleBin": "Recycle Bin",
   "refresh": "Refresh",
+  "refreshingProcesses": "Refreshing process list…",
   "releasableSpace": "Releasable Space",
   "releaseDate": "Release Date",
   "requiredField": "Required",
   "restart": "Restart",
   "resume": "Resume",
+  "retry": "Retry",
   "run": "Run",
   "runComplete": "{name} complete",
   "runFail": "Failed",
@@ -271,7 +304,9 @@
   "tempFiles": "Temp Files",
   "temperature": "Temp",
   "terminate": "Terminate",
+  "terminateAction": "Terminate",
   "terminateConfirm": "Terminate process",
+  "terminateConfirmBody": "Terminate process \"{name}\" (PID {pid})?\nThis cannot be undone and may cause related programs to exit unexpectedly.",
   "themeMode": "Theme Mode",
   "threads": "Threads",
   "threadsUnit": "threads",
@@ -280,6 +315,7 @@
   "totalCapacity": "Total Capacity",
   "totalCpuUsage": "Total CPU",
   "totalFiles": "Total Files",
+  "totalFreedSpace": "Total space freed: {space}",
   "totalMemory": "Total Memory",
   "totalProcesses": "Total",
   "unknown": "Unknown",
@@ -320,6 +356,22 @@
       }
     }
   },
+  "@@cleanupDescFull": {
+    "description": "localized cleanupDescFull",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "@@cleanupDescSystemJunk": {
+    "description": "localized cleanupDescSystemJunk",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "@@cleanupFailed": {
     "description": "localized cleanupFailed",
     "placeholders": {
@@ -332,6 +384,14 @@
     "description": "localized countFiles",
     "placeholders": {
       "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@daysAgo": {
+    "description": "localized daysAgo",
+    "placeholders": {
+      "n": {
         "type": "int"
       }
     }
@@ -356,6 +416,25 @@
     "description": "localized duplicateFileGroup",
     "placeholders": {
       "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@@durationMinSec": {
+    "description": "localized durationMinSec",
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "@@durationSec": {
+    "description": "localized durationSec",
+    "placeholders": {
+      "s": {
         "type": "int"
       }
     }
@@ -416,6 +495,14 @@
       }
     }
   },
+  "@@hoursAgo": {
+    "description": "localized hoursAgo",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "@@lastRun": {
     "description": "localized lastRun",
     "placeholders": {
@@ -423,6 +510,14 @@
         "type": "String"
       },
       "result": {
+        "type": "String"
+      }
+    }
+  },
+  "@@loadCleanupHistoryFailed": {
+    "description": "localized loadCleanupHistoryFailed",
+    "placeholders": {
+      "error": {
         "type": "String"
       }
     }
@@ -435,6 +530,14 @@
       }
     }
   },
+  "@@minutesAgo": {
+    "description": "localized minutesAgo",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "@@nextRun": {
     "description": "localized nextRun",
     "placeholders": {
@@ -443,6 +546,28 @@
       },
       "count": {
         "type": "String"
+      }
+    }
+  },
+  "@@optimizeCompleteToast": {
+    "description": "localized optimizeCompleteToast",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "space": {
+        "type": "String"
+      },
+      "boot": {
+        "type": "String"
+      }
+    }
+  },
+  "@@recordCount": {
+    "description": "localized recordCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -466,6 +591,25 @@
     "description": "localized searchLargeFilesFailed",
     "placeholders": {
       "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@@terminateConfirmBody": {
+    "description": "localized terminateConfirmBody",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pid": {
+        "type": "int"
+      }
+    }
+  },
+  "@@totalFreedSpace": {
+    "description": "localized totalFreedSpace",
+    "placeholders": {
+      "space": {
         "type": "String"
       }
     }
