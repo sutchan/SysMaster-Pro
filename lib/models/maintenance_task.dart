@@ -113,7 +113,13 @@ class MaintenanceTask with ValueEquality {
       note: '已启用 · 每周',
       icon: Icons.monitor_heart,
       accent: 'success',
-      command: ['wmic', 'diskdrive', 'get', 'status'],
+      command: [
+        'powershell',
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_DiskDrive | ForEach-Object { "Status=$($_.Status)" }',
+      ],
     ),
   ];
 }

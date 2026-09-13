@@ -7,12 +7,16 @@ import 'package:sysmaster_pro/modules/system_info_parts.dart';
 // 获取CPU使用率
 Future<double> fetchCpuUsage(LogManagerErrorSink logError) async {
   try {
-    final result = await CommandExecutor.run('wmic', [
-      'cpu',
-      'get',
-      'LoadPercentage',
-      '/format:list',
-    ], runInShell: false);
+    final result = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_Processor | ForEach-Object { "LoadPercentage=$($_.LoadPercentage)"; "" }',
+      ],
+      runInShell: false,
+    );
     final output = result.stdout.toString();
     for (final line in output.split('\n')) {
       if (line.startsWith('LoadPercentage')) {
@@ -30,12 +34,16 @@ Future<double> fetchCpuUsage(LogManagerErrorSink logError) async {
 // 获取内存使用率
 Future<double> fetchMemoryUsage(LogManagerErrorSink logError) async {
   try {
-    final result = await CommandExecutor.run('wmic', [
-      'OS',
-      'get',
-      'TotalVisibleMemorySize,FreePhysicalMemory',
-      '/format:list',
-    ], runInShell: false);
+    final result = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_OperatingSystem | ForEach-Object { "TotalVisibleMemorySize=$($_.TotalVisibleMemorySize)"; "FreePhysicalMemory=$($_.FreePhysicalMemory)"; "" }',
+      ],
+      runInShell: false,
+    );
     final output = result.stdout.toString();
     final memInfo = <String, int>{};
     for (final line in output.split('\n')) {
@@ -61,12 +69,16 @@ Future<double> fetchMemoryUsage(LogManagerErrorSink logError) async {
 Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
   try {
     final diskUsage = <String, double>{};
-    final result = await CommandExecutor.run('wmic', [
-      'logicaldisk',
-      'get',
-      'DeviceID,Size,FreeSpace',
-      '/format:csv',
-    ], runInShell: false);
+    final result = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Write-Output "DeviceID,Size,FreeSpace"; Get-CimInstance -ClassName Win32_LogicalDisk | ForEach-Object { "$($_.DeviceID),$($_.Size),$($_.FreeSpace)" }',
+      ],
+      runInShell: false,
+    );
     final output = result.stdout.toString();
     final lines = output.split('\n');
     for (int i = 1; i < lines.length; i++) {
@@ -116,13 +128,16 @@ Future<SystemNetworkSpeed> fetchNetworkSpeed(LogManagerErrorSink logError) async
 // 获取CPU温度
 Future<double> fetchCpuTemperature(LogManagerErrorSink logError) async {
   try {
-    final tempResult = await CommandExecutor.run('wmic', [
-      'path',
-      'Win32_TemperatureProbe',
-      'get',
-      'CurrentReading',
-      '/format:list',
-    ], runInShell: false);
+    final tempResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_TemperatureProbe | ForEach-Object { "CurrentReading=$($_.CurrentReading)"; "" }',
+      ],
+      runInShell: false,
+    );
     final tempOutput = tempResult.stdout.toString();
     for (final line in tempOutput.split('\n')) {
       if (line.startsWith('CurrentReading')) {
@@ -130,13 +145,16 @@ Future<double> fetchCpuTemperature(LogManagerErrorSink logError) async {
         return temp / 10.0;
       }
     }
-    final acpiResult = await CommandExecutor.run('wmic', [
-      'path',
-      'MSAcpi_ThermalZoneTemperature',
-      'get',
-      'CurrentTemperature',
-      '/format:list',
-    ], runInShell: false);
+    final acpiResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName MSAcpi_ThermalZoneTemperature | ForEach-Object { "CurrentTemperature=$($_.CurrentTemperature)"; "" }',
+      ],
+      runInShell: false,
+    );
     final acpiOutput = acpiResult.stdout.toString();
     for (final line in acpiOutput.split('\n')) {
       if (line.startsWith('CurrentTemperature')) {

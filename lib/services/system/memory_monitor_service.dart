@@ -22,12 +22,12 @@ class MemoryMonitorService {
     try {
       // 通过安全的命令执行器调用 wmic（参数数组形式，禁用 shell）
       final result = await CommandExecutor.run(
-        'wmic',
+        'powershell',
         [
-          'OS',
-          'get',
-          'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
-          '/value',
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Get-CimInstance -ClassName Win32_OperatingSystem | ForEach-Object { "TotalVisibleMemorySize=$($_.TotalVisibleMemorySize)"; "FreePhysicalMemory=$($_.FreePhysicalMemory)"; "TotalVirtualMemorySize=$($_.TotalVirtualMemorySize)"; "FreeVirtualMemory=$($_.FreeVirtualMemory)"; "" }',
         ],
         timeout: _commandTimeout,
         runInShell: false,

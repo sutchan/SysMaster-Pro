@@ -71,12 +71,16 @@ mixin SystemOptimizerPowerMixin on SystemOptimizerBase {
     );
     try {
       // Use wmic to get system protection settings for the C: drive
-      final result = await CommandExecutor.run('wmic', [
-        'path',
-        'Win32_ShadowCopyVolume',
-        'get',
-        'VolumeName,DeviceObject',
-      ], runInShell: false);
+      final result = await CommandExecutor.run(
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Get-CimInstance -ClassName Win32_ShadowCopyVolume | ForEach-Object { "VolumeName=$($_.VolumeName)"; "DeviceObject=$($_.DeviceObject)"; "" }',
+        ],
+        runInShell: false,
+      );
       bool enabled =
           result.exitCode == 0 && result.stdout.toString().isNotEmpty;
       // Get disk space usage (simplified implementation)

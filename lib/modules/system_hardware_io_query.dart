@@ -12,12 +12,16 @@ Future<List<SystemDiskInfo>> fetchDisksInfo(
 ) async {
   try {
     final disks = <SystemDiskInfo>[];
-    final logicalDiskResult = await CommandExecutor.run('wmic', [
-      'logicaldisk',
-      'get',
-      'DeviceID,VolumeName,FileSystem,Size,FreeSpace',
-      '/format:list',
-    ], runInShell: false);
+    final logicalDiskResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_LogicalDisk | ForEach-Object { "DeviceID=$($_.DeviceID)"; "VolumeName=$($_.VolumeName)"; "FileSystem=$($_.FileSystem)"; "Size=$($_.Size)"; "FreeSpace=$($_.FreeSpace)"; "" }',
+      ],
+      runInShell: false,
+    );
     final logicalDiskOutput = logicalDiskResult.stdout.toString();
     final diskLines = logicalDiskOutput.split('\n');
     Map<String, String>? currentDisk;
@@ -25,12 +29,16 @@ Future<List<SystemDiskInfo>> fetchDisksInfo(
       final trimmedLine = line.trim();
       if (trimmedLine.isEmpty) {
         if (currentDisk != null && currentDisk.containsKey('DeviceID')) {
-          final diskDriveResult = await CommandExecutor.run('wmic', [
-            'diskdrive',
-            'get',
-            'Model,Manufacturer,InterfaceType',
-            '/format:list',
-          ], runInShell: false);
+          final diskDriveResult = await CommandExecutor.run(
+            'powershell',
+            [
+              '-NoProfile',
+              '-NonInteractive',
+              '-Command',
+              r'Get-CimInstance -ClassName Win32_DiskDrive | ForEach-Object { "Model=$($_.Model)"; "Manufacturer=$($_.Manufacturer)"; "InterfaceType=$($_.InterfaceType)"; "" }',
+            ],
+            runInShell: false,
+          );
           final diskDriveOutput = diskDriveResult.stdout.toString();
           final diskDriveInfo = parseWmiList(diskDriveOutput);
           final driveLetter = currentDisk['DeviceID']!;
@@ -74,19 +82,27 @@ Future<MotherboardInfo> fetchMotherboardInfo(
   LogManagerErrorSink logError,
 ) async {
   try {
-    final boardResult = await CommandExecutor.run('wmic', [
-      'baseboard',
-      'get',
-      'Product,Manufacturer,SerialNumber',
-      '/format:list',
-    ], runInShell: false);
+    final boardResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_BaseBoard | ForEach-Object { "Product=$($_.Product)"; "Manufacturer=$($_.Manufacturer)"; "SerialNumber=$($_.SerialNumber)"; "" }',
+      ],
+      runInShell: false,
+    );
     final boardInfo = parseWmiList(boardResult.stdout.toString());
-    final biosResult = await CommandExecutor.run('wmic', [
-      'bios',
-      'get',
-      'SMBIOSBIOSVersion,ReleaseDate',
-      '/format:list',
-    ], runInShell: false);
+    final biosResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_BIOS | ForEach-Object { "SMBIOSBIOSVersion=$($_.SMBIOSBIOSVersion)"; "ReleaseDate=$($_.ReleaseDate)"; "" }',
+      ],
+      runInShell: false,
+    );
     final biosInfo = parseWmiList(biosResult.stdout.toString());
     final motherboardTemperature = await getComponentTemperature(
       'motherboard',

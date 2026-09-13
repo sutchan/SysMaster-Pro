@@ -94,8 +94,13 @@ mixin MemoryCleanupStrategyMixin {
     try {
       await _quickCleanup();
       await CommandExecutor.run(
-        'wmic',
-        ['OS', 'Call', 'FreeSpace', '/value'],
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Invoke-CimMethod -ClassName Win32_OperatingSystem -MethodName FreeSpace',
+        ],
         timeout: _commandTimeout,
         runInShell: false,
       );
@@ -117,8 +122,13 @@ mixin MemoryCleanupStrategyMixin {
     try {
       await _quickCleanup();
       await CommandExecutor.run(
-        'wmic',
-        ['OS', 'Call', 'FreeSpace', '/value'],
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Invoke-CimMethod -ClassName Win32_OperatingSystem -MethodName FreeSpace',
+        ],
         timeout: _commandTimeout,
         runInShell: false,
       );

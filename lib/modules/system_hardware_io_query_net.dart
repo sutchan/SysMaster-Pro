@@ -5,13 +5,16 @@ part of 'system_hardware_io_query.dart';
 Future<List<GpuInfo>> fetchGpusInfo(LogManagerErrorSink logError) async {
   try {
     final gpus = <GpuInfo>[];
-    final gpuResult = await CommandExecutor.run('wmic', [
-      'path',
-      'Win32_VideoController',
-      'get',
-      'Name,AdapterRAM,DriverVersion',
-      '/format:list',
-    ], runInShell: false);
+    final gpuResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_VideoController | ForEach-Object { "Name=$($_.Name)"; "AdapterRAM=$($_.AdapterRAM)"; "DriverVersion=$($_.DriverVersion)"; "" }',
+      ],
+      runInShell: false,
+    );
     final gpuOutput = gpuResult.stdout.toString();
     Map<String, String>? currentGpu;
     for (final line in gpuOutput.split('\n')) {
@@ -54,12 +57,16 @@ Future<List<SystemNetworkAdapter>> fetchNetworkAdapters(
 ) async {
   try {
     final adapters = <SystemNetworkAdapter>[];
-    final adapterResult = await CommandExecutor.run('wmic', [
-      'nic',
-      'get',
-      'Name,Manufacturer,NetConnectionID,MACAddress,Speed',
-      '/format:list',
-    ], runInShell: false);
+    final adapterResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_NetworkAdapter | ForEach-Object { "Name=$($_.Name)"; "Manufacturer=$($_.Manufacturer)"; "NetConnectionID=$($_.NetConnectionID)"; "MACAddress=$($_.MACAddress)"; "Speed=$($_.Speed)"; "" }',
+      ],
+      runInShell: false,
+    );
     final adapterOutput = adapterResult.stdout.toString();
     Map<String, String>? currentAdapter;
     for (final line in adapterOutput.split('\n')) {

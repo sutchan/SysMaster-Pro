@@ -5,12 +5,12 @@ extension MemoryMonitorDetails on MemoryMonitorService {
   Future<MemoryDetails> getMemoryDetails() async {
     try {
       final result = await CommandExecutor.run(
-        'wmic',
+        'powershell',
         [
-          'memorychip',
-          'get',
-          'Capacity,Manufacturer,PartNumber,Speed',
-          '/value',
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Get-CimInstance -ClassName Win32_PhysicalMemory | ForEach-Object { "Capacity=$($_.Capacity)"; "Manufacturer=$($_.Manufacturer)"; "PartNumber=$($_.PartNumber)"; "Speed=$($_.Speed)"; "" }',
         ],
         timeout: MemoryMonitorService._commandTimeout,
         runInShell: false,

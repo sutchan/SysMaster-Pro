@@ -104,14 +104,12 @@ mixin CDriveScanMixin on CDriveCleanerServiceBase {
     try {
       // 使用安全的命令执行方式
       final result = await CommandExecutor.run(
-        'wmic',
+        'powershell',
         [
-          'logicaldisk',
-          'where',
-          'DeviceID="C:"',
-          'get',
-          'Size,FreeSpace',
-          '/format:list',
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          'Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID = \'C:\'" | ForEach-Object { "Size=\$($_.Size)"; "FreeSpace=\$($_.FreeSpace)" }',
         ],
         timeout: const Duration(seconds: 10),
         runInShell: false,

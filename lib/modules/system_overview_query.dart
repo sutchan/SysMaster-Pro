@@ -39,13 +39,16 @@ Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
       runInShell: false,
     );
     final username = usernameResult.stdout.toString().trim().split('\\').last;
-    final batteryResult = await CommandExecutor.run('wmic', [
-      'path',
-      'Win32_Battery',
-      'get',
-      'DeviceID',
-      '/format:list',
-    ], runInShell: false);
+    final batteryResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_Battery | ForEach-Object { "DeviceID=$($_.DeviceID)"; "" }',
+      ],
+      runInShell: false,
+    );
     final isLaptop = batteryResult.stdout.toString().contains('DeviceID');
     return SystemOverview(
       osName: osInfo.name,

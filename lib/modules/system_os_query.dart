@@ -7,12 +7,16 @@ import 'package:sysmaster_pro/modules/system_info_parts.dart';
 // 获取操作系统信息
 Future<OsInfo> fetchOsInfo(LogManagerErrorSink logError) async {
   try {
-    final osResult = await CommandExecutor.run('wmic', [
-      'os',
-      'get',
-      'Caption,Version,BuildNumber,OSArchitecture,InstallDate,ProductID,SerialNumber',
-      '/format:list',
-    ], runInShell: false);
+    final osResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_OperatingSystem | ForEach-Object { "Caption=$($_.Caption)"; "Version=$($_.Version)"; "BuildNumber=$($_.BuildNumber)"; "OSArchitecture=$($_.OSArchitecture)"; "InstallDate=$($_.InstallDate)"; "ProductID=$($_.ProductID)"; "SerialNumber=$($_.SerialNumber)"; "" }',
+      ],
+      runInShell: false,
+    );
     final osInfo = parseWmiList(osResult.stdout.toString());
     return OsInfo(
       name: osInfo['Caption'] ?? 'Windows',
@@ -43,12 +47,16 @@ Future<List<InstalledProgram>> fetchInstalledPrograms(
 ) async {
   try {
     final programs = <InstalledProgram>[];
-    final programResult = await CommandExecutor.run('wmic', [
-      'product',
-      'get',
-      'Name,Version,Vendor,InstallDate,InstallLocation',
-      '/format:list',
-    ], runInShell: false);
+    final programResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_Product | ForEach-Object { "Name=$($_.Name)"; "Version=$($_.Version)"; "Vendor=$($_.Vendor)"; "InstallDate=$($_.InstallDate)"; "InstallLocation=$($_.InstallLocation)"; "" }',
+      ],
+      runInShell: false,
+    );
     final programOutput = programResult.stdout.toString();
     Map<String, String>? currentProgram;
     for (final line in programOutput.split('\n')) {
@@ -87,12 +95,16 @@ Future<List<SystemService>> fetchSystemServices(
 ) async {
   try {
     final services = <SystemService>[];
-    final serviceResult = await CommandExecutor.run('wmic', [
-      'service',
-      'get',
-      'Name,DisplayName,Description,State,StartMode,PathName',
-      '/format:list',
-    ], runInShell: false);
+    final serviceResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_Service | ForEach-Object { "Name=$($_.Name)"; "DisplayName=$($_.DisplayName)"; "Description=$($_.Description)"; "State=$($_.State)"; "StartMode=$($_.StartMode)"; "PathName=$($_.PathName)"; "" }',
+      ],
+      runInShell: false,
+    );
     final serviceOutput = serviceResult.stdout.toString();
     Map<String, String>? currentService;
     for (final line in serviceOutput.split('\n')) {

@@ -8,12 +8,16 @@ import 'package:sysmaster_pro/modules/system_perf_query.dart';
 // 获取CPU信息
 Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
   try {
-    final cpuResult = await CommandExecutor.run('wmic', [
-      'cpu',
-      'get',
-      'Name,Manufacturer,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed,L2CacheSize',
-      '/format:list',
-    ], runInShell: false);
+    final cpuResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_Processor | ForEach-Object { "Name=$($_.Name)"; "Manufacturer=$($_.Manufacturer)"; "NumberOfCores=$($_.NumberOfCores)"; "NumberOfLogicalProcessors=$($_.NumberOfLogicalProcessors)"; "MaxClockSpeed=$($_.MaxClockSpeed)"; "L2CacheSize=$($_.L2CacheSize)"; "" }',
+      ],
+      runInShell: false,
+    );
     final cpuOutput = cpuResult.stdout.toString();
     final cpuInfo = parseWmiList(cpuOutput);
     final cpuTemperature = await fetchCpuTemperature(logError);
@@ -47,12 +51,16 @@ Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
 // 获取内存信息
 Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
   try {
-    final memResult = await CommandExecutor.run('wmic', [
-      'OS',
-      'get',
-      'TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory',
-      '/format:list',
-    ], runInShell: false);
+    final memResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_OperatingSystem | ForEach-Object { "TotalVisibleMemorySize=$($_.TotalVisibleMemorySize)"; "FreePhysicalMemory=$($_.FreePhysicalMemory)"; "TotalVirtualMemorySize=$($_.TotalVirtualMemorySize)"; "FreeVirtualMemory=$($_.FreeVirtualMemory)"; "" }',
+      ],
+      runInShell: false,
+    );
     final memInfo = parseWmiList(memResult.stdout.toString());
     final totalMemory =
         int.tryParse(memInfo['TotalVisibleMemorySize'] ?? '0') ?? 0 * 1024;
@@ -62,12 +70,16 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
         int.tryParse(memInfo['TotalVirtualMemorySize'] ?? '0') ?? 0 * 1024;
     final virtualMemoryAvailable =
         int.tryParse(memInfo['FreeVirtualMemory'] ?? '0') ?? 0 * 1024;
-    final memDeviceResult = await CommandExecutor.run('wmic', [
-      'memorychip',
-      'get',
-      'MemoryType,Speed',
-      '/format:list',
-    ], runInShell: false);
+    final memDeviceResult = await CommandExecutor.run(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_PhysicalMemory | ForEach-Object { "MemoryType=$($_.MemoryType)"; "Speed=$($_.Speed)"; "" }',
+      ],
+      runInShell: false,
+    );
     final memDeviceOutput = memDeviceResult.stdout.toString();
     final memDeviceInfo = <String, String>{};
     int modulesCount = 0;

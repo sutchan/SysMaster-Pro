@@ -52,8 +52,13 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
   Future<double> _getCpuUsage() async {
     try {
       final result = await CommandExecutor.run(
-        'wmic',
-        ['cpu', 'get', 'LoadPercentage', '/format:list'],
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Get-CimInstance -ClassName Win32_Processor | ForEach-Object { "LoadPercentage=$($_.LoadPercentage)"; "" }',
+        ],
         timeout: Duration(seconds: 10),
         runInShell: false,
       );
@@ -85,12 +90,12 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
   Future<PerfMemoryUsage> _getMemoryUsage() async {
     try {
       final result = await CommandExecutor.run(
-        'wmic',
+        'powershell',
         [
-          'OS',
-          'get',
-          'TotalVisibleMemorySize,FreePhysicalMemory',
-          '/format:list',
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Get-CimInstance -ClassName Win32_OperatingSystem | ForEach-Object { "TotalVisibleMemorySize=$($_.TotalVisibleMemorySize)"; "FreePhysicalMemory=$($_.FreePhysicalMemory)"; "" }',
         ],
         timeout: Duration(seconds: 10),
         runInShell: false,
@@ -142,14 +147,12 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
   Future<double> _getDiskUsage() async {
     try {
       final result = await CommandExecutor.run(
-        'wmic',
+        'powershell',
         [
-          'logicaldisk',
-          'where',
-          'DeviceID="C:"',
-          'get',
-          'Size,FreeSpace',
-          '/format:list',
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          'Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID = \'C:\'" | ForEach-Object { "Size=\$($_.Size)"; "FreeSpace=\$($_.FreeSpace)" }',
         ],
         timeout: Duration(seconds: 10),
         runInShell: false,

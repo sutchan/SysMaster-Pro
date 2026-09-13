@@ -106,8 +106,13 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
 
   try {
     final freqResult = await CommandExecutor.run(
-      'wmic',
-      ['cpu', 'get', 'CurrentClockSpeed,MaxClockSpeed', '/format:list'],
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_Processor | ForEach-Object { "CurrentClockSpeed=$($_.CurrentClockSpeed)"; "MaxClockSpeed=$($_.MaxClockSpeed)"; "" }',
+      ],
       runInShell: false,
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
@@ -126,13 +131,12 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
 
   try {
     final tempResult = await CommandExecutor.run(
-      'wmic',
+      'powershell',
       [
-        'path',
-        'Win32_TemperatureProbe',
-        'get',
-        'CurrentReading',
-        '/format:list',
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-CimInstance -ClassName Win32_TemperatureProbe | ForEach-Object { "CurrentReading=$($_.CurrentReading)"; "" }',
       ],
       runInShell: false,
       stdoutEncoding: utf8,

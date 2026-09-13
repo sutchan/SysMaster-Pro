@@ -6,8 +6,13 @@ mixin MemoryCleanupOperationMixin {
   Future<MemoryOptimizationResult> optimizeMemoryAllocation() async {
     try {
       await CommandExecutor.run(
-        'wmic',
-        ['computersystem', 'set', 'AutomaticManagedPagefile=true'],
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Set-CimInstance -ClassName Win32_ComputerSystem -Property @{AutomaticManagedPagefile=$true}',
+        ],
         timeout: _commandTimeout,
         runInShell: false,
       );
@@ -41,8 +46,13 @@ mixin MemoryCleanupOperationMixin {
         runInShell: false,
       );
       await CommandExecutor.run(
-        'wmic',
-        ['OS', 'Call', 'FreeSpace', '/value'],
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Invoke-CimMethod -ClassName Win32_OperatingSystem -MethodName FreeSpace',
+        ],
         timeout: _commandTimeout,
         runInShell: false,
       );

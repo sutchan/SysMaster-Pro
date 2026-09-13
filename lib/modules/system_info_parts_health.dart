@@ -103,15 +103,18 @@ Future<double> getComponentTemperature(
         return 0.0;
       case 'motherboard':
         try {
-          final moboResult = await CommandExecutor.run('wmic', [
-            'path',
-            'Win32_TemperatureProbe',
-            'where',
-            'DeviceID like "%MB%" or DeviceID like "%Motherboard%"',
-            'get',
-            'CurrentReading',
-            '/format:list',
-          ], runInShell: false);
+          final moboResult = await CommandExecutor.run(
+            'powershell',
+            [
+              '-NoProfile',
+              '-NonInteractive',
+              '-Command',
+              'Get-CimInstance -ClassName Win32_TemperatureProbe '
+                  '-Filter "DeviceID LIKE \'%MB%\' OR DeviceID LIKE \'%Motherboard%\'" '
+                  '| ForEach-Object { "CurrentReading=\$($_.CurrentReading)"; "" }',
+            ],
+            runInShell: false,
+          );
           final moboOutput = moboResult.stdout.toString();
           for (final line in moboOutput.split('\n')) {
             if (line.startsWith('CurrentReading')) {

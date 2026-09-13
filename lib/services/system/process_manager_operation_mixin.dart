@@ -236,14 +236,12 @@ mixin ProcessManagerOperationMixin on ProcessManagerServiceBase {
         return target != null ? [target.path] : [];
       }
       final result = await CommandExecutor.run(
-        'wmic',
+        'powershell',
         [
-          'process',
-          'where',
-          'ProcessId=${pid.toString()}',
-          'get',
-          'ExecutablePath',
-          '/value',
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          'Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = ${pid.toString()}" | ForEach-Object { "ExecutablePath=\$($_.ExecutablePath)" }',
         ],
         timeout: _commandTimeout,
         runInShell: false,

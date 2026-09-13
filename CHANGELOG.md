@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.121] - 2026-09-13
+
+### fix
+- 根治 Windows 11（22H2+ 已移除 wmic）核心功能静默失效：将全部 35 处 `wmic` 调用（17 个文件）迁移至 PowerShell `Get-CimInstance` / `Invoke-CimMethod` / `Set-CimInstance`（落地 v1.8.85 治理结论——此前仅 `memory_disk_fetcher.dart` 执行）。
+- 迁移策略（保持上层解析零改动）：仅把命令替换为 PowerShell 输出与 wmic `/format:list` 一致的 `Key=Value` 行（多对象以空行分隔）；`/format:csv` 特例（磁盘使用率）输出含表头 CSV；含 WHERE 的查询用 `-Filter "DeviceID = 'C:'"` 等价表达；`OS Call FreeSpace` 方法调用改 `Invoke-CimMethod`；`computersystem set` 写操作改 `Set-CimInstance`；预设维护命令（SMART 状态）改 powershell 形式。
+- 修复范围：系统信息（CPU/内存/主板/GPU/网卡/磁盘/温度/电池）、性能监控（CPU/内存/磁盘/网络）、进程依赖查询、内存监控与清理、C 盘扫描、系统保护查询、维护任务 SMART。此前这些调用在 Win11 抛 `ProcessException`，被 `CommandExecutor` 捕获后返回默认 0/空导致功能静默失效，现恢复真实数据采集。
+
 ## [1.8.120] - 2026-09-13
 
 ### fix

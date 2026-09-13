@@ -60,12 +60,12 @@ class DiskSpaceAnalyzer with DiskSpaceAnalyzerQueryMixin, DiskSpaceAnalyzerDelet
     try {
       // Get all logical drives
       final result = await CommandExecutor.run(
-        'wmic',
+        'powershell',
         [
-          'logicaldisk',
-          'get',
-          'DeviceID,Size,FreeSpace,FileSystem,VolumeName',
-          '/format:list',
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Get-CimInstance -ClassName Win32_LogicalDisk | ForEach-Object { "DeviceID=$($_.DeviceID)"; "Size=$($_.Size)"; "FreeSpace=$($_.FreeSpace)"; "FileSystem=$($_.FileSystem)"; "VolumeName=$($_.VolumeName)"; "" }',
         ],
         timeout: Duration(seconds: 10),
         runInShell: false,
