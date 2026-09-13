@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.124] - 2026-09-13
+
+### fix
+- 修复 `OptimizeProgressStateMachine.getStepStatus()` 越界时抛错类型错误（CI `throwsRangeError` 失败）：原实现 `throw RangeError.index(index, this, ...)` 的 `indexable` 参数需要 `length` getter，传 `this` 会在构造错误对象时先抛 `NoSuchMethodError: Class 'OptimizeProgressStateMachine' has no instance getter 'length'`，与预期的 `RangeError` 不符。改用 `RangeError.range(index, 0, totalSteps - 1, 'index', ...)`。
+- 修正 `test/utils/cim_unit_convert_test.dart` 断言：Dart 的 `int.tryParse` 容忍首尾空白，`' 8192 '` 可正常解析（原断言误判为非法输入）。
+
 ## [1.8.123] - 2026-09-13
 
 ### fix

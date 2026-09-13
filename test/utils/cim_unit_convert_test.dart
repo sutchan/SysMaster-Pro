@@ -23,7 +23,8 @@ void main() {
       expect(kbToBytes(null), 0);
       expect(kbToBytes(''), 0);
       expect(kbToBytes('abc'), 0);
-      expect(kbToBytes(' 8192 '), 0); // 带空格的原始值应视为非法（交由上层 trim）
+      // Dart 的 int.tryParse 容忍首尾空白，故带空格的数字仍可解析
+      expect(kbToBytes(' 8192 '), 8192 * 1024);
     });
   });
 

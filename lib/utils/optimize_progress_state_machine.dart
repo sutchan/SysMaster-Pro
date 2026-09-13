@@ -55,7 +55,15 @@ class OptimizeProgressStateMachine {
   /// [index] 步骤索引（0-based）
   StepStatus getStepStatus(int index) {
     if (index < 0 || index >= totalSteps) {
-      throw RangeError.index(index, this, 'index', 'Step index out of range');
+      // 用 RangeError.range 而非 RangeError.index：后者的 indexable 参数需要
+      // `length` getter，传 this 会在构造错误对象时再抛 NoSuchMethodError。
+      throw RangeError.range(
+        index,
+        0,
+        totalSteps - 1,
+        'index',
+        'Step index out of range',
+      );
     }
     if (_isCompleted) return StepStatus.done;
     if (index < _currentStep) return StepStatus.done;
