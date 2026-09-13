@@ -12,6 +12,7 @@ class CpuInfo with ValueEquality {
   final String manufacturer;
   final int cores;
   final int threads;
+  // 单位 GHz（由 Win32_Processor.MaxClockSpeed 的 MHz 换算而来）
   final double baseFrequency;
   final double maxFrequency;
   final int cacheSize;
@@ -46,7 +47,7 @@ class CpuInfo with ValueEquality {
   }
 }
 
-// 内存信息
+// 内存信息（totalMemory/availableMemory/virtualMemory* 单位均为字节）
 class MemoryInfo with ValueEquality {
   final int totalMemory;
   final int availableMemory;

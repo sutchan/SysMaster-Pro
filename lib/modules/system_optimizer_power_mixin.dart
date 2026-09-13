@@ -70,7 +70,7 @@ mixin SystemOptimizerPowerMixin on SystemOptimizerBase {
       'SystemOptimizer',
     );
     try {
-      // Use wmic to get system protection settings for the C: drive
+      // 使用 PowerShell Get-CimInstance 获取 C: 盘的系统保护设置
       final result = await CommandExecutor.run(
         'powershell',
         [

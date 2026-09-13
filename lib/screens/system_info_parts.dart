@@ -1,6 +1,7 @@
 // 系统信息 screen 的子卡片与信息网格部件（从 system_info_screen.dart 抽离）。
 import 'package:flutter/material.dart';
 import 'package:sysmaster_pro/models/system_info.dart';
+import 'package:sysmaster_pro/utils/file_size_format.dart';
 import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
 import 'package:sysmaster_pro/theme/sysmaster_theme.dart';
 
@@ -139,6 +140,7 @@ class SystemInfoCpuCard extends StatelessWidget {
   );
 }
 
+// MemoryInfo 的容量字段单位为字节，统一走 formatFileSize 展示（含自适应单位）。
 class SystemInfoMemoryCard extends StatelessWidget {
   final MemoryInfo memory;
   const SystemInfoMemoryCard({super.key, required this.memory});
@@ -150,8 +152,8 @@ class SystemInfoMemoryCard extends StatelessWidget {
       title: '内存',
       icon: const Icon(Icons.storage),
       child: SystemInfoGrid([
-        ('总容量', '${(memory.totalMemory / 1024).toStringAsFixed(1)} GB'),
-        ('可用', '${(memory.availableMemory / 1024).toStringAsFixed(1)} GB'),
+        ('总容量', formatFileSize(memory.totalMemory)),
+        ('可用', formatFileSize(memory.availableMemory)),
         ('类型', memory.memoryType),
         ('频率', '${memory.frequency} MHz'),
         ('模块数', '${memory.modulesCount}'),

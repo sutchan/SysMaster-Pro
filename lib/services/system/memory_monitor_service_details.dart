@@ -28,12 +28,10 @@ extension MemoryMonitorDetails on MemoryMonitorService {
         final partNumberMatch = RegExp(r'PartNumber=(.*)').firstMatch(block);
         final speedMatch = RegExp(r'Speed=(\d+)').firstMatch(block);
         if (capacityMatch != null) {
-          final capacity = int.parse(capacityMatch.group(1)!);
+          final capacity = int.tryParse(capacityMatch.group(1) ?? '0') ?? 0;
           final manufacturer = manufacturerMatch?.group(1)?.trim() ?? '';
           final partNumber = partNumberMatch?.group(1)?.trim() ?? '';
-          final speed = speedMatch != null
-              ? int.parse(speedMatch.group(1)!)
-              : 0;
+          final speed = int.tryParse(speedMatch?.group(1) ?? '0') ?? 0;
           memoryModules.add(
             MemoryModule(
               capacity: capacity,

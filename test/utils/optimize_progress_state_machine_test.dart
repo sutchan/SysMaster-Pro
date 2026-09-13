@@ -41,7 +41,9 @@ void main() {
       final sm = OptimizeProgressStateMachine(totalSteps: 3);
       expect(sm.advance(), true); // step 1
       expect(sm.currentStep, 1);
-      expect(sm.advance(), true); // step 2 (last)
+      expect(sm.advance(), true); // step 2
+      expect(sm.currentStep, 2);
+      expect(sm.advance(), true); // step 3 (last) → completed
       expect(sm.currentStep, 3);
       expect(sm.isCompleted, true);
       expect(sm.progress, 1.0);
@@ -182,6 +184,9 @@ void main() {
       sm.advance();
       // step 3: (3+0.5)/5 = 0.7
       expect(sm.progress, closeTo(0.7, 0.001));
+      sm.advance();
+      // step 4: (4+0.5)/5 = 0.9
+      expect(sm.progress, closeTo(0.9, 0.001));
       sm.advance();
       // completed: 1.0
       expect(sm.progress, 1.0);

@@ -21,9 +21,9 @@ Future<SystemOverview> fetchSystemOverview(LogManagerErrorSink logError) async {
     );
     final uptimeMatch = uptimeRegex.firstMatch(uptimeOutput);
     if (uptimeMatch != null) {
-      final days = int.parse(uptimeMatch.group(1)!);
-      final hours = int.parse(uptimeMatch.group(2)!);
-      final minutes = int.parse(uptimeMatch.group(3)!);
+      final days = int.tryParse(uptimeMatch.group(1) ?? '0') ?? 0;
+      final hours = int.tryParse(uptimeMatch.group(2) ?? '0') ?? 0;
+      final minutes = int.tryParse(uptimeMatch.group(3) ?? '0') ?? 0;
       final totalHours = days * 24 + hours;
       uptime = '$totalHours h $minutes m';
     }

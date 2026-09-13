@@ -122,7 +122,7 @@ class ProcessAnalyzerService implements ProcessAnalyzerPort {
   /// 分析进程依赖项（Requirement: 进程风险分析）。
   @override
   Future<List<ProcessDependency>> analyzeDependencies(int pid) async {
-    // 通过 wmic 查询进程加载的模块路径（SEC-001：不拼接命令字符串）。
+    // 通过 PowerShell Get-CimInstance 查询进程加载的模块路径（SEC-001：不拼接命令字符串）。
     final result = await _processManager.queryDependencies(pid);
     return result
         .map(

@@ -1,6 +1,7 @@
 // CPU/内存硬件查询（从 system_info_queries.dart 抽离）。
 import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
+import 'package:sysmaster_pro/utils/cim_unit_convert.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
 import 'package:sysmaster_pro/modules/system_info_parts.dart';
 import 'package:sysmaster_pro/modules/system_perf_query.dart';
@@ -21,15 +22,15 @@ Future<CpuInfo> fetchCpuInfo(LogManagerErrorSink logError) async {
     final cpuOutput = cpuResult.stdout.toString();
     final cpuInfo = parseWmiList(cpuOutput);
     final cpuTemperature = await fetchCpuTemperature(logError);
-    final maxClockSpeed = (int.tryParse(cpuInfo['MaxClockSpeed'] ?? '0') ?? 0)
-        .toDouble();
+    // MaxClockSpeed 单位为 MHz；界面按 GHz 展示，统一换算（避免出现「3600.0 GHz」）
+    final maxClockSpeedGhz = mhzToGhz(cpuInfo['MaxClockSpeed']);
     return CpuInfo(
       model: cpuInfo['Name'] ?? 'Unknown',
       manufacturer: cpuInfo['Manufacturer'] ?? 'Unknown',
       cores: int.tryParse(cpuInfo['NumberOfCores'] ?? '0') ?? 0,
       threads: int.tryParse(cpuInfo['NumberOfLogicalProcessors'] ?? '0') ?? 0,
-      baseFrequency: maxClockSpeed,
-      maxFrequency: maxClockSpeed,
+      baseFrequency: maxClockSpeedGhz,
+      maxFrequency: maxClockSpeedGhz,
       cacheSize: int.tryParse(cpuInfo['L2CacheSize'] ?? '0') ?? 0,
       temperature: cpuTemperature,
     );
@@ -62,14 +63,11 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
       runInShell: false,
     );
     final memInfo = parseWmiList(memResult.stdout.toString());
-    final totalMemory =
-        int.tryParse(memInfo['TotalVisibleMemorySize'] ?? '0') ?? 0 * 1024;
-    final availableMemory =
-        int.tryParse(memInfo['FreePhysicalMemory'] ?? '0') ?? 0 * 1024;
-    final virtualMemoryTotal =
-        int.tryParse(memInfo['TotalVirtualMemorySize'] ?? '0') ?? 0 * 1024;
-    final virtualMemoryAvailable =
-        int.tryParse(memInfo['FreeVirtualMemory'] ?? '0') ?? 0 * 1024;
+    // CIM 的 *MemorySize 字段单位为 KB，统一换算为字节（与 PerfMemoryUsage / MemoryUsage 保持一致）
+    final totalMemory = kbToBytes(memInfo['TotalVisibleMemorySize']);
+    final availableMemory = kbToBytes(memInfo['FreePhysicalMemory']);
+    final virtualMemoryTotal = kbToBytes(memInfo['TotalVirtualMemorySize']);
+    final virtualMemoryAvailable = kbToBytes(memInfo['FreeVirtualMemory']);
     final memDeviceResult = await CommandExecutor.run(
       'powershell',
       [
@@ -116,3 +114,4 @@ Future<MemoryInfo> fetchMemoryInfo(LogManagerErrorSink logError) async {
     );
   }
 }
+

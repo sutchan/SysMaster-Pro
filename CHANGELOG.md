@@ -2,17 +2,34 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.123] - 2026-09-13
+
+### fix
+- 修复**进程暂停/恢复功能完全不可用**（`ProcessManagerService`）：脚本内联 PowerShell here-string 的头 `@"` 之后缺少换行，违反 PowerShell 语法（实测报 `UnexpectedCharactersAfterHereStringHeader` 解析错误），命令恒失败导致 `suspendProcess`/`resumeProcess` 永远返回 `false`；且脚本用 `$pid`（PowerShell 自身自动变量）作为目标进程，实际并未操作目标任务。改为多行 here-string 模板 + 显式注入目标 PID（实测 28/28 线程挂起与恢复成功，exit 0）。
+- 修复系统信息页 **内存容量单位错误**（`system_hardware_core_query.dart`）：`int.tryParse(...) ?? 0 * 1024` 因 Dart 运算符优先级（`*` 高于 `??`）实际等价于 `?? 0`，解析成功时未做 KB→字节换算，导致内存容量比真实值小 1024 倍。改为 `_kbToBytes()` 统一换算，并同步修正 `SystemInfoMemoryCard` 的 GB 换算（字节 / 1024^3），`MemoryInfo` 容量字段语义明确为**字节**。
+- 修复系统信息页 **CPU 频率单位错误**（同文件）：`Win32_Processor.MaxClockSpeed` 单位为 MHz，原先直接按 GHz 渲染（3.6 GHz 显示为「3600.0 GHz」），现统一换算为 GHz。
+- 健壮性：`system_overview_query.dart` 运行时长解析与 `memory_monitor_service_details.dart` 内存条解析由 `int.parse` 改为 `int.tryParse`，消除依赖外层 `on Object` 兜底的隐式异常路径。
+- 文档/注释纠偏：4 处「调用 wmic」注释（`memory_monitor_service` / `process_analyzer_service` / `system_optimizer_power_mixin` / `process_manager_operation_mixin`）在 v1.8.121 迁移后已不准确，更正为 PowerShell `Get-CimInstance`。
+
+### refactor
+- 新增 `lib/utils/cim_unit_convert.dart`（`kbToBytes` / `mhzToGhz`）统一 CIM 单位换算，并补充 `test/utils/cim_unit_convert_test.dart` 回归测试，防止「漏乘 1024」「MHz 当 GHz」两类错误复发。
+- `c_drive_cleaner_clean_mixin.dart` 319 → 151 行：8 段近乎重复的分类清理循环收敛为 `_recycleOneFile` / `_recycleFiles` + `_CleanupStats`，`cleanupCDrive` 只保留编排。
+- `process_manager_operation_mixin.dart` 264 → 150 行：暂停/恢复拆分至新 `process_manager_thread_mixin.dart`（共用同一 PowerShell 模板），`_validatePid` 上移到 `ProcessManagerServiceBase` 供各分片复用。
+
+## [1.8.122] - 2026-09-13
+
+### test
+- 修正 `OptimizeProgressStateMachine` 单元测试笔误（与 `+1` 推进模型一致）：`连续推进到最后一步`（totalSteps=3）与 `5 步流程各阶段进度正确`（totalSteps=5）两用例推进次数少写 1 次，补为 `totalSteps` 次推进（`currentStep` 0→totalSteps 完成时进度 1.0）。`getStepStatus` 越界抛 `RangeError` 在 lib 实现中已正确（CI 失败源于远程旧实现未提交）。
+
+### fix
+- 修复 `flutter analyze` 真实编译错误（6 处 `error - Undefined name '_'`）：`system_info_parts_health` / `c_drive_cleaner_scan_mixin` / `performance_optimization_stats_mixin` / `process_manager_operation_mixin` 中的 PowerShell 命令字符串含 `$_`（管道当前对象）与 `$(...)` 子表达式，Dart 误将 `$_` 当作字符串插值变量 `_`（未定义）导致编译失败。已将 PowerShell 的 `$` 转义为 `\$`（含 Dart 插值 `${pid.toString()}` 的行仅转义 PowerShell `$`，保留 Dart 插值）。
+
 ## [1.8.121] - 2026-09-13
 
 ### fix
 - 根治 Windows 11（22H2+ 已移除 wmic）核心功能静默失效：将全部 35 处 `wmic` 调用（17 个文件）迁移至 PowerShell `Get-CimInstance` / `Invoke-CimMethod` / `Set-CimInstance`（落地 v1.8.85 治理结论——此前仅 `memory_disk_fetcher.dart` 执行）。
 - 迁移策略（保持上层解析零改动）：仅把命令替换为 PowerShell 输出与 wmic `/format:list` 一致的 `Key=Value` 行（多对象以空行分隔）；`/format:csv` 特例（磁盘使用率）输出含表头 CSV；含 WHERE 的查询用 `-Filter "DeviceID = 'C:'"` 等价表达；`OS Call FreeSpace` 方法调用改 `Invoke-CimMethod`；`computersystem set` 写操作改 `Set-CimInstance`；预设维护命令（SMART 状态）改 powershell 形式。
 - 修复范围：系统信息（CPU/内存/主板/GPU/网卡/磁盘/温度/电池）、性能监控（CPU/内存/磁盘/网络）、进程依赖查询、内存监控与清理、C 盘扫描、系统保护查询、维护任务 SMART。此前这些调用在 Win11 抛 `ProcessException`，被 `CommandExecutor` 捕获后返回默认 0/空导致功能静默失效，现恢复真实数据采集。
-
-## [1.8.121] - 2026-09-13
-
-### fix
-- 修复 `flutter analyze` 真实编译错误（6 处 `error - Undefined name '_'`）：`system_info_parts_health` / `c_drive_cleaner_scan_mixin` / `performance_optimization_stats_mixin` / `process_manager_operation_mixin` 中的 PowerShell 命令字符串含 `$_`（管道当前对象）与 `$(...)` 子表达式，Dart 误将 `$_` 当作字符串插值变量 `_`（未定义）导致编译失败。已将 PowerShell 的 `$` 转义为 `\$`（含 Dart 插值 `${pid.toString()}` 的行仅转义 PowerShell `$`，保留 Dart 插值）。
 
 ## [1.8.120] - 2026-09-13
 

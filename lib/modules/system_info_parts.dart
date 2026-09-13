@@ -4,7 +4,7 @@ import 'package:sysmaster_pro/utils/command_executor.dart';
 
 part 'system_info_parts_health.dart';
 
-// 解析 wmic /format:list 输出为键值对 map（忽略空行）。
+// 解析 wmic /format:list 风格输出（现由 PowerShell Get-CimInstance 生成同格式）为键值对 map（忽略空行）。
 Map<String, String> parseWmiList(String output) {
   final result = <String, String>{};
   for (final line in output.split('\n')) {
@@ -16,7 +16,7 @@ Map<String, String> parseWmiList(String output) {
   return result;
 }
 
-// 从多组 wmic /format:list 输出中按空行分块解析对象列表。
+// 从多组 wmic /format:list 风格输出（现由 PowerShell Get-CimInstance 生成）中按空行分块解析对象列表。
 // 每个块以空行分隔，块内以 key=value 形式存在；通过 hasKey 判断是否为有效块。
 List<Map<String, String>> parseWmiBlocks(String output, String hasKey) {
   final blocks = <Map<String, String>>[];

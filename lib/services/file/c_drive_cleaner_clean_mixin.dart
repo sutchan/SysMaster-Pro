@@ -1,6 +1,14 @@
 // part of c_drive_cleaner_service.dart —— C盘清理执行 mixin。
 part of 'c_drive_cleaner_service.dart';
 
+/// 清理过程的累计统计（回收量 / 文件数 / 失败数与错误信息）。
+class _CleanupStats {
+  int freedSpace = 0;
+  int filesCleaned = 0;
+  int failed = 0;
+  final List<String> errors = <String>[];
+}
+
 /// 清理执行混入（文件清理、回收站与按选项清理）。
 mixin CDriveCleanerCleanMixin on CDriveCleanerServiceBase {
   /// 验证文件路径是否安全（SEC-006）
@@ -20,6 +28,49 @@ mixin CDriveCleanerCleanMixin on CDriveCleanerServiceBase {
     return await _cleaner.cleanRecycleBin();
   }
 
+  /// 将单个文件移入回收站（可恢复），并累计到 [stats]。
+  ///
+  /// 路径不在白名单内时记失败并跳过；文件不存在时静默跳过（非错误）。
+  Future<void> _recycleOneFile(
+    String path,
+    _CleanupStats stats, {
+    String failureMessage = 'Failed to delete file',
+  }) async {
+    if (!_isFilePathSafe(path)) {
+      stats.errors.add('Path not allowed: $path');
+      stats.failed++;
+      return;
+    }
+    final fileObj = File(path);
+    if (!fileObj.existsSync()) return;
+    try {
+      final fileStat = await fileObj.stat();
+      // 移入回收站（可恢复），而非永久删除
+      final moved = await CommandExecutor.sendToRecycleBin(path);
+      if (moved) {
+        stats.filesCleaned++;
+        stats.freedSpace += fileStat.size;
+      } else {
+        stats.errors.add(failureMessage);
+        stats.failed++;
+      }
+    } on Object catch (_) {
+      stats.errors.add(failureMessage);
+      stats.failed++;
+    }
+  }
+
+  /// 批量清理一组文件（逐项安全校验 + 移入回收站）。
+  Future<void> _recycleFiles(
+    Iterable<String> paths,
+    _CleanupStats stats, {
+    String failureMessage = 'Failed to delete file',
+  }) async {
+    for (final path in paths) {
+      await _recycleOneFile(path, stats, failureMessage: failureMessage);
+    }
+  }
+
   // 清理 C 盘文件（支持CDriveCleanupOptions）
   Future<CDriveCleanupResult> cleanupCDrive(
     CDriveCleanupOptions options,
@@ -29,276 +80,56 @@ mixin CDriveCleanerCleanMixin on CDriveCleanerServiceBase {
       'CDriveCleanerService',
     );
     final startTime = DateTime.now();
-
-    int totalFreedSpace = 0;
-    int totalFilesCleaned = 0;
-    int totalFailed = 0;
-    final errors = <String>[];
+    final stats = _CleanupStats();
 
     try {
-      // 清理临时文件（SEC-006）
-      if (options.cleanTempFiles && options.tempFiles.isNotEmpty) {
-        for (final file in options.tempFiles) {
-          try {
-            // 验证路径安全性
-            if (!_isFilePathSafe(file.path)) {
-              errors.add('Path not allowed: ${file.path}');
-              totalFailed++;
-              continue;
-            }
-
-            final fileObj = File(file.path);
-            if (fileObj.existsSync()) {
-              final fileStat = await fileObj.stat();
-              // 移入回收站（可恢复），而非永久删除
-              final moved = await CommandExecutor.sendToRecycleBin(file.path);
-              if (moved) {
-                totalFilesCleaned++;
-                totalFreedSpace += fileStat.size;
-              } else {
-                errors.add('Failed to delete file');
-                totalFailed++;
-              }
-            }
-          } on Object catch (_) {
-            errors.add('Failed to delete file');
-            totalFailed++;
-          }
-        }
+      // 各分类文件均为「安全校验 + 移入回收站」，统一走 _recycleFiles
+      if (options.cleanTempFiles) {
+        await _recycleFiles(options.tempFiles.map((f) => f.path), stats);
       }
-
-      // 清理缓存文件（SEC-006）
-      if (options.cleanCacheFiles && options.cacheFiles.isNotEmpty) {
-        for (final file in options.cacheFiles) {
-          try {
-            if (!_isFilePathSafe(file.path)) {
-              errors.add('Path not allowed: ${file.path}');
-              totalFailed++;
-              continue;
-            }
-
-            final fileObj = File(file.path);
-            if (fileObj.existsSync()) {
-              final fileStat = await fileObj.stat();
-              // 移入回收站（可恢复），而非永久删除
-              final moved = await CommandExecutor.sendToRecycleBin(file.path);
-              if (moved) {
-                totalFilesCleaned++;
-                totalFreedSpace += fileStat.size;
-              } else {
-                errors.add('Failed to delete file');
-                totalFailed++;
-              }
-            }
-          } on Object catch (_) {
-            errors.add('Failed to delete file');
-            totalFailed++;
-          }
-        }
+      if (options.cleanCacheFiles) {
+        await _recycleFiles(options.cacheFiles.map((f) => f.path), stats);
       }
-
-      // 清理日志文件（SEC-006）
-      if (options.cleanLogFiles && options.logFiles.isNotEmpty) {
-        for (final file in options.logFiles) {
-          try {
-            if (!_isFilePathSafe(file.path)) {
-              errors.add('Path not allowed: ${file.path}');
-              totalFailed++;
-              continue;
-            }
-
-            final fileObj = File(file.path);
-            if (fileObj.existsSync()) {
-              final fileStat = await fileObj.stat();
-              // 移入回收站（可恢复），而非永久删除
-              final moved = await CommandExecutor.sendToRecycleBin(file.path);
-              if (moved) {
-                totalFilesCleaned++;
-                totalFreedSpace += fileStat.size;
-              } else {
-                errors.add('Failed to delete file');
-                totalFailed++;
-              }
-            }
-          } on Object catch (_) {
-            errors.add('Failed to delete file');
-            totalFailed++;
-          }
-        }
+      if (options.cleanLogFiles) {
+        await _recycleFiles(options.logFiles.map((f) => f.path), stats);
       }
-
-      // 清理浏览器缓存（SEC-006）
-      if (options.cleanBrowserCache && options.browserCache.isNotEmpty) {
-        for (final file in options.browserCache) {
-          try {
-            if (!_isFilePathSafe(file.path)) {
-              errors.add('Path not allowed: ${file.path}');
-              totalFailed++;
-              continue;
-            }
-
-            final fileObj = File(file.path);
-            if (fileObj.existsSync()) {
-              final fileStat = await fileObj.stat();
-              // 移入回收站（可恢复），而非永久删除
-              final moved = await CommandExecutor.sendToRecycleBin(file.path);
-              if (moved) {
-                totalFilesCleaned++;
-                totalFreedSpace += fileStat.size;
-              } else {
-                errors.add('Failed to delete file');
-                totalFailed++;
-              }
-            }
-          } on Object catch (_) {
-            errors.add('Failed to delete file');
-            totalFailed++;
-          }
-        }
+      if (options.cleanBrowserCache) {
+        await _recycleFiles(options.browserCache.map((f) => f.path), stats);
       }
-
-      // 清理系统更新临时文件（SEC-006）
-      if (options.cleanWindowsUpdateTemp &&
-          options.windowsUpdateTemp.isNotEmpty) {
-        for (final file in options.windowsUpdateTemp) {
-          try {
-            if (!_isFilePathSafe(file.path)) {
-              errors.add('Path not allowed: ${file.path}');
-              totalFailed++;
-              continue;
-            }
-
-            final fileObj = File(file.path);
-            if (fileObj.existsSync()) {
-              final fileStat = await fileObj.stat();
-              // 移入回收站（可恢复），而非永久删除
-              final moved = await CommandExecutor.sendToRecycleBin(file.path);
-              if (moved) {
-                totalFilesCleaned++;
-                totalFreedSpace += fileStat.size;
-              } else {
-                errors.add('Failed to delete file');
-                totalFailed++;
-              }
-            }
-          } on Object catch (_) {
-            errors.add('Failed to delete file');
-            totalFailed++;
-          }
-        }
+      if (options.cleanWindowsUpdateTemp) {
+        await _recycleFiles(options.windowsUpdateTemp.map((f) => f.path), stats);
       }
-
-      // 清理应用临时文件（SEC-006）
-      if (options.cleanAppTempFiles && options.appTempFiles.isNotEmpty) {
-        for (final file in options.appTempFiles) {
-          try {
-            if (!_isFilePathSafe(file.path)) {
-              errors.add('Path not allowed: ${file.path}');
-              totalFailed++;
-              continue;
-            }
-
-            final fileObj = File(file.path);
-            if (fileObj.existsSync()) {
-              final fileStat = await fileObj.stat();
-              // 移入回收站（可恢复），而非永久删除
-              final moved = await CommandExecutor.sendToRecycleBin(file.path);
-              if (moved) {
-                totalFilesCleaned++;
-                totalFreedSpace += fileStat.size;
-              } else {
-                errors.add('Failed to delete file');
-                totalFailed++;
-              }
-            }
-          } on Object catch (_) {
-            errors.add('Failed to delete file');
-            totalFailed++;
-          }
-        }
+      if (options.cleanAppTempFiles) {
+        await _recycleFiles(options.appTempFiles.map((f) => f.path), stats);
       }
-
-      // 清理大文件（SEC-006）
-      if (options.cleanLargeFiles && options.largeFiles.isNotEmpty) {
-        for (final file in options.largeFiles) {
-          try {
-            if (!_isFilePathSafe(file.path)) {
-              errors.add('Path not allowed: ${file.path}');
-              totalFailed++;
-              continue;
-            }
-
-            final fileObj = File(file.path);
-            if (fileObj.existsSync()) {
-              final fileStat = await fileObj.stat();
-              // 移入回收站（可恢复），而非永久删除
-              final moved = await CommandExecutor.sendToRecycleBin(file.path);
-              if (moved) {
-                totalFilesCleaned++;
-                totalFreedSpace += fileStat.size;
-              } else {
-                errors.add('Failed to delete file');
-                totalFailed++;
-              }
-            }
-          } on Object catch (_) {
-            errors.add('Failed to delete file');
-            totalFailed++;
-          }
-        }
+      if (options.cleanLargeFiles) {
+        await _recycleFiles(options.largeFiles.map((f) => f.path), stats);
       }
-
-      // 清理重复文件（SEC-006）
-      if (options.cleanDuplicateFiles && options.duplicateFiles.isNotEmpty) {
-        for (final group in options.duplicateFiles) {
-          for (final file in group.files) {
-            try {
-              if (!_isFilePathSafe(file.path)) {
-                errors.add('Path not allowed: ${file.path}');
-                totalFailed++;
-                continue;
-              }
-
-              final fileObj = File(file.path);
-              if (fileObj.existsSync()) {
-                final fileStat = await fileObj.stat();
-                // 移入回收站（可恢复），而非永久删除（SEC-006）
-                final moved = await CommandExecutor.sendToRecycleBin(
-                  file.path,
-                );
-                if (moved) {
-                  totalFilesCleaned++;
-                  totalFreedSpace += fileStat.size;
-                } else {
-                  errors.add('无法移动重复文件到回收站');
-                  totalFailed++;
-                }
-              }
-            } on Object catch (_) {
-              errors.add('Failed to delete file');
-              totalFailed++;
-            }
-          }
-        }
+      if (options.cleanDuplicateFiles) {
+        await _recycleFiles(
+          options.duplicateFiles.expand((g) => g.files).map((f) => f.path),
+          stats,
+          failureMessage: '无法移动重复文件到回收站',
+        );
       }
 
       // 清空回收站
       if (options.emptyRecycleBin) {
         final recycleResult = await cleanRecycleBin();
-        totalFailed += recycleResult.errors.length;
-        errors.addAll(recycleResult.errors);
+        stats.failed += recycleResult.errors.length;
+        stats.errors.addAll(recycleResult.errors);
       }
 
       final result = CDriveCleanupResult(
-        totalFreedSpace: totalFreedSpace,
-        totalFilesCleaned: totalFilesCleaned,
-        totalFailed: totalFailed,
-        errors: errors,
+        totalFreedSpace: stats.freedSpace,
+        totalFilesCleaned: stats.filesCleaned,
+        totalFailed: stats.failed,
+        errors: stats.errors,
         cleanupTime: DateTime.now().difference(startTime),
       );
 
       await _logManager.logInfo(
-        'C drive cleanup completed. Freed ${totalFreedSpace ~/ (1024 * 1024)} MB',
+        'C drive cleanup completed. Freed ${stats.freedSpace ~/ (1024 * 1024)} MB',
         'CDriveCleanerService',
       );
       return result;
@@ -308,10 +139,10 @@ mixin CDriveCleanerCleanMixin on CDriveCleanerServiceBase {
         'CDriveCleanerService',
       );
       return CDriveCleanupResult(
-        totalFreedSpace: totalFreedSpace,
-        totalFilesCleaned: totalFilesCleaned,
-        totalFailed: totalFailed,
-        errors: [...errors, 'Cleanup failed'],
+        totalFreedSpace: stats.freedSpace,
+        totalFilesCleaned: stats.filesCleaned,
+        totalFailed: stats.failed,
+        errors: [...stats.errors, 'Cleanup failed'],
         cleanupTime: DateTime.now().difference(startTime),
       );
     }
