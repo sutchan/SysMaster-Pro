@@ -1,0 +1,153 @@
+/* ============================================================
+   SysMaster-Pro 原型 — 主题覆盖 (Dark / High Contrast)
+   path: prototype/css/themes.css   v1.8.125
+   与 tokens.css 的 Light 令牌一一对应，仅覆盖取值；
+   组件代码零改动（对齐 WinUI 3 ThemeDictionaries 做法）。
+   三个主题显式声明：light（默认）/ dark / contrast，禁用 "Default"。
+   ============================================================ */
+
+/* ── 深色主题（WinUI 3 Dark ThemeResources）────────────────── */
+[data-theme="dark"] {
+  --accent: #60cdff;                        /* AccentFillColorDefault */
+  --accent-secondary: #7edaff;
+  --accent-tertiary: #9ce1ff;
+  --accent-disabled: rgba(255, 255, 255, .1581);
+  --text-on-accent: rgba(0, 0, 0, .8956);
+  --text-on-accent-disabled: rgba(0, 0, 0, .3614);
+
+  --mica: #202020;                          /* SolidBackgroundFillColorBase */
+  --mica-alt: #1c1c1c;
+  --layer: #1c1c1c;
+  --layer-alt: #282828;
+  --card-bg: rgba(255, 255, 255, .0512);    /* CardBackgroundFillColorDefault */
+  --card-bg-solid: #2b2b2b;
+  --card-bg-secondary: rgba(255, 255, 255, .0326);
+  --flyout-bg: #2c2c2c;
+  --smoke: rgba(0, 0, 0, .3);
+
+  --card-stroke: rgba(255, 255, 255, .0698); /* CardStrokeColorDefault */
+  --control-stroke: rgba(255, 255, 255, .0698);
+  --control-stroke-strong: rgba(255, 255, 255, .5442);
+  --divider: rgba(255, 255, 255, .0837);
+
+  --subtle-hover: rgba(255, 255, 255, .0605);
+  --subtle-pressed: rgba(255, 255, 255, .0419);
+  --subtle-selected: rgba(255, 255, 255, .0837);
+  --subtle-disabled: rgba(255, 255, 255, .0419);
+  --control-fill: rgba(255, 255, 255, .0605);
+  --control-fill-hover: rgba(255, 255, 255, .0837);
+  --control-fill-pressed: rgba(255, 255, 255, .0326);
+  --control-fill-disabled: rgba(255, 255, 255, .0419);
+  --control-alt-fill: rgba(255, 255, 255, .0419);
+
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, .786);
+  --text-tertiary: rgba(255, 255, 255, .5442);
+  --text-disabled: rgba(255, 255, 255, .3628);
+
+  --focus-outer: #000000;
+  --focus-inner: #ffffff;
+
+  --system-success: #6ccb5f;
+  --system-caution: #fce100;
+  --system-critical: #ff99a4;
+  --system-attention: #60cdff;
+  --system-neutral: rgba(255, 255, 255, .5442);
+  --state-success-bg: rgba(108, 203, 95, .15);
+  --state-caution-bg: rgba(252, 225, 0, .15);
+  --state-critical-bg: rgba(255, 153, 164, .15);
+  --state-attention-bg: rgba(96, 205, 255, .15);
+  --state-neutral-bg: rgba(255, 255, 255, .0605);
+  --state-success-stroke: rgba(108, 203, 95, .28);
+  --state-caution-stroke: rgba(252, 225, 0, .28);
+  --state-critical-stroke: rgba(255, 153, 164, .28);
+  --state-attention-stroke: rgba(96, 205, 255, .28);
+  --state-neutral-stroke: rgba(255, 255, 255, .0930);
+
+  --shadow-flyout: 0 8px 16px rgba(0, 0, 0, .42);
+  --shadow-dialog: 0 32px 64px rgba(0, 0, 0, .56), 0 2px 21px rgba(0, 0, 0, .4);
+  --shadow-window: 0 32px 96px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .09);
+
+  --desktop-base: #08111c;
+}
+
+/* 深色下滚动条反色 */
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .32); background-clip: padding-box; }
+
+/* ── 高对比主题（Windows Contrast Theme）────────────────────
+   信息不再依赖填充色差，改用纯色 + 白色描边，符合系统强制对比模式 */
+[data-theme="contrast"] {
+  --accent: #1aebff;
+  --accent-secondary: #3af0ff;
+  --accent-tertiary: #00c8e0;
+  --accent-disabled: #3d3d3d;
+  --text-on-accent: #000000;
+  --text-on-accent-disabled: #7a7a7a;
+
+  --mica: #000000;
+  --mica-alt: #000000;
+  --layer: #000000;
+  --layer-alt: #0a0a0a;
+  --card-bg: #000000;
+  --card-bg-solid: #000000;
+  --card-bg-secondary: #0a0a0a;
+  --flyout-bg: #000000;
+  --smoke: rgba(0, 0, 0, .75);
+
+  --card-stroke: #ffffff;
+  --control-stroke: #ffffff;
+  --control-stroke-strong: #ffffff;
+  --divider: #ffffff;
+
+  --subtle-hover: #1a1a1a;
+  --subtle-pressed: #2b2b2b;
+  --subtle-selected: #2b2b2b;
+  --subtle-disabled: #0a0a0a;
+  --control-fill: #000000;
+  --control-fill-hover: #1a1a1a;
+  --control-fill-pressed: #2b2b2b;
+  --control-fill-disabled: #0a0a0a;
+  --control-alt-fill: #0a0a0a;
+
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --text-tertiary: #f0f0f0;
+  --text-disabled: #9a9a9a;
+
+  --focus-outer: #000000;
+  --focus-inner: #1aebff;
+
+  --system-success: #3ff23f;
+  --system-caution: #ffff00;
+  --system-critical: #ff4a4a;
+  --system-attention: #1aebff;
+  --system-neutral: #ffffff;
+  --state-success-bg: #000000;
+  --state-caution-bg: #000000;
+  --state-critical-bg: #000000;
+  --state-attention-bg: #000000;
+  --state-neutral-bg: #000000;
+  --state-success-stroke: #3ff23f;
+  --state-caution-stroke: #ffff00;
+  --state-critical-stroke: #ff4a4a;
+  --state-attention-stroke: #1aebff;
+  --state-neutral-stroke: #ffffff;
+
+  --shadow-flyout: 0 0 0 1px #ffffff;
+  --shadow-dialog: 0 0 0 2px #ffffff;
+  --shadow-window: 0 0 0 1px #ffffff;
+
+  --desktop-base: #000000;
+}
+
+/* 高对比下：隐藏纯装饰性渐变/半透明，保证可读 */
+[data-theme="contrast"] .desktop { background: #000000; }
+[data-theme="contrast"] .card { background: #000000; border-color: #ffffff; }
+[data-theme="contrast"] .app-notification,
+[data-theme="contrast"] .dialog,
+[data-theme="contrast"] .flyout,
+[data-theme="contrast"] .menu-flyout { background: #000000; border: 1px solid #ffffff; }
+
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
+}
