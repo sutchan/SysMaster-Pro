@@ -77,8 +77,8 @@ class CDriveCleanerProvider extends ChangeNotifier with CDriveCleanerProviderCle
   bool get cleanDuplicateFiles => _cleanDuplicateFiles;
   bool get emptyRecycleBin => _emptyRecycleBin;
 
-  List<LargeFile> get selectedLargeFiles => _selectedLargeFiles;
-  List<DuplicateFileGroup> get selectedDuplicateFiles => _selectedDuplicateFiles;
+  List<LargeFile> get selectedLargeFiles => List.unmodifiable(_selectedLargeFiles);
+  List<DuplicateFileGroup> get selectedDuplicateFiles => List.unmodifiable(_selectedDuplicateFiles);
 
   Future<void> initialize() async {
     await _service.initialize();

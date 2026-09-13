@@ -2,6 +2,16 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.129] - 2026-09-13
+
+### fix
+- **Provider 可变集合外泄修复**（`c_drive_cleaner_provider.dart` / `process_manager_provider.dart`）：
+  - `CDriveCleanerProvider.selectedLargeFiles` / `selectedDuplicateFiles` 由直接返回内部 `List` 引用改为 `List.unmodifiable`，防止外部绕过公开 API 直接 modify 而不触发 `notifyListeners`
+  - `ProcessManagerProvider.processes` 同改（原 `_filteredProcesses` 为外部可直接 `sort()`/`clear()` 的可变引用，现已转为只读快照）
+
+### chore
+- 全仓代码审查：确认 **零命令注入风险**（所有 PowerShell 调用均用 `Process.run` + args 数组 + `runInShell:false`，动态参数为 int 型 PID 或枚举映射的固定字符串）；**零硬编码凭据**（password/api_key/secret 无匹配）；**零 models 层平台依赖**；**所有非 l10n 源文件 < 200 行**
+
 ## [1.8.128] - 2026-09-13
 
 ### i18n

@@ -55,8 +55,8 @@ class ProcessManagerProvider extends ChangeNotifier with ProcessManagerMutations
   ProcessDetail? _processDetail;
   bool _isAnalyzing = false;
 
-  // 获取进程列表
-  List<ProcessInfo> get processes => _filteredProcesses;
+  // 获取进程列表（防御性拷贝，防止外部修改触发不一致状态）
+  List<ProcessInfo> get processes => List.unmodifiable(_filteredProcesses);
 
   // §5 加载态派生自 AsyncState，UI 无需改动
   bool get isLoading => _loadState.isLoading;
