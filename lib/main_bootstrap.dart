@@ -21,6 +21,24 @@ void _installErrorHandlers() {
     );
     return true;
   };
+
+  // release 模式用友好错误界面替换默认红屏（§12），详细错误已脱敏入日志。
+  // 必须在此处（runApp 前）设置一次：写在 MyApp.build() 中属于全局副作用，
+  // 每次重建都会重复赋值。
+  ErrorWidget.builder = (details) {
+    if (kDebugMode) return Center(child: Text(details.exceptionAsString()));
+    return const Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            '发生未知错误，应用已记录该问题。请重启后重试。',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  };
 }
 
 // 窗口管理器初始化：恢复上次保存的窗口位置/尺寸/最大化状态。

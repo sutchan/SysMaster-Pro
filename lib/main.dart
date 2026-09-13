@@ -68,18 +68,6 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    // release 模式用友好错误界面替换默认红屏（§12），详细错误已脱敏入日志
-    ErrorWidget.builder = (details) {
-      if (kDebugMode) return Center(child: Text(details.exceptionAsString()));
-      return const Scaffold(
-        body: Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('发生未知错误，应用已记录该问题。请重启后重试。', textAlign: TextAlign.center),
-          ),
-        ),
-      );
-    };
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => StartupManagerProvider()),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:sysmaster_pro/models/system_info.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
 import 'package:sysmaster_pro/modules/system_info_parts.dart';
+import 'package:sysmaster_pro/modules/disk_usage_parser.dart';
 
 // 获取CPU使用率
 Future<double> fetchCpuUsage(LogManagerErrorSink logError) async {
@@ -68,7 +69,6 @@ Future<double> fetchMemoryUsage(LogManagerErrorSink logError) async {
 // 获取磁盘使用率
 Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
   try {
-    final diskUsage = <String, double>{};
     final result = await CommandExecutor.run(
       'powershell',
       [
@@ -79,26 +79,7 @@ Future<Map<String, double>> fetchDiskUsage(LogManagerErrorSink logError) async {
       ],
       runInShell: false,
     );
-    final output = result.stdout.toString();
-    final lines = output.split('\n');
-    for (int i = 1; i < lines.length; i++) {
-      final line = lines[i].trim();
-      if (line.isEmpty) continue;
-      final parts = line.split(',');
-      if (parts.length >= 4) {
-        final deviceId = parts[1].trim();
-        final totalSize = int.tryParse(parts[2].trim()) ?? 0;
-        final freeSize = int.tryParse(parts[3].trim()) ?? 0;
-        if (deviceId.isEmpty || deviceId == 'DeviceID') continue;
-        if (totalSize > 0) {
-          final usedSize = totalSize - freeSize;
-          diskUsage[deviceId] = ((usedSize / totalSize) * 100)
-              .clamp(0, 100)
-              .toDouble();
-        }
-      }
-    }
-    return diskUsage;
+    return parseDiskUsageCsv(result.stdout.toString());
   } on Object catch (e) {
     await logError('Failed to get disk usage: $e', 'SystemInfoMonitor');
     return {};

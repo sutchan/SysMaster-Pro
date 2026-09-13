@@ -2,6 +2,16 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.125] - 2026-09-13
+
+### fix
+- 修复**磁盘使用率恒为空**（v1.8.121 迁移回归，`system_perf_query.dart`）：`fetchDiskUsage` 仍按 wmic `/format:csv` 的 4 列形态解析（`Node,DeviceID,Size,FreeSpace`，写死 `parts.length >= 4` 且取 `parts[1..3]`），而迁移后的 PowerShell 输出为 3 列（`DeviceID,Size,FreeSpace`），导致每条数据行都因列数不足被静默跳过 → 系统信息/性能监控的磁盘使用率、系统健康度的磁盘状态恒为空/正常。
+- 抽出纯函数 `lib/modules/disk_usage_parser.dart`（`parseDiskUsageCsv` / `resolveDiskUsageColumns`）：优先按**表头定位列下标**，无表头时按列数推断（4 列含 Node 前缀 / 3 列无前缀），同时兼容 wmic 历史输出；配套 `test/modules/disk_usage_parser_test.dart` 覆盖 3 列 / 4 列 / 无表头 / 无介质光驱 / 非数字 / 越界可用容量 / CRLF 等边界。
+
+### refactor
+- `ErrorWidget.builder` 由 `MyApp.build()` 移到 `main_bootstrap.dart` 的 `_installErrorHandlers()`：全局副作用不应写在 `build()` 中（每次重建都会重复赋值），改为 `runApp` 前设置一次。
+- 计划任务对话框的执行时间校验正则由 `validator` 闭包内联（每次校验都重新编译）提升为顶层 `_execTimePattern` 常量。
+
 ## [1.8.124] - 2026-09-13
 
 ### fix

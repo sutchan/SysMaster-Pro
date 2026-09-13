@@ -17,6 +17,9 @@ class NewScheduledTaskDialog extends StatefulWidget {
   State<NewScheduledTaskDialog> createState() => _NewScheduledTaskDialogState();
 }
 
+// 执行时间格式 HH:mm（24 小时制）。提到顶层常量避免在 validator 中反复编译正则。
+final RegExp _execTimePattern = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
+
 class _NewScheduledTaskDialogState extends State<NewScheduledTaskDialog> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
@@ -89,7 +92,7 @@ class _NewScheduledTaskDialogState extends State<NewScheduledTaskDialog> {
               controller: _timeCtrl,
               decoration: InputDecoration(labelText: l10n.execTime),
               validator: (v) =>
-                  RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(v!.trim())
+                  _execTimePattern.hasMatch(v!.trim())
                   ? null
                   : l10n.timeFormatError,
             ),
