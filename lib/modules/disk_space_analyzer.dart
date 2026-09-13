@@ -13,6 +13,7 @@ class DiskSpaceAnalyzer with DiskSpaceAnalyzerQueryMixin, DiskSpaceAnalyzerDelet
   factory DiskSpaceAnalyzer() => _instance;
   DiskSpaceAnalyzer._internal();
   // Log manager instance
+  @override
   final LogManager _logManager = LogManager();
   // Initialize the disk space analyzer
   Future<void> initialize() async {

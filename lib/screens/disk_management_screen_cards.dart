@@ -1,7 +1,7 @@
 // 磁盘管理页·卡片构建组：磁盘卡片/错误/空态。
 part of 'disk_management_screen.dart';
 
-extension DiskManagementCards on _DiskManagementScreenState {
+extension _DiskManagementCards on _DiskManagementScreenState {
   Widget _buildDiskCard(
     DiskInfo disk,
     AppLocalizations loc,

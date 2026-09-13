@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.120] - 2026-09-13
+
+### fix
+- 修复 `flutter analyze` 静态分析门禁告警（CI 在 `flutter analyze --fatal-infos` 下将 26 个 info 升级为致命）：
+  - `annotate_overrides`（21 处）：`CDriveCleanerProvider` / `ProcessManagerProvider` / `DiskSpaceAnalyzer` / `CDriveScanner` 中由 mixin 提供的字段与方法（`_service` / `_logManager` / `_scanResult` / `refreshUsage` / `loadProcesses` 等）补加 `@override` 注解。
+  - `library_private_types_in_public_api`（5 处）：`disk_management_screen_cards` / `log_viewer_screen_sections` / `system_optimization_screen_builders` / `side_navigation_chrome` / `side_navigation_items` 的 `extension Xxx on _PrivateState` 改为私有 extension 名（同库可见性不变），消除公共 API 引用私有类型告警。
+
 ## [1.8.119] - 2026-09-13
 
 ### ci

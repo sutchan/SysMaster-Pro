@@ -1,7 +1,7 @@
 // 系统优化页·内容构建组：错误条与主内容区构建。
 part of 'system_optimization_screen.dart';
 
-extension SystemOptimizationBuilders on _SystemOptimizationScreenState {
+extension _SystemOptimizationBuilders on _SystemOptimizationScreenState {
   // 错误态
   Widget _buildError(BuildContext context, AppLocalizations loc) {
     return Center(

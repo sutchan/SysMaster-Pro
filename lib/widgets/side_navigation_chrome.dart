@@ -1,7 +1,7 @@
 // 侧边导航·品牌区与页脚（part 拆分，同库私有成员可直接访问）。
 part of 'side_navigation.dart';
 
-extension SideNavigationChrome on _SideNavigationState {
+extension _SideNavigationChrome on _SideNavigationState {
   Widget _buildBrand(bool isDark) {
     return Padding(
       padding: EdgeInsets.only(

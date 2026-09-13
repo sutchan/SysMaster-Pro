@@ -10,6 +10,7 @@ part 'c_drive_scanner_cache_mixin.dart';
 
 // C盘扫描器类
 class CDriveScanner with CDriveScannerScanMixin, CDriveScannerCacheMixin {
+  @override
   final LogManager _logManager;
 
   CDriveScanner(this._logManager);

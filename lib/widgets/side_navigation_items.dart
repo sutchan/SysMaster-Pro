@@ -1,7 +1,7 @@
 // 侧边导航·分组标题与导航项渲染（part 拆分，同库私有成员可直接访问）。
 part of 'side_navigation.dart';
 
-extension SideNavigationItems on _SideNavigationState {
+extension _SideNavigationItems on _SideNavigationState {
   /// 分组标题（大写、弱化色），对应原型侧栏分组文案。
   Widget _buildGroupHeader(BuildContext context, String group, bool isFirst) {
     final isDark = Theme.of(context).brightness == Brightness.dark;

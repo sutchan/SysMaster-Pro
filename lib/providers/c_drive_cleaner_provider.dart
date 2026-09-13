@@ -20,29 +20,43 @@ class CDriveCleanerProvider extends ChangeNotifier with CDriveCleanerProviderCle
       : _service = service ?? CDriveCleanerService(),
         _logManager = logManager ?? LogManager();
 
+  @override
   final CDriveCleanerService _service;
+  @override
   final LogManager _logManager;
 
   bool _isScanning = false;
   bool _isCleaning = false;
   double _scanProgress = 0.0;
   double _cleanProgress = 0.0;
+  @override
   CDriveScanResult? _scanResult;
   CDriveCleanupResult? _cleanupResult;
   DiskUsage? _cDriveUsage;
   Timer? _scanProgressTimer;
 
+  @override
   bool _cleanTempFiles = true;
+  @override
   bool _cleanCacheFiles = true;
+  @override
   bool _cleanLogFiles = true;
+  @override
   bool _cleanBrowserCache = true;
+  @override
   bool _cleanWindowsUpdateTemp = true;
+  @override
   bool _cleanAppTempFiles = true;
+  @override
   bool _cleanLargeFiles = false;
+  @override
   bool _cleanDuplicateFiles = false;
+  @override
   bool _emptyRecycleBin = true;
 
+  @override
   final List<LargeFile> _selectedLargeFiles = [];
+  @override
   final List<DuplicateFileGroup> _selectedDuplicateFiles = [];
 
   bool get isScanning => _isScanning;
@@ -74,6 +88,7 @@ class CDriveCleanerProvider extends ChangeNotifier with CDriveCleanerProviderCle
     });
   }
 
+  @override
   Future<void> refreshUsage() async {
     final usage = await _service.getCDriveUsage();
     _cDriveUsage = usage;

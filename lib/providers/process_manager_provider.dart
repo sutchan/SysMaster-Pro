@@ -26,8 +26,11 @@ class ProcessManagerProvider extends ChangeNotifier with ProcessManagerMutations
        _analyzer = analyzer ?? ProcessAnalyzerService.instance,
        _logManager = logManager ?? LogManager();
 
+  @override
   final ProcessManagerPort _service;
+  @override
   final ProcessAnalyzerPort _analyzer;
+  @override
   final LogManager _logManager;
 
   // 进程列表
@@ -77,6 +80,7 @@ class ProcessManagerProvider extends ChangeNotifier with ProcessManagerMutations
   bool get isAnalyzing => _isAnalyzing;
 
   // 加载进程
+  @override
   Future<void> loadProcesses() async {
     _loadState = const AsyncState.loading();
     _mutationError = null;

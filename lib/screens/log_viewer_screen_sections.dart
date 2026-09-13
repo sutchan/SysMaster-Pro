@@ -1,7 +1,7 @@
 // 日志查看页·导出与列表构建组：日志导出/筛选条/列表。
 part of 'log_viewer_screen.dart';
 
-extension LogViewerSections on _LogViewerScreenState {
+extension _LogViewerSections on _LogViewerScreenState {
   Future<void> _exportLogs() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
