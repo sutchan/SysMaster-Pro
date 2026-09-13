@@ -111,7 +111,7 @@ Future<double> getComponentTemperature(
               '-Command',
               'Get-CimInstance -ClassName Win32_TemperatureProbe '
                   '-Filter "DeviceID LIKE \'%MB%\' OR DeviceID LIKE \'%Motherboard%\'" '
-                  '| ForEach-Object { "CurrentReading=\$($_.CurrentReading)"; "" }',
+                  '| ForEach-Object { "CurrentReading=\$(\$_.CurrentReading)"; "" }',
             ],
             runInShell: false,
           );

@@ -9,6 +9,11 @@
 - 迁移策略（保持上层解析零改动）：仅把命令替换为 PowerShell 输出与 wmic `/format:list` 一致的 `Key=Value` 行（多对象以空行分隔）；`/format:csv` 特例（磁盘使用率）输出含表头 CSV；含 WHERE 的查询用 `-Filter "DeviceID = 'C:'"` 等价表达；`OS Call FreeSpace` 方法调用改 `Invoke-CimMethod`；`computersystem set` 写操作改 `Set-CimInstance`；预设维护命令（SMART 状态）改 powershell 形式。
 - 修复范围：系统信息（CPU/内存/主板/GPU/网卡/磁盘/温度/电池）、性能监控（CPU/内存/磁盘/网络）、进程依赖查询、内存监控与清理、C 盘扫描、系统保护查询、维护任务 SMART。此前这些调用在 Win11 抛 `ProcessException`，被 `CommandExecutor` 捕获后返回默认 0/空导致功能静默失效，现恢复真实数据采集。
 
+## [1.8.121] - 2026-09-13
+
+### fix
+- 修复 `flutter analyze` 真实编译错误（6 处 `error - Undefined name '_'`）：`system_info_parts_health` / `c_drive_cleaner_scan_mixin` / `performance_optimization_stats_mixin` / `process_manager_operation_mixin` 中的 PowerShell 命令字符串含 `$_`（管道当前对象）与 `$(...)` 子表达式，Dart 误将 `$_` 当作字符串插值变量 `_`（未定义）导致编译失败。已将 PowerShell 的 `$` 转义为 `\$`（含 Dart 插值 `${pid.toString()}` 的行仅转义 PowerShell `$`，保留 Dart 插值）。
+
 ## [1.8.120] - 2026-09-13
 
 ### fix

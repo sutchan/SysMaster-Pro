@@ -241,7 +241,7 @@ mixin ProcessManagerOperationMixin on ProcessManagerServiceBase {
           '-NoProfile',
           '-NonInteractive',
           '-Command',
-          'Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = ${pid.toString()}" | ForEach-Object { "ExecutablePath=\$($_.ExecutablePath)" }',
+          'Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = ${pid.toString()}" | ForEach-Object { "ExecutablePath=\$(\$_.ExecutablePath)" }',
         ],
         timeout: _commandTimeout,
         runInShell: false,

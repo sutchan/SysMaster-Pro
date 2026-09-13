@@ -152,7 +152,7 @@ mixin PerformanceOptimizationStatsMixin on PerformanceOptimizationServiceBase {
           '-NoProfile',
           '-NonInteractive',
           '-Command',
-          'Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID = \'C:\'" | ForEach-Object { "Size=\$($_.Size)"; "FreeSpace=\$($_.FreeSpace)" }',
+          'Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID = \'C:\'" | ForEach-Object { "Size=\$(\$_.Size)"; "FreeSpace=\$(\$_.FreeSpace)" }',
         ],
         timeout: Duration(seconds: 10),
         runInShell: false,
