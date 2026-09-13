@@ -11,7 +11,9 @@ export 'performance_optimization_models.dart';
 
 part 'performance_optimization_lifecycle_mixin.dart';
 part 'performance_optimization_stats_mixin.dart';
+part 'performance_optimization_fetchers_mixin.dart';
 part 'performance_optimization_system_mixin.dart';
+part 'performance_optimization_tuning_mixin.dart';
 
 /// 性能优化共享基础：日志管理器与系统优化器。
 /// mixin 分片通过 `on PerformanceOptimizationServiceBase` 访问这些私有成员。
@@ -32,7 +34,9 @@ class PerformanceOptimizationService extends PerformanceOptimizationServiceBase
     with
         PerformanceOptimizationLifecycleMixin,
         PerformanceOptimizationStatsMixin,
-        PerformanceOptimizationSystemMixin
+        PerformanceOptimizationFetchersMixin,
+        PerformanceOptimizationSystemMixin,
+        PerformanceOptimizationTuningMixin
     implements PerformanceOptimizationServicePort {
   // 单例模式实现
   static final PerformanceOptimizationService _instance =

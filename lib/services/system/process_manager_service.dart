@@ -9,6 +9,7 @@ import 'package:sysmaster_pro/utils/command_executor.dart';
 import 'package:sysmaster_pro/services/service_ports.dart';
 
 part 'process_manager_listing_mixin.dart';
+part 'process_manager_samples_mixin.dart';
 part 'process_manager_operation_mixin.dart';
 part 'process_manager_thread_mixin.dart';
 

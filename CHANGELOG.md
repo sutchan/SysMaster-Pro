@@ -2,6 +2,23 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.130] - 2026-09-13
+
+### refactor
+- **拆分 3 个超 200 行 mixin 源文件**（`lib/services/system/`），消除巨型文件、提升可维护性：
+  - `process_manager_listing_mixin.dart`（206→113 行）：样本数据抽为库级私有函数 `process_manager_samples_mixin.dart`
+  - `performance_optimization_stats_mixin.dart`（212→66 行）：PowerShell 采集抽为 `performance_optimization_fetchers_mixin.dart`
+  - `performance_optimization_system_mixin.dart`（216→109 行）：调优步骤抽为 `performance_optimization_tuning_mixin.dart`
+  - 库级私有成员（`_logManager`/`_systemOptimizer`）跨 part 文件可访问，行为不变；`read_lints` 0 诊断
+
+### docs
+- 原型 `prototype.html` 15 个 `<section class="screen">` 统一补 `data-id` 调试锚点（语义化 ID，方便定位）
+- 同步原型版本字符串：`prototype.html` / `app.js`(`APP_VERSION`) / `wireframes.html` 由 v1.8.128 → v1.8.130
+
+### 已知待办（本次未改，需排期）
+- 192 处 `on Object catch` 为系统工具防崩溃兜底，全量收窄有回归风险，建议后续按域逐步收窄为具体异常类型
+- 屏幕层约 150 条硬编码中文未接入 i18n、74 处 `Colors.*` 硬编码待主题化，属独立大型工作
+
 ## [1.8.129] - 2026-09-13
 
 ### fix
