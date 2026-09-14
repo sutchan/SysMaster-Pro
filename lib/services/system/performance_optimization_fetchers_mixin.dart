@@ -7,6 +7,7 @@ part of 'performance_optimization_service.dart';
 /// 通过 `on PerformanceOptimizationServiceBase` 访问库级私有 `_logManager`。
 mixin PerformanceOptimizationFetchersMixin on PerformanceOptimizationServiceBase {
   // 获取CPU使用率
+  @override
   Future<double> _getCpuUsage() async {
     try {
       final result = await CommandExecutor.run(
@@ -102,6 +103,7 @@ mixin PerformanceOptimizationFetchersMixin on PerformanceOptimizationServiceBase
   }
 
   // 获取磁盘使用情况
+  @override
   Future<double> _getDiskUsage() async {
     try {
       final result = await CommandExecutor.run(

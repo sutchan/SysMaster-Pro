@@ -7,6 +7,7 @@ part of 'performance_optimization_service.dart';
 /// 通过 `on PerformanceOptimizationServiceBase` 访问库级私有 `_logManager` / `_systemOptimizer`。
 mixin PerformanceOptimizationTuningMixin on PerformanceOptimizationServiceBase {
   // 优化启动项
+  @override
   Future<int> _optimizeStartupItems() async {
     await _logManager.logInfo(
       'Optimizing startup items...',
@@ -39,6 +40,7 @@ mixin PerformanceOptimizationTuningMixin on PerformanceOptimizationServiceBase {
   }
 
   // 优化视觉效果
+  @override
   Future<bool> _optimizeVisualEffects() async {
     await _logManager.logInfo(
       'Optimizing visual effects...',
@@ -78,6 +80,7 @@ mixin PerformanceOptimizationTuningMixin on PerformanceOptimizationServiceBase {
   }
 
   // 优化电源设置
+  @override
   Future<bool> _optimizePowerSettings() async {
     await _logManager.logInfo(
       'Optimizing power settings...',

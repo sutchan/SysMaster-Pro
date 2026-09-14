@@ -24,9 +24,22 @@ abstract class PerformanceOptimizationServiceBase {
   // 系统优化器实例
   final SystemOptimizer _systemOptimizer = SystemOptimizer();
 
-  /// 获取内存使用情况（由 PerformanceOptimizationStatsMixin 实现，
+  /// 获取内存使用情况（由 PerformanceOptimizationFetchersMixin 实现，
   /// 供 Stats 与 System 分片共享）
   Future<PerfMemoryUsage> _getMemoryUsage();
+
+  // 以下私有方法由 PerformanceOptimizationFetchersMixin 实现，
+  // 在 PerformanceOptimizationStatsMixin.getPerformanceStatistics 中被调用。
+  // 在此声明为抽象桩，使各分片 mixin 能跨 mixin 调用（Dart 只能按 `on`
+  // 约束解析未限定方法），同时让具体实现满足接口、避免 unused_element。
+  Future<double> _getCpuUsage();
+  Future<double> _getDiskUsage();
+
+  // 以下私有方法由 PerformanceOptimizationTuningMixin 实现，
+  // 在 PerformanceOptimizationSystemMixin.optimizeSystem 中被调用。
+  Future<int> _optimizeStartupItems();
+  Future<bool> _optimizeVisualEffects();
+  Future<bool> _optimizePowerSettings();
 }
 
 // 性能优化服务类（单例）
