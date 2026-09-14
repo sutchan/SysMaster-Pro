@@ -2,6 +2,18 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.136] - 2026-09-14
+
+### fix
+- **修复 `Get-WmiObject` 残留（Y-1）**：`lib/modules/cpu_performance_fetcher.dart`（CPU 降级回退路径）与 `lib/modules/system_cleaner_optimizer_optimize_mixin.dart#analyzeDiskUsage` 改用 `Get-CimInstance`，对齐仓库既定迁移策略（`Get-WmiObject` 在 PowerShell 7+ 已移除，属定时炸弹式技术债）
+- **修复 `analyzeDiskUsage()` 陷阱型占位值（Y-2）**：原实现命令成功后不解析 stdout、三个分支均返回全零并留「实际项目中…」注释。现改为解析 PowerShell 键值行（`Size=`/`FreeSpace=`）返回真实容量，`usedSize = totalSize - freeSize`，失败路径收敛到 `_emptyDiskUsage()`；命令串已用 `spawnSync('powershell', …)` 还原实跑验证（exit 0，`Size=223775432704` / `FreeSpace=64995782656`）
+
+### docs
+- **新增全面质量体检报告**：`docs/code_review/quality-audit-2026-09-14.md`（基线 `f0cce51`）。报告记录了对 4 条 AI 子代理审查线的复核结论——其"87 处裸 catch""`print()` 残留""`runInShell: true`""多个不存在的文件名"等经核实**全部为假**，仅保留经源码逐条复核为真的 Y-1~Y-5
+- **更新剩余开发任务清单**：`docs/development-tasks.md` v1.2→v1.3，新增第六章「质量体检报告衍生任务」T-27~T-34（T-27/T-28 已完成，T-29~T-34 待办），修正旧清单不实数据（硬编码中文 150 条→约 35 处/18 文件、`Colors.*` 74 处→约 70 处/24 文件、测试文件 24→25 个、"wmic 欠账"→已清零），并同步统计（剩余 20 项 / 125h / 进度 41%）
+- 同步版本展示位至 v1.8.136（pubspec / README / 关于页 / 原型各文件 / 一致性清单）
+- `node scripts/check_version_consistency.mjs` 通过
+
 ## [1.8.135] - 2026-09-14
 
 ### test

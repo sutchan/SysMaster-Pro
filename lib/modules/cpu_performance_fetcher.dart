@@ -80,7 +80,8 @@ Future<CpuPerformanceData> fetchCpuPerformanceData(
           '-NoProfile',
           '-NonInteractive',
           '-Command',
-          'Get-WmiObject -Class Win32_Processor | '
+          // Get-WmiObject 在 PowerShell 7+ 已移除，改用 Get-CimInstance（Win10/11 均可用）
+          'Get-CimInstance -ClassName Win32_Processor | '
               'Measure-Object -Property LoadPercentage -Average | '
               'Select-Object -ExpandProperty Average',
         ],
