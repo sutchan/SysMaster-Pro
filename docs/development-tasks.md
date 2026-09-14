@@ -1,9 +1,9 @@
 # SysMaster-Pro 剩余开发任务清单
 
-**文档版本**: 1.1
+**文档版本**: 1.2
 **创建日期**: 2026-09-12
 **更新日期**: 2026-09-14
-**对应应用版本**: v1.8.133（工作区进行中）
+**对应应用版本**: v1.8.135
 **来源**: 产品审查报告 + 现有 ROADMAP + 测试覆盖分析 + 代码/提交历史核查
 
 > 本文档是项目剩余开发工作的**可执行任务清单**。每项任务含编号、优先级、预估工作量、验收标准和依赖关系。优先级定义：P0=阻塞性、P1=高、P2=中、P3=低。
@@ -49,7 +49,7 @@
 |------|------|--------|------|----------|------|------|
 | T-11 | 计划任务独立 Screen：独立路由 `/scheduled-task`，含 CRUD、启用/禁用、下次执行时间 | P1 | 8h | 独立页面可访问；CRUD 完整；与维护任务页面分离 | 无 | ✅ 已完成（`scheduled_task_screen.dart` + `/scheduled-task` 路由已落地，独立于维护任务页，且纳入简单版核心路由） |
 | T-12 | 界面模式（简单/专家）交互细化与持久化校验：验证切换后导航过滤正确、设置持久化、专家专属页面回退逻辑 | P1 | 4h | 简单版仅显示核心路由；专家版显示全部；刷新后模式保持；从专家页切回简单版自动回退仪表盘 | 无 | ✅ 已完成（`kCoreRoutesInSimpleMode` 核心路由集 + `app_settings` 界面模式过滤已实现，简单版仅展示核心高频功能） |
-| T-13 | 安全报告 SEC-001~010 修复回归测试固化：将已修复的 10 项安全问题转化为自动化回归测试 | P1 | 6h | 10 个测试用例对应 SEC-001~010；纳入 CI 流水线 | T-04 | ⬜ 待开始 |
+| T-13 | 安全报告 SEC-001~010 修复回归测试固化：将已修复的 10 项安全问题转化为自动化回归测试 | P1 | 6h | 10 个测试用例对应 SEC-001~010；纳入 CI 流水线 | T-04 | ✅ 已完成 (2026-09-14, `test/security/security_regression_test.dart`) |
 | T-14 | 文档体系版本展示位统一管理：编写自动化校验脚本，确保 README/CHANGELOG/pubspec/原型/关于页面版本号一致 | P2 | 3h | 脚本可检测版本不一致；CI 中运行；不一致时报错 | T-04 | ✅ 已完成 (2026-09-14, 工作区未提交) |
 
 ### 3.2 中期规划（对齐 ROADMAP v1.10.x-v2.x）
@@ -95,19 +95,19 @@
 | 优先级 | 数量（剩余） | 预估总工时（剩余） | 占比 |
 |--------|------|-----------|------|
 | P0（阻塞性） | 1 | 2h | 2% |
-| P1（高） | 1 | 6h | 6% |
-| P2（中） | 10 | 71h | 68% |
-| P3（低） | 3 | 18h | 19% |
-| **合计** | **15（已完 11）** | **97h（约 12 人天）** | 100% |
+| P1（高） | 0 | 0h | 0% |
+| P2（中） | 10 | 71h | 78% |
+| P3（低） | 3 | 18h | 20% |
+| **合计** | **14（已完 12）** | **91h（约 11 人天）** | 100% |
 
-> 已完成 11 项（T-02、T-03、T-04、T-05、T-06、T-07、T-11、T-12，本轮新增 T-14、T-21、T-25），累计耗时约 33.75h，未计入上表剩余工时。
-> 原估算 125.25h → 剩余约 97h，进度约 42%（26 项中已完成 11 项）。
+> 已完成 12 项（T-02、T-03、T-04、T-05、T-06、T-07、T-11、T-12、T-14、T-21、T-25，本轮新增 T-13），累计耗时约 39.75h，未计入上表剩余工时。
+> 原估算 125.25h → 剩余约 91h，进度约 46%（26 项中已完成 12 项）。
 
 ### 建议执行顺序
 
 **第一阶段（立即）**：T-01（本地 Flutter 工具链修复，解锁本地验证）
 
-**第二阶段（本周）**：T-13（安全回归测试，已在 CI 门禁内补安全用例）→ T-14（文档版本统一管理脚本）
+**第二阶段（本周）**：✅ 已完成 T-13（安全回归测试，`test/security/security_regression_test.dart`）、T-14（版本统一校验脚本）
 
 **第三阶段（下周）**：T-08 → T-09（UI/Widget 测试，当前覆盖为 0，优先补短板）→ T-24（flutter analyze 全量清理）→ T-10（集成测试）
 
@@ -155,7 +155,8 @@ T-18/19/20 (产品决策) ──→ 决定是否启动对应功能开发
 - **磁盘使用率修复**：`1977e65` 修复磁盘使用率恒为空并抽离解析函数。
 - **安全审计 + Provider 集合泄漏修复**：`e7aa75d` 全仓安全审计与可变集合外泄修复。
 - **i18n 字符串补齐**：`cd6d5fa` 新增多语言字符串。
-- **版本一致性校验与监控（T-14/T-25）+ 原型一致性清单（T-21）**：`工作区未提交`（2026-09-14）。新增 `scripts/check_version_consistency.mjs`（核对 pubspec/README/CHANGELOG/关于页/原型版本号）与 `scripts/check_large_files.mjs`（单文件 300 行阈值预警），接入 `build.yml`；修复 `about_screen._appVersion`（1.8.78→1.8.134）与 `prototype` 各版本展示位（1.8.130→1.8.134）；新增 `docs/prototype_consistency_checklist.md`（25 项检查）。bump 至 v1.8.134。
+- **版本一致性校验与监控（T-14/T-25）+ 原型一致性清单（T-21）**：`f0cce51`（2026-09-14）。新增 `scripts/check_version_consistency.mjs`（核对 pubspec/README/CHANGELOG/关于页/原型版本号）与 `scripts/check_large_files.mjs`（单文件 300 行阈值预警），接入 `build.yml`；修复 `about_screen._appVersion`（1.8.78→1.8.134）与 `prototype` 各版本展示位（1.8.130→1.8.134）；新增 `docs/prototype_consistency_checklist.md`（25 项检查）。bump 至 v1.8.134。
+- **安全回归测试固化（T-13）**：新增 `test/security/security_regression_test.dart`（SEC-001~010 十项：命令注入类静态扫描 + 校验类纯函数单测 + 超时真实断言），随 `flutter test` 纳入 CI；同步版本展示位并 bump 至 v1.8.135。
 
 ### 8.3 文档/规范一致性待办（建议新增任务）
 - **openspec specs 与实现脱节**：`openspec/specs/` 现仅 13 个 spec（ai-recommend、dashboard、design-system、log-viewer、memory-cleaner、network-monitor、performance-monitor、plugin-system、process-manager、remote-monitor、settings、startup-manager、system-optimizer），而 ROADMAP R-01 引用的 `scheduled-tasks`、以及 maintenance-tasks/disk-analyzer/system-cleaner/system-info 等 spec 已不在目录中。建议新增任务：**复核 openspec 与代码实现的一致性，补齐缺失 spec 或更新 ROADMAP 引用**。

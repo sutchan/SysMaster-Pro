@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.135] - 2026-09-14
+
+### test
+- **安全回归测试固化（T-13）**：新增 `test/security/security_regression_test.dart`，将 SEC-001~010 十项已修复安全问题转为自动化用例——命令注入类（SEC-001~004）对 `lib/` 源码静态扫描（禁止 `runInShell: true` / `wmic` / `Shell().run` / `Win32_Product`），输入校验类（SEC-005~009）单测 `CommandExecutor` / `PathValidator` / `ErrorMessageSanitizer`，超时类（SEC-010）以真实命令 + 短超时断言；随 `flutter test` 纳入 CI 门禁
+- 同步版本展示位至 v1.8.135（pubspec / README / 关于页 / 原型各文件 / 一致性清单）
+- `read_lints` 0 诊断；`node scripts/check_version_consistency.mjs` 通过
+
 ## [1.8.134] - 2026-09-14
 
 ### chore
