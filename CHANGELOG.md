@@ -2,6 +2,14 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.134] - 2026-09-14
+
+### chore
+- **版本展示位一致性校验与监控（T-14/T-25）**：新增 `scripts/check_version_consistency.mjs`（核对 pubspec/README/CHANGELOG/关于页/原型版本号一致）与 `scripts/check_large_files.mjs`（单文件 300 行阈值预警），接入 `build.yml` CI 门禁
+- **修复滞后版本展示位**：`about_screen._appVersion` 1.8.78→1.8.134；`prototype` 的 `APP_VERSION`/标题/页脚/关于徽章 1.8.130→1.8.134
+- 新增 `docs/prototype_consistency_checklist.md` 原型-实现一致性审查清单（T-21，25 项检查）
+- `read_lints` 0 诊断；`node scripts/check_version_consistency.mjs` 与 `node scripts/check_large_files.mjs` 通过
+
 ## [1.8.133] - 2026-09-14
 
 ### fix

@@ -44,6 +44,14 @@ jobs:
       - name: Static analysis
         run: flutter analyze
 
+      - name: Version consistency check
+        # T-14：核对 pubspec/README/CHANGELOG/关于页/原型版本号一致
+        run: node scripts/check_version_consistency.mjs
+
+      - name: Large file monitor
+        # T-25：单文件 300 行阈值预警（仅警告，不阻断）
+        run: node scripts/check_large_files.mjs
+
       - name: Run tests
         run: flutter test
 
