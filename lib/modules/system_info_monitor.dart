@@ -130,20 +130,23 @@ class SystemInfoMonitor {
         overallStatus: overallStatus,
         performanceScore: performanceScore,
         healthSuggestions: healthSuggestions,
+        isAvailable: true,
       );
     } on Object catch (e) {
       await _logManager.logError(
         'Failed to get system health status: $e',
         'SystemInfoMonitor',
       );
+      // 采集失败时不再返回假满分，标记不可用由 UI 显式提示。
       return SystemHealthStatus(
-        cpuStatus: 'normal',
-        memoryStatus: 'normal',
-        diskStatus: 'normal',
-        networkStatus: 'normal',
-        overallStatus: 'normal',
-        performanceScore: 100,
-        healthSuggestions: [],
+        cpuStatus: 'unknown',
+        memoryStatus: 'unknown',
+        diskStatus: 'unknown',
+        networkStatus: 'unknown',
+        overallStatus: 'unknown',
+        performanceScore: 0,
+        healthSuggestions: ['检测暂不可用，请稍后重试'],
+        isAvailable: false,
       );
     }
   }

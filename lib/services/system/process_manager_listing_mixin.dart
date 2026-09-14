@@ -1,31 +1,27 @@
 // part of process_manager_service.dart —— 进程列表采集 mixin。
 part of 'process_manager_service.dart';
 
-/// 进程列表采集混入（实时采集与样本回退）。
+/// 进程列表采集混入（实时采集）。
 mixin ProcessManagerListingMixin on ProcessManagerServiceBase {
   /// 获取当前系统的进程信息列表。
   ///
   /// 返回一个 [ProcessInfo] 对象列表。
   ///
   /// Windows 上通过 PowerShell `Get-Process` 实时采集进程的真实 CPU、内存、
-  /// 用户名与状态信息；非 Windows 或采集失败时回退到内置样本数据，保证 UI 可联调。
+  /// 用户名与状态信息；非 Windows 环境无真实采集来源，返回空列表。
+  /// 采集失败时记录错误并返回空列表，不回退任何模拟数据。
   @override
   Future<List<ProcessInfo>> getProcesses() async {
     try {
-      if (Platform.isWindows) {
-        final list = await _loadRealProcesses();
-        if (list.isNotEmpty) return list;
+      if (!Platform.isWindows) {
+        // 非 Windows 环境无真实进程采集来源，返回空列表。
+        return [];
       }
-      // 非 Windows 环境或采集为空时回退样本数据，确保页面有内容
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      return _sampleProcesses();
+      return await _loadRealProcesses();
     } on Object catch (_) {
       final logManager = LogManager();
-
-      await logManager.logError('获取进程列表失败，回退样本数据', 'ProcessManagerService');
-
-      // 采集异常时不抛出，回退样本以保证页面可用
-      return _sampleProcesses();
+      await logManager.logError('获取进程列表失败', 'ProcessManagerService');
+      return [];
     }
   }
 

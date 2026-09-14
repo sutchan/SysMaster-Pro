@@ -72,6 +72,9 @@ class SystemHealthStatus with ValueEquality {
   final int performanceScore;
   final List<String> healthSuggestions;
 
+  /// 检测是否成功可用。采集失败时置 false，UI 据此展示「检测不可用」而非假满分。
+  final bool isAvailable;
+
   SystemHealthStatus({
     required this.cpuStatus,
     required this.memoryStatus,
@@ -80,6 +83,7 @@ class SystemHealthStatus with ValueEquality {
     required this.overallStatus,
     required this.performanceScore,
     required this.healthSuggestions,
+    this.isAvailable = true,
   });
 
   @override
@@ -91,6 +95,7 @@ class SystemHealthStatus with ValueEquality {
     overallStatus,
     performanceScore,
     healthSuggestions,
+    isAvailable,
   ];
 
   @override

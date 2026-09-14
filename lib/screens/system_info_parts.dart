@@ -59,6 +59,16 @@ class SystemInfoHealthCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final extra = Theme.of(context).extension<ExtraTokens>()!;
+    if (!health.isAvailable) {
+      return SysCard(
+        title: l10n.healthScore,
+        icon: const Icon(Icons.health_and_safety),
+        child: Text(
+          '检测暂不可用，请稍后重试',
+          style: TextStyle(fontSize: 14, color: extra.mutedForeground),
+        ),
+      );
+    }
     final score = health.performanceScore;
     final color = score >= 80
         ? extra.success

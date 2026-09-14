@@ -1,5 +1,5 @@
 // 计划任务服务：封装 Windows 任务计划程序（schtasks）的查询/启停/创建。
-// 真实执行失败时降级到内置默认列表，保证 UI 始终有可读内容（与 SystemInfoMonitor 安全降级一致）。
+// 真实执行失败时返回空列表，由 UI 显式展示空/错误态，不回退任何模拟数据。
 import 'dart:async';
 import 'dart:developer' as dev;
 import 'package:sysmaster_pro/models/scheduled_task.dart';
@@ -21,17 +21,17 @@ class ScheduledTaskService {
         'CSV',
       ], runInShell: false);
       if (result.exitCode != 0 || result.stdout.trim().isEmpty) {
-        dev.log('schtasks 查询为空/失败，使用降级列表', name: 'ScheduledTaskService');
-        return ScheduledTask.defaults;
+        dev.log('schtasks 查询为空/失败，返回空列表', name: 'ScheduledTaskService');
+        return [];
       }
       final tasks = _parseCsv(result.stdout);
-      if (tasks.isEmpty) return ScheduledTask.defaults;
+      if (tasks.isEmpty) return [];
       final filtered = includeSystem
           ? tasks
           : tasks
                 .where((t) => t.name.toLowerCase().contains('sysmaster'))
                 .toList();
-      return filtered.isNotEmpty ? filtered : ScheduledTask.defaults;
+      return filtered;
     } on Object catch (e, st) {
       dev.log(
         'listTasks 异常: $e',
@@ -39,7 +39,7 @@ class ScheduledTaskService {
         error: e,
         stackTrace: st,
       );
-      return ScheduledTask.defaults;
+      return [];
     }
   }
 

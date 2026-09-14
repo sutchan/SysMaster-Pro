@@ -2,6 +2,16 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.131] - 2026-09-14
+
+### refactor
+- **去除演示/假数据，检测全面接入真实机器数据**（仅 `lib/` 业务数据；`component_showcase_screen` 与 `prototype/*.html` 不动）：
+  - 删除进程样本兜底 `_sampleProcesses()`（`process_manager_samples_mixin.dart`）及其 `part` 指令；`getProcesses()` 真实采集失败时返回空列表而非模拟进程
+  - 删除计划任务写死默认值 `ScheduledTask.defaults`；`schtasks` 失败/空时返回空列表而非降级假任务
+  - 启动耗时统计改用真实事件日志（`wevtutil` 查 `Microsoft-Windows-Diagnostics-Performance/Operational` EventID=100 的 `BootTime`/`MainPathBootTime`），删除硬编码 45s/30s/5s 占位；新增纯解析模块 `startup_boot_time_parser.dart` 及单测
+  - `getSystemHealthStatus()` 采集失败不再返回假满分 100，改为 `isAvailable:false` 错误态，UI 展示「检测暂不可用」
+  - `read_lints` 0 诊断；新增启动耗时解析单测
+
 ## [1.8.130] - 2026-09-13
 
 ### refactor

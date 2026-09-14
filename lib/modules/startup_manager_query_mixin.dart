@@ -134,47 +134,38 @@ mixin StartupManagerQueryMixin on StartupManagerBase {
   }
 
   /// 获取启动时间统计。
+  ///
+  /// 总启动耗时与关键路径耗时来自真实事件日志
+  /// （Microsoft-Windows-Diagnostics-Performance/Operational，EventID=100），
+  /// 解析失败时为 0；各启动项耗时基于注册表真实启动项列表的估算延迟。
   Future<StartupTimeStats> getStartupTimeStats() async {
     await _logManager.logInfo(
       'Getting startup time statistics...',
       'StartupManager',
     );
     try {
-      // 使用 Windows 事件日志获取开机时间信息
-      final result = await CommandExecutor.run('wevtutil', [
-        'qe',
-        'System',
-        '/q:"*[System[(EventID=12)]]"',
-        '/f:text',
-        '/c:1',
-      ], runInShell: false);
-      if (result.exitCode == 0) {
-        // 从事件日志输出提取开机时间（简化实现）
-        final startupItems = await getStartupItems();
-        final List<StartupItemTiming> itemTimings = [];
-        for (final item in startupItems) {
-          final estimatedDelay = await _estimateStartupDelay(item);
-          itemTimings.add(
-            StartupItemTiming(
-              itemId: item.id,
-              name: item.name,
-              startTime: const Duration(seconds: 5),
-              endTime: Duration(seconds: 5 + (estimatedDelay ~/ 1000)),
-              duration: Duration(milliseconds: estimatedDelay),
-            ),
-          );
-        }
-        return StartupTimeStats(
-          totalStartupTime: const Duration(seconds: 45),
-          criticalPathTime: const Duration(seconds: 30),
-          items: itemTimings,
+      final startupItems = await getStartupItems();
+      final itemTimings = <StartupItemTiming>[];
+      var cursor = Duration.zero;
+      for (final item in startupItems) {
+        final estimatedDelay = await _estimateStartupDelay(item);
+        final duration = Duration(milliseconds: estimatedDelay);
+        itemTimings.add(
+          StartupItemTiming(
+            itemId: item.id,
+            name: item.name,
+            startTime: cursor,
+            endTime: cursor + duration,
+            duration: duration,
+          ),
         );
+        cursor += duration;
       }
-      // 事件日志查询失败时的兜底值
+      final boot = await _getLastBootDuration();
       return StartupTimeStats(
-        totalStartupTime: const Duration(seconds: 30),
-        criticalPathTime: const Duration(seconds: 20),
-        items: [],
+        totalStartupTime: boot?.bootTime ?? Duration.zero,
+        criticalPathTime: boot?.mainPathBootTime ?? Duration.zero,
+        items: itemTimings,
       );
     } on Object catch (e) {
       await _logManager.logError(
@@ -182,10 +173,36 @@ mixin StartupManagerQueryMixin on StartupManagerBase {
         'StartupManager',
       );
       return StartupTimeStats(
-        totalStartupTime: const Duration(seconds: 30),
-        criticalPathTime: const Duration(seconds: 20),
+        totalStartupTime: Duration.zero,
+        criticalPathTime: Duration.zero,
         items: [],
       );
+    }
+  }
+
+  /// 通过 Windows 事件日志获取上次真实启动耗时。
+  ///
+  /// 查询 [Microsoft-Windows-Diagnostics-Performance/Operational] 中
+  /// EventID=100（系统启动完成）的最近一条记录，解析 [BootTime] 与
+  /// [MainPathBootTime]（毫秒）。非 Windows 或查询失败返回 null。
+  Future<BootDurationResult?> _getLastBootDuration() async {
+    if (!Platform.isWindows) return null;
+    try {
+      final result = await CommandExecutor.run('wevtutil', [
+        'qe',
+        'Microsoft-Windows-Diagnostics-Performance/Operational',
+        '/q:"*[System[(EventID=100)]]"',
+        '/f:text',
+        '/c:1',
+      ], runInShell: false);
+      if (result.exitCode != 0) return null;
+      return parseBootDuration(result.stdout.toString());
+    } on Object catch (e) {
+      await _logManager.logError(
+        '获取上次启动耗时失败: $e',
+        'StartupManager',
+      );
+      return null;
     }
   }
 }

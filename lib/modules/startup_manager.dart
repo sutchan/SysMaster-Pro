@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:sysmaster_pro/models/system_optimization.dart' as sys_opt;
 import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
+import 'package:sysmaster_pro/modules/startup_boot_time_parser.dart';
 import 'package:sysmaster_pro/services/service_ports.dart';
 import 'startup_manager_models.dart';
 
