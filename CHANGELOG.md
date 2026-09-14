@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.132] - 2026-09-14
+
+### refactor
+- **从应用移除组件库（原型规范，非应用功能）**：删除 `lib/screens/component_showcase_screen.dart`；`main.dart` 移除导入、`main_screen.dart` 移除 `/component-showcase` 路由分支、`navigation_defaults.dart` 移除 `component_showcase` 导航项；12 个 `.arb` 源文件移除 `componentShowcase` 键（gen-l10n 由 CI 重新生成 `lib/l10n/*.dart`）
+- `read_lints` 0 诊断
+
 ## [1.8.131] - 2026-09-14
 
 ### refactor

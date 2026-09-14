@@ -142,8 +142,6 @@ class _MainScreenState extends State<MainScreen> {
         return DashboardScreen(onNavigate: _navigateByRoute);
       case '/system-info':
         return const SystemInfoScreen();
-      case '/component-showcase':
-        return const ComponentShowcaseScreen();
       case '/performance-monitor':
         return const PerformanceMonitorScreen();
       case '/memory-optimizer':

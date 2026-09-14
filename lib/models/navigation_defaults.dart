@@ -183,15 +183,5 @@ List<NavigationItem> buildDefaultNavigationItems() {
       order: 2,
       group: 'settings',
     ),
-    // —— 其他 ——
-    NavigationItem(
-      id: 'component_showcase',
-      title: '组件库',
-      icon: 'widgets',
-      route: '/component-showcase',
-      visible: true,
-      order: 0,
-      group: 'other',
-    ),
   ];
 }

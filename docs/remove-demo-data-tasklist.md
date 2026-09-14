@@ -3,7 +3,7 @@
 - **状态**：已完成实施（2026-09-14，版本 v1.8.131）
 - **日期**：2026-09-14
 - **负责人**：待分配
-- **关联决策**：仅清理 `lib/` 业务数据；`component_showcase_screen` 与 `prototype/*.html` 不在范围内
+- **关联决策**：仅清理 `lib/` 业务数据；`prototype/*.html` 不动。（注：`component_showcase_screen` 已于 v1.8.132 从应用 UI 移除——它是原型规范而非应用功能。）
 
 ## 实施结果
 
