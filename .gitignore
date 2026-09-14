@@ -116,7 +116,9 @@ lib/l10n/*.dart
 /macos
 /output
 *_log.txt
-scripts/
+# 注：scripts/ 不得忽略——CI 门禁脚本（check_version_consistency.mjs / check_large_files.mjs /
+# check_duplicate_types.dart）由 .github/workflows/build.yml 调用，必须入库；
+# 否则 CI 检出后找不到脚本，报 MODULE_NOT_FOUND（2026-09-14 修复此忽略）。
 ~syncthing~*
 *.sync-conflict-*
 
@@ -137,6 +139,8 @@ _*
 # 构建必需的 CMake 配置必须入库，否则 Windows 构建 add_subdirectory 失败
 !windows/**/CMakeLists.txt
 *.mjs
+# 放行 scripts/ 下的 CI 门禁脚本（*.mjs 通配不得吞掉它们，否则 CI MODULE_NOT_FOUND）
+!scripts/*.mjs
 *_report.md
 *.out
 *.err

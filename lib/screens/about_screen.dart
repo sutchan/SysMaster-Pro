@@ -13,7 +13,7 @@ class AboutScreen extends StatefulWidget {
 
 class _AboutScreenState extends State<AboutScreen>
     with SingleTickerProviderStateMixin {
-  final String _appVersion = '1.8.136';
+  final String _appVersion = '1.8.137';
   final String _buildDate = '2026-09-06';
   final String _engineVersion = '1.4.2';
   late AnimationController _controller;

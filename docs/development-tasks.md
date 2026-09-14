@@ -113,7 +113,8 @@
 | T-33 | openspec specs 与实现一致性复核：当前 `openspec/specs/` 仅 13 个 spec，而 ROADMAP/实现涉及 `scheduled-tasks`、maintenance-tasks、disk-analyzer、system-cleaner、system-info 等无对应 spec | P2 | 4h | 输出差异清单；补齐缺失 spec 或修正 ROADMAP 引用 | 无 | ⬜ 待开始 |
 | T-34 | 文档状态滞后同步：`docs/ROADMAP.md` R-02（界面模式）、R-04（版本校验）仍标 🟢 规划中但已实现；根 `overview.md` 停在 v1.8.116，其"后续建议"两条（wmic 欠账、widget test 为 0）已不成立 | P3 | 2h | 两处文档状态与实际一致；无过期结论误导后续审查 | 无 | ⬜ 待开始 |
 
-> 附注（2026-09-14 实测）：`node scripts/check_large_files.mjs` 报告 1 个存量超限文件 `test/utils/value_equality_test.dart`（427 行，阈值 300）。该脚本仅警告不阻断 CI；拆分涉及测试结构变更、需 `flutter test` 验证，建议并入 T-24（analyze 清理）批次处理，避免无本地验证手段时盲拆。
+> 附注（2026-09-14，v1.8.137 更新）：原报告 1 个存量超限文件 `test/utils/value_equality_test.dart`（427 行，阈值 300）**已拆分完成**——按职责拆为共用夹具 `value_equality_fixtures.dart` 与 5 个测试文件（`value_equality_core_test.dart`/`async_state_equality_test.dart`/`disk_model_value_equality_test.dart`/`settings_model_value_equality_test.dart`/`system_monitor_value_equality_test.dart`，21 用例全保留）；同时拆分 `test/providers/process_manager_provider_test.dart`（216 行）为 `process_manager_fakes.dart` + `process_manager_provider_loading_test.dart`/`process_manager_provider_actions_test.dart`（9 用例全保留）。当前 `node scripts/check_large_files.mjs` 通过（无文件超 300 行），`lib`/`test` 亦无 >200 行手写文件。
+> 附注（2026-09-14，v1.8.137）：`.gitignore` 曾以 `scripts/` 整目录忽略吞掉 CI 门禁脚本，导致 `build.yml` 报 `MODULE_NOT_FOUND: scripts/check_version_consistency.mjs`。已移除 `scripts/` 忽略并新增 `!scripts/*.mjs` 例外；后续新增 `scripts/` 下脚本无需再改忽略规则。
 
 ---
 

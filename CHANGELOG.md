@@ -2,6 +2,18 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.137] - 2026-09-14
+
+### fix
+- **修复 CI `MODULE_NOT_FOUND: scripts/check_version_consistency.mjs`**：根因为 `.gitignore` 中 `scripts/` 整目录忽略（且 `*.mjs` 通配二次命中），导致 CI 门禁脚本从未入库，`build.yml` 检出后无该文件。移除 `scripts/` 忽略并新增 `!scripts/*.mjs` 豁免，使 `check_version_consistency.mjs`（T-14）、`check_large_files.mjs`（T-25）、`check_duplicate_types.dart` 可被 git 正常跟踪并随仓库分发
+- 核对 5 处版本展示位（README 徽章/页脚、CHANGELOG 顶部、关于页 `_appVersion`、原型 `APP_VERSION`）与 `pubspec.yaml` 一致，均为 v1.8.137
+
+### refactor
+- **拆分超 200 行测试文件**（对齐单文件 ≤200 行规则；`check_large_files.mjs` 原报告 `test/utils/value_equality_test.dart` 392 行）：
+  - `test/utils/value_equality_test.dart`（392 行）→ 共用夹具 `value_equality_fixtures.dart` + `value_equality_core_test.dart` / `async_state_equality_test.dart` / `disk_model_value_equality_test.dart` / `settings_model_value_equality_test.dart` / `system_monitor_value_equality_test.dart`（21 个用例全保留）
+  - `test/providers/process_manager_provider_test.dart`（216 行）→ 共用替身 `process_manager_fakes.dart` + `process_manager_provider_loading_test.dart` / `process_manager_provider_actions_test.dart`（9 个用例全保留）
+  - 支持文件不以 `_test.dart` 结尾，`flutter test` 不会误执行；拆分后 `lib`/`test` 无任何 >200 行手写文件，`node scripts/check_large_files.mjs` 通过（291 文件）
+
 ## [1.8.136] - 2026-09-14
 
 ### fix
