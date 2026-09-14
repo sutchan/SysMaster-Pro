@@ -21,7 +21,7 @@
 
 | 编号 | 方向 | 关联 spec / Issue | 状态 |
 |------|------|-------------------|------|
-| R-01 | 补齐计划任务独立 Screen（当前复用维护任务 Tab） | `scheduled-tasks` | 🟢 规划中 |
+| R-01 | 补齐计划任务独立 Screen（当前复用维护任务 Tab） | `scheduled-tasks` | ✅ 已完成（scheduled_task_screen.dart + /scheduled-task 路由已落地，2026-09-14 核查） |
 | R-02 | 界面模式（简单/专家）交互细化与持久化校验 | `design-system` / `features/界面模式模块.md` | 🟢 规划中 |
 | R-03 | 安全报告 SEC-001~010 修复回归测试固化 | `security_best_practices_report.md` | 🔵 进行中 |
 | R-04 | 文档体系版本展示位统一治理（自动化校验脚本） | `docs/CHANGELOG.md` | 🟢 规划中 |

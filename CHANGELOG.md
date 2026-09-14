@@ -2,6 +2,13 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.133] - 2026-09-14
+
+### fix
+- **修复 performance_optimization_* mixin 拆分引发的 analyze 报错**：`_getCpuUsage`/`_getDiskUsage`/`_optimizeStartupItems`/`_optimizeVisualEffects`/`_optimizePowerSettings` 移至独立 Fetchers/Tuning mixin 后，Stats/System 分片按 `on` 约束无法解析跨 mixin 调用。在 `PerformanceOptimizationServiceBase` 声明上述方法为抽象桩并在实现加 `@override`，消除 `undefined_method` + `unused_element`
+- **修正默认导航项分组与数量**：`about` 由 `settings` 分组移入 `other` 分组（填充第四组，匹配原型页脚语义），默认项仍为 17 个（应用实注册 17 路由）；同步修正 `app_settings_test.dart` 期望值（18→17）与 `fromJson` 补齐断言
+- `read_lints` 0 诊断
+
 ## [1.8.132] - 2026-09-14
 
 ### refactor

@@ -180,8 +180,8 @@ List<NavigationItem> buildDefaultNavigationItems() {
       icon: 'about',
       route: '/about',
       visible: false,
-      order: 2,
-      group: 'settings',
+      order: 0,
+      group: 'other',
     ),
   ];
 }
