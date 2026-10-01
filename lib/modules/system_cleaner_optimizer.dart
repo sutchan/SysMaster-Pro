@@ -13,6 +13,7 @@ import 'package:sysmaster_pro/modules/log_manager.dart';
 import 'package:sysmaster_pro/utils/command_executor.dart';
 
 part 'system_cleaner_optimizer_clean_mixin.dart';
+part 'system_cleaner_optimizer_disk_mixin.dart';
 part 'system_cleaner_optimizer_optimize_mixin.dart';
 
 /// 系统清理优化器共享基础：日志管理器、历史服务、UUID 与通用助手。
@@ -127,7 +128,6 @@ class SystemCleanerOptimizerBase {
 
 /// 系统清理优化器服务类。
 class SystemCleanerOptimizer extends SystemCleanerOptimizerBase
-    with SystemCleanerCleanMixin,
-        SystemCleanerOptimizeMixin {
+    with SystemCleanerCleanMixin, SystemCleanerDiskMixin, SystemCleanerOptimizeMixin {
   SystemCleanerOptimizer(super.logManager);
 }

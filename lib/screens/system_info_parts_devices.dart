@@ -1,5 +1,11 @@
-// 系统信息页·硬件卡片组：GPU/磁盘/网络信息卡片。
-part of 'system_info_parts.dart';
+// 系统信息页·硬件卡片组：GPU/磁盘/网络信息卡片（独立 library）。
+// 键值网格复用 system_info_parts_grid.dart，由 system_info_parts.dart 聚合导出。
+import 'package:flutter/material.dart';
+import 'package:sysmaster_pro/l10n/app_localizations.dart';
+import 'package:sysmaster_pro/models/system_info.dart';
+import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+
+import 'system_info_parts_grid.dart';
 
 class SystemInfoGpuCard extends StatelessWidget {
   final List<GpuInfo> gpus;

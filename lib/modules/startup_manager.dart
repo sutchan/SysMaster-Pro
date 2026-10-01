@@ -13,6 +13,7 @@ export 'startup_manager_models.dart';
 
 part 'startup_manager_lifecycle_mixin.dart';
 part 'startup_manager_query_mixin.dart';
+part 'startup_manager_analysis_mixin.dart';
 part 'startup_manager_action_mixin.dart';
 
 /// 启动项管理共享基础：日志管理器、已加载/已禁用项路径索引与跨分片方法声明。
@@ -39,6 +40,7 @@ abstract class StartupManagerBase {
 class StartupManager extends StartupManagerBase
     with StartupManagerLifecycleMixin,
         StartupManagerQueryMixin,
+        StartupManagerAnalysisMixin,
         StartupManagerActionMixin
     implements StartupManagerPort {
   static final StartupManager _instance = StartupManager._internal();
