@@ -1,0 +1,156 @@
+name: Release
+
+# 发布链路：打 v* tag → 构建 Windows Release → 打包 + 校验和 → 发布 GitHub Release。
+# 触发方式：
+#   1) git tag v1.8.138 && git push origin v1.8.138（tag 推送不触发 build.yml，本工作流自带完整门禁）
+#   2) Actions 面板手动运行（workflow_dispatch，需填 tag，且必须与 pubspec.yaml 版本一致）
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '发布标签，如 v1.8.138；须与 pubspec.yaml 的 version 完全一致'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+# 发布不可中途取消（避免 Release 只上传一半产物）
+concurrency:
+  group: release-${{ github.ref_name || github.event.inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & publish Windows release
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve & validate version
+        id: version
+        shell: pwsh
+        run: |
+          $tag = '${{ github.event.inputs.tag }}'
+          if ([string]::IsNullOrWhiteSpace($tag)) { $tag = '${{ github.ref_name }}' }
+          if ($tag -notmatch '^v?\d+\.\d+\.\d+') {
+            throw "标签格式非法：$tag（应为 v<major>.<minor>.<patch>，如 v1.8.138）"
+          }
+          $version = $tag.TrimStart('v')
+          $pubspec = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([^\s#]+)').Matches[0].Groups[1].Value
+          if ($pubspec -ne $version) {
+            throw "标签 $version 与 pubspec.yaml 的 $pubspec 不一致。请先 bump 版本并提交，再打 tag。"
+          }
+          $isPre = $version.Contains('-')
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+          "prerelease=$($isPre.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          Write-Host "发布版本：$version（prerelease=$isPre）"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.5"
+          channel: "stable"
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        # lib/l10n/*.dart 为 gen-l10n 产物且不入库，此处显式生成用于校验 .arb 合法性
+        run: flutter gen-l10n
+
+      - name: Version consistency check
+        run: node scripts/check_version_consistency.mjs
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Package artifact & checksum
+        id: package
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $src = 'build\windows\x64\runner\Release'
+          $exe = Join-Path $src 'sysmaster_pro.exe'
+          if (-not (Test-Path $exe)) { throw "未找到主程序 $exe，构建产物不完整。" }
+
+          $dist = 'build\dist'
+          $stage = Join-Path $dist "SysMaster-Pro-$env:APP_VERSION-windows-x64"
+          New-Item -ItemType Directory -Path $dist -Force | Out-Null
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item -Path (Join-Path $src '*') -Destination $stage -Recurse -Force
+
+          $zip = Join-Path $dist "SysMaster-Pro-$env:APP_VERSION-windows-x64.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          $seven = Join-Path ${env:ProgramFiles} '7-Zip\7z.exe'
+          if (Test-Path $seven) {
+            & $seven a -tzip -mx=9 $zip $stage | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "7z 打包失败（exit $LASTEXITCODE）" }
+          } else {
+            Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
+          }
+
+          $sizeMb = [math]::Round((Get-Item $zip).Length / 1MB, 2)
+          if ($sizeMb -lt 1) { throw "产物仅 ${sizeMb}MB，疑似打包失败。" }
+          $hash = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLower()
+          "$hash  $(Split-Path $zip -Leaf)" | Set-Content -Path "$zip.sha256" -Encoding ascii
+
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+          "zip_name=$(Split-Path $zip -Leaf)" >> $env:GITHUB_OUTPUT
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          "size_mb=$sizeMb" >> $env:GITHUB_OUTPUT
+          Write-Host "产物：$(Split-Path $zip -Leaf)（${sizeMb}MB） SHA256=$hash"
+
+      - name: Extract release notes
+        # 从 CHANGELOG.md 抽取本版本小节；缺失时脚本生成降级说明，不阻断发布
+        run: node scripts/extract_release_notes.mjs ${{ steps.version.outputs.version }} --output build/dist/release-notes.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: SysMaster-Pro v${{ steps.version.outputs.version }}
+          body_path: build/dist/release-notes.md
+          prerelease: ${{ steps.version.outputs.prerelease }}
+          draft: false
+          # 预发布（版本号含 -）不抢占 Latest，避免 beta 被当成正式版
+          make_latest: ${{ steps.version.outputs.prerelease == 'false' }}
+          files: |
+            build/dist/*.zip
+            build/dist/*.zip.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Release summary
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          ZIP_NAME: ${{ steps.package.outputs.zip_name }}
+          SIZE_MB: ${{ steps.package.outputs.size_mb }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+        run: |
+          @"
+          ## SysMaster-Pro v$env:APP_VERSION 发布完成
+
+          - 产物：$env:ZIP_NAME（${env:SIZE_MB}MB）
+          - SHA256：$env:SHA256
+          - 下载：${{ steps.version.outputs.tag }}
+          "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append

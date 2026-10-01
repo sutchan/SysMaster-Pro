@@ -126,6 +126,15 @@ lib/l10n/*.dart
 _*
 *.launched
 
+# AI 工具链临时产物（曾污染仓库根目录，2026-10-01 清理；显式列名单防回归）
+fb.log
+fberr.log
+pubget.log
+.dart_version_check.txt
+_resolved_deps.json
+_merge_state.json
+*.part
+
 # 注：/test 目录不得被忽略（这是 Flutter 单元/集成测试目录）
 # 注：不要使用 `*报告*.md` 之类的通配（会错误忽略安全/性能报告文档）
 

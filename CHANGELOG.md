@@ -2,6 +2,16 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.138] - 2026-09-15
+
+### chore
+- **新增 Release 发布工作流**：`.github/workflows/release.yml`，push tag `v*.*.*` 或手动 dispatch 触发。校验 tag 与 `pubspec.yaml` 版本严格一致（不一致即失败）→ 自带完整门禁（gen-l10n / analyze / test）→ `flutter build windows --release` → staging 打包 `SysMaster-Pro-<ver>-windows-x64.zip`（7-Zip `-mx=9`，缺失回退 `Compress-Archive`）→ 生成 SHA256 校验文件 → 发布到 GitHub Release；版本号含 `-` 自动标记 prerelease
+- **新增发布说明提取脚本**：`scripts/extract_release_notes.mjs <version> [--output file]`，从 `CHANGELOG.md` 抽取对应版本小节作为 Release 正文；找不到小节时生成带 ⚠️ 的降级说明且退出码为 0（不阻断发布），输出目录自动创建
+- **新增落地页 Pages 部署工作流**：`.github/workflows/pages.yml`，`site/**` 变更或手动触发，ubuntu runner 上传 Pages artifact 并部署；内置自包含性检查与 `touch site/.nojekyll`（Jekyll 会剥离 `_headers`）。作为 EdgeOne Pages 主通道之外的 GitHub 原生备用通道
+- **build.yml 接入重名护栏**：新增「Duplicate type guard」步骤执行 `dart run scripts/check_duplicate_types.dart lib`，暂设 `continue-on-error: true`（历史 5 组 split-brain 重名在白名单内，收敛前不阻断合并）
+- **新增 CI/CD 文档**：`docs/ci-cd.md`，含架构速览、三条工作流矩阵、发布 SOP、权限与 Secrets、故障排查表与后续增强建议
+- 同步版本展示位至 v1.8.138（pubspec / README / 关于页 / 原型各文件 / 一致性清单）
+
 ## [1.8.137] - 2026-09-14
 
 ### fix

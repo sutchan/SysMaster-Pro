@@ -1,0 +1,67 @@
+name: Deploy Landing Page
+
+# 将 site/ 自包含静态落地页部署到 GitHub Pages。
+#
+# 注意：落地页的主部署通道是腾讯云 EdgeOne Pages（见 site/DEPLOY.md，输出目录 site、无构建命令）。
+# 本工作流提供 GitHub 原生备用通道，两者可并存（不同域名），按需启用即可。
+# 启用方式：仓库 Settings → Pages → Source 选 "GitHub Actions"，然后推送到 main 或手动运行。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Pages 部署排队执行，取消进行中的部署会导致环境不一致
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Upload site as Pages artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Sanity check site
+        # 落地页应完全自包含：无 CDN、无 fetch、无构建步骤。出现外链即视为回归。
+        run: |
+          test -f site/index.html || { echo "::error::site/index.html 缺失"; exit 1; }
+          # grep -E 不支持 lookahead，仅匹配外链资源标签；命中即告警（落地页应完全自包含）
+          if grep -nE '<(script|link|img)[^>]+https?://' site/index.html; then
+            echo "::warning::site/index.html 含外部资源引用，请确认仍为自包含页面"
+          fi
+
+      - name: Disable Jekyll
+        # Jekyll 会剥离 _headers 等下划线开头文件；.nojekyll 保证原样发布
+        run: touch site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -52,6 +52,12 @@ jobs:
         # T-25：单文件 300 行阈值预警（仅警告，不阻断）
         run: node scripts/check_large_files.mjs
 
+      - name: Duplicate type guard
+        # 跨文件顶层类型重名护栏（白名单 5 组历史 split-brain 仅告警）。
+        # 暂设 continue-on-error：收敛历史重名前不阻断合并，但结果会在 Actions 面板与日志中可见。
+        run: dart run scripts/check_duplicate_types.dart lib
+        continue-on-error: true
+
       - name: Run tests
         run: flutter test
 

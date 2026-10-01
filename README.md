@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Version-v1.8.137-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-v1.8.138-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
   <img src="https://img.shields.io/badge/Languages-11-important" alt="Languages">
@@ -93,11 +93,19 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供**系�
 
 1. 从 [GitHub Releases](https://github.com/sutchan/SysMaster-Pro/releases) 下载最新版本
 2. 解压到任意目录
-3. 双击 `SysMaster-Pro.exe` 运行
+3. 双击 `sysmaster_pro.exe` 运行
 
 ### 构建（GitHub Actions）
 
-项目采用 **GitHub Actions 云端构建**（`.github/workflows/build.yml`），每次推送/PR 自动执行 `flutter analyze` + `flutter test` + `flutter build windows --release`，构建产物通过 Actions 构建产物上传。无需本地构建。
+项目采用 **GitHub Actions 云端构建**，无需本地构建。三条流水线：
+
+| 工作流 | 触发 | 作用 |
+|---|---|---|
+| `build.yml` | push `main`/`develop`、PR → `main` | `flutter analyze` + `flutter test` + `flutter build windows --release`，产物上传为 Actions Artifact |
+| `release.yml` | push tag `v*.*.*` / 手动 | 校验 tag 与 `pubspec.yaml` 版本一致后构建、打包 zip + SHA256、发布 **GitHub Release**（用户下载入口） |
+| `pages.yml` | `site/**` 变更 / 手动 | 落地页部署到 GitHub Pages（主通道为 EdgeOne Pages，此为备用） |
+
+发布流程与细节见 [docs/ci-cd.md](docs/ci-cd.md)。
 
 如需在本地源码构建：
 
@@ -230,7 +238,7 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 ---
 
 **最后更新**: 2026-09-13
-**版本**: v1.8.137
+**版本**: v1.8.138
 **状态**: 稳定版
 **许可证**: MIT
 **支持语言**: 11 种界面语言（英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语；其中中文繁体当前复用简体翻译资源）
