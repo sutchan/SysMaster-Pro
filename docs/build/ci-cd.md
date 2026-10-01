@@ -107,5 +107,5 @@ git push origin v1.8.138
 1. **构建缓存**：已开 `flutter-action` 的 `cache: true`；可进一步缓存 `build\windows` 中间产物（收益有限，Windows 全量构建约 3–5 分钟）。
 2. **产物签名**：接入 Azure Trusted Signing 或自签证书，消除 SmartScreen 拦截（对桌面分发体验提升最大）。
 3. **自动 bump + 打 tag**：加 `release-please` 或自建脚本，从 Conventional Commits 生成 CHANGELOG 并开 PR，减少手工同步 5 处版本位的出错面。
-4. **测试覆盖率门禁**：`flutter test --coverage` + 阈值校验（当前 widget/screen 测试为 0，见 `docs/development-tasks.md` T-08/T-09）。
+4. **测试覆盖率门禁**：`flutter test --coverage` + 阈值校验（当前 widget/screen 测试为 0，见 `docs/development/development-tasks.md` T-08/T-09）。
 5. **winget / Scoop 分发**：Release 发布后自动向 `winget-pkgs` 提 PR，形成完整的桌面软件分发闭环。

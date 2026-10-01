@@ -52,7 +52,7 @@
 
 **文档（1 个）**
 - `docs/development/developer-guide.md`
-- `docs/项目架构规范.md`
+- `docs/standards/architecture-spec.md`
 
 ## 修复建议
 

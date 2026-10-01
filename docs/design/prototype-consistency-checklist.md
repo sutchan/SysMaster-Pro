@@ -7,7 +7,7 @@
 
 > 每次原型（prototype/）迭代或 Flutter 实现变更后，按本清单逐条对照检查。
 > 高优先级差距（🔴 视觉/交互阻断、🟡 一致性偏差、💭 优化项）应排入修复。
-> 可配合 `scripts/check_version_consistency.mjs`（版本位）与 `docs/UI组件设计规范.md` 使用。
+> 可配合 `scripts/check_version_consistency.mjs`（版本位）与 `docs/standards/ui-component-spec.md` 使用。
 
 ## 一、导航与路由（🔴）
 
@@ -63,4 +63,4 @@
 
 ---
 
-*本清单为 PR 模板附带的速查项，发现差距请记入 `docs/prototype_audit.md` 并排期修复。*
+*本清单为 PR 模板附带的速查项，发现差距请记入 `docs/design/prototype_audit.md` 并排期修复。*

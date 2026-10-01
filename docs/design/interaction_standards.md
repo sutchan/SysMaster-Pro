@@ -5,7 +5,7 @@
 **作者**：文档与规范工程师
 **对应原型**：`prototype/prototype.html` v1.7.2
 
-> 本规范定义全应用一致的操作反馈、空状态、错误状态、导航、键盘可达、移动端触控、响应式断点与性能加载策略。所有文案需提取至 `lib/l10n/app_localizations.dart`（国际化规范见 `docs/国际化(L10n)规范.md`）。令牌见 `design_system.md`，组件见 `component_library.md`。
+> 本规范定义全应用一致的操作反馈、空状态、错误状态、导航、键盘可达、移动端触控、响应式断点与性能加载策略。所有文案需提取至 `lib/l10n/app_localizations.dart`（国际化规范见 `docs/standards/l10n-standard.md`）。令牌见 `design_system.md`，组件见 `component_library.md`。
 
 ---
 
@@ -131,7 +131,7 @@
 
 - 仪表盘：< 768px 自动纵向单列；< 480px 仅核心 2 指标。
 - 表格：< 768px 转为卡片流（每行一张卡，字段纵向排列）。
-- 实现：Flutter 用 `LayoutBuilder` + `MediaQuery`（参考 `docs/UI组件设计规范.md` 6.2）。
+- 实现：Flutter 用 `LayoutBuilder` + `MediaQuery`（参考 `docs/standards/ui-component-spec.md` 6.2）。
 
 ---
 

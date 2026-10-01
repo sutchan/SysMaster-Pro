@@ -105,7 +105,7 @@ SysMaster-Pro 是一款专业的 Windows 系统性能优化工具，提供**系�
 | `release.yml` | push tag `v*.*.*` / 手动 | 校验 tag 与 `pubspec.yaml` 版本一致后构建、打包 zip + SHA256、发布 **GitHub Release**（用户下载入口） |
 | `pages.yml` | `site/**` 变更 / 手动 | 落地页部署到 GitHub Pages（主通道为 EdgeOne Pages，此为备用） |
 
-发布流程与细节见 [docs/ci-cd.md](docs/ci-cd.md)。
+发布流程与细节见 [docs/build/ci-cd.md](docs/build/ci-cd.md)。
 
 如需在本地源码构建：
 
@@ -161,7 +161,7 @@ SysMaster-Pro/
 └── web/                # Web 平台资源
 ```
 
-> 详细架构规范见 [docs/项目架构规范.md](docs/项目架构规范.md)。
+> 详细架构规范见 [docs/standards/architecture-spec.md](docs/standards/architecture-spec.md)。
 
 ---
 
@@ -212,9 +212,9 @@ SysMaster-Pro/
 
 | 文档 | 说明 |
 |------|------|
-| [docs/README.md](docs/README.md) | 项目文档总导航 |
-| [docs/项目架构规范.md](docs/项目架构规范.md) | 架构分层与模块规范 |
-| [docs/features/spec.md](docs/features/spec.md) | 功能模块总览与映射 |
+| [docs/INDEX.md](docs/INDEX.md) | 项目文档总导航 |
+| [docs/standards/architecture-spec.md](docs/standards/architecture-spec.md) | 架构分层与模块规范 |
+| [docs/features/README.md](docs/features/README.md) | 功能模块总览与映射 |
 | [openspec/README.md](openspec/README.md) | OpenSpec 规范体系索引 |
 | [prototype/prototype.html](prototype/prototype.html) | 交互原型 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新日志 |
@@ -255,7 +255,7 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 
 - 问题反馈: [GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)
 - 项目地址: [GitHub](https://github.com/sutchan/SysMaster-Pro)
-- 详细文档: [docs/README.md](docs/README.md)
+- 详细文档: [docs/INDEX.md](docs/INDEX.md)
 
 ---
 

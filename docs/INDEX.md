@@ -1,9 +1,11 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-20
+**文档版本**: 1.8.138
+**更新日期**: 2026-10-01
 **作者**: Sut
-**对应应用版本**: 1.8.89
+**对应应用版本**: 1.8.138
+
+> 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
 ---
 
@@ -30,24 +32,24 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 | 文档 | 说明 |
 |------|------|
-| [项目定义和规范](project.md) | 项目定义和规范 |
-| [技术栈](tech_stack.md) | 技术栈与依赖说明 |
-| [更新日志](CHANGELOG.md) | 项目更新日志 |
-| [文档格式规范](文档格式规范.md) | 文档编写格式规范 |
+| [项目定义和规范](architecture/project.md) | 项目定义和规范 |
+| [技术栈](architecture/tech-stack.md) | 技术栈与依赖说明 |
+| [应用变更日志](../CHANGELOG.md) | 应用版本变更记录（v1.8.138） |
+| [文档格式规范](standards/doc-format.md) | 文档编写格式规范 |
 
 ### 2.2 系统架构
 
 | 文档 | 说明 |
 |------|------|
-| [系统架构](architecture/spec.md) | 系统整体架构设计 |
-| [项目架构规范](项目架构规范.md) | 架构分层规范 |
-| [模块详细设计规范](模块详细设计规范.md) | 模块设计细则 |
+| [系统架构](architecture/README.md) | 系统整体架构设计 |
+| [项目架构规范](standards/architecture-spec.md) | 架构分层规范 |
+| [模块详细设计规范](standards/module-design-spec.md) | 模块设计细则 |
 
 ### 2.3 开发文档
 
 | 文档 | 说明 |
 |------|------|
-| [开发指南](development/spec.md) | 开发流程和规范 |
+| [开发指南](development/README.md) | 开发流程和规范 |
 | [开发规范](development/开发规范.md) | 编码与协作规范 |
 | [UI 规范](development/ui_specification.md) | 用户界面设计规范 |
 | [Windows 应用构建规范](development/windows_app_build_spec.md) | Windows 平台构建指南 |
@@ -59,7 +61,7 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 | 模块文档 | 对应 openspec feature |
 |----------|----------------------|
-| [功能模块概述](features/spec.md) | 功能模块总览与映射 |
+| [功能模块概述](features/README.md) | 功能模块总览与映射 |
 | [内存清理模块](features/内存清理模块.md) | memory-cleaner |
 | [启动项管理模块](features/启动项管理模块.md) | startup-manager |
 | [性能监控模块](features/性能监控模块.md) | performance-monitor |
@@ -92,7 +94,7 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 | 文档 | 说明 |
 |------|------|
-| [安装部署](installation/spec.md) | 安装部署总览 |
+| [安装部署](installation/README.md) | 安装部署总览 |
 | [安装说明](installation/安装说明.md) | 系统安装说明 |
 | [配置指南](installation/配置指南.md) | 系统配置指南 |
 
@@ -100,7 +102,7 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 | 文档 | 说明 |
 |------|------|
-| [运维文档](operations/spec.md) | 运维文档总览 |
+| [运维文档](operations/README.md) | 运维文档总览 |
 | [性能优化指南](operations/性能优化指南.md) | 性能优化建议 |
 | [故障排查指南](operations/故障排查指南.md) | 常见故障定位与解决 |
 | [日常维护指南](operations/日常维护指南.md) | 日常维护操作 |
@@ -111,7 +113,7 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 | 文档 | 说明 |
 |------|------|
-| [技术总览](technical/spec.md) | 技术文档总览 |
+| [技术总览](technical/README.md) | 技术文档总览 |
 | [安全设计](technical/安全设计.md) | 安全架构与最佳实践 |
 | [开发环境搭建](technical/开发环境搭建.md) | 开发环境配置 |
 | [数据存储与访问](technical/数据存储与访问.md) | 数据持久化设计 |
@@ -121,7 +123,7 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 | 文档 | 说明 |
 |------|------|
-| [测试文档](testing/spec.md) | 测试文档总览 |
+| [测试文档](testing/README.md) | 测试文档总览 |
 | [功能测试指南](testing/功能测试指南.md) | 功能测试方法 |
 | [单元测试指南](testing/单元测试指南.md) | 单元测试规范 |
 | [性能测试指南](testing/性能测试指南.md) | 性能测试方法 |
@@ -133,22 +135,24 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 | 文档 | 说明 |
 |------|------|
-| [用户指南总览](user-guide/spec.md) | 用户指南索引 |
+| [用户指南总览(user-guide/README.md) | 用户指南索引 |
 | [使用指南](user-guide/user_guide.md) | 全面使用说明 |
 | [使用技巧](user-guide/使用技巧.md) | 实用技巧 |
 | [常见问题](user-guide/常见问题.md) | 常见问题解答 |
 | [操作指南](user-guide/操作指南.md) | 分步操作指引 |
 
-### 2.10 其他文档
+### 2.10 规范文档（docs/standards/）
+
+全局编码、设计、国际化、测试与错误处理规范集中收纳于此目录，正文一律中文、文件名英文。
 
 | 文档 | 说明 |
 |------|------|
-| [UI 组件设计规范](UI组件设计规范.md) | UI 组件规范 |
-| [命名与代码风格规范](命名与代码风格规范.md) | 命名与风格约定 |
-| [测试规范](测试规范.md) | 测试规范 |
-| [国际化(L10n)规范](国际化(L10n)规范.md) | 国际化规范 |
-| [数据模型与状态管理规范](数据模型与状态管理规范.md) | 数据与状态管理 |
-| [错误处理与日志规范](错误处理与日志规范.md) | 错误与日志规范 |
+| [UI 组件设计规范](standards/ui-component-spec.md) | UI 组件规范 |
+| [命名与代码风格规范](standards/naming-conventions.md) | 命名与风格约定 |
+| [测试规范](standards/testing-standard.md) | 测试规范 |
+| [国际化(L10n)规范](standards/l10n-standard.md) | 国际化规范 |
+| [数据模型与状态管理规范](standards/state-management.md) | 数据与状态管理 |
+| [错误处理与日志规范](standards/error-handling.md) | 错误与日志规范 |
 | [代码审查速查清单](code_review/checklist.md) | 代码审查要点（配合 standard.md/process.md） |
 
 ---
@@ -174,13 +178,13 @@ OpenSpec 规范体系索引见 [openspec/README.md](../openspec/README.md)，包
 | 文档 | 说明 |
 |------|------|
 | [发展路线图](ROADMAP.md) | 带状态机的中长期规划（与 OpenSpec/Issue 关联） |
-| [CI/CD 与发布分发](build/CI_CD.md) | GitHub Actions 流水线、产物与签名策略 |
+| [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略 |
 
 ---
 
 ## 5. 文档更新
 
-文档会定期更新以反映系统最新状态。重要变更记录在 [CHANGELOG.md](CHANGELOG.md)。
+文档会定期更新以反映系统最新状态。重要变更记录在 [CHANGELOG.md(../CHANGELOG.md)。
 
 ---
 

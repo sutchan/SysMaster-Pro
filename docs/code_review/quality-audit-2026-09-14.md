@@ -50,7 +50,7 @@ standard.md §2（设计令牌）与 §11（l10n）虽将下列两项标为 🔴
 **当前实际危害：低。** 两处均通过 `CommandExecutor.run('powershell', ...)` 调用 Windows PowerShell 5.1，该版本仍提供 `Get-WmiObject`。
 **真实风险：** 一旦切换到 `pwsh` 7+，这两处会静默失败并返回零值/默认值。属于定时炸弹式技术债，且与仓库既定策略不一致。
 
-> 注：`overview.md` 记载的「wmic 迁移（16 文件）欠账」经核实**已清零**——`lib/` 下无任何 `wmic` 可执行调用，仅 `disk_usage_parser.dart:4`、`system_info_parts.dart:7,19` 留有历史注释说明。`overview.md` 停留在 v1.8.116，其"后续建议"已过期，建议同步更新。
+> 注：`docs/code_review/session-overview-v1.8.116.md` 记载的「wmic 迁移（16 文件）欠账」经核实**已清零**——`lib/` 下无任何 `wmic` 可执行调用，仅 `disk_usage_parser.dart:4`、`system_info_parts.dart:7,19` 留有历史注释说明。`docs/code_review/session-overview-v1.8.116.md` 停留在 v1.8.116，其"后续建议"已过期，建议同步更新。
 
 #### Y-2 `analyzeDiskUsage()` 返回硬编码占位零值（陷阱型 API）
 
@@ -143,7 +143,7 @@ README 宣称「11 种语言 292 key 全覆盖」。**ARB 层面属实**（11 �
 ### 💭 Nit（可选）
 
 - `lib/modules/system_cleaner_optimizer_optimize_mixin.dart:85-88` 的 `CommandExecutor.run` 调用未传 `-NoProfile -NonInteractive`，与仓库其他 30+ 处 PowerShell 调用的写法不一致（`CommandExecutor.run` 默认已带 30s 超时，故无超时缺失问题）。
-- `overview.md` 内容停留在 v1.8.116，与当前 v1.8.134 脱节，其"后续建议"三条中两条（wmic 迁移、widget test 为 0）已不成立。建议更新或删除该文件，避免误导后续审查者。
+- `docs/code_review/session-overview-v1.8.116.md` 内容停留在 v1.8.116，与当前 v1.8.134 脱节，其"后续建议"三条中两条（wmic 迁移、widget test 为 0）已不成立。建议更新或删除该文件，避免误导后续审查者。
 
 ---
 

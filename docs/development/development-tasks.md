@@ -111,7 +111,7 @@
 | T-31 | Y-5 设计令牌纪律：约 70 处硬编码颜色（24 文件），最集中 `cleanup_history_card.dart`(12)、`about_sections_identity.dart`(9) | P2 | 12h | 先甄别 `Colors.transparent`/阴影等合理用法并加白名单，其余替换为 `ExtraTokens.*`/主题令牌；`sysmaster_theme.dart` 外无 hex/`Color(0xFF…)` | 无 | ⬜ 待开始 |
 | T-32 | §3 静态门禁补强：新增 `scripts/check_design_tokens.mjs`（硬编码颜色 / 魔法数字间距圆角）接入 `build.yml`，复用 `check_version_consistency.mjs` 的既有模式 | P2 | 6h | 脚本可检出违规并 exit 1；CI 中运行；支持白名单避免误报 | T-04 | ⬜ 待开始 |
 | T-33 | openspec specs 与实现一致性复核：当前 `openspec/specs/` 仅 13 个 spec，而 ROADMAP/实现涉及 `scheduled-tasks`、maintenance-tasks、disk-analyzer、system-cleaner、system-info 等无对应 spec | P2 | 4h | 输出差异清单；补齐缺失 spec 或修正 ROADMAP 引用 | 无 | ⬜ 待开始 |
-| T-34 | 文档状态滞后同步：`docs/ROADMAP.md` R-02（界面模式）、R-04（版本校验）仍标 🟢 规划中但已实现；根 `overview.md` 停在 v1.8.116，其"后续建议"两条（wmic 欠账、widget test 为 0）已不成立 | P3 | 2h | 两处文档状态与实际一致；无过期结论误导后续审查 | 无 | ⬜ 待开始 |
+| T-34 | 文档状态滞后同步：`docs/ROADMAP.md` R-02（界面模式）、R-04（版本校验）仍标 🟢 规划中但已实现；根 `docs/code_review/session-overview-v1.8.116.md` 停在 v1.8.116，其"后续建议"两条（wmic 欠账、widget test 为 0）已不成立 | P3 | 2h | 两处文档状态与实际一致；无过期结论误导后续审查 | 无 | ⬜ 待开始 |
 
 > 附注（2026-09-14，v1.8.137 更新）：原报告 1 个存量超限文件 `test/utils/value_equality_test.dart`（427 行，阈值 300）**已拆分完成**——按职责拆为共用夹具 `value_equality_fixtures.dart` 与 5 个测试文件（`value_equality_core_test.dart`/`async_state_equality_test.dart`/`disk_model_value_equality_test.dart`/`settings_model_value_equality_test.dart`/`system_monitor_value_equality_test.dart`，21 用例全保留）；同时拆分 `test/providers/process_manager_provider_test.dart`（216 行）为 `process_manager_fakes.dart` + `process_manager_provider_loading_test.dart`/`process_manager_provider_actions_test.dart`（9 用例全保留）。当前 `node scripts/check_large_files.mjs` 通过（无文件超 300 行），`lib`/`test` 亦无 >200 行手写文件。
 > 附注（2026-09-14，v1.8.137）：`.gitignore` 曾以 `scripts/` 整目录忽略吞掉 CI 门禁脚本，导致 `build.yml` 报 `MODULE_NOT_FOUND: scripts/check_version_consistency.mjs`。已移除 `scripts/` 忽略并新增 `!scripts/*.mjs` 例外；后续新增 `scripts/` 下脚本无需再改忽略规则。
@@ -187,19 +187,19 @@ T-18/19/20 (产品决策) ──→ 决定是否启动对应功能开发
 
 ### 9.2 已完成但未记入本清单的重要工作（其他任务轨道交付）
 - **Win11 核心功能修复**：`385ce51` 将全部 `wmic` 调用迁移至 PowerShell，修复 Win11 功能失效（涉及 process/network/disk/system_info 多模块）。
-- **移除演示数据 + 接入真实机器检测**：`695094b`（v1.8.131，对应 `docs/remove-demo-data-tasklist.md` 任务清单）。
+- **移除演示数据 + 接入真实机器检测**：`695094b`（v1.8.131，对应 `docs/development/remove-demo-data-tasklist.md` 任务清单）。
 - **移除组件库演示页**：`5e8767a` 重构删除 `component_showcase_screen`。
 - **系统信息页本地化**：`4ef36e3` 系统信息页接入 i18n。
 - **磁盘使用率修复**：`1977e65` 修复磁盘使用率恒为空并抽离解析函数。
 - **安全审计 + Provider 集合泄漏修复**：`e7aa75d` 全仓安全审计与可变集合外泄修复。
 - **i18n 字符串补齐**：`cd6d5fa` 新增多语言字符串。
-- **版本一致性校验与监控（T-14/T-25）+ 原型一致性清单（T-21）**：`f0cce51`（2026-09-14）。新增 `scripts/check_version_consistency.mjs`（核对 pubspec/README/CHANGELOG/关于页/原型版本号）与 `scripts/check_large_files.mjs`（单文件 300 行阈值预警），接入 `build.yml`；修复 `about_screen._appVersion`（1.8.78→1.8.134）与 `prototype` 各版本展示位（1.8.130→1.8.134）；新增 `docs/prototype_consistency_checklist.md`（25 项检查）。bump 至 v1.8.134。
+- **版本一致性校验与监控（T-14/T-25）+ 原型一致性清单（T-21）**：`f0cce51`（2026-09-14）。新增 `scripts/check_version_consistency.mjs`（核对 pubspec/README/CHANGELOG/关于页/原型版本号）与 `scripts/check_large_files.mjs`（单文件 300 行阈值预警），接入 `build.yml`；修复 `about_screen._appVersion`（1.8.78→1.8.134）与 `prototype` 各版本展示位（1.8.130→1.8.134）；新增 `docs/design/prototype-consistency-checklist.md`（25 项检查）。bump 至 v1.8.134。
 - **安全回归测试固化（T-13）**：新增 `test/security/security_regression_test.dart`（SEC-001~010 十项：命令注入类静态扫描 + 校验类纯函数单测 + 超时真实断言），随 `flutter test` 纳入 CI；同步版本展示位并 bump 至 v1.8.135。
 - **质量体检 Y-1/Y-2 修复（T-27/T-28，2026-09-14 第二轮）**：`cpu_performance_fetcher.dart` 降级回退路径与 `analyzeDiskUsage()` 的 `Get-WmiObject` → `Get-CimInstance`；`analyzeDiskUsage()` 实现真实 stdout 解析并删除占位零值。命令串已用 `spawnSync('powershell', …)` 还原实跑验证（exit 0，输出 `Size=223775432704` / `FreeSpace=64995782656`）。
 
 ### 9.3 文档/规范一致性待办（已立项）
 - **openspec specs 与实现脱节**：`openspec/specs/` 现仅 13 个 spec（ai-recommend、dashboard、design-system、log-viewer、memory-cleaner、network-monitor、performance-monitor、plugin-system、process-manager、remote-monitor、settings、startup-manager、system-optimizer），而 ROADMAP/实现涉及的 `scheduled-tasks`、maintenance-tasks/disk-analyzer/system-cleaner/system-info 等无对应 spec。→ **已立为 T-33**。
-- **ROADMAP 状态滞后**：R-01（计划任务独立页）已修正为 ✅ 并标注核查日期；**R-02（界面模式）、R-04（版本校验）仍标 🟢 规划中，实际均已实现**（见 T-12、T-14）；根 `overview.md` 停在 v1.8.116。→ **已立为 T-34**。
+- **ROADMAP 状态滞后**：R-01（计划任务独立页）已修正为 ✅ 并标注核查日期；**R-02（界面模式）、R-04（版本校验）仍标 🟢 规划中，实际均已实现**（见 T-12、T-14）；根 `docs/code_review/session-overview-v1.8.116.md` 停在 v1.8.116。→ **已立为 T-34**。
 - **测试覆盖缺口**：`test/` 下 **25 个测试文件**全部为 unit test（utils/services/modules/providers/models/security），**screen/widget 测试为 0**，T-08/T-09 仍是最大短板，建议优先于中期功能开发前补齐。
 
 ### 9.4 第二轮核查修正：质量体检报告（2026-09-14）

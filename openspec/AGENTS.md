@@ -33,7 +33,7 @@
 
 - **原型 ↔ 代码 ↔ 规范** 最小颗粒度对齐：spec 的 Requirement 必须来自 `lib/modules/*.dart` 真实 API 与 `prototype.html` 实际交互。
 - 修改 spec 时同步检查 `prototype.html` 对应 `screen-<id>` 交互是否一致。
-- 新增 feature 必须在 `docs/features/` 有对应文档，并在 `docs/README.md` §2.4 功能模块表登记。
+- 新增 feature 必须在 `docs/features/` 有对应文档，并在 `docs/INDEX.md` §2.4 功能模块表登记。
 
 ## 4. 占位 spec 规则
 
@@ -44,12 +44,12 @@
 ## 5. 版本与变更
 
 - spec 文档头注释版本随应用版本（`pubspec.yaml`）同步，仅被改文件更新。
-- 交付的功能在 `docs/CHANGELOG.md` 与根 `CHANGELOG.md` 记录版本。
+- 交付的功能在 `docs/docs-changelog.md` 与根 `CHANGELOG.md` 记录版本。
 
 ## 6. 校验清单（提交前）
 
 - [ ] 目录名 kebab-case，含 `spec.md`
 - [ ] Requirement 来自真实代码 API
 - [ ] 原型 screen-id 存在且交互一致
-- [ ] 若新功能：已登记 `docs/README.md` 与 `ROADMAP.md`
+- [ ] 若新功能：已登记 `docs/INDEX.md` 与 `ROADMAP.md`
 - [ ] 未批量刷写无关文档头注释
