@@ -178,6 +178,7 @@ OpenSpec 规范体系索引见 [openspec/README.md](../openspec/README.md)，包
 | 文档 | 说明 |
 |------|------|
 | [发展路线图](ROADMAP.md) | 带状态机的中长期规划（与 OpenSpec/Issue 关联） |
+| [任务清单](tasks.md) | **唯一任务来源**（剩余/未完成任务 SSOT） |
 | [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略 |
 
 ---
