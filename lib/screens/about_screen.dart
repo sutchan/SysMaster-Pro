@@ -2,32 +2,30 @@ import 'package:flutter/material.dart';
 import '../models/system_models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fluent_widgets.dart';
+import '../services/hardware_service.dart';
 
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends StatefulWidget {
   static const String _appVersion = '1.8.140';
 
-  final HardwareSpec hardwareSpec;
+  const AboutScreen({super.key});
 
-  const AboutScreen({
-    super.key,
-    this.hardwareSpec = const HardwareSpec(
-      cpuModel: 'Intel Core i7-13700K (16 核 / 24 线程 · 最大睿频 5.4 GHz)',
-      gpuModel: 'NVIDIA GeForce RTX 4070 Ti (12GB GDDR6X · PCIe 4.0 x16)',
-      memorySpec: '32 GB DDR5 6000MHz (双通道 2x16GB · CL30 XMP 3.0)',
-      motherboard: 'ASUS ROG STRIX Z790-A GAMING WIFI (UEFI v1802)',
-      osVersion: 'Windows 11 Pro 23H2 (OS 内部版本 22631.3880 · 64 位)',
-      primaryDiskSmart: DiskSmartInfo(
-        model: 'Samsung SSD 990 PRO 2TB (NVMe PCIe 4.0 x4)',
-        interfaceType: 'NVMe 2.0 / PCIe 4.0 x4',
-        healthPercent: 98.0,
-        tempCelsius: 41.0,
-        totalWrittenTB: 38.4,
-        totalReadTB: 42.1,
-        powerOnHours: 2480,
-        status: '健康状况优异 (S.M.A.R.T. 正常)',
-      ),
-    ),
-  });
+  @override
+  State<AboutScreen> createState() => _AboutScreenState();
+}
+
+class _AboutScreenState extends State<AboutScreen> {
+  HardwareSpec hardwareSpec = HardwareService.fallback;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHardware();
+  }
+
+  Future<void> _loadHardware() async {
+    final spec = await HardwareService.collect();
+    if (mounted) setState(() => hardwareSpec = spec);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +75,7 @@ class AboutScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  StatusBadge(text: '版本 v$_appVersion (Stable)', color: AppTheme.primaryLight),
+                  StatusBadge(text: '版本 v${AboutScreen._appVersion} (Stable)', color: AppTheme.primaryLight),
                   SizedBox(width: 8),
                   StatusBadge(text: 'MIT 开源协议', color: AppTheme.successGreen),
                 ],
@@ -169,7 +167,7 @@ class AboutScreen extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('已检查更新：当前 SysMaster-Pro v$_appVersion 已是最新稳定版本。')),
+                        SnackBar(content: Text('已检查更新：当前 SysMaster-Pro v${AboutScreen._appVersion} 已是最新稳定版本。')),
                       );
                     },
                     icon: const Icon(Icons.refresh, size: 16),
