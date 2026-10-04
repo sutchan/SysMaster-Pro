@@ -5,7 +5,7 @@
 **对应应用版本**: 1.8.89
 
 ## 1. 项目概述
-SysMaster-Pro 是基于 Flutter 开发的 Windows 系统性能优化工具，提供性能监控、内存清理、系统优化等功能，注重单元测试和代码质量。已完成从 Python/Node.js 到纯 Dart/Flutter 技术栈的转换。
+SysMaster-Pro 是基于 Flutter 开发的、**仅适用于 Windows 平台（Windows 10/11，64 位）**的系统性能优化工具，提供系统资源监控（CPU、内存、磁盘、网络）与系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等）功能，注重单元测试和代码质量。已完成从 Python/Node.js 到纯 Dart/Flutter 技术栈的转换。
 ## 2. 目录结构
 ### 2.1 核心目录
 ```

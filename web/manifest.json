@@ -5,7 +5,7 @@
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
-  "description": "Windows 性能监控、内存清理、磁盘管理、进程优化与系统维护工具",
+  "description": "仅适用于 Windows 10/11（64 位）的系统资源监控（CPU、内存、磁盘、网络）与清理优化（临时文件/缓存清理、启动项管理）工具",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [
