@@ -72,7 +72,7 @@ class _LogsScreenState extends State<LogsScreen> {
                 height: 240,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: SingleChildScrollView(
@@ -134,7 +134,7 @@ class _LogsScreenState extends State<LogsScreen> {
                       prefixIcon: const Icon(Icons.search, size: 14),
                       contentPadding: EdgeInsets.zero,
                       filled: true,
-                      fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                      fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(6),
                         borderSide: BorderSide(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
@@ -218,7 +218,7 @@ class _LogsScreenState extends State<LogsScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                                color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -254,7 +254,7 @@ class _LogsScreenState extends State<LogsScreen> {
       label: Text(label, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
       selected: isSelected,
       onSelected: (_) => setState(() => _levelFilter = value),
-      selectedColor: (color ?? AppTheme.primaryBlue).withOpacity(0.2),
+      selectedColor: (color ?? AppTheme.primaryBlue).withValues(alpha: 0.2),
       backgroundColor: Colors.transparent,
       side: BorderSide(color: isSelected ? (color ?? AppTheme.primaryBlue) : AppTheme.darkBorder),
     );

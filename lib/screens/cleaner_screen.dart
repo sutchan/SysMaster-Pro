@@ -123,7 +123,7 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.accentCyan.withOpacity(0.15),
+                    color: AppTheme.accentCyan.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.cleaning_services, size: 28, color: AppTheme.accentCyan),
@@ -157,7 +157,7 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
                             value: _progress,
-                            backgroundColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
+                            backgroundColor: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
                             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accentCyan),
                             minHeight: 5,
                           ),
@@ -255,7 +255,7 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryBlue.withOpacity(0.12),
+                              color: AppTheme.primaryBlue.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Icon(cat.icon, size: 18, color: AppTheme.primaryLight),
@@ -347,7 +347,7 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
                                 Container(
                                   padding: const EdgeInsets.all(7),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.warningAmber.withOpacity(0.12),
+                                    color: AppTheme.warningAmber.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Icon(Icons.insert_drive_file, size: 18, color: AppTheme.warningAmber),

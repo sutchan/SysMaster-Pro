@@ -5,7 +5,7 @@ import '../widgets/fluent_widgets.dart';
 import '../services/hardware_service.dart';
 
 class AboutScreen extends StatefulWidget {
-  static const String _appVersion = '1.8.140';
+  static const String _appVersion = '1.8.141';
 
   const AboutScreen({super.key});
 
@@ -53,7 +53,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.primaryBlue.withOpacity(0.4),
+                      color: AppTheme.primaryBlue.withValues(alpha: 0.4),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),

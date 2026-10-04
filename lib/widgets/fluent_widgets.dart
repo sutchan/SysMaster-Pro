@@ -33,7 +33,7 @@ class GlassCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.25 : 0.04),
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
             blurRadius: 10.0,
             offset: const Offset(0.0, 4.0),
           ),
@@ -46,7 +46,7 @@ class GlassCard extends StatelessWidget {
       return InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        focusColor: AppTheme.primaryBlue.withOpacity(0.15),
+        focusColor: AppTheme.primaryBlue.withValues(alpha: 0.15),
         child: card,
       );
     }
@@ -71,9 +71,9 @@ class StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.4), width: 0.8),
+        border: Border.all(color: color.withValues(alpha: 0.4), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -136,7 +136,7 @@ class MetricCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.15),
+                  color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, size: 18, color: color),
@@ -186,7 +186,7 @@ class MetricCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: safeProgress,
-              backgroundColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
+              backgroundColor: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
               valueColor: AlwaysStoppedAnimation<Color>(color),
               minHeight: 6.0,
             ),
@@ -291,7 +291,7 @@ class HealthScoreDial extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: dialProgress,
                   strokeWidth: 8.0,
-                  backgroundColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
+                  backgroundColor: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
                   valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
                 ),
               ),

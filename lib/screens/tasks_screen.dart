@@ -21,7 +21,7 @@ class TasksScreen extends StatefulWidget {
 
 class _TasksScreenState extends State<TasksScreen> {
   bool _idleTriggerEnabled = true;
-  int _idleMinutes = 15;
+  final int _idleMinutes = 15;
 
   void _showAddTaskDialog() {
     final nameCtrl = TextEditingController(text: '每日定时网络与 DNS 状态巡检');
@@ -111,7 +111,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.warningAmber.withOpacity(0.15),
+                    color: AppTheme.warningAmber.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.schedule, size: 28, color: AppTheme.warningAmber),
@@ -171,7 +171,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 ),
                 Switch(
                   value: _idleTriggerEnabled,
-                  activeColor: AppTheme.primaryBlue,
+                  activeThumbColor: AppTheme.primaryBlue,
                   onChanged: (val) => setState(() => _idleTriggerEnabled = val),
                 ),
               ],
@@ -202,7 +202,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: task.isEnabled ? AppTheme.primaryLight.withOpacity(0.15) : (isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.04)),
+                        color: task.isEnabled ? AppTheme.primaryLight.withValues(alpha: 0.15) : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04)),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -241,7 +241,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     ),
                     Switch(
                       value: task.isEnabled,
-                      activeColor: AppTheme.primaryBlue,
+                      activeThumbColor: AppTheme.primaryBlue,
                       onChanged: (val) {
                         widget.onToggle(task.id, val);
                         setState(() {});

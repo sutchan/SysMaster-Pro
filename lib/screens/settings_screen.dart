@@ -35,9 +35,6 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -142,7 +139,7 @@ class SettingsScreen extends StatelessWidget {
                   title: const Text('开机随 Windows 自动后台启动', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   subtitle: const Text('开机即时进行后台静默健康监控', style: TextStyle(fontSize: 12, color: Colors.grey)),
                   value: autoStartWithWindows,
-                  activeColor: AppTheme.primaryBlue,
+                  activeThumbColor: AppTheme.primaryBlue,
                   onChanged: onAutoStartChanged,
                   contentPadding: EdgeInsets.zero,
                 ),
@@ -151,7 +148,7 @@ class SettingsScreen extends StatelessWidget {
                   title: const Text('关闭主窗口时最小化到系统托盘', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   subtitle: const Text('保持后台守护运行，不退出进程', style: TextStyle(fontSize: 12, color: Colors.grey)),
                   value: minimizeToTray,
-                  activeColor: AppTheme.primaryBlue,
+                  activeThumbColor: AppTheme.primaryBlue,
                   onChanged: onMinimizeToTrayChanged,
                   contentPadding: EdgeInsets.zero,
                 ),
@@ -160,7 +157,7 @@ class SettingsScreen extends StatelessWidget {
                   title: const Text('执行垃圾清理前弹出二次确认', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   subtitle: const Text('防止误删除选中的重要临时文件或下载包', style: TextStyle(fontSize: 12, color: Colors.grey)),
                   value: confirmBeforeClean,
-                  activeColor: AppTheme.primaryBlue,
+                  activeThumbColor: AppTheme.primaryBlue,
                   onChanged: onConfirmBeforeCleanChanged,
                   contentPadding: EdgeInsets.zero,
                 ),

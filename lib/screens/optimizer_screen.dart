@@ -68,7 +68,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: SelectableText(
@@ -147,7 +147,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.sports_esports, size: 28, color: Colors.white),
@@ -181,7 +181,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                 const SizedBox(width: 16),
                 Switch(
                   value: _isGameTurboActive,
-                  activeColor: Colors.amberAccent,
+                  activeThumbColor: Colors.amberAccent,
                   onChanged: (_) => _toggleGameTurbo(),
                 ),
               ],
@@ -197,7 +197,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryBlue.withOpacity(0.15),
+                    color: AppTheme.primaryBlue.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.tune, size: 28, color: AppTheme.primaryLight),
@@ -272,7 +272,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                     label: Text(cat, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                     selected: isSelected,
                     onSelected: (_) => setState(() => _selectedCategory = cat),
-                    selectedColor: AppTheme.primaryBlue.withOpacity(0.2),
+                    selectedColor: AppTheme.primaryBlue.withValues(alpha: 0.2),
                     backgroundColor: Colors.transparent,
                     side: BorderSide(color: isSelected ? AppTheme.primaryBlue : AppTheme.darkBorder),
                   ),
@@ -297,7 +297,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: item.isApplied ? AppTheme.successGreen.withOpacity(0.15) : (isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.04)),
+                        color: item.isApplied ? AppTheme.successGreen.withValues(alpha: 0.15) : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04)),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -337,7 +337,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                     ),
                     Switch(
                       value: item.isApplied,
-                      activeColor: AppTheme.primaryBlue,
+                      activeThumbColor: AppTheme.primaryBlue,
                       onChanged: (val) {
                         widget.onToggle(item.id, val);
                         setState(() {});

@@ -763,10 +763,10 @@ class _MainShellState extends State<MainShell> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05),
+                      color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4.0),
                     ),
-                    child: const Text('v1.8.140', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
+                    child: const Text('v1.8.141', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
                   ),
                   const SizedBox(width: 14.0),
 
@@ -777,7 +777,7 @@ class _MainShellState extends State<MainShell> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                        color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(6.0),
                         border: Border.all(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
                       ),
@@ -806,9 +806,9 @@ class _MainShellState extends State<MainShell> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                       decoration: BoxDecoration(
-                        color: isExpert ? AppTheme.primaryBlue.withOpacity(0.15) : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
+                        color: isExpert ? AppTheme.primaryBlue.withValues(alpha: 0.15) : (isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04)),
                         borderRadius: BorderRadius.circular(6.0),
-                        border: Border.all(color: isExpert ? AppTheme.primaryLight.withOpacity(0.4) : Colors.transparent),
+                        border: Border.all(color: isExpert ? AppTheme.primaryLight.withValues(alpha: 0.4) : Colors.transparent),
                       ),
                       child: Row(
                         children: [
@@ -879,17 +879,17 @@ class _MainShellState extends State<MainShell> {
                         return Container(
                           margin: const EdgeInsets.only(bottom: 4.0),
                           child: Material(
-                            color: isSelected ? AppTheme.primaryBlue.withOpacity(0.15) : Colors.transparent,
+                            color: isSelected ? AppTheme.primaryBlue.withValues(alpha: 0.15) : Colors.transparent,
                             borderRadius: BorderRadius.circular(8.0),
                             child: InkWell(
                               onTap: () => setState(() => _selectedIndex = index),
                               borderRadius: BorderRadius.circular(8.0),
-                              focusColor: AppTheme.primaryBlue.withOpacity(0.2),
+                              focusColor: AppTheme.primaryBlue.withValues(alpha: 0.2),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8.0),
-                                  border: isSelected ? Border.all(color: AppTheme.primaryLight.withOpacity(0.4), width: 1.0) : null,
+                                  border: isSelected ? Border.all(color: AppTheme.primaryLight.withValues(alpha: 0.4), width: 1.0) : null,
                                 ),
                                 child: Row(
                                   children: [
@@ -913,7 +913,7 @@ class _MainShellState extends State<MainShell> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 1.0),
                                         decoration: BoxDecoration(
-                                          color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                                          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
                                           borderRadius: BorderRadius.circular(4.0),
                                         ),
                                         child: const Text('PRO', style: TextStyle(fontSize: 9.0, fontWeight: FontWeight.bold, color: AppTheme.accentIndigo)),

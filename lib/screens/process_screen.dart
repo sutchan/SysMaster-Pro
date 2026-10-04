@@ -76,7 +76,7 @@ class _ProcessScreenState extends State<ProcessScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppTheme.warningAmber.withOpacity(0.12),
+                color: AppTheme.warningAmber.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Row(
@@ -213,7 +213,7 @@ class _ProcessScreenState extends State<ProcessScreen> {
                       prefixIcon: const Icon(Icons.search, size: 14),
                       contentPadding: EdgeInsets.zero,
                       filled: true,
-                      fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                      fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(6),
                         borderSide: BorderSide(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
@@ -241,7 +241,7 @@ class _ProcessScreenState extends State<ProcessScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.03),
+              color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(

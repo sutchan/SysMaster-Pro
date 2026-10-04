@@ -62,7 +62,7 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.accentIndigo.withOpacity(0.15),
+                    color: AppTheme.accentIndigo.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.rocket_launch, size: 28, color: AppTheme.accentIndigo),
@@ -205,7 +205,7 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(Icons.apps, size: 20, color: AppTheme.primaryLight),
@@ -246,7 +246,7 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
                   const SizedBox(height: 2),
                   Switch(
                     value: item.isEnabled,
-                    activeColor: AppTheme.primaryBlue,
+                    activeThumbColor: AppTheme.primaryBlue,
                     onChanged: (val) {
                       widget.onToggle(item.id, val);
                       setState(() {});
@@ -267,7 +267,7 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
       label: Text(label, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
       selected: isSelected,
       onSelected: (_) => setState(() => _filter = value),
-      selectedColor: AppTheme.primaryBlue.withOpacity(0.2),
+      selectedColor: AppTheme.primaryBlue.withValues(alpha: 0.2),
       backgroundColor: Colors.transparent,
       side: BorderSide(color: isSelected ? AppTheme.primaryBlue : AppTheme.darkBorder),
     );

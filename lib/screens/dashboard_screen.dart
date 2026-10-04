@@ -62,11 +62,11 @@ class DashboardScreen extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isDark
-                    ? [AppTheme.primaryBlue.withOpacity(0.12), AppTheme.accentIndigo.withOpacity(0.08)]
-                    : [AppTheme.primaryBlue.withOpacity(0.08), AppTheme.accentIndigo.withOpacity(0.04)],
+                    ? [AppTheme.primaryBlue.withValues(alpha: 0.12), AppTheme.accentIndigo.withValues(alpha: 0.08)]
+                    : [AppTheme.primaryBlue.withValues(alpha: 0.08), AppTheme.accentIndigo.withValues(alpha: 0.04)],
               ),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppTheme.primaryLight.withOpacity(0.25)),
+              border: Border.all(color: AppTheme.primaryLight.withValues(alpha: 0.25)),
             ),
             child: Row(
               children: [
@@ -274,9 +274,9 @@ class DashboardScreen extends StatelessWidget {
                                 : (usage > 50 ? AppTheme.warningAmber : AppTheme.primaryLight);
                             return Container(
                               decoration: BoxDecoration(
-                                color: color.withOpacity(0.12),
+                                color: color.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: color.withOpacity(0.35), width: 0.8),
+                                border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -315,7 +315,7 @@ class DashboardScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -340,12 +340,12 @@ class DashboardScreen extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
-        focusColor: AppTheme.primaryBlue.withOpacity(0.15),
+        focusColor: AppTheme.primaryBlue.withValues(alpha: 0.15),
         child: Container(
           width: 175,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+            color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
@@ -357,7 +357,7 @@ class DashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.15),
+                  color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(icon, size: 16, color: color),

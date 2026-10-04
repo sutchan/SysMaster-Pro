@@ -209,7 +209,7 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryLight.withOpacity(0.12),
+                              color: AppTheme.primaryLight.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Icon(Icons.public, size: 18, color: AppTheme.primaryLight),
