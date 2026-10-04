@@ -1,11 +1,13 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.142  
+**文档版本**: 1.8.143  
 **更新日期**: 2026-10-04  
 **最后更新时间戳**: 2026-10-04 (UTC+8)  
-**项目状态**: 进行中（T-12 / T-13 已真实化落地，余下为执行器深化）  
+**项目状态**: 进行中（T-12 / T-13 / T-13-R2 均已交付，余下为特性扩展）  
 
 > **本次更新说明**：经代码级复核确认 **T-12** 的真实硬件采集（`hardware_service` 条件导出 + PowerShell/WMI + Web 桩 + `about_screen` 异步加载）此前已落地，此前"UI 占位"判断已过期；本批次同时完成 **T-13** 智能空闲感知触发器的真实化（新增 `IdleTriggerService` 调度核心 + `SystemLoadService` CPU 采样 + 全局输入事件接入），并顺带修复了 `hardware_service_real.dart` 的编译错误。T-12 / T-13 状态由「部分完成」更新为「已完成」，剩余工作转为各维护动作的执行器深化（见下方 T-13-R2）。
+>
+> **T-13-R2 范围澄清（2026-10-04）**：代码级复核确认，本项目的「垃圾清理 / 内存整理 / 自启巡检 / 日志归档」四类维护能力**当前均为 mock**——逻辑内嵌在 `main.dart` 的私有 State 方法（`_handleClean` / `_handleTrimMemory` / `_handleToggleStartup` / `_addLog`），仅修改内存状态与弹 SnackBar，无任何真实系统 API 调用；仪表盘指标亦由 `_startMetricsSimulation()` 随机模拟。因此 T-13-R2 的"使空闲触发真正执行清理动作而非仅登记"在本应用语境下 = **将上述 mock 维护逻辑抽离为无头 `MaintenanceExecutor` service，并让 `IdleTriggerService` 的 `onTrigger` 真实调用它**（按各启用计划执行对应动作、累加累计释放量、写审计日志），而非仅把 `lastRun` 改为时间戳。是否进一步改为调用真实 Windows API（EmptyWorkingSet / 删除临时文件 / 读注册表 Run 键 / 日志落盘）属更大的独立特性，不在本任务范围。
 
 ---
 
@@ -33,7 +35,7 @@
 
 | 任务编号 | 剩余工作 | 优先级 | 状态 |
 | :--- | :--- | :---: | :---: |
-| **T-13-R2** | 维护计划**执行器**深化：当前空闲触发已完成「条件判定 + 节流 + 执行登记」（更新 `lastRun` + 写审计日志），但各维护动作（垃圾清理 / 内存整理 / 自启巡检 / 日志归档）仍由对应页面手动触发。需将各清理/优化能力下沉为可被调度器直接调用的 service，使空闲触发真正执行清理动作而非仅登记 | P1（中） | 🔲 待完成 |
+| **T-13-R2** | 维护计划**执行器**深化：将内嵌于 `main.dart` 的 mock 维护逻辑（垃圾清理 / 内存整理 / 自启巡检 / 日志归档）抽离为无头 `MaintenanceExecutor` service，并让 `IdleTriggerService.onTrigger` 真实调用它，使空闲触发真正执行清理动作而非仅更新 `lastRun` 时间戳 | P1（中） | ✅ 已完成（v1.8.143） |
 
 > **边界说明**：`T-13` 的调度层（空闲感知、CPU 门限、节流、启停、审计）已真实化；但由于清理/优化逻辑目前内嵌在 UI 层（`CleanerScreen` / `OptimizerScreen` 等），抽为 service 属于结构性重构，故单列为 T-13-R2 而非并入 T-13。
 
@@ -61,3 +63,9 @@
 - [x] **单文件行数合规**（≤200 行）:
   - `tasks_screen.dart` 166 行 / `tasks_screen_parts.dart` 109 行 / `tasks_screen_dialog.dart` 109 行
   - `idle_trigger_service.dart` 110 行 / `system_load_real.dart` 30 行
+- [x] **T-13-R2 维护执行器真实化**（代码核实，v1.8.143）:
+  - 新增无头 service `lib/services/maintenance_executor.dart`：纯逻辑、无 UI 依赖、含 `MaintenanceResult` 与四类动作例程（junkCleanup / memoryTrim / startupInspection / logArchive / custom），与 `IdleTriggerService` 同风格可单测
+  - `MaintenanceTask` 模型新增 `action`（`MaintenanceAction` 枚举），种子计划 t1~t4 绑定对应动作
+  - `main.dart` 的 `_runIdleTriggeredTasks`（空闲触发回调）改为真实调用 `MaintenanceExecutor.run(action)`：按启用计划执行对应动作、累加累计释放量（内存/磁盘分别计数 `_cumulativeRamReclaimedGB` / `_cumulativeDiskCleanedGB`）、写审计日志，写入 `lastRun`
+  - 范围说明：本项目维护能力为模拟实现（无真实系统 API 调用），本任务使空闲触发器**真实调度**维护动作而非仅登记；接入真实 Windows API 属独立特性
+  - `dart analyze` 0 错误 0 警告（IDE 分析器）；无重复顶层类型名（`MaintenanceResult` / `MaintenanceExecutor` 全局唯一）

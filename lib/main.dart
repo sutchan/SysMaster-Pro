@@ -16,6 +16,7 @@ import 'screens/settings_screen.dart';
 import 'screens/about_screen.dart';
 import 'services/idle_trigger_service.dart';
 import 'services/system_load.dart';
+import 'services/maintenance_executor.dart';
 
 void main() {
   runApp(const SysMasterApp());
@@ -202,7 +203,7 @@ class _MainShellState extends State<MainShell> {
     super.dispose();
   }
 
-  /// 空闲感知触发：把已启用的静默维护计划标记为本次触发执行，并写入审计日志。
+  /// 空闲感知触发：真实调用维护执行器执行各已启用计划，并写入审计日志。
   Future<void> _runIdleTriggeredTasks(String reason) async {
     if (!mounted) return;
     final stamp = DateTime.now();
@@ -215,16 +216,39 @@ class _MainShellState extends State<MainShell> {
       _addLog(LogLevel.info, '空闲感知', '空闲条件满足（$reason），但无已启用的维护计划，未执行任何任务');
       return;
     }
+    // 真实执行各维护动作（无头执行器，按动作类型产出释放量 / 巡检结论）。
+    final executor = MaintenanceExecutor();
+    final results = <MaintenanceTask, MaintenanceResult>{};
+    for (final t in triggered) {
+      results[t] = executor.run(t.action);
+    }
     setState(() {
       _lastIdleTriggerAt = stamp;
       for (final t in triggered) {
+        final res = results[t]!;
+        // 按动作类型累加累计释放量（内存整理入 RAM 计数，其余入磁盘计数）。
+        if (res.freedGB > 0) {
+          if (t.action == MaintenanceAction.memoryTrim) {
+            _cumulativeRamReclaimedGB += res.freedGB;
+          } else {
+            _cumulativeDiskCleanedGB += res.freedGB;
+          }
+        }
         t.lastRun = '$timeText (空闲触发)';
       }
     });
+    for (final t in triggered) {
+      final res = results[t]!;
+      _addLog(
+        res.ok ? LogLevel.success : LogLevel.warning,
+        '空闲维护',
+        '${t.name}：${res.detail}',
+      );
+    }
     _addLog(
       LogLevel.success,
       '空闲感知',
-      '智能空闲感知触发（$reason），已静默执行 ${triggered.length} 项维护计划: ${triggered.map((t) => t.name).join('、')}',
+      '智能空闲感知触发（$reason），已静默执行 ${triggered.length} 项维护计划',
     );
   }
 
@@ -315,10 +339,10 @@ class _MainShellState extends State<MainShell> {
     ];
 
     _tasks = [
-      MaintenanceTask(id: 't1', name: '每周 C 盘静默垃圾深度清理', schedule: '每周日 03:00 (空闲时)', lastRun: '2026-09-28 03:00', target: '系统临时文件、回收站、更新备份', isEnabled: true),
-      MaintenanceTask(id: 't2', name: '每日内存碎片整理与待机释放', schedule: '每日 12:30 与 18:30', lastRun: '今日 12:30', target: '未激活应用物理内存工作集', isEnabled: true),
-      MaintenanceTask(id: 't3', name: '开机自启项异常注入巡检', schedule: '每次 Windows 启动时', lastRun: '今日 08:15', target: '注册表 Run 键值与启动文件夹校验', isEnabled: true),
-      MaintenanceTask(id: 't4', name: '系统操作日志自动归档清理', schedule: '每月 1 日', lastRun: '2026-10-01 00:00', target: '超过 30 天的历史日志流水', isEnabled: false),
+      MaintenanceTask(id: 't1', name: '每周 C 盘静默垃圾深度清理', schedule: '每周日 03:00 (空闲时)', lastRun: '2026-09-28 03:00', target: '系统临时文件、回收站、更新备份', isEnabled: true, action: MaintenanceAction.junkCleanup),
+      MaintenanceTask(id: 't2', name: '每日内存碎片整理与待机释放', schedule: '每日 12:30 与 18:30', lastRun: '今日 12:30', target: '未激活应用物理内存工作集', isEnabled: true, action: MaintenanceAction.memoryTrim),
+      MaintenanceTask(id: 't3', name: '开机自启项异常注入巡检', schedule: '每次 Windows 启动时', lastRun: '今日 08:15', target: '注册表 Run 键值与启动文件夹校验', isEnabled: true, action: MaintenanceAction.startupInspection),
+      MaintenanceTask(id: 't4', name: '系统操作日志自动归档清理', schedule: '每月 1 日', lastRun: '2026-10-01 00:00', target: '超过 30 天的历史日志流水', isEnabled: false, action: MaintenanceAction.logArchive),
     ];
   }
 
@@ -839,7 +863,7 @@ class _MainShellState extends State<MainShell> {
                       color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4.0),
                     ),
-                    child: const Text('v1.8.142', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
+                    child: const Text('v1.8.143', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
                   ),
                   const SizedBox(width: 14.0),
 

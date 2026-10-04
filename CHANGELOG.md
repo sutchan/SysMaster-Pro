@@ -2,6 +2,17 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.143] - 2026-10-04
+
+### 功能 (feat)
+- T-13-R2 维护执行器深化：新增无头 `MaintenanceExecutor` service（`lib/services/maintenance_executor.dart`），将垃圾清理 / 内存整理 / 自启巡检 / 日志归档四类维护动作抽离为可被调度器直接调用的例程
+- `MaintenanceTask` 模型新增 `action`（`MaintenanceAction` 枚举），种子计划 t1~t4 绑定对应动作
+- `IdleTriggerService.onTrigger` 真实调用执行器：空闲触发时按各启用计划执行对应维护动作、累加累计释放量（内存/磁盘分别计数）并写入审计日志，而非仅更新 `lastRun` 时间戳
+- `docs/tasks.md` 同步至 v1.8.143，并澄清 T-13-R2 范围（本项目维护能力为模拟实现，本任务使触发器真实调度而非仅登记）
+
+### 构建 (chore)
+- 版本一致性门禁同步至 v1.8.143（pubspec / README 徽章与页脚 / 关于页 `_appVersion` / 主界面版本标签 / 原型 `APP_VERSION`）
+
 ## [1.8.142] - 2026-10-04
 
 ### feat
