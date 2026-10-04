@@ -1,4 +1,4 @@
-// scripts/site-analytics-config.mjs v1.8.144
+// scripts/site-analytics-config.mjs v1.8.147
 // SysMaster-Pro 落地页 GA4 配置：环境变量解析、衡量 ID 校验、回退决策与代码注入（纯逻辑，无 IO）。
 //
 // 设计要点：
@@ -23,9 +23,17 @@ export const GA_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
 
 /**
  * 源码泄漏检测用的 ID 模式。
- * 阈值取 6 位以确保不误伤 G-XXXXXXXXXX 这类占位写法（X 不属于 A-Z0-9，天然不匹配）。
+ * 注意：占位写法 `G-XXXXXXXXXX` 中的 X 属于 A-Z，会被本模式命中，
+ * 因此需配合 findHardcodedGaIds 中的「重复字符占位符」过滤，勿只靠调整阈值。
  */
 export const GA_ID_SCAN_PATTERN = /\bG-[A-Z0-9]{6,20}\b/g;
+
+/**
+ * 占位符形态：G- 后为同一字符连续重复 ≥6 次（如 G-XXXXXXXXXX）。
+ * 真实 GA4 ID 由 Google 随机生成，不可能是单一字符重复，
+ * 故据此把文档里的格式示例与真实硬编码区分开。
+ */
+const GA_ID_PLACEHOLDER_PATTERN = /^G-(.)\1{5,}$/;
 
 /** 视为「关闭」的开关取值。 */
 const FALSY_FLAG = new Set(['0', 'false', 'no', 'off']);
@@ -157,10 +165,11 @@ export function injectGaSnippet(html, snippet) {
 
 /**
  * 检测文本中是否残留硬编码的 GA4 衡量 ID。
+ * 会过滤 `G-XXXXXXXXXX` 这类重复字符占位写法，避免文档中的格式示例被误判为泄漏。
  * @param {string} text 待检查文本
- * @returns {string[]} 去重后的 ID 列表（空数组表示干净）
+ * @returns {string[]} 去重后的真实 ID 列表（空数组表示干净）
  */
 export function findHardcodedGaIds(text) {
   const matches = String(text ?? '').match(GA_ID_SCAN_PATTERN) ?? [];
-  return [...new Set(matches)];
+  return [...new Set(matches)].filter((id) => !GA_ID_PLACEHOLDER_PATTERN.test(id));
 }

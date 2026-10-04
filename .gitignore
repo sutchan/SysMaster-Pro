@@ -36,7 +36,7 @@ macos/Runner.xcworkspace
 # Windows 构建输出
 windows/flutter/ephemeral
 windows/flutter/generated_plugin_registrant.cc
-windows/flutter/generated_registrant.h
+windows/flutter/generated_plugin_registrant.h
 windows/flutter/generated_plugins.cmake
 windows/out
 

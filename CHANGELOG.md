@@ -2,6 +2,27 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.148] - 2026-10-04
+
+### 修复 (fix)
+- **修复落地页 GA4 构建门禁误判导致的部署失败**：`scripts/site-analytics-config.mjs` 的源码泄漏扫描原先会把文档里的格式占位符 `G-XXXXXXXXXX` 判成真实衡量 ID——`X` 属于 `A-Z`，必然命中 `GA_ID_SCAN_PATTERN`（`/\bG-[A-Z0-9]{6,20}\b/`），使 `node scripts/build-site.mjs` 以退出码 1 失败。影响面：`pages.yml` 每次推送 `site/**` 都会在 `Build site with analytics` 步骤失败，GitHub Pages 无法部署；按 `site/DEPLOY.md` 配置了构建命令的 EdgeOne Pages 同样受阻。现于 `findHardcodedGaIds` 中新增 `GA_ID_PLACEHOLDER_PATTERN`（`/^G-(.)\1{5,}$/`）过滤"同一字符连续重复 ≥6 次"的占位写法；真实 GA4 ID 由 Google 随机生成，不可能呈该形态，故对真实硬编码的检出能力不受影响
+- 修正上述扫描模式注释中的错误理由（原写"X 不属于 A-Z0-9，天然不匹配"，实际 X 属于 A-Z）——该错误注释是 v1.8.144 引入时的思维疏漏，且当时构建验证跑在 `site/DEPLOY.md` 被改写之前，故未暴露
+
+### chore
+- 版本一致性门禁同步至 v1.8.148（pubspec / package.json / package-lock / README 徽章与页脚 / 关于页 `_appVersion` / 主界面版本标签 / 原型 `APP_VERSION` / 落地页三处）
+
+## [1.8.147] - 2026-10-04
+
+### 修复 (fix)
+- **恢复被误删的 `windows/` 平台目录（18 个文件）**，修复 `flutter build windows --release` 失败导致的 **CI 红灯与发布链路中断**。该目录在今日提交 `c469e64`（提交消息仅"更新"）中被删除，`git ls-files windows` 归零；影响面为 `build.yml`（build → artifact 步骤连带失败）与 `release.yml`（**打任何 tag 都无法产出 Release**）。恢复自 `c469e64^`，含 `windows/CMakeLists.txt`、`windows/flutter/CMakeLists.txt`、`windows/runner/*`（`main.cpp`/`flutter_window.cpp`/`Runner.rc`/manifest）、`windows/elevated_helper/*`（含此前被 `.gitignore` 的 `*.txt` 通配吞掉、已由 `!windows/**/CMakeLists.txt` 例外放行的 `elevated_helper/CMakeLists.txt`）与 `windows/.gitignore`
+  - 核实：磁盘 18 文件 = git 跟踪 18 文件；`windows/` 下无被 `.gitignore` 忽略或未跟踪的残留文件；主 `CMakeLists.txt` 的 `add_subdirectory("runner")` 与 `add_subdirectory("elevated_helper")` 引用齐全，`project(sysmaster_pro)` / `BINARY_NAME "sysmaster_pro"` 与 `release.yml` 打包时校验的 `sysmaster_pro.exe` 一致
+  - 该目录不含 `// path vX.Y.Z` 头注释（Windows 平台版本由 CMake 从 `pubspec.yaml` 经 `FLUTTER_VERSION` 注入 `Runner.rc`），故无需头注释同步
+  - 本地环境无 Visual Studio 工具链（`flutter doctor` 未检出），**完整构建验证需由 CI 复跑确认**；`flutter pub get` 已通过
+- **修正 `.gitignore` 的 Windows 生成物规则文件名错误**：原规则为 `windows/flutter/generated_registrant.h`，而 Flutter 实际生成的是 `generated_plugin_registrant.h`（`windows/.gitignore` 为 Flutter 模板原版，不覆盖 registrant 文件），导致该文件在 `flutter pub get` 后作为未跟踪文件泄漏到工作区。已更正为 `windows/flutter/generated_plugin_registrant.h`（与同目录的 `.cc` 规则一致）
+
+### chore
+- 版本一致性门禁同步至 v1.8.147（pubspec / package.json / package-lock / README 徽章与页脚 / 关于页 `_appVersion` / 主界面版本标签 / 原型 `APP_VERSION` / 落地页三处）
+
 ## [1.8.146] - 2026-10-04
 
 ### 重构 (refactor)
