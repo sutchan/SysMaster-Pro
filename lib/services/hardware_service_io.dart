@@ -1,12 +1,12 @@
-// 硬件采集 · Windows 原生实现（PowerShell / WMI）
-// path: lib/services/hardware_service_real.dart
+// 硬件采集 · 原生平台实现（PowerShell / CIM）
+// path: lib/services/hardware_service_io.dart v1.8.146
 import 'dart:io';
 import '../models/system_models.dart';
 // 前缀导入：与本文件的 HardwareService 同名，避免类名冲突；占位数据统一由桩实现提供。
-import 'hardware_service_stub.dart' as stub;
+import 'hardware_service_web.dart' as web;
 
 class HardwareService {
-  static const HardwareSpec fallback = stub.HardwareService.fallback;
+  static const HardwareSpec fallback = web.HardwareService.fallback;
 
   /// 通过 PowerShell 采集宿主机 CPU/GPU/主板/内存/操作系统与 SSD S.M.A.R.T. 信息。
   /// 任何异常（无 PowerShell、权限、解析失败）均回退到占位数据，保证 UI 不崩溃。

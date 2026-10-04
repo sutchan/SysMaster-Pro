@@ -2,6 +2,21 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.146] - 2026-10-04
+
+### 重构 (refactor)
+- **开发服务器从仓库根迁入 `server/` 目录**：原根 `server.js`（149 行）同时承担 mock API、静态托管、路由回退四类职责且无目录归属。现拆为 `server/index.js`（仅装配与静态托管）、`server/routes/system.js`（4 个 `/api/system/*` 端点）、`server/mock/system_data.js`（假数据源，字段命名与 `lib/models/system_models.dart` 对齐，便于后续替换为真实采集实现时契约零改动）。静态资源路径改用 `ROOT = path.join(__dirname, '..')` 指向仓库根，**对外行为完全不变**（端点、字段、随机逻辑、404 回退一致）
+- **services 层平台实现文件改为表意命名**：`system_load_real/stub.dart` → `system_load_io/web.dart`、`hardware_service_real/stub.dart` → `hardware_service_io/web.dart`。`_real`/`_stub` 不表达平台意图，`_io`/`_web` 与 `dart.library.io` 条件导出的判断依据一致。条件导出入口 `system_load.dart` / `hardware_service.dart` 的对外 API 与导出名**保持不变**（`SystemLoadService`、`HardwareService`），调用方（`main.dart`、`idle_trigger_service.dart`）零改动
+- 删除空目录 `lib/modules/`（0 文件、git 从未跟踪，职责已由 `screens/` 与 `services/` 承担）
+
+### 修复 (fix)
+- 收敛 4 处版本展示位脱节（`check_version_consistency.mjs` 门禁未覆盖）：`lib/main.dart` 顶栏版本标签 1.8.143 → 1.8.146、`package-lock.json` 1.8.138 → 1.8.146、`prototype/prototype.html` 4 处与 `prototype/wireframes.html` 1 处 1.8.136 → 1.8.146、`site/index.html` 与 `site/app.js` 3 处 1.8.144 → 1.8.146
+- `package.json` 版本 1.8.138 → 1.8.146，消除与 `pubspec.yaml` 的 8 个版本脱节；`package-lock.json` 同步，避免 `npm ci` 版本不匹配
+
+### chore
+- `package.json` 的 `dev` / `start` 脚本指向 `node server/index.js`（原 `node server.js` 已失效）
+- 版本一致性门禁同步至 v1.8.146（pubspec / package.json / README 徽章与页脚 / CHANGELOG 顶部 / 关于页 `_appVersion` / 主界面版本标签 / 原型 `APP_VERSION`）
+
 ## [1.8.145] - 2026-10-04
 
 ### 移除 (refactor)

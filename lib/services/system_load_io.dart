@@ -1,5 +1,5 @@
-// 系统负载采样 · Windows 原生实现（PowerShell WMI）
-// path: lib/services/system_load_real.dart
+// 系统负载采样 · 原生平台实现（PowerShell CIM）
+// path: lib/services/system_load_io.dart v1.8.146
 import 'dart:io';
 
 class SystemLoadService {

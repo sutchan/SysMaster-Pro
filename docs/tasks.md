@@ -1,6 +1,6 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.143  
+**文档版本**: 1.8.146  
 **更新日期**: 2026-10-04  
 **最后更新时间戳**: 2026-10-04 (UTC+8)  
 **项目状态**: 进行中（T-12 / T-13 / T-13-R2 均已交付，余下为特性扩展）  
@@ -50,7 +50,7 @@
   - `Ctrl + Shift + M`: 触发物理内存深度整理与工作集释放
 - [x] **硬件信息与 S.M.A.R.T. 真实采集**（T-12 代码核实）:
   - 入口 `lib/services/hardware_service.dart`（条件导出，Web 自动回退桩实现）
-  - Windows 实现 `hardware_service_real.dart`：PowerShell + WMI 一次性采集 CPU/GPU/主板/内存/OS/SSD S.M.A.R.T.，异常回退占位数据
+  - 原生平台实现 `hardware_service_io.dart`（原 `_real`，v1.8.146 更名）：PowerShell + WMI 一次性采集 CPU/GPU/主板/内存/OS/SSD S.M.A.R.T.，异常回退占位数据
   - `AboutScreen` 于 `initState` 异步 `HardwareService.collect()` 并 `setState` 渲染
 - [x] **自动化维护空闲触发真实化**（T-13 代码核实）:
   - 调度核心 `lib/services/idle_trigger_service.dart`（纯逻辑）：空闲阈值 + CPU 门限 + `minTriggerGap` 节流 + 重入守卫 + 触发后重置活动基准
@@ -59,10 +59,10 @@
   - 开关真实启停服务（`start` / `stop`），`dispose` 中释放定时器
 - [x] **编译与静态检查**:
   - `dart analyze lib` 0 错误 0 警告
-  - 修复 `hardware_service_real.dart` 前缀引用导致的编译错误（改用 `import ... as stub`）
+  - 修复 `hardware_service_io.dart` 前缀引用导致的编译错误（改用 `import ... as web`）
 - [x] **单文件行数合规**（≤200 行）:
   - `tasks_screen.dart` 166 行 / `tasks_screen_parts.dart` 109 行 / `tasks_screen_dialog.dart` 109 行
-  - `idle_trigger_service.dart` 110 行 / `system_load_real.dart` 30 行
+  - `idle_trigger_service.dart` 110 行 / `system_load_io.dart` 30 行
 - [x] **T-13-R2 维护执行器真实化**（代码核实，v1.8.143）:
   - 新增无头 service `lib/services/maintenance_executor.dart`：纯逻辑、无 UI 依赖、含 `MaintenanceResult` 与四类动作例程（junkCleanup / memoryTrim / startupInspection / logArchive / custom），与 `IdleTriggerService` 同风格可单测
   - `MaintenanceTask` 模型新增 `action`（`MaintenanceAction` 枚举），种子计划 t1~t4 绑定对应动作

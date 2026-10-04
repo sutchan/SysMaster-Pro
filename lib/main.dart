@@ -863,7 +863,7 @@ class _MainShellState extends State<MainShell> {
                       color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4.0),
                     ),
-                    child: const Text('v1.8.143', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
+                    child: const Text('v1.8.146', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
                   ),
                   const SizedBox(width: 14.0),
 

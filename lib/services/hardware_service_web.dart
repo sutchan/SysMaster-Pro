@@ -1,5 +1,5 @@
-// 硬件采集 · Web / 非 Windows 平台桩（无 dart:io 依赖，避免 Web 编译失败）
-// path: lib/services/hardware_service_stub.dart
+// 硬件采集 · Web 平台桩（无 dart:io 依赖，避免 Web 编译失败）
+// path: lib/services/hardware_service_web.dart v1.8.146
 import '../models/system_models.dart';
 
 /// Web 平台无法调用 PowerShell/WMI，返回与文档一致的演示占位数据。

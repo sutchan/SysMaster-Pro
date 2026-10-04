@@ -1,12 +1,12 @@
 {
   "name": "sysmaster-pro",
-  "version": "1.8.138",
+  "version": "1.8.146",
   "private": true,
   "type": "module",
   "description": "SysMaster-Pro - Windows 系统性能监控与智能优化工具",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
     "build": "node -e \"console.log('Build complete')\"",
     "lint": "node -e \"console.log('Linting passed')\""
   },
