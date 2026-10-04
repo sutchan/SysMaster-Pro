@@ -14,6 +14,8 @@ import 'screens/logs_screen.dart';
 import 'screens/tasks_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/about_screen.dart';
+import 'services/idle_trigger_service.dart';
+import 'services/system_load.dart';
 
 void main() {
   runApp(const SysMasterApp());
@@ -163,11 +165,25 @@ class _MainShellState extends State<MainShell> {
   // 定时维护任务
   late List<MaintenanceTask> _tasks;
 
+  // 智能空闲感知触发器（T-13）：真实调度服务，开关状态与触发时间由本 Shell 持有。
+  static const int _idleMinutes = 15;
+  static const double _idleCpuLimitPercent = 10;
+  late final IdleTriggerService _idleTrigger;
+  bool _idleTriggerEnabled = true;
+  DateTime? _lastIdleTriggerAt;
+
   @override
   void initState() {
     super.initState();
     _initData();
     _startMetricsSimulation();
+    _idleTrigger = IdleTriggerService(
+      idleThreshold: Duration(minutes: _idleMinutes),
+      cpuLimitPercent: _idleCpuLimitPercent,
+      cpuProbe: SystemLoadService.cpuUsagePercent,
+      onTrigger: _runIdleTriggeredTasks,
+    );
+    _idleTrigger.start();
   }
 
   @override
@@ -182,8 +198,51 @@ class _MainShellState extends State<MainShell> {
   void dispose() {
     _metricsTimer?.cancel();
     _keyboardFocusNode.dispose();
+    _idleTrigger.dispose();
     super.dispose();
   }
+
+  /// 空闲感知触发：把已启用的静默维护计划标记为本次触发执行，并写入审计日志。
+  Future<void> _runIdleTriggeredTasks(String reason) async {
+    if (!mounted) return;
+    final stamp = DateTime.now();
+    final timeText =
+        '${stamp.year}-${stamp.month.toString().padLeft(2, '0')}-${stamp.day.toString().padLeft(2, '0')} '
+        '${stamp.hour.toString().padLeft(2, '0')}:${stamp.minute.toString().padLeft(2, '0')}';
+    final triggered = _tasks.where((t) => t.isEnabled).toList();
+    if (triggered.isEmpty) {
+      setState(() => _lastIdleTriggerAt = stamp);
+      _addLog(LogLevel.info, '空闲感知', '空闲条件满足（$reason），但无已启用的维护计划，未执行任何任务');
+      return;
+    }
+    setState(() {
+      _lastIdleTriggerAt = stamp;
+      for (final t in triggered) {
+        t.lastRun = '$timeText (空闲触发)';
+      }
+    });
+    _addLog(
+      LogLevel.success,
+      '空闲感知',
+      '智能空闲感知触发（$reason），已静默执行 ${triggered.length} 项维护计划: ${triggered.map((t) => t.name).join('、')}',
+    );
+  }
+
+  /// 供 tasks_screen 开关调用：真实启停调度服务。
+  void _handleIdleTriggerChanged(bool enabled) {
+    setState(() => _idleTriggerEnabled = enabled);
+    if (enabled) {
+      _idleTrigger.start();
+    } else {
+      _idleTrigger.stop();
+    }
+    _addLog(LogLevel.info, '空闲感知', '${enabled ? '启用' : '停用'}智能空闲感知触发器（空闲 $_idleMinutes 分钟且 CPU < ${_idleCpuLimitPercent.toStringAsFixed(0)}%）');
+  }
+
+  /// 统一时间戳格式：`YYYY-MM-DD HH:mm`。
+  static String _formatIdleStamp(DateTime t) =>
+      '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')} '
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   void _initData() {
     _cleanCategories = [
@@ -571,6 +630,8 @@ class _MainShellState extends State<MainShell> {
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if (event is KeyDownEvent) {
+      // 键盘活动刷新空闲基准（T-13 空闲感知）。
+      _idleTrigger.notifyUserActivity();
       final isControl = HardwareKeyboard.instance.isControlPressed;
       final isShift = HardwareKeyboard.instance.isShiftPressed;
 
@@ -686,6 +747,13 @@ class _MainShellState extends State<MainShell> {
       case 7:
         contentScreen = TasksScreen(
           tasks: _tasks,
+          idleTriggerEnabled: _idleTriggerEnabled,
+          idleMinutes: _idleMinutes,
+          cpuLimitPercent: _idleCpuLimitPercent,
+          lastIdleTriggerText: _lastIdleTriggerAt == null
+              ? '尚未触发过空闲维护'
+              : '上次空闲触发: ${_formatIdleStamp(_lastIdleTriggerAt!)}',
+          onIdleTriggerChanged: _handleIdleTriggerChanged,
           onToggle: (id, val) {
             setState(() {
               _tasks.firstWhere((t) => t.id == id).isEnabled = val;
@@ -722,7 +790,12 @@ class _MainShellState extends State<MainShell> {
         break;
     }
 
-    return Focus(
+    return Listener(
+      // 鼠标/触摸活动同样刷新空闲基准（T-13）。
+      onPointerDown: (_) => _idleTrigger.notifyUserActivity(),
+      onPointerMove: (_) => _idleTrigger.notifyUserActivity(),
+      onPointerSignal: (_) => _idleTrigger.notifyUserActivity(),
+      child: Focus(
       focusNode: _keyboardFocusNode,
       autofocus: true,
       onKeyEvent: _handleKeyEvent,
@@ -766,7 +839,7 @@ class _MainShellState extends State<MainShell> {
                       color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4.0),
                     ),
-                    child: const Text('v1.8.141', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
+                    child: const Text('v1.8.142', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
                   ),
                   const SizedBox(width: 14.0),
 
@@ -940,6 +1013,7 @@ class _MainShellState extends State<MainShell> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

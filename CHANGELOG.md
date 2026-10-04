@@ -2,6 +2,26 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.142] - 2026-10-04
+
+### feat
+- **T-13 智能空闲感知触发器真实化**（原为本地开关，无任何触发逻辑）:
+  - 新增 `lib/services/idle_trigger_service.dart`：纯逻辑调度核心，三重条件判定（空闲时长 ≥15 分钟 + CPU <10% + 距上次触发 ≥1 小时节流窗口），含重入守卫、触发后重置活动基准、`dispose` 释放定时器
+  - 新增 `lib/services/system_load.dart`（条件导出）+ `system_load_real.dart`（WMI `Win32_Processor.LoadPercentage`，5s 超时，异常回退 0）+ `system_load_stub.dart`（Web 桩）
+  - `main.dart`：MainShell 持有服务实例与开关状态；`Listener`（指针按下/移动/滚轮）+ `_handleKeyEvent`（键盘）喂入活动事件；开关真实 `start`/`stop` 服务；触发时更新已启用计划的 `lastRun` 并写入审计日志
+  - `tasks_screen.dart`：开关改为受控组件，展示上次触发时间
+- **T-12 状态更正**：硬件 S.M.A.R.T. 真实采集此前已落地（`hardware_service` 条件导出 + PowerShell/WMI + Web 桩 + `AboutScreen` 异步加载），文档中「UI 占位、数据硬编码」的判断已过期，本版更正为已完成
+
+### refactor
+- `tasks_screen.dart` 按职责拆分为三个文件（均 ≤200 行）：`tasks_screen.dart`(166) 编排 / `tasks_screen_parts.dart`(109) 空闲触发卡片 + 维护计划卡片 / `tasks_screen_dialog.dart`(109) 新建计划对话框（并补齐三个字段的必填校验）
+- `MaintenanceTask.lastRun` 由 `final` 改为可变字段，以支持空闲触发器回写执行时间
+
+### docs
+- `docs/tasks.md` 更新为 v1.8.142：T-12 / T-13 状态更正为已完成，剩余任务收敛为 T-13-R2（维护动作执行器下沉为 service，使空闲触发真正执行清理而非仅登记），验证清单按实际代码核实结果重写
+
+### chore
+- 版本一致性门禁同步至 v1.8.142（pubspec / README 徽章与页脚 / 关于页 `_appVersion` / 主界面版本标签 / 原型 `APP_VERSION`）
+
 ## [1.8.141] - 2026-10-04
 
 ### fix

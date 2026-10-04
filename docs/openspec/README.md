@@ -1,6 +1,6 @@
 # OpenSpec 规范体系索引
 
-**项目**：SysMaster-Pro（Flutter Windows 系统优化工具）
+**项目**：SysMaster-Pro（**仅适用于 Windows 平台**的 Flutter 系统优化工具：监控系统资源 CPU/内存/磁盘/网络，执行系统清理与优化）
 **建立日期**：2026-07-21
 **规范格式**：OpenSpec（每个 feature 一个目录 `specs/<feature>/spec.md`，含 `## Requirements`，需求下含 `#### Scenario: <Given/When/Then>`）
 **设计令牌来源**：`prototype/prototype.html` `:root`（详见 `../design/design_system.md`）

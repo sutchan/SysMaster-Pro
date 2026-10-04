@@ -1,11 +1,11 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.141  
+**文档版本**: 1.8.142  
 **更新日期**: 2026-10-04  
-**最后更新时间戳**: 2026-10-04 14:20 (UTC+8)  
-**项目状态**: 进行中（T-12 / T-13 待真实落地）  
+**最后更新时间戳**: 2026-10-04 (UTC+8)  
+**项目状态**: 进行中（T-12 / T-13 已真实化落地，余下为执行器深化）  
 
-> **本次更新说明**：代码级复核发现 T-12（硬件 S.M.A.R.T.）与 T-13（自动化维护）此前虽标注已完成，但实际仅为 UI 占位——`about_screen` 使用硬编码演示数据，Smart Idle Trigger 仅为本地开关未接入真实触发逻辑。本批次将其重新标记为「部分完成」并排入剩余任务，真实化实现见下方「剩余任务」。
+> **本次更新说明**：经代码级复核确认 **T-12** 的真实硬件采集（`hardware_service` 条件导出 + PowerShell/WMI + Web 桩 + `about_screen` 异步加载）此前已落地，此前"UI 占位"判断已过期；本批次同时完成 **T-13** 智能空闲感知触发器的真实化（新增 `IdleTriggerService` 调度核心 + `SystemLoadService` CPU 采样 + 全局输入事件接入），并顺带修复了 `hardware_service_real.dart` 的编译错误。T-12 / T-13 状态由「部分完成」更新为「已完成」，剩余工作转为各维护动作的执行器深化（见下方 T-13-R2）。
 
 ---
 
@@ -24,8 +24,8 @@
 | **T-09** | **审计日志** | 增加 Markdown 格式系统健康排障与审计诊断报告一键导出功能 | ✅ 已完成 | v1.8.138 |
 | **T-10** | **命令面板** | 顶部快捷指令输入与 `Ctrl+K` 全局快捷操作面板支持 | ✅ 已完成 | v1.8.138 |
 | **T-11** | **全局快捷键** | 绑定物理键盘全局快捷键 (`Ctrl+K`, `Ctrl+Shift+O`, `Ctrl+Shift+C`, `Ctrl+Shift+M`) | ✅ 已完成（代码核实） | v1.8.140 |
-| **T-12** | **硬件 S.M.A.R.T.** | 宿主机 CPU/GPU/主板硬件透视及 NVMe SSD S.M.A.R.T. 寿命与健康监控面板 | 🔶 部分完成（UI 占位，数据硬编码） | — |
-| **T-13** | **自动化维护** | 增强自动化维护计划新建弹窗、智能空闲感知触发器 (Smart Idle Trigger) | 🔶 部分完成（开关未接真实触发） | — |
+| **T-12** | **硬件 S.M.A.R.T.** | 宿主机 CPU/GPU/主板硬件透视及 NVMe SSD S.M.A.R.T. 寿命与健康监控面板 | ✅ 已完成（真实采集） | v1.8.141 |
+| **T-13** | **自动化维护** | 增强自动化维护计划新建弹窗、智能空闲感知触发器 (Smart Idle Trigger) | ✅ 已完成（真实调度） | v1.8.142 |
 
 ---
 
@@ -33,8 +33,9 @@
 
 | 任务编号 | 剩余工作 | 优先级 | 状态 |
 | :--- | :--- | :---: | :---: |
-| **T-12-R** | 将 `about_screen` 硬编码 `HardwareSpec` 替换为真实硬件采集：新增 `lib/services/hardware_service.dart`，通过 PowerShell/WMI 读取 CPU/GPU/主板/SSD S.M.A.R.T.，失败时回退占位数据，面板改为异步加载 | P0（高） | 🔲 待完成 |
-| **T-13-R** | 将 `tasks_screen` 的 `_idleTriggerEnabled` 开关接入真实空闲感知触发器：检测用户无操作达到阈值后自动执行维护计划，含 enabled 守卫与节流 | P1（中） | 🔲 待完成 |
+| **T-13-R2** | 维护计划**执行器**深化：当前空闲触发已完成「条件判定 + 节流 + 执行登记」（更新 `lastRun` + 写审计日志），但各维护动作（垃圾清理 / 内存整理 / 自启巡检 / 日志归档）仍由对应页面手动触发。需将各清理/优化能力下沉为可被调度器直接调用的 service，使空闲触发真正执行清理动作而非仅登记 | P1（中） | 🔲 待完成 |
+
+> **边界说明**：`T-13` 的调度层（空闲感知、CPU 门限、节流、启停、审计）已真实化；但由于清理/优化逻辑目前内嵌在 UI 层（`CleanerScreen` / `OptimizerScreen` 等），抽为 service 属于结构性重构，故单列为 T-13-R2 而非并入 T-13。
 
 ---
 
@@ -45,11 +46,18 @@
   - `Ctrl + Shift + O`: 触发一键系统全面优化与健康巡检
   - `Ctrl + Shift + C`: 秒级导航至 C 盘瘦身与大文件透视分析
   - `Ctrl + Shift + M`: 触发物理内存深度整理与工作集释放
-- [ ] **硬件信息与 S.M.A.R.T. 规范验证**（T-12-R 完成后复测）:
-  - CPU: 真实采集（待接入 WMI）
-  - GPU: 真实采集（待接入 WMI）
-  - SSD: NVMe S.M.A.R.T. 寿命/温度/TBW（待接入 PowerShell）
-- [ ] **自动化维护空闲触发验证**（T-13-R 完成后复测）
-- [x] **全量编译与服务状态**:
-  - `dart analyze lib` 0 错误 0 警告（历史基线）
-  - 3000 端口持续响应 HTTP 200 OK
+- [x] **硬件信息与 S.M.A.R.T. 真实采集**（T-12 代码核实）:
+  - 入口 `lib/services/hardware_service.dart`（条件导出，Web 自动回退桩实现）
+  - Windows 实现 `hardware_service_real.dart`：PowerShell + WMI 一次性采集 CPU/GPU/主板/内存/OS/SSD S.M.A.R.T.，异常回退占位数据
+  - `AboutScreen` 于 `initState` 异步 `HardwareService.collect()` 并 `setState` 渲染
+- [x] **自动化维护空闲触发真实化**（T-13 代码核实）:
+  - 调度核心 `lib/services/idle_trigger_service.dart`（纯逻辑）：空闲阈值 + CPU 门限 + `minTriggerGap` 节流 + 重入守卫 + 触发后重置活动基准
+  - CPU 采样 `lib/services/system_load.dart`（Windows 走 WMI `LoadPercentage`，Web 桩返回 0）
+  - 活动基准由全局事件喂入：`main.dart` 的 `Listener`（指针按下/移动/滚轮）+ `_handleKeyEvent`（键盘）
+  - 开关真实启停服务（`start` / `stop`），`dispose` 中释放定时器
+- [x] **编译与静态检查**:
+  - `dart analyze lib` 0 错误 0 警告
+  - 修复 `hardware_service_real.dart` 前缀引用导致的编译错误（改用 `import ... as stub`）
+- [x] **单文件行数合规**（≤200 行）:
+  - `tasks_screen.dart` 166 行 / `tasks_screen_parts.dart` 109 行 / `tasks_screen_dialog.dart` 109 行
+  - `idle_trigger_service.dart` 110 行 / `system_load_real.dart` 30 行

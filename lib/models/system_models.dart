@@ -251,7 +251,9 @@ class MaintenanceTask {
   final String id;
   final String name;
   final String schedule;
-  final String lastRun;
+
+  /// 上次运行时间。由用户操作或智能空闲感知触发器写入。
+  String lastRun;
   final String target;
   bool isEnabled;
 
