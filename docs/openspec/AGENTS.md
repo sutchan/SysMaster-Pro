@@ -4,9 +4,9 @@
 
 ## 1. 目录约定
 
-- 每个 feature 一个目录：`openspec/specs/<feature>/spec.md`。
+- 每个 feature 一个目录：`specs/<feature>/spec.md`。
 - `<feature>` 使用 **kebab-case**（如 `scheduled-tasks`、`ai-recommend`）。
-- 配套文档在 `docs/`：`docs/features/<模块名>.md`、`docs/design/*`。
+- 配套文档在 `../`（项目文档根目录）：`../features/<模块名>.md`、`../design/*`。
 
 ## 2. spec.md 结构
 
@@ -33,23 +33,23 @@
 
 - **原型 ↔ 代码 ↔ 规范** 最小颗粒度对齐：spec 的 Requirement 必须来自 `lib/modules/*.dart` 真实 API 与 `prototype.html` 实际交互。
 - 修改 spec 时同步检查 `prototype.html` 对应 `screen-<id>` 交互是否一致。
-- 新增 feature 必须在 `docs/features/` 有对应文档，并在 `docs/INDEX.md` §2.4 功能模块表登记。
+- 新增 feature 必须在 `../features/` 有对应文档，并在 `../INDEX.md` §2.4 功能模块表登记。
 
 ## 4. 占位 spec 规则
 
 - 仅 `status: planned` 的 spec 允许"不含实现约束"。
-- 占位 spec 必须引用 `docs/ROADMAP.md` 对应条目，并声明安全约束（如涉及 AI/远程/插件）。
+- 占位 spec 必须引用 `../ROADMAP.md` 对应条目，并声明安全约束（如涉及 AI/远程/插件）。
 - 启动开发（转 `in-progress`）前必须补全 Requirements/Scenarios。
 
 ## 5. 版本与变更
 
 - spec 文档头注释版本随应用版本（`pubspec.yaml`）同步，仅被改文件更新。
-- 交付的功能在 `docs/docs-changelog.md` 与根 `CHANGELOG.md` 记录版本。
+- 交付的功能在 `../docs-changelog.md` 与根 `CHANGELOG.md` 记录版本。
 
 ## 6. 校验清单（提交前）
 
 - [ ] 目录名 kebab-case，含 `spec.md`
 - [ ] Requirement 来自真实代码 API
 - [ ] 原型 screen-id 存在且交互一致
-- [ ] 若新功能：已登记 `docs/INDEX.md` 与 `ROADMAP.md`
+- [ ] 若新功能：已登记 `../INDEX.md` 与 `../ROADMAP.md`
 - [ ] 未批量刷写无关文档头注释

@@ -846,7 +846,7 @@
 ### 文档版本同步与计数修正 (docs/chore)
 - 统一 docs 目录下 51 篇滞后文档（1.8.14）的「文档版本 / 对应应用版本 / 文件版本」展示位至 v1.8.27
 - 修正 `windows_app_build_spec.md` 文档头 frontmatter `version: 1.8.14` → 1.8.27
-- 修正功能计数矛盾：openspec/README（标题与正文自相矛盾 10↔15）与 docs/README 误写「15 个已交付 feature」，统一为「10 个已交付 feature（+ 3 个占位 spec）」
+- 修正功能计数矛盾：docs/openspec/README（标题与正文自相矛盾 10↔15）与 docs/README 误写「15 个已交付 feature」，统一为「10 个已交付 feature（+ 3 个占位 spec）」
 - 清理 features 模块（`启动项管理模块`/`日志管理模块`/`性能监控模块`）内嵌陈旧 `// 文件版本: 1.0.13/1.0.15` 注释
 - 同步 `docs/features/spec.md`、`docs/CHANGELOG.md` 当前文档版本至 v1.8.27
 
@@ -966,9 +966,9 @@
 ## [1.8.18] - 2026-08-21
 
 ### 文档清理 (docs)
-- 删除与已移除孤儿代码脱节的规范文档：`openspec/specs/` 下 `system-info`、`disk-analyzer`、`system-cleaner`、`maintenance-tasks`、`scheduled-tasks` 五篇 spec
+- 删除与已移除孤儿代码脱节的规范文档：`docs/openspec/specs/` 下 `system-info`、`disk-analyzer`、`system-cleaner`、`maintenance-tasks`、`scheduled-tasks` 五篇 spec
 - 删除 `docs/features/` 下对应已删模块的文档：系统信息监控模块、磁盘空间分析模块、系统清理模块、维护任务模块、维护结果模块、计划任务模块
-- 更新索引对齐实际代码：`openspec/README.md` 功能清单由 15 项收敛为 10 项已交付 feature；`docs/README.md`、`docs/features/spec.md` 移除死链并调整模块关系图与协作流程
+- 更新索引对齐实际代码：`docs/openspec/README.md` 功能清单由 15 项收敛为 10 项已交付 feature；`docs/README.md`、`docs/features/spec.md` 移除死链并调整模块关系图与协作流程
 - 保留仍有效的 `system-optimizer`（对应 `system_optimization_screen`）等规范
 
 ## [1.8.17] - 2026-08-21
@@ -1137,16 +1137,16 @@
 - 原型 `prototype/` 落地界面模式：`js/app.js` 新增 `setUiMode`/`applyUiMode` 及导航分组显隐逻辑，导航项/屏幕分别标注 `data-mode`/`data-expert-only`，`js/data.js`/`js/tables.js` 设置分组新增界面模式开关绑定
 
 ### 文档 (docs)
-- `openspec/specs/settings/spec.md` 新增 `Requirement: 界面模式切换`；`openspec/specs/design-system/spec.md` 新增 `Requirement: 界面模式切换`（导航显隐/页面回退/持久化同步）
-- `openspec/README.md` 更新 design-system 行说明
+- `docs/openspec/specs/settings/spec.md` 新增 `Requirement: 界面模式切换`；`docs/openspec/specs/design-system/spec.md` 新增 `Requirement: 界面模式切换`（导航显隐/页面回退/持久化同步）
+- `docs/openspec/README.md` 更新 design-system 行说明
 - `README.md` 版本升至 v1.8.0，新增"界面模式"功能章节、界面预览与功能亮点条目
 - **全量文档规范审查与修复**（本次新增）：
-  - 清理 `docs/README.md` 过时 OpenSpec 索引的大量死链（`AGENTS.md`/`AAGENTS.md` 拼写错误、失效的 `changes/*` 提案链接、`specs/CHANGELOG.md` 等），重写为与 `openspec/README.md` 分层的干净文档导航，并修正 "Windowss" 错别字
+  - 清理 `docs/README.md` 过时 OpenSpec 索引的大量死链（`AGENTS.md`/`AAGENTS.md` 拼写错误、失效的 `changes/*` 提案链接、`specs/CHANGELOG.md` 等），重写为与 `docs/openspec/README.md` 分层的干净文档导航，并修正 "Windowss" 错别字
   - 修复 `docs/文档格式规范.md` 模板版本号不一致（正文示例 `1.7.0`、文末 `1.1.0` → `1.7.2`）
   - 清理根目录遗留的 4 个临时修复脚本 `repair_feat2*.mjs`
   - 逐文件人工修复 25+ 个文档的历史编码损坏乱码（U+FFFD，约 1900 处）：`docs/features/*`、`docs/installation/*`、`docs/technical/*`、`docs/测试规范.md`、`docs/文档格式规范.md`、`docs/国际化(L10n)规范.md`、`docs/错误处理与日志规范.md`、`docs/UI组件设计规范.md`、`docs/数据模型与状态管理规范.md`、`docs/user-guide/spec.md` 等，采用「逐文件上下文词典 + 验证 FFFD 清零」方法
   - **box 图乱码恢复与重建（docs 全库 FFFD 清零）**：将此前保留的 ~460 处 box 图框线乱码（ASCII 制表符 `─`/`│`/`┐` 等损坏）全部恢复或重建——恢复目录树竖线（windows_app_build、developer-guide、国际化、windows_app_build_spec）、architecture/spec.md 的 box 图顶边 `─`/`┐`、重写 developer-guide / 项目架构规范的 lib 目录树、重建项目架构规范「模块-服务-模型」分层图、数据存储与访问「存储层次」与「数据关系」图、测试策略「测试生命周期」图、错误处理「错误层次」表；最终 `docs/` 全库 U+FFFD 清零
-  - **重构 `docs/features/spec.md` 功能模块总览**：原文件为 GBK 编码且引用废弃路径 `openspec/specs/features/`、含旧模块（C盘清理/清理历史）——重写为 UTF-8 总览，对齐 openspec 15 个 feature（`openspec/specs/<feature>/spec.md`），修正模块映射与扩展指南路径，补充模块关系图；全库废弃路径 `openspec/specs/features/` 已清零
+  - **重构 `docs/features/spec.md` 功能模块总览**：原文件为 GBK 编码且引用废弃路径 `docs/openspec/specs/features/`、含旧模块（C盘清理/清理历史）——重写为 UTF-8 总览，对齐 openspec 15 个 feature（`docs/openspec/specs/<feature>/spec.md`），修正模块映射与扩展指南路径，补充模块关系图；全库废弃路径 `docs/openspec/specs/features/` 已清零
 
 ## [1.7.3] - 2026-08-19
 
@@ -1268,7 +1268,7 @@
 ### 构建 (build)
 - 清理根目录散落文件：删除被忽略的构建日志与 IDE 项目文件
 - 迁移 `security_best_practices_report.md` 至 `docs/technical/`，同步两处引用
-- 删除空目录 `lib/pages/`、`openspec/reports/`
+- 删除空目录 `lib/pages/`、`docs/openspec/reports/`
 - 强化 `.gitignore` 显式忽略构建日志与 `*.iml`，保持根目录整洁
 
 ---

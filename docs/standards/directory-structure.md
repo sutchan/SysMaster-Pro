@@ -12,7 +12,7 @@
 | lib/*.dart | 270 文件 / 35,366 行（其中 l10n 生成 13 个约 7.5k 行，手写 257 个约 27.8k 行） |
 | test/*.dart | 32 文件（unit 30 / fixture 2），widgets 与 screens 覆盖为 0 |
 | docs/*.md | 80 文件（11 个子目录 61 + 根目录散落 19） |
-| openspec/*.md | 15 文件（AGENTS / README / specs×13） |
+| docs/openspec/*.md | 15 文件（AGENTS / README / specs×13） |
 | 其他展示目录 | prototype/ 5、site/ 5、web/ 5（合计 22 文件） |
 | 根目录条目 | 26 项（其中 9 项为临时产物、3 个空日志） |
 
@@ -30,7 +30,7 @@ SysMaster-Pro/
 │  ├─ architecture/ build/ code_review/ design/ development/ features/
 │  │  installation/ operations/ standards/ technical/ testing/ user-guide/
 │  └─ 各子目录 README.md 为分类索引（原 spec.md，消除与 openspec 同名歧义）
-├─ openspec/      ← 仅 13 个真实规范 spec.md（AGENTS/README/specs×13）
+├─ docs/openspec/      ← 仅 13 个真实规范 spec.md（AGENTS/README/specs×13）
 ├─ prototype/ site/ web/ windows/ scripts/ test/
 └─ 根目录：README.md CHANGELOG.md LICENSE pubspec.yaml l10n.yaml
            analysis_options.yaml .gitignore .gitattributes .metadata
@@ -56,7 +56,7 @@ SysMaster-Pro/
 | # | 问题 | 现状 | 建议 |
 |---|------|------|------|
 | P1-1 | **docs 根目录散落 19 个 md** | `ARCHITECTURE.md`、`ROADMAP.md`、`project.md`、`tasks.md`、`tech_stack.md`、`ci-cd.md`、`prototype_consistency_checklist.md`、`README.md`、`CHANGELOG.md` 及各「XX 规范.md」平铺在 docs/ 根 | 按主题归位：架构类→`docs/architecture/`；开发/构建类→`docs/development/`；测试规范→`docs/testing/`；**新建 `docs/standards/` 收纳全部规范文档**（命名与代码风格、国际化L10n、数据模型与状态管理、文档格式、错误处理与日志、UI组件设计、模块详细设计、项目架构、测试规范、文档格式规范、目录结构优化建议） |
-| P1-2 | **两套 `spec.md` 同名冲突** | `docs/*/spec.md` 共 11 个（architecture/build/code_review/design/development/features/installation/operations/technical/testing/user-guide），`openspec/specs/*/spec.md` 共 13 个 | 明确分工并写进 `docs/INDEX.md`：openspec/ = 变更提案（change workflow 产物，只读参考）；docs/ = 项目长期文档。docs 侧统一改名 `<area>-spec.md`，消除同名歧义 |
+| P1-2 | **两套 `spec.md` 同名冲突** | `docs/*/spec.md` 共 11 个（architecture/build/code_review/design/development/features/installation/operations/technical/testing/user-guide），`docs/openspec/specs/*/spec.md` 共 13 个 | 明确分工并写进 `docs/INDEX.md`：docs/openspec/ = 变更提案（change workflow 产物，只读参考）；docs/ = 项目长期文档。docs 侧统一改名 `<area>-spec.md`，消除同名歧义 |
 | P1-3 | **两个 README / 两个 CHANGELOG 混淆** | 根 `README.md`（项目入口）+ `docs/INDEX.md`（文档导航，198 行）；根 `CHANGELOG.md`（应用版本变更，121 KB）+ `docs/docs-changelog.md`（文档文件更新日志，350 行） | `docs/INDEX.md` → `docs/INDEX.md`（导航索引）；`docs/docs-changelog.md` → `docs/docs-changelog.md` |
 | P1-4 | 中英混排命名 | docs 子目录内中文名文档 20+（开发规范、架构设计、安装说明、内存清理模块…）与 `component_library.md` 等英文名并存 | 采用「英文文件名 + 首行中文大标题」统一：中文文档重命名为 `xxx-cn.md` 或按 P1-1 归入对应子目录时统一用英文文件名、正文保留中文标题 |
 | P1-5 | 文档版本号滞后 | `docs/INDEX.md` 仍标 1.8.89（根 README 已 1.8.138） | 统一由 `scripts/check_version_consistency.mjs` 覆盖 docs 展示位，或去掉「文档版本」字段只保留「对应应用版本」 |
@@ -69,7 +69,7 @@ SysMaster-Pro/
 | P2-2 | `lib/modules/` 与 `lib/services/` 职责边界模糊 | modules 内含 `maintenance_task_service.dart`、`scheduled_task_service.dart`、`log_manager.dart`（实为 service），而 services/system 下又有 `settings_service.dart` | 明确定位：modules = 业务编排层（组合多个 service），services = 原子能力（IO/系统命令/状态读写）。本次不建议物理搬迁（影响 50+ import），先在 `docs/architecture/README.md` 写清分层规则 |
 | P2-3 | 测试目录与源码不完全镜像 | test 下有 models/modules/providers/services/security/utils，无 widgets/screens/theme | 长期目标：补 widget 测试（T-08/T-09 欠账） |
 | P2-4 | 两套 AI IDE 配置并存 | `.trae/rules` + `.trae/skills/openspec-*`；`.codebuddy` 已 symlink 到 `.workbuddy`（+memory/skills/review/design-engine） | 按既定约定将 `.trae` 内容并入 `.workbuddy/skills/`，再把 `.trae` 建为指向 `.workbuddy` 的 junction/symlink |
-| P2-5 | 四个「展示类」目录边界不清 | `prototype/`（HTML 原型）、`site/`（Pages 落地页产物）、`web/`（Flutter web 平台目录）、`openspec/`（规范提案） | 不需要合并，但需在 `docs/INDEX.md` 的导航表逐项写明用途与维护者，避免新人误改 |
+| P2-5 | 四个「展示类」目录边界不清 | `prototype/`（HTML 原型）、`site/`（Pages 落地页产物）、`web/`（Flutter web 平台目录）、`docs/openspec/`（规范提案） | 不需要合并，但需在 `docs/INDEX.md` 的导航表逐项写明用途与维护者，避免新人误改 |
 
 ---
 
@@ -96,7 +96,7 @@ SysMaster-Pro/
 │     ├─ testing-standard.md        # 原 测试规范.md
 │     └─ directory-structure.md     # 本文
 ├─ lib/            （models / modules / providers / screens / services / theme / utils / widgets / l10n）
-├─ openspec/       （仅保留变更提案，specs/*/spec.md）
+├─ docs/openspec/       （仅保留变更提案，specs/*/spec.md）
 ├─ prototype/ site/ web/ windows/ assets/
 ├─ scripts/        （4 个 CI 门禁脚本 + 发布说明提取）
 ├─ test/

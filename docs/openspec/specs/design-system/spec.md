@@ -3,7 +3,7 @@
 **feature**: design-system
 **原型屏幕**: `screen-components`
 **Flutter 文件**: 主题 `lib/providers/settings_provider.dart`（已落地）；令牌扩展 `lib/theme/sysmaster_theme.dart`（**已落地**，提供 `SysMasterTokens` + `ExtraTokens` 两个 `ThemeExtension`，HSL 三元组与 `prototype.html` `:root` 对齐）；界面模式 `lib/models/app_settings.dart` 的 `uiMode`（简单/专家）经 `AppSettings.filteredNavigationItems()` 真实生效；自检页 `lib/screens/design_system_screen.dart`（**可选增强，尚未创建**，不影响其余 Requirement 落地）
-**依赖**: `docs/design/design_system.md`、`docs/design/component_library.md`、`docs/design/interaction_standards.md`
+**依赖**: `../../../design/design_system.md`、`../../../design/component_library.md`、`../../../design/interaction_standards.md`
 
 ## Requirements
 

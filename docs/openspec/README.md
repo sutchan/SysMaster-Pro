@@ -2,9 +2,9 @@
 
 **项目**：SysMaster-Pro（Flutter Windows 系统优化工具）
 **建立日期**：2026-07-21
-**规范格式**：OpenSpec（每个 feature 一个目录 `openspec/specs/<feature>/spec.md`，含 `## Requirements`，需求下含 `#### Scenario: <Given/When/Then>`）
-**设计令牌来源**：`prototype/prototype.html` `:root`（详见 `docs/design/design_system.md`）
-**配套文档**：`docs/design/design_system.md`、`docs/design/component_library.md`、`docs/design/interaction_standards.md`
+**规范格式**：OpenSpec（每个 feature 一个目录 `specs/<feature>/spec.md`，含 `## Requirements`，需求下含 `#### Scenario: <Given/When/Then>`）
+**设计令牌来源**：`prototype/prototype.html` `:root`（详见 `../design/design_system.md`）
+**配套文档**：`../design/design_system.md`、`../design/component_library.md`、`../design/interaction_standards.md`
 
 > 本索引实现 **原型屏幕 id ↔ Flutter 文件 ↔ 规范** 的最小颗粒度对齐。每个 spec 的 Requirement 来自对应 `lib/modules/*.dart` 的真实 API 与 `prototype.html` 的实际交互。
 
@@ -25,7 +25,7 @@
 
 ## 安全规范（跨模块引用）
 
-各 spec 中标注 `SEC-xxx` 的场景对齐 `docs/technical/security_best_practices_report.md`：
+各 spec 中标注 `SEC-xxx` 的场景对齐 `../technical/security_best_practices_report.md`：
 
 - SEC-001 命令注入·进程终止：`Process.run('powershell.exe', ['-Command','Stop-Process','-Id', pid])`，`runInShell:false`
 - SEC-002 命令注入·启动项：注册表路径白名单 `_allowedRegistryPathPrefixes`
@@ -43,7 +43,7 @@
 
 ## 占位 spec 与未来方向
 
-除 10 个已交付 feature 外，另有 **3 个 `status: planned` 占位 spec**，对应 [docs/ROADMAP.md](../docs/ROADMAP.md) 的中长期规划：
+除 10 个已交付 feature 外，另有 **3 个 `status: planned` 占位 spec**，对应 [../ROADMAP.md](../ROADMAP.md) 的中长期规划：
 
 - `ai-recommend` —— AI 优化建议引擎（R-05，本地优先）
 - `remote-monitor` —— 远程监控（R-06，同网段聚合）

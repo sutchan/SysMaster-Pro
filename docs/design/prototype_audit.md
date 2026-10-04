@@ -1,7 +1,7 @@
 # SysMaster-Pro 原型设计评审与改进方案
 
 > 评审对象：`prototype/prototype.html` v1.8.29 + `prototype/css/*` + `prototype/js/*`
-> 对照基准：`docs/design/design_system.md`、`docs/design/component_library.md`、`docs/design/interaction_standards.md`、`openspec/README.md`
+> 对照基准：`docs/design/design_system.md`、`docs/design/component_library.md`、`docs/design/interaction_standards.md`、`../openspec/README.md`
 > 评审日期：2026-08-25
 > 性质：纯设计/交互评审，**不涉及代码实现**
 >

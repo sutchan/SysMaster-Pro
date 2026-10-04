@@ -4,7 +4,7 @@
 **状态**: planned（尚未启动，路线图中 R-10）
 **原型屏幕**: 待定
 **Flutter 文件**: 待定
-**依赖**: `design-system`、`docs/ROADMAP.md` R-10
+**依赖**: `design-system`、`../../../ROADMAP.md` R-10
 
 > 本 spec 为**占位**，仅描述目标与约束。启动开发前需补全 Requirements/Scenarios。
 

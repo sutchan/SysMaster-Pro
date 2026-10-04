@@ -156,7 +156,7 @@ SysMaster-Pro/
 │   ├── utils/          # 工具类（命令执行、路径校验等）
 │   └── widgets/        # 通用组件
 ├── docs/               # 项目文档
-├── openspec/           # OpenSpec 规范（原型屏幕↔代码↔规范对齐）
+├── docs/openspec/           # OpenSpec 规范（原型屏幕↔代码↔规范对齐）
 ├── prototype/          # 交互原型
 └── web/                # Web 平台资源
 ```
@@ -215,7 +215,7 @@ SysMaster-Pro/
 | [docs/INDEX.md](docs/INDEX.md) | 项目文档总导航 |
 | [docs/standards/architecture-spec.md](docs/standards/architecture-spec.md) | 架构分层与模块规范 |
 | [docs/features/README.md](docs/features/README.md) | 功能模块总览与映射 |
-| [openspec/README.md](openspec/README.md) | OpenSpec 规范体系索引 |
+| [docs/openspec/README.md](docs/openspec/README.md) | OpenSpec 规范体系索引 |
 | [prototype/prototype.html](prototype/prototype.html) | 交互原型 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新日志 |
 

@@ -93,5 +93,5 @@
 ## 8. 相关文档
 
 - [项目架构规范](项目架构规范.md) §10 演进规划（本文件细化来源）
-- [OpenSpec 索引](../openspec/README.md)
+- [OpenSpec 索引](openspec/README.md)
 - [安全审查报告](technical/security_best_practices_report.md)

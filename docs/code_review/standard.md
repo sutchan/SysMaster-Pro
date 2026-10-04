@@ -136,7 +136,7 @@ class ProcessError extends ProcessState { final String message; }
 
 ## 6. 安全（SEC-001 ~ SEC-010 落地检查）🔴
 
-本项目已有成熟安全基线（见 `openspec/README.md` 与 `lib/utils/command_executor.dart`），
+本项目已有成熟安全基线（见 `../openspec/README.md` 与 `lib/utils/command_executor.dart`），
 **每条涉及系统操作的 PR 必须逐条核对**：
 
 | 编号 | 要求 | 机器/人工 |
@@ -231,6 +231,6 @@ pubspec 已引入 `flutter_localizations` + `intl`。
 - ✅ `PathValidator` 路径安全校验（绝对路径/扩展名白名单/父目录遍历拦截）。
 - ✅ `process_manager_provider.dart` 普遍使用 `unawaited(logError(...))` 的正确异步处置。
 - ✅ 设计令牌单一来源（`sysmaster_theme.dart`）与 10+ `Sys*` 组件库。
-- ✅ `openspec/` 以「原型屏 id ↔ 模块 API ↔ Screen ↔ spec」最小颗粒度对齐需求。
+- ✅ `../openspec/` 以「原型屏 id ↔ 模块 API ↔ Screen ↔ spec」最小颗粒度对齐需求。
 
 > 评审者请将上述标准与 [`checklist.md`](checklist.md) 对照使用；标准修订须经团队评审并更新版本号。

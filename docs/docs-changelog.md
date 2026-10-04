@@ -10,7 +10,7 @@
 
 ## 1.8.89 (2026-09-09)
 **主要更新**：
-- 全量同步文档版本展示位至 v1.8.89（pubspec.yaml 权威源）：docs/ 与 openspec/ 下 55 篇文档头「文档版本/文件版本/对应应用版本/Document Version」统一（此前滞后至 1.8.72 / 1.8.52）
+- 全量同步文档版本展示位至 v1.8.89（pubspec.yaml 权威源）：docs/ 与 docs/openspec/ 下 55 篇文档头「文档版本/文件版本/对应应用版本/Document Version」统一（此前滞后至 1.8.72 / 1.8.52）
 - 修正 `docs/README.md` 错误表述：原称"系统信息/磁盘分析/系统清理/计划任务/维护任务等模块已于 v1.8.17 移除"，实际这些模块已重新接入为真实导航路由（截至 v1.8.89 共 18 个路由）；§2.4 新增"已接入导航但暂无独立文档的功能路由"表
 - 保留历史记录：`CHANGELOG.md` 历史小节标题、审计时项目版本（v1.8.40）、原型评审对象版本（v1.8.29）不作篡改
 
@@ -37,14 +37,14 @@
 
 ## 1.8.50 (2026-08-26)
 **主要更新**：
-- 文档全量同步：将 docs/ 与 openspec/ 下全部 55 篇文档的「文档版本 / 文件版本 / 对应应用版本 / Document Version」字段统一至 v1.8.50（与 pubspec.yaml 权威源对齐）
+- 文档全量同步：将 docs/ 与 docs/openspec/ 下全部 55 篇文档的「文档版本 / 文件版本 / 对应应用版本 / Document Version」字段统一至 v1.8.50（与 pubspec.yaml 权威源对齐）
 - 修正 `user_guide.md` 的 `Corresponding Application Version` 字段 1.8.27 → 1.8.50
 - 保留历史记录：`CHANGELOG.md` 历史小节标题、`encoding-audit` 审计时项目版本（v1.8.40）、`prototype_audit` 评审对象原型版本（v1.8.29）不作篡改
 
 ## 1.8.27 (2026-08-24)
 **主要更新**：
 - 文档同步：统一 docs 下 51 篇滞后文档（1.8.14）版本展示位至 v1.8.27，修正 `windows_app_build_spec.md` 文档头 frontmatter `version`
-- 修正功能计数矛盾：openspec/README 与 docs/README 误写「15 个已交付 feature」，统一为「10 个已交付 feature（+ 3 个占位）」；openspec/README 标题口径同步
+- 修正功能计数矛盾：docs/openspec/README 与 docs/README 误写「15 个已交付 feature」，统一为「10 个已交付 feature（+ 3 个占位）」；docs/openspec/README 标题口径同步
 - 清理 features 模块内嵌陈旧 `// 文件版本: 1.0.13/1.0.15` 注释
 - 同步 `docs/features/spec.md`、`docs/CHANGELOG.md` 当前文档版本至 v1.8.27
 
@@ -109,8 +109,8 @@
 **主要更新**：
 - **全量文档规范审查与乱码修复**：逐文件人工修复 25+ 个文档的历史编码损坏乱码（U+FFFD，约 1900 处），采用「逐文件上下文词典 + 验证清零」方法
 - **box 图乱码恢复与重建**：将 ~460 处 box 图框线乱码全部恢复或重建（目录树竖线、box 图顶边、lib 目录树、模块-服务-模型分层图、存储层次/数据关系图、测试生命周期图、错误层次表），**`docs/` 全库 U+FFFD 清零**
-- **重构 `docs/features/spec.md` 功能模块总览**：GBK 编码 + 废弃路径 `openspec/specs/features/` + 旧模块清单 → 重写为 UTF-8、对齐 openspec 15 个 feature（`openspec/specs/<feature>/spec.md`）、修正模块映射与扩展指南路径；全库废弃路径清零
-- **清理 `docs/README.md` 死链**：重写过时 OpenSpec 索引，移除 `AGENTS.md`/`AAGENTS.md`（拼写错误）、失效 `changes/*` 提案、`specs/CHANGELOG.md` 等失效引用，与 `openspec/README.md` 分层导航；修正 "Windowss" 错别字
+- **重构 `docs/features/spec.md` 功能模块总览**：GBK 编码 + 废弃路径 `docs/openspec/specs/features/` + 旧模块清单 → 重写为 UTF-8、对齐 openspec 15 个 feature（`docs/openspec/specs/<feature>/spec.md`）、修正模块映射与扩展指南路径；全库废弃路径清零
+- **清理 `docs/README.md` 死链**：重写过时 OpenSpec 索引，移除 `AGENTS.md`/`AAGENTS.md`（拼写错误）、失效 `changes/*` 提案、`specs/CHANGELOG.md` 等失效引用，与 `docs/openspec/README.md` 分层导航；修正 "Windowss" 错别字
 - **修复 `docs/文档格式规范.md` 模板版本号**：正文示例 `1.7.0`、文末 `1.1.0` 统一为 `1.7.2`
 - **清理根目录遗留临时脚本**：删除 `repair_feat2*.mjs`
 - 同步文档版本展示位至 v1.8.0，与根 CHANGELOG / pubspec / README 保持一致
@@ -143,7 +143,7 @@
 
 ## 1.6.6 (2026-08-19)
 **主要更新**：
-- 同步全部项目文档版本展示位至 v1.6.6（README、docs/README、architecture/spec.md、tech_stack.md、openspec/README）
+- 同步全部项目文档版本展示位至 v1.6.6（README、docs/README、architecture/spec.md、tech_stack.md、docs/openspec/README）
 - 补齐 docs/CHANGELOG.md 缺失的 1.6.1~1.6.5 版本小节，与根 CHANGELOG 对齐
 
 ## 1.6.5 (2026-08-12)
@@ -169,7 +169,7 @@
 **主要更新**：
 - 清理根目录散落文件：删除被忽略的构建日志与 IDE 项目文件
 - 迁移 `security_best_practices_report.md` 至 `docs/technical/`，同步两处引用
-- 删除空目录 `lib/pages/`、`openspec/reports/`
+- 删除空目录 `lib/pages/`、`docs/openspec/reports/`
 - 强化 `.gitignore` 显式忽略构建日志与 `*.iml`
 
 ## 1.6.1 (2026-08-12)

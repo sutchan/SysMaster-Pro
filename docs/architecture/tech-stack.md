@@ -175,7 +175,7 @@ Flutter SDK  ──┬─── flutter_localizations
 | lib/providers/ | 状态管理 providers |
 | lib/screens/ | 页面组件（UI） |
 | pubspec.yaml | 项目依赖配置 |
-| openspec/ | 项目规范文档 |
+| docs/openspec/ | 项目规范文档 |
 ---
 **文档版本**: 1.8.27
 **更新日期**：2026-08-20

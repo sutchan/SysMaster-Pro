@@ -110,7 +110,7 @@
 | T-30 | Y-4 l10n 缺口治理：约 35 处硬编码中文 UI 文案（18 文件），最集中 `log_filter_bar.dart`(6)、`optimization_results.dart`(5)、`startup_manager_screen.dart`(4)、`process_toolbar.dart`(3)、`navigation_settings.dart`(3) | P2 | 8h | 界面文案无硬编码中文；`app_en.arb`+`app_zh.arb` 同步新增键；11 语言 ARB key 数保持一致 | T-01 | ⬜ 待开始 |
 | T-31 | Y-5 设计令牌纪律：约 70 处硬编码颜色（24 文件），最集中 `cleanup_history_card.dart`(12)、`about_sections_identity.dart`(9) | P2 | 12h | 先甄别 `Colors.transparent`/阴影等合理用法并加白名单，其余替换为 `ExtraTokens.*`/主题令牌；`sysmaster_theme.dart` 外无 hex/`Color(0xFF…)` | 无 | ⬜ 待开始 |
 | T-32 | §3 静态门禁补强：新增 `scripts/check_design_tokens.mjs`（硬编码颜色 / 魔法数字间距圆角）接入 `build.yml`，复用 `check_version_consistency.mjs` 的既有模式 | P2 | 6h | 脚本可检出违规并 exit 1；CI 中运行；支持白名单避免误报 | T-04 | ⬜ 待开始 |
-| T-33 | openspec specs 与实现一致性复核：当前 `openspec/specs/` 仅 13 个 spec，而 ROADMAP/实现涉及 `scheduled-tasks`、maintenance-tasks、disk-analyzer、system-cleaner、system-info 等无对应 spec | P2 | 4h | 输出差异清单；补齐缺失 spec 或修正 ROADMAP 引用 | 无 | ⬜ 待开始 |
+| T-33 | openspec specs 与实现一致性复核：当前 `../openspec/specs/` 仅 13 个 spec，而 ROADMAP/实现涉及 `scheduled-tasks`、maintenance-tasks、disk-analyzer、system-cleaner、system-info 等无对应 spec | P2 | 4h | 输出差异清单；补齐缺失 spec 或修正 ROADMAP 引用 | 无 | ⬜ 待开始 |
 | T-34 | 文档状态滞后同步：`docs/ROADMAP.md` R-02（界面模式）、R-04（版本校验）仍标 🟢 规划中但已实现；根 `docs/code_review/session-overview-v1.8.116.md` 停在 v1.8.116，其"后续建议"两条（wmic 欠账、widget test 为 0）已不成立 | P3 | 2h | 两处文档状态与实际一致；无过期结论误导后续审查 | 无 | ⬜ 待开始 |
 
 > 附注（2026-09-14，v1.8.137 更新）：原报告 1 个存量超限文件 `test/utils/value_equality_test.dart`（427 行，阈值 300）**已拆分完成**——按职责拆为共用夹具 `value_equality_fixtures.dart` 与 5 个测试文件（`value_equality_core_test.dart`/`async_state_equality_test.dart`/`disk_model_value_equality_test.dart`/`settings_model_value_equality_test.dart`/`system_monitor_value_equality_test.dart`，21 用例全保留）；同时拆分 `test/providers/process_manager_provider_test.dart`（216 行）为 `process_manager_fakes.dart` + `process_manager_provider_loading_test.dart`/`process_manager_provider_actions_test.dart`（9 用例全保留）。当前 `node scripts/check_large_files.mjs` 通过（无文件超 300 行），`lib`/`test` 亦无 >200 行手写文件。
@@ -198,7 +198,7 @@ T-18/19/20 (产品决策) ──→ 决定是否启动对应功能开发
 - **质量体检 Y-1/Y-2 修复（T-27/T-28，2026-09-14 第二轮）**：`cpu_performance_fetcher.dart` 降级回退路径与 `analyzeDiskUsage()` 的 `Get-WmiObject` → `Get-CimInstance`；`analyzeDiskUsage()` 实现真实 stdout 解析并删除占位零值。命令串已用 `spawnSync('powershell', …)` 还原实跑验证（exit 0，输出 `Size=223775432704` / `FreeSpace=64995782656`）。
 
 ### 9.3 文档/规范一致性待办（已立项）
-- **openspec specs 与实现脱节**：`openspec/specs/` 现仅 13 个 spec（ai-recommend、dashboard、design-system、log-viewer、memory-cleaner、network-monitor、performance-monitor、plugin-system、process-manager、remote-monitor、settings、startup-manager、system-optimizer），而 ROADMAP/实现涉及的 `scheduled-tasks`、maintenance-tasks/disk-analyzer/system-cleaner/system-info 等无对应 spec。→ **已立为 T-33**。
+- **openspec specs 与实现脱节**：`../openspec/specs/` 现仅 13 个 spec（ai-recommend、dashboard、design-system、log-viewer、memory-cleaner、network-monitor、performance-monitor、plugin-system、process-manager、remote-monitor、settings、startup-manager、system-optimizer），而 ROADMAP/实现涉及的 `scheduled-tasks`、maintenance-tasks/disk-analyzer/system-cleaner/system-info 等无对应 spec。→ **已立为 T-33**。
 - **ROADMAP 状态滞后**：R-01（计划任务独立页）已修正为 ✅ 并标注核查日期；**R-02（界面模式）、R-04（版本校验）仍标 🟢 规划中，实际均已实现**（见 T-12、T-14）；根 `docs/code_review/session-overview-v1.8.116.md` 停在 v1.8.116。→ **已立为 T-34**。
 - **测试覆盖缺口**：`test/` 下 **25 个测试文件**全部为 unit test（utils/services/modules/providers/models/security），**screen/widget 测试为 0**，T-08/T-09 仍是最大短板，建议优先于中期功能开发前补齐。
 

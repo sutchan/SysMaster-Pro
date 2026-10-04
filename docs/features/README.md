@@ -13,7 +13,7 @@ SysMaster-Pro 采用模块化设计，将系统功能划分为多个独立的功
 
 ## 2. 功能模块清单
 
-功能模块与 `openspec/specs/` 的 feature 一一对应，映射关系如下：
+功能模块与 `../openspec/specs/` 的 feature 一一对应，映射关系如下：
 
 | 功能模块（docs/features） | openspec feature | 模块 API（lib/modules） | 详细设计文档 |
 | -------------------------- | ---------------- | ----------------------- | ------------ |
@@ -93,13 +93,13 @@ SysMaster-Pro 采用模块化设计，将系统功能划分为多个独立的功
 
 1. **添加新功能模块**:
    - 在 `lib/modules/` 目录下创建新的模块目录，实现模块的核心功能和接口
-   - 在 `openspec/specs/<feature>/spec.md` 创建对应的权威规范（OpenSpec 格式）
-   - 更新 `openspec/README.md`，添加新模块的映射条目
+   - 在 `../openspec/specs/<feature>/spec.md` 创建对应的权威规范（OpenSpec 格式）
+   - 更新 `../openspec/README.md`，添加新模块的映射条目
    - 在本文档（功能模块清单）中添加新模块的映射关系
 
 2. **扩展现有模块**:
    - 在现有模块目录下添加新的功能类和方法
-   - 更新模块文档（`docs/features/<模块名>.md`）与 `openspec/specs/<feature>/spec.md`，添加新功能的说明
+   - 更新模块文档（`docs/features/<模块名>.md`）与 `../openspec/specs/<feature>/spec.md`，添加新功能的说明
    - 确保向后兼容性，不破坏现有功能
 
 3. **模块间通信**:

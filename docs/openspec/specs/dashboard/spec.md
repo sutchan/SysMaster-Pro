@@ -3,7 +3,7 @@
 **feature**: dashboard
 **原型屏幕**: `screen-dashboard`
 **Flutter 文件**: 模块 API 聚合（CPU/Mem/Disk 首屏预取）；Screen `lib/screens/dashboard_screen.dart`
-**依赖**: `docs/design/design_system.md`、`component_library.md` §2.2 MetricCard、§3、`interaction_standards.md` §7/§8
+**依赖**: `../../../design/design_system.md`、`component_library.md` §2.2 MetricCard、§3、`interaction_standards.md` §7/§8
 
 ## Requirements
 

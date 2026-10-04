@@ -34,7 +34,7 @@ SysMaster-Pro 是一个专门用于 Windows 系统的专业性能和代码优化
 │   ├── theme/        # 主题配置
 │   ├── utils/        # 工具类
 │   └── widgets/      # 通用组件
-├── openspec/         # 项目规范文档（specs/ 按 feature 分目录）
+├── docs/openspec/      # 项目规范文档（specs/ 按 feature 分目录）
 ├── prototype/        # 可交互原型（prototype.html）
 ├── scripts/          # 构建/维护脚本
 ├── test/             # 测试代码（与源代码目录结构对应）
@@ -45,7 +45,7 @@ SysMaster-Pro 是一个专门用于 Windows 系统的专业性能和代码优化
 ### 目录使用规则
 
 - **docs/**: 存放所有项目规范与文档，子目录按主题划分（features/、technical/、testing/、operations/、installation/、user-guide/、design/、development/、build/）
-- **openspec/**: 存放 OpenSpec 规范文件，功能需求按 `specs/<feature>/spec.md` 组织
+- **docs/openspec/**: 存放 OpenSpec 规范文件，功能需求按 `specs/<feature>/spec.md` 组织
 - **lib/modules/**: 存放核心功能模块，每个模块独立封装（扁平组织，不分子目录）
 - **lib/services/**: 按领域分子目录（file/network/storage/system）封装底层系统调用
 - **lib/widgets/**: 存放可复用的 UI 组件

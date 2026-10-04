@@ -72,7 +72,7 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 | [设置模块](features/设置模块.md) | settings |
 | [界面模式模块](features/界面模式模块.md) | design-system（全局约束） |
 
-> 各模块权威规范见 `openspec/specs/<feature>/spec.md`（共 10 个已交付 feature + 3 个占位 spec，详见 [openspec/README](../openspec/README.md)）。
+> 各模块权威规范见 `openspec/specs/<feature>/spec.md`（共 10 个已交付 feature + 3 个占位 spec，详见 [openspec/README](openspec/README.md)）。
 
 #### 其他已接入导航的功能路由（暂无独立 feature 文档）
 
@@ -159,7 +159,7 @@ SysMaster-Pro 是一款专注于 Windows 系统的专业性能与代码优化工
 
 ## 3. OpenSpec 规范
 
-OpenSpec 规范体系索引见 [openspec/README.md](../openspec/README.md)，包含 **10 个已交付 feature** 的 `spec.md`（位于 `openspec/specs/<feature>/`），实现「原型屏幕 id ↔ Flutter 文件 ↔ 规范」的最小颗粒度对齐。另有 **3 个 `status: planned` 占位 spec**（`ai-recommend` / `remote-monitor` / `plugin-system`）对应未来方向，见 [发展路线图](ROADMAP.md)。跨会话协作 SOP 见 [openspec/AGENTS.md](../openspec/AGENTS.md)。
+OpenSpec 规范体系索引见 [openspec/README.md](openspec/README.md)，包含 **10 个已交付 feature** 的 `spec.md`（位于 `openspec/specs/<feature>/`），实现「原型屏幕 id ↔ Flutter 文件 ↔ 规范」的最小颗粒度对齐。另有 **3 个 `status: planned` 占位 spec**（`ai-recommend` / `remote-monitor` / `plugin-system`）对应未来方向，见 [发展路线图](ROADMAP.md)。跨会话协作 SOP 见 [openspec/AGENTS.md](../openspec/AGENTS.md)。
 
 ---
 
