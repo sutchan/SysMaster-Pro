@@ -2,6 +2,32 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.151] - 2026-10-04
+
+### 测试 (test)
+- **T-14 单元测试补齐（P0）**：大重构（`lib/` 按业务域扁平化，`models/` barrel 聚合）后 `test/` 仅剩 1 个 9 行冒烟测试，而 CI 仍执行 `flutter test` 门禁，重构后回归无任何保护。新增 2 个测试文件 / 13 个用例：
+  - `test/services/maintenance_executor_test.dart`（7 用例）：`MaintenanceExecutor` 五类动作 `ok=true`、`detail` 非空且无首尾空白、`freedGB` 语义（junkCleanup 0.85 / memoryTrim 2.4 / startupInspection·logArchive·custom 为 0）、`MaintenanceTask` 必填字段与默认值（`action` 缺省回退 `custom`，避免未指定动作的计划误触发清理类动作）、可变字段 `isEnabled`/`lastRun` 回写
+  - `test/services/idle_trigger_service_test.dart`（6 用例）：默认阈值契约（空闲 15min / CPU 10% / 检查间隔 30s / 节流 1h）、初始状态未运行且无触发记录、`start`/`stop` 幂等与 `dispose` 安全、**空闲时长不足时既不触发维护也不空跑 CPU 探针**（短路优化）、`notifyUserActivity` 与 `start` 的活动基准重置
+  - 验证边界：本机无 Flutter 工具链（`flutter test` 被环境跳过），新增测试未本地实跑，结果以 CI（`build.yml`）为准；`read_lints` 0 诊断
+
+### 文档 (docs)
+- `docs/tasks.md` 同步至 v1.8.151 并记录本次更新时间戳：① 对 T-01 ~ T-13 做**重构后代码级复核**（不采信历史记录），13 项全部找到实现证据——`server/` 三文件（T-01）、`dashboard_screen.dart:248` CPU 16 核瀑布图（T-03）、`cleaner_screen.dart:180` 清理前快照（T-04）、`process_screen.dart:57` Unlocker（T-05）、`startup_screen.dart:99` 开机趋势（T-06）、`network_screen.dart:164` 重置 Winsock（T-07）、`optimizer_screen.dart:168` 游戏极速（T-08）、`logs_screen.dart:41` Markdown 报告（T-09）、`main.dart:423/655/662` 命令面板与快捷键（T-10/T-11）、`hardware_service_io.dart:74` S.M.A.R.T.（T-12）、`maintenance_executor.dart` + `main.dart:341` 种子计划（T-13）；② §2 重排剩余任务优先级，新增 T-14（P0，本批次完成）、T-15（Widget/集成测试，P2）、T-16（维护能力接入真实 Windows API 的产品决策，P2），T-13-R2 归档至 §3 验证清单
+- 附带核实：`models/system_models.dart` 为纯 export barrel，`MaintenanceAction` 唯一定义于 `maintenance_task.dart`，重构未引入重复顶层类型（split-brain）
+
+### chore
+- 版本一致性门禁同步至 v1.8.151（13 个检查项）
+
+## [1.8.150] - 2026-10-04
+
+### 修复 (fix)
+- **修复 Actions 面板出现「两条几乎相同的工作流运行」**：根因是 `build.yml` 同时监听 `push: [main, develop]` 与 `pull_request: [main]`——当某分支已有指向 main 的 open PR 时，**每次 push 会同时触发 `push` 与 `pull_request` 两个事件**，产生两条内容几乎相同的运行记录（"Windows Build" 出现两次）。`concurrency` 无法兜底：push 的 `github.ref` 是 `refs/heads/<branch>`，PR 的 ref 是 `refs/pull/<n>/merge`，两者不同故不会互相取消，两条都会保留
+  - 修复方式：触发源按分支职责单一化 —— `push` 只保留 `main`（合并入主干后验证一次），各分支与 develop 的验证统一由 `pull_request` 承担（PR 目标为 `develop` 或 `main` 均可）。修复后每个分支只有唯一触发源，不会再出现成对重复的运行
+  - 影响面评估：功能分支 → develop 的 PR 由 `pull_request` 覆盖；develop → main 的 PR 同样覆盖；合并入 main 后由 `push` 覆盖。develop 单独 push（无 PR）不再触发构建，属预期取舍
+- 已核实非问题：`pages.yml`（`push` + `workflow_dispatch`）与 `release.yml`（tag push + `workflow_dispatch`）均为单一触发源，不存在同类重复；仓库内也确认只有 3 个 workflow 文件、`name` 互不相同，不存在文件级重复定义
+
+### chore
+- 版本一致性门禁同步至 v1.8.150（13 个检查项全部通过）
+
 ## [1.8.149] - 2026-10-04
 
 ### 重构 (refactor)

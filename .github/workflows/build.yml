@@ -1,10 +1,19 @@
 name: Windows Build
 
 on:
+  # 触发源按分支职责单一化，避免同一分支产生两条内容相同的运行记录。
+  #
+  # 原配置 `push: [main, develop]` + `pull_request: [main]` 会导致：某分支已有
+  # 指向 main 的 open PR 时，每次 push 同时触发 push 与 pull_request 两个事件，
+  # 在 Actions 面板表现为两条几乎相同的运行。concurrency 无法兜底——push 的 ref 是
+  # refs/heads/<branch>，PR 的 ref 是 refs/pull/<n>/merge，两者不同故不会互相取消。
+  #
+  # 现分工：push 只保留 main（合并入主干后验证一次），
+  # 各分支与 develop 的验证统一由 pull_request 承担（PR 目标为 develop 或 main 均可）。
   push:
-    branches: [main, develop]
-  pull_request:
     branches: [main]
+  pull_request:
+    branches: [main, develop]
 
 # 同分支并发运行自动取消过期 run，避免重复占用 Windows runner
 # group 含 workflow 名：否则 push 与 pull_request 同 ref 时会互相取消

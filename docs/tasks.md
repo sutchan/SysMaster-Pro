@@ -1,13 +1,17 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.146  
+**文档版本**: 1.8.151  
 **更新日期**: 2026-10-04  
-**最后更新时间戳**: 2026-10-04 (UTC+8)  
-**项目状态**: 进行中（T-12 / T-13 / T-13-R2 均已交付，余下为特性扩展）  
+**最后更新时间戳**: 2026-10-04 21:40 (UTC+8)  
+**项目状态**: 进行中（T-01 ~ T-13 全部交付；本批次新增 T-14 并完成，剩余 T-15 / T-16）  
 
-> **本次更新说明**：经代码级复核确认 **T-12** 的真实硬件采集（`hardware_service` 条件导出 + PowerShell/WMI + Web 桩 + `about_screen` 异步加载）此前已落地，此前"UI 占位"判断已过期；本批次同时完成 **T-13** 智能空闲感知触发器的真实化（新增 `IdleTriggerService` 调度核心 + `SystemLoadService` CPU 采样 + 全局输入事件接入），并顺带修复了 `hardware_service_real.dart` 的编译错误。T-12 / T-13 状态由「部分完成」更新为「已完成」，剩余工作转为各维护动作的执行器深化（见下方 T-13-R2）。
+> **本次更新说明（2026-10-04 21:40）**：项目已完成"按业务域拆分 models 与 widgets"大重构（HEAD `53b39b4`），`lib/` 扁平化为 `main.dart` + `models/`(11) + `screens/`(12) + `services/` + `theme/` + `widgets/`。本批次对 T-01 ~ T-13 做**代码级复核**（非采信历史记录），13 项全部找到实现证据（清单见 §3）；同时发现真实缺口：**`test/` 仅剩 1 个 9 行冒烟测试，重构后已无任何回归保护**，而 CI 仍执行 `flutter test` 门禁。据此新增 **T-14 单元测试补齐（P0）** 并于本批次完成（2 个测试文件 / 13 个用例，覆盖 `MaintenanceExecutor` 五类动作契约与 `IdleTriggerService` 启停短路逻辑）。剩余 **T-15**（Widget/集成测试）与 **T-16**（维护能力接入真实 Windows API，属产品决策）见 §2。
 >
-> **T-13-R2 范围澄清（2026-10-04）**：代码级复核确认，本项目的「垃圾清理 / 内存整理 / 自启巡检 / 日志归档」四类维护能力**当前均为 mock**——逻辑内嵌在 `main.dart` 的私有 State 方法（`_handleClean` / `_handleTrimMemory` / `_handleToggleStartup` / `_addLog`），仅修改内存状态与弹 SnackBar，无任何真实系统 API 调用；仪表盘指标亦由 `_startMetricsSimulation()` 随机模拟。因此 T-13-R2 的"使空闲触发真正执行清理动作而非仅登记"在本应用语境下 = **将上述 mock 维护逻辑抽离为无头 `MaintenanceExecutor` service，并让 `IdleTriggerService` 的 `onTrigger` 真实调用它**（按各启用计划执行对应动作、累加累计释放量、写审计日志），而非仅把 `lastRun` 改为时间戳。是否进一步改为调用真实 Windows API（EmptyWorkingSet / 删除临时文件 / 读注册表 Run 键 / 日志落盘）属更大的独立特性，不在本任务范围。
+> **验证边界（重要）**：本机无 Flutter 工具链（`flutter pub get`/`analyze`/`test` 均被环境跳过），新增测试**未经本地运行**，实际结果以 CI（`build.yml` 的 `flutter test` 步骤）为准。
+
+> **历史说明（T-12 / T-13 / T-13-R2）**：经代码级复核确认 **T-12** 的真实硬件采集（`hardware_service` 条件导出 + PowerShell/WMI + Web 桩 + `about_screen` 异步加载）此前已落地，此前"UI 占位"判断已过期；**T-13** 完成智能空闲感知触发器真实化（`IdleTriggerService` 调度核心 + `SystemLoadService` CPU 采样 + 全局输入事件接入），并修复 `hardware_service_real.dart` 编译错误；**T-13-R2** 将四类 mock 维护逻辑抽离为无头 `MaintenanceExecutor` service 供空闲触发器真实调度。
+>
+> **T-13-R2 范围澄清**：本项目「垃圾清理 / 内存整理 / 自启巡检 / 日志归档」四类维护能力**当前仍为模拟实现**——逻辑集中在 `main.dart` 私有 State 方法与 `MaintenanceExecutor` 中，无任何真实系统 API 调用；仪表盘指标亦由 `_startMetricsSimulation()` 随机模拟。T-13-R2 的"使空闲触发真正执行清理动作而非仅登记"= **将 mock 维护逻辑抽为无头 service 并让 `IdleTriggerService.onTrigger` 真实调用它**；是否进一步接入真实 Windows API（EmptyWorkingSet / 删除临时文件 / 读注册表 Run 键 / 日志落盘）属独立特性，已单列为 **T-16**。
 
 ---
 
@@ -33,9 +37,17 @@
 
 ## 2. 剩余任务与优先级
 
-| 任务编号 | 剩余工作 | 优先级 | 状态 |
-| :--- | :--- | :---: | :---: |
-| **T-13-R2** | 维护计划**执行器**深化：将内嵌于 `main.dart` 的 mock 维护逻辑（垃圾清理 / 内存整理 / 自启巡检 / 日志归档）抽离为无头 `MaintenanceExecutor` service，并让 `IdleTriggerService.onTrigger` 真实调用它，使空闲触发真正执行清理动作而非仅更新 `lastRun` 时间戳 | P1（中） | ✅ 已完成（v1.8.143） |
+| 任务编号 | 剩余工作 | 优先级 | 状态 | 预估 |
+| :--- | :--- | :---: | :---: | :---: |
+| **T-14** | 单元测试补齐：为 `MaintenanceExecutor`（五类维护动作返回契约与释放量口径）与 `IdleTriggerService`（默认配置、启停幂等、条件短路、活动基准）补测试 | P0（阻塞 CI 信心） | ✅ 已完成（v1.8.151，2 文件 / 13 用例） | 3h |
+| **T-15** | Widget / 集成测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、自定义组件测试、端到端主流程 | P2（中） | ⬜ 待开始（需具备 Flutter 工具链的环境或 CI 实施） | 22h |
+| **T-16** | **产品决策**：四类维护能力（垃圾清理 / 内存整理 / 自启巡检 / 日志归档）是否接入真实 Windows API（EmptyWorkingSet / 删除临时文件 / 读注册表 Run 键 / 日志落盘） | P2（中） | ⬜ 待决策 | 决策 1h |
+
+> **T-14 为何是 P0**：CI（`build.yml`）执行 `flutter test` 门禁，而大重构后 `test/` 仅剩 1 个 9 行冒烟测试，任何回归都会直接漏过。该冒烟测试本身也偏脆弱——断言 `find.text('SysMaster')` 依赖 `main.dart:852` 侧边栏品牌文本，UI 一旦重构即静默失效。
+>
+> **T-15 前置条件**：本机无 Flutter 工具链，Widget 测试需 `pumpWidget` 真实渲染 `MainShell`（含定时器与平台通道），必须在具备工具链的环境或 CI 中实施，并以 `flutter test` 实跑结果为准。
+>
+> **已归档**：T-13-R2（维护执行器抽离 + 空闲触发真实调度）已于 v1.8.143 完成，验证清单见 §3。
 
 > **边界说明**：`T-13` 的调度层（空闲感知、CPU 门限、节流、启停、审计）已真实化；但由于清理/优化逻辑目前内嵌在 UI 层（`CleanerScreen` / `OptimizerScreen` 等），抽为 service 属于结构性重构，故单列为 T-13-R2 而非并入 T-13。
 
@@ -69,3 +81,25 @@
   - `main.dart` 的 `_runIdleTriggeredTasks`（空闲触发回调）改为真实调用 `MaintenanceExecutor.run(action)`：按启用计划执行对应动作、累加累计释放量（内存/磁盘分别计数 `_cumulativeRamReclaimedGB` / `_cumulativeDiskCleanedGB`）、写审计日志，写入 `lastRun`
   - 范围说明：本项目维护能力为模拟实现（无真实系统 API 调用），本任务使空闲触发器**真实调度**维护动作而非仅登记；接入真实 Windows API 属独立特性
   - `dart analyze` 0 错误 0 警告（IDE 分析器）；无重复顶层类型名（`MaintenanceResult` / `MaintenanceExecutor` 全局唯一）
+- [x] **T-01 ~ T-13 大重构后代码级复核**（2026-10-04 21:40，13 项全部找到实现证据）:
+  | 任务 | 证据（文件:行号） |
+  |---|---|
+  | T-01 开发服务器 | `server/index.js`、`server/routes/system.js`、`server/mock/system_data.js` |
+  | T-03 仪表盘 | `screens/dashboard_screen.dart:130` 显存、`:248` "CPU 16 逻辑核心负载瀑布图" |
+  | T-04 C 盘清理 | `screens/cleaner_screen.dart:69` ">1GB 超大文件"、`:180` "清理前创建系统快照" |
+  | T-05 进程安全 | `screens/process_screen.dart:57` "文件占用解除工具 (Unlocker)" |
+  | T-06 开机加速 | `models/startup_item.dart:12-15` 三类来源 + `screens/startup_screen.dart:99` "近7次开机趋势"、`:147`/`:171` 计划任务 Tab |
+  | T-07 网络急救 | `screens/network_screen.dart:66` `_resetWinsock`、`:164` "重置 Winsock" |
+  | T-08 深度调优 | `screens/optimizer_screen.dart:32` `_toggleGameTurbo`、`:168` "🚀 极速加速中" |
+  | T-09 审计报告 | `screens/logs_screen.dart:41` Markdown 报告标题、`:150` "导出报告" |
+  | T-10 命令面板 | `main.dart:423` `_openCommandPalette`、`:872` 顶栏入口 |
+  | T-11 全局快捷键 | `main.dart:655` `_handleKeyEvent`、`:662` Ctrl+K 分支 |
+  | T-12 硬件 S.M.A.R.T. | `services/hardware_service_io.dart:74-76` 健康度分级文案 |
+  | T-13 自动化维护 | `services/maintenance_executor.dart`、`models/maintenance_task.dart:8` `MaintenanceAction`、`main.dart:341-343` 种子计划绑定 action |
+  - 附带核实：`models/system_models.dart` 是纯 export barrel，`MaintenanceAction` 唯一定义于 `maintenance_task.dart`，**重构未引入重复顶层类型**（split-brain）
+  - 遗留提示：`lib/l10n/` 为空目录（v1.8.145 移除伪国际化后残留，git 不跟踪空目录，不影响提交）
+- [x] **T-14 单元测试补齐**（v1.8.151）:
+  - `test/services/maintenance_executor_test.dart`（7 用例）：五类动作 `ok=true`、`detail` 非空且无首尾空白、`freedGB` 语义（junkCleanup 0.85 / memoryTrim 2.4 / 其余为 0）、`MaintenanceTask` 必填字段与默认值（`action` 缺省回退 `custom` 避免误触发清理类动作）、可变字段 `isEnabled`/`lastRun` 回写
+  - `test/services/idle_trigger_service_test.dart`（6 用例）：默认阈值契约（15min / 10% / 30s / 1h）、初始状态未运行无触发记录、`start`/`stop` 幂等与 `dispose` 安全、**空闲时长不足时不触发且不空跑 CPU 探针**（短路优化）、`notifyUserActivity` 与 `start` 的活动基准重置
+  - `read_lints` 0 诊断；**本地无 Flutter 工具链，未实跑 `flutter test`，以 CI（`build.yml`）结果为准**
+- [ ] **T-15 / T-16**：见 §2，需 Flutter 工具链环境与产品决策后排期
