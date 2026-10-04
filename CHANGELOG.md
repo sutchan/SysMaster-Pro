@@ -4,16 +4,12 @@
 
 ## [1.8.141] - 2026-10-04
 
-### refactor
-- **清理 Flutter 3.38 弃用 API（T-24）**：`withOpacity` → `withValues(alpha:)`（67 处 / 11 文件）；`Switch`/`SwitchListTile` 的 `activeColor` → `activeThumbColor`（8 处，Checkbox 的合法 `activeColor` 保留）；删除 `settings_screen` 未使用的 `isDark`/`theme` 局部变量；`_idleMinutes` 改 `final`。修复 `flutter analyze` 77 issues 导致 CI 退出码 1
-
-## [1.8.141] - 2026-10-04
-
 ### fix
 - **修复编译错误（阻塞构建）**：`hardware_service_real.dart` 用文件名前缀 `hardware_service_stub.HardwareService.fallback` 访问导入符号（Dart 不允许，编译报 `undefined_identifier` + `const_initialized_with_non_constant_value`）。改为前缀导入 `import 'hardware_service_stub.dart' as stub;` 后经 `stub.HardwareService.fallback` 访问，既消除错误又避免与本文件同名 `HardwareService` 类冲突，且占位数据仍单一来源（不复制演示数据）
-- 全仓 `Color.withOpacity` 弃用 API 迁移至 `withValues(alpha:)`（12 个文件，含 main / 各 screen / fluent_widgets），已确认 0 残留
-- `Switch.activeColor` 弃用参数迁移至 `activeThumbColor`（settings_screen）
-- 版本一致性门禁同步：pubspec / README 徽章与页脚 / 关于页 `_appVersion` / 主界面版本标签 / 原型 `APP_VERSION` 统一至 v1.8.141
+
+### refactor
+- **清理 Flutter 3.38 弃用 API（T-24）**：`withOpacity` → `withValues(alpha:)`（67 处 / 11 文件，0 残留）；`Switch`/`SwitchListTile` 的 `activeColor` → `activeThumbColor`（8 处，Checkbox 的合法 `activeColor` 保留）；删除 `settings_screen` 未使用的 `isDark`/`theme` 局部变量；`_idleMinutes` 改 `final`。修复 `flutter analyze` 77 issues 导致 CI 退出码 1
+- 版本一致性门禁同步：pubspec / README 徽章与页脚 / 关于页 `_appVersion` / 原型 `APP_VERSION` 统一至 v1.8.141
 
 ## [1.8.140] - 2026-10-04
 
