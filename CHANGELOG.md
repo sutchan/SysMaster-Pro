@@ -2,6 +2,23 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.149] - 2026-10-04
+
+### 重构 (refactor)
+- **`lib/models/` 按业务域拆分**：原 `system_models.dart`（294 行）聚合 17 个类型，现拆为 10 个域文件 —— `app_prefs`（界面模式/主题）、`system_metric`（实时指标）、`hardware_spec`（硬件规格与 S.M.A.R.T.）、`process`（进程与风险等级）、`cleaner`（清理分类与大文件）、`startup_item`、`network`、`optimizer_item`、`log_record`、`maintenance_task`（维护计划与动作类型）
+- **`lib/widgets/` 按组件拆分**：原 `fluent_widgets.dart`（378 行）聚合 5 个类，现拆为 `glass_card`、`status_badge`、`sparkline`、`metric_card`、`health_score_dial` 五个单组件文件
+- **两个原文件保留为 barrel（纯 export，零逻辑）**：`system_models.dart` 与 `fluent_widgets.dart` 文件名不变，因此 **既有的 15 处 + 10 处 import 语句全部零改动**——拆分只重组文件，不改变任何对外可见的类型名、字段名、构造参数与默认值，对外行为完全不变。新增模型/组件时按域放入对应文件并在 barrel 追加一行 export 即可
+- 消除 2 条大文件超限：`system_models.dart` 294→28 行、`fluent_widgets.dart` 378→21 行；拆分后全部文件均 <200 行（最大为 `metric_card.dart` 160 行）
+- `metric_card.dart` 与 `health_score_dial.dart` 内部把重复的 `isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted` 提取为局部变量 `muted`；`MetricCard` 的 `build` 拆为 `_header`/`_valueRow`/`_progressBar`/`_footer` 四个私有子组件，`HealthScoreDial` 拆为 `_dial`/`_detail` 并把状态文案提取为 `_statusText` getter
+- `cleaner.dart` 顶部注明 `CleanCategory.icon` 为 `IconData` 是本目录唯一依赖 Flutter UI 库之处，并给出后续改为 `String iconKey` 的解耦方向
+
+### 修复 (fix)
+- `MetricCard` 底部说明文字（`subtext`）原直接置于 `Row` 中且无溢出约束，长文案会触发 RenderFlex 溢出；现以 `Flexible` + `maxLines: 1` + `ellipsis` 约束，正常长度下表现与原先完全一致
+
+### 改进 (chore)
+- `models/` 层除 `cleaner.dart` 外均不再依赖 `package:flutter/material.dart`（此前 17 个类型聚合时全文件依赖 UI 库）
+- 版本一致性门禁同步至 v1.8.149（13 个检查项全部通过）
+
 ## [1.8.148] - 2026-10-04
 
 ### 修复 (fix)
