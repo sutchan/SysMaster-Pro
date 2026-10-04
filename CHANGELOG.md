@@ -2,6 +2,22 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.144] - 2026-10-04
+
+### 优化 (refactor)
+- 落地页 Google Analytics 4 衡量 ID 改为**由部署环境变量注入**，源码与页面模板不再保存真实 ID：
+  - `scripts/site-analytics-config.mjs`（新增，纯逻辑模块）：`.env` 解析、衡量 ID 格式校验（`G-` + 4~20 位大写字母数字）、回退决策、GA 片段生成、占位符注入、硬编码 ID 检测；
+  - `scripts/build-site.mjs`（新增，编排层）：合并 `.env` 与进程环境变量（后者优先）→ 校验 → 复制 `site/` 到 `site_dist/` → 注入 `<!-- @GA_SNIPPET@ -->`；输出目录强制限定在仓库内且不得覆盖源码目录；
+  - `site/index.html`：新增占位符 `<!-- @GA_SNIPPET@ -->`，文件内无任何真实 ID；
+  - `.env.example`（新增）：配置模板与取值路径说明，`.env` 由 `.gitignore` 忽略、不入库；
+  - `.github/workflows/pages.yml`：新增构建步骤，从 Actions Secret `GA_MEASUREMENT_ID` 注入，发布产物由 `site` 改为 `site_dist`，触发路径补充构建脚本与模板。
+- 补充缺失/错误配置的**回退与校验**：衡量 ID 缺失、格式非法或 `GA_ENABLED` 显式关闭时，自动移除整个统计脚本块，产物退化为纯自包含页面且构建成功；`--strict` 时转为退出码 1 供 CI 硬门禁；构建时扫描 `site/` 源码，发现硬编码衡量 ID 即失败（`--allow-hardcoded` 可放行），确保 ID 不回流进版本库。
+- `site/DEPLOY.md`：新增统计配置章节（本地 `.env` / GitHub Secrets / EdgeOne 环境变量三条路径）与回退行为说明；纠正「已附带 `site/_headers`」的失实描述（该文件实际不存在，且根 `.gitignore` 的 `_*` 规则会将其忽略），补充启用 CSP 时需放行的 GA 域名。
+
+### chore
+- 落地页展示版本号与 `pubspec` 对齐（`site/index.html` 1.8.73、`site/app.js` 1.8.72 已脱节 70+ 个版本）：统一为 1.8.144
+- 版本一致性门禁同步至 v1.8.144（pubspec / README 徽章与页脚 / 关于页 `_appVersion` / 原型 `APP_VERSION`）
+
 ## [1.8.143] - 2026-10-04
 
 ### 功能 (feat)

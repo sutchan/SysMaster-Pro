@@ -115,6 +115,8 @@ lib/l10n/*.dart
 /build
 /macos
 /output
+# 落地页构建产物（由 scripts/build-site.mjs 生成，注入部署环境变量后的页面）
+/site_dist
 *_log.txt
 # 注：scripts/ 不得忽略——CI 门禁脚本（check_version_consistency.mjs / check_large_files.mjs /
 # check_duplicate_types.dart）由 .github/workflows/build.yml 调用，必须入库；

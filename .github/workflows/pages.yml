@@ -10,6 +10,9 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'scripts/build-site.mjs'
+      - 'scripts/site-analytics-config.mjs'
+      - '.env.example'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -41,9 +44,16 @@ jobs:
             echo "::warning::site/index.html 含外部资源引用，请确认仍为自包含页面"
           fi
 
+      - name: Build site with analytics
+        # 衡量 ID 只从 Secrets 注入，绝不写入仓库源码；缺失时构建脚本自动移除统计脚本块，
+        # 产物退化为纯自包含页面（不阻断部署）。改为 --strict 可让缺配置直接失败。
+        env:
+          GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
+        run: node scripts/build-site.mjs --out site_dist
+
       - name: Disable Jekyll
         # Jekyll 会剥离 _headers 等下划线开头文件；.nojekyll 保证原样发布
-        run: touch site/.nojekyll
+        run: touch site_dist/.nojekyll
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -51,7 +61,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: site_dist
 
   deploy:
     name: Deploy to GitHub Pages
