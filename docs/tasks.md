@@ -1,10 +1,12 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.151  
+**文档版本**: 1.8.152  
 **更新日期**: 2026-10-04  
-**最后更新时间戳**: 2026-10-04 21:40 (UTC+8)  
-**项目状态**: 进行中（T-01 ~ T-13 全部交付；本批次新增 T-14 并完成，剩余 T-15 / T-16）  
+**最后更新时间戳**: 2026-10-04 22:15 (UTC+8)  
+**项目状态**: 进行中（T-01 ~ T-15 已交付；剩余 T-16 产品决策 / T-17 屏幕级与端到端测试）  
 
+> **本次更新说明（2026-10-04 22:15）**：在 T-14 基础上推进 **T-15 组件 Widget 测试**并完成——为 `lib/widgets/` 五个组件（`GlassCard` / `StatusBadge` / `MiniSparklinePainter` / `MetricCard` / `HealthScoreDial`）补 2 个测试文件 / 15 个用例，覆盖渲染契约、交互回调（`onTap` / `onScan`）、进度 clamp 越界与健康分三档语义边界。原 T-15 中的"屏幕级 + 端到端"部分因需 `pumpWidget` 渲染含定时器与平台通道的 `MainShell`、且本机无 Flutter 工具链，拆分为 **T-17** 单独排期；T-16（维护能力接入真实 Windows API 的产品决策）状态不变。
+>
 > **本次更新说明（2026-10-04 21:40）**：项目已完成"按业务域拆分 models 与 widgets"大重构（HEAD `53b39b4`），`lib/` 扁平化为 `main.dart` + `models/`(11) + `screens/`(12) + `services/` + `theme/` + `widgets/`。本批次对 T-01 ~ T-13 做**代码级复核**（非采信历史记录），13 项全部找到实现证据（清单见 §3）；同时发现真实缺口：**`test/` 仅剩 1 个 9 行冒烟测试，重构后已无任何回归保护**，而 CI 仍执行 `flutter test` 门禁。据此新增 **T-14 单元测试补齐（P0）** 并于本批次完成（2 个测试文件 / 13 个用例，覆盖 `MaintenanceExecutor` 五类动作契约与 `IdleTriggerService` 启停短路逻辑）。剩余 **T-15**（Widget/集成测试）与 **T-16**（维护能力接入真实 Windows API，属产品决策）见 §2。
 >
 > **验证边界（重要）**：本机无 Flutter 工具链（`flutter pub get`/`analyze`/`test` 均被环境跳过），新增测试**未经本地运行**，实际结果以 CI（`build.yml` 的 `flutter test` 步骤）为准。
@@ -40,12 +42,13 @@
 | 任务编号 | 剩余工作 | 优先级 | 状态 | 预估 |
 | :--- | :--- | :---: | :---: | :---: |
 | **T-14** | 单元测试补齐：为 `MaintenanceExecutor`（五类维护动作返回契约与释放量口径）与 `IdleTriggerService`（默认配置、启停幂等、条件短路、活动基准）补测试 | P0（阻塞 CI 信心） | ✅ 已完成（v1.8.151，2 文件 / 13 用例） | 3h |
-| **T-15** | Widget / 集成测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、自定义组件测试、端到端主流程 | P2（中） | ⬜ 待开始（需具备 Flutter 工具链的环境或 CI 实施） | 22h |
+| **T-15** | 组件 Widget 测试：`GlassCard` / `StatusBadge` / `MiniSparklinePainter` / `MetricCard` / `HealthScoreDial` 的渲染契约、交互回调与边界取值 | P1（高） | ✅ 已完成（v1.8.152，2 文件 / 15 用例） | 6h |
 | **T-16** | **产品决策**：四类维护能力（垃圾清理 / 内存整理 / 自启巡检 / 日志归档）是否接入真实 Windows API（EmptyWorkingSet / 删除临时文件 / 读注册表 Run 键 / 日志落盘） | P2（中） | ⬜ 待决策 | 决策 1h |
+| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜ 待开始（需具备 Flutter 工具链的环境或 CI 实施） | 16h |
 
 > **T-14 为何是 P0**：CI（`build.yml`）执行 `flutter test` 门禁，而大重构后 `test/` 仅剩 1 个 9 行冒烟测试，任何回归都会直接漏过。该冒烟测试本身也偏脆弱——断言 `find.text('SysMaster')` 依赖 `main.dart:852` 侧边栏品牌文本，UI 一旦重构即静默失效。
 >
-> **T-15 前置条件**：本机无 Flutter 工具链，Widget 测试需 `pumpWidget` 真实渲染 `MainShell`（含定时器与平台通道），必须在具备工具链的环境或 CI 中实施，并以 `flutter test` 实跑结果为准。
+> **T-15 / T-17 验证边界（重要）**：本机无 Flutter 工具链（`flutter pub get` 无法执行，`.dart_tool/package_config.json` 缺失，故 IDE 分析器对 `package:flutter/...` 全部报 `uri_does_not_exist`，属环境性噪声）。T-15 / T-14 的新增测试**均未经本地运行**，实际结果以 CI（`build.yml` 的 `flutter test`）为准；`T-17` 的屏幕级测试需 `pumpWidget` 真实渲染含定时器与平台通道的 `MainShell`，必须在具备工具链的环境或 CI 中实施。
 >
 > **已归档**：T-13-R2（维护执行器抽离 + 空闲触发真实调度）已于 v1.8.143 完成，验证清单见 §3。
 
@@ -102,4 +105,9 @@
   - `test/services/maintenance_executor_test.dart`（7 用例）：五类动作 `ok=true`、`detail` 非空且无首尾空白、`freedGB` 语义（junkCleanup 0.85 / memoryTrim 2.4 / 其余为 0）、`MaintenanceTask` 必填字段与默认值（`action` 缺省回退 `custom` 避免误触发清理类动作）、可变字段 `isEnabled`/`lastRun` 回写
   - `test/services/idle_trigger_service_test.dart`（6 用例）：默认阈值契约（15min / 10% / 30s / 1h）、初始状态未运行无触发记录、`start`/`stop` 幂等与 `dispose` 安全、**空闲时长不足时不触发且不空跑 CPU 探针**（短路优化）、`notifyUserActivity` 与 `start` 的活动基准重置
   - `read_lints` 0 诊断；**本地无 Flutter 工具链，未实跑 `flutter test`，以 CI（`build.yml`）结果为准**
-- [ ] **T-15 / T-16**：见 §2，需 Flutter 工具链环境与产品决策后排期
+- [x] **T-15 组件 Widget 测试**（v1.8.152，2 文件 / 15 用例）:
+  - `test/widgets/fluent_widgets_test.dart`（8 用例）：`GlassCard` 渲染 child / `onTap` 非空创建 `InkWell` 并触发回调 / `onTap` 为 null 不创建 `InkWell` / 自定义背景与边框色写入 `BoxDecoration`；`StatusBadge` 文案渲染 + `icon` 可选性；`MiniSparklinePainter` 的 `shouldRepaint` 恒 true、数据点 <2 时 `paint` 提前返回不抛异常
+  - `test/widgets/dashboard_cards_test.dart`（7 用例）：`MetricCard` 渲染六要素、`sparklineData` 为 null/空列表时不绘制趋势线、非空时绘制、`progress` 越界值（-1/0/1/2.5）被 clamp 到 [0,1]；`HealthScoreDial` 分值语义边界（85/100→状态优异、65/84→建议优化、64/0→需要维护）、分值与「健康分」标签渲染、点击体检按钮触发 `onScan`
+  - 断言采用**按 painter 类型精确定位**趋势线（`find.byWidgetPredicate` + `painter is MiniSparklinePainter`），避免误命中 Material 内部的其他 `CustomPaint`
+  - **未经本地运行**（无 Flutter 工具链），以 CI `flutter test` 结果为准
+- [ ] **T-16 / T-17**：见 §2，分别需产品决策与 Flutter 工具链环境后排期

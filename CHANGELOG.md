@@ -2,6 +2,21 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.152] - 2026-10-04
+
+### 测试 (test)
+- **T-15 组件 Widget 测试**：为 `lib/widgets/` 五个组件补 2 个测试文件 / 15 个用例：
+  - `test/widgets/fluent_widgets_test.dart`（8 用例）：`GlassCard` 渲染 child、`onTap` 非空时创建 `InkWell` 并触发回调、`onTap` 为 null 时不创建 `InkWell`、自定义背景色与边框色正确写入 `BoxDecoration`；`StatusBadge` 文案渲染与 `icon` 可选性；`MiniSparklinePainter.shouldRepaint` 恒为 true、数据点少于 2 个时 `paint` 提前返回不抛异常
+  - `test/widgets/dashboard_cards_test.dart`（7 用例）：`MetricCard` 六要素渲染、`sparklineData` 为 null/空列表时不绘制趋势线、非空时绘制、`progress` 越界值（-1/0/1/2.5）被 clamp 到 [0,1]；`HealthScoreDial` 分值语义边界（85/100→状态优异、65/84→建议优化、64/0→需要维护）、分值与「健康分」标签渲染、点击「一键全面体检与优化」触发 `onScan`
+  - 趋势线断言改用 `find.byWidgetPredicate` + `painter is MiniSparklinePainter` 精确定位，避免误命中 Material 内部的其他 `CustomPaint`
+  - 验证边界：本机无 Flutter 工具链（`.dart_tool/package_config.json` 缺失，IDE 分析器对 `package:flutter/...` 全部报 `uri_does_not_exist`，属环境噪声），新增测试**未经本地运行**，以 CI（`build.yml` 的 `flutter test`）为准
+
+### 文档 (docs)
+- `docs/tasks.md` 同步至 v1.8.152、时间戳 `2026-10-04 22:15 (UTC+8)`：T-15 标记完成（组件测试部分），原「屏幕级 + 端到端」部分拆为 **T-17**（P2，需 Flutter 工具链或 CI），T-16（维护能力接入真实 Windows API 的产品决策）状态不变；§3 追加 T-15 验证清单与共享的验证边界说明
+
+### chore
+- 版本一致性门禁同步至 v1.8.152（13 个检查项）
+
 ## [1.8.151] - 2026-10-04
 
 ### 修复 (fix)
