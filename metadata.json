@@ -1,0 +1,8 @@
+{
+  "name": "SysMaster-Pro 系统性能优化工具",
+  "description": "Windows 性能监控、内存清理、磁盘管理、进程优化与系统维护工具，提供简单版与专家版双模式及深度系统诊断能力。",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
