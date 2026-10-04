@@ -1,92 +1,171 @@
-// 设置屏（瘦壳）：编辑状态与 update/reset 逻辑下沉到 SettingsEditorController，
-// 侧栏与分类面板渲染分别在 settings_sidebar.dart / settings_content.dart。
-// 本文件仅保留 State 组装与保存/重置动作。
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:sysmaster_pro/providers/settings_provider.dart';
-import 'package:sysmaster_pro/screens/settings/settings_content.dart';
-import 'package:sysmaster_pro/screens/settings/settings_editor_controller.dart';
-import 'package:sysmaster_pro/screens/settings/settings_sidebar.dart';
-import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import '../models/system_models.dart';
+import '../theme/app_theme.dart';
+import '../widgets/fluent_widgets.dart';
 
-class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+class SettingsScreen extends StatelessWidget {
+  final AppThemeMode themeMode;
+  final UiMode uiMode;
+  final int refreshIntervalSec;
+  final bool autoStartWithWindows;
+  final bool minimizeToTray;
+  final bool confirmBeforeClean;
+  final Function(AppThemeMode) onThemeChanged;
+  final Function(UiMode) onUiModeChanged;
+  final Function(int) onRefreshIntervalChanged;
+  final Function(bool) onAutoStartChanged;
+  final Function(bool) onMinimizeToTrayChanged;
+  final Function(bool) onConfirmBeforeCleanChanged;
 
-  @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
-  late SettingsProvider _settingsProvider;
-  late SettingsEditorController _editor;
-  String _activeCategory = 'navigation';
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _settingsProvider = Provider.of<SettingsProvider>(context);
-    _editor = SettingsEditorController(_settingsProvider.settings);
-  }
+  const SettingsScreen({
+    super.key,
+    required this.themeMode,
+    required this.uiMode,
+    required this.refreshIntervalSec,
+    required this.autoStartWithWindows,
+    required this.minimizeToTray,
+    required this.confirmBeforeClean,
+    required this.onThemeChanged,
+    required this.onUiModeChanged,
+    required this.onRefreshIntervalChanged,
+    required this.onAutoStartChanged,
+    required this.onMinimizeToTrayChanged,
+    required this.onConfirmBeforeCleanChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: const Key('screen-settings'),
-      appBar: AppBar(title: const Text('Settings'), elevation: 0),
-      body: Row(
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 240,
-            child: Semantics(
-              identifier: 'settings_sidebar',
-              child: SettingsSidebar(
-                activeCategory: _activeCategory,
-                onSelect: (id) => setState(() => _activeCategory = id),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Semantics(
-              identifier: 'settings_content',
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                child: SettingsContent(
-                  controller: _editor,
-                  category: _activeCategory,
-                  onEdit: () => setState(() {}),
-                  onSave: _commitSave,
-                  onReset: _confirmReset,
+          // 界面模式设置 (简单版 vs 专家版)
+          const Text('界面模式与显示偏好', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          GlassCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.dashboard_customize, size: 20, color: AppTheme.primaryLight),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('界面模式 (UI Mode)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                          Text('简单版仅保留核心高频清理与监控，专家版开放所有系统底层管理工具', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        ],
+                      ),
+                    ),
+                    SegmentedButton<UiMode>(
+                      segments: const [
+                        ButtonSegment(value: UiMode.simple, label: Text('简单版'), icon: Icon(Icons.speed, size: 14)),
+                        ButtonSegment(value: UiMode.expert, label: Text('专家版'), icon: Icon(Icons.precision_manufacturing, size: 14)),
+                      ],
+                      selected: {uiMode},
+                      onSelectionChanged: (set) => onUiModeChanged(set.first),
+                    ),
+                  ],
                 ),
-              ),
+                const Divider(height: 24),
+                Row(
+                  children: [
+                    const Icon(Icons.palette, size: 20, color: AppTheme.accentIndigo),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('外观主题', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                          Text('支持深色 (Fluent Dark)、浅色 (Light) 及高对比度模式', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        ],
+                      ),
+                    ),
+                    SegmentedButton<AppThemeMode>(
+                      segments: const [
+                        ButtonSegment(value: AppThemeMode.dark, label: Text('深色')),
+                        ButtonSegment(value: AppThemeMode.light, label: Text('浅色')),
+                        ButtonSegment(value: AppThemeMode.highContrast, label: Text('高对比')),
+                      ],
+                      selected: {themeMode},
+                      onSelectionChanged: (set) => onThemeChanged(set.first),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+          const SizedBox(height: 20),
 
-  void _commitSave(String message) {
-    _settingsProvider.updateSettings(_editor.settings);
-    SysToast.show(context, message, type: SysToastType.success);
-  }
-
-  void _confirmReset(String title, String content, VoidCallback apply) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(content),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              setState(apply);
-              Navigator.of(ctx).pop();
-            },
-            child: const Text('Confirm'),
+          // 性能监控与刷新参数
+          const Text('性能监控与常规设置', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          GlassCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.refresh, size: 20, color: AppTheme.accentCyan),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('性能数据采样刷新周期', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                          Text('降低刷新频率可进一步降低本工具对 CPU 的微弱占用', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        ],
+                      ),
+                    ),
+                    DropdownButton<int>(
+                      value: refreshIntervalSec,
+                      underline: const SizedBox(),
+                      items: const [
+                        DropdownMenuItem(value: 1, child: Text('1 秒 (实时精细)')),
+                        DropdownMenuItem(value: 2, child: Text('2 秒 (推荐默认)')),
+                        DropdownMenuItem(value: 5, child: Text('5 秒 (节能模式)')),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) onRefreshIntervalChanged(val);
+                      },
+                    ),
+                  ],
+                ),
+                const Divider(height: 24),
+                SwitchListTile(
+                  title: const Text('开机随 Windows 自动后台启动', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  subtitle: const Text('开机即时进行后台静默健康监控', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  value: autoStartWithWindows,
+                  activeColor: AppTheme.primaryBlue,
+                  onChanged: onAutoStartChanged,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                const Divider(height: 16),
+                SwitchListTile(
+                  title: const Text('关闭主窗口时最小化到系统托盘', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  subtitle: const Text('保持后台守护运行，不退出进程', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  value: minimizeToTray,
+                  activeColor: AppTheme.primaryBlue,
+                  onChanged: onMinimizeToTrayChanged,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                const Divider(height: 16),
+                SwitchListTile(
+                  title: const Text('执行垃圾清理前弹出二次确认', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  subtitle: const Text('防止误删除选中的重要临时文件或下载包', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  value: confirmBeforeClean,
+                  activeColor: AppTheme.primaryBlue,
+                  onChanged: onConfirmBeforeCleanChanged,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
+            ),
           ),
         ],
       ),

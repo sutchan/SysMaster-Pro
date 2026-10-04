@@ -1,30 +1,22 @@
 name: sysmaster_pro
-version: 1.8.138
-description: Windows系统专业性能优化工具
-publish_to: 'none'
+description: "SysMaster-Pro - Windows 系统性能监控与智能优化工具"
+publish_to: "none"
+version: 1.8.138+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
-  crypto: ^3.0.3
-  fl_chart: ^0.69.0
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  intl: ^0.20.2
-  path_provider: ^2.1.3
-  provider: ^6.1.0
-  uuid: ^4.4.0
-  window_manager: ^0.5.2
+  cupertino_icons: ^1.0.8
+
 dev_dependencies:
-  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  flutter_lints: ^5.0.0
 
 flutter:
   uses-material-design: true
-  # 启用 Flutter gen-l10n 自动生成（真源为 lib/l10n/*.arb）。
-  # app_localizations.dart 由 gen-l10n 生成，不再手写。
-  generate: true

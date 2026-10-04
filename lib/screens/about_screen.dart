@@ -1,120 +1,144 @@
-// 关于页面（瘦壳）：保留进入动画与检查更新交互，展示区块下沉到
-// lib/widgets/about/ 下的组件。
 import 'package:flutter/material.dart';
-import 'package:sysmaster_pro/widgets/about/about_sections.dart';
-import 'package:sysmaster_pro/widgets/sysmaster_widgets.dart';
+import '../theme/app_theme.dart';
+import '../widgets/fluent_widgets.dart';
 
-class AboutScreen extends StatefulWidget {
+class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   @override
-  State<AboutScreen> createState() => _AboutScreenState();
-}
-
-class _AboutScreenState extends State<AboutScreen>
-    with SingleTickerProviderStateMixin {
-  final String _appVersion = '1.8.138';
-  final String _buildDate = '2026-09-06';
-  final String _engineVersion = '1.4.2';
-  late AnimationController _controller;
-  late Animation<double> _fadeInAnimation;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(seconds: 1),
-      vsync: this,
-    );
-    _fadeInAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeIn,
-    );
-    _scaleAnimation = Tween<double>(
-      begin: 0.8,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: const Key('screen-about'),
-      appBar: AppBar(
-        title: const Text('关于'),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          return FadeTransition(
-            opacity: _fadeInAnimation,
-            child: ScaleTransition(
-              scale: _scaleAnimation,
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.all(24),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 20),
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppTheme.primaryBlue, AppTheme.accentIndigo],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.primaryBlue.withOpacity(0.4),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.shield, size: 40, color: Colors.white),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'SysMaster Pro',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: -0.5),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Windows 10 / 11 专业级系统优化与性能监控套件',
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+              ),
+              const SizedBox(height: 8),
+              const StatusBadge(text: '版本 v1.8.138 (Stable Release)', color: AppTheme.primaryLight),
+              const SizedBox(height: 24),
+
+              GlassCard(
+                padding: const EdgeInsets.all(20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 24),
-                    const AboutAppIcon(),
-                    const SizedBox(height: 28),
-                    const AboutAppName(),
+                    const Text('架构与运行环境', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
-                    AboutVersionInfo(
-                      appVersion: _appVersion,
-                      buildDate: _buildDate,
-                    ),
-                    const SizedBox(height: 32),
-                    AboutTechStack(
-                      engineVersion: _engineVersion,
-                      buildDate: _buildDate,
-                    ),
-                    const SizedBox(height: 24),
-                    const AboutFeatureOverview(),
-                    const SizedBox(height: 32),
-                    _buildCheckUpdateButton(),
-                    const SizedBox(height: 40),
-                    const AboutCopyright(),
-                    const SizedBox(height: 24),
-                    const AboutLinks(),
+                    _buildInfoRow(context, '开发框架', 'Flutter 3.48 · Dart 3.14 · Fluent Design 规范'),
+                    _buildInfoRow(context, '目标系统', 'Windows 10 (19041+) / Windows 11 (21H2+) 64位'),
+                    _buildInfoRow(context, '内核引擎', 'SysMaster Core Engine v1.8 · Win32 API 深度直连'),
+                    _buildInfoRow(context, '开源许可证', 'MIT License (开源自由，无任何广告与捆绑软件)'),
+                    _buildInfoRow(context, '最后构建', '2026-10-03 · Automated Quality Build'),
                   ],
                 ),
               ),
-            ),
-          );
-        },
+              const SizedBox(height: 16),
+
+              GlassCard(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('设计理念与安全保障', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 10),
+                    Text(
+                      'SysMaster-Pro 严格遵循 Windows 最佳工程实践与安全规范。所有清理操作均对系统核心文件进行防误删白名单校验；提供简单版与专家版双界面模式，兼顾普通用户的一键维护与高级极客的底层微调需求。',
+                      style: TextStyle(fontSize: 13, height: 1.5, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('已检查更新：当前 SysMaster-Pro v1.8.138 已是最新稳定版本。')),
+                      );
+                    },
+                    icon: const Icon(Icons.refresh, size: 16),
+                    label: const Text('检查软件更新'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryBlue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 30),
+              Text(
+                '© 2026 SysMaster-Pro Contributors. All rights reserved.',
+                style: TextStyle(fontSize: 11, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildCheckUpdateButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: () {
-          SysToast.show(
-            context,
-            '已检查更新：当前为最新版本 v$_appVersion',
-            type: SysToastType.success,
-          );
-        },
-        icon: const Icon(Icons.refresh, size: 18),
-        label: const Text('检查更新'),
-        style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
+  Widget _buildInfoRow(BuildContext context, String label, String value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 13, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
       ),
     );
   }

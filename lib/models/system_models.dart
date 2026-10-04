@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+
+enum RiskLevel { safe, warning, high }
+enum LogLevel { info, success, warning, error }
+enum UiMode { simple, expert }
+enum AppThemeMode { light, dark, highContrast }
+
+class SystemMetric {
+  final double cpuPercent;
+  final double cpuTemp;
+  final double cpuFreqGHz;
+  final double ramUsedGB;
+  final double ramTotalGB;
+  final double diskUsedGB;
+  final double diskTotalGB;
+  final double netDownloadMBs;
+  final double netUploadMBs;
+  final int pingMs;
+  final int healthScore;
+
+  const SystemMetric({
+    required this.cpuPercent,
+    required this.cpuTemp,
+    required this.cpuFreqGHz,
+    required this.ramUsedGB,
+    required this.ramTotalGB,
+    required this.diskUsedGB,
+    required this.diskTotalGB,
+    required this.netDownloadMBs,
+    required this.netUploadMBs,
+    required this.pingMs,
+    required this.healthScore,
+  });
+
+  double get ramPercent => (ramUsedGB / ramTotalGB) * 100;
+  double get diskPercent => (diskUsedGB / diskTotalGB) * 100;
+  double get ramFreeGB => ramTotalGB - ramUsedGB;
+  double get diskFreeGB => diskTotalGB - diskUsedGB;
+}
+
+class ProcessItem {
+  final int pid;
+  final String name;
+  final String user;
+  double cpu;
+  double memoryMB;
+  double diskMBs;
+  String status;
+  final RiskLevel risk;
+  final String description;
+
+  ProcessItem({
+    required this.pid,
+    required this.name,
+    required this.user,
+    required this.cpu,
+    required this.memoryMB,
+    required this.diskMBs,
+    required this.status,
+    required this.risk,
+    required this.description,
+  });
+}
+
+class CleanCategory {
+  final String id;
+  final String title;
+  final String description;
+  final IconData icon;
+  final double sizeMB;
+  final int fileCount;
+  bool isSelected;
+  bool isCleaned;
+
+  CleanCategory({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.sizeMB,
+    required this.fileCount,
+    this.isSelected = true,
+    this.isCleaned = false,
+  });
+}
+
+class StartupItem {
+  final String id;
+  final String name;
+  final String publisher;
+  final String path;
+  final String impact; // 高 / 中 / 低
+  final double bootDelaySeconds;
+  bool isEnabled;
+
+  StartupItem({
+    required this.id,
+    required this.name,
+    required this.publisher,
+    required this.path,
+    required this.impact,
+    required this.bootDelaySeconds,
+    this.isEnabled = true,
+  });
+}
+
+class NetworkAppUsage {
+  final String appName;
+  final String icon;
+  final double downloadMB;
+  final double uploadMB;
+  final double currentSpeedMBs;
+
+  NetworkAppUsage({
+    required this.appName,
+    required this.icon,
+    required this.downloadMB,
+    required this.uploadMB,
+    required this.currentSpeedMBs,
+  });
+}
+
+class OptimizationItem {
+  final String id;
+  final String category;
+  final String title;
+  final String description;
+  final String gain;
+  bool isApplied;
+  final bool recommended;
+
+  OptimizationItem({
+    required this.id,
+    required this.category,
+    required this.title,
+    required this.description,
+    required this.gain,
+    this.isApplied = false,
+    this.recommended = true,
+  });
+}
+
+class LogRecord {
+  final String id;
+  final DateTime timestamp;
+  final LogLevel level;
+  final String module;
+  final String message;
+
+  LogRecord({
+    required this.id,
+    required this.timestamp,
+    required this.level,
+    required this.module,
+    required this.message,
+  });
+}
+
+class MaintenanceTask {
+  final String id;
+  final String name;
+  final String schedule;
+  final String lastRun;
+  final String target;
+  bool isEnabled;
+
+  MaintenanceTask({
+    required this.id,
+    required this.name,
+    required this.schedule,
+    required this.lastRun,
+    required this.target,
+    this.isEnabled = true,
+  });
+}

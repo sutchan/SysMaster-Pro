@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import '../models/system_models.dart';
+import '../theme/app_theme.dart';
+import '../widgets/fluent_widgets.dart';
+
+class LogsScreen extends StatefulWidget {
+  final List<LogRecord> logs;
+  final VoidCallback onClearLogs;
+
+  const LogsScreen({
+    super.key,
+    required this.logs,
+    required this.onClearLogs,
+  });
+
+  @override
+  State<LogsScreen> createState() => _LogsScreenState();
+}
+
+class _LogsScreenState extends State<LogsScreen> {
+  String _levelFilter = 'ALL';
+  String _searchQuery = '';
+
+  List<LogRecord> get filteredLogs {
+    return widget.logs.where((l) {
+      if (_levelFilter == 'INFO' && l.level != LogLevel.info) return false;
+      if (_levelFilter == 'SUCCESS' && l.level != LogLevel.success) return false;
+      if (_levelFilter == 'WARN' && l.level != LogLevel.warning) return false;
+      if (_levelFilter == 'ERROR' && l.level != LogLevel.error) return false;
+
+      if (_searchQuery.isNotEmpty) {
+        final q = _searchQuery.toLowerCase();
+        return l.message.toLowerCase().contains(q) || l.module.toLowerCase().contains(q);
+      }
+      return true;
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 顶部栏
+          GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.history_edu, size: 20, color: AppTheme.primaryLight),
+                const SizedBox(width: 8),
+                const Text('系统维护与操作审计日志', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const Spacer(),
+                // 搜索框
+                SizedBox(
+                  width: 200,
+                  height: 34,
+                  child: TextField(
+                    onChanged: (val) => setState(() => _searchQuery = val),
+                    decoration: InputDecoration(
+                      hintText: '搜索日志内容...',
+                      hintStyle: const TextStyle(fontSize: 12),
+                      prefixIcon: const Icon(Icons.search, size: 16),
+                      contentPadding: EdgeInsets.zero,
+                      filled: true,
+                      fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(6),
+                        borderSide: BorderSide(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                      ),
+                    ),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                OutlinedButton.icon(
+                  onPressed: widget.onClearLogs,
+                  icon: const Icon(Icons.delete_outline, size: 14),
+                  label: const Text('清空日志'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 过滤器
+          Row(
+            children: [
+              _buildFilter('全部 (${widget.logs.length})', 'ALL'),
+              const SizedBox(width: 8),
+              _buildFilter('成功', 'SUCCESS', color: AppTheme.successGreen),
+              const SizedBox(width: 8),
+              _buildFilter('信息', 'INFO', color: AppTheme.infoBlue),
+              const SizedBox(width: 8),
+              _buildFilter('警告', 'WARN', color: AppTheme.warningAmber),
+              const SizedBox(width: 8),
+              _buildFilter('错误', 'ERROR', color: AppTheme.dangerRose),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // 日志流水表格
+          Expanded(
+            child: filteredLogs.isEmpty
+                ? const Center(child: Text('暂无相关日志记录'))
+                : ListView.separated(
+                    itemCount: filteredLogs.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 6),
+                    itemBuilder: (context, index) {
+                      final log = filteredLogs[index];
+                      final timeStr = '${log.timestamp.hour.toString().padLeft(2, '0')}:${log.timestamp.minute.toString().padLeft(2, '0')}:${log.timestamp.second.toString().padLeft(2, '0')}';
+
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              timeStr,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontFamily: 'monospace',
+                                color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            _buildLevelBadge(log.level),
+                            const SizedBox(width: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                log.module,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                log.message,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilter(String label, String value, {Color? color}) {
+    final isSelected = _levelFilter == value;
+    return ChoiceChip(
+      label: Text(label, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      selected: isSelected,
+      onSelected: (_) => setState(() => _levelFilter = value),
+      selectedColor: (color ?? AppTheme.primaryBlue).withOpacity(0.2),
+      backgroundColor: Colors.transparent,
+      side: BorderSide(color: isSelected ? (color ?? AppTheme.primaryBlue) : AppTheme.darkBorder),
+    );
+  }
+
+  Widget _buildLevelBadge(LogLevel level) {
+    switch (level) {
+      case LogLevel.success:
+        return const StatusBadge(text: 'SUCCESS', color: AppTheme.successGreen);
+      case LogLevel.info:
+        return const StatusBadge(text: 'INFO', color: AppTheme.infoBlue);
+      case LogLevel.warning:
+        return const StatusBadge(text: 'WARN', color: AppTheme.warningAmber);
+      case LogLevel.error:
+        return const StatusBadge(text: 'ERROR', color: AppTheme.dangerRose);
+    }
+  }
+}
