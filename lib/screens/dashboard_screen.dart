@@ -7,10 +7,15 @@ class DashboardScreen extends StatelessWidget {
   final SystemMetric metric;
   final List<double> cpuHistory;
   final List<double> ramHistory;
+  final List<double> gpuHistory;
   final List<double> netHistory;
+  final double cumulativeRamReclaimedGB;
+  final double cumulativeDiskCleanedGB;
+  final double bootTimeSavedSec;
   final VoidCallback onQuickOptimize;
   final VoidCallback onNavigateCleaner;
   final VoidCallback onNavigateProcess;
+  final VoidCallback onNavigateStartup;
   final VoidCallback onNavigateOptimizer;
   final bool isExpert;
 
@@ -19,10 +24,15 @@ class DashboardScreen extends StatelessWidget {
     required this.metric,
     required this.cpuHistory,
     required this.ramHistory,
+    required this.gpuHistory,
     required this.netHistory,
+    required this.cumulativeRamReclaimedGB,
+    required this.cumulativeDiskCleanedGB,
+    required this.bootTimeSavedSec,
     required this.onQuickOptimize,
     required this.onNavigateCleaner,
     required this.onNavigateProcess,
+    required this.onNavigateStartup,
     required this.onNavigateOptimizer,
     this.isExpert = true,
   });
@@ -40,23 +50,56 @@ class DashboardScreen extends StatelessWidget {
           // 顶部健康状态卡片
           HealthScoreDial(
             score: metric.healthScore,
-            title: metric.healthScore >= 85 ? '系统运行状态良好' : '发现可优化项',
-            subtitle: 'CPU负载 ${metric.cpuPercent.toInt()}% · 内存占用 ${metric.ramPercent.toInt()}% · C盘剩余 ${metric.diskFreeGB.toStringAsFixed(1)} GB。建议执行常规维护以保持系统最佳响应速度。',
+            title: metric.healthScore >= 85 ? '系统运行状态优异' : '发现可优化项与潜在瓶颈',
+            subtitle: 'CPU负载 ${metric.cpuPercent.toInt()}% · 内存占用 ${metric.ramPercent.toInt()}% · GPU核心 ${metric.gpuPercent.toInt()}% · C盘剩余 ${metric.diskFreeGB.toStringAsFixed(1)} GB。',
             onScan: onQuickOptimize,
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
 
-          // 核心 4 维指标网格 (CPU / 内存 / C盘 / 网络)
+          // 今日累计优化成果看板
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [AppTheme.primaryBlue.withOpacity(0.12), AppTheme.accentIndigo.withOpacity(0.08)]
+                    : [AppTheme.primaryBlue.withOpacity(0.08), AppTheme.accentIndigo.withOpacity(0.04)],
+              ),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppTheme.primaryLight.withOpacity(0.25)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.verified, size: 18, color: AppTheme.primaryLight),
+                const SizedBox(width: 10),
+                const Text(
+                  '今日已累计优化：',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(width: 8),
+                _buildGainChip('释放内存', '${cumulativeRamReclaimedGB.toStringAsFixed(1)} GB', AppTheme.primaryLight),
+                const SizedBox(width: 8),
+                _buildGainChip('清理垃圾', '${cumulativeDiskCleanedGB.toStringAsFixed(1)} GB', AppTheme.accentCyan),
+                const SizedBox(width: 8),
+                _buildGainChip('开机提速', '-${bootTimeSavedSec.toStringAsFixed(1)} 秒', AppTheme.successGreen),
+                const Spacer(),
+                const StatusBadge(text: '实时守护已激活', color: AppTheme.successGreen, icon: Icons.shield_outlined),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // 核心指标网格 (CPU / 内存 / GPU 独立显卡 / C盘 / 网络)
           LayoutBuilder(
             builder: (context, constraints) {
-              final crossCount = constraints.maxWidth > 900 ? 4 : (constraints.maxWidth > 500 ? 2 : 1);
+              final crossCount = constraints.maxWidth > 1050 ? 5 : (constraints.maxWidth > 700 ? 3 : (constraints.maxWidth > 480 ? 2 : 1));
               return GridView.count(
                 crossAxisCount: crossCount,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 14,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: crossCount >= 4 ? 1.45 : 1.7,
+                childAspectRatio: crossCount >= 4 ? 1.35 : 1.55,
                 children: [
                   MetricCard(
                     title: 'CPU 处理器',
@@ -66,14 +109,14 @@ class DashboardScreen extends StatelessWidget {
                     progress: metric.cpuPercent / 100.0,
                     icon: Icons.memory,
                     color: metric.cpuPercent > 80 ? AppTheme.dangerRose : (metric.cpuPercent > 60 ? AppTheme.warningAmber : AppTheme.primaryLight),
-                    statusText: metric.cpuPercent > 80 ? '高负载' : (metric.cpuPercent > 60 ? '中等' : '正常'),
+                    statusText: metric.cpuPercent > 80 ? '高负载' : '正常',
                     sparklineData: cpuHistory,
                   ),
                   MetricCard(
                     title: '物理内存 (RAM)',
                     value: metric.ramUsedGB.toStringAsFixed(1),
                     unit: '/ ${metric.ramTotalGB.toInt()} GB',
-                    subtext: '已用 ${metric.ramPercent.toInt()}% · 可用 ${metric.ramFreeGB.toStringAsFixed(1)} GB',
+                    subtext: '已用 ${metric.ramPercent.toInt()}% · 剩余 ${metric.ramFreeGB.toStringAsFixed(1)}G',
                     progress: metric.ramPercent / 100.0,
                     icon: Icons.storage,
                     color: metric.ramPercent > 85 ? AppTheme.dangerRose : (metric.ramPercent > 70 ? AppTheme.warningAmber : AppTheme.accentIndigo),
@@ -81,20 +124,31 @@ class DashboardScreen extends StatelessWidget {
                     sparklineData: ramHistory,
                   ),
                   MetricCard(
-                    title: '系统盘 (C:)',
+                    title: 'GPU 显卡核心',
+                    value: metric.gpuPercent.toStringAsFixed(0),
+                    unit: '%',
+                    subtext: '${metric.gpuTemp.toInt()}°C · 显存 ${metric.vramUsedGB.toStringAsFixed(1)}/${metric.vramTotalGB.toInt()}G',
+                    progress: metric.gpuPercent / 100.0,
+                    icon: Icons.videogame_asset,
+                    color: AppTheme.accentCyan,
+                    statusText: 'RTX 4070Ti',
+                    sparklineData: gpuHistory,
+                  ),
+                  MetricCard(
+                    title: '系统主盘 (C:)',
                     value: metric.diskUsedGB.toStringAsFixed(0),
                     unit: '/ ${metric.diskTotalGB.toInt()} GB',
-                    subtext: '剩余 ${metric.diskFreeGB.toStringAsFixed(1)} GB · SSD 健康度 98%',
+                    subtext: '剩余 ${metric.diskFreeGB.toStringAsFixed(1)} GB · SSD 98%',
                     progress: metric.diskPercent / 100.0,
                     icon: Icons.pie_chart_outline,
-                    color: metric.diskPercent > 90 ? AppTheme.dangerRose : (metric.diskPercent > 75 ? AppTheme.warningAmber : AppTheme.accentCyan),
+                    color: metric.diskPercent > 90 ? AppTheme.dangerRose : AppTheme.warningAmber,
                     statusText: 'NTFS',
                   ),
                   MetricCard(
-                    title: '网络吞吐',
+                    title: '网络下行吞吐',
                     value: metric.netDownloadMBs.toStringAsFixed(1),
                     unit: 'MB/s',
-                    subtext: '↑ ${metric.netUploadMBs.toStringAsFixed(1)} MB/s · 延迟 ${metric.pingMs} ms',
+                    subtext: '↑ ${metric.netUploadMBs.toStringAsFixed(1)} MB/s · ${metric.pingMs}ms',
                     progress: (metric.netDownloadMBs / 15.0).clamp(0.0, 1.0),
                     icon: Icons.wifi,
                     color: AppTheme.successGreen,
@@ -107,7 +161,7 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // 快捷功能与诊断建议
+          // 多核心 16 核热度分布 (专家模式) 与 快捷操作卡片
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -124,7 +178,7 @@ class DashboardScreen extends StatelessWidget {
                           const Icon(Icons.flash_on, size: 18, color: AppTheme.warningAmber),
                           const SizedBox(width: 8),
                           const Text(
-                            '快捷维护工具',
+                            '快捷维护与一键加速箱',
                             style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -137,8 +191,8 @@ class DashboardScreen extends StatelessWidget {
                           _buildQuickActionButton(
                             context: context,
                             icon: Icons.cleaning_services,
-                            label: 'C 盘空间清理',
-                            sublabel: '预计可释放 14.8 GB',
+                            label: 'C 盘瘦身与大文件',
+                            sublabel: '清理临时包与大文件',
                             color: AppTheme.accentCyan,
                             onTap: onNavigateCleaner,
                           ),
@@ -146,15 +200,15 @@ class DashboardScreen extends StatelessWidget {
                             context: context,
                             icon: Icons.rocket_launch,
                             label: '开机自启提速',
-                            sublabel: '已启用 8 个自启程序',
+                            sublabel: '管理服务与启动项',
                             color: AppTheme.primaryLight,
-                            onTap: onNavigateOptimizer,
+                            onTap: onNavigateStartup,
                           ),
                           _buildQuickActionButton(
                             context: context,
                             icon: Icons.memory,
                             label: '内存碎片深度整理',
-                            sublabel: '立即回收非活跃内存',
+                            sublabel: '释放待机列表缓存',
                             color: AppTheme.accentIndigo,
                             onTap: onQuickOptimize,
                           ),
@@ -162,7 +216,7 @@ class DashboardScreen extends StatelessWidget {
                             context: context,
                             icon: Icons.tune,
                             label: '查看高负载进程',
-                            sublabel: '实时监控与异常拦截',
+                            sublabel: '实时监控与白名单保护',
                             color: AppTheme.warningAmber,
                             onTap: onNavigateProcess,
                           ),
@@ -173,33 +227,78 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
 
-              // 仅专家版或大屏下展示硬件配置卡片
+              // CPU 16 核心多线程负载瀑布图 (专家模式专属)
               if (isExpert) ...[
                 const SizedBox(width: 14),
                 Expanded(
-                  flex: 4,
+                  flex: 5,
                   child: GlassCard(
                     padding: const EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Icon(Icons.computer, size: 18, color: AppTheme.primaryLight),
-                            const SizedBox(width: 8),
-                            const Text(
-                              '设备硬件规格',
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                            const Row(
+                              children: [
+                                Icon(Icons.grain, size: 18, color: AppTheme.primaryLight),
+                                SizedBox(width: 8),
+                                Text(
+                                  'CPU 16 逻辑核心负载瀑布图',
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              'i7-13700K',
+                              style: TextStyle(fontSize: 11, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted, fontFamily: 'monospace'),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        _buildSpecRow(context, '操作系统', 'Windows 11 Pro 23H2 (x64)'),
-                        _buildSpecRow(context, '处理器', '13th Gen Intel Core i7-13700K (16C/24T)'),
-                        _buildSpecRow(context, '系统内存', '32.0 GB DDR5 5600MHz 双通道'),
-                        _buildSpecRow(context, '独立显卡', 'NVIDIA GeForce RTX 4070 Ti (12GB)'),
-                        _buildSpecRow(context, '主系统盘', 'Samsung SSD 990 PRO 512GB (NVMe 4.0)'),
-                        _buildSpecRow(context, '系统引导', 'UEFI Secure Boot · TPM 2.0 已启用'),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 8,
+                            crossAxisSpacing: 6,
+                            mainAxisSpacing: 6,
+                            childAspectRatio: 1.1,
+                          ),
+                          itemCount: metric.cpuCoreUsages.length,
+                          itemBuilder: (context, index) {
+                            final usage = metric.cpuCoreUsages[index];
+                            final color = usage > 80
+                                ? AppTheme.dangerRose
+                                : (usage > 50 ? AppTheme.warningAmber : AppTheme.primaryLight);
+                            return Container(
+                              decoration: BoxDecoration(
+                                color: color.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: color.withOpacity(0.35), width: 0.8),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'C${index + 1}',
+                                    style: TextStyle(fontSize: 9, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                                  ),
+                                  Text(
+                                    '${usage.toInt()}%',
+                                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color, fontFamily: 'monospace'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'P-Core 性能核: C1-C8 · E-Core 能效核: C9-C16 · 当前线程调度平稳',
+                          style: TextStyle(fontSize: 11, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                        ),
                       ],
                     ),
                   ),
@@ -208,6 +307,20 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildGainChip(String label, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        '$label: $value',
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color, fontFamily: 'monospace'),
       ),
     );
   }
@@ -229,7 +342,7 @@ class DashboardScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         focusColor: AppTheme.primaryBlue.withOpacity(0.15),
         child: Container(
-          width: 180,
+          width: 175,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
@@ -265,38 +378,6 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildSpecRow(BuildContext context, String label, String value) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 70,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                fontFamily: 'monospace',
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

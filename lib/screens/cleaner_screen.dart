@@ -5,23 +5,41 @@ import '../widgets/fluent_widgets.dart';
 
 class CleanerScreen extends StatefulWidget {
   final List<CleanCategory> categories;
+  final List<LargeFileItem> largeFiles;
   final Function(List<String> selectedIds) onClean;
+  final Function(List<String> paths) onDeleteLargeFiles;
 
   const CleanerScreen({
     super.key,
     required this.categories,
+    required this.largeFiles,
     required this.onClean,
+    required this.onDeleteLargeFiles,
   });
 
   @override
   State<CleanerScreen> createState() => _CleanerScreenState();
 }
 
-class _CleanerScreenState extends State<CleanerScreen> {
+class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
   bool _isScanning = false;
   bool _isCleaning = false;
   double _progress = 0.0;
   String _statusMessage = '就绪，点击扫描分析系统可清理文件';
+  bool _createRestorePoint = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   double get totalSelectedMB {
     return widget.categories
@@ -29,22 +47,28 @@ class _CleanerScreenState extends State<CleanerScreen> {
         .fold(0.0, (sum, c) => sum + c.sizeMB);
   }
 
+  double get totalSelectedLargeFilesGB {
+    return widget.largeFiles
+        .where((f) => f.isSelected)
+        .fold(0.0, (sum, f) => sum + f.sizeGB);
+  }
+
   void _startScan() async {
     setState(() {
       _isScanning = true;
       _progress = 0.0;
-      _statusMessage = '正在深度扫描 C 盘系统临时文件与缓存...';
+      _statusMessage = '正在深度扫描 C 盘系统临时文件、大文件与冗余镜像...';
     });
 
     for (int i = 1; i <= 10; i++) {
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 90));
       if (!mounted) return;
       setState(() {
         _progress = i / 10.0;
         if (i == 3) _statusMessage = '扫描用户应用缓存 (AppData/Local/Temp)...';
-        if (i == 6) _statusMessage = '扫描浏览器下载与渲染缓存...';
+        if (i == 6) _statusMessage = '扫描 >1GB 超大文件与 Docker 镜像缓存...';
         if (i == 8) _statusMessage = '扫描 Windows Update 备份残留...';
-        if (i == 10) _statusMessage = '扫描完成，发现可清理垃圾文件。';
+        if (i == 10) _statusMessage = '扫描完成，发现可清理垃圾与大文件。';
       });
     }
 
@@ -60,11 +84,11 @@ class _CleanerScreenState extends State<CleanerScreen> {
     setState(() {
       _isCleaning = true;
       _progress = 0.0;
-      _statusMessage = '正在安全清理选中项目...';
+      _statusMessage = _createRestorePoint ? '正在创建安全还原快照并清理选中项目...' : '正在安全清理选中项目...';
     });
 
     for (int i = 1; i <= 10; i++) {
-      await Future.delayed(const Duration(milliseconds: 120));
+      await Future.delayed(const Duration(milliseconds: 100));
       if (!mounted) return;
       setState(() {
         _progress = i / 10.0;
@@ -86,25 +110,25 @@ class _CleanerScreenState extends State<CleanerScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 顶部清理概览横幅
           GlassCard(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppTheme.accentCyan.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.cleaning_services, size: 32, color: AppTheme.accentCyan),
+                  child: const Icon(Icons.cleaning_services, size: 28, color: AppTheme.accentCyan),
                 ),
-                const SizedBox(width: 18),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,160 +136,257 @@ class _CleanerScreenState extends State<CleanerScreen> {
                       Row(
                         children: [
                           const Text(
-                            'C 盘空间瘦身 & 深度垃圾清理',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            'C 盘空间瘦身 & 大文件智能透视',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(width: 8),
                           StatusBadge(
-                            text: totalSelectedMB > 0 ? '待清理 ${(totalSelectedMB / 1024).toStringAsFixed(2)} GB' : '全部已清理',
+                            text: totalSelectedMB > 0 ? '常规待清理 ${(totalSelectedMB / 1024).toStringAsFixed(2)} GB' : '常规已清理',
                             color: totalSelectedMB > 0 ? AppTheme.accentCyan : AppTheme.successGreen,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
                         _statusMessage,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
-                        ),
+                        style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
                       ),
                       if (_isScanning || _isCleaning) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
                             value: _progress,
                             backgroundColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
                             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accentCyan),
-                            minHeight: 6,
+                            minHeight: 5,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    ElevatedButton.icon(
-                      onPressed: (_isScanning || _isCleaning) ? null : _startScan,
-                      icon: const Icon(Icons.search, size: 16),
-                      label: const Text('重新扫描'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
-                        foregroundColor: isDark ? Colors.white : Colors.black87,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: _createRestorePoint,
+                          activeColor: AppTheme.primaryBlue,
+                          onChanged: (val) => setState(() => _createRestorePoint = val ?? true),
+                        ),
+                        Text('清理前创建系统快照', style: TextStyle(fontSize: 11, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted)),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    ElevatedButton.icon(
-                      onPressed: (_isScanning || _isCleaning || totalSelectedMB <= 0) ? null : _startClean,
-                      icon: const Icon(Icons.delete_sweep, size: 16),
-                      label: const Text('一键立即清理'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryBlue,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
+                    Row(
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: (_isScanning || _isCleaning) ? null : _startScan,
+                          icon: const Icon(Icons.search, size: 14),
+                          label: const Text('深度扫描'),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          onPressed: (_isScanning || _isCleaning || totalSelectedMB <= 0) ? null : _startClean,
+                          icon: const Icon(Icons.delete_sweep, size: 14),
+                          label: const Text('一键立即释放'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.primaryBlue,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
 
-          // 清理分类列表
-          const Text(
-            '扫描清理项目列表',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          // 子标签栏 (常规垃圾分类 / 大文件透视)
+          TabBar(
+            controller: _tabController,
+            isScrollable: true,
+            labelColor: AppTheme.primaryLight,
+            unselectedLabelColor: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
+            indicatorColor: AppTheme.primaryLight,
+            tabs: const [
+              Tab(icon: Icon(Icons.folder_delete, size: 16), text: '常规系统垃圾分类扫描'),
+              Tab(icon: Icon(Icons.pie_chart, size: 16), text: '超大文件透视分析 (>1GB)'),
+            ],
           ),
           const SizedBox(height: 10),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: widget.categories.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final cat = widget.categories[index];
-              return GlassCard(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: cat.isSelected,
-                      activeColor: AppTheme.primaryBlue,
-                      onChanged: cat.isCleaned
-                          ? null
-                          : (val) {
-                              setState(() {
-                                cat.isSelected = val ?? false;
-                              });
-                            },
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryBlue.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(cat.icon, size: 18, color: AppTheme.primaryLight),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+
+          // 页面切换
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                // 视图 1：常规垃圾分类
+                ListView.separated(
+                  itemCount: widget.categories.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final cat = widget.categories[index];
+                    return GlassCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      child: Row(
                         children: [
-                          Row(
-                            children: [
-                              Text(
-                                cat.title,
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(width: 8),
-                              if (cat.isCleaned)
-                                const StatusBadge(text: '已清理', color: AppTheme.successGreen)
-                              else
-                                Text(
-                                  '${cat.fileCount} 个文件',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
-                                  ),
-                                ),
-                            ],
+                          Checkbox(
+                            value: cat.isSelected,
+                            activeColor: AppTheme.primaryBlue,
+                            onChanged: cat.isCleaned
+                                ? null
+                                : (val) {
+                                    setState(() {
+                                      cat.isSelected = val ?? false;
+                                    });
+                                  },
                           ),
-                          const SizedBox(height: 2),
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryBlue.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(cat.icon, size: 18, color: AppTheme.primaryLight),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(cat.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                                    const SizedBox(width: 8),
+                                    if (cat.isCleaned)
+                                      const StatusBadge(text: '已安全清理', color: AppTheme.successGreen)
+                                    else
+                                      Text(
+                                        '${cat.fileCount} 个文件',
+                                        style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  cat.description,
+                                  style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                                ),
+                              ],
+                            ),
+                          ),
                           Text(
-                            cat.description,
+                            cat.isCleaned
+                                ? '0.0 MB'
+                                : (cat.sizeMB >= 1024
+                                    ? '${(cat.sizeMB / 1024).toStringAsFixed(2)} GB'
+                                    : '${cat.sizeMB.toStringAsFixed(0)} MB'),
                             style: TextStyle(
-                              fontSize: 12,
-                              color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'monospace',
+                              color: cat.isCleaned ? AppTheme.successGreen : null,
                             ),
                           ),
                         ],
                       ),
+                    );
+                  },
+                ),
+
+                // 视图 2：大文件透视分析
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '发现 ${widget.largeFiles.length} 个超大文件 · 已选 ${(totalSelectedLargeFilesGB).toStringAsFixed(2)} GB',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                        ),
+                        if (totalSelectedLargeFilesGB > 0)
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              final paths = widget.largeFiles.where((f) => f.isSelected).map((f) => f.path).toList();
+                              widget.onDeleteLargeFiles(paths);
+                            },
+                            icon: const Icon(Icons.delete_forever, size: 14),
+                            label: const Text('删除选中大文件'),
+                            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.dangerRose, foregroundColor: Colors.white),
+                          ),
+                      ],
                     ),
-                    Text(
-                      cat.isCleaned
-                          ? '0.0 MB'
-                          : (cat.sizeMB >= 1024
-                              ? '${(cat.sizeMB / 1024).toStringAsFixed(2)} GB'
-                              : '${cat.sizeMB.toStringAsFixed(0)} MB'),
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'monospace',
-                        color: cat.isCleaned ? AppTheme.successGreen : null,
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: ListView.separated(
+                        itemCount: widget.largeFiles.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final file = widget.largeFiles[index];
+                          return GlassCard(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            child: Row(
+                              children: [
+                                Checkbox(
+                                  value: file.isSelected,
+                                  activeColor: AppTheme.dangerRose,
+                                  onChanged: (val) => setState(() => file.isSelected = val ?? false),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.all(7),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.warningAmber.withOpacity(0.12),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Icon(Icons.insert_drive_file, size: 18, color: AppTheme.warningAmber),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(file.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                                          const SizedBox(width: 8),
+                                          StatusBadge(text: file.category, color: AppTheme.warningAmber),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        file.path,
+                                        style: TextStyle(fontSize: 11, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  '${file.sizeGB.toStringAsFixed(2)} GB',
+                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace', color: AppTheme.warningAmber),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
                 ),
-              );
-            },
+              ],
+            ),
           ),
         ],
       ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum RiskLevel { safe, warning, high }
+enum RiskLevel { safe, warning, high, systemCore }
 enum LogLevel { info, success, warning, error }
 enum UiMode { simple, expert }
 enum AppThemeMode { light, dark, highContrast }
@@ -9,8 +9,13 @@ class SystemMetric {
   final double cpuPercent;
   final double cpuTemp;
   final double cpuFreqGHz;
+  final List<double> cpuCoreUsages; // 16核详细负载
   final double ramUsedGB;
   final double ramTotalGB;
+  final double gpuPercent;
+  final double gpuTemp;
+  final double vramUsedGB;
+  final double vramTotalGB;
   final double diskUsedGB;
   final double diskTotalGB;
   final double netDownloadMBs;
@@ -22,8 +27,13 @@ class SystemMetric {
     required this.cpuPercent,
     required this.cpuTemp,
     required this.cpuFreqGHz,
+    required this.cpuCoreUsages,
     required this.ramUsedGB,
     required this.ramTotalGB,
+    required this.gpuPercent,
+    required this.gpuTemp,
+    required this.vramUsedGB,
+    required this.vramTotalGB,
     required this.diskUsedGB,
     required this.diskTotalGB,
     required this.netDownloadMBs,
@@ -33,6 +43,7 @@ class SystemMetric {
   });
 
   double get ramPercent => (ramUsedGB / ramTotalGB) * 100;
+  double get vramPercent => (vramUsedGB / vramTotalGB) * 100;
   double get diskPercent => (diskUsedGB / diskTotalGB) * 100;
   double get ramFreeGB => ramTotalGB - ramUsedGB;
   double get diskFreeGB => diskTotalGB - diskUsedGB;
@@ -48,6 +59,7 @@ class ProcessItem {
   String status;
   final RiskLevel risk;
   final String description;
+  final bool isSystemCore; // 系统关键核心进程，禁止误杀
 
   ProcessItem({
     required this.pid,
@@ -59,6 +71,7 @@ class ProcessItem {
     required this.status,
     required this.risk,
     required this.description,
+    this.isSystemCore = false,
   });
 }
 
@@ -84,11 +97,30 @@ class CleanCategory {
   });
 }
 
+class LargeFileItem {
+  final String name;
+  final String path;
+  final double sizeGB;
+  final String category; // '视频媒体', '安装包', '虚拟机/镜像', '数据库缓存'
+  final DateTime lastModified;
+  bool isSelected;
+
+  LargeFileItem({
+    required this.name,
+    required this.path,
+    required this.sizeGB,
+    required this.category,
+    required this.lastModified,
+    this.isSelected = false,
+  });
+}
+
 class StartupItem {
   final String id;
   final String name;
   final String publisher;
   final String path;
+  final String type; // '注册表启动项', 'Windows 服务', '计划任务'
   final String impact; // 高 / 中 / 低
   final double bootDelaySeconds;
   bool isEnabled;
@@ -98,9 +130,28 @@ class StartupItem {
     required this.name,
     required this.publisher,
     required this.path,
+    required this.type,
     required this.impact,
     required this.bootDelaySeconds,
     this.isEnabled = true,
+  });
+}
+
+class NetworkConnection {
+  final String protocol; // TCP / UDP
+  final String localAddress;
+  final String remoteAddress;
+  final String state; // ESTABLISHED, LISTENING, TIME_WAIT
+  final String processName;
+  final int pid;
+
+  NetworkConnection({
+    required this.protocol,
+    required this.localAddress,
+    required this.remoteAddress,
+    required this.state,
+    required this.processName,
+    required this.pid,
   });
 }
 

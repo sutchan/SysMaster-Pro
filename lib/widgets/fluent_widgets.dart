@@ -29,13 +29,13 @@ class GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: borderColor ?? (isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
-          width: 1,
+          width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(isDark ? 0.25 : 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            blurRadius: 10.0,
+            offset: const Offset(0.0, 4.0),
           ),
         ],
       ),
@@ -124,6 +124,7 @@ class MetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final safeProgress = progress.clamp(0.0, 1.0).toDouble();
 
     return GlassCard(
       padding: const EdgeInsets.all(14),
@@ -184,10 +185,10 @@ class MetricCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: progress.clamp(0.0, 1.0),
+              value: safeProgress,
               backgroundColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
               valueColor: AlwaysStoppedAnimation<Color>(color),
-              minHeight: 6,
+              minHeight: 6.0,
             ),
           ),
           const SizedBox(height: 8),
@@ -204,8 +205,8 @@ class MetricCard extends StatelessWidget {
               ),
               if (sparklineData != null && sparklineData!.isNotEmpty)
                 SizedBox(
-                  width: 54,
-                  height: 14,
+                  width: 54.0,
+                  height: 14.0,
                   child: CustomPaint(
                     painter: MiniSparklinePainter(data: sparklineData!, color: color),
                   ),
@@ -233,10 +234,11 @@ class MiniSparklinePainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final path = Path();
-    final stepX = size.width / (data.length - 1);
+    final stepX = (size.width / (data.length - 1)).toDouble();
     for (int i = 0; i < data.length; i++) {
-      final x = i * stepX;
-      final y = size.height - (data[i].clamp(0.0, 100.0) / 100.0 * size.height);
+      final x = (i * stepX).toDouble();
+      final val = data[i].clamp(0.0, 100.0).toDouble();
+      final y = (size.height - (val / 100.0 * size.height)).toDouble();
       if (i == 0) {
         path.moveTo(x, y);
       } else {
@@ -274,6 +276,7 @@ class HealthScoreDial extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final dialProgress = (score / 100.0).clamp(0.0, 1.0).toDouble();
 
     return GlassCard(
       padding: const EdgeInsets.all(20),
@@ -283,11 +286,11 @@ class HealthScoreDial extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               SizedBox(
-                width: 96,
-                height: 96,
+                width: 96.0,
+                height: 96.0,
                 child: CircularProgressIndicator(
-                  value: score / 100.0,
-                  strokeWidth: 8,
+                  value: dialProgress,
+                  strokeWidth: 8.0,
                   backgroundColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
                   valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
                 ),

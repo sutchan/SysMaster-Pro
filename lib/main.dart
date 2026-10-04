@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'models/system_models.dart';
 import 'theme/app_theme.dart';
-import 'widgets/fluent_widgets.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/cleaner_screen.dart';
 import 'screens/process_screen.dart';
@@ -106,13 +105,23 @@ class _MainShellState extends State<MainShell> {
   Timer? _metricsTimer;
   final _random = Random();
 
+  // 累计优化成果统计
+  double _cumulativeRamReclaimedGB = 3.6;
+  double _cumulativeDiskCleanedGB = 8.4;
+  double _bootTimeSavedSec = 4.2;
+
   // 实时指标
-  SystemMetric _metric = const SystemMetric(
+  SystemMetric _metric = SystemMetric(
     cpuPercent: 32.0,
     cpuTemp: 52.0,
     cpuFreqGHz: 4.2,
+    cpuCoreUsages: List.generate(16, (i) => (20.0 + ((i * 3.5) % 45)).toDouble()),
     ramUsedGB: 18.4,
     ramTotalGB: 32.0,
+    gpuPercent: 28.0,
+    gpuTemp: 48.0,
+    vramUsedGB: 4.2,
+    vramTotalGB: 12.0,
     diskUsedGB: 342.0,
     diskTotalGB: 512.0,
     netDownloadMBs: 3.4,
@@ -122,12 +131,16 @@ class _MainShellState extends State<MainShell> {
   );
 
   // 历史趋势缓存
-  final List<double> _cpuHistory = [22, 28, 35, 30, 42, 38, 32, 45, 36, 32];
-  final List<double> _ramHistory = [55, 56, 57, 57, 58, 58, 57, 58, 57, 57];
-  final List<double> _netHistory = [12, 18, 25, 40, 22, 15, 30, 45, 20, 24];
+  final List<double> _cpuHistory = [22.0, 28.0, 35.0, 30.0, 42.0, 38.0, 32.0, 45.0, 36.0, 32.0];
+  final List<double> _ramHistory = [55.0, 56.0, 57.0, 57.0, 58.0, 58.0, 57.0, 58.0, 57.0, 57.0];
+  final List<double> _gpuHistory = [18.0, 22.0, 28.0, 35.0, 24.0, 20.0, 32.0, 28.0, 25.0, 28.0];
+  final List<double> _netHistory = [12.0, 18.0, 25.0, 40.0, 22.0, 15.0, 30.0, 45.0, 20.0, 24.0];
 
   // 垃圾清理分类
   late List<CleanCategory> _cleanCategories;
+
+  // 大文件列表
+  late List<LargeFileItem> _largeFiles;
 
   // 进程列表
   late List<ProcessItem> _processes;
@@ -135,8 +148,9 @@ class _MainShellState extends State<MainShell> {
   // 启动项列表
   late List<StartupItem> _startupItems;
 
-  // 网络应用列表
+  // 网络应用与连接列表
   late List<NetworkAppUsage> _networkApps;
+  late List<NetworkConnection> _connections;
 
   // 系统优化项目
   late List<OptimizationItem> _optimizations;
@@ -170,32 +184,40 @@ class _MainShellState extends State<MainShell> {
 
   void _initData() {
     _cleanCategories = [
-      CleanCategory(id: 'c1', title: '系统临时文件 (Temp)', description: 'Windows 核心与用户临时生成的临时缓存文件', icon: Icons.folder_zip, sizeMB: 4250, fileCount: 1280),
-      CleanCategory(id: 'c2', title: '浏览器缓存与历史数据', description: 'Chrome / Edge / Firefox 渲染图片缓存与离线数据', icon: Icons.public, sizeMB: 3120, fileCount: 8430),
-      CleanCategory(id: 'c3', title: 'Windows 更新历史备份包', description: '过期的 Windows Update 安装备份与补丁补全包', icon: Icons.system_update_alt, sizeMB: 3800, fileCount: 45),
-      CleanCategory(id: 'c4', title: '回收站残留文件', description: '各本地磁盘分区回收站中尚未清空的文件', icon: Icons.delete_outline, sizeMB: 2450, fileCount: 38),
-      CleanCategory(id: 'c5', title: '第三方应用程序日志与 Dump', description: '应用崩溃转储文件与调试运行时日志', icon: Icons.insert_drive_file, sizeMB: 1180, fileCount: 420),
+      CleanCategory(id: 'c1', title: '系统临时文件 (Temp)', description: 'Windows 核心与用户临时生成的临时缓存文件', icon: Icons.folder_zip, sizeMB: 4250.0, fileCount: 1280),
+      CleanCategory(id: 'c2', title: '浏览器缓存与历史数据', description: 'Chrome / Edge / Firefox 渲染图片缓存与离线数据', icon: Icons.public, sizeMB: 3120.0, fileCount: 8430),
+      CleanCategory(id: 'c3', title: 'Windows 更新历史备份包', description: '过期的 Windows Update 安装备份与补丁补全包', icon: Icons.system_update_alt, sizeMB: 3800.0, fileCount: 45),
+      CleanCategory(id: 'c4', title: '回收站残留文件', description: '各本地磁盘分区回收站中尚未清空的文件', icon: Icons.delete_outline, sizeMB: 2450.0, fileCount: 38),
+      CleanCategory(id: 'c5', title: '第三方应用程序日志与 Dump', description: '应用崩溃转储文件与调试运行时日志', icon: Icons.insert_drive_file, sizeMB: 1180.0, fileCount: 420),
+    ];
+
+    _largeFiles = [
+      LargeFileItem(name: 'Ubuntu_22.04_x86_64.iso', path: 'C:\\Users\\User\\Downloads\\Ubuntu_22.04_x86_64.iso', sizeGB: 4.65, category: '虚拟机/镜像', lastModified: DateTime.now().subtract(const Duration(days: 42))),
+      LargeFileItem(name: 'Docker_Desktop_data.vhdx', path: 'C:\\Users\\User\\AppData\\Local\\Docker\\wsl\\data\\ext4.vhdx', sizeGB: 18.20, category: '虚拟机/镜像', lastModified: DateTime.now().subtract(const Duration(days: 2))),
+      LargeFileItem(name: 'Visual_Studio_2026_Enterprise_offline.cab', path: 'C:\\ProgramData\\Package Cache\\VS2026.cab', sizeGB: 6.80, category: '安装包', lastModified: DateTime.now().subtract(const Duration(days: 80))),
+      LargeFileItem(name: 'Gameplay_Recording_4K_60FPS.mp4', path: 'C:\\Users\\User\\Videos\\Captures\\Gameplay_2026.mp4', sizeGB: 12.40, category: '视频媒体', lastModified: DateTime.now().subtract(const Duration(days: 15))),
+      LargeFileItem(name: 'Node_modules_cache_archive.tar', path: 'C:\\Users\\User\\.npm\\_cacache\\archive.tar', sizeGB: 3.10, category: '数据库缓存', lastModified: DateTime.now().subtract(const Duration(days: 60))),
     ];
 
     _processes = [
-      ProcessItem(pid: 10420, name: 'Google Chrome', user: 'User', cpu: 14.2, memoryMB: 1840, diskMBs: 4.8, status: 'Running', risk: RiskLevel.safe, description: '多标签页网络浏览器'),
-      ProcessItem(pid: 8422, name: 'Visual Studio Code', user: 'User', cpu: 6.5, memoryMB: 920, diskMBs: 1.2, status: 'Running', risk: RiskLevel.safe, description: '代码编辑器主进程'),
-      ProcessItem(pid: 3110, name: 'Docker Desktop Engine', user: 'SYSTEM', cpu: 4.8, memoryMB: 2450, diskMBs: 8.4, status: 'Running', risk: RiskLevel.safe, description: '容器化虚拟机服务'),
-      ProcessItem(pid: 1024, name: 'SysMaster-Pro Core', user: 'SYSTEM/Admin', cpu: 1.1, memoryMB: 112, diskMBs: 0.2, status: 'Running', risk: RiskLevel.safe, description: '系统监控与优化核心引擎'),
-      ProcessItem(pid: 5890, name: 'Windows Explorer', user: 'User', cpu: 0.8, memoryMB: 280, diskMBs: 0.4, status: 'Running', risk: RiskLevel.safe, description: '文件资源管理器与桌面外壳'),
-      ProcessItem(pid: 7412, name: 'Desktop Window Manager (dwm.exe)', user: 'DWM-1', cpu: 2.4, memoryMB: 195, diskMBs: 0.0, status: 'Running', risk: RiskLevel.safe, description: 'DirectX 窗口图层合成器'),
-      ProcessItem(pid: 4120, name: 'Microsoft Teams', user: 'User', cpu: 3.2, memoryMB: 680, diskMBs: 0.6, status: 'Running', risk: RiskLevel.safe, description: '团队通讯协作客户端'),
-      ProcessItem(pid: 9110, name: 'Background Updater Helper', user: 'User', cpu: 0.2, memoryMB: 65, diskMBs: 0.0, status: 'Idle', risk: RiskLevel.warning, description: '第三方自动更新辅助进程'),
-      ProcessItem(pid: 2380, name: 'Unverified Remote Service', user: 'User', cpu: 7.9, memoryMB: 480, diskMBs: 11.2, status: 'Running', risk: RiskLevel.high, description: '未签名的后台连接服务'),
+      ProcessItem(pid: 10420, name: 'Google Chrome', user: 'User', cpu: 14.2, memoryMB: 1840.0, diskMBs: 4.8, status: 'Running', risk: RiskLevel.safe, description: '多标签页网络浏览器'),
+      ProcessItem(pid: 8422, name: 'Visual Studio Code', user: 'User', cpu: 6.5, memoryMB: 920.0, diskMBs: 1.2, status: 'Running', risk: RiskLevel.safe, description: '代码编辑器主进程'),
+      ProcessItem(pid: 3110, name: 'Docker Desktop Engine', user: 'SYSTEM', cpu: 4.8, memoryMB: 2450.0, diskMBs: 8.4, status: 'Running', risk: RiskLevel.safe, description: '容器化虚拟机服务'),
+      ProcessItem(pid: 1024, name: 'SysMaster-Pro Core', user: 'SYSTEM/Admin', cpu: 1.1, memoryMB: 112.0, diskMBs: 0.2, status: 'Running', risk: RiskLevel.systemCore, description: '系统监控与优化核心引擎', isSystemCore: true),
+      ProcessItem(pid: 5890, name: 'Windows Explorer (explorer.exe)', user: 'User', cpu: 0.8, memoryMB: 280.0, diskMBs: 0.4, status: 'Running', risk: RiskLevel.systemCore, description: '文件资源管理器与桌面外壳', isSystemCore: true),
+      ProcessItem(pid: 7412, name: 'Desktop Window Manager (dwm.exe)', user: 'DWM-1', cpu: 2.4, memoryMB: 195.0, diskMBs: 0.0, status: 'Running', risk: RiskLevel.systemCore, description: 'DirectX 窗口图层合成器', isSystemCore: true),
+      ProcessItem(pid: 4120, name: 'Microsoft Teams', user: 'User', cpu: 3.2, memoryMB: 680.0, diskMBs: 0.6, status: 'Running', risk: RiskLevel.safe, description: '团队通讯协作客户端'),
+      ProcessItem(pid: 9110, name: 'Background Updater Helper', user: 'User', cpu: 0.2, memoryMB: 65.0, diskMBs: 0.0, status: 'Idle', risk: RiskLevel.warning, description: '第三方自动更新辅助进程'),
+      ProcessItem(pid: 2380, name: 'Unverified Remote Service', user: 'User', cpu: 7.9, memoryMB: 480.0, diskMBs: 11.2, status: 'Running', risk: RiskLevel.high, description: '未签名的后台连接服务'),
     ];
 
     _startupItems = [
-      StartupItem(id: 's1', name: 'Microsoft OneDrive', publisher: 'Microsoft Corporation', path: 'C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe', impact: '中', bootDelaySeconds: 1.4, isEnabled: true),
-      StartupItem(id: 's2', name: 'Steam 客户端', publisher: 'Valve Corp', path: 'C:\\Program Files (x86)\\Steam\\steam.exe', impact: '高', bootDelaySeconds: 2.8, isEnabled: true),
-      StartupItem(id: 's3', name: 'Spotify 音乐', publisher: 'Spotify AB', path: 'C:\\Users\\User\\AppData\\Roaming\\Spotify\\Spotify.exe', impact: '高', bootDelaySeconds: 2.2, isEnabled: true),
-      StartupItem(id: 's4', name: 'Docker Desktop', publisher: 'Docker Inc.', path: 'C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe', impact: '高', bootDelaySeconds: 4.1, isEnabled: false),
-      StartupItem(id: 's5', name: 'NVIDIA 显卡控制面板', publisher: 'NVIDIA Corporation', path: 'C:\\Program Files\\NVIDIA Corporation\\Display\\nvtray.exe', impact: '低', bootDelaySeconds: 0.4, isEnabled: true),
-      StartupItem(id: 's6', name: 'Realtek 音效控制器', publisher: 'Realtek Semiconductor', path: 'C:\\Program Files\\Realtek\\Audio\\RtkAudio.exe', impact: '低', bootDelaySeconds: 0.3, isEnabled: true),
+      StartupItem(id: 's1', name: 'Microsoft OneDrive', publisher: 'Microsoft Corporation', path: 'C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe', type: '注册表启动项', impact: '中', bootDelaySeconds: 1.4, isEnabled: true),
+      StartupItem(id: 's2', name: 'Steam 客户端', publisher: 'Valve Corp', path: 'C:\\Program Files (x86)\\Steam\\steam.exe', type: '注册表启动项', impact: '高', bootDelaySeconds: 2.8, isEnabled: true),
+      StartupItem(id: 's3', name: 'Spotify 音乐', publisher: 'Spotify AB', path: 'C:\\Users\\User\\AppData\\Roaming\\Spotify\\Spotify.exe', type: '注册表启动项', impact: '高', bootDelaySeconds: 2.2, isEnabled: true),
+      StartupItem(id: 's4', name: 'Docker Desktop Engine Service', publisher: 'Docker Inc.', path: 'C:\\Program Files\\Docker\\Docker\\com.docker.service', type: 'Windows 服务', impact: '高', bootDelaySeconds: 4.1, isEnabled: false),
+      StartupItem(id: 's5', name: 'NVIDIA Display Container', publisher: 'NVIDIA Corporation', path: 'C:\\Program Files\\NVIDIA Corporation\\Display\\nvtray.exe', type: 'Windows 服务', impact: '低', bootDelaySeconds: 0.4, isEnabled: true),
+      StartupItem(id: 's6', name: 'Windows Defender 定时快速巡检', publisher: 'Microsoft Corporation', path: 'Microsoft\\Windows\\Windows Defender\\Scan', type: '计划任务', impact: '低', bootDelaySeconds: 0.5, isEnabled: true),
     ];
 
     _networkApps = [
@@ -204,6 +226,14 @@ class _MainShellState extends State<MainShell> {
       NetworkAppUsage(appName: 'Steam 游戏更新服务', icon: 'steam', downloadMB: 12400.0, uploadMB: 65.0, currentSpeedMBs: 0.0),
       NetworkAppUsage(appName: 'Windows Update 服务', icon: 'windows', downloadMB: 2150.0, uploadMB: 45.0, currentSpeedMBs: 0.85),
       NetworkAppUsage(appName: 'SysMaster-Pro 云端特征库', icon: 'shield', downloadMB: 14.5, uploadMB: 2.1, currentSpeedMBs: 0.02),
+    ];
+
+    _connections = [
+      NetworkConnection(protocol: 'TCP', localAddress: '192.168.1.108:54210', remoteAddress: '142.250.207.46:443 (Google)', state: 'ESTABLISHED', processName: 'chrome.exe', pid: 10420),
+      NetworkConnection(protocol: 'TCP', localAddress: '192.168.1.108:56312', remoteAddress: '20.198.118.224:443 (Microsoft)', state: 'ESTABLISHED', processName: 'Teams.exe', pid: 4120),
+      NetworkConnection(protocol: 'TCP', localAddress: '0.0.0.0:3000', remoteAddress: '0.0.0.0:*', state: 'LISTENING', processName: 'SysMaster.exe', pid: 1024),
+      NetworkConnection(protocol: 'TCP', localAddress: '192.168.1.108:58922', remoteAddress: '162.159.130.233:443 (Cloudflare)', state: 'ESTABLISHED', processName: 'Code.exe', pid: 8422),
+      NetworkConnection(protocol: 'UDP', localAddress: '0.0.0.0:5353', remoteAddress: '*:*', state: 'LISTENING', processName: 'svchost.exe', pid: 1420),
     ];
 
     _optimizations = [
@@ -235,22 +265,37 @@ class _MainShellState extends State<MainShell> {
     _metricsTimer = Timer.periodic(Duration(seconds: widget.refreshIntervalSec), (timer) {
       if (!mounted) return;
       setState(() {
-        final cpuDelta = (_random.nextDouble() - 0.5) * 8;
-        final newCpu = (_metric.cpuPercent + cpuDelta).clamp(15.0, 85.0);
+        final cpuDelta = (_random.nextDouble() - 0.5) * 8.0;
+        final newCpu = (_metric.cpuPercent + cpuDelta).clamp(15.0, 85.0).toDouble();
 
         final ramDelta = (_random.nextDouble() - 0.5) * 0.4;
-        final newRam = (_metric.ramUsedGB + ramDelta).clamp(12.0, 26.0);
+        final newRam = (_metric.ramUsedGB + ramDelta).clamp(12.0, 26.0).toDouble();
 
-        final newDown = (0.5 + _random.nextDouble() * 5.5);
-        final newUp = (0.2 + _random.nextDouble() * 1.5);
+        final gpuDelta = (_random.nextDouble() - 0.5) * 6.0;
+        final newGpu = (_metric.gpuPercent + gpuDelta).clamp(10.0, 90.0).toDouble();
+
+        final newDown = (0.5 + _random.nextDouble() * 5.5).toDouble();
+        final newUp = (0.2 + _random.nextDouble() * 1.5).toDouble();
         final newPing = 8 + _random.nextInt(8);
+
+        final newCores = List.generate(16, (i) {
+          final base = newCpu * (0.6 + (_random.nextDouble() * 0.8));
+          return base.clamp(5.0, 98.0).toDouble();
+        });
+
+        final calculatedFreq = double.parse((3.6 + (newCpu / 100.0) * 1.4).toStringAsFixed(2));
 
         _metric = SystemMetric(
           cpuPercent: newCpu,
-          cpuTemp: 45.0 + (newCpu / 100.0) * 25.0,
-          cpuFreqGHz: double.parse((3.6 + (newCpu / 100.0) * 1.4).toStringAsFixed(2)),
+          cpuTemp: (45.0 + (newCpu / 100.0) * 25.0).toDouble(),
+          cpuFreqGHz: calculatedFreq,
+          cpuCoreUsages: newCores,
           ramUsedGB: newRam,
           ramTotalGB: 32.0,
+          gpuPercent: newGpu,
+          gpuTemp: (42.0 + (newGpu / 100.0) * 32.0).toDouble(),
+          vramUsedGB: (3.8 + (newGpu / 100.0) * 4.5).toDouble(),
+          vramTotalGB: 12.0,
           diskUsedGB: 342.0,
           diskTotalGB: 512.0,
           netDownloadMBs: newDown,
@@ -262,10 +307,13 @@ class _MainShellState extends State<MainShell> {
         _cpuHistory.add(newCpu);
         if (_cpuHistory.length > 10) _cpuHistory.removeAt(0);
 
-        _ramHistory.add((newRam / 32.0) * 100.0);
+        _ramHistory.add(((newRam / 32.0) * 100.0).toDouble());
         if (_ramHistory.length > 10) _ramHistory.removeAt(0);
 
-        _netHistory.add((newDown / 10.0 * 100.0).clamp(0.0, 100.0));
+        _gpuHistory.add(newGpu);
+        if (_gpuHistory.length > 10) _gpuHistory.removeAt(0);
+
+        _netHistory.add((newDown / 10.0 * 100.0).clamp(0.0, 100.0).toDouble());
         if (_netHistory.length > 10) _netHistory.removeAt(0);
       });
     });
@@ -284,6 +332,86 @@ class _MainShellState extends State<MainShell> {
         ),
       );
     });
+  }
+
+  void _openCommandPalette() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        contentPadding: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: '输入指令快速执行 (如: 清理, 体检, 加速, 测速)...',
+                  prefixIcon: const Icon(Icons.search, size: 18),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                onSubmitted: (val) {
+                  Navigator.pop(ctx);
+                  if (val.contains('体检') || val.contains('优化')) {
+                    _quickOptimize();
+                  } else if (val.contains('清理') || val.contains('瘦身')) {
+                    setState(() => _selectedIndex = 1);
+                  } else if (val.contains('进程') || val.contains('杀')) {
+                    setState(() => _selectedIndex = 2);
+                  } else if (val.contains('开机') || val.contains('自启')) {
+                    setState(() => _selectedIndex = 3);
+                  } else if (val.contains('网络') || val.contains('测速')) {
+                    setState(() => _selectedIndex = 4);
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ActionChip(
+                    avatar: const Icon(Icons.bolt, size: 14, color: AppTheme.warningAmber),
+                    label: const Text('一键系统体检'),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _quickOptimize();
+                    },
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.cleaning_services, size: 14, color: AppTheme.accentCyan),
+                    label: const Text('前往 C 盘清理'),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      setState(() => _selectedIndex = 1);
+                    },
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.memory, size: 14, color: AppTheme.accentIndigo),
+                    label: const Text('立即整理内存'),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _handleTrimMemory();
+                    },
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.network_check, size: 14, color: AppTheme.successGreen),
+                    label: const Text('网络延迟测速'),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      setState(() => _selectedIndex = 4);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _quickOptimize() {
@@ -306,9 +434,9 @@ class _MainShellState extends State<MainShell> {
             const SizedBox(height: 16),
             const LinearProgressIndicator(),
             const SizedBox(height: 12),
-            const Text('1. 正在整理物理内存碎片...', style: TextStyle(fontSize: 12, color: Colors.grey)),
-            const Text('2. 正在清除临时文件与缓存...', style: TextStyle(fontSize: 12, color: Colors.grey)),
-            const Text('3. 正在微调网络调度与服务优先级...', style: TextStyle(fontSize: 12, color: Colors.grey)),
+            const Text('1. 正在深度整理待机列表物理内存...', style: TextStyle(fontSize: 12, color: Colors.grey)),
+            const Text('2. 正在清除临时文件与浏览器缓存...', style: TextStyle(fontSize: 12, color: Colors.grey)),
+            const Text('3. 正在微调 CPU 线程与服务调度优先级...', style: TextStyle(fontSize: 12, color: Colors.grey)),
           ],
         ),
       ),
@@ -318,13 +446,22 @@ class _MainShellState extends State<MainShell> {
       if (!mounted) return;
       Navigator.pop(context);
       setState(() {
+        _cumulativeRamReclaimedGB += 2.8;
+        _cumulativeDiskCleanedGB += 6.5;
+        _bootTimeSavedSec += 1.2;
+
         _metric = SystemMetric(
           cpuPercent: 22.0,
           cpuTemp: 46.0,
           cpuFreqGHz: 3.8,
-          ramUsedGB: max(12.0, _metric.ramUsedGB - 2.8),
+          cpuCoreUsages: List.generate(16, (i) => (15.0 + (i * 2.0)).toDouble()),
+          ramUsedGB: max(12.0, _metric.ramUsedGB - 2.8).toDouble(),
           ramTotalGB: 32.0,
-          diskUsedGB: max(300.0, _metric.diskUsedGB - 6.5),
+          gpuPercent: 18.0,
+          gpuTemp: 44.0,
+          vramUsedGB: 3.2,
+          vramTotalGB: 12.0,
+          diskUsedGB: max(300.0, _metric.diskUsedGB - 6.5).toDouble(),
           diskTotalGB: 512.0,
           netDownloadMBs: 1.2,
           netUploadMBs: 0.4,
@@ -341,17 +478,36 @@ class _MainShellState extends State<MainShell> {
 
   void _handleClean(List<String> selectedIds) {
     setState(() {
-      double cleanedMB = 0;
+      double cleanedMB = 0.0;
       for (var cat in _cleanCategories) {
         if (selectedIds.contains(cat.id)) {
           cat.isCleaned = true;
           cleanedMB += cat.sizeMB;
         }
       }
-      _addLog(LogLevel.success, '磁盘清理', '完成选中垃圾清理，共计释放 ${(cleanedMB / 1024).toStringAsFixed(2)} GB 空间');
+      _cumulativeDiskCleanedGB += (cleanedMB / 1024.0);
+      _addLog(LogLevel.success, '磁盘清理', '完成选中垃圾清理，共计释放 ${(cleanedMB / 1024.0).toStringAsFixed(2)} GB 空间');
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('垃圾清理成功！已释放 C 盘空间。')),
+      const SnackBar(content: Text('垃圾清理成功！已安全释放 C 盘空间。')),
+    );
+  }
+
+  void _handleDeleteLargeFiles(List<String> paths) {
+    setState(() {
+      double deletedGB = 0.0;
+      _largeFiles.removeWhere((file) {
+        if (paths.contains(file.path)) {
+          deletedGB += file.sizeGB;
+          return true;
+        }
+        return false;
+      });
+      _cumulativeDiskCleanedGB += deletedGB;
+      _addLog(LogLevel.warning, '大文件清理', '已清理 ${paths.length} 个超大文件，释放 ${deletedGB.toStringAsFixed(2)} GB 磁盘空间');
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('已成功删除 ${paths.length} 个超大文件！')),
     );
   }
 
@@ -383,13 +539,19 @@ class _MainShellState extends State<MainShell> {
 
   void _handleTrimMemory() {
     setState(() {
-      final reclaimed = 2.4;
+      const reclaimed = 2.4;
+      _cumulativeRamReclaimedGB += reclaimed;
       _metric = SystemMetric(
         cpuPercent: _metric.cpuPercent,
         cpuTemp: _metric.cpuTemp,
         cpuFreqGHz: _metric.cpuFreqGHz,
-        ramUsedGB: max(10.0, _metric.ramUsedGB - reclaimed),
+        cpuCoreUsages: _metric.cpuCoreUsages,
+        ramUsedGB: max(10.0, _metric.ramUsedGB - reclaimed).toDouble(),
         ramTotalGB: 32.0,
+        gpuPercent: _metric.gpuPercent,
+        gpuTemp: _metric.gpuTemp,
+        vramUsedGB: _metric.vramUsedGB,
+        vramTotalGB: 12.0,
         diskUsedGB: _metric.diskUsedGB,
         diskTotalGB: 512.0,
         netDownloadMBs: _metric.netDownloadMBs,
@@ -409,7 +571,6 @@ class _MainShellState extends State<MainShell> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // 简单版导航列表 (仅 4 项) vs 专家版导航列表 (全部 10 项)
     final isExpert = widget.uiMode == UiMode.expert;
 
     final navItems = [
@@ -425,7 +586,6 @@ class _MainShellState extends State<MainShell> {
       _NavItem(icon: Icons.info_outline, label: '关于与架构', mode: UiMode.simple),
     ];
 
-    // 如果当前选中的页面在简单版下被隐藏，则自动跳回仪表盘
     final currentItem = navItems[_selectedIndex.clamp(0, navItems.length - 1)];
     if (!isExpert && currentItem.mode == UiMode.expert) {
       _selectedIndex = 0;
@@ -438,10 +598,15 @@ class _MainShellState extends State<MainShell> {
           metric: _metric,
           cpuHistory: _cpuHistory,
           ramHistory: _ramHistory,
+          gpuHistory: _gpuHistory,
           netHistory: _netHistory,
+          cumulativeRamReclaimedGB: _cumulativeRamReclaimedGB,
+          cumulativeDiskCleanedGB: _cumulativeDiskCleanedGB,
+          bootTimeSavedSec: _bootTimeSavedSec,
           onQuickOptimize: _quickOptimize,
           onNavigateCleaner: () => setState(() => _selectedIndex = 1),
           onNavigateProcess: () => setState(() => _selectedIndex = 2),
+          onNavigateStartup: () => setState(() => _selectedIndex = 3),
           onNavigateOptimizer: () => setState(() => _selectedIndex = 5),
           isExpert: isExpert,
         );
@@ -449,7 +614,9 @@ class _MainShellState extends State<MainShell> {
       case 1:
         contentScreen = CleanerScreen(
           categories: _cleanCategories,
+          largeFiles: _largeFiles,
           onClean: _handleClean,
+          onDeleteLargeFiles: _handleDeleteLargeFiles,
         );
         break;
       case 2:
@@ -469,6 +636,7 @@ class _MainShellState extends State<MainShell> {
           metric: _metric,
           netHistory: _netHistory,
           appUsages: _networkApps,
+          connections: _connections,
         );
         break;
       case 5:
@@ -525,8 +693,8 @@ class _MainShellState extends State<MainShell> {
         children: [
           // Windows 11 Fluent 顶栏
           Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            height: 44.0,
+            padding: const EdgeInsets.symmetric(horizontal: 14.0),
             decoration: BoxDecoration(
               color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
               border: Border(
@@ -537,31 +705,57 @@ class _MainShellState extends State<MainShell> {
               children: [
                 // 品牌 Logo & 名称
                 Container(
-                  padding: const EdgeInsets.all(5),
+                  padding: const EdgeInsets.all(5.0),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryBlue,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(6.0),
                   ),
-                  child: const Icon(Icons.shield, size: 14, color: Colors.white),
+                  child: const Icon(Icons.shield, size: 14.0, color: Colors.white),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 10.0),
                 const Text(
                   'SysMaster',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: -0.2),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.0, letterSpacing: -0.2),
                 ),
                 const Text(
                   ' Pro',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.primaryLight),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.0, color: AppTheme.primaryLight),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 8.0),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(4.0),
                   ),
-                  child: const Text('v1.8.138', style: TextStyle(fontSize: 10, fontFamily: 'monospace')),
+                  child: const Text('v1.8.138', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
                 ),
+                const SizedBox(width: 14.0),
+
+                // 全局命令搜索栏 (Command Palette)
+                InkWell(
+                  onTap: _openCommandPalette,
+                  borderRadius: BorderRadius.circular(6.0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                      borderRadius: BorderRadius.circular(6.0),
+                      border: Border.all(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.search, size: 13.0, color: Colors.grey),
+                        const SizedBox(width: 6.0),
+                        Text(
+                          '快速搜索指令或工具 (Ctrl+K)...',
+                          style: TextStyle(fontSize: 11.0, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
                 const Spacer(),
 
                 // 界面模式切换按钮 (简单版 / 专家版)
@@ -570,33 +764,33 @@ class _MainShellState extends State<MainShell> {
                     final next = widget.uiMode == UiMode.simple ? UiMode.expert : UiMode.simple;
                     widget.onUiModeChanged(next);
                   },
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(6.0),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                     decoration: BoxDecoration(
                       color: isExpert ? AppTheme.primaryBlue.withOpacity(0.15) : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(6.0),
                       border: Border.all(color: isExpert ? AppTheme.primaryLight.withOpacity(0.4) : Colors.transparent),
                     ),
                     child: Row(
                       children: [
-                        Icon(isExpert ? Icons.precision_manufacturing : Icons.speed, size: 14, color: isExpert ? AppTheme.primaryLight : null),
-                        const SizedBox(width: 6),
+                        Icon(isExpert ? Icons.precision_manufacturing : Icons.speed, size: 14.0, color: isExpert ? AppTheme.primaryLight : null),
+                        const SizedBox(width: 6.0),
                         Text(
                           isExpert ? '专家模式 (全功能)' : '极简模式 (核心)',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isExpert ? AppTheme.primaryLight : null),
+                          style: TextStyle(fontSize: 12.0, fontWeight: FontWeight.w600, color: isExpert ? AppTheme.primaryLight : null),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 8.0),
 
                 // 主题切换按钮
                 IconButton(
                   icon: Icon(
                     widget.themeMode == AppThemeMode.dark ? Icons.dark_mode : (widget.themeMode == AppThemeMode.light ? Icons.light_mode : Icons.contrast),
-                    size: 16,
+                    size: 16.0,
                   ),
                   tooltip: '切换主题外观 (深色/浅色/高对比)',
                   onPressed: () {
@@ -612,7 +806,7 @@ class _MainShellState extends State<MainShell> {
 
                 // 刷新与一键体检
                 IconButton(
-                  icon: const Icon(Icons.bolt, size: 16, color: AppTheme.warningAmber),
+                  icon: const Icon(Icons.bolt, size: 16.0, color: AppTheme.warningAmber),
                   tooltip: '一键系统体检',
                   onPressed: _quickOptimize,
                 ),
@@ -626,7 +820,7 @@ class _MainShellState extends State<MainShell> {
               children: [
                 // 侧边栏
                 Container(
-                  width: 210,
+                  width: 210.0,
                   decoration: BoxDecoration(
                     color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
                     border: Border(
@@ -634,11 +828,10 @@ class _MainShellState extends State<MainShell> {
                     ),
                   ),
                   child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
                     itemCount: navItems.length,
                     itemBuilder: (context, index) {
                       final item = navItems[index];
-                      // 简单模式下隐藏专家专属项
                       if (!isExpert && item.mode == UiMode.expert) {
                         return const SizedBox.shrink();
                       }
@@ -646,33 +839,33 @@ class _MainShellState extends State<MainShell> {
                       final isSelected = _selectedIndex == index;
 
                       return Container(
-                        margin: const EdgeInsets.only(bottom: 4),
+                        margin: const EdgeInsets.only(bottom: 4.0),
                         child: Material(
                           color: isSelected ? AppTheme.primaryBlue.withOpacity(0.15) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8.0),
                           child: InkWell(
                             onTap: () => setState(() => _selectedIndex = index),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(8.0),
                             focusColor: AppTheme.primaryBlue.withOpacity(0.2),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: isSelected ? Border.all(color: AppTheme.primaryLight.withOpacity(0.4), width: 1) : null,
+                                borderRadius: BorderRadius.circular(8.0),
+                                border: isSelected ? Border.all(color: AppTheme.primaryLight.withOpacity(0.4), width: 1.0) : null,
                               ),
                               child: Row(
                                 children: [
                                   Icon(
                                     item.icon,
-                                    size: 18,
+                                    size: 18.0,
                                     color: isSelected ? AppTheme.primaryLight : (isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
                                   ),
-                                  const SizedBox(width: 10),
+                                  const SizedBox(width: 10.0),
                                   Expanded(
                                     child: Text(
                                       item.label,
                                       style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 13.0,
                                         fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                         color: isSelected ? (isDark ? Colors.white : AppTheme.primaryBlue) : null,
                                       ),
@@ -680,12 +873,12 @@ class _MainShellState extends State<MainShell> {
                                   ),
                                   if (item.mode == UiMode.expert)
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                      padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 1.0),
                                       decoration: BoxDecoration(
                                         color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
-                                        borderRadius: BorderRadius.circular(4),
+                                        borderRadius: BorderRadius.circular(4.0),
                                       ),
-                                      child: const Text('PRO', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.accentIndigo)),
+                                      child: const Text('PRO', style: TextStyle(fontSize: 9.0, fontWeight: FontWeight.bold, color: AppTheme.accentIndigo)),
                                     ),
                                 ],
                               ),

@@ -36,6 +36,73 @@ class _LogsScreenState extends State<LogsScreen> {
     }).toList();
   }
 
+  void _exportReport() {
+    final buffer = StringBuffer();
+    buffer.writeln('# SysMaster-Pro 系统维护与健康诊断报告');
+    buffer.writeln('生成时间: ${DateTime.now().toIso8601String()}');
+    buffer.writeln('操作系统: Windows 11 Pro 23H2 (x64)');
+    buffer.writeln('日志总条数: ${widget.logs.length}');
+    buffer.writeln('\n## 操作与审计流水记录\n');
+
+    for (var log in widget.logs) {
+      buffer.writeln('- [${log.timestamp.toIso8601String()}] [${log.level.name.toUpperCase()}] [${log.module}] ${log.message}');
+    }
+
+    final reportStr = buffer.toString();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.assessment, color: AppTheme.primaryLight),
+            SizedBox(width: 8),
+            Text('系统健康与审计诊断报告'),
+          ],
+        ),
+        content: SizedBox(
+          width: 550,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('已自动生成标准 Markdown 格式排障报告，便于技术归档与排错分析：', style: TextStyle(fontSize: 12)),
+              const SizedBox(height: 10),
+              Container(
+                height: 240,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    reportStr,
+                    style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('关闭')),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('诊断报告已成功复制到剪贴板！')),
+              );
+            },
+            icon: const Icon(Icons.copy, size: 14),
+            label: const Text('一键复制报告'),
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryBlue, foregroundColor: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -57,14 +124,14 @@ class _LogsScreenState extends State<LogsScreen> {
                 const Spacer(),
                 // 搜索框
                 SizedBox(
-                  width: 200,
-                  height: 34,
+                  width: 180,
+                  height: 32,
                   child: TextField(
                     onChanged: (val) => setState(() => _searchQuery = val),
                     decoration: InputDecoration(
                       hintText: '搜索日志内容...',
-                      hintStyle: const TextStyle(fontSize: 12),
-                      prefixIcon: const Icon(Icons.search, size: 16),
+                      hintStyle: const TextStyle(fontSize: 11),
+                      prefixIcon: const Icon(Icons.search, size: 14),
                       contentPadding: EdgeInsets.zero,
                       filled: true,
                       fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
@@ -76,10 +143,20 @@ class _LogsScreenState extends State<LogsScreen> {
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: _exportReport,
+                  icon: const Icon(Icons.download, size: 13),
+                  label: const Text('导出报告'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 OutlinedButton.icon(
                   onPressed: widget.onClearLogs,
-                  icon: const Icon(Icons.delete_outline, size: 14),
+                  icon: const Icon(Icons.delete_outline, size: 13),
                   label: const Text('清空日志'),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

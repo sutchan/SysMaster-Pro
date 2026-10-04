@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/system_models.dart';
 import '../theme/app_theme.dart';
@@ -22,14 +23,83 @@ class OptimizerScreen extends StatefulWidget {
 class _OptimizerScreenState extends State<OptimizerScreen> {
   String _selectedCategory = '全部';
   bool _isOptimizing = false;
+  bool _isGameTurboActive = false;
 
   final categories = ['全部', '内存与响应', '网络吞吐', '视觉与动效', '系统服务'];
 
   int get appliedCount => widget.items.where((i) => i.isApplied).length;
 
+  void _toggleGameTurbo() {
+    setState(() => _isGameTurboActive = !_isGameTurboActive);
+    if (_isGameTurboActive) {
+      widget.onTrimMemory();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('🎮 游戏极速加速模式已激活！已优先分配 CPU 睿频、释放后台备用内存并挂起非核心更新。')),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('游戏加速模式已停用，系统已恢复标准平衡功耗调度。')),
+      );
+    }
+  }
+
+  void _exportProfile() {
+    final applied = widget.items.map((i) => {'id': i.id, 'title': i.title, 'applied': i.isApplied}).toList();
+    final jsonStr = const JsonEncoder.withIndent('  ').convert(applied);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.file_download, color: AppTheme.primaryLight),
+            SizedBox(width: 8),
+            Text('导出当前优化配置方案 (JSON)'),
+          ],
+        ),
+        content: SizedBox(
+          width: 500,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('您可以将以下优化配置备份并在其他 PC 上一键导入复用：', style: TextStyle(fontSize: 12)),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: SelectableText(
+                  jsonStr,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('关闭')),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('配置方案 JSON 已复制到剪贴板！')),
+              );
+            },
+            icon: const Icon(Icons.copy, size: 14),
+            label: const Text('复制到剪贴板'),
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryBlue, foregroundColor: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _applyAllRecommended() async {
     setState(() => _isOptimizing = true);
-    await Future.delayed(const Duration(milliseconds: 600));
+    await Future.delayed(const Duration(milliseconds: 500));
     for (var item in widget.items) {
       if (item.recommended && !item.isApplied) {
         widget.onToggle(item.id, true);
@@ -38,7 +108,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
     if (!mounted) return;
     setState(() => _isOptimizing = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已一键应用所有推荐系统优化方案！')),
+      const SnackBar(content: Text('已一键应用全部推荐系统优化策略！')),
     );
   }
 
@@ -57,20 +127,82 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 顶部优化状态卡片
-          GlassCard(
-            padding: const EdgeInsets.all(20),
+          // 游戏极速模式开关横幅
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: _isGameTurboActive
+                    ? [const Color(0xFF7C3AED), const Color(0xFF2563EB)]
+                    : (isDark ? [AppTheme.darkSurface, AppTheme.darkSurface] : [AppTheme.lightSurface, AppTheme.lightSurface]),
+              ),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: _isGameTurboActive ? Colors.purpleAccent : (isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                width: 1.5,
+              ),
+            ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.sports_esports, size: 28, color: Colors.white),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text(
+                            '一键游戏极速加速模式 (Game Turbo Mode)',
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(width: 8),
+                          StatusBadge(
+                            text: _isGameTurboActive ? '🚀 极速加速中' : '未激活',
+                            color: _isGameTurboActive ? Colors.amberAccent : AppTheme.darkTextMuted,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        '自动锁定 CPU 全核睿频、回收非活动应用内存、提升 DirectX/Vulkan 游戏前台线程优先级并抑制后台弹窗打扰。',
+                        style: TextStyle(fontSize: 12, height: 1.3),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Switch(
+                  value: _isGameTurboActive,
+                  activeColor: Colors.amberAccent,
+                  onChanged: (_) => _toggleGameTurbo(),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // 顶部优化状态卡片
+          GlassCard(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryBlue.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.tune, size: 32, color: AppTheme.primaryLight),
+                  child: const Icon(Icons.tune, size: 28, color: AppTheme.primaryLight),
                 ),
-                const SizedBox(width: 18),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,48 +211,46 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                         children: [
                           const Text(
                             'Windows 核心性能深度优化引擎',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(width: 8),
                           StatusBadge(
-                            text: '已激活 $appliedCount/${widget.items.length} 项优化',
-                            color: appliedCount > 5 ? AppTheme.successGreen : AppTheme.warningAmber,
+                            text: '已激活 $appliedCount/${widget.items.length} 项方案',
+                            color: appliedCount > 4 ? AppTheme.successGreen : AppTheme.warningAmber,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
                         '微调系统内核调度、网络 TCP 拥塞控制、内存分页策略以及非必要服务，释放硬件最大潜力。',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
-                        ),
+                        style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 16),
-                Column(
+                const SizedBox(width: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     ElevatedButton.icon(
                       onPressed: _isOptimizing ? null : _applyAllRecommended,
-                      icon: const Icon(Icons.auto_fix_high, size: 16),
-                      label: const Text('一键应用推荐'),
+                      icon: const Icon(Icons.auto_fix_high, size: 14),
+                      label: const Text('应用推荐配置'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryBlue,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                     ),
-                    const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      onPressed: widget.onTrimMemory,
-                      icon: const Icon(Icons.cleaning_services, size: 16),
-                      label: const Text('立即整理内存'),
+                      onPressed: _exportProfile,
+                      icon: const Icon(Icons.file_download, size: 14),
+                      label: const Text('导出方案'),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                     ),
                   ],
@@ -128,7 +258,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
 
           // 分类过滤
           SingleChildScrollView(
@@ -139,7 +269,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(cat, style: TextStyle(fontSize: 13, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+                    label: Text(cat, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                     selected: isSelected,
                     onSelected: (_) => setState(() => _selectedCategory = cat),
                     selectedColor: AppTheme.primaryBlue.withOpacity(0.2),
@@ -150,7 +280,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
           // 优化项列表
           ListView.separated(
@@ -161,7 +291,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
             itemBuilder: (context, index) {
               final item = filtered[index];
               return GlassCard(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
                   children: [
                     Container(
@@ -192,7 +322,7 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
                               ],
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 3),
                           Text(
                             item.description,
                             style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
