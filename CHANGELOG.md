@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.140] - 2026-10-04
+
+### fix
+- **修复 CI 构建失败**：移除已废弃的 `flutter gen-l10n` 步骤。应用已移除 gen-l10n 式国际化（不再引用 `AppLocalizations`），保留该步骤会因缺少 `flutter: generate: true` 退出码 1
+- **统一版本展示位**：pubspec 版本由 `1.8.138+1` 收敛至 `1.8.140`，同步 README 徽章/页脚、CHANGELOG 头部、关于页 `_appVersion` 与原型 `APP_VERSION`，修复版本一致性门禁
+
 ## [1.8.138] - 2026-09-15
 
 ### chore

@@ -4,6 +4,8 @@ import '../theme/app_theme.dart';
 import '../widgets/fluent_widgets.dart';
 
 class AboutScreen extends StatelessWidget {
+  static const String _appVersion = '1.8.140';
+
   final HardwareSpec hardwareSpec;
 
   const AboutScreen({
@@ -72,10 +74,10 @@ class AboutScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 13, color: Colors.grey),
               ),
               const SizedBox(height: 8),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  StatusBadge(text: '版本 v1.8.140 (Stable)', color: AppTheme.primaryLight),
+                  StatusBadge(text: '版本 v$_appVersion (Stable)', color: AppTheme.primaryLight),
                   SizedBox(width: 8),
                   StatusBadge(text: 'MIT 开源协议', color: AppTheme.successGreen),
                 ],
@@ -167,7 +169,7 @@ class AboutScreen extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('已检查更新：当前 SysMaster-Pro v1.8.140 已是最新稳定版本。')),
+                        SnackBar(content: Text('已检查更新：当前 SysMaster-Pro v$_appVersion 已是最新稳定版本。')),
                       );
                     },
                     icon: const Icon(Icons.refresh, size: 16),

@@ -1,7 +1,7 @@
 name: sysmaster_pro
 description: "SysMaster-Pro - Windows 系统性能监控与智能优化工具"
 publish_to: "none"
-version: 1.8.138+1
+version: 1.8.140
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
