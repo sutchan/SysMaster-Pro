@@ -4,6 +4,12 @@
 
 ## [1.8.151] - 2026-10-04
 
+### 修复 (fix)
+- **再次修复 Actions「同一提交出现两条几乎相同的工作流运行」**（v1.8.150 的首次修复未解决实际问题，本轮定位到两处真实缺陷）：
+  - **缺陷一：分支名写错**。v1.8.150 把 `pull_request.branches` 设为 `[main, develop]`，但本仓库远程实际只有 `main` 与 **`dev`**（无 `develop`），导致 `dev` 的 PR 完全不匹配。现改为 `[main, dev]`
+  - **缺陷二：并发分组用 ref，无法对同一提交去重**。push 事件的 ref 为 `refs/heads/<branch>`，PR 事件的 ref 为 `refs/pull/<n>/merge`，二者恒不相同，因此 `group: ci-<workflow>-<ref>` 下同一次提交若同时命中 push 与 pull_request 两个触发源，两条运行**永远不会互相取消**（v1.8.150 曾误判 concurrency 可兜底）。现改以**提交 SHA** 分组：`ci-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}` —— 同一提交在两种事件下得到相同 group，后触发的运行取消先触发的，面板只保留一条
+  - 已知取舍：PR 合并时（merge commit 与 PR head sha 不同）push 与 PR 各跑一次，属预期行为；同一提交被反复 force push 时运行会互相取消，仅保留最后一次
+
 ### 测试 (test)
 - **T-14 单元测试补齐（P0）**：大重构（`lib/` 按业务域扁平化，`models/` barrel 聚合）后 `test/` 仅剩 1 个 9 行冒烟测试，而 CI 仍执行 `flutter test` 门禁，重构后回归无任何保护。新增 2 个测试文件 / 13 个用例：
   - `test/services/maintenance_executor_test.dart`（7 用例）：`MaintenanceExecutor` 五类动作 `ok=true`、`detail` 非空且无首尾空白、`freedGB` 语义（junkCleanup 0.85 / memoryTrim 2.4 / startupInspection·logArchive·custom 为 0）、`MaintenanceTask` 必填字段与默认值（`action` 缺省回退 `custom`，避免未指定动作的计划误触发清理类动作）、可变字段 `isEnabled`/`lastRun` 回写

@@ -1,24 +1,27 @@
 name: Windows Build
 
 on:
-  # 触发源按分支职责单一化，避免同一分支产生两条内容相同的运行记录。
+  # 触发源按分支职责单一化：push 只负责主干落地验证，PR 负责各分支验证。
   #
-  # 原配置 `push: [main, develop]` + `pull_request: [main]` 会导致：某分支已有
-  # 指向 main 的 open PR 时，每次 push 同时触发 push 与 pull_request 两个事件，
-  # 在 Actions 面板表现为两条几乎相同的运行。concurrency 无法兜底——push 的 ref 是
-  # refs/heads/<branch>，PR 的 ref 是 refs/pull/<n>/merge，两者不同故不会互相取消。
-  #
-  # 现分工：push 只保留 main（合并入主干后验证一次），
-  # 各分支与 develop 的验证统一由 pull_request 承担（PR 目标为 develop 或 main 均可）。
+  # 注意分支名以远程实际存在者为准：远程分支为 dev（无 develop），
+  # 此处若写 develop 会导致 dev 的 PR 完全不触发。
   push:
     branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main, dev]
 
-# 同分支并发运行自动取消过期 run，避免重复占用 Windows runner
-# group 含 workflow 名：否则 push 与 pull_request 同 ref 时会互相取消
+# 以「提交 SHA」而非 ref 作为并发分组，是消除"同一提交出现两条运行"的关键：
+#
+# 同一次提交可能同时满足两个触发源（例如 dev 上有指向 main 的 PR 时又直接 push 到 main，
+# 或 PR 同步更新伴随分支 push），此时会产出两条 workflow 名与内容都相同的运行记录。
+# 用 ref 分组无法去重——push 的 ref 是 refs/heads/<branch>，PR 的 ref 是 refs/pull/<n>/merge，
+# 两者恒不相同，永远不会互相取消。
+#
+# 改用提交 SHA 后：push 事件取 github.sha，PR 事件取 head.sha（分支最新提交），
+# 同一提交在两种事件下得到相同 group，后触发的运行会取消先触发的，面板只保留一条。
+# 注意：PR 合并时（merge commit 与 PR 事件 head.sha 不同）仍会各跑一次，属预期行为。
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
 
 # 仅需读取代码与上传产物，无需写仓库权限
