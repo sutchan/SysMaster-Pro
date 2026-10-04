@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'models/system_models.dart';
 import 'theme/app_theme.dart';
 import 'screens/dashboard_screen.dart';
@@ -104,6 +105,7 @@ class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
   Timer? _metricsTimer;
   final _random = Random();
+  final FocusNode _keyboardFocusNode = FocusNode();
 
   // 累计优化成果统计
   double _cumulativeRamReclaimedGB = 3.6;
@@ -179,6 +181,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void dispose() {
     _metricsTimer?.cancel();
+    _keyboardFocusNode.dispose();
     super.dispose();
   }
 
@@ -566,6 +569,31 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent) {
+      final isControl = HardwareKeyboard.instance.isControlPressed;
+      final isShift = HardwareKeyboard.instance.isShiftPressed;
+
+      if (isControl && event.logicalKey == LogicalKeyboardKey.keyK) {
+        _openCommandPalette();
+        return KeyEventResult.handled;
+      }
+      if (isControl && isShift && event.logicalKey == LogicalKeyboardKey.keyO) {
+        _quickOptimize();
+        return KeyEventResult.handled;
+      }
+      if (isControl && isShift && event.logicalKey == LogicalKeyboardKey.keyC) {
+        setState(() => _selectedIndex = 1);
+        return KeyEventResult.handled;
+      }
+      if (isControl && isShift && event.logicalKey == LogicalKeyboardKey.keyM) {
+        _handleTrimMemory();
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -664,6 +692,12 @@ class _MainShellState extends State<MainShell> {
               _addLog(LogLevel.info, '计划任务', '${val ? "激活" : "暂停"} 定时维护任务');
             });
           },
+          onAddTask: (newTask) {
+            setState(() {
+              _tasks.add(newTask);
+              _addLog(LogLevel.success, '计划任务', '添加新自动化维护计划: ${newTask.name}');
+            });
+          },
         );
         break;
       case 8:
@@ -688,219 +722,224 @@ class _MainShellState extends State<MainShell> {
         break;
     }
 
-    return Scaffold(
-      body: Column(
-        children: [
-          // Windows 11 Fluent 顶栏
-          Container(
-            height: 44.0,
-            padding: const EdgeInsets.symmetric(horizontal: 14.0),
-            decoration: BoxDecoration(
-              color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-              border: Border(
-                bottom: BorderSide(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+    return Focus(
+      focusNode: _keyboardFocusNode,
+      autofocus: true,
+      onKeyEvent: _handleKeyEvent,
+      child: Scaffold(
+        body: Column(
+          children: [
+            // Windows 11 Fluent 顶栏
+            Container(
+              height: 44.0,
+              padding: const EdgeInsets.symmetric(horizontal: 14.0),
+              decoration: BoxDecoration(
+                color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+                border: Border(
+                  bottom: BorderSide(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                ),
+              ),
+              child: Row(
+                children: [
+                  // 品牌 Logo & 名称
+                  Container(
+                    padding: const EdgeInsets.all(5.0),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryBlue,
+                      borderRadius: BorderRadius.circular(6.0),
+                    ),
+                    child: const Icon(Icons.shield, size: 14.0, color: Colors.white),
+                  ),
+                  const SizedBox(width: 10.0),
+                  const Text(
+                    'SysMaster',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.0, letterSpacing: -0.2),
+                  ),
+                  const Text(
+                    ' Pro',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.0, color: AppTheme.primaryLight),
+                  ),
+                  const SizedBox(width: 8.0),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(4.0),
+                    ),
+                    child: const Text('v1.8.140', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
+                  ),
+                  const SizedBox(width: 14.0),
+
+                  // 全局命令搜索栏 (Command Palette)
+                  InkWell(
+                    onTap: _openCommandPalette,
+                    borderRadius: BorderRadius.circular(6.0),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                        borderRadius: BorderRadius.circular(6.0),
+                        border: Border.all(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.search, size: 13.0, color: Colors.grey),
+                          const SizedBox(width: 6.0),
+                          Text(
+                            '快捷搜索 (Ctrl+K)...',
+                            style: TextStyle(fontSize: 11.0, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  // 界面模式切换按钮 (简单版 / 专家版)
+                  InkWell(
+                    onTap: () {
+                      final next = widget.uiMode == UiMode.simple ? UiMode.expert : UiMode.simple;
+                      widget.onUiModeChanged(next);
+                    },
+                    borderRadius: BorderRadius.circular(6.0),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                      decoration: BoxDecoration(
+                        color: isExpert ? AppTheme.primaryBlue.withOpacity(0.15) : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
+                        borderRadius: BorderRadius.circular(6.0),
+                        border: Border.all(color: isExpert ? AppTheme.primaryLight.withOpacity(0.4) : Colors.transparent),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(isExpert ? Icons.precision_manufacturing : Icons.speed, size: 14.0, color: isExpert ? AppTheme.primaryLight : null),
+                          const SizedBox(width: 6.0),
+                          Text(
+                            isExpert ? '专家模式 (全功能)' : '极简模式 (核心)',
+                            style: TextStyle(fontSize: 12.0, fontWeight: FontWeight.w600, color: isExpert ? AppTheme.primaryLight : null),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8.0),
+
+                  // 主题切换按钮
+                  IconButton(
+                    icon: Icon(
+                      widget.themeMode == AppThemeMode.dark ? Icons.dark_mode : (widget.themeMode == AppThemeMode.light ? Icons.light_mode : Icons.contrast),
+                      size: 16.0,
+                    ),
+                    tooltip: '切换主题外观 (深色/浅色/高对比)',
+                    onPressed: () {
+                      if (widget.themeMode == AppThemeMode.dark) {
+                        widget.onThemeChanged(AppThemeMode.light);
+                      } else if (widget.themeMode == AppThemeMode.light) {
+                        widget.onThemeChanged(AppThemeMode.highContrast);
+                      } else {
+                        widget.onThemeChanged(AppThemeMode.dark);
+                      }
+                    },
+                  ),
+
+                  // 刷新与一键体检
+                  IconButton(
+                    icon: const Icon(Icons.bolt, size: 16.0, color: AppTheme.warningAmber),
+                    tooltip: '一键系统体检 (Ctrl+Shift+O)',
+                    onPressed: _quickOptimize,
+                  ),
+                ],
               ),
             ),
-            child: Row(
-              children: [
-                // 品牌 Logo & 名称
-                Container(
-                  padding: const EdgeInsets.all(5.0),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryBlue,
-                    borderRadius: BorderRadius.circular(6.0),
-                  ),
-                  child: const Icon(Icons.shield, size: 14.0, color: Colors.white),
-                ),
-                const SizedBox(width: 10.0),
-                const Text(
-                  'SysMaster',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.0, letterSpacing: -0.2),
-                ),
-                const Text(
-                  ' Pro',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.0, color: AppTheme.primaryLight),
-                ),
-                const SizedBox(width: 8.0),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(4.0),
-                  ),
-                  child: const Text('v1.8.138', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
-                ),
-                const SizedBox(width: 14.0),
 
-                // 全局命令搜索栏 (Command Palette)
-                InkWell(
-                  onTap: _openCommandPalette,
-                  borderRadius: BorderRadius.circular(6.0),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+            // 主体区域：左侧导航栏 + 右侧功能页面
+            Expanded(
+              child: Row(
+                children: [
+                  // 侧边栏
+                  Container(
+                    width: 210.0,
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
-                      borderRadius: BorderRadius.circular(6.0),
-                      border: Border.all(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                      color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+                      border: Border(
+                        right: BorderSide(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                      ),
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.search, size: 13.0, color: Colors.grey),
-                        const SizedBox(width: 6.0),
-                        Text(
-                          '快速搜索指令或工具 (Ctrl+K)...',
-                          style: TextStyle(fontSize: 11.0, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
+                      itemCount: navItems.length,
+                      itemBuilder: (context, index) {
+                        final item = navItems[index];
+                        if (!isExpert && item.mode == UiMode.expert) {
+                          return const SizedBox.shrink();
+                        }
 
-                const Spacer(),
+                        final isSelected = _selectedIndex == index;
 
-                // 界面模式切换按钮 (简单版 / 专家版)
-                InkWell(
-                  onTap: () {
-                    final next = widget.uiMode == UiMode.simple ? UiMode.expert : UiMode.simple;
-                    widget.onUiModeChanged(next);
-                  },
-                  borderRadius: BorderRadius.circular(6.0),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
-                    decoration: BoxDecoration(
-                      color: isExpert ? AppTheme.primaryBlue.withOpacity(0.15) : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-                      borderRadius: BorderRadius.circular(6.0),
-                      border: Border.all(color: isExpert ? AppTheme.primaryLight.withOpacity(0.4) : Colors.transparent),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(isExpert ? Icons.precision_manufacturing : Icons.speed, size: 14.0, color: isExpert ? AppTheme.primaryLight : null),
-                        const SizedBox(width: 6.0),
-                        Text(
-                          isExpert ? '专家模式 (全功能)' : '极简模式 (核心)',
-                          style: TextStyle(fontSize: 12.0, fontWeight: FontWeight.w600, color: isExpert ? AppTheme.primaryLight : null),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8.0),
-
-                // 主题切换按钮
-                IconButton(
-                  icon: Icon(
-                    widget.themeMode == AppThemeMode.dark ? Icons.dark_mode : (widget.themeMode == AppThemeMode.light ? Icons.light_mode : Icons.contrast),
-                    size: 16.0,
-                  ),
-                  tooltip: '切换主题外观 (深色/浅色/高对比)',
-                  onPressed: () {
-                    if (widget.themeMode == AppThemeMode.dark) {
-                      widget.onThemeChanged(AppThemeMode.light);
-                    } else if (widget.themeMode == AppThemeMode.light) {
-                      widget.onThemeChanged(AppThemeMode.highContrast);
-                    } else {
-                      widget.onThemeChanged(AppThemeMode.dark);
-                    }
-                  },
-                ),
-
-                // 刷新与一键体检
-                IconButton(
-                  icon: const Icon(Icons.bolt, size: 16.0, color: AppTheme.warningAmber),
-                  tooltip: '一键系统体检',
-                  onPressed: _quickOptimize,
-                ),
-              ],
-            ),
-          ),
-
-          // 主体区域：左侧导航栏 + 右侧功能页面
-          Expanded(
-            child: Row(
-              children: [
-                // 侧边栏
-                Container(
-                  width: 210.0,
-                  decoration: BoxDecoration(
-                    color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-                    border: Border(
-                      right: BorderSide(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
-                    ),
-                  ),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
-                    itemCount: navItems.length,
-                    itemBuilder: (context, index) {
-                      final item = navItems[index];
-                      if (!isExpert && item.mode == UiMode.expert) {
-                        return const SizedBox.shrink();
-                      }
-
-                      final isSelected = _selectedIndex == index;
-
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 4.0),
-                        child: Material(
-                          color: isSelected ? AppTheme.primaryBlue.withOpacity(0.15) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8.0),
-                          child: InkWell(
-                            onTap: () => setState(() => _selectedIndex = index),
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 4.0),
+                          child: Material(
+                            color: isSelected ? AppTheme.primaryBlue.withOpacity(0.15) : Colors.transparent,
                             borderRadius: BorderRadius.circular(8.0),
-                            focusColor: AppTheme.primaryBlue.withOpacity(0.2),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8.0),
-                                border: isSelected ? Border.all(color: AppTheme.primaryLight.withOpacity(0.4), width: 1.0) : null,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    item.icon,
-                                    size: 18.0,
-                                    color: isSelected ? AppTheme.primaryLight : (isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
-                                  ),
-                                  const SizedBox(width: 10.0),
-                                  Expanded(
-                                    child: Text(
-                                      item.label,
-                                      style: TextStyle(
-                                        fontSize: 13.0,
-                                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                        color: isSelected ? (isDark ? Colors.white : AppTheme.primaryBlue) : null,
+                            child: InkWell(
+                              onTap: () => setState(() => _selectedIndex = index),
+                              borderRadius: BorderRadius.circular(8.0),
+                              focusColor: AppTheme.primaryBlue.withOpacity(0.2),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8.0),
+                                  border: isSelected ? Border.all(color: AppTheme.primaryLight.withOpacity(0.4), width: 1.0) : null,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      item.icon,
+                                      size: 18.0,
+                                      color: isSelected ? AppTheme.primaryLight : (isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                                    ),
+                                    const SizedBox(width: 10.0),
+                                    Expanded(
+                                      child: Text(
+                                        item.label,
+                                        style: TextStyle(
+                                          fontSize: 13.0,
+                                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                          color: isSelected ? (isDark ? Colors.white : AppTheme.primaryBlue) : null,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  if (item.mode == UiMode.expert)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 1.0),
-                                      decoration: BoxDecoration(
-                                        color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
-                                        borderRadius: BorderRadius.circular(4.0),
+                                    if (item.mode == UiMode.expert)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 1.0),
+                                        decoration: BoxDecoration(
+                                          color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                                          borderRadius: BorderRadius.circular(4.0),
+                                        ),
+                                        child: const Text('PRO', style: TextStyle(fontSize: 9.0, fontWeight: FontWeight.bold, color: AppTheme.accentIndigo)),
                                       ),
-                                      child: const Text('PRO', style: TextStyle(fontSize: 9.0, fontWeight: FontWeight.bold, color: AppTheme.accentIndigo)),
-                                    ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
 
-                // 右侧功能屏幕内容
-                Expanded(
-                  child: Container(
-                    color: isDark ? AppTheme.darkBg : AppTheme.lightBg,
-                    child: contentScreen,
+                  // 右侧功能屏幕内容
+                  Expanded(
+                    child: Container(
+                      color: isDark ? AppTheme.darkBg : AppTheme.lightBg,
+                      child: contentScreen,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -42,11 +42,51 @@ class SystemMetric {
     required this.healthScore,
   });
 
-  double get ramPercent => (ramUsedGB / ramTotalGB) * 100;
-  double get vramPercent => (vramUsedGB / vramTotalGB) * 100;
-  double get diskPercent => (diskUsedGB / diskTotalGB) * 100;
+  double get ramPercent => (ramUsedGB / ramTotalGB) * 100.0;
+  double get vramPercent => (vramUsedGB / vramTotalGB) * 100.0;
+  double get diskPercent => (diskUsedGB / diskTotalGB) * 100.0;
   double get ramFreeGB => ramTotalGB - ramUsedGB;
   double get diskFreeGB => diskTotalGB - diskUsedGB;
+}
+
+class HardwareSpec {
+  final String cpuModel;
+  final String gpuModel;
+  final String memorySpec;
+  final String motherboard;
+  final String osVersion;
+  final DiskSmartInfo primaryDiskSmart;
+
+  const HardwareSpec({
+    required this.cpuModel,
+    required this.gpuModel,
+    required this.memorySpec,
+    required this.motherboard,
+    required this.osVersion,
+    required this.primaryDiskSmart,
+  });
+}
+
+class DiskSmartInfo {
+  final String model;
+  final String interfaceType;
+  final double healthPercent;
+  final double tempCelsius;
+  final double totalWrittenTB;
+  final double totalReadTB;
+  final int powerOnHours;
+  final String status;
+
+  const DiskSmartInfo({
+    required this.model,
+    required this.interfaceType,
+    required this.healthPercent,
+    required this.tempCelsius,
+    required this.totalWrittenTB,
+    required this.totalReadTB,
+    required this.powerOnHours,
+    required this.status,
+  });
 }
 
 class ProcessItem {
