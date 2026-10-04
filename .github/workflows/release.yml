@@ -55,6 +55,12 @@ jobs:
           "prerelease=$($isPre.ToString().ToLower())" >> $env:GITHUB_OUTPUT
           Write-Host "发布版本：$version（prerelease=$isPre）"
 
+      - name: Set up Node
+        # 发布链路依赖 Node 脚本（版本门禁 / 大文件监控 / release notes 抽取）
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -67,6 +73,10 @@ jobs:
 
       - name: Version consistency check
         run: node scripts/check_version_consistency.mjs
+
+      - name: Large file monitor
+        # 与 build.yml 保持同一门禁，避免发布链路漏检超长文件
+        run: node scripts/check_large_files.mjs
 
       - name: Static analysis
         run: flutter analyze

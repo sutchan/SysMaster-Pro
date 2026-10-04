@@ -7,9 +7,18 @@
 ### 修复 (fix)
 - **修复落地页 GA4 构建门禁误判导致的部署失败**：`scripts/site-analytics-config.mjs` 的源码泄漏扫描原先会把文档里的格式占位符 `G-XXXXXXXXXX` 判成真实衡量 ID——`X` 属于 `A-Z`，必然命中 `GA_ID_SCAN_PATTERN`（`/\bG-[A-Z0-9]{6,20}\b/`），使 `node scripts/build-site.mjs` 以退出码 1 失败。影响面：`pages.yml` 每次推送 `site/**` 都会在 `Build site with analytics` 步骤失败，GitHub Pages 无法部署；按 `site/DEPLOY.md` 配置了构建命令的 EdgeOne Pages 同样受阻。现于 `findHardcodedGaIds` 中新增 `GA_ID_PLACEHOLDER_PATTERN`（`/^G-(.)\1{5,}$/`）过滤"同一字符连续重复 ≥6 次"的占位写法；真实 GA4 ID 由 Google 随机生成，不可能呈该形态，故对真实硬编码的检出能力不受影响
 - 修正上述扫描模式注释中的错误理由（原写"X 不属于 A-Z0-9，天然不匹配"，实际 X 属于 A-Z）——该错误注释是 v1.8.144 引入时的思维疏漏，且当时构建验证跑在 `site/DEPLOY.md` 被改写之前，故未暴露
+- **删除 `build.yml` 中失效的重复类型护栏，消除"假绿灯"**：该步骤 `dart run scripts/check_duplicate_types.dart lib` 引用的脚本与其依赖 `lib/utils/duplicate_type_scanner.dart` **均已不存在**，`dart run` 找不到文件本应失败，却被 `continue-on-error: true` 吞掉——Actions 面板显示绿色，但护栏从未真正运行过，属欺骗性绿灯（比直接失败更危险：它让人误以为有重名防护）。同时注释声称的"白名单 5 组历史 split-brain"也随脚本一并消失
+- **`pages.yml` 落地页自包含检查消除既存误报**：原检查用 `grep -E '<(script|link|img)[^>]+https?://'`，会命中内联 SVG data URI 中的 `xmlns='http://www.w3.org/2000/svg'`，导致**每次推送 `site/**` 都产生一条无意义告警**，检查因此失去意义。现改为只提取 `<script>/<link>/<img>` 的 `src`/`href` 属性值再判断是否指向 http(s)（data URI 以 `data:` 开头不命中，`<a href>` 跳转链接与 JSON-LD 的 schema.org 亦不命中），并补充 `site/app.js` 的 `fetch(` / `XMLHttpRequest` / 常见 CDN 域名检查
+- `pages.yml` 同步修正注释与实际矛盾：原文写"应完全自包含：无 CDN、无 fetch"，但自 v1.8.144 起配置 GA4 时构建脚本会注入 `googletagmanager` 外链脚本，注释已与实际行为不符
 
-### chore
-- 版本一致性门禁同步至 v1.8.148（pubspec / package.json / package-lock / README 徽章与页脚 / 关于页 `_appVersion` / 主界面版本标签 / 原型 `APP_VERSION` / 落地页三处）
+### 改进 (chore)
+- **版本一致性门禁从 5 项扩展到 13 项**（`scripts/check_version_consistency.mjs` 改为表驱动）：新增 `package.json`、`package-lock.json`（根包）、`lib/main.dart` 顶栏标签、`prototype/prototype.html`（4 处）、`prototype/wireframes.html`、`site/index.html`（2 处）、`site/app.js`。此前原型页与落地页脱节 70+ 个版本、Node 侧脱节 8 个版本，门禁都无法发现——根因是旧实现只取**首个**正则匹配，且检查位仅 5 个
+- 门禁改为对每个检查项收集文件内**全部**匹配版本号并去重比对（`onlyFirst` 标记用于 CHANGELOG 顶部小节与 package-lock 根包版本这两类"同文件含大量非展示版本号"的例外），因此同一文件内多处硬编码也能全部检出
+- **大文件监控阈值由 300 收紧至 200**，对齐项目规则（代码文件 >200 行须拆分），不再放宽；`SCAN_DIRS` 新增 `server` 目录，并把 `windows/flutter/generated_plugin_registrant.{h,cc}` 纳入排除（构建期生成物）。当前阈值下报出 12 个待拆分文件，含恢复 `windows/` 后新可见的 `windows/elevated_helper/elevated_helper.cpp`（231 行）
+- `build.yml`：新增 `actions/setup-node@v4`（node-version 24，门禁脚本依赖 Node 且 `upload-artifact@v7` 要求 node24 运行时）、`permissions: contents: read` 最小化、artifact `retention-days: 7`；`concurrency` group 补入 `${{ github.workflow }}`，避免 push 与 pull_request 同 ref 时互相取消
+- `release.yml`：新增 `actions/setup-node@v4`，并补入大文件监控步骤，与 `build.yml` 门禁对齐
+- `pages.yml`：`actions/upload-pages-artifact` 由 v4 升级至 v5（2026-04-08 发布）
+- 版本一致性门禁同步至 v1.8.148（13 个检查项：pubspec / package.json / package-lock 根包 / README 徽章与页脚 / CHANGELOG 顶部 / 关于页 `_appVersion` / 主界面版本标签 / 原型 `APP_VERSION` / 原型页 4 处 / 线框图 / 落地页 `softwareVersion` + 版本徽章 + `APP_VERSION`）
 
 ## [1.8.147] - 2026-10-04
 

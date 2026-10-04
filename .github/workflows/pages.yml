@@ -36,12 +36,20 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Sanity check site
-        # 落地页应完全自包含：无 CDN、无 fetch、无构建步骤。出现外链即视为回归。
+        # 落地页默认完全自包含：无 CDN、无 fetch、无构建步骤。
+        # 例外：配置 GA4 且 scripts/build-site.mjs 注入统计脚本块时，会引入 googletagmanager 外链（v1.8.144 起）。
         run: |
           test -f site/index.html || { echo "::error::site/index.html 缺失"; exit 1; }
-          # grep -E 不支持 lookahead，仅匹配外链资源标签；命中即告警（落地页应完全自包含）
-          if grep -nE '<(script|link|img)[^>]+https?://' site/index.html; then
-            echo "::warning::site/index.html 含外部资源引用，请确认仍为自包含页面"
+          # 只检查 <script>/<link>/<img> 的资源属性（src/href）是否指向 http(s) 外部域。
+          # 不用「整行含 https」判断：内联 SVG data URI 的 xmlns、JSON-LD 的 schema.org、
+          # 页脚 GitHub 跳转链接都会误命中，导致每次构建都产生无意义告警。
+          if grep -oE '<(script|link|img)[^>]*(src|href)="[^"]+"' site/index.html \
+             | grep -oE '(src|href)="[^"]+"' | grep -E '"https?://'; then
+            echo "::warning::site/index.html 存在外部资源依赖，请确认是否为预期的 GA4 统计脚本"
+          fi
+          # JS 侧：只查真实的数据请求与常见 CDN，不查普通 URL 常量（app.js 中的 REPO 地址属正常跳转链接）
+          if grep -nE 'fetch\(|XMLHttpRequest|cdn\.(jsdelivr|unpkg)|cdnjs|googleapis' site/app.js; then
+            echo "::warning::site/app.js 含外部数据请求或 CDN 依赖，请确认落地页仍为自包含"
           fi
 
       - name: Build site with analytics
@@ -59,7 +67,7 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site_dist
 

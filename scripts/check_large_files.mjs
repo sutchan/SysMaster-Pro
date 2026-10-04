@@ -1,8 +1,12 @@
-// check_large_files.mjs — SysMaster-Pro 单文件行数监控（T-25）
+// check_large_files.mjs v1.8.148 — SysMaster-Pro 单文件行数监控
 //
-// 扫描源码目录，报告超过阈值的超大文件，便于后续按职责拆分（见用户规则：
-// 代码文件单文件 >200 行须拆分；本脚本以 300 行作为 CI 预警阈值）。
-// 仅警告、不阻断 CI：存量大文件需逐步拆分，避免一次性失败阻塞合入。
+// 扫描源码目录，报告超过 200 行阈值的文件，对齐项目规则：
+// 代码文件单文件 >200 行须按职责拆分（UI / 逻辑 / 常量 / 工具分别成文件）。
+// 阈值与规则一致（不再放宽到 300），确保门禁能真实反映规则。
+// 仅警告、不阻断 CI：存量超限文件需逐步拆分，避免一次性失败阻塞合入。
+//
+// 不扫描 prototype/：该目录是静态原型稿（HTML/CSS/JS），不参与构建，
+// 拆分对可维护性无实质收益；其超长主文件已在 docs/standards/directory-structure.md 记录。
 //
 // 用法：node scripts/check_large_files.mjs
 import { readFileSync, readdirSync } from 'node:fs';
@@ -12,10 +16,12 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 
-const THRESHOLD = 300;
-const SCAN_DIRS = ['lib', 'test', 'scripts', 'windows', 'web'];
+const THRESHOLD = 200;
+const SCAN_DIRS = ['lib', 'test', 'scripts', 'server', 'windows', 'web'];
 const EXCLUDE_PREFIXES = [
   'windows/runner', // Flutter 生成的 Windows runner 样板，非手写业务代码
+  'windows/flutter/generated_plugin_registrant.h', // 构建期由 flutter pub get 生成
+  'windows/flutter/generated_plugin_registrant.cc',
 ];
 const EXTS = new Set([
   '.dart', '.ts', '.tsx', '.js', '.jsx', '.cpp', '.h', '.py', '.go', '.java',

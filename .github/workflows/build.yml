@@ -7,9 +7,14 @@ on:
     branches: [main]
 
 # 同分支并发运行自动取消过期 run，避免重复占用 Windows runner
+# group 含 workflow 名：否则 push 与 pull_request 同 ref 时会互相取消
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+# 仅需读取代码与上传产物，无需写仓库权限
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -19,6 +24,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      - name: Set up Node
+        # 门禁脚本（scripts/*.mjs）依赖 Node；upload-artifact@v7 要求 node24 运行时
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -40,18 +51,13 @@ jobs:
         run: flutter analyze
 
       - name: Version consistency check
-        # T-14：核对 pubspec/README/CHANGELOG/关于页/原型版本号一致
+        # 核对全部对外展示版本位与 pubspec.yaml 一致
+        # （pubspec / package.json / package-lock / README×2 / CHANGELOG / 关于页 / 主界面标签 / 原型×5 / 落地页×3）
         run: node scripts/check_version_consistency.mjs
 
       - name: Large file monitor
-        # T-25：单文件 300 行阈值预警（仅警告，不阻断）
+        # 单文件 200 行阈值监控（项目规则：代码文件 >200 行须按职责拆分）
         run: node scripts/check_large_files.mjs
-
-      - name: Duplicate type guard
-        # 跨文件顶层类型重名护栏（白名单 5 组历史 split-brain 仅告警）。
-        # 暂设 continue-on-error：收敛历史重名前不阻断合并，但结果会在 Actions 面板与日志中可见。
-        run: dart run scripts/check_duplicate_types.dart lib
-        continue-on-error: true
 
       - name: Run tests
         run: flutter test
@@ -74,3 +80,5 @@ jobs:
           name: SysMaster-Pro-${{ steps.app_version.outputs.version }}-windows-x64
           path: build/windows/x64/runner/Release
           if-no-files-found: error
+          # 构建产物仅用于验证与临时下载，长期归档由 Release 流水线负责
+          retention-days: 7
