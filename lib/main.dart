@@ -17,6 +17,7 @@ import 'screens/about_screen.dart';
 import 'services/idle_trigger_service.dart';
 import 'services/system_load.dart';
 import 'services/maintenance_executor.dart';
+import 'services/memory_trim.dart';
 
 void main() {
   runApp(const SysMasterApp());
@@ -216,11 +217,11 @@ class _MainShellState extends State<MainShell> {
       _addLog(LogLevel.info, '空闲感知', '空闲条件满足（$reason），但无已启用的维护计划，未执行任何任务');
       return;
     }
-    // 真实执行各维护动作（无头执行器，按动作类型产出释放量 / 巡检结论）。
+    // 真实执行各维护动作（无头执行器；内存整理为真实实现，其余仍为模拟）。
     final executor = MaintenanceExecutor();
     final results = <MaintenanceTask, MaintenanceResult>{};
     for (final t in triggered) {
-      results[t] = executor.run(t.action);
+      results[t] = await executor.run(t.action);
     }
     setState(() {
       _lastIdleTriggerAt = stamp;
@@ -623,32 +624,50 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
-  void _handleTrimMemory() {
-    setState(() {
-      const reclaimed = 2.4;
-      _cumulativeRamReclaimedGB += reclaimed;
-      _metric = SystemMetric(
-        cpuPercent: _metric.cpuPercent,
-        cpuTemp: _metric.cpuTemp,
-        cpuFreqGHz: _metric.cpuFreqGHz,
-        cpuCoreUsages: _metric.cpuCoreUsages,
-        ramUsedGB: max(10.0, _metric.ramUsedGB - reclaimed).toDouble(),
-        ramTotalGB: 32.0,
-        gpuPercent: _metric.gpuPercent,
-        gpuTemp: _metric.gpuTemp,
-        vramUsedGB: _metric.vramUsedGB,
-        vramTotalGB: 12.0,
-        diskUsedGB: _metric.diskUsedGB,
-        diskTotalGB: 512.0,
-        netDownloadMBs: _metric.netDownloadMBs,
-        netUploadMBs: _metric.netUploadMBs,
-        pingMs: _metric.pingMs,
-        healthScore: min(100, _metric.healthScore + 4),
-      );
-      _addLog(LogLevel.success, '内存整理', '深度整理工作集与备用内存完成，成功释放 $reclaimed GB 物理内存');
-    });
+  /// 手动触发内存整理（T-16：真实调用 kernel32!EmptyWorkingSet 回收工作集）。
+  ///
+  /// 失败时**不修改**任何内存指标与累计值，仅按 warning 记录原因并提示用户，
+  /// 避免把失败伪装成"释放了 2.4 GB"。
+  Future<void> _handleTrimMemory() async {
+    final MemoryTrimResult result = await MemoryTrimService.trim();
+    if (!mounted) return;
+    if (result.ok) {
+      final double reclaimed = result.freedGB;
+      setState(() {
+        _cumulativeRamReclaimedGB += reclaimed;
+        _metric = SystemMetric(
+          cpuPercent: _metric.cpuPercent,
+          cpuTemp: _metric.cpuTemp,
+          cpuFreqGHz: _metric.cpuFreqGHz,
+          cpuCoreUsages: _metric.cpuCoreUsages,
+          ramUsedGB: max(0.0, _metric.ramUsedGB - reclaimed).toDouble(),
+          ramTotalGB: 32.0,
+          gpuPercent: _metric.gpuPercent,
+          gpuTemp: _metric.gpuTemp,
+          vramUsedGB: _metric.vramUsedGB,
+          vramTotalGB: 12.0,
+          diskUsedGB: _metric.diskUsedGB,
+          diskTotalGB: 512.0,
+          netDownloadMBs: _metric.netDownloadMBs,
+          netUploadMBs: _metric.netUploadMBs,
+          pingMs: _metric.pingMs,
+          healthScore: min(100, _metric.healthScore + 4),
+        );
+      });
+    }
+    _addLog(
+      result.ok ? LogLevel.success : LogLevel.warning,
+      '内存整理',
+      result.message,
+    );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('内存深度整理完成！已成功释放 2.4 GB 物理内存。')),
+      SnackBar(
+        content: Text(
+          result.ok
+              ? '内存深度整理完成，释放 ${result.freedGB.toStringAsFixed(2)} GB 物理内存。'
+              : '内存整理失败：${result.message}',
+        ),
+      ),
     );
   }
 
@@ -863,7 +882,7 @@ class _MainShellState extends State<MainShell> {
                       color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4.0),
                     ),
-                    child: const Text('v1.8.152', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
+                    child: const Text('v1.8.153', style: TextStyle(fontSize: 10.0, fontFamily: 'monospace')),
                   ),
                   const SizedBox(width: 14.0),
 

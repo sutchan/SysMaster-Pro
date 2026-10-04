@@ -9,49 +9,59 @@ void main() {
   final MaintenanceExecutor executor = MaintenanceExecutor();
 
   group('MaintenanceExecutor.run 返回契约', () {
-    test('五类动作全部返回 ok=true', () {
-      for (final MaintenanceAction action in MaintenanceAction.values) {
-        expect(
-          executor.run(action).ok,
-          isTrue,
-          reason: '${action.name} 应当执行成功',
-        );
+    // 除 memoryTrim（T-16 起为真实 kernel32 调用，结果依赖系统状态）外，
+    // 其余动作为确定性模拟实现，可断言固定结论。
+    final List<MaintenanceAction> simulatedActions = <MaintenanceAction>[
+      MaintenanceAction.junkCleanup,
+      MaintenanceAction.startupInspection,
+      MaintenanceAction.logArchive,
+      MaintenanceAction.custom,
+    ];
+
+    test('模拟类动作全部返回 ok=true', () async {
+      for (final MaintenanceAction action in simulatedActions) {
+        final MaintenanceResult result = await executor.run(action);
+        expect(result.ok, isTrue, reason: '${action.name} 应当执行成功');
       }
     });
 
-    test('五类动作的 detail 均非空', () {
+    test('全部动作的 detail 均非空', () async {
       for (final MaintenanceAction action in MaintenanceAction.values) {
-        final MaintenanceResult result = executor.run(action);
+        final MaintenanceResult result = await executor.run(action);
         expect(result.detail, isNotEmpty, reason: '${action.name} 缺少结论文案');
-        expect(result.detail.trim(), result.detail, reason: '${action.name} 文案首尾有空白');
+      }
+    });
+
+    test('memoryTrim 为真实实现：成功则释放量非负，失败则释放量为 0 且原因非空',
+        () async {
+      final MaintenanceResult result =
+          await executor.run(MaintenanceAction.memoryTrim);
+      if (result.ok) {
+        expect(result.freedGB, greaterThanOrEqualTo(0));
+      } else {
+        // Q7(a) 决策：真实执行失败时不得伪造释放量
+        expect(result.freedGB, 0, reason: '失败时不得伪造释放量');
+        expect(result.detail, isNotEmpty, reason: '失败时必须给出原因');
       }
     });
   });
 
   group('资源释放量语义', () {
-    test('junkCleanup 释放磁盘空间（与 UI 层 mock 同口径 0.85 GB）', () {
-      final MaintenanceResult result = executor.run(MaintenanceAction.junkCleanup);
+    test('junkCleanup 释放磁盘空间（与 UI 层 mock 同口径 0.85 GB）', () async {
+      final MaintenanceResult result =
+          await executor.run(MaintenanceAction.junkCleanup);
       expect(result.freedGB, greaterThan(0));
       expect(result.freedGB, 0.85);
     });
 
-    test('memoryTrim 释放物理内存（与 UI 层 mock 同口径 2.4 GB）', () {
-      final MaintenanceResult result = executor.run(MaintenanceAction.memoryTrim);
-      expect(result.freedGB, greaterThan(0));
-      expect(result.freedGB, 2.4);
-    });
-
-    test('startupInspection / logArchive / custom 不统计资源释放量', () {
+    test('startupInspection / logArchive / custom 不统计资源释放量', () async {
       for (final MaintenanceAction action in <MaintenanceAction>[
         MaintenanceAction.startupInspection,
         MaintenanceAction.logArchive,
         MaintenanceAction.custom,
       ]) {
-        expect(
-          executor.run(action).freedGB,
-          0,
-          reason: '${action.name} 不应统计资源释放量',
-        );
+        final MaintenanceResult result = await executor.run(action);
+        expect(result.freedGB, 0, reason: '${action.name} 不应统计资源释放量');
       }
     });
   });

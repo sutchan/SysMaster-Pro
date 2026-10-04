@@ -1,0 +1,22 @@
+# CODEOWNERS — 代码评审护栏
+#
+# 工作流定义等同于 CI 环境的代码执行权限：任何能修改 .github/workflows/ 的人，
+# 都可以在 CI 中执行任意命令（并借此接触 secrets）。因此这些路径要求 owner 复核。
+#
+# 语法：<路径模式> <@owner>；最后匹配者生效。详见
+# https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# CI / 发布链路：可影响构建与发布产物
+* .github/workflows/            @sutchan
+* .github/actions/               @sutchan
+* .github/dependabot.yml         @sutchan
+
+# 门禁脚本：决定 CI 是否放行
+* scripts/                       @sutchan
+
+# 依赖与构建配置
+package.json                          @sutchan
+package-lock.json                     @sutchan
+windows/CMakeLists.txt                @sutchan
+windows/runner/CMakeLists.txt         @sutchan
+windows/elevated_helper/CMakeLists.txt @sutchan

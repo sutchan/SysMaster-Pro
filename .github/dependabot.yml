@@ -1,0 +1,17 @@
+version: 2
+
+# Auto-update GitHub Actions dependencies.
+# Action versions are hard-coded in workflows (e.g. actions/checkout@v6), so upgrades
+# require manual edits and tend to lag behind. Let Dependabot raise PRs to bump them.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "ci"

@@ -35,6 +35,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Set up Node
+        # 构建脚本 scripts/build-site.mjs 依赖 Node；与 build.yml / release.yml 保持同一版本口径
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Sanity check site
         # 落地页默认完全自包含：无 CDN、无 fetch、无构建步骤。
         # 例外：配置 GA4 且 scripts/build-site.mjs 注入统计脚本块时，会引入 googletagmanager 外链（v1.8.144 起）。

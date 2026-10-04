@@ -1,6 +1,7 @@
 // 维护计划执行器（无头 service，供空闲触发器直接调度）
-// path: lib/services/maintenance_executor.dart
+// path: lib/services/maintenance_executor.dart v1.8.153
 import '../models/system_models.dart';
+import 'memory_trim.dart';
 
 /// 单次维护动作执行结果。
 class MaintenanceResult {
@@ -19,13 +20,16 @@ class MaintenanceResult {
 /// 维护计划执行器：将各维护动作抽离为可被调度器直接调用的无头例程。
 ///
 /// 设计要点（与 IdleTriggerService 同风格：纯逻辑、无 UI 依赖、可单测）：
-/// - 本应用维护能力当前为模拟实现（与 UI 层既有 mock 一致，无真实系统 API 调用），
+/// - **memoryTrim 为真实实现**：经 [MemoryTrimService] 调用 Windows
+///   kernel32!EmptyWorkingSet 回收进程工作集，失败时如实返回 ok=false
+///   而非伪造释放量（T-16 决策）；
+/// - 其余三类（垃圾清理 / 自启巡检 / 日志归档）当前仍为模拟实现，
 ///   执行器按类型产出模拟的释放量 / 巡检结论；
-/// - 后续若接入真实系统 API（EmptyWorkingSet / 删除临时文件 / 读注册表 Run 键 /
-///   日志落盘），仅需替换本文件各例程实现，调用方（空闲触发器）无需改动。
+/// - 后续若为这些动作接入真实系统 API（删除临时文件 / 读注册表 Run 键 /
+///   日志落盘），仅需替换本文件各例程实现，调用方无需改动。
 class MaintenanceExecutor {
   /// 执行指定维护动作，返回结构化结果。
-  MaintenanceResult run(MaintenanceAction action) {
+  Future<MaintenanceResult> run(MaintenanceAction action) async {
     switch (action) {
       case MaintenanceAction.junkCleanup:
         // 模拟一次 C 盘静默清理释放量（与 UI 层既有 mock 取值同量级）。
@@ -37,14 +41,7 @@ class MaintenanceExecutor {
           freedGB: freed,
         );
       case MaintenanceAction.memoryTrim:
-        // 与既有 _handleTrimMemory mock 取值一致（2.4 GB）。
-        const freed = 2.4;
-        return MaintenanceResult(
-          ok: true,
-          detail: '已释放未激活应用物理内存工作集 '
-              '${freed.toStringAsFixed(2)} GB',
-          freedGB: freed,
-        );
+        return _trimMemory();
       case MaintenanceAction.startupInspection:
         return MaintenanceResult(
           ok: true,
@@ -61,5 +58,15 @@ class MaintenanceExecutor {
           detail: '自定义维护计划静默巡检完成',
         );
     }
+  }
+
+  /// 真实内存整理：委托平台实现，失败时如实上报而不伪造释放量。
+  Future<MaintenanceResult> _trimMemory() async {
+    final MemoryTrimResult result = await MemoryTrimService.trim();
+    return MaintenanceResult(
+      ok: result.ok,
+      detail: result.message,
+      freedGB: result.ok ? result.freedGB : 0,
+    );
   }
 }

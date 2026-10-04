@@ -2,6 +2,26 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.153] - 2026-10-04
+
+### 功能 (feat)
+- **T-16 第一步：「内存整理」由模拟实现改为真实调用 Windows `kernel32!EmptyWorkingSet`**，移除原先固定返回「2.4 GB」的假数据：
+  - 新增 `lib/services/memory_trim.dart`（条件导出入口 + `MemoryTrimResult` 结果模型）、`lib/services/memory_trim_io.dart`（Windows 原生：PowerShell `Add-Type` 声明 P/Invoke，25s 超时，输出约定为最后一行字节数以容忍编译告警）、`lib/services/memory_trim_web.dart`（Web 桩：如实返回 `ok=false`）
+  - 作用范围：按工作集降序取前 24 个 >1MB 进程；排除 `System`/`csrss`/`winlogon`/`lsass`/`svchost`/`dwm` 等内核关键进程（对齐 T-05 白名单保护意图）、PowerShell 自身与宿主进程
+  - 统计口径：同一批进程回收前后工作集总和之差，可测量可复核
+  - `MaintenanceExecutor.run()` 改为 `Future<MaintenanceResult> async` 并把 `memoryTrim` 委托给平台实现；`main.dart` 的空闲触发路径与 `_handleTrimMemory`（UI 手动 / 游戏加速）均改为 `await` 真实执行
+  - **失败语义**：退出码非 0 / 超时 / 异常 / 输出不可解析时返回 `ok=false`、`freedGB=0` 并在审计日志与 SnackBar 说明原因，不回退伪造释放量，指标与累计释放量不再被虚假更新
+  - 实现约束：PowerShell 脚本置于 Dart 原始字符串（`$PID` / `$_.` 不被插值），`@'` here-string 头后紧跟换行；`onTrimMemory` 保持 `VoidCallback`（Dart 允许 `Future<void> Function()` 赋值）
+  - 测试同步：`test/services/maintenance_executor_test.dart` 改为 async 断言，`memoryTrim` 由固定值改为契约断言
+  - 验证边界：本机无 Flutter 工具链，**未经运行验证**；首次真机运行若因 `Add-Type` 编译策略 / 进程权限 / 安全软件拦截而失败，将如实上报失败原因
+  - 垃圾清理 / 自启巡检 / 日志归档三类**仍为模拟实现**，需后续单独排期（垃圾清理需先确认回收站软删除策略）
+
+### 文档 (docs)
+- `docs/tasks.md` 同步至 v1.8.153、时间戳 `2026-10-04 22:50 (UTC+8)`：T-16 标记为部分完成（内存整理已真实化），§3 追加实现细节、作用范围、统计口径与失败语义清单
+
+### chore
+- 版本一致性门禁同步至 v1.8.153（13 个检查项）
+
 ## [1.8.152] - 2026-10-04
 
 ### 测试 (test)

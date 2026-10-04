@@ -59,9 +59,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Static analysis
-        run: flutter analyze
-
+      # 门禁顺序与 release.yml 保持一致：先跑秒级的 Node 脚本门禁（快速失败），
+      # 再跑耗时较长的 analyze 与 test。
       - name: Version consistency check
         # 核对全部对外展示版本位与 pubspec.yaml 一致
         # （pubspec / package.json / package-lock / README×2 / CHANGELOG / 关于页 / 主界面标签 / 原型×5 / 落地页×3）
@@ -71,6 +70,9 @@ jobs:
         # 单文件 200 行阈值监控（项目规则：代码文件 >200 行须按职责拆分）
         run: node scripts/check_large_files.mjs
 
+      - name: Static analysis
+        run: flutter analyze
+
       - name: Run tests
         run: flutter test
 
@@ -78,11 +80,14 @@ jobs:
         run: flutter build windows --release
 
       - name: Read app version
-        # 从 pubspec.yaml 提取版本号，用于生成规范命名的产物
+        # 从 pubspec.yaml 提取版本号，用于生成规范命名的产物。
+        # 用 [regex]::Match 而非 Select-String…Matches[0]：后者零匹配时抛 IndexOutOfRange，报错不可读。
         id: app_version
+        shell: pwsh
         run: |
-          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([^\s#]+)').Matches[0].Groups[1].Value
-          "version=$version" >> $env:GITHUB_OUTPUT
+          $m = [regex]::Match((Get-Content pubspec.yaml -Raw), '(?m)^version:\s*([^\s#]+)')
+          if (-not $m.Success) { throw "无法解析 pubspec.yaml 的 version 字段" }
+          "version=$($m.Groups[1].Value)" >> $env:GITHUB_OUTPUT
 
       - name: Upload build artifact
         # v5 默认仍运行在 Node 20（GitHub 已弃用），v7 起 runs.using: node24
