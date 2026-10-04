@@ -1,27 +1,36 @@
-# 国际化(L10n))规范
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-19
+# 国际化（L10n）规范
+**文档版本**: 1.8.145
+**更新日期**: 2026-10-04
 **作者**: Sut
-**对应应用版本**: 1.8.89
+**对应应用版本**: 1.8.145
+
+> ⚠️ **状态：当前应用未接入国际化框架**。`lib/l10n/` 已于 v1.8.145 移除——该目录从未被 git 跟踪，文件头虽标注"真源为 `lib/l10n/*.arb`"，但仓库中并不存在任何 `.arb` 或 `l10n.yaml`，`pubspec.yaml` 亦无 `generate: true`；`MaterialApp` 未设置 `localizationsDelegates` / `supportedLocales`，应用层对 `AppLocalizations` 零引用，且非中文条目实为英文原文占位。
+> 本文档保留为**将来重新接入 i18n 时的实施指引**（第 3 节起的目录结构、代码示例与流程均按 gen-l10n 正规路径编写）。重新接入前请先按第 2 节确认目标语言范围，并同步修正 `README.md` 与 `docs/build/ci-cd.md` 中的本地化描述。
 
 ## 1. 概述
 
 本文档定义了 SysMaster-Pro 项目的国际化规范，确保应用支持多语言环境，提供良好的本地化体验。
-## 2. 支持语言
 
-| 语言代码 | 语言名称 | 状态|
+## 2. 语言支持现状与接入路径
+
+**当前实际状态**：界面语言为中文简体，文案直接硬编码于源码，运行时无翻译查找表，无语言切换入口。
+
+| 语言代码 | 语言名称 | 当前状态 |
 |----------|----------|------|
-| en | English (英语) | 已支持 |
-| zh-CN | 简体中文 | 已支持 |
-| zh-TW | 繁体中文 | 已支持 |
-| es | Español (西班牙语) | 待添加 |
-| ar | العربية (阿拉伯语) | 待添加 |
-| fr | Français (法语) | 待添加 |
-| pt-BR | Português (葡萄牙语) | 待添加 |
-| de | Deutsch (德语) | 待添加 |
-| ja | 日本語(日语) | 待添加 |
-| ko | 한국어(韩语) | 待添加 |
-| ru | Русский (俄语) | 待添加 |
+| zh-CN | 简体中文 | **实际使用中**（硬编码文案） |
+| en | English (英语) | 无实现（`lib/l10n/` 已于 v1.8.145 移除） |
+| zh-TW | 繁体中文 | 无实现（同上） |
+| es / ar / fr / pt-BR / de / ja / ko / ru | 西班牙语 / 阿拉伯语 / 法语 / 葡萄牙语 / 德语 / 日语 / 韩语 / 俄语 | 无实现（同上） |
+
+**若将来重新接入（正规路径，勿再手写生成产物）**：
+
+1. `pubspec.yaml` 的 `flutter:` 段加 `generate: true`；
+2. 新建 `l10n.yaml`，声明 `arb-dir: lib/l10n`、`template-arb-file: app_en.arb`、`output-dir: lib/l10n`、`output-localization-file: app_localizations.dart`；
+3. 补真源 `lib/l10n/app_en.arb`（template）与 `app_zh.arb`；
+4. `MaterialApp` 补 `localizationsDelegates: AppLocalizations.localizationsDelegates` 与 `supportedLocales: AppLocalizations.supportedLocales`；
+5. 硬编码文案逐步替换为 `AppLocalizations.of(context)!`——**注意该调用在未注册 delegate 时会抛错**，必须先完成第 4 步，且建议在替换面较大时改用 `AppLocalizations.of(context)?.xxx ?? 默认文案` 形式；
+6. 产物 `lib/l10n/*.dart` 由 gen-l10n 生成，**不入库**（`.gitignore` 排除），CI 在 `analyze` 之前执行 `flutter gen-l10n`；
+7. 同步更新 `README.md`、`docs/build/ci-cd.md`、本文档第 2 节中的语言表述。
 
 ## 3. 目录结构
 

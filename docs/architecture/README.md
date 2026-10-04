@@ -55,7 +55,7 @@ SysMaster-Pro 系统按功能划分为以下核心模块：| 模块名称 | 主�
 | UI设计 | Material Design 3 | - | 用户界面设计规范 |
 | 窗口管理 | window_manager | 0.4.2+ | 窗口大小和位置管理|
 | 图表库| fl_chart | 0.69.0+ | 性能数据可视化|
-| 本地化| flutter_localizations + intl | - | 多语言支持 11 种语言）|
+| 本地化| 无（`flutter_localizations` 依赖在库但未接线） | - | 界面文案中文硬编码，无多语言切换（`lib/l10n/` 已于 v1.8.145 移除）|
 | 文件操作 | file, path, path_provider | 7.0.0+ | 文件和目录操作|
 | 系统交互 | process_run, system_info2 | 1.0.0+ | 系统进程和信息获取|
 | 网络请求 | dio | 5.4.0+ | 网络数据请求 |

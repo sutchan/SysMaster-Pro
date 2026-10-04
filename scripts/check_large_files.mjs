@@ -15,7 +15,6 @@ const root = resolve(__dirname, '..');
 const THRESHOLD = 300;
 const SCAN_DIRS = ['lib', 'test', 'scripts', 'windows', 'web'];
 const EXCLUDE_PREFIXES = [
-  'lib/l10n', // gen-l10n 生成产物
   'windows/runner', // Flutter 生成的 Windows runner 样板，非手写业务代码
 ];
 const EXTS = new Set([

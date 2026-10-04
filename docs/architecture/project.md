@@ -20,7 +20,6 @@ SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）
 ├── docs/             # 项目文档（规范/设计/指南/特性）
 ├── lib/              # 主要源代码
 │   ├── main.dart     # 应用入口
-│   ├── l10n/         # 国际化资源（app_*.arb）
 │   ├── models/       # 数据类型
 │   ├── modules/      # 业务模块（纯逻辑，扁平组织）
 │   ├── providers/    # 状态管理

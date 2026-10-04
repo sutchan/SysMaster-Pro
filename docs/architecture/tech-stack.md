@@ -10,7 +10,7 @@ SysMaster-Pro 是基于 Flutter 开发的、**仅适用于 Windows 平台（Wind
 | ------------------ | ---- | ------------------------------ | ---- |
 | **Dart** > =3.3.0   |      | 开发语言 | pubspec.yaml:7 |
 | **Flutter**        | >=3.0.0 | 跨平台 UI 框架 | pubspec.yaml:10-11 |
-| **flutter_localizations** | - | 本地化支持 | pubspec.yaml:12-13 |
+| **flutter_localizations** | - | 本地化支持（**依赖在库但当前未接线**：`lib/l10n/` 已于 v1.8.145 移除，见 `docs/standards/l10n-standard.md`） | pubspec.yaml:12-13 |
 ### 2.2 状态管理
 | 技术              | 版本   | 用途                          | 来源 |
 | ----------------- | ------ | ------------------------------ | ---- |
@@ -38,8 +38,8 @@ SysMaster-Pro 是基于 Flutter 开发的、**仅适用于 Windows 平台（Wind
 ### 2.7 工具库
 | 技术 | 版本 | 用途 | 来源 |
 |------|------|------|------|
-| intl | 0.20.2 | 国际化支持 | pubspec.yaml |
-| flutter_localizations | - | 本地化支持 | main.dart |
+| intl | 0.20.2 | 国际化支持（随 `flutter_localizations` 间接引入，pubspec 未直接声明；当前未接线） | pubspec.yaml |
+| flutter_localizations | - | 本地化支持（依赖在库，**`main.dart` 未引用**；`lib/l10n/` 已于 v1.8.145 移除） | pubspec.yaml:12-13 |
 ## 3. 架构设计
 ### 3.1 分层架构
 ```

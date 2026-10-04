@@ -9,7 +9,7 @@
 
 | 维度 | 实测 |
 |------|------|
-| lib/*.dart | 270 文件 / 35,366 行（其中 l10n 生成 13 个约 7.5k 行，手写 257 个约 27.8k 行） |
+| lib/*.dart | 270 文件 / 35,366 行（`lib/l10n/` 已于 v1.8.145 移除，不再计入生成代码） |
 | test/*.dart | 32 文件（unit 30 / fixture 2），widgets 与 screens 覆盖为 0 |
 | docs/*.md | 80 文件（11 个子目录 61 + 根目录散落 19） |
 | docs/openspec/*.md | 15 文件（AGENTS / README / specs×13） |
@@ -23,8 +23,7 @@
 ```
 SysMaster-Pro/
 ├─ lib/{main,main_screen,main_bootstrap}.dart
-│  ├─ models/ modules/ providers/ screens/ services/ theme/ utils/ widgets/
-│  └─ l10n/ （13 个生成 dart + 12 个 arb 源文件）
+│  └─ models/ modules/ providers/ screens/ services/ theme/ utils/ widgets/
 ├─ docs/
 │  ├─ INDEX.md  ROADMAP.md  docs-changelog.md   ← 索引级文档（docs 根只保留这三个）
 │  ├─ architecture/ build/ code_review/ design/ development/ features/
@@ -32,7 +31,7 @@ SysMaster-Pro/
 │  └─ 各子目录 README.md 为分类索引（原 spec.md，消除与 openspec 同名歧义）
 ├─ docs/openspec/      ← 仅 13 个真实规范 spec.md（AGENTS/README/specs×13）
 ├─ prototype/ site/ web/ windows/ scripts/ test/
-└─ 根目录：README.md CHANGELOG.md LICENSE pubspec.yaml l10n.yaml
+└─ 根目录：README.md CHANGELOG.md LICENSE pubspec.yaml
            analysis_options.yaml .gitignore .gitattributes .metadata
            .github/ .idea/ .trae/ .workbuddy/ SysMaster-Pro.code-workspace
 ```
@@ -95,14 +94,14 @@ SysMaster-Pro/
 │     ├─ architecture-spec.md       # 原 项目架构规范.md
 │     ├─ testing-standard.md        # 原 测试规范.md
 │     └─ directory-structure.md     # 本文
-├─ lib/            （models / modules / providers / screens / services / theme / utils / widgets / l10n）
+├─ lib/            （models / modules / providers / screens / services / theme / utils / widgets）
 ├─ docs/openspec/       （仅保留变更提案，specs/*/spec.md）
 ├─ prototype/ site/ web/ windows/ assets/
 ├─ scripts/        （4 个 CI 门禁脚本 + 发布说明提取）
 ├─ test/
 ├─ .workbuddy/     （memory / skills / review，.codebuddy 为软链；.trae 随后并入后同样软链）
 ├─ README.md  CHANGELOG.md  LICENSE  pubspec.yaml
-├─ analysis_options.yaml  l10n.yaml  .gitignore  .gitattributes  .metadata
+├─ analysis_options.yaml  .gitignore  .gitattributes  .metadata
 └─ （不再出现根目录临时脚本、空日志、空目录）
 ```
 

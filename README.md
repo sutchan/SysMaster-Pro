@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Version-v1.8.144-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-v1.8.145-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
   <img src="https://img.shields.io/badge/Languages-11-important" alt="Languages">
@@ -198,13 +198,11 @@ SysMaster-Pro/
 
 ---
 
-## 国际化与多语言
+## 界面语言
 
-- 内置 **11 种界面语言**，覆盖全应用界面文案（中文繁体当前复用简体翻译资源）
-- 在「设置 → 外观」中切换语言即时生效，无需重启
-- 新增翻译 key 自动回退英文，避免缺失文案导致崩溃
-
-支持语言：英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语。
+- 界面文案为**中文简体**，直接内置于源码；应用未接入 gen-l10n 国际化框架，运行时无翻译查找表
+- 原 `lib/l10n/` 多语言资源（英语、繁体中文、日语、韩语、法语、德语、西班牙语、葡萄牙语、俄语、阿拉伯语）已于 v1.8.145 移除：这些文件没有 `.arb` 真源、应用层零引用，且非中文条目实为英文原文占位
+- 日期与数字按系统区域格式显示；**暂无应用内语言切换入口**
 
 ---
 
@@ -250,10 +248,10 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 ---
 
 **最后更新**: 2026-10-04
-**版本**: v1.8.144
+**版本**: v1.8.145
 **状态**: 稳定版
 **许可证**: MIT
-**支持语言**: 11 种界面语言（英语、中文简体、中文繁体、西班牙语、法语、德语、日语、韩语、葡萄牙语、俄语、阿拉伯语；其中中文繁体当前复用简体翻译资源）
+**界面语言**: 中文简体（文案内置于源码，暂无多语言切换）
 
 ---
 

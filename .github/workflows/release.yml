@@ -65,10 +65,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate localizations
-        # lib/l10n/*.dart 为 gen-l10n 产物且不入库，此处显式生成用于校验 .arb 合法性
-        run: flutter gen-l10n
-
       - name: Version consistency check
         run: node scripts/check_version_consistency.mjs
 

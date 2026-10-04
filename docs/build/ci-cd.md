@@ -11,7 +11,7 @@
 | 技术栈 | Flutter 3.38.5 / Dart 3（`pubspec.yaml` 约束 `>=3.0.0 <4.0.0`），SDK 固定走 `subosito/flutter-action@v2` |
 | 依赖 | `provider`、`fl_chart`、`window_manager`、`path_provider`、`crypto`、`intl`、`uuid` |
 | 平台能力 | 通过 `Process.run` 调 PowerShell（`Get-CimInstance` / `Get-Counter` / `typeperf`）采集系统指标，**强依赖 Windows** |
-| 本地化 | gen-l10n：真源 `lib/l10n/*.arb`（12 个语言），产物 `lib/l10n/*.dart` **不入库**（`.gitignore` 排除），CI 每次 `flutter gen-l10n` 重新生成 |
+| 本地化 | 无 gen-l10n：`lib/l10n/` 已于 v1.8.145 移除（无 `.arb` 真源、应用层零引用），界面文案为中文硬编码；CI 无 `flutter gen-l10n` 步骤 |
 | 构建产物 | `build/windows/x64/runner/Release/`（`sysmaster_pro.exe` + `flutter_windows.dll` + `data/`） |
 | 静态站点 | `site/` 自包含落地页（无 CDN、无 fetch、无构建），主部署通道腾讯云 EdgeOne Pages |
 | 质量门禁 | `scripts/check_version_consistency.mjs`（版本 5 处展示位一致）、`check_large_files.mjs`（300 行预警）、`check_duplicate_types.dart`（跨文件重名护栏） |
@@ -28,14 +28,14 @@
 
 | 工作流 | 文件 | 触发 | Runner | 主要动作 | 产物 / 结果 |
 |---|---|---|---|---|---|
-| **Windows Build** | `build.yml` | push `main`/`develop`、PR → `main` | windows-latest | gen-l10n → analyze → 版本一致性 → 大文件监控 → 重名护栏（非阻断）→ `flutter test` → `flutter build windows --release` | Actions Artifact：`SysMaster-Pro-<ver>-windows-x64` |
+| **Windows Build** | `build.yml` | push `main`/`develop`、PR → `main` | windows-latest | pub get → analyze → 版本一致性 → 大文件监控 → 重名护栏（非阻断）→ `flutter test` → `flutter build windows --release` | Actions Artifact：`SysMaster-Pro-<ver>-windows-x64` |
 | **Release** | `release.yml` | push tag `v*.*.*`、手动 dispatch | windows-latest | 校验 tag≡pubspec 版本 → 完整门禁 → 构建 → 打包 zip + SHA256 → 抽取 CHANGELOG notes → 发布 | GitHub Release（zip + `.sha256`） |
 | **Deploy Landing Page** | `pages.yml` | push `main` 且 `site/**` 变更、手动 dispatch | ubuntu-latest | 自包含性检查 → `.nojekyll` → 上传 Pages artifact → 部署 | GitHub Pages 站点（备用通道） |
 
 ### 2.1 build.yml（持续集成）
 
 - **并发控制**：同 ref 的新 push 自动取消在跑的 run，节省 Windows runner 时长。
-- **门禁顺序**：`flutter gen-l10n` 前置，因为 `lib/l10n/*.dart` 不入库，缺了它 analyze 会因找不到 `AppLocalizations` 报一片 `undefined_identifier`。
+- **门禁顺序**：`flutter analyze` 为首个代码门禁。**当前无 `flutter gen-l10n` 步骤**——`lib/l10n/` 已移除、应用层零引用 `AppLocalizations`（v1.8.145）；若将来重新接入 i18n，须在 analyze 之前补该步骤，否则会报一片 `undefined_identifier`。
 - **重名护栏**设为 `continue-on-error: true`：历史上存在 5 组 split-brain 重复类型（`OptimizationSuggestion`/`LogLevel`/`LogEntry`/`MemoryUsage`/`MemoryCleanupResult`）在白名单内，收敛前不阻断合并，但结果在 Actions 面板可见。
 - **产物命名**：`{产品名}-{版本}-{平台}-{架构}`，版本由 PowerShell 从 `pubspec.yaml` 提取，避免硬编码。
 
@@ -95,7 +95,6 @@ git push origin v1.8.138
 | 症状 | 根因 | 处理 |
 |---|---|---|
 | `MODULE_NOT_FOUND: scripts/check_version_consistency.mjs` | `.gitignore` 吞掉 `scripts/` | 已修复（v1.8.137）：移除 `scripts/` 忽略 + `!scripts/*.mjs`；新脚本放 `scripts/` 下 |
-| `flutter analyze` 大量 `undefined_identifier: AppLocalizations` | 跳过 `flutter gen-l10n` | 保证 gen-l10n 在 analyze 之前执行 |
 | Release 报「标签与 pubspec 版本不一致」 | 先打 tag 后改版本（或反之） | 先 bump 版本并合入 main，再打同名 tag |
 | Release 附件为空 / 无 zip | 打包路径或通配符问题 | 检查 `build\dist\*.zip`；工作流在 exe 缺失时已显式抛错 |
 | Pages 部署后 `_headers` 丢失 | Jekyll 剥离下划线文件 | 工作流已 `touch site/.nojekyll` |

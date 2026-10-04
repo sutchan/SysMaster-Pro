@@ -2,6 +2,23 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.145] - 2026-10-04
+
+### 移除 (refactor)
+- 移除 `lib/l10n/` 全部 13 个本地化文件（`app_localizations.dart` 基类 + 12 个语言实现），**含英语与中文**。核实结论：该目录无 `.arb` 真源（仓库中 `*.arb` 实际为 0 个）、无 `l10n.yaml`、`pubspec.yaml` 无 `generate: true`，文件头声称的"gen-l10n 真源"并不存在；`MaterialApp` 从未设置 `localizationsDelegates` / `supportedLocales`，应用层对 `AppLocalizations` 零引用；非中文条目实为英文原文占位（如 `app_localizations_ja.dart` 的 `scheduledTask => 'Scheduled Tasks'`）。该目录亦从未被 git 跟踪（`.gitignore` 排除），删除不影响仓库历史
+- 清理失效的 `flutter gen-l10n` CI 步骤（`.github/workflows/release.yml`）：无 arb/l10n.yaml 时该步骤会失败，且与 `build.yml` 行为不一致
+- `scripts/check_large_files.mjs`：移除已不存在的 `lib/l10n` 排除前缀
+
+### 文档 (docs)
+- 清除"多语言"失实宣传：`README.md` 删去"内置 11 种界面语言"与不存在的「设置 → 外观」语言切换入口，页脚改为"界面语言：中文简体"；`docs/architecture/README.md` 由"多语言支持 11 种语言"改为"依赖在库但未接线"
+- 修正声称存在但已不存在的文件：`docs/build/ci-cd.md`（12 个 arb 真源、gen-l10n 门禁、`undefined_identifier: AppLocalizations` 故障条目）、`docs/standards/directory-structure.md`（13 个生成 dart + 12 个 arb、根目录 `l10n.yaml`）、`docs/architecture/project.md`（`l10n/` 目录）、`docs/architecture/tech-stack.md`（`flutter_localizations` / `intl` 标注为未接线）
+- `docs/standards/l10n-standard.md`：加状态警示（当前未接入 i18n），语言表由"已支持 / 待添加"改为实际情况，并补充将来重新接入的 7 步正规路径（`generate: true` → `l10n.yaml` → arb 真源 → `MaterialApp` 接线 → 文案替换 → 产物不入库 → 文档同步）
+- `docs/ROADMAP.md`：§7 加勘误说明（历史条目中的"12 语言 292 key 全覆盖"已不成立）
+- `.gitignore`：修正 `lib/l10n/*.dart` 注释（原称有 `generate: true` 与 arb 入库，与实际不符）
+
+### chore
+- 版本一致性门禁同步至 v1.8.145
+
 ## [1.8.144] - 2026-10-04
 
 ### 优化 (refactor)
