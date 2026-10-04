@@ -1,7 +1,6 @@
 // 基础组件 Widget 测试（T-15）
 // 覆盖 GlassCard / StatusBadge / MiniSparklinePainter 的渲染契约与交互。
 // 三者均为无状态展示型组件，不依赖平台通道；实际执行结果以 CI 为准。
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sysmaster_pro/widgets/fluent_widgets.dart';
@@ -80,18 +79,26 @@ void main() {
       expect(painter.shouldRepaint(painter), isTrue);
     });
 
-    test('数据点少于 2 个时绘制提前返回且不抛异常', () {
+    testWidgets('数据点少于 2 个时 paint 提前返回且渲染不抛异常',
+        (WidgetTester tester) async {
       for (final List<double> data in <List<double>>[
         <double>[],
         <double>[42],
       ]) {
-        final MiniSparklinePainter painter =
-            MiniSparklinePainter(data: data, color: Colors.blue);
-        final ui.PictureRecorder recorder = ui.PictureRecorder();
-        expect(
-          () => painter.paint(recorder.record(), const Size(54, 14)),
-          returnsNormally,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 54.0,
+                height: 14.0,
+                child: CustomPaint(
+                  painter: MiniSparklinePainter(data: data, color: Colors.blue),
+                ),
+              ),
+            ),
+          ),
         );
+        expect(tester.takeException(), isNull, reason: 'data=$data 不应导致绘制异常');
       }
     });
   });

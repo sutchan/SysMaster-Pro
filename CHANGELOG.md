@@ -13,11 +13,24 @@
   - **失败语义**：退出码非 0 / 超时 / 异常 / 输出不可解析时返回 `ok=false`、`freedGB=0` 并在审计日志与 SnackBar 说明原因，不回退伪造释放量，指标与累计释放量不再被虚假更新
   - 实现约束：PowerShell 脚本置于 Dart 原始字符串（`$PID` / `$_.` 不被插值），`@'` here-string 头后紧跟换行；`onTrimMemory` 保持 `VoidCallback`（Dart 允许 `Future<void> Function()` 赋值）
   - 测试同步：`test/services/maintenance_executor_test.dart` 改为 async 断言，`memoryTrim` 由固定值改为契约断言
-  - 验证边界：本机无 Flutter 工具链，**未经运行验证**；首次真机运行若因 `Add-Type` 编译策略 / 进程权限 / 安全软件拦截而失败，将如实上报失败原因
+  - **已实跑验证**：`flutter test` 输出 `+30: All tests passed!`（约 19s），memoryTrim 真实调用 PowerShell 成功；运行验证同时抓出并修复两个真实错误：① `Process.current.pid` 不存在（Dart 中当前进程 ID 为 dart:io 顶层 `pid` getter）；② `PictureRecorder.record()` 在当前 SDK 下不存在（`MiniSparklinePainter` 测试改为 widget 层 `CustomPaint` + `takeException()` 验证）
   - 垃圾清理 / 自启巡检 / 日志归档三类**仍为模拟实现**，需后续单独排期（垃圾清理需先确认回收站软删除策略）
 
+### 改进 (ci)
+- **`build.yml` 不再上传构建产物**：移除 `Read app version` 与 `Upload build artifact` 两步。CI 仅验证「能编译通过」，正式安装包由 `release.yml` 在打 tag 时统一产出（含 SHA256 与发布说明）。此前每次 push/PR 都上传一份完整 Release 运行时目录（含运行时 DLL，数十 MB），既与 release 产物重复又拖慢每次运行
+- **`pages.yml` 由「备用通道」升为落地页主部署通道**：注释重写，明确一次性前置条件（Settings → Pages → Source 选 "GitHub Actions"）、5 条 paths 触发条件、`group: pages` 排队策略；并补 `setup-node@v4`（node 24），消除此前依赖 `ubuntu-latest` 预装 Node 的隐式假设
+- **`release.yml` 消除三处 shell 注入面**：`workflow_dispatch` 的 tag 原以 `${{ github.event.inputs.tag }}` 直接内插进 PowerShell 脚本正文，而表达式替换**先于**脚本执行发生（即内容在被校验前就已成代码）。改为经 `env:` 传入 + `$env:` 读取；标签校验正则补 `$` 结尾锚定，拒绝 `v1.2.3; cmd` 之类尾部载荷。另两处（release notes 的版本号、发布摘要的 tag）同样改为 env 传参
+- **`release.yml` / `build.yml` 的 pubspec 版本解析改用 `[regex]::Match` 并显式处理零匹配**，替换 `Select-String … .Matches[0]`（后者零匹配时抛 `IndexOutOfRange`，报错不可读）
+- **`build.yml` 门禁顺序与 `release.yml` 对齐**：先跑秒级 Node 门禁（版本一致性、大文件监控）快速失败，再跑 `flutter analyze` 与 `flutter test`
+- 新增 `.github/CODEOWNERS`：`.github/workflows/`、`.github/actions/`、`scripts/`、`package.json` 与三处 `CMakeLists.txt` 需 `@sutchan` 复核——**任何能修改 workflow 的人，都等于能在 CI 中执行任意代码并接触 secrets**
+- 新增 `.github/dependabot.yml`：每周为 `github-actions` 生态开 PR，避免 action 版本长期滞留
+
 ### 文档 (docs)
-- `docs/tasks.md` 同步至 v1.8.153、时间戳 `2026-10-04 22:50 (UTC+8)`：T-16 标记为部分完成（内存整理已真实化），§3 追加实现细节、作用范围、统计口径与失败语义清单
+- `site/DEPLOY.md` 重写为 **GitHub Pages 部署指南**（原通篇以腾讯云 EdgeOne Pages 为主通道）：移除 EdgeOne 专有内容（框架探测会误判为 Flutter、EO 控制台配置表、连接器 disconnected 状态），改为「一次性开启 Pages Source → 推 main 即自动部署」；GA4 一节改为 GitHub Secret 注入路径；缓存章节补充「GitHub Pages 同样不读取 `_headers`」；上线后手动项补 Pages 域名替换与 HTTPS 说明，并注明落地页三处版本号已由 13 项门禁强制校验、无需人工记忆。另新增「开发期联调服务器」一节，说明 `server/index.js`（Express + 演示假数据）不是生产部署通道
+- `docs/tasks.md` 同步至 v1.8.153、时间戳 `2026-10-04 23:20 (UTC+8)`：T-16 标记为部分完成（内存整理已真实化），§3 追加实现细节、作用范围、统计口径与失败语义清单；**更正此前"本机无 Flutter 工具链、测试未经运行"的错误结论**，新增 T-18 跟踪本次暴露的仪表盘窄视口布局缺陷
+
+### 修复 (fix)
+- 修复 `test/widget_test.dart` 冒烟测试失败：其在 flutter test 默认 800×600 视口下渲染仪表盘时，卡片 `Column`（`dashboard_screen.dart:281`）`RenderFlex` 溢出 34px 并抛出 19 个布局异常。测试改按 `tester.view.physicalSize = Size(1600, 1000)` + `devicePixelRatio = 1.0` 渲染并 `addTearDown(tester.view.reset)`，贴近桌面应用实际窗口；**布局缺陷本身未修复**，已单列 T-18 跟踪
 
 ### chore
 - 版本一致性门禁同步至 v1.8.153（13 个检查项）

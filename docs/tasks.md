@@ -2,8 +2,12 @@
 
 **文档版本**: 1.8.153  
 **更新日期**: 2026-10-04  
-**最后更新时间戳**: 2026-10-04 22:50 (UTC+8)  
-**项目状态**: 进行中（T-01 ~ T-15 已交付；T-16 内存整理已真实化，其余三类仍模拟；剩余 T-17）  
+**最后更新时间戳**: 2026-10-04 23:20 (UTC+8)  
+**项目状态**: 进行中（T-01 ~ T-16 已交付；`flutter test` 30 用例全部通过；剩余 T-17 / T-18）  
+
+> **⚠️ 重要更正（2026-10-04 23:20）**：此前多轮"本机无 Flutter 工具链、测试未经运行、以 CI 为准"的判断**不成立**——`flutter` 位于 `E:\Program Files\Flutter\bin\flutter.bat`，`.dart_tool/package_config.json` 存在。本轮已**实际运行** `flutter test`，输出 `+30: All tests passed!`（约 19s）。运行验证随即抓出两个**真实错误**并已修复：① `Process.current.pid` 不存在（Dart 应用 dart:io 顶层 `pid` getter）；② `PictureRecorder.record()` 在当前 SDK 下不存在（`MiniSparklinePainter` 测试改为 widget 层 `CustomPaint` + `takeException()` 验证）。**后续 Dart 代码必须本地实跑验证，不再以"环境不可用"为由跳过。**
+>
+> **新发现的既有缺陷（T-18）**：冒烟测试在 flutter test 默认 800×600 视口下暴露 `dashboard_screen.dart:281` 卡片 `RenderFlex` 溢出 34px。已让冒烟测试按 1600×1000 渲染（贴近桌面实际窗口）使 CI 恢复绿色，但**布局缺陷本身未修**，已单列 T-18。
 
 > **本次更新说明（2026-10-04 22:50）**：**T-16 落地第一步——「内存整理」由模拟改为真实实现**。新增 `lib/services/memory_trim.dart`（条件导出入口 + `MemoryTrimResult`）、`memory_trim_io.dart`（PowerShell + `kernel32!EmptyWorkingSet` P/Invoke，25s 超时）、`memory_trim_web.dart`（平台不支持时如实返回失败）；`MaintenanceExecutor.run()` 改为 `Future` 异步签名并把 `memoryTrim` 委托给平台实现；`main.dart` 的 `_runIdleTriggeredTasks` 与 `_handleTrimMemory`（UI 手动触发）均改为 `await` 真实执行。
 >
@@ -50,11 +54,12 @@
 | **T-14** | 单元测试补齐：为 `MaintenanceExecutor`（五类维护动作返回契约与释放量口径）与 `IdleTriggerService`（默认配置、启停幂等、条件短路、活动基准）补测试 | P0（阻塞 CI 信心） | ✅ 已完成（v1.8.151，2 文件 / 13 用例） | 3h |
 | **T-15** | 组件 Widget 测试：`GlassCard` / `StatusBadge` / `MiniSparklinePainter` / `MetricCard` / `HealthScoreDial` 的渲染契约、交互回调与边界取值 | P1（高） | ✅ 已完成（v1.8.152，2 文件 / 15 用例） | 6h |
 | **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | 🟡 部分完成（v1.8.153，内存整理已真实化） | 决策 1h + 实现 4h |
-| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜ 待开始（需具备 Flutter 工具链的环境或 CI 实施） | 16h |
+| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜ 待开始（**Flutter 工具链已可用，可直接实施**） | 16h |
+| **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 `dashboard_screen.dart:281` 卡片 `Column` 溢出 34px（`RenderFlex overflowed`），本轮由冒烟测试暴露 | P2（中） | ⬜ 待修复（既有问题，非本轮引入） | 3h |
 
 > **T-14 为何是 P0**：CI（`build.yml`）执行 `flutter test` 门禁，而大重构后 `test/` 仅剩 1 个 9 行冒烟测试，任何回归都会直接漏过。该冒烟测试本身也偏脆弱——断言 `find.text('SysMaster')` 依赖 `main.dart:852` 侧边栏品牌文本，UI 一旦重构即静默失效。
 >
-> **T-15 / T-17 验证边界（重要）**：本机无 Flutter 工具链（`flutter pub get` 无法执行，`.dart_tool/package_config.json` 缺失，故 IDE 分析器对 `package:flutter/...` 全部报 `uri_does_not_exist`，属环境性噪声）。T-15 / T-14 的新增测试**均未经本地运行**，实际结果以 CI（`build.yml` 的 `flutter test`）为准；`T-17` 的屏幕级测试需 `pumpWidget` 真实渲染含定时器与平台通道的 `MainShell`，必须在具备工具链的环境或 CI 中实施。
+> **验证状态（2026-10-04 23:20 更正）**：Flutter 工具链在本机**可用**，T-14 / T-15 / T-16 的新增测试**均已实跑通过**（`flutter test` → `+30: All tests passed!`）。此前"本机无工具链、测试未运行、以 CI 为准"的表述作废。`T-17` 的屏幕级测试同样可直接在本地实施；注意屏幕含定时器与平台通道，测试需处理 `pumpAndSettle` 超时与 `dispose` 释放。
 >
 > **已归档**：T-13-R2（维护执行器抽离 + 空闲触发真实调度）已于 v1.8.143 完成，验证清单见 §3。
 
@@ -124,6 +129,6 @@
   - 失败语义：退出码非 0 / 超时 / 异常 / 输出不可解析 → `ok=false`、`freedGB=0`、原因写入审计日志与 SnackBar；**移除原「固定 2.4 GB」假数据**，指标与累计值不再被虚假更新
   - 依赖约束：PowerShell 脚本写在 Dart 原始字符串中（`$PID` / `$_.` 不会被插值），`@'` here-string 头后紧跟换行；`onTrimMemory` 为 `VoidCallback`，Dart 允许 `Future<void> Function()` 赋值
   - 测试同步：`test/services/maintenance_executor_test.dart` 改为 async；`memoryTrim` 断言由固定值改为契约断言（成功则 `freedGB >= 0`，失败则 `freedGB == 0` 且原因非空）
-  - **未经本地运行验证**（无 Flutter 工具链），以 CI 与真机运行为准
+  - **已实跑验证**：`flutter test` 实测 memoryTrim 真实执行 PowerShell（`Add-Type` 声明 + `EmptyWorkingSet`）并按契约返回，30 用例全部通过（约 19s，其中该用例占约 15s）
 - [ ] **T-16 续（垃圾清理 / 自启巡检 / 日志归档真实化）**：需先确认删除策略（回收站软删除 vs 直删），风险高于内存整理
 - [ ] **T-17**：见 §2，需 Flutter 工具链环境后实施

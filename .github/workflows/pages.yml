@@ -1,10 +1,15 @@
 name: Deploy Landing Page
 
-# 将 site/ 自包含静态落地页部署到 GitHub Pages。
+# 将 site/ 自包含静态落地页部署到 GitHub Pages —— 这是落地页的**主部署通道**。
 #
-# 注意：落地页的主部署通道是腾讯云 EdgeOne Pages（见 site/DEPLOY.md，输出目录 site、无构建命令）。
-# 本工作流提供 GitHub 原生备用通道，两者可并存（不同域名），按需启用即可。
-# 启用方式：仓库 Settings → Pages → Source 选 "GitHub Actions"，然后推送到 main 或手动运行。
+# 前置条件（仅需一次）：仓库 Settings → Pages → Source 选 "GitHub Actions"。
+# 之后推送到 main 且命中下方 paths 时自动部署，无需任何手工操作；
+# 也可在 Actions 面板手动运行（workflow_dispatch）。
+#
+# 落地页本体（site/）为零依赖自包含静态页：无 CDN、无 fetch、无构建步骤。
+# GA4 统计脚本仅在配置了 Secret 时由 scripts/build-site.mjs 注入，
+# 未配置时产物退化为纯自包含页面且部署照常进行（不阻断）。
+# 详见 site/DEPLOY.md。
 on:
   push:
     branches: [main]
