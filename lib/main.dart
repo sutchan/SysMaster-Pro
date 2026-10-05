@@ -181,6 +181,9 @@ class _MainShellState extends State<MainShell> {
   bool _idleTriggerEnabled = true;
   DateTime? _lastIdleTriggerAt;
 
+  /// 内存整理是否正在执行（重入守卫，见 [_handleTrimMemory]）。
+  bool _trimInFlight = false;
+
   @override
   void initState() {
     super.initState();
@@ -200,6 +203,16 @@ class _MainShellState extends State<MainShell> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.refreshIntervalSec != widget.refreshIntervalSec) {
       _startMetricsSimulation();
+    }
+    // 专家项在「简单版」下不可见；若当前正停留在专家项上，切换模式后必须回落
+    // 到第一个可见项。此处修正而非在 build() 里改字段——build 期间变更 State
+    // 会让本次构建用旧索引渲染、且在 StrictMode 下触发 setState 断言。
+    if (oldWidget.uiMode != widget.uiMode) {
+      final items = buildNavItems();
+      final idx = _selectedIndex.clamp(0, items.length - 1);
+      if (widget.uiMode != UiMode.expert && items[idx].mode == UiMode.expert) {
+        setState(() => _selectedIndex = 0);
+      }
     }
   }
 
@@ -227,6 +240,8 @@ class _MainShellState extends State<MainShell> {
     final results = <MaintenanceTask, MaintenanceResult>{};
     for (final t in triggered) {
       results[t] = await executor.run(t.action);
+      // 逐个 await 之间组件可能已被卸载（PowerShell 最长 25s）。
+      if (!mounted) return;
     }
     setState(() {
       _lastIdleTriggerAt = stamp;
@@ -342,6 +357,9 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _addLog(LogLevel level, String module, String message) {
+    // 异步链路（PowerShell 执行 / 空闲触发）返回时组件可能已卸载，
+    // 此时 setState 会抛 "setState() called after dispose()"。
+    if (!mounted) return;
     setState(() {
       _logs.insert(
         0,
@@ -402,8 +420,8 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _handleClean(List<String> selectedIds) {
+    double cleanedMB = 0.0;
     setState(() {
-      double cleanedMB = 0.0;
       for (var cat in _cleanCategories) {
         if (selectedIds.contains(cat.id)) {
           cat.isCleaned = true;
@@ -411,16 +429,18 @@ class _MainShellState extends State<MainShell> {
         }
       }
       _cumulativeDiskCleanedGB += (cleanedMB / 1024.0);
-      _addLog(LogLevel.success, '磁盘清理', '完成选中垃圾清理，共计释放 ${(cleanedMB / 1024.0).toStringAsFixed(2)} GB 空间');
     });
+    // _addLog 内部自带 setState，不能嵌在外层 setState 回调里
+    // （嵌套 setState 会在 build 期间标记脏元素）。
+    _addLog(LogLevel.success, '磁盘清理', '完成选中垃圾清理，共计释放 ${(cleanedMB / 1024.0).toStringAsFixed(2)} GB 空间');
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('垃圾清理成功！已安全释放 C 盘空间。')),
     );
   }
 
   void _handleDeleteLargeFiles(List<String> paths) {
+    double deletedGB = 0.0;
     setState(() {
-      double deletedGB = 0.0;
       _largeFiles.removeWhere((file) {
         if (paths.contains(file.path)) {
           deletedGB += file.sizeGB;
@@ -429,37 +449,53 @@ class _MainShellState extends State<MainShell> {
         return false;
       });
       _cumulativeDiskCleanedGB += deletedGB;
-      _addLog(LogLevel.warning, '大文件清理', '已清理 ${paths.length} 个超大文件，释放 ${deletedGB.toStringAsFixed(2)} GB 磁盘空间');
     });
+    _addLog(LogLevel.warning, '大文件清理', '已清理 ${paths.length} 个超大文件，释放 ${deletedGB.toStringAsFixed(2)} GB 磁盘空间');
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('已成功删除 ${paths.length} 个超大文件！')),
     );
   }
 
   void _handleKillProcess(int pid) {
+    ProcessItem? killed;
     setState(() {
       final idx = _processes.indexWhere((p) => p.pid == pid);
       if (idx != -1) {
-        final killed = _processes.removeAt(idx);
-        _addLog(LogLevel.warning, '进程管理', '强制结束进程: ${killed.name} (PID: $pid)，已回收其占用的 ${killed.memoryMB.toStringAsFixed(0)} MB 内存');
+        killed = _processes.removeAt(idx);
       }
     });
+    final k = killed;
+    if (k == null) return;
+    _addLog(LogLevel.warning, '进程管理', '强制结束进程: ${k.name} (PID: $pid)，已回收其占用的 ${k.memoryMB.toStringAsFixed(0)} MB 内存');
   }
 
   void _handleToggleStartup(String id, bool enabled) {
+    // firstWhere 无 orElse 时找不到会抛 StateError（id 来源不可控时直接崩 UI）。
+    final matches = _startupItems.where((s) => s.id == id);
+    if (matches.isEmpty) {
+      _addLog(LogLevel.warning, '启动项管理', '未找到自启动项: $id');
+      return;
+    }
     setState(() {
-      final item = _startupItems.firstWhere((s) => s.id == id);
-      item.isEnabled = enabled;
-      _addLog(LogLevel.info, '启动项管理', '${enabled ? "启用" : "禁用"} 自启动项: ${item.name}');
+      for (final item in matches) {
+        item.isEnabled = enabled;
+      }
     });
+    _addLog(LogLevel.info, '启动项管理', '${enabled ? "启用" : "禁用"} 自启动项: ${matches.first.name}');
   }
 
   void _handleToggleOptimization(String id, bool applied) {
+    final matches = _optimizations.where((o) => o.id == id);
+    if (matches.isEmpty) {
+      _addLog(LogLevel.warning, '系统调优', '未找到优化策略: $id');
+      return;
+    }
     setState(() {
-      final item = _optimizations.firstWhere((o) => o.id == id);
-      item.isApplied = applied;
-      _addLog(LogLevel.success, '系统调优', '${applied ? "激活" : "还原"} 优化策略: ${item.title}');
+      for (final item in matches) {
+        item.isApplied = applied;
+      }
     });
+    _addLog(LogLevel.success, '系统调优', '${applied ? "激活" : "还原"} 优化策略: ${matches.first.title}');
   }
 
   /// 手动触发内存整理（T-16：真实调用 kernel32!EmptyWorkingSet 回收工作集）。
@@ -467,7 +503,16 @@ class _MainShellState extends State<MainShell> {
   /// 失败时**不修改**任何内存指标与累计值，仅按 warning 记录原因并提示用户，
   /// 避免把失败伪装成"释放了 2.4 GB"。
   Future<void> _handleTrimMemory() async {
-    final MemoryTrimResult result = await MemoryTrimService.trim();
+    // 重入守卫：PowerShell 整理最长阻塞 25s，期间重复按快捷键/点按钮会并发
+    // 拉起多个 powershell 进程，白白抢占 CPU 并让统计口径互相干扰。
+    if (_trimInFlight) return;
+    setState(() => _trimInFlight = true);
+    final MemoryTrimResult result;
+    try {
+      result = await MemoryTrimService.trim();
+    } finally {
+      if (mounted) setState(() => _trimInFlight = false);
+    }
     if (!mounted) return;
     if (result.ok) {
       final double reclaimed = result.freedGB;
@@ -545,13 +590,19 @@ class _MainShellState extends State<MainShell> {
 
     final navItems = buildNavItems();
 
-    final currentItem = navItems[_selectedIndex.clamp(0, navItems.length - 1)];
-    if (!isExpert && currentItem.mode == UiMode.expert) {
-      _selectedIndex = 0;
+    // 索引兜底：_selectedIndex 越界时按 0 处理（不再在 build 期间写 State）。
+    final safeIndex = _selectedIndex.clamp(0, navItems.length - 1);
+    if (safeIndex != _selectedIndex) {
+      // 延迟到本帧之后再修正状态，避免 build 期间副作用。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _selectedIndex != safeIndex) {
+          setState(() => _selectedIndex = safeIndex);
+        }
+      });
     }
 
     Widget contentScreen;
-    switch (_selectedIndex) {
+    switch (safeIndex) {
       case 0:
         contentScreen = DashboardScreen(
           metric: _metric,
@@ -625,16 +676,20 @@ class _MainShellState extends State<MainShell> {
               : '上次空闲触发: ${formatTimestamp(_lastIdleTriggerAt!)}',
           onIdleTriggerChanged: _handleIdleTriggerChanged,
           onToggle: (id, val) {
+            final matches = _tasks.where((t) => t.id == id);
+            if (matches.isEmpty) return;
             setState(() {
-              _tasks.firstWhere((t) => t.id == id).isEnabled = val;
-              _addLog(LogLevel.info, '计划任务', '${val ? "激活" : "暂停"} 定时维护任务');
+              for (final t in matches) {
+                t.isEnabled = val;
+              }
             });
+            _addLog(LogLevel.info, '计划任务', '${val ? "激活" : "暂停"} 定时维护任务');
           },
           onAddTask: (newTask) {
             setState(() {
               _tasks.add(newTask);
-              _addLog(LogLevel.success, '计划任务', '添加新自动化维护计划: ${newTask.name}');
             });
+            _addLog(LogLevel.success, '计划任务', '添加新自动化维护计划: ${newTask.name}');
           },
         );
         break;
@@ -692,7 +747,7 @@ class _MainShellState extends State<MainShell> {
                   AppSidebar(
                     isDark: isDark,
                     navItems: navItems,
-                    selectedIndex: _selectedIndex,
+                    selectedIndex: safeIndex,
                     isExpert: isExpert,
                     onSelect: (index) => setState(() => _selectedIndex = index),
                   ),

@@ -1,7 +1,9 @@
-// 维护计划执行器（无头 service，供空闲触发器直接调度）
-// path: lib/services/maintenance_executor.dart v1.8.153
+// 维护计划执行器（无头service，供空闲触发器直接调度）
+// path: lib/services/maintenance_executor.dart v1.8.155
 import '../models/system_models.dart';
+import 'log_archive.dart';
 import 'memory_trim.dart';
+import 'startup_inspection.dart';
 
 /// 单次维护动作执行结果。
 class MaintenanceResult {
@@ -23,41 +25,41 @@ class MaintenanceResult {
 /// - **memoryTrim 为真实实现**：经 [MemoryTrimService] 调用 Windows
 ///   kernel32!EmptyWorkingSet 回收进程工作集，失败时如实返回 ok=false
 ///   而非伪造释放量（T-16 决策）；
-/// - 其余三类（垃圾清理 / 自启巡检 / 日志归档）当前仍为模拟实现，
-///   执行器按类型产出模拟的释放量 / 巡检结论；
-/// - 后续若为这些动作接入真实系统 API（删除临时文件 / 读注册表 Run 键 /
-///   日志落盘），仅需替换本文件各例程实现，调用方无需改动。
+/// - **startupInspection / logArchive 为真实只读实现**：分别经
+///   [StartupInspectionService] 读注册表 Run 键与启动文件夹、经
+///   [LogArchiveService] 统计过期日志文件，均不写系统状态；
+/// - **junkCleanup 仍为模拟**：真实清理涉及删除用户文件，删除策略
+///   （回收站软删除 vs 直删）未定案前不实现，避免不可逆误删；
+/// - 后续若为junkCleanup 接入真实 API，仅需替换本文件对应例程，调用方无需改动。
 class MaintenanceExecutor {
   /// 执行指定维护动作，返回结构化结果。
   Future<MaintenanceResult> run(MaintenanceAction action) async {
     switch (action) {
       case MaintenanceAction.junkCleanup:
-        // 模拟一次 C 盘静默清理释放量（与 UI 层既有 mock 取值同量级）。
-        const freed = 0.85;
-        return MaintenanceResult(
-          ok: true,
-          detail: '已静默清理系统临时文件、回收站与更新备份，释放 '
-              '${freed.toStringAsFixed(2)} GB 空间',
-          freedGB: freed,
-        );
+        return _junkCleanup();
       case MaintenanceAction.memoryTrim:
         return _trimMemory();
       case MaintenanceAction.startupInspection:
-        return MaintenanceResult(
-          ok: true,
-          detail: '已校验注册表 Run 键值与启动文件夹，未发现异常注入',
-        );
+        return _inspectStartup();
       case MaintenanceAction.logArchive:
-        return MaintenanceResult(
-          ok: true,
-          detail: '已归档清理超过 30 天的历史日志流水',
-        );
+        return _archiveLogs();
       case MaintenanceAction.custom:
-        return MaintenanceResult(
+        return const MaintenanceResult(
           ok: true,
           detail: '自定义维护计划静默巡检完成',
         );
     }
+  }
+
+  /// 垃圾清理：**当前为模拟实现**，且明确不再返回伪造释放量。
+  ///
+  /// 原实现硬编码 `freedGB: 0.85`，会让累计成果看板凭空多出 0.85 GB。
+  /// 现改为如实说明「未接入真实清理」，释放量恒为 0。
+  Future<MaintenanceResult> _junkCleanup() async {
+    return const MaintenanceResult(
+      ok: false,
+      detail: '垃圾清理尚未接入真实删除能力（删除策略待定），本次未执行任何清理',
+    );
   }
 
   /// 真实内存整理：委托平台实现，失败时如实上报而不伪造释放量。
@@ -68,5 +70,17 @@ class MaintenanceExecutor {
       detail: result.message,
       freedGB: result.ok ? result.freedGB : 0,
     );
+  }
+
+  /// 真实自启巡检：只读统计自启动项数量。
+  Future<MaintenanceResult> _inspectStartup() async {
+    final StartupInspectionResult result = await StartupInspectionService.inspect();
+    return MaintenanceResult(ok: result.ok, detail: result.message);
+  }
+
+  /// 真实日志归档巡检：只读统计过期日志文件，不执行删除。
+  Future<MaintenanceResult> _archiveLogs() async {
+    final LogArchiveResult result = await LogArchiveService.scan();
+    return MaintenanceResult(ok: result.ok, detail: result.message);
   }
 }

@@ -50,13 +50,25 @@ class MemoryTrimService {
           message: '内存整理返回无法解析的结果：${_lastLine(out)}',
         );
       }
+      // 权限不足时 EmptyWorkingSet 会对每个进程都失败（典型为非管理员运行），
+      // 此时 before-after 差值接近 0。若不加这道校验，会把「一个都没回收成功」
+      // 报成 ok=true +「释放不足 0.01GB」，即把失败伪装成成功。
+      final int reclaimed = _reclaimedCount(out);
+      if (reclaimed == 0) {
+        return const MemoryTrimResult(
+          ok: false,
+          freedGB: 0,
+          message: '内存整理未能回收任何进程工作集'
+              '（通常因当前进程无足够权限，请以管理员身份重试）',
+        );
+      }
       final double freedGB = freedBytes / (1024 * 1024 * 1024);
       return MemoryTrimResult(
         ok: true,
         freedGB: freedGB,
         message: freedGB >= 0.01
-            ? '已回收工作集，释放 ${freedGB.toStringAsFixed(2)} GB'
-            : '已回收工作集，本次释放不足 0.01 GB（可用内存本就充裕）',
+            ? '已回收 $reclaimed 个进程工作集，释放 ${freedGB.toStringAsFixed(2)} GB'
+            : '已回收 $reclaimed 个进程工作集，本次释放不足 0.01 GB（可用内存本就充裕）',
       );
     } on TimeoutException {
       return const MemoryTrimResult(
@@ -76,7 +88,8 @@ class MemoryTrimService {
 
 /// PowerShell 脚本：声明 kernel32 P/Invoke 后回收目标进程工作集。
 ///
-/// - 输出约定：最后一行输出单个数字（释放的字节数），便于容忍编译告警等杂音；
+/// - 输出约定：**倒数第二行**输出成功回收的进程数，**最后一行**输出释放字节数
+///   （成功计数必须在字节数之前打印，否则会被 [_lastLine] 取走）；
 /// - `__SELF_PID__` 为占位符，由 [MemoryTrimService.trim] 替换为宿主进程 PID；
 /// - `$PID` / `$_.` 等 PowerShell 变量写在 Dart 原始字符串中，不会被 Dart 插值。
 const String _script = r'''
@@ -90,11 +103,14 @@ public static extern bool EmptyWorkingSet(IntPtr hProcess);
 $selfPid = __SELF_PID__
 $protected = @('System','Registry','Idle','smss','csrss','wininit','winlogon','services','lsass','svchost','dwm','ctfmon','fontdrvhost')
 $targets = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.WorkingSet64 -gt 1048576 -and $_.Id -ne $selfPid -and $_.Id -ne $PID -and ($protected -notcontains $_.ProcessName) } | Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 24
-if (-not $targets) { Write-Output '0'; exit 0 }
+if (-not $targets) { Write-Output '0'; Write-Output '0'; exit 0 }
 $before = 0
 foreach ($p in $targets) { $before += $p.WorkingSet64 }
+$reclaimed = 0
 foreach ($p in $targets) {
-  try { [SysMasterTrim.Kernel]::EmptyWorkingSet($p.Handle) | Out-Null } catch { }
+  try {
+    if ([SysMasterTrim.Kernel]::EmptyWorkingSet($p.Handle)) { $reclaimed++ }
+  } catch { }
 }
 $after = 0
 foreach ($p in $targets) {
@@ -105,15 +121,33 @@ foreach ($p in $targets) {
 }
 $freed = $before - $after
 if ($freed -lt 0) { $freed = 0 }
+Write-Output $reclaimed
 Write-Output $freed
 ''';
 
-/// 取输出中最后一行非空内容。
-/// Add-Type 编译 C# 时可能产生额外告警，而释放字节数约定在最后一行。
+/// 取输出中最后一行非空内容（释放字节数）。
+/// Add-Type 编译 C# 时可能产生额外告警，故按行取末尾非空项。
 String _lastLine(String out) {
-  final List<String> lines = out
-      .split(RegExp(r'\r?\n'))
-      .where((String line) => line.trim().isNotEmpty)
-      .toList();
+  final List<String> lines = _nonEmptyLines(out);
   return lines.isEmpty ? '' : lines.last.trim();
+}
+
+/// 取输出中倒数第二个非空内容（成功回收的进程数）。
+String _secondLastLine(String out) {
+  final List<String> lines = _nonEmptyLines(out);
+  return lines.length < 2 ? '' : lines[lines.length - 2].trim();
+}
+
+List<String> _nonEmptyLines(String out) => out
+    .split(RegExp(r'\r?\n'))
+    .where((String line) => line.trim().isNotEmpty)
+    .toList();
+
+/// 成功回收的进程数；无法解析时按 0 处理（保守：宁可报失败也不谎报成功）。
+int _reclaimedCount(String out) {
+  final int? n = int.tryParse(_secondLastLine(out));
+  if (n != null) return n;
+  // 兼容单行输出（旧版脚本）：此时只能依据字节数判断，>0 认为确有回收。
+  final double? bytes = double.tryParse(_lastLine(out));
+  return (bytes != null && bytes > 0) ? 1 : 0;
 }

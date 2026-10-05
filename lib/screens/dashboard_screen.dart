@@ -257,40 +257,59 @@ class DashboardScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 8,
-                            crossAxisSpacing: 6,
-                            mainAxisSpacing: 6,
-                            childAspectRatio: 1.1,
-                          ),
-                          itemCount: metric.cpuCoreUsages.length,
-                          itemBuilder: (context, index) {
-                            final usage = metric.cpuCoreUsages[index];
-                            final color = usage > 80
-                                ? AppTheme.dangerRose
-                                : (usage > 50 ? AppTheme.warningAmber : AppTheme.primaryLight);
-                            return Container(
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
+                        //核心格子列数随可用宽度自适应：窄视口下固定 8 列会把
+                        // 每格压到 20px 宽，格子高度随之不足，T18 的
+                        // RenderFlex overflowed 即由此而来。
+                        LayoutBuilder(
+                          builder: (context, cellConstraints) {
+                            final int columns = cellConstraints.maxWidth >= 420
+                                ? 8
+                                : (cellConstraints.maxWidth >= 280 ? 4 : 2);
+                            return GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: columns,
+                                crossAxisSpacing: 6,
+                                mainAxisSpacing: 6,
+                                childAspectRatio: 2.2,
                               ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'C${index + 1}',
-                                    style: TextStyle(fontSize: 9, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                              itemCount: metric.cpuCoreUsages.length,
+                              itemBuilder: (context, index) {
+                                final usage = metric.cpuCoreUsages[index];
+                                final color = usage > 80
+                                    ? AppTheme.dangerRose
+                                    : (usage > 50 ? AppTheme.warningAmber : AppTheme.primaryLight);
+                                return Container(
+                                  decoration: BoxDecoration(
+                                    color: color.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
                                   ),
-                                  Text(
-                                    '${usage.toInt()}%',
-                                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color, fontFamily: 'monospace'),
+                                  // FittedBox 保证「核名 + 负载」两行文字在极小格子里
+                                  // 等比缩小而不是溢出（T-18 修复）。
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(2),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            'C${index + 1}',
+                                            style: TextStyle(fontSize: 9, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                                          ),
+                                          Text(
+                                            '${usage.toInt()}%',
+                                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color, fontFamily: 'monospace'),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ],
-                              ),
+                                );
+                              },
                             );
                           },
                         ),

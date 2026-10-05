@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/system_models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fluent_widgets.dart';
@@ -36,11 +37,37 @@ class _LogsScreenState extends State<LogsScreen> {
     }).toList();
   }
 
+  /// 当前已生成的报告正文（供「复制」按钮取用）。
+  String? _lastReport;
+
+  /// 真实写入系统剪贴板。
+  ///
+  /// 修复前此按钮只弹 SnackBar 宣称「已成功复制」却从未调用 Clipboard，
+  /// 属于对用户的虚假成功提示——用户粘出来的是旧内容。
+  Future<void> _copyReport(String report) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    try {
+      await Clipboard.setData(ClipboardData(text: report));
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('诊断报告已复制到剪贴板（${report.length} 字符）'),
+          backgroundColor: isDark ? AppTheme.successGreen : null,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('复制失败：$e'), backgroundColor: AppTheme.dangerRose),
+      );
+    }
+  }
+
   void _exportReport() {
     final buffer = StringBuffer();
     buffer.writeln('# SysMaster-Pro 系统维护与健康诊断报告');
     buffer.writeln('生成时间: ${DateTime.now().toIso8601String()}');
-    buffer.writeln('操作系统: Windows 11 Pro 23H2 (x64)');
     buffer.writeln('日志总条数: ${widget.logs.length}');
     buffer.writeln('\n## 操作与审计流水记录\n');
 
@@ -49,6 +76,7 @@ class _LogsScreenState extends State<LogsScreen> {
     }
 
     final reportStr = buffer.toString();
+    setState(() => _lastReport = reportStr);
 
     showDialog(
       context: context,
@@ -89,10 +117,10 @@ class _LogsScreenState extends State<LogsScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('关闭')),
           ElevatedButton.icon(
             onPressed: () {
+              final report = _lastReport;
+              if (report == null) return;
               Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('诊断报告已成功复制到剪贴板！')),
-              );
+              _copyReport(report);
             },
             icon: const Icon(Icons.copy, size: 14),
             label: const Text('一键复制报告'),

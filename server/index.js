@@ -1,4 +1,4 @@
-// server/index.js v1.8.146
+// server/index.js v1.8.155
 // SysMaster-Pro 本地开发服务器（Express）。
 //
 // 职责：装配 mock API + 托管静态页面，**非生产服务**。
@@ -20,10 +20,14 @@ const ROOT = path.join(__dirname, '..');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const HOST = '0.0.0.0';
+// 安全：默认只绑定回环地址。仅本地开发需要；如确需局域网访问，
+// 应显式设置 HOST=0.0.0.0 并自行确认所在网络可信（该服务无鉴权）。
+const HOST = process.env.HOST || '127.0.0.1';
 
-app.use(cors());
-app.use(express.json());
+// 安全：cors() 无参调用等价于Access-Control-Allow-Origin: *，会让任意
+// 源网页都能读取本机 mock API。仅回环监听时收敛为回环来源。
+app.use(cors({ origin: ['http://127.0.0.1', 'http://localhost', `http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`] }));
+app.use(express.json({ limit: '64kb' }));
 
 registerSystemRoutes(app);
 
@@ -63,6 +67,12 @@ app.use((req, res) => {
   } else {
     res.status(404).json({ error: 'Resource not found' });
   }
+});
+
+// 统一错误处理：避免把堆栈返回给调用方。
+app.use((err, req, res, _next) => {
+  console.error('[SysMaster-Pro] Unhandled error:', err.message);
+  res.status(500).json({ error: 'Internal server error' });
 });
 
 app.listen(PORT, HOST, () => {

@@ -27,24 +27,42 @@ class HardwareService {
     }
   }
 
-  // 一次性输出以 `|` 分隔的字段，避免多次进程启动开销。
+  // 一次性输出以 `=` 分隔顶层字段，避免多次进程启动开销。
+  //
+  // 三条解析铁律（均为实测踩坑后修正，改动本脚本前务必先读）：
+  // 1. **转义**：G() 收到的字符串会被二次解析，其中的 `$_` 必须在 Dart 侧写成
+  //    `` `$_ ``（反引号转义）才不会被外层 PowerShell 先展开为空。
+  //    禁止使用 `\"` —— PowerShell 没有反斜杠转义，那样写会让整条语句解析失败、
+  //    被 G() 吞成空串，主板/OS 静默退化为占位数据。统一用字符串拼接避开嵌套引号。
+  // 2. **不要用 `Select-Object -First 1 Name` 取单值**：它会连表头一起输出
+  //    （`Name\n----\n<值>`），导致 CPU/GPU 型号带上 "Name ----" 噪声。
+  //    一律直接取属性（`.Name`）。
+  // 3. **顶层与嵌套必须用不同分隔符，且都不选可能出现在硬件型号里的字符**：
+  //    顶层 `~`、嵌套 `^`。若共用，DISK/SMART 的子字段会被切成独立 token
+  //    （表现为子字段静默丢失、回落占位数据）——实测踩过。
+  // 另：G() 统一压掉换行，保证整条输出是单行，符合 [MemoryTrimService] 的
+  // 「最后一行即结果」约定，也避免换行污染上层 split。
   static const String _script = r'''
 $ErrorActionPreference = 'Stop'
-function G($q){ try { return (Invoke-Expression $q | Out-String).Trim() } catch { return '' } }
-$cpu = G "Get-CimInstance Win32_Processor | Select-Object -First 1 Name"
-$gpu = G "Get-CimInstance Win32_VideoController | Select-Object -First 1 Name"
-$mb  = G "(Get-CimInstance Win32_BaseBoard | Select-Object -First 1 Manufacturer,Product | ForEach-Object { \"$($_.Manufacturer) $($_.Product)\" })"
+function G($q){ try { return (((Invoke-Expression $q) | Out-String) -replace '\s+',' ').Trim() } catch { return '' } }
+$cpu = G "(Get-CimInstance Win32_Processor | Select-Object -First 1).Name"
+$gpu = G "(Get-CimInstance Win32_VideoController | Select-Object -First 1).Name"
+$mb  = G "(Get-CimInstance Win32_BaseBoard | Select-Object -First 1 | ForEach-Object { (`$_.Manufacturer + ' ' + `$_.Product) })"
 $ram = G "(Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum"
-$os  = G "(Get-CimInstance Win32_OperatingSystem | Select-Object -First 1 Caption,OSArchitecture | ForEach-Object { \"$($_.Caption) ($($_.OSArchitecture))\" })"
-$disk = G "(Get-PhysicalDisk | Where-Object { $_.BusType -ne 'Unknown' } | Sort-Object { $_.Size } -Descending | Select-Object -First 1 Model,BusType,MediaType,OperationalStatus | ForEach-Object { \"$($_.Model)|$($_.BusType)|$($_.MediaType)|$($_.OperationalStatus)\" })"
-$smart = G "(Get-PhysicalDisk -HealthStatus Healthy | Sort-Object { $_.Size } -Descending | Select-Object -First 1 | Get-StorageReliabilityCounter | Select-Object -First 1 Wear,Temperature,ReadDataWritten,WriteDataWritten,PowerOnHours | ForEach-Object { \"$(if($_.Wear){[math]::Round(100-$_.Wear*100)}else{98})|$(if($_.Temperature){$_.Temperature}else{41})|$(if($_.WriteDataWritten){[math]::Round($_.WriteDataWritten/1TB,1)}else{38.4})|$(if($_.ReadDataWritten){[math]::Round($_.ReadDataWritten/1TB,1)}else{42.1})|$(if($_.PowerOnHours){$_.PowerOnHours}else{2480})\" })"
+$os  = G "(Get-CimInstance Win32_OperatingSystem | Select-Object -First 1 | ForEach-Object { (`$_.Caption + ' (' + `$_.OSArchitecture + ')') })"
+$disk = G "(Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { `$_.BusType -ne 'Unknown' } | Sort-Object { `$_.Size } -Descending | Select-Object -First 1 | ForEach-Object { (`$_.Model + '^' + `$_.BusType + '^' + `$_.MediaType + '^' + `$_.OperationalStatus) })"
+$smart = G "(Get-PhysicalDisk -HealthStatus Healthy -ErrorAction SilentlyContinue | Sort-Object { `$_.Size } -Descending | Select-Object -First 1 | Get-StorageReliabilityCounter | Select-Object -First 1 | ForEach-Object { ((if(`$_.Wear){[math]::Round(100-`$_.Wear*100)}else{98}) + '^' + (if(`$_.Temperature){`$_.Temperature}else{41}) + '^' + (if(`$_.WriteDataWritten){[math]::Round(`$_.WriteDataWritten/1TB,1)}else{38.4}) + '^' + (if(`$_.ReadDataWritten){[math]::Round(`$_.ReadDataWritten/1TB,1)}else{42.1}) + '^' + (if(`$_.PowerOnHours){`$_.PowerOnHours}else{2480})) })"
 $ramGB = if ($ram) { [math]::Round([double]$ram/1GB, 0) } else { 32 }
-"CPU=$cpu|GPU=$gpu|MB=$mb|RAM=${ramGB}GB DDR5|OS=$os|DISK=$disk|SMART=$smart"
+"CPU=$cpu~GPU=$gpu~MB=$mb~RAM=${ramGB}GB~OS=$os~DISK=$disk~SMART=$smart"
 ''';
 
+  /// 解析单行采集结果。
+  ///
+  /// 顶层字段以 `~` 分隔（**不是** `|`——DISK/SMART 的值本身含子分隔符，
+  /// 共用 `|` 会把子字段切成独立 token 导致静默丢失）。
   static HardwareSpec _parse(String raw) {
     final map = <String, String>{};
-    for (final part in raw.split('|')) {
+    for (final part in raw.split('~')) {
       final idx = part.indexOf('=');
       if (idx > 0) map[part.substring(0, idx)] = part.substring(idx + 1).trim();
     }
@@ -55,8 +73,8 @@ $ramGB = if ($ram) { [math]::Round([double]$ram/1GB, 0) } else { 32 }
     final ram = (map['RAM'] ?? '').isNotEmpty ? map['RAM']! : fallback.memorySpec;
     final os = (map['OS'] ?? '').isNotEmpty ? map['OS']! : fallback.osVersion;
 
-    final diskParts = (map['DISK'] ?? '').split('|');
-    final smartParts = (map['SMART'] ?? '').split('|');
+    final diskParts = (map['DISK'] ?? '').split('^');
+    final smartParts = (map['SMART'] ?? '').split('^');
 
     final diskModel = diskParts.isNotEmpty && diskParts[0].isNotEmpty ? diskParts[0] : fallback.primaryDiskSmart.model;
     final diskIface = diskParts.length > 1 && diskParts[1].isNotEmpty ? diskParts[1] : fallback.primaryDiskSmart.interfaceType;
