@@ -1,8 +1,8 @@
 # 项目架构规范
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-20
+**文档版本**: 1.8.153
+**更新日期**: 2026-10-05
 **作者**: Sut
-**对应应用版本**: 1.8.89
+**对应应用版本**: 1.8.153
 
 ## 1. 项目概述
 SysMaster-Pro 是基于 Flutter 开发的、**仅适用于 Windows 平台（Windows 10/11，64 位）**的系统性能优化工具，提供系统资源监控（CPU、内存、磁盘、网络）与系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等）功能，注重单元测试和代码质量。已完成从 Python/Node.js 到纯 Dart/Flutter 技术栈的转换。
@@ -17,19 +17,18 @@ SysMaster-Pro 是基于 Flutter 开发的、**仅适用于 Windows 平台（Wind
 │  ├─ main.dart  # 应用入口
 │  ├─ l10n/      # 国际化资源
 │  ├─ models/    # 数据模型
-│  ├─ modules/   # 功能模块
-│  ├─ providers/ # 状态管理
-│  ├─ screens/   # 完整页面
-│  ├─ services/  # 服务层（file/memory/network/storage/system）
+│  ├─ screens/   # 完整页面（原 modules 的 UI 已并入）
+│  ├─ services/  # 业务逻辑服务（file/memory/network/storage/system）
 │  ├─ theme/     # 主题与设计令牌
 │  ├─ utils/     # 工具类（命令执行、安全校验等）
 │  └─ widgets/   # 通用组件
 └─ web/          # Web 平台工程
 ```
 
+> ⚠️ **勘误（2026-10-05）**：上表已反映 2026-10-01 重构后的当前结构。**`lib/modules/` 与 `lib/providers/` 目录已移除**，原模块逻辑下沉至 `lib/screens/`（页面 UI）与 `lib/services/`（业务逻辑），`SettingsProvider` 等状态管理亦并入对应层。下文 §3.2 表格路径为重构前记录，仅供历史参考，当前精确路径以代码为准。
+
 ### 2.2 目录使用规则
 - **assets/**: 只存放静态资源（当前为字体文件）
-- **lib/modules/**: 核心功能模块独立封装，每个模块对应一个功能域
 - **lib/models/**: 数据模型定义，与功能模块对应
 - **lib/services/**: 业务逻辑服务，处理复杂业务流程（按 file/memory/network/storage/system 子域划分）- **lib/screens/**: 完整页面实现，包含多个组件- **lib/widgets/**: 可复用的 UI 组件
 - **lib/utils/**: 工具函数和辅助类（如 command_executor、path 安全校验）- **lib/theme/**: 设计令牌（SysMasterTokens）与主题
@@ -52,7 +51,8 @@ SysMaster-Pro 是基于 Flutter 开发的、**仅适用于 Windows 平台（Wind
 | C 盘清理模块| 扫描并清理 C 盘垃圾（移入回收站） | lib/services/file/c_drive_cleaner_service.dart |
 | 提权代理模块 | 最小权限架构：标准用户主程序经独立 requireAdministrator 代理执行高权限动作 | windows/elevated_helper/（C++ 代理）、lib/services/elevated/elevated_channel.dart（Dart 通道） |
 
-> 注：应用设置通过 `SettingsProvider`（`lib/providers/settings_provider.dart`） `app_settings.dart` 模型管理，无独立 settings_manager 模块）
+> ⚠️ **勘误（2026-10-05）**：上表 `lib/modules/*.dart` 与 `lib/providers/settings_provider.dart` 路径为 2026-10-01 重构前记录，相关目录已移除；当前模块逻辑位于 `lib/screens/`（页面）与 `lib/services/`（业务逻辑）。精确路径以代码为准。
+> 注：应用设置经 `app_settings.dart` 模型 + 对应状态管理层管理，无独立 settings_manager 模块）
 ## 4. 架构模式
 ### 4.1 模块-服务-模型架构
 ```

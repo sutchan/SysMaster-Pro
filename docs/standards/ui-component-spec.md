@@ -1,8 +1,8 @@
 # UI 组件设计规范
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-19
+**文档版本**: 1.8.153
+**更新日期**: 2026-10-05
 **作者**: Sut
-**对应应用版本**: 1.8.89
+**对应应用版本**: 1.8.153
 
 ## 1. 概述
 
@@ -21,24 +21,24 @@
 
 ```
 lib/widgets/
-├── card_widget.dart      # 卡片组件
-├── chart_widget.dart     # 图表组件
-├── custom_app_bar.dart   # 自定义应用栏
-├── main_layout.dart      # 主布局组件
-├── side_navigation.dart  # 侧边导航组件
-└── ...
+├── fluent_widgets.dart    # Fluent 风格通用组件集合（统一导出）
+├── glass_card.dart        # 玻璃拟态卡片
+├── health_score_dial.dart # 健康评分仪表盘
+├── metric_card.dart       # 指标卡片
+├── sparkline.dart         # 迷你走势图（MiniSparklinePainter）
+└── status_badge.dart      # 状态徽标
 ```
 
 ## 3. 组件命名规范
 
 ### 3.1 文件命名
 
-- 使用小驼峰命名法：`card_widget.dart`
-- 以 `_widget.dart` 结尾
+- 使用小驼峰命名法：`glass_card.dart`
+- 以语义化后缀结尾（如 `_card` / `_badge` / `_dial`），不再强制 `_widget.dart`
 
 ### 3.2 类命名
-- 使用大驼峰命名法：`CardWidget`
-- 以 `Widget` 结尾
+- 使用大驼峰命名法：`GlassCard`
+- 以语义化后缀结尾（如 `Card` / `Badge` / `Dial`），不再强制 `Widget`
 
 ### 3.3 组件属性命名
 - 使用小驼峰命名法

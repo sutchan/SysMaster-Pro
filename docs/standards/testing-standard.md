@@ -1,25 +1,28 @@
 # 测试规范
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-19
+**文档版本**: 1.8.153
+**更新日期**: 2026-10-05
 **作者**: Sut
-**对应应用版本**: 1.8.89
+**对应应用版本**: 1.8.153
 
 ## 1. 测试目标
 - 确保代码质量，减少 bug
 - 提高代码覆盖率，确保核心功能被测试- 支持持续集成，确保代码变更不会破坏现有功能- 提供文档，说明功能的预期行为
 
 ## 2. 测试分类
-### 2.1 单元测试
-- **测试对象**: 单个函数、类或模块- **测试范围**: 隔离测试，不依赖外部系统
-- **测试文件位置**: `test/modules/`
-- **命名规范**: 测试文件以`_test.dart` 结尾
-- **示例**: `test/modules/memory_cleaner_test.dart`
 
-### 2.2 集成测试
-- **测试对象**: 多个模块之间的交互- **测试范围**: 模块间的协作关系
-- **测试文件位置**: `test/integration/` 和 `test/integration_test.dart`
+> ⚠️ **勘误（2026-10-05）**：当前测试目录为 `test/services/`（业务逻辑单测）与 `test/widgets/`（组件 Widget 测试），`test/modules/`、`test/integration/`、`test/functional/` 子目录已不存在。T-14（v1.8.151）补齐 `MaintenanceExecutor` / `IdleTriggerService` 单测；T-15（v1.8.152）补齐组件 Widget 测试。
+
+### 2.1 单元测试
+- **测试对象**: 单个函数、类或服务- **测试范围**: 隔离测试，不依赖外部系统
+- **测试文件位置**: `test/services/`
 - **命名规范**: 测试文件以`_test.dart` 结尾
-- **示例**: `test/integration_test.dart`
+- **示例**: `test/services/maintenance_executor_test.dart`（T-14，v1.8.151）
+
+### 2.2 集成/组件测试
+- **测试对象**: 多个组件交互或组件渲染契约- **测试范围**: 组件层协作与边界取值
+- **测试文件位置**: `test/widgets/` 与 `test/widget_test.dart`
+- **命名规范**: 测试文件以`_test.dart` 结尾
+- **示例**: `test/widgets/component_widget_test.dart`（T-15，v1.8.152）
 
 ### 2.3 功能测试
 - **测试对象**: 完整功能流程

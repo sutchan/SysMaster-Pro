@@ -1,9 +1,9 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.138
-**更新日期**: 2026-10-01
+**文档版本**: 1.8.153
+**更新日期**: 2026-10-05
 **作者**: Sut
-**对应应用版本**: 1.8.138
+**对应应用版本**: 1.8.153
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
@@ -148,16 +148,21 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 ### 2.10 规范文档（docs/standards/）
 
-全局编码、设计、国际化、测试与错误处理规范集中收纳于此目录，正文一律中文、文件名英文。
+全局编码、架构、设计、国际化、测试与错误处理规范集中收纳于此目录，正文一律中文、文件名英文。各规范职责/约束/更新流程见 **[规范总览 README](standards/README.md)**。
 
 | 文档 | 说明 |
 |------|------|
-| [UI 组件设计规范](standards/ui-component-spec.md) | UI 组件规范 |
+| [规范总览（地图）](standards/README.md) | 10 项规范的职责/约束/更新流程地图 + 文档维护总流程 |
+| [项目架构规范](standards/architecture-spec.md) | 架构分层与目录边界 |
+| [模块详细设计规范](standards/module-design-spec.md) | 各功能模块设计契约（重构前记录，附勘误） |
+| [目录结构优化方案](standards/directory-structure.md) | 目录结构提案（已执行，留痕） |
+| [文档格式规范](standards/doc-format.md) | Markdown 格式与元信息 |
 | [命名与代码风格规范](standards/naming-conventions.md) | 命名与风格约定 |
-| [测试规范](standards/testing-standard.md) | 测试规范 |
-| [国际化(L10n)规范](standards/l10n-standard.md) | 国际化规范 |
+| [测试规范](standards/testing-standard.md) | 测试分类、位置、命名 |
+| [国际化(L10n)规范](standards/l10n-standard.md) | 国际化规范（当前未接入） |
 | [数据模型与状态管理规范](standards/state-management.md) | 数据与状态管理 |
 | [错误处理与日志规范](standards/error-handling.md) | 错误与日志规范 |
+| [UI 组件设计规范](standards/ui-component-spec.md) | UI 组件层次与目录 |
 | [代码审查速查清单](code_review/checklist.md) | 代码审查要点（配合 standard.md/process.md） |
 
 ---
