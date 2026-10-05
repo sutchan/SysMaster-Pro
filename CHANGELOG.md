@@ -2,6 +2,20 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.154] - 2026-10-05
+
+### 重构 (refactor)
+- **拆分 `lib/main.dart` God object（1072→约 880 行）**：将纯 UI 外壳、种子数据、共享格式化函数抽离为独立模块，业务逻辑 handler 暂留 Shell 以确保行为不变、`flutter test` 全绿：
+  - 新增 `lib/utils/format.dart`（`formatTimestamp`，消除原 `_formatIdleStamp` 与内联时间戳拼接两处重复）
+  - 新增 `lib/mock/seed_data.dart`（`buildSeedData()`，集中原散落于 `_initData` 的演示数据，作为单一来源）
+  - 新增 `lib/ui/` 四个组件：`app_top_bar.dart`、`app_sidebar.dart`、`command_palette.dart`、`quick_optimize_dialog.dart`；导航项定义抽至 `lib/ui/nav_items.dart`
+  - `main.dart` 改为组合这些组件，顶栏版本标签移至 `AppTopBar(appVersion:)` 调用参数
+- 删除空目录 `lib/l10n/`（l10n 此前已整体移除）
+- 版本一致性门禁 `scripts/check_version_consistency.mjs` 的「主界面版本标签」检查项由 `Text('v…')` 改为匹配 `appVersion: 'v…'`（随版本标签迁址同步）
+
+### 测试 (test)
+- `flutter analyze lib` 无问题；`flutter test` 30 用例全绿（本次重构未引入行为变更）
+
 ## [1.8.153] - 2026-10-04
 
 ### 功能 (feat)

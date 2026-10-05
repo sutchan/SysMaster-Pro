@@ -40,7 +40,7 @@ const CHECKS = [
   ['README 页脚', 'README.md', /\*\*版本\*\*:\s*v([\d.]+)/],
   ['CHANGELOG 顶部版本', 'CHANGELOG.md', /^##\s*\[([\d.]+)\]/m, true],
   ['关于页 _appVersion', 'lib/screens/about_screen.dart', /_appVersion\s*=\s*'([\d.]+)'/],
-  ['主界面版本标签', 'lib/main.dart', /Text\('v([\d.]+)'/],
+  ['主界面版本标签', 'lib/main.dart', /appVersion:\s*'v([\d.]+)'/],
   ['原型 APP_VERSION', 'prototype/js/app.js', /APP_VERSION\s*=\s*'([\d.]+)'/],
   ['原型页标题/徽章/页脚', 'prototype/prototype.html', /v(\d+\.\d+\.\d+)/],
   ['线框图版本徽章', 'prototype/wireframes.html', /v(\d+\.\d+\.\d+)/],
