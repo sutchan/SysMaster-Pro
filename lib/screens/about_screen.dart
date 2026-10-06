@@ -5,7 +5,7 @@ import '../widgets/fluent_widgets.dart';
 import '../services/hardware_service.dart';
 
 class AboutScreen extends StatefulWidget {
-  static const String _appVersion = '1.8.154';
+  static const String _appVersion = '1.8.155';
 
   const AboutScreen({super.key});
 

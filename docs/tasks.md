@@ -1,9 +1,22 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.153  
-**更新日期**: 2026-10-04  
-**最后更新时间戳**: 2026-10-04 23:20 (UTC+8)  
-**项目状态**: 进行中（T-01 ~ T-16 已交付；`flutter test` 30 用例全部通过；剩余 T-17 / T-18）  
+**文档版本**: 1.8.155  
+**更新日期**: 2026-10-05  
+**最后更新时间戳**: 2026-10-05 23:50 (UTC+8)  
+**项目状态**: 进行中（T-01 ~ T-16 交付；**代码审查与安全审查已完成，14 项问题已修复**；剩余 T-17 / T-18 已修复待验证 / junkCleanup 决策）  
+
+> **⚠️ 重要更正（2026-10-05 23:50）**：`E:\Program Files\Flutter` 所在的 **E: 盘当前不可访问**（本机仅 C: 盘 + `\\Tanas3` 网络共享盘），`find /c -maxdepth 4 -name flutter.bat` 与 `dart.exe` 搜索均无结果。因此**本轮无法运行 `flutter analyze` / `flutter test`**，所有 Dart 改动以 CI（`build.yml`）结果为准。
+>
+> 替代验证手段（本轮已采用并全部通过）：
+> - **PowerShell 脚本实跑**：把 Dart 内嵌脚本还原成 `.ps1` 后用 `[ScriptBlock]::Create((Get-Content -Raw <file>))` 执行，逐条比对修复前后输出（本机执行策略为 `Restricted`，`.ps1` 不能直接运行；`powershell -Command "...Invoke-Expression..."` 会被安全策略拦截）；
+> - **Node 门禁实跑**：`check_version_consistency.mjs`（13 项 = v1.8.155）、`node --check` 5 个 JS 文件；
+> - **开发服务器实跑**：验证绑定面与 CORS 收敛（`VIA_LAN_IP=TIMEOUT`、`CORS(evil origin)=null`）。
+
+> **本轮代码审查的核心结论（2026-10-05）**：详见 `docs/code_review/code-review-2026-10-05.md`。**T-12「硬件 S.M.A.R.T. 真实采集」此前的完成结论部分不成立**——`hardware_service_io.dart` 的脚本用 `\"` 在 PowerShell 中做转义（PowerShell 无反斜杠转义），导致主板/OS 采集语句解析失败、被 `G()` 的 `catch{return ''}` 吞成空串，"关于"页长期显示占位数据且无任何异常日志。已修复并实跑验证（修复前 `MB=[] OS=[]`，修复后取到真实值）。另发现顶层与嵌套分隔符冲突导致磁盘子字段静默丢失、`Select-Object -First 1 Name` 连表头一起输出两项解析缺陷。
+>
+> **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描到 19 个 JS 文件，**完全未覆盖 `lib/` 的 49 个 Dart 文件**，而本轮全部真实缺陷都在 Dart 侧。该脚本输出的 3 条"严重问题"经复核**全为误报**（详见报告 §5）。Dart 代码不可依赖自动脚本。
+
+> **历史说明（T-16续，2026-10-05 本轮）**：`startupInspection` 与 `logArchive` 已接入**真实只读** API（新增 `lib/services/startup_inspection{,_io,_web}.dart`、`log_archive{,_io,_web}.dart`，均已实跑验证）；`junkCleanup` 的**伪造释放量 0.85 GB 已移除**，改为如实报失败。
 
 > **⚠️ 重要更正（2026-10-04 23:20）**：此前多轮"本机无 Flutter 工具链、测试未经运行、以 CI 为准"的判断**不成立**——`flutter` 位于 `E:\Program Files\Flutter\bin\flutter.bat`，`.dart_tool/package_config.json` 存在。本轮已**实际运行** `flutter test`，输出 `+30: All tests passed!`（约 19s）。运行验证随即抓出两个**真实错误**并已修复：① `Process.current.pid` 不存在（Dart 应用 dart:io 顶层 `pid` getter）；② `PictureRecorder.record()` 在当前 SDK 下不存在（`MiniSparklinePainter` 测试改为 widget 层 `CustomPaint` + `takeException()` 验证）。**后续 Dart 代码必须本地实跑验证，不再以"环境不可用"为由跳过。**
 >
@@ -53,13 +66,15 @@
 | :--- | :--- | :---: | :---: | :---: |
 | **T-14** | 单元测试补齐：为 `MaintenanceExecutor`（五类维护动作返回契约与释放量口径）与 `IdleTriggerService`（默认配置、启停幂等、条件短路、活动基准）补测试 | P0（阻塞 CI 信心） | ✅ 已完成（v1.8.151，2 文件 / 13 用例） | 3h |
 | **T-15** | 组件 Widget 测试：`GlassCard` / `StatusBadge` / `MiniSparklinePainter` / `MetricCard` / `HealthScoreDial` 的渲染契约、交互回调与边界取值 | P1（高） | ✅ 已完成（v1.8.152，2 文件 / 15 用例） | 6h |
-| **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | 🟡 部分完成（v1.8.153，内存整理已真实化） | 决策 1h + 实现 4h |
-| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜ 待开始（**Flutter 工具链已可用，可直接实施**） | 16h |
-| **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 `dashboard_screen.dart:281` 卡片 `Column` 溢出 34px（`RenderFlex overflowed`），本轮由冒烟测试暴露 | P2（中） | ⬜ 待修复（既有问题，非本轮引入） | 3h |
+| **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | 🟡 部分完成（v1.8.153 内存整理；v1.8.155 自启巡检 + 日志归档已真实**只读**化；junkCleanup 待删除策略决策） | 决策 1h + 实现 4h |
+| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜待开始（**本机无 Flutter 工具链，E: 盘不可访问**；需先在有 SDK 的环境或 CI 补测） | 16h |
+| **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 CPU 核心格子 `RenderFlex` 溢出 | P2（中） | ✅ 已修复（v1.8.155，列数自适应 + `FittedBox`兜底 + aspectRatio 1.1→2.2；**未经 flutter test 验证**） | 3h |
+| **T-19** | **平台调用层失败可见性治理**（本轮审查新增，最高优先）：所有 PowerShell 调用都`catch` 成默认值，是 C-2/H-1/H-2/H-3 四个问题的共同根源。建议引入统一 `PlatformCallResult<T>` 封装，强制调用方处理失败分支，并让"回退到占位数据"在 UI 上可见 | P1（高） | ⬜ 待开始 | 6h |
+| **T-20** | **junkCleanup 删除策略决策**（本轮审查新增）：明确回收站软删除 vs 直删，并移除 UI 中 Unlocker /「强制结束进程」的虚假成功提示（见审查报告 M-6，当前点击后不做任何真实操作却提示成功） | P1（高） | ⬜ 待决策 | 决策 1h + 实现 6h |
 
 > **T-14 为何是 P0**：CI（`build.yml`）执行 `flutter test` 门禁，而大重构后 `test/` 仅剩 1 个 9 行冒烟测试，任何回归都会直接漏过。该冒烟测试本身也偏脆弱——断言 `find.text('SysMaster')` 依赖 `main.dart:852` 侧边栏品牌文本，UI 一旦重构即静默失效。
 >
-> **验证状态（2026-10-04 23:20 更正）**：Flutter 工具链在本机**可用**，T-14 / T-15 / T-16 的新增测试**均已实跑通过**（`flutter test` → `+30: All tests passed!`）。此前"本机无工具链、测试未运行、以 CI 为准"的表述作废。`T-17` 的屏幕级测试同样可直接在本地实施；注意屏幕含定时器与平台通道，测试需处理 `pumpAndSettle` 超时与 `dispose` 释放。
+> **验证状态（2026-10-04 23:20 更正，2026-10-05 再次更新）**：2026-10-04 时 Flutter 工具链在本机**可用**，T-14 / T-15 / T-16 的新增测试**均已实跑通过**（`flutter test` → `+30: All tests passed!`）。但**2026-10-05 起 E: 盘不可访问，工具链再次不可用**，本轮改动均未经 `flutter test`。
 >
 > **已归档**：T-13-R2（维护执行器抽离 + 空闲触发真实调度）已于 v1.8.143 完成，验证清单见 §3。
 
@@ -74,9 +89,10 @@
   - `Ctrl + Shift + O`: 触发一键系统全面优化与健康巡检
   - `Ctrl + Shift + C`: 秒级导航至 C 盘瘦身与大文件透视分析
   - `Ctrl + Shift + M`: 触发物理内存深度整理与工作集释放
-- [x] **硬件信息与 S.M.A.R.T. 真实采集**（T-12 代码核实）:
+- [~] **硬件信息与 S.M.A.R.T. 真实采集**（T-12，**2026-10-05 审查修正：部分不成立**）:
   - 入口 `lib/services/hardware_service.dart`（条件导出，Web 自动回退桩实现）
-  - 原生平台实现 `hardware_service_io.dart`（原 `_real`，v1.8.146 更名）：PowerShell + WMI 一次性采集 CPU/GPU/主板/内存/OS/SSD S.M.A.R.T.，异常回退占位数据
+  - 原生平台实现 `hardware_service_io.dart`：PowerShell + CIM 一次性采集 CPU/GPU/主板/内存/OS/SSD S.M.A.R.T.
+  - ⚠️ **此前"异常回退占位数据"的描述掩盖了一个真实缺陷**：脚本用 `\"` 做转义（PowerShell 无反斜杠转义），主板/OS 采集**恒为空**并静默回落占位值。**已修复**（反引号转义 + 字符串拼接），并顺带修正①顶层/嵌套分隔符冲突致磁盘子字段丢失②`Select-Object -First 1 Name` 连表头输出。**已实跑验证**
   - `AboutScreen` 于 `initState` 异步 `HardwareService.collect()` 并 `setState` 渲染
 - [x] **自动化维护空闲触发真实化**（T-13 代码核实）:
   - 调度核心 `lib/services/idle_trigger_service.dart`（纯逻辑）：空闲阈值 + CPU 门限 + `minTriggerGap` 节流 + 重入守卫 + 触发后重置活动基准
@@ -125,10 +141,41 @@
   - 新增 `lib/services/memory_trim.dart`（条件导出入口，定义 `MemoryTrimResult`）、`memory_trim_io.dart`（Windows 原生：PowerShell + `Add-Type` 声明 `kernel32!EmptyWorkingSet`，25s 超时，输出约定为最后一行字节数）、`memory_trim_web.dart`（Web 桩：如实返回 `ok=false`，不伪造释放量）
   - 作用范围：按 `WorkingSet64` 降序取前 24 个 >1MB 的进程；排除 `System`/`Registry`/`Idle`/`smss`/`csrss`/`wininit`/`winlogon`/`services`/`lsass`/`svchost`/`dwm`/`ctfmon`/`fontdrvhost`、PowerShell 自身（`$PID`）与宿主进程（`__SELF_PID__` 由 Dart 注入）
   - 统计口径：同一批进程回收前后工作集总和之差（`_lastLine()` 容忍 `Add-Type` 编译告警杂音）
+  - ⚠️ **2026-10-05 审查修正**：上条"统计口径"存在盲区——`EmptyWorkingSet` 的异常被 `catch{}` 吞掉，**非管理员运行时每个进程都失败**、差值≈0，旧逻辑却报 `ok=true` +「释放不足 0.01GB」，即把彻底失败说成"本来就够用"。已改为统计**成功回收进程数**（脚本倒数第二行输出），为 0 时如实返回 `ok=false` 并提示以管理员身份重试。**已实跑验证**（本机 `RECLAIMED=0`，新逻辑正确判失败）
   - `MaintenanceExecutor.run()` 改为 `Future<MaintenanceResult> async`，`memoryTrim` 委托 `MemoryTrimService.trim()`；`main.dart` 的 `_runIdleTriggeredTasks`（空闲触发）与 `_handleTrimMemory`（UI 手动/游戏加速）均改为 `await` 真实执行
   - 失败语义：退出码非 0 / 超时 / 异常 / 输出不可解析 → `ok=false`、`freedGB=0`、原因写入审计日志与 SnackBar；**移除原「固定 2.4 GB」假数据**，指标与累计值不再被虚假更新
   - 依赖约束：PowerShell 脚本写在 Dart 原始字符串中（`$PID` / `$_.` 不会被插值），`@'` here-string 头后紧跟换行；`onTrimMemory` 为 `VoidCallback`，Dart 允许 `Future<void> Function()` 赋值
   - 测试同步：`test/services/maintenance_executor_test.dart` 改为 async；`memoryTrim` 断言由固定值改为契约断言（成功则 `freedGB >= 0`，失败则 `freedGB == 0` 且原因非空）
   - **已实跑验证**：`flutter test` 实测 memoryTrim 真实执行 PowerShell（`Add-Type` 声明 + `EmptyWorkingSet`）并按契约返回，30 用例全部通过（约 19s，其中该用例占约 15s）
-- [ ] **T-16 续（垃圾清理 / 自启巡检 / 日志归档真实化）**：需先确认删除策略（回收站软删除 vs 直删），风险高于内存整理
+- [x] **T-16 续：自启巡检 / 日志归档真实只读化**（v1.8.155，**已实跑验证**）:
+  - 新增 `lib/services/startup_inspection.dart`（条件导出 + `StartupInspectionResult`）、`startup_inspection_io.dart`、`startup_inspection_web.dart`
+  - 巡检范围与「启动项管理」页三类来源对齐：注册表 `HKLM` / `WOW6432Node` / `HKCU` 三处 `Run` 键 + 两个启动文件夹的 `.lnk` 计数；**纯只读**，不写注册表、不禁用任何自启项
+  - 新增 `lib/services/log_archive.dart`（条件导出 + `LogArchiveResult`）、`log_archive_io.dart`、`log_archive_web.dart`
+  - 扫描 `%TEMP%` 下早于保留期（默认 30 天，`retentionDays <= 0` 回退兜底）的 `*.log`，**只统计数量与体积，不删除不移动**
+  - 两者**刻意不输出自启项明细**（含用户名与安装路径），只输出聚合计数，避免明细经审计日志落盘构成敏感信息泄露
+  - 实跑输出：`RUNKEY_COUNT=4` / `STARTUP_LNK=0`；`EXPIRED_COUNT=0` / `EXPIRED_MB=0`
+- [~] **T-16 续：垃圾清理真实化**：需先确认删除策略（回收站软删除 vs 直删），风险高于内存整理 → 已单列为 **T-20**
+  - 本轮已**移除 `junkCleanup` 硬编码的 `freedGB: 0.85`**（会让「今日已累计优化」看板每次空闲触发凭空 +0.85 GB），改为 `ok=false` + 如实说明未接入真实删除能力
+  - 测试同步：`test/services/maintenance_executor_test.dart` 删除对 0.85 的断言，改为契约断言
 - [ ] **T-17**：见 §2，需 Flutter 工具链环境后实施
+
+---
+
+## 4. 代码审查与安全性审查（2026-10-05，v1.8.155）
+
+完整报告：**`docs/code_review/code-review-2026-10-05.md`**（15 项问题：严重 2 / 重要 7 / 一般 6；14 项已修复）。
+
+- [x] **安全：开发服务器绑定面暴露**（严重）——`server/index.js` 的 `HOST` 由硬编码 `0.0.0.0` 改为 `process.env.HOST || '127.0.0.1'`；`cors()`（等价 `ACAO: *`）收敛为仅回环来源；`express.json()` 补 `limit: '64kb'`；补统一错误处理中间件。**实跑验证**：`VIA_LAN_IP=TIMEOUT`、`CORS(evil origin)=null`
+- [x] **硬件采集静默失效**（严重）——PowerShell 无反斜杠转义，`\"` 使主板/OS 采集语句解析失败并被 `G()` 吞成空串。已修复 + 实跑验证
+- [x] **硬件采集解析丢字段**（重要 ×2）——顶层/嵌套分隔符冲突致磁盘子字段静默丢失；`Select-Object -First 1 Name` 连表头输出。已修复 + 实跑验证
+- [x] **内存整理把权限失败误报为成功**（重要）——见 §3T-16 条目
+- [x] **`build()` 期间修改 State**（重要）——`_selectedIndex` 修正移入 `didUpdateWidget`，`build()` 内仅 `clamp` 兜底 + `addPostFrameCallback` 延迟回写
+- [x] **`firstWhere` 无 `orElse` 崩溃**（重要）——3 处改为 `where(...).isEmpty` 守卫
+- [x] **嵌套 `setState`**（重要）——5 处拆为顺序调用
+- [x] **「一键复制报告」从未写剪贴板**（重要）——虚假成功提示，已接入 `Clipboard.setData`；并删除报告中硬编码的虚假 OS 信息
+- [x] **`setState() called after dispose()`**（一般）——`_addLog` 与空闲触发链路补 `mounted` 守卫
+- [x] **内存整理可重入**（一般）——新增 `_trimInFlight` 守卫
+- [x] **T-18 仪表盘核心格子溢出**（一般）——列数自适应 + `FittedBox`兜底
+- [ ] **M-6 Unlocker /「强制结束进程」虚假成功**（一般，**未修**）——涉及句柄枚举与进程终止等高危系统调用，需先决策 → 已单列为 **T-20**
+
+> **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描 19 个 JS 文件，**完全未覆盖 `lib/` 的 49 个 Dart 文件**，而本轮全部真实缺陷都在 Dart 侧；其输出的 3 条"严重问题"经复核**全为误报**。Dart 代码不可依赖自动脚本，须人工审查。

@@ -205,13 +205,13 @@ class _MainShellState extends State<MainShell> {
       _startMetricsSimulation();
     }
     // 专家项在「简单版」下不可见；若当前正停留在专家项上，切换模式后必须回落
-    // 到第一个可见项。此处修正而非在 build() 里改字段——build 期间变更 State
-    // 会让本次构建用旧索引渲染、且在 StrictMode 下触发 setState 断言。
+    // 到第一个可见项。此处直接赋值而不用 setState——didUpdateWidget 本身已在
+    // 重建流程中，父级必然会再次 build，无需（也不宜）再 markNeedsBuild。
     if (oldWidget.uiMode != widget.uiMode) {
       final items = buildNavItems();
       final idx = _selectedIndex.clamp(0, items.length - 1);
       if (widget.uiMode != UiMode.expert && items[idx].mode == UiMode.expert) {
-        setState(() => _selectedIndex = 0);
+        _selectedIndex = 0;
       }
     }
   }
@@ -732,7 +732,7 @@ class _MainShellState extends State<MainShell> {
               isDark: isDark,
               uiMode: widget.uiMode,
               themeMode: widget.themeMode,
-              appVersion: 'v1.8.154',
+              appVersion: 'v1.8.155',
               onOpenCommandPalette: _openCommandPalette,
               onQuickOptimize: _quickOptimize,
               onUiModeChanged: widget.onUiModeChanged,

@@ -2,6 +2,34 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.155] - 2026-10-05
+
+### 修复 (fix)
+- **安全：开发服务器默认绑定回环地址并收敛 CORS**（`server/index.js`）：`HOST` 由硬编码 `0.0.0.0` 改为 `process.env.HOST || '127.0.0.1'`，此前局域网内任意主机均可访问 `/api/system/*` 与全部静态资源；`cors()`（等价 `Access-Control-Allow-Origin: *`）改为仅放行回环来源；`express.json()` 补`limit: '64kb'`；补统一错误处理中间件，避免把堆栈返回调用方
+- **硬件采集静默失效**（`lib/services/hardware_service_io.dart`）：脚本内多处 `\"` 在 PowerShell 中**不是转义符**，导致主板/OS 采集语句解析失败、被 `G()` 吞成空串，"关于"页长期显示占位数据而无人察觉。改为反引号转义 `` `$_ `` + 字符串拼接。**已用PowerShell 实跑验证**修复前后差异（修复前 `MB=[] OS=[]`，修复后取到真实值）
+- **硬件采集解析丢字段**：① `Select-Object -First 1 Name` 会连表头一起输出（`Name\n----\n<值>`），CPU/GPU 型号带噪声，改为直接取 `.Name`；② 顶层字段分隔符与 DISK/SMART 嵌套子字段分隔符同为 `|`，子字段被切成独立 token 而静默丢失，改为顶层 `~`、嵌套 `^`；③ SMART 行原用 `(if(...){...}else{...})`，但 **PowerShell 5.1 的 `if` 不是表达式**（语法非法），且缺 `[string]` 时 `98 + '^'` 会被当作数值加法抛 Double 转换异常，改为 `[string]$(if(...){...}else{...})`；④ `G()` 统一 `-replace '\s+',' '` 压掉换行，保证单行输出。**全部已实跑验证**（`LINES=1`、7 个键全部命中、DISK 4 段正确切分、SMART 空值边界回退 `98^41^38.4^42.1^2480`）
+- **内存整理把权限失败误报为成功**（`lib/services/memory_trim_io.dart`）：`EmptyWorkingSet` 的异常被 `catch{}` 静默吞掉，非管理员运行时每个进程都失败、before-after 差值≈0，旧逻辑却返回 `ok=true` +「释放不足 0.01GB」。现改为统计**成功回收进程数**（倒数第二行输出），为 0 时如实返回 `ok=false` 并提示以管理员身份重试。**已实跑验证**：`RECLAIMED=0` 时新逻辑正确判失败
+- **仪表盘核心格子溢出**（`lib/screens/dashboard_screen.dart`，T-18）：窄视口下 CPU 瀑布图固定 8 列把每格压到约 23px 宽、高度不足导致 `RenderFlex overflowed`。改为列数随宽度自适应（8/4/2）+ `FittedBox(scaleDown)` 兜底 + `childAspectRatio` 1.1→2.2
+- **`build()` 期间修改 State**（`lib/main.dart`）：原在 `build()` 内直接赋值 `_selectedIndex`（副作用，且本次构建仍用旧索引渲染）。改为 `didUpdateWidget` 中在模式切换时修正、`build()` 内仅做 `clamp` 兜底并用 `addPostFrameCallback` 延迟回写
+- **`firstWhere` 无`orElse` 崩溃**（`lib/main.dart`）：`_handleToggleStartup` / `_handleToggleOptimization` / 计划任务 `onToggle` 在 id 不存在时抛 `StateError` 直接崩 UI，改为 `where(...).isEmpty` 守卫 + 写审计日志
+- **嵌套 `setState`**（`lib/main.dart`）：`_addLog` 自带 `setState`却被嵌在`_handleClean` / `_handleDeleteLargeFiles` / `_handleKillProcess` / `onToggle` / `onAddTask` 的 `setState` 回调内。改为顺序调用
+- **`setState() called after dispose()`**（`lib/main.dart`）：`_addLog` 与空闲触发链路（PowerShell 最长阻塞 25s）缺少 `mounted` 守卫，已补
+- **内存整理可重入**：`_handleTrimMemory` 无重入守卫，重复按快捷键/点按钮会并发拉起多个 powershell，新增 `_trimInFlight` 标志
+- **「一键复制报告」从未写剪贴板**（`lib/screens/logs_screen.dart`）：按钮只弹 SnackBar 宣称「已成功复制」却未调用 `Clipboard.setData`，用户粘出的是旧内容。已接入 `Clipboard` 并按成败给不同反馈；同时删除报告中硬编码的「Windows 11 Pro 23H2」虚假系统信息
+
+### 变更 (change)
+- **T-16 续：自启巡检 / 日志归档接入真实只读 API**，新增 `lib/services/startup_inspection{,_io,_web}.dart`（读 HKLM/WOW6432Node/HKCU 三处 Run 键 + 启动文件夹 `.lnk` 计数）与 `lib/services/log_archive{,_io,_web}.dart`（扫描 `%TEMP%` 下早于保留期的 `*.log`，统计数量与体积）。两者**均为纯只读**，不写注册表、不删文件
+- **垃圾清理不再返回伪造释放量**（`lib/services/maintenance_executor.dart`）：原 `junkCleanup` 硬编码 `freedGB: 0.85`，会让「今日已累计优化」看板凭空多出 0.85 GB。现返回 `ok=false` + 如实说明未接入真实删除能力，释放量恒为 0
+- `MaintenanceExecutor` 各例程拆为独立私有方法，注释更新为「哪些真实 / 哪些模拟」
+
+### 测试 (test)
+- `test/services/maintenance_executor_test.dart`：删除对伪造值 0.85 GB 的断言，改为契约断言（失败必`freedGB == 0`）；三类真实实现动作统一按「成功则释放量非负、失败则为 0 且原因非空」断言
+
+### 文档 (docs)
+- 新增 `docs/code_review/code-review-2026-10-05.md`：全量代码审查 + 安全性审查报告
+
+> **验证边界**：本机**无 Flutter/Dart 工具链**（`E:\Program Files\Flutter` 所在E: 盘当前不可访问，仅 C: 盘与网络共享盘），故本轮改动**未经 `flutter analyze` / `flutter test` 实跑**，以 CI（`build.yml`）结果为准。所有 PowerShell 脚本均已用 `powershell -NoProfile -NonInteractive` 实跑验证输出格式。
+
 ## [1.8.154] - 2026-10-05
 
 ### 重构 (refactor)

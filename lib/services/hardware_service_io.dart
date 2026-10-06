@@ -29,7 +29,7 @@ class HardwareService {
 
   // 一次性输出以 `=` 分隔顶层字段，避免多次进程启动开销。
   //
-  // 三条解析铁律（均为实测踩坑后修正，改动本脚本前务必先读）：
+  // 四条解析铁律（均为实测踩坑后修正，改动本脚本前务必先读）：
   // 1. **转义**：G() 收到的字符串会被二次解析，其中的 `$_` 必须在 Dart 侧写成
   //    `` `$_ ``（反引号转义）才不会被外层 PowerShell 先展开为空。
   //    禁止使用 `\"` —— PowerShell 没有反斜杠转义，那样写会让整条语句解析失败、
@@ -40,8 +40,11 @@ class HardwareService {
   // 3. **顶层与嵌套必须用不同分隔符，且都不选可能出现在硬件型号里的字符**：
   //    顶层 `~`、嵌套 `^`。若共用，DISK/SMART 的子字段会被切成独立 token
   //    （表现为子字段静默丢失、回落占位数据）——实测踩过。
-  // 另：G() 统一压掉换行，保证整条输出是单行，符合 [MemoryTrimService] 的
-  // 「最后一行即结果」约定，也避免换行污染上层 split。
+  // 4. **子表达式必须写成 `$()` 且用 `[string]` 包裹**：PowerShell 5.1 的 `if`
+  //    不是表达式，`(if(...){...}else{...})` 语法非法；而 `[string]$(...) + '^'`
+  //    少了 `[string]` 时，`98 + '^'` 会被当作数值加法而抛 Double 转换异常。
+  //    正确形态：`[string]$(if($_.Wear){...}else{98}) + '^' + ...`
+  // 另：G() 统一压掉换行，保证整条输出是单行，避免换行污染上层 split。
   static const String _script = r'''
 $ErrorActionPreference = 'Stop'
 function G($q){ try { return (((Invoke-Expression $q) | Out-String) -replace '\s+',' ').Trim() } catch { return '' } }
@@ -51,7 +54,7 @@ $mb  = G "(Get-CimInstance Win32_BaseBoard | Select-Object -First 1 | ForEach-Ob
 $ram = G "(Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum"
 $os  = G "(Get-CimInstance Win32_OperatingSystem | Select-Object -First 1 | ForEach-Object { (`$_.Caption + ' (' + `$_.OSArchitecture + ')') })"
 $disk = G "(Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { `$_.BusType -ne 'Unknown' } | Sort-Object { `$_.Size } -Descending | Select-Object -First 1 | ForEach-Object { (`$_.Model + '^' + `$_.BusType + '^' + `$_.MediaType + '^' + `$_.OperationalStatus) })"
-$smart = G "(Get-PhysicalDisk -HealthStatus Healthy -ErrorAction SilentlyContinue | Sort-Object { `$_.Size } -Descending | Select-Object -First 1 | Get-StorageReliabilityCounter | Select-Object -First 1 | ForEach-Object { ((if(`$_.Wear){[math]::Round(100-`$_.Wear*100)}else{98}) + '^' + (if(`$_.Temperature){`$_.Temperature}else{41}) + '^' + (if(`$_.WriteDataWritten){[math]::Round(`$_.WriteDataWritten/1TB,1)}else{38.4}) + '^' + (if(`$_.ReadDataWritten){[math]::Round(`$_.ReadDataWritten/1TB,1)}else{42.1}) + '^' + (if(`$_.PowerOnHours){`$_.PowerOnHours}else{2480})) })"
+$smart = G "(Get-PhysicalDisk -HealthStatus Healthy -ErrorAction SilentlyContinue | Sort-Object { `$_.Size } -Descending | Select-Object -First 1 | Get-StorageReliabilityCounter | Select-Object -First 1 | ForEach-Object { [string]`$(if(`$_.Wear){[math]::Round(100-`$_.Wear*100)}else{98}) + '^' + [string]`$(if(`$_.Temperature){`$_.Temperature}else{41}) + '^' + [string]`$(if(`$_.WriteDataWritten){[math]::Round(`$_.WriteDataWritten/1TB,1)}else{38.4}) + '^' + [string]`$(if(`$_.ReadDataWritten){[math]::Round(`$_.ReadDataWritten/1TB,1)}else{42.1}) + '^' + [string]`$(if(`$_.PowerOnHours){`$_.PowerOnHours}else{2480}) })"
 $ramGB = if ($ram) { [math]::Round([double]$ram/1GB, 0) } else { 32 }
 "CPU=$cpu~GPU=$gpu~MB=$mb~RAM=${ramGB}GB~OS=$os~DISK=$disk~SMART=$smart"
 ''';
