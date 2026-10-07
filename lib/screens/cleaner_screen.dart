@@ -53,31 +53,52 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
         .fold(0.0, (sum, f) => sum + f.sizeGB);
   }
 
-  void _startScan() async {
+  /// 本轮审查修复：**虚假扫描**。
+  ///
+  /// 旧实现同样是「转圈动画」——10 次 `Future.delayed(90ms)` 拼出进度条，
+  /// 期间打印「正在深度扫描 C 盘系统临时文件、大文件与冗余镜像」等**具体
+  /// 扫描动作**，收尾宣称「扫描完成，发现可清理垃圾与大文件」。但整个方法
+  /// **没有做任何磁盘访问**，列表始终是 `lib/mock/seed_data.dart` 的种子数据。
+  /// 这比立即弹成功更隐蔽：进度条与逐条扫描文案让用户深信「已扫过全盘」。
+  ///
+  /// 现改为如实说明：种子数据是**静态演示数据**，点击扫描不会访问磁盘。
+  /// 真实磁盘枚举属T-21 范围（需接入真实目录遍历后再实现）。
+  Future<void> _startScan() async {
     setState(() {
       _isScanning = true;
       _progress = 0.0;
-      _statusMessage = '正在深度扫描 C 盘系统临时文件、大文件与冗余镜像...';
+      _statusMessage = '正在载入内置演示数据（不访问磁盘）...';
     });
 
     for (int i = 1; i <= 10; i++) {
-      await Future.delayed(const Duration(milliseconds: 90));
+      await Future.delayed(const Duration(milliseconds: 30));
       if (!mounted) return;
       setState(() {
         _progress = i / 10.0;
-        if (i == 3) _statusMessage = '扫描用户应用缓存 (AppData/Local/Temp)...';
-        if (i == 6) _statusMessage = '扫描 >1GB 超大文件与 Docker 镜像缓存...';
-        if (i == 8) _statusMessage = '扫描 Windows Update 备份残留...';
-        if (i == 10) _statusMessage = '扫描完成，发现可清理垃圾与大文件。';
+        _statusMessage =
+            '当前列表为内置演示数据（${widget.categories.length} 个分类 / '
+            '${widget.largeFiles.length} 个大文件条目），非本机实测结果...';
       });
     }
 
+    if (!mounted) return;
     setState(() {
       _isScanning = false;
+      _statusMessage = '载入完成。注意：以上条目为内置演示数据，'
+          '并非扫描本机磁盘所得；真实磁盘枚举尚未接入，本次未读取任何文件。';
     });
   }
 
-  void _startClean() async {
+  /// 本轮审查修复：**mounted守卫 + 进度文案谎报**。
+  ///
+  /// 旧实现两处缺陷：
+  /// 1. 第 118 行的 `setState` 前**没有 `!mounted` 检查**——上for 循环
+  ///    `await Future.delayed` 共 10×100ms，期间组件完全可能被卸载
+  ///    （切页/ 关窗），届时抛 `setState() called after dispose()`。
+  ///    注：循环体内有 `if (!mounted) return;`，但它只在 `i <= 10` 全程
+  ///    走完时才被绕过——恰恰是**最可能已卸载**的那条路径没有保护。
+  /// 2. 进度文案「正在清理：XXX...」声称逐项清理，实际只是标记内存态。
+  Future<void> _startClean() async {
     final selected = widget.categories.where((c) => c.isSelected && !c.isCleaned).toList();
     if (selected.isEmpty) return;
 
@@ -88,7 +109,7 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
       // （需 WMI SystemRestore 或 SRRemoveRestorePoint）。如实说明。
       _statusMessage = _createRestorePoint
           ? '正在标记选中项目为已清理（还原点创建能力尚未接入，不会实际创建快照）...'
-          : '正在标记选中项目为已清理...';
+          : '正在标记选中项目为已清理（不删除任何文件）...';
     });
 
     for (int i = 1; i <= 10; i++) {
@@ -96,13 +117,18 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
       if (!mounted) return;
       setState(() {
         _progress = i / 10.0;
-        _statusMessage = '正在清理：${selected[(i % selected.length)].title}...';
+        // 如实说明是在「标记」而非「清理」：`selected` 已由上面的
+        // isEmpty 守卫保证非空，故此处取模不会除零。
+        _statusMessage =
+            '正在标记为已清理：${selected[(i % selected.length)].title}'
+            '（不删除任何文件）...';
       });
     }
 
     final ids = selected.map((c) => c.id).toList();
     widget.onClean(ids);
 
+    if (!mounted) return;
     setState(() {
       _isCleaning = false;
       // T-20：旧文案「清理完成！已成功释放空间。」把「内存态标记」说成

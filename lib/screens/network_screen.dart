@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/system_models.dart';
+import '../services/ping_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fluent_widgets.dart';
 
@@ -24,8 +25,16 @@ class NetworkScreen extends StatefulWidget {
 class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   bool _isTestingPing = false;
-  int _currentPing = 12;
-  String _pingResult = '网络连接正常 (平均延迟 12ms · 丢包率 0%)';
+
+  /// 本轮审查修复：初值不再伪造「12ms」。
+  ///
+  /// 旧实现 `_currentPing = 12` 且 `_pingResult` 直接写死「网络连接正常
+  /// (平均延迟 12ms · 丢包率 0%)」——**应用刚启动、一次探测都没跑**，
+  /// 徽标上就已经显示「12 ms 延迟」。这与 [_runPingTest] 的编造数值是
+  /// 同一个缺陷的两个入口：即使修好测速逻辑，初值仍会让用户误以为已测。
+  /// 现改为 0 + 「尚未测速」，只有真实探测成功才写入数值。
+  int _currentPing = 0;
+  String _pingResult = '尚未测速：点击「一键测速诊断」后将真实探测网关 / DNS / 主干网延迟';
 
   @override
   void initState() {
@@ -39,21 +48,28 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
     super.dispose();
   }
 
-  void _runPingTest() async {
+  /// 本轮审查修复：**虚假测速**。
+  ///
+  /// 旧实现只是 `await Future.delayed` 转圈 5 次（合计 900ms），随后用
+  /// `DateTime.now().millisecond % 8` 编一个 8~15ms 的「延迟」，并宣称
+  /// 「测速完成：网关 1ms · DNS 3ms · 主干网 Xms (优异)」。**从未发出任何
+  /// 网络包**——与 T-20 清理的 11 处虚假成功提示同属一类反模式，且未被那轮
+  /// 扫到（因为它伪装成「异步进行中」而非立即弹成功）。
+  ///
+  /// 现改为真实 ICMP 探测：调用 [PingService] 实际测量网关 / 公网 DNS /
+  /// 主干网三档延迟；任一档失败即如实显示失败原因，绝不编造数值。
+  Future<void> _runPingTest() async {
     setState(() {
       _isTestingPing = true;
-      _pingResult = '正在测试本地网关、公共 DNS 与主干网节点延迟...';
+      _pingResult = '正在真实探测本地网关、公共 DNS 与主干网节点延迟...';
     });
 
-    for (int i = 1; i <= 5; i++) {
-      await Future.delayed(const Duration(milliseconds: 180));
-      if (!mounted) return;
-    }
-
+    final PingReport report = await PingService.probe();
+    if (!mounted) return;
     setState(() {
       _isTestingPing = false;
-      _currentPing = 8 + (DateTime.now().millisecond % 8);
-      _pingResult = '测速完成：网关 1ms · DNS 3ms · 主干网 ${_currentPing}ms (优异)';
+      _currentPing = report.worstMs ?? 0;
+      _pingResult = report.summary;
     });
   }
 
@@ -100,7 +116,10 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
                   title: '实时下载速率',
                   value: widget.metric.netDownloadMBs.toStringAsFixed(2),
                   unit: 'MB/s',
-                  subtext: '峰值 92.4 MB/s · Wi-Fi 6',
+                  // 本轮审查修复：原写死「峰值 92.4 MB/s · Wi-Fi 6」，无任何数据来源
+                  // （既无峰值统计也无网卡类型探测）。改为只陈述可由当前
+                  // 指标直接算出的事实。
+                  subtext: '当前 ${widget.metric.netDownloadMBs.toStringAsFixed(2)} MB/s（网卡类型与峰值未接入统计）',
                   progress: (widget.metric.netDownloadMBs / 20.0).clamp(0.0, 1.0),
                   icon: Icons.download,
                   color: AppTheme.primaryLight,
@@ -114,7 +133,8 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
                   title: '实时上传速率',
                   value: widget.metric.netUploadMBs.toStringAsFixed(2),
                   unit: 'MB/s',
-                  subtext: '峰值 14.8 MB/s · 已发 6.2 GB',
+                  // 本轮审查修复：原写死「峰值 14.8 MB/s · 已发 6.2 GB」，同样无数据来源。
+                  subtext: '当前 ${widget.metric.netUploadMBs.toStringAsFixed(2)} MB/s（累计发送量未接入统计）',
                   progress: (widget.metric.netUploadMBs / 5.0).clamp(0.0, 1.0),
                   icon: Icons.upload,
                   color: AppTheme.successGreen,
@@ -139,7 +159,10 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
                               Text('网络急救与诊断箱', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                             ],
                           ),
-                          StatusBadge(text: '$_currentPing ms 延迟', color: AppTheme.successGreen),
+                          StatusBadge(
+                            text: _currentPing > 0 ? '$_currentPing ms 延迟' : '未测速',
+                            color: _currentPing > 0 ? AppTheme.successGreen : AppTheme.darkTextMuted,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),

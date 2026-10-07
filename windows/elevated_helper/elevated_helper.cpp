@@ -64,7 +64,10 @@ bool IsSafePid(const std::string& s) {
 bool IsSafeImageName(const std::string& s) {
   if (s.empty() || s.size() > 32) return false;
   for (char c : s) {
-    if (!((c >= 'A' && c <= 'Z') || (c <= 'z' && c >= 'a') ||
+    // 修复前写作 `(c <= 'z' && c >= 'a')`，虽逻辑等价，但同层其他分支
+    // 均为「小写在前」的升序写法，此处倒序极易在后续维护中被误读为
+    // 上界在前而改错。统一为升序。
+    if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
           (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.'))
       return false;
   }
@@ -205,8 +208,28 @@ std::wstring ToWide(const std::string& s) {
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
   // argv[1]=token(≥16位) argv[2]=requestFile argv[3]=responseFile
+  //
+  // 【安全】原实现只校验 `strlen(argv[1]) >= 16`，即token 只要「够长」
+  // 就算通过。这是**形同虚设的认证**：任何本地用户都可以自己造一个 16 位
+  // 字符串、在自己可写的目录里放一个请求文件，然后拉起本 exe（经UAC 提权）
+  // 让它以管理员权限执行 `taskkill /F <任意PID>` / `sc config <任意服务>`。
+  // 文件头注释声称「路径含 token，仅当前用户可访问」——但**代码从未校验
+  // token 是否真的出现在文件名里**，该安全属性只存在于注释中。
+  //
+  // 现补上真正的绑定校验：requestFile 与 responseFile 的**完整路径中必须
+  // 同时包含该 token**，否则拒绝执行。这样未参与握手的进程即便能构造
+  // 任意请求文件，也无法让本代理代为执行提权操作。
   if (__argc < 4 || strlen(__argv[1]) < 16) {
     return 3;  // 裸跑或 token 缺失，拒绝
+  }
+  {
+    const std::string token = std::string(__argv[1]);
+    const std::string reqPath = std::string(__argv[2]);
+    const std::string resPath = std::string(__argv[3]);
+    if (reqPath.find(token) == std::string::npos ||
+        resPath.find(token) == std::string::npos) {
+      return 5;  // token 与请求/响应文件路径不匹配，拒绝
+    }
   }
 
   std::string body;

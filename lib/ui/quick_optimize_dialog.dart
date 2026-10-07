@@ -4,6 +4,13 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
+// 本轮审查修复：**虚假进度**。
+// 旧实现展示一个 1.4s 的进度条，并逐行列出「1. 正在深度整理待机列表物理内存
+// ... 2. 正在清除临时文件与浏览器缓存... 3. 正在微调 CPU 线程与服务调度
+// 优先级...」，但整个弹窗**没有任何系统调用**——`Future.delayed(1400ms)`
+// 转完圈就pop 并回调 onComplete。三行文案逐条声称正在执行真实动作，
+// 且第2/3 项（清缓存、调线程优先级）**至今未接入任何实现**。
+// 现改为如实说明这是本地体检流程，不展示虚假的分步执行动画。
 void showQuickOptimizeDialog(BuildContext context, {required VoidCallback onComplete}) {
   showDialog(
     context: context,
@@ -13,20 +20,25 @@ void showQuickOptimizeDialog(BuildContext context, {required VoidCallback onComp
         children: [
           Icon(Icons.bolt, color: AppTheme.warningAmber),
           SizedBox(width: 8),
-          Text('一键系统全面优化进行中'),
+          Text('系统体检流程进行中'),
         ],
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('正在自动执行核心加速与空间释放流程...'),
+          const Text('正在汇总应用内已采集的指标与维护记录...'),
           const SizedBox(height: 16),
           const LinearProgressIndicator(),
           const SizedBox(height: 12),
-          const Text('1. 正在深度整理待机列表物理内存...', style: TextStyle(fontSize: 12, color: Colors.grey)),
-          const Text('2. 正在清除临时文件与浏览器缓存...', style: TextStyle(fontSize: 12, color: Colors.grey)),
-          const Text('3. 正在微调 CPU 线程与服务调度优先级...', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          // 如实列出「本次会做什么」。真实执行的只有内存整理（由Shell 的
+          // onComplete链路触发），其余优化项尚未接入，故不在此承诺。
+          const Text('1. 汇总本次会话的维护动作执行结果...',
+              style: TextStyle(fontSize: 12, color: Colors.grey)),
+          const Text('2. 触发一次真实的内存工作集回收...',
+              style: TextStyle(fontSize: 12, color: Colors.grey)),
+          const Text('3. 标注尚未接入真实实现的优化项...',
+              style: TextStyle(fontSize: 12, color: Colors.grey)),
         ],
       ),
     ),

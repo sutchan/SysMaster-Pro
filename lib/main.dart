@@ -456,7 +456,7 @@ class _MainShellState extends State<MainShell> {
   ///
   /// 旧实现只从内存列表移除条目、**从不调用任何终止 API**，而 UI 却无条件
   /// 弹出「已终止进程」——把「界面上消失」谎报成「系统里已结束」。现改为
-  /// 真实调用 `Process.kill`（Windows 上即 TerminateProcess），并按返回的
+  /// 真实调用 `Process.killPid`（Windows 上即 TerminateProcess），并按返回的
   /// 中文结论如实上报；失败时**保留列表条目**并提示原因。
   Future<String> _handleKillProcess(int pid) async {
     final List<ProcessItem> matches =
@@ -474,10 +474,25 @@ class _MainShellState extends State<MainShell> {
       return msg;
     }
 
-    // 注意：ProcessResult 不是 const，故此处不能用 const 修饰。
-    final ProcessResult result =
-        await Process.kill(pid, mode: ProcessKillMode.immediate);
-    if (result == 0) {
+    // dart:io 的进程终止 API 是 **`Process.killPid(int pid)`**（返回 bool），
+    // 不存在 `Process.kill(pid, mode: ProcessKillMode.immediate)`：
+    // `ProcessKillMode` 这个类型在**任何 Dart SDK 版本中都不存在**
+    // （已核对 2.19 / 3.0 / 3.4 / 3.8 / main的 sdk/lib/io/process.dart，
+    // 相关符号只有 `killPid(int, [ProcessSignal])` 与实例方法
+    // `bool kill([ProcessSignal])`），故上一版本属**编译期错误**，
+    // `flutter analyze` 与 CI 的 build 步骤必然失败。
+    //
+    // killPid 在进程已消失 / 无权限时返回 false（部分版本会抛
+    // [ProcessException]），因此必须 try/catch，不能假定不抛。
+    final bool killed;
+    try {
+      killed = Process.killPid(pid);
+    } on Object catch (e) {
+      final String msg = '未能结束进程 ${target.name} (PID: $pid)：$e';
+      _addLog(LogLevel.warning, '进程管理', msg);
+      return msg;
+    }
+    if (!killed) {
       final String msg = '未能结束进程 ${target.name} (PID: $pid)，'
           '通常因权限不足或该进程为受保护进程';
       _addLog(LogLevel.warning, '进程管理', msg);
