@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/system_models.dart';
 import '../theme/app_theme.dart';
+import '../utils/format.dart';
 import '../widgets/fluent_widgets.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -48,10 +49,19 @@ class DashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 顶部健康状态卡片
+          // T-21：健康分可能为 null（未测得）。此时如实说明而非显示伪造分数，
+          // 也不套用「>=85 优异 / 否则有瓶颈」的语义——那会把「没测到」
+          // 渲染成「系统有可优化项」，同样是编造结论。
           HealthScoreDial(
-            score: metric.healthScore,
-            title: metric.healthScore >= 85 ? '系统运行状态优异' : '发现可优化项与潜在瓶颈',
-            subtitle: 'CPU负载 ${metric.cpuPercent.toInt()}% · 内存占用 ${metric.ramPercent.toInt()}% · GPU核心 ${metric.gpuPercent.toInt()}% · C盘剩余 ${metric.diskFreeGB.toStringAsFixed(1)} GB。',
+            score: metric.healthScore ?? 0,
+            isMeasured: metric.healthScore != null,
+            title: metric.healthScore == null
+                ? '尚未采集到健康评分'
+                : (metric.healthScore! >= 85 ? '系统运行状态优异' : '发现可优化项与潜在瓶颈'),
+            subtitle: metric.healthScore == null
+                ? 'CPU负载 ${fmtMetricInt(metric.cpuPercent)}% · 内存占用 ${fmtMetricInt(metric.ramPercent)}% · GPU核心 ${fmtMetricInt(metric.gpuPercent)}% · C盘剩余 ${fmtMetric(metric.diskFreeGB)} GB。'
+                    '当前为未测得项占位显示，点击体检可触发真实采集。'
+                : 'CPU负载 ${fmtMetricInt(metric.cpuPercent)}% · 内存占用 ${fmtMetricInt(metric.ramPercent)}% · GPU核心 ${fmtMetricInt(metric.gpuPercent)}% · C盘剩余 ${fmtMetric(metric.diskFreeGB)} GB。',
             onScan: onQuickOptimize,
           ),
           const SizedBox(height: 14),
@@ -105,56 +115,59 @@ class DashboardScreen extends StatelessWidget {
                 children: [
                   MetricCard(
                     title: 'CPU 处理器',
-                    value: metric.cpuPercent.toStringAsFixed(0),
+                    value: fmtMetric(metric.cpuPercent, digits: 0),
                     unit: '%',
-                    subtext: '${metric.cpuFreqGHz} GHz · ${metric.cpuTemp.toInt()}°C',
-                    progress: metric.cpuPercent / 100.0,
+                    subtext: '${fmtMetric(metric.cpuFreqGHz, digits: 2)} GHz · ${fmtMetricInt(metric.cpuTemp)}°C',
+                    progress: metricProgress(metric.cpuPercent),
                     icon: Icons.memory,
-                    color: metric.cpuPercent > 80 ? AppTheme.dangerRose : (metric.cpuPercent > 60 ? AppTheme.warningAmber : AppTheme.primaryLight),
-                    statusText: metric.cpuPercent > 80 ? '高负载' : '正常',
+                    color: (metric.cpuPercent ?? 0) > 80 ? AppTheme.dangerRose : ((metric.cpuPercent ?? 0) > 60 ? AppTheme.warningAmber : AppTheme.primaryLight),
+                    statusText: metric.cpuPercent == null ? '未测得' : ((metric.cpuPercent ?? 0) > 80 ? '高负载' : '正常'),
                     sparklineData: cpuHistory,
                   ),
                   MetricCard(
                     title: '物理内存 (RAM)',
-                    value: metric.ramUsedGB.toStringAsFixed(1),
-                    unit: '/ ${metric.ramTotalGB.toInt()} GB',
-                    subtext: '已用 ${metric.ramPercent.toInt()}% · 剩余 ${metric.ramFreeGB.toStringAsFixed(1)}G',
-                    progress: metric.ramPercent / 100.0,
+                    value: fmtMetric(metric.ramUsedGB),
+                    unit: '/ ${fmtMetricInt(metric.ramTotalGB)} GB',
+                    subtext: '已用 ${fmtMetricInt(metric.ramPercent)}% · 剩余 ${fmtMetric(metric.ramFreeGB)}G',
+                    progress: metricProgress(metric.ramPercent),
                     icon: Icons.storage,
-                    color: metric.ramPercent > 85 ? AppTheme.dangerRose : (metric.ramPercent > 70 ? AppTheme.warningAmber : AppTheme.accentIndigo),
-                    statusText: '${metric.ramPercent.toInt()}%',
+                    color: (metric.ramPercent ?? 0) > 85 ? AppTheme.dangerRose : ((metric.ramPercent ?? 0) > 70 ? AppTheme.warningAmber : AppTheme.accentIndigo),
+                    statusText: '${fmtMetricInt(metric.ramPercent)}%',
                     sparklineData: ramHistory,
                   ),
                   MetricCard(
                     title: 'GPU 显卡核心',
-                    value: metric.gpuPercent.toStringAsFixed(0),
+                    value: fmtMetric(metric.gpuPercent, digits: 0),
                     unit: '%',
-                    subtext: '${metric.gpuTemp.toInt()}°C · 显存 ${metric.vramUsedGB.toStringAsFixed(1)}/${metric.vramTotalGB.toInt()}G',
-                    progress: metric.gpuPercent / 100.0,
+                    // GPU 指标尚未接入真实来源，如实显示「未接入」而非编造。
+                    subtext: '${fmtMetricInt(metric.gpuTemp)}°C · 显存 ${fmtMetric(metric.vramUsedGB)}/${fmtMetricInt(metric.vramTotalGB)}G',
+                    progress: metricProgress(metric.gpuPercent),
                     icon: Icons.videogame_asset,
                     color: AppTheme.accentCyan,
-                    statusText: 'RTX 4070Ti',
+                    statusText: metric.gpuPercent == null ? '未接入' : '已接入',
                     sparklineData: gpuHistory,
                   ),
                   MetricCard(
                     title: '系统主盘 (C:)',
-                    value: metric.diskUsedGB.toStringAsFixed(0),
-                    unit: '/ ${metric.diskTotalGB.toInt()} GB',
-                    subtext: '剩余 ${metric.diskFreeGB.toStringAsFixed(1)} GB · SSD 98%',
-                    progress: metric.diskPercent / 100.0,
+                    value: fmtMetric(metric.diskUsedGB, digits: 0),
+                    unit: '/ ${fmtMetricInt(metric.diskTotalGB)} GB',
+                    // 原写死「SSD 98%」——无任何数据来源（未探测介质类型），
+                    // 本轮审查移除，避免把猜测当实测。
+                    subtext: '剩余 ${fmtMetric(metric.diskFreeGB)} GB',
+                    progress: metricProgress(metric.diskPercent),
                     icon: Icons.pie_chart_outline,
-                    color: metric.diskPercent > 90 ? AppTheme.dangerRose : AppTheme.warningAmber,
+                    color: (metric.diskPercent ?? 0) > 90 ? AppTheme.dangerRose : AppTheme.warningAmber,
                     statusText: 'NTFS',
                   ),
                   MetricCard(
                     title: '网络下行吞吐',
-                    value: metric.netDownloadMBs.toStringAsFixed(1),
+                    value: fmtMetric(metric.netDownloadMBs),
                     unit: 'MB/s',
-                    subtext: '↑ ${metric.netUploadMBs.toStringAsFixed(1)} MB/s · ${metric.pingMs}ms',
-                    progress: (metric.netDownloadMBs / 15.0).clamp(0.0, 1.0),
+                    subtext: '↑ ${fmtMetric(metric.netUploadMBs)} MB/s · ${fmtMetricIntOrNull(metric.pingMs)}ms',
+                    progress: metricProgress(metric.netDownloadMBs, scale: 15.0),
                     icon: Icons.wifi,
                     color: AppTheme.successGreen,
-                    statusText: 'Wi-Fi 6',
+                    statusText: '本机网卡',
                     sparklineData: netHistory,
                   ),
                 ],

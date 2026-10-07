@@ -2,6 +2,35 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.157] - 2026-10-07
+
+### 修复 (fix)
+- **【严重】`Process.kill(pid, mode: ProcessKillMode.immediate)` 是不存在的 API，主干无法编译**（`lib/main.dart`）：v1.8.156 的「真实结束进程」修复引入该调用，但 `ProcessKillMode` 类型与 `Process.kill` 静态方法在**任何 Dart SDK 版本中都不存在**（已下载 `dart-lang/sdk` 的 `sdk/lib/io/process.dart` 逐个核对 tag `2.19.0` / `3.0.0` / `3.4.0` / `3.8.0` / `main`，`ProcessKillMode` 出现次数均为 0）。dart:io 实际提供 `static bool killPid(int pid, [ProcessSignal signal])` 与实例方法 `bool kill([ProcessSignal])`。原代码还把返回类型误标为 `ProcessResult` 并与 `0` 比较。现改为 `Process.killPid(pid)`，并补 `try/catch`——该调用在进程已消失/无权限时返回 `false`，**部分 SDK 版本会抛 `ProcessException`**，原代码假定不抛
+- **【重要·安全】提权代理的 token 认证形同虚设**（`windows/elevated_helper/elevated_helper.cpp`）：原实现只校验 `strlen(argv[1]) >= 16`，即token「够长」即通过。文件头注释声称「路径含 token，仅当前用户可访问」，但**代码从未校验 token 是否真的出现在请求/响应文件名中**——该安全属性只存在于注释里。任意本地用户可构造 16 位字符串 + 自有目录中的请求文件，拉起本 exe（经 UAC 提权）让代理以管理员权限执行 `taskkill /F <任意 PID>`、`sc config <任意服务> start= Disabled`。现补上真正的绑定校验：请求与响应文件路径中必须同时包含该 token，否则返回 5 拒绝执行
+- **【重要】虚假成功提示的第二形态：伪装成「进行中」的进度动画**（3 处，v1.8.156 清理的 11 处均为同步弹提示，只 grep「成功」必然漏掉这类）：
+  - `network_screen.dart` `_runPingTest`：转圈 900ms 后报「网关 1ms · DNS 3ms · 主干网 Xms (优异)」，其中 `X = 8 + (DateTime.now().millisecond % 8)`，**从未发出任何网络包**。新增 `lib/services/ping_service{,_io,_web}.dart` 做**真实 ICMP 探测**（`ping.exe` + `Get-NetRoute` 取默认网关），失败如实上报，Web 端返回「无法探测」而非占位数值
+  - `cleaner_screen.dart` `_startScan`：10 步进度条 +「正在深度扫描 C 盘…」「扫描 >1GB 超大文件…」，实际**未访问任何磁盘**，列表始终是种子数据。改为如实标注演示数据
+  - `ui/quick_optimize_dialog.dart`：1.4s 进度条 +「1. 正在深度整理待机列表物理内存… 3. 正在微调 CPU 线程与服务调度优先级…」，实际仅 `Future.delayed` 后 `pop()`，第 2/3 项至今无任何实现。三行文案改为与实际动作一致
+- **【重要·T-21】仪表盘核心指标全部为编造值，开始接入真实采样**：`_startMetricsSimulation` 用 `Random()` 伪造全部指标——`cpuCoreUsages = 20.0 + ((i*3.5)%45)` 是循环数列且恒画 16 格；`cpuTemp = 45 + cpu/100*25` **由 CPU 占用率反推温度**；`ramTotalGB`/`vramTotalGB`/`diskTotalGB` 写死 `32.0`/`12.0`/`512.0`（**实跑本机为 11.98 GB / 63.96 GB**）；`healthScore = max(75, …)` **有下限 75，永不显示「需要维护」**；4 条历史折线预置随机点，使图表一打开就显示从未发生过的历史。现新增 `lib/services/system_metrics{,_io,_web}.dart` 真实采集 CPU/逐核/内存/磁盘/网络（PowerShell CIM + PerfFormattedData，**已实跑验证**）
+- **【重要·T-21】`SystemMetric` 字段改为可空，从类型层面消除编造数据的诱因**：旧模型所有字段为非空 `double`，结构上**迫使**调用方必须给出数字，未接入来源的指标只能靠编造填满。现 `null` = 未测得、数值 = 实测值；新增 `SystemMetric.unavailable`。新增 `fmtMetric`/`fmtMetricInt`/`fmtMetricIntOrNull`/`metricProgress` 集中处理可空渲染，**签名上不提供「回退到 0 的数字」的入口**——否则 `metric.cpuPercent ?? 0 > 80` 会编译通过，把「未测得」悄悄变成 0% 参与判断。GPU 占用/温度、显存、CPU 温度无可靠来源，**保持 `null`（未接入）**，不再由 CPU 负载反推
+- **【重要】健康分在无数据时被谎报为「0 分 / 需要维护」**（`lib/widgets/health_score_dial.dart`）：`HealthScoreDial` 新增 `isMeasured`，未测得时环显示灰色、中心显示「--」、徽章显示「未测得」，**不落入 `score >= 85`/`>= 65` 的语义分支**。健康分仅在 CPU 与内存**均测得**时按「各 50% 权重」计算
+- **【重要】内存整理成功后用写死常量覆盖真实采样值**（`lib/main.dart` `_handleTrimMemory`）：原代码在重建指标时写回 `ramTotalGB: 32.0` / `vramTotalGB: 12.0` / `diskTotalGB: 512.0`，即**真实数据被假常量覆盖**；且 `healthScore: min(100, _metric.healthScore + 4)` **每次整理内存凭空加 4 分，无任何评分依据**。现一律沿用实测值，健康性交由下一次真实采样重算
+- **【一般】`_startClean` 的 `setState` 前缺 `mounted` 守卫**（`lib/screens/cleaner_screen.dart`）：循环体内有 `if (!mounted) return`，但它只在 10 轮全走完时被绕过——恰是**最可能已卸载**的那条路径无保护，抛 `setState() called after dispose()`
+- **【一般】网络页初值伪造**（`lib/screens/network_screen.dart`）：`_currentPing = 12` + 「网络连接正常 (平均延迟 12ms · 丢包率 0%)」——应用刚启动、一次探测都没跑，徽标已显示「12 ms 延迟」。改为 0 + 「尚未测速」
+- **【一般】多处副文本/徽标写死无来源数据**：网卡的「峰值 92.4 MB/s · Wi-Fi 6」「峰值 14.8 MB/s · 已发 6.2 GB」、磁盘的「SSD 98%」、GPU 徽标的「RTX 4070Ti」——既无峰值统计也无硬件探测，全部移除或改为「已接入/未接入」
+- **`IsSafeImageName` 比较方向倒序**（`elevated_helper.cpp`）：`(c <= 'z' && c >= 'a')` 逻辑等价，但同层其余分支均为升序写法，倒序极易在后续维护中被误读为「上界在前」而改错，统一为升序
+
+### 新增 (feat)
+- `lib/services/ping_service{,_io,_web}.dart`：真实 ICMP 延迟探测（条件导出，Web 端如实返回「无法探测」）
+- `lib/services/system_metrics{,_io,_web}.dart`：真实系统指标采样（条件导出）。**PowerShell 侧对取不到的项不输出该键**（而非输出 0），由 Dart 侧判定「未测得」，避免把「读不到」误当「真的是 0」
+
+### 测试 (test)
+- `test/widgets/dashboard_cards_test.dart` 新增 5 个用例：`SystemMetric.unavailable` 全字段为 null；分母为 0 时不产生 NaN/Infinity；`fmtMetric` 对 null 返回 `--` 而非 `0`；`metricProgress` 对 null 返回 0 且超量程 clamp 到 1；**`HealthScoreDial` 未测得时显示「--」与「未测得」，不谎报为「0 分 / 需要维护」**（针对本轮缺陷的回归防护）
+
+### 文档 (docs)
+- 新增 `docs/code_review/code-review-2026-10-07-round2.md`：13 项问题（严重 2 / 重要 7 / 一般 4），全部已修复
+- `docs/tasks.md`：T-21 标记为进行中（指标与延迟已真实化，进程/启动项/网络明细仍为种子数据）
+
 ## [1.8.156] - 2026-10-07
 
 ### 新增 (feat)
@@ -13,8 +42,8 @@
 - **「关于」页占位数据不可见（T-19）**（`lib/screens/about_screen.dart`）：新增采集状态警示条，`failed` 显示红色「采集失败」、`fallback` 显示琥珀色「以下字段未能实测」并列出具体字段名 + 「重新采集」按钮。Web 平台桩改为如实返回 `failed` 而非 `fallback`
 - **虚假成功提示批量清理（T-20，共 9 处）**：全部改为只陈述真实发生的动作
   - `process_screen.dart`：Unlocker 删除硬编码的假句柄「检测到 1 个占用句柄: PID 9110」与假成功提示，改为明示「句柄枚举能力尚未接入」
-  - `process_screen.dart` + `main.dart`：「强制结束进程」旧实现只从内存列表移除、**从不调用任何终止 API**，却无条件弹「已终止进程」。现真实调用 `Process.kill(ProcessKillMode.immediate)`，按返回码如实上报，失败时保留列表条目；`onKillProcess` 签名改为 `Future<String> Function(int)` 以传递真实结论
-  - `main.dart`：`import 'dart:io'`（`Process.kill` 需要）
+  - `process_screen.dart` + `main.dart`：「强制结束进程」旧实现只从内存列表移除、**从不调用任何终止 API**，却无条件弹「已终止进程」。改为真实调用 dart:io 的进程终止 API，按返回结果如实上报，失败时保留列表条目；`onKillProcess` 签名改为 `Future<String> Function(int)` 以传递真实结论（⚠️ 该版本误用了不存在的 `Process.kill(pid, mode: ProcessKillMode.immediate)`，已在 v1.8.157 修正为 `Process.killPid(pid)`）
+  - `main.dart`：`import 'dart:io'`（`dart:io` 进程 API 需要）
   - `network_screen.dart`：「已成功刷新 DNS 缓存」「已重置 Winsock」均未执行任何命令，改为如实说明未接入
   - `optimizer_screen.dart`：「已一键应用全部推荐策略」实为内存态标记，改为如实说明；「JSON 已复制到剪贴板」从未调用 `Clipboard`（与已修的 `logs_screen` 同类缺陷），现接入真实 `Clipboard.setData` 并处理失败
   - `cleaner_screen.dart`：「正在创建安全还原快照」从未调用任何还原点 API；「清理完成！已成功释放空间」实为列表标记，均已如实改写

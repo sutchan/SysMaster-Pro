@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/system_models.dart';
 import '../services/ping_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/format.dart';
 import '../widgets/fluent_widgets.dart';
 
 class NetworkScreen extends StatefulWidget {
@@ -114,13 +115,13 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
               Expanded(
                 child: MetricCard(
                   title: '实时下载速率',
-                  value: widget.metric.netDownloadMBs.toStringAsFixed(2),
+                  value: fmtMetric(widget.metric.netDownloadMBs, digits: 2),
                   unit: 'MB/s',
                   // 本轮审查修复：原写死「峰值 92.4 MB/s · Wi-Fi 6」，无任何数据来源
                   // （既无峰值统计也无网卡类型探测）。改为只陈述可由当前
                   // 指标直接算出的事实。
-                  subtext: '当前 ${widget.metric.netDownloadMBs.toStringAsFixed(2)} MB/s（网卡类型与峰值未接入统计）',
-                  progress: (widget.metric.netDownloadMBs / 20.0).clamp(0.0, 1.0),
+                  subtext: '当前 ${fmtMetric(widget.metric.netDownloadMBs, digits: 2)} MB/s（网卡类型与峰值未接入统计）',
+                  progress: metricProgress(widget.metric.netDownloadMBs, scale: 20.0),
                   icon: Icons.download,
                   color: AppTheme.primaryLight,
                   statusText: '下行',
@@ -131,11 +132,11 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
               Expanded(
                 child: MetricCard(
                   title: '实时上传速率',
-                  value: widget.metric.netUploadMBs.toStringAsFixed(2),
+                  value: fmtMetric(widget.metric.netUploadMBs, digits: 2),
                   unit: 'MB/s',
                   // 本轮审查修复：原写死「峰值 14.8 MB/s · 已发 6.2 GB」，同样无数据来源。
-                  subtext: '当前 ${widget.metric.netUploadMBs.toStringAsFixed(2)} MB/s（累计发送量未接入统计）',
-                  progress: (widget.metric.netUploadMBs / 5.0).clamp(0.0, 1.0),
+                  subtext: '当前 ${fmtMetric(widget.metric.netUploadMBs, digits: 2)} MB/s（累计发送量未接入统计）',
+                  progress: metricProgress(widget.metric.netUploadMBs, scale: 5.0),
                   icon: Icons.upload,
                   color: AppTheme.successGreen,
                   statusText: '上行',

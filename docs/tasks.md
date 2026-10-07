@@ -1,36 +1,57 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.156  
+**文档版本**: 1.8.157  
 **更新日期**: 2026-10-07  
-**最后更新时间戳**: 2026-10-07 11:40 (UTC+8)  
-**项目状态**: 进行中（T-01 ~ T-16 交付；T-18/T-19/T-20 已完成；**T-21 真实数据源缺失为当前最高优先**）
+**最后更新时间戳**: 2026-10-07 19:40 (UTC+8)  
+**项目状态**: 进行中（T-01 ~ T-16 交付；T-18/T-19/T-20 已完成；**T-21 真实数据源缺失进行中**）
 
-> **⚠️ 本轮（2026-10-07）核心结论**：全量扫描发现**「虚假成功提示」是系统性反模式而非孤立 Bug**——
-> UI 文案断言「已成功完成 X」，但代码路径中**不存在任何实现 X 的真实系统调用**，仅修改内存态数据或
-> 打印固定字符串。此类缺陷不产生任何错误日志，只会让用户基于**虚构的系统状态**做决策，比崩溃更危险。
-> 共发现 **11 处 / 6 文件**，已全部改为只陈述真实发生的动作。完整清单见
-> `docs/code_review/code-review-2026-10-07.md` §1。
+> **⚠️ 本轮（2026-10-07，v1.8.157）头号发现：主干存在一个编译期错误**——
+> `Process.kill(pid, mode: ProcessKillMode.immediate)` 中的 `ProcessKillMode`
+> 类型与 `Process.kill` 静态方法**在任何 Dart SDK 版本中都不存在**（已下载
+> `dart-lang/sdk` 的 `sdk/lib/io/process.dart` 核对 tag 2.19.0 / 3.0.0 / 3.4.0 /
+> 3.8.0 / main，`ProcessKillMode` 出现次数均为 0）。该代码由 v1.8.156 引入，
+> **`flutter analyze` 与 CI 必然失败**。已修正为 `Process.killPid(pid)`
+> 并补 `try/catch`。**这印证了「本机无 Flutter 工具链时未经验证的 Dart 改动
+> 是最高风险项」——上一轮 8 个未验证文件里就有一个是硬编译错误。**
 >
-> **T-19 已完成**：新增 `lib/services/platform_call_result.dart` 定义 `PlatformCallResult<T>` 与
-> `PlatformCallStatus{ok, fallback, failed}` 三态契约，强制调用方区分「成功 / 部分退化 / 完全失败」。
-> 退化判定取**双来源并集**：PowerShell 侧 `ERR` 段（查询抛异常）+ Dart 侧空值检查（查询成功但无值）。
+> **⚠️ 本轮第二发现：提权代理的 token 认证形同虚设（重要·安全）**
+> `elevated_helper.cpp` 只校验 `strlen(token) >= 16`，而文件头注释声称的
+> 「路径含 token，仅当前用户可访问」**在代码中从未被校验**。任意本地用户可
+> 构造 16 位字符串 + 自有目录中的请求文件，拉起本 exe（经 UAC 提权）让代理
+> 以管理员权限执行 `taskkill /F <任意 PID>` / `sc config <任意服务>`。已补路径绑定校验。
 >
-> **本轮新发现的元缺陷**：为 T-19 增加 PowerShell 失败上报时，**我自己的第一版修复是坏的**——
-> `$script:failed = $script:failed + $name + ','` 在 `-Command` / `[ScriptBlock]::Create()` 下
-> 写入的是**另一个作用域**，函数内 `catch` 确实触发了，但调用方 `$failed` 始终为空 ⇒ `ERR` 恒为空
-> ⇒ 退化上报形同虚设且无任何异常。改用引用类型 `[System.Collections.ArrayList]` 后修复，
-> **实跑对比：修复前 `ERR=` → 修复后 `ERR=MB`**。此坑已写入脚本注释与审查报告 §3 I-2。
+> **⚠️ 本轮第三发现：虚假成功提示有「第二形态」——伪装成进行中的进度动画**
+> v1.8.156 清理的 11 处均为**同步弹提示**，grep「成功」即可命中；而本轮发现的
+> 3 处文案都是「正在…」，藏在 `Future.delayed` 循环里，**必然漏检**：
+> `_runPingTest` 转圈后报「网关 1ms · DNS 3ms · 主干网 Xms」，
+> 其中 `X = 8 + (DateTime.now().millisecond % 8)`，**从未发出任何网络包**。
+> **审查纪律更新：审查任何 UI 动作须额外回答「这个循环里调了什么系统 API」。**
 >
-> **⚠️ 验证边界**：本机**无 Flutter/Dart 工具链**（E: 盘不可访问，已探测确认），
-> 本轮 Dart 改动**未经 `flutter analyze` / `flutter test`**，**必须以 CI（`build.yml`）结果为准**。
-> 已完成的替代验证：PowerShell 实跑（含失败注入对比）、`check_version_consistency.mjs`（13 项 = v1.8.156）、
-> `node --check` 5 个 JS、toast/InfoBar XSS 加固的隔离 VM 功能测试。
+> **T-21 进展**：指标采样（`system_metrics`）与网络延迟（`ping_service`）已真实化，
+> `SystemMetric` 字段改为**可空**——这是本任务的关键结构变更：旧模型所有字段为
+> 非空 `double`，结构上迫使调用方必须给出数字，**编造数据是类型选择的结果而非
+> 作者疏忽**。GPU 指标 / CPU 温度 / 显存无可靠来源，保持 `null`（未接入）。
 >
-> **⚠️ 重要更正（2026-10-05 23:50）**：`E:\Program Files\Flutter` 所在的 **E: 盘当前不可访问**（本机仅 C: 盘 + `\\Tanas3` 网络共享盘）。**替代验证手段**：PowerShell 脚本还原成 `.ps1` 后用 `[ScriptBlock]::Create((Get-Content -Raw <file>))` 执行（本机执行策略 `Restricted`）；Node 门禁实跑；开发服务器实跑。
+> **⚠️ 验证边界**：本机**无 Flutter/Dart 工具链**（E: 盘不可访问，本轮已重新探测确认），
+> 本轮 Dart 改动（13 文件）**未经 `flutter analyze` / `flutter test`**，
+> **必须以 CI（`build.yml`）结果为准**。风险最高三处：`SystemMetric` 可空化
+> （跨 3 文件 51 个消费点）、`HealthScoreDial` 新增 `isMeasured`、
+> `main.dart` 的 `_sampleOnce`。
+> 已完成的替代验证：PowerShell 指标采集脚本实跑、ping/网关探测实跑、
+> 中英文输出正则 Node 对比、`check_version_consistency.mjs`、`check_large_files.mjs`、
+> 括号平衡 sanity 检查、`ProcessKillMode` 不存在的跨版本 grep 证实。
+>
+> **⚠️ 我自己写的修复也是坏的（第二次实证）**：本轮新增 `PingService` 时，
+> 第一版正则只匹配英文 `Average = 13ms`，而**本机中文 Windows 实际输出
+> `平均 = 13ms`** —— 只写 `/Average/` 会完全失配，导致**真实可达的主机被误判为
+> 不可达**。这比原缺陷更隐蔽：不崩溃，只把成功安静地报成失败。**只读代码绝对
+> 发现不了，必须实跑。**
+
+> **⚠️ 重要更正（2026-10-04 23:50）**：`E:\Program Files\Flutter` 所在的 **E: 盘当前不可访问**（本机仅 C: 盘 + `\\Tanas3` 网络共享盘）。**替代验证手段**：PowerShell 脚本还原成 `.ps1` 后用 `[ScriptBlock]::Create((Get-Content -Raw <file>))` 执行（本机执行策略 `Restricted`；⚠️ 沙箱会拦含 `Invoke-Expression` 的内联命令，必须落文件）；Node 门禁实跑；开发服务器实跑。
 >
 > **本轮上一轮代码审查的核心结论（2026-10-05）**：详见 `docs/code_review/code-review-2026-10-05.md`。**T-12「硬件 S.M.A.R.T. 真实采集」此前的完成结论部分不成立**——`hardware_service_io.dart` 的脚本用 `\"` 在 PowerShell 中做转义（PowerShell 无反斜杠转义），导致主板/OS 采集语句解析失败、被 `G()` 的 `catch{return ''}` 吞成空串。已修复并实跑验证。
 >
-> **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描到 19 个 JS 文件，**完全未覆盖 `lib/` 的 Dart 文件**，而两轮全部真实缺陷都在 Dart 侧；其输出的"严重问题"经复核**全为误报**。Dart 代码不可依赖自动脚本。
+> **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描到 19 个 JS 文件，**完全未覆盖 `lib/` 的 Dart 文件**，而历轮全部真实缺陷都在 Dart 侧；其输出的"严重问题"经复核**全为误报**。Dart 代码不可依赖自动脚本。
 
 > **历史说明（T-16续，2026-10-05 本轮）**：`startupInspection` 与 `logArchive` 已接入**真实只读** API（新增 `lib/services/startup_inspection{,_io,_web}.dart`、`log_archive{,_io,_web}.dart`，均已实跑验证）；`junkCleanup` 的**伪造释放量 0.85 GB 已移除**，改为如实报失败。
 
@@ -87,7 +108,11 @@
 | **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 CPU 核心格子 `RenderFlex` 溢出 | P2（中） | ✅ 已修复（v1.8.155，列数自适应 + `FittedBox`兜底 + aspectRatio 1.1→2.2；**未经 flutter test 验证**） | 3h |
 | **T-19** | **平台调用层失败可见性治理**（原为本轮审查新增，最高优先）：所有 PowerShell 调用都`catch` 成默认值，是 C-2/H-1/H-2/H-3 四个问题的共同根源 | P1（高） | ✅ 已完成（v1.8.156，新增 `lib/services/platform_call_result.dart` 三态契约；`hardware_service` 已改造；PowerShell 侧新增 `ERR` 退化上报 + 12 用例单测） | 6h |
 | **T-20** | **junkCleanup 删除策略决策**（原为本轮审查新增）：明确回收站软删除 vs 直删，并移除 UI 中的虚假成功提示 | P1（高） | ✅ 已完成（v1.8.156）。决策＝**回收站软删除**（直删不可逆，风险高于收益）；虚假成功提示清理 **11 处 / 6 文件**；累计看板伪造初值归零 | 决策 1h + 实现 6h |
-| **T-21** | **真实数据源缺失**（v1.8.156 审查新增，P1）：仪表盘指标（`_startMetricsSimulation` 的 `Random()`）、进程列表、启动项、网络连接**全部来自种子数据/随机数**。v1.8.156 已把虚假成功文案改为如实说明，但根因未解决——这些功能只能停留在演示态 | P1（高） | ⬜ 待开始 | 20h+ |
+| **T-21** | **真实数据源缺失**（v1.8.156 审查新增，P1）：仪表盘指标（`_startMetricsSimulation` 的 `Random()`）、进程列表、启动项、网络连接**全部来自种子数据/随机数**。v1.8.156 已把虚假成功文案改为如实说明，**v1.8.157 开始修根因** | P1（高） | 🟡 **进行中**（v1.8.157：指标采样与网络延迟已真实化；进程列表 / 启动项明细 / 网络连接表 / 应用流量排行 / 大文件枚举**仍为种子数据**） | 20h+ |
+
+> **T-21 进展（v1.8.157）**：已接入 `system_metrics`（CPU / 逐核 / 内存 / 磁盘 / 网络吞吐，PowerShell CIM 实跑验证）与 `ping_service`（真实 ICMP）。`SystemMetric` 字段已**改为可空**——这是本任务的关键结构变更：旧模型所有字段为非空 `double`，结构上迫使调用方必须给出数字，**编造数据是类型选择的结果而非作者疏忽**。GPU 指标 / CPU 温度 / 显存无可靠来源，**保持 `null`（未接入）**，不再由 CPU 负载反推。
+>
+> **⚠️ 本轮最重要的认知修正**：虚假成功提示有**第二形态**——伪装成「进行中」的进度动画。v1.8.156 清理的 11 处均为**同步弹提示**，只 grep「成功」即可命中；而 `_runPingTest`（转圈后报「网关 1ms」，数值来自 `DateTime.now().millisecond % 8`）、`_startScan`（10 步进度条声称扫描磁盘，实际未访问）、`quick_optimize_dialog`（1.4s 进度条第 2/3 项至今无实现）文案都是「正在…」，藏在 `Future.delayed` 循环里，**必然漏检**。下轮起审查任何 UI 动作须额外回答「这个循环里调了什么系统 API」。
 
 > **T-14 为何是 P0**：CI（`build.yml`）执行 `flutter test` 门禁，而大重构后 `test/` 仅剩 1 个 9 行冒烟测试，任何回归都会直接漏过。该冒烟测试本身也偏脆弱——断言 `find.text('SysMaster')` 依赖 `main.dart:852` 侧边栏品牌文本，UI 一旦重构即静默失效。
 >
@@ -179,7 +204,69 @@
 
 ---
 
-## 4. 代码审查与安全性审查（2026-10-07，v1.8.156）
+## 4. 代码审查与安全性审查（2026-10-07，v1.8.157）
+
+完整报告：**`docs/code_review/code-review-2026-10-07-round2.md`**（13 项问题：严重 2 / 重要 7 / 一般 4；**全部已修复**）。
+
+### 4.1 头号发现：主干存在编译期错误（严重）
+
+`lib/main.dart` 的 `Process.kill(pid, mode: ProcessKillMode.immediate)` —— `ProcessKillMode` 类型与 `Process.kill` 静态方法**在任何 Dart SDK 版本中都不存在**。已下载 `dart-lang/sdk` 的 `sdk/lib/io/process.dart` 核对 tag `2.19.0` / `3.0.0` / `3.4.0` / `3.8.0` / `main`，`ProcessKillMode` 出现次数**均为 0**；dart:io 实际提供 `static bool killPid(int pid, [ProcessSignal signal])`。
+
+该代码由 **v1.8.156 引入**（T-20「真实结束进程」修复），`flutter analyze` 与 CI 的 build 步骤**必然失败**。原代码还把返回类型误标为 `ProcessResult` 并与 `0` 比较。已改为 `Process.killPid(pid)` + `try/catch`（该调用在进程已消失/无权限时返回 `false`，**部分版本会抛 `ProcessException`**，原代码假定不抛）。
+
+> **印证**：「本机无工具链时未验证的 Dart 改动是最高风险项」——上一轮 8 个未验证文件里就有一个是硬编译错误。
+
+### 4.2 提权代理 token 认证失效（重要·安全）
+
+`windows/elevated_helper/elevated_helper.cpp` 原只校验 `strlen(argv[1]) >= 16`，而文件头注释声称的「路径含 token，仅当前用户可访问」**在代码中从未被校验**——该安全属性只存在于注释里。任意本地用户可构造 16 位字符串 + 自有目录中的请求文件，拉起本 exe（经 UAC 提权）让代理以管理员权限执行 `taskkill /F <任意 PID>` / `sc config <任意服务> start= Disabled`。参数白名单（`IsSafeServiceName` 等）限制参数形态，但**不限制「谁能调用」**。已补路径绑定校验（请求与响应路径必须同时包含 token，否则返回 5）。
+
+### 4.3 虚假成功提示的「第二形态」：伪装成进行中的进度动画（重要）
+
+v1.8.156 清理的 11 处均为**同步弹提示**，grep「成功」即可命中。本轮发现的 3 处文案都是「正在…」，藏在 `Future.delayed` 循环里，**必然漏检**：
+
+| # | 文件 | 伪装形态 | 实际行为 |
+| :-- | :--- | :--- | :-- |
+| 1 | `network_screen.dart` `_runPingTest` | 转圈 900ms 后报「网关 1ms · DNS 3ms · 主干网 Xms (优异)」 | `X = 8 + (DateTime.now().millisecond % 8)`，**从未发出任何网络包** |
+| 2 | `cleaner_screen.dart` `_startScan` | 10 步进度条 +「正在深度扫描 C 盘…」「扫描 >1GB 超大文件…」 | **未访问任何磁盘**，列表始终是种子数据 |
+| 3 | `ui/quick_optimize_dialog.dart` | 1.4s 进度条 +「1. 正在深度整理待机列表物理内存… 3. 正在微调 CPU 线程与服务调度优先级…」 | 仅 `Future.delayed` 后 `pop()`，第 2/3 项至今无任何实现 |
+
+**审查纪律更新**：审查任何 UI 动作须额外回答「**这个循环里调了什么系统 API**」。
+
+### 4.4 T-21 真实数据源：结构性改造（重要）
+
+- [x] **`SystemMetric` 字段改为可空**——本任务最关键的变更。旧模型所有字段为非空 `double`，结构上迫使调用方必须给出数字，**编造数据是类型选择的结果而非作者疏忽**。现 `null` = 未测得、数值 = 实测值；新增 `SystemMetric.unavailable`
+- [x] **真实指标采样**（新增 `lib/services/system_metrics{,_io,_web}.dart`）：CPU 负载 / 逐核占用 / 内存 / 磁盘 / 网络吞吐（PowerShell CIM + PerfFormattedData）。**PowerShell 侧对取不到的项不输出该键**（而非输出 0），Dart 侧据此判定「未测得」。**已实跑验证**：`CPU_LOAD=4 / RAM_TOTAL_GB=11.98 / DISK_TOTAL_GB=63.96 / CPU_CORE_LOADS=17,23,0`
+- [x] **删除 `_startMetricsSimulation`**：原用 `Random()` 伪造全部指标 —— `cpuCoreUsages = 20.0 + ((i*3.5)%45)` 是**循环数列**且恒画 16 格；`cpuTemp = 45 + cpu/100*25` **由 CPU 负载反推温度**；`ramTotalGB`/`vramTotalGB`/`diskTotalGB` 写死 `32.0`/`12.0`/`512.0`（**实跑本机为 11.98 GB / 63.96 GB**）；`healthScore = max(75, …)` **有下限 75，永不显示「需要维护」**；4 条历史折线预置随机点，图表一打开就显示从未发生过的历史
+- [x] **真实网络延迟**（新增 `lib/services/ping_service{,_io,_web}.dart`）：`ping.exe` + `Get-NetRoute` 取默认网关，**已实跑验证**（`GW=192.168.10.1`，`平均 = 13ms`）
+- [x] **无来源指标保持 `null`**：GPU 占用/温度、显存、CPU 温度**不再由 CPU 负载反推**；`HealthScoreDial` 新增 `isMeasured`，未测得时显示「--」与「未测得」徽章，**不落入「0 分 / 需要维护」语义分支**
+- [x] **内存整理不再覆盖真实采样值**：`_handleTrimMemory` 原在重建指标时写回 `32.0`/`12.0`/`512.0` 假常量，且 `healthScore: min(100, _metric.healthScore + 4)` **每次整理内存凭空加 4 分**。现一律沿用实测值
+- [x] **防退化格式化层**（新增 `fmtMetric`/`fmtMetricInt`/`fmtMetricIntOrNull`/`metricProgress`）：**签名上不提供「回退到 0 的数字」的入口** —— 否则 `metric.cpuPercent ?? 0 > 80` 会编译通过，把「未测得」悄悄变成 0% 参与判断
+- [ ] **仍未真实化**：进程列表、启动项明细、网络连接表、应用流量排行、大文件枚举
+
+### 4.5 我自己写的修复也是坏的（第二次实证）
+
+本轮新增 `PingService` 时，第一版正则只匹配英文 `Average = 13ms`，而**本机中文 Windows 实际输出 `平均 = 13ms`** —— 只写 `/Average/` 完全失配，导致**真实可达的主机被误判为不可达**。这比原缺陷更隐蔽：不崩溃，只把成功安静地报成失败。已改为 `(?:Average|平均)` 并用 Node 对中英双语样本各跑一次确认命中。
+
+> 与 v1.8.156 的 `$script:failed` 作用域错误同构：**只读代码绝对发现不了，必须实跑。**
+
+### 4.6 其他修复
+
+- `_startClean` 的 `setState` 前**缺 `mounted` 守卫**（循环内守卫只在 10 轮全走完时被绕过，恰是最可能已卸载的路径）
+- 网络页**初值伪造**：`_currentPing = 12` + 「网络连接正常 (平均延迟 12ms · 丢包率 0%)」——应用刚启动、一次探测都没跑，徽标已显示「12 ms 延迟」
+- 多处副文本/徽标写死无来源数据：「峰值 92.4 MB/s · Wi-Fi 6」「峰值 14.8 MB/s · 已发 6.2 GB」「SSD 98%」「RTX 4070Ti」——既无峰值统计也无硬件探测
+- `IsSafeImageName` 比较方向倒序（`(c <= 'z' && c >= 'a')`），逻辑等价但易被后续维护误读为「上界在前」而改错
+
+### 4.7 安全性审查复核
+
+- [x] **已修**：提权代理 token 认证失效（见 §4.2）
+- [x] **已复核未发现**：命令注入（全部 `Process.run` 参数数组 + `runInShell: false`；提权代理用 `CreateProcessW` 且参数经白名单校验）、路径遍历（`sendFile` 全为硬编码绝对路径）、SQL 注入（无数据库）、敏感信息泄露（自启巡检刻意只输出聚合计数）、剪贴板（只写不读）、开发服务器绑定面（v1.8.155 已修，本轮复核确认）
+- [x] **复核为安全**：`site/app.js:49` 的 `innerHTML` 拼接——`n` 取自 `data-icon` 属性，`ICONS` 为静态常量表且有 `if (!p) return` 守卫，**不构成 XSS**（与上轮已修的 `prototype/js/app.js` toast/InfoBar 不同）。此处不改动，仅记录结论
+
+### 4.8 测试同步
+
+`test/widgets/dashboard_cards_test.dart` 新增 **5 个用例**：`SystemMetric.unavailable` 全字段为 null；分母为 0 时不产生 NaN/Infinity；`fmtMetric` 对 null 返回 `--` 而非 `0`；`metricProgress` 对 null 返回 0 且超量程 clamp 到 1；**`HealthScoreDial` 未测得时不谎报为「0 分 / 需要维护」**（针对本轮缺陷的回归防护）。**未运行**——本机无 Flutter 工具链。
+
+## 5. 上一轮（2026-10-07，v1.8.156）审查结论
 
 完整报告：**`docs/code_review/code-review-2026-10-07.md`**（14 项问题：严重 3 / 重要 7 / 一般 4；**全部已修复**）。
 

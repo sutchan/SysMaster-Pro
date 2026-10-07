@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'models/system_models.dart';
@@ -19,6 +18,7 @@ import 'services/idle_trigger_service.dart';
 import 'services/system_load.dart';
 import 'services/maintenance_executor.dart';
 import 'services/memory_trim.dart';
+import 'services/system_metrics.dart';
 import 'utils/format.dart';
 import 'mock/seed_data.dart';
 import 'ui/nav_items.dart';
@@ -116,7 +116,6 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
   Timer? _metricsTimer;
-  final _random = Random();
   final FocusNode _keyboardFocusNode = FocusNode();
 
   // 累计优化成果统计
@@ -129,30 +128,21 @@ class _MainShellState extends State<MainShell> {
   double _bootTimeSavedSec = 0;
 
   // 实时指标
-  SystemMetric _metric = SystemMetric(
-    cpuPercent: 32.0,
-    cpuTemp: 52.0,
-    cpuFreqGHz: 4.2,
-    cpuCoreUsages: List.generate(16, (i) => (20.0 + ((i * 3.5) % 45)).toDouble()),
-    ramUsedGB: 18.4,
-    ramTotalGB: 32.0,
-    gpuPercent: 28.0,
-    gpuTemp: 48.0,
-    vramUsedGB: 4.2,
-    vramTotalGB: 12.0,
-    diskUsedGB: 342.0,
-    diskTotalGB: 512.0,
-    netDownloadMBs: 3.4,
-    netUploadMBs: 0.8,
-    pingMs: 12,
-    healthScore: 88,
-  );
+  //
+  // T-21：初值原为一整套编造数据（CPU 32% / 内存 18.4GB / 显存 4.2GB /
+  // 磁盘 342GB / 延迟 12ms / 健康分 88），应用一启动就向用户断言了
+  // 一组从未测量过的系统状态。现初始化为 [SystemMetric.unavailable]，
+  // 首次真实采样成功后才逐步填充。
+  SystemMetric _metric = SystemMetric.unavailable;
 
-  // 历史趋势缓存
-  final List<double> _cpuHistory = [22.0, 28.0, 35.0, 30.0, 42.0, 38.0, 32.0, 45.0, 36.0, 32.0];
-  final List<double> _ramHistory = [55.0, 56.0, 57.0, 57.0, 58.0, 58.0, 57.0, 58.0, 57.0, 57.0];
-  final List<double> _gpuHistory = [18.0, 22.0, 28.0, 35.0, 24.0, 20.0, 32.0, 28.0, 25.0, 28.0];
-  final List<double> _netHistory = [12.0, 18.0, 25.0, 40.0, 22.0, 15.0, 30.0, 45.0, 20.0, 24.0];
+  // 历史趋势缓存。
+  //
+  // T-21：原预置 10 个随机点（[22.0, 28.0, 35.0, ...]），使折线图一打开
+  // 就显示一段**从未发生过的历史**。现全部置空，由真实采样逐步累积。
+  final List<double> _cpuHistory = <double>[];
+  final List<double> _ramHistory = <double>[];
+  final List<double> _gpuHistory = <double>[];
+  final List<double> _netHistory = <double>[];
 
   // 垃圾清理分类
   late List<CleanCategory> _cleanCategories;
@@ -193,7 +183,7 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _initData();
-    _startMetricsSimulation();
+    _startMetricsSampling();
     _idleTrigger = IdleTriggerService(
       idleThreshold: Duration(minutes: _idleMinutes),
       cpuLimitPercent: _idleCpuLimitPercent,
@@ -207,7 +197,7 @@ class _MainShellState extends State<MainShell> {
   void didUpdateWidget(covariant MainShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.refreshIntervalSec != widget.refreshIntervalSec) {
-      _startMetricsSimulation();
+      _startMetricsSampling();
     }
     // 专家项在「简单版」下不可见；若当前正停留在专家项上，切换模式后必须回落
     // 到第一个可见项。此处直接赋值而不用 setState——didUpdateWidget 本身已在
@@ -302,62 +292,82 @@ class _MainShellState extends State<MainShell> {
     _tasks = seed.tasks;
   }
 
-  void _startMetricsSimulation() {
+  /// T-21：**真实指标采样**（替换原 `_startMetricsSimulation` 的随机数模拟）。
+  ///
+  /// 旧实现是本项目最典型的编造数据源：
+  /// - `cpuCoreUsages` = `20.0 + ((i * 3.5) % 45)`，即一个**循环数列**，
+  ///   与本机任何真实负载无关，且不论机器是 4 核还是 64 核都画 16 格；
+  /// - `cpuTemp` = `45 + cpu/100*25`，**由 CPU 占用率反推温度**——温度
+  ///   与负载无此因果关系，纯属编造；
+  /// - `ramTotalGB: 32.0` / `vramTotalGB: 12.0` / `diskTotalGB: 512.0`
+  ///   是写死常量，与本机硬件无关（实测本机为 11.98GB / 63.96GB）；
+  /// - `healthScore` 由随机 CPU/内存经 `max(75, ...)` 推出，
+  ///   即**分数有下限 75，永远不会显示「需要维护」**。
+  ///
+  /// 现改为经 [SystemMetricsService] 真实采样（PowerShell CIM）。
+  /// 采集失败或字段无来源时保持 `null`，由 UI 渲染为「-- / 未接入」。
+  void _startMetricsSampling() {
     _metricsTimer?.cancel();
     _metricsTimer = Timer.periodic(Duration(seconds: widget.refreshIntervalSec), (timer) {
       if (!mounted) return;
-      setState(() {
-        final cpuDelta = (_random.nextDouble() - 0.5) * 8.0;
-        final newCpu = (_metric.cpuPercent + cpuDelta).clamp(15.0, 85.0).toDouble();
+      unawaited(_sampleOnce());
+    });
+    // 立即采一次，避免首屏长时间显示「--」。
+    unawaited(_sampleOnce());
+  }
 
-        final ramDelta = (_random.nextDouble() - 0.5) * 0.4;
-        final newRam = (_metric.ramUsedGB + ramDelta).clamp(12.0, 26.0).toDouble();
+  /// 执行一次真实采样并写入状态。
+  Future<void> _sampleOnce() async {
+    final SystemMetric sampled = await SystemMetricsService.sample();
+    // PowerShell 最长 8s，跨帧期间组件可能已卸载。
+    if (!mounted) return;
 
-        final gpuDelta = (_random.nextDouble() - 0.5) * 6.0;
-        final newGpu = (_metric.gpuPercent + gpuDelta).clamp(10.0, 90.0).toDouble();
+    final double? cpu = sampled.cpuPercent;
+    final double? ramUsed = sampled.ramUsedGB;
 
-        final newDown = (0.5 + _random.nextDouble() * 5.5).toDouble();
-        final newUp = (0.2 + _random.nextDouble() * 1.5).toDouble();
-        final newPing = 8 + _random.nextInt(8);
+    setState(() {
+      // 无数据的字段沿用上一次实测值；**首次采样即无数据时保持 null**，
+      // 绝不用 0 或随机值填补。
+      _metric = SystemMetric(
+        cpuPercent: cpu ?? _metric.cpuPercent,
+        cpuTemp: sampled.cpuTemp,
+        cpuFreqGHz: sampled.cpuFreqGHz,
+        cpuCoreUsages: sampled.cpuCoreUsages.isEmpty
+            ? _metric.cpuCoreUsages
+            : sampled.cpuCoreUsages,
+        ramUsedGB: ramUsed ?? _metric.ramUsedGB,
+        ramTotalGB: sampled.ramTotalGB ?? _metric.ramTotalGB,
+        // GPU / 显存 / CPU 温度尚无可靠来源，保持 null（未接入），
+        // 不再用「由 CPU 负载反推」的方式伪造。
+        gpuPercent: null,
+        gpuTemp: null,
+        vramUsedGB: null,
+        vramTotalGB: null,
+        diskUsedGB: sampled.diskUsedGB ?? _metric.diskUsedGB,
+        diskTotalGB: sampled.diskTotalGB ?? _metric.diskTotalGB,
+        netDownloadMBs: sampled.netDownloadMBs,
+        netUploadMBs: sampled.netUploadMBs,
+        pingMs: null, // 由 PingService 提供
+        healthScore: sampled.healthScore ?? _metric.healthScore,
+      );
 
-        final newCores = List.generate(16, (i) {
-          final base = newCpu * (0.6 + (_random.nextDouble() * 0.8));
-          return base.clamp(5.0, 98.0).toDouble();
-        });
-
-        final calculatedFreq = double.parse((3.6 + (newCpu / 100.0) * 1.4).toStringAsFixed(2));
-
-        _metric = SystemMetric(
-          cpuPercent: newCpu,
-          cpuTemp: (45.0 + (newCpu / 100.0) * 25.0).toDouble(),
-          cpuFreqGHz: calculatedFreq,
-          cpuCoreUsages: newCores,
-          ramUsedGB: newRam,
-          ramTotalGB: 32.0,
-          gpuPercent: newGpu,
-          gpuTemp: (42.0 + (newGpu / 100.0) * 32.0).toDouble(),
-          vramUsedGB: (3.8 + (newGpu / 100.0) * 4.5).toDouble(),
-          vramTotalGB: 12.0,
-          diskUsedGB: 342.0,
-          diskTotalGB: 512.0,
-          netDownloadMBs: newDown,
-          netUploadMBs: newUp,
-          pingMs: newPing,
-          healthScore: max(75, 100 - (newCpu * 0.15 + (newRam / 32.0 * 100 - 40) * 0.25).toInt()),
-        );
-
-        _cpuHistory.add(newCpu);
+      // 历史序列仅在测得真实值时追加，避免把「无数据」画成折线。
+      if (cpu != null) {
+        _cpuHistory.add(cpu);
         if (_cpuHistory.length > 10) _cpuHistory.removeAt(0);
-
-        _ramHistory.add(((newRam / 32.0) * 100.0).toDouble());
+      }
+      final double? ramPct = sampled.ramPercent;
+      if (ramPct != null) {
+        _ramHistory.add(ramPct);
         if (_ramHistory.length > 10) _ramHistory.removeAt(0);
-
-        _gpuHistory.add(newGpu);
-        if (_gpuHistory.length > 10) _gpuHistory.removeAt(0);
-
-        _netHistory.add((newDown / 10.0 * 100.0).clamp(0.0, 100.0).toDouble());
+      }
+      // GPU 序列已无真实来源，清空而非继续展示历史随机点。
+      _gpuHistory.clear();
+      final double? down = sampled.netDownloadMBs;
+      if (down != null) {
+        _netHistory.add((down / 10.0 * 100.0).clamp(0.0, 100.0).toDouble());
         if (_netHistory.length > 10) _netHistory.removeAt(0);
-      });
+      }
     });
   }
 
@@ -555,6 +565,7 @@ class _MainShellState extends State<MainShell> {
     if (!mounted) return;
     if (result.ok) {
       final double reclaimed = result.freedGB;
+      final double? prevRamUsed = _metric.ramUsedGB;
       setState(() {
         _cumulativeRamReclaimedGB += reclaimed;
         _metric = SystemMetric(
@@ -562,18 +573,27 @@ class _MainShellState extends State<MainShell> {
           cpuTemp: _metric.cpuTemp,
           cpuFreqGHz: _metric.cpuFreqGHz,
           cpuCoreUsages: _metric.cpuCoreUsages,
-          ramUsedGB: max(0.0, _metric.ramUsedGB - reclaimed).toDouble(),
-          ramTotalGB: 32.0,
+          // 仅在已有实测内存值时才做扣减；未测得则保持 null。
+          ramUsedGB: prevRamUsed == null
+              ? null
+              : (prevRamUsed - reclaimed).clamp(0.0, double.infinity).toDouble(),
+          // T-21：原写死32.0 / 12.0 / 512.0，与本机实际容量无关
+          // （实测本机内存 11.98GB、主盘 63.96GB），整理内存时还会把
+          // 正确采样到的容量**覆盖回假常量**。现一律沿用实测值。
+          ramTotalGB: _metric.ramTotalGB,
           gpuPercent: _metric.gpuPercent,
           gpuTemp: _metric.gpuTemp,
           vramUsedGB: _metric.vramUsedGB,
-          vramTotalGB: 12.0,
+          vramTotalGB: _metric.vramTotalGB,
           diskUsedGB: _metric.diskUsedGB,
-          diskTotalGB: 512.0,
+          diskTotalGB: _metric.diskTotalGB,
           netDownloadMBs: _metric.netDownloadMBs,
           netUploadMBs: _metric.netUploadMBs,
           pingMs: _metric.pingMs,
-          healthScore: min(100, _metric.healthScore + 4),
+          // T-21：原为 `min(100, healthScore + 4)`——每次整理内存凭空
+          // 加 4 分，**没有任何评分依据**。现交由下一次真实采样按
+          // 「CPU 占用 50% + 内存占用 50%」口径重算。
+          healthScore: _metric.healthScore,
         );
       });
     }
@@ -771,7 +791,7 @@ class _MainShellState extends State<MainShell> {
               isDark: isDark,
               uiMode: widget.uiMode,
               themeMode: widget.themeMode,
-              appVersion: 'v1.8.156',
+              appVersion: 'v1.8.157',
               onOpenCommandPalette: _openCommandPalette,
               onQuickOptimize: _quickOptimize,
               onUiModeChanged: widget.onUiModeChanged,
