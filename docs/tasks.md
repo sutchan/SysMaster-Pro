@@ -1,20 +1,36 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.155  
-**更新日期**: 2026-10-05  
-**最后更新时间戳**: 2026-10-05 23:50 (UTC+8)  
-**项目状态**: 进行中（T-01 ~ T-16 交付；**代码审查与安全审查已完成，14 项问题已修复**；剩余 T-17 / T-18 已修复待验证 / junkCleanup 决策）  
+**文档版本**: 1.8.156  
+**更新日期**: 2026-10-07  
+**最后更新时间戳**: 2026-10-07 11:40 (UTC+8)  
+**项目状态**: 进行中（T-01 ~ T-16 交付；T-18/T-19/T-20 已完成；**T-21 真实数据源缺失为当前最高优先**）
 
-> **⚠️ 重要更正（2026-10-05 23:50）**：`E:\Program Files\Flutter` 所在的 **E: 盘当前不可访问**（本机仅 C: 盘 + `\\Tanas3` 网络共享盘），`find /c -maxdepth 4 -name flutter.bat` 与 `dart.exe` 搜索均无结果。因此**本轮无法运行 `flutter analyze` / `flutter test`**，所有 Dart 改动以 CI（`build.yml`）结果为准。
+> **⚠️ 本轮（2026-10-07）核心结论**：全量扫描发现**「虚假成功提示」是系统性反模式而非孤立 Bug**——
+> UI 文案断言「已成功完成 X」，但代码路径中**不存在任何实现 X 的真实系统调用**，仅修改内存态数据或
+> 打印固定字符串。此类缺陷不产生任何错误日志，只会让用户基于**虚构的系统状态**做决策，比崩溃更危险。
+> 共发现 **11 处 / 6 文件**，已全部改为只陈述真实发生的动作。完整清单见
+> `docs/code_review/code-review-2026-10-07.md` §1。
 >
-> 替代验证手段（本轮已采用并全部通过）：
-> - **PowerShell 脚本实跑**：把 Dart 内嵌脚本还原成 `.ps1` 后用 `[ScriptBlock]::Create((Get-Content -Raw <file>))` 执行，逐条比对修复前后输出（本机执行策略为 `Restricted`，`.ps1` 不能直接运行；`powershell -Command "...Invoke-Expression..."` 会被安全策略拦截）；
-> - **Node 门禁实跑**：`check_version_consistency.mjs`（13 项 = v1.8.155）、`node --check` 5 个 JS 文件；
-> - **开发服务器实跑**：验证绑定面与 CORS 收敛（`VIA_LAN_IP=TIMEOUT`、`CORS(evil origin)=null`）。
-
-> **本轮代码审查的核心结论（2026-10-05）**：详见 `docs/code_review/code-review-2026-10-05.md`。**T-12「硬件 S.M.A.R.T. 真实采集」此前的完成结论部分不成立**——`hardware_service_io.dart` 的脚本用 `\"` 在 PowerShell 中做转义（PowerShell 无反斜杠转义），导致主板/OS 采集语句解析失败、被 `G()` 的 `catch{return ''}` 吞成空串，"关于"页长期显示占位数据且无任何异常日志。已修复并实跑验证（修复前 `MB=[] OS=[]`，修复后取到真实值）。另发现顶层与嵌套分隔符冲突导致磁盘子字段静默丢失、`Select-Object -First 1 Name` 连表头一起输出两项解析缺陷。
+> **T-19 已完成**：新增 `lib/services/platform_call_result.dart` 定义 `PlatformCallResult<T>` 与
+> `PlatformCallStatus{ok, fallback, failed}` 三态契约，强制调用方区分「成功 / 部分退化 / 完全失败」。
+> 退化判定取**双来源并集**：PowerShell 侧 `ERR` 段（查询抛异常）+ Dart 侧空值检查（查询成功但无值）。
 >
-> **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描到 19 个 JS 文件，**完全未覆盖 `lib/` 的 49 个 Dart 文件**，而本轮全部真实缺陷都在 Dart 侧。该脚本输出的 3 条"严重问题"经复核**全为误报**（详见报告 §5）。Dart 代码不可依赖自动脚本。
+> **本轮新发现的元缺陷**：为 T-19 增加 PowerShell 失败上报时，**我自己的第一版修复是坏的**——
+> `$script:failed = $script:failed + $name + ','` 在 `-Command` / `[ScriptBlock]::Create()` 下
+> 写入的是**另一个作用域**，函数内 `catch` 确实触发了，但调用方 `$failed` 始终为空 ⇒ `ERR` 恒为空
+> ⇒ 退化上报形同虚设且无任何异常。改用引用类型 `[System.Collections.ArrayList]` 后修复，
+> **实跑对比：修复前 `ERR=` → 修复后 `ERR=MB`**。此坑已写入脚本注释与审查报告 §3 I-2。
+>
+> **⚠️ 验证边界**：本机**无 Flutter/Dart 工具链**（E: 盘不可访问，已探测确认），
+> 本轮 Dart 改动**未经 `flutter analyze` / `flutter test`**，**必须以 CI（`build.yml`）结果为准**。
+> 已完成的替代验证：PowerShell 实跑（含失败注入对比）、`check_version_consistency.mjs`（13 项 = v1.8.156）、
+> `node --check` 5 个 JS、toast/InfoBar XSS 加固的隔离 VM 功能测试。
+>
+> **⚠️ 重要更正（2026-10-05 23:50）**：`E:\Program Files\Flutter` 所在的 **E: 盘当前不可访问**（本机仅 C: 盘 + `\\Tanas3` 网络共享盘）。**替代验证手段**：PowerShell 脚本还原成 `.ps1` 后用 `[ScriptBlock]::Create((Get-Content -Raw <file>))` 执行（本机执行策略 `Restricted`）；Node 门禁实跑；开发服务器实跑。
+>
+> **本轮上一轮代码审查的核心结论（2026-10-05）**：详见 `docs/code_review/code-review-2026-10-05.md`。**T-12「硬件 S.M.A.R.T. 真实采集」此前的完成结论部分不成立**——`hardware_service_io.dart` 的脚本用 `\"` 在 PowerShell 中做转义（PowerShell 无反斜杠转义），导致主板/OS 采集语句解析失败、被 `G()` 的 `catch{return ''}` 吞成空串。已修复并实跑验证。
+>
+> **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描到 19 个 JS 文件，**完全未覆盖 `lib/` 的 Dart 文件**，而两轮全部真实缺陷都在 Dart 侧；其输出的"严重问题"经复核**全为误报**。Dart 代码不可依赖自动脚本。
 
 > **历史说明（T-16续，2026-10-05 本轮）**：`startupInspection` 与 `logArchive` 已接入**真实只读** API（新增 `lib/services/startup_inspection{,_io,_web}.dart`、`log_archive{,_io,_web}.dart`，均已实跑验证）；`junkCleanup` 的**伪造释放量 0.85 GB 已移除**，改为如实报失败。
 
@@ -69,8 +85,9 @@
 | **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | 🟡 部分完成（v1.8.153 内存整理；v1.8.155 自启巡检 + 日志归档已真实**只读**化；junkCleanup 待删除策略决策） | 决策 1h + 实现 4h |
 | **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜待开始（**本机无 Flutter 工具链，E: 盘不可访问**；需先在有 SDK 的环境或 CI 补测） | 16h |
 | **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 CPU 核心格子 `RenderFlex` 溢出 | P2（中） | ✅ 已修复（v1.8.155，列数自适应 + `FittedBox`兜底 + aspectRatio 1.1→2.2；**未经 flutter test 验证**） | 3h |
-| **T-19** | **平台调用层失败可见性治理**（本轮审查新增，最高优先）：所有 PowerShell 调用都`catch` 成默认值，是 C-2/H-1/H-2/H-3 四个问题的共同根源。建议引入统一 `PlatformCallResult<T>` 封装，强制调用方处理失败分支，并让"回退到占位数据"在 UI 上可见 | P1（高） | ⬜ 待开始 | 6h |
-| **T-20** | **junkCleanup 删除策略决策**（本轮审查新增）：明确回收站软删除 vs 直删，并移除 UI 中 Unlocker /「强制结束进程」的虚假成功提示（见审查报告 M-6，当前点击后不做任何真实操作却提示成功） | P1（高） | ⬜ 待决策 | 决策 1h + 实现 6h |
+| **T-19** | **平台调用层失败可见性治理**（原为本轮审查新增，最高优先）：所有 PowerShell 调用都`catch` 成默认值，是 C-2/H-1/H-2/H-3 四个问题的共同根源 | P1（高） | ✅ 已完成（v1.8.156，新增 `lib/services/platform_call_result.dart` 三态契约；`hardware_service` 已改造；PowerShell 侧新增 `ERR` 退化上报 + 12 用例单测） | 6h |
+| **T-20** | **junkCleanup 删除策略决策**（原为本轮审查新增）：明确回收站软删除 vs 直删，并移除 UI 中的虚假成功提示 | P1（高） | ✅ 已完成（v1.8.156）。决策＝**回收站软删除**（直删不可逆，风险高于收益）；虚假成功提示清理 **11 处 / 6 文件**；累计看板伪造初值归零 | 决策 1h + 实现 6h |
+| **T-21** | **真实数据源缺失**（v1.8.156 审查新增，P1）：仪表盘指标（`_startMetricsSimulation` 的 `Random()`）、进程列表、启动项、网络连接**全部来自种子数据/随机数**。v1.8.156 已把虚假成功文案改为如实说明，但根因未解决——这些功能只能停留在演示态 | P1（高） | ⬜ 待开始 | 20h+ |
 
 > **T-14 为何是 P0**：CI（`build.yml`）执行 `flutter test` 门禁，而大重构后 `test/` 仅剩 1 个 9 行冒烟测试，任何回归都会直接漏过。该冒烟测试本身也偏脆弱——断言 `find.text('SysMaster')` 依赖 `main.dart:852` 侧边栏品牌文本，UI 一旦重构即静默失效。
 >
@@ -154,18 +171,75 @@
   - 扫描 `%TEMP%` 下早于保留期（默认 30 天，`retentionDays <= 0` 回退兜底）的 `*.log`，**只统计数量与体积，不删除不移动**
   - 两者**刻意不输出自启项明细**（含用户名与安装路径），只输出聚合计数，避免明细经审计日志落盘构成敏感信息泄露
   - 实跑输出：`RUNKEY_COUNT=4` / `STARTUP_LNK=0`；`EXPIRED_COUNT=0` / `EXPIRED_MB=0`
-- [~] **T-16 续：垃圾清理真实化**：需先确认删除策略（回收站软删除 vs 直删），风险高于内存整理 → 已单列为 **T-20**
-  - 本轮已**移除 `junkCleanup` 硬编码的 `freedGB: 0.85`**（会让「今日已累计优化」看板每次空闲触发凭空 +0.85 GB），改为 `ok=false` + 如实说明未接入真实删除能力
+- [x] **T-16 续：垃圾清理真实化 —— 策略已决策（v1.8.156）**：见 §4 T-20 条目
+  - 决策＝**回收站软删除**（`SendToRecycleBin`），理由：直删不可逆，路径判断有误会永久丢失用户数据；软删除同样释放空间且可还原
+  - 本轮**仍不实现**真实删除：现有 `CleanerScreen` 分类数据来自 `lib/mock/seed_data.dart` **种子数据**，对演示数据执行真实删除属危险操作；待候选文件接入真实磁盘枚举后再实现
   - 测试同步：`test/services/maintenance_executor_test.dart` 删除对 0.85 的断言，改为契约断言
 - [ ] **T-17**：见 §2，需 Flutter 工具链环境后实施
 
 ---
 
-## 4. 代码审查与安全性审查（2026-10-05，v1.8.155）
+## 4. 代码审查与安全性审查（2026-10-07，v1.8.156）
+
+完整报告：**`docs/code_review/code-review-2026-10-07.md`**（14 项问题：严重 3 / 重要 7 / 一般 4；**全部已修复**）。
+
+### 4.1 本轮核心：虚假成功提示是系统性反模式（11 处 / 6 文件）
+
+> UI 文案断言「已成功完成 X」，但代码路径中**不存在任何实现 X 的真实系统调用**。
+
+| # | 文件 | 虚假文案 | 实际行为 |
+| :-- | :--- | :--- | :--- |
+| 1-2 | `process_screen.dart` | 「检测到 1 个占用句柄: PID 9110」/「已成功解除文件锁定句柄！」 | 硬编码文本 + 关闭对话框 |
+| 3 | `process_screen.dart` + `main.dart` | 「已终止进程 X」 | 仅从内存列表移除，**从不调用终止 API** |
+| 4-5 | `network_screen.dart` | 「已成功刷新 DNS 缓存」/「已重置 Winsock」 | 未执行任何命令 |
+| 6 | `optimizer_screen.dart` | 「JSON 已复制到剪贴板！」 | 从未调用 `Clipboard` |
+| 7 | `optimizer_screen.dart` | 「已一键应用全部推荐系统优化策略！」 | 仅置 `isApplied=true` |
+| 8 | `optimizer_screen.dart` | 「已优先分配 CPU 睿频…挂起非核心更新」 | 三项均未实现 |
+| 9-10 | `cleaner_screen.dart` | 「正在创建安全还原快照」/「清理完成！已成功释放空间。」 | 从未调用还原点 API / 仅列表标记 |
+| 11 | `about_screen.dart` | 「已是最新稳定版本」 | 从未访问更新源 |
+
+**全部已修复**：改为只陈述真实发生的动作；未接入的能力显式说明未接入。
+
+### 4.2 T-19 平台调用层失败可见性治理（已完成）
+
+- [x] **新增三态契约** `lib/services/platform_call_result.dart`：`PlatformCallStatus{ok, fallback, failed}`；`fallback` 必须列出 `degradedFields`（断言约束，无法指出退化项就应改用 `failed`）；`requireValue` 在 `failed` 时抛 `StateError`，防止占位数据被误当实测值
+- [x] **硬件采集改造**（`hardware_service_io/web.dart` + `about_screen.dart`）：`collect()` 返回三态；Web 桩改为如实返回 `failed` 而非 `fallback`；「关于」页新增采集状态警示条（failed 红色 / fallback 琥珀色 + 具体字段名 + 「重新采集」按钮）
+- [x] **PowerShell 侧退化上报**：`G()` 带查询名并记录失败查询，额外输出 `ERR` 段
+- [x] **双来源退化判定**：脚本侧 `ERR`（查询抛异常）∪ Dart 侧空值检查（查询成功但无值）。**实跑印证**：本机 VM 无 `Win32_BaseBoard` CIM 类，`MB=` 空且 `ERR=` 空——若只有脚本侧机制，这类退化**永远无法被发现**
+- [x] **单测**：新增 `test/services/platform_call_result_test.dart`（12 用例，**未运行**——本机无 Flutter 工具链）
+
+### 4.3 本轮新发现并修复的元缺陷：`ERR` 上报在 `-Command` 下静默失效
+
+为 T-19 增加失败上报时，**第一版修复是坏的**，被实跑抓出：
+
+```powershell
+# 错误（已废弃）：$script:failed 写入的是另一个作用域
+$failed = ''
+function G($name, $q){ ... catch { $script:failed = $script:failed + $name + ','; return '' } }
+```
+
+**实跑对比**：修复前 `ERR=`（`catch` 确实触发了，但调用方 `$failed` 恒空）→ 修复后 `ERR=MB`。
+改用引用类型 `[System.Collections.ArrayList]`（靠对象自身改内容，不受作用域影响）。
+**元教训**：这正是 T-19 要治理的同一类缺陷——失败/退化被静默吞掉。只读代码无法察觉，必须实跑。
+
+### 4.4 累计成果看板伪造数据（严重）
+
+- [x] `_cumulativeRamReclaimedGB` / `_cumulativeDiskCleanedGB` / `_bootTimeSavedSec` 初值 `3.6` / `8.4` / `4.2` **全部归零**——原值意味着**开机即宣称已回收 3.6 GB 内存、清理 8.4 GB 磁盘、节省 4.2 秒开机时间**
+- [x] `_quickOptimize()` 移除凭空 `+= 2.8 / += 6.5 / += 1.2` 与健康分写死 96
+- [x] `_handleClean` / `_handleDeleteLargeFiles` 不再累加未真实释放的体积
+- [x] 仪表盘「今日已累计优化」→「**本次会话**已累计优化」（原措辞暗示跨会话持久化，实际无落盘）
+
+### 4.5 安全性审查
+
+- [x] **DOM XSS sink**（重要）：`prototype/js/app.js` 的 `toast()` / `showInfoBar()` 用字符串拼接写 `innerHTML`。当前 16 处调用点均传静态文案或 mock 数据，**暂不可利用**，属潜伏漏洞（原型后续若拼入真实进程名/路径即成 XSS）。已改为 `textContent` + DOM 构造。**已用隔离 VM + DOM 桩实测**：恶意输入按纯文本处理、非法 severity 回退 `info`、空 msg 时省略节点
+- [x] **已核查未发现**：命令注入（全部 `Process.run` 参数数组 + `runInShell: false`，无字符串拼接）、路径遍历（`sendFile` 全为硬编码绝对路径，不接受用户输入）、SQL 注入（无数据库）、敏感信息泄露（巡检服务刻意只输出聚合计数）、剪贴板（只写不读）
+- [x] 开发服务器绑定面暴露（严重）——v1.8.155 已修，本轮复核确认 `HOST` 默认回环 + CORS 已收敛 + `limit: '64kb'` + 统一错误处理中间件
+
+### 4.6 上一轮（2026-10-05，v1.8.155）审查结论
 
 完整报告：**`docs/code_review/code-review-2026-10-05.md`**（15 项问题：严重 2 / 重要 7 / 一般 6；14 项已修复）。
 
-- [x] **安全：开发服务器绑定面暴露**（严重）——`server/index.js` 的 `HOST` 由硬编码 `0.0.0.0` 改为 `process.env.HOST || '127.0.0.1'`；`cors()`（等价 `ACAO: *`）收敛为仅回环来源；`express.json()` 补 `limit: '64kb'`；补统一错误处理中间件。**实跑验证**：`VIA_LAN_IP=TIMEOUT`、`CORS(evil origin)=null`
+- [x] **安全：开发服务器绑定面暴露**（严重）——`server/index.js` 的 `HOST` 由硬编码 `0.0.0.0` 改为 `process.env.HOST || '127.0.0.1'`；`cors()` 收敛为仅回环来源；**实跑验证**：`VIA_LAN_IP=TIMEOUT`、`CORS(evil origin)=null`
 - [x] **硬件采集静默失效**（严重）——PowerShell 无反斜杠转义，`\"` 使主板/OS 采集语句解析失败并被 `G()` 吞成空串。已修复 + 实跑验证
 - [x] **硬件采集解析丢字段**（重要 ×2）——顶层/嵌套分隔符冲突致磁盘子字段静默丢失；`Select-Object -First 1 Name` 连表头输出。已修复 + 实跑验证
 - [x] **内存整理把权限失败误报为成功**（重要）——见 §3T-16 条目
@@ -176,6 +250,6 @@
 - [x] **`setState() called after dispose()`**（一般）——`_addLog` 与空闲触发链路补 `mounted` 守卫
 - [x] **内存整理可重入**（一般）——新增 `_trimInFlight` 守卫
 - [x] **T-18 仪表盘核心格子溢出**（一般）——列数自适应 + `FittedBox`兜底
-- [ ] **M-6 Unlocker /「强制结束进程」虚假成功**（一般，**未修**）——涉及句柄枚举与进程终止等高危系统调用，需先决策 → 已单列为 **T-20**
+- [x] **M-6 Unlocker /「强制结束进程」虚假成功**（严重，上一轮评为「一般」属低估）——**已于 v1.8.156 修复**。实测发现同类缺陷遍布 6 文件 11 处，远超单点问题；「强制结束进程」现真实调用 `Process.kill`，Unlocker 如实说明能力未接入
 
 > **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描 19 个 JS 文件，**完全未覆盖 `lib/` 的 49 个 Dart 文件**，而本轮全部真实缺陷都在 Dart 侧；其输出的 3 条"严重问题"经复核**全为误报**。Dart 代码不可依赖自动脚本，须人工审查。

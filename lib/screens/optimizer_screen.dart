@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/system_models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fluent_widgets.dart';
@@ -31,14 +32,20 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
 
   void _toggleGameTurbo() {
     setState(() => _isGameTurboActive = !_isGameTurboActive);
+    // T-20：旧实现在此处宣称「已优先分配 CPU 睿频、释放后台备用内存并挂起
+    // 非核心更新」——这三项**均未实现**（实际只调了真实的内存整理）。
+    // 现只陈述真实发生的动作。
     if (_isGameTurboActive) {
       widget.onTrimMemory();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('🎮 游戏极速加速模式已激活！已优先分配 CPU 睿频、释放后台备用内存并挂起非核心更新。')),
+        const SnackBar(
+          content: Text('已开启加速模式并触发一次内存整理；'
+              '电源计划调整与更新挂起尚未接入真实实现'),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('游戏加速模式已停用，系统已恢复标准平衡功耗调度。')),
+        const SnackBar(content: Text('加速模式已关闭（电源计划未被修改）')),
       );
     }
   }
@@ -82,11 +89,25 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('关闭')),
           ElevatedButton.icon(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('配置方案 JSON 已复制到剪贴板！')),
-              );
+              // T-20：旧实现从未调用 Clipboard，却弹「配置方案 JSON 已复制到剪贴板！」。
+              // 与 logs_screen 曾修的同类缺陷一致，此处一并接入真实剪贴板写入。
+              try {
+                await Clipboard.setData(ClipboardData(text: jsonStr));
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('配置方案 JSON 已复制到剪贴板（${jsonStr.length} 字符）')),
+                );
+              } on Object catch (e) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('复制失败：$e'),
+                    backgroundColor: AppTheme.dangerRose,
+                  ),
+                );
+              }
             },
             icon: const Icon(Icons.copy, size: 14),
             label: const Text('复制到剪贴板'),
@@ -107,8 +128,13 @@ class _OptimizerScreenState extends State<OptimizerScreen> {
     }
     if (!mounted) return;
     setState(() => _isOptimizing = false);
+    // T-20：旧文案「已一键应用全部推荐系统优化策略！」暗示已改动系统，
+    // 实际只是把内存态的 `isApplied` 标记置true。现如实说明只是记录了策略状态。
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已一键应用全部推荐系统优化策略！')),
+      SnackBar(
+        content: Text('已在应用内标记 $appliedCount 项推荐策略为「已应用」；'
+            '尚未写入任何系统配置，重启后不生效'),
+      ),
     );
   }
 

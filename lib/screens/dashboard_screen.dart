@@ -73,7 +73,9 @@ class DashboardScreen extends StatelessWidget {
                 const Icon(Icons.verified, size: 18, color: AppTheme.primaryLight),
                 const SizedBox(width: 10),
                 const Text(
-                  '今日已累计优化：',
+                  // T-20：改为「本次会话」，明确这是**本次运行累计**而非
+                  // 「今日」持久化统计（原措辞暗示有跨会话落盘，实际无）。
+                  '本次会话已累计优化：',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(width: 8),

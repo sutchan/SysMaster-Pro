@@ -84,7 +84,11 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
     setState(() {
       _isCleaning = true;
       _progress = 0.0;
-      _statusMessage = _createRestorePoint ? '正在创建安全还原快照并清理选中项目...' : '正在安全清理选中项目...';
+      // T-20：原文案称「正在创建安全还原快照」，但从未调用任何还原点 API
+      // （需 WMI SystemRestore 或 SRRemoveRestorePoint）。如实说明。
+      _statusMessage = _createRestorePoint
+          ? '正在标记选中项目为已清理（还原点创建能力尚未接入，不会实际创建快照）...'
+          : '正在标记选中项目为已清理...';
     });
 
     for (int i = 1; i <= 10; i++) {
@@ -101,7 +105,10 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
 
     setState(() {
       _isCleaning = false;
-      _statusMessage = '清理完成！已成功释放空间。';
+      // T-20：旧文案「清理完成！已成功释放空间。」把「内存态标记」说成
+      // 「已释放磁盘空间」，会诱使用户以为C 盘真的腾出了空间。如实说明。
+      _statusMessage = '已在列表中标记 ${selected.length} 项为已清理；'
+          '真实文件删除能力尚未接入，磁盘空间未被释放';
     });
   }
 

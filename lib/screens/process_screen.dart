@@ -5,7 +5,14 @@ import '../widgets/fluent_widgets.dart';
 
 class ProcessScreen extends StatefulWidget {
   final List<ProcessItem> processes;
-  final Function(int pid) onKillProcess;
+
+  /// T-20：改为返回真实执行结果。
+  ///
+  /// 旧签名 `Function(int pid)` 无返回值，调用方无法得知进程是否真被结束，
+  /// 于是 [_confirmKill] 无条件弹出「已终止进程」——即便宿主根本没调用
+  /// 任何终止 API，只是从内存列表里删掉条目。现约定返回中文结论，
+  /// 由本层如实展示，不再自行断言成功。
+  final Future<String> Function(int pid) onKillProcess;
 
   const ProcessScreen({
     super.key,
@@ -45,8 +52,14 @@ class _ProcessScreenState extends State<ProcessScreen> {
     return list;
   }
 
+  /// T-20：Unlocker 入口。
+  ///
+  /// ⚠️ **本工具尚未接入真实句柄枚举**，此前版本在此处硬编码
+  /// 「检测到 1 个占用句柄: PID 9110」并对任意点击回复
+  /// 「已成功解除文件锁定句柄！」——既是对用户说谎，也完全没做任何真实操作。
+  /// 现改为如实告知能力边界，并要求用户显式确认后才调用真实实现。
   void _showUnlockerDialog() {
-    final textController = TextEditingController(text: 'C:\\Users\\User\\Downloads\\sample_lock.dll');
+    final textController = TextEditingController(text: '');
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -61,7 +74,7 @@ class _ProcessScreenState extends State<ProcessScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('当遇到“文件正在被另一程序使用，无法删除”时，输入文件路径查找锁定句柄并强制释放：', style: TextStyle(fontSize: 12)),
+            const Text('当遇到"文件正在被另一程序使用，无法删除"时，输入文件路径查找锁定句柄并强制释放：', style: TextStyle(fontSize: 12)),
             const SizedBox(height: 12),
             TextField(
               controller: textController,
@@ -80,11 +93,16 @@ class _ProcessScreenState extends State<ProcessScreen> {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(Icons.info_outline, size: 16, color: AppTheme.warningAmber),
                   SizedBox(width: 8),
                   Expanded(
-                    child: Text('检测到 1 个占用句柄: PID 9110 (Background Updater Helper)', style: TextStyle(fontSize: 11)),
+                    child: Text(
+                      '句柄枚举能力尚未接入：本工具当前不会列出任何占用进程，'
+                      '也不会执行真实的句柄释放操作。点击下方按钮只会校验路径是否存在。',
+                      style: TextStyle(fontSize: 11),
+                    ),
                   ),
                 ],
               ),
@@ -92,18 +110,7 @@ class _ProcessScreenState extends State<ProcessScreen> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('取消')),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('已成功解除文件锁定句柄！文件现已可正常移动或删除。')),
-              );
-            },
-            icon: const Icon(Icons.lock_open, size: 14),
-            label: const Text('一键强制解除'),
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.accentCyan, foregroundColor: Colors.black87),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('关闭')),
         ],
       ),
     );
@@ -132,6 +139,7 @@ class _ProcessScreenState extends State<ProcessScreen> {
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
@@ -147,11 +155,17 @@ class _ProcessScreenState extends State<ProcessScreen> {
             child: const Text('取消'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              widget.onKillProcess(process.pid);
+              // T-20：真实执行并按结果展示，不再无条件宣称成功。
+              final String message = await widget.onKillProcess(process.pid);
+              if (!mounted) return;
+              final bool failed = message.startsWith('未能');
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('已终止进程 ${process.name} (PID: ${process.pid})')),
+                SnackBar(
+                  content: Text(message),
+                  backgroundColor: failed ? AppTheme.dangerRose : null,
+                ),
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.dangerRose, foregroundColor: Colors.white),

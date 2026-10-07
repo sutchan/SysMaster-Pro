@@ -1,9 +1,16 @@
 // 硬件采集 · Web 平台桩（无 dart:io 依赖，避免 Web 编译失败）
-// path: lib/services/hardware_service_web.dart v1.8.146
+// path: lib/services/hardware_service_web.dart v1.8.156
+//
+// T-19：与原生实现统一返回 [PlatformCallResult] 三态契约。
+// Web 无法调用 PowerShell/CIM，**如实返回 failed**——绝不把演示占位数据
+// 冒充成实测结果（这是本仓库的头号反模式，见 platform_call_result.dart）。
+// [fallback] 常量保留，仅供「用户主动查看演示数据」时显式引用。
 import '../models/system_models.dart';
+import 'platform_call_result.dart';
 
-/// Web 平台无法调用 PowerShell/WMI，返回与文档一致的演示占位数据。
+/// Web 平台硬件采集桩。
 class HardwareService {
+  /// 演示占位数据。**仅供原型/文档演示**，不是任何机器的实测结果。
   static const HardwareSpec fallback = HardwareSpec(
     cpuModel: 'Intel Core i7-13700K (16 核 / 24 线程 · 最大睿频 5.4 GHz)',
     gpuModel: 'NVIDIA GeForce RTX 4070 Ti (12GB GDDR6X · PCIe 4.0 x16)',
@@ -22,5 +29,11 @@ class HardwareService {
     ),
   );
 
-  static Future<HardwareSpec> collect() async => fallback;
+  /// Web 平台恒为 `failed`：无任何真实数据可报。
+  static Future<PlatformCallResult<HardwareSpec>> collect() async {
+    return const PlatformCallResult<HardwareSpec>.failed(
+      'Web 平台无法调用 PowerShell/CIM 采集真实硬件信息，'
+      '下方硬件规格为演示占位数据而非本机实测值',
+    );
+  }
 }

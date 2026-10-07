@@ -1,5 +1,5 @@
 // 维护计划执行器（无头service，供空闲触发器直接调度）
-// path: lib/services/maintenance_executor.dart v1.8.155
+// path: lib/services/maintenance_executor.dart v1.8.156
 import '../models/system_models.dart';
 import 'log_archive.dart';
 import 'memory_trim.dart';
@@ -54,11 +54,21 @@ class MaintenanceExecutor {
   /// 垃圾清理：**当前为模拟实现**，且明确不再返回伪造释放量。
   ///
   /// 原实现硬编码 `freedGB: 0.85`，会让累计成果看板凭空多出 0.85 GB。
-  /// 现改为如实说明「未接入真实清理」，释放量恒为 0。
+  ///
+  /// **T-20 删除策略决策：回收站软删除（`SendToRecycleBin`）**。
+  /// 决策依据：直删不可逆，一旦目标路径判断有误会造成用户数据永久丢失且
+  /// 无法挽回；回收站软删除同样能真实释放 C 盘空间（回收站内的文件仍占用
+  /// 磁盘，但用户可从回收站还原），风险与收益比显著更优。
+  /// **本轮不实现真实删除**：真实实现需要枚举候选文件 + 逐个走 Shell
+  /// COM`Shell.Application` 回收站 API，风险高于收益；且现有
+  /// `CleanerScreen` 的分类数据本身来自种子数据（`lib/mock/seed_data.dart`），
+  /// 对着演示数据执行真实删除是危险的。故维持 `ok=false` 如实上报，
+  /// 待候选文件列表接入真实磁盘枚举后再实现（见 docs/tasks.md）。
   Future<MaintenanceResult> _junkCleanup() async {
     return const MaintenanceResult(
       ok: false,
-      detail: '垃圾清理尚未接入真实删除能力（删除策略待定），本次未执行任何清理',
+      detail: '垃圾清理尚未接入真实删除能力（已确定采用回收站软删除策略，'
+          '待候选文件列表接入真实磁盘枚举后实现），本次未执行任何清理',
     );
   }
 

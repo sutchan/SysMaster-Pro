@@ -2,6 +2,28 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.156] - 2026-10-07
+
+### 新增 (feat)
+- **平台调用层失败可见性治理（T-19，最高优先技术债）**：新增 `lib/services/platform_call_result.dart`，定义 `PlatformCallResult<T>` 与 `PlatformCallStatus{ok, fallback, failed}` 三态契约，**强制调用方区分「成功 / 部分退化 / 完全失败」**，禁止再把失败折叠成默认值
+
+### 修复 (fix)
+- **硬件采集静默回退占位数据（T-19 根因之一）**（`lib/services/hardware_service_io.dart`）：`collect()` 旧实现 `catch(_) => fallback`，任何失败都被伪装成"正常占位数据"。现返回三态结果；PowerShell 侧`G()` 额外记录失败查询名并输出 `ERR` 段，由 `_parse` 转成 `degradedFields`。退化判定取**两个来源的并集**：脚本侧抛异常的查询 ∪ Dart 侧检出为空的字段
+- **`ERR` 上报在 `-Command` 下静默失效（新发现并已修复）**：实测 `$script:failed = $script:failed + $name + ','` 在 `-Command` / `[ScriptBlock]::Create()` 下写入的是**另一个作用域**——函数内 `catch` 确实触发了，但调用方 `$failed` 始终为空 ⇒ `ERR` 恒为空 ⇒ 退化上报形同虚设。改用引用类型 `[System.Collections.ArrayList]`（靠对象自身改内容，不受作用域影响）。**已实跑验证**：修复前 `ERR=`，修复后 `ERR=MB`
+- **「关于」页占位数据不可见（T-19）**（`lib/screens/about_screen.dart`）：新增采集状态警示条，`failed` 显示红色「采集失败」、`fallback` 显示琥珀色「以下字段未能实测」并列出具体字段名 + 「重新采集」按钮。Web 平台桩改为如实返回 `failed` 而非 `fallback`
+- **虚假成功提示批量清理（T-20，共 9 处）**：全部改为只陈述真实发生的动作
+  - `process_screen.dart`：Unlocker 删除硬编码的假句柄「检测到 1 个占用句柄: PID 9110」与假成功提示，改为明示「句柄枚举能力尚未接入」
+  - `process_screen.dart` + `main.dart`：「强制结束进程」旧实现只从内存列表移除、**从不调用任何终止 API**，却无条件弹「已终止进程」。现真实调用 `Process.kill(ProcessKillMode.immediate)`，按返回码如实上报，失败时保留列表条目；`onKillProcess` 签名改为 `Future<String> Function(int)` 以传递真实结论
+  - `main.dart`：`import 'dart:io'`（`Process.kill` 需要）
+  - `network_screen.dart`：「已成功刷新 DNS 缓存」「已重置 Winsock」均未执行任何命令，改为如实说明未接入
+  - `optimizer_screen.dart`：「已一键应用全部推荐策略」实为内存态标记，改为如实说明；「JSON 已复制到剪贴板」从未调用 `Clipboard`（与已修的 `logs_screen` 同类缺陷），现接入真实 `Clipboard.setData` 并处理失败
+  - `cleaner_screen.dart`：「正在创建安全还原快照」从未调用任何还原点 API；「清理完成！已成功释放空间」实为列表标记，均已如实改写
+  - `about_screen.dart`：「已是最新稳定版本」从未访问任何更新源
+- **累计成果看板凭空增长（T-20）**（`main.dart` / `dashboard_screen.dart`）：初值 `3.6 GB / 8.4 GB / 4.2 秒` 意味着**开机即宣称已回收 3.6 GB 内存、清理 8.4 GB 磁盘、节省 4.2 秒开机时间**，现全部归零，累计量只允许由真实执行成功的动作累加；`_handleClean` / `_handleDeleteLargeFiles` 不再累加未真实释放的体积（与已修的 `junkCleanup` 伪造 0.85 GB 同类）；「今日已累计优化」改为「本次会话已累计优化」（原措辞暗示跨会话持久化，实际无）
+
+### 文档 (docs)
+- **junkCleanup 删除策略决策（T-20）**：确定为**回收站软删除**（`SendToRecycleBin`）。直删不可逆，一旦路径判断有误将永久丢失用户数据；软删除同样能释放空间且可从回收站还原。本轮不实现真实删除——现有 `CleanerScreen` 分类数据来自 `lib/mock/seed_data.dart` 种子数据，对演示数据执行真实删除属危险操作，待候选文件接入真实磁盘枚举后再实现
+
 ## [1.8.155] - 2026-10-05
 
 ### 修复 (fix)

@@ -7,7 +7,7 @@
 'use strict';
 
 // 单一版本源（E1）：所有界面版本号由此注入，避免各文件头版本漂移
-const APP_VERSION = '1.8.155';
+const APP_VERSION = '1.8.156';
 
 // --------- Lucide icons (fallback safe) ---------
 try { window.addEventListener('load', () => { if (window.lucide && lucide.createIcons) lucide.createIcons(); }); } catch (e) {}
@@ -159,11 +159,31 @@ function startMetricLive() {
 window.startMetricLive = startMetricLive;
 
 // --------- Toast ---------
+// 安全：msg / title 一律走 textContent 赋值，不再拼进 innerHTML。
+// 原实现用字符串拼接写 innerHTML，属 DOM XSS sink——当前所有调用点传的都是
+// 静态文案或 mock 数据，故暂不可利用；但原型后续若把真实进程名 / 路径
+// （可含 `<`、`"`）拼进来即成漏洞。改为 DOM 构造后该类风险从根上消失。
+function _textSpan(className) {
+  const s = document.createElement('span');
+  s.className = className;
+  return s;
+}
+
 function toast(msg) {
   const root = document.getElementById('toastRoot');
+  if (!root) return;
   const el = document.createElement('div');
   el.className = 'toast';
-  el.innerHTML = '<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-primary" style="flex-shrink:0;"></span><span class="text-sm font-medium">' + msg + '</span></div>';
+  const wrap = document.createElement('div');
+  wrap.className = 'flex items-center gap-2';
+  const dot = document.createElement('span');
+  dot.className = 'w-2 h-2 rounded-full bg-primary';
+  dot.style.flexShrink = '0';
+  const text = _textSpan('text-sm font-medium');
+  text.textContent = msg == null ? '' : String(msg);
+  wrap.appendChild(dot);
+  wrap.appendChild(text);
+  el.appendChild(wrap);
   root.appendChild(el);
   setTimeout(() => { el.style.opacity = 0; el.style.transform = 'translateY(6px)'; el.style.transition = 'all .2s'; }, 2200);
   setTimeout(() => el.remove(), 2500);
@@ -180,13 +200,37 @@ function showInfoBar(title, msg, severity = 'info', timeout = 5000) {
   bar.className = 'infobar';
   bar.setAttribute('data-severity', severity);
   bar.setAttribute('role', 'status');
-  bar.innerHTML =
-    '<i class="infobar-icon" data-lucide="' + INFOBAR_ICONS[severity] + '" style="width:18px;height:18px;color:var(--infobar-accent);"></i>' +
-    '<div class="infobar-body"><div class="infobar-title">' + title + '</div>' +
-    (msg ? '<div class="infobar-msg">' + msg + '</div>' : '') + '</div>' +
-    '<button class="infobar-close" aria-label="关闭提示"><i data-lucide="x" style="width:14px;height:14px;"></i></button>';
+  // 安全：同 toast()，标题与正文改用 textContent，不拼 innerHTML。
+  // severity 已在上面白名单校验过，仅用作 data 属性与图标名。
+  const icon = document.createElement('i');
+  icon.className = 'infobar-icon';
+  icon.setAttribute('data-lucide', INFOBAR_ICONS[severity]);
+  icon.style.width = '18px';
+  icon.style.height = '18px';
+  icon.style.color = 'var(--infobar-accent)';
+  const barBody = document.createElement('div');
+  barBody.className = 'infobar-body';
+  const titleEl = _textSpan('infobar-title');
+  titleEl.textContent = title == null ? '' : String(title);
+  barBody.appendChild(titleEl);
+  if (msg) {
+    const msgEl = _textSpan('infobar-msg');
+    msgEl.textContent = String(msg);
+    barBody.appendChild(msgEl);
+  }
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'infobar-close';
+  closeBtn.setAttribute('aria-label', '关闭提示');
+  const xIcon = document.createElement('i');
+  xIcon.setAttribute('data-lucide', 'x');
+  xIcon.style.width = '14px';
+  xIcon.style.height = '14px';
+  closeBtn.appendChild(xIcon);
+  bar.appendChild(icon);
+  bar.appendChild(barBody);
+  bar.appendChild(closeBtn);
   const close = () => { bar.style.opacity = 0; bar.style.transform = 'translateY(-6px)'; bar.style.transition = 'all .2s'; setTimeout(() => bar.remove(), 200); };
-  bar.querySelector('.infobar-close').addEventListener('click', close);
+  closeBtn.addEventListener('click', close);
   region.appendChild(bar);
   if (window.lucide) lucide.createIcons();
   if (timeout) setTimeout(close, timeout);

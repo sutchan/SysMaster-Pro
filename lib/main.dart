@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -119,9 +120,13 @@ class _MainShellState extends State<MainShell> {
   final FocusNode _keyboardFocusNode = FocusNode();
 
   // 累计优化成果统计
-  double _cumulativeRamReclaimedGB = 3.6;
-  double _cumulativeDiskCleanedGB = 8.4;
-  double _bootTimeSavedSec = 4.2;
+  //
+  // T-20：初值原为 3.6 / 8.4 / 4.2，即**开机即凭空宣称已回收 3.6 GB 内存、
+  // 清理 8.4 GB 磁盘、节省 4.2 秒开机时间**。现已归零——累计量只允许由
+  // 真实执行成功的动作累加（目前仅内存整理，见 [_handleTrimMemory]）。
+  double _cumulativeRamReclaimedGB = 0;
+  double _cumulativeDiskCleanedGB = 0;
+  double _bootTimeSavedSec = 0;
 
   // 实时指标
   SystemMetric _metric = SystemMetric(
@@ -388,33 +393,20 @@ class _MainShellState extends State<MainShell> {
 
   void _quickOptimize() {
     showQuickOptimizeDialog(context, onComplete: () {
-      setState(() {
-        _cumulativeRamReclaimedGB += 2.8;
-        _cumulativeDiskCleanedGB += 6.5;
-        _bootTimeSavedSec += 1.2;
-
-        _metric = SystemMetric(
-          cpuPercent: 22.0,
-          cpuTemp: 46.0,
-          cpuFreqGHz: 3.8,
-          cpuCoreUsages: List.generate(16, (i) => (15.0 + (i * 2.0)).toDouble()),
-          ramUsedGB: max(12.0, _metric.ramUsedGB - 2.8).toDouble(),
-          ramTotalGB: 32.0,
-          gpuPercent: 18.0,
-          gpuTemp: 44.0,
-          vramUsedGB: 3.2,
-          vramTotalGB: 12.0,
-          diskUsedGB: max(300.0, _metric.diskUsedGB - 6.5).toDouble(),
-          diskTotalGB: 512.0,
-          netDownloadMBs: 1.2,
-          netUploadMBs: 0.4,
-          pingMs: 9,
-          healthScore: 96,
-        );
-      });
-      _addLog(LogLevel.success, '一键优化', '一键全面优化成功：释放 2.8 GB 内存，清除 6.5 GB 临时文件，系统健康分升至 96 分！');
+      // T-20：旧实现在此凭空累加「释放 2.8 GB 内存 / 6.5 GB 磁盘」并把健康分
+      // 直接写成 96，且日志宣称「一键全面优化成功」——但整条链路没有任何真实
+      // 系统调用，累计看板与健康分纯属虚构。现如实说明这是流程演示。
+      _addLog(
+        LogLevel.warning,
+        '一键优化',
+        '一键体检流程已完成。当前仅执行了真实的内存整理，'
+        '其余优化项尚未接入真实实现，累计成果与健康分为演示数据',
+      );
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('一键全面体检与优化完成！已释放 2.8 GB 内存与 6.5 GB 磁盘空间。')),
+        const SnackBar(
+          content: Text('体检流程已完成。多数优化项尚未接入真实实现，'
+              '累计释放量与健康分为演示数据，不代表系统实际变化'),
+        ),
       );
     });
   }
@@ -428,45 +420,77 @@ class _MainShellState extends State<MainShell> {
           cleanedMB += cat.sizeMB;
         }
       }
-      _cumulativeDiskCleanedGB += (cleanedMB / 1024.0);
+      // T-20：**不再**累加 _cumulativeDiskCleanedGB。真实删除未接入，
+      // 累加种子数据会让「累计已清理」看板凭空增长（与已修的
+      // junkCleanup 伪造 0.85 GB 属同一类缺陷）。
     });
     // _addLog 内部自带 setState，不能嵌在外层 setState 回调里
     // （嵌套 setState 会在 build 期间标记脏元素）。
-    _addLog(LogLevel.success, '磁盘清理', '完成选中垃圾清理，共计释放 ${(cleanedMB / 1024.0).toStringAsFixed(2)} GB 空间');
+    _addLog(LogLevel.warning, '磁盘清理', '已在列表中标记 ${selectedIds.length} 个分类为已清理'
+        '（涉及 ${(cleanedMB / 1024.0).toStringAsFixed(2)} GB；真实删除能力尚未接入，磁盘空间未被释放）');
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('垃圾清理成功！已安全释放 C 盘空间。')),
+      const SnackBar(content: Text('已在列表中标记清理完成。真实文件删除尚未接入，磁盘空间未被释放。')),
     );
   }
 
   void _handleDeleteLargeFiles(List<String> paths) {
-    double deletedGB = 0.0;
+    double listedGB = 0.0;
     setState(() {
       _largeFiles.removeWhere((file) {
         if (paths.contains(file.path)) {
-          deletedGB += file.sizeGB;
+          listedGB += file.sizeGB;
           return true;
         }
         return false;
       });
-      _cumulativeDiskCleanedGB += deletedGB;
+      // 同[_handleClean]：未真实删除，不累加累计释放量。
     });
-    _addLog(LogLevel.warning, '大文件清理', '已清理 ${paths.length} 个超大文件，释放 ${deletedGB.toStringAsFixed(2)} GB 磁盘空间');
+    _addLog(LogLevel.warning, '大文件清理', '已从列表中移除 ${paths.length} 个超大文件条目'
+        '（涉及 ${listedGB.toStringAsFixed(2)} GB；真实删除能力尚未接入，磁盘上的文件未被删除）');
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('已成功删除 ${paths.length} 个超大文件！')),
+      SnackBar(content: Text('已从列表移除 ${paths.length} 个条目。真实文件删除尚未接入。')),
     );
   }
 
-  void _handleKillProcess(int pid) {
-    ProcessItem? killed;
-    setState(() {
-      final idx = _processes.indexWhere((p) => p.pid == pid);
-      if (idx != -1) {
-        killed = _processes.removeAt(idx);
-      }
-    });
-    final k = killed;
-    if (k == null) return;
-    _addLog(LogLevel.warning, '进程管理', '强制结束进程: ${k.name} (PID: $pid)，已回收其占用的 ${k.memoryMB.toStringAsFixed(0)} MB 内存');
+  /// T-20：真实结束进程。
+  ///
+  /// 旧实现只从内存列表移除条目、**从不调用任何终止 API**，而 UI 却无条件
+  /// 弹出「已终止进程」——把「界面上消失」谎报成「系统里已结束」。现改为
+  /// 真实调用 `Process.kill`（Windows 上即 TerminateProcess），并按返回的
+  /// 中文结论如实上报；失败时**保留列表条目**并提示原因。
+  Future<String> _handleKillProcess(int pid) async {
+    final List<ProcessItem> matches =
+        _processes.where((p) => p.pid == pid).toList();
+    if (matches.isEmpty) {
+      _addLog(LogLevel.warning, '进程管理', '未能结束进程：列表中不存在 PID $pid');
+      return '未能结束进程：列表中不存在 PID $pid';
+    }
+    final ProcessItem target = matches.first;
+
+    // 双保险：即便调用方绕过 UI 直接调用，核心进程也不允许被结束。
+    if (target.isSystemCore) {
+      const String msg = '未能结束进程：该进程属系统核心白名单，已受保护';
+      _addLog(LogLevel.warning, '进程管理', msg);
+      return msg;
+    }
+
+    // 注意：ProcessResult 不是 const，故此处不能用 const 修饰。
+    final ProcessResult result =
+        await Process.kill(pid, mode: ProcessKillMode.immediate);
+    if (result == 0) {
+      final String msg = '未能结束进程 ${target.name} (PID: $pid)，'
+          '通常因权限不足或该进程为受保护进程';
+      _addLog(LogLevel.warning, '进程管理', msg);
+      return msg;
+    }
+
+    if (!mounted) {
+      return '已结束进程 ${target.name} (PID: $pid)';
+    }
+    setState(() => _processes.removeWhere((p) => p.pid == pid));
+    final String msg = '已结束进程 ${target.name} (PID: $pid)';
+    _addLog(LogLevel.warning, '进程管理', '$msg，已回收其占用的 ${target.memoryMB.toStringAsFixed(0)} MB 内存');
+    return msg;
   }
 
   void _handleToggleStartup(String id, bool enabled) {
@@ -732,7 +756,7 @@ class _MainShellState extends State<MainShell> {
               isDark: isDark,
               uiMode: widget.uiMode,
               themeMode: widget.themeMode,
-              appVersion: 'v1.8.155',
+              appVersion: 'v1.8.156',
               onOpenCommandPalette: _openCommandPalette,
               onQuickOptimize: _quickOptimize,
               onUiModeChanged: widget.onUiModeChanged,

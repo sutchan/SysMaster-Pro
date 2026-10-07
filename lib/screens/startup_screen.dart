@@ -110,14 +110,26 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
                 const SizedBox(width: 16),
                 ElevatedButton.icon(
                   onPressed: () {
+                    // T-20：旧实现宣称「已一键智能禁用所有高耗时自启动项」，
+                    // 但只把内存态 isEnabled 置false，既未写注册表也未移动
+                    // 启动文件夹快捷方式，重启后完全失效。改为如实说明。
+                    int affected = 0;
                     for (var item in widget.items) {
                       if (item.impact == '高' && item.isEnabled) {
                         widget.onToggle(item.id, false);
+                        affected++;
                       }
                     }
                     setState(() {});
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('已一键智能禁用所有高耗时自启动项！')),
+                      SnackBar(
+                        content: Text(
+                          affected == 0
+                              ? '没有可标记的高耗时自启动项'
+                              : '已在应用内标记 $affected 个高耗时自启动项为「禁用」；'
+                                  '尚未写入注册表或移动启动文件夹快捷方式，重启后不会生效',
+                        ),
+                      ),
                     );
                   },
                   icon: const Icon(Icons.speed, size: 14),

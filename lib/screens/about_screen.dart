@@ -3,9 +3,10 @@ import '../models/system_models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fluent_widgets.dart';
 import '../services/hardware_service.dart';
+import '../services/platform_call_result.dart';
 
 class AboutScreen extends StatefulWidget {
-  static const String _appVersion = '1.8.155';
+  static const String _appVersion = '1.8.156';
 
   const AboutScreen({super.key});
 
@@ -16,6 +17,10 @@ class AboutScreen extends StatefulWidget {
 class _AboutScreenState extends State<AboutScreen> {
   HardwareSpec hardwareSpec = HardwareService.fallback;
 
+  /// T-19：采集三态。`null` 表示仍在加载；非空即携带失败/退化原因，
+  /// 必须让「占位数据」在 UI 上可见——否则用户会把演示数据误当本机实测值。
+  PlatformCallResult<HardwareSpec>? _hardwareResult;
+
   @override
   void initState() {
     super.initState();
@@ -23,14 +28,20 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Future<void> _loadHardware() async {
-    final spec = await HardwareService.collect();
-    if (mounted) setState(() => hardwareSpec = spec);
+    final PlatformCallResult<HardwareSpec> result = await HardwareService.collect();
+    if (!mounted) return;
+    setState(() {
+      _hardwareResult = result;
+      // failed 时仍渲染占位值，但配合下方警示条，绝不静默冒充实测。
+      hardwareSpec = result.value ?? HardwareService.fallback;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final PlatformCallResult<HardwareSpec>? result = _hardwareResult;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -80,6 +91,13 @@ class _AboutScreenState extends State<AboutScreen> {
                   StatusBadge(text: 'MIT 开源协议', color: AppTheme.successGreen),
                 ],
               ),
+
+              // T-19：采集失败 / 部分退化的显式警示。缺失此条即回到「静默回退
+              // 占位数据」反模式——用户无从分辨看到的是实测值还是演示数据。
+              if (result != null && result.needsUserWarning) ...[
+                const SizedBox(height: 14),
+                _buildCollectionWarning(context, result),
+              ],
               const SizedBox(height: 20),
 
               // 硬件配置与传感器详情卡片
@@ -166,8 +184,13 @@ class _AboutScreenState extends State<AboutScreen> {
                 children: [
                   ElevatedButton.icon(
                     onPressed: () {
+                      // T-20：旧实现无条件弹「已是最新稳定版本」——从未访问
+                      // 任何更新源，属于凭空断言。如实说明尚未接入。
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('已检查更新：当前 SysMaster-Pro v${AboutScreen._appVersion} 已是最新稳定版本。')),
+                        const SnackBar(
+                          content: Text('在线更新检查尚未接入（未配置更新源），'
+                              '当前版本信息来自本地构建常量'),
+                        ),
                       );
                     },
                     icon: const Icon(Icons.refresh, size: 16),
@@ -189,6 +212,66 @@ class _AboutScreenState extends State<AboutScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// 采集状态警示条（T-19）。
+  ///
+  /// `failed` 用红色警示（完全没读到数据），`fallback` 用琥珀色警示
+  /// （部分字段是占位值），`ok` 返回空Widget 不占位。
+  Widget _buildCollectionWarning(BuildContext context, PlatformCallResult<HardwareSpec> result) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final bool failed = result.isFailed;
+    final Color accent = failed ? AppTheme.dangerRose : AppTheme.warningAmber;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: isDark ? 0.14 : 0.10),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: accent.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(failed ? Icons.error_outline : Icons.warning_amber_rounded, size: 18, color: accent),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  failed ? '硬件信息采集失败' : '部分硬件信息未能实测',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: accent),
+                ),
+                const SizedBox(height: 4),
+                Text(result.message, style: const TextStyle(fontSize: 12, height: 1.4)),
+                if (!failed) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    '上述字段的数值来自内置演示数据，不可用于判断本机实际配置或硬盘健康状况。',
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.4,
+                      color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _loadHardware,
+                  icon: const Icon(Icons.refresh, size: 14),
+                  label: const Text('重新采集'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

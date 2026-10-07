@@ -57,15 +57,28 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
     });
   }
 
+  /// T-20：DNS 缓存刷新。
+  ///
+  /// 旧实现只弹「已成功刷新 Windows 本地 DNS 解析缓存 (ipconfig /flushdns)！」，
+  /// **从未执行任何命令**——纯谎报。现如实说明该能力尚未接入。
   void _flushDns() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已成功刷新 Windows 本地 DNS 解析缓存 (ipconfig /flushdns)！')),
+      const SnackBar(
+        content: Text('DNS 缓存刷新尚未接入真实实现（未执行 ipconfig /flushdns），本次未做任何系统改动'),
+      ),
     );
   }
 
+  /// T-20：Winsock 重置。
+  ///
+  /// 同 [_flushDns]：旧实现无条件宣称「已重置 Winsock 目录协议栈与 TCP/IP 接口」，
+  /// 实际未执行 `netsh winsock reset`。该操作会重置全部 Winsock 协议栈并
+  /// **要求重启**，属高影响变更，未接入前不得宣称成功。
   void _resetWinsock() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已重置 Winsock 目录协议栈与 TCP/IP 接口！')),
+      const SnackBar(
+        content: Text('Winsock 重置尚未接入真实实现（未执行 netsh winsock reset），本次未做任何系统改动'),
+      ),
     );
   }
 
