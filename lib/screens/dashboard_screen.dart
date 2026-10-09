@@ -120,8 +120,19 @@ class DashboardScreen extends StatelessWidget {
                     subtext: '${fmtMetric(metric.cpuFreqGHz, digits: 2)} GHz · ${fmtMetricInt(metric.cpuTemp)}°C',
                     progress: metricProgress(metric.cpuPercent),
                     icon: Icons.memory,
-                    color: (metric.cpuPercent ?? 0) > 80 ? AppTheme.dangerRose : ((metric.cpuPercent ?? 0) > 60 ? AppTheme.warningAmber : AppTheme.primaryLight),
-                    statusText: metric.cpuPercent == null ? '未测得' : ((metric.cpuPercent ?? 0) > 80 ? '高负载' : '正常'),
+                    // T-21：`?? 0` 会把「未测得」静默退化成「实测 0%」并落入
+                    // 「正常」色（见 utils/format.dart 中关于空安全运算符的说明）。
+                    // 未测得时用中性色，与「正常」区分。
+                    color: metric.cpuPercent == null
+                        ? AppTheme.darkTextMuted
+                        : (metric.cpuPercent! > 80
+                            ? AppTheme.dangerRose
+                            : (metric.cpuPercent! > 60
+                                ? AppTheme.warningAmber
+                                : AppTheme.primaryLight)),
+                    statusText: metric.cpuPercent == null
+                        ? '未测得'
+                        : (metric.cpuPercent! > 80 ? '高负载' : '正常'),
                     sparklineData: cpuHistory,
                   ),
                   MetricCard(
@@ -131,8 +142,17 @@ class DashboardScreen extends StatelessWidget {
                     subtext: '已用 ${fmtMetricInt(metric.ramPercent)}% · 剩余 ${fmtMetric(metric.ramFreeGB)}G',
                     progress: metricProgress(metric.ramPercent),
                     icon: Icons.storage,
-                    color: (metric.ramPercent ?? 0) > 85 ? AppTheme.dangerRose : ((metric.ramPercent ?? 0) > 70 ? AppTheme.warningAmber : AppTheme.accentIndigo),
-                    statusText: '${fmtMetricInt(metric.ramPercent)}%',
+                    // 同 CPU 卡片：未测得不落入「正常」语义色。
+                    color: metric.ramPercent == null
+                        ? AppTheme.darkTextMuted
+                        : (metric.ramPercent! > 85
+                            ? AppTheme.dangerRose
+                            : (metric.ramPercent! > 70
+                                ? AppTheme.warningAmber
+                                : AppTheme.accentIndigo)),
+                    statusText: metric.ramPercent == null
+                        ? '未测得'
+                        : '${fmtMetricInt(metric.ramPercent)}%',
                     sparklineData: ramHistory,
                   ),
                   MetricCard(
@@ -156,8 +176,16 @@ class DashboardScreen extends StatelessWidget {
                     subtext: '剩余 ${fmtMetric(metric.diskFreeGB)} GB',
                     progress: metricProgress(metric.diskPercent),
                     icon: Icons.pie_chart_outline,
-                    color: (metric.diskPercent ?? 0) > 90 ? AppTheme.dangerRose : AppTheme.warningAmber,
-                    statusText: 'NTFS',
+                    // T-21：原为 `(diskPercent ?? 0) > 90 ? rose : amber`——
+                    // 未测得时落到琥珀色（=「警告」语义），把「没测到」渲染成
+                    // 「磁盘状态需要注意」。未测得时改用中性色。
+                    color: metric.diskPercent == null
+                        ? AppTheme.darkTextMuted
+                        : (metric.diskPercent! > 90
+                            ? AppTheme.dangerRose
+                            : AppTheme.warningAmber),
+                    // T-21：原写死「NTFS」——本工具未查询文件系统类型。
+                    statusText: metric.diskPercent == null ? '未测得' : '本机系统盘',
                   ),
                   MetricCard(
                     title: '网络下行吞吐',
@@ -255,18 +283,30 @@ class DashboardScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Row(
+                            Row(
                               children: [
-                                Icon(Icons.grain, size: 18, color: AppTheme.primaryLight),
-                                SizedBox(width: 8),
+                                const Icon(Icons.grain, size: 18, color: AppTheme.primaryLight),
+                                const SizedBox(width: 8),
                                 Text(
-                                  'CPU 16 逻辑核心负载瀑布图',
-                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                  // T-21：原写死「CPU 16 逻辑核心负载瀑布图」，
+                                  // 而真实核数由采集决定（本机实测 3 核）。
+                                  // 标题写死 16 会与下方实际渲染的格子数矛盾。
+                                  // 未采集到核数时不说「0 核」——那会被读成
+                                  // 「本机没有 CPU」。
+                                  metric.cpuCoreUsages.isEmpty
+                                      ? 'CPU 逐核心负载'
+                                      : 'CPU ${metric.cpuCoreUsages.length} 逻辑核心负载',
+                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
+                            // T-21：原写死 CPU 型号「i7-13700K」。本工具从未
+                            // 探测 CPU 型号（该信息在 hardware_service 中采集，
+                            // 但未传给本页），属凭空断言。核数改为实测值。
                             Text(
-                              'i7-13700K',
+                              metric.cpuCoreUsages.isEmpty
+                                  ? '核心数未采集'
+                                  : '实测 ${metric.cpuCoreUsages.length} 核',
                               style: TextStyle(fontSize: 11, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted, fontFamily: 'monospace'),
                             ),
                           ],
@@ -329,8 +369,15 @@ class DashboardScreen extends StatelessWidget {
                           },
                         ),
                         const SizedBox(height: 8),
+                        // T-21：原写死「P-Core 性能核: C1-C8 · E-Core 能效核:
+                        // C9-C16 · 当前线程调度平稳」。前两项是**按核数臆测的
+                        // 拓扑**（本工具不采集 CPU 架构，无法知道有无 P/E 核
+                        // 划分），第三项「调度平稳」是无依据的状态断言。
+                        // 改为只陈述可由数据直接得出的事实。
                         Text(
-                          'P-Core 性能核: C1-C8 · E-Core 能效核: C9-C16 · 当前线程调度平稳',
+                          metric.cpuCoreUsages.isEmpty
+                              ? '逐核心负载未采集到数据（不代表负载为 0）'
+                              : '逐核心负载为实测值；核心类型划分与调度状态未接入采集',
                           style: TextStyle(fontSize: 11, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
                         ),
                       ],

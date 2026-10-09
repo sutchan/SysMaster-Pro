@@ -2,6 +2,38 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.158] - 2026-10-09
+
+### 修复 (fix)
+- **【严重】主干再次存在编译期错误：两处未使用的局部变量**（`lib/services/ping_service_io.dart:60`、`lib/services/system_metrics_io.dart:78`）：`probe()` 中构造 `targets` 列表后从未使用；`_build()` 中读取 `CPU_MAXMHZ` 后从未使用。Dart 分析器把二者报为 `unused_local_variable`（**warning 级**），而 `flutter analyze` **默认把 warning 视为失败** ⇒ CI 必然红。`ping_service_io` 的这处由 v1.8.157 引入，`system_metrics_io` 的这处同样是 v1.8.157 引入 —— **连续两轮都在「刚写完的 T-21 代码」里留下同类错误**，且都只有实跑 CI 才能发现。已删除两处死变量（`CPU_MAXMHZ` 的脚本输出行一并移除，避免采集无用字段）。**教训：v1.8.157 的「已实跑验证」只覆盖了 PowerShell 侧，完全没有覆盖 Dart 侧能否通过分析器。**
+- **【严重·安全】进程列表的「结束进程」会杀掉无关进程**（`lib/main.dart` + `lib/models/process.dart`）：进程页展示的是 `lib/mock/seed_data.dart` 的 9 条种子数据，而 `_handleKillProcess` 对列表中的 PID **真实调用 `Process.killPid`**。种子 PID（10420 / 8422 / 9110…）与本机任何进程无关——用户点「结束 Google Chrome」，实际被杀的是**本机恰好占用该 PID 的无关进程**（可能是杀毒软件、虚拟机、数据库）。这不是「数据不准」，而是**演示数据接上了破坏性操作**。同时 `ProcessItem.isSystemCore` 由种子数据给定，真实进程里绝大多数为 `false`，于是 `csrss` / `lsass` / `winlogon` 这些一旦结束就会蓝屏的进程**完全不受保护**。现新增 `lib/services/process_service{,_io,_web}.dart` 真实枚举（`Get-Process` + `Win32_PerfFormattedData_PerfProc_Process`），**白名单改为代码常量按进程名判定**，不信任任何采集侧标注
+- **【重要】进程 CPU 占用率的两个口径错误**（`lib/services/process_service_io.dart`）：① `Get-Process` 的 `$p.CPU` 是进程**累计占用的 CPU 秒数**（单调递增，实跑本机某进程为 136.81），把它当「瞬时占用率 %」显示是**把累计量误标为瞬时量**；改用 `PercentProcessorTime`。② `PercentProcessorTime` 是**跨全部逻辑核**的，多核满载时单进程可远超 100（实跑本机 `raw=90` 而逻辑核仅 3），直接显示会得到「90% 占用」这种误导数值；现按逻辑核数归一，与任务管理器口径一致
+- **【重要】指标采样缺少重入守卫**（`lib/main.dart` `_sampleOnce`）：PowerShell 单次采样最长 8s，而刷新周期可设为 1s（设置页「1 秒 实时精细」）。无守卫时每周期拉起一个新 powershell，8s 内可堆积 8 个并发进程，彼此抢占 CPU 并使各自的采集结果在返回时已过期——即「测得的值不是当下的值」。现补 `_sampleInFlight` 布尔守卫；进程列表另有 `_processRefreshInFlight` 守卫
+- **【重要】开机耗时趋势线是凭空编造的下降曲线**（`lib/screens/startup_screen.dart`）：`_bootHistory` 写死 `[38.5, 34.2, 31.0, 26.8, 22.4, 18.5, 14.8]`——一个单调递减到 14.8 的「完美收敛序列」，被画成「近 7 次开机趋势」。本机从未测量过任何一次开机耗时，本工具也没有采集能力（需 `LastBootUpTime` + `Diagnostics-Performance` 事件日志）。现置空，无数据即不画
+- **【重要】「已减少开机延迟 X 秒」把应用内标记说成已实现的优化**（`lib/screens/startup_screen.dart`）：禁用操作只改内存态 `isEnabled`，既未写注册表也未移动启动文件夹快捷方式，重启后完全失效。徽章改为「理论可省开机延迟 X 秒」并改用琥珀色（不再是「已达成」的绿色）
+- **【重要】编造的统计口径与硬件断言**（`lib/screens/startup_screen.dart` / `lib/screens/dashboard_screen.dart`）：「当前最新开机耗时: 14.8 秒 (**已击败全国 94% 用户**)」——前者是编造数值，后者是编造的统计口径（本工具无任何用户样本，无法得出排名）；仪表盘写死 CPU 型号「i7-13700K」（从未探测该信息）与「CPU **16** 逻辑核心」（真实核数由采集决定，实跑本机为 **3** 核，标题与实际渲染的格子数矛盾）、「P-Core: C1-C8 · E-Core: C9-C16」（按核数臆测的拓扑）、「当前线程调度平稳」（无依据的状态断言）。全部改为只陈述可由数据直接得出的事实
+- **【重要】未测得的指标被渲染成「警告」语义色**（`lib/screens/dashboard_screen.dart`）：CPU / 内存 / 磁盘卡片的 `(metric.x ?? 0) > 80 ? rose : amber` 在未测得时落到「正常」或「警告」色——正是本项目 v1.8.157 引入 `fmtMetric` 时要消除的「空安全运算符静默退化」反模式，现改回显式 `== null` 分支 + 中性色；磁盘徽章的「NTFS」亦为无来源断言（未查询文件系统类型），改为「本机系统盘」/「未测得」
+- **【重要】进程汇总把各进程 CPU 之和冒充系统总占用率**（`lib/screens/process_screen.dart`）：多进程各自分配核资源，求和可远超 100%（实跑本机 3 逻辑核上单进程归一后 7.3%，进程一多求和必然破百）。已改标为「各进程 CPU 占用率之和」并说明口径
+- **【一般】采集失败被渲染成「本机没有进程」**（`lib/screens/process_screen.dart`）：真实 Windows 上通常有 200+ 个进程，「活动进程: 0 个」只可能意味着采集失败。现新增 `listOk` / `listMessage`，失败时显示琥珀色警示条并明说「列表为空不代表本机没有进程」；空列表文案区分「采集失败」与「搜索无结果」
+- **【一般】结束进程时未复核 PID 身份**（`lib/main.dart` `_handleKillProcess`）：列表每 10s 刷新，条目可能已陈旧。现区分两种失败原因：采集未成功时**明确拒绝执行**（无法确认 PID 对应进程身份，为避免误杀无关进程），采集成功但 PID 不存在时说明「该进程可能已自行退出」
+
+### 新增 (feat)
+- `lib/services/process_service{,_io,_web}.dart`：真实进程枚举（条件导出）。清单来自 `Get-Process`（权威的 `WorkingSet64` / 名称 / PID），CPU 占用来自 `Win32_PerfFormattedData_PerfProc_Process` 并按逻辑核数归一，两者按 PID 关联。**取不到的项不输出该键**（`C` 段缺失即 CPU 未测得），Dart 侧据此保持 0 并在结论中说明「不代表实测占用为 0」
+- `kSystemCoreProcessNames` / `isSystemCoreProcessName` / `riskOfProcessName`：**系统核心进程白名单下沉为代码常量**，按进程名精确匹配（同时接受 `lsass` 与 `lsass.exe`，统一小写、忽略首尾空白）。**这是安全边界而非显示开关**——名单来自代码而非数据，故不可被伪造绕过；且刻意**不做前缀/子串匹配**，否则可用 `lsass2.exe` 伪装成受保护进程以逃避审计
+- 进程列表按独立 10s 定时器刷新（与指标周期解耦）。早期实现试图用 `timer.tick % 10` 挂在指标定时器上，但刷新周期可取 1/2/5 秒，取模条件在某些组合下永远不成立会导致**进程列表静默永不刷新**；两个定时器各自独立，意图直白且不会因周期取值而失效
+
+### 测试 (test)
+- `test/services/process_service_test.dart`（11 个用例，**安全回归防护**）：内核/会话关键进程（`System` / `smss` / `csrss` / `lsass` / `winlogon` / `svchost` / `dwm` / `explorer` 等 17 项）全部受保护；安全软件进程（`MsMpEng` / `NisSrv` / `avp` 等 6 项）受保护；扩展名与大小写不影响判定（防绕过）；前后空白不影响判定；普通应用（`chrome` / `Code` / `Teams` / `notepad` 等 7 项）**不**被误判为受保护（防白名单过宽导致无法结束任何程序）；空名与仅空白不抛异常；`lsass2` / `csrssX` / `explorer2` 等相似名**不**触发保护；`kProcessListUnavailable` 为失败态且不携带任何可被结束的 PID。**未运行**——本机无 Flutter 工具链
+
+### 文档 (docs)
+- 完整审查报告：`docs/code_review/code-review-2026-10-09-round3.md`（10 项问题：严重 2 / 重要 6 / 一般 2；**全部已修复**）
+- `docs/tasks.md`：T-21 进展更新（进程列表已完成真实化），T-17 仍因无工具链阻塞
+
+### 验证 (verify)
+- **实跑**：进程枚举 PowerShell 脚本（本机 198 进程 / 193 条 CPU 数据 / `LOGICAL=3`）、解析逻辑对真实输出的逐行比对（204 进程，无 NaN，内存降序正确）、白名单 38 条断言（从 Dart 源码提取常量后等价执行）、`check_version_consistency.mjs`（13 项 = v1.8.158）
+- **静态检查**（自写 `build/dart_static_check.cjs`，替代不可用的 `flutter analyze`）：71 个 Dart 文件括号全平衡；`ProcessKillMode` / `Process.current.pid` / `PictureRecorder.record(` / `runInShell: true` 四个禁用 API 零命中（**已剥离注释**后扫描，否则「说明某 API 不存在」的注释会误报）；未使用局部变量 0 处
+- **未运行**：`flutter analyze` / `flutter test`（本机无 Flutter/Dart 工具链，E: 盘仍不可访问），**必须以 CI（`build.yml`）结果为准**
+
 ## [1.8.157] - 2026-10-07
 
 ### 修复 (fix)

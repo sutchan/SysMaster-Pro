@@ -6,6 +6,16 @@ import '../widgets/fluent_widgets.dart';
 class ProcessScreen extends StatefulWidget {
   final List<ProcessItem> processes;
 
+  /// T-21：进程列表是否已成功采集。
+  ///
+  /// 为 false 时 [processes] 为空或为上一次的结果，界面**必须**显示
+  /// 采集状态提示，**不得**把空列表渲染成「本机没有进程」——
+  /// 真实 Windows 上通常有 200+ 个进程，「0 个」只可能是采集失败。
+  final bool listOk;
+
+  /// 最近一次采集结论的中文说明。
+  final String listMessage;
+
   /// T-20：改为返回真实执行结果。
   ///
   /// 旧签名 `Function(int pid)` 无返回值，调用方无法得知进程是否真被结束，
@@ -17,6 +27,8 @@ class ProcessScreen extends StatefulWidget {
   const ProcessScreen({
     super.key,
     required this.processes,
+    required this.listOk,
+    required this.listMessage,
     required this.onKillProcess,
   });
 
@@ -199,17 +211,25 @@ class _ProcessScreenState extends State<ProcessScreen> {
                       const Icon(Icons.apps, size: 20, color: AppTheme.primaryLight),
                       const SizedBox(width: 8),
                       Text(
-                        '活动进程: ${widget.processes.length} 个',
+                        // T-21：采集失败时不显示「活动进程: 0 个」——真实
+                        // Windows 上通常有 200+ 个进程，0 只可能意味着没采到。
+                        widget.listOk
+                            ? '活动进程: ${widget.processes.length} 个'
+                            : '活动进程: 未采集',
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                       const SizedBox(width: 14),
+                      // ⚠️ T-21：进程 CPU 之和**不是**系统 CPU 占用率。多进程
+                      // 各自分摊核资源，求和可远超 100%（实跑本机 3 逻辑核上
+                      // 单进程归一后 7.3%，进程一多求和就会破百）。故此处
+                      // 明确标注为「各进程占用率之和」，不冒充系统总占用。
                       Text(
-                        'CPU: ${totalCpu.toStringAsFixed(1)}%',
+                        '各进程 CPU 占用率之和: ${totalCpu.toStringAsFixed(1)}%',
                         style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted, fontFamily: 'monospace'),
                       ),
                       const SizedBox(width: 14),
                       Text(
-                        '物理内存: ${(totalMem / 1024).toStringAsFixed(2)} GB',
+                        '物理内存合计: ${(totalMem / 1024).toStringAsFixed(2)} GB',
                         style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted, fontFamily: 'monospace'),
                       ),
                     ],
@@ -251,6 +271,38 @@ class _ProcessScreenState extends State<ProcessScreen> {
           ),
           const SizedBox(height: 12),
 
+          // T-21：采集状态提示条。失败时必须显式说明「列表为空 ≠ 本机无进程」，
+          // 否则用户会把采集失败读成「本机很干净」。
+          if (!widget.listOk)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppTheme.warningAmber.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppTheme.warningAmber.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber_rounded,
+                        size: 16, color: AppTheme.warningAmber),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        widget.listMessage,
+                        style: const TextStyle(
+                            fontSize: 12, color: AppTheme.warningAmber),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
           // 表头
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -275,7 +327,19 @@ class _ProcessScreenState extends State<ProcessScreen> {
           // 进程列表
           Expanded(
             child: filteredProcesses.isEmpty
-                ? const Center(child: Text('未找到匹配的进程'))
+                // 区分「采集失败」与「搜索无结果」：两者都渲染「未找到匹配」
+                // 会把采集失败说成用户筛得太狠。
+                ? Center(
+                    child: Text(
+                      !widget.listOk
+                          ? '进程列表尚未采集成功，请查看上方提示'
+                          : '未找到匹配的进程',
+                      style: TextStyle(
+                          color: isDark
+                              ? AppTheme.darkTextMuted
+                              : AppTheme.lightTextMuted),
+                    ),
+                  )
                 : ListView.builder(
                     itemCount: filteredProcesses.length,
                     itemBuilder: (context, index) {

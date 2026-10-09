@@ -19,6 +19,7 @@ import 'services/system_load.dart';
 import 'services/maintenance_executor.dart';
 import 'services/memory_trim.dart';
 import 'services/system_metrics.dart';
+import 'services/process_service.dart';
 import 'utils/format.dart';
 import 'mock/seed_data.dart';
 import 'ui/nav_items.dart';
@@ -116,6 +117,9 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
   Timer? _metricsTimer;
+
+  /// 进程列表刷新定时器（与 [_metricsTimer] 独立，见 [_startMetricsSampling]）。
+  Timer? _processTimer;
   final FocusNode _keyboardFocusNode = FocusNode();
 
   // 累计优化成果统计
@@ -151,7 +155,20 @@ class _MainShellState extends State<MainShell> {
   late List<LargeFileItem> _largeFiles;
 
   // 进程列表
-  late List<ProcessItem> _processes;
+  //
+  // T-21：原为 `seed.processes`（9 条种子数据）。**这不是「数据不准」的问题，
+  // 而是安全问题**：[_handleKillProcess] 会对列表中的 PID 真实调用
+  // `Process.killPid`，而种子 PID（10420/8422/9110…）与本机任何进程无关。
+  // 用户点「结束 Google Chrome」，实际被杀的是**恰好占用该 PID 的无关进程**。
+  // 故初值改为空列表 + [_processListOk] 标记，由 [ProcessListService] 真实枚举。
+  List<ProcessItem> _processes = <ProcessItem>[];
+
+  /// 进程列表是否已成功采集。为 false 时界面**不得**把空列表
+  /// 渲染成「本机没有进程」或任何进程数量结论。
+  bool _processListOk = false;
+
+  /// 进程列表最近一次采集结论（中文），供界面与审计日志如实展示。
+  String _processListMessage = '尚未枚举本机进程（列表为空不代表本机没有进程）';
 
   // 启动项列表
   late List<StartupItem> _startupItems;
@@ -178,6 +195,21 @@ class _MainShellState extends State<MainShell> {
 
   /// 内存整理是否正在执行（重入守卫，见 [_handleTrimMemory]）。
   bool _trimInFlight = false;
+
+  /// 指标采样是否正在进行（重入守卫，见 [_sampleOnce]）。
+  ///
+  /// PowerShell 单次采样最长 8s，而刷新周期可设为 1s（设置页「1 秒 实时精细」）。
+  /// 无守卫时每周期都会拉起一个新 powershell，8s 内可堆积 8 个并发进程，
+  /// 彼此抢占 CPU 并使各自的采集结果在返回时已过期——即「测得的值不是当下的值」。
+  bool _sampleInFlight = false;
+
+  /// 进程列表采集是否正在进行（重入守卫，见 [_refreshProcesses]）。
+  bool _processRefreshInFlight = false;
+
+  /// 进程列表刷新周期（秒）。与指标刷新**刻意错开**：
+  /// 进程枚举需两次 CIM 查询（perf + Get-Process），开销高于指标采样，
+  /// 与指标同频会显著抬高 PowerShell 并发数。
+  static const int _processRefreshSec = 10;
 
   @override
   void initState() {
@@ -214,6 +246,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void dispose() {
     _metricsTimer?.cancel();
+    _processTimer?.cancel();
     _keyboardFocusNode.dispose();
     _idleTrigger.dispose();
     super.dispose();
@@ -283,7 +316,7 @@ class _MainShellState extends State<MainShell> {
     final seed = buildSeedData();
     _cleanCategories = seed.cleanCategories;
     _largeFiles = seed.largeFiles;
-    _processes = seed.processes;
+    // 进程列表**刻意不使用** seed.processes —— 见字段注释的安全说明。
     _startupItems = seed.startupItems;
     _networkApps = seed.networkApps;
     _connections = seed.connections;
@@ -308,17 +341,66 @@ class _MainShellState extends State<MainShell> {
   /// 采集失败或字段无来源时保持 `null`，由 UI 渲染为「-- / 未接入」。
   void _startMetricsSampling() {
     _metricsTimer?.cancel();
+    _processTimer?.cancel();
     _metricsTimer = Timer.periodic(Duration(seconds: widget.refreshIntervalSec), (timer) {
       if (!mounted) return;
       unawaited(_sampleOnce());
     });
-    // 立即采一次，避免首屏长时间显示「--」。
+    // 进程列表用**独立定时器**，与指标周期解耦。
+    // 早期实现试图用 `timer.tick % _processRefreshSec` 挂在同一个定时器上，
+    // 但刷新周期可取 1/2/5 秒而 _processRefreshSec 为 10：取模条件在某些
+    // 组合下永远不成立（进程列表静默永不刷新），或短周期下过于频繁。
+    // 两个定时器各自独立，意图直白且不会因周期取值而失效。
+    _processTimer = Timer.periodic(
+      const Duration(seconds: _processRefreshSec),
+      (Timer _) {
+        if (!mounted) return;
+        unawaited(_refreshProcesses());
+      },
+    );
+    // 立即各采一次，避免首屏长时间显示「--」/ 空进程列表。
     unawaited(_sampleOnce());
+    unawaited(_refreshProcesses());
+  }
+
+  /// 真实枚举本机进程并写入状态（T-21）。
+  ///
+  /// 失败时**保留上一次的真实列表**（不清空），并把 [_processListOk] 置 false
+  /// + 写入中文原因：清空会让用户误以为本机进程已全部消失，
+  /// 而静默保留旧数据又会把「陈旧」伪装成「当前」。
+  Future<void> _refreshProcesses() async {
+    if (_processRefreshInFlight) return;
+    _processRefreshInFlight = true;
+    final ProcessListResult result;
+    try {
+      result = await ProcessListService.list();
+    } finally {
+      _processRefreshInFlight = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _processListOk = result.ok;
+      _processListMessage = result.message;
+      if (result.ok) {
+        _processes = result.processes;
+      }
+    });
+    if (!result.ok) {
+      _addLog(LogLevel.warning, '进程管理', result.message);
+    }
   }
 
   /// 执行一次真实采样并写入状态。
   Future<void> _sampleOnce() async {
-    final SystemMetric sampled = await SystemMetricsService.sample();
+    // 重入守卫：上一次采样未返回时直接跳过本轮，避免并发拉起 PowerShell。
+    if (_sampleInFlight) return;
+    _sampleInFlight = true;
+    final SystemMetric sampled;
+    try {
+      sampled = await SystemMetricsService.sample();
+    } finally {
+      _sampleInFlight = false;
+    }
     // PowerShell 最长 8s，跨帧期间组件可能已卸载。
     if (!mounted) return;
 
@@ -472,12 +554,20 @@ class _MainShellState extends State<MainShell> {
     final List<ProcessItem> matches =
         _processes.where((p) => p.pid == pid).toList();
     if (matches.isEmpty) {
-      _addLog(LogLevel.warning, '进程管理', '未能结束进程：列表中不存在 PID $pid');
-      return '未能结束进程：列表中不存在 PID $pid';
+      final String msg = _processListOk
+          ? '未能结束进程：当前列表中不存在 PID $pid（列表每 10 秒刷新，'
+              '该进程可能已自行退出）'
+          : '未能结束进程：进程列表尚未成功采集，无法确认 PID $pid '
+              '对应的进程身份，为避免误杀无关进程已拒绝执行';
+      _addLog(LogLevel.warning, '进程管理', msg);
+      return msg;
     }
     final ProcessItem target = matches.first;
 
     // 双保险：即便调用方绕过 UI 直接调用，核心进程也不允许被结束。
+    //
+    // `isSystemCore` 由 [ProcessListService] 按**进程名白名单**在采集时判定，
+    // 不依赖任何外部输入，因此攻击者无法通过伪造数据绕过本保护。
     if (target.isSystemCore) {
       const String msg = '未能结束进程：该进程属系统核心白名单，已受保护';
       _addLog(LogLevel.warning, '进程管理', msg);
@@ -691,6 +781,8 @@ class _MainShellState extends State<MainShell> {
       case 2:
         contentScreen = ProcessScreen(
           processes: _processes,
+          listOk: _processListOk,
+          listMessage: _processListMessage,
           onKillProcess: _handleKillProcess,
         );
         break;
@@ -791,7 +883,7 @@ class _MainShellState extends State<MainShell> {
               isDark: isDark,
               uiMode: widget.uiMode,
               themeMode: widget.themeMode,
-              appVersion: 'v1.8.157',
+              appVersion: 'v1.8.158',
               onOpenCommandPalette: _openCommandPalette,
               onQuickOptimize: _quickOptimize,
               onUiModeChanged: widget.onUiModeChanged,

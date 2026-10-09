@@ -75,7 +75,6 @@ class SystemMetricsService {
     final double? totalDisk = _d(kv, 'DISK_TOTAL_GB');
     final double? freeDisk = _d(kv, 'DISK_FREE_GB');
     final double? cpuMhz = _d(kv, 'CPU_MHZ');
-    final double? cpuMaxMhz = _d(kv, 'CPU_MAXMHZ');
 
     final List<double> coreLoads = _coreLoads(kv);
 
@@ -154,7 +153,6 @@ if ($cpu) {
   if ($null -ne $lp) { Write-Output ('CPU_LOAD=' + $lp) }
   if ($cpu.NumberOfLogicalProcessors) { Write-Output ('CPU_LOGICAL=' + $cpu.NumberOfLogicalProcessors) }
   if ($cpu.CurrentClockSpeed -gt 0) { Write-Output ('CPU_MHZ=' + $cpu.CurrentClockSpeed) }
-  if ($cpu.MaxClockSpeed -gt 0) { Write-Output ('CPU_MAXMHZ=' + $cpu.MaxClockSpeed) }
 }
 $perf = Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -ne '_Total' } | Sort-Object -Property Name

@@ -57,12 +57,12 @@ class PingService {
     }
 
     final String? gateway = await _defaultGateway();
-    final List<String> targets = <String>[
-      if (gateway != null) gateway,
-      '223.5.5.5',
-      '114.114.114.114',
-    ];
 
+    // 逐个目标串行探测：每个目标各自一次 Process.run，任一失败即该档为 null。
+    // ⚠️ 早期版本在此处先构造 `targets` 列表却从未使用——Dart 分析器会把它
+    // 报为 unused_local_variable（**warning 级**），而 `flutter analyze` 默认
+    // 把 warning 视为失败，CI 必然红。这类「看起来合理但没被用到的中间变量」
+    // 是纯读代码最容易漏、也最致命的一类错误。
     final int? gw = gateway == null ? null : await _pingOnce(gateway);
     final int? dns = await _pingOnce('223.5.5.5');
     final int? net = await _pingOnce('114.114.114.114');

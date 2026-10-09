@@ -21,8 +21,16 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
   late TabController _tabController;
   String _filter = 'all'; // 'all', 'enabled', 'disabled'
 
-  // 开机耗时历史模拟数据 (秒)
-  final List<double> _bootHistory = [38.5, 34.2, 31.0, 26.8, 22.4, 18.5, 14.8];
+  // T-21：开机耗时历史。
+  //
+  // 原值为写死的 `[38.5, 34.2, 31.0, 26.8, 22.4, 18.5, 14.8]`——一个
+  // 「单调递减到 14.8」的完美收敛序列。它被画成「近 7 次开机趋势」折线，
+  // 用户会合理推断出「本机开机耗时在持续优化中」，而**本机从未测量过任何一次
+  // 开机耗时**，本工具也没有采集它的能力（需读取
+  // `Win32_OperatingSystem.LastBootUpTime` 与事件日志 `Diagnostics-Performance`）。
+  //
+  // 现置空：没有历史数据就不画趋势线，而不是画一条编造的下降曲线。
+  final List<double> _bootHistory = <double>[];
 
   @override
   void initState() {
@@ -36,6 +44,12 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
     super.dispose();
   }
 
+  /// 「理论可省下的开机延迟」= 所有被标记为禁用的自启项的开机延迟之和。
+  ///
+  /// ⚠️ 这是**理论值，不是已实现的收益**。禁用操作只改内存态
+  /// `isEnabled`，既未写注册表也未移动启动文件夹快捷方式，重启后完全失效。
+  /// 因此调用方**不得**把它表述成「已减少开机延迟」——那是在向用户承诺
+  /// 一个并未发生的优化结果。
   double get estimatedBootTimeSavings {
     return widget.items
         .where((item) => !item.isEnabled)
@@ -80,14 +94,29 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
                           ),
                           const SizedBox(width: 8),
                           StatusBadge(
-                            text: '已减少开机延迟 ${estimatedBootTimeSavings.toStringAsFixed(1)} 秒',
-                            color: AppTheme.successGreen,
+                            // T-21：原为「已减少开机延迟 X 秒」——把「应用内
+                            // 标记禁用」表述成「开机真的变快了」。禁用未写入
+                            // 注册表，重启后无效，故改为「理论可省」。
+                            text: estimatedBootTimeSavings > 0
+                                ? '理论可省开机延迟 '
+                                    '${estimatedBootTimeSavings.toStringAsFixed(1)} 秒'
+                                : '未标记任何禁用项',
+                            color: estimatedBootTimeSavings > 0
+                                ? AppTheme.warningAmber
+                                : AppTheme.darkTextMuted,
                           ),
                         ],
                       ),
                       const SizedBox(height: 4),
+                      // T-21：原写死「当前最新开机耗时: 14.8 秒 (已击败全国
+                      // 94% 用户)」。前者是编造数值（从未测量），后者是编造的
+                      // 统计口径（本工具没有任何用户样本，无法得出排名）。
+                      // 两项均已移除，只保留可由列表直接算出的事实。
                       Text(
-                        '覆盖注册表 Run 键、Windows 延迟自启服务与计划任务。当前最新开机耗时: 14.8 秒 (已击败全国 94% 用户)。',
+                        '覆盖注册表 Run 键、Windows 延迟自启服务与计划任务。'
+                        '当前列表共 ${widget.items.length} 项、已启用 $enabledCount 项。'
+                        '开关仅在应用内生效，尚未写入注册表或移动启动文件夹快捷方式；'
+                        '开机耗时未接入采集，无实测数据。',
                         style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
                       ),
                     ],
@@ -96,7 +125,7 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
                 const SizedBox(width: 16),
                 Column(
                   children: [
-                    Text('近7次开机趋势 (秒)', style: TextStyle(fontSize: 10, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted)),
+                    Text('开机耗时趋势', style: TextStyle(fontSize: 10, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted)),
                     const SizedBox(height: 4),
                     SizedBox(
                       width: 90,
@@ -105,6 +134,15 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
                         painter: MiniSparklinePainter(data: _bootHistory, color: AppTheme.successGreen),
                       ),
                     ),
+                    // 无历史数据时明确说明，不让空画布被误读为「趋势平稳」。
+                    if (_bootHistory.length < 2)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          '未采集',
+                          style: TextStyle(fontSize: 9, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(width: 16),
