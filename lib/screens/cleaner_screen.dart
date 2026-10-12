@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/system_models.dart';
 import '../theme/app_theme.dart';
+import '../widgets/demo_data_notice.dart';
 import '../widgets/fluent_widgets.dart';
 
 class CleanerScreen extends StatefulWidget {
@@ -258,6 +259,23 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
             ],
           ),
           const SizedBox(height: 10),
+
+          // ⚠️ v1.8.160 审查新增：本页两个 Tab 的数据均为种子数据，此前无标注。
+          //
+          // 危害点与启动项页同类但更具体：大文件列表渲染的是**完整磁盘路径**
+          // 与精确到 0.01 GB 的体积（如
+          // `C:\Users\User\Downloads\Ubuntu_22.04_x86_64.iso` = 4.65 GB），
+          // 用户会将其读作「本机磁盘透视的真实结果」。若据此判定
+          // 「C 盘被这些文件占满」并做处置决策，方向完全错误。
+          //
+          // 注意：[_startScan] 的状态文案已如实说明「不访问磁盘」，但那只在
+          // 用户**主动点击扫描后**才可见——首屏（以及从不点扫描的用户）
+          // 看到的仍是未标注的编造列表。
+          const DemoDataNotice(
+            '以下分类体积、文件数与大文件路径/容量均为内置演示数据，非本机实测：'
+            '本工具尚未接入磁盘枚举，点击「深度扫描」不会读取任何文件。'
+            '「删除选中大文件」只在列表中移除条目，不会删除磁盘上的文件。',
+          ),
 
           // 页面切换
           Expanded(

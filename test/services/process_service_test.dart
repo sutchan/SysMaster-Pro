@@ -68,9 +68,27 @@ void main() {
       expect(isSystemCoreProcessName('explorer2'), isFalse);
     });
 
-    test('riskOfProcessName：核心 -> systemCore，其余 -> safe', () {
+    test('riskOfProcessName：核心 -> systemCore，其余 -> unknown（非 safe）', () {
       expect(riskOfProcessName('lsass').name, 'systemCore');
-      expect(riskOfProcessName('chrome').name, 'safe');
+      // v1.8.160：本工具无病毒库/签名校验/行为分析，无任何安全评估能力。
+      // 非核心进程**不得**被判为 safe——那会让界面给包括恶意程序在内的
+      // 所有第三方进程盖上绿色「安全受信」章。详见 riskOfProcessName 注释。
+      expect(riskOfProcessName('chrome').name, 'unknown');
+    });
+
+    test('任何非核心进程都不会被判定为 safe / warning / high', () {
+      // 回归防护：确保不引入「凭进程名猜风险」这类无依据断言。
+      for (final String n in <String>[
+        'chrome', 'svchost_helper', 'totally-unknown-app',
+        'update.exe', 'a', '   ',
+      ]) {
+        final String level = riskOfProcessName(n).name;
+        expect(
+          level,
+          isNot(anyOf('safe', 'warning', 'high')),
+          reason: '「$n」不应被给出无依据的风险结论，实际为 $level',
+        );
+      }
     });
   });
 

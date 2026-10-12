@@ -93,7 +93,19 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 _buildGainChip('清理垃圾', '${cumulativeDiskCleanedGB.toStringAsFixed(1)} GB', AppTheme.accentCyan),
                 const SizedBox(width: 8),
-                _buildGainChip('开机提速', '-${bootTimeSavedSec.toStringAsFixed(1)} 秒', AppTheme.successGreen),
+                // 本轮审查修复：原为 `'-${bootTimeSavedSec.toStringAsFixed(1)} 秒'`
+                // —— 首值为 **-0.0 秒**。
+                // 两个问题：①负号表示「提速了 0 秒」，是纯噪声；
+                // ②`_bootTimeSavedSec` 在整个代码库中**从未被写入**
+                // （grep 确认只有声明与本处读取），即它恒为 0 且永不变化，
+                // 却在绿色（= 已达成）语义色下渲染成一个「成果」指标。
+                // 本工具不采集开机耗时、也未写注册表，真实收益无从产生，
+                // 故改为如实显示「未接入」。
+                _buildGainChip(
+                  '开机提速',
+                  bootTimeSavedSec > 0 ? '-${bootTimeSavedSec.toStringAsFixed(1)} 秒' : '未接入',
+                  bootTimeSavedSec > 0 ? AppTheme.successGreen : AppTheme.darkTextMuted,
+                ),
                 const Spacer(),
                 const StatusBadge(text: '实时守护已激活', color: AppTheme.successGreen, icon: Icons.shield_outlined),
               ],

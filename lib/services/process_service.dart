@@ -92,11 +92,46 @@ bool isSystemCoreProcessName(String rawName) {
 }
 
 /// 由进程名推导风险等级：核心进程恒为 [RiskLevel.systemCore]，
-/// 其余一律为 [RiskLevel.safe]。
+/// 其余一律为 [RiskLevel.unknown]。
 ///
-/// **刻意不输出 warning / high**：真实进程的风险取决于签名、发布者、
-/// 网络行为等本服务**尚未采集**的维度。凭进程名猜测「高风险」与
-/// 凭种子数据编造是同一类缺陷——宁可少说，不可乱说。
+/// ## 为什么非核心进程是「未评估」而不是「安全」（v1.8.160 修正）
+///
+/// 本函数此前对非核心进程返回 [RiskLevel.safe]，界面渲染成绿色
+/// **「安全受信」**徽标。理由是「不在内核白名单里」，但这只是
+/// **未发现其属于内核关键进程**，与「该进程安全」完全是两件事：
+/// 任何第三方程序（包括恶意软件）都不在白名单里，却都会被盖上
+/// 「安全受信」的绿章。
+///
+/// 「宁可少说，不可乱说」在本项目已反复验证：凭进程名猜「高风险」
+/// 与凭种子数据编造是同一类缺陷。同一条纪律的另一半是：
+/// **没有评估依据时也不能反向断言为安全**——对一个安全工具而言，
+/// 把「没评估」说成「安全」比说成「高风险」危害更大，因为用户正是
+/// 依据这个徽标决定是否放行一个程序。
+///
+/// ⇒ 真实进程一律 [RiskLevel.unknown]，界面渲染为中性色「未评估」。
 RiskLevel riskOfProcessName(String rawName) {
-  return isSystemCoreProcessName(rawName) ? RiskLevel.systemCore : RiskLevel.safe;
+  return isSystemCoreProcessName(rawName)
+      ? RiskLevel.systemCore
+      : RiskLevel.unknown;
+}
+
+/// 实时查询**单个** PID 当前对应的进程名。
+///
+/// ## 为什么需要「实时」查询而不只是信任列表
+///
+/// 进程列表每 10 秒刷新一次，而「强制结束」发生在任意时刻。目标进程若在
+/// 刷新后退出，其 PID 会被Windows 回收并很快分配给别的进程；此时列表中
+/// 的条目仍写着**旧进程名**，而 `Process.killPid(pid)` 杀的是**当前占用
+/// 该 PID 的进程**。用户点「结束 Chrome」，实际被杀的是刚复用到该 PID 的
+/// 无关进程。
+///
+/// ⇒ 这是「种子 PID + 真实 killPid」缺陷的**时间维度版本**：那次是
+/// 「数据来源错误」，这次是「数据过期」。终止前必须复核当前归属。
+///
+/// 返回 null 表示「该 PID 当前不存在或无法查询」，调用方**必须**拒绝执行。
+///
+/// 实现由平台条件导出的 [ProcessListService.queryProcessName] 提供。
+Future<String?> queryProcessName(int pid) {
+  if (pid <= 0) return Future<String?>.value();
+  return ProcessListService.queryProcessName(pid);
 }

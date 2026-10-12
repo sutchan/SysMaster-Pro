@@ -481,8 +481,14 @@ class _ProcessScreenState extends State<ProcessScreen> {
       return const StatusBadge(text: '安全受信', color: AppTheme.successGreen);
     } else if (risk == RiskLevel.warning) {
       return const StatusBadge(text: '建议关注', color: AppTheme.warningAmber);
-    } else {
+    } else if (risk == RiskLevel.high) {
       return const StatusBadge(text: '高风险', color: AppTheme.dangerRose);
     }
+    // ⚠️ v1.8.160：真实采集到的进程一律落在此分支。
+    //
+    // 此分支**必须显式写出**：原实现以 `else` 兜底并返回「高风险」，
+    // 于是新增任何枚举值都会被静默渲染成红色高危——把「没有评估依据」
+    // 渲染成「判定为高风险」，与本轮修复前的问题同源，只是方向相反。
+    return const StatusBadge(text: '未评估', color: AppTheme.darkTextMuted);
   }
 }

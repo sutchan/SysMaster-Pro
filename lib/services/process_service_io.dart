@@ -22,6 +22,43 @@ import '../models/process.dart';
 import 'process_service.dart';
 
 class ProcessListService {
+  /// 实时查询单个 PID 当前对应的进程名；不存在或查询失败返回 null。
+  ///
+  /// 用于「结束进程」前的**身份复核**——列表每 10 秒刷新，PID 可能已被
+  /// 回收复用，只信列表会误杀无关进程（见 process_service.dart 的说明）。
+  ///
+  /// 刻意**不用** `Process.killPid` 前置的 WMI 查询（更慢且需权限），
+  /// 而走一次轻量 PowerShell；10 秒才可能发生一次的调用，代价可接受。
+  static Future<String?> queryProcessName(int pid) async {
+    if (pid <= 0) return null;
+    if (!Platform.isWindows) return null;
+    try {
+      final ProcessResult result = await Process.run(
+        'powershell',
+        <String>[
+          '-NoProfile',
+          '-NonInteractive',
+          '-ExecutionPolicy',
+          'Bypass',
+          '-Command',
+          // ⚠️ 用格式化而非字符串拼接插入 PID：pid 已在调用方被断言为
+          // 正整数（<=0 已提前返回），此处再int.toString() 一次，
+          // 确保脚本里不可能出现非数值内容。
+          '(Get-Process -Id ' +
+              pid.toString() +
+              ' -ErrorAction SilentlyContinue).ProcessName',
+        ],
+        runInShell: false,
+      ).timeout(const Duration(seconds: 8));
+      if (result.exitCode != 0) return null;
+      final String out = (result.stdout as String? ?? '').trim();
+      if (out.isEmpty) return null;
+      return out.split(RegExp(r'\r?\n')).first.trim();
+    } on Object {
+      return null;
+    }
+  }
+
   /// 枚举本机真实进程。
   static Future<ProcessListResult> list() async {
     if (!Platform.isWindows) {

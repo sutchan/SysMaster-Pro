@@ -3,13 +3,33 @@ import '../models/system_models.dart';
 import '../services/ping_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/demo_data_notice.dart';
 import '../widgets/fluent_widgets.dart';
+import 'network_connections_tab.dart';
 
 class NetworkScreen extends StatefulWidget {
   final SystemMetric metric;
   final List<double> netHistory;
+
+  /// 应用流量排行。
+  ///
+  /// ⚠️ T-21：本列表**仍为内置演示数据**（见 `_AppUsagePlaceholder`）。
+  /// Windows 无「按应用归集的历史流量」可靠来源（`Win32_PerfFormattedData_*`
+  /// 的网络计数器只到网卡级，无按进程维度），故本轮**不接**真实来源，
+  /// 改为在页面上显式标注，绝不与已真实化的连接表混排。
   final List<NetworkAppUsage> appUsages;
+
+  /// 真实网络连接（T-21 已接[NetworkConnectionService]）。
   final List<NetworkConnection> connections;
+
+  /// 连接列表是否已成功采集。为 false 时 [connections] 为空或为上次结果，
+  /// 界面**必须**显示采集状态，**不得**把空列表渲染成「本机无网络连接」。
+  final bool listOk;
+
+  /// 最近一次连接采集的中文结论。
+  final String listMessage;
+
+  final PingResultLoader loadPingReport;
 
   const NetworkScreen({
     super.key,
@@ -17,11 +37,17 @@ class NetworkScreen extends StatefulWidget {
     required this.netHistory,
     required this.appUsages,
     required this.connections,
+    required this.listOk,
+    required this.listMessage,
+    required this.loadPingReport,
   });
 
   @override
   State<NetworkScreen> createState() => _NetworkScreenState();
 }
+
+/// 测速加载器：由宿主注入，便于在无平台依赖的情况下单测本屏。
+typedef PingResultLoader = Future<PingReport> Function();
 
 class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
@@ -65,7 +91,7 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
       _pingResult = '正在真实探测本地网关、公共 DNS 与主干网节点延迟...';
     });
 
-    final PingReport report = await PingService.probe();
+    final PingReport report = await widget.loadPingReport();
     if (!mounted) return;
     setState(() {
       _isTestingPing = false;
@@ -233,120 +259,82 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
             child: TabBarView(
               controller: _tabController,
               children: [
-                // 流量排行
-                ListView.separated(
-                  itemCount: widget.appUsages.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final app = widget.appUsages[index];
-                    return GlassCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppTheme.primaryLight.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(Icons.public, size: 18, color: AppTheme.primaryLight),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(app.appName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '总计接收: ${app.downloadMB.toStringAsFixed(1)} MB · 总计发送: ${app.uploadMB.toStringAsFixed(1)} MB',
-                                  style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                '${app.currentSpeedMBs.toStringAsFixed(2)} MB/s',
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace', color: AppTheme.primaryLight),
-                              ),
-                              const SizedBox(height: 2),
-                              Text('瞬时吞吐', style: TextStyle(fontSize: 10, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted)),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                // 流量排行 —— 本 Tab 数据仍为演示数据，页内显式标注。
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const DemoDataNotice(
+                      '本榜单为内置演示数据，非本机实测。Windows 未提供按应用'
+                      '归集的网络流量计数器（性能计数器仅到网卡级），故本项未接入真实来源。',
+                    ),
+                    Expanded(child: _buildAppUsageList()),
+                  ],
                 ),
 
-                // 端口与连接表
-                ListView.separated(
-                  itemCount: widget.connections.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 6),
-                  itemBuilder: (context, index) {
-                    final conn = widget.connections[index];
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 60,
-                            child: StatusBadge(
-                              text: conn.protocol,
-                              color: conn.protocol == 'TCP' ? AppTheme.primaryLight : AppTheme.accentCyan,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              conn.localAddress,
-                              style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
-                            ),
-                          ),
-                          const Icon(Icons.arrow_forward, size: 14, color: Colors.grey),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              conn.remoteAddress,
-                              style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 110,
-                            child: StatusBadge(
-                              text: conn.state,
-                              color: conn.state == 'ESTABLISHED'
-                                  ? AppTheme.successGreen
-                                  : (conn.state == 'LISTENING' ? AppTheme.infoBlue : AppTheme.warningAmber),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              '${conn.processName} (${conn.pid})',
-                              style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                // 端口与连接表 —— T-21 已真实化。
+                NetworkConnectionsTab(
+                  connections: widget.connections,
+                  listOk: widget.listOk,
+                  listMessage: widget.listMessage,
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// 应用流量排行列表（演示数据）。
+  Widget _buildAppUsageList() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return ListView.separated(
+      itemCount: widget.appUsages.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final app = widget.appUsages[index];
+        return GlassCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryLight.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.public, size: 18, color: AppTheme.primaryLight),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(app.appName,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(
+                      '总计接收: ${app.downloadMB.toStringAsFixed(1)} MB · 总计发送: ${app.uploadMB.toStringAsFixed(1)} MB',
+                      style: TextStyle(fontSize: 12, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${app.currentSpeedMBs.toStringAsFixed(2)} MB/s',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace', color: AppTheme.primaryLight),
+                  ),
+                  const SizedBox(height: 2),
+                  Text('瞬时吞吐', style: TextStyle(fontSize: 10, color: isDark ? AppTheme.darkTextMuted : AppTheme.lightTextMuted)),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

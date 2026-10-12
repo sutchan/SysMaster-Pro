@@ -11,6 +11,14 @@ import '../models/process.dart';
 import 'process_service.dart';
 
 class ProcessListService {
+  /// 实时查询单个 PID 的进程名。Web 平台**恒返回 null**。
+  ///
+  /// null 的语义是「无法确认身份」，调用方据此**拒绝执行**终止操作——
+  /// 这正是需要的行为：查不到就不能杀。
+  static Future<String?> queryProcessName(int pid) async {
+    return null;
+  }
+
   static Future<ProcessListResult> list() async {
     return const ProcessListResult(
       processes: <ProcessItem>[],

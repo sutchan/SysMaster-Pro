@@ -1,5 +1,5 @@
-// lib/ui/quick_optimize_dialog.dart v1.8.154
-// 一键全面优化进度弹窗，delay 后关闭并回调 onComplete 让 Shell 落地状态变更。
+// lib/ui/quick_optimize_dialog.dart v1.8.160
+// 一键体检进度弹窗，delay 后关闭并回调 onComplete 让 Shell 落地状态变更。
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
@@ -11,6 +11,12 @@ import '../theme/app_theme.dart';
 // 转完圈就pop 并回调 onComplete。三行文案逐条声称正在执行真实动作，
 // 且第2/3 项（清缓存、调线程优先级）**至今未接入任何实现**。
 // 现改为如实说明这是本地体检流程，不展示虚假的分步执行动画。
+//
+// ⚠️ v1.8.160：下面第 2 条曾写成「触发一次真实的内存工作集回收」，
+// 而 [onComplete] 的旧实现**只弹文案、根本没调内存整理**——
+// 即「如实说明」本身也是假的。现 [_MainShellState._quickOptimize] 已
+// 真正调用 `_handleTrimMemory`，该条描述才成立。
+// **纪律**：把假文案改成「如实说明」之后，必须核对被说明的那件事**真的做了**。
 void showQuickOptimizeDialog(BuildContext context, {required VoidCallback onComplete}) {
   showDialog(
     context: context,

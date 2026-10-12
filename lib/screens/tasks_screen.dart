@@ -90,7 +90,17 @@ class _TasksScreenState extends State<TasksScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('已配置计划任务 (${widget.tasks.length})', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-              Text('上次执行状态: 正常全部就绪', style: TextStyle(fontSize: 11, color: muted)),
+              // 本轮审查修复：原为硬编码「上次执行状态: 正常全部就绪」。
+              // 该文本与 [widget.lastIdleTriggerText]（真实值）并存于同一行，
+              // 构成矛盾：一处显示真实触发时间，另一处断言「全部就绪」。
+              // 且「就绪」无任何判定来源——计划任务从未被调度器校验过
+              // （空闲触发器只执行 MaintenanceAction，不校验任务本身可执行性）。
+              // 改为只陈述可由列表直接算出的事实。
+              Text(
+                '已启用 ${widget.tasks.where((MaintenanceTask t) => t.isEnabled).length} 项 / '
+                '共 ${widget.tasks.length} 项',
+                style: TextStyle(fontSize: 11, color: muted),
+              ),
             ],
           ),
           const SizedBox(height: 10),

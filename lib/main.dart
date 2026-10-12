@@ -20,6 +20,8 @@ import 'services/maintenance_executor.dart';
 import 'services/memory_trim.dart';
 import 'services/system_metrics.dart';
 import 'services/process_service.dart';
+import 'services/network_connection_service.dart';
+import 'services/ping_service.dart';
 import 'utils/format.dart';
 import 'mock/seed_data.dart';
 import 'ui/nav_items.dart';
@@ -175,7 +177,6 @@ class _MainShellState extends State<MainShell> {
 
   // 网络应用与连接列表
   late List<NetworkAppUsage> _networkApps;
-  late List<NetworkConnection> _connections;
 
   // 系统优化项目
   late List<OptimizationItem> _optimizations;
@@ -210,6 +211,32 @@ class _MainShellState extends State<MainShell> {
   /// 进程枚举需两次 CIM 查询（perf + Get-Process），开销高于指标采样，
   /// 与指标同频会显著抬高 PowerShell 并发数。
   static const int _processRefreshSec = 10;
+
+  /// 网络连接表刷新周期（秒）。
+  ///
+  /// 取 10s 与进程列表同节奏：连接状态变化以「分钟级」为主，
+  /// 更短周期只会持续拉起 PowerShell 而几乎不产生新信息。
+  static const int _connectionRefreshSec = 10;
+
+  /// 网络连接表刷新定时器（与 [_metricsTimer] / [_processTimer] 独立）。
+  Timer? _connectionTimer;
+
+  /// 连接列表采集是否正在进行（重入守卫，见 [_refreshConnections]）。
+  bool _connectionRefreshInFlight = false;
+
+  /// T-21：真实连接列表。初值**刻意不用** `seed.connections`。
+  ///
+  /// 与进程列表同构的理由，但危害性质不同：连接表是用户排查
+  /// 「本机是否存在可疑外联」时的**唯一依据**。编造的指标只是数字不好看，
+  /// 编造的取证表会直接导致误判（漏掉真实外联）或误报（看到不存在的外联）。
+  List<NetworkConnection> _connections = <NetworkConnection>[];
+
+  /// 连接列表是否已成功采集。为 false 时界面**不得**把空列表渲染成
+  /// 「本机无网络连接」（真实 Windows 上通常有 100+ 条）。
+  bool _connectionListOk = false;
+
+  /// 连接列表最近一次采集结论（中文）。
+  String _connectionListMessage = '尚未枚举本机网络连接（列表为空不代表本机无连接）';
 
   @override
   void initState() {
@@ -247,6 +274,7 @@ class _MainShellState extends State<MainShell> {
   void dispose() {
     _metricsTimer?.cancel();
     _processTimer?.cancel();
+    _connectionTimer?.cancel();
     _keyboardFocusNode.dispose();
     _idleTrigger.dispose();
     super.dispose();
@@ -319,7 +347,7 @@ class _MainShellState extends State<MainShell> {
     // 进程列表**刻意不使用** seed.processes —— 见字段注释的安全说明。
     _startupItems = seed.startupItems;
     _networkApps = seed.networkApps;
-    _connections = seed.connections;
+    // 连接列表**刻意不使用** seed.connections —— 见字段注释（取证表不可造假）。
     _optimizations = seed.optimizations;
     _logs = seed.logs;
     _tasks = seed.tasks;
@@ -342,6 +370,7 @@ class _MainShellState extends State<MainShell> {
   void _startMetricsSampling() {
     _metricsTimer?.cancel();
     _processTimer?.cancel();
+    _connectionTimer?.cancel();
     _metricsTimer = Timer.periodic(Duration(seconds: widget.refreshIntervalSec), (timer) {
       if (!mounted) return;
       unawaited(_sampleOnce());
@@ -358,9 +387,19 @@ class _MainShellState extends State<MainShell> {
         unawaited(_refreshProcesses());
       },
     );
-    // 立即各采一次，避免首屏长时间显示「--」/ 空进程列表。
+    // 连接表同样用独立定时器：它与进程列表是两次不同的 PowerShell 调用，
+    // 挂在同一 timer 上会让两个采集在同 tick 内并发拉起进程。
+    _connectionTimer = Timer.periodic(
+      const Duration(seconds: _connectionRefreshSec),
+      (Timer _) {
+        if (!mounted) return;
+        unawaited(_refreshConnections());
+      },
+    );
+    // 立即各采一次，避免首屏长时间显示「--」/ 空进程列表 / 空连接表。
     unawaited(_sampleOnce());
     unawaited(_refreshProcesses());
+    unawaited(_refreshConnections());
   }
 
   /// 真实枚举本机进程并写入状态（T-21）。
@@ -387,6 +426,41 @@ class _MainShellState extends State<MainShell> {
     });
     if (!result.ok) {
       _addLog(LogLevel.warning, '进程管理', result.message);
+    }
+  }
+
+  /// 真实枚举本机 TCP/UDP 连接并写入状态（T-21）。
+  ///
+  /// 失败时**保留上一次的真实列表**（不清空），并把 [_connectionListOk]
+  /// 置 false + 写入中文原因——理由与 [_refreshProcesses] 完全一致：
+  /// 清空会让用户误以为本机连接已全部消失，静默保留旧数据又会把「陈旧」
+  /// 伪装成「当前」。
+  ///
+  /// 额外约束：**不对连接数做静默截断**。真实机器连接数可达数百，
+  /// 超出上限时由采集层在message 中显式说明（见 kMaxConnections）。
+  Future<void> _refreshConnections() async {
+    if (_connectionRefreshInFlight) return;
+    _connectionRefreshInFlight = true;
+    final ConnectionListResult result;
+    try {
+      result = await NetworkConnectionService.list();
+    } finally {
+      _connectionRefreshInFlight = false;
+    }
+    if (!mounted) return;
+    // 必须在 setState **之前**取旧状态：setState 会把 _connectionListOk
+    // 覆盖为本次结果，之后再判断「是否由成功转为失败」永远为 false。
+    final bool wasOk = _connectionListOk;
+    setState(() {
+      _connectionListOk = result.ok;
+      _connectionListMessage = result.message;
+      if (result.ok) {
+        _connections = result.connections;
+      }
+    });
+    // 失败日志只在「由成功转为失败」时记一次，避免每 10s 刷屏。
+    if (!result.ok && wasOk) {
+      _addLog(LogLevel.warning, '网络监控', result.message);
     }
   }
 
@@ -488,18 +562,18 @@ class _MainShellState extends State<MainShell> {
       // T-20：旧实现在此凭空累加「释放 2.8 GB 内存 / 6.5 GB 磁盘」并把健康分
       // 直接写成 96，且日志宣称「一键全面优化成功」——但整条链路没有任何真实
       // 系统调用，累计看板与健康分纯属虚构。现如实说明这是流程演示。
-      _addLog(
-        LogLevel.warning,
-        '一键优化',
-        '一键体检流程已完成。当前仅执行了真实的内存整理，'
-        '其余优化项尚未接入真实实现，累计成果与健康分为演示数据',
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('体检流程已完成。多数优化项尚未接入真实实现，'
-              '累计释放量与健康分为演示数据，不代表系统实际变化'),
-        ),
-      );
+      //
+      // ⚠️ v1.8.160 审查修复：本回调**曾经只是文案**。弹窗把
+      // 「2. 触发一次真实的内存工作集回收」列为执行项、本日志与 SnackBar
+      // 也都断言「当前仅执行了真实的内存整理」，
+      // 而 [_quickOptimize] 全程**从未调用 [_handleTrimMemory]**
+      // ⇒ 「如实说明」本身也成了一句假话。这是历次治理「虚假成功提示」
+      // 时把**旧文案的措辞**改成了新的断言、却没核对链路是否真的做过，
+      // 属于典型的「修复只改了措辞、没改行为」。
+      //
+      // 现真正触发内存整理（唯一已接入的真实动作），
+      // 由 [_handleTrimMemory] 自行按成功/失败如实上报。
+      unawaited(_handleTrimMemory());
     });
   }
 
@@ -570,6 +644,43 @@ class _MainShellState extends State<MainShell> {
     // 不依赖任何外部输入，因此攻击者无法通过伪造数据绕过本保护。
     if (target.isSystemCore) {
       const String msg = '未能结束进程：该进程属系统核心白名单，已受保护';
+      _addLog(LogLevel.warning, '进程管理', msg);
+      return msg;
+    }
+
+    // 本轮审查修复：**PID 复用竞态**（严重·安全）。
+    //
+    // 上一版已修「列表为空时拒绝执行」，但那只防住了「完全没采到」，
+    // 没防住「采到了但已经过期」：列表每 10 秒刷新一次，而用户点击
+    // 「强制结束」发生在任意时刻。若目标进程在刷新后退出，其 PID 会被
+    // Windows 回收并**很快分配给另一个进程**（本机 PID 从4 起循环复用）。
+    // 此时 `_processes` 中的条目仍写着旧进程的名字，而
+    // `Process.killPid(pid)`杀的是**当前占用该 PID 的进程**——
+    // 用户点「结束 Chrome」，实际被杀的是刚复用到该 PID 的无关进程。
+    //
+    // 这与 v1.8.160 修的「种子 PID + 真实 killPid」是**同一类缺陷的
+    // 时间维度版本**：那次是「数据来源错误」，这次是「数据过期」。
+    // ⇒ 终止前必须复核 PID 当前归属的进程名与列表记录一致。
+    final String? liveName = await ProcessListService.queryProcessName(pid);
+    if (!mounted) return '未能结束进程：界面已关闭';
+    if (liveName == null) {
+      final String msg = '未能结束进程 PID $pid：复核时该进程已不存在'
+          '（可能已自行退出），为避免误杀已取消操作';
+      _addLog(LogLevel.warning, '进程管理', msg);
+      return msg;
+    }
+    if (liveName.toLowerCase() != target.name.toLowerCase()) {
+      final String msg = '未能结束进程：PID $pid 在列表刷新后已被复用'
+          '（列表记录为 ${target.name}，当前实际为 $liveName），'
+          '为避免误杀无关进程已取消操作';
+      _addLog(LogLevel.warning, '进程管理', msg);
+      return msg;
+    }
+    // 复核通过后按**当前**进程名重新判定白名单：即便攻击者用同名/改名
+    // 手段让列表条目显示为普通程序，实际跑的是核心进程，也必须拦下。
+    if (isSystemCoreProcessName(liveName)) {
+      final String msg = '未能结束进程：复核发现 PID $pid 的当前进程名'
+          '（$liveName）属系统核心白名单，已受保护';
       _addLog(LogLevel.warning, '进程管理', msg);
       return msg;
     }
@@ -690,7 +801,14 @@ class _MainShellState extends State<MainShell> {
     _addLog(
       result.ok ? LogLevel.success : LogLevel.warning,
       '内存整理',
-      result.message,
+      // ⚠️ v1.8.160：本方法现也被「一键体检」（[_quickOptimize]）复用。
+      // 该入口的语义是「全面优化」，但除内存整理外**没有任何其他优化项
+      // 接入真实实现**。若只报「内存整理完成」，经此入口进来时用户会
+      // 误以为「一键优化」已完成全部项目。故明确标注未接入的范围。
+      result.ok
+          ? '${result.message}（注：除内存工作集回收外，本工具尚未接入'
+              '其他优化项的真实实现，「一键体检」不代表已完成全面优化）'
+          : result.message,
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -798,6 +916,11 @@ class _MainShellState extends State<MainShell> {
           netHistory: _netHistory,
           appUsages: _networkApps,
           connections: _connections,
+          listOk: _connectionListOk,
+          listMessage: _connectionListMessage,
+          // 注入而非在屏内直接调用静态方法：使 NetworkScreen 可在无
+          // 平台通道的测试环境下渲染（T-17 的前置条件）。
+          loadPingReport: PingService.probe,
         );
         break;
       case 5:
@@ -883,7 +1006,7 @@ class _MainShellState extends State<MainShell> {
               isDark: isDark,
               uiMode: widget.uiMode,
               themeMode: widget.themeMode,
-              appVersion: 'v1.8.158',
+              appVersion: 'v1.8.160',
               onOpenCommandPalette: _openCommandPalette,
               onQuickOptimize: _quickOptimize,
               onUiModeChanged: widget.onUiModeChanged,

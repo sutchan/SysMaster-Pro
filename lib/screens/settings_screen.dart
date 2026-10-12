@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/system_models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fluent_widgets.dart';
+import '../widgets/unwired_feature_notice.dart';
 
 class SettingsScreen extends StatelessWidget {
   final AppThemeMode themeMode;
@@ -97,6 +98,32 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 20),
+
+          // 本轮审查修复：**三个开关都是「死开关」**。
+          //
+          // 原实现把「开机自启 / 最小化到托盘 / 清理前二次确认」渲染成
+          // 可用的Switch，副文本还断言真实行为（「开机即时进行后台静默
+          // 健康监控」「保持后台守护运行」）。但 grep 全库确认：这三个值
+          // 只在 `main.dart` 的 State 字段 ↔ 本页之间来回传递，
+          // **没有任何消费点**：
+          // - `autoStartWithWindows` 未写任何注册表 Run 键，重启后失效；
+          // - `minimizeToTray` 未挂接 `window_manager` 之类的托盘能力，
+          //   点关闭按钮走的是默认行为（结束进程）；
+          // - `confirmBeforeClean` 未被 `CleanerScreen` 的任何确认弹窗读取。
+          // ⇒ 用户拨动开关会得到「设置已生效」的错觉，而实际什么都没发生。
+          //
+          // 这与已治理的「虚假成功提示」同源：**UI 断言了一个不存在的后果**。
+          // 本工具不写注册表、也无托盘能力，故如实标注未接入（不删开关，
+          // 保留产品入口与既有视觉契约）。
+          const UnwiredFeatureNotice(
+            title: '以下三个开关尚未接入真实实现',
+            detail: '「开机随 Windows 自动启动」需写入注册表 Run 键、'
+                '「最小化到系统托盘」需接入窗口托盘能力、'
+                '「清理前二次确认」需被清理流程实际读取。'
+                '当前三者仅在本页切换状态，不会改变系统行为，也不会被记住'
+                '（关闭应用后回到默认值）。',
           ),
           const SizedBox(height: 20),
 

@@ -4,5 +4,8 @@
 			"path": "."
 		}
 	],
-	"settings": {}
+	"settings": {},
+	"trae": {
+		"workspaceId": "cb9cfa8ba626d952bd7aaed71df425cb"
+	}
 }

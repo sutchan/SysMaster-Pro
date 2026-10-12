@@ -2,6 +2,50 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.160] - 2026-10-12
+
+### 修复 (fix)
+- **【严重】主干编译错误：`_MainShellState` 中`_networkApps` 字段重复声明**（`lib/main.dart`）：v1.8.159 把连接表相关状态插入到类体中部时，误将 `late List<NetworkAppUsage> _networkApps;` 重新声明了一次（原声明在第 179 行，重复在第 228 行）。Dart 报 `field '_networkApps' is already defined`（**error 级**），`flutter analyze` 与 CI 的 build 步骤必然失败。**这是连续第 3 轮在「刚写完的 T-21 代码」里发现同类编译期错误**（v1.8.157 `ProcessKillMode` 不存在；v1.8.158 两处 `unused_local_variable`）。已移除重复声明
+- **【严重·安全】进程「安全受信」徽章是凭「不在内核白名单里」做出的安全断言**（`lib/models/process.dart` + `lib/services/process_service.dart` + `lib/screens/process_screen.dart`）：`riskOfProcessName()` 对所有非核心进程返回 `RiskLevel.safe`，界面遂渲染成绿色**「安全受信」**。但本工具**没有任何安全评估能力**（无病毒库、无签名校验、无行为分析）——「不在内核白名单里」只等于「未发现其属于内核关键进程」，与「该进程安全」是两回事；任何第三方程序（含恶意软件）都不在白名单里，却都会被盖上绿章。对安全类工具而言这比误报「高风险」危害更大：**用户正是依据这个徽标决定是否放行一个程序**。新增 `RiskLevel.unknown`，真实采集到的进程一律渲染为中性色「未评估」。另修一处潜伏缺陷：`_buildRiskBadge` 原以 `else` 兜底返回「高风险」，新增枚举值会被静默渲染成红色高危，现改为显式分支
+- **【重要】「如实说明」本身成了假话：一键体检宣称做了从未做过的内存整理**（`lib/main.dart` `_quickOptimize` + `lib/ui/quick_optimize_dialog.dart`）：弹窗把「2. 触发一次真实的内存工作集回收」列为执行项，`onComplete` 回调的日志与 SnackBar 也都断言「当前仅执行了真实的内存整理」，但 `_quickOptimize` **全程从未调用 `_handleTrimMemory`**。这是历次治理「虚假成功提示」时的模式性隐患：**只改了措辞、没改行为**。现真正调用 `_handleTrimMemory()`（唯一已接入的真实动作，其成功/失败由该方法如实上报）
+- **【重要】启动项页以「看起来是本机实测」的面貌展示纯种子数据**（`lib/screens/startup_screen.dart`）：列表每行都断言具体事实（「发布者: Valve Corp」「路径: `C:\Program Files (x86)\Steam\steam.exe`」「+2.8s 开机延迟」），横幅还宣称「覆盖注册表 Run 键、Windows 延迟自启服务与计划任务」，而这些条目实为 `seed_data.dart` 中的示例（作者机器上的 Steam / Spotify / Docker），`bootDelaySeconds` 从未测量。**危害高于一般编造数据**：用户会据此判断该禁用哪些程序，即误判本机自启构成。已加 `DemoDataNotice`
+- **【重要】C 盘清理页的大文件列表未标注为演示数据**（`lib/screens/cleaner_screen.dart`）：渲染的是**完整磁盘路径**与精确到 0.01 GB 的体积（如 `C:\Users\User\Downloads\Ubuntu_22.04_x86_64.iso` = 4.65 GB），用户会读作本机磁盘透视的真实结果。`_startScan` 的状态文案虽已如实说明「不访问磁盘」，但那只在用户**主动点击扫描后**才可见。已加 `DemoDataNotice`
+- **【一般】`_handleTrimMemory` 的日志未说明未接入范围**：该方法现被「一键体检」复用，而除内存整理外无任何其他优化项接入真实实现；仅报「内存整理完成」会让用户误以为全面优化已完成。现补充明确标注
+
+### 新增 (feat)
+- `build/dup_decl_scan.cjs`：**重复字段声明扫描器**。既有 `dart_static_check.cjs` 只做括号平衡 + 禁用 API + 未使用局部变量，而**重复声明的括号是平衡的**，结构上就检测不到（这正是 `_networkApps` 连续 4 轮未被任何护栏抓到的原因）。本脚本补的是「语义级」而非「语法级」缺口：定位每个 class 体并检查字段重名。**已按项目纪律自证**：注入真实缺陷 → 报FAIL 并 exit 1；移除 → 恢复 OK
+
+### 测试 (test)
+- `test/services/process_service_test.dart`：`riskOfProcessName` 契约由「其余 → safe」改为「其余 → unknown」，并新增 1 个回归用例，断言 `chrome` / `svchost_helper` / `totally-unknown-app` / `update.exe` / `a` / `'   '` **均不得**被判定为 `safe` / `warning` / `high`（防止再次引入「凭进程名猜风险」的无依据断言）。**未运行**——本机无 Flutter 工具链
+
+### 文档 (docs)
+- 完整审查报告：`docs/code_review/code-review-2026-10-12-round5.md`（6 项问题：严重 2 / 重要 3 / 一般 1；**全部已修复**）
+- `docs/tasks.md`：T-21 进展更新（应用流量排行已判定为「不接入」并移出清单）
+
+## [1.8.159] - 2026-10-10
+
+### 修复 (fix)
+- **【严重·安全】结束进程存在 PID 复用竞态**（`lib/main.dart` `_handleKillProcess` + `lib/services/process_service{,_io,_web}.dart`）：v1.8.158 只防住了「列表为空时拒绝执行」，**没防住「列表非空但已过期」**。列表每 10s 刷新，而点击发生在任意时刻；目标进程若在刷新后退出，其 PID 会被Windows 回收并很快分配给别的进程（本机 PID 自4 起循环复用），此时 `_processes` 中的条目仍写着**旧进程名**，而 `Process.killPid(pid)` 杀的是**当前占用该 PID 的进程**——用户点「结束 Chrome」，实际被杀的是刚复用到该 PID 的无关进程。**这与 v1.8.158 修的「种子 PID + 真实 killPid」是同一缺陷的时间维度版本**：那次是「数据来源错误」，这次是「数据过期」。现终止前经`ProcessListService.queryProcessName()` **实时复核 PID 当前归属**，名称与列表记录不一致（或进程已不存在）即取消操作并说明原因；复核通过后按**当前**名称重新判定白名单，防止同名伪装绕过保护
+- **【严重】连接表状态名未归一化，导致「已建立的外联」被渲染成「需关注」**（`lib/services/network_connection_service_io.dart`）：本轮实跑发现 `Get-NetTCPConnection` 的 `State` 实际返回 PascalCase（`Established` 42 条 / `Listen` 33 条 / `TimeWait` / `CloseWait`），而界面按 `ESTABLISHED` / `LISTENING` 判色。**后果不是崩溃而是静默错误**：两个判色分支都不命中 ⇒ 全部落到「其他」分支显示琥珀色，排查可疑外联时结论完全相反。新增 `normalizeConnectionState()` 统一归一（大小写 / 下划线 / 首尾空白均幂等），并加单测锁定
+- **【重要】`TimeWait` 连接被凭空归属到「Idle (PID 0)」**（`lib/services/network_connection_service_io.dart`）：`TimeWait` / `CloseWait` 状态的套接字 `OwningProcess` 为 **0**（内核已不再持有），而 Windows 上 PID 0 **恰好存在**一个名为 `Idle` 的进程。第一版过滤条件只判 `$null -ne $_.OwningProcess`，于是这些无主连接被安上了「Idle」这个进程名。改为按 `OwningProcess -gt 0` 过滤，并在 Dart 侧二次拒绝 `pid <= 0`。**这是本项目「字段存在≠ 字段口径正确」反模式的第 4 次实证**
+- **【重要】设置页三个开关是「死开关」**（`lib/screens/settings_screen.dart`）：「开机随Windows 自动启动」未写注册表 Run 键、「最小化到系统托盘」未挂接任何托盘能力、「清理前二次确认」未被 `CleanerScreen` 的任何弹窗读取。grep 全库确认这三个值只在 `main.dart` 的 State 字段 ↔ 本页之间来回传递，**无任何消费点**，而副文本却断言真实行为（「开机即时进行后台静默健康监控」）。现新增显式警示条说明三者均未接入、切换不改变系统行为且不会被记住
+- **【重要】仪表盘「开机提速: -0.0 秒」**（`lib/screens/dashboard_screen.dart`）：`_bootTimeSavedSec` 在整个代码库中**从未被写入**（grep 确认只有声明与读取），恒为 0 且永不变化，却在绿色（= 已达成）语义色下渲染成一个「成果」指标，且带负号。现改为「未接入」+ 中性色
+- **【一般】计划任务页硬编码「上次执行状态: 正常全部就绪」**（`lib/screens/tasks_screen.dart`）：该断言与同行的真实值 `lastIdleTriggerText` 矛盾，且「就绪」无任何判定来源（空闲触发器只执行 `MaintenanceAction`，从不校验任务本身可执行性）。改为只陈述可由列表算出的「已启用 N 项 / 共 M 项」
+- **【一般】自有注释引入的编码损坏**（`lib/services/network_connection_service_io.dart`）：写入时一个汉字被写成替换字符（U+FFFD），被 `build/encoding_audit.cjs` 抓到并修复
+
+### 新增 (feat)
+- **T-21：网络连接表真实化**。新增 `lib/services/network_connection_service{,_io,_web}.dart`（条件导出），TCP 取 `Get-NetTCPConnection`、UDP 取 `Get-NetUDPEndpoint`，进程名由 `Get-Process` 建哈希表按 `OwningProcess` 关联（**不做逐个 WMI 调用**，那需 200+ 次调用）。连接表是用户排查「本机是否存在可疑外联」的**唯一依据**——编造的指标只是数字不好看，编造的取证表会直接导致漏判或误报，故**危害等级高于普通编造数据**。Web 桩一律返回 `ok=false`，**绝不返回 `seed_data.connections`**（与进程列表同构的理由）。丢弃 `Bound` 状态（本机实跑 127 条 TCP 中绝大多数为此类内核套接字绑定中间态，形如 `[::]:62870 → [::]:0`，对用户无判断价值却挤占列表前排）；超过 400 条时如实上报截断而非静默丢弃
+- `lib/widgets/demo_data_notice.dart`：统一的「本区块为演示数据」提示条。**本项目治理编造数据的核心手段不是「把所有数据都接成真的」**（有些数据确实没有可靠来源，如按应用归集的网络流量——Windows 性能计数器只到网卡级），**而是让未接入的数据在界面上可见**。仅在文档或工具提示里说明是不够的，用户看的是界面。已应用于网络页「应用流量排行榜」Tab
+- `NetworkScreen` 新增 `listOk` / `listMessage` / `loadPingReport`：采集失败时显示琥珀色警示条并明说「列表为空不代表本机无连接」（真实 Windows 通常 100+ 条，本机实跑 105 条）；测速加载器改为注入而非屏内直接调用静态方法，使该屏可在无平台通道的测试环境下渲染（T-17 的前置条件）
+- `normalizeConnectionState()` / `connectionSortRank()`：状态归一化与排序权重，纯函数便于单测穷举
+
+### 测试 (test)
+- `test/services/network_connection_service_test.dart`（12 个用例，**安全回归防护**）：以本机实跑得到的真实状态值（`Established` / `Listen` / `TimeWait` / `CloseWait`）断言归一化结果；已是大写/带下划线形式时幂等；大小写与首尾空白不影响判定；半开连接归一为可独立排序的状态；未知状态大写化而非丢弃；**归一化后 `ESTABLISHED` / `LISTENING` 均能被界面判色命中**（这是本次修复的核心断言）；排序权重「活跃连接排前」；`kConnectionListUnavailable` 为失败态、不携带任何连接、消息明确说明「空列表不等于无连接」。**未运行**——本机无 Flutter 工具链
+
+### 文档 (docs)
+- 完整审查报告：`docs/code_review/code-review-2026-10-10-round4.md`（8 项问题：严重 2 / 重要 3 / 一般 3；**全部已修复**）
+- `docs/tasks.md`：T-21 进展更新（连接表已完成真实化）
+
 ## [1.8.158] - 2026-10-09
 
 ### 修复 (fix)

@@ -118,6 +118,10 @@ lib/l10n/*.dart
 # 落地页构建产物（由 scripts/build-site.mjs 生成，注入部署环境变量后的页面）
 /site_dist
 *_log.txt
+# code-reviewer skill 的产物（实测该工具对本项目不可用：扫到 0 个 Dart 文件，
+# 但脚本仍会在工作目录留下 review_results.json）。属临时产物，不入库。
+/review_results.json
+/code_review_report.md
 # 注：scripts/ 不得忽略——CI 门禁脚本（check_version_consistency.mjs / check_large_files.mjs /
 # check_duplicate_types.dart）由 .github/workflows/build.yml 调用，必须入库；
 # 否则 CI 检出后找不到脚本，报 MODULE_NOT_FOUND（2026-09-14 修复此忽略）。
