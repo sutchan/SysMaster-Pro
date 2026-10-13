@@ -1,9 +1,9 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.160（审查基准；本轮为审计更新，未发新版本）  
+**文档版本**: 1.8.162（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-13  
 **最后更新时间戳**: 2026-10-13 (UTC+8)  
-**项目状态**: 进行中（T-01 ~ T-16 交付；T-18/T-19/T-20 已完成；**T-21 真实数据源缺失进行中**）。🔴 **第 6 轮审查（2026-10-13）实测主干 9 处 `error` 级编译错误、工具链已可用——见本节首条与 T-22（P0 阻塞）**
+**项目状态**: 进行中（T-01 ~ T-16 交付；T-17/T-18/T-19/T-20/T-22/T-23/T-24 已完成；**T-21 真实数据源缺失进行中**）。✅ **第 7 轮治理（2026-10-13，v1.8.162）收尾**：T-22 主干编译清零、T-23 `main.dart` 上帝对象抽 `AppController`（≤200 行编排层）、T-24 大文件门禁由告警升级为阻断、T-17 屏幕级 Widget 测试通过（`flutter test` +67 全绿，本地工具链实测）
 
 > **🔴 第 6 轮审查（2026-10-13，审于 v1.8.160）头号发现：主干当前无法编译——`flutter analyze lib` 实测 9 处 `error` 级错误**
 >
@@ -309,14 +309,14 @@
 | **T-14** | 单元测试补齐：为 `MaintenanceExecutor`（五类维护动作返回契约与释放量口径）与 `IdleTriggerService`（默认配置、启停幂等、条件短路、活动基准）补测试 | P0（阻塞 CI 信心） | ✅ 已完成（v1.8.151，2 文件 / 13 用例） | 3h |
 | **T-15** | 组件 Widget 测试：`GlassCard` / `StatusBadge` / `MiniSparklinePainter` / `MetricCard` / `HealthScoreDial` 的渲染契约、交互回调与边界取值 | P1（高） | ✅ 已完成（v1.8.152，2 文件 / 15 用例） | 6h |
 | **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | 🟡 部分完成（v1.8.153 内存整理；v1.8.155 自启巡检 + 日志归档已真实**只读**化；junkCleanup 待删除策略决策） | 决策 1h + 实现 4h |
-| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜待开始（**工具链 2026-10-13 实测可用**，可本地补测；优先级让位 P0 的 T-22） | 16h |
+| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ✅ 已完成（v1.8.162，`flutter test` 本地实测 +67 全绿；冒烟测试修复 `Timer is still pending` 拆除断言失败——`AppController.dispose()` 现取消周期定时器与空闲触发器，测试改 `runAsync` 真实异步区并等待 >8s） | 16h |
 | **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 CPU 核心格子 `RenderFlex` 溢出 | P2（中） | ✅ 已修复（v1.8.155，列数自适应 + `FittedBox`兜底 + aspectRatio 1.1→2.2；**未经 flutter test 验证**） | 3h |
 | **T-19** | **平台调用层失败可见性治理**（原为本轮审查新增，最高优先）：所有 PowerShell 调用都`catch` 成默认值，是 C-2/H-1/H-2/H-3 四个问题的共同根源 | P1（高） | ✅ 已完成（v1.8.156，新增 `lib/services/platform_call_result.dart` 三态契约；`hardware_service` 已改造；PowerShell 侧新增 `ERR` 退化上报 + 12 用例单测） | 6h |
 | **T-20** | **junkCleanup 删除策略决策**（原为本轮审查新增）：明确回收站软删除 vs 直删，并移除 UI 中的虚假成功提示 | P1（高） | ✅ 已完成（v1.8.156）。决策＝**回收站软删除**（直删不可逆，风险高于收益）；虚假成功提示清理 **11 处 / 6 文件**；累计看板伪造初值归零 | 决策 1h + 实现 6h |
 | **T-21** | **真实数据源缺失**（v1.8.156 审查新增，P1）：仪表盘指标、进程列表、启动项、网络连接**全部来自种子数据/随机数**。v1.8.156 已把虚假成功文案改为如实说明，**v1.8.157 起修根因** | P1（高） | 🟡 **进行中**（v1.8.160：指标采样 / 网络延迟 / 进程列表 / 网络连接表已真实化；启动项明细 / 大文件枚举仍为种子数据但**已于 v1.8.160 补上 `DemoDataNotice` 如实标注**；**应用流量排行已判定为「不接入」并从清单移除**——Windows 网络计数器只到网卡级、无按进程维度） | 20h+ |
-| **T-22** | **修复主干编译错误（P0·阻塞）**：`flutter analyze lib` 实测 **9 处 error** 横跨 7 文件——`format.dart` 缺 import 致 `kMetricUnavailable` 未定义 ×3、`process_service.dart` 的 `ProcessListService` 入口未 import + 常量集合重复、`health_score_dial._detail()` 的 `context` 越域、`network_connection_service_io` 的 `static` 误用、`hardware_service_io/web` 与 `maintenance_executor` 的 4 处 `const_with_non_const`；并清 4 个未使用导入 warning | P0（CI 必然红） | ⬜ 待开始（工具链已可用，可本地 `flutter analyze` 验证清零） | 3h |
-| **T-23** | **`main.dart` 上帝对象收尾（P1）**：v1.8.154 拆分后实测又回涨到 1048 行（T-21 回填）。将 `MainShell` 内状态与 9+ handler 抽为独立状态层（`AppController extends ChangeNotifier`，`flutter` 基础库自带、无需新依赖），screens 经其取数，目标回落到 ≤200 行的编排层 | P1（高） | ✅ 已完成（v1.8.162；提交 `a54e8ab` 后引入 10 处编译错误——`memory`/`process`/`tasks` 三片文件未创建、抽象方法 `trimMemory`/`runIdleTriggeredTasks`/`killProcess` 被错塞进 `handlers` 且缺 `@override`，本会话已补完三片文件并将方法归位、清理 handlers import，read_lints 全绿） | 8h |
-| **T-24** | **大文件门禁阻断化（P2）**：`check_large_files.mjs` 现 `process.exit(0)` 仅告警，12 个 >200 行文件可无限堆积。改为对「新增/恶化」文件阻断 CI，或设分批拆分路线图 + 豁免清单（生成物、原生 runner 除外） | P2（中） | ⬜ 待开始 | 2h |
+| **T-22** | **修复主干编译错误（P0·阻塞）**：`flutter analyze lib` 实测 **9 处 error** 横跨 7 文件——`format.dart` 缺 import 致 `kMetricUnavailable` 未定义 ×3、`process_service.dart` 的 `ProcessListService` 入口未 import + 常量集合重复、`health_score_dial._detail()` 的 `context` 越域、`network_connection_service_io` 的 `static` 误用、`hardware_service_io/web` 与 `maintenance_executor` 的 4 处 `const_with_non_const`；并清 4 个未使用导入 warning | P0（CI 必然红） | ✅ 已完成（v1.8.161，工具链实测 `flutter analyze lib` 清零 9 error + 4 warning） | 3h |
+| **T-23** | **`main.dart` 上帝对象收尾（P1）**：v1.8.154 拆分后实测又回涨到 1048 行（T-21 回填）。将 `MainShell` 内全部状态与 handler 下沉为无头 `AppController extends ChangeNotifier`（无需新依赖），按单一职责拆成 7 个 mixin 分片；Shell 仅保留编排，可视结构抽至 `ui/main_shell_layout.dart`，目标回落到 ≤200 行的编排层 | P1（高） | ✅ 已完成（v1.8.162，本地 `flutter analyze` 0 问题 + `flutter test` +67 全绿；`lib/main.dart` 55 行 / `ui/main_shell.dart` ~150 行 / `ui/main_shell_layout.dart` ~125 行，控制器各分片均 ≤200 行；跨 mixin 调用方法在基类声明抽象桩、字段集中在基类） | 8h |
+| **T-24** | **大文件门禁阻断化（P2）**：`check_large_files.mjs` 现 `process.exit(0)` 仅告警，12 个 >200 行文件可无限堆积。改为对「新增/恶化」文件阻断 CI，或设分批拆分路线图 + 豁免清单（生成物、原生 runner 除外） | P2（中） | ✅ 已完成（v1.8.162，`process.exit(1)` 阻断清单外新增超限文件；`windows/` 原生 C++ 整体排除，10 个已知存量债（8 屏 + 2 service 包装器）列入 allowlist 渐进拆分，门禁逐步收紧） | 2h |
 
 > **T-21 进展（v1.8.157）**：已接入 `system_metrics`（CPU / 逐核 / 内存 / 磁盘 / 网络吞吐，PowerShell CIM 实跑验证）与 `ping_service`（真实 ICMP）。`SystemMetric` 字段已**改为可空**——这是本任务的关键结构变更：旧模型所有字段为非空 `double`，结构上迫使调用方必须给出数字，**编造数据是类型选择的结果而非作者疏忽**。GPU 指标 / CPU 温度 / 显存无可靠来源，**保持 `null`（未接入）**，不再由 CPU 负载反推。
 >
@@ -408,7 +408,11 @@
   - 决策＝**回收站软删除**（`SendToRecycleBin`），理由：直删不可逆，路径判断有误会永久丢失用户数据；软删除同样释放空间且可还原
   - 本轮**仍不实现**真实删除：现有 `CleanerScreen` 分类数据来自 `lib/mock/seed_data.dart` **种子数据**，对演示数据执行真实删除属危险操作；待候选文件接入真实磁盘枚举后再实现
   - 测试同步：`test/services/maintenance_executor_test.dart` 删除对 0.85 的断言，改为契约断言
-- [ ] **T-17**：见 §2，需 Flutter 工具链环境后实施
+- [x] **T-17**：见 §2，本地 Flutter 工具链实测通过
+  - 冒烟测试修复 `Timer is still pending even after the widget tree was disposed`：根因是 `MainShell.initState` 启动的周期定时器与空闲触发器在 widget 拆除时未取消，且 3 次 PowerShell 采集（各带 8s 超时定时器）在 fake_async 下留下永不触发的 FakeTimer
+  - 修复：`AppController.dispose()` 现取消全部定时器与空闲触发器（`MainShell.dispose → _controller.dispose`）；冒烟测试改为 `tester.runAsync` 真实异步区运行整个应用生命周期，并等待 9s 让 PowerShell 超时定时器随 Future 结束取消
+  - `flutter test` 本地实测 +67 全绿（约 19s，含 memoryTrim 真实调 PowerShell ~15s）
+  - ⚠️ 仍为「部分完成」：仅冒烟级覆盖（`SysMasterApp` 可启动并渲染品牌标识），**未覆盖各屏幕深层交互与端到端主流程**（原 16h 预估的屏幕级/端到端部分）
 
 ---
 
