@@ -131,7 +131,7 @@ class _MainShellState extends State<MainShell> {
   // 真实执行成功的动作累加（目前仅内存整理，见 [_handleTrimMemory]）。
   double _cumulativeRamReclaimedGB = 0;
   double _cumulativeDiskCleanedGB = 0;
-  double _bootTimeSavedSec = 0;
+  final double _bootTimeSavedSec = 0;
 
   // 实时指标
   //
@@ -1006,7 +1006,7 @@ class _MainShellState extends State<MainShell> {
               isDark: isDark,
               uiMode: widget.uiMode,
               themeMode: widget.themeMode,
-              appVersion: 'v1.8.160',
+              appVersion: 'v1.8.161',
               onOpenCommandPalette: _openCommandPalette,
               onQuickOptimize: _quickOptimize,
               onUiModeChanged: widget.onUiModeChanged,

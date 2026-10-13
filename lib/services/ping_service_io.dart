@@ -1,5 +1,5 @@
 // 网络延迟探测 · 原生平台实现（Windows ping.exe，真实 ICMP）
-// path: lib/services/ping_service_io.dart v1.8.157
+// path: lib/services/ping_service_io.dart v1.8.161
 //
 // 设计要点：
 // - 使用系统自带 `ping.exe`（无需管理员权限、无需原始套接字），
@@ -8,8 +8,6 @@
 // - **失败即失败**：目标不可达时如实返回 null 延迟与中文原因，
 //   绝不编造数值（这正是本服务存在的意义）。
 import 'dart:io';
-
-import 'ping_service.dart';
 
 /// 一次探测的结果报告。
 class PingReport {
@@ -141,9 +139,15 @@ class PingService {
     sb.write('网关 ${gw != null ? '$gw ms' : (gateway != null ? '不可达' : '未探测到默认网关')}');
     sb.write(' · 公共 DNS ${dns != null ? '$dns ms' : '不可达'}');
     sb.write(' · 主干网 ${net != null ? '$net ms' : '不可达'}');
-    final int? worst = <int>[if (gw != null) gw, if (dns != null) dns, if (net != null) net]
-        .reduce((int a, int b) => a > b ? a : b);
-    if (worst != null) {
+    // 非空由上方早退保证；仍显式守卫，避免 reduce 对空列表抛 StateError
+    // （unnecessary_nullable lint 暴露出的真实健壮性缺口）。
+    final List<int> candidates = <int>[
+      if (gw != null) gw,
+      if (dns != null) dns,
+      if (net != null) net,
+    ];
+    if (candidates.isNotEmpty) {
+      final int worst = candidates.reduce((int a, int b) => a > b ? a : b);
       sb.write(worst <= 50 ? '（连通性良好）' : '（延迟偏高）');
     }
     return sb.toString();

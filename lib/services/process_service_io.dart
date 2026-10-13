@@ -1,5 +1,5 @@
 // 进程列表采集 · Windows 原生实现（Get-Process + PerfFormattedData）
-// path: lib/services/process_service_io.dart v1.8.158
+// path: lib/services/process_service_io.dart v1.8.161
 //
 // 对应任务 T-21。设计要点：
 // - **真实枚举**：进程清单来自 `Get-Process`（权威的 WorkingSet64 / 名称 / PID），
@@ -44,9 +44,7 @@ class ProcessListService {
           // ⚠️ 用格式化而非字符串拼接插入 PID：pid 已在调用方被断言为
           // 正整数（<=0 已提前返回），此处再int.toString() 一次，
           // 确保脚本里不可能出现非数值内容。
-          '(Get-Process -Id ' +
-              pid.toString() +
-              ' -ErrorAction SilentlyContinue).ProcessName',
+          '(Get-Process -Id $pid -ErrorAction SilentlyContinue).ProcessName',
         ],
         runInShell: false,
       ).timeout(const Duration(seconds: 8));

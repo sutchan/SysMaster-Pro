@@ -1,5 +1,5 @@
 // Web 平台桩 · 如实返回「全部未测得」，不伪造任何数值
-// path: lib/services/system_metrics_web.dart v1.8.157
+// path: lib/services/system_metrics_web.dart v1.8.161
 //
 // Web 平台无 dart:io，无法调用 PowerShell/CIM 采集真实系统指标。
 //
@@ -7,7 +7,6 @@
 // 写死常量冒充本机实测」的缺陷（T-21）。任何在此处填写 32GB / 12GB /
 // 88分之类的默认值，都会让 Web 端重新出现同一个问题。
 import '../models/system_models.dart';
-import 'system_metrics.dart';
 
 class SystemMetricsService {
   static Future<SystemMetric> sample() async {

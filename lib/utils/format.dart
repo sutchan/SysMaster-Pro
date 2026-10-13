@@ -1,5 +1,6 @@
-// lib/utils/format.dart v1.8.154
+// lib/utils/format.dart v1.8.161
 // 共享时间格式化工具，消除 main.dart 中重复的内联时间戳拼接。
+import '../models/system_metric.dart';
 
 /// 统一时间戳格式：`YYYY-MM-DD HH:mm`。
 String formatTimestamp(DateTime t) {

@@ -1,4 +1,4 @@
-// lib/widgets/health_score_dial.dart v1.8.149
+// lib/widgets/health_score_dial.dart v1.8.161
 // 系统健康分仪表盘：环形进度 + 分值 + 状态徽章 + 一键体检入口。
 // DashboardScreen 顶部使用。
 import 'package:flutter/material.dart';
@@ -59,7 +59,7 @@ class HealthScoreDial extends StatelessWidget {
         children: [
           _dial(dialProgress, isDark),
           const SizedBox(width: 20),
-          Expanded(child: _detail(muted)),
+          Expanded(child: _detail(context, muted)),
         ],
       ),
     );
@@ -110,7 +110,10 @@ class HealthScoreDial extends StatelessWidget {
   }
 
   /// 右侧详情：标题 + 状态徽章 + 说明 + 一键体检按钮
-  Widget _detail(Color muted) {
+  ///
+  /// [context] 由 [build] 传入：徽章颜色需读主题亮度，而本方法自身
+  /// 没有 BuildContext 作用域（曾因直接引用 context 报 undefined_identifier）。
+  Widget _detail(BuildContext context, Color muted) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

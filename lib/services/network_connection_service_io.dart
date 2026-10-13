@@ -1,5 +1,5 @@
 // 网络连接表采集 · Windows 原生实现（Get-NetTCPConnection / Get-NetUDPEndpoint）
-// path: lib/services/network_connection_service_io.dart v1.8.159
+// path: lib/services/network_connection_service_io.dart v1.8.161
 //
 // 对应任务 T-21。设计要点：
 // - **真实枚举**：TCP 取 `Get-NetTCPConnection`，UDP 取
@@ -35,7 +35,7 @@ import 'network_connection_service.dart';
 /// 采集结果中携带的连接条目上限。
 ///
 /// 超过则截断并在 [ConnectionListResult.message] 中显式说明。
-static const int kMaxConnections = 400;
+const int kMaxConnections = 400;
 
 class NetworkConnectionService {
   /// 枚举本机真实 TCP/UDP 连接。

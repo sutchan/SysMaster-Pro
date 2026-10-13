@@ -1,5 +1,5 @@
 // 进程列表采集 · 统一入口（条件导出，Web 平台回退到桩实现）
-// path: lib/services/process_service.dart v1.8.158
+// path: lib/services/process_service.dart v1.8.161
 //
 // ## 为什么需要这个服务（T-21 续）
 //
@@ -23,6 +23,11 @@
 import '../models/process.dart';
 
 export 'process_service_web.dart'
+    if (dart.library.io) 'process_service_io.dart';
+
+// export 只向**消费方**暴露名字，不会把名字引入本文件自身作用域；
+// 而 [queryProcessName] 需要直接调用平台实现，故必须再 import 一次。
+import 'process_service_web.dart'
     if (dart.library.io) 'process_service_io.dart';
 
 /// 一次进程枚举的结果报告。
@@ -68,7 +73,7 @@ const Set<String> kSystemCoreProcessNames = <String>{
   'lsm', 'svchost', 'fontdrvhost', 'dwm', 'winlogon.exe',
   // 会话与桌面外壳
   'explorer', 'taskhostw', 'runtimebroker', 'sihost', 'ctfmon',
-  'wudfhost', 'dllhost', 'conhost', 'wininit',
+  'wudfhost', 'dllhost', 'conhost',
   // 反恶意软件与安全组件（结束会导致系统立即告警/重启）
   'msmpeng', 'nissrv', 'mbamservice', 'mbamtray', 'avp',
   'avgui', 'avgnt', 'bdagent', 'vsserv', 'ccsvchst',

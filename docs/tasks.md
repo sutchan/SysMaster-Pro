@@ -1,9 +1,29 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.160  
-**更新日期**: 2026-10-12  
-**最后更新时间戳**: 2026-10-12 11:40 (UTC+8)  
-**项目状态**: 进行中（T-01 ~ T-16 交付；T-18/T-19/T-20 已完成；**T-21 真实数据源缺失进行中**）
+**文档版本**: 1.8.160（审查基准；本轮为审计更新，未发新版本）  
+**更新日期**: 2026-10-13  
+**最后更新时间戳**: 2026-10-13 (UTC+8)  
+**项目状态**: 进行中（T-01 ~ T-16 交付；T-18/T-19/T-20 已完成；**T-21 真实数据源缺失进行中**）。🔴 **第 6 轮审查（2026-10-13）实测主干 9 处 `error` 级编译错误、工具链已可用——见本节首条与 T-22（P0 阻塞）**
+
+> **🔴 第 6 轮审查（2026-10-13，审于 v1.8.160）头号发现：主干当前无法编译——`flutter analyze lib` 实测 9 处 `error` 级错误**
+>
+> **与往轮最大的不同：工具链本次可用**（`.dart_tool/package_config.json` 在位，`flutter analyze lib` 实跑 8.9s 成功）。往轮（v1.8.157~160）因 E: 盘不可访问**从未本地跑过分析器**、只"以 CI 为准"，编译期错误由此逐轮累积。本轮首次本地实测即暴露主干处于**编译失败**状态：
+>
+> | # | 位置 | 错误 | 备注 |
+> |---|------|------|------|
+> | 1 | `lib/utils/format.dart:37,43,49` | `Undefined name 'kMetricUnavailable'` | 常量定义在 `system_metric.dart:133`，但 format.dart **0 条 import** |
+> | 2 | `lib/services/process_service.dart:136` | `Undefined name 'ProcessListService'` | 定义在 `_io/_web`，入口文件仅 `export` 未 `import`，自身作用域不可见 |
+> | 3 | `lib/services/process_service.dart:71` | `equal_elements_in_const_set` | 常量集合含重复元素 |
+> | 4 | `lib/widgets/health_score_dial.dart:130` | `Undefined name 'context'` | `_detail()` 内 `Theme.of(context)`，该方法无 `context` 作用域 |
+> | 5 | `lib/services/network_connection_service_io.dart:38` | `extraneous_modifier` | 顶层元素上写了 `static` |
+> | 6 | `hardware_service_io.dart:58` / `hardware_service_web.dart:34` | `const_with_non_const` | 对非 const 构造器用 `const` |
+> | 7 | `maintenance_executor.dart:47,68` | `const_with_non_const` | 同上 |
+>
+> 另有 4 个 `warning`（`ping_service_io/web`、`system_metrics_io/web` 未使用导入）与若干 `info`。**这是「连续编译期错误」家族最严重一次**：往轮每次 1~2 处，本轮一次性横跨 **7 个文件**。根因仍是**验证缺口**——多轮改动在无工具链环境提交，`flutter analyze` 这道唯一能抓类型/语义级错误的关卡被系统性跳过。⇒ **T-22 集中修复；新纪律：工具链可用时，提交前必须本地 `flutter analyze` 清零。**
+>
+> **第二发现：`main.dart` 上帝对象拆分后被回填吞掉**。v1.8.154（commit `804a01a`）已把 `main.dart` 从 1072 行拆到约 880 行；随后 v1.8.155~160 的 T-21 真实数据化又把约 170 行加回 `MainShell`，**实测已回到 1048 行**。⇒ **T-23** 抽 `AppController`/状态层收尾。
+>
+> **第三发现：大文件门禁只告警不阻断**。`check_large_files.mjs` 实测报 **12 个 >200 行文件**（`main.dart` 1048、8 个 screens 304~495、`elevated_helper.cpp` 254、两个 `*_service_io` 228/221），但该脚本 `process.exit(0)`，**CI 不阻断**，超限文件可无限堆积。⇒ **T-24** 阻断化或设分批拆分路线图。
 
 > **⚠️ 本轮（2026-10-12，v1.8.160）头号发现：主干存在编译期错误，且是连续第 3 轮同类**
 > `_MainShellState` 里 `late List<NetworkAppUsage> _networkApps;` **被声明了两次**
@@ -289,11 +309,14 @@
 | **T-14** | 单元测试补齐：为 `MaintenanceExecutor`（五类维护动作返回契约与释放量口径）与 `IdleTriggerService`（默认配置、启停幂等、条件短路、活动基准）补测试 | P0（阻塞 CI 信心） | ✅ 已完成（v1.8.151，2 文件 / 13 用例） | 3h |
 | **T-15** | 组件 Widget 测试：`GlassCard` / `StatusBadge` / `MiniSparklinePainter` / `MetricCard` / `HealthScoreDial` 的渲染契约、交互回调与边界取值 | P1（高） | ✅ 已完成（v1.8.152，2 文件 / 15 用例） | 6h |
 | **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | 🟡 部分完成（v1.8.153 内存整理；v1.8.155 自启巡检 + 日志归档已真实**只读**化；junkCleanup 待删除策略决策） | 决策 1h + 实现 4h |
-| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜待开始（**本机无 Flutter 工具链，E: 盘不可访问**；需先在有 SDK 的环境或 CI 补测） | 16h |
+| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ⬜待开始（**工具链 2026-10-13 实测可用**，可本地补测；优先级让位 P0 的 T-22） | 16h |
 | **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 CPU 核心格子 `RenderFlex` 溢出 | P2（中） | ✅ 已修复（v1.8.155，列数自适应 + `FittedBox`兜底 + aspectRatio 1.1→2.2；**未经 flutter test 验证**） | 3h |
 | **T-19** | **平台调用层失败可见性治理**（原为本轮审查新增，最高优先）：所有 PowerShell 调用都`catch` 成默认值，是 C-2/H-1/H-2/H-3 四个问题的共同根源 | P1（高） | ✅ 已完成（v1.8.156，新增 `lib/services/platform_call_result.dart` 三态契约；`hardware_service` 已改造；PowerShell 侧新增 `ERR` 退化上报 + 12 用例单测） | 6h |
 | **T-20** | **junkCleanup 删除策略决策**（原为本轮审查新增）：明确回收站软删除 vs 直删，并移除 UI 中的虚假成功提示 | P1（高） | ✅ 已完成（v1.8.156）。决策＝**回收站软删除**（直删不可逆，风险高于收益）；虚假成功提示清理 **11 处 / 6 文件**；累计看板伪造初值归零 | 决策 1h + 实现 6h |
 | **T-21** | **真实数据源缺失**（v1.8.156 审查新增，P1）：仪表盘指标、进程列表、启动项、网络连接**全部来自种子数据/随机数**。v1.8.156 已把虚假成功文案改为如实说明，**v1.8.157 起修根因** | P1（高） | 🟡 **进行中**（v1.8.160：指标采样 / 网络延迟 / 进程列表 / 网络连接表已真实化；启动项明细 / 大文件枚举仍为种子数据但**已于 v1.8.160 补上 `DemoDataNotice` 如实标注**；**应用流量排行已判定为「不接入」并从清单移除**——Windows 网络计数器只到网卡级、无按进程维度） | 20h+ |
+| **T-22** | **修复主干编译错误（P0·阻塞）**：`flutter analyze lib` 实测 **9 处 error** 横跨 7 文件——`format.dart` 缺 import 致 `kMetricUnavailable` 未定义 ×3、`process_service.dart` 的 `ProcessListService` 入口未 import + 常量集合重复、`health_score_dial._detail()` 的 `context` 越域、`network_connection_service_io` 的 `static` 误用、`hardware_service_io/web` 与 `maintenance_executor` 的 4 处 `const_with_non_const`；并清 4 个未使用导入 warning | P0（CI 必然红） | ⬜ 待开始（工具链已可用，可本地 `flutter analyze` 验证清零） | 3h |
+| **T-23** | **`main.dart` 上帝对象收尾（P1）**：v1.8.154 拆分后实测又回涨到 1048 行（T-21 回填）。将 `MainShell` 内状态与 9+ handler 抽为独立状态层（`AppController extends ChangeNotifier`，`flutter` 基础库自带、无需新依赖），screens 经其取数，目标回落到 ≤200 行的编排层 | P1（高） | ⬜ 待开始 | 8h |
+| **T-24** | **大文件门禁阻断化（P2）**：`check_large_files.mjs` 现 `process.exit(0)` 仅告警，12 个 >200 行文件可无限堆积。改为对「新增/恶化」文件阻断 CI，或设分批拆分路线图 + 豁免清单（生成物、原生 runner 除外） | P2（中） | ⬜ 待开始 | 2h |
 
 > **T-21 进展（v1.8.157）**：已接入 `system_metrics`（CPU / 逐核 / 内存 / 磁盘 / 网络吞吐，PowerShell CIM 实跑验证）与 `ping_service`（真实 ICMP）。`SystemMetric` 字段已**改为可空**——这是本任务的关键结构变更：旧模型所有字段为非空 `double`，结构上迫使调用方必须给出数字，**编造数据是类型选择的结果而非作者疏忽**。GPU 指标 / CPU 温度 / 显存无可靠来源，**保持 `null`（未接入）**，不再由 CPU 负载反推。
 >

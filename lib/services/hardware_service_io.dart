@@ -1,5 +1,5 @@
 // 硬件采集 · 原生平台实现（PowerShell / CIM）
-// path: lib/services/hardware_service_io.dart v1.8.156
+// path: lib/services/hardware_service_io.dart v1.8.161
 //
 // T-19：改用 [PlatformCallResult] 三态契约，**禁止**再把失败折叠成占位数据。
 // 旧实现 `catch(_) => fallback` 让「主板/OS 采集恒为空」这类缺陷对 UI 完全
@@ -55,7 +55,8 @@ class HardwareService {
       }
       final out = (result.stdout as String? ?? '').trim();
       if (out.isEmpty) {
-        return const PlatformCallResult<HardwareSpec>.failed(
+        // PlatformCallResult.failed 是工厂构造器，不能加 const。
+        return PlatformCallResult<HardwareSpec>.failed(
           '硬件信息采集失败：PowerShell 未返回任何数据',
         );
       }

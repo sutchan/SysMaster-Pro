@@ -2,6 +2,24 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.161] - 2026-10-13
+
+### 修复 (fix)
+- **【P0·阻塞】修复主干 9 处 error 级编译错误（T-22）**：v1.8.157~160 四轮改动在无工具链环境提交，编译期错误逐轮累积，实测 `flutter analyze lib` 一次性横跨 7 个文件报 **9 处 error**（CI build 必然红）。本轮工具链可用，已本地实跑清零（`No issues found!`，7.3s）：
+  - `lib/utils/format.dart:37,43,49` `Undefined name 'kMetricUnavailable'` ×3——常量定义在 `lib/models/system_metric.dart:133`，但本文件 0 条 import；已补 `import '../models/system_metric.dart'`（该文件零 import，不构成循环依赖）
+  - `lib/services/process_service.dart:136` `Undefined name 'ProcessListService'`——入口文件只有 `export` 没有 `import`，`export` 只向消费方暴露名字、不引入本文件自身作用域；已补同条件 `import`
+  - `lib/services/process_service.dart:71` `equal_elements_in_const_set`——`kSystemCoreProcessNames` 中 `'wininit'` 在第 67 行与第 71 行重复；已删重复项（保护能力不变）
+  - `lib/widgets/health_score_dial.dart:130` `Undefined name 'context'`——`_detail()` 内调用 `Theme.of(context)`，但该方法无 `context` 作用域；已改为 `_detail(BuildContext context, Color muted)` 并由 `build` 传入
+  - `lib/services/network_connection_service_io.dart:38` `extraneous_modifier`——顶层变量 `kMaxConnections` 误加 `static`；已移除
+  - `lib/services/hardware_service_io.dart:58` / `hardware_service_web.dart:34` `const_with_non_const` ×2——`PlatformCallResult.failed` 是**工厂构造器**不可 const；已移除 `const`
+  - `lib/services/maintenance_executor.dart:47,68` `const_with_non_const` ×2——`MaintenanceResult` 构造器非 const 而调用方写 `const`；已给构造器加 `const`（字段全 final，保持 const 语义）
+- **清空 4 处 warning**（`flutter analyze` 默认将 warning 视为失败）：`ping_service_io/web.dart`、`system_metrics_io/web.dart` 各有一条未使用的入口 barrel import——`PingReport`/`SystemMetricsService` 均定义在平台文件自身，无需从入口导入；已全部移除
+- **顺手修复 lint 暴露的真实健壮性缺口**：`ping_service_io.dart` `_summarize` 原 `final int? worst = <int>[...].reduce(...)`——`reduce` 对非空列表返回非空 `int`（`int?` 为多余标注），且**三个目标全部未探测到时列表为空，`reduce` 会抛 `StateError`**；已改为 `candidates.isNotEmpty` 显式守卫后取 `worst`
+- 其余 info 级清理：`main.dart` `_bootTimeSavedSec` 全库从未写入（仅 `dashboard_screen` 读取），声明为 `final`；`process_service_io.dart` PID 注入改字符串插值（`pid` 为 `int`，插值不可能引入非数值内容，等价于原 `int.toString()` 的安全意图）；`system_metrics_io.dart` `health != null ? health.round() : null` 改空感知运算符
+
+### chore
+- 版本一致性门禁同步至 v1.8.161（13 个检查项）
+
 ## [1.8.160] - 2026-10-12
 
 ### 修复 (fix)

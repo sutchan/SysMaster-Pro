@@ -1,5 +1,5 @@
 // 硬件采集 · Web 平台桩（无 dart:io 依赖，避免 Web 编译失败）
-// path: lib/services/hardware_service_web.dart v1.8.156
+// path: lib/services/hardware_service_web.dart v1.8.161
 //
 // T-19：与原生实现统一返回 [PlatformCallResult] 三态契约。
 // Web 无法调用 PowerShell/CIM，**如实返回 failed**——绝不把演示占位数据
@@ -31,7 +31,8 @@ class HardwareService {
 
   /// Web 平台恒为 `failed`：无任何真实数据可报。
   static Future<PlatformCallResult<HardwareSpec>> collect() async {
-    return const PlatformCallResult<HardwareSpec>.failed(
+    // 工厂构造器不可 const。
+    return PlatformCallResult<HardwareSpec>.failed(
       'Web 平台无法调用 PowerShell/CIM 采集真实硬件信息，'
       '下方硬件规格为演示占位数据而非本机实测值',
     );

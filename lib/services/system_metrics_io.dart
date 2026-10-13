@@ -1,5 +1,5 @@
 // 实时系统指标采集 · 原生平台实现（PowerShell CIM / PerfFormattedData）
-// path: lib/services/system_metrics_io.dart v1.8.157
+// path: lib/services/system_metrics_io.dart v1.8.161
 //
 // 对应任务 T-21。设计要点：
 // - **真实采集**：CPU 负载取 `Win32_Processor.LoadPercentage` 与
@@ -15,7 +15,6 @@
 import 'dart:io';
 
 import '../models/system_models.dart';
-import 'system_metrics.dart';
 
 class SystemMetricsService {
   /// 采集一次真实系统指标快照。
@@ -109,7 +108,7 @@ class SystemMetricsService {
       netDownloadMBs: _d(kv, 'NET_DOWN_MBS'),
       netUploadMBs: _d(kv, 'NET_UP_MBS'),
       pingMs: null, // 由PingService 单独提供，不在此伪造
-      healthScore: health != null ? health.round() : null,
+      healthScore: health?.round(),
     );
   }
 

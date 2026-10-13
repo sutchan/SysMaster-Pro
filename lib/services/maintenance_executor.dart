@@ -1,5 +1,5 @@
 // 维护计划执行器（无头service，供空闲触发器直接调度）
-// path: lib/services/maintenance_executor.dart v1.8.156
+// path: lib/services/maintenance_executor.dart v1.8.161
 import '../models/system_models.dart';
 import 'log_archive.dart';
 import 'memory_trim.dart';
@@ -16,7 +16,7 @@ class MaintenanceResult {
   /// 本次动作释放的资源量（GB）。垃圾清理 / 内存整理为正，其余为 0。
   final double freedGB;
 
-  MaintenanceResult({required this.ok, required this.detail, this.freedGB = 0});
+  const MaintenanceResult({required this.ok, required this.detail, this.freedGB = 0});
 }
 
 /// 维护计划执行器：将各维护动作抽离为可被调度器直接调用的无头例程。
