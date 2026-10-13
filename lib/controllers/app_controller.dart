@@ -5,8 +5,12 @@
 // 拆分结构（单文件 ≤200 行规则）：
 // - 本文件：全部状态字段 + 跨 mixin 抽象桩 + 具体类装配；
 // - app_controller_data.dart：数据初始化、审计日志、空闲触发器；
-// - app_controller_sampling.dart：指标 / 进程 / 连接三类定时真实采样；
-// - app_controller_handlers.dart：各交互动作的真实执行逻辑。
+// - app_controller_sampling.dart：进程 / 连接定时刷新 + 指标采样调度；
+// - app_controller_metric_sample.dart：单次指标采样（从采样调度中拆出）；
+// - app_controller_handlers.dart：清理 / 启动项 / 优化 / 快速体检动作；
+// - app_controller_tasks.dart：定时维护任务 + 空闲触发编排；
+// - app_controller_process.dart：进程管理（真实结束进程）；
+// - app_controller_memory.dart：内存整理（真实 EmptyWorkingSet）。
 //
 // Dart 跨 mixin 铁律：mixin 只能访问 `on` 基类的成员，故**所有字段集中在
 // 基类声明**；被其他分片调用的方法在基类声明为抽象桩，具体实现放在对应
@@ -18,12 +22,20 @@ import '../models/system_models.dart';
 import '../services/idle_trigger_service.dart';
 import '../services/system_load.dart';
 import 'app_controller_data.dart';
-import 'app_controller_sampling.dart';
 import 'app_controller_handlers.dart';
+import 'app_controller_memory.dart';
+import 'app_controller_metric_sample.dart';
+import 'app_controller_process.dart';
+import 'app_controller_sampling.dart';
+import 'app_controller_tasks.dart';
 
 export 'app_controller_data.dart' show AppControllerData;
-export 'app_controller_sampling.dart' show AppControllerSampling;
 export 'app_controller_handlers.dart' show AppControllerHandlers;
+export 'app_controller_memory.dart' show AppControllerMemory;
+export 'app_controller_metric_sample.dart' show AppControllerMetricSample;
+export 'app_controller_process.dart' show AppControllerProcess;
+export 'app_controller_sampling.dart' show AppControllerSampling;
+export 'app_controller_tasks.dart' show AppControllerTasks;
 
 /// Shell 注入的消息输出通道（SnackBar）。
 ///
@@ -43,6 +55,9 @@ abstract class AppControllerBase extends ChangeNotifier {
 
   /// 当前导航页索引。
   int selectedIndex = 0;
+
+  /// 指标采样是否正在进行（重入守卫，见 AppControllerMetricSample）。
+  bool sampleInFlight = false;
 
   // 累计优化成果统计。
   //
@@ -158,13 +173,35 @@ abstract class AppControllerBase extends ChangeNotifier {
   /// 同步刷新周期（实现见 AppControllerSampling）。
   void syncRefreshInterval(int seconds);
 
-  /// 空闲触发：真实执行各已启用维护计划（实现见 AppControllerHandlers）。
+  /// 空闲触发：真实执行各已启用维护计划（实现见 AppControllerTasks）。
   Future<void> runIdleTriggeredTasks(String reason);
+
+  /// 内存深度整理（实现见 AppControllerMemory）。
+  Future<void> trimMemory();
+
+  /// 单次指标采样（实现见 AppControllerMetricSample）。
+  Future<void> sampleOnce();
+
+  /// 资源释放：停止全部定时采样与空闲触发器，避免 Timer 泄漏
+  ///（dispose 后仍 pending 会让测试断言失败，也会在真实运行里空转）。
+  @override
+  void dispose() {
+    stopMetricsSampling();
+    idleTrigger.stop();
+    super.dispose();
+  }
 }
 
-/// 应用状态控制器：ChangeNotifier + 数据分片 + 采样分片 + 动作分片。
+/// 应用状态控制器：ChangeNotifier + 数据 / 采样 / 动作各分片。
 class AppController extends AppControllerBase
-    with AppControllerData, AppControllerSampling, AppControllerHandlers {
+    with
+        AppControllerData,
+        AppControllerSampling,
+        AppControllerMetricSample,
+        AppControllerHandlers,
+        AppControllerTasks,
+        AppControllerProcess,
+        AppControllerMemory {
   AppController() {
     initData();
   }

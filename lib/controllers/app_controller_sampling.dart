@@ -4,12 +4,9 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import '../models/system_models.dart';
 import '../services/network_connection_service.dart';
 import '../services/process_service.dart';
-import '../services/system_metrics.dart';
 import 'app_controller.dart';
 
 /// 定时采样与刷新逻辑（mixin）。
@@ -24,13 +21,6 @@ mixin AppControllerSampling on AppControllerBase {
 
   /// 网络连接表刷新定时器（与 [metricsTimer] / [processTimer] 独立）。
   Timer? connectionTimer;
-
-  /// 指标采样是否正在进行（重入守卫）。
-  ///
-  /// PowerShell 单次采样最长 8s，而刷新周期可设为 1s。无守卫时每周期都会
-  /// 拉起一个新 powershell，8s 内可堆积 8 个并发进程，彼此抢占 CPU 并使
-  /// 各自的采集结果在返回时已过期——即「测得的值不是当下的值」。
-  bool sampleInFlight = false;
 
   /// 进程列表采集是否正在进行（重入守卫）。
   bool processRefreshInFlight = false;
@@ -151,65 +141,5 @@ mixin AppControllerSampling on AppControllerBase {
     }
   }
 
-  /// 执行一次真实采样并写入状态。
-  Future<void> sampleOnce() async {
-    // 重入守卫：上一次采样未返回时直接跳过本轮，避免并发拉起 PowerShell。
-    if (sampleInFlight) return;
-    sampleInFlight = true;
-    final SystemMetric sampled;
-    try {
-      sampled = await SystemMetricsService.sample();
-    } finally {
-      sampleInFlight = false;
-    }
-    // PowerShell 最长 8s，跨帧期间组件可能已卸载。
-    if (!isActive) return;
-
-    final double? cpu = sampled.cpuPercent;
-    final double? ramUsed = sampled.ramUsedGB;
-
-    // 无数据的字段沿用上一次实测值；**首次采样即无数据时保持 null**，
-    // 绝不用 0 或随机值填补。
-    metric = SystemMetric(
-      cpuPercent: cpu ?? metric.cpuPercent,
-      cpuTemp: sampled.cpuTemp,
-      cpuFreqGHz: sampled.cpuFreqGHz,
-      cpuCoreUsages: sampled.cpuCoreUsages.isEmpty
-          ? metric.cpuCoreUsages
-          : sampled.cpuCoreUsages,
-      ramUsedGB: ramUsed ?? metric.ramUsedGB,
-      ramTotalGB: sampled.ramTotalGB ?? metric.ramTotalGB,
-      // GPU / 显存 / CPU 温度尚无可靠来源，保持 null（未接入），
-      // 不再用「由 CPU 负载反推」的方式伪造。
-      gpuPercent: null,
-      gpuTemp: null,
-      vramUsedGB: null,
-      vramTotalGB: null,
-      diskUsedGB: sampled.diskUsedGB ?? metric.diskUsedGB,
-      diskTotalGB: sampled.diskTotalGB ?? metric.diskTotalGB,
-      netDownloadMBs: sampled.netDownloadMBs,
-      netUploadMBs: sampled.netUploadMBs,
-      pingMs: null, // 由 PingService 提供
-      healthScore: sampled.healthScore ?? metric.healthScore,
-    );
-
-    // 历史序列仅在测得真实值时追加，避免把「无数据」画成折线。
-    if (cpu != null) {
-      cpuHistory.add(cpu);
-      if (cpuHistory.length > 10) cpuHistory.removeAt(0);
-    }
-    final double? ramPct = sampled.ramPercent;
-    if (ramPct != null) {
-      ramHistory.add(ramPct);
-      if (ramHistory.length > 10) ramHistory.removeAt(0);
-    }
-    // GPU 序列已无真实来源，清空而非继续展示历史随机点。
-    gpuHistory.clear();
-    final double? down = sampled.netDownloadMBs;
-    if (down != null) {
-      netHistory.add((down / 10.0 * 100.0).clamp(0.0, 100.0).toDouble());
-      if (netHistory.length > 10) netHistory.removeAt(0);
-    }
-    notifyListeners();
-  }
+  /// 单次采样逻辑见 [AppControllerMetricSample]。
 }

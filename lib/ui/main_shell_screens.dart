@@ -103,8 +103,8 @@ Widget buildMainContentScreen({
       return TasksScreen(
         tasks: controller.tasks,
         idleTriggerEnabled: controller.idleTriggerEnabled,
-        idleMinutes: AppController.idleMinutes,
-        cpuLimitPercent: AppController.idleCpuLimitPercent,
+        idleMinutes: AppControllerBase.idleMinutes,
+        cpuLimitPercent: AppControllerBase.idleCpuLimitPercent,
         lastIdleTriggerText: controller.lastIdleTriggerText,
         onIdleTriggerChanged: controller.handleIdleTriggerChanged,
         onToggle: controller.toggleTask,
