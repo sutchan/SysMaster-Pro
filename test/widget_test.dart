@@ -11,17 +11,20 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const SysMasterApp());
-    expect(find.text('SysMaster'), findsOneWidget);
+    // 整个应用生命周期必须放在 runAsync 的真实异步区中：MainShell.initState 会
+    // 立即发起 3 次 PowerShell 采集（Process.run），在 fake_async 下会留下永不
+    // 触发的 FakeTimer，teardown 断言「无 pending Timer」必然失败。runAsync 让
+    // 进程在真实区执行（或 8s 超时结束），其定时器随 Future 一并取消。
+    await tester.runAsync(() async {
+      await tester.pumpWidget(const SysMasterApp());
+      expect(find.text('SysMaster'), findsOneWidget);
 
-    // MainShell.initState 会立即发起 3 次 PowerShell 采集（各带 8s timeout
-    // 定时器），并启动 3 个周期定时器与空闲触发器。若不断言后直接结束测试体，
-    // binding 会报「A Timer is still pending even after the widget tree was
-    // disposed」而失败。故先卸载触发 dispose 取消周期定时器，再在真实时间中
-    // 等待采集完成，让其 timeout 定时器随 Future 结束一并取消。
-    await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(
-      () => Future.delayed(const Duration(seconds: 3)),
-    );
+      // 卸载触发 dispose：AppController.dispose 取消周期定时器与空闲触发器。
+      await tester.pumpWidget(const SizedBox());
+
+      // 3 次采集是已 unawaited 的 Future，其 8s 超时定时器只能等真实时间流逝至
+      // 超时后随 Future 结束取消。等待 9s（>8s 上限）确保无 pending Timer。
+      await Future.delayed(const Duration(seconds: 9));
+    });
   });
 }

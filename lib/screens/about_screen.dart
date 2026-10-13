@@ -6,7 +6,7 @@ import '../services/hardware_service.dart';
 import '../services/platform_call_result.dart';
 
 class AboutScreen extends StatefulWidget {
-  static const String _appVersion = '1.8.161';
+  static const String _appVersion = '1.8.162';
 
   const AboutScreen({super.key});
 

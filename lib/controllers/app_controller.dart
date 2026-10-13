@@ -59,27 +59,17 @@ abstract class AppControllerBase extends ChangeNotifier {
   /// 指标采样是否正在进行（重入守卫，见 AppControllerMetricSample）。
   bool sampleInFlight = false;
 
-  // 累计优化成果统计。
-  //
-  // T-20：初值原为 3.6 / 8.4 / 4.2，即**开机即凭空宣称已回收 3.6 GB 内存、
-  // 清理 8.4 GB 磁盘、节省 4.2 秒开机时间**。现已归零——累计量只允许由
-  // 真实执行成功的动作累加（目前仅内存整理，见 trimMemory）。
+  // 累计优化成果统计。T-20：初值曾凭空宣称已回收 3.6GB/清理 8.4GB/省 4.2s，
+  // 现已归零，只累加真实执行成功的动作（目前仅内存整理，见 trimMemory）。
   double cumulativeRamReclaimedGB = 0;
   double cumulativeDiskCleanedGB = 0;
   final double bootTimeSavedSec = 0;
 
-  // 实时指标。
-  //
-  // T-21：初值原为一整套编造数据（CPU 32% / 内存 18.4GB / 显存 4.2GB /
-  // 磁盘 342GB / 延迟 12ms / 健康分 88），应用一启动就向用户断言了
-  // 一组从未测量过的系统状态。现初始化为 [SystemMetric.unavailable]，
+  // 实时指标。T-21：初值曾是一整套编造数据，现初始化为 unavailable，
   // 首次真实采样成功后才逐步填充。
   SystemMetric metric = SystemMetric.unavailable;
 
-  // 历史趋势缓存。
-  //
-  // T-21：原预置 10 个随机点（[22.0, 28.0, 35.0, ...]），使折线图一打开
-  // 就显示一段**从未发生过的历史**。现全部置空，由真实采样逐步累积。
+  // 历史趋势缓存。T-21：原预置 10 个随机点制造虚假历史，现置空由真实采样累积。
   final List<double> cpuHistory = <double>[];
   final List<double> ramHistory = <double>[];
   final List<double> gpuHistory = <double>[];
@@ -91,12 +81,8 @@ abstract class AppControllerBase extends ChangeNotifier {
   // 大文件列表
   late List<LargeFileItem> largeFiles;
 
-  // 进程列表。
-  //
-  // T-21：原为 `seed.processes`（9 条种子数据）。**这不是「数据不准」的问题，
-  // 而是安全问题**：killProcess 会对列表中的 PID 真实调用 `Process.killPid`，
-  // 而种子 PID（10420/8422/9110…）与本机任何进程无关。故初值改为空列表 +
-  // processListOk 标记，由 ProcessListService 真实枚举。
+  // 进程列表。T-21：初值曾用 seed.processes（9 条种子），但 killProcess 会真实
+  // killPid，种子 PID 与本机无关属安全隐患；现改空列表 + processListOk 标记。
   List<ProcessItem> processes = <ProcessItem>[];
 
   /// 进程列表是否已成功采集。为 false 时界面**不得**把空列表
@@ -112,11 +98,8 @@ abstract class AppControllerBase extends ChangeNotifier {
   // 网络应用与连接列表
   late List<NetworkAppUsage> networkApps;
 
-  /// T-21：真实连接列表。初值**刻意不用** `seed.connections`。
-  ///
-  /// 与进程列表同构的理由，但危害性质不同：连接表是用户排查
-  /// 「本机是否存在可疑外联」时的**唯一依据**。编造的指标只是数字不好看，
-  /// 编造的取证表会直接导致误判（漏掉真实外联）或误报（看到不存在的外联）。
+  // 真实连接列表。T-21：初值刻意不用 seed.connections——连接表是排查可疑外联的
+  // 唯一依据，编造取证表会直接误导判断。
   List<NetworkConnection> connections = <NetworkConnection>[];
 
   /// 连接列表是否已成功采集。为 false 时界面**不得**把空列表渲染成

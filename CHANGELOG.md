@@ -2,6 +2,20 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.162] - 2026-10-13
+
+### 重构 (refactor)
+- **T-23 主壳上帝对象收尾（main.dart 1048→≤200 行）**：把 `_MainShellState` 的全部状态与 handler 下沉为无头 `AppController`（`ChangeNotifier`），Shell 仅保留编排。按单一职责拆成 7 个 mixin 分片：`app_controller_data`（数据/日志/空闲触发器）、`app_controller_sampling`（进程/连接定时刷新）、`app_controller_metric_sample`（单次指标采样）、`app_controller_handlers`（清理/启动项/优化/一键体检）、`app_controller_tasks`（定时维护与空闲编排）、`app_controller_process`（真实结束进程）、`app_controller_memory`（真实内存整理）。可视结构抽至 `ui/main_shell_layout.dart`，导航壳 `ui/main_shell.dart` 与入口 `lib/main.dart` 均控制在 200 行内
+- **跨 mixin 铁律固化**：被其他分片调用的方法在基类声明为抽象桩（`runIdleTriggeredTasks`/`trimMemory`/`sampleOnce`）、字段集中在基类（`sampleInFlight`），避免 Dart `on` 约束作用域解析失败
+
+### 修复 (fix)
+- **T-24 大文件门禁由「仅警告」升级为「阻断」**：`scripts/check_large_files.mjs` 对清单外的新增超限文件 `exit 1`（CI 失败）；`windows/` 原生 C++ 整体排除，10 个已知存量债（8 屏 + 2 service 包装器）列入 allowlist 渐进拆分
+- **修复 widget 测试 `Timer is still pending` 失败**：`AppController.dispose()` 现取消全部周期采样定时器与空闲触发器（顺带修掉真实运行的 Timer 泄漏）；冒烟测试改为 `runAsync` 真实异步区运行并等待 >8s，消除 PowerShell 采集超时定时器
+- 版本一致性门禁检查项 `主界面版本标签` 路径由 `lib/main.dart` 改为 `lib/ui/main_shell_layout.dart`（`appVersion` 已随重构迁移）
+
+### chore
+- 版本一致性门禁同步至 v1.8.162（13 个检查项）
+
 ## [1.8.161] - 2026-10-13
 
 ### 修复 (fix)
