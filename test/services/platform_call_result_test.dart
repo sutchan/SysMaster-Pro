@@ -69,7 +69,9 @@ void main() {
       expect(r.isOk, isFalse);
       expect(r.needsUserWarning, isTrue);
       expect(r.value, isNull);
-      expect(r.requireValue, throwsStateError,
+      // 必须包一层闭包：直接写 r.requireValue 会立即求值 getter，
+      // 异常在 expect 之前就抛出，测试必然失败（本次实跑抓出的既有缺陷）。
+      expect(() => r.requireValue, throwsStateError,
           reason: '失败态取值必须抛错，防止占位数据被误当实测值使用');
     });
 

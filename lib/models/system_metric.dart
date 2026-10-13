@@ -1,4 +1,4 @@
-// lib/models/system_metric.dart v1.8.157
+// lib/models/system_metric.dart v1.8.161
 // 实时系统指标快照。由 SystemMetricsService 周期性刷新，DashboardScreen 消费。
 
 /// 某一时刻的 CPU / 内存 / GPU / 磁盘 / 网络综合指标。
@@ -114,14 +114,16 @@ class SystemMetric {
   double? get ramFreeGB {
     final double? total = ramTotalGB;
     final double? used = ramUsedGB;
-    if (total == null || used == null) return null;
+    if (total == null || used == null || total <= 0) return null;
     return total - used;
   }
 
   double? get diskFreeGB {
     final double? total = diskTotalGB;
     final double? used = diskUsedGB;
-    if (total == null || used == null) return null;
+    // 与 ramPercent / diskPercent 保持同一口径：总量为 0 表示「容量未测得」，
+    // 此时算出的 0 会把「没数据」伪装成「0 GB 可用」，属同一反模式。
+    if (total == null || used == null || total <= 0) return null;
     return total - used;
   }
 }
