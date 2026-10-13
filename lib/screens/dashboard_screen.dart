@@ -204,7 +204,7 @@ class DashboardScreen extends StatelessWidget {
                     value: fmtMetric(metric.netDownloadMBs),
                     unit: 'MB/s',
                     subtext: '↑ ${fmtMetric(metric.netUploadMBs)} MB/s · ${fmtMetricIntOrNull(metric.pingMs)}ms',
-                    progress: metricProgress(metric.netDownloadMBs, scale: 15.0),
+                    progress: metricProgress(metric.netDownloadMBs, scale: kNetFullScaleMBs),
                     icon: Icons.wifi,
                     color: AppTheme.successGreen,
                     statusText: '本机网卡',

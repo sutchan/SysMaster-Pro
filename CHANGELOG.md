@@ -2,6 +2,26 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.163] - 2026-10-13
+
+### 修复 (fix)
+- **【严重】修复 T-23 重构引入的快捷键契约断裂**（`lib/ui/main_shell_keys.dart`）：重构把 `Ctrl+K / Ctrl+Shift+O / Ctrl+Shift+C / Ctrl+Shift+M` 静默改写成 `Ctrl+K / Ctrl+Q / Ctrl+M`，判别式中**根本没有 `isShiftPressed`**，且 `Ctrl+Shift+C`（秒级跳 C 盘清理页）功能被整体删除、无任何替代入口。三重后果：① 顶栏一键体检 tooltip 仍写「Ctrl+Shift+O」而该组合键已无效——**UI 断言了一个不存在的绑定**（本项目「虚假成功提示」家族第 5 个形态：死提示）；② `Ctrl+Shift+Q/M` 因未判别 Shift 误触发；③ `docs/tasks.md` §3 的 T-11 验证清单与实现双向不符。现恢复已文档化契约并保留 `Ctrl+Q / Ctrl+M` 别名
+- **【严重】修复键盘活动不再喂入空闲基准**（同上文件）：重构时漏掉 `notifyUserActivity()`，只剩指针事件在喂。后果不是「少了个功能」而是**反效果**——只用键盘操作（命令面板里打字、各页搜索框输入）而完全不碰鼠标的用户，空闲基准永不刷新，15 分钟后被判为空闲，空闲触发器回收**正在使用的前台进程工作集**（`kernel32!EmptyWorkingSet`），把用户正在用的东西强行换出物理内存
+- **【严重】修复切换 UI 模式时的 build 期间 `setState` 崩溃**（`lib/ui/main_shell.dart`）：`didUpdateWidget` 中调用 `_controller.selectIndex(0)`，而它内部会 `notifyListeners()`；`didUpdateWidget` 是在父级重建流程中被调用的，同步通知使 `ListenableBuilder` 在 build 期间 `setState` → Flutter 抛「setState() or markNeedsBuild() called during build」。触发路径：停在专家页时从专家模式切到简单版**直接崩 UI**。重构前的实现刻意只做字段赋值、不触发重建（同文件注释至今仍写着该约束），重构时把这个约束丢了
+- **【重要】收敛网络吞吐的三处不一致满量程**（`lib/utils/format.dart`）：同一指标此前存在三个各自发明的刻度——仪表盘进度条 `scale: 15.0`、网络页进度条 `scale: 20.0`、喂给趋势线的历史序列按 `down / 10.0 * 100` 归一。于是**同一张卡片上**进度条与趋势线描述两条不同标定的曲线（10 MB/s 时进度条走 67% 而折线已顶到 100%）。属「字段存在 ≠ 字段口径正确」：数值都是实测的，但刻度是各屏自行发明的。现新增单一常量 `kNetFullScaleMBs` 与换算函数 `netThroughputToTrend`，三处统一引用
+
+### 改进 (ci)
+- **新增 `build/shortcut_contract_scan.cjs`**：快捷键契约扫描器，交叉比对「UI 文案/tooltip 声明的组合键」与「按键处理里真实实现的分支」。该缺陷类对既有**全部**护栏都是隐形的——括号平衡绿、禁用 API 绿、未使用变量绿、重复声明绿、`flutter analyze` 绿（两个函数各自类型都正确）、既有单测绿。它是**跨文件语义一致性**缺陷，只能靠交叉比对抓
+- **新增 `build/verify_guardrails.cjs` 护栏自证框架**：对每个护栏执行「注入真实缺陷 → 必须 FAIL → 还原 → 必须 OK」往返。这是本项目已 5 次实证「验证工具自身的缺陷会伪装成代码缺陷」后的落地纪律——**只看到护栏在干净代码上返回 OK 不构成有效性证明**。当前自证覆盖 `shortcut_contract_scan`（注入 tooltip 声明未实现的 `Ctrl+Shift+Z`）、`dup_decl_scan`（注入 `processes` 字段重复声明）、`encoding_audit`（注入 U+FFFD）
+- 修正 `app_controller_metric_sample.dart` 的缩进错位（`sampleOnce` 及其文档注释被顶格到第 0 列），并补 `../utils/format.dart` import
+
+### 验证工具自身的缺陷（第 6 次实证，本轮再次命中）
+- 新写的 `shortcut_contract_scan.cjs` **第一版同时有两个自身缺陷**，均在首次运行时立刻暴露并已修复：① 未剥离注释即扫描 UI 声明，把自己的缺陷说明文字「`Ctrl+Shift+Q` 因未判别 Shift 也会误触发」当成了未实现的声明，产出 4 条**全假警报**；② 组合键标识的切片偏移算错（标识串不含 `Ctrl+` 前缀，却按含前缀去切片），产出 `Ctrl+undefined`。**照单去「修」这些警报会把已经正确的代码改坏**——与 v1.8.156 提取白名单常量时混入注释属完全同构的错误
+- `verify_guardrails.cjs` 的首次注入同样失败：注入的是**全新字段名**而非重复字段，测的其实是「护栏能看见新字段」而非「护栏能发现重复」。已改为注入同名重复字段
+
+### chore
+- 版本一致性门禁同步至 v1.8.163（13 个检查项）
+
 ## [1.8.162] - 2026-10-13
 
 ### 重构 (refactor)

@@ -5,13 +5,14 @@
 
 import '../models/system_models.dart';
 import '../services/system_metrics.dart';
+import '../utils/format.dart';
 import 'app_controller.dart';
 
 /// 单次指标采样行为（mixin）。
 mixin AppControllerMetricSample on AppControllerBase {
-/// 执行一次真实采样并写入状态。
-@override
-Future<void> sampleOnce() async {
+  /// 执行一次真实采样并写入状态。
+  @override
+  Future<void> sampleOnce() async {
     // 重入守卫：上一次采样未返回时直接跳过本轮，避免并发拉起 PowerShell。
     if (sampleInFlight) return;
     sampleInFlight = true;
@@ -66,7 +67,10 @@ Future<void> sampleOnce() async {
     gpuHistory.clear();
     final double? down = sampled.netDownloadMBs;
     if (down != null) {
-      netHistory.add((down / 10.0 * 100.0).clamp(0.0, 100.0).toDouble());
+      // v1.8.163：原为 `down / 10.0 * 100`，与两处进度条的
+      // `scale: 15.0` / `scale: 20.0` 三者互不一致 —— 同一张卡片上
+      // 进度条与趋势线读数不同比例。现统一走 netThroughputToTrend。
+      netHistory.add(netThroughputToTrend(down));
       if (netHistory.length > 10) netHistory.removeAt(0);
     }
     notifyListeners();

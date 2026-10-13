@@ -53,10 +53,31 @@ String fmtMetricIntOrNull(int? v) {
 
 /// 可空指标 → 进度条比例（0~1）。
 ///
-/// [scale] 为满量程（CPU 用 100、网速用 15 等）。[v] 为 null 时返回 0.0，
-/// 含义是**「不绘制进度」**，不代表「占用率为 0」；调用方**必须**同时用
-/// [fmtMetric] 把数值渲染成 `kMetricUnavailable`，否则空条会被误读为 0%。
+/// [scale] 为满量程（CPU 用 100、网速用 [kNetFullScaleMBs] 等）。[v] 为 null
+/// 时返回 0.0，含义是**「不绘制进度」**，不代表「占用率为 0」；调用方**必须**
+/// 同时用 [fmtMetric] 把数值渲染成 `kMetricUnavailable`，否则空条会被误读为 0%。
 double metricProgress(double? v, {double scale = 100.0}) {
   if (v == null || scale <= 0) return 0.0;
   return (v / scale).clamp(0.0, 1.0).toDouble();
+}
+
+/// 网络吞吐的**唯一满量程**（MB/s）。
+///
+/// v1.8.163 审查修复：此前同一条网络指标存在**三个互不一致的满量程**——
+/// 仪表盘进度条 `scale: 15.0`、网络页进度条 `scale: 20.0`、而喂给趋势线的
+/// 历史序列按 `down / 10.0 * 100` 归一。于是**同一张卡片上**：
+/// 进度条与右下角趋势线描述的是两条不同标定的曲线（10 MB/s 时进度条走 67%
+/// 而折线已顶到 100%），用户无法判断哪条反映真实速率。
+///
+/// 这属「字段存在 ≠ 字段口径正确」：数值都是实测的，但**刻度是各屏自行发明的**。
+/// 现收敛为单一常量，所有网络吞吐的归一化都必须引用它。
+const double kNetFullScaleMBs = 20.0;
+
+/// 实测网络吞吐（MB/s）→ 0~100 的趋势线纵坐标。
+///
+/// 与 [metricProgress(v, scale: kNetFullScaleMBs)] 使用**同一**满量程，
+/// 保证「进度条」与「趋势线」对同一条数据给出同比例读数。
+double netThroughputToTrend(double? mbs) {
+  if (mbs == null) return 0;
+  return (mbs / kNetFullScaleMBs * 100.0).clamp(0.0, 100.0).toDouble();
 }

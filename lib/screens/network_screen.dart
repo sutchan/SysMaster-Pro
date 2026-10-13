@@ -147,7 +147,7 @@ class _NetworkScreenState extends State<NetworkScreen> with SingleTickerProvider
                   // （既无峰值统计也无网卡类型探测）。改为只陈述可由当前
                   // 指标直接算出的事实。
                   subtext: '当前 ${fmtMetric(widget.metric.netDownloadMBs, digits: 2)} MB/s（网卡类型与峰值未接入统计）',
-                  progress: metricProgress(widget.metric.netDownloadMBs, scale: 20.0),
+                  progress: metricProgress(widget.metric.netDownloadMBs, scale: kNetFullScaleMBs),
                   icon: Icons.download,
                   color: AppTheme.primaryLight,
                   statusText: '下行',

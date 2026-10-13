@@ -1,4 +1,4 @@
-// lib/main.dart v1.8.162
+// lib/main.dart v1.8.163
 // 应用入口与主应用装配（T-23 重构后）：状态与动作逻辑全部下沉至
 // lib/controllers/app_controller.dart；导航壳 MainShell 见 lib/ui/main_shell.dart。
 // 本文件只负责 main() 与顶层 MaterialApp / 主题装配。

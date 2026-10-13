@@ -66,13 +66,22 @@ class _MainShellState extends State<MainShell> {
       _controller.syncRefreshInterval(widget.refreshIntervalSec);
     }
     // 专家项在「简单版」下不可见；若当前正停留在专家项上，切换模式后必须回落
-    // 到第一个可见项。此处直接赋值而不用 setState——didUpdateWidget 本身已在
-    // 重建流程中，父级必然会再次 build，无需（也不宜）再 markNeedsBuild。
+    // 到第一个可见项。
+    //
+    // ⚠️ v1.8.163 审查修复：此处原本调用 `_controller.selectIndex(0)`，
+    // 而它内部会 `notifyListeners()`。`didUpdateWidget` 是在**父级重建流程
+    // 中**被调用的，此时同步通知监听器 → ListenableBuilder 在 build 期间
+    // `setState` → Flutter 抛
+    //「setState() or markNeedsBuild() called during build」。
+    // 即从专家模式切到简单版、且当前停在专家页时会**直接崩 UI**。
+    // 原实现（重构前）刻意只做字段赋值、不触发重建——本函数上方注释
+    // 至今仍写着「无需（也不宜）再 markNeedsBuild」，重构时把这个约束丢了。
+    // 现恢复：只赋值不通知（本次重建本就会读取新值）。
     if (oldWidget.uiMode != widget.uiMode) {
       final items = buildNavItems();
       final idx = _controller.selectedIndex.clamp(0, items.length - 1);
       if (widget.uiMode != UiMode.expert && items[idx].mode == UiMode.expert) {
-        _controller.selectIndex(0);
+        _controller.selectedIndex = 0;
       }
     }
   }
@@ -135,6 +144,8 @@ class _MainShellState extends State<MainShell> {
       confirmBeforeClean: widget.confirmBeforeClean,
       openCommandPalette: _openCommandPalette,
       quickOptimize: _quickOptimize,
+      // v1.8.163：恢复重构时丢失的 `Ctrl+Shift+C` → C 盘清理页。
+      navigateCleaner: () => _controller.selectIndex(1),
       onThemeChanged: widget.onThemeChanged,
       onUiModeChanged: widget.onUiModeChanged,
       onRefreshIntervalChanged: widget.onRefreshIntervalChanged,
