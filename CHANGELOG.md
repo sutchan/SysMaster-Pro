@@ -13,6 +13,10 @@
 - **修复 widget 测试 `Timer is still pending` 失败**：`AppController.dispose()` 现取消全部周期采样定时器与空闲触发器（顺带修掉真实运行的 Timer 泄漏）；冒烟测试改为 `runAsync` 真实异步区运行并等待 >8s，消除 PowerShell 采集超时定时器
 - 版本一致性门禁检查项 `主界面版本标签` 路径由 `lib/main.dart` 改为 `lib/ui/main_shell_layout.dart`（`appVersion` 已随重构迁移）
 
+### 改进 (ci)
+- **修复 `release.yml` 并发分组缺陷，消除「同一版本出现两条发布运行」**：分组键原为 `release-${{ github.ref_name || github.event.inputs.tag }}`——`workflow_dispatch` 手动触发时 `github.ref_name` 是触发分支名（如 `main`）且恒非空，`inputs.tag` 永远取不到。后果：同一版本经「tag 推送 + 手动 dispatch」两种渠道发布时分别落进 `release-v1.8.x` 与 `release-main` 两个分组各跑一次（两条运行都试图发布同一 tag）；且不同版本经同一分支手动发布会全部挤进 `release-main` 一个分组排队，失去按版本隔离的意义。已调整为 `inputs.tag` 优先：tag 推送事件取 `ref_name`（即 tag 名），手动 dispatch 取输入 tag，同版本同组、后触发者排队而非并行重复执行。往期审计曾以「单一触发源」结论放行过该文件，漏的是分组表达式而非触发源
+- 复核另两条流水线无同类问题（未改动）：`build.yml` 为「push 仅 main + PR 目标 main/dev」单一触发源，`concurrency` 已按提交 SHA 分组（`head.sha || github.sha`），同提交的 push 与 PR 运行互相取消；`pages.yml` 采用官方推荐的静态 `group: pages` + `cancel-in-progress: false` 串行部署，连续 push 排队执行属预期序列化而非重复。已知取舍（文档于 `build.yml` 注释）：PR 以 merge commit 合并时 push 与 PR 各跑一次、rebase 合并时同一提交可能出现「已完成 + 新触发」两条历史记录，后者需 skip-duplicate 守卫才能根除，暂按预期行为接受
+
 ### chore
 - 版本一致性门禁同步至 v1.8.162（13 个检查项）
 

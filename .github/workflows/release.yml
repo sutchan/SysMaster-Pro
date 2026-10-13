@@ -19,8 +19,18 @@ permissions:
   contents: write
 
 # 发布不可中途取消（避免 Release 只上传一半产物）
+#
+# 分组键必须「输入 tag 优先」，不能「ref_name 优先」：workflow_dispatch 手动触发时
+# github.ref_name 是触发时选定的分支名（如 main）且恒非空，若把 ref_name 写在前面
+# （旧写法 release-${{ github.ref_name || github.event.inputs.tag }}），inputs.tag
+# 将永远取不到——同一版本经「tag 推送 + 手动 dispatch」两种渠道发布会分别落进
+# release-v1.8.x 与 release-main 两个分组各跑一次，即同一版本出现两条发布运行；
+# 且不同版本经同一分支手动发布也会全部挤进 release-main 一个分组里排队，
+# 失去按版本隔离的意义。
+# 调整后：tag 推送事件取 ref_name（即 tag 名），手动 dispatch 取 inputs.tag，
+# 同一版本在两种触发源下得到相同分组，后触发者排队而非并行重复执行。
 concurrency:
-  group: release-${{ github.ref_name || github.event.inputs.tag }}
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
