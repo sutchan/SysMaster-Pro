@@ -1,9 +1,9 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.163（审查基准；与产品版本对齐）  
-**更新日期**: 2026-10-13  
-**最后更新时间戳**: 2026-10-13 (UTC+8)  
-**项目状态**: 进行中（T-01 ~ T-16 交付；T-17/T-18/T-19/T-20/T-22/T-23/T-24 已完成；**T-21 真实数据源缺失进行中**）。✅ **第 8 轮治理（2026-10-13，v1.8.163）收尾**：**修复 T-23 重构引入的 3 项严重缺陷**（快捷键契约断裂 / 键盘活动不再喂入空闲基准 / 切换 UI 模式 build 期间 `setState` 崩溃）+ 网络吞吐刻度口径收敛；新增 `shortcut_contract_scan.cjs` 与护栏自证框架
+**文档版本**: 1.8.164（审查基准；与产品版本对齐）  
+**更新日期**: 2026-10-14  
+**最后更新时间戳**: 2026-10-14 (UTC+8)  
+**项目状态**: ✅ **全部完成（24/24）**。✅ **第 9 轮治理（2026-10-14，v1.8.164）收尾**：**T-16 垃圾清理接入真实回收站软删除**（落实 T-20 决策，移除「界面消失谎报磁盘释放」）+ **T-21 启动项明细 / 大文件枚举接入本机真实采集**（移除种子数据与 `DemoDataNotice`，改 `listOk`/`listMessage` 如实语义）。已完成任务详情移至 `tasks-done.md`
 
 > **🔴 第 8 轮审查（2026-10-13，审于 v1.8.162）头号发现：T-23 重构的「全绿」掩盖了三项严重缺陷**
 >
@@ -330,12 +330,12 @@
 | :--- | :--- | :---: | :---: | :---: |
 | **T-14** | 单元测试补齐：为 `MaintenanceExecutor`（五类维护动作返回契约与释放量口径）与 `IdleTriggerService`（默认配置、启停幂等、条件短路、活动基准）补测试 | P0（阻塞 CI 信心） | ✅ 已完成（v1.8.151，2 文件 / 13 用例） | 3h |
 | **T-15** | 组件 Widget 测试：`GlassCard` / `StatusBadge` / `MiniSparklinePainter` / `MetricCard` / `HealthScoreDial` 的渲染契约、交互回调与边界取值 | P1（高） | ✅ 已完成（v1.8.152，2 文件 / 15 用例） | 6h |
-| **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | 🟡 部分完成（v1.8.153 内存整理；v1.8.155 自启巡检 + 日志归档已真实**只读**化；junkCleanup 待删除策略决策） | 决策 1h + 实现 4h |
+| **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | ✅ 已完成（v1.8.153 内存整理；v1.8.155 自启巡检 + 日志归档只读化；**v1.8.164 junkCleanup 接入回收站软删**，详见 `tasks-done.md`） | 决策 1h + 实现 4h |
 | **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ✅ 已完成（v1.8.162，`flutter test` 本地实测 +67 全绿；冒烟测试修复 `Timer is still pending` 拆除断言失败——`AppController.dispose()` 现取消周期定时器与空闲触发器，测试改 `runAsync` 真实异步区并等待 >8s） | 16h |
 | **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 CPU 核心格子 `RenderFlex` 溢出 | P2（中） | ✅ 已修复（v1.8.155，列数自适应 + `FittedBox`兜底 + aspectRatio 1.1→2.2；**未经 flutter test 验证**） | 3h |
 | **T-19** | **平台调用层失败可见性治理**（原为本轮审查新增，最高优先）：所有 PowerShell 调用都`catch` 成默认值，是 C-2/H-1/H-2/H-3 四个问题的共同根源 | P1（高） | ✅ 已完成（v1.8.156，新增 `lib/services/platform_call_result.dart` 三态契约；`hardware_service` 已改造；PowerShell 侧新增 `ERR` 退化上报 + 12 用例单测） | 6h |
 | **T-20** | **junkCleanup 删除策略决策**（原为本轮审查新增）：明确回收站软删除 vs 直删，并移除 UI 中的虚假成功提示 | P1（高） | ✅ 已完成（v1.8.156）。决策＝**回收站软删除**（直删不可逆，风险高于收益）；虚假成功提示清理 **11 处 / 6 文件**；累计看板伪造初值归零 | 决策 1h + 实现 6h |
-| **T-21** | **真实数据源缺失**（v1.8.156 审查新增，P1）：仪表盘指标、进程列表、启动项、网络连接**全部来自种子数据/随机数**。v1.8.156 已把虚假成功文案改为如实说明，**v1.8.157 起修根因** | P1（高） | 🟡 **进行中**（v1.8.160：指标采样 / 网络延迟 / 进程列表 / 网络连接表已真实化；启动项明细 / 大文件枚举仍为种子数据但**已于 v1.8.160 补上 `DemoDataNotice` 如实标注**；**应用流量排行已判定为「不接入」并从清单移除**——Windows 网络计数器只到网卡级、无按进程维度） | 20h+ |
+| **T-21** | **真实数据源缺失**（v1.8.156 审查新增，P1）：仪表盘指标、进程列表、启动项、网络连接**全部来自种子数据/随机数**。v1.8.156 已把虚假成功文案改为如实说明，**v1.8.157 起修根因** | P1（高） | ✅ 已完成（v1.8.164：指标 / 延迟 / 进程 / 网络连接 + **启动项明细 / 大文件枚举均已接入本机真实采集**，移除种子数据与 `DemoDataNotice`；应用流量排行判定「不接入」，详见 `tasks-done.md`） | 20h+ |
 | **T-22** | **修复主干编译错误（P0·阻塞）**：`flutter analyze lib` 实测 **9 处 error** 横跨 7 文件——`format.dart` 缺 import 致 `kMetricUnavailable` 未定义 ×3、`process_service.dart` 的 `ProcessListService` 入口未 import + 常量集合重复、`health_score_dial._detail()` 的 `context` 越域、`network_connection_service_io` 的 `static` 误用、`hardware_service_io/web` 与 `maintenance_executor` 的 4 处 `const_with_non_const`；并清 4 个未使用导入 warning | P0（CI 必然红） | ✅ 已完成（v1.8.161，工具链实测 `flutter analyze lib` 清零 9 error + 4 warning） | 3h |
 | **T-23** | **`main.dart` 上帝对象收尾（P1）**：v1.8.154 拆分后实测又回涨到 1048 行（T-21 回填）。将 `MainShell` 内全部状态与 handler 下沉为无头 `AppController extends ChangeNotifier`（无需新依赖），按单一职责拆成 7 个 mixin 分片；Shell 仅保留编排，可视结构抽至 `ui/main_shell_layout.dart`，目标回落到 ≤200 行的编排层 | P1（高） | ✅ 已完成（v1.8.162，本地 `flutter analyze` 0 问题 + `flutter test` +67 全绿；`lib/main.dart` 55 行 / `ui/main_shell.dart` ~150 行 / `ui/main_shell_layout.dart` ~125 行，控制器各分片均 ≤200 行；跨 mixin 调用方法在基类声明抽象桩、字段集中在基类） | 8h |
 | **T-24** | **大文件门禁阻断化（P2）**：`check_large_files.mjs` 现 `process.exit(0)` 仅告警，12 个 >200 行文件可无限堆积。改为对「新增/恶化」文件阻断 CI，或设分批拆分路线图 + 豁免清单（生成物、原生 runner 除外） | P2（中） | ✅ 已完成（v1.8.162，`process.exit(1)` 阻断清单外新增超限文件；`windows/` 原生 C++ 整体排除，10 个已知存量债（8 屏 + 2 service 包装器）列入 allowlist 渐进拆分，门禁逐步收紧） | 2h |

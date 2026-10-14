@@ -1,4 +1,4 @@
-// lib/ui/main_shell_screens.dart v1.8.162
+// lib/ui/main_shell_screens.dart v1.8.164
 // 主壳内容屏构建（T-23）：从 _MainShellState.build 抽出的屏幕路由表。
 // 仅依赖构造参数，不反向 import main.dart（避免循环依赖）。
 

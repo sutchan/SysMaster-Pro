@@ -1,4 +1,4 @@
-// lib/controllers/app_controller_handlers.dart v1.8.162
+// lib/controllers/app_controller_handlers.dart v1.8.164
 // 动作分片：各交互动作的真实执行逻辑（原 main.dart 的 _handleXxx 系列）。
 // 所有 UI 提示改走基类 onMessage 通道；所有 setState 改 notifyListeners。
 //

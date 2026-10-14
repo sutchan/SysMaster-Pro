@@ -1,4 +1,4 @@
-// lib/controllers/app_controller.dart v1.8.162
+// lib/controllers/app_controller.dart v1.8.164
 // 应用状态控制器（T-23）：把原 _MainShellState 的全部状态与 handler 抽为无头
 // ChangeNotifier，Shell 只保留编排（构建 UI / 弹窗 / 消息通道）。
 //
@@ -144,39 +144,26 @@ abstract class AppControllerBase extends ChangeNotifier {
   bool idleTriggerEnabled = true;
   DateTime? lastIdleTriggerAt;
 
-  // ---- 跨 mixin 抽象桩（实现见各分片）----
-
-  /// 种子数据初始化（实现见 AppControllerData）。
+  // ---- 跨 mixin 抽象桩 ----
+  // Dart 跨 mixin 铁律：mixin 只能访问 `on` 基类成员，故被其他分片调用的
+  // 方法必须在此声明为抽象桩，具体实现放在对应分片并加 @override：
+  //   initData / addLog / notifyUserActivity / startIdleTrigger / selectIndex
+  //     → AppControllerData
+  //   startMetricsSampling / stopMetricsSampling / syncRefreshInterval
+  //     → AppControllerSampling
+  //   sampleOnce → AppControllerMetricSample
+  //   runIdleTriggeredTasks（真实执行各已启用维护计划）→ AppControllerTasks
+  //   trimMemory（内存深度整理）→ AppControllerMemory
   void initData();
-
-  /// 写审计日志（实现见 AppControllerData）。
   void addLog(LogLevel level, String module, String message);
-
-  /// 刷新用户活动基准（实现见 AppControllerData）。
   void notifyUserActivity();
-
-  /// 启动空闲触发器（实现见 AppControllerData）。
   void startIdleTrigger();
-
-  /// 切换导航页（实现见 AppControllerData）。
   void selectIndex(int index);
-
-  /// 启动三类定时采样（实现见 AppControllerSampling）。
   void startMetricsSampling();
-
-  /// 停止全部定时采样（实现见 AppControllerSampling）。
   void stopMetricsSampling();
-
-  /// 同步刷新周期（实现见 AppControllerSampling）。
   void syncRefreshInterval(int seconds);
-
-  /// 空闲触发：真实执行各已启用维护计划（实现见 AppControllerTasks）。
   Future<void> runIdleTriggeredTasks(String reason);
-
-  /// 内存深度整理（实现见 AppControllerMemory）。
   Future<void> trimMemory();
-
-  /// 单次指标采样（实现见 AppControllerMetricSample）。
   Future<void> sampleOnce();
 
   /// 资源释放：停止全部定时采样与空闲触发器，避免 Timer 泄漏

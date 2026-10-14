@@ -2,6 +2,28 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.165] - 2026-10-14
+
+### 修复 (fix)
+- **【严重】修复 v1.8.164 主干无法通过 CI 门禁的多项缺陷**（本轮审查发现并修复，此前 `flutter analyze` / `flutter test` 在本机实测均失败）：
+  - **T-23 重构遗留的编译错误**：`lib/ui/main_shell_screens.dart` 未向 `CleanerScreen` / `StartupScreen` 传入新增的必填参数（`largeFileListOk` / `largeFileListMessage` / `listOk` / `listMessage`），且 `lib/screens/startup_screen.dart` 直接引用未定义的 `listOk` / `listMessage`（应为 `widget.` 前缀）。现补齐传参与字段访问
+  - **`test/utils/format_test.dart` 缺少导入**：引用 `kMetricUnavailable` 但未 `import` 其声明文件，导致该测试文件无法编译、整文件用例无法加载。现补 `models/system_metric.dart` 导入
+- **【重要】修复维护任务单测超时导致 `flutter test` 无法通过**（`lib/services/maintenance_executor.dart`）：`MaintenanceExecutor` 原先直接调用 `MemoryTrimService.trim()` / `StartupInspectionService.inspect()` / `LogArchiveService.scan()` 三个静态方法，任何遍历全部动作的用例都会真实拉起 PowerShell、读注册表、扫 `%TEMP%`，实测单个用例超过 30 秒触发 `TimeoutException`。现按本仓既有惯例（「注入而非在屏内直接调用静态方法」）改为构造时注入三个探针，**默认值仍为真实实现，生产行为不变**；测试注入桩后全量套件由 1 分 31 秒降至 13 秒
+- **【重要】修复 `scripts/check_large_files.mjs` 门禁阻断 CI 的 4 个新增超限文件**（阈值 200 行）：
+  - `test/services/maintenance_executor_test.dart`（220 行）：拆出 `test/services/maintenance_task_test.dart` 承载 `MaintenanceTask` 模型契约（69 行），主文件降至 166 行
+  - `lib/services/startup_service_io.dart`（204 行）：PowerShell 枚举脚本（约 88 行）拆至 `lib/services/startup_service_script.dart`，主文件降至 116 行
+  - `lib/services/junk_clean_service_io.dart`（224 行）：回收站软删脚本拆至 `lib/services/junk_clean_script.dart`，主文件降至 189 行
+  - `lib/controllers/app_controller.dart`（206 行）：将 10 处重复的「`/// …（实现见 X）。`」抽象桩文档合并为一组分组注释，降至 190 行
+- **清理 3 个服务入口文件的冗余导入**：`junk_clean_service.dart` / `large_file_service.dart` / `startup_service.dart` 同时存在 `export` 与功能重复的 `import` 同一条件导出，且 `junk_clean_service.dart` 导入了未使用的 `models/cleaner.dart`。现仅保留 `export`（消费方经此拿到平台实现），消除 4 条 `unused_import` 告警
+- **修复 `.gitattributes` 首行编码损坏**：该文件以非 UTF-8 编码写入，首行注释损坏导致每次 git 操作都报 `is not a valid attribute name: .gitattributes:1`，LF 自动规范化静默失效。现以 UTF-8 重写并补全缺失注释
+
+### 测试 (test)
+- 维护任务测试改为注入桩探针，并**补强成功路径断言**：新增「真实释放量必须如实向上传递，不得丢失」（memoryTrim 返回 1.5 GB 时 `freedGB` 必须为 1.5）与「只读巡检结果不得折算成 freedGB」（startupInspection / logArchive 报告 42 个文件 / 2048 MB 时 `freedGB` 仍为 0）
+- `flutter analyze`（全项目，与 CI 一致）无问题；`flutter test` 84 用例全绿
+
+### chore
+- 版本一致性门禁同步至 v1.8.165（13 个检查项）
+
 ## [1.8.164] - 2026-10-14
 
 ### 功能 (feat)

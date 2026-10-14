@@ -13,6 +13,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'junk_clean_script.dart';
 import 'junk_clean_service.dart';
 
 class JunkCleanService {
@@ -115,7 +116,7 @@ class JunkCleanService {
           '-ExecutionPolicy',
           'Bypass',
           '-Command',
-          _script('[$payload]'),
+          junkCleanScript('[$payload]'),
         ],
         runInShell: false,
       ).timeout(const Duration(seconds: 60));
@@ -183,41 +184,5 @@ class JunkCleanService {
   static String _firstLine(String s) {
     final List<String> lines = s.split(RegExp(r'\r?\n'));
     return lines.isEmpty ? s : lines.first.trim();
-  }
-
-  /// 采集脚本：接收受信路径 JSON 数组，遍历其下文件，先算体积，再移入回收站。
-  static String _script(String payload) {
-    // payload 已是合法 JSON 数组字符串（如 ["C:\\a","C:\\b"]）。
-    return r'''
-$ErrorActionPreference = 'SilentlyContinue'
-$files = @()
-foreach ($p in (''' + payload + r''' | ConvertFrom-Json)) {
-  if (Test-Path $p -PathType Container) {
-    Get-ChildItem -Path $p -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $files += $_.FullName }
-  } elseif (Test-Path $p -PathType Leaf) {
-    $files += $p
-  }
-}
-$total = 0
-$count = 0
-try {
-  $shell = New-Object -ComObject Shell.Application
-  $recycle = $shell.NameSpace(0x0a)
-  foreach ($f in $files) {
-    $item = Get-Item $f -ErrorAction SilentlyContinue
-    if (-not $item) { continue }
-    $total += $item.Length
-    # 选项 20 = 不显示进度框(4) + 对所有对话框点"是"(16)，抑制 UI 与确认弹窗
-    $recycle.MoveHere($f, 20)
-    $count++
-  }
-} catch {
-  # COM 失败：如实反映，不伪造
-}
-$result = New-Object PSObject
-$result | Add-Member -MemberType NoteProperty -Name 'fileCount' -Value $count
-$result | Add-Member -MemberType NoteProperty -Name 'freedBytes' -Value $total
-$result | ConvertTo-Json -Compress
-''';
   }
 }

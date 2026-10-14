@@ -15,6 +15,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../models/startup_item.dart';
+import 'startup_service_script.dart';
 import 'startup_service.dart';
 
 class StartupListService {
@@ -38,7 +39,7 @@ class StartupListService {
           '-ExecutionPolicy',
           'Bypass',
           '-Command',
-          _script,
+          kStartupEnumerationScript,
         ],
         runInShell: false,
       ).timeout(const Duration(seconds: 20));
@@ -112,92 +113,3 @@ class StartupListService {
     return lines.isEmpty ? s : lines.first.trim();
   }
 }
-
-/// 采集脚本：四类来源各枚举为 JSON 对象，末尾 `ConvertTo-Json -Compress` 输出一行。
-const String _script = r'''
-$ErrorActionPreference = 'SilentlyContinue'
-$arr = @()
-
-function AddItem($name, $publisher, $path, $type, $impact, $enabled) {
-  if (-not $name) { return }
-  $o = New-Object PSObject
-  $o | Add-Member -MemberType NoteProperty -Name 'name' -Value ([string]$name)
-  $o | Add-Member -MemberType NoteProperty -Name 'publisher' -Value ([string]($publisher))
-  $o | Add-Member -MemberType NoteProperty -Name 'path' -Value ([string]($path))
-  $o | Add-Member -MemberType NoteProperty -Name 'type' -Value ([string]($type))
-  $o | Add-Member -MemberType NoteProperty -Name 'impact' -Value ([string]($impact))
-  $o | Add-Member -MemberType NoteProperty -Name 'enabled' -Value ([bool]($enabled))
-  $arr += $o
-}
-
-# 1) 注册表 Run / RunOnce（HKCU / HKLM + Wow6432Node）
-$regPaths = @(
-  'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run',
-  'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run',
-  'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce',
-  'HKLM:\Software\Microsoft\Windows\CurrentVersion\RunOnce',
-  'HKCU:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run',
-  'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run'
-)
-foreach ($rp in $regPaths) {
-  if (Test-Path $rp) {
-    $props = Get-ItemProperty -Path $rp
-    $props.PSObject.Properties |
-      Where-Object { $_.Name -notmatch '^PSPath|^PSParentPath|^PSChildName|^PSDrive|^PSProvider|^PSIsContainer' } |
-      ForEach-Object {
-        $cmd = $_.Value
-        $exe = $null
-        if ($cmd) {
-          $t = ([string]$cmd).Trim()
-          if ($t.StartsWith('"')) {
-            $m = [regex]::Match($t, '^"([^"]+)"')
-            if ($m.Success) { $exe = $m.Groups[1].Value }
-          } else {
-            $exe = ($t -split '\s+')[0]
-          }
-        }
-        $pub = '未知发布者'
-        if ($exe -and (Test-Path $exe)) {
-          try {
-            $pub = (Get-Item $exe).VersionInfo.CompanyName
-            if (-not $pub) { $pub = '未知发布者' }
-          } catch { }
-        }
-        AddItem -name $_.Name -publisher $pub -path $exe -type '注册表启动项' -impact '中' -enabled $true
-      }
-  }
-}
-
-# 2) 启动文件夹（当前用户 + 公共）
-$startupDirs = @(
-  "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup",
-  "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Startup"
-)
-foreach ($d in $startupDirs) {
-  if (Test-Path $d) {
-    Get-ChildItem $d | ForEach-Object {
-      $lnk = $_.FullName
-      $target = ''
-      try {
-        $sh = New-Object -ComObject WScript.Shell
-        $target = $sh.CreateShortcut($lnk).TargetPath
-      } catch { }
-      AddItem -name $_.BaseName -publisher '未知发布者' -path $target -type '启动文件夹' -impact '低' -enabled $true
-    }
-  }
-}
-
-# 3) 系统服务（Automatic 启动）
-Get-Service | Where-Object { $_.StartType -eq 'Automatic' } | ForEach-Object {
-  AddItem -name $_.DisplayName -publisher 'Microsoft Windows' -path $_.Name -type 'Windows 服务' -impact '高' -enabled ($_.Status -eq 'Running')
-}
-
-# 4) 计划任务（Logon 触发且未禁用）
-Get-ScheduledTask | Where-Object {
-  $_.State -ne 'Disabled' -and ($_.Triggers | Where-Object { $_.CimClass.CimClassName -like '*Logon*' })
-} | ForEach-Object {
-  AddItem -name $_.TaskName -publisher '未知发布者' -path '' -type '计划任务' -impact '中' -enabled ($_.State -ne 'Disabled')
-}
-
-$arr | ConvertTo-Json -Compress
-''';

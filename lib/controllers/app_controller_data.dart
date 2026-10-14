@@ -1,4 +1,4 @@
-// lib/controllers/app_controller_data.dart v1.8.162
+// lib/controllers/app_controller_data.dart v1.8.164
 // 数据分片：种子数据初始化、审计日志、空闲感知触发器。
 // 状态字段集中在基类 AppControllerBase（Dart mixin 只能访问 on 基类成员）。
 
