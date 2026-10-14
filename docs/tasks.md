@@ -23,11 +23,11 @@
 >
 > **⇒ 新增护栏** `build/shortcut_contract_scan.cjs`（交叉比对 UI 声明与实现分支）+ **`build/verify_guardrails.cjs` 护栏自证框架**（注入真实缺陷 → 必须 FAIL → 还原 → 必须 OK）。
 >
-> **⚠️ 验证边界**：本机**无 Flutter/Dart 工具链**（**第 6 次探测确认**，`E:` 盘仍不可访问、`where flutter/dart` 无结果），本轮 Dart 改动（7 文件）与新增测试（2 文件）**未经 `flutter analyze` / `flutter test`**，**必须以 CI（`build.yml`）结果为准**。风险最高三处：① `main_shell_keys.dart` 整体重写并新增必填参数 `navigateCleaner`（调用点仅 `main_shell_layout.dart:54`，已同步）；② `AppControllerMetricSample` 新增 `import '../utils/format.dart'`（无循环依赖：`format.dart` 只 import `models/system_metric.dart`）；③ `main_shell.dart` 改为直写 `_controller.selectedIndex`（已核对该字段为基类 public 非 final）。
+> **⚠️ 验证边界**：本机**无 Flutter/Dart 工具链**（**第 6 次探测确认**，为 2026-10-13 当时状态；**2026-10-14 重新探测工具链已可用**，`flutter analyze lib` 实测 `No issues found!`）。该轮 Dart 改动（7 文件）与新增测试（2 文件）当时**未经本地 `flutter analyze` / `flutter test`**，以 CI（`build.yml`）结果为准。风险最高三处：① `main_shell_keys.dart` 整体重写并新增必填参数 `navigateCleaner`（调用点仅 `main_shell_layout.dart:54`，已同步）；② `AppControllerMetricSample` 新增 `import '../utils/format.dart'`（无循环依赖：`format.dart` 只 import `models/system_metric.dart`）；③ `main_shell.dart` 改为直写 `_controller.selectedIndex`（已核对该字段为基类 public 非 final）。
 >
 > **⚠️ 验证工具自身的缺陷（第 6 次实证，本轮再次命中）**：新写的 `shortcut_contract_scan.cjs` 第一版**同时有两个自身缺陷**，均在首次运行立刻暴露——① 未剥离注释即扫 UI 声明，把自己的缺陷说明文字当成未实现声明，产出 **4 条全假警报**；② 组合键标识切片偏移算错，产出 `Ctrl+undefined`。**照单去「修」这些警报会把已经正确的代码改坏**（与 v1.8.156 提取白名单常量时混入注释完全同构）。`verify_test_assertions.cjs` 第一版则把 **Dart 的 `replaceFirst` 写进了 Node 脚本**（JS 中不存在该方法）。**新增第 7 条纪律：注入的缺陷必须是「该护栏声称能抓的那一类真实缺陷」**——注入一个它本就不负责的缺陷，得到 FAIL 只说明脚本 exit 了，不说明护栏有效（`verify_guardrails.cjs` 首次注入「全新字段名」而非「重复字段」即踩此坑）。
 
-> **⚠️ 第 7 轮审查（2026-10-13，审于 v1.8.160）头号发现：主干当前无法编译——`flutter analyze lib` 实测 9 处 `error` 级错误**
+> **⚠️ 第 7 轮审查（2026-10-13，审于 v1.8.160）头号发现：主干当前无法编译——`flutter analyze lib` 实测 9 处 `error` 级错误**（注：该问题已随 **v1.8.161 修复**，对应 **T-22 标记完成**；本轮审计时的 v1.8.160 主干状态，非当前 v1.8.163 状态）**
 >
 > **与往轮最大的不同：工具链本次可用**（`.dart_tool/package_config.json` 在位，`flutter analyze lib` 实跑 8.9s 成功）。往轮（v1.8.157~160）因 E: 盘不可访问**从未本地跑过分析器**、只"以 CI 为准"，编译期错误由此逐轮累积。本轮首次本地实测即暴露主干处于**编译失败**状态：
 >

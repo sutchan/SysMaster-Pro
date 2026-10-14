@@ -109,6 +109,20 @@ abstract class AppControllerBase extends ChangeNotifier {
   /// 连接列表最近一次采集结论（中文）。
   String connectionListMessage = '尚未枚举本机网络连接（列表为空不代表本机无连接）';
 
+  /// 启动项列表是否已成功采集。为 false 时界面**不得**把空列表渲染成
+  /// 「本机无自启项」。
+  bool startupListOk = false;
+
+  /// 启动项最近一次采集结论（中文），供界面与审计日志如实展示。
+  String startupListMessage = '尚未枚举本机自启动项（列表为空不代表本机无自启项）';
+
+  /// 大文件列表是否已成功采集。为 false 时界面**不得**把空列表渲染成
+  /// 「本机无大文件」（真实 Windows 上通常有大量 >1GB 文件）。
+  bool largeFileListOk = false;
+
+  /// 大文件最近一次采集结论（中文）。
+  String largeFileListMessage = '尚未枚举本机大文件（列表为空不代表本机无大文件）';
+
   // 系统优化项目
   late List<OptimizationItem> optimizations;
 

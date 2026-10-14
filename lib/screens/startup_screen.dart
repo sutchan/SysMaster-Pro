@@ -7,11 +7,15 @@ import '../widgets/fluent_widgets.dart';
 class StartupScreen extends StatefulWidget {
   final List<StartupItem> items;
   final Function(String id, bool enabled) onToggle;
+  final bool listOk;
+  final String listMessage;
 
   const StartupScreen({
     super.key,
     required this.items,
     required this.onToggle,
+    required this.listOk,
+    required this.listMessage,
   });
 
   @override
@@ -185,25 +189,36 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
           ),
           const SizedBox(height: 12),
 
-          // ⚠️ v1.8.160 审查新增：本页列表仍为 `lib/mock/seed_data.dart` 的
-          // 种子数据，且**此前全页没有任何标注**——与网络页（v1.8.159 已加
-          // `DemoDataNotice`）不一致。
-          //
-          // 为什么必须标注（不只是「不严谨」）：列表里每一行都断言了
-          // **具体的事实**——「发布者: Valve Corp」「路径:
-          // C:\Program Files (x86)\Steam\steam.exe」「+2.8s 开机延迟」，
-          // 横幅还宣称「覆盖注册表 Run 键、Windows 延迟自启服务与计划任务」。
-          // 用户读到的是一份**看起来是本机实测**的自启清单，会据此判断
-          // 该禁用哪些程序；而这些条目与本机毫无关系（作者机器上的 Steam /
-          // Spotify / Docker），`bootDelaySeconds` 也从未测量过。
-          //
-          // 危害高于一般编造数据：它会让用户**误判本机自启构成**，
-          // 并可能据此禁用/保留错误条目。
-          const DemoDataNotice(
-            '以下自启动项列表为内置演示数据，非本机实测：条目名称、发布者、'
-            '路径与「开机延迟秒数」均为内置示例，本工具尚未接入自启项明细采集。'
-            '顶部「理论可省开机延迟」是这些示例数值之和，不代表本机真实收益。',
-          ),
+          // T-21 收尾：列表现已接入本机自启项真实采集（注册表 Run 键 / 启动文件夹 /
+          // 计划任务 / 系统服务）。采集成功 → 如实标注为真实数据；采集失败或尚未
+          // 完成 → 显示未采集结论，不把空列表伪装成「本机无自启项」，也不把种子
+          // 数据伪装成实测。
+          listOk
+              ? Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.successGreen.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: AppTheme.successGreen.withValues(alpha: 0.35)),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.verified, size: 15, color: AppTheme.successGreen),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '以下为本机真实自启动项（注册表 Run 键 / 启动文件夹 / 计划任务 / 系统服务）。'
+                          '开关仅在应用内生效，尚未写入注册表或移动启动文件夹快捷方式。',
+                          style: TextStyle(fontSize: 11, height: 1.4, color: AppTheme.successGreen),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : DemoDataNotice(listMessage),
 
           // 子分类 Tab (注册表自启 / 系统服务 / 计划任务)
           TabBar(

@@ -10,6 +10,7 @@
 import 'dart:async';
 
 import '../models/system_models.dart';
+import '../services/junk_clean_service.dart';
 import 'app_controller.dart';
 
 /// 交互动作行为（mixin）。
@@ -52,37 +53,54 @@ mixin AppControllerHandlers on AppControllerBase {
     onMessage?.call('已清空审计日志');
   }
 
-  void handleClean(List<String> selectedIds) {
-    double cleanedMB = 0.0;
-    for (var cat in cleanCategories) {
-      if (selectedIds.contains(cat.id)) {
-        cat.isCleaned = true;
-        cleanedMB += cat.sizeMB;
+  /// 真实清理：把选中分类下的垃圾文件**移入回收站**（T-16 收尾，落实 T-20 软删决策）。
+  ///
+  /// 旧实现只把内存态 `isCleaned` 置 true、**从不调用任何删除 API**，却全程
+  /// 弹「正在清理 / 已释放空间」——把「界面上消失」谎报成「磁盘已腾出」。
+  /// 现改为真实调用 `JunkCleanService.clean`（Shell.Application 回收站命名空间），
+  /// 按返回的**真实释放量**累加累计看板，失败时不标记已清理并提示原因。
+  Future<void> handleClean(List<String> selectedIds) async {
+    final JunkCleanResult result = await JunkCleanService.clean(selectedIds);
+    if (!isActive) return;
+    if (result.ok) {
+      for (final cat in cleanCategories) {
+        if (selectedIds.contains(cat.id)) cat.isCleaned = true;
       }
+      cumulativeDiskCleanedGB += result.freedGB;
+      notifyListeners();
     }
-    notifyListeners();
-    // T-20：**不**累加 cumulativeDiskCleanedGB。真实删除未接入，
-    // 累加种子数据会让「累计已清理」看板凭空增长（与已修的
-    // junkCleanup 伪造 0.85 GB 属同一类缺陷）。
-    addLog(LogLevel.warning, '磁盘清理', '已在列表中标记 ${selectedIds.length} 个分类为已清理'
-        '（涉及 ${(cleanedMB / 1024.0).toStringAsFixed(2)} GB；真实删除能力尚未接入，磁盘空间未被释放）');
-    onMessage?.call('已在列表中标记清理完成。真实文件删除尚未接入，磁盘空间未被释放。');
+    addLog(
+      result.ok ? LogLevel.success : LogLevel.warning,
+      '磁盘清理',
+      result.message,
+    );
+    onMessage?.call(
+      result.ok
+          ? '已将 ${result.fileCount} 个文件移入回收站，释放 ${result.freedGB.toStringAsFixed(2)} GB（可在回收站恢复）。'
+          : result.message,
+    );
   }
 
-  void handleDeleteLargeFiles(List<String> paths) {
-    double listedGB = 0.0;
-    largeFiles.removeWhere((file) {
-      if (paths.contains(file.path)) {
-        listedGB += file.sizeGB;
-        return true;
-      }
-      return false;
-    });
-    notifyListeners();
-    // 同 handleClean：未真实删除，不累加累计释放量。
-    addLog(LogLevel.warning, '大文件清理', '已从列表中移除 ${paths.length} 个超大文件条目'
-        '（涉及 ${listedGB.toStringAsFixed(2)} GB；真实删除能力尚未接入，磁盘上的文件未被删除）');
-    onMessage?.call('已从列表移除 ${paths.length} 个条目。真实文件删除尚未接入。');
+  /// 真实清理：把选中的大文件**移入回收站**（T-16 收尾）。失败时保留列表条目。
+  Future<void> handleDeleteLargeFiles(List<String> paths) async {
+    if (paths.isEmpty) return;
+    final JunkCleanResult result = await JunkCleanService.moveFiles(paths);
+    if (!isActive) return;
+    if (result.ok) {
+      largeFiles.removeWhere((file) => paths.contains(file.path));
+      cumulativeDiskCleanedGB += result.freedGB;
+      notifyListeners();
+    }
+    addLog(
+      result.ok ? LogLevel.success : LogLevel.warning,
+      '大文件清理',
+      result.message,
+    );
+    onMessage?.call(
+      result.ok
+          ? '已将 ${result.fileCount} 个大文件移入回收站，释放 ${result.freedGB.toStringAsFixed(2)} GB（可在回收站恢复）。'
+          : result.message,
+    );
   }
 
   void handleToggleStartup(String id, bool enabled) {

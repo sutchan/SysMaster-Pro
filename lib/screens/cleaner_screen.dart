@@ -9,6 +9,8 @@ class CleanerScreen extends StatefulWidget {
   final List<LargeFileItem> largeFiles;
   final Function(List<String> selectedIds) onClean;
   final Function(List<String> paths) onDeleteLargeFiles;
+  final bool largeFileListOk;
+  final String largeFileListMessage;
 
   const CleanerScreen({
     super.key,
@@ -16,6 +18,8 @@ class CleanerScreen extends StatefulWidget {
     required this.largeFiles,
     required this.onClean,
     required this.onDeleteLargeFiles,
+    required this.largeFileListOk,
+    required this.largeFileListMessage,
   });
 
   @override
@@ -106,11 +110,11 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
     setState(() {
       _isCleaning = true;
       _progress = 0.0;
-      // T-20：原文案称「正在创建安全还原快照」，但从未调用任何还原点 API
-      // （需 WMI SystemRestore 或 SRRemoveRestorePoint）。如实说明。
+      // T-16 收尾：清理已接入真实回收站软删除（JunkCleanService）。下方进度条
+      // 仅为视觉反馈；真实删除在 onClean 内异步进行，结果经全局 onMessage 提示。
       _statusMessage = _createRestorePoint
-          ? '正在标记选中项目为已清理（还原点创建能力尚未接入，不会实际创建快照）...'
-          : '正在标记选中项目为已清理（不删除任何文件）...';
+          ? '正在将选中文件移入回收站（可恢复）；还原点创建能力尚未接入，不会实际创建快照'
+          : '正在将选中文件移入回收站（可恢复）...';
     });
 
     for (int i = 1; i <= 10; i++) {
@@ -118,11 +122,9 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
       if (!mounted) return;
       setState(() {
         _progress = i / 10.0;
-        // 如实说明是在「标记」而非「清理」：`selected` 已由上面的
-        // isEmpty 守卫保证非空，故此处取模不会除零。
+        // 视觉反馈：真实删除在 onClean 内异步进行。
         _statusMessage =
-            '正在标记为已清理：${selected[(i % selected.length)].title}'
-            '（不删除任何文件）...';
+            '正在移入回收站：${selected[(i % selected.length)].title}...';
       });
     }
 
@@ -132,10 +134,9 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
     if (!mounted) return;
     setState(() {
       _isCleaning = false;
-      // T-20：旧文案「清理完成！已成功释放空间。」把「内存态标记」说成
-      // 「已释放磁盘空间」，会诱使用户以为C 盘真的腾出了空间。如实说明。
-      _statusMessage = '已在列表中标记 ${selected.length} 项为已清理；'
-          '真实文件删除能力尚未接入，磁盘空间未被释放';
+      // 真实删除经 onClean 异步完成，结果见右上角全局提示；此处仅说明已提交。
+      _statusMessage =
+          '已将 ${selected.length} 项提交回收站清理（可恢复），结果见右上角提示';
     });
   }
 
@@ -271,11 +272,41 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
           // 注意：[_startScan] 的状态文案已如实说明「不访问磁盘」，但那只在
           // 用户**主动点击扫描后**才可见——首屏（以及从不点扫描的用户）
           // 看到的仍是未标注的编造列表。
+          // T-21 收尾：大文件透视已接入本机真实磁盘枚举（>1GB 文件）；
+          // 「垃圾清理」分类体积仍来自种子数据（尚未接入真实盘扫描），故分类
+          // 体积仍标注为演示数据。两部分如实分别标注，不混为一谈。
           const DemoDataNotice(
-            '以下分类体积、文件数与大文件路径/容量均为内置演示数据，非本机实测：'
-            '本工具尚未接入磁盘枚举，点击「深度扫描」不会读取任何文件。'
-            '「删除选中大文件」只在列表中移除条目，不会删除磁盘上的文件。',
+            '「垃圾清理」各分类体积仍为内置演示数据，非本机实测；清理将真实把选中'
+            '文件移入回收站（可恢复），但分类体积数字不可作为规划依据。',
           ),
+          // 大文件透视：采集成功 → 如实标注真实；失败/未完成 → 未采集结论，
+          // 不把空列表伪装成「本机无大文件」。
+          widget.largeFileListOk
+              ? Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(top: 10, bottom: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.successGreen.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: AppTheme.successGreen.withValues(alpha: 0.35)),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.verified, size: 15, color: AppTheme.successGreen),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '以下为本机真实大文件（>1GB，已限量前 200 个），路径与容量来自真实磁盘枚举。'
+                          '「删除选中」会将其移入回收站（可恢复）。',
+                          style: TextStyle(fontSize: 11, height: 1.4, color: AppTheme.successGreen),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : DemoDataNotice(widget.largeFileListMessage),
 
           // 页面切换
           Expanded(
