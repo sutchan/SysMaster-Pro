@@ -193,7 +193,7 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
           // 计划任务 / 系统服务）。采集成功 → 如实标注为真实数据；采集失败或尚未
           // 完成 → 显示未采集结论，不把空列表伪装成「本机无自启项」，也不把种子
           // 数据伪装成实测。
-          listOk
+          widget.listOk
               ? Container(
                   width: double.infinity,
                   margin: const EdgeInsets.only(bottom: 10),
@@ -218,7 +218,7 @@ class _StartupScreenState extends State<StartupScreen> with SingleTickerProvider
                     ],
                   ),
                 )
-              : DemoDataNotice(listMessage),
+              : DemoDataNotice(widget.listMessage),
 
           // 子分类 Tab (注册表自启 / 系统服务 / 计划任务)
           TabBar(

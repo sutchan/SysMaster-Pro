@@ -2,6 +2,15 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.164] - 2026-10-14
+
+### 功能 (feat)
+- **T-21 收尾：启动项与大文件接入本机真实采集**（`lib/services/startup_service.dart` / `lib/services/large_file_service.dart`，沿用 `process_service` 的 `_io`/`_web` 双实现范式）：启动项页此前展示 `seed_data.dart` 的 6 条种子数据且断言「发布者 Valve Corp / 路径 Steam.exe / +2.8s 开机延迟」等与本机无关的具体事实，大文件页同理渲染示例路径与精确容量。现改为真实枚举注册表 Run/RunOnce（HKCU/HKLM + Wow6432Node）、启动文件夹、计划任务（Logon 触发）、系统服务（Automatic）与系统盘 >1GB 文件（限量前 200）；`startupListOk`/`largeFileListOk` + 中文结论如实区分「未采集」与「已采集」，空列表不伪装成「本机无自启项/无大文件」。⚠️ 经 `read_lints` 静态校验 0 诊断；PowerShell 采集与大文件遍历**未经真机运行验证**，首次真机需复核
+- **T-16 收尾：垃圾清理接入真实回收站软删除**（`lib/services/junk_clean_service.dart`，落实 T-20 软删决策）：旧实现只把内存态 `isCleaned` 置 true、从不调用任何删除 API，却弹「正在清理 / 已释放空间」——把「界面上消失」谎报成「磁盘已腾出」。现改为 Shell.Application 回收站命名空间 `MoveHere`，先算体积再移动、按真实释放量累加 `cumulativeDiskCleanedGB`，失败保留条目并如实上报；仅针对系统 Temp / 浏览器缓存 / Windows Update 下载目录等白名单目录，不触碰用户文档。⚠️ `MoveHere` 的 COM 行为**未经真机验证**
+
+### chore
+- 版本一致性门禁同步至 v1.8.164（13 个检查项）
+
 ## [1.8.163] - 2026-10-13
 
 ### 修复 (fix)

@@ -16,9 +16,6 @@ import '../models/cleaner.dart';
 export 'large_file_service_web.dart'
     if (dart.library.io) 'large_file_service_io.dart';
 
-import 'large_file_service_web.dart'
-    if (dart.library.io) 'large_file_service_io.dart';
-
 /// 一次大文件枚举的结果报告。
 class LargeFileListResult {
   /// 真实枚举到的大文件。采集失败时为空列表。

@@ -63,6 +63,8 @@ Widget buildMainContentScreen({
         largeFiles: controller.largeFiles,
         onClean: controller.handleClean,
         onDeleteLargeFiles: controller.handleDeleteLargeFiles,
+        largeFileListOk: controller.largeFileListOk,
+        largeFileListMessage: controller.largeFileListMessage,
       );
     case 2:
       return ProcessScreen(
@@ -75,6 +77,8 @@ Widget buildMainContentScreen({
       return StartupScreen(
         items: controller.startupItems,
         onToggle: controller.handleToggleStartup,
+        listOk: controller.startupListOk,
+        listMessage: controller.startupListMessage,
       );
     case 4:
       return NetworkScreen(

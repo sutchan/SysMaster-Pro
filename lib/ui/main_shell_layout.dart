@@ -1,4 +1,4 @@
-// lib/ui/main_shell_layout.dart v1.8.163
+// lib/ui/main_shell_layout.dart v1.8.164
 // 主壳脚手架构建（T-23）：从 _MainShellState.build 抽出，让 main_shell.dart
 // 的状态类保持在 200 行内。仅负责 ListenableBuilder → Listener → Scaffold 的
 // 组装；索引兜底与挂载判断仍留在状态类（需要 BuildContext/WidgetsBinding）。
@@ -57,7 +57,7 @@ Widget buildShellScaffold({
             controller: controller,
             openCommandPalette: openCommandPalette,
             quickOptimize: quickOptimize,
-            // v1.8.163：恢复重构时丢失的 `Ctrl+Shift+C` → C 盘清理页。
+            // v1.8.164：恢复重构时丢失的 `Ctrl+Shift+C` → C 盘清理页。
             navigateCleaner: navigateCleaner,
           ),
           child: Scaffold(
@@ -68,7 +68,7 @@ Widget buildShellScaffold({
                   isDark: isDark,
                   uiMode: uiMode,
                   themeMode: themeMode,
-                  appVersion: 'v1.8.163',
+                  appVersion: 'v1.8.164',
                   onOpenCommandPalette: openCommandPalette,
                   onQuickOptimize: quickOptimize,
                   onUiModeChanged: onUiModeChanged,

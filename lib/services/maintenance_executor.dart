@@ -1,5 +1,5 @@
 // 维护计划执行器（无头service，供空闲触发器直接调度）
-// path: lib/services/maintenance_executor.dart v1.8.161
+// path: lib/services/maintenance_executor.dart v1.8.165
 import '../models/system_models.dart';
 import 'log_archive.dart';
 import 'memory_trim.dart';
@@ -19,6 +19,15 @@ class MaintenanceResult {
   const MaintenanceResult({required this.ok, required this.detail, this.freedGB = 0});
 }
 
+/// 内存整理探针签名（默认指向 [MemoryTrimService.trim]）。
+typedef TrimMemoryFn = Future<MemoryTrimResult> Function();
+
+/// 自启巡检探针签名（默认指向 [StartupInspectionService.inspect]）。
+typedef InspectStartupFn = Future<StartupInspectionResult> Function();
+
+/// 日志归档扫描探针签名（默认指向 [LogArchiveService.scan]）。
+typedef ScanLogsFn = Future<LogArchiveResult> Function();
+
 /// 维护计划执行器：将各维护动作抽离为可被调度器直接调用的无头例程。
 ///
 /// 设计要点（与 IdleTriggerService 同风格：纯逻辑、无 UI 依赖、可单测）：
@@ -31,7 +40,35 @@ class MaintenanceResult {
 /// - **junkCleanup 仍为模拟**：真实清理涉及删除用户文件，删除策略
 ///   （回收站软删除 vs 直删）未定案前不实现，避免不可逆误删；
 /// - 后续若为junkCleanup 接入真实 API，仅需替换本文件对应例程，调用方无需改动。
+///
+/// ## 为什么三个平台探针可注入（v1.8.165 修复测试超时）
+///
+/// 原实现直接调用 `MemoryTrimService.trim()` / `StartupInspectionService.inspect()`
+/// / `LogArchiveService.scan()` 三个**静态方法**。后果是任何遍历全部动作的
+/// 单测都会真实拉起 PowerShell、读注册表、扫 `%TEMP%`——实测单个用例超过
+/// 30 秒触发 `TimeoutException`，`flutter test` 无法通过。
+///
+/// 现按本仓既有惯例（见 `lib/ui/main_shell_screens.dart` 的
+/// 「注入而非在屏内直接调用静态方法」）改为构造时注入，默认值仍为真实实现，
+/// 生产行为不变；测试注入桩后即为毫秒级纯逻辑用例。
 class MaintenanceExecutor {
+  /// 内存整理探针（默认 [MemoryTrimService.trim]）。
+  final TrimMemoryFn _trimMemoryFn;
+
+  /// 自启巡检探针（默认 [StartupInspectionService.inspect]）。
+  final InspectStartupFn _inspectStartupFn;
+
+  /// 日志归档扫描探针（默认 [LogArchiveService.scan]）。
+  final ScanLogsFn _scanLogsFn;
+
+  MaintenanceExecutor({
+    TrimMemoryFn? trimMemory,
+    InspectStartupFn? inspectStartup,
+    ScanLogsFn? scanLogs,
+  })  : _trimMemoryFn = trimMemory ?? MemoryTrimService.trim,
+        _inspectStartupFn = inspectStartup ?? StartupInspectionService.inspect,
+        _scanLogsFn = scanLogs ?? LogArchiveService.scan;
+
   /// 执行指定维护动作，返回结构化结果。
   Future<MaintenanceResult> run(MaintenanceAction action) async {
     switch (action) {
@@ -74,7 +111,7 @@ class MaintenanceExecutor {
 
   /// 真实内存整理：委托平台实现，失败时如实上报而不伪造释放量。
   Future<MaintenanceResult> _trimMemory() async {
-    final MemoryTrimResult result = await MemoryTrimService.trim();
+    final MemoryTrimResult result = await _trimMemoryFn();
     return MaintenanceResult(
       ok: result.ok,
       detail: result.message,
@@ -84,13 +121,13 @@ class MaintenanceExecutor {
 
   /// 真实自启巡检：只读统计自启动项数量。
   Future<MaintenanceResult> _inspectStartup() async {
-    final StartupInspectionResult result = await StartupInspectionService.inspect();
+    final StartupInspectionResult result = await _inspectStartupFn();
     return MaintenanceResult(ok: result.ok, detail: result.message);
   }
 
   /// 真实日志归档巡检：只读统计过期日志文件，不执行删除。
   Future<MaintenanceResult> _archiveLogs() async {
-    final LogArchiveResult result = await LogArchiveService.scan();
+    final LogArchiveResult result = await _scanLogsFn();
     return MaintenanceResult(ok: result.ok, detail: result.message);
   }
 }

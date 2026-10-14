@@ -9,12 +9,11 @@
 // T-20 已决策删除策略＝**回收站软删除**（直删不可逆，风险高于收益）。本服务即
 // 落实该决策：把选中的垃圾文件 / 大文件**移动进回收站**（可恢复），并如实上报
 // 真实释放量；失败时**保留列表条目**并提示原因，绝不假装已释放。
-import '../models/cleaner.dart';
-
+//
+// 注意：仅 `export` 平台实现，不再重复 `import`。`export` 已足以让消费方
+// （如 AppController）拿到 `JunkCleanService`；本文件自身只声明
+// [JunkCleanResult] 结果类型，无需引用平台实现符号。
 export 'junk_clean_service_web.dart'
-    if (dart.library.io) 'junk_clean_service_io.dart';
-
-import 'junk_clean_service_web.dart'
     if (dart.library.io) 'junk_clean_service_io.dart';
 
 /// 一次垃圾清理 / 文件移动的结果报告。

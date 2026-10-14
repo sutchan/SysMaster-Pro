@@ -14,12 +14,10 @@
 // 与进程列表同理：**Web 桩必须返回 ok=false，绝不可返回种子数据**。
 import '../models/startup_item.dart';
 
+// 仅 `export` 平台实现：消费方（AppController）由此拿到
+// [StartupListService]；本文件自身只声明 [StartupListResult] 结果类型，
+// 不引用平台实现符号，故无需再 `import` 一次。
 export 'startup_service_web.dart'
-    if (dart.library.io) 'startup_service_io.dart';
-
-// export 只向消费方暴露名字，不会引入本文件自身作用域；
-// 而 [StartupListService] 需要直接调用平台实现，故再 import 一次。
-import 'startup_service_web.dart'
     if (dart.library.io) 'startup_service_io.dart';
 
 /// 一次自启动项枚举的结果报告。

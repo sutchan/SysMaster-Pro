@@ -12,13 +12,15 @@
 // 都是「合理的」数。唯一能抓住它的办法是把「二者必须同刻度」写成断言。
 //
 // 同批修复的快捷键契约缺陷（`main_shell_keys.dart`）**不在本文件覆盖范围**：
-// 它需要模拟 `HardwareKeyboard` 的修饰键状态，而本机无 Flutter 工具链
-// （第 6 次探测确认 E: 盘不可访问），无法验证该模拟在 `flutter_test` 下
-// 能否正确驱动。按项目纪律「工具链不可用时不做未经验证的高风险改动」，
-// 快捷键单测留待工具链可用时补，当前由 `build/shortcut_contract_scan.cjs`
+// 它需要模拟 `HardwareKeyboard` 的修饰键状态，在 `flutter_test` 下能否正确
+// 驱动尚需实测。按项目纪律「不做未经验证的高风险改动」，快捷键单测留待
+// 后续补充，当前由 `build/shortcut_contract_scan.cjs`
 // 在 CI 侧提供等价防护（且已注入真实缺陷自证有效）。
+// （2026-10-14 注：此前「本机无 Flutter 工具链」的探测结论已作废——
+// 工具链实测可用，`flutter analyze lib` / `flutter test` 均可在本机运行。）
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sysmaster_pro/models/system_metric.dart';
 import 'package:sysmaster_pro/utils/format.dart';
 
 void main() {
