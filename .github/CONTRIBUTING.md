@@ -1,5 +1,7 @@
 # 贡献指南 (Contributing to SysMaster-Pro)
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../docs/tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+
 感谢您有兴趣为 **SysMaster-Pro** 贡献力量！本指南将帮助您了解如何参与项目的开发。
 
 ## 项目简介
@@ -80,6 +82,9 @@ powershell -ExecutionPolicy Bypass -File scripts/build_app.ps1
 - 新功能/修复必须附带单元测试（位于 `test/` 目录）
 - 运行全部测试：`flutter test`
 - 运行静态检查：`flutter analyze`
+- 目标命令（v2.0 起，当前仍用 `flutter analyze`/`flutter test`）：
+  `cargo clippy --workspace -- -D warnings`、`cargo fmt --check`、`cargo test --workspace`、
+  `pnpm typecheck`、`pnpm test`
 
 ---
 

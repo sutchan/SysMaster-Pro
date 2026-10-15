@@ -1,9 +1,13 @@
 # SysMaster-Pro 交互标准规范
 
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-20
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**：文档与规范工程师
 **对应原型**：`prototype/prototype.html` v1.7.2
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；**功能行为契约（openspec spec + tasks.md §3 验证清单）跨栈不变**，v2.0 切换后本文按 Rust/React 实现收口。
+
+> **v2.0 对照**：交互标准跨栈不变；快捷键契约（Ctrl+K / Ctrl+Shift+O / Ctrl+Shift+C / Ctrl+Shift+M）必须在 Rust 重写中原样迁移并重建 shortcut 扫描护栏（[tasks.md M-15](../tasks.md)）。
 
 > 本规范定义全应用一致的操作反馈、空状态、错误状态、导航、键盘可达、移动端触控、响应式断点与性能加载策略。所有文案需提取至 `lib/l10n/app_localizations.dart`（国际化规范见 `docs/standards/l10n-standard.md`）。令牌见 `design_system.md`，组件见 `component_library.md`。
 

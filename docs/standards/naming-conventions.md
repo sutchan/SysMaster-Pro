@@ -1,9 +1,19 @@
 # 命名与代码风格规范
 
-**文档版本**: 1.8.153
-**更新日期**: 2026-10-05
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**: Sut
-**对应应用版本**: 1.8.153
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
+## Rust/Tauri 对照（v2.0）
+
+- 文件命名：Dart 小驼峰 `memoryCleaner.dart` → Rust **snake_case** `memory_cleaner.rs`、TS **kebab/小驼峰**按前端约定（clippy/cargo fmt 强制 Rust 侧）。
+- 函数/方法：小驼峰不变（Rust 同为 snake_case，clippy 强制）；类型/结构体：大驼峰 UpperCamelCase（Rust 同构）。
+- 常量：`MAX_RETRY_COUNT` 全大写蛇形（Rust 同为 SCREAMING_SNAKE_CASE）。
+- 布尔 `is/has` 前缀、私有可见性（`_` 前缀 → Rust `pub(crate)`/模块私有）语义不变。
+- 风格门禁：`cargo fmt --check` + `cargo clippy -D warnings`（v2.0 起替代 `flutter analyze`）。
 
 ## 1. 命名规范
 ### 1.1 文件命名

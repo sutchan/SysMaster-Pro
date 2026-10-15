@@ -1,5 +1,7 @@
 # Dashboard 规范
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+
 **feature**: dashboard
 **原型屏幕**: `screen-dashboard`
 **Flutter 文件**: 模块 API 聚合（CPU/Mem/Disk 首屏预取）；Screen `lib/screens/dashboard_screen.dart`

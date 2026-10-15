@@ -1,7 +1,11 @@
-# 开发规范文档**文档版本**: 1.8.89
-**更新日期**: 2026-08-19
+# 开发规范文档
+
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**: Sut
-**对应应用版本**: 1.8.89
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后本文按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
 
 ## 1. 代码规范
 
@@ -143,6 +147,8 @@ void main() {
 - 避免内存泄漏
 
 ## 3. 架构设计
+
+**双态架构说明**：当前 v1.8.x 主线为 Flutter/Dart 分层（lib/screens → modules → services → 系统调用）；v2.0 目标为 Rust 分层：`src/`（React + Zustand UI）→ `crates/sm-core`（核心业务）→ `crates/sm-sys`（系统能力）→ Windows API，映射表详见 [tasks.md §0.1](../tasks.md)。
 
 ### 3.1 模块化设计- 每个功能模块独立封装
 - 模块间通过接口通信

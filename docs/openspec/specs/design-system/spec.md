@@ -1,5 +1,7 @@
 # Design System 规范
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+
 **feature**: design-system
 **原型屏幕**: `screen-components`
 **Flutter 文件**: 主题 `lib/providers/settings_provider.dart`（已落地）；令牌扩展 `lib/theme/sysmaster_theme.dart`（**已落地**，提供 `SysMasterTokens` + `ExtraTokens` 两个 `ThemeExtension`，HSL 三元组与 `prototype.html` `:root` 对齐）；界面模式 `lib/models/app_settings.dart` 的 `uiMode`（简单/专家）经 `AppSettings.filteredNavigationItems()` 真实生效；自检页 `lib/screens/design_system_screen.dart`（**可选增强，尚未创建**，不影响其余 Requirement 落地）

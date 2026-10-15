@@ -1,14 +1,19 @@
 # SysMaster-Pro 文档格式规范
-**文档版本**: 1.8.153
-**更新日期**: 2026-10-05
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**: Sut
-**对应应用版本**: 1.8.153
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
+> **注**：本规范为**文档格式**规范，与技术栈无关，v2.0 重构后**文档规范本身不变**（仍适用）；仅示例中的技术栈表述（如 `flutter run`）以实际栈为准。
+
 ## 1. 文档概述
 SysMaster-Pro 项目文档使用 Markdown 格式编写，统一使用 UTF-8 without BOM 编码。CRLF 换行符。本规范旨在确保所有文档具有一致的格式和风格，提高文档的可读性和可维护性。
 ## 2. 编码与格式要求
 ### 2.1 编码规范
 - **编码格式**: UTF-8 without BOM
-- **换行符**: 优先 LF（Unix 风格，与 Flutter/Dart 工具链一致）；禁止同一文件 CRLF/LF 混用（历史文件多为 CRLF，新增/修订时统一为 LF）
+- **换行符**: 优先 LF（Unix 风格，与 Flutter/Dart 工具链一致）（v2.0 起改由 Rust/Node 工具链承接，LF 约定不变）；禁止同一文件 CRLF/LF 混用（历史文件多为 CRLF，新增/修订时统一为 LF）
 - **文件类型**: .md (Markdown)
 ### 2.2 编辑器配置建议
 - **VS Code**: 安装 Markdown All in One、Prettier 等插件

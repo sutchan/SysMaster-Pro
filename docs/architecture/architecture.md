@@ -1,5 +1,7 @@
 # 架构规范（Architecture）
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**的分层契约，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust workspace 分层（`src/` + `crates/`）收口。
+
 > 本文件记录 SysMaster-Pro 的分层契约、模块边界判定与命名规范。
 > 属于架构治理文档，**不随功能 PR 膨胀**，只在架构决策变更时更新。
 

@@ -1,8 +1,21 @@
 # UI 组件设计规范
-**文档版本**: 1.8.153
-**更新日期**: 2026-10-05
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**: Sut
-**对应应用版本**: 1.8.153
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
+## Rust/Tauri 对照（v2.0）
+
+| 本文（v1.8.x Flutter/Dart） | v2.0（Rust/Tauri + React/TS） |
+|---|---|
+| `lib/widgets/`（fluent_widgets/glass_card/metric_card/…） | `src/components/`（React 组件，对齐 tasks.md §0.1） |
+| Widget 拆分（单 widget ≤200 行） | 组件拆分（React 单组件保持小而纯，函数组件 + hooks） |
+| `lib/theme/sysmaster_theme.dart` 设计令牌 | 前端主题令牌（dark/light/highContrast 三套，M-03） |
+| `const` 构造 / `Consumer` 最小作用域 | `React.memo` / 状态最小提升，避免不必要重渲染 |
+
+组件三层（原子→分子→页面）、复用 `Sys*` 组件不写裸组件、令牌不硬编码等**行为契约不变**，仅载体由 Flutter widget 换为 React 组件。
 
 ## 1. 概述
 

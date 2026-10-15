@@ -16,16 +16,16 @@
 
 | # | 规范文件 | 职责（管辖范围） | 核心约束（摘要） | 更新触发 |
 |---|----------|------------------|------------------|----------|
-| 1 | [architecture-spec.md](architecture-spec.md) | 项目架构分层与目录边界 | lib 仅 `main.dart + models/screens/services/theme/widgets`；单一职责、高内聚低耦合、可测试 | lib 顶层结构或分层原则变更时 |
-| 2 | [module-design-spec.md](module-design-spec.md) | 各功能模块的详细设计契约 | 模块路径在 `services/` 或 `screens/`；不可变模型、明确依赖、测试契约 | 某模块接口/模型/依赖变更时 |
+| 1 | [architecture-spec.md](architecture-spec.md)（v2.0 需按 Rust 收口） | 项目架构分层与目录边界 | lib 仅 `main.dart + models/screens/services/theme/widgets`；单一职责、高内聚低耦合、可测试 | lib 顶层结构或分层原则变更时 |
+| 2 | [module-design-spec.md](module-design-spec.md)（v2.0 需按 Rust 收口） | 各功能模块的详细设计契约 | 模块路径在 `services/` 或 `screens/`；不可变模型、明确依赖、测试契约 | 某模块接口/模型/依赖变更时 |
 | 3 | [directory-structure.md](directory-structure.md) | 目录结构优化提案（**已执行，仅留痕**） | 2026-10-01 重构已落地（docs 归位、索引改名、standards 归集）；剩余 P2-2/P2-3 见 INDEX | 仅当再次大规模调整目录时 |
 | 4 | [doc-format.md](doc-format.md) | Markdown 文档格式与元信息 | UTF-8 无 BOM；统一标题层级；头部四字段；行宽 ≤80 | 新增/修订任何 .md 文档时 |
-| 5 | [naming-conventions.md](naming-conventions.md) | 命名与代码风格 | 文件/变量/函数小驼峰、类大驼峰、私有 `_` 前缀、布尔 `is/has` | 新增约定或风格分歧时 |
-| 6 | [error-handling.md](error-handling.md) | 错误分类、捕获、日志级别 | 5 级日志（DEBUG/INFO/WARNING/ERROR/CRITICAL）；特定异常类型处理；无密钥/无 XSS | 新增错误类型或日志策略变更时 |
-| 7 | [state-management.md](state-management.md) | 数据模型与状态管理 | 模型不可变（`final`）、类型安全（禁 `dynamic`）、空安全；状态管理方案 | 新增全局状态或模型范式变更时 |
-| 8 | [testing-standard.md](testing-standard.md) | 测试分类、位置、命名 | 单测隔离、文件 `_test.dart`；CI 先 `flutter analyze`；T-14/15 已补 MaintenanceExecutor/IdleTrigger 与组件 Widget 测试 | 新增测试类型或 CI 门禁变更时 |
-| 9 | [l10n-standard.md](l10n-standard.md) | 国际化（当前未接入） | `lib/l10n/` 已于 v1.8.145 移除，界面中文硬编码；保留为重新接入指引 | 重新接入 i18n 前/后 |
-| 10 | [ui-component-spec.md](ui-component-spec.md) | UI 组件层次与目录 | 原子/分子/页面三层；组件在 `lib/widgets/`（glass_card/metric_card/health_score_dial/status_badge/sparkline/fluent_widgets） | 组件库增删或设计令牌变更时 |
+| 5 | [naming-conventions.md](naming-conventions.md)（v2.0 需按 Rust 收口） | 命名与代码风格 | 文件/变量/函数小驼峰、类大驼峰、私有 `_` 前缀、布尔 `is/has` | 新增约定或风格分歧时 |
+| 6 | [error-handling.md](error-handling.md)（v2.0 需按 Rust 收口） | 错误分类、捕获、日志级别 | 5 级日志（DEBUG/INFO/WARNING/ERROR/CRITICAL）；特定异常类型处理；无密钥/无 XSS | 新增错误类型或日志策略变更时 |
+| 7 | [state-management.md](state-management.md)（v2.0 需按 Rust 收口） | 数据模型与状态管理 | 模型不可变（`final`）、类型安全（禁 `dynamic`）、空安全；状态管理方案 | 新增全局状态或模型范式变更时 |
+| 8 | [testing-standard.md](testing-standard.md)（v2.0 需按 Rust 收口） | 测试分类、位置、命名 | 单测隔离、文件 `_test.dart`；CI 先 `flutter analyze`；T-14/15 已补 MaintenanceExecutor/IdleTrigger 与组件 Widget 测试 | 新增测试类型或 CI 门禁变更时 |
+| 9 | [l10n-standard.md](l10n-standard.md)（v2.0 需按 Rust 收口） | 国际化（当前未接入） | `lib/l10n/` 已于 v1.8.145 移除，界面中文硬编码；保留为重新接入指引 | 重新接入 i18n 前/后 |
+| 10 | [ui-component-spec.md](ui-component-spec.md)（v2.0 需按 Rust 收口） | UI 组件层次与目录 | 原子/分子/页面三层；组件在 `lib/widgets/`（glass_card/metric_card/health_score_dial/status_badge/sparkline/fluent_widgets） | 组件库增删或设计令牌变更时 |
 
 ---
 
@@ -71,7 +71,7 @@
 ## 3. 文档维护总流程（所有规范通用）
 
 ### 3.1 版本字段约定
-- **唯一权威源**：`pubspec.yaml` 的 `version` 字段（当前 **1.8.153**）。
+- **唯一权威源**：`pubspec.yaml` 的 `version` 字段（当前 **1.8.166**）。
 - 每个规范文档头部四字段须与权威源一致：修改文档时，`**文档版本**` 与 `**对应应用版本**` 同步为 pubspec 当前值，`**更新日期**` 改为当天。
 - 全仓展示位一致性由 `scripts/check_version_consistency.mjs` 校验（覆盖 pubspec / README 徽章+页脚 / about_screen `_appVersion` / main.dart 主界面标签 / prototype app.js / 各规范文档头等 13 项）。**提交前必跑**。
 

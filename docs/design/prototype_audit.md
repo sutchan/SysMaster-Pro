@@ -1,5 +1,9 @@
 # SysMaster-Pro 原型设计评审与改进方案
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；**功能行为契约（openspec spec + tasks.md §3 验证清单）跨栈不变**，v2.0 切换后本文按 Rust/React 实现收口。
+
+> **v2.0 对照**：`prototype/prototype.html` 仍是 UI 行为参照契约，重写逐屏对照它验收。
+
 > 评审对象：`prototype/prototype.html` v1.8.29 + `prototype/css/*` + `prototype/js/*`
 > 对照基准：`docs/design/design_system.md`、`docs/design/component_library.md`、`docs/design/interaction_standards.md`、`../openspec/README.md`
 > 评审日期：2026-08-25

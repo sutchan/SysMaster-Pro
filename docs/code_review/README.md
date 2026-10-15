@@ -1,5 +1,7 @@
 # 代码审查体系（Code Review System）
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
 SysMaster-Pro 的代码质量保障机制。把「代码质量参差」转为 **可预期、可度量、可回溯** 的常态化审查。
 
 ## 文档地图
@@ -44,7 +46,7 @@ SysMaster-Pro 的代码质量保障机制。把「代码质量参差」转为 **
 
 ## 如何使用
 
-1. **作者**：提交前按 PR 模板自查 → 跑 `flutter analyze` 与 `flutter test` → 开 PR。
+1. **作者**：提交前按 PR 模板自查 → 跑 `flutter analyze` 与 `flutter test`（v2.0 起改跑 `cargo clippy/fmt/test` + `tsc` + `vitest`）→ 开 PR。
 2. **评审者**：打开 [`checklist.md`](checklist.md) 逐项核对，引用 [`standard.md`](standard.md) 给 🔴🟡💭 意见。
 3. **批准者**：确认 🔴 全 resolved、CI 绿、安全评审到位后合并。
 

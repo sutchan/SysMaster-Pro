@@ -1,5 +1,7 @@
 # 获取支持 (Getting Support)
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../docs/tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+
 感谢使用 **SysMaster-Pro**！以下渠道可帮助你解决问题。
 
 ---

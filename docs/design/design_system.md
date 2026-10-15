@@ -1,10 +1,14 @@
 # SysMaster-Pro 设计系统规范
 
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-20
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**：文档与规范工程师
 **对应原型**：`prototype/prototype.html` v1.7.2（shadcn/ui + Tailwind + Lucide + Chart.js）
 **权威素材**：`prototype/css/tokens.css`（设计令牌单一来源，由 `prototype.html` 引入）
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；**功能行为契约（openspec spec + tasks.md §3 验证清单）跨栈不变**，v2.0 切换后本文按 Rust/React 实现收口。
+
+> **v2.0 落地**：设计令牌 v2.0 落地为 CSS 自定义属性（`:root` 变量），Material Widget 组件 → React 组件（`src/components/`），令牌语义不变。
 
 > 本规范所有设计令牌（Design Token）**逐字**来自 `prototype.html` 的 `:root` 与 `[data-theme="dark"]`，与 Flutter 主题系统的 `ThemeExtension` 一一对齐。任何 UI 实现不得硬编码颜色/字号，统一经由 `SysMasterTokens` 取色。
 

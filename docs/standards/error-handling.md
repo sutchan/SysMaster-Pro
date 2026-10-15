@@ -1,7 +1,19 @@
-# 错误处理与日志规范**文档版本**: 1.8.153
-**更新日期**: 2026-10-05
+# 错误处理与日志规范**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**: Sut
-**对应应用版本**: 1.8.153
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
+## Rust/Tauri 对照（v2.0）
+
+| 本文（v1.8.x Flutter/Dart） | v2.0（Rust/Tauri） |
+|---|---|
+| `throw CustomError(...)` / `implements Exception` | `Result<T, E>` + `thiserror` 定义错误枚举 |
+| `on XxxException catch` 分类型捕获 | `match` / `?` 传播，按错误变体处理 |
+| `LogManager`（5 级日志） | `tracing` + `tracing-subscriber`（同分 5 级） |
+| `withRetry` 异步重试 | `tokio` 重试（如 `tokio-retry`），策略不变 |
+| UI 错误提示（`showErrorDialog`） | React 组件 toast/dialog，由 Tauri events 下发 |
 
 ## 1. 概述
 

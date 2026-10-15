@@ -1,8 +1,21 @@
 # 测试规范
-**文档版本**: 1.8.153
-**更新日期**: 2026-10-05
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**: Sut
-**对应应用版本**: 1.8.153
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
+## Rust/Tauri 对照（v2.0）
+
+| 本文（v1.8.x Flutter/Dart） | v2.0（Rust/Tauri） |
+|---|---|
+| 单测 `test/**/*_test.dart`（`flutter test`） | Rust：`crates/*/tests/*.rs`（`cargo test`）；前端：`src/**/*.test.tsx`（`vitest`） |
+| Widget 测试 `test/widgets/` | React 组件测试（vitest + @testing-library/react） |
+| 门禁 `flutter analyze` 优先 | 门禁 `cargo clippy -D warnings` + `cargo fmt --check` + `tsc --noEmit` |
+| 覆盖率（`test_cov`/lcov，M2/M3 里程碑） | `cargo llvm-cov` / vitest coverage，门槛沿用 |
+
+测试隔离、按行为命名、核心模块覆盖不达标不合并等**行为契约不变**；`_test.dart` 命名约定 v2.0 起分别由 Rust `tests/` 与 `*.test.ts(x)` 承接。
 
 ## 1. 测试目标
 - 确保代码质量，减少 bug

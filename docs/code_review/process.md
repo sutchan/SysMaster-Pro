@@ -1,5 +1,7 @@
 # SysMaster-Pro 代码审查流程（Code Review Process）
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
 > 版本：v1.0 · 与 [`standard.md`](standard.md) 配套。
 > 目标：把「代码质量参差」转为可预期、可度量、可回溯的常态化机制。
 
@@ -59,6 +61,7 @@
 | M4 | 安全扫描（依赖审计 `flutter pub outdated` / `pubspec` 锁文件） | 高危依赖阻断 |
 
 > 沙箱环境无法联网，CI 配置需由团队在本地/云端验证；本仓库 `build.yml` 已具备运行条件。
+> **v2.0 切换后**（tasks.md M-22）：CI 门禁改为 `cargo clippy/fmt/test` + `tsc` + `vitest` + `cargo deny`；届时 Rust 变更须额外核对——clippy 警告清零、`unsafe` 块带 `// SAFETY:` 注释、Tauri command 参数已校验、PowerShell 拼接已替换为原生调用。
 
 ---
 

@@ -191,6 +191,7 @@ OpenSpec 规范体系索引见 [openspec/README.md](openspec/README.md)，包含
 |------|------|
 | [发展路线图](ROADMAP.md) | 带状态机的中长期规划（与 OpenSpec/Issue 关联） |
 | [任务清单](tasks.md) | **唯一任务来源**；§0 = Rust 重构任务拆分（M-01~M-24，进行中），§1~ = Flutter 时代任务与审查记录 |
+| [Rust 迁移规格](rust-migration/rust-migration-plan.md) | Rust 迁移映射参考（Dart→Rust 分层映射、行为契约、Windows API 对照）；进度以 tasks.md §0 为准 |
 | [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略 |
 
 ---

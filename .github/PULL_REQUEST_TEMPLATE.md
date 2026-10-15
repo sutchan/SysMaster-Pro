@@ -35,7 +35,7 @@ Closes #<issue-number>
 > 完整标准见 [`docs/code_review/`](docs/code_review/)：[标准](docs/code_review/standard.md) · [流程](docs/code_review/process.md) · [速查](docs/code_review/checklist.md)
 
 ### 质量红线（必须全勾）
-- [ ] `flutter analyze` 通过，零 error（已启用 `analysis_options.yaml` strict 模式）
+- [ ] （当前）`flutter analyze` + `flutter test` 通过，零 error（已启用 `analysis_options.yaml` strict 模式）／（v2.0）`clippy` + `fmt` + `cargo test` + `tsc` + `vitest`
 - [ ] 已添加或更新相关测试（新业务逻辑必带单测）
 - [ ] 无遗留调试代码（`print` / `debugger`）
 - [ ] 无硬编码颜色/尺寸：一律用 `colorScheme` / `ExtraTokens` / `SysMasterTokens`

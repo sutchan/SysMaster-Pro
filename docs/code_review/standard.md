@@ -1,7 +1,9 @@
 # SysMaster-Pro 代码审查标准（Code Review Standard）
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
 > 版本：v1.0 · 建立日期：2026-08-25
-> 适用：所有 `lib/**`、`test/**`、`windows/**` Dart/C++ 变更
+> 适用：所有 `lib/**`、`test/**`、`windows/**` Dart/C++ 变更（v2.0 起为 `crates/**`、`src/**` Rust/TS 变更）
 > 配套：本文与 [`process.md`](process.md)（流程）、[`checklist.md`](checklist.md)（速查）、
 > [`../analysis_options.yaml`](../analysis_options.yaml)（自动门禁）、
 > [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md)（自查）配合使用。
@@ -19,6 +21,10 @@
 - 💭 **Nit（可选）**：命名微调、注释、非关键风格；可后续统一清理，不阻塞合并。
 
 **良好代码也要被点名表扬**（如本项目 `command_executor.dart` 的命令安全封装）。评审是一堂课，不是门禁。
+
+> **v2.0 Rust 特有检查点**（重构期间凡涉及 `crates/**`、`src/**` 的变更追加核对）：
+> - `cargo clippy -D warnings` 警告是否清零；`unsafe` 块是否带 `// SAFETY:` 注释并说明理由。
+> - Tauri `command` 参数是否做了校验（路径/PID/枚举白名单）；原生调用是否已替代 PowerShell 字符串拼接。
 
 ---
 

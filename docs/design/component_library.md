@@ -1,11 +1,15 @@
 # SysMaster-Pro 组件库规范
 
-**文档版本**: 1.8.89
-**更新日期**: 2026-08-19
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**：文档与规范工程师
 **对应原型**：`prototype/prototype.html` v1.7.2
 **令牌权威来源**：`lib/theme/sysmaster_theme.dart`（与原型 `:root` 1:1）、`docs/design/design_system.md`
 **组件实现**：已建组件见各条目 Flutter 列（`lib/widgets/...`），统一由 `lib/widgets/sysmaster_widgets.dart` 导出
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；**功能行为契约（openspec spec + tasks.md §3 验证清单）跨栈不变**，v2.0 切换后本文按 Rust/React 实现收口。
+
+> **v2.0 落地**：设计令牌 v2.0 落地为 CSS 自定义属性（`:root` 变量），Material Widget 组件 → React 组件（`src/components/`），令牌语义不变。
 
 > 每个组件含：**用途 / 视觉规范 / 状态 / 尺寸 / 可访问性 / 对应原型类名 / 对应 Flutter 实现**。原型类名取自 `prototype.html` 实际 class；Flutter 实现优先指向 `lib/widgets` 既有文件，缺失项标注"建议新建"路径。所有令牌见 `design_system.md`。
 

@@ -1,5 +1,7 @@
 # 代码审查速查清单（Reviewer Checklist）
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
 > 配合 [`standard.md`](standard.md) 使用。逐项核对，意见用 🔴🟡💭 定级。
 > 打印版：评审前过一遍，重点关注 🔴 行。
 
@@ -33,6 +35,8 @@
 - [ ] **依赖**：`^` 语义版本；无 `dependency_overrides`；`flutter pub outdated` 无高危
 - [ ] **覆盖**：新增代码覆盖达标（M2 ≥70%，核心 ≥80%）
 - [ ] **`// ignore:`**：每个抑制有理由注释
+- [ ] **Rust（v2.0，涉 `crates/**` 时）**：`cargo clippy -D warnings` 警告清零；`unsafe` 块均有 `// SAFETY:` 注释与理由
+- [ ] **Tauri（v2.0，涉 `#[tauri::command]` 时）**：参数已校验（路径/PID/枚举白名单）；PowerShell 字符串拼接已被原生调用替代
 
 ## 💭 可选（Nit）
 - [ ] `final`/`const` 使用、`late` 节制、Dart 3 现代写法（switch/if-case/records）

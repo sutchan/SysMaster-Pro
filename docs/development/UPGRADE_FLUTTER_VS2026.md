@@ -1,4 +1,6 @@
-# 升级 Flutter 支持 VS 2026 方案
+# 升级 Flutter 支持 VS 2026 方案（Flutter 时代文档，Rust 重构后按 MS-4 里程碑归档）
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效。**本文为 Flutter 构建链文档，v2.0 起构建切换为 cargo tauri build（MSI/NSIS），届时重写。**
 
 ## 问题分析
 

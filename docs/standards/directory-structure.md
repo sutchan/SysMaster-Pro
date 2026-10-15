@@ -4,6 +4,10 @@
 > **状态（2026-10-05）**：本提案已于 2026-10-01 执行完毕，结论已沉淀至 `docs/INDEX.md`（重构后目录树）与 `docs/standards/README.md`（规范地图）。本文保留为历史留痕，不再作为现行规范；剩余 P2-2/P2-3 若再次启动目录调整，请基于 INDEX 现行结构评估。
 > 本文替代 2026-08 版本的《目录结构优化建议》，原建议中「pages→screens 合并」「models 统一管理」「docs 分层」等已在 v1.8.116 前后执行完毕，此处只标注结论并追加本轮剩余问题。
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
+> **v2.0 目标结构**见 [tasks.md §0.1](../tasks.md)（`src/` 前端 + `crates/` Cargo workspace）；下文各结构图保留为 **v1.8.x 现状/历史留痕**，v2.0 切换后按 §0.1 收口。
+
 ---
 
 ## 1. 扫描基线

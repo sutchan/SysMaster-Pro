@@ -1,8 +1,17 @@
 # 国际化（L10n）规范
-**文档版本**: 1.8.153
-**更新日期**: 2026-10-05
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**: Sut
-**对应应用版本**: 1.8.153
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+
+## Rust/Tauri 对照（v2.0）
+
+- 当前（v1.8.x）**未接入任何 i18n**，界面中文硬编码（见下方状态说明）。
+- v2.0 前端为 React/TS，i18n 改用**前端 i18n 方案**（Fluent / i18next 等），具体选型 v2.0 时再评估。
+- 本文第 3 节起的 gen-l10n（`lib/l10n/`、`AppLocalizations`）目录与代码示例**仅适用于 Flutter 主线**，v2.0 切换后由前端 i18n 机制承接（v2.0 起不再适用）。
+- 硬编码禁止原则、字符串统一管理、RTL/复数/格式化等**行为契约不变**，仅实现载体变化。
 
 > ⚠️ **状态：当前应用未接入国际化框架**。`lib/l10n/` 已于 v1.8.145 移除——该目录从未被 git 跟踪，文件头虽标注"真源为 `lib/l10n/*.arb`"，但仓库中并不存在任何 `.arb` 或 `l10n.yaml`，`pubspec.yaml` 亦无 `generate: true`；`MaterialApp` 未设置 `localizationsDelegates` / `supportedLocales`，应用层对 `AppLocalizations` 零引用，且非中文条目实为英文原文占位。
 > 本文档保留为**将来重新接入 i18n 时的实施指引**（第 3 节起的目录结构、代码示例与流程均按 gen-l10n 正规路径编写）。重新接入前请先按第 2 节确认目标语言范围，并同步修正 `README.md` 与 `docs/build/ci-cd.md` 中的本地化描述。
