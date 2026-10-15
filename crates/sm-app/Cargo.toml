@@ -1,0 +1,10 @@
+[package]
+name = "sm-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "SysMaster-Pro 业务编排层：应用用例组装、提权通道、IPC 门面，供 Tauri 宿主调用"
+
+[dependencies]
+sm-core = { path = "../sm-core" }
+sm-sys = { path = "../sm-sys" }

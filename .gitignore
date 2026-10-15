@@ -159,3 +159,10 @@ _merge_state.json
 *_report.md
 *.out
 *.err
+
+# Rust / Cargo workspace（M-01 起）
+# Cargo 编译产物（workspace 根 target/）
+/target/
+# Cargo.lock 必须入库：应用为二进制项目，锁定依赖才能保证可复现构建；
+# 上面的 `*.lock` 通配会吞掉它，故显式放行。
+!Cargo.lock

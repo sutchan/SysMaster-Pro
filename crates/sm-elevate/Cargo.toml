@@ -1,0 +1,8 @@
+[package]
+name = "sm-elevate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "SysMaster-Pro 提权代理：替代 windows/elevated_helper（C++），白名单 op 与一次性 token 握手保持兼容"
+
+[dependencies]

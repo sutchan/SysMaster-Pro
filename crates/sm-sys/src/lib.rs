@@ -1,0 +1,16 @@
+//! crates/sm-sys/src/lib.rs v1.8.167
+//!
+//! SysMaster-Pro **系统交互层**：对应 Dart 侧 `lib/services/*_io.dart` 的 12 个采集服务
+//! （指标 / 进程 / 连接 / 硬件 / ping / 内存整理 / 自启项 / 大文件 / 回收站清理 /
+//! 日志归档 / 系统负载 / 启动巡检）。
+//!
+//! 安全契约（迁移不得回退，见 spec §8 与 tasks §0.2 原则 5）：
+//! - 回收站软删等含外部输入路径的调用**禁止字符串拼接命令行**，消除 PowerShell 注入面。
+//! - 若某路径无法原生化而必须走 PowerShell，参数须经 base64 通道传入（对齐 Dart 侧
+//!   `junkCleanScript(payloadB64)` 修复）。
+//! - 指标缺测必须返回 `None`（缺键 ≠ 零），禁止以 0 或占位值兜底。
+//!
+//! 阶段归属：骨架由 M-01 建立；各服务实现见 M-06~M-14。
+
+/// crate 名占位常量（M-01 骨架锚点）。
+pub const CRATE_NAME: &str = "sm-sys";

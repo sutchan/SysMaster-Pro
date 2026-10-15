@@ -1,0 +1,7 @@
+# SysMaster-Pro Rust 工具链固定 · M-01
+# channel 锁 stable（CI 稳定优先）；MSRV 下限由 Cargo.toml [workspace.package].rust-version 钉死。
+# 组件固定：clippy（`cargo clippy -- -D warnings` 门禁）、rustfmt（`cargo fmt --check` 门禁）。
+[toolchain]
+channel = "stable"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

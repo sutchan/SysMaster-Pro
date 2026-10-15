@@ -1,0 +1,31 @@
+# SysMaster-Pro Cargo workspace v1.8.167
+# 迁移规格：docs/rust-migration/rust-migration-plan.md
+# 任务来源：docs/tasks.md §0 · M-01（Rust 工具链与 workspace 初始化）
+#
+# 目标结构（spec §2.3）：
+#   src/        React 18 + TS + Vite 前端   → M-03
+#   src-tauri/  Tauri 2 宿主               → M-02
+#   crates/     本 workspace 四 crate       → M-01
+#   scripts/    迁移后门禁等价物             → M-22
+#   installer/  Tauri bundler 分发          → M-22
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/sm-core",
+    "crates/sm-sys",
+    "crates/sm-elevate",
+    "crates/sm-app",
+]
+
+[workspace.package]
+version = "1.8.167"
+edition = "2021"
+rust-version = "1.77"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
