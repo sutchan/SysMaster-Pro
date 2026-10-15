@@ -276,4 +276,52 @@ sysmaster-rs/
 - [x] 用户拍板 §2 / §10 决策项（✅ 2026-10-15：Tauri 2 + React 18/TS/Vite、一次性重写、Zustand）。
 - [x] 在 `docs/ROADMAP.md` 新增 Rust 迁移正式条目（R-13，🔵 进行中）。
 - [x] 在 `docs/tasks.md` 新增迁移任务分解（§0，M-01~M-24，**任务进度唯一来源**）。
-- [ ] P0 脚手架：创建 `src/` + `src-tauri/` + `crates/` workspace + Rust 版 CI 门禁（M-01~M-05）。
+- [🟡] P0 脚手架（M-01~M-05）：`crates/` workspace 四 crate 已建立（M-01）；Rust 版 CI 门禁已落地于 `.github/workflows/build.yml` 的 `rust` job（fmt / clippy / build / test / cargo-deny，与 `flutter` job 双栈并行）；⛔ **本机无 Rust 工具链，`cargo clippy/fmt/test` 尚未实跑**，M-01 未验证；`src/`（M-03）与 `src-tauri/`（M-02）未开工。
+
+---
+
+## 13. P0 组行为契约（M-02 ~ M-05 · 开工前契约）
+
+> 依 §0.2 原则 1「规范先行」：M-02~M-05 动工前先固化下列契约；契约未定义的功能不得实现，实现后由契约测试锁定。
+
+### 13.1 M-02 · Tauri 2 宿主骨架（`src-tauri/`）
+
+| 契约项 | 约定 |
+|---|---|
+| 产物名 / 窗口标题 | `SysMaster-Pro`（对齐 `windows/runner` 的 `BINARY_NAME "sysmaster_pro"` 语义），标题随屏显示版本 `v{version}` |
+| 窗口默认尺寸 | 宽 1440 × 高 900（对齐 DESIGN.md §9.3 `--maxw:1440px` 设计令牌基线），最小 1024×720 |
+| 单实例锁 | `tauri.conf.json` 启用单实例；二次启动聚焦既有窗口而非新开 |
+| CSP | `app.security.csp` 显式声明，**禁止** `unsafe-inline` / `unsafe-eval` 与任意 `http:` 源；仅 `self` + `tauri:` / `asset:` |
+| 最小化到托盘 | 关闭主窗口 → 最小化到系统托盘（**真实接线**，不得是「死开关」——第 4 轮教训），托盘菜单含「打开 / 退出」 |
+| 权限最小化 | `capabilities/` 只授予实际用到的命令与窗口 API，禁用通配 |
+
+### 13.2 M-03 · React + TS + Vite 前端骨架（`src/`）
+
+| 契约项 | 约定 |
+|---|---|
+| 包管理器 | **npm**（沿用仓库现有 `package.json` / `package-lock.json`，与 `site/`、`server/` 一致，避免第二套 lock） |
+| 路由 | 18 条路由占位，与 `lib/screens/` 现有 10 个顶级导航屏 + 子页一一对应（对齐 P2 的 M-15~M-19） |
+| 主题令牌 | 三套：dark / light / highContrast，取值对齐 `docs/design/*` 与 DESIGN.md §9.3（`--maxw:1440px`、`--gold-deep:#B8914C`、间距 `--sp-*` = 4/8/16/24/40/64/96） |
+| 状态管理 | Zustand（承接 `lib/controllers/` + `lib/providers/`），不可变视图 + 卸载取消订阅 |
+| 校验门禁 | `tsc --noEmit` 与 ESLint 必须清零方可算完成 |
+
+### 13.3 M-04 · IPC 契约层
+
+| 契约项 | 约定 |
+|---|---|
+| 命令面 | `invoke` 命令名统一 `snake_case`，与 `lib/services/*_io.dart` 的 12 个采集服务调用面一一映射 |
+| 事件面 | `event` 用于采样推送与流式进度（大文件枚举、清理进度），命名 `domain:event` |
+| 类型真源 | Rust `serde` 结构 ↔ TS interface **单一真源优先**（`ts-rs` 生成）；若双侧手写，**必须有契约测试锁定**，禁止静默漂移 |
+| 三态过 IPC | §5 的三态契约（`PlatformCall<T>` = `Ok` / `Fallback(T, Vec<String>)` / `Failed(String)`）**必须原样透传到前端**，禁止在 IPC 边界把 `Fallback`/`Failed` 退化成默认值（第 7 轮教训：失败被 `catch` 成默认值是四个问题的共同根源） |
+| 如实语义 | 指标缺测得 `None` ⇒ 前端 `null` ⇒ 渲染「未接入」，**绝不**渲染成 0（§8 红线 3） |
+
+### 13.4 M-05 · 窗口状态持久化
+
+| 契约项 | 约定 |
+|---|---|
+| 存储位置 | `%USERPROFILE%\Documents\window_state.json`（与现有 `WindowStateService` **格式兼容**，便于并行期对照） |
+| 写入时机 | 尺寸/位置变更**防抖**（建议 500ms）后写入，避免每次 resize 落盘 |
+| 边界保护 | 最大化 / 最小化状态不写入；恢复时若目标位置超出当前显示器工作区，回退到居中默认（防窗口「消失」） |
+| 失败语义 | 读写失败不影响启动（降级为默认尺寸），但须如实记录，不得静默吞异常 |
+
+> ⚠️ **工具链前置**：M-02/M-03 的实现需 Rust（`cargo`）与 Node/npm（`tsc`）工具链就绪；M-02 另需 Windows SDK 与 WebView2。当前本机**无 Rust 工具链**，故上述契约先固化、实现待工具链（详见 `docs/tasks.md` §0.3 阻塞说明）。

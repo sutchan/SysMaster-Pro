@@ -386,7 +386,8 @@ SysMaster-Pro/
 | **M-01** | 🟡 进行中（验证阻塞） | 脚手架已落盘：workspace 四 crate `sm-core`/`sm-sys`/`sm-elevate`/`sm-app`（依赖方向 `sm-core ← sm-sys ← sm-app`，`sm-core` 零 UI 依赖）+ `rust-toolchain.toml`（stable / MSRV 1.77 / clippy+rustfmt）+ 各 crate 清单与 `lib.rs`；release profile `opt-level="s"`/LTO/strip；`.gitignore` 增 `/target/` 与 `!Cargo.lock`；版本同步 v1.8.167（门禁 14 项全绿）。**⛔ `cargo clippy/fmt/test` 未实跑——本机无 Rust 工具链**，按 §0.2 原则 3 不得标 ✅ |
 | **M-02 ~ M-24** | ⬜ 未开始 | 依赖 M-01 验证通过后启动 |
 
-> **🔴 P0 阶段当前阻塞（2026-10-15）**：本机**无 Rust 工具链**（`cargo`/`rustup` 均不存在，rustup 安装未完成），而 M-01 DoD 要求 `cargo clippy -- -D warnings` + `cargo fmt --check` + `cargo test` 全绿（§0.2 原则 3：实跑验证为唯一完成标准，禁止未经工具链验证的提交）。⇒ **需先安装 Rust 工具链并实跑三门禁**，方可验证 M-01、推进 M-02；M-03 另需 Node/pnpm 安装前端依赖以跑 `tsc --noEmit` / vitest。
+> **🔴 P0 阶段当前阻塞（2026-10-15）**：本机**无 Rust 工具链**（`cargo`/`rustup` 均不存在，rustup 安装未完成），而 M-01 DoD 要求 `cargo clippy -- -D warnings` + `cargo fmt --check` + `cargo test` 全绿（§0.2 原则 3：实跑验证为唯一完成标准，禁止未经工具链验证的提交）。⇒ **需先安装 Rust 工具链并实跑三门禁**，方可验证 M-01、推进 M-02；M-03 另需 Node/**npm**（Q5 决策：沿用现有 package-lock，不引入 pnpm）安装前端依赖以跑 `tsc --noEmit` / vitest。
+> **✅ 缓解（M-22 前置落地）**：`.github/workflows/build.yml` 已加入 `rust` job（`cargo fmt --check` / `clippy -- -D warnings` / `build --locked` / `test --locked` / `cargo-deny`，与 `flutter` job 双栈并行），且 `node scripts/check_workflows.mjs` 实跑通过 ⇒ **下次 push 即可由 CI 实跑三门禁并判定 M-01**，本机无工具链时的验证通道已存在。
 
 #### 阶段 P0 · 基础设施（骨架可运行）
 
